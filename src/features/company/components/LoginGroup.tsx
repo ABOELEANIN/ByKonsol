@@ -63,6 +63,7 @@ export function LoginGroup({
           type="button"
           onClick={onToggle}
           aria-expanded={open}
+          className="byk-org-head"
           style={{
             background: 'transparent',
             border: 'none',
@@ -200,12 +201,12 @@ function UserRow({ a, c, r, u }: { a: LoginActionsState; c: ULCompany; r: Row; u
       <td style={{ ...td, color: C.text, fontWeight: 600 }}>
         {u.full_name}
         {u.is_protected && (
-          <span title="Protected account" style={{ color: C.purple, marginLeft: 6 }}>
+          <span title="Protected account" style={{ color: C.purple, marginInlineStart: 6 }}>
             ◆
           </span>
         )}
         {u.id === viewer.id && (
-          <span style={{ fontFamily: mono, fontSize: 11, color: C.faint, marginLeft: 6 }}>YOU</span>
+          <span style={{ fontFamily: mono, fontSize: 11, color: C.faint, marginInlineStart: 6 }}>YOU</span>
         )}
       </td>
       <td style={{ ...td, fontFamily: mono, fontSize: 13 }}>{r.login || '—'}</td>

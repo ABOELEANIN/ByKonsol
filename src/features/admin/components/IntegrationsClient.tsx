@@ -100,7 +100,9 @@ export default function IntegrationsClient() {
             flexWrap: 'wrap',
           }}
         >
-          {(['REGISTRY', 'CONNECTIONS', 'DATA', 'MONITORING'] as Tab[]).map(tabBtn)}
+          <span className="byk-tabs-in">
+            {(['REGISTRY', 'CONNECTIONS', 'DATA', 'MONITORING'] as Tab[]).map(tabBtn)}
+          </span>
           <span style={{ flex: 1 }} />
           {tab === 'REGISTRY' && <RegistryFilters m={m} />}
           {tab === 'CONNECTIONS' && (

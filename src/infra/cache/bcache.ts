@@ -18,7 +18,7 @@
  * Six at once kept the database so busy that pages opened meanwhile waited many seconds.
  */
 import { lastClear } from '@/infra/cache/lastSeen'
-import { clearMapData } from '@/infra/cache/mapcache'
+import { clearMapData } from '@/infra/cache/mapAnswers'
 import { clearPrivateKeys } from '@/infra/cache/privateKeys'
 
 type Me = {

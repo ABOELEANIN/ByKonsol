@@ -1,8 +1,10 @@
 // The page as it comes with the app. What the Super Admin publishes takes its place (public.site_content, key 'landing').
 import type { LandingContent } from './content'
+import { preview } from './preview'
 
 export const DEFAULT_CONTENT: LandingContent = {
   v: 1,
+  previewRevision: 6,
   nav: {
     cta: {
       href: 'mailto:ahmed@bykonsol.com?subject=ByKONSOL%20demo%20request',
@@ -196,76 +198,12 @@ export const DEFAULT_CONTENT: LandingContent = {
     },
     {
       id: 'cdz',
-      sub: 'Search by program name or code. Open a program to see an example of the records your team can track.',
+      sub: preview.sub,
       show: true,
       type: 'zones',
-      items: [
-        {
-          id: 'z7',
-          code: 'LCM',
-          name: 'Landed Cost Management',
-          color: '#F59E0B',
-          example: 'Compare goods value, freight, duty and handling charges across shipments.',
-        },
-        {
-          id: 'z5',
-          code: 'EDF',
-          name: 'Export Development Fund Management',
-          color: '#FB7185',
-          example: 'Follow an export subsidy claim from submission to payment and flag outstanding balances.',
-        },
-        {
-          id: 'z6',
-          code: 'QIZ',
-          name: 'Qualifying Industrial Zone Management',
-          color: '#2DD4BF',
-          example: 'Group supplier documents and export records by reporting period for a QIZ review.',
-        },
-        {
-          id: 'z8',
-          code: 'COO',
-          name: 'Certificate of Origin Management',
-          color: '#F472B6',
-          example: 'Connect origin evidence and supplier declarations to the relevant product and shipment.',
-        },
-        {
-          id: 'z2',
-          code: 'DRW',
-          name: 'Drawback Management',
-          color: '#60A5FA',
-          example: 'Match import duty payments to exported quantities and follow the refund balance.',
-        },
-        {
-          id: 'z1',
-          code: 'TAD',
-          name: 'Temporary Admission Management',
-          color: '#FBBF24',
-          example: 'Compare admitted materials with consumption and re-export records to identify open quantities.',
-        },
-        {
-          id: 'z3',
-          code: 'FZN',
-          name: 'Free Zone Management',
-          color: '#34D399',
-          example: 'Reconcile goods entering and leaving the free zone against the custody balance.',
-        },
-        {
-          id: 'z4',
-          code: 'EZN',
-          name: 'Economic Zone Management',
-          color: '#C084FC',
-          example: 'Track receipts, production inputs and releases by economic zone declaration.',
-        },
-        {
-          id: 'z9',
-          code: 'TMP',
-          name: 'Temporary Import Management',
-          color: '#A3E635',
-          example: 'Track each item’s entry reference, return date and re-export evidence.',
-        },
-      ],
-      label: 'Special Zones',
-      title: 'Customs and trade programs',
+      items: preview.items,
+      label: preview.label,
+      title: preview.title,
       navLabel: 'Customs',
     },
     {
@@ -297,7 +235,7 @@ export const DEFAULT_CONTENT: LandingContent = {
         {
           id: 'f4',
           icon: 'clock',
-          text: 'Automated HS code lookup, duty calculation, ACID and declarations, landed cost. Customs is the base: switch on LCM, EDF, QIZ, COO, DRW, TAD, FZN, EZN and TMP on top of it.',
+          text: preview.platform,
           color: '#38BDF8',
           title: 'Customs Compliance Engine',
         },
@@ -385,6 +323,7 @@ export const DEFAULT_CONTENT: LandingContent = {
       'Imports and exports',
       'Local shipments',
       'Customs programs',
+      preview.topic,
       'Landed cost',
       'Access for other roles',
     ],

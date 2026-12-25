@@ -2,7 +2,8 @@
 // The start page while it is edited in place, and the page that connects WeCom.
 import { act } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { DEFAULT_CONTENT, editable, type LandingContent } from '@/components/landing/content'
+import { DEFAULT_CONTENT, type LandingContent } from '@/components/landing/content'
+import { editable } from '@/components/landing/editing'
 import LandingView from '@/components/landing/LandingView'
 import WecomSetupClient from '@/features/messaging/components/WecomSetupClient'
 import { partOf } from './support/part'
@@ -55,7 +56,7 @@ it('a visitor sees the page without anything to edit', async () => {
   c.sections[1].show = false
   page = await partOf(LandingView, { c })
   expect(page.text()).toContain('Explore a shipment workflow')
-  expect(page.text()).not.toContain('Customs and trade programs')
+  expect(page.text()).not.toContain('From customs filing to landed cost')
   expect(page.at.querySelector('[contenteditable],[role=toolbar],.lv-hidden')).toBeNull()
   expect(first<HTMLAnchorElement>('a.nav-login').getAttribute('href')).toBe('/login')
 })
@@ -113,7 +114,7 @@ it('sections are moved, hidden, shown, named in the menu and removed', async () 
   await s.redraw()
   await page.press('Hide')
   await s.redraw()
-  expect(page.text()).toContain('Hidden section: Customs and trade programs')
+  expect(page.text()).toContain('Hidden section: From customs filing to landed cost')
   await page.press('Show on page')
   expect(s.now().sections[0].show).toBe(true)
   await s.redraw()

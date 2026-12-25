@@ -109,7 +109,10 @@ function Shipments({ recent }: { recent: Recent }) {
 
 function Modules({ byModule }: { byModule: ((typeof moduleConfig)[number] & { count: number })[] }) {
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 16, marginBottom: 28 }}>
+    <div
+      className="byk-kpi"
+      style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 16, marginBottom: 28 }}
+    >
       {byModule.map(m => (
         <div key={m.code} style={{ ...card, borderLeft: `3px solid ${m.color}` }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
@@ -142,7 +145,10 @@ function Modules({ byModule }: { byModule: ((typeof moduleConfig)[number] & { co
 
 function Totals({ total, active, completed }: { total: number; active: number; completed: number }) {
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 16, marginBottom: 24 }}>
+    <div
+      className="byk-kpi"
+      style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 16, marginBottom: 24 }}
+    >
       {[
         { label: 'TOTAL SHIPMENTS', value: total, color: '#38BDF8' },
         { label: 'ACTIVE', value: active, color: '#22C55E' },

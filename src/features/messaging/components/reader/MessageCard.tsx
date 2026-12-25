@@ -25,7 +25,7 @@ function Attached({ m, files }: { m: InboxM; files: NonNullable<Msg['attachments
 }
 
 const Sent = ({ byAgent }: { byAgent?: boolean | null }) => (
-  <span style={{ marginLeft: 8, fontFamily: mono, fontSize: 12, color: C.green }}>
+  <span style={{ marginInlineStart: 8, fontFamily: mono, fontSize: 12, color: C.green }}>
     {byAgent && <Sign name="ai-agent" />} {byAgent ? 'SENT BY AGENT' : 'SENT'}
   </span>
 )

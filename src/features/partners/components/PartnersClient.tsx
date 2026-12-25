@@ -48,7 +48,7 @@ function PickTenant({ m, onPicked }: { m: ReturnType<typeof usePartnerList>; onP
   const t = useT()
   if (!m.tenants.length) return null
   return (
-    <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
+    <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', marginBottom: 12 }}>
       <select
         aria-label={t('Tenant')}
         value={m.filter.tenant}

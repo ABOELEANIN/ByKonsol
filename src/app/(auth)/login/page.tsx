@@ -39,6 +39,7 @@ export default function LoginPage() {
       />
 
       <div
+        className="byk-sign-card"
         style={{
           width: '100%',
           maxWidth: 400,

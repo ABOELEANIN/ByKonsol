@@ -132,7 +132,7 @@ export function TheirOrderRow({ m, o }: RowProps) {
         <td style={{ ...td, whiteSpace: 'nowrap' }}>{o.order_date}</td>
         <td style={td}>
           {o.company}{' '}
-          <span style={{ ...tagStyle('#2DD4BF'), marginLeft: 6 }}>
+          <span style={{ ...tagStyle('#2DD4BF'), marginInlineStart: 6 }}>
             {T.who} · THEIR {T.doc}
           </span>
         </td>

@@ -52,7 +52,10 @@ function RateLines({
 }) {
   return (
     <div style={{ marginBottom: 12 }}>
-      <div style={{ display: 'grid', gridTemplateColumns: '180px 1fr 120px 32px', gap: 8, marginBottom: 6 }}>
+      <div
+        className="byk-line-heads"
+        style={{ display: 'grid', gridTemplateColumns: '180px 1fr 120px 32px', gap: 8, marginBottom: 6 }}
+      >
         {['TYPE', 'DESCRIPTION', 'AMOUNT', ''].map(h => (
           <span
             key={h}
@@ -68,7 +71,11 @@ function RateLines({
         ))}
       </div>
       {lines.map((line, i) => (
-        <div key={i} style={{ display: 'grid', gridTemplateColumns: '180px 1fr 120px 32px', gap: 8, marginBottom: 6 }}>
+        <div
+          key={i}
+          className="byk-line"
+          style={{ display: 'grid', gridTemplateColumns: '180px 1fr 120px 32px', gap: 8, marginBottom: 6 }}
+        >
           <select style={inp} value={line.type} onChange={e => updateLine(i, 'type', e.target.value)}>
             {rateTypes.map(r => (
               <option key={r}>{r}</option>

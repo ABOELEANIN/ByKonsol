@@ -1,5 +1,5 @@
 // Days at the port of arrival: the free days of the container count down (demurrage), the days in storage count up.
-import type { Ship } from './mapLib'
+import { fmtNum, fmtSpan, type Ship } from './mapLib'
 
 const DAY = 86_400_000
 /** The countdown asks for attention this many days before the free days end */
@@ -104,3 +104,24 @@ const AMBER = '#F59E0B'
 const GREEN = '#22C55E'
 export const demurrageColor = (d: Demurrage) => (d.over ? RED : d.running && d.left <= SOON * DAY ? AMBER : GREEN)
 export const storageColor = (d: Storage) => (d.over ? RED : d.running && d.free === d.days ? AMBER : GREEN)
+
+/** A count in words: the number, and the words that are translated */
+export type Count = { color: string; n: string; words: string }
+/** Demurrage: time left of the free days, then the days over them */
+export function demurrageCount(d: Demurrage): Count {
+  const color = demurrageColor(d)
+  if (d.free == null) return { color, n: '', words: 'Free days not entered' }
+  if (d.over) return { color, n: fmtNum(d.over), words: 'days over the free days' }
+  return d.running
+    ? { color, n: fmtSpan(d.left), words: 'free days left' }
+    : { color, n: '', words: 'Returned in the free days' }
+}
+export const storageCount = (d: Storage): Count => ({
+  ...{ color: storageColor(d), n: fmtNum(d.days), words: d.running ? 'days in storage' : 'days stored' },
+})
+/** The counts that still run, for the list and for the signs over the cargo in the close-up */
+export function runningCounts(s: Ship, now: number): Count[] {
+  const d = demurrageOf(s, now)
+  const st = storageOf(s, now)
+  return [...(d?.running && d.free != null ? [demurrageCount(d)] : []), ...(st?.running ? [storageCount(st)] : [])]
+}

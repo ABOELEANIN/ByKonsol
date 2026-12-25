@@ -21,7 +21,10 @@ function DisconnectButton({ onOff }: { onOff: () => void }) {
       </Btn>
     )
   return (
-    <span style={{ display: 'flex', gap: 6, alignItems: 'center', fontFamily: exo, fontSize: 13, color: C.sec }}>
+    <span
+      className="byk-wrap"
+      style={{ display: 'flex', gap: 6, alignItems: 'center', fontFamily: exo, fontSize: 13, color: C.sec }}
+    >
       Stop reading this mailbox? Synced mail stays.
       <Btn
         small
@@ -45,10 +48,12 @@ const Title = ({ title, func }: { title: string; func?: Func }) => (
   <div style={{ fontFamily: exo, fontSize: 14, color: C.text }}>
     {title}
     {func?.module_code && (
-      <span style={{ fontFamily: mono, fontSize: 12, color: C.faint, marginLeft: 8 }}>{func.module_code}</span>
+      <span style={{ fontFamily: mono, fontSize: 12, color: C.faint, marginInlineStart: 8 }}>{func.module_code}</span>
     )}
     {func?.is_active === false && (
-      <span style={{ fontFamily: mono, fontSize: 12, color: C.amber, marginLeft: 8 }}>FUNCTION SWITCHED OFF</span>
+      <span style={{ fontFamily: mono, fontSize: 12, color: C.amber, marginInlineStart: 8 }}>
+        FUNCTION SWITCHED OFF
+      </span>
     )}
   </div>
 )
@@ -119,7 +124,7 @@ export function MailboxRow({ kind, m, title, sub, func, act }: RowProps) {
         <Address box={box} sub={sub} />
       </div>
       {box ? <State m={box} /> : <StatusChip m={m} />}
-      <div style={{ display: 'flex', gap: 6 }}>
+      <div className="byk-wrap" style={{ display: 'flex', gap: 6 }}>
         {box ? (
           <Connected kind={kind} m={box} func={func} act={act} />
         ) : (

@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { createClient } from '@/infra/supabase/client'
 import { sync, onProgress, clearCache } from '@/infra/cache/bcache'
-import { warmWorld } from '@/infra/cache/mapcache'
 
 // Loads the browser cache after sign-in. The first time (empty cache) it shows a short "preparing" screen;
 // later checks run quietly. Signing out empties the cache.
@@ -29,7 +28,7 @@ export default function BCacheGate() {
       sb.auth.getSession().then(({ data: d }) => {
         if (d?.session) {
           sync(force)
-          warmWorld()
+          import('@/infra/cache/mapcache').then(m => m.warmWorld()).catch(() => {})
         } else {
           clearCache()
         }

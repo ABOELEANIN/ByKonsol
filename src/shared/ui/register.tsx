@@ -65,7 +65,10 @@ export function Card({ title, right, children }: { title: string; right?: ReactN
 /** The tabs of the page; the open one is underlined */
 export function Tabs<T extends string>({ tabs, at, go }: { tabs: [T, string][]; at: T; go: (tab: T) => void }) {
   return (
-    <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', borderBottom: `1px solid ${C.border}`, marginBottom: 14 }}>
+    <div
+      className="byk-tabs"
+      style={{ display: 'flex', gap: 4, flexWrap: 'wrap', borderBottom: `1px solid ${C.border}`, marginBottom: 14 }}
+    >
       {tabs.map(([key, label]) => (
         <button
           key={key}

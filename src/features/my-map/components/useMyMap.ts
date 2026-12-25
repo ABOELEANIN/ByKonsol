@@ -179,7 +179,7 @@ export function useMyMap({ isAdmin, companyName, startFull }: Args) {
     if (at) flyTo(at.lat, at.lon, 8)
   }
 
-  const close = useCloseUp({ target, data, globe: view === '3D', w3Ready, w3El, stageRef, setSel })
+  const close = useCloseUp({ target, data, globe: view === '3D', w3Ready, w3El, stageRef, setSel, now: nowMs })
   zoomInRef.current = p => close.openCloseUp(p)
   const { stageReady, inCloseUp } = close
   useGlobeMap({

@@ -4,27 +4,32 @@ import { useT } from '@/infra/i18n/client'
 
 // How much this app keeps on the device (map pictures, lists, settings), read from the browser.
 // Shown in the installed app and in a browser tab alike: both use the same storage.
-const LIMIT = 4 * 1073741824 // the map storage cap in public/map-sw.js
+const LIMIT = 8 * 1073741824 // the map storage cap in public/map-sw.js
+/** What the app may keep here: the cap, or 80% of what this browser gives when that is less (the same rule as map-sw.js) */
+const roomOf = (e: StorageEstimate) => Math.min(LIMIT, (e.quota || LIMIT) * 0.8)
 const size = (n: number) =>
-  n >= 1073741824 ? `${(n / 1073741824).toFixed(2)} GB` : `${Math.max(0, Math.round(n / 1048576))} MB`
+  n >= 1073741824
+    ? `${(n / 1073741824).toFixed(2).replace(/\.00$/, '')} GB`
+    : `${Math.max(0, Math.round(n / 1048576))} MB`
 
 export default function CacheSize() {
   const t = useT()
-  const [used, setUsed] = useState<number | null>(null)
+  const [kept, setKept] = useState<{ used: number; room: number } | null>(null)
   useEffect(() => {
     if (!navigator.storage?.estimate) return
     const read = () =>
       navigator.storage
         .estimate()
-        .then(e => setUsed(e.usage ?? 0))
+        .then(e => setKept({ used: e.usage ?? 0, room: roomOf(e) }))
         .catch(() => {})
     read()
     const id = setInterval(read, 30_000) // the map download keeps growing in the background
     return () => clearInterval(id)
   }, [])
-  if (used === null) return null
-  // same look as the "PREPARING YOUR DATA" bar: grey track, green fill, percent of the 4 GB the app may keep
-  const pct = Math.min(100, Math.round((used / LIMIT) * 100))
+  if (!kept) return null
+  const { used, room } = kept
+  // same look as the "PREPARING YOUR DATA" bar: grey track, green fill, percent of what the app may keep
+  const pct = Math.min(100, Math.round((used / room) * 100))
   return (
     <div title={t('Saved on this device')} style={{ marginTop: 4, fontFamily: "'Poppins',sans-serif" }}>
       <div
@@ -53,7 +58,7 @@ export default function CacheSize() {
         />
       </div>
       <div style={{ fontSize: 10, fontWeight: 600, color: 'var(--byk-text)', marginTop: 2, direction: 'ltr' }}>
-        {size(used)} / 4 GB · {pct}%
+        {size(used)} / {size(room)} · {pct}%
       </div>
     </div>
   )

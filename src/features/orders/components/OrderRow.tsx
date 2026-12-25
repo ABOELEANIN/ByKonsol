@@ -25,7 +25,7 @@ export function HeadRow({ names }: { names: string[] }) {
 export function OrderNo({ no, open }: { no: string; open: boolean }) {
   return (
     <td style={{ ...td, color: C.text, fontWeight: 600, whiteSpace: 'nowrap' }}>
-      <span style={{ display: 'inline-flex', verticalAlign: 'middle', marginRight: 8 }}>
+      <span style={{ display: 'inline-flex', verticalAlign: 'middle', marginInlineEnd: 8 }}>
         <PlusBox open={open} color={C.faint} size={13} />
       </span>
       {no}
@@ -40,7 +40,7 @@ function OrderStatus({ m: { lock, linksOf }, o }: RowProps) {
     <td style={td}>
       {tag(STATUS[o.status].label, STATUS[o.status].color)}
       {o.entry_source && (
-        <span style={{ marginLeft: 6 }}>{tag(o.entry_source === 'SOURCE' ? 'SOURCE' : 'MANUAL', C.faint)}</span>
+        <span style={{ marginInlineStart: 6 }}>{tag(o.entry_source === 'SOURCE' ? 'SOURCE' : 'MANUAL', C.faint)}</span>
       )}
       {lock.others.has(o.id) && (
         <div style={{ marginTop: 4 }}>{tag(`EDITING NOW · ${lock.others.get(o.id)}`, C.amber)}</div>
@@ -71,7 +71,7 @@ function OrderButtons({ m: { editable, entryMode, busy, lock, startEdit, cancelO
         </Btn>
       )}
       {editable && (
-        <span style={{ marginLeft: 6 }}>
+        <span style={{ marginInlineStart: 6 }}>
           <Btn
             small
             variant="ghost"
@@ -211,7 +211,7 @@ export function OrderRow({ m, o }: RowProps) {
           }}
         >
           {tax}
-          {temporary && <span style={{ fontSize: 11, marginLeft: 6 }}>TEMP</span>}
+          {temporary && <span style={{ fontSize: 11, marginInlineStart: 6 }}>TEMP</span>}
         </td>
         {!company && <td style={td}>{companyLabel(o.tenant_id)}</td>}
         <td style={{ ...td, fontFamily: mono }}>{o.incoterm}</td>

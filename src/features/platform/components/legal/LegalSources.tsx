@@ -230,7 +230,7 @@ export function SourcesEditor({
                 <Td>
                   <Link href={s.url}>{s.name}</Link>
                   {s.owner_added && (
-                    <span style={{ marginLeft: 6 }}>
+                    <span style={{ marginInlineStart: 6 }}>
                       <Badge color={C.purple}>ADDED BY SUPER ADMIN</Badge>
                     </span>
                   )}

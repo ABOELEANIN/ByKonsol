@@ -20,6 +20,7 @@ import { layoutCss } from '@/shared/lib/tableLayout'
 import { ColumnChooser } from './table/ColumnChooser'
 import { btn } from './table/look'
 import { useLayouts } from './table/useLayouts'
+import { usePhoneCards } from './table/usePhoneCards'
 import { useTables } from './table/useTables'
 import { useTableUnderPointer } from './table/useTableUnderPointer'
 
@@ -47,6 +48,7 @@ export default function TableKit({ isSuperAdmin = false }: { isSuperAdmin?: bool
   const { own, defaults, prefs, prefsRef, update } = layouts
   const prefOf = useCallback((h: string) => prefsRef.current[h], [prefsRef])
   const metas = useTables(path, { prefOf, update })
+  usePhoneCards(path)
   const { active, open, setOpen } = useTableUnderPointer(path)
   const css = useMemo(() => layoutCss(metas, prefs), [metas, prefs])
   const meta = active ? metas.find(m => m.h === active.h) : undefined

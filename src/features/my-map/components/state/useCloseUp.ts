@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { CloseUpStage, loadThree } from '../../lib/closeup'
 import { realModels } from '../../lib/realModels'
+import { runningCounts } from '../../lib/portDays'
 import { cargoColors, closeUpPlace, closeUpShips, closeUpSpec } from '../../lib/closeUpOf'
 import type { CloseUpTarget, PortPin } from '../../lib/closeUpOf'
 import { placeKey, type Sel } from '../../lib/map-helpers'
@@ -25,10 +26,11 @@ type In = {
   w3El: RefObject<HTMLDivElement | null>
   stageRef: RefObject<CloseUpStage | null>
   setSel: (sel: Sel) => void
+  now: number
 }
 
 /** One carrier or place on its own, with every shipment of the organization on it */
-export function useCloseUp({ target, data, globe, w3Ready, w3El, stageRef, setSel }: In) {
+export function useCloseUp({ target, data, globe, w3Ready, w3El, stageRef, setSel, now }: In) {
   const { closeUp, setCloseUp, cargoSel, setCargoSel, exitCloseUp } = target
   const [portCu, setPortCu] = useState<PortPin | null>(null)
   const closeUpRef = useRef(closeUp)
@@ -96,6 +98,11 @@ export function useCloseUp({ target, data, globe, w3Ready, w3El, stageRef, setSe
   useEffect(() => {
     if (stageReady) stageRef.current?.focusCargo(cargoSel)
   }, [stageReady, cuSig, cargoSel, stageRef])
+  // after the drawing: the signs over the cargo are made with it
+  useEffect(() => {
+    if (stageReady)
+      stageRef.current?.setDays(Object.fromEntries(cuShips.map(s => [s.reference, runningCounts(s, now)])))
+  }, [stageReady, cuSig, cuShips, now, stageRef])
   return {
     ...{ setPortCu, openCloseUp, cuShips, cuColor, cuCarrier, cuPlace, cuSpec, stageReady },
     inCloseUp: !!(closeUp && cuSpec && globe),

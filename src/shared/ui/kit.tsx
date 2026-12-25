@@ -87,6 +87,7 @@ function PanelTitle({
 }) {
   return (
     <div
+      className="byk-wrap"
       role="presentation"
       onClick={toggle}
       style={{
@@ -255,7 +256,7 @@ function Label({ id, children, required }: { id?: string; children: ReactNode; r
       }}
     >
       {children}
-      {required && <span style={{ color: C.red, marginLeft: 4 }}>*</span>}
+      {required && <span style={{ color: C.red, marginInlineStart: 4 }}>*</span>}
     </label>
   )
 }
@@ -486,6 +487,7 @@ export function Drawer({
         </div>
         {footer && (
           <div
+            className="byk-wrap"
             style={{
               padding: '14px 24px',
               borderTop: `1px solid ${C.border}`,

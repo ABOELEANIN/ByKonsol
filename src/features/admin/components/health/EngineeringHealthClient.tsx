@@ -44,6 +44,7 @@ export default function EngineeringHealthClient({ code }: { code: Measured[] }) 
       ) : (
         <>
           <dl
+            className="byk-kpi"
             style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',

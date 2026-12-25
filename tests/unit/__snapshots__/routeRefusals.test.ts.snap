@@ -189,6 +189,12 @@ exports[`a visitor who is not signed in > orders/ai-import/route.ts 1`] = `
 ]
 `;
 
+exports[`a visitor who is not signed in > route/sailings/route.ts 1`] = `
+[
+  "POST 401",
+]
+`;
+
 exports[`a visitor who is not signed in > route/truck/route.ts 1`] = `
 [
   "POST 401",

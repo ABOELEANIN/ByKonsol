@@ -67,6 +67,7 @@ export function QueueFigures({ m }: { m: Queue }) {
 
   return (
     <div
+      className="byk-kpi"
       style={{
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))',
@@ -124,7 +125,9 @@ export function QueueBreakdown({ m }: { m: Queue }) {
               <Td style={{ color: C.text, fontWeight: 600 }}>
                 {b.name}
                 {all && (
-                  <span style={{ fontFamily: mono, fontSize: 12, color: C.blue, marginLeft: 8 }}>OPEN PORTAL →</span>
+                  <span style={{ fontFamily: mono, fontSize: 12, color: C.blue, marginInlineStart: 8 }}>
+                    OPEN PORTAL →
+                  </span>
                 )}
               </Td>
               <Td>{b.s.open}</Td>
