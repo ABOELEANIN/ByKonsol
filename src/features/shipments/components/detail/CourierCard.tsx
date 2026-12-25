@@ -1,5 +1,5 @@
 'use client'
-import { COURIERS, courierOf, ParcelStatus, trackingPage } from '@/features/intel/tracking'
+import { COURIERS, courierOf, ParcelStatus, trackingPage } from '@/features/intel/couriers'
 import { createClient } from '@/infra/supabase/client'
 import { saveCourier } from '../../data/shipments'
 import { EditCard } from './EditCard'
