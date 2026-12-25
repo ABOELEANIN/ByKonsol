@@ -29,6 +29,10 @@ const PIN: Record<string, string> = {
 /** The round sign of a port or place */
 export const pinPicture = (kind: string) => `${FOLDER}pin-${PIN[kind] || 'warehouse'}.webp`
 
+const SIGNS = { POL: 'loading', POD: 'discharge', POF: 'filing' }
+/** The sign of a port of the chosen shipment; its point is in the middle below */
+export const portSign = (role: keyof typeof SIGNS) => `${FOLDER}pin-port-of-${SIGNS[role]}.webp`
+
 const SHIP = { CONTAINER: 'container', BULK: 'bulk', TANKER: 'tanker', RORO: 'roro' }
 /** A plane, a truck or the right kind of ship, seen from above with the front up */
 export function vehiclePicture(kind: string, type?: string | null) {

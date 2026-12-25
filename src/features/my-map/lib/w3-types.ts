@@ -47,4 +47,12 @@ export type W3Place = {
   ring?: string
   pri?: number
 }
+/** A port of the chosen shipment and what it is for it: loading (POL), discharge (POD), filing (POF) */
+export type W3ShipPort = {
+  code: string
+  name: string
+  lat: number
+  lon: number
+  roles: ('POL' | 'POD' | 'POF')[]
+}
 export type W3Pick = { type: 'carrier' | 'place'; key: string }

@@ -17,6 +17,7 @@ import { useMapFilters } from './state/useMapFilters'
 import { useMapMoves } from './state/useMapMoves'
 import { useMapWindow } from './state/useMapWindow'
 import { rolesOf, useRingColors } from './state/useRingColors'
+import { useShipPorts } from './state/useShipPorts'
 import { useRoutesSwitch } from './state/useRoutesSwitch'
 import { useDayNight } from './useDayNight'
 import { useEstimates } from './useEstimates'
@@ -156,6 +157,7 @@ export function useMyMap({ isAdmin, companyName, startFull }: Args) {
 
   const { selShips, selCarrier, selPlace } = useChosen(sel, data, ships, places)
   const track = useTrack(replay, selCarrier)
+  const shipPorts = useShipPorts({ supabase, setErr, ships: selShips, w3Ready, mapReady, w3Ref, mapRef })
 
   const { flows, toggleFlows } = useRoutesSwitch(w3Ready, w3Ref)
   const sky = useDayNight(w3Ref, w3Ready, nowMs)
@@ -189,7 +191,7 @@ export function useMyMap({ isAdmin, companyName, startFull }: Args) {
 
   return {
     ...{ companyName, liveData, data, err, updated, company, setCompany, nowMs, admin, director, multi, byCompany },
-    ...{ compColor, colorBy, setColorBy, sel, setSel, selShips, selCarrier, selPlace, view, w3Ready, note },
+    ...{ compColor, colorBy, setColorBy, sel, setSel, selShips, selCarrier, selPlace, shipPorts, view, w3Ready, note },
     ...{ sat, satBusy, portInfo, setPortInfo, home, pickCc, setPickCc, portKinds, setPortKinds, countries },
     ...{ flows, toggleFlows, sky, toggleReplay, flyTo, focusShip, resetView },
     ...filters,

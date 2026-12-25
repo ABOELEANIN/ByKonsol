@@ -1,7 +1,8 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { CAT, CAT_ORDER, font } from '../../lib/mapLib'
 import { FLOW_COLOR } from '../../lib/map-helpers'
-import { pinPicture, vehiclePicture } from '../../lib/pins'
+import { pinPicture, portSign, vehiclePicture } from '../../lib/pins'
+import { PORT_ROLES, ROLE_LABEL } from '../../lib/shipPorts'
 import type { MyMap } from '../useMyMap'
 import { PortKinds } from './PortKinds'
 
@@ -101,7 +102,9 @@ function Ports({ m: { view, home, sel, replayOn } }: { m: MyMap }) {
 
 /** What the lines and colours on the map mean */
 export function Legend({ m }: { m: MyMap }) {
-  const { narrow, listOpen, replayOn, flows } = m
+  const { narrow, listOpen, replayOn, flows, shipPorts } = m
+  const signs = PORT_ROLES.filter(role => shipPorts.some(p => p.roles.includes(role)))
+  const things = [...signs.map(role => [portSign(role), ROLE_LABEL[role]]), ...THINGS]
   return (
     <div
       style={{
@@ -140,7 +143,7 @@ export function Legend({ m }: { m: MyMap }) {
       )}
       <Ports m={m} />
       <NewLine />
-      {THINGS.map(([picture, l]) => (
+      {things.map(([picture, l]) => (
         <span key={l} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
           <span style={{ width: 18, height: 18, background: `url(${picture}) center/100% 100%` }} />
           {l}

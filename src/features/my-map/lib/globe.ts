@@ -2,8 +2,9 @@
 // Engine: CesiumJS (Apache-2.0) from the jsDelivr CDN, no Cesium ion and no keys.
 // Pictures: NASA GIBS (free and open, attribution only): Blue Marble for the whole Earth, Landsat WELD (30 m) when close.
 // It shows the same shipments, sites, routes, country borders and port pins as the drawn map (World3D), which feeds it.
-import type { W3Carrier, W3Place, W3Port, W3Pick } from './w3-types'
+import type { W3Carrier, W3Place, W3Port, W3Pick, W3ShipPort } from './w3-types'
 import { pinHtml, pinPicture, twinHtml, vehiclePicture } from './pins'
+import { SIGN_PX, shipPortLabel, shipPortTitle, signsHtml } from './shipPorts'
 import { placeName } from './placeNames'
 import type {
   Cartesian2,
@@ -82,6 +83,7 @@ type SatInfo = {
   places: W3Place[]
   selKey: string
   ports: W3Port[]
+  shipPorts: W3ShipPort[]
   kinds?: string[] | null
   homeFit: [number, number][] | null
   homeCc: string
@@ -158,6 +160,7 @@ export class EarthGlobe {
   private over: number[][] = []
   private overAt = 0
   private pMarks: (Mark & { p: W3Port })[] = []
+  private sMarks: Mark[] = []
   private kinds: Set<string> | null = null
   private carriers: Record<string, Mark & { c: W3Carrier; since: number; glide: Glide | null }> = {}
   private gliding = 0
@@ -245,6 +248,7 @@ export class EarthGlobe {
     this.setData(info.carriers, info.places, info.selKey)
     this.setRoute(info.route)
     this.setTrack(info.track)
+    this.setShipPorts(info.shipPorts)
     this.setSun(info.sun)
     scene.postRender.addEventListener(this.place)
     this.mo = new MutationObserver(() => this.nameCountries())
@@ -722,6 +726,22 @@ export class EarthGlobe {
     }
     this.scene.requestRender()
   }
+  /** the ports of the chosen shipment: loading, discharge and filing */
+  setShipPorts(list: W3ShipPort[]) {
+    if (!this.alive) return
+    this.sMarks.forEach(m => m.el.remove())
+    this.sMarks = list.map(p => {
+      const el = document.createElement('div')
+      el.title = shipPortTitle(p)
+      el.style.cssText =
+        'position:absolute;left:0;top:0;display:none;direction:ltr;align-items:center;gap:4px;pointer-events:auto;white-space:nowrap;will-change:transform;z-index:3'
+      el.innerHTML = `${signsHtml(p)}<span style="font:700 11px/1.1 'Poppins',sans-serif;color:#fff;background:rgba(15,23,42,.72);padding:2px 6px;border-radius:5px"></span>`
+      ;(el.lastChild as HTMLElement).textContent = shipPortLabel(p)
+      this.layer.appendChild(el)
+      return { el, pos: this.cart(p.lat, p.lon), on: false, w: 0 }
+    })
+    this.scene.requestRender()
+  }
   setFlowsVisible(on: boolean) {
     this.flowsOn = on
     this.flowSig = ''
@@ -843,8 +863,28 @@ export class EarthGlobe {
       taken.push([s.x - 16, s.y - 16, s.x - 13 + m.w, s.y + 16])
       show(m, true, s.x - 13, s.y - 13)
     })
+    this.placeShipPorts({ at, hit, measure, show, taken, d, W })
     this.placePorts({ at, hit, measure, show, taken, d, W })
     this.placeNames({ at, hit, measure, show, taken, d, W })
+  }
+  /** the ports of the chosen shipment always show their sign, and their name where there is room */
+  private placeShipPorts({ at, hit, measure, show, taken }: Room) {
+    this.sMarks.forEach(m => {
+      const s = at(m.pos)
+      if (!s) {
+        show(m, false)
+        return
+      }
+      const [x, y] = [s.x - SIGN_PX / 2, s.y - SIGN_PX]
+      showName(m, true)
+      measure(m)
+      if (hit([x + SIGN_PX, y + 8, x + m.w, y + 26])) {
+        showName(m, false)
+        measure(m)
+      }
+      taken.push([x, y, x + m.w, s.y])
+      show(m, true, x, y)
+    })
   }
   /** ports: the bigger ones first; far away only those, and without a name where there is no room for it */
   private placePorts({ at, hit, measure, show, taken, d }: Room) {
