@@ -45,22 +45,30 @@ let settings: number
 let asked: string[]
 let menu: string
 let down: boolean
+let slow: Record<string, Promise<void>> // answers that are given only later, with what was true when they were asked
 
 async function open(who: Record<string, unknown> = {}) {
   vi.resetModules()
   const v = { 'mdx:CUR': 1, 'mdx:CNT': 1, 'mdx:UOM': 1, 'mdx:INC': 1, 'mdx:UNL': 1, 'mdx:HSC': 1 }
+  const given = async (fn: string, args?: Record<string, unknown>) => {
+    if (fn === 'fn_cache_versions') {
+      const me = { ctx: 'c', uid, tenant: 't', tenant_org: 'i', item_company: 'i', all: false }
+      return { data: { ...me, v: { ...v, 'partners:t': 1, 'items:i': 1, settings }, ...who }, error: null }
+    }
+    const name = args?.p_code ? `${fn}:${args.p_code}` : fn
+    asked.push(name)
+    if (down) return { data: null, error: { message: 'no connection' } }
+    const was = menu
+    await slow[name]
+    if (fn === 'fn_nav_menu_get') return { data: was, error: null }
+    return { data: KEPT[name] ?? KEPT[fn] ?? 'from the database', error: null }
+  }
   const client = {
     auth: { getSession: async () => ({ data: { session: uid ? { user: { id: uid } } : null } }) },
-    rpc: async (fn: string, args?: Record<string, unknown>) => {
-      if (fn === 'fn_cache_versions') {
-        const me = { ctx: 'c', uid, tenant: 't', tenant_org: 'i', item_company: 'i', all: false }
-        return { data: { ...me, v: { ...v, 'partners:t': 1, 'items:i': 1, settings }, ...who }, error: null }
-      }
-      const name = args?.p_code ? `${fn}:${args.p_code}` : fn
-      asked.push(name)
-      if (down) return { data: null, error: { message: 'no connection' } }
-      if (fn === 'fn_nav_menu_get') return { data: menu, error: null }
-      return { data: KEPT[name] ?? KEPT[fn] ?? 'from the database', error: null }
+    // like the real client: something to wait for, that is not a Promise itself
+    rpc: (fn: string, args?: Record<string, unknown>) => {
+      const answer = given(fn, args)
+      return { then: answer.then.bind(answer) }
     },
   }
   const cache = await import('@/infra/cache/bcache')
@@ -76,7 +84,7 @@ async function open(who: Record<string, unknown> = {}) {
 beforeEach(() => {
   disk.clear()
   local.clear()
-  ;[uid, settings, asked, menu, down] = ['u', 1, [], 'menu 1', false]
+  ;[uid, settings, asked, menu, down, slow] = ['u', 1, [], 'menu 1', false, {}]
   vi.stubGlobal('window', {})
   vi.stubGlobal('indexedDB', fakeIndexedDb())
   vi.stubGlobal('localStorage', {
@@ -175,6 +183,36 @@ describe('answers that belong to a person', () => {
     expect(await next.ask('fn_nav_menu_get')).toBe('menu 1')
     await vi.waitFor(() => expect(asked).toEqual(['fn_nav_menu_get']))
     await vi.waitFor(async () => expect(await next.ask('fn_nav_menu_get')).toBe('menu 2'))
+  })
+  it.each(['before', 'during'])('an old menu asked for %s a change is not kept after it', async when => {
+    const { ask } = await open()
+    let answer = () => {}
+    const old = () => {
+      slow.fn_nav_menu_get = new Promise(done => (answer = done))
+      const given = ask('fn_nav_menu_get')
+      return vi.waitFor(() => expect(asked).toContain('fn_nav_menu_get')).then(() => given)
+    }
+    let saved = () => {}
+    slow.fn_feature_save = new Promise(done => (saved = done))
+    const early = when === 'before' ? old() : null
+    if (early) await vi.waitFor(() => expect(asked).toContain('fn_nav_menu_get'))
+    const change = ask('fn_feature_save')
+    const late = early ?? old()
+    await vi.waitFor(() => expect(asked).toHaveLength(2))
+    if (when === 'during') {
+      answer()
+      expect(await late).toBe('menu 1')
+    }
+    menu = 'menu 2'
+    saved()
+    await change
+    slow = {}
+    if (when === 'before') {
+      answer()
+      expect(await late).toBe('menu 1')
+    }
+    expect(await ask('fn_nav_menu_get')).toBe('menu 2')
+    expect(await (await open()).ask('fn_nav_menu_get')).toBe('menu 2')
   })
   it('the kept menu of one person is never shown to the next', async () => {
     const first = await open()
