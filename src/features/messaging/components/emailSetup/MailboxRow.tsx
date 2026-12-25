@@ -48,10 +48,12 @@ const Title = ({ title, func }: { title: string; func?: Func }) => (
   <div style={{ fontFamily: exo, fontSize: 14, color: C.text }}>
     {title}
     {func?.module_code && (
-      <span style={{ fontFamily: mono, fontSize: 12, color: C.faint, marginLeft: 8 }}>{func.module_code}</span>
+      <span style={{ fontFamily: mono, fontSize: 12, color: C.faint, marginInlineStart: 8 }}>{func.module_code}</span>
     )}
     {func?.is_active === false && (
-      <span style={{ fontFamily: mono, fontSize: 12, color: C.amber, marginLeft: 8 }}>FUNCTION SWITCHED OFF</span>
+      <span style={{ fontFamily: mono, fontSize: 12, color: C.amber, marginInlineStart: 8 }}>
+        FUNCTION SWITCHED OFF
+      </span>
     )}
   </div>
 )

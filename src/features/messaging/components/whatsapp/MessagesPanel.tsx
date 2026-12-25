@@ -38,14 +38,14 @@ function MessageRow({ m, onFile }: { m: WaMessage; onFile: (path: string) => voi
         <ShipmentLink m={m} />
       </Td>
       <Td style={{ maxWidth: 520 }}>
-        {m.event && EVENT_LABEL[m.event] && <span style={{ ...meta, marginRight: 6 }}>{EVENT_LABEL[m.event]}</span>}
+        {m.event && EVENT_LABEL[m.event] && <span style={{ ...meta, marginInlineEnd: 6 }}>{EVENT_LABEL[m.event]}</span>}
         <span style={{ whiteSpace: 'pre-wrap' }}>{m.body}</span>
         {m.media_path && (
           <button
             type="button"
             onClick={() => onFile(m.media_path!)}
             style={{
-              marginLeft: 6,
+              marginInlineStart: 6,
               background: 'none',
               border: 'none',
               color: C.blue,

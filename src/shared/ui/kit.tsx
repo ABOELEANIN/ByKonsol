@@ -256,7 +256,7 @@ function Label({ id, children, required }: { id?: string; children: ReactNode; r
       }}
     >
       {children}
-      {required && <span style={{ color: C.red, marginLeft: 4 }}>*</span>}
+      {required && <span style={{ color: C.red, marginInlineStart: 4 }}>*</span>}
     </label>
   )
 }

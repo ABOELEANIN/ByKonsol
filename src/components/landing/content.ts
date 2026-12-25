@@ -2,6 +2,7 @@
 
 import type { WEBSITE_ICONS } from '@/shared/ui/iconMap'
 import { DEFAULT_CONTENT } from './defaultContent'
+import { preview } from './preview'
 import { upgraded } from './upgrade'
 
 export { DEFAULT_CONTENT }
@@ -78,6 +79,8 @@ interface Extras {
 
 export interface LandingContent {
   v: 1
+  /** 6 = the texts of the V6 preview were put in; from then on what the owner deletes stays deleted */
+  previewRevision?: number
   theme: { bg: string; a1: string; a2: string; a3: string }
   brand: { name: string; tagline: string }
   /** Browser tab: the words and the small picture every page shows in the tab. icon is an image data URL; empty = the ByK mark */
@@ -181,6 +184,36 @@ export function blankSection(type: SectionType): Section {
 const over = <T extends object>(standard: T, saved: Partial<T> | undefined): T => ({ ...standard, ...saved })
 const SECTIONS = ['modules', 'zones', 'features', 'cta']
 
+const previous = preview.previous
+
+/** A page saved before the V6 preview: the texts that came with the app are replaced once, the owner's own words stay. */
+function withPreview(section: Section): Section {
+  if (section.type === 'features' && section.id === 'platform') {
+    return {
+      ...section,
+      items: section.items.map(item =>
+        item.id === 'f4' && item.text === previous.feature ? { ...item, text: preview.platform } : item,
+      ),
+    }
+  }
+  if (section.type !== 'zones' || section.id !== 'cdz') return section
+  const items = section.items.map(item => {
+    const updated = preview.items.find(a => a.code === item.code)
+    const old = previous.items.find(a => a.code === item.code)
+    return updated && (!item.example || item.example === old?.example) ? { ...item, example: updated.example } : item
+  })
+  const added = preview.items.filter(
+    a => !previous.items.some(p => a.code === p.code) && !items.some(item => item.code === a.code || item.id === a.id),
+  )
+  return {
+    ...section,
+    items: [...items, ...added],
+    label: section.label === previous.label ? preview.label : section.label,
+    title: section.title === previous.title ? preview.title : section.title,
+    sub: section.sub === previous.sub ? preview.sub : section.sub,
+  }
+}
+
 /** Saved content merged over the defaults, so older saves keep working after new fields are added */
 export function normalize(input: unknown): LandingContent {
   const saved = input as (Partial<LandingContent> & { sections?: unknown }) | null | undefined
@@ -190,8 +223,12 @@ export function normalize(input: unknown): LandingContent {
   const raw = page.extras ? page : upgraded(page)
   const d = DEFAULT_CONTENT
   const { nav, hero } = raw
+  const migrate = page.previewRevision !== 6
+  const extras = over(d.extras, raw.extras)
+  if (migrate && !extras.topics.includes(preview.topic)) extras.topics = [...extras.topics, preview.topic]
   return {
     v: 1,
+    previewRevision: 6,
     theme: over(d.theme, raw.theme),
     brand: over(d.brand, raw.brand),
     tab: over(d.tab, raw.tab),
@@ -202,8 +239,8 @@ export function normalize(input: unknown): LandingContent {
       primary: over(d.hero.primary, hero?.primary),
       secondary: over(d.hero.secondary, hero?.secondary),
     },
-    sections: raw.sections.filter(s => s && SECTIONS.includes(s.type)),
+    sections: raw.sections.filter(s => s && SECTIONS.includes(s.type)).map(s => (migrate ? withPreview(s) : s)),
     footer: over(d.footer, raw.footer),
-    extras: over(d.extras, raw.extras),
+    extras,
   }
 }

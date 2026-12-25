@@ -6753,6 +6753,38 @@ test('custody: a lot, a release, and an export that is saved once and as it was 
   }
 })
 
+/** What does not fit: the page itself, and a table that is wider than the screen */
+const tooWide = () => {
+  const wide = innerWidth + 1
+  const tables = [...document.querySelectorAll('.byk-main table')].filter(t => t.getBoundingClientRect().width > wide)
+  return { page: document.documentElement.scrollWidth > wide, tables: tables.length }
+}
+for (const [who, paths] of Object.entries(SCREENS))
+  test(`on a phone every page fits the screen: ${who}`, async ({ page }) => {
+    test.setTimeout(paths.length * 15_000 + 30_000)
+    await page.setViewportSize({ width: 390, height: 844 })
+    if (who !== 'visitor') await signIn(page, who)
+    for (const path of paths.filter(p => p !== '/my-map')) {
+      await page.goto(path)
+      await expect(page.locator('h1, h2, main, form').first(), path).toBeVisible()
+      await page.waitForTimeout(400)
+      await expect.poll(() => page.evaluate(tooWide), path).toEqual({ page: false, tables: 0 })
+    }
+  })
+
+test('on a phone each order is a card with the name of each column, on a wide screen a table', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await signIn(page, 'manager')
+  await page.goto('/orders/purchase')
+  const table = page.getByRole('main').locator('table').first()
+  await expect(table).toHaveClass(/byk-cards/)
+  const cell = table.locator('tbody td[data-label]').nth(1)
+  await expect(cell).toHaveAttribute('data-label', /./)
+  await expect(cell).toHaveCSS('display', 'block')
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await expect(cell).toHaveCSS('display', 'table-cell')
+})
+
 test('side menu: opened groups are remembered, and on a phone the keyboard goes in and out with it', async ({
   page,
 }) => {

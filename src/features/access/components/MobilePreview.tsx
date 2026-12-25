@@ -185,7 +185,7 @@ function Bar({ m }: { m: Model }) {
           fontFamily: "'Poppins',sans-serif",
           fontSize: 12,
           letterSpacing: '0.06em',
-          marginRight: 6,
+          marginInlineEnd: 6,
         }}
       >
         <PhoneIcon size={14} />
@@ -225,7 +225,7 @@ function Bar({ m }: { m: Model }) {
       >
         ↻ <span>RELOAD</span>
       </button>
-      <span style={{ color: '#9CA3AF', fontFamily: 'monospace', fontSize: 11, marginLeft: 4 }}>
+      <span style={{ color: '#9CA3AF', fontFamily: 'monospace', fontSize: 11, marginInlineStart: 4 }}>
         {w} × {h}
         {scale < 1 ? ` · ${Math.round(scale * 100)}%` : ''}
       </span>

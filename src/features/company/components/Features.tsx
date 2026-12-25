@@ -243,7 +243,7 @@ export default function FeatureSettings({ company }: { company?: string }) {
             </Link>
           )}
         </div>
-        <div style={{ padding: '14px 20px 6px', marginLeft: 16 }}>
+        <div style={{ padding: '14px 20px 6px', marginInlineStart: 16 }}>
           {['MAIL_P', 'MAIL_S', 'MAIL_W', 'MAIL_C'].map(c => row(get(c)))}
         </div>
         {node}

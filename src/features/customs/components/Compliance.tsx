@@ -111,7 +111,7 @@ export default function ComplianceSettings({ company }: { company?: string }) {
               style={{
                 padding: '14px 20px 6px',
                 borderBottom: n === 1 ? '1px solid var(--byk-border)' : 'none',
-                marginLeft: 16,
+                marginInlineStart: 16,
               }}
             >
               {g(n).map(row)}
@@ -119,7 +119,7 @@ export default function ComplianceSettings({ company }: { company?: string }) {
           ),
       )}
       {mods.filter(m => !m.base && m.group == null).length > 0 && (
-        <div style={{ padding: '14px 20px 6px', marginLeft: 16 }}>
+        <div style={{ padding: '14px 20px 6px', marginInlineStart: 16 }}>
           {mods.filter(m => !m.base && m.group == null).map(row)}
         </div>
       )}

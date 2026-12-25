@@ -78,7 +78,7 @@ function Declaration({ m, d }: { m: CustodyM; d: Row }) {
                       style={{
                         cursor: 'pointer',
                         textDecoration: u.reversed ? 'line-through' : 'underline',
-                        marginRight: 6,
+                        marginInlineEnd: 6,
                       }}
                     >{`#${u.consumption_id} ${qty(u.qty)}`}</span>
                   ))}
