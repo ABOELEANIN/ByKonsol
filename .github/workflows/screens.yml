@@ -22,7 +22,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4]
+        # the map draws one test at a time (playwright.screens.config.ts), so it has its own two machines
+        include:
+          - { part: 1, project: screens, shard: 1/2 }
+          - { part: 2, project: screens, shard: 2/2 }
+          - { part: 3, project: map, shard: 1/2 }
+          - { part: 4, project: map, shard: 2/2 }
     services:
       pg:
         image: postgres:17
@@ -66,10 +71,10 @@ jobs:
       - name: Install the test browser
         run: npx playwright install --only-shell chromium # the runner image already has the system libraries
       - name: The main screens look the same (tests/pictures)
-        if: matrix.part == 1
+        if: matrix.part == 3
         run: npm run test:pictures
       - name: The pictures that differ
-        if: failure() && matrix.part == 1
+        if: failure() && matrix.part == 3
         uses: actions/upload-artifact@v4
         with:
           name: pictures
@@ -78,7 +83,7 @@ jobs:
           if-no-files-found: ignore
       - name: Screens and accessibility
         if: success() || failure()
-        run: npm run test:screens -- --shard=${{ matrix.part }}/4
+        run: npm run test:screens -- --project=${{ matrix.project }} --shard=${{ matrix.shard }}
 
   screens:
     needs: part
