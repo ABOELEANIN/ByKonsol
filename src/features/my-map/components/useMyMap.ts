@@ -121,7 +121,7 @@ export function useMyMap({ isAdmin, companyName, startFull }: Args) {
 
   const { data, routes } = useEstimates(liveData, liveRoutes as Ways, replayOn ? rp : null, rt)
   const nowMs = data ? Date.parse(data.now) : Date.now()
-  const { admin, director, multi } = rolesOf(liveData, isAdmin, company)
+  const { admin, director, multi, picksCustomer } = rolesOf(liveData, isAdmin, company)
   const byCompany = multi && colorBy === 'company'
   const { compColor, ringOf, priOf } = useRingColors(liveData, byCompany, nowMs)
   const filters = useMapFilters(data, liveData, nowMs, multi)
@@ -190,7 +190,21 @@ export function useMyMap({ isAdmin, companyName, startFull }: Args) {
   })
 
   return {
-    ...{ companyName, liveData, data, err, updated, company, setCompany, nowMs, admin, director, multi, byCompany },
+    ...{
+      companyName,
+      liveData,
+      data,
+      err,
+      updated,
+      company,
+      setCompany,
+      nowMs,
+      admin,
+      director,
+      multi,
+      picksCustomer,
+      byCompany,
+    },
     ...{ compColor, colorBy, setColorBy, sel, setSel, selShips, selCarrier, selPlace, shipPorts, view, w3Ready, note },
     ...{ sat, satBusy, portInfo, setPortInfo, home, pickCc, setPickCc, portKinds, setPortKinds, countries },
     ...{ flows, toggleFlows, sky, toggleReplay, flyTo, focusShip, resetView },

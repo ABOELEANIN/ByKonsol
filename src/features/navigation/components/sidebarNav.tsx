@@ -52,7 +52,8 @@ export const navItems: NavItem[] = [
   { href: '/orders/purchase', label: 'PURCHASE ORDERS', icon: '⇲', roles: ALL },
   { href: '/orders/sales', label: 'SALES ORDERS', icon: '⇱', roles: ALL },
   { href: '/portal', label: 'MY PORTAL', icon: '◉', roles: ALL },
-  { href: '/my-map', label: 'MY MAP', icon: '◎', roles: ALL },
+  // only these and the Logistics Director, who has it in his own group (owner rule 25 Dec 2026; see mayUseMyMap)
+  { href: '/my-map', label: 'MY MAP', icon: '◎', roles: MANAGERS },
   { href: '/templates', label: 'PROCESSES', icon: '◫', roles: ADMINS },
   { href: '/assignments', label: 'STEP ASSIGNMENT', icon: '⇄', roles: ADMINS },
   {

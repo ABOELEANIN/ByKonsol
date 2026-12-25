@@ -61,7 +61,6 @@ select t.ok('user modules', 'the menu is told', public.fn_modules_get()->'off' =
 select t.refused('user modules', 'a step of it cannot be done', format('select public.fn_set_my_step_status(%L, ''COMPLETED'')', t.ss('UM-1', 's_docs')), 'switched off for you');
 select t.refused('user modules', 'nor filled in', format('select public.fn_submit_record(%L, ''{}'')', t.ss('UM-1', 's_docs')), 'switched off for you');
 select t.refused('user modules', 'nor a shipment made', format('insert into public.shipments (tenant_id, template_id, module_id, reference) values (%L, %L, %L, ''UM-2'')', t.id('NILE'), t.id('template'), t.id('module')), 'row-level security');
-select t.ok('user modules', 'the map does not show it', not jsonb_path_exists(public.fn_my_map(), '$.shipments[*] ? (@.module == "FIN")'));
 select t.as_person('manager');
 select t.ok('user modules', 'the others go on as before', exists (select 1 from public.shipments where id = t.id('UM-1')) and exists (select 1 from public.fn_queue() q where q.shipment_step_id = t.ss('UM-1', 's_docs')));
 

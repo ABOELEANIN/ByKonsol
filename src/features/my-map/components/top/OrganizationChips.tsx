@@ -7,7 +7,7 @@ const Sign = ({ name }: { name: IconName }) => (
   <AppIcon name={name} size={16} style={{ verticalAlign: 'text-bottom' }} />
 )
 
-/** For a director: every organization at a glance */
+/** For the portal admins: every Portal Customer at a glance, a click shows only that one */
 export function OrganizationChips({ m }: { m: MyMap }) {
   const { perCompany, setCompany, setSel, compColor } = m
   return (

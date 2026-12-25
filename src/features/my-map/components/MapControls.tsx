@@ -1,6 +1,6 @@
 'use client'
 import type { MyMap } from './useMyMap'
-import { ColourBy, CountryPicker, PortTypes } from './controls/MapChoices'
+import { ColourBy, CountryPicker, CustomerPicker, PortTypes } from './controls/MapChoices'
 import { PhoneControls } from './controls/PhoneControls'
 import { ToolButtons } from './controls/ToolButtons'
 import { ViewButtons } from './controls/ViewButtons'
@@ -38,6 +38,7 @@ export default function MapControls({ m }: { m: MyMap }) {
         gap: 6,
       }}
     >
+      <CustomerPicker m={m} />
       {multi && !inCloseUp && <ColourBy m={m} />}
       {globe && countries.length > 0 && <CountryPicker m={m} />}
       {globe && <PortTypes m={m} />}

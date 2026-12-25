@@ -1,11 +1,12 @@
 import { useMemo } from 'react'
 import { CAT, CAT_ORDER, COMPANY_COLORS, worstCat, type MapData, type Ship } from '../../lib/mapLib'
 
-/** Who looks at the map; `multi`: the shipments of several organizations are on it */
+/** Who looks at the map; `picksCustomer`: a portal admin, who may choose one Portal Customer; `multi`: the shipments of several organizations are on it */
 export function rolesOf(live: MapData | null, isAdmin: boolean, company: string) {
   const admin = isAdmin || !!live?.is_admin
   const several = (live?.companies?.length || 0) > 1
-  return { admin, director: !!live?.is_director, multi: admin && !company && several }
+  const director = !!live?.is_director
+  return { admin, director, multi: admin && !company && several, picksCustomer: admin && !director }
 }
 
 const GREY = '#64748B'

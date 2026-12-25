@@ -8,12 +8,12 @@ import { StatusChips } from './top/StatusChips'
 import { TopHead } from './top/TopHead'
 
 export default function MapTop({ m }: { m: MyMap }) {
-  const { err, narrow, filtersOpen, multi, perCompany } = m
+  const { err, narrow, filtersOpen, multi, picksCustomer, perCompany } = m
   return (
     <>
       <TopHead m={m} />
       <KpiTiles m={m} />
-      {multi && perCompany.length > 1 && !narrow && <OrganizationChips m={m} />}
+      {picksCustomer && multi && perCompany.length > 1 && !narrow && <OrganizationChips m={m} />}
       <SearchRow m={m} />
       {filtersOpen && <FilterPanel m={m} />}
       {!narrow && (

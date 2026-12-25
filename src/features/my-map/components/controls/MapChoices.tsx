@@ -4,6 +4,33 @@ import { pinPicture } from '../../lib/pins'
 import { kindsOf, switched } from '../../lib/portKinds'
 import type { MyMap } from '../useMyMap'
 
+const pickerBox: CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 6,
+  background: 'rgba(255,255,255,.92)',
+  borderRadius: 8,
+  padding: '3px 4px 3px 8px',
+  maxWidth: '100%',
+  boxSizing: 'border-box',
+  boxShadow: '0 2px 8px rgba(0,0,0,.2)',
+  fontSize: 11,
+  fontWeight: 700,
+  color: '#64748B',
+}
+const pickerList: CSSProperties = {
+  border: '1px solid #CBD5E1',
+  borderRadius: 6,
+  padding: '3px 6px',
+  fontFamily: font,
+  fontSize: 12,
+  fontWeight: 600,
+  color: '#0F172A',
+  background: '#fff',
+  minWidth: 0,
+  cursor: 'pointer',
+}
+
 /** Colours by status or by organization */
 export function ColourBy({ m }: { m: MyMap }) {
   const { colorBy, setColorBy } = m
@@ -45,26 +72,39 @@ export function ColourBy({ m }: { m: MyMap }) {
   )
 }
 
+/** For the Portal Super Admin and Portal Admins only: the map of every Portal Customer, or of one (owner, 25 Dec 2026) */
+export function CustomerPicker({ m }: { m: MyMap }) {
+  const { company, setCompany, setSel, liveData, picksCustomer, inCloseUp, narrow, setMapOpt } = m
+  if (!picksCustomer || inCloseUp || !liveData?.companies?.length) return null
+  return (
+    <label style={pickerBox}>
+      <span>Portal Customer</span>
+      <select
+        value={company}
+        onChange={e => {
+          setSel(null)
+          setCompany(e.target.value)
+          if (narrow) setMapOpt(false)
+        }}
+        aria-label="Portal Customer"
+        style={{ ...pickerList, maxWidth: narrow ? 150 : 210 }}
+      >
+        <option value="">All Portal Customers</option>
+        {liveData.companies.map(c => (
+          <option key={c.id} value={c.id} translate="no">
+            {c.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
 /** The country whose ports are shown */
 export function CountryPicker({ m }: { m: MyMap }) {
   const { home, pickCc, setPickCc, setSel, countries, narrow, setMapOpt } = m
   return (
-    <label
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 6,
-        background: 'rgba(255,255,255,.92)',
-        borderRadius: 8,
-        padding: '3px 4px 3px 8px',
-        maxWidth: '100%',
-        boxSizing: 'border-box',
-        boxShadow: '0 2px 8px rgba(0,0,0,.2)',
-        fontSize: 11,
-        fontWeight: 700,
-        color: '#64748B',
-      }}
-    >
+    <label style={pickerBox}>
       <span>Country</span>
       <select
         translate="no"
@@ -75,19 +115,7 @@ export function CountryPicker({ m }: { m: MyMap }) {
           if (narrow) setMapOpt(false)
         }}
         aria-label="Country"
-        style={{
-          border: '1px solid #CBD5E1',
-          borderRadius: 6,
-          padding: '3px 6px',
-          fontFamily: font,
-          fontSize: 12,
-          fontWeight: 600,
-          color: '#0F172A',
-          background: '#fff',
-          maxWidth: narrow ? 150 : 210,
-          minWidth: 0,
-          cursor: 'pointer',
-        }}
+        style={{ ...pickerList, maxWidth: narrow ? 150 : 210 }}
       >
         {!home && <option value="">—</option>}
         {countries.map(c => (
