@@ -8723,6 +8723,9 @@
   "STOCK REVERSAL": "عكس المخزون",
   "SUPPLIER CREDIT": "دائن المورد",
   "VAT ADJUSTMENT": "تسوية ضريبة القيمة المضافة",
+  "Translated by AI. Only the official text of the law counts.": "ترجمة بالذكاء الاصطناعي. النص الرسمي للقانون وحده هو المعتمد.",
+  "SHOW ENGLISH TEXT": "عرض النص الإنجليزي",
+  "SHOW TRANSLATION": "عرض الترجمة",
   "PANVAYA endpoint {a} has no sync handler": "ليس لنقطة النهاية PANVAYA {a} معالج مزامنة",
   "Signed in; credits left: {a}": "تم تسجيل الدخول؛ الرصيد المتبقي: {a}"
 }

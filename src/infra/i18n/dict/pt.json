@@ -8723,6 +8723,9 @@
   "STOCK REVERSAL": "REVERSÃO DE STOCK",
   "SUPPLIER CREDIT": "CRÉDITO DO FORNECEDOR",
   "VAT ADJUSTMENT": "AJUSTE DE IVA",
+  "Translated by AI. Only the official text of the law counts.": "Traduzido por IA. Só o texto oficial da lei é válido.",
+  "SHOW ENGLISH TEXT": "MOSTRAR O TEXTO EM INGLÊS",
+  "SHOW TRANSLATION": "MOSTRAR A TRADUÇÃO",
   "PANVAYA endpoint {a} has no sync handler": "O endpoint PANVAYA {a} não tem gestor de sincronização",
   "Signed in; credits left: {a}": "Sessão iniciada; créditos restantes: {a}"
 }

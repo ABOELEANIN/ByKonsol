@@ -3,11 +3,18 @@ import { plural } from '@/shared/lib/format'
 import type { Db } from '@/infra/supabase/types'
 import { lexInstrument, lexSearch } from '../../data/platform'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Badge, C, Drawer, Empty, Input, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
+import { Badge, Btn, C, Drawer, Empty, Input, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
 import { LegalRow, DOMAIN_NAMES, STATUS_COLOR, TIER_COLOR, when, day, Link } from './legal-shared'
 import { unread } from '@/shared/lib/answers'
 import { Waiting } from '@/shared/ui/NoAnswer'
 import { pressRow } from '@/shared/ui/press'
+import { useLocale } from '@/infra/i18n/client'
+
+/** The English title is translated on the screen; an Arabic reader has the official title already */
+const EnglishTitle = ({ i }: { i: LegalRow }) => {
+  const official = useLocale() === 'ar' && !!i.title_ar
+  return i.title_en && !official ? <div>{i.title_en}</div> : null
+}
 
 export function Registry({ supabase, open }: { supabase: Db; open: (id: string) => void }) {
   const [q, setQ] = useState('')
@@ -103,7 +110,7 @@ export function Registry({ supabase, open }: { supabase: Db; open: (id: string) 
                         {r.title_ar}
                       </div>
                     )}
-                    {r.title_en && <div>{r.title_en}</div>}
+                    <EnglishTitle i={r} />
                     {!r.title_ar && !r.title_en && r.title_fr && <div lang="fr">{r.title_fr}</div>}
                   </Td>
                   <Td>
@@ -136,7 +143,7 @@ const Titles = ({ i }: One) => (
         {i.title_ar}
       </div>
     )}
-    {i.title_en && <div>{i.title_en}</div>}
+    <EnglishTitle i={i} />
     {i.title_fr && (
       <div lang="fr" style={{ color: C.sec }}>
         {i.title_fr}
@@ -189,13 +196,35 @@ const Sources = ({ i }: One) => (
     ))}
   </div>
 )
+const NoteText = ({ text }: { text: string }) => {
+  const translated = useLocale() !== 'en'
+  const [original, setOriginal] = useState(false)
+  return (
+    <>
+      {translated && (
+        <div style={{ color: C.faint, fontSize: 12, marginBottom: 6 }}>
+          <span>Translated by AI. Only the official text of the law counts.</span>{' '}
+          <Btn small variant="ghost" onClick={() => setOriginal(!original)}>
+            {original ? 'SHOW TRANSLATION' : 'SHOW ENGLISH TEXT'}
+          </Btn>
+        </div>
+      )}
+      <div
+        key={String(original)}
+        translate={original ? 'no' : undefined}
+        dir={original ? 'ltr' : 'auto'}
+        style={{ whiteSpace: 'pre-wrap', lineHeight: 1.6, fontSize: 13 }}
+      >
+        {text}
+      </div>
+    </>
+  )
+}
 const FullText = ({ note }: { note: LegalRow['note'] }) => (
   <div>
     <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, marginBottom: 4 }}>FULL-TEXT NOTE</div>
     {note ? (
-      <div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.6, fontSize: 13 }}>
-        {typeof note === 'string' ? note : note.body_md}
-      </div>
+      <NoteText text={typeof note === 'string' ? note : note.body_md} />
     ) : (
       <span style={{ color: C.faint, fontSize: 13 }}>Registry only so far.</span>
     )}

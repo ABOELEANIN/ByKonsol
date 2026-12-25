@@ -8723,6 +8723,9 @@
   "STOCK REVERSAL": "स्टॉक उलटाव",
   "SUPPLIER CREDIT": "आपूर्तिकर्ता क्रेडिट",
   "VAT ADJUSTMENT": "वैट समायोजन",
+  "Translated by AI. Only the official text of the law counts.": "AI द्वारा अनुवादित। केवल कानून का आधिकारिक पाठ मान्य है।",
+  "SHOW ENGLISH TEXT": "अंग्रेज़ी पाठ दिखाएँ",
+  "SHOW TRANSLATION": "अनुवाद दिखाएँ",
   "PANVAYA endpoint {a} has no sync handler": "PANVAYA एंडपॉइंट {a} के लिए कोई सिंक हैंडलर नहीं है",
   "Signed in; credits left: {a}": "साइन इन हो गया; शेष क्रेडिट: {a}"
 }
