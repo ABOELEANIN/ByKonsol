@@ -148,6 +148,7 @@ function packingPaper(p: Papers, lines: Line[]): Paper {
 const TRANSPORT: Record<string, [string, string]> = {
   SEA: ['bill_of_lading', 'Bill of Lading'],
   AIR: ['air_waybill', 'Air Waybill'],
+  EXPRESS: ['air_waybill', 'Air Waybill'],
   LAND: ['road_consignment_note', 'Road Consignment Note (CMR)'],
 }
 function transportPaper(p: Papers, lines: Line[]): Paper | null {

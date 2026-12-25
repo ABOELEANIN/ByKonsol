@@ -124,7 +124,7 @@ export function useMyMap({ isAdmin, companyName, startFull }: Args) {
   const { admin, director, multi, picksCustomer } = rolesOf(liveData, isAdmin, company)
   const byCompany = multi && colorBy === 'company'
   const { compColor, ringOf, priOf } = useRingColors(liveData, byCompany, nowMs)
-  const filters = useMapFilters(data, liveData, nowMs, multi)
+  const filters = useMapFilters(data, liveData, nowMs, multi, { supabase, company, setErr })
   const { ships, carriers, places, flowOf } = filters
   const setCompany = (id: string) => {
     setCompanyId(id)
@@ -171,7 +171,9 @@ export function useMyMap({ isAdmin, companyName, startFull }: Args) {
   const carrierTick = tickOf(selCarrier, replayOn)
 
   const { flyTo, focusShip, resetView } = useMapMoves({
-    ...{ view, w3Ready, mapReady, w3Ref, mapRef, q: filters.q, ships, setSel },
+    ...{ view, w3Ready, mapReady, w3Ref, mapRef, ships, setSel },
+    // the map moves when the answer about the orders is there too
+    q: filters.ordersPending ? '' : filters.q,
   })
   pickRef.current = p => {
     const at = (p.type === 'carrier' ? data?.carriers : places)?.find(x => x.key === p.key)

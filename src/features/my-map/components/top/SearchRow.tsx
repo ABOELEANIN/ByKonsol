@@ -1,8 +1,9 @@
 import type { MyMap } from '../useMyMap'
-import { font } from '../../lib/mapLib'
+import { font, MOT_LABEL } from '../../lib/mapLib'
 import { chip } from './StatusChips'
 
-const SEARCH_HINT = 'Search ACID, reference, vessel, flight, container, B/L, external organization, port or goods'
+const SEARCH_HINT =
+  'Search PO, SO, goods, ACID, reference, vessel, flight, container, B/L, external organization or port'
 type Choice = readonly [value: string, name: string]
 const DIRECTIONS: Choice[] = [
   ['', 'All'],
@@ -10,12 +11,7 @@ const DIRECTIONS: Choice[] = [
   ['EXPORT', 'Export'],
   ['LOCAL', 'Local'],
 ]
-const MODES: Choice[] = [
-  ['', 'All'],
-  ['SEA', 'Sea'],
-  ['AIR', 'Air'],
-  ['LAND', 'Land'],
-]
+const MODES: Choice[] = [['', 'All'], ...Object.entries(MOT_LABEL)]
 
 /** Search and filters; on a phone the search stands above one row of filters */
 export function SearchRow({ m }: { m: MyMap }) {
@@ -34,8 +30,8 @@ export function SearchRow({ m }: { m: MyMap }) {
         className="byk-mm-scroll"
         style={narrow ? { display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' } : { display: 'contents' }}
       >
-        <Segments value={dir} set={setDir} choices={DIRECTIONS} />
-        <Segments value={mode} set={setMode} choices={MODES} />
+        <Segments label="Direction" value={dir} set={setDir} choices={DIRECTIONS} />
+        <Segments label="Mode of transport" shown value={mode} set={setMode} choices={MODES} />
         <FiltersButton m={m} />
         {(nFilters > 0 || [kpi, status, dir, mode, cxLayer].some(Boolean)) && (
           <button type="button" onClick={clearFilters} style={{ ...chip(false, '#94A3B8'), flexShrink: 0 }}>
@@ -117,19 +113,35 @@ function SearchBox({ m }: { m: MyMap }) {
   )
 }
 
-function Segments({ value: cur, set, choices }: { value: string; set: (v: string) => void; choices: Choice[] }) {
+type SegmentsProps = {
+  label: string
+  /** the label stands in front of the buttons; otherwise it is only read aloud */
+  shown?: boolean
+  value: string
+  set: (v: string) => void
+  choices: Choice[]
+}
+function Segments({ label, shown, value: cur, set, choices }: SegmentsProps) {
   return (
     <div
+      role="group"
+      aria-label={label}
       style={{
         display: 'inline-flex',
-        flexShrink: 0,
+        flexWrap: 'wrap',
+        maxWidth: '100%',
         background: 'var(--byk-surface)',
         border: '1px solid var(--byk-border)',
         borderRadius: 7,
         padding: 2,
       }}
     >
-      {choices.map(([val, label]) => (
+      {shown && (
+        <span style={{ alignSelf: 'center', padding: '0 8px', fontSize: 11, fontWeight: 600, color: 'var(--byk-sub)' }}>
+          {label}
+        </span>
+      )}
+      {choices.map(([val, name]) => (
         <button
           key={val || 'all'}
           type="button"
@@ -148,7 +160,7 @@ function Segments({ value: cur, set, choices }: { value: string; set: (v: string
             fontWeight: cur === val ? 700 : 400,
           }}
         >
-          {label}
+          {name}
         </button>
       ))}
     </div>

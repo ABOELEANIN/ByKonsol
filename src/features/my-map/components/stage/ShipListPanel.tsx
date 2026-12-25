@@ -1,6 +1,7 @@
 import { FromTo } from '@/shared/ui/FromTo'
 import { asButton } from '../../lib/asButton'
 import { DIR_LABEL, font, mono, type Ship } from '../../lib/mapLib'
+import { findText, foundFor } from '../../lib/orderSearch'
 import { statusOf } from '../../lib/shipCard'
 import { PortDaysLine } from '../ship/ShipPortDays'
 import type { MyMap } from '../useMyMap'
@@ -36,7 +37,9 @@ export function ShipListPanel({ m }: { m: MyMap }) {
       <div style={{ overflowY: 'auto', flex: 1 }}>
         {!data && <div style={{ padding: 16, fontSize: 13, color: 'var(--byk-sub)' }}>Loading…</div>}
         {data && !ships.length && (
-          <div style={{ padding: 16, fontSize: 13, color: 'var(--byk-sub)' }}>No shipments match.</div>
+          <div style={{ padding: 16, fontSize: 13, color: 'var(--byk-sub)' }}>
+            {m.ordersPending ? 'Searching…' : 'No shipments match.'}
+          </div>
         )}
         {ships.map(s => (
           <ShipRow key={s.id} s={s} m={m} />
@@ -178,9 +181,24 @@ function ShipRow({ s, m }: { s: Ship; m: MyMap }) {
         {s.carrier_name || '—'} · <FromTo from={s.origin_code} to={s.dest_code} />
         {admin && s.company ? ` · ${s.company}` : ''}
       </div>
+      <FoundOrders s={s} m={m} />
       <PortDaysLine s={s} now={nowMs} />
     </div>
   )
+}
+
+/** Why the search found this shipment: the orders or order lines that have the words */
+function FoundOrders({ s, m }: { s: Ship; m: MyMap }) {
+  const found = foundFor(s, m.orders)?.found || []
+  return found.map(f => (
+    <div
+      key={`${f.kind}${f.no}${f.line ?? ''}`}
+      translate="no"
+      style={{ fontSize: 11, fontWeight: 600, color: 'var(--byk-text)', marginTop: 2, overflowWrap: 'anywhere' }}
+    >
+      {findText(f)}
+    </div>
+  ))
 }
 
 /** Opens the list again */

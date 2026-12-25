@@ -1,7 +1,7 @@
 // The journey of a shipment: how it travels, between which ports and when (public.fn_shipment_journey).
 import { loadsOf } from '@/shared/lib/loadTypes'
 
-type JourneyMode = 'SEA' | 'AIR' | 'LAND'
+type JourneyMode = 'SEA' | 'AIR' | 'LAND' | 'RAIL' | 'EXPRESS'
 export type Journey = {
   mode: string | null
   /** Load type: how much of the container or truck it fills (shared/lib/loadTypes) */
@@ -22,7 +22,9 @@ export type JourneyForm = Record<keyof Journey, string>
 export const MODES: [JourneyMode, string][] = [
   ['SEA', 'Sea'],
   ['AIR', 'Air'],
-  ['LAND', 'Land'],
+  ['LAND', 'Road'],
+  ['RAIL', 'Rail'],
+  ['EXPRESS', 'Express'],
 ]
 const DATES = ['etd', 'atd', 'eta', 'ata'] as const
 
@@ -34,8 +36,14 @@ export function toBox(at: string | null) {
 }
 
 /** How it travels, also when an older form saved it in other words ("Ocean FCL", "Air freight"). */
+const SAID: [RegExp, JourneyMode][] = [
+  [/express|courier/i, 'EXPRESS'],
+  [/rail/i, 'RAIL'],
+  [/air|flight/i, 'AIR'],
+  [/road|truck|land|ftl|ltl|grp/i, 'LAND'],
+]
 export const modeOf = (mode: string | null): JourneyMode | '' =>
-  !mode ? '' : /air|flight/i.test(mode) ? 'AIR' : /road|truck|land|rail|ftl|ltl|grp/i.test(mode) ? 'LAND' : 'SEA'
+  mode ? (SAID.find(([words]) => words.test(mode))?.[1] ?? 'SEA') : ''
 
 export function formOf(j: Journey | null): JourneyForm {
   const text = (k: keyof Journey) => j?.[k] || ''

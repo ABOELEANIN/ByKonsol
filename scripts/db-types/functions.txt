@@ -241,6 +241,7 @@ fn_lmld_overview()>jsonb
 fn_locations_import(p_tenant uuid, p_rows jsonb)>jsonb
 fn_make_portal_company(p_company uuid, p_type text DEFAULT 'customer'::text)>jsonb
 fn_map_country_geo(p_company uuid DEFAULT NULL::uuid, p_cc text DEFAULT NULL::text)>jsonb
+fn_map_order_search(p_words text[], p_company uuid DEFAULT NULL::uuid, p_lang text DEFAULT 'en'::text)>jsonb
 fn_map_place_names(p_lang text, p_cc text, p_border boolean DEFAULT false)>jsonb
 fn_map_port_info(p_kind text, p_code text)>jsonb
 fn_master_incoterms()>TABLE(code text, name text)

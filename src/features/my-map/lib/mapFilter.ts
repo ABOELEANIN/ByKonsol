@@ -1,14 +1,16 @@
 // What My MAP shows of the shipments it has: filters, counts, and the carriers and places they are on.
-import { catOf } from './mapLib'
+import { catOf, motsOf } from './mapLib'
 import type { Carrier, MapData, Ship } from './mapLib'
 import { loadsAmong } from '@/shared/lib/loadTypes'
 import { matches, placeKey } from './map-helpers'
+import { wordsFor, type OrderFinds } from './orderSearch'
 import { freeDaysEnding, inStorage } from './portDays'
 
 const DAY = 86_400_000
 
 export type MapFilter = {
   dir: string
+  /** mode of transport: SEA, AIR, ROAD, RAIL or EXPRESS */
   mode: string
   load: string
   module: string
@@ -18,6 +20,8 @@ export type MapFilter = {
   /** only what is or was at a port or customs, or misses a document */
   customs: boolean
   q: string
+  /** what the search found in the orders of the shipments */
+  orders?: OrderFinds
 }
 
 type MapPlace = { key: string; name: string; kind: string; lat: number; lon: number; ships: Ship[] }
@@ -47,7 +51,8 @@ const same = (wanted: string, ...values: (string | null | undefined)[]) => !want
 const AT_BORDER = ['ARRIVED', 'AT_CUSTOMS', 'EXPORT_CUSTOMS', 'CLEARED']
 
 /** The right way, by sea, air or land, and the right load type */
-const travels = (s: Ship, f: MapFilter) => same(f.dir, s.direction) && same(f.mode, s.mode) && same(f.load, s.load)
+const travels = (s: Ship, f: MapFilter) =>
+  same(f.dir, s.direction) && same(f.mode, ...motsOf(s)) && same(f.load, s.load)
 
 export const passes = (s: Ship, f: MapFilter) =>
   travels(s, f) &&
@@ -56,7 +61,7 @@ export const passes = (s: Ship, f: MapFilter) =>
   same(f.lsp, s.lsp) &&
   same(f.port, s.origin_code, s.dest_code, s.place_code, s.customs_code) &&
   (!f.customs || AT_BORDER.includes(s.status) || hasMissing(s)) &&
-  matches(s, f.q.trim())
+  matches(s, f.q.trim(), wordsFor(s, f.orders))
 
 /** How many shipments each count stands for */
 export const kpiCountsOf = (ships: Ship[], now: number) =>

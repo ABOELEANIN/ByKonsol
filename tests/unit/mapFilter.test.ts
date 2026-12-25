@@ -14,6 +14,7 @@ import {
   statusCountsOf,
   type MapFilter,
 } from '@/features/my-map/lib/mapFilter'
+import { findsOf, findText, orderWords } from '@/features/my-map/lib/orderSearch'
 import { cargoColors, closeUpPlace, closeUpShips, closeUpSpec } from '@/features/my-map/lib/closeUpOf'
 import type { Carrier, MapData, Ship } from '@/features/my-map/lib/mapLib'
 
@@ -51,6 +52,8 @@ describe('filters of My MAP', () => {
     [{ dir: 'IMPORT' }, true],
     [{ dir: 'EXPORT' }, false],
     [{ mode: 'AIR' }, false],
+    [{ mode: 'SEA' }, true],
+    [{ q: 'sea' }, true],
     [{ load: 'CNS' }, true],
     [{ load: 'FCL' }, false],
     [{ q: 'consolidation' }, true],
@@ -67,6 +70,15 @@ describe('filters of My MAP', () => {
     [{ q: 'nothing' }, false],
   ])('%j gives %s', (f, shown) => expect(passes(s, { ...NONE, ...f })).toBe(shown))
 
+  it('a journey is found under every mode of transport it has', () => {
+    const by = (mode: string, s: Partial<Ship>) => passes(ship('9', s), { ...NONE, mode })
+    expect(by('ROAD', { mots: ['ROAD', 'SEA'] })).toBe(true)
+    expect(by('SEA', { mots: ['ROAD', 'SEA'] })).toBe(true)
+    expect(by('AIR', { mode: 'AIR', mots: ['EXPRESS'] })).toBe(false)
+    expect(by('RAIL', { mode: 'LAND', mots: ['RAIL'] })).toBe(true)
+    expect(by('ROAD', { mode: 'LAND', mots: null })).toBe(true)
+  })
+
   it('the customs layer keeps what is at the border and what misses a document', () => {
     const f = { ...NONE, customs: true }
     expect(passes(ship('2', { status: 'CLEARED' }), f)).toBe(true)
@@ -74,6 +86,26 @@ describe('filters of My MAP', () => {
     expect(passes(ship('3', { cx: missing }), f)).toBe(true)
     expect(hasMissing(ship('4', { cx: { hold: true } as Ship['cx'] }))).toBe(true)
     expect(hasMissing(ship('5'))).toBe(false)
+  })
+})
+
+describe('the search in the orders of My MAP', () => {
+  it('asks for each word once, never for one letter, and for eight at most', () => {
+    expect(orderWords(' PO-1  Dye po-1 x ')).toEqual(['po-1', 'dye'])
+    expect(orderWords('aa bb cc dd ee ff gg hh ii')).toHaveLength(8)
+  })
+
+  it('every word must be in the shipment or in its orders', () => {
+    const orders = findsOf(['po-1', 'dye'], [{ id: 'real', w: [2], found: [] }])
+    const s = ship('1', { shipment_id: 'real', shipper: 'Lotus' })
+    expect(passes(s, { ...NONE, q: 'dye lotus', orders })).toBe(true)
+    expect(passes(s, { ...NONE, q: 'dye po-1', orders })).toBe(false)
+    expect(passes(ship('2'), { ...NONE, q: 'dye', orders })).toBe(false)
+  })
+
+  it('names the order, and the line when there is one', () => {
+    expect(findText({ kind: 'SO', no: 'SO-8' })).toBe('SO SO-8')
+    expect(findText({ kind: 'PO', no: '77', line: 1, code: 'D-1', name: 'Dye' })).toBe('PO 77 · D-1 Dye')
   })
 })
 

@@ -15,7 +15,7 @@ insert into public.map_places (code, name, kind, lat, lon) values ('MMP', 'Map p
 set session_replication_role = origin;
 
 create function t.map_calls() returns text[] language sql as $$ select array['select public.fn_my_map()', 'select public.fn_my_map_replay()',
-  'select public.fn_map_country_geo(null, ''EG'')', 'select public.fn_map_port_info(''S'', ''EGALY'')', 'select public.fn_map_place_names(''ar'', ''EG'')',
+  'select public.fn_map_country_geo(null, ''EG'')', 'select public.fn_map_order_search(array[''flour''])', 'select public.fn_map_port_info(''S'', ''EGALY'')', 'select public.fn_map_place_names(''ar'', ''EG'')',
   format('select public.fn_shipment_places(%L)', t.id('SHIP-VIA'))] $$;
 create function t.map_closed(who text) returns void language plpgsql as $$
 declare c text;

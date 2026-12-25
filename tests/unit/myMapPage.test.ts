@@ -323,9 +323,28 @@ describe('search and replay', () => {
   it('a search that leaves one shipment goes to it', async () => {
     await open()
     await page.type('REF-2', 'input[type=search]')
-    await settle(550)
+    await until(() => !!last('flyTo'))
     expect(last('flyTo')?.slice(0, 2)).toEqual([31.2, 29.9])
     expect((last('setData') as [unknown[], unknown[]])[0]).toHaveLength(0)
+  })
+
+  it('a search finds a shipment by its orders, and tells the order and the line', async () => {
+    const found = [{ kind: 'PO', no: 'PO-77', line: 2, code: 'DYE-2', name: 'Indigo' }]
+    await open({ 'rpc.fn_map_order_search': [{ id: '2', w: [1], found }] })
+    await page.type('indigo', 'input[type=search]')
+    expect(page.text()).toContain('Searching…')
+    await until(() => !!last('flyTo'))
+    expect(last('flyTo')?.slice(0, 2)).toEqual([31.2, 29.9])
+    expect(page.text()).toContain('PO PO-77 · DYE-2 Indigo')
+    expect(server.calls.find(c => c.on === 'rpc.fn_map_order_search')?.value).toMatchObject({ p_words: ['indigo'] })
+  })
+
+  it('orders that cannot be searched say why, and the rest of the search still works', async () => {
+    await open({ 'rpc.fn_map_order_search': { error: { message: 'Not allowed' } } })
+    await page.type('REF-2', 'input[type=search]')
+    await until(() => !!last('flyTo'))
+    expect(page.at.querySelector('[role=alert]')?.textContent).toBe('Not allowed')
+    expect(last('flyTo')?.slice(0, 2)).toEqual([31.2, 29.9])
   })
 
   it('the replay puts the ship where it was, and a period without an answer says why', async () => {

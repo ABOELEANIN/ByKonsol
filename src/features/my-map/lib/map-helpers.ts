@@ -2,7 +2,7 @@
 import type * as Leaflet from 'leaflet'
 import type { Ship } from './mapLib'
 import { loadLabel } from '@/shared/lib/loadTypes'
-import { STATUS, DIR_LABEL, MODE_LABEL } from './mapLib'
+import { STATUS, DIR_LABEL, motText } from './mapLib'
 
 export type Sel =
   { type: 'carrier'; key: string } | { type: 'place'; key: string } | { type: 'ship'; id: string } | null
@@ -154,7 +154,11 @@ export function splitRoute(
   return { done: fwd.slice(0, i).concat([here]), todo: [here].concat(fwd.slice(i)) }
 }
 
-export function matches(s: Ship, q: string) {
+/** The words of a search; a shipment must have all of them */
+export const wordsOf = (q: string) => q.toLowerCase().split(/\s+/).filter(Boolean)
+
+/** True when every word is in the shipment itself or among those its orders have */
+export function matches(s: Ship, q: string, inOrders?: ReadonlySet<string>) {
   if (!q) return true
   const hay = [
     s.acid,
@@ -179,17 +183,13 @@ export function matches(s: Ship, q: string) {
     s.lsp,
     STATUS[s.status]?.label,
     DIR_LABEL[s.direction],
-    MODE_LABEL[s.mode],
+    ...motText(s),
     loadLabel(s.load),
     s.status,
   ]
     .join(' ')
     .toLowerCase()
-  return q
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean)
-    .every(w => hay.includes(w))
+  return wordsOf(q).every(w => hay.includes(w) || inOrders?.has(w))
 }
 
 /** What the database tells about a port or airport when its pin is opened (port info card). */

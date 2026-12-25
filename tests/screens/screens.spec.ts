@@ -9036,10 +9036,21 @@ test('My MAP: a shipment is opened from the list and from its ship, also with th
       ],
     }),
   )
+  const line = { kind: 'PO', no: 'PO-77', line: 2, code: 'DYE-2', name: 'Indigo' }
+  await page.route('**/rpc/fn_map_order_search', r => r.fulfill({ json: [{ id: 's2', w: [1], found: [line] }] }))
   await signIn(page, 'manager')
   await page.goto('/my-map')
   const row = (ref: string) => page.locator('.byk-mm-row').filter({ hasText: ref })
   await expect(row('MAP-1')).toHaveCount(1)
+
+  // the search finds a shipment by a line of its order, and says which
+  const search = page.getByRole('searchbox', { name: 'Search' }).filter({ visible: true }).first()
+  await search.fill('indigo')
+  await expect(row('MAP-2').first()).toContainText('PO PO-77 · DYE-2 Indigo')
+  await expect(row('MAP-1')).toHaveCount(0)
+  await search.fill('')
+  await expect(row('MAP-1').first()).toBeVisible()
+  await page.keyboard.press('Escape')
 
   // held at customs: the card opens on what is missing
   await row('MAP-3').click()
@@ -9371,7 +9382,14 @@ test('My MAP: search, filters, counts and organizations show the right shipments
   })
   const all = [
     ship(1, 'a', {}),
-    ship(2, 'a', { direction: 'EXPORT', mode: 'AIR', module: 'FOU', shipper: 'Rose Export', eta: day(20) }),
+    ship(2, 'a', {
+      direction: 'EXPORT',
+      mode: 'AIR',
+      mots: ['AIR', 'EXPRESS'],
+      module: 'FOU',
+      shipper: 'Rose Export',
+      eta: day(20),
+    }),
     ship(3, 'b', { status: 'AT_CUSTOMS', eta: day(-1), lsp: 'Slow Line' }),
     ship(4, 'b', { status: 'DELIVERED', status_at: day(-1), mode: 'LAND', direction: 'LOCAL' }),
   ]
@@ -9401,8 +9419,18 @@ test('My MAP: search, filters, counts and organizations show the right shipments
   await see(2)
   await expect.soft(button('Export')).toHaveAttribute('aria-pressed', 'true')
   await button('Clear all').click()
-  await button('Land').click()
+  await expect(page.getByRole('group', { name: 'Mode of transport' }).getByRole('button')).toHaveText([
+    'All',
+    'Sea',
+    'Air',
+    'Road',
+    'Rail',
+    'Express',
+  ])
+  await button('Road').click()
   await see(4)
+  await button('Express').click()
+  await see(2)
   await button('Clear all').click()
 
   // the counts, and a click on one of them

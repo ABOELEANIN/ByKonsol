@@ -5536,6 +5536,14 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_map_order_search: {
+        Args: {
+          p_words: string[] | null
+          p_company?: string | null
+          p_lang?: string | null
+        }
+        Returns: JsonResult
+      }
       fn_map_place_names: {
         Args: {
           p_lang: string | null
