@@ -3,6 +3,7 @@ import { PageHeader, useToast } from '@/shared/ui/kit'
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { Hint, Tabs } from '@/shared/ui/register'
 import { useLanded, type Tab } from '../hooks/useLanded'
+import { Bills, BillStepWindow, BillWindow } from './Bills'
 import { Containers, ContainerWindow } from './Containers'
 import { ChargeWindow } from './ChargeWindow'
 import { CostReports } from './CostReports'
@@ -16,6 +17,7 @@ const TABS: [Tab, string][] = [
   ['CONTAINERS', 'CONTAINER DAYS'],
   ['KINDS', 'KINDS OF COST'],
   ['PRICES', 'PRICES OF CONTRACTS'],
+  ['BILLS', 'BILLS'],
   ['REPORTS', 'REPORTS'],
 ]
 
@@ -45,12 +47,15 @@ export function LandedClient() {
           {m.tab === 'CONTAINERS' && <Containers m={m} home={m.home} />}
           {m.tab === 'KINDS' && <Kinds m={m} home={m.home} />}
           {m.tab === 'PRICES' && <Prices m={m} home={m.home} />}
+          {m.tab === 'BILLS' && <Bills m={m.bills} on={m.home.on} />}
           {m.tab === 'REPORTS' && <CostReports flash={flash} />}
           <ChargeWindow m={m} home={m.home} />
           <ContainerWindow m={m} />
           <KindWindow m={m} home={m.home} />
           <PackingWindow m={m} />
           <PriceWindow m={m} home={m.home} />
+          <BillWindow m={m.bills} />
+          <BillStepWindow m={m.bills} />
         </>
       )}
       {node}

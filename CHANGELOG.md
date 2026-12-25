@@ -7,6 +7,11 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- QUANTITIES of a purchase order: confirmed by the supplier, on shipments, received, short, refused and billed. An order that is edited keeps its
+  lines, with everything that hangs on them.
+- BILLS of service providers beside the price of their contract: one that differs is no cost before a second person accepts it or an amount is agreed.
+- Prices of contracts and tariffs keep their history: older shipments keep the prices they had.
+- FILE OF THE SHIPMENT: what keeps it open, and closing it once nothing does.
 - MATERIAL TRACE and CONTROL TOWER: where a lot went and what is in an export, and what needs a person today over all customs modules.
 - INDUSTRIAL CONTROL: own, submitted and accepted consumption by kind of loss, orders of the factory with their mass balance, and disagreements.
 - INDUSTRIAL DEVELOPMENT: licences, capacity, needs, approvals and their use, and local content by three methods.

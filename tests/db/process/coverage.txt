@@ -28,3 +28,6 @@ material trace | 95 | ^(public\.fn_trace_\w+|cst\.fn_(trace_\w+|regime_most))$
 control tower | 95 | ^(public\.fn_tower_home|cst\.fn_tower_\w+)$
 questions of a zone export | 95 | ^public\.fn_qiz_check_save$
 recognised support | 95 | ^cst\.fn_claim_recognised$
+order quantities | 95 | ^(public\.fn_order_(progress|confirm|ship)|ops\.fn_(order_rows|order_lines_leave|in_unit))$
+bills beside the contract | 95 | ^(public\.fn_(bills|bill_save|bill_step)|ops\.fn_(bill_book|contract_used)|cst\.fn_price_used)$
+files of shipments | 95 | ^(public\.fn_shipment_file(_close)?|ops\.fn_file_(open|closed))$

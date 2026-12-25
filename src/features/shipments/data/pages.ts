@@ -49,6 +49,9 @@ export const shipmentPortDays = (db: Db, id: string) => db.rpc('fn_shipment_port
 /** public.fn_shipment_papers: what the invoice, packing list, transport document, certificates and declarations of one shipment say. */
 export const shipmentPapers = (db: Db, id: string) => db.rpc('fn_shipment_papers', { p_shipment: id })
 
+/** public.fn_shipment_file: what keeps the file of a shipment open, and who closed it; for managers only. */
+export const shipmentFile = (db: Db, id: string) => db.rpc('fn_shipment_file', { p_shipment: id })
+
 /** public.fn_contracts: the contracts and published tariffs a shipment can travel under. */
 export const contractChoices = (db: Db) => db.rpc('fn_contracts')
 

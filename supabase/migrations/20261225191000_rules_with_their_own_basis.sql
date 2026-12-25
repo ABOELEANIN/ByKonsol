@@ -76,7 +76,7 @@ begin
   if nullif(p ->> 'return_months', '') is null then raise exception 'Enter within how many months the goods have to leave'; end if;
   if v_day is null then raise exception 'Enter the first day'; end if;
   if nullif(trim(p ->> 'basis'), '') is null then raise exception 'Enter what this stands on'; end if;
-  perform pg_advisory_xact_lock(hashtextextended('cst.refused_goods_rule ' || v_country, 0));
+  perform pg_advisory_xact_lock(hashtextextended('cst.refused_goods_rule:' || v_country, 0));
   select * into r from cst.refused_goods_rule x where x.country_code = v_country order by x.effective_from desc limit 1 for update;
   if r.effective_from >= v_day then raise exception 'A newer rule starts on %', r.effective_from; end if;
   if r.id is not null and (r.effective_to is null or r.effective_to >= v_day) then update cst.refused_goods_rule set effective_to = v_day - 1 where id = r.id; end if;

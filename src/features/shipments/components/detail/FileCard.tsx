@@ -1,0 +1,94 @@
+'use client'
+import { useRouter } from 'next/navigation'
+import { useState } from 'react'
+import { createClient } from '@/infra/supabase/client'
+import { errorText } from '@/shared/lib/format'
+import { CollapseCard } from '@/shared/ui/Collapse'
+import { Badge, Btn, C, Input } from '@/shared/ui/kit'
+import { Value, Word } from '@/shared/ui/register'
+import { closeShipmentFile } from '../../data/shipments'
+import { FILE_EVENT, FILE_OPEN, type ShipmentFile } from '../../lib/shipmentFile'
+import { font } from './look'
+
+function StillOpen({ file }: { file: ShipmentFile }) {
+  if (file.closed) return null
+  if (!file.open.length) return <Word>Nothing is open. The file can be closed.</Word>
+  return (
+    <ul style={{ margin: 0, paddingInlineStart: 18 }}>
+      {file.open.map(o => (
+        <li key={o.code}>
+          <Word>{FILE_OPEN[o.code]}</Word> <Value>{`(${o.n}): ${o.what}`}</Value>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function History({ file }: { file: ShipmentFile }) {
+  return file.events.map(e => (
+    <div key={e.id} style={{ color: C.faint, fontSize: 12 }}>
+      <Value>{e.day}</Value> · <Word>{FILE_EVENT[e.action]}</Word>{' '}
+      <Value>{[e.by, e.note].filter(Boolean).join(' · ')}</Value>
+    </div>
+  ))
+}
+
+/** What keeps the file of a shipment open, and the button that closes it. Only managers get it. */
+export default function FileCard({ shipmentId, file }: { shipmentId: string; file: ShipmentFile | null }) {
+  const router = useRouter()
+  const [note, setNote] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [why, setWhy] = useState('')
+  if (!file) return null
+
+  async function send(close: boolean) {
+    setBusy(true)
+    const { error } = await closeShipmentFile(createClient(), {
+      ...{ p_shipment: shipmentId, p_close: close, p_note: note },
+    })
+    setBusy(false)
+    setWhy(error ? errorText(error) : '')
+    if (error) return
+    setNote('')
+    router.refresh()
+  }
+  const ready = file.closed ? !!note.trim() : !file.open.length
+  return (
+    <CollapseCard
+      id="shipment-file"
+      style={{ borderLeft: '3px solid #0EA5E9', padding: '20px 24px', marginBottom: 20 }}
+      headerStyle={{ marginBottom: 14 }}
+      header={
+        <div
+          style={{ display: 'flex', gap: 10, alignItems: 'center', fontFamily: font, fontWeight: 700, fontSize: 13 }}
+        >
+          <Word>FILE OF THE SHIPMENT</Word>
+          <Badge color={file.closed ? C.green : C.orange}>{file.closed ? 'Closed' : 'Open'}</Badge>
+        </div>
+      }
+    >
+      <div style={{ fontFamily: font, fontSize: 13, color: C.sec, display: 'grid', gap: 10 }}>
+        <StillOpen file={file} />
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+          <Input
+            aria-label={file.closed ? 'Reason' : 'Note'}
+            placeholder={file.closed ? 'Reason' : 'Note'}
+            style={{ maxWidth: 320 }}
+            value={note}
+            maxLength={1000}
+            onChange={e => setNote(e.target.value)}
+          />
+          <Btn disabled={busy || !ready} onClick={() => send(!file.closed)}>
+            {file.closed ? 'OPEN AGAIN' : 'CLOSE THE FILE'}
+          </Btn>
+        </div>
+        {why && (
+          <div role="alert" style={{ color: C.red }}>
+            {why}
+          </div>
+        )}
+        <History file={file} />
+      </div>
+    </CollapseCard>
+  )
+}

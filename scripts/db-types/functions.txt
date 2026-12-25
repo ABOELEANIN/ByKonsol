@@ -584,3 +584,11 @@ fn_stl_rule_step(p_id bigint, p_action text, p_note text DEFAULT NULL::text)>voi
 fn_lca_retry(p_settlement uuid)>text
 fn_fnl_rules()>jsonb
 fn_fnl_rule_save(p jsonb)>bigint
+fn_bills()>jsonb
+fn_bill_save(p jsonb)>uuid
+fn_bill_step(p_id uuid, p_action text, p jsonb DEFAULT '{}'::jsonb)>void
+fn_order_progress(p_order uuid)>jsonb
+fn_order_confirm(p jsonb)>uuid
+fn_order_ship(p_line uuid, p_shipment uuid, p_qty numeric)>void
+fn_shipment_file(p_shipment uuid)>jsonb
+fn_shipment_file_close(p_shipment uuid, p_close boolean, p_note text DEFAULT NULL::text)>void

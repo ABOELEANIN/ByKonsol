@@ -2,19 +2,21 @@
 
 Diagrams of each are on its own page. A step that does not fit the state is refused by the database, also when two people press at once.
 
-| Record                       | States                                                                                   | Second person | Diagram                                                |
-| ---------------------------- | ---------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------ |
-| Declaration                  | draft, lodged, inspection, assessed, paid, released, cancelled                           | no            | below                                                  |
-| Claim                        | draft, review, ready, sent, examined, part approved, approved, refused, appealed, closed | yes           | [engine](CUSTOMS_COMPLIANCE_ENGINE.md#a-claim)         |
-| Obligation                   | draft, approved, refused                                                                 | yes           | [ledger](CUSTOMS_OBLIGATION_LEDGER.md)                 |
-| Release for the local market | draft, approved, done, reversed, withdrawn                                               | yes           | [transitions](CUSTOMS_REGIME_TRANSITIONS.md)           |
-| Licence                      | draft, active, suspended, replaced, ended, withdrawn                                     | yes           | below                                                  |
-| Need, submission, approval   | draft, approved, sent, acknowledged, answered, refused, replaced                         | yes           | [requirements](IMPORT_REQUIREMENTS.md)                 |
-| Consumption figures          | draft, approved, sent, answered, refused, replaced                                       | yes           | [submissions](ICA_SUBMISSION_MANAGEMENT.md)            |
-| Yearly report                | versions with sixteen steps                                                              | yes           | [reconciliation](ANNUAL_CUSTOMS_RECONCILIATION.md)     |
-| Settlement                   | inside, at customs, paid, Finance                                                        | yes           | [settlement](FISCAL_YEAR_SETTLEMENT.md)                |
-| Cost adjustment              | draft to closed                                                                          | yes           | [Finance](FINANCE_ADJUSTMENT_WORKFLOW.md)              |
-| Proof of origin              | worked out from paper, check and day                                                     | yes           | [engine](CUSTOMS_COMPLIANCE_ENGINE.md#proof-of-origin) |
+| Record                       | States                                                                                   | Second person | Diagram                                                              |
+| ---------------------------- | ---------------------------------------------------------------------------------------- | ------------- | -------------------------------------------------------------------- |
+| Declaration                  | draft, lodged, inspection, assessed, paid, released, cancelled                           | no            | below                                                                |
+| Claim                        | draft, review, ready, sent, examined, part approved, approved, refused, appealed, closed | yes           | [engine](CUSTOMS_COMPLIANCE_ENGINE.md#a-claim)                       |
+| Obligation                   | draft, approved, refused                                                                 | yes           | [ledger](CUSTOMS_OBLIGATION_LEDGER.md)                               |
+| Release for the local market | draft, approved, done, reversed, withdrawn                                               | yes           | [transitions](CUSTOMS_REGIME_TRANSITIONS.md)                         |
+| Licence                      | draft, active, suspended, replaced, ended, withdrawn                                     | yes           | below                                                                |
+| Need, submission, approval   | draft, approved, sent, acknowledged, answered, refused, replaced                         | yes           | [requirements](IMPORT_REQUIREMENTS.md)                               |
+| Consumption figures          | draft, approved, sent, answered, refused, replaced                                       | yes           | [submissions](ICA_SUBMISSION_MANAGEMENT.md)                          |
+| Yearly report                | versions with sixteen steps                                                              | yes           | [reconciliation](ANNUAL_CUSTOMS_RECONCILIATION.md)                   |
+| Settlement                   | inside, at customs, paid, Finance                                                        | yes           | [settlement](FISCAL_YEAR_SETTLEMENT.md)                              |
+| Cost adjustment              | draft to closed                                                                          | yes           | [Finance](FINANCE_ADJUSTMENT_WORKFLOW.md)                            |
+| Bill of a provider           | entered, fits or differs, in dispute, agreed, withdrawn                                  | yes           | [bills](PURCHASING_SHIPPING_CONTRACTS.md#bills-of-service-providers) |
+| File of a shipment           | open, closed, opened again                                                               | no            | [file](PURCHASING_SHIPPING_CONTRACTS.md#the-file-of-a-shipment)      |
+| Proof of origin              | worked out from paper, check and day                                                     | yes           | [engine](CUSTOMS_COMPLIANCE_ENGINE.md#proof-of-origin)               |
 
 ## Import
 

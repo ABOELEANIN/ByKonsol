@@ -1,5 +1,5 @@
 import { Btn, C, Empty, Field, Input, Select, Td } from '@/shared/ui/kit'
-import { Card, grid, Hint, num, RecordWindow, Table, Value, Word } from '@/shared/ui/register'
+import { Card, grid, Hint, nowrap, num, RecordWindow, Table, Value, Word } from '@/shared/ui/register'
 import type { Landed } from '../hooks/useLanded'
 import {
   FEET,
@@ -40,12 +40,15 @@ function Row({ m, on, p }: { m: Landed; on: boolean; p: Price }) {
       <Td style={num}>
         <Value>{qty(p.free_days)}</Value>
       </Td>
+      <Td style={nowrap}>
+        <Value>{p.valid_from || p.valid_to ? `${p.valid_from ?? '…'} – ${p.valid_to ?? '…'}` : '—'}</Value>
+      </Td>
       <Td>
         <div style={{ display: 'flex', gap: 6 }}>
           <Btn small variant="ghost" disabled={!on} onClick={() => m.price.open(priceForm(p))}>
             EDIT
           </Btn>
-          <Btn small variant="ghost" disabled={!on || m.busy} onClick={() => m.deletePrice(p.id)}>
+          <Btn small variant="ghost" disabled={!on || m.busy || !!p.used} onClick={() => m.deletePrice(p.id)}>
             DELETE
           </Btn>
         </div>
@@ -76,7 +79,9 @@ export function Prices({ m, home }: { m: Landed; home: Home }) {
       {home.prices.length === 0 ? (
         <Empty>No prices yet.</Empty>
       ) : (
-        <Table heads={['CONTRACT', 'KIND OF COST', 'PRICE FOR', 'PRICE', 'LOWEST AMOUNT', 'PORT', 'FREE DAYS', '']}>
+        <Table
+          heads={['CONTRACT', 'KIND OF COST', 'PRICE FOR', 'PRICE', 'LOWEST AMOUNT', 'PORT', 'FREE DAYS', 'VALID', '']}
+        >
           {home.prices.map(p => (
             <Row key={p.id} m={m} on={home.on} p={p} />
           ))}
@@ -153,7 +158,19 @@ export function PriceWindow({ m, home }: { m: Landed; home: Home }) {
             <Select value={f.port_role} onChange={port_role => set({ port_role })} options={PORT_ROLES} />
           </Field>
         )}
+        <Field label="FIRST DAY">
+          <Input type="date" value={f.valid_from} onChange={e => set({ valid_from: e.target.value })} />
+        </Field>
+        <Field label="LAST DAY">
+          <Input type="date" value={f.valid_to} onChange={e => set({ valid_to: e.target.value })} />
+        </Field>
       </div>
+      {f.id && f.used && (
+        <Hint>
+          Costs were worked out with this price. Another price needs a first day after the last goods that came with it:
+          it is added as a new price, and the costs until then stay.
+        </Hint>
+      )}
     </RecordWindow>
   )
 }

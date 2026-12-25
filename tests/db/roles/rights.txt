@@ -598,7 +598,11 @@ read | ops.field_alias | SLDIXOU
 read | ops.field_dictionary | SLDIXOU
 read | ops.leg | SLDIU
 read | ops.milestone | SLDIU
+read | ops.order_confirmation | SL
+read | ops.service_bill | SL
+read | ops.service_bill_event | SL
 read | ops.shipment_cargo | SLDIU
+read | ops.shipment_file_event | SL
 read | ops.shipment_line | SLDIU
 read | ops.shipment_reference | SLDIU
 read | ops.tariff_line | SLDI

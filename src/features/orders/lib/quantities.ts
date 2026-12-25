@@ -1,0 +1,61 @@
+// The quantities of a purchase order line from the order to the bill, as the database gives them (public.fn_order_progress).
+type Confirmation = {
+  id: string
+  qty: number
+  delivery_on: string
+  reference: string
+  note: string | null
+  /** why it counts no more; empty while it does */
+  withdrawn: string | null
+}
+type OnShipment = { id: string; reference: string; status: string; qty: number }
+export type ProgressLine = {
+  id: string
+  line_no: number
+  item_code: string
+  description: string | null
+  uom: string
+  ordered: number
+  confirmed: number
+  next_delivery: string | null
+  shipped: number
+  to_ship: number
+  on_the_way: number
+  /** empty when nobody can tell: see shared and unit_unknown */
+  received: number | null
+  rejected: number | null
+  short: number | null
+  billed: number | null
+  billed_too_much: number | null
+  /** another line of the same goods is on the same shipment */
+  shared: boolean
+  /** nobody has said how the unit of the goods compares with the one of the order */
+  unit_unknown: boolean
+  confirmations: Confirmation[]
+  shipments: OnShipment[]
+}
+export type Progress = {
+  order_no: string
+  open: boolean
+  lines: ProgressLine[]
+  shipments: { id: string; reference: string }[]
+}
+
+/** Why a quantity of a line is not known, in words; empty when it is */
+export const whyUnknown = (l: Pick<ProgressLine, 'shared' | 'unit_unknown'>) =>
+  l.shared
+    ? 'Another line of the same goods is on the same shipment, so the received goods cannot be told apart.'
+    : l.unit_unknown
+      ? 'Nobody has entered how the unit of the goods compares with the unit of this order.'
+      : ''
+
+export type ConfirmForm = Record<'line_id' | 'name' | 'qty' | 'delivery_on' | 'reference' | 'note', string>
+export type ShipForm = Record<'line_id' | 'name' | 'shipment' | 'qty', string>
+const nameOf = (l: ProgressLine) => `${l.line_no} · ${l.item_code} · ${l.uom}`
+export const confirmForm = (l: ProgressLine): ConfirmForm => ({
+  ...{ line_id: l.id, name: nameOf(l), qty: String(Math.max(0, l.ordered - l.confirmed)) },
+  ...{ delivery_on: '', reference: '', note: '' },
+})
+export const shipForm = (l: ProgressLine): ShipForm => ({
+  ...{ line_id: l.id, name: nameOf(l), shipment: '', qty: String(l.to_ship) },
+})

@@ -352,7 +352,11 @@ Empty: nobody.
 | ops.field_dictionary                         | SLDIXOU |      |        |        |
 | ops.leg                                      | SLDIU   | SLDI | SLDI   | SL     |
 | ops.milestone                                | SLDIU   | SLDI | SLDI   | SL     |
+| ops.order_confirmation                       | SL      |      |        |        |
+| ops.service_bill                             | SL      |      |        |        |
+| ops.service_bill_event                       | SL      |      |        |        |
 | ops.shipment_cargo                           | SLDIU   | SLDI | SLDI   | SL     |
+| ops.shipment_file_event                      | SL      |      |        |        |
 | ops.shipment_line                            | SLDIU   | SLDI | SLDI   | SL     |
 | ops.shipment_reference                       | SLDIU   | SLDI | SLDI   | SL     |
 | ops.tariff_line                              | SLDI    | SL   | SL     | SL     |

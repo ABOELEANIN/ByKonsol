@@ -6,6 +6,7 @@ import OrdersTop from './OrdersTop'
 import OrdersTable from './OrdersTable'
 import OrderEditor from './OrderEditor'
 import OrderUpload from './OrderUpload'
+import { OrderQuantities } from './OrderQuantities'
 
 export default function OrdersClient({
   kind,
@@ -29,13 +30,21 @@ export default function OrdersClient({
   uoms: Opt[]
 }) {
   const m = useOrders({ kind, canEdit, isManager, isPlatform, myCompany, companyName, companies, incoterms, uoms })
-  const {} = m
   return (
     <div style={{ padding: '24px 32px', maxWidth: '100%' }}>
       <OrdersTop m={m} />
       <OrdersTable m={m} />
       <OrderEditor m={m} />
       <OrderUpload m={m} />
+      {m.quantitiesOf && (
+        <OrderQuantities
+          key={m.quantitiesOf}
+          db={m.supabase}
+          order={m.quantitiesOf}
+          flash={m.flash}
+          close={() => m.setQuantitiesOf('')}
+        />
+      )}
     </div>
   )
 }

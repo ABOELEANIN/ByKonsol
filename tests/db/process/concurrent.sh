@@ -254,13 +254,13 @@ q "select t.ok('two at once', 'two managers choose the days: one row stays', (se
 # landed cost: packing, container days and prices of a contract are kept once, whoever is first
 twice manager approver "t.pack('W-1/2', '{\"packages\": 7, \"order_ref\": \"PO-1\", \"containers\": [{\"container_no\": \"MSCU1001008\", \"feet\": 40, \"qty\": 10}]}')"
 q "select t.ok('two at once', 'two people save the packing: one of them stays', (select count(*) = 1 and max(packages) = 7 from goods_services.lot_packing where lot_no = 'W-1/2') and (select count(*) = 1 from goods_services.lot_container where lot_no = 'W-1/2'), '$(err)')" >/dev/null
-q "select t.as_person('manager'); do \$\$ begin perform t.do(t.back_sql(t.cost_id('W-1', 'BOXDAYS'))); perform t.do(t.back_sql(t.cost_id('W-1', 'QUOTED'))); end \$\$" >/dev/null
+q "select t.as_person('manager'); do \$\$ begin perform t.do(t.back_sql(t.cost_id('W-1', 'BOXDAYS'))); perform t.do(t.back_sql(c.id)) from goods_services.landed_charge c where c.consignment_ref = 'W-1' and c.charge_code = 'QUOTED' and c.reverses_id is null and not exists (select 1 from goods_services.landed_charge r where r.reverses_id = c.id); end \$\$" >/dev/null
 twice manager approver "t.days_cost('SHIP-W')"
 q "select t.ok('two at once', 'two people take over the same container days: one cost', t.live('DAYS') = 'ACTUAL 1000', '$(err)')" >/dev/null
 twice manager approver "t.use_price('P-BOX')"
 q "select t.ok('two at once', 'two people use the same price: one cost', t.live('PRICE') = 'ESTIMATE 800', '$(err)')" >/dev/null
-twice manager approver "t.price('CONTAINER', 900, jsonb_build_object('feet', 40, 'id', t.id('P-BOX')))"
-q "select t.ok('two at once', 'two people change one price: one row stays', (select count(*) = 1 and max(price) = 900 from ops.contract_price where basis = 'CONTAINER'), '$(err)')" >/dev/null
+twice manager approver "t.price('KG', 900, jsonb_build_object('id', t.id('P-KG')))"
+q "select t.ok('two at once', 'two people change one price: one row stays', (select count(*) = 1 and max(price) = 900 from ops.contract_price where basis = 'KG'), '$(err)')" >/dev/null
 
 # goods of a lot that leave the country again
 twice manager approver "t.back('N-RACE', 'NX-2', 10)"
@@ -414,3 +414,18 @@ together manager "$one" approver "$two"
 q "select t.ok('two at once', 'two people never pay more than is open on a settlement', (select count(*) = 1 from cst.settlement_payment where receipt like 'RR-%') and $(says 'Only 40'), '$(err)')" >/dev/null
 twice manager approver "(select format('select public.fn_stl_pay_undo(%s, ''race'')', max(id)) from cst.settlement_payment)"
 q "select t.ok('two at once', 'a payment of a settlement is undone once', (select count(*) = 1 from cst.obligation_move where line_id = t.dline('YB') and kind = 'REVERSAL' and reference like '%RR-%') and $(says 'does not count any more'), '$(err)')" >/dev/null
+twice purchaser manager "t.confirm_sql(4, 20, '{\"reference\": \"RACE\"}')"
+q "select t.ok('two at once', 'two people never confirm more of an order line than was ordered', (select count(*) = 1 from ops.order_confirmation where reference = 'RACE') and $(says 'Only 10'), '$(err)')" >/dev/null
+one="do \$\$ begin perform t.do(t.ship_sql(4, 'Q-1', 20)); end \$\$"
+two="do \$\$ begin perform t.do(t.ship_sql(4, 'Q-2', 20)); end \$\$"
+together purchaser "$one" manager "$two"
+q "select t.ok('two at once', 'two people never ship more of an order line than was ordered', (select sum(quantity) = 20 from ops.shipment_line where po_line_id = t.q_line(4)) and $(says 'Only 10'), '$(err)')" >/dev/null
+twice manager approver "t.tariff_sql(40, jsonb_build_object('change_from', current_date + 30))"
+q "select t.ok('two at once', 'two people change one tariff: one version begins', (select count(*) = 1 from ops.tariff_line where contract_id = t.id('Q-TARIFF') and valid_from = current_date + 30), '$(err)')" >/dev/null
+twice manager approver "t.bill_sql('B-RACE', 5)"
+q "select t.ok('two at once', 'one bill entered by two people is kept once', (select count(*) = 1 from ops.service_bill where bill_no = 'B-RACE') and $(says 'entered already'), '$(err)')" >/dev/null
+twice manager approver "t.bill_step('B-RACE', 'DISPUTE')"
+q "select t.ok('two at once', 'a bill is put in dispute once', (select count(*) = 1 from ops.service_bill_event where bill_id = (t.bill('B-RACE')).id and action = 'DISPUTE') and $(says 'does not fit'), '$(err)')" >/dev/null
+q "select t.as_person('manager'); do \$\$ begin perform t.do(t.bill_step('B-RACE', 'WITHDRAW')); end \$\$" >/dev/null
+twice manager approver "t.file_sql('Q-1', true)"
+q "select t.ok('two at once', 'the file of a shipment is closed once', (select action = 'CLOSED' from ops.shipment_file_event where shipment_id = t.id('Q-1') order by id desc limit 1) and $(says 'done already'), '$(err)')" >/dev/null

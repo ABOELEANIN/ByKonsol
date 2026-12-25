@@ -3467,6 +3467,24 @@ export type Database = {
         }
         Returns: boolean
       }
+      fn_bill_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_bill_step: {
+        Args: {
+          p_id: string | null
+          p_action: string | null
+          p?: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_bills: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
       fn_bom_explode: {
         Args: {
           p_tenant: string | null
@@ -5594,6 +5612,12 @@ export type Database = {
         }
         Returns: number
       }
+      fn_order_confirm: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
       fn_order_edit_close: {
         Args: {
           p_id: string | null
@@ -5685,6 +5709,20 @@ export type Database = {
           p_kind: string | null
         }
         Returns: JsonResult
+      }
+      fn_order_progress: {
+        Args: {
+          p_order: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_order_ship: {
+        Args: {
+          p_line: string | null
+          p_shipment: string | null
+          p_qty: number | null
+        }
+        Returns: undefined
       }
       fn_order_unlink: {
         Args: {
@@ -6531,6 +6569,20 @@ export type Database = {
         Args: {
           p_shipment: string | null
           p_company: string | null
+        }
+        Returns: undefined
+      }
+      fn_shipment_file: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_shipment_file_close: {
+        Args: {
+          p_shipment: string | null
+          p_close: boolean | null
+          p_note?: string | null
         }
         Returns: undefined
       }

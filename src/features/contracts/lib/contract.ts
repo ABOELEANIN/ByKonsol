@@ -21,6 +21,10 @@ export type Contract = {
   doc_name: string | null
   note: string | null
   may_change: boolean
+  /** A shipment counts its days with it: other prices then need the day they begin */
+  used?: boolean
+  /** Prices before the ones of now */
+  versions?: { from: string | null; until: string; lines: number }[]
   lines: Line[]
 }
 export type StepForm = { from: string; price: string }
@@ -35,6 +39,8 @@ export type ContractForm = {
   valid_to: string
   currency: string
   note: string
+  used: boolean
+  change_from: string
   lines: LineForm[]
 }
 
@@ -78,6 +84,7 @@ export const newContract = (): ContractForm => ({
   valid_to: '',
   currency: 'USD',
   note: '',
+  ...{ used: false, change_from: '' },
   lines: [newLine()],
 })
 export const toForm = (c: Contract): ContractForm => ({
@@ -90,6 +97,7 @@ export const toForm = (c: Contract): ContractForm => ({
   valid_to: c.valid_to || '',
   currency: c.currency,
   note: c.note || '',
+  ...{ used: !!c.used, change_from: '' },
   lines: c.lines.map(l => ({
     svc: l.svc,
     port: l.port || '',

@@ -849,3 +849,51 @@ Set the rule for refused goods | again | again: a rule for refused goods from th
 Set the rule for refused goods | breaks off halfway | halfway: set the rule for refused goods: nothing of it stays
 Set the rule for refused goods | works afterwards | afterwards: set the rule for refused goods
 Set the rule for refused goods | history | who did it: set the rule for refused goods
+Confirm an order line | works | order quantities: a delivery schedule: 60 for the first day and 30 for a later one are 90 of 100
+Confirm an order line | wrong input | wrong input: a confirmation without its paper
+Confirm an order line | no right | no right: the warehouse confirms a purchase order
+Confirm an order line | two at once | two at once: two people never confirm more of an order line than was ordered
+Confirm an order line | again | again: a confirmation is withdrawn twice
+Confirm an order line | breaks off halfway | halfway: confirm an order line: nothing of it stays
+Confirm an order line | works afterwards | afterwards: confirm an order line
+Confirm an order line | history | who did it: confirm an order line
+Put an order line on a shipment | works | order quantities: 65 of 70 came: 5 are short, 20 are on the way
+Put an order line on a shipment | wrong input | wrong input: a negative quantity on a shipment
+Put an order line on a shipment | no right | no right: the warehouse puts a purchase order on a shipment
+Put an order line on a shipment | two at once | two at once: two people never ship more of an order line than was ordered
+Put an order line on a shipment | again | again: the same quantity on the same shipment counts once
+Put an order line on a shipment | breaks off halfway | halfway: put an order line on a shipment: nothing of it stays
+Put an order line on a shipment | works afterwards | afterwards: put an order line on a shipment
+Put an order line on a shipment | history | who did it: put an order line on a shipment
+Save a contract or tariff | works | contracts: an arrival before that day keeps 25, one after it pays 30
+Save a contract or tariff | wrong input | wrong input: a contract that ends before it starts
+Save a contract or tariff | no right | no right: an internal user changes a contract
+Save a contract or tariff | two at once | two at once: two people change one tariff: one version begins
+Save a contract or tariff | again | again: the same prices saved again make no new version
+Save a contract or tariff | breaks off halfway | halfway: save a contract or tariff: nothing of it stays
+Save a contract or tariff | works afterwards | afterwards: save a contract or tariff
+Save a contract or tariff | history | who did it: save a contract or tariff
+Enter a bill of a service provider | works | bills: a bill of 300 fits the contract and is an actual cost at once
+Enter a bill of a service provider | wrong input | wrong input: a bill without its number
+Enter a bill of a service provider | no right | no right: an internal user enters a bill
+Enter a bill of a service provider | two at once | two at once: one bill entered by two people is kept once
+Enter a bill of a service provider | again | again: the same bill twice
+Enter a bill of a service provider | breaks off halfway | halfway: enter a bill of a service provider: nothing of it stays
+Enter a bill of a service provider | works afterwards | afterwards: enter a bill of a service provider
+Enter a bill of a service provider | history | who did it: enter a bill of a service provider
+Decide on a bill | works | bills: of 80 in dispute 50 were agreed, and only these are a cost
+Decide on a bill | wrong input | wrong input: a bill in dispute without a reason
+Decide on a bill | no right | no right: an internal user decides on a bill
+Decide on a bill | two at once | two at once: a bill is put in dispute once
+Decide on a bill | again | again: a bill is put in dispute twice
+Decide on a bill | breaks off halfway | halfway: decide on a bill: nothing of it stays
+Decide on a bill | works afterwards | afterwards: decide on a bill
+Decide on a bill | history | who did it: decide on a bill
+Close the file of a shipment | works | shipment files: with nothing open the file is closed, and the page says by whom
+Close the file of a shipment | wrong input | wrong input: a file opened again without a reason
+Close the file of a shipment | no right | no right: an internal user closes the file of a shipment
+Close the file of a shipment | two at once | two at once: the file of a shipment is closed once
+Close the file of a shipment | again | again: a file is closed twice
+Close the file of a shipment | breaks off halfway | halfway: close the file of a shipment: nothing of it stays
+Close the file of a shipment | works afterwards | afterwards: close the file of a shipment
+Close the file of a shipment | history | who did it: close the file of a shipment
