@@ -8,5 +8,8 @@ The measurements of the whole app are in [PERFORMANCE_BASELINE.md](PERFORMANCE_B
 - The weight of each page is checked in every pull request (`npm run test:weight`).
 - Dividing a cost, the yearly rows and the trace work on one organization and the days that were chosen.
 
-Not measured: real people on the live site (too few visits), and the yearly reconciliation of a factory with a year of real orders. The limits are
-known for the database alone: 500 people at once within the target, 1,000 not.
+- The pages and the yearly report were timed for a factory with 500 imports, 500 factory orders and 500 exports in a year: every page opens within
+  1.2 seconds, and the report is made in 2.6 seconds ([numbers](PERFORMANCE_BASELINE.md#customs-pages-of-a-large-factory)). It runs at once; a progress
+  bar is not needed at that size.
+
+Not measured: real people on the live site (too few visits), the whole service under load, and a factory with many thousand imports a year.

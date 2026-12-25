@@ -10400,5 +10400,9 @@
   "Delete this view": "Bu görünümü sil",
   "Name of the view": "Görünümün adı",
   "No saved views yet.": "Henüz kayıtlı görünüm yok.",
-  "VIEWS": "GÖRÜNÜMLER"
+  "VIEWS": "GÖRÜNÜMLER",
+  "WITHOUT APPROVAL": "ONAYSIZ",
+  "Import without an import approval (IDA)": "İthalat onayı olmayan ithalat (IDA)",
+  "Production without accepted consumption (ICA)": "Kabul edilmiş tüketimi olmayan üretim (ICA)",
+  "Every import and every order of the last 12 months has its approval.": "Son 12 ayın her ithalatının ve her emrinin onayı var."
 }

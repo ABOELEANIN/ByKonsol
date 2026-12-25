@@ -1,10 +1,16 @@
-<!-- Made by `npm run scorecard` from functional.json and acceptance.json. Do not edit by hand. -->
+<!-- Made by `npm run scorecard` from functional.json, acceptance.json and scenarios.json. Do not edit by hand. -->
 
 # QIZ: Qualifying industrial zones
 
 Goods that enter the United States free of duty when enough of their value comes from the zone, Israel and the United States.
 
-**10.0 of 10.** Measured 2026-12-25 on release 30 (migration 20261225213000). Self-assessed: this is not a certification. Pass gives all points, partial gives half, failed and unverified give none.
+**9.8 of 10**, target 10. Measured 2026-12-25 on release 32 (migration 20261225234000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 can lower a score, never raise it.
+
+Before (programme V6.0) and now: 10.0 → **9.8**
+
+What the programme V7.0 corrected:
+
+- Lists with search, order, own views and download (release 31)
 
 - Tables: `goods_services.origin_rule`, `goods_services.origin_scheme`, `cst.reg_source`, `cst.qiz_facility`, `cst.qiz_rule`, `cst.qiz_period`, `cst.qiz_entry`, `cst.last_day_notice`
 - Code: `src/features/claims/components/Sources.tsx`, `src/features/qiz/`, `supabase/migrations/20261224033000_qiz_periods.sql`
@@ -47,9 +53,10 @@ Goods that enter the United States free of duty when enough of their value comes
 
 ## Frontend and user experience (5 %)
 
-| Id    | Acceptance criterion | Status        | Points | Evidence                                                                                                                                                              | Acceptance tests | Still open |
-| ----- | -------------------- | ------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------- |
-| QIZ-9 | Works in the browser | VERIFIED PASS | 0.5    | Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts "qualified zones" |                  |            |
+| Id     | Acceptance criterion                                                   | Status                         | Points | Evidence                                                                                                                                                              | Acceptance tests | Still open                                                           |
+| ------ | ---------------------------------------------------------------------- | ------------------------------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | -------------------------------------------------------------------- |
+| QIZ-9  | Works in the browser                                                   | VERIFIED PASS                  | 0.3    | Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts "qualified zones" |                  |                                                                      |
+| QIZ-10 | A person of an organization has worked with the pages of the programme | EXTERNAL VERIFICATION REQUIRED | 0.0    | Tested with invented data only, in the browser tests                                                                                                                  |                  | The owner or a manager goes through the pages and says what is wrong |
 
 ## Reporting and reconciliation (5 %)
 

@@ -1,10 +1,17 @@
-<!-- Made by `npm run scorecard` from functional.json and acceptance.json. Do not edit by hand. -->
+<!-- Made by `npm run scorecard` from functional.json, acceptance.json and scenarios.json. Do not edit by hand. -->
 
 # FNL: Final importation
 
 Goods are bought in for the local market or for production: duty and VAT are paid for good. Only goods that were refused for good and left the country bring duty back.
 
-**9.0 of 10.** Measured 2026-12-25 on release 30 (migration 20261225213000). Self-assessed: this is not a certification. Pass gives all points, partial gives half, failed and unverified give none.
+**9.0 of 10**, target 10. Measured 2026-12-25 on release 32 (migration 20261225234000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 can lower a score, never raise it.
+
+Before (programme V6.0) and now: 9.0 → **9.0**
+
+What the programme V7.0 corrected:
+
+- The refund for refused goods has a rule of its own, no longer read from the drawback schemes (release 28)
+- The whole way from the refusal to the closed refund is one test (release 32)
 
 - Tables: `cst.declaration`, `cst.declaration_tax`, `cst.quality_rejection`, `cst.rejection_settlement`, `cst.return_export`, `cst.return_departure`, `cst.claim`
 - Code: `src/features/customs/`, `src/features/claims/`, `supabase/migrations/20261225060000_home_use_apart_from_drawback.sql`
@@ -25,16 +32,17 @@ Goods are bought in for the local market or for production: duty and VAT are pai
 
 ## Calculation accuracy (15 %)
 
-| Id    | Acceptance criterion                                            | Status        | Points | Evidence          | Acceptance tests              | Still open |
-| ----- | --------------------------------------------------------------- | ------------- | ------ | ----------------- | ----------------------------- | ---------- |
-| FNL-5 | Duty and VAT are worked out from value and rate to the cent     | VERIFIED PASS | 0.8    | 54_acceptance.sql | [1, 45](../TEST_EVIDENCE.md)  |            |
-| FNL-6 | The refund is the share of the goods that were refused and left | VERIFIED PASS | 0.8    | 46_home_use.sql   | [13, 15](../TEST_EVIDENCE.md) |            |
+| Id     | Acceptance criterion                                                         | Status        | Points | Evidence                            | Acceptance tests                      | Still open |
+| ------ | ---------------------------------------------------------------------------- | ------------- | ------ | ----------------------------------- | ------------------------------------- | ---------- |
+| FNL-5  | Duty and VAT are worked out from value and rate to the cent                  | VERIFIED PASS | 0.5    | 54_acceptance.sql                   | [1, 45](../TEST_EVIDENCE.md)          |            |
+| FNL-6  | The refund is the share of the goods that were refused and left              | VERIFIED PASS | 0.5    | 46_home_use.sql                     | [13, 15](../TEST_EVIDENCE.md)         |            |
+| FNL-14 | The refund stands on its own rule: another rule of drawback does not move it | VERIFIED PASS | 0.5    | 55_exposures.sql; 60_whole_ways.sql | [scenario 1](../SCENARIO_EVIDENCE.md) |            |
 
 ## Regulatory compliance (15 %)
 
-| Id    | Acceptance criterion                      | Status  | Points | Evidence                                                                                                  | Acceptance tests | Still open                                                          |
-| ----- | ----------------------------------------- | ------- | ------ | --------------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------- |
-| FNL-7 | The refund for refused goods has a source | PARTIAL | 0.8    | Customs Law 207 of 2020, articles 37 and 62, read as Arabic text of a law firm: one year from the payment |                  | Confirm the source; read the conditions in the executive regulation |
+| Id    | Acceptance criterion                      | Status                | Points | Evidence                                                                                                  | Acceptance tests | Still open                                                          |
+| ----- | ----------------------------------------- | --------------------- | ------ | --------------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------- |
+| FNL-7 | The refund for refused goods has a source | PARTIALLY IMPLEMENTED | 0.8    | Customs Law 207 of 2020, articles 37 and 62, read as Arabic text of a law firm: one year from the payment |                  | Confirm the source; read the conditions in the executive regulation |
 
 ## Financial integrity (10 %)
 
@@ -50,10 +58,10 @@ Goods are bought in for the local market or for production: duty and VAT are pai
 
 ## Frontend and user experience (5 %)
 
-| Id     | Acceptance criterion                                                        | Status        | Points | Evidence                                                                                                                                                                    | Acceptance tests | Still open                                                           |
-| ------ | --------------------------------------------------------------------------- | ------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | -------------------------------------------------------------------- |
-| FNL-10 | Works in the browser                                                        | VERIFIED PASS | 0.3    | Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts "guarantees and claims" |                  |                                                                      |
-| FNL-11 | A person of an organization has worked with the pages of the programme V6.0 | UNVERIFIED    | 0.0    | Tested with invented data only, in the browser tests                                                                                                                        |                  | The owner or a manager goes through the pages and says what is wrong |
+| Id     | Acceptance criterion                                                        | Status                         | Points | Evidence                                                                                                                                                                    | Acceptance tests | Still open                                                           |
+| ------ | --------------------------------------------------------------------------- | ------------------------------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | -------------------------------------------------------------------- |
+| FNL-10 | Works in the browser                                                        | VERIFIED PASS                  | 0.3    | Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts "guarantees and claims" |                  |                                                                      |
+| FNL-11 | A person of an organization has worked with the pages of the programme V6.0 | EXTERNAL VERIFICATION REQUIRED | 0.0    | Tested with invented data only, in the browser tests                                                                                                                        |                  | The owner or a manager goes through the pages and says what is wrong |
 
 ## Reporting and reconciliation (5 %)
 

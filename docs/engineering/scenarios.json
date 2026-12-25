@@ -1,0 +1,1288 @@
+{
+  "_about": "The 15 acceptance scenarios of the programme V7.0 (section 41), step by step, and the checks that prove each step. SCENARIO_EVIDENCE.md is made from this file; a check that is in no test stops the scorecard.",
+  "scenarios": [
+    {
+      "id": 1,
+      "name": "Final import and drawback stay apart",
+      "steps": [
+        {
+          "step": "A final import with its duty",
+          "proof": [
+            {
+              "file": "tests/db/process/54_acceptance.sql",
+              "check": "1: 1,000,000 at 10 % and 14 % VAT on value and duty: 100,000 and 154,000"
+            }
+          ]
+        },
+        {
+          "step": "The duty is paid and the goods are received",
+          "proof": [
+            {
+              "file": "tests/db/process/60_whole_ways.sql",
+              "check": "scenario 1: 300 of 1,000 refused and gone give back 30,000, and the drawback import beside it 40,000"
+            }
+          ]
+        },
+        {
+          "step": "Database and page refuse a drawback claim on it",
+          "proof": [
+            {
+              "file": "tests/db/process/60_whole_ways.sql",
+              "check": "scenario 1: duty of a final import goes into no drawback claim"
+            },
+            {
+              "file": "tests/db/process/46_home_use.sql",
+              "check": "a line written past the page"
+            }
+          ]
+        },
+        {
+          "step": "A refusal for quality with its evidence",
+          "proof": [
+            {
+              "file": "tests/db/process/46_home_use.sql",
+              "check": "a rejection without its report"
+            },
+            {
+              "file": "tests/db/process/46_home_use.sql",
+              "check": "a refusal without an inspection"
+            }
+          ]
+        },
+        {
+          "step": "The refused quantity goes back abroad",
+          "proof": [
+            {
+              "file": "tests/db/process/46_home_use.sql",
+              "check": "an export released by customs is not enough: the proof that they left is missing"
+            }
+          ]
+        },
+        {
+          "step": "The refund is worked out by its own rule",
+          "proof": [
+            {
+              "file": "tests/db/process/46_home_use.sql",
+              "check": "200 of 1,000 refused, returned and gone give back 20,000 of 100,000; the 400 in products give nothing"
+            }
+          ]
+        },
+        {
+          "step": "The rule of drawback changes, this refund does not",
+          "proof": [
+            {
+              "file": "tests/db/process/55_exposures.sql",
+              "check": "the rule of drawback changes, the refund for refused goods does not"
+            }
+          ]
+        },
+        {
+          "step": "The refund is approved, received and closed",
+          "proof": [
+            {
+              "file": "tests/db/process/60_whole_ways.sql",
+              "check": "scenario 1: the refund is sent, granted, received and closed, as a claim of its own"
+            }
+          ]
+        },
+        {
+          "step": "Nothing comes back twice",
+          "proof": [
+            {
+              "file": "tests/db/process/60_whole_ways.sql",
+              "check": "scenario 1: and the same goods give nothing back twice"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Temporary admission",
+      "steps": [
+        {
+          "step": "Material under suspended duty, with its guarantee and its lots",
+          "proof": [
+            {
+              "file": "tests/db/process/60_whole_ways.sql",
+              "check": "scenario 2: 30,000 are suspended, and the guarantee holds as much"
+            }
+          ]
+        },
+        {
+          "step": "Accepted figures need the paper of the authority",
+          "proof": [
+            {
+              "file": "tests/db/process/48_industrial_control.sql",
+              "check": "accepted figures without the document itself"
+            }
+          ]
+        },
+        {
+          "step": "Material is used, and the excess is found",
+          "proof": [
+            {
+              "file": "tests/db/process/60_whole_ways.sql",
+              "check": "scenario 2: 440 kg were used and 420 accepted: 20 too much"
+            }
+          ]
+        },
+        {
+          "step": "Part of the goods is exported: part of the duty is discharged, the rest is named",
+          "proof": [
+            {
+              "file": "tests/db/process/60_whole_ways.sql",
+              "check": "scenario 2: 500 of 600 products left: half of the duty is discharged, half stays suspended, 500 kg are still here"
+            }
+          ]
+        },
+        {
+          "step": "The excess is settled",
+          "proof": [
+            {
+              "file": "tests/db/process/60_whole_ways.sql",
+              "check": "scenario 2: the excess is due: 840 and 12 months of 1.5 % with its VAT; the rest stays suspended"
+            }
+          ]
+        },
+        {
+          "step": "Only what may be released is released",
+          "proof": [
+            {
+              "file": "tests/db/process/60_whole_ways.sql",
+              "check": "scenario 2: the guarantee gives back no more than is discharged and paid"
+            },
+            {
+              "file": "tests/db/process/60_whole_ways.sql",
+              "check": "scenario 2: 15,840 are given back, 14,160 still secure what is suspended"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "A whole year of an economic zone",
+      "steps": [
+        {
+          "step": "Two imports with their own day and rate",
+          "proof": [
+            {
+              "file": "tests/db/process/58_yearly_ways.sql",
+              "check": "scenario 3: each import has the duty of its own value and rate: 400,000 at 10 % and 100,000 at 30 %"
+            }
+          ]
+        },
+        {
+          "step": "Two lots and a guarantee",
+          "proof": [
+            {
+              "file": "tests/db/process/58_yearly_ways.sql",
+              "check": "scenario 3: two lots, and the guarantee holds the duty of both"
+            }
+          ]
+        },
+        {
+          "step": "The approval of the industrial authority",
+          "proof": [
+            {
+              "file": "tests/db/process/58_yearly_ways.sql",
+              "check": "scenario 3: both imports use up the approved needs"
+            },
+            {
+              "file": "tests/db/process/58_yearly_ways.sql",
+              "check": "scenario 3: and one kilogram more is not approved"
+            }
+          ]
+        },
+        {
+          "step": "Bill of material, submitted and accepted figures with the decision",
+          "proof": [
+            {
+              "file": "tests/db/process/58_yearly_ways.sql",
+              "check": "scenario 3: accepted figures need the decision of the authority"
+            }
+          ]
+        },
+        {
+          "step": "Exports with their ports",
+          "proof": [
+            {
+              "file": "tests/db/process/58_yearly_ways.sql",
+              "check": "scenario 3: an export without its port of filing"
+            },
+            {
+              "file": "tests/db/process/58_yearly_ways.sql",
+              "check": "scenario 3: an export without its port of loading"
+            },
+            {
+              "file": "tests/db/process/58_yearly_ways.sql",
+              "check": "scenario 3: what was exported left the custody: 200 of 1,000 and 50 of 500 are still there"
+            }
+          ]
+        },
+        {
+          "step": "The difference of each import line by itself, without offsetting",
+          "proof": [
+            {
+              "file": "tests/db/process/58_yearly_ways.sql",
+              "check": "scenario 3: import A bears 40 kg too much at 40 a kilogram, import B 7.5 kg at 60; the 10 kg that B saved take nothing off"
+            }
+          ]
+        },
+        {
+          "step": "Principal, monthly charge and VAT",
+          "proof": [
+            {
+              "file": "tests/db/process/58_yearly_ways.sql",
+              "check": "scenario 3: the principal comes from the report, the charge from the day of each import: 1,600 for 84 months and 450 for 81"
+            }
+          ]
+        },
+        {
+          "step": "A partial payment",
+          "proof": [
+            {
+              "file": "tests/db/process/58_yearly_ways.sql",
+              "check": "scenario 3: 600 paid leave 1,000 of duty and the whole charge"
+            }
+          ]
+        },
+        {
+          "step": "Landed cost adjustments are prepared by themselves",
+          "proof": [
+            {
+              "file": "tests/db/process/58_yearly_ways.sql",
+              "check": "scenario 3: the landed cost of both is prepared by itself, each for its own import"
+            }
+          ]
+        },
+        {
+          "step": "Finance sees before and after, and books it",
+          "proof": [
+            {
+              "file": "tests/db/process/58_yearly_ways.sql",
+              "check": "scenario 3: Finance reads before and after: 800 of 1,000 kg are sold, 80 were scrapped, 120 lie in stock"
+            },
+            {
+              "file": "tests/db/process/58_yearly_ways.sql",
+              "check": "scenario 3: what Finance booked is what customs was paid, part by part"
+            }
+          ]
+        },
+        {
+          "step": "Guarantees and obligations agree",
+          "proof": [
+            {
+              "file": "tests/db/process/58_yearly_ways.sql",
+              "check": "scenario 3: 8,950 of the guarantee stay in use, as much as is suspended"
+            }
+          ]
+        },
+        {
+          "step": "The year closes only when nothing is open",
+          "proof": [
+            {
+              "file": "tests/db/process/58_yearly_ways.sql",
+              "check": "scenario 3: customs and Finance are done, but the year waits for the settlements, the guarantee and the costs"
+            },
+            {
+              "file": "tests/db/process/58_yearly_ways.sql",
+              "check": "scenario 3: so it is not closed"
+            },
+            {
+              "file": "tests/db/process/58_yearly_ways.sql",
+              "check": "scenario 3: then nothing is open"
+            },
+            {
+              "file": "tests/db/process/58_yearly_ways.sql",
+              "check": "scenario 3: the year is closed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "A difference of a year that nobody settled",
+      "steps": [
+        {
+          "step": "A yearly report with a difference",
+          "proof": [
+            {
+              "file": "tests/db/process/51_yearly_settlements.sql",
+              "check": "the yearly report proposes what is not settled yet, with the order it comes from"
+            }
+          ]
+        },
+        {
+          "step": "The year is not closed without its settlement",
+          "proof": [
+            {
+              "file": "tests/db/process/51_yearly_settlements.sql",
+              "check": "nor with a difference that nobody answered, even without any settlement"
+            },
+            {
+              "file": "tests/db/process/55_exposures.sql",
+              "check": "so the year is not closed, though there is no settlement to wait for"
+            }
+          ]
+        },
+        {
+          "step": "An approved answer closes the difference",
+          "proof": [
+            {
+              "file": "tests/db/process/51_yearly_settlements.sql",
+              "check": "an approved answer with its paper closes the difference"
+            },
+            {
+              "file": "tests/db/process/51_yearly_settlements.sql",
+              "check": "the one who prepared an answer does not approve it"
+            }
+          ]
+        },
+        {
+          "step": "Then only what is really open holds the year",
+          "proof": [
+            {
+              "file": "tests/db/process/55_exposures.sql",
+              "check": "then only the settlement keeps the year open"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Partial payment",
+      "steps": [
+        {
+          "step": "A charge on a principal that may bear it",
+          "proof": [
+            {
+              "file": "tests/db/process/54_acceptance.sql",
+              "check": "1,000,000 suspended, 100,000 due: 18,000 for 12 months, not 180,000"
+            }
+          ]
+        },
+        {
+          "step": "Part of it is paid",
+          "proof": [
+            {
+              "file": "tests/db/process/51_yearly_settlements.sql",
+              "check": "a part is paid, and the ledger knows it"
+            }
+          ]
+        },
+        {
+          "step": "The charge goes on on what is left",
+          "proof": [
+            {
+              "file": "tests/db/process/51_yearly_settlements.sql",
+              "check": "40,000 for 3 months and 60,000 for 6: 1,800 + 5,400 = 7,200 and 1,008 VAT"
+            }
+          ]
+        },
+        {
+          "step": "Nothing is asked for twice",
+          "proof": [
+            {
+              "file": "tests/db/process/55_exposures.sql",
+              "check": "400 less 150 paid leaves 250, the charge is asked for once"
+            },
+            {
+              "file": "tests/db/process/51_yearly_settlements.sql",
+              "check": "only the difference goes into the ledger, never the charge twice"
+            }
+          ]
+        },
+        {
+          "step": "A payment is taken back with a second person",
+          "proof": [
+            {
+              "file": "tests/db/process/concurrent.sh",
+              "check": "a payment of a settlement is undone once"
+            },
+            {
+              "file": "tests/db/process/50_obligations.sql",
+              "check": "a reversal waits for the second person too"
+            }
+          ]
+        },
+        {
+          "step": "And worked out again",
+          "proof": [
+            {
+              "file": "tests/db/process/55_exposures.sql",
+              "check": "taken back, 400 are due again"
+            },
+            {
+              "file": "tests/db/process/54_acceptance.sql",
+              "check": "75: worked out again three times it is one settlement with one amount"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Custody of a free zone",
+      "steps": [
+        {
+          "step": "Foreign material comes in and is used",
+          "proof": [
+            {
+              "file": "tests/db/process/29_claims.sql",
+              "check": "5: free zone 1,000 and 500 less 800 leaves 700"
+            }
+          ]
+        },
+        {
+          "step": "Store, work, products and waste agree with customs",
+          "proof": [
+            {
+              "file": "tests/db/process/36_production.sql",
+              "check": "5: store, work, products and waste add up to the book of customs"
+            }
+          ]
+        },
+        {
+          "step": "Products, waste and scrap",
+          "proof": [
+            {
+              "file": "tests/db/process/54_acceptance.sql",
+              "check": "1,000 in are 900"
+            }
+          ]
+        },
+        {
+          "step": "Release for the local market",
+          "proof": [
+            {
+              "file": "tests/db/process/50_obligations.sql",
+              "check": "40 % of the suspended duty is settled, 60 % stays"
+            },
+            {
+              "file": "tests/db/process/30_zones.sql",
+              "check": "only the foreign parts leave custody"
+            }
+          ]
+        },
+        {
+          "step": "Goods are exported again",
+          "proof": [
+            {
+              "file": "tests/db/process/40_returned.sql",
+              "check": "300 of 1,000 released abroad give back 30,000 of 100,000"
+            }
+          ]
+        },
+        {
+          "step": "The count beside the book",
+          "proof": [
+            {
+              "file": "tests/db/process/30_zones.sql",
+              "check": "the book of a period: opening, in, out and what should be there"
+            }
+          ]
+        },
+        {
+          "step": "A shortage without its paper holds the closing",
+          "proof": [
+            {
+              "file": "tests/db/process/43_answers.sql",
+              "check": "a shortage accepted without its paper"
+            },
+            {
+              "file": "tests/db/process/30_zones.sql",
+              "check": "a lot that was not counted holds the closing up"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Temporary import of machinery",
+      "steps": [
+        {
+          "step": "A machine with its permit",
+          "proof": [
+            {
+              "file": "tests/db/process/50_obligations.sql",
+              "check": "serial number, permit and last day are kept"
+            },
+            {
+              "file": "tests/db/process/42_machinery.sql",
+              "check": "a machine without its kind"
+            }
+          ]
+        },
+        {
+          "step": "How months are counted",
+          "proof": [
+            {
+              "file": "tests/db/process/42_machinery.sql",
+              "check": "3 months and a day: 4 started months, 8 % of 1,000"
+            },
+            {
+              "file": "tests/db/process/42_machinery.sql",
+              "check": "a part of a month counts as a month, and a year costs at most its limit"
+            },
+            {
+              "file": "tests/db/process/54_acceptance.sql",
+              "check": "10: a month over 29 February is one month, a day more begins the next, a year costs 20 % at most"
+            }
+          ]
+        },
+        {
+          "step": "A longer stay",
+          "proof": [
+            {
+              "file": "tests/db/process/50_obligations.sql",
+              "check": "a longer stay is longer"
+            },
+            {
+              "file": "tests/db/process/50_obligations.sql",
+              "check": "a longer stay without its paper"
+            }
+          ]
+        },
+        {
+          "step": "The charge",
+          "proof": [
+            {
+              "file": "tests/db/process/42_machinery.sql",
+              "check": "14 months: 20 % for the first year and 3 started months"
+            },
+            {
+              "file": "tests/db/process/42_machinery.sql",
+              "check": "what was paid is told beside the charge"
+            }
+          ]
+        },
+        {
+          "step": "It leaves with its paper",
+          "proof": [
+            {
+              "file": "tests/db/process/42_machinery.sql",
+              "check": "it leaves with a day, a way and a declaration"
+            },
+            {
+              "file": "tests/db/process/42_machinery.sql",
+              "check": "after it left, no month is added"
+            }
+          ]
+        },
+        {
+          "step": "The guarantee",
+          "proof": [
+            {
+              "file": "tests/db/process/29_claims.sql",
+              "check": "customs gives it back, not the export"
+            },
+            {
+              "file": "tests/db/process/29_claims.sql",
+              "check": "a use is not reversed below its release"
+            }
+          ]
+        },
+        {
+          "step": "The end",
+          "proof": [
+            {
+              "file": "tests/db/process/50_obligations.sql",
+              "check": "released for good, the monthly charge stops and the suspended duty is settled"
+            },
+            {
+              "file": "tests/db/process/50_obligations.sql",
+              "check": "a machine released for good is not changed by hand"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "The two industrial authorities are independent",
+      "steps": [
+        {
+          "step": "Import approved, figures of the product ended",
+          "proof": [
+            {
+              "file": "tests/db/process/60_whole_ways.sql",
+              "check": "scenario 8: the import is approved, but the figures of its product have ended: the production is named, the import is not"
+            }
+          ]
+        },
+        {
+          "step": "Figures valid, import not approved",
+          "proof": [
+            {
+              "file": "tests/db/process/60_whole_ways.sql",
+              "check": "scenario 8: the figures are valid, but the import has no approval: the import is named, the production is not"
+            }
+          ]
+        },
+        {
+          "step": "New figures in the middle of a year",
+          "proof": [
+            {
+              "file": "tests/db/process/60_whole_ways.sql",
+              "check": "scenario 8: new accepted figures from July change nothing of what was made in May"
+            }
+          ]
+        },
+        {
+          "step": "What was made after them stands on them",
+          "proof": [
+            {
+              "file": "tests/db/process/60_whole_ways.sql",
+              "check": "scenario 8: what was made in August stands on the new ones: 8 too much of 212, together 28"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Qualified zone and origin",
+      "steps": [
+        {
+          "step": "An export that qualifies",
+          "proof": [
+            {
+              "file": "tests/db/process/33_qiz.sql",
+              "check": "3: above the limit it is met"
+            }
+          ]
+        },
+        {
+          "step": "Content and origin are worked out",
+          "proof": [
+            {
+              "file": "tests/db/process/31_origin.sql",
+              "check": "8: half of the value is foreign: the wide agreement, 60 % at most, is met"
+            },
+            {
+              "file": "tests/db/process/33_qiz.sql",
+              "check": "3: every rule is worked out by itself, in the currency of the period"
+            }
+          ]
+        },
+        {
+          "step": "Without evidence there is no result",
+          "proof": [
+            {
+              "file": "tests/db/process/33_qiz.sql",
+              "check": "3: without evidence a purchase does not count: evidence is missing"
+            },
+            {
+              "file": "tests/db/process/33_qiz.sql",
+              "check": "3: evidence that ended before the day of the purchase does not count"
+            }
+          ]
+        },
+        {
+          "step": "Provisional rules give a condition",
+          "proof": [
+            {
+              "file": "tests/db/process/33_qiz.sql",
+              "check": "3: under a rule that nobody has confirmed the result has a condition"
+            }
+          ]
+        },
+        {
+          "step": "Sold through another company",
+          "proof": [
+            {
+              "file": "tests/db/process/33_qiz.sql",
+              "check": "an export through another company needs the evidence of the sale"
+            },
+            {
+              "file": "tests/db/process/53_trace_and_tower.sql",
+              "check": "consignee and broker stand beside buyer and importer"
+            }
+          ]
+        },
+        {
+          "step": "The evidence stays",
+          "proof": [
+            {
+              "file": "tests/db/process/31_origin.sql",
+              "check": "a revoked proof stays in the register"
+            },
+            {
+              "file": "tests/db/process/33_qiz.sql",
+              "check": "a closed period keeps the result it was closed with"
+            }
+          ]
+        },
+        {
+          "step": "The origin of a material changes",
+          "proof": [
+            {
+              "file": "tests/db/process/60_whole_ways.sql",
+              "check": "scenario 9: the material turns out to be local: the same goods now meet the tight agreement"
+            },
+            {
+              "file": "tests/db/process/60_whole_ways.sql",
+              "check": "scenario 9: and what was written before stays with the reason"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Export support",
+      "steps": [
+        {
+          "step": "An export and its papers",
+          "proof": [
+            {
+              "file": "tests/db/process/29_claims.sql",
+              "check": "the same export value twice in one programme"
+            },
+            {
+              "file": "tests/db/process/29_claims.sql",
+              "check": "more than the value of the export"
+            },
+            {
+              "file": "tests/db/process/41_claim_papers.sql",
+              "check": "a file that never became a paper can go"
+            }
+          ]
+        },
+        {
+          "step": "A rate of the programme, never a guess",
+          "proof": [
+            {
+              "file": "tests/db/process/29_claims.sql",
+              "check": "a rate is needed"
+            },
+            {
+              "file": "tests/db/process/60_whole_ways.sql",
+              "check": "scenario 10: no support without its programme"
+            },
+            {
+              "file": "tests/db/process/54_acceptance.sql",
+              "check": "37: 10,000,000 × 5 % + 50,000 − 20,000 = 530,000"
+            }
+          ]
+        },
+        {
+          "step": "Sent, partly granted, partly paid",
+          "proof": [
+            {
+              "file": "tests/db/process/60_whole_ways.sql",
+              "check": "scenario 10: 100,000 claimed, 60,000 granted, 25,000 received: 35,000 are still to come"
+            }
+          ]
+        },
+        {
+          "step": "What is still to come",
+          "proof": [
+            {
+              "file": "tests/db/process/60_whole_ways.sql",
+              "check": "scenario 10: more than that is not received"
+            }
+          ]
+        },
+        {
+          "step": "Duty and guarantees do not move",
+          "proof": [
+            {
+              "file": "tests/db/process/60_whole_ways.sql",
+              "check": "scenario 10: what is owed to customs and what is secured did not move"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Ports that a declaration must name",
+      "steps": [
+        {
+          "step": "Import without port of filing",
+          "proof": [
+            {
+              "file": "tests/db/process/47_places.sql",
+              "check": "an import without port of filing goes to customs"
+            }
+          ]
+        },
+        {
+          "step": "Import without port of discharge",
+          "proof": [
+            {
+              "file": "tests/db/process/47_places.sql",
+              "check": "an import without port of discharge"
+            }
+          ]
+        },
+        {
+          "step": "Export without port of filing",
+          "proof": [
+            {
+              "file": "tests/db/process/54_acceptance.sql",
+              "check": "90: an export without port of filing"
+            }
+          ]
+        },
+        {
+          "step": "Export without port of loading",
+          "proof": [
+            {
+              "file": "tests/db/process/47_places.sql",
+              "check": "an export without port of loading"
+            }
+          ]
+        },
+        {
+          "step": "An office that cannot take the declaration",
+          "proof": [
+            {
+              "file": "tests/db/process/47_places.sql",
+              "check": "an export filed at an office for imports"
+            }
+          ]
+        },
+        {
+          "step": "A use that nobody confirmed",
+          "proof": [
+            {
+              "file": "tests/db/process/55_exposures.sql",
+              "check": "a place of filing whose use nobody confirmed"
+            },
+            {
+              "file": "tests/db/process/55_exposures.sql",
+              "check": "a port of discharge whose use nobody confirmed"
+            },
+            {
+              "file": "tests/db/process/55_exposures.sql",
+              "check": "a port of loading whose use nobody confirmed"
+            }
+          ]
+        },
+        {
+          "step": "A place that is closed or was closed on the day",
+          "proof": [
+            {
+              "file": "tests/db/process/55_exposures.sql",
+              "check": "a place that is out of use"
+            },
+            {
+              "file": "tests/db/process/55_exposures.sql",
+              "check": "a port that was closed on the day of the declaration"
+            },
+            {
+              "file": "tests/db/process/47_places.sql",
+              "check": "filed at an office that is closed"
+            }
+          ]
+        },
+        {
+          "step": "A change that takes a place out",
+          "proof": [
+            {
+              "file": "tests/db/process/55_exposures.sql",
+              "check": "and a place is not taken out"
+            }
+          ]
+        },
+        {
+          "step": "Filing office and port may differ",
+          "proof": [
+            {
+              "file": "tests/db/process/47_places.sql",
+              "check": "an export filed inland and loaded at a port needs no port of discharge"
+            }
+          ]
+        },
+        {
+          "step": "One confirmed place with two uses",
+          "proof": [
+            {
+              "file": "tests/db/process/55_exposures.sql",
+              "check": "one confirmed place in two roles is fine when somebody says so"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "Landed cost and Finance",
+      "steps": [
+        {
+          "step": "Costs of a shipment over several goods",
+          "proof": [
+            {
+              "file": "tests/db/process/32_landed.sql",
+              "check": "7: freight of 100,000 over goods of 60, 30 and 10 % is 60,000 and 30,000 and 10,000"
+            },
+            {
+              "file": "tests/db/process/52_landed_adjustments.sql",
+              "check": "an amount is divided without losing a cent"
+            }
+          ]
+        },
+        {
+          "step": "The first cost",
+          "proof": [
+            {
+              "file": "tests/db/process/54_acceptance.sql",
+              "check": "42: goods 1,000,000, freight 100,000 and duty 50,000 cost 1,150,000; VAT that comes back and the guarantee do not count"
+            }
+          ]
+        },
+        {
+          "step": "The assessment of customs prepares the adjustment",
+          "proof": [
+            {
+              "file": "tests/db/process/55_exposures.sql",
+              "check": "accepting the assessment prepares the landed cost: 500 duty, 90 charge, 70 VAT, each apart"
+            }
+          ]
+        },
+        {
+          "step": "Before and after",
+          "proof": [
+            {
+              "file": "tests/db/process/52_landed_adjustments.sql",
+              "check": "1,000,000 becomes 1,100,000: the duty is capitalised, the charge is an expense, its VAT comes back"
+            },
+            {
+              "file": "tests/db/process/52_landed_adjustments.sql",
+              "check": "the first cost stays as it was"
+            }
+          ]
+        },
+        {
+          "step": "What was sold and what is left",
+          "proof": [
+            {
+              "file": "tests/db/process/52_landed_adjustments.sql",
+              "check": "what was sold bears its share, it is not put on what is left"
+            },
+            {
+              "file": "tests/db/process/52_landed_adjustments.sql",
+              "check": "it is divided over where the material is: 45 % stock, 15 % work, 35 % products, 5 % waste"
+            }
+          ]
+        },
+        {
+          "step": "Asked again, it has one effect",
+          "proof": [
+            {
+              "file": "tests/db/process/55_exposures.sql",
+              "check": "asked again it prepares nothing new"
+            },
+            {
+              "file": "tests/db/process/55_exposures.sql",
+              "check": "an assessment that is accepted twice"
+            },
+            {
+              "file": "tests/db/process/54_acceptance.sql",
+              "check": "99: and it goes there once"
+            }
+          ]
+        },
+        {
+          "step": "Reversed and made again",
+          "proof": [
+            {
+              "file": "tests/db/process/52_landed_adjustments.sql",
+              "check": "a reversal takes back exactly what was put where"
+            },
+            {
+              "file": "tests/db/process/52_landed_adjustments.sql",
+              "check": "customs lowers the duty by 10,000: the next version holds only that, on top of the first"
+            }
+          ]
+        },
+        {
+          "step": "The books agree",
+          "proof": [
+            {
+              "file": "tests/db/process/54_acceptance.sql",
+              "check": "100: each entry in the books belongs to one adjustment"
+            },
+            {
+              "file": "tests/db/process/57_guarantees_finance_support.sql",
+              "check": "the entry shows another amount"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Two people at the same moment",
+      "steps": [
+        {
+          "step": "The same duty is settled",
+          "proof": [
+            {
+              "file": "tests/db/process/concurrent.sh",
+              "check": "two people never settle more than the duty of a line"
+            }
+          ]
+        },
+        {
+          "step": "The same export is claimed",
+          "proof": [
+            {
+              "file": "tests/db/process/concurrent.sh",
+              "check": "two people never pay more than is open on a settlement"
+            },
+            {
+              "file": "tests/db/process/concurrent.sh",
+              "check": "the last of the paid duty is claimed once"
+            },
+            {
+              "file": "tests/db/process/concurrent.sh",
+              "check": "the same exported goods get one proof of origin"
+            }
+          ]
+        },
+        {
+          "step": "The same guarantee is used",
+          "proof": [
+            {
+              "file": "tests/db/process/concurrent.sh",
+              "check": "a guarantee is not used above its amount"
+            }
+          ]
+        },
+        {
+          "step": "The same entry of Finance comes twice",
+          "proof": [
+            {
+              "file": "tests/db/process/concurrent.sh",
+              "check": "two people read in one file of the books: one entry stays"
+            }
+          ]
+        },
+        {
+          "step": "Quantities hold",
+          "proof": [
+            {
+              "file": "tests/db/process/concurrent.sh",
+              "check": "two people never plan more of a lot than it has"
+            },
+            {
+              "file": "tests/db/process/concurrent.sh",
+              "check": "two orders never take more than the store has"
+            },
+            {
+              "file": "tests/db/process/54_acceptance.sql",
+              "check": "100: no lot gives more than came in"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Organizations apart from each other",
+      "steps": [
+        {
+          "step": "Every table, function and file, asked by every kind of person",
+          "proof": [
+            {
+              "file": "tests/db/tenant/04_verdict.sql",
+              "check": "GAP: "
+            }
+          ]
+        },
+        {
+          "step": "Money",
+          "proof": [
+            {
+              "file": "tests/db/process/39_landed_ways.sql",
+              "check": "another organization sees none of it"
+            },
+            {
+              "file": "tests/db/process/47_places.sql",
+              "check": "another organization sees none of it"
+            },
+            {
+              "file": "tests/db/process/50_obligations.sql",
+              "check": "another organization sees none of it"
+            },
+            {
+              "file": "tests/db/process/51_yearly_settlements.sql",
+              "check": "another organization sees none of it"
+            },
+            {
+              "file": "tests/db/process/52_landed_adjustments.sql",
+              "check": "another organization sees none of it"
+            },
+            {
+              "file": "tests/db/process/57_guarantees_finance_support.sql",
+              "check": "another organization sees none of it"
+            }
+          ]
+        },
+        {
+          "step": "Papers",
+          "proof": [
+            {
+              "file": "tests/db/process/41_claim_papers.sql",
+              "check": "nor reads its files"
+            }
+          ]
+        },
+        {
+          "step": "Reports and claims",
+          "proof": [
+            {
+              "file": "tests/db/process/29_claims.sql",
+              "check": "another organization sees nothing of it"
+            },
+            {
+              "file": "tests/db/process/30_zones.sql",
+              "check": "another organization sees nothing of it"
+            },
+            {
+              "file": "tests/db/process/31_origin.sql",
+              "check": "another organization sees nothing of it"
+            },
+            {
+              "file": "tests/db/process/32_landed.sql",
+              "check": "another organization sees nothing of it"
+            },
+            {
+              "file": "tests/db/process/33_qiz.sql",
+              "check": "another organization sees nothing of it"
+            },
+            {
+              "file": "tests/db/process/36_production.sql",
+              "check": "another organization sees nothing of it"
+            },
+            {
+              "file": "tests/db/process/38_reports.sql",
+              "check": "another organization sees nothing of it"
+            },
+            {
+              "file": "tests/db/process/40_returned.sql",
+              "check": "another organization sees nothing of it"
+            },
+            {
+              "file": "tests/db/process/46_home_use.sql",
+              "check": "another organization sees nothing of it"
+            },
+            {
+              "file": "tests/db/process/48_industrial_control.sql",
+              "check": "another organization sees nothing of it"
+            }
+          ]
+        },
+        {
+          "step": "Who prepares and who approves",
+          "proof": [
+            {
+              "file": "tests/db/process/29_claims.sql",
+              "check": "the one who prepared it does not approve it"
+            },
+            {
+              "file": "tests/db/process/51_yearly_settlements.sql",
+              "check": "the one who prepared it does not approve it"
+            },
+            {
+              "file": "tests/db/process/52_landed_adjustments.sql",
+              "check": "the one who prepared it does not approve it"
+            },
+            {
+              "file": "tests/db/process/29_claims.sql",
+              "check": "an internal user does not open the page"
+            },
+            {
+              "file": "tests/db/process/30_zones.sql",
+              "check": "an internal user does not open the page"
+            },
+            {
+              "file": "tests/db/process/31_origin.sql",
+              "check": "an internal user does not open the page"
+            },
+            {
+              "file": "tests/db/process/32_landed.sql",
+              "check": "an internal user does not open the page"
+            },
+            {
+              "file": "tests/db/process/33_qiz.sql",
+              "check": "an internal user does not open the page"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "name": "From the purchase to the closed file",
+      "steps": [
+        {
+          "step": "Two orders in one shipment",
+          "proof": [
+            {
+              "file": "tests/db/process/60_whole_ways.sql",
+              "check": "scenario 15: two orders travel in one shipment, 10 of the first are not sent yet"
+            }
+          ]
+        },
+        {
+          "step": "Part of it comes, the rest is short",
+          "proof": [
+            {
+              "file": "tests/db/process/60_whole_ways.sql",
+              "check": "scenario 15: 84 of 90 came: 6 are short; the other order is whole"
+            }
+          ]
+        },
+        {
+          "step": "Bills beside order and contract",
+          "proof": [
+            {
+              "file": "tests/db/process/60_whole_ways.sql",
+              "check": "scenario 15: the supplier billed 103 of 100, the carrier 80 above the contract"
+            }
+          ]
+        },
+        {
+          "step": "Goods refused for quality, a bill in dispute: the file stays open",
+          "proof": [
+            {
+              "file": "tests/db/process/60_whole_ways.sql",
+              "check": "scenario 15: the file stays open for the bill, the refused goods and the process"
+            },
+            {
+              "file": "tests/db/process/60_whole_ways.sql",
+              "check": "scenario 15: and it names them"
+            }
+          ]
+        },
+        {
+          "step": "Accepted costs are in the landed cost",
+          "proof": [
+            {
+              "file": "tests/db/process/60_whole_ways.sql",
+              "check": "scenario 15: the 540 of freight that were accepted are in the cost of the two lots, by their value"
+            }
+          ]
+        },
+        {
+          "step": "Closed at the end",
+          "proof": [
+            {
+              "file": "tests/db/process/60_whole_ways.sql",
+              "check": "scenario 15: with nothing open the file is closed"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

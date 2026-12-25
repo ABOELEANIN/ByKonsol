@@ -1,10 +1,16 @@
-<!-- Made by `npm run scorecard` from functional.json and acceptance.json. Do not edit by hand. -->
+<!-- Made by `npm run scorecard` from functional.json, acceptance.json and scenarios.json. Do not edit by hand. -->
 
 # TMP: Temporary import
 
 Machines and equipment come in for a time. The duty is suspended, a share of it is paid for each month, and the machine leaves or is released for good.
 
-**9.8 of 10.** Measured 2026-12-25 on release 30 (migration 20261225213000). Self-assessed: this is not a certification. Pass gives all points, partial gives half, failed and unverified give none.
+**9.8 of 10**, target 10. Measured 2026-12-25 on release 32 (migration 20261225234000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 can lower a score, never raise it.
+
+Before (programme V6.0) and now: 9.8 → **9.8**
+
+What the programme V7.0 corrected:
+
+- Guarantees can be amended, claimed, cancelled and replaced (release 30)
 
 - Tables: `cst.machine_stay`, `cst.machine_rule`, `cst.machine_payment`, `cst.machine_extension`, `cst.regime_move`, `cst.guarantee`
 - Code: `src/features/obligations/`, `src/features/claims/`, `supabase/migrations/20261224183000_machinery_charge.sql`, `supabase/migrations/20261225123000_obligations_and_regime_moves.sql`, `supabase/migrations/20261225133500_machine_currency_and_release_credit.sql`
@@ -36,9 +42,10 @@ Machines and equipment come in for a time. The duty is suspended, a share of it 
 
 ## Financial integrity (10 %)
 
-| Id    | Acceptance criterion                                                                               | Status        | Points | Evidence           | Acceptance tests | Still open |
-| ----- | -------------------------------------------------------------------------------------------------- | ------------- | ------ | ------------------ | ---------------- | ---------- |
-| TMP-6 | Paid charges, the credit and the suspended duty stay apart, and a credit taken back does not count | VERIFIED PASS | 1.0    | 50_obligations.sql |                  |            |
+| Id     | Acceptance criterion                                                                               | Status        | Points | Evidence                          | Acceptance tests                      | Still open |
+| ------ | -------------------------------------------------------------------------------------------------- | ------------- | ------ | --------------------------------- | ------------------------------------- | ---------- |
+| TMP-6  | Paid charges, the credit and the suspended duty stay apart, and a credit taken back does not count | VERIFIED PASS | 0.5    | 50_obligations.sql                |                                       |            |
+| TMP-12 | A guarantee keeps every amendment, claim and replacement                                           | VERIFIED PASS | 0.5    | 57_guarantees_finance_support.sql | [scenario 7](../SCENARIO_EVIDENCE.md) |            |
 
 ## Workflow and automation (10 %)
 
@@ -48,10 +55,10 @@ Machines and equipment come in for a time. The duty is suspended, a share of it 
 
 ## Frontend and user experience (5 %)
 
-| Id    | Acceptance criterion                                                        | Status        | Points | Evidence                                                                                                                                                                             | Acceptance tests | Still open                                                           |
-| ----- | --------------------------------------------------------------------------- | ------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- | -------------------------------------------------------------------- |
-| TMP-8 | Works in the browser                                                        | VERIFIED PASS | 0.3    | Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts "machinery released temporarily" |                  |                                                                      |
-| TMP-9 | A person of an organization has worked with the pages of the programme V6.0 | UNVERIFIED    | 0.0    | Tested with invented data only, in the browser tests                                                                                                                                 |                  | The owner or a manager goes through the pages and says what is wrong |
+| Id    | Acceptance criterion                                                        | Status                         | Points | Evidence                                                                                                                                                                             | Acceptance tests | Still open                                                           |
+| ----- | --------------------------------------------------------------------------- | ------------------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- | -------------------------------------------------------------------- |
+| TMP-8 | Works in the browser                                                        | VERIFIED PASS                  | 0.3    | Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts "machinery released temporarily" |                  |                                                                      |
+| TMP-9 | A person of an organization has worked with the pages of the programme V6.0 | EXTERNAL VERIFICATION REQUIRED | 0.0    | Tested with invented data only, in the browser tests                                                                                                                                 |                  | The owner or a manager goes through the pages and says what is wrong |
 
 ## Reporting and reconciliation (5 %)
 

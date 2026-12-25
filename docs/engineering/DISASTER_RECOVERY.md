@@ -4,21 +4,25 @@ The public part of the plan: what is kept and what to do. Where keys and passwor
 
 ## What we aim for, and what is true today
 
-| Aim                                | Today                                                                                                             | State         |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------- |
-| Lose at most 15 minutes of work    | Up to 24 hours: one encrypted backup a night                                                                      | **Not met**   |
-| Back within 60 minutes             | Restoring the database: 1 minute, 24 December 2026. Making a new project and entering the keys is not timed       | Partly proven |
-| Previous app version in 10 minutes | 8 seconds, answer included: test site, 23 December 2026 ([runbook](DEPLOYMENT_RUNBOOK.md#going-back))             | Met           |
-| An outage is noticed in 5 minutes  | Asked every minute; two failed answers in a row are an outage, and an e-mail goes to the owner (trial: 2 minutes) | Met           |
-| A backup can be restored           | 359 of 359 tables, every row, function and access rule, 24 December 2026                                          | Met           |
+| Aim                                | Today                                                                                                                                | State         |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
+| Lose at most 15 minutes of work    | A copy of what changed is made in 3 minutes and was restored; how often it runs is not dependable yet, so up to 24 hours can be lost | **Not met**   |
+| Back within 60 minutes             | Restoring the database: 32 seconds, 25 December 2026. Making a new project and entering the keys is not timed                        | Partly proven |
+| Previous app version in 10 minutes | 8 seconds, answer included: test site, 23 December 2026 ([runbook](DEPLOYMENT_RUNBOOK.md#going-back))                                | Met           |
+| An outage is noticed in 5 minutes  | Asked every minute; two failed answers in a row are an outage, and an e-mail goes to the owner (trial: 2 minutes)                    | Met           |
+| A backup can be restored           | 463 of 463 tables, 328,296 rows, every function and access rule, all 807 links between tables, 25 December 2026                      | Met           |
 
-Losing less than a day needs point-in-time restore, a paid extra of Supabase. That is a decision of the owner.
+Between two nights the workflow "Changes of the database" of the backup repository copies every table that changed, with its history,
+encrypted. It is planned for every ten minutes. GitHub starts planned runs late or drops them (none came in the first half hour), so each run starts
+the next one as soon as the environment `ten-minutes` has a wait timer of ten minutes. The times in the names of the files say how much could be lost.
+A guarantee needs point-in-time restore, a paid extra of Supabase. That is a decision of the owner.
 
 ## What is kept
 
 | Part              | Where                                                                                                | How long                               |
 | ----------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------- |
 | Database          | Encrypted file every night (AES-256), read back and compared after writing                           | 14 days, the first of a month one year |
+| Changes of a day  | Encrypted copy of every table that changed since the night                                           | Until the next nights                  |
 | Structure         | `supabase/migrations`; `npm run db:rebuild` builds it in seconds                                     | In Git                                 |
 | App               | This repository, and the last deployments at Vercel                                                  | In Git                                 |
 | Uploaded files    | Supabase storage, and every night on the owner's computer ([below](#the-copy-of-the-uploaded-files)) | Replaced and deleted files 30 days     |
@@ -29,8 +33,7 @@ Losing less than a day needs point-in-time restore, a paid extra of Supabase. Th
 **The app does not answer, the database does.** Go back to the previous deployment ([runbook](DEPLOYMENT_RUNBOOK.md#going-back)).
 Is it Vercel itself? Look at its status page and wait; nothing is lost.
 
-**The database does not answer.** Look at the status page of Supabase. A free project that nobody used for a week is paused: press
-Resume. After a restart, count the newest orders and look at the history before people go on.
+**The database does not answer.** Look at the status page of Supabase. After a restart, count the newest orders and look at the history before people go on.
 
 **Data was changed or deleted by mistake.**
 
@@ -41,7 +44,8 @@ Resume. After a restart, count the newest orders and look at the history before 
 **The whole database is lost.**
 
 1. Make a new Supabase project. Decrypt the newest backup with the passphrase.
-2. Restore it. Compare the number of tables and rows with the list that belongs to the backup.
+   Restore it, then add the newest copy of the changes with `changes-apply.sh` of the backup repository: it compares every table and line.
+2. Compare the number of tables and rows with the list that belongs to the backup.
 3. Run `npm run test:tenant` and `npm run test:roles` against a copy, on your own computer.
 4. Put the new address and keys in the settings of Vercel and deploy the last good commit.
 5. Tell people which hours are missing.

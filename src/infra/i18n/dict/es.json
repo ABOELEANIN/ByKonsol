@@ -10400,5 +10400,9 @@
   "Delete this view": "Eliminar esta vista",
   "Name of the view": "Nombre de la vista",
   "No saved views yet.": "Todavía no hay vistas guardadas.",
-  "VIEWS": "VISTAS"
+  "VIEWS": "VISTAS",
+  "WITHOUT APPROVAL": "SIN APROBACIÓN",
+  "Import without an import approval (IDA)": "Importación sin aprobación de importación (IDA)",
+  "Production without accepted consumption (ICA)": "Producción sin consumo aceptado (ICA)",
+  "Every import and every order of the last 12 months has its approval.": "Todas las importaciones y órdenes de los últimos 12 meses tienen su aprobación."
 }

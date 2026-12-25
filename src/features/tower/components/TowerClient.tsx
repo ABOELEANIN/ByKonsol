@@ -4,8 +4,9 @@ import { ReportFiles } from '@/features/documents/print'
 import { C, Empty, PageHeader, Td, useToast } from '@/shared/ui/kit'
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { Card, nowrap, num, Table, Tabs, Value, Word } from '@/shared/ui/register'
+import { qty } from '@/features/industrial/parts'
 import { useTower } from '../hooks/useTower'
-import { dayKind, report, REPORT_TITLE, type Home } from '../lib/tower'
+import { dayKind, MISSING, report, REPORT_TITLE, type Home } from '../lib/tower'
 import { Areas } from './Areas'
 import { Ports } from './Ports'
 
@@ -35,13 +36,43 @@ function LastDays({ home }: { home: Home }) {
   )
 }
 
-type Tab = 'AREAS' | 'PORTS' | 'DAYS'
+function WithoutApproval({ home }: { home: Home }) {
+  if (!home.missing.length) return <Empty>Every import and every order of the last 12 months has its approval.</Empty>
+  return (
+    <Card title="WITHOUT APPROVAL">
+      <Table list="without-approval" heads={['DAY', 'KIND', 'REFERENCE', 'GOODS', 'QUANTITY']}>
+        {home.missing.map(x => (
+          <tr key={`${x.kind}${x.what}`}>
+            <Td style={nowrap}>
+              <Value>{x.day}</Value>
+            </Td>
+            <Td style={{ color: C.text }}>
+              <Word>{MISSING[x.kind]}</Word>
+            </Td>
+            <Td>
+              <Value>{x.what}</Value>
+            </Td>
+            <Td>
+              <Value>{x.item_code}</Value>
+            </Td>
+            <Td style={num}>
+              <Value>{`${qty(x.qty)} ${x.uom ?? ''}`}</Value>
+            </Td>
+          </tr>
+        ))}
+      </Table>
+    </Card>
+  )
+}
+
+type Tab = 'AREAS' | 'PORTS' | 'MISSING' | 'DAYS'
 const TABS: [Tab, string][] = [
   ['AREAS', 'OPEN AMOUNTS'],
   ['PORTS', 'PORTS'],
+  ['MISSING', 'WITHOUT APPROVAL'],
   ['DAYS', 'LAST DAYS'],
 ]
-const PAGES = { AREAS: Areas, PORTS: Ports, DAYS: LastDays }
+const PAGES = { AREAS: Areas, PORTS: Ports, MISSING: WithoutApproval, DAYS: LastDays }
 
 /** CONTROL TOWER: everything that is open at customs on one page, each amount by its own kind */
 export function TowerClient() {

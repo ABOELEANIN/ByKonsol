@@ -1,10 +1,16 @@
-<!-- Made by `npm run scorecard` from functional.json and acceptance.json. Do not edit by hand. -->
+<!-- Made by `npm run scorecard` from functional.json, acceptance.json and scenarios.json. Do not edit by hand. -->
 
 # IDA: Industrial development
 
 The licence, the registered capacity, the need for imported materials and parts, the approvals of the authority, and the local content of a product.
 
-**8.6 of 10.** Measured 2026-12-25 on release 30 (migration 20261225213000). Self-assessed: this is not a certification. Pass gives all points, partial gives half, failed and unverified give none.
+**8.6 of 10**, target 10. Measured 2026-12-25 on release 32 (migration 20261225234000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 can lower a score, never raise it.
+
+Before (programme V6.0) and now: 8.6 → **8.6**
+
+What the programme V7.0 corrected:
+
+- Imports without an import approval are listed on the control tower (release 32)
 
 - Tables: `cst.ida_licence`, `cst.ida_product`, `cst.ida_capacity`, `cst.ida_need`, `cst.ida_need_line`, `cst.ida_take`, `cst.ida_take_move`, `cst.ida_content`, `cst.ida_content_line`, `cst.ida_event`
 - Code: `src/features/development/`, `supabase/migrations/20261225113000_industrial_development_authority.sql`
@@ -17,11 +23,12 @@ The licence, the registered capacity, the need for imported materials and parts,
 
 ## Classification and logic (15 %)
 
-| Id    | Acceptance criterion                                                                           | Status        | Points | Evidence                                         | Acceptance tests                  | Still open |
-| ----- | ---------------------------------------------------------------------------------------------- | ------------- | ------ | ------------------------------------------------ | --------------------------------- | ---------- |
-| IDA-2 | Need, submission and approval keep their own quantities, and an acknowledgement is no approval | VERIFIED PASS | 0.5    | 49_industrial_development.sql                    |                                   |            |
-| IDA-3 | An approval is used once from the order to customs, and never twice for one import             | VERIFIED PASS | 0.5    | 49_industrial_development.sql; 54_acceptance.sql | [21, 22, 23](../TEST_EVIDENCE.md) |            |
-| IDA-4 | Goods made abroad and bought here are not local                                                | VERIFIED PASS | 0.5    | 49_industrial_development.sql                    | [34](../TEST_EVIDENCE.md)         |            |
+| Id     | Acceptance criterion                                                                                     | Status        | Points | Evidence                                         | Acceptance tests                      | Still open |
+| ------ | -------------------------------------------------------------------------------------------------------- | ------------- | ------ | ------------------------------------------------ | ------------------------------------- | ---------- |
+| IDA-2  | Need, submission and approval keep their own quantities, and an acknowledgement is no approval           | VERIFIED PASS | 0.4    | 49_industrial_development.sql                    |                                       |            |
+| IDA-3  | An approval is used once from the order to customs, and never twice for one import                       | VERIFIED PASS | 0.4    | 49_industrial_development.sql; 54_acceptance.sql | [21, 22, 23](../TEST_EVIDENCE.md)     |            |
+| IDA-4  | Goods made abroad and bought here are not local                                                          | VERIFIED PASS | 0.4    | 49_industrial_development.sql                    | [34](../TEST_EVIDENCE.md)             |            |
+| IDA-15 | An import approval says nothing about the figures of the other authority; an import without one is named | VERIFIED PASS | 0.4    | 60_whole_ways.sql                                | [scenario 8](../SCENARIO_EVIDENCE.md) |            |
 
 ## Calculation accuracy (15 %)
 
@@ -32,10 +39,10 @@ The licence, the registered capacity, the need for imported materials and parts,
 
 ## Regulatory compliance (15 %)
 
-| Id    | Acceptance criterion                                                                               | Status  | Points | Evidence                                                                                                                      | Acceptance tests | Still open                                                                                 |
-| ----- | -------------------------------------------------------------------------------------------------- | ------- | ------ | ----------------------------------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------ |
-| IDA-7 | Licence and industrial register have a source                                                      | PARTIAL | 0.4    | Law 15 of 2017, in a summary by a law firm without article numbers                                                            |                  | Read the law and its executive regulation, and confirm them                                |
-| IDA-8 | Approvals for imported materials and parts, and the way local content is worked out, have a source | FAILED  | 0.0    | No official text was found; the three ways to work out local content are described, none is named as the one of the authority |                  | The rules of the Industrial Development Authority on import approvals and on local content |
+| Id    | Acceptance criterion                                                                               | Status                | Points | Evidence                                                                                                                      | Acceptance tests | Still open                                                                                 |
+| ----- | -------------------------------------------------------------------------------------------------- | --------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------ |
+| IDA-7 | Licence and industrial register have a source                                                      | PARTIALLY IMPLEMENTED | 0.4    | Law 15 of 2017, in a summary by a law firm without article numbers                                                            |                  | Read the law and its executive regulation, and confirm them                                |
+| IDA-8 | Approvals for imported materials and parts, and the way local content is worked out, have a source | VERIFIED FAIL         | 0.0    | No official text was found; the three ways to work out local content are described, none is named as the one of the authority |                  | The rules of the Industrial Development Authority on import approvals and on local content |
 
 ## Financial integrity (10 %)
 
@@ -51,10 +58,10 @@ The licence, the registered capacity, the need for imported materials and parts,
 
 ## Frontend and user experience (5 %)
 
-| Id     | Acceptance criterion                                                        | Status        | Points | Evidence                                                                                                                                                                     | Acceptance tests | Still open                                                           |
-| ------ | --------------------------------------------------------------------------- | ------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | -------------------------------------------------------------------- |
-| IDA-11 | Works in the browser                                                        | VERIFIED PASS | 0.3    | Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts "industrial development" |                  |                                                                      |
-| IDA-12 | A person of an organization has worked with the pages of the programme V6.0 | UNVERIFIED    | 0.0    | Tested with invented data only, in the browser tests                                                                                                                         |                  | The owner or a manager goes through the pages and says what is wrong |
+| Id     | Acceptance criterion                                                        | Status                         | Points | Evidence                                                                                                                                                                     | Acceptance tests | Still open                                                           |
+| ------ | --------------------------------------------------------------------------- | ------------------------------ | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | -------------------------------------------------------------------- |
+| IDA-11 | Works in the browser                                                        | VERIFIED PASS                  | 0.3    | Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts "industrial development" |                  |                                                                      |
+| IDA-12 | A person of an organization has worked with the pages of the programme V6.0 | EXTERNAL VERIFICATION REQUIRED | 0.0    | Tested with invented data only, in the browser tests                                                                                                                         |                  | The owner or a manager goes through the pages and says what is wrong |
 
 ## Reporting and reconciliation (5 %)
 

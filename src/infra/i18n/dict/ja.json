@@ -10400,5 +10400,9 @@
   "Delete this view": "このビューを削除",
   "Name of the view": "ビューの名前",
   "No saved views yet.": "保存されたビューはまだありません。",
-  "VIEWS": "ビュー"
+  "VIEWS": "ビュー",
+  "WITHOUT APPROVAL": "承認なし",
+  "Import without an import approval (IDA)": "輸入承認のない輸入（IDA）",
+  "Production without accepted consumption (ICA)": "承認された消費量のない生産（ICA）",
+  "Every import and every order of the last 12 months has its approval.": "過去12か月のすべての輸入と製造指図に承認があります。"
 }

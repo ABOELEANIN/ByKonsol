@@ -1,10 +1,17 @@
-<!-- Made by `npm run scorecard` from functional.json and acceptance.json. Do not edit by hand. -->
+<!-- Made by `npm run scorecard` from functional.json, acceptance.json and scenarios.json. Do not edit by hand. -->
 
 # DRW: Drawback
 
 Duty that was paid on materials is claimed back after the products are exported.
 
-**10.0 of 10.** Measured 2026-12-25 on release 30 (migration 20261225213000). Self-assessed: this is not a certification. Pass gives all points, partial gives half, failed and unverified give none.
+**9.8 of 10**, target 10. Measured 2026-12-25 on release 32 (migration 20261225234000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 can lower a score, never raise it.
+
+Before (programme V6.0) and now: 10.0 → **9.8**
+
+What the programme V7.0 corrected:
+
+- A drawback import has differences of its own in the yearly report (release 28)
+- Random imports, claims and payments are tested (release 32)
 
 - Tables: `cst.declaration_tax`, `cst.claim`, `cst.claim_line`, `cst.claim_event`, `goods_services.export_consumption_alloc`, `goods_services.entitlement_scheme`, `cst.regime_pair`, `cst.return_export`
 - Code: `src/features/claims/`, `src/features/customs/components/custody/`, `supabase/migrations/20261223233000_guarantees_and_claims.sql`, `supabase/migrations/20261224143000_goods_returned_abroad.sql`
@@ -27,8 +34,9 @@ Duty that was paid on materials is claimed back after the products are exported.
 
 | Id     | Acceptance criterion                                                                 | Status        | Points | Evidence                                                                               | Acceptance tests            | Still open |
 | ------ | ------------------------------------------------------------------------------------ | ------------- | ------ | -------------------------------------------------------------------------------------- | --------------------------- | ---------- |
-| DRW-3  | Of 100,000 paid, 40,000 and 35,000 claimed leaves 25,000, and 30,000 more is refused | VERIFIED PASS | 0.8    | 29_claims.sql "V5.0 2"; tests/db/process/concurrent.sh for two people at the same time |                             |            |
-| DRW-11 | 600 of 1,000 kg exported give back 60,000 of 100,000                                 | VERIFIED PASS | 0.8    | 54_acceptance.sql                                                                      | [3, 4](../TEST_EVIDENCE.md) |            |
+| DRW-3  | Of 100,000 paid, 40,000 and 35,000 claimed leaves 25,000, and 30,000 more is refused | VERIFIED PASS | 0.5    | 29_claims.sql "V5.0 2"; tests/db/process/concurrent.sh for two people at the same time |                             |            |
+| DRW-11 | 600 of 1,000 kg exported give back 60,000 of 100,000                                 | VERIFIED PASS | 0.5    | 54_acceptance.sql                                                                      | [3, 4](../TEST_EVIDENCE.md) |            |
+| DRW-15 | With random imports, claims and payments nothing gives back more than was paid       | VERIFIED PASS | 0.5    | 59_random_years.sql                                                                    |                             |            |
 
 ## Regulatory compliance (15 %)
 
@@ -51,9 +59,10 @@ Duty that was paid on materials is claimed back after the products are exported.
 
 ## Frontend and user experience (5 %)
 
-| Id     | Acceptance criterion | Status        | Points | Evidence                                                                                                                                                        | Acceptance tests | Still open |
-| ------ | -------------------- | ------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------- |
-| DRW-13 | Works in the browser | VERIFIED PASS | 0.5    | Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts "duty back" |                  |            |
+| Id     | Acceptance criterion                                                   | Status                         | Points | Evidence                                                                                                                                                        | Acceptance tests | Still open                                                           |
+| ------ | ---------------------------------------------------------------------- | ------------------------------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | -------------------------------------------------------------------- |
+| DRW-13 | Works in the browser                                                   | VERIFIED PASS                  | 0.3    | Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts "duty back" |                  |                                                                      |
+| DRW-14 | A person of an organization has worked with the pages of the programme | EXTERNAL VERIFICATION REQUIRED | 0.0    | Tested with invented data only, in the browser tests                                                                                                            |                  | The owner or a manager goes through the pages and says what is wrong |
 
 ## Reporting and reconciliation (5 %)
 

@@ -6143,7 +6143,7 @@ test.describe('customs with a second person', () => {
     insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status)
       select core.tenant_org(tenant_id), '${no}', '${no}', 'UNSORTED', 'KG', 'DRAFT' from public.users where username = 'manager';
     select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false) from public.users where username = 'manager';
-    select public.fn_module_save('CST', true),
+    select public.fn_module_save('CST', true), public.fn_module_save('IDA', true),
       public.fn_cmp_site_save(null, '{"site_code": "TR1", "name_en": "Traced store", "customs_regime": "DOMESTIC"}') is not null,
       public.fn_cst_declaration_save('${JSON.stringify(icd(`${no}H`, 'HOME_USE'))}'), public.fn_cst_declaration_save('${JSON.stringify(icd(`${no}D`, 'DRAWBACK'))}');
     select public.fn_cmp_icd_receive(null, id, 'TR1') is not null from cst.declaration where declaration_no in ('${no}H', '${no}D')`)
@@ -6169,6 +6169,10 @@ test.describe('customs with a second person', () => {
     await expect(main.getByText('CUSTOMS OBLIGATIONS').first()).toBeVisible()
     await main.getByRole('button', { name: 'PORTS', exact: true }).click()
     await expect(main.getByText('PORTS OF FILING')).toBeVisible()
+    await main.getByRole('button', { name: 'WITHOUT APPROVAL', exact: true }).click()
+    await expect(main.locator('tbody tr', { hasText: `${no}D / 1` })).toContainText(
+      'Import without an import approval (IDA)',
+    )
     const file = page.waitForEvent('download')
     await main.getByRole('button', { name: 'EXCEL IN ENGLISH' }).click()
     expect((await file).suggestedFilename()).toBe('control-tower-en.xlsx')

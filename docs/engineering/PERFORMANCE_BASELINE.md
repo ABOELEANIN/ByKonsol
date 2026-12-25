@@ -5,21 +5,45 @@ Compare the next measurement with these numbers. Real visits are on the screen E
 
 ## Many people at once
 
-`npm run test:load`, 23 December 2026. The database only, on a computer with 4 processors that also ran the test itself: 8,000
-organizations, 23,000 goods, 41,000 places, 40,000 orders and 5,000 shipments, all invented. Each person opens a screen every 10
-seconds on average, 15 seconds per line.
+`npm run test:load`, 25 December 2026, release 32. The database only (PostgreSQL 16), on a computer with 4 processors that also ran the test itself:
+8,000 organizations, 23,000 goods, 41,000 places, 40,000 orders, 5,000 shipments, and a factory with 500 imports, 500 factory orders and 500 exports in
+one year, all invented. Each person opens a screen every 10 seconds on average, 15 seconds per line. The customs pages are among the screens.
 
-| People | Screens opened | Half within | 95% within | Slowest   |
-| ------ | -------------- | ----------- | ---------- | --------- |
-| 50     | 74             | 36 ms       | 327 ms     | 434 ms    |
-| 100    | 142            | 29 ms       | 107 ms     | 485 ms    |
-| 250    | 336            | 26 ms       | 328 ms     | 573 ms    |
-| 500    | 728            | 42 ms       | 370 ms     | 894 ms    |
-| 1,000  | 1,450          | 377 ms      | 1,713 ms   | 9,465 ms  |
-| 2,000  | 1,450          | 3,439 ms    | 7,917 ms   | 12,674 ms |
+| People | Screens opened | Half within | 95% within | Slowest  |
+| ------ | -------------- | ----------- | ---------- | -------- |
+| 500    | 725            | 47 ms       | 236 ms     | 1,563 ms |
+| 1,000  | 1,392          | 177 ms      | 1,089 ms   | 7,795 ms |
 
-**Up to 500 people the target of 1 second holds; at 1,000 it does not.** At 2,000 the queue grows: no more screens are answered than at
-1,000. No call failed. The slowest screen at 500 people is the list of ports (483 ms, 95% within 776 ms).
+Without the customs pages, before and after the correction of the rules of who may see what (same data, same computer):
+
+| People | 95% within, release 31 | 95% within, release 32 |
+| ------ | ---------------------- | ---------------------- |
+| 500    | 573 ms                 | 100 ms                 |
+| 1,000  | 4,801 ms               | 617 ms                 |
+| 2,000  | not measured           | 7,500 ms               |
+
+**Up to 500 people the target of half a second holds; at 1,000 it does not.** No call failed.
+
+## Customs pages of a large factory
+
+One person, the factory above, milliseconds. "Before" is release 31 with the 500 imports only.
+
+| Page or work              | Before      | Release 32 |
+| ------------------------- | ----------- | ---------- |
+| Cost adjustments          | over 40,000 | 1,107      |
+| Fiscal years              | 2,214       | 567        |
+| Control tower             | 2,008       | 397        |
+| Obligations               | 1,718       | 209        |
+| Settlements               | 948         | 324        |
+| Zones                     | 298         | 354        |
+| Industrial control        | 95          | 213        |
+| Claims and guarantees     | 145         | 155        |
+| Industrial development    | 59          | 75         |
+| Material trace of one lot | 53          | 59         |
+| Making the yearly report  | —           | 2,593      |
+
+What a settlement made due was worked out again for every import line. Now it is worked out once, and one line can be asked for alone. The answers
+before and after were compared line by line: no difference.
 
 What this does not say: how the live service behaves. It has a smaller database computer, a network and the app in between. That
 needs a load test on a separate copy in the cloud, which costs money and is a decision of the owner.

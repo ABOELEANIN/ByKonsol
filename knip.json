@@ -5,6 +5,7 @@
     "tests/screens/backend.mjs",
     "scripts/db/app-rights.mjs",
     "scripts/reach.mjs",
+    "tests/db/load/customs.mjs",
     "tests/db/load/summary.mjs",
     "tests/screens/*.spec.ts"
   ],

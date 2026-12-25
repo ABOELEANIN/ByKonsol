@@ -1,10 +1,17 @@
-<!-- Made by `npm run scorecard` from functional.json and acceptance.json. Do not edit by hand. -->
+<!-- Made by `npm run scorecard` from functional.json, acceptance.json and scenarios.json. Do not edit by hand. -->
 
 # FZN: Free zone
 
 Goods in a free zone are outside the customs area; what leaves it is counted against what came in.
 
-**10.0 of 10.** Measured 2026-12-25 on release 30 (migration 20261225213000). Self-assessed: this is not a certification. Pass gives all points, partial gives half, failed and unverified give none.
+**9.8 of 10**, target 10. Measured 2026-12-25 on release 32 (migration 20261225234000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 can lower a score, never raise it.
+
+Before (programme V6.0) and now: 10.0 → **9.8**
+
+What the programme V7.0 corrected:
+
+- A place of filing, loading or discharge counts only with a confirmed use (release 28)
+- Lists with search, order, own views and download (release 31)
 
 - Tables: `goods_services.lot`, `goods_services.custody_balance`, `goods_services.custody_release`, `cst.custody_period`, `cst.custody_count`, `cst.component_certificate`, `cst.component_line`, `cst.valuation_rule`, `cst.zone_licence`, `cst.zone_licence_goods`, `cst.zone_order`, `cst.zone_move`, `cst.last_day_notice`
 - Code: `src/features/zones/`, `src/features/claims/`, `src/features/customs/components/custody/`, `supabase/migrations/20261223233000_guarantees_and_claims.sql`, `supabase/migrations/20261224003000_zone_custody.sql`, `supabase/migrations/20261224063000_programmes_and_licences.sql`, `supabase/migrations/20261224083000_zone_production.sql`
@@ -44,16 +51,18 @@ Goods in a free zone are outside the customs area; what leaves it is counted aga
 
 ## Workflow and automation (10 %)
 
-| Id     | Acceptance criterion                                    | Status        | Points | Evidence                                                                                                                                                                                                                                                        | Acceptance tests | Still open |
-| ------ | ------------------------------------------------------- | ------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------- |
-| FZN-6  | Warning when goods stay too long                        | VERIFIED PASS | 0.5    | cst.fn_last_days and the daily job customs-last-days, 37_last_days.sql: "the message names the paper, the day and what ends", "a day that moved is told again", "the messages of a day are sent once"; the last day of every lot in custody, and of the licence |                  |            |
-| FZN-13 | An export of a zone asks its questions before it leaves | VERIFIED PASS | 0.5    | 53_trace_and_tower.sql                                                                                                                                                                                                                                          |                  |            |
+| Id     | Acceptance criterion                                                                       | Status        | Points | Evidence                                                                                                                                                                                                                                                        | Acceptance tests                      | Still open |
+| ------ | ------------------------------------------------------------------------------------------ | ------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ---------- |
+| FZN-6  | Warning when goods stay too long                                                           | VERIFIED PASS | 0.3    | cst.fn_last_days and the daily job customs-last-days, 37_last_days.sql: "the message names the paper, the day and what ends", "a day that moved is told again", "the messages of a day are sent once"; the last day of every lot in custody, and of the licence |                                       |            |
+| FZN-13 | An export of a zone asks its questions before it leaves                                    | VERIFIED PASS | 0.3    | 53_trace_and_tower.sql                                                                                                                                                                                                                                          |                                       |            |
+| FZN-15 | A lot that was not counted, or a shortage without its paper, holds the closing of a period | VERIFIED PASS | 0.3    | 30_zones.sql                                                                                                                                                                                                                                                    | [scenario 6](../SCENARIO_EVIDENCE.md) |            |
 
 ## Frontend and user experience (5 %)
 
-| Id     | Acceptance criterion | Status        | Points | Evidence                                                                                                                                                                      | Acceptance tests | Still open |
-| ------ | -------------------- | ------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------- |
-| FZN-12 | Works in the browser | VERIFIED PASS | 0.5    | Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts "free and economic zones" |                  |            |
+| Id     | Acceptance criterion                                                   | Status                         | Points | Evidence                                                                                                                                                                      | Acceptance tests | Still open                                                           |
+| ------ | ---------------------------------------------------------------------- | ------------------------------ | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | -------------------------------------------------------------------- |
+| FZN-12 | Works in the browser                                                   | VERIFIED PASS                  | 0.3    | Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts "free and economic zones" |                  |                                                                      |
+| FZN-14 | A person of an organization has worked with the pages of the programme | EXTERNAL VERIFICATION REQUIRED | 0.0    | Tested with invented data only, in the browser tests                                                                                                                          |                  | The owner or a manager goes through the pages and says what is wrong |
 
 ## Reporting and reconciliation (5 %)
 

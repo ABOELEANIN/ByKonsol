@@ -7,6 +7,10 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- WITHOUT APPROVAL on the control tower: imports without an approval of industrial development and orders without accepted figures, of the last 12
+  months.
+- Screens stay fast with 1,000 people at once: the rules of who may see what are worked out once for a list.
+- COST ADJUSTMENTS and FISCAL YEARS open quickly for a factory with many imports.
 - QUANTITIES of a purchase order: confirmed by the supplier, on shipments, received, short, refused and billed. An order that is edited keeps its
   lines, with everything that hangs on them.
 - BILLS of service providers beside the price of their contract: one that differs is no cost before a second person accepts it or an amount is agreed.
