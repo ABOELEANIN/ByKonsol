@@ -8640,6 +8640,7 @@
   "ALL MODULES": "모든 모듈",
   "NO USERS YET": "아직 사용자가 없습니다",
   "Saved. Steps of this module are still assigned to this person.": "저장했습니다. 이 모듈의 단계가 아직 이 사람에게 배정되어 있습니다.",
+  "Shipments my organization takes part in. Open one to see the common milestones.": "우리 조직이 참여하는 화물입니다. 하나를 열어 공통 마일스톤을 확인하세요.",
   "CLAIM FOR REFUSED GOODS": "불합격 물품 청구",
   "Only duty that was really paid can be asked back, for drawback imports whose goods were used in an export that customs has released. Record the payment under PAID DUTY and link the export under EXPORT CONSUMPTION.": "실제로 납부한 관세만, 환급 조건으로 수입되어 세관이 반출을 허가한 수출에 사용된 물품에 대해 환급받을 수 있습니다. 납부는 납부 관세에 기록하고 수출은 수출 소비에서 연결하세요.",
   "Goods imported for home use get no drawback. Their duty comes back only for goods that were refused for their quality, returned, and proven to have left the country.": "내수용으로 수입한 물품은 관세 환급 대상이 아닙니다. 품질 문제로 거부되어 반송되고 국외 반출이 증명된 물품의 관세만 돌려받습니다.",

@@ -8639,6 +8639,7 @@
   "Saved. Steps of this module are still assigned to this person.": "Enregistré. Des étapes de ce module sont encore attribuées à cette personne.",
   "This module is switched off for you. Your Logistics Manager can switch it on.": "Ce module est désactivé pour vous. Votre responsable logistique peut l'activer.",
   "You cannot choose the modules of this person": "Vous ne pouvez pas choisir les modules de cette personne",
+  "Shipments my organization takes part in. Open one to see the common milestones.": "Expéditions auxquelles participe mon organisation. Ouvrez-en une pour voir les jalons communs.",
   "Unknown module {a}": "Module inconnu {a}",
   "CLAIM FOR REFUSED GOODS": "DEMANDE POUR MARCHANDISES REFUSÉES",
   "Only duty that was really paid can be asked back, for drawback imports whose goods were used in an export that customs has released. Record the payment under PAID DUTY and link the export under EXPORT CONSUMPTION.": "Seuls les droits réellement payés peuvent être réclamés, pour des importations sous drawback dont les marchandises ont servi à une exportation libérée par la douane. Enregistrez le paiement sous DROITS PAYÉS et liez l'exportation sous CONSOMMATION À L'EXPORT.",

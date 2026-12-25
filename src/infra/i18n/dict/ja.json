@@ -8640,6 +8640,7 @@
   "ALL MODULES": "すべてのモジュール",
   "NO USERS YET": "ユーザーはまだいません",
   "Saved. Steps of this module are still assigned to this person.": "保存しました。このモジュールのステップがまだこの人に割り当てられています。",
+  "Shipments my organization takes part in. Open one to see the common milestones.": "自組織が参加している出荷です。1件開くと共通のマイルストーンが表示されます。",
   "CLAIM FOR REFUSED GOODS": "不合格品の払戻請求",
   "Only duty that was really paid can be asked back, for drawback imports whose goods were used in an export that customs has released. Record the payment under PAID DUTY and link the export under EXPORT CONSUMPTION.": "実際に納付した関税だけが払い戻しの対象です。戻し税で輸入した貨物が、税関の許可を受けた輸出に使われた場合に限ります。納付は「納付済み関税」に記録し、輸出は「輸出消費」で結び付けてください。",
   "Goods imported for home use get no drawback. Their duty comes back only for goods that were refused for their quality, returned, and proven to have left the country.": "国内使用のために輸入した貨物は戻し税の対象外です。品質不良で拒否され、返送され、国外へ出た証明がある貨物だけ関税が戻ります。",

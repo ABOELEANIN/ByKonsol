@@ -8639,6 +8639,7 @@
   "Saved. Steps of this module are still assigned to this person.": "已保存。该模块仍有步骤分配给此人。",
   "This module is switched off for you. Your Logistics Manager can switch it on.": "此模块已对您关闭。您的物流经理可以将其开启。",
   "You cannot choose the modules of this person": "您不能选择此人的模块",
+  "Shipments my organization takes part in. Open one to see the common milestones.": "我的组织参与的货运。打开一个可查看共同里程碑。",
   "Unknown module {a}": "未知模块 {a}",
   "CLAIM FOR REFUSED GOODS": "拒收货物退税申请",
   "Only duty that was really paid can be asked back, for drawback imports whose goods were used in an export that customs has released. Record the payment under PAID DUTY and link the export under EXPORT CONSUMPTION.": "只有实际缴纳的关税才能申请退还，且货物须为退税方式进口并用于海关已放行的出口。请在“已缴关税”中登记付款，并在“出口耗用”中关联出口。",

@@ -2,9 +2,10 @@ import { Btn, C, exo, mono } from '@/shared/ui/kit'
 import { ActAsTasks } from '../ActAsExtras'
 import { ACT_COLOR, ACT_PORTAL, lab, type ActAsState } from '../actAsShared'
 import type { Acting } from '../../hooks/useActing'
+import { PartnerRecords } from './PartnerRecords'
 import { Refusal } from './PersonBar'
 
-/** Covers the app while acting for an external organization: only the steps it has to do */
+/** Covers the app while acting for an external organization: its open steps, and in a demo its shipments and orders */
 export function PartnerPage({ st, acting, onSwitch }: { st: ActAsState; acting: Acting; onSwitch: () => void }) {
   return (
     <div
@@ -59,6 +60,7 @@ export function PartnerPage({ st, acting, onSwitch }: { st: ActAsState; acting: 
         <Refusal msg={acting.msg} />
       </div>
       <ActAsTasks header={false} />
+      <PartnerRecords />
     </div>
   )
 }

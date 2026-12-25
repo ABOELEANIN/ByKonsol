@@ -15,6 +15,7 @@ fn_act_as_parties_v2(p_type text, p_q text DEFAULT NULL::text)>TABLE(organizatio
 fn_act_as_set_step(p_ss uuid, p_status text, p_outcome text DEFAULT NULL::text)>void
 fn_act_as_start(p_company uuid, p_type text)>jsonb
 fn_act_as_start_for(p_customer uuid, p_company uuid, p_type text)>jsonb
+fn_act_as_records()>jsonb
 fn_act_as_steps()>TABLE(ss_id uuid, shipment_id uuid, reference text, description text, step_name text, phase_name text, status text, due_at timestamp with time zone, kind text, party_named boolean)
 fn_act_as_stop()>jsonb
 fn_agent_email_approve(p_outbox uuid, p_approve boolean)>text

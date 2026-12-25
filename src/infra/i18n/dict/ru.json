@@ -8640,6 +8640,7 @@
   "ALL MODULES": "ВСЕ МОДУЛИ",
   "NO USERS YET": "ПОЛЬЗОВАТЕЛЕЙ ПОКА НЕТ",
   "Saved. Steps of this module are still assigned to this person.": "Сохранено. Этому человеку всё ещё назначены шаги этого модуля.",
+  "Shipments my organization takes part in. Open one to see the common milestones.": "Отправки, в которых участвует моя организация. Откройте одну, чтобы увидеть общие этапы.",
   "CLAIM FOR REFUSED GOODS": "ЗАЯВКА ПО ЗАБРАКОВАННЫМ ТОВАРАМ",
   "Only duty that was really paid can be asked back, for drawback imports whose goods were used in an export that customs has released. Record the payment under PAID DUTY and link the export under EXPORT CONSUMPTION.": "Вернуть можно только действительно уплаченную пошлину по ввозу с возвратом пошлин, если товар использован в экспорте, выпущенном таможней. Запишите платёж в разделе «Уплаченная пошлина» и свяжите экспорт в разделе «Расход на экспорт».",
   "Goods imported for home use get no drawback. Their duty comes back only for goods that were refused for their quality, returned, and proven to have left the country.": "Товары, ввезённые для внутреннего потребления, не дают возврата пошлин. Пошлина возвращается только за товары, забракованные по качеству, возвращённые и с доказанным вывозом из страны.",
