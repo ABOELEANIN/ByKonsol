@@ -18,18 +18,24 @@ const LIB = [
   'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-110m.json',
   'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json',
 ]
+const NIGHT = GIBS + 'VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/'
 const WORLD_LEVEL = 7 // whole Earth, levels 0-7: 21,845 pictures, about 400 MB (21 Dec: was 6, "we have space")
 // whole Earth in the close-up (Landsat) pictures too, levels 6-7: 20,480 pictures (open sea ones are tiny)
 const DETAIL_FROM = 6,
   DETAIL_WORLD = 7
 // A computer (browser tab or installed app) and the installed phone app keep much more: the whole Earth at the
 // full Blue Marble detail (level 8, 65,536 more pictures, about 1.2 GB) and a 5x bigger home country close-up.
-// Together with the pictures looked at, it stays under the 4 GB cap of public/map-sw.js.
+// Together with the pictures looked at, it stays under the 8 GB cap of public/map-sw.js.
 const WORLD_FULL = 8
+// A computer also keeps the close-up pictures of the whole Earth one level sharper (level 8: 65,536 pictures, open sea is tiny)
+// and the lights of the night side (levels 0-7: 21,845 pictures, mostly dark). A phone does not: that is a lot of mobile data.
+const DETAIL_SHARP = 8,
+  NIGHT_LEVEL = 7
+const isComputer = () => typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: fine)').matches
 // A phone browser tab keeps the small set: about 2 GB over mobile data is only for people who installed the app.
 const keepsMore = () =>
   typeof window !== 'undefined' &&
-  (!!window.matchMedia?.('(pointer: fine)').matches ||
+  (isComputer() ||
     ['standalone', 'window-controls-overlay', 'fullscreen', 'minimal-ui'].some(
       m => window.matchMedia?.(`(display-mode: ${m})`).matches,
     ))
@@ -47,25 +53,47 @@ function ready(): Promise<ServiceWorkerRegistration | null> {
       try {
         navigator.storage?.persist?.()
       } catch {}
+      goOn(r)
       return r
     })
     .catch(() => null)
   return reg
 }
-function send(key: string, urls: string[], lib = false) {
+/** What was asked for and is not known to be complete. The addresses are made again when they are needed: they are many. */
+const open = new Map<string, { urls: () => string[]; lib: boolean }>()
+function send(key: string, urls: () => string[], lib = false) {
   ready().then(r => {
-    if (r?.active && urls.length) r.active.postMessage({ t: 'warm', key, urls, lib })
+    const list = urls()
+    if (!r?.active || !list.length) return
+    open.set(key, { urls, lib })
+    r.active.postMessage({ t: 'warm', key, urls: list, lib })
   })
+}
+/** The service worker downloads for some minutes and stops. While the app is open it is asked every minute what is left. */
+const EVERY = 60_000
+function goOn(r: ServiceWorkerRegistration) {
+  navigator.serviceWorker.addEventListener('message', e => {
+    const left = e.data as { t?: string; done?: string[]; again?: string[] } | null
+    if (left?.t !== 'left') return
+    left.done?.forEach(key => open.delete(key))
+    left.again?.forEach(key => {
+      const ask = open.get(key)
+      if (ask) r.active?.postMessage({ t: 'warm', key, urls: ask.urls(), lib: ask.lib })
+    })
+  })
+  setInterval(() => {
+    if (open.size && navigator.onLine !== false) r.active?.postMessage({ t: 'left', keys: [...open.keys()] })
+  }, EVERY)
 }
 const idle = (f: () => void, ms: number) =>
   setTimeout(() => (window.requestIdleCallback ? window.requestIdleCallback(() => f()) : f()), ms)
 
 /** Every picture of the Earth from one level to another, row by row. */
-function wholeEarth(base: string, from: number, to: number): string[] {
+function wholeEarth(base: string, from: number, to: number, type = 'jpeg'): string[] {
   const urls: string[] = []
   for (let z = from; z <= to; z++) {
     const n = 1 << z
-    for (let i = 0; i < n * n; i++) urls.push(`${base}${z}/${Math.floor(i / n)}/${i % n}.jpeg`)
+    for (let i = 0; i < n * n; i++) urls.push(`${base}${z}/${Math.floor(i / n)}/${i % n}.${type}`)
   }
   return urls
 }
@@ -76,10 +104,13 @@ export function warmWorld() {
   if (worldAsked || typeof window === 'undefined') return
   worldAsked = true
   idle(() => {
-    send('lib2', LIB, true)
-    send('world' + WORLD_LEVEL, wholeEarth(BASE, 0, WORLD_LEVEL))
-    send('detail' + DETAIL_FROM + '-' + DETAIL_WORLD, wholeEarth(DETAIL, DETAIL_FROM, DETAIL_WORLD))
-    if (keepsMore()) send('world' + WORLD_LEVEL + '-' + WORLD_FULL, wholeEarth(BASE, WORLD_LEVEL + 1, WORLD_FULL))
+    send('lib2', () => LIB, true)
+    send('world' + WORLD_LEVEL, () => wholeEarth(BASE, 0, WORLD_LEVEL))
+    send('detail' + DETAIL_FROM + '-' + DETAIL_WORLD, () => wholeEarth(DETAIL, DETAIL_FROM, DETAIL_WORLD))
+    if (keepsMore()) send('world' + WORLD_LEVEL + '-' + WORLD_FULL, () => wholeEarth(BASE, WORLD_LEVEL + 1, WORLD_FULL))
+    if (!isComputer()) return
+    send('detail' + DETAIL_SHARP, () => wholeEarth(DETAIL, DETAIL_SHARP, DETAIL_SHARP))
+    send('night' + NIGHT_LEVEL, () => wholeEarth(NIGHT, 0, NIGHT_LEVEL, 'png'))
   }, 8000)
 }
 
@@ -165,7 +196,7 @@ export function warmCountry(code: string, rings: [number, number][][] | undefine
       if (z <= 8) t.forEach(k => urls.push(BASE + k + '.jpeg'))
       t.forEach(k => urls.push(DETAIL + k + '.jpeg'))
     }
-    send('home-' + code + '-' + HOME_TILES, urls)
+    send('home-' + code + '-' + HOME_TILES, () => urls)
   }, 3000)
 }
 
@@ -200,7 +231,7 @@ export function warmPoints(pts: { lat: number; lon: number }[]) {
     })
     let h = 0
     for (const u of urls) for (let i = u.length - 12; i < u.length; i++) h = (h * 31 + u.charCodeAt(i)) | 0
-    send('pts-' + urls.length + '-' + (h >>> 0).toString(36), urls)
+    send('pts-' + urls.length + '-' + (h >>> 0).toString(36), () => urls)
   }, 5000)
 }
 
