@@ -471,7 +471,8 @@ revoke all on function md.whole_row(),
   md.goods_list_sql(),
   md.partner_list_sql() from public, anon, authenticated;
 
--- 8. The columns of the lists. The view public.mdx_rows follows by itself.
+-- 8. The columns of the lists. The view public.mdx_rows is built again once, when the columns and what they read are both in place.
+alter table public.mdx_tables disable trigger md_mdx_tables_changed;
 with new_col(code, cols) as (values
   ('CUS', '[{"n": "COO_CODE", "t": "text", "ref": "COO"}, {"n": "DOCS_REQUIRED", "t": "text"}, {"n": "LEAD_TIME_DAYS", "t": "number"}, {"n": "PARTIAL_SHIPMENT", "t": "yesno"}, {"n": "INSPECTION_NEEDED", "t": "yesno"}, {"n": "PACKING_NOTE", "t": "text"}, {"n": "LABEL_LANGUAGE", "t": "text"}, {"n": "NOTIFY_PARTY", "t": "text"}, {"n": "CUSTOMER_SINCE", "t": "date"}]'::jsonb),
   ('VND', '[{"n": "VENDOR_KIND", "t": "list", "list": ["Maker", "Trader", "Agent"]}, {"n": "PRODUCTS", "t": "text"}, {"n": "LEAD_TIME_DAYS", "t": "number"}, {"n": "MIN_ORDER_VALUE", "t": "number"}, {"n": "COO_CODE", "t": "text", "ref": "COO"}, {"n": "CERTIFICATES", "t": "text"}, {"n": "CERTIFICATES_UNTIL", "t": "date"}, {"n": "INSPECTION_NEEDED", "t": "yesno"}, {"n": "VENDOR_SINCE", "t": "date"}]'::jsonb),
@@ -486,6 +487,8 @@ update public.mdx_tables m
   from new_col where new_col.code = m.code;
 update public.mdx_tables set core_sql = case code when 'ITM' then md.goods_list_sql() when 'PRT' then md.partner_list_sql() else md.role_list_sql(code) end
  where code in ('CUS', 'VND', 'LSP', 'PRT', 'ITM');
+alter table public.mdx_tables enable trigger md_mdx_tables_changed;
+select md.rebuild_view() where exists (select 1 from public.mdx_tables where code = 'CUS');
 
 
 -- 9. Invented example values for the demo organizations only; every other organization keeps empty fields.
