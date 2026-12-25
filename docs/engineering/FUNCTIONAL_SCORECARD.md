@@ -58,12 +58,12 @@ Pass gives all points, partial gives half, failed and unverified give none.
 
 ### Customs regimes and compliance
 
-| Id    | Acceptance criterion                                                               | Status        | Points | Evidence                              | Acceptance tests                       | Still open                                             |
-| ----- | ---------------------------------------------------------------------------------- | ------------- | ------ | ------------------------------------- | -------------------------------------- | ------------------------------------------------------ |
-| F-4.1 | Six regimes, each with its own rules; a change of regime keeps the first           | VERIFIED PASS | 3.8    | 50_obligations.sql; 54_acceptance.sql | [2, 5, 8, 9, 10, 12](TEST_EVIDENCE.md) |                                                        |
-| F-4.2 | An import needs its ports of filing and discharge, an export of filing and loading | VERIFIED PASS | 3.8    | 47_places.sql                         | [88, 89, 90, 91, 97](TEST_EVIDENCE.md) |                                                        |
-| F-4.3 | Obligations, guarantees and deadlines                                              | VERIFIED PASS | 3.8    | 50_obligations.sql; 37_last_days.sql  | [6, 7](TEST_EVIDENCE.md)               |                                                        |
-| F-4.4 | Every rule has a source that a person confirmed                                    | PARTIAL       | 1.9    | 17 of the 29 sources are confirmed    |                                        | Ten sources wait for a person or for an official paper |
+| Id    | Acceptance criterion                                                               | Status        | Points | Evidence                              | Acceptance tests                       | Still open                                                |
+| ----- | ---------------------------------------------------------------------------------- | ------------- | ------ | ------------------------------------- | -------------------------------------- | --------------------------------------------------------- |
+| F-4.1 | Six regimes, each with its own rules; a change of regime keeps the first           | VERIFIED PASS | 3.8    | 50_obligations.sql; 54_acceptance.sql | [2, 5, 8, 9, 10, 12](TEST_EVIDENCE.md) |                                                           |
+| F-4.2 | An import needs its ports of filing and discharge, an export of filing and loading | VERIFIED PASS | 3.8    | 47_places.sql                         | [88, 89, 90, 91, 97](TEST_EVIDENCE.md) |                                                           |
+| F-4.3 | Obligations, guarantees and deadlines                                              | VERIFIED PASS | 3.8    | 50_obligations.sql; 37_last_days.sql  | [6, 7](TEST_EVIDENCE.md)               |                                                           |
+| F-4.4 | Every rule has a source that a person confirmed                                    | PARTIAL       | 1.9    | 17 of the 29 sources are confirmed    |                                        | Twelve sources wait for a person or for an official paper |
 
 ### Industrial compliance and manufacturing
 

@@ -19,12 +19,12 @@ The audit before the programme is in [MASTER_AUDIT.md](MASTER_AUDIT.md). This pa
 
 ## Still open
 
-| Gap                                                  | Why it is open                                                            |
-| ---------------------------------------------------- | ------------------------------------------------------------------------- |
-| Old declarations without POF, POL or POD             | nobody knows them; a person fills them in from the list on the tab PLACES |
-| Forms of the authorities as data                     | no form was given or found                                                |
-| The entry in the books as data                       | the accounting program is outside the app; its number is kept             |
-| Rates of export support, thresholds of local content | no official paper was read; the tables are there and empty                |
-| Kinds of goods in a zone (machines, tools)           | not asked for by a user yet                                               |
+| Gap                                                  | Why it is open                                                                                                               |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Old declarations without POF, POL or POD             | none on the live app on 25 December 2026; one that turns up is shown in the list on the tab PLACES and filled in by a person |
+| Forms of the authorities as data                     | no form was given or found                                                                                                   |
+| The entry in the books as data                       | the accounting program is outside the app; its number is kept                                                                |
+| Rates of export support, thresholds of local content | no official paper was read; the tables are there and empty                                                                   |
+| Kinds of goods in a zone (machines, tools)           | not asked for by a user yet                                                                                                  |
 
 Nothing is renamed or dropped in these releases. Every change only adds, so the app before each release still works with the database after it.
