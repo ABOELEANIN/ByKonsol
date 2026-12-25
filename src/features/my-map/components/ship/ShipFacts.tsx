@@ -1,10 +1,19 @@
 import { loadLabel, loadRule } from '@/shared/lib/loadTypes'
+import { LoadSign } from '@/shared/ui/LoadSign'
 import { DIR_LABEL, fmtDate, fmtNum, motText, type Ship } from '../../lib/mapLib'
 import { CarrierLink, carrierWord, Row } from './parts'
 
 /** An amount with its unit, nothing when it is not known */
 const amount = (n: number | null | undefined, unit = '', digits = 0) =>
   n == null ? null : `${fmtNum(n, digits)} ${unit}`.trim()
+
+/** The load type: its picture and its name */
+const Load = ({ code }: { code: string }) => (
+  <span title={loadRule(code)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+    <LoadSign load={code} />
+    <span>{loadLabel(code)}</span>
+  </span>
+)
 
 /** Everything known about the shipment */
 export function ShipFacts({ s, isAdmin, onCarrier }: { s: Ship; isAdmin: boolean; onCarrier: (key: string) => void }) {
@@ -14,7 +23,7 @@ export function ShipFacts({ s, isAdmin, onCarrier }: { s: Ship; isAdmin: boolean
       {isAdmin && <Row k="Organization" v={s.company} />}
       <Row k="Flow" v={`${s.module || ''} · ${DIR_LABEL[s.direction]}`} />
       <Row k="Mode of transport" v={motText(s).join(' · ')} words />
-      <Row k="Load type" v={s.load ? <span title={loadRule(s.load)}>{loadLabel(s.load)}</span> : null} words />
+      <Row k="Load type" v={s.load ? <Load code={s.load} /> : null} words />
       <Row k={carrierWord(s)} v={s.carrier_name ? <CarrierLink s={s} size={12} onCarrier={onCarrier} /> : null} />
       <Row k="Carrier / LSP" v={s.lsp} />
       <Row k="ETD" v={fmtDate(s.etd)} />

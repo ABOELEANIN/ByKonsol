@@ -1,6 +1,7 @@
 'use client'
 import { createClient } from '@/infra/supabase/client'
 import { loadLabel, loadRule, loadsOf } from '@/shared/lib/loadTypes'
+import { LoadSign } from '@/shared/ui/LoadSign'
 import PortPicker from '@/shared/ui/PortPicker'
 import { saveJourney } from '../../data/shipments'
 import { formOf, loadFor, MODES, modeOf, toSave, viaList, type Journey, type JourneyForm } from '../../lib/journey'
@@ -14,9 +15,12 @@ const DATE_BOXES = [
   ['ata', 'ACTUAL ARRIVAL'],
 ] as const
 
-/** What the load type means, in one sentence */
+/** The picture of the load type and what it means, in one sentence */
 const LoadRule = ({ load }: { load: string }) => (
-  <span style={{ fontSize: 12, lineHeight: 1.4, color: 'var(--byk-dim)' }}>{loadRule(load)}</span>
+  <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+    <LoadSign load={load} size={40} />
+    <span style={{ fontSize: 12, lineHeight: 1.4, color: 'var(--byk-dim)' }}>{loadRule(load)}</span>
+  </span>
 )
 
 /** Full or shared container or truck; nothing to choose by air */

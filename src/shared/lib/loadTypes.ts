@@ -1,41 +1,48 @@
 // The load types: how much of a container or truck a shipment fills, and for how many shippers and consignees.
 // The same codes stand in Master Data (md.mot) and on the first leg of a shipment (ops.leg.load_type).
-type LoadType = { code: string; mode: 'SEA' | 'LAND'; label: string; rule: string }
+type LoadIcon = `load-${'fcl' | 'lcl' | 'cns' | 'ftl' | 'ltl' | 'grp'}`
+type LoadType = { code: string; mode: 'SEA' | 'LAND'; label: string; rule: string; icon: LoadIcon }
 
-const LOAD_TYPES: LoadType[] = [
+export const LOAD_TYPES: LoadType[] = [
   {
     code: 'FCL',
     mode: 'SEA',
+    icon: 'load-fcl',
     label: 'Full container load (FCL)',
     rule: 'A full container for one shipper and one consignee.',
   },
   {
     code: 'LCL',
     mode: 'SEA',
+    icon: 'load-lcl',
     label: 'Less than container load (LCL)',
     rule: 'A part of a full container that several shippers and several consignees share, import and export.',
   },
   {
     code: 'CNS',
     mode: 'SEA',
+    icon: 'load-cns',
     label: 'Consolidation in a full container (CNS)',
     rule: 'A full container. Import: several shippers and one consignee. Export: one shipper and several consignees.',
   },
   {
     code: 'FTL',
     mode: 'LAND',
+    icon: 'load-ftl',
     label: 'Full truck load (FTL)',
     rule: 'A full truck for one shipper and one consignee.',
   },
   {
     code: 'LTL',
     mode: 'LAND',
+    icon: 'load-ltl',
     label: 'Less than truck load (LTL)',
     rule: 'A part of a full truck that several shippers and several consignees share, import and export.',
   },
   {
     code: 'GRP',
     mode: 'LAND',
+    icon: 'load-grp',
     label: 'Consolidation in a full truck (GRP)',
     rule: 'A full truck. Import: several shippers and one consignee. Export: one shipper and several consignees.',
   },
@@ -45,6 +52,8 @@ const find = (code: string | null | undefined) => LOAD_TYPES.find(t => t.code ==
 
 export const loadLabel = (code: string | null | undefined) => find(code)?.label ?? ''
 export const loadRule = (code: string | null | undefined) => find(code)?.rule ?? ''
+/** The name of its picture in the icon set */
+export const loadIcon = (code: string | null | undefined) => find(code)?.icon
 /** The load types for sea or land; none by air */
 export const loadsOf = (mode: string) => LOAD_TYPES.filter(t => t.mode === mode)
 /** The load types that occur, in the fixed order */
