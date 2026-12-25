@@ -14,6 +14,7 @@ const { POST: ASSISTANT } = await import('@/app/api/assistant/route')
 const { POST: TOOL } = await import('@/app/api/tools/ai/route')
 const { POST: IMPORT } = await import('@/app/api/orders/ai-import/route')
 const { POST: REPLY } = await import('@/app/api/email/agent-reply/route')
+const { POST: CONTAINER } = await import('@/app/api/route/container/route')
 const { POST: SAILINGS } = await import('@/app/api/route/sailings/route')
 const { POST: TRUCK } = await import('@/app/api/route/truck/route')
 
@@ -427,5 +428,42 @@ describe('the sailings between two ports', () => {
     expect(await ask()).toMatchObject({ status: 502, ok: false })
     vi.stubEnv('PANVAYA_API_KEY', '')
     expect(await ask()).toMatchObject({ status: 502, error: 'Missing environment variable(s): PANVAYA_API_KEY' })
+  })
+})
+
+describe('the journey of a container', () => {
+  const ask = async (body: object = {}) => answer(await CONTAINER(sent({ container: 'abcu 1234560', ...body })))
+  const on = { 'rpc.fn_intel_all_get': true, 'rpc.fn_intel_provider': { enabled: true } }
+  const admin = { id: 'me', isPlatformAdmin: true }
+  beforeEach(() => {
+    now.me = admin
+    vi.stubEnv('PANVAYA_API_KEY', 'hidden')
+  })
+  it('is asked with a clean number', async () => {
+    world({}, on)
+    const asked = service({ data: { status: 'delivered' } })
+    expect(await ask({ line: 'mscu' })).toMatchObject({ status: 200, container: 'ABCU1234560', delivered: true })
+    expect(await ask({ line: 'MSC; x' })).toMatchObject({ status: 200 })
+    expect(asked.map(a => a.body)).toEqual([
+      { container: 'ABCU1234560', shipping_line_scac: 'MSCU', include_route_data: true },
+      { container: 'ABCU1234560', include_route_data: true },
+    ])
+  })
+  it.each([
+    [null, {}, on, 401, /Not signed in/],
+    [{ id: 'me' }, {}, on, 403, /Portal Admins/],
+    [admin, { container: 'ABCU1234567' }, on, 400, /not a container number/],
+    [admin, {}, { ...on, 'rpc.fn_intel_all_get': false }, 409, /All APIs are switched off/],
+  ])('%o asking %o is refused before anything is spent', async (me, body, own, status, error) => {
+    now.me = me
+    world({}, own)
+    const asked = service({})
+    expect(await ask(body)).toEqual({ status, ok: false, error: expect.stringMatching(error) })
+    expect(asked).toEqual([])
+  })
+  it('says why there is no answer', async () => {
+    world({}, on)
+    service({}, 404)
+    expect(await ask()).toMatchObject({ status: 502, error: expect.stringMatching(/No shipping line knows/) })
   })
 })

@@ -4,7 +4,7 @@ import { createClient } from '@/infra/supabase/server'
 import type { AnyDb } from '@/infra/supabase/types'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { readQuery, text } from '@/infra/http/input'
-import { authLoginForEmail, profileById } from '@/infra/session/auth'
+import { authLoginForEmail, endActing, profileById } from '@/infra/session/auth'
 import { loginNoteCookie } from '@/infra/session/loginNote'
 
 export const dynamic = 'force-dynamic'
@@ -98,5 +98,6 @@ export async function GET(req: NextRequest) {
   if (!code) return toLogin(AGAIN)
 
   const { refused, to } = await signIn(code, linking ? p.provider || 'account' : '')
+  if (!refused && !linking) await endActing(await createClient(), null)
   return refused ? toLogin(refused) : NextResponse.redirect(origin + to)
 }

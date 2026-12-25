@@ -1,24 +1,15 @@
 import { NextResponse } from 'next/server'
 import { getMe } from '@/infra/session/me'
 import { refuse } from '@/infra/http/refuse'
-import { createClient } from '@/infra/supabase/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { listOf, numberIn, readBody, text } from '@/infra/http/input'
 import { findSailings } from '@/features/intel'
-import { intelAllGet, intelProvider } from '@/features/intel/api'
+import { panvayaOff } from '@/features/intel/gate'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 
 const TRIP = { from: text, to: text, date: text, weeks: numberIn(1, 12), carriers: listOf(text) }
-
-/** The API can be asked: why not, or null. */
-async function switchedOff() {
-  const supabase = await createClient()
-  const [all, one] = await Promise.all([intelAllGet(supabase), intelProvider(supabase, { p_code: 'PANVAYA' })])
-  if (all.error || all.data === false) return refuse('All APIs are switched off', 409)
-  return one.error || !one.data?.enabled ? refuse('This API is switched off', 409) : null
-}
 
 /**
  * POST /api/route/sailings {from, to, date, weeks, carriers}: port-to-port sailings of the ocean carriers, from Panvaya.
@@ -34,7 +25,7 @@ export async function POST(req: Request) {
   const [from, to] = [b.from.toUpperCase(), b.to.toUpperCase()]
   if (![from, to].every(p => /^[A-Z]{2}[A-Z0-9]{3}$/.test(p))) return refuse('Pick a FROM and a TO place', 400)
 
-  const off = await switchedOff()
+  const off = await panvayaOff()
   if (off) return off
 
   const found = await findSailings(createAdminClient(), process.env, {

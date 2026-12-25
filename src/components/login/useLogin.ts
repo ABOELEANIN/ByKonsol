@@ -2,7 +2,7 @@
 // Signing in: with a password, with Google or LinkedIn, or on the page of the organization (SSO).
 import { useEffect, useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
-import { fullNameById } from '@/infra/session/auth'
+import { endActing, fullNameById } from '@/infra/session/auth'
 import { signOutScope } from '@/infra/session/demo'
 import { loginToEmail } from '@/infra/session/login'
 import { takeLoginNote } from '@/infra/session/loginNote'
@@ -53,6 +53,7 @@ export function useLogin() {
       setLoading(false)
       return
     }
+    await endActing(supabase, data.user)
     await openStart(supabase, router, !!data.user?.factors?.some(f => f.status === 'verified'))
   }
 
@@ -98,6 +99,7 @@ export function useLogin() {
     setSwitching(true)
     try {
       const { data } = await supabase.auth.getUser()
+      await endActing(supabase, data.user)
       await supabase.auth.signOut({ scope: signOutScope(data.user) })
     } catch {}
     setCurrent(null)

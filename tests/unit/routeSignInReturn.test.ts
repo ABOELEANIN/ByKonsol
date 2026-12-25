@@ -10,6 +10,7 @@ const { GET } = await import('@/app/auth/callback/route')
 
 const NO = { error: { message: 'Connection lost' } }
 const AGAIN = 'Sign-in did not complete. Please try again.'
+const rpc = vi.fn(async (_: string) => ({ data: null }))
 const auth = {
   exchangeCodeForSession: vi.fn(),
   signOut: vi.fn(async () => ({})),
@@ -36,7 +37,7 @@ async function back(query: string) {
 }
 beforeEach(() => {
   vi.clearAllMocks()
-  now.own = { auth }
+  now.own = { auth, rpc }
   deleted = []
   link = { data: { properties: { hashed_token: 'hash' } }, error: null }
 })
@@ -45,7 +46,10 @@ describe('Google and LinkedIn', () => {
   it('a known person starts, a new one registers, a linked mailbox returns to the inbox', async () => {
     world({}, { users: { id: 'u1', is_active: true } })
     expect(await back('code=c')).toEqual(['/start'])
+    expect(rpc).toHaveBeenCalledWith('fn_act_as_manager_stop')
+    rpc.mockClear()
     expect(await back('code=c&link=1&provider=google')).toEqual(['/inbox?linked=google'])
+    expect(rpc).not.toHaveBeenCalled()
     world({})
     expect(await back('code=c')).toEqual(['/onboarding'])
   })
