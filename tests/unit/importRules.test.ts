@@ -46,6 +46,11 @@ describe('an uploaded order', () => {
       ...['Order number is missing', 'Order date is missing or not a date', 'Unknown Incoterm "XXX"'],
       'No goods & services',
     ])
+    expect(check({ approved_by: 'Mona' })).toEqual([['The day of the approval is missing']])
+    expect(check({ approved_on: '2026-12-02' })).toEqual([
+      ['Who approved the order, or the approval number, is missing'],
+    ])
+    expect(check({ approved_on: '2026-12-02', approval_ref: '7' })).toEqual([[]])
     const refused = checkOrders([order()], { ...lists, parties: [party({ approval: 'rejected' })] })
     expect(refused[0]!.problems).toEqual(['Delta  Mills was rejected as an external organization'])
   })

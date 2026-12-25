@@ -613,6 +613,7 @@ read | ops.service_bill_event | SL
 read | ops.shipment_cargo | SLDIU
 read | ops.shipment_file_event | SL
 read | ops.shipment_line | SLDIU
+read | ops.shipment_order | SLDIU
 read | ops.shipment_reference | SLDIU
 read | ops.tariff_line | SLDI
 read | ops.tariff_step | SLDI
@@ -693,7 +694,7 @@ run | fn_doc_settings_save(uuid,jsonb) | L
 run | fn_email_link_shipments(uuid,uuid[]) | S
 run | fn_email_unlink_shipment(uuid,uuid) | S
 run | fn_flow_save_point(uuid,text) | S
-run | fn_flow_start_manual(uuid,text) | SLDI
+run | fn_flow_start_manual(uuid,text,text) | SLDI
 run | fn_flow_test_answer(uuid,uuid,text,jsonb,text) | S
 run | fn_flow_test_clear(uuid) | S
 run | fn_function_save(uuid,text,uuid) | SL

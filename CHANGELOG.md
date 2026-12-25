@@ -7,6 +7,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- A new shipment starts from an approved order: a purchase order inbound, a sales order outbound. An order keeps who approved it in the ERP, when, and the
+  number of the approval; orders without it are marked, and no shipment starts from them.
 - ByKonsol starts from approved purchase orders for materials and approved sales orders for finished goods. The page for purchase requests, there for a
   few hours on 25 December 2026, is taken out.
 - APPROVALS: everything that waits for a second person in one list. A manager who is away lets a colleague approve for some days; what waits too long is

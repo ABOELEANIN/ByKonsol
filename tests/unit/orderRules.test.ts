@@ -105,6 +105,9 @@ describe('the editor', () => {
   })
   it.each([
     [{ order_date: '' }, 'order date'],
+    [{ approved_by: 'Mona' }, 'day of the approval'],
+    [{ approval_ref: '7' }, 'day of the approval'],
+    [{ approved_on: '2026-12-02', approved_by: ' ' }, 'who approved the order, or the number of the approval'],
     [{ lines: [] }, 'at least one goods/service line'],
     [{ lines: [line({ line_no: 4, qty: 0 })] }, 'line 4'],
     [{ lines: [line({ unit_price: -1 })] }, 'line 1'],

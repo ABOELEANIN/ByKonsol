@@ -73,11 +73,11 @@ update goods_services.goods_services set status = 'ACTIVE', approved_at = now(),
 
 -- Orders, saved by the purchaser and the seller through the function of the app
 select seed.as_person('purchaser');
-select jsonb_array_length(public.fn_save_orders('PO', jsonb_agg(jsonb_build_object('order_no', 'PO-' || lpad(g::text, 4, '0'), 'order_date', current_date - g, 'incoterm', 'FOB',
+select jsonb_array_length(public.fn_save_orders('PO', jsonb_agg(jsonb_build_object('order_no', 'PO-' || lpad(g::text, 4, '0'), 'order_date', current_date - g, 'approved_on', current_date - g, 'approved_by', 'Head of purchasing', 'approval_ref', 'ERP-' || g, 'incoterm', 'FOB',
   'currency', 'USD', 'stakeholder_id', seed.id('V' || (1 + g % 40)), 'lines', (select jsonb_agg(jsonb_build_object('line_no', l, 'item_code', 'RAW-' || lpad((3 * (1 + (g + l) % 99))::text, 4, '0'),
     'description_en', 'Flour ' || 3 * (1 + (g + l) % 99), 'uom', 'KGM', 'qty', 100 * l, 'unit_price', 0.5 * l)) from generate_series(1, 3) l))))->'saved') from generate_series(1, 120) g;
 select seed.as_person('seller');
-select jsonb_array_length(public.fn_save_orders('SO', jsonb_agg(jsonb_build_object('order_no', 'SO-' || lpad(g::text, 4, '0'), 'order_date', current_date - g, 'incoterm', 'DAP',
+select jsonb_array_length(public.fn_save_orders('SO', jsonb_agg(jsonb_build_object('order_no', 'SO-' || lpad(g::text, 4, '0'), 'order_date', current_date - g, 'approved_on', current_date - g, 'approved_by', 'Head of sales', 'approval_ref', 'ERP-S' || g, 'incoterm', 'DAP',
   'currency', 'EGP', 'stakeholder_id', seed.id('C' || (1 + g % 40)), 'lines', (select jsonb_agg(jsonb_build_object('line_no', l, 'item_code', 'FIN-' || lpad((3 * ((g + l) % 99) + 1)::text, 4, '0'),
     'description_en', 'Biscuit ' || 3 * ((g + l) % 99) + 1, 'uom', 'KGM', 'qty', 50 * l, 'unit_price', 2 * l)) from generate_series(1, 2) l))))->'saved') from generate_series(1, 120) g;
 select seed.as_person(null);
@@ -109,6 +109,7 @@ update md.unl set customs_office = true, import_filing = true, export_filing = t
 select seed.as_person('manager');
 insert into public.shipments (id, tenant_id, template_id, module_id, reference, incoterm, counterparty_id, port_of_loading, port_of_discharge)
   select md5('test site shipment ' || g)::uuid, seed.id('NILE'), seed.id('template'), seed.id('module'), 'SHP-' || lpad(g::text, 4, '0'), 'FOB', seed.id('V' || g), 'CNSHA', 'EGALY' from generate_series(1, 30) g;
+select public.fn_shipment_orders_save(md5('test site shipment ' || g)::uuid, array[(select o.id from public.purchase_orders o where o.order_no = 'PO-' || lpad(g::text, 4, '0'))]) from generate_series(1, 30) g;
 select public.fn_shipment_start(md5('test site shipment ' || g)::uuid) from generate_series(1, 30) g;
 select seed.as_person('purchaser');
 select public.fn_set_my_step_status(ss.id, 'COMPLETED') from public.shipment_steps ss join public.shipments s on s.id = ss.shipment_id

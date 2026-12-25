@@ -18,6 +18,7 @@ create function test.arg_a(name text, typ oid) returns text language sql stable 
     when typ = 'uuid[]'::regtype then quote_literal('{' || test.u('A') || '}') || '::uuid[]'
     when format_type(typ, null) = 'core.org_uid' then quote_literal(test.org('A')) || '::core.org_uid'
     when typ = 'text'::regtype and name ~ '(uid|company|org|partner)' then quote_literal(test.org('A')) || '::text'
+    when typ = 'text'::regtype and name = 'p_order' then quote_literal('LEAK_A_order_no') || '::text'
     when typ = 'text'::regtype then quote_literal('LEAK_A') || '::text'
     when typ = 'jsonb'::regtype then quote_literal(json_build_object('id', test.u('A'), 'tenant_id', test.u('A'), 'organization_id', test.u('A'), 'organization_uid', test.org('A'), 'name', 'x')) || '::jsonb'
     when typ in ('integer'::regtype, 'bigint'::regtype) then '900001::' || format_type(typ, null)

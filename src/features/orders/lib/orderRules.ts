@@ -90,6 +90,9 @@ export interface Draft {
   incoterm: string
   currency: string
   notes: string
+  approved_on: string
+  approved_by: string
+  approval_ref: string
   extra?: Record<string, unknown>
   lines: Line[]
 }
@@ -106,7 +109,14 @@ export const emptyDraft = (): Draft => ({
   incoterm: '',
   currency: '',
   notes: '',
+  ...{ approved_on: '', approved_by: '', approval_ref: '' },
   lines: [blankLine(1)],
+})
+/** The approval of an order as the form has it: empty where nothing is known */
+export const approvalOf = (o: Partial<Record<'approved_on' | 'approved_by' | 'approval_ref', string | null>>) => ({
+  approved_on: o.approved_on || '',
+  approved_by: o.approved_by || '',
+  approval_ref: o.approval_ref || '',
 })
 export const draftOf = (o: Order): Draft => ({
   id: o.id,
@@ -116,6 +126,7 @@ export const draftOf = (o: Order): Draft => ({
   incoterm: o.incoterm || '',
   currency: o.currency || '',
   notes: o.notes || '',
+  ...approvalOf(o),
   extra: o.extra || {},
   lines: o.lines.map(l => ({
     ...l,
@@ -147,6 +158,11 @@ export function draftProblems(d: Draft, newParty: NewParty | null, headCols: Col
     ),
     ...when(!d.order_no.trim(), 'order number'),
     ...when(!d.order_date, 'order date'),
+    ...when(!d.approved_on && !!(d.approved_by.trim() || d.approval_ref.trim()), 'day of the approval'),
+    ...when(
+      !!d.approved_on && !d.approved_by.trim() && !d.approval_ref.trim(),
+      'who approved the order, or the number of the approval',
+    ),
     ...d.lines.filter(l => !goodLine(l)).map(l => `line ${l.line_no}`),
     ...when(!d.lines.length, 'at least one goods/service line'),
     ...emptyCols(headCols, d.extra),
@@ -167,6 +183,7 @@ export const payloadOf = (d: Draft, newParty: NewParty | null) => ({
   incoterm: d.incoterm,
   currency: d.currency,
   notes: d.notes,
+  ...approvalOf(d),
   extra: d.extra || {},
   lines: d.lines,
 })

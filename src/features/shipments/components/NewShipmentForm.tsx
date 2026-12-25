@@ -7,6 +7,9 @@ import { createClient } from '@/infra/supabase/client'
 import type { Db } from '@/infra/supabase/types'
 import { needed } from '@/shared/lib/answers'
 import { createShipment, findProcess, startShipment } from '../data/shipments'
+import { saveShipmentOrders } from '../data/shipmentOrders'
+import type { OrderChoice } from '../lib/shipmentOrders'
+import OrderPicker from './OrderPicker'
 import { useRouter } from 'next/navigation'
 import { useModulesOff } from '@/features/company/features'
 
@@ -253,6 +256,7 @@ export default function NewShipmentForm({ counterparties }: { counterparties: { 
   /** The shipment that was created but not started: trying again starts it, instead of creating it twice. */
   const created = useRef<{ id: string; as: typeof form } | null>(null)
   const [form, setForm] = useState(EMPTY)
+  const [orders, setOrders] = useState<string[]>([])
   const off = useModulesOff()
   const modules = MODULES.filter(m => !off.includes(m))
   // the first kind this person may use, until another one is chosen
@@ -260,6 +264,19 @@ export default function NewShipmentForm({ counterparties }: { counterparties: { 
 
   function set(k: keyof typeof form, v: string) {
     setForm(f => ({ ...f, [k]: v }))
+    // another way of shipping starts from other orders
+    if (k === 'module_code') setOrders([])
+  }
+  /** The first order also says with whom, and on which terms. */
+  function choose(ids: string[], added?: OrderChoice) {
+    setOrders(ids)
+    if (!added || ids.length > 1) return
+    const known = counterparties.some(c => c.id === added.party)
+    setForm(f => ({
+      ...f,
+      counterparty_id: f.counterparty_id || (known ? added.party! : ''),
+      incoterm: added.incoterm || f.incoterm,
+    }))
   }
 
   /** Creates the shipment of the form and gives its id. */
@@ -280,10 +297,13 @@ export default function NewShipmentForm({ counterparties }: { counterparties: { 
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    if (!orders.length) return setError('Choose an approved order first')
     setSaving(true)
     setError('')
     try {
       if (created.current?.as !== form) created.current = { id: await create(), as: form }
+      const { error: orderErr } = await saveShipmentOrders(createClient(), created.current.id, orders)
+      if (orderErr) throw new Error(orderErr.message)
       // a template with a workflow opens its first steps, otherwise all steps open
       const { error: startErr } = await startShipment(createClient(), created.current.id)
       if (startErr) throw new Error(startErr.message)
@@ -312,6 +332,7 @@ export default function NewShipmentForm({ counterparties }: { counterparties: { 
           gap: 20,
         }}
       >
+        <OrderPicker module={kind} chosen={orders} set={choose} />
         <WhoAndWhat {...{ form, set, counterparties }} />
         <PortsAndTerms {...{ form, set }} />
       </div>

@@ -8525,6 +8525,15 @@ test('a new shipment: the ports are searched, and what is refused is told', asyn
     if (refuse) return r.fulfill({ status: 500, json: { message: 'No places now' } })
     return r.fulfill({ json: r.request().postDataJSON().p_q.startsWith('zz') ? [] : [port] })
   })
+  const order = (kind: string, order_no: string, approval: string) =>
+    screenSql(`select t.as_person('manager');
+      select public.fn_save_orders('${kind}', jsonb_build_array(jsonb_build_object('order_no', '${order_no}',
+        'order_date', '2026-12-10', 'stakeholder_id', t.id('DELTA'), 'currency', 'USD', 'approved_on', '${approval}',
+        'approval_ref', case when '${approval}' <> '' then 'ERP-9' end, 'lines', '[{"line_no": 1, "item_code": "TEA",
+        "description_en": "Tea", "uom": "KG", "qty": 1, "unit_price": 1}]'::jsonb)))`)
+  order('SO', 'SO-UP', '2026-12-11')
+  order('PO', 'PO-UP-1', '2026-12-11')
+  order('PO', 'PO-WAITS', '')
   await signIn(page, 'manager')
   await page.goto('/shipments/new')
   const main = page.getByRole('main')
@@ -8545,11 +8554,20 @@ test('a new shipment: the ports are searched, and what is refused is told', asyn
   await main.getByTitle('Clear').click()
   await expect(ports).toHaveCount(2)
 
+  // it starts from an approved order: without one nothing is created (docs/adr/0019)
+  await main.getByPlaceholder('e.g. FOU-2026-001').fill('NEW-SHIP')
+  await main.locator('button[type="submit"]').click()
+  await expect(main.getByText('Choose an approved order first')).toBeVisible()
+  await main.getByLabel('APPROVED SALES ORDER *').selectOption({ label: 'SO-UP · Delta Mills · 2026-12-10' })
+  await expect(main.getByText('SO-UP · Delta Mills · 2026-12-10')).toBeVisible()
+
   // the module chosen first has no process here
   await main.getByPlaceholder('e.g. FOU-2026-001').fill('NEW-SHIP')
   await main.locator('button[type="submit"]').click()
   await expect(main.getByText('There is no process for this module yet.')).toBeVisible()
   await main.getByRole('button', { name: 'FIN', exact: true }).click()
+  await expect(main.getByText('PO-WAITS')).toHaveCount(0)
+  await main.getByLabel('APPROVED PURCHASE ORDER *').selectOption({ label: 'PO-UP-1 · Delta Mills · 2026-12-10' })
   await main.getByPlaceholder('Brief shipment description').fill('Tea')
   await page.route('**/rest/v1/shipments*', r => r.fulfill({ status: 403, json: { message: 'Not for you' } }), {
     times: 1,
@@ -8561,6 +8579,8 @@ test('a new shipment: the ports are searched, and what is refused is told', asyn
   await create.click()
   await page.waitForURL(/shipments\/[0-9a-f-]{36}/)
   expect(screenSql(`select description from public.shipments where reference = 'NEW-SHIP'`)).toBe('Tea')
+  await main.getByText('ORDERS OF THE SHIPMENT').click()
+  await expect(main.getByText('Approved in the ERP: 2026-12-11 · ERP-9')).toBeVisible()
 })
 
 test('the second step of the sign-in: no answer is told, a wrong code is asked again, the right one goes on', async ({

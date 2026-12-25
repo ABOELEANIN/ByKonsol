@@ -22,6 +22,9 @@ const HEAD = [
   'External Organization Country',
   'Incoterm',
   'Currency',
+  'Approved On',
+  'Approved By',
+  'Approval Number',
 ]
 const DETAIL = [
   'Purchase Order Number *',
@@ -41,7 +44,7 @@ const file = async (head: Cell[][], detail: Cell[][], tabs = ['Header', 'Detail'
   detail.forEach(r => (wb.getWorksheet(tabs[1]) || wb.addWorksheet(tabs[1])).addRow(r))
   return new File([await wb.xlsx.writeBuffer()], 'a.xlsx')
 }
-const H = ['PO-1', '2026-12-01', '100', 'Acme', 'eg', 'fob', 'usd']
+const H = ['PO-1', '2026-12-01', '100', 'Acme', 'eg', 'fob', 'usd', '2026-12-02', ' Mona ', 'ERP-7']
 const D = ['PO-1', 1, 'X1', 'دقيق', 'Flour', 'kg', 2, '1101', 3]
 const read = async (heads: Cell[][], details: Cell[][]) =>
   parseOrderWorkbook(await file([HEAD, ...heads], [DETAIL, ...details]), 'PO')
@@ -67,7 +70,7 @@ describe('the empty form', () => {
       const n = wb.getWorksheet(t).getCell(c).note
       return typeof n === 'string' ? n : (n?.texts || []).map((x: any) => x.text).join('')
     }
-    expect('ABCDEFG'.split('').map(c => note('Header', `${c}1`))).toEqual([
+    expect('ABCDEFGHIJ'.split('').map(c => note('Header', `${c}1`))).toEqual([
       'Your order number. Detail rows use the same number.',
       'A date, for example 2026-12-01.',
       'The tax ID of the external organization. An unknown tax ID asks the Logistics Manager to approve a new external organization.',
@@ -75,6 +78,9 @@ describe('the empty form', () => {
       'Two letters, for example EG, CN, TR. Empty means EG.',
       'Optional. Pick from the list.',
       'Optional, for example USD, EUR, EGP.',
+      'The day the order was approved in your ERP.',
+      'Who approved it there. This or the approval number.',
+      'The number of the approval in your ERP.',
     ])
     expect('ABDFJ'.split('').map(c => note('Detail', `${c}1`))).toEqual([
       'Must match an order number on the Header tab.',
@@ -181,6 +187,7 @@ describe('reading the form', () => {
           order_date: '2026-12-01',
           incoterm: 'FOB',
           currency: 'USD',
+          ...{ approved_on: '2026-12-02', approved_by: 'Mona', approval_ref: 'ERP-7' },
           stakeholder: { tax_id: '100', name: 'Acme', country: 'EG' },
           lines: [
             {
@@ -203,6 +210,8 @@ describe('reading the form', () => {
       [['Goods/Service Unit Price', 'Goods/Service QTY', 'Goods/Service UOM', 'Internal Item Code', 'Item No', 'Purchase Order Number', 'Item Description (English)'], [3, 2, 'KG', 'X1', 1, 'po-1', 'Flour']], [' HEADER', 'detail ']) // prettier-ignore
     const { orders, problems } = await parseOrderWorkbook(f, 'PO')
     expect(problems).toEqual([])
+    // an older form has no columns for the approval: what the order has stays
+    expect(orders[0]).not.toHaveProperty('approved_on')
     expect(orders[0]).toMatchObject({
       problems: [],
       order_no: 'PO-1',

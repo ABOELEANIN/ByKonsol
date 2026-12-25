@@ -49,6 +49,10 @@ export type Order = {
   entry_source?: string | null
   extra?: Record<string, unknown> | null
   party_organization_id?: string | null
+  /** The approval in the ERP or business system the order comes from */
+  approved_on?: string | null
+  approved_by?: string | null
+  approval_ref?: string | null
 }
 
 export const STATUS: Record<Order['status'], { label: string; color: string }> = {

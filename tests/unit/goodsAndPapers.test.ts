@@ -414,6 +414,7 @@ it('one order: its state, its links, and who is editing it', async () => {
   const part = await partOf(OrderRow, { m: m(), o })
   for (const words of ['TEMP', 'LINKED · PORT SO 7 · 2 DIFF', 'REJECTED BY PORT SO 8', 'REJECTED · WRONG', 'Soon'])
     expect(part.text()).toContain(words)
+  expect(part.text()).toContain('NO APPROVAL')
   await part.press('EDIT')
   await part.press('NOT THIS ORDER')
   await part.press('UNLINK')
