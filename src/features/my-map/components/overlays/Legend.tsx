@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { loadsAmong } from '@/shared/lib/loadTypes'
+import { LoadSign } from '@/shared/ui/LoadSign'
 import { CAT, CAT_ORDER, font } from '../../lib/mapLib'
 import { FLOW_COLOR } from '../../lib/map-helpers'
 import { pinPicture, portSign, vehiclePicture } from '../../lib/pins'
@@ -104,7 +105,8 @@ function Ports({ m: { view, home, sel, replayOn } }: { m: MyMap }) {
 /** The load types of the shipments on the map */
 const Loads = ({ m }: { m: MyMap }) =>
   loadsAmong(m.ships.map(s => s.load)).map(t => (
-    <span key={t.code} title={t.rule}>
+    <span key={t.code} title={t.rule} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+      <LoadSign load={t.code} on="dark" />
       {t.label}
     </span>
   ))

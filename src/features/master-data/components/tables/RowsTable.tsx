@@ -3,7 +3,22 @@ import { C, Td, Th, exo, mono } from '@/shared/ui/kit'
 import type { MasterTablesM } from '../../hooks/useMasterTables'
 import { Picture, blank, type Row, type Tbl } from '../masterTablesShared'
 import { pressRow } from '@/shared/ui/press'
+import { LoadSign } from '@/shared/ui/LoadSign'
 import { Sign } from '@/shared/ui/Sign'
+
+/** One value of a row. In the list of transport modes (MOT) a load type has its picture before the code. */
+function Value({ sel, c, r }: { sel: Tbl; c: Tbl['cols'][number]; r: Row }) {
+  const v = r.data[c.n]
+  if (c.t === 'image') return <Picture src={v} alt={r.row_key} />
+  if (blank(v)) return null
+  if (sel.code !== 'MOT' || c.n !== 'MOT_CODE') return String(v)
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+      <LoadSign load={String(v)} size={28} />
+      {String(v)}
+    </span>
+  )
+}
 
 /** The rows of the chosen list; a click opens one. */
 export function RowsTable({ m, sel, rows }: { m: MasterTablesM; sel: Tbl; rows: Row[] }) {
@@ -50,7 +65,6 @@ export function RowsTable({ m, sel, rows }: { m: MasterTablesM; sel: Tbl; rows: 
           >
             {showCompanyCol && <Td style={{ whiteSpace: 'nowrap' }}>{m.companyName(r.tenant_id)}</Td>}
             {sel.cols.map(c => {
-              const v = r.data[c.n]
               return (
                 <Td
                   key={c.n}
@@ -64,7 +78,7 @@ export function RowsTable({ m, sel, rows }: { m: MasterTablesM; sel: Tbl; rows: 
                     textAlign: c.t === 'number' ? 'end' : 'start',
                   }}
                 >
-                  {c.t === 'image' ? <Picture src={v} alt={r.row_key} /> : blank(v) ? '' : String(v)}
+                  <Value sel={sel} c={c} r={r} />
                 </Td>
               )
             })}
