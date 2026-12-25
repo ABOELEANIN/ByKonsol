@@ -8173,13 +8173,15 @@ async function closeUps(page: Page) {
   const place = (code: string, name: string, kind: string, lat: number) => ({
     ...{ status: 'AT_CUSTOMS', carrier_key: null, place_code: code, place: name, place_kind: kind, lat, lon: 30 },
   })
+  // 9 and a half days at the port with 7 free days
+  const port = { at: new Date(Date.now() - 9.5 * 86_400_000).toISOString(), out: null, back: null, free: 7 }
   const seen: [string, object][] = [
     ['Blue Whale', { carrier_key: 'v1', mode: 'SEA', containers: ['C1', 'C2'], gross_kg: 24000 }],
     ['Black Pearl', { carrier_key: 'v2', mode: 'SEA', packages: 3 }],
     ['High Bird', { carrier_key: 'f1', mode: 'AIR', packages: 12, cbm: 4 }],
     ['Tired Bird', { carrier_key: 'f2', mode: 'AIR', packages: 2 }],
     ['Road Runner', { carrier_key: 't1', mode: 'LAND', packages: 30, gross_kg: 900 }],
-    ['Alexandria port', { ...place('EGALY', 'Alexandria port', 'PORT', 31.2), mode: 'SEA', containers: ['C3'] }],
+    ['Alexandria port', { ...place('EGALY', 'Alexandria port', 'PORT', 31.2), mode: 'SEA', containers: ['C3'], port }],
     ['Cairo airport', { ...place('EGCAI', 'Cairo airport', 'AIRPORT', 30.1), mode: 'AIR', packages: 4 }],
     ['Sallum border', { ...place('EGSLM', 'Sallum border', 'CUSTOMS', 31.5), mode: 'LAND', packages: 4 }],
     ['Nile factory', { ...place('F1', 'Nile factory', 'SITE', 29), status: 'DELIVERED', mode: 'LAND', packages: 9 }],
@@ -8215,7 +8217,10 @@ async function closeUps(page: Page) {
   )
   await page.addInitScript(() => localStorage.setItem('byk-mymap-night', '0'))
   await signIn(page, 'manager')
+  // the page is drawn once more just after it opens: a click before that is lost
+  const quiet = requestsQuiet(page)
   await page.goto('/my-map')
+  await quiet()
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   const row = (ref: string) => page.locator('.byk-mm-row').filter({ hasText: ref })
   const back = button('Back to map').first()
@@ -8237,6 +8242,8 @@ test.describe('My MAP close-ups', () => {
         await expect(page.getByText('CLOSE-UP', { exact: true }).first()).toBeVisible()
         await expect(page.locator('b').filter({ hasText: name })).toBeVisible()
         await expect(page.getByText(cargo)).toBeVisible()
+        // the days count over the cargo and in its row, without a click on it
+        if (name === 'Alexandria port') await expect(page.getByText('days over the free days')).toHaveCount(2)
         await back.click()
         await expect(back).toHaveCount(0)
       }

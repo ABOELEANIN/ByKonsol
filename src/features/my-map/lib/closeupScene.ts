@@ -50,7 +50,7 @@ export type Stage = {
   start: Vec3
   auto: boolean
   ov: HTMLDivElement
-  tags: { ref: string; el: HTMLDivElement; pos: Vec3 }[]
+  tags: { ref: string; el: HTMLDivElement; pos: Vec3; days: HTMLDivElement }[]
   units: { ref: string; mesh: Mesh; edge: LineSegments | null }[]
   mats: Record<string, StdMat>
   /** Cargo models by name, and their colours for each shipment */
@@ -607,8 +607,12 @@ export abstract class CloseUpScene {
         )
       el.innerHTML =
         `<div style="display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.95);border-radius:999px;padding:3px 9px 3px 4px;box-shadow:0 2px 8px rgba(0,0,0,.3);font:600 11px/1.2 'Poppins',sans-serif;color:#0F172A;border:2px solid ${c.color}">` +
-        `<span style="width:14px;height:14px;border-radius:4px;background:${c.color}"></span><b translate="no">${esc(c.ref)}</b><span translate="no" style="color:#475569">${esc(c.label)}</span></div>` +
-        `<div style="width:2px;height:16px;background:${c.color};margin:0 auto"></div>`
+        `<span style="width:14px;height:14px;border-radius:4px;background:${c.color}"></span><b translate="no">${esc(c.ref)}</b><span translate="no" style="color:#475569">${esc(c.label)}</span></div>`
+      const days = document.createElement('div')
+      const stem = document.createElement('div')
+      stem.style.cssText = `width:2px;height:16px;background:${c.color};margin:0 auto`
+      el.appendChild(days)
+      el.appendChild(stem)
       el.addEventListener('click', e => {
         e.stopPropagation()
         this.focusCargo(this.stage && this.stage.focus === c.ref ? null : c.ref)
@@ -616,7 +620,8 @@ export abstract class CloseUpScene {
       })
       st.ov.appendChild(el)
       const top = new T.Box3().setFromObject(u.mesh)
-      st.tags.push({ ref: c.ref, el, pos: st.carry.worldToLocal(new T.Vector3(pos.x, top.max.y + 0.02, pos.z)) })
+      const at = st.carry.worldToLocal(new T.Vector3(pos.x, top.max.y + 0.02, pos.z))
+      st.tags.push({ ref: c.ref, el, pos: at, days })
     })
   }
 }

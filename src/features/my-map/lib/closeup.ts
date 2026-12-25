@@ -1,5 +1,6 @@
 // My MAP close-up: one ship, plane, truck or site with its cargo, drawn with three.js (loaded on first use).
 // All models are built from simple shapes in world3d-models.ts.
+import type { Count } from './portDays'
 import type { Slot, Stage } from './closeupScene'
 import { CloseUpReal } from './closeupReal'
 import { modelNames, type ModelSource, type RealModel } from './realModels'
@@ -528,6 +529,24 @@ export class CloseUpStage extends CloseUpReal {
     })
   }
 
+  /** The days of demurrage and storage under the name of each shipment; they change while the close-up is open */
+  setDays(days: Record<string, Count[]>) {
+    this.stage?.tags.forEach(tg => {
+      const lines = (days[tg.ref] || []).map(c => {
+        const line = document.createElement('div')
+        line.style.cssText = `width:fit-content;margin:2px auto 0;background:rgba(15,23,42,.92);border-radius:999px;padding:2px 9px;font:700 11px/1.3 'Poppins',sans-serif;color:${c.color}`
+        const n = document.createElement('span')
+        n.translate = false
+        n.textContent = c.n
+        const words = document.createElement('span')
+        words.textContent = c.words
+        line.append(n, ' ', words)
+        return line
+      })
+      tg.days.replaceChildren(...lines)
+    })
+  }
+
   private stageNear(kind: string) {
     return kind === 'FLIGHT' ? 2.0 : kind === 'TRUCK' ? 2.2 : 2.8
   }
@@ -639,6 +658,8 @@ export class CloseUpStage extends CloseUpReal {
     // tags follow their cargo, pushed up when they would overlap
     const v = new T.Vector3()
     const pl: { x: number; y: number }[] = []
+    // a tag with counts under its name is higher
+    const gap = 24 + 20 * Math.max(0, ...st.tags.map(tg => tg.days.children.length))
     const order = st.tags.slice().sort((a, b) => (a.ref === st.focus ? -1 : 0) - (b.ref === st.focus ? -1 : 0))
     order.forEach(tg => {
       v.copy(tg.pos)
@@ -650,7 +671,7 @@ export class CloseUpStage extends CloseUpReal {
       }
       const x = ((v.x + 1) / 2) * w
       let y = ((1 - v.y) / 2) * h
-      for (let k = 0; k < 6 && pl.some(p => Math.abs(p.x - x) < 120 && Math.abs(p.y - y) < 24); k++) y -= 26
+      for (let k = 0; k < 6 && pl.some(p => Math.abs(p.x - x) < 120 && Math.abs(p.y - y) < gap); k++) y -= gap + 2
       pl.push({ x, y })
       tg.el.style.display = 'block'
       tg.el.style.zIndex = tg.ref === st.focus ? '5' : '1'
