@@ -1267,12 +1267,10 @@ test('a new partner needs a tax ID, or the answer that it has none', async ({ pa
 })
 
 /** The rights of a Logistics Manager on the external organizations for this user, one organization that NILE added itself, and two cities. */
-const partnerRights = (user = 'manager') =>
+const partnerRights = () =>
   screenSql(`set session_replication_role = replica;
       insert into public.permissions (code, module, name) select c, 'partners', c from unnest(array['partners.view', 'partners.edit']) c on conflict do nothing;
       insert into public.role_permissions (role_code, permission_code) select 'logistics_manager', c from unnest(array['partners.view', 'partners.edit']) c on conflict do nothing;
-      with m as (insert into public.memberships (user_id, tenant_id) select id, tenant_id from public.users where username = '${user}' on conflict do nothing returning id)
-      insert into public.role_grants (membership_id, role_code) select id, 'logistics_manager' from m;
       update core.organizations set created_by_organization_id = (select tenant_id from public.users where username = 'manager') where legal_name_en = 'Fresh Vendor';
       update core.org_role_type set partner_role = true where code in ('VND', 'CUS');
       insert into public.cities (country_code, name) values ('EG', 'Giza'), ('EG', 'Suez') on conflict do nothing`)
@@ -10115,7 +10113,7 @@ test('order entry, compliance modules: a refusal is told, one way of entering st
 test('goods, bills of material, external organizations and locations: read from a source, uploaded with a filled form', async ({
   page,
 }) => {
-  partnerRights('other_manager')
+  partnerRights()
   screenSql(`insert into public.mdx_tables (code, title, grp, kind, scope, cols, key_cols, access)
     select 'LOC', 'LOCATIONS & SITES', 'MASTER DATA', 'Master', 'company', '[{"n": "LOC_CODE", "t": "text"}, {"n": "LOC_NAME", "t": "text"}]', '{LOC_CODE}', '{"lm": "O", "int": "R", "ext": "O"}'
      where not exists (select 1 from public.mdx_tables where code = 'LOC')`)

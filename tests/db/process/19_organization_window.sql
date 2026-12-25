@@ -2,8 +2,6 @@
 set session_replication_role = replica;
 insert into public.permissions (code, module, name) select c, 'partners', c from unnest(array['partners.view', 'partners.edit']) c on conflict do nothing;
 insert into public.role_permissions (role_code, permission_code) select 'logistics_manager', c from unnest(array['partners.view', 'partners.edit']) c on conflict do nothing;
-with m as (insert into public.memberships (user_id, tenant_id) values (t.id('manager'), t.id('NILE')), (t.id('other_manager'), t.id('OTHER')) on conflict do nothing returning id)
-insert into public.role_grants (membership_id, role_code) select id, 'logistics_manager' from m;
 update core.organizations c set created_by_organization_id = t.id('NILE') from public.partner_relationships r where r.partner_org_id = c.organization_id and r.tenant_id = t.id('NILE') and c.legal_name_en = 'Fresh Vendor';
 insert into core.org_locations (site_id, org_uid, name_en, name_ar, country_code) select t.keep('own_site', gen_random_uuid()), org_uid, 'Mill', 'Mill', 'EG' from core.organizations where legal_name_en = 'Fresh Vendor';
 insert into core.org_locations (site_id, org_uid, name_en, name_ar, country_code) select t.keep('delta_site', gen_random_uuid()), org_uid, 'Delta hall', 'Delta hall', 'EG' from core.organizations where legal_name_en = 'Delta Mills';
