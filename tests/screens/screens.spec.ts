@@ -7012,6 +7012,27 @@ test('on a phone each order is a card with the name of each column, on a wide sc
   await expect(cell).toHaveCSS('display', 'table-cell')
 })
 
+test('the foot of the side menu is one row of icons on a wide screen too, each with its name', async ({ page }) => {
+  await signIn(page, 'manager')
+  await page.goto('/profile')
+  const foot = page.locator('.byk-foot')
+  const icons = [
+    ...['Add Google as a way to sign in', 'Add LinkedIn as a way to sign in', /^Switch to/, 'Language'],
+    ...['Act on behalf of an external organization', 'Sign out'],
+  ]
+  const rows = new Set<number>()
+  for (const name of icons) {
+    const icon = foot.getByTitle(name)
+    await expect(icon).toBeVisible()
+    const at = (await icon.boundingBox())!
+    rows.add(Math.round((at.y + at.height / 2) / 10))
+  }
+  expect(rows.size).toBe(1)
+  for (const word of ['ACT AS', 'SIGN OUT']) await expect(foot.getByText(word)).toBeHidden()
+  await page.getByRole('link', { name: 'MY PROFILE' }).last().click()
+  await expect(page).toHaveURL(/\/profile$/)
+})
+
 test('side menu: opened groups are remembered, and on a phone the keyboard goes in and out with it', async ({
   page,
 }) => {
