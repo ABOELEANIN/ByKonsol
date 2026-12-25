@@ -8640,7 +8640,11 @@
   "ALL MODULES": "TODOS OS MÓDULOS",
   "NO USERS YET": "AINDA NÃO HÁ UTILIZADORES",
   "Saved. Steps of this module are still assigned to this person.": "Guardado. Ainda há etapas deste módulo atribuídas a esta pessoa.",
+<<<<<<< HEAD
   "Translated by AI. Only the official text of the law counts.": "Traduzido por IA. Só o texto oficial da lei é válido.",
   "SHOW ENGLISH TEXT": "MOSTRAR O TEXTO EM INGLÊS",
   "SHOW TRANSLATION": "MOSTRAR A TRADUÇÃO"
+=======
+  "Shipments my organization takes part in. Open one to see the common milestones.": "Embarques dos quais minha organização participa. Abra um para ver os marcos comuns."
+>>>>>>> origin/main
 }

@@ -51,12 +51,22 @@ select t.keep('visitor org', (public.fn_request_stakeholder('Visitor Mills', '19
 select t.keep('visitor po', (public.fn_save_orders('PO', jsonb_build_array(jsonb_build_object('order_no', 'DEMO-PO', 'order_date', '2026-12-01', 'stakeholder_id', t.id('DELTA'), 'notes', 'ملاحظة الزائر', 'lines', jsonb_build_array(
   jsonb_build_object('line_no', 1, 'item_code', 'FLOUR', 'description_en', 'Flour', 'uom', 'KG', 'qty', 3, 'unit_price', 2)))))->'saved'->0->>'id')::uuid);
 select t.ship('DEMO-SHIP');
+select t.keep('their po', (public.fn_save_orders('PO', jsonb_build_array(jsonb_build_object('order_no', 'DEMO-THEIRS', 'order_date', '2026-12-02', 'stakeholder_id', t.id('visitor org'), 'lines', jsonb_build_array(
+  jsonb_build_object('line_no', 1, 'item_code', 'FLOUR', 'description_en', 'Flour', 'uom', 'KG', 'qty', 3, 'unit_price', 2)))))->'saved'->0->>'id')::uuid);
+reset role;
+update public.shipments set counterparty_id = t.id('visitor org'), lsp_trucker_id = t.id('visitor org') where id = t.id('DEMO-SHIP');
+select t.ok('demo', 'an external organization is a party of the shipment it is named on, once', (select count(*) = 1 and bool_and(role = 'counterparty') from public.shipment_parties where shipment_id = t.id('DEMO-SHIP') and organization_id = t.id('visitor org')));
+set role authenticated;
 -- acting on behalf: each visit for itself
 select t.refused('demo', 'acting for an organization that is a Portal Customer itself', format('select public.fn_act_as_start(%L, %L)', t.id('DELTA'), 'VND'), 'switched off in the demo');
 select t.ok('demo', 'a visitor acts as a vendor', (a ->> 'active')::boolean and a ->> 'organization_id' = t.id('visitor org')::text and not (a ->> 'as_admin')::boolean) from public.fn_act_as_start(t.id('visitor org'), 'VND') a;
+select t.ok('demo', 'and sees its shipments and orders with the demo organization, nothing else', r -> 'shipments' -> 0 ->> 'reference' = 'DEMO-SHIP' and jsonb_array_length(r -> 'shipments') = 1
+  and r -> 'orders' -> 0 ->> 'order_no' = 'DEMO-THEIRS' and (r -> 'orders' -> 0 ->> 'total')::numeric = 6 and jsonb_array_length(r -> 'orders') = 1, r::text) from public.fn_act_as_records() r;
 select public.fn_act_as_external_start(null, t.id('visitor org'), 'VND');
 select set_config('byk.ctx', '', false);
 select t.ok('demo', 'and as its external admin', public.current_tenant_id() = t.id('visitor org') and public.me_role() = 'stakeholder_admin' and (select count(*) = 1 from public.act_as_sessions));
+select t.ok('demo', 'who finds the shipment and the order', (select count(*) = 1 and bool_and(reference = 'DEMO-SHIP') from public.fn_shipments_shared_with_me()) and jsonb_path_query_array(public.fn_shared_orders('SO'), '$[*].order_no') = '["DEMO-THEIRS"]');
+select t.ok('demo', 'opens it and does not see the steps of the owner', public.fn_shipment_shared(t.id('DEMO-SHIP')) ->> 'reference' = 'DEMO-SHIP' and not exists (select 1 from public.shipments where id = t.id('DEMO-SHIP')));
 select t.refused('demo', 'who still cannot invite people', $$insert into public.portal_invites (email) values ('x@example.com')$$, 'switched off in the demo|row-level');
 select pg_temp.comes_in('otp', 'visit two');
 select t.ok('demo', 'the next visitor is the manager as before', public.current_tenant_id() = t.id('NILE') and not (public.fn_act_as_current() ->> 'active')::boolean and not exists (select 1 from public.act_as_sessions));
@@ -111,6 +121,7 @@ select t.keep('visitor two', (public.fn_request_stakeholder('Visitor Two', '1999
 select t.as_person('platform');
 reset role;
 insert into core.organization_partners (organization_uid, partner_uid) select o.org_uid, v.org_uid from core.organizations o, core.organizations v where o.organization_id = t.id('OTHER') and v.organization_id = t.id('visitor two');
+select t.ok('demo', 'who works with somebody outside the demo sees nothing of it', core.fn_demo_sharers(t.id('visitor two')) = '{}');
 set role authenticated;
 select public.fn_demo_reset();
 reset role;
@@ -121,3 +132,16 @@ select t.refused('demo', 'a visitor cannot ask for the list of demos', 'select *
 reset role;
 select core.fn_demo_offer(t.id('manager'), false);
 select t.ok('demo', 'taken off the page, it is an ordinary account again', not exists (select 1 from public.fn_demo_list()) and (select raw_app_meta_data ->> 'demo' is null from auth.users where id = t.id('manager')));
+-- without the demo a shipment is shared with Portal Customers only
+set role authenticated;
+select t.as_person('manager');
+select t.ship('PLAIN-SHIP');
+select t.keep('plain vendor', (public.fn_request_stakeholder('Plain Vendor', '199999994', 'EG', 'VENDOR')->>'id')::uuid);
+reset role;
+update public.shipments set counterparty_id = t.id('plain vendor') where id = t.id('PLAIN-SHIP');
+select t.ok('demo', 'outside the demo an external organization is no party', not exists (select 1 from public.shipment_parties where organization_id = t.id('plain vendor')));
+set role authenticated;
+select public.fn_act_as_start(t.id('plain vendor'), 'VND');
+select t.ok('demo', 'and acting for it lists no shipments', public.fn_act_as_records() = '{"shipments": [], "orders": []}');
+select public.fn_act_as_stop();
+reset role;

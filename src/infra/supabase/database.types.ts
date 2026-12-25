@@ -3253,6 +3253,10 @@ export type Database = {
           country: string | null
         }[]
       }
+      fn_act_as_records: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
       fn_act_as_set_step: {
         Args: {
           p_ss: string | null

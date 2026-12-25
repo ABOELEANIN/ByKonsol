@@ -8640,7 +8640,11 @@
   "ALL MODULES": "सभी मॉड्यूल",
   "NO USERS YET": "अभी कोई उपयोगकर्ता नहीं",
   "Saved. Steps of this module are still assigned to this person.": "सहेजा गया। इस मॉड्यूल के चरण अब भी इस व्यक्ति को सौंपे हुए हैं।",
+<<<<<<< HEAD
   "Translated by AI. Only the official text of the law counts.": "AI द्वारा अनुवादित। केवल कानून का आधिकारिक पाठ मान्य है।",
   "SHOW ENGLISH TEXT": "अंग्रेज़ी पाठ दिखाएँ",
   "SHOW TRANSLATION": "अनुवाद दिखाएँ"
+=======
+  "Shipments my organization takes part in. Open one to see the common milestones.": "वे शिपमेंट जिनमें मेरा संगठन शामिल है। साझा माइलस्टोन देखने के लिए किसी एक को खोलें।"
+>>>>>>> origin/main
 }

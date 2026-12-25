@@ -8639,8 +8639,13 @@
   "Saved. Steps of this module are still assigned to this person.": "Enregistré. Des étapes de ce module sont encore attribuées à cette personne.",
   "This module is switched off for you. Your Logistics Manager can switch it on.": "Ce module est désactivé pour vous. Votre responsable logistique peut l'activer.",
   "You cannot choose the modules of this person": "Vous ne pouvez pas choisir les modules de cette personne",
+<<<<<<< HEAD
   "Unknown module {a}": "Module inconnu {a}",
   "Translated by AI. Only the official text of the law counts.": "Traduit par IA. Seul le texte officiel de la loi fait foi.",
   "SHOW ENGLISH TEXT": "AFFICHER LE TEXTE ANGLAIS",
   "SHOW TRANSLATION": "AFFICHER LA TRADUCTION"
+=======
+  "Shipments my organization takes part in. Open one to see the common milestones.": "Expéditions auxquelles participe mon organisation. Ouvrez-en une pour voir les jalons communs.",
+  "Unknown module {a}": "Module inconnu {a}"
+>>>>>>> origin/main
 }
