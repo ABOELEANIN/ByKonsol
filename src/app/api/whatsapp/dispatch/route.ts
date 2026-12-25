@@ -3,7 +3,8 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { speaker } from '@/infra/i18n/speaker'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { refuse } from '@/infra/http/refuse'
-import { SITE, sendButtons, sendTemplate, sendText, waKeys } from '@/features/messaging/whatsappServer'
+import { sendButtons, sendTemplate, sendText, waKeys } from '@/features/messaging/whatsappServer'
+import { SITE } from '@/infra/http/site'
 import {
   emailSecretOk,
   languagesOf,

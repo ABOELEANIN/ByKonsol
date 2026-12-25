@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
 import { refuse } from '@/infra/http/refuse'
-import { SITE } from '@/features/messaging/whatsappServer'
+import { SITE } from '@/infra/http/site'
 import { wecomStatus } from '@/features/messaging/api'
 
 /** Whether WeCom is connected. What has to be pasted at WeCom only for platform admins. */
