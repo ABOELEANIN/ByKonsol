@@ -4335,7 +4335,7 @@
   "External organizations · columns": "Organizações externas · colunas",
   "External organizations to check after the move to the new structure": "Organizações externas a verificar após a mudança para a nova estrutura",
   "Switch external organization": "Trocar de organização externa",
-  "Search ACID, reference, vessel, flight, container, B/L, external organization, port or goods": "Pesquisar ACID, referência, navio, voo, contêiner, B/L, organização externa, porto ou mercadoria",
+  "Search PO, SO, goods, ACID, reference, vessel, flight, container, B/L, external organization or port": "Pesquisar pedido de compra, pedido de venda, mercadoria, ACID, referência, navio, voo, contêiner, B/L, organização externa ou porto",
   "Search external organization…": "Pesquisar organização externa…",
   "Search {n} external organizations by name, tax ID or code": "Pesquisar {n} organizações externas por nome, número fiscal ou código",
   "Shared organization card: changes are seen by every organization that works with it.": "Cartão de organização compartilhado: as alterações são vistas por todas as organizações que trabalham com ela.",

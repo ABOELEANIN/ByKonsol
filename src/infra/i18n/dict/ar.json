@@ -4335,7 +4335,7 @@
   "External organizations · columns": "المؤسسات الخارجية · الأعمدة",
   "External organizations to check after the move to the new structure": "مؤسسات خارجية يجب التحقق منها بعد الانتقال إلى الهيكل الجديد",
   "Switch external organization": "تغيير المؤسسة الخارجية",
-  "Search ACID, reference, vessel, flight, container, B/L, external organization, port or goods": "ابحث برقم ACID أو المرجع أو السفينة أو الرحلة أو الحاوية أو بوليصة الشحن أو المؤسسة الخارجية أو الميناء أو البضاعة",
+  "Search PO, SO, goods, ACID, reference, vessel, flight, container, B/L, external organization or port": "ابحث بأمر الشراء أو أمر البيع أو البضاعة أو رقم ACID أو المرجع أو السفينة أو الرحلة أو الحاوية أو بوليصة الشحن أو المؤسسة الخارجية أو الميناء",
   "Search external organization…": "ابحث عن مؤسسة خارجية…",
   "Search {n} external organizations by name, tax ID or code": "ابحث في {n} مؤسسة خارجية بالاسم أو الرقم الضريبي أو الرمز",
   "Shared organization card: changes are seen by every organization that works with it.": "بطاقة مؤسسة مشتركة: ترى التغييرات كل مؤسسة تتعامل معها.",

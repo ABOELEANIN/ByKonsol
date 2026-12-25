@@ -4335,7 +4335,7 @@
   "External organizations · columns": "外部組織 · 列",
   "External organizations to check after the move to the new structure": "新しい構造への移行後に確認する外部組織",
   "Switch external organization": "外部組織を切り替え",
-  "Search ACID, reference, vessel, flight, container, B/L, external organization, port or goods": "ACID、参照番号、船舶、便、コンテナ、B/L、外部組織、港、貨物を検索",
+  "Search PO, SO, goods, ACID, reference, vessel, flight, container, B/L, external organization or port": "発注書、販売注文、貨物、ACID、参照番号、船舶、便、コンテナ、B/L、外部組織、港を検索",
   "Search external organization…": "外部組織を検索…",
   "Search {n} external organizations by name, tax ID or code": "{n} 件の外部組織を名称、税番号、コードで検索",
   "Shared organization card: changes are seen by every organization that works with it.": "共有の組織カード：変更はこの組織と取引するすべての組織に表示されます。",

@@ -4335,7 +4335,7 @@
   "External organizations · columns": "外部组织 · 列",
   "External organizations to check after the move to the new structure": "迁移到新结构后需检查的外部组织",
   "Switch external organization": "切换外部组织",
-  "Search ACID, reference, vessel, flight, container, B/L, external organization, port or goods": "搜索 ACID、编号、船舶、航班、集装箱、提单、外部组织、港口或货物",
+  "Search PO, SO, goods, ACID, reference, vessel, flight, container, B/L, external organization or port": "搜索采购订单、销售订单、货物、ACID、编号、船舶、航班、集装箱、提单、外部组织或港口",
   "Search external organization…": "搜索外部组织…",
   "Search {n} external organizations by name, tax ID or code": "按名称、税号或代码搜索 {n} 个外部组织",
   "Shared organization card: changes are seen by every organization that works with it.": "共享组织卡片：所有与其合作的组织都能看到更改。",

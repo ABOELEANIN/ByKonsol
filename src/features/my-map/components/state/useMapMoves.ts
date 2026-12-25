@@ -35,7 +35,7 @@ export function useMapMoves({ view, w3Ready, mapReady, w3Ref, mapRef, q, ships, 
     const map = mapRef.current
     if (map) map.flyToBounds(pts, { padding: [60, 60], maxZoom, duration: 0.8 })
   }
-  // search: zoom to what is left
+  // search: zoom to what is left (the typing has paused already: useOrderSearch)
   useEffect(() => {
     if (!(view === '3D' ? w3Ready : mapReady) || !q.trim()) return
     const t = setTimeout(() => {
@@ -43,7 +43,7 @@ export function useMapMoves({ view, w3Ready, mapReady, w3Ref, mapRef, q, ships, 
       if (pts.length === 1) flyTo(pts[0][0], pts[0][1], 7)
       else if (pts.length > 1) flyBounds(pts, 7)
       if (ships.length === 1) setSel({ type: 'ship', id: ships[0].id })
-    }, 500)
+    }, 250)
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- flyTo/flyBounds are recreated each render; they follow view
   }, [q, ships, mapReady, w3Ready, view])

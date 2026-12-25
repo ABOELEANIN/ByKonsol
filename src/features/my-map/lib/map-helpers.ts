@@ -153,7 +153,11 @@ export function splitRoute(
   return { done: fwd.slice(0, i).concat([here]), todo: [here].concat(fwd.slice(i)) }
 }
 
-export function matches(s: Ship, q: string) {
+/** The words of a search; a shipment must have all of them */
+export const wordsOf = (q: string) => q.toLowerCase().split(/\s+/).filter(Boolean)
+
+/** True when every word is in the shipment itself or among those its orders have */
+export function matches(s: Ship, q: string, inOrders?: ReadonlySet<string>) {
   if (!q) return true
   const hay = [
     s.acid,
@@ -183,11 +187,7 @@ export function matches(s: Ship, q: string) {
   ]
     .join(' ')
     .toLowerCase()
-  return q
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean)
-    .every(w => hay.includes(w))
+  return wordsOf(q).every(w => hay.includes(w) || inOrders?.has(w))
 }
 
 /** What the database tells about a port or airport when its pin is opened (port info card). */

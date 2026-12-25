@@ -4335,7 +4335,7 @@
   "External organizations · columns": "Dış kuruluşlar · sütunlar",
   "External organizations to check after the move to the new structure": "Yeni yapıya geçişten sonra kontrol edilecek dış kuruluşlar",
   "Switch external organization": "Dış kuruluşu değiştir",
-  "Search ACID, reference, vessel, flight, container, B/L, external organization, port or goods": "ACID, referans, gemi, uçuş, konteyner, konşimento, dış kuruluş, liman veya mal ara",
+  "Search PO, SO, goods, ACID, reference, vessel, flight, container, B/L, external organization or port": "Satın alma siparişi, satış siparişi, mal, ACID, referans, gemi, uçuş, konteyner, konşimento, dış kuruluş veya liman ara",
   "Search external organization…": "Dış kuruluş ara…",
   "Search {n} external organizations by name, tax ID or code": "{n} dış kuruluşta ada, vergi numarasına veya koda göre ara",
   "Shared organization card: changes are seen by every organization that works with it.": "Paylaşılan kuruluş kartı: değişiklikleri onunla çalışan her kuruluş görür.",

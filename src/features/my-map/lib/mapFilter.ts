@@ -2,6 +2,7 @@
 import { catOf } from './mapLib'
 import type { Carrier, MapData, Ship } from './mapLib'
 import { matches, placeKey } from './map-helpers'
+import { wordsFor, type OrderFinds } from './orderSearch'
 import { freeDaysEnding, inStorage } from './portDays'
 
 const DAY = 86_400_000
@@ -16,6 +17,8 @@ export type MapFilter = {
   /** only what is or was at a port or customs, or misses a document */
   customs: boolean
   q: string
+  /** what the search found in the orders of the shipments */
+  orders?: OrderFinds
 }
 
 type MapPlace = { key: string; name: string; kind: string; lat: number; lon: number; ships: Ship[] }
@@ -52,7 +55,7 @@ export const passes = (s: Ship, f: MapFilter) =>
   same(f.lsp, s.lsp) &&
   same(f.port, s.origin_code, s.dest_code, s.place_code, s.customs_code) &&
   (!f.customs || AT_BORDER.includes(s.status) || hasMissing(s)) &&
-  matches(s, f.q.trim())
+  matches(s, f.q.trim(), wordsFor(s, f.orders))
 
 /** How many shipments each count stands for */
 export const kpiCountsOf = (ships: Ship[], now: number) =>

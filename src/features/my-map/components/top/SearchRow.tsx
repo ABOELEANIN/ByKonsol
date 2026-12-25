@@ -2,7 +2,8 @@ import type { MyMap } from '../useMyMap'
 import { font } from '../../lib/mapLib'
 import { chip } from './StatusChips'
 
-const SEARCH_HINT = 'Search ACID, reference, vessel, flight, container, B/L, external organization, port or goods'
+const SEARCH_HINT =
+  'Search PO, SO, goods, ACID, reference, vessel, flight, container, B/L, external organization or port'
 type Choice = readonly [value: string, name: string]
 const DIRECTIONS: Choice[] = [
   ['', 'All'],

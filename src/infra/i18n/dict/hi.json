@@ -4335,7 +4335,7 @@
   "External organizations · columns": "बाहरी संगठन · कॉलम",
   "External organizations to check after the move to the new structure": "नई संरचना में जाने के बाद जाँचने योग्य बाहरी संगठन",
   "Switch external organization": "बाहरी संगठन बदलें",
-  "Search ACID, reference, vessel, flight, container, B/L, external organization, port or goods": "ACID, संदर्भ, जहाज़, उड़ान, कंटेनर, B/L, बाहरी संगठन, बंदरगाह या माल खोजें",
+  "Search PO, SO, goods, ACID, reference, vessel, flight, container, B/L, external organization or port": "खरीद आदेश, बिक्री ऑर्डर, माल, ACID, संदर्भ, जहाज़, उड़ान, कंटेनर, B/L, बाहरी संगठन या बंदरगाह खोजें",
   "Search external organization…": "बाहरी संगठन खोजें…",
   "Search {n} external organizations by name, tax ID or code": "{n} बाहरी संगठनों को नाम, कर आईडी या कोड से खोजें",
   "Shared organization card: changes are seen by every organization that works with it.": "साझा संगठन कार्ड: बदलाव इसके साथ काम करने वाला हर संगठन देखता है।",

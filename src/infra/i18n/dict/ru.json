@@ -4335,7 +4335,7 @@
   "External organizations · columns": "Внешние организации · столбцы",
   "External organizations to check after the move to the new structure": "Внешние организации для проверки после перехода на новую структуру",
   "Switch external organization": "Сменить внешнюю организацию",
-  "Search ACID, reference, vessel, flight, container, B/L, external organization, port or goods": "Поиск: ACID, номер, судно, рейс, контейнер, коносамент, внешняя организация, порт или груз",
+  "Search PO, SO, goods, ACID, reference, vessel, flight, container, B/L, external organization or port": "Поиск: заказ на закупку, заказ на продажу, груз, ACID, номер, судно, рейс, контейнер, коносамент, внешняя организация или порт",
   "Search external organization…": "Поиск внешней организации…",
   "Search {n} external organizations by name, tax ID or code": "Поиск среди внешних организаций ({n}) по названию, налоговому номеру или коду",
   "Shared organization card: changes are seen by every organization that works with it.": "Общая карточка организации: изменения видят все организации, которые с ней работают.",
