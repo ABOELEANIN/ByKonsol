@@ -1,0 +1,1301 @@
+{
+  "_about": "The 100 acceptance tests of the programme V6.0 (section 79) and the check that proves each. TEST_EVIDENCE.md is made from this file; a name that is in no test stops the check.",
+  "tests": [
+    {
+      "id": 1,
+      "name": "FNL duty assessment",
+      "expected": "1,000,000 value, 10% duty, 14% synthetic VAT on value including duty. Expected 100,000 duty and 154,000 VAT.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "1: 1,000,000 at 10 % and 14 % VAT on value and duty: 100,000 and 154,000"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "FNL manufacturing export",
+      "expected": "Ordinary drawback entitlement must remain ZERO.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "2: ordinary drawback of a final import is zero"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "DRW",
+      "expected": "1,000 kg, 100,000 eligible duty, 600 kg eligible export. Synthetic entitlement 60,000.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "3: 600 of 1,000 kg exported prove 60,000 of 100,000"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Drawback allocation",
+      "expected": "100,000 less 40,000 and 35,000 equals 25,000. Reject an additional 30,000.",
+      "proof": [
+        {
+          "file": "tests/db/process/29_claims.sql",
+          "check": "2: 100,000 paid less claims of 40,000 and 35,000 leaves 25,000"
+        },
+        {
+          "file": "tests/db/process/29_claims.sql",
+          "check": "2: a further claim of 30,000 is refused"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "TAD",
+      "expected": "100,000 suspended less 60,000 discharged equals 40,000. Cash refund ZERO.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "5: 100,000 suspended less 60,000 discharged leaves 40,000"
+        },
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "5: and no money comes back"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Guarantee",
+      "expected": "1,000,000 less 400,000 and 350,000 equals 250,000.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "6: a guarantee of 1,000,000 less 400,000 and 350,000 has 250,000 left"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Unsecured exposure",
+      "expected": "500,000 required less 350,000 covered equals 150,000.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "7: 500,000 needed and 350,000 covered: 150,000 stand open"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Custody",
+      "expected": "1,000 opening plus 500 receipts less 800 withdrawals equals 700.",
+      "proof": [
+        {
+          "file": "tests/db/process/29_claims.sql",
+          "check": "5: free zone 1,000 and 500 less 800 leaves 700"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "EZN",
+      "expected": "Preserve imported, local, manufacturing, operating and commercial values independently.",
+      "proof": [
+        {
+          "file": "tests/db/process/30_zones.sql",
+          "check": "6: each value stands alone: foreign parts 1,000, local parts 7,000, costs 3,000 and 2,000, price 40,000, margin 27,000, books 21,000"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "TMP",
+      "expected": "Verify monthly calculations, annual ceilings, partial periods, leap years, extensions and settlement.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "10: a month over 29 February is one month, a day more begins the next, a year costs 20 % at most"
+        },
+        {
+          "file": "tests/db/process/42_machinery.sql",
+          "check": "3 months and a day: 4 started months, 8 % of 1,000"
+        },
+        {
+          "file": "tests/db/process/42_machinery.sql",
+          "check": "14 months: 20 % for the first year and 3 started months"
+        },
+        {
+          "file": "tests/db/process/50_obligations.sql",
+          "check": "a longer stay is longer"
+        },
+        {
+          "file": "tests/db/process/50_obligations.sql",
+          "check": "released for good, the monthly charge stops and the suspended duty is settled"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Mixed-regime consumption",
+      "expected": "400 kg FNL, 300 kg DRW, 300 kg TAD. Prevent FNL ordinary recovery.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "11: 400 kg of home use, 300 of drawback, 300 of temporary admission: 30,000 back, 30,000 discharged, nothing for home use"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "Partial transition",
+      "expected": "1,000 kg TAD less 300 kg authorised release equals 700 kg.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "12: 1,000 kg less 300 released leaves 700, and the first regime stays"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "FNL exceptional rejection",
+      "expected": "1,000 kg, 100,000 duty, 200 kg eligible re-export. Potential exceptional refund 20,000. DRW ZERO.",
+      "proof": [
+        {
+          "file": "tests/db/process/46_home_use.sql",
+          "check": "200 of 1,000 refused, returned and gone give back 20,000 of 100,000; the 400 in products give nothing"
+        },
+        {
+          "file": "tests/db/process/46_home_use.sql",
+          "check": "a drawback claim on a home use import"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Rejection without re-export",
+      "expected": "Verified exceptional refund ZERO.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "14: without the proof that they left nothing comes back"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "name": "Partial rejection return",
+      "expected": "200 kg rejected, 150 kg re-exported. Remaining rejected quantity 50 kg.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "15: 200 refused and 150 exported again: 50 are still here"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "name": "Supplier credit without re-export",
+      "expected": "No automatic customs refund.",
+      "proof": [
+        {
+          "file": "tests/db/process/46_home_use.sql",
+          "check": "an export released by customs is not enough: the proof that they left is missing"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "name": "Duplicate refund",
+      "expected": "Reject previously exhausted quantities.",
+      "proof": [
+        {
+          "file": "tests/db/process/46_home_use.sql",
+          "check": "no claim above that"
+        },
+        {
+          "file": "tests/db/process/46_home_use.sql",
+          "check": "more than was refused"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "name": "Regime protection",
+      "expected": "Reject ordinary DRW claim against FNL.",
+      "proof": [
+        {
+          "file": "tests/db/process/46_home_use.sql",
+          "check": "a drawback claim on a home use import"
+        },
+        {
+          "file": "tests/db/process/46_home_use.sql",
+          "check": "one claim for drawback and refused goods together"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "name": "Production capacity",
+      "expected": "75,000 actual against 100,000 registered equals 75%.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "19: 75,000 made of 100,000 registered are 75 %"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "name": "Material requirement",
+      "expected": "100,000 units × 1.05 kg equals 105,000 kg.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "20: 100,000 units at 1.05 kg need 105,000 kg"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "name": "Import approval",
+      "expected": "100,000 approved less 75,000 utilised less 15,000 reserved equals 10,000 available.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "21: 100,000 approved less 75,000 used and 15,000 reserved leaves 10,000"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "name": "Import pipeline",
+      "expected": "20,000 kg moving through PO, shipment and customs must remain one 20,000 kg utilisation.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "22: 20,000 kg from the order to customs use the approval once, 80,000 stay free at every step"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "name": "Partial shipment",
+      "expected": "30,000 reserved less 12,000 utilised leaves 18,000.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "23: 30,000 reserved less 12,000 on their way leaves 18,000 reserved"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "name": "Net-based loss",
+      "expected": "1,000 kg plus 5% equals 1,050 kg.",
+      "proof": [
+        {
+          "file": "tests/db/process/48_industrial_control.sql",
+          "check": "1,000 kg net and 5 % of the net quantity make 1,050 kg"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "name": "Gross-based loss",
+      "expected": "1,000 kg divided by 95% equals 1,052.631579 kg.",
+      "proof": [
+        {
+          "file": "tests/db/process/48_industrial_control.sql",
+          "check": "1,000 kg net and 5 % of the gross quantity make 1,052.631579 kg"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "name": "Excess consumption",
+      "expected": "1,070 actual less 1,050 accepted equals 20 kg.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "26: 1,070 used less 1,050 accepted is 20 too much"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "name": "Manufacturing mass balance",
+      "expected": "1,000 input equals 900 finished content, 50 scrap, 30 waste and 20 process losses.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "27: 1,000 in are 900 in the product, 50 scrap, 30 waste and 20 loss"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "name": "Unexplained shortage",
+      "expected": "1,000 input less 980 accounted equals 20 kg exception.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "28: 1,000 in and 980 explained: 20 are named as not explained"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "name": "Multi-stage yield",
+      "expected": "1,000 × 95% × 90% equals 855 kg.",
+      "proof": [
+        {
+          "file": "tests/db/process/48_industrial_control.sql",
+          "check": "stages of 95 % and 90 % yield 85.5 %, not 85 %"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "name": "Scrap",
+      "expected": "100 less 40 reused less 30 sold leaves 30 kg.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "30: 100 scrap less 40 used again and 30 sold leaves 30"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "name": "Historical BOM",
+      "expected": "Preserve the correct effective revision.",
+      "proof": [
+        {
+          "file": "tests/db/process/48_industrial_control.sql",
+          "check": "a new version ends the one before, which stays for its own days"
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "name": "Factory-specific coefficients",
+      "expected": "Apply the correct factory-specific approval.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "32: each factory has its own accepted figure, and another factory the general one"
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "name": "Local content",
+      "expected": "400,000 eligible against 1,000,000 basis equals 40%.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "33: 400,000 of 1,000,000 are 40 %"
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "name": "Locally purchased imported material",
+      "expected": "Prevent automatic Egyptian content assignment.",
+      "proof": [
+        {
+          "file": "tests/db/process/49_industrial_development.sql",
+          "check": "goods made abroad and bought here are not local"
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "name": "Local content assessment",
+      "expected": "Preserve internal 47%, declared 46%, authority 43%.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "35: 47 % worked out, 46 % declared, 43 % by the authority stay beside each other"
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "name": "Expired mandatory evidence",
+      "expected": "Prevent unsupported final qualification.",
+      "proof": [
+        {
+          "file": "tests/db/process/33_qiz.sql",
+          "check": "3: evidence that ended before the day of the purchase does not count"
+        },
+        {
+          "file": "tests/db/process/49_industrial_development.sql",
+          "check": "a licence without its document does not count"
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "name": "EDF",
+      "expected": "10,000,000 × 5% + 50,000 - 20,000 equals 530,000.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "37: an addition without its rule"
+        },
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "37: an addition below 0"
+        },
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "37: more is taken off than the support"
+        },
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "37: 10,000,000 × 5 % + 50,000 − 20,000 = 530,000"
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "name": "EDF receipt",
+      "expected": "450,000 approved less 300,000 received equals 150,000.",
+      "proof": [
+        {
+          "file": "tests/db/process/29_claims.sql",
+          "check": "4: 450,000 approved less 300,000 received leaves 150,000 to come"
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "name": "VAT",
+      "expected": "Prevent duplicate recovery through different mechanisms.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "39: the VAT that was paid is not in the drawback"
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "name": "QIZ",
+      "expected": "Test threshold boundaries, missing evidence and expired facility qualification.",
+      "proof": [
+        {
+          "file": "tests/db/process/33_qiz.sql",
+          "check": "3: exactly at the limit the rule is met"
+        },
+        {
+          "file": "tests/db/process/33_qiz.sql",
+          "check": "3: one cent below the limit it is not met, and what is missing is named"
+        },
+        {
+          "file": "tests/db/process/33_qiz.sql",
+          "check": "3: without evidence a purchase does not count: evidence is missing"
+        },
+        {
+          "file": "tests/db/process/33_qiz.sql",
+          "check": "3: an export after the qualification of the factory ended does not qualify"
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "name": "Origin",
+      "expected": "Same product qualifies under one synthetic agreement and fails another.",
+      "proof": [
+        {
+          "file": "tests/db/process/31_origin.sql",
+          "check": "8: half of the value is foreign: the wide agreement, 60 % at most, is met"
+        },
+        {
+          "file": "tests/db/process/31_origin.sql",
+          "check": "8: the same goods fail the tight one, 20 % at most"
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "name": "LCM",
+      "expected": "Goods 1,000,000, freight 100,000, non-recoverable duty 50,000, recoverable VAT 150,000, guarantee 500,000. Synthetic inventory cost 1,150,000.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "42: goods 1,000,000, freight 100,000 and duty 50,000 cost 1,150,000; VAT that comes back and the guarantee do not count"
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "name": "Allocation",
+      "expected": "100,000 divided 60%, 30%, 10% produces 60,000, 30,000 and 10,000.",
+      "proof": [
+        {
+          "file": "tests/db/process/32_landed.sql",
+          "check": "7: freight of 100,000 over goods of 60, 30 and 10 % is 60,000 and 30,000 and 10,000"
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "name": "Container charges",
+      "expected": "Five free days, daily 100, returns day eight and twelve. Expected 300 and 700, total 1,000.",
+      "proof": [
+        {
+          "file": "tests/db/process/32_landed.sql",
+          "check": "7: two containers, 5 free days, 100 a day, back on day 8 and day 12: 300 and 700, together 1,000"
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "name": "Financial precision",
+      "expected": "100000.30 - 75000.10 - 25000.20 equals exactly ZERO.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "45: 100,000.30 less 75,000.10 and 25,000.20 is exactly 0"
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "name": "Unknown duty",
+      "expected": "Prevent final landed cost.",
+      "proof": [
+        {
+          "file": "tests/db/process/46_home_use.sql",
+          "check": "a cost with unknown duty is not final and says what is missing"
+        },
+        {
+          "file": "tests/db/process/32_landed.sql",
+          "check": "while the duty is not known there is no total"
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "name": "Historical cost rules",
+      "expected": "Preserve old calculations after rule amendment.",
+      "proof": [
+        {
+          "file": "tests/db/process/52_landed_adjustments.sql",
+          "check": "the first cost stays as it was"
+        },
+        {
+          "file": "tests/db/process/33_qiz.sql",
+          "check": "3: every period has the rule of its own days: 9 % is enough in the second and not in the first"
+        },
+        {
+          "file": "tests/db/process/33_qiz.sql",
+          "check": "a rule that a closed period used is not changed"
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "name": "Concurrent commitments",
+      "expected": "Prevent total allocation above entitlement.",
+      "proof": [
+        {
+          "file": "tests/db/process/concurrent.sh",
+          "check": "the last of the paid duty is claimed once"
+        },
+        {
+          "file": "tests/db/process/concurrent.sh",
+          "check": "two claims never go above the limit of a programme"
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "name": "Tenant isolation",
+      "expected": "Verify separate records, documents, reports and totals.",
+      "proof": [
+        {
+          "file": "tests/db/tenant/04_verdict.sql",
+          "check": "GAP: "
+        },
+        {
+          "file": "tests/db/process/47_places.sql",
+          "check": "another organization sees none of it"
+        },
+        {
+          "file": "tests/db/process/52_landed_adjustments.sql",
+          "check": "another organization sees none of it"
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "name": "Reversals",
+      "expected": "Reconcile affected balances without changing unrelated business transactions.",
+      "proof": [
+        {
+          "file": "tests/db/process/29_claims.sql",
+          "check": "10: a reversed receipt is to come again"
+        },
+        {
+          "file": "tests/db/process/29_claims.sql",
+          "check": "10: a reversed release is in use again"
+        },
+        {
+          "file": "tests/db/process/50_obligations.sql",
+          "check": "then the payment does not count any more, and both rows stay"
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "name": "FNL cross-module independence",
+      "expected": "Permit applicable EDF, QIZ and COO assessments. DRW remains ZERO.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "51: goods of home use were exported: no drawback for them"
+        },
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "51: the same export has its export support, its zone entry and its origin"
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "name": "Full industrial lifecycle",
+      "expected": "Execute independent FNL and DRW scenarios covering IDA, ICA, production, import, customs, export and financial reconciliation.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "52: the same way for home use gives no drawback"
+        },
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "52: approval, import, production and export agree for both regimes, and 60,000 come back for one of them"
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "name": "ICA disagreement",
+      "expected": "Organisation 1.08 kg, ICA 1.05 kg. Preserve both. Difference 0.03 kg.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "53: 1.08 of the organization and 1.05 of the authority stay, 0.03 apart"
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "name": "Production variance",
+      "expected": "100,000 finished units. Organisation 108,000 kg. ICA 105,000 kg. Actual 107,500 kg. Operational variance -500 kg. Customs variance +2,500 kg.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "54: 108,000, 105,000 and 107,500 kg: 500 under the own figures, 2,500 over the accepted ones"
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "name": "Duty difference",
+      "expected": "2,500 kg × synthetic 15 EGP equals 37,500 EGP.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "55: 2,500 kg at a duty of 15 are 37,500"
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "name": "No automatic offset",
+      "expected": "Prevent unrelated positive and negative material variances from cancelling each other.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "56: 3,750 kg less than accepted for one product take nothing off the 2,500 of another"
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "name": "Loss classification",
+      "expected": "Organisation scrap 3%, waste 2%. ICA scrap 4%, waste 1%. Identify classification differences despite equal total.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "57: 3 and 2 % against 4 and 1 %: the total is the same, the kinds are told"
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "name": "Multiple ICA revisions",
+      "expected": "60,000 × 1.05 plus 40,000 × 1.08 equals 106,200 kg.",
+      "proof": [
+        {
+          "file": "tests/db/process/51_yearly_settlements.sql",
+          "check": "60,000 × 1.05 + 40,000 × 1.08 = 106,200 kg accepted, not the newest figure for all"
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "name": "Missing ICA approval document",
+      "expected": "Prevent final regulatory acceptance.",
+      "proof": [
+        {
+          "file": "tests/db/process/48_industrial_control.sql",
+          "check": "accepted figures without the document itself"
+        },
+        {
+          "file": "tests/db/process/48_industrial_control.sql",
+          "check": "accepted figures without the number of the document"
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "name": "Excess actual consumption",
+      "expected": "Allow factual recording and generate an exception.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "60: what was really used is recorded, and the excess is an exception"
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "name": "FNL duty protection",
+      "expected": "Prevent duplicate duty assessment based solely on manufacturing variance.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "61: duty of a final import is not asked for a second time"
+        }
+      ]
+    },
+    {
+      "id": 62,
+      "name": "TAD excess consumption",
+      "expected": "Create applicable provisional exposure.",
+      "proof": [
+        {
+          "file": "tests/db/process/51_yearly_settlements.sql",
+          "check": "the yearly report proposes what is not settled yet"
+        },
+        {
+          "file": "tests/db/process/51_yearly_settlements.sql",
+          "check": "107,000 used is 800 too much, and 800 of 110,000 kg bear 3,636.36 of 500,000 duty, never all of it"
+        }
+      ]
+    },
+    {
+      "id": 63,
+      "name": "DRW overclaim",
+      "expected": "Identify unsupported recovery.",
+      "proof": [
+        {
+          "file": "tests/db/process/29_claims.sql",
+          "check": "goods used in an export that customs has not released yet prove nothing"
+        },
+        {
+          "file": "tests/db/process/46_home_use.sql",
+          "check": "no claim above that"
+        }
+      ]
+    },
+    {
+      "id": 64,
+      "name": "Fiscal year",
+      "expected": "Verify 1 July through 30 June transaction allocation.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "64: 1 July and 30 June are in the year, the day after is not"
+        }
+      ]
+    },
+    {
+      "id": 65,
+      "name": "Authority assessment",
+      "expected": "Internal 100,000, official 85,000. Preserve both and record 15,000 difference.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "65: 100,000 worked out and 85,000 assessed stay, 15,000 apart"
+        }
+      ]
+    },
+    {
+      "id": 66,
+      "name": "Partial payment",
+      "expected": "85,000 assessed less 60,000 paid leaves 25,000.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "66: 85,000 less 60,000 paid leaves 25,000"
+        }
+      ]
+    },
+    {
+      "id": 67,
+      "name": "Closed fiscal year",
+      "expected": "Prevent silent historical changes.",
+      "proof": [
+        {
+          "file": "tests/db/process/51_yearly_settlements.sql",
+          "check": "nothing is written into a closed period"
+        },
+        {
+          "file": "tests/db/process/51_yearly_settlements.sql",
+          "check": "a closed year is not reported again"
+        }
+      ]
+    },
+    {
+      "id": 68,
+      "name": "Double-counted variance",
+      "expected": "100 kg consumption variance explained by the same 100 kg loss must remain 100 kg total physical variance.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "68: 100 kg too much that became 100 kg of scrap are counted once"
+        }
+      ]
+    },
+    {
+      "id": 69,
+      "name": "Additional monthly charge",
+      "expected": "100,000 × 1.5% × 12 months equals 18,000.",
+      "proof": [
+        {
+          "file": "tests/db/process/51_yearly_settlements.sql",
+          "check": "100,000 × 1.5 % × 12 months = 18,000, from the day the declaration was registered"
+        }
+      ]
+    },
+    {
+      "id": 70,
+      "name": "Multiple ICD calculation",
+      "expected": "100,000 for 12 months plus 100,000 for 6 months. Additional charges total 27,000.",
+      "proof": [
+        {
+          "file": "tests/db/process/51_yearly_settlements.sql",
+          "check": "the second declaration has its own first day: 6 months, 9,000 and 1,260"
+        },
+        {
+          "file": "tests/db/process/51_yearly_settlements.sql",
+          "check": "both together: 200,000 duty, 27,000 charge, 3,780 VAT, 230,780"
+        }
+      ]
+    },
+    {
+      "id": 71,
+      "name": "Partial duty exposure",
+      "expected": "Original suspended duty 1,000,000. Actual duty due 100,000. 12 months additional charge 18,000.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "71: 1,000,000 suspended, 100,000 due: 18,000 for 12 months, not 180,000"
+        }
+      ]
+    },
+    {
+      "id": 72,
+      "name": "No settlement",
+      "expected": "Duty due ZERO. Additional charge ZERO.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "72: no month and no charge"
+        },
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "72: and nothing due is no settlement"
+        }
+      ]
+    },
+    {
+      "id": 73,
+      "name": "EZN annual deviation",
+      "expected": "50,000 duty due from original ICD for 12 months. Additional charge 9,000.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "73: 50,000 due from an import of an economic zone for 12 months: 9,000"
+        }
+      ]
+    },
+    {
+      "id": 74,
+      "name": "Partial principal settlement",
+      "expected": "100,000 for six months, then 60,000 for six months. Additional charge 9,000 + 5,400 = 14,400.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "74: 100,000 for six months and 60,000 for six more: 14,400"
+        }
+      ]
+    },
+    {
+      "id": 75,
+      "name": "Idempotency",
+      "expected": "Identical recalculation must not duplicate obligations.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "75: worked out again three times it is one settlement with one amount"
+        }
+      ]
+    },
+    {
+      "id": 76,
+      "name": "Regulatory rate versioning",
+      "expected": "Verify historical and transitional rules.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "76: 2 % from February, 1.5 % the day before"
+        }
+      ]
+    },
+    {
+      "id": 77,
+      "name": "VAT on additional customs charge",
+      "expected": "18,000 × 14% equals 2,520.",
+      "proof": [
+        {
+          "file": "tests/db/process/51_yearly_settlements.sql",
+          "check": "VAT on the charge is 2,520, together 20,520, and with the duty 120,520"
+        }
+      ]
+    },
+    {
+      "id": 78,
+      "name": "Complete financial settlement",
+      "expected": "100,000 principal + 18,000 charge + 2,520 VAT equals 120,520.",
+      "proof": [
+        {
+          "file": "tests/db/process/51_yearly_settlements.sql",
+          "check": "VAT on the charge is 2,520, together 20,520, and with the duty 120,520"
+        },
+        {
+          "file": "tests/db/process/51_yearly_settlements.sql",
+          "check": "paid in full"
+        }
+      ]
+    },
+    {
+      "id": 79,
+      "name": "Multiple ICD VAT",
+      "expected": "Additional charges of 18,000 and 9,000. VAT of 2,520 and 1,260. Combined settlement including 200,000 principal equals 230,780.",
+      "proof": [
+        {
+          "file": "tests/db/process/51_yearly_settlements.sql",
+          "check": "both together: 200,000 duty, 27,000 charge, 3,780 VAT, 230,780"
+        }
+      ]
+    },
+    {
+      "id": 80,
+      "name": "Independent VAT rate",
+      "expected": "Change the synthetic VAT rate. Verify VAT changes without changing monthly charge principal or chargeable months.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "80: another VAT rate changes the VAT, not the charge and not the months"
+        }
+      ]
+    },
+    {
+      "id": 81,
+      "name": "Zero VAT fixture",
+      "expected": "Preserve additional charge independently when the applicable synthetic VAT treatment is zero.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "81: VAT of 0 leaves the charge as it is"
+        }
+      ]
+    },
+    {
+      "id": 82,
+      "name": "Item-line adjustment",
+      "expected": "One ICD with multiple SKUs and different duty rates. Verify independent line-level calculations.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "82: two lines of one declaration are worked out each for itself: 1,800 and 3,600"
+        },
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "82: and never above the duty of the own line"
+        }
+      ]
+    },
+    {
+      "id": 83,
+      "name": "Before-and-after LCM",
+      "expected": "Original inventory cost 1,000,000. Capitalisable adjustment 100,000. Revised inventory cost 1,100,000.",
+      "proof": [
+        {
+          "file": "tests/db/process/52_landed_adjustments.sql",
+          "check": "1,000,000 becomes 1,100,000: the duty is capitalised, the charge is an expense, its VAT comes back"
+        }
+      ]
+    },
+    {
+      "id": 84,
+      "name": "Finance component reconciliation",
+      "expected": "100,000 inventory adjustment. 18,000 period expense. 2,520 recoverable VAT. Total cash impact 120,520.",
+      "proof": [
+        {
+          "file": "tests/db/process/52_landed_adjustments.sql",
+          "check": "the whole payment of 120,520 is the sum of its treatments"
+        }
+      ]
+    },
+    {
+      "id": 85,
+      "name": "Partially consumed material",
+      "expected": "Verify authorised financial allocation between inventory, work in progress and cost of goods sold.",
+      "proof": [
+        {
+          "file": "tests/db/process/52_landed_adjustments.sql",
+          "check": "it is divided over where the material is: 45 % stock, 15 % work, 35 % products, 5 % waste"
+        },
+        {
+          "file": "tests/db/process/52_landed_adjustments.sql",
+          "check": "what was sold bears its share, it is not put on what is left"
+        }
+      ]
+    },
+    {
+      "id": 86,
+      "name": "Finance notification",
+      "expected": "Generate the adjustment report and Finance review task exactly once.",
+      "proof": [
+        {
+          "file": "tests/db/process/52_landed_adjustments.sql",
+          "check": "one settlement is prepared once"
+        },
+        {
+          "file": "tests/db/process/52_landed_adjustments.sql",
+          "check": "Finance is not informed because somebody says so"
+        },
+        {
+          "file": "tests/db/process/52_landed_adjustments.sql",
+          "check": "only the person of Finance confirms it"
+        }
+      ]
+    },
+    {
+      "id": 87,
+      "name": "Finance reversal",
+      "expected": "Reverse an approved adjustment through authorised entries. Preserve original calculations and reconcile all balances.",
+      "proof": [
+        {
+          "file": "tests/db/process/52_landed_adjustments.sql",
+          "check": "a reversal takes back exactly what was put where"
+        },
+        {
+          "file": "tests/db/process/52_landed_adjustments.sql",
+          "check": "the first cost stays as it was"
+        }
+      ]
+    },
+    {
+      "id": 88,
+      "name": "Missing import POF",
+      "expected": "Prevent regulatory completion.",
+      "proof": [
+        {
+          "file": "tests/db/process/47_places.sql",
+          "check": "an import without port of filing goes to customs"
+        }
+      ]
+    },
+    {
+      "id": 89,
+      "name": "Missing import POD",
+      "expected": "Prevent regulatory completion.",
+      "proof": [
+        {
+          "file": "tests/db/process/47_places.sql",
+          "check": "an import without port of discharge"
+        }
+      ]
+    },
+    {
+      "id": 90,
+      "name": "Missing export POF",
+      "expected": "Prevent regulatory completion.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "90: an export without port of filing"
+        },
+        {
+          "file": "tests/db/process/47_places.sql",
+          "check": "an import of which nobody named the places"
+        }
+      ]
+    },
+    {
+      "id": 91,
+      "name": "Missing export POL",
+      "expected": "Prevent regulatory completion.",
+      "proof": [
+        {
+          "file": "tests/db/process/47_places.sql",
+          "check": "an export without port of loading"
+        }
+      ]
+    },
+    {
+      "id": 92,
+      "name": "Different import filing and discharge locations",
+      "expected": "Accept valid POF distinct from POD.",
+      "proof": [
+        {
+          "file": "tests/db/process/47_places.sql",
+          "check": "confirmed, it goes, without a port of loading"
+        }
+      ]
+    },
+    {
+      "id": 93,
+      "name": "Different export filing and loading locations",
+      "expected": "Accept valid POF distinct from POL.",
+      "proof": [
+        {
+          "file": "tests/db/process/47_places.sql",
+          "check": "an export filed inland and loaded at a port needs no port of discharge"
+        }
+      ]
+    },
+    {
+      "id": 94,
+      "name": "Identical valid filing and physical locations",
+      "expected": "Allow one location to fulfil multiple authorised roles.",
+      "proof": [
+        {
+          "file": "tests/db/process/47_places.sql",
+          "check": "filed at the port of discharge without a word that it is so"
+        },
+        {
+          "file": "tests/db/process/47_places.sql",
+          "check": "confirmed, it goes, without a port of loading"
+        }
+      ]
+    },
+    {
+      "id": 95,
+      "name": "Invalid location role",
+      "expected": "Prevent selection of a location lacking applicable filing capability as POF.",
+      "proof": [
+        {
+          "file": "tests/db/process/47_places.sql",
+          "check": "an export filed at an office for imports"
+        },
+        {
+          "file": "tests/db/process/47_places.sql",
+          "check": "filed at an office that is closed"
+        }
+      ]
+    },
+    {
+      "id": 96,
+      "name": "Multimodal shipment",
+      "expected": "Preserve original and intermediate loading and discharge locations independently.",
+      "proof": [
+        {
+          "file": "tests/db/process/47_places.sql",
+          "check": "the legs run from port to port"
+        },
+        {
+          "file": "tests/db/process/47_places.sql",
+          "check": "the map gets loading, ports in between, discharge and filing apart"
+        }
+      ]
+    },
+    {
+      "id": 97,
+      "name": "Historical missing port data",
+      "expected": "Place unresolved records into a review queue. Do not fabricate locations.",
+      "proof": [
+        {
+          "file": "tests/db/process/47_places.sql",
+          "check": "an old declaration without its place stands in the list"
+        },
+        {
+          "file": "tests/db/process/47_places.sql",
+          "check": "filled in without a reason, it leaves the list"
+        }
+      ]
+    },
+    {
+      "id": 98,
+      "name": "Port report accuracy",
+      "expected": "Verify filing metrics use POF, loading metrics use POL and discharge metrics use POD.",
+      "proof": [
+        {
+          "file": "tests/db/process/47_places.sql",
+          "check": "numbers by port of filing hold both ways, by port of loading only exports, by port of discharge only imports"
+        }
+      ]
+    },
+    {
+      "id": 99,
+      "name": "Settlement through Finance",
+      "expected": "Trace an EZN variance through original ICD item line, additional monthly charge, VAT, LCM adjustment, Finance report, acknowledgement and financial posting.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "99: from the import line of the zone to the books: 50,000 duty, 9,000 charge, 1,260 VAT, 1,050,000 cost"
+        },
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "99: and it goes there once"
+        }
+      ]
+    },
+    {
+      "id": 100,
+      "name": "Complete application regression",
+      "expected": "Execute an integrated lifecycle across all twelve modules using legally compatible synthetic business cases. Verify no duplicate stock, duty, VAT, recovery, settlement, cost adjustment or financial posting.",
+      "proof": [
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "100: every module has rows of this organization"
+        },
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "100: no lot gives more than came in"
+        },
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "100: no duty is asked back above what was paid for its line"
+        },
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "100: no settlement is paid above its assessment, and none is in the cost twice"
+        },
+        {
+          "file": "tests/db/process/54_acceptance.sql",
+          "check": "100: each entry in the books belongs to one adjustment"
+        }
+      ]
+    }
+  ]
+}

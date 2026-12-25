@@ -10077,5 +10077,11 @@
   "Finance recognised {a} of this claim. Reverse that first.": "اعترفت المالية بمبلغ {a} من هذه المطالبة. اعكس ذلك أولاً.",
   "Only export support is recognised as income here": "لا يُعترف هنا كإيراد إلا بدعم التصدير",
   "Only {a} can still be recognised": "لا يزال يمكن الاعتراف بمبلغ {a} فقط",
-  "Only a decision, a receipt, an amount written off or an amount recognised can be reversed": "لا يمكن عكس إلا قرار أو استلام أو مبلغ مشطوب أو مبلغ معترف به"
+  "Only a decision, a receipt, an amount written off or an amount recognised can be reversed": "لا يمكن عكس إلا قرار أو استلام أو مبلغ مشطوب أو مبلغ معترف به",
+  "Taken off": "المخصوم",
+  "Rule for {a}": "القاعدة الخاصة بـ {a}",
+  "TAKEN OFF": "المخصوم",
+  "RULE FOR IT": "القاعدة الخاصة به",
+  "Line {a}: what is added or taken off cannot be below 0": "السطر {a}: لا يمكن أن يكون المضاف أو المخصوم أقل من 0",
+  "Line {a}: enter the rule of the programme for what is added or taken off": "السطر {a}: أدخل قاعدة البرنامج الخاصة بالمضاف أو المخصوم"
 }

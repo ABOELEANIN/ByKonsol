@@ -30,6 +30,7 @@ export const claimFile = (c: Claim) =>
   c.lines.map(l => ({
     ...{ CLAIM: c.claim_no, PROGRAMME: c.programme, DECLARATION: l.declaration_no, LINE: l.line_no },
     ...{ CODE: l.item_code, NAME: l.description, 'VALUE CLAIMED': l.basis, 'RATE %': l.rate_pct },
+    ...{ ADDED: l.addition, 'TAKEN OFF': l.deduction, 'RULE FOR IT': l.adjust_rule },
     ...{ AMOUNT: l.amount, CURRENCY: c.currency },
   }))
 

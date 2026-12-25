@@ -46,3 +46,8 @@ Security findings are kept in the private records.
 | Which regimes exclude each other                   | All                                     | Built in release 6: `cst.regime_pair`; most answers wait for a legal source |
 
 The scores are in [MODULE_SCORECARD.md](MODULE_SCORECARD.md), what comes next in [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
+
+## After this audit
+
+Releases 19 to 27 added both industrial authorities, final importation, temporary import, the ledger of obligations, the yearly reconciliation, the
+settlements and the landed cost adjustments. What they closed and what is open: [DATABASE_GAP_ANALYSIS.md](DATABASE_GAP_ANALYSIS.md).

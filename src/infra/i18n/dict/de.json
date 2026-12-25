@@ -10077,5 +10077,11 @@
   "Finance recognised {a} of this claim. Reverse that first.": "Die Finanzabteilung hat {a} dieses Antrags erfasst. Machen Sie das zuerst rückgängig.",
   "Only export support is recognised as income here": "Nur Exportförderung wird hier als Ertrag erfasst",
   "Only {a} can still be recognised": "Nur noch {a} können erfasst werden",
-  "Only a decision, a receipt, an amount written off or an amount recognised can be reversed": "Nur eine Entscheidung, ein Zahlungseingang, ein abgeschriebener oder ein erfasster Betrag kann rückgängig gemacht werden"
+  "Only a decision, a receipt, an amount written off or an amount recognised can be reversed": "Nur eine Entscheidung, ein Zahlungseingang, ein abgeschriebener oder ein erfasster Betrag kann rückgängig gemacht werden",
+  "Taken off": "Abgezogen",
+  "Rule for {a}": "Regel für {a}",
+  "TAKEN OFF": "ABGEZOGEN",
+  "RULE FOR IT": "REGEL DAFÜR",
+  "Line {a}: what is added or taken off cannot be below 0": "Zeile {a}: Was hinzukommt oder abgezogen wird, darf nicht unter 0 liegen",
+  "Line {a}: enter the rule of the programme for what is added or taken off": "Zeile {a}: Geben Sie die Regel des Programms für den Zuschlag oder Abzug ein"
 }

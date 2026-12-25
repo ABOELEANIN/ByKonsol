@@ -1,0 +1,69 @@
+# States and steps
+
+Diagrams of each are on its own page. A step that does not fit the state is refused by the database, also when two people press at once.
+
+| Record                       | States                                                                                   | Second person | Diagram                                                |
+| ---------------------------- | ---------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------ |
+| Declaration                  | draft, lodged, inspection, assessed, paid, released, cancelled                           | no            | below                                                  |
+| Claim                        | draft, review, ready, sent, examined, part approved, approved, refused, appealed, closed | yes           | [engine](CUSTOMS_COMPLIANCE_ENGINE.md#a-claim)         |
+| Obligation                   | draft, approved, refused                                                                 | yes           | [ledger](CUSTOMS_OBLIGATION_LEDGER.md)                 |
+| Release for the local market | draft, approved, done, reversed, withdrawn                                               | yes           | [transitions](CUSTOMS_REGIME_TRANSITIONS.md)           |
+| Licence                      | draft, active, suspended, replaced, ended, withdrawn                                     | yes           | below                                                  |
+| Need, submission, approval   | draft, approved, sent, acknowledged, answered, refused, replaced                         | yes           | [requirements](IMPORT_REQUIREMENTS.md)                 |
+| Consumption figures          | draft, approved, sent, answered, refused, replaced                                       | yes           | [submissions](ICA_SUBMISSION_MANAGEMENT.md)            |
+| Yearly report                | versions with sixteen steps                                                              | yes           | [reconciliation](ANNUAL_CUSTOMS_RECONCILIATION.md)     |
+| Settlement                   | inside, at customs, paid, Finance                                                        | yes           | [settlement](FISCAL_YEAR_SETTLEMENT.md)                |
+| Cost adjustment              | draft to closed                                                                          | yes           | [Finance](FINANCE_ADJUSTMENT_WORKFLOW.md)              |
+| Proof of origin              | worked out from paper, check and day                                                     | yes           | [engine](CUSTOMS_COMPLIANCE_ENGINE.md#proof-of-origin) |
+
+## Import
+
+```mermaid
+flowchart LR
+  A[Order] --> B[Shipment, contract, ACID] --> C[Declaration: POF, POD, regime] --> D[Lodged, inspected, assessed]
+  D --> E[Paid or suspended] --> F[Released] --> G[Custody or free stock] --> H[Landed cost]
+```
+
+## Export
+
+```mermaid
+flowchart LR
+  A[Sales order] --> B[Product and the lots in it] --> C[Declaration: POF, POL] --> D[Released] --> E[Left the country]
+  D --> F[Duty discharged or claimed]
+  D --> G[Origin, zone entry, support]
+```
+
+## Origin, qualified zones and support
+
+```mermaid
+flowchart TB
+  X[Export line] --> R{Rule of the agreement, version and day}
+  R -- met --> P[Proof, confirmed by a second person]
+  R -- not met or not known --> N[Named with the reason]
+  X --> Q[Entry of the quarter] --> S{Each share by itself, evidence valid on its day}
+  S -- met --> QP[Period closed]
+  S -- evidence missing --> QM[Evidence is asked for]
+  X --> E[Value × rate + added − taken off] --> C[Claim] --> D[Decision] --> M[Money, and what Finance recognised]
+```
+
+## Licence
+
+```mermaid
+stateDiagram-v2
+  [*] --> DRAFT
+  DRAFT --> ACTIVE: document and second person
+  ACTIVE --> SUSPENDED
+  SUSPENDED --> ACTIVE
+  ACTIVE --> REPLACED: amendment or renewal
+  ACTIVE --> ENDED
+```
+
+## Approval
+
+```mermaid
+flowchart LR
+  LM[Logistics Manager prepares] --> LD[Logistics Director, or another manager, approves]
+  LD --> A[Authority]
+  LD --> F[Person of Finance]
+  PA[Portal admin] --> SRC[Sources of law and shared rules]
+```

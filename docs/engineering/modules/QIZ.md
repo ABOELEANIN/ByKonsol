@@ -1,46 +1,64 @@
-<!-- Made by `npm run scorecard` from functional.json. Do not edit by hand. -->
+<!-- Made by `npm run scorecard` from functional.json and acceptance.json. Do not edit by hand. -->
 
 # QIZ: Qualifying industrial zones
 
 Goods that enter the United States free of duty when enough of their value comes from the zone, Israel and the United States.
 
-**10.0 of 10** (before: 0.0). Measured 2026-12-25 on releases 1 to 18 live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
+**10.0 of 10.** Measured 2026-12-25 on release 27 (migration 20261225163000). Self-assessed: this is not a certification. Pass gives all points, partial gives half, failed and unverified give none.
 
 - Tables: `goods_services.origin_rule`, `goods_services.origin_scheme`, `cst.reg_source`, `cst.qiz_facility`, `cst.qiz_rule`, `cst.qiz_period`, `cst.qiz_entry`, `cst.last_day_notice`
 - Code: `src/features/claims/components/Sources.tsx`, `src/features/qiz/`, `supabase/migrations/20261224033000_qiz_periods.sql`
 
-## Database
+## Database integrity and relationships (15 %)
 
-| Id    | Requirement                                                 | Status        | Evidence                           | Still open |
-| ----- | ----------------------------------------------------------- | ------------- | ---------------------------------- | ---------- |
-| QIZ-1 | Factories, periods, shares per period and evidence are kept | VERIFIED PASS | 33_qiz.sql; test:tenant 0 problems |            |
+| Id    | Acceptance criterion                                        | Status        | Points | Evidence                           | Acceptance tests | Still open |
+| ----- | ----------------------------------------------------------- | ------------- | ------ | ---------------------------------- | ---------------- | ---------- |
+| QIZ-1 | Factories, periods, shares per period and evidence are kept | VERIFIED PASS | 1.5    | 33_qiz.sql; test:tenant 0 problems |                  |            |
 
-## Logic
+## Classification and logic (15 %)
 
-| Id    | Requirement                                                          | Status        | Evidence                                           | Still open |
-| ----- | -------------------------------------------------------------------- | ------------- | -------------------------------------------------- | ---------- |
-| QIZ-2 | Shares above, at and below the limit, with missing or ended evidence | VERIFIED PASS | 33_qiz.sql "V5.0 3": 12 checks with invented rules |            |
+| Id    | Acceptance criterion                                                                        | Status        | Points | Evidence          | Acceptance tests          | Still open |
+| ----- | ------------------------------------------------------------------------------------------- | ------------- | ------ | ----------------- | ------------------------- | ---------- |
+| QIZ-7 | The same export can carry its support, its zone entry and its origin, each by its own rules | VERIFIED PASS | 1.5    | 54_acceptance.sql | [51](../TEST_EVIDENCE.md) |            |
 
-## Regulatory basis
+## Calculation accuracy (15 %)
 
-| Id    | Requirement              | Status        | Evidence                                                                                                                                                                                                                                                                                                                                                                                      | Still open |
-| ----- | ------------------------ | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| QIZ-3 | The shares have a source | VERIFIED PASS | trade.gov/qiz-egypt: 35 %, 10.5 % and 11.7 %; the protocol of 2004 (Annex B): per company and calendar quarter, evidence within 15 days; the protocol is confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on); 10.5 % since 1 January 2008: answer of the owner on 25 December 2026, and AmCham Egypt, confirmed by the owner on the same day (cst.reg_source.verified_on) |            |
+| Id    | Acceptance criterion                                                 | Status        | Points | Evidence                                           | Acceptance tests | Still open |
+| ----- | -------------------------------------------------------------------- | ------------- | ------ | -------------------------------------------------- | ---------------- | ---------- |
+| QIZ-2 | Shares above, at and below the limit, with missing or ended evidence | VERIFIED PASS | 1.5    | 33_qiz.sql "V5.0 3": 12 checks with invented rules |                  |            |
 
-## Automation
+## Regulatory compliance (15 %)
 
-| Id    | Requirement                   | Status        | Evidence                                                                                                                                                                                                                                                                | Still open |
-| ----- | ----------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| QIZ-4 | Warning before a period fails | VERIFIED PASS | cst.fn_last_days and the daily job customs-last-days, 37_last_days.sql: "the message names the paper, the day and what ends", "a day that moved is told again", "the messages of a day are sent once"; an open period that would fail also shows how many days are left |            |
+| Id    | Acceptance criterion     | Status        | Points | Evidence                                                                                                                                                                                                                                                                                                                                                                                      | Acceptance tests | Still open |
+| ----- | ------------------------ | ------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------- |
+| QIZ-3 | The shares have a source | VERIFIED PASS | 1.5    | trade.gov/qiz-egypt: 35 %, 10.5 % and 11.7 %; the protocol of 2004 (Annex B): per company and calendar quarter, evidence within 15 days; the protocol is confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on); 10.5 % since 1 January 2008: answer of the owner on 25 December 2026, and AmCham Egypt, confirmed by the owner on the same day (cst.reg_source.verified_on) |                  |            |
 
-## Reports
+## Financial integrity (10 %)
 
-| Id    | Requirement             | Status        | Evidence                                                                     | Still open |
-| ----- | ----------------------- | ------------- | ---------------------------------------------------------------------------- | ---------- |
-| QIZ-5 | Statement of one period | VERIFIED PASS | CSV statement of a period with its rules and entries; tests/unit/qiz.test.ts |            |
+| Id    | Acceptance criterion               | Status        | Points | Evidence                                                                              | Acceptance tests | Still open |
+| ----- | ---------------------------------- | ------------- | ------ | ------------------------------------------------------------------------------------- | ---------------- | ---------- |
+| QIZ-8 | An invoice counts once in a period | VERIFIED PASS | 1.0    | 33_qiz.sql; tests/db/process/concurrent.sh "the same invoice counts once in a period" |                  |            |
 
-## Tests
+## Workflow and automation (10 %)
 
-| Id    | Requirement | Status        | Evidence                                   | Still open |
-| ----- | ----------- | ------------- | ------------------------------------------ | ---------- |
-| QIZ-6 | Scenario 3  | VERIFIED PASS | 33_qiz.sql; browser test "qualified zones" |            |
+| Id    | Acceptance criterion          | Status        | Points | Evidence                                                                                                                                                                                                                                                                | Acceptance tests | Still open |
+| ----- | ----------------------------- | ------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------- |
+| QIZ-4 | Warning before a period fails | VERIFIED PASS | 1.0    | cst.fn_last_days and the daily job customs-last-days, 37_last_days.sql: "the message names the paper, the day and what ends", "a day that moved is told again", "the messages of a day are sent once"; an open period that would fail also shows how many days are left |                  |            |
+
+## Frontend and user experience (5 %)
+
+| Id    | Acceptance criterion | Status        | Points | Evidence                                                                                                                                                              | Acceptance tests | Still open |
+| ----- | -------------------- | ------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------- |
+| QIZ-9 | Works in the browser | VERIFIED PASS | 0.5    | Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts "qualified zones" |                  |            |
+
+## Reporting and reconciliation (5 %)
+
+| Id    | Acceptance criterion    | Status        | Points | Evidence                                                                     | Acceptance tests | Still open |
+| ----- | ----------------------- | ------------- | ------ | ---------------------------------------------------------------------------- | ---------------- | ---------- |
+| QIZ-5 | Statement of one period | VERIFIED PASS | 0.5    | CSV statement of a period with its rules and entries; tests/unit/qiz.test.ts |                  |            |
+
+## Testing and verification (10 %)
+
+| Id    | Acceptance criterion | Status        | Points | Evidence                                   | Acceptance tests | Still open |
+| ----- | -------------------- | ------------- | ------ | ------------------------------------------ | ---------------- | ---------- |
+| QIZ-6 | Scenario 3           | VERIFIED PASS | 1.0    | 33_qiz.sql; browser test "qualified zones" |                  |            |

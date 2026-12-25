@@ -10077,5 +10077,11 @@
   "Finance recognised {a} of this claim. Reverse that first.": "La finance a comptabilisé {a} de cette demande. Annulez d’abord cela.",
   "Only export support is recognised as income here": "Seule l’aide à l’exportation est comptabilisée ici en produit",
   "Only {a} can still be recognised": "Seuls {a} peuvent encore être comptabilisés",
-  "Only a decision, a receipt, an amount written off or an amount recognised can be reversed": "Seuls une décision, un encaissement, un montant passé en perte ou un montant comptabilisé peuvent être annulés"
+  "Only a decision, a receipt, an amount written off or an amount recognised can be reversed": "Seuls une décision, un encaissement, un montant passé en perte ou un montant comptabilisé peuvent être annulés",
+  "Taken off": "Déduit",
+  "Rule for {a}": "Règle pour {a}",
+  "TAKEN OFF": "DÉDUIT",
+  "RULE FOR IT": "RÈGLE APPLICABLE",
+  "Line {a}: what is added or taken off cannot be below 0": "Ligne {a} : ce qui est ajouté ou déduit ne peut pas être inférieur à 0",
+  "Line {a}: enter the rule of the programme for what is added or taken off": "Ligne {a} : indiquez la règle du programme pour ce qui est ajouté ou déduit"
 }

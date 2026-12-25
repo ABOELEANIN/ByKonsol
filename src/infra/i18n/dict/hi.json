@@ -10077,5 +10077,11 @@
   "Finance recognised {a} of this claim. Reverse that first.": "वित्त ने इस दावे के {a} को मान्यता दी है। पहले उसे उलटें।",
   "Only export support is recognised as income here": "यहाँ केवल निर्यात सहायता को आय माना जाता है",
   "Only {a} can still be recognised": "केवल {a} को अभी मान्यता दी जा सकती है",
-  "Only a decision, a receipt, an amount written off or an amount recognised can be reversed": "केवल निर्णय, प्राप्ति, बट्टे खाते की राशि या मान्य राशि ही उलटी जा सकती है"
+  "Only a decision, a receipt, an amount written off or an amount recognised can be reversed": "केवल निर्णय, प्राप्ति, बट्टे खाते की राशि या मान्य राशि ही उलटी जा सकती है",
+  "Taken off": "घटाया गया",
+  "Rule for {a}": "{a} के लिए नियम",
+  "TAKEN OFF": "घटाया गया",
+  "RULE FOR IT": "इसका नियम",
+  "Line {a}: what is added or taken off cannot be below 0": "पंक्ति {a}: जोड़ी या घटाई गई राशि 0 से कम नहीं हो सकती",
+  "Line {a}: enter the rule of the programme for what is added or taken off": "पंक्ति {a}: जोड़ी या घटाई गई राशि के लिए कार्यक्रम का नियम दर्ज करें"
 }

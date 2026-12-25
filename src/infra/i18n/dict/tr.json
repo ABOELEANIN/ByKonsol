@@ -10077,5 +10077,11 @@
   "Finance recognised {a} of this claim. Reverse that first.": "Finans bu talebin {a} tutarını tahakkuk ettirdi. Önce onu geri alın.",
   "Only export support is recognised as income here": "Burada yalnızca ihracat desteği gelir olarak tahakkuk ettirilir",
   "Only {a} can still be recognised": "Yalnızca {a} daha tahakkuk ettirilebilir",
-  "Only a decision, a receipt, an amount written off or an amount recognised can be reversed": "Yalnızca bir karar, tahsilat, silinen tutar veya tahakkuk eden tutar geri alınabilir"
+  "Only a decision, a receipt, an amount written off or an amount recognised can be reversed": "Yalnızca bir karar, tahsilat, silinen tutar veya tahakkuk eden tutar geri alınabilir",
+  "Taken off": "Düşülen",
+  "Rule for {a}": "{a} için kural",
+  "TAKEN OFF": "DÜŞÜLEN",
+  "RULE FOR IT": "BUNUN KURALI",
+  "Line {a}: what is added or taken off cannot be below 0": "Satır {a}: eklenen veya düşülen tutar 0'dan küçük olamaz",
+  "Line {a}: enter the rule of the programme for what is added or taken off": "Satır {a}: eklenen veya düşülen tutar için programın kuralını girin"
 }

@@ -1,221 +1,607 @@
 {
-  "_about": "Requirements of the owner's programme V5.0 for the eight compliance modules. FUNCTIONAL_SCORECARD.md and MODULE_SCORECARD.md are made from this file by `npm run scorecard`. Never set a status without the evidence named beside it.",
+  "_about": "Requirements of the owner's programme V6.0 for the twelve compliance modules (sections 80 to 83). FUNCTIONAL_SCORECARD.md, MODULE_SCORECARD.md and modules/*.md are made from this file by `npm run scorecard`. Never set a status without the evidence named beside it.",
+  "programme": "v6",
   "measuredAt": "2026-12-25",
-  "baseline": "eeaeb7b",
-  "commit": "releases 1 to 18 live",
+  "commit": "release 27 (migration 20261225163000)",
   "target": 100,
   "dimensions": [
     {
       "id": "db",
-      "name": "Database",
-      "weight": 20
+      "name": "Database integrity and relationships",
+      "weight": 15
     },
     {
       "id": "logic",
-      "name": "Logic",
-      "weight": 20
+      "name": "Classification and logic",
+      "weight": 15
+    },
+    {
+      "id": "calc",
+      "name": "Calculation accuracy",
+      "weight": 15
     },
     {
       "id": "regulatory",
-      "name": "Regulatory basis",
-      "weight": 20
-    },
-    {
-      "id": "automation",
-      "name": "Automation",
+      "name": "Regulatory compliance",
       "weight": 15
     },
     {
-      "id": "reports",
-      "name": "Reports",
+      "id": "finance",
+      "name": "Financial integrity",
       "weight": 10
     },
     {
+      "id": "flow",
+      "name": "Workflow and automation",
+      "weight": 10
+    },
+    {
+      "id": "ux",
+      "name": "Frontend and user experience",
+      "weight": 5
+    },
+    {
+      "id": "reports",
+      "name": "Reporting and reconciliation",
+      "weight": 5
+    },
+    {
       "id": "tests",
-      "name": "Tests",
-      "weight": 15
+      "name": "Testing and verification",
+      "weight": 10
+    }
+  ],
+  "engineering": [
+    {
+      "name": "Application architecture",
+      "weight": 10,
+      "criteria": ["ARC"]
+    },
+    {
+      "name": "Code quality and maintainability",
+      "weight": 10,
+      "criteria": ["COD"]
+    },
+    {
+      "name": "Database engineering",
+      "weight": 15,
+      "criteria": ["BUS"]
+    },
+    {
+      "name": "Security and multi-tenancy",
+      "weight": 15,
+      "criteria": ["SEC-1", "SEC-2", "SEC-3", "SEC-4", "SEC-5", "SEC-6", "SEC-8", "SEC-9"]
+    },
+    {
+      "name": "Performance and scalability",
+      "weight": 10,
+      "criteria": ["PER"]
+    },
+    {
+      "name": "Automated testing",
+      "weight": 15,
+      "criteria": ["TST"]
+    },
+    {
+      "name": "Reliability and disaster recovery",
+      "weight": 10,
+      "criteria": ["REL-1", "REL-2", "REL-3", "REL-4"]
+    },
+    {
+      "name": "CI/CD and deployment readiness",
+      "weight": 5,
+      "criteria": ["CIC"]
+    },
+    {
+      "name": "Documentation",
+      "weight": 5,
+      "criteria": ["DOC"]
+    },
+    {
+      "name": "Monitoring and observability",
+      "weight": 5,
+      "criteria": ["REL-5", "SEC-7"]
     }
   ],
   "functional": [
     {
-      "id": "F-0",
-      "requirement": "Phase 0, starting point",
-      "weight": 4,
-      "status": "pass",
-      "evidence": "Audit against the live structure; defects listed in MASTER_AUDIT.md",
-      "outstanding": ""
-    },
-    {
       "id": "F-1",
-      "requirement": "Phase 1, foundation: rights, separation, sources",
-      "weight": 12,
-      "status": "partial",
-      "evidence": "test:roles 392 scenarios and test:tenant without a problem; register of legal sources",
-      "outstanding": "12 of the 23 sources are confirmed by the owner (24 December 2026); 11 are open"
+      "name": "Master data and location management",
+      "weight": 8,
+      "criteria": [
+        {
+          "id": "F-1.1",
+          "requirement": "One list of organizations, goods, units, currencies, HS codes and places for all modules",
+          "status": "pass",
+          "evidence": "tests/db/process/13_b_master_columns.sql, 47_places.sql",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "F-1.2",
+          "requirement": "A place offers only the parts it can play: filing, loading, discharge",
+          "status": "pass",
+          "evidence": "47_places.sql",
+          "acceptance": [95],
+          "outstanding": ""
+        },
+        {
+          "id": "F-1.3",
+          "requirement": "Customs offices of Egypt are complete",
+          "status": "partial",
+          "evidence": "39 offices with their sources; what no source confirms is marked",
+          "acceptance": [],
+          "outstanding": "The list of the Customs Authority"
+        }
+      ]
     },
     {
       "id": "F-2",
-      "requirement": "Phase 2, shared records",
+      "name": "Purchasing and shipping",
       "weight": 10,
-      "status": "pass",
-      "evidence": "Declaration lines keep their id; guarantees and claims are kept once for all modules; periods with counts; certificates of parts; support programmes and zone licences; papers of a claim: 41_claim_papers.sql",
-      "outstanding": ""
+      "criteria": [
+        {
+          "id": "F-2.1",
+          "requirement": "Orders, quotations and invoices are entered, uploaded, approved and linked",
+          "status": "pass",
+          "evidence": "02_orders.sql; browser tests \"orders\", \"order upload\"",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "F-2.2",
+          "requirement": "A quantity on order, on its way and at customs is counted once",
+          "status": "pass",
+          "evidence": "54_acceptance.sql",
+          "acceptance": [22, 23],
+          "outstanding": ""
+        },
+        {
+          "id": "F-2.3",
+          "requirement": "Real orders of an organization went through",
+          "status": "unverified",
+          "evidence": "Only invented data and three demo organizations are in the app",
+          "acceptance": [],
+          "outstanding": "The first organization works with it"
+        }
+      ]
     },
     {
       "id": "F-3",
-      "requirement": "Phase 3, shared services",
-      "weight": 18,
-      "status": "pass",
-      "evidence": "Guarantees, claims, approval by a second person, deadlines, exposure per currency, which regimes go together, messages before a last day; papers of a claim: 41_claim_papers.sql, claimsPage.test.ts, browser test \"guarantees and claims\"",
-      "outstanding": ""
+      "name": "Shipment lifecycle",
+      "weight": 8,
+      "criteria": [
+        {
+          "id": "F-3.1",
+          "requirement": "Ports and offices of a shipment with several legs stay apart",
+          "status": "pass",
+          "evidence": "47_places.sql",
+          "acceptance": [92, 93, 94, 96],
+          "outstanding": ""
+        },
+        {
+          "id": "F-3.2",
+          "requirement": "Days of containers are counted from the contract",
+          "status": "pass",
+          "evidence": "32_landed.sql",
+          "acceptance": [44],
+          "outstanding": ""
+        },
+        {
+          "id": "F-3.3",
+          "requirement": "Real shipments went through",
+          "status": "unverified",
+          "evidence": "No real shipment is in the app",
+          "acceptance": [],
+          "outstanding": "The first organization works with it"
+        }
+      ]
     },
     {
       "id": "F-4",
-      "requirement": "Phase 4, TAD, DRW, FZN and EZN",
-      "weight": 18,
-      "status": "pass",
-      "evidence": "Scenarios 1, 2, 5 and 6; periods are counted and closed; licences; production in a zone; taxes beside the duty at a sale from a zone: 30_zones.sql \"zone taxes\", browser test \"free and economic zones\"",
-      "outstanding": ""
+      "name": "Customs regimes and compliance",
+      "weight": 15,
+      "criteria": [
+        {
+          "id": "F-4.1",
+          "requirement": "Six regimes, each with its own rules; a change of regime keeps the first",
+          "status": "pass",
+          "evidence": "50_obligations.sql; 54_acceptance.sql",
+          "acceptance": [2, 5, 8, 9, 10, 12],
+          "outstanding": ""
+        },
+        {
+          "id": "F-4.2",
+          "requirement": "An import needs its ports of filing and discharge, an export of filing and loading",
+          "status": "pass",
+          "evidence": "47_places.sql",
+          "acceptance": [88, 89, 90, 91, 97],
+          "outstanding": ""
+        },
+        {
+          "id": "F-4.3",
+          "requirement": "Obligations, guarantees and deadlines",
+          "status": "pass",
+          "evidence": "50_obligations.sql; 37_last_days.sql",
+          "acceptance": [6, 7],
+          "outstanding": ""
+        },
+        {
+          "id": "F-4.4",
+          "requirement": "Every rule has a source that a person confirmed",
+          "status": "partial",
+          "evidence": "17 of the 29 sources are confirmed",
+          "acceptance": [],
+          "outstanding": "Twelve sources wait for a person or for an official paper"
+        }
+      ]
     },
     {
       "id": "F-5",
-      "requirement": "Phase 5, COO, QIZ and EDF",
-      "weight": 14,
-      "status": "partial",
-      "evidence": "Scenarios 3, 4 and 8; rates and limits of support programmes; one source per agreement, shown beside its result",
-      "outstanding": "A person has to confirm the sources; the decision of the Export Development Fund, the changed protocol with Türkiye and the Agadir rules were not found"
+      "name": "Industrial compliance and manufacturing",
+      "weight": 15,
+      "criteria": [
+        {
+          "id": "F-5.1",
+          "requirement": "Capacity, need, approvals and local content",
+          "status": "pass",
+          "evidence": "49_industrial_development.sql",
+          "acceptance": [19, 20, 21, 33, 34, 35],
+          "outstanding": ""
+        },
+        {
+          "id": "F-5.2",
+          "requirement": "Four layers of figures, orders of the factory, mass balance",
+          "status": "pass",
+          "evidence": "48_industrial_control.sql; 54_acceptance.sql",
+          "acceptance": [24, 25, 27, 28, 29, 30, 53, 54, 57, 60],
+          "outstanding": ""
+        },
+        {
+          "id": "F-5.3",
+          "requirement": "The rules of both authorities have a source",
+          "status": "partial",
+          "evidence": "A law and a summary were read, not the rules for import approvals and local content",
+          "acceptance": [],
+          "outstanding": "The rules of both authorities"
+        },
+        {
+          "id": "F-5.4",
+          "requirement": "A factory worked with it",
+          "status": "unverified",
+          "evidence": "Tested with invented data only",
+          "acceptance": [],
+          "outstanding": "A factory tries it"
+        }
+      ]
     },
     {
       "id": "F-6",
-      "requirement": "Phase 6, landed cost",
+      "name": "Trade qualification",
       "weight": 8,
-      "status": "pass",
-      "evidence": "Scenario 7; budget, estimate, quoted, committed and actual cost; division by container, order and a mix; reports: 32_landed.sql, 39_landed_ways.sql, browser test \"landed cost\"",
-      "outstanding": ""
+      "criteria": [
+        {
+          "id": "F-6.1",
+          "requirement": "Origin by agreement, version and day; qualified zones by quarter",
+          "status": "pass",
+          "evidence": "31_origin.sql; 33_qiz.sql",
+          "acceptance": [36, 40, 41],
+          "outstanding": ""
+        },
+        {
+          "id": "F-6.2",
+          "requirement": "All agreements have a confirmed source",
+          "status": "partial",
+          "evidence": "Agadir was not found; the African free trade area is not final",
+          "acceptance": [],
+          "outstanding": "The origin text of Agadir; the final rules and states of the African free trade area"
+        }
+      ]
     },
     {
       "id": "F-7",
-      "requirement": "Phase 7, joined-up view",
-      "weight": 8,
-      "status": "pass",
-      "evidence": "Overview with money and deadlines per organization; landed cost less the duty that came back; scenario 9; messages before a last day; lists and claims to print and to download",
-      "outstanding": ""
+      "name": "Financial recovery",
+      "weight": 7,
+      "criteria": [
+        {
+          "id": "F-7.1",
+          "requirement": "Duty back for exports and for refused goods, each by its own rules",
+          "status": "pass",
+          "evidence": "29_claims.sql; 46_home_use.sql",
+          "acceptance": [3, 4, 13, 17, 39],
+          "outstanding": ""
+        },
+        {
+          "id": "F-7.2",
+          "requirement": "Support: claimed, approved, received, recognised",
+          "status": "pass",
+          "evidence": "29_claims.sql; 54_acceptance.sql",
+          "acceptance": [37, 38],
+          "outstanding": ""
+        },
+        {
+          "id": "F-7.3",
+          "requirement": "The rates of the support programme come from its decision",
+          "status": "fail",
+          "evidence": "Newspapers disagree",
+          "acceptance": [],
+          "outstanding": "The decision of the Export Development Fund"
+        }
+      ]
     },
     {
       "id": "F-8",
-      "requirement": "Phase 8, checked as a whole",
-      "weight": 8,
-      "status": "pass",
-      "evidence": "All ten scenarios with invented data; 496 of 496 cases of the operations matrix; the owner of the app answered \"yes\" to all ten tasks of the page user on 24 December 2026"
+      "name": "Landed cost and financial integrity",
+      "weight": 10,
+      "criteria": [
+        {
+          "id": "F-8.1",
+          "requirement": "Costs are divided to the cent, unknown duty gives no final cost",
+          "status": "pass",
+          "evidence": "32_landed.sql; 46_home_use.sql",
+          "acceptance": [42, 43, 44, 45, 46, 47],
+          "outstanding": ""
+        },
+        {
+          "id": "F-8.2",
+          "requirement": "A settlement changes the cost beside the first one, and Finance decides how",
+          "status": "pass",
+          "evidence": "52_landed_adjustments.sql",
+          "acceptance": [82, 83, 84, 85, 86, 87],
+          "outstanding": ""
+        },
+        {
+          "id": "F-8.3",
+          "requirement": "An accountant has confirmed the treatment of the amounts",
+          "status": "unverified",
+          "evidence": "Nothing is preset: Finance of each organization chooses",
+          "acceptance": [],
+          "outstanding": "An accountant reads the choices"
+        }
+      ]
+    },
+    {
+      "id": "F-9",
+      "name": "Annual customs settlement",
+      "weight": 5,
+      "criteria": [
+        {
+          "id": "F-9.1",
+          "requirement": "Fiscal year, yearly report by import line, settlement, charge and VAT on it",
+          "status": "pass",
+          "evidence": "51_yearly_settlements.sql; 54_acceptance.sql",
+          "acceptance": [55, 56, 58, 62, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81],
+          "outstanding": ""
+        },
+        {
+          "id": "F-9.2",
+          "requirement": "The charge of 1.5 % is confirmed",
+          "status": "partial",
+          "evidence": "Customs Law 207 of 2020, articles 1 and 33, in texts of law firms",
+          "acceptance": [],
+          "outstanding": "Compare with the Official Gazette, also from which day it counts"
+        }
+      ]
+    },
+    {
+      "id": "F-10",
+      "name": "Contracts and tariffs",
+      "weight": 4,
+      "criteria": [
+        {
+          "id": "F-10.1",
+          "requirement": "Prices per consignment, container, weight and day become a cost",
+          "status": "pass",
+          "evidence": "39_landed_ways.sql; browser test \"free days and storage\"",
+          "acceptance": [44],
+          "outstanding": ""
+        }
+      ]
+    },
+    {
+      "id": "F-11",
+      "name": "Workflow and automation",
+      "weight": 4,
+      "criteria": [
+        {
+          "id": "F-11.1",
+          "requirement": "A second person approves every claim, figure, settlement and adjustment",
+          "status": "pass",
+          "evidence": "29_claims.sql; 48_industrial_control.sql; 51_yearly_settlements.sql; 52_landed_adjustments.sql",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "F-11.2",
+          "requirement": "Last days are told before they come, once",
+          "status": "pass",
+          "evidence": "37_last_days.sql",
+          "acceptance": [],
+          "outstanding": ""
+        }
+      ]
+    },
+    {
+      "id": "F-12",
+      "name": "Reporting and reconciliation",
+      "weight": 3,
+      "criteria": [
+        {
+          "id": "F-12.1",
+          "requirement": "Control tower, material trace, numbers by place, yearly and before-and-after reports",
+          "status": "pass",
+          "evidence": "53_trace_and_tower.sql; 47_places.sql; 52_landed_adjustments.sql",
+          "acceptance": [98],
+          "outstanding": ""
+        },
+        {
+          "id": "F-12.2",
+          "requirement": "No duplicate in stock, duty, claims, settlements, cost or books over all modules",
+          "status": "pass",
+          "evidence": "54_acceptance.sql",
+          "acceptance": [52, 100],
+          "outstanding": ""
+        }
+      ]
+    },
+    {
+      "id": "F-13",
+      "name": "User experience and integration",
+      "weight": 3,
+      "criteria": [
+        {
+          "id": "F-13.1",
+          "requirement": "Every page opens in 12 languages, two themes, by keyboard and on a phone",
+          "status": "pass",
+          "evidence": "npm run i18n:check; Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "F-13.2",
+          "requirement": "The books of an organization are connected",
+          "status": "unverified",
+          "evidence": "The number of the entry in the books is typed; no accounting program is connected",
+          "acceptance": [],
+          "outstanding": "The owner names the accounting program"
+        }
+      ]
     }
   ],
   "modules": {
-    "TAD": {
-      "name": "Temporary admission",
-      "purpose": "Goods for production enter under a guarantee, with the duty suspended until they are exported, destroyed or released.",
+    "FNL": {
+      "name": "Final importation",
+      "purpose": "Goods are bought in for the local market or for production: duty and VAT are paid for good. Only goods that were refused for good and left the country bring duty back.",
       "files": [
+        "src/features/customs/",
         "src/features/claims/",
-        "src/features/customs/components/custody/",
-        "supabase/migrations/20261223233000_guarantees_and_claims.sql"
+        "supabase/migrations/20261225060000_home_use_apart_from_drawback.sql"
       ],
       "objects": [
         "cst.declaration",
-        "cst.declaration_line",
-        "goods_services.lot",
-        "goods_services.custody_release",
-        "goods_services.lot_period_extension",
-        "goods_services.export_consumption",
-        "cst.guarantee",
-        "cst.guarantee_move",
-        "cst.last_day_notice"
+        "cst.declaration_tax",
+        "cst.quality_rejection",
+        "cst.rejection_settlement",
+        "cst.return_export",
+        "cst.return_departure",
+        "cst.claim"
       ],
       "criteria": [
         {
-          "id": "TAD-1",
+          "id": "FNL-1",
           "dimension": "db",
-          "requirement": "Imports, lots in custody, consumption, waste and extensions are kept with their import line",
-          "before": "pass",
+          "requirement": "Refused goods, their settlement with the supplier, their return and the proof that they left each have a row of their own",
           "status": "pass",
-          "evidence": "tests/db/process/18_rules.sql, 29_claims.sql",
+          "evidence": "46_home_use.sql",
+          "acceptance": [15],
           "outstanding": ""
         },
         {
-          "id": "TAD-2",
+          "id": "FNL-2",
           "dimension": "db",
-          "requirement": "Guarantees and every use, release, extension and reversal of them are kept, without deletes",
-          "before": "fail",
+          "requirement": "The regime of an import stays as it was when a part of it changes regime",
           "status": "pass",
-          "evidence": "29_claims.sql; test:tenant 0 problems",
+          "evidence": "46_home_use.sql; 50_obligations.sql \"60 kg stay in custody, and the first declaration is as it was\"",
+          "acceptance": [12],
           "outstanding": ""
         },
         {
-          "id": "TAD-3",
+          "id": "FNL-3",
           "dimension": "logic",
-          "requirement": "1,000 imported less 600, 250 and 50 approved waste leaves 100 in custody",
-          "before": "partial",
+          "requirement": "An import for home use never gives ordinary drawback",
           "status": "pass",
-          "evidence": "29_claims.sql \"V5.0 1\"",
+          "evidence": "46_home_use.sql; 54_acceptance.sql",
+          "acceptance": [2, 18, 51],
           "outstanding": ""
         },
         {
-          "id": "TAD-4",
+          "id": "FNL-4",
           "dimension": "logic",
-          "requirement": "An import declaration is taken into custody from the screen, in the unit of the goods",
-          "before": "fail",
+          "requirement": "A refund needs a final refusal, the permission, the return and the proof that the goods left",
           "status": "pass",
-          "evidence": "29_claims.sql \"custody\"",
+          "evidence": "46_home_use.sql",
+          "acceptance": [13, 14, 16],
           "outstanding": ""
         },
         {
-          "id": "TAD-5",
-          "dimension": "logic",
-          "requirement": "A guarantee is released only with the reference of customs, never by production or export",
-          "before": "fail",
+          "id": "FNL-5",
+          "dimension": "calc",
+          "requirement": "Duty and VAT are worked out from value and rate to the cent",
           "status": "pass",
-          "evidence": "29_claims.sql \"guarantees\"",
+          "evidence": "54_acceptance.sql",
+          "acceptance": [1, 45],
           "outstanding": ""
         },
         {
-          "id": "TAD-6",
+          "id": "FNL-6",
+          "dimension": "calc",
+          "requirement": "The refund is the share of the goods that were refused and left",
+          "status": "pass",
+          "evidence": "46_home_use.sql",
+          "acceptance": [13, 15],
+          "outstanding": ""
+        },
+        {
+          "id": "FNL-7",
           "dimension": "regulatory",
-          "requirement": "The period of 18 months and one more year has a source",
-          "before": "fail",
-          "status": "pass",
-          "evidence": "Customs Law 207 of 2020, article 33, in a translation; extra months only with the approval of customs: 43_answers.sql; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on)"
+          "requirement": "The refund for refused goods has a source",
+          "status": "partial",
+          "evidence": "Customs Law 207 of 2020, articles 37 and 62, read as Arabic text of a law firm: one year from the payment",
+          "acceptance": [],
+          "outstanding": "Confirm the source; read the conditions in the executive regulation"
         },
         {
-          "id": "TAD-7",
-          "dimension": "regulatory",
-          "requirement": "The yearly charge for machinery released temporarily (article 34) is worked out",
-          "before": "fail",
+          "id": "FNL-8",
+          "dimension": "finance",
+          "requirement": "The same goods are paid back once, and duty of a final import is not asked for a second time",
           "status": "pass",
-          "evidence": "Tab MACHINERY: charge per started month with the limit per year, payments, and how the machine left; rates kept in cst.machine_rule with their source: 42_machinery.sql, machinery.test.ts, browser test \"machinery released temporarily\"; the owner answered on 25 December 2026 that a year counts from the temporary release, as the app counts; article 34 is confirmed by the owner on 25 December 2026 (cst.reg_source.verified_on)"
-        },
-        {
-          "id": "TAD-8",
-          "dimension": "automation",
-          "requirement": "Last days of goods and guarantees are listed with the days left",
-          "before": "partial",
-          "status": "pass",
-          "evidence": "cst.fn_last_days and the daily job customs-last-days, 37_last_days.sql: \"the message names the paper, the day and what ends\", \"a day that moved is told again\", \"the messages of a day are sent once\"; DEADLINES with the days left and MESSAGE SENT; browser test \"last days\"",
+          "evidence": "46_home_use.sql; 54_acceptance.sql",
+          "acceptance": [17, 61],
           "outstanding": ""
         },
         {
-          "id": "TAD-9",
+          "id": "FNL-9",
+          "dimension": "flow",
+          "requirement": "From the refusal to the claim each step has its paper, and a second person approves the claim",
+          "status": "pass",
+          "evidence": "46_home_use.sql; 41_claim_papers.sql",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "FNL-10",
+          "dimension": "ux",
+          "requirement": "Works in the browser",
+          "status": "pass",
+          "evidence": "Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts \"guarantees and claims\"",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "FNL-11",
+          "dimension": "ux",
+          "requirement": "A person of an organization has worked with the pages of the programme V6.0",
+          "status": "unverified",
+          "evidence": "Tested with invented data only, in the browser tests",
+          "acceptance": [],
+          "outstanding": "The owner or a manager goes through the pages and says what is wrong"
+        },
+        {
+          "id": "FNL-12",
           "dimension": "reports",
-          "requirement": "Suspended duty, used guarantees and what no guarantee covers, per currency",
-          "before": "fail",
+          "requirement": "Duty back for refused goods is a line of its own, apart from drawback",
           "status": "pass",
-          "evidence": "public.fn_tad_report, 38_reports.sql: \"the report and the overview suspend the same\", \"before its use it covered nothing\"; tab REPORTS with PRINT and DOWNLOAD, browser test \"reports: temporary admission\"",
+          "evidence": "46_home_use.sql \"the claim is apart from drawback in the figures\"; 53_trace_and_tower.sql",
+          "acceptance": [],
           "outstanding": ""
         },
         {
-          "id": "TAD-10",
+          "id": "FNL-13",
           "dimension": "tests",
-          "requirement": "Rights, wrong input, repeats, cuts and people working at the same time",
-          "before": "partial",
+          "requirement": "Rights, wrong input, repeats, cuts and two people at once are tested for every operation",
           "status": "pass",
-          "evidence": "tests/db/process/matrix.txt",
+          "evidence": "tests/db/process/matrix.txt and coverage.txt; test:tenant and test:roles",
+          "acceptance": [],
           "outstanding": ""
         }
       ]
@@ -244,265 +630,304 @@
           "id": "DRW-1",
           "dimension": "db",
           "requirement": "Duty really paid is kept beside the estimate, with the customs receipt",
-          "before": "fail",
           "status": "pass",
           "evidence": "29_claims.sql \"duty paid\"",
+          "acceptance": [],
           "outstanding": ""
         },
         {
           "id": "DRW-2",
           "dimension": "db",
           "requirement": "Claims with lines and a history that is only added to",
-          "before": "fail",
           "status": "pass",
           "evidence": "29_claims.sql; test:tenant 0 problems",
+          "acceptance": [],
           "outstanding": ""
         },
         {
           "id": "DRW-3",
-          "dimension": "logic",
+          "dimension": "calc",
           "requirement": "Of 100,000 paid, 40,000 and 35,000 claimed leaves 25,000, and 30,000 more is refused",
-          "before": "fail",
           "status": "pass",
           "evidence": "29_claims.sql \"V5.0 2\"; tests/db/process/concurrent.sh for two people at the same time",
+          "acceptance": [],
           "outstanding": ""
         },
         {
           "id": "DRW-4",
           "dimension": "logic",
           "requirement": "Only goods used in an export that customs released prove a claim",
-          "before": "fail",
           "status": "pass",
           "evidence": "29_claims.sql \"claims\"",
+          "acceptance": [],
           "outstanding": ""
         },
         {
           "id": "DRW-5",
           "dimension": "logic",
           "requirement": "Foreign goods that are exported again unchanged (article 37)",
-          "before": "fail",
           "status": "pass",
           "evidence": "cst.return_export, cst.fn_returns, tab EXPORTED AGAIN; 40_returned.sql: \"300 of 1,000 released abroad give back 30,000 of 100,000\", \"the last day is one year after the payment, and is among the deadlines\", \"the same goods never count twice\"",
+          "acceptance": [],
           "outstanding": ""
         },
         {
           "id": "DRW-6",
           "dimension": "regulatory",
           "requirement": "The period of 18 months has a source",
-          "before": "fail",
           "status": "pass",
-          "evidence": "Customs Law 207 of 2020, article 36, in a translation; EG-DRW has 18 months and up to 12 more; extra months only with the decree of the Minister of Finance: 43_answers.sql; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on)"
+          "evidence": "Customs Law 207 of 2020, article 36, in a translation; EG-DRW has 18 months and up to 12 more; extra months only with the decree of the Minister of Finance: 43_answers.sql; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on)",
+          "acceptance": [],
+          "outstanding": ""
         },
         {
           "id": "DRW-7",
-          "dimension": "automation",
+          "dimension": "flow",
           "requirement": "Claim with approval by a second person, dispatch, decision, appeal, receipt, write-off and reversal",
-          "before": "fail",
           "status": "pass",
           "evidence": "29_claims.sql; browser test \"guarantees and claims\"",
+          "acceptance": [],
           "outstanding": ""
         },
         {
           "id": "DRW-8",
-          "dimension": "automation",
+          "dimension": "flow",
           "requirement": "The claim fills itself with every line that is proven",
-          "before": "fail",
           "status": "pass",
           "evidence": "CLAIM ALL THAT IS PROVEN fills every line in one currency; the claim is printed; browser test \"duty back: goods that left again unchanged are recorded, and one button claims all that is proven\"",
+          "acceptance": [],
           "outstanding": ""
         },
         {
           "id": "DRW-9",
           "dimension": "reports",
           "requirement": "Claimed, approved, refused, received and open amounts per currency",
-          "before": "fail",
           "status": "pass",
           "evidence": "tab REPORTS: totals per currency and every claim, with PRINT and DOWNLOAD; tests/unit/reports.test.ts \"adds up per kind and currency\"",
+          "acceptance": [],
           "outstanding": ""
         },
         {
           "id": "DRW-10",
           "dimension": "tests",
           "requirement": "Rights, wrong input, repeats, cuts and people working at the same time",
-          "before": "fail",
           "status": "pass",
           "evidence": "tests/db/process/matrix.txt",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "DRW-11",
+          "dimension": "calc",
+          "requirement": "600 of 1,000 kg exported give back 60,000 of 100,000",
+          "status": "pass",
+          "evidence": "54_acceptance.sql",
+          "acceptance": [3, 4],
+          "outstanding": ""
+        },
+        {
+          "id": "DRW-12",
+          "dimension": "finance",
+          "requirement": "VAT is not in the drawback, and never more is claimed than was paid and proven",
+          "status": "pass",
+          "evidence": "54_acceptance.sql; 29_claims.sql",
+          "acceptance": [39, 48, 63],
+          "outstanding": ""
+        },
+        {
+          "id": "DRW-13",
+          "dimension": "ux",
+          "requirement": "Works in the browser",
+          "status": "pass",
+          "evidence": "Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts \"duty back\"",
+          "acceptance": [],
           "outstanding": ""
         }
       ]
     },
-    "QIZ": {
-      "name": "Qualifying industrial zones",
-      "purpose": "Goods that enter the United States free of duty when enough of their value comes from the zone, Israel and the United States.",
-      "files": [
-        "src/features/claims/components/Sources.tsx",
-        "src/features/qiz/",
-        "supabase/migrations/20261224033000_qiz_periods.sql"
-      ],
-      "objects": [
-        "goods_services.origin_rule",
-        "goods_services.origin_scheme",
-        "cst.reg_source",
-        "cst.qiz_facility",
-        "cst.qiz_rule",
-        "cst.qiz_period",
-        "cst.qiz_entry",
-        "cst.last_day_notice"
-      ],
-      "criteria": [
-        {
-          "id": "QIZ-1",
-          "dimension": "db",
-          "requirement": "Factories, periods, shares per period and evidence are kept",
-          "before": "fail",
-          "status": "pass",
-          "evidence": "33_qiz.sql; test:tenant 0 problems",
-          "outstanding": ""
-        },
-        {
-          "id": "QIZ-2",
-          "dimension": "logic",
-          "requirement": "Shares above, at and below the limit, with missing or ended evidence",
-          "before": "fail",
-          "status": "pass",
-          "evidence": "33_qiz.sql \"V5.0 3\": 12 checks with invented rules",
-          "outstanding": ""
-        },
-        {
-          "id": "QIZ-3",
-          "dimension": "regulatory",
-          "requirement": "The shares have a source",
-          "before": "fail",
-          "status": "pass",
-          "evidence": "trade.gov/qiz-egypt: 35 %, 10.5 % and 11.7 %; the protocol of 2004 (Annex B): per company and calendar quarter, evidence within 15 days; the protocol is confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on); 10.5 % since 1 January 2008: answer of the owner on 25 December 2026, and AmCham Egypt, confirmed by the owner on the same day (cst.reg_source.verified_on)"
-        },
-        {
-          "id": "QIZ-4",
-          "dimension": "automation",
-          "requirement": "Warning before a period fails",
-          "before": "fail",
-          "status": "pass",
-          "evidence": "cst.fn_last_days and the daily job customs-last-days, 37_last_days.sql: \"the message names the paper, the day and what ends\", \"a day that moved is told again\", \"the messages of a day are sent once\"; an open period that would fail also shows how many days are left",
-          "outstanding": ""
-        },
-        {
-          "id": "QIZ-5",
-          "dimension": "reports",
-          "requirement": "Statement of one period",
-          "before": "fail",
-          "status": "pass",
-          "evidence": "CSV statement of a period with its rules and entries; tests/unit/qiz.test.ts",
-          "outstanding": ""
-        },
-        {
-          "id": "QIZ-6",
-          "dimension": "tests",
-          "requirement": "Scenario 3",
-          "before": "fail",
-          "status": "pass",
-          "evidence": "33_qiz.sql; browser test \"qualified zones\"",
-          "outstanding": ""
-        }
-      ]
-    },
-    "EDF": {
-      "name": "Export support",
-      "purpose": "A share of the export value that a support programme pays back.",
+    "TAD": {
+      "name": "Temporary admission",
+      "purpose": "Goods for production enter under a guarantee, with the duty suspended until they are exported, destroyed or released.",
       "files": [
         "src/features/claims/",
         "src/features/customs/components/custody/",
         "supabase/migrations/20261223233000_guarantees_and_claims.sql",
-        "supabase/migrations/20261224063000_programmes_and_licences.sql"
+        "src/features/obligations/",
+        "src/features/yearly/",
+        "src/features/settlements/",
+        "supabase/migrations/20261225123000_obligations_and_regime_moves.sql",
+        "supabase/migrations/20261225133000_fiscal_years_and_settlements.sql"
       ],
       "objects": [
-        "cst.claim",
-        "cst.claim_line",
-        "cst.claim_event",
+        "cst.declaration",
         "cst.declaration_line",
-        "cst.regime_pair",
-        "cst.support_programme",
-        "cst.support_rate"
+        "goods_services.lot",
+        "goods_services.custody_release",
+        "goods_services.lot_period_extension",
+        "goods_services.export_consumption",
+        "cst.guarantee",
+        "cst.guarantee_move",
+        "cst.last_day_notice",
+        "cst.obligation_move",
+        "cst.regime_move",
+        "cst.yearly_report",
+        "cst.yearly_line",
+        "cst.settlement",
+        "cst.settlement_amount",
+        "cst.charge_rule"
       ],
       "criteria": [
         {
-          "id": "EDF-1",
+          "id": "TAD-1",
           "dimension": "db",
-          "requirement": "Claims per programme with value, rate and amount per export line",
-          "before": "fail",
+          "requirement": "Imports, lots in custody, consumption, waste and extensions are kept with their import line",
+          "status": "pass",
+          "evidence": "tests/db/process/18_rules.sql, 29_claims.sql",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "TAD-2",
+          "dimension": "db",
+          "requirement": "Guarantees and every use, release, extension and reversal of them are kept, without deletes",
           "status": "pass",
           "evidence": "29_claims.sql; test:tenant 0 problems",
+          "acceptance": [],
           "outstanding": ""
         },
         {
-          "id": "EDF-2",
-          "dimension": "db",
-          "requirement": "Programmes with rates, ceilings and last days",
-          "before": "fail",
+          "id": "TAD-3",
+          "dimension": "calc",
+          "requirement": "1,000 imported less 600, 250 and 50 approved waste leaves 100 in custody",
           "status": "pass",
-          "evidence": "cst.support_programme and support_rate, 35_papers.sql; a claim takes only the rate of its HS code, exports of its days, and never more than the limit. The list starts empty",
+          "evidence": "29_claims.sql \"V5.0 1\"",
+          "acceptance": [],
           "outstanding": ""
         },
         {
-          "id": "EDF-3",
+          "id": "TAD-4",
           "dimension": "logic",
-          "requirement": "500,000 claimed, 450,000 approved, 300,000 received leaves 150,000 to receive and 50,000 undecided",
-          "before": "fail",
+          "requirement": "An import declaration is taken into custody from the screen, in the unit of the goods",
           "status": "pass",
-          "evidence": "29_claims.sql \"V5.0 4\"; tests/unit/claims.test.ts",
+          "evidence": "29_claims.sql \"custody\"",
+          "acceptance": [],
           "outstanding": ""
         },
         {
-          "id": "EDF-4",
+          "id": "TAD-5",
           "dimension": "logic",
-          "requirement": "The same export value is claimed once in a programme",
-          "before": "fail",
+          "requirement": "A guarantee is released only with the reference of customs, never by production or export",
           "status": "pass",
-          "evidence": "29_claims.sql \"claims\"",
+          "evidence": "29_claims.sql \"guarantees\"",
+          "acceptance": [],
           "outstanding": ""
         },
         {
-          "id": "EDF-5",
-          "dimension": "logic",
-          "requirement": "Exports of free zones are left out",
-          "before": "fail",
-          "status": "pass",
-          "evidence": "35_papers.sql: a programme that leaves out zones refuses the export, whichever comes first; browser test \"support programmes\"",
-          "outstanding": ""
-        },
-        {
-          "id": "EDF-6",
+          "id": "TAD-6",
           "dimension": "regulatory",
-          "requirement": "Rates, ceilings and conditions have a source",
-          "before": "fail",
-          "status": "fail",
-          "evidence": "Newspapers name figures and disagree about free zones; a law firm names 40 % added value for the earlier programme",
-          "outstanding": "Decision of the Export Development Fund with rates, limits and last days"
-        },
-        {
-          "id": "EDF-7",
-          "dimension": "automation",
-          "requirement": "Claim with approval, dispatch, decision, appeal, receipt and reversal",
-          "before": "fail",
+          "requirement": "The period of 18 months and one more year has a source",
           "status": "pass",
-          "evidence": "29_claims.sql; browser test \"guarantees and claims\"",
+          "evidence": "Customs Law 207 of 2020, article 33, in a translation; extra months only with the approval of customs: 43_answers.sql; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on)",
+          "acceptance": [],
           "outstanding": ""
         },
         {
-          "id": "EDF-8",
+          "id": "TAD-7",
+          "dimension": "calc",
+          "requirement": "The yearly charge for machinery released temporarily (article 34) is worked out",
+          "status": "pass",
+          "evidence": "Tab MACHINERY: charge per started month with the limit per year, payments, and how the machine left; rates kept in cst.machine_rule with their source: 42_machinery.sql, machinery.test.ts, browser test \"machinery released temporarily\"; the owner answered on 25 December 2026 that a year counts from the temporary release, as the app counts; article 34 is confirmed by the owner on 25 December 2026 (cst.reg_source.verified_on)",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "TAD-8",
+          "dimension": "flow",
+          "requirement": "Last days of goods and guarantees are listed with the days left",
+          "status": "pass",
+          "evidence": "cst.fn_last_days and the daily job customs-last-days, 37_last_days.sql: \"the message names the paper, the day and what ends\", \"a day that moved is told again\", \"the messages of a day are sent once\"; DEADLINES with the days left and MESSAGE SENT; browser test \"last days\"",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "TAD-9",
           "dimension": "reports",
-          "requirement": "Claimed, approved, refused, received and open amounts per currency",
-          "before": "fail",
+          "requirement": "Suspended duty, used guarantees and what no guarantee covers, per currency",
           "status": "pass",
-          "evidence": "29_claims.sql \"money\"; the overview; DOWNLOAD of all claims, of one claim and of the guarantees, tests/unit/papers.test.ts",
+          "evidence": "public.fn_tad_report, 38_reports.sql: \"the report and the overview suspend the same\", \"before its use it covered nothing\"; tab REPORTS with PRINT and DOWNLOAD, browser test \"reports: temporary admission\"",
+          "acceptance": [],
           "outstanding": ""
         },
         {
-          "id": "EDF-9",
+          "id": "TAD-10",
           "dimension": "tests",
           "requirement": "Rights, wrong input, repeats, cuts and people working at the same time",
-          "before": "fail",
           "status": "pass",
           "evidence": "tests/db/process/matrix.txt",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "TAD-11",
+          "dimension": "logic",
+          "requirement": "A regime change keeps the first declaration, and a part released for the local market gets its own",
+          "status": "pass",
+          "evidence": "50_obligations.sql; 54_acceptance.sql",
+          "acceptance": [12],
+          "outstanding": ""
+        },
+        {
+          "id": "TAD-12",
+          "dimension": "calc",
+          "requirement": "What was used over the accepted figures becomes duty of the import line, and the charge counts its months",
+          "status": "pass",
+          "evidence": "51_yearly_settlements.sql; 54_acceptance.sql",
+          "acceptance": [55, 62, 69, 70, 71, 74],
+          "outstanding": ""
+        },
+        {
+          "id": "TAD-13",
+          "dimension": "regulatory",
+          "requirement": "The charge of 1.5 % a month has a source",
+          "status": "partial",
+          "evidence": "Customs Law 207 of 2020, articles 1 and 33, in two texts of law firms",
+          "acceptance": [],
+          "outstanding": "Compare with the Official Gazette, also from which day it counts"
+        },
+        {
+          "id": "TAD-14",
+          "dimension": "finance",
+          "requirement": "Suspended duty is an obligation: nothing of it comes back, and a guarantee covers it",
+          "status": "pass",
+          "evidence": "54_acceptance.sql",
+          "acceptance": [5, 6, 7],
+          "outstanding": ""
+        },
+        {
+          "id": "TAD-15",
+          "dimension": "ux",
+          "requirement": "Works in the browser",
+          "status": "pass",
+          "evidence": "Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts \"guarantees and claims\", \"customs obligations\"",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "TAD-16",
+          "dimension": "ux",
+          "requirement": "A person of an organization has worked with the pages of the programme V6.0",
+          "status": "unverified",
+          "evidence": "Tested with invented data only, in the browser tests",
+          "acceptance": [],
+          "outstanding": "The owner or a manager goes through the pages and says what is wrong"
+        },
+        {
+          "id": "TAD-17",
+          "dimension": "reports",
+          "requirement": "The yearly report shows each import line with what was used, accepted and is due",
+          "status": "pass",
+          "evidence": "51_yearly_settlements.sql",
+          "acceptance": [],
           "outstanding": ""
         }
       ]
@@ -539,88 +964,117 @@
           "id": "FZN-1",
           "dimension": "db",
           "requirement": "Receipts, use and balances are kept with their import line",
-          "before": "pass",
           "status": "pass",
           "evidence": "29_claims.sql \"V5.0 5\"",
+          "acceptance": [],
           "outstanding": ""
         },
         {
           "id": "FZN-2",
           "dimension": "db",
           "requirement": "Stock counts and approved differences per period",
-          "before": "fail",
           "status": "pass",
           "evidence": "cst.custody_period and cst.custody_count, 30_zones.sql: \"close a period\", \"a difference needs its reason\"",
+          "acceptance": [],
           "outstanding": ""
         },
         {
           "id": "FZN-3",
-          "dimension": "logic",
+          "dimension": "calc",
           "requirement": "1,000 and 500 received less 800 used leaves 700",
-          "before": "partial",
           "status": "pass",
           "evidence": "29_claims.sql \"V5.0 5\"",
+          "acceptance": [],
           "outstanding": ""
         },
         {
           "id": "FZN-4",
-          "dimension": "logic",
+          "dimension": "calc",
           "requirement": "Duty on foreign parts when the product is sold in Egypt",
-          "before": "fail",
           "status": "pass",
-          "evidence": "Investment Law 72 of 2017, article 40, as a valuation rule: foreign parts, without operating cost, never more than on the product; 30_zones.sql works out the same basis for the economic zone; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on)"
+          "evidence": "Investment Law 72 of 2017, article 40, as a valuation rule: foreign parts, without operating cost, never more than on the product; 30_zones.sql works out the same basis for the economic zone; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on)",
+          "acceptance": [],
+          "outstanding": ""
         },
         {
           "id": "FZN-5",
           "dimension": "regulatory",
           "requirement": "The rules of Investment Law 72 of 2017 have a source",
-          "before": "fail",
           "status": "pass",
-          "evidence": "Article 40 in the text of the investment authority; page of customs on shortages and movements in free zones; a shortage is accepted only with a report of the Industrial Control Authority or for goods that evaporate: 43_answers.sql; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on)"
+          "evidence": "Article 40 in the text of the investment authority; page of customs on shortages and movements in free zones; a shortage is accepted only with a report of the Industrial Control Authority or for goods that evaporate: 43_answers.sql; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on)",
+          "acceptance": [],
+          "outstanding": ""
         },
         {
           "id": "FZN-6",
-          "dimension": "automation",
+          "dimension": "flow",
           "requirement": "Warning when goods stay too long",
-          "before": "partial",
           "status": "pass",
           "evidence": "cst.fn_last_days and the daily job customs-last-days, 37_last_days.sql: \"the message names the paper, the day and what ends\", \"a day that moved is told again\", \"the messages of a day are sent once\"; the last day of every lot in custody, and of the licence",
+          "acceptance": [],
           "outstanding": ""
         },
         {
           "id": "FZN-7",
           "dimension": "reports",
           "requirement": "Reconciliation of a period",
-          "before": "fail",
           "status": "pass",
           "evidence": "PERIODS on /customs/zones with DOWNLOAD: opening, received, used, released, destroyed, book, counted, difference, reason",
+          "acceptance": [],
           "outstanding": ""
         },
         {
           "id": "FZN-8",
           "dimension": "tests",
           "requirement": "Balance and rights",
-          "before": "partial",
           "status": "pass",
           "evidence": "29_claims.sql, 30_zones.sql, browser test \"free and economic zones\"",
+          "acceptance": [],
           "outstanding": ""
         },
         {
           "id": "FZN-9",
           "dimension": "db",
           "requirement": "Licence, approved activity, goods and supervising office of the zone",
-          "before": "fail",
           "status": "pass",
           "evidence": "cst.zone_licence and zone_licence_goods, 35_papers.sql; tab LICENCES names goods that no licence covers, its last day is in DEADLINES; browser test \"free and economic zones\"",
+          "acceptance": [],
           "outstanding": ""
         },
         {
           "id": "FZN-10",
           "dimension": "logic",
           "requirement": "Work in progress, finished goods, scrap and local material have a balance of their own",
-          "before": "fail",
           "status": "pass",
           "evidence": "cst.zone_order and zone_move, 36_production.sql: \"store, work, products and waste add up to the book of customs\", \"local material has a balance of its own\"; tab PRODUCTION on /customs/zones; browser test \"free and economic zones\"",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "FZN-11",
+          "dimension": "finance",
+          "requirement": "Duty of a sale from the zone and its other taxes stay apart",
+          "status": "pass",
+          "evidence": "30_zones.sql \"zone taxes\"",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "FZN-12",
+          "dimension": "ux",
+          "requirement": "Works in the browser",
+          "status": "pass",
+          "evidence": "Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts \"free and economic zones\"",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "FZN-13",
+          "dimension": "flow",
+          "requirement": "An export of a zone asks its questions before it leaves",
+          "status": "pass",
+          "evidence": "53_trace_and_tower.sql",
+          "acceptance": [],
           "outstanding": ""
         }
       ]
@@ -635,7 +1089,9 @@
         "supabase/migrations/20261223233000_guarantees_and_claims.sql",
         "supabase/migrations/20261224003000_zone_custody.sql",
         "supabase/migrations/20261224063000_programmes_and_licences.sql",
-        "supabase/migrations/20261224083000_zone_production.sql"
+        "supabase/migrations/20261224083000_zone_production.sql",
+        "src/features/yearly/",
+        "src/features/settlements/"
       ],
       "objects": [
         "goods_services.lot",
@@ -650,212 +1106,638 @@
         "cst.zone_licence_goods",
         "cst.zone_order",
         "cst.zone_move",
-        "cst.last_day_notice"
+        "cst.last_day_notice",
+        "cst.yearly_line",
+        "cst.settlement"
       ],
       "criteria": [
         {
           "id": "EZN-1",
           "dimension": "db",
           "requirement": "Receipts, use and balances are kept with their import line",
-          "before": "pass",
           "status": "pass",
           "evidence": "Same tables as the free zone",
+          "acceptance": [],
           "outstanding": ""
         },
         {
           "id": "EZN-2",
           "dimension": "db",
           "requirement": "Certificate of the foreign parts of a product",
-          "before": "fail",
           "status": "pass",
           "evidence": "cst.component_certificate and component_line; the value and the rate of a foreign part come from its import line, 30_zones.sql",
+          "acceptance": [],
           "outstanding": ""
         },
         {
           "id": "EZN-3",
-          "dimension": "logic",
+          "dimension": "calc",
           "requirement": "Values are kept apart and a set rule chooses the basis",
-          "before": "fail",
           "status": "pass",
           "evidence": "30_zones.sql \"V5.0 6\": three rules give three values for customs, an unknown value gives none",
+          "acceptance": [],
           "outstanding": ""
         },
         {
           "id": "EZN-4",
           "dimension": "regulatory",
           "requirement": "Basis, ceiling and day of the rate have a source",
-          "before": "fail",
           "status": "pass",
-          "evidence": "Law 83 of 2002, executive regulation, articles 20 and 21, on sczone.eg; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on)"
+          "evidence": "Law 83 of 2002, executive regulation, articles 20 and 21, on sczone.eg; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on)",
+          "acceptance": [],
+          "outstanding": ""
         },
         {
           "id": "EZN-5",
           "dimension": "regulatory",
           "requirement": "The insurance policy for moved goods has a source and can be kept as a guarantee",
-          "before": "fail",
           "status": "pass",
-          "evidence": "Article 25; guarantee of the kind INSURANCE; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on)"
+          "evidence": "Article 25; guarantee of the kind INSURANCE; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on)",
+          "acceptance": [],
+          "outstanding": ""
         },
         {
           "id": "EZN-6",
-          "dimension": "automation",
+          "dimension": "flow",
           "requirement": "Warning when goods stay too long",
-          "before": "partial",
           "status": "pass",
           "evidence": "cst.fn_last_days and the daily job customs-last-days, 37_last_days.sql: \"the message names the paper, the day and what ends\", \"a day that moved is told again\", \"the messages of a day are sent once\"; the last day of every lot in custody, and of the licence",
+          "acceptance": [],
           "outstanding": ""
         },
         {
           "id": "EZN-7",
           "dimension": "reports",
           "requirement": "Reconciliation of a period",
-          "before": "fail",
           "status": "pass",
           "evidence": "PERIODS on /customs/zones, the same as the free zone",
+          "acceptance": [],
           "outstanding": ""
         },
         {
           "id": "EZN-8",
           "dimension": "tests",
           "requirement": "Scenario 6",
-          "before": "fail",
           "status": "pass",
           "evidence": "30_zones.sql \"V5.0 6\", browser test \"free and economic zones\"",
+          "acceptance": [],
           "outstanding": ""
         },
         {
           "id": "EZN-9",
           "dimension": "db",
           "requirement": "Licence, approved activity, goods and supervising office of the zone",
-          "before": "fail",
           "status": "pass",
           "evidence": "Same register as the free zone",
+          "acceptance": [],
           "outstanding": ""
         },
         {
           "id": "EZN-10",
           "dimension": "logic",
           "requirement": "Work in progress, finished goods, scrap and local material have a balance of their own",
-          "before": "fail",
           "status": "pass",
           "evidence": "cst.zone_order and zone_move, 36_production.sql: \"store, work, products and waste add up to the book of customs\", \"local material has a balance of its own\"; tab PRODUCTION on /customs/zones; browser test \"free and economic zones\"",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "EZN-11",
+          "dimension": "calc",
+          "requirement": "A difference of the year from a zone runs from the import line to the charge",
+          "status": "pass",
+          "evidence": "54_acceptance.sql",
+          "acceptance": [73, 99],
+          "outstanding": ""
+        },
+        {
+          "id": "EZN-12",
+          "dimension": "regulatory",
+          "requirement": "Counts and shortages in economic zones have a source",
+          "status": "partial",
+          "evidence": "A page of the Customs Authority was read",
+          "acceptance": [],
+          "outstanding": "A person confirms the source"
+        },
+        {
+          "id": "EZN-13",
+          "dimension": "finance",
+          "requirement": "Values of materials, work and cost stay apart, and duty is never above that on the product",
+          "status": "pass",
+          "evidence": "30_zones.sql \"V5.0 6\"",
+          "acceptance": [9],
+          "outstanding": ""
+        },
+        {
+          "id": "EZN-14",
+          "dimension": "ux",
+          "requirement": "Works in the browser",
+          "status": "pass",
+          "evidence": "Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts \"free and economic zones\"",
+          "acceptance": [],
           "outstanding": ""
         }
       ]
     },
-    "LCM": {
-      "name": "Landed cost",
-      "purpose": "All cost of bringing goods in, divided over the goods.",
+    "TMP": {
+      "name": "Temporary import",
+      "purpose": "Machines and equipment come in for a time. The duty is suspended, a share of it is paid for each month, and the machine leaves or is released for good.",
       "files": [
-        "src/features/landed/",
-        "supabase/migrations/20261224023000_landed_cost.sql",
-        "tests/db/process/32_landed.sql"
+        "src/features/obligations/",
+        "src/features/claims/",
+        "supabase/migrations/20261224183000_machinery_charge.sql",
+        "supabase/migrations/20261225123000_obligations_and_regime_moves.sql",
+        "supabase/migrations/20261225133500_machine_currency_and_release_credit.sql"
       ],
       "objects": [
-        "goods_services.landed_charge",
-        "goods_services.landed_run",
-        "goods_services.landed_allocation",
-        "goods_services.charge_type",
-        "ops.consignment_unit",
-        "cst.declaration_tax"
+        "cst.machine_stay",
+        "cst.machine_rule",
+        "cst.machine_payment",
+        "cst.machine_extension",
+        "cst.regime_move",
+        "cst.guarantee"
       ],
       "criteria": [
         {
-          "id": "LCM-1",
+          "id": "TMP-1",
           "dimension": "db",
-          "requirement": "Charges, runs and divided amounts are kept",
-          "before": "pass",
+          "requirement": "Serial number, permit, last day, extensions and payments of each machine are kept",
           "status": "pass",
-          "evidence": "test:tenant 0 problems; a cost is taken back with an opposite line, both stay",
+          "evidence": "50_obligations.sql \"serial number, permit and last day are kept\"",
+          "acceptance": [],
           "outstanding": ""
         },
         {
-          "id": "LCM-2",
+          "id": "TMP-2",
           "dimension": "logic",
-          "requirement": "A cost of 100,000 divided 60, 30 and 10 % over the goods",
-          "before": "unverified",
+          "requirement": "A temporary import is no material: it does not go into stock",
           "status": "pass",
-          "evidence": "32_landed.sql \"7: freight of 100,000\"; the cents of an uneven division go to one lot",
+          "evidence": "50_obligations.sql",
+          "acceptance": [],
           "outstanding": ""
         },
         {
-          "id": "LCM-3",
+          "id": "TMP-3",
           "dimension": "logic",
-          "requirement": "Container days: 100 a day, 5 free days, back on day 8 and 12 makes 1,000",
-          "before": "partial",
+          "requirement": "A machine released for good gets a declaration of its own, and what was paid can be a credit",
           "status": "pass",
-          "evidence": "32_landed.sql \"7: two containers\"; a container that is not back takes no day of another; MY MAP uses the same count",
+          "evidence": "50_obligations.sql",
+          "acceptance": [],
           "outstanding": ""
         },
         {
-          "id": "LCM-4",
+          "id": "TMP-4",
+          "dimension": "calc",
+          "requirement": "A share for each started month with a limit for the year, also over a leap day",
+          "status": "pass",
+          "evidence": "42_machinery.sql; 54_acceptance.sql",
+          "acceptance": [10],
+          "outstanding": ""
+        },
+        {
+          "id": "TMP-5",
           "dimension": "regulatory",
-          "requirement": "Duty is taken from the declaration and never counted twice with a refund",
-          "before": "fail",
+          "requirement": "The yearly charge has a source that a person confirmed",
           "status": "pass",
-          "evidence": "32_landed.sql \"7: a duty that came back\", \"7: suspended duty\"; a missing duty leaves the total empty; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on)"
-        },
-        {
-          "id": "LCM-5",
-          "dimension": "automation",
-          "requirement": "A new charge divides itself",
-          "before": "unverified",
-          "status": "pass",
-          "evidence": "32_landed.sql \"save a cost\", \"the actual cost takes the place of the estimate\"; browser test \"landed cost\"",
+          "evidence": "Customs Law 207 of 2020, article 34, on the page of the Customs Authority; confirmed on 25 December 2026",
+          "acceptance": [],
           "outstanding": ""
         },
         {
-          "id": "LCM-6",
+          "id": "TMP-6",
+          "dimension": "finance",
+          "requirement": "Paid charges, the credit and the suspended duty stay apart, and a credit taken back does not count",
+          "status": "pass",
+          "evidence": "50_obligations.sql",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "TMP-7",
+          "dimension": "flow",
+          "requirement": "The last day of the permit, of an extension and of the guarantee is told before it comes",
+          "status": "pass",
+          "evidence": "50_obligations.sql \"the last day is told like every other\"; 37_last_days.sql",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "TMP-8",
+          "dimension": "ux",
+          "requirement": "Works in the browser",
+          "status": "pass",
+          "evidence": "Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts \"machinery released temporarily\"",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "TMP-9",
+          "dimension": "ux",
+          "requirement": "A person of an organization has worked with the pages of the programme V6.0",
+          "status": "unverified",
+          "evidence": "Tested with invented data only, in the browser tests",
+          "acceptance": [],
+          "outstanding": "The owner or a manager goes through the pages and says what is wrong"
+        },
+        {
+          "id": "TMP-10",
           "dimension": "reports",
-          "requirement": "Landed cost per unit with its parts",
-          "before": "fail",
+          "requirement": "What each machine cost so far, what was paid and what is open",
           "status": "pass",
-          "evidence": "Page LANDED COST with a CSV file; browser test \"landed cost\"",
+          "evidence": "42_machinery.sql; src/features/claims",
+          "acceptance": [],
           "outstanding": ""
         },
         {
-          "id": "LCM-7",
+          "id": "TMP-11",
           "dimension": "tests",
-          "requirement": "Scenario 7",
-          "before": "fail",
+          "requirement": "Rights, wrong input, repeats, cuts and two people at once are tested for every operation",
           "status": "pass",
-          "evidence": "32_landed.sql; browser test \"landed cost\"; tests/unit/landed.test.ts",
+          "evidence": "tests/db/process/matrix.txt and coverage.txt; test:tenant and test:roles",
+          "acceptance": [],
           "outstanding": ""
-        },
+        }
+      ]
+    },
+    "IDA": {
+      "name": "Industrial development",
+      "purpose": "The licence, the registered capacity, the need for imported materials and parts, the approvals of the authority, and the local content of a product.",
+      "files": ["src/features/development/", "supabase/migrations/20261225113000_industrial_development_authority.sql"],
+      "objects": [
+        "cst.ida_licence",
+        "cst.ida_product",
+        "cst.ida_capacity",
+        "cst.ida_need",
+        "cst.ida_need_line",
+        "cst.ida_take",
+        "cst.ida_take_move",
+        "cst.ida_content",
+        "cst.ida_content_line",
+        "cst.ida_event"
+      ],
+      "criteria": [
         {
-          "id": "LCM-8",
-          "dimension": "logic",
-          "requirement": "Division by container, TEU, order or a mix, and one invoice over several consignments",
-          "before": "fail",
-          "status": "pass",
-          "evidence": "39_landed_ways.sql: containers, TEU, orders and a mix of 60 and 40 %; one invoice over two consignments, taken back as a whole; tests/unit/customsPages.test.ts",
-          "outstanding": ""
-        },
-        {
-          "id": "LCM-9",
+          "id": "IDA-1",
           "dimension": "db",
-          "requirement": "Budgeted, quoted, committed and accrued cost beside estimate and actual",
-          "before": "fail",
+          "requirement": "Licence, register, products, capacity, need, submission, approval and use are records of their own with their document",
           "status": "pass",
-          "evidence": "39_landed_ways.sql: budget, quote, estimate, ordered, owed and actual; only the most certain one counts, and the budget stays visible",
+          "evidence": "49_industrial_development.sql",
+          "acceptance": [],
           "outstanding": ""
         },
         {
-          "id": "LCM-10",
-          "dimension": "automation",
-          "requirement": "Prices come from the contracts for freight, clearance and storage",
-          "before": "fail",
+          "id": "IDA-2",
+          "dimension": "logic",
+          "requirement": "Need, submission and approval keep their own quantities, and an acknowledgement is no approval",
           "status": "pass",
-          "evidence": "39_landed_ways.sql: prices of a contract per consignment, container, TEU, kg, cubic metre, percent and container day; container days become a cost that corrects itself when a container is saved; browser test \"landed cost\"",
+          "evidence": "49_industrial_development.sql",
+          "acceptance": [],
           "outstanding": ""
         },
         {
-          "id": "LCM-11",
+          "id": "IDA-3",
+          "dimension": "logic",
+          "requirement": "An approval is used once from the order to customs, and never twice for one import",
+          "status": "pass",
+          "evidence": "49_industrial_development.sql; 54_acceptance.sql",
+          "acceptance": [21, 22, 23],
+          "outstanding": ""
+        },
+        {
+          "id": "IDA-4",
+          "dimension": "logic",
+          "requirement": "Goods made abroad and bought here are not local",
+          "status": "pass",
+          "evidence": "49_industrial_development.sql",
+          "acceptance": [34],
+          "outstanding": ""
+        },
+        {
+          "id": "IDA-5",
+          "dimension": "calc",
+          "requirement": "Capacity in use, material need through all levels, and what is free of an approval",
+          "status": "pass",
+          "evidence": "49_industrial_development.sql; 54_acceptance.sql",
+          "acceptance": [19, 20, 21],
+          "outstanding": ""
+        },
+        {
+          "id": "IDA-6",
+          "dimension": "calc",
+          "requirement": "Local content in three ways; worked out, declared and certified stay apart",
+          "status": "pass",
+          "evidence": "49_industrial_development.sql; 54_acceptance.sql",
+          "acceptance": [33, 35],
+          "outstanding": ""
+        },
+        {
+          "id": "IDA-7",
+          "dimension": "regulatory",
+          "requirement": "Licence and industrial register have a source",
+          "status": "partial",
+          "evidence": "Law 15 of 2017, in a summary by a law firm without article numbers",
+          "acceptance": [],
+          "outstanding": "Read the law and its executive regulation, and confirm them"
+        },
+        {
+          "id": "IDA-8",
+          "dimension": "regulatory",
+          "requirement": "Approvals for imported materials and parts, and the way local content is worked out, have a source",
+          "status": "fail",
+          "evidence": "No official text was found; the three ways to work out local content are described, none is named as the one of the authority",
+          "acceptance": [],
+          "outstanding": "The rules of the Industrial Development Authority on import approvals and on local content"
+        },
+        {
+          "id": "IDA-9",
+          "dimension": "finance",
+          "requirement": "Value and quantity of an approval both limit its use",
+          "status": "pass",
+          "evidence": "49_industrial_development.sql \"more value than the approval holds\"",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "IDA-10",
+          "dimension": "flow",
+          "requirement": "A second person approves, the document is needed, and the last days are told",
+          "status": "pass",
+          "evidence": "49_industrial_development.sql",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "IDA-11",
+          "dimension": "ux",
+          "requirement": "Works in the browser",
+          "status": "pass",
+          "evidence": "Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts \"industrial development\"",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "IDA-12",
+          "dimension": "ux",
+          "requirement": "A person of an organization has worked with the pages of the programme V6.0",
+          "status": "unverified",
+          "evidence": "Tested with invented data only, in the browser tests",
+          "acceptance": [],
+          "outstanding": "The owner or a manager goes through the pages and says what is wrong"
+        },
+        {
+          "id": "IDA-13",
           "dimension": "reports",
-          "requirement": "Landed cost by supplier, origin, destination, Incoterm, kg, cubic metre, container and TEU",
-          "before": "fail",
+          "requirement": "What is free, reserved, on its way and used of each approval",
           "status": "pass",
-          "evidence": "public.fn_lcm_report, tab REPORTS with print and file; tests/unit/landedReport.test.ts; browser test \"landed cost\"",
+          "evidence": "49_industrial_development.sql \"1,000 less 250 used less 150 on their way leaves 600\"",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "IDA-14",
+          "dimension": "tests",
+          "requirement": "Rights, wrong input, repeats, cuts and two people at once are tested for every operation",
+          "status": "pass",
+          "evidence": "tests/db/process/matrix.txt and coverage.txt; test:tenant and test:roles",
+          "acceptance": [],
+          "outstanding": ""
+        }
+      ]
+    },
+    "ICA": {
+      "name": "Industrial control",
+      "purpose": "How much material a product may use: what the organization expects, what it submitted, what the authority accepted, and what was really used.",
+      "files": ["src/features/industrial/", "supabase/migrations/20261225104500_industrial_control_authority.sql"],
+      "objects": [
+        "cst.norm",
+        "cst.norm_line",
+        "cst.loss_kind",
+        "cst.loss_treatment",
+        "cst.paper",
+        "cst.bom_use",
+        "cst.making_order",
+        "cst.making_move",
+        "cst.norm_dispute",
+        "cst.norm_dispute_event"
+      ],
+      "criteria": [
+        {
+          "id": "ICA-1",
+          "dimension": "db",
+          "requirement": "Four layers of figures: own, submitted, accepted and actual; none writes over another",
+          "status": "pass",
+          "evidence": "48_industrial_control.sql; 54_acceptance.sql",
+          "acceptance": [53, 54],
+          "outstanding": ""
+        },
+        {
+          "id": "ICA-2",
+          "dimension": "db",
+          "requirement": "Each version has its days, and a factory can have figures of its own",
+          "status": "pass",
+          "evidence": "48_industrial_control.sql; 54_acceptance.sql",
+          "acceptance": [31, 32, 58],
+          "outstanding": ""
+        },
+        {
+          "id": "ICA-3",
+          "dimension": "logic",
+          "requirement": "Figures count as accepted only with the number and the document of the authority",
+          "status": "pass",
+          "evidence": "48_industrial_control.sql",
+          "acceptance": [59],
+          "outstanding": ""
+        },
+        {
+          "id": "ICA-4",
+          "dimension": "logic",
+          "requirement": "Kinds of loss are compared one by one, also when the total is the same",
+          "status": "pass",
+          "evidence": "54_acceptance.sql",
+          "acceptance": [57],
+          "outstanding": ""
+        },
+        {
+          "id": "ICA-5",
+          "dimension": "calc",
+          "requirement": "Loss on the net or the gross quantity, yields of several stages",
+          "status": "pass",
+          "evidence": "48_industrial_control.sql",
+          "acceptance": [24, 25, 29],
+          "outstanding": ""
+        },
+        {
+          "id": "ICA-6",
+          "dimension": "calc",
+          "requirement": "Mass balance: what came in is product, scrap, waste, loss, or named as not explained",
+          "status": "pass",
+          "evidence": "54_acceptance.sql",
+          "acceptance": [27, 28, 30],
+          "outstanding": ""
+        },
+        {
+          "id": "ICA-7",
+          "dimension": "regulatory",
+          "requirement": "That an authority sets the shares of waste has a source",
+          "status": "partial",
+          "evidence": "Customs Law 207 of 2020, articles 33 and 36, read as Arabic text of a law firm",
+          "acceptance": [],
+          "outstanding": "Confirm the source; read the decision that names the authority and its procedure"
+        },
+        {
+          "id": "ICA-8",
+          "dimension": "finance",
+          "requirement": "What is over the accepted quantity is counted once, and no product pays for another",
+          "status": "pass",
+          "evidence": "54_acceptance.sql",
+          "acceptance": [26, 56, 60, 68],
+          "outstanding": ""
+        },
+        {
+          "id": "ICA-9",
+          "dimension": "flow",
+          "requirement": "Submission, answer, difference and its discussion are steps with a day, a person and a paper",
+          "status": "pass",
+          "evidence": "48_industrial_control.sql",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "ICA-10",
+          "dimension": "ux",
+          "requirement": "Works in the browser",
+          "status": "pass",
+          "evidence": "Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts \"industrial control\"",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "ICA-11",
+          "dimension": "ux",
+          "requirement": "A person of an organization has worked with the pages of the programme V6.0",
+          "status": "unverified",
+          "evidence": "Tested with invented data only, in the browser tests",
+          "acceptance": [],
+          "outstanding": "The owner or a manager goes through the pages and says what is wrong"
+        },
+        {
+          "id": "ICA-12",
+          "dimension": "reports",
+          "requirement": "Own, accepted and real use side by side for a period",
+          "status": "pass",
+          "evidence": "48_industrial_control.sql; 54_acceptance.sql",
+          "acceptance": [54],
+          "outstanding": ""
+        },
+        {
+          "id": "ICA-13",
+          "dimension": "tests",
+          "requirement": "Rights, wrong input, repeats, cuts and two people at once are tested for every operation",
+          "status": "pass",
+          "evidence": "tests/db/process/matrix.txt and coverage.txt; test:tenant and test:roles",
+          "acceptance": [],
+          "outstanding": ""
+        }
+      ]
+    },
+    "QIZ": {
+      "name": "Qualifying industrial zones",
+      "purpose": "Goods that enter the United States free of duty when enough of their value comes from the zone, Israel and the United States.",
+      "files": [
+        "src/features/claims/components/Sources.tsx",
+        "src/features/qiz/",
+        "supabase/migrations/20261224033000_qiz_periods.sql"
+      ],
+      "objects": [
+        "goods_services.origin_rule",
+        "goods_services.origin_scheme",
+        "cst.reg_source",
+        "cst.qiz_facility",
+        "cst.qiz_rule",
+        "cst.qiz_period",
+        "cst.qiz_entry",
+        "cst.last_day_notice"
+      ],
+      "criteria": [
+        {
+          "id": "QIZ-1",
+          "dimension": "db",
+          "requirement": "Factories, periods, shares per period and evidence are kept",
+          "status": "pass",
+          "evidence": "33_qiz.sql; test:tenant 0 problems",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "QIZ-2",
+          "dimension": "calc",
+          "requirement": "Shares above, at and below the limit, with missing or ended evidence",
+          "status": "pass",
+          "evidence": "33_qiz.sql \"V5.0 3\": 12 checks with invented rules",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "QIZ-3",
+          "dimension": "regulatory",
+          "requirement": "The shares have a source",
+          "status": "pass",
+          "evidence": "trade.gov/qiz-egypt: 35 %, 10.5 % and 11.7 %; the protocol of 2004 (Annex B): per company and calendar quarter, evidence within 15 days; the protocol is confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on); 10.5 % since 1 January 2008: answer of the owner on 25 December 2026, and AmCham Egypt, confirmed by the owner on the same day (cst.reg_source.verified_on)",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "QIZ-4",
+          "dimension": "flow",
+          "requirement": "Warning before a period fails",
+          "status": "pass",
+          "evidence": "cst.fn_last_days and the daily job customs-last-days, 37_last_days.sql: \"the message names the paper, the day and what ends\", \"a day that moved is told again\", \"the messages of a day are sent once\"; an open period that would fail also shows how many days are left",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "QIZ-5",
+          "dimension": "reports",
+          "requirement": "Statement of one period",
+          "status": "pass",
+          "evidence": "CSV statement of a period with its rules and entries; tests/unit/qiz.test.ts",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "QIZ-6",
+          "dimension": "tests",
+          "requirement": "Scenario 3",
+          "status": "pass",
+          "evidence": "33_qiz.sql; browser test \"qualified zones\"",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "QIZ-7",
+          "dimension": "logic",
+          "requirement": "The same export can carry its support, its zone entry and its origin, each by its own rules",
+          "status": "pass",
+          "evidence": "54_acceptance.sql",
+          "acceptance": [51],
+          "outstanding": ""
+        },
+        {
+          "id": "QIZ-8",
+          "dimension": "finance",
+          "requirement": "An invoice counts once in a period",
+          "status": "pass",
+          "evidence": "33_qiz.sql; tests/db/process/concurrent.sh \"the same invoice counts once in a period\"",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "QIZ-9",
+          "dimension": "ux",
+          "requirement": "Works in the browser",
+          "status": "pass",
+          "evidence": "Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts \"qualified zones\"",
+          "acceptance": [],
           "outstanding": ""
         }
       ]
@@ -866,7 +1748,9 @@
       "files": [
         "src/features/customs/components/custody/",
         "src/features/origin/",
-        "src/features/claims/components/Pairs.tsx"
+        "src/features/claims/components/Pairs.tsx",
+        "supabase/migrations/20261225010000_origin_rules_by_version.sql",
+        "supabase/migrations/20261225153000_trace_tower_and_origin.sql"
       ],
       "objects": [
         "goods_services.origin_scheme",
@@ -883,72 +1767,435 @@
           "id": "COO-1",
           "dimension": "db",
           "requirement": "Agreements, rules and decisions are kept",
-          "before": "pass",
           "status": "pass",
           "evidence": "test:tenant 0 problems",
+          "acceptance": [],
           "outstanding": ""
         },
         {
           "id": "COO-2",
           "dimension": "db",
           "requirement": "Register of certificates with number, dates, issuer and state",
-          "before": "fail",
           "status": "pass",
           "evidence": "cst.origin_proof and origin_proof_line, 20261224013000_origin_proofs.sql; tests/db/process/31_origin.sql",
+          "acceptance": [],
           "outstanding": ""
         },
         {
           "id": "COO-3",
-          "dimension": "logic",
+          "dimension": "calc",
           "requirement": "The origin check works out the content per agreement",
-          "before": "unverified",
           "status": "pass",
           "evidence": "tests/db/process/31_origin.sql: content, limit, just above the limit, provisional rule, unknown origin, with invented rules",
+          "acceptance": [],
           "outstanding": ""
         },
         {
           "id": "COO-4",
           "dimension": "logic",
           "requirement": "One product under several agreements",
-          "before": "unverified",
           "status": "pass",
           "evidence": "public.fn_coo_compare; tests/db/process/31_origin.sql, 8: the same goods meet one agreement and fail another",
+          "acceptance": [],
           "outstanding": ""
         },
         {
           "id": "COO-5",
           "dimension": "regulatory",
           "requirement": "Every rule of an agreement has a source",
-          "before": "fail",
           "status": "partial",
           "evidence": "Nine agreements with one source each in cst.reg_source (goods_services.origin_scheme.source_id), shown in COMPARE AGREEMENTS; 31_origin.sql \"a rule from a source that nobody confirmed gives a condition\"; tolerances per agreement, version of the protocol, HS code and day, kept by a portal admin in AGREEMENT RULES: 31_origin.sql \"14 % foreign fabric fails under the original rules, 8 %\", \"where both versions hold, the revised one, 15 %, is enough\"; the EU, EFTA and Türkiye sources are confirmed by the owner on 25 December 2026",
+          "acceptance": [],
           "outstanding": "The rules of origin of Agadir were not read: its source is not confirmed"
         },
         {
           "id": "COO-6",
-          "dimension": "automation",
+          "dimension": "flow",
           "requirement": "Warning before a certificate ends",
-          "before": "fail",
           "status": "pass",
           "evidence": "cst.fn_last_days and the daily job customs-last-days, 37_last_days.sql: \"the message names the paper, the day and what ends\", \"a day that moved is told again\", \"the messages of a day are sent once\"; PROOF OF ORIGIN also names the proofs that end within 30 days",
+          "acceptance": [],
           "outstanding": ""
         },
         {
           "id": "COO-7",
           "dimension": "reports",
           "requirement": "Page of one check with its reasons",
-          "before": "partial",
           "status": "pass",
           "evidence": "COMPARE AGREEMENTS with PRINT and DOWNLOAD: the goods, every agreement, each rule with its result or why it cannot be worked out; browser test of PROOF OF ORIGIN",
+          "acceptance": [],
           "outstanding": ""
         },
         {
           "id": "COO-8",
           "dimension": "tests",
           "requirement": "Scenario 8",
-          "before": "fail",
           "status": "pass",
           "evidence": "tests/db/process/31_origin.sql, 8; browser test \"proof of origin\"",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "COO-9",
+          "dimension": "logic",
+          "requirement": "Rules have versions with their days: the tolerance follows agreement, version, HS code and export day",
+          "status": "pass",
+          "evidence": "31_origin.sql \"versions\"",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "COO-10",
+          "dimension": "finance",
+          "requirement": "The same goods are proven once in an agreement",
+          "status": "pass",
+          "evidence": "31_origin.sql; tests/db/process/concurrent.sh \"the same exported goods get one proof of origin\"",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "COO-11",
+          "dimension": "regulatory",
+          "requirement": "The rules of the African free trade area have a source",
+          "status": "partial",
+          "evidence": "Annex 2 and Appendix IV on the pages of the African Union; the list of states and chapter 61 were not final",
+          "acceptance": [],
+          "outstanding": "The list of State Parties and the final rules of chapter 61"
+        },
+        {
+          "id": "COO-12",
+          "dimension": "ux",
+          "requirement": "Works in the browser",
+          "status": "pass",
+          "evidence": "Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts \"proof of origin\"",
+          "acceptance": [],
+          "outstanding": ""
+        }
+      ]
+    },
+    "EDF": {
+      "name": "Export support",
+      "purpose": "A share of the export value that a support programme pays back.",
+      "files": [
+        "src/features/claims/",
+        "src/features/customs/components/custody/",
+        "supabase/migrations/20261223233000_guarantees_and_claims.sql",
+        "supabase/migrations/20261224063000_programmes_and_licences.sql",
+        "supabase/migrations/20261225163000_support_additions.sql"
+      ],
+      "objects": [
+        "cst.claim",
+        "cst.claim_line",
+        "cst.claim_event",
+        "cst.declaration_line",
+        "cst.regime_pair",
+        "cst.support_programme",
+        "cst.support_rate"
+      ],
+      "criteria": [
+        {
+          "id": "EDF-1",
+          "dimension": "db",
+          "requirement": "Claims per programme with value, rate and amount per export line",
+          "status": "pass",
+          "evidence": "29_claims.sql; test:tenant 0 problems",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "EDF-2",
+          "dimension": "db",
+          "requirement": "Programmes with rates, ceilings and last days",
+          "status": "pass",
+          "evidence": "cst.support_programme and support_rate, 35_papers.sql; a claim takes only the rate of its HS code, exports of its days, and never more than the limit. The list starts empty",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "EDF-3",
+          "dimension": "calc",
+          "requirement": "500,000 claimed, 450,000 approved, 300,000 received leaves 150,000 to receive and 50,000 undecided",
+          "status": "pass",
+          "evidence": "29_claims.sql \"V5.0 4\"; tests/unit/claims.test.ts",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "EDF-4",
+          "dimension": "logic",
+          "requirement": "The same export value is claimed once in a programme",
+          "status": "pass",
+          "evidence": "29_claims.sql \"claims\"",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "EDF-5",
+          "dimension": "logic",
+          "requirement": "Exports of free zones are left out",
+          "status": "pass",
+          "evidence": "35_papers.sql: a programme that leaves out zones refuses the export, whichever comes first; browser test \"support programmes\"",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "EDF-6",
+          "dimension": "regulatory",
+          "requirement": "Rates, ceilings and conditions have a source",
+          "status": "fail",
+          "evidence": "Newspapers name figures and disagree about free zones; a law firm names 40 % added value for the earlier programme",
+          "acceptance": [],
+          "outstanding": "Decision of the Export Development Fund with rates, limits and last days"
+        },
+        {
+          "id": "EDF-7",
+          "dimension": "flow",
+          "requirement": "Claim with approval, dispatch, decision, appeal, receipt and reversal",
+          "status": "pass",
+          "evidence": "29_claims.sql; browser test \"guarantees and claims\"",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "EDF-8",
+          "dimension": "reports",
+          "requirement": "Claimed, approved, refused, received and open amounts per currency",
+          "status": "pass",
+          "evidence": "29_claims.sql \"money\"; the overview; DOWNLOAD of all claims, of one claim and of the guarantees, tests/unit/papers.test.ts",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "EDF-9",
+          "dimension": "tests",
+          "requirement": "Rights, wrong input, repeats, cuts and people working at the same time",
+          "status": "pass",
+          "evidence": "tests/db/process/matrix.txt",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "EDF-10",
+          "dimension": "calc",
+          "requirement": "Value times rate with what the programme adds and takes off: 530,000",
+          "status": "pass",
+          "evidence": "54_acceptance.sql; src/features/claims/lib/claims.ts",
+          "acceptance": [37],
+          "outstanding": ""
+        },
+        {
+          "id": "EDF-11",
+          "dimension": "finance",
+          "requirement": "Claimed, approved, refused, recognised by Finance, received and open are six amounts",
+          "status": "pass",
+          "evidence": "53_trace_and_tower.sql \"support\"; 29_claims.sql",
+          "acceptance": [38],
+          "outstanding": ""
+        },
+        {
+          "id": "EDF-12",
+          "dimension": "ux",
+          "requirement": "Works in the browser",
+          "status": "pass",
+          "evidence": "Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts \"support programmes\"",
+          "acceptance": [],
+          "outstanding": ""
+        }
+      ]
+    },
+    "LCM": {
+      "name": "Landed cost",
+      "purpose": "All cost of bringing goods in, divided over the goods.",
+      "files": [
+        "src/features/landed/",
+        "supabase/migrations/20261224023000_landed_cost.sql",
+        "tests/db/process/32_landed.sql",
+        "src/features/adjustments/",
+        "supabase/migrations/20261225143000_landed_cost_adjustments.sql"
+      ],
+      "objects": [
+        "goods_services.landed_charge",
+        "goods_services.landed_run",
+        "goods_services.landed_allocation",
+        "goods_services.charge_type",
+        "ops.consignment_unit",
+        "cst.declaration_tax",
+        "cst.cost_adjustment",
+        "cst.cost_adjustment_part",
+        "cst.cost_adjustment_lot",
+        "cst.cost_adjustment_event",
+        "cst.obligation_treatment"
+      ],
+      "criteria": [
+        {
+          "id": "LCM-1",
+          "dimension": "db",
+          "requirement": "Charges, runs and divided amounts are kept",
+          "status": "pass",
+          "evidence": "test:tenant 0 problems; a cost is taken back with an opposite line, both stay",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "LCM-2",
+          "dimension": "calc",
+          "requirement": "A cost of 100,000 divided 60, 30 and 10 % over the goods",
+          "status": "pass",
+          "evidence": "32_landed.sql \"7: freight of 100,000\"; the cents of an uneven division go to one lot",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "LCM-3",
+          "dimension": "calc",
+          "requirement": "Container days: 100 a day, 5 free days, back on day 8 and 12 makes 1,000",
+          "status": "pass",
+          "evidence": "32_landed.sql \"7: two containers\"; a container that is not back takes no day of another; MY MAP uses the same count",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "LCM-4",
+          "dimension": "regulatory",
+          "requirement": "Duty is taken from the declaration and never counted twice with a refund",
+          "status": "pass",
+          "evidence": "32_landed.sql \"7: a duty that came back\", \"7: suspended duty\"; a missing duty leaves the total empty; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on)",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "LCM-5",
+          "dimension": "flow",
+          "requirement": "A new charge divides itself",
+          "status": "pass",
+          "evidence": "32_landed.sql \"save a cost\", \"the actual cost takes the place of the estimate\"; browser test \"landed cost\"",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "LCM-6",
+          "dimension": "reports",
+          "requirement": "Landed cost per unit with its parts",
+          "status": "pass",
+          "evidence": "Page LANDED COST with a CSV file; browser test \"landed cost\"",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "LCM-7",
+          "dimension": "tests",
+          "requirement": "Scenario 7",
+          "status": "pass",
+          "evidence": "32_landed.sql; browser test \"landed cost\"; tests/unit/landed.test.ts",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "LCM-8",
+          "dimension": "calc",
+          "requirement": "Division by container, TEU, order or a mix, and one invoice over several consignments",
+          "status": "pass",
+          "evidence": "39_landed_ways.sql: containers, TEU, orders and a mix of 60 and 40 %; one invoice over two consignments, taken back as a whole; tests/unit/customsPages.test.ts",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "LCM-9",
+          "dimension": "db",
+          "requirement": "Budgeted, quoted, committed and accrued cost beside estimate and actual",
+          "status": "pass",
+          "evidence": "39_landed_ways.sql: budget, quote, estimate, ordered, owed and actual; only the most certain one counts, and the budget stays visible",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "LCM-10",
+          "dimension": "flow",
+          "requirement": "Prices come from the contracts for freight, clearance and storage",
+          "status": "pass",
+          "evidence": "39_landed_ways.sql: prices of a contract per consignment, container, TEU, kg, cubic metre, percent and container day; container days become a cost that corrects itself when a container is saved; browser test \"landed cost\"",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "LCM-11",
+          "dimension": "reports",
+          "requirement": "Landed cost by supplier, origin, destination, Incoterm, kg, cubic metre, container and TEU",
+          "status": "pass",
+          "evidence": "public.fn_lcm_report, tab REPORTS with print and file; tests/unit/landedReport.test.ts; browser test \"landed cost\"",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "LCM-12",
+          "dimension": "logic",
+          "requirement": "An adjustment after a settlement keeps the first cost and stands beside it",
+          "status": "pass",
+          "evidence": "52_landed_adjustments.sql",
+          "acceptance": [47, 83],
+          "outstanding": ""
+        },
+        {
+          "id": "LCM-13",
+          "dimension": "calc",
+          "requirement": "1,000,000 becomes 1,100,000, and 120,520 paid is divided without losing a cent",
+          "status": "pass",
+          "evidence": "52_landed_adjustments.sql",
+          "acceptance": [82, 83, 84, 85],
+          "outstanding": ""
+        },
+        {
+          "id": "LCM-14",
+          "dimension": "finance",
+          "requirement": "Finance chooses the treatment, a second person approves, the entry in the books belongs to one adjustment",
+          "status": "pass",
+          "evidence": "52_landed_adjustments.sql; 54_acceptance.sql",
+          "acceptance": [86, 87, 99],
+          "outstanding": ""
+        },
+        {
+          "id": "LCM-15",
+          "dimension": "finance",
+          "requirement": "A cost with unknown duty is not final",
+          "status": "pass",
+          "evidence": "46_home_use.sql; 32_landed.sql",
+          "acceptance": [42, 46],
+          "outstanding": ""
+        },
+        {
+          "id": "LCM-16",
+          "dimension": "flow",
+          "requirement": "Finance is told, and counts as informed only by its own person or a letter",
+          "status": "pass",
+          "evidence": "52_landed_adjustments.sql",
+          "acceptance": [86],
+          "outstanding": ""
+        },
+        {
+          "id": "LCM-17",
+          "dimension": "ux",
+          "requirement": "Works in the browser",
+          "status": "pass",
+          "evidence": "Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts \"landed cost\", \"a landed cost adjustment\"",
+          "acceptance": [],
+          "outstanding": ""
+        },
+        {
+          "id": "LCM-18",
+          "dimension": "ux",
+          "requirement": "A person of an organization has worked with the pages of the programme V6.0",
+          "status": "unverified",
+          "evidence": "Tested with invented data only, in the browser tests",
+          "acceptance": [],
+          "outstanding": "The owner or a manager goes through the pages and says what is wrong"
+        },
+        {
+          "id": "LCM-19",
+          "dimension": "reports",
+          "requirement": "Before and after for each import line",
+          "status": "pass",
+          "evidence": "52_landed_adjustments.sql; tests/unit/adjustmentsPage.test.ts",
+          "acceptance": [83],
           "outstanding": ""
         }
       ]
