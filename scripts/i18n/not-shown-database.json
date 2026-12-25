@@ -128,5 +128,27 @@
       "ASSESSMENT",
       "COMPONENTS"
     ]
+  },
+  "shown with a name of their own on the page CUSTOMS OBLIGATIONS": {
+    "texts": [
+      "ADDITIONAL DUTY",
+      "COST OF GOODS",
+      "DEFERRAL",
+      "DEPENDS",
+      "DISCHARGE",
+      "DISPUTE",
+      "DISPUTE END",
+      "EXEMPTION",
+      "INCREASE",
+      "MEMO",
+      "MONTHLY CHARGE",
+      "OTHER DUTY",
+      "OTHER TAX",
+      "PAYMENT",
+      "REDUCTION",
+      "REGIME MOVE",
+      "TEMP IMPORT",
+      "VAT ON MONTHLY CHARGE"
+    ]
   }
 }

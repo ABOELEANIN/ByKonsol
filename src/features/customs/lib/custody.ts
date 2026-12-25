@@ -247,6 +247,7 @@ export const regimeLabel = (v?: string | null) => REGIMES.find(r => r.value === 
 export const DECL_REGIME: Record<string, string> = {
   HOME_USE: 'DUTY PAID',
   TEMP_ADMISSION: 'TEMPORARY ADMISSION',
+  TEMP_IMPORT: 'TEMPORARY IMPORT',
   FREE_ZONE: 'FREE ZONE',
   DRAWBACK: 'DRAWBACK',
   QIZ: 'QIZ',

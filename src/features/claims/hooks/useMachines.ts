@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import type { Values } from '@/features/customs/fields'
 import { createClient } from '@/infra/supabase/client'
 import { recordOf } from '@/shared/lib/answers'
 import { errMsg } from '@/shared/ui/kit'
@@ -14,6 +15,7 @@ export function useMachines(flash: (msg: string, ok?: boolean) => void) {
   const [busy, setBusy] = useState(false)
   const machine = useWindow<MachineForm>()
   const charge = useWindow<ChargeForm>()
+  const longer = useWindow<Values>()
   const load = useCallback(async () => {
     const { data: answer, error } = await data.machinesHome(db)
     setWhy(error ? errMsg(error) : '')
@@ -30,11 +32,13 @@ export function useMachines(flash: (msg: string, ok?: boolean) => void) {
     return !error
   }
   return {
-    ...{ home, why, load, busy, machine, charge },
+    ...{ home, why, load, busy, machine, charge, longer },
     save: (f: MachineForm) => machine.save(() => change(() => data.saveMachine(db, f), 'Saved')),
     remove: (id: string, note: string) => change(() => data.removeMachine(db, id, note), 'Taken out'),
     pay: ({ machine: m, ...rest }: ChargeForm) =>
       charge.save(() => change(() => data.saveCharge(db, { ...rest, machine_id: m.id }), 'Saved')),
+    saveLonger: (p: Values) => longer.save(() => change(() => data.saveLongerStay(db, p), 'Saved')),
+    undoLonger: (id: number, note: string) => change(() => data.undoLongerStay(db, id, note), 'Taken back'),
     undoPayment: (id: number, note: string) => change(() => data.undoCharge(db, id, note), 'Taken back'),
   }
 }

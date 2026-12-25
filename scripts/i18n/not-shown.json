@@ -301,5 +301,8 @@
       "ROLL",
       "PALLET"
     ]
+  },
+  "names of the tabs and choices of CUSTOMS OBLIGATIONS in the program; the screen shows their label": {
+    "texts": ["OWED", "RELEASES", "COVER", "PAYMENT"]
   }
 }

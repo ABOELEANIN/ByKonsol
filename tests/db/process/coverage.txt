@@ -18,6 +18,7 @@ exported again | 95 | ^(public\.fn_rcv_return(s|_save|_undo)|cst\.fn_return(s|_r
 extra months | 95 | ^(public\.fn_rcv_extension(s|_save|_undo)|cst\.fn_(extendable|shortage_save))$
 claim papers | 95 | ^public\.fn_rcv_file_(save|remove)$
 zone taxes | 95 | ^cst\.fn_certificate_taxes(_put)?$
-machinery | 95 | ^(public\.fn_tad_(machine\w*|payment_\w+)|cst\.fn_machine(s|_share))$
+machinery | 95 | ^(public\.fn_tad_(machine\w*|payment_\w+|extension_\w+)|cst\.fn_machine(s|_share|_until|_tenant))$
 industrial control | 95 | ^(public\.fn_(ica_\w+|cst_paper_(save|remove))|cst\.fn_(norm_\w+|stage_yield|made|made_moves|mass_rows|making_left|scrap_left|papers|ica_tenant|disputes_open))$
 industrial development | 95 | ^(public\.fn_ida_\w+|cst\.fn_(ida_\w+|name_of))$
+obligations | 95 | ^(public\.fn_(obl|rgm)_\w+|cst\.fn_(obligations|obligation_cover|line_settled|releasable|regime_move_ready))$

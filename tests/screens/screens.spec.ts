@@ -26,6 +26,7 @@ const SCREENS: Record<string, string[]> = {
       '/customs',
       '/customs/custody',
       '/customs/claims',
+      '/customs/obligations',
       '/customs/zones',
       '/customs/ica',
       '/customs/ida',
@@ -5916,6 +5917,100 @@ test.describe('customs with a second person', () => {
     await expect(row).toContainText('E-7')
     await row.getByRole('button', { name: 'OPEN', exact: true }).click()
     await expect(main.locator('tr', { hasText: 'R-5' }).last()).toContainText('20.00')
+  })
+
+  test('customs obligations: a payment counts after a second person, and a machine is released for the local market', async ({
+    page,
+  }) => {
+    const main = page.getByRole('main')
+    const form = page.getByRole('dialog')
+    const field = (name: string) => form.getByLabel(new RegExp(`^${name}\\s*\\*?$`))
+    const save = () => form.getByRole('button', { name: 'SAVE', exact: true }).click()
+    const tab = (name: string) => main.getByRole('button', { name, exact: true }).first().click()
+    const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10)
+    const no = `O${Date.now() % 1000000}`
+    const icd = (number: string, regime: string, description: string) => ({
+      ...{ ...PLACES, decl_type: 'ICD', regime, declaration_no: number, acid_no: '1234567890123456789' },
+      ...{ country_code: 'EG', currency: 'EGP', fx_rate: 1, status: 'RELEASED' },
+      ...{ released_at: daysAgo(5), lodged_at: daysAgo(6) },
+      lines: [{ hs_code: '110100', description, quantity: 1, uom: 'KG', customs_value: 9000 }],
+    })
+    screenSql(`insert into public.modules (code, name, direction, scope, family)
+      select 'TMP', 'Temporary import', 'INBOUND', 'FOREIGN', 'COMPLIANCE' where not exists (select 1 from public.modules where code::text = 'TMP')`)
+    screenSql(`select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false)
+      from public.users where username = 'manager';
+    select public.fn_module_save('CST', true), public.fn_module_save('TMP', true),
+      public.fn_cst_declaration_save('${JSON.stringify(icd(`${no}A`, 'TEMP_IMPORT', 'Press'))}'),
+      public.fn_cst_declaration_save('${JSON.stringify(icd(`${no}B`, 'HOME_USE', 'Press stays'))}')`)
+    screenSql(`with l as (select l.id, l.tenant_id, d.regime from cst.declaration_line l join cst.declaration d on d.id = l.declaration_id where d.declaration_no in ('${no}A', '${no}B'))
+      insert into cst.declaration_tax (line_id, tenant_id, tax_type, base, amount, is_estimate, paid_amount)
+        select id, tenant_id, k, 9000, 1000, false, case regime when 'HOME_USE' then 900 end from l, unnest('{DUTY,VAT}'::text[]) k
+      on conflict (line_id, tax_type) do update set amount = 1000, is_estimate = false, paid_amount = excluded.paid_amount;
+    update cst.compliance_setting set two_people = true where true;
+    insert into cst.machine_stay (tenant_id, declaration_line_id, name, kind)
+      select l.tenant_id, l.id, 'Press ${no}', 'GENERAL' from cst.declaration_line l join cst.declaration d on d.id = l.declaration_id where d.declaration_no = '${no}A'`)
+    await signIn(page, 'manager')
+    await page.goto('/customs/obligations')
+
+    // 1,000 duty and 1,000 VAT, 900 of each paid. The rest of the duty is paid: it counts once somebody else approved it
+    const line = main.locator('tr', { hasText: `${no}B / 1` }).first()
+    await expect(line).toContainText('200.00')
+    await line.getByRole('button', { name: 'OPEN', exact: true }).click()
+    await main.locator('tr', { hasText: 'Customs duty' }).last().getByRole('button', { name: 'WRITE DOWN' }).click()
+    await field('AMOUNT').fill('100')
+    await save()
+    await expect(page.getByText('Enter the number of the receipt or the decision')).toBeVisible()
+    await field('RECEIPT OR DECISION').fill(`REC-${no}`)
+    await save()
+    await expect(form).toHaveCount(0)
+    await expect(line).toContainText('200.00')
+    await tab('CHANGES')
+    const change = main.locator('tr', { hasText: `REC-${no}` })
+    await change.getByRole('button', { name: 'APPROVE' }).click()
+    await expect(page.getByText('Another person than the one who prepared it has to approve it')).toBeVisible()
+    // a colleague approves it: a row of the ledger is never changed by hand
+    addPerson('second_checker', 'logistics_director', 'manager')
+    screenSql(`select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false)
+      from public.users where username = 'second_checker';
+    select public.fn_obl_move_step(jsonb_build_object('action', 'APPROVE', 'id', id)) from cst.obligation_move where reference = 'REC-${no}'`)
+    await page.reload()
+    await tab('CHANGES')
+    await expect(change.getByRole('button', { name: 'REVERSE' })).toBeVisible()
+    await tab('WHAT IS OWED')
+    await expect(line).toContainText('100.00')
+
+    // the machine stays for good: approval with its paper, then the new declaration with its duty and a credit
+    await tab('RELEASES FOR THE LOCAL MARKET')
+    await main.getByRole('button', { name: '+ NEW RELEASE' }).click()
+    await field('NUMBER OF THIS RELEASE').fill(no)
+    await field('LOT OR MACHINE').selectOption({ label: `Press ${no} · ${no}A` })
+    await expect(form.getByLabel(/^QUANTITY/)).toHaveCount(0)
+    await field('NUMBER OF THE APPROVAL').fill('A-1')
+    await field('DAY OF THE APPROVAL').fill(daysAgo(4))
+    await field('NEW DECLARATION FOR HOME USE').selectOption({ label: `${no}B / 1 · Press stays · 1 KG · RELEASED` })
+    await field('DUTY PAID BEFORE THAT COUNTS').fill('20')
+    await field('WHAT THIS CREDIT STANDS ON').fill('Law')
+    await save()
+    await expect(form).toHaveCount(0)
+    screenSql(`insert into cst.paper (tenant_id, about, about_id, kind, file_name, storage_path)
+      select tenant_id, 'REGIME_MOVE', id, 'DECISION', 'paper.pdf', tenant_id || '/papers/' || id || '/paper.pdf' from cst.regime_move where move_no = '${no}';
+    update cst.regime_move set prepared_by = null where move_no = '${no}'`)
+    await page.reload()
+    await tab('RELEASES FOR THE LOCAL MARKET')
+    await main.locator('tr', { hasText: no }).first().getByRole('button', { name: 'SHOW' }).click()
+    await form.getByRole('button', { name: 'APPROVE' }).click()
+    await form.getByRole('button', { name: 'RELEASE THE GOODS' }).click()
+    await expect(page.getByText('The duty is 1000.00: 900.00 paid and 20.00 credit do not cover it')).toBeVisible()
+    await form.getByRole('button', { name: 'CHANGE', exact: true }).click()
+    await field('DUTY PAID BEFORE THAT COUNTS').fill('100')
+    await save()
+    await expect(form).toHaveCount(0)
+    await main.locator('tr', { hasText: no }).first().getByRole('button', { name: 'SHOW' }).click()
+    await form.getByRole('button', { name: 'RELEASE THE GOODS' }).click()
+    await expect(form.getByRole('button', { name: 'REVERSE' })).toBeVisible()
+    expect(screenSql(`select left_how || ' ' || left_ref from cst.machine_stay where name = 'Press ${no}'`)).toBe(
+      `FINAL_RELEASE ${no}B`,
+    )
   })
 
   test('duty back: goods that left again unchanged are recorded, and one button claims all that is proven', async ({

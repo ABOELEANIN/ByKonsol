@@ -24,11 +24,16 @@ export type Guarantee = {
   guarantee_no: string
   kind: string
   issuer: string | null
+  /** In whose favour it is given */
+  beneficiary: string | null
   scheme: string
   currency: string
   amount: number
   issued_on: string
   expires_on: string | null
+  renew_on: string | null
+  /** What the bank takes for it, in its own currency */
+  charges: number | null
   last_day: string | null
   note: string | null
   used: number
@@ -189,7 +194,19 @@ export const GUARANTEE_KINDS: Opt[] = [
 ]
 /** A guarantee in the boxes of its window */
 export type GuaranteeForm = Record<
-  'id' | 'guarantee_no' | 'kind' | 'issuer' | 'scheme' | 'currency' | 'amount' | 'issued_on' | 'expires_on' | 'note',
+  | 'id'
+  | 'guarantee_no'
+  | 'kind'
+  | 'issuer'
+  | 'beneficiary'
+  | 'scheme'
+  | 'currency'
+  | 'amount'
+  | 'issued_on'
+  | 'expires_on'
+  | 'renew_on'
+  | 'charges'
+  | 'note',
   string
 >
 export const newGuarantee: GuaranteeForm = {
@@ -197,11 +214,14 @@ export const newGuarantee: GuaranteeForm = {
   guarantee_no: '',
   kind: 'BANK',
   issuer: '',
+  beneficiary: '',
   scheme: 'ANY',
   currency: 'EGP',
   amount: '',
   issued_on: '',
   expires_on: '',
+  renew_on: '',
+  charges: '',
   note: '',
 }
 export const guaranteeForm = (g: Guarantee) =>
@@ -210,6 +230,7 @@ export const guaranteeForm = (g: Guarantee) =>
 export const SCHEMES: Opt[] = [
   { value: 'ANY', label: 'Any regime' },
   { value: 'TAD', label: 'Temporary admission' },
+  { value: 'TMP', label: 'Temporary import' },
   { value: 'DRW', label: 'Drawback' },
   { value: 'FZN', label: 'Free zone' },
   { value: 'EZN', label: 'Economic zone' },
@@ -253,6 +274,9 @@ export const DEADLINES: Opt[] = [
   { value: 'IDA_FOLLOW_UP', label: 'Industrial licence: look again' },
   { value: 'IDA_ANSWER', label: 'Answer to the industrial authority is due' },
   { value: 'IDA_APPROVAL', label: 'Import approval ends' },
+  { value: 'MACHINE', label: 'Machine has to leave' },
+  { value: 'DEFERRAL', label: 'Deferred charge is due' },
+  { value: 'RENEWAL', label: 'Renew the guarantee' },
   { value: 'SOURCE', label: 'Check the legal source' },
 ]
 export const MODULES: Opt[] = [

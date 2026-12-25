@@ -1,4 +1,5 @@
 // Machinery released temporarily as the database gives it, and the windows that record it.
+import type { FieldSpec } from '@/features/customs/fields'
 import { minus } from '@/shared/lib/exact'
 
 type Opt = { value: string; label: string }
@@ -8,6 +9,15 @@ export type MachinePayment = {
   paid_on: string
   amount: number
   receipt: string
+  undone_why: string | null
+  by: string | null
+}
+export type Extension = {
+  id: number
+  until_day: string
+  permit_no: string
+  decided_on: string
+  note: string | null
   undone_why: string | null
   by: string | null
 }
@@ -33,6 +43,15 @@ export type Machine = {
   left_on: string | null
   left_ref: string | null
   note: string | null
+  /** Temporary admission or temporary import */
+  regime: string
+  serial_no: string | null
+  asset_code: string | null
+  permit_no: string | null
+  approved_until: string | null
+  /** The day by which it has to leave: of the last extension that holds, else of the permit */
+  until: string | null
+  extensions: Extension[]
   payments: MachinePayment[]
 }
 export type MachineLine = {
@@ -54,11 +73,23 @@ export const WAYS_OUT: Opt[] = [
 ]
 
 export type MachineForm = Record<
-  'id' | 'line_id' | 'name' | 'kind' | 'left_how' | 'left_on' | 'left_ref' | 'note',
+  | 'id'
+  | 'line_id'
+  | 'name'
+  | 'kind'
+  | 'serial_no'
+  | 'asset_code'
+  | 'permit_no'
+  | 'approved_until'
+  | 'left_how'
+  | 'left_on'
+  | 'left_ref'
+  | 'note',
   string
 >
 const NEW: MachineForm = {
   ...{ id: '', line_id: '', name: '', kind: 'GENERAL', note: '' },
+  ...{ serial_no: '', asset_code: '', permit_no: '', approved_until: '' },
   ...{ left_how: '', left_on: '', left_ref: '' },
 }
 /** A machine as its window shows it; without one, an empty one */
@@ -67,6 +98,12 @@ export function machineForm(m?: Machine): MachineForm {
   const text = (key: keyof MachineForm) => [key, m[key] ?? '']
   return Object.fromEntries((Object.keys(NEW) as (keyof MachineForm)[]).map(text))
 }
+export const longerFields: FieldSpec[] = [
+  { key: 'until_day', label: 'NEW LAST DAY', kind: 'day', required: true },
+  { key: 'permit_no', label: 'NUMBER OF THE APPROVAL', required: true, max: 100 },
+  { key: 'decided_on', label: 'DAY OF THE APPROVAL', kind: 'day', required: true },
+  { key: 'note', label: 'NOTE', max: 2000 },
+]
 export type ChargeForm = { machine: Machine; paid_on: string; amount: string; receipt: string }
 /** A new payment starts with what is open */
 export const chargeForm = (machine: Machine, today: string): ChargeForm => ({
@@ -84,5 +121,6 @@ export const machinesFile = (list: Machine[]) =>
   list.map(m => ({
     ...{ NAME: m.name, IMPORT: m.declaration_no, LINE: m.line_no, 'RELEASED ON': m.released_on, 'LEFT ON': m.left_on },
     ...{ DECLARATION: m.left_ref, DUTY: m.duty, MONTHS: m.months, 'SHARE OF THE DUTY %': m.share_pct },
+    ...{ 'SERIAL NUMBER': m.serial_no, 'ASSET CODE': m.asset_code, PERMIT: m.permit_no, 'HAS TO LEAVE BY': m.until },
     ...{ CHARGE: m.charge, PAID: m.paid, OPEN: openCharge(m), CURRENCY: m.currency, NOTE: m.note },
   }))

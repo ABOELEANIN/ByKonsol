@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Fields } from '@/features/customs/fields'
 import { downloadCsv } from '@/shared/lib/download'
 import { todayIso } from '@/shared/lib/format'
 import { Btn, C, Empty, Field, Input, Select, Td } from '@/shared/ui/kit'
@@ -9,6 +10,7 @@ import { useMachines, type Machines } from '../hooks/useMachines'
 import { labelIn, money } from '../lib/claims'
 import {
   chargeForm,
+  longerFields,
   MACHINE_KINDS,
   machineForm,
   machinesFile,
@@ -56,6 +58,37 @@ function Payments({ x, m }: { x: Machine; m: Machines }) {
   )
 }
 
+/** Every longer stay that customs allowed; the last one that holds gives the day */
+function LongerStays({ x, m }: { x: Machine; m: Machines }) {
+  if (!x.extensions.length) return null
+  return (
+    <Table heads={['MAY STAY UNTIL', 'APPROVAL', 'DAY OF THE APPROVAL', 'NOTE', 'BY', '']}>
+      {x.extensions.map(e => (
+        <tr key={e.id} style={{ opacity: e.undone_why ? 0.6 : 1 }}>
+          <Td style={nowrap}>
+            <Value>{e.until_day}</Value>
+          </Td>
+          <Td>
+            <Value>{e.permit_no}</Value>
+          </Td>
+          <Td style={nowrap}>
+            <Value>{e.decided_on}</Value>
+          </Td>
+          <Td>
+            <Value>{e.undone_why ?? e.note ?? ''}</Value>
+          </Td>
+          <Td>
+            <Value>{e.by || ''}</Value>
+          </Td>
+          <Td>
+            {!e.undone_why && <ReasonButton busy={m.busy} label="TAKE BACK" run={note => m.undoLonger(e.id, note)} />}
+          </Td>
+        </tr>
+      ))}
+    </Table>
+  )
+}
+
 function Whereabouts({ x }: { x: Machine }) {
   return (
     <Td style={nowrap}>
@@ -69,7 +102,14 @@ function Whereabouts({ x }: { x: Machine }) {
           </div>
         </>
       ) : (
-        <Word>In the country</Word>
+        <>
+          <Word>In the country</Word>
+          {x.until && (
+            <div style={{ color: x.until < todayIso() ? C.red : C.faint }}>
+              <Word>Has to leave by</Word> <Value>{x.until}</Value>
+            </div>
+          )}
+        </>
       )}
     </Td>
   )
@@ -82,8 +122,18 @@ function More({ x, m }: { x: Machine; m: Machines }) {
         <Hint>The charge is unknown: the import line has no duty, or there is no rule for the day of its release.</Hint>
       )}
       {x.note && <Value>{x.note}</Value>}
+      <LongerStays x={x} m={m} />
       <Payments x={x} m={m} />
-      <div style={{ marginTop: 10 }}>
+      <div style={{ marginTop: 10, display: 'flex', gap: 6 }}>
+        {!x.left_on && (
+          <Btn
+            small
+            variant="ghost"
+            onClick={() => m.longer.open({ machine_id: x.id, until_day: '', permit_no: '', decided_on: todayIso() })}
+          >
+            LONGER STAY
+          </Btn>
+        )}
         <ReasonButton busy={m.busy} label="TAKE OUT" run={note => m.remove(x.id, note)} />
       </div>
     </>
@@ -101,6 +151,9 @@ function Row({ x, m, open, toggle }: { x: Machine; m: Machines; open: boolean; t
           <Value>{x.name}</Value>
           <div style={{ color: C.faint, fontSize: 12 }}>
             <Word>{labelIn(MACHINE_KINDS, x.kind)}</Word>
+            {(x.serial_no || x.asset_code) && (
+              <Value> · {[x.serial_no, x.asset_code].filter(Boolean).join(' · ')}</Value>
+            )}
           </div>
         </Td>
         <Td style={nowrap}>
@@ -168,10 +221,12 @@ function LineBox({ f, h, pick }: { f: MachineForm; h: MachinesHome; pick: (line:
   )
 }
 
+type Typed = Exclude<keyof MachineForm, 'id' | 'line_id' | 'kind' | 'left_how'>
+
 function MachineWindow({ m, h }: { m: Machines; h: MachinesHome }) {
   const { row: f, change, close } = m.machine
   if (!f) return null
-  const box = (key: 'name' | 'left_on' | 'left_ref' | 'note', max: number, type?: string) => (
+  const box = (key: Typed, max: number, type?: string) => (
     <Input type={type} maxLength={max} value={f[key]} onChange={e => change(x => ({ ...x, [key]: e.target.value }))} />
   )
   return (
@@ -184,6 +239,10 @@ function MachineWindow({ m, h }: { m: Machines; h: MachinesHome }) {
         <Field label="KIND" required>
           <Select value={f.kind} onChange={kind => change(x => ({ ...x, kind }))} options={MACHINE_KINDS} />
         </Field>
+        <Field label="SERIAL NUMBER">{box('serial_no', 100)}</Field>
+        <Field label="ASSET CODE">{box('asset_code', 100)}</Field>
+        <Field label="NUMBER OF THE PERMIT">{box('permit_no', 100)}</Field>
+        <Field label="PERMIT HOLDS UNTIL">{box('approved_until', 10, 'date')}</Field>
         {f.id && (
           <>
             <Field label="HOW IT LEFT">
@@ -232,6 +291,16 @@ function ChargeWindow({ m }: { m: Machines }) {
   )
 }
 
+function LongerWindow({ m }: { m: Machines }) {
+  const { row: f, change, close } = m.longer
+  if (!f) return null
+  return (
+    <FormWindow title="LONGER STAY" busy={m.busy} close={close} save={() => m.saveLonger(f)}>
+      <Fields specs={longerFields} values={f} set={part => change(x => ({ ...x, ...part }))} />
+    </FormWindow>
+  )
+}
+
 /** Machinery released temporarily: what each month in the country costs, what was paid, and what is open */
 export function Machinery({ flash }: { flash: (msg: string, ok?: boolean) => void }) {
   const m = useMachines(flash)
@@ -263,7 +332,7 @@ export function Machinery({ flash }: { flash: (msg: string, ok?: boolean) => voi
           a limit per year. A year is counted from the release.
         </Hint>
         {h.unconfirmed && <Hint>The rates come from a law that nobody confirmed yet. See LEGAL SOURCES.</Hint>}
-        {!h.on && <Hint>Switch on Temporary admission in Settings to record machinery.</Hint>}
+        {!h.on && <Hint>Switch on Temporary admission or Temporary import in Settings to record machinery.</Hint>}
       </div>
       {h.machines.length === 0 ? (
         <Empty>No machinery yet.</Empty>
@@ -281,6 +350,7 @@ export function Machinery({ flash }: { flash: (msg: string, ok?: boolean) => voi
       )}
       <MachineWindow m={m} h={h} />
       <ChargeWindow m={m} />
+      <LongerWindow m={m} />
     </Card>
   )
 }

@@ -641,3 +641,67 @@ Approve local content | again | again: approve local content twice
 Approve local content | breaks off halfway | halfway: approve local content: nothing of it stays
 Approve local content | works afterwards | afterwards: approve local content
 Approve local content | history | who did it: approve local content
+Write down a change of an obligation | works | obligations: a change counts only when a second person agreed
+Write down a change of an obligation | wrong input | wrong input: a change of an obligation of 0
+Write down a change of an obligation | no right | no right: an internal user writes down a change of an obligation
+Write down a change of an obligation | two at once | two at once: two people write one receipt down: one is kept
+Write down a change of an obligation | again | again: the same receipt for one charge
+Write down a change of an obligation | breaks off halfway | halfway: write down a change of an obligation: nothing of it stays
+Write down a change of an obligation | works afterwards | afterwards: write down a change of an obligation
+Write down a change of an obligation | history | who did it: write down a change of an obligation
+Approve a change of an obligation | works | obligations: a payment lowers what is due
+Approve a change of an obligation | wrong input | obligations: nobody pays more than is open
+Approve a change of an obligation | no right | no right: an internal user approves a change of an obligation
+Approve a change of an obligation | two at once | two at once: a change of an obligation is approved once
+Approve a change of an obligation | again | again: approve a change of an obligation twice
+Approve a change of an obligation | breaks off halfway | halfway: approve a change of an obligation: nothing of it stays
+Approve a change of an obligation | works afterwards | afterwards: approve a change of an obligation
+Approve a change of an obligation | history | who did it: approve a change of an obligation
+Set the treatment of a charge | works | obligations: a treatment of one regime goes before the general one, and duty is not treated as VAT
+Set the treatment of a charge | wrong input | wrong input: a treatment that stands on nothing
+Set the treatment of a charge | no right | no right: an internal user sets the treatment of a charge
+Set the treatment of a charge | two at once | two at once: two people set one treatment: one is kept
+Set the treatment of a charge | again | again: two treatments from one day
+Set the treatment of a charge | breaks off halfway | halfway: set the treatment of a charge: nothing of it stays
+Set the treatment of a charge | works afterwards | afterwards: set the treatment of a charge
+Set the treatment of a charge | history | who did it: set the treatment of a charge
+Prepare a release for the local market | works | regime moves: once approved, quantity and authority stay as they were
+Prepare a release for the local market | wrong input | wrong input: a release for the local market without a number
+Prepare a release for the local market | no right | no right: an internal user prepares a release for the local market
+Prepare a release for the local market | two at once | two at once: two people never plan more of a lot than it has
+Prepare a release for the local market | again | again: two releases with one number
+Prepare a release for the local market | breaks off halfway | halfway: prepare a release for the local market: nothing of it stays
+Prepare a release for the local market | works afterwards | afterwards: prepare a release for the local market
+Prepare a release for the local market | history | who did it: prepare a release for the local market
+Approve a release for the local market | works | regime moves: its paper stays
+Approve a release for the local market | wrong input | regime moves: the authority has to have approved it
+Approve a release for the local market | no right | no right: an internal user approves a release for the local market
+Approve a release for the local market | two at once | two at once: a release for the local market is approved once
+Approve a release for the local market | again | again: approve a release for the local market twice
+Approve a release for the local market | breaks off halfway | halfway: approve a release for the local market: nothing of it stays
+Approve a release for the local market | works afterwards | afterwards: approve a release for the local market
+Approve a release for the local market | history | who did it: approve a release for the local market
+Finish a release for the local market | works | regime moves: 60 kg stay in custody, and the first declaration is as it was
+Finish a release for the local market | wrong input | regime moves: duty and VAT are paid first
+Finish a release for the local market | no right | no right: an internal user finishes a release for the local market
+Finish a release for the local market | two at once | two at once: a release for the local market is finished once
+Finish a release for the local market | again | again: one release is finished twice
+Finish a release for the local market | breaks off halfway | halfway: finish a release for the local market: nothing of it stays
+Finish a release for the local market | works afterwards | afterwards: finish a release for the local market
+Finish a release for the local market | history | who did it: finish a release for the local market
+Let a machine stay longer | works | temporary imports: the last day is told like every other
+Let a machine stay longer | wrong input | wrong input: a longer stay without its paper
+Let a machine stay longer | no right | no right: an internal user lets a machine stay longer
+Let a machine stay longer | two at once | two at once: one longer stay is written down once
+Let a machine stay longer | again | again: the same longer stay twice
+Let a machine stay longer | breaks off halfway | halfway: let a machine stay longer: nothing of it stays
+Let a machine stay longer | works afterwards | afterwards: let a machine stay longer
+Let a machine stay longer | history | who did it: let a machine stay longer
+Take a longer stay of a machine back | works | temporary imports: then the day of the permit counts again
+Take a longer stay of a machine back | wrong input | wrong input: take a longer stay back without a reason
+Take a longer stay of a machine back | no right | no right: an internal user takes a longer stay back
+Take a longer stay of a machine back | two at once | two at once: a longer stay is taken back once
+Take a longer stay of a machine back | again | again: a longer stay is taken back twice
+Take a longer stay of a machine back | breaks off halfway | halfway: take a longer stay back: nothing of it stays
+Take a longer stay of a machine back | works afterwards | afterwards: take a longer stay back
+Take a longer stay of a machine back | history | who did it: take a longer stay back

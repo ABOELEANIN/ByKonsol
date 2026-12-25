@@ -73,7 +73,7 @@ select t.ok('user modules', 'its rows are not read', not exists (select 1 from c
 reset role;
 select t.ok('user modules', 'every customs page and change asks for the module of the person', count(*) = 0, string_agg(p.proname, ', '))
 from pg_proc p join pg_language l on l.oid = p.prolang where p.pronamespace = 'public'::regnamespace and l.lanname = 'plpgsql'
-  and p.proname ~ '^fn_(cst|cmp|custody|rcv|coo|lcm|qiz|zone|tad|ica|ida|export_consumption)_' and p.prosrc !~ 'fn_need_module|fn_lcm_tenant';
+  and p.proname ~ '^fn_(cst|cmp|custody|rcv|coo|lcm|qiz|zone|tad|ica|ida|obl|rgm|export_consumption)_' and p.prosrc !~ 'fn_need_module|fn_lcm_tenant';
 select t.ok('user modules', 'every customs table of an organization too', count(*) = 0, string_agg(p.tablename, ', '))
 from pg_policies p where p.schemaname = 'cst' and p.policyname in ('tenant_read', 'tenant_rw') and p.qual <> 'true'
   and not exists (select 1 from pg_policies q where q.schemaname = 'cst' and q.tablename = p.tablename and q.policyname = 'modules of the person');

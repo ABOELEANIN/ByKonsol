@@ -190,6 +190,7 @@ Empty: nobody.
 | cst.last_day_notice                          | SL      |      |        |        |
 | cst.loss_kind                                | SLX     |      |        |        |
 | cst.loss_treatment                           | SL      |      |        |        |
+| cst.machine_extension                        | SL      |      |        |        |
 | cst.machine_payment                          | SL      |      |        |        |
 | cst.machine_rule                             | SLX     |      |        |        |
 | cst.machine_stay                             | SL      |      |        |        |
@@ -199,6 +200,8 @@ Empty: nobody.
 | cst.norm_dispute                             | SL      |      |        |        |
 | cst.norm_dispute_event                       | SL      |      |        |        |
 | cst.norm_line                                | SL      |      |        |        |
+| cst.obligation_move                          | SL      |      |        |        |
+| cst.obligation_treatment                     | SL      |      |        |        |
 | cst.origin_proof                             | SL      |      |        |        |
 | cst.origin_proof_line                        | SL      |      |        |        |
 | cst.paper                                    | SL      |      |        |        |
@@ -209,6 +212,7 @@ Empty: nobody.
 | cst.qiz_rule                                 | SLX     |      |        |        |
 | cst.quality_rejection                        | SL      |      |        |        |
 | cst.reg_source                               | SLX     |      |        |        |
+| cst.regime_move                              | SL      |      |        |        |
 | cst.regime_pair                              | SLX     |      |        |        |
 | cst.rejection_settlement                     | SL      |      |        |        |
 | cst.return_departure                         | SL      |      |        |        |

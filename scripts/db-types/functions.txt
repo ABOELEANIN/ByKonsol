@@ -545,3 +545,12 @@ fn_ida_plan(p jsonb)>jsonb
 fn_ida_product_save(p jsonb)>uuid
 fn_ida_take_save(p jsonb)>uuid
 fn_ida_take_step(p jsonb)>void
+fn_obl_home(p_open boolean DEFAULT true)>jsonb
+fn_obl_move_save(p jsonb)>bigint
+fn_obl_move_step(p jsonb)>void
+fn_obl_treatment_save(p jsonb)>bigint
+fn_rgm_home()>jsonb
+fn_rgm_save(p jsonb)>uuid
+fn_rgm_step(p jsonb)>void
+fn_tad_extension_save(p jsonb)>bigint
+fn_tad_extension_undo(p_id bigint, p_note text)>void
