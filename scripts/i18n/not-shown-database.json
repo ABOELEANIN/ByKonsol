@@ -189,5 +189,8 @@
       "RECONCILED",
       "{a} REV"
     ]
+  },
+  "shown with a label or a question of their own on the pages CLAIMS and QIZ": {
+    "texts": ["RECOGNISE", "QUALIFICATION", "VALUATION"]
   }
 }

@@ -79,13 +79,35 @@ export type Entry = {
   declaration_line_id: string | null
   intermediary: string | null
   importer: string | null
+  consignee: string | null
+  broker: string | null
   sale_ref: string | null
   transport_ref: string | null
   direct_shipment: boolean | null
   value: number
   state: string
   missing: string[] | null
+  /** The five questions of an export, each with its newest answer; none for content */
+  checks: Check[] | null
+  route: { declaration_no: string | null; pof: string | null; pol: string | null; pod: string | null } | null
 }
+export type Check = { topic: string; answer: string; basis: string; answered_on: string; by: string | null }
+/** Each question is answered by itself: goods can be originating and still not qualify, or be sold at a wrong value */
+export const TOPICS = [
+  { value: 'ORIGIN', label: 'Is the origin proven?' },
+  { value: 'QUALIFICATION', label: 'Do the goods qualify under the zone rules?' },
+  { value: 'VALUATION', label: 'Is the customs value right?' },
+  { value: 'SALE', label: 'Is the sale to the United States proven?' },
+  { value: 'DOCUMENTS', label: 'Do the documents fit together?' },
+]
+export const ANSWERS = [
+  { value: 'YES', label: 'Yes' },
+  { value: 'NO', label: 'No' },
+  { value: 'OPEN', label: 'Not clear yet' },
+]
+export const answerTo = (e: Pick<Entry, 'checks'>, topic: string) => e.checks?.find(c => c.topic === topic)
+/** How many of the five are answered with yes */
+export const answered = (e: Pick<Entry, 'checks'>) => (e.checks ?? []).filter(c => c.answer === 'YES').length
 export type Home = {
   on: boolean
   is_admin: boolean
@@ -180,6 +202,7 @@ export function periodForm(home: Home, facility = home.facilities[0]?.id ?? ''):
 const ENTRY = [
   ...(['id', 'content', 'day', 'partner', 'document_ref', 'description', 'currency', 'evidence_ref'] as const),
   ...(['evidence_until', 'declaration_line_id', 'intermediary', 'importer', 'sale_ref', 'transport_ref'] as const),
+  ...(['consignee', 'broker'] as const),
   ...(['amount', 'fx_rate', 'direct_shipment'] as const),
 ]
 export type EntryForm = Record<(typeof ENTRY)[number], string> & { period_id: string; kind: Entry['kind'] }

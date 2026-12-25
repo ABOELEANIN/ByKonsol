@@ -134,6 +134,18 @@ export const navItems: NavItem[] = [
     icon: '⚖',
     roles: ['super_admin', 'portal_admin', 'logistics_manager'],
   },
+  {
+    href: '/customs/control-tower',
+    label: 'CONTROL TOWER',
+    icon: '⚖',
+    roles: ['super_admin', 'portal_admin', 'logistics_manager'],
+  },
+  {
+    href: '/customs/trace',
+    label: 'MATERIAL TRACE',
+    icon: '⚖',
+    roles: ['super_admin', 'portal_admin', 'logistics_manager'],
+  },
   { href: '/external-organizations', label: 'EXTERNAL ORGANIZATIONS', icon: '◍', roles: ALL },
   { href: '/contracts', label: 'CONTRACTS & TARIFFS', icon: '▤', roles: MANAGERS },
   { href: '/external-organization-data', label: 'MY DATA AT CUSTOMERS', icon: '⌂', roles: ['stakeholder_admin'] },
@@ -207,6 +219,12 @@ export const GROUPS: Group[] = [
     label: 'OPERATIONS',
     color: '#38BDF8',
     items: byHref(navItems, '/shipments', '/orders/purchase', '/orders/sales', '/truck-route'),
+  },
+  {
+    key: 'control',
+    label: 'CUSTOMS CONTROL',
+    color: '#06B6D4',
+    items: byHref(navItems, '/customs/control-tower', '/customs/trace'),
   },
   {
     key: 'customs',

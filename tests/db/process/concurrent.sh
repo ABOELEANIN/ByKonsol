@@ -368,6 +368,8 @@ twice manager approver "t.astep('AD-RACE', 'APPROVED')"
 q "select t.ok('two at once', 'a landed cost adjustment is approved once', (select count(*) = 1 from cst.cost_adjustment_event where adjustment_id = (t.adj('AD-RACE')).id and action = 'APPROVED') and $(says 'does not fit'), '$(err)')" >/dev/null
 twice manager approver "format('select public.fn_lca_reverse(%L, ''race'')', (t.adj('AD-RACE')).id)"
 q "select t.ok('two at once', 'a landed cost adjustment is reversed once', (select count(*) = 1 from cst.cost_adjustment where reverses_id = (t.adj('AD-RACE')).id) and $(says 'already'), '$(err)')" >/dev/null
+twice manager manager "t.ask('X-Q', 'SALE', 'YES')"
+q "select t.ok('two at once', 'both answers to a question of a zone export stay, one counts', (select count(*) = 2 from cst.qiz_check where entry_id = t.qeid('X-Q') and topic = 'SALE'), '$(err)')" >/dev/null
 
 # fiscal years and settlements. A year, a period and a report are kept once, and duty is never settled or paid twice
 twice manager approver "t.year_sql('RACE', '2020-01-01', '2020-12-31')"

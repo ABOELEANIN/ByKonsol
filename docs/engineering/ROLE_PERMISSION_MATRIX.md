@@ -214,6 +214,7 @@ Empty: nobody.
 | cst.origin_proof_line                        | SL      |      |        |        |
 | cst.paper                                    | SL      |      |        |        |
 | cst.place_setting                            | SLDIU   |      |        |        |
+| cst.qiz_check                                | SL      |      |        |        |
 | cst.qiz_entry                                | SL      |      |        |        |
 | cst.qiz_facility                             | SL      |      |        |        |
 | cst.qiz_period                               | SL      |      |        |        |

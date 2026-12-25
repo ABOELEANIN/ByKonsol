@@ -460,6 +460,7 @@ read | cst.origin_proof | SL
 read | cst.origin_proof_line | SL
 read | cst.paper | SL
 read | cst.place_setting | SLDIU
+read | cst.qiz_check | SL
 read | cst.qiz_entry | SL
 read | cst.qiz_facility | SL
 read | cst.qiz_period | SL

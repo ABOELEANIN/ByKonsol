@@ -65,6 +65,7 @@ const CLAIM: Claim = {
   ...{ id: 'c1', module: 'DRW', claim_no: 'DRW-1', programme: null, authority: null, authority_ref: null },
   ...{ currency: 'EGP', status: 'PART_APPROVED', submitted_on: null, due_on: '2027-01-05', source_id: 's1' },
   ...{ note: null, prepared_by: null, claimed: 100, approved: 60, rejected: 10, received: 20, written_off: 5 },
+  recognised: 0,
   lines: [
     {
       ...{ declaration_line_id: 'l1', basis: null, rate_pct: null, amount: 100, declaration_no: 'ICD-1' },
@@ -89,7 +90,13 @@ const CLAIM: Claim = {
   ],
 }
 const HOME: Home = {
-  ...{ on: { CST: true, DRW: true, EDF: true }, two_people: true, me: 'u1', organization: 'o1', is_admin: true },
+  ...{
+    on: { CST: true, DRW: true, EDF: true, FNL: true },
+    two_people: true,
+    me: 'u1',
+    organization: 'o1',
+    is_admin: true,
+  },
   notice_days: [30, 7, 1],
   ...{ guarantees: [GUARANTEE], claims: [CLAIM], money: [MONEY] },
   programmes: [],
@@ -172,7 +179,11 @@ describe('guarantees and claims', () => {
 
   it('says that there is nothing yet, and what to switch on first', async () => {
     const none = { money: [], deadlines: [], claims: [], guarantees: [], sources: [], is_admin: false }
-    await open(undefined, { ...none, on: { CST: true, DRW: false, EDF: false } }, { 'rpc.fn_rcv_lines': [] })
+    await open(
+      undefined,
+      { ...none, on: { CST: true, DRW: false, EDF: false, FNL: false } },
+      { 'rpc.fn_rcv_lines': [] },
+    )
     expect(page.text()).toContain('No guarantees, claims or suspended duty yet.')
     await page.press('GUARANTEES')
     expect(page.text()).toContain('No guarantees yet.')

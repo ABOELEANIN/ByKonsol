@@ -24,3 +24,7 @@ industrial development | 95 | ^(public\.fn_ida_\w+|cst\.fn_(ida_\w+|name_of))$
 obligations | 95 | ^(public\.fn_(obl|rgm)_\w+|cst\.fn_(obligations|obligation_cover|line_settled|releasable|regime_move_ready))$
 yearly settlements | 95 | ^(public\.fn_(fyr|stl)_\w+|cst\.fn_(settlement_\w+|year_rows|year_lots|months|charge_rule|day_closed|step_rank))$
 landed cost adjustments | 95 | ^(public\.fn_lca_\w+|cst\.fn_(adjustment_\w+|adjusted|to_adjust|treated|lot_places|split))$
+material trace | 95 | ^(public\.fn_trace_\w+|cst\.fn_(trace_\w+|regime_most))$
+control tower | 95 | ^(public\.fn_tower_home|cst\.fn_tower_\w+)$
+questions of a zone export | 95 | ^public\.fn_qiz_check_save$
+recognised support | 95 | ^cst\.fn_claim_recognised$

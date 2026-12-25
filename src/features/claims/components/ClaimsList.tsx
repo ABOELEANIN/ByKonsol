@@ -76,7 +76,7 @@ function Details({ c, m }: { c: Claim; m: Claims }) {
                 <Value>{e.by || ''}</Value>
               </Td>
               <Td>
-                {['DECIDE', 'RECEIVE', 'WRITE_OFF'].includes(e.action) &&
+                {['DECIDE', 'RECEIVE', 'WRITE_OFF', 'RECOGNISE'].includes(e.action) &&
                   !e.reversed &&
                   !['CLOSED', 'CANCELLED'].includes(c.status) && (
                     <ReasonButton busy={m.busy} run={note => m.reverseStep(e.id, c.id, note)} />
@@ -99,6 +99,7 @@ function Sheet({ c }: { c: Claim }) {
     ['AUTHORITY', c.authority],
     ['NUMBER OF THE AUTHORITY', c.authority_ref],
     ['CLAIMED', `${money(c.claimed)} ${c.currency}`],
+    ['RECOGNISED BY FINANCE', c.module === 'EDF' ? `${money(c.recognised)} ${c.currency}` : null],
   ]
   return (
     <p style={{ display: 'flex', gap: 14, flexWrap: 'wrap', color: C.sec, fontSize: 13 }}>
@@ -210,7 +211,7 @@ export function ClaimsList({ m, home, flash }: { m: Claims; home: Home; flash: F
               + CLAIM DUTY BACK
             </Btn>
           )}
-          {home.on.CST && (
+          {home.on.FNL && (
             <Btn small onClick={() => m.claim.open(newClaim('FNL'))}>
               + CLAIM FOR REFUSED GOODS
             </Btn>

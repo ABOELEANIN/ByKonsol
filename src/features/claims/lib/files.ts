@@ -21,7 +21,7 @@ export const claimsFile = (claims: Claim[]) =>
     ...{ CLAIM: c.claim_no, KIND: labelIn(CLAIM_KINDS, c.module), PROGRAMME: c.programme, AUTHORITY: c.authority },
     ...{ 'NUMBER OF THE AUTHORITY': c.authority_ref, STATUS: labelIn(STATUSES, c.status), CURRENCY: c.currency },
     ...{ CLAIMED: c.claimed, UNDECIDED: undecided(c), APPROVED: c.approved, REFUSED: c.rejected },
-    ...{ RECEIVED: c.received, 'WRITTEN OFF': c.written_off, 'TO RECEIVE': toReceive(c) },
+    ...{ RECEIVED: c.received, RECOGNISED: c.recognised, 'WRITTEN OFF': c.written_off, 'TO RECEIVE': toReceive(c) },
     ...{ SENT: c.submitted_on, 'NEXT DAY': c.due_on, LINES: c.lines.length },
   }))
 

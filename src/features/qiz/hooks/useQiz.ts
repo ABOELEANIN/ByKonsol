@@ -19,6 +19,7 @@ export function useQiz(flash: (msg: string, ok?: boolean) => void) {
   const rule = useWindow<RuleForm>()
   const period = useWindow<PeriodForm>()
   const entry = useWindow<EntryForm>()
+  const [asked, ask] = useState('')
 
   const load = useCallback(async () => {
     const { data: answer, error } = await data.qizHome(db)
@@ -54,7 +55,9 @@ export function useQiz(flash: (msg: string, ok?: boolean) => void) {
     return true
   }
   return {
-    ...{ home, why, load, busy, facility, rule, period, entry, entriesWhy, loadEntries },
+    ...{ home, why, load, busy, facility, rule, period, entry, entriesWhy, loadEntries, ask },
+    /** The export whose questions are open, as it is now */
+    asked: entries?.rows.find(e => e.id === asked),
     /** the period that is shown, and its entries: never those of another one */
     at: home?.periods.find(p => p.id === at) ?? null,
     show: setAt,
@@ -63,6 +66,8 @@ export function useQiz(flash: (msg: string, ok?: boolean) => void) {
     saveRule: (p: RuleForm) => rule.save(() => change(() => data.saveRule(db, p))),
     savePeriod: (p: PeriodForm) => period.save(() => change(() => data.savePeriod(db, p))),
     saveEntry: (p: EntryForm) => entry.save(() => change(() => data.saveEntry(db, p))),
+    saveCheck: (p: { entry_id: string; topic: string; answer: string; basis: string }) =>
+      change(() => data.saveCheck(db, p)),
     removeEntry: (id: string) => entry.save(() => change(() => data.removeEntry(db, id), 'Removed')),
     closePeriod: (id: string, note: string) => change(() => data.closePeriod(db, id, note), 'Closed'),
     reopenPeriod: (id: string, reason: string) => change(() => data.reopenPeriod(db, id, reason), 'Opened again'),
