@@ -73,6 +73,7 @@ export type Database = {
           started_at: string
           ended_at: string | null
           as_admin: boolean
+          visit: string
         }
         Insert: {
           user_id: string
@@ -82,6 +83,7 @@ export type Database = {
           started_at?: string
           ended_at?: string | null
           as_admin?: boolean
+          visit?: string
         }
         Update: {
           user_id?: string
@@ -91,6 +93,7 @@ export type Database = {
           started_at?: string
           ended_at?: string | null
           as_admin?: boolean
+          visit?: string
         }
         Relationships: []
       }

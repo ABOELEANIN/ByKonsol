@@ -2,7 +2,7 @@
 set client_min_messages = warning;
 select core.fn_demo_offer(t.id('manager'));
 select t.ok('demo', 'the organization stands on the sign-in page', (select count(*) = 1 and bool_and(id = t.id('NILE')) from public.fn_demo_list()));
-insert into auth.sessions (id, user_id, created_at) values (t.keep('visit', gen_random_uuid()), t.id('manager'), now()), (t.keep('old visit', gen_random_uuid()), t.id('manager'), now() - interval '1 day'), (t.keep('owner', gen_random_uuid()), t.id('manager'), now() - interval '1 day');
+insert into auth.sessions (id, user_id, created_at) values (t.keep('visit', gen_random_uuid()), t.id('manager'), now()), (t.keep('visit two', gen_random_uuid()), t.id('manager'), now()), (t.keep('old visit', gen_random_uuid()), t.id('manager'), now() - interval '1 day'), (t.keep('owner', gen_random_uuid()), t.id('manager'), now() - interval '1 day');
 insert into auth.mfa_amr_claims (session_id, authentication_method) values (t.id('old visit'), 'otp'), (t.id('owner'), 'password');
 select t.ok('demo', 'the server gets the sign-in of its manager', public.fn_demo_open(t.id('NILE')) = (select email from auth.users where id = t.id('manager')));
 select t.ok('demo', 'visits of yesterday end, the one with the password stays', (select count(*) = 2 and bool_and(id <> t.id('old visit')) from auth.sessions where id in (t.id('visit'), t.id('old visit'), t.id('owner'))));
@@ -14,8 +14,8 @@ select t.refused('demo', 'a second step', format('insert into auth.mfa_factors (
 select t.refused('demo', 'an own Google account', format('insert into auth.identities (provider_id, user_id, identity_data, provider) values (%L, %L, %L, %L)', 'g1', t.id('manager'), '{}', 'google'), 'cannot be changed');
 update auth.users set last_sign_in_at = now() where id = t.id('manager');
 
-create function pg_temp.comes_in(p_method text) returns void language sql as $$
-  select set_config('request.jwt.claims', json_build_object('sub', t.id('manager'), 'role', 'authenticated', 'aal', 'aal1', 'session_id', t.id('visit'), 'app_metadata', json_build_object('demo', true), 'amr', json_build_array(json_build_object('method', p_method)))::text, false),
+create function pg_temp.comes_in(p_method text, p_visit text default 'visit') returns void language sql as $$
+  select set_config('request.jwt.claims', json_build_object('sub', t.id('manager'), 'role', 'authenticated', 'aal', 'aal1', 'session_id', t.id(p_visit), 'app_metadata', json_build_object('demo', true), 'amr', json_build_array(json_build_object('method', p_method)))::text, false),
     set_config('request.jwt.claim.sub', t.id('manager')::text, false), set_config('byk.ctx', '', false) $$;
 set role authenticated;
 select pg_temp.comes_in('password');
@@ -51,6 +51,25 @@ select t.keep('visitor org', (public.fn_request_stakeholder('Visitor Mills', '19
 select t.keep('visitor po', (public.fn_save_orders('PO', jsonb_build_array(jsonb_build_object('order_no', 'DEMO-PO', 'order_date', '2026-12-01', 'stakeholder_id', t.id('DELTA'), 'notes', 'ملاحظة الزائر', 'lines', jsonb_build_array(
   jsonb_build_object('line_no', 1, 'item_code', 'FLOUR', 'description_en', 'Flour', 'uom', 'KG', 'qty', 3, 'unit_price', 2)))))->'saved'->0->>'id')::uuid);
 select t.ship('DEMO-SHIP');
+-- acting on behalf: each visit for itself
+select t.refused('demo', 'acting for an organization that is a Portal Customer itself', format('select public.fn_act_as_start(%L, %L)', t.id('DELTA'), 'VND'), 'switched off in the demo');
+select t.ok('demo', 'a visitor acts as a vendor', (a ->> 'active')::boolean and a ->> 'organization_id' = t.id('visitor org')::text and not (a ->> 'as_admin')::boolean) from public.fn_act_as_start(t.id('visitor org'), 'VND') a;
+select public.fn_act_as_external_start(null, t.id('visitor org'), 'VND');
+select set_config('byk.ctx', '', false);
+select t.ok('demo', 'and as its external admin', public.current_tenant_id() = t.id('visitor org') and public.me_role() = 'stakeholder_admin' and (select count(*) = 1 from public.act_as_sessions));
+select t.refused('demo', 'who still cannot invite people', $$insert into public.portal_invites (email) values ('x@example.com')$$, 'switched off in the demo|row-level');
+select pg_temp.comes_in('otp', 'visit two');
+select t.ok('demo', 'the next visitor is the manager as before', public.current_tenant_id() = t.id('NILE') and not (public.fn_act_as_current() ->> 'active')::boolean and not exists (select 1 from public.act_as_sessions));
+select t.ok('demo', 'and acts as an internal user', public.fn_act_as_internal_start(t.id('purchaser')) ->> 'internal_user_id' = t.id('purchaser')::text);
+select pg_temp.comes_in('password');
+select t.ok('demo', 'whoever has the password is not touched by visitors', public.current_tenant_id() = t.id('NILE') and public.fn_act_as_current() ->> 'internal_user_id' is null and not exists (select 1 from public.act_as_sessions));
+select public.fn_act_as_stop(), public.fn_act_as_internal_stop();
+select pg_temp.comes_in('otp', 'visit two');
+select t.ok('demo', 'and stops nobody but themselves', public.fn_act_as_current() ->> 'internal_user_id' = t.id('purchaser')::text);
+select t.ok('demo', 'a visitor stops acting', public.fn_act_as_internal_stop() ->> 'internal_user_id' is null);
+select pg_temp.comes_in('otp');
+select t.ok('demo', 'the other one goes on', (public.fn_act_as_current() ->> 'as_admin')::boolean);
+select t.ok('demo', 'until they stop too', not (public.fn_act_as_stop() ->> 'active')::boolean);
 reset role;
 update public.purchase_orders set notes = 'changed by a visitor' where id = t.id('po');
 delete from public.purchase_orders where id = (select id from public.purchase_orders where order_no = 'PO-2');

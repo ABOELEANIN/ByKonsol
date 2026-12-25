@@ -110,6 +110,8 @@ begin
           and a.attname is distinct from tcol then continue; end if;
         -- "this ended" columns stay empty, so that a row counts as current
         if not a.attnotnull and a.attname ~ '(deleted|removed|ended|archived|revoked|expired|expires|cancelled|closed|valid_to|until)' then continue; end if;
+        -- whose turn it is on a shared demo account: its default means everybody else
+        if a.attname = 'visit' then continue; end if;
         v := v || jsonb_build_object(a.attname, test.val(tt, a.attname::text, a.atttypid, a.atttypmod));
       end loop;
       for tries in 1..40 loop
