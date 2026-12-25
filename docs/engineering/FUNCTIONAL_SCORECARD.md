@@ -4,7 +4,7 @@
 
 **TARGET NOT YET ACHIEVED**: the target is 100 of 100 for engineering and for the functions, and 10 of 10 for every module.
 
-Measured 2026-12-24 on releases 1 to 17 live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
+Measured 2026-12-25 on releases 1 to 18 live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
 
 - **Functions: 87 of 100**
 - Engineering: 82 of 100, see [ENGINEERING_SCORECARD.md](ENGINEERING_SCORECARD.md)

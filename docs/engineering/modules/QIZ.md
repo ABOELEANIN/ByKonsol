@@ -4,7 +4,7 @@
 
 Goods that enter the United States free of duty when enough of their value comes from the zone, Israel and the United States.
 
-**9.0 of 10** (before: 0.0). Measured 2026-12-24 on releases 1 to 17 live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
+**10.0 of 10** (before: 0.0). Measured 2026-12-25 on releases 1 to 18 live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
 
 - Tables: `goods_services.origin_rule`, `goods_services.origin_scheme`, `cst.reg_source`, `cst.qiz_facility`, `cst.qiz_rule`, `cst.qiz_period`, `cst.qiz_entry`, `cst.last_day_notice`
 - Code: `src/features/claims/components/Sources.tsx`, `src/features/qiz/`, `supabase/migrations/20261224033000_qiz_periods.sql`
@@ -23,9 +23,9 @@ Goods that enter the United States free of duty when enough of their value comes
 
 ## Regulatory basis
 
-| Id    | Requirement              | Status  | Evidence                                                                                                                                                                                                                                                                                                                 | Still open                                                                                                   |
-| ----- | ------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| QIZ-3 | The shares have a source | PARTIAL | trade.gov/qiz-egypt: 35 %, 10.5 % and 11.7 %; the protocol of 2004 (Annex B): per company and calendar quarter, evidence within 15 days; the protocol is confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on); 10.5 % since 1 January 2008: answer of the owner on 25 December 2026, and AmCham Egypt | A person has to confirm the page of the 10.5 % in the list of sources; talks of 2026 about the Israeli share |
+| Id    | Requirement              | Status        | Evidence                                                                                                                                                                                                                                                                                                                                                                                      | Still open |
+| ----- | ------------------------ | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| QIZ-3 | The shares have a source | VERIFIED PASS | trade.gov/qiz-egypt: 35 %, 10.5 % and 11.7 %; the protocol of 2004 (Annex B): per company and calendar quarter, evidence within 15 days; the protocol is confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on); 10.5 % since 1 January 2008: answer of the owner on 25 December 2026, and AmCham Egypt, confirmed by the owner on the same day (cst.reg_source.verified_on) |            |
 
 ## Automation
 
