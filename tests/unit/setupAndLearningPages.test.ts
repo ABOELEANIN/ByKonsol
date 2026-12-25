@@ -558,7 +558,11 @@ it('the COLUMNS button follows the table under the pointer, and stays while its 
       document.querySelector(what)?.dispatchEvent(e)
     })
   await over('#z td', 'pointermove')
-  expect(s.now.is.active).toEqual({ h: 'goods', top: 50, right: 0 })
+  expect(s.now.is.active).toEqual({ h: 'goods', top: 50, end: window.innerWidth }) // measured from the right
+  document.documentElement.dir = 'rtl'
+  await over('#z td', 'pointermove')
+  expect(s.now.is.active).toEqual({ h: 'goods', top: 50, end: 0 }) // in Arabic from the left
+  document.documentElement.dir = 'ltr'
   await over('#z p', 'pointermove', 110, 95) // near: still the table's
   expect(s.now.is.active).not.toBeNull()
   await s.does(h => h.setOpen(true))
