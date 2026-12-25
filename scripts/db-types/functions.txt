@@ -72,6 +72,10 @@ fn_contracts()>jsonb
 fn_cst_declaration_get(p_id uuid)>jsonb
 fn_cst_declaration_save(p jsonb)>jsonb
 fn_cst_home()>jsonb
+fn_cst_place_save(p jsonb)>void
+fn_cst_places(p_role text, p_q text DEFAULT ''::text, p_mode text DEFAULT NULL::text, p_limit integer DEFAULT 20)>jsonb
+fn_cst_places_home()>jsonb
+fn_cst_places_report(p_from date DEFAULT NULL::date, p_to date DEFAULT NULL::date, p_by text DEFAULT 'POF'::text)>jsonb
 fn_dashboard_summary(p_tenant uuid)>jsonb
 fn_data_entry_save(p_kind text, p_mode text, p_company uuid DEFAULT NULL::uuid)>jsonb
 fn_data_quality_latest()>TABLE(measured_on date, area text, rule text, total bigint, passing bigint, score numeric, prev_score numeric)
@@ -363,6 +367,7 @@ fn_shipment_port_days(p_shipment uuid)>jsonb
 fn_shipment_port_days_save(p_shipment uuid, p_data jsonb)>jsonb
 fn_shipment_papers(p_shipment uuid)>jsonb
 fn_shipment_party_candidates(p_shipment uuid)>TABLE(organization_id uuid, name text)
+fn_shipment_places(p_shipment uuid)>jsonb
 fn_shipment_shared(p_shipment uuid)>jsonb
 fn_shipment_start(p_shipment uuid)>void
 fn_shipment_step_detail(p_ss uuid)>TABLE(shipment_step_id uuid, status text, due_at timestamp with time zone, started_at timestamp with time zone, completed_at timestamp with time zone, notes text, step_id uuid, step_name text, step_description text, phase_name text, process_name text, shipment_reference text, customer_company text, departments text, can_act boolean)

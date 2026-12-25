@@ -187,6 +187,9 @@ for (const theme of ['void', 'daylight']) {
   }
 }
 
+/** A declaration goes to customs only with its places: filed inland, loaded or discharged at the port */
+const PLACES = { customs_office: 'EGCAI', loading_place: 'EGALY', discharge_place: 'EGALY' }
+
 test('the search list can be used by a screen reader', async ({ page }) => {
   await signIn(page, 'platform')
   await page.goto('/tenants')
@@ -3198,6 +3201,41 @@ test('customs: a declaration from an invoice, its links, late answers and a wind
   await expect(form.getByLabel('UCR NO')).toBeVisible()
 })
 
+test('ports of a declaration: filed inland and discharged at the port, both needed before it goes to customs', async ({
+  page,
+}) => {
+  const main = page.getByRole('main')
+  const form = page.getByRole('dialog')
+  const no = `PLC-${Date.now() % 1000000}`
+  const icd = { decl_type: 'ICD', declaration_no: no, acid_no: '1234567890123456789', currency: 'EGP', fx_rate: 1 }
+  const lines = [{ hs_code: '110100', description: 'Flour', quantity: 1, uom: 'KG', customs_value: 10 }]
+  screenSql(`select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false)
+    from public.users where username = 'manager';
+  select public.fn_module_save('CST', true), public.fn_cst_declaration_save('${JSON.stringify({ ...icd, lines })}')`)
+  const stored = () =>
+    screenSql(
+      `select concat_ws(' ', status, customs_office, discharge_place) from cst.declaration where declaration_no = '${no}'`,
+    )
+  await signIn(page, 'manager')
+  await page.goto('/customs')
+  await main.getByRole('button', { name: 'EXPAND' }).click()
+  const row = main.locator('tbody tr', { hasText: no })
+  await expect(row.getByText('MISSING')).toHaveCount(2)
+  await row.click()
+  const save = () => form.getByRole('button', { name: 'SAVE', exact: true }).click()
+  const choose = async (field: string, words: string) => {
+    await form.getByLabel(new RegExp(`^${field}`)).fill(words)
+    await form.getByRole('option', { name: words }).first().click()
+  }
+  await form.getByLabel(/^STATUS/).selectOption('LODGED')
+  await save()
+  await expect(page.getByText('Enter the port of filing (POF) before the declaration goes to customs')).toBeVisible()
+  await choose('PORT OF DISCHARGE', 'Alexandria')
+  await choose('PORT OF FILING', 'Cairo')
+  await save()
+  await expect.poll(stored).toBe('LODGED EGCAI EGALY')
+})
+
 test('order editor: small amounts, a new goods/service, a new external organization, lines', async ({ page }) => {
   const drawer = page.getByRole('dialog').first()
   const says = (text: string | RegExp) => expect(page.getByText(text).last()).toBeVisible()
@@ -5640,12 +5678,20 @@ test.describe('customs with a second person', () => {
     }
     const icd = {
       ...both,
+      ...PLACES,
       decl_type: 'ICD',
       regime: 'HOME_USE',
       declaration_no: `ICD-${no}`,
       acid_no: '1234567890123456789',
     }
-    const ecd = { ...both, decl_type: 'ECD', regime: 'EXPORT', declaration_no: `ECD-${no}`, ucr_no: `UCR-${no}` }
+    const ecd = {
+      ...both,
+      ...PLACES,
+      decl_type: 'ECD',
+      regime: 'EXPORT',
+      declaration_no: `ECD-${no}`,
+      ucr_no: `UCR-${no}`,
+    }
     screenSql(`select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false)
       from public.users where username = 'manager';
     select public.fn_module_save('CST', true), public.fn_module_save('EDF', true),
@@ -5786,7 +5832,7 @@ test.describe('customs with a second person', () => {
     const no = `T${Date.now() % 1000000}`
     // customs released it 5 days ago; its duty is 1,000
     const icd = {
-      ...{ decl_type: 'ICD', regime: 'TEMP_ADMISSION', declaration_no: no, acid_no: '1234567890123456789' },
+      ...{ ...PLACES, decl_type: 'ICD', regime: 'TEMP_ADMISSION', declaration_no: no, acid_no: '1234567890123456789' },
       ...{ country_code: 'EG', currency: 'EGP', fx_rate: 1, status: 'RELEASED' },
       ...{ released_at: daysAgo(5), lodged_at: daysAgo(6) },
       lines: [{ hs_code: '110100', description: 'Press', quantity: 1, uom: 'KG', customs_value: 9000 }],
@@ -5848,11 +5894,18 @@ test.describe('customs with a second person', () => {
     const line = { item_code: no, hs_code: '110100', uom: 'KG', customs_value: 1000, origin_country: 'EG' }
     const both = { country_code: 'EG', currency: 'EGP', fx_rate: 1, status: 'RELEASED' }
     const icd = {
-      ...{ ...both, decl_type: 'ICD', regime: 'DRAWBACK', declaration_no: no, acid_no: '1234567890123456789' },
+      ...{
+        ...both,
+        ...PLACES,
+        decl_type: 'ICD',
+        regime: 'DRAWBACK',
+        declaration_no: no,
+        acid_no: '1234567890123456789',
+      },
       ...{ released_at: daysAgo(20), lodged_at: daysAgo(21), lines: [{ ...line, quantity: 100 }] },
     }
     const ecd = {
-      ...{ ...both, decl_type: 'ECD', regime: 'EXPORT', declaration_no: `X${no}`, ucr_no: `UCR-${no}` },
+      ...{ ...both, ...PLACES, decl_type: 'ECD', regime: 'EXPORT', declaration_no: `X${no}`, ucr_no: `UCR-${no}` },
       ...{ released_at: daysAgo(2), lines: [{ ...line, quantity: 40 }] },
     }
     screenSql(`insert into public.modules (code, name, direction, scope, family)
@@ -5944,7 +5997,7 @@ test.describe('customs with a second person', () => {
     screenSql(`insert into cst.reg_source (module, jurisdiction, authority, regulation, says)
       values ('EDF', 'EG', 'Fund', 'Paper ${no}', 'Only for the test')`)
     const ecd = {
-      ...{ decl_type: 'ECD', regime: 'EXPORT', declaration_no: no, ucr_no: `UCR-${no}`, country_code: 'EG' },
+      ...{ ...PLACES, decl_type: 'ECD', regime: 'EXPORT', declaration_no: no, ucr_no: `UCR-${no}`, country_code: 'EG' },
       ...{ currency: 'EGP', fx_rate: 1, status: 'RELEASED', released_at: '2026-12-10' },
       lines: [{ hs_code: '110100', description: 'Flour', quantity: 10, uom: 'KG', customs_value: 1000 }],
     }
@@ -6104,6 +6157,7 @@ test.describe('customs with a second person', () => {
     // 100 kg for 1,000 EGP came into the economic zone 40 days ago, with a duty of 10 %. Only this test uses the zone.
     const icd = {
       ...{
+        ...PLACES,
         decl_type: 'ICD',
         regime: 'FREE_ZONE',
         declaration_no: no,
@@ -6345,6 +6399,7 @@ test.describe('customs with a second person', () => {
     // 100 kg for 5,000 EGP from Germany go into goods worth 10,000 EGP. The two agreements and their limits are invented.
     const icd = {
       ...{
+        ...PLACES,
         decl_type: 'ICD',
         regime: 'HOME_USE',
         declaration_no: no,
@@ -6473,7 +6528,14 @@ test('landed cost: a freight invoice is divided over the goods, and each contain
   const line = { item_code: no, hs_code: '110100', quantity: 10, uom: 'KG', origin_country: 'EG' }
   // three goods worth 60, 30 and 10 % of 50,000 EGP
   const icd = {
-    ...{ decl_type: 'ICD', regime: 'HOME_USE', declaration_no: no, acid_no: '1234567890123456789', country_code: 'EG' },
+    ...{
+      ...PLACES,
+      decl_type: 'ICD',
+      regime: 'HOME_USE',
+      declaration_no: no,
+      acid_no: '1234567890123456789',
+      country_code: 'EG',
+    },
     ...{ currency: 'EGP', fx_rate: 1, status: 'RELEASED', released_at: day(-10), lodged_at: day(-11) },
     lines: [30000, 15000, 5000].map(customs_value => ({ ...line, customs_value })),
   }
@@ -6624,7 +6686,7 @@ test('reports: temporary admission between two days, on the screen, as a file an
   const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10)
   const icd = {
     ...{ country_code: 'EG', currency: 'EGP', fx_rate: 1, status: 'RELEASED', released_at: day(-10) },
-    ...{ decl_type: 'ICD', regime: 'TEMP_ADMISSION', declaration_no: no, acid_no: '1234567890123456789' },
+    ...{ ...PLACES, decl_type: 'ICD', regime: 'TEMP_ADMISSION', declaration_no: no, acid_no: '1234567890123456789' },
     lines: [{ item_code: no, hs_code: '110100', description: 'Flour', quantity: 40, uom: 'KG', customs_value: 1000 }],
   }
   screenSql(`select goods_services.ensure_item_types(core.tenant_org(tenant_id)) from public.users where username = 'manager';

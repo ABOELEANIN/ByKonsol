@@ -1,7 +1,7 @@
 'use client'
 import { Badge, C, Empty, mono, Td, Th } from '@/shared/ui/kit'
 import { CH_COLOR, dt, money, REGIMES } from '../lib/customs'
-import type { Home, Opt } from '../lib/customs'
+import type { Home, Missing, Opt } from '../lib/customs'
 import { numTd } from './customsCells'
 import { pressRow } from '@/shared/ui/press'
 
@@ -10,6 +10,21 @@ const TypeBadge = ({ d }: { d: Home['declarations'][number] }) => (
     {d.decl_type || (d.direction === 'EXPORT' ? 'ECD' : 'ICD')}
   </Badge>
 )
+
+const lacks = (d: Home['declarations'][number], place: Missing) => !!d.missing?.includes(place)
+
+function PlaceCell({ code, name, lacks }: { code: string | null; name: string | null; lacks: boolean }) {
+  return (
+    <Td>
+      {lacks && <Badge color={C.orange}>MISSING</Badge>}
+      {code && (
+        <span title={name || ''} style={{ fontFamily: mono, fontSize: 12 }}>
+          {code}
+        </span>
+      )}
+    </Td>
+  )
+}
 
 export function DeclarationList({ rows, onOpen }: { rows: Home['declarations']; onOpen: (id: string) => void }) {
   if (!rows.length) return <Empty>NO DECLARATIONS YET</Empty>
@@ -23,6 +38,9 @@ export function DeclarationList({ rows, onOpen }: { rows: Home['declarations']; 
               'DECLARATION NO',
               'ACID / UCR',
               'SHIPMENT',
+              'POF · FILING',
+              'POL · LOADING',
+              'POD · DISCHARGE',
               'REGIME',
               'CHANNEL',
               'STATUS',
@@ -43,6 +61,9 @@ export function DeclarationList({ rows, onOpen }: { rows: Home['declarations']; 
               <Td style={{ fontFamily: mono, fontSize: 12 }}>{d.declaration_no || '—'}</Td>
               <Td style={{ fontFamily: mono, fontSize: 12 }}>{(d.decl_type === 'ECD' ? d.ucr_no : d.acid_no) || ''}</Td>
               <Td>{d.shipment_ref || ''}</Td>
+              <PlaceCell code={d.customs_office} name={d.filing_name} lacks={lacks(d, 'POF')} />
+              <PlaceCell code={d.loading_place} name={d.loading_name} lacks={lacks(d, 'POL')} />
+              <PlaceCell code={d.discharge_place} name={d.discharge_name} lacks={lacks(d, 'POD')} />
               <Td>{REGIMES.find(r => r.value === d.regime)?.label || d.regime}</Td>
               <Td>{d.channel && <Badge color={CH_COLOR[d.channel]}>{d.channel}</Badge>}</Td>
               <Td>{d.status}</Td>

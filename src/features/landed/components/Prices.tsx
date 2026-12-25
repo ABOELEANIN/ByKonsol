@@ -1,7 +1,18 @@
 import { Btn, C, Empty, Field, Input, Select, Td } from '@/shared/ui/kit'
 import { Card, grid, Hint, num, RecordWindow, Table, Value, Word } from '@/shared/ui/register'
 import type { Landed } from '../hooks/useLanded'
-import { FEET, labelIn, money, PRICE_BASES, priceForm, qty, type Home, type Price, type PriceForm } from '../lib/landed'
+import {
+  FEET,
+  labelIn,
+  money,
+  PORT_ROLES,
+  PRICE_BASES,
+  priceForm,
+  qty,
+  type Home,
+  type Price,
+  type PriceForm,
+} from '../lib/landed'
 
 function Row({ m, on, p }: { m: Landed; on: boolean; p: Price }) {
   return (
@@ -24,7 +35,7 @@ function Row({ m, on, p }: { m: Landed; on: boolean; p: Price }) {
         <Value>{money(p.minimum)}</Value>
       </Td>
       <Td>
-        <Value>{p.port_code || '—'}</Value>
+        <Value>{p.port_code ? `${p.port_role} ${p.port_code}` : '—'}</Value>
       </Td>
       <Td style={num}>
         <Value>{qty(p.free_days)}</Value>
@@ -137,6 +148,11 @@ export function PriceWindow({ m, home }: { m: Landed; home: Home }) {
             onChange={e => set({ port_code: e.target.value.toUpperCase() })}
           />
         </Field>
+        {f.port_code && (
+          <Field label="THIS PORT IS THE">
+            <Select value={f.port_role} onChange={port_role => set({ port_role })} options={PORT_ROLES} />
+          </Field>
+        )}
       </div>
     </RecordWindow>
   )
