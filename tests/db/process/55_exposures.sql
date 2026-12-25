@@ -75,7 +75,15 @@ select t.ok('V7.0', 'taken back, 400 are due again', t.on('VA', 'payable') = 400
 -- goods that have not arrived: it says why, and is made when they are here
 do $$ begin perform t.owed('VC', 100, 1000, 0, t.on_day('2025-01-01')); perform t.do(t.stl_sql('VS-2', 'VC', 100)); perform t.accepted('VS-2'); perform t.do(t.sstep('VS-2', 'ASSESS', '{"reference": "VAS-3", "duty": 100, "charge": 18, "vat": 2.52}')); perform t.as_person('approver'); perform t.do(t.sstep('VS-2', 'ACCEPT')); perform t.as_person('manager'); end $$;
 select t.ok('V7.0', 'what cannot be prepared says why, and customs is not held up by it', (t.stl('VS-2')).customs = 'ACCEPTED' and (t.job('VS-2')).status = 'FAILED' and (t.job('VS-2')).error like '%Receive the goods first%', (t.job('VS-2')).error);
-do $$ begin perform t.do(t.receive_no('VC')); perform t.do(format('select public.fn_lca_retry(%L)', (t.stl('VS-2')).id)); end $$;
+do $$ begin perform t.do(t.receive_no('VC')); end $$;
+reset role;
+-- the job of the night has no person behind it
+select set_config('request.jwt.claims', '{}', false);
+select cst.fn_cost_jobs_run();
+select t.ok('V7.0', 'the job of the night makes what failed before', (t.job('VS-2')).status = 'DONE' and (t.job('VS-2')).error is null, (t.job('VS-2')).error);
+set role authenticated;
+select t.as_person('manager');
+do $$ begin perform t.do(format('select public.fn_lca_retry(%L)', (t.stl('VS-2')).id)); end $$;
 select t.ok('V7.0', 'when the goods are here it is prepared, once', (t.job('VS-2')).status = 'DONE' and (select count(*) = 1 from cst.cost_adjustment where settlement_id = (t.stl('VS-2')).id), (t.job('VS-2')).error);
 select t.refused('landed cost adjustments', 'the job of a settlement that is not there', format('select public.fn_lca_retry(%L)', gen_random_uuid()), 'Settlement not found');
 
