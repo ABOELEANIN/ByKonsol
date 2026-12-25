@@ -114,7 +114,15 @@ select t.refused('wrong input', 'a refund that is not below 0', t.adj_sql('AD-R'
 select t.refused('landed cost adjustments', 'a refund that was not received', t.adj_sql('AD-R', 'LA', '{"cause": "DRAWBACK_REFUND", "duty": -100}'), 'Only 0');
 
 -- the page of the fiscal years learns of it
-select t.ok('fiscal years', 'a year knows how many settlements are in the cost and how many Finance knows', (select bool_and(y -> 'settlements' ? 'adjusted' and y -> 'settlements' ? 'informed') from jsonb_array_elements(public.fn_fyr_home() -> 'years') y));
+create function pg_temp.in_year() returns text language sql as $$ select concat_ws(' ', y #>> '{settlements,all}', y #>> '{settlements,adjusted}', y #>> '{settlements,informed}') from jsonb_array_elements(public.fn_fyr_home() -> 'years') y where y ->> 'code' = '2025' $$;
+do $$ begin perform t.do(t.stl_sql('ST-Z', 'YA', 100, jsonb_build_object('report_id', (t.rep('2025')).id))); perform t.accepted('ST-Z'); perform t.do(t.sstep('ST-Z', 'ASSESS', '{"reference": "AS-Z", "duty": 100, "charge": 0, "vat": 0}')); perform t.as_person('approver'); perform t.do(t.sstep('ST-Z', 'ACCEPT')); perform t.as_person('manager'); end $$;
+select t.ok('fiscal years', 'a settlement of the year is not in the cost yet', pg_temp.in_year() = '1 0 0', pg_temp.in_year());
+do $$ begin perform t.do(t.adj_sql('AD-Z', 'YA', jsonb_build_object('settlement_id', (t.stl('ST-Z')).id, 'finance_person', t.id('finance')))); perform t.agree('AD-Z'); end $$;
+select t.ok('fiscal years', 'approved, it is in the cost', pg_temp.in_year() = '1 1 0', pg_temp.in_year());
+select t.as_person('finance');
+do $$ begin perform t.do(t.astep('AD-Z', 'NOTIFIED')); end $$;
+select t.as_person('manager');
+select t.ok('fiscal years', 'and Finance knows when its person has opened it', pg_temp.in_year() = '1 1 1', pg_temp.in_year());
 
 select t.as_person('purchaser');
 select t.refused('no right', 'a purchaser sees no landed cost adjustments', 'select public.fn_lca_home()', 'manager');
