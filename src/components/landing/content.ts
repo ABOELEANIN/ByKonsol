@@ -2,6 +2,7 @@
 
 import type { WEBSITE_ICONS } from '@/shared/ui/iconMap'
 import { DEFAULT_CONTENT } from './defaultContent'
+import { newId } from './editing'
 import { preview } from './preview'
 import { upgraded } from './upgrade'
 
@@ -26,7 +27,7 @@ export interface ModuleItem {
   features: string[]
   example?: ModuleExample
 }
-interface ZoneItem {
+export interface ZoneItem {
   id: string
   code: string
   name: string
@@ -41,7 +42,7 @@ export interface FeatureItem {
   color: string
 }
 
-interface SectionBase {
+export interface SectionBase {
   id: string
   show: boolean
   navLabel: string
@@ -54,21 +55,6 @@ export type Section =
 export type SectionType = Section['type']
 /** A section of one type */
 export type SectionOf<K extends SectionType> = Extract<Section, { type: K }>
-/** Every field any section can have, for editor code that sets fields on the section it is showing. */
-type EditableSection = SectionBase & {
-  label: string
-  title: string
-  sub: string
-  items: (Partial<ModuleItem & ZoneItem & FeatureItem> & { id: string })[]
-  primary: Link
-  secondary: Link
-}
-
-/** The section as the editor sees it. The editor shows only the fields of the section's own type, so no other field is read. */
-export const editable = (section: Section) =>
-  // eslint-disable-next-line local/no-double-assertion -- the four section types share no common shape with the merged one
-  section as unknown as EditableSection
-
 /** The parts between the sections: the sample workspace, the cost example, the questions and the demo topics */
 interface Extras {
   studio: { label: string; title: string; intro: string; local: string }
@@ -94,23 +80,6 @@ export interface LandingContent {
 }
 
 export type IconName = keyof typeof WEBSITE_ICONS
-
-export const SWATCHES = [
-  '#38BDF8',
-  '#6366F1',
-  '#A855F7',
-  '#22C55E',
-  '#F97316',
-  '#FBBF24',
-  '#60A5FA',
-  '#34D399',
-  '#C084FC',
-  '#FB7185',
-  '#F1F5F9',
-]
-
-let n = 0
-export const newId = (p = 'x') => `${p}${Date.now().toString(36)}${(n++).toString(36)}`
 
 const demo = DEFAULT_CONTENT.nav.cta.href
 

@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { newId, type SectionOf } from '../content'
+import type { SectionOf } from '../content'
+import { newId } from '../editing'
 import { ItemTools, T } from '../LandingParts'
 import { preview } from '../preview'
 import { TradePreview } from '../TradePreview'

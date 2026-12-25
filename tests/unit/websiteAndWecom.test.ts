@@ -2,7 +2,8 @@
 // The start page while it is edited in place, and the page that connects WeCom.
 import { act } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { DEFAULT_CONTENT, editable, type LandingContent } from '@/components/landing/content'
+import { DEFAULT_CONTENT, type LandingContent } from '@/components/landing/content'
+import { editable } from '@/components/landing/editing'
 import LandingView from '@/components/landing/LandingView'
 import WecomSetupClient from '@/features/messaging/components/WecomSetupClient'
 import { partOf } from './support/part'

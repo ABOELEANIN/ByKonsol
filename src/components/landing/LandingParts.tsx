@@ -1,6 +1,7 @@
 'use client'
 
-import { LandingContent, Link, SWATCHES, newId, editable } from './content'
+import type { LandingContent, Link } from './content'
+import { SWATCHES, editable, newId } from './editing'
 import {
   CSSProperties,
   useRef,

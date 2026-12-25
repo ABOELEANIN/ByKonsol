@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react'
-import { newId, type ModuleItem, type SectionOf } from '../content'
+import type { ModuleItem, SectionOf } from '../content'
+import { newId } from '../editing'
 import { ItemTools, T } from '../LandingParts'
 import { cardEditor, Field, type Editor } from './Field'
 import type { SectionProps } from './sectionProps'
