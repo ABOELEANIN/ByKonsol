@@ -1511,6 +1511,73 @@ test('the organisation: departments, functions and the people in them', async ({
   await expect(page.getByText(/Cannot be renamed, switched off or deleted/)).toHaveCount(0)
 })
 
+test('a portal admin edits every detail of an organization, also of one in the general directory', async ({ page }) => {
+  screenSql(`set session_replication_role = replica;
+    insert into md.sty (row_key, tenant_id, sty_code, sty_name) values ('WHS', 'a1000000-0000-0000-0000-000000000001', 'WHS', 'Warehouse') on conflict do nothing;
+    select core.org_create('Quiet Weavers', null, 'EG', null, null)
+      where not exists (select 1 from core.organizations where legal_name_en like 'Quiet Weavers%')`)
+  await signIn(page, 'platform')
+  await page.goto('/platform/organizations')
+  const says = (text: string | RegExp) => expect(page.getByText(text).last()).toBeVisible()
+  await page.getByRole('button', { name: 'EXPAND', exact: true }).click()
+  await expect(page.getByRole('button', { name: /Delta Mills/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Quiet Weavers/ })).toHaveCount(0)
+  await page.getByPlaceholder('Search name or Tax ID…').fill('quiet')
+  await page.getByRole('button', { name: /GENERAL DIRECTORY.*Quiet Weavers/ }).click()
+  await page.getByRole('button', { name: 'EDIT DETAILS' }).click()
+
+  const drawer = page.getByRole('dialog')
+  const press = (name: string) => drawer.getByRole('button', { name, exact: true }).click()
+  // the name, the country and the group
+  await drawer.getByLabel(/^LEGAL NAME/).fill('Quiet Weavers Ltd')
+  await drawer.getByLabel('COUNTRY').selectOption('EG')
+  await drawer.getByLabel('BELONGS TO THE GROUP').fill('delta')
+  await press('Delta Mills')
+  await press('SAVE DETAILS')
+  await says(/Saved/)
+  await expect(page.getByText('QUIET WEAVERS LTD', { exact: true })).toBeVisible()
+
+  // a number that belongs to somebody else is refused, its own is saved and corrected
+  await press('+ ADD NUMBER')
+  await expect(drawer.getByRole('button', { name: 'SAVE', exact: true })).toBeDisabled()
+  await drawer.getByLabel(/^NUMBER/).fill('900-100')
+  await press('SAVE')
+  const row = (name: string) => drawer.getByRole('group', { name, exact: true })
+  await row('900-100').getByRole('button', { name: 'EDIT' }).click()
+  await drawer.getByLabel(/^NUMBER/).fill('900-200')
+  await press('SAVE')
+  await expect(row('900-200')).toContainText('Tax ID · Egypt')
+
+  // an address and a contact there; the address goes, the contact stays
+  await press('+ ADD ADDRESS')
+  await drawer.getByLabel(/^NAME/).fill('Mill 1')
+  await drawer.getByLabel('SITE TYPE').selectOption('WHS')
+  await drawer.getByLabel('CITY').fill('Tanta')
+  await press('SAVE')
+  await expect(row('Mill 1')).toContainText('Warehouse · Tanta · Egypt')
+  await press('+ ADD CONTACT')
+  await drawer.getByLabel(/^FULL NAME/).fill('Salma Quiet')
+  await drawer.getByLabel('SITE', { exact: true }).selectOption({ label: 'Mill 1' })
+  await drawer.getByLabel('Main contact').check()
+  await press('SAVE')
+  await expect(row('Salma Quiet')).toContainText('Mill 1')
+  await row('Mill 1').getByRole('button', { name: 'DELETE' }).click()
+  await press('YES, DELETE')
+  await expect(row('Mill 1')).toHaveCount(0)
+  await expect(row('Salma Quiet')).not.toContainText('Mill 1')
+  expect(
+    screenSql(`select o.legal_name_en || '|' || o.country_code || '|' || g.legal_name_en || '|' || i.id_value || '|' || p.full_name
+      from core.organizations o join core.organizations g on g.org_uid::text = o.parent_org_uid join core.org_identifiers i on i.org_uid = o.org_uid::text
+      join public.partner_contacts p on p.tenant_id = o.organization_id where o.legal_name_en like 'Quiet Weavers%'`),
+  ).toBe('Quiet Weavers Ltd|EG|Delta Mills|900-200|Salma Quiet')
+
+  // it has no people or departments yet; the address of the page opens it again
+  const id = screenSql(`select organization_id from core.organizations where legal_name_en like 'Quiet Weavers%'`)
+  await page.goto(`/platform/organizations?company=${id}`)
+  await expect(page.getByText('QUIET WEAVERS LTD', { exact: true })).toBeVisible()
+  await expect(page.getByText(/^PEOPLE · /)).toHaveCount(0)
+})
+
 test('the people of an organization: added, changed, switched off, removed and restored', async ({ page }) => {
   const org = screenSql(`select u.tenant_id from public.users u where u.username = 'delta_manager'`)
   screenSql(`set session_replication_role = replica;

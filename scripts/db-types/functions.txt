@@ -268,6 +268,11 @@ fn_order_link_reject(p_link uuid, p_note text DEFAULT NULL::text)>void
 fn_order_link_suggest(p_other_kind text, p_other_order uuid)>jsonb
 fn_order_links_mine(p_kind text)>jsonb
 fn_order_unlink(p_link uuid)>void
+fn_org_admin_delete(p_org uuid, p_part text, p_id uuid)>jsonb
+fn_org_admin_find(p_q text)>TABLE(id uuid, name text, tax_id text, country_code text, company_type text, is_active boolean)
+fn_org_admin_get(p_org uuid)>jsonb
+fn_org_admin_lists(p_lang text)>jsonb
+fn_org_admin_save(p_org uuid, p_part text, p jsonb)>jsonb
 fn_org_function_save(p_company uuid, p_id uuid, p_name text, p_department uuid, p_module_code text DEFAULT NULL::text, p_is_active boolean DEFAULT true)>uuid
 fn_org_lookup_by_identifier(p_type text, p_country text, p_value text)>TABLE(org_id uuid, name text, country_code character, is_tenant boolean)
 fn_org_reorder(p_company uuid, p_kind text, p_ids uuid[])>void

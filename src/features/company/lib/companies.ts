@@ -6,7 +6,8 @@ export interface Company {
   name: string
   tax_id: string | null
   country_code: string | null
-  company_type: CompanyType
+  /** null = in the general directory: no Portal Customer works with it yet */
+  company_type: CompanyType | null
   is_active: boolean
 }
 export interface CompanyUser {
@@ -42,6 +43,10 @@ export const shownCompanies = (companies: Company[], filter: CompanyFilter, sear
       (filter === 'all' || c.company_type === filter) &&
       (!search || c.name.toLowerCase().includes(search.toLowerCase()) || !!c.tax_id?.includes(search)),
   )
+
+/** The organizations of the general directory that a search found: only when every type is shown */
+export const alsoFound = (found: Company[], companies: Company[], filter: CompanyFilter) =>
+  filter === 'all' ? found.filter(f => !companies.some(c => c.id === f.id)) : []
 
 /** How many rows belong to each organization. */
 export function countBy<T>(rows: T[], companyOf: (row: T) => string): Map<string, number> {

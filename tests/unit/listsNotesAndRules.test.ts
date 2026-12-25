@@ -159,19 +159,23 @@ describe('a document as slides', () => {
 describe('organizations', () => {
   it('show their people and manager, and are found by type', async () => {
     const calls = { setSelected: vi.fn(), setSearch: vi.fn(), setFilter: vi.fn(), load: vi.fn() }
-    const shown = ['c1', 'c2', 'c3', 'o1'].map(id => ({
+    const types: Record<string, string | null> = { o1: 'stakeholder', d1: null }
+    const shown = ['c1', 'c2', 'c3', 'o1', 'd1'].map(id => ({
       id,
       name: id,
       tax_id: '9',
-      company_type: id === 'o1' ? 'stakeholder' : 'customer',
+      country_code: 'EG',
+      company_type: id in types ? types[id] : 'customer',
     }))
     const managers: Record<string, object> = { c1: { name: 'Mona' }, c2: { name: 'Omar', pending: true } }
     const m = {
       ...{ search: '', filter: 'all', asked: true, why: '', shown, selected: 'c1', usersOf: () => 2, deptsOf: () => 3 },
-      ...{ lmOf: (id: string) => managers[id] ?? null, ...calls },
+      ...{ lmOf: (id: string) => managers[id] ?? null, found: { why: '', again: vi.fn() }, ...calls },
     }
     const p = await draw(CompanyList, { m })
-    expect(p.text()).toMatch(/c12 USERS · 3 DEPTS · LM: Mona.*Omar \(no login yet\).*LM: NONE.*o12 USERS · 3 DEPTS/)
+    expect(p.text()).toMatch(
+      /c12 USERS · 3 DEPTS · LM: Mona.*Omar \(no login yet\).*LM: NONE.*o12 USERS · 3 DEPTSGENERAL DIRECTORY9d1EG/,
+    )
     await click(p.at.querySelectorAll('button[aria-pressed]')[3])
     await p.type('x', 'input')
     for (const b of [...p.at.querySelectorAll('button:not([aria-pressed])')].slice(0, 3)) await click(b)
