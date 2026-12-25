@@ -322,6 +322,7 @@ describe('support programmes', () => {
     ...{ id: 'p1', name: 'Fairs', source_id: 's1', exports_from: '2026-01-01', exports_to: null, apply_by: null },
     ...{ ceiling: null, currency: null, without_zones: true, conditions: 'Only once', regulation: 'Decree 5' },
     ...{ article: 'Art. 2', verified_on: null, rates: [{ sector: 'Textile', hs_prefix: '52', rate_pct: 8 }] },
+    ...{ council: 'Textile council', markets: ['KE', 'ZA'], collected_pct: 80 },
   }
   const PLAIN: Programme = {
     ...FAIRS,

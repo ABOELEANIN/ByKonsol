@@ -403,6 +403,8 @@ read | core.sync_issue | S
 read | core.tax_id_formats | SLDIXOU
 read | cst.acid | SLDIU
 read | cst.bom_use | SL
+read | cst.books_entry | SL
+read | cst.books_file | SL
 read | cst.charge_rule | SL
 read | cst.claim | SL
 read | cst.claim_event | SL
@@ -425,9 +427,11 @@ read | cst.declaration_line_invoice | SLDIU
 read | cst.declaration_original | SLDIU
 read | cst.declaration_place_change | SLDIU
 read | cst.declaration_tax | SLDIU
+read | cst.export_receipt | SL
 read | cst.exposure | SL
 read | cst.exposure_answer | SL
 read | cst.exposure_event | SL
+read | cst.finance_notice | SL
 read | cst.fiscal_event | SL
 read | cst.fiscal_period | SL
 read | cst.fiscal_year | SL

@@ -80,7 +80,7 @@ select t.as_person('finance');
 do $$ begin perform t.do(t.astep('AD-1', 'DISPUTED', '{"note": "which lots?"}')); perform t.do(t.astep('AD-1', 'ACKNOWLEDGED')); perform t.do(t.astep('AD-1', 'TREATED')); end $$;
 select t.as_person('manager');
 select t.refused('landed cost adjustments', 'an entry in the books has a number', t.astep('AD-1', 'POSTED'), 'number of the entry');
-do $$ begin perform t.do(t.astep('AD-1', 'POSTED', '{"reference": "JV-1"}')); perform t.do(t.astep('AD-1', 'RECONCILED', '{"reference": "REC-1"}')); perform t.do(t.astep('AD-1', 'CLOSED')); end $$;
+do $$ begin perform t.do(t.astep('AD-1', 'POSTED', '{"reference": "JV-1"}')); perform t.do(t.rpc('fn_books_import', '{"file_name": "books.csv", "rows": [{"entry_no": "JV-1", "day": "2026-01-05", "account": "1300", "debit": 120520, "currency": "EGP"}, {"entry_no": "JV-1", "day": "2026-01-05", "account": "2100", "credit": 120520, "currency": "EGP"}]}')); perform t.do(t.astep('AD-1', 'RECONCILED')); perform t.do(t.astep('AD-1', 'CLOSED')); end $$;
 select t.ok('landed cost adjustments', 'every step is kept with its evidence', (select count(*) = 12 and bool_or(e ->> 'action' = 'POSTED' and e ->> 'reference' = 'JV-1') from jsonb_array_elements(t.aview('AD-1') -> 'events') e), (t.aview('AD-1') -> 'events')::text);
 
 -- a new assessment brings only the difference, and the material has moved

@@ -4,7 +4,7 @@
 
 How much material a product may use: what the organization expects, what it submitted, what the authority accepted, and what was really used.
 
-**9.0 of 10.** Measured 2026-12-25 on release 27 (migration 20261225163000). Self-assessed: this is not a certification. Pass gives all points, partial gives half, failed and unverified give none.
+**9.0 of 10.** Measured 2026-12-25 on release 30 (migration 20261225213000). Self-assessed: this is not a certification. Pass gives all points, partial gives half, failed and unverified give none.
 
 - Tables: `cst.norm`, `cst.norm_line`, `cst.loss_kind`, `cst.loss_treatment`, `cst.paper`, `cst.bom_use`, `cst.making_order`, `cst.making_move`, `cst.norm_dispute`, `cst.norm_dispute_event`
 - Code: `src/features/industrial/`, `supabase/migrations/20261225104500_industrial_control_authority.sql`

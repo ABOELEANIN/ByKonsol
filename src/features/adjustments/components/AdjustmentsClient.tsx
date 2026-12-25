@@ -6,15 +6,17 @@ import { useAdjustments, type Loaded, type Tab } from '../hooks/useAdjustments'
 import { AdjustmentForm, StepForm } from './AdjustmentForms'
 import { AdjustmentsList } from './AdjustmentsList'
 import { AdjustmentWindow } from './AdjustmentWindow'
+import { BooksTab } from './BooksTab'
 import { SumsTab } from './SumsTab'
 import { WaitingTab } from './WaitingTab'
 
 const TABS: [Tab, string][] = [
   ['LIST', 'ADJUSTMENTS'],
   ['WAITING', 'SETTLEMENTS NOT IN THE COST YET'],
+  ['BOOKS', 'BOOKS'],
   ['SUMS', 'SUMS'],
 ]
-const PAGES = { LIST: AdjustmentsList, WAITING: WaitingTab, SUMS: SumsTab }
+const PAGES = { LIST: AdjustmentsList, WAITING: WaitingTab, BOOKS: BooksTab, SUMS: SumsTab }
 
 function Loadable({ m }: { m: Loaded }) {
   const Page = PAGES[m.tab]

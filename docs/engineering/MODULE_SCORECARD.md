@@ -4,7 +4,7 @@
 
 **TARGET NOT YET ACHIEVED**: **9.4 of 10** on average over 12 modules.
 
-Measured 2026-12-25 on release 27 (migration 20261225163000). Self-assessed: this is not a certification.
+Measured 2026-12-25 on release 30 (migration 20261225213000). Self-assessed: this is not a certification.
 
 Each dimension has 0 to 10 points. The criteria behind a number, with their evidence, are on the page of the module.
 

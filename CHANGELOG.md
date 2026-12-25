@@ -11,6 +11,12 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
   lines, with everything that hangs on them.
 - BILLS of service providers beside the price of their contract: one that differs is no cost before a second person accepts it or an amount is agreed.
 - Prices of contracts and tariffs keep their history: older shipments keep the prices they had.
+- GUARANTEES say what they cover (duty, VAT, other taxes, the monthly charge) and can be changed, claimed by customs, replaced or cancelled, each with
+  its paper.
+- IN THE BOOKS: Finance reads in the entries of its accounting program, and an adjustment counts as checked only when the same entry and amount are
+  there. Finance is told, reminded, and after that the managers.
+- EXPORT MONEY & EXPECTED SUPPORT: money received for each export, and what each programme is expected to pay. A programme can ask for a share of
+  the export money before a claim is sent.
 - FILE OF THE SHIPMENT: what keeps it open, and closing it once nothing does.
 - MATERIAL TRACE and CONTROL TOWER: where a lot went and what is in an export, and what needs a person today over all customs modules.
 - INDUSTRIAL CONTROL: own, submitted and accepted consumption by kind of loss, orders of the factory with their mass balance, and disagreements.

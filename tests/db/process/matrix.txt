@@ -897,3 +897,27 @@ Close the file of a shipment | again | again: a file is closed twice
 Close the file of a shipment | breaks off halfway | halfway: close the file of a shipment: nothing of it stays
 Close the file of a shipment | works afterwards | afterwards: close the file of a shipment
 Close the file of a shipment | history | who did it: close the file of a shipment
+Read in the books | works | finance: the page shows both amounts beside each other
+Read in the books | wrong input | wrong input: debit and credit differ
+Read in the books | no right | no right: an internal user reads in the books
+Read in the books | two at once | two at once: two people read in one file of the books: one entry stays
+Read in the books | again | again: the same file of the books is read in again: nothing is doubled
+Read in the books | breaks off halfway | halfway: read in the books: nothing of it stays
+Read in the books | works afterwards | afterwards: read in the books
+Read in the books | history | who did it: read in the books
+Record export money | works | export money: 600 of 1,000 came in
+Record export money | wrong input | wrong input: export money without the paper of the bank
+Record export money | no right | no right: an internal user records export money
+Record export money | two at once | two at once: one paper of the bank entered by two people counts once
+Record export money | again | again: one paper of the bank for one export twice
+Record export money | breaks off halfway | halfway: record export money: nothing of it stays
+Record export money | works afterwards | afterwards: record export money
+Record export money | history | who did it: record export money
+Replace a guarantee | works | guarantees: the new one secures the same, amount by amount
+Replace a guarantee | wrong input | wrong input: an amount stands for something unknown
+Replace a guarantee | no right | no right: an internal user replaces a guarantee
+Replace a guarantee | two at once | two at once: a guarantee is replaced once
+Replace a guarantee | again | again: a guarantee replaced twice
+Replace a guarantee | breaks off halfway | halfway: replace a guarantee: nothing of it stays
+Replace a guarantee | works afterwards | afterwards: replace a guarantee
+Replace a guarantee | history | who did it: replace a guarantee

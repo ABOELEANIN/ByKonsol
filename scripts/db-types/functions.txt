@@ -592,3 +592,6 @@ fn_order_confirm(p jsonb)>uuid
 fn_order_ship(p_line uuid, p_shipment uuid, p_qty numeric)>void
 fn_shipment_file(p_shipment uuid)>jsonb
 fn_shipment_file_close(p_shipment uuid, p_close boolean, p_note text DEFAULT NULL::text)>void
+fn_books_import(p jsonb)>jsonb
+fn_export_receipt_save(p jsonb)>bigint
+fn_edf_forecast()>jsonb

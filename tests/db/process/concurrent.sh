@@ -429,3 +429,10 @@ q "select t.ok('two at once', 'a bill is put in dispute once', (select count(*) 
 q "select t.as_person('manager'); do \$\$ begin perform t.do(t.bill_step('B-RACE', 'WITHDRAW')); end \$\$" >/dev/null
 twice manager approver "t.file_sql('Q-1', true)"
 q "select t.ok('two at once', 'the file of a shipment is closed once', (select action = 'CLOSED' from ops.shipment_file_event where shipment_id = t.id('Q-1') order by id desc limit 1) and $(says 'done already'), '$(err)')" >/dev/null
+twice manager approver "t.books_sql('J-RACE', 5)"
+q "select t.ok('two at once', 'two people read in one file of the books: one entry stays', (select count(*) = 1 from cst.books_entry where entry_no = 'J-RACE'), '$(err)')" >/dev/null
+twice manager approver "t.money_in('G7-1', 5, '{\"reference\": \"RACE\"}')"
+q "select t.ok('two at once', 'one paper of the bank entered by two people counts once', (select count(*) = 1 from cst.export_receipt where reference = 'RACE') and $(says 'entered for this export already'), '$(err)')" >/dev/null
+q "select t.as_person('manager'); do \$\$ begin perform t.do(t.lg('L-RACE', 900)); end \$\$" >/dev/null
+twice manager approver "t.gmove('L-C', 'REPLACE', jsonb_build_object('reference', 'RACE', 'other_id', t.gid('L-RACE')))"
+q "select t.ok('two at once', 'a guarantee is replaced once', (select sum(amount) = 600 from cst.guarantee_move where guarantee_id = t.gid('L-RACE') and kind = 'USE') and $(says 'ended on'), '$(err)')" >/dev/null

@@ -3,13 +3,15 @@ import type { Values } from '@/features/customs/fields'
 import { usePapers } from '@/features/customs/papers'
 import { createClient } from '@/infra/supabase/client'
 import { recordOf } from '@/shared/lib/answers'
+import { fileRows } from '@/shared/lib/sheet'
 import { errMsg } from '@/shared/ui/kit'
 import { useWindow } from '@/shared/ui/useWindow'
 import * as data from '../data/adjustments'
 import type { Home } from '../lib/adjustments'
+import { entriesOf } from '../lib/books'
 import { toSave } from '../lib/forms'
 
-export type Tab = 'LIST' | 'WAITING' | 'SUMS'
+export type Tab = 'LIST' | 'WAITING' | 'BOOKS' | 'SUMS'
 
 /** The page LANDED COST ADJUSTMENTS: what is read, and every change that can be made */
 export function useAdjustments(flash: (msg: string, ok?: boolean) => void) {
@@ -38,9 +40,16 @@ export function useAdjustments(flash: (msg: string, ok?: boolean) => void) {
     return !error
   }
   const papers = usePapers({ db, organization: home?.organization ?? '', busy, flash, change: run })
+  async function readBooks(file: File) {
+    const rows = await fileRows(file).catch(() => null)
+    if (!rows) return flash('This file cannot be read', false)
+    const got = entriesOf(rows)
+    if (got.missing) return flash('The file needs the headings ENTRY, DAY, ACCOUNT, DEBIT, CREDIT and CURRENCY', false)
+    await run(() => data.importBooks(db, { file_name: file.name, rows: got.rows }), 'The entries were read in')
+  }
   const lineOf = (v: Values) => home?.lines.find(l => l.line_id === v.line_id)
   return {
-    ...{ home, why, load, tab, setTab, busy, papers, show, form, step, flash },
+    ...{ home, why, load, tab, setTab, busy, papers, show, form, step, flash, readBooks },
     /** The adjustment whose window is open, as it is now */
     shown: home?.adjustments.find(a => a.id === shown),
     save: (v: Values) => form.save(() => run(() => data.saveAdjustment(db, toSave(v, lineOf(v))))),

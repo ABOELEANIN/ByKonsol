@@ -3509,6 +3509,12 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_books_import: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
       fn_cache_bump: {
         Args: {
           p_keys: string[] | null
@@ -3989,6 +3995,10 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_edf_forecast: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
       fn_email_disconnect: {
         Args: {
           p_kind: string | null
@@ -4172,6 +4182,12 @@ export type Database = {
         Args: {
           p_tenant: string | null
           p_consumption_id: number | null
+        }
+        Returns: number
+      }
+      fn_export_receipt_save: {
+        Args: {
+          p: JsonInput | null
         }
         Returns: number
       }

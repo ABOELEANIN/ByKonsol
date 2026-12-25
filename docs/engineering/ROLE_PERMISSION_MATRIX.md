@@ -157,6 +157,8 @@ Empty: nobody.
 | core.tax_id_formats                          | SLDIXOU | S    | S      | S      |
 | cst.acid                                     | SLDIU   | S    | SLDI   | SL     |
 | cst.bom_use                                  | SL      |      |        |        |
+| cst.books_entry                              | SL      |      |        |        |
+| cst.books_file                               | SL      |      |        |        |
 | cst.charge_rule                              | SL      |      |        |        |
 | cst.claim                                    | SL      |      |        |        |
 | cst.claim_event                              | SL      |      |        |        |
@@ -179,9 +181,11 @@ Empty: nobody.
 | cst.declaration_original                     | SLDIU   |      |        |        |
 | cst.declaration_place_change                 | SLDIU   |      |        |        |
 | cst.declaration_tax                          | SLDIU   | SLDI | SLDI   | SLDI   |
+| cst.export_receipt                           | SL      |      |        |        |
 | cst.exposure                                 | SL      |      |        |        |
 | cst.exposure_answer                          | SL      |      |        |        |
 | cst.exposure_event                           | SL      |      |        |        |
+| cst.finance_notice                           | SL      |      |        |        |
 | cst.fiscal_event                             | SL      |      |        |        |
 | cst.fiscal_period                            | SL      |      |        |        |
 | cst.fiscal_year                              | SL      |      |        |        |

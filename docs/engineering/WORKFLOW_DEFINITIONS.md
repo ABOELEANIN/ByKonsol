@@ -15,6 +15,7 @@ Diagrams of each are on its own page. A step that does not fit the state is refu
 | Settlement                   | inside, at customs, paid, Finance                                                        | yes           | [settlement](FISCAL_YEAR_SETTLEMENT.md)                              |
 | Cost adjustment              | draft to closed                                                                          | yes           | [Finance](FINANCE_ADJUSTMENT_WORKFLOW.md)                            |
 | Bill of a provider           | entered, fits or differs, in dispute, agreed, withdrawn                                  | yes           | [bills](PURCHASING_SHIPPING_CONTRACTS.md#bills-of-service-providers) |
+| Guarantee                    | free, in use, ended (last day, cancelled, replaced)                                      | no            | [guarantees](CUSTOMS_GUARANTEES.md)                                  |
 | File of a shipment           | open, closed, opened again                                                               | no            | [file](PURCHASING_SHIPPING_CONTRACTS.md#the-file-of-a-shipment)      |
 | Proof of origin              | worked out from paper, check and day                                                     | yes           | [engine](CUSTOMS_COMPLIANCE_ENGINE.md#proof-of-origin)               |
 

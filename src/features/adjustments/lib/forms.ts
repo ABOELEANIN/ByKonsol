@@ -92,13 +92,14 @@ export const STEP_TITLES: Record<string, string> = {
 }
 export const newStep = (a: Adjustment, action: string): Values => ({ id: a.id, action, day: todayIso() })
 export function stepFields(action: string): FieldSpec[] {
-  const books = action === 'POSTED' || action === 'RECONCILED'
+  const books = action === 'POSTED'
   return [
     {
       ...{ key: 'reference', max: 200, required: books },
       label: books ? 'NUMBER OF THE ENTRY IN THE BOOKS' : 'NUMBER OF THE LETTER OR MESSAGE',
       hint: books ? undefined : 'The person of Finance can leave it empty',
-      when: () => action !== 'CLOSED',
+      // the entry is checked with the number that was written down before
+      when: () => action !== 'CLOSED' && action !== 'RECONCILED',
     },
     { key: 'day', label: 'DAY', kind: 'day', required: true },
     { key: 'note', label: 'NOTE', max: 2000 },

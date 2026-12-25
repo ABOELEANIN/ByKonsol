@@ -7,6 +7,7 @@ import type { Home } from '../lib/claims'
 import { ClaimsList } from './ClaimsList'
 import { ClaimWindow } from './ClaimWindow'
 import { Extensions } from './Extensions'
+import { Forecast } from './Forecast'
 import { Guarantees, GuaranteeWindow, MoveWindow } from './Guarantees'
 import { Machinery } from './Machinery'
 import { Overview } from './Overview'
@@ -29,6 +30,7 @@ const TABS: [Tab, string][] = [
   ['EXTENSIONS', 'EXTRA MONTHS'],
   ['MACHINERY', 'MACHINERY'],
   ['PROGRAMMES', 'SUPPORT PROGRAMMES'],
+  ['FORECAST', 'EXPORT MONEY & EXPECTED SUPPORT'],
   ['PAIRS', 'WHAT GOES TOGETHER'],
   ['REPORTS', 'REPORTS'],
   ['SOURCES', 'LEGAL SOURCES'],
@@ -41,6 +43,7 @@ function OwnList({ m, home, flash }: Part) {
   if (m.tab === 'REFUSED') return <RefusedGoods flash={flash} after={() => void m.load()} />
   if (m.tab === 'RETURNS') return <ReturnedGoods on={home.on.DRW} flash={flash} after={() => void m.load()} />
   if (m.tab === 'EXTENSIONS') return <Extensions flash={flash} after={() => void m.load()} />
+  if (m.tab === 'FORECAST') return <Forecast on={home.on.EDF} flash={flash} />
   if (m.tab === 'MACHINERY') return <Machinery flash={flash} />
   return m.tab === 'PAIRS' && <Pairs sources={home.sources} flash={flash} />
 }

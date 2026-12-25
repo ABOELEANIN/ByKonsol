@@ -19,6 +19,10 @@ export const saveNoticeDays = (db: Db, days: number[]) => db.rpc('fn_last_day_se
 export const saveProgramme = (db: Db, p: Json) => db.rpc('fn_programme_save', { p })
 export const saveSource = (db: Db, p: Json) => db.rpc('fn_reg_source_save', { p })
 
+/** public.fn_edf_forecast: the exports with the money that came in, and what the programmes of the list could bring */
+export const exportMoney = (db: Db) => db.rpc('fn_edf_forecast')
+export const saveReceipt = (db: Db, p: Json) => db.rpc('fn_export_receipt_save', { p })
+
 /** public.fn_rcv_returns: goods that were exported again unchanged, and the lots and export lines to choose from */
 export const returnsHome = (db: Db) => db.rpc('fn_rcv_returns')
 export const saveReturn = (db: Db, p: Json) => db.rpc('fn_rcv_return_save', { p })

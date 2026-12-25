@@ -4,7 +4,7 @@
 
 Machines and equipment come in for a time. The duty is suspended, a share of it is paid for each month, and the machine leaves or is released for good.
 
-**9.8 of 10.** Measured 2026-12-25 on release 27 (migration 20261225163000). Self-assessed: this is not a certification. Pass gives all points, partial gives half, failed and unverified give none.
+**9.8 of 10.** Measured 2026-12-25 on release 30 (migration 20261225213000). Self-assessed: this is not a certification. Pass gives all points, partial gives half, failed and unverified give none.
 
 - Tables: `cst.machine_stay`, `cst.machine_rule`, `cst.machine_payment`, `cst.machine_extension`, `cst.regime_move`, `cst.guarantee`
 - Code: `src/features/obligations/`, `src/features/claims/`, `supabase/migrations/20261224183000_machinery_charge.sql`, `supabase/migrations/20261225123000_obligations_and_regime_moves.sql`, `supabase/migrations/20261225133500_machine_currency_and_release_credit.sql`

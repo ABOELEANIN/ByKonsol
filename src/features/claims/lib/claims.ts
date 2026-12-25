@@ -17,6 +17,10 @@ export type Move = {
   note: string | null
   declaration_id: string | null
   declaration_no: string | null
+  /** What the amount stands for, by how much it changed the guarantee, and the other guarantee when one replaced the other */
+  component: string | null
+  change: number | null
+  other: string | null
   reversed: boolean
 }
 export type Guarantee = {
@@ -34,6 +38,12 @@ export type Guarantee = {
   renew_on: string | null
   /** What the bank takes for it, in its own currency */
   charges: number | null
+  /** What it stands for; empty: everything */
+  covers: string[] | null
+  ended_on: string | null
+  ended_how: 'CANCELLED' | 'REPLACED' | null
+  replaced_with: string | null
+  papers: Paper[]
   last_day: string | null
   note: string | null
   used: number
@@ -193,6 +203,7 @@ export type Payment = {
 
 export const GUARANTEE_KINDS: Opt[] = [
   { value: 'BANK', label: 'Bank guarantee' },
+  { value: 'LETTER', label: 'Letter of guarantee' },
   { value: 'INSURANCE', label: 'Insurance policy' },
   { value: 'CASH', label: 'Cash deposit' },
   { value: 'CORPORATE', label: 'Corporate guarantee' },
@@ -212,6 +223,7 @@ export type GuaranteeForm = Record<
   | 'expires_on'
   | 'renew_on'
   | 'charges'
+  | 'covers'
   | 'note',
   string
 >
@@ -228,6 +240,7 @@ export const newGuarantee: GuaranteeForm = {
   expires_on: '',
   renew_on: '',
   charges: '',
+  covers: '',
   note: '',
 }
 export const guaranteeForm = (g: Guarantee) =>
@@ -246,7 +259,21 @@ export const MOVES: Opt[] = [
   { value: 'USE', label: 'Use for a declaration' },
   { value: 'RELEASE', label: 'Released by customs' },
   { value: 'EXTEND', label: 'New last day' },
+  { value: 'AMEND', label: 'New amount' },
+  { value: 'CLAIM', label: 'Claimed by customs' },
+  { value: 'REPLACE', label: 'Replaced by another guarantee' },
+  { value: 'CANCEL', label: 'Given back' },
 ]
+export const COMPONENTS: Opt[] = [
+  { value: 'DUTY', label: 'Duty' },
+  { value: 'VAT', label: 'VAT' },
+  { value: 'CHARGE', label: 'Other charges' },
+]
+/** The covers of the window (DUTY,VAT) as the database takes them; empty is everything */
+export const coversOf = (f: GuaranteeForm) => ({ ...f, covers: f.covers ? f.covers.split(',') : [] })
+/** The covers of the window with one more or one less */
+export const withCover = (covers: string, value: string, on: boolean) =>
+  [...covers.split(',').filter(c => c && c !== value), ...(on ? [value] : [])].join(',')
 export const CLAIM_KINDS: Opt[] = [
   { value: 'DRW', label: 'Duty back on exports (drawback)' },
   { value: 'FNL', label: 'Duty back on refused goods (home use)' },

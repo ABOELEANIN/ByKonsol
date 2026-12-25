@@ -49,15 +49,31 @@ const MONEY: Money = {
 const GUARANTEE: Guarantee = {
   ...{ id: 'g1', guarantee_no: 'LG-1', kind: 'BANK', issuer: 'First Bank', scheme: 'TAD', currency: 'EGP' },
   ...{ amount: 1000, issued_on: '2025-01-01', expires_on: '2025-12-31', last_day: '2025-12-31', note: null, used: 700 },
-  ...{ beneficiary: 'Alexandria customs', renew_on: '2025-12-01', charges: 12.5 },
+  ...{ beneficiary: 'Alexandria customs', renew_on: '2025-12-01', charges: 12.5, covers: ['DUTY', 'VAT'], papers: [] },
+  ...{ ended_on: null, ended_how: null, replaced_with: null },
   moves: [
     {
       ...{ id: 11, kind: 'USE', amount: 700, new_expiry: null, moved_on: '2025-02-01', reference: 'R1', note: 'first' },
-      ...{ declaration_id: 'd1', declaration_no: 'ICD-1', reversed: false },
+      ...{
+        declaration_id: 'd1',
+        declaration_no: 'ICD-1',
+        reversed: false,
+        component: 'DUTY',
+        change: null,
+        other: null,
+      },
     },
     {
       ...{ id: 12, kind: 'EXTEND', amount: null, new_expiry: '2025-12-31', moved_on: '2025-03-01', reference: null },
-      ...{ note: null, declaration_id: null, declaration_no: null, reversed: true },
+      ...{
+        note: null,
+        declaration_id: null,
+        declaration_no: null,
+        reversed: true,
+        component: null,
+        change: null,
+        other: null,
+      },
     },
   ],
 }
@@ -248,6 +264,80 @@ describe('guarantees and claims', () => {
     expect(sent('fn_rcv_guarantee_move_save')).toMatchObject({ kind: 'EXTEND', new_expiry: '2027-12-31', amount: '' })
   })
 
+  it('a guarantee is claimed, gets another amount or is replaced, and says what it covers', async () => {
+    const other = { ...GUARANTEE, id: 'g2', guarantee_no: 'LG-2', covers: null, moves: [], used: 0 }
+    const old: Guarantee = { ...other, id: 'g3', guarantee_no: 'LG-3', ended_on: '2026-01-01', ended_how: 'REPLACED' }
+    const gone: Guarantee = { ...old, id: 'g4', guarantee_no: 'LG-4', ended_how: 'CANCELLED' }
+    await open('GUARANTEES', { guarantees: [GUARANTEE, other, { ...old, replaced_with: 'LG-2' }, gone] })
+    expect(page.text()).toContain('Replaced')
+    expect(page.text()).toContain('Given back')
+    const moved = () => sent('fn_rcv_guarantee_move_save')
+    await page.press('USE OR RELEASE')
+    // only what the guarantee covers can be chosen
+    expect(page.box('THE AMOUNT STANDS FOR').textContent).not.toContain('Other charges')
+    await fill('WHAT', 'CLAIM')
+    expect(page.text()).toContain('It pays nothing here')
+    await fill('AMOUNT', '30')
+    await fill('THE AMOUNT STANDS FOR', 'VAT')
+    await page.press('SAVE')
+    expect(moved()).toMatchObject({ guarantee_id: 'g1', kind: 'CLAIM', amount: '30', component: 'VAT' })
+    await page.press('USE OR RELEASE')
+    await fill('WHAT', 'AMEND')
+    await fill('NEW AMOUNT', '900')
+    await page.press('SAVE')
+    expect(moved()).toMatchObject({ kind: 'AMEND', amount: '900' })
+    await page.press('USE OR RELEASE')
+    await fill('WHAT', 'REPLACE')
+    expect(page.box('THE NEW GUARANTEE').textContent).toBe('ChooseLG-2 · 1,000.00 EGP')
+    await fill('THE NEW GUARANTEE', 'g2')
+    await page.press('SAVE')
+    expect(moved()).toMatchObject({ kind: 'REPLACE', other_id: 'g2' })
+    await page.press('EDIT')
+    await page.press('VAT')
+    await page.press('Other charges')
+    await page.press('SAVE')
+    expect(sent('fn_rcv_guarantee_save')).toMatchObject({ covers: ['DUTY', 'CHARGE'] })
+    await page.press('HISTORY')
+    expect(cells().some(c => c?.includes('Duty'))).toBe(true)
+    expect(page.text()).toContain('No papers yet.')
+  })
+
+  it('export money is written down and taken back, and expected support stays an estimate', async () => {
+    const receipt = { id: 5, amount: 60, received_on: '2026-12-01', reference: 'S-1', note: null, reverses_id: null }
+    const abroad = {
+      ...{ declaration_id: 'x1', declaration_no: 'ECD-1', released_on: '2026-11-01', currency: 'USD', to: 'KE' },
+      ...{ value: 100, received: 60, received_pct: 60, receipts: [{ ...receipt, reversed: false }] },
+    }
+    const maybe = {
+      ...{ programme: 'Fairs', confirmed: false, apply_by: null, declaration_no: 'ECD-1', line_no: 1, goods: 'Shirts' },
+      ...{ released_on: '2026-11-01', currency: 'EGP', open_value: 5000, rate_pct: 4, several: true, expected: 200 },
+      missing: null,
+    }
+    const expected = [
+      ...[maybe, { ...maybe, line_no: 2, expected: 100, missing: 'MONEY' }],
+      ...[
+        { ...maybe, line_no: 3, expected: 70, missing: 'LATE' },
+        { ...maybe, line_no: 4, open_value: null, expected: null, missing: 'VALUE' },
+      ],
+    ]
+    const more = { 'rpc.fn_edf_forecast': { exports: [abroad], expected } }
+    await open('EXPORT MONEY & EXPECTED SUPPORT', {}, more)
+    expect(page.text()).toContain('Nothing missing: 200.00 EGP')
+    expect(page.text()).toContain('All together: 300.00 EGP')
+    expect(page.text()).toContain('Not enough money came in from abroad yet')
+    expect(page.text()).toContain('Not confirmed')
+    await page.press('+ MONEY RECEIVED')
+    await fill('AMOUNT', '40')
+    await fill('NUMBER OF THE PAPER OF THE BANK', 'S-2')
+    await page.press('SAVE')
+    expect(sent('fn_export_receipt_save')).toMatchObject({ declaration_id: 'x1', amount: '40', reference: 'S-2' })
+    await page.press('HISTORY')
+    await page.press('REVERSE')
+    await labelled('Reason', 'another export')
+    await page.press('REVERSE')
+    expect(sent('fn_export_receipt_save')).toEqual({ reverses_id: 5, note: 'another export' })
+  })
+
   it('declarations that cannot be read are not shown as an empty list', async () => {
     await open('GUARANTEES', {}, { 'rpc.fn_rcv_lines': NO })
     await page.press('USE OR RELEASE')
@@ -361,6 +451,7 @@ describe('guarantees and claims', () => {
       ...{ id: 'p1', name: 'FAIRS', source_id: 's1', exports_from: '2026-07-01', exports_to: '2027-06-30' },
       ...{ apply_by: null, ceiling: null, currency: 'EGP', without_zones: false, conditions: null },
       ...{ regulation: 'Decree 1', article: null, verified_on: null },
+      ...{ council: null, markets: null, collected_pct: null },
       rates: [
         { sector: 'All goods', hs_prefix: null, rate_pct: 3 },
         { sector: 'Shirts', hs_prefix: '6205', rate_pct: 8 },

@@ -4,7 +4,7 @@
 
 Goods are bought in for the local market or for production: duty and VAT are paid for good. Only goods that were refused for good and left the country bring duty back.
 
-**9.0 of 10.** Measured 2026-12-25 on release 27 (migration 20261225163000). Self-assessed: this is not a certification. Pass gives all points, partial gives half, failed and unverified give none.
+**9.0 of 10.** Measured 2026-12-25 on release 30 (migration 20261225213000). Self-assessed: this is not a certification. Pass gives all points, partial gives half, failed and unverified give none.
 
 - Tables: `cst.declaration`, `cst.declaration_tax`, `cst.quality_rejection`, `cst.rejection_settlement`, `cst.return_export`, `cst.return_departure`, `cst.claim`
 - Code: `src/features/customs/`, `src/features/claims/`, `supabase/migrations/20261225060000_home_use_apart_from_drawback.sql`
