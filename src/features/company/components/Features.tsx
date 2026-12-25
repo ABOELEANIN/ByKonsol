@@ -94,6 +94,7 @@ const PAGE_MODULES: Record<string, string[]> = {
   '/customs/zones': ['FZN', 'EZN'],
   '/customs/ica': ['ICA'],
   '/customs/ida': ['IDA'],
+  '/customs/yearly': ['ICA', 'CST'],
   '/customs/origin': ['COO', 'QIZ'],
   '/customs/landed-cost': ['LCM'],
 }

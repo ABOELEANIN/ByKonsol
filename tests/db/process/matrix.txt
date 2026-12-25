@@ -705,3 +705,83 @@ Take a longer stay of a machine back | again | again: a longer stay is taken bac
 Take a longer stay of a machine back | breaks off halfway | halfway: take a longer stay back: nothing of it stays
 Take a longer stay of a machine back | works afterwards | afterwards: take a longer stay back
 Take a longer stay of a machine back | history | who did it: take a longer stay back
+Set up a fiscal year | works | fiscal years: a calendar year has 12 months
+Set up a fiscal year | wrong input | wrong input: a fiscal year without a name
+Set up a fiscal year | no right | no right: a purchaser sets up a fiscal year
+Set up a fiscal year | two at once | two at once: two people set up one fiscal year: one is kept
+Set up a fiscal year | again | again: a fiscal year over the days of another
+Set up a fiscal year | breaks off halfway | halfway: set up a fiscal year: nothing of it stays
+Set up a fiscal year | works afterwards | afterwards: set up a fiscal year
+Set up a fiscal year | history | who did it: set up a fiscal year
+Close a period | works | fiscal years: not into another order either
+Close a period | wrong input | fiscal years: a period that has not ended is not closed
+Close a period | no right | no right: a purchaser closes a period
+Close a period | two at once | two at once: a period is closed once
+Close a period | again | again: close a period twice
+Close a period | breaks off halfway | halfway: close a period: nothing of it stays
+Close a period | works afterwards | afterwards: close a period
+Close a period | history | who did it: close a period
+Prepare the yearly report | works | yearly report: it keeps the lines as they were on that day
+Prepare the yearly report | wrong input | yearly report: a year in which nothing was made has no report
+Prepare the yearly report | no right | no right: a purchaser prepares the yearly report
+Prepare the yearly report | two at once | two at once: the yearly report has one current version
+Prepare the yearly report | again | again: a second yearly report without saying why
+Prepare the yearly report | breaks off halfway | halfway: prepare the yearly report: nothing of it stays
+Prepare the yearly report | works afterwards | afterwards: prepare the yearly report
+Prepare the yearly report | history | who did it: prepare the yearly report
+Review the yearly report | works | yearly report: a review under an approval is not taken back
+Review the yearly report | wrong input | wrong input: sent to customs without a number
+Review the yearly report | no right | no right: a purchaser reviews the yearly report
+Review the yearly report | two at once | two at once: one review of the yearly report is written down once
+Review the yearly report | again | again: one review twice
+Review the yearly report | breaks off halfway | halfway: review the yearly report: nothing of it stays
+Review the yearly report | works afterwards | afterwards: review the yearly report
+Review the yearly report | history | who did it: review the yearly report
+Close a fiscal year | works | fiscal years: it is reopened with a reason that everybody sees
+Close a fiscal year | wrong input | wrong input: a fiscal year reopened without a reason
+Close a fiscal year | no right | no right: a purchaser closes a fiscal year
+Close a fiscal year | two at once | two at once: a fiscal year is closed once
+Close a fiscal year | again | again: close a fiscal year twice
+Close a fiscal year | breaks off halfway | halfway: close a fiscal year: nothing of it stays
+Close a fiscal year | works afterwards | afterwards: close a fiscal year
+Close a fiscal year | history | who did it: close a fiscal year
+Set a rule of the monthly charge | works | monthly charge: VAT on the charge is 2,520, together 20,520, and with the duty 120,520
+Set a rule of the monthly charge | wrong input | wrong input: a rule of the charge without its rate
+Set a rule of the monthly charge | no right | no right: a purchaser sets a rule of the charge
+Set a rule of the monthly charge | two at once | two at once: two people set one rule of the charge: one is kept
+Set a rule of the monthly charge | again | again: two rules of the charge from one day
+Set a rule of the monthly charge | breaks off halfway | halfway: set a rule of the monthly charge: nothing of it stays
+Set a rule of the monthly charge | works afterwards | afterwards: set a rule of the monthly charge
+Set a rule of the monthly charge | history | who did it: set a rule of the monthly charge
+Prepare a settlement | works | settlements: a draft is only a calculation: nothing of it stands in the ledger
+Prepare a settlement | wrong input | wrong input: a settlement without its cause
+Prepare a settlement | no right | no right: a purchaser prepares a settlement
+Prepare a settlement | two at once | two at once: two people never settle more than the duty of a line
+Prepare a settlement | again | again: two settlements with one number
+Prepare a settlement | breaks off halfway | halfway: prepare a settlement: nothing of it stays
+Prepare a settlement | works afterwards | afterwards: prepare a settlement
+Prepare a settlement | history | who did it: prepare a settlement
+Approve a settlement | works | settlements: what was calculated, sent and assessed stay beside each other
+Approve a settlement | wrong input | settlements: and such a settlement is not approved
+Approve a settlement | no right | no right: a purchaser approves a settlement
+Approve a settlement | two at once | two at once: a settlement is approved once
+Approve a settlement | again | again: approve a settlement twice
+Approve a settlement | breaks off halfway | halfway: approve a settlement: nothing of it stays
+Approve a settlement | works afterwards | afterwards: approve a settlement
+Approve a settlement | history | who did it: approve a settlement
+Pay a settlement | works | settlements: a part is paid, and the ledger knows it
+Pay a settlement | wrong input | wrong input: a payment of a settlement of 0
+Pay a settlement | no right | no right: a purchaser pays a settlement
+Pay a settlement | two at once | two at once: two people never pay more than is open on a settlement
+Pay a settlement | again | again: one receipt twice on a settlement
+Pay a settlement | breaks off halfway | halfway: pay a settlement: nothing of it stays
+Pay a settlement | works afterwards | afterwards: pay a settlement
+Pay a settlement | history | who did it: pay a settlement
+Undo a payment of a settlement | works | settlements: then it is due again
+Undo a payment of a settlement | wrong input | wrong input: a payment undone without a reason
+Undo a payment of a settlement | no right | no right: a purchaser undoes a payment of a settlement
+Undo a payment of a settlement | two at once | two at once: a payment of a settlement is undone once
+Undo a payment of a settlement | again | again: undo a payment of a settlement twice
+Undo a payment of a settlement | breaks off halfway | halfway: undo a payment of a settlement: nothing of it stays
+Undo a payment of a settlement | works afterwards | afterwards: undo a payment of a settlement
+Undo a payment of a settlement | history | who did it: undo a payment of a settlement

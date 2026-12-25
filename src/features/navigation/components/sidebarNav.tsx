@@ -87,6 +87,12 @@ export const navItems: NavItem[] = [
     roles: ['super_admin', 'portal_admin', 'logistics_manager'],
   },
   {
+    href: '/customs/settlements',
+    label: 'CUSTOMS SETTLEMENTS',
+    icon: '⚖',
+    roles: ['super_admin', 'portal_admin', 'logistics_manager'],
+  },
+  {
     href: '/customs/zones',
     label: 'FREE & ECONOMIC ZONES',
     icon: '⚖',
@@ -101,6 +107,12 @@ export const navItems: NavItem[] = [
   {
     href: '/customs/ica',
     label: 'INDUSTRIAL CONTROL (ICA)',
+    icon: '⚖',
+    roles: ['super_admin', 'portal_admin', 'logistics_manager'],
+  },
+  {
+    href: '/customs/yearly',
+    label: 'YEARLY RECONCILIATION',
     icon: '⚖',
     roles: ['super_admin', 'portal_admin', 'logistics_manager'],
   },
@@ -198,6 +210,7 @@ export const GROUPS: Group[] = [
       navItems,
       '/customs',
       '/customs/obligations',
+      '/customs/settlements',
       '/customs/claims',
       '/customs/custody',
       '/customs/zones',
@@ -207,7 +220,7 @@ export const GROUPS: Group[] = [
     key: 'industrial',
     label: 'INDUSTRIAL COMPLIANCE',
     color: '#0EA5E9',
-    items: byHref(navItems, '/customs/ida', '/customs/ica'),
+    items: byHref(navItems, '/customs/ida', '/customs/ica', '/customs/yearly'),
   },
   { key: 'trade', label: 'TRADE QUALIFICATION', color: '#0891B2', items: byHref(navItems, '/customs/origin') },
   { key: 'landed', label: 'LANDED COST MANAGEMENT', color: '#10B981', items: byHref(navItems, '/customs/landed-cost') },

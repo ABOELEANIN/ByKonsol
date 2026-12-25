@@ -9,7 +9,7 @@ create function t.uncharge(receipt text, note text default 'typed wrong') return
 create function t.machine_row(no text) returns jsonb language sql as $$ select x from jsonb_array_elements(public.fn_tad_machines() -> 'machines') x where x ->> 'name' = 'Press ' || no $$;
 -- a machine that customs released that many months ago; its duty is 1,000 when nothing else is said
 create function t.machine_in(no text, months int, duty numeric default 1000) returns void language plpgsql security definer as $$ begin
-  perform t.import(no, 1, 100, jsonb_build_object('regime', 'TEMP_ADMISSION', 'released_at', (current_date - make_interval(months => months))::date, 'lodged_at', (current_date - make_interval(months => months, days => 3))::date));
+  perform t.import(no, 1, 100, jsonb_build_object('regime', 'TEMP_ADMISSION', 'currency', 'EGP', 'tax_currency', 'EGP', 'fx_rate', 1, 'released_at', (current_date - make_interval(months => months))::date, 'lodged_at', (current_date - make_interval(months => months, days => 3))::date));
   delete from cst.declaration_tax where line_id = t.dline(no) and tax_type = 'DUTY';
   if duty is not null then insert into cst.declaration_tax (line_id, tenant_id, tax_type, base, amount) select id, tenant_id, 'DUTY', 0, duty from cst.declaration_line where id = t.dline(no); end if;
 end $$;
@@ -70,6 +70,14 @@ set role authenticated;
 select t.refused('again', 'a machine is taken out twice', t.unmachine('MC-3'), 'Machine not found');
 select t.ok('machinery', 'its import line can be chosen again', t.machine_row('MC-3') is null and exists (select 1 from jsonb_array_elements(public.fn_tad_machines() -> 'lines') x where x ->> 'declaration_no' = 'MC-3'));
 do $$ begin perform t.do(t.charge('MC-4', 'R-4')); end $$;
+
+-- the duty is kept in the currency of the declaration and owed in the one of customs
+reset role;
+create temp table t_fx on commit preserve rows as select id, currency, fx_rate from cst.declaration where id = t.decl('MC-1');
+update cst.declaration set currency = 'USD', fx_rate = 50 where id = t.decl('MC-1');
+select t.ok('machinery', 'the duty of a machine declared in a foreign currency is counted at the rate of the declaration', (select duty = 50000 and charge = round(50000 * share_pct / 100, 2) from cst.fn_machines(t.id('NILE')) where id = t.machine_id('MC-1')), (select jsonb_agg(m)::text from cst.fn_machines(t.id('NILE')) m where id = t.machine_id('MC-1')));
+update cst.declaration d set currency = f.currency, fx_rate = f.fx_rate from t_fx f where f.id = d.id;
+set role authenticated;
 
 -- who may what
 select t.as_person('purchaser');

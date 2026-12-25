@@ -357,3 +357,35 @@ twice manager approver "t.longer('TI-1', current_date + 400, 'P-RACE')"
 q "select t.ok('two at once', 'one longer stay is written down once', (select count(*) = 1 from cst.machine_extension where permit_no = 'P-RACE') and $(says 'may already stay'), '$(err)')" >/dev/null
 twice manager approver "t.not_longer('P-RACE')"
 q "select t.ok('two at once', 'a longer stay is taken back once', (select undone_why is not null from cst.machine_extension where permit_no = 'P-RACE') and $(says 'already taken back'), '$(err)')" >/dev/null
+
+# fiscal years and settlements. A year, a period and a report are kept once, and duty is never settled or paid twice
+twice manager approver "t.year_sql('RACE', '2020-01-01', '2020-12-31')"
+q "select t.ok('two at once', 'two people set up one fiscal year: one is kept', (select count(*) = 1 from cst.fiscal_year where code = 'RACE') and $(says 'belong to another'), '$(err)')" >/dev/null
+twice manager approver "t.lock_sql('RACE', '2020-03-15', true)"
+q "select t.ok('two at once', 'a period is closed once', (select count(*) = 1 from cst.fiscal_event where year_id = t.yr('RACE') and what = 'PERIOD_CLOSED') and $(says 'done already'), '$(err)')" >/dev/null
+twice manager approver "format('select public.fn_fyr_report_make(%L, ''race'')', t.yr('2025'))"
+q "select t.ok('two at once', 'the yearly report has one current version', (select count(*) = 1 from cst.yearly_report where year_id = t.yr('2025') and status = 'CURRENT'), '$(err)')" >/dev/null
+twice manager approver "t.ystep('2025', 'PRODUCTION_REVIEW')"
+q "select t.ok('two at once', 'one review of the yearly report is written down once', (select count(*) = 1 from cst.yearly_step where report_id = (t.rep('2025')).id and step = 'PRODUCTION_REVIEW') and $(says 'done already'), '$(err)')" >/dev/null
+q "update cst.yearly_report set prepared_by = null where status = 'CURRENT' and year_id = t.yr('2025');
+  insert into cst.yearly_step (tenant_id, report_id, step, done_on) select tenant_id, id, x, current_date from cst.yearly_report cross join unnest('{FINANCE_ACKNOWLEDGED,POSTING_CHECKED,CUSTOMS_CLOSED}'::text[]) x where status = 'CURRENT' and year_id = t.yr('2025');
+  update cst.settlement set internal = 'WITHDRAWN', customs = 'NOT_SENT' where year_id = t.yr('2025')" >/dev/null
+twice manager approver "format('select public.fn_fyr_close(%L, true)', t.yr('2025'))"
+q "select t.ok('two at once', 'a fiscal year is closed once', (select status = 'CLOSED' from cst.fiscal_year where code = '2025') and $(says 'done already'), '$(err)')" >/dev/null
+twice manager approver "t.rpc('fn_stl_rule_save', '{\"month_pct\": 1.5, \"vat_pct\": 14, \"regime\": \"QIZ\", \"basis\": \"race\", \"valid_from\": \"2025-12-01\"}')"
+q "select t.ok('two at once', 'two people set one rule of the charge: one is kept', (select count(*) = 1 from cst.charge_rule where basis = 'race') and $(says 'already starts'), '$(err)')" >/dev/null
+one="do \$\$ begin perform t.do(t.stl_sql('ST-RACE', 'YB', 150000)); end \$\$"
+two="do \$\$ begin perform t.do(t.stl_sql('ST-RACE2', 'YB', 150000)); end \$\$"
+together manager "$one" approver "$two"
+q "select t.ok('two at once', 'two people never settle more than the duty of a line', (select count(*) = 1 from cst.settlement where settlement_no like 'ST-RACE%') and $(says 'Other settlements hold'), '$(err)')" >/dev/null
+q "update cst.settlement set settlement_no = 'ST-RACE', prepared_by = null, internal = 'REVIEWED' where settlement_no like 'ST-RACE%'" >/dev/null
+twice manager approver "t.sstep('ST-RACE', 'APPROVE')"
+q "select t.ok('two at once', 'a settlement is approved once', (select count(*) = 1 from cst.settlement_event where settlement_id = (t.stl('ST-RACE')).id and action = 'APPROVE') and $(says 'does not fit'), '$(err)')" >/dev/null
+q "select t.as_person('manager'); do \$\$ begin perform t.do(t.sstep('ST-RACE', 'SUBMIT', '{\"reference\": \"L\"}')); perform t.do(t.sstep('ST-RACE', 'ASSESS', '{\"reference\": \"A\", \"duty\": 100, \"charge\": 0, \"vat\": 0}'));
+  perform t.do(t.sstep('ST-RACE', 'ACCEPT')); perform t.do(t.sstep('ST-RACE', 'AUTHORISE')); end \$\$" >/dev/null
+one="do \$\$ begin perform t.do(t.spay('ST-RACE', 'RR-1', '{\"duty\": 60}')); end \$\$"
+two="do \$\$ begin perform t.do(t.spay('ST-RACE', 'RR-2', '{\"duty\": 60}')); end \$\$"
+together manager "$one" approver "$two"
+q "select t.ok('two at once', 'two people never pay more than is open on a settlement', (select count(*) = 1 from cst.settlement_payment where receipt like 'RR-%') and $(says 'Only 40'), '$(err)')" >/dev/null
+twice manager approver "(select format('select public.fn_stl_pay_undo(%s, ''race'')', max(id)) from cst.settlement_payment)"
+q "select t.ok('two at once', 'a payment of a settlement is undone once', (select count(*) = 1 from cst.obligation_move where line_id = t.dline('YB') and kind = 'REVERSAL' and reference like '%RR-%') and $(says 'does not count any more'), '$(err)')" >/dev/null

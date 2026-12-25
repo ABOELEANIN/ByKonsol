@@ -174,10 +174,12 @@ do $$ begin
   perform t.rel_paper('RM-1'); perform t.as_person('approver'); perform t.do(t.rel_step('RM-1', 'APPROVE')); perform t.do(t.rel_step('RM-1', 'FINISH')); perform t.as_person('manager');
 end $$;
 select t.ok('temporary imports', 'released for good, the monthly charge stops and the suspended duty is settled', (select x ->> 'left_how' = 'FINAL_RELEASE' and x ->> 'left_ref' = 'TI-1L' from t.machine_row('TI-1') x) and t.on('TI-1', 'outstanding') = 0, t.o('TI-1')::text);
+select t.ok('temporary imports', 'the credit that customs accepted lowers what is owed on the new declaration', t.on('TI-1L', 'reduced') = 20, t.o('TI-1L')::text);
 select t.refused('temporary imports', 'a machine released for good is not changed by hand', t.machine('TI-1', jsonb_build_object('id', t.machine_id('TI-1'))), 'Take the release back first');
 select t.refused('temporary imports', 'nor taken out', t.unmachine('TI-1'), 'Take back the release');
 select t.refused('temporary imports', 'and stays no longer', t.longer('TI-1', current_date + 500, 'P-3'), 'already left');
 do $$ begin perform t.do(t.rel_step('RM-1', 'REVERSE', 'typed wrong')); end $$;
+select t.ok('temporary imports', 'taken back, the credit does not count any more', t.on('TI-1L', 'reduced') = 0, t.o('TI-1L')::text);
 select t.ok('temporary imports', 'taken back, it is in the country again', t.machine_row('TI-1') ->> 'left_on' is null);
 do $$ begin perform public.fn_module_save('TAD', false); end $$;
 select t.ok('temporary imports', 'the machines are there with one of the two modules', (public.fn_tad_machines() ->> 'on')::boolean);

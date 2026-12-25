@@ -27,6 +27,8 @@ const SCREENS: Record<string, string[]> = {
       '/customs/custody',
       '/customs/claims',
       '/customs/obligations',
+      '/customs/settlements',
+      '/customs/yearly',
       '/customs/zones',
       '/customs/ica',
       '/customs/ida',
@@ -5917,6 +5919,119 @@ test.describe('customs with a second person', () => {
     await expect(row).toContainText('E-7')
     await row.getByRole('button', { name: 'OPEN', exact: true }).click()
     await expect(main.locator('tr', { hasText: 'R-5' }).last()).toContainText('20.00')
+  })
+
+  test('a settlement with customs: the charge for each month, a second person, assessed, paid and closed; and a fiscal year', async ({
+    page,
+  }) => {
+    const main = page.getByRole('main')
+    const form = page.getByRole('dialog')
+    const field = (name: string) => form.getByLabel(new RegExp(`^${name}\\s*\\*?$`)).last()
+    const press = (name: string) => form.getByRole('button', { name, exact: true }).last().click()
+    const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10)
+    const no = `S${Date.now() % 1000000}`
+    const icd = {
+      ...{ ...PLACES, decl_type: 'ICD', regime: 'TEMP_ADMISSION', declaration_no: `${no}A` },
+      ...{ acid_no: '1234567890123456789', country_code: 'EG', currency: 'EGP', fx_rate: 1, status: 'RELEASED' },
+      ...{ released_at: daysAgo(70), lodged_at: daysAgo(75) },
+      lines: [{ hs_code: '110100', description: 'Yarn', quantity: 100, uom: 'KG', customs_value: 20000 }],
+    }
+    const manager = (sql: string, who = 'manager') =>
+      screenSql(`select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false)
+      from public.users where username = '${who}'; ${sql}`)
+    manager(`select public.fn_module_save('CST', true), public.fn_cst_declaration_save('${JSON.stringify(icd)}')`)
+    screenSql(`with l as (select l.id, l.tenant_id from cst.declaration_line l join cst.declaration d on d.id = l.declaration_id where d.declaration_no = '${no}A')
+      insert into cst.declaration_tax (line_id, tenant_id, tax_type, base, rate_pct, amount, is_estimate)
+        select id, tenant_id, k, 20000, r, a, false from l, (values ('DUTY', 10, 2000), ('VAT', 14, 3080)) x (k, r, a)
+      on conflict (line_id, tax_type) do update set amount = excluded.amount, rate_pct = excluded.rate_pct, is_estimate = false;
+    update cst.compliance_setting set two_people = true where true`)
+    await signIn(page, 'manager')
+    await page.goto('/customs/settlements')
+
+    // half of the duty has to be settled: 1,000 for three started months at 1.5 % = 45, and 14 % VAT on that = 6.30
+    await main.getByRole('button', { name: '+ NEW SETTLEMENT' }).click()
+    await field('NUMBER OF THIS SETTLEMENT').fill(no)
+    await field('LINE OF THE IMPORT DECLARATION').selectOption({ label: `${no}A / 1 · Yarn · ${daysAgo(75)}` })
+    await field('WHY IT HAS TO BE SETTLED').fill('More was used than accepted')
+    await field('DUTY THAT IS DUE').fill('3000')
+    await press('SAVE')
+    await expect(page.getByText(/The duty of this line is 2,?000/)).toBeVisible()
+    await field('DUTY THAT IS DUE').fill('1000')
+    await press('SAVE')
+    await expect(form).toHaveCount(0)
+    const row = main.locator('tr', { hasText: no })
+    await expect(row).toContainText('45.00')
+    await expect(row).toContainText('6.30')
+    await expect(row).toContainText('1,051.30')
+
+    // reviewed; the person who prepared it does not approve it
+    await row.getByRole('button', { name: 'SHOW' }).click()
+    await press('REVIEWED')
+    await press('APPROVE')
+    await expect(page.getByText('Another person than the one who prepared it has to approve it')).toBeVisible()
+    addPerson('second_checker', 'logistics_director', 'manager')
+    const colleague = (action: string) =>
+      manager(
+        `select public.fn_stl_step(jsonb_build_object('id', id, 'action', '${action}')) from cst.settlement where settlement_no = '${no}'`,
+        'second_checker',
+      )
+    colleague('APPROVE')
+    const again = async () => {
+      await page.reload()
+      await row.getByRole('button', { name: 'SHOW' }).click()
+    }
+    await again()
+    await press('SEND TO CUSTOMS')
+    await field('NUMBER OF THE PAPER').fill('SUB-1')
+    await press('SAVE')
+    await expect(form.getByText('Sent to customs').first()).toBeVisible()
+
+    // customs asks for less than was calculated: its own amounts count from now on
+    await press('ASSESSMENT OF CUSTOMS')
+    await field('NUMBER OF THE PAPER').fill('AS-1')
+    await field('DUTY THAT IS DUE').fill('900')
+    await field('ADDITIONAL MONTHLY CHARGE').fill('40')
+    await field('VAT ON THE MONTHLY CHARGE').fill('5.60')
+    await press('SAVE')
+    await expect(form.getByText('Assessed by customs').first()).toBeVisible()
+    colleague('ACCEPT')
+    colleague('AUTHORISE')
+    await again()
+    await press('WRITE A PAYMENT DOWN')
+    await field('NUMBER OF THE RECEIPT').fill(`RC-${no}`)
+    await field('DUTY THAT IS DUE').fill('900')
+    await field('ADDITIONAL MONTHLY CHARGE').fill('40')
+    await field('VAT ON THE MONTHLY CHARGE').fill('5.60')
+    await press('SAVE')
+    await expect(form.getByText('Fully paid')).toBeVisible()
+    await press('CLOSED BY CUSTOMS')
+    await field('NUMBER OF THE PAPER').fill('CL-1')
+    await press('SAVE')
+    await expect(page.getByText('Add the document of the authority first')).toBeVisible()
+
+    // a fiscal year of any days, its first month closed and opened again with a reason
+    const year = 1950 + (Date.now() % 70)
+    await page.goto('/customs/yearly')
+    await main.getByRole('button', { name: '+ NEW FISCAL YEAR' }).click()
+    await field('NAME OF THE YEAR').fill(no)
+    await field('FIRST DAY').fill(`${year}-07-01`)
+    await field('LAST DAY').fill(`${year + 1}-06-30`)
+    await press('SAVE')
+    await expect(form).toHaveCount(0)
+    await main.getByLabel('FISCAL YEAR').selectOption({ label: no })
+    const month = main.locator('tr', { hasText: `${year}-07-31` })
+    await month.getByRole('button', { name: 'CLOSE', exact: true }).click()
+    await expect(month).toContainText('Closed')
+    await month.getByRole('button', { name: 'REOPEN' }).click()
+    await month.getByLabel('Reason').fill('a lot came late')
+    await month.getByRole('button', { name: 'REOPEN' }).click()
+    await expect(month).toContainText('Open')
+    await expect(main.getByText('a lot came late')).toBeVisible()
+    await main.getByRole('button', { name: 'YEARLY REPORT', exact: true }).click()
+    await main.getByRole('button', { name: 'PREPARE THE REPORT' }).click()
+    await expect(page.getByText('Nothing was made in this year: write down the production first')).toBeVisible()
+    await expect(main.locator('tr', { hasText: 'Fiscal year opened' })).toContainText('Done')
+    await expect(main.locator('tr', { hasText: 'Approval by management' })).toContainText('Not done')
   })
 
   test('customs obligations: a payment counts after a second person, and a machine is released for the local market', async ({

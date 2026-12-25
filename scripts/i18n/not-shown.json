@@ -304,5 +304,8 @@
   },
   "names of the tabs and choices of CUSTOMS OBLIGATIONS in the program; the screen shows their label": {
     "texts": ["OWED", "RELEASES", "COVER", "PAYMENT"]
+  },
+  "names of the tabs, steps and choices of CUSTOMS SETTLEMENTS and YEARLY RECONCILIATION in the program; the screen shows their label": {
+    "texts": ["AUTHORISE", "ASSESS", "FOUND", "YEARS", "PARTLY", "INVESTIGATION", "EXAMINED"]
   }
 }
