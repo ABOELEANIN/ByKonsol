@@ -8,7 +8,8 @@ import { intelClaimJobs, intelFinishJob, intelLogCall, intelUpsert, type AdminDb
  * Runs on the server only, with the service-role client. Never sees the browser.
  */
 import { CONNECTORS, missingEnv } from './connectors'
-import { panvaya, searchSailings, type Sailings } from './connectors/panvaya'
+import { panvaya, searchSailings } from './connectors/panvaya'
+import { trackContainer } from './connectors/panvayaTracking'
 import { redact, type Logger } from './http'
 import type { ConnectorCtx, SyncResult } from './types'
 
@@ -124,17 +125,31 @@ export async function testProvider(db: Db, env: Record<string, string | undefine
   }
 }
 
-/** The sailings between two ports, or why there is no answer. Costs credits: check first who asks. */
-export async function findSailings(
+/** An answer of Panvaya, or why there is none. Costs credits: check first who asks. */
+async function askPanvaya<T>(
   db: Db,
   env: Record<string, string | undefined>,
-  ask: Parameters<typeof searchSailings>[0],
-): Promise<Sailings | { error: string }> {
+  ask: (ctx: ConnectorCtx) => Promise<T>,
+): Promise<T | { error: string }> {
   const miss = missingEnv(panvaya, env)
   if (miss.length) return { error: `Missing environment variable(s): ${miss.join(', ')}` }
   try {
-    return await searchSailings(ask, { log: dbLogger(db), env })
+    return await ask({ log: dbLogger(db), env })
   } catch (e) {
     return { error: redact(String(errorText(e) || e)) }
   }
 }
+
+/** The sailings between two ports. */
+export const findSailings = (
+  db: Db,
+  env: Record<string, string | undefined>,
+  ask: Parameters<typeof searchSailings>[0],
+) => askPanvaya(db, env, ctx => searchSailings(ask, ctx))
+
+/** The journey of one container. */
+export const findContainer = (
+  db: Db,
+  env: Record<string, string | undefined>,
+  ask: Parameters<typeof trackContainer>[0],
+) => askPanvaya(db, env, ctx => trackContainer(ask, ctx))

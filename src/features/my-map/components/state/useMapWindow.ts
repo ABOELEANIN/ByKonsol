@@ -74,6 +74,12 @@ export function useMapWindow(startFull: boolean, closeUp: InCloseUp) {
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
       return
     }
+    // the browser shows nothing outside the part that is full screen, and STOP of ACT AS has to stay in sight
+    if (document.querySelector('.byk-actbar')) {
+      setFull('css')
+      document.documentElement.requestFullscreen?.().catch(() => {})
+      return
+    }
     const el = wrapRef.current
     if (el && el.requestFullscreen && document.fullscreenEnabled)
       el.requestFullscreen()

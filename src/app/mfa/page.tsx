@@ -3,6 +3,7 @@
 // account has an authenticator app turned on. The dashboard layout sends aal1 sessions here.
 import { useEffect, useState, type CSSProperties } from 'react'
 import { useRouter } from 'next/navigation'
+import { endActing } from '@/infra/session/auth'
 import { openStart } from '@/infra/session/openStart'
 import { createClient } from '@/infra/supabase/client'
 import { codeRefusal, TRY_AGAIN } from '@/shared/lib/signInCode'
@@ -137,6 +138,7 @@ export default function MfaPage() {
       if (!refused.again) setCode('')
       return
     }
+    await endActing(supabase, null)
     await openStart(supabase, router)
   }
 

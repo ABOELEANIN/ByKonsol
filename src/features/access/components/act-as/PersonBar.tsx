@@ -21,7 +21,7 @@ export function PersonBar(p: {
         top: 8,
         left: '50%',
         transform: 'translateX(-50%)',
-        zIndex: 1700,
+        zIndex: 10000, // also over My MAP when it fills the window
         background: C.surface,
         border: `2px solid ${p.color}`,
         borderRadius: 8,

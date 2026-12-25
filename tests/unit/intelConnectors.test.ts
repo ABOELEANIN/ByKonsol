@@ -2,6 +2,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { CONNECTORS } from '@/features/intel/lib/connectors'
 import { searchSailings } from '@/features/intel/lib/connectors/panvaya'
+import { trackContainer } from '@/features/intel/lib/connectors/panvayaTracking'
+import { containerNo, isContainerNo } from '@/features/intel/lib/containerNo'
 import { redact, request } from '@/features/intel/lib/http'
 import type { ConnectorCtx } from '@/features/intel/lib/types'
 
@@ -222,5 +224,84 @@ describe('sailings', () => {
     expect((await CONNECTORS.panvaya.test(ctx())).detail).toBe('Signed in; credits left: not reported')
     expect(calls.every(c => c.url.endsWith('/usage'))).toBe(true)
     await expect(CONNECTORS.panvaya.run('schedules_search', {}, ctx(env))).rejects.toThrow('no sync handler')
+  })
+})
+
+describe('container tracking', () => {
+  const env = { PANVAYA_API_KEY: 'hidden' }
+  const box = 'ABCU1234560'
+  const stop = (id: number, more = {}) => ({ location_id: id, ...more })
+  const locations = [
+    { id: 1, name: 'Shanghai', locode: 'CNSHA', country_code: 'CN', timezone: 'Asia/Shanghai' },
+    { id: 2, name: 'Alexandria', locode: 'EGALY', country_code: 'EG' },
+  ]
+  const events = [
+    { event_code: 'DISC', event_name: 'Discharge', event_time: '2027-01-09T08:00:00Z', actual: false, location_id: 2 },
+    { event_code: null, event_name: 'Cargo received', event_time: null, actual: false },
+    {
+      ...{ event_code: 'LOAD', event_name: 'Load', event_time: '2026-12-10T08:00:00Z', actual: true },
+      ...{ location_id: 1, transport_id: 7 },
+    },
+  ]
+  const data = {
+    shipping_line: { scac: 'MSCU', name: 'MSC' },
+    status: 'in_transit',
+    journey: {
+      origin: stop(1),
+      port_of_lading: stop(1, { actual_departure_at: '2026-12-11T00:00:00Z' }),
+      port_of_discharge: stop(2, { estimated_arrival_at: '2027-01-08T00:00:00Z' }),
+      destination: stop(2),
+    },
+    locations,
+    transports: [{ id: 7, mode: 'vessel', name: 'EVER ONE', voyage_number: '12W' }],
+    containers: [{ number: 'OTHER' }, { number: box, equipment: { iso_code: '45G1' }, events }],
+    route_data: {
+      current_position: { latitude: 0, longitude: 70.5, estimated: false, observed_at: '2026-12-25T10:00:00Z' },
+      ais: { distance_to_go: 3100 },
+    },
+  }
+
+  it('tells the ports once, the events in order and the place of the ship', async () => {
+    answers.push(json({ data, errors: [] }))
+    const got = await trackContainer({ container: box, line: 'MSCU' }, ctx(env))
+    expect(got).toMatchObject({ container: box, line: 'MSC', equipment: '45G1', delivered: false, miles_to_go: 3100 })
+    expect(got.stops).toMatchObject([
+      { role: 'PORT OF LOADING', place: { code: 'CNSHA' }, departed: true, arrival: null, arrived: false },
+      { role: 'PORT OF DISCHARGE', place: { code: 'EGALY' }, arrived: false, arrival: '2027-01-08T00:00:00Z' },
+    ])
+    expect(got.events.map(e => e.name)).toEqual(['Load', 'Discharge', 'Cargo received'])
+    expect(got.events[0]).toMatchObject({ vessel: 'EVER ONE', voyage: '12W', actual: true, place: { code: 'CNSHA' } })
+    expect(got.position).toEqual({ lat: 0, lon: 70.5, estimated: false, seen_at: '2026-12-25T10:00:00Z' })
+    expect(JSON.parse(String(calls[0].init.body))).toEqual({
+      ...{ container: box, shipping_line_scac: 'MSCU', include_route_data: true },
+    })
+  })
+
+  it('an inland origin and destination are stops of their own, and gaps stay empty', async () => {
+    const inland = { origin: stop(1), port_of_lading: stop(2), port_of_discharge: null, destination: stop(1) }
+    answers.push(json({ data: { status: 'delivered', journey: inland, locations } }))
+    const got = await trackContainer({ container: box }, ctx(env))
+    expect(got.stops.map(s => s.role)).toEqual(['ORIGIN', 'PORT OF LOADING', 'DESTINATION'])
+    expect(got).toMatchObject({ delivered: true, line: null, equipment: null, events: [], position: null })
+  })
+
+  it.each([
+    [404, {}, /No shipping line knows/],
+    [402, {}, /credits of Panvaya are used up/],
+    [429, {}, /Wait a minute/],
+    [503, {}, /HTTP 503/],
+    [200, { data: null, errors: [{ code: 'CARRIER_MAINTENANCE' }] }, /shipping line does not answer/],
+    [200, { data: { errors: [{ code: 'UPSTREAM_ERROR' }] } }, /shipping line does not answer/],
+  ])('%i %j is told and not asked again', async (status, body, why) => {
+    calls = []
+    answers.push(new Response(JSON.stringify(body), { status }))
+    await expect(trackContainer({ container: box }, ctx(env))).rejects.toThrow(why)
+    expect(calls).toHaveLength(1)
+  })
+
+  it('a container number has the right check digit', () => {
+    expect(containerNo(' abcu 123456-0 ')).toBe(box)
+    expect([box, 'CSQU3054383', 'MSCU6639870'].map(isContainerNo)).toEqual([true, true, true])
+    expect(['ABCU1234561', 'ABC1234560', '', 'ABCX1234560'].map(isContainerNo)).toEqual([false, false, false, false])
   })
 })
