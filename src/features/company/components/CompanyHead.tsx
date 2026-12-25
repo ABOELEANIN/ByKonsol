@@ -1,10 +1,13 @@
 'use client'
 import { useState } from 'react'
+import dynamic from 'next/dynamic'
 import { Btn, C, Panel, exo, mono, orb } from '@/shared/ui/kit'
 import { directoryLabel } from '@/shared/lib/orgType'
 import type { Company, Manager } from '../lib/companies'
-import { OrgDetailsDrawer } from './OrgDetailsDrawer'
 import { OrgTypeEditor } from './OrgTypes'
+
+// read when it is opened
+const OrgDetailsDrawer = dynamic(() => import('./OrgDetailsDrawer').then(m => m.OrgDetailsDrawer), { ssr: false })
 
 function ManagerOf({ lm }: { lm: Manager | null }) {
   return (
