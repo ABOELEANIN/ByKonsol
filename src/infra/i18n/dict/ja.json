@@ -8722,5 +8722,7 @@
   "RETURN FREIGHT": "返送運賃",
   "STOCK REVERSAL": "在庫の取消し",
   "SUPPLIER CREDIT": "仕入先貸方",
-  "VAT ADJUSTMENT": "付加価値税の調整"
+  "VAT ADJUSTMENT": "付加価値税の調整",
+  "PANVAYA endpoint {a} has no sync handler": "PANVAYA エンドポイント {a} には同期処理がありません",
+  "Signed in; credits left: {a}": "サインイン済み。残りクレジット: {a}"
 }

@@ -8722,5 +8722,7 @@
   "RETURN FREIGHT": "شحن الإرجاع",
   "STOCK REVERSAL": "عكس المخزون",
   "SUPPLIER CREDIT": "دائن المورد",
-  "VAT ADJUSTMENT": "تسوية ضريبة القيمة المضافة"
+  "VAT ADJUSTMENT": "تسوية ضريبة القيمة المضافة",
+  "PANVAYA endpoint {a} has no sync handler": "ليس لنقطة النهاية PANVAYA {a} معالج مزامنة",
+  "Signed in; credits left: {a}": "تم تسجيل الدخول؛ الرصيد المتبقي: {a}"
 }

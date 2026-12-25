@@ -8722,5 +8722,7 @@
   "RETURN FREIGHT": "退运运费",
   "STOCK REVERSAL": "库存冲销",
   "SUPPLIER CREDIT": "供应商贷记",
-  "VAT ADJUSTMENT": "增值税调整"
+  "VAT ADJUSTMENT": "增值税调整",
+  "PANVAYA endpoint {a} has no sync handler": "PANVAYA 端点 {a} 没有同步处理程序",
+  "Signed in; credits left: {a}": "已登录；剩余额度：{a}"
 }
