@@ -37,6 +37,9 @@ export const actAsPartiesForV2 = (db: Db, args: RpcArgs<'fn_act_as_parties_for_v
 /** public.fn_act_as_parties_v2 */
 export const actAsPartiesV2 = (db: Db, args: RpcArgs<'fn_act_as_parties_v2'>) => db.rpc('fn_act_as_parties_v2', args)
 
+/** public.fn_act_as_records: shipments and orders of a demo organization the one acted for takes part in. */
+export const actAsRecords = (db: Db) => db.rpc('fn_act_as_records')
+
 /** public.fn_act_as_set_step */
 export const actAsSetStep = (db: Db, args: RpcArgs<'fn_act_as_set_step'>) => db.rpc('fn_act_as_set_step', args)
 

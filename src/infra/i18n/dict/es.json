@@ -6597,5 +6597,6 @@
   "NO USERS YET": "AÚN NO HAY USUARIOS",
   "Saved. Steps of this module are still assigned to this person.": "Guardado. Todavía hay pasos de este módulo asignados a esta persona.",
   "This module is switched off for you. Your Logistics Manager can switch it on.": "Este módulo está desactivado para usted. Su responsable de logística puede activarlo.",
-  "You cannot choose the modules of this person": "No puede elegir los módulos de esta persona"
+  "You cannot choose the modules of this person": "No puede elegir los módulos de esta persona",
+  "Shipments my organization takes part in. Open one to see the common milestones.": "Envíos en los que participa mi organización. Abra uno para ver los hitos comunes."
 }
