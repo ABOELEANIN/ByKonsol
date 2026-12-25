@@ -4,6 +4,7 @@ import { PageHeader, useToast } from '@/shared/ui/kit'
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { Tabs } from '@/shared/ui/register'
 import { useOrigin, type Tab } from '../hooks/useOrigin'
+import { AgreementRules } from './AgreementRules'
 import { Compare } from './Compare'
 import { Lots } from './Lots'
 import { Proofs, StepWindow } from './Proofs'
@@ -12,6 +13,7 @@ import { ProofWindow } from './ProofWindow'
 const TABS: [Tab, string][] = [
   ['PROOFS', 'PROOFS'],
   ['COMPARE', 'COMPARE AGREEMENTS'],
+  ['RULES', 'AGREEMENT RULES'],
   ['LOTS', 'RECEIVED GOODS'],
   ['QIZ', 'QUALIFIED ZONES'],
 ]
@@ -35,6 +37,7 @@ export function OriginClient({ qiz }: { qiz: ReactNode }) {
           <Tabs tabs={TABS} at={m.tab} go={m.setTab} />
           {m.tab === 'PROOFS' && <Proofs m={m} home={m.home} />}
           {m.tab === 'COMPARE' && <Compare m={m} home={m.home} />}
+          {m.tab === 'RULES' && <AgreementRules flash={flash} />}
           {m.tab === 'LOTS' && <Lots home={m.home} />}
           {m.tab === 'QIZ' && qiz}
           <ProofWindow m={m} home={m.home} />
