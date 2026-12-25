@@ -1,19 +1,12 @@
--- Programme V7.0, sections 28, 29 and 33: contract prices in steps with their tax, agreed service levels, a message before a contract ends, purchase requests,
--- and approvals that are handed over during an absence.
+-- Programme V7.0, sections 28, 29 and 33: contract prices in steps with their tax, agreed service levels, a message before a contract ends,
+-- and approvals that are handed over during an absence. The approvals are tried with bills that differ from the price of their contract.
 set client_min_messages = warning;
 create function t.level_sql(levels jsonb) returns text language sql stable as $$ select format('select public.fn_contract_levels_save(%L, %L)', t.id('L-CONTRACT'), levels) $$;
 create function t.levels() returns jsonb language sql stable as $$ select c -> 'levels' from jsonb_array_elements(public.fn_contracts()) c where c ->> 'id' = t.id('L-CONTRACT')::text $$;
 create function t.level(m text) returns jsonb language sql stable as $$ select l from jsonb_array_elements(t.levels()) l where l ->> 'measure' = m $$;
-create function t.req_sql(purpose text, more jsonb default '{}') returns text language sql stable as $$ select t.rpc('fn_purchase_request_save', jsonb_build_object('purpose', purpose, 'needed_on', current_date + 20, 'currency', 'EGP',
-  'lines', jsonb_build_array(jsonb_build_object('item_code', 'C-MAT', 'description', 'Material', 'uom', 'KG', 'qty', 100, 'price_guess', 9), jsonb_build_object('item_code', 'FLOUR', 'description', 'Flour', 'uom', 'KG', 'qty', 40))) || more) $$;
-create function t.req(purpose text) returns ops.purchase_request language sql stable security definer as $$ select r from ops.purchase_request r where r.purpose = $1 order by r.created_at desc limit 1 $$;
-create function t.req_line(purpose text, no int) returns uuid language sql stable security definer as $$ select l.id from ops.purchase_request_line l where l.request_id = (t.req(purpose)).id and l.line_no = no $$;
-create function t.req_step(purpose text, action text, note text default null) returns text language sql stable as $$ select format('select public.fn_purchase_request_step(%L, %L, %L)', (t.req(purpose)).id, action, note) $$;
-create function t.req_order(purpose text, no text, qty1 numeric, more jsonb default '{}') returns text language sql stable as $$ select t.rpc('fn_purchase_request_order', jsonb_build_object('request_id', (t.req(purpose)).id, 'order_no', no, 'order_date', current_date, 'stakeholder_id', t.id('DELTA'),
-  'lines', jsonb_build_array(jsonb_build_object('line_id', t.req_line(purpose, 1), 'qty', qty1, 'unit_price', 10))) || more) $$;
-create function t.req_seen(purpose text) returns jsonb language sql stable as $$ select r from jsonb_array_elements(public.fn_purchase_requests() -> 'requests') r where r ->> 'purpose' = $1 $$;
-create function t.po(no text) returns uuid language sql stable security definer as $$ select id from public.purchase_orders where order_no = no and tenant_id = t.id('NILE') $$;
 create function t.decide(kind text, item text, yes boolean, note text default null) returns text language sql stable as $$ select t.rpc('fn_approval_decide', jsonb_build_object('kind', kind, 'item', item, 'approve', yes, 'note', note)) $$;
+-- a bill that differs waits for a second person; its id
+create function t.wait_bill(no text) returns text language sql stable as $$ select (t.bill(no)).id::text $$;
 create function t.waits(kind text, item text) returns jsonb language sql stable as $$ select w from jsonb_array_elements(public.fn_approvals() -> 'waiting') w where w ->> 'kind' = $1 and w ->> 'item' = $2 $$;
 create function t.hand_sql(who text, more jsonb default '{}') returns text language sql stable as $$ select t.rpc('fn_approval_handover_save', jsonb_build_object('to_user', t.id(who), 'first_day', current_date, 'last_day', current_date + 10, 'note', 'Away') || more) $$;
 create function t.hand(who text) returns uuid language sql stable security definer as $$ select id from ops.approval_handover where to_user = t.id(who) order by created_at desc limit 1 $$;
@@ -98,84 +91,12 @@ select t.ok('end of a contract', 'an organization without customs hears of its c
 select cst.fn_last_days_job();
 select t.ok('end of a contract', 'it is told once for each step', t.told('Contracts that end', 'other_manager') = 1);
 
--- purchase requests
-set role authenticated;
-select t.as_person('warehouse');
-select t.refused('wrong input', 'a purchase request without its purpose', t.req_sql(' '), 'what it is for');
-select t.refused('purchase requests', 'a request without goods', t.req_sql('x', '{"lines": []}'), 'at least one');
-select t.refused('purchase requests', 'a quantity of 0', t.req_sql('x', '{"lines": [{"item_code": "A", "uom": "KG", "qty": 0}]}'), 'above 0');
-select t.refused('purchase requests', 'an unknown unit', t.req_sql('x', '{"lines": [{"item_code": "A", "uom": "??", "qty": 1}]}'), 'choose the unit');
-select t.refused('purchase requests', 'goods without a code', t.req_sql('x', '{"lines": [{"uom": "KG", "qty": 1}]}'), 'enter the goods');
-select t.refused('purchase requests', 'a price below 0', t.req_sql('x', '{"lines": [{"item_code": "A", "uom": "KG", "qty": 1, "price_guess": -1}]}'), 'below 0');
-select t.refused('purchase requests', 'an unknown currency', t.req_sql('x', '{"currency": "XXQ"}'), 'Unknown currency');
-select t.refused('purchase requests', 'a day in the past', t.req_sql('x', jsonb_build_object('needed_on', current_date - 1)), 'in the past');
-reset role;
-select t.breaks('save a purchase request', 'warehouse', t.req_sql('Winter stock'), 'ops.purchase_request_line', '{ops.purchase_request,ops.purchase_request_line}');
-set role authenticated;
-select t.as_person('warehouse');
-do $$ begin perform t.do(t.req_sql('Winter stock', jsonb_build_object('id', (t.req('Winter stock')).id))); end $$;
-select t.ok('again', 'a purchase request saved again is still one with two lines', (t.req('Winter stock')).request_no = 'PR-' || extract(year from current_date) || '-0001' and jsonb_array_length(t.req_seen('Winter stock') -> 'lines') = 2 and jsonb_array_length(public.fn_purchase_requests() -> 'requests') = 1, t.req_seen('Winter stock')::text);
-select t.refused('purchase requests', 'a draft is not approved', t.req_step('Winter stock', 'APPROVE'), 'does not fit');
-select t.as_person('purchaser');
-select t.refused('purchase requests', 'only the person who asks changes it', t.req_sql('y', jsonb_build_object('id', (t.req('Winter stock')).id)), 'Only the person who asks');
-select t.refused('purchase requests', 'or sends it', t.req_step('Winter stock', 'SUBMIT'), 'Only the person who asks');
-reset role;
-delete from public.user_departments x using public.departments d where x.department_id = d.id and x.user_id = t.id('seller') and d.name = 'Purchasing';
-set role authenticated;
-select t.as_person('seller');
-select t.refused('purchase requests', 'a colleague of another department does not see it', t.req_step('Winter stock', 'SUBMIT'), 'not found');
-select t.ok('purchase requests', 'nor is it in the list or the table', t.req_seen('Winter stock') is null and (select count(*) = 0 from ops.purchase_request) and (select count(*) = 0 from ops.purchase_request_line));
-select t.as_person('other_manager');
-select t.refused('no right', 'another organization decides on a purchase request', t.req_step('Winter stock', 'REFUSE', 'x'), 'not found');
-select t.refused('no right', 'another organization changes a purchase request', t.req_sql('y', jsonb_build_object('id', (t.req('Winter stock')).id)), 'not found');
-reset role;
-select t.breaks('send a purchase request', 'warehouse', t.req_step('Winter stock', 'SUBMIT'), 'public.workflow_notifications', '{ops.purchase_request,public.workflow_notifications}');
-set role authenticated;
-select t.as_person('warehouse');
-select t.refused('again', 'a purchase request is sent twice', t.req_step('Winter stock', 'SUBMIT'), 'does not fit');
-select t.refused('purchase requests', 'what was sent is not changed any more', t.req_sql('y', jsonb_build_object('id', (t.req('Winter stock')).id)), 'Take it back first');
-select t.refused('purchase requests', 'the person who asks does not approve', t.req_step('Winter stock', 'APPROVE'), 'Only a manager');
-select t.as_person('manager');
-select t.refused('wrong input', 'a purchase request refused without a reason', t.req_step('Winter stock', 'REFUSE'), 'Enter the reason');
-select t.refused('purchase requests', 'nothing is ordered before the approval', t.req_order('Winter stock', 'PR-O0', 10), 'Only an approved request');
-select t.ok('approvals', 'it waits in the list of approvals, with what it will cost', (t.waits('PURCHASE', (t.req('Winter stock')).id::text) ->> 'amount')::numeric = 900 and t.waits('PURCHASE', (t.req('Winter stock')).id::text) ->> 'by' = 'warehouse');
-do $$ begin perform t.do(t.decide('PURCHASE', (t.req('Winter stock')).id::text, true)); end $$;
-select t.ok('purchase requests', 'the manager approves it, and the person who asked is told', (t.req('Winter stock')).status = 'APPROVED' and (t.req('Winter stock')).decided_by = t.id('manager') and t.told('Your purchase request is approved', 'warehouse') = 1);
-do $$ begin perform t.do(t.req_sql('Of the manager')); perform t.do(t.req_step('Of the manager', 'SUBMIT')); end $$;
-select t.refused('purchase requests', 'a manager does not approve the own request', t.req_step('Of the manager', 'APPROVE'), 'Another person');
-select t.ok('approvals', 'the list says why', t.waits('PURCHASE', (t.req('Of the manager')).id::text) ->> 'why' = 'OWN');
-
--- orders out of a request
-select t.as_person('warehouse');
-select t.refused('no right', 'the warehouse makes an order of a purchase request', t.req_order('Winter stock', 'PR-O1', 60), 'Only Purchasing');
-select t.as_person('purchaser');
-select t.refused('wrong input', 'an order of 0 out of a purchase request', t.req_order('Winter stock', 'PR-O1', 0), 'above 0');
-select t.refused('purchase requests', 'more than was approved', t.req_order('Winter stock', 'PR-O1', 101), 'only 100 is still');
-select t.refused('purchase requests', 'an order without the price', t.req_order('Winter stock', 'PR-O1', 1, jsonb_build_object('lines', jsonb_build_array(jsonb_build_object('line_id', t.req_line('Winter stock', 1), 'qty', 1)))), 'enter the price');
-select t.refused('purchase requests', 'a line of another request', t.req_order('Winter stock', 'PR-O1', 1, jsonb_build_object('lines', jsonb_build_array(jsonb_build_object('line_id', t.req_line('Of the manager', 1), 'qty', 1, 'unit_price', 1)))), 'not in the request');
-select t.refused('purchase requests', 'one line twice in an order', t.req_order('Winter stock', 'PR-O1', 1, jsonb_build_object('lines', (select jsonb_agg(jsonb_build_object('line_id', t.req_line('Winter stock', 1), 'qty', 1, 'unit_price', 1)) from generate_series(1, 2)))), 'in the order once');
-select t.refused('purchase requests', 'an order without lines', t.req_order('Winter stock', 'PR-O1', 1, '{"lines": []}'), 'Choose the lines');
-reset role;
-select t.breaks('make an order of a purchase request', 'purchaser', t.req_order('Winter stock', 'PR-O1', 60), 'ops.purchase_request_order', '{ops.purchase_request_order,public.purchase_orders,public.purchase_order_lines}');
-set role authenticated;
-select t.as_person('purchaser');
-select t.ok('purchase requests', '60 of 100 are ordered, and the request names the order', (t.req_seen('Winter stock') #>> '{lines,0,ordered}')::numeric = 60 and t.req_seen('Winter stock') #>> '{orders,0,order_no}' = 'PR-O1' and t.req_seen('Winter stock') #>> '{lines,1,ordered}' = '0', t.req_seen('Winter stock')::text);
-select t.refused('again', 'the same order is made of a purchase request twice', t.req_order('Winter stock', 'PR-O1', 5), 'already has an order');
-select t.refused('purchase requests', 'the rest and no more', t.req_order('Winter stock', 'PR-O2', 41), 'only 40 is still');
-create function pg_temp.edit(no text, code text, qty numeric) returns text language sql as $$ select format('select public.fn_save_orders(''PO'', %L)', jsonb_build_array(jsonb_build_object('id', t.po(no), 'order_no', no, 'order_date', current_date, 'stakeholder_id', t.id('DELTA'),
-  'lines', jsonb_build_array(jsonb_build_object('line_no', 1, 'item_code', code, 'description_en', 'M', 'uom', 'KG', 'qty', qty, 'unit_price', 11))))) $$;
-select t.refused('purchase requests', 'an order does not grow past the approval when it is edited', pg_temp.edit('PR-O1', 'C-MAT', 101), 'was approved for 100 only');
-select t.refused('purchase requests', 'nor does it become other goods', pg_temp.edit('PR-O1', 'FLOUR', 60), 'its goods and unit stay');
-do $$ begin perform t.do(pg_temp.edit('PR-O1', 'C-MAT', 70)); perform public.fn_set_order_cancelled('PO', t.po('PR-O1'), true); end $$;
-select t.ok('purchase requests', 'a cancelled order gives its quantity back', (t.req_seen('Winter stock') #>> '{lines,0,ordered}')::numeric = 0);
-do $$ begin perform t.do(t.req_order('Winter stock', 'PR-O2', 40)); end $$;
-select t.refused('purchase requests', 'the cancelled order is not opened again past the approval', format('select public.fn_set_order_cancelled(''PO'', %L, false)', t.po('PR-O1')), 'was approved for 100 only');
-select t.refused('purchase requests', 'a request is not closed without a reason', t.req_step('Winter stock', 'CLOSE'), 'Enter the reason');
-do $$ begin perform t.do(t.req_step('Winter stock', 'CLOSE', 'The rest is not needed')); end $$;
-select t.refused('purchase requests', 'nothing is ordered of a closed request', t.req_order('Winter stock', 'PR-O3', 1), 'Only an approved request');
-
 -- approvals during an absence
+set role authenticated;
 select t.as_person('manager');
+create function pg_temp.differs(no text) returns text language sql as $$ select t.bill_sql(no, 999, jsonb_build_object('price_id', t.id('P-ALL'))) $$;
+do $$ begin perform t.do(pg_temp.differs('Of the manager')); end $$;
+select t.ok('approvals', 'the list says why a manager does not approve the own work', t.waits('BILL', t.wait_bill('Of the manager')) ->> 'why' = 'OWN');
 select t.refused('wrong input', 'approvals handed over without the last day', t.hand_sql('purchaser', '{"last_day": ""}'), 'first and the last day');
 select t.refused('hand-over', 'for more than three months', t.hand_sql('purchaser', jsonb_build_object('last_day', current_date + 92)), 'three months');
 select t.refused('hand-over', 'from yesterday on', t.hand_sql('purchaser', jsonb_build_object('first_day', current_date - 1)), 'in the past');
@@ -184,35 +105,37 @@ select t.refused('hand-over', 'to the manager himself', t.hand_sql('manager'), '
 select t.refused('hand-over', 'for somebody who is no manager', t.hand_sql('purchaser', jsonb_build_object('from_user', t.id('seller'))), 'manager who is away');
 select t.as_person('purchaser');
 select t.refused('no right', 'an internal user hands over approvals', t.hand_sql('seller'), 'Only a manager');
-select t.refused('no right', 'an internal user decides about an approval', t.decide('PURCHASE', (t.req('Of the manager')).id::text, true), 'stands in for one');
+select t.refused('no right', 'an internal user decides about an approval', t.decide('BILL', t.wait_bill('Of the manager'), true, 'Agreed'), 'stands in for one');
 select t.ok('hand-over', 'who stands in for nobody sees nothing that waits', public.fn_approvals() -> 'waiting' = '[]' and public.fn_approvals() -> 'people' = '[]' and not (public.fn_approvals() ->> 'manager')::boolean);
 reset role;
 select t.breaks('hand over approvals', 'manager', t.hand_sql('purchaser'), 'public.workflow_notifications', '{ops.approval_handover,public.workflow_notifications}');
 set role authenticated;
 select t.as_person('manager');
 select t.refused('again', 'the same days are handed over twice', t.hand_sql('seller'), 'handed over in these days already');
--- what the manager prepared, what somebody else prepared, and what the stand-in prepared
+-- what the manager prepared, what another manager prepared, and what the stand-in prepared before the right to enter bills was taken away
+select t.as_person('approver');
+do $$ begin perform t.do(pg_temp.differs('Of the approver')); perform t.do(pg_temp.differs('Refuse me')); perform t.do(pg_temp.differs('Of the stand-in')); end $$;
+select t.as_person('manager');
+select t.ok('approvals', 'what another person prepared waits in the list, with its amount and the name', (t.waits('BILL', t.wait_bill('Of the approver')) ->> 'amount')::numeric = 999 and t.waits('BILL', t.wait_bill('Of the approver')) ->> 'by' = 'approver' and t.waits('BILL', t.wait_bill('Of the approver')) ->> 'why' is null);
 reset role;
-select t.as_person('seller');
+update ops.service_bill set prepared_by = t.id('purchaser') where bill_no = 'Of the stand-in';
 set role authenticated;
-do $$ begin perform t.do(t.req_sql('Of the seller')); perform t.do(t.req_step('Of the seller', 'SUBMIT')); perform t.do(t.req_sql('Refuse me')); perform t.do(t.req_step('Refuse me', 'SUBMIT')); end $$;
 select t.as_person('purchaser');
-do $$ begin perform t.do(t.req_sql('Of the stand-in')); perform t.do(t.req_step('Of the stand-in', 'SUBMIT')); end $$;
-select t.refused('hand-over', 'the stand-in does not approve what the absent manager prepared', t.decide('PURCHASE', (t.req('Of the manager')).id::text, true), 'stand in for the person who prepared');
-select t.refused('hand-over', 'nor the own work', t.decide('PURCHASE', (t.req('Of the stand-in')).id::text, true), 'Another person');
-select t.refused('hand-over', 'nor refuse the own work for the manager', t.decide('PURCHASE', (t.req('Of the stand-in')).id::text, false, 'x'), 'Another person');
-select t.refused('hand-over', 'and the right counts on the approvals page only', t.req_step('Of the seller', 'APPROVE'), 'Only a manager');
+select t.refused('hand-over', 'the stand-in does not approve what the absent manager prepared', t.decide('BILL', t.wait_bill('Of the manager'), true, 'Agreed'), 'stand in for the person who prepared');
+select t.refused('hand-over', 'nor the own work', t.decide('BILL', t.wait_bill('Of the stand-in'), true, 'Agreed'), 'Another person');
+select t.refused('hand-over', 'nor refuse the own work for the manager', t.decide('BILL', t.wait_bill('Of the stand-in'), false, 'x'), 'Another person');
+select t.refused('hand-over', 'and the right counts on the approvals page only', t.bill_step('Of the approver', 'ACCEPT'), 'Only a manager');
 select t.refused('hand-over', 'no other page of the managers opens', 'select public.fn_rcv_home()', '.');
-select t.refused('hand-over', 'a yes or a no is needed', t.decide('PURCHASE', (t.req('Of the seller')).id::text, null), 'approve or refuse');
-select t.refused('wrong input', 'a no needs its reason', t.decide('PURCHASE', (t.req('Refuse me')).id::text, false), 'Enter the reason');
+select t.refused('hand-over', 'a yes or a no is needed', t.decide('BILL', t.wait_bill('Of the approver'), null), 'approve or refuse');
+select t.refused('wrong input', 'a no needs its reason', t.decide('BILL', t.wait_bill('Refuse me'), false), 'Enter the reason');
 reset role;
-select t.breaks('decide about an approval', 'purchaser', t.decide('PURCHASE', (t.req('Of the seller')).id::text, true), 'ops.approval_decision', '{ops.purchase_request,ops.approval_decision}');
+select t.breaks('decide about an approval', 'purchaser', t.decide('BILL', t.wait_bill('Of the approver'), true, 'Agreed'), 'ops.approval_decision', '{ops.service_bill,ops.approval_decision}');
 set role authenticated;
 select t.as_person('purchaser');
-do $$ begin perform t.do(t.decide('PURCHASE', (t.req('Refuse me')).id::text, false, 'Too much')); end $$;
-select t.ok('hand-over', 'the stand-in approved one and refused one; the history says for whom', (t.req('Of the seller')).status = 'APPROVED' and (t.req('Refuse me')).status = 'REFUSED'
+do $$ begin perform t.do(t.decide('BILL', t.wait_bill('Refuse me'), false, 'Too much')); end $$;
+select t.ok('hand-over', 'the stand-in approved one and refused one; the history says for whom', (t.bill('Of the approver')).status = 'ACCEPTED' and (t.bill('Refuse me')).status = 'DISPUTED'
   and (select count(*) = 2 and bool_and(d ->> 'for' = 'manager' and d ->> 'by' = 'purchaser') from jsonb_array_elements(public.fn_approvals() -> 'decisions') d), (public.fn_approvals() -> 'decisions')::text);
-select t.refused('again', 'an approval is decided twice', t.decide('PURCHASE', (t.req('Of the seller')).id::text, true), 'does not wait');
+select t.refused('again', 'an approval is decided twice', t.decide('BILL', t.wait_bill('Of the approver'), true, 'Agreed'), 'does not wait');
 select t.ok('hand-over', 'the right was gone with the decision', t.passes() = 0);
 select t.refused('hand-over', 'nobody gives it to himself', 'insert into ops.approval_pass (user_id) values (auth.uid())', 'permission denied');
 reset role;
@@ -232,7 +155,7 @@ insert into cst.exposure_answer (tenant_id, exposure_id, kind, qty, duty, vat, r
     + (select coalesce(sum(w.duty), 0) from cst.exposure_answer w where w.exposure_id = e.id and w.status in ('PROPOSED', 'APPROVED')) order by e.exposure_no limit 1;
 select t.ok('approvals', 'every step in the list is one that the function of its kind takes', (select bool_and(coalesce(p.prosrc ~ ('''' || w.yes || '''') and (w.no is null or p.prosrc ~ ('''' || w.no || '''|"' || w.no || '"')), false)) and count(*) > 2 from ops.fn_waiting(t.id('NILE')) w
   left join (values ('CLAIM', 'fn_rcv_claim_event_save'), ('SETTLEMENT', 'fn_stl_step'), ('CHARGE_RULE', 'fn_stl_rule_step'), ('OBLIGATION', 'fn_obl_move_step'), ('DIFFERENCE', 'fn_exp_answer_step'), ('REGIME', 'fn_rgm_step'), ('COST', 'fn_lca_step'), ('BILL', 'fn_bill_step'), ('NORM', 'fn_ica_norm_step'),
-    ('YEAR', 'fn_fyr_step'), ('LICENCE', 'fn_ida_licence_step'), ('NEED', 'fn_ida_need_step'), ('CONTENT', 'fn_ida_content_step'), ('CERTIFICATE', 'fn_zone_certificate_step'), ('PROOF', 'fn_coo_proof_step'), ('PURCHASE', 'fn_purchase_request_step')) k (kind, fn) on k.kind = w.kind
+    ('YEAR', 'fn_fyr_step'), ('LICENCE', 'fn_ida_licence_step'), ('NEED', 'fn_ida_need_step'), ('CONTENT', 'fn_ida_content_step'), ('CERTIFICATE', 'fn_zone_certificate_step'), ('PROOF', 'fn_coo_proof_step')) k (kind, fn) on k.kind = w.kind
   left join pg_proc p on p.proname = k.fn), (select string_agg(distinct w.kind, ' ') from ops.fn_waiting(t.id('NILE')) w));
 
 -- the end of a hand-over
@@ -240,7 +163,7 @@ set session_replication_role = replica;
 update public.users set portal_role = 'stakeholder_user' where id = t.id('manager');
 set session_replication_role = origin;
 set role authenticated;
-select t.refused('hand-over', 'a manager who is no manager any more gives no right', t.decide('PURCHASE', (t.req('Of the stand-in')).id::text, true), 'stands in for one');
+select t.refused('hand-over', 'a manager who is no manager any more gives no right', t.decide('BILL', t.wait_bill('Of the stand-in'), true, 'Agreed'), 'stands in for one');
 reset role;
 set session_replication_role = replica;
 update public.users set portal_role = 'logistics_manager' where id = t.id('manager');
@@ -248,12 +171,12 @@ set session_replication_role = origin;
 update ops.approval_handover set first_day = current_date - 20, last_day = current_date - 1 where to_user = t.id('purchaser');
 set role authenticated;
 select t.as_person('purchaser');
-select t.refused('hand-over', 'after the last day the right is gone', t.decide('PURCHASE', (t.req('Of the manager')).id::text, true), 'stands in for one');
+select t.refused('hand-over', 'after the last day the right is gone', t.decide('BILL', t.wait_bill('Of the manager'), true, 'Agreed'), 'stands in for one');
 select t.as_person('manager');
 do $$ begin perform t.do(t.hand_sql('seller')); perform t.do(t.rpc('fn_approval_handover_save', jsonb_build_object('end', t.hand('seller')))); end $$;
 select t.refused('hand-over', 'one that has ended is not ended again', t.rpc('fn_approval_handover_save', jsonb_build_object('end', t.hand('seller'))), 'ended already');
 select t.as_person('seller');
-select t.refused('hand-over', 'a hand-over that was ended gives no right', t.decide('PURCHASE', (t.req('Of the manager')).id::text, true), 'stands in for one');
+select t.refused('hand-over', 'a hand-over that was ended gives no right', t.decide('BILL', t.wait_bill('Of the manager'), true, 'Agreed'), 'stands in for one');
 
 -- what waits too long
 select t.as_person('manager');
@@ -262,7 +185,7 @@ do $$ begin perform public.fn_approval_setting_save(2, 6); end $$;
 select t.as_person('seller');
 select t.refused('approvals', 'an internal user does not change the reminders', 'select public.fn_approval_setting_save(2, 6)', 'Only a manager');
 reset role;
-update ops.purchase_request set submitted_at = now() - interval '3 days' where purpose = 'Of the manager';
+update ops.service_bill set created_at = now() - interval '3 days' where bill_no = 'Of the manager';
 select ops.fn_approval_job();
 select t.ok('approvals', 'after two days the managers are reminded', t.told('Approvals that wait', 'manager') = 1 and t.told('Approvals that wait too long', 'manager') = (select count(*) from (select 1 from ops.approval_notice where step = 'LATE' and tenant_id = t.id('NILE') limit 1) x));
 select ops.fn_approval_job();
@@ -272,13 +195,13 @@ insert into auth.users (id, email, aud, role) values (t.id('boss'), 'boss@exampl
 set session_replication_role = replica;
 insert into public.users (id, tenant_id, role, full_name, email, username, portal_role) values (t.id('boss'), t.id('NILE'), 'ADMIN', 'boss', 'boss@example.com', 'boss', 'logistics_director') on conflict do nothing;
 insert into public.director_organizations (user_id, tenant_id) values (t.id('boss'), t.id('NILE')) on conflict do nothing;
-update ops.purchase_request set submitted_at = now() - interval '9 days' where purpose = 'Of the manager';
+update ops.service_bill set created_at = now() - interval '9 days' where bill_no = 'Of the manager';
 set session_replication_role = origin;
 select ops.fn_approval_job();
 select t.ok('approvals', 'after six days the Logistics Director is told', t.told('Approvals that wait too long', 'boss') = 1, t.told('Approvals that wait too long', 'boss')::text);
 set role authenticated;
 select t.as_person('manager');
-select t.ok('approvals', 'the page shows since how many days it waits', (t.waits('PURCHASE', (t.req('Of the manager')).id::text) ->> 'days')::int = 9 and public.fn_approvals() #>> '{setting,late}' = '6');
+select t.ok('approvals', 'the page shows since how many days it waits', (t.waits('BILL', t.wait_bill('Of the manager')) ->> 'days')::int = 9 and public.fn_approvals() #>> '{setting,late}' = '6');
 reset role;
 select t.refused('approvals', 'a decision is never changed', 'update ops.approval_decision set note = ''x''', '.');
 

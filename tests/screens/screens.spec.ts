@@ -23,7 +23,6 @@ const SCREENS: Record<string, string[]> = {
       '/shipments/new',
       '/orders/purchase',
       '/orders/sales',
-      '/purchase-requests',
       '/approvals',
       '/contracts',
       '/customs',
@@ -77,7 +76,7 @@ const SCREENS: Record<string, string[]> = {
       '/settings',
     ],
   ],
-  purchaser: ['/inbox', '/orders/purchase', '/purchase-requests', '/approvals', '/shipments'],
+  purchaser: ['/inbox', '/orders/purchase', '/approvals', '/shipments'],
 }
 
 /** Opens cards of ALL SETTINGS; one that is open stays so. */
@@ -11144,64 +11143,6 @@ test('an invoice of a sale with every field, and the lines are counted', async (
 
 /** The rows of a list that hold these words */
 const rowOf = (page: Page, words: string) => page.getByRole('main').getByRole('row').filter({ hasText: words })
-
-test('a purchase request: asked for on a phone, approved by a manager, ordered in part, and never more', async ({
-  page,
-  browser,
-}) => {
-  // an own colleague: the department Purchasing makes the orders
-  addPerson('pr_asker', 'stakeholder_user', 'purchaser')
-  await page.setViewportSize({ width: 390, height: 844 })
-  await signIn(page, 'pr_asker')
-  await page.goto('/purchase-requests')
-  const form = page.getByRole('dialog')
-  await press(page.getByRole('button', { name: '+ NEW REQUEST' }), form)
-  await form.getByLabel(/^WHAT IT IS FOR/).fill('Screens: winter yarn')
-  await form.getByLabel('Goods/service code').fill('SCR-PR-YARN')
-  await form.getByLabel(/^DESCRIPTION/).fill('Winter yarn')
-  await form.getByLabel(/^QUANTITY/).fill('100')
-  await form.getByLabel('UOM', { exact: true }).selectOption({ index: 1 })
-  await form.getByLabel(/^EXPECTED PRICE/).fill('2')
-  await form.getByRole('button', { name: 'SAVE', exact: true }).click()
-  await expect(form).toHaveCount(0)
-  await expect(page.getByText('✓ Saved')).toBeVisible()
-  await page.getByRole('button', { name: 'SEND FOR APPROVAL' }).click()
-  await expect(page.getByText('Waits for approval').first()).toBeVisible()
-
-  // the manager finds it among everything that waits
-  const boss = await (await browser.newContext()).newPage()
-  await signIn(boss, 'manager')
-  await boss.goto('/approvals')
-  const waiting = rowOf(boss, 'Screens: winter yarn')
-  await waiting.getByRole('button', { name: 'APPROVE' }).click()
-  await boss.getByRole('dialog').getByRole('button', { name: 'SAVE', exact: true }).click()
-  await expect(waiting).toHaveCount(0)
-  await boss.getByRole('button', { name: 'DECIDED HERE' }).click()
-  await expect(rowOf(boss, 'Screens: winter yarn')).toContainText('Approved')
-
-  // Purchasing orders a part of it; more than was approved is refused in words that help
-  const buyer = await (await browser.newContext()).newPage()
-  await signIn(buyer, 'purchaser')
-  await buyer.goto('/purchase-requests')
-  const asked = rowOf(buyer, 'Screens: winter yarn')
-  await asked.getByRole('button', { name: 'MAKE ORDER' }).click()
-  const order = buyer.getByRole('dialog')
-  await order.getByLabel(/^ORDER NUMBER/).fill('SCR-PR-1')
-  const party = await order.locator('#request-parties option').first().getAttribute('value')
-  await order.getByLabel('External organization').fill(party!)
-  await order.getByLabel(/^QUANTITY/).fill('101')
-  await order.getByRole('button', { name: 'SAVE', exact: true }).click()
-  await expect(buyer.getByText(/only 100 is still to be ordered/)).toBeVisible()
-  await order.getByLabel(/^QUANTITY/).fill('40')
-  await order.getByRole('button', { name: 'SAVE', exact: true }).click()
-  await expect(order).toHaveCount(0)
-  await expect(asked).toContainText('40 / 100')
-  await expect(asked).toContainText('SCR-PR-1')
-  expect(
-    screenSql(`select l.qty::float || ' x ' || l.unit_price::float from public.purchase_order_lines l
-      join public.purchase_orders o on o.id = l.order_id where o.order_no = 'SCR-PR-1'`),
-  ).toBe('40 x 2')
-})
 
 test('a manager who is away lets a colleague approve, and takes the right back', async ({ page, browser }) => {
   addPerson('ho_stand_in', 'stakeholder_user', 'warehouse')

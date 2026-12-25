@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Release 33 as a person uses it: purchase requests, approvals, prices in steps, taxes and service levels of a contract.
+// Release 33 as a person uses it: approvals, prices in steps, taxes and service levels of a contract.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fakeDb } from './support/fakeDb'
 import { partOf } from './support/part'
@@ -14,17 +14,6 @@ import { freeMeasures, newContract, newLine as contractLine, toSave } from '@/fe
 import { LandedClient } from '@/features/landed'
 import { taxGap } from '@/features/landed/lib/bills'
 import { priceForm, sentPrice } from '@/features/landed/lib/landed'
-import { RequestsClient } from '@/features/requests'
-import {
-  guessOf,
-  orderForm,
-  requestForm,
-  sentOrder,
-  sentRequest,
-  stepsOf,
-  type Home,
-  type Request,
-} from '@/features/requests/lib/requests'
 
 let server: ReturnType<typeof fakeDb>
 let page: Awaited<ReturnType<typeof partOf<never>>>
@@ -37,134 +26,10 @@ const open = async (screen: unknown, answers: Record<string, unknown>, props: ob
 }
 const sent = (fn: string) => server.last(`rpc.${fn}`, 'call') as Record<string, unknown>
 
-const YARN = { id: 'l1', line_no: 1, item_code: 'YARN', description: 'Cotton yarn', uom: 'KG', qty: 100 }
-const R: Request = {
-  ...{ id: 'r1', request_no: 'PR-2026-0001', needed_on: '2027-01-10', purpose: 'Winter order', currency: 'USD' },
-  ...{ status: 'APPROVED', reason: null, created_at: '2026-12-20T08:00:00Z', mine: false, by: 'Mona', decided: 'Ali' },
-  lines: [
-    { ...YARN, price_guess: 2, ordered: 40 },
-    { ...YARN, id: 'l2', line_no: 2, item_code: 'DYE', description: null, price_guess: null, ordered: 100 },
-  ],
-  orders: [
-    { id: 'o1', order_no: 'PO-7', status: 'open' },
-    { id: 'o2', order_no: 'PO-8', status: 'cancelled' },
-  ],
-}
-const HOME: Home = { organization: 'k1', manager: false, purchasing: true, by_hand: true, requests: [R] }
-
-describe('purchase requests', () => {
-  const PARTY = { key: 'V-1', stakeholder_id: 'p1', name: 'Nile Mills', active: true, approval: 'approved' }
-  const show = (home: object = HOME, more: object = {}) =>
-    open(RequestsClient, {
-      ...{ 'rpc.fn_purchase_requests': home, 'rpc.fn_partner_list_v2': [PARTY] },
-      ...{ 'rpc.fn_master_uoms': [{ code: 'KG', name: 'Kilogram', use: 'weight' }], ...more },
-    })
-
-  it('offers each person only the steps that person has', () => {
-    const steps = (part: Partial<Request>, home: Partial<Home> = {}) => stepsOf({ ...R, ...part }, { ...HOME, ...home })
-    expect(steps({ status: 'DRAFT', mine: true })).toEqual(['SUBMIT', 'EDIT', 'WITHDRAW'])
-    expect(steps({ status: 'DRAFT' })).toEqual([])
-    expect(steps({ status: 'SUBMITTED' }, { manager: true })).toEqual(['APPROVE', 'REFUSE'])
-    expect(steps({ status: 'SUBMITTED', mine: true }, { manager: true })).toEqual(['BACK', 'WITHDRAW'])
-    expect(steps({ status: 'SUBMITTED' })).toEqual([])
-    expect(steps({})).toEqual(['ORDER', 'CLOSE'])
-    expect(steps({}, { by_hand: false })).toEqual(['CLOSE'])
-    expect(steps({}, { purchasing: false, manager: true })).toEqual(['CLOSE'])
-    expect(steps({}, { purchasing: false })).toEqual([])
-    expect(steps({ lines: [R.lines[1]] })).toEqual(['CLOSE'])
-    expect(steps({ status: 'CLOSED' })).toEqual([])
-  })
-  it('counts the cost only where somebody named a price', () => {
-    expect(guessOf(R)).toBe(200)
-    expect(guessOf({ lines: [R.lines[1]] })).toBeNull()
-  })
-  it('sends an order for what is left, without lines that come later', () => {
-    const f = orderForm(R, '2026-12-25')
-    expect(f.lines).toEqual([{ line_id: 'l1', label: 'YARN · Cotton yarn', left: '60 KG', qty: '60', unit_price: '2' }])
-    expect(sentOrder({ ...f, lines: [...f.lines, { ...f.lines[0], line_id: 'l9', qty: '' }] }).lines).toEqual([
-      { line_id: 'l1', qty: '60', unit_price: '2' },
-    ])
-    expect(sentRequest(requestForm()).lines).toEqual([])
-    expect(requestForm(R).lines[1]).toMatchObject({ description: '', price_guess: '' })
-  })
-  it('shows what was asked and ordered, and makes the order', async () => {
-    await show()
-    expect(page.text()).toContain('YARN: 40 / 100 KG')
-    expect(page.text()).toContain('Cancelled')
-    await page.press('MAKE ORDER')
-    await page.fill('ORDER NUMBER', 'PO-9')
-    const party = page.at.querySelector('#request-parties option')?.getAttribute('value') ?? ''
-    expect(party).toContain('Nile Mills')
-    await page.type(party, '[aria-label="External organization"]')
-    await page.fill('QUANTITY', '50')
-    await page.fill('UNIT PRICE', '2.5')
-    await page.press('SAVE')
-    expect(sent('fn_purchase_request_order').p).toMatchObject({
-      ...{ request_id: 'r1', order_no: 'PO-9', stakeholder_id: 'p1', partner_key: 'V-1', currency: 'USD' },
-      lines: [{ line_id: 'l1', qty: '50', unit_price: '2.5' }],
-    })
-    expect(page.text()).toContain('Purchase order saved')
-  })
-  it('makes no order when the external organizations cannot be read', async () => {
-    await show(HOME, { 'rpc.fn_partner_list_v2': NO })
-    await page.press('MAKE ORDER')
-    expect(page.text()).toContain('Not allowed')
-    expect(page.button('SAVE')).toBeUndefined()
-  })
-  it('asks for goods, adds and takes out a line, and keeps the window when it is refused', async () => {
-    await show({ ...HOME, requests: [] }, { 'rpc.fn_purchase_request_save': NO })
-    expect(page.text()).toContain('No purchase requests yet.')
-    await page.press('+ NEW REQUEST')
-    await page.fill('WHAT IT IS FOR', 'Spare parts')
-    await page.fill('NEEDED ON', '2027-02-01')
-    await page.fill('DESCRIPTION', 'Needles')
-    await page.fill('QUANTITY', '5')
-    await page.type('KG', 'select[aria-label="UOM"]')
-    await page.fill('EXPECTED PRICE FOR ONE', '3')
-    await page.press('+ ADD GOODS/SERVICE')
-    await page.press('REMOVE LINE')
-    await page.press('+ ADD GOODS/SERVICE')
-    const answer = sent('fn_purchase_request_save')
-    expect(answer).toBeUndefined()
-    await page.press('SAVE')
-    expect(page.text()).toContain('Not allowed')
-    expect(page.button('SAVE')).toBeDefined()
-  })
-  it('changes a draft and sends it on', async () => {
-    const draft = { ...R, status: 'DRAFT', mine: true, orders: [], lines: [{ ...R.lines[0], ordered: 0 }] }
-    await show({ ...HOME, requests: [draft] })
-    await page.press('EDIT')
-    await page.fill('QUANTITY', '120')
-    await page.press('SAVE')
-    expect(sent('fn_purchase_request_save').p).toMatchObject({ id: 'r1', lines: [{ item_code: 'YARN', qty: '120' }] })
-    await page.press('SEND FOR APPROVAL')
-    expect(sent('fn_purchase_request_step')).toMatchObject({ p_id: 'r1', p_action: 'SUBMIT' })
-  })
-  it('refuses with a reason, and says that orders come from a source', async () => {
-    await show({ ...HOME, manager: true, by_hand: false, requests: [{ ...R, status: 'SUBMITTED' }] })
-    expect(page.text()).toContain('reads purchase orders from a source only')
-    await page.press('REFUSE')
-    await page.type('Too dear', '[aria-label="Reason"]')
-    await page.press('REFUSE')
-    expect(sent('fn_purchase_request_step')).toEqual({ p_id: 'r1', p_action: 'REFUSE', p_note: 'Too dear' })
-    await page.press('APPROVE')
-    expect(sent('fn_purchase_request_step')).toMatchObject({ p_action: 'APPROVE' })
-  })
-  it('takes a sent request back', async () => {
-    await show({ ...HOME, requests: [{ ...R, status: 'SUBMITTED', mine: true }] })
-    await page.press('TAKE BACK')
-    expect(sent('fn_purchase_request_step')).toMatchObject({ p_action: 'BACK' })
-  })
-  it('says why the requests cannot be read', async () => {
-    await show(NO)
-    expect(page.text()).toContain('Not allowed')
-  })
-})
-
 describe('approvals', () => {
   const W: Waiting = {
-    ...{ kind: 'PURCHASE', item: 'r1', label: 'PR-2026-0001', amount: 200, currency: 'USD', since: '2026-12-20' },
-    ...{ days: 4, page: '/purchase-requests', can_refuse: true, why: null, by: 'Mona' },
+    ...{ kind: 'BILL', item: 'r1', label: 'Nile Line · B-7', amount: 200, currency: 'USD', since: '2026-12-20' },
+    ...{ days: 4, page: '/customs/landed-cost', can_refuse: true, why: null, by: 'Mona' },
   }
   const H = { from: 'Ali', to: 'Sara', first_day: '2026-12-24', last_day: '2026-12-31', note: null }
   const A: Approvals = {
@@ -212,15 +77,15 @@ describe('approvals', () => {
     expect(page.text()).toContain('You prepared this: another person has to approve it')
     expect([...page.at.querySelectorAll('button')].filter(b => b.textContent === 'APPROVE')).toHaveLength(2)
     expect([...page.at.querySelectorAll('button')].filter(b => b.textContent === 'REFUSE')).toHaveLength(1)
-    expect(page.at.querySelector('td a')?.getAttribute('href')).toBe('/purchase-requests')
+    expect(page.at.querySelector('td a')?.getAttribute('href')).toBe('/customs/landed-cost')
   })
   it('refuses with a reason, without the words of the screen', async () => {
     await show()
     await page.press('REFUSE')
-    await page.fill('REASON', 'No budget')
+    await page.fill('REASON', 'Too much')
     await page.press('SAVE')
     expect(sent('fn_approval_decide')).toEqual({
-      p: { kind: 'PURCHASE', item: 'r1', approve: false, note: 'No budget' },
+      p: { kind: 'BILL', item: 'r1', approve: false, note: 'Too much' },
     })
   })
   it('keeps the window when the approval is refused by the database', async () => {

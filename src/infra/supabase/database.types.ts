@@ -5972,30 +5972,6 @@ export type Database = {
         }
         Returns: string
       }
-      fn_purchase_request_order: {
-        Args: {
-          p: JsonInput | null
-        }
-        Returns: string
-      }
-      fn_purchase_request_save: {
-        Args: {
-          p: JsonInput | null
-        }
-        Returns: string
-      }
-      fn_purchase_request_step: {
-        Args: {
-          p_id: string | null
-          p_action: string | null
-          p_note?: string | null
-        }
-        Returns: undefined
-      }
-      fn_purchase_requests: {
-        Args: Record<PropertyKey, never>
-        Returns: JsonResult
-      }
       fn_pv2_counts: {
         Args: {
           p_tenant?: string | null

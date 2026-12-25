@@ -26,7 +26,6 @@
       "answer {a}",
       "ai_usage {a}",
       "cst.claims {a}",
-      "ops.purchase_request {a}",
       "ops.approval_handover {a}",
       "Bearer {a}",
       "HTTP {a}",

@@ -1,13 +1,24 @@
 # Business architecture
 
-What the app does for whom, and which part does it. State: release 27 of the customs programme. What is not there yet is at the end.
+What the app does for whom, and which part does it. State: release 34. What is not there yet is at the end.
+
+## Where it starts and ends
+
+| Flow     | Mandatory starting point                |
+| -------- | --------------------------------------- |
+| Inbound  | Approved purchase order for materials   |
+| Outbound | Approved sales order for finished goods |
+
+Making, negotiating and approving an order stays upstream, in the ERP or business system of the organization. ByKonsol does what follows: execution,
+logistics, customs, compliance, costing and the financial reconciliation ([ADR 0019](../adr/0019-starts-from-approved-orders.md)).
 
 ## The parts of the business
 
 ```mermaid
 flowchart TB
-  subgraph Plan[Buy and sell]
-    ITEMS[Goods & Services] --> ORDERS[Purchase and sales orders]
+  ERP[Upstream: ERP or business system] -- approved orders --> ORDERS
+  subgraph Plan[Where it starts]
+    ITEMS[Goods & Services] --> ORDERS[Approved purchase and sales orders]
     PARTNERS[External organizations] --> ORDERS
   end
   subgraph Move[Move]
@@ -67,5 +78,6 @@ flowchart LR
 
 ## Existing and proposed
 
-Everything above exists. Proposed, not built: a connection to the accounting program of an organization (the number of the entry is typed today),
+Everything above exists. Proposed, not built: refusing a shipment without an order, and keeping who
+approved an order upstream; a connection to the accounting program of an organization (the number of the entry is typed today),
 a connection to the systems of customs and of both industrial authorities (their papers are recorded by hand).

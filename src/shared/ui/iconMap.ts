@@ -216,7 +216,6 @@ export const PAGE_ICONS: Record<string, IconName> = {
   '/dashboard': 'dashboard',
   '/shipments': 'shipments',
   '/approvals': 'approval',
-  '/purchase-requests': 'purchase-orders',
   '/orders/purchase': 'purchase-orders',
   '/orders/sales': 'sales-orders',
   '/portal': 'my-portal',

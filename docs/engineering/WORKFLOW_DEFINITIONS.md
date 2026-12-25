@@ -73,7 +73,7 @@ flowchart LR
 
 ### One list, absence, and what waits too long
 
-`/approvals` (release 33) shows all that waits for a second person: 16 kinds, from purchase requests to yearly reports (`ops.fn_waiting`). Approving
+`/approvals` (release 33) shows all that waits for a second person: 15 kinds, from claims and bills to yearly reports (`ops.fn_waiting`). Approving
 there runs the same function as the page of the record, with the same checks.
 
 ```mermaid

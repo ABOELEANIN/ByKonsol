@@ -362,9 +362,6 @@ Empty: nobody.
 | ops.leg                                      | SLDIU   | SLDI | SLDI   | SL     |
 | ops.milestone                                | SLDIU   | SLDI | SLDI   | SL     |
 | ops.order_confirmation                       | SL      |      |        |        |
-| ops.purchase_request                         | SLDI    |      |        |        |
-| ops.purchase_request_line                    | SLDI    |      |        |        |
-| ops.purchase_request_order                   | SLDI    |      |        |        |
 | ops.service_bill                             | SL      |      |        |        |
 | ops.service_bill_event                       | SL      |      |        |        |
 | ops.shipment_cargo                           | SLDIU   | SLDI | SLDI   | SL     |

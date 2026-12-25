@@ -7,7 +7,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
-- PURCHASE REQUESTS: ask for goods, get them approved, and make orders of them, in parts if needed. Never more is ordered than was approved.
+- ByKonsol starts from approved purchase orders for materials and approved sales orders for finished goods. The page for purchase requests, there for a
+  few hours on 25 December 2026, is taken out.
 - APPROVALS: everything that waits for a second person in one list. A manager who is away lets a colleague approve for some days; what waits too long is
   told to the managers and then to the Logistics Director.
 - Prices of contracts in steps, with a tax on top; SERVICE LEVELS that are compared with what happened; a message before a contract ends.

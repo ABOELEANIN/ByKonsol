@@ -1,33 +1,22 @@
 # Orders, contracts, bills and the file of a shipment
 
-Releases 29 and 33 (V7.0, sections 28 and 29). Tested in `tests/db/process/56_orders_and_files.sql`, `61_requests_and_approvals.sql`,
-`tests/unit/ordersAndFiles.test.ts` and `requestsAndApprovals.test.ts`.
+Releases 29 and 33 (V7.0, sections 28 and 29). Tested in `tests/db/process/56_orders_and_files.sql`, `61_contracts_and_approvals.sql`,
+`tests/unit/ordersAndFiles.test.ts` and `contractsAndApprovals.test.ts`.
 
 ```mermaid
 flowchart LR
-  N[Purchase request] --> M{A manager approves} --> O
-  O[Order line] --> C[Confirmed by the supplier] --> S[On shipments] --> R[Received at the site] --> Q[Refused for good]
+  O[Line of an approved order] --> C[Confirmed by the supplier] --> S[On shipments] --> R[Received at the site] --> Q[Refused for good]
   O --> I[Invoice of the supplier]
   S --> P[Price of the contract] --> B[Bill of the provider] --> L[Actual cost]
   B --> D[In dispute] --> A[Agreed amount] --> L
   S --> F[File closed]
 ```
 
-## Purchase requests
+## Where ByKonsol starts
 
-`/purchase-requests` (`ops.purchase_request`, its lines, and `ops.purchase_request_order`, which order line stands for which line of a request).
-
-| State                      | Who goes on                                                         | Next                                                                      |
-| -------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Draft                      | The person who asks                                                 | Send, change, withdraw                                                    |
-| Waits                      | A manager, never the person who asked; or that person takes it back | Approve, or refuse with a reason                                          |
-| Approved                   | Purchasing or the Logistics Manager                                 | Orders, in parts and over several suppliers; close the rest with a reason |
-| Refused, Withdrawn, Closed | Nobody                                                              | A new request                                                             |
-
-- What all orders together hold of a line never passes what was approved. A trigger on the order lines keeps this when an order is edited later or a
-  cancelled one is opened again; goods and unit of such a line stay.
-- An organization that reads its orders from a source makes no order here.
-- The person who asks, managers and Purchasing see a request; other colleagues do not.
+Inbound with an approved purchase order for materials, outbound with an approved sales order for finished goods. Needs, offers, negotiation and the
+approval of the order stay upstream ([ADR 0019](../adr/0019-starts-from-approved-orders.md)). The purchase requests of release 33 were taken out in
+release 34, before anybody had used them.
 
 ## The quantities of an order line
 

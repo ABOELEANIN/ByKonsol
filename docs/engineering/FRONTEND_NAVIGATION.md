@@ -17,8 +17,7 @@
 | Landed cost management | Landed cost             | `/customs/landed-cost`      | LCM                           |
 |                        | Cost adjustments        | `/customs/cost-adjustments` | LCM                           |
 
-Two pages of release 33 stand outside the customs programme and are there for every organization: `/purchase-requests` (Operations) and `/approvals`
-(on top of the menu; for a director in the group DIRECTOR).
+One page of release 33 stands outside the customs programme and is there for every organization: `/approvals` (on top of the menu; for a director in the group DIRECTOR).
 
 CST is the customs module itself: without it no page is shown. Parts of a page follow their own module.
 
