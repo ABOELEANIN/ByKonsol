@@ -13,40 +13,8 @@ type Me = { full_name: string; organization_name: string }
 function ProfileLink() {
   const t = useT()
   return (
-    <Link
-      href="/profile"
-      title="My profile"
-      style={{
-        flexShrink: 0,
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 4,
-        border: '1px solid #38BDF8',
-        borderRadius: 6,
-        padding: '2px 7px',
-        color: '#38BDF8',
-        fontFamily: "'Poppins',sans-serif",
-        fontSize: 10.5,
-        fontWeight: 600,
-        letterSpacing: '0.03em',
-        textDecoration: 'none',
-        whiteSpace: 'nowrap',
-      }}
-    >
-      <svg
-        width="11"
-        height="11"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <circle cx="12" cy="8" r="4" />
-        <path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1" />
-      </svg>
-      {t('MY PROFILE')}
+    <Link href="/profile" title="My profile" aria-label={t('MY PROFILE')} className="byk-foot-profile">
+      <AppIcon name="my-profile" size={24} />
     </Link>
   )
 }
@@ -91,7 +59,7 @@ function Full({ me, role }: { me: Me; role: Role }) {
   )
 }
 
-/** The role and the buttons: with words on a wide screen, one row of icons on a phone (.byk-foot in globals.css). */
+/** The role and the buttons: one row of icons (.byk-foot in globals.css). */
 function FootButtons({ role }: { role: Role }) {
   const t = useT()
   return (
@@ -150,6 +118,7 @@ function FootButtons({ role }: { role: Role }) {
         <form action="/auth/signout" method="post" style={{ marginLeft: 'auto' }}>
           <button
             type="submit"
+            title="Sign out"
             aria-label={t('SIGN OUT')}
             style={{
               background: 'transparent',
