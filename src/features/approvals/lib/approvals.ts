@@ -1,7 +1,7 @@
 // What waits for a second person, as the database gives it.
 export type Kind =
   | ('CLAIM' | 'SETTLEMENT' | 'CHARGE_RULE' | 'OBLIGATION' | 'DIFFERENCE' | 'REGIME' | 'COST' | 'BILL')
-  | ('NORM' | 'YEAR' | 'LICENCE' | 'NEED' | 'CONTENT' | 'CERTIFICATE' | 'PROOF' | 'PURCHASE')
+  | ('NORM' | 'YEAR' | 'LICENCE' | 'NEED' | 'CONTENT' | 'CERTIFICATE' | 'PROOF')
 export type Waiting = {
   kind: Kind
   item: string
@@ -65,7 +65,6 @@ export const KIND: Record<Kind, string> = {
   CONTENT: 'Local content',
   CERTIFICATE: 'Certificate of foreign components',
   PROOF: 'Proof of origin',
-  PURCHASE: 'Purchase request',
 }
 export const WHY: Record<NonNullable<Waiting['why']>, string> = {
   OWN: 'You prepared this: another person has to approve it',

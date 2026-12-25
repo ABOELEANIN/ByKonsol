@@ -1,7 +1,16 @@
 # Programme V7.0: assessment
 
-Release 32, 25 December 2026. Self-assessed: this is no certification. **The target of 100 is not reached.** The numbers are made by
+Release 34, 25 December 2026. Self-assessed: this is no certification. **The target of 100 is not reached.** The numbers are made by
 `npm run scorecard` and stand in [FUNCTIONAL_SCORECARD.md](FUNCTIONAL_SCORECARD.md); a check in every pull request refuses other ones.
+
+## The boundary of the system
+
+Inbound starts from an approved purchase order for materials, outbound from an approved sales order for finished goods. What comes before, making,
+negotiating and approving an order, belongs to the ERP and is not measured here. What comes after is measured in full: execution, logistics, customs,
+compliance, costing and the financial reconciliation. Decision of the owner, 25 December 2026 ([ADR 0019](../adr/0019-starts-from-approved-orders.md)).
+
+The score follows it. The criterion about purchase requests (F-2.5) is replaced by the boundary itself, and the boundary is only partly met. The overall
+score does not rise because of the smaller scope.
 
 ## Before and now
 
@@ -32,8 +41,8 @@ Release 32, 25 December 2026. Self-assessed: this is no certification. **The tar
 
 - **Strong:** the whole way from an import over the factory order, the yearly report and the settlement to the landed cost and the books is one chain
   of links, and the 15 scenarios walk it from start to end.
-- **Weak:** no real declaration, factory or accountant has touched it. 12 of 29 sources of law are open. Roles of a customs or
-  quality manager are not built ([V7_TRACEABILITY.md](V7_TRACEABILITY.md)).
+- **Weak:** no real declaration, factory or accountant has touched it. 12 of 29 sources of law are open. A shipment can start without
+  an order, and an order does not keep its approval upstream. Roles of a customs or quality manager are not built ([V7_TRACEABILITY.md](V7_TRACEABILITY.md)).
 
 ## What the app runs on
 

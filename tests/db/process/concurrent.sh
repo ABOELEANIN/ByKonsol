@@ -438,16 +438,7 @@ twice manager approver "t.gmove('L-C', 'REPLACE', jsonb_build_object('reference'
 q "select t.ok('two at once', 'a guarantee is replaced once', (select sum(amount) = 600 from cst.guarantee_move where guarantee_id = t.gid('L-RACE') and kind = 'USE') and $(says 'ended on'), '$(err)')" >/dev/null
 twice manager approver "t.level_sql('[{\"measure\": \"CLEARING_DAYS\", \"days\": 6}]')"
 q "select t.ok('two at once', 'two people save one service level: one stays', (select count(*) = 1 from ops.contract_level where contract_id = t.id('L-CONTRACT') and target_days = 6), '$(err)')" >/dev/null
-twice warehouse seller "t.req_sql('Race')"
-q "select t.ok('two at once', 'two purchase requests at once get two numbers', (select count(distinct request_no) = 2 from ops.purchase_request where purpose = 'Race'), '$(err)')" >/dev/null
-q "delete from ops.purchase_request where id = (t.req('Race')).id; update ops.purchase_request set status = 'SUBMITTED', submitted_at = now() where purpose = 'Race'" >/dev/null
-twice manager approver "t.req_step('Race', 'APPROVE')"
-q "select t.ok('two at once', 'a purchase request is approved once', (t.req('Race')).status = 'APPROVED' and $(says 'does not fit'), '$(err)')" >/dev/null
-one="do \$\$ begin perform t.do(t.req_order('Race', 'PR-R1', 60)); end \$\$"
-two="do \$\$ begin perform t.do(t.req_order('Race', 'PR-R2', 60)); end \$\$"
-together purchaser "$one" manager "$two"
-q "select t.ok('two at once', 'two people never order more than was approved', (select count(*) = 1 from public.purchase_orders where order_no like 'PR-R_') and $(says 'only 40 is still'), '$(err)')" >/dev/null
 twice manager approver "t.hand_sql('warehouse', jsonb_build_object('from_user', t.id('manager')))"
 q "select t.ok('two at once', 'the same days are handed over once', (select count(*) = 1 from ops.approval_handover where to_user = t.id('warehouse')) and $(says 'in these days already'), '$(err)')" >/dev/null
-twice manager approver "t.decide('PURCHASE', (t.req('Of the stand-in')).id::text, true)"
-q "select t.ok('two at once', 'an approval is decided once', (select count(*) = 1 from ops.approval_decision where item = (t.req('Of the stand-in')).id::text), '$(err)')" >/dev/null
+twice manager approver "t.decide('BILL', t.wait_bill('Of the stand-in'), true, 'Agreed')"
+q "select t.ok('two at once', 'an approval is decided once', (select count(*) = 1 from ops.approval_decision where item = t.wait_bill('Of the stand-in')), '$(err)')" >/dev/null

@@ -608,9 +608,6 @@ read | ops.field_dictionary | SLDIXOU
 read | ops.leg | SLDIU
 read | ops.milestone | SLDIU
 read | ops.order_confirmation | SL
-read | ops.purchase_request | SLDI
-read | ops.purchase_request_line | SLDI
-read | ops.purchase_request_order | SLDI
 read | ops.service_bill | SL
 read | ops.service_bill_event | SL
 read | ops.shipment_cargo | SLDIU

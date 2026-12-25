@@ -600,7 +600,3 @@ fn_approval_handover_save(p jsonb)>uuid
 fn_approval_setting_save(p_remind integer, p_late integer)>void
 fn_approvals()>jsonb
 fn_contract_levels_save(p_contract uuid, p_levels jsonb)>void
-fn_purchase_request_order(p jsonb)>uuid
-fn_purchase_request_save(p jsonb)>uuid
-fn_purchase_request_step(p_id uuid, p_action text, p_note text DEFAULT NULL::text)>void
-fn_purchase_requests()>jsonb

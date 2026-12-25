@@ -4,7 +4,7 @@
 
 Goods that enter the United States free of duty when enough of their value comes from the zone, Israel and the United States.
 
-**9.8 of 10**, target 10. Measured 2026-12-25 on release 33 (migration 20261226003000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 can lower a score, never raise it.
+**9.8 of 10**, target 10. Measured 2026-12-25 on release 34 (migration 20261226013000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 can lower a score, never raise it.
 
 Before (programme V6.0) and now: 10.0 → **9.8**
 

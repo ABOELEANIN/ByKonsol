@@ -929,30 +929,6 @@ Save the service levels of a contract | again | again: the same service levels s
 Save the service levels of a contract | breaks off halfway | halfway: save the service levels of a contract: nothing of it stays
 Save the service levels of a contract | works afterwards | afterwards: save the service levels of a contract
 Save the service levels of a contract | history | who did it: save the service levels of a contract
-Save a purchase request | works | purchase requests: nor is it in the list or the table
-Save a purchase request | wrong input | wrong input: a purchase request without its purpose
-Save a purchase request | no right | no right: another organization changes a purchase request
-Save a purchase request | two at once | two at once: two purchase requests at once get two numbers
-Save a purchase request | again | again: a purchase request saved again is still one with two lines
-Save a purchase request | breaks off halfway | halfway: save a purchase request: nothing of it stays
-Save a purchase request | works afterwards | afterwards: save a purchase request
-Save a purchase request | history | who did it: save a purchase request
-Decide on a purchase request | works | purchase requests: the manager approves it, and the person who asked is told
-Decide on a purchase request | wrong input | wrong input: a purchase request refused without a reason
-Decide on a purchase request | no right | no right: another organization decides on a purchase request
-Decide on a purchase request | two at once | two at once: a purchase request is approved once
-Decide on a purchase request | again | again: a purchase request is sent twice
-Decide on a purchase request | breaks off halfway | halfway: send a purchase request: nothing of it stays
-Decide on a purchase request | works afterwards | afterwards: send a purchase request
-Decide on a purchase request | history | who did it: send a purchase request
-Make an order of a purchase request | works | purchase requests: 60 of 100 are ordered, and the request names the order
-Make an order of a purchase request | wrong input | wrong input: an order of 0 out of a purchase request
-Make an order of a purchase request | no right | no right: the warehouse makes an order of a purchase request
-Make an order of a purchase request | two at once | two at once: two people never order more than was approved
-Make an order of a purchase request | again | again: the same order is made of a purchase request twice
-Make an order of a purchase request | breaks off halfway | halfway: make an order of a purchase request: nothing of it stays
-Make an order of a purchase request | works afterwards | afterwards: make an order of a purchase request
-Make an order of a purchase request | history | who did it: make an order of a purchase request
 Hand over approvals | works | hand-over: the stand-in approved one and refused one; the history says for whom
 Hand over approvals | wrong input | wrong input: approvals handed over without the last day
 Hand over approvals | no right | no right: an internal user hands over approvals

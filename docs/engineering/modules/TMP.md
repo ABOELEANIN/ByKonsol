@@ -4,7 +4,7 @@
 
 Machines and equipment come in for a time. The duty is suspended, a share of it is paid for each month, and the machine leaves or is released for good.
 
-**9.8 of 10**, target 10. Measured 2026-12-25 on release 33 (migration 20261226003000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 can lower a score, never raise it.
+**9.8 of 10**, target 10. Measured 2026-12-25 on release 34 (migration 20261226013000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 can lower a score, never raise it.
 
 Before (programme V6.0) and now: 9.8 → **9.8**
 
