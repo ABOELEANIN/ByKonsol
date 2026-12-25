@@ -2,6 +2,7 @@
 // Website > Sign-in page: the Portal Super Admin changes the words and pictures of /login and publishes them.
 import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { BykMark } from '@/shared/ui/BykMark'
 import { siteContent } from '../../data/site'
 import { publishSite } from '../../data/platform'
 import { DEFAULT_LOGIN, LoginContent, loginBackground, normalizeLogin } from '@/components/login/loginContent'
@@ -34,34 +35,6 @@ async function shrinkPhoto(f: File): Promise<string> {
   return cv.toDataURL('image/jpeg', 0.8)
 }
 
-const Mark = () => (
-  <svg width="64" height="64" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <defs>
-      <linearGradient id="leGL" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stopColor="#38BDF8" />
-        <stop offset="50%" stopColor="#6366F1" />
-        <stop offset="100%" stopColor="#A855F7" />
-      </linearGradient>
-    </defs>
-    <rect width="80" height="80" rx="10" fill="#06080D" stroke="#0E1420" strokeWidth="1" />
-    <text x="20" y="63" fontFamily="'Poppins',sans-serif" fontWeight="900" fontSize="76" fill="url(#leGL)">
-      K
-    </text>
-    <text
-      x="3"
-      y="73"
-      fontFamily="'Poppins',sans-serif"
-      fontWeight="900"
-      fontSize="15"
-      fill="#FFFFFF"
-      letterSpacing="2"
-      className="notranslate"
-    >
-      By
-    </text>
-  </svg>
-)
-
 /** What /login looks like with these words and pictures (the sign-in buttons below the form are left out) */
 function Preview({ c }: { c: LoginContent }) {
   const box: React.CSSProperties = {
@@ -88,7 +61,7 @@ function Preview({ c }: { c: LoginContent }) {
             {c.logo ? (
               <img src={c.logo} alt="" style={{ maxWidth: 160, maxHeight: 64, objectFit: 'contain' }} />
             ) : (
-              <Mark />
+              <BykMark size={64} />
             )}
           </div>
           {c.brand && (
@@ -168,7 +141,7 @@ function keptDraft(base: string | null) {
   return null
 }
 
-const Logo = ({ src }: { src: string }) => (src ? <img src={src} alt="" /> : <Mark />)
+const Logo = ({ src }: { src: string }) => (src ? <img src={src} alt="" /> : <BykMark size={56} />)
 const Told = ({ text, ok }: { text: string; ok: boolean }) => (
   <div className={`le-note ${ok ? '' : 'bad'}`} role="status">
     {text}
@@ -461,7 +434,6 @@ const LE_CSS = `
 .le-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .le-logo { display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 72px; border: 1px solid var(--byk-border); border-radius: 8px; background: var(--byk-bg); }
 .le-logo img { max-width: 64px; max-height: 64px; object-fit: contain; }
-.le-logo svg { width: 56px; height: 56px; }
 .le-side { position: sticky; top: 70px; display: flex; flex-direction: column; gap: 10px; }
 .le-prev { border: 1px solid var(--byk-border); border-radius: 10px; min-height: 560px; display: flex; align-items: center; justify-content: center; padding: 28px 16px; }
 .le-card { width: 100%; max-width: 400px; background: var(--byk-surface); border: 1px solid var(--byk-border); border-radius: 12px; padding: 36px 32px; box-shadow: 0 0 60px rgba(56,189,248,0.06); }

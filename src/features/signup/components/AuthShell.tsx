@@ -3,7 +3,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import ThemeToggle from '@/shared/ui/ThemeToggle'
 import LoginLanguageMenu from '@/components/login/LoginLanguageMenu'
-import { BykMark } from '@/components/login/BykMark'
+import { BykMark } from '@/shared/ui/BykMark'
 
 const FONT = "'Poppins',sans-serif"
 export const LINK: CSSProperties = { color: '#38BDF8', fontWeight: 600, textDecoration: 'none' }
@@ -137,7 +137,7 @@ export default function AuthShell({
       >
         <div style={{ textAlign: 'center', marginBottom: 24 }}>
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 14 }}>
-            <BykMark />
+            <BykMark size={64} />
           </div>
           <h1 style={{ margin: 0, fontWeight: 700, fontSize: 20, color: 'var(--byk-text)' }}>{title}</h1>
           {sub && <p style={{ margin: '8px 0 0', fontSize: 14, lineHeight: 1.5, color: 'var(--byk-sub)' }}>{sub}</p>}

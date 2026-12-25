@@ -48,7 +48,7 @@ const CARDS: Record<DataKind, Card> = {
     links: [{ href: '/admin/goods&services/recipes', text: 'BILL OF MATERIAL & GOODS/SERVICE TYPES →' }],
   },
   EXT: {
-    ...{ id: 'external-organization-entry', icon: 'external-organizations' },
+    ...{ id: 'external-organization-entry', icon: 'external-organization-entry-settings' },
     title: 'EXTERNAL ORGANIZATION ENTRY SETTINGS',
     ...{ what: 'EXTERNAL ORGANIZATIONS', intro: 'How external organizations are entered in this organization.' },
     words: {
@@ -59,7 +59,7 @@ const CARDS: Record<DataKind, Card> = {
     links: [{ href: '/external-organizations', text: 'EXTERNAL ORGANIZATIONS →' }],
   },
   LOC: {
-    ...{ id: 'location-entry', icon: 'locations', title: 'LOCATIONS & SITES ENTRY SETTINGS' },
+    ...{ id: 'location-entry', icon: 'location-entry-settings', title: 'LOCATIONS & SITES ENTRY SETTINGS' },
     ...{ what: 'LOCATIONS & SITES', intro: 'How locations & sites are entered in this organization.' },
     words: {
       manual: 'Users can add and edit locations & sites by hand.',

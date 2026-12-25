@@ -62,8 +62,8 @@ describe('the state of a shipment', () => {
 
 describe('what is drawn', () => {
   it('a site is a plant, an office or a warehouse by its name', () => {
-    const names = ['Nile Mill', 'Head Office', 'Shed 4']
-    expect(names.map(n => placeKind('SITE', n))).toEqual(['FACTORY', 'OFFICE', 'WAREHOUSE'])
+    const names = ['Nile Mill', 'Head Office', 'Shed 4', 'Damietta Free Zone', 'Suez Economic Zone']
+    expect(names.map(n => placeKind('SITE', n))).toEqual(['FACTORY', 'OFFICE', 'WAREHOUSE', 'ZONE', 'ZONE'])
     expect(placeKind('PORT', 'Mill')).toBe('PORT')
   })
   it('a load has a few units, never none and never too many', () => {

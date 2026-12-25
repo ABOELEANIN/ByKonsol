@@ -411,11 +411,6 @@ html:not([data-theme='light']) [style^='color: var(--byk-muted)'],
 html:not([data-theme='light']) [style*='; color: var(--byk-muted)'] {
   color: #8292a4 !important;
 }
-html:not([data-theme='light']) .byk-mark-bg {
-  stroke: #38bdf8;
-  stroke-opacity: 0.7;
-  stroke-width: 4px;
-}
 
 /* Top bar Refresh / Install buttons: icons only on narrow screens */
 @media (max-width: 1100px) {
