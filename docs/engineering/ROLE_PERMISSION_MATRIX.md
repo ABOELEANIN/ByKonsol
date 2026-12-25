@@ -156,6 +156,7 @@ Empty: nobody.
 | core.sync_issue                              | S       |      |        |        |
 | core.tax_id_formats                          | SLDIXOU | S    | S      | S      |
 | cst.acid                                     | SLDIU   | S    | SLDI   | SL     |
+| cst.bom_use                                  | SL      |      |        |        |
 | cst.claim                                    | SL      |      |        |        |
 | cst.claim_event                              | SL      |      |        |        |
 | cst.claim_file                               | SL      |      |        |        |
@@ -175,11 +176,20 @@ Empty: nobody.
 | cst.guarantee                                | SL      |      |        |        |
 | cst.guarantee_move                           | SL      |      |        |        |
 | cst.last_day_notice                          | SL      |      |        |        |
+| cst.loss_kind                                | SLX     |      |        |        |
+| cst.loss_treatment                           | SL      |      |        |        |
 | cst.machine_payment                          | SL      |      |        |        |
 | cst.machine_rule                             | SLX     |      |        |        |
 | cst.machine_stay                             | SL      |      |        |        |
+| cst.making_move                              | SL      |      |        |        |
+| cst.making_order                             | SL      |      |        |        |
+| cst.norm                                     | SL      |      |        |        |
+| cst.norm_dispute                             | SL      |      |        |        |
+| cst.norm_dispute_event                       | SL      |      |        |        |
+| cst.norm_line                                | SL      |      |        |        |
 | cst.origin_proof                             | SL      |      |        |        |
 | cst.origin_proof_line                        | SL      |      |        |        |
+| cst.paper                                    | SL      |      |        |        |
 | cst.place_setting                            | SLDIU   |      |        |        |
 | cst.qiz_entry                                | SL      |      |        |        |
 | cst.qiz_facility                             | SL      |      |        |        |

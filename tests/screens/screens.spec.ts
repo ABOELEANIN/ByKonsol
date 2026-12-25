@@ -27,6 +27,7 @@ const SCREENS: Record<string, string[]> = {
       '/customs/custody',
       '/customs/claims',
       '/customs/zones',
+      '/customs/ica',
       '/customs/origin',
       '/customs/landed-cost',
       '/my-map',
@@ -6144,6 +6145,103 @@ test.describe('customs with a second person', () => {
     await expect(main.getByRole('button', { name: '+ EXPORT' })).toHaveCount(0)
   })
 
+  test('industrial control: a standard, an order of the factory, and where the material went', async ({ page }) => {
+    const main = page.getByRole('main')
+    const form = page.getByRole('dialog')
+    const field = (name: string) => form.getByLabel(new RegExp(`^${name}\\s*\\*?$`))
+    const press = (name: string) => form.getByRole('button', { name, exact: true }).click()
+    const tab = (name: string) => main.getByRole('button', { name, exact: true }).first().click()
+    const no = `K${Date.now() % 1000000}`
+    const pick = async (name: string, code: string) => {
+      await field(name).fill(code)
+      await form.getByText(`${code} · Test goods`).click()
+    }
+    screenSql(`insert into public.modules (code, name, direction, scope, family)
+      select 'ICA', 'Industrial control', 'INBOUND', 'FOREIGN', 'COMPLIANCE' where not exists (select 1 from public.modules where code::text = 'ICA')`)
+    screenSql(`select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false)
+      from public.users where username = 'manager';
+    insert into goods_services.goods_services_type (organization_uid, type_code, name_en, name_ar, kind)
+      select core.tenant_org(tenant_id), 'UNSORTED', 'Unsorted', 'Unsorted', 'RAW' from public.users where username = 'manager' on conflict do nothing;
+    insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status)
+      select core.tenant_org(tenant_id), c, 'Test goods', 'UNSORTED', 'KG', 'DRAFT' from public.users, unnest('{${no}P,${no}M}'::text[]) c where username = 'manager';
+    select public.fn_module_save('CST', true), public.fn_module_save('ICA', true)`)
+    screenSql(`update cst.compliance_setting set two_people = true where true`)
+    await signIn(page, 'manager')
+    await page.goto('/customs/ica')
+
+    // the standard: 1 kg net and 5 % lost for each product; the one who wrote it cannot approve it
+    await main.getByRole('button', { name: '+ NEW STANDARD' }).click()
+    await pick('PRODUCT', `${no}P`)
+    await field('NUMBER').fill(no)
+    await field('VALID FROM').fill('2026-01-01')
+    await pick('MATERIAL', `${no}M`)
+    await field('QUANTITY').fill('1')
+    await field('THE LOSS IS').selectOption({ label: 'Share of the net quantity' })
+    await press('+ ADD LOSS')
+    await field('Kind of loss').selectOption({ label: 'Machine set-up' })
+    await field('Loss in percent').fill('5')
+    await expect(form.getByText('1.05')).toBeVisible()
+    await press('SAVE')
+    await expect(form).toHaveCount(0)
+    const row = main.locator('tr', { hasText: no }).first()
+    await row.getByRole('button', { name: 'SHOW' }).click()
+    await press('VIEW CALCULATION')
+    await expect(form).toContainText('1.05')
+    await press('APPROVE')
+    await expect(page.getByText('Another person than the one who prepared it has to approve it')).toBeVisible()
+    screenSql(`update cst.norm set prepared_by = null where norm_no = '${no}'`)
+    await press('APPROVE')
+    await expect(form.getByRole('button', { name: 'MAKE A SUBMISSION' })).toBeVisible()
+    // the submission is a record of its own: the standard stays as it is
+    await press('MAKE A SUBMISSION')
+    await expect(form).toContainText(`Made from ${no}, version 1`)
+    await press('CANCEL')
+
+    // the order: 110 came in, 6 went to scrap, 1 of it was a mistake that is taken back
+    await tab('PRODUCTION')
+    await main.getByRole('button', { name: '+ NEW ORDER' }).click()
+    await field('ORDER NUMBER').fill(no)
+    await pick('PRODUCT', `${no}P`)
+    await field('PLANNED QUANTITY').fill('100')
+    await press('SAVE')
+    await expect(form).toHaveCount(0)
+    await main.locator('tr', { hasText: no }).first().getByRole('button', { name: 'SHOW' }).click()
+    await expect(form.getByText('ADD A MOVEMENT')).toBeVisible()
+    const move = async (what: string, qty: string, loss?: string) => {
+      await field('WHAT HAPPENED').selectOption({ label: what })
+      await pick('MATERIAL', `${no}M`)
+      await field('QUANTITY').fill(qty)
+      if (loss) await field('KIND OF LOSS').selectOption({ label: loss })
+      await press('ADD MOVEMENT')
+      await expect(field('QUANTITY')).toHaveValue('')
+    }
+    await move('Material into work', '110')
+    await move('Recoverable scrap', '6', 'Machine set-up')
+    await move('Recoverable scrap', '1', 'Machine set-up')
+    const wrong = form.locator('tr', { hasText: 'Recoverable scrap' }).filter({ hasText: /(^|\D)1 KG/ })
+    await wrong.getByRole('button', { name: 'TAKE BACK' }).click()
+    await form.getByLabel('Reason', { exact: true }).fill('Weighed twice')
+    await wrong.getByRole('button', { name: 'TAKE BACK' }).click()
+    await expect(form.getByText('Taken back:')).toBeVisible()
+    await field('MADE \\(KG\\)').fill('100')
+    await press('FINISH THE ORDER')
+    await expect(form.getByRole('button', { name: 'OPEN AGAIN' })).toBeVisible()
+    await press('CLOSE')
+
+    // 110 were used for 100 products, 5 more than the standard; no figures of the authority yet
+    await tab('COMPARISON')
+    const compared = main.locator('tr', { hasText: `${no}M` })
+    await expect(compared.getByRole('cell', { name: '105', exact: true })).toBeVisible()
+    await expect(compared.getByRole('cell', { name: '5', exact: true })).toBeVisible()
+    await expect(compared).toContainText('No figures accepted by the authority')
+    await tab('MASS BALANCE')
+    const balance = main.locator('tr', { hasText: `${no}M` })
+    await expect(balance).toContainText('110')
+    const file = page.waitForEvent('download')
+    await main.getByRole('button', { name: 'DOWNLOAD' }).click()
+    expect((await file).suggestedFilename()).toContain('mass-balance-')
+  })
+
   test('free and economic zones: a period is counted and closed, and a certificate keeps its values apart', async ({
     page,
   }) => {
@@ -8217,6 +8315,15 @@ test('My MAP: a shipment is opened from the list and from its ship, also with th
       },
     }),
   )
+  const stands = (role: string, code: string, lat: number, lon: number) => ({ role, code, name: code, lat, lon })
+  await page.route('**/rpc/fn_shipment_places', r =>
+    r.fulfill({
+      json: [
+        ...[stands('POL', 'SAJED', 21.5, 39.2), stands('POD', 'EGSOK', 29.6, 32.3)],
+        ...[stands('POF', 'EGSOK', 29.6, 32.3), stands('POF', 'EGALY', 31.2, 29.9)],
+      ],
+    }),
+  )
   await signIn(page, 'manager')
   await page.goto('/my-map')
   const row = (ref: string) => page.locator('.byk-mm-row').filter({ hasText: ref })
@@ -8237,6 +8344,10 @@ test('My MAP: a shipment is opened from the list and from its ship, also with th
   await expect.soft(words('Prepare the customs declaration before arrival')).toBeVisible()
   if (!(await page.getByText('Prepare the customs declaration').count())) await row('MAP-1').click()
   await expect(words(/^Arrives in/)).toBeVisible()
+  // the ports of the chosen shipment have their signs, and the legend says what they mean
+  await expect(page.getByTitle('SAJED (SAJED)')).toHaveText('POL · SAJED')
+  await expect(page.getByTitle('EGSOK (EGSOK)').filter({ hasText: 'POD + POF · EGSOK' })).toHaveCount(1)
+  await expect(page.getByText('Port of filing (POF)')).toBeVisible()
   await expect(words('Under way')).toBeVisible()
   await expect(words('20 kn')).toBeVisible()
   await expect.soft(page.getByRole('tab', { name: 'Journey' })).toHaveAttribute('aria-selected', 'true')

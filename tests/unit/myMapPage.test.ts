@@ -180,6 +180,16 @@ describe('the globe', () => {
     expect(globe().gone).toBe(true)
   })
 
+  it('a chosen shipment shows its ports with their signs, and the legend names them', async () => {
+    await open({ 'rpc.fn_shipment_places': [{ role: 'POF', code: 'EGCAI', name: 'Cairo', lat: 30, lon: 31 }] })
+    expect(page.text()).not.toContain('Port of filing (POF)')
+    await act(async () => globe().source.satInfo().pick({ type: 'place', key: 'EGALY' }))
+    await settle()
+    expect(last('setShipPorts')).toMatchObject([[{ code: 'EGCAI', roles: ['POF'] }]])
+    expect(page.text()).toContain('Port of filing (POF)')
+    expect(page.text()).not.toContain('Port of loading (POL)')
+  })
+
   it('a device that cannot draw it gets the flat map, and is told', async () => {
     fake.cesium = () => Promise.reject(new Error('no memory'))
     await open()

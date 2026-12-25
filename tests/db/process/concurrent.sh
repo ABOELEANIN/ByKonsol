@@ -289,3 +289,22 @@ twice manager approver "t.uncharge('R-RACE')"
 q "select t.ok('two at once', 'a charge is taken back once', $(says 'already taken back'), '$(err)')" >/dev/null
 twice manager approver "t.unmachine('MC-6')"
 q "select t.ok('two at once', 'a machine is taken out once', $(says 'Machine not found'), '$(err)')" >/dev/null
+
+# industrial control. Figures, a paper, an objection and an order are kept once, and nothing leaves work twice
+twice manager approver "t.figures('N-RACE', 'STANDARD', jsonb_build_array(t.line('I-RM', 1)))"
+q "select t.ok('two at once', 'two people save figures with one number: one is kept', (select count(*) = 1 from cst.norm where norm_no = 'N-RACE') and $(says 'already have figures'), '$(err)')" >/dev/null
+q "select t.as_person('manager'); do \$\$ begin perform t.do(t.doc_send('N-RACE') || ' returning 1'); end \$\$" >/dev/null
+twice manager approver "t.doc('N-RACE', 'STUDY')"
+q "select t.ok('two at once', 'a paper of the authority is added once', (select count(*) = 1 from cst.paper where about_id = t.norm_id('N-RACE')) and $(says 'already with the record'), '$(err)')" >/dev/null
+twice manager approver "t.dstep(null, 'OBJECT')"
+q "select t.ok('two at once', 'an objection is made once', (select count(*) = 1 from cst.norm_dispute_event e join cst.norm_dispute d on d.id = e.dispute_id where d.material is null and e.action = 'OBJECT') and $(says 'not possible now'), '$(err)')" >/dev/null
+twice manager approver "t.mo_sql('MO-RACE')"
+q "select t.ok('two at once', 'two people write one order of the factory: one is kept', (select count(*) = 1 from cst.making_order where order_no = 'MO-RACE') and $(says 'already have an order'), '$(err)')" >/dev/null
+q "select t.as_person('manager'); do \$\$ begin perform t.do(t.mv('MO-RACE', 'ISSUE', 100)); end \$\$" >/dev/null
+twice manager approver "t.mv('MO-RACE', 'RETURN', 100)"
+q "select t.ok('two at once', 'two people never take more out of work than is in it', (select count(*) = 1 from cst.making_move where order_id = t.mo('MO-RACE') and kind = 'RETURN') and $(says 'Only 0 of I-RM'), '$(err)')" >/dev/null
+back="do \$\$ begin perform public.fn_ica_move_undo((select id from cst.making_move where order_id = t.mo('MO-RACE') and kind = 'RETURN' and reverses_id is null), 'race'); end \$\$"
+together manager "$back" approver "$back"
+q "select t.ok('two at once', 'a movement of the factory is taken back once', (select count(*) = 1 from cst.making_move where order_id = t.mo('MO-RACE') and reverses_id is not null) and $(says 'already taken back'), '$(err)')" >/dev/null
+twice manager approver "t.mo_step('MO-RACE', 'FINISH', '{\"produced\": 90}')"
+q "select t.ok('two at once', 'an order of the factory is finished once', (select status = 'FINISHED' from cst.making_order where order_no = 'MO-RACE') and $(says 'not possible now'), '$(err)')" >/dev/null

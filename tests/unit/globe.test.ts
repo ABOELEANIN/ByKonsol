@@ -27,7 +27,16 @@ Object.defineProperties(el, { clientWidth: { value: 800 }, clientHeight: { value
 const pick = vi.fn()
 const src = { onZoomIn: vi.fn(), onPortInfo: vi.fn(), satInfo: () => info }
 const info = {
-  ...{ carriers: [ship()], places: [site], selKey: 'v1', ports: [port], kinds: null, homeFit: null, homeCc: 'EG' },
+  ...{
+    carriers: [ship()],
+    places: [site],
+    selKey: 'v1',
+    ports: [port],
+    shipPorts: [],
+    kinds: null,
+    homeFit: null,
+    homeCc: 'EG',
+  },
   ...{
     shapes: {
       EG: [
@@ -134,6 +143,22 @@ it('what stands behind the Earth or beside the window is not shown', () => {
   globe.setPortKinds(['R'])
   earth.draw()
   expect(mark('EGPSD')!.style.display).toBe('none')
+})
+
+it('the ports of the chosen shipment stand with their point on the place, the name only where there is room', () => {
+  const at = (code: string, lat: number, lon: number) => ({ code, name: code, lat, lon, roles: ['POL' as const] })
+  globe.setShipPorts([at('DEHAM', 31, 45), at('FAR', 31, 170)])
+  earth.draw()
+  const sign = mark('POL · DEHAM')!
+  expect([sign.style.display, sign.title]).toEqual(['flex', 'DEHAM (DEHAM)'])
+  expect(sign.innerHTML).toContain('pin-port-of-loading.webp')
+  expect(mark('POL · FAR')!.style.display).toBe('none')
+  globe.setShipPorts([at('EGPSD', 30, 35)]) // under the ship: the sign stays, the name goes
+  earth.draw()
+  expect(mark('POL · DEHAM')).toBeUndefined()
+  expect(mark('POL · EGPSD')!.style.display).toBe('flex')
+  globe.setShipPorts([])
+  expect(mark('POL · EGPSD')).toBeUndefined()
 })
 
 it('goes to a place, to all shipments and to the country of the person', () => {

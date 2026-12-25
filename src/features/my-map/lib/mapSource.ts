@@ -4,7 +4,7 @@
 import { D2R, countryData, countryName, px, pz, type CountryLabel, type Topo } from './world3d-geo'
 export { seedOf } from './world3d-geo'
 import type { EarthGlobe } from './globe'
-import type { W3Carrier, W3Pick, W3Place, W3Port } from './w3-types'
+import type { W3Carrier, W3Pick, W3Place, W3Port, W3ShipPort } from './w3-types'
 
 const COUNTRIES_JSON = 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json'
 const COUNTRIES_SRI = 'sha384-yOCJ+8ShBm8UDqtAVtAvxTDDf4gXo5edxl/YG0FmVC5OTmqVLl7utuVGBDEeZWHf'
@@ -40,6 +40,7 @@ export class MapSource {
   private places: W3Place[] = []
   private selKey = ''
   private ports: W3Port[] = []
+  private shipPorts: W3ShipPort[] = []
   private portKinds: string[] | null = null
   private homeFit: [number, number][] | null = null
   private homeCc = ''
@@ -72,6 +73,7 @@ export class MapSource {
       places: this.places,
       selKey: this.selKey,
       ports: this.ports,
+      shipPorts: this.shipPorts,
       kinds: this.portKinds,
       homeFit: this.homeFit,
       homeCc: this.homeCc,
@@ -104,6 +106,11 @@ export class MapSource {
   setRoute(c: W3Carrier | null) {
     this.lastRoute = c
     this.sat?.setRoute(c)
+  }
+  /** the ports of the chosen shipment */
+  setShipPorts(list: W3ShipPort[]) {
+    this.shipPorts = list
+    this.sat?.setShipPorts(list)
   }
   /** day and night as at this moment, or null for daylight everywhere */
   setSun(at: number | null) {
