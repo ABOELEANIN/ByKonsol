@@ -8639,5 +8639,6 @@
   "Choose which modules each user works with. A module that is off disappears for that user: menu, processes, shipments and steps. Nothing is deleted.": "各ユーザーが使うモジュールを選びます。オフのモジュールは、そのユーザーのメニュー、プロセス、出荷、ステップに表示されなくなります。何も削除されません。",
   "ALL MODULES": "すべてのモジュール",
   "NO USERS YET": "ユーザーはまだいません",
-  "Saved. Steps of this module are still assigned to this person.": "保存しました。このモジュールのステップがまだこの人に割り当てられています。"
+  "Saved. Steps of this module are still assigned to this person.": "保存しました。このモジュールのステップがまだこの人に割り当てられています。",
+  "Shipments my organization takes part in. Open one to see the common milestones.": "自組織が参加している出荷です。1件開くと共通のマイルストーンが表示されます。"
 }

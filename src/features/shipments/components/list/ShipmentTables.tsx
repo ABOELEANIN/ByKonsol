@@ -139,7 +139,7 @@ export function ShipmentTable({ shipments }: { shipments: Shipment[] | null }) {
   )
 }
 
-function SharedRow({ s }: { s: Shared }) {
+function SharedRow({ s, external }: { s: Shared; external: boolean }) {
   return (
     <tr style={line}>
       <td style={cell}>
@@ -150,22 +150,24 @@ function SharedRow({ s }: { s: Shared }) {
       <td style={{ ...cell, color: 'var(--byk-text)' }}>{s.owner_name}</td>
       <td style={{ ...cell, fontSize: 12, color: '#A855F7' }}>{String(s.role).toUpperCase()}</td>
       <td style={{ ...cell, color: colorOf(s.status) }}>{s.status}</td>
-      <td style={cell}>
-        {s.my_run ? (
-          <Link href={`/shipments/${s.my_run}`} style={plainLink('#22C55E')}>
-            OPEN OUR STEPS
-          </Link>
-        ) : (
-          <span style={{ color: 'var(--byk-dim)' }}>NOT STARTED</span>
-        )}
-      </td>
+      {!external && (
+        <td style={cell}>
+          {s.my_run ? (
+            <Link href={`/shipments/${s.my_run}`} style={plainLink('#22C55E')}>
+              OPEN OUR STEPS
+            </Link>
+          ) : (
+            <span style={{ color: 'var(--byk-dim)' }}>NOT STARTED</span>
+          )}
+        </td>
+      )}
       <td style={dim}>{day(s.created_at)}</td>
     </tr>
   )
 }
 
-/** Shipments of other portal customers the organization has a part in. */
-export function SharedTable({ shipments }: { shipments: Shared[] }) {
+/** Shipments of other portal customers the organization has a part in. An external organization has no own process on them. */
+export function SharedTable({ shipments, external = false }: { shipments: Shared[]; external?: boolean }) {
   return (
     <div style={{ marginTop: 28 }}>
       <div
@@ -181,12 +183,13 @@ export function SharedTable({ shipments }: { shipments: Shared[] }) {
         SHARED WITH MY ORGANIZATION
       </div>
       <div style={{ fontFamily: font, fontSize: 12, color: 'var(--byk-dim)', marginBottom: 12 }}>
-        Shipments other Portal Customers have put my organization on. Open one to see the common milestones and start
-        our own process on it.
+        {external
+          ? 'Shipments my organization takes part in. Open one to see the common milestones.'
+          : 'Shipments other Portal Customers have put my organization on. Open one to see the common milestones and start our own process on it.'}
       </div>
-      <Table heads={['REF', 'SHARED BY', 'OUR ROLE', 'STATUS', 'OUR PROCESS', 'DATE']}>
+      <Table heads={['REF', 'SHARED BY', 'OUR ROLE', 'STATUS', ...(external ? [] : ['OUR PROCESS']), 'DATE']}>
         {shipments.map(s => (
-          <SharedRow key={s.shipment_id} s={s} />
+          <SharedRow key={s.shipment_id} s={s} external={external} />
         ))}
       </Table>
     </div>

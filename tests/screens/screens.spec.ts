@@ -9676,12 +9676,20 @@ test('TRY A DEMO: a visitor comes in as the Logistics Manager and edits, a porta
     set_config('request.jwt.claim.sub', id::text, false) from public.users where username = 'delta_manager';
     select public.fn_request_stakeholder('Demo Carrier', '199999993', 'EG', 'FREIGHT_3PL')`)
   screenSql(`select core.fn_demo_offer((select id from public.users where username = 'delta_manager'))`)
+  // a shipment the logistics provider drives
+  const driven = 'DEMO-DRIVEN'
+  screenSql(`insert into public.shipments (tenant_id, template_id, module_id, reference, lsp_trucker_id)
+    select (select tenant_id from public.users where username = 'delta_manager'), s.template_id, s.module_id, '${driven}',
+      (select organization_id from core.organizations where legal_name_en = 'Demo Carrier') from public.shipments s limit 1`)
   const name = screenSql(`select name from public.fn_demo_list()`)
   await page.goto('/login')
   const choice = page.getByRole('button', { name, exact: true })
   await press(page.getByRole('button', { name: 'Try a demo' }), choice)
+  // the app opens the start page by itself: the next page is asked for when that is done
+  const quiet = requestsQuiet(page)
   await choice.click()
   await page.waitForURL(u => !/^\/(login|start)/.test(u.pathname))
+  await quiet()
   // two-step sign-in is not asked of a visitor
   expect(new URL(page.url()).pathname).not.toBe('/security')
   await page.goto('/settings')
@@ -9704,12 +9712,17 @@ test('TRY A DEMO: a visitor comes in as the Logistics Manager and edits, a porta
   await expect(page.getByPlaceholder('Search logistics provider name or code')).toBeVisible()
   await page.getByRole('dialog').getByRole('button', { name: 'ACT AS', exact: true }).click()
   await expect(page.getByText('LOGISTICS PROVIDER PORTAL')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'SHIPMENTS' })).toContainText(driven)
   await page.getByRole('button', { name: 'STOP · BACK TO MY PAGE' }).click()
   await expect(page.getByText('LOGISTICS PROVIDER PORTAL')).toBeHidden()
   await actAs('LOGISTICS PROVIDER')
   await page.getByRole('dialog').getByRole('button', { name: 'AS EXTERNAL ADMIN' }).click()
   const bar = page.locator('.byk-actbar')
   await expect(bar).toContainText(/Demo Carrier/i)
+  await page.goto('/portal')
+  await page.getByRole('main').getByRole('link', { name: driven, exact: true }).click()
+  await page.getByRole('main').getByRole('button', { name: 'Expand' }).click()
+  await expect(page.getByText('COMMON MILESTONES', { exact: true })).toBeVisible()
   await bar.getByRole('button', { name: /^STOP/ }).click()
   await expect(bar).toBeHidden()
   await actAs('INTERNAL USER')
