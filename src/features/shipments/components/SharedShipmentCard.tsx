@@ -4,6 +4,7 @@
  * Shows the companies on it and the common milestones. Each company's own steps and documents stay private
  * to that company: they are shown only on its own run of the shipment.
  */
+import { plural } from '@/shared/lib/format'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -290,7 +291,7 @@ export default function SharedShipmentCard(p: Props) {
           </span>
           <span style={{ fontFamily: F, fontSize: 12, color: 'var(--byk-dim)' }}>
             {data.parties.length} {data.parties.length === 1 ? 'organization' : 'organizations'} ·{' '}
-            {data.milestones.length} common milestone{data.milestones.length === 1 ? '' : 's'}
+            {plural(data.milestones.length, 'common milestone')}
           </span>
         </div>
       }

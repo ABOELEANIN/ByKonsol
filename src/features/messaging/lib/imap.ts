@@ -189,8 +189,9 @@ function peopleOf(env: Envelope, p: ParsedMail | null) {
 /** What it says. A message that was not read says why. */
 function wordsOf(msg: FetchMessageObject, p: ParsedMail | null) {
   if (p) return { html: typeof p.html === 'string' ? p.html : null, text: p.text ?? null }
-  const why = tooLarge(msg) ? 'is too large to show' : 'cannot be shown'
-  return { html: null, text: `(This message ${why} here. Open it in your email app.)` }
+  const large = '(This message is too large to show here. Open it in your email app.)'
+  const unread = '(This message cannot be shown here. Open it in your email app.)'
+  return { html: null, text: tooLarge(msg) ? large : unread }
 }
 /** Its files, without the pictures inside the text and without files that are too large. */
 const filesOf = (p: ParsedMail | null) =>

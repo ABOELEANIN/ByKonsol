@@ -1,9 +1,10 @@
 'use client'
 
+import { plural } from '@/shared/lib/format'
 import { Badge, Btn, C, Select, exo, mono } from '@/shared/ui/kit'
 import type { OrgGroup } from '../lib/orgTree'
 import { OrgPerson } from './OrgPerson'
-import { MailboxChip, meta, NO_DEPT, plural, Toggle, type Dept, type Fn } from './OrganisationClientParts'
+import { MailboxChip, meta, NO_DEPT, Toggle, type Dept, type Fn } from './OrganisationClientParts'
 import type { Person } from '../lib/people'
 import type { OrgM } from './useOrganisation'
 

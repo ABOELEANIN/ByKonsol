@@ -16,7 +16,7 @@ npm run dev                  # http://localhost:3000
 | `npm run dev`        | Local development server                                                                 |
 | `npm run build`      | Production build (what Vercel runs)                                                      |
 | `npm run format`     | Format every file (Prettier, settings in `.prettierrc.json`)                             |
-| `npm run i18n:check` | List interface texts missing in a built-in language                                      |
+| `npm run i18n:check` | Every text of the code is there in 12 languages; lists what is missing                   |
 | `npx tsc --noEmit`   | Type check                                                                               |
 | `npm run lint`       | Code checks (ESLint, settings in `eslint.config.mjs`)                                    |
 | `npm run db:types`   | Rebuild `src/infra/supabase/database.types.ts` from `scripts/db-types/` (see its README) |
@@ -77,11 +77,12 @@ Rules of thumb:
 
 English is the key. Every interface text is written in English in the code and translated at run time:
 
-- `src/infra/i18n/dict/<lang>.json`: built-in translations for ar, tr, fr, es and zh-CN. Only the viewer's
-  language is downloaded.
-- de, hi, pt, ja, ru and ko, plus every name people type in (departments, items ...), come from the database
-  (`public.name_translations`) and are cached in the browser.
-- **Every change must add its new texts in all 12 languages.** Run `npm run i18n:check` before you commit.
+- `src/infra/i18n/dict/<lang>.json`: the translations of the other 11 languages. Only the viewer's language is downloaded.
+- Names people type in (departments, items ...) and corrections made on `/admin/translations` come from the database
+  and are cached in the browser.
+- **Every change must add its new texts in all 12 languages.** `npm run i18n:check` reads the source code, finds every
+  text a person can see, and fails when one has no translation. With `-- --database <name>` it does the same for the messages
+  of the database functions. A text nobody ever reads goes to `scripts/i18n/not-shown.json`, with the reason.
   Mark anything that must never be translated with `translate="no"` (for example the logo).
 
 ## Environment variables

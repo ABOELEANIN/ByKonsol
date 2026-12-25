@@ -56,12 +56,7 @@ function TopBar({ c, edit, up, words }: PartProps & { words: MenuWords }) {
   const inMenu = c.sections.filter(s => s.show && s.navLabel.trim())
   return (
     <nav className="byk-nav" aria-label="Site" {...menu.around}>
-      <NextLink
-        href="/"
-        className="byk-brand"
-        aria-label={`${c.brand.name} home`}
-        onClick={edit ? e => e.preventDefault() : undefined}
-      >
+      <NextLink href="/" className="byk-brand" onClick={edit ? e => e.preventDefault() : undefined}>
         <Mark size={32} id="lvg1" />
         <Field
           className="byk-wordmark notranslate"

@@ -1,9 +1,10 @@
 'use client'
+import { plural } from '@/shared/lib/format'
 import type { OrgM } from './useOrganisation'
 import { Btn, C, PageHeader, Panel, Select } from '@/shared/ui/kit'
 import { Waiting } from '@/shared/ui/NoAnswer'
 import { DeptDiagram, ReportingDiagram } from './OrgDiagrams'
-import { meta, plural, TREE_CSS } from './OrganisationClientParts'
+import { meta, TREE_CSS } from './OrganisationClientParts'
 
 function TopButtons({ m }: { m: OrgM }) {
   const { isPlatformAdmin, companies, companyId, setCompanyId, setDeptForm, busy, pa, restore } = m

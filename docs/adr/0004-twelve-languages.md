@@ -10,11 +10,15 @@ Russian and Korean.
 
 ## Decision
 
-English text in the code is the key. Built-in translations for ar, tr, fr, es and zh-CN live in
-`src/lib/i18n/dict/*.json`; de, hi, pt, ja, ru and ko live in `public.name_translations`. A change that
-adds a text adds it in all 12 languages in the same change.
+English text in the code is the key. The other 11 languages live in `src/infra/i18n/dict/<lang>.json`. A change that adds a text
+adds it in all of them in the same change. Names that people type and corrections made in the app live in the database
+([ADR 0013](0013-typed-texts-in-12-languages.md)).
+
+Until 25 Dec 2026 de, hi, pt, ja, ru and ko lived only in `public.name_translations`. No check on a pull request could see a
+missing text there, and a check of the dictionary files alone could not see a text that was in none of them.
 
 ## Consequences
 
-`npm run i18n:check` must show 0 missing before a merge; database rows for the other six are added with
-the change.
+`npm run i18n:check` reads every text a person can see from the source code and fails when a language is missing. The Database
+workflow does the same for the messages of the database functions. Texts nobody reads are listed with their reason in
+`scripts/i18n/not-shown.json` and `scripts/i18n/not-shown-database.json`.

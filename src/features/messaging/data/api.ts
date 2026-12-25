@@ -163,7 +163,7 @@ export const setMessageAttachments = (
 /** WhatsApp messages that wait to be sent, oldest first */
 export const queuedMessages = (db: AnyDb) =>
   waMessagesTable(db)
-    .select('id, phone, body, payload, created_at')
+    .select('id, phone, body, payload, created_at, user_id')
     .eq('status', 'queued')
     .eq('direction', 'out')
     .order('created_at')
@@ -192,3 +192,12 @@ export const markSent = (db: AnyDb, id: string, waId: string | undefined) =>
 
 export const markFailed = (db: AnyDb, id: string, error: string) =>
   waMessagesTable(db).update({ status: 'failed', error: error }).eq('id', id)
+
+/** The language of each of these people, by the id of the person */
+export async function languagesOf(db: AnyDb, ids: string[]): Promise<Record<string, string | null>> {
+  const { data } = await db
+    .from('users')
+    .select('id, language')
+    .in('id', [...new Set(ids)])
+  return Object.fromEntries((data ?? []).map(u => [u.id, u.language]))
+}

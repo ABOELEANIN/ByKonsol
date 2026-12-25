@@ -164,3 +164,11 @@ describe('messages with little in them', () => {
     expect(replies()[0]).toMatch(/send the shipment reference\.$/)
   })
 })
+
+it('answers in the language of the person', async () => {
+  const person = { user_id: 'u', name: 'N', organization_id: 'c', company: 'C', language: 'fr' }
+  vi.mocked(api.waUserByPhone).mockReturnValue(answer(person))
+  await handleIncoming(db, DONE)
+  expect(replies()).toHaveLength(1)
+  expect(replies()[0]).toContain('marqué comme terminé')
+})

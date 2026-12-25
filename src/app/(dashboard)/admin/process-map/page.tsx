@@ -1,3 +1,4 @@
+import { plural } from '@/shared/lib/format'
 import { Crumbs, PageName } from '@/shared/ui/PageParts'
 import { createClient } from '@/infra/supabase/server'
 import Link from 'next/link'
@@ -128,7 +129,7 @@ function ModuleCount({ mod, count }: { mod: string; count: number }) {
           letterSpacing: '0.03em',
         }}
       >
-        {count} TEMPLATE{count !== 1 ? 'S' : ''}
+        {plural(count, 'TEMPLATE')}
       </div>
     </div>
   )

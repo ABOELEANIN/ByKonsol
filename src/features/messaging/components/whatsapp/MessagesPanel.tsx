@@ -79,7 +79,7 @@ export function MessagesPanel({
   const shown = matching(msgs, q)
   return (
     <Panel
-      title={`${whose}WHATSAPP MESSAGES · ${msgs.length}`}
+      title={`${whose} · ${msgs.length}`}
       right={
         <Input
           value={q}

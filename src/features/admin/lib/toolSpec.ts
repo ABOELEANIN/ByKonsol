@@ -1,4 +1,5 @@
 // The SYSTEM TOOLS screen: a new tool, a copy, the draft of the AI, and the check before a tool is saved. No React.
+import { plural } from '@/shared/lib/format'
 import { FIELD_TYPES, MODULES, toCode, toKey, type SystemTool, type ToolField } from '@/lib/tools'
 
 export type ToolDraft = Partial<SystemTool>
@@ -40,11 +41,10 @@ export const filterTools = (tools: SystemTool[], words: string, status: string) 
       `${t.name} ${t.code} ${t.description || ''}`.toLowerCase().includes(words.toLowerCase()),
   )
 
-const many = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
 /** "2 fields, 1 rule · used by 3 steps in 1 workflow · 0 results" */
 export const toolFacts = (t: SystemTool, u?: ToolUsage) =>
-  `${many(t.fields.length, 'field')}, ${many(t.checks.length, 'rule')}` +
-  (u ? ` · used by ${many(u.steps, 'step')} in ${many(u.templates, 'workflow')} · ${many(u.runs, 'result')}` : '')
+  `${plural(t.fields.length, 'field')}, ${plural(t.checks.length, 'rule')}` +
+  (u ? ` · used by ${plural(u.steps, 'step')} in ${plural(u.templates, 'workflow')} · ${plural(u.runs, 'result')}` : '')
 
 /** The question before a tool is deleted */
 export function deleteQuestion(t: SystemTool, u?: ToolUsage) {
