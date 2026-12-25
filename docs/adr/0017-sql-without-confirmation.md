@@ -12,8 +12,7 @@ the test database, still went through a connection that asks the owner to confir
 
 `scripts/db/run-sql.mjs` sends SQL to both databases through the Supabase Management API. The key is a token for these two projects
 with the database permission only. The cloud environment adds it to the request, so it is in no file and no session can read it. The
-test database takes any SQL. The live database is read only, unless the thread holds the `DB` lane; the rules for backups and for the
-owner's yes are those of the workflow.
+test database takes any SQL. The live database is read only, unless the thread holds the `DB` lane; the rule for backups is that of the workflow.
 
 A second workflow for the test database was not made: it would need another secret, and its files and logs would be public.
 
@@ -21,3 +20,4 @@ A second workflow for the test database was not made: it would need another secr
 
 Nobody waits for a confirmation. Every session in that cloud environment can reach both databases, and the rules for the live one are
 kept by the script, not by the key. Deleting the token ends the access.
+A delete runs without a question to anybody (owner, 25 December 2026); a wrong one is undone from the backup taken before it.

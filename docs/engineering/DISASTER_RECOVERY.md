@@ -12,7 +12,7 @@ The public part of the plan: what is kept and what to do. Where keys and passwor
 | An outage is noticed in 5 minutes  | Asked every minute; two failed answers in a row are an outage, and an e-mail goes to the owner (trial: 2 minutes) | Met           |
 | A backup can be restored           | 359 of 359 tables, every row, function and access rule, 24 December 2026                                          | Met           |
 
-Losing less than a day needs backups all day long, which the free plan does not have. That is a decision of the owner.
+Losing less than a day needs point-in-time restore, a paid extra of Supabase. That is a decision of the owner.
 
 ## What is kept
 
