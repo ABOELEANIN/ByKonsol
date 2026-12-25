@@ -37,7 +37,7 @@ export default function DocsLibrary() {
   if (!docs) return <div style={{ padding: 32, fontFamily: exo, color: C.muted }}>{t('Loading…')}</div>
 
   return (
-    <div>
+    <div className="byk-edge">
       {toast}
       <PageHeader
         kicker="LIBRARY"

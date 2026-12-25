@@ -209,7 +209,7 @@ export function CompanyValues({ cols, values }: { cols: CCol[]; values?: Record<
     <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginTop: 8 }}>
       {shown.map(c => (
         <span key={c.col_key} style={{ fontFamily: exo, fontSize: 13, color: C.sec }}>
-          <span style={{ fontFamily: mono, fontSize: 11, color: CO, marginRight: 6 }}>{c.label.toUpperCase()}</span>
+          <span style={{ fontFamily: mono, fontSize: 11, color: CO, marginInlineEnd: 6 }}>{c.label.toUpperCase()}</span>
           {c.col_type === 'yesno' ? (values![c.col_key] === 'Y' ? 'Yes' : 'No') : String(values![c.col_key])}
         </span>
       ))}

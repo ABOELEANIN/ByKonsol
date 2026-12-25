@@ -50,7 +50,7 @@ export default function ShipmentRegister({ rep, args }: { rep: Rep; args: Report
                   {s.reference || s.id.slice(0, 8)}
                 </Link>
                 {s.is_test && (
-                  <span style={{ marginLeft: 6 }}>
+                  <span style={{ marginInlineStart: 6 }}>
                     <Badge color={C.amber}>TEST</Badge>
                   </span>
                 )}

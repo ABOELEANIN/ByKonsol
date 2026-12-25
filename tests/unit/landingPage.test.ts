@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_CONTENT, normalize } from '@/components/landing/content'
+import { DEFAULT_CONTENT, normalize, type LandingContent } from '@/components/landing/content'
 import { firstWords, inLanguage } from '@/components/landing/inLanguage'
+import { preview } from '@/components/landing/preview'
+import { settlement } from '@/components/landing/TradePreview'
 import * as m from '@/components/landing/workspace/model'
 import { LOCALES } from '@/infra/i18n/messages'
 
@@ -22,6 +24,50 @@ describe('a saved start page', () => {
   it('is left alone once it was saved with the new design', () => {
     const page = normalize({ ...saved(), extras: DEFAULT_CONTENT.extras })
     expect(page.hero.title1).toBe('LOGISTICS')
+  })
+})
+
+describe('the V6 preview on a page saved before it', () => {
+  const zones = (page: LandingContent) => {
+    const s = page.sections.find(x => x.id === 'cdz')
+    if (s?.type !== 'zones') throw new Error('no customs section')
+    return s
+  }
+  const old = () => {
+    const { previewRevision: _new, ...page } = structuredClone(DEFAULT_CONTENT)
+    const s = zones(page)
+    const { label, title, sub, items } = preview.previous
+    Object.assign(s, { label, title, sub })
+    s.items = items.map(i => ({ ...i, id: `old-${i.code}`, name: `My ${i.code}`, color: '#123456' }))
+    page.extras.topics = page.extras.topics.filter(x => x !== preview.topic)
+    return page
+  }
+
+  it('gets the new texts and the three new modules once', () => {
+    const page = normalize(old())
+    expect(zones(page)).toMatchObject({ label: preview.label, title: preview.title, sub: preview.sub })
+    expect(zones(page).items).toHaveLength(12)
+    expect(zones(page).items.map(i => i.code)).toEqual(preview.items.map(i => i.code))
+    expect(zones(page).items[1]).toMatchObject({ name: 'My DRW', color: '#123456' })
+    expect(page.extras.topics).toContain(preview.topic)
+    zones(page).items.pop()
+    expect(zones(normalize(page)).items).toHaveLength(11)
+  })
+
+  it('keeps the words of its owner', () => {
+    const page = old()
+    zones(page).title = 'My title'
+    zones(page).items[0].example = 'My example'
+    zones(page).items.pop()
+    expect(zones(normalize(page)).title).toBe('My title')
+    expect(zones(normalize(page)).items[0].example).toBe('My example')
+  })
+
+  it('counts the charge of each month and the tax on it', () => {
+    expect(settlement(3)).toEqual([
+      [120000, 10000, 450, 63, 130513],
+      [80000, 5000, 225, 31.5, 85256.5],
+    ])
   })
 })
 

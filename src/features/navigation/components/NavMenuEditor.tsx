@@ -34,7 +34,7 @@ export default function NavMenuEditor() {
     )
 
   return (
-    <div>
+    <div className="byk-edge">
       {toast}
       <PageHeader
         kicker="PLATFORM"

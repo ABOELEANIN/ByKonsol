@@ -152,7 +152,10 @@ export default async function ProcessMapPage() {
       </div>
 
       {/* Module tabs */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 10, marginBottom: 24 }}>
+      <div
+        className="byk-kpi"
+        style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 10, marginBottom: 24 }}
+      >
         {['FOU', 'FIN', 'LOU', 'LIN'].map(mod => (
           <ModuleCount key={mod} mod={mod} count={all.filter(t => t.modules?.code === mod).length} />
         ))}

@@ -106,7 +106,7 @@ function GroupName({ n, m, draft }: RowProps) {
           cursor: 'pointer',
         }}
       />
-      <span style={{ fontFamily: mono, fontSize: 11, color: C.faint }}>
+      <span className="byk-nav-count" style={{ fontFamily: mono, fontSize: 11, color: C.faint }}>
         {links} {t('links')}
       </span>
     </>

@@ -18,6 +18,7 @@ import { A, clone, type EditApi } from './LandingParts'
 import { BykMark } from '@/shared/ui/BykMark'
 import { CSS } from './landingStyle'
 import { MapDemo } from './MapDemo'
+import { preview } from './preview'
 import { CtaSection } from './sections/CtaSection'
 import { FeaturesSection } from './sections/FeaturesSection'
 import { Field } from './sections/Field'
@@ -139,6 +140,11 @@ function Hero({ c, edit, up }: PartProps) {
             put={(x, l) => ({ ...x, hero: { ...x.hero, secondary: l } })}
           />
         </div>
+        {c.sections.some(s => s.show && s.id === 'cdz') && (
+          <a href="#cdz" className="v6-link">
+            {preview.link}
+          </a>
+        )}
       </div>
       <MapDemo />
     </header>

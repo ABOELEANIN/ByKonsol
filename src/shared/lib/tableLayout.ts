@@ -9,6 +9,9 @@ export type Meta = { h: string; labels: string[] }
 export const DEFAULT_W = 140
 export const MIN_W = 48
 
+/** Up to this width a wide table is shown as cards (src/app/phone.css) */
+export const PHONE = '(max-width: 640px)'
+
 export function hash(s: string) {
   let h = 5381
   for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0
@@ -25,6 +28,9 @@ const cleanLabel = (t: string) =>
     .replace(/\s*\(\d[\d,]*\)\s*$/, '')
     .replace(/\s+/g, ' ')
     .trim()
+
+/** The name of a column above its value on a card */
+export const cardLabel = cleanLabel
 
 /** Column names from the texts of the header: sort arrows and counts go, a name that is there twice gets a number. */
 export function labelsOf(texts: string[]) {
@@ -86,7 +92,9 @@ function tableCss({ h, labels }: Meta, p: Pref) {
   if (!isFlex(p)) return s
   const order = effectiveOrder(labels, p)
   const total = labels.filter(l => !hidden.has(l)).reduce((a, l) => a + widthOf(p, l), 0)
-  s += `${sel}{display:block!important;width:${total}px!important;min-width:0!important;max-width:none!important;table-layout:fixed}
+  // on a phone the rows are cards: no widths and no order there
+  s += `@media (min-width: 641px) {
+${sel}{display:block!important;width:${total}px!important;min-width:0!important;max-width:none!important;table-layout:fixed}
 ${sel} > thead, ${sel} > tbody, ${sel} > tfoot{display:block}
 ${sel} > * > tr{display:flex!important;width:${total}px}
 ${sel} > * > tr > *{flex:0 0 auto;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -96,7 +104,7 @@ ${sel} > * > tr > *{flex:0 0 auto;box-sizing:border-box;overflow:hidden;text-ove
   })
   return (
     s +
-    `${sel} > * > tr > [colspan]:not([colspan="1"]){flex:1 1 auto!important;width:auto!important;order:0!important;display:block!important}\n`
+    `${sel} > * > tr > [colspan]:not([colspan="1"]){flex:1 1 auto!important;width:auto!important;order:0!important;display:block!important}\n}\n`
   )
 }
 

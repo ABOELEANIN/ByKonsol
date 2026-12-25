@@ -1,7 +1,7 @@
 // Names of ports, border posts, airports and cities in the language of the app.
 // They are not in the app's dictionaries (tens of thousands): public.fn_map_place_names gives those of one country.
 import type { Db } from '@/infra/supabase/types'
-import { mapRpc } from '@/infra/cache/mapcache'
+import { mapRpc } from '@/infra/cache/mapAnswers'
 import { useSyncExternalStore } from 'react'
 
 type Names = Record<string, string>

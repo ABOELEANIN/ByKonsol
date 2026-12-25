@@ -1,6 +1,7 @@
 import { AppIcon } from '@/shared/ui/PageIcon'
 import { WEBSITE_ICONS } from '@/shared/ui/iconMap'
-import { newId, type FeatureItem, type IconName, type SectionOf } from '../content'
+import type { FeatureItem, IconName, SectionOf } from '../content'
+import { newId } from '../editing'
 import { ItemTools } from '../LandingParts'
 import { cardEditor, Field, type Editor } from './Field'
 import type { SectionProps } from './sectionProps'

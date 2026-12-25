@@ -11,6 +11,7 @@ interface Asked {
 }
 let asked: Asked[]
 let fine: boolean
+let answer: (e: { data: unknown }) => void
 const load = () => import('@/infra/cache/mapcache')
 /** The waiting time is over, and the service worker is there */
 const settle = () => vi.advanceTimersByTimeAsync(10_000)
@@ -25,7 +26,8 @@ beforeEach(() => {
   asked = []
   fine = false
   const active = { postMessage: (m: Asked) => asked.push(m) }
-  const serviceWorker = { register: () => Promise.resolve(), ready: Promise.resolve({ active }) }
+  const addEventListener = (_: string, f: typeof answer) => (answer = f)
+  const serviceWorker = { register: () => Promise.resolve(), ready: Promise.resolve({ active }), addEventListener }
   vi.stubGlobal('navigator', { serviceWorker })
   vi.stubGlobal('window', { isSecureContext: true, matchMedia: () => ({ matches: fine }) })
   vi.stubGlobal('document', { documentElement: { lang: 'ar' } })
@@ -45,8 +47,28 @@ describe('pictures', () => {
     fine = true
     ;(await load()).warmWorld()
     await settle()
-    expect(asked.at(-1)?.key).toBe('world7-8')
-    expect(asked.at(-1)?.urls).toHaveLength(65536)
+    expect(asked.slice(3).map(a => [a.key, a.urls.length])).toEqual([
+      ['world7-8', 65536],
+      ['detail8', 65536],
+      ['night7', 21845],
+    ])
+    expect(asked.at(-1)?.urls[0]).toMatch(/VIIRS_Black_Marble.*\/0\/0\/0\.png$/)
+  })
+
+  it('what the service worker did not finish is sent once more, until it is complete', async () => {
+    ;(await load()).warmWorld()
+    await settle()
+    asked = []
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(asked).toEqual([{ t: 'left', keys: ['lib2', 'world7', 'detail6-7'] }])
+    answer({ data: { t: 'left', done: ['lib2', 'detail6-7'], again: ['world7', 'unknown'] } })
+    answer({ data: null })
+    expect(asked).toHaveLength(2)
+    expect(asked[1]).toMatchObject({ t: 'warm', key: 'world7', lib: false })
+    expect(asked[1].urls).toHaveLength(21845)
+    answer({ data: { t: 'left', done: ['world7'], again: [] } })
+    await vi.advanceTimersByTimeAsync(180_000)
+    expect(asked).toHaveLength(2)
   })
 
   it('around a place: nine pictures of each level, none twice, and a place without coordinates is left out', async () => {
@@ -114,7 +136,7 @@ describe('answers of the database', () => {
     auth: { getSession: () => Promise.resolve({ data: { session: user ? { user: { id: user } } : null } }) },
   } as unknown as Db
   const ask = async (early?: (d: unknown) => void) => {
-    const { mapRpc } = await load()
+    const { mapRpc } = await import('@/infra/cache/mapAnswers')
     const answer = mapRpc(db, 'fn_map_port_info', { p_code: 'EGALY' }, early)
     await settle()
     return answer
@@ -142,7 +164,7 @@ describe('answers of the database', () => {
     user = 'one'
     await ask()
     expect(disk.get('byk-map')?.size).toBe(1)
-    const cleared = load().then(m => m.clearMapData())
+    const cleared = import('@/infra/cache/mapAnswers').then(m => m.clearMapData())
     await settle()
     await cleared
     expect(disk.get('byk-map')?.size).toBe(0)

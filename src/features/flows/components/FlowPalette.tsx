@@ -16,7 +16,10 @@ export function FlowPalette({
   onNote: () => void
 }) {
   return (
-    <div style={{ width: 150, flex: '0 0 150px', display: 'flex', flexDirection: 'column', gap: 6 }}>
+    <div
+      className="byk-flow-palette"
+      style={{ width: 150, flex: '0 0 150px', display: 'flex', flexDirection: 'column', gap: 6 }}
+    >
       <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em' }}>
         DRAG ONTO THE CANVAS
       </div>

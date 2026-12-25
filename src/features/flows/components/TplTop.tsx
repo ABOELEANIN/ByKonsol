@@ -163,7 +163,7 @@ function Head({ m }: { m: TplEditor }) {
 function Tabs({ m }: { m: TplEditor }) {
   const { accent, tab, setTab, btnGhost } = m
   return (
-    <div role="tablist" style={{ display: 'flex', gap: 6, marginBottom: 14 }}>
+    <div role="tablist" className="byk-tabs" style={{ display: 'flex', gap: 6, marginBottom: 14 }}>
       {(
         [
           ['FLOW', 'WORKFLOW'],

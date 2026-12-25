@@ -72,7 +72,7 @@ export function HsField({ f, row, w, up, supabase }: ItemForm & { supabase: Db }
                 borderBottom: `1px solid ${C.border}`,
               }}
             >
-              <span style={{ fontFamily: mono, color: C.text, marginRight: 8 }}>{h.code}</span>
+              <span style={{ fontFamily: mono, color: C.text, marginInlineEnd: 8 }}>{h.code}</span>
               {h.description}
             </div>
           ))}

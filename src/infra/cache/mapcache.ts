@@ -1,8 +1,6 @@
 // My MAP storage in the browser: starts the map service worker (public/map-sw.js) and asks it to download,
 // in the background, the map engine, the whole world at low detail and the home country close up.
 // The pictures are public NASA GIBS tiles (the same addresses the satellite globe uses), never company data.
-import type { Db } from '@/infra/supabase/types'
-import type { Database } from '@/infra/supabase/database.types'
 const CZ = 'https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/'
 const GIBS = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/'
 const BASE = GIBS + 'BlueMarble_ShadedRelief_Bathymetry/default//GoogleMapsCompatible_Level8/'
@@ -18,18 +16,24 @@ const LIB = [
   'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-110m.json',
   'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json',
 ]
+const NIGHT = GIBS + 'VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/'
 const WORLD_LEVEL = 7 // whole Earth, levels 0-7: 21,845 pictures, about 400 MB (21 Dec: was 6, "we have space")
 // whole Earth in the close-up (Landsat) pictures too, levels 6-7: 20,480 pictures (open sea ones are tiny)
 const DETAIL_FROM = 6,
   DETAIL_WORLD = 7
 // A computer (browser tab or installed app) and the installed phone app keep much more: the whole Earth at the
 // full Blue Marble detail (level 8, 65,536 more pictures, about 1.2 GB) and a 5x bigger home country close-up.
-// Together with the pictures looked at, it stays under the 4 GB cap of public/map-sw.js.
+// Together with the pictures looked at, it stays under the 8 GB cap of public/map-sw.js.
 const WORLD_FULL = 8
+// A computer also keeps the close-up pictures of the whole Earth one level sharper (level 8: 65,536 pictures, open sea is tiny)
+// and the lights of the night side (levels 0-7: 21,845 pictures, mostly dark). A phone does not: that is a lot of mobile data.
+const DETAIL_SHARP = 8,
+  NIGHT_LEVEL = 7
+const isComputer = () => typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: fine)').matches
 // A phone browser tab keeps the small set: about 2 GB over mobile data is only for people who installed the app.
 const keepsMore = () =>
   typeof window !== 'undefined' &&
-  (!!window.matchMedia?.('(pointer: fine)').matches ||
+  (isComputer() ||
     ['standalone', 'window-controls-overlay', 'fullscreen', 'minimal-ui'].some(
       m => window.matchMedia?.(`(display-mode: ${m})`).matches,
     ))
@@ -47,25 +51,47 @@ function ready(): Promise<ServiceWorkerRegistration | null> {
       try {
         navigator.storage?.persist?.()
       } catch {}
+      goOn(r)
       return r
     })
     .catch(() => null)
   return reg
 }
-function send(key: string, urls: string[], lib = false) {
+/** What was asked for and is not known to be complete. The addresses are made again when they are needed: they are many. */
+const open = new Map<string, { urls: () => string[]; lib: boolean }>()
+function send(key: string, urls: () => string[], lib = false) {
   ready().then(r => {
-    if (r?.active && urls.length) r.active.postMessage({ t: 'warm', key, urls, lib })
+    const list = urls()
+    if (!r?.active || !list.length) return
+    open.set(key, { urls, lib })
+    r.active.postMessage({ t: 'warm', key, urls: list, lib })
   })
+}
+/** The service worker downloads for some minutes and stops. While the app is open it is asked every minute what is left. */
+const EVERY = 60_000
+function goOn(r: ServiceWorkerRegistration) {
+  navigator.serviceWorker.addEventListener('message', e => {
+    const left = e.data as { t?: string; done?: string[]; again?: string[] } | null
+    if (left?.t !== 'left') return
+    left.done?.forEach(key => open.delete(key))
+    left.again?.forEach(key => {
+      const ask = open.get(key)
+      if (ask) r.active?.postMessage({ t: 'warm', key, urls: ask.urls(), lib: ask.lib })
+    })
+  })
+  setInterval(() => {
+    if (open.size && navigator.onLine !== false) r.active?.postMessage({ t: 'left', keys: [...open.keys()] })
+  }, EVERY)
 }
 const idle = (f: () => void, ms: number) =>
   setTimeout(() => (window.requestIdleCallback ? window.requestIdleCallback(() => f()) : f()), ms)
 
 /** Every picture of the Earth from one level to another, row by row. */
-function wholeEarth(base: string, from: number, to: number): string[] {
+function wholeEarth(base: string, from: number, to: number, type = 'jpeg'): string[] {
   const urls: string[] = []
   for (let z = from; z <= to; z++) {
     const n = 1 << z
-    for (let i = 0; i < n * n; i++) urls.push(`${base}${z}/${Math.floor(i / n)}/${i % n}.jpeg`)
+    for (let i = 0; i < n * n; i++) urls.push(`${base}${z}/${Math.floor(i / n)}/${i % n}.${type}`)
   }
   return urls
 }
@@ -76,10 +102,13 @@ export function warmWorld() {
   if (worldAsked || typeof window === 'undefined') return
   worldAsked = true
   idle(() => {
-    send('lib2', LIB, true)
-    send('world' + WORLD_LEVEL, wholeEarth(BASE, 0, WORLD_LEVEL))
-    send('detail' + DETAIL_FROM + '-' + DETAIL_WORLD, wholeEarth(DETAIL, DETAIL_FROM, DETAIL_WORLD))
-    if (keepsMore()) send('world' + WORLD_LEVEL + '-' + WORLD_FULL, wholeEarth(BASE, WORLD_LEVEL + 1, WORLD_FULL))
+    send('lib2', () => LIB, true)
+    send('world' + WORLD_LEVEL, () => wholeEarth(BASE, 0, WORLD_LEVEL))
+    send('detail' + DETAIL_FROM + '-' + DETAIL_WORLD, () => wholeEarth(DETAIL, DETAIL_FROM, DETAIL_WORLD))
+    if (keepsMore()) send('world' + WORLD_LEVEL + '-' + WORLD_FULL, () => wholeEarth(BASE, WORLD_LEVEL + 1, WORLD_FULL))
+    if (!isComputer()) return
+    send('detail' + DETAIL_SHARP, () => wholeEarth(DETAIL, DETAIL_SHARP, DETAIL_SHARP))
+    send('night' + NIGHT_LEVEL, () => wholeEarth(NIGHT, 0, NIGHT_LEVEL, 'png'))
   }, 8000)
 }
 
@@ -165,7 +194,7 @@ export function warmCountry(code: string, rings: [number, number][][] | undefine
       if (z <= 8) t.forEach(k => urls.push(BASE + k + '.jpeg'))
       t.forEach(k => urls.push(DETAIL + k + '.jpeg'))
     }
-    send('home-' + code + '-' + HOME_TILES, urls)
+    send('home-' + code + '-' + HOME_TILES, () => urls)
   }, 3000)
 }
 
@@ -200,96 +229,6 @@ export function warmPoints(pts: { lat: number; lon: number }[]) {
     })
     let h = 0
     for (const u of urls) for (let i = u.length - 12; i < u.length; i++) h = (h * 31 + u.charCodeAt(i)) | 0
-    send('pts-' + urls.length + '-' + (h >>> 0).toString(36), urls)
+    send('pts-' + urls.length + '-' + (h >>> 0).toString(36), () => urls)
   }, 5000)
-}
-
-/* ---------- My MAP data kept in the browser ----------
- * The answers of the map's own database calls (shipments, country ports, pin details) are kept in IndexedDB per
- * signed-in user. My MAP shows the kept copy at once, then asks the database as before and replaces it.
- * Signing out empties it. */
-const DDB = 'byk-map',
-  DST = 'kv'
-function ddb(): Promise<IDBDatabase | null> {
-  return new Promise(res => {
-    try {
-      const r = indexedDB.open(DDB, 1)
-      r.onupgradeneeded = () => r.result.createObjectStore(DST)
-      r.onsuccess = () => res(r.result)
-      r.onerror = () => res(null)
-    } catch {
-      res(null)
-    }
-  })
-}
-async function ddo<T>(mode: IDBTransactionMode, f: (s: IDBObjectStore) => IDBRequest | void): Promise<T | undefined> {
-  const db = await ddb()
-  if (!db) return undefined
-  return new Promise(res => {
-    try {
-      const tx = db.transaction(DST, mode)
-      const rq = f(tx.objectStore(DST))
-      tx.oncomplete = () => {
-        res(rq ? (rq as IDBRequest).result : undefined)
-        db.close()
-      }
-      tx.onerror = tx.onabort = () => {
-        res(undefined)
-        db.close()
-      }
-    } catch {
-      res(undefined)
-    }
-  })
-}
-export async function clearMapData() {
-  if (typeof indexedDB !== 'undefined')
-    await ddo('readwrite', s => {
-      s.clear()
-    })
-}
-
-type RpcRes<T> = { data: T | null; error: { message: string } | null }
-/** the two parts of the Supabase client mapRpc uses */
-type RpcClient = {
-  rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message: string } | null }>
-  auth: { getSession: () => Promise<{ data: { session: { user?: { id?: string } } | null } }> }
-}
-async function uidOf(sb: RpcClient): Promise<string> {
-  try {
-    const { data } = await sb.auth.getSession()
-    return data?.session?.user?.id || ''
-  } catch {
-    return ''
-  }
-}
-/** sb.rpc(fn, args) with a kept copy: early(copy) runs first when the browser has one; the database answer is kept */
-export async function mapRpc<T = unknown>(
-  db: Db,
-  fn: keyof Database['public']['Functions'],
-  args: Record<string, unknown>,
-  early?: (data: T) => void,
-): Promise<RpcRes<T>> {
-  const sb = db as RpcClient
-  const uid = typeof indexedDB === 'undefined' ? '' : await uidOf(sb)
-  const lang = typeof document === 'undefined' ? 'en' : document.documentElement.lang || 'en'
-  const key = uid && [uid, lang, fn, JSON.stringify(args)].join('|')
-  let fresh = false
-  const net = Promise.resolve(sb.rpc(fn, args)).then(r => {
-    fresh = !r.error // a refusal that comes before the kept copy is read does not replace it
-    return r as RpcRes<T>
-  })
-  if (key && early)
-    ddo<{ uid: string; data: T }>('readonly', s => s.get(key)).then(v => {
-      if (fresh || v?.uid !== uid) return
-      try {
-        early(v.data)
-      } catch {}
-    })
-  const r = await net
-  if (key && !r.error && r.data != null)
-    ddo('readwrite', s => {
-      s.put({ uid, at: Date.now(), data: r.data }, key)
-    })
-  return r
 }

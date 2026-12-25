@@ -55,7 +55,7 @@ export default function SitePages({ landing, login }: { landing: ReactNode; logi
             fontSize: 12,
             color: 'var(--byk-sub)',
             letterSpacing: '0.03em',
-            marginRight: 4,
+            marginInlineEnd: 4,
           }}
         >
           PAGE

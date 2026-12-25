@@ -194,7 +194,7 @@ function ReadyThemes({ ready, chosen, choose }: Pick<Themes, 'ready' | 'chosen' 
     <div style={block}>
       <div style={label}>READY THEMES</div>
       <div style={hint}>Pick one. The whole app changes for you on every device you sign in on.</div>
-      <div style={grid}>
+      <div className="byk-kpi" style={grid}>
         {PRESETS.map(p => (
           <Tile key={p.id} t={p} on={ready && chosen === p.id} onPick={() => choose({ theme: p.id })} name={p.name} />
         ))}
@@ -367,7 +367,7 @@ export default function AppearanceCard() {
         <div style={block}>
           <div style={label}>MY THEMES</div>
           <div style={hint}>Build your own theme: start from any theme and change its colours.</div>
-          <div style={grid}>
+          <div className="byk-kpi" style={grid}>
             {own.map(o => (
               <Tile key={o.id} t={o} on={chosen === o.id} onPick={() => choose({ theme: o.id })} name={o.name} own>
                 <span style={{ display: 'flex', gap: 4, marginTop: 6 }}>

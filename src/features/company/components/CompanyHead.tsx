@@ -39,7 +39,10 @@ export function CompanyHead({
   const [rev, setRev] = useState(0) // the type may be changed in the details too
   return (
     <Panel>
-      <div style={{ padding: '16px 20px', display: 'flex', gap: 24, alignItems: 'center', flexWrap: 'wrap' }}>
+      <div
+        className="byk-org-line"
+        style={{ padding: '16px 20px', display: 'flex', gap: 24, alignItems: 'center', flexWrap: 'wrap' }}
+      >
         <div style={{ flex: '1 1 200px' }}>
           <div style={{ fontFamily: orb, fontWeight: 700, fontSize: 16, color: C.text }}>
             {company.name.toUpperCase()}

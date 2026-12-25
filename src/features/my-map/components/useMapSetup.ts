@@ -1,6 +1,6 @@
 import type React from 'react'
 import { useEffect } from 'react'
-import { mapRpc } from '@/infra/cache/mapcache'
+import { mapRpc } from '@/infra/cache/mapAnswers'
 import { MapSource, loadCountries } from '../lib/mapSource'
 import { CloseUpStage } from '../lib/closeup'
 import type { W3Port } from '../lib/w3-types'

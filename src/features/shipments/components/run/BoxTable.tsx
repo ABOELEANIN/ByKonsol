@@ -68,7 +68,7 @@ function outcomeOf(outcome: string, kind?: string) {
 }
 const Outcome = ({ f, kind }: { f: RunBox; kind?: string }) =>
   f.outcome && (
-    <span style={{ marginLeft: 6 }}>
+    <span style={{ marginInlineStart: 6 }}>
       <Badge color={f.outcome === 'YES' ? C.green : C.red}>{outcomeOf(f.outcome, kind)}</Badge>
     </span>
   )

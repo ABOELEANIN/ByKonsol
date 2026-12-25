@@ -79,7 +79,7 @@ const RecipeField = ({ recipe, setRecipe, suggest }: RecipeProps) => (
 type Start = 'blank' | 'copy' | 'recipe'
 function StartChoice({ start, setStart }: { start: Start; setStart: (s: Start) => void }) {
   return (
-    <div style={{ display: 'flex', gap: 8 }}>
+    <div className="byk-choices" style={{ display: 'flex', gap: 8 }}>
       {chip(start === 'blank', 'Blank', 'Empty map; add phases and steps yourself', () => setStart('blank'))}
       {chip(start === 'copy', 'Copy a template', 'Phases, steps, forms and links are copied', () => setStart('copy'))}
       {chip(start === 'recipe', 'Ready-made workflow', 'Invoice approval, import clearance, RFQ, triage…', () =>
