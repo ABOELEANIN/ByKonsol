@@ -804,6 +804,8 @@ test.describe('the workflow of one template', () => {
     // everything but the start is chosen and removed; undone, done again and undone
     await page.keyboard.press('Control+a')
     await expect(page.getByText(`${all - 1} SELECTED`)).toBeVisible()
+    // nothing can be removed before the page holds the right to edit
+    await expect(page.getByRole('button', { name: 'DELETE', exact: true })).toBeEnabled({ timeout: 15_000 })
     await page.keyboard.press('Delete')
     await expect(boxes).toHaveCount(1, { timeout: 15_000 })
     for (const [keys, word, left] of [
