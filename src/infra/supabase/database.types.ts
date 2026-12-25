@@ -3738,6 +3738,16 @@ export type Database = {
         }
         Returns: undefined
       }
+      fn_coo_rule_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_coo_rules: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
       fn_cst_declaration_get: {
         Args: {
           p_id: string | null

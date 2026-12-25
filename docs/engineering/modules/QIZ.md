@@ -23,9 +23,9 @@ Goods that enter the United States free of duty when enough of their value comes
 
 ## Regulatory basis
 
-| Id    | Requirement              | Status  | Evidence                                                                                                                                                                                                                         | Still open                                                         |
-| ----- | ------------------------ | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| QIZ-3 | The shares have a source | PARTIAL | trade.gov/qiz-egypt: 35 %, 10.5 % and 11.7 %; the protocol of 2004 (Annex B): per company and calendar quarter, evidence within 15 days; the protocol is confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on) | From which day 10.5 % holds; talks of 2026 about the Israeli share |
+| Id    | Requirement              | Status  | Evidence                                                                                                                                                                                                                                                                                                                 | Still open                                                                                                   |
+| ----- | ------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| QIZ-3 | The shares have a source | PARTIAL | trade.gov/qiz-egypt: 35 %, 10.5 % and 11.7 %; the protocol of 2004 (Annex B): per company and calendar quarter, evidence within 15 days; the protocol is confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on); 10.5 % since 1 January 2008: answer of the owner on 25 December 2026, and AmCham Egypt | A person has to confirm the page of the 10.5 % in the list of sources; talks of 2026 about the Israeli share |
 
 ## Automation
 

@@ -12,3 +12,7 @@ export const compare = (db: Db, consumption: number, exWorks: number) =>
 
 export const saveProof = (db: Db, p: Json) => db.rpc('fn_coo_proof_save', { p })
 export const proofStep = (db: Db, p: Json) => db.rpc('fn_coo_proof_step', { p })
+
+/** public.fn_coo_rules: the rules of every agreement, and the countries whose materials count. */
+export const ruleBook = (db: Db) => db.rpc('fn_coo_rules')
+export const saveRule = (db: Db, p: Json) => db.rpc('fn_coo_rule_save', { p })

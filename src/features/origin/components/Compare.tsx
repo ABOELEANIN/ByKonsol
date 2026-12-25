@@ -16,9 +16,8 @@ import {
   type Home,
   type RuleResult,
 } from '../lib/origin'
-import { State } from './parts'
-
-const GROUPS: Record<string, string> = { NON_ORIGINATING: 'Foreign materials', VALUE_ADDED: 'Added value' }
+import { versionName } from '../lib/rules'
+import { GROUPS, Notes, State } from './parts'
 
 /** Foreign materials 50 % · at most 20 % */
 function Share({ r }: { r: RuleResult }) {
@@ -32,9 +31,16 @@ function Share({ r }: { r: RuleResult }) {
 }
 
 function Rule({ r }: { r: RuleResult }) {
+  const version = versionName(r.protocol_version)
   return (
-    <div>
+    <div style={{ marginBottom: 4 }}>
       <Value>{r.passed ? '✓' : '✗'} </Value>
+      {version && (
+        <>
+          <Word>{version}</Word>
+          {' · '}
+        </>
+      )}
       {r.measure === 'EQUALS' ? (
         <>
           <Word>Made under the customs regime</Word> <Value>{r.group_code}</Value>
@@ -42,7 +48,9 @@ function Rule({ r }: { r: RuleResult }) {
       ) : (
         <Share r={r} />
       )}{' '}
+      {r.basis && r.protocol_version && <Word>{r.basis === 'VALUE' ? 'by value' : 'by weight'}</Word>}{' '}
       {r.provisional && <Word>Rule not confirmed</Word>}
+      <Notes r={r} />
     </div>
   )
 }
