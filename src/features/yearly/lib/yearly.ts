@@ -48,7 +48,7 @@ export type Year = {
   periods: Period[]
   events: YearEvent[]
   reports: ReportHead[]
-  settlements: { all: number; open: number; authorised: number; assessed: number }
+  settlements: { all: number; open: number; authorised: number; assessed: number; adjusted: number; informed: number }
 }
 export type Home = { organization: string; people: { id: string; name: S }[]; years: Year[] }
 

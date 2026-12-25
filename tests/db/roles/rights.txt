@@ -412,6 +412,10 @@ read | cst.compliance_setting | SL
 read | cst.component_certificate | SL
 read | cst.component_line | SL
 read | cst.component_tax | SL
+read | cst.cost_adjustment | SL
+read | cst.cost_adjustment_event | SL
+read | cst.cost_adjustment_lot | SL
+read | cst.cost_adjustment_part | SL
 read | cst.custody_count | SL
 read | cst.custody_period | SL
 read | cst.declaration | SLDIU

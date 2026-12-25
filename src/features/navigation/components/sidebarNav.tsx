@@ -128,6 +128,12 @@ export const navItems: NavItem[] = [
     icon: '⚖',
     roles: ['super_admin', 'portal_admin', 'logistics_manager'],
   },
+  {
+    href: '/customs/cost-adjustments',
+    label: 'LANDED COST ADJUSTMENTS',
+    icon: '⚖',
+    roles: ['super_admin', 'portal_admin', 'logistics_manager'],
+  },
   { href: '/external-organizations', label: 'EXTERNAL ORGANIZATIONS', icon: '◍', roles: ALL },
   { href: '/contracts', label: 'CONTRACTS & TARIFFS', icon: '▤', roles: MANAGERS },
   { href: '/external-organization-data', label: 'MY DATA AT CUSTOMERS', icon: '⌂', roles: ['stakeholder_admin'] },
@@ -223,7 +229,12 @@ export const GROUPS: Group[] = [
     items: byHref(navItems, '/customs/ida', '/customs/ica', '/customs/yearly'),
   },
   { key: 'trade', label: 'TRADE QUALIFICATION', color: '#0891B2', items: byHref(navItems, '/customs/origin') },
-  { key: 'landed', label: 'LANDED COST MANAGEMENT', color: '#10B981', items: byHref(navItems, '/customs/landed-cost') },
+  {
+    key: 'landed',
+    label: 'LANDED COST MANAGEMENT',
+    color: '#10B981',
+    items: byHref(navItems, '/customs/landed-cost', '/customs/cost-adjustments'),
+  },
   { key: 'reports', label: 'REPORTS', color: '#22C55E', items: reportItems },
   {
     key: 'data',

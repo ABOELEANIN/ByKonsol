@@ -358,6 +358,17 @@ q "select t.ok('two at once', 'one longer stay is written down once', (select co
 twice manager approver "t.not_longer('P-RACE')"
 q "select t.ok('two at once', 'a longer stay is taken back once', (select undone_why is not null from cst.machine_extension where permit_no = 'P-RACE') and $(says 'already taken back'), '$(err)')" >/dev/null
 
+# the landed cost after a settlement: it is prepared, approved and reversed once
+one="do \$\$ begin perform t.do(t.adj_sql('AD-RACE', 'LA', jsonb_build_object('settlement_id', (t.stl('ST-L')).id))); end \$\$"
+two="do \$\$ begin perform t.do(t.adj_sql('AD-RACE2', 'LA', jsonb_build_object('settlement_id', (t.stl('ST-L')).id))); end \$\$"
+together manager "$one" approver "$two"
+q "select t.ok('two at once', 'a settlement is prepared for the landed cost once', (select count(*) = 1 from cst.cost_adjustment where adjustment_no like 'AD-RACE%') and $(says 'already being prepared'), '$(err)')" >/dev/null
+q "update cst.cost_adjustment set adjustment_no = 'AD-RACE', prepared_by = null, status = 'REVIEWED' where adjustment_no like 'AD-RACE%'" >/dev/null
+twice manager approver "t.astep('AD-RACE', 'APPROVED')"
+q "select t.ok('two at once', 'a landed cost adjustment is approved once', (select count(*) = 1 from cst.cost_adjustment_event where adjustment_id = (t.adj('AD-RACE')).id and action = 'APPROVED') and $(says 'does not fit'), '$(err)')" >/dev/null
+twice manager approver "format('select public.fn_lca_reverse(%L, ''race'')', (t.adj('AD-RACE')).id)"
+q "select t.ok('two at once', 'a landed cost adjustment is reversed once', (select count(*) = 1 from cst.cost_adjustment where reverses_id = (t.adj('AD-RACE')).id) and $(says 'already'), '$(err)')" >/dev/null
+
 # fiscal years and settlements. A year, a period and a report are kept once, and duty is never settled or paid twice
 twice manager approver "t.year_sql('RACE', '2020-01-01', '2020-12-31')"
 q "select t.ok('two at once', 'two people set up one fiscal year: one is kept', (select count(*) = 1 from cst.fiscal_year where code = 'RACE') and $(says 'belong to another'), '$(err)')" >/dev/null

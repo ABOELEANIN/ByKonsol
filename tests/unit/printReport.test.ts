@@ -5,7 +5,7 @@ import { fakeDb } from './support/fakeDb'
 
 const { client } = vi.hoisted(() => ({ client: { db: {} as object } }))
 vi.mock('@/infra/supabase/client', () => ({ createClient: () => client.db }))
-import { printReport } from '@/features/documents/print'
+import { printReport } from '@/features/documents/lib/printReport'
 
 const written: string[] = []
 const paper = {

@@ -1,6 +1,6 @@
 import { speaker } from '@/infra/i18n/speaker'
-import { cellOf, type ReportPart } from '@/features/documents/print'
 import { loadExcel } from '@/shared/lib/excel'
+import { cellOf, type ReportPart } from './printReport'
 
 /** What Excel does not take in the name of a sheet, and its longest name */
 const sheetName = (nr: number, title: string) => `${nr} ${title.replace(/[\\/*?:[\]]/g, ' ')}`.slice(0, 31)

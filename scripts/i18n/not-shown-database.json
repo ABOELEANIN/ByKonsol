@@ -170,5 +170,24 @@
       "INVESTIGATION",
       "FINANCE REVIEW"
     ]
+  },
+  "words of columns that have a label of their own on the page LANDED COST ADJUSTMENTS, and the ending of the number of a reversal": {
+    "texts": [
+      "DECISION REVERSED",
+      "ICA DEVIATION",
+      "NOTIFIED",
+      "EXCEPTIONAL REFUND",
+      "COST ADJUSTMENT",
+      "DRAWBACK REFUND",
+      "TREATED",
+      "FZN SETTLEMENT",
+      "TAD SETTLEMENT",
+      "EXCESS LOSS",
+      "EZN SETTLEMENT",
+      "POSTED",
+      "REASSESSMENT",
+      "RECONCILED",
+      "{a} REV"
+    ]
   }
 }

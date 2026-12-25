@@ -1,0 +1,293 @@
+// @vitest-environment jsdom
+// LANDED COST ADJUSTMENTS as a person uses it: the cost before and after, where the change belongs, Finance, reports.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { fakeDb } from './support/fakeDb'
+import { partOf } from './support/part'
+
+const { client, saved, printed } = vi.hoisted(() => ({
+  client: { db: {} as object },
+  saved: vi.fn(),
+  printed: vi.fn(),
+}))
+vi.mock('@/infra/supabase/client', () => ({ createClient: () => client.db }))
+vi.mock('@/shared/lib/download', () => ({ saveBlob: saved }))
+vi.mock('@/features/documents/lib/printReport', async real => ({ ...(await real<object>()), printReport: printed }))
+import { AdjustmentsClient } from '@/features/adjustments'
+import type { Adjustment, Home, Lot, Waiting } from '@/features/adjustments/lib/adjustments'
+import { reportParts, summary } from '@/features/adjustments/lib/report'
+import { beforeAfter, grouped, placed, totals, wholeOf } from '@/features/adjustments/lib/sums'
+
+let server: ReturnType<typeof fakeDb>
+let page: Awaited<ReturnType<typeof partOf<object>>> | undefined
+const see = () => {
+  if (!page) throw new Error('No page')
+  return page
+}
+beforeEach(() => void vi.clearAllMocks())
+afterEach(async () => {
+  await page?.leave()
+  page = undefined
+})
+const NO = { error: { message: 'Not allowed' } }
+const sent = (fn: string) => server.last(`rpc.fn_lca_${fn}`, 'call') as Record<string, unknown>
+const cells = () => [...see().at.querySelectorAll('td')].map(td => td.textContent)
+
+// The example of the programme: 1,000 units that cost 1,000,000; customs asks for 100,000 duty, 18,000 and 2,520 VAT
+const LOT: Lot = {
+  ...{ item_code: 'YARN', lot_no: 'L-1', name: 'Cotton yarn', site_code: 'CAIRO', supplier: 'Mill', order_ref: 'PO-1' },
+  ...{ uom: 'KG', qty: 1000, base_total: 1000000, earlier: 0, capitalised: 100000, by_hand_why: null },
+  original: {
+    ...{ goods: 900000, stock_charges: 100000, expenses: 0, total: 1000000, per_unit: 1000 },
+    ...{ kept_on: '2026-12-01', invoice_value: 18000, invoice_currency: 'USD', fx_rate: 50 },
+  },
+  amounts: { DUTY_PRINCIPAL_DUE: 100000 },
+  places: { RAW: 20000, WIP: 10000, PRODUCTS: 30000, SOLD: 38000, SCRAPPED: 2000, OTHER: 0 },
+  ...{ raw_qty: 200, wip_qty: 100, made_qty: 300, sold_qty: 180, exported_qty: 200, scrapped_qty: 20, other_qty: 0 },
+}
+const A: Adjustment = {
+  ...{ id: 'a1', adjustment_no: 'LC-1', version: 1, line_id: 'l1', settlement_id: 's1', cause: 'TAD_SETTLEMENT' },
+  ...{ currency: 'EGP', booked_on: '2026-12-20', reference: 'AS-1', reason: 'Too much used', status: 'DRAFT' },
+  ...{ finance_person: 'u2', answer_by: '2027-01-05', reverses_id: null, reverses: null, reversed_by: null },
+  ...{ mine: true, to_me: false, approved_on: null, prepared: 'Mona', reviewer: null, approver: null },
+  ...{ finance: 'Sara', organization: 'Nile', year: '2026', declaration_no: 'ICD-1', line_no: 1 },
+  ...{ registered_on: '2026-01-10', regime: 'TEMP_ADMISSION', hs_code: '520512', description: 'Cotton yarn' },
+  ...{ imported: 1000, import_uom: 'KG', customs_value: 18000, value_currency: 'USD', fx_rate: 50, pof: 'Cairo' },
+  ...{ pod: 'Alexandria', invoices: 'INV-1', shipment: 'SH-1', duty: 200000, vat: 28000 },
+  settlement: {
+    ...{ settlement_no: 'ST-1', cause: 'Too much used', qty: 120, uom: 'KG', assessment_no: 'AS-1', paid: 'PAID' },
+    calc: {
+      ...{ from: '2026-01-10', until: '2026-12-10', month_pct: 1.5, part_month: 'FULL', charge: 18000, vat_pct: 14 },
+      parts: [{ amount: 100000, from: '2026-01-10', until: '2026-12-10', months: 12, charge: 18000, paid: false }],
+      ...{ vat_from: 'RULE', vat: 2520, additional: 20520, total: 120520 },
+    },
+    used: { accepted: 880, actual: 1000, excess: 120, norms: 'ICA-7' },
+  },
+  parts: [
+    { code: 'DUTY_PRINCIPAL_DUE', amount: 100000, accounting: 'COST_OF_GOODS', account: '1310', basis: 'IAS 2' },
+    { code: 'ADDITIONAL_CUSTOMS_CHARGE', amount: 18000, accounting: 'EXPENSE', account: '5400', basis: null },
+    { code: 'VAT_ON_ADDITIONAL_CUSTOMS_CHARGE', amount: 2520, accounting: 'RECEIVABLE', account: null, basis: null },
+  ],
+  lots: [LOT],
+  events: [{ id: 1, action: 'PREPARED', happened_on: '2026-12-20', reference: 'R-1', note: 'first', by: 'Mona' }],
+  papers: [],
+}
+const W: Waiting = {
+  ...{ settlement_id: 's2', settlement_no: 'ST-2', line_id: 'l1', cause: 'More duty', assessment_no: 'AS-2' },
+  ...{ declaration_no: 'ICD-1', line_no: 1, regime: 'TEMP_ADMISSION', currency: 'EGP', qty: 5, uom: 'KG' },
+  amounts: {
+    ...{ DUTY_PRINCIPAL_DUE: 700, ADDITIONAL_CUSTOMS_CHARGE: 10, VAT_ON_ADDITIONAL_CUSTOMS_CHARGE: null },
+    ...{ OTHER_DUTY_ADJUSTMENT: 0, OTHER_VAT_ADJUSTMENT: 0 },
+  },
+  prepared: false,
+}
+const HOME: Home = {
+  ...{ organization: 'o1', currency: 'EGP', people: [{ id: 'u2', name: 'Sara' }], adjustments: [A], waiting: [W] },
+  lines: [
+    {
+      ...{ line_id: 'l1', declaration_no: 'ICD-1', line_no: 1, description: 'Cotton yarn', regime: 'TEMP_ADMISSION' },
+      ...{ registered_on: '2026-01-10', currency: 'EGP', lots: [LOT] },
+    },
+  ],
+}
+const at = (a: Partial<Adjustment>) => ({ ...HOME, adjustments: [{ ...A, ...a }] })
+async function open(tab?: string, home: object = HOME) {
+  server = fakeDb({ 'rpc.fn_lca_home': home })
+  client.db = server.db
+  page = await partOf(AdjustmentsClient, {})
+  if (tab) await page.press(tab)
+  return page
+}
+const because = async (label: string, reason: string) => {
+  await see().press(label)
+  await see().type(reason, '[aria-label="Reason"]')
+  await see().press(label)
+}
+
+describe('the sums of an adjustment', () => {
+  it('raises 1,000,000 to 1,100,000, which is 10 %, while customs asks for 120,520', () => {
+    expect(beforeAfter(LOT)).toEqual({
+      ...{ before: 1000000, after: 1100000, unitBefore: 1000, unitAfter: 1100, unitDifference: 100, percent: 10 },
+    })
+    expect(totals(A)).toEqual({ before: 1000000, change: 100000, after: 1100000, percent: 10 })
+    expect(wholeOf(A)).toBe(120520)
+    expect(placed(A, 'SOLD')).toBe(38000)
+  })
+  it('keeps an unknown cost unknown', () => {
+    expect(beforeAfter({ ...LOT, base_total: null })).toMatchObject({ before: null, after: null, percent: null })
+    expect(totals({ lots: [LOT, { ...LOT, base_total: null }] })).toMatchObject({ before: null, percent: null })
+  })
+  it('sums only what is approved, each currency for itself, a reversal against its first', () => {
+    const minus = A.parts.map(p => ({ ...p, amount: -p.amount }))
+    const all = grouped(
+      [
+        ...[A, { ...A, status: 'WITHDRAWN' as const }, { ...A, status: 'POSTED' as const }],
+        ...[
+          { ...A, status: 'APPROVED' as const, parts: minus },
+          { ...A, status: 'CLOSED' as const, currency: 'USD' },
+        ],
+      ],
+      a => a.regime,
+    )
+    expect(all).toMatchObject([
+      { currency: 'EGP', count: 2, whole: 0, cost: 0 },
+      { currency: 'USD', count: 1, whole: 120520, cost: 100000, expense: 18000, back: 2520, memo: 0 },
+    ])
+  })
+})
+
+describe('landed cost adjustments', () => {
+  it('says why nothing can be shown, and what is still empty', async () => {
+    const p = await open(undefined, NO)
+    expect(p.text()).toContain('Not allowed')
+    server.answers['rpc.fn_lca_home'] = { ...HOME, adjustments: [], waiting: [] }
+    await p.press('TRY AGAIN')
+    expect(p.text()).toContain('No adjustments yet.')
+    await p.press('SETTLEMENTS NOT IN THE COST YET')
+    expect(p.text()).toContain('Every accepted settlement is in the landed cost.')
+    await p.press('SUMS')
+    expect(p.text()).toContain('No approved adjustments yet.')
+  })
+
+  it('shows the cost before and after, and what Finance has not decided', async () => {
+    const undecided = { ...A.parts[1], accounting: null } as Adjustment['parts'][number]
+    const p = await open(undefined, at({ parts: [undecided], to_me: true, status: 'APPROVED' }))
+    expect(cells()).toEqual(expect.arrayContaining(['1,000,000.00', '100,000.00', '1,100,000.00']))
+    expect(p.text()).toContain('Waits for you')
+    await p.press('SHOW')
+    expect(p.text()).toContain('Finance has not decided every amount.')
+    await p.press('VIEW CALCULATION')
+    expect(p.text()).toContain('1,100,000.00 ÷ 1000 KG')
+  })
+
+  it('writes an adjustment by hand, with the places of a lot when a person names them', async () => {
+    const p = await open()
+    await p.press('+ NEW ADJUSTMENT')
+    await p.fill('NUMBER OF THIS ADJUSTMENT', 'LC-9')
+    await p.fill('LINE OF THE IMPORT DECLARATION', 'l1')
+    await p.fill('CAUSE', 'ADDITIONAL_DUTY')
+    await p.fill('REASON', 'asked later')
+    await p.fill('NUMBER OF THE PAPER', 'P-9')
+    await p.fill('DUTY', '500')
+    server.answers['rpc.fn_lca_save'] = NO
+    await p.press('SAVE')
+    expect(p.text()).toContain('Not allowed')
+    expect(sent('save')).toMatchObject({ p: { adjustment_no: 'LC-9', line_id: 'l1', duty: '500', places: [] } })
+    await p.press('Divide the lots by hand')
+    await p.fill('SOLD', '1000')
+    await p.fill('WHY IT IS DIVIDED BY HAND', 'sold before the app')
+    server.answers['rpc.fn_lca_save'] = 'a9'
+    await p.press('SAVE')
+    expect(sent('save')).toMatchObject({
+      p: { places: [{ lot_no: 'L-1', sold_qty: 1000, raw_qty: 0, by_hand_why: 'sold before the app' }] },
+    })
+  })
+
+  it('prepares what waits from its settlement: the amounts are those of customs', async () => {
+    const p = await open('SETTLEMENTS NOT IN THE COST YET')
+    expect(cells()).toContain('700.00')
+    await p.press('PREPARE')
+    expect(p.text()).toContain('The amounts come from the assessment of customs')
+    expect(() => p.box('DUTY')).toThrow()
+    await p.press('SAVE')
+    expect(sent('save')).toMatchObject({
+      p: { settlement_id: 's2', adjustment_no: 'LC-ST-2', cause: 'TAD_SETTLEMENT', reference: 'AS-2' },
+    })
+    await p.leave()
+    await open('SETTLEMENTS NOT IN THE COST YET', { ...HOME, waiting: [{ ...W, prepared: true }] })
+    expect(see().text()).toContain('In preparation')
+  })
+
+  it('changes a draft, with what was divided by hand', async () => {
+    const p = await open(undefined, at({ settlement_id: null, lots: [{ ...LOT, by_hand_why: 'counted' }] }))
+    await p.press('SHOW')
+    await p.press('CHANGE')
+    await p.fill('REASON', 'checked')
+    await p.press('SAVE')
+    expect(sent('save')).toMatchObject({
+      p: { id: 'a1', reason: 'checked', duty: '100000', places: [{ by_hand_why: 'counted', raw_qty: 200 }] },
+    })
+  })
+
+  it('offers only the steps that fit, up to the entry in the books', async () => {
+    const p = await open()
+    await p.press('SHOW')
+    server.answers['rpc.fn_lca_home'] = at({ status: 'REVIEWED' })
+    await p.press('REVIEWED')
+    expect(sent('step')).toEqual({ p: { id: 'a1', action: 'REVIEWED', note: '' } })
+    await because('BACK TO DRAFT', 'look again')
+    expect(sent('step')).toEqual({ p: { id: 'a1', action: 'BACK', note: 'look again' } })
+    server.answers['rpc.fn_lca_home'] = at({ status: 'APPROVED', approver: 'Omar', approved_on: '2026-12-21' })
+    await p.press('APPROVE')
+    expect(p.button('CHANGE')).toBeUndefined()
+    expect(p.button('FINANCE DISAGREES')).toBeUndefined()
+    const step = async (label: string, status: Adjustment['status'], reference?: string) => {
+      await p.press(label)
+      if (reference)
+        await p.fill(
+          label.includes('BOOKS') ? 'NUMBER OF THE ENTRY IN THE BOOKS' : 'NUMBER OF THE LETTER OR MESSAGE',
+          reference,
+        )
+      server.answers['rpc.fn_lca_home'] = at({ status })
+      await p.press('SAVE')
+      expect(sent('step')).toMatchObject({ p: { action: status, ...(reference && { reference }) } })
+    }
+    await step('FINANCE INFORMED', 'NOTIFIED', 'M-1')
+    await step('CONFIRMED BY FINANCE', 'ACKNOWLEDGED', 'M-2')
+    await step('TREATMENT APPROVED BY FINANCE', 'TREATED')
+    await step('WRITTEN IN THE BOOKS', 'POSTED', 'JV-1')
+    expect(p.button('FINANCE DISAGREES')).toBeUndefined()
+    await step('CHECKED AGAINST THE BOOKS', 'RECONCILED', 'JV-1')
+    await step('CLOSE', 'CLOSED')
+    await because('REVERSE', 'customs took it back')
+    expect(server.last('rpc.fn_lca_reverse', 'call')).toMatchObject({ p_note: 'customs took it back' })
+  })
+
+  it('lets Finance disagree, and withdraws a draft', async () => {
+    const p = await open(undefined, at({ status: 'NOTIFIED' }))
+    await p.press('SHOW')
+    await because('FINANCE DISAGREES', 'it is an expense')
+    expect(sent('step')).toMatchObject({ p: { action: 'DISPUTED', note: 'it is an expense' } })
+    await p.leave()
+    const q = await open(undefined, at({ reverses_id: 'a0', reverses: 'LC-0' }))
+    await q.press('SHOW')
+    expect(q.button('CHANGE')).toBeUndefined()
+    server.answers['rpc.fn_lca_home'] = at({ status: 'WITHDRAWN' })
+    await because('WITHDRAW', 'wrong')
+    expect(sent('step')).toMatchObject({ p: { action: 'WITHDRAWN' } })
+    expect(q.button('REVIEWED')).toBeUndefined()
+  })
+
+  it('sums by declaration, regime, factory and year, and gives the report to Finance', async () => {
+    const p = await open('SUMS', at({ status: 'CLOSED' }))
+    expect(cells()).toEqual(expect.arrayContaining(['ICD-1', 'CAIRO', '2026', 'Nile', '120,520.00', '18,000.00']))
+    await p.press('PDF IN ENGLISH')
+    await vi.waitFor(() => expect(printed).toHaveBeenCalledOnce())
+  })
+})
+
+describe('the report for Finance', () => {
+  const row = (parts: ReturnType<typeof reportParts>, title: string, name: string) =>
+    parts.find(p => p.title === title)?.rows.find(r => JSON.stringify(r[0]).includes(name))
+  it('leads from the declaration to the books, every row as wide as its heads', () => {
+    const paper = {
+      ...{ id: 'p1', kind: 'OTHER', file_name: 'letter.pdf', added_on: '2026-12-20', removed_why: null, by: 'Mona' },
+    } as unknown as Adjustment['papers'][number]
+    const parts = reportParts({ ...A, papers: [paper] })
+    expect(parts).toHaveLength(10)
+    for (const p of parts) for (const r of p.rows) expect(r).toHaveLength(p.heads.length)
+    expect(row(parts, 'The settlement', 'Months that count')?.[1]).toBe('12')
+    expect(row(parts, 'The settlement', 'Too much')?.[1]).toBe(120)
+    // where the change belongs adds up to all that customs asked for
+    expect(row(parts, 'Where the change belongs', 'Total')?.[1]).toBe(120520)
+    expect(row(parts, 'The landed cost before and after', 'Total')?.slice(6, 9)).toEqual([1000000, 100000, 1100000])
+  })
+  it('says less when there is no settlement, never something invented', () => {
+    const parts = reportParts({ ...A, settlement: null, parts: [{ ...A.parts[0], accounting: null }] as never })
+    expect(row(parts, 'The settlement', 'Assessment')).toBeUndefined()
+    expect(JSON.stringify(parts)).toContain('Not decided yet')
+    const noUse = reportParts({ ...A, settlement: A.settlement && { ...A.settlement, used: null } })
+    expect(row(noUse, 'The settlement', 'Too much')).toBeUndefined()
+    const all = summary([{ ...A, declaration_no: null, year: null, organization: null }, A])
+    for (const p of all) for (const r of p.rows) expect(r).toHaveLength(p.heads.length)
+  })
+})

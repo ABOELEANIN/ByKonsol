@@ -166,6 +166,10 @@ Empty: nobody.
 | cst.component_certificate                    | SL      |      |        |        |
 | cst.component_line                           | SL      |      |        |        |
 | cst.component_tax                            | SL      |      |        |        |
+| cst.cost_adjustment                          | SL      |      |        |        |
+| cst.cost_adjustment_event                    | SL      |      |        |        |
+| cst.cost_adjustment_lot                      | SL      |      |        |        |
+| cst.cost_adjustment_part                     | SL      |      |        |        |
 | cst.custody_count                            | SL      |      |        |        |
 | cst.custody_period                           | SL      |      |        |        |
 | cst.declaration                              | SLDIU   | S    | SLDI   | SL     |

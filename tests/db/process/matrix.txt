@@ -785,3 +785,27 @@ Undo a payment of a settlement | again | again: undo a payment of a settlement t
 Undo a payment of a settlement | breaks off halfway | halfway: undo a payment of a settlement: nothing of it stays
 Undo a payment of a settlement | works afterwards | afterwards: undo a payment of a settlement
 Undo a payment of a settlement | history | who did it: undo a payment of a settlement
+Prepare a landed cost adjustment | works | landed cost adjustments: 1,000,000 becomes 1,100,000: the duty is capitalised, the charge is an expense, its VAT comes back
+Prepare a landed cost adjustment | wrong input | wrong input: an adjustment without its paper
+Prepare a landed cost adjustment | no right | no right: a purchaser prepares a landed cost adjustment
+Prepare a landed cost adjustment | two at once | two at once: a settlement is prepared for the landed cost once
+Prepare a landed cost adjustment | again | again: one settlement is prepared once
+Prepare a landed cost adjustment | breaks off halfway | halfway: prepare a landed cost adjustment: nothing of it stays
+Prepare a landed cost adjustment | works afterwards | afterwards: prepare a landed cost adjustment
+Prepare a landed cost adjustment | history | who did it: prepare a landed cost adjustment
+Approve a landed cost adjustment | works | landed cost adjustments: then the settlement waits no more
+Approve a landed cost adjustment | wrong input | landed cost adjustments: nor is it approved without the treatment of every amount
+Approve a landed cost adjustment | no right | no right: a purchaser approves a landed cost adjustment
+Approve a landed cost adjustment | two at once | two at once: a landed cost adjustment is approved once
+Approve a landed cost adjustment | again | again: approve a landed cost adjustment twice
+Approve a landed cost adjustment | breaks off halfway | halfway: approve a landed cost adjustment: nothing of it stays
+Approve a landed cost adjustment | works afterwards | afterwards: approve a landed cost adjustment
+Approve a landed cost adjustment | history | who did it: approve a landed cost adjustment
+Reverse a landed cost adjustment | works | landed cost adjustments: a reversal takes back exactly what was put where
+Reverse a landed cost adjustment | wrong input | wrong input: a reversal without a reason
+Reverse a landed cost adjustment | no right | no right: a purchaser reverses a landed cost adjustment
+Reverse a landed cost adjustment | two at once | two at once: a landed cost adjustment is reversed once
+Reverse a landed cost adjustment | again | again: reverse a landed cost adjustment twice
+Reverse a landed cost adjustment | breaks off halfway | halfway: reverse a landed cost adjustment: nothing of it stays
+Reverse a landed cost adjustment | works afterwards | afterwards: reverse a landed cost adjustment
+Reverse a landed cost adjustment | history | who did it: reverse a landed cost adjustment
