@@ -1,9 +1,11 @@
 // Item setup: STOCK tab (goods_services.site, goods_services.stock_move, goods_services.stock_balance).
 import { RecordButtons, useSaving } from './record'
+import { useT } from '@/infra/i18n/client'
 import { shownText } from '@/infra/i18n/shown'
 import { itemxSiteSave, itemxStock, itemxStockPost } from '../../data/items'
 import { useCallback, useEffect, useState } from 'react'
 import { Badge, Btn, C, Drawer, Empty, Field, Input, Select, Td, Th, exo, mono } from '@/shared/ui/kit'
+import { CUSTOMS_REGIMES, regimeLabel } from '@/shared/lib/customsRegime'
 import { todayIso } from '@/shared/lib/format'
 import { type Any, asRow, s, lab, fmt, MOVE_TYPES, MOVE_LABEL, opt, grid, Section, Search, type P } from './shared'
 import type { Db } from '@/infra/supabase/types'
@@ -15,6 +17,11 @@ import { COSTED, moveReady, moveToPost } from '../../lib/setupRules'
 
 /** An empty list; nothing when it is not known whether it is empty */
 const NothingYet = ({ why, text }: { why: string; text: string }) => (why ? null : <Empty>{text}</Empty>)
+
+/** A new site is on the mainland unless another regime is chosen */
+const SITE_REGIMES = [...CUSTOMS_REGIMES].sort(
+  (a, b) => Number(b.value === 'DOMESTIC') - Number(a.value === 'DOMESTIC'),
+)
 
 type ChipProps = { x: Any; on: boolean; onPick: () => void; onEdit: false | (() => void) }
 const SiteChip = ({ x, on, onPick, onEdit }: ChipProps) => (
@@ -28,7 +35,7 @@ const SiteChip = ({ x, on, onPick, onEdit }: ChipProps) => (
     <span {...press(onPick)} style={{ cursor: 'pointer' }}>
       <span style={{ fontFamily: mono, color: C.text, fontSize: 12 }}>{x.code}</span>{' '}
       <span style={lab}>
-        {x.name} · {x.regime}
+        {x.name} · {regimeLabel(x.regime)}
       </span>
     </span>
     {onEdit && (
@@ -279,12 +286,13 @@ function SiteDrawer({
   onClose: () => void
   onSaved: () => void
 }) {
+  const t = useT()
   const isNew = !row.code
   const [f, setF] = useState<Any>({
     code: s(row.code),
     name: shownText(s(row.name), s(row.name_ar)),
     name_ar: s(row.name_ar),
-    regime: s(row.regime) || 'DOMESTIC',
+    regime: s(row.regime) || SITE_REGIMES[0].value,
   } as Any)
   const { busy, run } = useSaving(flash)
   const up = (x: Partial<Any>) => setF(v => ({ ...v, ...x }))
@@ -324,21 +332,9 @@ function SiteDrawer({
       </Field>
       <Field label="CUSTOMS REGIME">
         {isNew ? (
-          <Select
-            value={f.regime}
-            onChange={(v: string) => up({ regime: v })}
-            options={opt([
-              'DOMESTIC',
-              'FREE_ZONE',
-              'ECONOMIC_ZONE',
-              'BONDED',
-              'TEMPORARY_ADMISSION',
-              'DRAWBACK',
-              'QIZ',
-            ])}
-          />
+          <Select value={f.regime} onChange={(v: string) => up({ regime: v })} options={SITE_REGIMES} />
         ) : (
-          <Input value={f.regime} disabled />
+          <Input value={t(regimeLabel(f.regime))} disabled />
         )}
       </Field>
     </Drawer>

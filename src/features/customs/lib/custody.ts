@@ -1,6 +1,8 @@
 // Custody and duty recovery: what the database sends, the choices of the screens and the rules that need no screen.
 import { todayIso } from '@/shared/lib/format'
 
+export { CUSTOMS_REGIMES as REGIMES, regimeLabel } from '@/shared/lib/customsRegime'
+
 /** A number the database sends as a number, or a form keeps as typed text. */
 export type Num = number | string | null
 
@@ -162,16 +164,6 @@ type Opt = { value: string; label: string }
 
 export type Tab = 'CUS' | 'ICD' | 'LOSS' | 'EXP' | 'ORG'
 
-export const REGIMES: Opt[] = [
-  { value: 'TEMPORARY_ADMISSION', label: 'TEMPORARY ADMISSION' },
-  { value: 'DRAWBACK', label: 'DRAWBACK' },
-  { value: 'FREE_ZONE', label: 'FREE ZONE' },
-  { value: 'ECONOMIC_ZONE', label: 'ECONOMIC ZONE' },
-  { value: 'BONDED', label: 'BONDED' },
-  { value: 'QIZ', label: 'QIZ' },
-  { value: 'DOMESTIC', label: 'DOMESTIC' },
-]
-
 export const BASIS: Opt[] = [
   { value: 'CERTIFICATE', label: 'CERTIFICATE OF ORIGIN' },
   { value: 'SUPPLIER_DECLARATION', label: 'SUPPLIER DECLARATION' },
@@ -241,8 +233,6 @@ export const dt = (s: unknown) => (s ? String(s).slice(0, 10) : '')
 export const ruleTr = (r?: Row) => (typeof r?.treatment === 'string' ? r.treatment : '')
 
 export const today = todayIso
-
-export const regimeLabel = (v?: string | null) => REGIMES.find(r => r.value === v)?.label || v || ''
 
 export const DECL_REGIME: Record<string, string> = {
   HOME_USE: 'DUTY PAID',

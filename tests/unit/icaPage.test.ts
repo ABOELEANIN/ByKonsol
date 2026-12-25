@@ -282,6 +282,9 @@ describe('industrial control authority', () => {
     expect(server.last('rpc.fn_ica_balance', 'call')).toMatchObject({ p_by: 'BATCH' })
     await page.press('DOWNLOAD')
     expect(saved.mock.calls[0][1][0]).toMatchObject({ MATERIAL: 'FABRIC', 'NOT EXPLAINED': 5 })
+    server.answers['rpc.fn_ica_balance'] = [{ ...MASS, key: 'DOMESTIC' }]
+    await page.type('REGIME', 'select')
+    expect(cells()).toContain('MAINLAND')
   })
 
   it('a disagreement takes only the steps that its status allows', async () => {
