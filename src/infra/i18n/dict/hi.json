@@ -1618,7 +1618,6 @@
   "LOU · Local Outbound": "LOU · स्थानीय आउटबाउंड",
   "LSP": "LSP",
   "LSP / FORWARDER": "LSP / फ़ॉरवर्डर",
-  "LSP PORTAL": "LSP पोर्टल",
   "LSP name": "LSP नाम",
   "LSP role": "LSP भूमिका",
   "LSPS · COLUMNS": "LSPS · कॉलम",
@@ -2945,7 +2944,6 @@
   "Seaport": "समुद्री बंदरगाह",
   "Seaports": "समुद्री बंदरगाह",
   "Search": "खोजें",
-  "Search LSP name or code": "LSP नाम या कोड खोजें",
   "Search code, name, HS": "कोड, नाम, HS खोजें",
   "Search organization documents": "संगठन दस्तावेज़ खोजें",
   "Search customer name or code": "ग्राहक का नाम या कोड खोजें",
@@ -8531,5 +8529,9 @@
   "MILESTONE PLANNED": "नियोजित मील का पत्थर",
   "API KEY": "API कुंजी",
   "COMM REG": "वाणिज्यिक पंजीकरण",
-  "EUR MED": "EUR-MED"
+  "EUR MED": "EUR-MED",
+  "LOGISTICS PROVIDER": "लॉजिस्टिक्स प्रदाता",
+  "Logistics Provider": "लॉजिस्टिक्स प्रदाता",
+  "LOGISTICS PROVIDER PORTAL": "लॉजिस्टिक्स प्रदाता पोर्टल",
+  "Search logistics provider name or code": "लॉजिस्टिक्स प्रदाता का नाम या कोड खोजें"
 }

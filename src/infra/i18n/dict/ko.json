@@ -1618,7 +1618,6 @@
   "LOU · Local Outbound": "LOU · 국내 출고",
   "LSP": "LSP",
   "LSP / FORWARDER": "LSP / 포워더",
-  "LSP PORTAL": "LSP 포털",
   "LSP name": "LSP 이름",
   "LSP role": "LSP 역할",
   "LSPS · COLUMNS": "LSPS · 열",
@@ -2945,7 +2944,6 @@
   "Seaport": "항구",
   "Seaports": "항구 목록",
   "Search": "검색",
-  "Search LSP name or code": "LSP 이름 또는 코드 검색",
   "Search code, name, HS": "코드, 이름, HS로 검색",
   "Search organization documents": "조직 문서 검색",
   "Search customer name or code": "고객 이름 또는 코드 검색",
@@ -8531,5 +8529,9 @@
   "MILESTONE PLANNED": "마일스톤 계획",
   "API KEY": "API 키",
   "COMM REG": "상업 등기",
-  "EUR MED": "EUR-MED"
+  "EUR MED": "EUR-MED",
+  "LOGISTICS PROVIDER": "물류 제공업체",
+  "Logistics Provider": "물류 제공업체",
+  "LOGISTICS PROVIDER PORTAL": "물류 제공업체 포털",
+  "Search logistics provider name or code": "물류 제공업체 이름 또는 코드 검색"
 }

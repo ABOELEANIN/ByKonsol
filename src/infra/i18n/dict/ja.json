@@ -1618,7 +1618,6 @@
   "LOU · Local Outbound": "LOU · 国内出荷",
   "LSP": "LSP",
   "LSP / FORWARDER": "LSP / フォワーダー",
-  "LSP PORTAL": "LSP ポータル",
   "LSP name": "LSP名",
   "LSP role": "LSPの役割",
   "LSPS · COLUMNS": "LSPS · 列",
@@ -2945,7 +2944,6 @@
   "Seaport": "港湾",
   "Seaports": "港湾一覧",
   "Search": "検索",
-  "Search LSP name or code": "LSP名またはコードで検索",
   "Search code, name, HS": "コード、名称、HSで検索",
   "Search organization documents": "組織の文書を検索",
   "Search customer name or code": "顧客名またはコードで検索",
@@ -8531,5 +8529,9 @@
   "MILESTONE PLANNED": "マイルストーン予定",
   "API KEY": "APIキー",
   "COMM REG": "商業登記",
-  "EUR MED": "EUR-MED"
+  "EUR MED": "EUR-MED",
+  "LOGISTICS PROVIDER": "物流事業者",
+  "Logistics Provider": "物流事業者",
+  "LOGISTICS PROVIDER PORTAL": "物流事業者ポータル",
+  "Search logistics provider name or code": "物流事業者の名前またはコードを検索"
 }

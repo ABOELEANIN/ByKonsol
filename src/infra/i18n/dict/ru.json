@@ -1618,7 +1618,6 @@
   "LOU · Local Outbound": "LOU · МЕСТНАЯ ОТГРУЗКА",
   "LSP": "LSP",
   "LSP / FORWARDER": "LSP / ЭКСПЕДИТОР",
-  "LSP PORTAL": "ПОРТАЛ LSP",
   "LSP name": "Название LSP",
   "LSP role": "Роль LSP",
   "LSPS · COLUMNS": "LSPS · СТОЛБЦЫ",
@@ -2945,7 +2944,6 @@
   "Seaport": "Морской порт",
   "Seaports": "Морские порты",
   "Search": "Поиск",
-  "Search LSP name or code": "Поиск по названию или коду LSP",
   "Search code, name, HS": "Поиск по коду, названию, HS",
   "Search organization documents": "Поиск документов организации",
   "Search customer name or code": "Поиск по имени или коду клиента",
@@ -8531,5 +8529,9 @@
   "MILESTONE PLANNED": "Этап, план",
   "API KEY": "Ключ API",
   "COMM REG": "Торговый реестр",
-  "EUR MED": "EUR-MED"
+  "EUR MED": "EUR-MED",
+  "LOGISTICS PROVIDER": "ПОСТАВЩИК ЛОГИСТИЧЕСКИХ УСЛУГ",
+  "Logistics Provider": "Поставщик логистических услуг",
+  "LOGISTICS PROVIDER PORTAL": "ПОРТАЛ ПОСТАВЩИКА ЛОГИСТИЧЕСКИХ УСЛУГ",
+  "Search logistics provider name or code": "Поиск по названию или коду поставщика"
 }

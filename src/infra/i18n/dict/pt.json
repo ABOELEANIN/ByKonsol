@@ -1618,7 +1618,6 @@
   "LOU · Local Outbound": "LOU · SAÍDA LOCAL",
   "LSP": "LSP",
   "LSP / FORWARDER": "LSP / TRANSITÁRIO",
-  "LSP PORTAL": "PORTAL LSP",
   "LSP name": "Nome do LSP",
   "LSP role": "Função do LSP",
   "LSPS · COLUMNS": "LSPS · COLUNAS",
@@ -2945,7 +2944,6 @@
   "Seaport": "Porto marítimo",
   "Seaports": "Portos marítimos",
   "Search": "Pesquisar",
-  "Search LSP name or code": "Pesquisar nome ou código do LSP",
   "Search code, name, HS": "Pesquisar código, nome, HS",
   "Search organization documents": "Pesquisar documentos da organização",
   "Search customer name or code": "Pesquisar nome ou código do cliente",
@@ -8531,5 +8529,9 @@
   "MILESTONE PLANNED": "Marco previsto",
   "API KEY": "Chave de API",
   "COMM REG": "Registro comercial",
-  "EUR MED": "EUR-MED"
+  "EUR MED": "EUR-MED",
+  "LOGISTICS PROVIDER": "PROVEDOR LOGÍSTICO",
+  "Logistics Provider": "Provedor logístico",
+  "LOGISTICS PROVIDER PORTAL": "PORTAL DO PROVEDOR LOGÍSTICO",
+  "Search logistics provider name or code": "Buscar nome ou código do provedor logístico"
 }
