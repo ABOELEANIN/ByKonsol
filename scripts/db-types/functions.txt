@@ -365,6 +365,8 @@ fn_set_whatsapp(p_phone_id text, p_account_id text, p_number text, p_token text,
 fn_shared_orders(p_kind text)>jsonb
 fn_shipment_add_party(p_shipment uuid, p_company uuid)>void
 fn_shipment_join(p_shipment uuid, p_module text)>uuid
+fn_shipment_courier(p_shipment uuid)>jsonb
+fn_shipment_courier_save(p_shipment uuid, p_data jsonb)>jsonb
 fn_shipment_journey(p_shipment uuid)>jsonb
 fn_shipment_journey_save(p_shipment uuid, p_data jsonb)>jsonb
 fn_shipment_port_days(p_shipment uuid)>jsonb

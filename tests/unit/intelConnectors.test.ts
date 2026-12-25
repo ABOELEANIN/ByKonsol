@@ -3,7 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { CONNECTORS } from '@/features/intel/lib/connectors'
 import { searchSailings } from '@/features/intel/lib/connectors/panvaya'
 import { trackContainer } from '@/features/intel/lib/connectors/panvayaTracking'
+import { track17, trackParcel } from '@/features/intel/lib/connectors/track17'
 import { containerNo, isContainerNo } from '@/features/intel/lib/containerNo'
+import { trackingPage } from '@/features/intel/lib/couriers'
 import { redact, request } from '@/features/intel/lib/http'
 import type { ConnectorCtx } from '@/features/intel/lib/types'
 
@@ -303,5 +305,78 @@ describe('container tracking', () => {
     expect(containerNo(' abcu 123456-0 ')).toBe(box)
     expect([box, 'CSQU3054383', 'MSCU6639870'].map(isContainerNo)).toEqual([true, true, true])
     expect(['ABCU1234561', 'ABC1234560', '', 'ABCX1234560'].map(isContainerNo)).toEqual([false, false, false, false])
+  })
+})
+
+describe('17TRACK', () => {
+  const key = { TRACK17_API_KEY: 'hidden' }
+  const no = '1234567890'
+  const refused = (code: number) =>
+    json({ code: 0, data: { accepted: [], rejected: [{ number: no, error: { code } }] } })
+  const event = (time_utc: string, description: string) => ({ time_utc, description, location: 'CAIRO' })
+  const known = json({
+    code: 0,
+    data: {
+      accepted: [
+        {
+          number: no,
+          track_info: {
+            latest_status: { status: 'InTransit' },
+            time_metrics: { estimated_delivery_date: { from: null, to: '2026-12-28T10:00:00Z' } },
+            tracking: {
+              providers: [
+                { events: [event('2026-12-24T08:00:00Z', 'Sent'), event('2026-12-25T08:00:00Z', 'Arrived')] },
+              ],
+            },
+          },
+        },
+      ],
+      rejected: [],
+    },
+  })
+  const ask = () => trackParcel({ number: no, carrier: 100001 }, ctx(key))
+  const asked = () => calls.map(c => c.url.split('/').pop())
+
+  it('a parcel it follows is only read, the newest event first', async () => {
+    answers.push(known.clone())
+    const got = await ask()
+    expect(got).toMatchObject({ number: no, status: 'InTransit', expected: '2026-12-28T10:00:00Z' })
+    expect(got.events.map(e => e.text)).toEqual(['Arrived', 'Sent'])
+    expect(asked()).toEqual(['gettrackinfo'])
+    expect(JSON.parse(String(calls[0].init?.body))).toEqual([{ number: no, carrier: 100001 }])
+  })
+
+  it('a new parcel is registered once and then read, also when there is no news yet', async () => {
+    answers.push(
+      refused(-18019902),
+      json({ code: 0, data: { accepted: [{ number: no }], rejected: [] } }),
+      refused(-18019909),
+    )
+    expect(await ask()).toEqual({ number: no, status: null, expected: null, events: [] })
+    expect(asked()).toEqual(['gettrackinfo', 'register', 'gettrackinfo'])
+  })
+
+  it.each([
+    [[refused(-18019902), refused(-18019908)], /parcels of 17TRACK are used up/],
+    [[refused(-18019903)], /Choose the courier/],
+    [[refused(-1)], /17TRACK refused: -1/],
+    [[json({ code: -18010002, data: { errors: [{ code: -18010002 }] } })], /key of 17TRACK is not right/],
+    [[json({ code: -5, message: 'busy' })], /17TRACK refused: busy/],
+  ])('refusal %# is told in plain words', async (said, why) => {
+    answers.push(...said)
+    await expect(ask()).rejects.toThrow(why)
+  })
+
+  it('TEST says how many parcels are left, and no job may run it', async () => {
+    answers.push(json({ code: 0, data: { quota_remain: 199 } }))
+    expect(await track17.test(ctx(key))).toEqual({ ok: true, detail: 'Signed in; parcels left: 199' })
+    await expect(track17.run('register', {}, ctx(key))).rejects.toThrow(/no sync handler/)
+  })
+
+  it('a courier without a page of its own opens the public page', () => {
+    expect(trackingPage('FEDEX', no)).toBe(`https://www.fedex.com/fedextrack/?trknbr=${no}`)
+    expect([trackingPage('BOSTA', no), trackingPage('OTHER', no)]).toEqual(
+      Array(2).fill(`https://t.17track.net/en#nums=${no}`),
+    )
   })
 })

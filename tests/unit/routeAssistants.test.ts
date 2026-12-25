@@ -27,6 +27,7 @@ const { POST: TOOL } = await import('@/app/api/tools/ai/route')
 const { POST: IMPORT } = await import('@/app/api/orders/ai-import/route')
 const { POST: REPLY } = await import('@/app/api/email/agent-reply/route')
 const { POST: CONTAINER } = await import('@/app/api/route/container/route')
+const { POST: PARCEL } = await import('@/app/api/route/parcel/route')
 const { POST: SAILINGS } = await import('@/app/api/route/sailings/route')
 const { POST: TRUCK } = await import('@/app/api/route/truck/route')
 
@@ -484,5 +485,40 @@ describe('the journey of a container', () => {
     world({}, on)
     service({}, 404)
     expect(await ask()).toMatchObject({ status: 502, error: expect.stringMatching(/No shipping line knows/) })
+  })
+})
+
+describe('the status of a courier parcel', () => {
+  const ask = async (body: object = {}) =>
+    answer(await PARCEL(sent({ courier: 'DHL', number: '12345 67890', ...body })))
+  const on = { 'rpc.fn_intel_all_get': true, 'rpc.fn_intel_provider': { enabled: true } }
+  const admin = { id: 'me', isPlatformAdmin: true }
+  beforeEach(() => {
+    now.me = admin
+    vi.stubEnv('TRACK17_API_KEY', 'hidden')
+  })
+  it('is asked with a clean number and the courier of the list', async () => {
+    world({}, on)
+    const asked = service({ code: 0, data: { accepted: [{ track_info: { latest_status: { status: 'Delivered' } } }] } })
+    expect(await ask()).toMatchObject({ ok: true, status: 'Delivered', number: '1234567890' })
+    expect(asked.map(a => a.body)).toEqual([[{ number: '1234567890', carrier: 100001 }]])
+  })
+  it.each([
+    [null, {}, on, 401, /Not signed in/],
+    [{ id: 'me' }, {}, on, 403, /Portal Admins/],
+    [admin, { courier: 'PIGEON' }, on, 400, /Choose a courier/],
+    [admin, { number: 'a?b' }, on, 400, /5 to 50/],
+    [admin, {}, { ...on, 'rpc.fn_intel_provider': { enabled: false } }, 409, /This API is switched off/],
+  ])('%o asking %o is refused before anything is counted', async (me, body, own, status, error) => {
+    now.me = me
+    world({}, own)
+    const asked = service({})
+    expect(await ask(body)).toEqual({ status, ok: false, error: expect.stringMatching(error) })
+    expect(asked).toEqual([])
+  })
+  it('says why there is no answer', async () => {
+    world({}, on)
+    service({ code: -18010002 })
+    expect(await ask()).toMatchObject({ status: 502, error: expect.stringMatching(/key of 17TRACK/) })
   })
 })

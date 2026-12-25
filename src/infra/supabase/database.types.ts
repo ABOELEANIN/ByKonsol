@@ -6645,6 +6645,19 @@ export type Database = {
         }
         Returns: undefined
       }
+      fn_shipment_courier: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_shipment_courier_save: {
+        Args: {
+          p_shipment: string | null
+          p_data: JsonInput | null
+        }
+        Returns: JsonResult
+      }
       fn_shipment_file: {
         Args: {
           p_shipment: string | null

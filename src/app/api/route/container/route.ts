@@ -4,7 +4,7 @@ import { refuse } from '@/infra/http/refuse'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { readBody, text } from '@/infra/http/input'
 import { containerNo, findContainer, isContainerNo } from '@/features/intel'
-import { panvayaOff } from '@/features/intel/gate'
+import { serviceOff } from '@/features/intel/gate'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -24,7 +24,7 @@ export async function POST(req: Request) {
   if (!isContainerNo(container))
     return refuse('This is not a container number. Check the four letters and the seven digits.', 400)
 
-  const off = await panvayaOff()
+  const off = await serviceOff('PANVAYA')
   if (off) return off
 
   const line = b.line.toUpperCase()
