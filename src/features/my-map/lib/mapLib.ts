@@ -20,6 +20,8 @@ export type Ship = {
   organization_id: string
   company: string | null
   acid: string | null
+  /** The number of an export from Egypt, like ACID for an import */
+  ucr?: string | null
   reference: string
   shipment_id?: string | null
   direction: 'IMPORT' | 'EXPORT' | 'LOCAL'

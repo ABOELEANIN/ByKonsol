@@ -250,7 +250,7 @@ select t.refused('V6.0', '52: the same way for home use gives no drawback', t.dr
 select t.ok('V6.0', '52: approval, import, production and export agree for both regimes, and 60,000 come back for one of them', t.free('A-AP52') = 0 and (t.claim('A-D52') ->> 'claimed')::numeric = 60000
   and (select bool_and((t.lot_row('A-52' || k) is null or (t.lot_row('A-52' || k) ->> 'excess')::numeric = 0) and t.balance('A-52' || k) = 400 and t.on('A-52' || k, 'payable') = 0) from unnest('{DRAWBACK,HOME_USE}'::text[]) k),
   concat_ws(' ', t.lot_row('A-52DRAWBACK'), t.lot_row('A-52HOME_USE'), t.free('A-AP52'), t.claim('A-D52') ->> 'claimed', t.balance('A-52DRAWBACK'), t.balance('A-52HOME_USE'), t.o('A-52DRAWBACK'), t.o('A-52HOME_USE')));
-select t.refused('V6.0', '90: an export without port of filing', t.declaration_sql('A-X90', '{"decl_type": "ECD", "ucr_no": "UCR-90", "status": "LODGED", "customs_office": null, "loading_place": "EGALY"}'), 'fil');
+select t.refused('V6.0', '90: an export without port of filing', t.declaration_sql('A-X90', '{"decl_type": "ECD", "ucr_no": "2026000000000000019", "status": "LODGED", "customs_office": null, "loading_place": "EGALY"}'), 'fil');
 
 -- all twelve modules worked on one set of books: nothing of it stands there twice
 reset role;

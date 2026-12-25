@@ -216,6 +216,11 @@ function CargoRow({ s, on, col, selRef, carrier, isAdmin, now, onSel }: RowProps
             ACID <span translate="no">{s.acid}</span>
           </div>
         )}
+        {s.ucr && (
+          <div style={{ fontFamily: mono, fontSize: 11, color: 'var(--byk-sub)' }}>
+            UCR <span translate="no">{s.ucr}</span>
+          </div>
+        )}
         <div translate="no" style={{ fontSize: 12, color: 'var(--byk-text)', marginTop: 1 }}>
           {s.goods}
           {isAdmin && s.company ? ` · ${s.company}` : ''}

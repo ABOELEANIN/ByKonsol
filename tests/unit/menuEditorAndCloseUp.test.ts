@@ -167,7 +167,11 @@ const closeUp = (more: object = {}) =>
   }) as unknown as CloseUp
 
 it('close-up: the cargo on board is added up, values by currency', async () => {
-  const ships = [ship('A'), ship('B', { currency: 'EUR', containers: null, acid: null, cbm: null }), ship('C')]
+  const ships = [
+    ship('A'),
+    ship('B', { currency: 'EUR', containers: null, acid: null, ucr: 'U77', cbm: null }),
+    ship('C'),
+  ]
   const p = closeUp({ carrier: carrier('VESSEL', 'UNDERWAY'), ships })
   const part = await partOf(CloseUpPanel, p)
   for (const words of [
@@ -178,6 +182,7 @@ it('close-up: the cargo on board is added up, values by currency', async () => {
     '5 m³',
     '200 USD · 100 EUR',
     'CARGO ON BOARD',
+    'UCR U77',
   ])
     expect(part.text()).toContain(words)
   expect(part.text()).not.toContain('Bakery')

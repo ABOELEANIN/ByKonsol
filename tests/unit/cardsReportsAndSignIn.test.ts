@@ -243,9 +243,11 @@ describe('the map', () => {
     expect(p.text()).toContain('No shipments match.')
     const ships = [
       { ...ship, ...codes },
-      { ...ship, ...codes, id: 's2', acid: null, carrier_name: 'NILE STAR', company: null },
+      { ...ship, ...codes, id: 's2', acid: null, ucr: '456', carrier_name: 'NILE STAR', company: null },
     ]
     await p.show({ m: { ...m, data: {}, ships, total: 5, sel: { type: 'ship', id: 's1' } } })
+    expect(p.text()).toContain('ACID 123')
+    expect(p.text()).toContain('UCR 456')
     expect(p.text()).toContain('— · CNSHA → EGALY · Nile')
     expect(p.text()).toContain('NILE STAR · CNSHA → EGALYs2'.slice(0, -2))
     const rows = () => [...p.at.querySelectorAll<HTMLElement>('.byk-mm-row')]

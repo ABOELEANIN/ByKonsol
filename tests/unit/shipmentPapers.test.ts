@@ -17,6 +17,7 @@ const lines = [
 const papers = {
   ...{ organization_id: 'o1', reference: 'S-1', incoterm: 'FOB', from: 'EGALY', to: 'FRMRS', mode: 'SEA', load: 'LCL' },
   ...{ vessel: 'Lotus', voyage: '7W', carrier: 'Line', transport_no: 'BL-9', departure: '2026-05-02T08:00:00Z' },
+  ...{ acid: null, ucr: '2026000000000000019' },
   originals: 3,
   cargo: { packages: 40, net_kg: 1210, gross_kg: 1311.5, volume_m3: 6.25 },
   units: [{ container_no: 'ABCU1', size: '40HC', seal_no: 'S9', gross_kg: 1311.5 }],
@@ -37,6 +38,7 @@ const papers = {
   declarations: [
     {
       ...{ id: 'd1', direction: 'EXPORT', status: 'RELEASED', declaration_no: 'E-1', regime: 'ECONOMIC_ZONE' },
+      ...{ acid: null, ucr: '2026000000000000019' },
       ...{ customs_office: null, currency: 'USD', tax_currency: 'EGP', lodged_at: '2026-05-01', released_at: null },
       ...{ lines, taxes: [{ tax_type: 'VAT', amount: 14 }] },
     },
@@ -56,6 +58,13 @@ describe('the papers of a shipment', () => {
     expect(packing.tables[0].total?.slice(-2)).toEqual(['1,210', '1,311.5']) // as weighed, not as added up
     expect(packing.tables[1].rows[0]).toEqual(['ABCU1', '40HC', 'S9', '1,311.5'])
     expect(declaration.tables[1].total).toEqual([{ word: 'TOTAL' }, '14.00', 'EGP'])
+  })
+  it('name the UCR number of an export and the ACID number of an import', () => {
+    for (const at of [0, 1, 2, 4]) {
+      expect(fact(at, 'UCR NO')).toBe('2026000000000000019')
+      expect(fact(at, 'ACID NO')).toBeUndefined()
+    }
+    expect(fact(0, 'ACID NO', { ...papers, acid: '77', ucr: null })).toBe('77')
   })
   it('say only what is known', () => {
     expect(fact(0, 'SELLER')).toBe('Nile · 123')

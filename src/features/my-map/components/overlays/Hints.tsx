@@ -140,7 +140,7 @@ export function FullSearch({ m }: { m: MyMap }) {
         placeholder={
           narrow
             ? 'Search'
-            : 'Search PO, SO, goods, ACID, reference, vessel, flight, container, B/L, external organization or port'
+            : 'Search PO, SO, goods, ACID, UCR, reference, vessel, flight, container, B/L, external organization or port'
         }
         style={{
           width: '100%',

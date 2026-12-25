@@ -17,7 +17,15 @@ type Proof = Record<'id' | 'kind' | 'proof_no' | 'status', string> &
   Record<'invoice_ref' | 'issued_on' | 'valid_until', Text> & { lines: (Goods & { lot_no: Text })[] }
 type Declaration = Record<'id' | 'direction' | 'status', string> &
   Record<
-    'declaration_no' | 'regime' | 'customs_office' | 'currency' | 'tax_currency' | 'lodged_at' | 'released_at',
+    | 'declaration_no'
+    | 'acid'
+    | 'ucr'
+    | 'regime'
+    | 'customs_office'
+    | 'currency'
+    | 'tax_currency'
+    | 'lodged_at'
+    | 'released_at',
     Text
   > & {
     lines: Line[]
@@ -27,7 +35,18 @@ type Unit = { container_no: Text; size: Text; seal_no: Text; gross_kg: Num }
 type Cargo = Record<'packages' | 'net_kg' | 'gross_kg' | 'volume_m3', Num>
 export type Papers = Record<'organization_id' | 'reference', string> &
   Record<
-    'incoterm' | 'from' | 'to' | 'mode' | 'load' | 'vessel' | 'voyage' | 'carrier' | 'transport_no' | 'departure',
+    | 'incoterm'
+    | 'from'
+    | 'to'
+    | 'mode'
+    | 'load'
+    | 'vessel'
+    | 'voyage'
+    | 'carrier'
+    | 'transport_no'
+    | 'departure'
+    | 'acid'
+    | 'ucr',
     Text
   > & {
     originals: Num
@@ -67,13 +86,18 @@ const sum = (all: (Num | undefined)[]): Num => {
   const known = all.filter((n): n is number => n != null)
   return known.length ? known.reduce((a, b) => a + Number(b), 0) : null
 }
+/** The customs number of an import (ACID) or an export (UCR) from the National Single Window of Egypt */
+const customsNo = (x: { acid: Text; ucr: Text }): [string, Cell | null][] => [
+  ['ACID NO', x.acid],
+  ['UCR NO', x.ucr],
+]
 const party = (name: Text, tax: Text) => [name, tax].filter(Boolean).join(' · ')
 const named = (list: { value: string; label: string }[], value: Text) => {
   const found = list.find(o => o.value === value)
   return found ? word(found.label) : value
 }
 
-function invoicePaper(i: Invoice, reference: string): Paper {
+function invoicePaper(i: Invoice, p: Papers): Paper {
   return {
     ...{ key: i.id, docType: 'commercial_invoice', title: 'Commercial Invoice', no: i.invoice_no },
     ...{ copy: i.direction === 'PURCHASE', wide: true },
@@ -84,7 +108,8 @@ function invoicePaper(i: Invoice, reference: string): Paper {
       ['BUYER', party(i.buyer, i.buyer_tax)],
       ['INCOTERM', i.incoterm],
       ['CURRENCY', i.currency],
-      ['SHIPMENT', reference],
+      ['SHIPMENT', p.reference],
+      ...customsNo(p),
     ]),
     tables: [
       {
@@ -139,6 +164,7 @@ function packingPaper(p: Papers, lines: Line[]): Paper {
       ['INVOICE NO', p.invoices.map(i => i.invoice_no).join(', ')],
       ['SELLER', first.seller],
       ['BUYER', first.buyer],
+      ...customsNo(p),
       ...cargoFacts(p),
     ]),
     tables: [goodsTable(p, lines), ...boxes(p.units)],
@@ -161,6 +187,7 @@ function transportPaper(p: Papers, lines: Line[]): Paper | null {
     facts: some([
       ['NUMBER', p.transport_no],
       ['SHIPMENT', p.reference],
+      ...customsNo(p),
       ['SHIPPER', first.seller],
       ['CONSIGNEE', first.buyer],
       ['CARRIER', p.carrier],
@@ -218,6 +245,7 @@ function declarationPaper(d: Declaration, reference: string): Paper {
     ...{ copy: true, wide: true },
     facts: some([
       ['DECLARATION NO', d.declaration_no],
+      ...customsNo(d),
       ['TYPE', word(d.direction === 'IMPORT' ? 'IMPORT' : 'EXPORT')],
       ['REGIME', named(REGIMES, d.regime)],
       ['STATUS', word(d.status)],
@@ -245,7 +273,7 @@ export function papersOf(p: Papers): Paper[] {
   const lines = p.invoices.flatMap(i => i.lines)
   const goods = lines.length ? [packingPaper(p, lines), transportPaper(p, lines)] : []
   return [
-    ...p.invoices.map(i => invoicePaper(i, p.reference)),
+    ...p.invoices.map(i => invoicePaper(i, p)),
     ...goods.filter((x): x is Paper => !!x),
     ...p.proofs.map(proofPaper),
     ...p.declarations.map(d => declarationPaper(d, p.reference)),

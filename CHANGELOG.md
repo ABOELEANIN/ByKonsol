@@ -7,6 +7,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- UCR numbers of exports from Egypt, 19 digits from Nafeza, like the ACID numbers of imports: a field of the Export process, taken over by the export
+  declaration, shown and found on My MAP, and named on the invoice, packing list, transport document and declaration.
 - A new shipment starts from an approved order: a purchase order inbound, a sales order outbound. An order keeps who approved it in the ERP, when, and the
   number of the approval; orders without it are marked, and no shipment starts from them.
 - ByKonsol starts from approved purchase orders for materials and approved sales orders for finished goods. The page for purchase requests, there for a

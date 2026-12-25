@@ -5781,7 +5781,7 @@ test.describe('customs with a second person', () => {
       decl_type: 'ECD',
       regime: 'EXPORT',
       declaration_no: `ECD-${no}`,
-      ucr_no: `UCR-${no}`,
+      ucr_no: '2026000000000000019',
     }
     screenSql(`select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false)
       from public.users where username = 'manager';
@@ -6343,7 +6343,14 @@ test.describe('customs with a second person', () => {
       ...{ released_at: daysAgo(20), lodged_at: daysAgo(21), lines: [{ ...line, quantity: 100 }] },
     }
     const ecd = {
-      ...{ ...both, ...PLACES, decl_type: 'ECD', regime: 'EXPORT', declaration_no: `X${no}`, ucr_no: `UCR-${no}` },
+      ...{
+        ...both,
+        ...PLACES,
+        decl_type: 'ECD',
+        regime: 'EXPORT',
+        declaration_no: `X${no}`,
+        ucr_no: '2026000000000000019',
+      },
       ...{ released_at: daysAgo(2), lines: [{ ...line, quantity: 40 }] },
     }
     screenSql(`insert into public.modules (code, name, direction, scope, family)
@@ -6437,7 +6444,14 @@ test.describe('customs with a second person', () => {
     screenSql(`insert into cst.reg_source (module, jurisdiction, authority, regulation, says)
       values ('EDF', 'EG', 'Fund', 'Paper ${no}', 'Only for the test')`)
     const ecd = {
-      ...{ ...PLACES, decl_type: 'ECD', regime: 'EXPORT', declaration_no: no, ucr_no: `UCR-${no}`, country_code: 'EG' },
+      ...{
+        ...PLACES,
+        decl_type: 'ECD',
+        regime: 'EXPORT',
+        declaration_no: no,
+        ucr_no: '2026000000000000019',
+        country_code: 'EG',
+      },
       ...{ currency: 'EGP', fx_rate: 1, status: 'RELEASED', released_at: '2026-12-10' },
       lines: [{ hs_code: '110100', description: 'Flour', quantity: 10, uom: 'KG', customs_value: 1000 }],
     }
