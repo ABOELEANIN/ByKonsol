@@ -132,8 +132,8 @@ select coalesce(string_agg(c.table_name || '.' || c.column_name, ' ' order by c.
   pct.prt_type pdp.brn_name pdp.email pdp.head_pus pdp.pdt_name pdp.phone pdp.prt_name place_name.en place_name.last_error pym.icc_rules rtl.basis
   rtl.cod rtl.col rtl.node rtl.place rtl.to_place sgl.acc_name sgl.cards sgl.seg_cty sgl.seg_flw sgl.seg_mot sgl.seg_spend sgl.seg_svc
   sub.name_en sub.sub_name sub.sub_type svc.charge_uom svc.flows svc.status svc.vat_applicable tax_code.einvoice_type tax_code.tax_kind
-  unl.airport_size unl.airports unl.cnt_name unl.code_src unl.harbor_type unl.iata unl.icao unl.name_local unl.port_size unl.sub_name unl.time_zone
-  unl.un_date unl.un_function unl.un_status unl.unl_name unl.unl_type unl.wpi_no uom.aliases uom.base_uom uom.symbol
+  unl.airport_size unl.airports unl.cnt_name unl.code_src unl.customs_regimes unl.harbor_type unl.iata unl.icao unl.name_local unl.port_size unl.source_ref unl.sub_name unl.time_zone unl.transport_modes
+  unl.un_date unl.un_function unl.un_status unl.unl_name unl.unl_type unl.valid_from unl.valid_to unl.wpi_no uom.aliases uom.base_uom uom.symbol
 ', '\s+')) \gset
 select t.ok('language', 'every text column of Master Data has 12 languages', :'lack' = '', :'lack');
 

@@ -1,6 +1,6 @@
 -- The legal library in 12 languages (owner, 25 Dec 2026): titles of laws, the text of the notes, what would confirm a signal or answer a
 -- question, and what a run of the researcher found. They go the way of typed texts: docs/adr/0013-typed-texts-in-12-languages.md.
--- The stored English and the official Arabic title stay as they are.
+-- The customs places added to the list of ports come with them. The stored English and the official Arabic title stay as they are.
 set local lock_timeout = '3s';
 
 -- 1. An English text that quotes some Arabic words is still English: in a long text the letters are counted
@@ -30,7 +30,10 @@ begin
     (''public.aim_legal_notes'', ''body_md'', ''keep'', null, null),
     (''public.aim_legal_signals'', ''would_confirm'', ''keep'', null, null),
     (''public.aim_questions'', ''would_answer'', ''keep'', null, null),
-    (''public.aim_runs'', ''summary'', ''keep'', null, null)');
+    (''public.aim_runs'', ''summary'', ''keep'', null, null),
+    (''md.unl'', ''place_note'', ''keep'', null, null),
+    (''md.unl'', ''competent_authority'', ''keep'', null, null),
+    (''md.unl'', ''customs_office_type'', ''keep'', null, null)');
 end $do$;
 
 -- 3. The triggers of these tables
@@ -41,7 +44,7 @@ begin
                   string_agg(quote_literal(f.fld || ':' || f.mode || ':' || coalesce(f.ar_fld, '')), ', ' order by f.fld) args,
                   string_agg(quote_ident(f.fld) || coalesce(', ' || quote_ident(f.ar_fld), ''), ', ' order by f.fld) cols,
                   string_agg(quote_literal(f.fld), ', ' order by f.fld) flds, string_agg(quote_ident(f.fld), ', ' order by f.fld) back
-             from public.text_fields() f where f.tbl like 'public.aim\_%' group by f.tbl loop
+             from public.text_fields() f where (f.tbl like 'public.aim\_%' or f.tbl = 'md.unl') group by f.tbl loop
     execute format('create or replace trigger trg_80_text_typed after insert or update of %s or delete on %s for each row execute function public.trg_text_typed(%L, %s)',
                    r.cols, r.tbl, r.scope, r.args);
     execute format('create or replace trigger trg_01_text_unchanged before update of %s on %s for each row execute function public.trg_text_unchanged(%s)', r.back, r.tbl, r.flds);
@@ -52,7 +55,7 @@ end $do$;
 do $do$
 declare r record; v_pk text;
 begin
-  for r in select f.* from public.text_fields() f where f.mode = 'keep' and f.tbl like 'public.aim\_%'
+  for r in select f.* from public.text_fields() f where f.mode = 'keep' and (f.tbl like 'public.aim\_%' or f.tbl = 'md.unl')
             and not exists (select 1 from public.record_texts x where x.tbl = f.tbl and x.fld = f.fld) loop
     select string_agg(format('%L, m.%I', a.attname, a.attname), ', ') into v_pk
       from pg_index x join pg_attribute a on a.attrelid = x.indrelid and a.attnum = any (x.indkey) where x.indrelid = r.tbl::regclass and x.indisprimary;
@@ -66,3 +69,8 @@ begin
       coalesce('nullif(btrim(m.' || quote_ident(r.ar_fld) || '), '''')', 'null'), r.tbl, r.fld, r.fld);
   end loop;
 end $do$;
+
+-- 5. The ways of transport of 41,000 ports are 30 different texts: they go where the words of the screens are
+insert into public.name_translations (en, kind, source)
+select distinct on (lower(btrim(transport_modes))) btrim(transport_modes), 'ui', 'pending' from md.unl where public.fn_text_wanted(btrim(transport_modes))
+on conflict do nothing;
