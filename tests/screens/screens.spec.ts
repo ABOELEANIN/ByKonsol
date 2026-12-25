@@ -6154,17 +6154,18 @@ test.describe('customs with a second person', () => {
     const wrong = form.locator('tr', { hasText: 'Recoverable scrap' }).filter({ hasText: /(^|\D)1 KG/ })
     await wrong.getByRole('button', { name: 'TAKE BACK' }).click()
     await form.getByLabel('Reason', { exact: true }).fill('Weighed twice')
-    await form.getByRole('button', { name: 'TAKE BACK' }).last().click()
+    await wrong.getByRole('button', { name: 'TAKE BACK' }).click()
     await expect(form.getByText('Taken back:')).toBeVisible()
     await field('MADE \\(KG\\)').fill('100')
     await press('FINISH THE ORDER')
     await expect(form.getByRole('button', { name: 'OPEN AGAIN' })).toBeVisible()
     await press('CLOSE')
 
-    // 1.1 was used for each product, 0.05 more than the standard; no figures of the authority yet
+    // 110 were used for 100 products, 5 more than the standard; no figures of the authority yet
     await tab('COMPARISON')
     const compared = main.locator('tr', { hasText: `${no}M` })
-    await expect(compared).toContainText('0.05')
+    await expect(compared.getByRole('cell', { name: '105', exact: true })).toBeVisible()
+    await expect(compared.getByRole('cell', { name: '5', exact: true })).toBeVisible()
     await expect(compared).toContainText('No figures accepted by the authority')
     await tab('MASS BALANCE')
     const balance = main.locator('tr', { hasText: `${no}M` })
