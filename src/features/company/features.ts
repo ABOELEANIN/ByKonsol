@@ -3,6 +3,8 @@ export {
   default as FeatureSettings,
   useFeatures,
   featureAllows,
+  moduleAllows,
+  useModulesOff,
   FeatureGate,
   useModuleBadgeSplit,
 } from './components/Features'

@@ -6399,6 +6399,20 @@ export type Database = {
         }
         Returns: undefined
       }
+      fn_user_module_save: {
+        Args: {
+          p_user: string | null
+          p_code: string | null
+          p_on: boolean | null
+        }
+        Returns: JsonResult
+      }
+      fn_user_modules_get: {
+        Args: {
+          p_company?: string | null
+        }
+        Returns: JsonResult
+      }
       fn_user_remove: {
         Args: {
           p_user: string | null
