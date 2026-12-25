@@ -403,6 +403,7 @@ read | core.sync_issue | S
 read | core.tax_id_formats | SLDIXOU
 read | cst.acid | SLDIU
 read | cst.bom_use | SL
+read | cst.charge_rule | SL
 read | cst.claim | SL
 read | cst.claim_event | SL
 read | cst.claim_file | SL
@@ -419,6 +420,9 @@ read | cst.declaration_line_invoice | SLDIU
 read | cst.declaration_original | SLDIU
 read | cst.declaration_place_change | SLDIU
 read | cst.declaration_tax | SLDIU
+read | cst.fiscal_event | SL
+read | cst.fiscal_period | SL
+read | cst.fiscal_year | SL
 read | cst.guarantee | SL
 read | cst.guarantee_move | SL
 read | cst.ida_capacity | SL
@@ -463,9 +467,16 @@ read | cst.regime_pair | SLX
 read | cst.rejection_settlement | SL
 read | cst.return_departure | SL
 read | cst.return_export | SL
+read | cst.settlement | SL
+read | cst.settlement_amount | SL
+read | cst.settlement_event | SL
+read | cst.settlement_payment | SL
 read | cst.support_programme | SLX
 read | cst.support_rate | SLX
 read | cst.valuation_rule | SLX
+read | cst.yearly_line | SL
+read | cst.yearly_report | SL
+read | cst.yearly_step | SL
 read | cst.zone_licence | SL
 read | cst.zone_licence_goods | SL
 read | cst.zone_move | SL

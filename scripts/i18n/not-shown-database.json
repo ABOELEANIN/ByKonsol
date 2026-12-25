@@ -150,5 +150,25 @@
       "TEMP IMPORT",
       "VAT ON MONTHLY CHARGE"
     ]
+  },
+  "shown with a name of their own on the pages CUSTOMS SETTLEMENTS and YEARLY RECONCILIATION": {
+    "texts": [
+      "ADDITIONAL CUSTOMS CHARGE",
+      "CUSTOMS CLOSED",
+      "DUTY PRINCIPAL DUE",
+      "ADJUSTMENT",
+      "CUSTOMS REVIEW",
+      "POSTING CHECKED",
+      "EVIDENCE GIVEN",
+      "OTHER VAT ADJUSTMENT",
+      "OVERCLAIM",
+      "OTHER DUTY ADJUSTMENT",
+      "FINANCE ACKNOWLEDGED",
+      "VAT ON ADDITIONAL CUSTOMS CHARGE",
+      "ICA EVIDENCE",
+      "EXAMINED",
+      "INVESTIGATION",
+      "FINANCE REVIEW"
+    ]
   }
 }

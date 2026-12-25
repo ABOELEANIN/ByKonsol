@@ -4449,6 +4449,64 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_fyr_close: {
+        Args: {
+          p_year: string | null
+          p_close: boolean | null
+          p_note?: string | null
+        }
+        Returns: undefined
+      }
+      fn_fyr_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_fyr_period_lock: {
+        Args: {
+          p_id: number | null
+          p_lock: boolean | null
+          p_note?: string | null
+        }
+        Returns: undefined
+      }
+      fn_fyr_period_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
+      fn_fyr_report: {
+        Args: {
+          p_id: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_fyr_report_make: {
+        Args: {
+          p_year: string | null
+          p_note?: string | null
+        }
+        Returns: string
+      }
+      fn_fyr_rows: {
+        Args: {
+          p_from: string | null
+          p_to: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_fyr_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_fyr_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
       fn_google_oauth_client: {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
@@ -6557,6 +6615,41 @@ export type Database = {
           p_step: string | null
         }
         Returns: Database['public']['Tables']['step_form_fields']['Row'][]
+      }
+      fn_stl_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_stl_pay: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
+      fn_stl_pay_undo: {
+        Args: {
+          p_id: number | null
+          p_note: string | null
+        }
+        Returns: undefined
+      }
+      fn_stl_rule_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
+      fn_stl_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_stl_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
       }
       fn_submit_record: {
         Args: {

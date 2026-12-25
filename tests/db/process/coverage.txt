@@ -22,3 +22,4 @@ machinery | 95 | ^(public\.fn_tad_(machine\w*|payment_\w+|extension_\w+)|cst\.fn
 industrial control | 95 | ^(public\.fn_(ica_\w+|cst_paper_(save|remove))|cst\.fn_(norm_\w+|stage_yield|made|made_moves|mass_rows|making_left|scrap_left|papers|ica_tenant|disputes_open))$
 industrial development | 95 | ^(public\.fn_ida_\w+|cst\.fn_(ida_\w+|name_of))$
 obligations | 95 | ^(public\.fn_(obl|rgm)_\w+|cst\.fn_(obligations|obligation_cover|line_settled|releasable|regime_move_ready))$
+yearly settlements | 95 | ^(public\.fn_(fyr|stl)_\w+|cst\.fn_(settlement_\w+|year_rows|year_lots|months|charge_rule|day_closed|step_rank))$

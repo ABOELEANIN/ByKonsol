@@ -554,3 +554,18 @@ fn_rgm_save(p jsonb)>uuid
 fn_rgm_step(p jsonb)>void
 fn_tad_extension_save(p jsonb)>bigint
 fn_tad_extension_undo(p_id bigint, p_note text)>void
+fn_fyr_close(p_year uuid, p_close boolean, p_note text DEFAULT NULL::text)>void
+fn_fyr_home()>jsonb
+fn_fyr_period_lock(p_id bigint, p_lock boolean, p_note text DEFAULT NULL::text)>void
+fn_fyr_period_save(p jsonb)>bigint
+fn_fyr_report(p_id uuid)>jsonb
+fn_fyr_report_make(p_year uuid, p_note text DEFAULT NULL::text)>uuid
+fn_fyr_rows(p_from date, p_to date)>jsonb
+fn_fyr_save(p jsonb)>uuid
+fn_fyr_step(p jsonb)>void
+fn_stl_home()>jsonb
+fn_stl_pay(p jsonb)>bigint
+fn_stl_pay_undo(p_id bigint, p_note text)>void
+fn_stl_rule_save(p jsonb)>bigint
+fn_stl_save(p jsonb)>uuid
+fn_stl_step(p jsonb)>void

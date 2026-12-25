@@ -157,6 +157,7 @@ Empty: nobody.
 | core.tax_id_formats                          | SLDIXOU | S    | S      | S      |
 | cst.acid                                     | SLDIU   | S    | SLDI   | SL     |
 | cst.bom_use                                  | SL      |      |        |        |
+| cst.charge_rule                              | SL      |      |        |        |
 | cst.claim                                    | SL      |      |        |        |
 | cst.claim_event                              | SL      |      |        |        |
 | cst.claim_file                               | SL      |      |        |        |
@@ -173,6 +174,9 @@ Empty: nobody.
 | cst.declaration_original                     | SLDIU   |      |        |        |
 | cst.declaration_place_change                 | SLDIU   |      |        |        |
 | cst.declaration_tax                          | SLDIU   | SLDI | SLDI   | SLDI   |
+| cst.fiscal_event                             | SL      |      |        |        |
+| cst.fiscal_period                            | SL      |      |        |        |
+| cst.fiscal_year                              | SL      |      |        |        |
 | cst.guarantee                                | SL      |      |        |        |
 | cst.guarantee_move                           | SL      |      |        |        |
 | cst.ida_capacity                             | SL      |      |        |        |
@@ -217,9 +221,16 @@ Empty: nobody.
 | cst.rejection_settlement                     | SL      |      |        |        |
 | cst.return_departure                         | SL      |      |        |        |
 | cst.return_export                            | SL      |      |        |        |
+| cst.settlement                               | SL      |      |        |        |
+| cst.settlement_amount                        | SL      |      |        |        |
+| cst.settlement_event                         | SL      |      |        |        |
+| cst.settlement_payment                       | SL      |      |        |        |
 | cst.support_programme                        | SLX     |      |        |        |
 | cst.support_rate                             | SLX     |      |        |        |
 | cst.valuation_rule                           | SLX     |      |        |        |
+| cst.yearly_line                              | SL      |      |        |        |
+| cst.yearly_report                            | SL      |      |        |        |
+| cst.yearly_step                              | SL      |      |        |        |
 | cst.zone_licence                             | SL      |      |        |        |
 | cst.zone_licence_goods                       | SL      |      |        |        |
 | cst.zone_move                                | SL      |      |        |        |

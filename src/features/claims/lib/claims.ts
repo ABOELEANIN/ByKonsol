@@ -277,6 +277,9 @@ export const DEADLINES: Opt[] = [
   { value: 'MACHINE', label: 'Machine has to leave' },
   { value: 'DEFERRAL', label: 'Deferred charge is due' },
   { value: 'RENEWAL', label: 'Renew the guarantee' },
+  { value: 'YEAR_CLOSE', label: 'Fiscal year: books close' },
+  { value: 'PERIOD_CLOSE', label: 'Period has to be closed' },
+  { value: 'SETTLEMENT', label: 'Settlement with customs is due' },
   { value: 'SOURCE', label: 'Check the legal source' },
 ]
 export const MODULES: Opt[] = [
