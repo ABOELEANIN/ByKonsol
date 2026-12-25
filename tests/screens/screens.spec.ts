@@ -8118,6 +8118,15 @@ test('My MAP: a shipment is opened from the list and from its ship, also with th
       },
     }),
   )
+  const stands = (role: string, code: string, lat: number, lon: number) => ({ role, code, name: code, lat, lon })
+  await page.route('**/rpc/fn_shipment_places', r =>
+    r.fulfill({
+      json: [
+        ...[stands('POL', 'SAJED', 21.5, 39.2), stands('POD', 'EGSOK', 29.6, 32.3)],
+        ...[stands('POF', 'EGSOK', 29.6, 32.3), stands('POF', 'EGALY', 31.2, 29.9)],
+      ],
+    }),
+  )
   await signIn(page, 'manager')
   await page.goto('/my-map')
   const row = (ref: string) => page.locator('.byk-mm-row').filter({ hasText: ref })
@@ -8138,6 +8147,10 @@ test('My MAP: a shipment is opened from the list and from its ship, also with th
   await expect.soft(words('Prepare the customs declaration before arrival')).toBeVisible()
   if (!(await page.getByText('Prepare the customs declaration').count())) await row('MAP-1').click()
   await expect(words(/^Arrives in/)).toBeVisible()
+  // the ports of the chosen shipment have their signs, and the legend says what they mean
+  await expect(page.getByTitle('SAJED (SAJED)')).toHaveText('POL · SAJED')
+  await expect(page.getByTitle('EGSOK (EGSOK)').filter({ hasText: 'POD + POF · EGSOK' })).toHaveCount(1)
+  await expect(page.getByText('Port of filing (POF)')).toBeVisible()
   await expect(words('Under way')).toBeVisible()
   await expect(words('20 kn')).toBeVisible()
   await expect.soft(page.getByRole('tab', { name: 'Journey' })).toHaveAttribute('aria-selected', 'true')
