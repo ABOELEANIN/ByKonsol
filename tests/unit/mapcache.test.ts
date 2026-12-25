@@ -136,7 +136,7 @@ describe('answers of the database', () => {
     auth: { getSession: () => Promise.resolve({ data: { session: user ? { user: { id: user } } : null } }) },
   } as unknown as Db
   const ask = async (early?: (d: unknown) => void) => {
-    const { mapRpc } = await load()
+    const { mapRpc } = await import('@/infra/cache/mapAnswers')
     const answer = mapRpc(db, 'fn_map_port_info', { p_code: 'EGALY' }, early)
     await settle()
     return answer
@@ -164,7 +164,7 @@ describe('answers of the database', () => {
     user = 'one'
     await ask()
     expect(disk.get('byk-map')?.size).toBe(1)
-    const cleared = load().then(m => m.clearMapData())
+    const cleared = import('@/infra/cache/mapAnswers').then(m => m.clearMapData())
     await settle()
     await cleared
     expect(disk.get('byk-map')?.size).toBe(0)
