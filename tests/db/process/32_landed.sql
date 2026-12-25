@@ -89,6 +89,21 @@ select t.ok('landed cost', 'back on the last free day it costs nothing', pg_temp
 select t.refused('landed cost', 'one shipment has prices in one currency', t.box('SHIP-L1', 'MSCU1004007', 5, '{"currency": "USD"}'), 'are in EGP');
 reset role;
 select t.ok('V5.0', '7: MY MAP counts each container by its own day as well', ops.fn_port_days(t.id('SHIP-L1')) -> 'boxes' ->> 'cost' = '1000.0000', ops.fn_port_days(t.id('SHIP-L1'))::text);
+-- a contract gives a price for 40 feet: a container written as 40HC gets it too (tried and taken back)
+do $$
+declare v_c uuid := gen_random_uuid(); v_l uuid := gen_random_uuid(); v_s uuid := t.id('SHIP-L1'); v_got text;
+begin
+  insert into ops.contract (id, tenant_id, party_kind, party_name, contract_no, currency, valid_from) select v_c, tenant_id, 'LINE', 'Line', 'C-40', 'USD', '2020-01-01' from public.shipments where id = v_s;
+  insert into ops.tariff_line (id, contract_id, svc_code, container_size, free_days, basis) values (v_l, v_c, 'DDEM', '40', 2, 'CONTAINER');
+  insert into ops.tariff_step (line_id, from_day, per_day) values (v_l, 1, 50);
+  insert into ops.shipment_cargo (shipment_id, tenant_id, demurrage_contract_id) select v_s, tenant_id, v_c from public.shipments where id = v_s
+    on conflict (shipment_id) do update set demurrage_contract_id = v_c, free_days = null, demurrage_per_day = null;
+  update ops.consignment_unit set size_type = '40HC', free_days = null, per_day = null where shipment_id = v_s;
+  select string_agg(distinct free_days || ' ' || currency || ' ' || source || ' ' || (amount = charged_days * 50), ', ') into v_got from ops.fn_unit_days(v_s);
+  raise exception 'got:%', v_got;
+exception when raise_exception then
+  perform t.ok('landed cost', 'a contract price for 40 feet counts for a container written as 40HC', sqlerrm = 'got:2 USD Line C-40 true', sqlerrm);
+end $$;
 set role authenticated;
 
 -- goods that come later get their share when the costs are divided again

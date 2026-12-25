@@ -12,3 +12,6 @@ const ORG_TYPE_LABEL: Record<string, string> = {
 
 export const orgTypeLabel = (type: string | null | undefined) =>
   type ? ORG_TYPE_LABEL[type] || type.toUpperCase() : ''
+
+/** The same, and what an organization is called that no Portal Customer works with yet */
+export const directoryLabel = (type: string | null | undefined) => orgTypeLabel(type) || 'GENERAL DIRECTORY'
