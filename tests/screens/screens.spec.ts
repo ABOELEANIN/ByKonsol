@@ -5932,8 +5932,13 @@ test.describe('customs with a second person', () => {
     const change = main.locator('tr', { hasText: `REC-${no}` })
     await change.getByRole('button', { name: 'APPROVE' }).click()
     await expect(page.getByText('Another person than the one who prepared it has to approve it')).toBeVisible()
-    screenSql(`update cst.obligation_move set created_by = null where reference = 'REC-${no}'`)
-    await change.getByRole('button', { name: 'APPROVE' }).click()
+    // a colleague approves it: a row of the ledger is never changed by hand
+    addPerson('second_checker', 'logistics_director', 'manager')
+    screenSql(`select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false)
+      from public.users where username = 'second_checker';
+    select public.fn_obl_move_step(jsonb_build_object('action', 'APPROVE', 'id', id)) from cst.obligation_move where reference = 'REC-${no}'`)
+    await page.reload()
+    await tab('CHANGES')
     await expect(change.getByRole('button', { name: 'REVERSE' })).toBeVisible()
     await tab('WHAT IS OWED')
     await expect(line).toContainText('100.00')
