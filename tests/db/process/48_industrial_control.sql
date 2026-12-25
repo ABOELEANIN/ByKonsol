@@ -204,6 +204,7 @@ select t.refused('wrong input', 'a movement taken back without a reason', format
 reset role;
 select t.breaks('take a movement back', 'manager', format('select public.fn_ica_move_undo(%s, ''typed twice'')', pg_temp.last_move('SCRAP')), 'cst.making_move', '{cst.making_move}');
 set role authenticated;
+select t.ok('works', 'scrap that is taken back is in work again', (t.mass('MO-3') ->> 'closing')::numeric = 100 and (t.mass('MO-3') ->> 'scrap')::numeric = 0, t.mass('MO-3')::text);
 select t.refused('again', 'take a movement back twice', format('select public.fn_ica_move_undo(%s, ''again'')', pg_temp.last_move('SCRAP')), 'already taken back');
 do $$ begin perform public.fn_ica_move_undo(pg_temp.last_move('ISSUE'), 'wrong order'); perform t.do(t.mo_step('MO-3', 'CANCEL', '{"note": "not made"}')); perform t.do(t.mo_step('MO-2', 'BACK', '{"note": "one more lot"}')); perform t.do(t.mo_step('MO-2', 'FINISH', jsonb_build_object('produced', 1000, 'day', current_date - 4))); end $$;
 
@@ -246,6 +247,8 @@ select t.as_person('purchaser');
 select t.refused('no right', 'an internal user saves consumption figures', t.figures('N-5', 'STANDARD', jsonb_build_array(t.line('I-RM', 1))), 'Only a manager');
 select t.refused('no right', 'an internal user saves a production order', t.mo_sql('MO-9'), 'Only a manager');
 select t.refused('no right', 'an internal user moves material', t.mv('MO-1', 'ISSUE', 1), 'Only a manager');
+select t.refused('no right', 'an internal user finishes a production order', t.mo_step('MO-1', 'FINISH', '{"produced": 1}'), 'Only a manager');
+select t.refused('no right', 'an internal user takes a movement back', 'select public.fn_ica_move_undo(1, ''x'')', 'Only a manager');
 select t.refused('no right', 'an internal user objects to the authority', t.ica('dispute_save', '{}'), 'Only a manager');
 select t.refused('no right', 'an internal user adds a paper of the authority', t.doc('A-1', 'DECISION'), 'Only a manager');
 select t.refused('industrial control', 'an internal user reads the figures', 'select public.fn_ica_home()', 'for the Logistics Manager');

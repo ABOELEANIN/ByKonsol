@@ -76,4 +76,6 @@ read | fn_zone_home() | member | the periods and certificates of the own organiz
 read | fn_coo_home() | member | the proofs of origin of the own organization, and the names of the agreements that are the same for all
 read | fn_coo_rules() | member | the rules of the agreements, the same for all
 read | cst.qiz_rule | member | which share of content a public agreement asks for, for the managers of every organization
+read | cst.loss_kind | member | the kinds of loss, the same list for the managers of every organization
+read | fn_ica_home() | member | the figures and orders of the own organization, and the kinds of loss that are the same for all
 read | fn_qiz_home() | member | the factories and periods of the own organization, and the rules that are the same for all

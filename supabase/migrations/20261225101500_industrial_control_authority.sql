@@ -275,7 +275,7 @@ select audit.fn_attach('cst.loss_kind'::regclass, '{}');
 alter table cst.loss_kind enable row level security;
 revoke all on cst.loss_kind from public, anon, authenticated;
 grant select on cst.loss_kind to authenticated;
-create policy read_all on cst.loss_kind for select to authenticated using (true);
+create policy managers_read on cst.loss_kind for select to authenticated using ((select public.fn_is_manager()));
 create policy "modules of the person" on cst.loss_kind as restrictive for select to authenticated using (not (select public.fn_my_module_off('CST')));
 
 -- The files: folder <organization>/papers/, for managers only, and a file that a record names is never deleted
@@ -867,7 +867,7 @@ begin
   end loop;
 end $$;
 
--- 11. A new organization may ask for every module of the app: the list is the one of the type, not a copy
+-- 11. A new organization may ask for the new compliance modules too
 CREATE OR REPLACE FUNCTION public.fn_signup_save(p jsonb)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -922,7 +922,7 @@ begin
     website = case when p ? 'website' then nullif(btrim(p->>'website'), '') else website end,
     modules = case when jsonb_typeof(p->'modules') = 'array'
       then array(select distinct x from jsonb_array_elements_text(p->'modules') x
-                 where x = any (enum_range(null::public.module_code)::text[])) else modules end
+                 where x in ('FIN','FOU','LIN','LOU','WMS','CST','LCM','EDF','QIZ','COO','DRW','TAD','FZN','EZN','TMP','FNL','IDA','ICA')) else modules end
   where id = s.id;
   return public.fn_signup_me();
 end $function$;

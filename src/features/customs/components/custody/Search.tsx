@@ -44,6 +44,7 @@ export function Search({
   const [why, setWhy] = useState('')
   const [show, setShow] = useState(false)
   const typed = useRef(false) // the text was typed, not picked: an emptied choice does not wipe it
+  const leaving = useRef(0) // the list closes a moment after the box is left, not when somebody came back to it
   useEffect(() => {
     if (value || !typed.current) setQ(value || '')
   }, [value])
@@ -85,8 +86,13 @@ export function Search({
           keys.setOn(-1)
           onType?.(e.target.value)
         }}
-        onFocus={() => setShow(true)}
-        onBlur={() => setTimeout(() => setShow(false), 200)}
+        onFocus={() => {
+          window.clearTimeout(leaving.current)
+          setShow(true)
+        }}
+        onBlur={() => {
+          leaving.current = window.setTimeout(() => setShow(false), 200)
+        }}
         disabled={disabled}
         autoComplete="off"
         {...keys.field}
