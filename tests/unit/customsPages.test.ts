@@ -334,7 +334,7 @@ describe('landed cost', () => {
     prices: [
       {
         ...{ id: 'p1', contract_id: 'c1', contract: 'SEA 2026', charge_code: 'FREIGHT', basis: 'TEU', price: 600 },
-        ...{ minimum: null, port_code: null, feet: null, free_days: null, currency: 'USD' },
+        ...{ minimum: null, port_code: null, port_role: 'POD', feet: null, free_days: null, currency: 'USD' },
       },
     ],
     consignments: [

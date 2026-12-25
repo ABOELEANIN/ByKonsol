@@ -169,6 +169,8 @@ Empty: nobody.
 | cst.declaration                              | SLDIU   | S    | SLDI   | SL     |
 | cst.declaration_line                         | SLDIU   | SLDI | SLDI   | SLDI   |
 | cst.declaration_line_invoice                 | SLDIU   | SLDI | SLDI   | SLDI   |
+| cst.declaration_original                     | SLDIU   |      |        |        |
+| cst.declaration_place_change                 | SLDIU   |      |        |        |
 | cst.declaration_tax                          | SLDIU   | SLDI | SLDI   | SLDI   |
 | cst.guarantee                                | SL      |      |        |        |
 | cst.guarantee_move                           | SL      |      |        |        |
@@ -178,6 +180,7 @@ Empty: nobody.
 | cst.machine_stay                             | SL      |      |        |        |
 | cst.origin_proof                             | SL      |      |        |        |
 | cst.origin_proof_line                        | SL      |      |        |        |
+| cst.place_setting                            | SLDIU   |      |        |        |
 | cst.qiz_entry                                | SL      |      |        |        |
 | cst.qiz_facility                             | SL      |      |        |        |
 | cst.qiz_period                               | SL      |      |        |        |

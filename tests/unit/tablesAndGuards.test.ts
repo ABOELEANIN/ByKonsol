@@ -261,26 +261,23 @@ describe('customs', () => {
 
   it('a declaration keeps only digits in its ACID, and capitals in its codes', async () => {
     let dec = { decl_type: 'ICD', lines: [] } as unknown as Dec
-    const find = vi.fn()
     const m = {
       home: { acid: [{ id: 'a', acid_no: '123', shipment_ref: null }] },
       shipOpts: [{ value: 's1', label: 'IM-1' }],
-      ports: { find, options: [{ value: 'EGALY', label: 'Alexandria' }] },
     }
     const props = () => ({ m, dec, change: (to: (d: Dec) => Dec) => void (dec = to(dec)) })
     const p = await draw(DeclarationHead, props())
     const fields = {
       ...{ 'ACID NO': '12-34 x5', 'DECLARATION NO': '77', REGIME: 'QIZ', STATUS: 'LODGED', SHIPMENT: 's1' },
-      ...{ 'CUSTOMS OFFICE': 'egaly Alexandria', CURRENCY: 'egp', 'EXCHANGE RATE': '50', CHANNEL: 'GREEN' },
+      ...{ CURRENCY: 'egp', 'EXCHANGE RATE': '50', CHANNEL: 'GREEN' },
       ...{ LODGED: '2026-12-01', RELEASED: '2026-12-02', REMARK: 'none' },
     }
     for (const [heading, value] of Object.entries(fields)) await p.fill(heading, value)
     expect(dec).toMatchObject({
       ...{ acid_no: '12345', acid_id: null, declaration_no: '77', regime: 'QIZ', status: 'LODGED', shipment_id: 's1' },
-      ...{ customs_office: 'EGALY', currency: 'EGP', fx_rate: '50', channel: 'GREEN', remark: 'none' },
+      ...{ currency: 'EGP', fx_rate: '50', channel: 'GREEN', remark: 'none' },
       ...{ lodged_at: '2026-12-01', released_at: '2026-12-02' },
     })
-    expect(find).toHaveBeenCalledWith('egaly Alexandria')
     await p.fill('TYPE', 'ECD')
     await p.show(props())
     await p.fill('UCR NO', 'ab1')

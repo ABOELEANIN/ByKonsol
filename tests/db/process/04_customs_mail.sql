@@ -1,5 +1,8 @@
 -- Customs (invoice, ICD import declaration, ECD export declaration) and e-mails that the app sends for a shipment.
 insert into public.modules (code, name, direction, scope, family) values ('CST', 'Customs', 'INBOUND', 'FOREIGN', 'COMPLIANCE');
+-- a customs office inland, and two ports
+insert into md.unl (tenant_id, row_key, unl_code, unl_name, cnt_code, cnt_name, active, seaport, airport, customs_office, import_filing, export_filing, loading, discharge, transport_modes, customs_office_type)
+select t.id('BYK'), c, c, n, 'EG', 'Egypt', true, s, not s, true, true, true, true, true, m, 'Port' from (values ('EGALY', 'Alexandria', true, 'Sea, Road'), ('EGCAI', 'Cairo', false, 'Air, Road'), ('EGSOK', 'Sokhna Port', true, 'Sea, Road')) v (c, n, s, m) on conflict (unl_code) do nothing;
 set role authenticated;
 select t.as_person('manager');
 select t.refused('customs', 'nothing while the module is off', 'select public.fn_cst_declaration_save(''{}'')', 'switched off');
@@ -23,7 +26,7 @@ create function pg_temp.icd(extra jsonb) returns jsonb language sql as $$
   select public.fn_cst_declaration_save(jsonb_build_object('decl_type', 'ICD', 'currency', 'USD', 'fx_rate', 50, 'lines', jsonb_build_array(jsonb_build_object(
     'hs_code', '110100', 'description', 'Flour', 'quantity', 1000, 'uom', 'KG', 'customs_value', 20000,
     'invoice_links', jsonb_build_array(jsonb_build_object('invoice_line_id', t.id('invoice_line'), 'quantity', 1000, 'value', 400))))) || extra) $$;
-create temp table decl as select pg_temp.icd('{"acid_no": "1234567890123456789", "status": "LODGED"}') as j;
+create temp table decl as select pg_temp.icd('{"acid_no": "1234567890123456789", "status": "LODGED", "customs_office": "EGCAI", "discharge_place": "EGALY"}') as j;
 select t.keep('icd', (j->>'id')::uuid) from decl;
 select t.ok('customs', 'the import declaration is saved with its ACID and the invoice line', (select j->>'acid_no' = '1234567890123456789' and j->'lines'->0->'invoice_links'->0->>'invoice_no' = 'INV-1' from decl));
 select t.ok('customs', 'VAT is 14% of value plus duty', (select v.amount = round((20000 + d.amount) * 0.14, 2) from cst.declaration_tax v join cst.declaration_tax d on d.line_id = v.line_id and d.tax_type = 'DUTY'

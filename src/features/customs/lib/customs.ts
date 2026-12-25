@@ -95,6 +95,18 @@ export type ILine = {
 // cst.declaration_tax
 export type Tax = { tax_type: string; base?: Num; rate_pct?: Num; amount?: Num; is_estimate?: boolean }
 
+/** What a declaration still needs before it goes to customs (cst.fn_places_missing) */
+export type Missing = 'POF' | 'POF_SAME' | 'POL' | 'POD' | 'ORIGINAL'
+type Original = { id: string; declaration_no: string | null; filing: string | null; discharge: string | null }
+export type PlaceChange = {
+  place: 'POF' | 'POL' | 'POD'
+  old: string | null
+  new: string | null
+  reason: string | null
+  at: string
+  by: string | null
+}
+
 // cst.declaration + its lines (public.fn_cst_declaration_get)
 export type Dec = {
   id?: string
@@ -107,7 +119,22 @@ export type Dec = {
   decl_type?: string | null
   declaration_no?: string | null
   ucr_no?: string | null
+  /** POF, the port of filing */
   customs_office?: string | null
+  /** POL, the port of loading */
+  loading_place?: string | null
+  /** POD, the port of discharge */
+  discharge_place?: string | null
+  filing_confirmed_at?: string | null
+  /** What the form says about a filing office that is also the port of the goods */
+  filing_confirmed?: boolean
+  place_reason?: string
+  missing?: Missing[]
+  originals?: Original[]
+  original_ids?: string[]
+  place_changes?: PlaceChange[]
+  /** The places when the form was opened */
+  before?: Pick<Dec, 'customs_office' | 'loading_place' | 'discharge_place' | 'status'>
   broker_org_uid?: string | null
   currency?: string
   fx_rate?: Num
@@ -172,6 +199,12 @@ export type Home = {
     acid_no: string | null
     acid_status: string | null
     customs_office: string | null
+    loading_place: string | null
+    discharge_place: string | null
+    filing_name: string | null
+    loading_name: string | null
+    discharge_name: string | null
+    missing?: Missing[]
     currency: string
     channel: string | null
     status: string

@@ -4,8 +4,9 @@ import { CHANNELS, D_STATUS, dt, REGIMES, TYPES } from '../../lib/customs'
 import type { Dec } from '../../lib/customs'
 import { isExport, withType } from '../../lib/declaration'
 import type { Customs } from '../../hooks/useCustoms'
+import { Places } from './Places'
 
-type Part = { m: Customs; dec: Dec; set: (part: Partial<Dec>) => void }
+export type Part = { m: Customs; dec: Dec; set: (part: Partial<Dec>) => void }
 /** The number that ties the declaration to its shipment: UCR for an export, ACID for an import */
 const Ucr = ({ dec, set }: Part) => (
   <Field label="UCR NO">
@@ -30,26 +31,6 @@ const Acid = ({ m, dec, set }: Part) => (
     <datalist id="byk-cst-acid">
       {(m.home?.acid || []).map(a => (
         <option key={a.id} value={a.acid_no}>{`${a.acid_no} · ${a.shipment_ref || ''}`}</option>
-      ))}
-    </datalist>
-  </Field>
-)
-const Office = ({ m, dec, set }: Part) => (
-  <Field label="CUSTOMS OFFICE">
-    <Input
-      list="byk-cst-ports"
-      value={dec.customs_office || ''}
-      placeholder="EGALY"
-      onChange={e => {
-        set({ customs_office: e.target.value.toUpperCase().split(' ')[0] })
-        m.ports.find(e.target.value)
-      }}
-    />
-    <datalist id="byk-cst-ports">
-      {m.ports.options.map(p => (
-        <option key={p.value} value={p.value}>
-          {p.label}
-        </option>
       ))}
     </datalist>
   </Field>
@@ -95,7 +76,6 @@ export function DeclarationHead({ m, dec, change }: { m: Customs; dec: Dec; chan
             options={m.shipOpts}
           />
         </Field>
-        <Office {...part} />
         <Field label="CURRENCY">
           <Input value={v.currency} maxLength={3} onChange={e => set({ currency: e.target.value.toUpperCase() })} />
         </Field>
@@ -112,6 +92,7 @@ export function DeclarationHead({ m, dec, change }: { m: Customs; dec: Dec; chan
           <Input type="date" value={dt(dec.released_at)} onChange={e => set({ released_at: e.target.value })} />
         </Field>
       </div>
+      <Places {...part} />
       <Field label="REMARK">
         <Input value={v.remark} onChange={e => set({ remark: e.target.value })} />
       </Field>

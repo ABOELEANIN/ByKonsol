@@ -2,7 +2,7 @@
 import { createClient } from '@/infra/supabase/client'
 import PortPicker from '@/shared/ui/PortPicker'
 import { saveJourney } from '../../data/shipments'
-import { formOf, MODES, modeOf, toSave, type Journey, type JourneyForm } from '../../lib/journey'
+import { formOf, MODES, modeOf, toSave, viaList, type Journey, type JourneyForm } from '../../lib/journey'
 import { EditCard } from './EditCard'
 import { box, Field, grid, Moment, Shown } from './fields'
 
@@ -30,12 +30,36 @@ function JourneyView({ j }: { j: Journey }) {
       <Field shown label="PORT OF DISCHARGE">
         <Shown value={j.to || ''} />
       </Field>
+      {j.via && (
+        <Field shown label="PORTS IN BETWEEN">
+          <Shown value={viaList(j.via).join(' · ')} />
+        </Field>
+      )}
       {DATE_BOXES.map(([k, label]) => (
         <Field shown key={k} label={label}>
           <Moment at={j[k]} />
         </Field>
       ))}
     </div>
+  )
+}
+
+/** The ports where the goods change ship, in the order of the journey */
+function ViaBoxes({ via, set }: { via: string; set: (via: string) => void }) {
+  const ports = viaList(via)
+  return (
+    <>
+      {ports.map((code, i) => (
+        <Field key={`${i}-${code}`} label={`PORT IN BETWEEN ${i + 1}`}>
+          <PortPicker value={code} onChange={v => set(ports.map((p, x) => (x === i ? v : p)).join(','))} />
+        </Field>
+      ))}
+      {ports.length < 8 && (
+        <Field key={`next-${ports.length}`} label="ADD A PORT IN BETWEEN">
+          <PortPicker value="" onChange={v => set([...ports, v].join(','))} />
+        </Field>
+      )}
+    </>
   )
 }
 
@@ -64,6 +88,7 @@ function JourneyBoxes({ f, set }: { f: JourneyForm; set: (k: keyof JourneyForm, 
       <Field label="PORT OF DISCHARGE">
         <PortPicker value={f.to} onChange={v => set('to', v)} />
       </Field>
+      <ViaBoxes via={f.via} set={v => set('via', v)} />
       {DATE_BOXES.map(([k, label]) => (
         <Field key={k} label={label}>
           <input type="datetime-local" style={box} value={f[k]} onChange={e => set(k, e.target.value)} />
