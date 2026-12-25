@@ -209,7 +209,7 @@ export const GROUPS: Group[] = [
     items: byHref(navItems, '/customs/ida', '/customs/ica'),
   },
   { key: 'trade', label: 'TRADE QUALIFICATION', color: '#0891B2', items: byHref(navItems, '/customs/origin') },
-  { key: 'landed', label: 'LANDED COST MANAGEMENT', color: '#0D9488', items: byHref(navItems, '/customs/landed-cost') },
+  { key: 'landed', label: 'LANDED COST MANAGEMENT', color: '#10B981', items: byHref(navItems, '/customs/landed-cost') },
   { key: 'reports', label: 'REPORTS', color: '#22C55E', items: reportItems },
   {
     key: 'data',
