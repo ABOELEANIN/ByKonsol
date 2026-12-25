@@ -29,10 +29,10 @@ file 29990101000001_same_version <<< "select 1;"
 bad=0
 sql() { psql -X -q -At -v ON_ERROR_STOP=1 -d "$COPY" -c "$1"; }
 check() { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1: expected '$3', got '$2'"; bad=1; fi; }
-# run <what it shows> <pass|stop> <text expected in the log> <files> [thread] [owner_yes]
+# run <what it shows> <pass|stop> <text expected in the log> <files> [thread]
 run() {
   local out result=pass
-  out=$(DB_URL="dbname=$COPY" FILES="$4" THREAD="${5-me}" OWNER_YES="${6-}" node "$WORK/scripts/db/apply-live.mjs" 2>&1) || result=stop
+  out=$(DB_URL="dbname=$COPY" FILES="$4" THREAD="${5-me}" node "$WORK/scripts/db/apply-live.mjs" 2>&1) || result=stop
   check "$1" "$result" "$2"
   grep -qF -- "$3" <<< "$out" || { echo "FAIL $1: the log does not say '$3': $out"; bad=1; }
   if grep -q 'secret-row' <<< "$out"; then echo "FAIL $1: the log shows data"; bad=1; fi
@@ -58,8 +58,7 @@ run 'a file cannot run a command' stop 'was not applied' 29990101000006_shell
 check 'and did not' "$([ -e "$WORK/escaped" ] && echo ran || echo no)" no
 
 run 'rewriting data needs a backup' stop 'no fresh backup' 29990101000003_rewrite
-run 'deleting data needs the owner' stop "owner's message" 29990101000004_delete
-run 'deleting data needs a backup too' stop 'no fresh backup' 29990101000004_delete me cmsg_1
+run 'deleting data needs a backup too' stop 'no fresh backup' 29990101000004_delete
 sql "insert into ops.deploy_backup (thread, started_at, finished_at, ok) values ('me', now(), now(), true)"
 # a version of the far future can make every backup look old
 sql "update supabase_migrations.schema_migrations set version = '2020' || substr(version, 5)"
@@ -67,7 +66,7 @@ run 'with a backup it goes live' pass '29990101000003_rewrite is live' 299901010
 sql "update supabase_migrations.schema_migrations set version = '2020' || substr(version, 5) where version > '2999'"
 run 'a function that deletes later is an addition' pass '29990101000007_function: adds only' '29990101000003_rewrite 29990101000007_function'
 sql "update supabase_migrations.schema_migrations set version = '2020' || substr(version, 5) where version > '2999'"
-run 'with the owner and a backup data is deleted' pass '29990101000004_delete is live' 29990101000004_delete me cmsg_1
+run 'with a backup data is deleted' pass '29990101000004_delete is live' 29990101000004_delete
 check 'and it is gone' "$(sql 'select count(*) from ops.apply_test')" 0
 out=$(DB_URL='postgresql://me:secret-word@localhost:1/x' FILES=29990101000001_add THREAD=me node "$WORK/scripts/db/apply-live.mjs" 2>&1) || true
 check 'a wrong address is not shown' "$out" '::error::Reading the list of live migrations failed (no connection)'
@@ -80,14 +79,14 @@ echo "update ops.apply_test2 set note = 'b' returning note" > "$WORK/rewrite.sql
 echo "select 1; commit; delete from ops.apply_test2" > "$WORK/commits.sql"
 sql "create table ops.apply_test2 as select 1 as id, 'a'::text as note"
 check 'live without a thread is read only' "$(send live "$WORK/delete.sql" | jq -r .body.read_only)" true
-refuses 'live: deleting needs the owner' "owner's message" live "$WORK/delete.sql" --thread me
 refuses 'live: no commit inside' 'begin, commit or rollback' live "$WORK/commits.sql" --thread me
 refuses 'live: a migration goes through the workflow' 'db-change workflow' live "$WORK/supabase/migrations/29990101000001_add.sql" --migration
 refuses 'only test and live are known' 'test or live' other "$WORK/delete.sql"
-changes() { sql "$(send live "$WORK/$1.sql" --thread "$2" --owner-yes cmsg_1 | jq -r .body.query)" 2>&1 || true; }
+changes() { sql "$(send live "$WORK/$1.sql" --thread "$2" | jq -r .body.query)" 2>&1 || true; }
 check 'live: not without the lane' "$(changes rewrite you | grep -c ERROR)/$(sql 'select note from ops.apply_test2')" 1/a
 check 'live: with lane and backup it changes' "$(changes rewrite me | tail -1)" b
-sql "delete from ops.deploy_backup" > /dev/null
+check 'live: with lane and backup it deletes' "$(changes delete me | grep -c ERROR)/$(sql 'select count(*) from ops.apply_test2')" 0/0
+sql "insert into ops.apply_test2 values (1, 'b'); delete from ops.deploy_backup" > /dev/null
 check 'live: deleting needs a backup' "$(changes delete me | grep -c 'no fresh backup')/$(sql 'select count(*) from ops.apply_test2')" 1/1
 check 'test: anything goes' "$(send test "$WORK/delete.sql" | jq -r '.body.query')" "$(cat "$WORK/delete.sql")"
 sql "$(send test "$WORK/supabase/migrations/29990101000007_function.sql" --migration | jq -r .body.query | sed 's/create function/create or replace function/')" > /dev/null

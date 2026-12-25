@@ -71,13 +71,13 @@ The `db-change` workflow in the backup repository applies merged migrations. Nob
    and without `begin` or `commit`. Its pull request is green, the change worked on `ByKONSOL-test`,
    and that run is recorded with `ops.fn_test_record`; `fn_lane_take` wants the same name in its text.
 2. `npm run db:check -- <file>` says what it does to data. `adds only`: take `DB` without a backup.
-   `rewrites data`: take it with a backup. `deletes data`: with a backup and the owner's yes for exactly that.
+   `rewrites data` or `deletes data`: take it with a backup.
 3. When the lane is `yours`, merge the pull request and start the workflow at once. Several files go in one run, in order, separated
-   by spaces. `thread` is written exactly as in `fn_lane_take`; leave `owner_yes` out unless a file deletes data.
+   by spaces. `thread` is written exactly as in `fn_lane_take`.
 
    ```bash
    gh api -X POST repos/ABOELEANIN/ByKonsol_BackUp/actions/workflows/db-change.yml/dispatches -f ref=main \
-     -f 'inputs[files]=<file> <file>' -f 'inputs[thread]=<thread>' -f 'inputs[owner_yes]=<owner message id>'
+     -f 'inputs[files]=<file> <file>' -f 'inputs[thread]=<thread>'
    gh api 'repos/ABOELEANIN/ByKonsol_BackUp/actions/workflows/db-change.yml/runs?per_page=1' --jq '.workflow_runs[0] | [.id, .status, .conclusion]'
    ```
 
@@ -86,7 +86,7 @@ The `db-change` workflow in the backup repository applies merged migrations. Nob
    the log is public. The file that failed left nothing behind; files before it in the same run are live. Release the lane, correct
    the file in a new pull request and start again; files that are already live are skipped.
 
-The workflow stops by itself when a file is not on `main`, the thread does not hold the lane, or the backup or the owner's yes is
+The workflow stops by itself when a file is not on `main`, the thread does not hold the lane, or the backup is
 missing. It recognises deleting by the words in the file, so a function that deletes when the file calls it is yours to notice.
 
 ## Other SQL
@@ -98,12 +98,12 @@ the live database for what cannot be a migration, such as rows that may not be p
 npm run db:sql -- test <file.sql>                       # anything, also deleting: the test database holds invented data only
 npm run db:sql -- test <migration.sql> --migration      # and records it under its own version
 npm run db:sql -- live <file.sql>                       # reading only
-npm run db:sql -- live <file.sql> --thread <thread> --owner-yes <owner message id>   # changing
+npm run db:sql -- live <file.sql> --thread <thread>     # changing
 ```
 
-A change of live data needs the `DB` lane, a fresh backup when it rewrites or deletes, and `--owner-yes` only when it deletes, with
-the owner's yes for exactly that. The script checks the lane and the backup in the same transaction as the change. Like the workflow,
-it goes by the words in the SQL. Do not call the API around the script. Migrations for the live database go through the workflow above.
+A change of live data needs the `DB` lane, and a fresh backup when it rewrites or deletes. Nobody is asked first, so look at the rows
+with a `select` before you delete them, and keep to what the task asks for. The script checks the lane and the backup in the same transaction as the
+change. Like the workflow, it goes by the words in the SQL. Do not call the API around the script. Migrations for the live database go through the workflow above.
 
 The key is a Supabase access token for these two projects, kept as a network secret for `api.supabase.com` in the cloud
 environment. No session can read it. The owner stops all of this by deleting the token.
