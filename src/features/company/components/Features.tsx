@@ -324,13 +324,23 @@ function wrapRow(r: HTMLElement) {
   r.style.flexWrap = 'wrap'
   r.style.rowGap = '4px'
 }
+/** Hides the badge of a module that is off for the person, and gives it back as it was when the module is on again. */
+function hideBadge(badge: HTMLElement, hide: boolean) {
+  if (hide === (badge.dataset.bykShown !== undefined)) return
+  if (hide) {
+    badge.dataset.bykShown = badge.style.display
+    badge.style.display = 'none'
+  } else {
+    badge.style.display = badge.dataset.bykShown || ''
+    delete badge.dataset.bykShown
+  }
+}
 /** Draws one badge row again, with the modules that are on. */
 function splitRow(r: HTMLElement, on: Module[], off: string[]) {
   r.querySelectorAll(':scope > [data-byk-mb]').forEach(n => n.remove())
   const first = Array.from(r.children).find(c => (c.textContent || '').trim() === 'FOU') as HTMLElement
   wrapRow(r)
-  for (const c of Array.from(r.children) as HTMLElement[])
-    c.style.display = off.includes((c.textContent || '').trim()) ? 'none' : ''
+  for (const c of Array.from(r.children) as HTMLElement[]) hideBadge(c, off.includes((c.textContent || '').trim()))
   // In Settings (inside .byk-set2) the badges sit on the right like the other values; in the side menu they stay left.
   const right = !!r.closest('.byk-set2') || ['flex-end', 'end', 'right'].includes(getComputedStyle(r).justifyContent)
   const titles = [badgeTitle('LOGISTICS MODULES'), badgeTitle('COMPLIANCE MODULES')]
