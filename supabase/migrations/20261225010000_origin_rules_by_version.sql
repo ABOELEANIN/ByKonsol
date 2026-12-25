@@ -124,23 +124,26 @@ begin
     select 'V' || (count(distinct r.rule_set) + 1) into n.rule_set from goods_services.origin_rule r where r.scheme_code = n.scheme_code;
     while exists (select 1 from goods_services.origin_rule r where r.scheme_code = n.scheme_code and r.rule_set = n.rule_set) loop n.rule_set := n.rule_set || 'X'; end loop;
   end if;
-  if not v_copy then
-    delete from goods_services.origin_rule r where r.scheme_code = o.scheme_code and r.rule_code = o.rule_code and r.hs_prefix = o.hs_prefix and r.effective_from = o.effective_from;
+  if v_copy then
+    insert into goods_services.origin_rule select n.*;
+  else
+    update goods_services.origin_rule r set rule_code = n.rule_code, hs_prefix = n.hs_prefix, pct = n.pct, protocol_version = n.protocol_version, rule_set = n.rule_set, effective_from = n.effective_from,
+      effective_to = n.effective_to, requirement = n.requirement, excludes = n.excludes, condition = n.condition, source = n.source, provisional = n.provisional
+    where r.scheme_code = o.scheme_code and r.rule_code = o.rule_code and r.hs_prefix = o.hs_prefix and r.effective_from = o.effective_from;
   end if;
-  insert into goods_services.origin_rule select n.*;
 end $$;
 comment on function public.fn_coo_rule_save(jsonb) is 'Changes an origin rule of an agreement, or adds a new one beside it. A saved origin check keeps the rule it was made with.';
 revoke all on function public.fn_coo_rules(), public.fn_coo_rule_save(jsonb) from public, anon;
 grant execute on function public.fn_coo_rules(), public.fn_coo_rule_save(jsonb) to authenticated;
 
 -- 4. The pan-Euro-Mediterranean agreements ----------------------------------------------------------------------------------------
-create temp table pem on commit drop as select v.* from (values
+create temp table pem as select v.* from (values
   ('EU-EG-PEM', 'REVISED', 'European Commission: the revised rules hold between the EU and Egypt since 11 March 2025', false),
   ('EFTA-EG-PEM', 'ORIGINAL', 'EFTA and Swiss customs: the agreement with Egypt keeps the original rules, the change is not finished', false),
   ('TR-EG-PEM', 'REVISED', 'Turkish Ministry of Trade, 24 February 2026: revised rules since 26 February 2026, beside the original ones', false),
   ('AGADIR-PEM', 'ORIGINAL', 'Original rules between the Agadir countries; no revised version was found', true)) v (scheme, version, source, open);
 -- textile materials other than fibres and yarns: a foreign one breaks the rule of a garment and needs the tolerance
-create temp table textiles on commit drop as select array['5007', '5111', '5112', '5113', '5208', '5209', '5210', '5211', '5212', '5309', '5310', '5311', '5407', '5408', '5512', '5513', '5514', '5515', '5516',
+create temp table textiles as select array['5007', '5111', '5112', '5113', '5208', '5209', '5210', '5211', '5212', '5309', '5310', '5311', '5407', '5408', '5512', '5513', '5514', '5515', '5516',
   '5601', '5602', '5603', '5608', '5609', '57', '58', '59', '60', '61', '62', '63'] as cloth, array(select n::text from generate_series(50, 63) n) as textile;
 
 -- Türkiye: today's rules become the original ones, which go on, and the revised ones are added beside them
