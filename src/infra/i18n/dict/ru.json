@@ -6962,6 +6962,7 @@
   "QUANTITY (MAX {a} {b})": "КОЛИЧЕСТВО (МАКС {a} {b})",
   "BONDED": "ТАМОЖЕННЫЙ СКЛАД",
   "MAINLAND": "МАТЕРИКОВАЯ ЧАСТЬ",
+  "DOMESTIC": "МАТЕРИКОВАЯ ЧАСТЬ",
   "COMESA": "COMESA",
   "GAFTA": "GAFTA",
   "SALE": "ПРОДАЖА",

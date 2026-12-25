@@ -6962,6 +6962,7 @@
   "QUANTITY (MAX {a} {b})": "수량 (최대 {a} {b})",
   "BONDED": "보세",
   "MAINLAND": "본토",
+  "DOMESTIC": "본토",
   "COMESA": "COMESA",
   "GAFTA": "GAFTA",
   "SALE": "판매",

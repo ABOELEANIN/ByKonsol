@@ -6962,6 +6962,7 @@
   "QUANTITY (MAX {a} {b})": "الكمية (الحد الأقصى {a} {b})",
   "BONDED": "بالإيداع الجمركي",
   "MAINLAND": "البر الرئيسي",
+  "DOMESTIC": "البر الرئيسي",
   "COMESA": "COMESA",
   "GAFTA": "GAFTA",
   "SALE": "بيع",

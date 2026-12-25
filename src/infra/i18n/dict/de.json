@@ -6962,6 +6962,7 @@
   "QUANTITY (MAX {a} {b})": "MENGE (MAX {a} {b})",
   "BONDED": "ZOLLLAGER",
   "MAINLAND": "FESTLAND",
+  "DOMESTIC": "FESTLAND",
   "COMESA": "COMESA",
   "GAFTA": "GAFTA",
   "SALE": "VERKAUF",

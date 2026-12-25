@@ -6962,6 +6962,7 @@
   "QUANTITY (MAX {a} {b})": "MİKTAR (MAKS {a} {b})",
   "BONDED": "GÜMRÜK DEPOLU",
   "MAINLAND": "ANA KARA",
+  "DOMESTIC": "ANA KARA",
   "COMESA": "COMESA",
   "GAFTA": "GAFTA",
   "SALE": "SATIŞ",

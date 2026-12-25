@@ -6962,6 +6962,7 @@
   "QUANTITY (MAX {a} {b})": "数量（最大 {a} {b}）",
   "BONDED": "保税",
   "MAINLAND": "本土",
+  "DOMESTIC": "本土",
   "COMESA": "COMESA",
   "GAFTA": "GAFTA",
   "SALE": "销售",
