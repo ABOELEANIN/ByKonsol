@@ -22,6 +22,7 @@ describe('custody screen rules', () => {
   it('writes amounts, regimes and treatments', () => {
     expect([qty(null), qty(''), qty(0), qty('1.23456')]).toEqual(['', '', '0', '1.235'])
     expect([regimeLabel('FREE_ZONE'), regimeLabel('OTHER'), regimeLabel(null)]).toEqual(['FREE ZONE', 'OTHER', ''])
+    expect(regimeLabel('DOMESTIC')).toBe('MAINLAND')
     expect([ruleTr({ treatment: 'DEDUCT' }), ruleTr({ treatment: { DEDUCT: 1 } }), ruleTr()]).toEqual([
       'DEDUCT',
       '',

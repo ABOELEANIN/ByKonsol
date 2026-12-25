@@ -124,7 +124,7 @@ export const DEFAULT_CONTENT: LandingContent = {
         {
           id: 'm3',
           code: 'LOU · LOCAL OUTBOUND',
-          desc: 'Streamline domestic order fulfilment — from warehouse pick-and-pack to local carrier handoff and proof of delivery.',
+          desc: 'Streamline mainland order fulfilment — from warehouse pick-and-pack to local carrier handoff and proof of delivery.',
           name: 'Local Outbound',
           color: '#22C55E',
           features: [
@@ -159,7 +159,7 @@ export const DEFAULT_CONTENT: LandingContent = {
         {
           id: 'm4',
           code: 'LIN · LOCAL INBOUND',
-          desc: 'Control local supplier inflows — domestic procurement, local transport coordination, and seamless warehouse receiving.',
+          desc: 'Control local supplier inflows — mainland procurement, local transport coordination, and seamless warehouse receiving.',
           name: 'Local Inbound',
           color: '#F97316',
           features: [
