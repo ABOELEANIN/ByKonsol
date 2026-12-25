@@ -176,7 +176,7 @@ Empty: nobody.
 | cst.guarantee                                | SL      |      |        |        |
 | cst.guarantee_move                           | SL      |      |        |        |
 | cst.last_day_notice                          | SL      |      |        |        |
-| cst.loss_kind                                | SLDIXOU |      |        |        |
+| cst.loss_kind                                | SLX     |      |        |        |
 | cst.loss_treatment                           | SL      |      |        |        |
 | cst.machine_payment                          | SL      |      |        |        |
 | cst.machine_rule                             | SLX     |      |        |        |

@@ -422,7 +422,7 @@ read | cst.declaration_tax | SLDIU
 read | cst.guarantee | SL
 read | cst.guarantee_move | SL
 read | cst.last_day_notice | SL
-read | cst.loss_kind | SLDIXOU
+read | cst.loss_kind | SLX
 read | cst.loss_treatment | SL
 read | cst.machine_payment | SL
 read | cst.machine_rule | SLX
