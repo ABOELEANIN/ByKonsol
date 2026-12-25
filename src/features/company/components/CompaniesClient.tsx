@@ -1,17 +1,20 @@
 'use client'
 import { useState } from 'react'
+import dynamic from 'next/dynamic'
 import { UpgradeRequests } from '@/features/access'
-import { NewRegistrations } from '@/features/signup'
 import { Btn, C, Empty, PageHeader, Panel, useToast } from '@/shared/ui/kit'
 import type { Role } from '../lib/people'
 import CompanyDepartments from './CompanyDepartments'
 import { CompanyHead } from './CompanyHead'
 import { CompanyList } from './CompanyList'
-import { CompanyMakePortal } from './CompanyMakePortal'
-import { CompanyNew } from './CompanyNew'
 import CompanyPeople from './CompanyPeople'
 import { useCompanies } from './useCompanies'
 import { useMakePortal } from './useMakePortal'
+
+// these are read after the page is there
+const NewRegistrations = dynamic(() => import('@/features/signup').then(m => m.NewRegistrations), { ssr: false })
+const CompanyNew = dynamic(() => import('./CompanyNew').then(m => m.CompanyNew), { ssr: false })
+const CompanyMakePortal = dynamic(() => import('./CompanyMakePortal').then(m => m.CompanyMakePortal), { ssr: false })
 
 export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: string; viewerRole: Role | null }) {
   const { flash, node } = useToast()
