@@ -8871,5 +8871,8 @@
   "Changed places of customs declarations": "报关单地点变更",
   "Original imports of goods that leave again": "再次出境货物的原进口",
   "Customs places of an organization": "组织的海关地点",
-  "POL · LOADING": "POL · 装货"
+  "POL · LOADING": "POL · 装货",
+  "UN number, class and packing group are for hazardous goods only": "联合国编号、类别和包装类别仅适用于危险货物",
+  "The e-invoice code needs its type, and the type needs a code": "电子发票代码需要类型，类型也需要代码",
+  "The lowest storage temperature is above the highest": "最低储存温度高于最高储存温度"
 }

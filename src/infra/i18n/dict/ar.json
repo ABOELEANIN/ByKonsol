@@ -8871,5 +8871,8 @@
   "Changed places of customs declarations": "أماكن معدلة في البيانات الجمركية",
   "Original imports of goods that leave again": "الواردات الأصلية لبضائع تخرج مجدداً",
   "Customs places of an organization": "الأماكن الجمركية للمؤسسة",
-  "POL · LOADING": "POL · الشحن"
+  "POL · LOADING": "POL · الشحن",
+  "UN number, class and packing group are for hazardous goods only": "رقم الأمم المتحدة والفئة ومجموعة التعبئة للبضائع الخطرة فقط",
+  "The e-invoice code needs its type, and the type needs a code": "رمز الفاتورة الإلكترونية يحتاج إلى نوعه، والنوع يحتاج إلى رمز",
+  "The lowest storage temperature is above the highest": "أدنى درجة حرارة للتخزين أعلى من القصوى"
 }

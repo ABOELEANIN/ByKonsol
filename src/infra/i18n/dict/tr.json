@@ -8871,5 +8871,8 @@
   "Changed places of customs declarations": "Gümrük beyannamelerinin değişen yerleri",
   "Original imports of goods that leave again": "Yeniden çıkan malların asıl ithalatları",
   "Customs places of an organization": "Bir kuruluşun gümrük yerleri",
-  "POL · LOADING": "POL · YÜKLEME"
+  "POL · LOADING": "POL · YÜKLEME",
+  "UN number, class and packing group are for hazardous goods only": "UN numarası, sınıf ve paketleme grubu yalnızca tehlikeli mallar içindir",
+  "The e-invoice code needs its type, and the type needs a code": "E-fatura kodu türünü, tür de bir kodu gerektirir",
+  "The lowest storage temperature is above the highest": "En düşük depolama sıcaklığı en yüksekten büyük"
 }

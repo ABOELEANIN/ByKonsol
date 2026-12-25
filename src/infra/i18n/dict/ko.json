@@ -8871,5 +8871,8 @@
   "Changed places of customs declarations": "세관 신고의 변경된 장소",
   "Original imports of goods that leave again": "다시 나가는 물품의 원래 수입",
   "Customs places of an organization": "조직의 통관 장소",
-  "POL · LOADING": "POL · 선적"
+  "POL · LOADING": "POL · 선적",
+  "UN number, class and packing group are for hazardous goods only": "UN 번호, 등급 및 포장 등급은 위험물에만 사용됩니다",
+  "The e-invoice code needs its type, and the type needs a code": "전자 송장 코드에는 유형이, 유형에는 코드가 필요합니다",
+  "The lowest storage temperature is above the highest": "최저 보관 온도가 최고 보관 온도보다 높습니다"
 }

@@ -8871,5 +8871,8 @@
   "Changed places of customs declarations": "सीमा शुल्क घोषणाओं के बदले स्थान",
   "Original imports of goods that leave again": "फिर बाहर जाने वाले माल के मूल आयात",
   "Customs places of an organization": "संगठन के सीमा शुल्क स्थान",
-  "POL · LOADING": "POL · लदान"
+  "POL · LOADING": "POL · लदान",
+  "UN number, class and packing group are for hazardous goods only": "UN संख्या, वर्ग और पैकिंग समूह केवल खतरनाक माल के लिए हैं",
+  "The e-invoice code needs its type, and the type needs a code": "ई-इनवॉइस कोड को उसका प्रकार चाहिए, और प्रकार को कोड चाहिए",
+  "The lowest storage temperature is above the highest": "न्यूनतम भंडारण तापमान अधिकतम से ऊपर है"
 }

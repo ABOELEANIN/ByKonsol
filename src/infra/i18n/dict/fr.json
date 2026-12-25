@@ -8871,5 +8871,8 @@
   "Changed places of customs declarations": "Lieux modifiés des déclarations en douane",
   "Original imports of goods that leave again": "Importations d'origine de marchandises qui repartent",
   "Customs places of an organization": "Lieux de douane d'une organisation",
-  "POL · LOADING": "POL · CHARGEMENT"
+  "POL · LOADING": "POL · CHARGEMENT",
+  "UN number, class and packing group are for hazardous goods only": "Le numéro ONU, la classe et le groupe d'emballage sont réservés aux marchandises dangereuses",
+  "The e-invoice code needs its type, and the type needs a code": "Le code de facture électronique a besoin de son type, et le type d'un code",
+  "The lowest storage temperature is above the highest": "La température de stockage minimale est supérieure à la maximale"
 }
