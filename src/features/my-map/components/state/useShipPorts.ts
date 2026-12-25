@@ -1,6 +1,6 @@
 import type React from 'react'
 import { useEffect, useMemo, useState } from 'react'
-import { mapRpc } from '@/infra/cache/mapcache'
+import { mapRpc } from '@/infra/cache/mapAnswers'
 import type { Db } from '@/infra/supabase/types'
 import { type LMap, esc, leaflet } from '../../lib/map-helpers'
 import type { Ship } from '../../lib/mapLib'
