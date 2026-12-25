@@ -54,18 +54,6 @@ export async function dropDraft(admin: Admin, user: string) {
   return true
 }
 
-/** public.users: the Portal Super Admins with a real mailbox, for the "new registration" note */
-export async function superAdminMails(admin: Admin) {
-  const { data } = await admin
-    .from('users')
-    .select('email, language')
-    .eq('portal_role', 'super_admin')
-    .eq('is_active', true)
-  return (data || [])
-    .map(u => ({ email: String(u.email || ''), language: (u.language as string | null) || 'en' }))
-    .filter(u => u.email && !u.email.endsWith('@portal.bykonsol.com'))
-}
-
 /** public.fn_signup_countries: the countries of Master Data with their dial prefix, phone and tax ID formats */
 export async function formCountries(admin: Admin, lang: string) {
   const { data, error } = await admin.rpc('fn_signup_countries', { p_lang: lang })

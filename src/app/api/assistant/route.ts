@@ -6,6 +6,7 @@ import { createAdminClient } from '@/infra/supabase/admin'
 import { askAi } from '@/infra/http/aiService'
 import { refuse } from '@/infra/http/refuse'
 import { normalize, type Section } from '@/components/landing/content'
+import { CONTACT } from '@/infra/http/site'
 import { byResend, rateKey, rateOk } from '@/features/signup/server'
 import { sendRaw } from '@/features/messaging/mailServer'
 import { hasLogin, withToken } from '@/features/messaging/mailServer'
@@ -276,6 +277,6 @@ export async function POST(req: NextRequest) {
     reason,
     alert_status: verdict === 'suspicious' ? 'pending' : null,
   })
-  if (verdict === 'suspicious') await alertAdmin(admin, String(cfg.alert_email || 'ahmed@bykonsol.com'))
+  if (verdict === 'suspicious') await alertAdmin(admin, String(cfg.alert_email || CONTACT))
   return NextResponse.json({ ok: true, verdict, reply })
 }
