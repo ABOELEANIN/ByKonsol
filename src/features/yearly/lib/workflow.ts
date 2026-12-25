@@ -33,7 +33,7 @@ const stepOf = (y: Year, step: string): Step | undefined =>
   current(y)?.steps.findLast(s => s.step === step && !s.undone_why)
 
 export function workflow(y: Year, today: string): WorkStep[] {
-  const { all, open, assessed, authorised } = y.settlements
+  const { all, open, assessed, authorised, adjusted, informed } = y.settlements
   const report = current(y)
   const months = y.periods.filter(p => p.kind === 'MONTH')
   const locked = share(months.filter(p => p.locked_on).length, months.length)
@@ -67,9 +67,9 @@ export function workflow(y: Year, today: string): WorkStep[] {
     plain('Settlement allowed', share(authorised, all)),
     plain('Payment written down', share(all - open, all)),
     written('GUARANTEE_ADJUSTED'),
-    plain('Landed cost of the import lines adjusted', 'NO'),
-    plain('Report of the landed cost before and after', 'NO'),
-    plain('Finance informed', 'NO'),
+    plain('Landed cost of the import lines adjusted', share(adjusted, all)),
+    plain('Report of the landed cost before and after', share(adjusted, all)),
+    plain('Finance informed', share(informed, all)),
     ...['FINANCE_ACKNOWLEDGED', 'POSTING_CHECKED', 'CUSTOMS_CLOSED'].map(written),
     plain('Fiscal year closed', yes(y.status === 'CLOSED')),
   ]

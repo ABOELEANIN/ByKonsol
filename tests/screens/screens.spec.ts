@@ -34,6 +34,7 @@ const SCREENS: Record<string, string[]> = {
       '/customs/ida',
       '/customs/origin',
       '/customs/landed-cost',
+      '/customs/cost-adjustments',
       '/my-map',
     ],
     ...[
@@ -6032,6 +6033,92 @@ test.describe('customs with a second person', () => {
     await expect(page.getByText('Nothing was made in this year: write down the production first')).toBeVisible()
     await expect(main.locator('tr', { hasText: 'Fiscal year opened' })).toContainText('Done')
     await expect(main.locator('tr', { hasText: 'Approval by management' })).toContainText('Not done')
+  })
+
+  test('a landed cost adjustment: the cost before and after, a second person, Finance and the entry in the books', async ({
+    page,
+  }) => {
+    const main = page.getByRole('main')
+    const form = page.getByRole('dialog')
+    const field = (name: string) => form.getByLabel(new RegExp(`^${name}\\s*\\*?$`)).last()
+    const press = (name: string) => form.getByRole('button', { name, exact: true }).last().click()
+    const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10)
+    const no = `J${Date.now() % 1000000}`
+    const icd = {
+      ...{ ...PLACES, decl_type: 'ICD', regime: 'HOME_USE', declaration_no: no, acid_no: '1234567890123456789' },
+      ...{ country_code: 'EG', currency: 'EGP', fx_rate: 1, status: 'RELEASED' },
+      ...{ released_at: daysAgo(10), lodged_at: daysAgo(11) },
+      lines: [
+        { hs_code: '110100', description: 'Yarn', item_code: no, quantity: 100, uom: 'KG', customs_value: 20000 },
+      ],
+    }
+    const asPerson = (sql: string, who = 'manager') =>
+      screenSql(`select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false)
+      from public.users where username = '${who}'; ${sql}`)
+    screenSql(`insert into public.modules (code, name, direction, scope, family)
+      select 'LCM', 'Landed cost', 'INBOUND', 'FOREIGN', 'COMPLIANCE' where not exists (select 1 from public.modules where code::text = 'LCM');
+    insert into goods_services.goods_services_type (organization_uid, type_code, name_en, name_ar, kind)
+      select core.tenant_org(tenant_id), 'UNSORTED', 'Unsorted', 'Unsorted', 'RAW' from public.users where username = 'manager' on conflict do nothing;
+    insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status)
+      select core.tenant_org(tenant_id), '${no}', '${no}', 'UNSORTED', 'KG', 'DRAFT' from public.users where username = 'manager'`)
+    asPerson(`select public.fn_module_save('CST', true), public.fn_module_save('LCM', true),
+      public.fn_cmp_site_save(null, '{"site_code": "LA1", "name_en": "Adjusted store", "customs_regime": "DOMESTIC"}') is not null,
+      public.fn_cst_declaration_save('${JSON.stringify(icd)}');
+    select public.fn_cmp_icd_receive(null, (select id from cst.declaration where declaration_no = '${no}'), 'LA1') is not null;
+    select public.fn_obl_treatment_save('{"component": "DUTY", "regime": "HOME_USE", "accounting": "COST_OF_GOODS", "recovery": "NO", "basis": "Accounting policy", "valid_from": "2020-01-01"}')
+      where not exists (select 1 from cst.obligation_treatment where component = 'DUTY' and regime = 'HOME_USE')`)
+    addPerson('second_checker', 'logistics_director', 'manager')
+    await signIn(page, 'manager')
+    await page.goto('/customs/cost-adjustments')
+
+    // customs asks for 1,000 more; without a reason nothing is stored
+    await main.getByRole('button', { name: '+ NEW ADJUSTMENT' }).click()
+    await field('NUMBER OF THIS ADJUSTMENT').fill(no)
+    await field('LINE OF THE IMPORT DECLARATION').selectOption({ label: `${no} / 1 · Yarn · ${daysAgo(11)}` })
+    await field('CAUSE').selectOption({ label: 'Additional duty' })
+    await field('NUMBER OF THE PAPER').fill('AS-9')
+    await field('DUTY').fill('1000')
+    await field('REASON').fill('Another HS code')
+    await press('SAVE')
+    await expect(form).toHaveCount(0)
+    const row = main.locator('tr', { hasText: no })
+    await expect(row).toContainText('1,000.00')
+    await expect(row).toContainText('Draft')
+
+    // the person who prepared it does not approve it
+    await row.getByRole('button', { name: 'SHOW' }).click()
+    await press('REVIEWED')
+    await press('APPROVE')
+    await expect(page.getByText('Another person than the one who prepared it has to approve it')).toBeVisible()
+    asPerson(
+      `select public.fn_lca_step(jsonb_build_object('id', id, 'action', 'APPROVED')) from cst.cost_adjustment where adjustment_no = '${no}'`,
+      'second_checker',
+    )
+    await page.reload()
+    await row.getByRole('button', { name: 'SHOW' }).click()
+    await expect(form.getByText('Approved, Finance not informed yet').first()).toBeVisible()
+    const step = async (button: string, box: string, reference: string, state: string) => {
+      await press(button)
+      await field(box).fill(reference)
+      await press('SAVE')
+      await expect(form.getByText(state, { exact: true }).first()).toBeVisible()
+    }
+    await step('FINANCE INFORMED', 'NUMBER OF THE LETTER OR MESSAGE', 'M-1', 'Finance informed')
+    await step('CONFIRMED BY FINANCE', 'NUMBER OF THE LETTER OR MESSAGE', 'M-2', 'Confirmed by Finance')
+    await step(
+      'TREATMENT APPROVED BY FINANCE',
+      ...(['NUMBER OF THE LETTER OR MESSAGE', 'M-3', 'Treatment approved by Finance'] as const),
+    )
+    await step('WRITTEN IN THE BOOKS', 'NUMBER OF THE ENTRY IN THE BOOKS', `JV-${no}`, 'Written in the books')
+    await expect(form.getByRole('button', { name: 'CHANGE', exact: true })).toHaveCount(0)
+    await form.getByRole('button', { name: 'CLOSE', exact: true }).last().click()
+
+    // what counts stands in the sums, and in the report for Finance
+    await main.getByRole('button', { name: 'SUMS', exact: true }).click()
+    await expect(main.locator('tr', { hasText: no }).first()).toContainText('1,000.00')
+    const file = page.waitForEvent('download')
+    await main.getByRole('button', { name: 'EXCEL IN ENGLISH' }).click()
+    expect((await file).suggestedFilename()).toMatch(/landed-cost-adjustments.*\.xlsx$/)
   })
 
   test('customs obligations: a payment counts after a second person, and a machine is released for the local market', async ({

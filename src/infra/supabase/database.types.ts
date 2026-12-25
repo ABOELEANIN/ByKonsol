@@ -5145,6 +5145,29 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      fn_lca_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_lca_reverse: {
+        Args: {
+          p_id: string | null
+          p_note: string | null
+        }
+        Returns: string
+      }
+      fn_lca_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_lca_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
       fn_lcm_charge_reverse: {
         Args: {
           p_id: number | null

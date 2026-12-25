@@ -280,6 +280,7 @@ export const DEADLINES: Opt[] = [
   { value: 'YEAR_CLOSE', label: 'Fiscal year: books close' },
   { value: 'PERIOD_CLOSE', label: 'Period has to be closed' },
   { value: 'SETTLEMENT', label: 'Settlement with customs is due' },
+  { value: 'COST_ADJUSTMENT', label: 'Finance answers on a landed cost adjustment' },
   { value: 'SOURCE', label: 'Check the legal source' },
 ]
 export const MODULES: Opt[] = [

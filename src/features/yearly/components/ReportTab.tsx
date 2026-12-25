@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
-import { printReport } from '@/features/documents/print'
+import { ReportFiles } from '@/features/documents/print'
 import { PAPER_KINDS } from '@/features/industrial/parts'
 import { recordOf } from '@/shared/lib/answers'
-import { saveBlob } from '@/shared/lib/download'
 import { Btn, Empty, errMsg } from '@/shared/ui/kit'
 import { Waiting } from '@/shared/ui/NoAnswer'
 import { PaperList } from '@/shared/ui/PaperList'
@@ -10,7 +9,6 @@ import { ReasonButton } from '@/shared/ui/ReasonButton'
 import { Card, Hint, Value } from '@/shared/ui/register'
 import * as data from '../data/yearly'
 import type { Loaded } from '../hooks/useYearly'
-import { reportFile } from '../lib/file'
 import { REPORT_TITLE, reportParts } from '../lib/report'
 import type { Report, ReportHead, Year } from '../lib/yearly'
 import { Lines } from './Lines'
@@ -35,36 +33,18 @@ function useReport({ m, y }: At, id: string) {
   return { report: got.id === id ? got.report : undefined, why: got.why, again: () => setTurn(t => t + 1) }
 }
 
-function Files({ m, y, report }: At & { report: Report }) {
-  const parts = reportParts(report, y)
-  const print = (language: 'ar' | 'en') => void printReport({ title: REPORT_TITLE, parts, language }, m.flash)
-  const file = async (language: 'ar' | 'en') =>
-    saveBlob(await reportFile(REPORT_TITLE, parts, language), `customs-${y.code}-v${report.version}-${language}.xlsx`)
-  return (
-    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-      <Btn small onClick={() => print('ar')}>
-        PDF IN ARABIC
-      </Btn>
-      <Btn small onClick={() => print('en')}>
-        PDF IN ENGLISH
-      </Btn>
-      <Btn small variant="ghost" onClick={() => void file('ar')}>
-        EXCEL IN ARABIC
-      </Btn>
-      <Btn small variant="ghost" onClick={() => void file('en')}>
-        EXCEL IN ENGLISH
-      </Btn>
-    </div>
-  )
-}
-
 function Version({ m, y, head }: At & { head: ReportHead }) {
   const r = useReport({ m, y }, head.id)
   if (!r.report) return <Waiting why={r.why} again={r.again} />
   return (
     <>
       <div style={{ padding: '0 16px 12px' }}>
-        <Files m={m} y={y} report={r.report} />
+        <ReportFiles
+          title={REPORT_TITLE}
+          parts={reportParts(r.report, y)}
+          file={`customs-${y.code}-v${r.report.version}`}
+          flash={m.flash}
+        />
       </div>
       {r.report.lines.length ? <Lines lines={r.report.lines} /> : <Empty>No production in these days.</Empty>}
       <div style={{ padding: 16 }}>

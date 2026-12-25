@@ -97,6 +97,7 @@ const PAGE_MODULES: Record<string, string[]> = {
   '/customs/yearly': ['ICA', 'CST'],
   '/customs/origin': ['COO', 'QIZ'],
   '/customs/landed-cost': ['LCM'],
+  '/customs/cost-adjustments': ['LCM'],
 }
 /** Side menu: false when every module of the page is off for the person. */
 export function moduleAllows(href: string, off: string[]): boolean {

@@ -11,7 +11,7 @@ const { client, saved, printed } = vi.hoisted(() => ({
 }))
 vi.mock('@/infra/supabase/client', () => ({ createClient: () => client.db }))
 vi.mock('@/shared/lib/download', () => ({ saveBlob: saved }))
-vi.mock('@/features/documents/print', async real => ({ ...(await real<object>()), printReport: printed }))
+vi.mock('@/features/documents/lib/printReport', async real => ({ ...(await real<object>()), printReport: printed }))
 import ExcelJS from 'exceljs'
 import { YearlyClient } from '@/features/yearly'
 import { newYear } from '@/features/yearly/lib/forms'
@@ -50,7 +50,7 @@ const YEAR: Year = {
     { id: 2, what: 'YEAR_REOPENED', kind: null, starts_on: null, note: 'late lot', day: '2026-01-05', by: null },
   ],
   reports: [],
-  settlements: { all: 0, open: 0, authorised: 0, assessed: 0 },
+  settlements: { all: 0, open: 0, authorised: 0, assessed: 0, adjusted: 0, informed: 0 },
 }
 const HEAD: ReportHead = {
   ...{ id: 'r2', version: 2, status: 'CURRENT', note: 'a lot was missing', day: '2026-01-10', mine: false, by: 'Mona' },
@@ -230,9 +230,9 @@ describe('yearly reconciliation', () => {
     expect(done({})).toEqual(['1', '2', '3?', '6'])
     // a step that was taken back does not count
     expect(done({ reports: [HEAD] })).toEqual(['1', '2', '3?', '4', '5', '6', '7'])
-    const settlements = { all: 2, open: 1, authorised: 2, assessed: 2 }
+    const settlements = { all: 2, open: 1, authorised: 2, assessed: 2, adjusted: 1, informed: 0 }
     expect(done({ status: 'CLOSED', settlements })).toEqual([
-      ...['1', '2', '3?', '6', '20', '21', '22', '23', '24', '25?', '33'],
+      ...['1', '2', '3?', '6', '20', '21', '22', '23', '24', '25?', '27?', '28?', '33'],
     ])
   })
 
