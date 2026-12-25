@@ -7,15 +7,16 @@ import { unlocodeSearch } from '@/shared/data/reference'
 import { rowsOf, unread } from '@/shared/lib/answers'
 import { Input } from '@/shared/ui/kit'
 
-type Port = {
+export type Port = {
   code: string
   name: string
   country: string
   country_name: string
-  seaport: boolean
-  airport: boolean
-  dryport: boolean
+  /** What stands behind the name: sea, air, dry, or what the list of a page says about the place */
+  kind: string
 }
+/** Looks for places: the words that were typed, and how many rows at most */
+export type PortSearch = (q: string, limit: number) => Promise<{ list: Port[]; why: string }>
 
 const box: React.CSSProperties = {
   background: 'var(--byk-bg)',
@@ -29,12 +30,19 @@ const box: React.CSSProperties = {
   width: '100%',
   boxSizing: 'border-box',
 }
-const kindOf = (p: Port) => [p.seaport && 'SEA', p.airport && 'AIR', p.dryport && 'DRY'].filter(Boolean).join(' · ')
+type Found = Omit<Port, 'kind'> & { seaport: boolean; airport: boolean; dryport: boolean }
+const kindOf = (p: Found) => [p.seaport && 'SEA', p.airport && 'AIR', p.dryport && 'DRY'].filter(Boolean).join(' · ')
+
+/** Every place of UN/LOCODE */
+const everyPlace: PortSearch = async (q, limit) => {
+  const answer = await unlocodeSearch(createClient(), { p_q: q, p_limit: limit })
+  return { list: rowsOf<Found>(answer.data).map(p => ({ ...p, kind: kindOf(p) })), why: unread(answer) }
+}
 
 const titleOf = (p: Port) => `${p.code} · ${p.name} (${p.country_name || p.country})`
 
 type FoundProps = { list: Port[]; busy: boolean; none: string; value: string; onPick: (p: Port) => void }
-function Found({ list, busy, none, value, onPick }: FoundProps) {
+function FoundList({ list, busy, none, value, onPick }: FoundProps) {
   return (
     <div
       role="listbox"
@@ -84,7 +92,7 @@ function Found({ list, busy, none, value, onPick }: FoundProps) {
           <span style={{ flex: 1, fontSize: 14 }}>
             {p.name} <span style={{ color: 'var(--byk-dim)', fontSize: 12 }}>{p.country_name || p.country}</span>
           </span>
-          <span style={{ fontSize: 11, color: 'var(--byk-dim)' }}>{kindOf(p)}</span>
+          <span style={{ fontSize: 11, color: 'var(--byk-dim)' }}>{p.kind}</span>
         </button>
       ))}
     </div>
@@ -95,12 +103,15 @@ export default function PortPicker({
   value,
   onChange,
   placeholder,
+  search = everyPlace,
 }: {
   value: string
   onChange: (code: string) => void
   placeholder?: string
+  /** Another list of places, which also answers before anything is typed. It has to stay the same function. */
+  search?: PortSearch
 }) {
-  const supabase = useRef(createClient()).current
+  const least = search === everyPlace ? 2 : 0
   const [q, setQ] = useState('')
   const [label, setLabel] = useState('')
   const [list, setList] = useState<Port[]>([])
@@ -117,28 +128,28 @@ export default function PortPicker({
       setLabel('')
       return
     }
-    unlocodeSearch(supabase, { p_q: value, p_limit: 1 }).then(({ data }) => {
-      const p = ((data || []) as Port[]).find(x => x.code === value)
+    search(value, 5).then(({ list: rows }) => {
+      const p = rows.find(x => x.code === value)
       if (!off) setLabel(p ? titleOf(p) : value)
     })
     return () => {
       off = true
     }
-  }, [value, supabase])
+  }, [value, search])
 
   useEffect(() => {
     const t = q.trim()
-    if (t.length < 2) {
+    if (!open || t.length < least) {
       setList([])
       return
     }
     let off = false
     setBusy(true)
     const h = setTimeout(async () => {
-      const answer = await unlocodeSearch(supabase, { p_q: t, p_limit: 20 })
+      const { list: rows, why } = await search(t, 20)
       if (!off) {
-        setNone(unread(answer) || 'No matching port in UN/LOCODE')
-        setList(rowsOf<Port>(answer.data))
+        setNone(why || 'No matching port in UN/LOCODE')
+        setList(rows)
         setBusy(false)
       }
     }, 250)
@@ -146,7 +157,7 @@ export default function PortPicker({
       off = true
       clearTimeout(h)
     }
-  }, [q, supabase])
+  }, [q, open, least, search])
 
   useEffect(() => {
     const close = (e: MouseEvent) => {
@@ -208,7 +219,9 @@ export default function PortPicker({
           }}
         />
       )}
-      {open && q.trim().length >= 2 && <Found list={list} busy={busy} none={none} value={value} onPick={pick} />}
+      {open && q.trim().length >= least && (
+        <FoundList list={list} busy={busy} none={none} value={value} onPick={pick} />
+      )}
     </div>
   )
 }

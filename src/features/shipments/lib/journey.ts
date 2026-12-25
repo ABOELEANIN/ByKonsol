@@ -6,6 +6,8 @@ export type Journey = {
   voyage: string | null
   from: string | null
   to: string | null
+  /** The ports in between, with a comma between them */
+  via: string | null
   etd: string | null
   atd: string | null
   eta: string | null
@@ -40,12 +42,16 @@ export function formOf(j: Journey | null): JourneyForm {
     voyage: text('voyage'),
     from: text('from'),
     to: text('to'),
+    via: text('via'),
     etd: time('etd'),
     atd: time('atd'),
     eta: time('eta'),
     ata: time('ata'),
   }
 }
+
+/** The ports in between as a list, and back */
+export const viaList = (via: string | null) => (via || '').split(',').filter(Boolean)
 
 /** What goes to the database: the boxes with their moments in world time. */
 export function toSave(f: JourneyForm): JourneyForm {

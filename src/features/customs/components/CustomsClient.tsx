@@ -3,12 +3,14 @@
 import { useState } from 'react'
 import { useToast, Panel, C, mono, PageHeader, Btn } from '@/shared/ui/kit'
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
-import { useCustoms } from '../hooks/useCustoms'
+import { useCustoms, type Customs } from '../hooks/useCustoms'
 import { DeclarationList, InvoiceList } from './CustomsLists'
 import { DeclarationDrawer } from './declaration/DeclarationDrawer'
 import InvoiceDrawer from './InvoiceDrawer'
+import { ByPlace } from './places/ByPlace'
+import { PlacesTab } from './places/PlacesTab'
 
-function TabButton({ on, label, n, onClick }: { on: boolean; label: string; n: number; onClick: () => void }) {
+function TabButton({ on, label, n, onClick }: { on: boolean; label: string; n?: number; onClick: () => void }) {
   return (
     <button
       onClick={() => onClick()}
@@ -24,15 +26,29 @@ function TabButton({ on, label, n, onClick }: { on: boolean; label: string; n: n
         cursor: 'pointer',
       }}
     >
-      {label} ({n})
+      {label} {n === undefined ? '' : `(${n})`}
     </button>
+  )
+}
+
+type Tab = 'DEC' | 'INV' | 'PLACES' | 'BY'
+
+/** What can be started on this tab */
+function Start({ tab, m }: { tab: Tab; m: Customs }) {
+  if (tab === 'INV') return <Btn onClick={() => m.startInvoice()}>+ NEW INVOICE</Btn>
+  if (tab !== 'DEC') return null
+  return (
+    <div style={{ display: 'flex', gap: 8 }}>
+      <Btn onClick={() => m.startDeclaration('ICD')}>+ NEW ICD</Btn>
+      <Btn onClick={() => m.startDeclaration('ECD')}>+ NEW ECD</Btn>
+    </div>
   )
 }
 
 export default function CustomsClient({ companyName }: { companyName: string }) {
   const { flash, node } = useToast()
   const m = useCustoms(flash)
-  const [tab, setTab] = useState<'DEC' | 'INV'>('DEC')
+  const [tab, setTab] = useState<Tab>('DEC')
   const { home } = m
 
   if (!home)
@@ -67,20 +83,11 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
         kicker={companyName.toUpperCase()}
         title="CUSTOMS"
         sub="IMPORT AND EXPORT CUSTOMS DECLARATIONS"
-        right={
-          tab === 'DEC' ? (
-            <div style={{ display: 'flex', gap: 8 }}>
-              <Btn onClick={() => m.startDeclaration('ICD')}>+ NEW ICD</Btn>
-              <Btn onClick={() => m.startDeclaration('ECD')}>+ NEW ECD</Btn>
-            </div>
-          ) : (
-            <Btn onClick={() => m.startInvoice()}>+ NEW INVOICE</Btn>
-          )
-        }
+        right={<Start tab={tab} m={m} />}
       />
       <NoAnswer why={m.why} again={m.load} />
       <Panel>
-        <div style={{ padding: 12, borderBottom: `1px solid ${C.border}`, display: 'flex', gap: 4 }}>
+        <div style={{ padding: 12, borderBottom: `1px solid ${C.border}`, display: 'flex', flexWrap: 'wrap', gap: 4 }}>
           <TabButton
             on={tab === 'DEC'}
             label="DECLARATIONS"
@@ -88,12 +95,13 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
             onClick={() => setTab('DEC')}
           />
           <TabButton on={tab === 'INV'} label="COMMERCIAL INVOICES" n={invoices.length} onClick={() => setTab('INV')} />
+          <TabButton on={tab === 'PLACES'} label="PLACES" onClick={() => setTab('PLACES')} />
+          <TabButton on={tab === 'BY'} label="NUMBERS BY PLACE" onClick={() => setTab('BY')} />
         </div>
-        {tab === 'DEC' ? (
-          <DeclarationList rows={home.declarations} onOpen={m.openDeclaration} />
-        ) : (
-          <InvoiceList rows={invoices} shipOpts={m.shipOpts} onOpen={m.openInvoice} />
-        )}
+        {tab === 'DEC' && <DeclarationList rows={home.declarations} onOpen={m.openDeclaration} />}
+        {tab === 'INV' && <InvoiceList rows={invoices} shipOpts={m.shipOpts} onOpen={m.openInvoice} />}
+        {tab === 'PLACES' && <PlacesTab key={m.saves} m={m} />}
+        {tab === 'BY' && <ByPlace m={m} />}
       </Panel>
       <datalist id="byk-cst-hs">
         {m.hs.options.map(h => (

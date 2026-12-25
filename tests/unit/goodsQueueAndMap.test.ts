@@ -203,11 +203,9 @@ describe('a document as slides', () => {
 describe('the head of a customs declaration', () => {
   it('asks for an ACID or a UCR by its type, and cleans what is typed', async () => {
     let dec = {} as Dec
-    const find = vi.fn()
     const m = {
       home: { acid: [{ id: 'a1', acid_no: '1234567890123456789', shipment_ref: null }] },
       shipOpts: [{ value: 's1', label: 'IM-1' }],
-      ports: { find, options: [{ value: 'EGALY', label: 'Alexandria' }] },
     } as unknown as Customs
     function Head({ first }: { first: Dec }) {
       const [now, setDec] = useState(first)
@@ -217,8 +215,6 @@ describe('the head of a customs declaration', () => {
     const p = await kept(partOf(Head, { first: { decl_type: 'ICD', acid_id: 'a1', lines: [] as unknown } as Dec }))
     await p.fill('ACID NO', '12-34 ab')
     expect(dec).toMatchObject({ acid_no: '1234', acid_id: null })
-    await p.fill('CUSTOMS OFFICE', 'egaly alexandria')
-    expect([dec.customs_office, find.mock.calls]).toEqual(['EGALY', [['egaly alexandria']]])
     await p.fill('DECLARATION NO', 'D-7')
     await p.fill('SHIPMENT', 's1')
     await p.fill('CURRENCY', 'usd')

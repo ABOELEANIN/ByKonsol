@@ -3771,6 +3771,33 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
       }
+      fn_cst_place_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_cst_places: {
+        Args: {
+          p_role: string | null
+          p_q?: string | null
+          p_mode?: string | null
+          p_limit?: number | null
+        }
+        Returns: JsonResult
+      }
+      fn_cst_places_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_cst_places_report: {
+        Args: {
+          p_from?: string | null
+          p_to?: string | null
+          p_by?: string | null
+        }
+        Returns: JsonResult
+      }
       fn_dashboard_summary: {
         Args: {
           p_tenant: string | null
@@ -6155,6 +6182,12 @@ export type Database = {
           p_shipment: string | null
         }
         Returns: { organization_id: string | null; name: string | null }[]
+      }
+      fn_shipment_places: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
       }
       fn_shipment_port_days: {
         Args: {
