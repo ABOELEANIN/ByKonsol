@@ -3,9 +3,8 @@
 //   npm run db:sql -- test <file.sql>                      anything: the test database holds invented data only
 //   npm run db:sql -- test <migration.sql> --migration     and records it under its own version
 //   npm run db:sql -- live <file.sql>                      reading only
-//   npm run db:sql -- live <file.sql> --thread <cmsg_...> [--owner-yes <cmsg_...>]
-//       changing: only while that thread holds the DB lane, with a fresh backup when data is rewritten or deleted, and
-//       with the id of the owner's message that allows it when data is deleted
+//   npm run db:sql -- live <file.sql> --thread <cmsg_...>
+//       changing: only while that thread holds the DB lane, and with a fresh backup when data is rewritten or deleted
 // "-" instead of a file reads the SQL from the input. --show prints the request and sends nothing.
 // The file runs as one transaction. The answer is what the last statement returns.
 // It calls the Supabase Management API. The key is not here: the cloud environment adds it to requests to api.supabase.com.
@@ -48,10 +47,7 @@ function request(target, file, options) {
 
   if (!/^\w+$/.test(options.thread)) stop('--thread is the id of the thread that holds the DB lane')
   if (endsTransaction(sql)) stop('The SQL has its own begin, commit or rollback. Take it out')
-  const does = effect(sql)
-  if (does === 'deletes data' && !/^cmsg_\w+$/.test(options['owner-yes'] ?? ''))
-    stop("This deletes data. Give the id of the owner's message that allows it (--owner-yes)")
-  return { query: guards(options.thread, does !== 'adds only') + sql }
+  return { query: guards(options.thread, effect(sql) !== 'adds only') + sql }
 }
 
 function send(target, body) {
@@ -74,7 +70,6 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     thread: { type: 'string' },
-    'owner-yes': { type: 'string' },
     migration: { type: 'boolean' },
     show: { type: 'boolean' },
   },

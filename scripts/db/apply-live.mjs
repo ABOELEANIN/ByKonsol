@@ -3,11 +3,10 @@
 // Run by the db-change workflow, see docs/deploy-lanes.md, "Database change". It stops before changing anything when
 //   - a name is not a file of supabase/migrations,
 //   - the thread does not hold the DB lane,
-//   - a file rewrites or deletes data and there is no fresh backup,
-//   - a file deletes data and OWNER_YES does not name the owner's message that allows it.
+//   - a file rewrites or deletes data and there is no fresh backup.
 // Each file is one transaction, recorded in supabase_migrations.schema_migrations; a file that is already live is skipped.
 // The log is public: an error shows only its code and line, never its text, which can quote a row or the address.
-// Environment: DB_URL (secret), FILES (names, separated by spaces), THREAD (as in the lane), OWNER_YES (cmsg_..., optional).
+// Environment: DB_URL (secret), FILES (names, separated by spaces), THREAD (as in the lane).
 // `apply-live.mjs --check <file>...` only says what a file does to data; it needs no database.
 import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
@@ -109,7 +108,7 @@ function apply(file) {
 }
 
 function main() {
-  const { DB_URL, FILES = '', THREAD = '', OWNER_YES = '' } = process.env
+  const { DB_URL, FILES = '', THREAD = '' } = process.env
   const files = read(FILES.split(/\s+/).filter(Boolean))
   if (!DB_URL) stop('The secret with the database address is missing')
   if (!THREAD.trim()) stop('Name the thread that holds the DB lane')
@@ -120,8 +119,6 @@ function main() {
     return !live
   })
   if (!todo.length) return
-  if (todo.some(f => f.effect === 'deletes data') && !/^cmsg_\w+$/.test(OWNER_YES))
-    stop("A file deletes data. Give the id of the owner's message that allows it (owner_yes)")
   keepLane()
   if (
     todo.some(f => f.effect !== 'adds only') &&

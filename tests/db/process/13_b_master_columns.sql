@@ -16,3 +16,9 @@ insert into md.coo (tenant_id, row_key, coo_code, coo_name, trade_bloc) values (
 select t.ok('master columns', 'members are the countries of the bloc and single countries', (select members = 'T1, T2, T3' from md.coo where row_key = 'T_COO'));
 update md.cnt set trade_blocs = null where cnt_code = 'T2';
 select t.ok('master columns', 'members follow the countries', (select members = 'T1, T3' from md.coo where row_key = 'T_COO'));
+
+-- Customs facts of a place show in the UN/LOCODE list; an empty value stays away, it is never "no".
+insert into md.unl (tenant_id, row_key, unl_code, unl_name, name_ar, cnt_code, customs_office, loading)
+values (t.id('NILE'), 'ZZAA1', 'ZZAA1', 'Test port', 'ميناء تجريبي', 'EG', true, null);
+select t.ok('master columns', 'a customs office shows, a value not confirmed is empty', (select data->>'CUSTOMS_OFFICE' = 'Y' and data->>'NAME_AR' = 'ميناء تجريبي'
+  and data->>'LOADING' is null from public.mdx_rows where row_key = 'ZZAA1'));
