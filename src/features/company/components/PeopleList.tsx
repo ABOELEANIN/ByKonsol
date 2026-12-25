@@ -47,7 +47,7 @@ function PersonRow({ m, p }: { m: PeopleM; p: Person }) {
       <Td style={{ color: C.text, fontWeight: 600 }}>
         {p.full_name}
         {p.is_protected && (
-          <span style={{ marginLeft: 6, color: C.purple, fontSize: 12 }} title="Protected account">
+          <span style={{ marginInlineStart: 6, color: C.purple, fontSize: 12 }} title="Protected account">
             ◆
           </span>
         )}

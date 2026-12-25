@@ -26,7 +26,7 @@ function EndAll({ m, u }: { m: Sessions; u: SessionUser }) {
       </Btn>
     )
   return (
-    <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center', marginLeft: 6 }}>
+    <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center', marginInlineStart: 6 }}>
       <span style={{ fontSize: 12, color: C.sec }}>Sign this user out everywhere?</span>
       <Btn small color={C.red} disabled={m.busy} onClick={() => m.endAll(u)}>
         CONFIRM
@@ -79,7 +79,7 @@ function UserRow({ m, u }: UserProps) {
       <Td>
         <span style={{ fontFamily: mono, fontSize: 15, fontWeight: 700, color: tot ? C.text : C.faint }}>{tot}</span>
         {u.kicks_7d > 0 && (
-          <span title="Forced sign-outs in the last 7 days" style={{ marginLeft: 8 }}>
+          <span title="Forced sign-outs in the last 7 days" style={{ marginInlineStart: 8 }}>
             <Badge color={C.amber}>
               {u.kicks_7d} <Sign name="warning" />
             </Badge>

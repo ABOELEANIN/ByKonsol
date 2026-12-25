@@ -19,9 +19,9 @@ const dayOf = (at: string | null | undefined) => (at ? new Date(at).toLocaleStri
 /** Which step this is, for whom, and when it is due. */
 function StepHead({ d }: { d: Step }) {
   return (
-    <div style={{ padding: '18px 22px', display: 'flex', gap: 20, alignItems: 'flex-start' }}>
+    <div className="byk-step-head" style={{ padding: '18px 22px', display: 'flex', gap: 20, alignItems: 'flex-start' }}>
       <div style={{ flex: 1 }}>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 6 }}>
+        <div className="byk-wrap" style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 6 }}>
           <Badge color={C.indigo}>{d.customer_company.toUpperCase()}</Badge>
           <Badge color={STATUS_COLORS[d.status] || C.sec}>{d.status.replace('_', ' ')}</Badge>
           {d.departments && <span style={{ ...small, color: C.muted }}>ASSIGNED TO {d.departments.toUpperCase()}</span>}

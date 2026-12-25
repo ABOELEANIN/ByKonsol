@@ -88,7 +88,7 @@ export default function PortDaysCard({
       first={days}
       formOf={portDaysForm}
       view={p => (
-        <div style={grid}>
+        <div className="byk-kpi" style={grid}>
           {BOXES.map(([k, label, kind]) => (
             <Field shown key={k} label={label}>
               <Saved p={p} k={k} kind={kind} contracts={contracts} />

@@ -15,7 +15,7 @@ const map = vi.hoisted(() => ({
   broken: false,
 }))
 vi.mock('next/navigation', () => ({ usePathname: () => '/' }))
-vi.mock('@/infra/cache/mapcache', () => ({ mapRpc: map.rpc }))
+vi.mock('@/infra/cache/mapAnswers', () => ({ mapRpc: map.rpc }))
 vi.mock('@/features/my-map/lib/mapSource', () => ({
   loadCountries: map.countries,
   MapSource: class {

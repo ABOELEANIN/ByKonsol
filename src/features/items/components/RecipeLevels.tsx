@@ -27,7 +27,7 @@ function LevelsTable({ rows }: { rows: Any[] }) {
                   {r.depth ? '└ ' : ''}
                   {r.item_code}
                 </span>
-                <span style={{ fontFamily: exo, fontSize: 11, color: C.faint, marginLeft: 8 }}>
+                <span style={{ fontFamily: exo, fontSize: 11, color: C.faint, marginInlineStart: 8 }}>
                   {itemDisplayName(r)}
                 </span>
               </Td>

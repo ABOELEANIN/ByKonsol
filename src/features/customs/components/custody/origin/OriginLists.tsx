@@ -66,7 +66,7 @@ export function Agreements({ om }: { om: Row }) {
                 gap: 8,
                 flexWrap: 'wrap',
                 alignItems: 'center',
-                marginLeft: 12,
+                marginInlineStart: 12,
               }}
             >
               <span style={monoTd}>

@@ -40,7 +40,10 @@ function ListCards({ lists, list, w, onPick, onEdit }: CardsProps) {
             </span>
           </span>
           {w && (
-            <span {...press(() => onEdit(l))} style={{ ...lab, color: '#38BDF8', marginLeft: 8, cursor: 'pointer' }}>
+            <span
+              {...press(() => onEdit(l))}
+              style={{ ...lab, color: '#38BDF8', marginInlineStart: 8, cursor: 'pointer' }}
+            >
               EDIT
             </span>
           )}

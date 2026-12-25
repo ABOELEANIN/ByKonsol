@@ -213,7 +213,7 @@ const Unpair = ({ r, busy, mapItem }: RowProps) => (
     onClick={() => mapItem(r.o_item!, '')}
     disabled={busy}
     style={{
-      marginLeft: 6,
+      marginInlineStart: 6,
       background: 'none',
       border: 'none',
       color: C.faint,
@@ -240,7 +240,7 @@ const Check = ({ flags }: { flags: string[] }) => (
   <>
     {flags.length ? (
       flags.map(f => (
-        <span key={f} style={{ ...tagStyle(C.amber), marginRight: 4 }}>
+        <span key={f} style={{ ...tagStyle(C.amber), marginInlineEnd: 4 }}>
           {f}
         </span>
       ))

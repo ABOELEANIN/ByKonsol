@@ -1,12 +1,12 @@
 // ByKonsol My MAP storage (service worker). It keeps the map engine, world shapes and NASA satellite pictures in this
 // browser, so My MAP opens fast and only fetches what it has not seen. It only touches these public map files;
-// every other request of the app goes to the network as before. (v3, 21 Dec: 4 GB; the installed app downloads the whole Earth to level 8 on first sign-in)
+// every other request of the app goes to the network as before. (v4, 25 Dec: 8 GB; a computer downloads the whole Earth to level 8, a few minutes at a time)
 const LIB = 'bykmap-lib-1' // map engine + world shapes (never change: versioned URLs)
 const KEEP = 'bykmap-keep-1' // whole world at low detail + the home country (downloaded in the background)
 const SEEN = 'bykmap-seen-1' // every other picture looked at, oldest removed first
 const APP = 'bykapp-files-1' // the app's own built files (/_next/static: names change with every release) + fonts + icons
 const ALL = [LIB, KEEP, SEEN]
-const LIMIT = 4096 * 1024 * 1024 // storage this site may use (4 GB); above it the oldest SEEN pictures are removed
+const LIMIT = 8192 * 1024 * 1024 // storage this site may use (8 GB, shown by CacheSize.tsx); above it the oldest SEEN pictures are removed
 const CDN = 'https://cdn.jsdelivr.net/npm/'
 const LIBS = ['cesium@1.148.1/', 'world-atlas@2.0.2/', 'three@0.159.0/', 'leaflet@1.9.4/'].map(p => CDN + p)
 const GIBS = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/'
@@ -97,21 +97,27 @@ self.addEventListener('fetch', e => {
   else if (isApp(u)) e.respondWith(serve(e, APP))
 })
 
-// background download asked by the page: { t: 'warm', key, urls }
+// Background download asked by the page: { t: 'warm', key, urls }. A browser ends a service worker that is busy for 5 minutes, so a
+// download stops by itself before that. The page asks every minute what is left ({ t: 'left', keys }) and sends that once more.
+const AT_ONCE = 4 * 60_000
+const REST = 10 * 60_000 // so long nothing is asked again after a lost connection, or with no room left
 const done = new Set()
 const running = new Set()
+const resting = new Map() // key -> when it stopped for one of these reasons
+const rests = key => Date.now() - (resting.get(key) ?? -REST) < REST
 // The whole-Earth sets are big: one at a time, so they never take the connection away from the pages of the app.
 let bigOnes = Promise.resolve()
 function ask(key, urls, lib) {
   if (done.has(key) || running.has(key)) return Promise.resolve()
   running.add(key)
+  const until = Date.now() + AT_ONCE // for those that wait for their turn too
   const go = () =>
-    warm(key, urls, lib)
+    warm(key, urls, lib, until)
       .catch(() => {})
       .finally(() => running.delete(key))
-  return /^(world|detail)/.test(key) ? (bigOnes = bigOnes.then(go)) : go()
+  return /^(world|detail|night)/.test(key) ? (bigOnes = bigOnes.then(go)) : go()
 }
-// room left: under the 4 GB limit and under 80% of what this browser allows
+// room left: under the 8 GB limit and under 80% of what this browser allows
 async function room() {
   try {
     const e = await navigator.storage.estimate()
@@ -120,7 +126,7 @@ async function room() {
     return true
   }
 }
-async function warm(key, urls, lib) {
+async function warm(key, urls, lib, until) {
   const c = await caches.open(lib ? LIB : KEEP)
   const mark = 'https://bykmap.local/done/' + key
   if (await c.match(mark)) {
@@ -134,14 +140,15 @@ async function warm(key, urls, lib) {
     fails = 0,
     full = !(await room())
   const work = async () => {
-    while (i < urls.length && fails < 40 && !full) {
+    while (i < urls.length && fails < 40 && !full && Date.now() < until) {
       const at = i++
       const u = urls[at]
       if (at && at % 500 === 0) {
         if (!fails) await c.put(note, new Response(String(at)))
         full = !(await room())
       }
-      if (navigator.connection && navigator.connection.saveData) return
+      if (navigator.connection && navigator.connection.saveData) full = true
+      if (full) return
       if (await caches.match(u, { ignoreVary: true })) continue
       try {
         const res = await fetch(u, { mode: 'cors', credentials: 'omit', priority: 'low' })
@@ -156,9 +163,18 @@ async function warm(key, urls, lib) {
   if (i >= urls.length && fails < 40 && !full) {
     await c.put(mark, new Response('1'))
     done.add(key)
+  } else {
+    if (!fails) await c.put(note, new Response(String(i)))
+    if (fails >= 40 || full) resting.set(key, Date.now())
   }
 }
 self.addEventListener('message', e => {
   const d = e.data || {}
   if (d.t === 'warm' && Array.isArray(d.urls)) e.waitUntil(ask(String(d.key), d.urls, !!d.lib))
+  if (d.t === 'left' && Array.isArray(d.keys) && e.source)
+    e.source.postMessage({
+      t: 'left',
+      done: d.keys.filter(k => done.has(k)),
+      again: d.keys.filter(k => !done.has(k) && !running.has(k) && !rests(k)),
+    })
 })

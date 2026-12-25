@@ -8,6 +8,7 @@ import { intelClaimJobs, intelFinishJob, intelLogCall, intelUpsert, type AdminDb
  * Runs on the server only, with the service-role client. Never sees the browser.
  */
 import { CONNECTORS, missingEnv } from './connectors'
+import { panvaya, searchSailings, type Sailings } from './connectors/panvaya'
 import { redact, type Logger } from './http'
 import type { ConnectorCtx, SyncResult } from './types'
 
@@ -120,5 +121,20 @@ export async function testProvider(db: Db, env: Record<string, string | undefine
     return await c.test({ log: dbLogger(db), env })
   } catch (e) {
     return { ok: false, detail: redact(String(errorText(e) || e)) }
+  }
+}
+
+/** The sailings between two ports, or why there is no answer. Costs credits: check first who asks. */
+export async function findSailings(
+  db: Db,
+  env: Record<string, string | undefined>,
+  ask: Parameters<typeof searchSailings>[0],
+): Promise<Sailings | { error: string }> {
+  const miss = missingEnv(panvaya, env)
+  if (miss.length) return { error: `Missing environment variable(s): ${miss.join(', ')}` }
+  try {
+    return await searchSailings(ask, { log: dbLogger(db), env })
+  } catch (e) {
+    return { error: redact(String(errorText(e) || e)) }
   }
 }

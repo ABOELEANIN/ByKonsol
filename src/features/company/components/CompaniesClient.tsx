@@ -1,17 +1,20 @@
 'use client'
 import { useState } from 'react'
+import dynamic from 'next/dynamic'
 import { UpgradeRequests } from '@/features/access'
-import { NewRegistrations } from '@/features/signup'
 import { Btn, C, Empty, PageHeader, Panel, useToast } from '@/shared/ui/kit'
 import type { Role } from '../lib/people'
 import CompanyDepartments from './CompanyDepartments'
 import { CompanyHead } from './CompanyHead'
 import { CompanyList } from './CompanyList'
-import { CompanyMakePortal } from './CompanyMakePortal'
-import { CompanyNew } from './CompanyNew'
 import CompanyPeople from './CompanyPeople'
 import { useCompanies } from './useCompanies'
 import { useMakePortal } from './useMakePortal'
+
+// these are read after the page is there
+const NewRegistrations = dynamic(() => import('@/features/signup').then(m => m.NewRegistrations), { ssr: false })
+const CompanyNew = dynamic(() => import('./CompanyNew').then(m => m.CompanyNew), { ssr: false })
+const CompanyMakePortal = dynamic(() => import('./CompanyMakePortal').then(m => m.CompanyMakePortal), { ssr: false })
 
 export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: string; viewerRole: Role | null }) {
   const { flash, node } = useToast()
@@ -35,7 +38,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
           m.asked ? `${count('customer')} PORTAL CUSTOMERS · ${count('stakeholder')} EXTERNAL ORGANIZATIONS` : undefined
         }
         right={
-          <div style={{ display: 'flex', gap: 8 }}>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <Btn variant="ghost" color={C.indigo} onClick={() => portal.start()}>
               FROM AN EXTERNAL ORGANIZATION
             </Btn>
@@ -54,25 +57,35 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
           </Panel>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <CompanyHead company={open} lm={m.lmOf(open.id)} flash={flash} onUpgrade={() => portal.start(open)} />
-            <CompanyDepartments
-              key={'d' + open.id}
-              companyId={open.id}
-              companyName={open.name}
-              isSuperAdmin={viewerRole === 'super_admin'}
-              onChanged={() => {
-                m.load()
-                setPeopleRev(r => r + 1)
-              }}
+            <CompanyHead
+              company={open}
+              lm={m.lmOf(open.id)}
+              flash={flash}
+              onUpgrade={() => portal.start(open)}
+              onChanged={() => m.load()}
             />
-            <CompanyPeople
-              key={'p' + open.id}
-              rev={peopleRev}
-              companyId={open.id}
-              companyType={open.company_type}
-              viewerRole={viewerRole}
-              viewerId={viewerId}
-            />
+            {open.company_type && (
+              <>
+                <CompanyDepartments
+                  key={'d' + open.id}
+                  companyId={open.id}
+                  companyName={open.name}
+                  isSuperAdmin={viewerRole === 'super_admin'}
+                  onChanged={() => {
+                    m.load()
+                    setPeopleRev(r => r + 1)
+                  }}
+                />
+                <CompanyPeople
+                  key={'p' + open.id}
+                  rev={peopleRev}
+                  companyId={open.id}
+                  companyType={open.company_type}
+                  viewerRole={viewerRole}
+                  viewerId={viewerId}
+                />
+              </>
+            )}
           </div>
         )}
       </div>

@@ -9,7 +9,7 @@ function NoticeDays({ m, days }: { m: Claims; days: number[] }) {
   const [typed, setTyped] = useState(days.join(', '))
   const wanted = daysOf(typed)
   return (
-    <div style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <div className="byk-pad" style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
       <div style={{ display: 'flex', gap: 10, alignItems: 'end', flexWrap: 'wrap' }}>
         <div style={{ width: 240 }}>
           <Field label="SEND A MESSAGE THIS MANY DAYS BEFORE">

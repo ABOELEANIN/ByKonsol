@@ -60,7 +60,7 @@ function Recent({ m }: { m: Search }) {
           fontSize: 12,
           color: 'var(--byk-dim)',
           letterSpacing: '0.03em',
-          marginRight: 4,
+          marginInlineEnd: 4,
         }}
       >
         RECENT

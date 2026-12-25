@@ -17,7 +17,7 @@ const DATE_BOXES = [
 function JourneyView({ j }: { j: Journey }) {
   const mode = MODES.find(([k]) => k === modeOf(j.mode))
   return (
-    <div style={grid}>
+    <div className="byk-kpi" style={grid}>
       <Field shown label="HOW IT TRAVELS">
         <Shown value={mode ? mode[1] : ''} words />
       </Field>

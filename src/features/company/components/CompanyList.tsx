@@ -1,12 +1,19 @@
 'use client'
 import { Badge, Btn, C, Empty, Input, Panel, exo, mono } from '@/shared/ui/kit'
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
-import { orgTypeLabel } from '@/shared/lib/orgType'
-import type { Company } from '../lib/companies'
+import { directoryLabel, orgTypeLabel } from '@/shared/lib/orgType'
+import type { Company, Manager } from '../lib/companies'
 import type { Companies } from './useCompanies'
 
+const badgeColor = (type: Company['company_type']) => (type === 'customer' ? C.green : type ? C.orange : C.sec)
+
+function ManagerIn({ lm }: { lm: Manager | null }) {
+  return (
+    <> · LM: {lm ? `${lm.name}${lm.pending ? ' (no login yet)' : ''}` : <span style={{ color: C.amber }}>NONE</span>}</>
+  )
+}
+
 function CompanyRow({ m, c }: { m: Companies; c: Company }) {
-  const lm = c.company_type === 'customer' ? m.lmOf(c.id) : null
   const active = c.id === m.selected
   return (
     <button
@@ -26,19 +33,13 @@ function CompanyRow({ m, c }: { m: Companies; c: Company }) {
       }}
     >
       <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 4 }}>
-        <Badge color={c.company_type === 'customer' ? C.green : C.orange}>{orgTypeLabel(c.company_type)}</Badge>
+        <Badge color={badgeColor(c.company_type)}>{directoryLabel(c.company_type)}</Badge>
         <span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>{c.tax_id}</span>
       </div>
       <div style={{ fontFamily: exo, fontWeight: 600, fontSize: 14, color: active ? C.text : C.sec }}>{c.name}</div>
       <div style={{ fontFamily: mono, fontSize: 12, color: C.muted, marginTop: 3 }}>
-        {`${m.usersOf(c.id)} USERS · ${m.deptsOf(c.id)} DEPTS`}
-        {c.company_type === 'customer' && (
-          <>
-            {' '}
-            · LM:{' '}
-            {lm ? `${lm.name}${lm.pending ? ' (no login yet)' : ''}` : <span style={{ color: C.amber }}>NONE</span>}
-          </>
-        )}
+        {c.company_type ? `${m.usersOf(c.id)} USERS · ${m.deptsOf(c.id)} DEPTS` : c.country_code}
+        {c.company_type === 'customer' && <ManagerIn lm={m.lmOf(c.id)} />}
       </div>
     </button>
   )
@@ -74,6 +75,7 @@ export function CompanyList({ m }: { m: Companies }) {
       </div>
       {!m.asked ? <Waiting why={m.why} again={m.load} /> : <NoAnswer why={m.why} again={m.load} />}
       {m.asked && m.shown.length === 0 && <Empty>NO ORGANIZATIONS</Empty>}
+      <NoAnswer why={m.found.why} again={m.found.again} />
       {m.shown.map(c => (
         <CompanyRow key={c.id} m={m} c={c} />
       ))}

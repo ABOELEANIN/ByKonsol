@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { mapRpc } from '@/infra/cache/mapcache'
+import { mapRpc } from '@/infra/cache/mapAnswers'
 import type { Db } from '@/infra/supabase/types'
 import { errorText } from '@/shared/lib/format'
 import { POLL_MS } from '../../lib/map-helpers'

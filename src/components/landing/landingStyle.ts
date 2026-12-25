@@ -365,4 +365,40 @@ export const CSS = `
 .byk-land .byk-nav{inset-block-start:0}
 .byk-land:dir(rtl) .trip span:first-of-type{unicode-bidi:isolate}
 
+.byk-land .v6-link{display:inline-flex;align-items:center;min-height:44px;gap:10px;margin-block-start:12px;font-weight:600;text-decoration:underline;text-underline-offset:5px}
+.byk-land .v6-link:after{content:'↓'}
+.byk-land .v6-board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.15fr);margin-block:30px 44px;border:1px solid var(--line);border-radius:18px;background:var(--bg);overflow:hidden}
+.byk-land .v6-board>div{padding:clamp(18px,2.2cqw,34px);min-width:0}
+.byk-land .v6-ports{background:linear-gradient(145deg,color-mix(in srgb,var(--a2) 15%,var(--bg)),var(--bg));border-inline-end:1px solid var(--line)}
+.byk-land .v6-board h3,.byk-land .v6-heading{font:700 clamp(22px,2cqw,30px)/1.22 Arial,sans-serif;margin:0 0 14px}
+.byk-land .v6-board p:not(.section-label),.byk-land .v6-board legend{color:var(--muted);line-height:1.55;font-size:15px;margin:0 0 12px}
+.byk-land .v6-board fieldset{margin:0;border:none;min-width:0;padding:0}
+.byk-land .v6-options,.byk-land .v6-figures,.byk-land .v6-port{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.byk-land .v6-options label{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:9px;min-height:44px;padding:8px 14px;cursor:pointer}
+.byk-land .v6-options input{accent-color:var(--a1);margin:0}
+.byk-land .v6-options label:has(:checked){color:var(--a1);border-color:currentColor;background:color-mix(in srgb,var(--a1) 7%,transparent)}
+.byk-land .v6-port{margin-block-start:20px;padding-block-start:20px;border-block-start:1px solid var(--line);color:var(--muted)}
+.byk-land .v6-port b{font:700 18px monospace;color:var(--a1);width:48px}
+.byk-land .v6-board strong{display:block;font-size:19px;margin-block-start:5px;color:white}
+.byk-land .v6-figures{margin-block:18px;color:var(--muted);font-size:14px}
+.byk-land .v6-figures>div{flex:1 1 170px;background:color-mix(in srgb,var(--a2) 10%,var(--bg));padding:15px;border-radius:10px}
+.byk-land .v6-figures strong{width:fit-content}
+.byk-land .v6-figures>div:last-child strong{color:var(--a1)}
+.byk-land .v6-sheet{overflow:auto;font-size:14px;margin-block-end:15px}
+.byk-land .v6-sheet table{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse}
+.byk-land .v6-sheet caption{text-align:start;font-weight:700;margin-block-end:12px}
+.byk-land .v6-sheet :is(td,th){text-align:end;white-space:nowrap;padding:12px 8px;border-block-end:1px solid var(--line)}
+.byk-land:dir(rtl) .v6-sheet td{text-align:left}
+.byk-land .v6-sheet th:first-child{position:sticky;inset-inline-start:0;text-align:start;background:var(--bg)}
+.byk-land .v6-sheet tbody tr:last-child{color:var(--a1);font-weight:bold}
+.byk-land .v6-board .v6-note:not(.section-label){font-size:13px;margin:0}
+.byk-land .v6-ports:has([value="POD"]:checked) [data-mode="POL"],
+.byk-land .v6-ports:has([value="POL"]:checked) [data-mode="POD"],
+.byk-land .v6-finance:has([value="1"]:checked) .v6-period:not([data-month="1"]),
+.byk-land .v6-finance:has([value="3"]:checked) .v6-period:not([data-month="3"]),
+.byk-land .v6-finance:has([value="6"]:checked) .v6-period:not([data-month="6"]){display:none}
+@container land (max-width:1000px){
+ .byk-land .v6-board{grid-template-columns:minmax(0,1fr)}
+ .byk-land .v6-ports{border-inline-end:none;border-block-end:1px solid var(--line)}
+}
 `

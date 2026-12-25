@@ -23,7 +23,7 @@ export function RowsTable({ m, sel, rows }: { m: MasterTablesM; sel: Tbl; rows: 
                 c.n
               )}
               {sel.key_cols.includes(c.n) && (
-                <span title="Key column" style={{ marginLeft: 4 }}>
+                <span title="Key column" style={{ marginInlineStart: 4 }}>
                   <Sign name="key" />
                 </span>
               )}

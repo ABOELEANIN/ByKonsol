@@ -120,7 +120,7 @@ function MessageCard({
                   type="button"
                   onClick={() => onFile(m.media_path!)}
                   style={{
-                    marginLeft: 6,
+                    marginInlineStart: 6,
                     background: 'none',
                     border: 'none',
                     color: C.blue,

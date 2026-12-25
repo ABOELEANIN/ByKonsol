@@ -22,6 +22,14 @@ class El extends EventTarget {
     c.parent = this
     this.children.push(c)
   }
+  textContent = ''
+  append(...all: (El | string)[]) {
+    for (const c of all) if (typeof c !== 'string') this.appendChild(c)
+  }
+  replaceChildren(...all: El[]) {
+    this.children = []
+    this.append(...all)
+  }
   remove() {
     if (this.parent) this.parent.children = this.parent.children.filter(c => c !== this)
   }
@@ -117,6 +125,16 @@ describe('places for the cargo', () => {
     expect([unitsOf(stage(), 'BIG'), unitsOf(stage(), 'SMALL')]).toEqual([13, 1])
     expect(stage().tags.map(t => t.ref)).toEqual(['BIG', 'SMALL'])
     expect(stage().tags[0].el.innerHTML).toContain('BIG &amp; co')
+  })
+  it('the days at the port stand under the name of their shipment and change while it is open', () => {
+    const { view, stage } = open({ type: 'place', kind: 'PORT', cargo: [cargo('A-1', 2), cargo('B-2', 1)] })
+    const under = (i: number) =>
+      (stage().tags[i].days as unknown as El).children.map(l => l.children.map(c => c.textContent).join(' '))
+    view.setDays({ 'A-1': [{ color: '#EF4444', n: '3', words: 'days over the free days' }] })
+    expect([under(0), under(1)]).toEqual([['3 days over the free days'], []])
+    frames(2)
+    view.setDays({ 'B-2': [{ color: '#22C55E', n: '4', words: 'days in storage' }] })
+    expect([under(0), under(1)]).toEqual([[], ['4 days in storage']])
   })
 })
 

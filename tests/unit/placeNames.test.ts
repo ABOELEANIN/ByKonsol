@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { addPlaceNames, placeName } from '@/features/my-map/lib/placeNames'
 
-vi.mock('@/infra/cache/mapcache', () => ({ mapRpc: vi.fn() }))
+vi.mock('@/infra/cache/mapAnswers', () => ({ mapRpc: vi.fn() }))
 
 const page = { documentElement: { lang: 'en' } }
 vi.stubGlobal('document', page)

@@ -66,7 +66,7 @@ export default function Overview({ rep, test }: { rep: Rep; test: boolean }) {
                         height: 8,
                         borderRadius: 2,
                         background: m.color,
-                        marginRight: 6,
+                        marginInlineEnd: 6,
                       }}
                     />
                     {m.code} · {m.label}

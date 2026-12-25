@@ -507,7 +507,8 @@ describe('the first loading of the cache', () => {
   it('loads for a person who is signed in, and shows how far it is the first time', async () => {
     session = {}
     await gate('/home')
-    expect([cache.sync.mock.calls.length, cache.warmWorld.mock.calls.length]).toEqual([2, 1])
+    expect(cache.sync).toHaveBeenCalledTimes(2)
+    await vi.waitFor(() => expect(cache.warmWorld).toHaveBeenCalled())
     expect(page.text()).toBe('')
     await act(async () => cache.tell({ busy: true, done: 1, total: 4, first: true }))
     expect(page.text()).toContain('25%')

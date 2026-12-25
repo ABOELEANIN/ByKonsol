@@ -4,6 +4,7 @@ import type { Ship, Carrier } from '../lib/mapLib'
 import { DIR_LABEL, KIND_LABEL, KIND_COLOR, font, mono, fmtDate, fmtNum } from '../lib/mapLib'
 import { Grip, panelBody, panelBox } from './details/frame'
 import ShipCard from './ShipCard'
+import { PortDaysLine } from './ship/ShipPortDays'
 import { PLACE_COLOR, PLACE_LABEL } from '../lib/map-helpers'
 import { statusOf } from '../lib/shipCard'
 import { press } from '@/shared/ui/press'
@@ -219,6 +220,7 @@ function CargoRow({ s, on, col, selRef, carrier, isAdmin, now, onSel }: RowProps
           {isAdmin && s.company ? ` · ${s.company}` : ''}
         </div>
         <Measures s={s} />
+        <PortDaysLine s={s} now={now} />
       </div>
       {on && (
         <div style={{ padding: '4px 10px 10px' }}>
