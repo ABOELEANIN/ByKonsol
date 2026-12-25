@@ -8640,11 +8640,8 @@
   "ALL MODULES": "すべてのモジュール",
   "NO USERS YET": "ユーザーはまだいません",
   "Saved. Steps of this module are still assigned to this person.": "保存しました。このモジュールのステップがまだこの人に割り当てられています。",
-<<<<<<< HEAD
+  "Shipments my organization takes part in. Open one to see the common milestones.": "自組織が参加している出荷です。1件開くと共通のマイルストーンが表示されます。",
   "Translated by AI. Only the official text of the law counts.": "AIによる翻訳です。法的効力があるのは法令の公式本文のみです。",
   "SHOW ENGLISH TEXT": "英語の本文を表示",
   "SHOW TRANSLATION": "翻訳を表示"
-=======
-  "Shipments my organization takes part in. Open one to see the common milestones.": "自組織が参加している出荷です。1件開くと共通のマイルストーンが表示されます。"
->>>>>>> origin/main
 }

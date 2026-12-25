@@ -8640,11 +8640,8 @@
   "ALL MODULES": "ВСЕ МОДУЛИ",
   "NO USERS YET": "ПОЛЬЗОВАТЕЛЕЙ ПОКА НЕТ",
   "Saved. Steps of this module are still assigned to this person.": "Сохранено. Этому человеку всё ещё назначены шаги этого модуля.",
-<<<<<<< HEAD
+  "Shipments my organization takes part in. Open one to see the common milestones.": "Отправки, в которых участвует моя организация. Откройте одну, чтобы увидеть общие этапы.",
   "Translated by AI. Only the official text of the law counts.": "Переведено ИИ. Силу имеет только официальный текст закона.",
   "SHOW ENGLISH TEXT": "ПОКАЗАТЬ АНГЛИЙСКИЙ ТЕКСТ",
   "SHOW TRANSLATION": "ПОКАЗАТЬ ПЕРЕВОД"
-=======
-  "Shipments my organization takes part in. Open one to see the common milestones.": "Отправки, в которых участвует моя организация. Откройте одну, чтобы увидеть общие этапы."
->>>>>>> origin/main
 }
