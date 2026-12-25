@@ -104,7 +104,7 @@ export function DeclarationLines({ m, dec, change }: { m: Customs; dec: Dec; cha
           ))}
         </select>
       </div>
-      <div style={{ overflowX: 'auto' }}>
+      <div style={{ overflowX: 'auto', flexShrink: 0 }}>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
             <tr>

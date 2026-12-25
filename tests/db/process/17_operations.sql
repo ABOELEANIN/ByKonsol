@@ -108,7 +108,7 @@ select t.as_person('other_manager');
 select t.refused('no right', 'change the invoice of another organization', t.invoice_sql('INV-M1', jsonb_build_object('id', t.id('inv_m1'))), 'Invoice not found');
 reset role;
 create function t.declaration_sql(no text, more jsonb default '{}') returns text language sql as $$
-  select format('select public.fn_cst_declaration_save(%L)', jsonb_build_object('decl_type', 'ICD', 'declaration_no', no, 'currency', 'USD', 'fx_rate', 50, 'lines',
+  select format('select public.fn_cst_declaration_save(%L)', jsonb_build_object('decl_type', 'ICD', 'declaration_no', no, 'currency', 'USD', 'fx_rate', 50, 'customs_office', 'EGCAI', 'loading_place', 'EGALY', 'discharge_place', 'EGALY', 'lines',
     jsonb_build_array(jsonb_build_object('hs_code', '110100', 'description', 'Flour', 'quantity', 10, 'uom', 'KG', 'customs_value', 500))) || more) $$;
 select t.breaks('save a declaration', 'purchaser', t.declaration_sql('D-M1'), 'cst.declaration_tax', t.customs_tables());
 select t.refused('again', 'the same declaration number twice', t.declaration_sql('D-M1'), 'already|duplicate');

@@ -3,22 +3,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { errMsg } from '@/shared/ui/kit'
 import { rowsOf } from '@/shared/lib/answers'
-import {
-  cstDeclarationGet,
-  cstDeclarationSave,
-  cstHome,
-  hsSearch,
-  invoiceGet,
-  invoiceSave,
-  unlocodeSearch,
-} from '../data/customs'
+import { cstDeclarationGet, cstDeclarationSave, cstHome, hsSearch, invoiceGet, invoiceSave } from '../data/customs'
 import type { Dec, Home, Inv, Opt } from '../lib/customs'
-import { forForm, hsOptions, hsWorthAsking, newDeclaration, portOptions } from '../lib/declaration'
+import { forForm, hsOptions, hsWorthAsking, newDeclaration } from '../lib/declaration'
 import { useRecordForm } from './useRecordForm'
 import { useSuggestions } from './useSuggestions'
 
 const invoiceForForm = (data: Inv): Inv => ({ ...data, lines: data.lines || [] })
-const twoLetters = (text: string) => text.length >= 2
 
 /** The customs screen: its two lists, the suggestions, and the forms of a declaration and an invoice */
 export function useCustoms(flash: (text: string, ok?: boolean) => void) {
@@ -44,16 +35,10 @@ export function useCustoms(flash: (text: string, ok?: boolean) => void) {
     },
     [supabase],
   )
-  const askPorts = useCallback(
-    async (text: string) => {
-      const { data } = await unlocodeSearch(supabase, { p_q: text, p_limit: 20 })
-      return portOptions(rowsOf<Parameters<typeof portOptions>[0][number]>(data))
-    },
-    [supabase],
-  )
   const hs = useSuggestions(askHs, hsWorthAsking)
-  const ports = useSuggestions(askPorts, twoLetters)
 
+  /** Counts saved declarations, so that lists made from them are read again */
+  const [saves, setSaves] = useState(0)
   async function saveDeclaration() {
     const sent = declaration.record
     if (!sent) return
@@ -63,6 +48,7 @@ export function useCustoms(flash: (text: string, ok?: boolean) => void) {
     }
     if (!(await declaration.save(sent, p => cstDeclarationSave(supabase, { p })))) return
     flash('Saved. Duty and VAT estimated.')
+    setSaves(n => n + 1)
     load()
   }
   async function saveInvoice() {
@@ -84,12 +70,12 @@ export function useCustoms(flash: (text: string, ok?: boolean) => void) {
     ...{ home, why, load },
     shipOpts,
     hs,
-    ports,
     declaration,
     invoice,
     openDeclaration: (id: string) => declaration.read(cstDeclarationGet(supabase, { p_id: id })),
     startDeclaration: (type: 'ICD' | 'ECD') => declaration.show(newDeclaration(type)),
     saveDeclaration,
+    saves,
     openInvoice: (id: string) => invoice.read(invoiceGet(supabase, { p_id: id })),
     startInvoice: () => invoice.show({ direction: 'PURCHASE', currency: 'USD', lines: [{ quantity: '' }] }),
     saveInvoice,

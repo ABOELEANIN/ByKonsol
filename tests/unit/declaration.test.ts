@@ -12,7 +12,6 @@ import {
   linkable,
   linkLine,
   newDeclaration,
-  portOptions,
   removeLine,
   taxOf,
   unlink,
@@ -143,9 +142,6 @@ describe('suggestions', () => {
   })
   it('show the code first', () => {
     expect(hsOptions([{ code: '85', description: null }])).toEqual([{ value: '85', label: '85 · ' }])
-    const port = { code: 'EGALY', name: 'Alexandria', country: 'EG' }
-    expect(portOptions([port])[0]!.label).toBe('EGALY · Alexandria, EG')
-    expect(portOptions([{ ...port, country_name: 'Egypt' }])[0]!.label).toBe('EGALY · Alexandria, Egypt')
   })
 })
 
