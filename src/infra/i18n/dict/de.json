@@ -10360,5 +10360,10 @@
   "To the managers": "An die Manager",
   "VALUE NOT CLAIMED": "NICHT BEANTRAGTER WERT",
   "WHAT IT COVERS": "WAS SIE ABDECKT",
-  "{a} of this guarantee is still in use. Customs has to release it first, or another guarantee replaces it.": "{a} dieser Sicherheit sind noch in Gebrauch. Der Zoll muss sie zuerst freigeben, oder eine andere Sicherheit ersetzt sie."
+  "{a} of this guarantee is still in use. Customs has to release it first, or another guarantee replaces it.": "{a} dieser Sicherheit sind noch in Gebrauch. Der Zoll muss sie zuerst freigeben, oder eine andere Sicherheit ersetzt sie.",
+  "DOWNLOAD LIST": "LISTE HERUNTERLADEN",
+  "Delete this view": "Diese Ansicht löschen",
+  "Name of the view": "Name der Ansicht",
+  "No saved views yet.": "Noch keine gespeicherten Ansichten.",
+  "VIEWS": "ANSICHTEN"
 }

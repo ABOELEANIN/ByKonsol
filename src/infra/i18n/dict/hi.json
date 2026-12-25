@@ -10360,5 +10360,10 @@
   "To the managers": "प्रबंधकों को",
   "VALUE NOT CLAIMED": "दावा न किया गया मूल्य",
   "WHAT IT COVERS": "यह क्या कवर करती है",
-  "{a} of this guarantee is still in use. Customs has to release it first, or another guarantee replaces it.": "इस गारंटी के {a} अब भी उपयोग में हैं। पहले सीमा शुल्क इसे मुक्त करे, या दूसरी गारंटी इसकी जगह ले।"
+  "{a} of this guarantee is still in use. Customs has to release it first, or another guarantee replaces it.": "इस गारंटी के {a} अब भी उपयोग में हैं। पहले सीमा शुल्क इसे मुक्त करे, या दूसरी गारंटी इसकी जगह ले।",
+  "DOWNLOAD LIST": "सूची डाउनलोड करें",
+  "Delete this view": "यह दृश्य हटाएँ",
+  "Name of the view": "दृश्य का नाम",
+  "No saved views yet.": "अभी कोई सहेजा गया दृश्य नहीं है।",
+  "VIEWS": "दृश्य"
 }

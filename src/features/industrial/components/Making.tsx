@@ -12,7 +12,10 @@ export const OrderBadge = ({ o }: { o: Order }) => <Badge color={COLOR[o.status]
 function Orders({ m, orders }: { m: Ica; orders: Order[] }) {
   if (!orders.length) return <Empty>No production orders yet.</Empty>
   return (
-    <Table heads={['ORDER', 'BATCH', 'PRODUCT', 'FACTORY', 'STATUS', 'PLANNED', 'MADE', 'DAYS', '']}>
+    <Table
+      list="factory-orders"
+      heads={['ORDER', 'BATCH', 'PRODUCT', 'FACTORY', 'STATUS', 'PLANNED', 'MADE', 'DAYS', '']}
+    >
       {orders.map(o => (
         <tr key={o.id}>
           <Td style={{ ...nowrap, color: C.text }}>

@@ -53,7 +53,11 @@ export function Sources({ m, home, flash }: { m: Claims; home: Home; flash: (msg
 function List({ m, list, admin }: { m: Claims; list: Source[]; admin: boolean }) {
   if (list.length === 0) return <Empty>No legal sources yet.</Empty>
   return (
-    <Table heads={['FOR', 'LAW AND ARTICLE', 'WHAT IT SAYS', 'WHERE FROM', 'CONFIRMED', '']}>
+    <Table
+      list="legal-sources"
+      ownFile
+      heads={['FOR', 'LAW AND ARTICLE', 'WHAT IT SAYS', 'WHERE FROM', 'CONFIRMED', '']}
+    >
       {list.map(s => (
         <tr key={s.id}>
           <Td>

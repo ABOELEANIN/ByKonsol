@@ -102,7 +102,10 @@ export function Programmes({ m, home }: { m: Claims; home: Home }) {
       {home.programmes.length === 0 ? (
         <Empty>No support programmes yet. A portal admin enters them from the papers of the authority.</Empty>
       ) : (
-        <Table heads={['SUPPORT PROGRAMME', 'RATES', 'EXPORTS RELEASED', 'APPLY BY', 'LIMIT', 'LEGAL SOURCE', '']}>
+        <Table
+          list="support-programmes"
+          heads={['SUPPORT PROGRAMME', 'RATES', 'EXPORTS RELEASED', 'APPLY BY', 'LIMIT', 'LEGAL SOURCE', '']}
+        >
           {home.programmes.map(g => (
             <Row key={g.id} g={g} edit={home.is_admin ? () => m.programme.open(programmeForm(g)) : undefined} />
           ))}

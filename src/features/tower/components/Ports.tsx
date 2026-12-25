@@ -54,7 +54,7 @@ export function Ports({ home }: { home: Home }) {
         return (
           <div key={role} style={{ marginBottom: 14 }}>
             <Card title={ROLES[role]}>
-              <Table heads={['PORT', 'DIRECTION', 'DECLARATIONS', 'DAYS TO RELEASE', ...last]}>
+              <Table list="ports" heads={['PORT', 'DIRECTION', 'DECLARATIONS', 'DAYS TO RELEASE', ...last]}>
                 {mine.map(p => (
                   <Row key={`${p.code}${p.direction}`} p={p} />
                 ))}

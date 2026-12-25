@@ -50,7 +50,7 @@ export function Balance({ m, flash }: { m: Ica; flash: (msg: string, ok?: boolea
         ) : p.rows.length === 0 ? (
           <Empty>No movements in these days.</Empty>
         ) : (
-          <Table heads={[group.toUpperCase(), 'MATERIAL', ...MASS.map(([head]) => head)]}>
+          <Table list="mass-balance" ownFile heads={[group.toUpperCase(), 'MATERIAL', ...MASS.map(([head]) => head)]}>
             {p.rows.map((x, i) => (
               <tr key={i}>
                 <Td style={nowrap}>

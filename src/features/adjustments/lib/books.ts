@@ -1,8 +1,9 @@
 // The file of the accounting program: its columns, how it is read, and the entry an adjustment waits for.
+import { plainAmount } from '@/shared/lib/listRows'
 import { toIsoDate } from '@/shared/lib/sheet'
 import type { Accounting, Adjustment } from './adjustments'
 
-export type EntryRow = Record<'entry_no' | 'day' | 'account' | 'debit' | 'credit' | 'currency' | 'text', string>
+type EntryRow = Record<'entry_no' | 'day' | 'account' | 'debit' | 'credit' | 'currency' | 'text', string>
 /** The headings of the file, in English in every language so that the same file always works */
 export const COLUMNS: Record<keyof EntryRow, string> = {
   ...{ entry_no: 'ENTRY', day: 'DAY', account: 'ACCOUNT', debit: 'DEBIT', credit: 'CREDIT', currency: 'CURRENCY' },
@@ -10,8 +11,6 @@ export const COLUMNS: Record<keyof EntryRow, string> = {
 }
 const KEYS = Object.keys(COLUMNS) as (keyof EntryRow)[]
 const NEEDED = KEYS.filter(k => k !== 'text')
-/** 1,234.50 as 1234.50; what is no amount stays as it is, so that the answer can name its row */
-const plain = (v: string) => (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(v) ? v.replace(/,/g, '') : v)
 
 /** The rows of the file, or the heading that is missing. Empty rows are left out. */
 export function entriesOf(rows: string[][]): { rows: EntryRow[]; missing: string } {
@@ -26,7 +25,7 @@ export function entriesOf(rows: string[][]): { rows: EntryRow[]; missing: string
       .slice(at + 1)
       .filter(r => r.some(Boolean))
       .map(read)
-      .map(r => ({ ...r, day: toIsoDate(r.day) || r.day, debit: plain(r.debit), credit: plain(r.credit) })),
+      .map(r => ({ ...r, day: toIsoDate(r.day) || r.day, debit: plainAmount(r.debit), credit: plainAmount(r.credit) })),
   }
 }
 

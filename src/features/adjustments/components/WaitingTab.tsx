@@ -22,6 +22,7 @@ export function WaitingTab({ m }: { m: Loaded }) {
         <Empty>Every accepted settlement is in the landed cost.</Empty>
       ) : (
         <Table
+          list="settlements-without-adjustment"
           heads={['SETTLEMENT', 'DECLARATION', 'REGIME', ...AMOUNTS.map(a => a.label.toUpperCase()), 'CURRENCY', '']}
         >
           {waiting.map(w => (

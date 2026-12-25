@@ -10360,5 +10360,10 @@
   "To the managers": "Aux responsables",
   "VALUE NOT CLAIMED": "VALEUR NON DEMANDÉE",
   "WHAT IT COVERS": "CE QU'ELLE COUVRE",
-  "{a} of this guarantee is still in use. Customs has to release it first, or another guarantee replaces it.": "{a} de cette garantie sont encore utilisés. La douane doit d'abord les libérer, ou une autre garantie la remplace."
+  "{a} of this guarantee is still in use. Customs has to release it first, or another guarantee replaces it.": "{a} de cette garantie sont encore utilisés. La douane doit d'abord les libérer, ou une autre garantie la remplace.",
+  "DOWNLOAD LIST": "TÉLÉCHARGER LA LISTE",
+  "Delete this view": "Supprimer cette vue",
+  "Name of the view": "Nom de la vue",
+  "No saved views yet.": "Aucune vue enregistrée pour l’instant.",
+  "VIEWS": "VUES"
 }

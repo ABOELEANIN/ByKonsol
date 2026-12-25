@@ -198,7 +198,10 @@ export function AgreementRules({ flash }: { flash: (msg: string, ok?: boolean) =
             {a.confirmed_on ? <Value>· {a.confirmed_on}</Value> : <Badge color={C.amber}>Not confirmed</Badge>}
             <WhoCounts list={a.countries} />
           </div>
-          <Table heads={['VERSION', 'HS CODE', 'LIMIT', 'VALID', 'REQUIREMENTS', 'WHERE IT WAS READ', '']}>
+          <Table
+            list="agreement-rules"
+            heads={['VERSION', 'HS CODE', 'LIMIT', 'VALID', 'REQUIREMENTS', 'WHERE IT WAS READ', '']}
+          >
             {a.rules.map(r => (
               <Row key={`${r.rule_code}|${r.hs_prefix}|${r.effective_from}`} m={m} r={r} />
             ))}

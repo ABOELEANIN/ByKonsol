@@ -47,7 +47,7 @@ export function Needs({ m }: { m: Loaded }) {
       {!m.home.needs.length ? (
         <Empty>No importation requirements yet.</Empty>
       ) : (
-        <Table heads={['NUMBER', 'WHOSE FIGURES', 'PERIOD', 'FACTORY', 'MATERIALS', 'STATUS', '']}>
+        <Table list="import-needs" heads={['NUMBER', 'WHOSE FIGURES', 'PERIOD', 'FACTORY', 'MATERIALS', 'STATUS', '']}>
           {m.home.needs.map(n => (
             <tr key={n.id}>
               <Td style={{ ...nowrap, color: C.text }}>

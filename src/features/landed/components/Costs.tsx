@@ -253,7 +253,11 @@ export function Costs({ m, home }: { m: Landed; home: Home }) {
       {home.consignments.length === 0 ? (
         <Empty>No received goods yet. Goods come here from a released import declaration.</Empty>
       ) : (
-        <Table heads={['CONSIGNMENT', 'RECEIVED ON', 'LINES OF GOODS', 'VALUE OF THE GOODS', 'ENTERED COSTS', '']}>
+        <Table
+          list="consignments"
+          ownFile
+          heads={['CONSIGNMENT', 'RECEIVED ON', 'LINES OF GOODS', 'VALUE OF THE GOODS', 'ENTERED COSTS', '']}
+        >
           {home.consignments.map(c => (
             <tr key={c.consignment}>
               <Td style={{ color: C.text }}>

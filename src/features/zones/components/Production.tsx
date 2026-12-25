@@ -53,7 +53,7 @@ function Orders({ t, orders }: { t: MakingTab; orders: Order[] }) {
       {orders.length === 0 ? (
         <Empty>No production orders yet.</Empty>
       ) : (
-        <Table heads={['ORDER', 'ZONE', 'PRODUCT', 'STATUS', 'PLANNED', 'MADE', 'DAYS', '']}>
+        <Table list="zone-orders" ownFile heads={['ORDER', 'ZONE', 'PRODUCT', 'STATUS', 'PLANNED', 'MADE', 'DAYS', '']}>
           {orders.map(o => (
             <tr key={o.id}>
               <Td style={{ ...nowrap, color: C.text }}>
@@ -108,7 +108,11 @@ function Places({ lots }: { lots: LotPlace[] }) {
       {lots.length === 0 ? (
         <Empty>There are no goods in custody in this zone.</Empty>
       ) : (
-        <Table heads={['ZONE', 'GOODS AND LOT', 'BOOK', 'IN STORE', 'IN WORK', 'IN PRODUCTS', 'SCRAP AND LOSS']}>
+        <Table
+          list="zone-stock"
+          ownFile
+          heads={['ZONE', 'GOODS AND LOT', 'BOOK', 'IN STORE', 'IN WORK', 'IN PRODUCTS', 'SCRAP AND LOSS']}
+        >
           {lots.map(l => (
             <tr key={`${l.regime}|${l.item_code}|${l.lot_no}`}>
               <Named code={l.item_code} below={l.lot_no} zone={l.regime} />
@@ -150,6 +154,8 @@ function OtherGoods({ t, goods }: { t: MakingTab; goods: Goods[] }) {
         <Empty>No goods without an import line yet.</Empty>
       ) : (
         <Table
+          list="zone-other-goods"
+          ownFile
           heads={[
             ...['ZONE', 'GOODS', 'ON HAND', 'RECEIVED', 'MADE', 'BY-PRODUCT', 'IN WORK', 'USED', 'SCRAP AND LOSS'],
             ...['EXPORTED', 'SOLD IN THE COUNTRY', 'LEFT THE ZONE'],

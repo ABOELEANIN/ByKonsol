@@ -1,4 +1,5 @@
 'use client'
+import dynamic from 'next/dynamic'
 import { PageHeader, useToast } from '@/shared/ui/kit'
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { Tabs } from '@/shared/ui/register'
@@ -6,19 +7,22 @@ import { useClaims, type Claims, type Tab } from '../hooks/useClaims'
 import type { Home } from '../lib/claims'
 import { ClaimsList } from './ClaimsList'
 import { ClaimWindow } from './ClaimWindow'
-import { Extensions } from './Extensions'
-import { Forecast } from './Forecast'
 import { Guarantees, GuaranteeWindow, MoveWindow } from './Guarantees'
-import { Machinery } from './Machinery'
 import { Overview } from './Overview'
 import { PaidDuty, PaymentWindow } from './PaidDuty'
-import { Pairs } from './Pairs'
 import { Programmes, ProgrammeWindow } from './Programmes'
-import { RefusedGoods } from './RefusedGoods'
-import { Reports } from './Reports'
-import { ReturnedGoods } from './ReturnedGoods'
 import { Sources, SourceWindow } from './Sources'
 import { StepWindow } from './StepWindow'
+
+// Tabs that are opened less often are fetched when somebody opens them. Without `loading` the tab before would stay in view.
+const loading = () => null
+const Extensions = dynamic(() => import('./Extensions').then(m => m.Extensions), { loading })
+const Forecast = dynamic(() => import('./Forecast').then(m => m.Forecast), { loading })
+const Machinery = dynamic(() => import('./Machinery').then(m => m.Machinery), { loading })
+const Pairs = dynamic(() => import('./Pairs').then(m => m.Pairs), { loading })
+const RefusedGoods = dynamic(() => import('./RefusedGoods').then(m => m.RefusedGoods), { loading })
+const ReturnedGoods = dynamic(() => import('./ReturnedGoods').then(m => m.ReturnedGoods), { loading })
+const Reports = dynamic(() => import('./Reports').then(m => m.Reports), { loading })
 
 const TABS: [Tab, string][] = [
   ['OVERVIEW', 'OVERVIEW'],

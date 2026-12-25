@@ -35,7 +35,10 @@ export function ContentTab({ m }: { m: Loaded }) {
       {!m.home.contents.length ? (
         <Empty>No local content yet.</Empty>
       ) : (
-        <Table heads={['PRODUCT', 'NUMBER', 'WHOSE FIGURES', 'PERCENTAGE', 'WORKED OUT', 'ON THE PAPER', 'STATUS', '']}>
+        <Table
+          list="local-content"
+          heads={['PRODUCT', 'NUMBER', 'WHOSE FIGURES', 'PERCENTAGE', 'WORKED OUT', 'ON THE PAPER', 'STATUS', '']}
+        >
           {m.home.contents.map(c => (
             <tr key={c.id}>
               <Named code={c.item_code} below={c.description} />

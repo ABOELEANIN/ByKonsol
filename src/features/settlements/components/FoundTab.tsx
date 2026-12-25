@@ -64,6 +64,7 @@ export function FoundTab({ m }: { m: Loaded }) {
         <Empty>Nothing waits here. Prepare the yearly report on the page YEARLY RECONCILIATION.</Empty>
       ) : (
         <Table
+          list="differences"
           heads={[
             ...['DIFFERENCE', 'STATUS', 'DECLARATION', 'REGIME', 'GOODS', 'QUANTITY', 'DUTY', 'VAT'],
             ...['DUTY WITHOUT AN ANSWER', 'CURRENCY', ''],

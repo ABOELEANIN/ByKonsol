@@ -81,7 +81,7 @@ export function BooksTab({ m }: { m: Loaded }) {
       {!books.length ? (
         <Empty>No entries were read in yet.</Empty>
       ) : (
-        <Table heads={['ENTRY', 'DAY', 'ACCOUNTS', 'AMOUNT', 'CURRENCY', 'ADJUSTMENT']}>
+        <Table list="books" heads={['ENTRY', 'DAY', 'ACCOUNTS', 'AMOUNT', 'CURRENCY', 'ADJUSTMENT']}>
           {books.map(e => (
             <Entry key={e.entry_no} e={e} />
           ))}

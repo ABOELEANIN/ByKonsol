@@ -35,7 +35,7 @@ function useCapacity(m: Loaded, year: number) {
 function ProductRows({ all }: { all: Capacity }) {
   if (!all.products.length) return <Empty>No registered products yet.</Empty>
   return (
-    <Table heads={['PRODUCT', 'UNIT', 'LICENSED', 'REGISTERED', 'PLANNED', 'ACTUAL', '']}>
+    <Table list="capacity-of-products" heads={['PRODUCT', 'UNIT', 'LICENSED', 'REGISTERED', 'PLANNED', 'ACTUAL', '']}>
       {all.products.map(p => (
         <tr key={p.id}>
           <Td style={{ color: C.text }}>

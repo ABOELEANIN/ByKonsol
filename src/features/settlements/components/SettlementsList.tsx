@@ -107,6 +107,7 @@ export function SettlementsList({ m }: { m: Loaded }) {
           <Empty>No settlements yet.</Empty>
         ) : (
           <Table
+            list="settlements"
             heads={[
               ...['NUMBER', 'DECLARATION', 'REGIME', 'DUTY THAT IS DUE', 'ADDITIONAL MONTHLY CHARGE'],
               ...['VAT ON THE MONTHLY CHARGE', 'STILL OPEN', 'CURRENCY', 'STATUS', ''],

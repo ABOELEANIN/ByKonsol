@@ -286,6 +286,8 @@ export function RefusedGoods(p: { flash: (msg: string, ok?: boolean) => void; af
         <Empty>No goods were refused yet.</Empty>
       ) : (
         <Table
+          list="refused-goods"
+          ownFile
           heads={[
             ...['CASE', 'GOODS', 'REFUSED', 'EXPORTED AGAIN', 'IMPORT', 'PAID DUTY / VAT', 'LAST DAY', 'NEXT STEP', ''],
           ]}

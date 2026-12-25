@@ -100,6 +100,7 @@ export function Certificates({ m, home }: { m: Zones; home: Home }) {
         <Empty>No certificates yet.</Empty>
       ) : (
         <Table
+          list="component-certificates"
           heads={[
             ...['NUMBER', 'PRODUCT', 'STATUS', 'FOREIGN PARTS', 'LOCAL PARTS', 'COSTS', 'SELLING PRICE', 'MARGIN'],
             ...['VALUE IN THE BOOKS', 'VALUE FOR CUSTOMS', 'DUTY', 'OTHER TAXES', ''],

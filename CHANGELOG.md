@@ -11,6 +11,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
   lines, with everything that hangs on them.
 - BILLS of service providers beside the price of their contract: one that differs is no cost before a second person accepts it or an amount is agreed.
 - Prices of contracts and tariffs keep their history: older shipments keep the prices they had.
+- LISTS of the customs pages: search, sorting by a column, pages of 50, views saved under a name in the account of the person, and DOWNLOAD LIST for
+  what was found.
 - GUARANTEES say what they cover (duty, VAT, other taxes, the monthly charge) and can be changed, claimed by customs, replaced or cancelled, each with
   its paper.
 - IN THE BOOKS: Finance reads in the entries of its accounting program, and an adjustment counts as checked only when the same entry and amount are

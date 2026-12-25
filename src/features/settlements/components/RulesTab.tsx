@@ -28,6 +28,7 @@ export function RulesTab({ m }: { m: Loaded }) {
         </Hint>
       </div>
       <Table
+        list="charge-rules"
         heads={[
           ...['REGIME', 'FROM', 'RATE FOR A MONTH', 'PART OF A MONTH', 'COUNTS FROM', 'VAT ON THE CHARGE'],
           ...['WHAT IT STANDS ON', 'WHOSE RULE', 'BY', 'STATUS', ''],

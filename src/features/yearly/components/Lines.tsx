@@ -11,6 +11,7 @@ const over = (l: Line) => (l.excess ?? 0) > 0
 export function Lines({ lines }: { lines: Line[] }) {
   return (
     <Table
+      list="yearly-report"
       heads={[
         ...['PRODUCT', 'MATERIAL', 'LOT', 'DECLARATION', 'REGIME', 'UNIT', 'PRODUCED', 'OWN STANDARD', 'SUBMITTED'],
         ...[

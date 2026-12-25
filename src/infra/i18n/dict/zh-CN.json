@@ -10360,5 +10360,10 @@
   "To the managers": "致经理",
   "VALUE NOT CLAIMED": "未申请的价值",
   "WHAT IT COVERS": "担保范围",
-  "{a} of this guarantee is still in use. Customs has to release it first, or another guarantee replaces it.": "此担保仍有 {a} 在使用中。须先由海关解除，或由另一担保替换。"
+  "{a} of this guarantee is still in use. Customs has to release it first, or another guarantee replaces it.": "此担保仍有 {a} 在使用中。须先由海关解除，或由另一担保替换。",
+  "DOWNLOAD LIST": "下载列表",
+  "Delete this view": "删除此视图",
+  "Name of the view": "视图名称",
+  "No saved views yet.": "还没有保存的视图。",
+  "VIEWS": "视图"
 }

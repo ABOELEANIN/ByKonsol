@@ -21,6 +21,7 @@ export function Disputes({ m, home }: { m: Ica; home: Home }) {
         <Empty>No disagreements.</Empty>
       ) : (
         <Table
+          list="disagreements"
           heads={['OPENED', 'PRODUCT', 'MATERIAL', 'WHAT DIFFERS', 'SUBMITTED', 'ACCEPTED', 'STATUS', 'IMPACT', '']}
         >
           {home.disputes.map(d => (

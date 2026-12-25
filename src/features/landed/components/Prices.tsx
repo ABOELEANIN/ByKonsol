@@ -80,6 +80,7 @@ export function Prices({ m, home }: { m: Landed; home: Home }) {
         <Empty>No prices yet.</Empty>
       ) : (
         <Table
+          list="contract-prices"
           heads={['CONTRACT', 'KIND OF COST', 'PRICE FOR', 'PRICE', 'LOWEST AMOUNT', 'PORT', 'FREE DAYS', 'VALID', '']}
         >
           {home.prices.map(p => (

@@ -81,6 +81,8 @@ export function Compare({ m, home, flash }: { m: Ica; home: Home; flash: (msg: s
           <Empty>No order was finished in these days.</Empty>
         ) : (
           <Table
+            list="consumption-compared"
+            ownFile
             heads={[
               ...['PRODUCT', 'MATERIAL', 'STANDARD', 'SUBMITTED', 'ACCEPTED', 'ACTUAL'],
               ...['ACTUAL − STANDARD', 'FOR CUSTOMS: ACTUAL − ACCEPTED', 'TO CHECK', ''],

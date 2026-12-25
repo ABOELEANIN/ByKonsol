@@ -95,7 +95,10 @@ export function Changes({ m }: { m: Loaded }) {
       {!m.home.moves.length ? (
         <Empty>No changes yet.</Empty>
       ) : (
-        <Table heads={['DAY', 'DECLARATION', 'CHARGE', 'WHAT CHANGES', 'AMOUNT', 'REFERENCE', 'STATUS', 'BY', '']}>
+        <Table
+          list="obligation-changes"
+          heads={['DAY', 'DECLARATION', 'CHARGE', 'WHAT CHANGES', 'AMOUNT', 'REFERENCE', 'STATUS', 'BY', '']}
+        >
           {m.home.moves.map(c => (
             <Row key={c.id} m={m} c={c} />
           ))}

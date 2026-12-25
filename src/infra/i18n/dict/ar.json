@@ -10360,5 +10360,10 @@
   "To the managers": "إلى المديرين",
   "VALUE NOT CLAIMED": "القيمة غير المطالب بها",
   "WHAT IT COVERS": "ما يغطيه",
-  "{a} of this guarantee is still in use. Customs has to release it first, or another guarantee replaces it.": "لا يزال {a} من هذا الضمان مستخدمًا. يجب أن تفرج عنه الجمارك أولًا، أو يحل محله ضمان آخر."
+  "{a} of this guarantee is still in use. Customs has to release it first, or another guarantee replaces it.": "لا يزال {a} من هذا الضمان مستخدمًا. يجب أن تفرج عنه الجمارك أولًا، أو يحل محله ضمان آخر.",
+  "DOWNLOAD LIST": "تنزيل القائمة",
+  "Delete this view": "حذف طريقة العرض هذه",
+  "Name of the view": "اسم طريقة العرض",
+  "No saved views yet.": "لا توجد طرق عرض محفوظة بعد.",
+  "VIEWS": "طرق العرض"
 }

@@ -140,7 +140,11 @@ export function Proofs({ m, home }: { m: Origin; home: Home }) {
       {home.proofs.length === 0 ? (
         <Empty>No proofs of origin yet.</Empty>
       ) : (
-        <Table heads={['NUMBER', 'DIRECTION', 'AGREEMENT', 'GOODS', 'ISSUED AND LAST DAY', 'STATE', '']}>
+        <Table
+          list="proofs-of-origin"
+          ownFile
+          heads={['NUMBER', 'DIRECTION', 'AGREEMENT', 'GOODS', 'ISSUED AND LAST DAY', 'STATE', '']}
+        >
           {home.proofs.map(p => (
             <Row key={p.id} m={m} p={p} />
           ))}

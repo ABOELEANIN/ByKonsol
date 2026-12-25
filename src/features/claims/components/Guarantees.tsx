@@ -177,7 +177,7 @@ export function Guarantees({ m, list }: { m: Claims; list: Guarantee[] }) {
       {list.length === 0 ? (
         <Empty>No guarantees yet.</Empty>
       ) : (
-        <Table heads={['GUARANTEE', 'AMOUNT', 'IN USE', 'FREE', 'LAST DAY', '']}>
+        <Table list="guarantees" ownFile heads={['GUARANTEE', 'AMOUNT', 'IN USE', 'FREE', 'LAST DAY', '']}>
           {list.map(g => (
             <Row key={g.id} g={g} m={m} />
           ))}

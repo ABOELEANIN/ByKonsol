@@ -187,6 +187,7 @@ export function Owed({ m }: { m: Loaded }) {
           <Empty>Nothing is owed on imports.</Empty>
         ) : (
           <Table
+            list="obligations"
             heads={['DECLARATION', 'GOODS', 'REGIME', 'REGISTERED ON', 'STILL OPEN', 'TO PAY NOW', 'CURRENCY', '']}
           >
             {lines.map(l => (

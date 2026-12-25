@@ -138,7 +138,10 @@ function ExpectedSupport({ list }: { list: Expected[] }) {
       {!list.length ? (
         <Empty>No released export fits a programme of the list.</Empty>
       ) : (
-        <Table heads={['DECLARATION', 'VALUE NOT CLAIMED', 'RATE %', 'EXPECTED', 'WHAT IS MISSING']}>
+        <Table
+          list="expected-support"
+          heads={['DECLARATION', 'VALUE NOT CLAIMED', 'RATE %', 'EXPECTED', 'WHAT IS MISSING']}
+        >
           {sumsOf(list).map(s => {
             const of = list.filter(e => e.programme === s.programme && e.currency === s.currency)
             return (
@@ -207,7 +210,7 @@ function Lists({ flash }: { flash: (msg: string, ok?: boolean) => void }) {
         {!m.home.exports.length ? (
           <Empty>No export declarations yet.</Empty>
         ) : (
-          <Table heads={['DECLARATION', 'RELEASED ON', 'TO', 'VALUE', 'RECEIVED', 'SHARE', '']}>
+          <Table list="export-money" heads={['DECLARATION', 'RELEASED ON', 'TO', 'VALUE', 'RECEIVED', 'SHARE', '']}>
             {m.home.exports.map(e => (
               <ExportRow key={e.declaration_id} e={e} m={m} />
             ))}

@@ -322,7 +322,7 @@ describe('guarantees and claims', () => {
     ]
     const more = { 'rpc.fn_edf_forecast': { exports: [abroad], expected } }
     await open('EXPORT MONEY & EXPECTED SUPPORT', {}, more)
-    expect(page.text()).toContain('Nothing missing: 200.00 EGP')
+    await vi.waitFor(() => expect(page.text()).toContain('Nothing missing: 200.00 EGP')) // the tab is fetched first
     expect(page.text()).toContain('All together: 300.00 EGP')
     expect(page.text()).toContain('Not enough money came in from abroad yet')
     expect(page.text()).toContain('Not confirmed')
@@ -545,7 +545,7 @@ describe('guarantees and claims', () => {
       ],
     }
     await open('WHAT GOES TOGETHER', {}, { 'rpc.fn_pair_home': NO })
-    expect(page.text()).toContain('Not allowed')
+    await vi.waitFor(() => expect(page.text()).toContain('Not allowed')) // the tab is fetched first
     server.answers['rpc.fn_pair_home'] = PAIRS
     await page.press('TRY AGAIN')
     expect(cells()).toEqual(expect.arrayContaining(['Duty back (drawback) DRW-1, DRW-2', 'Law XNot confirmed']))

@@ -1,4 +1,5 @@
 'use client'
+import dynamic from 'next/dynamic'
 import { type OrderKind } from '../lib/ordersExcel'
 import { Opt } from '../lib/ordersShared'
 import { useOrders } from './useOrders'
@@ -6,7 +7,8 @@ import OrdersTop from './OrdersTop'
 import OrdersTable from './OrdersTable'
 import OrderEditor from './OrderEditor'
 import OrderUpload from './OrderUpload'
-import { OrderQuantities } from './OrderQuantities'
+
+const OrderQuantities = dynamic(() => import('./OrderQuantities').then(m => m.OrderQuantities), { loading: () => null })
 
 export default function OrdersClient({
   kind,

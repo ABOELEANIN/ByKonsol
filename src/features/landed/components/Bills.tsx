@@ -93,7 +93,10 @@ export function Bills({ m, on }: { m: BillsHook; on: boolean }) {
       <NoAnswer why={m.why} again={m.load} />
       {m.list?.length === 0 && <Empty>No bills yet.</Empty>}
       {!!m.list?.length && (
-        <Table heads={['BILL', 'CONTRACT', 'CONTRACT GIVES', 'BILLED', 'DIFFERENCE', 'STATUS', '']}>
+        <Table
+          list="provider-bills"
+          heads={['BILL', 'CONTRACT', 'CONTRACT GIVES', 'BILLED', 'DIFFERENCE', 'STATUS', '']}
+        >
           {m.list.map(b => (
             <Row key={b.id} m={m} on={on} b={b} />
           ))}

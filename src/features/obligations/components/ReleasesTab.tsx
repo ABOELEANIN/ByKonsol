@@ -38,7 +38,10 @@ export function ReleasesTab({ m }: { m: Loaded }) {
       {!moves.length ? (
         <Empty>No releases for the local market yet.</Empty>
       ) : (
-        <Table heads={['NUMBER', 'GOODS', 'REGIME', 'QUANTITY', 'FIRST DECLARATION', 'NEW DECLARATION', 'STATUS', '']}>
+        <Table
+          list="local-market-releases"
+          heads={['NUMBER', 'GOODS', 'REGIME', 'QUANTITY', 'FIRST DECLARATION', 'NEW DECLARATION', 'STATUS', '']}
+        >
           {moves.map(r => (
             <tr key={r.id}>
               <Td style={{ ...nowrap, color: C.text }}>

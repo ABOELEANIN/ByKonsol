@@ -86,6 +86,7 @@ export function ByPlace({ m }: { m: Customs }) {
       {answer.rows?.length === 0 && <Empty>No declarations at customs in this time.</Empty>}
       {!!answer.rows?.length && (
         <Table
+          list="numbers-by-place"
           heads={[
             ...['NAME', 'IMPORTS', 'EXPORTS', 'IMPORT VALUE', 'EXPORT VALUE', 'DUTY', 'VAT'],
             ...['CURRENCY', 'DAYS TO CLEAR', 'DAYS AFTER ARRIVAL', 'COSTS OF THE SHIPMENTS'],

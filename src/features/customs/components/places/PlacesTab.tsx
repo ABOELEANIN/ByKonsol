@@ -121,7 +121,7 @@ function ToComplete({ rows, open }: { rows: PlacesHome['open']; open: (id: strin
   if (!rows.length) return null
   return (
     <Card title="DECLARATIONS WITHOUT A NEEDED PLACE">
-      <Table heads={['DECLARATION', 'STATUS', 'WHAT IS MISSING', '']}>
+      <Table list="places-to-complete" heads={['DECLARATION', 'STATUS', 'WHAT IS MISSING', '']}>
         {rows.map(d => (
           <tr key={d.id}>
             <Td style={{ color: C.text }}>
@@ -180,7 +180,7 @@ function Differences({ rows, open }: { rows: PlacesHome['differs']; open: (id: s
   if (!rows.length) return null
   return (
     <Card title="DECLARATIONS THAT DIFFER FROM THEIR SHIPMENT">
-      <Table heads={['DECLARATION', 'SHIPMENT', 'PLACE', 'DECLARED', 'SHIPPED', '']}>
+      <Table list="places-that-differ" heads={['DECLARATION', 'SHIPMENT', 'PLACE', 'DECLARED', 'SHIPPED', '']}>
         {rows.map(d => (
           <tr key={d.id + d.place}>
             <Td style={{ color: C.text }}>

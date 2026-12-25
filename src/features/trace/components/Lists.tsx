@@ -27,7 +27,10 @@ export function LotsTab({ m }: { m: Trace }) {
   if (!lots.length) return <Empty>No lots found.</Empty>
   return (
     <Card title="LOTS">
-      <Table heads={['MATERIAL', 'LOT', 'CUSTOMS REGIME', 'DECLARATION', 'RECEIVED ON', 'RECEIVED', 'IN CUSTODY', '']}>
+      <Table
+        list="lots"
+        heads={['MATERIAL', 'LOT', 'CUSTOMS REGIME', 'DECLARATION', 'RECEIVED ON', 'RECEIVED', 'IN CUSTODY', '']}
+      >
         {lots.map(l => (
           <tr key={`${l.item_code}\n${l.lot_no}`}>
             <Named code={l.item_code} below={l.name} />
@@ -52,7 +55,7 @@ export function ExportsTab({ m }: { m: Trace }) {
   if (!exports.length) return <Empty>No exports found.</Empty>
   return (
     <Card title="EXPORTS">
-      <Table heads={['PRODUCT', 'LOT', 'EXPORT DECLARATION', 'DAY', 'QUANTITY', '']}>
+      <Table list="exports" heads={['PRODUCT', 'LOT', 'EXPORT DECLARATION', 'DAY', 'QUANTITY', '']}>
         {exports.map(x => (
           <tr key={x.consumption_id}>
             <Named code={x.item_code} below={x.name} />
@@ -80,7 +83,7 @@ export function BalancesTab({ m }: { m: Trace }) {
           added, and an approval of the Industrial Control Authority changes none of them.
         </Hint>
       </div>
-      <Table heads={['MATERIAL', 'CUSTOMS REGIME', 'LOTS', 'RECEIVED', 'IN CUSTODY']}>
+      <Table list="custody-balances" heads={['MATERIAL', 'CUSTOMS REGIME', 'LOTS', 'RECEIVED', 'IN CUSTODY']}>
         {balances.map(b => (
           <tr key={`${b.item_code}\n${b.regime}`}>
             <Named code={b.item_code} below={b.name} />

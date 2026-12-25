@@ -10360,5 +10360,10 @@
   "To the managers": "管理者へ",
   "VALUE NOT CLAIMED": "未申請の価額",
   "WHAT IT COVERS": "保証する範囲",
-  "{a} of this guarantee is still in use. Customs has to release it first, or another guarantee replaces it.": "この保証の{a}はまだ使用中です。先に税関が解放するか、別の保証に置き換えてください。"
+  "{a} of this guarantee is still in use. Customs has to release it first, or another guarantee replaces it.": "この保証の{a}はまだ使用中です。先に税関が解放するか、別の保証に置き換えてください。",
+  "DOWNLOAD LIST": "一覧をダウンロード",
+  "Delete this view": "このビューを削除",
+  "Name of the view": "ビューの名前",
+  "No saved views yet.": "保存されたビューはまだありません。",
+  "VIEWS": "ビュー"
 }
