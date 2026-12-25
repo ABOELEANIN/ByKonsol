@@ -9,6 +9,8 @@ insert into t.duty (area, what, may, sql) values
   ('orders', 'write in the order table past the functions', 'nnnnnnn', format('update public.purchase_orders set order_no = ''X'' where id = %L', t.id('po'))),
   ('orders', 'choose how orders come in, in their own organization', 'yynnynn', 'select public.fn_order_entry_save(''MANUAL'', ''BOTH'')::text'),
   ('orders', 'choose how orders come in, in another organization', 'ynnnynn', format('select public.fn_order_entry_save(''MANUAL'', ''BOTH'', %L)::text', t.id('DELTA'))),
+  ('orders', 'choose how goods, bills, external organizations and locations come in, in their own organization', 'yynnynn', 'select public.fn_data_entry_save(''ITM'', ''BOTH'')::text'),
+  ('orders', 'choose how goods, bills, external organizations and locations come in, in another organization', 'ynnnynn', format('select public.fn_data_entry_save(''ITM'', ''BOTH'', %L)::text', t.id('DELTA'))),
   -- Shipments
   ('shipments', 'see a shipment', 'yyyynny', format('select count(*) from public.shipments where id = %L', t.id('DUTY'))),
   ('shipments', 'make a shipment', 'yyyynnn', format('insert into public.shipments (tenant_id, template_id, module_id, reference) values (%L, %L, %L, ''N'')', t.id('NILE'), t.id('template'), t.id('module'))),

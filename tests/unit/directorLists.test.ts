@@ -18,7 +18,7 @@ describe("the lists of the director's desk", () => {
     expect(shown('GOODS & SERVICES', row({ item_code: 'I1', type_code: 'RAW', type_name: 'Raw goods' })).TYPE).toBe(
       'Raw goods',
     )
-    expect(shown('LOCATIONS', row({ code: 'L1', data: { LOC_NAME: 'Yard', CITY: 'Suez' } }))).toMatchObject({
+    expect(shown('LOCATIONS & SITES', row({ code: 'L1', data: { LOC_NAME: 'Yard', CITY: 'Suez' } }))).toMatchObject({
       CODE: 'L1',
       NAME: 'Yard',
       CITY: 'Suez',
@@ -32,8 +32,8 @@ describe("the lists of the director's desk", () => {
     expect(LISTS.SHIPMENTS.page(row({ id: 's7' }))).toBe('/shipments/s7')
     expect(LISTS['PURCHASE ORDERS'].page(row({}))).toBe('/orders/purchase')
     expect(LISTS['SALES ORDERS'].page(row({}))).toBe('/orders/sales')
-    expect(LISTS.LOCATIONS.key(row({ code: 'L1' }), 3)).toBe('tL1')
-    expect(LISTS.LOCATIONS.key(row({}), 3)).toBe('t3')
+    expect(LISTS['LOCATIONS & SITES'].key(row({ code: 'L1' }), 3)).toBe('tL1')
+    expect(LISTS['LOCATIONS & SITES'].key(row({}), 3)).toBe('t3')
     expect(LISTS.SHIPMENTS.key(row({ id: 's7' }), 0)).toBe('s7')
   })
 

@@ -3760,6 +3760,14 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_data_entry_save: {
+        Args: {
+          p_kind: string | null
+          p_mode: string | null
+          p_company?: string | null
+        }
+        Returns: JsonResult
+      }
       fn_data_quality_latest: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -4077,6 +4085,13 @@ export type Database = {
           p_consumption_id: number | null
         }
         Returns: number
+      }
+      fn_external_organizations_import: {
+        Args: {
+          p_tenant: string | null
+          p_rows: JsonInput | null
+        }
+        Returns: JsonResult
       }
       fn_feature_save: {
         Args: {
@@ -4579,6 +4594,13 @@ export type Database = {
         }
         Returns: undefined
       }
+      fn_items_import: {
+        Args: {
+          p_tenant: string | null
+          p_items: JsonInput | null
+        }
+        Returns: JsonResult
+      }
       fn_items_page: {
         Args: {
           p_tenant?: string | null
@@ -5072,6 +5094,13 @@ export type Database = {
       }
       fn_lmld_overview: {
         Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_locations_import: {
+        Args: {
+          p_tenant: string | null
+          p_rows: JsonInput | null
+        }
         Returns: JsonResult
       }
       fn_make_portal_company: {
@@ -5762,6 +5791,14 @@ export type Database = {
           p_tenant: string | null
           p_recipe_id: number | null
           p_action: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_recipes_import: {
+        Args: {
+          p_tenant: string | null
+          p_recipes: JsonInput | null
+          p_approve?: boolean | null
         }
         Returns: JsonResult
       }

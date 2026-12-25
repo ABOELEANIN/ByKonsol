@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Db } from '@/infra/supabase/types'
 import { convertOnServer } from '@/features/orders/data/convert'
-import { isFormXlsx, sheetRows } from '@/features/orders/lib/importSheets'
+import { isFormXlsx } from '@/features/orders/lib/importSheets'
+import { sheetRows } from '@/shared/lib/sheet'
 import { fakeDb } from './support/fakeDb'
 
 afterEach(() => vi.unstubAllGlobals())

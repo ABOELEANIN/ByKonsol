@@ -1244,12 +1244,12 @@ test('a new partner needs a tax ID, or the answer that it has none', async ({ pa
   await expect(save).toBeEnabled()
 })
 
-/** The rights of a Logistics Manager on the external organizations, one organization that NILE added itself, and two cities. */
-const partnerRights = () =>
+/** The rights of a Logistics Manager on the external organizations for this user, one organization that NILE added itself, and two cities. */
+const partnerRights = (user = 'manager') =>
   screenSql(`set session_replication_role = replica;
       insert into public.permissions (code, module, name) select c, 'partners', c from unnest(array['partners.view', 'partners.edit']) c on conflict do nothing;
       insert into public.role_permissions (role_code, permission_code) select 'logistics_manager', c from unnest(array['partners.view', 'partners.edit']) c on conflict do nothing;
-      with m as (insert into public.memberships (user_id, tenant_id) select id, tenant_id from public.users where username = 'manager' on conflict do nothing returning id)
+      with m as (insert into public.memberships (user_id, tenant_id) select id, tenant_id from public.users where username = '${user}' on conflict do nothing returning id)
       insert into public.role_grants (membership_id, role_code) select id, 'logistics_manager' from m;
       update core.organizations set created_by_organization_id = (select tenant_id from public.users where username = 'manager') where legal_name_en = 'Fresh Vendor';
       update core.org_role_type set partner_role = true where code in ('VND', 'CUS');
@@ -1286,7 +1286,7 @@ test.describe('the window of one external organization', () => {
     }
   }
 
-  test.beforeAll(partnerRights)
+  test.beforeAll(() => partnerRights())
 
   test('a site keeps its city when something else is changed', async ({ page }) => {
     const city = () =>
@@ -4937,7 +4937,7 @@ test("the director's desk: no answer is told, and only the open list is shown", 
     while (!go) await new Promise(next => setTimeout(next, 50))
     await r.fulfill({ json: Array.from({ length: 77 }, (_, i) => ({ tenant_id: 't', code: `LATE${i}`, data: {} })) })
   })
-  await main.getByRole('button', { name: 'LOCATIONS', exact: true }).click()
+  await main.getByRole('button', { name: 'LOCATIONS & SITES', exact: true }).click()
   await expect.poll(() => asked).toBe(true)
   await main.getByRole('button', { name: 'PURCHASE ORDERS', exact: true }).click()
   await expect(main.getByRole('columnheader', { name: 'ORDER NO' })).toBeVisible()
@@ -7474,7 +7474,7 @@ test("the director's desk: one new good, external organization and location for 
   await done('Nile Foods')
   expect(screenSql(`select count(*) from core.organizations where legal_name_en = 'Shared Carrier'`)).toBe('1')
 
-  await open('LOCATIONS')
+  await open('LOCATIONS & SITES')
   await main.getByLabel('LOCATION CODE').fill('SHLOC')
   await main.getByLabel('NAME', { exact: true }).fill('Shared yard')
   await main.getByLabel('CITY').fill('Tanta')
@@ -9558,9 +9558,9 @@ test('SETTINGS: cards that open and close on one page, and the big screens in th
   const own = await pick.inputValue()
   await pick.selectOption({ index: (await pick.locator('option').count()) - 1 })
   if ((await pick.inputValue()) !== own) await page.waitForURL('**/settings?company=*')
-  for (const group of ['DATA ENTRY', 'PROCESS SETTINGS', 'PLATFORM', 'SYSTEM'])
+  for (const group of ['PROCESS SETTINGS', 'PLATFORM', 'SYSTEM'])
     await menu.getByRole('button', { name: group }).click()
-  for (const name of ['ITEM ENTRY', 'BOM ENTRY', 'WEBSITE', 'APP ICON', 'CHANGE LOG'])
+  for (const name of ['WEBSITE', 'APP ICON', 'CHANGE LOG'])
     await expect(menu.getByRole('link', { name: `${name} SETTINGS`, exact: true })).toBeVisible()
   for (const name of [
     /ACCOUNT/,
@@ -9572,6 +9572,7 @@ test('SETTINGS: cards that open and close on one page, and the big screens in th
     /ON \/ OFF/,
     /^ORDER/,
     /^COMPL/,
+    / ENTRY/,
   ])
     await expect(menu.getByRole('link', { name })).toHaveCount(0)
 
@@ -9587,6 +9588,8 @@ test('SETTINGS: cards that open and close on one page, and the big screens in th
   for (const part of [/^GOOGLE SIGN-IN/, /^MY EMAIL/, /^HOW IT WORKS/, /^WECOM CONNECTION/])
     await expect(main.getByText(part)).toBeVisible()
   await openCards(page, 'DOCUMENT SETTINGS', 'MAIL', 'ORDER ENTRY SETTINGS', 'COMPLIANCE SETTINGS')
+  await openCards(page, 'GOODS & SERVICES ENTRY SETTINGS', 'BOM ENTRY SETTINGS')
+  await openCards(page, 'EXTERNAL ORGANIZATION ENTRY SETTINGS', 'LOCATIONS & SITES ENTRY SETTINGS')
   await openCards(page, 'EXCHANGE RATE SETTINGS', 'SYSTEM SETTINGS', 'DEMO ORGANIZATIONS', 'SUPER ADMIN SETTINGS')
   await expect(main.getByText(/^PLATFORM-WIDE SETTINGS/)).toBeVisible()
   await expect(main.locator('button[aria-controls][aria-expanded="false"]')).toHaveCount(0)
@@ -9723,6 +9726,86 @@ test('order entry, compliance modules: a refusal is told, one way of entering st
   await expect(
     page.getByText('Purchase orders are entered by hand only. Uploading is switched off in Settings.'),
   ).toBeVisible()
+})
+
+test('goods, bills of material, external organizations and locations: read from a source, uploaded with a filled form', async ({
+  page,
+}) => {
+  partnerRights('other_manager')
+  screenSql(`insert into public.mdx_tables (code, title, grp, kind, scope, cols, key_cols, access)
+    select 'LOC', 'LOCATIONS & SITES', 'MASTER DATA', 'Master', 'company', '[{"n": "LOC_CODE", "t": "text"}, {"n": "LOC_NAME", "t": "text"}]', '{LOC_CODE}', '{"lm": "O", "int": "R", "ext": "O"}'
+     where not exists (select 1 from public.mdx_tables where code = 'LOC')`)
+  await signIn(page, 'other_manager')
+  await page.goto('/settings')
+  const main = page.getByRole('main')
+  for (const title of [
+    'GOODS & SERVICES ENTRY SETTINGS',
+    'BOM ENTRY SETTINGS',
+    'EXTERNAL ORGANIZATION ENTRY SETTINGS',
+    'LOCATIONS & SITES ENTRY SETTINGS',
+  ]) {
+    await openCards(page, title)
+    const card = main.locator('section').filter({ has: page.getByRole('button', { name: title }) })
+    await card.getByRole('switch', { name: 'MANUAL ENTRY' }).click()
+    await card.getByRole('button', { name: 'SAVE', exact: true }).click()
+    await expect(card.getByRole('button', { name: 'SAVE', exact: true })).toBeDisabled()
+  }
+  /** Uploads these lines in the window of the open screen */
+  const upload = async (result: string, ...lines: string[]) => {
+    await main.getByRole('button', { name: 'UPLOAD', exact: true }).click()
+    const drawer = page.getByRole('dialog')
+    const form = page.waitForEvent('download')
+    await drawer.getByRole('button', { name: 'DOWNLOAD FORM' }).click()
+    expect((await form).suggestedFilename()).toMatch(/_Form\.xlsx$/)
+    await drawer
+      .locator('input[type=file]')
+      .setInputFiles({ name: 'filled.csv', mimeType: 'text/csv', buffer: Buffer.from(lines.join('\n')) })
+    if (lines[0].startsWith('Made')) await drawer.getByLabel(/^Approve them at once/).check()
+    await drawer.getByRole('button', { name: 'UPLOAD', exact: true }).click()
+    await expect(drawer.getByRole('status')).toHaveText(result)
+    await drawer.getByRole('button', { name: 'CLOSE', exact: true }).last().click()
+  }
+
+  await page.goto('/admin/goods&services')
+  await expect(main.getByText(/^Goods & services are read from a source only/)).toBeVisible()
+  await expect(main.getByRole('button', { name: /NEW GOODS/ })).toHaveCount(0)
+  await upload(
+    '2 added1 not uploaded',
+    'Goods/Service Code,Description,Made In-house',
+    'UP-1,Bread,Y',
+    'UP-2,Flour,',
+    'UP-3,,',
+  )
+  await main.getByRole('button', { name: 'EXPAND' }).first().click()
+  await main.getByText('UP-1', { exact: true }).click()
+  await expect(page.getByRole('dialog').getByText(/^Goods & services are read from a source only/)).toBeVisible()
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'SAVE' })).toHaveCount(0)
+
+  await page.goto('/admin/goods&services/recipes')
+  await expect(main.getByText(/^Bills of material are read from a source only/)).toBeVisible()
+  await expect(main.getByRole('button', { name: /NEW BILL/ })).toHaveCount(0)
+  await upload('1 approved', 'Made Goods Code,Component Code,Quantity', 'UP-1,UP-2,0.7')
+  await main.getByRole('button', { name: 'EXPAND' }).first().click()
+  await main.getByText('UP-1', { exact: true }).click()
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'RETIRE' })).toBeVisible()
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'NEW VERSION' })).toHaveCount(0)
+
+  await page.goto('/external-organizations')
+  await expect(main.getByText(/^External organizations are read from a source only/)).toBeVisible()
+  await expect(main.getByRole('button', { name: /^Add external/ })).toHaveCount(0)
+  await upload('1 added', 'Legal Name,Country,Tax ID,Roles', 'Uploaded Mill,EG,100000881,Vendor')
+  await main.getByText('Uploaded Mill').first().click()
+  await expect(page.getByRole('dialog').getByText(/^External organizations are read from a source only/)).toBeVisible()
+
+  await page.goto('/admin/locations')
+  await expect(main.getByText('LOCATIONS & SITES', { exact: true }).first()).toBeVisible()
+  await expect(main.getByText(/^Locations & sites are read from a source only/)).toBeVisible()
+  await expect(main.getByRole('button', { name: '+ ROW' })).toHaveCount(0)
+  await upload('1 added', 'LOC_CODE,LOC_NAME', 'UP-GATE,Uploaded gate')
+  await expect(main.getByText('UP-GATE').first()).toBeVisible()
+  screenSql(
+    `update public.organization_order_settings set item_mode = 'BOTH', bom_mode = 'BOTH', ext_mode = 'BOTH', loc_mode = 'BOTH'`,
+  )
 })
 
 test('registration: an address that is none, no mail service, a refusal, and the link that was sent', async ({

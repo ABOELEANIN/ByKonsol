@@ -1,6 +1,6 @@
 'use client'
 /** Column mapping for large system reports (Oracle, SAP, any ERP export): map once, save, apply to every row in the browser. */
-import { readCsv } from '@/shared/lib/csv'
+import { toIsoDate } from '@/shared/lib/sheet'
 import type { OrderLineIn, ParsedOrder } from './ordersExcel'
 import { numberLines } from './ordersBulk'
 
@@ -54,16 +54,6 @@ export const FIELDS: { key: FieldKey; label: string; required?: boolean; hint?: 
 ]
 
 // ---------- reading ----------
-/** RFC 4180 CSV parser (quotes, commas and line breaks inside quotes). Detects ; and tab separators. */
-export function parseCsv(text: string): string[][] {
-  if (text.charCodeAt(0) === 0xfeff) text = text.slice(1)
-  const first = text.slice(0, text.indexOf('\n') > 0 ? text.indexOf('\n') : text.length)
-  const sep = [',', ';', '\t'].map(s => [s, first.split(s).length] as const).sort((a, b) => b[1] - a[1])[0][0]
-  return readCsv(text, sep)
-    .map(row => row.map(c => c.trim()))
-    .filter(row => row.some(c => c !== ''))
-}
-
 /** A first row that is all text, mostly distinct and not like the rows under it is a header row. */
 export function looksLikeHeader(rows: string[][]) {
   if (rows.length < 2) return false
@@ -158,39 +148,6 @@ export function suggestUom(v: string, codes: string[]): string {
 }
 
 // ---------- values ----------
-const MON: Record<string, number> = {
-  JAN: 1,
-  FEB: 2,
-  MAR: 3,
-  APR: 4,
-  MAY: 5,
-  JUN: 6,
-  JUL: 7,
-  AUG: 8,
-  SEP: 9,
-  OCT: 10,
-  NOV: 11,
-  DEC: 12,
-}
-const pad = (n: number) => String(n).padStart(2, '0')
-function toIsoDate(v: string): string {
-  const t = (v || '').trim()
-  if (!t) return ''
-  let m = t.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/)
-  if (m) return `${m[1]}-${pad(+m[2])}-${pad(+m[3])}`
-  m = t.match(/^(\d{1,2})[-/ ]([A-Za-z]{3})[A-Za-z]*[-/ ](\d{2,4})/)
-  if (m && MON[m[2].toUpperCase()]) {
-    const y = +m[3] < 100 ? 2000 + +m[3] : +m[3]
-    return `${y}-${pad(MON[m[2].toUpperCase()])}-${pad(+m[1])}`
-  }
-  m = t.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/) // day first (Egypt, Europe)
-  if (m) {
-    const y = +m[3] < 100 ? 2000 + +m[3] : +m[3]
-    return `${y}-${pad(+m[2])}-${pad(+m[1])}`
-  }
-  if (/^\d{5}(\.\d+)?$/.test(t)) return new Date(Math.round((+t - 25569) * 86400000)).toISOString().slice(0, 10)
-  return ''
-}
 const num = (v: string) => {
   const t = (v || '').replace(/[,\s]/g, '')
   return t === '' ? NaN : Number(t)

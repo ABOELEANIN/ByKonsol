@@ -8,6 +8,7 @@ import { PAGE, PLATFORM, type Me, type Tbl } from './masterTablesShared'
 import { RowDrawer } from './RowDrawer'
 import { TableDesigner } from './TableDesigner'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
+import { LocationUpload } from './tables/LocationUpload'
 import { RowsTable } from './tables/RowsTable'
 import { TableHead } from './tables/TableHead'
 import { TableList } from './tables/TableList'
@@ -75,6 +76,7 @@ export default function MasterTables({ me, ...first }: Props) {
           onDelete={m.deleteRow}
         />
       )}
+      <LocationUpload m={m} />
       {design.row && (
         <TableDesigner
           initial={design.row}

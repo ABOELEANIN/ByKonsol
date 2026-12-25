@@ -3,13 +3,11 @@ import { useState } from 'react'
 import type { Db } from '@/infra/supabase/types'
 import { Btn, C, Drawer, errMsg } from '@/shared/ui/kit'
 import { itemSave } from '../../data/items'
-import { attrsOf, formOf, payloadOf, s, type ItemRow, type Meta } from '../../lib/itemForm'
+import { attrsOf, changeOf, formOf, payloadOf, s, type ItemRow, type Meta } from '../../lib/itemForm'
 import { lab } from '../itemStyles'
 import { HsField } from './HsField'
 import { ItemFacts, ItemNames } from './ItemFields'
 import { OwnColumns } from './OwnColumns'
-
-const READ_ONLY = 'READ ONLY · ONLY YOUR LOGISTICS MANAGER CAN CHANGE GOODS & SERVICES'
 
 const Added = ({ row }: { row: ItemRow }) => (
   <div style={{ ...lab, marginTop: 10 }}>
@@ -41,7 +39,7 @@ export function ItemDrawer({
   const isNew = !row
   const [f, setF] = useState(() => formOf(row))
   const [busy, setBusy] = useState(false)
-  const w = meta.can_write
+  const { w, why } = changeOf(meta)
   const form = { f, row, meta, w, up: (p: Partial<ItemRow>) => setF(x => ({ ...x, ...p })) }
 
   async function save() {
@@ -80,7 +78,7 @@ export function ItemDrawer({
         </>
       }
     >
-      {!w && <div style={{ ...lab, marginBottom: 10 }}>{READ_ONLY}</div>}
+      {!w && <div style={{ ...lab, marginBottom: 10 }}>{why}</div>}
       <ItemNames {...form} />
       <HsField {...form} supabase={supabase} />
       <ItemFacts {...form} />

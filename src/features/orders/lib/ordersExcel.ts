@@ -1,6 +1,6 @@
 'use client'
 /** Excel form for purchase and sales orders: two tabs, Header and Detail. Runs in the browser. */
-import { loadExcel, cellText, type Worksheet } from '@/shared/lib/excel'
+import { loadExcel, cellText, styleHead, type Worksheet } from '@/shared/lib/excel'
 
 export type OrderKind = 'PO' | 'SO'
 export const KIND_LABEL: Record<
@@ -89,20 +89,6 @@ const DETAIL_COLS = (k: OrderKind) => [
   { key: 'unit_price', label: 'Goods/Service Unit Price *', width: 16 },
   { key: 'total', label: 'Total Goods/Service Price', width: 18, note: 'Calculated: QTY × Unit Price.' },
 ]
-
-function styleHead(ws: Worksheet, cols: { label: string; width: number; note?: string }[], color: string) {
-  ws.columns = cols.map(c => ({ header: c.label, width: c.width }))
-  const row = ws.getRow(1)
-  row.height = 30
-  row.eachCell((cell, i) => {
-    cell.font = { bold: true, color: { argb: 'FFFFFFFF' } }
-    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: color } }
-    cell.alignment = { vertical: 'middle', wrapText: true }
-    const note = cols[i - 1]?.note
-    if (note) cell.note = note
-  })
-  ws.views = [{ state: 'frozen', ySplit: 1 }]
-}
 
 interface OrderOut extends OrderIn {
   stakeholder_tax: string
@@ -222,17 +208,6 @@ export async function buildOrderWorkbook(
   }
   const buf = await wb.xlsx.writeBuffer()
   return new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
-}
-
-export function saveBlob(blob: Blob, name: string) {
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = name
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 2000)
 }
 
 const text = (v: unknown) => cellText(v).trim()

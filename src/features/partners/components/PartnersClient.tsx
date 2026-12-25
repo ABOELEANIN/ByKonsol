@@ -5,12 +5,15 @@ import { useLocale, useT } from '@/infra/i18n/client'
 import { useOrgTypes } from '@/features/company/orgTypes'
 import { Btn, C, Empty, Input, PageHeader, Panel, useToast } from '@/shared/ui/kit'
 import { usePartnerList, type PartnerList } from '../hooks/usePartnerList'
+import { EntryNote } from '@/shared/ui/EntryNote'
+import { useEntryMode } from '@/shared/ui/useEntryMode'
 import { AddPartner } from './list/AddPartner'
+import { PartnerUpload } from './list/PartnerUpload'
 import { ListFilters, RoleChips } from './list/ListFilters'
 import { PartnerTable, type Names } from './list/PartnerTable'
 import { ReviewList } from './list/ReviewList'
 import { PartnerDrawer } from './PartnerDrawer'
-import { ROLE_LABEL, select } from './partnersShared'
+import { ROLE_LABEL, SOURCE_ONLY, select } from './partnersShared'
 
 function ListBody({ m, names, onOpen }: { m: PartnerList; names: Names; onOpen: (id: string) => void }) {
   const t = useT()
@@ -65,6 +68,36 @@ function PickTenant({ m, onPicked }: { m: ReturnType<typeof usePartnerList>; onP
   )
 }
 
+type TopProps = {
+  m: PartnerList
+  ways: { manual: boolean; source: boolean }
+  canEdit: boolean
+  isPlatformAdmin: boolean
+  review: () => void
+  upload: () => void
+  add: () => void
+}
+function TopButtons({ m, ways, canEdit, isPlatformAdmin, review, upload, add }: TopProps) {
+  const t = useT()
+  return (
+    <span style={{ display: 'flex', gap: 8 }}>
+      {isPlatformAdmin && m.counts?.review ? (
+        <Btn variant="ghost" color={C.amber} onClick={review}>
+          {t('Review list')} · {m.counts.review}
+        </Btn>
+      ) : null}
+      {canEdit && ways.source && (
+        <Btn variant="ghost" color={C.blue} onClick={upload}>
+          {t('UPLOAD')}
+        </Btn>
+      )}
+      {ways.manual && (
+        <Btn onClick={add}>{canEdit ? t('Add external organization') : t('Request external organization')}</Btn>
+      )}
+    </span>
+  )
+}
+
 export default function PartnersClient({
   companyName,
   tenantId,
@@ -85,6 +118,8 @@ export default function PartnersClient({
   const { types, nameOf } = useOrgTypes()
   const [openId, setOpenId] = useState<string | null>(null)
   const [adding, setAdding] = useState(false)
+  const [uploading, setUploading] = useState(false)
+  const ways = useEntryMode(m.filter.tenant, 'EXT', flash)
   const [reviewOpen, setReviewOpen] = useState(false)
   const regionNames = useMemo(() => {
     try {
@@ -116,19 +151,20 @@ export default function PartnersClient({
           company: companyName,
         })}
         right={
-          <span style={{ display: 'flex', gap: 8 }}>
-            {isPlatformAdmin && m.counts?.review ? (
-              <Btn variant="ghost" color={C.amber} onClick={() => setReviewOpen(true)}>
-                {t('Review list')} · {m.counts.review}
-              </Btn>
-            ) : null}
-            <Btn onClick={() => setAdding(true)}>
-              {canEdit ? t('Add external organization') : t('Request external organization')}
-            </Btn>
-          </span>
+          <TopButtons
+            {...{ m, ways, canEdit, isPlatformAdmin }}
+            review={() => setReviewOpen(true)}
+            upload={() => setUploading(true)}
+            add={() => setAdding(true)}
+          />
         }
       />
 
+      <EntryNote
+        mode={ways.mode}
+        manual={t('External organizations are entered by hand only. Uploading is switched off in Settings.')}
+        source={t(SOURCE_ONLY)}
+      />
       {isPlatformAdmin && <PickTenant m={m} onPicked={() => setOpenId(null)} />}
 
       <RoleChips m={m} roleLabel={roleLabel} />
@@ -157,12 +193,23 @@ export default function PartnersClient({
       {openId && (
         <PartnerDrawer
           id={openId}
+          byHand={ways.manual}
           onClose={() => setOpenId(null)}
           onChanged={m.refresh}
           roleTypes={m.assignable}
           cname={cname}
           roleLabel={roleLabel}
           flash={flash}
+        />
+      )}
+      {uploading && (
+        <PartnerUpload
+          tenant={m.filter.tenant}
+          company={m.nameOfTenant || companyName}
+          roleTypes={m.assignable}
+          types={types}
+          onClose={() => setUploading(false)}
+          onDone={m.refresh}
         />
       )}
       {adding && (

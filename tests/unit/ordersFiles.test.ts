@@ -1,6 +1,7 @@
 // Orders from files (R-001): the Excel form written and read back, any other file split for reading, and the CSV download.
 import { describe, expect, it } from 'vitest'
-import { applyMapping, distinctUoms, parseCsv, signatureOf, suggestUom } from '@/features/orders/lib/ordersMapping'
+import { applyMapping, distinctUoms, signatureOf, suggestUom } from '@/features/orders/lib/ordersMapping'
+import { parseCsv } from '@/shared/lib/sheet'
 import { buildOrderWorkbook, parseOrderWorkbook } from '@/features/orders/lib/ordersExcel'
 import { fileToChunks, ordersToCsv, rowsToOrders } from '@/features/orders/lib/ordersBulk'
 

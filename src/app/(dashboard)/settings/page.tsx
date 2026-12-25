@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import { AppearanceCard } from '@/features/appearance'
 import { DemoSettings, SuperAdminSettings } from '@/features/admin/settings'
 import { FeatureSettings } from '@/features/company/features'
-import { SettingsOrganization } from '@/features/company/settings'
+import { DataEntrySettings, SettingsOrganization } from '@/features/company/settings'
 import { ComplianceSettings } from '@/features/customs/settings'
 import { FxScheduleSettings } from '@/features/master-data/settings'
 import { EmailSettings, WecomSettings, WhatsAppSettings } from '@/features/messaging/settings'
@@ -44,6 +44,9 @@ export default async function SettingsPage(props: { searchParams: Promise<{ comp
         {me.isPlatformAdmin && <WecomSettings organizations={await portalOrganizations()} />}
         <FeatureSettings key={`features-${company}`} company={company} />
         <OrderEntrySettings key={`orders-${company}`} company={company} />
+        {(['ITM', 'BOM', 'EXT', 'LOC'] as const).map(kind => (
+          <DataEntrySettings key={`${kind}-${company}`} kind={kind} company={company} />
+        ))}
         <ComplianceSettings key={`compliance-${company}`} company={company} />
         <FxScheduleSettings />
         <System />

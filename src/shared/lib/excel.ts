@@ -2,6 +2,7 @@
 import type * as ExcelJS from 'exceljs'
 
 type ExcelNS = typeof ExcelJS
+type Worksheet = ExcelJS.Worksheet
 export type { Workbook, Worksheet } from 'exceljs'
 
 /** Loads the browser build of ExcelJS (it avoids Node-only modules). */
@@ -22,4 +23,19 @@ export const cellText = (v: unknown): string => {
   if ('result' in v) return cellText(v.result)
   if ('text' in v) return cellText(v.text)
   return 'richText' in v ? richText(v.richText) : ''
+}
+
+/** The first line of a form: titles in white on a colour, each with its note, and it stays in sight. */
+export function styleHead(ws: Worksheet, cols: { label: string; width: number; note?: string }[], color: string) {
+  ws.columns = cols.map(c => ({ header: c.label, width: c.width }))
+  const row = ws.getRow(1)
+  row.height = 30
+  row.eachCell((cell, i) => {
+    cell.font = { bold: true, color: { argb: 'FFFFFFFF' } }
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: color } }
+    cell.alignment = { vertical: 'middle', wrapText: true }
+    const note = cols[i - 1]?.note
+    if (note) cell.note = note
+  })
+  ws.views = [{ state: 'frozen', ySplit: 1 }]
 }

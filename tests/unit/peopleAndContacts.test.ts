@@ -134,7 +134,7 @@ async function contacts(can_edit = true) {
   flash.mockClear()
   part = await partOf(Contacts, {
     ...{ id: 'r1', onClose: vi.fn(), onChanged: vi.fn(), roleTypes: [], flash },
-    ...{ cname: String, roleLabel: String },
+    ...{ byHand: true, cname: String, roleLabel: String },
   })
 }
 
@@ -186,7 +186,7 @@ it('an external organization that is not there closes with a word instead of loa
   const onClose = vi.fn()
   part = await partOf(Contacts, {
     ...{ id: 'gone', onClose, onChanged: vi.fn(), roleTypes: [], flash },
-    ...{ cname: String, roleLabel: String },
+    ...{ byHand: true, cname: String, roleLabel: String },
   })
   expect(flash).toHaveBeenLastCalledWith('Something went wrong. Please try again.', false)
   expect(onClose).toHaveBeenCalled()

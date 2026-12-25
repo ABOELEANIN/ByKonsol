@@ -5,7 +5,7 @@ export default async function LocationsPage(props: { searchParams?: Promise<{ t?
   const searchParams = await props.searchParams
   return (
     <MasterView
-      title="LOCATIONS"
+      title="LOCATIONS & SITES"
       color="#60A5FA"
       searchParams={searchParams}
       note="Master Data · sites, ports and countries"

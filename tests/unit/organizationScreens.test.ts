@@ -8,7 +8,9 @@ import type { PeopleAdmin } from '@/features/company/components/usePeopleAdmin'
 import { DirectorsAdmin } from '@/features/director/components/DirectorsAdmin'
 import LmLdClient from '@/features/director/components/LmLdClient'
 import { MenuTree } from '@/features/navigation/components/side/MenuTree'
-import OrderEntrySettings, { OrderEntryNote, useOrderEntryMode } from '@/features/orders/components/OrderEntry'
+import OrderEntrySettings from '@/features/orders/components/OrderEntry'
+import { OrderEntryNote } from '@/features/orders/components/OrderEntryNote'
+import { useEntryMode } from '@/shared/ui/useEntryMode'
 import NewRegistrations from '@/features/signup/components/NewRegistrations'
 import { fakeDb, type Call } from './support/fakeDb'
 import { screenOf } from './support/hook'
@@ -276,14 +278,14 @@ it('how orders are entered: one way stays on, and only the Logistics Manager see
 it('the order lists follow the setting of the organization, and tell when it was not read', async () => {
   const flash = vi.fn()
   server.answers['rpc.fn_order_entry_get'] = { po_mode: 'SOURCE', so_mode: 'MANUAL' }
-  const po = await screenOf(() => useOrderEntryMode('o1', 'PO', flash))
+  const po = await screenOf(() => useEntryMode('o1', 'PO', flash))
   expect(po.now.is).toEqual({ mode: 'SOURCE', manual: false, source: true })
   await po.leave()
-  const so = await screenOf(() => useOrderEntryMode('o1', 'SO', flash))
+  const so = await screenOf(() => useEntryMode('o1', 'SO', flash))
   expect(so.now.is).toEqual({ mode: 'MANUAL', manual: true, source: false })
   await so.leave()
   server.answers['rpc.fn_order_entry_get'] = refused
-  const lost = await screenOf(() => useOrderEntryMode('o1', 'SO', flash))
+  const lost = await screenOf(() => useEntryMode('o1', 'SO', flash))
   expect(lost.now.is.mode).toBe('BOTH')
   expect(flash).toHaveBeenCalledWith('Not allowed', false)
   await lost.leave()

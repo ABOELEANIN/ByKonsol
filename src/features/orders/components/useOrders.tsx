@@ -13,7 +13,7 @@ import { useOrderLock } from '../hooks/useOrderLock'
 import { ownOrders, partyLabel, theirOrders, totalOf, type OrderFilter } from '../lib/orderRules'
 import { KIND_LABEL, type OrderKind } from '../lib/ordersExcel'
 import type { Opt } from '../lib/ordersShared'
-import { useOrderEntryMode } from './OrderEntry'
+import { useEntryMode } from '@/shared/ui/useEntryMode'
 import { theirLabel, type SharedOrder } from './OrderLinks'
 import { cellIn, num, sel, tag, td, th } from './orderStyles'
 
@@ -86,7 +86,7 @@ export function useOrders({
     T: theirLabel(kind),
     shownShared: theirOrders(shared, f),
     linksOf: (orderId: string) => links.filter(k => k.order_id === orderId),
-    entryMode: useOrderEntryMode(company, kind, flash),
+    entryMode: useEntryMode(company, kind, flash),
     pending: parties.filter(p => p.approval === 'pending'),
     temps: parties.filter(p => !p.verified && p.approval !== 'rejected'),
     approvedParties: parties.filter(p => p.approval !== 'rejected' && p.active),

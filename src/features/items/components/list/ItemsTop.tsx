@@ -60,6 +60,11 @@ export function ItemsHeader({ m }: { m: ItemsList }) {
             GOODS &amp; SERVICES SETUP, PRICES &amp; STOCK →
           </Link>
           {!isPlatformAdmin && meta?.can_write && <CompanyColumnsButton code="ITM" onChanged={m.columnsChanged} />}
+          {m.canUpload && (
+            <Btn variant="ghost" color={C.blue} onClick={() => m.setUploading(true)}>
+              UPLOAD
+            </Btn>
+          )}
           {canAdd && <Btn onClick={() => m.open(null)}>+ NEW GOODS/SERVICE</Btn>}
         </div>
       }
