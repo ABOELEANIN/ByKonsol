@@ -47,7 +47,8 @@ describe('the V6 preview on a page saved before it', () => {
     const page = normalize(old())
     expect(zones(page)).toMatchObject({ label: preview.label, title: preview.title, sub: preview.sub })
     expect(zones(page).items).toHaveLength(12)
-    expect(zones(page).items[0]).toMatchObject({ name: 'My LCM', color: '#123456' })
+    expect(zones(page).items.map(i => i.code)).toEqual(preview.items.map(i => i.code))
+    expect(zones(page).items[1]).toMatchObject({ name: 'My DRW', color: '#123456' })
     expect(page.extras.topics).toContain(preview.topic)
     zones(page).items.pop()
     expect(zones(normalize(page)).items).toHaveLength(11)
@@ -57,6 +58,7 @@ describe('the V6 preview on a page saved before it', () => {
     const page = old()
     zones(page).title = 'My title'
     zones(page).items[0].example = 'My example'
+    zones(page).items.pop()
     expect(zones(normalize(page)).title).toBe('My title')
     expect(zones(normalize(page)).items[0].example).toBe('My example')
   })

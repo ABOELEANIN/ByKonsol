@@ -155,6 +155,9 @@ const SECTIONS = ['modules', 'zones', 'features', 'cta']
 
 const previous = preview.previous
 
+/** The cards in the order of the V6 preview, for a page whose owner never moved, added or removed one */
+const inOrder = (items: ZoneItem[]) => preview.items.flatMap(p => items.filter(i => i.code === p.code))
+
 /** A page saved before the V6 preview: the texts that came with the app are replaced once, the owner's own words stay. */
 function withPreview(section: Section): Section {
   if (section.type === 'features' && section.id === 'platform') {
@@ -174,9 +177,10 @@ function withPreview(section: Section): Section {
   const added = preview.items.filter(
     a => !previous.items.some(p => a.code === p.code) && !items.some(item => item.code === a.code || item.id === a.id),
   )
+  const untouched = section.items.map(i => i.code).join() === previous.items.map(i => i.code).join()
   return {
     ...section,
-    items: [...items, ...added],
+    items: untouched ? inOrder([...items, ...added]) : [...items, ...added],
     label: section.label === previous.label ? preview.label : section.label,
     title: section.title === previous.title ? preview.title : section.title,
     sub: section.sub === previous.sub ? preview.sub : section.sub,
