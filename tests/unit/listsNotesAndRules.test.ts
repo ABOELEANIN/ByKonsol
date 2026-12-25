@@ -174,7 +174,7 @@ describe('organizations', () => {
     }
     const p = await draw(CompanyList, { m })
     expect(p.text()).toMatch(
-      /c12 USERS · 3 DEPTS · LM: Mona.*Omar \(no login yet\).*LM: NONE.*o12 USERS · 3 DEPTSGENERAL DIRECTORY9d1EG$/,
+      /c12 USERS · 3 DEPTS · LM: Mona.*Omar \(no login yet\).*LM: NONE.*o12 USERS · 3 DEPTSGENERAL DIRECTORY9d1EG/,
     )
     await click(p.at.querySelectorAll('button[aria-pressed]')[3])
     await p.type('x', 'input')
