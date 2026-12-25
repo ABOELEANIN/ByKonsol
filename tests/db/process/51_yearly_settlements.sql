@@ -18,6 +18,11 @@ create function t.sstep(no text, action text, more jsonb default '{}') returns t
 create function t.spay(no text, receipt text, more jsonb default '{}') returns text language sql stable as $$ select t.rpc('fn_stl_pay', jsonb_build_object('id', (t.stl(no)).id, 'receipt', receipt, 'paid_on', '2026-01-10') || more) $$;
 create function t.on_day(day date) returns jsonb language sql as $$ select jsonb_build_object('regime', 'TEMP_ADMISSION', 'lodged_at', day, 'released_at', day + 5) $$;
 create function t.decision(about text, id uuid) returns void language sql security definer as $$ insert into cst.paper (tenant_id, about, about_id, kind, file_name, storage_path) select t.id('NILE'), about, id, 'DECISION', 'paper.pdf', t.id('NILE') || '/papers/' || id || '/paper.pdf' $$;
+create function t.exp(no text) returns cst.exposure language sql stable security definer as $$ select e from cst.exposure e where e.exposure_no = no and e.tenant_id = t.id('NILE') $$;
+create function t.ans(no text) returns cst.exposure_answer language sql stable security definer as $$ select a from cst.exposure_answer a where a.exposure_id = (t.exp(no)).id order by a.created_at desc limit 1 $$;
+create function t.ans_sql(no text, kind text, more jsonb default '{}') returns text language sql stable as $$ select t.rpc('fn_exp_answer_save', jsonb_build_object('exposure_id', (t.exp(no)).id, 'kind', kind, 'reference', 'D-1', 'reason', 'Decision of customs') || more) $$;
+create function t.ans_step(no text, action text, note text default null) returns text language sql stable as $$ select format('select public.fn_exp_answer_step(%L, %L, %L)', (t.ans(no)).id, action, note) $$;
+create function t.rule_step(what text, action text, note text default null) returns text language sql stable security definer as $$ select format('select public.fn_stl_rule_step(%s, %L, %L)', (select max(id) from cst.charge_rule where basis = what), action, note) $$;
 create function t.accept(no text, item text, gross numeric, first date, last date) returns void language plpgsql security definer as $$ declare v_id uuid; begin
   insert into cst.norm (tenant_id, layer, norm_no, item_code, uom, valid_from, valid_to, status, document_no, document_on, approved_at) values (t.id('NILE'), 'ACCEPTED', no, item, 'KG', first, last, 'DRAFT', 'ICA-' || no, first, now()) returning id into v_id;
   insert into cst.norm_line (norm_id, tenant_id, line_no, item_code, net_qty, gross_qty, uom) values (v_id, t.id('NILE'), 1, 'C-MAT', 1, gross, 'KG');
@@ -74,7 +79,7 @@ select t.ok('fiscal years', 'an open adjustment period lets corrections in, and 
 -- the reconciliation
 create function pg_temp.live(product text, first date default '2025-01-01', last date default '2025-12-31') returns jsonb language sql as $$ select r from jsonb_array_elements(public.fn_fyr_rows(first, last)) r where r ->> 'product' = product and r ->> 'actual' <> '0' limit 1 $$;
 select t.ok('yearly reconciliation', '60,000 × 1.05 + 40,000 × 1.08 = 106,200 kg accepted, not the newest figure for all', (pg_temp.live('Y-FG') ->> 'accepted')::numeric = 106200, pg_temp.live('Y-FG')::text);
-select t.ok('yearly reconciliation', '107,000 used is 800 too much, and 800 of 110,000 kg bear 3,636.36 of 500,000 duty, never all of it', (pg_temp.live('Y-FG') ->> 'actual')::numeric = 107000 and (pg_temp.live('Y-FG') ->> 'excess')::numeric = 800 and (pg_temp.live('Y-FG') ->> 'duty')::numeric = 3636.36 and (pg_temp.live('Y-FG') ->> 'vat')::numeric = 5090.91, pg_temp.live('Y-FG')::text);
+select t.ok('yearly reconciliation', '64,000 is 1,000 over 63,000, and the 200 under 43,200 later in the year take nothing off it: 1,000 of 110,000 kg bear 4,545.45 of 500,000 duty', (pg_temp.live('Y-FG') ->> 'actual')::numeric = 107000 and (pg_temp.live('Y-FG') ->> 'excess')::numeric = 1000 and (pg_temp.live('Y-FG') ->> 'favourable')::numeric = 200 and (pg_temp.live('Y-FG') ->> 'duty')::numeric = 4545.45 and (pg_temp.live('Y-FG') ->> 'vat')::numeric = 6363.64, pg_temp.live('Y-FG')::text);
 select t.ok('yearly reconciliation', 'a month in between has its own numbers', (pg_temp.live('Y-FG', '2025-03-01', '2025-03-31') ->> 'accepted')::numeric = 63000 and (pg_temp.live('Y-FG', '2025-03-01', '2025-03-31') ->> 'excess')::numeric = 1000);
 select t.ok('yearly reconciliation', 'a product without accepted figures is not given a number, it is named', pg_temp.live('Y-FG2') ->> 'excess' is null and pg_temp.live('Y-FG2') -> 'flags' ? 'NO_ACCEPTANCE', pg_temp.live('Y-FG2')::text);
 select t.refused('wrong input', 'a reconciliation of no days', 'select public.fn_fyr_rows(''2025-02-01'', ''2025-01-01'')', 'before the first');
@@ -82,10 +87,10 @@ select t.refused('wrong input', 'a reconciliation of no days', 'select public.fn
 -- the yearly report and its steps
 select t.refused('yearly report', 'a year in which nothing was made has no report', format('select public.fn_fyr_report_make(%L)', t.yr('23/24')), 'Nothing was made');
 reset role;
-select t.breaks('prepare the yearly report', 'manager', format('select public.fn_fyr_report_make(%L)', t.yr('2025')), 'cst.yearly_line', '{cst.yearly_report,cst.yearly_line}');
+select t.breaks('prepare the yearly report', 'manager', format('select public.fn_fyr_report_make(%L)', t.yr('2025')), 'cst.exposure', '{cst.yearly_report,cst.yearly_line,cst.yearly_order,cst.exposure,cst.exposure_event}');
 set role authenticated;
 select t.refused('again', 'a second yearly report without saying why', format('select public.fn_fyr_report_make(%L)', t.yr('2025')), 'why a new version');
-select t.ok('yearly report', 'it keeps the lines as they were on that day', (t.yline('2025', 'Y-FG', 'C-MAT')).excess = 800 and (t.yline('2025', 'Y-FG', 'C-MAT')).line_id = t.dline('YA') and cardinality((t.yline('2025', 'Y-FG', 'C-MAT')).norm_ids) = 2);
+select t.ok('yearly report', 'it keeps the lines as they were on that day', (t.yline('2025', 'Y-FG', 'C-MAT')).excess = 1000 and (t.yline('2025', 'Y-FG', 'C-MAT')).line_id = t.dline('YA') and cardinality((t.yline('2025', 'Y-FG', 'C-MAT')).norm_ids) = 2);
 do $$ begin perform t.do(format('select public.fn_fyr_report_make(%L, ''a paper was missing'')', t.yr('2025'))); end $$;
 select t.ok('yearly report', 'a new version replaces the old one, which stays', (t.rep('2025')).version = 2 and (select count(*) = 2 from cst.yearly_report where year_id = t.yr('2025')));
 select t.ok('yearly report', 'it names the approvals, the lots and the declarations', (select jsonb_array_length(r -> 'approvals') = 2 and r #>> '{lots,0,declaration_no}' = 'YA' and r -> 'lines' -> 0 ? 'pof' from public.fn_fyr_report((t.rep('2025')).id) r), public.fn_fyr_report((t.rep('2025')).id)::text);
@@ -144,6 +149,16 @@ reset role;
 select t.breaks('set a rule of the monthly charge', 'manager', t.rpc('fn_stl_rule_save', '{"month_pct": 1.5, "vat_pct": 14, "basis": "Letter of customs", "valid_from": "2025-12-01"}'), 'cst.charge_rule', '{cst.charge_rule}');
 set role authenticated;
 select t.refused('again', 'two rules of the charge from one day', t.rpc('fn_stl_rule_save', '{"month_pct": 2, "basis": "x", "valid_from": "2025-12-01"}'), 'already starts');
+select t.ok('monthly charge', 'a rule that nobody else approved is not used', t.calc('ST-A', 'vat') is null);
+do $$ begin perform t.do(t.stl_sql('ST-A', 'YA', 100000, jsonb_build_object('id', (t.stl('ST-A')).id, 'qty', 800))); end $$;
+select t.ok('monthly charge', 'and a settlement worked out again still stands on the common rule', t.sview('ST-A') #>> '{calc,vat_pct}' is null, t.sview('ST-A')::text);
+select t.refused('monthly charge', 'the one who wrote a rule does not approve it', t.rule_step('Letter of customs', 'APPROVE'), 'Another person');
+select t.refused('wrong input', 'a rule of the charge refused without a reason', t.rule_step('Letter of customs', 'REFUSE'), 'Enter the reason');
+reset role;
+select t.breaks('decide on a rule of the monthly charge', 'approver', t.rule_step('Letter of customs', 'APPROVE'), 'cst.charge_rule', '{cst.charge_rule}');
+set role authenticated;
+select t.refused('again', 'decide on a rule of the charge twice', t.rule_step('Letter of customs', 'APPROVE'), 'does not fit');
+select t.as_person('manager');
 do $$ begin perform t.do(t.stl_sql('ST-A', 'YA', 100000, jsonb_build_object('id', (t.stl('ST-A')).id, 'qty', 800))); perform t.do(t.stl_sql('ST-B', 'YB', 100000, jsonb_build_object('id', (t.stl('ST-B')).id))); end $$;
 select t.ok('monthly charge', 'VAT on the charge is 2,520, together 20,520, and with the duty 120,520', t.calc('ST-A', 'charge') = 18000 and t.calc('ST-A', 'vat') = 2520 and t.calc('ST-A', 'additional') = 20520 and t.calc('ST-A', 'total') = 120520, t.sview('ST-A')::text);
 select t.ok('monthly charge', 'the second declaration has its own first day: 6 months, 9,000 and 1,260', t.calc('ST-B', 'charge') = 9000 and t.calc('ST-B', 'vat') = 1260 and t.calc('ST-B', 'total') = 110260);
@@ -161,7 +176,8 @@ set role authenticated;
 select t.refused('again', 'approve a settlement twice', t.sstep('ST-A', 'APPROVE'), 'does not fit');
 select t.as_person('manager');
 select t.refused('wrong input', 'a settlement sent without a number', t.sstep('ST-A', 'SUBMIT'), 'number of the paper');
-do $$ begin perform t.do(t.sstep('ST-A', 'SUBMIT', '{"reference": "L-1"}')); end $$;
+select t.refused('settlements', 'nor on a rule that no official source confirms, unless somebody says why', t.sstep('ST-A', 'SUBMIT', '{"reference": "L-1"}'), 'No official source confirms');
+do $$ begin perform t.do(t.sstep('ST-A', 'SUBMIT', '{"reference": "L-1", "note": "Customs asked for it with this rate"}')); end $$;
 select t.refused('wrong input', 'an assessment with an amount left out', t.sstep('ST-A', 'ASSESS', '{"reference": "A-1", "duty": 90000, "charge": 16200}'), 'Enter each amount');
 do $$ begin perform t.do(t.sstep('ST-A', 'ASSESS', '{"reference": "A-1", "duty": 90000, "charge": 16200, "vat": 2268}')); end $$;
 select t.ok('settlements', 'what was calculated, sent and assessed stay beside each other', (select count(*) = 15 and sum(amount) filter (where stage = 'CALCULATED') = 120520 and sum(amount) filter (where stage = 'SUBMITTED') = 120520 and sum(amount) filter (where stage = 'ASSESSED') = 108468 from cst.settlement_amount where settlement_id = (t.stl('ST-A')).id));
@@ -197,7 +213,7 @@ do $$ begin perform t.do(t.sstep('ST-B', 'REVIEW')); end $$;
 select t.as_person('approver');
 do $$ begin perform t.do(t.sstep('ST-B', 'APPROVE')); end $$;
 select t.as_person('manager');
-do $$ begin perform t.do(t.sstep('ST-B', 'SUBMIT', '{"reference": "L-2"}')); perform t.do(t.sstep('ST-B', 'ASSESS', '{"reference": "A-2", "duty": 100000, "charge": 9000, "vat": 1260, "day": "2025-10-01"}')); end $$;
+do $$ begin perform t.do(t.sstep('ST-B', 'SUBMIT', '{"reference": "L-2", "note": "As for ST-A"}')); perform t.do(t.sstep('ST-B', 'ASSESS', '{"reference": "A-2", "duty": 100000, "charge": 9000, "vat": 1260, "day": "2025-10-01"}')); end $$;
 select t.as_person('approver');
 do $$ begin perform t.do(t.sstep('ST-B', 'ACCEPT')); perform t.do(t.sstep('ST-B', 'AUTHORISE')); end $$;
 select t.as_person('manager');
@@ -216,11 +232,14 @@ do $$ begin perform t.decision('SETTLEMENT', (t.stl('ST-B')).id); perform t.deci
 select t.ok('settlements', 'payment, Finance and customs each have a status of their own', (select s ->> 'paid' = 'PAID' and s ->> 'customs' = 'CLOSED' and s ->> 'finance' is not null from t.sview('ST-B') s) and (t.stl('ST-A')).finance_at is null);
 
 -- what the report found is settled once
-create function pg_temp.found(product text) returns jsonb language sql as $$ select f from jsonb_array_elements(public.fn_stl_home() -> 'found') f where f ->> 'product' = product $$;
-select t.ok('settlements', 'the yearly report proposes what is not settled yet', (pg_temp.found('Y-FG') ->> 'duty')::numeric = 3636.36, pg_temp.found('Y-FG')::text);
-do $$ begin perform t.do(t.stl_sql('ST-Y', 'YA', 3636.36, jsonb_build_object('report_id', (t.rep('2025')).id, 'product', 'Y-FG', 'qty', 800, 'vat_on_duty', 5090.91))); end $$;
-select t.ok('settlements', 'then it proposes it no more', pg_temp.found('Y-FG') is null);
-select t.refused('settlements', 'and it is not settled twice for one year', t.stl_sql('ST-Z', 'YA', 1, jsonb_build_object('report_id', (t.rep('2025')).id, 'product', 'Y-FG')), 'already settled');
+create function pg_temp.found(product text) returns jsonb language sql as $$ select f from jsonb_array_elements(public.fn_stl_home() -> 'found') f where f ->> 'product' = product and f ->> 'kind' in ('EXCESS', 'NO_ACCEPTANCE') limit 1 $$;
+select t.ok('differences', 'the yearly report proposes what is not settled yet, with the order it comes from', (pg_temp.found('Y-FG') ->> 'left_duty')::numeric = 4545.45 and pg_temp.found('Y-FG') ->> 'state' = 'OPEN' and pg_temp.found('Y-FG') ->> 'exposure_no' = '2025-0001' and jsonb_array_length(pg_temp.found('Y-FG') -> 'orders') = 2, pg_temp.found('Y-FG')::text);
+select t.refused('settlements', 'the duty of a difference is worked out, not typed in', t.stl_sql('ST-Y', 'YA', 4000, jsonb_build_object('report_id', (t.rep('2025')).id, 'product', 'Y-FG')), 'works out 4545.45 of duty');
+select t.refused('settlements', 'nor more of it than the report found', t.stl_sql('ST-Y', 'YA', null, jsonb_build_object('report_id', (t.rep('2025')).id, 'product', 'Y-FG', 'qty', 1001)), 'Only 1000');
+do $$ begin perform t.do(t.stl_sql('ST-Y', 'YA', null, jsonb_build_object('report_id', (t.rep('2025')).id, 'product', 'Y-FG'))); end $$;
+select t.ok('settlements', 'a settlement of the report takes its amounts from the differences', (select s.principal = 4545.45 and s.vat_on_duty = 6363.64 and s.qty = 1000 from t.stl('ST-Y') s) and t.sview('ST-Y') #>> '{differences,0,exposure_no}' = '2025-0001', t.sview('ST-Y')::text);
+select t.ok('differences', 'then nothing of it is left to propose', pg_temp.found('Y-FG') ->> 'state' = 'IN_WORK' and (pg_temp.found('Y-FG') ->> 'left_qty')::numeric = 0, pg_temp.found('Y-FG')::text);
+select t.refused('settlements', 'and it is not settled twice for one year', t.stl_sql('ST-Z', 'YA', null, jsonb_build_object('report_id', (t.rep('2025')).id, 'product', 'Y-FG')), 'already settled');
 
 -- closing the year
 select t.refused('fiscal years', 'a year with open periods is not closed', format('select public.fn_fyr_close(%L, true)', t.yr('2025')), 'every period');
@@ -228,7 +247,31 @@ do $$ declare p record; begin for p in select id from cst.fiscal_period where ye
 select t.refused('fiscal years', 'nor before customs and Finance are done', format('select public.fn_fyr_close(%L, true)', t.yr('2025')), 'Customs has to close');
 do $$ begin perform t.decision('YEARLY_REPORT', (t.rep('2025')).id); perform t.do(t.ystep('2025', 'CUSTOMS_CLOSED', 'C-1')); perform t.do(t.ystep('2025', 'FINANCE_ACKNOWLEDGED')); perform t.do(t.ystep('2025', 'POSTING_CHECKED')); end $$;
 select t.refused('fiscal years', 'nor with an open settlement', format('select public.fn_fyr_close(%L, true)', t.yr('2025')), 'still open');
-do $$ begin perform t.do(t.sstep('ST-Y', 'WITHDRAW', '{"note": "already in ST-A"}')); end $$;
+do $$ begin perform t.do(t.sstep('ST-Y', 'WITHDRAW', '{"note": "customs decided"}')); end $$;
+select t.refused('fiscal years', 'nor with a difference that nobody answered, even without any settlement', format('select public.fn_fyr_close(%L, true)', t.yr('2025')), 'without an answer: 2025-0001');
+select t.refused('wrong input', 'an answer to a difference without its paper', t.ans_sql('2025-0001', 'WAIVED', '{"reference": " "}'), 'number of the paper');
+select t.refused('wrong input', 'an answer to a difference without a reason', t.ans_sql('2025-0001', 'WAIVED', '{"reason": ""}'), 'Enter the reason');
+select t.refused('wrong input', 'an answer to a difference of an unknown kind', t.ans_sql('2025-0001', 'FORGOTTEN'), 'kind of answer');
+select t.refused('wrong input', 'an answer to more than the difference is', t.ans_sql('2025-0001', 'WAIVED', '{"qty": 1001}'), 'Only 1000');
+reset role;
+select t.breaks('answer a difference', 'manager', t.ans_sql('2025-0001', 'WAIVED'), 'cst.exposure_answer', '{cst.exposure_answer}');
+set role authenticated;
+select t.refused('again', 'answer a difference twice', t.ans_sql('2025-0001', 'WAIVED'), 'Nothing of this difference is left');
+select t.ok('differences', 'a proposed answer closes nothing', pg_temp.found('Y-FG') ->> 'state' = 'IN_WORK', pg_temp.found('Y-FG')::text);
+select t.refused('fiscal years', 'nor does the year close on it', format('select public.fn_fyr_close(%L, true)', t.yr('2025')), 'without an answer');
+select t.refused('differences', 'the one who prepared an answer does not approve it', t.ans_step('2025-0001', 'APPROVE'), 'Another person');
+select t.as_person('approver');
+select t.refused('differences', 'nor is it approved without the paper of the authority', t.ans_step('2025-0001', 'APPROVE'), 'document of the authority');
+select t.refused('wrong input', 'an answer refused without a reason', t.ans_step('2025-0001', 'REFUSE'), 'Enter the reason');
+do $$ begin perform t.decision('EXPOSURE_ANSWER', (t.ans('2025-0001')).id); end $$;
+reset role;
+select t.breaks('decide on an answer', 'approver', t.ans_step('2025-0001', 'APPROVE'), 'cst.exposure_answer', '{cst.exposure_answer}');
+set role authenticated;
+select t.refused('again', 'decide on an answer twice', t.ans_step('2025-0001', 'APPROVE'), 'does not fit');
+select t.as_person('manager');
+select t.ok('differences', 'an approved answer with its paper closes the difference', pg_temp.found('Y-FG') ->> 'state' = 'DONE', pg_temp.found('Y-FG')::text);
+select t.refused('fiscal years', 'material that nobody explained and a product without accepted figures hold the year open too', format('select public.fn_fyr_close(%L, true)', t.yr('2025')), 'missing in the numbers of the year: 2025-0002, 2025-0003');
+do $$ declare n text; begin foreach n in array '{2025-0002,2025-0003}'::text[] loop perform t.do(t.ans_sql(n, 'EXPLAINED')); perform t.decision('EXPOSURE_ANSWER', (t.ans(n)).id); perform t.as_person('approver'); perform t.do(t.ans_step(n, 'APPROVE')); perform t.as_person('manager'); end loop; end $$;
 select t.refused('fiscal years', 'nor by the one who prepared the report', format('select public.fn_fyr_close(%L, true)', t.yr('2025')), 'Another person');
 reset role;
 select t.breaks('close a fiscal year', 'approver', format('select public.fn_fyr_close(%L, true)', t.yr('2025')), 'cst.fiscal_event', '{cst.fiscal_year,cst.fiscal_event}');
@@ -239,6 +282,17 @@ select t.refused('wrong input', 'a fiscal year reopened without a reason', forma
 do $$ begin perform public.fn_fyr_close(t.yr('2025'), false, 'customs asked again'); end $$;
 select t.ok('fiscal years', 'it is reopened with a reason that everybody sees', exists (select 1 from jsonb_array_elements(public.fn_fyr_home() -> 'years') y cross join jsonb_array_elements(y -> 'events') e where e ->> 'note' = 'customs asked again'));
 
+-- something is written down after the report was prepared: the report is old
+do $$ begin perform t.do(format('select public.fn_fyr_period_lock(%s, false, ''late order'')', p)) from (select t.period_of('2025', '2025-10-31') p) x; perform t.do(t.mo_sql('YO-5', '{"item_code": "Y-FG2", "started_on": "2025-10-01"}')); perform t.do(t.mv('YO-5', 'ISSUE', 5, '{"item_code": "C-MAT", "lot_no": "YB/1", "moved_on": "2025-10-10"}')); perform t.do(t.mo_step('YO-5', 'FINISH', '{"produced": 4, "day": "2025-10-31"}')); perform t.do(t.lock_sql('2025', '2025-10-15', true)); end $$;
+select t.as_person('approver');
+select t.refused('fiscal years', 'a year whose books changed after its report is not closed', format('select public.fn_fyr_close(%L, true)', t.yr('2025')), 'after the yearly report was prepared');
+select t.as_person('manager');
+do $$ begin perform t.do(format('select public.fn_fyr_report_make(%L, ''an order came late'')', t.yr('2025'))); end $$;
+select t.ok('differences', 'a new version keeps the number and the answer of a difference that did not change', pg_temp.found('Y-FG') ->> 'exposure_no' = '2025-0001' and pg_temp.found('Y-FG') ->> 'state' = 'DONE', pg_temp.found('Y-FG')::text);
+select t.ok('differences', 'one that grew is open again for what is more, and tells what it was', pg_temp.found('Y-FG2') ->> 'state' = 'OPEN' and pg_temp.found('Y-FG2') -> 'history' -> 0 ->> 'what' = 'CHANGED' and (pg_temp.found('Y-FG2') -> 'history' -> 0 ->> 'qty_before')::numeric = 150, pg_temp.found('Y-FG2')::text);
+do $$ begin perform t.do(t.ans_step('2025-0001', 'TAKE_BACK', 'customs changed its mind')); end $$;
+select t.ok('differences', 'an answer that is taken back leaves the difference open', pg_temp.found('Y-FG') ->> 'state' = 'OPEN' and (pg_temp.found('Y-FG') ->> 'left_qty')::numeric = 1000, pg_temp.found('Y-FG')::text);
+
 -- nobody else
 select t.as_person('purchaser');
 select t.refused('no right', 'a purchaser sees no fiscal years', 'select public.fn_fyr_home()', 'manager');
@@ -248,11 +302,14 @@ select t.refused('no right', 'a purchaser prepares the yearly report', format('s
 select t.refused('no right', 'a purchaser reviews the yearly report', t.ystep('2025', 'EXAMINED', 'X'), 'manager');
 select t.refused('no right', 'a purchaser closes a fiscal year', format('select public.fn_fyr_close(%L, true)', t.yr('2025')), 'manager');
 select t.refused('no right', 'a purchaser sets a rule of the charge', t.rpc('fn_stl_rule_save', '{"month_pct": 1, "basis": "x", "valid_from": "2025-01-01"}'), 'manager');
+select t.refused('no right', 'a purchaser decides on a rule of the charge', t.rule_step('Letter of customs', 'APPROVE'), 'manager');
 select t.refused('no right', 'a purchaser prepares a settlement', t.stl_sql('ST-P', 'YA', 1), 'manager');
 select t.refused('no right', 'a purchaser approves a settlement', t.sstep('ST-A', 'APPROVE'), 'manager');
 select t.refused('no right', 'a purchaser pays a settlement', t.spay('ST-A', 'R-9', '{"duty": 1}'), 'manager');
+select t.refused('no right', 'a purchaser answers a difference', t.ans_sql('2025-0001', 'WAIVED'), 'manager');
+select t.refused('no right', 'a purchaser decides on an answer', t.ans_step('2025-0001', 'APPROVE'), 'manager');
 select t.refused('no right', 'a purchaser undoes a payment of a settlement', 'select public.fn_stl_pay_undo(1, ''x'')', 'manager');
 select t.as_person('other_manager');
-select t.ok('settlements', 'another organization sees none of it', not exists (select 1 from cst.settlement) and not exists (select 1 from cst.fiscal_year) and not exists (select 1 from cst.yearly_line) and (select bool_and(tenant_id is null) from cst.charge_rule));
+select t.ok('settlements', 'another organization sees none of it', not exists (select 1 from cst.settlement) and not exists (select 1 from cst.fiscal_year) and not exists (select 1 from cst.yearly_line) and not exists (select 1 from cst.yearly_order) and not exists (select 1 from cst.exposure) and not exists (select 1 from cst.exposure_answer) and (select bool_and(tenant_id is null) from cst.charge_rule));
 select t.as_person('manager');
 reset role;

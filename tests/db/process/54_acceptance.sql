@@ -208,11 +208,11 @@ do $$ begin perform t.do(t.spay('A-ST71', 'A-R66', '{"duty": 60000}')); end $$;
 select t.ok('V6.0', '66: 85,000 less 60,000 paid leaves 25,000', t.on('A-71', 'payable') = 25000, t.o('A-71')::text);
 
 -- other rates from another day, each settlement keeps those of its own day
-do $$ begin perform t.owed('A-76', 1000, 1000000, 0, t.on_day('2025-02-01')); perform t.do(t.rpc('fn_stl_rule_save', '{"month_pct": 2, "vat_pct": 0, "basis": "Test rule from February", "valid_from": "2026-02-01"}'));
+do $$ begin perform t.owed('A-76', 1000, 1000000, 0, t.on_day('2025-02-01')); perform t.do(t.rpc('fn_stl_rule_save', '{"month_pct": 2, "vat_pct": 0, "basis": "Test rule from February", "valid_from": "2026-02-01"}')); perform t.as_person('approver'); perform t.do(t.rule_step('Test rule from February', 'APPROVE')); perform t.as_person('manager');
   perform t.do(t.stl_sql('A-ST76', 'A-76', 100000, '{"required_on": "2026-02-01", "counts_until": "2026-02-01"}')); perform t.do(t.stl_sql('A-ST76B', 'A-76', 100000, '{"required_on": "2026-01-31", "counts_until": "2026-01-31"}')); end $$;
 select t.ok('V6.0', '76: 2 % from February, 1.5 % the day before', t.calc('A-ST76', 'charge') = 24000 and t.calc('A-ST76B', 'charge') = 18000 and t.calc('A-ST73', 'charge') = 9000, t.sview('A-ST76B')::text);
 select t.ok('V6.0', '81: VAT of 0 leaves the charge as it is', t.calc('A-ST76', 'vat') = 0 and t.calc('A-ST76', 'total') = 124000, t.sview('A-ST76')::text);
-do $$ begin perform t.owed('A-80', 1000, 1000000, 0, t.on_day('2025-03-01')); perform t.do(t.rpc('fn_stl_rule_save', '{"month_pct": 2, "vat_pct": 10, "basis": "Test rule from March", "valid_from": "2026-03-01"}')); perform t.do(t.stl_sql('A-ST80', 'A-80', 100000, '{"required_on": "2026-03-01", "counts_until": "2026-03-01"}')); end $$;
+do $$ begin perform t.owed('A-80', 1000, 1000000, 0, t.on_day('2025-03-01')); perform t.do(t.rpc('fn_stl_rule_save', '{"month_pct": 2, "vat_pct": 10, "basis": "Test rule from March", "valid_from": "2026-03-01"}')); perform t.as_person('approver'); perform t.do(t.rule_step('Test rule from March', 'APPROVE')); perform t.as_person('manager'); perform t.do(t.stl_sql('A-ST80', 'A-80', 100000, '{"required_on": "2026-03-01", "counts_until": "2026-03-01"}')); end $$;
 select t.ok('V6.0', '80: another VAT rate changes the VAT, not the charge and not the months', t.calc('A-ST80', 'charge') = t.calc('A-ST76', 'charge') and t.sview('A-ST80') #> '{calc,parts,0,months}' = t.sview('A-ST76') #> '{calc,parts,0,months}' and t.calc('A-ST80', 'vat') = 2400, t.sview('A-ST80')::text);
 
 -- one declaration, two goods, two rates

@@ -46,6 +46,7 @@ export function useAdjustments(flash: (msg: string, ok?: boolean) => void) {
     save: (v: Values) => form.save(() => run(() => data.saveAdjustment(db, toSave(v, lineOf(v))))),
     press: (id: string, action: string, note = '') => run(() => data.adjustmentStep(db, { id, action, note })),
     saveStep: (v: Values) => step.save(() => run(() => data.adjustmentStep(db, v))),
+    retry: (settlement: string) => run(() => data.retryAdjustment(db, settlement), 'Tried again'),
     reverse: (id: string, note: string) => run(() => data.reverseAdjustment(db, id, note)),
   }
 }

@@ -1,6 +1,7 @@
 -- Foreign goods that are exported again unchanged: their duty comes back under its own rule and its own last day (programme V5.0).
 set client_min_messages = warning;
 update goods_services.entitlement_scheme set return_months = 12 where scheme_code = 'EG-DRW';
+insert into cst.refused_goods_rule (country_code, refund_pct, return_months, effective_from, basis) select 'EG', 100, 12, '2020-01-01', 'Test rule for refused goods' where not exists (select 1 from cst.refused_goods_rule);
 create function t.back(icd text, ecd text, kg numeric, more jsonb default '{}') returns text language sql stable as $$ select format('select public.fn_rcv_return_save(%L)', jsonb_strip_nulls(jsonb_build_object('item_code', 'C-MAT', 'lot_no', icd || '/1',
   'declaration_line_id', t.dline(ecd), 'qty', kg, 'reason', 'NO_LOCAL_EQUIVALENT', 'checked_on', current_date - 5, 'check_ref', 'CHECK-1', 'released_on', current_date - 4) || more)) $$;
 create function t.unback(id bigint, note text default 'wrong lot') returns text language sql immutable as $$ select format('select public.fn_rcv_return_undo(%s, %L)', id, note) $$;

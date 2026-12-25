@@ -578,3 +578,9 @@ fn_tower_home()>jsonb
 fn_trace_export(p_consumption bigint)>jsonb
 fn_trace_home(p_find text DEFAULT NULL::text)>jsonb
 fn_trace_lot(p_item text, p_lot text)>jsonb
+fn_exp_answer_save(p jsonb)>uuid
+fn_exp_answer_step(p_id uuid, p_action text, p_note text DEFAULT NULL::text)>void
+fn_stl_rule_step(p_id bigint, p_action text, p_note text DEFAULT NULL::text)>void
+fn_lca_retry(p_settlement uuid)>text
+fn_fnl_rules()>jsonb
+fn_fnl_rule_save(p jsonb)>bigint

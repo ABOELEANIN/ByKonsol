@@ -98,6 +98,17 @@ export type Settlement = {
   payments: Payment[]
   events: { id: number; action: string; happened_on: string; reference: S; note: S; by: S }[]
   papers: Paper[]
+  /** Its amounts come from these differences of the yearly report and are not typed in */
+  from_report: boolean
+  differences: {
+    exposure_no: string
+    material: string
+    lot_no: S
+    site_code: S
+    qty: number
+    duty: number
+    vat: number
+  }[]
 }
 export type Rule = {
   id: number
@@ -111,24 +122,81 @@ export type Rule = {
   own: boolean
   confirmed: boolean
   by: S
+  /** Only an approved rule is used */
+  status: 'PROPOSED' | 'APPROVED' | 'REFUSED'
+  decided_why: S
+  mine: boolean
+  decider: S
 }
-/** Too much material that a yearly report found and nobody has settled */
+/** One finished order inside a difference */
+export type FoundOrder = {
+  order_no: string
+  finished_on: S
+  accepted: N
+  actual: N
+  excess: N
+  favourable: N
+  figures: S
+}
+/** What answers a difference when it is not paid */
+export type Answer = {
+  id: string
+  kind: 'WAIVED' | 'EXEMPT' | 'EXPLAINED' | 'OTHER'
+  qty: number
+  duty: number
+  vat: number
+  reference: string
+  reason: string
+  status: 'PROPOSED' | 'APPROVED' | 'REFUSED' | 'TAKEN_BACK'
+  decided_why: S
+  mine: boolean
+  day: string
+  decided_on: S
+  by: S
+  decider: S
+  papers: Paper[]
+}
+/** A difference that a yearly report found, and where it stands */
 export type Found = {
+  id: string
+  exposure_no: string
+  kind: 'EXCESS' | 'NO_ACCEPTANCE' | 'NOT_IN_ACCEPTANCE' | 'NOT_EXPLAINED' | 'NO_LOT' | 'NO_DECLARATION' | 'NO_DUTY'
   report_id: string
   year: string
-  line_id: string
+  year_open: boolean
+  line_id: S
   declaration_no: S
-  line_no: number
+  line_no: N
   regime: string
-  registered_on: S
+  site_code: S
   product: string
   material: string
-  treatment: 'OVERCLAIM' | 'DUTY_DUE'
+  lot_no: S
+  treatment: 'OVERCLAIM' | 'DUTY_DUE' | 'INFORMATION'
   uom: S
   currency: S
   qty: number
-  duty: N
-  vat: N
+  duty: number
+  vat: number
+  state: 'OPEN' | 'IN_WORK' | 'DONE' | 'GONE'
+  left_qty: number
+  left_duty: number
+  left_vat: number
+  orders: FoundOrder[]
+  settlements: S
+  history:
+    | {
+        id: number
+        what: 'FOUND' | 'CHANGED' | 'GONE'
+        version: number
+        qty_before: N
+        qty: N
+        duty_before: N
+        duty: N
+        day: string
+      }[]
+    | null
+  answers: Answer[]
 }
 export type ImportLine = {
   line_id: string
@@ -189,6 +257,33 @@ export const TREATMENTS: Opt[] = [
   { value: 'INFORMATION', label: 'For information' },
   { value: 'OVERCLAIM', label: 'Too much claimed back' },
   { value: 'DUTY_DUE', label: 'Duty is due' },
+]
+export const DIFFERENCES: Opt[] = [
+  { value: 'EXCESS', label: 'More used than the authority accepts' },
+  { value: 'NO_ACCEPTANCE', label: 'No accepted figures on that day' },
+  { value: 'NOT_IN_ACCEPTANCE', label: 'This material is not in the accepted figures' },
+  { value: 'NOT_EXPLAINED', label: 'Something is not explained' },
+  { value: 'NO_LOT', label: 'No lot is written down' },
+  { value: 'NO_DECLARATION', label: 'No import declaration' },
+  { value: 'NO_DUTY', label: 'The duty is not known' },
+]
+export const STATES: Opt[] = [
+  { value: 'OPEN', label: 'Without an answer' },
+  { value: 'IN_WORK', label: 'In work' },
+  { value: 'DONE', label: 'Settled or answered' },
+  { value: 'GONE', label: 'Not in the newest report any more' },
+]
+export const ANSWERS: Opt[] = [
+  { value: 'WAIVED', label: 'Customs does not ask for it' },
+  { value: 'EXEMPT', label: 'Exempt from duty' },
+  { value: 'EXPLAINED', label: 'Explained and accepted' },
+  { value: 'OTHER', label: 'Another decision' },
+]
+export const ANSWER_STATES: Opt[] = [
+  { value: 'PROPOSED', label: 'Waits for approval' },
+  { value: 'APPROVED', label: 'Approved' },
+  { value: 'REFUSED', label: 'Refused' },
+  { value: 'TAKEN_BACK', label: 'Taken back' },
 ]
 export const ACTIONS: Opt[] = [
   { value: 'PREPARED', label: 'Prepared' },

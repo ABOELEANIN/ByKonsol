@@ -3,9 +3,10 @@ import { PageHeader, useToast } from '@/shared/ui/kit'
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { Tabs } from '@/shared/ui/register'
 import { useSettlements, type Loaded, type Tab } from '../hooks/useSettlements'
+import { DifferenceWindow } from './DifferenceWindow'
 import { FoundTab } from './FoundTab'
 import { RuleForm, RulesTab } from './RulesTab'
-import { SettlementForm, StepForm } from './SettlementForms'
+import { AnswerForm, SettlementForm, StepForm } from './SettlementForms'
 import { SettlementsList } from './SettlementsList'
 import { SettlementWindow } from './SettlementWindow'
 
@@ -24,7 +25,9 @@ function Loadable({ m }: { m: Loaded }) {
       <Tabs tabs={TABS} at={m.tab} go={m.setTab} />
       <Page m={m} />
       {m.shown && <SettlementWindow m={m} s={m.shown} />}
+      <DifferenceWindow m={m} />
       <SettlementForm m={m} />
+      <AnswerForm m={m} />
       <StepForm m={m} />
       <RuleForm m={m} />
     </>

@@ -5986,6 +5986,7 @@ test.describe('customs with a second person', () => {
     await again()
     await press('SEND TO CUSTOMS')
     await field('NUMBER OF THE PAPER').fill('SUB-1')
+    await field('WHY IT IS SENT ON AN UNCONFIRMED RULE').fill('Customs asked for this rate')
     await press('SAVE')
     await expect(form.getByText('Sent to customs').first()).toBeVisible()
 
@@ -6299,6 +6300,8 @@ test.describe('customs with a second person', () => {
     screenSql(`insert into goods_services.entitlement_scheme (scheme_code, kind, name_ar, refund_pct, period_months, return_months, effective_from)
       select 'EG-DRW', 'DRAWBACK', 'رد الرسوم', 100, 18, 12, '2020-01-01' where not exists (select 1 from goods_services.entitlement_scheme where scheme_code = 'EG-DRW');
       update goods_services.entitlement_scheme set max_extension_months = 12 where scheme_code = 'EG-DRW'`)
+    screenSql(`insert into cst.refused_goods_rule (country_code, refund_pct, return_months, effective_from, basis)
+      select 'EG', 100, 12, '2020-01-01', 'Test' where not exists (select 1 from cst.refused_goods_rule where country_code = 'EG')`)
     screenSql(`select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false)
       from public.users where username = 'manager';
     insert into goods_services.goods_services_type (organization_uid, type_code, name_en, name_ar, kind)

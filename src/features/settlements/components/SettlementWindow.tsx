@@ -1,5 +1,5 @@
 import { Facts } from '@/features/development/parts'
-import { labelIn, PAPER_KINDS, Part, qty } from '@/features/industrial/parts'
+import { labelIn, Num, PAPER_KINDS, Part, qty } from '@/features/industrial/parts'
 import { ALL_REGIMES, Money, money } from '@/features/obligations/parts'
 import { Calculation } from '@/shared/ui/Calculation'
 import { Btn, C, Empty, Td } from '@/shared/ui/kit'
@@ -186,6 +186,28 @@ export function SettlementWindow({ m, s }: Shown) {
           </p>
         )}
       </Part>
+      {s.differences.length > 0 && (
+        <Part title="DIFFERENCES IT SETTLES">
+          <Table heads={['DIFFERENCE', 'MATERIAL', 'LOT', 'QUANTITY', 'DUTY', 'VAT']}>
+            {s.differences.map(d => (
+              <tr key={d.exposure_no}>
+                <Td style={{ color: C.text }}>
+                  <Value>{d.exposure_no}</Value>
+                </Td>
+                <Td>
+                  <Value>{d.material}</Value>
+                </Td>
+                <Td>
+                  <Value>{d.lot_no ?? ''}</Value>
+                </Td>
+                <Num n={d.qty} />
+                <Money n={d.duty} />
+                <Money n={d.vat} />
+              </tr>
+            ))}
+          </Table>
+        </Part>
+      )}
       <Part title="PAYMENTS">
         <Payments m={m} s={s} />
       </Part>

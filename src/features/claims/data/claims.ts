@@ -31,6 +31,9 @@ export const saveDeparture = (db: Db, id: number, day: string, ref: string) =>
 /** public.fn_rcv_rejections: goods refused for their quality, and the lots that can still be refused */
 export const rejectionsHome = (db: Db) => db.rpc('fn_rcv_rejections')
 export const saveRejection = (db: Db, p: Json) => db.rpc('fn_rcv_rejection_save', { p })
+/** public.fn_fnl_rules: how much of the duty comes back for refused goods, and how soon they have to leave */
+export const refundRules = (db: Db) => db.rpc('fn_fnl_rules')
+export const saveRefundRule = (db: Db, p: Json) => db.rpc('fn_fnl_rule_save', { p })
 /** What the supplier gave back and the like; with reverses_id it takes one back */
 export const saveSettlement = (db: Db, p: Json) => db.rpc('fn_rcv_settlement_save', { p })
 

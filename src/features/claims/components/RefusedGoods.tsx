@@ -20,6 +20,7 @@ import {
 } from '../lib/rejections'
 import { lotKey } from '../lib/returns'
 import { FormWindow } from './parts'
+import { RefundRules } from './RefundRules'
 
 const qty = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 3 })
 
@@ -270,6 +271,7 @@ export function RefusedGoods(p: { flash: (msg: string, ok?: boolean) => void; af
       }
     >
       <NoAnswer why={m.why} again={m.load} />
+      <RefundRules flash={p.flash} />
       <div style={{ padding: '10px 14px' }}>
         <Hint>
           Goods imported for home use never get drawback. Only when they are refused for their quality, leave the

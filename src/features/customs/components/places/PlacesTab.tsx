@@ -4,13 +4,13 @@ import { Card, grid, RecordWindow, Table, Tick, Value, Word } from '@/shared/ui/
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { usePlaces, type PlacesPage } from '../../hooks/usePlaces'
 import type { Customs } from '../../hooks/useCustoms'
-import { MISSING } from '../../lib/places'
+import { MISSING, REFUSED, USES } from '../../lib/places'
 import type { OwnPlace, PlacesHome } from '../../lib/places'
 import { PlacePicker } from '../declaration/Places'
 
 const NEW: OwnPlace = {
   ...{ place_code: '', name: null, for_filing: false, for_loading: false, for_discharge: false },
-  ...{ own_code: '', office_code: '', note: '' },
+  ...{ own_code: '', office_code: '', note: '', proof_ref: '', proof_on: '', proof_by: null, unconfirmed: [] },
 }
 
 function OwnPlaces({ rows, open }: { rows: OwnPlace[]; open: (p: OwnPlace) => void }) {
@@ -26,7 +26,7 @@ function OwnPlaces({ rows, open }: { rows: OwnPlace[]; open: (p: OwnPlace) => vo
       {rows.length === 0 ? (
         <Empty>No places chosen yet. The places you add stand first when you fill in a declaration.</Empty>
       ) : (
-        <Table heads={['PLACE', 'USED FOR', 'OWN CODE', 'CODE OF THE CUSTOMS OFFICE', 'NOTE', '']}>
+        <Table heads={['PLACE', 'USED FOR', 'OWN CODE', 'CODE OF THE CUSTOMS OFFICE', 'PROOF', 'NOTE', '']}>
           {rows.map(p => (
             <tr key={p.place_code}>
               <Td style={{ color: C.text }}>
@@ -44,6 +44,14 @@ function OwnPlaces({ rows, open }: { rows: OwnPlace[]; open: (p: OwnPlace) => vo
               </Td>
               <Td>
                 <Value>{p.office_code || '—'}</Value>
+              </Td>
+              <Td>
+                <Value>{[p.proof_ref, p.proof_on, p.proof_by].filter(Boolean).join(' · ')}</Value>
+                {p.unconfirmed.map(u => (
+                  <div key={u} style={{ color: C.amber, fontSize: 12 }}>
+                    <Word>{USES[u] ?? u}</Word>
+                  </div>
+                ))}
               </Td>
               <Td>{p.note || ''}</Td>
               <Td>
@@ -85,6 +93,12 @@ function PlaceWindow({ page }: { page: PlacesPage }) {
         <Field label="CODE OF THE CUSTOMS OFFICE">
           <Input value={f.office_code || ''} maxLength={40} onChange={e => set({ office_code: e.target.value })} />
         </Field>
+        <Field label="PAPER THAT PROVES ITS USE">
+          <Input value={f.proof_ref || ''} maxLength={200} onChange={e => set({ proof_ref: e.target.value })} />
+        </Field>
+        <Field label="DAY OF THE PAPER">
+          <Input type="date" value={f.proof_on || ''} onChange={e => set({ proof_on: e.target.value })} />
+        </Field>
         <Field label="NOTE">
           <Input value={f.note || ''} maxLength={500} onChange={e => set({ note: e.target.value })} />
         </Field>
@@ -120,6 +134,35 @@ function ToComplete({ rows, open }: { rows: PlacesHome['open']; open: (id: strin
                   <Word>{MISSING[x]}</Word>
                 </div>
               ))}
+            </Td>
+            <Td>
+              <Btn small variant="ghost" onClick={() => open(d.id)}>
+                OPEN
+              </Btn>
+            </Td>
+          </tr>
+        ))}
+      </Table>
+    </Card>
+  )
+}
+
+function Refused({ rows, open }: { rows: PlacesHome['refused']; open: (id: string) => void }) {
+  if (!rows.length) return null
+  return (
+    <Card title="DECLARATIONS WITH A PLACE THAT IS NOT CONFIRMED">
+      <Table heads={['DECLARATION', 'STATUS', 'PLACE', 'WHY', '']}>
+        {rows.map(d => (
+          <tr key={d.id + d.place}>
+            <Td style={{ color: C.text }}>
+              <Value>{`${d.decl_type} · ${d.declaration_no || '—'}`}</Value>
+            </Td>
+            <Td>{d.status}</Td>
+            <Td>
+              <Badge color={C.orange}>{d.place}</Badge> <Value>{d.code}</Value>
+            </Td>
+            <Td>
+              <Word>{REFUSED[d.why]}</Word>
             </Td>
             <Td>
               <Btn small variant="ghost" onClick={() => open(d.id)}>
@@ -175,6 +218,7 @@ export function PlacesTab({ m }: { m: Customs }) {
     <div style={{ padding: 16, display: 'grid', gap: 16 }}>
       <NoAnswer why={page.why} again={page.load} />
       <ToComplete rows={page.home.open} open={m.openDeclaration} />
+      <Refused rows={page.home.refused} open={m.openDeclaration} />
       <Differences rows={page.home.differs} open={m.openDeclaration} />
       <OwnPlaces rows={page.home.places} open={page.setForm} />
       <PlaceWindow page={page} />

@@ -27,7 +27,7 @@ const consumption = (r: Report): ReportPart => ({
   heads: [
     ...['Factory', 'Product', 'Material', 'Stage of production', 'Lot', 'Unit', 'Customs regime', 'Import declaration'],
     ...['Produced', 'Own standard', 'Submitted to the authority', 'Accepted by the authority', 'Really used'],
-    ...['Used − accepted', 'Used − own standard', 'Too much', 'Remarks'],
+    ...['Used − accepted', 'Used − own standard', 'Too much', 'Less than accepted', 'Remarks'],
   ],
   rows: r.lines.map(l => [
     ...[l.site_code, ...who(l), l.stage, l.lot_no, l.uom, word(ALL_REGIMES, l.regime), icd(l)],
@@ -40,7 +40,7 @@ const consumption = (r: Report): ReportPart => ({
       minus(l.actual, l.accepted),
       minus(l.actual, l.standard),
     ],
-    ...[l.excess, { say: l.flags.map(f => labelIn(FLAGS, f)) }],
+    ...[l.excess, l.favourable, { say: l.flags.map(f => labelIn(FLAGS, f)) }],
   ]),
 })
 const balance = (r: Report): ReportPart => ({

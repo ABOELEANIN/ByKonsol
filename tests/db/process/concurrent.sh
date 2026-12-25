@@ -382,11 +382,23 @@ twice manager approver "t.ystep('2025', 'PRODUCTION_REVIEW')"
 q "select t.ok('two at once', 'one review of the yearly report is written down once', (select count(*) = 1 from cst.yearly_step where report_id = (t.rep('2025')).id and step = 'PRODUCTION_REVIEW') and $(says 'done already'), '$(err)')" >/dev/null
 q "update cst.yearly_report set prepared_by = null where status = 'CURRENT' and year_id = t.yr('2025');
   insert into cst.yearly_step (tenant_id, report_id, step, done_on) select tenant_id, id, x, current_date from cst.yearly_report cross join unnest('{FINANCE_ACKNOWLEDGED,POSTING_CHECKED,CUSTOMS_CLOSED}'::text[]) x where status = 'CURRENT' and year_id = t.yr('2025');
+  insert into cst.yearly_step (tenant_id, report_id, step, done_on) select r.tenant_id, r.id, x, current_date from cst.yearly_report r cross join unnest('{APPROVAL,SUBMITTED,ACKNOWLEDGED}'::text[]) x where r.status = 'CURRENT' and r.year_id = t.yr('2025') and not exists (select 1 from cst.yearly_step s where s.report_id = r.id and s.step = x and s.undone_why is null);
   update cst.settlement set internal = 'WITHDRAWN', customs = 'NOT_SENT' where year_id = t.yr('2025')" >/dev/null
+twice manager approver "t.ans_sql((select e.exposure_no from cst.fn_exposures(t.id('NILE'), t.yr('2025')) f join cst.exposure e on e.id = f.id where f.state = 'OPEN' order by 1 limit 1), 'WAIVED', '{\"reference\": \"RACE\"}')"
+q "select t.ok('two at once', 'a difference is answered once', (select count(*) = 1 from cst.exposure_answer where reference = 'RACE') and $(says 'Nothing of this difference'), '$(err)')" >/dev/null
+q "update cst.exposure_answer set prepared_by = null where reference = 'RACE'; insert into cst.paper (tenant_id, about, about_id, kind, file_name, storage_path) select tenant_id, 'EXPOSURE_ANSWER', id, 'DECISION', 'p.pdf', tenant_id || '/papers/' || id || '/p.pdf' from cst.exposure_answer where reference = 'RACE'" >/dev/null
+twice manager approver "(select format('select public.fn_exp_answer_step(%L, ''APPROVE'')', id) from cst.exposure_answer where reference = 'RACE')"
+q "select t.ok('two at once', 'an answer is decided once', (select status = 'APPROVED' from cst.exposure_answer where reference = 'RACE') and $(says 'does not fit'), '$(err)')" >/dev/null
+q "insert into cst.exposure_answer (tenant_id, exposure_id, kind, qty, duty, vat, reference, reason, status, decided_at) select f.tenant_id, f.id, 'OTHER', f.left_qty, f.left_duty, f.left_vat, 'REST', 'race', 'APPROVED', now() from (select e.tenant_id, x.* from cst.fn_exposures(t.id('NILE'), t.yr('2025')) x join cst.exposure e on e.id = x.id) f where f.state = 'OPEN'" >/dev/null
+q "update cst.fiscal_year set created_by = null where code = '2025'" >/dev/null
 twice manager approver "format('select public.fn_fyr_close(%L, true)', t.yr('2025'))"
 q "select t.ok('two at once', 'a fiscal year is closed once', (select status = 'CLOSED' from cst.fiscal_year where code = '2025') and $(says 'done already'), '$(err)')" >/dev/null
 twice manager approver "t.rpc('fn_stl_rule_save', '{\"month_pct\": 1.5, \"vat_pct\": 14, \"regime\": \"QIZ\", \"basis\": \"race\", \"valid_from\": \"2025-12-01\"}')"
 q "select t.ok('two at once', 'two people set one rule of the charge: one is kept', (select count(*) = 1 from cst.charge_rule where basis = 'race') and $(says 'already starts'), '$(err)')" >/dev/null
+twice manager approver "t.rule_step('race', 'REFUSE', 'race')"
+q "select t.ok('two at once', 'a rule of the charge is decided once', (select status = 'REFUSED' from cst.charge_rule where basis = 'race') and $(says 'does not fit'), '$(err)')" >/dev/null
+twice platform platform "t.back_rule('{\"refund_pct\": 50, \"return_months\": 3, \"effective_from\": \"2031-01-01\", \"basis\": \"race\"}')"
+q "select t.ok('two at once', 'two people set one rule for refused goods: one is kept', (select count(*) = 1 from cst.refused_goods_rule where basis = 'race') and $(says 'newer rule'), '$(err)')" >/dev/null
 one="do \$\$ begin perform t.do(t.stl_sql('ST-RACE', 'YB', 150000)); end \$\$"
 two="do \$\$ begin perform t.do(t.stl_sql('ST-RACE2', 'YB', 150000)); end \$\$"
 together manager "$one" approver "$two"
@@ -394,7 +406,7 @@ q "select t.ok('two at once', 'two people never settle more than the duty of a l
 q "update cst.settlement set settlement_no = 'ST-RACE', prepared_by = null, internal = 'REVIEWED' where settlement_no like 'ST-RACE%'" >/dev/null
 twice manager approver "t.sstep('ST-RACE', 'APPROVE')"
 q "select t.ok('two at once', 'a settlement is approved once', (select count(*) = 1 from cst.settlement_event where settlement_id = (t.stl('ST-RACE')).id and action = 'APPROVE') and $(says 'does not fit'), '$(err)')" >/dev/null
-q "select t.as_person('manager'); do \$\$ begin perform t.do(t.sstep('ST-RACE', 'SUBMIT', '{\"reference\": \"L\"}')); perform t.do(t.sstep('ST-RACE', 'ASSESS', '{\"reference\": \"A\", \"duty\": 100, \"charge\": 0, \"vat\": 0}'));
+q "select t.as_person('manager'); do \$\$ begin perform t.do(t.sstep('ST-RACE', 'SUBMIT', '{\"reference\": \"L\", \"note\": \"race\"}')); perform t.do(t.sstep('ST-RACE', 'ASSESS', '{\"reference\": \"A\", \"duty\": 100, \"charge\": 0, \"vat\": 0}'));
   perform t.do(t.sstep('ST-RACE', 'ACCEPT')); perform t.do(t.sstep('ST-RACE', 'AUTHORISE')); end \$\$" >/dev/null
 one="do \$\$ begin perform t.do(t.spay('ST-RACE', 'RR-1', '{\"duty\": 60}')); end \$\$"
 two="do \$\$ begin perform t.do(t.spay('ST-RACE', 'RR-2', '{\"duty\": 60}')); end \$\$"

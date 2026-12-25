@@ -817,3 +817,35 @@ Answer a question of a zone export | again | again: a second answer to a questio
 Answer a question of a zone export | breaks off halfway | halfway: answer a question of a zone export: nothing of it stays
 Answer a question of a zone export | works afterwards | afterwards: answer a question of a zone export
 Answer a question of a zone export | history | who did it: answer a question of a zone export
+Answer a difference | works | differences: a proposed answer closes nothing
+Answer a difference | wrong input | wrong input: an answer to a difference without a reason
+Answer a difference | no right | no right: a purchaser answers a difference
+Answer a difference | two at once | two at once: a difference is answered once
+Answer a difference | again | again: answer a difference twice
+Answer a difference | breaks off halfway | halfway: answer a difference: nothing of it stays
+Answer a difference | works afterwards | afterwards: answer a difference
+Answer a difference | history | who did it: answer a difference
+Decide on an answer to a difference | works | differences: an approved answer with its paper closes the difference
+Decide on an answer to a difference | wrong input | wrong input: an answer refused without a reason
+Decide on an answer to a difference | no right | no right: a purchaser decides on an answer
+Decide on an answer to a difference | two at once | two at once: an answer is decided once
+Decide on an answer to a difference | again | again: decide on an answer twice
+Decide on an answer to a difference | breaks off halfway | halfway: decide on an answer: nothing of it stays
+Decide on an answer to a difference | works afterwards | afterwards: decide on an answer
+Decide on an answer to a difference | history | who did it: decide on an answer
+Decide on a rule of the monthly charge | works | settlements: what was calculated, sent and assessed stay beside each other
+Decide on a rule of the monthly charge | wrong input | wrong input: a rule of the charge refused without a reason
+Decide on a rule of the monthly charge | no right | no right: a purchaser decides on a rule of the charge
+Decide on a rule of the monthly charge | two at once | two at once: a rule of the charge is decided once
+Decide on a rule of the monthly charge | again | again: decide on a rule of the charge twice
+Decide on a rule of the monthly charge | breaks off halfway | halfway: decide on a rule of the monthly charge: nothing of it stays
+Decide on a rule of the monthly charge | works afterwards | afterwards: decide on a rule of the monthly charge
+Decide on a rule of the monthly charge | history | who did it: decide on a rule of the monthly charge
+Set the rule for refused goods | works | refused goods: a new rule ends the one before it, and an unconfirmed one says so
+Set the rule for refused goods | wrong input | wrong input: a rule for refused goods without its basis
+Set the rule for refused goods | no right | no right: a manager sets the rule for refused goods
+Set the rule for refused goods | two at once | two at once: two people set one rule for refused goods: one is kept
+Set the rule for refused goods | again | again: a rule for refused goods from the same day
+Set the rule for refused goods | breaks off halfway | halfway: set the rule for refused goods: nothing of it stays
+Set the rule for refused goods | works afterwards | afterwards: set the rule for refused goods
+Set the rule for refused goods | history | who did it: set the rule for refused goods

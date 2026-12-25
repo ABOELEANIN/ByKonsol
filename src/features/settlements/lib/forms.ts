@@ -2,22 +2,29 @@
 import type { FieldSpec, Values } from '@/features/customs/fields'
 import { ANY_REGIME, REGIMES } from '@/features/obligations/parts'
 import { todayIso } from '@/shared/lib/format'
-import { PART_MONTH, STARTS, type Found, type ImportLine, type Settlement } from './settlements'
+import { ANSWERS, PART_MONTH, STARTS, type Found, type ImportLine, type Settlement } from './settlements'
 import { openOf, sumOf } from './steps'
 
 const text = (n: number | null | undefined) => (n ? String(n) : '')
 export const newSettlement = (): Values => ({ line_id: '', required_on: todayIso(), counts_until: '' })
-/** What a yearly report found, ready to be checked and numbered by a person */
+/** What a yearly report found, ready to be checked and numbered by a person. The database works its amounts out. */
 export const fromReport = (f: Found, cause: string): Values => ({
   ...newSettlement(),
-  ...{ line_id: f.line_id, report_id: f.report_id, product: f.product, uom: f.uom ?? '', qty: text(f.qty), cause },
-  ...(f.treatment === 'OVERCLAIM'
-    ? { other_duty: text(f.duty) }
-    : { principal: text(f.duty), vat_on_duty: text(f.vat) }),
+  ...{ line_id: f.line_id ?? '', report_id: f.report_id, product: f.product, uom: f.uom ?? '' },
+  ...{ qty: text(f.left_qty), cause },
 })
+export const newAnswer = (f: Found): Values => ({ exposure_id: f.id, kind: 'WAIVED', qty: text(f.left_qty) })
+export const answerFields: FieldSpec[] = [
+  { key: 'kind', label: 'ANSWER', kind: 'choice', required: true, options: ANSWERS },
+  { key: 'qty', label: 'QUANTITY', kind: 'number', required: true },
+  { key: 'reference', label: 'NUMBER OF THE PAPER', required: true, max: 200 },
+  { key: 'reason', label: 'REASON', required: true, max: 2000 },
+]
 export const editSettlement = (s: Settlement): Values => ({
   ...{ id: s.id, line_id: s.line_id, settlement_no: s.settlement_no, cause: s.cause, qty: text(s.qty) },
-  ...{ principal: text(s.principal), vat_on_duty: text(s.vat_on_duty), other_duty: text(s.other_duty) },
+  ...(s.from_report
+    ? { report_id: s.report_id ?? '', product: s.product ?? '', uom: s.uom ?? '' }
+    : { principal: text(s.principal), vat_on_duty: text(s.vat_on_duty), other_duty: text(s.other_duty) }),
   ...{
     found_on: s.found_on ?? '',
     required_on: s.required_on,
@@ -25,6 +32,8 @@ export const editSettlement = (s: Settlement): Values => ({
     counts_until: s.counts_until ?? '',
   },
 })
+/** The amounts of a settlement of a yearly report come from its differences */
+const typed = (v: Values) => !v.report_id
 const lineName = (l: ImportLine) =>
   `${l.declaration_no ?? '—'} / ${l.line_no} · ${l.description ?? ''} · ${l.registered_on}`
 export const settlementFields = (lines: ImportLine[], fixed: boolean): FieldSpec[] => [
@@ -36,9 +45,9 @@ export const settlementFields = (lines: ImportLine[], fixed: boolean): FieldSpec
   },
   { key: 'cause', label: 'WHY IT HAS TO BE SETTLED', required: true, max: 1000 },
   { key: 'qty', label: 'QUANTITY TO SETTLE', kind: 'number' },
-  { key: 'principal', label: 'DUTY THAT IS DUE', kind: 'number' },
-  { key: 'vat_on_duty', label: 'VAT ON THE DUTY', kind: 'number' },
-  { key: 'other_duty', label: 'OTHER DUTY', kind: 'number' },
+  { key: 'principal', label: 'DUTY THAT IS DUE', kind: 'number', when: typed },
+  { key: 'vat_on_duty', label: 'VAT ON THE DUTY', kind: 'number', when: typed },
+  { key: 'other_duty', label: 'OTHER DUTY', kind: 'number', when: typed },
   { key: 'found_on', label: 'FOUND ON', kind: 'day' },
   { key: 'required_on', label: 'HAS TO BE SETTLED SINCE', kind: 'day', required: true },
   { key: 'due_on', label: 'LAST DAY TO PAY', kind: 'day' },
@@ -86,7 +95,7 @@ const five = (required: boolean): FieldSpec[] => [
   { key: 'other_vat', label: 'VAT ON THE DUTY', kind: 'number' },
 ]
 const NOTE: FieldSpec = { key: 'note', label: 'NOTE', max: 2000 }
-export function stepFields(action: string): FieldSpec[] {
+export function stepFields(action: string, unconfirmed = false): FieldSpec[] {
   if (action === 'PAY')
     return [
       { key: 'receipt', label: 'NUMBER OF THE RECEIPT', required: true, max: 100 },
@@ -97,5 +106,6 @@ export function stepFields(action: string): FieldSpec[] {
     { key: 'reference', label: 'NUMBER OF THE PAPER', required: true, max: 100 },
     { key: 'day', label: 'DAY', kind: 'day', required: true },
   ]
-  return action === 'ASSESS' ? [...paper, ...five(true), NOTE] : [...paper, NOTE]
+  const why = action === 'SUBMIT' && unconfirmed ? { ...NOTE, label: 'WHY IT IS SENT ON AN UNCONFIRMED RULE' } : NOTE
+  return action === 'ASSESS' ? [...paper, ...five(true), NOTE] : [...paper, why]
 }

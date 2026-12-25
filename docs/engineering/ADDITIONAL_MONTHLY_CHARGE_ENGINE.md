@@ -21,6 +21,8 @@ flowchart LR
 - The months count from the first day of the line for each part of the duty until it is paid. A part that is paid stops counting that day; nothing is
   charged twice (test 75).
 - Rate, first day and how a part of a month counts are in `cst.charge_rule`, with days and source. An older year keeps its rate (test 76).
+- A new rule is used only after another person approved it. As long as no official source confirms the rule, a settlement goes to customs only with a
+  written reason.
 - The charge is provisional until customs assesses it. What was calculated, sent and assessed stay beside each other (test 65).
 - **Open:** 1.5 %, and from which day it counts, were read in texts of law firms (Customs Law 207 of 2020, articles 1 and 33) and wait for a comparison
   with the Official Gazette.

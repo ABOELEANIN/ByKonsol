@@ -23,4 +23,6 @@ flowchart TD
 - refund = duty paid × quantity that left / quantity of the import line (test 13: 200 of 1,000 kg and 100,000 duty give 20,000).
 - A credit of the supplier alone gives nothing (test 16). The same goods are paid back once (test 17).
 - The claim has the kind FNL. It is never mixed with drawback in one claim or in one total.
+- The share that comes back and the months to send the goods back stand in `cst.refused_goods_rule`, by country and day. They are not read from the
+  drawback schemes any more: a change there leaves this refund as it is (`55_exposures.sql`).
 - Open: the source of this rule is not confirmed by a person, and the conditions of the executive regulation were not read.

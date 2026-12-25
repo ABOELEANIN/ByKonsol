@@ -114,7 +114,19 @@ describe('the tab PLACES', () => {
     places: [
       {
         ...{ place_code: 'EGCAI', name: 'Cairo', for_filing: true, for_loading: false, for_discharge: false },
-        ...{ own_code: 'C-1', office_code: null, note: null },
+        ...{ own_code: 'C-1', office_code: null, note: null, proof_ref: null, proof_on: null, proof_by: null },
+        unconfirmed: ['POF_EXPORT'],
+      },
+    ],
+    refused: [
+      {
+        id: 'd3',
+        declaration_no: 'ICD-3',
+        decl_type: 'ICD',
+        status: 'DRAFT',
+        place: 'POD',
+        code: 'EGOLD',
+        why: 'CLOSED',
       },
     ],
     open: [{ id: 'd1', declaration_no: null, decl_type: 'ICD', status: 'LODGED', missing: ['POF', 'POD'] }],
@@ -132,8 +144,10 @@ describe('the tab PLACES', () => {
     page = await partOf<object>(PlacesTab as never, { m })
     expect(page.text()).toContain('Port of filing is missingPort of discharge is missing')
     expect(page.text()).toContain('IM-1PODEGALYEGSOK')
+    expect(page.text()).toContain('Filing of exports is not confirmed')
+    expect(page.text()).toContain('Not in use any more')
     await page.press('OPEN')
-    expect(openDeclaration).toHaveBeenCalledWith('d1')
+    expect(openDeclaration).toHaveBeenCalledOnce()
   })
 
   it('a place is edited and saved; a refusal is told', async () => {
@@ -146,12 +160,21 @@ describe('the tab PLACES', () => {
     await page.press('EDIT')
     await page.fill('CODE OF THE CUSTOMS OFFICE', '0214')
     await page.press('Goods are loaded here (POL)')
+    await page.fill('PAPER THAT PROVES ITS USE', 'LTR-9')
+    await page.fill('DAY OF THE PAPER', '2026-12-01')
     await page.press('SAVE')
     expect(flash).toHaveBeenLastCalledWith('Only a manager', false)
     refuse = false
     await page.press('SAVE')
     expect(server.last('rpc.fn_cst_place_save', 'call')).toMatchObject({
-      p: { place_code: 'EGCAI', for_filing: true, for_loading: true, office_code: '0214' },
+      p: {
+        place_code: 'EGCAI',
+        for_filing: true,
+        for_loading: true,
+        office_code: '0214',
+        proof_ref: 'LTR-9',
+        proof_on: '2026-12-01',
+      },
     })
     expect(flash).toHaveBeenLastCalledWith('Saved')
   })

@@ -4120,6 +4120,20 @@ export type Database = {
           trend: number[] | null
         }[]
       }
+      fn_exp_answer_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_exp_answer_step: {
+        Args: {
+          p_id: string | null
+          p_action: string | null
+          p_note?: string | null
+        }
+        Returns: undefined
+      }
       fn_export_consumption_build: {
         Args: {
           p_tenant: string | null
@@ -4406,6 +4420,16 @@ export type Database = {
           p_key: string | null
           p_payload: JsonInput | null
         }
+        Returns: JsonResult
+      }
+      fn_fnl_rule_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
+      fn_fnl_rules: {
+        Args: Record<PropertyKey, never>
         Returns: JsonResult
       }
       fn_force_delete: {
@@ -5148,6 +5172,12 @@ export type Database = {
       fn_lca_home: {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
+      }
+      fn_lca_retry: {
+        Args: {
+          p_settlement: string | null
+        }
+        Returns: string
       }
       fn_lca_reverse: {
         Args: {
@@ -6667,6 +6697,14 @@ export type Database = {
           p: JsonInput | null
         }
         Returns: number
+      }
+      fn_stl_rule_step: {
+        Args: {
+          p_id: number | null
+          p_action: string | null
+          p_note?: string | null
+        }
+        Returns: undefined
       }
       fn_stl_save: {
         Args: {

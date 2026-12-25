@@ -66,6 +66,31 @@ describe('goods refused for their quality', () => {
     expect(at({ returned: 300, proven: 300 })).toBe('Duty can be claimed')
   })
 
+  it('shows the rule for refused goods, and only the Portal Admin sets a new one', async () => {
+    const rule = {
+      ...{ id: 1, country_code: 'EG', refund_pct: 100, return_months: 12, effective_from: '2020-01-01' },
+      ...{ effective_to: null, basis: 'Customs law', confirmed: false },
+    }
+    const RULES = { can_edit: false, rules: [rule], sources: [] }
+    const p = await open({ 'rpc.fn_rcv_rejections': HOME, 'rpc.fn_fnl_rules': RULES })
+    expect(p.text()).toContain('100 %')
+    expect(p.text()).toContain('Verify statutory applicability before final regulatory posting.')
+    expect(p.button('+ NEW RULE')).toBeUndefined()
+    await p.leave()
+    const sources = [{ id: 'l1', name: 'Law 207, article 60', confirmed: true }]
+    const q = await open({ 'rpc.fn_rcv_rejections': HOME, 'rpc.fn_fnl_rules': { ...RULES, can_edit: true, sources } })
+    await q.press('+ NEW RULE')
+    await fill('HOW MUCH OF THE DUTY COMES BACK %', '80')
+    await fill('MONTHS TO SEND THEM BACK', '6')
+    await fill('WHAT IT STANDS ON', 'Decree 1')
+    await fill('LEGAL SOURCE', 'l1')
+    await q.press('SAVE')
+    expect(server.last('rpc.fn_fnl_rule_save', 'call')).toMatchObject({
+      p: { refund_pct: '80', return_months: '6', basis: 'Decree 1', source_id: 'l1' },
+    })
+    expect(flash).toHaveBeenLastCalledWith('Saved', true)
+  })
+
   it('shows the papers, what is missing, and the money of the supplier apart', async () => {
     const p = await open()
     await p.press('OPEN')

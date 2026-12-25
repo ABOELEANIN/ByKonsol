@@ -78,7 +78,7 @@ const W: Waiting = {
     ...{ DUTY_PRINCIPAL_DUE: 700, ADDITIONAL_CUSTOMS_CHARGE: 10, VAT_ON_ADDITIONAL_CUSTOMS_CHARGE: null },
     ...{ OTHER_DUTY_ADJUSTMENT: 0, OTHER_VAT_ADJUSTMENT: 0 },
   },
-  prepared: false,
+  ...{ prepared: false, job: null },
 }
 const HOME: Home = {
   ...{ organization: 'o1', currency: 'EGP', people: [{ id: 'u2', name: 'Sara' }], adjustments: [A], waiting: [W] },
@@ -281,6 +281,14 @@ describe('the report for Finance', () => {
     expect(row(parts, 'Where the change belongs', 'Total')?.[1]).toBe(120520)
     expect(row(parts, 'The landed cost before and after', 'Total')?.slice(6, 9)).toEqual([1000000, 100000, 1100000])
   })
+  it('says why the app could not prepare a change, and tries again', async () => {
+    const job = { status: 'FAILED', error: 'Finance has not chosen the treatment', tries: 2, day: '2026-12-25' }
+    const p = await open('SETTLEMENTS NOT IN THE COST YET', { ...HOME, waiting: [{ ...W, job }] })
+    expect(p.text()).toContain('Finance has not chosen the treatment')
+    await p.press('TRY AGAIN')
+    expect(server.last('rpc.fn_lca_retry', 'call')).toEqual({ p_settlement: 's2' })
+  })
+
   it('says less when there is no settlement, never something invented', () => {
     const parts = reportParts({ ...A, settlement: null, parts: [{ ...A.parts[0], accounting: null }] as never })
     expect(row(parts, 'The settlement', 'Assessment')).toBeUndefined()

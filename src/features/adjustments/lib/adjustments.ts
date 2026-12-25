@@ -133,6 +133,8 @@ export type Waiting = {
   uom: S
   amounts: Record<Code, N>
   prepared: boolean
+  /** How the app got on with preparing it by itself */
+  job: { status: 'PENDING' | 'DONE' | 'FAILED'; error: S; tries: number; day: string } | null
 }
 export type LotNow = Places & { item_code: string; lot_no: string; qty: number }
 export type ImportLine = {
