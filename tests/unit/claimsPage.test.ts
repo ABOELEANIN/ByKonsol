@@ -49,6 +49,7 @@ const MONEY: Money = {
 const GUARANTEE: Guarantee = {
   ...{ id: 'g1', guarantee_no: 'LG-1', kind: 'BANK', issuer: 'First Bank', scheme: 'TAD', currency: 'EGP' },
   ...{ amount: 1000, issued_on: '2025-01-01', expires_on: '2025-12-31', last_day: '2025-12-31', note: null, used: 700 },
+  ...{ beneficiary: 'Alexandria customs', renew_on: '2025-12-01', charges: 12.5 },
   moves: [
     {
       ...{ id: 11, kind: 'USE', amount: 700, new_expiry: null, moved_on: '2025-02-01', reference: 'R1', note: 'first' },

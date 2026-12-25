@@ -26,6 +26,7 @@ const SCREENS: Record<string, string[]> = {
       '/customs',
       '/customs/custody',
       '/customs/claims',
+      '/customs/obligations',
       '/customs/zones',
       '/customs/ica',
       '/customs/ida',

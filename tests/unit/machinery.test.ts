@@ -13,6 +13,18 @@ const PRESS: Machine = {
   ...{ id: 'm1', name: 'Press', kind: 'GENERAL', line_id: 'l1', declaration_no: 'ICD-1', line_no: 1 },
   ...{ released_on: '2026-01-10', duty: 1000, currency: 'EGP', months: 12, month_pct: 2, year_pct: 20 },
   ...{ share_pct: 20, charge: 200, paid: 50, left_how: null, left_on: null, left_ref: null, note: 'Hall 2' },
+  ...{ regime: 'TEMP_IMPORT', serial_no: 'SN-1', asset_code: 'A-7', permit_no: 'P-1', approved_until: '2026-06-30' },
+  until: '2026-09-30',
+  extensions: [
+    {
+      ...{ id: 8, until_day: '2026-09-30', permit_no: 'P-2', decided_on: '2026-06-01', note: 'first', by: 'Mona' },
+      undone_why: null,
+    },
+    {
+      ...{ id: 9, until_day: '2026-12-30', permit_no: 'P-3', decided_on: '2026-07-01', note: null, by: null },
+      undone_why: 'wrong permit',
+    },
+  ],
   payments: [
     { id: 5, paid_on: '2026-02-01', amount: 50, receipt: 'R-1', undone_why: null, by: 'Mona' },
     { id: 6, paid_on: '2026-02-02', amount: 9, receipt: 'R-2', undone_why: 'typed twice', by: null },
@@ -20,7 +32,8 @@ const PRESS: Machine = {
 }
 const TURBINE: Machine = {
   ...{ ...PRESS, id: 'm2', name: 'Turbine', kind: 'RENEWABLE', declaration_no: null, duty: null, charge: null },
-  ...{ share_pct: null, months: null, paid: 0, note: null, payments: [] },
+  ...{ share_pct: null, months: null, paid: 0, note: null, payments: [], extensions: [] },
+  ...{ serial_no: null, asset_code: null, permit_no: null, approved_until: null, until: null },
   ...{ left_how: 'RE_EXPORTED', left_on: '2026-05-01', left_ref: 'E-1' },
 }
 const HOME: MachinesHome = {
@@ -62,13 +75,15 @@ describe('machinery released temporarily', () => {
     await page.fill('IMPORT LINE', 'l9')
     await page.fill('NAME', 'Loom 1')
     await page.fill('KIND', 'RENEWABLE')
+    await page.fill('SERIAL NUMBER', 'SN-9')
+    await page.fill('PERMIT HOLDS UNTIL', '2027-01-01')
     server.answers['rpc.fn_tad_machine_save'] = { error: { message: 'This import line is already in the list' } }
     await page.press('SAVE')
     expect(flash).toHaveBeenLastCalledWith('This import line is already in the list', false)
     server.answers['rpc.fn_tad_machine_save'] = 'm3'
     await page.press('SAVE')
     expect(sent('fn_tad_machine_save')).toMatchObject({
-      p: { id: '', line_id: 'l9', name: 'Loom 1', kind: 'RENEWABLE' },
+      p: { id: '', line_id: 'l9', name: 'Loom 1', kind: 'RENEWABLE', serial_no: 'SN-9', approved_until: '2027-01-01' },
     })
     expect(flash).toHaveBeenLastCalledWith('Saved', true)
   })
@@ -85,8 +100,27 @@ describe('machinery released temporarily', () => {
     })
   })
 
-  it('a payment starts with what is open and needs its receipt; one can be taken back with a reason', async () => {
+  it('tells by when a machine has to leave, and records a longer stay with its paper', async () => {
     await open()
+    expect(rows()[1]).toContain('Has to leave by 2026-09-30')
+    expect(rows()[1]).toContain('SN-1 · A-7')
+    await page.press('OPEN')
+    expect(page.text()).toContain('wrong permit')
+    await page.press('LONGER STAY')
+    await page.fill('NEW LAST DAY', '2027-03-31')
+    await page.fill('NUMBER OF THE APPROVAL', 'P-4')
+    await page.press('SAVE')
+    expect(sent('fn_tad_extension_save')).toMatchObject({
+      p: { machine_id: 'm1', until_day: '2027-03-31', permit_no: 'P-4' },
+    })
+    await page.press('TAKE BACK')
+    await page.type('wrong day', '[aria-label="Reason"]')
+    await page.press('TAKE BACK')
+    expect(sent('fn_tad_extension_undo')).toEqual({ p_id: 8, p_note: 'wrong day' })
+  })
+
+  it('a payment starts with what is open and needs its receipt; one can be taken back with a reason', async () => {
+    await open({ ...HOME, machines: [{ ...PRESS, extensions: [] }] })
     await page.press('RECORD PAYMENT')
     expect(page.box('AMOUNT').value).toBe('150')
     await page.fill('DAY', '2026-12-20')
@@ -124,7 +158,7 @@ describe('machinery released temporarily', () => {
     server.answers['rpc.fn_tad_machines'] = { on: false, machines: [], lines: [], unconfirmed: false }
     await page.press('TRY AGAIN')
     expect(page.text()).toContain('No machinery yet.')
-    expect(page.text()).toContain('Switch on Temporary admission in Settings')
+    expect(page.text()).toContain('Switch on Temporary admission or Temporary import in Settings')
     expect(page.button('+ NEW MACHINE')).toBeUndefined()
   })
 })

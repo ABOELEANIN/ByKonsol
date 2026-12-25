@@ -333,3 +333,27 @@ q "select t.ok('two at once', 'two people save local content with one number: on
 q "update cst.ida_content set prepared_by = null where content_no = 'LC-RACE'" >/dev/null
 twice manager approver "t.lc_step('LC-RACE', 'APPROVE')"
 q "select t.ok('two at once', 'local content is approved once', (t.lc('LC-RACE')).status = 'APPROVED' and $(says 'not possible now'), '$(err)')" >/dev/null
+
+# obligations. One receipt counts once, one decision is taken once, and a lot is never planned or released twice
+twice manager approver "t.lmove('OB-2', 'PAYMENT', 5, 'REC-RACE')"
+q "select t.ok('two at once', 'two people write one receipt down: one is kept', (select count(*) = 1 from cst.obligation_move where reference = 'REC-RACE') and $(says 'already recorded'), '$(err)')" >/dev/null
+q "insert into cst.obligation_move (tenant_id, line_id, component, kind, amount, happened_on, reference, created_by) values (t.id('NILE'), t.dline('OB-2'), 'DUTY', 'INCREASE', 5, current_date, 'DEC-RACE', null)" >/dev/null
+twice manager approver "t.lstep('DEC-RACE', 'APPROVE')"
+q "select t.ok('two at once', 'a change of an obligation is approved once', (select status = 'APPROVED' from cst.obligation_move where reference = 'DEC-RACE') and $(says 'already decided'), '$(err)')" >/dev/null
+twice manager approver "t.treat('FEE')"
+q "select t.ok('two at once', 'two people set one treatment: one is kept', (select count(*) = 1 from cst.obligation_treatment where component = 'FEE') and $(says 'already starts'), '$(err)')" >/dev/null
+one="do \$\$ begin perform t.do(t.rel('RL-RACE', 'OB-1', 40, jsonb_build_object('new_line_id', t.dline('OB-1L')))); end \$\$"
+two="do \$\$ begin perform t.do(t.rel('RL-RACE2', 'OB-1', 61)); end \$\$"
+together manager "$one" approver "$two"
+q "select t.ok('two at once', 'two people never plan more of a lot than it has', (select count(*) = 1 from cst.regime_move where move_no like 'RL-RACE%') and ($(says 'Only 60') or $(says 'Only 39')), '$(err)')" >/dev/null
+q "update cst.regime_move set status = 'WITHDRAWN' where move_no = 'RL-RACE2'" >/dev/null
+q "select t.as_person('manager'); do \$\$ begin if (t.rm('RL-RACE')).id is null then perform t.do(t.rel('RL-RACE', 'OB-1', 40, jsonb_build_object('new_line_id', t.dline('OB-1L')))); end if; end \$\$" >/dev/null
+q "update cst.regime_move set prepared_by = null where move_no = 'RL-RACE'; select t.rel_paper('RL-RACE')" >/dev/null
+twice manager approver "t.rel_step('RL-RACE', 'APPROVE')"
+q "select t.ok('two at once', 'a release for the local market is approved once', (t.rm('RL-RACE')).status = 'APPROVED' and $(says 'not possible now'), '$(err)')" >/dev/null
+twice manager approver "t.rel_step('RL-RACE', 'FINISH')"
+q "select t.ok('two at once', 'a release for the local market is finished once', (select count(*) = 1 from goods_services.custody_release where note = 'RL-RACE') and $(says 'not possible now'), '$(err)')" >/dev/null
+twice manager approver "t.longer('TI-1', current_date + 400, 'P-RACE')"
+q "select t.ok('two at once', 'one longer stay is written down once', (select count(*) = 1 from cst.machine_extension where permit_no = 'P-RACE') and $(says 'may already stay'), '$(err)')" >/dev/null
+twice manager approver "t.not_longer('P-RACE')"
+q "select t.ok('two at once', 'a longer stay is taken back once', (select undone_why is not null from cst.machine_extension where permit_no = 'P-RACE') and $(says 'already taken back'), '$(err)')" >/dev/null

@@ -4,6 +4,7 @@ export const REGIMES: Opt[] = [
   { value: 'HOME_USE', label: 'HOME USE' },
   { value: 'EXPORT', label: 'EXPORT' },
   { value: 'TEMP_ADMISSION', label: 'TEMPORARY ADMISSION' },
+  { value: 'TEMP_IMPORT', label: 'TEMPORARY IMPORT' },
   { value: 'FREE_ZONE', label: 'FREE ZONE' },
   { value: 'ECONOMIC_ZONE', label: 'ECONOMIC ZONE' },
   { value: 'DRAWBACK', label: 'DRAWBACK' },

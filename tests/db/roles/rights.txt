@@ -436,6 +436,7 @@ read | cst.ida_take_move | SL
 read | cst.last_day_notice | SL
 read | cst.loss_kind | SLX
 read | cst.loss_treatment | SL
+read | cst.machine_extension | SL
 read | cst.machine_payment | SL
 read | cst.machine_rule | SLX
 read | cst.machine_stay | SL
@@ -445,6 +446,8 @@ read | cst.norm | SL
 read | cst.norm_dispute | SL
 read | cst.norm_dispute_event | SL
 read | cst.norm_line | SL
+read | cst.obligation_move | SL
+read | cst.obligation_treatment | SL
 read | cst.origin_proof | SL
 read | cst.origin_proof_line | SL
 read | cst.paper | SL
@@ -455,6 +458,7 @@ read | cst.qiz_period | SL
 read | cst.qiz_rule | SLX
 read | cst.quality_rejection | SL
 read | cst.reg_source | SLX
+read | cst.regime_move | SL
 read | cst.regime_pair | SLX
 read | cst.rejection_settlement | SL
 read | cst.return_departure | SL

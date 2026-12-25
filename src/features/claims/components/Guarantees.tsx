@@ -167,6 +167,9 @@ export function GuaranteeWindow({ m }: { m: Claims }) {
         <Field label="GIVEN BY">
           <Input value={g.issuer} maxLength={200} onChange={e => set({ issuer: e.target.value })} />
         </Field>
+        <Field label="IN FAVOUR OF">
+          <Input value={g.beneficiary} maxLength={200} onChange={e => set({ beneficiary: e.target.value })} />
+        </Field>
         <Field label="FOR">
           <Select value={g.scheme} onChange={scheme => set({ scheme })} options={SCHEMES} />
         </Field>
@@ -181,6 +184,12 @@ export function GuaranteeWindow({ m }: { m: Claims }) {
         </Field>
         <Field label="LAST DAY">
           <Input type="date" value={g.expires_on} onChange={e => set({ expires_on: e.target.value })} />
+        </Field>
+        <Field label="RENEW ON">
+          <Input type="date" value={g.renew_on} onChange={e => set({ renew_on: e.target.value })} />
+        </Field>
+        <Field label="CHARGES OF THE BANK">
+          <Input type="number" min={0} step="any" value={g.charges} onChange={e => set({ charges: e.target.value })} />
         </Field>
       </div>
       <Field label="NOTE">

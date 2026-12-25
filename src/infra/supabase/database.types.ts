@@ -5455,6 +5455,30 @@ export type Database = {
         }
         Returns: number
       }
+      fn_obl_home: {
+        Args: {
+          p_open?: boolean | null
+        }
+        Returns: JsonResult
+      }
+      fn_obl_move_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
+      fn_obl_move_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_obl_treatment_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
       fn_order_edit_close: {
         Args: {
           p_id: string | null
@@ -6174,6 +6198,22 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_rgm_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_rgm_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_rgm_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
       fn_run_cancel: {
         Args: {
           p_ship: string | null
@@ -6545,6 +6585,19 @@ export type Database = {
           p_company?: string | null
         }
         Returns: JsonResult
+      }
+      fn_tad_extension_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
+      fn_tad_extension_undo: {
+        Args: {
+          p_id: number | null
+          p_note: string | null
+        }
+        Returns: undefined
       }
       fn_tad_machine_remove: {
         Args: {
