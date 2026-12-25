@@ -31,7 +31,7 @@ export type ActAsState = {
   internal_departments?: string | null
 }
 
-export const ACT_TYPE: Record<string, string> = { CUS: 'Customer', VND: 'Vendor', LSP: 'LSP' }
+export const ACT_TYPE: Record<string, string> = { CUS: 'Customer', VND: 'Vendor', LSP: 'Logistics Provider' }
 
 export const ACT_COLOR = '#F59E0B'
 
@@ -39,7 +39,7 @@ export const ACT_SEARCH: Record<string, string> = {
   INT: 'Search name, username or department',
   CUS: 'Search customer name or code',
   VND: 'Search vendor name or code',
-  LSP: 'Search LSP name or code',
+  LSP: 'Search logistics provider name or code',
 }
 
 export const ACT_NONE: Record<string, string> = {
@@ -48,7 +48,11 @@ export const ACT_NONE: Record<string, string> = {
   LSP: 'No logistics service providers found.',
 }
 
-export const ACT_PORTAL: Record<string, string> = { CUS: 'CUSTOMER PORTAL', VND: 'VENDOR PORTAL', LSP: 'LSP PORTAL' }
+export const ACT_PORTAL: Record<string, string> = {
+  CUS: 'CUSTOMER PORTAL',
+  VND: 'VENDOR PORTAL',
+  LSP: 'LOGISTICS PROVIDER PORTAL',
+}
 
 export const ACT_EVENT = 'bykonsol-act-as'
 
