@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { errMsg } from '@/shared/ui/kit'
 import { itemMeta, itemsPage } from '../data/items'
-import type { ItemRow, Meta } from '../lib/itemForm'
+import { entryOf, type ItemRow, type Meta } from '../lib/itemForm'
 
 export const PAGE = 100
 
@@ -32,6 +32,7 @@ export function useItemsList({
   const [loading, setLoading] = useState(true)
   const [why, setWhy] = useState('')
   const [edit, setEdit] = useState<{ row: ItemRow | null; meta: Meta } | null>(null)
+  const [uploading, setUploading] = useState(false)
   const metaCache = useRef<Record<string, Meta>>({})
   const round = useRef({ list: 0, meta: 0, open: 0 }).current
 
@@ -98,7 +99,9 @@ export function useItemsList({
     filtered: [qx, type, status].some(Boolean),
     /** The organization's own columns, which the list of all organizations does not have */
     cols: allView ? [] : meta?.columns || [],
-    canAdd: !!meta?.can_write && !allView,
+    ...entryOf(meta, allView),
+    uploading,
+    setUploading,
     chooseCompany: (v: string) => {
       setCompany(v)
       setOffset(0)

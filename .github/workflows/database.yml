@@ -6,7 +6,13 @@ name: Database
 
 on:
   push:
-    paths: ['supabase/**', 'scripts/db/**', 'tests/db/**', '.github/workflows/database.yml']
+    paths:
+      - 'supabase/**'
+      - 'scripts/db/**'
+      - 'scripts/i18n/**'
+      - 'tests/db/**'
+      - 'src/infra/i18n/**'
+      - '.github/workflows/database.yml'
   schedule:
     - cron: '20 2 * * *' # after the live list is made (01:40 UTC)
   workflow_dispatch:
@@ -42,6 +48,8 @@ jobs:
         run: scripts/db/test-roles.sh
       - name: Orders, shipments, customs and messages work as described
         run: scripts/db/test-process.sh
+      - name: Every message of a database function in 12 languages
+        run: npm ci --ignore-scripts --no-audit --no-fund && npm run i18n:check -- --database bykonsol_test
       - name: The script that changes the live database keeps its rules
         run: scripts/db/test-apply-live.sh
       - name: The live database is still the same

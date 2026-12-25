@@ -25,7 +25,7 @@ function FolderChoice({ m, open }: Props) {
       <option value="">{open.folder_id ? 'Move to Inbox' : 'In Inbox'}</option>
       {opts.map(f => (
         <option key={f.id} value={f.id}>
-          {open.folder_id === f.id ? `In ${f.name}` : `Move to ${f.name}`}
+          {open.folder_id === f.id ? `In folder ${f.name}` : `Move to ${f.name}`}
         </option>
       ))}
     </select>

@@ -40,3 +40,7 @@ export const pv2EndRole = (db: Db, args: RpcArgs<'fn_pv2_end_role'>) => db.rpc('
 /** public.fn_request_stakeholder */
 export const requestStakeholder = (db: Db, args: RpcArgs<'fn_request_stakeholder'>) =>
   db.rpc('fn_request_stakeholder', args)
+
+/** public.fn_external_organizations_import: external organizations from a file; the answer has one line for each */
+export const externalOrganizationsImport = (db: Db, args: RpcArgs<'fn_external_organizations_import'>) =>
+  db.rpc('fn_external_organizations_import', args)

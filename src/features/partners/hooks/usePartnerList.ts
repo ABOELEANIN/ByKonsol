@@ -129,6 +129,8 @@ export function usePartnerList({
   return {
     ...f,
     ...choices,
+    /** Whose list it is, when a Portal Admin chose one */
+    nameOfTenant: choices.tenants.find(x => x.id === filter.tenant)?.name || '',
     counts,
     loadCounts,
     rows: shownRows(rows, pendingOnly),

@@ -1,10 +1,12 @@
 import { errorText } from '@/shared/lib/format'
 import { NextResponse, type NextRequest } from 'next/server'
+import { speaker } from '@/infra/i18n/speaker'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { refuse } from '@/infra/http/refuse'
 import { SITE, sendButtons, sendTemplate, sendText, waKeys } from '@/features/messaging/whatsappServer'
 import {
   emailSecretOk,
+  languagesOf,
   queuedMessages,
   holdMessages,
   claimMessage,
@@ -41,11 +43,17 @@ const windows = (db: Db) => {
     return open[phone]
   }
 }
-function sendAlert(phone: string, body: string, given: Payload | null, free: boolean) {
+type Alert = { phone: string; body: string; given: Payload | null; language: string | null | undefined }
+async function sendAlert(a: Alert, free: boolean) {
+  const { phone, given } = a
+  const say = await speaker(a.language)
+  const body = say(a.body)
   const p = given || {}
-  if (!free) return sendTemplate(phone, p.template || 'byk_notice', p.params || [body], p.buttons || [])
-  const text = p.url ? `${body}\n\nOpen: ${SITE}${p.url}` : body
-  return p.buttons?.length ? sendButtons(phone, text, p.buttons) : sendText(phone, text)
+  // WhatsApp takes no more than 20 letters on a button
+  const buttons = (p.buttons || []).map(b => ({ ...b, title: say(b.title).length > 20 ? b.title : say(b.title) }))
+  if (!free) return sendTemplate(phone, p.template || 'byk_notice', p.params?.map(say) || [body], buttons)
+  const text = p.url ? `${body}\n\n${say('Open in ByKonsol:')} ${SITE}${p.url}` : body
+  return buttons.length ? sendButtons(phone, text, buttons) : sendText(phone, text)
 }
 
 async function run() {
@@ -61,6 +69,10 @@ async function run() {
 type Queued = NonNullable<Awaited<ReturnType<typeof queuedMessages>>['data']>
 async function sendAll(db: Db, queued: Queued) {
   const isOpen = windows(db)
+  const languages = await languagesOf(
+    db,
+    queued.flatMap(q => q.user_id || []),
+  )
   let sent = 0
   let failed = 0
   // only WeCom messages have no phone, and those never wait in this queue
@@ -68,7 +80,13 @@ async function sendAll(db: Db, queued: Queued) {
     // claim it, so two runs never send the same alert
     const { data: claimed } = await claimMessage(db, q.id)
     if (!claimed?.length) continue
-    const r = await sendAlert(phone, q.body || '', q.payload as Payload | null, await isOpen(phone))
+    const alert = {
+      phone,
+      body: q.body || '',
+      given: q.payload as Payload | null,
+      language: languages[q.user_id || ''],
+    }
+    const r = await sendAlert(alert, await isOpen(phone))
     if (r.id) {
       sent++
       await markSent(db, q.id, r.id)

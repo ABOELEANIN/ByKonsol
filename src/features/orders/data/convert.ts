@@ -1,6 +1,6 @@
 // The server converter for big and old spreadsheets.
 import type { Db } from '@/infra/supabase/types'
-import { parseCsv } from '../lib/ordersMapping'
+import { parseCsv } from '@/shared/lib/sheet'
 import { downloadImportFile, removeImportFiles, uploadImportFile } from './imports'
 
 interface Scope {

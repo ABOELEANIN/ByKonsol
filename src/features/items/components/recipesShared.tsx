@@ -1,5 +1,6 @@
 'use client'
 
+import type { EntryMode } from '@/shared/lib/entryMode'
 import { mono, C } from '@/shared/ui/kit'
 
 // Recipes (BOM) and item types (owner 16 Dec 2026). Schema item: recipe, recipe_line, recipe_line_loss, item_type.
@@ -60,6 +61,8 @@ export interface Meta {
   tenant_id: string | null
   organization_name: string | null
   can_write: boolean
+  /** How bills of material come in: by hand, from a file, or both */
+  entry_mode?: EntryMode
   kinds: string[]
   loss_classes: string[]
   types: {

@@ -27,7 +27,13 @@ export default function WhatsAppClient({
       </div>
       <MessagesPanel
         msgs={msgs}
-        whose={isPlatformAdmin ? 'ALL ' : isManager ? "MY ORGANIZATION'S " : 'MY '}
+        whose={
+          isPlatformAdmin
+            ? 'ALL WHATSAPP MESSAGES'
+            : isManager
+              ? "MY ORGANIZATION'S WHATSAPP MESSAGES"
+              : 'MY WHATSAPP MESSAGES'
+        }
         onFile={openFile}
       />
     </div>

@@ -1,4 +1,5 @@
 'use client'
+import { plural } from '@/shared/lib/format'
 import type { Db } from '@/infra/supabase/types'
 import { lexInstrument, lexSearch } from '../../data/platform'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -240,8 +241,8 @@ export function Instrument({ supabase, id, onClose }: { supabase: Db; id: string
           <FullText note={d.note} />
           <Changes rows={d.changes} />
           <div style={{ fontSize: 12, color: C.faint }}>
-            {d.history.length} registry line{d.history.length === 1 ? '' : 's'} · first seen {day(i.first_seen)} · last
-            verified {when(i.last_verified)}
+            {plural(d.history.length, 'registry line')} · first seen {day(i.first_seen)} · last verified{' '}
+            {when(i.last_verified)}
           </div>
         </div>
       )}

@@ -22,6 +22,8 @@ type Card = {
 
 export type PartnerProps = {
   id: string
+  /** Its card and code may be changed here; if not they come from a file */
+  byHand: boolean
   onClose: () => void
   onChanged: () => void
   roleTypes: RoleType[]

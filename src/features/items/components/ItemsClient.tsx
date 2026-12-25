@@ -3,9 +3,12 @@
 import { Empty, Panel, useToast } from '@/shared/ui/kit'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { PAGE, useItemsList } from '../hooks/useItemsList'
+import { EntryNote } from '@/shared/ui/EntryNote'
 import { ItemDrawer } from './item/ItemDrawer'
+import { ItemUpload } from './ItemUpload'
 import { ItemsPager, ItemsTable } from './list/ItemsTable'
 import { ItemsFilters, ItemsHeader } from './list/ItemsTop'
+import { SOURCE_ONLY } from '../lib/itemForm'
 
 // Items screen on the new data layer (schema item, through fn_items_page / fn_item_meta / fn_item_save).
 // Every save is copied back to Master Data (mdx_rows ITM) by the database, so older screens keep working.
@@ -30,6 +33,11 @@ export default function ItemsClient({
     <div style={{ padding: '24px 32px', maxWidth: '100%' }}>
       {toast}
       <ItemsHeader m={m} />
+      <EntryNote
+        mode={m.ways.mode}
+        manual="Goods & services are entered by hand only. Uploading is switched off in Settings."
+        source={SOURCE_ONLY}
+      />
       <Panel>
         <ItemsFilters m={m} />
         <div style={{ overflow: 'auto', maxHeight: 'calc(100vh - 290px)' }}>
@@ -44,6 +52,15 @@ export default function ItemsClient({
         {total > PAGE && <ItemsPager m={m} />}
       </Panel>
 
+      {m.uploading && m.meta && (
+        <ItemUpload
+          meta={m.meta}
+          supabase={m.supabase}
+          tenant={m.tenant}
+          onClose={() => m.setUploading(false)}
+          onDone={m.load}
+        />
+      )}
       {edit && (
         <ItemDrawer
           row={edit.row}

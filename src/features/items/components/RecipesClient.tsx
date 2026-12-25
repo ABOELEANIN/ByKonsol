@@ -12,6 +12,9 @@ import { useRecipes } from './useRecipes'
 import { num } from '../lib/recipeRules'
 import { TypesTable, TypeDrawer } from './RecipeTypes'
 import { RecipeDrawer } from './RecipeDrawer'
+import { RecipeUpload } from './RecipeUpload'
+import { entryMode, waysOf } from '@/shared/lib/entryMode'
+import { EntryNote } from '@/shared/ui/EntryNote'
 import { pressRow } from '@/shared/ui/press'
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 
@@ -155,25 +158,41 @@ function useScreen(initialCompany?: string) {
   const [tab, setTab] = useState<Tab>('recipes')
   const [q, setQ] = useState('')
   const [open, setOpen] = useState<{ id: number | null; item?: Any } | null>(null)
+  const [uploading, setUploading] = useState(false)
   const [typeEdit, setTypeEdit] = useState<Any | null>(null)
   const tenant = company || null
   const found = useRecipes(supabase, tenant, q)
   return {
     ...{ supabase, company, setCompany, tab, setTab, q, setQ, open, setOpen, typeEdit, setTypeEdit, tenant },
-    ...{ ...found, w: !!found.meta?.can_write },
+    ...{ ...found, w: !!found.meta?.can_write, ways: waysOf(entryMode(found.meta?.entry_mode)) },
+    ...{ uploading, setUploading },
   }
 }
 type Screen = ReturnType<typeof useScreen>
 
-const NewButton = ({ s: { w, tab, setOpen, setTypeEdit } }: { s: Screen }) => {
+const NewButton = ({ s: { w, ways, tab, setOpen, setTypeEdit, setUploading } }: { s: Screen }) => {
   if (!w) return null
   if (tab === 'types') return <Btn onClick={() => setTypeEdit({} as Any)}>+ NEW TYPE</Btn>
-  return <Btn onClick={() => setOpen({ id: null })}>+ NEW BILL OF MATERIAL</Btn>
-}
-
-function Recipes({ s: { q, setQ, loading, list, failed, load, setOpen, w } }: { s: Screen }) {
   return (
     <>
+      {ways.source && (
+        <Btn variant="ghost" color={C.blue} onClick={() => setUploading(true)}>
+          UPLOAD
+        </Btn>
+      )}
+      {ways.manual && <Btn onClick={() => setOpen({ id: null })}>+ NEW BILL OF MATERIAL</Btn>}
+    </>
+  )
+}
+
+function Recipes({ s: { q, setQ, loading, list, failed, load, setOpen, w, ways } }: { s: Screen }) {
+  return (
+    <>
+      <EntryNote
+        mode={ways.mode}
+        manual="Bills of material are entered by hand only. Uploading is switched off in Settings."
+        source="Bills of material are read from a source only. Adding and editing by hand is switched off in Settings."
+      />
       <Panel>
         <div
           style={{
@@ -205,7 +224,9 @@ function Recipes({ s: { q, setQ, loading, list, failed, load, setOpen, w } }: { 
           />
         </div>
       </Panel>
-      {num(list.missing_total) > 0 && <WithoutRecipe list={list} w={w} onNew={item => setOpen({ id: null, item })} />}
+      {num(list.missing_total) > 0 && (
+        <WithoutRecipe list={list} w={w && ways.manual} onNew={item => setOpen({ id: null, item })} />
+      )}
     </>
   )
 }
@@ -233,6 +254,15 @@ function Windows({ s, flash }: { s: Screen; flash: Flash }) {
   if (!meta) return null
   return (
     <>
+      {s.uploading && (
+        <RecipeUpload
+          meta={meta}
+          supabase={supabase}
+          tenant={tenant}
+          onClose={() => s.setUploading(false)}
+          onDone={load}
+        />
+      )}
       {open && (
         <RecipeDrawer
           id={open.id}

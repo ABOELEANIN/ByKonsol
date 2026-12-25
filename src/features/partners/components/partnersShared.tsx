@@ -120,6 +120,10 @@ export const ROLE_LABEL: Record<string, string> = {
 
 export const PAGE = 100
 
+/** Said where external organizations are only uploaded */
+export const SOURCE_ONLY =
+  'External organizations are read from a source only. Adding and editing by hand is switched off in Settings.'
+
 export const meta: React.CSSProperties = { fontFamily: mono, fontSize: 12, color: C.faint }
 
 export const select: React.CSSProperties = {

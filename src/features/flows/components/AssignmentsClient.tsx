@@ -2,6 +2,7 @@
 // STEP ASSIGNMENT: each step of a process goes to a department or to one function in it, own or external.
 import { useMemo } from 'react'
 import { Badge, Btn, C, Empty, PageHeader, Panel, Select, exo, mono, useToast } from '@/shared/ui/kit'
+import { plural } from '@/shared/lib/format'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { useAssignments, type Routing, type Step } from '../hooks/useAssignments'
 import { assignmentChoices, assignmentLabel, choiceOf, type Assign } from '../lib/assignmentRules'
@@ -118,8 +119,7 @@ const Totals = ({ tpl, routing }: { tpl: Tpl; routing: Part['m']['routing'] }) =
     <div style={{ display: 'flex', gap: 10, marginBottom: 14 }}>
       <ModuleBadge code={tpl.modules?.code || ''} />
       <span style={{ fontFamily: mono, fontSize: 12, color: C.muted, letterSpacing: '0.03em' }}>
-        {routed} OF {totalSteps} STEPS ROUTED · {linked} LINKED EXTERNAL ORGANIZATION
-        {linked !== 1 ? 'S' : ''}
+        {routed} OF {totalSteps} STEPS ROUTED · {plural(linked, 'LINKED EXTERNAL ORGANIZATION')}
       </span>
     </div>
   )

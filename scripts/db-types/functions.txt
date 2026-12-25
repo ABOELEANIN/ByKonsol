@@ -73,6 +73,7 @@ fn_cst_declaration_get(p_id uuid)>jsonb
 fn_cst_declaration_save(p jsonb)>jsonb
 fn_cst_home()>jsonb
 fn_dashboard_summary(p_tenant uuid)>jsonb
+fn_data_entry_save(p_kind text, p_mode text, p_company uuid DEFAULT NULL::uuid)>jsonb
 fn_data_quality_latest()>TABLE(measured_on date, area text, rule text, total bigint, passing bigint, score numeric, prev_score numeric)
 fn_decide_stakeholder(p_stakeholder uuid, p_approve boolean, p_note text DEFAULT NULL::text, p_company uuid DEFAULT NULL::uuid)>void
 fn_department_assignments(p_department uuid)>TABLE(assignment_id uuid, step_name text, process_name text, customer_company text)
@@ -109,6 +110,7 @@ fn_email_unlink_shipment(p_thread uuid, p_shipment uuid)>integer
 fn_engineering_health()>TABLE(key text, value numeric, n bigint, measured_at timestamp with time zone, previous numeric, previous_on date, trend numeric[])
 fn_export_consumption_build(p_tenant uuid, p_item text, p_qty numeric, p_choices jsonb DEFAULT '{}'::jsonb, p_as_of date DEFAULT CURRENT_DATE, p_schemes text[] DEFAULT '{}'::text[], p_batch_qty numeric DEFAULT NULL::numeric, p_declaration_line_id uuid DEFAULT NULL::uuid, p_output_lot text DEFAULT NULL::text, p_commit boolean DEFAULT false, p_lot_first jsonb DEFAULT NULL::jsonb)>jsonb
 fn_export_consumption_reverse(p_tenant uuid, p_consumption_id bigint)>bigint
+fn_external_organizations_import(p_tenant uuid, p_rows jsonb)>jsonb
 fn_feature_save(p_code text, p_on boolean, p_company uuid DEFAULT NULL::uuid)>jsonb
 fn_features_get(p_company uuid DEFAULT NULL::uuid)>jsonb
 fn_flow_add(p_template uuid, p_kind text, p_label text, p_phase uuid, p_x integer, p_y integer, p_after uuid DEFAULT NULL::uuid, p_branch text DEFAULT NULL::text, p_before uuid DEFAULT NULL::uuid)>uuid
@@ -174,6 +176,7 @@ fn_item_save(p_tenant uuid, p_item jsonb, p_is_new boolean DEFAULT false, p_lega
 fn_item_type_remove(p_tenant uuid, p_code text)>void
 fn_item_type_save(p_tenant uuid, p_type jsonb, p_is_new boolean DEFAULT false)>jsonb
 fn_item_xref_set(p_link uuid, p_other_item text, p_my_item text)>void
+fn_items_import(p_tenant uuid, p_items jsonb)>jsonb
 fn_items_page(p_tenant uuid DEFAULT NULL::uuid, p_q text DEFAULT NULL::text, p_type text DEFAULT NULL::text, p_status text DEFAULT NULL::text, p_offset integer DEFAULT 0, p_limit integer DEFAULT 100)>jsonb
 fn_itemx_axes_save(p_tenant uuid, p_item text, p_axes jsonb)>jsonb
 fn_itemx_category_remove(p_tenant uuid, p_code text)>jsonb
@@ -229,6 +232,7 @@ fn_lex_request_run()>jsonb
 fn_lex_search(p_q text DEFAULT NULL::text, p_year integer DEFAULT NULL::integer, p_type text DEFAULT NULL::text, p_status text DEFAULT NULL::text, p_domain text DEFAULT NULL::text, p_limit integer DEFAULT 50, p_offset integer DEFAULT 0)>jsonb
 fn_lex_source_save(p_id bigint, p_name text, p_url text, p_tier text, p_kind text, p_langs text[], p_cadence text, p_active boolean, p_notes text)>bigint
 fn_lmld_overview()>jsonb
+fn_locations_import(p_tenant uuid, p_rows jsonb)>jsonb
 fn_make_portal_company(p_company uuid, p_type text DEFAULT 'customer'::text)>jsonb
 fn_map_country_geo(p_company uuid DEFAULT NULL::uuid, p_cc text DEFAULT NULL::text)>jsonb
 fn_map_place_names(p_lang text, p_cc text, p_border boolean DEFAULT false)>jsonb
@@ -305,6 +309,7 @@ fn_rcv_return_save(p jsonb)>bigint
 fn_rcv_return_undo(p_id bigint, p_note text)>bigint
 fn_rcv_returns()>jsonb
 fn_rcv_setting_save(p_two_people boolean)>void
+fn_recipes_import(p_tenant uuid, p_recipes jsonb, p_approve boolean DEFAULT false)>jsonb
 fn_reg_source_save(p jsonb)>uuid
 fn_recipe_get(p_tenant uuid, p_recipe_id bigint)>jsonb
 fn_recipe_list(p_tenant uuid DEFAULT NULL::uuid, p_q text DEFAULT NULL::text)>jsonb

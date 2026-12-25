@@ -1,5 +1,6 @@
 'use client'
 
+import { plural } from '@/shared/lib/format'
 import { TYPE_LABEL } from '@/features/work/forms'
 import { Badge, C, exo, mono } from '@/shared/ui/kit'
 import { fieldSummary } from '../lib/formFields'
@@ -191,7 +192,7 @@ export function FbCanvas({
       }}
     >
       <div style={{ fontFamily: mono, fontSize: 11, color: C.faint, letterSpacing: '0.03em', marginBottom: 8 }}>
-        {fields.length} FIELD{fields.length !== 1 ? 'S' : ''} · DRAG ⠿ TO REORDER
+        {plural(fields.length, 'FIELD')} · DRAG ⠿ TO REORDER
       </div>
       {fields.length === 0 ? (
         <div

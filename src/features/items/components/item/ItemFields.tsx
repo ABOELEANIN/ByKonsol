@@ -48,7 +48,11 @@ export function ItemNames({ f, row, meta, w, up }: ItemForm) {
             <Select
               value={f.base_uom}
               onChange={(v: string) => up({ base_uom: v })}
-              options={meta.uoms.map(u => ({ value: u.code, label: `${u.code} · ${u.name}`, group: u.class }))}
+              options={meta.uoms.map(u => ({
+                value: u.code,
+                label: u.name ? `${u.code} · ${u.name}` : u.code,
+                group: u.class,
+              }))}
             />
           )}
         </Field>

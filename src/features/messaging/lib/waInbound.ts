@@ -3,6 +3,7 @@
  * same moment. So every path first saves the message, and only the delivery that saved it acts and answers.
  */
 import { createHash } from 'crypto'
+import { speaker } from '@/infra/i18n/speaker'
 import { needed } from '@/shared/lib/answers'
 import type { AnyDb } from '@/infra/supabase/types'
 import { waConfirmLink, waMatchShipment, waOpenShipments, waStepAction, waUserByPhone } from '../data/api'
@@ -33,7 +34,7 @@ export type WaMessage = {
   document?: Media
 } & Record<string, unknown>
 
-type Who = { user_id: string; name: string; organization_id: string; company: string }
+type Who = { user_id: string; name: string; organization_id: string; company: string; language?: string | null }
 type Place = { shipment: string | null; step: string | null }
 /** one message on its way through: the row to save and who sent it */
 type Inbound = { db: AnyDb; m: WaMessage; from: string; text: string; row: WaRow }
@@ -47,7 +48,11 @@ const mediaOf = (m: WaMessage) => (MEDIA.includes(m.type) ? (m[m.type] as Media 
 const textOf = (m: WaMessage) =>
   m.text?.body || m.button?.text || m.interactive?.button_reply?.title || mediaOf(m)?.caption || ''
 
-async function reply(i: Inbound, text: string, who: Who | null, shipment: string | null = null) {
+/** A text in the language of the person */
+const inLanguage = async (english: string, who: Who | null) => (await speaker(who?.language))(english)
+
+async function reply(i: Inbound, english: string, who: Who | null, shipment: string | null = null) {
+  const text = await inLanguage(english, who)
   const r = await sendText(i.from, text, i.m.id)
   await saveReply(i.db, {
     direction: 'out',
@@ -73,7 +78,10 @@ async function link(i: Inbound, code: string) {
     return reply(i, failed, null)
   }
   const { data: w } = await waUserByPhone(i.db, { p_phone: i.from })
-  const who: Who = { user_id: r.user_id, name: r.name, organization_id: w?.organization_id || '', company: r.company }
+  const who: Who = {
+    ...{ organization_id: '', ...w },
+    ...{ user_id: r.user_id, name: r.name, company: r.company },
+  }
   await saveSender(i.db, i.m.id, who)
   await reply(
     i,

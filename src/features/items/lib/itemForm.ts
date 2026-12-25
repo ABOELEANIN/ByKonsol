@@ -1,4 +1,5 @@
 // The rules of the goods and services list and of the window of one of them. No React.
+import { entryMode, waysOf, type EntryMode } from '@/shared/lib/entryMode'
 import { itemDisplayName } from '@/shared/lib/itemName'
 
 /** One item, item type or totals row as the items list reads it. Fields are typed as the screen reads them; a record of one kind leaves the others empty. */
@@ -36,10 +37,28 @@ export interface Meta {
   tenant_id: string | null
   organization_name: string | null
   can_write: boolean
+  /** How goods & services come in: by hand, from a file, or both */
+  entry_mode?: EntryMode
   types: { code: string; name: string; name_ar: string; kind: string }[]
   uoms: { code: string; name: string; class: string }[]
   columns: { key: string; label: string; type: string; options: unknown; required: boolean }[]
   companies: { tenant_id: string; organization_uid: string; name: string; items: number }[] | null
+}
+
+/** Said where goods and services are only uploaded */
+export const SOURCE_ONLY =
+  'Goods & services are read from a source only. Adding and editing by hand is switched off in Settings.'
+
+/** What the person may do in the list: by hand, from a file, or only look. In the list of all organizations only look. */
+export function entryOf(meta: Meta | null, allView: boolean) {
+  const ways = waysOf(entryMode(allView ? null : meta?.entry_mode))
+  const may = !!meta?.can_write && !allView
+  return { ways, canAdd: may && ways.manual, canUpload: may && ways.source }
+}
+/** May it be changed in its window, and if not why */
+export function changeOf(meta: Meta) {
+  if (!meta.can_write) return { w: false, why: 'READ ONLY · ONLY YOUR LOGISTICS MANAGER CAN CHANGE GOODS & SERVICES' }
+  return meta.entry_mode === 'SOURCE' ? { w: false, why: SOURCE_ONLY } : { w: true, why: '' }
 }
 
 /** An organization in a picker: its name and its code (country + tax ID) */

@@ -130,10 +130,8 @@ export const adminItems: NavItem[] = [
   { href: '/admin', label: 'ADMIN PANEL', icon: '⬡', roles: MANAGERS },
   { href: '/admin/process-map', label: 'PROCESS MAP', icon: '⬣', roles: ADMINS },
   { href: '/admin/master-data', label: 'MASTER DATA', icon: '⬤', roles: ['super_admin'] },
-  { href: '/admin/locations', label: 'LOCATIONS', icon: '◫', roles: MANAGERS },
+  { href: '/admin/locations', label: 'LOCATIONS & SITES', icon: '◫', roles: MANAGERS },
   { href: '/admin/goods&services', label: 'GOODS & SERVICES', icon: '◧', roles: MANAGERS },
-  { href: '/admin/goods&services/setup', label: 'ITEM ENTRY SETTINGS', icon: '⚙', roles: MANAGERS },
-  { href: '/admin/goods&services/recipes', label: 'BOM ENTRY SETTINGS', icon: '⚙', roles: MANAGERS },
   { href: '/admin/change-log', label: 'CHANGE LOG SETTINGS', icon: '◉', roles: ['super_admin'] },
   { href: '/admin/tools', label: 'TOOLS', icon: '◎', roles: ['super_admin'] },
   { href: '/admin/integrations', label: 'API & INTEGRATION SETTINGS', icon: '⇌', roles: ADMINS },
@@ -211,16 +209,11 @@ export const GROUPS: Group[] = [
   },
   // Every setting of the app is in SETTINGS (owner, 24 Dec 2026). A form with switches or a few fields is a card on ALL
   // SETTINGS, not a page of its own; only the big screens have a line here.
-  { key: 'settings', label: 'SETTINGS', color: SETTINGS_COLOR, items: byHref(navItems, '/settings') },
   {
-    key: 'settings-entry',
-    parent: 'settings',
-    label: 'DATA ENTRY',
+    key: 'settings',
+    label: 'SETTINGS',
     color: SETTINGS_COLOR,
-    items: [
-      ...byHref(adminItems, '/admin/goods&services/setup', '/admin/goods&services/recipes'),
-      ...byHref(navItems, '/document-settings'),
-    ],
+    items: byHref(navItems, '/settings', '/document-settings'),
   },
   {
     key: 'processes',

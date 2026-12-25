@@ -9,7 +9,7 @@ const { flash, client } = vi.hoisted(() => ({ flash: vi.fn(), client: { db: {} a
 vi.mock('@/infra/supabase/client', () => ({ createClient: () => client.db }))
 import FxSchedule from '@/features/master-data/components/FxSchedule'
 import NavStartPages from '@/features/navigation/components/NavStartPages'
-import { useOrderEntryMode } from '@/features/orders/components/OrderEntry'
+import { useEntryMode } from '@/shared/ui/useEntryMode'
 
 const NO = { error: { message: 'Not allowed' } }
 beforeEach(() => {
@@ -56,14 +56,14 @@ it('the start pages say why they are not there, and are read again', async () =>
 describe('the way of entering orders', () => {
   it('is that of the organization and the kind of order', async () => {
     db({ 'rpc.fn_order_entry_get': { po_mode: 'MANUAL', so_mode: 'SOURCE' } })
-    expect((await screenOf(() => useOrderEntryMode('c1', 'PO', flash))).now.is.source).toBe(false)
-    expect((await screenOf(() => useOrderEntryMode('c1', 'SO', flash))).now.is.manual).toBe(false)
+    expect((await screenOf(() => useEntryMode('c1', 'PO', flash))).now.is.source).toBe(false)
+    expect((await screenOf(() => useEntryMode('c1', 'SO', flash))).now.is.manual).toBe(false)
     expect(flash).not.toHaveBeenCalled()
   })
 
   it('that cannot be read is told', async () => {
     db({ 'rpc.fn_order_entry_get': NO })
-    const { now } = await screenOf(() => useOrderEntryMode('c1', 'PO', flash))
+    const { now } = await screenOf(() => useEntryMode('c1', 'PO', flash))
     expect(now.is.mode).toBe('BOTH')
     expect(flash).toHaveBeenCalledWith('Not allowed', false)
   })

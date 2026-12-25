@@ -12,10 +12,8 @@ export const LANGS = [
   { k: 'ru', label: 'RUSSIAN', rtl: false },
   { k: 'ko', label: 'KOREAN', rtl: false },
 ] as const
-// The built-in dictionary of the app holds the first five languages; the others come from the database (AI, then reviewed here)
-const BUILT = ['ar', 'tr', 'fr', 'es', 'zh_cn'] as const
 export type LangKey = (typeof LANGS)[number]['k']
-/** The built-in dictionary: for each English text the five languages that the app holds itself. */
+/** The built-in dictionary: for each English text its translations in the order of LANGS. */
 type Builtin = Record<string, (string | undefined)[]>
 /** One text with its translations, as public.fn_tr_audit_list_12 returns it, merged with the built-in dictionary. */
 export type TrRow = {
@@ -42,13 +40,13 @@ export function mergeRows(db: TrRow[], builtin: Builtin): TrRow[] {
   for (const r of db) {
     const own = builtin[r.en] || null
     const row: TrRow = { ...r, builtin: own }
-    if (own) BUILT.forEach((k, i) => (row[k] ||= own[i] || null))
+    if (own) LANGS.forEach(({ k }, i) => (row[k] ||= own[i] || null))
     seen.set(r.en, row)
   }
   for (const [en, own] of Object.entries(builtin)) {
     if (seen.has(en)) continue
     const row: TrRow = { en, kind: 'dict', reviewed: false, builtin: own, virtual: true }
-    BUILT.forEach((k, i) => (row[k] = own[i] || null))
+    LANGS.forEach(({ k }, i) => (row[k] = own[i] || null))
     seen.set(en, row)
   }
   const order = (k: string) => (k === 'name' ? 0 : k === 'ui' ? 1 : 2)

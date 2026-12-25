@@ -55,7 +55,7 @@ export const LISTS: Record<ListTab, List> = {
     key: perOrganization('item_code'),
     page: () => '/admin/goods&services',
   },
-  LOCATIONS: {
+  'LOCATIONS & SITES': {
     columns: [
       field('CODE', 'code', true),
       place('NAME', 'LOC_NAME'),

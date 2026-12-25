@@ -2,6 +2,7 @@
 
 import { C, Drawer, Btn } from '@/shared/ui/kit'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
+import { recipeActions } from '../lib/recipeRules'
 import { RecipeHeader } from './RecipeHeader'
 import { RecipeLevels } from './RecipeLevels'
 import { RecipeLines } from './RecipeLines'
@@ -22,16 +23,16 @@ function SaveButtons({ m: { busy, loaded, save } }: { m: RecipeModel }) {
 }
 /** What can be done with it now: a draft is saved, approved or deleted; an approved one gets a new version or is retired. */
 function RecipeButtons({ m, onClose }: { m: RecipeModel; onClose: () => void }) {
-  const { id, meta, h, busy, edit, act, newVersion } = m
-  const saved = meta.can_write && id !== null
+  const { id, meta, h, busy, byHand, edit, act, newVersion } = m
+  const can = recipeActions({ mayWrite: meta.can_write, byHand, saved: id !== null, status: h.status })
   return (
     <>
-      {saved && h.status === 'DRAFT' && (
+      {can.remove && (
         <Btn variant="ghost" color="#FB7185" disabled={busy} onClick={() => act('DELETE')}>
           DELETE DRAFT
         </Btn>
       )}
-      {meta.can_write && h.status === 'APPROVED' && (
+      {can.retire && (
         <Btn variant="ghost" color="#FB7185" disabled={busy} onClick={() => act('RETIRE')}>
           RETIRE
         </Btn>
@@ -39,9 +40,14 @@ function RecipeButtons({ m, onClose }: { m: RecipeModel; onClose: () => void }) 
       <Btn variant="ghost" color={C.sec} onClick={onClose} disabled={busy}>
         CLOSE
       </Btn>
-      {saved && h.status !== 'DRAFT' && (
+      {can.renew && (
         <Btn disabled={busy} onClick={newVersion}>
           NEW VERSION
+        </Btn>
+      )}
+      {can.approve && (
+        <Btn disabled={busy} onClick={() => act('APPROVE')}>
+          APPROVE
         </Btn>
       )}
       {edit && <SaveButtons m={m} />}

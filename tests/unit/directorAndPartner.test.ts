@@ -87,7 +87,7 @@ it('a new external organization needs a type, a country and an answer about the 
 })
 
 it('a new location, and a new order that opens the organization it belongs to', async () => {
-  const part = await partOf(NewShared, { kind: 'LOCATIONS', cos, start: 'o2', onDone: vi.fn() })
+  const part = await partOf(NewShared, { kind: 'LOCATIONS & SITES', cos, start: 'o2', onDone: vi.fn() })
   await fill(part, 'LOCATION CODE', 'yard')
   await fill(part, 'NAME', 'The yard')
   await fill(part, 'COUNTRY', 'ae')

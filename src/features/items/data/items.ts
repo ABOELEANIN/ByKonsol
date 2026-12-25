@@ -145,3 +145,9 @@ export const changeVariants = (db: Db, fn: string, tenant: string | null, args: 
 /** The first rows of a list that match the typed text */
 export const searchItemList = (db: Db, list: string, tenant: string | null, text: string | null) =>
   callRpc(db, list, { p_tenant: tenant, p_q: text, p_limit: 15 })
+
+/** public.fn_items_import: goods & services from a file; the answer has one line for each */
+export const itemsImport = (db: Db, args: RpcArgs<'fn_items_import'>) => db.rpc('fn_items_import', args)
+
+/** public.fn_recipes_import: bills of material from a file; the answer has one line for each */
+export const recipesImport = (db: Db, args: RpcArgs<'fn_recipes_import'>) => db.rpc('fn_recipes_import', args)

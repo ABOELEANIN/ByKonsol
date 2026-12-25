@@ -257,7 +257,6 @@ export const GROUP_ICONS: Record<string, IconName> = {
   ai: 'artificial-intelligence',
   platform: 'platform',
   settings: 'settings',
-  'settings-entry': 'edit',
   'settings-system': 'admin-panel',
 }
 

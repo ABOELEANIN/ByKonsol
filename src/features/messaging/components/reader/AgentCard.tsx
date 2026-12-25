@@ -1,4 +1,5 @@
 'use client'
+import { plural } from '@/shared/lib/format'
 import { Btn, C, exo, mono } from '@/shared/ui/kit'
 import type { Agent, Thread } from '../../lib/inbox'
 import { agentState, Body, intentText } from '../InboxClientParts'
@@ -35,12 +36,7 @@ function WhatFor({ m, a }: { m: InboxM; a: Agent }) {
           , it comes back to your team.
         </>
       )}
-      {a.follow_up_count > 0 && (
-        <>
-          {' '}
-          {a.follow_up_count} follow-up{a.follow_up_count > 1 ? 's' : ''} sent.
-        </>
-      )}
+      {a.follow_up_count > 0 && <> {`${plural(a.follow_up_count, 'follow-up')} sent.`}</>}
     </span>
   )
 }

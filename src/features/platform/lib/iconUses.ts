@@ -52,6 +52,8 @@ const BUTTONS: [IconName, IconUse][] = [
   ['wecom-setup', { place: 'Page', label: 'ALL SETTINGS' }],
   ['super-admin-settings', { place: 'Page', label: 'ALL SETTINGS' }],
   ['order-entry-settings', { place: 'Page', label: 'ALL SETTINGS' }],
+  ['item-entry-settings', { place: 'Page', label: 'ALL SETTINGS' }],
+  ['bom-entry-settings', { place: 'Page', label: 'ALL SETTINGS' }],
   ['compliance-settings', { place: 'Page', label: 'ALL SETTINGS' }],
   ['exchange-rate-settings', { place: 'Page', label: 'ALL SETTINGS' }],
   ['system-settings', { place: 'Page', label: 'ALL SETTINGS' }],

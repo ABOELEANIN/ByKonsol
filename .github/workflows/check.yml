@@ -34,7 +34,7 @@ jobs:
         run: npm run db:types && git diff --exit-code src/infra/supabase/database.types.ts
       - name: Type check
         run: npx tsc --noEmit -p .
-      - name: Translations (ar, tr, fr, es, zh-CN complete)
+      - name: Every text of the code in 12 languages
         run: npm run i18n:check
       - name: Formatting (Prettier)
         run: npm run format:check

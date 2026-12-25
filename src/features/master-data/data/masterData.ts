@@ -23,3 +23,6 @@ export const mdxPage = (db: Db, args: RpcArgs<'mdx_page'>) => db.rpc('mdx_page',
 
 /** public.mdx_upsert_row */
 export const mdxUpsertRow = (db: Db, args: RpcArgs<'mdx_upsert_row'>) => db.rpc('mdx_upsert_row', args)
+
+/** public.fn_locations_import: locations & sites from a file; the answer has one line for each */
+export const locationsImport = (db: Db, args: RpcArgs<'fn_locations_import'>) => db.rpc('fn_locations_import', args)

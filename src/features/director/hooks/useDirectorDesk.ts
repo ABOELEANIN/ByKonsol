@@ -44,7 +44,7 @@ const READ: Record<ListTab, Read> = {
     const { data } = given(await itemsPage(db, { p_tenant: co || null, p_q: q.trim() || null, ...page }))
     return { total: data?.total ?? 0, rows: rowsOf<DirRow>((data as { rows?: unknown } | null)?.rows) }
   },
-  LOCATIONS: async (db, { co, q }) => {
+  'LOCATIONS & SITES': async (db, { co, q }) => {
     const { data } = given(await directorLocations(db, { p_company: co || null, p_q: q.trim() || null }))
     return first500(rowsOf<DirRow>(data))
   },

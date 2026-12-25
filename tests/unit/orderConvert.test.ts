@@ -3,7 +3,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import ExcelJS from 'exceljs'
 import type { Db } from '@/infra/supabase/types'
 import { convertOnServer } from '@/features/orders/data/convert'
-import { isFormXlsx, sheetRows } from '@/features/orders/lib/importSheets'
+import { isFormXlsx } from '@/features/orders/lib/importSheets'
+import { sheetRows } from '@/shared/lib/sheet'
 
 // Spreadsheets of an order upload: read in the browser, or by the server converter when they are big or old.
 vi.mock('@/shared/lib/excel', async original => ({
