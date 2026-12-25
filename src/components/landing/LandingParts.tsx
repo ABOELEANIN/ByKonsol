@@ -134,36 +134,6 @@ export function A({
   )
 }
 
-export function Mark({ size, id }: { size: number; id: string }) {
-  return (
-    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 80 80" fill="none">
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="var(--a1)" />
-          <stop offset="50%" stopColor="var(--a2)" />
-          <stop offset="100%" stopColor="var(--a3)" />
-        </linearGradient>
-      </defs>
-      <rect width="80" height="80" rx="10" fill="var(--bg)" />
-      <text x="20" y="63" fontFamily="Orbitron,sans-serif" fontWeight="900" fontSize="76" fill={`url(#${id})`}>
-        K
-      </text>
-      <text
-        x="3"
-        y="73"
-        fontFamily="Orbitron,sans-serif"
-        fontWeight="900"
-        fontSize="15"
-        fill="#FFFFFF"
-        letterSpacing="2"
-        className="notranslate"
-      >
-        By
-      </text>
-    </svg>
-  )
-}
-
 /* Item handles: move, duplicate, colour, remove */
 export function ItemTools({
   edit,

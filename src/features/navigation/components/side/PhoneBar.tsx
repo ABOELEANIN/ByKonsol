@@ -2,9 +2,9 @@
 import Link from 'next/link'
 import type { Ref } from 'react'
 import AppRefresh from '@/shared/ui/AppRefresh'
+import { BykMark } from '@/shared/ui/BykMark'
 import LanguageSwitch from '@/shared/ui/LanguageSwitch'
 import ThemeToggle from '@/shared/ui/ThemeToggle'
-import { BykMark } from '../SidebarParts'
 
 /** The bar on top of the page on a phone: opens the menu and names the page. */
 export function PhoneBar({

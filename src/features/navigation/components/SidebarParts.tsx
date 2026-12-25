@@ -3,7 +3,7 @@
 import { AppIcon } from '@/shared/ui/PageIcon'
 import { GoogleLogo, LinkedInLogo } from '@/shared/ui/SocialLogos'
 import { MODULE_ICONS } from '@/shared/ui/iconMap'
-import { useState, useEffect, useId } from 'react'
+import { useState, useEffect } from 'react'
 import { createClient } from '@/infra/supabase/client'
 
 /** Lets someone who signs in with a username add Google or LinkedIn as another way in. */
@@ -81,37 +81,6 @@ export function SocialLinks() {
       {chip('google', 'Google', '#4285F4')}
       {chip('linkedin_oidc', 'LinkedIn', '#0A66C2')}
     </span>
-  )
-}
-
-export const BykMark = ({ size = 32 }: { size?: number }) => {
-  const gradId = 'bykG' + useId().replace(/[^a-zA-Z0-9]/g, '')
-  return (
-    <svg width={size} height={size} viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#38BDF8" />
-          <stop offset="50%" stopColor="#6366F1" />
-          <stop offset="100%" stopColor="#A855F7" />
-        </linearGradient>
-      </defs>
-      <rect className="byk-mark-bg" width="80" height="80" rx="10" fill="#06080D" />
-      <text x="20" y="63" fontFamily="Orbitron,sans-serif" fontWeight="900" fontSize="76" fill={`url(#${gradId})`}>
-        K
-      </text>
-      <text
-        x="3"
-        y="73"
-        fontFamily="Orbitron,sans-serif"
-        fontWeight="900"
-        fontSize="15"
-        fill="#FFFFFF"
-        letterSpacing="2"
-        className="notranslate"
-      >
-        By
-      </text>
-    </svg>
   )
 }
 

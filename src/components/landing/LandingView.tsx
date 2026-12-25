@@ -14,7 +14,8 @@ import NextLink from 'next/link'
 import { RTL, type Locale } from '@/infra/i18n/messages'
 import type { LandingContent, Section, SectionOf, SectionType } from './content'
 import { Cost, Faq, Studio } from './ExtraParts'
-import { A, clone, Mark, type EditApi } from './LandingParts'
+import { A, clone, type EditApi } from './LandingParts'
+import { BykMark } from '@/shared/ui/BykMark'
 import { CSS } from './landingStyle'
 import { MapDemo } from './MapDemo'
 import { CtaSection } from './sections/CtaSection'
@@ -57,7 +58,7 @@ function TopBar({ c, edit, up, words }: PartProps & { words: MenuWords }) {
   return (
     <nav className="byk-nav" aria-label="Site" {...menu.around}>
       <NextLink href="/" className="byk-brand" onClick={edit ? e => e.preventDefault() : undefined}>
-        <Mark size={32} id="lvg1" />
+        <BykMark size={32} on="dark" />
         <Field
           className="byk-wordmark notranslate"
           hint="Brand name"
@@ -180,7 +181,7 @@ function Footer({ c, edit, up }: PartProps) {
   return (
     <footer className="footer">
       <div className="footer-brand">
-        <Mark size={28} id="lvg2" />
+        <BykMark size={28} on="dark" />
         <div>
           <div className="footer-name notranslate">By{c.brand.name}</div>
           <Field

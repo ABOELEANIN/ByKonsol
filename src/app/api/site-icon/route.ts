@@ -1,5 +1,5 @@
 import { readSiteTab } from '@/lib/siteTab.server'
-import { BYK_ICON_SVG } from '@/lib/siteTab'
+import { BYK_TAB_ICON } from '@/lib/siteTab'
 
 export const dynamic = 'force-dynamic'
 
@@ -11,5 +11,5 @@ export async function GET() {
   )
   const headers = { 'Cache-Control': 'public, max-age=300, s-maxage=300', 'X-Content-Type-Options': 'nosniff' }
   if (m) return new Response(Buffer.from(m[2], 'base64'), { headers: { ...headers, 'Content-Type': m[1] } })
-  return new Response(BYK_ICON_SVG, { headers: { ...headers, 'Content-Type': 'image/svg+xml' } })
+  return new Response(null, { status: 307, headers: { ...headers, Location: BYK_TAB_ICON } })
 }

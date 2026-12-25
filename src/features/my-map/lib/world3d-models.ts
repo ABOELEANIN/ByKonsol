@@ -247,6 +247,7 @@ const PLACES: Record<string, (T: Three, k: Kit) => void> = {
   PORT: portQuay,
   AIRPORT: airport,
   FACTORY: factory,
+  ZONE: factory,
   OFFICE: office,
 }
 
