@@ -9651,6 +9651,11 @@ test('TRY A DEMO: a visitor comes in as the Logistics Manager and edits, a porta
     screenSql(`select coalesce(jsonb_agg(to_jsonb(s)), '[]') from public.organization_order_settings s
       where s.organization_id = (select tenant_id from public.users where username = 'delta_manager')`)
   const before = entry()
+  addPerson('demo_clerk', 'stakeholder_user', 'delta_manager')
+  screenSql(`insert into core.org_role_type (code, label_en, role_group) values ('LSP', 'Logistics service provider', 'SERVICE') on conflict do nothing;
+    select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false),
+    set_config('request.jwt.claim.sub', id::text, false) from public.users where username = 'delta_manager';
+    select public.fn_request_stakeholder('Demo Carrier', '199999993', 'EG', 'FREIGHT_3PL')`)
   screenSql(`select core.fn_demo_offer((select id from public.users where username = 'delta_manager'))`)
   const name = screenSql(`select name from public.fn_demo_list()`)
   await page.goto('/login')
@@ -9668,6 +9673,31 @@ test('TRY A DEMO: a visitor comes in as the Logistics Manager and edits, a porta
   await main.getByRole('button', { name: 'SAVE', exact: true }).click()
   await expect(page.getByText('Order entry settings saved')).toBeVisible()
   expect(entry()).not.toBe(before)
+  // on behalf of a logistics provider, as its External Admin, and as an internal user
+  const actAs = async (kind: string) => {
+    await page
+      .getByRole('button', { name: /^ACT AS/ })
+      .first()
+      .click()
+    await page.getByRole('dialog').getByRole('button', { name: kind, exact: true }).click()
+  }
+  await actAs('LOGISTICS PROVIDER')
+  await expect(page.getByPlaceholder('Search logistics provider name or code')).toBeVisible()
+  await page.getByRole('dialog').getByRole('button', { name: 'ACT AS', exact: true }).click()
+  await expect(page.getByText('LOGISTICS PROVIDER PORTAL')).toBeVisible()
+  await page.getByRole('button', { name: 'STOP · BACK TO MY PAGE' }).click()
+  await expect(page.getByText('LOGISTICS PROVIDER PORTAL')).toBeHidden()
+  await actAs('LOGISTICS PROVIDER')
+  await page.getByRole('dialog').getByRole('button', { name: 'AS EXTERNAL ADMIN' }).click()
+  const bar = page.locator('.byk-actbar')
+  await expect(bar).toContainText(/Demo Carrier/i)
+  await bar.getByRole('button', { name: /^STOP/ }).click()
+  await expect(bar).toBeHidden()
+  await actAs('INTERNAL USER')
+  await page.getByRole('dialog').getByRole('button', { name: 'ACT AS', exact: true }).first().click()
+  await expect(bar).toContainText(/demo.clerk/i)
+  await bar.getByRole('button', { name: /^STOP/ }).click()
+  await expect(bar).toBeHidden()
   const refused = await page.evaluate(() => fetch('/api/email/send', { method: 'POST' }).then(r => r.status))
   expect(refused).toBe(403)
 
