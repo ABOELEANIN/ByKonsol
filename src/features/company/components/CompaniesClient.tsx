@@ -54,25 +54,35 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
           </Panel>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <CompanyHead company={open} lm={m.lmOf(open.id)} flash={flash} onUpgrade={() => portal.start(open)} />
-            <CompanyDepartments
-              key={'d' + open.id}
-              companyId={open.id}
-              companyName={open.name}
-              isSuperAdmin={viewerRole === 'super_admin'}
-              onChanged={() => {
-                m.load()
-                setPeopleRev(r => r + 1)
-              }}
+            <CompanyHead
+              company={open}
+              lm={m.lmOf(open.id)}
+              flash={flash}
+              onUpgrade={() => portal.start(open)}
+              onChanged={() => m.load()}
             />
-            <CompanyPeople
-              key={'p' + open.id}
-              rev={peopleRev}
-              companyId={open.id}
-              companyType={open.company_type}
-              viewerRole={viewerRole}
-              viewerId={viewerId}
-            />
+            {open.company_type && (
+              <>
+                <CompanyDepartments
+                  key={'d' + open.id}
+                  companyId={open.id}
+                  companyName={open.name}
+                  isSuperAdmin={viewerRole === 'super_admin'}
+                  onChanged={() => {
+                    m.load()
+                    setPeopleRev(r => r + 1)
+                  }}
+                />
+                <CompanyPeople
+                  key={'p' + open.id}
+                  rev={peopleRev}
+                  companyId={open.id}
+                  companyType={open.company_type}
+                  viewerRole={viewerRole}
+                  viewerId={viewerId}
+                />
+              </>
+            )}
           </div>
         )}
       </div>

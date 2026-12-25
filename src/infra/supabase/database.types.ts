@@ -5345,6 +5345,47 @@ export type Database = {
         }
         Returns: undefined
       }
+      fn_org_admin_delete: {
+        Args: {
+          p_org: string | null
+          p_part: string | null
+          p_id: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_org_admin_find: {
+        Args: {
+          p_q: string | null
+        }
+        Returns: {
+          id: string | null
+          name: string | null
+          tax_id: string | null
+          country_code: string | null
+          company_type: string | null
+          is_active: boolean | null
+        }[]
+      }
+      fn_org_admin_get: {
+        Args: {
+          p_org: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_org_admin_lists: {
+        Args: {
+          p_lang: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_org_admin_save: {
+        Args: {
+          p_org: string | null
+          p_part: string | null
+          p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
       fn_org_function_save: {
         Args: {
           p_company: string | null

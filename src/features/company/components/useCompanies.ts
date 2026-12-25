@@ -3,9 +3,11 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { companyRows } from '@/infra/session/companies'
 import { unread } from '@/shared/lib/answers'
+import { errorText } from '@/shared/lib/format'
 import { useLatest } from '@/shared/lib/useLatest'
 import { allDepartments, allOpenInvites, allUsers } from '../data/reads'
 import {
+  alsoFound,
   countBy,
   managerOf,
   shownCompanies,
@@ -14,6 +16,7 @@ import {
   type CompanyInvite,
   type CompanyUser,
 } from '../lib/companies'
+import { useOrgSearch } from './useOrgSearch'
 
 /** The organizations with their people and departments, the filters and the one that is open. */
 export function useCompanies() {
@@ -28,6 +31,9 @@ export function useCompanies() {
   const [filter, setFilter] = useState<CompanyFilter>('all')
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState<string | null>(null)
+
+  const found = useOrgSearch(search)
+  const [outside, setOutside] = useState<Company | null>(null) // the open one, when it is in the general directory
 
   const load = useCallback(async () => {
     const latest = ask()
@@ -63,12 +69,31 @@ export function useCompanies() {
     if (id) setSelected(id)
   }, [])
 
-  const shown = useMemo(() => shownCompanies(companies, filter, search), [companies, filter, search])
+  // One of the general directory is not in the list: it is read by itself, again after each change
+  useEffect(() => {
+    if (!selected || !asked || companies.some(c => c.id === selected)) return
+    let here = true
+    companyRows(supabase, [selected])
+      .select('id,name,tax_id,country_code,company_type,is_active')
+      .then(({ data, error }) => {
+        if (!here) return
+        if (error) setWhy(errorText(error))
+        else setOutside((data?.[0] as Company | undefined) || null)
+      })
+    return () => {
+      here = false
+    }
+  }, [asked, companies, selected, supabase])
+
+  const shown = useMemo(
+    () => [...shownCompanies(companies, filter, search), ...alsoFound(found.found, companies, filter)],
+    [companies, filter, search, found.found],
+  )
   const userCount = useMemo(() => countBy(users, u => u.tenant_id), [users])
   const deptCount = useMemo(() => countBy(depts, d => d.organization_id), [depts])
   return {
-    ...{ companies, shown, filter, setFilter, search, setSearch, selected, setSelected, load, asked, why },
-    open: companies.find(c => c.id === selected) || null,
+    ...{ companies, shown, filter, setFilter, search, setSearch, selected, setSelected, load, asked, why, found },
+    open: companies.find(c => c.id === selected) || (outside?.id === selected ? outside : null),
     usersOf: (id: string) => userCount.get(id) || 0,
     deptsOf: (id: string) => deptCount.get(id) || 0,
     lmOf: (id: string) => managerOf(id, users, invites),
