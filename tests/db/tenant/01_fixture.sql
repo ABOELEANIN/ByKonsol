@@ -78,6 +78,7 @@ begin
     when ty like 'timestamp%' then now()::text
     when ty like 'time %' then '08:00'
     when ty = 'interval' then '1 day'
+    when ty = 'xid8' then n::text
     when ty = 'inet' then '10.0.0.' || n
     when ty = 'point' then '(1,1)'
     when ty = 'ltree' then 'LEAK_' || t

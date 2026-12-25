@@ -7,6 +7,7 @@ import { useWindow } from '@/shared/ui/useWindow'
 import * as data from '../data/landed'
 import {
   chargePayload,
+  sentPrice,
   type Boxes,
   type BoxForm,
   type ChargeForm,
@@ -94,7 +95,7 @@ export function useLanded(flash: Flash) {
     takeBack: (id: number, reason: string) => change(() => data.reverseCharge(db, id, reason)),
     savePacking: ({ uom: _u, quantity: _q, ...f }: PackingForm) =>
       packing.save(() => change(() => data.savePacking(db, f))),
-    savePrice: ({ used: _d, ...f }: PriceForm) => price.save(() => change(() => data.savePrice(db, f))),
+    savePrice: (f: PriceForm) => price.save(() => change(() => data.savePrice(db, sentPrice(f)))),
     deletePrice: (id: string) => change(() => data.deletePrice(db, id)),
     takePrice: (price_id: string, stage: string) =>
       change(() => data.takePrice(db, { price_id, stage, consignment: file.key })),

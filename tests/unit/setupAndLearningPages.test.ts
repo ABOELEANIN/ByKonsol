@@ -195,10 +195,8 @@ describe('contracts and tariffs', () => {
       p_id: null,
       p_data: {
         ...{ published: true, party_name: 'Port', party_kind: 'PORT' },
-        lines: [
-          { svc: 'DSTG', size: '40', free: '5', steps: [{ from: '6', price: '12' }] },
-          { svc: 'DSTG', steps: [] },
-        ],
+        // the line that was added and left empty is not sent
+        lines: [{ svc: 'DSTG', size: '40', free: '5', steps: [{ from: '6', price: '12' }] }],
       },
     })
     expect(page.at.querySelector('[role=dialog]')).toBeNull()

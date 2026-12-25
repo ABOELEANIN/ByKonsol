@@ -1,15 +1,33 @@
 # Orders, contracts, bills and the file of a shipment
 
-Release 29 (V7.0, sections 28 and 29). Tested in `tests/db/process/56_orders_and_files.sql` and `tests/unit/ordersAndFiles.test.ts`.
+Releases 29 and 33 (V7.0, sections 28 and 29). Tested in `tests/db/process/56_orders_and_files.sql`, `61_requests_and_approvals.sql`,
+`tests/unit/ordersAndFiles.test.ts` and `requestsAndApprovals.test.ts`.
 
 ```mermaid
 flowchart LR
+  N[Purchase request] --> M{A manager approves} --> O
   O[Order line] --> C[Confirmed by the supplier] --> S[On shipments] --> R[Received at the site] --> Q[Refused for good]
   O --> I[Invoice of the supplier]
   S --> P[Price of the contract] --> B[Bill of the provider] --> L[Actual cost]
   B --> D[In dispute] --> A[Agreed amount] --> L
   S --> F[File closed]
 ```
+
+## Purchase requests
+
+`/purchase-requests` (`ops.purchase_request`, its lines, and `ops.purchase_request_order`, which order line stands for which line of a request).
+
+| State                      | Who goes on                                                         | Next                                                                      |
+| -------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Draft                      | The person who asks                                                 | Send, change, withdraw                                                    |
+| Waits                      | A manager, never the person who asked; or that person takes it back | Approve, or refuse with a reason                                          |
+| Approved                   | Purchasing or the Logistics Manager                                 | Orders, in parts and over several suppliers; close the rest with a reason |
+| Refused, Withdrawn, Closed | Nobody                                                              | A new request                                                             |
+
+- What all orders together hold of a line never passes what was approved. A trigger on the order lines keeps this when an order is edited later or a
+  cancelled one is opened again; goods and unit of such a line stay.
+- An organization that reads its orders from a source makes no order here.
+- The person who asks, managers and Purchasing see a request; other colleagues do not.
 
 ## The quantities of an order line
 
@@ -35,6 +53,16 @@ that is on a shipment or confirmed cannot leave the order, become other goods or
 - **Prices of freight, clearance and others** (`ops.contract_price`): a price that costs or bills stand on is not written over or deleted. Another
   price begins after the last goods that came with it and names the one before (`previous_id`). A typing mistake is corrected by taking the costs back
   first.
+
+## Prices in steps, taxes and service levels
+
+- **Steps** (`ops.contract_price.steps`): other prices from a quantity on. EACH counts every price for its own part, ALL takes the price that was
+  reached for the whole quantity. The least amount still holds. A price for a whole consignment has no steps.
+- **Tax on top** (`tax_pct`): the bill then names its tax, and a tax that differs makes the bill differ. The tax is never part of the landed cost by itself.
+- **Service levels** (`ops.contract_level`): at most so many days for so many of a hundred shipments. What happened is worked out from the shipments
+  that used the contract: days from the declaration to the release, days of a container in the port, days after the planned arrival. Nothing ended yet
+  means "Nothing to compare yet", not "kept".
+- **Before a contract ends** the managers get a message, on the days set for last days, also without the customs module.
 
 ## Bills of service providers
 

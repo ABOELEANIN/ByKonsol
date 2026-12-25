@@ -8,6 +8,19 @@ export type Line = {
   free: number
   steps: Step[]
 }
+export type Measure = 'CLEARING_DAYS' | 'PORT_DAYS' | 'ARRIVAL_DELAY'
+/** What a contract promises, and what happened with the shipments it worked for */
+export type Level = {
+  measure: Measure
+  days: number
+  share: number
+  /** How many ended so far, and how many of them kept the days */
+  n: number
+  kept: number
+  average: number | null
+  /** null: nothing has ended yet, so nobody can say */
+  met: boolean | null
+}
 export type Contract = {
   id: string
   tenant_id: string | null
@@ -25,10 +38,12 @@ export type Contract = {
   used?: boolean
   /** Prices before the ones of now */
   versions?: { from: string | null; until: string; lines: number }[]
+  levels?: Level[]
   lines: Line[]
 }
 export type StepForm = { from: string; price: string }
 export type LineForm = { svc: string; port: string; size: string; basis: string; free: string; steps: StepForm[] }
+export type LevelForm = { measure: Measure; days: string; share: string }
 export type ContractForm = {
   id: string | null
   published: boolean
@@ -42,12 +57,18 @@ export type ContractForm = {
   used: boolean
   change_from: string
   lines: LineForm[]
+  levels: LevelForm[]
 }
 
 export const PARTY = [
   { value: 'LINE', label: 'Shipping line' },
   { value: 'PORT', label: 'Port or terminal' },
   { value: 'FORWARDER', label: 'Freight forwarder' },
+  { value: 'CARRIER', label: 'Carrier' },
+  { value: 'BROKER', label: 'Customs broker' },
+  { value: 'WAREHOUSE', label: 'Warehouse' },
+  { value: 'INSURER', label: 'Insurer' },
+  { value: 'SUPPLIER', label: 'Supplier' },
   { value: 'OTHER', label: 'Other' },
 ]
 export const SERVICE = [
@@ -62,6 +83,11 @@ export const SIZE = [
 export const BASIS = [
   { value: 'CONTAINER', label: 'Per container' },
   { value: 'SHIPMENT', label: 'Per shipment' },
+]
+export const MEASURES: { value: Measure; label: string }[] = [
+  { value: 'CLEARING_DAYS', label: 'Days from declaration to release' },
+  { value: 'PORT_DAYS', label: 'Days of a container in the port' },
+  { value: 'ARRIVAL_DELAY', label: 'Days after the planned arrival' },
 ]
 export const labelIn = (list: { value: string; label: string }[], value: string) =>
   list.find(x => x.value === value)?.label || value
@@ -86,6 +112,7 @@ export const newContract = (): ContractForm => ({
   note: '',
   ...{ used: false, change_from: '' },
   lines: [newLine()],
+  levels: [],
 })
 export const toForm = (c: Contract): ContractForm => ({
   id: c.id,
@@ -106,11 +133,18 @@ export const toForm = (c: Contract): ContractForm => ({
     free: String(l.free),
     steps: l.steps.map(s => ({ from: String(s.from), price: String(s.price) })),
   })),
+  levels: (c.levels ?? []).map(v => ({ measure: v.measure, days: String(v.days), share: String(v.share) })),
 })
 
-/** What goes to the database: a price row with nothing in it is left out; one that is half filled in is told. */
+const isEmpty = (l: LineForm) => !l.port && !l.size && !l.free && !l.steps.length
+
+/** The measures that the contract does not name yet */
+export const freeMeasures = (f: Pick<ContractForm, 'levels'>) =>
+  MEASURES.filter(m => !f.levels.some(v => v.measure === m.value))
+
+/** What goes to the database: a line or a price row with nothing in it is left out; one that is half filled in is told. */
 export function toSave(f: ContractForm): { data?: ContractForm; problem?: string } {
-  const lines = f.lines.map(l => ({ ...l, steps: l.steps.filter(s => s.from || s.price) }))
+  const lines = f.lines.map(l => ({ ...l, steps: l.steps.filter(s => s.from || s.price) })).filter(l => !isEmpty(l))
   if (lines.some(l => l.steps.some(s => !s.from || !s.price)))
     return { problem: 'Enter both the day and the price, or leave both empty' }
   return { data: { ...f, lines } }

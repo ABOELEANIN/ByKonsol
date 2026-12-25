@@ -35,3 +35,6 @@ end of a guarantee | 95 | ^cst\.fn_guarantee_worth$
 messages to Finance | 95 | ^cst\.fn_(finance_tell|finance_follow|tell)$
 entries of the books | 95 | ^(public\.fn_books_import|cst\.fn_adjustment_books)$
 export money and forecast | 95 | ^(public\.fn_(export_receipt_save|edf_forecast)|cst\.fn_export_received(_pct)?)$
+purchase requests | 95 | ^(public\.fn_purchase_request(s|_\w+)|ops\.fn_(request_\w+|may_decide|approvers|works_here))$
+service levels of contracts | 95 | ^(public\.fn_contract_levels_save|ops\.fn_(contract_levels|contract_shipments|stepped))$
+approvals and absences | 95 | ^(public\.fn_approval\w*|ops\.fn_(managers|handovers_now|pass_now|waiting|decide_right|approval_\w+))$

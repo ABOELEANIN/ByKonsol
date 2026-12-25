@@ -26,6 +26,8 @@
       "answer {a}",
       "ai_usage {a}",
       "cst.claims {a}",
+      "ops.purchase_request {a}",
+      "ops.approval_handover {a}",
       "Bearer {a}",
       "HTTP {a}",
       "TRIP {a}",
@@ -189,6 +191,9 @@
       "RECONCILED",
       "{a} REV"
     ]
+  },
+  "shown with a name of their own in the service levels of CONTRACTS & TARIFFS": {
+    "texts": ["CLEARING DAYS", "PORT DAYS", "ARRIVAL DELAY"]
   },
   "shown with a label or a question of their own on the pages CLAIMS and QIZ": {
     "texts": ["RECOGNISE", "QUALIFICATION", "VALUATION"]

@@ -7,6 +7,7 @@ import {
   contracts,
   deleteContract,
   saveContract,
+  saveLevels,
   setContractDocument,
   uploadContractFile,
 } from '../data/contracts'
@@ -44,7 +45,18 @@ export function useContracts(flash: (msg: string, ok?: boolean) => void) {
     const { data, problem } = toSave(form)
     if (!data) return flash(problem || '', false)
     // a new contract has no id: the database then adds it
-    return change(() => saveContract(db, { p_id: form.id as string, p_data: data }), 'Contract saved', true)
+    return change(
+      async () => {
+        const saved = await saveContract(db, { p_id: form.id as string, p_data: data })
+        if (saved.error || form.published) return saved
+        // it is there now: when the service levels are refused, SAVE goes on with this contract
+        const id = String(saved.data)
+        setForm(f => f && { ...f, id })
+        return saveLevels(db, { p_contract: id, p_levels: data.levels })
+      },
+      'Contract saved',
+      true,
+    )
   }
   const remove = (id: string) => change(() => deleteContract(db, id), 'Contract deleted', true)
   const upload = (c: Contract, file: File) =>

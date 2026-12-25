@@ -34,7 +34,8 @@ export function useBills(flash: (msg: string, ok?: boolean) => void, after: () =
   }
   return {
     ...{ list, why, load, busy, bill, step },
-    saveBill: ({ contract: _c, currency: _u, ...f }: BillForm) => bill.save(() => change(() => data.saveBill(db, f))),
+    saveBill: ({ contract: _c, currency: _u, tax_pct: _t, ...f }: BillForm) =>
+      bill.save(() => change(() => data.saveBill(db, f))),
     takeStep: ({ id, action, note, reference, agreed }: StepForm) =>
       step.save(() => change(() => data.billStep(db, id, action, { note, reference, agreed }))),
   }

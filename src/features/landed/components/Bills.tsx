@@ -8,6 +8,7 @@ import {
   BILL_STATUS,
   billGap,
   billSteps,
+  taxGap,
   stepForm,
   type Bill,
   type BillForm,
@@ -31,8 +32,16 @@ function Steps({ bill }: { bill: Bill }) {
   )
 }
 
+/** The tax under an amount; nothing where there is none */
+const Tax = ({ n }: { n: number | null }) =>
+  n === null ? null : (
+    <div style={{ color: C.faint, fontSize: 12 }}>
+      <Word>Tax</Word> <Value>{money(n)}</Value>
+    </div>
+  )
+
 function Row({ m, on, b }: { m: BillsHook; on: boolean; b: Bill }) {
-  const [status, gap] = [BILL_STATUS[b.status], billGap(b)]
+  const [status, gap, tax] = [BILL_STATUS[b.status], billGap(b), taxGap(b)]
   return (
     <tr>
       <Td style={{ color: C.text }}>
@@ -49,12 +58,15 @@ function Row({ m, on, b }: { m: BillsHook; on: boolean; b: Bill }) {
       </Td>
       <Td style={num}>
         <Value>{b.expected === null ? '—' : `${money(b.expected)} ${b.currency}`}</Value>
+        <Tax n={b.tax_expected} />
       </Td>
       <Td style={{ ...num, color: C.text }}>
         <Value>{`${money(b.amount)} ${b.currency}`}</Value>
+        <Tax n={b.tax} />
       </Td>
-      <Td style={{ ...num, color: gap ? C.orange : undefined }}>
+      <Td style={{ ...num, color: gap || tax ? C.orange : undefined }}>
         <Value>{money(gap)}</Value>
+        <Tax n={tax} />
       </Td>
       <Td>
         <Badge color={TONE[status.tone]}>{status.label}</Badge>
@@ -128,7 +140,7 @@ export function BillWindow({ m }: { m: BillsHook }) {
         <Field label="DAY OF THE BILL" required>
           <Input type="date" value={f.billed_on} onChange={e => set({ billed_on: e.target.value })} />
         </Field>
-        <Field label="AMOUNT" required>
+        <Field label="AMOUNT WITHOUT TAX" required>
           <Input
             type="number"
             min={0}
@@ -136,6 +148,16 @@ export function BillWindow({ m }: { m: BillsHook }) {
             placeholder={f.currency}
             value={f.amount}
             onChange={e => set({ amount: e.target.value })}
+          />
+        </Field>
+        <Field label="TAX" required={Number(f.tax_pct) > 0}>
+          <Input
+            type="number"
+            min={0}
+            step="0.01"
+            placeholder={f.tax_pct ? `${f.tax_pct} %` : f.currency}
+            value={f.tax}
+            onChange={e => set({ tax: e.target.value })}
           />
         </Field>
         <Field label="NOTE">

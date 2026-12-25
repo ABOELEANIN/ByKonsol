@@ -23,6 +23,9 @@ export type Bill = {
   currency: string
   /** What the contract still gives for this work; empty when it cannot be worked out */
   expected: number | null
+  tax: number | null
+  /** What the tax of the contract gives; empty when the contract does not name one */
+  tax_expected: number | null
   agreed: number | null
   status: BillStatus
   reason: string | null
@@ -66,14 +69,18 @@ export const billSteps = (b: Pick<Bill, 'status'>) => STEPS[b.status]
 /** How much more, or less, was billed than the contract gives */
 export const billGap = (b: Pick<Bill, 'amount' | 'expected'>) =>
   b.expected === null ? null : Number((b.amount - b.expected).toFixed(2))
+/** The same for the tax; a contract that names none has nothing to compare */
+export const taxGap = (b: Pick<Bill, 'tax' | 'tax_expected'>) =>
+  b.tax_expected === null ? null : Number(((b.tax ?? 0) - b.tax_expected).toFixed(2))
 
 export type BillForm = Record<
-  'price_id' | 'consignment' | 'contract' | 'currency' | 'bill_no' | 'billed_on' | 'amount' | 'note',
+  | ('price_id' | 'consignment' | 'contract' | 'currency' | 'bill_no' | 'billed_on' | 'amount' | 'note')
+  | ('tax' | 'tax_pct'),
   string
 >
 export const billForm = (o: Offer, consignment: string, today: string): BillForm => ({
   ...{ price_id: o.price_id, consignment, contract: `${o.contract} · ${o.charge_code}`, currency: o.currency || '' },
-  ...{ bill_no: '', billed_on: today, amount: '', note: '' },
+  ...{ bill_no: '', billed_on: today, amount: '', note: '', tax: '', tax_pct: String(o.tax_pct ?? '') },
 })
 export type StepForm = { id: string; bill_no: string; action: BillAction } & Record<
   'note' | 'reference' | 'agreed',

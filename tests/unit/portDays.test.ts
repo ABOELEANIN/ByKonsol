@@ -116,6 +116,8 @@ it('the boxes keep what is saved', () => {
 describe('the boxes of a contract', () => {
   it('leaves out an empty price and tells a half one', () => {
     const f = { ...newContract(), party_name: 'Test Line' }
+    expect(toSave(f).data?.lines).toEqual([])
+    f.lines[0].free = '7'
     expect(toSave(f).data?.lines[0].steps).toEqual([])
     f.lines[0].steps = [{ from: '8', price: '' }]
     expect(toSave(f).problem).toContain('both')
