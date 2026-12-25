@@ -27,7 +27,7 @@ const RULES: { re: RegExp; code: string; value: string; show: string[]; only?: '
     only: 'Equipment',
   },
   {
-    re: /\b(mode|modes|shipping method|transport mode)\b/,
+    re: /\b(mode|modes|shipping method|transport mode|load type)\b/,
     code: 'MOT',
     value: 'MOT_CODE',
     show: ['MOT_NAME'],

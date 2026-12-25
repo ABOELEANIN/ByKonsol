@@ -1,6 +1,7 @@
 // My MAP: constants and small helpers used by the map page (Leaflet loader, colours, labels, search).
 import type * as Leaflet from 'leaflet'
 import type { Ship } from './mapLib'
+import { loadLabel } from '@/shared/lib/loadTypes'
 import { STATUS, DIR_LABEL, MODE_LABEL } from './mapLib'
 
 export type Sel =
@@ -179,6 +180,7 @@ export function matches(s: Ship, q: string) {
     STATUS[s.status]?.label,
     DIR_LABEL[s.direction],
     MODE_LABEL[s.mode],
+    loadLabel(s.load),
     s.status,
   ]
     .join(' ')

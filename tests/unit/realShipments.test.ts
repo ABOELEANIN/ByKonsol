@@ -4,7 +4,7 @@ import { along, measured, straight, wayKey, withEstimates } from '@/features/my-
 import type { MapData, Ship } from '@/features/my-map/lib/mapLib'
 import { km, SeaMap, type Point } from '@/features/my-map/lib/seaRoute'
 import { placeNote } from '@/features/my-map/lib/shipCard'
-import { formOf, modeOf, toSave } from '@/features/shipments/lib/journey'
+import { formOf, loadFor, modeOf, toSave } from '@/features/shipments/lib/journey'
 
 const sea = new SeaMap(new Uint8Array(readFileSync('public/map/sea.bin')))
 const SHANGHAI: Point = [31.2, 121.33],
@@ -106,12 +106,27 @@ describe('estimated positions', () => {
 
 describe('journey of a shipment', () => {
   it('keeps the moments when the form is opened and saved', () => {
-    const saved = { mode: 'Ocean FCL', vessel: 'Test Star', voyage: null, from: 'CNSHA', to: 'EGALY', via: 'AEJEA' }
+    const saved = {
+      mode: 'Ocean FCL',
+      load: 'FCL',
+      vessel: 'Test Star',
+      voyage: null,
+      from: 'CNSHA',
+      to: 'EGALY',
+      via: 'AEJEA',
+    }
     const form = formOf({ ...saved, etd: '2026-12-01T08:30:00+00:00', atd: null, eta: null, ata: null })
-    expect(form).toMatchObject({ mode: 'SEA', vessel: 'Test Star', voyage: '', atd: '' })
+    expect(form).toMatchObject({ mode: 'SEA', load: 'FCL', vessel: 'Test Star', voyage: '', atd: '' })
     expect(toSave(form)).toMatchObject({ etd: '2026-12-01T08:30:00.000Z', atd: '' })
   })
   it('understands older words', () => {
+    expect(['GRP', 'LTL', 'CNS'].map(modeOf)).toEqual(['LAND', 'LAND', 'SEA'])
     expect(['Air freight', 'TRUCK', 'FCL', null].map(modeOf)).toEqual(['AIR', 'LAND', 'SEA', ''])
+  })
+  it('keeps a load type only with the way to travel it belongs to', () => {
+    expect([loadFor('SEA', 'CNS'), loadFor('LAND', 'CNS'), loadFor('AIR', 'FCL'), loadFor('', 'FTL')]).toEqual([
+      ...['CNS', '', '', ''],
+    ])
+    expect(toSave({ ...formOf(null), mode: 'LAND', load: 'LCL' }).load).toBe('')
   })
 })

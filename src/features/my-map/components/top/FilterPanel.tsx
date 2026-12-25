@@ -6,12 +6,12 @@ const same = (names: string[]) => names.map((n): [string, string] => [n, n])
 
 export function FilterPanel({ m }: { m: MyMap }) {
   const { narrow, opts } = m
-  const { fModule, setFModule, fPartner, setFPartner, fLsp, setFLsp, fPort, setFPort } = m
+  const { fLoad, setFLoad, fModule, setFModule, fPartner, setFPartner, fLsp, setFLsp, fPort, setFPort } = m
   return (
     <div
       style={{
         display: 'grid',
-        gridTemplateColumns: narrow ? 'repeat(2, minmax(0, 1fr))' : 'repeat(4, minmax(0, 1fr))',
+        gridTemplateColumns: narrow ? 'repeat(2, minmax(0, 1fr))' : 'repeat(5, minmax(0, 1fr))',
         gap: 8,
         padding: 10,
         borderRadius: 9,
@@ -25,6 +25,7 @@ export function FilterPanel({ m }: { m: MyMap }) {
         </div>
       )}
       <Choose label="Module" value={fModule} set={setFModule} list={same(opts.mods)} />
+      <Choose label="Load type" value={fLoad} set={setFLoad} list={opts.loads} words />
       <Choose label="External organization" value={fPartner} set={setFPartner} list={same(opts.parts)} />
       <Choose label="Carrier / LSP" value={fLsp} set={setFLsp} list={same(opts.lsps)} />
       <Choose label="Port or customs" value={fPort} set={setFPort} list={opts.ports} />
@@ -37,11 +38,14 @@ function Choose({
   value: v,
   set,
   list,
+  words,
 }: {
   label: string
   value: string
   set: (v: string) => void
   list: [string, string][]
+  /** The names are texts of the app, not data */
+  words?: boolean
 }) {
   return (
     <label style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
@@ -62,9 +66,8 @@ function Choose({
       >
         <option value="">All</option>
         {list.map(([k, l]) => (
-          <option key={k} value={k} translate="no">
-            {l}
-            {l !== k ? ` (${k})` : ''}
+          <option key={k} value={k} translate={words ? undefined : 'no'}>
+            {words || l === k ? l : `${l} (${k})`}
           </option>
         ))}
       </select>

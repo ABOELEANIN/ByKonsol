@@ -2,6 +2,7 @@
 // certificates of origin and customs declarations. Every paper is a few facts, a table and its totals.
 import { REGIMES } from '@/features/customs/names'
 import { KINDS } from '@/features/origin/names'
+import { loadLabel } from '@/shared/lib/loadTypes'
 
 type Text = string | null
 type Num = number | null
@@ -25,7 +26,10 @@ type Declaration = Record<'id' | 'direction' | 'status', string> &
 type Unit = { container_no: Text; size: Text; seal_no: Text; gross_kg: Num }
 type Cargo = Record<'packages' | 'net_kg' | 'gross_kg' | 'volume_m3', Num>
 export type Papers = Record<'organization_id' | 'reference', string> &
-  Record<'incoterm' | 'from' | 'to' | 'mode' | 'vessel' | 'voyage' | 'carrier' | 'transport_no' | 'departure', Text> & {
+  Record<
+    'incoterm' | 'from' | 'to' | 'mode' | 'load' | 'vessel' | 'voyage' | 'carrier' | 'transport_no' | 'departure',
+    Text
+  > & {
     originals: Num
     cargo: Cargo | null
     units: Unit[]
@@ -159,6 +163,7 @@ function transportPaper(p: Papers, lines: Line[]): Paper | null {
       ['SHIPPER', first.seller],
       ['CONSIGNEE', first.buyer],
       ['CARRIER', p.carrier],
+      ['LOAD TYPE', p.load ? word(loadLabel(p.load)) : null],
       ['VESSEL', p.vessel],
       ['VOYAGE', p.voyage],
       ['PORT OF LOADING', p.from],
