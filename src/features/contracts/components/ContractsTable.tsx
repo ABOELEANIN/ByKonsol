@@ -1,6 +1,7 @@
 import { todayIso } from '@/shared/lib/format'
 import { Badge, Btn, C, Td, Th } from '@/shared/ui/kit'
 import type { Contracts } from '../hooks/useContracts'
+import { LevelText } from './Levels'
 import { isOver, labelIn, PARTY, SERVICE, SIZE, toForm, type Contract, type Line } from '../lib/contract'
 
 const Word = ({ children }: { children: string }) => <span>{children}</span>
@@ -83,6 +84,11 @@ function Row({ c, m, tenantId }: { c: Contract; m: Contracts; tenantId: string }
         ))}
       </Td>
       <Td>
+        {c.levels?.map(v => (
+          <LevelText key={v.measure} v={v} />
+        ))}
+      </Td>
+      <Td>
         <DocumentCell c={c} m={m} own={c.tenant_id === tenantId} />
       </Td>
       <Td>
@@ -106,6 +112,7 @@ export function ContractsTable({ m, tenantId }: { m: Contracts; tenantId: string
             <Th>CONTRACT NUMBER</Th>
             <Th>VALID</Th>
             <Th>FREE DAYS AND PRICES PER DAY</Th>
+            <Th>SERVICE LEVELS</Th>
             <Th>SIGNED DOCUMENT</Th>
             <Th />
           </tr>

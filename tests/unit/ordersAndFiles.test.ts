@@ -93,7 +93,7 @@ describe('bills beside the contract', () => {
   const B: Bill = {
     ...{ id: 'b1', bill_no: 'B-1', billed_on: '2026-12-20', consignment: 'W-1', contract: 'Line C-1', amount: 380 },
     ...{ charge_code: 'FREIGHT', currency: 'EGP', expected: 300, agreed: null, status: 'DISPUTED', reason: 'Too much' },
-    ...{ reference: null, mine: false },
+    ...{ reference: null, mine: false, tax: null, tax_expected: null },
     events: [{ id: 1, action: 'ENTERED', amount: 380, reference: null, note: null, day: '2026-12-20', by: 'Mona' }],
   }
   const PRICE = {

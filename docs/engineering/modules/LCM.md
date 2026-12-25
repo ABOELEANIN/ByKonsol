@@ -4,7 +4,7 @@
 
 All cost of bringing goods in, divided over the goods.
 
-**9.8 of 10**, target 10. Measured 2026-12-25 on release 32 (migration 20261225234000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 can lower a score, never raise it.
+**9.8 of 10**, target 10. Measured 2026-12-25 on release 33 (migration 20261226003000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 can lower a score, never raise it.
 
 Before (programme V6.0) and now: 9.8 → **9.8**
 

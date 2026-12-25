@@ -52,6 +52,8 @@ export const PAGES: Hit[] = [
   ['Master Data', '/admin/master-data', 'countries ports airports uom codes tables'],
   ['Locations & Sites', '/admin/locations', 'warehouses sites ports'],
   ['Goods & Services', '/admin/goods&services', 'items products sku hs codes'],
+  ['Purchase Requests', '/purchase-requests', 'requisition ask for goods buy need'],
+  ['Approvals', '/approvals', 'approve waiting second person absence holiday stand in delegate hand over'],
   ['Contracts & Tariffs', '/contracts', 'demurrage detention storage free days prices shipping line port'],
   ['Change Log', '/admin/change-log', 'audit history'],
   ['Tools', '/admin/tools', 'utilities'],

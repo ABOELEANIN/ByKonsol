@@ -346,17 +346,25 @@ Empty: nobody.
 | modules                                      | SLDIXOU |      |        |        |
 | nav_menu_nodes                               | SLDIXOU |      |        |        |
 | nav_start_pages                              | SLDIXOU |      |        |        |
+| ops.approval_decision                        | SL      |      |        |        |
+| ops.approval_handover                        | SL      |      |        |        |
+| ops.approval_notice                          | SL      |      |        |        |
+| ops.approval_setting                         | SL      |      |        |        |
 | ops.charge                                   | SLDIU   | SLDI | SLDI   | SL     |
 | ops.commercial_invoice                       | SLDIU   | SLDI | SLDI   | SL     |
 | ops.commercial_invoice_line                  | SLDIU   | SLDI | SLDI   | SLDI   |
 | ops.consignment_unit                         | SLDIU   | SLDI | SLDI   | SL     |
 | ops.contract                                 | SLDI    | SL   | SL     | SL     |
+| ops.contract_level                           | SL      |      |        |        |
 | ops.contract_price                           | SL      |      |        |        |
 | ops.field_alias                              | SLDIXOU |      |        |        |
 | ops.field_dictionary                         | SLDIXOU |      |        |        |
 | ops.leg                                      | SLDIU   | SLDI | SLDI   | SL     |
 | ops.milestone                                | SLDIU   | SLDI | SLDI   | SL     |
 | ops.order_confirmation                       | SL      |      |        |        |
+| ops.purchase_request                         | SLDI    |      |        |        |
+| ops.purchase_request_line                    | SLDI    |      |        |        |
+| ops.purchase_request_order                   | SLDI    |      |        |        |
 | ops.service_bill                             | SL      |      |        |        |
 | ops.service_bill_event                       | SL      |      |        |        |
 | ops.shipment_cargo                           | SLDIU   | SLDI | SLDI   | SL     |

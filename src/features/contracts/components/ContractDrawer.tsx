@@ -4,6 +4,7 @@ import { Btn, C, Drawer, Field, Input, Select } from '@/shared/ui/kit'
 import type { Contracts } from '../hooks/useContracts'
 import { newLine, PARTY, type ContractForm, type LineForm } from '../lib/contract'
 import { grid, select } from './look'
+import { LevelsForm } from './Levels'
 import { TariffLine } from './TariffLine'
 
 type Set = (change: Partial<ContractForm>) => void
@@ -100,6 +101,7 @@ export function ContractDrawer({ m, isAdmin }: { m: Contracts; isAdmin: boolean 
           + ADD LINE
         </Btn>
       </div>
+      {!f.published && <LevelsForm f={f} set={set} />}
     </Drawer>
   )
 }

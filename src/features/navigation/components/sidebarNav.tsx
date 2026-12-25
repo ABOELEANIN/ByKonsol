@@ -49,6 +49,8 @@ export const navItems: NavItem[] = [
   { href: '/wecom', label: 'WECOM', icon: '✆', roles: ALL },
   { href: '/dashboard', label: 'DASHBOARD', icon: '◈', roles: MANAGERS },
   { href: '/shipments', label: 'SHIPMENTS', icon: '◧', roles: MANAGERS },
+  { href: '/approvals', label: 'APPROVALS', icon: '✓', roles: ALL },
+  { href: '/purchase-requests', label: 'PURCHASE REQUESTS', icon: '⇲', roles: ALL },
   { href: '/orders/purchase', label: 'PURCHASE ORDERS', icon: '⇲', roles: ALL },
   { href: '/orders/sales', label: 'SALES ORDERS', icon: '⇱', roles: ALL },
   { href: '/portal', label: 'MY PORTAL', icon: '◉', roles: ALL },
@@ -194,7 +196,7 @@ type Group = { key: string; label: string; color: string; items: NavItem[]; pare
 
 const byHref = (list: NavItem[], ...hrefs: string[]) => hrefs.flatMap(h => list.filter(i => i.href === h))
 
-export const TOP: NavItem[] = byHref(navItems, '/my-map', '/dashboard', '/portal', '/documentation')
+export const TOP: NavItem[] = byHref(navItems, '/my-map', '/dashboard', '/approvals', '/portal', '/documentation')
 
 const SETTINGS_COLOR = '#6366F1'
 
@@ -213,6 +215,7 @@ export const GROUPS: Group[] = [
     items: [
       { href: '/director', label: 'MY ORGANIZATIONS', icon: '◆', roles: ['logistics_director'] },
       { href: '/lm-ld', label: 'LD/LM MANAGEMENT', icon: '◈', roles: ['logistics_director'] },
+      { href: '/approvals', label: 'APPROVALS', icon: '✓', roles: ['logistics_director'] },
       { href: '/my-map', label: 'MY MAP', icon: '◎', roles: ['logistics_director'] },
     ],
   },
@@ -220,7 +223,15 @@ export const GROUPS: Group[] = [
     key: 'operations',
     label: 'OPERATIONS',
     color: '#38BDF8',
-    items: byHref(navItems, '/shipments', '/orders/purchase', '/orders/sales', '/truck-route', '/container-tracking'),
+    items: byHref(
+      navItems,
+      '/shipments',
+      '/purchase-requests',
+      '/orders/purchase',
+      '/orders/sales',
+      '/truck-route',
+      '/container-tracking',
+    ),
   },
   {
     key: 'control',

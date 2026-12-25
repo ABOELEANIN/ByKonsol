@@ -2,7 +2,7 @@
   "_about": "Requirements of the owner's programmes V6.0 and V7.0 (sections 42 to 45) for the twelve compliance modules. FUNCTIONAL_SCORECARD.md, MODULE_SCORECARD.md and modules/*.md are made from this file by `npm run scorecard`. Never set a status without the evidence named beside it. A criterion that came with V7.0 (since: v7) can only lower a score: the script takes the lower of the two shares, with and without it, so that new passes hide nothing that is open.",
   "programme": "v7",
   "measuredAt": "2026-12-25",
-  "commit": "release 32 (migration 20261225234000)",
+  "commit": "release 33 (migration 20261226003000)",
   "target": 100,
   "dimensions": [
     {
@@ -177,10 +177,10 @@
         {
           "id": "F-2.5",
           "requirement": "A need is asked for and approved before the order: the purchase request",
-          "status": "fail",
-          "evidence": "Not in the app. The process starts with the order",
+          "status": "pass",
+          "evidence": "61_requests_and_approvals.sql; tests/screens (a purchase request)",
           "acceptance": [],
-          "outstanding": "Build it (release 33)",
+          "outstanding": "",
           "since": "v7"
         }
       ]
@@ -488,10 +488,10 @@
         {
           "id": "F-10.3",
           "requirement": "Prices in steps, taxes and agreed service levels of a contract, and a message before it ends",
-          "status": "partial",
-          "evidence": "Periods, a least amount, free days and a price for each kind of size are there; steps, taxes, service levels and the message are not",
+          "status": "pass",
+          "evidence": "61_requests_and_approvals.sql",
           "acceptance": [],
-          "outstanding": "Build them (release 33)",
+          "outstanding": "",
           "since": "v7"
         }
       ]
@@ -520,10 +520,10 @@
         {
           "id": "F-11.3",
           "requirement": "An approval can be handed to somebody else during an absence, and a late one goes to the next person",
-          "status": "partial",
-          "evidence": "Only questions to Finance are repeated and go to the managers: 57_guarantees_finance_support.sql",
+          "status": "pass",
+          "evidence": "61_requests_and_approvals.sql; 57_guarantees_finance_support.sql",
           "acceptance": [],
-          "outstanding": "Build it for every approval (release 33)",
+          "outstanding": "",
           "since": "v7"
         }
       ]

@@ -70,3 +70,21 @@ flowchart LR
   LD --> F[Person of Finance]
   PA[Portal admin] --> SRC[Sources of law and shared rules]
 ```
+
+### One list, absence, and what waits too long
+
+`/approvals` (release 33) shows all that waits for a second person: 16 kinds, from purchase requests to yearly reports (`ops.fn_waiting`). Approving
+there runs the same function as the page of the record, with the same checks.
+
+```mermaid
+flowchart LR
+  M[Manager is away] --> H[Hands over: a colleague, first and last day] --> S[The stand-in approves on this page only]
+  S --> O{Prepared by the stand-in or by the manager who is away?}
+  O -- yes --> X[Refused: another manager decides]
+  O -- no --> D[Decided, kept with both names]
+  W[Waits 3 days] --> R[The managers are told, once] --> L[Waits 7 days: the Logistics Director is told, once]
+```
+
+- The right counts for the length of one call (`ops.approval_pass`), so no other page or function opens for the stand-in.
+- It ends by itself after the last day, when it is taken back, or when one of the two gets another role. At most three months at a time.
+- The days (3 and 7) are set on the page. The job runs once a day; a message that cannot be sent is tried again the next day.

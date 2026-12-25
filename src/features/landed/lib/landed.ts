@@ -31,6 +31,7 @@ export type Consignment = {
 export type Shipment = { id: string; reference: string; units: number }
 export type Contract = { id: string; name: string; currency: string; valid_to: string | null }
 /** What a contract charges, and which kind of cost it is */
+export type PriceStep = { from: number; price: number }
 export type Price = {
   id: string
   contract_id: string
@@ -46,6 +47,10 @@ export type Price = {
   currency: string | null
   valid_from: string | null
   valid_to: string | null
+  /** Other prices from a quantity on; EACH: every price for its own part, ALL: one price for the whole quantity */
+  steps: PriceStep[] | null
+  step_way: 'EACH' | 'ALL' | null
+  tax_pct: number | null
   /** The last arrival of goods that carry a cost of this price; empty while there are none */
   used: string | null
 }
@@ -142,6 +147,7 @@ export type Offer = {
   units: number | null
   amount: number | null
   currency: string | null
+  tax_pct?: number | null
   running: boolean
   booked: number | null
   booked_stage: Stage | null
@@ -350,13 +356,25 @@ export const notInside = (f: PackingForm) =>
 
 export type PriceForm = Record<
   | ('id' | 'contract_id' | 'charge_code' | 'basis' | 'price')
-  | ('minimum' | 'port_code' | 'port_role' | 'feet' | 'free_days' | 'valid_from' | 'valid_to' | 'used'),
+  | ('minimum' | 'port_code' | 'port_role' | 'feet' | 'free_days' | 'valid_from' | 'valid_to' | 'used')
+  | ('step_way' | 'tax_pct'),
   string
->
+> & { steps: Record<keyof PriceStep, string>[] }
 export const priceForm = (p: Partial<Price>): PriceForm => ({
   ...{ id: text(p.id), contract_id: text(p.contract_id), charge_code: text(p.charge_code) },
   ...{ basis: p.basis || 'CONSIGNMENT', price: text(p.price), minimum: text(p.minimum) },
   ...{ port_code: text(p.port_code), port_role: p.port_role || 'POD' },
   ...{ feet: text(p.feet), free_days: text(p.free_days) },
   ...{ valid_from: text(p.valid_from), valid_to: text(p.valid_to), used: text(p.used) },
+  ...{ step_way: p.step_way || 'EACH', tax_pct: text(p.tax_pct) },
+  steps: (p.steps ?? []).map(s => ({ from: String(s.from), price: String(s.price) })),
+})
+export const STEP_WAYS = [
+  { value: 'EACH', label: 'Each price for its own part' },
+  { value: 'ALL', label: 'The price reached for the whole quantity' },
+]
+/** Steps with nothing in them are left out, and a price for the whole consignment has none */
+export const sentPrice = ({ used: _u, steps, ...f }: PriceForm) => ({
+  ...f,
+  steps: f.basis === 'CONSIGNMENT' ? [] : steps.filter(s => s.from || s.price),
 })

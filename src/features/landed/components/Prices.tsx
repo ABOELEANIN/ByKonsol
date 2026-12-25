@@ -9,10 +9,28 @@ import {
   PRICE_BASES,
   priceForm,
   qty,
+  STEP_WAYS,
   type Home,
   type Price,
   type PriceForm,
 } from '../lib/landed'
+
+const period = (p: Price) => (p.valid_from || p.valid_to ? `${p.valid_from ?? '…'} – ${p.valid_to ?? '…'}` : '—')
+
+/** Other prices from a quantity on, and how they count */
+function StepsText({ p }: { p: Price }) {
+  if (!p.steps) return null
+  return (
+    <div style={{ color: C.faint, fontSize: 12 }}>
+      {p.steps.map(s => (
+        <div key={s.from}>
+          <Value>{`≥ ${qty(s.from)}: ${qty(s.price)}`}</Value>
+        </div>
+      ))}
+      <Word>{labelIn(STEP_WAYS, p.step_way)}</Word>
+    </div>
+  )
+}
 
 function Row({ m, on, p }: { m: Landed; on: boolean; p: Price }) {
   return (
@@ -30,9 +48,13 @@ function Row({ m, on, p }: { m: Landed; on: boolean; p: Price }) {
         <Value>
           {qty(p.price)} {p.currency ?? '%'}
         </Value>
+        <StepsText p={p} />
       </Td>
       <Td style={num}>
         <Value>{money(p.minimum)}</Value>
+      </Td>
+      <Td style={num}>
+        <Value>{p.tax_pct === null ? '—' : `${p.tax_pct} %`}</Value>
       </Td>
       <Td>
         <Value>{p.port_code ? `${p.port_role} ${p.port_code}` : '—'}</Value>
@@ -41,7 +63,7 @@ function Row({ m, on, p }: { m: Landed; on: boolean; p: Price }) {
         <Value>{qty(p.free_days)}</Value>
       </Td>
       <Td style={nowrap}>
-        <Value>{p.valid_from || p.valid_to ? `${p.valid_from ?? '…'} – ${p.valid_to ?? '…'}` : '—'}</Value>
+        <Value>{period(p)}</Value>
       </Td>
       <Td>
         <div style={{ display: 'flex', gap: 6 }}>
@@ -81,7 +103,18 @@ export function Prices({ m, home }: { m: Landed; home: Home }) {
       ) : (
         <Table
           list="contract-prices"
-          heads={['CONTRACT', 'KIND OF COST', 'PRICE FOR', 'PRICE', 'LOWEST AMOUNT', 'PORT', 'FREE DAYS', 'VALID', '']}
+          heads={[
+            'CONTRACT',
+            'KIND OF COST',
+            'PRICE FOR',
+            'PRICE',
+            'LOWEST AMOUNT',
+            'TAX',
+            'PORT',
+            'FREE DAYS',
+            'VALID',
+            '',
+          ]}
         >
           {home.prices.map(p => (
             <Row key={p.id} m={m} on={home.on} p={p} />
@@ -92,11 +125,57 @@ export function Prices({ m, home }: { m: Landed; home: Home }) {
   )
 }
 
+type Set = (part: Partial<PriceForm>) => void
+
+/** Other prices from a quantity on */
+function PriceSteps({ f, set }: { f: PriceForm; set: Set }) {
+  const change = (at: number, part: Partial<PriceForm['steps'][number]>) =>
+    set({ steps: f.steps.map((s, i) => (i === at ? { ...s, ...part } : s)) })
+  const box = (at: number, key: 'from' | 'price', label: string) => (
+    <Input
+      type="number"
+      min={0}
+      step="any"
+      aria-label={label}
+      placeholder={label}
+      value={f.steps[at][key]}
+      onChange={e => change(at, { [key]: e.target.value })}
+      style={{ width: 160 }}
+    />
+  )
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12 }}>
+      {f.steps.length > 0 && (
+        <Field label="HOW THE STEPS COUNT">
+          <Select value={f.step_way} onChange={step_way => set({ step_way })} options={STEP_WAYS} />
+        </Field>
+      )}
+      {f.steps.map((_, i) => (
+        <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          {box(i, 'from', 'From quantity')}
+          {box(i, 'price', 'Price')}
+          <Btn small variant="ghost" color={C.red} onClick={() => set({ steps: f.steps.filter((_, at) => at !== i) })}>
+            REMOVE
+          </Btn>
+        </div>
+      ))}
+      {f.steps.length < 10 && (
+        <div>
+          <Btn small variant="ghost" onClick={() => set({ steps: [...f.steps, { from: '', price: '' }] })}>
+            + ADD STEP
+          </Btn>
+        </div>
+      )}
+      <Hint>The price above counts until the first step. A step begins at its quantity.</Hint>
+    </div>
+  )
+}
+
 export function PriceWindow({ m, home }: { m: Landed; home: Home }) {
   const { row: f, change, close } = m.price
   if (!f) return null
-  const set = (part: Partial<PriceForm>) => change(x => ({ ...x, ...part }))
-  const number = (key: 'price' | 'minimum' | 'free_days') => (
+  const set: Set = part => change(x => ({ ...x, ...part }))
+  const number = (key: 'price' | 'minimum' | 'free_days' | 'tax_pct') => (
     <Input type="number" min={0} step="any" value={f[key]} onChange={e => set({ [key]: e.target.value })} />
   )
   const daily = f.basis === 'CONTAINER_DAY'
@@ -132,6 +211,7 @@ export function PriceWindow({ m, home }: { m: Landed; home: Home }) {
           {number('price')}
         </Field>
         <Field label="LOWEST AMOUNT">{number('minimum')}</Field>
+        <Field label="TAX ON TOP (%)">{number('tax_pct')}</Field>
         {(daily || f.basis === 'CONTAINER') && (
           <Field label="SIZE">
             <Select
@@ -166,6 +246,7 @@ export function PriceWindow({ m, home }: { m: Landed; home: Home }) {
           <Input type="date" value={f.valid_to} onChange={e => set({ valid_to: e.target.value })} />
         </Field>
       </div>
+      {f.basis !== 'CONSIGNMENT' && <PriceSteps f={f} set={set} />}
       {f.id && f.used && (
         <Hint>
           Costs were worked out with this price. Another price needs a first day after the last goods that came with it:

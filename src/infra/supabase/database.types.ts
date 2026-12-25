@@ -3441,6 +3441,29 @@ export type Database = {
           show_cols: string[] | null
         }[]
       }
+      fn_approval_decide: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_approval_handover_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_approval_setting_save: {
+        Args: {
+          p_remind: number | null
+          p_late: number | null
+        }
+        Returns: undefined
+      }
+      fn_approvals: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
       fn_assign_step: {
         Args: {
           p_step: string | null
@@ -3732,6 +3755,13 @@ export type Database = {
           p_id: string | null
           p_path: string | null
           p_name: string | null
+        }
+        Returns: undefined
+      }
+      fn_contract_levels_save: {
+        Args: {
+          p_contract: string | null
+          p_levels: JsonInput | null
         }
         Returns: undefined
       }
@@ -5941,6 +5971,30 @@ export type Database = {
           p_content: JsonInput | null
         }
         Returns: string
+      }
+      fn_purchase_request_order: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_purchase_request_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_purchase_request_step: {
+        Args: {
+          p_id: string | null
+          p_action: string | null
+          p_note?: string | null
+        }
+        Returns: undefined
+      }
+      fn_purchase_requests: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
       }
       fn_pv2_counts: {
         Args: {

@@ -8,6 +8,9 @@ export const contracts = (db: Db) => db.rpc('fn_contracts')
 /** public.fn_contract_save: one contract with all its lines; gives its id. */
 export const saveContract = (db: Db, args: RpcArgs<'fn_contract_save'>) => db.rpc('fn_contract_save', args)
 
+/** public.fn_contract_levels_save: the service levels a contract promises, all at once. */
+export const saveLevels = (db: Db, args: RpcArgs<'fn_contract_levels_save'>) => db.rpc('fn_contract_levels_save', args)
+
 /** public.fn_contract_delete: refused while a shipment uses the contract. */
 export const deleteContract = (db: Db, id: string) => db.rpc('fn_contract_delete', { p_id: id })
 

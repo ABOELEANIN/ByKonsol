@@ -32,8 +32,8 @@ Release 32, 25 December 2026. Self-assessed: this is no certification. **The tar
 
 - **Strong:** the whole way from an import over the factory order, the yearly report and the settlement to the landed cost and the books is one chain
   of links, and the 15 scenarios walk it from start to end.
-- **Weak:** no real declaration, factory or accountant has touched it. 12 of 29 sources of law are open. Purchase requests, prices in steps and
-  handing over an approval are not built ([V7_TRACEABILITY.md](V7_TRACEABILITY.md)).
+- **Weak:** no real declaration, factory or accountant has touched it. 12 of 29 sources of law are open. Roles of a customs or
+  quality manager are not built ([V7_TRACEABILITY.md](V7_TRACEABILITY.md)).
 
 ## What the app runs on
 
