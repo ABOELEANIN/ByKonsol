@@ -8872,7 +8872,7 @@ test('My MAP: search, filters, counts and organizations show the right shipments
     const one = r.request().postDataJSON().p_company
     const shipments = one ? all.filter(s => s.organization_id === one) : all
     return r.fulfill({
-      json: { is_admin: true, is_director: true, now: day(0), companies, carriers: [], shipments },
+      json: { is_admin: true, is_director: false, now: day(0), companies, carriers: [], shipments },
     })
   })
   // in daylight: the test machine draws without a graphics card, and night is not what this test is about
@@ -8972,7 +8972,7 @@ test('My MAP: another organization never shows the shipments or the filters of t
     if (one === 'a') await slow
     if (refuse) return r.fulfill({ status: 500, json: { message: 'The map is not available now' } })
     const shipments = one ? all.filter(s => s.organization_id === one) : all
-    return r.fulfill({ json: { is_admin: true, is_director: true, now, companies, carriers: [], shipments } })
+    return r.fulfill({ json: { is_admin: true, is_director: false, now, companies, carriers: [], shipments } })
   })
   await signIn(page, 'manager')
   await page.goto('/my-map')
