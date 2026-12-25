@@ -8616,5 +8616,20 @@
   "Send up to 100 bills of material at a time": "每次最多发送 100 份物料清单",
   "You can view bills of material but not change them": "您可以查看物料清单，但不能更改",
   "You can view external organizations but not change them": "您可以查看外部组织，但不能更改",
-  "LOCATIONS & SITES": "地点与场所"
+  "LOCATIONS & SITES": "地点与场所",
+  "used by {n} step in {n} workflow": "被 {n} 个工作流中的 {n} 个步骤使用",
+  "used by {n} step in {n} workflows": "被 {n} 个工作流中的 {n} 个步骤使用",
+  "used by {n} steps in {n} workflow": "被 {n} 个工作流中的 {n} 个步骤使用",
+  "used by {n} steps in {n} workflows": "被 {n} 个工作流中的 {n} 个步骤使用",
+  "{n} QUOTATION RECEIVED": "已收到 {n} 份报价",
+  "{n} QUOTATIONS RECEIVED": "已收到 {n} 份报价",
+  "{n} field, {n} rule": "{n} 个字段，{n} 条规则",
+  "{n} field, {n} rules": "{n} 个字段，{n} 条规则",
+  "{n} MEMBERS": "{n} 名成员",
+  "{n} PERSONS": "{n} 人",
+  "{n} FIELDS": "{n} 个字段",
+  "{n} follow-up sent": "已发送 {n} 次跟进",
+  "{n} follow-ups sent": "已发送 {n} 次跟进",
+  "{n} registry lines": "{n} 条登记记录",
+  "{n} LINKED EXTERNAL ORGANIZATIONS": "{n} 个已关联外部组织"
 }

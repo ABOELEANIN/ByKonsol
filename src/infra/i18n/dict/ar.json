@@ -8616,5 +8616,20 @@
   "Send up to 100 bills of material at a time": "أرسل حتى 100 قائمة مواد في المرة الواحدة",
   "You can view bills of material but not change them": "يمكنك عرض قوائم المواد دون تغييرها",
   "You can view external organizations but not change them": "يمكنك عرض المؤسسات الخارجية دون تغييرها",
-  "LOCATIONS & SITES": "المواقع والمنشآت"
+  "LOCATIONS & SITES": "المواقع والمنشآت",
+  "used by {n} step in {n} workflow": "مستخدم في {n} خطوة ضمن {n} سير عمل",
+  "used by {n} step in {n} workflows": "مستخدم في {n} خطوة ضمن {n} سير عمل",
+  "used by {n} steps in {n} workflow": "مستخدم في {n} خطوات ضمن {n} سير عمل",
+  "used by {n} steps in {n} workflows": "مستخدم في {n} خطوات ضمن {n} سير عمل",
+  "{n} QUOTATION RECEIVED": "عروض الأسعار المستلمة: {n}",
+  "{n} QUOTATIONS RECEIVED": "عروض الأسعار المستلمة: {n}",
+  "{n} field, {n} rule": "الحقول: {n}، القواعد: {n}",
+  "{n} field, {n} rules": "الحقول: {n}، القواعد: {n}",
+  "{n} MEMBERS": "الأعضاء: {n}",
+  "{n} PERSONS": "الأشخاص: {n}",
+  "{n} FIELDS": "الحقول: {n}",
+  "{n} follow-up sent": "رسائل المتابعة المرسلة: {n}",
+  "{n} follow-ups sent": "رسائل المتابعة المرسلة: {n}",
+  "{n} registry lines": "أسطر السجل: {n}",
+  "{n} LINKED EXTERNAL ORGANIZATIONS": "المؤسسات الخارجية المرتبطة: {n}"
 }

@@ -8616,5 +8616,20 @@
   "Send up to 100 bills of material at a time": "Envie até 100 listas de materiais de cada vez",
   "You can view bills of material but not change them": "Pode ver as listas de materiais, mas não alterá-las",
   "You can view external organizations but not change them": "Pode ver as organizações externas, mas não alterá-las",
-  "LOCATIONS & SITES": "Locais e instalações"
+  "LOCATIONS & SITES": "Locais e instalações",
+  "used by {n} step in {n} workflow": "usado por {n} etapa em {n} fluxo de trabalho",
+  "used by {n} step in {n} workflows": "usado por {n} etapa em {n} fluxos de trabalho",
+  "used by {n} steps in {n} workflow": "usado por {n} etapas em {n} fluxo de trabalho",
+  "used by {n} steps in {n} workflows": "usado por {n} etapas em {n} fluxos de trabalho",
+  "{n} QUOTATION RECEIVED": "{n} COTAÇÃO RECEBIDA",
+  "{n} QUOTATIONS RECEIVED": "{n} COTAÇÕES RECEBIDAS",
+  "{n} field, {n} rule": "{n} campo, {n} regra",
+  "{n} field, {n} rules": "{n} campo, {n} regras",
+  "{n} MEMBERS": "{n} MEMBROS",
+  "{n} PERSONS": "{n} PESSOAS",
+  "{n} FIELDS": "{n} CAMPOS",
+  "{n} follow-up sent": "{n} acompanhamento enviado",
+  "{n} follow-ups sent": "{n} acompanhamentos enviados",
+  "{n} registry lines": "{n} linhas de registro",
+  "{n} LINKED EXTERNAL ORGANIZATIONS": "{n} ORGANIZAÇÕES EXTERNAS VINCULADAS"
 }

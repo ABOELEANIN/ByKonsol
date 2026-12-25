@@ -8616,5 +8616,20 @@
   "Send up to 100 bills of material at a time": "Senden Sie höchstens 100 Stücklisten auf einmal",
   "You can view bills of material but not change them": "Sie können Stücklisten ansehen, aber nicht ändern",
   "You can view external organizations but not change them": "Sie können externe Organisationen ansehen, aber nicht ändern",
-  "LOCATIONS & SITES": "Standorte und Betriebsstätten"
+  "LOCATIONS & SITES": "Standorte und Betriebsstätten",
+  "used by {n} step in {n} workflow": "von {n} Schritt in {n} Workflow verwendet",
+  "used by {n} step in {n} workflows": "von {n} Schritt in {n} Workflows verwendet",
+  "used by {n} steps in {n} workflow": "von {n} Schritten in {n} Workflow verwendet",
+  "used by {n} steps in {n} workflows": "von {n} Schritten in {n} Workflows verwendet",
+  "{n} QUOTATION RECEIVED": "{n} ANGEBOT ERHALTEN",
+  "{n} QUOTATIONS RECEIVED": "{n} ANGEBOTE ERHALTEN",
+  "{n} field, {n} rule": "{n} Feld, {n} Regel",
+  "{n} field, {n} rules": "{n} Feld, {n} Regeln",
+  "{n} MEMBERS": "{n} MITGLIEDER",
+  "{n} PERSONS": "{n} PERSONEN",
+  "{n} FIELDS": "{n} FELDER",
+  "{n} follow-up sent": "{n} Nachfassmail gesendet",
+  "{n} follow-ups sent": "{n} Nachfassmails gesendet",
+  "{n} registry lines": "{n} Registerzeilen",
+  "{n} LINKED EXTERNAL ORGANIZATIONS": "{n} VERKNÜPFTE EXTERNE ORGANISATIONEN"
 }

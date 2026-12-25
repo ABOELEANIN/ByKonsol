@@ -1,4 +1,5 @@
 'use client'
+import { plural } from '@/shared/lib/format'
 import { Badge, Btn, C, Input, exo, mono, orb } from '@/shared/ui/kit'
 import type { MasterTablesM } from '../../hooks/useMasterTables'
 import CompanyColumnsButton from '../CompanyColumns'
@@ -77,8 +78,7 @@ export function TableHead({ m, sel, me }: { m: MasterTablesM; sel: Tbl; me: Me }
       <div style={{ flex: 1, minWidth: 240 }}>
         <Title m={m} sel={sel} />
         <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, marginTop: 6, letterSpacing: '0.03em' }}>
-          KEY {sel.key_cols.join(' + ') || sel.cols[0]?.n} · {m.total.toLocaleString()} ROW
-          {m.total === 1 ? '' : 'S'}
+          KEY {sel.key_cols.join(' + ') || sel.cols[0]?.n} · {plural(m.total, 'ROW')}
           {m.q ? ' MATCHING' : ''} · {sel.cols.length} COLUMNS
         </div>
         {me.isPlatformAdmin && sel.access && <Access access={sel.access} />}

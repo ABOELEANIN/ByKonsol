@@ -8616,5 +8616,20 @@
   "Send up to 100 bills of material at a time": "一度に送信できる部品表は 100 件までです",
   "You can view bills of material but not change them": "部品表は閲覧できますが、変更はできません",
   "You can view external organizations but not change them": "外部組織は閲覧できますが、変更はできません",
-  "LOCATIONS & SITES": "場所・拠点"
+  "LOCATIONS & SITES": "場所・拠点",
+  "used by {n} step in {n} workflow": "{n} 個のワークフロー内の {n} 個のステップで使用",
+  "used by {n} step in {n} workflows": "{n} 個のワークフロー内の {n} 個のステップで使用",
+  "used by {n} steps in {n} workflow": "{n} 個のワークフロー内の {n} 個のステップで使用",
+  "used by {n} steps in {n} workflows": "{n} 個のワークフロー内の {n} 個のステップで使用",
+  "{n} QUOTATION RECEIVED": "見積もり {n} 件受領",
+  "{n} QUOTATIONS RECEIVED": "見積もり {n} 件受領",
+  "{n} field, {n} rule": "フィールド {n} 件、ルール {n} 件",
+  "{n} field, {n} rules": "フィールド {n} 件、ルール {n} 件",
+  "{n} MEMBERS": "メンバー {n} 名",
+  "{n} PERSONS": "{n} 名",
+  "{n} FIELDS": "フィールド {n} 件",
+  "{n} follow-up sent": "フォローアップ {n} 件送信済み",
+  "{n} follow-ups sent": "フォローアップ {n} 件送信済み",
+  "{n} registry lines": "登録行 {n} 件",
+  "{n} LINKED EXTERNAL ORGANIZATIONS": "連携済み外部組織 {n} 件"
 }

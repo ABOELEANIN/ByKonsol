@@ -1,9 +1,10 @@
 'use client'
 
+import { plural } from '@/shared/lib/format'
 import type { ReactNode } from 'react'
 import { C, exo } from '@/shared/ui/kit'
 import { reportingTree, type ReportNode } from '../lib/orgTree'
-import { meta, plural } from './OrganisationClientParts'
+import { meta } from './OrganisationClientParts'
 import type { Person } from '../lib/people'
 import { RoleBadge } from './PeopleParts'
 import type { OrgM } from './useOrganisation'

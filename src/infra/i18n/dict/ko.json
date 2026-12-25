@@ -8616,5 +8616,20 @@
   "Send up to 100 bills of material at a time": "한 번에 최대 100개의 자재명세서까지 보내세요",
   "You can view bills of material but not change them": "자재명세서를 볼 수 있지만 변경할 수는 없습니다",
   "You can view external organizations but not change them": "외부 조직을 볼 수 있지만 변경할 수는 없습니다",
-  "LOCATIONS & SITES": "위치 및 사업장"
+  "LOCATIONS & SITES": "위치 및 사업장",
+  "used by {n} step in {n} workflow": "{n}개 워크플로의 {n}개 단계에서 사용",
+  "used by {n} step in {n} workflows": "{n}개 워크플로의 {n}개 단계에서 사용",
+  "used by {n} steps in {n} workflow": "{n}개 워크플로의 {n}개 단계에서 사용",
+  "used by {n} steps in {n} workflows": "{n}개 워크플로의 {n}개 단계에서 사용",
+  "{n} QUOTATION RECEIVED": "견적 {n}건 접수",
+  "{n} QUOTATIONS RECEIVED": "견적 {n}건 접수",
+  "{n} field, {n} rule": "필드 {n}개, 규칙 {n}개",
+  "{n} field, {n} rules": "필드 {n}개, 규칙 {n}개",
+  "{n} MEMBERS": "구성원 {n}명",
+  "{n} PERSONS": "{n}명",
+  "{n} FIELDS": "필드 {n}개",
+  "{n} follow-up sent": "후속 메일 {n}건 발송됨",
+  "{n} follow-ups sent": "후속 메일 {n}건 발송됨",
+  "{n} registry lines": "등록 항목 {n}행",
+  "{n} LINKED EXTERNAL ORGANIZATIONS": "연결된 외부 조직 {n}개"
 }

@@ -8616,5 +8616,20 @@
   "Send up to 100 bills of material at a time": "Bir seferde en fazla 100 ürün ağacı gönderin",
   "You can view bills of material but not change them": "Ürün ağaçlarını görebilirsiniz ama değiştiremezsiniz",
   "You can view external organizations but not change them": "Dış kuruluşları görebilirsiniz ama değiştiremezsiniz",
-  "LOCATIONS & SITES": "KONUMLAR VE TESİSLER"
+  "LOCATIONS & SITES": "KONUMLAR VE TESİSLER",
+  "used by {n} step in {n} workflow": "{n} iş akışındaki {n} adımda kullanılıyor",
+  "used by {n} step in {n} workflows": "{n} iş akışındaki {n} adımda kullanılıyor",
+  "used by {n} steps in {n} workflow": "{n} iş akışındaki {n} adımda kullanılıyor",
+  "used by {n} steps in {n} workflows": "{n} iş akışındaki {n} adımda kullanılıyor",
+  "{n} QUOTATION RECEIVED": "{n} TEKLİF ALINDI",
+  "{n} QUOTATIONS RECEIVED": "{n} TEKLİF ALINDI",
+  "{n} field, {n} rule": "{n} alan, {n} kural",
+  "{n} field, {n} rules": "{n} alan, {n} kural",
+  "{n} MEMBERS": "{n} ÜYE",
+  "{n} PERSONS": "{n} KİŞİ",
+  "{n} FIELDS": "{n} ALAN",
+  "{n} follow-up sent": "{n} hatırlatma gönderildi",
+  "{n} follow-ups sent": "{n} hatırlatma gönderildi",
+  "{n} registry lines": "{n} sicil satırı",
+  "{n} LINKED EXTERNAL ORGANIZATIONS": "{n} BAĞLI DIŞ KURULUŞ"
 }

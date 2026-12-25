@@ -8616,5 +8616,20 @@
   "Send up to 100 bills of material at a time": "एक बार में अधिकतम 100 सामग्री सूचियाँ भेजें",
   "You can view bills of material but not change them": "आप सामग्री सूचियाँ देख सकते हैं, पर बदल नहीं सकते",
   "You can view external organizations but not change them": "आप बाहरी संगठन देख सकते हैं, पर बदल नहीं सकते",
-  "LOCATIONS & SITES": "स्थान और साइट"
+  "LOCATIONS & SITES": "स्थान और साइट",
+  "used by {n} step in {n} workflow": "{n} वर्कफ़्लो में {n} चरण द्वारा उपयोग किया गया",
+  "used by {n} step in {n} workflows": "{n} वर्कफ़्लो में {n} चरण द्वारा उपयोग किया गया",
+  "used by {n} steps in {n} workflow": "{n} वर्कफ़्लो में {n} चरणों द्वारा उपयोग किया गया",
+  "used by {n} steps in {n} workflows": "{n} वर्कफ़्लो में {n} चरणों द्वारा उपयोग किया गया",
+  "{n} QUOTATION RECEIVED": "{n} कोटेशन मिला",
+  "{n} QUOTATIONS RECEIVED": "{n} कोटेशन मिले",
+  "{n} field, {n} rule": "{n} फ़ील्ड, {n} नियम",
+  "{n} field, {n} rules": "{n} फ़ील्ड, {n} नियम",
+  "{n} MEMBERS": "{n} सदस्य",
+  "{n} PERSONS": "{n} व्यक्ति",
+  "{n} FIELDS": "{n} फ़ील्ड",
+  "{n} follow-up sent": "{n} अनुवर्ती संदेश भेजा गया",
+  "{n} follow-ups sent": "{n} अनुवर्ती संदेश भेजे गए",
+  "{n} registry lines": "{n} रजिस्टर पंक्तियाँ",
+  "{n} LINKED EXTERNAL ORGANIZATIONS": "{n} जुड़े बाहरी संगठन"
 }

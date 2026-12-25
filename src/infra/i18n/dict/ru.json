@@ -8616,5 +8616,20 @@
   "Send up to 100 bills of material at a time": "Отправляйте не более 100 спецификаций за раз",
   "You can view bills of material but not change them": "Вы можете просматривать спецификации, но не изменять их",
   "You can view external organizations but not change them": "Вы можете просматривать внешние организации, но не изменять их",
-  "LOCATIONS & SITES": "Местоположения и площадки"
+  "LOCATIONS & SITES": "Местоположения и площадки",
+  "used by {n} step in {n} workflow": "используется в {n} шаге {n} рабочего процесса",
+  "used by {n} step in {n} workflows": "используется в {n} шаге {n} рабочих процессов",
+  "used by {n} steps in {n} workflow": "используется в {n} шагах {n} рабочего процесса",
+  "used by {n} steps in {n} workflows": "используется в {n} шагах {n} рабочих процессов",
+  "{n} QUOTATION RECEIVED": "ПОЛУЧЕНО ПРЕДЛОЖЕНИЙ: {n}",
+  "{n} QUOTATIONS RECEIVED": "ПОЛУЧЕНО ПРЕДЛОЖЕНИЙ: {n}",
+  "{n} field, {n} rule": "полей: {n}, правил: {n}",
+  "{n} field, {n} rules": "полей: {n}, правил: {n}",
+  "{n} MEMBERS": "УЧАСТНИКОВ: {n}",
+  "{n} PERSONS": "ЧЕЛОВЕК: {n}",
+  "{n} FIELDS": "ПОЛЕЙ: {n}",
+  "{n} follow-up sent": "отправлено напоминаний: {n}",
+  "{n} follow-ups sent": "отправлено напоминаний: {n}",
+  "{n} registry lines": "строк реестра: {n}",
+  "{n} LINKED EXTERNAL ORGANIZATIONS": "СВЯЗАННЫХ ВНЕШНИХ ОРГАНИЗАЦИЙ: {n}"
 }

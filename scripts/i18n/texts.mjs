@@ -35,10 +35,16 @@ const jsxWords = text =>
     .filter(Boolean)
     .join(' ')
 
+/** plural(count, 'step') of shared/lib/format.ts */
+const isPlural = e =>
+  ts.isCallExpression(e) && e.expression.getText() === 'plural' && ts.isStringLiteralLike(e.arguments[1])
+
 /** Every way a text expression can end: both sides of a choice, templates with holes for what changes */
 function variants(e) {
   while (ts.isParenthesizedExpression(e)) e = e.expression
   if (ts.isStringLiteralLike(e)) return [e.text]
+  if (isPlural(e))
+    return ['', /[a-z]/.test(e.arguments[1].text) ? 's' : 'S'].map(s => `${HOLE} ${e.arguments[1].text}${s}`)
   if (ts.isConditionalExpression(e)) return [...variants(e.whenTrue), ...variants(e.whenFalse)].slice(0, 6)
   if (ts.isBinaryExpression(e) && e.operatorToken.kind === ts.SyntaxKind.PlusToken)
     return variants(e.left)
@@ -86,6 +92,10 @@ function readFile(source, found) {
       return visit(n.initializer)
     }
     if (onServer && ts.isVariableDeclaration(n) && FOR_THE_AI.test(n.name.getText())) return
+    if (isPlural(n)) return inTemplate(n)
+    // a lone "s" behind a word stays on the screen in every language
+    if (ts.isJsxExpression(n) && n.expression && variants(n.expression).some(v => /^s$/i.test(v)))
+      return found(`write plural() for the lone "s" of ${n.getText()}`, n, 'tag')
     if (ts.isCallExpression(n) && INNER_CALL.test(n.expression.getText())) {
       n.arguments.forEach(a => ts.isStringLiteralLike(a) || ts.isTemplateExpression(a) || visit(a))
       const from = n.expression.expression
