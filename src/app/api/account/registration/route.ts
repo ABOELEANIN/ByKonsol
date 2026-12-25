@@ -27,7 +27,8 @@ export async function POST(req: NextRequest) {
       held: me.state === 'held',
       link: `${origin}/platform/organizations`,
     })
-    for (const to of await superAdminMails(admin)) await sendMail(admin, to.email, mail, true)
+    for (const to of await superAdminMails(admin))
+      await sendMail(admin, to.email, mail, { toOwner: true, from: 'update' })
   })
   return NextResponse.json({ ok: true, me })
 }
