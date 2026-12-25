@@ -26,4 +26,8 @@ describe('header detection and suggestions', () => {
     expect(f.order_no?.col).toBe(0)
     expect(f.qty?.col).toBe(5)
   })
+  it('finds the approval that a report brings along', () => {
+    const f = suggestFromHeader(['PO No', 'Release Date', 'Released by', 'Approval No', 'اعتمده'])
+    expect([f.approved_on?.col, f.approved_by?.col, f.approval_ref?.col]).toEqual([1, 2, 3])
+  })
 })

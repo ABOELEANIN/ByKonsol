@@ -466,9 +466,9 @@
       "requirement": "Little data is lost in a disaster",
       "threshold": "RPO 15 minutes",
       "method": "Backup interval",
-      "result": "A copy of what changed takes 3 minutes and can be restored (25 December 2026). It is meant to run every ten minutes, but GitHub did not start one planned run in the first half hour, so the minutes are not proven",
+      "result": "Since 25 December 2026, 21:39, each copy starts the next one: three repeats came 10 to 12 minutes apart, and a copy is written 2 minutes after its start, so at most about 14 minutes are open. Measured over less than an hour; a week is needed to call it dependable",
       "status": "fail",
-      "action": "Set the wait timer of the environment ten-minutes in the backup repository, then measure a week. A guarantee needs point-in-time restore of Supabase, a paid extra"
+      "action": "Measure a week of copies. A guarantee needs point-in-time restore of Supabase, a paid extra"
     },
     {
       "id": "REL-4",

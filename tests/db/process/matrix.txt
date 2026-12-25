@@ -945,3 +945,11 @@ Decide about an approval | again | again: an approval is decided twice
 Decide about an approval | breaks off halfway | halfway: decide about an approval: nothing of it stays
 Decide about an approval | works afterwards | afterwards: decide about an approval
 Decide about an approval | history | who did it: decide about an approval
+Choose the orders of a shipment | works | approved orders: with approved orders both start
+Choose the orders of a shipment | wrong input | wrong input: an order without approval on a shipment
+Choose the orders of a shipment | no right | no right: another organization chooses the orders of a shipment
+Choose the orders of a shipment | two at once | two at once: the orders of a shipment are chosen once
+Choose the orders of a shipment | again | again: the same orders chosen twice are there once
+Choose the orders of a shipment | breaks off halfway | halfway: choose the orders of a shipment: nothing of it stays
+Choose the orders of a shipment | works afterwards | afterwards: choose the orders of a shipment
+Choose the orders of a shipment | history | who did it: choose the orders of a shipment

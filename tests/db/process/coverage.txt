@@ -37,3 +37,4 @@ entries of the books | 95 | ^(public\.fn_books_import|cst\.fn_adjustment_books)$
 export money and forecast | 95 | ^(public\.fn_(export_receipt_save|edf_forecast)|cst\.fn_export_received(_pct)?)$
 service levels of contracts | 95 | ^(public\.fn_contract_levels_save|ops\.fn_(contract_levels|contract_shipments|stepped))$
 approvals and absences | 95 | ^(public\.fn_approval\w*|ops\.fn_(approvers|works_here|managers|handovers_now|pass_now|waiting|decide_right|approval_\w+))$
+orders that shipments start from | 95 | ^(public\.fn_shipment_order(s|s_save|_choices)|ops\.fn_(order_approval_keep|order_kind_of|orders_approved|shipment_needs_order))$

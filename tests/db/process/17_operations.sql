@@ -69,6 +69,7 @@ select t.as_person('manager');
 select t.refused('wrong input', 'start a shipment that does not exist', 'select public.fn_shipment_start(gen_random_uuid())', 'Shipment not found');
 insert into public.shipments (id, tenant_id, template_id, module_id, reference, incoterm)
 values (t.keep('SHIP-M1', gen_random_uuid()), t.id('NILE'), t.id('template'), t.id('module'), 'SHIP-M1', 'FOB');
+select public.fn_shipment_orders_save(t.id('SHIP-M1'), array[t.id('PO-UP')]);
 create function t.flow_tables() returns text[] language sql immutable as $$
   select '{public.shipments,public.shipment_steps,public.shipment_flow,public.workflow_events,public.form_records,public.form_counters}'::text[] $$;
 select t.breaks('start a shipment', 'manager', format('select public.fn_shipment_start(%L)', t.id('SHIP-M1')), 'public.shipment_steps', t.flow_tables());
@@ -88,7 +89,7 @@ select t.refused('wrong input', 'cancel a shipment that does not exist', 'select
 select t.breaks('cancel a shipment', 'manager', format('select public.fn_run_cancel(%L, ''no longer needed'')', t.id('SHIP-M1')), 'public.workflow_events', t.flow_tables());
 
 -- a start signal from another app
-select t.breaks('start by a signal', 'platform', 'select public.fn_flow_webhook_start(''hook-1'', ''K-M1'', ''{"reference": "HOOK-M1"}'')', 'public.shipment_steps', t.flow_tables());
+select t.breaks('start by a signal', 'platform', 'select public.fn_flow_webhook_start(''hook-1'', ''K-M1'', ''{"reference": "HOOK-M1", "order_no": "PO-UP"}'')', 'public.shipment_steps', t.flow_tables());
 
 -- customs
 create function t.invoice_sql(no text, more jsonb default '{}') returns text language sql as $$

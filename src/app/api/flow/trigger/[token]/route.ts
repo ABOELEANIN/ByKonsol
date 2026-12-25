@@ -39,6 +39,7 @@ export async function POST(req: NextRequest, props: { params: Promise<{ token: s
     console.error('flow trigger', error?.code)
     return refuse('The workflow could not be started', 500)
   }
+  if (!data.ok && data.reason === 'ORDER') return refuse(data.error, 422) // the sender names an approved order
   if (!data.ok) return refuse('Unknown or unpublished trigger link', 404)
   return NextResponse.json(data, { status: data.duplicate ? 200 : 201 })
 }

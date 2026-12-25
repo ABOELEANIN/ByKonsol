@@ -40,5 +40,13 @@ flowchart LR
   orders from its source (Settings).
 - Quotations of carriers and forwarders belong to the execution of a shipment and stay, as do contracts and bills of service providers.
 - `/approvals` is about work done in ByKonsol: claims, figures, settlements, bills and the like.
-- Still to do: the app does not yet refuse a shipment without an order, and an order does not yet keep who approved it upstream and when
-  (criterion F-2.5 of the [scorecard](../engineering/FUNCTIONAL_SCORECARD.md)).
+- An order keeps the approval that was given upstream: the day, and who approved it or the number of the approval (`approved_on`, `approved_by`,
+  `approval_ref` of `public.purchase_orders` and `public.sales_orders`, release 35). It is entered by hand or read from the files that orders come in.
+  ByKonsol does not check it against the other system; it is what that system or a person says.
+- A shipment starts only from an open order with its approval: `ops.shipment_order` names the orders, and `public.fn_shipment_start` refuses without
+  one, also for a start signal from another system. Shipments that were under way before go on without a question.
+- START A RUN asks for the number of the order; a web link takes it from the field `order_no`. A process of shipments that starts by the clock has no
+  order, so it cannot be published.
+- Three starts need no order of their own: a test run of the process builder, a process inside a shipment that already has its order, and another
+  organization that joins such a shipment (`public.fn_shipment_join`).
+- Whether the goods of an order are materials or finished goods is not checked; the kind of order decides the way.

@@ -1330,6 +1330,9 @@ export type Database = {
           buying_entity_id: string | null
           owning_unit_id: string | null
           entry_source: string | null
+          approved_on: string | null
+          approved_by: string | null
+          approval_ref: string | null
         }
         Insert: {
           id?: string
@@ -1351,6 +1354,9 @@ export type Database = {
           buying_entity_id?: string | null
           owning_unit_id?: string | null
           entry_source?: string | null
+          approved_on?: string | null
+          approved_by?: string | null
+          approval_ref?: string | null
         }
         Update: {
           id?: string
@@ -1372,6 +1378,9 @@ export type Database = {
           buying_entity_id?: string | null
           owning_unit_id?: string | null
           entry_source?: string | null
+          approved_on?: string | null
+          approved_by?: string | null
+          approval_ref?: string | null
         }
         Relationships: []
       }
@@ -1465,6 +1474,9 @@ export type Database = {
           selling_entity_id: string | null
           owning_unit_id: string | null
           entry_source: string | null
+          approved_on: string | null
+          approved_by: string | null
+          approval_ref: string | null
         }
         Insert: {
           id?: string
@@ -1486,6 +1498,9 @@ export type Database = {
           selling_entity_id?: string | null
           owning_unit_id?: string | null
           entry_source?: string | null
+          approved_on?: string | null
+          approved_by?: string | null
+          approval_ref?: string | null
         }
         Update: {
           id?: string
@@ -1507,6 +1522,9 @@ export type Database = {
           selling_entity_id?: string | null
           owning_unit_id?: string | null
           entry_source?: string | null
+          approved_on?: string | null
+          approved_by?: string | null
+          approval_ref?: string | null
         }
         Relationships: []
       }
@@ -4433,6 +4451,7 @@ export type Database = {
         Args: {
           p_template: string | null
           p_reference?: string | null
+          p_order?: string | null
         }
         Returns: string
       }
@@ -6651,6 +6670,25 @@ export type Database = {
           p_data: JsonInput | null
         }
         Returns: JsonResult
+      }
+      fn_shipment_order_choices: {
+        Args: {
+          p_module: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_shipment_orders: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_shipment_orders_save: {
+        Args: {
+          p_shipment: string | null
+          p_orders: string[] | null
+        }
+        Returns: undefined
       }
       fn_shipment_papers: {
         Args: {

@@ -45,6 +45,9 @@ interface OrderIn {
   incoterm: string
   currency: string
   notes?: string
+  approved_on?: string
+  approved_by?: string
+  approval_ref?: string
   lines: OrderLineIn[]
 }
 
@@ -71,6 +74,9 @@ const HEADER_COLS = (k: OrderKind) => [
   },
   { key: 'incoterm', label: 'Incoterm', width: 12, note: 'Optional. Pick from the list.' },
   { key: 'currency', label: 'Currency', width: 12, note: 'Optional, for example USD, EUR, EGP.' },
+  { key: 'approved_on', label: 'Approved On', width: 16, note: 'The day the order was approved in your ERP.' },
+  { key: 'approved_by', label: 'Approved By', width: 24, note: 'Who approved it there. This or the approval number.' },
+  { key: 'approval_ref', label: 'Approval Number', width: 20, note: 'The number of the approval in your ERP.' },
 ]
 const DETAIL_COLS = (k: OrderKind) => [
   { key: 'order_no', label: `${KIND_LABEL[k].no} *`, width: 24, note: 'Must match an order number on the Header tab.' },
@@ -105,6 +111,9 @@ function addOrder(h: Worksheet, d: Worksheet, o: OrderOut) {
     o.stakeholder_country,
     o.incoterm,
     o.currency || '',
+    o.approved_on ? new Date(`${o.approved_on}T00:00:00Z`) : '',
+    o.approved_by || '',
+    o.approval_ref || '',
   ])
   for (const l of o.lines)
     d.addRow([
@@ -309,6 +318,12 @@ export async function parseOrderWorkbook(
       order_date: dateOf(g('order_date')),
       incoterm: text(g('incoterm')).toUpperCase(),
       currency: text(g('currency')).toUpperCase(),
+      // a form made before these columns leaves the approval of an order as it is
+      ...(hm.approved_on && {
+        approved_on: dateOf(g('approved_on')),
+        approved_by: text(g('approved_by')),
+        approval_ref: text(g('approval_ref')),
+      }),
       stakeholder: {
         tax_id: text(g('tax_id')),
         name: text(g('name')),

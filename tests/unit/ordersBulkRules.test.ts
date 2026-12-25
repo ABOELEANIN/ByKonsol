@@ -232,11 +232,12 @@ describe('the CSV download', () => {
   const csv = async (kind: 'PO' | 'SO', orders: ReturnType<typeof order>[]) =>
     new TextDecoder('utf-8', { ignoreBOM: true }).decode(await ordersToCsv(kind, orders).arrayBuffer())
   const HEAD =
-    'Order Date,External Organization Tax ID,External Organization Name,External Organization Country,Incoterm,Currency,Status,Line no,Internal goods/service code,Goods/Service Description (Arabic),Goods/Service Description (English),Goods/Service UOM,Goods/Service QTY,Goods/Service HS Code,Goods/Service Unit Price,Total Goods/Service Price,Unique Key'
+    'Order Date,External Organization Tax ID,External Organization Name,External Organization Country,Incoterm,Currency,Status,Line no,Internal goods/service code,Goods/Service Description (Arabic),Goods/Service Description (English),Goods/Service UOM,Goods/Service QTY,Goods/Service HS Code,Goods/Service Unit Price,Total Goods/Service Price,Unique Key,Approved On,Approved By,Approval Number'
   it('has one row for each line', async () => {
     const rest = { total_price: 7, line_key: 'K1' }
-    expect(await csv('PO', [order(), order({ order_no: 'PO-2', status: undefined }, rest)])).toBe(
-      `\uFEFFPurchase Order Number,${HEAD}\r\nPO-1,2026-12-01,100,Acme,EG,FOB,USD,open,1,X1,دقيق,Flour,KG,3,1101,0.335,1.01,\r\nPO-2,2026-12-01,100,Acme,EG,FOB,USD,,1,X1,دقيق,Flour,KG,3,1101,0.335,7,K1`,
+    const approval = { approved_on: '2026-12-02', approved_by: 'Mona', approval_ref: 'ERP-7' }
+    expect(await csv('PO', [order(), order({ order_no: 'PO-2', status: undefined, ...approval }, rest)])).toBe(
+      `\uFEFFPurchase Order Number,${HEAD}\r\nPO-1,2026-12-01,100,Acme,EG,FOB,USD,open,1,X1,دقيق,Flour,KG,3,1101,0.335,1.01,,,,\r\nPO-2,2026-12-01,100,Acme,EG,FOB,USD,,1,X1,دقيق,Flour,KG,3,1101,0.335,7,K1,2026-12-02,Mona,ERP-7`,
     )
     expect(await csv('SO', [])).toBe(`\uFEFFSales Order Number,${HEAD}`)
     expect(ordersToCsv('PO', []).type).toBe('text/csv;charset=utf-8')

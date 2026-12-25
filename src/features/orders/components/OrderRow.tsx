@@ -39,6 +39,11 @@ function OrderStatus({ m: { lock, linksOf }, o }: RowProps) {
   return (
     <td style={td}>
       {tag(STATUS[o.status].label, STATUS[o.status].color)}
+      {o.status !== 'cancelled' && (
+        <span style={{ marginInlineStart: 6 }}>
+          {o.approved_on ? tag('APPROVED', C.green) : tag('NO APPROVAL', C.amber)}
+        </span>
+      )}
       {o.entry_source && (
         <span style={{ marginInlineStart: 6 }}>{tag(o.entry_source === 'SOURCE' ? 'SOURCE' : 'MANUAL', C.faint)}</span>
       )}
@@ -179,6 +184,21 @@ function LinkBox({ m, k }: RowProps & { k: LinkInfo }) {
   )
 }
 
+/** Who approved the order in the system it comes from */
+function Approval({ o }: { o: Order }) {
+  if (!o.approved_on)
+    return (
+      <div style={{ fontFamily: exo, fontSize: 13, color: C.amber, marginTop: 8 }}>
+        No shipment starts from this order before its approval is entered.
+      </div>
+    )
+  return (
+    <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, marginTop: 8 }}>
+      <span>Approved in the ERP</span>: {[o.approved_on, o.approved_by, o.approval_ref].filter(Boolean).join(' · ')}
+    </div>
+  )
+}
+
 function OrderDetail({ m, o }: RowProps) {
   const { company, headCols, linksOf } = m
   return (
@@ -193,6 +213,7 @@ function OrderDetail({ m, o }: RowProps) {
         }}
       >
         <Lines lines={o.lines} />
+        <Approval o={o} />
         {o.notes && <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, marginTop: 8 }}>{o.notes}</div>}
         <CompanyValues cols={headCols} values={o.extra} />
         {linksOf(o.id).map(k => (

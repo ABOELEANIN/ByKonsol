@@ -9,8 +9,8 @@ Inbound starts from an approved purchase order for materials, outbound from an a
 negotiating and approving an order, belongs to the ERP and is not measured here. What comes after is measured in full: execution, logistics, customs,
 compliance, costing and the financial reconciliation. Decision of the owner, 25 December 2026 ([ADR 0019](../adr/0019-starts-from-approved-orders.md)).
 
-The score follows it. The criterion about purchase requests (F-2.5) is replaced by the boundary itself, and the boundary is only partly met. The overall
-score does not rise because of the smaller scope.
+The score follows it. The criterion about purchase requests (F-2.5) is replaced by the boundary itself, and since release 35 the boundary is met: no shipment
+starts without an approved order. That the ERP really gave the approval is not checked.
 
 ## Before and now
 

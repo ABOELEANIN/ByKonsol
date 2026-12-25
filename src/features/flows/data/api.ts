@@ -30,7 +30,8 @@ export async function templateOwner(db: AnyDb, id: string): Promise<string | nul
 }
 
 type WebhookStart =
-  { ok: true; shipment_id: string; reference: string | null; duplicate: boolean } | { ok: false; error: string }
+  | { ok: true; shipment_id: string; reference: string | null; duplicate: boolean }
+  | { ok: false; error: string; reason?: 'ORDER' }
 
 /** public.fn_flow_webhook_start: the run of this key, and whether an earlier signal started it already. */
 export async function flowWebhookStart(db: AnyDb, args: RpcArgs<'fn_flow_webhook_start'>) {

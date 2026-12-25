@@ -367,6 +367,7 @@ Empty: nobody.
 | ops.shipment_cargo                           | SLDIU   | SLDI | SLDI   | SL     |
 | ops.shipment_file_event                      | SL      |      |        |        |
 | ops.shipment_line                            | SLDIU   | SLDI | SLDI   | SL     |
+| ops.shipment_order                           | SLDIU   |      |        |        |
 | ops.shipment_reference                       | SLDIU   | SLDI | SLDI   | SL     |
 | ops.tariff_line                              | SLDI    | SL   | SL     | SL     |
 | ops.tariff_step                              | SLDI    | SL   | SL     | SL     |
@@ -454,7 +455,7 @@ Empty: nobody.
 | fn_email_link_shipments(uuid,uuid[])                                   | S      |
 | fn_email_unlink_shipment(uuid,uuid)                                    | S      |
 | fn_flow_save_point(uuid,text)                                          | S      |
-| fn_flow_start_manual(uuid,text)                                        | SLDI   |
+| fn_flow_start_manual(uuid,text,text)                                   | SLDI   |
 | fn_flow_test_answer(uuid,uuid,text,jsonb,text)                         | S      |
 | fn_flow_test_clear(uuid)                                               | S      |
 | fn_function_save(uuid,text,uuid)                                       | SL     |

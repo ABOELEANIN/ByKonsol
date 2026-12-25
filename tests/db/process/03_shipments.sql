@@ -22,6 +22,7 @@ declare v uuid;
 begin
   insert into public.shipments (tenant_id, template_id, module_id, reference, incoterm) values (t.id('NILE'), t.id('template'), t.id('module'), k, 'FOB') returning id into v;
   perform t.keep(k, v);
+  perform public.fn_shipment_orders_save(v, array[t.id('PO-UP')]);
   perform public.fn_shipment_start(v);
   return v;
 end $$;
@@ -29,6 +30,10 @@ grant execute on all functions in schema t to public;
 
 set role authenticated;
 select t.as_person('manager');
+-- the order that the shipments of these tests start from, approved in the system it comes from
+select t.keep('PO-UP', (public.fn_save_orders('PO', jsonb_build_array(jsonb_build_object('order_no', 'PO-UP', 'order_date', current_date - 90, 'currency', 'EGP', 'stakeholder_id', t.id('DELTA'),
+  'approved_on', current_date - 80, 'approved_by', 'Head of purchasing', 'approval_ref', 'ERP-77', 'lines', jsonb_build_array(
+    jsonb_build_object('line_no', 1, 'item_code', 'FLOUR', 'description_en', 'Flour', 'uom', 'KG', 'qty', 1, 'unit_price', 1)))))->'saved'->0->>'id')::uuid);
 select t.ship('SHIP-1');
 select t.ok('shipments', 'only the first step is open at the start', t.status('SHIP-1', 's_docs') = 'PENDING' and t.status('SHIP-1', 's_approve') = 'BLOCKED' and t.status('SHIP-1', 's_unload') = 'BLOCKED');
 select public.fn_shipment_start(t.id('SHIP-1'));

@@ -78,6 +78,5 @@ flowchart LR
 
 ## Existing and proposed
 
-Everything above exists. Proposed, not built: refusing a shipment without an order, and keeping who
-approved an order upstream; a connection to the accounting program of an organization (the number of the entry is typed today),
+Everything above exists. Proposed, not built: a connection to the ERP that gives the approvals of orders (they are entered or read from a file today), a connection to the accounting program of an organization (the number of the entry is typed today),
 a connection to the systems of customs and of both industrial authorities (their papers are recorded by hand).
