@@ -96,7 +96,8 @@ function StepLine({ ss, last, m }: { ss: Phase['steps'][number]; last: boolean; 
   return (
     <div
       style={{
-        padding: '10px 20px 10px 44px',
+        paddingBlock: '10px',
+        paddingInline: '44px 20px',
         borderBottom: !last ? '1px solid var(--byk-bg)' : 'none',
         display: 'flex',
         alignItems: 'center',

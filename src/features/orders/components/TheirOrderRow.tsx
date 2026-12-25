@@ -96,7 +96,8 @@ function TheirDetail({ m, o }: RowProps) {
       <td
         colSpan={9}
         style={{
-          padding: '4px 12px 14px 30px',
+          paddingBlock: '4px 14px',
+          paddingInline: '30px 12px',
           borderBottom: '1px solid var(--byk-border)',
           background: 'rgba(45,212,191,0.03)',
         }}
@@ -144,7 +145,7 @@ export function TheirOrderRow({ m, o }: RowProps) {
           {o.currency ? ` ${o.currency}` : ''}
         </td>
         <TheirStatus m={m} o={o} />
-        <td style={{ ...td, textAlign: 'right', whiteSpace: 'nowrap' }} onClick={e => e.stopPropagation()}>
+        <td style={{ ...td, textAlign: 'end', whiteSpace: 'nowrap' }} onClick={e => e.stopPropagation()}>
           {editable && !lk && (
             <Btn small variant="ghost" color={C.blue} onClick={() => setLinking(o)}>
               LINK TO MY {kind}

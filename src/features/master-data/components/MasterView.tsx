@@ -50,7 +50,12 @@ export default async function MasterView({
         <span style={{ color }}>{title}</span>
         {note && (
           <span
-            style={{ marginLeft: 'auto', letterSpacing: '0.01em', fontFamily: "'Poppins',sans-serif", fontSize: 13 }}
+            style={{
+              marginInlineStart: 'auto',
+              letterSpacing: '0.01em',
+              fontFamily: "'Poppins',sans-serif",
+              fontSize: 13,
+            }}
           >
             {note}
           </span>

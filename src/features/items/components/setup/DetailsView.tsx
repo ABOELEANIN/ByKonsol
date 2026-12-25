@@ -27,6 +27,7 @@ export default function DetailsView({ m }: { m: DetailsM }) {
                 <>
                   <span style={{ fontFamily: mono, color: C.text, fontSize: 12 }}>{h.code}</span>
                   <span
+                    dir="auto"
                     style={{
                       fontFamily: exo,
                       color: C.sec,
@@ -55,7 +56,7 @@ export default function DetailsView({ m }: { m: DetailsM }) {
                   VARIANT OF <span style={{ color: C.text }}>{i.parent_code}</span>
                 </span>
               )}
-              <span style={{ ...lab, marginLeft: 'auto' }}>
+              <span style={{ ...lab, marginInlineStart: 'auto' }}>
                 LAST CHANGED{' '}
                 <span style={{ color: C.text }}>{i.updated_at ? new Date(i.updated_at).toLocaleString() : '—'}</span>
                 {i.updated_by && (

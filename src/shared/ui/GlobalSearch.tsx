@@ -15,7 +15,7 @@ function SearchField({ m }: { m: Search }) {
         aria-hidden
         style={{
           position: 'absolute',
-          left: 10,
+          insetInlineStart: 10,
           top: '50%',
           transform: 'translateY(-50%)',
           pointerEvents: 'none',
@@ -29,7 +29,8 @@ function SearchField({ m }: { m: Search }) {
         style={{
           position: 'absolute',
           inset: 0,
-          padding: '9px 70px 9px 34px',
+          paddingBlock: '9px',
+          paddingInline: '34px 70px',
           fontFamily: font,
           fontSize: 14,
           whiteSpace: 'pre',
@@ -65,7 +66,8 @@ function SearchField({ m }: { m: Search }) {
           position: 'relative',
           border: '1px solid var(--byk-border)',
           borderRadius: 8,
-          padding: '9px 70px 9px 34px',
+          paddingBlock: '9px',
+          paddingInline: '34px 70px',
           color: 'var(--byk-text)',
           fontFamily: font,
           fontSize: 14,
@@ -75,7 +77,7 @@ function SearchField({ m }: { m: Search }) {
       <span
         style={{
           position: 'absolute',
-          right: 10,
+          insetInlineEnd: 10,
           top: '50%',
           transform: 'translateY(-50%)',
           fontFamily: font,
@@ -115,7 +117,7 @@ export default function GlobalSearch() {
     >
       <div
         className="byk-apprefresh-wrap"
-        style={{ position: 'absolute', right: 16, top: '50%', transform: 'translateY(-50%)', zIndex: 1 }}
+        style={{ position: 'absolute', insetInlineEnd: 16, top: '50%', transform: 'translateY(-50%)', zIndex: 1 }}
       >
         <AppRefresh />
       </div>

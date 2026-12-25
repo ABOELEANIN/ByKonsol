@@ -82,7 +82,7 @@ export default function Overview({ rep, test }: { rep: Rep; test: boolean }) {
                       }}
                     />
                   </div>
-                  <span style={{ fontSize: 13, color: C.text, textAlign: 'right' }}>
+                  <span style={{ fontSize: 13, color: C.text, textAlign: 'end' }}>
                     {tot} · {r?.avg_days ?? '—'} d avg
                   </span>
                 </div>

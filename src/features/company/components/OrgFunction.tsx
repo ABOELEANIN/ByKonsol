@@ -86,7 +86,7 @@ function FunctionPeople({ m, g, f, ppl }: FunctionProps & { ppl: Person[] }) {
   const { live, pa } = m
   const candidates = live.filter(p => p.is_active && !(p.function_ids || []).includes(f.id) && pa.rights(p).change)
   return (
-    <div style={{ margin: '6px 0 0 22px' }}>
+    <div style={{ marginBlock: '6px 0', marginInline: '22px 0' }}>
       {ppl.length === 0 && (
         <div style={{ fontFamily: exo, fontSize: 13, color: C.faint, padding: '4px 0' }}>
           Nobody has this function yet.

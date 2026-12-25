@@ -48,8 +48,8 @@ function FoundList({ list, busy, none, value, onPick }: FoundProps) {
       role="listbox"
       style={{
         position: 'absolute',
-        left: 0,
-        right: 0,
+        insetInlineStart: 0,
+        insetInlineEnd: 0,
         top: 'calc(100% + 4px)',
         zIndex: 50,
         background: 'var(--byk-surface, var(--byk-bg))',
@@ -78,7 +78,7 @@ function FoundList({ list, busy, none, value, onPick }: FoundProps) {
             width: '100%',
             gap: 10,
             alignItems: 'baseline',
-            textAlign: 'left',
+            textAlign: 'start',
             background: 'none',
             border: 'none',
             borderBottom: '1px solid var(--byk-border)',
@@ -180,7 +180,15 @@ export default function PortPicker({
     <div ref={wrap} style={{ position: 'relative' }}>
       {value && !open ? (
         <div style={{ ...box, display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <span
+            dir="auto"
+            style={{
+              flex: 1,
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+            }}
+          >
             {label || value}
           </span>
           <button

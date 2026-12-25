@@ -59,6 +59,7 @@ export function ItemsTable({
             {allView && <Td style={{ whiteSpace: 'nowrap' }}>{r.organization_name}</Td>}
             <Td style={{ fontFamily: mono, color: C.text, whiteSpace: 'nowrap' }}>{r.item_code}</Td>
             <Td
+              dir="auto"
               style={{
                 fontFamily: exo,
                 color: C.sec,
@@ -75,12 +76,18 @@ export function ItemsTable({
             <Td style={{ fontFamily: mono, whiteSpace: 'nowrap' }}>
               <span title={s(r.hs_desc)}>{s(r.hs_code)}</span>
             </Td>
-            <Td style={{ fontFamily: mono, textAlign: 'right' }}>{s(r.net_weight_kg)}</Td>
+            <Td style={{ fontFamily: mono, textAlign: 'end' }}>{s(r.net_weight_kg)}</Td>
             <Td style={{ fontFamily: mono }}>{s(r.barcode)}</Td>
             {cols.map(c => (
               <Td
                 key={c.key}
-                style={{ whiteSpace: 'nowrap', maxWidth: 240, overflow: 'hidden', textOverflow: 'ellipsis' }}
+                dir="auto"
+                style={{
+                  whiteSpace: 'nowrap',
+                  maxWidth: 240,
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                }}
               >
                 {fmtAttr(r.attrs?.[c.key])}
               </Td>

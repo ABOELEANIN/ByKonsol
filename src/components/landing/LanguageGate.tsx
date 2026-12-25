@@ -231,7 +231,7 @@ export function LanguageChip({ locale, theme, nonce }: { locale: Locale; theme?:
         aria-label={`${LOCALE_NAMES[locale]} · ${CHANGE[locale]}`}
         style={{
           position: 'fixed',
-          left: 16,
+          insetInlineStart: 16,
           bottom: 16,
           zIndex: 50,
           display: 'flex',

@@ -90,23 +90,23 @@ export const CSS = `
 .byk-land.is-editing .lv-ed:focus { outline: 2px solid var(--a1); background: color-mix(in srgb, var(--a1) 7%, transparent); }
 .byk-land.is-editing .lv-ed:empty::before { content: attr(data-hint); color: #475569; }
 .byk-land .lv-btn-ed { position: relative; }
-.byk-land .lv-pencil { margin-left: 10px; font-size: 12px; opacity: .55; }
+.byk-land .lv-pencil { margin-inline-start: 10px; font-size: 12px; opacity: .55; }
 .byk-land .lv-tools, .byk-land .lv-rail { font-family: 'Exo 2', sans-serif; display: flex; align-items: center; gap: 4px; background: #F1F5F9; color: #0F172A; border-radius: 8px; padding: 4px; box-shadow: 0 6px 20px rgba(0,0,0,.35); z-index: 15; }
-.byk-land .lv-tools { position: absolute; top: -18px; right: 10px; opacity: 0; pointer-events: none; transition: opacity .12s; }
+.byk-land .lv-tools { position: absolute; top: -18px; inset-inline-end: 10px; opacity: 0; pointer-events: none; transition: opacity .12s; }
 .byk-land article:hover > .lv-tools, .byk-land .cdz-card:hover > .lv-tools, .byk-land .lv-tools:focus-within { opacity: 1; pointer-events: auto; }
 .byk-land .lv-tools button, .byk-land .lv-rail button { border: 0; background: transparent; color: #0F172A; min-width: 30px; height: 30px; border-radius: 6px; cursor: pointer; font-size: 14px; font-family: inherit; padding: 0 8px; }
 .byk-land .lv-tools button:hover:not(:disabled), .byk-land .lv-rail button:hover:not(:disabled) { background: #E2E8F0; }
 .byk-land .lv-tools button:disabled, .byk-land .lv-rail button:disabled { opacity: .3; cursor: default; }
 .byk-land .lv-tools .lv-danger, .byk-land .lv-rail .lv-danger { color: #DC2626; }
 .byk-land .lv-tools select { height: 30px; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 12px; background: #fff; color: #0F172A; }
-.byk-land .lv-swatches { display: flex; align-items: center; gap: 3px; padding: 0 4px; border-left: 1px solid #CBD5E1; border-right: 1px solid #CBD5E1; }
+.byk-land .lv-swatches { display: flex; align-items: center; gap: 3px; padding: 0 4px; border-inline: 1px solid #CBD5E1; }
 .byk-land .lv-swatches button { min-width: 18px !important; width: 18px; height: 18px !important; border-radius: 50% !important; padding: 0 !important; border: 2px solid #fff !important; box-shadow: 0 0 0 1px #CBD5E1; }
 .byk-land .lv-swatches button.on { box-shadow: 0 0 0 2px #0F172A; }
 .byk-land .lv-more { width: 18px; height: 18px; border-radius: 50%; border: 2px dashed #fff; box-shadow: 0 0 0 1px #94A3B8; cursor: pointer; position: relative; overflow: hidden; }
 .byk-land .lv-more input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-.byk-land .lv-rail { position: absolute; top: 10px; left: 10px; opacity: .2; transition: opacity .12s; font-size: 12px; }
+.byk-land .lv-rail { position: absolute; top: 10px; inset-inline-start: 10px; opacity: .2; transition: opacity .12s; font-size: 12px; }
 .byk-land .lv-sec:hover > .lv-rail, .byk-land .lv-rail:focus-within { opacity: 1; }
-.byk-land .lv-navlabel { display: flex; align-items: center; gap: 6px; padding: 0 6px; border-left: 1px solid #CBD5E1; border-right: 1px solid #CBD5E1; color: #475569; }
+.byk-land .lv-navlabel { display: flex; align-items: center; gap: 6px; padding: 0 6px; border-inline: 1px solid #CBD5E1; color: #475569; }
 .byk-land .lv-navlabel input { width: 96px; height: 28px; border: 1px solid #CBD5E1; border-radius: 6px; padding: 0 6px; font-size: 12px; color: #0F172A; background: #fff; }
 .byk-land .lv-add-card { border: 1.5px dashed #334155; background: transparent; color: #94A3B8; border-radius: 8px; min-height: 96px; cursor: pointer; font-family: 'Exo 2', sans-serif; font-size: 14px; font-weight: 600; }
 .byk-land .lv-add-card:hover { border-color: var(--a1); color: var(--a1); }
@@ -195,7 +195,7 @@ export const CSS = `
 .byk-land .journey{display:grid;grid-template-columns:1fr 1.35fr 1fr 1fr;align-items:center;gap:10px;padding:14px 4%;background:#ffffff05;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
 .byk-land .journey b{display:block;font-size:14px;margin-top:5px;color:#eff6ff}
 .byk-land .progress{font:600 14px monospace;color:var(--a1)}
-.byk-land .progress i{display:block;height:5px;margin-block-start:7px;border-radius:8px;background:linear-gradient(to right,var(--a1) var(--pct),var(--line) var(--pct))}
+.byk-land .progress i{display:block;height:5px;margin-block-start:7px;border-radius:8px;background:linear-gradient(calc(90deg * var(--byk-flip, 1)),var(--a1) var(--pct),var(--line) var(--pct))}
 .byk-land .switches{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
 .byk-land .switches button,.byk-land .inputs button{font-family:inherit;font-size:15px;font-weight:600;background:transparent;color:var(--muted);border:1px solid #33495d;border-radius:9px;padding:12px 22px;min-height:46px;cursor:pointer}
 .byk-land .switches button[aria-pressed=true]{background:var(--a1);color:var(--bg);border-color:var(--a1)}

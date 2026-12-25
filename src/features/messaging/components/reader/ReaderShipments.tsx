@@ -35,7 +35,8 @@ export function LinkedShipments({ m }: { m: InboxM }) {
             gap: 4,
             border: `1px solid ${C.border}`,
             borderRadius: 6,
-            padding: '2px 4px 2px 8px',
+            paddingBlock: '2px',
+            paddingInline: '8px 4px',
           }}
         >
           <a href={`/shipments/${l.shipment_id}`} style={{ color: C.blue, fontFamily: mono, fontSize: 13 }}>
@@ -102,7 +103,7 @@ export function ShipmentPicker({ m }: { m: InboxM }) {
             key={f.id}
             onClick={() => linkShipment(f.id)}
             style={{
-              textAlign: 'left',
+              textAlign: 'start',
               background: 'transparent',
               border: `1px solid ${C.border}`,
               borderRadius: 6,

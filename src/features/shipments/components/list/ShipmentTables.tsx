@@ -28,7 +28,7 @@ const dim: CSSProperties = { ...cell, color: 'var(--byk-dim)' }
 const wide: CSSProperties = { ...dim, padding: '40px 16px', textAlign: 'center' }
 const head: CSSProperties = {
   ...dim,
-  textAlign: 'left',
+  textAlign: 'start',
   fontSize: 12,
   letterSpacing: '0.03em',
   fontWeight: 400,

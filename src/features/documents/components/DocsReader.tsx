@@ -21,7 +21,7 @@ function Heading({ s, page }: { s: Sec; page: boolean }) {
         fontWeight: 700,
         color: sub ? C.muted : C.text,
         fontSize: sub ? 14 : 16,
-        paddingLeft: sub ? 14 : 0,
+        paddingInlineStart: sub ? 14 : 0,
       }}
     >
       {page ? t('Whole page') : isIntro ? t('Introduction') : s.heading}

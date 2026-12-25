@@ -89,7 +89,7 @@ function RateLines({
           />
           <input
             type="number"
-            style={{ ...inp, textAlign: 'right' }}
+            style={{ ...inp, textAlign: 'end' }}
             value={line.amount}
             onChange={e => updateLine(i, 'amount', e.target.value)}
             placeholder="0.00"

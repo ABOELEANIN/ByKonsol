@@ -304,7 +304,7 @@ export default function NewShipmentForm({ counterparties }: { counterparties: { 
         style={{
           background: 'var(--byk-surface)',
           border: '1px solid var(--byk-border)',
-          borderLeft: `3px solid ${color}`,
+          borderInlineStart: `3px solid ${color}`,
           borderRadius: 10,
           padding: '24px',
           display: 'flex',

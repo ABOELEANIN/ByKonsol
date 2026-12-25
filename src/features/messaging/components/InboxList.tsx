@@ -105,13 +105,13 @@ function ThreadRow({ m, t }: { m: InboxM; t: Thread }) {
       style={{
         display: 'block',
         width: '100%',
-        textAlign: 'left',
+        textAlign: 'start',
         padding: '11px 14px',
         cursor: 'grab',
         background: m.open?.id === t.id ? 'rgba(56,189,248,0.08)' : back,
         border: 0,
         borderBottom: `1px solid ${C.border}`,
-        borderLeft: `3px solid ${waits ? C.amber : 'transparent'}`,
+        borderInlineStart: `3px solid ${waits ? C.amber : 'transparent'}`,
         color: C.text,
       }}
     >

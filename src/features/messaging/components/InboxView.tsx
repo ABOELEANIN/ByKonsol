@@ -151,7 +151,7 @@ export default function InboxView({ m }: { m: InboxM }) {
               onChange={e => setQ(e.target.value)}
               placeholder="Search subject or sender"
               style={{
-                marginLeft: 'auto',
+                marginInlineStart: 'auto',
                 minWidth: 220,
                 background: 'transparent',
                 border: `1px solid ${C.border}`,

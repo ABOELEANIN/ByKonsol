@@ -98,7 +98,10 @@ function LineRows({ m, l, open }: { m: Quantities; l: ProgressLine; open: boolea
       </tr>
       {more && (
         <tr>
-          <td colSpan={HEADS.length} style={{ padding: '0 12px 10px 24px', fontSize: 12, color: C.sec }}>
+          <td
+            colSpan={HEADS.length}
+            style={{ paddingBlock: '0 10px', paddingInline: '24px 12px', fontSize: 12, color: C.sec }}
+          >
             {why && <Hint>{why}</Hint>}
             <Confirmed m={m} l={l} />
             {l.shipments.map(s => (

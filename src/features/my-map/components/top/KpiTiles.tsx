@@ -34,7 +34,7 @@ export function KpiTiles({ m }: { m: MyMap }) {
 }
 
 /** On a phone two rows of four small tiles, so that the map is seen below them */
-const PHONE = { box: { padding: '6px 6px 6px 9px' }, count: 18, name: 10.5 }
+const PHONE = { box: { paddingBlock: '6px', paddingInline: '9px 6px' }, count: 18, name: 10.5 }
 const WIDE = { box: { flex: '1 1 0', padding: '8px 12px' }, count: 22, name: 11 }
 
 function Kpi({ kpi: [k, label, c], m }: { kpi: (typeof KPIS)[number]; m: MyMap }) {

@@ -18,7 +18,7 @@ const rgbaOf = (hex: string, a = 0.08) => {
 /** Room around a page: only its picture when the menu is narrow, further in when it is in a group */
 const placeOf = (open: boolean, inner: boolean): React.CSSProperties => {
   if (!open) return { padding: '9px 0', justifyContent: 'center' }
-  return { padding: inner ? '7px 16px 7px 38px' : '9px 16px', justifyContent: 'flex-start' }
+  return { paddingBlock: inner ? 7 : 9, paddingInline: inner ? '38px 16px' : 16, justifyContent: 'flex-start' }
 }
 
 /** One page of the menu. `parent` is the colour of the group it is in. */
@@ -41,7 +41,7 @@ function MenuLink({ item, m, parent }: { item: NavLink; m: SideMenu; parent: str
         textDecoration: 'none',
         color: active ? color : 'var(--byk-sub)',
         background: active ? rgbaOf(color) : 'transparent',
-        borderLeft: active ? `2px solid ${color}` : '2px solid transparent',
+        borderInlineStart: active ? `2px solid ${color}` : '2px solid transparent',
         fontFamily: "'Poppins',sans-serif",
         fontWeight: 600,
         fontSize: 13,
@@ -68,7 +68,9 @@ function GroupHead({ n, inner, isOpen, hasActive, toggle }: HeadProps) {
   const t = useT()
   const closing = isOpen ? t('Collapse') : t('Expand')
   const icon = GROUP_ICONS[n.key]
-  const size = inner ? { font: 11, icon: 24, box: 12 } : { font: 12, icon: 26, box: 14 }
+  const size = inner
+    ? { font: 11, icon: 24, box: 12, room: { paddingBlock: 6, paddingInline: '38px 16px' } }
+    : { font: 12, icon: 26, box: 14, room: { paddingBlock: 8, paddingInline: 16 } }
   return (
     <button
       type="button"
@@ -80,7 +82,7 @@ function GroupHead({ n, inner, isOpen, hasActive, toggle }: HeadProps) {
         display: 'flex',
         alignItems: 'center',
         gap: 10,
-        padding: inner ? '6px 16px 6px 38px' : '8px 16px',
+        ...size.room,
         background: 'transparent',
         border: 'none',
         cursor: hasActive ? 'default' : 'pointer',
@@ -102,11 +104,18 @@ function GroupHead({ n, inner, isOpen, hasActive, toggle }: HeadProps) {
 }
 type NodeProps = { depth: number; m: SideMenu }
 const Pages = ({ n, depth, m }: NodeProps & { n: Group }) => (
-  <div style={{ position: 'relative', marginLeft: m.open && depth ? 14 : 0 }}>
+  <div style={{ position: 'relative', marginInlineStart: m.open && depth ? 14 : 0 }}>
     {m.open && (
       <div
         aria-hidden="true"
-        style={{ position: 'absolute', left: 22, top: 2, bottom: 6, width: 1, background: 'var(--byk-border)' }}
+        style={{
+          position: 'absolute',
+          insetInlineStart: 22,
+          top: 2,
+          bottom: 6,
+          width: 1,
+          background: 'var(--byk-border)',
+        }}
       />
     )}
     {n.children.map(c => (

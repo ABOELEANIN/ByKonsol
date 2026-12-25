@@ -80,8 +80,8 @@ const Rule = ({ c, byAi, change }: RuleProps) => (
       gridTemplateColumns: '130px 1fr 150px',
       gap: 10,
       alignItems: 'start',
-      borderLeft: `3px solid ${RES[c.result]}`,
-      paddingLeft: 10,
+      borderInlineStart: `3px solid ${RES[c.result]}`,
+      paddingInlineStart: 10,
     }}
   >
     <span style={{ fontSize: 12, color: C.faint }}>{c.category}</span>
@@ -90,7 +90,7 @@ const Rule = ({ c, byAi, change }: RuleProps) => (
       <Note c={c} byAi={byAi} change={change} />
     </div>
     {byAi ? (
-      <span style={{ fontSize: 12, color: RES[c.result], textAlign: 'right' }}>{c.result || 'NOT CHECKED'}</span>
+      <span style={{ fontSize: 12, color: RES[c.result], textAlign: 'end' }}>{c.result || 'NOT CHECKED'}</span>
     ) : (
       <Judged c={c} change={change} />
     )}

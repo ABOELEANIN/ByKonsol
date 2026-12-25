@@ -227,7 +227,7 @@ export function GiveLinks({
               </Badge>
               <Link href={x.url}>{x.url.length > 70 ? x.url.slice(0, 70) + '…' : x.url}</Link>
               {x.result && <span style={{ color: C.text }}>{x.result}</span>}
-              <span style={{ marginLeft: 'auto', color: C.faint }}>{day(x.uploaded_at)}</span>
+              <span style={{ marginInlineStart: 'auto', color: C.faint }}>{day(x.uploaded_at)}</span>
             </div>
           ))}
         </div>

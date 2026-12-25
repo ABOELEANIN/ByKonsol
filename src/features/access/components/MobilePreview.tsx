@@ -136,7 +136,7 @@ function OpenButton({ setSt }: Model) {
       aria-label="Mobile view"
       style={{
         position: 'fixed',
-        right: 16,
+        insetInlineEnd: 16,
         bottom: 16,
         zIndex: 9990,
         width: 40,
@@ -213,7 +213,7 @@ function Bar({ m }: { m: Model }) {
           }
         }}
       >
-        ← <span>BACK</span>
+        <span className="byk-flip">←</span> <span>BACK</span>
       </button>
       <button
         type="button"
@@ -231,7 +231,7 @@ function Bar({ m }: { m: Model }) {
       </span>
       <button
         type="button"
-        style={{ ...btn(), marginLeft: 'auto', borderColor: '#EF4444', color: '#FCA5A5' }}
+        style={{ ...btn(), marginInlineStart: 'auto', borderColor: '#EF4444', color: '#FCA5A5' }}
         onClick={() => setSt(s => ({ ...s, on: false }))}
       >
         ✕ <span>EXIT MOBILE VIEW</span>

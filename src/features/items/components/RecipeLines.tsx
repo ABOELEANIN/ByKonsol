@@ -35,6 +35,7 @@ function LineComponent({ m, l, i }: LineProps) {
         <span style={{ fontFamily: mono, color: C.text }}>{l.component_code}</span>
       )}
       <div
+        dir="auto"
         style={{
           fontFamily: exo,
           fontSize: 11,

@@ -24,7 +24,7 @@ export function PickList<T>({ keys, list, keyOf, pick, render, style, lineStyle 
         position: 'absolute',
         zIndex: 30,
         top: '100%',
-        left: 0,
+        insetInlineStart: 0,
         maxHeight: 260,
         overflowY: 'auto',
         border: `1px solid ${C.border}`,

@@ -11,13 +11,13 @@ function CandidateRow({ c, on, onPick }: { c: Candidate; on: boolean; onPick: ()
       aria-pressed={on}
       onClick={onPick}
       style={{
-        textAlign: 'left',
+        textAlign: 'start',
         padding: '10px 12px',
         cursor: 'pointer',
         border: 'none',
         borderBottom: `1px solid ${C.border}`,
         background: on ? 'rgba(99,102,241,0.10)' : 'transparent',
-        borderLeft: `2px solid ${on ? C.indigo : 'transparent'}`,
+        borderInlineStart: `2px solid ${on ? C.indigo : 'transparent'}`,
       }}
     >
       <div style={{ fontFamily: exo, fontWeight: 600, fontSize: 14, color: on ? C.text : C.sec }}>{c.name}</div>

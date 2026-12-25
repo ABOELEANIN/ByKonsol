@@ -46,6 +46,7 @@ function RecipesTable({ recipes, onOpen }: { recipes: Any[]; onOpen: (id: number
           >
             <Td style={{ fontFamily: mono, color: C.text, whiteSpace: 'nowrap' }}>{r.item_code}</Td>
             <Td
+              dir="auto"
               style={{
                 fontFamily: exo,
                 color: C.sec,
@@ -210,7 +211,7 @@ function Recipes({ s: { q, setQ, loading, list, failed, load, setOpen, w, ways }
             placeholder="Search made goods or component…"
             style={{ width: 320 }}
           />
-          <span style={{ ...lab, marginLeft: 'auto' }}>
+          <span style={{ ...lab, marginInlineStart: 'auto' }}>
             {loading ? 'LOADING…' : `${(list.recipes || []).length}`} <span>BILLS OF MATERIAL</span>
           </span>
         </div>

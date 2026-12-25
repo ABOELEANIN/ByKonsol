@@ -12,7 +12,7 @@ export const selectStyle: CSSProperties = {
 }
 export const th: CSSProperties = {
   padding: '8px 14px',
-  textAlign: 'left',
+  textAlign: 'start',
   fontFamily: mono,
   fontSize: 11,
   color: C.faint,

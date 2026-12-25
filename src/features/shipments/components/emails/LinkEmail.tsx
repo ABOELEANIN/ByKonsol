@@ -46,7 +46,7 @@ export function LinkEmail({ m, onClose }: { m: ShipmentEmailsState; onClose: () 
           disabled={m.busy === f.id}
           onClick={() => pick(f)}
           style={{
-            textAlign: 'left',
+            textAlign: 'start',
             background: 'transparent',
             border: `1px solid ${C.border}`,
             borderRadius: 6,

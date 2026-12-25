@@ -37,7 +37,8 @@ export function Brand({ m }: { m: SideMenu }) {
   return (
     <div
       style={{
-        padding: open ? '20px 12px 20px 16px' : '20px 0',
+        paddingBlock: 20,
+        paddingInline: open ? '16px 12px' : 0,
         borderBottom: '1px solid var(--byk-border)',
         display: 'flex',
         alignItems: 'center',
@@ -84,7 +85,7 @@ export function Brand({ m }: { m: SideMenu }) {
           onClick={m.closeMenu}
           aria-label="Close menu"
           style={{
-            marginLeft: 'auto',
+            marginInlineStart: 'auto',
             width: 44,
             height: 44,
             background: 'transparent',

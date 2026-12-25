@@ -49,7 +49,6 @@ export default function CacheSize() {
           borderRadius: 3,
           background: '#334155',
           overflow: 'hidden',
-          direction: 'ltr',
           marginTop: 3,
         }}
       >
@@ -57,8 +56,10 @@ export default function CacheSize() {
           style={{ width: Math.max(pct, 2) + '%', height: '100%', background: '#22C55E', transition: 'width .2s' }}
         />
       </div>
-      <div style={{ fontSize: 10, fontWeight: 600, color: 'var(--byk-text)', marginTop: 2, direction: 'ltr' }}>
-        {size(used)} / {size(room)} · {pct}%
+      <div style={{ fontSize: 10, fontWeight: 600, color: 'var(--byk-text)', marginTop: 2 }}>
+        <bdi dir="ltr">
+          {size(used)} / {size(room)} · {pct}%
+        </bdi>
       </div>
     </div>
   )

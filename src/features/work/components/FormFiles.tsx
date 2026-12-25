@@ -40,7 +40,7 @@ export function FileList({ files, onRemove }: { files: FileRef[]; onRemove?: (i:
               cursor: 'pointer',
               fontFamily: exo,
               fontSize: 13,
-              textAlign: 'left',
+              textAlign: 'start',
             }}
           >
             ⎘ {x.name}

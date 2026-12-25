@@ -102,7 +102,7 @@ export default function StepEditForm({ m, phaseId, step }: Props) {
             {label}
           </label>
         ))}
-        <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
+        <div style={{ marginInlineStart: 'auto', display: 'flex', gap: 8 }}>
           <button
             style={btnPrimary}
             onClick={() => saveStep(phaseId, step.id)}

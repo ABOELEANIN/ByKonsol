@@ -380,7 +380,7 @@ export function Th({ children, sort }: { children?: ReactNode; sort?: 'ascending
       aria-sort={sort}
       style={{
         padding: '9px 14px',
-        textAlign: 'left',
+        textAlign: 'start',
         fontFamily: mono,
         fontSize: 11,
         color: C.faint,
@@ -394,9 +394,10 @@ export function Th({ children, sort }: { children?: ReactNode; sort?: 'ascending
     </th>
   )
 }
-export function Td({ children, style }: { children?: ReactNode; style?: CSSProperties }) {
+export function Td({ children, style, dir }: { children?: ReactNode; style?: CSSProperties; dir?: 'auto' }) {
   return (
     <td
+      dir={dir}
       style={{
         padding: '10px 14px',
         fontFamily: exo,
@@ -464,7 +465,7 @@ export function Drawer({
         style={{
           width: '80vw',
           background: C.surface,
-          borderLeft: `1px solid ${C.border}`,
+          borderInlineStart: `1px solid ${C.border}`,
           display: 'flex',
           flexDirection: 'column',
         }}
@@ -518,7 +519,7 @@ export function useToast() {
       style={{
         position: 'fixed',
         bottom: 24,
-        right: 24,
+        insetInlineEnd: 24,
         zIndex: 100,
         maxWidth: 460,
         pointerEvents: 'none', // it lies over the buttons of a window: a click goes to the button
@@ -603,12 +604,12 @@ export function Switch({
           style={{
             position: 'absolute',
             top: 3,
-            left: on ? 21 : 3,
+            insetInlineStart: on ? 21 : 3,
             width: 16,
             height: 16,
             borderRadius: 8,
             background: '#fff',
-            transition: 'left .15s',
+            transition: 'inset-inline-start .15s',
           }}
         />
       </span>

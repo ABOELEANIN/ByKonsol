@@ -126,7 +126,9 @@ function Steps({ provider, ready, app: { id, setId, secret, setSecret, save, bus
   const redirect = typeof window === 'undefined' ? '' : `${window.location.origin}/api/email/oauth/${provider}/callback`
   return (
     <>
-      <ol style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 6, lineHeight: 1.5 }}>
+      <ol
+        style={{ margin: 0, paddingInlineStart: 18, display: 'flex', flexDirection: 'column', gap: 6, lineHeight: 1.5 }}
+      >
         {t.steps.map((x, i) => (
           <li key={i}>{x}</li>
         ))}

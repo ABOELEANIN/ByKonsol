@@ -41,12 +41,12 @@ function StepRow({
       }}
     >
       <div>
-        <span style={{ fontFamily: mono, fontSize: 12, color: C.faint, marginRight: 8 }}>
+        <span style={{ fontFamily: mono, fontSize: 12, color: C.faint, marginInlineEnd: 8 }}>
           {phase}.{s.position}
         </span>
         <span style={{ fontFamily: exo, fontSize: 14, color: C.text }}>{s.name}</span>
         {s.is_external && (
-          <span style={{ marginLeft: 8 }}>
+          <span style={{ marginInlineStart: 8 }}>
             <Badge color={C.orange}>EXTERNAL</Badge>
           </span>
         )}
@@ -70,7 +70,8 @@ function StepRow({
                   color: internal ? C.green : C.orange,
                   border: `1px solid ${internal ? C.green : C.orange}44`,
                   borderRadius: 4,
-                  padding: '2px 4px 2px 8px',
+                  paddingBlock: '2px',
+                  paddingInline: '8px 4px',
                 }}
               >
                 {assignmentLabel(a, d, owner, r.companyNames, r.functionNames)}

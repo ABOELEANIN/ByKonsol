@@ -321,7 +321,7 @@ export function Section({
       >
         <span style={{ fontFamily: mono, fontSize: 12, color: C.text, letterSpacing: '0.05em' }}>{title}</span>
         {sub && <span style={lab}>{sub}</span>}
-        <span style={{ marginLeft: 'auto', display: 'flex', gap: 8, alignItems: 'center' }}>{right}</span>
+        <span style={{ marginInlineStart: 'auto', display: 'flex', gap: 8, alignItems: 'center' }}>{right}</span>
       </div>
       <div style={{ padding: 16 }}>{children}</div>
     </Panel>
@@ -424,7 +424,7 @@ export function Search({
             position: 'absolute',
             zIndex: 40,
             top: '100%',
-            left: 0,
+            insetInlineStart: 0,
             minWidth: 380,
             maxHeight: 280,
             overflow: 'auto',

@@ -1,4 +1,5 @@
 'use client'
+import { forward } from '@/shared/lib/direction'
 import { ReactNode, useRef, useState } from 'react'
 import { C, mono } from '@/shared/ui/kit'
 
@@ -46,8 +47,8 @@ const overlap = (a: Lay, b: Lay) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < 
 const handleStyle = (accent: string, active: boolean, moving: boolean): React.CSSProperties => ({
   position: 'absolute',
   top: -14,
-  left: 0,
-  right: 0,
+  insetInlineStart: 0,
+  insetInlineEnd: 0,
   height: 14,
   cursor: moving ? 'grabbing' : 'grab',
   touchAction: 'none',
@@ -157,16 +158,16 @@ function Cell({ it, l, mode, editable, accent, begin, onKey }: CellProps) {
           onPointerDown={e => begin(e, it.id, 'size')}
           style={{
             position: 'absolute',
-            right: -6,
+            insetInlineEnd: -6,
             bottom: -6,
             width: 14,
             height: 14,
             cursor: 'nwse-resize',
             touchAction: 'none',
             zIndex: 2,
-            borderRight: `2px solid ${accent}`,
+            borderInlineEnd: `2px solid ${accent}`,
             borderBottom: `2px solid ${accent}`,
-            borderRadius: '0 0 3px 0',
+            borderEndEndRadius: 3,
           }}
         />
       )}
@@ -203,7 +204,7 @@ export function FormGrid({
   }
   function moveTo(e: React.PointerEvent) {
     if (!drag || !onChange) return
-    const dc = Math.round((e.clientX - drag.sx) / (drag.colW + GAP))
+    const dc = Math.round((forward() * (e.clientX - drag.sx)) / (drag.colW + GAP))
     const dr = Math.round((e.clientY - drag.sy) / (ROW + RGAP))
     const s = drag.start
     const next =
@@ -217,8 +218,8 @@ export function FormGrid({
   function key(e: React.KeyboardEvent, id: string) {
     if (!editable || !onChange) return
     const d: Record<string, [number, number]> = {
-      ArrowLeft: [-1, 0],
-      ArrowRight: [1, 0],
+      ArrowLeft: [-forward(), 0],
+      ArrowRight: [forward(), 0],
       ArrowUp: [0, -1],
       ArrowDown: [0, 1],
     }
@@ -249,7 +250,9 @@ export function FormGrid({
         paddingTop: editable ? 14 : 0,
         minHeight: editable ? rows * (ROW + RGAP) + ROW * 2 : undefined,
         userSelect: drag ? 'none' : undefined,
-        backgroundImage: editable ? `linear-gradient(to right, ${accent}0d 1px, transparent 1px)` : undefined,
+        backgroundImage: editable
+          ? `linear-gradient(calc(90deg * var(--byk-flip, 1)), ${accent}0d 1px, transparent 1px)`
+          : undefined,
         backgroundSize: editable ? `calc((100% + ${GAP}px) / ${COLS}) 100%` : undefined,
       }}
     >

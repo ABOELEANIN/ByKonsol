@@ -1,4 +1,5 @@
 // My MAP: the panel beside the close-up of one carrier or place.
+import { FromTo } from '@/shared/ui/FromTo'
 import { useEffect, useRef } from 'react'
 import type { Ship, Carrier } from '../lib/mapLib'
 import { DIR_LABEL, KIND_LABEL, KIND_COLOR, font, mono, fmtDate, fmtNum } from '../lib/mapLib'
@@ -21,7 +22,7 @@ function CarrierLine({ c }: { c: Carrier }) {
   return (
     <div style={{ fontSize: 12, color: 'var(--byk-sub)', marginTop: 3, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
       <span translate="no" style={{ color: 'var(--byk-text)' }}>
-        {c.from || c.from_code} → {c.to || c.to_code}
+        <FromTo from={c.from || c.from_code} to={c.to || c.to_code} />
       </span>
       <span style={{ color: moving ? '#22C55E' : 'var(--byk-sub)', fontWeight: 600 }}>
         {movingWord(c.kind, moving)}

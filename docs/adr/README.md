@@ -23,5 +23,6 @@ supersedes it.
 | [0015](0015-modular-monolith.md)             | One application made of modules (modular monolith)     | Accepted |
 | [0016](0016-database-changes-by-workflow.md) | A workflow applies merged database changes             | Accepted |
 | [0017](0017-sql-without-confirmation.md)     | Threads run SQL through a script with its own key      | Accepted |
+| [0018](0018-reading-direction.md)            | Styles say start and end, not left and right           | Accepted |
 
 Template: copy [`template.md`](template.md).

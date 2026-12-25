@@ -520,7 +520,7 @@ export function GalleryDrawer({
             aria-pressed={pick === x.id}
             onClick={() => setPick(x.id)}
             style={{
-              textAlign: 'left',
+              textAlign: 'start',
               cursor: 'pointer',
               padding: '10px 12px',
               borderRadius: 8,

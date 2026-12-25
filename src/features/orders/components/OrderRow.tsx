@@ -77,7 +77,7 @@ function QuantitiesButton({ m, o }: RowProps) {
 function OrderButtons({ m, o }: RowProps) {
   const { editable, entryMode, busy, lock, startEdit, cancelOrder } = m
   return (
-    <td style={{ ...td, textAlign: 'right', whiteSpace: 'nowrap' }} onClick={e => e.stopPropagation()}>
+    <td style={{ ...td, textAlign: 'end', whiteSpace: 'nowrap' }} onClick={e => e.stopPropagation()}>
       <QuantitiesButton m={m} o={o} />
       {editable && entryMode.manual && o.status !== 'cancelled' && (
         <Btn small variant="ghost" color={C.blue} disabled={busy || lock.others.has(o.id)} onClick={() => startEdit(o)}>
@@ -125,7 +125,7 @@ function Lines({ lines }: { lines: Line[] }) {
           <tr key={l.line_no}>
             <td style={{ ...td, ...num }}>{l.line_no}</td>
             <td style={{ ...td, fontFamily: mono, fontSize: 13 }}>{l.item_code}</td>
-            <td style={{ ...td, direction: 'rtl', textAlign: 'right' }} lang="ar">
+            <td style={{ ...td, direction: 'rtl', textAlign: 'start' }} lang="ar">
               {l.description_ar}
             </td>
             <td style={td}>{l.description_en}</td>
@@ -186,7 +186,8 @@ function OrderDetail({ m, o }: RowProps) {
       <td
         colSpan={company ? 9 : 10}
         style={{
-          padding: '4px 12px 14px 30px',
+          paddingBlock: '4px 14px',
+          paddingInline: '30px 12px',
           borderBottom: '1px solid var(--byk-border)',
           background: 'rgba(56,189,248,0.03)',
         }}

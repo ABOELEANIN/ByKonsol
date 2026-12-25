@@ -110,6 +110,7 @@ export function ItemPick({
             {' '}
             <span style={{ fontFamily: mono, color: C.text, fontSize: 12 }}>{h.item_code}</span>
             <span
+              dir="auto"
               style={{
                 fontFamily: exo,
                 color: C.sec,

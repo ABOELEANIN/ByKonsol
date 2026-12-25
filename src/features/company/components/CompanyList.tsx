@@ -23,12 +23,12 @@ function CompanyRow({ m, c }: { m: Companies; c: Company }) {
       style={{
         display: 'block',
         width: '100%',
-        textAlign: 'left',
+        textAlign: 'start',
         padding: '12px 14px',
         cursor: 'pointer',
         background: active ? 'rgba(99,102,241,0.08)' : 'transparent',
         border: 'none',
-        borderLeft: `2px solid ${active ? C.indigo : 'transparent'}`,
+        borderInlineStart: `2px solid ${active ? C.indigo : 'transparent'}`,
         borderBottom: `1px solid ${C.border}`,
       }}
     >

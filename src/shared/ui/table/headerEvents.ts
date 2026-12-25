@@ -1,4 +1,5 @@
 // Moving and resizing columns by the header cells of a table that React renders. Only listens and tags; adds no element.
+import { forward, isRtl } from '@/shared/lib/direction'
 import { DEFAULT_W, MIN_W, droppedAt, type Meta, type Pref } from '@/shared/lib/tableLayout'
 
 export type Kit = {
@@ -40,7 +41,8 @@ function columnOf(th: HTMLTableCellElement, kit: Kit) {
 function resizable(th: HTMLTableCellElement, kit: Kit) {
   const nearEdge = (x: number) => {
     const r = th.getBoundingClientRect()
-    return r.right - x <= EDGE && r.right - x >= -2
+    const past = isRtl() ? x - r.left : r.right - x
+    return past <= EDGE && past >= -2
   }
   th.addEventListener('pointermove', e => {
     if (nearEdge(e.clientX)) th.setAttribute('data-tk-edge', '')
@@ -61,7 +63,7 @@ function resizable(th: HTMLTableCellElement, kit: Kit) {
     document.body.style.cursor = 'col-resize'
     document.body.style.userSelect = 'none'
     const move = (ev: PointerEvent) => {
-      const w = Math.max(MIN_W, Math.round(startW + ev.clientX - startX))
+      const w = Math.max(MIN_W, Math.round(startW + forward() * (ev.clientX - startX)))
       kit.update(h, p => ({ ...p, widths: { ...(p.widths || {}), [col.label]: w } }))
     }
     const stopClick = (ev: MouseEvent) => {
@@ -113,7 +115,7 @@ function movable(th: HTMLTableCellElement, kit: Kit) {
   })
   th.addEventListener('dragleave', () => th.removeAttribute('data-tk-drop'))
   th.addEventListener('drop', e => {
-    const side = th.getAttribute('data-tk-drop')
+    const side = th.getAttribute('data-tk-drop') === (isRtl() ? 'l' : 'r') ? 'r' : 'l'
     th.removeAttribute('data-tk-drop')
     const from = draggedColumn(e)
     if (!from) return

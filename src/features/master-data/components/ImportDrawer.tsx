@@ -90,7 +90,7 @@ function PlanList({ plans, setPlans, busy, perCo }: PlanListProps) {
             <span style={{ fontFamily: mono, fontSize: 11, color: C.faint }}>
               {p.grp.toUpperCase()} · {p.kind.toUpperCase()}
             </span>
-            <span style={{ fontFamily: mono, fontSize: 12, color: C.sec, width: 64, textAlign: 'right' }}>
+            <span style={{ fontFamily: mono, fontSize: 12, color: C.sec, width: 64, textAlign: 'end' }}>
               {p.rows.length.toLocaleString()}
             </span>
           </label>

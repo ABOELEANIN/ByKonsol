@@ -1,6 +1,7 @@
 'use client'
 // Order line item picker: links a PO/SO line to the company's item master, and creates a missing item in place.
 // rpc fn_order_item_search / fn_order_item_create / fn_item_meta. Added 2026-12-15 (thread "Link PO and SO lines to items").
+import { isRtl } from '@/shared/lib/direction'
 import { useRef, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { C, mono } from '@/shared/ui/kit'
@@ -91,7 +92,9 @@ export default function ItemCell({
   }
   const place = () => {
     const r = inRef.current?.getBoundingClientRect()
-    if (r) setBox({ left: r.left, top: r.bottom + 2, width: Math.max(r.width, 360) })
+    if (!r) return
+    const width = Math.max(r.width, 360)
+    setBox({ left: isRtl() ? Math.max(r.right - width, 0) : r.left, top: r.bottom + 2, width })
   }
   const pick = (h: Hit) => {
     onPatch(fromItem(h, uoms))

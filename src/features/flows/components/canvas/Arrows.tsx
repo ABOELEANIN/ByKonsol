@@ -28,6 +28,7 @@ export function ArrowLines({ m }: { m: FlowB }) {
     <svg
       style={{
         position: 'absolute',
+        // eslint-disable-next-line local/start-and-end -- part of the drawing, the same in every language
         left: -5000,
         top: -5000,
         width: 10000,

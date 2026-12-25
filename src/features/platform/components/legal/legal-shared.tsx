@@ -208,7 +208,7 @@ export function Stat({
   color?: string
 }) {
   return (
-    <div style={{ padding: '14px 16px', borderRight: `1px solid ${C.border}`, minWidth: 130, flex: '1 1 130px' }}>
+    <div style={{ padding: '14px 16px', borderInlineEnd: `1px solid ${C.border}`, minWidth: 130, flex: '1 1 130px' }}>
       <div style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>{label}</div>
       <div style={{ fontFamily: orb, fontSize: 20, color, marginTop: 6 }}>{value}</div>
       {note && <div style={{ fontFamily: exo, fontSize: 12, color: C.faint, marginTop: 4 }}>{note}</div>}

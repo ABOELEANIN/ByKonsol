@@ -13,7 +13,7 @@ export const selStyle = {
   fontFamily: exo,
   fontSize: 12,
 }
-export const numTd = { fontFamily: mono, fontSize: 12, textAlign: 'right' as const }
+export const numTd = { fontFamily: mono, fontSize: 12, textAlign: 'end' as const }
 
 /** A text field inside a table of lines */
 export const textCell = (v: Num | undefined, on: (s: string) => void, w = 110, ph = '', font = exo) => (

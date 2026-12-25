@@ -124,7 +124,7 @@ function Window({ name, close, children }: { name: string; close: () => void; ch
         style={{
           width: '80vw',
           background: C.surface,
-          borderLeft: `1px solid ${C.border}`,
+          borderInlineStart: `1px solid ${C.border}`,
           display: 'flex',
           flexDirection: 'column',
         }}

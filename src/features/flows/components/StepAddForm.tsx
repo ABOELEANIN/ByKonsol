@@ -93,7 +93,7 @@ export default function StepAddForm({ m, phaseId }: { m: TplEditor; phaseId: str
           />
           EXTERNAL
         </label>
-        <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
+        <div style={{ marginInlineStart: 'auto', display: 'flex', gap: 8 }}>
           <button style={btnPrimary} onClick={() => addStep(phaseId)} disabled={saving || !newStep.name.trim()}>
             ADD STEP
           </button>

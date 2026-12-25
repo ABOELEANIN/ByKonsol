@@ -23,7 +23,7 @@ export function SelectionBar({ m }: { m: FlowB }) {
         boxShadow: '0 6px 16px rgba(0,0,0,0.25)',
       }}
     >
-      <span style={{ fontFamily: mono, fontSize: 12, color: C.text, marginRight: 4 }}>{sel.size} SELECTED</span>
+      <span style={{ fontFamily: mono, fontSize: 12, color: C.text, marginInlineEnd: 4 }}>{sel.size} SELECTED</span>
       <ToolButton label="COPY" onClick={copySel} />
       <ToolButton label="DUPLICATE" onClick={duplicate} disabled={ro} />
       <ToolButton

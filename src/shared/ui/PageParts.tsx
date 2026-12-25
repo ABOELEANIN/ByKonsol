@@ -63,7 +63,7 @@ export const ListCard = ({ head, none, empty, children }: ListProps) => (
         <thead>
           <tr style={{ borderBottom: '1px solid var(--byk-border)', background: 'var(--byk-bg)' }}>
             {head.map(h => (
-              <th key={h} style={{ ...small, padding: '10px 14px', textAlign: 'left', fontWeight: 400 }}>
+              <th key={h} style={{ ...small, padding: '10px 14px', textAlign: 'start', fontWeight: 400 }}>
                 {h}
               </th>
             ))}

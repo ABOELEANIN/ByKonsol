@@ -32,7 +32,7 @@ type Order = {
 type Records = { shipments: Shipment[]; orders: Order[] }
 
 const NONE: Records = { shipments: [], orders: [] }
-const th: CSSProperties = { ...lab, textAlign: 'left', padding: '8px 10px', borderBottom: `1px solid ${C.border}` }
+const th: CSSProperties = { ...lab, textAlign: 'start', padding: '8px 10px', borderBottom: `1px solid ${C.border}` }
 const td: CSSProperties = {
   fontFamily: exo,
   fontSize: 13,

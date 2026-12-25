@@ -76,11 +76,22 @@ function OpenFolder({ m, f }: FolderProps) {
           opacity: dragging && dragging !== ownerKey(f) ? 0.4 : 1,
         }}
       >
-        <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        <span
+          dir="auto"
+          style={{
+            flex: 1,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
+        >
           <Sign name="folder" /> {f.name}
         </span>
       </button>
-      <span className="byk-folder-actions" style={{ position: 'absolute', right: 4, top: 5, display: 'flex', gap: 2 }}>
+      <span
+        className="byk-folder-actions"
+        style={{ position: 'absolute', insetInlineEnd: 4, top: 5, display: 'flex', gap: 2 }}
+      >
         <button
           title="Rename"
           aria-label="Rename"

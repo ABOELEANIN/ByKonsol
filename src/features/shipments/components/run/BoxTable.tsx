@@ -116,7 +116,7 @@ function BoxRow({ f, view, slowest, busy, act }: Doing & { f: RunBox; view: RunV
         {f.status === 'SKIPPED' ? '—' : dur(f.entered_at, f.done_at)}
         {isSlow ? ' · SLOWEST' : ''}
       </td>
-      <td style={{ padding: '8px 12px', whiteSpace: 'nowrap', textAlign: 'right' }}>
+      <td style={{ padding: '8px 12px', whiteSpace: 'nowrap', textAlign: 'end' }}>
         <BoxButtons f={f} kind={n?.kind} name={name} st={view.run.flow_status || ''} busy={busy} act={act} />
       </td>
     </tr>
@@ -134,7 +134,7 @@ export function BoxTable({ view, busy, act }: Doing & { view: RunView }) {
             <th
               key={h}
               style={{
-                textAlign: 'left',
+                textAlign: 'start',
                 padding: '8px 12px',
                 fontFamily: mono,
                 fontSize: 12,

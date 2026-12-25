@@ -43,7 +43,7 @@ export function TypesTable({ meta, onOpen }: { meta: Meta; onOpen: (t: Any) => v
                 <Td>
                   <Badge color={KIND_COLOR[t.kind] || C.muted}>{t.kind}</Badge>
                 </Td>
-                <Td style={{ fontFamily: mono, textAlign: 'right' }}>{fmt(t.items)}</Td>
+                <Td style={{ fontFamily: mono, textAlign: 'end' }}>{fmt(t.items)}</Td>
                 <Td style={{ fontFamily: mono }}>{t.is_stocked ? 'Yes' : 'No'}</Td>
               </tr>
             ))}
