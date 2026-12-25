@@ -8378,5 +8378,6 @@
   "Only for goods made of two or more basic textile materials": "Yalnızca iki veya daha fazla temel tekstil maddesinden yapılan eşya için",
   "Only a portal admin can change the rules of the agreements": "Anlaşma kurallarını yalnızca portal yöneticisi değiştirebilir",
   "The HS code has digits only": "GTİP yalnızca rakamlardan oluşur",
-  "Enter where the rule was read": "Kuralın nerede okunduğunu girin"
+  "Enter where the rule was read": "Kuralın nerede okunduğunu girin",
+  "goods/service {a} not found": "{a} malı/hizmeti bulunamadı"
 }

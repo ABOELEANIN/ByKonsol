@@ -8378,5 +8378,6 @@
   "Only for goods made of two or more basic textile materials": "Seulement pour les produits faits d'au moins deux matières textiles de base",
   "Only a portal admin can change the rules of the agreements": "Seul un administrateur du portail peut modifier les règles des accords",
   "The HS code has digits only": "Le code SH ne comporte que des chiffres",
-  "Enter where the rule was read": "Indiquez où la règle a été lue"
+  "Enter where the rule was read": "Indiquez où la règle a été lue",
+  "goods/service {a} not found": "Bien/service {a} introuvable"
 }

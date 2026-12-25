@@ -8378,5 +8378,6 @@
   "Only for goods made of two or more basic textile materials": "فقط للسلع المصنوعة من مادتين نسيجيتين أساسيتين أو أكثر",
   "Only a portal admin can change the rules of the agreements": "لا يمكن تغيير قواعد الاتفاقيات إلا لمسؤول البوابة",
   "The HS code has digits only": "يتكون رمز النظام المنسق من أرقام فقط",
-  "Enter where the rule was read": "أدخل مصدر قراءة القاعدة"
+  "Enter where the rule was read": "أدخل مصدر قراءة القاعدة",
+  "goods/service {a} not found": "لم يتم العثور على السلعة/الخدمة {a}"
 }

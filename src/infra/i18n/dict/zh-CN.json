@@ -8378,5 +8378,6 @@
   "Only for goods made of two or more basic textile materials": "仅适用于由两种或以上基本纺织材料制成的货物",
   "Only a portal admin can change the rules of the agreements": "只有门户管理员可以更改协定规则",
   "The HS code has digits only": "HS编码只能是数字",
-  "Enter where the rule was read": "请输入规则的出处"
+  "Enter where the rule was read": "请输入规则的出处",
+  "goods/service {a} not found": "未找到商品/服务 {a}"
 }

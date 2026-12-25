@@ -75,8 +75,8 @@ function addPattern(m: Dict, en: string, text: string): boolean {
   const bucket = !/[{]/.test(firstWord(k)) ? firstWord(k) : !/[{]/.test(lastWord(k)) ? lastWord(k) : ''
   let list = m.patterns.get(bucket)
   if (!list) m.patterns.set(bucket, (list = new Map()))
-  if (list.get(k)?.text === text) return false
-  list.set(k, { re: new RegExp(`^${source}$`, 'u'), holes, text, weight: literal.length })
+  if (list.get(source)?.text === text) return false
+  list.set(source, { re: new RegExp(`^${source}$`, 'u'), holes, text, weight: literal.length })
   return true
 }
 
