@@ -31,7 +31,7 @@ export type AviationRow = {
   raw_payload?: unknown
 }
 
-export type WeatherRow = {
+type WeatherRow = {
   station_icao: string
   report_type: 'METAR' | 'TAF'
   observed_at: string | null
