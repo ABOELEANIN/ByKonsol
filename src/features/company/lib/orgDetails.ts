@@ -28,7 +28,7 @@ interface PartSpec {
   blank: (card: Row) => Row
 }
 
-export const SCHEMES: Option[] = [
+const SCHEMES: Option[] = [
   { value: 'TAX', label: 'Tax ID' },
   { value: 'VAT', label: 'VAT number' },
   { value: 'COMM_REG', label: 'Commercial register' },
@@ -98,7 +98,7 @@ export const PARTS: Record<Part, PartSpec> = {
 }
 
 const text = (v: Value) => (typeof v === 'string' ? v : '')
-export const labelOf = (options: Option[], value: Value) => options.find(o => o.value === value)?.label || text(value)
+const labelOf = (options: Option[], value: Value) => options.find(o => o.value === value)?.label || text(value)
 
 /** The choices of a field */
 export function optionsOf(key: string, d: OrgDetail, lists: OrgLists): Option[] {
