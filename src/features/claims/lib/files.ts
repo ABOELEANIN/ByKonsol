@@ -1,4 +1,5 @@
 // The rows of the files that DOWNLOAD saves, for the bank, the authority or a spreadsheet.
+import { minus } from '@/shared/lib/exact'
 import {
   CLAIM_KINDS,
   EVIDENCE,
@@ -14,15 +15,13 @@ import {
   type Source,
 } from './claims'
 
-const cents = (n: number) => Math.round(n * 100) / 100
-
 /** One row per claim, with its money */
 export const claimsFile = (claims: Claim[]) =>
   claims.map(c => ({
     ...{ CLAIM: c.claim_no, KIND: labelIn(CLAIM_KINDS, c.module), PROGRAMME: c.programme, AUTHORITY: c.authority },
     ...{ 'NUMBER OF THE AUTHORITY': c.authority_ref, STATUS: labelIn(STATUSES, c.status), CURRENCY: c.currency },
-    ...{ CLAIMED: c.claimed, UNDECIDED: cents(undecided(c)), APPROVED: c.approved, REFUSED: c.rejected },
-    ...{ RECEIVED: c.received, 'WRITTEN OFF': c.written_off, 'TO RECEIVE': cents(toReceive(c)) },
+    ...{ CLAIMED: c.claimed, UNDECIDED: undecided(c), APPROVED: c.approved, REFUSED: c.rejected },
+    ...{ RECEIVED: c.received, 'WRITTEN OFF': c.written_off, 'TO RECEIVE': toReceive(c) },
     ...{ SENT: c.submitted_on, 'NEXT DAY': c.due_on, LINES: c.lines.length },
   }))
 
@@ -38,7 +37,7 @@ export const guaranteesFile = (list: Guarantee[]) =>
   list.map(g => ({
     ...{ GUARANTEE: g.guarantee_no, KIND: labelIn(GUARANTEE_KINDS, g.kind), 'GIVEN BY': g.issuer },
     ...{ FOR: labelIn(SCHEMES, g.scheme), CURRENCY: g.currency, AMOUNT: g.amount, 'IN USE': g.used },
-    ...{ FREE: cents(g.amount - g.used), 'FIRST DAY': g.issued_on, 'LAST DAY': g.last_day, NOTE: g.note },
+    ...{ FREE: minus(g.amount, [g.used]), 'FIRST DAY': g.issued_on, 'LAST DAY': g.last_day, NOTE: g.note },
   }))
 
 /** The sources of one module, or the ones that wait for a person */

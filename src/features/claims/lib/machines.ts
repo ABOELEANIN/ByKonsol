@@ -1,4 +1,6 @@
 // Machinery released temporarily as the database gives it, and the windows that record it.
+import { minus } from '@/shared/lib/exact'
+
 type Opt = { value: string; label: string }
 
 export type MachinePayment = {
@@ -76,7 +78,7 @@ export const chargeForm = (machine: Machine, today: string): ChargeForm => ({
 
 /** The charge less what was paid; null while the charge is unknown. Below 0: more was paid than the app works out. */
 export const openCharge = (m: Pick<Machine, 'charge' | 'paid'>) =>
-  m.charge === null ? null : Math.round((Number(m.charge) - Number(m.paid)) * 100) / 100
+  m.charge === null ? null : minus(m.charge, [m.paid])
 
 export const machinesFile = (list: Machine[]) =>
   list.map(m => ({

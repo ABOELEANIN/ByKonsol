@@ -1,4 +1,6 @@
 // A shortage of a lot in a free zone: how much of it a paper covers, and the duty on the rest.
+import { minus } from '@/shared/lib/exact'
+
 export type Accepted = { accepted_as: string; accepted_qty: string; accepted_pct: string; accepted_ref: string }
 export type AcceptedRow = {
   accepted_as?: string | null
@@ -26,7 +28,7 @@ export const acceptedOf = (l: AcceptedRow): Accepted => ({
 
 /** Counted less what the book says; null while nothing was counted. Rounded, because 0.3 - 0.1 is not 0.2 in a computer. */
 export const difference = (book: number, counted: string) =>
-  counted.trim() === '' || !Number.isFinite(Number(counted)) ? null : Math.round((Number(counted) - book) * 1e6) / 1e6
+  counted.trim() === '' || !Number.isFinite(Number(counted)) ? null : minus(counted, [book], 6)
 
 /** What is missing from the book; 0 when nothing is, or when nothing was counted yet */
 export const missing = (book: number, counted: string) => Math.max(0, -(difference(book, counted) ?? 0))

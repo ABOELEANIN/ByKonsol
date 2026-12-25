@@ -1,4 +1,5 @@
 // Periods of customs custody, component certificates and valuation rules as the database gives them, with the words of their codes.
+import { times } from '@/shared/lib/exact'
 import type { Licence, Unlicensed } from './licences'
 import { acceptedOf, difference, type Accepted, type AcceptedRow } from './shortage'
 import { taxForms, type Tax, type TaxForm } from './taxes'
@@ -231,7 +232,7 @@ export const withPart = (f: CertificateForm, kind: Part['kind']): CertificateFor
 })
 /** What a quantity of a lot is worth by its import; null when the import does not say */
 export const partValue = (lot: Lot | undefined, quantity: string) =>
-  lot?.unit_value == null || !Number(quantity) ? null : Math.round(lot.unit_value * Number(quantity) * 100) / 100
+  lot?.unit_value == null || !Number(quantity) ? null : times(lot.unit_value, quantity)
 
 const NO_RULE = {
   ...{ id: '', regime: 'ECONOMIC_ZONE', basis: 'FOREIGN_PARTS', with_costs: false, capped: false },
