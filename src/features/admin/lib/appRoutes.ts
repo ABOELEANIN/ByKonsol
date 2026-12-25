@@ -53,6 +53,7 @@ export const APP_ROUTES = [
   '/api/learn/email',
   '/api/orders/ai-import',
   '/api/route/container',
+  '/api/route/parcel',
   '/api/route/sailings',
   '/api/route/truck',
   '/api/search',
