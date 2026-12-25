@@ -50,7 +50,6 @@ export function MailboxChip({ m }: { m: Mailbox | null }) {
 }
 
 export const meta: React.CSSProperties = { fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em' }
-export const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 'S'}`
 
 export function Toggle({ open, onClick, label }: { open: boolean; onClick: () => void; label: string }) {
   return (

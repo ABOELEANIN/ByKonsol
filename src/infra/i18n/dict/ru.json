@@ -8534,5 +8534,20 @@
   "Logistics Provider": "Поставщик логистических услуг",
   "LOGISTICS PROVIDER PORTAL": "ПОРТАЛ ПОСТАВЩИКА ЛОГИСТИЧЕСКИХ УСЛУГ",
   "Search logistics provider name or code": "Поиск по названию или коду поставщика",
-  "{a} days after {b}": "{a} дней после: {b}"
+  "{a} days after {b}": "{a} дней после: {b}",
+  "used by {n} step in {n} workflow": "используется в {n} шаге {n} рабочего процесса",
+  "used by {n} step in {n} workflows": "используется в {n} шаге {n} рабочих процессов",
+  "used by {n} steps in {n} workflow": "используется в {n} шагах {n} рабочего процесса",
+  "used by {n} steps in {n} workflows": "используется в {n} шагах {n} рабочих процессов",
+  "{n} QUOTATION RECEIVED": "ПОЛУЧЕНО ПРЕДЛОЖЕНИЙ: {n}",
+  "{n} QUOTATIONS RECEIVED": "ПОЛУЧЕНО ПРЕДЛОЖЕНИЙ: {n}",
+  "{n} field, {n} rule": "полей: {n}, правил: {n}",
+  "{n} field, {n} rules": "полей: {n}, правил: {n}",
+  "{n} MEMBERS": "УЧАСТНИКОВ: {n}",
+  "{n} PERSONS": "ЧЕЛОВЕК: {n}",
+  "{n} FIELDS": "ПОЛЕЙ: {n}",
+  "{n} follow-up sent": "отправлено напоминаний: {n}",
+  "{n} follow-ups sent": "отправлено напоминаний: {n}",
+  "{n} registry lines": "строк реестра: {n}",
+  "{n} LINKED EXTERNAL ORGANIZATIONS": "СВЯЗАННЫХ ВНЕШНИХ ОРГАНИЗАЦИЙ: {n}"
 }

@@ -1,3 +1,4 @@
+import { plural } from '@/shared/lib/format'
 import { Crumbs } from '@/shared/ui/PageParts'
 import { createClient } from '@/infra/supabase/server'
 import { notFound } from 'next/navigation'
@@ -166,7 +167,7 @@ export default async function QuotationsPage(props: { params: Promise<{ id: stri
               marginBottom: 12,
             }}
           >
-            {quotations.length} QUOTATION{quotations.length !== 1 ? 'S' : ''} RECEIVED
+            {`${plural(quotations.length, 'QUOTATION')} RECEIVED`}
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {quotations.map(q => (

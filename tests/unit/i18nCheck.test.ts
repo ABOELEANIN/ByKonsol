@@ -52,3 +52,14 @@ it('a text that nobody reads is on the list with its reason, also by its first w
   expect(list.isNotShown({ text: 'Your order was saved', at: ['app/api/x.ts:1'] })).toBe(false)
   expect(list.leftOver()).not.toContain('You are …')
 })
+
+it('reads a word with its plural, and refuses a lone "s" behind a word', () => {
+  expect(found(`export const P = ({ n }: { n: number }) => <b>{plural(n, 'STEP')}</b>`)).toEqual([
+    '{a} STEP',
+    '{a} STEPS',
+  ])
+  expect(found(`export const P = ({ n }: { n: number }) => <b>{n} step{n === 1 ? '' : 's'}</b>`)).toEqual([
+    'step',
+    `write plural() for the lone "s" of {n === 1 ? '' : 's'}`,
+  ])
+})

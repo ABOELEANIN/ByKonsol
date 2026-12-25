@@ -8534,5 +8534,20 @@
   "Logistics Provider": "物流事業者",
   "LOGISTICS PROVIDER PORTAL": "物流事業者ポータル",
   "Search logistics provider name or code": "物流事業者の名前またはコードを検索",
-  "{a} days after {b}": "{b}から{a}日後"
+  "{a} days after {b}": "{b}から{a}日後",
+  "used by {n} step in {n} workflow": "{n} 個のワークフロー内の {n} 個のステップで使用",
+  "used by {n} step in {n} workflows": "{n} 個のワークフロー内の {n} 個のステップで使用",
+  "used by {n} steps in {n} workflow": "{n} 個のワークフロー内の {n} 個のステップで使用",
+  "used by {n} steps in {n} workflows": "{n} 個のワークフロー内の {n} 個のステップで使用",
+  "{n} QUOTATION RECEIVED": "見積もり {n} 件受領",
+  "{n} QUOTATIONS RECEIVED": "見積もり {n} 件受領",
+  "{n} field, {n} rule": "フィールド {n} 件、ルール {n} 件",
+  "{n} field, {n} rules": "フィールド {n} 件、ルール {n} 件",
+  "{n} MEMBERS": "メンバー {n} 名",
+  "{n} PERSONS": "{n} 名",
+  "{n} FIELDS": "フィールド {n} 件",
+  "{n} follow-up sent": "フォローアップ {n} 件送信済み",
+  "{n} follow-ups sent": "フォローアップ {n} 件送信済み",
+  "{n} registry lines": "登録行 {n} 件",
+  "{n} LINKED EXTERNAL ORGANIZATIONS": "連携済み外部組織 {n} 件"
 }

@@ -1,11 +1,12 @@
 'use client'
+import { plural } from '@/shared/lib/format'
 import type { OrgM } from './useOrganisation'
 import { Invites } from './PeopleParts'
 import { Badge, Btn, C, Empty, Panel, exo } from '@/shared/ui/kit'
 import { Waiting } from '@/shared/ui/NoAnswer'
 import { OrgFunction } from './OrgFunction'
 import { OrgPerson } from './OrgPerson'
-import { NO_FN, LOCK_TIP, meta, plural, Toggle } from './OrganisationClientParts'
+import { NO_FN, LOCK_TIP, meta, Toggle } from './OrganisationClientParts'
 import { Sign } from '@/shared/ui/Sign'
 
 type Group = OrgM['groups'][number]

@@ -2039,7 +2039,7 @@ test.describe('the shared inbox', () => {
     await name.press('Escape')
     await expect(name).toHaveCount(0)
     await nav.getByRole('button', { name: '+ New' }).click()
-    await nav.getByRole('combobox').selectOption({ label: 'In folder Rates desk' })
+    await nav.getByRole('combobox').selectOption({ label: 'In Rates desk' })
     await name.fill('Sent')
     await nav.getByRole('button', { name: 'Create' }).click()
     await expect(page.getByText('"Sent" is a reserved name')).toBeVisible()

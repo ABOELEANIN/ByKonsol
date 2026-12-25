@@ -1,4 +1,5 @@
 'use client'
+import { plural } from '@/shared/lib/format'
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { Badge, Btn, C, Drawer, Empty, Field, Input, Panel, exo, mono, useToast } from '@/shared/ui/kit'
@@ -104,7 +105,6 @@ function useDepartments({ companyId, onChanged }: Props, flash: Flash) {
 }
 type Part = { m: ReturnType<typeof useDepartments> }
 
-const s = (n: number) => (n === 1 ? '' : 'S')
 function DeptRow({ m, d, isSuperAdmin }: Part & { d: Dept; isSuperAdmin: boolean }) {
   const a = m.assigned[d.id] || 0
   const inIt = m.members[d.id] || 0
@@ -116,7 +116,7 @@ function DeptRow({ m, d, isSuperAdmin }: Part & { d: Dept; isSuperAdmin: boolean
           {d.name} {d.is_default && <Badge color={C.orange}>DEFAULT</Badge>}
         </span>
         <span style={{ fontFamily: mono, fontSize: 12, color: C.muted, letterSpacing: '0.03em' }}>
-          {inIt} MEMBER{s(inIt)} · {a} ASSIGNED STEP{s(a)}
+          {plural(inIt, 'MEMBER')} · {plural(a, 'ASSIGNED STEP')}
         </span>
         <Btn small variant="ghost" color={C.sec} onClick={() => m.start(d)}>
           RENAME

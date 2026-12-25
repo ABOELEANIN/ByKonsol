@@ -8534,5 +8534,20 @@
   "Logistics Provider": "物流服务商",
   "LOGISTICS PROVIDER PORTAL": "物流服务商门户",
   "Search logistics provider name or code": "搜索物流服务商名称或代码",
-  "{a} days after {b}": "{b}后 {a} 天"
+  "{a} days after {b}": "{b}后 {a} 天",
+  "used by {n} step in {n} workflow": "被 {n} 个工作流中的 {n} 个步骤使用",
+  "used by {n} step in {n} workflows": "被 {n} 个工作流中的 {n} 个步骤使用",
+  "used by {n} steps in {n} workflow": "被 {n} 个工作流中的 {n} 个步骤使用",
+  "used by {n} steps in {n} workflows": "被 {n} 个工作流中的 {n} 个步骤使用",
+  "{n} QUOTATION RECEIVED": "已收到 {n} 份报价",
+  "{n} QUOTATIONS RECEIVED": "已收到 {n} 份报价",
+  "{n} field, {n} rule": "{n} 个字段，{n} 条规则",
+  "{n} field, {n} rules": "{n} 个字段，{n} 条规则",
+  "{n} MEMBERS": "{n} 名成员",
+  "{n} PERSONS": "{n} 人",
+  "{n} FIELDS": "{n} 个字段",
+  "{n} follow-up sent": "已发送 {n} 次跟进",
+  "{n} follow-ups sent": "已发送 {n} 次跟进",
+  "{n} registry lines": "{n} 条登记记录",
+  "{n} LINKED EXTERNAL ORGANIZATIONS": "{n} 个已关联外部组织"
 }

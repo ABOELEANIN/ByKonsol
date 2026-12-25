@@ -8534,5 +8534,20 @@
   "Logistics Provider": "Prestataire logistique",
   "LOGISTICS PROVIDER PORTAL": "PORTAIL DU PRESTATAIRE LOGISTIQUE",
   "Search logistics provider name or code": "Rechercher un prestataire logistique par nom ou code",
-  "{a} days after {b}": "{a} jours après {b}"
+  "{a} days after {b}": "{a} jours après {b}",
+  "used by {n} step in {n} workflow": "utilisé par {n} étape dans {n} workflow",
+  "used by {n} step in {n} workflows": "utilisé par {n} étape dans {n} workflows",
+  "used by {n} steps in {n} workflow": "utilisé par {n} étapes dans {n} workflow",
+  "used by {n} steps in {n} workflows": "utilisé par {n} étapes dans {n} workflows",
+  "{n} QUOTATION RECEIVED": "{n} DEVIS REÇU",
+  "{n} QUOTATIONS RECEIVED": "{n} DEVIS REÇUS",
+  "{n} field, {n} rule": "{n} champ, {n} règle",
+  "{n} field, {n} rules": "{n} champ, {n} règles",
+  "{n} MEMBERS": "{n} MEMBRES",
+  "{n} PERSONS": "{n} PERSONNES",
+  "{n} FIELDS": "{n} CHAMPS",
+  "{n} follow-up sent": "{n} relance envoyée",
+  "{n} follow-ups sent": "{n} relances envoyées",
+  "{n} registry lines": "{n} lignes de registre",
+  "{n} LINKED EXTERNAL ORGANIZATIONS": "{n} ORGANISATIONS EXTERNES LIÉES"
 }

@@ -8534,5 +8534,20 @@
   "Logistics Provider": "Lojistik sağlayıcı",
   "LOGISTICS PROVIDER PORTAL": "LOJİSTİK SAĞLAYICI PORTALI",
   "Search logistics provider name or code": "Lojistik sağlayıcı adı veya kodu ara",
-  "{a} days after {b}": "{b} sonrası {a} gün"
+  "{a} days after {b}": "{b} sonrası {a} gün",
+  "used by {n} step in {n} workflow": "{n} iş akışındaki {n} adımda kullanılıyor",
+  "used by {n} step in {n} workflows": "{n} iş akışındaki {n} adımda kullanılıyor",
+  "used by {n} steps in {n} workflow": "{n} iş akışındaki {n} adımda kullanılıyor",
+  "used by {n} steps in {n} workflows": "{n} iş akışındaki {n} adımda kullanılıyor",
+  "{n} QUOTATION RECEIVED": "{n} TEKLİF ALINDI",
+  "{n} QUOTATIONS RECEIVED": "{n} TEKLİF ALINDI",
+  "{n} field, {n} rule": "{n} alan, {n} kural",
+  "{n} field, {n} rules": "{n} alan, {n} kural",
+  "{n} MEMBERS": "{n} ÜYE",
+  "{n} PERSONS": "{n} KİŞİ",
+  "{n} FIELDS": "{n} ALAN",
+  "{n} follow-up sent": "{n} hatırlatma gönderildi",
+  "{n} follow-ups sent": "{n} hatırlatma gönderildi",
+  "{n} registry lines": "{n} sicil satırı",
+  "{n} LINKED EXTERNAL ORGANIZATIONS": "{n} BAĞLI DIŞ KURULUŞ"
 }

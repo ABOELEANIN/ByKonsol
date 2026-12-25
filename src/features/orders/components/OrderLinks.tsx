@@ -14,7 +14,7 @@ import { compareLink, linkOrder, setItemXref, suggestLinks } from '../data/links
 import { Btn, C, Drawer, exo, mono } from '@/shared/ui/kit'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { useLatest } from '@/shared/lib/useLatest'
-import { errorText } from '@/shared/lib/format'
+import { errorText, plural } from '@/shared/lib/format'
 
 export type Kind = 'PO' | 'SO'
 type SharedLink = {
@@ -406,7 +406,7 @@ function Suggested({
     [
       s.ref_hit && `mentions ${orderNo}`,
       s.same_partner && `same ${myKind === 'SO' ? 'customer' : 'supplier'}`,
-      s.item_hits > 0 && `${s.item_hits} matching goods/service code${s.item_hits === 1 ? '' : 's'}`,
+      s.item_hits > 0 && plural(s.item_hits, 'matching goods/service code'),
     ]
       .filter(Boolean)
       .join(' · ')
@@ -448,7 +448,7 @@ function Suggested({
               <span style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>
                 {' '}
                 · {s.order_date}
-                {s.partner ? ` · ${s.partner}` : ''} · {s.lines} line{s.lines === 1 ? '' : 's'}
+                {s.partner ? ` · ${s.partner}` : ''} · {plural(s.lines, 'line')}
               </span>
               <span style={{ display: 'block', fontFamily: exo, fontSize: 13, color: C.green }}>
                 {s.already ? 'Already linked' : why(s)}

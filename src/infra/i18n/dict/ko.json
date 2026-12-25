@@ -8534,5 +8534,20 @@
   "Logistics Provider": "물류 제공업체",
   "LOGISTICS PROVIDER PORTAL": "물류 제공업체 포털",
   "Search logistics provider name or code": "물류 제공업체 이름 또는 코드 검색",
-  "{a} days after {b}": "{b} 후 {a}일"
+  "{a} days after {b}": "{b} 후 {a}일",
+  "used by {n} step in {n} workflow": "{n}개 워크플로의 {n}개 단계에서 사용",
+  "used by {n} step in {n} workflows": "{n}개 워크플로의 {n}개 단계에서 사용",
+  "used by {n} steps in {n} workflow": "{n}개 워크플로의 {n}개 단계에서 사용",
+  "used by {n} steps in {n} workflows": "{n}개 워크플로의 {n}개 단계에서 사용",
+  "{n} QUOTATION RECEIVED": "견적 {n}건 접수",
+  "{n} QUOTATIONS RECEIVED": "견적 {n}건 접수",
+  "{n} field, {n} rule": "필드 {n}개, 규칙 {n}개",
+  "{n} field, {n} rules": "필드 {n}개, 규칙 {n}개",
+  "{n} MEMBERS": "구성원 {n}명",
+  "{n} PERSONS": "{n}명",
+  "{n} FIELDS": "필드 {n}개",
+  "{n} follow-up sent": "후속 메일 {n}건 발송됨",
+  "{n} follow-ups sent": "후속 메일 {n}건 발송됨",
+  "{n} registry lines": "등록 항목 {n}행",
+  "{n} LINKED EXTERNAL ORGANIZATIONS": "연결된 외부 조직 {n}개"
 }
