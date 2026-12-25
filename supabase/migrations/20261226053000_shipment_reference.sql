@@ -3,6 +3,8 @@
 -- The database gives the number: one count for each organization and flow. A reference from another system is kept as it was sent.
 alter table public.shipments add column mot_code text;
 comment on column public.shipments.mot_code is 'Mode of transport the shipment was booked by, as its reference says (md.mot). How it travels now is in ops.leg.';
+-- the form of a new shipment writes it, as the other fields it asks for
+grant insert (mot_code) on public.shipments to authenticated;
 
 create function ops.fn_flow_modes(p_flow text) returns text[] language sql immutable set search_path = '' as $$
   select case when p_flow in ('FIN', 'FOU') then array['AFR', 'FEX', 'FCL', 'LCL', 'CNS', 'FTL', 'LTL', 'GRP'] when p_flow in ('LIN', 'LOU') then array['DBB', 'JMB', 'T45'] end

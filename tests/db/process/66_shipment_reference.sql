@@ -55,3 +55,11 @@ select t.as_person('manager');
 do $$ begin perform t.keep('REF-M', public.fn_flow_start_manual(t.id('template'), null, 'UP-3', 'LTL')); end $$;
 reset role;
 select t.ok('shipment reference', 'START A RUN with a mode', (select reference ~ '-FIN-LTL-[0-9]{4}$' from public.shipments where id = t.id('REF-M')), (select reference from public.shipments where id = t.id('REF-M')));
+-- the form of a new shipment, as the person
+set role authenticated;
+do $$ declare v uuid; begin
+  insert into public.shipments (tenant_id, template_id, module_id, reference, mot_code, status) values (t.id('NILE'), t.id('template'), t.id('module'), '', 'FCL', 'PENDING') returning id into v;
+  perform t.keep('REF-F', v);
+end $$;
+reset role;
+select t.ok('shipment reference', 'NEW SHIPMENT gives one to the person', (select reference ~ '-FIN-FCL-[0-9]{4}$' from public.shipments where id = t.id('REF-F')), (select reference from public.shipments where id = t.id('REF-F')));
