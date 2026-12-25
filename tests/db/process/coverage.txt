@@ -20,3 +20,4 @@ claim papers | 95 | ^public\.fn_rcv_file_(save|remove)$
 zone taxes | 95 | ^cst\.fn_certificate_taxes(_put)?$
 machinery | 95 | ^(public\.fn_tad_(machine\w*|payment_\w+)|cst\.fn_machine(s|_share))$
 industrial control | 95 | ^(public\.fn_(ica_\w+|cst_paper_(save|remove))|cst\.fn_(norm_\w+|stage_yield|made|made_moves|mass_rows|making_left|scrap_left|papers|ica_tenant|disputes_open))$
+industrial development | 95 | ^(public\.fn_ida_\w+|cst\.fn_(ida_\w+|name_of))$
