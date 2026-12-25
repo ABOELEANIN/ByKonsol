@@ -44,7 +44,9 @@ async function tell(admin: Admin, kind: MailKind | undefined, r: Decided, origin
   if (!mailReady()) return false
   const link = `${origin}${kind === 'info' ? '/onboarding' : '/login'}`
   const { full_name: name, company, reason } = r
-  return sendMail(admin, String(r.email), buildMail(kind, r.language, { name, company, reason, link }))
+  return sendMail(admin, String(r.email), buildMail(kind, r.language, { name, company, reason, link }), {
+    from: 'update',
+  })
 }
 
 /**

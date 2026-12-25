@@ -6,7 +6,7 @@ import { createAdminClient } from '@/infra/supabase/admin'
 import { askAi } from '@/infra/http/aiService'
 import { refuse } from '@/infra/http/refuse'
 import { normalize, type Section } from '@/components/landing/content'
-import { rateKey, rateOk } from '@/features/signup/server'
+import { byResend, rateKey, rateOk } from '@/features/signup/server'
 import { sendRaw } from '@/features/messaging/mailServer'
 import { hasLogin, withToken } from '@/features/messaging/mailServer'
 import { fields, listOf, oneOf, rawText, readBody, text } from '@/infra/http/input'
@@ -142,10 +142,21 @@ function questionsHtml(pending: Question[]) {
 async function alertAdmin(admin: ReturnType<typeof createAdminClient>, to: string) {
   const { data: pending } = await suspiciousQuestions(admin)
   if (!pending?.length) return
+  const ids = pending.map(p => p.id)
+  const mail = {
+    subject: `Website assistant: ${pending.length} flagged question${pending.length === 1 ? '' : 's'}`,
+    html: questionsHtml(pending),
+  }
+  if (await byResend('update', to, mail)) await markWarned(admin, ids)
+  else await alertByMailbox(admin, to, mail, ids)
+}
+
+type AlertMail = { subject: string; html: string }
+/** The way from before Resend: the portal's connected mailbox. Without one the questions stay pending. */
+async function alertByMailbox(admin: ReturnType<typeof createAdminClient>, to: string, mail: AlertMail, ids: string[]) {
   const { data: box } = await assistantAlertMailbox(admin)
   const mb = (box || [])[0]
   if (!mb) return // stays pending until a mailbox is connected; listed in the website editor
-  const ids = pending.map(p => p.id)
   try {
     const { data: cred } = await emailSmtpCreds(admin, { p_kind: mb.kind, p_mailbox: mb.mailbox_id })
     if (!hasLogin(cred)) throw new Error('The alert mailbox has no saved sign-in')
@@ -154,8 +165,7 @@ async function alertAdmin(admin: ReturnType<typeof createAdminClient>, to: strin
     const built = await nodemailer.createTransport({ streamTransport: true, buffer: true, newline: 'unix' }).sendMail({
       from: String(cred.email),
       to,
-      subject: `Website assistant: ${pending.length} flagged question${pending.length === 1 ? '' : 's'}`,
-      html: questionsHtml(pending),
+      ...mail,
       messageId: `<${randomUUID()}@${domain}>`,
       headers: { 'X-Mailer': 'ByKonsol' },
     })

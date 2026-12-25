@@ -125,7 +125,15 @@ describe('sending', () => {
     for (const [k, v] of Object.entries(all)) vi.stubEnv(k, v)
   }
   beforeEach(() => {
-    for (const k of ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASS', 'SMTP_PORT', 'MAIL_FROM', 'MAIL_FALLBACK'])
+    for (const k of [
+      'SMTP_HOST',
+      'SMTP_USER',
+      'SMTP_PASS',
+      'SMTP_PORT',
+      'MAIL_FROM',
+      'MAIL_FALLBACK',
+      'RESEND_API_KEY',
+    ])
       vi.stubEnv(k, '')
     for (const f of Object.values(mail)) f.mockReset()
     mail.transport.mockReturnValue({ sendMail: mail.send })
@@ -173,10 +181,36 @@ describe('sending', () => {
     await sendMail(admin, 'a@b.co', m)
     expect(mail.send.mock.calls[0][0].from).toBe('ByKonsol <no-reply@example.com>')
   })
+  it('sends from our own addresses through Resend when it is set up', async () => {
+    smtp({ RESEND_API_KEY: 'key', SMTP_HOST: '' })
+    expect(mailReady()).toBe(true)
+    expect(await sendMail(admin, 'a@b.co', m)).toBe(true)
+    expect(await sendMail(admin, 'a@b.co', m, { from: 'update' })).toBe(true)
+    expect(mail.transport.mock.lastCall?.[0]).toMatchObject({
+      host: 'smtp.resend.com',
+      port: 465,
+      secure: true,
+      auth: { user: 'resend', pass: 'key' },
+    })
+    expect(mail.send.mock.calls.map(c => c[0].from)).toEqual([
+      'ByKonsol <app@bykonsol.app>',
+      'ByKonsol <update@bykonsol.app>',
+    ])
+    expect(mail.box).not.toHaveBeenCalled()
+  })
+  it('goes the older way when Resend refuses', async () => {
+    const said = vi.spyOn(console, 'error').mockImplementation(() => {})
+    smtp({ RESEND_API_KEY: 'key', SMTP_HOST: '', MAIL_FALLBACK: 'mailbox' })
+    mail.send.mockRejectedValueOnce({ code: 'EENVELOPE' })
+    expect(await sendMail(admin, 'a@b.co', m)).toBe(true)
+    expect(mail.send.mock.lastCall?.[0].from).toEqual({ name: 'ByKonsol', address: 'portal@example.com' })
+    expect(said).toHaveBeenCalledWith('Resend did not take a mail:', 'EENVELOPE')
+    said.mockRestore()
+  })
   it('uses the portal mailbox only when allowed, or for the owner', async () => {
     expect(await sendMail(admin, 'a@b.co', m)).toBe(false)
     expect(mail.send).not.toHaveBeenCalled()
-    expect(await sendMail(admin, 'owner@example.com', m, true)).toBe(true)
+    expect(await sendMail(admin, 'owner@example.com', m, { toOwner: true })).toBe(true)
     vi.stubEnv('MAIL_FALLBACK', 'mailbox')
     expect(await sendMail(admin, 'a@b.co', m)).toBe(true)
     expect(mail.smtp).toHaveBeenLastCalledWith({
@@ -199,15 +233,15 @@ describe('sending', () => {
     [false, false],
   ])('a mailbox with smtp_ssl %s is secure: %s', async (smtp_ssl, secure) => {
     mail.box.mockResolvedValue({ ...box, smtp_ssl })
-    await sendMail(admin, 'owner@example.com', m, true)
+    await sendMail(admin, 'owner@example.com', m, { toOwner: true })
     expect(mail.smtp.mock.calls[0][0].secure).toBe(secure)
   })
   it('sends nothing without a mailbox that can sign in', async () => {
     mail.hasLogin.mockReturnValue(false)
-    expect(await sendMail(admin, 'a@b.co', m, true)).toBe(false)
+    expect(await sendMail(admin, 'a@b.co', m, { toOwner: true })).toBe(false)
     mail.hasLogin.mockReturnValue(true)
     mail.box.mockResolvedValue(null)
-    expect(await sendMail(admin, 'a@b.co', m, true)).toBe(false)
+    expect(await sendMail(admin, 'a@b.co', m, { toOwner: true })).toBe(false)
     expect(mail.send).not.toHaveBeenCalled()
   })
   it.each([
