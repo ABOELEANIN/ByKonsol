@@ -70,6 +70,38 @@ export function featureAllows(href: string, map: FeatMap): boolean {
   return !f || map[f] !== false
 }
 
+/** The modules that are switched off for the signed-in person (public.user_module_settings). None until loaded. */
+export function useModulesOff(): string[] {
+  const [codes, setCodes] = useState<string[]>([])
+  useEffect(() => {
+    let off = false
+    const read = () =>
+      modulesGet(createClient()).then(({ data }) => {
+        if (!off && Array.isArray(data?.off)) setCodes(data.off)
+      })
+    read()
+    window.addEventListener('byk-modules-changed', read)
+    return () => {
+      off = true
+      window.removeEventListener('byk-modules-changed', read)
+    }
+  }, [])
+  return codes
+}
+
+/** The modules a page of customs belongs to. */
+const PAGE_MODULES: Record<string, string[]> = {
+  '/customs/zones': ['FZN', 'EZN'],
+  '/customs/origin': ['COO', 'QIZ'],
+  '/customs/landed-cost': ['LCM'],
+}
+/** Side menu: false when every module of the page is off for the person. */
+export function moduleAllows(href: string, off: string[]): boolean {
+  if (!href.startsWith('/customs')) return true
+  const codes = PAGE_MODULES[href.split('?')[0]] || ['CST']
+  return !off.includes('CST') && codes.some(c => !off.includes(c))
+}
+
 /** Page guard used by the layout files of the governed pages. */
 export function FeatureGate({ code, children }: { code: string; children: React.ReactNode }) {
   const map = useFeatures()
@@ -292,11 +324,23 @@ function wrapRow(r: HTMLElement) {
   r.style.flexWrap = 'wrap'
   r.style.rowGap = '4px'
 }
+/** Hides the badge of a module that is off for the person, and gives it back as it was when the module is on again. */
+function hideBadge(badge: HTMLElement, hide: boolean) {
+  if (hide === (badge.dataset.bykShown !== undefined)) return
+  if (hide) {
+    badge.dataset.bykShown = badge.style.display
+    badge.style.display = 'none'
+  } else {
+    badge.style.display = badge.dataset.bykShown || ''
+    delete badge.dataset.bykShown
+  }
+}
 /** Draws one badge row again, with the modules that are on. */
-function splitRow(r: HTMLElement, on: Module[]) {
+function splitRow(r: HTMLElement, on: Module[], off: string[]) {
   r.querySelectorAll(':scope > [data-byk-mb]').forEach(n => n.remove())
   const first = Array.from(r.children).find(c => (c.textContent || '').trim() === 'FOU') as HTMLElement
   wrapRow(r)
+  for (const c of Array.from(r.children) as HTMLElement[]) hideBadge(c, off.includes((c.textContent || '').trim()))
   // In Settings (inside .byk-set2) the badges sit on the right like the other values; in the side menu they stay left.
   const right = !!r.closest('.byk-set2') || ['flex-end', 'end', 'right'].includes(getComputedStyle(r).justifyContent)
   const titles = [badgeTitle('LOGISTICS MODULES'), badgeTitle('COMPLIANCE MODULES')]
@@ -313,13 +357,14 @@ export function useModuleBadgeSplit() {
   useEffect(() => {
     let off = false
     let on: Module[] = []
+    let gone: string[] = []
     const apply = () => {
       const rows = Array.from(document.querySelectorAll<HTMLElement>('div,span,td')).filter(isBadgeRow)
       for (const r of rows) {
         if (r.dataset.bykMbDone === undefined && Date.now() - lastRead > 3000) read()
-        const want = on.map(m => m.code).join(',')
+        const want = on.map(m => m.code).join(',') + '|' + gone.join(',')
         if (r.dataset.bykMbDone === want) continue
-        splitRow(r, on)
+        splitRow(r, on, gone)
         r.dataset.bykMbDone = want
       }
     }
@@ -342,7 +387,10 @@ export function useModuleBadgeSplit() {
             return
           }
           tries = 0
-          const mods = data.modules as { code: string; name: string; enabled: boolean }[]
+          gone = Array.isArray(data.off) ? data.off : []
+          const mods = (data.modules as { code: string; name: string; enabled: boolean }[]).filter(
+            m => !gone.includes(m.code),
+          )
           const cst = mods.find(m => m.code === 'CST' && m.enabled)
           on = cst ? [cst, ...mods.filter(m => m.code !== 'CST' && m.enabled)] : []
           ;(window as ModsWindow).__bykModsOn = on

@@ -9,6 +9,12 @@ export const featuresGet = (db: Db, args: RpcArgs<'fn_features_get'> = { p_compa
 /** public.fn_feature_save */
 export const featureSave = (db: Db, args: RpcArgs<'fn_feature_save'>) => db.rpc('fn_feature_save', args)
 
+/** public.fn_user_modules_get: the people whose modules the signed-in person chooses */
+export const userModulesGet = (db: Db, args: RpcArgs<'fn_user_modules_get'>) => db.rpc('fn_user_modules_get', args)
+
+/** public.fn_user_module_save */
+export const userModuleSave = (db: Db, args: RpcArgs<'fn_user_module_save'>) => db.rpc('fn_user_module_save', args)
+
 /** public.fn_modules_get */
 export const modulesGet = (db: Db, args: RpcArgs<'fn_modules_get'> = { p_company: null }) =>
   db.rpc('fn_modules_get', args)
