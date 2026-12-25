@@ -6590,5 +6590,12 @@
   "Only for goods made of two or more basic textile materials": "فقط للسلع المصنوعة من مادتين نسيجيتين أساسيتين أو أكثر",
   "Only a portal admin can change the rules of the agreements": "لا يمكن تغيير قواعد الاتفاقيات إلا لمسؤول البوابة",
   "The HS code has digits only": "يتكون رمز النظام المنسق من أرقام فقط",
-  "Enter where the rule was read": "أدخل مصدر قراءة القاعدة"
+  "Enter where the rule was read": "أدخل مصدر قراءة القاعدة",
+  "USER MODULE SETTINGS": "إعدادات وحدات المستخدمين",
+  "Choose which modules each user works with. A module that is off disappears for that user: menu, processes, shipments and steps. Nothing is deleted.": "اختر الوحدات التي يعمل بها كل مستخدم. الوحدة المتوقفة تختفي لدى هذا المستخدم: القائمة والعمليات والشحنات والخطوات. لا يُحذف أي شيء.",
+  "ALL MODULES": "كل الوحدات",
+  "NO USERS YET": "لا يوجد مستخدمون بعد",
+  "Saved. Steps of this module are still assigned to this person.": "تم الحفظ. ما زالت هناك خطوات من هذه الوحدة مسندة إلى هذا الشخص.",
+  "This module is switched off for you. Your Logistics Manager can switch it on.": "هذه الوحدة متوقفة لديك. يمكن لمدير اللوجستيات لديك تشغيلها.",
+  "You cannot choose the modules of this person": "لا يمكنك اختيار وحدات هذا الشخص"
 }

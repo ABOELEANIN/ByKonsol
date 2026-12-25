@@ -6590,5 +6590,12 @@
   "Only for goods made of two or more basic textile materials": "Solo para productos de dos o más materias textiles básicas",
   "Only a portal admin can change the rules of the agreements": "Solo un administrador del portal puede cambiar las reglas de los acuerdos",
   "The HS code has digits only": "El código SA solo tiene dígitos",
-  "Enter where the rule was read": "Indique dónde se leyó la regla"
+  "Enter where the rule was read": "Indique dónde se leyó la regla",
+  "USER MODULE SETTINGS": "AJUSTES DE MÓDULOS POR USUARIO",
+  "Choose which modules each user works with. A module that is off disappears for that user: menu, processes, shipments and steps. Nothing is deleted.": "Elija con qué módulos trabaja cada usuario. Un módulo desactivado desaparece para ese usuario: menú, procesos, envíos y pasos. No se elimina nada.",
+  "ALL MODULES": "TODOS LOS MÓDULOS",
+  "NO USERS YET": "AÚN NO HAY USUARIOS",
+  "Saved. Steps of this module are still assigned to this person.": "Guardado. Todavía hay pasos de este módulo asignados a esta persona.",
+  "This module is switched off for you. Your Logistics Manager can switch it on.": "Este módulo está desactivado para usted. Su responsable de logística puede activarlo.",
+  "You cannot choose the modules of this person": "No puede elegir los módulos de esta persona"
 }

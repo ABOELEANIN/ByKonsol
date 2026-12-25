@@ -1,7 +1,13 @@
 import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAppearance } from '@/features/appearance'
-import { featureAllows, useFeatures, useModuleBadgeSplit } from '@/features/company/features'
+import {
+  featureAllows,
+  moduleAllows,
+  useFeatures,
+  useModuleBadgeSplit,
+  useModulesOff,
+} from '@/features/company/features'
 import { useCustomsOn } from '@/features/customs/settings'
 import { buildTree, useNavLayout } from '../components/NavLayout'
 import { GROUPS, type Role } from '../components/sidebarNav'
@@ -87,13 +93,14 @@ export function useSideMenu(role: Role, canBuildProcesses: boolean) {
   const path = usePathname()
   const customsOn = useCustomsOn()
   const features = useFeatures()
+  const modulesOff = useModulesOff()
   useModuleBadgeSplit()
   useAppearance()
   const { pages, top, groups } = visibleMenu({
     role,
     canBuildProcesses,
     customsOn,
-    allows: href => featureAllows(href, features),
+    allows: href => featureAllows(href, features) && moduleAllows(href, modulesOff),
   })
   const layout = useNavLayout()
   const pin = usePin()

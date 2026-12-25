@@ -596,6 +596,7 @@ read | tool_runs | SLDIU
 read | ui_table_layout_defaults | SLDIXOU
 read | unit_types | SLDIXOU
 read | user_departments | SLDIU
+read | user_module_settings | S
 read | user_whatsapp | S
 read | users | SLDIU
 read | wa_messages | SLDIU

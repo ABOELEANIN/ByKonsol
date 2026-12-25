@@ -381,6 +381,8 @@ fn_upgrade_requests()>TABLE(id uuid, organization_id uuid, organization_name tex
 fn_upgrade_status()>jsonb
 fn_user_department_add(p_user uuid, p_department uuid)>void
 fn_user_department_remove(p_user uuid, p_department uuid)>void
+fn_user_module_save(p_user uuid, p_code text, p_on boolean)>jsonb
+fn_user_modules_get(p_company uuid DEFAULT NULL::uuid)>jsonb
 fn_user_remove(p_user uuid)>void
 fn_user_set_functions(p_user uuid, p_functions uuid[])>void
 fn_user_update(p_user uuid, p_full_name text, p_id_type text, p_id_country text, p_id_number text, p_phone text, p_departments uuid[])>void
