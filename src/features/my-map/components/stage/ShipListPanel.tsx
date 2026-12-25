@@ -167,6 +167,11 @@ function ShipRow({ s, m }: { s: Ship; m: MyMap }) {
           <span>ACID</span> <span translate="no">{s.acid}</span>
         </div>
       )}
+      {s.ucr && (
+        <div style={{ fontFamily: mono, fontSize: 11, color: 'var(--byk-sub)', marginTop: 2 }}>
+          <span>UCR</span> <span translate="no">{s.ucr}</span>
+        </div>
+      )}
       <div
         translate="no"
         style={{

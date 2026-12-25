@@ -1,7 +1,7 @@
 -- Port of filing (POF), of loading (POL) and of discharge (POD) of a declaration (programme V6.0, tests 1 to 6 and 12 to 20).
 set client_min_messages = warning;
 create function t.places(no text, more jsonb) returns text language sql stable as $$ select t.declaration_sql(no, jsonb_build_object('acid_no', '1234567890123456789') || more) $$;
-create function t.exporting(no text, more jsonb) returns text language sql stable as $$ select t.declaration_sql(no, jsonb_build_object('decl_type', 'ECD', 'ucr_no', 'UCR-' || no) || more) $$;
+create function t.exporting(no text, more jsonb) returns text language sql stable as $$ select t.declaration_sql(no, jsonb_build_object('decl_type', 'ECD', 'ucr_no', '2026000000000000019') || more) $$;
 create function t.again(no text, more jsonb) returns text language sql as $$ select format('select public.fn_cst_declaration_save(%L)', public.fn_cst_declaration_get(t.decl(no)) - 'direction' || more) $$;
 create function t.missing(no text) returns text language sql stable as $$ select array_to_string(array(select jsonb_array_elements_text(public.fn_cst_declaration_get(t.decl(no)) -> 'missing')), ' ') $$;
 create function t.found(role text, q text, mode text default null) returns text language sql as $$ select coalesce(string_agg(x ->> 'code', ' ' order by x ->> 'code'), '') from jsonb_array_elements(public.fn_cst_places(role, q, mode)) x $$;

@@ -23,6 +23,7 @@ export function ShipCustoms({ s }: { s: Ship }) {
     <div>
       {cx.hold && <Hold />}
       {s.acid && <Row k="ACID" v={s.acid} monoV />}
+      {s.ucr && <Row k="UCR" v={s.ucr} monoV />}
       <Row k="Customs office" v={s.customs} />
       <Steps cx={cx} />
       <div style={{ marginBottom: 4 }}>

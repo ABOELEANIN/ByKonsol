@@ -7,7 +7,7 @@ create function t.zone_import(no text, day date, kg numeric, worth numeric, hs t
   execute t.declaration_sql(no, jsonb_build_object('acid_no', '1234567890123456789', 'regime', 'ECONOMIC_ZONE', 'currency', 'EGP', 'fx_rate', 1, 'status', 'RELEASED', 'lodged_at', day, 'released_at', day + 5,
     'lines', jsonb_build_array(jsonb_build_object('item_code', 'C-MAT', 'hs_code', hs, 'quantity', kg, 'uom', 'KG', 'customs_value', worth, 'origin_country', 'EG')))); end $$;
 create function t.zone_export(no text, qty numeric, lot text, day date, more jsonb default '{}') returns void language plpgsql as $$ begin
-  execute t.declaration_sql(no, jsonb_build_object('decl_type', 'ECD', 'regime', 'EXPORT', 'ucr_no', 'UCR-' || no, 'status', 'RELEASED', 'lodged_at', day, 'released_at', day, 'lines', jsonb_build_array(
+  execute t.declaration_sql(no, jsonb_build_object('decl_type', 'ECD', 'regime', 'EXPORT', 'ucr_no', '2026000000000000019', 'status', 'RELEASED', 'lodged_at', day, 'released_at', day, 'lines', jsonb_build_array(
     jsonb_build_object('item_code', 'Z-FG', 'hs_code', '110100', 'quantity', qty, 'uom', 'KG', 'customs_value', qty * 20, 'origin_country', 'EG'))) || more);
   perform public.fn_export_consumption_build(null, 'Z-FG', qty, '{}', day, '{}', null, t.dline(no), null, true, jsonb_build_object('C-MAT', jsonb_build_array(lot))); end $$;
 -- made in 2019, with the cuttings weighed: what went in is in the product or on the scale

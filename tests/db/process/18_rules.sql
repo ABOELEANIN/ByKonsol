@@ -70,7 +70,7 @@ create function t.lots(no text) returns text language sql stable security define
     coalesce(invoice_currency, '-'), coalesce(round(fx_rate)::text, '-'), coalesce(fx_date::text, '-')), ', ' order by lot_no) from goods_services.lot where lot_no like no || '/%' $$;
 do $$ begin
   execute t.custody_sql('D-C1', '{}'); execute t.custody_sql('D-C2', '{"fx_rate": ""}'); execute t.custody_sql('D-C3', '{"status": "LODGED"}');
-  execute t.custody_sql('D-C4', '{"released_at": ""}'); execute t.custody_sql('D-C5', '{"decl_type": "ECD", "ucr_no": "UCR-C5"}'); execute t.custody_sql('', '{"remark": "no number"}');
+  execute t.custody_sql('D-C4', '{"released_at": ""}'); execute t.custody_sql('D-C5', '{"decl_type": "ECD", "ucr_no": "2026000000000000019"}'); execute t.custody_sql('', '{"remark": "no number"}');
 end $$;
 update cst.declaration set assessed_at = '2026-12-10' where declaration_no = 'D-C1';
 do $$ begin execute t.receive_as('D-C1', t.org('DELTA')); execute t.receive_as('D-C2'); end $$;

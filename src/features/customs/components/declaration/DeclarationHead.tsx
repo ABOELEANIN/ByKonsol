@@ -12,8 +12,9 @@ const Ucr = ({ dec, set }: Part) => (
   <Field label="UCR NO">
     <Input
       value={dec.ucr_no || ''}
-      placeholder="Unique Consignment Reference"
-      onChange={e => set({ ucr_no: e.target.value.toUpperCase() })}
+      maxLength={19}
+      placeholder="19 digits"
+      onChange={e => set({ ucr_no: e.target.value.replace(/\D/g, '') })}
     />
   </Field>
 )

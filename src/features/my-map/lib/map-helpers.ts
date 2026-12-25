@@ -162,6 +162,7 @@ export function matches(s: Ship, q: string, inOrders?: ReadonlySet<string>) {
   if (!q) return true
   const hay = [
     s.acid,
+    s.ucr,
     s.reference,
     s.carrier_name,
     s.carrier_ident,

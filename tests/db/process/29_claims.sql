@@ -24,7 +24,7 @@ create function t.import(no text, kg numeric, usd numeric, more jsonb default '{
     jsonb_build_object('item_code', 'C-MAT', 'hs_code', '110100', 'quantity', kg, 'uom', 'KG', 'customs_value', usd, 'origin_country', 'EG'))) || more);
 end $$;
 create function t.export(no text, kg numeric, usd numeric, more jsonb default '{}') returns void language plpgsql as $$ begin
-  execute t.declaration_sql(no, jsonb_build_object('decl_type', 'ECD', 'regime', 'EXPORT', 'ucr_no', 'UCR-' || no, 'status', 'RELEASED', 'released_at', current_date - 3, 'lines', jsonb_build_array(
+  execute t.declaration_sql(no, jsonb_build_object('decl_type', 'ECD', 'regime', 'EXPORT', 'ucr_no', '2026000000000000019', 'status', 'RELEASED', 'released_at', current_date - 3, 'lines', jsonb_build_array(
     jsonb_build_object('item_code', 'C-OUT', 'hs_code', '110100', 'quantity', kg, 'uom', 'KG', 'customs_value', usd, 'origin_country', 'EG'))) || more);
 end $$;
 create function t.receive_no(no text) returns text language sql stable as $$ select format('select public.fn_cmp_icd_receive(null, %L, ''WH1'')', t.decl(no)) $$;

@@ -233,7 +233,7 @@ describe('the head of a customs declaration', () => {
     })
     await p.fill('TYPE', 'ECD')
     await p.fill('UCR NO', 'ucr-1')
-    expect(dec.ucr_no).toBe('UCR-1')
+    expect(dec.ucr_no).toBe('1')
     expect(p.text()).toContain('An ECD is linked by its UCR')
   })
 })
