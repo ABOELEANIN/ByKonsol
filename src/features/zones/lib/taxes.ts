@@ -1,4 +1,6 @@
 // The taxes beside the duty when a zone sells in the country. The person enters each rate and where it was read: the app knows none.
+import { add } from '@/shared/lib/exact'
+
 type Opt = { value: string; label: string }
 
 export type Tax = {
@@ -37,10 +39,8 @@ export const withTax = (taxes: TaxForm[]): TaxForm[] => [
 
 /** All of them together; null while one is unknown, never a sum that leaves one out */
 export const taxTotal = (taxes: Pick<Tax, 'amount'>[]) =>
-  taxes.some(t => t.amount === null)
-    ? null
-    : Math.round(taxes.reduce((sum, t) => sum + Number(t.amount), 0) * 100) / 100
+  taxes.some(t => t.amount === null) ? null : add(taxes.map(t => t.amount))
 export const dutyAndTaxes = (duty: number | null, taxes: Pick<Tax, 'amount'>[]) => {
   const total = taxTotal(taxes)
-  return duty === null || total === null ? null : Math.round((Number(duty) + total) * 100) / 100
+  return duty === null || total === null ? null : add([duty, total])
 }

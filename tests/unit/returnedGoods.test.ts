@@ -86,7 +86,7 @@ describe('goods exported again', () => {
     expect(server.last('rpc.fn_rcv_return_save', 'call')).toEqual({
       p: {
         ...{ item_code: 'YARN', lot_no: 'ICD-1/1', qty: '700', declaration_line_id: 'x1', released_on: '', note: '' },
-        ...{ reason: 'NO_LOCAL_EQUIVALENT', checked_on: '2026-12-20', check_ref: 'CHECK-9' },
+        ...{ reason: 'NO_LOCAL_EQUIVALENT', checked_on: '2026-12-20', check_ref: 'CHECK-9', rejection_id: '' },
       },
     })
     expect(after).toHaveBeenCalledOnce()

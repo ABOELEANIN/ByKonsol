@@ -1,4 +1,5 @@
 // The two reports of GUARANTEES & CLAIMS: temporary admission between two days, and the money of the claims per currency.
+import { add } from '@/shared/lib/exact'
 import { CLAIM_KINDS, labelIn, toReceive, undecided, type Claim } from './claims'
 
 export type TadLot = {
@@ -49,7 +50,6 @@ export const tadFile = (r: TadReport) =>
   }))
 
 const NOT_SENT = ['DRAFT', 'REVIEW', 'READY']
-const cents = (n: number) => Math.round(n * 100) / 100
 
 /** Per kind and currency; a cancelled claim asks for nothing */
 export function claimTotals(claims: Claim[]) {
@@ -63,16 +63,14 @@ export function claimTotals(claims: Claim[]) {
     const at = rows.get(key) ?? row(labelIn(CLAIM_KINDS, c.module), c.currency)
     rows.set(key, at)
     const sent = !NOT_SENT.includes(c.status)
-    at.claimed += c.claimed
-    at.notSent += sent ? 0 : c.claimed
-    at.undecided += sent ? undecided(c) : 0
-    at.approved += c.approved
-    at.refused += c.rejected
-    at.received += c.received
-    at.writtenOff += c.written_off
-    at.toReceive += toReceive(c)
+    at.claimed = add([at.claimed, c.claimed])
+    at.notSent = add([at.notSent, sent ? 0 : c.claimed])
+    at.undecided = add([at.undecided, sent ? undecided(c) : 0])
+    at.approved = add([at.approved, c.approved])
+    at.refused = add([at.refused, c.rejected])
+    at.received = add([at.received, c.received])
+    at.writtenOff = add([at.writtenOff, c.written_off])
+    at.toReceive = add([at.toReceive, toReceive(c)])
   }
-  return [...rows.values()]
-    .map(r => ({ ...r, undecided: cents(r.undecided), toReceive: cents(r.toReceive), claimed: cents(r.claimed) }))
-    .sort((a, b) => (a.kind + a.currency).localeCompare(b.kind + b.currency))
+  return [...rows.values()].sort((a, b) => (a.kind + a.currency).localeCompare(b.kind + b.currency))
 }

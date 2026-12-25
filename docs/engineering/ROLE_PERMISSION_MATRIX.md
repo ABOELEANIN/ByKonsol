@@ -182,8 +182,11 @@ Empty: nobody.
 | cst.qiz_facility                             | SL      |      |        |        |
 | cst.qiz_period                               | SL      |      |        |        |
 | cst.qiz_rule                                 | SLX     |      |        |        |
+| cst.quality_rejection                        | SL      |      |        |        |
 | cst.reg_source                               | SLX     |      |        |        |
 | cst.regime_pair                              | SLX     |      |        |        |
+| cst.rejection_settlement                     | SL      |      |        |        |
+| cst.return_departure                         | SL      |      |        |        |
 | cst.return_export                            | SL      |      |        |        |
 | cst.support_programme                        | SLX     |      |        |        |
 | cst.support_rate                             | SLX     |      |        |        |

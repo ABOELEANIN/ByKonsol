@@ -71,6 +71,16 @@ export type Duty = {
   refund_due: number
   currency: string | null
 }
+export type Missing = 'VALUE' | 'DECLARATION' | 'DUTY' | 'DUTY_ESTIMATE' | 'CURRENCY' | 'COST_ESTIMATE' | 'TREATMENT'
+export const MISSING: Record<Missing, string> = {
+  VALUE: 'The value of the goods is missing',
+  DECLARATION: 'No import declaration',
+  DUTY: 'The duty is not known yet',
+  DUTY_ESTIMATE: 'The duty is an estimate',
+  CURRENCY: 'The duty is in another currency',
+  COST_ESTIMATE: 'A cost is an estimate',
+  TREATMENT: 'A kind of cost has no treatment',
+}
 export type LotCost = {
   item_code: string
   lot_no: string
@@ -84,7 +94,9 @@ export type LotCost = {
   packing: { packages: number | null; pallets: number | null; order_ref: string | null } | null
   containers: { container_no: string; feet: number; qty: number }[]
   duty: Duty | null
-  /** every cost is an actual one */
+  /** what still has to be known before the cost is final */
+  missing?: Missing[]
+  /** nothing is missing */
   final: boolean
   /** empty while a part is unknown */
   total: number | null
@@ -295,6 +307,7 @@ export const costRows = (file: CostFile) => {
     ...Object.fromEntries(kinds.map(k => [k, l.charges.find(c => c.charge_code === k)?.amount ?? 0])),
     ...{ 'DUTY STATE': l.duty?.state ?? '', DUTY: l.duty?.amount ?? '', 'DUTY REFUNDED': l.duty?.refunded ?? '' },
     ...{ 'LANDED COST': l.total, 'PER UNIT': l.per_unit, FINAL: l.final ? 'YES' : 'NO' },
+    ...{ 'STILL MISSING': (l.missing || []).map(x => MISSING[x]).join('; ') },
   }))
 }
 

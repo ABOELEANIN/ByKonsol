@@ -48,6 +48,8 @@ function MoneyOf({ m }: { m: Money }) {
         <Figure label="PAID DUTY" value={m.duty_paid} />
         <Figure label="DUTY BACK, PROVEN BY EXPORTS" value={m.duty_back} />
         <Figure label="DUTY BACK, ALREADY CLAIMED" value={m.duty_claimed} />
+        <Figure label="REFUSED GOODS: DUTY THAT COMES BACK" value={m.home_back} />
+        <Figure label="REFUSED GOODS: ALREADY CLAIMED" value={m.home_claimed} />
         <Figure label="CLAIMS NOT SENT YET" value={m.not_sent} />
         <Figure label="CLAIMS WITHOUT A DECISION" value={m.pending} />
         <Figure label="APPROVED, NOT RECEIVED" value={m.outstanding} color={m.outstanding ? C.amber : C.text} />
