@@ -1,7 +1,7 @@
 # ByKonsol app
 
 The ByKonsol logistics portal: Next.js 15 (App Router, React 19) on Vercel, with Supabase (Postgres, auth,
-storage) as the back end. Production: https://bykonsol.app · Test: https://bykonsol-test.vercel.app
+storage) as the back end. Production: https://mylogistics.bykonsol.app · Test: https://bykonsol-test.vercel.app
 
 ## Run it locally
 
@@ -110,7 +110,7 @@ compares it with the live one ([supabase/README.md](supabase/README.md)).
 ## Deploying
 
 - Test first: deploy to a preview and point https://bykonsol-test.vercel.app at it.
-- Production (https://bykonsol.app) only after the owner says **"go live"**.
+- Production (https://mylogistics.bykonsol.app) only after the owner says **"go live"**.
 - Vercel settings: install command `npm install`, build command `npm run build`, function region Dublin (dub1).
 - Security headers are set in `vercel.json` (keep `frame-ancestors 'self'`: the mobile view frames the app).
 

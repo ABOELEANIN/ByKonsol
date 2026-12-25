@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { unread, whyNot } from '@/shared/lib/answers'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
+import { CONTACT } from '@/infra/http/site'
 import { assistantLog, assistantSettings, markAssistantReviewed, saveAssistantSettings } from '../../data/site'
 
 /** Website editor → Assistant: the Portal Super Admin's settings for the website assistant and what visitors asked */
@@ -23,7 +24,7 @@ const DEF: Cfg = {
   enabled: true,
   title: 'Ask about ByKONSOL',
   greeting: 'Hi! I can explain how ByKONSOL works and how it helps logistics teams. What would you like to know?',
-  alert_email: 'ahmed@bykonsol.com',
+  alert_email: CONTACT,
   knowledge: '',
 }
 const VERDICT: Record<string, string> = {

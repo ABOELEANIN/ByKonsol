@@ -19,7 +19,7 @@ jobs:
       - name: Sign-in page answers within 10 s with its security headers
         run: |
           set -eu
-          url=https://bykonsol.app/login
+          url=https://mylogistics.bykonsol.app/login
           for i in 1 2 3; do
             if curl -sS -o /dev/null -D headers.txt -w '%{http_code} %{time_total}\n' --max-time 10 "$url" > result.txt; then
               read code secs < result.txt
@@ -34,12 +34,14 @@ jobs:
           done
           grep -qi "^content-security-policy:.*nonce-" headers.txt || { echo "::error::script nonce missing"; exit 1; }
           echo "::notice title=Uptime::$url HTTP $code in ${secs}s, security headers present"
-      - name: The old address sends visitors to the new one, and its server routes still answer
+      - name: The old addresses send visitors to the new one, and their server routes still answer
         run: |
           set -eu
-          to=$(curl -sS -o /dev/null -w '%{redirect_url}' --max-time 10 'https://bykonsol.vercel.app/reset?token_hash=a')
-          [ "$to" = 'https://bykonsol.app/reset?token_hash=a' ] || { echo "::error::the old address goes to: $to"; exit 1; }
+          for old in https://bykonsol.vercel.app https://bykonsol.app; do
+            to=$(curl -sS -o /dev/null -w '%{redirect_url}' --max-time 10 "$old/reset?token_hash=a")
+            [ "$to" = 'https://mylogistics.bykonsol.app/reset?token_hash=a' ] || { echo "::error::$old goes to: $to"; exit 1; }
+            to=$(curl -sS -o /dev/null -w '%{redirect_url}' --max-time 10 "$old/api/site-icon")
+            case "$to" in https://mylogistics.*) echo "::error::server routes of $old must stay there"; exit 1 ;; esac
+          done
           to=$(curl -sS -o /dev/null -w '%{redirect_url}' --max-time 10 https://www.bykonsol.app/)
           [ "$to" = 'https://bykonsol.app/' ] || { echo "::error::www goes to: $to"; exit 1; }
-          to=$(curl -sS -o /dev/null -w '%{redirect_url}' --max-time 10 https://bykonsol.vercel.app/api/site-icon)
-          case "$to" in https://bykonsol.app*) echo "::error::server routes of the old address must stay there"; exit 1 ;; esac

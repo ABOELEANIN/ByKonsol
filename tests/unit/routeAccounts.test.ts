@@ -263,17 +263,14 @@ describe('"I already have an account"', () => {
 })
 
 describe('the end of a registration', () => {
-  it('tells every Portal Super Admin with a real mailbox', async () => {
-    world(
-      { users: [{ email: 'owner@byk.example', language: 'ar' }, { email: 'x@portal.bykonsol.com' }, { email: null }] },
-      { 'rpc.fn_signup_submit': { full_name: 'Mona', organization_name: 'Nile Foods', state: 'held' } },
-    )
+  it('tells the mailbox of ByKonsol', async () => {
+    world({}, { 'rpc.fn_signup_submit': { full_name: 'Mona', organization_name: 'Nile Foods', state: 'held' } })
     expect(await answer(await REGISTRATION(post({})))).toMatchObject({
       status: 200,
       me: { organization_name: 'Nile Foods' },
     })
     await afterwards()
-    expect(mails().map(m => m.to)).toEqual(['owner@byk.example'])
+    expect(mails().map(m => m.to)).toEqual(['super.admin@bykonsol.app'])
     expect(JSON.stringify(mails())).toContain('Nile Foods')
   })
   it('a refusal of the database is told, and nobody is mailed', async () => {

@@ -282,7 +282,7 @@ describe('WhatsApp alerts', () => {
     const { db, res } = await send([message(), message({ payload: { buttons: [{ id: 'b', title: 'Done' }] } })])
     expect(res).toMatchObject({ sent: 2, failed: 0 })
     expect(now.wa.mock.calls).toEqual([
-      ['text', '201', 'Step is late\n\nOpen in ByKonsol: https://bykonsol.app/shipments/1'],
+      ['text', '201', 'Step is late\n\nOpen in ByKonsol: https://mylogistics.bykonsol.app/shipments/1'],
       ['buttons', '201', 'Step is late', [{ id: 'b', title: 'Done' }]],
     ])
     expect(db.admin.last('wa_messages', 'update')).toMatchObject({ status: 'sent', wa_id: 'wamid' })

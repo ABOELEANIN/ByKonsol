@@ -1,2 +1,4 @@
-/** The address of the live app. The old one, bykonsol.vercel.app, sends visitors here (next.config.js). */
-export const SITE = 'https://bykonsol.app'
+/** The address of the live app. The older ones, bykonsol.app and bykonsol.vercel.app, send visitors here (next.config.js). */
+export const SITE = 'https://mylogistics.bykonsol.app'
+/** Where ByKonsol is reached: shown on the website, and the notes to the owner go there */
+export const CONTACT = 'super.admin@bykonsol.app'

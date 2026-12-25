@@ -34,19 +34,6 @@ describe('registration', () => {
     const refused = { organization_signups: { status: 'DRAFT' }, 'organization_signups.delete': NO }
     await expect(drop(refused)).rejects.toThrow('lost')
   })
-  it('the note about a new one goes to real mailboxes, in the language of the person', async () => {
-    const users = [
-      { email: 'a@n.example', language: 'ar' },
-      { email: 'b@n.example', language: null },
-      { email: null },
-      { email: 'x@portal.bykonsol.com' },
-    ]
-    expect(await signup.superAdminMails(world({ users }).admin)).toEqual([
-      { email: 'a@n.example', language: 'ar' },
-      { email: 'b@n.example', language: 'en' },
-    ])
-    expect(await signup.superAdminMails(world({ users: NO }).admin)).toEqual([])
-  })
   it('the mailbox of the portal, with its sign-in', async () => {
     expect(await signup.portalMailbox(world().admin)).toBeNull()
     const box = { 'rpc.fn_assistant_alert_mailbox': [{ kind: 'shared', mailbox_id: 'm' }] }

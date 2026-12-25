@@ -1,4 +1,5 @@
 // The page as it comes with the app. What the Super Admin publishes takes its place (public.site_content, key 'landing').
+import { CONTACT } from '@/infra/http/site'
 import type { LandingContent } from './content'
 import { preview } from './preview'
 
@@ -7,7 +8,7 @@ export const DEFAULT_CONTENT: LandingContent = {
   previewRevision: 6,
   nav: {
     cta: {
-      href: 'mailto:ahmed@bykonsol.com?subject=ByKONSOL%20demo%20request',
+      href: `mailto:${CONTACT}?subject=ByKONSOL%20demo%20request`,
       label: 'Request Demo',
     },
     login: {
@@ -43,7 +44,7 @@ export const DEFAULT_CONTENT: LandingContent = {
     note: 'ByKONSOL · 2026',
   },
   contact: {
-    email: 'ahmed@bykonsol.com',
+    email: CONTACT,
   },
   sections: [
     {
@@ -265,7 +266,7 @@ export const DEFAULT_CONTENT: LandingContent = {
       type: 'cta',
       title: 'Get started free',
       primary: {
-        href: 'mailto:ahmed@bykonsol.com?subject=ByKONSOL%20demo%20request',
+        href: `mailto:${CONTACT}?subject=ByKONSOL%20demo%20request`,
         label: 'Request a Demo',
       },
       navLabel: '',
