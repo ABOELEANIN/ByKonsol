@@ -1,8 +1,8 @@
 {
-  "_about": "Requirements of the owner's programme V6.0 for the twelve compliance modules (sections 80 to 83). FUNCTIONAL_SCORECARD.md, MODULE_SCORECARD.md and modules/*.md are made from this file by `npm run scorecard`. Never set a status without the evidence named beside it.",
-  "programme": "v6",
+  "_about": "Requirements of the owner's programmes V6.0 and V7.0 (sections 42 to 45) for the twelve compliance modules. FUNCTIONAL_SCORECARD.md, MODULE_SCORECARD.md and modules/*.md are made from this file by `npm run scorecard`. Never set a status without the evidence named beside it. A criterion that came with V7.0 (since: v7) can only lower a score: the script takes the lower of the two shares, with and without it, so that new passes hide nothing that is open.",
+  "programme": "v7",
   "measuredAt": "2026-12-25",
-  "commit": "release 30 (migration 20261225213000)",
+  "commit": "release 32 (migration 20261225234000)",
   "target": 100,
   "dimensions": [
     {
@@ -163,6 +163,16 @@
           "evidence": "Only invented data and three demo organizations are in the app",
           "acceptance": [],
           "outstanding": "The first organization works with it"
+        },
+        {
+          "id": "F-2.4",
+          "requirement": "An order line is followed from its confirmation over shipment, receipt and shortage to its bill",
+          "status": "pass",
+          "evidence": "56_orders_and_files.sql; 60_whole_ways.sql",
+          "acceptance": [],
+          "scenarios": [15],
+          "since": "v7",
+          "outstanding": ""
         }
       ]
     },
@@ -194,6 +204,16 @@
           "evidence": "No real shipment is in the app",
           "acceptance": [],
           "outstanding": "The first organization works with it"
+        },
+        {
+          "id": "F-3.4",
+          "requirement": "The file of a shipment closes only when nothing is open",
+          "status": "pass",
+          "evidence": "56_orders_and_files.sql; 60_whole_ways.sql",
+          "acceptance": [],
+          "scenarios": [15],
+          "since": "v7",
+          "outstanding": ""
         }
       ]
     },
@@ -233,6 +253,16 @@
           "evidence": "17 of the 29 sources are confirmed",
           "acceptance": [],
           "outstanding": "Twelve sources wait for a person or for an official paper"
+        },
+        {
+          "id": "F-4.5",
+          "requirement": "Each import line bears its own differences; nothing is set off without a confirmed rule",
+          "status": "pass",
+          "evidence": "55_exposures.sql; 58_yearly_ways.sql",
+          "acceptance": [],
+          "scenarios": [3],
+          "since": "v7",
+          "outstanding": ""
         }
       ]
     },
@@ -272,6 +302,16 @@
           "evidence": "Tested with invented data only",
           "acceptance": [],
           "outstanding": "A factory tries it"
+        },
+        {
+          "id": "F-5.5",
+          "requirement": "Both authorities are independent, and what lacks an approval is listed",
+          "status": "pass",
+          "evidence": "60_whole_ways.sql",
+          "acceptance": [],
+          "scenarios": [8],
+          "since": "v7",
+          "outstanding": ""
         }
       ]
     },
@@ -326,6 +366,16 @@
           "evidence": "Newspapers disagree",
           "acceptance": [],
           "outstanding": "The decision of the Export Development Fund"
+        },
+        {
+          "id": "F-7.4",
+          "requirement": "Refund, drawback and support each run to the closed claim and stay apart",
+          "status": "pass",
+          "evidence": "60_whole_ways.sql",
+          "acceptance": [],
+          "scenarios": [1, 10],
+          "since": "v7",
+          "outstanding": ""
         }
       ]
     },
@@ -357,6 +407,16 @@
           "evidence": "Nothing is preset: Finance of each organization chooses",
           "acceptance": [],
           "outstanding": "An accountant reads the choices"
+        },
+        {
+          "id": "F-8.4",
+          "requirement": "Adjustments prepare themselves and are reconciled with the books that were read in",
+          "status": "pass",
+          "evidence": "55_exposures.sql; 57_guarantees_finance_support.sql",
+          "acceptance": [],
+          "scenarios": [3, 12],
+          "since": "v7",
+          "outstanding": ""
         }
       ]
     },
@@ -380,6 +440,16 @@
           "evidence": "Customs Law 207 of 2020, articles 1, 15 and 33: the full Arabic text and a full translation agree",
           "acceptance": [],
           "outstanding": "Compare with the Official Gazette, also from which day it counts"
+        },
+        {
+          "id": "F-9.3",
+          "requirement": "A year closes only when every difference has its settlement or answer",
+          "status": "pass",
+          "evidence": "55_exposures.sql; 58_yearly_ways.sql",
+          "acceptance": [],
+          "scenarios": [3, 4],
+          "since": "v7",
+          "outstanding": ""
         }
       ]
     },
@@ -394,6 +464,16 @@
           "status": "pass",
           "evidence": "39_landed_ways.sql; browser test \"free days and storage\"",
           "acceptance": [44],
+          "outstanding": ""
+        },
+        {
+          "id": "F-10.2",
+          "requirement": "A price that was used is never written over, and bills stand beside the contract",
+          "status": "pass",
+          "evidence": "56_orders_and_files.sql",
+          "acceptance": [],
+          "scenarios": [15],
+          "since": "v7",
           "outstanding": ""
         }
       ]
@@ -440,6 +520,16 @@
           "status": "pass",
           "evidence": "54_acceptance.sql",
           "acceptance": [52, 100],
+          "outstanding": ""
+        },
+        {
+          "id": "F-12.3",
+          "requirement": "The customs lists can be searched, put in order, saved as a view and downloaded",
+          "status": "pass",
+          "evidence": "tests/screens/screens.spec.ts \"lists\"",
+          "acceptance": [],
+          "scenarios": [],
+          "since": "v7",
           "outstanding": ""
         }
       ]
@@ -603,7 +693,23 @@
           "evidence": "tests/db/process/matrix.txt and coverage.txt; test:tenant and test:roles",
           "acceptance": [],
           "outstanding": ""
+        },
+        {
+          "id": "FNL-14",
+          "dimension": "calc",
+          "requirement": "The refund stands on its own rule: another rule of drawback does not move it",
+          "status": "pass",
+          "evidence": "55_exposures.sql; 60_whole_ways.sql",
+          "acceptance": [],
+          "scenarios": [1],
+          "since": "v7",
+          "outstanding": ""
         }
+      ],
+      "previous": 9.0,
+      "corrections": [
+        "The refund for refused goods has a rule of its own, no longer read from the drawback schemes (release 28)",
+        "The whole way from the refusal to the closed refund is one test (release 32)"
       ]
     },
     "DRW": {
@@ -742,7 +848,34 @@
           "evidence": "Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts \"duty back\"",
           "acceptance": [],
           "outstanding": ""
+        },
+        {
+          "id": "DRW-14",
+          "dimension": "ux",
+          "requirement": "A person of an organization has worked with the pages of the programme",
+          "status": "unverified",
+          "evidence": "Tested with invented data only, in the browser tests",
+          "acceptance": [],
+          "scenarios": [],
+          "since": "v7",
+          "outstanding": "The owner or a manager goes through the pages and says what is wrong"
+        },
+        {
+          "id": "DRW-15",
+          "dimension": "calc",
+          "requirement": "With random imports, claims and payments nothing gives back more than was paid",
+          "status": "pass",
+          "evidence": "59_random_years.sql",
+          "acceptance": [],
+          "scenarios": [],
+          "since": "v7",
+          "outstanding": ""
         }
+      ],
+      "previous": 10.0,
+      "corrections": [
+        "A drawback import has differences of its own in the yearly report (release 28)",
+        "Random imports, claims and payments are tested (release 32)"
       ]
     },
     "TAD": {
@@ -929,7 +1062,24 @@
           "evidence": "51_yearly_settlements.sql",
           "acceptance": [],
           "outstanding": ""
+        },
+        {
+          "id": "TAD-18",
+          "dimension": "calc",
+          "requirement": "From the import over the excess to the release of the guarantee every amount agrees",
+          "status": "pass",
+          "evidence": "60_whole_ways.sql",
+          "acceptance": [],
+          "scenarios": [2],
+          "since": "v7",
+          "outstanding": ""
         }
+      ],
+      "previous": 9.4,
+      "corrections": [
+        "A difference belongs to its import line and is never set off against another (release 28)",
+        "The amount of a settlement comes from the difference, not from the person who types (release 28)",
+        "Guarantees can be amended, claimed, cancelled and replaced (release 30)"
       ]
     },
     "FZN": {
@@ -1076,7 +1226,34 @@
           "evidence": "53_trace_and_tower.sql",
           "acceptance": [],
           "outstanding": ""
+        },
+        {
+          "id": "FZN-14",
+          "dimension": "ux",
+          "requirement": "A person of an organization has worked with the pages of the programme",
+          "status": "unverified",
+          "evidence": "Tested with invented data only, in the browser tests",
+          "acceptance": [],
+          "scenarios": [],
+          "since": "v7",
+          "outstanding": "The owner or a manager goes through the pages and says what is wrong"
+        },
+        {
+          "id": "FZN-15",
+          "dimension": "flow",
+          "requirement": "A lot that was not counted, or a shortage without its paper, holds the closing of a period",
+          "status": "pass",
+          "evidence": "30_zones.sql",
+          "acceptance": [],
+          "scenarios": [6],
+          "since": "v7",
+          "outstanding": ""
         }
+      ],
+      "previous": 10.0,
+      "corrections": [
+        "A place of filing, loading or discharge counts only with a confirmed use (release 28)",
+        "Lists with search, order, own views and download (release 31)"
       ]
     },
     "EZN": {
@@ -1236,7 +1413,45 @@
           "evidence": "Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts \"free and economic zones\"",
           "acceptance": [],
           "outstanding": ""
+        },
+        {
+          "id": "EZN-15",
+          "dimension": "ux",
+          "requirement": "A person of an organization has worked with the pages of the programme",
+          "status": "unverified",
+          "evidence": "Tested with invented data only, in the browser tests",
+          "acceptance": [],
+          "scenarios": [],
+          "since": "v7",
+          "outstanding": "The owner or a manager goes through the pages and says what is wrong"
+        },
+        {
+          "id": "EZN-16",
+          "dimension": "calc",
+          "requirement": "A year of two imports runs from the declaration to closed books with no amount typed in",
+          "status": "pass",
+          "evidence": "58_yearly_ways.sql",
+          "acceptance": [],
+          "scenarios": [3],
+          "since": "v7",
+          "outstanding": ""
+        },
+        {
+          "id": "EZN-17",
+          "dimension": "finance",
+          "requirement": "A year closes only when no difference is open",
+          "status": "pass",
+          "evidence": "55_exposures.sql; 58_yearly_ways.sql",
+          "acceptance": [],
+          "scenarios": [3, 4],
+          "since": "v7",
+          "outstanding": ""
         }
+      ],
+      "previous": 9.8,
+      "corrections": [
+        "A year closes only when every difference has its settlement or its approved answer (release 28)",
+        "One whole year, from two imports to closed books, is one test in which no amount is typed in (release 32)"
       ]
     },
     "TMP": {
@@ -1356,8 +1571,21 @@
           "evidence": "tests/db/process/matrix.txt and coverage.txt; test:tenant and test:roles",
           "acceptance": [],
           "outstanding": ""
+        },
+        {
+          "id": "TMP-12",
+          "dimension": "finance",
+          "requirement": "A guarantee keeps every amendment, claim and replacement",
+          "status": "pass",
+          "evidence": "57_guarantees_finance_support.sql",
+          "acceptance": [],
+          "scenarios": [7],
+          "since": "v7",
+          "outstanding": ""
         }
-      ]
+      ],
+      "previous": 9.8,
+      "corrections": ["Guarantees can be amended, claimed, cancelled and replaced (release 30)"]
     },
     "IDA": {
       "name": "Industrial development",
@@ -1501,8 +1729,21 @@
           "evidence": "tests/db/process/matrix.txt and coverage.txt; test:tenant and test:roles",
           "acceptance": [],
           "outstanding": ""
+        },
+        {
+          "id": "IDA-15",
+          "dimension": "logic",
+          "requirement": "An import approval says nothing about the figures of the other authority; an import without one is named",
+          "status": "pass",
+          "evidence": "60_whole_ways.sql",
+          "acceptance": [],
+          "scenarios": [8],
+          "since": "v7",
+          "outstanding": ""
         }
-      ]
+      ],
+      "previous": 8.6,
+      "corrections": ["Imports without an import approval are listed on the control tower (release 32)"]
     },
     "ICA": {
       "name": "Industrial control",
@@ -1637,7 +1878,34 @@
           "evidence": "tests/db/process/matrix.txt and coverage.txt; test:tenant and test:roles",
           "acceptance": [],
           "outstanding": ""
+        },
+        {
+          "id": "ICA-14",
+          "dimension": "logic",
+          "requirement": "Accepted figures say nothing about the import approval; production without them is named",
+          "status": "pass",
+          "evidence": "60_whole_ways.sql",
+          "acceptance": [],
+          "scenarios": [8],
+          "since": "v7",
+          "outstanding": ""
+        },
+        {
+          "id": "ICA-15",
+          "dimension": "db",
+          "requirement": "New accepted figures change nothing of what was made before them",
+          "status": "pass",
+          "evidence": "60_whole_ways.sql",
+          "acceptance": [],
+          "scenarios": [8],
+          "since": "v7",
+          "outstanding": ""
         }
+      ],
+      "previous": 9.0,
+      "corrections": [
+        "Orders without accepted figures on their day are listed on the control tower (release 32)",
+        "New figures in the middle of a year leave earlier production as it was: tested through the yearly report (release 32)"
       ]
     },
     "QIZ": {
@@ -1739,8 +2007,21 @@
           "evidence": "Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts \"qualified zones\"",
           "acceptance": [],
           "outstanding": ""
+        },
+        {
+          "id": "QIZ-10",
+          "dimension": "ux",
+          "requirement": "A person of an organization has worked with the pages of the programme",
+          "status": "unverified",
+          "evidence": "Tested with invented data only, in the browser tests",
+          "acceptance": [],
+          "scenarios": [],
+          "since": "v7",
+          "outstanding": "The owner or a manager goes through the pages and says what is wrong"
         }
-      ]
+      ],
+      "previous": 10.0,
+      "corrections": ["Lists with search, order, own views and download (release 31)"]
     },
     "COO": {
       "name": "Certificate of origin",
@@ -1870,7 +2151,33 @@
           "evidence": "Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts \"proof of origin\"",
           "acceptance": [],
           "outstanding": ""
+        },
+        {
+          "id": "COO-13",
+          "dimension": "ux",
+          "requirement": "A person of an organization has worked with the pages of the programme",
+          "status": "unverified",
+          "evidence": "Tested with invented data only, in the browser tests",
+          "acceptance": [],
+          "scenarios": [],
+          "since": "v7",
+          "outstanding": "The owner or a manager goes through the pages and says what is wrong"
+        },
+        {
+          "id": "COO-14",
+          "dimension": "calc",
+          "requirement": "A corrected origin of a material gives a new result and keeps the old one",
+          "status": "pass",
+          "evidence": "60_whole_ways.sql",
+          "acceptance": [],
+          "scenarios": [9],
+          "since": "v7",
+          "outstanding": ""
         }
+      ],
+      "previous": 9.3,
+      "corrections": [
+        "A corrected origin of a material gives a new result, and the old one stays with its reason: tested (release 32)"
       ]
     },
     "EDF": {
@@ -2000,7 +2307,34 @@
           "evidence": "Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts \"support programmes\"",
           "acceptance": [],
           "outstanding": ""
+        },
+        {
+          "id": "EDF-13",
+          "dimension": "ux",
+          "requirement": "A person of an organization has worked with the pages of the programme",
+          "status": "unverified",
+          "evidence": "Tested with invented data only, in the browser tests",
+          "acceptance": [],
+          "scenarios": [],
+          "since": "v7",
+          "outstanding": "The owner or a manager goes through the pages and says what is wrong"
+        },
+        {
+          "id": "EDF-14",
+          "dimension": "finance",
+          "requirement": "Support moves no duty and no guarantee",
+          "status": "pass",
+          "evidence": "60_whole_ways.sql",
+          "acceptance": [],
+          "scenarios": [10],
+          "since": "v7",
+          "outstanding": ""
         }
+      ],
+      "previous": 8.5,
+      "corrections": [
+        "The expected money comes from the programme and the receipts of exports (release 30)",
+        "Support is proven to move no duty and no guarantee (release 32)"
       ]
     },
     "LCM": {
@@ -2197,8 +2531,93 @@
           "evidence": "52_landed_adjustments.sql; tests/unit/adjustmentsPage.test.ts",
           "acceptance": [83],
           "outstanding": ""
+        },
+        {
+          "id": "LCM-20",
+          "dimension": "flow",
+          "requirement": "The assessment of customs prepares the adjustment by itself, once",
+          "status": "pass",
+          "evidence": "55_exposures.sql",
+          "acceptance": [],
+          "scenarios": [12],
+          "since": "v7",
+          "outstanding": ""
+        },
+        {
+          "id": "LCM-21",
+          "dimension": "finance",
+          "requirement": "An adjustment is reconciled only by an entry read in from the books",
+          "status": "pass",
+          "evidence": "57_guarantees_finance_support.sql",
+          "acceptance": [],
+          "scenarios": [3, 12],
+          "since": "v7",
+          "outstanding": ""
         }
+      ],
+      "previous": 9.8,
+      "corrections": [
+        "The assessment of customs prepares the adjustment by itself, once (release 28)",
+        "Finance is reminded, and an adjustment is reconciled only by an entry read in from the books (release 30)"
       ]
     }
+  },
+  "gates": [
+    {
+      "gate": "A critical financial calculation defect",
+      "state": "met",
+      "evidence": "None known: all acceptance tests, the 15 scenarios and the random-number tests pass on this commit"
+    },
+    {
+      "gate": "Unauthorized cross-tenant access",
+      "state": "met",
+      "evidence": "Every table and function asked by every kind of person: `npm run test:tenant`"
+    },
+    {
+      "gate": "Duplicate settlement or recovery exposure",
+      "state": "met",
+      "evidence": "55_exposures.sql, 59_random_years.sql and concurrent.sh"
+    },
+    {
+      "gate": "Disabled mandatory regulatory validation",
+      "state": "met",
+      "evidence": "Ports, regimes and approvals are refused in the database, not only on the page"
+    },
+    {
+      "gate": "Incomplete fiscal-year exposure reconciliation",
+      "state": "met",
+      "evidence": "Scenarios 3 and 4"
+    },
+    {
+      "gate": "Unresolved critical database integrity errors",
+      "state": "met",
+      "evidence": "All links are checked at the rebuild and at the restore drill"
+    },
+    {
+      "gate": "Failed mandatory acceptance scenarios",
+      "state": "met",
+      "evidence": "[SCENARIO_EVIDENCE.md](SCENARIO_EVIDENCE.md)"
+    },
+    {
+      "gate": "Unverified mandatory legal rules used in official processing",
+      "state": "open",
+      "evidence": "12 of 29 sources are not confirmed by a person; the monthly charge was not compared with the Official Gazette"
+    },
+    {
+      "gate": "Missing required operational or accounting approval",
+      "state": "open",
+      "evidence": "No accountant, customs broker or factory has confirmed the work"
+    },
+    {
+      "gate": "Unverified recovery capability",
+      "state": "open",
+      "evidence": "The restore is proven and timed; the minutes that would be lost are measured, and making a new project by hand is not timed"
+    }
+  ],
+  "previousTotals": {
+    "on": "25 December 2026, programme V6.0 (release 27)",
+    "engineering": 82.8,
+    "functional": 74.8,
+    "modules": 9.4
   }
 }

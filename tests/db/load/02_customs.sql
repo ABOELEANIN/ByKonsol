@@ -1,0 +1,28 @@
+-- One factory and one year of customs work: 500 imports of an economic zone, 500 orders and 500 exports, all through the functions of the app.
+-- Uses the helpers and the product of the process tests (58_yearly_ways.sql). The yearly report is timed at the end.
+set client_min_messages = warning;
+set role authenticated;
+select t.as_person('manager');
+do $$ declare g int; d date; begin
+  perform t.do(t.year_sql('2017', '2017-01-01', '2017-12-31'));
+  for g in 1..500 loop d := date '2017-01-02' + g % 300;
+    perform t.zone_import('LD-' || g, d, 1000, 10000 + g, case when g % 2 = 0 then '110100' else '110311' end); perform t.do(t.receive_no('LD-' || g));
+  end loop;
+end $$;
+reset role;
+-- the figures of the authority also hold for this year
+insert into cst.norm (tenant_id, layer, norm_no, item_code, uom, valid_from, valid_to, status, document_no, document_on, approved_at) values (t.id('NILE'), 'ACCEPTED', 'LD-ICA', 'Z-FG', 'KG', '2017-01-01', '2017-12-31', 'DRAFT', 'ICA-LD', '2017-01-01', now());
+insert into cst.norm_line (norm_id, tenant_id, line_no, item_code, net_qty, gross_qty, uom) select id, tenant_id, 1, 'C-MAT', 1, 1.05, 'KG' from cst.norm where norm_no = 'LD-ICA';
+update cst.norm set status = 'APPROVED' where norm_no = 'LD-ICA';
+set role authenticated;
+select t.as_person('manager');
+do $$ declare g int; d date; begin
+  for g in 1..500 loop d := date '2017-02-20' + g % 300;
+    perform t.zone_make('LO-' || g, 500, 500 + g % 60, 'LD-' || g || '/1', d); perform t.zone_export('LX-' || g, 400, 'LD-' || g || '/1', d + 2);
+  end loop;
+end $$;
+reset role;
+analyze;
+-- who opens the customs pages
+alter table public.load_people add customs_ok boolean not null default false;
+update public.load_people set customs_ok = true where tenant_id = t.id('NILE') and claims::jsonb ->> 'sub' in (select id::text from public.users where username in ('manager', 'approver'));

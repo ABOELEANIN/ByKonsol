@@ -39,6 +39,10 @@ const HOME: Home = {
     },
     { ...port, role: 'POL', direction: 'EXPORT', code: 'EGSOK', name: null, cleared: 1, clearing_days: 1 },
   ],
+  missing: [
+    { kind: 'NO_IDA', what: 'ICD-7 / 1', item_code: 'YARN', day: '2026-12-01', qty: 100, uom: 'KG' },
+    { kind: 'NO_ICA', what: 'MO-9', item_code: 'SHIRT', day: '2026-11-20', qty: 40, uom: null },
+  ],
   days: [
     { kind: 'SETTLEMENT', what: 'ST-1', due: '2026-12-20', days_left: -5 },
     { kind: 'CLAIM', what: 'DRW-1', due: '2027-01-10', days_left: 16 },
@@ -78,6 +82,15 @@ describe('the control tower', () => {
     expect(cells).toEqual(expect.arrayContaining(['ST-1', '-5', 'DRW-1', '16', '167']))
   })
 
+  it('names what stands without the approval of one of the two authorities', async () => {
+    await open()
+    await page.press('WITHOUT APPROVAL')
+    const text = page.text()
+    for (const word of ['ICD-7 / 1', 'YARN', '100 KG', 'MO-9', 'SHIRT']) expect(text).toContain(word)
+    expect(text).toContain('Import without an import approval (IDA)')
+    expect(text).toContain('Production without accepted consumption (ICA)')
+  })
+
   it('prints what the page shows', async () => {
     await open()
     await page.press('PDF IN ARABIC')
@@ -85,7 +98,8 @@ describe('the control tower', () => {
     const titles = report(HOME).map(p => p.title)
     expect(titles).toEqual([
       ...['CUSTOMS OBLIGATIONS', 'CUSTOMS SETTLEMENTS', 'EXPORT SUPPORT'],
-      ...['PORTS OF FILING', 'PORTS OF LOADING', 'PORTS OF DISCHARGE', 'LAST DAYS'],
+      ...['PORTS OF FILING', 'PORTS OF LOADING', 'PORTS OF DISCHARGE'],
+      ...['WITHOUT APPROVAL', 'LAST DAYS'],
     ])
     const all = AREAS.flatMap(a => a.kinds.map(k => `${a.area} ${k.kind}`))
     expect(new Set(all).size).toBe(all.length)
@@ -93,7 +107,9 @@ describe('the control tower', () => {
   })
 
   it('says when there is nothing, or no answer', async () => {
-    await open({ ...HOME, money: [], counts: [], ports: [], days: [] })
+    await open({ ...HOME, money: [], counts: [], ports: [], missing: [], days: [] })
+    await page.press('WITHOUT APPROVAL')
+    expect(page.text()).toContain('has its approval.')
     await page.press('PORTS')
     expect(page.text()).toContain('No declaration names its ports yet.')
     await page.press('LAST DAYS')

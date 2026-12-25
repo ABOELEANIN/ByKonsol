@@ -10365,5 +10365,9 @@
   "Delete this view": "删除此视图",
   "Name of the view": "视图名称",
   "No saved views yet.": "还没有保存的视图。",
-  "VIEWS": "视图"
+  "VIEWS": "视图",
+  "WITHOUT APPROVAL": "未获批准",
+  "Import without an import approval (IDA)": "没有进口批准的进口（IDA）",
+  "Production without accepted consumption (ICA)": "没有认可消耗量的生产（ICA）",
+  "Every import and every order of the last 12 months has its approval.": "过去12个月的每笔进口和每张生产单都有批准。"
 }

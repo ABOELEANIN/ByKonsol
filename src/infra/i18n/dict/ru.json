@@ -10365,5 +10365,9 @@
   "Delete this view": "Удалить этот вид",
   "Name of the view": "Название вида",
   "No saved views yet.": "Сохранённых видов пока нет.",
-  "VIEWS": "ВИДЫ"
+  "VIEWS": "ВИДЫ",
+  "WITHOUT APPROVAL": "БЕЗ РАЗРЕШЕНИЯ",
+  "Import without an import approval (IDA)": "Импорт без разрешения на импорт (IDA)",
+  "Production without accepted consumption (ICA)": "Производство без принятых норм расхода (ICA)",
+  "Every import and every order of the last 12 months has its approval.": "У каждого импорта и каждого заказа за последние 12 месяцев есть разрешение."
 }

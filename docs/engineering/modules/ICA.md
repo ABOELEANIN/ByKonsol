@@ -1,27 +1,36 @@
-<!-- Made by `npm run scorecard` from functional.json and acceptance.json. Do not edit by hand. -->
+<!-- Made by `npm run scorecard` from functional.json, acceptance.json and scenarios.json. Do not edit by hand. -->
 
 # ICA: Industrial control
 
 How much material a product may use: what the organization expects, what it submitted, what the authority accepted, and what was really used.
 
-**9.0 of 10.** Measured 2026-12-25 on release 30 (migration 20261225213000). Self-assessed: this is not a certification. Pass gives all points, partial gives half, failed and unverified give none.
+**9.0 of 10**, target 10. Measured 2026-12-25 on release 32 (migration 20261225234000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 can lower a score, never raise it.
+
+Before (programme V6.0) and now: 9.0 → **9.0**
+
+What the programme V7.0 corrected:
+
+- Orders without accepted figures on their day are listed on the control tower (release 32)
+- New figures in the middle of a year leave earlier production as it was: tested through the yearly report (release 32)
 
 - Tables: `cst.norm`, `cst.norm_line`, `cst.loss_kind`, `cst.loss_treatment`, `cst.paper`, `cst.bom_use`, `cst.making_order`, `cst.making_move`, `cst.norm_dispute`, `cst.norm_dispute_event`
 - Code: `src/features/industrial/`, `supabase/migrations/20261225104500_industrial_control_authority.sql`
 
 ## Database integrity and relationships (15 %)
 
-| Id    | Acceptance criterion                                                                  | Status        | Points | Evidence                                     | Acceptance tests                  | Still open |
-| ----- | ------------------------------------------------------------------------------------- | ------------- | ------ | -------------------------------------------- | --------------------------------- | ---------- |
-| ICA-1 | Four layers of figures: own, submitted, accepted and actual; none writes over another | VERIFIED PASS | 0.8    | 48_industrial_control.sql; 54_acceptance.sql | [53, 54](../TEST_EVIDENCE.md)     |            |
-| ICA-2 | Each version has its days, and a factory can have figures of its own                  | VERIFIED PASS | 0.8    | 48_industrial_control.sql; 54_acceptance.sql | [31, 32, 58](../TEST_EVIDENCE.md) |            |
+| Id     | Acceptance criterion                                                                  | Status        | Points | Evidence                                     | Acceptance tests                      | Still open |
+| ------ | ------------------------------------------------------------------------------------- | ------------- | ------ | -------------------------------------------- | ------------------------------------- | ---------- |
+| ICA-1  | Four layers of figures: own, submitted, accepted and actual; none writes over another | VERIFIED PASS | 0.5    | 48_industrial_control.sql; 54_acceptance.sql | [53, 54](../TEST_EVIDENCE.md)         |            |
+| ICA-2  | Each version has its days, and a factory can have figures of its own                  | VERIFIED PASS | 0.5    | 48_industrial_control.sql; 54_acceptance.sql | [31, 32, 58](../TEST_EVIDENCE.md)     |            |
+| ICA-15 | New accepted figures change nothing of what was made before them                      | VERIFIED PASS | 0.5    | 60_whole_ways.sql                            | [scenario 8](../SCENARIO_EVIDENCE.md) |            |
 
 ## Classification and logic (15 %)
 
-| Id    | Acceptance criterion                                                             | Status        | Points | Evidence                  | Acceptance tests          | Still open |
-| ----- | -------------------------------------------------------------------------------- | ------------- | ------ | ------------------------- | ------------------------- | ---------- |
-| ICA-3 | Figures count as accepted only with the number and the document of the authority | VERIFIED PASS | 0.8    | 48_industrial_control.sql | [59](../TEST_EVIDENCE.md) |            |
-| ICA-4 | Kinds of loss are compared one by one, also when the total is the same           | VERIFIED PASS | 0.8    | 54_acceptance.sql         | [57](../TEST_EVIDENCE.md) |            |
+| Id     | Acceptance criterion                                                                     | Status        | Points | Evidence                  | Acceptance tests                      | Still open |
+| ------ | ---------------------------------------------------------------------------------------- | ------------- | ------ | ------------------------- | ------------------------------------- | ---------- |
+| ICA-3  | Figures count as accepted only with the number and the document of the authority         | VERIFIED PASS | 0.5    | 48_industrial_control.sql | [59](../TEST_EVIDENCE.md)             |            |
+| ICA-4  | Kinds of loss are compared one by one, also when the total is the same                   | VERIFIED PASS | 0.5    | 54_acceptance.sql         | [57](../TEST_EVIDENCE.md)             |            |
+| ICA-14 | Accepted figures say nothing about the import approval; production without them is named | VERIFIED PASS | 0.5    | 60_whole_ways.sql         | [scenario 8](../SCENARIO_EVIDENCE.md) |            |
 
 ## Calculation accuracy (15 %)
 
@@ -32,9 +41,9 @@ How much material a product may use: what the organization expects, what it subm
 
 ## Regulatory compliance (15 %)
 
-| Id    | Acceptance criterion                                    | Status  | Points | Evidence                                                                       | Acceptance tests | Still open                                                                       |
-| ----- | ------------------------------------------------------- | ------- | ------ | ------------------------------------------------------------------------------ | ---------------- | -------------------------------------------------------------------------------- |
-| ICA-7 | That an authority sets the shares of waste has a source | PARTIAL | 0.8    | Customs Law 207 of 2020, articles 33 and 36, read as Arabic text of a law firm |                  | Confirm the source; read the decision that names the authority and its procedure |
+| Id    | Acceptance criterion                                    | Status                | Points | Evidence                                                                       | Acceptance tests | Still open                                                                       |
+| ----- | ------------------------------------------------------- | --------------------- | ------ | ------------------------------------------------------------------------------ | ---------------- | -------------------------------------------------------------------------------- |
+| ICA-7 | That an authority sets the shares of waste has a source | PARTIALLY IMPLEMENTED | 0.8    | Customs Law 207 of 2020, articles 33 and 36, read as Arabic text of a law firm |                  | Confirm the source; read the decision that names the authority and its procedure |
 
 ## Financial integrity (10 %)
 
@@ -50,10 +59,10 @@ How much material a product may use: what the organization expects, what it subm
 
 ## Frontend and user experience (5 %)
 
-| Id     | Acceptance criterion                                                        | Status        | Points | Evidence                                                                                                                                                                 | Acceptance tests | Still open                                                           |
-| ------ | --------------------------------------------------------------------------- | ------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- | -------------------------------------------------------------------- |
-| ICA-10 | Works in the browser                                                        | VERIFIED PASS | 0.3    | Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts "industrial control" |                  |                                                                      |
-| ICA-11 | A person of an organization has worked with the pages of the programme V6.0 | UNVERIFIED    | 0.0    | Tested with invented data only, in the browser tests                                                                                                                     |                  | The owner or a manager goes through the pages and says what is wrong |
+| Id     | Acceptance criterion                                                        | Status                         | Points | Evidence                                                                                                                                                                 | Acceptance tests | Still open                                                           |
+| ------ | --------------------------------------------------------------------------- | ------------------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- | -------------------------------------------------------------------- |
+| ICA-10 | Works in the browser                                                        | VERIFIED PASS                  | 0.3    | Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts "industrial control" |                  |                                                                      |
+| ICA-11 | A person of an organization has worked with the pages of the programme V6.0 | EXTERNAL VERIFICATION REQUIRED | 0.0    | Tested with invented data only, in the browser tests                                                                                                                     |                  | The owner or a manager goes through the pages and says what is wrong |
 
 ## Reporting and reconciliation (5 %)
 

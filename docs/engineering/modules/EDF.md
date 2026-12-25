@@ -1,10 +1,17 @@
-<!-- Made by `npm run scorecard` from functional.json and acceptance.json. Do not edit by hand. -->
+<!-- Made by `npm run scorecard` from functional.json, acceptance.json and scenarios.json. Do not edit by hand. -->
 
 # EDF: Export support
 
 A share of the export value that a support programme pays back.
 
-**8.5 of 10.** Measured 2026-12-25 on release 30 (migration 20261225213000). Self-assessed: this is not a certification. Pass gives all points, partial gives half, failed and unverified give none.
+**8.3 of 10**, target 10. Measured 2026-12-25 on release 32 (migration 20261225234000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 can lower a score, never raise it.
+
+Before (programme V6.0) and now: 8.5 → **8.3**
+
+What the programme V7.0 corrected:
+
+- The expected money comes from the programme and the receipts of exports (release 30)
+- Support is proven to move no duty and no guarantee (release 32)
 
 - Tables: `cst.claim`, `cst.claim_line`, `cst.claim_event`, `cst.declaration_line`, `cst.regime_pair`, `cst.support_programme`, `cst.support_rate`
 - Code: `src/features/claims/`, `src/features/customs/components/custody/`, `supabase/migrations/20261223233000_guarantees_and_claims.sql`, `supabase/migrations/20261224063000_programmes_and_licences.sql`, `supabase/migrations/20261225163000_support_additions.sql`
@@ -32,15 +39,16 @@ A share of the export value that a support programme pays back.
 
 ## Regulatory compliance (15 %)
 
-| Id    | Acceptance criterion                         | Status | Points | Evidence                                                                                                           | Acceptance tests | Still open                                                               |
-| ----- | -------------------------------------------- | ------ | ------ | ------------------------------------------------------------------------------------------------------------------ | ---------------- | ------------------------------------------------------------------------ |
-| EDF-6 | Rates, ceilings and conditions have a source | FAILED | 0.0    | Newspapers name figures and disagree about free zones; a law firm names 40 % added value for the earlier programme |                  | Decision of the Export Development Fund with rates, limits and last days |
+| Id    | Acceptance criterion                         | Status        | Points | Evidence                                                                                                           | Acceptance tests | Still open                                                               |
+| ----- | -------------------------------------------- | ------------- | ------ | ------------------------------------------------------------------------------------------------------------------ | ---------------- | ------------------------------------------------------------------------ |
+| EDF-6 | Rates, ceilings and conditions have a source | VERIFIED FAIL | 0.0    | Newspapers name figures and disagree about free zones; a law firm names 40 % added value for the earlier programme |                  | Decision of the Export Development Fund with rates, limits and last days |
 
 ## Financial integrity (10 %)
 
-| Id     | Acceptance criterion                                                                 | Status        | Points | Evidence                                        | Acceptance tests          | Still open |
-| ------ | ------------------------------------------------------------------------------------ | ------------- | ------ | ----------------------------------------------- | ------------------------- | ---------- |
-| EDF-11 | Claimed, approved, refused, recognised by Finance, received and open are six amounts | VERIFIED PASS | 1.0    | 53_trace_and_tower.sql "support"; 29_claims.sql | [38](../TEST_EVIDENCE.md) |            |
+| Id     | Acceptance criterion                                                                 | Status        | Points | Evidence                                        | Acceptance tests                       | Still open |
+| ------ | ------------------------------------------------------------------------------------ | ------------- | ------ | ----------------------------------------------- | -------------------------------------- | ---------- |
+| EDF-11 | Claimed, approved, refused, recognised by Finance, received and open are six amounts | VERIFIED PASS | 0.5    | 53_trace_and_tower.sql "support"; 29_claims.sql | [38](../TEST_EVIDENCE.md)              |            |
+| EDF-14 | Support moves no duty and no guarantee                                               | VERIFIED PASS | 0.5    | 60_whole_ways.sql                               | [scenario 10](../SCENARIO_EVIDENCE.md) |            |
 
 ## Workflow and automation (10 %)
 
@@ -50,9 +58,10 @@ A share of the export value that a support programme pays back.
 
 ## Frontend and user experience (5 %)
 
-| Id     | Acceptance criterion | Status        | Points | Evidence                                                                                                                                                                 | Acceptance tests | Still open |
-| ------ | -------------------- | ------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- | ---------- |
-| EDF-12 | Works in the browser | VERIFIED PASS | 0.5    | Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts "support programmes" |                  |            |
+| Id     | Acceptance criterion                                                   | Status                         | Points | Evidence                                                                                                                                                                 | Acceptance tests | Still open                                                           |
+| ------ | ---------------------------------------------------------------------- | ------------------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- | -------------------------------------------------------------------- |
+| EDF-12 | Works in the browser                                                   | VERIFIED PASS                  | 0.3    | Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts "support programmes" |                  |                                                                      |
+| EDF-13 | A person of an organization has worked with the pages of the programme | EXTERNAL VERIFICATION REQUIRED | 0.0    | Tested with invented data only, in the browser tests                                                                                                                     |                  | The owner or a manager goes through the pages and says what is wrong |
 
 ## Reporting and reconciliation (5 %)
 

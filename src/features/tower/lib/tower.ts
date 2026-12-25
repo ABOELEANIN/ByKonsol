@@ -18,12 +18,22 @@ export type Port = {
   fees: Record<string, number> | null
 }
 export type Day = { kind: string; what: string; due: string; days_left: number }
+/** What stands without its industrial approval: an import without the IDA, an order without the ICA. One says nothing about the other. */
+export type Missing = {
+  kind: 'NO_IDA' | 'NO_ICA'
+  what: string
+  item_code: string | null
+  day: string
+  qty: number | null
+  uom: string | null
+}
 export type Home = {
   as_of: string
   on: Record<string, boolean>
   money: Figure[]
   counts: Count[]
   ports: Port[]
+  missing: Missing[]
   days: Day[]
 }
 
@@ -152,6 +162,11 @@ export const dayKind = (kind: string) => labelIn(DEADLINES, kind)
 export const direction = (d: Port['direction']) => (d === 'IMPORT' ? 'Import' : 'Export')
 export const feesOf = (p: Port) => Object.entries(p.fees ?? {}).map(([currency, amount]) => ({ currency, amount }))
 
+export const MISSING = {
+  NO_IDA: 'Import without an import approval (IDA)',
+  NO_ICA: 'Production without accepted consumption (ICA)',
+} as const
+
 export const REPORT_TITLE = 'Customs control tower'
 /** The whole page as a report */
 export const report = (home: Home): ReportPart[] => [
@@ -174,6 +189,11 @@ export const report = (home: Home): ReportPart[] => [
         ]),
     }))
     .filter(p => p.rows.length),
+  {
+    title: 'WITHOUT APPROVAL',
+    heads: ['Day', 'Kind', 'Reference', 'Goods', 'Quantity', 'Unit'],
+    rows: home.missing.map(x => [x.day, { say: [MISSING[x.kind]] }, x.what, x.item_code, x.qty, x.uom]),
+  },
   {
     title: 'LAST DAYS',
     heads: ['Day', 'Kind', 'Reference', 'Days left'],

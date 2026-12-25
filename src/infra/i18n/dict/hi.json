@@ -10365,5 +10365,9 @@
   "Delete this view": "यह दृश्य हटाएँ",
   "Name of the view": "दृश्य का नाम",
   "No saved views yet.": "अभी कोई सहेजा गया दृश्य नहीं है।",
-  "VIEWS": "दृश्य"
+  "VIEWS": "दृश्य",
+  "WITHOUT APPROVAL": "बिना स्वीकृति",
+  "Import without an import approval (IDA)": "आयात स्वीकृति के बिना आयात (IDA)",
+  "Production without accepted consumption (ICA)": "स्वीकृत खपत के बिना उत्पादन (ICA)",
+  "Every import and every order of the last 12 months has its approval.": "पिछले 12 महीनों के हर आयात और हर ऑर्डर की स्वीकृति है।"
 }

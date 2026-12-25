@@ -1,10 +1,17 @@
-<!-- Made by `npm run scorecard` from functional.json and acceptance.json. Do not edit by hand. -->
+<!-- Made by `npm run scorecard` from functional.json, acceptance.json and scenarios.json. Do not edit by hand. -->
 
 # EZN: Economic zone
 
 Goods in a special economic zone; a sale to Egypt is an import.
 
-**9.8 of 10.** Measured 2026-12-25 on release 30 (migration 20261225213000). Self-assessed: this is not a certification. Pass gives all points, partial gives half, failed and unverified give none.
+**9.5 of 10**, target 10. Measured 2026-12-25 on release 32 (migration 20261225234000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 can lower a score, never raise it.
+
+Before (programme V6.0) and now: 9.8 → **9.5**
+
+What the programme V7.0 corrected:
+
+- A year closes only when every difference has its settlement or its approved answer (release 28)
+- One whole year, from two imports to closed books, is one test in which no amount is typed in (release 32)
 
 - Tables: `goods_services.lot`, `cst.guarantee`, `cst.reg_source`, `cst.custody_period`, `cst.custody_count`, `cst.component_certificate`, `cst.component_line`, `cst.valuation_rule`, `cst.zone_licence`, `cst.zone_licence_goods`, `cst.zone_order`, `cst.zone_move`, `cst.last_day_notice`, `cst.yearly_line`, `cst.settlement`
 - Code: `src/features/zones/`, `src/features/claims/`, `src/features/customs/components/custody/`, `supabase/migrations/20261223233000_guarantees_and_claims.sql`, `supabase/migrations/20261224003000_zone_custody.sql`, `supabase/migrations/20261224063000_programmes_and_licences.sql`, `supabase/migrations/20261224083000_zone_production.sql`, `src/features/yearly/`, `src/features/settlements/`
@@ -25,24 +32,26 @@ Goods in a special economic zone; a sale to Egypt is an import.
 
 ## Calculation accuracy (15 %)
 
-| Id     | Acceptance criterion                                                         | Status        | Points | Evidence                                                                                      | Acceptance tests              | Still open |
-| ------ | ---------------------------------------------------------------------------- | ------------- | ------ | --------------------------------------------------------------------------------------------- | ----------------------------- | ---------- |
-| EZN-3  | Values are kept apart and a set rule chooses the basis                       | VERIFIED PASS | 0.8    | 30_zones.sql "V5.0 6": three rules give three values for customs, an unknown value gives none |                               |            |
-| EZN-11 | A difference of the year from a zone runs from the import line to the charge | VERIFIED PASS | 0.8    | 54_acceptance.sql                                                                             | [73, 99](../TEST_EVIDENCE.md) |            |
+| Id     | Acceptance criterion                                                                    | Status        | Points | Evidence                                                                                      | Acceptance tests                      | Still open |
+| ------ | --------------------------------------------------------------------------------------- | ------------- | ------ | --------------------------------------------------------------------------------------------- | ------------------------------------- | ---------- |
+| EZN-3  | Values are kept apart and a set rule chooses the basis                                  | VERIFIED PASS | 0.5    | 30_zones.sql "V5.0 6": three rules give three values for customs, an unknown value gives none |                                       |            |
+| EZN-11 | A difference of the year from a zone runs from the import line to the charge            | VERIFIED PASS | 0.5    | 54_acceptance.sql                                                                             | [73, 99](../TEST_EVIDENCE.md)         |            |
+| EZN-16 | A year of two imports runs from the declaration to closed books with no amount typed in | VERIFIED PASS | 0.5    | 58_yearly_ways.sql                                                                            | [scenario 3](../SCENARIO_EVIDENCE.md) |            |
 
 ## Regulatory compliance (15 %)
 
-| Id     | Acceptance criterion                                                             | Status        | Points | Evidence                                                                                                                                        | Acceptance tests | Still open                   |
-| ------ | -------------------------------------------------------------------------------- | ------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------------------------- |
-| EZN-4  | Basis, ceiling and day of the rate have a source                                 | VERIFIED PASS | 0.5    | Law 83 of 2002, executive regulation, articles 20 and 21, on sczone.eg; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on) |                  |                              |
-| EZN-5  | The insurance policy for moved goods has a source and can be kept as a guarantee | VERIFIED PASS | 0.5    | Article 25; guarantee of the kind INSURANCE; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on)                            |                  |                              |
-| EZN-12 | Counts and shortages in economic zones have a source                             | PARTIAL       | 0.3    | A page of the Customs Authority was read                                                                                                        |                  | A person confirms the source |
+| Id     | Acceptance criterion                                                             | Status                | Points | Evidence                                                                                                                                        | Acceptance tests | Still open                   |
+| ------ | -------------------------------------------------------------------------------- | --------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------------------------- |
+| EZN-4  | Basis, ceiling and day of the rate have a source                                 | VERIFIED PASS         | 0.5    | Law 83 of 2002, executive regulation, articles 20 and 21, on sczone.eg; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on) |                  |                              |
+| EZN-5  | The insurance policy for moved goods has a source and can be kept as a guarantee | VERIFIED PASS         | 0.5    | Article 25; guarantee of the kind INSURANCE; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on)                            |                  |                              |
+| EZN-12 | Counts and shortages in economic zones have a source                             | PARTIALLY IMPLEMENTED | 0.3    | A page of the Customs Authority was read                                                                                                        |                  | A person confirms the source |
 
 ## Financial integrity (10 %)
 
-| Id     | Acceptance criterion                                                                       | Status        | Points | Evidence              | Acceptance tests         | Still open |
-| ------ | ------------------------------------------------------------------------------------------ | ------------- | ------ | --------------------- | ------------------------ | ---------- |
-| EZN-13 | Values of materials, work and cost stay apart, and duty is never above that on the product | VERIFIED PASS | 1.0    | 30_zones.sql "V5.0 6" | [9](../TEST_EVIDENCE.md) |            |
+| Id     | Acceptance criterion                                                                       | Status        | Points | Evidence                             | Acceptance tests                         | Still open |
+| ------ | ------------------------------------------------------------------------------------------ | ------------- | ------ | ------------------------------------ | ---------------------------------------- | ---------- |
+| EZN-13 | Values of materials, work and cost stay apart, and duty is never above that on the product | VERIFIED PASS | 0.5    | 30_zones.sql "V5.0 6"                | [9](../TEST_EVIDENCE.md)                 |            |
+| EZN-17 | A year closes only when no difference is open                                              | VERIFIED PASS | 0.5    | 55_exposures.sql; 58_yearly_ways.sql | [scenario 3, 4](../SCENARIO_EVIDENCE.md) |            |
 
 ## Workflow and automation (10 %)
 
@@ -52,9 +61,10 @@ Goods in a special economic zone; a sale to Egypt is an import.
 
 ## Frontend and user experience (5 %)
 
-| Id     | Acceptance criterion | Status        | Points | Evidence                                                                                                                                                                      | Acceptance tests | Still open |
-| ------ | -------------------- | ------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------- |
-| EZN-14 | Works in the browser | VERIFIED PASS | 0.5    | Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts "free and economic zones" |                  |            |
+| Id     | Acceptance criterion                                                   | Status                         | Points | Evidence                                                                                                                                                                      | Acceptance tests | Still open                                                           |
+| ------ | ---------------------------------------------------------------------- | ------------------------------ | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | -------------------------------------------------------------------- |
+| EZN-14 | Works in the browser                                                   | VERIFIED PASS                  | 0.3    | Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts "free and economic zones" |                  |                                                                      |
+| EZN-15 | A person of an organization has worked with the pages of the programme | EXTERNAL VERIFICATION REQUIRED | 0.0    | Tested with invented data only, in the browser tests                                                                                                                          |                  | The owner or a manager goes through the pages and says what is wrong |
 
 ## Reporting and reconciliation (5 %)
 

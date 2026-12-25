@@ -10365,5 +10365,9 @@
   "Delete this view": "حذف طريقة العرض هذه",
   "Name of the view": "اسم طريقة العرض",
   "No saved views yet.": "لا توجد طرق عرض محفوظة بعد.",
-  "VIEWS": "طرق العرض"
+  "VIEWS": "طرق العرض",
+  "WITHOUT APPROVAL": "بدون موافقة",
+  "Import without an import approval (IDA)": "استيراد بدون موافقة استيرادية (هيئة التنمية الصناعية)",
+  "Production without accepted consumption (ICA)": "إنتاج بدون معدلات استهلاك معتمدة (مصلحة الرقابة الصناعية)",
+  "Every import and every order of the last 12 months has its approval.": "كل واردات وأوامر آخر 12 شهراً لها موافقتها."
 }

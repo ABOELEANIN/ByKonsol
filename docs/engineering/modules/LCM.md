@@ -1,10 +1,17 @@
-<!-- Made by `npm run scorecard` from functional.json and acceptance.json. Do not edit by hand. -->
+<!-- Made by `npm run scorecard` from functional.json, acceptance.json and scenarios.json. Do not edit by hand. -->
 
 # LCM: Landed cost
 
 All cost of bringing goods in, divided over the goods.
 
-**9.8 of 10.** Measured 2026-12-25 on release 30 (migration 20261225213000). Self-assessed: this is not a certification. Pass gives all points, partial gives half, failed and unverified give none.
+**9.8 of 10**, target 10. Measured 2026-12-25 on release 32 (migration 20261225234000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 can lower a score, never raise it.
+
+Before (programme V6.0) and now: 9.8 → **9.8**
+
+What the programme V7.0 corrected:
+
+- The assessment of customs prepares the adjustment by itself, once (release 28)
+- Finance is reminded, and an adjustment is reconciled only by an entry read in from the books (release 30)
 
 - Tables: `goods_services.landed_charge`, `goods_services.landed_run`, `goods_services.landed_allocation`, `goods_services.charge_type`, `ops.consignment_unit`, `cst.declaration_tax`, `cst.cost_adjustment`, `cst.cost_adjustment_part`, `cst.cost_adjustment_lot`, `cst.cost_adjustment_event`, `cst.obligation_treatment`
 - Code: `src/features/landed/`, `supabase/migrations/20261224023000_landed_cost.sql`, `tests/db/process/32_landed.sql`, `src/features/adjustments/`, `supabase/migrations/20261225143000_landed_cost_adjustments.sql`
@@ -39,25 +46,27 @@ All cost of bringing goods in, divided over the goods.
 
 ## Financial integrity (10 %)
 
-| Id     | Acceptance criterion                                                                                      | Status        | Points | Evidence                                     | Acceptance tests                  | Still open |
-| ------ | --------------------------------------------------------------------------------------------------------- | ------------- | ------ | -------------------------------------------- | --------------------------------- | ---------- |
-| LCM-14 | Finance chooses the treatment, a second person approves, the entry in the books belongs to one adjustment | VERIFIED PASS | 0.5    | 52_landed_adjustments.sql; 54_acceptance.sql | [86, 87, 99](../TEST_EVIDENCE.md) |            |
-| LCM-15 | A cost with unknown duty is not final                                                                     | VERIFIED PASS | 0.5    | 46_home_use.sql; 32_landed.sql               | [42, 46](../TEST_EVIDENCE.md)     |            |
+| Id     | Acceptance criterion                                                                                      | Status        | Points | Evidence                                     | Acceptance tests                          | Still open |
+| ------ | --------------------------------------------------------------------------------------------------------- | ------------- | ------ | -------------------------------------------- | ----------------------------------------- | ---------- |
+| LCM-14 | Finance chooses the treatment, a second person approves, the entry in the books belongs to one adjustment | VERIFIED PASS | 0.3    | 52_landed_adjustments.sql; 54_acceptance.sql | [86, 87, 99](../TEST_EVIDENCE.md)         |            |
+| LCM-15 | A cost with unknown duty is not final                                                                     | VERIFIED PASS | 0.3    | 46_home_use.sql; 32_landed.sql               | [42, 46](../TEST_EVIDENCE.md)             |            |
+| LCM-21 | An adjustment is reconciled only by an entry read in from the books                                       | VERIFIED PASS | 0.3    | 57_guarantees_finance_support.sql            | [scenario 3, 12](../SCENARIO_EVIDENCE.md) |            |
 
 ## Workflow and automation (10 %)
 
-| Id     | Acceptance criterion                                                       | Status        | Points | Evidence                                                                                                                                                                                                                      | Acceptance tests          | Still open |
-| ------ | -------------------------------------------------------------------------- | ------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | ---------- |
-| LCM-5  | A new charge divides itself                                                | VERIFIED PASS | 0.3    | 32_landed.sql "save a cost", "the actual cost takes the place of the estimate"; browser test "landed cost"                                                                                                                    |                           |            |
-| LCM-10 | Prices come from the contracts for freight, clearance and storage          | VERIFIED PASS | 0.3    | 39_landed_ways.sql: prices of a contract per consignment, container, TEU, kg, cubic metre, percent and container day; container days become a cost that corrects itself when a container is saved; browser test "landed cost" |                           |            |
-| LCM-16 | Finance is told, and counts as informed only by its own person or a letter | VERIFIED PASS | 0.3    | 52_landed_adjustments.sql                                                                                                                                                                                                     | [86](../TEST_EVIDENCE.md) |            |
+| Id     | Acceptance criterion                                                       | Status        | Points | Evidence                                                                                                                                                                                                                      | Acceptance tests                       | Still open |
+| ------ | -------------------------------------------------------------------------- | ------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ---------- |
+| LCM-5  | A new charge divides itself                                                | VERIFIED PASS | 0.3    | 32_landed.sql "save a cost", "the actual cost takes the place of the estimate"; browser test "landed cost"                                                                                                                    |                                        |            |
+| LCM-10 | Prices come from the contracts for freight, clearance and storage          | VERIFIED PASS | 0.3    | 39_landed_ways.sql: prices of a contract per consignment, container, TEU, kg, cubic metre, percent and container day; container days become a cost that corrects itself when a container is saved; browser test "landed cost" |                                        |            |
+| LCM-16 | Finance is told, and counts as informed only by its own person or a letter | VERIFIED PASS | 0.3    | 52_landed_adjustments.sql                                                                                                                                                                                                     | [86](../TEST_EVIDENCE.md)              |            |
+| LCM-20 | The assessment of customs prepares the adjustment by itself, once          | VERIFIED PASS | 0.3    | 55_exposures.sql                                                                                                                                                                                                              | [scenario 12](../SCENARIO_EVIDENCE.md) |            |
 
 ## Frontend and user experience (5 %)
 
-| Id     | Acceptance criterion                                                        | Status        | Points | Evidence                                                                                                                                                                                      | Acceptance tests | Still open                                                           |
-| ------ | --------------------------------------------------------------------------- | ------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | -------------------------------------------------------------------- |
-| LCM-17 | Works in the browser                                                        | VERIFIED PASS | 0.3    | Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts "landed cost", "a landed cost adjustment" |                  |                                                                      |
-| LCM-18 | A person of an organization has worked with the pages of the programme V6.0 | UNVERIFIED    | 0.0    | Tested with invented data only, in the browser tests                                                                                                                                          |                  | The owner or a manager goes through the pages and says what is wrong |
+| Id     | Acceptance criterion                                                        | Status                         | Points | Evidence                                                                                                                                                                                      | Acceptance tests | Still open                                                           |
+| ------ | --------------------------------------------------------------------------- | ------------------------------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | -------------------------------------------------------------------- |
+| LCM-17 | Works in the browser                                                        | VERIFIED PASS                  | 0.3    | Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts "landed cost", "a landed cost adjustment" |                  |                                                                      |
+| LCM-18 | A person of an organization has worked with the pages of the programme V6.0 | EXTERNAL VERIFICATION REQUIRED | 0.0    | Tested with invented data only, in the browser tests                                                                                                                                          |                  | The owner or a manager goes through the pages and says what is wrong |
 
 ## Reporting and reconciliation (5 %)
 

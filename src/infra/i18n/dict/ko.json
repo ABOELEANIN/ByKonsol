@@ -10365,5 +10365,9 @@
   "Delete this view": "이 보기 삭제",
   "Name of the view": "보기 이름",
   "No saved views yet.": "저장된 보기가 아직 없습니다.",
-  "VIEWS": "보기"
+  "VIEWS": "보기",
+  "WITHOUT APPROVAL": "승인 없음",
+  "Import without an import approval (IDA)": "수입 승인이 없는 수입(IDA)",
+  "Production without accepted consumption (ICA)": "인정된 소비량이 없는 생산(ICA)",
+  "Every import and every order of the last 12 months has its approval.": "지난 12개월의 모든 수입과 생산 지시에 승인이 있습니다."
 }
