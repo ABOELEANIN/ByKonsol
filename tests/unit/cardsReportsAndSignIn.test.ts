@@ -197,7 +197,7 @@ describe('signing in', () => {
 describe('the map', () => {
   const m = {
     ...{ narrow: false, listOpen: false, replayOn: false, flows: false, byCompany: false, view: '2D', home: null },
-    ...{ liveData: null, compColor: { a: '#123456' } },
+    ...{ liveData: null, compColor: { a: '#123456' }, shipPorts: [] },
   }
   it('the legend names what is drawn now', async () => {
     const p = await draw(Legend, { m })
