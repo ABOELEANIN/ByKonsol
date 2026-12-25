@@ -1,21 +1,57 @@
-// Lists interface texts that are translated in some built-in languages but missing in others.
-// Usage: npm run i18n:check   (exit code 1 when something is missing)
-import { readFileSync, readdirSync } from 'node:fs'
+// Every text that a person can read is there in 12 languages: English in the code, the other 11 in src/infra/i18n/dict/.
+// Usage: npm run i18n:check                          the texts of the source code
+//        npm run i18n:check -- --database <name>     the messages of the functions of a rebuilt database (PGHOST, PGUSER, …)
+// Exit code 1 when a translation is missing. New text: add it to each of the 11 files, or, when nobody ever reads it, to
+// scripts/i18n/not-shown.json with the reason.
+import { fileURLToPath } from 'node:url'
+import { dbTexts } from './i18n/dbTexts.mjs'
+import { notShown } from './i18n/notShown.mjs'
+import { textsOf } from './i18n/texts.mjs'
+import { LANGUAGES, dictionaryOf, translator } from './i18n/words.mjs'
 
-const dir = new URL('../src/infra/i18n/dict/', import.meta.url)
-const langs = readdirSync(dir)
-  .filter(f => f.endsWith('.json'))
-  .map(f => f.slice(0, -5))
-const dicts = Object.fromEntries(langs.map(l => [l, JSON.parse(readFileSync(new URL(l + '.json', dir), 'utf8'))]))
-const all = new Set(langs.flatMap(l => Object.keys(dicts[l])))
-
-let missing = 0
-for (const l of langs) {
-  const gaps = [...all].filter(k => !dicts[l][k])
-  missing += gaps.length
-  console.log(`${l}: ${Object.keys(dicts[l]).length} texts, ${gaps.length} missing`)
-  for (const k of gaps.slice(0, 20)) console.log('   - ' + k)
-  if (gaps.length > 20) console.log(`   ... and ${gaps.length - 20} more`)
+const at = process.argv.indexOf('--database')
+const database = at > 0 ? process.argv[at + 1] : null
+const problems = []
+const report = (title, list) => {
+  if (!list.length) return
+  problems.push(...list)
+  console.log(`\n${title}: ${list.length}`)
+  for (const line of list.slice(0, 40)) console.log('  - ' + line)
+  if (list.length > 40) console.log(`  … and ${list.length - 40} more`)
 }
-console.log(`${all.size} texts in ${langs.length} built-in languages. de, hi, pt, ja, ru, ko come from the database.`)
-process.exit(missing ? 1 : 0)
+
+const listed = notShown(database ? 'not-shown-database.json' : 'not-shown.json')
+const texts = (database ? dbTexts(database) : textsOf(fileURLToPath(new URL('../src', import.meta.url)))).filter(
+  t => !listed.isNotShown(t),
+)
+const known = LANGUAGES.map(l => [l, translator(l)])
+const gaps = texts.flatMap(({ text, at }) => {
+  const missing = known.filter(([, has]) => !has(text)).map(([l]) => l)
+  return missing.length
+    ? [`"${text}" (${at[0]}) has no ${missing.length === LANGUAGES.length ? 'translation' : missing.join(', ')}`]
+    : []
+})
+report('Texts without a translation', gaps)
+report('Entries of the not-shown list that nothing needs any more', listed.leftOver())
+
+if (!database) {
+  const dicts = LANGUAGES.map(l => [l, dictionaryOf(l)])
+  const all = new Set(dicts.flatMap(([, words]) => Object.keys(words)))
+  const signs = text => (text.match(/\{[a-n]\}/g) ?? []).sort().join()
+  for (const [l, words] of dicts) {
+    const own = Object.entries(words)
+    report(
+      `Missing in ${l}.json`,
+      [...all].filter(en => !words[en]),
+    )
+    report(
+      `Changing parts such as {a} lost in ${l}.json`,
+      own.filter(([en, t]) => signs(en) !== signs(t)).map(([en]) => en),
+    )
+  }
+  console.log(`\n${all.size} translations in each of ${LANGUAGES.length} languages.`)
+}
+console.log(
+  `${texts.length} texts of the ${database ? 'database' : 'source code'} checked, ${gaps.length} without a full translation.`,
+)
+process.exit(problems.length ? 1 : 0)

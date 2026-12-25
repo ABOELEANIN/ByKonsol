@@ -70,7 +70,8 @@ function addPattern(m: Dict, en: string, text: string): boolean {
     .join('')
   for (const h of k.match(/\{[A-N]\}/g) || []) holes.push(h.toLowerCase())
   const literal = k.replace(/\{[A-N]\}/g, '')
-  if (!/\p{L}{3}/u.test(literal)) return false // nearly any text would match
+  // nearly any text would match; "TO: {A}" is clear enough
+  if (!/\p{L}{3}|^\p{L}{2}:/u.test(literal)) return false
   const bucket = !/[{]/.test(firstWord(k)) ? firstWord(k) : !/[{]/.test(lastWord(k)) ? lastWord(k) : ''
   let list = m.patterns.get(bucket)
   if (!list) m.patterns.set(bucket, (list = new Map()))

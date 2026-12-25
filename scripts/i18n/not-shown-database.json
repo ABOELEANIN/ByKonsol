@@ -1,0 +1,76 @@
+{
+  "between the jobs of the database, never on a screen": {
+    "texts": [
+      "assign_unregistered_uid: country must be a 2-letter ISO code",
+      "reply cut off",
+      "reply without body",
+      "enriched text shorter than original",
+      "unsafe html",
+      "agent thread not found",
+      "email_threads.organization_id does not match its mailbox",
+      "agent and intent are required",
+      "subject and body are required",
+      "AGENT_STOPPED: thread is {a}",
+      "run not found",
+      "({a} characters, md5 {b})",
+      "the answer has no usable rates",
+      "the rates of {a} are older than the ones in the list",
+      "the answer has none of our currencies",
+      "outbox row not found",
+      "new row violates row-level security policy for table \"mdx_rows\"",
+      "register_organization: the Arabic legal name is required",
+      "{a} cross-organization benchmarks rebuilt",
+      "{a} shared-mailbox threads queued for reading",
+      "Nightly learning: {a} benchmarks rebuilt, {b} emails queued.",
+      "{a} (master-data list {b})",
+      "answer {a}",
+      "ai_usage {a}",
+      "cst.claims {a}",
+      "Bearer {a}",
+      "HTTP {a}",
+      "TRIP {a}",
+      "{a} where hsc.row_key = $6 or hsc.hsc_code = $6",
+      "{a} where md.hsc_search(hsc) ilike '%'||$10||'%'"
+    ]
+  },
+  "written for the AI: its instructions and what it reads": {
+    "texts": [
+      "You are …",
+      "You translate …",
+      "<<<DOCUMENT>>> {a}",
+      "(heading, may stay the same)",
+      "(new HTML body)",
+      "(translated heading)",
+      "(translated HTML body)",
+      "{a}Database changes applied (migrations): {b}",
+      "{a}New tables/views: {b}",
+      "{a}Removed tables/views: {b}",
+      "{a}Changed columns (+added / -removed): {b}",
+      "{a}New functions: {b}",
+      "{a}Removed functions: {b}",
+      "{a}App change notes:",
+      "Issued by: {a}",
+      "Gazette: {a} {b}",
+      "Effective: {a}",
+      "Status: {a}",
+      "Amends: {a}",
+      "Amended by: {a}",
+      "Repeals: {a}",
+      "Repealed by: {a}",
+      "Domains: {a}",
+      "Change: {a}",
+      "Deadline {a}"
+    ]
+  },
+  "a first text that the person changes and that is translated with the typed texts": {
+    "texts": ["{a} for {{reference}}"]
+  },
+  "one of its full forms is shown and translated: … is ready for you, … is ready for Sales, … reply: …, … reply (YES): …": {
+    "texts": [
+      "Step \"{a}\" is ready{b}.",
+      "for {a}",
+      "Step completed from the email reply{a}: {b}",
+      "Daily reference rate {a} (fawazahmed0 currency-api){b}"
+    ]
+  }
+}

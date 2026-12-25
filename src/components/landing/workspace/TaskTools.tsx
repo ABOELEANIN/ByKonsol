@@ -29,7 +29,9 @@ export function AssignmentTool({ m }: { m: WorkspaceModel }) {
         const { owner } = t
         return (
           <div className="entry" key={t.name}>
-            <b>{`${i + 1}. ${t.name}`}</b>
+            <b>
+              {i + 1}. <span>{t.name}</span>
+            </b>
             <div className="pair">
               <Pick label="Owner" options={OWNERS} value={owner} onPick={v => change(i, { owner: v })} />
               <Line

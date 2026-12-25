@@ -53,8 +53,8 @@ branches opened before this rule are merged.
 
 - [ ] `npx tsc --noEmit -p .` shows no errors
 - [ ] `npm run lint` and `npm run format:check` pass
-- [ ] `npm run i18n:check` shows 0 missing, and new texts have their de, hi, pt, ja, ru, ko rows in
-      `public.name_translations` (12 languages, [ADR 0004](docs/adr/0004-twelve-languages.md))
+- [ ] `npm run i18n:check` passes: every new text is in all 11 files of `src/infra/i18n/dict/`
+      (12 languages, [ADR 0004](docs/adr/0004-twelve-languages.md))
 - [ ] A new table, view or function used with `.from()` / `.rpc()` has its line in `scripts/db-types/`
       and `npm run db:types` was run
 - [ ] `npm test` (unit tests) passes; new rules in `lib/` or `data/` get a test in `tests/unit/`
