@@ -8639,5 +8639,8 @@
   "Saved. Steps of this module are still assigned to this person.": "تم الحفظ. ما زالت هناك خطوات من هذه الوحدة مسندة إلى هذا الشخص.",
   "This module is switched off for you. Your Logistics Manager can switch it on.": "هذه الوحدة متوقفة لديك. يمكن لمدير اللوجستيات لديك تشغيلها.",
   "You cannot choose the modules of this person": "لا يمكنك اختيار وحدات هذا الشخص",
-  "Unknown module {a}": "وحدة غير معروفة {a}"
+  "Unknown module {a}": "وحدة غير معروفة {a}",
+  "Translated by AI. Only the official text of the law counts.": "ترجمة بالذكاء الاصطناعي. النص الرسمي للقانون وحده هو المعتمد.",
+  "SHOW ENGLISH TEXT": "عرض النص الإنجليزي",
+  "SHOW TRANSLATION": "عرض الترجمة"
 }

@@ -8639,5 +8639,8 @@
   "Choose which modules each user works with. A module that is off disappears for that user: menu, processes, shipments and steps. Nothing is deleted.": "Escolha com que módulos cada utilizador trabalha. Um módulo desligado desaparece para esse utilizador: menu, processos, envios e etapas. Nada é eliminado.",
   "ALL MODULES": "TODOS OS MÓDULOS",
   "NO USERS YET": "AINDA NÃO HÁ UTILIZADORES",
-  "Saved. Steps of this module are still assigned to this person.": "Guardado. Ainda há etapas deste módulo atribuídas a esta pessoa."
+  "Saved. Steps of this module are still assigned to this person.": "Guardado. Ainda há etapas deste módulo atribuídas a esta pessoa.",
+  "Translated by AI. Only the official text of the law counts.": "Traduzido por IA. Só o texto oficial da lei é válido.",
+  "SHOW ENGLISH TEXT": "MOSTRAR O TEXTO EM INGLÊS",
+  "SHOW TRANSLATION": "MOSTRAR A TRADUÇÃO"
 }

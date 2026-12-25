@@ -51,6 +51,21 @@ describe('texts in the language of the viewer', () => {
     setLanguage('en')
   })
 
+  it('asks for a whole sentence, also when a part of it is an interface word, and shows that translation', async () => {
+    const law = 'Agreement on trade in goods between the countries of the region — Egypt · in force since 2004'
+    fetchMock.mockImplementation(async () => answer([{ t: law, v: 'Accord complet' }]))
+    const asker = shownAsker('fr', async () => 'jwt', vi.fn())
+    setLanguage('fr')
+    const words = buildDict('fr', {})
+    addTranslation(words, 'Egypt', 'Égypte')
+    const show = (s: string) => translateShown(words, s, asker.ask)
+    show(law)
+    await vi.advanceTimersByTimeAsync(300)
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body)).p_texts).toContain(law)
+    expect(show(law)).toBe('Accord complet')
+    setLanguage('en')
+  })
+
   it('asks nothing for a visitor', async () => {
     const asker = shownAsker('fr', async () => null, vi.fn())
     asker.ask('Pen')

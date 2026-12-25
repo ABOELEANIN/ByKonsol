@@ -8639,5 +8639,8 @@
   "Choose which modules each user works with. A module that is off disappears for that user: menu, processes, shipments and steps. Nothing is deleted.": "각 사용자가 사용할 모듈을 선택하세요. 꺼진 모듈은 해당 사용자에게 메뉴, 프로세스, 선적, 단계에서 보이지 않습니다. 아무것도 삭제되지 않습니다.",
   "ALL MODULES": "모든 모듈",
   "NO USERS YET": "아직 사용자가 없습니다",
-  "Saved. Steps of this module are still assigned to this person.": "저장했습니다. 이 모듈의 단계가 아직 이 사람에게 배정되어 있습니다."
+  "Saved. Steps of this module are still assigned to this person.": "저장했습니다. 이 모듈의 단계가 아직 이 사람에게 배정되어 있습니다.",
+  "Translated by AI. Only the official text of the law counts.": "AI 번역입니다. 법령의 공식 원문만 효력이 있습니다.",
+  "SHOW ENGLISH TEXT": "영어 원문 보기",
+  "SHOW TRANSLATION": "번역 보기"
 }

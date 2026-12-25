@@ -8639,5 +8639,8 @@
   "Choose which modules each user works with. A module that is off disappears for that user: menu, processes, shipments and steps. Nothing is deleted.": "Выберите, с какими модулями работает каждый пользователь. Выключенный модуль исчезает для этого пользователя: меню, процессы, отправки и шаги. Ничего не удаляется.",
   "ALL MODULES": "ВСЕ МОДУЛИ",
   "NO USERS YET": "ПОЛЬЗОВАТЕЛЕЙ ПОКА НЕТ",
-  "Saved. Steps of this module are still assigned to this person.": "Сохранено. Этому человеку всё ещё назначены шаги этого модуля."
+  "Saved. Steps of this module are still assigned to this person.": "Сохранено. Этому человеку всё ещё назначены шаги этого модуля.",
+  "Translated by AI. Only the official text of the law counts.": "Переведено ИИ. Силу имеет только официальный текст закона.",
+  "SHOW ENGLISH TEXT": "ПОКАЗАТЬ АНГЛИЙСКИЙ ТЕКСТ",
+  "SHOW TRANSLATION": "ПОКАЗАТЬ ПЕРЕВОД"
 }

@@ -8639,5 +8639,8 @@
   "Choose which modules each user works with. A module that is off disappears for that user: menu, processes, shipments and steps. Nothing is deleted.": "चुनें कि हर उपयोगकर्ता किन मॉड्यूल के साथ काम करता है। बंद मॉड्यूल उस उपयोगकर्ता के लिए गायब हो जाता है: मेनू, प्रक्रियाएँ, शिपमेंट और चरण। कुछ भी हटाया नहीं जाता।",
   "ALL MODULES": "सभी मॉड्यूल",
   "NO USERS YET": "अभी कोई उपयोगकर्ता नहीं",
-  "Saved. Steps of this module are still assigned to this person.": "सहेजा गया। इस मॉड्यूल के चरण अब भी इस व्यक्ति को सौंपे हुए हैं।"
+  "Saved. Steps of this module are still assigned to this person.": "सहेजा गया। इस मॉड्यूल के चरण अब भी इस व्यक्ति को सौंपे हुए हैं।",
+  "Translated by AI. Only the official text of the law counts.": "AI द्वारा अनुवादित। केवल कानून का आधिकारिक पाठ मान्य है।",
+  "SHOW ENGLISH TEXT": "अंग्रेज़ी पाठ दिखाएँ",
+  "SHOW TRANSLATION": "अनुवाद दिखाएँ"
 }

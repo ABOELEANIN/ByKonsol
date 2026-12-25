@@ -136,3 +136,10 @@ select coalesce(string_agg(c.table_name || '.' || c.column_name, ' ' order by c.
   unl.un_date unl.un_function unl.un_status unl.unl_name unl.unl_type unl.wpi_no uom.aliases uom.base_uom uom.symbol
 ', '\s+')) \gset
 select t.ok('language', 'every text column of Master Data has 12 languages', :'lack' = '', :'lack');
+
+-- the legal library
+select t.ok('language', 'an English law that quotes Arabic words is English, a short mixed name is not', public.fn_text_script_lang(
+  repeat('Projects run under the special regime and keep the duty suspension. ', 5) || 'وارد نهائي', 'en') is null and public.fn_text_script_lang('Box قلم', 'en') = 'ar');
+insert into public.aim_legal_notes (inst_id, body_md) values ('law-of-the-test', E'## Law\n\n- Goods wait 30 days.') on conflict do nothing;
+select t.ok('language', 'the text of a law waits for its translation as a whole', (select state = 'waiting' and typed = E'## Law\n\n- Goods wait 30 days.'
+  from public.record_texts where tbl = 'public.aim_legal_notes' and fld = 'body_md' and pk ->> 'inst_id' = 'law-of-the-test'));

@@ -8639,5 +8639,8 @@
   "Saved. Steps of this module are still assigned to this person.": "已保存。该模块仍有步骤分配给此人。",
   "This module is switched off for you. Your Logistics Manager can switch it on.": "此模块已对您关闭。您的物流经理可以将其开启。",
   "You cannot choose the modules of this person": "您不能选择此人的模块",
-  "Unknown module {a}": "未知模块 {a}"
+  "Unknown module {a}": "未知模块 {a}",
+  "Translated by AI. Only the official text of the law counts.": "由 AI 翻译。仅以法律的官方文本为准。",
+  "SHOW ENGLISH TEXT": "显示英文原文",
+  "SHOW TRANSLATION": "显示译文"
 }
