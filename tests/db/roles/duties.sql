@@ -17,6 +17,7 @@ insert into t.duty (area, what, may, sql) values
   ('shipments', 'start a shipment', 'yyyynnn', format('select public.fn_shipment_start(%L)::text', t.id('DUTY'))),
   ('shipments', 'change a shipment', 'yyyynnn', format('update public.shipments set status = status where id = %L', t.id('DUTY'))),
   ('shipments', 'save the journey of a shipment', 'yyyynnn', format('select public.fn_shipment_journey_save(%L, ''{"mode":"SEA","from":"EGAAA","to":"EGBBB","etd":"2026-12-01","eta":"2026-12-30"}'')::text', t.id('DUTY'))),
+  ('shipments', 'save the courier of a shipment', 'yyyynnn', format('select public.fn_shipment_courier_save(%L, ''{"courier":"DHL","number":"1234567890"}'')::text', t.id('DUTY'))),
   ('shipments', 'save the free days and storage of a shipment', 'yyyynnn', format('select public.fn_shipment_port_days_save(%L, ''{"free":"14","day":"90","cur":"USD","store_free":"5"}'')::text', t.id('DUTY'))),
   ('contracts', 'keep a contract with its prices, in their own organization', 'yynnynn', 'select public.fn_contract_save(null, ''{"party_kind":"LINE","party_name":"Test Line","currency":"USD","valid_from":"2026-01-01","lines":[{"svc":"DDEM","free":"7","steps":[{"from":"8","price":"20"}]}]}'')::text'),
   ('shipments', 'delete a shipment', 'ynnnnnn', format('delete from public.shipments where id = %L', t.id('DUTY'))),

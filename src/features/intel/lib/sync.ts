@@ -10,8 +10,9 @@ import { intelClaimJobs, intelFinishJob, intelLogCall, intelUpsert, type AdminDb
 import { CONNECTORS, missingEnv } from './connectors'
 import { panvaya, searchSailings } from './connectors/panvaya'
 import { trackContainer } from './connectors/panvayaTracking'
+import { track17, trackParcel } from './connectors/track17'
 import { redact, type Logger } from './http'
-import type { ConnectorCtx, SyncResult } from './types'
+import type { Connector, ConnectorCtx, SyncResult } from './types'
 
 type Db = AdminDb
 
@@ -125,13 +126,14 @@ export async function testProvider(db: Db, env: Record<string, string | undefine
   }
 }
 
-/** An answer of Panvaya, or why there is none. Costs credits: check first who asks. */
-async function askPanvaya<T>(
+/** An answer of an outside service, or why there is none. Can cost money: check first who asks. */
+async function askService<T>(
+  service: Connector,
   db: Db,
   env: Record<string, string | undefined>,
   ask: (ctx: ConnectorCtx) => Promise<T>,
 ): Promise<T | { error: string }> {
-  const miss = missingEnv(panvaya, env)
+  const miss = missingEnv(service, env)
   if (miss.length) return { error: `Missing environment variable(s): ${miss.join(', ')}` }
   try {
     return await ask({ log: dbLogger(db), env })
@@ -145,11 +147,15 @@ export const findSailings = (
   db: Db,
   env: Record<string, string | undefined>,
   ask: Parameters<typeof searchSailings>[0],
-) => askPanvaya(db, env, ctx => searchSailings(ask, ctx))
+) => askService(panvaya, db, env, ctx => searchSailings(ask, ctx))
 
 /** The journey of one container. */
 export const findContainer = (
   db: Db,
   env: Record<string, string | undefined>,
   ask: Parameters<typeof trackContainer>[0],
-) => askPanvaya(db, env, ctx => trackContainer(ask, ctx))
+) => askService(panvaya, db, env, ctx => trackContainer(ask, ctx))
+
+/** Status and events of one courier parcel. */
+export const findParcel = (db: Db, env: Record<string, string | undefined>, ask: Parameters<typeof trackParcel>[0]) =>
+  askService(track17, db, env, ctx => trackParcel(ask, ctx))

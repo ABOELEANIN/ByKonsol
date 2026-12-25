@@ -5177,6 +5177,50 @@ test('the journey of a shipment is typed on its page, and My MAP gets it', async
   expect(mine).toMatchObject({ is_sample: false, carrier_name: 'Test Star', mode: 'SEA' })
 })
 
+test('courier: a shipment keeps its tracking number, and only a Portal Admin asks 17TRACK', async ({ page }) => {
+  const id = screenSql(`select id from public.shipments where reference = 'SHIP-1'`)
+  const card = page.getByRole('main')
+  const open = (button: string) =>
+    expect(async () => {
+      const it = card.getByRole('button', { name: button, exact: true })
+      if (!(await it.isVisible())) await card.getByText('COURIER', { exact: true }).first().click()
+      await it.click({ timeout: 500 })
+    }).toPass()
+  const save = card.getByRole('button', { name: 'SAVE', exact: true })
+  await signIn(page, 'manager')
+  await page.goto(`/shipments/${id}`)
+  await open('EDIT')
+  await card.getByLabel('TRACKING NUMBER').fill('12345 67890')
+  await save.click()
+  await expect(card.getByText('Enter both the courier and the tracking number')).toBeVisible()
+  await card.getByLabel('COURIER').selectOption('DHL')
+  await save.click()
+  await expect(card.getByRole('link', { name: 'TRACK', exact: true })).toHaveAttribute(
+    'href',
+    /dhl\.com.*tracking-id=1234567890$/,
+  )
+  await expect(card.getByRole('button', { name: 'LIVE STATUS' })).toHaveCount(0)
+
+  addPerson('parcels', 'portal_admin', 'platform')
+  await page.context().clearCookies()
+  await signIn(page, 'parcels')
+  await page.route('**/api/route/parcel', r => r.fulfill({ status: 502, json: { error: 'No parcel left' } }), {
+    times: 1,
+  })
+  await page.goto(`/shipments/${id}`)
+  await open('LIVE STATUS')
+  await expect(card.getByText('No parcel left')).toBeVisible()
+  await page.route('**/api/route/parcel', r => {
+    expect(r.request().postDataJSON()).toEqual({ courier: 'DHL', number: '1234567890' })
+    const events = [{ time: '2026-12-25T08:00:00Z', text: 'Arrived at the hub', place: 'CAIRO' }]
+    return r.fulfill({ json: { number: '1234567890', status: 'InTransit', expected: '2026-12-28T10:00:00Z', events } })
+  })
+  await card.getByRole('button', { name: 'LIVE STATUS' }).click()
+  await expect(card.getByText('On its way')).toBeVisible()
+  await expect(card.getByText('Dec 28, 2026, 10:00 UTC')).toBeVisible()
+  await expect(card.getByText('Arrived at the hub · CAIRO')).toBeVisible()
+})
+
 test('free days and storage come from the shipment and its contract, and My MAP counts them', async ({ page }) => {
   const id = screenSql(`select md5('port-days')::uuid`)
   screenSql(`insert into public.shipments

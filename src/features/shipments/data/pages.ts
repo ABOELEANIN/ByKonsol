@@ -43,6 +43,9 @@ export const shipmentDetail = (db: Db, id: string) =>
 /** public.fn_shipment_journey: ship or flight, ports and dates of one shipment. */
 export const shipmentJourney = (db: Db, id: string) => db.rpc('fn_shipment_journey', { p_shipment: id })
 
+/** public.fn_shipment_courier: courier and tracking number of one shipment. */
+export const shipmentCourier = (db: Db, id: string) => db.rpc('fn_shipment_courier', { p_shipment: id })
+
 /** public.fn_shipment_port_days: free days and storage at the port of arrival; nothing for other than an import. */
 export const shipmentPortDays = (db: Db, id: string) => db.rpc('fn_shipment_port_days', { p_shipment: id })
 

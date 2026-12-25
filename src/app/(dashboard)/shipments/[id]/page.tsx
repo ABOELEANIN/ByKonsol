@@ -4,6 +4,8 @@ import { RunPanel, SharedShipmentCard, ShipmentEmails, ShipmentWhatsApp, type Sh
 import {
   colorOf,
   type ContractChoice,
+  CourierCard,
+  type CourierOf,
   FileCard,
   JourneyCard,
   OrdersCard,
@@ -24,6 +26,7 @@ import {
 import {
   contractChoices,
   getShared,
+  shipmentCourier,
   shipmentDetail,
   shipmentFile,
   shipmentJourney,
@@ -43,6 +46,8 @@ const isShared = (s: Shared, isManager: boolean) => s.parties.length > 1 || (s.o
 
 const manages = (me: Awaited<ReturnType<typeof getMe>>) =>
   !!me && (me.portal_role === 'logistics_manager' || !!me.isPlatformAdmin)
+
+const isAdmin = (me: Awaited<ReturnType<typeof getMe>>) => !!me?.isPlatformAdmin
 
 /** What keeps the file open: for managers only; without an answer the page has no such card */
 const fileFor = async (supabase: Awaited<ReturnType<typeof createClient>>, id: string, isManager: boolean) =>
@@ -76,6 +81,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
     paperList,
     file,
     { data: orders },
+    { data: courier },
   ] = await Promise.all([
     systemTools(supabase),
     shipmentDetail(supabase, id),
@@ -86,6 +92,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
     shipmentPapers(supabase, id),
     fileFor(supabase, id, isManager),
     shipmentOrders(supabase, id),
+    shipmentCourier(supabase, id),
   ])
   const [detail, steps] = [found(details), needed(stepList)]
   const tools = rowsOf<SystemTool>(toolRows)
@@ -102,6 +109,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
       <ShipmentFacts shipment={shipment} detail={detail} />
       <OrdersCard shipmentId={id} module={module_code ?? ''} home={recordOf<ShipmentOrders>(orders)} />
       <JourneyCard shipmentId={id} journey={journey as Journey | null} />
+      <CourierCard shipmentId={id} courier={recordOf<CourierOf>(courier)} live={isAdmin(me)} />
       <PortDaysCard shipmentId={id} days={days as PortDays | null} contracts={rowsOf<ContractChoice>(contracts)} />
       <PapersCard papers={needed(paperList) as Papers | null} />
       <FileCard shipmentId={id} file={file} />

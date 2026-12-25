@@ -1,47 +1,15 @@
 'use client'
+import dynamic from 'next/dynamic'
 import { createClient } from '@/infra/supabase/client'
-import { loadLabel, loadRule, loadsOf } from '@/shared/lib/loadTypes'
-import { LoadSign } from '@/shared/ui/LoadSign'
-import PortPicker from '@/shared/ui/PortPicker'
+import { loadLabel } from '@/shared/lib/loadTypes'
 import { saveJourney } from '../../data/shipments'
-import { formOf, loadFor, MODES, modeOf, toSave, viaList, type Journey, type JourneyForm } from '../../lib/journey'
+import { formOf, MODES, modeOf, toSave, viaList, type Journey, type JourneyForm } from '../../lib/journey'
 import { EditCard } from './EditCard'
-import { box, Field, grid, Moment, Shown } from './fields'
+import { Field, grid, Moment, Shown } from './fields'
+import { DATE_BOXES, LoadRule } from './journeyParts'
 
-const DATE_BOXES = [
-  ['etd', 'PLANNED DEPARTURE'],
-  ['atd', 'ACTUAL DEPARTURE'],
-  ['eta', 'PLANNED ARRIVAL'],
-  ['ata', 'ACTUAL ARRIVAL'],
-] as const
-
-/** The picture of the load type and what it means, in one sentence */
-const LoadRule = ({ load }: { load: string }) => (
-  <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-    <LoadSign load={load} size={40} />
-    <span style={{ fontSize: 12, lineHeight: 1.4, color: 'var(--byk-dim)' }}>{loadRule(load)}</span>
-  </span>
-)
-
-/** Full or shared container or truck; nothing to choose by air */
-function LoadBox({ mode, load, set }: { mode: string; load: string; set: (load: string) => void }) {
-  const choices = loadsOf(mode)
-  if (!choices.length) return null
-  const chosen = loadFor(mode, load)
-  return (
-    <Field label="LOAD TYPE">
-      <select style={box} value={chosen} onChange={e => set(e.target.value)}>
-        <option value="">—</option>
-        {choices.map(t => (
-          <option key={t.code} value={t.code}>
-            {t.label}
-          </option>
-        ))}
-      </select>
-      {chosen && <LoadRule load={chosen} />}
-    </Field>
-  )
-}
+// the boxes, with the list of ports, come when somebody edits
+const JourneyBoxes = dynamic(() => import('./JourneyBoxes').then(m => m.JourneyBoxes))
 
 /** What is saved now. */
 function JourneyView({ j }: { j: Journey }) {
@@ -74,61 +42,6 @@ function JourneyView({ j }: { j: Journey }) {
       {DATE_BOXES.map(([k, label]) => (
         <Field shown key={k} label={label}>
           <Moment at={j[k]} />
-        </Field>
-      ))}
-    </div>
-  )
-}
-
-/** The ports where the goods change ship, in the order of the journey */
-function ViaBoxes({ via, set }: { via: string; set: (via: string) => void }) {
-  const ports = viaList(via)
-  return (
-    <>
-      {ports.map((code, i) => (
-        <Field key={`${i}-${code}`} label={`PORT IN BETWEEN ${i + 1}`}>
-          <PortPicker value={code} onChange={v => set(ports.map((p, x) => (x === i ? v : p)).join(','))} />
-        </Field>
-      ))}
-      {ports.length < 8 && (
-        <Field key={`next-${ports.length}`} label="ADD A PORT IN BETWEEN">
-          <PortPicker value="" onChange={v => set([...ports, v].join(','))} />
-        </Field>
-      )}
-    </>
-  )
-}
-
-function JourneyBoxes({ f, set }: { f: JourneyForm; set: (k: keyof JourneyForm, v: string) => void }) {
-  return (
-    <div style={grid}>
-      <Field label="HOW IT TRAVELS">
-        <select style={box} value={f.mode} onChange={e => set('mode', e.target.value)}>
-          <option value="">—</option>
-          {MODES.map(([k, label]) => (
-            <option key={k} value={k}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </Field>
-      <LoadBox mode={f.mode} load={f.load} set={v => set('load', v)} />
-      <Field label="SHIP OR FLIGHT">
-        <input style={box} maxLength={200} value={f.vessel} onChange={e => set('vessel', e.target.value)} />
-      </Field>
-      <Field label="VOYAGE NUMBER">
-        <input style={box} maxLength={200} value={f.voyage} onChange={e => set('voyage', e.target.value)} />
-      </Field>
-      <Field label="PORT OF LOADING">
-        <PortPicker value={f.from} onChange={v => set('from', v)} />
-      </Field>
-      <Field label="PORT OF DISCHARGE">
-        <PortPicker value={f.to} onChange={v => set('to', v)} />
-      </Field>
-      <ViaBoxes via={f.via} set={v => set('via', v)} />
-      {DATE_BOXES.map(([k, label]) => (
-        <Field key={k} label={label}>
-          <input type="datetime-local" style={box} value={f[k]} onChange={e => set(k, e.target.value)} />
         </Field>
       ))}
     </div>

@@ -4,7 +4,7 @@ import { refuse } from '@/infra/http/refuse'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { listOf, numberIn, readBody, text } from '@/infra/http/input'
 import { findSailings } from '@/features/intel'
-import { panvayaOff } from '@/features/intel/gate'
+import { serviceOff } from '@/features/intel/gate'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -25,7 +25,7 @@ export async function POST(req: Request) {
   const [from, to] = [b.from.toUpperCase(), b.to.toUpperCase()]
   if (![from, to].every(p => /^[A-Z]{2}[A-Z0-9]{3}$/.test(p))) return refuse('Pick a FROM and a TO place', 400)
 
-  const off = await panvayaOff()
+  const off = await serviceOff('PANVAYA')
   if (off) return off
 
   const found = await findSailings(createAdminClient(), process.env, {
