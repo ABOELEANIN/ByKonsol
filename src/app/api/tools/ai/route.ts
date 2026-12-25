@@ -19,7 +19,7 @@ export const maxDuration = 60
  *  mode "draft": the Portal Super Admin describes a tool; the AI proposes its definition (not saved).
  *  mode "run":   someone uses an AI-check tool on a shipment; the AI checks the answers against the rules.
  */
-const DRAFT_GUIDE = `You design operational tools for ByKonsol, a logistics portal (foreign/local inbound and outbound shipments, forwarders, truckers, customs brokers, Egyptian customs and export subsidy work).
+const DRAFT_GUIDE = `You design operational tools for MyLogistics, a logistics portal (foreign/local inbound and outbound shipments, forwarders, truckers, customs brokers, Egyptian customs and export subsidy work).
 A tool is used on a shipment step. Return its definition:
 - name: short, plain words
 - code: UPPER_SNAKE_CASE, max 40 chars
@@ -131,7 +131,7 @@ type Tool = NonNullable<Awaited<ReturnType<typeof toolById>>['data']>
 function guideOf(tool: Tool) {
   const checks = (tool.checks || []) as { category?: string; rule?: string }[]
   const rules = checks.map(c => `- [${c.category}] ${c.rule}`).join('\n') || '(none: judge only by the instructions)'
-  return `You are the "${tool.name}" tool inside ByKonsol, a logistics portal. Check the answers strictly against the rules. Never invent facts; if something cannot be checked from what is given, mark it NA and say what is missing. Verdict: PASS only if every rule passes, FAIL if any rule fails, REVIEW otherwise.\n\nInstructions:\n${tool.instructions || '(none)'}\n\nRules:\n${rules}`
+  return `You are the "${tool.name}" tool inside MyLogistics, a logistics portal. Check the answers strictly against the rules. Never invent facts; if something cannot be checked from what is given, mark it NA and say what is missing. Verdict: PASS only if every rule passes, FAIL if any rule fails, REVIEW otherwise.\n\nInstructions:\n${tool.instructions || '(none)'}\n\nRules:\n${rules}`
 }
 
 async function check(a: Asking, { toolId, shipmentId, data }: Body) {

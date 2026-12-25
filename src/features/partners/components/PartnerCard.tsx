@@ -22,7 +22,7 @@ export function PartnerCard({ m }: { m: PartnerModel }) {
       title={t('Organization')}
       note={
         d.org.is_tenant && !d.can_edit_org
-          ? t('This organization manages its own card on ByKONSOL; only it can change these details.')
+          ? t('This organization manages its own card on MyLogistics; only it can change these details.')
           : t('Shared organization card: changes are seen by every organization that works with it.')
       }
       right={

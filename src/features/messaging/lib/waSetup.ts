@@ -63,19 +63,19 @@ const ORG = 'Example Trading'
 const TEMPLATES = [
   {
     name: 'byk_step_ready',
-    text: 'Update from {{1}} for shipment {{2}}: the step {{3}} is ready for {{4}}. Please act on it in the ByKonsol portal.',
+    text: 'Update from {{1}} for shipment {{2}}: the step {{3}} is ready for {{4}}. Please act on it in the MyLogistics portal.',
     values: [ORG, 'FIN-0231', 'Customs clearance', 'Logistics'],
     buttons: ['Done', 'Need help'],
   },
   {
     name: 'byk_notice',
-    text: 'Notice from {{1}} about shipment {{2}}: {{3}}. Please see the ByKonsol portal for details.',
+    text: 'Notice from {{1}} about shipment {{2}}: {{3}}. Please see the MyLogistics portal for details.',
     values: [ORG, 'FIN-0231', 'The documents have arrived'],
     buttons: [],
   },
   {
     name: 'byk_milestone',
-    text: 'Update from {{1}}: shipment {{2}} reached the milestone {{3}}. Please see the ByKonsol portal for details.',
+    text: 'Update from {{1}}: shipment {{2}} reached the milestone {{3}}. Please see the MyLogistics portal for details.',
     values: [ORG, 'FIN-0231', 'Vessel departed'],
     buttons: [],
   },

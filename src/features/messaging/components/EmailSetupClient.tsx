@@ -45,7 +45,7 @@ export default function EmailSetupClient({
   return (
     <div style={{ padding: '16px 20px' }}>
       <div style={{ marginBottom: 16, fontFamily: exo, fontSize: 13, color: C.sec }}>
-        {`${companyName.toUpperCase()} · CONNECT THE MAILBOXES BYKONSOL READS AND SENDS FROM`}
+        {`${companyName.toUpperCase()} · CONNECT THE MAILBOXES MYLOGISTICS READS AND SENDS FROM`}
       </div>
       {box.loading ? (
         <Empty>LOADING…</Empty>

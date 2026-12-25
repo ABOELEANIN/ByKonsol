@@ -88,7 +88,7 @@ export function System() {
     <SettingsCard id="system" icon="system-settings" title="SYSTEM SETTINGS">
       <div style={row}>
         <span style={label}>PLATFORM</span>
-        <span style={{ ...value, color: '#38BDF8' }}>ByKONSOL LOGISTICS ORCHESTRATION</span>
+        <span style={{ ...value, color: '#38BDF8' }}>MyLogistics LOGISTICS ORCHESTRATION</span>
       </div>
       <div style={row}>
         <span style={label}>VERSION</span>

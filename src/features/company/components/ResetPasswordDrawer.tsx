@@ -8,7 +8,7 @@ type Person = { id: string; full_name?: string | null; username?: string | null 
 const WhatHappens = ({ person }: { person: Person | null }) => (
   <div style={{ fontSize: 14, color: C.sec, lineHeight: 1.5, marginBottom: 12 }}>
     Type a temporary password and give it to {person?.full_name} ({person?.username}). Their old password stops working
-    now, and ByKonsol asks them to choose their own the next time they sign in.
+    now, and MyLogistics asks them to choose their own the next time they sign in.
   </div>
 )
 

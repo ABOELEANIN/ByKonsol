@@ -143,7 +143,7 @@ async function sendOut(
     messageId,
     inReplyTo: talk.inReplyTo || undefined,
     references: talk.references.length ? talk.references : undefined,
-    headers: { 'X-Mailer': 'ByKonsol' },
+    headers: { 'X-Mailer': 'MyLogistics' },
     attachments: files.map(f => ({ filename: f.name, content: f.content, contentType: f.mime })),
   })
   const raw = built.message as Buffer
@@ -256,7 +256,8 @@ export async function POST(req: NextRequest) {
 
   // record it in ByKonsol and move the attachments next to the conversation
   const { data: rec, error: rErr } = await recorded(admin, user.id, b, { cred, people, talk, mail, files })
-  if (rErr) return NextResponse.json({ ok: true, warning: 'Sent, but ByKonsol could not file a copy: ' + rErr.message })
+  if (rErr)
+    return NextResponse.json({ ok: true, warning: 'Sent, but MyLogistics could not file a copy: ' + rErr.message })
   if (files.length && rec?.message) await keepFiles(admin, rec, files)
   return NextResponse.json({ ok: true, thread_id: rec?.thread, message_id: rec?.message, filed_in_sent: filed })
 }

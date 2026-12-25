@@ -98,7 +98,7 @@ describe('the empty form', () => {
     expect(cell.alignment).toMatchObject({ vertical: 'middle', wrapText: true })
     expect(wb.getWorksheet('Detail').getCell('A1').fill.fgColor.argb).toBe('FF0F766E')
     expect([wb.creator, blob.type]).toEqual([
-      'ByKonsol',
+      'MyLogistics',
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     ])
   })

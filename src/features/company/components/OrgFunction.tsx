@@ -67,7 +67,7 @@ function FunctionActions({ m, g, f, fi, members }: FunctionProps & { fi: number;
               [
                 members ? `${members} person(s) lose this function.` : '',
                 f.mailbox
-                  ? `Its shared mailbox ${f.mailbox.email} is disconnected and its emails removed from ByKonsol.`
+                  ? `Its shared mailbox ${f.mailbox.email} is disconnected and its emails removed from MyLogistics.`
                   : '',
               ]
                 .filter(Boolean)

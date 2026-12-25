@@ -16,7 +16,7 @@ const GOOGLE: MailProvider = {
   tokenUrl: 'https://oauth2.googleapis.com/token',
   redirectUri,
   mailAllowed: scope => scope.includes('https://mail.google.com/'),
-  allowMail: 'Please tick the box that lets ByKonsol read, send and organise your Gmail, then try again',
+  allowMail: 'Please tick the box that lets MyLogistics read, send and organise your Gmail, then try again',
   who: async token => {
     const answer = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
       headers: { Authorization: `Bearer ${token.access_token}` },

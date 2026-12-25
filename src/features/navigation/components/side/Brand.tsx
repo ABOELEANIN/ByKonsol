@@ -53,13 +53,13 @@ export function Brand({ m }: { m: SideMenu }) {
             style={{
               fontFamily: 'Orbitron,sans-serif',
               fontWeight: 900,
-              fontSize: 16,
+              fontSize: 15,
               color: 'var(--byk-text)',
-              letterSpacing: '0.08em',
+              letterSpacing: '0.02em',
             }}
             translate="no"
           >
-            KONSOL
+            MyLogistics
           </div>
           <div
             style={{

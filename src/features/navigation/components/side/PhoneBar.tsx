@@ -54,7 +54,7 @@ export function PhoneBar({
       </button>
       <Link
         href="/home"
-        aria-label="ByKONSOL home"
+        aria-label="MyLogistics home"
         style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none' }}
       >
         <BykMark size={28} />

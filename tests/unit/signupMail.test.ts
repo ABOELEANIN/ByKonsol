@@ -95,12 +95,12 @@ describe('texts', () => {
     const own = (held: boolean) => ownerMail({ name: 'Ann', email: 'a@b.co', company: 'Nile', held, link: LIVE })
     expect(own(true).text.split('\n\n')).toEqual([
       'Ann (a@b.co) registered Nile.',
-      'It looks like an organization ByKonsol already knows, so it is on hold until you decide.',
+      'It looks like an organization MyLogistics already knows, so it is on hold until you decide.',
       LIVE,
     ])
     expect(own(false).text).toContain('Assign them as Logistics Manager or Logistics Director.')
     expect(own(false).html).toMatchSnapshot()
-    expect(own(false).subject).toBe('New ByKonsol registration')
+    expect(own(false).subject).toBe('New MyLogistics registration')
   })
 })
 
@@ -193,8 +193,8 @@ describe('sending', () => {
       auth: { user: 'resend', pass: 'key' },
     })
     expect(mail.send.mock.calls.map(c => c[0].from)).toEqual([
-      'ByKonsol <app@bykonsol.app>',
-      'ByKonsol <update@bykonsol.app>',
+      'MyLogistics <app@bykonsol.app>',
+      'MyLogistics <update@bykonsol.app>',
     ])
     expect(mail.box).not.toHaveBeenCalled()
   })
@@ -203,7 +203,7 @@ describe('sending', () => {
     smtp({ RESEND_API_KEY: 'key', SMTP_HOST: '', MAIL_FALLBACK: 'mailbox' })
     mail.send.mockRejectedValueOnce({ code: 'EENVELOPE' })
     expect(await sendMail(admin, 'a@b.co', m)).toBe(true)
-    expect(mail.send.mock.lastCall?.[0].from).toEqual({ name: 'ByKonsol', address: 'portal@example.com' })
+    expect(mail.send.mock.lastCall?.[0].from).toEqual({ name: 'MyLogistics', address: 'portal@example.com' })
     expect(said).toHaveBeenCalledWith('Resend did not take a mail:', 'EENVELOPE')
     said.mockRestore()
   })
@@ -222,7 +222,7 @@ describe('sending', () => {
       accessToken: 'token',
     })
     expect(mail.send).toHaveBeenLastCalledWith({
-      from: { name: 'ByKonsol', address: 'portal@example.com' },
+      from: { name: 'MyLogistics', address: 'portal@example.com' },
       to: 'a@b.co',
       ...m,
     })

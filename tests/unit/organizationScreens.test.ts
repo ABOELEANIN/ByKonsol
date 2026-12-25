@@ -55,7 +55,7 @@ it('a decision on one registration leaves the words typed for another', async ()
   const onChanged = vi.fn()
   const part = await partOf(NewRegistrations, { onChanged })
   await part.unfold()
-  expect(part.text()).toContain('An organization with this name is already in ByKonsol: Old firm')
+  expect(part.text()).toContain('An organization with this name is already in MyLogistics: Old firm')
   expect(buttons(part, 'CREATE A NEW ORGANIZATION')).toHaveLength(1) // not for a Tax ID that exists
   expect(buttons(part, 'JOIN THE EXISTING ORGANIZATION')).toHaveLength(1) // not into the platform
   await click(buttons(part, 'ASK FOR INFORMATION')[1])
@@ -85,7 +85,7 @@ it('a role is given to a person whose organization exists', async () => {
   const { post } = sends()
   const part = await partOf(NewRegistrations, {})
   await part.unfold()
-  expect(part.text()).toContain('Already in ByKonsol, will not be linked: Two Ltd')
+  expect(part.text()).toContain('Already in MyLogistics, will not be linked: Two Ltd')
   expect(part.text()).toContain('already has a Logistics Manager: Omar')
   await part.press('ASSIGN AS LOGISTICS MANAGER')
   expect(post).toHaveBeenLastCalledWith({ id: 'a', action: 'LM', reason: '' })

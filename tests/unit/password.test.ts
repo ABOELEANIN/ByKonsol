@@ -3,10 +3,17 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { leakedPassword, passwordRefusal, TEMP_PASSWORD_RULE, tempPasswordProblem } from '@/shared/lib/password'
 
 describe('tempPasswordProblem', () => {
-  it.each(['', 'short1', 'abcdefghijk', '12345678901', '123456@abcd', 'Password123', 'ByKonsol2026x', 'admin12345xy'])(
-    'refuses %j',
-    p => expect(tempPasswordProblem(p)).toBe(TEMP_PASSWORD_RULE),
-  )
+  it.each([
+    '',
+    'short1',
+    'abcdefghijk',
+    '12345678901',
+    '123456@abcd',
+    'Password123',
+    'ByKonsol2026x',
+    'MyLogistics26x',
+    'admin12345xy',
+  ])('refuses %j', p => expect(tempPasswordProblem(p)).toBe(TEMP_PASSWORD_RULE))
   it.each(['Tq7vLm2pXz', 'river42-Lantern', 'k9Gh3Jw0Pq1s'])('accepts %j', p =>
     expect(tempPasswordProblem(p)).toBeNull(),
   )

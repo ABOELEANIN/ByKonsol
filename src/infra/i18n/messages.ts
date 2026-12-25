@@ -283,12 +283,12 @@ const T: Record<string, [string, string, string, string, string]> = {
   Until: ['حتى', 'Bitiş', "Jusqu'au", 'Hasta', '截止'],
   Details: ['التفاصيل', 'Ayrıntılar', 'Détails', 'Detalles', '详情'],
   Connection: ['الاتصال', 'Bağlantı', 'Connexion', 'Conexión', '连接'],
-  'This organization also uses ByKONSOL. Connect to share shipments and documents with it.': [
-    'هذه المؤسسة تستخدم ByKONSOL أيضًا. اتصل بها لمشاركة الشحنات والمستندات.',
-    'Bu kuruluş da ByKONSOL kullanıyor. Sevkiyat ve belgeleri paylaşmak için bağlanın.',
-    'Cette organisation utilise aussi ByKONSOL. Connectez-vous pour partager expéditions et documents.',
-    'Esta organización también usa ByKONSOL. Conéctate para compartir envíos y documentos.',
-    '该组织也在使用 ByKONSOL。连接后即可共享货运和单据。',
+  'This organization also uses MyLogistics. Connect to share shipments and documents with it.': [
+    'هذه المؤسسة تستخدم MyLogistics أيضًا. اتصل بها لمشاركة الشحنات والمستندات.',
+    'Bu kuruluş da MyLogistics kullanıyor. Sevkiyat ve belgeleri paylaşmak için bağlanın.',
+    'Cette organisation utilise aussi MyLogistics. Connectez-vous pour partager expéditions et documents.',
+    'Esta organización también usa MyLogistics. Conéctate para compartir envíos y documentos.',
+    '该组织也在使用 MyLogistics。连接后即可共享货运和单据。',
   ],
   'Request connection': ['طلب الاتصال', 'Bağlantı iste', 'Demander la connexion', 'Solicitar conexión', '申请连接'],
   'Shared organization card: changes are seen by every organization that works with it.': [
@@ -298,12 +298,12 @@ const T: Record<string, [string, string, string, string, string]> = {
     'Ficha compartida: los cambios los ven todas las organizaciones que trabajan con este socio.',
     '共享组织卡片：所有与该合作伙伴合作的组织都能看到更改。',
   ],
-  'This organization manages its own card on ByKONSOL; only it can change these details.': [
-    'هذه المؤسسة تدير بطاقتها على ByKONSOL؛ هي وحدها يمكنها تعديل هذه البيانات.',
-    'Bu kuruluş kartını ByKONSOL üzerinde kendisi yönetiyor; bu bilgileri yalnızca o değiştirebilir.',
-    'Cette organisation gère sa propre fiche sur ByKONSOL ; elle seule peut modifier ces informations.',
-    'Esta organización gestiona su propia ficha en ByKONSOL; solo ella puede cambiar estos datos.',
-    '该组织在 ByKONSOL 上自行管理其卡片；只有它可以修改这些信息。',
+  'This organization manages its own card on MyLogistics; only it can change these details.': [
+    'هذه المؤسسة تدير بطاقتها على MyLogistics؛ هي وحدها يمكنها تعديل هذه البيانات.',
+    'Bu kuruluş kartını MyLogistics üzerinde kendisi yönetiyor; bu bilgileri yalnızca o değiştirebilir.',
+    'Cette organisation gère sa propre fiche sur MyLogistics ; elle seule peut modifier ces informations.',
+    'Esta organización gestiona su propia ficha en MyLogistics; solo ella puede cambiar estos datos.',
+    '该组织在 MyLogistics 上自行管理其卡片；只有它可以修改这些信息。',
   ],
   'Private to your organization': [
     'خاص بمؤسستك',
@@ -312,19 +312,19 @@ const T: Record<string, [string, string, string, string, string]> = {
     'Privado de tu organización',
     '仅贵组织可见',
   ],
-  'If an organization with this tax ID already exists on ByKONSOL, it is linked instead of duplicated.': [
-    'إذا كانت مؤسسة بهذا الرقم الضريبي موجودة بالفعل على ByKONSOL فسيتم ربطها بدلاً من تكرارها.',
-    'Bu vergi numarasıyla ByKONSOL’da bir kuruluş varsa, kopyalanmak yerine bağlanır.',
-    "Si une organisation avec ce numéro fiscal existe déjà sur ByKONSOL, elle est liée au lieu d'être dupliquée.",
-    'Si ya existe en ByKONSOL una organización con este NIF, se vincula en lugar de duplicarse.',
-    '若 ByKONSOL 上已存在该税号的组织，将直接关联而不会重复创建。',
+  'If an organization with this tax ID already exists on MyLogistics, it is linked instead of duplicated.': [
+    'إذا كانت مؤسسة بهذا الرقم الضريبي موجودة بالفعل على MyLogistics فسيتم ربطها بدلاً من تكرارها.',
+    'Bu vergi numarasıyla MyLogistics’te bir kuruluş varsa, kopyalanmak yerine bağlanır.',
+    "Si une organisation avec ce numéro fiscal existe déjà sur MyLogistics, elle est liée au lieu d'être dupliquée.",
+    'Si ya existe en MyLogistics una organización con este NIF, se vincula en lugar de duplicarse.',
+    '若 MyLogistics 上已存在该税号的组织，将直接关联而不会重复创建。',
   ],
-  'Found on ByKONSOL: {name}. It will be linked, not duplicated.': [
-    'موجودة على ByKONSOL: {name}. سيتم ربطها وليس تكرارها.',
-    "ByKONSOL'da bulundu: {name}. Kopyalanmayacak, bağlanacak.",
-    'Trouvée sur ByKONSOL : {name}. Elle sera liée, pas dupliquée.',
-    'Encontrada en ByKONSOL: {name}. Se vinculará, no se duplicará.',
-    '已在 ByKONSOL 找到：{name}。将直接关联，不会重复。',
+  'Found on MyLogistics: {name}. It will be linked, not duplicated.': [
+    'موجودة على MyLogistics: {name}. سيتم ربطها وليس تكرارها.',
+    "MyLogistics'te bulundu: {name}. Kopyalanmayacak, bağlanacak.",
+    'Trouvée sur MyLogistics : {name}. Elle sera liée, pas dupliquée.',
+    'Encontrada en MyLogistics: {name}. Se vinculará, no se duplicará.',
+    '已在 MyLogistics 找到：{name}。将直接关联，不会重复。',
   ],
   'Leave empty to number it automatically.': [
     'اتركه فارغًا للترقيم التلقائي.',

@@ -74,7 +74,8 @@ async function link(i: Inbound, code: string) {
   if (!(await saveIncoming(i.db, { ...i.row, event: 'link' }))) return
   const { data: r } = await waConfirmLink(i.db, { p_phone: i.from, p_code: code })
   if (!r?.ok) {
-    const failed = 'That code is not valid or has expired. Open your profile in ByKonsol and press LINK WHATSAPP again.'
+    const failed =
+      'That code is not valid or has expired. Open your profile in MyLogistics and press LINK WHATSAPP again.'
     return reply(i, failed, null)
   }
   const { data: w } = await waUserByPhone(i.db, { p_phone: i.from })
@@ -85,7 +86,7 @@ async function link(i: Inbound, code: string) {
   await saveSender(i.db, i.m.id, who)
   await reply(
     i,
-    `✓ Linked. This WhatsApp now belongs to ${r.name} at ${r.company} in ByKonsol. Alerts will arrive here; reply to an alert to file photos or documents on that shipment.`,
+    `✓ Linked. This WhatsApp now belongs to ${r.name} at ${r.company} in MyLogistics. Alerts will arrive here; reply to an alert to file photos or documents on that shipment.`,
     who,
   )
 }
@@ -94,7 +95,7 @@ async function unknownSender(i: Inbound) {
   if (!(await saveIncoming(i.db, { ...i.row, event: 'unknown' }))) return
   await reply(
     i,
-    'This number is not linked to a ByKonsol user. Sign in to the portal and use LINK WHATSAPP in your profile.',
+    'This number is not linked to a MyLogistics user. Sign in to the portal and use LINK WHATSAPP in your profile.',
     null,
   )
 }
@@ -157,7 +158,7 @@ async function fileMessage(i: Known, place: Place) {
   const example = refs.length ? `, e.g. ${refs.slice(0, 6).join(', ')}` : ''
   await reply(
     i,
-    `Saved in ByKonsol for ${i.who.company}. To file it on a shipment, reply to an alert or send the shipment reference${example}.`,
+    `Saved in MyLogistics for ${i.who.company}. To file it on a shipment, reply to an alert or send the shipment reference${example}.`,
     i.who,
   )
 }

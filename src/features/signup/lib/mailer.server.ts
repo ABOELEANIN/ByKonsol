@@ -13,7 +13,7 @@ type Admin = ReturnType<typeof createAdminClient>
 const smtpSet = () => !!(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS)
 
 /** ByKonsol's own addresses: app = codes, passwords and registration, update = decisions and notes */
-const SENDERS = { app: 'ByKonsol <app@bykonsol.app>', update: 'ByKonsol <update@bykonsol.app>' }
+const SENDERS = { app: 'MyLogistics <app@bykonsol.app>', update: 'MyLogistics <update@bykonsol.app>' }
 
 const TIMES = { connectionTimeout: 15_000, greetingTimeout: 15_000, socketTimeout: 40_000 }
 
@@ -66,7 +66,7 @@ async function olderWay(admin: Admin, to: string, mail: Mail, toOwner: boolean):
         password: cred.password,
         accessToken: (await withToken(cred)).accessToken,
       })
-    ).sendMail({ from: { name: 'ByKonsol', address: String(cred.email) }, to, ...mail })
+    ).sendMail({ from: { name: 'MyLogistics', address: String(cred.email) }, to, ...mail })
     return true
   } catch (e) {
     console.error('account mail not sent:', (e as { code?: string })?.code || 'error')

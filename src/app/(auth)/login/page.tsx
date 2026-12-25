@@ -113,7 +113,7 @@ export default function LoginPage() {
             color: 'var(--byk-sub)',
           }}
         >
-          <span>New to ByKonsol?</span>{' '}
+          <span>New to MyLogistics?</span>{' '}
           <Link href="/signup" style={{ color: '#38BDF8', fontWeight: 600, textDecoration: 'none' }}>
             Register your organization
           </Link>

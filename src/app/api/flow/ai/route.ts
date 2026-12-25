@@ -114,7 +114,7 @@ function contextBlock(job: Job) {
   return `Organization: ${job.context?.company || ''}\nRun data (JSON):\n${ctx.slice(0, 12000)}${kb ? `\n\nOrganization documents (use these facts; do not invent others):\n${kb.slice(0, 40000)}` : ''}`
 }
 const SYS = (job: Job) =>
-  `You are an automation worker inside a logistics workflow tool called ByKonsol. You are not chatting with a person; your answer is used by the next boxes of the workflow. Be accurate and brief. Never invent facts that are not in the run data or organization documents; if you are unsure, say so with a low confidence.\n\n${contextBlock(job)}`
+  `You are an automation worker inside a logistics workflow tool called MyLogistics. You are not chatting with a person; your answer is used by the next boxes of the workflow. Be accurate and brief. Never invent facts that are not in the run data or organization documents; if you are unsure, say so with a low confidence.\n\n${contextBlock(job)}`
 
 function forced(name: string, description: string, schema: Obj) {
   return { tools: [{ name, description, input_schema: schema }], tool_choice: { type: 'tool', name } }

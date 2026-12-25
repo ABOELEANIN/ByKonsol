@@ -19,7 +19,7 @@ const STEPS: { text: string; href?: string; link?: string }[] = [
     link: 'WeCom admin',
   },
   {
-    text: 'In the app, open Receive messages, paste the three callback values from below and save. WeCom then checks whether it can reach ByKonsol.',
+    text: 'In the app, open Receive messages, paste the three callback values from below and save. WeCom then checks whether it can reach MyLogistics.',
   },
   {
     text: 'Set up the relay server with a fixed IP address and add this IP to the trusted IPs of the app. Enter its address and key below.',
@@ -43,7 +43,7 @@ function Callback({ setup }: { setup: WecomSetup }) {
       <div role="status" style={{ color: setup.callback_ok_at ? C.green : C.amber }}>
         {setup.callback_ok_at ? (
           <>
-            <span>✓ WeCom reached ByKonsol on</span> <span>{new Date(setup.callback_ok_at).toLocaleString()}</span>
+            <span>✓ WeCom reached MyLogistics on</span> <span>{new Date(setup.callback_ok_at).toLocaleString()}</span>
           </>
         ) : (
           'WeCom has not checked this address yet.'

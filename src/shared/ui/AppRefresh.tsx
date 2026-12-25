@@ -67,7 +67,7 @@ export default function AppRefresh({ compact = false }: { compact?: boolean }) {
         <button
           type="button"
           onClick={install}
-          title="Install ByKonsol as a desktop app"
+          title="Install MyLogistics as a desktop app"
           aria-label="Install app"
           style={btn}
         >

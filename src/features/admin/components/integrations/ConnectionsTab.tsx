@@ -69,7 +69,7 @@ export function ConnectionsTab({ m }: { m: Integrations }) {
       <div style={{ padding: 12, fontFamily: exo, fontSize: 12, color: C.sec, lineHeight: 1.6 }}>
         Keys are set as environment variables in the Vercel project (never typed here). After adding one, redeploy, then
         press CHECK CREDENTIALS. Providers whose free tier is non-commercial stay off unless you confirm their licence
-        covers ByKonsol.
+        covers MyLogistics.
       </div>
     </div>
   )

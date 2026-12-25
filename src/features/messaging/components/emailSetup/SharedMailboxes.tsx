@@ -47,7 +47,7 @@ export function SharedMailboxes({
   return (
     <Panel title={`SHARED MAILBOXES · ONE PER FUNCTION · ${connected} OF ${funcs.length} CONNECTED`}>
       <div style={{ padding: '10px 16px 0', fontFamily: exo, fontSize: 13, color: C.sec }}>
-        Everyone assigned to a function sees its shared inbox. ByKonsol AI agents only ever send from these shared
+        Everyone assigned to a function sees its shared inbox. MyLogistics AI agents only ever send from these shared
         mailboxes.
       </div>
       {groups.map(({ dept, functions }) => (

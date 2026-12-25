@@ -30,7 +30,8 @@ export async function POST(req: NextRequest) {
   const b = await readBody(req, { login: text, language: text }, { max: 4_000 })
   const { login } = b
   if (login.length < 3 || login.length > 200) return refuse('Enter your username or email', 400)
-  if (!mailReady()) return refuse('ByKonsol cannot send emails yet. Please try again later', 503, { code: 'mail_off' })
+  if (!mailReady())
+    return refuse('MyLogistics cannot send emails yet. Please try again later', 503, { code: 'mail_off' })
 
   const admin = createAdminClient()
   if (!(await rateOk(admin, rateKey('forgot-ip', clientIp(req)), 10, 60)))

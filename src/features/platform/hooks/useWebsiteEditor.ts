@@ -85,7 +85,7 @@ export function useWebsiteEditor(initial: unknown, publishedAt: string | null, p
   }
   function resetToOriginal() {
     const sure = window.confirm(
-      'Replace the whole page with the original ByKONSOL design? You can still undo, and nothing changes on the website until you publish.',
+      'Replace the whole page with the original MyLogistics design? You can still undo, and nothing changes on the website until you publish.',
     )
     if (sure) set(() => DEFAULT_CONTENT)
     return sure

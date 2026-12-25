@@ -173,7 +173,7 @@ const SignOut = () => (
 const Ready = () => (
   <AuthShell title="Your account is ready">
     <button type="button" style={primaryBtn} onClick={() => (window.location.href = '/home')}>
-      Open ByKonsol
+      Open MyLogistics
     </button>
     <SignOut />
   </AuthShell>
@@ -312,11 +312,11 @@ const Buttons = ({ step, busy, back }: Onboarding) => (
 const HaveAccount = ({ busy, haveAccount }: Onboarding) => (
   <div style={{ marginTop: 24, paddingTop: 18, borderTop: '1px solid var(--byk-border)' }}>
     <p style={{ margin: '0 0 12px', fontSize: 14, lineHeight: 1.5, color: 'var(--byk-sub)' }}>
-      Does your organization already use ByKonsol? Sign in with your username, then link Google or LinkedIn from the
+      Does your organization already use MyLogistics? Sign in with your username, then link Google or LinkedIn from the
       bottom of the menu.
     </p>
     <button type="button" disabled={busy} style={plainBtn} onClick={haveAccount}>
-      I already have a ByKonsol account
+      I already have a MyLogistics account
     </button>
   </div>
 )

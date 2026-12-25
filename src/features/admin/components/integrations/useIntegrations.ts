@@ -184,7 +184,7 @@ export function useIntegrations() {
     let override = false
     if (enabled && p.commercial_use_allowed !== 'YES') {
       override = window.confirm(
-        `${p.provider_name}: commercial use is "${p.commercial_use_allowed || 'UNKNOWN'}". Licence: ${p.license || 'not stated'}.\n\nSwitch it on only if you have checked the licence covers ByKonsol. Continue?`,
+        `${p.provider_name}: commercial use is "${p.commercial_use_allowed || 'UNKNOWN'}". Licence: ${p.license || 'not stated'}.\n\nSwitch it on only if you have checked the licence covers MyLogistics. Continue?`,
       )
       if (!override) return
     }

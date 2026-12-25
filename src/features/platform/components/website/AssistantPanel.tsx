@@ -22,14 +22,14 @@ type Log = {
 }
 const DEF: Cfg = {
   enabled: true,
-  title: 'Ask about ByKONSOL',
-  greeting: 'Hi! I can explain how ByKONSOL works and how it helps logistics teams. What would you like to know?',
+  title: 'Ask about MyLogistics',
+  greeting: 'Hi! I can explain how MyLogistics works and how it helps logistics teams. What would you like to know?',
   alert_email: CONTACT,
   knowledge: '',
 }
 const VERDICT: Record<string, string> = {
   answer: 'Answered',
-  off_topic: 'Declined: not about ByKONSOL',
+  off_topic: 'Declined: not about MyLogistics',
   suspicious: 'Flagged as suspicious',
   error: 'Error',
 }
@@ -91,7 +91,7 @@ export default function AssistantPanel({ flash }: { flash: (t: string, ok?: bool
       <h3>Website assistant</h3>
       <NoAnswer why={why} again={load} />
       <p className="we-hint">
-        A chat on the home page that answers only questions about using ByKONSOL and its benefits. Anything else is
+        A chat on the home page that answers only questions about using MyLogistics and its benefits. Anything else is
         declined. Questions that look like probing or abuse are declined and emailed to the address below.
       </p>
       <label className="we-check">

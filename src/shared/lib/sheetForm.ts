@@ -45,7 +45,7 @@ const noteOf = (c: SheetCol) =>
 export async function buildForm(name: string, cols: SheetCol[]): Promise<Blob> {
   const [ExcelJS, { screenSpeaker }] = await Promise.all([loadExcel(), import('@/infra/i18n/speaker')])
   const wb = new ExcelJS.Workbook()
-  wb.creator = 'ByKonsol'
+  wb.creator = 'MyLogistics'
   const ws = wb.addWorksheet(name)
   styleHead(
     ws,

@@ -24,7 +24,7 @@ const PROVIDERS = {
     steps: [
       <>
         Open {a('https://console.cloud.google.com/apis/credentials/consent', 'Google Cloud → OAuth consent screen')}{' '}
-        (create a project if asked). Choose <b>External</b>, app name <b translate="no">ByKonsol</b>, your support
+        (create a project if asked). Choose <b>External</b>, app name <b translate="no">MyLogistics</b>, your support
         email, then save.
       </>,
       <>
@@ -59,7 +59,7 @@ const PROVIDERS = {
           'https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade',
           'Microsoft Entra → App registrations',
         )}{' '}
-        (or Azure portal → App registrations) → <b>New registration</b>. Name <b translate="no">ByKonsol</b>.
+        (or Azure portal → App registrations) → <b>New registration</b>. Name <b translate="no">MyLogistics</b>.
       </>,
       <>
         Supported account types: <b>Accounts in any organizational directory and personal Microsoft accounts</b>.

@@ -53,7 +53,7 @@ async function sendAlert(a: Alert, free: boolean) {
   // WhatsApp takes no more than 20 letters on a button
   const buttons = (p.buttons || []).map(b => ({ ...b, title: say(b.title).length > 20 ? b.title : say(b.title) }))
   if (!free) return sendTemplate(phone, p.template || 'byk_notice', p.params?.map(say) || [body], buttons)
-  const text = p.url ? `${body}\n\n${say('Open in ByKonsol:')} ${SITE}${p.url}` : body
+  const text = p.url ? `${body}\n\n${say('Open in MyLogistics:')} ${SITE}${p.url}` : body
   return buttons.length ? sendButtons(phone, text, buttons) : sendText(phone, text)
 }
 

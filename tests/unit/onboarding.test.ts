@@ -90,11 +90,11 @@ it('a new organization opens its start page', async () => {
 
 it('somebody who has an account already goes to the sign-in, or reads why not', async () => {
   const part = await opened()
-  await part.press('I already have a ByKonsol account')
+  await part.press('I already have a MyLogistics account')
   expect(part.text()).toEqual(alert('Something went wrong. Please try again'))
   expect(page.href).toBe('')
   routes['/api/account/not-mine'] = { ok: true }
-  await part.press('I already have a ByKonsol account')
+  await part.press('I already have a MyLogistics account')
   expect(page.href).toBe('/login')
   await part.leave()
 })
@@ -109,7 +109,7 @@ it.each([
   const part = await opened()
   expect(part.text()).toEqual(alert(title))
   if (state === 'member') {
-    await part.press('Open ByKonsol')
+    await part.press('Open MyLogistics')
     expect(page.href).toBe('/home')
   }
   if (state === 'info' || state === 'rejected') expect(part.text()).toEqual(alert('Send the register number'))

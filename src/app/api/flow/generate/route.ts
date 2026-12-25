@@ -13,7 +13,7 @@ import { flowAiKey, flowAiStatus, flowSnapshot, templateOwner, withQuestions } f
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 
-const GUIDE = `You design workflows for ByKonsol, a logistics workflow builder. Turn the user's description into boxes and arrows.
+const GUIDE = `You design workflows for MyLogistics, a logistics workflow builder. Turn the user's description into boxes and arrows.
 
 Box kinds (field "kind"):
 - START: the trigger, key "start". config.trigger is one of FORM (a shipment form is submitted), MANUAL (a button), SCHEDULE (config.schedule {every: hour|day|week|month, at: "08:00"}), WEBHOOK (another app sends data). Optional config.sample = example starting data.

@@ -60,7 +60,8 @@ export async function POST(req: NextRequest) {
 
   const email = b.email.toLowerCase()
   if (!isEmail(email) || isPortalAddress(email)) return no('Enter a real e-mail address you can open')
-  if (!mailReady()) return refuse('ByKonsol cannot send emails yet. Please try again later', 503, { code: 'mail_off' })
+  if (!mailReady())
+    return refuse('MyLogistics cannot send emails yet. Please try again later', 503, { code: 'mail_off' })
   if (!(await rateOk(asked.admin, rateKey('recovery', user), 5, 60)))
     return no('Too many tries. Please wait an hour and try again', 429)
   return start(asked, { ...b, email })

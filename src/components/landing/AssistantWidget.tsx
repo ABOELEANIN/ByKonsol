@@ -136,7 +136,7 @@ export default function AssistantWidget({ title, greeting, theme }: { title: str
               value={q}
               maxLength={600}
               rows={1}
-              placeholder="Ask how ByKONSOL works…"
+              placeholder="Ask how MyLogistics works…"
               aria-label="Your question"
               onChange={e => setQ(e.target.value)}
               onKeyDown={e => {
@@ -150,7 +150,7 @@ export default function AssistantWidget({ title, greeting, theme }: { title: str
               Send
             </button>
           </div>
-          <div className="byk-as-note">Answers cover ByKONSOL only. Questions are kept to improve the service.</div>
+          <div className="byk-as-note">Answers cover MyLogistics only. Questions are kept to improve the service.</div>
         </div>
       )}
     </>

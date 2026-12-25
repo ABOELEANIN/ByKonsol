@@ -23,7 +23,7 @@ const MICROSOFT: MailProvider = {
     const said = error_description.split(/\r?\n/)[0]
     if (error !== 'access_denied') return `Microsoft said: ${said || error}`
     return /admin/i.test(said)
-      ? `Your Microsoft 365 admin must approve ByKonsol first. Microsoft said: ${said}`
+      ? `Your Microsoft 365 admin must approve MyLogistics first. Microsoft said: ${said}`
       : 'Microsoft sign-in was cancelled'
   },
   client: microsoftClient,
