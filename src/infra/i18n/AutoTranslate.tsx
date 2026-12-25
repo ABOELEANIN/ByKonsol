@@ -1,6 +1,7 @@
 'use client'
 import { useEffect } from 'react'
-import type { Locale } from './messages'
+import { turnArrows } from './arrows'
+import { RTL, type Locale } from './messages'
 import { loadBuiltinDict } from './dict'
 import { addHeldNames, signedInKey } from './heldNames'
 import { buildDict, setLanguage, translateShown } from './lookup'
@@ -34,7 +35,8 @@ export default function AutoTranslate({ locale }: { locale: Locale }) {
         if (!alive) return
         setLanguage(locale)
         const words = buildDict(locale, builtin)
-        const show = (text: string) => translateShown(words, text, t => asker.ask(t))
+        const inWords = (text: string) => translateShown(words, text, t => asker.ask(t))
+        const show = RTL.includes(locale) ? (text: string) => turnArrows(text, inWords(text)) : inWords
         const screen = screenTexts(show)
         const refresh = () => {
           if (alive) screen.refresh()

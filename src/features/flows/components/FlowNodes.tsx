@@ -67,6 +67,7 @@ function Problems({ errs, color }: { errs: ReturnType<FlowB['issueFor']>; color:
       title={errs.map(i => `• ${i.message}`).join('\n')}
       style={{
         position: 'absolute',
+        // eslint-disable-next-line local/start-and-end -- part of the drawing, the same in every language
         right: -8,
         top: -8,
         minWidth: 18,

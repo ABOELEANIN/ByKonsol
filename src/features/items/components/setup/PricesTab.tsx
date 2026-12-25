@@ -78,6 +78,7 @@ function PriceTable({ rows, currency, canEdit, onEdit }: TableProps) {
           >
             <Td style={{ fontFamily: mono, color: C.text }}>{r.item_code}</Td>
             <Td
+              dir="auto"
               style={{
                 fontFamily: exo,
                 maxWidth: 320,

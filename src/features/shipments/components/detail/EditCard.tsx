@@ -52,7 +52,7 @@ export function EditCard<T, F extends Record<string, string>>({
   return (
     <CollapseCard
       id={id}
-      style={{ borderLeft: '3px solid #0EA5E9', padding: '20px 24px', marginBottom: 20 }}
+      style={{ borderInlineStart: '3px solid #0EA5E9', padding: '20px 24px', marginBottom: 20 }}
       headerStyle={{ marginBottom: 14 }}
       header={
         <div

@@ -83,7 +83,7 @@ export default function ImportMapper({
               LET AI READ IT INSTEAD
             </Btn>
           )}
-          <span style={{ marginRight: 'auto' }} />
+          <span style={{ marginInlineEnd: 'auto' }} />
           <Btn variant="ghost" color={C.muted} onClick={onClose}>
             CANCEL
           </Btn>

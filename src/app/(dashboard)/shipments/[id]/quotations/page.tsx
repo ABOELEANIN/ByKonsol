@@ -81,7 +81,7 @@ function Offer({ q, accent }: { q: Quotation; accent: string }) {
             {q.lsp_role}
           </span>
         </div>
-        <div style={{ textAlign: 'right' }}>
+        <div style={{ textAlign: 'end' }}>
           <div style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 900, fontSize: 20, color: accent }}>
             {q.currency} {parseFloat(String(q.total_rate || 0)).toLocaleString('en-US', { minimumFractionDigits: 2 })}
           </div>

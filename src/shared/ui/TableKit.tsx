@@ -62,7 +62,7 @@ export default function TableKit({ isSuperAdmin = false }: { isSuperAdmin?: bool
           style={{
             position: 'fixed',
             top: Math.max(active.top - 24, 2),
-            right: Math.max(window.innerWidth - active.right, 2),
+            insetInlineEnd: Math.max(active.end, 2),
             zIndex: 60,
           }}
         >

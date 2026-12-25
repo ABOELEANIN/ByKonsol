@@ -25,6 +25,7 @@ function Full({ me, role }: { me: Me; role: Role }) {
     <>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
         <div
+          dir="auto"
           style={{
             flex: 1,
             minWidth: 0,
@@ -42,6 +43,7 @@ function Full({ me, role }: { me: Me; role: Role }) {
         <ProfileLink />
       </div>
       <div
+        dir="auto"
         style={{
           fontFamily: "'Poppins',sans-serif",
           fontSize: 12,
@@ -115,7 +117,7 @@ function FootButtons({ role }: { role: Role }) {
           <ActAsButton />
           <UpgradeButton />
         </span>
-        <form action="/auth/signout" method="post" style={{ marginLeft: 'auto' }}>
+        <form action="/auth/signout" method="post" style={{ marginInlineStart: 'auto' }}>
           <button
             type="submit"
             title="Sign out"

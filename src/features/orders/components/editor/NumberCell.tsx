@@ -28,7 +28,7 @@ export function NumberCell({
         setText(e.target.value)
         onChange(parseFloat(e.target.value) || 0)
       }}
-      style={{ ...cellIn, textAlign: 'right' }}
+      style={{ ...cellIn, textAlign: 'end' }}
     />
   )
 }

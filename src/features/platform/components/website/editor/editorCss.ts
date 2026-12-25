@@ -2,7 +2,7 @@
 export const EDITOR_CSS = `
 .we { display: flex; flex-direction: column; min-height: 100%; font-family: 'Poppins', sans-serif; color: var(--byk-text); }
 .we-bar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 16px; background: var(--byk-surface); border-bottom: 1px solid var(--byk-border); }
-.we-title { display: flex; flex-direction: column; margin-right: 8px; min-width: 150px; }
+.we-title { display: flex; flex-direction: column; margin-inline-end: 8px; min-width: 150px; }
 .we-title strong { font-size: 15px; }
 .we-title span { font-size: 12px; color: var(--byk-sub); }
 .we-bar button, .we-link { font-family: inherit; font-size: 13px; font-weight: 600; min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--byk-muted); background: transparent; color: var(--byk-text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
@@ -50,7 +50,7 @@ export const EDITOR_CSS = `
 .we-upload:focus-within { outline: 2px solid var(--byk-text); outline-offset: 2px; }
 .we-field input, .we-pop select, .we-pop fieldset > input { font-family: inherit; font-size: 15px; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--byk-muted); background: var(--byk-bg); color: var(--byk-text); }
 .we-types { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
-.we-types button { text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 8px; border: 1px solid var(--byk-muted); background: transparent; color: var(--byk-text); cursor: pointer; font-family: inherit; }
+.we-types button { text-align: start; display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 8px; border: 1px solid var(--byk-muted); background: transparent; color: var(--byk-text); cursor: pointer; font-family: inherit; }
 .we-types button:hover { border-color: #38BDF8; }
 .we-types strong { font-size: 14px; }
 .we-types span { font-size: 12px; color: var(--byk-sub); }

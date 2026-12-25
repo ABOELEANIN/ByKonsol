@@ -106,7 +106,7 @@ export function Registry({ supabase, open }: { supabase: Db; open: (id: string) 
                   </Td>
                   <Td>
                     {r.title_ar && (
-                      <div dir="rtl" lang="ar" style={{ textAlign: 'right' }}>
+                      <div dir="rtl" lang="ar" style={{ textAlign: 'start' }}>
                         {r.title_ar}
                       </div>
                     )}
@@ -139,7 +139,7 @@ type One = { i: LegalRow }
 const Titles = ({ i }: One) => (
   <>
     {i.title_ar && (
-      <div dir="rtl" lang="ar" style={{ fontSize: 17, textAlign: 'right' }}>
+      <div dir="rtl" lang="ar" style={{ fontSize: 17, textAlign: 'start' }}>
         {i.title_ar}
       </div>
     )}

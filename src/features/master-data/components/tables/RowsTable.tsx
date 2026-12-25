@@ -61,7 +61,7 @@ export function RowsTable({ m, sel, rows }: { m: MasterTablesM; sel: Tbl; rows: 
                     textOverflow: 'ellipsis',
                     fontFamily: sel.key_cols.includes(c.n) || c.ref ? mono : exo,
                     color: sel.key_cols.includes(c.n) ? C.text : C.sec,
-                    textAlign: c.t === 'number' ? 'right' : 'left',
+                    textAlign: c.t === 'number' ? 'end' : 'start',
                   }}
                 >
                   {c.t === 'image' ? <Picture src={v} alt={r.row_key} /> : blank(v) ? '' : String(v)}

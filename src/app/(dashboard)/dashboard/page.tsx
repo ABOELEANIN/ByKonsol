@@ -35,7 +35,7 @@ function Shipments({ recent }: { recent: Recent }) {
             <th
               key={h}
               style={{
-                textAlign: 'left',
+                textAlign: 'start',
                 fontFamily: "'Poppins',sans-serif",
                 fontSize: 12,
                 color: 'var(--byk-dim)',
@@ -114,7 +114,7 @@ function Modules({ byModule }: { byModule: ((typeof moduleConfig)[number] & { co
       style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 16, marginBottom: 28 }}
     >
       {byModule.map(m => (
-        <div key={m.code} style={{ ...card, borderLeft: `3px solid ${m.color}` }}>
+        <div key={m.code} style={{ ...card, borderInlineStart: `3px solid ${m.color}` }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
             <span
               style={{

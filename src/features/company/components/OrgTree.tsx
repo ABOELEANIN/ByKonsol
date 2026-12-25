@@ -110,7 +110,7 @@ function WithoutFunction({ m, g, people }: { m: OrgM; g: Group; people: OrgM['li
         <span style={meta}>{plural(people.length, 'PERSON')}</span>
       </div>
       {open && (
-        <div style={{ margin: '6px 0 0 22px' }}>
+        <div style={{ marginBlock: '6px 0', marginInline: '22px 0' }}>
           {people.map(p => (
             <OrgPerson
               m={m}
@@ -204,7 +204,7 @@ function GroupPanel({ m, g, at }: { m: OrgM; g: Group; at: number }) {
       <>
         <GroupHead m={m} g={g} at={at} members={all.length} />
         {m.isOpen(g.key) && (
-          <div style={{ padding: '4px 14px 14px 38px' }}>
+          <div style={{ paddingBlock: '4px 14px', paddingInline: '38px 14px' }}>
             {g.items.length === 0 && noFn.length === 0 && (
               <div style={{ fontFamily: exo, fontSize: 13, color: C.faint, paddingTop: 8 }}>
                 No functions or members yet.

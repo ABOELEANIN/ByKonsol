@@ -484,7 +484,7 @@ function DataList({ groups, q, insert }: { groups: VarGroup[]; q: string; insert
       style={{
         position: 'absolute',
         zIndex: 5,
-        right: 0,
+        insetInlineEnd: 0,
         top: '100%',
         marginTop: 4,
         width: 320,
@@ -529,7 +529,7 @@ function DataList({ groups, q, insert }: { groups: VarGroup[]; q: string; insert
                 border: 'none',
                 borderRadius: 4,
                 padding: '5px 6px',
-                textAlign: 'left',
+                textAlign: 'start',
                 color: C.text,
                 fontSize: 13,
               }}
@@ -626,7 +626,8 @@ export function VarInput({
             background: C.bg,
             border: `1px solid ${C.border}`,
             borderRadius: 6,
-            padding: '9px 74px 9px 12px',
+            paddingBlock: '9px',
+            paddingInline: '12px 74px',
             color: C.text,
             fontFamily: code ? mono : exo,
             fontSize: 14,
@@ -643,7 +644,7 @@ export function VarInput({
         title="Insert data from the shipment, the trigger or an earlier step"
         style={{
           position: 'absolute',
-          right: 6,
+          insetInlineEnd: 6,
           top: area ? 6 : '50%',
           transform: area ? undefined : 'translateY(-50%)',
           cursor: 'pointer',

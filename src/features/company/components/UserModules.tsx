@@ -58,7 +58,7 @@ type Model = ReturnType<typeof useUserModules>
 function Switches({ m, u, modules }: { m: Model; u: User; modules: Mod[] }) {
   const customs = !u.off.includes('CST')
   return (
-    <div style={{ padding: '4px 20px 6px 46px' }}>
+    <div style={{ paddingBlock: '4px 6px', paddingInline: '46px 20px' }}>
       {modules.map(x => {
         const dim = x.family === 'COMPLIANCE' && x.code !== 'CST' && !customs
         return (

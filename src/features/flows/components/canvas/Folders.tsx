@@ -39,7 +39,7 @@ export function OpenFolder({ g, m }: { g: Ann; m: FlowB }) {
         style={{
           pointerEvents: 'auto',
           position: 'absolute',
-          left: 12,
+          insetInlineStart: 12,
           top: -13,
           display: 'flex',
           gap: 6,

@@ -102,7 +102,7 @@ export function ColumnsField({ m, tables }: { m: TableDesign; tables: Tbl[] }) {
         <span style={{ fontFamily: mono, fontSize: 12, color: C.muted, letterSpacing: '0.03em' }}>
           COLUMNS · TICK 🔑 FOR THE KEY
         </span>
-        <span style={{ marginLeft: 'auto' }}>
+        <span style={{ marginInlineStart: 'auto' }}>
           <Btn small variant="ghost" onClick={() => m.setT(withNewColumn)}>
             + COLUMN
           </Btn>

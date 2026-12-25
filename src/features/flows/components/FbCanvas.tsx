@@ -98,7 +98,7 @@ function FieldRow(p: RowProps) {
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontFamily: exo, fontSize: 14, fontWeight: 600, color: C.text }}>
           {f.label || <span style={{ color: C.red }}>Untitled</span>}
-          {f.is_required && <span style={{ color: C.red, marginLeft: 4 }}>*</span>}
+          {f.is_required && <span style={{ color: C.red, marginInlineStart: 4 }}>*</span>}
         </div>
         <div
           style={{

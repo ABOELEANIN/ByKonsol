@@ -173,7 +173,7 @@ const Option = ({ r, cfg, on, accent, point, pick }: OptionProps) => (
       display: 'flex',
       gap: 10,
       width: '100%',
-      textAlign: 'left',
+      textAlign: 'start',
       padding: '8px 12px',
       border: 'none',
       cursor: 'pointer',
@@ -251,8 +251,8 @@ export function LookupInput(p: PickerProps) {
           style={{
             position: 'absolute',
             zIndex: 30,
-            left: 0,
-            right: 0,
+            insetInlineStart: 0,
+            insetInlineEnd: 0,
             top: 'calc(100% + 4px)',
             maxHeight: 280,
             overflowY: 'auto',
@@ -357,7 +357,9 @@ function AutoFill({ cfg, onChange, colOpts, fieldOpts, accent }: FillProps) {
               placeholder="column"
               options={colOpts}
             />
-            <span style={{ color: C.muted, fontSize: 13, textAlign: 'center' }}>→</span>
+            <span style={{ color: C.muted, fontSize: 13, textAlign: 'center' }} className="byk-flip">
+              →
+            </span>
             <Select
               value={m.field}
               onChange={v => onChange({ ...cfg, fill: cfg.fill!.map((x, j) => (j === i ? { ...x, field: v } : x)) })}

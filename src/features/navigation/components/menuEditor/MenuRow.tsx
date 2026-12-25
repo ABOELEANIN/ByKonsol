@@ -126,7 +126,7 @@ function LinkName({ n, m }: Pick<RowProps, 'n' | 'm'>) {
         {item ? t(item.label) : n.href}
       </span>
       <span className="byk-nav-href" style={{ fontFamily: mono, fontSize: 11, color: C.faint }}>
-        {n.href}
+        <bdi dir="ltr">{n.href}</bdi>
       </span>
       {item && item.roles.length < 5 && (
         <span
@@ -251,8 +251,8 @@ export function MenuRow({
           alignItems: 'center',
           gap: 8,
           padding: '6px 10px',
-          marginLeft: depth * 24,
-          borderLeft: `3px solid ${isGroup ? n.color || C.blue : 'transparent'}`,
+          marginInlineStart: depth * 24,
+          borderInlineStart: `3px solid ${isGroup ? n.color || C.blue : 'transparent'}`,
           background: drag === n.cid ? 'rgba(56,189,248,0.08)' : isGroup ? 'rgba(99,102,241,0.05)' : 'transparent',
           borderBottom: `1px solid ${C.border}`,
           opacity: n.hidden ? 0.5 : 1,

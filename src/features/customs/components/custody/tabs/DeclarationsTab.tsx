@@ -18,7 +18,7 @@ function Declaration({ m, d }: { m: CustodyM; d: Row }) {
           {d.status} · {dt(d.released_at)}
         </span>
         {canEdit && open && d.status === 'RELEASED' && (
-          <span style={{ marginLeft: 'auto' }}>
+          <span style={{ marginInlineStart: 'auto' }}>
             <Btn
               onClick={() =>
                 m.receive.open({

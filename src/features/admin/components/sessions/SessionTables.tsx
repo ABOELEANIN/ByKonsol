@@ -51,7 +51,7 @@ function RowButtons({ m, u }: UserProps) {
   const tot = openCount(u)
   const isOpen = m.open === u.user_id
   return (
-    <Td style={{ whiteSpace: 'nowrap', textAlign: 'right' }}>
+    <Td style={{ whiteSpace: 'nowrap', textAlign: 'end' }}>
       {tot > 0 && (
         <Btn small variant="ghost" color={C.blue} onClick={() => m.setOpen(isOpen ? null : u.user_id)}>
           {isOpen ? 'HIDE' : 'DETAILS'}

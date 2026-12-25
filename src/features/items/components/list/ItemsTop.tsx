@@ -112,7 +112,7 @@ export function ItemsFilters({ m }: { m: ItemsList }) {
           ...Object.keys(NEXT_STATUS).map(k => ({ value: k, label: k.replace('_', ' ') })),
         ]}
       />
-      <span style={{ ...lab, marginLeft: 'auto' }}>
+      <span style={{ ...lab, marginInlineStart: 'auto' }}>
         {loading ? 'LOADING…' : `${total.toLocaleString()} ${total === 1 ? 'GOODS/SERVICE' : 'GOODS & SERVICES'}`}
       </span>
     </div>

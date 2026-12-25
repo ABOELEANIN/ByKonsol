@@ -84,6 +84,7 @@ export function InternalUserList({ q, currentId }: { q: string; currentId?: stri
             <div style={{ flex: 1, minWidth: 0 }}>
               <div
                 translate="no"
+                dir="auto"
                 style={{
                   fontFamily: exo,
                   fontSize: 14,

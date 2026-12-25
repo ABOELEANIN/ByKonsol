@@ -43,7 +43,7 @@ function Hierarchy({ m }: { m: PeopleM }) {
             alignItems: 'center',
             gap: 8,
             padding: '6px 0',
-            marginLeft: depth * 26,
+            marginInlineStart: depth * 26,
             opacity: p.is_active ? 1 : 0.5,
           }}
         >
@@ -82,7 +82,13 @@ function Hierarchy({ m }: { m: PeopleM }) {
           )}
         </div>
         {!shut && direct.length > 0 && (
-          <div style={{ marginLeft: depth * 26 + 8, borderLeft: `1px solid ${C.border}`, paddingLeft: 0 }}>
+          <div
+            style={{
+              marginInlineStart: depth * 26 + 8,
+              borderInlineStart: `1px solid ${C.border}`,
+              paddingInlineStart: 0,
+            }}
+          >
             {direct.map(k => (
               <Node key={k.id} p={k} depth={1} />
             ))}

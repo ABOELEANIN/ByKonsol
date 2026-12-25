@@ -102,6 +102,25 @@ const answerRead = {
   },
 }
 
+/** The page is read from right to left in Arabic: a style says start and end, not left and right (ADR 0018). */
+const SIDES = [
+  'Property[key.name=/^(margin|padding|border)(Left|Right)(Color|Width|Style)?$/]',
+  'Property[key.name=/^border(Top|Bottom)(Left|Right)Radius$/]',
+  "Property[key.name='textAlign'] Literal[value=/^(left|right)$/]",
+  'Property[key.name=/^(margin|padding)$/] Literal[value=/^(\\S+) (\\S+) \\S+ (?!\\2$)\\S+$/]:not([value=/[(]/])',
+  "JSXAttribute[name.name='style'] Property[key.name=/^(left|right)$/][value.type=/^(Literal|UnaryExpression)$/][value.value!='50%']",
+]
+const startAndEnd = {
+  meta: {
+    type: 'problem',
+    schema: [],
+    messages: {
+      side: 'Say start and end instead of left and right (marginInlineStart, insetInlineEnd, textAlign: start, paddingInline), so it turns in Arabic. An exception needs a reason.',
+    },
+  },
+  create: context => Object.fromEntries(SIDES.map(at => [at, node => context.report({ node, messageId: 'side' })])),
+}
+
 /** @type {import('eslint').ESLint.Plugin} */
 const local = {
   rules: {
@@ -111,6 +130,7 @@ const local = {
     'one-refusal': oneRefusal,
     'row-keys': rowKeys,
     'answer-read': answerRead,
+    'start-and-end': startAndEnd,
   },
 }
 export default local

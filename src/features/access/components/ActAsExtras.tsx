@@ -24,7 +24,7 @@ type Row = {
 }
 
 const lab: CSSProperties = { fontFamily: mono, fontSize: 11, color: C.faint, letterSpacing: '0.04em' }
-const th: CSSProperties = { ...lab, textAlign: 'left', padding: '8px 10px', borderBottom: `1px solid ${C.border}` }
+const th: CSSProperties = { ...lab, textAlign: 'start', padding: '8px 10px', borderBottom: `1px solid ${C.border}` }
 const td: CSSProperties = {
   fontFamily: exo,
   fontSize: 13,
@@ -166,7 +166,7 @@ const TaskRow = ({ r, busy, act }: RowProps) => (
     <td style={{ ...td, fontFamily: mono, fontSize: 11 }}>
       {r.due_at ? new Date(r.due_at).toLocaleDateString() : '—'}
     </td>
-    <td style={{ ...td, whiteSpace: 'nowrap', textAlign: 'right' }}>
+    <td style={{ ...td, whiteSpace: 'nowrap', textAlign: 'end' }}>
       <Actions r={r} off={busy} act={act} />
     </td>
   </tr>

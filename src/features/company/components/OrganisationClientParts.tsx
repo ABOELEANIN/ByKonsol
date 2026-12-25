@@ -80,16 +80,16 @@ export const TREE_CSS = `
 .byk-tree{overflow:auto;padding:8px 4px 16px}
 .byk-tree ul{position:relative;display:flex;justify-content:center;margin:0;padding:18px 0 0}
 .byk-tree li{list-style:none;position:relative;padding:18px 6px 0;display:flex;flex-direction:column;align-items:center}
-.byk-tree li::before,.byk-tree li::after{content:'';position:absolute;top:0;right:50%;width:50%;height:18px;border-top:1px solid var(--byk-line)}
-.byk-tree li::after{right:auto;left:50%;border-left:1px solid var(--byk-line)}
+.byk-tree li::before,.byk-tree li::after{content:'';position:absolute;top:0;inset-inline-end:50%;width:50%;height:18px;border-top:1px solid var(--byk-line)}
+.byk-tree li::after{inset-inline-end:auto;inset-inline-start:50%;border-inline-start:1px solid var(--byk-line)}
 .byk-tree li:only-child::before,.byk-tree li:only-child::after{display:none}
 .byk-tree li:only-child{padding-top:0}
 .byk-tree li:first-child::before,.byk-tree li:last-child::after{border:0 none}
-.byk-tree li:last-child::before{border-right:1px solid var(--byk-line);border-radius:0 5px 0 0}
-.byk-tree li:first-child::after{border-radius:5px 0 0 0}
-.byk-tree ul ul::before{content:'';position:absolute;top:0;left:50%;height:18px;border-left:1px solid var(--byk-line)}
+.byk-tree li:last-child::before{border-inline-end:1px solid var(--byk-line);border-start-end-radius:5px}
+.byk-tree li:first-child::after{border-start-start-radius:5px}
+.byk-tree ul ul::before{content:'';position:absolute;top:0;inset-inline-start:50%;height:18px;border-inline-start:1px solid var(--byk-line)}
 .byk-tree>ul{padding-top:0}
-.byk-node{border:1px solid var(--byk-line);border-radius:6px;padding:7px 10px;background:var(--byk-surface);min-width:120px;max-width:230px;text-align:left}
-.byk-stack{display:flex;flex-direction:column;gap:8px;margin-top:0;padding-top:14px;border-left:0;position:relative;align-items:stretch}
-.byk-stack::before{content:'';position:absolute;top:0;left:50%;height:14px;border-left:1px solid var(--byk-line)}
+.byk-node{border:1px solid var(--byk-line);border-radius:6px;padding:7px 10px;background:var(--byk-surface);min-width:120px;max-width:230px;text-align:start}
+.byk-stack{display:flex;flex-direction:column;gap:8px;margin-top:0;padding-top:14px;position:relative;align-items:stretch}
+.byk-stack::before{content:'';position:absolute;top:0;inset-inline-start:50%;height:14px;border-inline-start:1px solid var(--byk-line)}
 `

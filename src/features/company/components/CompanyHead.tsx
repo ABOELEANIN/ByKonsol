@@ -11,7 +11,7 @@ const OrgDetailsDrawer = dynamic(() => import('./OrgDetailsDrawer').then(m => m.
 
 function ManagerOf({ lm }: { lm: Manager | null }) {
   return (
-    <div style={{ textAlign: 'right' }}>
+    <div style={{ textAlign: 'end' }}>
       <div style={{ fontFamily: mono, fontSize: 11, color: C.faint, letterSpacing: '0.03em' }}>LOGISTICS MANAGER</div>
       <div style={{ fontFamily: exo, fontSize: 14, color: lm ? C.green : C.amber, fontWeight: 600 }}>
         {lm ? lm.name : 'Not assigned'}

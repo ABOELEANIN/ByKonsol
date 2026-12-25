@@ -547,7 +547,7 @@ export default function CompanyColumnsButton({
               width: 'min(520px, 100vw)',
               height: '100%',
               background: C.surface,
-              borderLeft: `1px solid ${C.border}`,
+              borderInlineStart: `1px solid ${C.border}`,
               display: 'flex',
               flexDirection: 'column',
             }}

@@ -23,7 +23,7 @@ function LevelsTable({ rows }: { rows: Any[] }) {
           {rows.map((r, i) => (
             <tr key={i}>
               <Td style={{ whiteSpace: 'nowrap' }}>
-                <span style={{ paddingLeft: Number(r.depth) * 18, fontFamily: mono, color: C.text }}>
+                <span style={{ paddingInlineStart: Number(r.depth) * 18, fontFamily: mono, color: C.text }}>
                   {r.depth ? '└ ' : ''}
                   {r.item_code}
                 </span>
@@ -34,7 +34,7 @@ function LevelsTable({ rows }: { rows: Any[] }) {
               <Td>
                 <Badge color={KIND_COLOR[r.kind] || C.muted}>{r.type_code}</Badge>
               </Td>
-              <Td style={{ fontFamily: mono, textAlign: 'right', whiteSpace: 'nowrap' }}>
+              <Td style={{ fontFamily: mono, textAlign: 'end', whiteSpace: 'nowrap' }}>
                 {fmt(r.qty)} {r.uom}
               </Td>
               <Td style={{ fontFamily: mono, fontSize: 11, whiteSpace: 'nowrap' }}>
@@ -73,7 +73,7 @@ function BuyTable({ rows }: { rows: Any[] }) {
               <Td>
                 <Badge color={KIND_COLOR[b.kind] || C.muted}>{b.type_code}</Badge>
               </Td>
-              <Td style={{ fontFamily: mono, textAlign: 'right', whiteSpace: 'nowrap' }}>
+              <Td style={{ fontFamily: mono, textAlign: 'end', whiteSpace: 'nowrap' }}>
                 {fmt(b.qty)} {b.uom}
               </Td>
             </tr>

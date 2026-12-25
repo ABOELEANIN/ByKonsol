@@ -87,7 +87,7 @@ export function FbSettings({
   return (
     <div
       style={{
-        borderLeft: `1px solid ${C.border}`,
+        borderInlineStart: `1px solid ${C.border}`,
         padding: 18,
         overflowY: 'auto',
         background: C.bg,

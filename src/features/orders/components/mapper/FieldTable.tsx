@@ -7,7 +7,7 @@ import { sel } from '../orderStyles'
 const wide: React.CSSProperties = { ...sel, width: '100%', padding: '6px 8px' }
 const th: React.CSSProperties = {
   padding: '6px 10px',
-  textAlign: 'left',
+  textAlign: 'start',
   fontFamily: mono,
   fontSize: 11,
   color: C.faint,

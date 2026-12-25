@@ -96,7 +96,7 @@ export default function SignupClient() {
             required
           />
         </Labelled>
-        <div aria-hidden style={{ position: 'absolute', left: -9999, height: 0, overflow: 'hidden' }}>
+        <div aria-hidden style={{ position: 'absolute', insetInlineStart: -9999, height: 0, overflow: 'hidden' }}>
           <input
             tabIndex={-1}
             autoComplete="off"

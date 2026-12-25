@@ -4,7 +4,7 @@ import { mono, exo, C } from '@/shared/ui/kit'
 export const DOCS_CSS = `
 .byk-doc{font-family:${exo};font-size:14px;line-height:1.65;color:${C.text}}
 .byk-doc p{margin:0 0 10px}
-.byk-doc ul,.byk-doc ol{margin:0 0 10px;padding-left:22px}
+.byk-doc ul,.byk-doc ol{margin:0 0 10px;padding-inline-start:22px}
 .byk-doc li{margin:2px 0}
 .byk-doc a{color:${C.blue}}
 .byk-doc code{font-family:${mono};font-size:12px;background:rgba(148,163,184,0.12);padding:1px 4px;border-radius:3px}
@@ -19,18 +19,18 @@ export const DOCS_CSS = `
 .ig-stat b{display:block;font-family:${mono};font-size:26px;line-height:1.2;color:${C.blue}}
 .ig-stat span{font-size:12px;color:${C.muted}}
 .byk-doc ol.ig-steps{list-style:none;counter-reset:igs;padding:0;margin:8px 0 14px}
-.ig-steps li{counter-increment:igs;position:relative;padding:8px 12px 8px 48px;margin:0 0 8px;border:1px solid ${C.border};border-radius:8px}
-.ig-steps li::before{content:counter(igs);position:absolute;left:10px;top:8px;width:26px;height:26px;border-radius:50%;background:${C.blue};color:#04101A;font-weight:800;text-align:center;line-height:26px;font-family:${mono}}
+.ig-steps li{counter-increment:igs;position:relative;padding-block:8px;padding-inline:48px 12px;margin:0 0 8px;border:1px solid ${C.border};border-radius:8px}
+.ig-steps li::before{content:counter(igs);position:absolute;inset-inline-start:10px;top:8px;width:26px;height:26px;border-radius:50%;background:${C.blue};color:#04101A;font-weight:800;text-align:center;line-height:26px;font-family:${mono}}
 .ig-flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 30px;margin:8px 0 14px}
 .ig-flow>span{position:relative;border:1px solid ${C.blue};border-radius:20px;padding:6px 14px;font-weight:600;background:rgba(56,189,248,0.08)}
-.ig-flow>span:not(:last-child)::after{content:'→';position:absolute;right:-22px;top:50%;transform:translateY(-50%);color:${C.faint};font-weight:700}
+.ig-flow>span:not(:last-child)::after{content:'→';position:absolute;inset-inline-end:-22px;top:50%;transform:translateY(-50%) scaleX(var(--byk-flip,1));color:${C.faint};font-weight:700}
 .ig-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:8px 0 14px}
 .ig-card{border:1px solid ${C.border};border-top:3px solid ${C.blue};border-radius:8px;padding:10px 12px;background:rgba(148,163,184,0.04)}
 .ig-card h5{margin:0 0 6px;font-size:14px}
 .ig-card p:last-child{margin-bottom:0}
-.ig-callout{border-left:4px solid ${C.blue};background:rgba(56,189,248,0.08);padding:10px 14px;border-radius:6px;margin:8px 0 14px}
-.ig-callout.ig-tip{border-left-color:#22C55E;background:rgba(34,197,94,0.08)}
-.ig-callout.ig-warn{border-left-color:#FBBF24;background:rgba(251,191,36,0.08)}
+.ig-callout{border-inline-start:4px solid ${C.blue};background:rgba(56,189,248,0.08);padding:10px 14px;border-radius:6px;margin:8px 0 14px}
+.ig-callout.ig-tip{border-inline-start-color:#22C55E;background:rgba(34,197,94,0.08)}
+.ig-callout.ig-warn{border-inline-start-color:#FBBF24;background:rgba(251,191,36,0.08)}
 .ig-bars{margin:8px 0 14px}
 .ig-bar{display:grid;grid-template-columns:minmax(90px,180px) 1fr 56px;gap:10px;align-items:center;margin:5px 0;font-size:13px}
 .ig-bar i{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,${C.blue} calc(var(--v,0) * 1%),rgba(148,163,184,0.15) 0)}

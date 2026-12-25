@@ -1,3 +1,4 @@
+import { isRtl } from '@/shared/lib/direction'
 import type React from 'react'
 import { useEffect } from 'react'
 import { mapRpc } from '@/infra/cache/mapAnswers'
@@ -100,7 +101,7 @@ function homeOf(answer: unknown): Home | null {
 /** What the details card covers of a close-up, sideways and from below: the model stands in the rest */
 function padOf(narrow: boolean, sheetMin: boolean, height: number): [number, number?] {
   if (narrow) return [0, sheetMin ? 90 : Math.round(height * 0.58)]
-  return [document.documentElement.dir === 'rtl' ? -370 : 370]
+  return [isRtl() ? -370 : 370]
 }
 
 /** A chosen carrier as the globe draws it */

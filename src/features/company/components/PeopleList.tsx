@@ -93,7 +93,7 @@ function PersonRow({ m, p }: { m: PeopleM; p: Person }) {
       <Td>
         <StateBadge p={p} />
       </Td>
-      <Td style={{ textAlign: 'right' }}>
+      <Td style={{ textAlign: 'end' }}>
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
           <PersonActions a={m} p={p} directors />
         </div>

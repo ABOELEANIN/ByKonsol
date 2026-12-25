@@ -74,7 +74,7 @@ export function LoginGroup({
             gap: 10,
             padding: 0,
             flex: '1 1 260px',
-            textAlign: 'left',
+            textAlign: 'start',
           }}
         >
           <PlusBox open={open} color={C.faint} />
@@ -170,7 +170,7 @@ function InviteRow({ c, r }: { c: ULCompany; r: Row }) {
         <Role role={r.role} />
       </td>
       <td style={{ ...td, fontFamily: mono, fontSize: 12, color: STATUS_COLOR.awaiting }}>{STATUS_LABELS.awaiting}</td>
-      <td style={{ ...td, textAlign: 'right' }}>
+      <td style={{ ...td, textAlign: 'end' }}>
         <Link
           href={`/platform/organizations?company=${c.id}`}
           style={{ fontFamily: mono, fontSize: 12, color: C.amber }}
@@ -225,7 +225,7 @@ function UserRow({ a, c, r, u }: { a: LoginActionsState; c: ULCompany; r: Row; u
       >
         {STATUS_LABELS[r.status]}
       </td>
-      <td style={{ ...td, textAlign: 'right' }}>
+      <td style={{ ...td, textAlign: 'end' }}>
         <LoginActions a={a} c={c} u={u} />
       </td>
     </tr>

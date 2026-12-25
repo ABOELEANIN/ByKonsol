@@ -55,7 +55,7 @@ export function ToolCard({ t, usage, onEdit, onStatus, onDelete }: Props) {
       style={{
         background: C.surface,
         border: `1px solid ${C.border}`,
-        borderLeft: `3px solid ${t.color}`,
+        borderInlineStart: `3px solid ${t.color}`,
         borderRadius: 10,
         padding: '14px 18px',
         display: 'flex',

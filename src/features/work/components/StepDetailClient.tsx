@@ -36,7 +36,7 @@ function StepHead({ d }: { d: Step }) {
           </div>
         )}
       </div>
-      <div style={{ textAlign: 'right', ...small, color: C.muted, lineHeight: 1.8 }}>
+      <div style={{ textAlign: 'end', ...small, color: C.muted, lineHeight: 1.8 }}>
         <div>DUE {dayOf(d.due_at)}</div>
         <div>STARTED {dayOf(d.started_at)}</div>
         <div>COMPLETED {dayOf(d.completed_at)}</div>

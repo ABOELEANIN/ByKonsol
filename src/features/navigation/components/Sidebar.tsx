@@ -44,13 +44,13 @@ const asideStyle = (open: boolean, floats: boolean): CSSProperties => ({
   height: '100vh',
   width: open ? WIDE : RAIL,
   background: 'var(--byk-surface)',
-  borderRight: '1px solid var(--byk-border)',
+  borderInlineEnd: '1px solid var(--byk-border)',
   display: 'flex',
   flexDirection: 'column',
   overflowX: 'hidden',
   overflowY: 'hidden',
   transition: 'width .18s ease',
-  boxShadow: floats ? '8px 0 24px rgba(0,0,0,0.25)' : 'none',
+  boxShadow: floats ? 'calc(8px * var(--byk-flip, 1)) 0 24px rgba(0,0,0,0.25)' : 'none',
 })
 
 export default function Sidebar({ me }: { me: SidebarMe }) {
