@@ -93,6 +93,7 @@ export function useModulesOff(): string[] {
 const PAGE_MODULES: Record<string, string[]> = {
   '/customs/zones': ['FZN', 'EZN'],
   '/customs/ica': ['ICA'],
+  '/customs/ida': ['IDA'],
   '/customs/origin': ['COO', 'QIZ'],
   '/customs/landed-cost': ['LCM'],
 }
@@ -269,6 +270,7 @@ const MOD_COLORS: Record<string, string> = {
   EZN: '#10B981',
   TMP: '#F59E0B',
   ICA: '#0EA5E9',
+  IDA: '#0284C7',
 }
 /** The module's picture, where the badges beside it have pictures too (Settings > SYSTEM shows letters only). */
 const moduleIcon = (code: string, beside: Element) =>

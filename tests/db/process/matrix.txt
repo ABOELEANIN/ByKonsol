@@ -561,3 +561,83 @@ Take a movement back | again | again: take a movement back twice
 Take a movement back | breaks off halfway | halfway: take a movement back: nothing of it stays
 Take a movement back | works afterwards | afterwards: take a movement back
 Take a movement back | history | who did it: take a movement back
+Save an industrial licence | works | works: a draft of an industrial licence is saved again
+Save an industrial licence | wrong input | wrong input: a licence without its number
+Save an industrial licence | no right | no right: an internal user saves an industrial licence
+Save an industrial licence | two at once | two at once: two people write one licence down: one is kept
+Save an industrial licence | again | again: an industrial licence with the same number
+Save an industrial licence | breaks off halfway | halfway: save an industrial licence: nothing of it stays
+Save an industrial licence | works afterwards | afterwards: save an industrial licence
+Save an industrial licence | history | who did it: save an industrial licence
+Approve an industrial licence | works | industrial development: the last day of a licence is told
+Approve an industrial licence | wrong input | wrong input: an amendment of a draft
+Approve an industrial licence | no right | no right: an internal user approves an industrial licence
+Approve an industrial licence | two at once | two at once: a licence is approved once
+Approve an industrial licence | again | again: approve an industrial licence twice
+Approve an industrial licence | breaks off halfway | halfway: approve an industrial licence: nothing of it stays
+Approve an industrial licence | works afterwards | afterwards: approve an industrial licence
+Approve an industrial licence | history | who did it: approve an industrial licence
+Save a registered product | works | industrial development: 7 packs of ten are 70 units of the registered product
+Save a registered product | wrong input | wrong input: a registered product without a name
+Save a registered product | no right | no right: an internal user saves a registered product
+Save a registered product | two at once | two at once: two people register one product: one is kept
+Save a registered product | again | again: a registered product with the same number
+Save a registered product | breaks off halfway | halfway: save a registered product: nothing of it stays
+Save a registered product | works afterwards | afterwards: save a registered product
+Save a registered product | history | who did it: save a registered product
+Save a capacity | works | industrial development: two products share a line: 60 % and 20 % make 80 %, and only the rest is free
+Save a capacity | wrong input | wrong input: a capacity of 0
+Save a capacity | no right | no right: an internal user saves a capacity
+Save a capacity | two at once | two at once: two people save one capacity: it is there once
+Save a capacity | again | again: a capacity that is saved twice is there once
+Save a capacity | breaks off halfway | halfway: save a capacity: nothing of it stays
+Save a capacity | works afterwards | afterwards: save a capacity
+Save a capacity | history | who did it: save a capacity
+Save importation requirements | works | industrial development: 2,100 + 300 - 200 - 400 = 1,800 to buy, less 100 local = 1,700 to import
+Save importation requirements | wrong input | wrong input: a requirement without a material
+Save importation requirements | no right | no right: an internal user saves importation requirements
+Save importation requirements | two at once | two at once: two people save requirements with one number: one is kept
+Save importation requirements | again | again: importation requirements with the same number
+Save importation requirements | breaks off halfway | halfway: save importation requirements: nothing of it stays
+Save importation requirements | works afterwards | afterwards: save importation requirements
+Save importation requirements | history | who did it: save importation requirements
+Approve importation requirements | works | industrial development: the requirement, the submission and the approval keep their own quantities
+Approve importation requirements | wrong input | wrong input: a submission without the number of the application
+Approve importation requirements | no right | no right: an internal user approves importation requirements
+Approve importation requirements | two at once | two at once: requirements are approved once
+Approve importation requirements | again | again: approve importation requirements twice
+Approve importation requirements | breaks off halfway | halfway: approve importation requirements: nothing of it stays
+Approve importation requirements | works afterwards | afterwards: approve importation requirements
+Approve importation requirements | history | who did it: approve importation requirements
+Reserve from an import approval | works | industrial development: 1,000 less 250 used less 150 on their way leaves 600
+Reserve from an import approval | wrong input | wrong input: a reservation without its reference
+Reserve from an import approval | no right | no right: an internal user reserves from an approval
+Reserve from an import approval | two at once | two at once: two people never reserve more than an approval holds
+Reserve from an import approval | again | again: reserve more than is left of an import approval
+Reserve from an import approval | breaks off halfway | halfway: reserve from an import approval: nothing of it stays
+Reserve from an import approval | works afterwards | afterwards: reserve from an import approval
+Reserve from an import approval | history | who did it: reserve from an import approval
+Move a reservation on | works | industrial development: a part that is shipped leaves the rest reserved, and nothing is counted twice
+Move a reservation on | wrong input | wrong input: a reservation from a submission
+Move a reservation on | no right | no right: an internal user moves a reservation
+Move a reservation on | two at once | two at once: a reservation is moved on once
+Move a reservation on | again | again: ship a reservation twice
+Move a reservation on | breaks off halfway | halfway: move a reservation on: nothing of it stays
+Move a reservation on | works afterwards | afterwards: move a reservation on
+Move a reservation on | history | who did it: move a reservation on
+Save local content | works | industrial development: components: 30 local of 100 are 30 %
+Save local content | wrong input | wrong input: local content of nothing
+Save local content | no right | no right: an internal user saves local content
+Save local content | two at once | two at once: two people save local content with one number: one is kept
+Save local content | again | again: local content with the same number
+Save local content | breaks off halfway | halfway: save local content: nothing of it stays
+Save local content | works afterwards | afterwards: save local content
+Save local content | history | who did it: save local content
+Approve local content | works | industrial development: what was worked out, declared and certified stays apart
+Approve local content | wrong input | wrong input: a part left out without its reason
+Approve local content | no right | no right: an internal user approves local content
+Approve local content | two at once | two at once: local content is approved once
+Approve local content | again | again: approve local content twice
+Approve local content | breaks off halfway | halfway: approve local content: nothing of it stays
+Approve local content | works afterwards | afterwards: approve local content
+Approve local content | history | who did it: approve local content

@@ -4549,6 +4549,94 @@ export type Database = {
         }
         Returns: string
       }
+      fn_ida_capacity: {
+        Args: {
+          p_year: number | null
+        }
+        Returns: JsonResult
+      }
+      fn_ida_capacity_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_ida_content_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_ida_content_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_ida_event_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
+      fn_ida_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_ida_licence_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_ida_licence_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_ida_line_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_ida_need_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_ida_need_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_ida_plan: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
+      fn_ida_product_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_ida_take_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_ida_take_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
       fn_intel_all_get: {
         Args: Record<PropertyKey, never>
         Returns: boolean

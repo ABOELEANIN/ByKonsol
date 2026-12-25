@@ -86,6 +86,12 @@ export const navItems: NavItem[] = [
     roles: ['super_admin', 'portal_admin', 'logistics_manager'],
   },
   {
+    href: '/customs/ida',
+    label: 'INDUSTRIAL DEVELOPMENT (IDA)',
+    icon: '⚖',
+    roles: ['super_admin', 'portal_admin', 'logistics_manager'],
+  },
+  {
     href: '/customs/ica',
     label: 'INDUSTRIAL CONTROL (ICA)',
     icon: '⚖',
@@ -195,7 +201,7 @@ export const GROUPS: Group[] = [
     key: 'industrial',
     label: 'INDUSTRIAL COMPLIANCE',
     color: '#0EA5E9',
-    items: byHref(navItems, '/customs/ica'),
+    items: byHref(navItems, '/customs/ida', '/customs/ica'),
   },
   { key: 'reports', label: 'REPORTS', color: '#22C55E', items: reportItems },
   {

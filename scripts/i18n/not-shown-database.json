@@ -100,5 +100,33 @@
   },
   "shown with a name of their own: External Admin, External User": {
     "texts": ["STAKEHOLDER ADMIN", "STAKEHOLDER USER"]
+  },
+  "shown with a name of their own on the page INDUSTRIAL DEVELOPMENT AUTHORITY": {
+    "texts": [
+      "CUSTOMS INCENTIVE",
+      "CUSTOMS REGISTER",
+      "EXPANSION",
+      "IDA CONTENT",
+      "IDA LICENCE",
+      "IDA NEED",
+      "INDUSTRIAL COMPONENT",
+      "INDUSTRIAL REGISTER",
+      "INPUT APPROVAL",
+      "INVOICE ENDORSEMENT",
+      "LETTER IN",
+      "LETTER OUT",
+      "LOCAL MANUFACTURING",
+      "LOCAL VALUE ADDED",
+      "OPERATING LICENCE",
+      "RAW MATERIAL",
+      "REQUEST",
+      "SPARE PART",
+      "STARTUP",
+      "TAX REGISTER",
+      "VALUE ADDED",
+      "VALUE LESS FOREIGN",
+      "ASSESSMENT",
+      "COMPONENTS"
+    ]
   }
 }

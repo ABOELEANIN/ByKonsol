@@ -249,6 +249,10 @@ export const DEADLINES: Opt[] = [
   { value: 'LICENCE', label: 'Licence of a zone ends' },
   { value: 'ORIGIN', label: 'Proof of origin ends' },
   { value: 'QIZ', label: 'Qualified zone period ends' },
+  { value: 'IDA_LICENCE', label: 'Industrial licence or register ends' },
+  { value: 'IDA_FOLLOW_UP', label: 'Industrial licence: look again' },
+  { value: 'IDA_ANSWER', label: 'Answer to the industrial authority is due' },
+  { value: 'IDA_APPROVAL', label: 'Import approval ends' },
   { value: 'SOURCE', label: 'Check the legal source' },
 ]
 export const MODULES: Opt[] = [

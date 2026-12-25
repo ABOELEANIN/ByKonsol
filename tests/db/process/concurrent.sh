@@ -308,3 +308,28 @@ together manager "$back" approver "$back"
 q "select t.ok('two at once', 'a movement of the factory is taken back once', (select count(*) = 1 from cst.making_move where order_id = t.mo('MO-RACE') and reverses_id is not null) and $(says 'already taken back'), '$(err)')" >/dev/null
 twice manager approver "t.mo_step('MO-RACE', 'FINISH', '{\"produced\": 90}')"
 q "select t.ok('two at once', 'an order of the factory is finished once', (select status = 'FINISHED' from cst.making_order where order_no = 'MO-RACE') and $(says 'not possible now'), '$(err)')" >/dev/null
+
+# industrial development. Each record is kept and approved once, and an approval never gives more than it holds
+twice manager approver "t.lic_sql('REG-RACE')"
+q "select t.ok('two at once', 'two people write one licence down: one is kept', (select count(*) = 1 from cst.ida_licence where licence_no = 'REG-RACE') and $(says 'already have a document'), '$(err)')" >/dev/null
+q "update cst.ida_licence set prepared_by = null where licence_no = 'REG-RACE'; insert into cst.paper (tenant_id, about, about_id, kind, file_name, storage_path) select tenant_id, 'IDA_LICENCE', id, 'LICENCE', 'x', 'race-licence' from cst.ida_licence where licence_no = 'REG-RACE'" >/dev/null
+twice manager approver "t.lic_step('REG-RACE', 'APPROVE')"
+q "select t.ok('two at once', 'a licence is approved once', (select status = 'ACTIVE' from cst.ida_licence where licence_no = 'REG-RACE') and $(says 'not possible now'), '$(err)')" >/dev/null
+twice manager approver "t.ida('product_save', '{\"product_no\": \"P-RACE\", \"name\": \"x\", \"uom\": \"KG\"}')"
+q "select t.ok('two at once', 'two people register one product: one is kept', (select count(*) = 1 from cst.ida_product where product_no = 'P-RACE') and $(says 'there twice'), '$(err)')" >/dev/null
+twice manager approver "t.cap('PRACTICAL', 'P-RACE', 'L2', 5)"
+q "select t.ok('two at once', 'two people save one capacity: it is there once', (select count(*) = 1 from cst.ida_capacity where product_id = t.prod('P-RACE')), '$(err)')" >/dev/null
+twice manager approver "t.need_sql('R-RACE', 'INTERNAL', '[{\"item_code\": \"J-RM\", \"category\": \"RAW_MATERIAL\", \"gross\": 10}]')"
+q "select t.ok('two at once', 'two people save requirements with one number: one is kept', (select count(*) = 1 from cst.ida_need where need_no = 'R-RACE') and $(says 'already have figures'), '$(err)')" >/dev/null
+q "update cst.ida_need set prepared_by = null where need_no = 'R-RACE'" >/dev/null
+twice manager approver "t.need_step('R-RACE', 'APPROVE')"
+q "select t.ok('two at once', 'requirements are approved once', t.nstate2('R-RACE') = 'APPROVED' and $(says 'not possible now'), '$(err)')" >/dev/null
+twice manager approver "t.take_sql('AP-1', 400, 'PO-RACE', '{\"value\": 10}')"
+q "select t.ok('two at once', 'two people never reserve more than an approval holds', (select count(*) = 1 from cst.ida_take where reference = 'PO-RACE') and $(says 'Only 200 of J-RM'), '$(err)')" >/dev/null
+twice manager approver "t.take_step('PO-RACE', 'SHIP')"
+q "select t.ok('two at once', 'a reservation is moved on once', (select stage = 'SHIPPED' from cst.ida_take where reference = 'PO-RACE') and $(says 'not possible now'), '$(err)')" >/dev/null
+twice manager approver "t.lc_sql('LC-RACE', 'CALCULATION', 'COMPONENTS', '[{\"kind\": \"COMPONENT\", \"name\": \"x\", \"value\": 1}]')"
+q "select t.ok('two at once', 'two people save local content with one number: one is kept', (select count(*) = 1 from cst.ida_content where content_no = 'LC-RACE') and $(says 'already have figures'), '$(err)')" >/dev/null
+q "update cst.ida_content set prepared_by = null where content_no = 'LC-RACE'" >/dev/null
+twice manager approver "t.lc_step('LC-RACE', 'APPROVE')"
+q "select t.ok('two at once', 'local content is approved once', (t.lc('LC-RACE')).status = 'APPROVED' and $(says 'not possible now'), '$(err)')" >/dev/null

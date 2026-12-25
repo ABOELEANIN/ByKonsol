@@ -132,9 +132,9 @@ describe('registration', () => {
     expect(FUNCTIONS.map(f => f[0])).toEqual(['LD', 'LM'])
     expect(MODULE_GROUPS.map(g => [g.title, ...g.modules.map(m => m[0])])).toEqual([
       ['Operations Modules', 'FIN', 'FOU', 'LIN', 'LOU', 'WMS'],
-      ['Compliance Modules', 'CST', 'LCM', 'EDF', 'QIZ', 'COO', 'DRW', 'TAD', 'FZN', 'EZN', 'TMP', 'ICA'],
+      ['Compliance Modules', 'CST', 'LCM', 'EDF', 'QIZ', 'COO', 'DRW', 'TAD', 'FZN', 'EZN', 'TMP', 'IDA', 'ICA'],
     ])
-    expect(new Set([...FUNCTIONS, ...MODULE_GROUPS.flatMap(g => g.modules)].flat()).size).toBe(38)
+    expect(new Set([...FUNCTIONS, ...MODULE_GROUPS.flatMap(g => g.modules)].flat()).size).toBe(40)
     expect(Object.values(EMPTY_ORG).join('')).toBe('')
     expect(MAX_ORGS).toBe(20)
   })

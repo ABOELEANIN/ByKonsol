@@ -28,6 +28,7 @@ const SCREENS: Record<string, string[]> = {
       '/customs/claims',
       '/customs/zones',
       '/customs/ica',
+      '/customs/ida',
       '/customs/origin',
       '/customs/landed-cost',
       '/my-map',
@@ -6238,6 +6239,149 @@ test.describe('customs with a second person', () => {
     const file = page.waitForEvent('download')
     await main.getByRole('button', { name: 'DOWNLOAD' }).click()
     expect((await file).suggestedFilename()).toContain('mass-balance-')
+  })
+
+  test('industrial development: a register, shared capacity, an import approval in use, and local content', async ({
+    page,
+  }) => {
+    const main = page.getByRole('main')
+    const form = page.getByRole('dialog')
+    const field = (name: string) => form.getByLabel(new RegExp(`^${name}\\s*\\*?$`))
+    const press = (name: string) => form.getByRole('button', { name, exact: true }).click()
+    const tab = (name: string) => main.getByRole('button', { name, exact: true }).first().click()
+    const no = `D${Date.now() % 1000000}`
+    const row = (text: string) => main.locator('tr', { hasText: text }).first()
+    const show = (text: string) => row(text).getByRole('button', { name: 'SHOW' }).click()
+    const saved = async () => {
+      await press('SAVE')
+      await expect(form).toHaveCount(0)
+    }
+    const pick = async (name: string, code: string, nth = 0) => {
+      await field(name).nth(nth).fill(code)
+      await form.getByText(`${code} · Test goods`).click()
+    }
+    screenSql(`insert into public.modules (code, name, direction, scope, family)
+      select 'IDA', 'Industrial development', 'INBOUND', 'FOREIGN', 'COMPLIANCE' where not exists (select 1 from public.modules where code::text = 'IDA')`)
+    screenSql(`select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false)
+      from public.users where username = 'manager';
+    insert into goods_services.goods_services_type (organization_uid, type_code, name_en, name_ar, kind)
+      select core.tenant_org(tenant_id), 'UNSORTED', 'Unsorted', 'Unsorted', 'RAW' from public.users where username = 'manager' on conflict do nothing;
+    insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status)
+      select core.tenant_org(tenant_id), c, 'Test goods', 'UNSORTED', 'KG', 'DRAFT' from public.users, unnest('{${no}P,${no}Q,${no}M}'::text[]) c where username = 'manager';
+    select public.fn_module_save('CST', true), public.fn_module_save('IDA', true)`)
+    screenSql(`update cst.compliance_setting set two_people = true where true`)
+    await signIn(page, 'manager')
+    await page.goto('/customs/ida')
+
+    // the industrial register: the one who wrote it down cannot approve it
+    await main.getByRole('button', { name: '+ NEW DOCUMENT' }).click()
+    await field('NUMBER').fill(no)
+    await field('ISSUED ON').fill('2026-01-01')
+    await field('VALID FROM').fill('2026-01-01')
+    await field('VALID TO').fill('2030-12-31')
+    await saved()
+    await show(no)
+    await press('APPROVE')
+    await expect(page.getByText('Add the document of the authority first')).toBeVisible()
+    const paper = (about: string, table: string, number: string) =>
+      screenSql(`insert into cst.paper (tenant_id, about, about_id, kind, file_name, storage_path)
+        select tenant_id, '${about}', id, 'DECISION', 'paper.pdf', tenant_id || '/papers/' || id || '/paper.pdf' from cst.${table} where ${number} = '${no}'`)
+    paper('IDA_LICENCE', 'ida_licence', 'licence_no')
+    await press('APPROVE')
+    await expect(page.getByText('Another person than the one who prepared it has to approve it')).toBeVisible()
+    screenSql(`update cst.ida_licence set prepared_by = null where licence_no = '${no}'`)
+    await press('APPROVE')
+    await expect(form.getByRole('button', { name: 'RENEWAL' })).toBeVisible()
+    await press('CLOSE')
+
+    // two products on one line: 1,000 or 500 a year. 400 planned of the first leave 300 of the second.
+    await tab('PRODUCTS AND LINES')
+    for (const c of ['P', 'Q']) {
+      await main.getByRole('button', { name: '+ NEW PRODUCT' }).click()
+      await field('NUMBER IN THE REGISTER').fill(`${no}${c}`)
+      await field('NAME IN THE REGISTER').fill(`Product ${c}`)
+      await field('UNIT').fill('KG')
+      await press('+ ADD GOODS')
+      await pick('GOODS', `${no}${c}`)
+      await saved()
+    }
+    await main.getByRole('button', { name: '+ NEW LINE' }).click()
+    await field('NUMBER').fill(no)
+    await field('NAME').fill('Line one')
+    await saved()
+    await tab('CAPACITY')
+    const capacity = async (kind: string, product: string, qty: string) => {
+      await main.getByRole('button', { name: '+ SET CAPACITY' }).click()
+      await field('KIND OF CAPACITY').selectOption({ label: kind })
+      await field('REGISTERED PRODUCT').selectOption({ label: `${no}${product} · Product ${product} (KG)` })
+      await field('PRODUCTION LINE').selectOption({ label: `${no} · Line one` })
+      await field('QUANTITY FOR A YEAR').fill(qty)
+      await field('DOCUMENT THAT STATES IT').fill('Test sheet')
+      await saved()
+    }
+    await capacity('Practical', 'P', '1000')
+    await capacity('Practical', 'Q', '500')
+    await capacity('Planned', 'P', '400')
+    const second = main.locator('tr', { hasText: `${no} · Line one` }).filter({ hasText: 'Product Q' })
+    await expect(second).toContainText('Shared')
+    await expect(second.getByRole('cell', { name: '300', exact: true })).toBeVisible()
+
+    // an approval of the authority over 100 kg: 60 are reserved, 50 more are refused
+    await tab('IMPORTATION REQUIREMENTS')
+    await main.getByRole('button', { name: '+ APPROVAL OF THE AUTHORITY' }).click()
+    await field('NUMBER').fill(no)
+    await field('DOCUMENT NUMBER').fill(`${no}-A`)
+    await field('DOCUMENT DATE').fill('2026-01-01')
+    await press('+ ADD MATERIAL')
+    await pick('MATERIAL', `${no}M`)
+    await field('QUANTITY ON THE PAPER').fill('100')
+    await saved()
+    paper('IDA_NEED', 'ida_need', 'need_no')
+    screenSql(`update cst.ida_need set prepared_by = null where need_no = '${no}'`)
+    await show(no)
+    await press('APPROVE')
+    await expect(form.getByRole('button', { name: 'NEW VERSION' })).toBeVisible()
+    await press('CLOSE')
+    await tab('APPROVALS IN USE')
+    const reserve = async (qty: string) => {
+      await row(`${no}M`).getByRole('button', { name: 'RESERVE' }).click()
+      await field('QUANTITY').fill(qty)
+      await field('PURCHASE ORDER OR REFERENCE').fill(`${no}-PO`)
+      await press('SAVE')
+    }
+    await reserve('60')
+    await expect(form).toHaveCount(0)
+    await expect(row(`${no}M`)).toContainText('40 KG')
+    await reserve('50')
+    await expect(page.getByText(/Only 40 of .* is still free in this approval/)).toBeVisible()
+    await press('CANCEL')
+
+    // local content: 600 made in Egypt, 400 made abroad and bought from a supplier in Egypt
+    await tab('LOCAL CONTENT')
+    await main.getByRole('button', { name: '+ NEW CALCULATION' }).click()
+    await field('NUMBER').fill(no)
+    await pick('PRODUCT', `${no}P`)
+    await press('+ ADD LINE')
+    const part = async (n: number, name: string, value: string, country: string, share: string) => {
+      await field('NAME').nth(n).fill(name)
+      await field('VALUE').nth(n).fill(value)
+      await field('MADE IN \\(COUNTRY CODE\\)').nth(n).fill(country)
+      await field('EGYPTIAN SHARE IN PERCENT').nth(n).fill(share)
+      await field('SUPPLIER').nth(n).fill('Test supplier')
+      await field('The supplier is in Egypt').nth(n).check()
+      await field('PAPER THAT PROVES IT').nth(n).fill('Test paper')
+    }
+    await part(0, 'Local part', '600', 'EG', '100')
+    await part(1, 'Foreign part', '400', 'CN', '100')
+    await press('SAVE')
+    await expect(page.getByText(/only what was made in Egypt is local/)).toBeVisible()
+    await field('EGYPTIAN SHARE IN PERCENT').nth(1).fill('0')
+    await saved()
+    await expect(row(`${no}P`)).toContainText('60 %')
+    await show(`${no}P`)
+    await expect(form).toContainText('Bought here, not made here')
+    await press('VIEW CALCULATION')
+    await expect(form).toContainText('600')
   })
 
   test('free and economic zones: a period is counted and closed, and a certificate keeps its values apart', async ({
