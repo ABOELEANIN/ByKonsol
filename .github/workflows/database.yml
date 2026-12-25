@@ -1,5 +1,7 @@
 # Database: builds the whole database from the files in supabase/ on an empty PostgreSQL 17.
-#   rebuild  on every push that touches the database files or tests, and every night; then the tenant access, role and business-process tests
+#   part     on every push that touches the database files or tests, and every night: two parts side by side, each on its own database:
+#            access (other organizations, roles, the live script, drift) and process (business processes, messages in 12 languages)
+#   rebuild  says whether both parts passed
 #   drift    every night: is the live database still what the repository says? A failed run e-mails the owner.
 # Nothing here has a password of the live database. See supabase/README.md.
 name: Database
@@ -21,9 +23,14 @@ permissions:
   contents: read
 
 jobs:
-  rebuild:
+  part:
+    name: rebuild ${{ matrix.part }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [access, process]
     services:
       pg:
         image: postgres:17
@@ -43,19 +50,33 @@ jobs:
       - name: Build the database from nothing
         run: scripts/db/rebuild.sh
       - name: Nobody can reach another organization
+        if: matrix.part == 'access'
         run: scripts/db/test-tenant.sh
       - name: Nobody can do more, or less, than their role in their own organization
+        if: matrix.part == 'access'
         run: scripts/db/test-roles.sh
       - name: Orders, shipments, customs and messages work as described
+        if: matrix.part == 'process'
         run: scripts/db/test-process.sh
       - name: Every message of a database function in 12 languages
+        if: matrix.part == 'process'
         run: npm ci --ignore-scripts --no-audit --no-fund && npm run i18n:check -- --database bykonsol_test
       - name: The script that changes the live database keeps its rules
+        if: matrix.part == 'access'
         run: scripts/db/test-apply-live.sh
       - name: The live database is still the same
-        if: github.event_name != 'push' && github.ref == 'refs/heads/main'
+        if: matrix.part == 'access' && github.event_name != 'push' && github.ref == 'refs/heads/main'
         run: node scripts/db/drift.mjs
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://ffbdbvfbcayxmemqddxd.supabase.co
           # The public key every browser gets with the sign-in page; it is not a secret
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_MsaAzreLC_PoebPZLTCGPw_V30xY3-q' # gitleaks:allow
+
+  rebuild:
+    needs: part
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Both parts passed
+        run: test "${{ needs.part.result }}" = success

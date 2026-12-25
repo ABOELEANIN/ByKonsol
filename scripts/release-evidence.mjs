@@ -8,6 +8,12 @@ const [repository, commit, ...others] = process.argv.slice(2)
 if (!commit) throw new Error('Usage: node scripts/release-evidence.mjs <repository> <commit> [other commit ...]')
 
 const run = (tool, ...args) => execFileSync(tool, args, { encoding: 'utf8', maxBuffer: 512 * 1024 * 1024 }).trim()
+// Newer versions of the tool refuse a log with colours unless this is said; older versions do not know the word
+function logOf(job) {
+  const path = `repos/${repository}/actions/jobs/${job}/logs`
+  const knows = run('gh', 'api', '--help').includes('--allow-escape-sequences')
+  return run('gh', 'api', ...(knows ? ['--allow-escape-sequences'] : []), path)
+}
 const git = (...args) => run('git', ...args)
 const api = path => JSON.parse(run('gh', 'api', `repos/${repository}/${path}`))
 const treeOf = ref => git('rev-parse', `${ref}^{tree}`)
@@ -35,7 +41,7 @@ function countsOf(log) {
   const found = {}
   for (const [name, pattern, fields] of COUNTS) {
     const match = log.match(pattern)
-    if (match) found[name] = Object.fromEntries(fields.map((field, i) => [field, Number(match[i + 1] ?? 0) || (match[i + 1] ?? 0)])) // prettier-ignore
+    if (match) found[name] = Object.fromEntries(fields.map((field, i) => [field, Number(match[i + 1] ?? 0)]))
   }
   // the browser tests report once per part
   const sum = word => [...log.matchAll(new RegExp(`^\\S+\\s+(\\d+) ${word}(?: \\(|$)`, 'gm'))].reduce((n, m) => n + Number(m[1]), 0) // prettier-ignore
@@ -51,14 +57,16 @@ const jobOf = job => ({
   machine: job.labels?.join(', '),
   url: job.html_url,
   steps: job.steps.map(step => `${step.conclusion}: ${step.name}`),
-  counts: countsOf(clean(run('gh', 'api', `repos/${repository}/actions/jobs/${job.id}/logs`))),
+  counts: countsOf(clean(logOf(job.id))),
 })
 
 const runs = commits
   .flatMap(ref => api(`actions/runs?head_sha=${ref}&per_page=100`).workflow_runs)
-  .filter(r => r.status === 'completed' && !['cancelled', 'skipped'].includes(r.conclusion))
+  .filter(r => r.status === 'completed' && r.conclusion !== 'skipped' && r.name !== 'Release') // Release writes this file
+const stopped = runs.filter(r => r.conclusion === 'cancelled')
 const newest = new Map() // one run per workflow: the last one
-for (const r of runs.sort((a, b) => a.created_at.localeCompare(b.created_at))) newest.set(r.name, r)
+for (const r of runs.filter(one => !stopped.includes(one)).sort((a, b) => a.created_at.localeCompare(b.created_at)))
+  newest.set(r.name, r)
 
 const migrations = git('ls-tree', '--name-only', sha, 'supabase/migrations/').split('\n')
 const versionOf = JSON.parse(git('show', `${sha}:package.json`))
@@ -91,6 +99,13 @@ const evidence = {
     startedAt: r.run_started_at,
     url: r.html_url,
     jobs: api(`actions/runs/${r.id}/jobs?per_page=100`).jobs.map(jobOf),
+  })),
+  // Runs that were stopped before the end prove nothing; they are named so that nobody counts them
+  stoppedBeforeTheEnd: stopped.map(r => ({
+    workflow: r.name,
+    commit: r.head_sha,
+    startedAt: r.run_started_at,
+    url: r.html_url,
   })),
   knownLimitations: 'docs/engineering/KNOWN_LIMITATIONS.md',
 }
