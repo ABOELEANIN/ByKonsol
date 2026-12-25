@@ -867,4 +867,64 @@ begin
   end loop;
 end $$;
 
+-- 11. A new organization may ask for every module of the app: the list is the one of the type, not a copy
+CREATE OR REPLACE FUNCTION public.fn_signup_save(p jsonb)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare v_mail text; s organization_signups; v_phone text; v_extra jsonb; o jsonb; f text;
+  t text[] := array['full_name','phone','job_title','organization_name','organization_name_local','tax_id','city','address','website'];
+begin
+  if auth.uid() is null then raise exception 'Not signed in'; end if;
+  if exists (select 1 from users where id = auth.uid()) then raise exception 'You already belong to an organization'; end if;
+  select email into v_mail from auth.users where id = auth.uid() and email_confirmed_at is not null and not coalesce(is_anonymous, false);
+  if v_mail is null then raise exception 'Confirm your e-mail first'; end if;
+  if jsonb_typeof(p) is distinct from 'object' then raise exception 'Nothing to save'; end if;
+  if p ? 'extra_orgs' and (jsonb_typeof(p->'extra_orgs') is distinct from 'array' or jsonb_array_length(p->'extra_orgs') > 19) then
+    raise exception 'You can register up to 20 organizations at once'; end if;
+  for o in select p union all select x from jsonb_array_elements(coalesce(p->'extra_orgs', '[]'::jsonb)) x loop
+    foreach f in array t loop
+      if length(coalesce(o->>f, '')) > 300 then raise exception 'One of the fields is too long'; end if;
+    end loop;
+    if coalesce(o->>'country_code', '') <> '' and not exists (select 1 from countries where code = o->>'country_code') then
+      raise exception 'Choose a country from the list'; end if;
+  end loop;
+  select coalesce(jsonb_agg(jsonb_strip_nulls(jsonb_build_object(
+      'organization_name', nullif(btrim(x->>'organization_name'), ''), 'organization_name_local', nullif(btrim(x->>'organization_name_local'), ''),
+      'country_code', nullif(x->>'country_code', ''), 'tax_id', nullif(btrim(x->>'tax_id'), ''), 'city', nullif(btrim(x->>'city'), ''),
+      'address', nullif(btrim(x->>'address'), ''), 'website', nullif(btrim(x->>'website'), ''))) order by n), '[]'::jsonb)
+    into v_extra from jsonb_array_elements(coalesce(p->'extra_orgs', '[]'::jsonb)) with ordinality e(x, n);
+  v_phone := nullif(btrim(p->>'phone'), '');
+  if v_phone is not null and coalesce(p->>'phone_country', '') <> '' then
+    v_phone := public.fn_phone_full(p->>'phone_country', v_phone);
+    if v_phone is null then raise exception 'This phone number does not fit the chosen country'; end if;
+  end if;
+  insert into organization_signups (user_id, email) values (auth.uid(), v_mail) on conflict (user_id) do nothing;
+  select * into s from organization_signups where user_id = auth.uid() for update;
+  if s.status not in ('DRAFT','INFO') then raise exception 'Your registration was already sent'; end if;
+  update organization_signups set
+    email = v_mail,
+    full_name = case when p ? 'full_name' then btrim(coalesce(p->>'full_name', '')) else full_name end,
+    phone = case when p ? 'phone' then v_phone else phone end,
+    phone_country = case when p ? 'phone' then nullif(p->>'phone_country', '') else phone_country end,
+    requested_role = case when p->>'requested_role' in ('LM','LD') then p->>'requested_role' else requested_role end,
+    extra_orgs = case when p->>'requested_role' = 'LM' then '[]'::jsonb when p ? 'extra_orgs' then v_extra else extra_orgs end,
+    job_title = case when p ? 'job_title' then nullif(btrim(p->>'job_title'), '') else job_title end,
+    language = case when exists (select 1 from languages where code = p->>'language') then p->>'language' else language end,
+    organization_name = case when p ? 'organization_name' then nullif(btrim(p->>'organization_name'), '') else organization_name end,
+    organization_name_local = case when p ? 'organization_name_local' then nullif(btrim(p->>'organization_name_local'), '') else organization_name_local end,
+    country_code = case when p ? 'country_code' then nullif(p->>'country_code', '') else country_code end,
+    tax_id = case when p ? 'tax_id' then nullif(btrim(p->>'tax_id'), '') else tax_id end,
+    city = case when p ? 'city' then nullif(btrim(p->>'city'), '') else city end,
+    address = case when p ? 'address' then nullif(btrim(p->>'address'), '') else address end,
+    website = case when p ? 'website' then nullif(btrim(p->>'website'), '') else website end,
+    modules = case when jsonb_typeof(p->'modules') = 'array'
+      then array(select distinct x from jsonb_array_elements_text(p->'modules') x
+                 where x = any (enum_range(null::public.module_code)::text[])) else modules end
+  where id = s.id;
+  return public.fn_signup_me();
+end $function$;
+
 select public.fn_app_change_note('Customs', 'New page INDUSTRIAL CONTROL AUTHORITY (ICA) for Logistics Managers and admins: the consumption of a product in four layers that never overwrite each other (own standard, submitted, accepted by the authority with its document, and what the factory really used), 25 kinds of loss, comparison and mass balance for a period, and a register of disagreements with the authority. Page /customs/ica.');

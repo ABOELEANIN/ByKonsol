@@ -62,4 +62,5 @@ it('hides the pages of customs whose modules are all off', () => {
   expect(moduleAllows('/customs/landed-cost', ['LCM'])).toBe(false)
   expect(moduleAllows('/customs/zones', ['FZN'])).toBe(true)
   expect(moduleAllows('/customs/zones', ['FZN', 'EZN'])).toBe(false)
+  expect(moduleAllows('/customs/ica', ['ICA'])).toBe(false)
 })
