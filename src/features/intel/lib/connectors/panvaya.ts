@@ -29,12 +29,12 @@ type Sailing = {
 }
 /** How the search went at one carrier: FOUND, NO_SAILINGS, FILTERED, PARTIAL, TIMEOUT or FAILED */
 type CarrierAnswer = { carrier: string; status: string }
-export type Sailings = { sailings: Sailing[]; carriers: CarrierAnswer[] }
+type Sailings = { sailings: Sailing[]; carriers: CarrierAnswer[] }
 
-const rec = (v: unknown) => (v && typeof v === 'object' ? (v as Record<string, unknown>) : {})
-const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null)
-const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null)
-const day = (v: unknown) => (str(v) && !Number.isNaN(Date.parse(String(v))) ? String(v) : null)
+export const rec = (v: unknown) => (v && typeof v === 'object' ? (v as Record<string, unknown>) : {})
+export const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null)
+export const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null)
+export const day = (v: unknown) => (str(v) && !Number.isNaN(Date.parse(String(v))) ? String(v) : null)
 
 function sailingOf(sent: unknown): Sailing[] {
   const v = rec(sent)
@@ -61,7 +61,7 @@ function sailingOf(sent: unknown): Sailing[] {
   ]
 }
 
-const call = (ctx: ConnectorCtx, endpoint: string, path: string, init: RequestInit, timeoutMs: number) =>
+export const call = (ctx: ConnectorCtx, endpoint: string, path: string, init: RequestInit, timeoutMs: number) =>
   request({
     provider: 'PANVAYA',
     endpoint,
@@ -105,7 +105,7 @@ export const panvaya: Connector = {
   provider: 'PANVAYA',
   requiredEnv: ['PANVAYA_API_KEY'],
 
-  /** Every search costs credits: only a person starts one (POST /api/route/sailings), never a job. */
+  /** Every search and every tracked container costs credits: only a person starts one, never a job. */
   async run(endpoint) {
     throw new Error(`PANVAYA endpoint ${endpoint} has no sync handler`)
   },

@@ -69,6 +69,7 @@ const SCREENS: Record<string, string[]> = {
       '/admin/access',
       '/admin/translations',
       '/admin/integrations',
+      '/container-tracking',
       '/admin/process-map',
       '/settings',
     ],
@@ -8036,6 +8037,67 @@ test('settings: a ready theme, a theme of my own, and a colour that is none', as
   await expect.poll(() => kept('theme')).toBe('void')
 })
 
+test('container tracking: a typing mistake is stopped, a refusal is told, and the journey is shown', async ({
+  page,
+}) => {
+  addPerson('tracker', 'portal_admin', 'platform')
+  await signIn(page, 'tracker')
+  await page.goto('/container-tracking')
+  const main = page.getByRole('main')
+  const track = main.getByRole('button', { name: 'TRACK', exact: true })
+  const number = main.getByPlaceholder('ABCU1234560')
+  await number.fill('abcu 1234567')
+  await track.click()
+  await expect(page.getByText('This is not a container number.')).toBeVisible()
+  await page.route('**/api/route/container', r => r.fulfill({ status: 502, json: { error: 'No line knows it' } }), {
+    times: 1,
+  })
+  await number.fill('abcu 123456-0')
+  await track.click()
+  await expect(page.getByText('No line knows it')).toBeVisible()
+  const [from, to] = [
+    { name: 'Shanghai', code: 'CNSHA', country: 'CN', timezone: 'Asia/Shanghai' },
+    { name: 'Alexandria', code: 'EGALY', country: 'EG', timezone: null },
+  ]
+  const stop = { arrival: null, arrived: false, departure: null, departed: false }
+  const event = { code: null, place: null, time: null, actual: false, mode: null, vessel: null, voyage: null }
+  await page.route('**/api/route/container', r => {
+    expect(r.request().postDataJSON()).toEqual({ container: 'ABCU1234560', line: 'MSCU' })
+    return r.fulfill({
+      json: {
+        ...{ container: 'ABCU1234560', line: 'MSC', equipment: '45G1', delivered: false, miles_to_go: 3100.4 },
+        stops: [
+          { ...stop, role: 'PORT OF LOADING', place: from, departure: '2026-12-10T20:00:00Z', departed: true },
+          { ...stop, role: 'PORT OF DISCHARGE', place: to, arrival: '2027-01-08T06:00:00Z' },
+        ],
+        events: [
+          {
+            ...event,
+            code: 'LOAD',
+            name: 'x',
+            place: from,
+            time: '2026-12-10T08:00:00Z',
+            actual: true,
+            vessel: 'EVER ONE',
+          },
+          { ...event, name: 'Cargo received' },
+        ],
+        position: { lat: 12.5, lon: 70.25, estimated: true, seen_at: '2026-12-25T10:00:00Z' },
+      },
+    })
+  })
+  await main.getByPlaceholder('MSCU, or leave it empty').fill('mscu')
+  await track.click()
+  const box = main.getByRole('region', { name: 'ABCU1234560' })
+  // each time is the time at its own place
+  await expect(box.getByText('11 Dec 2026, 04:00')).toBeVisible()
+  await expect(box.getByText('8 Jan 2027, 06:00 UTC')).toBeVisible()
+  await expect(box.getByRole('row', { name: /Loaded.*EVER ONE.*CONFIRMED/ })).toBeVisible()
+  await expect(box.getByRole('row', { name: /Cargo received.*EXPECTED/ })).toBeVisible()
+  await expect(box.getByText('3,100 nautical miles to go')).toBeVisible()
+  await expect(box.getByRole('link', { name: '12.500, 70.250' })).toHaveAttribute('href', /openstreetmap/)
+})
+
 test('truck route: places are searched, a shipment fills in its own places only, and a refusal is told', async ({
   page,
 }) => {
@@ -8194,6 +8256,10 @@ test('act as: only the organizations of the chosen kind are offered, and a refus
   const bar = page.locator('.byk-actbar')
   await expect(bar).toContainText('ACTING AS LOGISTICS MANAGER')
   await expect(page).toHaveURL(/company=/)
+  // My MAP that fills the window leaves STOP in reach
+  await page.goto('/my-map/full')
+  await expect(page.locator('.byk-mapwrap')).toBeVisible()
+  await bar.getByRole('button', { name: 'STOP' }).click({ trial: true })
   await page.route('**/rest/v1/rpc/fn_act_as_manager_stop', r => r.fulfill({ status: 500, json: { message: 'down' } }))
   await bar.getByRole('button', { name: 'STOP' }).click()
   await expect.soft(bar.getByRole('alert')).toBeVisible()

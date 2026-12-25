@@ -56,6 +56,8 @@ export const navItems: NavItem[] = [
   { href: '/my-map', label: 'MY MAP', icon: '◎', roles: MANAGERS },
   { href: '/templates', label: 'PROCESSES', icon: '◫', roles: ADMINS },
   { href: '/assignments', label: 'STEP ASSIGNMENT', icon: '⇄', roles: ADMINS },
+  // Portal Admins only until Panvaya allows in writing that customers see its data (owner, 25 Dec 2026)
+  { href: '/container-tracking', label: 'CONTAINER TRACKING', icon: '◍', roles: ADMINS },
   {
     href: '/truck-route',
     label: 'TRUCK ROUTE',
@@ -218,7 +220,7 @@ export const GROUPS: Group[] = [
     key: 'operations',
     label: 'OPERATIONS',
     color: '#38BDF8',
-    items: byHref(navItems, '/shipments', '/orders/purchase', '/orders/sales', '/truck-route'),
+    items: byHref(navItems, '/shipments', '/orders/purchase', '/orders/sales', '/truck-route', '/container-tracking'),
   },
   {
     key: 'control',

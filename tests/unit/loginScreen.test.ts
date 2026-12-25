@@ -6,7 +6,7 @@ import { leaveLoginNote } from '@/infra/session/loginNote'
 import { screenOf } from './support/hook'
 
 type Answer = { data?: unknown; error?: { message: string } | null }
-const { auth, router, name, openStart } = vi.hoisted(() => ({
+const { auth, router, name, openStart, rpc } = vi.hoisted(() => ({
   auth: {
     getUser: vi.fn(async (): Promise<unknown> => ({ data: { user: null } })),
     signInWithPassword: vi.fn(async (_: unknown): Promise<Answer> => ({ data: { user: {} }, error: null })),
@@ -17,9 +17,10 @@ const { auth, router, name, openStart } = vi.hoisted(() => ({
   router: { push: vi.fn(), refresh: vi.fn() },
   name: vi.fn(async (): Promise<Answer> => ({ data: { full_name: 'Mona Adel' } })),
   openStart: vi.fn(async () => {}),
+  rpc: vi.fn(async (_: string): Promise<Answer> => ({ data: null })),
 }))
 vi.mock('next/navigation', () => ({ useRouter: () => router }))
-vi.mock('@/infra/supabase/client', () => ({ createClient: () => ({ auth }) }))
+vi.mock('@/infra/supabase/client', () => ({ createClient: () => ({ auth, rpc }) }))
 vi.mock('@/infra/session/auth', async original => ({ ...(await original<object>()), fullNameById: name }))
 vi.mock('@/infra/session/openStart', () => ({ openStart }))
 import { useLogin } from '@/components/login/useLogin'
@@ -45,6 +46,19 @@ it('a refused password is told; a right one opens the start page', async () => {
   auth.signInWithPassword.mockResolvedValueOnce({ data: { user }, error: null })
   await does(h => h.signIn(sent))
   expect(openStart).toHaveBeenLastCalledWith(expect.anything(), router, true)
+})
+
+it('a new sign-in ends ACT AS, also when that is refused, but not for the shared demo accounts', async () => {
+  const { does } = await screenOf(useLogin)
+  await does(h => h.signIn(sent))
+  expect(rpc.mock.calls.flat().sort()).toEqual(['fn_act_as_internal_stop', 'fn_act_as_manager_stop', 'fn_act_as_stop'])
+  rpc.mockRejectedValueOnce(new Error('offline'))
+  await does(h => h.signIn(sent))
+  expect(openStart).toHaveBeenCalledTimes(2)
+  rpc.mockClear()
+  auth.signInWithPassword.mockResolvedValueOnce({ data: { user: { app_metadata: { demo: true } } }, error: null })
+  await does(h => h.signIn(sent))
+  expect(rpc).not.toHaveBeenCalled()
 })
 
 it('Google asks which account; a provider that is off is told', async () => {
