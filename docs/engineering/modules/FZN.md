@@ -4,7 +4,7 @@
 
 Goods in a free zone are outside the customs area; what leaves it is counted against what came in.
 
-**10.0 of 10** (before: 2.5). Measured 2026-12-24 on releases 1 to 17 live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
+**10.0 of 10** (before: 2.5). Measured 2026-12-25 on releases 1 to 18 live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
 
 - Tables: `goods_services.lot`, `goods_services.custody_balance`, `goods_services.custody_release`, `cst.custody_period`, `cst.custody_count`, `cst.component_certificate`, `cst.component_line`, `cst.valuation_rule`, `cst.zone_licence`, `cst.zone_licence_goods`, `cst.zone_order`, `cst.zone_move`, `cst.last_day_notice`
 - Code: `src/features/zones/`, `src/features/claims/`, `src/features/customs/components/custody/`, `supabase/migrations/20261223233000_guarantees_and_claims.sql`, `supabase/migrations/20261224003000_zone_custody.sql`, `supabase/migrations/20261224063000_programmes_and_licences.sql`, `supabase/migrations/20261224083000_zone_production.sql`
