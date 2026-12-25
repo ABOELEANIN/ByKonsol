@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
+import { loadsAmong } from '@/shared/lib/loadTypes'
 import { CAT, CAT_ORDER, font } from '../../lib/mapLib'
 import { FLOW_COLOR } from '../../lib/map-helpers'
 import { pinPicture, portSign, vehiclePicture } from '../../lib/pins'
@@ -100,6 +101,14 @@ function Ports({ m: { view, home, sel, replayOn } }: { m: MyMap }) {
   )
 }
 
+/** The load types of the shipments on the map */
+const Loads = ({ m }: { m: MyMap }) =>
+  loadsAmong(m.ships.map(s => s.load)).map(t => (
+    <span key={t.code} title={t.rule}>
+      {t.label}
+    </span>
+  ))
+
 /** What the lines and colours on the map mean */
 export function Legend({ m }: { m: MyMap }) {
   const { narrow, listOpen, replayOn, flows, shipPorts } = m
@@ -149,6 +158,8 @@ export function Legend({ m }: { m: MyMap }) {
           {l}
         </span>
       ))}
+      <NewLine />
+      <Loads m={m} />
     </div>
   )
 }

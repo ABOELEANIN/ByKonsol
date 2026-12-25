@@ -1,7 +1,11 @@
 // The journey of a shipment: how it travels, between which ports and when (public.fn_shipment_journey).
+import { loadsOf } from '@/shared/lib/loadTypes'
+
 type JourneyMode = 'SEA' | 'AIR' | 'LAND'
 export type Journey = {
   mode: string | null
+  /** Load type: how much of the container or truck it fills (shared/lib/loadTypes) */
+  load: string | null
   vessel: string | null
   voyage: string | null
   from: string | null
@@ -31,13 +35,14 @@ export function toBox(at: string | null) {
 
 /** How it travels, also when an older form saved it in other words ("Ocean FCL", "Air freight"). */
 export const modeOf = (mode: string | null): JourneyMode | '' =>
-  !mode ? '' : /air|flight/i.test(mode) ? 'AIR' : /road|truck|land|rail/i.test(mode) ? 'LAND' : 'SEA'
+  !mode ? '' : /air|flight/i.test(mode) ? 'AIR' : /road|truck|land|rail|ftl|ltl|grp/i.test(mode) ? 'LAND' : 'SEA'
 
 export function formOf(j: Journey | null): JourneyForm {
   const text = (k: keyof Journey) => j?.[k] || ''
   const time = (k: 'etd' | 'atd' | 'eta' | 'ata') => toBox(j?.[k] ?? null)
   return {
     mode: modeOf(j?.mode ?? null),
+    load: text('load'),
     vessel: text('vessel'),
     voyage: text('voyage'),
     from: text('from'),
@@ -50,12 +55,15 @@ export function formOf(j: Journey | null): JourneyForm {
   }
 }
 
+/** Another way to travel: a load type that does not go with it is emptied */
+export const loadFor = (mode: string, load: string) => (loadsOf(mode).some(t => t.code === load) ? load : '')
+
 /** The ports in between as a list, and back */
 export const viaList = (via: string | null) => (via || '').split(',').filter(Boolean)
 
 /** What goes to the database: the boxes with their moments in world time. */
 export function toSave(f: JourneyForm): JourneyForm {
-  const out = { ...f }
+  const out = { ...f, load: loadFor(f.mode, f.load) }
   DATES.forEach(k => {
     out[k] = f[k] ? new Date(f[k]).toISOString() : ''
   })

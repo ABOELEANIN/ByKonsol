@@ -197,7 +197,7 @@ describe('signing in', () => {
 describe('the map', () => {
   const m = {
     ...{ narrow: false, listOpen: false, replayOn: false, flows: false, byCompany: false, view: '2D', home: null },
-    ...{ liveData: null, compColor: { a: '#123456' }, shipPorts: [] },
+    ...{ liveData: null, compColor: { a: '#123456' }, shipPorts: [], ships: [] },
   }
   it('the legend names what is drawn now', async () => {
     const p = await draw(Legend, { m })
@@ -212,6 +212,8 @@ describe('the map', () => {
     expect(p.text()).toContain('Nile')
     await p.show({ m: { ...m, narrow: true, view: '3D', home: { ports: [] } } })
     expect(p.text()).toContain('Vessel')
+    await p.show({ m: { ...m, ships: [{ id: 's1', load: 'GRP' }] } })
+    expect(p.text()).toContain('Consolidation in a full truck (GRP)')
   })
   it('on a phone a button opens it', async () => {
     const setLegendOpen = vi.fn()

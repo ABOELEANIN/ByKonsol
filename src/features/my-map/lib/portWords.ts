@@ -28,7 +28,7 @@ const SIZES: Record<string, string> = {
 }
 const SERVICES: Record<string, string> = {
   fcl: 'Full containers (FCL)',
-  lcl: 'Groupage (LCL)',
+  lcl: 'Less than container load (LCL)',
   afr: 'Air freight',
   ftl: 'Full truck loads (FTL)',
   rfc: 'Reefer containers',

@@ -1,6 +1,7 @@
 // What My MAP shows of the shipments it has: filters, counts, and the carriers and places they are on.
 import { catOf } from './mapLib'
 import type { Carrier, MapData, Ship } from './mapLib'
+import { loadsAmong } from '@/shared/lib/loadTypes'
 import { matches, placeKey } from './map-helpers'
 import { wordsFor, type OrderFinds } from './orderSearch'
 import { freeDaysEnding, inStorage } from './portDays'
@@ -10,6 +11,7 @@ const DAY = 86_400_000
 export type MapFilter = {
   dir: string
   mode: string
+  load: string
   module: string
   partner: string
   lsp: string
@@ -47,9 +49,11 @@ export const inKpi = (s: Ship, kpi: string, now: number) => !KPI_TESTS[kpi] || K
 const same = (wanted: string, ...values: (string | null | undefined)[]) => !wanted || values.includes(wanted)
 const AT_BORDER = ['ARRIVED', 'AT_CUSTOMS', 'EXPORT_CUSTOMS', 'CLEARED']
 
+/** The right way, by sea, air or land, and the right load type */
+const travels = (s: Ship, f: MapFilter) => same(f.dir, s.direction) && same(f.mode, s.mode) && same(f.load, s.load)
+
 export const passes = (s: Ship, f: MapFilter) =>
-  same(f.dir, s.direction) &&
-  same(f.mode, s.mode) &&
+  travels(s, f) &&
   same(f.module, s.module) &&
   same(f.partner, s.shipper, s.consignee) &&
   same(f.lsp, s.lsp) &&
@@ -81,6 +85,7 @@ export function choicesOf(ships: Ship[]) {
   return {
     mods: sorted(ships.map(s => s.module)),
     parts: sorted(ships.flatMap(s => [s.shipper, s.consignee])),
+    loads: loadsAmong(ships.map(s => s.load)).map((t): [string, string] => [t.code, t.label]),
     lsps: sorted(ships.map(s => s.lsp)),
     ports: Object.entries(ports).sort((a, b) => a[1].localeCompare(b[1])),
   }

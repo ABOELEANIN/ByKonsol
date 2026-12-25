@@ -1,8 +1,9 @@
 'use client'
 import { createClient } from '@/infra/supabase/client'
+import { loadLabel, loadRule, loadsOf } from '@/shared/lib/loadTypes'
 import PortPicker from '@/shared/ui/PortPicker'
 import { saveJourney } from '../../data/shipments'
-import { formOf, MODES, modeOf, toSave, viaList, type Journey, type JourneyForm } from '../../lib/journey'
+import { formOf, loadFor, MODES, modeOf, toSave, viaList, type Journey, type JourneyForm } from '../../lib/journey'
 import { EditCard } from './EditCard'
 import { box, Field, grid, Moment, Shown } from './fields'
 
@@ -13,6 +14,31 @@ const DATE_BOXES = [
   ['ata', 'ACTUAL ARRIVAL'],
 ] as const
 
+/** What the load type means, in one sentence */
+const LoadRule = ({ load }: { load: string }) => (
+  <span style={{ fontSize: 12, lineHeight: 1.4, color: 'var(--byk-dim)' }}>{loadRule(load)}</span>
+)
+
+/** Full or shared container or truck; nothing to choose by air */
+function LoadBox({ mode, load, set }: { mode: string; load: string; set: (load: string) => void }) {
+  const choices = loadsOf(mode)
+  if (!choices.length) return null
+  const chosen = loadFor(mode, load)
+  return (
+    <Field label="LOAD TYPE">
+      <select style={box} value={chosen} onChange={e => set(e.target.value)}>
+        <option value="">—</option>
+        {choices.map(t => (
+          <option key={t.code} value={t.code}>
+            {t.label}
+          </option>
+        ))}
+      </select>
+      {chosen && <LoadRule load={chosen} />}
+    </Field>
+  )
+}
+
 /** What is saved now. */
 function JourneyView({ j }: { j: Journey }) {
   const mode = MODES.find(([k]) => k === modeOf(j.mode))
@@ -21,6 +47,12 @@ function JourneyView({ j }: { j: Journey }) {
       <Field shown label="HOW IT TRAVELS">
         <Shown value={mode ? mode[1] : ''} words />
       </Field>
+      {j.load && (
+        <Field shown label="LOAD TYPE">
+          <Shown value={loadLabel(j.load)} words />
+          <LoadRule load={j.load} />
+        </Field>
+      )}
       <Field shown label="SHIP OR FLIGHT">
         <Shown value={[j.vessel, j.voyage].filter(Boolean).join(' · ')} />
       </Field>
@@ -76,6 +108,7 @@ function JourneyBoxes({ f, set }: { f: JourneyForm; set: (k: keyof JourneyForm, 
           ))}
         </select>
       </Field>
+      <LoadBox mode={f.mode} load={f.load} set={v => set('load', v)} />
       <Field label="SHIP OR FLIGHT">
         <input style={box} maxLength={200} value={f.vessel} onChange={e => set('vessel', e.target.value)} />
       </Field>
