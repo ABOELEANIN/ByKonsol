@@ -3,7 +3,7 @@ import type { Json } from '@/infra/supabase/database.types'
 import type { Db } from '@/infra/supabase/types'
 
 const bucket = (db: Db) => db.storage.from('documents')
-export const sendFile = (db: Db, path: string, file: File) =>
+export const storeFile = (db: Db, path: string, file: File) =>
   bucket(db).upload(path, file, { contentType: file.type || undefined })
 /** A link to the file that works for 5 minutes */
 export const fileUrl = (db: Db, path: string) => bucket(db).createSignedUrl(path, 300)

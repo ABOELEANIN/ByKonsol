@@ -22,7 +22,7 @@ export const usePapers =
       if (problem) return void flash(problem, false)
       return change(async () => {
         const path = paperPath(organization, 'papers', id, file.name)
-        const sent = await data.sendFile(db, path, file)
+        const sent = await data.storeFile(db, path, file)
         if (sent.error) return sent
         const kept = await data.savePaper(db, { about, about_id: id, kind, file_name: file.name, storage_path: path })
         if (kept.error) await data.deleteFile(db, path)
