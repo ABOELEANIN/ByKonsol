@@ -52,6 +52,7 @@ end $$;
 vacuum analyze;
 
 -- Who may see which list: as on the live site. The process tests open every list to everybody.
+set request.jwt.claims = '{}'; -- the history reads it, and the loop above leaves it empty
 update public.mdx_tables t set scope = v.scope, access = v.access::jsonb
   from (values ('company', '{"lm": "O", "int": "R", "ext": "O"}', array['VND', 'LSP', 'PRT', 'LOC', 'CUS']),
                ('company', '{"lm": "O", "int": "R", "ext": "R"}', array['ITM']),

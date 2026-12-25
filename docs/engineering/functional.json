@@ -173,6 +173,15 @@
           "scenarios": [15],
           "since": "v7",
           "outstanding": ""
+        },
+        {
+          "id": "F-2.5",
+          "requirement": "A need is asked for and approved before the order: the purchase request",
+          "status": "fail",
+          "evidence": "Not in the app. The process starts with the order",
+          "acceptance": [],
+          "outstanding": "Build it (release 33)",
+          "since": "v7"
         }
       ]
     },
@@ -475,6 +484,15 @@
           "scenarios": [15],
           "since": "v7",
           "outstanding": ""
+        },
+        {
+          "id": "F-10.3",
+          "requirement": "Prices in steps, taxes and agreed service levels of a contract, and a message before it ends",
+          "status": "partial",
+          "evidence": "Periods, a least amount, free days and a price for each kind of size are there; steps, taxes, service levels and the message are not",
+          "acceptance": [],
+          "outstanding": "Build them (release 33)",
+          "since": "v7"
         }
       ]
     },
@@ -498,6 +516,15 @@
           "evidence": "37_last_days.sql",
           "acceptance": [],
           "outstanding": ""
+        },
+        {
+          "id": "F-11.3",
+          "requirement": "An approval can be handed to somebody else during an absence, and a late one goes to the next person",
+          "status": "partial",
+          "evidence": "Only questions to Finance are repeated and go to the managers: 57_guarantees_finance_support.sql",
+          "acceptance": [],
+          "outstanding": "Build it for every approval (release 33)",
+          "since": "v7"
         }
       ]
     },

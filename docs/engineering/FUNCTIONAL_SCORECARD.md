@@ -6,8 +6,8 @@
 
 Measured 2026-12-25 on release 32 (migration 20261225234000). Self-assessed: this is not a certification.
 
-- **Overall: 7.9 of 10**, engineering and functions together divided by 20
-- **Functions: 74.8 of 100**
+- **Overall: 7.8 of 10**, engineering and functions together divided by 20
+- **Functions: 72.7 of 100**
 - **Engineering, by the weights of the programme V7.0: 82.8 of 100**. The same criteria by the weights of the
   engineering programme are in [ENGINEERING_SCORECARD.md](ENGINEERING_SCORECARD.md)
 - **Modules: 9.3 of 10 on average**, see [MODULE_SCORECARD.md](MODULE_SCORECARD.md)
@@ -16,7 +16,7 @@ Measured 2026-12-25 on release 32 (migration 20261225234000). Self-assessed: thi
 |                        | Before: 25 December 2026, programme V6.0 (release 27) | Now  |
 | ---------------------- | ----------------------------------------------------- | ---- |
 | Engineering            | 82.8                                                  | 82.8 |
-| Functions              | 74.8                                                  | 74.8 |
+| Functions              | 74.8                                                  | 72.7 |
 | Modules, average of 10 | 9.4                                                   | 9.3  |
 
 A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 can lower a score, never raise it.
@@ -43,7 +43,7 @@ The average says nothing about these: one that is open keeps the app from being 
 | Area                                    | Weight | Points |
 | --------------------------------------- | ------ | ------ |
 | Master data and location management     | 8      | 6.7    |
-| Purchasing and shipping                 | 10     | 6.7    |
+| Purchasing and shipping                 | 10     | 6.0    |
 | Shipment lifecycle                      | 8      | 5.3    |
 | Customs regimes and compliance          | 15     | 13.1   |
 | Industrial compliance and manufacturing | 15     | 9.4    |
@@ -51,8 +51,8 @@ The average says nothing about these: one that is open keeps the app from being 
 | Financial recovery                      | 7      | 4.7    |
 | Landed cost and financial integrity     | 10     | 6.7    |
 | Annual customs settlement               | 5      | 3.8    |
-| Contracts and tariffs                   | 4      | 4.0    |
-| Workflow and automation                 | 4      | 4.0    |
+| Contracts and tariffs                   | 4      | 3.3    |
+| Workflow and automation                 | 4      | 3.3    |
 | Reporting and reconciliation            | 3      | 3.0    |
 | User experience and integration         | 3      | 1.5    |
 
@@ -68,10 +68,11 @@ The average says nothing about these: one that is open keeps the app from being 
 
 | Id    | Acceptance criterion                                                                            | Status                         | Points | Evidence                                                       | Acceptance tests                    | Still open                           |
 | ----- | ----------------------------------------------------------------------------------------------- | ------------------------------ | ------ | -------------------------------------------------------------- | ----------------------------------- | ------------------------------------ |
-| F-2.1 | Orders, quotations and invoices are entered, uploaded, approved and linked                      | VERIFIED PASS                  | 2.5    | 02_orders.sql; browser tests "orders", "order upload"          |                                     |                                      |
-| F-2.2 | A quantity on order, on its way and at customs is counted once                                  | VERIFIED PASS                  | 2.5    | 54_acceptance.sql                                              | [22, 23](TEST_EVIDENCE.md)          |                                      |
+| F-2.1 | Orders, quotations and invoices are entered, uploaded, approved and linked                      | VERIFIED PASS                  | 2.0    | 02_orders.sql; browser tests "orders", "order upload"          |                                     |                                      |
+| F-2.2 | A quantity on order, on its way and at customs is counted once                                  | VERIFIED PASS                  | 2.0    | 54_acceptance.sql                                              | [22, 23](TEST_EVIDENCE.md)          |                                      |
 | F-2.3 | Real orders of an organization went through                                                     | EXTERNAL VERIFICATION REQUIRED | 0.0    | Only invented data and three demo organizations are in the app |                                     | The first organization works with it |
-| F-2.4 | An order line is followed from its confirmation over shipment, receipt and shortage to its bill | VERIFIED PASS                  | 2.5    | 56_orders_and_files.sql; 60_whole_ways.sql                     | [scenario 15](SCENARIO_EVIDENCE.md) |                                      |
+| F-2.4 | An order line is followed from its confirmation over shipment, receipt and shortage to its bill | VERIFIED PASS                  | 2.0    | 56_orders_and_files.sql; 60_whole_ways.sql                     | [scenario 15](SCENARIO_EVIDENCE.md) |                                      |
+| F-2.5 | A need is asked for and approved before the order: the purchase request                         | VERIFIED FAIL                  | 0.0    | Not in the app. The process starts with the order              |                                     | Build it (release 33)                |
 
 ### Shipment lifecycle
 
@@ -137,17 +138,19 @@ The average says nothing about these: one that is open keeps the app from being 
 
 ### Contracts and tariffs
 
-| Id     | Acceptance criterion                                                             | Status        | Points | Evidence                                                 | Acceptance tests                    | Still open |
-| ------ | -------------------------------------------------------------------------------- | ------------- | ------ | -------------------------------------------------------- | ----------------------------------- | ---------- |
-| F-10.1 | Prices per consignment, container, weight and day become a cost                  | VERIFIED PASS | 2.0    | 39_landed_ways.sql; browser test "free days and storage" | [44](TEST_EVIDENCE.md)              |            |
-| F-10.2 | A price that was used is never written over, and bills stand beside the contract | VERIFIED PASS | 2.0    | 56_orders_and_files.sql                                  | [scenario 15](SCENARIO_EVIDENCE.md) |            |
+| Id     | Acceptance criterion                                                                         | Status                | Points | Evidence                                                                                                                             | Acceptance tests                    | Still open              |
+| ------ | -------------------------------------------------------------------------------------------- | --------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------- | ----------------------- |
+| F-10.1 | Prices per consignment, container, weight and day become a cost                              | VERIFIED PASS         | 1.3    | 39_landed_ways.sql; browser test "free days and storage"                                                                             | [44](TEST_EVIDENCE.md)              |                         |
+| F-10.2 | A price that was used is never written over, and bills stand beside the contract             | VERIFIED PASS         | 1.3    | 56_orders_and_files.sql                                                                                                              | [scenario 15](SCENARIO_EVIDENCE.md) |                         |
+| F-10.3 | Prices in steps, taxes and agreed service levels of a contract, and a message before it ends | PARTIALLY IMPLEMENTED | 0.7    | Periods, a least amount, free days and a price for each kind of size are there; steps, taxes, service levels and the message are not |                                     | Build them (release 33) |
 
 ### Workflow and automation
 
-| Id     | Acceptance criterion                                                    | Status        | Points | Evidence                                                                                       | Acceptance tests | Still open |
-| ------ | ----------------------------------------------------------------------- | ------------- | ------ | ---------------------------------------------------------------------------------------------- | ---------------- | ---------- |
-| F-11.1 | A second person approves every claim, figure, settlement and adjustment | VERIFIED PASS | 2.0    | 29_claims.sql; 48_industrial_control.sql; 51_yearly_settlements.sql; 52_landed_adjustments.sql |                  |            |
-| F-11.2 | Last days are told before they come, once                               | VERIFIED PASS | 2.0    | 37_last_days.sql                                                                               |                  |            |
+| Id     | Acceptance criterion                                                                                 | Status                | Points | Evidence                                                                                         | Acceptance tests | Still open                               |
+| ------ | ---------------------------------------------------------------------------------------------------- | --------------------- | ------ | ------------------------------------------------------------------------------------------------ | ---------------- | ---------------------------------------- |
+| F-11.1 | A second person approves every claim, figure, settlement and adjustment                              | VERIFIED PASS         | 1.3    | 29_claims.sql; 48_industrial_control.sql; 51_yearly_settlements.sql; 52_landed_adjustments.sql   |                  |                                          |
+| F-11.2 | Last days are told before they come, once                                                            | VERIFIED PASS         | 1.3    | 37_last_days.sql                                                                                 |                  |                                          |
+| F-11.3 | An approval can be handed to somebody else during an absence, and a late one goes to the next person | PARTIALLY IMPLEMENTED | 0.7    | Only questions to Finance are repeated and go to the managers: 57_guarantees_finance_support.sql |                  | Build it for every approval (release 33) |
 
 ### Reporting and reconciliation
 

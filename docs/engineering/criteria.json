@@ -426,7 +426,7 @@
       "requirement": "The service holds its load",
       "threshold": "P95 at 50 to 2,000 people, failure below 0.1%",
       "method": "npm run test:load on a local copy; the live service needs a separate environment",
-      "result": "Database only, on a computer with 4 processors: 95% within 370 ms at 500 people, 1.7 s at 1,000, 7.9 s at 2,000; no failed call",
+      "result": "Database only, on a computer with 4 processors, customs pages included (25 December 2026): 95% within 236 ms at 500 people, 1.1 s at 1,000; 7.5 s at 2,000 without them; no failed call",
       "status": "partial",
       "action": "The whole service in the cloud: owner decision (cost)"
     },
@@ -456,7 +456,7 @@
       "requirement": "A backup can be restored",
       "threshold": "All tables, checked",
       "method": "Restore drill",
-      "result": "24 December 2026: 359 of 359 tables, 136,261 of 136,261 rows, 1,051 functions and 762 access rules, compared one by one",
+      "result": "25 December 2026: the backup of the night plus the changes since, 463 tables, 328,296 rows, 1,468 functions and 1,072 access rules, compared one by one; all 807 links between tables checked",
       "status": "pass",
       "action": "Runs by itself every month"
     },
@@ -466,9 +466,9 @@
       "requirement": "Little data is lost in a disaster",
       "threshold": "RPO 15 minutes",
       "method": "Backup interval",
-      "result": "24 hours",
+      "result": "A copy of what changed takes 3 minutes and can be restored (25 December 2026). It is meant to run every ten minutes, but GitHub did not start one planned run in the first half hour, so the minutes are not proven",
       "status": "fail",
-      "action": "Owner decision (cost)"
+      "action": "Set the wait timer of the environment ten-minutes in the backup repository, then measure a week. A guarantee needs point-in-time restore of Supabase, a paid extra"
     },
     {
       "id": "REL-4",
@@ -476,7 +476,7 @@
       "requirement": "The service is back soon",
       "threshold": "RTO 60 minutes, app rollback 10 minutes",
       "method": "Timed exercise",
-      "result": "App rollback 8 seconds; the newest backup downloaded, opened, restored and compared in 1 minute (24 December 2026). Making a new Supabase project and entering its keys are done by hand and not timed",
+      "result": "App rollback 8 seconds; the newest backup and the changes since restored and compared in 32 seconds (25 December 2026). Making a new Supabase project and entering its keys are done by hand and not timed",
       "status": "partial",
       "action": "Time the steps by hand in the next exercise"
     },

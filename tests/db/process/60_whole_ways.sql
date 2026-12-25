@@ -18,6 +18,7 @@ create function t.w_line(k text) returns jsonb language sql stable as $$ select 
 create function t.freight(icd text, item text) returns numeric language sql stable security definer as $$ select sum((c ->> 'actual')::numeric) from goods_services.lot z cross join jsonb_array_elements(cst.fn_lot_cost(z.organization_uid, z.item_code, z.lot_no) -> 'charges') c
   where z.declaration_line_id in (select l.id from cst.declaration_line l where l.declaration_id = t.decl(icd)) and z.item_code = item and c ->> 'charge_code' = 'QUOTED' $$;
 
+select t.as_person('manager');
 -- ---------- scenario 1: refused goods of a final import, beside a drawback import ----------
 do $$ begin
   perform t.owed('WF-1', 1000, 100000, 140000, '{}', true); perform t.owed('WF-2', 1000, 100000, 140000, '{"regime": "DRAWBACK"}', true);
@@ -126,3 +127,7 @@ select t.ok('V7.0', 'scenario 15: the 540 of freight that were accepted are in t
 do $$ begin perform t.do(t.file_sql('WP-S', true)); end $$;
 select t.ok('V7.0', 'scenario 15: with nothing open the file is closed', (public.fn_shipment_file(t.id('WP-S')) ->> 'closed')::boolean);
 reset role;
+
+-- ---------- one import line asked for alone is owed the same as in the list of all ----------
+select t.ok('obligations', 'an import line alone is owed exactly what the list of all lines says', count(*) > 100 and count(*) filter (where to_jsonb(a) is distinct from (select to_jsonb(o) from cst.fn_obligations(t.id('NILE'), a.line_id) o where o.component = a.component)) = 0, count(*)::text)
+from cst.fn_obligations(t.id('NILE')) a;

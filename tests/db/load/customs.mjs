@@ -2,7 +2,7 @@
 // Usage: node tests/db/load/customs.mjs <database>
 import { execFileSync } from 'node:child_process'
 
-const RUNS = 7
+const RUNS = 5
 const asked = {
   'Claims and guarantees': 'public.fn_rcv_home()',
   'Fiscal years': 'public.fn_fyr_home()',

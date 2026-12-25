@@ -20,6 +20,12 @@ A rule is tested where it lives. Rights and business rules live in the database,
 What each database test does is in [tests/db/README.md](../../tests/db/README.md), the browser tests in
 [tests/screens/README.md](../../tests/screens/README.md).
 
+Numbers that nobody chose: `59_random_years.sql` makes random imports, factory orders, claims and payments and compares what must always be equal, with
+a number that repeats a run. The 15 scenarios of the programme V7.0 are in `58_yearly_ways.sql` and `60_whole_ways.sql`.
+
+What ran on a release is read from the logs by `scripts/release-evidence.mjs` and added to the release as `release-evidence.json`: tests of another
+commit count only when all its files are the same.
+
 ## Rules
 
 1. **No test touches the live database.** They run on a throw-away PostgreSQL, built from the migrations. The scripts refuse any
