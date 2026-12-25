@@ -7127,7 +7127,6 @@
   "Nothing matches “": "“ से मेल खाता कुछ नहीं मिला",
   "the other person": "दूसरा व्यक्ति",
   "Published as version {n}. New runs use it from now on.": "संस्करण {n} के रूप में प्रकाशित। नए रन अब से इसका उपयोग करेंगे।",
-  "Reference for this run (leave empty to number it automatically)": "इस रन के लिए संदर्भ (स्वचालित क्रमांकन के लिए खाली छोड़ें)",
   "undid a change": "एक बदलाव पूर्ववत किया",
   "redid a change": "एक बदलाव फिर से लागू किया",
   "{a} (off)": "{a} (बंद)",
@@ -7649,7 +7648,6 @@
   "Forwarders and rates": "फ़ॉरवर्डर और दरें",
   "Quotations received, how often each provider was chosen, and their rates": "प्राप्त कोटेशन, हर प्रदाता कितनी बार चुना गया, और उनकी दरें",
   "Checks run with the system tools and their verdicts": "जाँचें सिस्टम टूल्स और उनके निष्कर्षों के साथ चलती हैं",
-  "e.g. FOU-2026-001": "उदा. FOU-2026-001",
   "select —": "चुनें —",
   "WORKFLOW RUN": "वर्कफ़्लो रन",
   "Organization added to the shipment": "शिपमेंट में संगठन जोड़ा गया",
@@ -10584,5 +10582,13 @@
   "COURIER": "कूरियर",
   "TRACKING NUMBER": "ट्रैकिंग नंबर",
   "TRACKING PAGE": "ट्रैकिंग पेज",
-  "For goods or original documents sent by courier.": "कूरियर से भेजे गए माल या मूल दस्तावेज़ों के लिए।"
+  "For goods or original documents sent by courier.": "कूरियर से भेजे गए माल या मूल दस्तावेज़ों के लिए।",
+  "The field mode names the mode of transport, such as FCL or JMB; it stands in the reference that the app gives.": "फ़ील्ड mode परिवहन का तरीका बताता है, जैसे FCL या JMB; यह ऐप द्वारा दिए गए संदर्भ में आता है।",
+  "Mode of transport: AFR, FEX, FCL, LCL, CNS, FTL, LTL or GRP abroad, DBB, JMB or T45 at home:": "परिवहन का तरीका: विदेश के लिए AFR, FEX, FCL, LCL, CNS, FTL, LTL या GRP, देश के भीतर DBB, JMB या T45:",
+  "The reference is given when you create the shipment: organization, flow, mode of transport and number.": "शिपमेंट बनाने पर संदर्भ दिया जाता है: संगठन, प्रवाह, परिवहन का तरीका और संख्या।",
+  "Air freight (AFR)": "हवाई माल (AFR)",
+  "Express (FEX)": "एक्सप्रेस (FEX)",
+  "Dababa, small truck (DBB)": "दबाबा, छोटा ट्रक (DBB)",
+  "Jumbo truck (JMB)": "जंबो ट्रक (JMB)",
+  "Trailer 45 ft (T45)": "45 फुट ट्रेलर (T45)"
 }

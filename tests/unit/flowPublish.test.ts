@@ -56,20 +56,20 @@ it('changes are thrown away only after a yes', async () => {
   expect(asked('fn_flow_discard')).toHaveLength(1)
 })
 
-it('a run starts with or without a reference, and opens its shipment', async () => {
+it('a run asks for the mode of transport and the order, and opens its shipment', async () => {
   const { does, asked, answers } = await buttons({ 'rpc.fn_flow_start_manual': NO })
   asks.prompt.mockReturnValueOnce(null)
   await does(h => h.startRun())
-  asks.prompt.mockReturnValueOnce('R-1').mockReturnValueOnce(null)
+  asks.prompt.mockReturnValueOnce('FCL').mockReturnValueOnce(null)
   await does(h => h.startRun())
   expect(asked('fn_flow_start_manual')).toHaveLength(0)
   await does(h => h.startRun())
   expect(said()).toEqual(['Not allowed', false])
   expect(router.push).not.toHaveBeenCalled()
   answers['rpc.fn_flow_start_manual'] = 's1'
-  asks.prompt.mockReturnValueOnce('').mockReturnValueOnce('PO-1')
+  asks.prompt.mockReturnValueOnce('LCL').mockReturnValueOnce('PO-1')
   await does(h => h.startRun())
-  const sent = { p_template: 'flow', p_reference: null, p_order: 'PO-1' }
+  const sent = { p_template: 'flow', p_order: 'PO-1', p_mode: 'LCL' }
   expect(asked('fn_flow_start_manual').at(-1)?.value).toEqual(sent)
   expect(router.push).toHaveBeenCalledWith('/shipments/s1')
 })

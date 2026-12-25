@@ -7127,7 +7127,6 @@
   "Nothing matches “": "لا توجد نتائج مطابقة لـ“",
   "the other person": "الشخص الآخر",
   "Published as version {n}. New runs use it from now on.": "تم النشر كالإصدار {n}. ستستخدمه التشغيلات الجديدة من الآن.",
-  "Reference for this run (leave empty to number it automatically)": "مرجع هذا التشغيل (اتركه فارغًا للترقيم التلقائي)",
   "undid a change": "تم التراجع عن تغيير",
   "redid a change": "أعاد تطبيق تغيير",
   "{a} (off)": "{a} (متوقف)",
@@ -7649,7 +7648,6 @@
   "Forwarders and rates": "المخلصون والأسعار",
   "Quotations received, how often each provider was chosen, and their rates": "عروض الأسعار المستلمة، وعدد مرات اختيار كل مزود، وأسعارهم",
   "Checks run with the system tools and their verdicts": "تُجرى الفحوصات بأدوات النظام ونتائجها",
-  "e.g. FOU-2026-001": "مثال: FOU-2026-001",
   "select —": "اختر —",
   "WORKFLOW RUN": "تشغيل سير العمل",
   "Organization added to the shipment": "تمت إضافة المؤسسة إلى الشحنة",
@@ -10584,5 +10582,13 @@
   "COURIER": "الشحن السريع",
   "TRACKING NUMBER": "رقم التتبع",
   "TRACKING PAGE": "صفحة التتبع",
-  "For goods or original documents sent by courier.": "للبضائع أو المستندات الأصلية المرسلة بالشحن السريع."
+  "For goods or original documents sent by courier.": "للبضائع أو المستندات الأصلية المرسلة بالشحن السريع.",
+  "The field mode names the mode of transport, such as FCL or JMB; it stands in the reference that the app gives.": "الحقل mode يحدد وسيلة النقل، مثل FCL أو JMB، وتظهر في المرجع الذي يعطيه التطبيق.",
+  "Mode of transport: AFR, FEX, FCL, LCL, CNS, FTL, LTL or GRP abroad, DBB, JMB or T45 at home:": "وسيلة النقل: AFR أو FEX أو FCL أو LCL أو CNS أو FTL أو LTL أو GRP للخارج، وDBB أو JMB أو T45 للداخل:",
+  "The reference is given when you create the shipment: organization, flow, mode of transport and number.": "يُعطى المرجع عند إنشاء الشحنة: المؤسسة والمسار ووسيلة النقل والرقم.",
+  "Air freight (AFR)": "شحن جوي (AFR)",
+  "Express (FEX)": "شحن سريع (FEX)",
+  "Dababa, small truck (DBB)": "دبابة، شاحنة صغيرة (DBB)",
+  "Jumbo truck (JMB)": "شاحنة جامبو (JMB)",
+  "Trailer 45 ft (T45)": "مقطورة 45 قدم (T45)"
 }

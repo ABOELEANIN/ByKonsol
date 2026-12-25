@@ -11,6 +11,7 @@ import { saveShipmentOrders } from '../data/shipmentOrders'
 import type { OrderChoice } from '../lib/shipmentOrders'
 import OrderPicker from './OrderPicker'
 import { useRouter } from 'next/navigation'
+import { modesOf } from '@/shared/lib/loadTypes'
 import { useModulesOff } from '@/features/company/features'
 
 import { getTenantId } from '@/infra/session/tenantClient'
@@ -54,7 +55,7 @@ const selectStyle: React.CSSProperties = { ...inputStyle, appearance: 'none' as 
 
 const EMPTY = {
   module_code: 'FOU',
-  reference: '',
+  mot_code: '',
   description: '',
   counterparty_id: '',
   port_of_loading: '',
@@ -76,7 +77,9 @@ async function processOf(supabase: Db, tenantId: string, module: string) {
 function recordOf(form: typeof EMPTY) {
   const filled = (k: keyof typeof EMPTY) => form[k] || null
   return {
-    reference: form.reference.trim(),
+    // the database gives the reference: organization, flow, mode of transport and number
+    reference: '',
+    mot_code: form.mot_code,
     description: filled('description'),
     counterparty_id: filled('counterparty_id'),
     port_of_loading: filled('port_of_loading'),
@@ -176,10 +179,12 @@ function PortsAndTerms({ form, set }: { form: typeof EMPTY; set: SetField }) {
 
 function WhoAndWhat({
   form,
+  kind,
   set,
   counterparties,
 }: {
   form: typeof EMPTY
+  kind: string
   set: SetField
   counterparties: Counterparty[]
 }) {
@@ -187,14 +192,15 @@ function WhoAndWhat({
     <>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
         {field(
-          'REFERENCE',
-          <input
-            style={inputStyle}
-            required
-            placeholder="e.g. FOU-2026-001"
-            value={form.reference}
-            onChange={e => set('reference', e.target.value)}
-          />,
+          'MODE OF TRANSPORT *',
+          <select style={selectStyle} required value={form.mot_code} onChange={e => set('mot_code', e.target.value)}>
+            <option value="">— select —</option>
+            {modesOf(kind).map(m => (
+              <option key={m.code} value={m.code}>
+                {m.label}
+              </option>
+            ))}
+          </select>,
         )}
         {field(
           'COUNTERPARTY',
@@ -211,6 +217,9 @@ function WhoAndWhat({
             ))}
           </select>,
         )}
+      </div>
+      <div style={{ fontFamily: "'Poppins',sans-serif", fontSize: 13, color: 'var(--byk-dim)' }}>
+        The reference is given when you create the shipment: organization, flow, mode of transport and number.
       </div>
 
       {field(
@@ -265,7 +274,9 @@ export default function NewShipmentForm({ counterparties }: { counterparties: { 
   function set(k: keyof typeof form, v: string) {
     setForm(f => ({ ...f, [k]: v }))
     // another way of shipping starts from other orders
-    if (k === 'module_code') setOrders([])
+    if (k !== 'module_code') return
+    setOrders([])
+    if (!modesOf(v).some(m => m.code === form.mot_code)) setForm(f => ({ ...f, mot_code: '' }))
   }
   /** The first order also says with whom, and on which terms. */
   function choose(ids: string[], added?: OrderChoice) {
@@ -333,7 +344,7 @@ export default function NewShipmentForm({ counterparties }: { counterparties: { 
         }}
       >
         <OrderPicker module={kind} chosen={orders} set={choose} />
-        <WhoAndWhat {...{ form, set, counterparties }} />
+        <WhoAndWhat {...{ form, kind, set, counterparties }} />
         <PortsAndTerms {...{ form, set }} />
       </div>
 

@@ -7127,7 +7127,6 @@
   "Nothing matches “": "Nada coincide con “",
   "the other person": "la otra persona",
   "Published as version {n}. New runs use it from now on.": "Publicado como versión {n}. Las nuevas ejecuciones lo usarán a partir de ahora.",
-  "Reference for this run (leave empty to number it automatically)": "Referencia de esta ejecución (déjelo vacío para numerarla automáticamente)",
   "undid a change": "deshizo un cambio",
   "redid a change": "rehízo un cambio",
   "{a} (off)": "{a} (desactivado)",
@@ -7649,7 +7648,6 @@
   "Forwarders and rates": "Agentes de carga y tarifas",
   "Quotations received, how often each provider was chosen, and their rates": "Cotizaciones recibidas, frecuencia con que se eligió a cada proveedor y sus tarifas",
   "Checks run with the system tools and their verdicts": "Las comprobaciones se ejecutan con las herramientas del sistema y sus resultados",
-  "e.g. FOU-2026-001": "p. ej. FOU-2026-001",
   "select —": "seleccionar —",
   "WORKFLOW RUN": "EJECUCIÓN DEL FLUJO",
   "Organization added to the shipment": "Organización añadida al envío",
@@ -10584,5 +10582,13 @@
   "COURIER": "MENSAJERÍA",
   "TRACKING NUMBER": "NÚMERO DE SEGUIMIENTO",
   "TRACKING PAGE": "PÁGINA DE SEGUIMIENTO",
-  "For goods or original documents sent by courier.": "Para mercancías o documentos originales enviados por mensajería."
+  "For goods or original documents sent by courier.": "Para mercancías o documentos originales enviados por mensajería.",
+  "The field mode names the mode of transport, such as FCL or JMB; it stands in the reference that the app gives.": "El campo mode indica el modo de transporte, como FCL o JMB; aparece en la referencia que da la aplicación.",
+  "Mode of transport: AFR, FEX, FCL, LCL, CNS, FTL, LTL or GRP abroad, DBB, JMB or T45 at home:": "Modo de transporte: AFR, FEX, FCL, LCL, CNS, FTL, LTL o GRP en el exterior, DBB, JMB o T45 en el país:",
+  "The reference is given when you create the shipment: organization, flow, mode of transport and number.": "La referencia se asigna al crear el envío: organización, flujo, modo de transporte y número.",
+  "Air freight (AFR)": "Carga aérea (AFR)",
+  "Express (FEX)": "Exprés (FEX)",
+  "Dababa, small truck (DBB)": "Dababa, camión pequeño (DBB)",
+  "Jumbo truck (JMB)": "Camión jumbo (JMB)",
+  "Trailer 45 ft (T45)": "Remolque de 45 pies (T45)"
 }

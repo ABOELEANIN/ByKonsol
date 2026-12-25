@@ -48,6 +48,19 @@ export const LOAD_TYPES: LoadType[] = [
   },
 ]
 
+/** The modes of transport that the reference of a shipment names; the same as ops.fn_flow_modes in the database */
+const ABROAD = [
+  { code: 'AFR', label: 'Air freight (AFR)' },
+  { code: 'FEX', label: 'Express (FEX)' },
+  ...LOAD_TYPES.map(({ code, label }) => ({ code, label })),
+]
+const AT_HOME = [
+  { code: 'DBB', label: 'Dababa, small truck (DBB)' },
+  { code: 'JMB', label: 'Jumbo truck (JMB)' },
+  { code: 'T45', label: 'Trailer 45 ft (T45)' },
+]
+export const modesOf = (flow: string) => (flow === 'LIN' || flow === 'LOU' ? AT_HOME : ABROAD)
+
 const find = (code: string | null | undefined) => LOAD_TYPES.find(t => t.code === code)
 
 export const loadLabel = (code: string | null | undefined) => find(code)?.label ?? ''

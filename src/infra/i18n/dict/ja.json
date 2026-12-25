@@ -7127,7 +7127,6 @@
   "Nothing matches “": "“ に一致するものはありません",
   "the other person": "相手",
   "Published as version {n}. New runs use it from now on.": "バージョン {n} として公開されました。今後の新しい実行ではこれが使用されます。",
-  "Reference for this run (leave empty to number it automatically)": "この実行の参照番号（空欄で自動採番）",
   "undid a change": "変更を元に戻しました",
   "redid a change": "変更をやり直した",
   "{a} (off)": "{a}（オフ）",
@@ -7649,7 +7648,6 @@
   "Forwarders and rates": "フォワーダーと運賃",
   "Quotations received, how often each provider was chosen, and their rates": "受領した見積、各プロバイダーが選ばれた回数、およびそのレート",
   "Checks run with the system tools and their verdicts": "チェックはシステムツールで実行され、その判定が表示されます",
-  "e.g. FOU-2026-001": "例: FOU-2026-001",
   "select —": "選択 —",
   "WORKFLOW RUN": "ワークフロー実行",
   "Organization added to the shipment": "組織を出荷に追加しました",
@@ -10584,5 +10582,13 @@
   "COURIER": "宅配業者",
   "TRACKING NUMBER": "追跡番号",
   "TRACKING PAGE": "追跡ページ",
-  "For goods or original documents sent by courier.": "宅配便で送る貨物または書類原本用です。"
+  "For goods or original documents sent by courier.": "宅配便で送る貨物または書類原本用です。",
+  "The field mode names the mode of transport, such as FCL or JMB; it stands in the reference that the app gives.": "フィールド mode は FCL や JMB などの輸送手段を示し、アプリが付ける参照番号に入ります。",
+  "Mode of transport: AFR, FEX, FCL, LCL, CNS, FTL, LTL or GRP abroad, DBB, JMB or T45 at home:": "輸送手段：国際は AFR、FEX、FCL、LCL、CNS、FTL、LTL、GRP、国内は DBB、JMB、T45：",
+  "The reference is given when you create the shipment: organization, flow, mode of transport and number.": "参照番号は出荷の作成時に付きます：組織、フロー、輸送手段、番号。",
+  "Air freight (AFR)": "航空貨物 (AFR)",
+  "Express (FEX)": "エクスプレス (FEX)",
+  "Dababa, small truck (DBB)": "ダババ、小型トラック (DBB)",
+  "Jumbo truck (JMB)": "ジャンボトラック (JMB)",
+  "Trailer 45 ft (T45)": "45フィートトレーラー (T45)"
 }

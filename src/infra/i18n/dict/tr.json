@@ -7127,7 +7127,6 @@
   "Nothing matches “": "“ ile eşleşen bir şey yok",
   "the other person": "diğer kişi",
   "Published as version {n}. New runs use it from now on.": "{n} sürümü olarak yayınlandı. Yeni çalıştırmalar bundan itibaren bunu kullanır.",
-  "Reference for this run (leave empty to number it automatically)": "Bu çalıştırma için referans (otomatik numaralandırmak için boş bırakın)",
   "undid a change": "bir değişikliği geri al",
   "redid a change": "bir değişikliği yeniden uyguladı",
   "{a} (off)": "{a} (kapalı)",
@@ -7649,7 +7648,6 @@
   "Forwarders and rates": "Nakliyeciler ve tarifeler",
   "Quotations received, how often each provider was chosen, and their rates": "Alınan teklifler, her sağlayıcının kaç kez seçildiği ve oranları",
   "Checks run with the system tools and their verdicts": "Kontroller sistem araçlarıyla ve sonuçlarıyla çalıştırılır",
-  "e.g. FOU-2026-001": "örn. FOU-2026-001",
   "select —": "seç —",
   "WORKFLOW RUN": "İŞ AKIŞI ÇALIŞTIR",
   "Organization added to the shipment": "Kuruluş sevkiyata eklendi",
@@ -10584,5 +10582,13 @@
   "COURIER": "KURYE",
   "TRACKING NUMBER": "TAKİP NUMARASI",
   "TRACKING PAGE": "TAKİP SAYFASI",
-  "For goods or original documents sent by courier.": "Kuryeyle gönderilen mallar veya asıl belgeler için."
+  "For goods or original documents sent by courier.": "Kuryeyle gönderilen mallar veya asıl belgeler için.",
+  "The field mode names the mode of transport, such as FCL or JMB; it stands in the reference that the app gives.": "mode alanı FCL veya JMB gibi taşıma şeklini belirtir; uygulamanın verdiği referansta yer alır.",
+  "Mode of transport: AFR, FEX, FCL, LCL, CNS, FTL, LTL or GRP abroad, DBB, JMB or T45 at home:": "Taşıma şekli: yurt dışı için AFR, FEX, FCL, LCL, CNS, FTL, LTL veya GRP, yurt içi için DBB, JMB veya T45:",
+  "The reference is given when you create the shipment: organization, flow, mode of transport and number.": "Referans, sevkiyatı oluşturduğunuzda verilir: kuruluş, akış, taşıma şekli ve numara.",
+  "Air freight (AFR)": "Hava kargo (AFR)",
+  "Express (FEX)": "Ekspres (FEX)",
+  "Dababa, small truck (DBB)": "Dababa, küçük kamyon (DBB)",
+  "Jumbo truck (JMB)": "Jumbo kamyon (JMB)",
+  "Trailer 45 ft (T45)": "45 ft treyler (T45)"
 }

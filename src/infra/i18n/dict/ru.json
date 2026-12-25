@@ -7127,7 +7127,6 @@
   "Nothing matches “": "Ничего не найдено по запросу “",
   "the other person": "другой человек",
   "Published as version {n}. New runs use it from now on.": "Опубликовано как версия {n}. Новые запуски будут использовать её.",
-  "Reference for this run (leave empty to number it automatically)": "Ссылка для этого запуска (оставьте пустым для автонумерации)",
   "undid a change": "отменил изменение",
   "redid a change": "повторил изменение",
   "{a} (off)": "{a} (выкл.)",
@@ -7649,7 +7648,6 @@
   "Forwarders and rates": "Экспедиторы и тарифы",
   "Quotations received, how often each provider was chosen, and their rates": "Полученные котировки, как часто выбирался каждый поставщик и их тарифы",
   "Checks run with the system tools and their verdicts": "Проверки выполняются системными инструментами и их результатами",
-  "e.g. FOU-2026-001": "напр. FOU-2026-001",
   "select —": "выбрать —",
   "WORKFLOW RUN": "ЗАПУСК WORKFLOW",
   "Organization added to the shipment": "Организация добавлена к отправке",
@@ -10584,5 +10582,13 @@
   "COURIER": "КУРЬЕРСКАЯ СЛУЖБА",
   "TRACKING NUMBER": "НОМЕР ОТСЛЕЖИВАНИЯ",
   "TRACKING PAGE": "СТРАНИЦА ОТСЛЕЖИВАНИЯ",
-  "For goods or original documents sent by courier.": "Для товаров или оригиналов документов, отправленных курьером."
+  "For goods or original documents sent by courier.": "Для товаров или оригиналов документов, отправленных курьером.",
+  "The field mode names the mode of transport, such as FCL or JMB; it stands in the reference that the app gives.": "Поле mode указывает вид транспорта, например FCL или JMB; он входит в номер, который присваивает приложение.",
+  "Mode of transport: AFR, FEX, FCL, LCL, CNS, FTL, LTL or GRP abroad, DBB, JMB or T45 at home:": "Вид транспорта: AFR, FEX, FCL, LCL, CNS, FTL, LTL или GRP за границу, DBB, JMB или T45 внутри страны:",
+  "The reference is given when you create the shipment: organization, flow, mode of transport and number.": "Номер присваивается при создании отправки: организация, поток, вид транспорта и порядковый номер.",
+  "Air freight (AFR)": "Авиаперевозка (AFR)",
+  "Express (FEX)": "Экспресс (FEX)",
+  "Dababa, small truck (DBB)": "Дабаба, малый грузовик (DBB)",
+  "Jumbo truck (JMB)": "Грузовик джамбо (JMB)",
+  "Trailer 45 ft (T45)": "Прицеп 45 футов (T45)"
 }

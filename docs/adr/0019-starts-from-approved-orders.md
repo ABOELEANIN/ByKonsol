@@ -45,7 +45,7 @@ flowchart LR
   ByKonsol does not check it against the other system; it is what that system or a person says.
 - A shipment starts only from an open order with its approval: `ops.shipment_order` names the orders, and `public.fn_shipment_start` refuses without
   one, also for a start signal from another system. Shipments that were under way before go on without a question.
-- START A RUN asks for the number of the order; a web link takes it from the field `order_no`. A process of shipments that starts by the clock has no
+- START A RUN asks for the mode of transport and the number of the order; a web link takes it from the field `order_no`. A process of shipments that starts by the clock has no
   order, so it cannot be published.
 - Three starts need no order of their own: a test run of the process builder, a process inside a shipment that already has its order, and another
   organization that joins such a shipment (`public.fn_shipment_join`).

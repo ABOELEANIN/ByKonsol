@@ -7127,7 +7127,6 @@
   "Nothing matches “": "“ 와(과) 일치하는 항목이 없습니다",
   "the other person": "다른 사람",
   "Published as version {n}. New runs use it from now on.": "버전 {n}(으)로 게시되었습니다. 이후 새 실행에서 이 버전을 사용합니다.",
-  "Reference for this run (leave empty to number it automatically)": "이 실행의 참조 번호 (비워 두면 자동 번호 지정)",
   "undid a change": "변경 사항을 실행 취소함",
   "redid a change": "변경을 다시 실행함",
   "{a} (off)": "{a} (꺼짐)",
@@ -7649,7 +7648,6 @@
   "Forwarders and rates": "포워더 및 요율",
   "Quotations received, how often each provider was chosen, and their rates": "받은 견적, 각 제공업체가 선택된 횟수 및 요금",
   "Checks run with the system tools and their verdicts": "검사는 시스템 도구로 실행되며 그 판정 결과가 표시됩니다",
-  "e.g. FOU-2026-001": "예: FOU-2026-001",
   "select —": "선택 —",
   "WORKFLOW RUN": "워크플로 실행",
   "Organization added to the shipment": "조직이 배송에 추가됨",
@@ -10584,5 +10582,13 @@
   "COURIER": "택배사",
   "TRACKING NUMBER": "운송장 번호",
   "TRACKING PAGE": "배송 조회 페이지",
-  "For goods or original documents sent by courier.": "택배로 보내는 물품 또는 원본 서류용입니다."
+  "For goods or original documents sent by courier.": "택배로 보내는 물품 또는 원본 서류용입니다.",
+  "The field mode names the mode of transport, such as FCL or JMB; it stands in the reference that the app gives.": "mode 필드는 FCL 또는 JMB 같은 운송 방식을 나타내며, 앱이 부여하는 참조 번호에 들어갑니다.",
+  "Mode of transport: AFR, FEX, FCL, LCL, CNS, FTL, LTL or GRP abroad, DBB, JMB or T45 at home:": "운송 방식: 해외는 AFR, FEX, FCL, LCL, CNS, FTL, LTL 또는 GRP, 국내는 DBB, JMB 또는 T45:",
+  "The reference is given when you create the shipment: organization, flow, mode of transport and number.": "참조 번호는 선적을 만들 때 부여됩니다: 조직, 흐름, 운송 방식, 번호.",
+  "Air freight (AFR)": "항공 화물 (AFR)",
+  "Express (FEX)": "특송 (FEX)",
+  "Dababa, small truck (DBB)": "다바바, 소형 트럭 (DBB)",
+  "Jumbo truck (JMB)": "점보 트럭 (JMB)",
+  "Trailer 45 ft (T45)": "45피트 트레일러 (T45)"
 }

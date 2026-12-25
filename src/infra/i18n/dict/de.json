@@ -7127,7 +7127,6 @@
   "Nothing matches “": "Keine Treffer für “",
   "the other person": "die andere Person",
   "Published as version {n}. New runs use it from now on.": "Als Version {n} veröffentlicht. Neue Durchläufe verwenden sie ab jetzt.",
-  "Reference for this run (leave empty to number it automatically)": "Referenz für diesen Lauf (leer lassen für automatische Nummerierung)",
   "undid a change": "eine Änderung rückgängig gemacht",
   "redid a change": "eine Änderung wiederholt",
   "{a} (off)": "{a} (aus)",
@@ -7649,7 +7648,6 @@
   "Forwarders and rates": "Spediteure und Tarife",
   "Quotations received, how often each provider was chosen, and their rates": "Eingegangene Angebote, wie oft jeder Anbieter gewählt wurde, und deren Tarife",
   "Checks run with the system tools and their verdicts": "Prüfungen laufen mit den Systemwerkzeugen und deren Ergebnissen",
-  "e.g. FOU-2026-001": "z. B. FOU-2026-001",
   "select —": "auswählen —",
   "WORKFLOW RUN": "WORKFLOW-LAUF",
   "Organization added to the shipment": "Organisation zur Sendung hinzugefügt",
@@ -10584,5 +10582,13 @@
   "COURIER": "KURIERDIENST",
   "TRACKING NUMBER": "SENDUNGSNUMMER",
   "TRACKING PAGE": "SENDUNGSVERFOLGUNG",
-  "For goods or original documents sent by courier.": "Für Waren oder Originaldokumente, die per Kurier verschickt werden."
+  "For goods or original documents sent by courier.": "Für Waren oder Originaldokumente, die per Kurier verschickt werden.",
+  "The field mode names the mode of transport, such as FCL or JMB; it stands in the reference that the app gives.": "Das Feld mode nennt die Transportart, zum Beispiel FCL oder JMB; sie steht in der Referenz, die die App vergibt.",
+  "Mode of transport: AFR, FEX, FCL, LCL, CNS, FTL, LTL or GRP abroad, DBB, JMB or T45 at home:": "Transportart: AFR, FEX, FCL, LCL, CNS, FTL, LTL oder GRP im Ausland, DBB, JMB oder T45 im Inland:",
+  "The reference is given when you create the shipment: organization, flow, mode of transport and number.": "Die Referenz wird beim Anlegen der Sendung vergeben: Organisation, Ablauf, Transportart und Nummer.",
+  "Air freight (AFR)": "Luftfracht (AFR)",
+  "Express (FEX)": "Express (FEX)",
+  "Dababa, small truck (DBB)": "Dababa, kleiner Lkw (DBB)",
+  "Jumbo truck (JMB)": "Jumbo-Lkw (JMB)",
+  "Trailer 45 ft (T45)": "45-Fuß-Trailer (T45)"
 }
