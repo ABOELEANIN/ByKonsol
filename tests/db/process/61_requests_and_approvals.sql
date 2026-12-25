@@ -226,8 +226,10 @@ select t.refused('hand-over', 'a bill is accepted with a reason', t.decide('BILL
 do $$ begin perform t.do(t.decide('BILL', (t.bill('H-1')).id::text, true, 'Agreed by phone')); end $$;
 reset role;
 select t.ok('hand-over', 'a stand-in accepts a bill: it is booked, in the own name', (t.bill('H-1')).status = 'ACCEPTED' and (t.bill('H-1')).decided_by = t.id('purchaser') and (t.bill('H-1')).charge_id is not null);
--- every kind is in the list, with a step that its own function knows
-insert into cst.exposure_answer (tenant_id, exposure_id, kind, qty, duty, vat, reference, reason, status) select e.tenant_id, e.id, 'OTHER', 0, 1, 0, 'WAIT', 'x', 'PROPOSED' from cst.exposure e where e.tenant_id = t.id('NILE') limit 1;
+-- every kind is in the list, with a step that its own function knows; the difference is one that is not settled in full
+insert into cst.exposure_answer (tenant_id, exposure_id, kind, qty, duty, vat, reference, reason, status) select e.tenant_id, e.id, 'OTHER', 0, 1, 0, 'WAIT', 'x', 'PROPOSED' from cst.exposure e
+  where e.tenant_id = t.id('NILE') and e.duty >= 1 + (select coalesce(sum(z.duty), 0) from cst.settlement_exposure z join cst.settlement s on s.id = z.settlement_id and s.internal <> 'WITHDRAWN' where z.exposure_id = e.id)
+    + (select coalesce(sum(w.duty), 0) from cst.exposure_answer w where w.exposure_id = e.id and w.status in ('PROPOSED', 'APPROVED')) order by e.exposure_no limit 1;
 select t.ok('approvals', 'every step in the list is one that the function of its kind takes', (select bool_and(coalesce(p.prosrc ~ ('''' || w.yes || '''') and (w.no is null or p.prosrc ~ ('''' || w.no || '''|"' || w.no || '"')), false)) and count(*) > 2 from ops.fn_waiting(t.id('NILE')) w
   left join (values ('CLAIM', 'fn_rcv_claim_event_save'), ('SETTLEMENT', 'fn_stl_step'), ('CHARGE_RULE', 'fn_stl_rule_step'), ('OBLIGATION', 'fn_obl_move_step'), ('DIFFERENCE', 'fn_exp_answer_step'), ('REGIME', 'fn_rgm_step'), ('COST', 'fn_lca_step'), ('BILL', 'fn_bill_step'), ('NORM', 'fn_ica_norm_step'),
     ('YEAR', 'fn_fyr_step'), ('LICENCE', 'fn_ida_licence_step'), ('NEED', 'fn_ida_need_step'), ('CONTENT', 'fn_ida_content_step'), ('CERTIFICATE', 'fn_zone_certificate_step'), ('PROOF', 'fn_coo_proof_step'), ('PURCHASE', 'fn_purchase_request_step')) k (kind, fn) on k.kind = w.kind
