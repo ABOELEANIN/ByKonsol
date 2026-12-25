@@ -9682,8 +9682,11 @@ test('TRY A DEMO: a visitor comes in as the Logistics Manager and edits, a porta
   await page.goto('/login')
   const choice = page.getByRole('button', { name, exact: true })
   await press(page.getByRole('button', { name: 'Try a demo' }), choice)
+  // the app opens the start page by itself: the next page is asked for when that is done
+  const quiet = requestsQuiet(page)
   await choice.click()
   await page.waitForURL(u => !/^\/(login|start)/.test(u.pathname))
+  await quiet()
   // two-step sign-in is not asked of a visitor
   expect(new URL(page.url()).pathname).not.toBe('/security')
   await page.goto('/settings')
