@@ -1,51 +1,74 @@
-<!-- Made by `npm run scorecard` from functional.json. Do not edit by hand. -->
+<!-- Made by `npm run scorecard` from functional.json and acceptance.json. Do not edit by hand. -->
 
 # LCM: Landed cost
 
 All cost of bringing goods in, divided over the goods.
 
-**10.0 of 10** (before: 1.3). Measured 2026-12-25 on releases 1 to 18 live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
+**9.8 of 10.** Measured 2026-12-25 on release 27 (migration 20261225163000). Self-assessed: this is not a certification. Pass gives all points, partial gives half, failed and unverified give none.
 
-- Tables: `goods_services.landed_charge`, `goods_services.landed_run`, `goods_services.landed_allocation`, `goods_services.charge_type`, `ops.consignment_unit`, `cst.declaration_tax`
-- Code: `src/features/landed/`, `supabase/migrations/20261224023000_landed_cost.sql`, `tests/db/process/32_landed.sql`
+- Tables: `goods_services.landed_charge`, `goods_services.landed_run`, `goods_services.landed_allocation`, `goods_services.charge_type`, `ops.consignment_unit`, `cst.declaration_tax`, `cst.cost_adjustment`, `cst.cost_adjustment_part`, `cst.cost_adjustment_lot`, `cst.cost_adjustment_event`, `cst.obligation_treatment`
+- Code: `src/features/landed/`, `supabase/migrations/20261224023000_landed_cost.sql`, `tests/db/process/32_landed.sql`, `src/features/adjustments/`, `supabase/migrations/20261225143000_landed_cost_adjustments.sql`
 
-## Database
+## Database integrity and relationships (15 %)
 
-| Id    | Requirement                                                             | Status        | Evidence                                                                                                                              | Still open |
-| ----- | ----------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| LCM-1 | Charges, runs and divided amounts are kept                              | VERIFIED PASS | test:tenant 0 problems; a cost is taken back with an opposite line, both stay                                                         |            |
-| LCM-9 | Budgeted, quoted, committed and accrued cost beside estimate and actual | VERIFIED PASS | 39_landed_ways.sql: budget, quote, estimate, ordered, owed and actual; only the most certain one counts, and the budget stays visible |            |
+| Id    | Acceptance criterion                                                    | Status        | Points | Evidence                                                                                                                              | Acceptance tests | Still open |
+| ----- | ----------------------------------------------------------------------- | ------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------- |
+| LCM-1 | Charges, runs and divided amounts are kept                              | VERIFIED PASS | 0.8    | test:tenant 0 problems; a cost is taken back with an opposite line, both stay                                                         |                  |            |
+| LCM-9 | Budgeted, quoted, committed and accrued cost beside estimate and actual | VERIFIED PASS | 0.8    | 39_landed_ways.sql: budget, quote, estimate, ordered, owed and actual; only the most certain one counts, and the budget stays visible |                  |            |
 
-## Logic
+## Classification and logic (15 %)
 
-| Id    | Requirement                                                                           | Status        | Evidence                                                                                                                                                        | Still open |
-| ----- | ------------------------------------------------------------------------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| LCM-2 | A cost of 100,000 divided 60, 30 and 10 % over the goods                              | VERIFIED PASS | 32_landed.sql "7: freight of 100,000"; the cents of an uneven division go to one lot                                                                            |            |
-| LCM-3 | Container days: 100 a day, 5 free days, back on day 8 and 12 makes 1,000              | VERIFIED PASS | 32_landed.sql "7: two containers"; a container that is not back takes no day of another; MY MAP uses the same count                                             |            |
-| LCM-8 | Division by container, TEU, order or a mix, and one invoice over several consignments | VERIFIED PASS | 39_landed_ways.sql: containers, TEU, orders and a mix of 60 and 40 %; one invoice over two consignments, taken back as a whole; tests/unit/customsPages.test.ts |            |
+| Id     | Acceptance criterion                                                       | Status        | Points | Evidence                  | Acceptance tests              | Still open |
+| ------ | -------------------------------------------------------------------------- | ------------- | ------ | ------------------------- | ----------------------------- | ---------- |
+| LCM-12 | An adjustment after a settlement keeps the first cost and stands beside it | VERIFIED PASS | 1.5    | 52_landed_adjustments.sql | [47, 83](../TEST_EVIDENCE.md) |            |
 
-## Regulatory basis
+## Calculation accuracy (15 %)
 
-| Id    | Requirement                                                              | Status        | Evidence                                                                                                                                                                      | Still open |
-| ----- | ------------------------------------------------------------------------ | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| LCM-4 | Duty is taken from the declaration and never counted twice with a refund | VERIFIED PASS | 32_landed.sql "7: a duty that came back", "7: suspended duty"; a missing duty leaves the total empty; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on) |            |
+| Id     | Acceptance criterion                                                                  | Status        | Points | Evidence                                                                                                                                                        | Acceptance tests                      | Still open |
+| ------ | ------------------------------------------------------------------------------------- | ------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ---------- |
+| LCM-2  | A cost of 100,000 divided 60, 30 and 10 % over the goods                              | VERIFIED PASS | 0.4    | 32_landed.sql "7: freight of 100,000"; the cents of an uneven division go to one lot                                                                            |                                       |            |
+| LCM-3  | Container days: 100 a day, 5 free days, back on day 8 and 12 makes 1,000              | VERIFIED PASS | 0.4    | 32_landed.sql "7: two containers"; a container that is not back takes no day of another; MY MAP uses the same count                                             |                                       |            |
+| LCM-8  | Division by container, TEU, order or a mix, and one invoice over several consignments | VERIFIED PASS | 0.4    | 39_landed_ways.sql: containers, TEU, orders and a mix of 60 and 40 %; one invoice over two consignments, taken back as a whole; tests/unit/customsPages.test.ts |                                       |            |
+| LCM-13 | 1,000,000 becomes 1,100,000, and 120,520 paid is divided without losing a cent        | VERIFIED PASS | 0.4    | 52_landed_adjustments.sql                                                                                                                                       | [82, 83, 84, 85](../TEST_EVIDENCE.md) |            |
 
-## Automation
+## Regulatory compliance (15 %)
 
-| Id     | Requirement                                                       | Status        | Evidence                                                                                                                                                                                                                      | Still open |
-| ------ | ----------------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| LCM-5  | A new charge divides itself                                       | VERIFIED PASS | 32_landed.sql "save a cost", "the actual cost takes the place of the estimate"; browser test "landed cost"                                                                                                                    |            |
-| LCM-10 | Prices come from the contracts for freight, clearance and storage | VERIFIED PASS | 39_landed_ways.sql: prices of a contract per consignment, container, TEU, kg, cubic metre, percent and container day; container days become a cost that corrects itself when a container is saved; browser test "landed cost" |            |
+| Id    | Acceptance criterion                                                     | Status        | Points | Evidence                                                                                                                                                                      | Acceptance tests | Still open |
+| ----- | ------------------------------------------------------------------------ | ------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------- |
+| LCM-4 | Duty is taken from the declaration and never counted twice with a refund | VERIFIED PASS | 1.5    | 32_landed.sql "7: a duty that came back", "7: suspended duty"; a missing duty leaves the total empty; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on) |                  |            |
 
-## Reports
+## Financial integrity (10 %)
 
-| Id     | Requirement                                                                                | Status        | Evidence                                                                                                           | Still open |
-| ------ | ------------------------------------------------------------------------------------------ | ------------- | ------------------------------------------------------------------------------------------------------------------ | ---------- |
-| LCM-6  | Landed cost per unit with its parts                                                        | VERIFIED PASS | Page LANDED COST with a CSV file; browser test "landed cost"                                                       |            |
-| LCM-11 | Landed cost by supplier, origin, destination, Incoterm, kg, cubic metre, container and TEU | VERIFIED PASS | public.fn_lcm_report, tab REPORTS with print and file; tests/unit/landedReport.test.ts; browser test "landed cost" |            |
+| Id     | Acceptance criterion                                                                                      | Status        | Points | Evidence                                     | Acceptance tests                  | Still open |
+| ------ | --------------------------------------------------------------------------------------------------------- | ------------- | ------ | -------------------------------------------- | --------------------------------- | ---------- |
+| LCM-14 | Finance chooses the treatment, a second person approves, the entry in the books belongs to one adjustment | VERIFIED PASS | 0.5    | 52_landed_adjustments.sql; 54_acceptance.sql | [86, 87, 99](../TEST_EVIDENCE.md) |            |
+| LCM-15 | A cost with unknown duty is not final                                                                     | VERIFIED PASS | 0.5    | 46_home_use.sql; 32_landed.sql               | [42, 46](../TEST_EVIDENCE.md)     |            |
 
-## Tests
+## Workflow and automation (10 %)
 
-| Id    | Requirement | Status        | Evidence                                                             | Still open |
-| ----- | ----------- | ------------- | -------------------------------------------------------------------- | ---------- |
-| LCM-7 | Scenario 7  | VERIFIED PASS | 32_landed.sql; browser test "landed cost"; tests/unit/landed.test.ts |            |
+| Id     | Acceptance criterion                                                       | Status        | Points | Evidence                                                                                                                                                                                                                      | Acceptance tests          | Still open |
+| ------ | -------------------------------------------------------------------------- | ------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | ---------- |
+| LCM-5  | A new charge divides itself                                                | VERIFIED PASS | 0.3    | 32_landed.sql "save a cost", "the actual cost takes the place of the estimate"; browser test "landed cost"                                                                                                                    |                           |            |
+| LCM-10 | Prices come from the contracts for freight, clearance and storage          | VERIFIED PASS | 0.3    | 39_landed_ways.sql: prices of a contract per consignment, container, TEU, kg, cubic metre, percent and container day; container days become a cost that corrects itself when a container is saved; browser test "landed cost" |                           |            |
+| LCM-16 | Finance is told, and counts as informed only by its own person or a letter | VERIFIED PASS | 0.3    | 52_landed_adjustments.sql                                                                                                                                                                                                     | [86](../TEST_EVIDENCE.md) |            |
+
+## Frontend and user experience (5 %)
+
+| Id     | Acceptance criterion                                                        | Status        | Points | Evidence                                                                                                                                                                                      | Acceptance tests | Still open                                                           |
+| ------ | --------------------------------------------------------------------------- | ------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | -------------------------------------------------------------------- |
+| LCM-17 | Works in the browser                                                        | VERIFIED PASS | 0.3    | Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts "landed cost", "a landed cost adjustment" |                  |                                                                      |
+| LCM-18 | A person of an organization has worked with the pages of the programme V6.0 | UNVERIFIED    | 0.0    | Tested with invented data only, in the browser tests                                                                                                                                          |                  | The owner or a manager goes through the pages and says what is wrong |
+
+## Reporting and reconciliation (5 %)
+
+| Id     | Acceptance criterion                                                                       | Status        | Points | Evidence                                                                                                           | Acceptance tests          | Still open |
+| ------ | ------------------------------------------------------------------------------------------ | ------------- | ------ | ------------------------------------------------------------------------------------------------------------------ | ------------------------- | ---------- |
+| LCM-6  | Landed cost per unit with its parts                                                        | VERIFIED PASS | 0.2    | Page LANDED COST with a CSV file; browser test "landed cost"                                                       |                           |            |
+| LCM-11 | Landed cost by supplier, origin, destination, Incoterm, kg, cubic metre, container and TEU | VERIFIED PASS | 0.2    | public.fn_lcm_report, tab REPORTS with print and file; tests/unit/landedReport.test.ts; browser test "landed cost" |                           |            |
+| LCM-19 | Before and after for each import line                                                      | VERIFIED PASS | 0.2    | 52_landed_adjustments.sql; tests/unit/adjustmentsPage.test.ts                                                      | [83](../TEST_EVIDENCE.md) |            |
+
+## Testing and verification (10 %)
+
+| Id    | Acceptance criterion | Status        | Points | Evidence                                                             | Acceptance tests | Still open |
+| ----- | -------------------- | ------------- | ------ | -------------------------------------------------------------------- | ---------------- | ---------- |
+| LCM-7 | Scenario 7           | VERIFIED PASS | 1.0    | 32_landed.sql; browser test "landed cost"; tests/unit/landed.test.ts |                  |            |

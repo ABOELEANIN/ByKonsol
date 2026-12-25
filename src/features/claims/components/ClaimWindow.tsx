@@ -118,6 +118,35 @@ function RateBox({ r, at, g, setLine }: RateProps) {
   )
 }
 
+const ADJUSTED = { addition: 'Added', deduction: 'Taken off' } as const
+/** What the programme adds to or takes off an amount, with its rule */
+function Adjusted({ r, at, setLine }: Omit<RateProps, 'g'>) {
+  const changed = !!(at?.addition || at?.deduction)
+  return (
+    <>
+      {(['addition', 'deduction'] as const).map(key => (
+        <Td key={key}>
+          <Amount
+            aria-label={`${ADJUSTED[key]} for ${lineName(r)}`}
+            value={at?.[key] || ''}
+            disabled={!at}
+            onChange={e => setLine(r.line_id, { [key]: e.target.value })}
+          />
+        </Td>
+      ))}
+      <Td>
+        <Input
+          aria-label={`Rule for ${lineName(r)}`}
+          value={at?.adjust_rule || ''}
+          maxLength={300}
+          disabled={!changed}
+          onChange={e => setLine(r.line_id, { adjust_rule: e.target.value })}
+        />
+      </Td>
+    </>
+  )
+}
+
 /** Lines of released exports: the part of their value that is claimed, times the rate of the programme */
 function ExportLines({ rows, f, mine, setLine, g }: LineProps & { rows: ExportLine[]; g?: Programme }) {
   // the closest rate of the programme is filled in with the value
@@ -127,7 +156,9 @@ function ExportLines({ rows, f, mine, setLine, g }: LineProps & { rows: ExportLi
     setLine(r.line_id, basis ? { basis, rate_pct: rate ? String(rate) : '' } : null)
   }
   return (
-    <Table heads={['EXPORT LINE', 'LEFT TO CLAIM', 'VALUE CLAIMED', 'RATE %', 'AMOUNT']}>
+    <Table
+      heads={['EXPORT LINE', 'LEFT TO CLAIM', 'VALUE CLAIMED', 'RATE %', 'ADDED', 'TAKEN OFF', 'RULE FOR IT', 'AMOUNT']}
+    >
       {rows
         .filter(
           r =>
@@ -161,6 +192,7 @@ function ExportLines({ rows, f, mine, setLine, g }: LineProps & { rows: ExportLi
               <Td>
                 <RateBox r={r} at={at} g={g} setLine={setLine} />
               </Td>
+              <Adjusted r={r} at={at} setLine={setLine} />
               <Td style={num}>
                 <Value>{at ? money(support(at)) : ''}</Value>
               </Td>

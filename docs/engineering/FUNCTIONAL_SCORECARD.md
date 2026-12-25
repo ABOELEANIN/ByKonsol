@@ -1,25 +1,147 @@
-<!-- Made by `npm run scorecard` from functional.json. Do not edit by hand. -->
+<!-- Made by `npm run scorecard` from functional.json and acceptance.json. Do not edit by hand. -->
 
 # Functional scorecard
 
 **TARGET NOT YET ACHIEVED**: the target is 100 of 100 for engineering and for the functions, and 10 of 10 for every module.
 
-Measured 2026-12-25 on releases 1 to 18 live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
+Measured 2026-12-25 on release 27 (migration 20261225163000). Self-assessed: this is not a certification.
 
-- **Functions: 87 of 100**
-- Engineering: 82 of 100, see [ENGINEERING_SCORECARD.md](ENGINEERING_SCORECARD.md)
-- Modules: see [MODULE_SCORECARD.md](MODULE_SCORECARD.md)
+- **Functions: 74.8 of 100**
+- **Engineering, by the weights of the programme V6.0: 82.8 of 100**. The same criteria by the weights of the
+  engineering programme are in [ENGINEERING_SCORECARD.md](ENGINEERING_SCORECARD.md)
+- **Modules: 9.4 of 10 on average**, see [MODULE_SCORECARD.md](MODULE_SCORECARD.md)
+- The 100 acceptance tests: [TEST_EVIDENCE.md](TEST_EVIDENCE.md)
 
 Pass gives all points, partial gives half, failed and unverified give none.
 
-| Id  | Phase                                            | Weight | Points | Status        | Evidence                                                                                                                                                                                                                                   | Still open                                                                                                                                              |
-| --- | ------------------------------------------------ | ------ | ------ | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| F-0 | Phase 0, starting point                          | 4      | 4      | VERIFIED PASS | Audit against the live structure; defects listed in MASTER_AUDIT.md                                                                                                                                                                        |                                                                                                                                                         |
-| F-1 | Phase 1, foundation: rights, separation, sources | 12     | 6      | PARTIAL       | test:roles 392 scenarios and test:tenant without a problem; register of legal sources                                                                                                                                                      | 12 of the 23 sources are confirmed by the owner (24 December 2026); 11 are open                                                                         |
-| F-2 | Phase 2, shared records                          | 10     | 10     | VERIFIED PASS | Declaration lines keep their id; guarantees and claims are kept once for all modules; periods with counts; certificates of parts; support programmes and zone licences; papers of a claim: 41_claim_papers.sql                             |                                                                                                                                                         |
-| F-3 | Phase 3, shared services                         | 18     | 18     | VERIFIED PASS | Guarantees, claims, approval by a second person, deadlines, exposure per currency, which regimes go together, messages before a last day; papers of a claim: 41_claim_papers.sql, claimsPage.test.ts, browser test "guarantees and claims" |                                                                                                                                                         |
-| F-4 | Phase 4, TAD, DRW, FZN and EZN                   | 18     | 18     | VERIFIED PASS | Scenarios 1, 2, 5 and 6; periods are counted and closed; licences; production in a zone; taxes beside the duty at a sale from a zone: 30_zones.sql "zone taxes", browser test "free and economic zones"                                    |                                                                                                                                                         |
-| F-5 | Phase 5, COO, QIZ and EDF                        | 14     | 7      | PARTIAL       | Scenarios 3, 4 and 8; rates and limits of support programmes; one source per agreement, shown beside its result                                                                                                                            | A person has to confirm the sources; the decision of the Export Development Fund, the changed protocol with Türkiye and the Agadir rules were not found |
-| F-6 | Phase 6, landed cost                             | 8      | 8      | VERIFIED PASS | Scenario 7; budget, estimate, quoted, committed and actual cost; division by container, order and a mix; reports: 32_landed.sql, 39_landed_ways.sql, browser test "landed cost"                                                            |                                                                                                                                                         |
-| F-7 | Phase 7, joined-up view                          | 8      | 8      | VERIFIED PASS | Overview with money and deadlines per organization; landed cost less the duty that came back; scenario 9; messages before a last day; lists and claims to print and to download                                                            |                                                                                                                                                         |
-| F-8 | Phase 8, checked as a whole                      | 8      | 8      | VERIFIED PASS | All ten scenarios with invented data; 496 of 496 cases of the operations matrix; the owner of the app answered "yes" to all ten tasks of the page user on 24 December 2026                                                                 | undefined                                                                                                                                               |
+## Functions
+
+| Area                                    | Weight | Points |
+| --------------------------------------- | ------ | ------ |
+| Master data and location management     | 8      | 6.7    |
+| Purchasing and shipping                 | 10     | 6.7    |
+| Shipment lifecycle                      | 8      | 5.3    |
+| Customs regimes and compliance          | 15     | 13.1   |
+| Industrial compliance and manufacturing | 15     | 9.4    |
+| Trade qualification                     | 8      | 6.0    |
+| Financial recovery                      | 7      | 4.7    |
+| Landed cost and financial integrity     | 10     | 6.7    |
+| Annual customs settlement               | 5      | 3.8    |
+| Contracts and tariffs                   | 4      | 4.0    |
+| Workflow and automation                 | 4      | 4.0    |
+| Reporting and reconciliation            | 3      | 3.0    |
+| User experience and integration         | 3      | 1.5    |
+
+### Master data and location management
+
+| Id    | Acceptance criterion                                                                     | Status        | Points | Evidence                                                         | Acceptance tests       | Still open                        |
+| ----- | ---------------------------------------------------------------------------------------- | ------------- | ------ | ---------------------------------------------------------------- | ---------------------- | --------------------------------- |
+| F-1.1 | One list of organizations, goods, units, currencies, HS codes and places for all modules | VERIFIED PASS | 2.7    | tests/db/process/13_b_master_columns.sql, 47_places.sql          |                        |                                   |
+| F-1.2 | A place offers only the parts it can play: filing, loading, discharge                    | VERIFIED PASS | 2.7    | 47_places.sql                                                    | [95](TEST_EVIDENCE.md) |                                   |
+| F-1.3 | Customs offices of Egypt are complete                                                    | PARTIAL       | 1.3    | 39 offices with their sources; what no source confirms is marked |                        | The list of the Customs Authority |
+
+### Purchasing and shipping
+
+| Id    | Acceptance criterion                                                       | Status        | Points | Evidence                                                       | Acceptance tests           | Still open                           |
+| ----- | -------------------------------------------------------------------------- | ------------- | ------ | -------------------------------------------------------------- | -------------------------- | ------------------------------------ |
+| F-2.1 | Orders, quotations and invoices are entered, uploaded, approved and linked | VERIFIED PASS | 3.3    | 02_orders.sql; browser tests "orders", "order upload"          |                            |                                      |
+| F-2.2 | A quantity on order, on its way and at customs is counted once             | VERIFIED PASS | 3.3    | 54_acceptance.sql                                              | [22, 23](TEST_EVIDENCE.md) |                                      |
+| F-2.3 | Real orders of an organization went through                                | UNVERIFIED    | 0.0    | Only invented data and three demo organizations are in the app |                            | The first organization works with it |
+
+### Shipment lifecycle
+
+| Id    | Acceptance criterion                                         | Status        | Points | Evidence                       | Acceptance tests                   | Still open                           |
+| ----- | ------------------------------------------------------------ | ------------- | ------ | ------------------------------ | ---------------------------------- | ------------------------------------ |
+| F-3.1 | Ports and offices of a shipment with several legs stay apart | VERIFIED PASS | 2.7    | 47_places.sql                  | [92, 93, 94, 96](TEST_EVIDENCE.md) |                                      |
+| F-3.2 | Days of containers are counted from the contract             | VERIFIED PASS | 2.7    | 32_landed.sql                  | [44](TEST_EVIDENCE.md)             |                                      |
+| F-3.3 | Real shipments went through                                  | UNVERIFIED    | 0.0    | No real shipment is in the app |                                    | The first organization works with it |
+
+### Customs regimes and compliance
+
+| Id    | Acceptance criterion                                                               | Status        | Points | Evidence                              | Acceptance tests                       | Still open                                             |
+| ----- | ---------------------------------------------------------------------------------- | ------------- | ------ | ------------------------------------- | -------------------------------------- | ------------------------------------------------------ |
+| F-4.1 | Six regimes, each with its own rules; a change of regime keeps the first           | VERIFIED PASS | 3.8    | 50_obligations.sql; 54_acceptance.sql | [2, 5, 8, 9, 10, 12](TEST_EVIDENCE.md) |                                                        |
+| F-4.2 | An import needs its ports of filing and discharge, an export of filing and loading | VERIFIED PASS | 3.8    | 47_places.sql                         | [88, 89, 90, 91, 97](TEST_EVIDENCE.md) |                                                        |
+| F-4.3 | Obligations, guarantees and deadlines                                              | VERIFIED PASS | 3.8    | 50_obligations.sql; 37_last_days.sql  | [6, 7](TEST_EVIDENCE.md)               |                                                        |
+| F-4.4 | Every rule has a source that a person confirmed                                    | PARTIAL       | 1.9    | 17 of the 29 sources are confirmed    |                                        | Ten sources wait for a person or for an official paper |
+
+### Industrial compliance and manufacturing
+
+| Id    | Acceptance criterion                                        | Status        | Points | Evidence                                                                            | Acceptance tests                                           | Still open                    |
+| ----- | ----------------------------------------------------------- | ------------- | ------ | ----------------------------------------------------------------------------------- | ---------------------------------------------------------- | ----------------------------- |
+| F-5.1 | Capacity, need, approvals and local content                 | VERIFIED PASS | 3.8    | 49_industrial_development.sql                                                       | [19, 20, 21, 33, 34, 35](TEST_EVIDENCE.md)                 |                               |
+| F-5.2 | Four layers of figures, orders of the factory, mass balance | VERIFIED PASS | 3.8    | 48_industrial_control.sql; 54_acceptance.sql                                        | [24, 25, 27, 28, 29, 30, 53, 54, 57, 60](TEST_EVIDENCE.md) |                               |
+| F-5.3 | The rules of both authorities have a source                 | PARTIAL       | 1.9    | A law and a summary were read, not the rules for import approvals and local content |                                                            | The rules of both authorities |
+| F-5.4 | A factory worked with it                                    | UNVERIFIED    | 0.0    | Tested with invented data only                                                      |                                                            | A factory tries it            |
+
+### Trade qualification
+
+| Id    | Acceptance criterion                                             | Status        | Points | Evidence                                                       | Acceptance tests               | Still open                                                                           |
+| ----- | ---------------------------------------------------------------- | ------------- | ------ | -------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------ |
+| F-6.1 | Origin by agreement, version and day; qualified zones by quarter | VERIFIED PASS | 4.0    | 31_origin.sql; 33_qiz.sql                                      | [36, 40, 41](TEST_EVIDENCE.md) |                                                                                      |
+| F-6.2 | All agreements have a confirmed source                           | PARTIAL       | 2.0    | Agadir was not found; the African free trade area is not final |                                | The origin text of Agadir; the final rules and states of the African free trade area |
+
+### Financial recovery
+
+| Id    | Acceptance criterion                                               | Status        | Points | Evidence                         | Acceptance tests                     | Still open                                  |
+| ----- | ------------------------------------------------------------------ | ------------- | ------ | -------------------------------- | ------------------------------------ | ------------------------------------------- |
+| F-7.1 | Duty back for exports and for refused goods, each by its own rules | VERIFIED PASS | 2.3    | 29_claims.sql; 46_home_use.sql   | [3, 4, 13, 17, 39](TEST_EVIDENCE.md) |                                             |
+| F-7.2 | Support: claimed, approved, received, recognised                   | VERIFIED PASS | 2.3    | 29_claims.sql; 54_acceptance.sql | [37, 38](TEST_EVIDENCE.md)           |                                             |
+| F-7.3 | The rates of the support programme come from its decision          | FAILED        | 0.0    | Newspapers disagree              |                                      | The decision of the Export Development Fund |
+
+### Landed cost and financial integrity
+
+| Id    | Acceptance criterion                                                        | Status        | Points | Evidence                                                | Acceptance tests                           | Still open                      |
+| ----- | --------------------------------------------------------------------------- | ------------- | ------ | ------------------------------------------------------- | ------------------------------------------ | ------------------------------- |
+| F-8.1 | Costs are divided to the cent, unknown duty gives no final cost             | VERIFIED PASS | 3.3    | 32_landed.sql; 46_home_use.sql                          | [42, 43, 44, 45, 46, 47](TEST_EVIDENCE.md) |                                 |
+| F-8.2 | A settlement changes the cost beside the first one, and Finance decides how | VERIFIED PASS | 3.3    | 52_landed_adjustments.sql                               | [82, 83, 84, 85, 86, 87](TEST_EVIDENCE.md) |                                 |
+| F-8.3 | An accountant has confirmed the treatment of the amounts                    | UNVERIFIED    | 0.0    | Nothing is preset: Finance of each organization chooses |                                            | An accountant reads the choices |
+
+### Annual customs settlement
+
+| Id    | Acceptance criterion                                                        | Status        | Points | Evidence                                                          | Acceptance tests                                                                                           | Still open                                                       |
+| ----- | --------------------------------------------------------------------------- | ------------- | ------ | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| F-9.1 | Fiscal year, yearly report by import line, settlement, charge and VAT on it | VERIFIED PASS | 2.5    | 51_yearly_settlements.sql; 54_acceptance.sql                      | [55, 56, 58, 62, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81](TEST_EVIDENCE.md) |                                                                  |
+| F-9.2 | The charge of 1.5 % is confirmed                                            | PARTIAL       | 1.3    | Customs Law 207 of 2020, articles 1 and 33, in texts of law firms |                                                                                                            | Compare with the Official Gazette, also from which day it counts |
+
+### Contracts and tariffs
+
+| Id     | Acceptance criterion                                            | Status        | Points | Evidence                                                 | Acceptance tests       | Still open |
+| ------ | --------------------------------------------------------------- | ------------- | ------ | -------------------------------------------------------- | ---------------------- | ---------- |
+| F-10.1 | Prices per consignment, container, weight and day become a cost | VERIFIED PASS | 4.0    | 39_landed_ways.sql; browser test "free days and storage" | [44](TEST_EVIDENCE.md) |            |
+
+### Workflow and automation
+
+| Id     | Acceptance criterion                                                    | Status        | Points | Evidence                                                                                       | Acceptance tests | Still open |
+| ------ | ----------------------------------------------------------------------- | ------------- | ------ | ---------------------------------------------------------------------------------------------- | ---------------- | ---------- |
+| F-11.1 | A second person approves every claim, figure, settlement and adjustment | VERIFIED PASS | 2.0    | 29_claims.sql; 48_industrial_control.sql; 51_yearly_settlements.sql; 52_landed_adjustments.sql |                  |            |
+| F-11.2 | Last days are told before they come, once                               | VERIFIED PASS | 2.0    | 37_last_days.sql                                                                               |                  |            |
+
+### Reporting and reconciliation
+
+| Id     | Acceptance criterion                                                                 | Status        | Points | Evidence                                                         | Acceptance tests            | Still open |
+| ------ | ------------------------------------------------------------------------------------ | ------------- | ------ | ---------------------------------------------------------------- | --------------------------- | ---------- |
+| F-12.1 | Control tower, material trace, numbers by place, yearly and before-and-after reports | VERIFIED PASS | 1.5    | 53_trace_and_tower.sql; 47_places.sql; 52_landed_adjustments.sql | [98](TEST_EVIDENCE.md)      |            |
+| F-12.2 | No duplicate in stock, duty, claims, settlements, cost or books over all modules     | VERIFIED PASS | 1.5    | 54_acceptance.sql                                                | [52, 100](TEST_EVIDENCE.md) |            |
+
+### User experience and integration
+
+| Id     | Acceptance criterion                                                     | Status        | Points | Evidence                                                                                                                                                                | Acceptance tests | Still open                             |
+| ------ | ------------------------------------------------------------------------ | ------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | -------------------------------------- |
+| F-13.1 | Every page opens in 12 languages, two themes, by keyboard and on a phone | VERIFIED PASS | 1.5    | npm run i18n:check; Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts |                  |                                        |
+| F-13.2 | The books of an organization are connected                               | UNVERIFIED    | 0.0    | The number of the entry in the books is typed; no accounting program is connected                                                                                       |                  | The owner names the accounting program |
+
+## Engineering
+
+| Area                              | Weight | Points | Not passed                                                                                                             |
+| --------------------------------- | ------ | ------ | ---------------------------------------------------------------------------------------------------------------------- |
+| Application architecture          | 10     | 10.0   |                                                                                                                        |
+| Code quality and maintainability  | 10     | 10.0   |                                                                                                                        |
+| Database engineering              | 15     | 15.0   |                                                                                                                        |
+| Security and multi-tenancy        | 15     | 10.3   | SEC-8 No open critical or high item in the private risk register; SEC-9 An independent party has assessed the security |
+| Performance and scalability       | 10     | 4.0    | PER-2 Real people get the agreed speed; PER-3 The service holds its load; PER-4 Standard database calls are fast       |
+| Automated testing                 | 15     | 13.0   | TST-7 A person has used the main journeys with a screen reader and in Arabic                                           |
+| Reliability and disaster recovery | 10     | 5.6    | REL-1 A backup is made every night; REL-3 Little data is lost in a disaster; REL-4 The service is back soon            |
+| CI/CD and deployment readiness    | 5      | 5.0    |                                                                                                                        |
+| Documentation                     | 5      | 5.0    |                                                                                                                        |
+| Monitoring and observability      | 5      | 5.0    |                                                                                                                        |

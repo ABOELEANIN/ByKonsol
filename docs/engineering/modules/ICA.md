@@ -1,0 +1,68 @@
+<!-- Made by `npm run scorecard` from functional.json and acceptance.json. Do not edit by hand. -->
+
+# ICA: Industrial control
+
+How much material a product may use: what the organization expects, what it submitted, what the authority accepted, and what was really used.
+
+**9.0 of 10.** Measured 2026-12-25 on release 27 (migration 20261225163000). Self-assessed: this is not a certification. Pass gives all points, partial gives half, failed and unverified give none.
+
+- Tables: `cst.norm`, `cst.norm_line`, `cst.loss_kind`, `cst.loss_treatment`, `cst.paper`, `cst.bom_use`, `cst.making_order`, `cst.making_move`, `cst.norm_dispute`, `cst.norm_dispute_event`
+- Code: `src/features/industrial/`, `supabase/migrations/20261225104500_industrial_control_authority.sql`
+
+## Database integrity and relationships (15 %)
+
+| Id    | Acceptance criterion                                                                  | Status        | Points | Evidence                                     | Acceptance tests                  | Still open |
+| ----- | ------------------------------------------------------------------------------------- | ------------- | ------ | -------------------------------------------- | --------------------------------- | ---------- |
+| ICA-1 | Four layers of figures: own, submitted, accepted and actual; none writes over another | VERIFIED PASS | 0.8    | 48_industrial_control.sql; 54_acceptance.sql | [53, 54](../TEST_EVIDENCE.md)     |            |
+| ICA-2 | Each version has its days, and a factory can have figures of its own                  | VERIFIED PASS | 0.8    | 48_industrial_control.sql; 54_acceptance.sql | [31, 32, 58](../TEST_EVIDENCE.md) |            |
+
+## Classification and logic (15 %)
+
+| Id    | Acceptance criterion                                                             | Status        | Points | Evidence                  | Acceptance tests          | Still open |
+| ----- | -------------------------------------------------------------------------------- | ------------- | ------ | ------------------------- | ------------------------- | ---------- |
+| ICA-3 | Figures count as accepted only with the number and the document of the authority | VERIFIED PASS | 0.8    | 48_industrial_control.sql | [59](../TEST_EVIDENCE.md) |            |
+| ICA-4 | Kinds of loss are compared one by one, also when the total is the same           | VERIFIED PASS | 0.8    | 54_acceptance.sql         | [57](../TEST_EVIDENCE.md) |            |
+
+## Calculation accuracy (15 %)
+
+| Id    | Acceptance criterion                                                                 | Status        | Points | Evidence                  | Acceptance tests                  | Still open |
+| ----- | ------------------------------------------------------------------------------------ | ------------- | ------ | ------------------------- | --------------------------------- | ---------- |
+| ICA-5 | Loss on the net or the gross quantity, yields of several stages                      | VERIFIED PASS | 0.8    | 48_industrial_control.sql | [24, 25, 29](../TEST_EVIDENCE.md) |            |
+| ICA-6 | Mass balance: what came in is product, scrap, waste, loss, or named as not explained | VERIFIED PASS | 0.8    | 54_acceptance.sql         | [27, 28, 30](../TEST_EVIDENCE.md) |            |
+
+## Regulatory compliance (15 %)
+
+| Id    | Acceptance criterion                                    | Status  | Points | Evidence                                                                       | Acceptance tests | Still open                                                                       |
+| ----- | ------------------------------------------------------- | ------- | ------ | ------------------------------------------------------------------------------ | ---------------- | -------------------------------------------------------------------------------- |
+| ICA-7 | That an authority sets the shares of waste has a source | PARTIAL | 0.8    | Customs Law 207 of 2020, articles 33 and 36, read as Arabic text of a law firm |                  | Confirm the source; read the decision that names the authority and its procedure |
+
+## Financial integrity (10 %)
+
+| Id    | Acceptance criterion                                                                | Status        | Points | Evidence          | Acceptance tests                      | Still open |
+| ----- | ----------------------------------------------------------------------------------- | ------------- | ------ | ----------------- | ------------------------------------- | ---------- |
+| ICA-8 | What is over the accepted quantity is counted once, and no product pays for another | VERIFIED PASS | 1.0    | 54_acceptance.sql | [26, 56, 60, 68](../TEST_EVIDENCE.md) |            |
+
+## Workflow and automation (10 %)
+
+| Id    | Acceptance criterion                                                                         | Status        | Points | Evidence                  | Acceptance tests | Still open |
+| ----- | -------------------------------------------------------------------------------------------- | ------------- | ------ | ------------------------- | ---------------- | ---------- |
+| ICA-9 | Submission, answer, difference and its discussion are steps with a day, a person and a paper | VERIFIED PASS | 1.0    | 48_industrial_control.sql |                  |            |
+
+## Frontend and user experience (5 %)
+
+| Id     | Acceptance criterion                                                        | Status        | Points | Evidence                                                                                                                                                                 | Acceptance tests | Still open                                                           |
+| ------ | --------------------------------------------------------------------------- | ------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- | -------------------------------------------------------------------- |
+| ICA-10 | Works in the browser                                                        | VERIFIED PASS | 0.3    | Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts "industrial control" |                  |                                                                      |
+| ICA-11 | A person of an organization has worked with the pages of the programme V6.0 | UNVERIFIED    | 0.0    | Tested with invented data only, in the browser tests                                                                                                                     |                  | The owner or a manager goes through the pages and says what is wrong |
+
+## Reporting and reconciliation (5 %)
+
+| Id     | Acceptance criterion                                 | Status        | Points | Evidence                                     | Acceptance tests          | Still open |
+| ------ | ---------------------------------------------------- | ------------- | ------ | -------------------------------------------- | ------------------------- | ---------- |
+| ICA-12 | Own, accepted and real use side by side for a period | VERIFIED PASS | 0.5    | 48_industrial_control.sql; 54_acceptance.sql | [54](../TEST_EVIDENCE.md) |            |
+
+## Testing and verification (10 %)
+
+| Id     | Acceptance criterion                                                                     | Status        | Points | Evidence                                                                 | Acceptance tests | Still open |
+| ------ | ---------------------------------------------------------------------------------------- | ------------- | ------ | ------------------------------------------------------------------------ | ---------------- | ---------- |
+| ICA-13 | Rights, wrong input, repeats, cuts and two people at once are tested for every operation | VERIFIED PASS | 1.0    | tests/db/process/matrix.txt and coverage.txt; test:tenant and test:roles |                  |            |

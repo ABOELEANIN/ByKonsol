@@ -10077,5 +10077,11 @@
   "Finance recognised {a} of this claim. Reverse that first.": "Финансы признали {a} по этому требованию. Сначала отмените это.",
   "Only export support is recognised as income here": "Здесь доходом признаётся только поддержка экспорта",
   "Only {a} can still be recognised": "Можно признать ещё только {a}",
-  "Only a decision, a receipt, an amount written off or an amount recognised can be reversed": "Отменить можно только решение, поступление, списанную или признанную сумму"
+  "Only a decision, a receipt, an amount written off or an amount recognised can be reversed": "Отменить можно только решение, поступление, списанную или признанную сумму",
+  "Taken off": "Вычтено",
+  "Rule for {a}": "Правило для {a}",
+  "TAKEN OFF": "ВЫЧТЕНО",
+  "RULE FOR IT": "ПРАВИЛО ДЛЯ ЭТОГО",
+  "Line {a}: what is added or taken off cannot be below 0": "Строка {a}: добавленная или вычтенная сумма не может быть меньше 0",
+  "Line {a}: enter the rule of the programme for what is added or taken off": "Строка {a}: укажите правило программы для добавленной или вычтенной суммы"
 }

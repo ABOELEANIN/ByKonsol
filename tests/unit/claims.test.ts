@@ -76,29 +76,51 @@ describe('claims for duty back and export support', () => {
     const l = { value: 1000, claimed: { REBATE: 400 } as Record<string, number> } as ExportLine
     expect([valueLeft(l, ' rebate '), valueLeft(l, 'rebate', 400), valueLeft(l, 'Other')]).toEqual([600, 1000, 1000])
     expect(valueLeft({ value: null, claimed: {} } as unknown as ExportLine, 'x')).toBe(0)
-    expect([support({ basis: '1000', rate_pct: '8' }), support({ basis: '333.33', rate_pct: '10' })]).toEqual([
-      80, 33.33,
-    ])
-    expect(support({ basis: 'x', rate_pct: '' })).toBe(0)
+    const none = { addition: '', deduction: '' }
+    expect(support({ basis: '1000', rate_pct: '8', ...none })).toBe(80)
+    expect(support({ basis: '333.33', rate_pct: '10', ...none })).toBe(33.33)
+    expect(support({ basis: 'x', rate_pct: '', ...none })).toBe(0)
+    expect(support({ basis: '1000', rate_pct: '8', addition: '20.10', deduction: '5.05' })).toBe(95.05)
   })
   it('changes, adds and removes one line', () => {
     const one = withLine(newClaim('EDF'), 'a', { basis: '10' })
     const two = withLine(withLine(one, 'a', { rate_pct: '5' }), 'b', { amount: '1' })
+    const none = { addition: '', deduction: '', adjust_rule: '' }
     expect(two.lines).toEqual([
-      { declaration_line_id: 'a', amount: '', basis: '10', rate_pct: '5' },
-      { declaration_line_id: 'b', amount: '1', basis: '', rate_pct: '' },
+      { ...none, declaration_line_id: 'a', amount: '', basis: '10', rate_pct: '5' },
+      { ...none, declaration_line_id: 'b', amount: '1', basis: '', rate_pct: '' },
     ])
     expect(withLine(two, 'a', null).lines.map(l => l.declaration_line_id)).toEqual(['b'])
   })
   it('opens a saved claim with empty boxes for what is not known', () => {
     const c = claim({
       ...{ id: '1', module: 'DRW', claim_no: 'D-1', programme: null, due_on: '2026-12-31' },
-      lines: [{ declaration_line_id: 'a', amount: 5, basis: null, rate_pct: null }] as Claim['lines'],
+      lines: [
+        {
+          declaration_line_id: 'a',
+          amount: 5,
+          basis: null,
+          rate_pct: null,
+          addition: 0,
+          deduction: 2,
+          adjust_rule: 'Art. 4',
+        },
+      ] as Claim['lines'],
     })
     expect(claimForm(c)).toMatchObject({
       programme: '',
       due_on: '2026-12-31',
-      lines: [{ declaration_line_id: 'a', amount: '5', basis: '', rate_pct: '' }],
+      lines: [
+        {
+          declaration_line_id: 'a',
+          amount: '5',
+          basis: '',
+          rate_pct: '',
+          addition: '',
+          deduction: '2',
+          adjust_rule: 'Art. 4',
+        },
+      ],
     })
   })
   it('counts suspended duty without a guarantee; one that has ended does not cover', () => {

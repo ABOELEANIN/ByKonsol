@@ -10077,5 +10077,11 @@
   "Finance recognised {a} of this claim. Reverse that first.": "재무가 이 청구의 {a}을(를) 인식했습니다. 먼저 취소하세요.",
   "Only export support is recognised as income here": "여기서는 수출 지원금만 수익으로 인식됩니다",
   "Only {a} can still be recognised": "아직 {a}만 인식할 수 있습니다",
-  "Only a decision, a receipt, an amount written off or an amount recognised can be reversed": "결정, 수령, 상각액 또는 인식액만 취소할 수 있습니다"
+  "Only a decision, a receipt, an amount written off or an amount recognised can be reversed": "결정, 수령, 상각액 또는 인식액만 취소할 수 있습니다",
+  "Taken off": "차감액",
+  "Rule for {a}": "{a}의 규칙",
+  "TAKEN OFF": "차감액",
+  "RULE FOR IT": "적용 규칙",
+  "Line {a}: what is added or taken off cannot be below 0": "{a}행: 가산액 또는 차감액은 0보다 작을 수 없습니다",
+  "Line {a}: enter the rule of the programme for what is added or taken off": "{a}행: 가산 또는 차감에 대한 프로그램 규칙을 입력하세요"
 }

@@ -61,6 +61,7 @@ const GUARANTEE: Guarantee = {
     },
   ],
 }
+const PLAIN = { addition: '', deduction: '', adjust_rule: '' }
 const CLAIM: Claim = {
   ...{ id: 'c1', module: 'DRW', claim_no: 'DRW-1', programme: null, authority: null, authority_ref: null },
   ...{ currency: 'EGP', status: 'PART_APPROVED', submitted_on: null, due_on: '2027-01-05', source_id: 's1' },
@@ -69,7 +70,7 @@ const CLAIM: Claim = {
   lines: [
     {
       ...{ declaration_line_id: 'l1', basis: null, rate_pct: null, amount: 100, declaration_no: 'ICD-1' },
-      ...{ line_no: 1, item_code: 'YARN', description: null },
+      ...{ line_no: 1, item_code: 'YARN', description: null, addition: 0, deduction: 0, adjust_rule: null },
     },
   ],
   events: [
@@ -309,7 +310,7 @@ describe('guarantees and claims', () => {
     await page.press('ALL')
     await page.press('SAVE')
     expect(sent('fn_rcv_claim_save').lines).toEqual([
-      { declaration_line_id: 'l1', amount: '150', basis: '', rate_pct: '' },
+      { ...PLAIN, declaration_line_id: 'l1', amount: '150', basis: '', rate_pct: '' },
     ])
   })
 
@@ -323,8 +324,8 @@ describe('guarantees and claims', () => {
     await page.press('CLAIM ALL THAT IS PROVEN')
     await page.press('SAVE')
     expect(sent('fn_rcv_claim_save').lines).toEqual([
-      { declaration_line_id: 'l1', amount: '50', basis: '', rate_pct: '' },
-      { declaration_line_id: 'l8', amount: '70', basis: '', rate_pct: '' },
+      { ...PLAIN, declaration_line_id: 'l1', amount: '50', basis: '', rate_pct: '' },
+      { ...PLAIN, declaration_line_id: 'l8', amount: '70', basis: '', rate_pct: '' },
     ])
   })
 
@@ -339,10 +340,14 @@ describe('guarantees and claims', () => {
     await labelled('Value for ECD-1 / 1 · SHIRT', '200')
     await labelled('Rate for ECD-1 / 1 · SHIRT', '8')
     expect(cells()).toContain('16.00')
+    await labelled('Added for ECD-1 / 1 · SHIRT', '4')
+    await labelled('Taken off for ECD-1 / 1 · SHIRT', '1.5')
+    await labelled('Rule for ECD-1 / 1 · SHIRT', 'Article 4')
+    expect(cells()).toContain('18.50')
     await page.press('SAVE')
     expect(sent('fn_rcv_claim_save')).toMatchObject({
       module: 'EDF',
-      lines: [{ declaration_line_id: 'e1', basis: '200', rate_pct: '8' }],
+      lines: [{ basis: '200', rate_pct: '8', addition: '4', deduction: '1.5', adjust_rule: 'Article 4' }],
     })
     await page.press('+ CLAIM EXPORT SUPPORT')
     await labelled('Value for ECD-1 / 1 · SHIRT', '200')
@@ -390,7 +395,7 @@ describe('guarantees and claims', () => {
     await fill('SUPPORT PROGRAMME', 'Other')
     await page.press('SAVE')
     expect(sent('fn_rcv_claim_save').lines).toEqual([
-      { declaration_line_id: 'e1', amount: '', basis: '200', rate_pct: '' },
+      { ...PLAIN, declaration_line_id: 'e1', amount: '', basis: '200', rate_pct: '' },
     ])
   })
 

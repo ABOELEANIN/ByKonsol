@@ -10077,5 +10077,11 @@
   "Finance recognised {a} of this claim. Reverse that first.": "财务已确认此申请的 {a}。请先冲销。",
   "Only export support is recognised as income here": "此处仅将出口支持确认为收入",
   "Only {a} can still be recognised": "最多还可确认 {a}",
-  "Only a decision, a receipt, an amount written off or an amount recognised can be reversed": "只能冲销决定、收款、核销金额或已确认金额"
+  "Only a decision, a receipt, an amount written off or an amount recognised can be reversed": "只能冲销决定、收款、核销金额或已确认金额",
+  "Taken off": "扣减",
+  "Rule for {a}": "{a} 的规则",
+  "TAKEN OFF": "扣减",
+  "RULE FOR IT": "适用规则",
+  "Line {a}: what is added or taken off cannot be below 0": "第 {a} 行：增加或扣减的金额不能小于 0",
+  "Line {a}: enter the rule of the programme for what is added or taken off": "第 {a} 行：请输入该计划关于增加或扣减金额的规则"
 }

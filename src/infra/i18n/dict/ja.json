@@ -10077,5 +10077,11 @@
   "Finance recognised {a} of this claim. Reverse that first.": "財務はこの請求の {a} を計上済みです。先に取り消してください。",
   "Only export support is recognised as income here": "ここで収益に計上できるのは輸出支援だけです",
   "Only {a} can still be recognised": "計上できる残りは {a} だけです",
-  "Only a decision, a receipt, an amount written off or an amount recognised can be reversed": "取り消せるのは決定、受領、償却額または計上額だけです"
+  "Only a decision, a receipt, an amount written off or an amount recognised can be reversed": "取り消せるのは決定、受領、償却額または計上額だけです",
+  "Taken off": "差引額",
+  "Rule for {a}": "{a} の規則",
+  "TAKEN OFF": "差引額",
+  "RULE FOR IT": "適用規則",
+  "Line {a}: what is added or taken off cannot be below 0": "{a} 行目：加算額または差引額は 0 未満にできません",
+  "Line {a}: enter the rule of the programme for what is added or taken off": "{a} 行目：加算または差引に関する制度の規則を入力してください"
 }

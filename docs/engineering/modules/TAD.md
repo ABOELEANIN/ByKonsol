@@ -1,50 +1,72 @@
-<!-- Made by `npm run scorecard` from functional.json. Do not edit by hand. -->
+<!-- Made by `npm run scorecard` from functional.json and acceptance.json. Do not edit by hand. -->
 
 # TAD: Temporary admission
 
 Goods for production enter under a guarantee, with the duty suspended until they are exported, destroyed or released.
 
-**10.0 of 10** (before: 2.8). Measured 2026-12-25 on releases 1 to 18 live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
+**9.4 of 10.** Measured 2026-12-25 on release 27 (migration 20261225163000). Self-assessed: this is not a certification. Pass gives all points, partial gives half, failed and unverified give none.
 
-- Tables: `cst.declaration`, `cst.declaration_line`, `goods_services.lot`, `goods_services.custody_release`, `goods_services.lot_period_extension`, `goods_services.export_consumption`, `cst.guarantee`, `cst.guarantee_move`, `cst.last_day_notice`
-- Code: `src/features/claims/`, `src/features/customs/components/custody/`, `supabase/migrations/20261223233000_guarantees_and_claims.sql`
+- Tables: `cst.declaration`, `cst.declaration_line`, `goods_services.lot`, `goods_services.custody_release`, `goods_services.lot_period_extension`, `goods_services.export_consumption`, `cst.guarantee`, `cst.guarantee_move`, `cst.last_day_notice`, `cst.obligation_move`, `cst.regime_move`, `cst.yearly_report`, `cst.yearly_line`, `cst.settlement`, `cst.settlement_amount`, `cst.charge_rule`
+- Code: `src/features/claims/`, `src/features/customs/components/custody/`, `supabase/migrations/20261223233000_guarantees_and_claims.sql`, `src/features/obligations/`, `src/features/yearly/`, `src/features/settlements/`, `supabase/migrations/20261225123000_obligations_and_regime_moves.sql`, `supabase/migrations/20261225133000_fiscal_years_and_settlements.sql`
 
-## Database
+## Database integrity and relationships (15 %)
 
-| Id    | Requirement                                                                                 | Status        | Evidence                                     | Still open |
-| ----- | ------------------------------------------------------------------------------------------- | ------------- | -------------------------------------------- | ---------- |
-| TAD-1 | Imports, lots in custody, consumption, waste and extensions are kept with their import line | VERIFIED PASS | tests/db/process/18_rules.sql, 29_claims.sql |            |
-| TAD-2 | Guarantees and every use, release, extension and reversal of them are kept, without deletes | VERIFIED PASS | 29_claims.sql; test:tenant 0 problems        |            |
+| Id    | Acceptance criterion                                                                        | Status        | Points | Evidence                                     | Acceptance tests | Still open |
+| ----- | ------------------------------------------------------------------------------------------- | ------------- | ------ | -------------------------------------------- | ---------------- | ---------- |
+| TAD-1 | Imports, lots in custody, consumption, waste and extensions are kept with their import line | VERIFIED PASS | 0.8    | tests/db/process/18_rules.sql, 29_claims.sql |                  |            |
+| TAD-2 | Guarantees and every use, release, extension and reversal of them are kept, without deletes | VERIFIED PASS | 0.8    | 29_claims.sql; test:tenant 0 problems        |                  |            |
 
-## Logic
+## Classification and logic (15 %)
 
-| Id    | Requirement                                                                               | Status        | Evidence                   | Still open |
-| ----- | ----------------------------------------------------------------------------------------- | ------------- | -------------------------- | ---------- |
-| TAD-3 | 1,000 imported less 600, 250 and 50 approved waste leaves 100 in custody                  | VERIFIED PASS | 29_claims.sql "V5.0 1"     |            |
-| TAD-4 | An import declaration is taken into custody from the screen, in the unit of the goods     | VERIFIED PASS | 29_claims.sql "custody"    |            |
-| TAD-5 | A guarantee is released only with the reference of customs, never by production or export | VERIFIED PASS | 29_claims.sql "guarantees" |            |
+| Id     | Acceptance criterion                                                                               | Status        | Points | Evidence                              | Acceptance tests          | Still open |
+| ------ | -------------------------------------------------------------------------------------------------- | ------------- | ------ | ------------------------------------- | ------------------------- | ---------- |
+| TAD-4  | An import declaration is taken into custody from the screen, in the unit of the goods              | VERIFIED PASS | 0.5    | 29_claims.sql "custody"               |                           |            |
+| TAD-5  | A guarantee is released only with the reference of customs, never by production or export          | VERIFIED PASS | 0.5    | 29_claims.sql "guarantees"            |                           |            |
+| TAD-11 | A regime change keeps the first declaration, and a part released for the local market gets its own | VERIFIED PASS | 0.5    | 50_obligations.sql; 54_acceptance.sql | [12](../TEST_EVIDENCE.md) |            |
 
-## Regulatory basis
+## Calculation accuracy (15 %)
 
-| Id    | Requirement                                                                     | Status        | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                  | Still open |
-| ----- | ------------------------------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| TAD-6 | The period of 18 months and one more year has a source                          | VERIFIED PASS | Customs Law 207 of 2020, article 33, in a translation; extra months only with the approval of customs: 43_answers.sql; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on)                                                                                                                                                                                                                                            |            |
-| TAD-7 | The yearly charge for machinery released temporarily (article 34) is worked out | VERIFIED PASS | Tab MACHINERY: charge per started month with the limit per year, payments, and how the machine left; rates kept in cst.machine_rule with their source: 42_machinery.sql, machinery.test.ts, browser test "machinery released temporarily"; the owner answered on 25 December 2026 that a year counts from the temporary release, as the app counts; article 34 is confirmed by the owner on 25 December 2026 (cst.reg_source.verified_on) |            |
+| Id     | Acceptance criterion                                                                                      | Status        | Points | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                  | Acceptance tests                              | Still open |
+| ------ | --------------------------------------------------------------------------------------------------------- | ------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- | ---------- |
+| TAD-3  | 1,000 imported less 600, 250 and 50 approved waste leaves 100 in custody                                  | VERIFIED PASS | 0.5    | 29_claims.sql "V5.0 1"                                                                                                                                                                                                                                                                                                                                                                                                                    |                                               |            |
+| TAD-7  | The yearly charge for machinery released temporarily (article 34) is worked out                           | VERIFIED PASS | 0.5    | Tab MACHINERY: charge per started month with the limit per year, payments, and how the machine left; rates kept in cst.machine_rule with their source: 42_machinery.sql, machinery.test.ts, browser test "machinery released temporarily"; the owner answered on 25 December 2026 that a year counts from the temporary release, as the app counts; article 34 is confirmed by the owner on 25 December 2026 (cst.reg_source.verified_on) |                                               |            |
+| TAD-12 | What was used over the accepted figures becomes duty of the import line, and the charge counts its months | VERIFIED PASS | 0.5    | 51_yearly_settlements.sql; 54_acceptance.sql                                                                                                                                                                                                                                                                                                                                                                                              | [55, 62, 69, 70, 71, 74](../TEST_EVIDENCE.md) |            |
 
-## Automation
+## Regulatory compliance (15 %)
 
-| Id    | Requirement                                                     | Status        | Evidence                                                                                                                                                                                                                                                                       | Still open |
-| ----- | --------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |
-| TAD-8 | Last days of goods and guarantees are listed with the days left | VERIFIED PASS | cst.fn_last_days and the daily job customs-last-days, 37_last_days.sql: "the message names the paper, the day and what ends", "a day that moved is told again", "the messages of a day are sent once"; DEADLINES with the days left and MESSAGE SENT; browser test "last days" |            |
+| Id     | Acceptance criterion                                   | Status        | Points | Evidence                                                                                                                                                                                       | Acceptance tests | Still open                                                       |
+| ------ | ------------------------------------------------------ | ------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------------------------------------------------------------- |
+| TAD-6  | The period of 18 months and one more year has a source | VERIFIED PASS | 0.8    | Customs Law 207 of 2020, article 33, in a translation; extra months only with the approval of customs: 43_answers.sql; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on) |                  |                                                                  |
+| TAD-13 | The charge of 1.5 % a month has a source               | PARTIAL       | 0.4    | Customs Law 207 of 2020, articles 1 and 33, in two texts of law firms                                                                                                                          |                  | Compare with the Official Gazette, also from which day it counts |
 
-## Reports
+## Financial integrity (10 %)
 
-| Id    | Requirement                                                                | Status        | Evidence                                                                                                                                                                                                    | Still open |
-| ----- | -------------------------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| TAD-9 | Suspended duty, used guarantees and what no guarantee covers, per currency | VERIFIED PASS | public.fn_tad_report, 38_reports.sql: "the report and the overview suspend the same", "before its use it covered nothing"; tab REPORTS with PRINT and DOWNLOAD, browser test "reports: temporary admission" |            |
+| Id     | Acceptance criterion                                                                 | Status        | Points | Evidence          | Acceptance tests               | Still open |
+| ------ | ------------------------------------------------------------------------------------ | ------------- | ------ | ----------------- | ------------------------------ | ---------- |
+| TAD-14 | Suspended duty is an obligation: nothing of it comes back, and a guarantee covers it | VERIFIED PASS | 1.0    | 54_acceptance.sql | [5, 6, 7](../TEST_EVIDENCE.md) |            |
 
-## Tests
+## Workflow and automation (10 %)
 
-| Id     | Requirement                                                            | Status        | Evidence                    | Still open |
-| ------ | ---------------------------------------------------------------------- | ------------- | --------------------------- | ---------- |
-| TAD-10 | Rights, wrong input, repeats, cuts and people working at the same time | VERIFIED PASS | tests/db/process/matrix.txt |            |
+| Id    | Acceptance criterion                                            | Status        | Points | Evidence                                                                                                                                                                                                                                                                       | Acceptance tests | Still open |
+| ----- | --------------------------------------------------------------- | ------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- | ---------- |
+| TAD-8 | Last days of goods and guarantees are listed with the days left | VERIFIED PASS | 1.0    | cst.fn_last_days and the daily job customs-last-days, 37_last_days.sql: "the message names the paper, the day and what ends", "a day that moved is told again", "the messages of a day are sent once"; DEADLINES with the days left and MESSAGE SENT; browser test "last days" |                  |            |
+
+## Frontend and user experience (5 %)
+
+| Id     | Acceptance criterion                                                        | Status        | Points | Evidence                                                                                                                                                                                           | Acceptance tests | Still open                                                           |
+| ------ | --------------------------------------------------------------------------- | ------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | -------------------------------------------------------------------- |
+| TAD-15 | Works in the browser                                                        | VERIFIED PASS | 0.3    | Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts "guarantees and claims", "customs obligations" |                  |                                                                      |
+| TAD-16 | A person of an organization has worked with the pages of the programme V6.0 | UNVERIFIED    | 0.0    | Tested with invented data only, in the browser tests                                                                                                                                               |                  | The owner or a manager goes through the pages and says what is wrong |
+
+## Reporting and reconciliation (5 %)
+
+| Id     | Acceptance criterion                                                             | Status        | Points | Evidence                                                                                                                                                                                                    | Acceptance tests | Still open |
+| ------ | -------------------------------------------------------------------------------- | ------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------- |
+| TAD-9  | Suspended duty, used guarantees and what no guarantee covers, per currency       | VERIFIED PASS | 0.3    | public.fn_tad_report, 38_reports.sql: "the report and the overview suspend the same", "before its use it covered nothing"; tab REPORTS with PRINT and DOWNLOAD, browser test "reports: temporary admission" |                  |            |
+| TAD-17 | The yearly report shows each import line with what was used, accepted and is due | VERIFIED PASS | 0.3    | 51_yearly_settlements.sql                                                                                                                                                                                   |                  |            |
+
+## Testing and verification (10 %)
+
+| Id     | Acceptance criterion                                                   | Status        | Points | Evidence                    | Acceptance tests | Still open |
+| ------ | ---------------------------------------------------------------------- | ------------- | ------ | --------------------------- | ---------------- | ---------- |
+| TAD-10 | Rights, wrong input, repeats, cuts and people working at the same time | VERIFIED PASS | 1.0    | tests/db/process/matrix.txt |                  |            |

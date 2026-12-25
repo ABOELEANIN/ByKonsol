@@ -7,6 +7,16 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- MATERIAL TRACE and CONTROL TOWER: where a lot went and what is in an export, and what needs a person today over all customs modules.
+- INDUSTRIAL CONTROL: own, submitted and accepted consumption by kind of loss, orders of the factory with their mass balance, and disagreements.
+- INDUSTRIAL DEVELOPMENT: licences, capacity, needs, approvals and their use, and local content by three methods.
+- YEARLY RECONCILIATION and SETTLEMENTS: fiscal years, real use against the accepted figures by import line, the duty of what was too much, the
+  monthly charge and its VAT as amounts of their own, versions, and closing only with the paper of customs.
+- CUSTOMS OBLIGATIONS: every charge by itself, releases for the local market, longer stays and temporary imports.
+- COST ADJUSTMENTS: the landed cost before and after a settlement, with the steps of Finance. The first cost stays.
+- PLACES of a declaration: port of filing, loading and discharge, with a list of old declarations that lack them.
+- Claims in the order of their time, duty back for refused goods, and money without rounding errors. Export support takes what a programme adds and
+  takes off, with the rule for it.
 - TRY A DEMO on the sign-in page: a visitor chooses a demo organization and comes in as its Logistics Manager, to look and to edit.
   People, rights, passwords, mailboxes, messages, paid AI and uploads are off for visitors. RESET DEMO, on the card DEMO ORGANIZATIONS of the settings
   (Portal Super Admin and Portal Admin), puts back what visitors changed.

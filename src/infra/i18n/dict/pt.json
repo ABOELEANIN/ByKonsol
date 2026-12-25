@@ -10077,5 +10077,11 @@
   "Finance recognised {a} of this claim. Reverse that first.": "As finanças reconheceram {a} deste pedido. Reverta isso primeiro.",
   "Only export support is recognised as income here": "Aqui só o apoio à exportação é reconhecido como rendimento",
   "Only {a} can still be recognised": "Só é possível reconhecer ainda {a}",
-  "Only a decision, a receipt, an amount written off or an amount recognised can be reversed": "Só é possível reverter uma decisão, um recebimento, um valor abatido ou um valor reconhecido"
+  "Only a decision, a receipt, an amount written off or an amount recognised can be reversed": "Só é possível reverter uma decisão, um recebimento, um valor abatido ou um valor reconhecido",
+  "Taken off": "Deduzido",
+  "Rule for {a}": "Regra para {a}",
+  "TAKEN OFF": "DEDUZIDO",
+  "RULE FOR IT": "REGRA APLICADA",
+  "Line {a}: what is added or taken off cannot be below 0": "Linha {a}: o que é acrescentado ou deduzido não pode ser inferior a 0",
+  "Line {a}: enter the rule of the programme for what is added or taken off": "Linha {a}: indique a regra do programa para o que é acrescentado ou deduzido"
 }

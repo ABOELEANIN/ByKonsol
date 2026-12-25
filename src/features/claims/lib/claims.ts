@@ -43,6 +43,10 @@ export type ClaimLine = {
   declaration_line_id: string
   basis: number | null
   rate_pct: number | null
+  /** What the support programme adds or takes off, and its rule for it */
+  addition: number
+  deduction: number
+  adjust_rule: string | null
   amount: number
   declaration_no: string | null
   line_no: number
@@ -406,7 +410,9 @@ export const usualAmount = (c: Claim, action: string) => {
   return action === 'RECEIVE' || action === 'WRITE_OFF' ? toReceive(c) : 0
 }
 
-export type LineForm = { declaration_line_id: string; amount: string; basis: string; rate_pct: string }
+/** The boxes of a claim line that nobody has filled in */
+const BLANK = { amount: '', basis: '', rate_pct: '', addition: '', deduction: '', adjust_rule: '' }
+export type LineForm = typeof BLANK & { declaration_line_id: string }
 export type ClaimForm = {
   id?: string
   module: ClaimKind
@@ -428,7 +434,7 @@ export const newClaim = (module: ClaimKind): ClaimForm => ({
   note: '',
   lines: [],
 })
-const text = (v: string | number | null) => (v === null ? '' : String(v))
+const text = (v?: string | number | null) => String(v ?? '')
 export const claimForm = (c: Claim): ClaimForm => ({
   id: c.id,
   module: c.module,
@@ -443,6 +449,9 @@ export const claimForm = (c: Claim): ClaimForm => ({
     amount: text(l.amount),
     basis: text(l.basis),
     rate_pct: text(l.rate_pct),
+    addition: text(l.addition || null),
+    deduction: text(l.deduction || null),
+    adjust_rule: text(l.adjust_rule),
   })),
 })
 
@@ -453,7 +462,7 @@ export function withLine(f: ClaimForm, id: string, part: Partial<LineForm> | nul
   const was = f.lines.find(l => l.declaration_line_id === id)
   return {
     ...f,
-    lines: [...others, { amount: '', basis: '', rate_pct: '', ...was, ...part, declaration_line_id: id }],
+    lines: [...others, { ...BLANK, ...was, ...part, declaration_line_id: id }],
   }
 }
 
@@ -476,7 +485,9 @@ export function withAllDuty(f: ClaimForm, rows: DutyLine[], mine: LineForm[] = [
 export const valueLeft = (l: ExportLine, programme: string, mine = 0) =>
   Math.max(0, minus(l.value, [l.claimed[programme.trim().toUpperCase()], -mine]))
 
-export const support = (l: Pick<LineForm, 'basis' | 'rate_pct'>) => percentOf(l.basis, l.rate_pct)
+/** Value times rate, with what the programme adds and takes off */
+export const support = (l: Pick<LineForm, 'basis' | 'rate_pct' | 'addition' | 'deduction'>) =>
+  minus(percentOf(l.basis, l.rate_pct), [l.deduction, -Number(l.addition)])
 
 export const colorOf = (daysLeft: number) => (daysLeft < 0 ? 'red' : daysLeft <= 30 ? 'orange' : 'sec')
 

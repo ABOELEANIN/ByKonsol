@@ -1,55 +1,88 @@
-// Makes the functional and the module scorecard and one page per compliance module from docs/engineering/functional.json.
-// Points: pass = all, partial = half, fail and unverified = none; a criterion counts equally within its dimension.
+// Makes the functional and the module scorecard, one page per compliance module and the list of the 100 acceptance tests
+// from docs/engineering/functional.json and acceptance.json.
+// Points: pass = all, partial = half, fail and unverified = none; a criterion counts equally within its dimension or area.
 // Usage: node scripts/functional-scorecard.mjs [--check]
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import prettier from 'prettier'
 
 const DIR = 'docs/engineering'
 const SOURCE = 'functional.json'
+const TESTS = 'tests/db/process'
 const POINTS = { pass: 1, partial: 0.5, fail: 0, unverified: 0 }
 const NAMES = { pass: 'VERIFIED PASS', partial: 'PARTIAL', fail: 'FAILED', unverified: 'UNVERIFIED' }
-const s = JSON.parse(readFileSync(`${DIR}/${SOURCE}`, 'utf8'))
+const read = file => JSON.parse(readFileSync(`${DIR}/${file}`, 'utf8'))
+const s = read(SOURCE)
+const { tests } = read('acceptance.json')
+const criteria = new Map(read('criteria.json').criteria.map(c => [c.id, c]))
 const modules = Object.entries(s.modules)
 
 const sum = (list, f) => list.reduce((n, x) => n + f(x), 0)
 const one = n => (Math.round(n * 10) / 10).toFixed(1)
-const all = [...s.functional, ...modules.flatMap(([, m]) => m.criteria)]
+/** Of a list of criteria, the part that is earned: 0 to 1 */
+const share = list => sum(list, c => POINTS[c.status]) / list.length
+const inModules = modules.flatMap(([, m]) => m.criteria)
+const all = [...s.functional.flatMap(a => a.criteria), ...inModules]
+
+const text = new Map()
+/** The words of a test file, with the quotes of SQL and of the shell as a reader sees them */
+const wordsOf = file => {
+  if (!text.has(file)) text.set(file, existsSync(file) ? readFileSync(file, 'utf8').replaceAll("''", "'") : '')
+  return text.get(file)
+}
+const engineeringOf = area =>
+  [...criteria.values()].filter(c => area.criteria.some(x => (x.includes('-') ? c.id === x : c.id.startsWith(`${x}-`))))
+const counted = s.engineering.flatMap(engineeringOf).map(c => c.id)
 const problems = [
-  ...all.flatMap(c => [c.status, c.before].filter(x => x && !(x in POINTS)).map(x => `${c.id}: unknown status ${x}`)),
+  ...all.filter(c => !(c.status in POINTS)).map(c => `${c.id}: unknown status ${c.status}`),
   ...all.filter(c => !c.evidence || !c.requirement).map(c => `${c.id}: requirement and evidence are required`),
   ...all.filter(c => c.status !== 'pass' && !c.outstanding).map(c => `${c.id}: say what is still open`),
+  ...all.flatMap(c => c.acceptance.filter(n => !tests[n - 1]).map(n => `${c.id}: there is no acceptance test ${n}`)),
+  ...all.flatMap(c =>
+    [...c.evidence.matchAll(/\b\d\d_\w+\.sql/g)]
+      .filter(([file]) => !existsSync(`${TESTS}/${file}`))
+      .map(([file]) => `${c.id}: ${file} does not exist`),
+  ),
+  ...modules.flatMap(([key, m]) => m.files.filter(f => !existsSync(f)).map(f => `${key}: ${f} does not exist`)),
   ...modules.flatMap(([key, m]) =>
     s.dimensions
       .filter(d => !m.criteria.some(c => c.dimension === d.id))
       .map(d => `${key}: nothing is asked about ${d.name}`),
   ),
+  ...tests.filter(t => !t.proof.length).map(t => `Acceptance test ${t.id} has no check`),
+  ...tests.flatMap(t =>
+    t.proof.filter(p => !wordsOf(p.file).includes(p.check)).map(p => `Test ${t.id}: "${p.check}" is not in ${p.file}`),
+  ),
+  ...[...criteria.keys()].filter(id => counted.filter(x => x === id).length !== 1).map(id => `${id}: count it once`),
 ]
-for (const [name, list] of Object.entries({ dimensions: s.dimensions, functional: s.functional }))
-  if (sum(list, x => x.weight) !== 100) problems.push(`The weights of ${name} do not add up to 100`)
+for (const name of ['dimensions', 'functional', 'engineering'])
+  if (sum(s[name], x => x.weight) !== 100) problems.push(`The weights of ${name} do not add up to 100`)
+if (tests.length !== 100) problems.push(`${tests.length} acceptance tests instead of 100`)
 if (problems.length) {
   console.error(problems.join('\n'))
   process.exit(1)
 }
 
 /** 0 to 10 for one dimension of a module */
-const dimension = (m, d, key) => {
-  const list = m.criteria.filter(c => c.dimension === d.id)
-  return (10 * sum(list, c => POINTS[c[key]])) / list.length
-}
-const score = (m, key = 'status') => sum(s.dimensions, d => (dimension(m, d, key) * d.weight) / 100)
-const functional = sum(s.functional, c => c.weight * POINTS[c.status])
-const engineering = readFileSync(`${DIR}/ENGINEERING_SCORECARD.md`, 'utf8').match(/Verified score: ([\d.]+) of 100/)[1]
-const reached = all.every(c => c.status === 'pass') && Number(engineering) === s.target
-const verdict = reached ? '**TARGET REACHED**' : '**TARGET NOT YET ACHIEVED**'
+const dimension = (m, d) => 10 * share(m.criteria.filter(c => c.dimension === d.id))
+const score = m => sum(s.dimensions, d => (dimension(m, d) * d.weight) / 100)
+const functional = sum(s.functional, a => a.weight * share(a.criteria))
+/** An engineering criterion has its own weight in criteria.json */
+const engineeringShare = list => sum(list, c => c.weight * POINTS[c.status]) / sum(list, c => c.weight)
+const engineering = sum(s.engineering, a => a.weight * engineeringShare(engineeringOf(a)))
+const average = sum(modules, ([, m]) => score(m)) / modules.length
+const passed = [...all, ...criteria.values()].every(c => c.status === 'pass')
+const verdict = passed ? '**TARGET REACHED**' : '**TARGET NOT YET ACHIEVED**'
 
 const table = (heads, rows) => {
   const line = cells => `| ${cells.map(c => String(c).replaceAll('|', '\\|')).join(' | ')} |`
   return [line(heads), line(heads.map(() => '---')), ...rows.map(line)].join('\n')
 }
-const made = `<!-- Made by \`npm run scorecard\` from ${SOURCE}. Do not edit by hand. -->`
-const when = `Measured ${s.measuredAt} on ${s.commit}, before that at commit \`${s.baseline}\`. Self-assessed: this is not a certification.`
-const HEADS = ['Id', 'Requirement', 'Status', 'Evidence', 'Still open']
-const row = c => [c.id, c.requirement, NAMES[c.status], c.evidence, c.outstanding || '']
+const made = `<!-- Made by \`npm run scorecard\` from ${SOURCE} and acceptance.json. Do not edit by hand. -->`
+const when = `Measured ${s.measuredAt} on ${s.commit}. Self-assessed: this is not a certification.`
+const rules = 'Pass gives all points, partial gives half, failed and unverified give none.'
+const accepted = c => (c.acceptance.length ? `[${c.acceptance.join(', ')}](${c.up || ''}TEST_EVIDENCE.md)` : '')
+const row = (c, points) => [c.id, c.requirement, NAMES[c.status], one(points), c.evidence, accepted(c), c.outstanding]
+const HEADS = ['Id', 'Acceptance criterion', 'Status', 'Points', 'Evidence', 'Acceptance tests', 'Still open']
 
 const pages = {
   'FUNCTIONAL_SCORECARD.md': `${made}
@@ -60,36 +93,85 @@ ${verdict}: the target is ${s.target} of 100 for engineering and for the functio
 
 ${when}
 
-- **Functions: ${functional} of 100**
-- Engineering: ${engineering} of 100, see [ENGINEERING_SCORECARD.md](ENGINEERING_SCORECARD.md)
-- Modules: see [MODULE_SCORECARD.md](MODULE_SCORECARD.md)
+- **Functions: ${one(functional)} of 100**
+- **Engineering, by the weights of the programme V6.0: ${one(engineering)} of 100**. The same criteria by the weights of the
+  engineering programme are in [ENGINEERING_SCORECARD.md](ENGINEERING_SCORECARD.md)
+- **Modules: ${one(average)} of 10 on average**, see [MODULE_SCORECARD.md](MODULE_SCORECARD.md)
+- The 100 acceptance tests: [TEST_EVIDENCE.md](TEST_EVIDENCE.md)
 
-Pass gives all points, partial gives half, failed and unverified give none.
+${rules}
+
+## Functions
 
 ${table(
-  ['Id', 'Phase', 'Weight', 'Points', 'Status', 'Evidence', 'Still open'],
-  s.functional.map(c => [
-    ...[c.id, c.requirement, c.weight, c.weight * POINTS[c.status], NAMES[c.status], c.evidence, c.outstanding],
-  ]),
+  ['Area', 'Weight', 'Points'],
+  s.functional.map(a => [a.name, a.weight, one(a.weight * share(a.criteria))]),
+)}
+
+${s.functional
+  .map(a => {
+    const each = a.weight / a.criteria.length
+    return `### ${a.name}\n\n${table(
+      HEADS,
+      a.criteria.map(c => row(c, each * POINTS[c.status])),
+    )}`
+  })
+  .join('\n\n')}
+
+## Engineering
+
+${table(
+  ['Area', 'Weight', 'Points', 'Not passed'],
+  s.engineering.map(a => {
+    const list = engineeringOf(a)
+    const open = list.filter(c => c.status !== 'pass').map(c => `${c.id} ${c.requirement}`)
+    return [a.name, a.weight, one(a.weight * engineeringShare(list)), open.join('; ')]
+  }),
 )}
 `,
   'MODULE_SCORECARD.md': `${made}
 
 # Module scorecard
 
-${verdict}
+${verdict}: **${one(average)} of 10** on average over ${modules.length} modules.
 
 ${when}
 
-Each dimension has 0 to 10 points. The requirements behind a number, with their evidence, are on the page of the module.
+Each dimension has 0 to 10 points. The criteria behind a number, with their evidence, are on the page of the module.
 
 ${table(
-  ['Module', ...s.dimensions.map(d => `${d.name} (${d.weight} %)`), 'Before', 'Now'],
+  ['Module', ...s.dimensions.map(d => `${d.name} (${d.weight} %)`), 'Score', 'Not passed'],
   modules.map(([key, m]) => [
     `[${key}](modules/${key}.md) ${m.name}`,
-    ...s.dimensions.map(d => one(dimension(m, d, 'status'))),
-    one(score(m, 'before')),
+    ...s.dimensions.map(d => one(dimension(m, d))),
     `**${one(score(m))}**`,
+    m.criteria.filter(c => c.status !== 'pass').length,
+  ]),
+)}
+
+## What stands between a module and 10
+
+${table(
+  ['Id', 'Criterion', 'Status', 'Needed'],
+  modules.flatMap(([, m]) =>
+    m.criteria.filter(c => c.status !== 'pass').map(c => [c.id, c.requirement, NAMES[c.status], c.outstanding]),
+  ),
+)}
+`,
+  'TEST_EVIDENCE.md': `${made}
+
+# The 100 acceptance tests
+
+Section 79 of the programme V6.0, with the check that proves each. All numbers are invented. The checks run in every pull
+request (\`npm run test:process\` and \`npm run test:tenant\`): when one fails, or when a name below is no longer in its file, the
+pull request is refused.
+
+${table(
+  ['Test', 'Expected', 'Proven by'],
+  tests.map(t => [
+    `${t.id}. ${t.name}`,
+    t.expected,
+    t.proof.map(p => `\`${p.file.split('/').at(-1)}\`: ${p.check}`).join('<br>'),
   ]),
 )}
 `,
@@ -102,13 +184,20 @@ ${table(
 
 ${m.purpose}
 
-**${one(score(m))} of 10** (before: ${one(score(m, 'before'))}). ${when}
+**${one(score(m))} of 10.** ${when} ${rules}
 
 - Tables: ${m.objects.map(x => `\`${x}\``).join(', ')}
 - Code: ${m.files.map(x => `\`${x}\``).join(', ')}
 
 ${s.dimensions
-  .map(d => `## ${d.name}\n\n${table(HEADS, m.criteria.filter(c => c.dimension === d.id).map(row))}`)
+  .map(d => {
+    const list = m.criteria.filter(c => c.dimension === d.id)
+    const each = d.weight / 10 / list.length
+    return `## ${d.name} (${d.weight} %)\n\n${table(
+      HEADS,
+      list.map(c => row({ ...c, up: '../' }, each * POINTS[c.status])),
+    )}`
+  })
   .join('\n\n')}
 `,
     ]),
@@ -120,12 +209,13 @@ const check = process.argv.includes('--check')
 const old = []
 for (const [name, md] of Object.entries(pages)) {
   const file = `${DIR}/${name}`
-  const text = await prettier.format(md, { ...(await prettier.resolveConfig(file)), filepath: file })
-  if (!check) writeFileSync(file, text)
-  else if (readFileSync(file, 'utf8') !== text) old.push(file)
+  const wanted = await prettier.format(md, { ...(await prettier.resolveConfig(file)), filepath: file })
+  if (!check) writeFileSync(file, wanted)
+  else if (!existsSync(file) || readFileSync(file, 'utf8') !== wanted) old.push(file)
 }
 if (old.length) {
   console.error(`Not up to date: ${old.join(', ')}. Run \`npm run scorecard\`.`)
   process.exit(1)
 }
-console.log(`Functions ${functional} of 100. ${modules.map(([key, m]) => `${key} ${one(score(m))}`).join(', ')}.`)
+console.log(`Functions ${one(functional)}, engineering ${one(engineering)} of 100.`)
+console.log(`${modules.map(([key, m]) => `${key} ${one(score(m))}`).join(', ')}; ${one(average)} on average.`)
