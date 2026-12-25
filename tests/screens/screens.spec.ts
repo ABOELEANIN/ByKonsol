@@ -4596,7 +4596,8 @@ test('the form of a step: every kind of field, files, a lookup, and what is type
   await page.route('**/storage/v1/object/**', r => {
     const url = r.request().url()
     if (url.includes('/sign/')) return r.fulfill({ status: 404, json: { message: 'Object not found' } })
-    return url.includes('bad')
+    // the address also has a random id of 0-9 and a-f, in which the letters "bad" can stand
+    return url.endsWith('-bad.txt')
       ? r.fulfill({ status: 400, json: { message: 'Not this kind' } })
       : r.fulfill({ json: { Key: 'x' } })
   })
