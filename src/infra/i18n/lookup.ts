@@ -194,18 +194,23 @@ export function translateText(m: Dict, s: string, depth = 0): string {
   return pre + sameCapitals(core, t) + punct(suf, core)
 }
 
+/** Longer than this it is a sentence of its own: it is asked for as a whole, also when a part of it is an interface word */
+const SENTENCE = 60
+
 /** Interface words first, then texts people typed (shown.ts); `ask` gets every part that has no translation yet. */
 export function translateShown(m: Dict, s: string, ask: (text: string) => void): string {
   const isWord = (text: string) => m.exact.has(key(split(text).core))
   const one = (part: string) => {
     const text = part.trim()
-    const t = translateText(m, part)
-    if (t !== part || !text) return t
-    const own = shownOf(text)
+    const own = isWord(text) ? undefined : shownOf(text)
     if (own !== undefined) return part.replace(text, () => sameCapitals(text, own))
+    const t = translateText(m, part)
+    if (t !== part && text.length > SENTENCE && !isWord(text)) ask(text)
+    if (t !== part || !text) return t
     if (!isWord(text)) ask(text)
     return part
   }
   if (!s.includes(' · ') || isWord(s) || shownOf(s.trim()) !== undefined) return one(s)
+  if (s.trim().length > SENTENCE) ask(s.trim())
   return s.split(' · ').map(one).join(' · ')
 }
