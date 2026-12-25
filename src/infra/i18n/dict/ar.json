@@ -1618,9 +1618,6 @@
   "LOU · Local Outbound": "LOU · صادر محلي",
   "LSP": "مزود الخدمات اللوجستية",
   "LSP / FORWARDER": "مقدم خدمات لوجستية / وكيل شحن",
-  "LOGISTICS PROVIDER": "مزود الخدمات اللوجستية",
-  "Logistics Provider": "مزود الخدمات اللوجستية",
-  "LOGISTICS PROVIDER PORTAL": "بوابة مزود الخدمات اللوجستية",
   "LSP name": "اسم مزود الخدمة",
   "LSP role": "دور مزود الخدمة",
   "LSPS · COLUMNS": "مزودو الخدمات اللوجستية · الأعمدة",
@@ -2947,7 +2944,6 @@
   "Seaport": "ميناء بحري",
   "Seaports": "الموانئ البحرية",
   "Search": "بحث",
-  "Search logistics provider name or code": "ابحث باسم مزود الخدمات اللوجستية أو رمزه",
   "Search code, name, HS": "ابحث بالرمز أو الاسم أو رمز HS",
   "Search organization documents": "ابحث في مستندات المؤسسة",
   "Search customer name or code": "ابحث باسم العميل أو رمزه",
@@ -8533,5 +8529,9 @@
   "MILESTONE PLANNED": "المرحلة المخططة",
   "API KEY": "مفتاح API",
   "COMM REG": "السجل التجاري",
-  "EUR MED": "EUR-MED"
+  "EUR MED": "EUR-MED",
+  "LOGISTICS PROVIDER": "مزود الخدمات اللوجستية",
+  "Logistics Provider": "مزود الخدمات اللوجستية",
+  "LOGISTICS PROVIDER PORTAL": "بوابة مزود الخدمات اللوجستية",
+  "Search logistics provider name or code": "ابحث باسم مزود الخدمات اللوجستية أو رمزه"
 }

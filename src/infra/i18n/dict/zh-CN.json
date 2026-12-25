@@ -1618,9 +1618,6 @@
   "LOU · Local Outbound": "LOU · 国内出库",
   "LSP": "物流服务商",
   "LSP / FORWARDER": "物流服务商 / 货代",
-  "LOGISTICS PROVIDER": "物流服务商",
-  "Logistics Provider": "物流服务商",
-  "LOGISTICS PROVIDER PORTAL": "物流服务商门户",
   "LSP name": "物流商名称",
   "LSP role": "物流商角色",
   "LSPS · COLUMNS": "物流服务商 · 列",
@@ -2947,7 +2944,6 @@
   "Seaport": "海港",
   "Seaports": "海港",
   "Search": "搜索",
-  "Search logistics provider name or code": "搜索物流服务商名称或代码",
   "Search code, name, HS": "搜索代码、名称、HS",
   "Search organization documents": "搜索组织文档",
   "Search customer name or code": "搜索客户名称或代码",
@@ -8533,5 +8529,9 @@
   "MILESTONE PLANNED": "计划里程碑",
   "API KEY": "API 密钥",
   "COMM REG": "商业登记",
-  "EUR MED": "EUR-MED"
+  "EUR MED": "EUR-MED",
+  "LOGISTICS PROVIDER": "物流服务商",
+  "Logistics Provider": "物流服务商",
+  "LOGISTICS PROVIDER PORTAL": "物流服务商门户",
+  "Search logistics provider name or code": "搜索物流服务商名称或代码"
 }

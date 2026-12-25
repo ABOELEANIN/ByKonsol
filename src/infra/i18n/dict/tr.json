@@ -1618,9 +1618,6 @@
   "LOU · Local Outbound": "LOU · Yurt içi çıkış",
   "LSP": "LSP",
   "LSP / FORWARDER": "LOJİSTİK HİZMET SAĞLAYICI / NAKLİYECİ",
-  "LOGISTICS PROVIDER": "LOJİSTİK SAĞLAYICI",
-  "Logistics Provider": "Lojistik sağlayıcı",
-  "LOGISTICS PROVIDER PORTAL": "LOJİSTİK SAĞLAYICI PORTALI",
   "LSP name": "LSP adı",
   "LSP role": "LSP rolü",
   "LSPS · COLUMNS": "LSP'LER · SÜTUNLAR",
@@ -2947,7 +2944,6 @@
   "Seaport": "Deniz limanı",
   "Seaports": "Deniz limanları",
   "Search": "Ara",
-  "Search logistics provider name or code": "Lojistik sağlayıcı adı veya kodu ara",
   "Search code, name, HS": "Kod, ad, GTİP ara",
   "Search organization documents": "Kuruluş belgelerinde ara",
   "Search customer name or code": "Müşteri adı veya kodu ara",
@@ -8533,5 +8529,9 @@
   "MILESTONE PLANNED": "Planlanan kilometre taşı",
   "API KEY": "API anahtarı",
   "COMM REG": "Ticaret sicili",
-  "EUR MED": "EUR-MED"
+  "EUR MED": "EUR-MED",
+  "LOGISTICS PROVIDER": "LOJİSTİK SAĞLAYICI",
+  "Logistics Provider": "Lojistik sağlayıcı",
+  "LOGISTICS PROVIDER PORTAL": "LOJİSTİK SAĞLAYICI PORTALI",
+  "Search logistics provider name or code": "Lojistik sağlayıcı adı veya kodu ara"
 }
