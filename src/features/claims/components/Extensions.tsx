@@ -107,7 +107,7 @@ export function Extensions(p: { flash: (msg: string, ok?: boolean) => void; afte
       {h.extensions.length === 0 ? (
         <Empty>No extra months yet.</Empty>
       ) : (
-        <Table heads={['GOODS', 'REGIME', 'MONTHS', 'PAPER', '']}>
+        <Table list="extensions" heads={['GOODS', 'REGIME', 'MONTHS', 'PAPER', '']}>
           {h.extensions.map(e => (
             <Row key={e.id} e={e} m={m} />
           ))}

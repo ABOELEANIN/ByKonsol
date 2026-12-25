@@ -4,7 +4,7 @@
 
 All cost of bringing goods in, divided over the goods.
 
-**9.8 of 10.** Measured 2026-12-25 on release 27 (migration 20261225163000). Self-assessed: this is not a certification. Pass gives all points, partial gives half, failed and unverified give none.
+**9.8 of 10.** Measured 2026-12-25 on release 30 (migration 20261225213000). Self-assessed: this is not a certification. Pass gives all points, partial gives half, failed and unverified give none.
 
 - Tables: `goods_services.landed_charge`, `goods_services.landed_run`, `goods_services.landed_allocation`, `goods_services.charge_type`, `ops.consignment_unit`, `cst.declaration_tax`, `cst.cost_adjustment`, `cst.cost_adjustment_part`, `cst.cost_adjustment_lot`, `cst.cost_adjustment_event`, `cst.obligation_treatment`
 - Code: `src/features/landed/`, `supabase/migrations/20261224023000_landed_cost.sql`, `tests/db/process/32_landed.sql`, `src/features/adjustments/`, `supabase/migrations/20261225143000_landed_cost_adjustments.sql`

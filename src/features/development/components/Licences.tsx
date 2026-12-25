@@ -22,7 +22,7 @@ export const IDA_PAPERS = [...PAPER_KINDS.slice(0, 1), ...papersFor, ...PAPER_KI
 function Documents({ m }: { m: Loaded }) {
   if (!m.home.licences.length) return <Empty>No documents yet.</Empty>
   return (
-    <Table heads={['DOCUMENT', 'NUMBER', 'FACTORY', 'STATUS', 'VALID', 'LOOK AGAIN ON', '']}>
+    <Table list="industrial-licences" heads={['DOCUMENT', 'NUMBER', 'FACTORY', 'STATUS', 'VALID', 'LOOK AGAIN ON', '']}>
       {m.home.licences.map(l => (
         <tr key={l.id}>
           <Td style={{ color: C.text }}>

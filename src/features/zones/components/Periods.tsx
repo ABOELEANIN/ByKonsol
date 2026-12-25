@@ -30,7 +30,7 @@ export function Periods({ m, home }: { m: Zones; home: Home }) {
       {home.periods.length === 0 ? (
         <Empty>No periods yet.</Empty>
       ) : (
-        <Table heads={['REGIME', 'PERIOD', 'STATUS', 'COUNTED BY', 'CLOSED BY', 'REFERENCE', '']}>
+        <Table list="zone-periods" heads={['REGIME', 'PERIOD', 'STATUS', 'COUNTED BY', 'CLOSED BY', 'REFERENCE', '']}>
           {home.periods.map(p => (
             <tr key={p.id}>
               <Td style={{ color: C.text }}>

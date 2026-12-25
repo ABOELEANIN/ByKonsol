@@ -16,8 +16,9 @@ import {
   type PackingForm,
   type PriceForm,
 } from '../lib/landed'
+import { useBills } from './useBills'
 
-export type Tab = 'COSTS' | 'CONTAINERS' | 'KINDS' | 'PRICES' | 'REPORTS'
+export type Tab = 'COSTS' | 'CONTAINERS' | 'KINDS' | 'PRICES' | 'BILLS' | 'REPORTS'
 type Flash = (msg: string, ok?: boolean) => void
 
 /** One record that is chosen in a list. An answer to an earlier choice is dropped. */
@@ -61,6 +62,7 @@ export function useLanded(flash: Flash) {
   const box = useWindow<BoxForm>()
   const packing = useWindow<PackingForm>()
   const price = useWindow<PriceForm>()
+  const bills = useBills(flash, () => void file.again())
 
   const load = useCallback(async () => {
     const { data: answer, error } = await data.landedHome(db)
@@ -84,7 +86,7 @@ export function useLanded(flash: Flash) {
     return true
   }
   return {
-    ...{ home, why, load, tab, setTab, busy, file, boxes, kind, charge, box, packing, price },
+    ...{ home, why, load, tab, setTab, busy, file, boxes, kind, charge, box, packing, price, bills },
     flash,
     saveKind: (f: KindForm) => kind.save(() => change(() => data.saveKind(db, f))),
     saveCharge: (f: ChargeForm) => charge.save(() => change(() => data.saveCharge(db, chargePayload(file.key, f)))),
@@ -92,7 +94,7 @@ export function useLanded(flash: Flash) {
     takeBack: (id: number, reason: string) => change(() => data.reverseCharge(db, id, reason)),
     savePacking: ({ uom: _u, quantity: _q, ...f }: PackingForm) =>
       packing.save(() => change(() => data.savePacking(db, f))),
-    savePrice: (f: PriceForm) => price.save(() => change(() => data.savePrice(db, f))),
+    savePrice: ({ used: _d, ...f }: PriceForm) => price.save(() => change(() => data.savePrice(db, f))),
     deletePrice: (id: string) => change(() => data.deletePrice(db, id)),
     takePrice: (price_id: string, stage: string) =>
       change(() => data.takePrice(db, { price_id, stage, consignment: file.key })),

@@ -60,6 +60,17 @@ export type Status =
   | 'CLOSED'
   | 'DISPUTED'
   | 'WITHDRAWN'
+/** A message to Finance about an adjustment; error says why it did not go out */
+export type Notice = { nr: number; kind: string; sent_on: string; error: S; people: S }
+/** An entry as the accounting program gave it, debit equal to credit */
+export type BookEntry = { entry_no: string; booked_on: string; currency: string; total: number }
+export type BookRow = BookEntry & {
+  lines: { account: string; debit: number; credit: number; text: string }[]
+  file: string
+  read_on: string
+  by: S
+  adjustment_no: S
+}
 export type Adjustment = {
   id: string
   adjustment_no: string
@@ -116,6 +127,10 @@ export type Adjustment = {
   parts: Part[]
   lots: Lot[]
   events: { id: number; action: string; happened_on: string; reference: S; note: S; by: S }[]
+  notices: Notice[]
+  /** What the entry of the books has to show, and what it shows */
+  books_total: number
+  books: BookEntry | null
   papers: Paper[]
 }
 /** A settlement that customs assessed and that is not in the cost yet */
@@ -133,6 +148,8 @@ export type Waiting = {
   uom: S
   amounts: Record<Code, N>
   prepared: boolean
+  /** How the app got on with preparing it by itself */
+  job: { status: 'PENDING' | 'DONE' | 'FAILED'; error: S; tries: number; day: string } | null
 }
 export type LotNow = Places & { item_code: string; lot_no: string; qty: number }
 export type ImportLine = {
@@ -150,6 +167,7 @@ export type Home = {
   currency: string
   people: { id: string; name: S }[]
   adjustments: Adjustment[]
+  books: BookRow[]
   waiting: Waiting[]
   lines: ImportLine[]
 }
@@ -187,6 +205,11 @@ export const ACTIONS: Opt[] = [
   { value: 'BACK', label: 'Sent back to draft' },
   { value: 'APPROVED', label: 'Approved' },
   ...STATUSES.filter(s => s.value !== 'APPROVED'),
+]
+export const NOTICES: Opt[] = [
+  { value: 'FIRST', label: 'First message' },
+  { value: 'REMINDER', label: 'Reminder' },
+  { value: 'ESCALATION', label: 'To the managers' },
 ]
 export const PLACES: { value: Place; label: string }[] = [
   { value: 'RAW', label: 'Material in stock' },

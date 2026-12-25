@@ -4,7 +4,7 @@
 
 The licence, the registered capacity, the need for imported materials and parts, the approvals of the authority, and the local content of a product.
 
-**8.6 of 10.** Measured 2026-12-25 on release 27 (migration 20261225163000). Self-assessed: this is not a certification. Pass gives all points, partial gives half, failed and unverified give none.
+**8.6 of 10.** Measured 2026-12-25 on release 30 (migration 20261225213000). Self-assessed: this is not a certification. Pass gives all points, partial gives half, failed and unverified give none.
 
 - Tables: `cst.ida_licence`, `cst.ida_product`, `cst.ida_capacity`, `cst.ida_need`, `cst.ida_need_line`, `cst.ida_take`, `cst.ida_take_move`, `cst.ida_content`, `cst.ida_content_line`, `cst.ida_event`
 - Code: `src/features/development/`, `supabase/migrations/20261225113000_industrial_development_authority.sql`

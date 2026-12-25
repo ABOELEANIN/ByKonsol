@@ -51,6 +51,7 @@ const YEAR: Year = {
   ],
   reports: [],
   settlements: { all: 0, open: 0, authorised: 0, assessed: 0, adjusted: 0, informed: 0 },
+  still_open: [],
 }
 const HEAD: ReportHead = {
   ...{ id: 'r2', version: 2, status: 'CURRENT', note: 'a lot was missing', day: '2026-01-10', mine: false, by: 'Mona' },
@@ -72,7 +73,7 @@ const LINE: Line = {
   ...{ declaration_no: 'ICD-1', line_no: 1, registered_on: '2025-01-10', figures: 'N-1 v1', produced: 1000 },
   ...{ opening: 0, issued: 1300, added: 0, returned: 0, content: 1000, closing: 0, scrap: 150, waste: 100, loss: 50 },
   ...{ by_product: 0, other_out: 0, unexplained: 0, standard: 1100, submitted: 1150, accepted: 1180, actual: 1300 },
-  ...{ excess: 120, duty: 12000, vat: 1680, currency: 'EGP', flags: ['OVER_ACCEPTED'] },
+  ...{ excess: 120, favourable: 0, duty: 12000, vat: 1680, currency: 'EGP', flags: ['OVER_ACCEPTED'] },
 }
 const PLAIN: Line = {
   ...{ ...LINE, treatment: 'INFORMATION', regime: 'HOME_USE', declaration_no: null, line_no: null, lot_no: null },
@@ -204,6 +205,18 @@ describe('yearly reconciliation', () => {
     expect(p.text()).toContain('No production in these days.')
   })
 
+  it('tells what keeps the year open, steps in words', async () => {
+    const still_open = [
+      { code: 'STEPS', n: 2, what: 'INVESTIGATION, PRODUCTION_REVIEW' },
+      { code: 'DIFFERENCES', n: 1, what: 'EX-1' },
+      { code: 'NO_REPORT', n: 1, what: null },
+    ]
+    const p = await open('YEARLY REPORT', home({ still_open }))
+    expect(p.text()).toContain('WHAT KEEPS THE YEAR OPEN')
+    expect(p.text()).toContain('Differences without an answer1EX-1')
+    expect(p.text()).not.toContain('PRODUCTION_REVIEW')
+  })
+
   it('writes steps down and takes them back, and closes and reopens the year', async () => {
     const p = await open('YEARLY REPORT', home({ reports: [HEAD] }))
     await p.press('WRITE DOWN')
@@ -277,7 +290,7 @@ describe('yearly reconciliation', () => {
     expect(sheet?.getRow(1).getCell(1).value).toContain('التقرير السنوي لفروق معدلات الاستخدام')
     expect(sheet?.getRow(4).getCell(13).value).toBe(1300)
     // words of the app are said in the language of the report; what a person typed stays as it is
-    expect(sheet?.getRow(4).getCell(17).value).toBe('أكثر من المقبول')
+    expect(sheet?.getRow(4).getCell(18).value).toBe('أكثر من المقبول')
     expect(sheet?.getRow(4).getCell(2).value).toBe('SHIRT · Shirt')
   })
 })

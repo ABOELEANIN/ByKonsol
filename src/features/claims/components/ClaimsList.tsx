@@ -245,6 +245,8 @@ export function ClaimsList({ m, home, flash }: { m: Claims; home: Home; flash: F
         <Empty>No claims yet.</Empty>
       ) : (
         <Table
+          list="claims"
+          ownFile
           heads={['CLAIM', 'STATUS', 'CLAIMED', 'UNDECIDED', 'APPROVED', 'RECEIVED', 'TO RECEIVE', 'NEXT DAY', '']}
         >
           {home.claims.map(c => (

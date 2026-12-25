@@ -29,7 +29,7 @@ export function Uses({ m, home }: { m: Ica; home: Home }) {
       {home.uses.length === 0 ? (
         <Empty>No purposes set yet.</Empty>
       ) : (
-        <Table heads={['PRODUCT', 'USED FOR', 'BILL OF MATERIAL', 'VALID FROM']}>
+        <Table list="recipes-in-use" heads={['PRODUCT', 'USED FOR', 'BILL OF MATERIAL', 'VALID FROM']}>
           {home.uses.map(u => (
             <tr key={u.id}>
               <Td style={{ color: C.text }}>

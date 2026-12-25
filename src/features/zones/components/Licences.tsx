@@ -56,7 +56,10 @@ export function Licences({ m, home }: { m: Zones; home: Home }) {
         {home.licences.length === 0 ? (
           <Empty>No licences yet.</Empty>
         ) : (
-          <Table heads={['LICENCE', 'ZONE', 'APPROVED ACTIVITY', 'GOODS', 'CUSTOMS OFFICE', 'VALID', '']}>
+          <Table
+            list="zone-licences"
+            heads={['LICENCE', 'ZONE', 'APPROVED ACTIVITY', 'GOODS', 'CUSTOMS OFFICE', 'VALID', '']}
+          >
             {home.licences.map(l => {
               const state = licenceState(l, todayIso())
               return (

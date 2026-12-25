@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { todayIso } from '@/shared/lib/format'
 import { Badge, Btn, C, Select, Td } from '@/shared/ui/kit'
 import { Card, num, Table, Value, Word } from '@/shared/ui/register'
+import { billForm } from '../lib/bills'
 import type { Landed } from '../hooks/useLanded'
 import { labelIn, money, PRICE_BASES, qty, STAGES, type Offer } from '../lib/landed'
 
@@ -40,9 +42,19 @@ function Row({ m, on, o, stage }: { m: Landed; on: boolean; o: Offer; stage: str
         )}
       </Td>
       <Td>
-        <Btn small disabled={!on || m.busy || !o.amount || same} onClick={() => m.takePrice(o.price_id, stage)}>
-          {o.booked === null ? 'ADD AS COST' : 'UPDATE COST'}
-        </Btn>
+        <div style={{ display: 'flex', gap: 6 }}>
+          <Btn small disabled={!on || m.busy || !o.amount || same} onClick={() => m.takePrice(o.price_id, stage)}>
+            {o.booked === null ? 'ADD AS COST' : 'UPDATE COST'}
+          </Btn>
+          <Btn
+            small
+            variant="ghost"
+            disabled={!on}
+            onClick={() => m.bills.bill.open(billForm(o, m.file.key, todayIso()))}
+          >
+            ENTER BILL
+          </Btn>
+        </div>
       </Td>
     </tr>
   )

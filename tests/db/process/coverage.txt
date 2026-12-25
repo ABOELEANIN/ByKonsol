@@ -22,9 +22,16 @@ machinery | 95 | ^(public\.fn_tad_(machine\w*|payment_\w+|extension_\w+)|cst\.fn
 industrial control | 95 | ^(public\.fn_(ica_\w+|cst_paper_(save|remove))|cst\.fn_(norm_\w+|stage_yield|made|made_moves|mass_rows|making_left|scrap_left|papers|ica_tenant|disputes_open))$
 industrial development | 95 | ^(public\.fn_ida_\w+|cst\.fn_(ida_\w+|name_of))$
 obligations | 95 | ^(public\.fn_(obl|rgm)_\w+|cst\.fn_(obligations|obligation_cover|line_settled|releasable|regime_move_ready))$
-yearly settlements | 95 | ^(public\.fn_(fyr|stl)_\w+|cst\.fn_(settlement_\w+|year_rows|year_lots|months|charge_rule|day_closed|step_rank))$
-landed cost adjustments | 95 | ^(public\.fn_lca_\w+|cst\.fn_(adjustment_\w+|adjusted|to_adjust|treated|lot_places|split))$
+yearly settlements | 95 | ^(public\.fn_(fyr|stl|exp)_\w+|cst\.fn_(settlement_\w+|year_\w+|exposures\w*|netting|source_confirmed|months|charge_rule|day_closed|step_rank))$
+landed cost adjustments | 95 | ^(public\.fn_lca_\w+|cst\.fn_(adjustment_\w+|adjusted|to_adjust|treated|lot_places|split|cost_\w+|tell))$
 material trace | 95 | ^(public\.fn_trace_\w+|cst\.fn_(trace_\w+|regime_most))$
 control tower | 95 | ^(public\.fn_tower_home|cst\.fn_tower_\w+)$
 questions of a zone export | 95 | ^public\.fn_qiz_check_save$
 recognised support | 95 | ^cst\.fn_claim_recognised$
+order quantities | 95 | ^(public\.fn_order_(progress|confirm|ship)|ops\.fn_(order_rows|order_lines_leave|in_unit))$
+bills beside the contract | 95 | ^(public\.fn_(bills|bill_save|bill_step)|ops\.fn_(bill_book|contract_used)|cst\.fn_price_used)$
+files of shipments | 95 | ^(public\.fn_shipment_file(_close)?|ops\.fn_file_(open|closed))$
+end of a guarantee | 95 | ^cst\.fn_guarantee_worth$
+messages to Finance | 95 | ^cst\.fn_(finance_tell|finance_follow|tell)$
+entries of the books | 95 | ^(public\.fn_books_import|cst\.fn_adjustment_books)$
+export money and forecast | 95 | ^(public\.fn_(export_receipt_save|edf_forecast)|cst\.fn_export_received(_pct)?)$

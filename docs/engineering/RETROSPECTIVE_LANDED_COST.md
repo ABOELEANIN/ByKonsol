@@ -26,3 +26,13 @@ flowchart LR
 - Division by hand needs a reason. An amount without a treatment stops the approval.
 - A change of the assessment is a next version that holds only the difference. A reversal takes back exactly what was put where (test 87).
 - One settlement is adjusted once. Without a landed cost of the lot there is nothing to adjust.
+
+## Prepared by the app
+
+When the assessment of customs is accepted, the app prepares the change of the landed cost by itself (`cst.fn_cost_follow`) and tells Finance and the
+managers. The result stands in `cst.cost_job`.
+
+- What cannot be prepared, for example goods without a landed cost, says why on the page and is tried again every day at 05:20.
+- Prepared again it changes the same draft and never makes a second one.
+- The app never approves. A person of the organization reviews and another one approves.
+- The reference of the booking is what a person typed. It is no proof that the accounting program has it.

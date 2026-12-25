@@ -39,7 +39,7 @@ export function Deadlines({ m, home }: { m: Claims; home: Home }) {
       {home.deadlines.length === 0 ? (
         <Empty>No deadlines.</Empty>
       ) : (
-        <Table heads={['WHAT', 'FOR', 'DAY', 'DAYS LEFT', 'MESSAGE SENT']}>
+        <Table list="deadlines" heads={['WHAT', 'FOR', 'DAY', 'DAYS LEFT', 'MESSAGE SENT']}>
           {home.deadlines.map(d => (
             <tr key={d.kind + d.what + d.due}>
               <Td>

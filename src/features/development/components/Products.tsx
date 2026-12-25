@@ -70,7 +70,10 @@ export function Products({ m }: { m: Loaded }) {
         {!m.home.products.length ? (
           <Empty>No registered products yet.</Empty>
         ) : (
-          <Table heads={['NUMBER', 'PRODUCT', 'REGISTER OR LICENCE', 'FACTORY', 'SOLD AS', '']}>
+          <Table
+            list="industrial-products"
+            heads={['NUMBER', 'PRODUCT', 'REGISTER OR LICENCE', 'FACTORY', 'SOLD AS', '']}
+          >
             {m.home.products.map(p => (
               <tr key={p.id} style={{ opacity: p.ended_on ? 0.6 : 1 }}>
                 <Td>

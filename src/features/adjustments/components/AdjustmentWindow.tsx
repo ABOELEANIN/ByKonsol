@@ -13,6 +13,7 @@ import { ACTIONS, CAUSES, PLACES, QUANTITIES, type Adjustment, type Status } fro
 import { editAdjustment, newStep, STEP_TITLES } from '../lib/forms'
 import { REPORT_TITLE, reportParts } from '../lib/report'
 import { beforeAfter, costSteps, counts, partsAs, placed, wholeOf } from '../lib/sums'
+import { InTheBooks, Notices } from './FinanceParts'
 import { FormWindow, State } from './parts'
 
 type Shown = { m: Loaded; a: Adjustment }
@@ -213,6 +214,8 @@ export function AdjustmentWindow({ m, a }: Shown) {
           flash={m.flash}
         />
       </Part>
+      <InTheBooks a={a} />
+      <Notices a={a} />
       <Part title="PAPERS">
         <PaperList
           papers={a.papers}

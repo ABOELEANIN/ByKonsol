@@ -76,6 +76,11 @@ function Row({ c, m, tenantId }: { c: Contract; m: Contracts; tenantId: string }
         {c.lines.map(l => (
           <LineText key={`${l.svc}${l.port}${l.size}`} l={l} currency={c.currency} />
         ))}
+        {c.versions?.map(v => (
+          <div key={v.until} style={{ color: C.faint, fontSize: 12 }}>
+            <Word>Other prices before</Word> <Value>{`${v.from ?? c.valid_from} – ${v.until}`}</Value>
+          </div>
+        ))}
       </Td>
       <Td>
         <DocumentCell c={c} m={m} own={c.tenant_id === tenantId} />

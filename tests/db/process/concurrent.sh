@@ -254,13 +254,13 @@ q "select t.ok('two at once', 'two managers choose the days: one row stays', (se
 # landed cost: packing, container days and prices of a contract are kept once, whoever is first
 twice manager approver "t.pack('W-1/2', '{\"packages\": 7, \"order_ref\": \"PO-1\", \"containers\": [{\"container_no\": \"MSCU1001008\", \"feet\": 40, \"qty\": 10}]}')"
 q "select t.ok('two at once', 'two people save the packing: one of them stays', (select count(*) = 1 and max(packages) = 7 from goods_services.lot_packing where lot_no = 'W-1/2') and (select count(*) = 1 from goods_services.lot_container where lot_no = 'W-1/2'), '$(err)')" >/dev/null
-q "select t.as_person('manager'); do \$\$ begin perform t.do(t.back_sql(t.cost_id('W-1', 'BOXDAYS'))); perform t.do(t.back_sql(t.cost_id('W-1', 'QUOTED'))); end \$\$" >/dev/null
+q "select t.as_person('manager'); do \$\$ begin perform t.do(t.back_sql(t.cost_id('W-1', 'BOXDAYS'))); perform t.do(t.back_sql(c.id)) from goods_services.landed_charge c where c.consignment_ref = 'W-1' and c.charge_code = 'QUOTED' and c.reverses_id is null and not exists (select 1 from goods_services.landed_charge r where r.reverses_id = c.id); end \$\$" >/dev/null
 twice manager approver "t.days_cost('SHIP-W')"
 q "select t.ok('two at once', 'two people take over the same container days: one cost', t.live('DAYS') = 'ACTUAL 1000', '$(err)')" >/dev/null
 twice manager approver "t.use_price('P-BOX')"
 q "select t.ok('two at once', 'two people use the same price: one cost', t.live('PRICE') = 'ESTIMATE 800', '$(err)')" >/dev/null
-twice manager approver "t.price('CONTAINER', 900, jsonb_build_object('feet', 40, 'id', t.id('P-BOX')))"
-q "select t.ok('two at once', 'two people change one price: one row stays', (select count(*) = 1 and max(price) = 900 from ops.contract_price where basis = 'CONTAINER'), '$(err)')" >/dev/null
+twice manager approver "t.price('KG', 900, jsonb_build_object('id', t.id('P-KG')))"
+q "select t.ok('two at once', 'two people change one price: one row stays', (select count(*) = 1 and max(price) = 900 from ops.contract_price where basis = 'KG'), '$(err)')" >/dev/null
 
 # goods of a lot that leave the country again
 twice manager approver "t.back('N-RACE', 'NX-2', 10)"
@@ -382,11 +382,23 @@ twice manager approver "t.ystep('2025', 'PRODUCTION_REVIEW')"
 q "select t.ok('two at once', 'one review of the yearly report is written down once', (select count(*) = 1 from cst.yearly_step where report_id = (t.rep('2025')).id and step = 'PRODUCTION_REVIEW') and $(says 'done already'), '$(err)')" >/dev/null
 q "update cst.yearly_report set prepared_by = null where status = 'CURRENT' and year_id = t.yr('2025');
   insert into cst.yearly_step (tenant_id, report_id, step, done_on) select tenant_id, id, x, current_date from cst.yearly_report cross join unnest('{FINANCE_ACKNOWLEDGED,POSTING_CHECKED,CUSTOMS_CLOSED}'::text[]) x where status = 'CURRENT' and year_id = t.yr('2025');
+  insert into cst.yearly_step (tenant_id, report_id, step, done_on) select r.tenant_id, r.id, x, current_date from cst.yearly_report r cross join unnest('{APPROVAL,SUBMITTED,ACKNOWLEDGED}'::text[]) x where r.status = 'CURRENT' and r.year_id = t.yr('2025') and not exists (select 1 from cst.yearly_step s where s.report_id = r.id and s.step = x and s.undone_why is null);
   update cst.settlement set internal = 'WITHDRAWN', customs = 'NOT_SENT' where year_id = t.yr('2025')" >/dev/null
+twice manager approver "t.ans_sql((select e.exposure_no from cst.fn_exposures(t.id('NILE'), t.yr('2025')) f join cst.exposure e on e.id = f.id where f.state = 'OPEN' order by 1 limit 1), 'WAIVED', '{\"reference\": \"RACE\"}')"
+q "select t.ok('two at once', 'a difference is answered once', (select count(*) = 1 from cst.exposure_answer where reference = 'RACE') and $(says 'Nothing of this difference'), '$(err)')" >/dev/null
+q "update cst.exposure_answer set prepared_by = null where reference = 'RACE'; insert into cst.paper (tenant_id, about, about_id, kind, file_name, storage_path) select tenant_id, 'EXPOSURE_ANSWER', id, 'DECISION', 'p.pdf', tenant_id || '/papers/' || id || '/p.pdf' from cst.exposure_answer where reference = 'RACE'" >/dev/null
+twice manager approver "(select format('select public.fn_exp_answer_step(%L, ''APPROVE'')', id) from cst.exposure_answer where reference = 'RACE')"
+q "select t.ok('two at once', 'an answer is decided once', (select status = 'APPROVED' from cst.exposure_answer where reference = 'RACE') and $(says 'does not fit'), '$(err)')" >/dev/null
+q "insert into cst.exposure_answer (tenant_id, exposure_id, kind, qty, duty, vat, reference, reason, status, decided_at) select f.tenant_id, f.id, 'OTHER', f.left_qty, f.left_duty, f.left_vat, 'REST', 'race', 'APPROVED', now() from (select e.tenant_id, x.* from cst.fn_exposures(t.id('NILE'), t.yr('2025')) x join cst.exposure e on e.id = x.id) f where f.state = 'OPEN'" >/dev/null
+q "update cst.fiscal_year set created_by = null where code = '2025'" >/dev/null
 twice manager approver "format('select public.fn_fyr_close(%L, true)', t.yr('2025'))"
 q "select t.ok('two at once', 'a fiscal year is closed once', (select status = 'CLOSED' from cst.fiscal_year where code = '2025') and $(says 'done already'), '$(err)')" >/dev/null
 twice manager approver "t.rpc('fn_stl_rule_save', '{\"month_pct\": 1.5, \"vat_pct\": 14, \"regime\": \"QIZ\", \"basis\": \"race\", \"valid_from\": \"2025-12-01\"}')"
 q "select t.ok('two at once', 'two people set one rule of the charge: one is kept', (select count(*) = 1 from cst.charge_rule where basis = 'race') and $(says 'already starts'), '$(err)')" >/dev/null
+twice manager approver "t.rule_step('race', 'REFUSE', 'race')"
+q "select t.ok('two at once', 'a rule of the charge is decided once', (select status = 'REFUSED' from cst.charge_rule where basis = 'race') and $(says 'does not fit'), '$(err)')" >/dev/null
+twice platform platform "t.back_rule('{\"refund_pct\": 50, \"return_months\": 3, \"effective_from\": \"2031-01-01\", \"basis\": \"race\"}')"
+q "select t.ok('two at once', 'two people set one rule for refused goods: one is kept', (select count(*) = 1 from cst.refused_goods_rule where basis = 'race') and $(says 'newer rule'), '$(err)')" >/dev/null
 one="do \$\$ begin perform t.do(t.stl_sql('ST-RACE', 'YB', 150000)); end \$\$"
 two="do \$\$ begin perform t.do(t.stl_sql('ST-RACE2', 'YB', 150000)); end \$\$"
 together manager "$one" approver "$two"
@@ -394,7 +406,7 @@ q "select t.ok('two at once', 'two people never settle more than the duty of a l
 q "update cst.settlement set settlement_no = 'ST-RACE', prepared_by = null, internal = 'REVIEWED' where settlement_no like 'ST-RACE%'" >/dev/null
 twice manager approver "t.sstep('ST-RACE', 'APPROVE')"
 q "select t.ok('two at once', 'a settlement is approved once', (select count(*) = 1 from cst.settlement_event where settlement_id = (t.stl('ST-RACE')).id and action = 'APPROVE') and $(says 'does not fit'), '$(err)')" >/dev/null
-q "select t.as_person('manager'); do \$\$ begin perform t.do(t.sstep('ST-RACE', 'SUBMIT', '{\"reference\": \"L\"}')); perform t.do(t.sstep('ST-RACE', 'ASSESS', '{\"reference\": \"A\", \"duty\": 100, \"charge\": 0, \"vat\": 0}'));
+q "select t.as_person('manager'); do \$\$ begin perform t.do(t.sstep('ST-RACE', 'SUBMIT', '{\"reference\": \"L\", \"note\": \"race\"}')); perform t.do(t.sstep('ST-RACE', 'ASSESS', '{\"reference\": \"A\", \"duty\": 100, \"charge\": 0, \"vat\": 0}'));
   perform t.do(t.sstep('ST-RACE', 'ACCEPT')); perform t.do(t.sstep('ST-RACE', 'AUTHORISE')); end \$\$" >/dev/null
 one="do \$\$ begin perform t.do(t.spay('ST-RACE', 'RR-1', '{\"duty\": 60}')); end \$\$"
 two="do \$\$ begin perform t.do(t.spay('ST-RACE', 'RR-2', '{\"duty\": 60}')); end \$\$"
@@ -402,3 +414,25 @@ together manager "$one" approver "$two"
 q "select t.ok('two at once', 'two people never pay more than is open on a settlement', (select count(*) = 1 from cst.settlement_payment where receipt like 'RR-%') and $(says 'Only 40'), '$(err)')" >/dev/null
 twice manager approver "(select format('select public.fn_stl_pay_undo(%s, ''race'')', max(id)) from cst.settlement_payment)"
 q "select t.ok('two at once', 'a payment of a settlement is undone once', (select count(*) = 1 from cst.obligation_move where line_id = t.dline('YB') and kind = 'REVERSAL' and reference like '%RR-%') and $(says 'does not count any more'), '$(err)')" >/dev/null
+twice purchaser manager "t.confirm_sql(4, 20, '{\"reference\": \"RACE\"}')"
+q "select t.ok('two at once', 'two people never confirm more of an order line than was ordered', (select count(*) = 1 from ops.order_confirmation where reference = 'RACE') and $(says 'Only 10'), '$(err)')" >/dev/null
+one="do \$\$ begin perform t.do(t.ship_sql(4, 'Q-1', 20)); end \$\$"
+two="do \$\$ begin perform t.do(t.ship_sql(4, 'Q-2', 20)); end \$\$"
+together purchaser "$one" manager "$two"
+q "select t.ok('two at once', 'two people never ship more of an order line than was ordered', (select sum(quantity) = 20 from ops.shipment_line where po_line_id = t.q_line(4)) and $(says 'Only 10'), '$(err)')" >/dev/null
+twice manager approver "t.tariff_sql(40, jsonb_build_object('change_from', current_date + 30))"
+q "select t.ok('two at once', 'two people change one tariff: one version begins', (select count(*) = 1 from ops.tariff_line where contract_id = t.id('Q-TARIFF') and valid_from = current_date + 30), '$(err)')" >/dev/null
+twice manager approver "t.bill_sql('B-RACE', 5)"
+q "select t.ok('two at once', 'one bill entered by two people is kept once', (select count(*) = 1 from ops.service_bill where bill_no = 'B-RACE') and $(says 'entered already'), '$(err)')" >/dev/null
+twice manager approver "t.bill_step('B-RACE', 'DISPUTE')"
+q "select t.ok('two at once', 'a bill is put in dispute once', (select count(*) = 1 from ops.service_bill_event where bill_id = (t.bill('B-RACE')).id and action = 'DISPUTE') and $(says 'does not fit'), '$(err)')" >/dev/null
+q "select t.as_person('manager'); do \$\$ begin perform t.do(t.bill_step('B-RACE', 'WITHDRAW')); end \$\$" >/dev/null
+twice manager approver "t.file_sql('Q-1', true)"
+q "select t.ok('two at once', 'the file of a shipment is closed once', (select action = 'CLOSED' from ops.shipment_file_event where shipment_id = t.id('Q-1') order by id desc limit 1) and $(says 'done already'), '$(err)')" >/dev/null
+twice manager approver "t.books_sql('J-RACE', 5)"
+q "select t.ok('two at once', 'two people read in one file of the books: one entry stays', (select count(*) = 1 from cst.books_entry where entry_no = 'J-RACE'), '$(err)')" >/dev/null
+twice manager approver "t.money_in('G7-1', 5, '{\"reference\": \"RACE\"}')"
+q "select t.ok('two at once', 'one paper of the bank entered by two people counts once', (select count(*) = 1 from cst.export_receipt where reference = 'RACE') and $(says 'entered for this export already'), '$(err)')" >/dev/null
+q "select t.as_person('manager'); do \$\$ begin perform t.do(t.lg('L-RACE', 900)); end \$\$" >/dev/null
+twice manager approver "t.gmove('L-C', 'REPLACE', jsonb_build_object('reference', 'RACE', 'other_id', t.gid('L-RACE')))"
+q "select t.ok('two at once', 'a guarantee is replaced once', (select sum(amount) = 600 from cst.guarantee_move where guarantee_id = t.gid('L-RACE') and kind = 'USE') and $(says 'ended on'), '$(err)')" >/dev/null

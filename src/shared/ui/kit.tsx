@@ -183,6 +183,7 @@ export function Btn({
   type = 'button',
   small,
   title,
+  expanded,
 }: {
   children: ReactNode
   onClick?: () => void
@@ -192,6 +193,8 @@ export function Btn({
   type?: 'button' | 'submit'
   small?: boolean
   title?: string
+  /** For a button that unfolds something: whether it is open */
+  expanded?: boolean
 }) {
   const look: CSSProperties =
     variant === 'solid'
@@ -203,6 +206,7 @@ export function Btn({
       onClick={onClick}
       disabled={disabled}
       title={title}
+      aria-expanded={expanded}
       style={{
         ...look,
         borderRadius: 6,

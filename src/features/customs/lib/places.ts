@@ -38,6 +38,21 @@ export const MISSING: Record<Missing, string> = {
   ORIGINAL: 'The original import is missing',
 }
 
+/** Why a place does not count for a declaration at customs */
+export const REFUSED = {
+  UNKNOWN: 'Not in the list of places',
+  CLOSED: 'Not in use any more',
+  NOT_OPEN: 'Not open on that day',
+  NO: 'Cannot be used for this',
+  NOT_CONFIRMED: 'Nobody has confirmed its use',
+}
+export const USES: Record<string, string> = {
+  POF_IMPORT: 'Filing of imports is not confirmed',
+  POF_EXPORT: 'Filing of exports is not confirmed',
+  POL: 'Loading is not confirmed',
+  POD: 'Discharge is not confirmed',
+}
+
 /** One row of public.fn_cst_places */
 export type PlaceRow = {
   code: string
@@ -67,10 +82,24 @@ export type OwnPlace = {
   own_code: string | null
   office_code: string | null
   note: string | null
+  /** The paper that proves its use, where the list of places does not confirm it */
+  proof_ref: string | null
+  proof_on: string | null
+  proof_by: string | null
+  unconfirmed: string[]
 }
 export type PlacesHome = {
   places: OwnPlace[]
   open: { id: string; declaration_no: string | null; decl_type: string; status: string; missing: Missing[] }[]
+  refused: {
+    id: string
+    declaration_no: string | null
+    decl_type: string
+    status: string
+    place: Role
+    code: string
+    why: keyof typeof REFUSED
+  }[]
   differs: {
     id: string
     declaration_no: string | null

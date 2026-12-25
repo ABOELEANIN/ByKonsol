@@ -4,7 +4,7 @@
 
 Whether goods have the origin a trade agreement asks for, and the paper that says so.
 
-**9.3 of 10.** Measured 2026-12-25 on release 27 (migration 20261225163000). Self-assessed: this is not a certification. Pass gives all points, partial gives half, failed and unverified give none.
+**9.3 of 10.** Measured 2026-12-25 on release 30 (migration 20261225213000). Self-assessed: this is not a certification. Pass gives all points, partial gives half, failed and unverified give none.
 
 - Tables: `goods_services.origin_scheme`, `goods_services.origin_rule`, `goods_services.origin_determination`, `goods_services.lot_origin_history`, `cst.origin_proof`, `cst.origin_proof_line`, `cst.regime_pair`, `cst.last_day_notice`
 - Code: `src/features/customs/components/custody/`, `src/features/origin/`, `src/features/claims/components/Pairs.tsx`, `supabase/migrations/20261225010000_origin_rules_by_version.sql`, `supabase/migrations/20261225153000_trace_tower_and_origin.sql`

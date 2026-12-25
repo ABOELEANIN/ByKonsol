@@ -97,7 +97,10 @@ export function FiguresList({ m, home }: { m: Ica; home: Home }) {
       {rows.length === 0 ? (
         <Empty>No consumption figures yet.</Empty>
       ) : (
-        <Table heads={['NUMBER', 'LAYER', 'PRODUCT', 'FACTORY', 'STATUS', 'GROSS MATERIAL', 'FOR UNITS', 'VALID', '']}>
+        <Table
+          list="consumption-figures"
+          heads={['NUMBER', 'LAYER', 'PRODUCT', 'FACTORY', 'STATUS', 'GROSS MATERIAL', 'FOR UNITS', 'VALID', '']}
+        >
           {rows.map(f => (
             <Row key={f.id} f={f} open={() => m.showFigures(f.id)} />
           ))}

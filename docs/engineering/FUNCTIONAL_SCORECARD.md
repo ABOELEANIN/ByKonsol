@@ -4,7 +4,7 @@
 
 **TARGET NOT YET ACHIEVED**: the target is 100 of 100 for engineering and for the functions, and 10 of 10 for every module.
 
-Measured 2026-12-25 on release 27 (migration 20261225163000). Self-assessed: this is not a certification.
+Measured 2026-12-25 on release 30 (migration 20261225213000). Self-assessed: this is not a certification.
 
 - **Functions: 74.8 of 100**
 - **Engineering, by the weights of the programme V6.0: 82.8 of 100**. The same criteria by the weights of the
@@ -99,10 +99,10 @@ Pass gives all points, partial gives half, failed and unverified give none.
 
 ### Annual customs settlement
 
-| Id    | Acceptance criterion                                                        | Status        | Points | Evidence                                                          | Acceptance tests                                                                                           | Still open                                                       |
-| ----- | --------------------------------------------------------------------------- | ------------- | ------ | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| F-9.1 | Fiscal year, yearly report by import line, settlement, charge and VAT on it | VERIFIED PASS | 2.5    | 51_yearly_settlements.sql; 54_acceptance.sql                      | [55, 56, 58, 62, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81](TEST_EVIDENCE.md) |                                                                  |
-| F-9.2 | The charge of 1.5 % is confirmed                                            | PARTIAL       | 1.3    | Customs Law 207 of 2020, articles 1 and 33, in texts of law firms |                                                                                                            | Compare with the Official Gazette, also from which day it counts |
+| Id    | Acceptance criterion                                                        | Status        | Points | Evidence                                                                                          | Acceptance tests                                                                                           | Still open                                                       |
+| ----- | --------------------------------------------------------------------------- | ------------- | ------ | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| F-9.1 | Fiscal year, yearly report by import line, settlement, charge and VAT on it | VERIFIED PASS | 2.5    | 51_yearly_settlements.sql; 54_acceptance.sql                                                      | [55, 56, 58, 62, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81](TEST_EVIDENCE.md) |                                                                  |
+| F-9.2 | The charge of 1.5 % is confirmed                                            | PARTIAL       | 1.3    | Customs Law 207 of 2020, articles 1, 15 and 33: the full Arabic text and a full translation agree |                                                                                                            | Compare with the Official Gazette, also from which day it counts |
 
 ### Contracts and tariffs
 
@@ -126,10 +126,10 @@ Pass gives all points, partial gives half, failed and unverified give none.
 
 ### User experience and integration
 
-| Id     | Acceptance criterion                                                     | Status        | Points | Evidence                                                                                                                                                                | Acceptance tests | Still open                             |
-| ------ | ------------------------------------------------------------------------ | ------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | -------------------------------------- |
-| F-13.1 | Every page opens in 12 languages, two themes, by keyboard and on a phone | VERIFIED PASS | 1.5    | npm run i18n:check; Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts |                  |                                        |
-| F-13.2 | The books of an organization are connected                               | UNVERIFIED    | 0.0    | The number of the entry in the books is typed; no accounting program is connected                                                                                       |                  | The owner names the accounting program |
+| Id     | Acceptance criterion                                                     | Status        | Points | Evidence                                                                                                                                                                                                       | Acceptance tests | Still open                             |
+| ------ | ------------------------------------------------------------------------ | ------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | -------------------------------------- |
+| F-13.1 | Every page opens in 12 languages, two themes, by keyboard and on a phone | VERIFIED PASS | 1.5    | npm run i18n:check; Opened in the browser in the dark and the light theme, by keyboard, against the automatic WCAG rules, and on a phone: tests/screens/screens.spec.ts                                        |                  |                                        |
+| F-13.2 | The books of an organization are connected                               | UNVERIFIED    | 0.0    | Finance reads in the entries of its accounting program as a file, and an adjustment counts as checked only when the same entry is there: 57_guarantees_finance_support.sql. No accounting program is connected |                  | The owner names the accounting program |
 
 ## Engineering
 

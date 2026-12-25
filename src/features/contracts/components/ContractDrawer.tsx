@@ -82,6 +82,16 @@ export function ContractDrawer({ m, isAdmin }: { m: Contracts; isAdmin: boolean 
       <div style={{ color: C.faint, fontSize: 12 }}>
         Day 1 is the first day after the arrival. A price counts from its day until the next price begins.
       </div>
+      {f.used && (
+        <>
+          <Field label="CHANGED PRICES COUNT FROM">
+            <Input type="date" value={f.change_from} onChange={e => set({ change_from: e.target.value })} />
+          </Field>
+          <div style={{ color: C.faint, fontSize: 12 }}>
+            Shipments use this contract. Those that arrived before this day keep the prices they had.
+          </div>
+        </>
+      )}
       {f.lines.map((l, i) => (
         <TariffLine key={i} l={l} set={x => setLine(i, x)} />
       ))}

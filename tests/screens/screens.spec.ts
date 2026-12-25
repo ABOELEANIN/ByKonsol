@@ -5986,6 +5986,7 @@ test.describe('customs with a second person', () => {
     await again()
     await press('SEND TO CUSTOMS')
     await field('NUMBER OF THE PAPER').fill('SUB-1')
+    await field('WHY IT IS SENT ON AN UNCONFIRMED RULE').fill('Customs asked for this rate')
     await press('SAVE')
     await expect(form.getByText('Sent to customs').first()).toBeVisible()
 
@@ -6299,6 +6300,8 @@ test.describe('customs with a second person', () => {
     screenSql(`insert into goods_services.entitlement_scheme (scheme_code, kind, name_ar, refund_pct, period_months, return_months, effective_from)
       select 'EG-DRW', 'DRAWBACK', 'رد الرسوم', 100, 18, 12, '2020-01-01' where not exists (select 1 from goods_services.entitlement_scheme where scheme_code = 'EG-DRW');
       update goods_services.entitlement_scheme set max_extension_months = 12 where scheme_code = 'EG-DRW'`)
+    screenSql(`insert into cst.refused_goods_rule (country_code, refund_pct, return_months, effective_from, basis)
+      select 'EG', 100, 12, '2020-01-01', 'Test' where not exists (select 1 from cst.refused_goods_rule where country_code = 'EG')`)
     screenSql(`select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false)
       from public.users where username = 'manager';
     insert into goods_services.goods_services_type (organization_uid, type_code, name_en, name_ar, kind)
@@ -7386,6 +7389,41 @@ test('guarantees and claims: an answer that fails is told and can be asked again
   ok = true
   await main.getByRole('button', { name: 'TRY AGAIN' }).click()
   await expect(main.getByText('DEADLINES', { exact: true })).toBeVisible()
+})
+
+test('a list: search, order, a saved view that comes back, and the file of what was found', async ({ page }) => {
+  const main = page.getByRole('main')
+  const no = `V${Date.now() % 1000000}`
+  screenSql(`insert into cst.reg_source (module, jurisdiction, authority, regulation, says)
+    select 'CST', 'EG', 'Customs', '${no} paper ' || n, 'Only for the test' from generate_series(1, 7) n`)
+  await signIn(page, 'manager')
+  await page.goto('/customs/claims')
+  await main.getByRole('button', { name: 'LEGAL SOURCES', exact: true }).click()
+  const box = main.getByLabel('Search this list')
+  const rows = main.locator('tbody:visible')
+  await box.fill(no.toLowerCase())
+  await expect(rows).toHaveCount(7)
+  await main.getByRole('button', { name: 'LAW AND ARTICLE' }).click()
+  await main.getByRole('button', { name: 'LAW AND ARTICLE' }).click()
+  await expect(rows.first()).toContainText(`${no} paper 7`)
+  await main.getByRole('button', { name: 'VIEWS', exact: true }).click()
+  await main.getByLabel('Name of the view').fill(no)
+  await main.getByRole('button', { name: 'SAVE VIEW' }).click()
+  await expect(main.getByRole('button', { name: no })).toBeVisible()
+  const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze()
+  expect(violations.map(v => v.id)).toEqual([])
+  // on another day the view gives the same rows in the same order
+  await page.reload()
+  await main.getByRole('button', { name: 'LEGAL SOURCES', exact: true }).click()
+  await main.getByRole('button', { name: 'VIEWS', exact: true }).click()
+  await main.getByRole('button', { name: no }).click()
+  await expect(rows).toHaveCount(7)
+  await expect(rows.first()).toContainText(`${no} paper 7`)
+  const file = page.waitForEvent('download')
+  await main.getByRole('button', { name: 'DOWNLOAD LIST' }).click()
+  const lines = readFileSync(await (await file).path(), 'utf8').split('\r\n')
+  expect(lines).toHaveLength(8)
+  expect(lines[1]).toContain(`${no} paper 7`)
 })
 
 test('custody: a lot, a release, and an export that is saved once and as it was previewed', async ({ page }) => {

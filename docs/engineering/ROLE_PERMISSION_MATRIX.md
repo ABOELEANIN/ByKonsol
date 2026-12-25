@@ -157,6 +157,8 @@ Empty: nobody.
 | core.tax_id_formats                          | SLDIXOU | S    | S      | S      |
 | cst.acid                                     | SLDIU   | S    | SLDI   | SL     |
 | cst.bom_use                                  | SL      |      |        |        |
+| cst.books_entry                              | SL      |      |        |        |
+| cst.books_file                               | SL      |      |        |        |
 | cst.charge_rule                              | SL      |      |        |        |
 | cst.claim                                    | SL      |      |        |        |
 | cst.claim_event                              | SL      |      |        |        |
@@ -170,6 +172,7 @@ Empty: nobody.
 | cst.cost_adjustment_event                    | SL      |      |        |        |
 | cst.cost_adjustment_lot                      | SL      |      |        |        |
 | cst.cost_adjustment_part                     | SL      |      |        |        |
+| cst.cost_job                                 | SL      |      |        |        |
 | cst.custody_count                            | SL      |      |        |        |
 | cst.custody_period                           | SL      |      |        |        |
 | cst.declaration                              | SLDIU   | S    | SLDI   | SL     |
@@ -178,6 +181,11 @@ Empty: nobody.
 | cst.declaration_original                     | SLDIU   |      |        |        |
 | cst.declaration_place_change                 | SLDIU   |      |        |        |
 | cst.declaration_tax                          | SLDIU   | SLDI | SLDI   | SLDI   |
+| cst.export_receipt                           | SL      |      |        |        |
+| cst.exposure                                 | SL      |      |        |        |
+| cst.exposure_answer                          | SL      |      |        |        |
+| cst.exposure_event                           | SL      |      |        |        |
+| cst.finance_notice                           | SL      |      |        |        |
 | cst.fiscal_event                             | SL      |      |        |        |
 | cst.fiscal_period                            | SL      |      |        |        |
 | cst.fiscal_year                              | SL      |      |        |        |
@@ -204,6 +212,7 @@ Empty: nobody.
 | cst.machine_stay                             | SL      |      |        |        |
 | cst.making_move                              | SL      |      |        |        |
 | cst.making_order                             | SL      |      |        |        |
+| cst.netting_rule                             | SLX     |      |        |        |
 | cst.norm                                     | SL      |      |        |        |
 | cst.norm_dispute                             | SL      |      |        |        |
 | cst.norm_dispute_event                       | SL      |      |        |        |
@@ -220,6 +229,7 @@ Empty: nobody.
 | cst.qiz_period                               | SL      |      |        |        |
 | cst.qiz_rule                                 | SLX     |      |        |        |
 | cst.quality_rejection                        | SL      |      |        |        |
+| cst.refused_goods_rule                       | SLDIXOU |      |        |        |
 | cst.reg_source                               | SLX     |      |        |        |
 | cst.regime_move                              | SL      |      |        |        |
 | cst.regime_pair                              | SLX     |      |        |        |
@@ -229,11 +239,13 @@ Empty: nobody.
 | cst.settlement                               | SL      |      |        |        |
 | cst.settlement_amount                        | SL      |      |        |        |
 | cst.settlement_event                         | SL      |      |        |        |
+| cst.settlement_exposure                      | SL      |      |        |        |
 | cst.settlement_payment                       | SL      |      |        |        |
 | cst.support_programme                        | SLX     |      |        |        |
 | cst.support_rate                             | SLX     |      |        |        |
 | cst.valuation_rule                           | SLX     |      |        |        |
 | cst.yearly_line                              | SL      |      |        |        |
+| cst.yearly_order                             | SL      |      |        |        |
 | cst.yearly_report                            | SL      |      |        |        |
 | cst.yearly_step                              | SL      |      |        |        |
 | cst.zone_licence                             | SL      |      |        |        |
@@ -344,7 +356,11 @@ Empty: nobody.
 | ops.field_dictionary                         | SLDIXOU |      |        |        |
 | ops.leg                                      | SLDIU   | SLDI | SLDI   | SL     |
 | ops.milestone                                | SLDIU   | SLDI | SLDI   | SL     |
+| ops.order_confirmation                       | SL      |      |        |        |
+| ops.service_bill                             | SL      |      |        |        |
+| ops.service_bill_event                       | SL      |      |        |        |
 | ops.shipment_cargo                           | SLDIU   | SLDI | SLDI   | SL     |
+| ops.shipment_file_event                      | SL      |      |        |        |
 | ops.shipment_line                            | SLDIU   | SLDI | SLDI   | SL     |
 | ops.shipment_reference                       | SLDIU   | SLDI | SLDI   | SL     |
 | ops.tariff_line                              | SLDI    | SL   | SL     | SL     |

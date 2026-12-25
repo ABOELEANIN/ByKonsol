@@ -71,6 +71,7 @@ export function AdjustmentsList({ m }: { m: Loaded }) {
         <Empty>No adjustments yet.</Empty>
       ) : (
         <Table
+          list="cost-adjustments"
           heads={[
             ...['NUMBER', 'DECLARATION', 'CAUSE', 'DAY IN THE BOOKS', 'ALL AMOUNTS', 'LANDED COST BEFORE'],
             ...['CHANGE', 'LANDED COST AFTER', 'CURRENCY', 'STATUS', ''],

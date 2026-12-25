@@ -18,7 +18,10 @@ export function PaidDuty({ m }: { m: Claims }) {
       {!list && <Waiting why={m.linesWhy} again={() => m.loadLines('PAY')} />}
       {list?.length === 0 && <Empty>No import declaration is lodged yet.</Empty>}
       {!!list?.length && (
-        <Table heads={['DECLARATION NO', 'REGIME', 'DUTY, ESTIMATE', 'PAID DUTY', 'DAY', 'CUSTOMS RECEIPT', '']}>
+        <Table
+          list="paid-duty"
+          heads={['DECLARATION NO', 'REGIME', 'DUTY, ESTIMATE', 'PAID DUTY', 'DAY', 'CUSTOMS RECEIPT', '']}
+        >
           {list.map(p => (
             <tr key={p.declaration_id}>
               <Td style={{ color: C.text }}>

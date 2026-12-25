@@ -44,6 +44,10 @@ export type Price = {
   feet: number | null
   free_days: number | null
   currency: string | null
+  valid_from: string | null
+  valid_to: string | null
+  /** The last arrival of goods that carry a cost of this price; empty while there are none */
+  used: string | null
 }
 export type Home = {
   on: boolean
@@ -103,6 +107,12 @@ export type LotCost = {
   total: number | null
   per_unit: number | null
 }
+type ChargeSource = 'DAYS' | 'PRICE' | 'BILL'
+export const CHARGE_SOURCE: Record<ChargeSource, string> = {
+  DAYS: 'Container days',
+  PRICE: 'Price of a contract',
+  BILL: 'Bill of a service provider',
+}
 export type Charge = {
   id: number
   charge_code: string
@@ -115,8 +125,8 @@ export type Charge = {
   item_code: string | null
   lot_no: string | null
   note: string | null
-  /** who worked it out: container days or a price of a contract */
-  source: 'DAYS' | 'PRICE' | null
+  /** what it was made of: container days, a price of a contract or a bill beside it */
+  source: ChargeSource | null
   /** how many other consignments carry a part of the same invoice */
   also: number
   reversed: boolean
@@ -340,7 +350,7 @@ export const notInside = (f: PackingForm) =>
 
 export type PriceForm = Record<
   | ('id' | 'contract_id' | 'charge_code' | 'basis' | 'price')
-  | ('minimum' | 'port_code' | 'port_role' | 'feet' | 'free_days'),
+  | ('minimum' | 'port_code' | 'port_role' | 'feet' | 'free_days' | 'valid_from' | 'valid_to' | 'used'),
   string
 >
 export const priceForm = (p: Partial<Price>): PriceForm => ({
@@ -348,4 +358,5 @@ export const priceForm = (p: Partial<Price>): PriceForm => ({
   ...{ basis: p.basis || 'CONSIGNMENT', price: text(p.price), minimum: text(p.minimum) },
   ...{ port_code: text(p.port_code), port_role: p.port_role || 'POD' },
   ...{ feet: text(p.feet), free_days: text(p.free_days) },
+  ...{ valid_from: text(p.valid_from), valid_to: text(p.valid_to), used: text(p.used) },
 })

@@ -10,4 +10,10 @@ export const saveSettlement = (db: Db, p: Json) => db.rpc('fn_stl_save', { p })
 export const settlementStep = (db: Db, p: Json) => db.rpc('fn_stl_step', { p })
 export const paySettlement = (db: Db, p: Json) => db.rpc('fn_stl_pay', { p })
 export const undoPayment = (db: Db, id: number, note: string) => db.rpc('fn_stl_pay_undo', { p_id: id, p_note: note })
+/** An answer to a difference that is not a payment; a second person approves it */
+export const saveAnswer = (db: Db, p: Json) => db.rpc('fn_exp_answer_save', { p })
+export const answerStep = (db: Db, id: string, action: string, note: string) =>
+  db.rpc('fn_exp_answer_step', { p_id: id, p_action: action, p_note: note })
+export const ruleStep = (db: Db, id: number, action: string, note: string) =>
+  db.rpc('fn_stl_rule_step', { p_id: id, p_action: action, p_note: note })
 export const saveRule = (db: Db, p: Json) => db.rpc('fn_stl_rule_save', { p })

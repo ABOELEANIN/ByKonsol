@@ -109,8 +109,9 @@ select t.breaks('use a price of a contract', 'manager', t.use_price('P-BOX'), 'g
 set role authenticated;
 do $$ begin perform t.do(t.use_price('P-BOX')); end $$;
 select t.ok('again', 'the same price is used once', t.live('PRICE') = 'ESTIMATE 700' and t.part('W-1', 'QUOTED') = '420.00 210.00 70.00', t.live('PRICE'));
-do $$ begin perform t.do(t.price('CONTAINER', 800, jsonb_build_object('feet', 40, 'id', t.id('P-BOX')))); perform t.do(t.use_price('P-BOX', '{"stage": "COMMITTED"}')); end $$;
-select t.ok('landed cost', 'a new price takes the place of the old one', t.live('PRICE') = 'COMMITTED 800' and (t.offer('P-BOX') ->> 'booked')::numeric = 800, t.live('PRICE'));
+select t.refused('landed cost', 'a price that costs were worked out with is not written over', t.price('CONTAINER', 800, jsonb_build_object('feet', 40, 'id', t.id('P-BOX'))), 'Enter a later day');
+do $$ begin perform t.do(t.back_sql(t.cost_id('W-1', 'QUOTED'))); perform t.do(t.price('CONTAINER', 800, jsonb_build_object('feet', 40, 'id', t.id('P-BOX')))); perform t.do(t.use_price('P-BOX', '{"stage": "COMMITTED"}')); end $$;
+select t.ok('landed cost', 'once the cost is taken back, the price is corrected and used again', t.live('PRICE') = 'COMMITTED 800' and (t.offer('P-BOX') ->> 'booked')::numeric = 800, t.live('PRICE'));
 do $$ begin perform t.do(format('select public.fn_lcm_price_delete(%L)', t.id('P-PORT'))); end $$;
 select t.refused('again', 'a price is deleted twice', format('select public.fn_lcm_price_delete(%L)', t.id('P-PORT')), 'Price not found');
 -- storage: the days between the arrival and the way out of the port

@@ -4,7 +4,7 @@
 
 Goods for production enter under a guarantee, with the duty suspended until they are exported, destroyed or released.
 
-**9.4 of 10.** Measured 2026-12-25 on release 27 (migration 20261225163000). Self-assessed: this is not a certification. Pass gives all points, partial gives half, failed and unverified give none.
+**9.4 of 10.** Measured 2026-12-25 on release 30 (migration 20261225213000). Self-assessed: this is not a certification. Pass gives all points, partial gives half, failed and unverified give none.
 
 - Tables: `cst.declaration`, `cst.declaration_line`, `goods_services.lot`, `goods_services.custody_release`, `goods_services.lot_period_extension`, `goods_services.export_consumption`, `cst.guarantee`, `cst.guarantee_move`, `cst.last_day_notice`, `cst.obligation_move`, `cst.regime_move`, `cst.yearly_report`, `cst.yearly_line`, `cst.settlement`, `cst.settlement_amount`, `cst.charge_rule`
 - Code: `src/features/claims/`, `src/features/customs/components/custody/`, `supabase/migrations/20261223233000_guarantees_and_claims.sql`, `src/features/obligations/`, `src/features/yearly/`, `src/features/settlements/`, `supabase/migrations/20261225123000_obligations_and_regime_moves.sql`, `supabase/migrations/20261225133000_fiscal_years_and_settlements.sql`
@@ -37,7 +37,7 @@ Goods for production enter under a guarantee, with the duty suspended until they
 | Id     | Acceptance criterion                                   | Status        | Points | Evidence                                                                                                                                                                                       | Acceptance tests | Still open                                                       |
 | ------ | ------------------------------------------------------ | ------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------------------------------------------------------------- |
 | TAD-6  | The period of 18 months and one more year has a source | VERIFIED PASS | 0.8    | Customs Law 207 of 2020, article 33, in a translation; extra months only with the approval of customs: 43_answers.sql; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on) |                  |                                                                  |
-| TAD-13 | The charge of 1.5 % a month has a source               | PARTIAL       | 0.4    | Customs Law 207 of 2020, articles 1 and 33, in two texts of law firms                                                                                                                          |                  | Compare with the Official Gazette, also from which day it counts |
+| TAD-13 | The charge of 1.5 % a month has a source               | PARTIAL       | 0.4    | Customs Law 207 of 2020, articles 1, 15 and 33: the full Arabic text and a full translation agree                                                                                              |                  | Compare with the Official Gazette, also from which day it counts |
 
 ## Financial integrity (10 %)
 

@@ -25,5 +25,12 @@ export const savePrice = (db: Db, p: Json) => db.rpc('fn_lcm_price_save', { p })
 export const deletePrice = (db: Db, id: string) => db.rpc('fn_lcm_price_delete', { p_id: id })
 /** public.fn_lcm_price_use: works out a price of a contract for a consignment and adds it as a cost. */
 export const takePrice = (db: Db, p: Json) => db.rpc('fn_lcm_price_use', { p })
+/** public.fn_bills: what service providers billed, beside what their contract gives. */
+export const bills = (db: Db) => db.rpc('fn_bills')
+/** public.fn_bill_save: a bill that fits the contract becomes an actual cost at once. */
+export const saveBill = (db: Db, p: Json) => db.rpc('fn_bill_save', { p })
+/** public.fn_bill_step: accept, dispute, agree on an amount, withdraw. */
+export const billStep = (db: Db, id: string, action: string, p: Json) =>
+  db.rpc('fn_bill_step', { p_id: id, p_action: action, p })
 /** public.fn_lcm_report: every lot received between two days, with what it cost. */
 export const costReport = (db: Db, from: string, to: string) => db.rpc('fn_lcm_report', { p_from: from, p_to: to })

@@ -791,11 +791,11 @@
       "proof": [
         {
           "file": "tests/db/process/51_yearly_settlements.sql",
-          "check": "the yearly report proposes what is not settled yet"
+          "check": "the yearly report proposes what is not settled yet, with the order it comes from"
         },
         {
           "file": "tests/db/process/51_yearly_settlements.sql",
-          "check": "107,000 used is 800 too much, and 800 of 110,000 kg bear 3,636.36 of 500,000 duty, never all of it"
+          "check": "64,000 is 1,000 over 63,000, and the 200 under 43,200 later in the year take nothing off it: 1,000 of 110,000 kg bear 4,545.45 of 500,000 duty"
         }
       ]
     },

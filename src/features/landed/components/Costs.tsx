@@ -8,6 +8,7 @@ import { Card, Hint, nowrap, num, Table, Value, Word } from '@/shared/ui/registe
 import type { Landed } from '../hooks/useLanded'
 import { Offers } from './Offers'
 import {
+  CHARGE_SOURCE,
   chargeForm,
   costRows,
   DUTY,
@@ -155,7 +156,7 @@ function Entered({ m, c }: { m: Landed; c: Charge }) {
         {c.note && <Small>{c.note}</Small>}
         {c.source && (
           <Small>
-            <Word>{c.source === 'DAYS' ? 'Container days' : 'Price of a contract'}</Word>
+            <Word>{CHARGE_SOURCE[c.source]}</Word>
           </Small>
         )}
         {c.also > 0 && <Small>{`Shared with other consignments: ${c.also}`}</Small>}
@@ -252,7 +253,11 @@ export function Costs({ m, home }: { m: Landed; home: Home }) {
       {home.consignments.length === 0 ? (
         <Empty>No received goods yet. Goods come here from a released import declaration.</Empty>
       ) : (
-        <Table heads={['CONSIGNMENT', 'RECEIVED ON', 'LINES OF GOODS', 'VALUE OF THE GOODS', 'ENTERED COSTS', '']}>
+        <Table
+          list="consignments"
+          ownFile
+          heads={['CONSIGNMENT', 'RECEIVED ON', 'LINES OF GOODS', 'VALUE OF THE GOODS', 'ENTERED COSTS', '']}
+        >
           {home.consignments.map(c => (
             <tr key={c.consignment}>
               <Td style={{ color: C.text }}>

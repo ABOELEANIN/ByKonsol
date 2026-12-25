@@ -1,16 +1,18 @@
 -- The landed cost after a settlement with customs, and what Finance is told (programme V6.0, sections 58 to 63).
 set client_min_messages = warning;
+-- the change that the app itself prepared for a settlement and that nobody took over yet
+create function t.auto_adj(settlement text) returns uuid language sql stable security definer as $$ select a.id from cst.cost_adjustment a where a.settlement_id = settlement::uuid and a.status = 'DRAFT' and a.prepared_by is null $$;
 create function t.adj(no text) returns cst.cost_adjustment language sql stable security definer as $$ select a from cst.cost_adjustment a where a.adjustment_no = no $$;
 create function t.aview(no text) returns jsonb language sql stable as $$ select a from jsonb_array_elements(public.fn_lca_home() -> 'adjustments') a where a ->> 'adjustment_no' = no $$;
 create function t.alot(no text, col text) returns numeric language sql stable as $$ select sum((k ->> col)::numeric) from jsonb_array_elements(t.aview(no) -> 'lots') k $$;
 create function t.aplace(no text, place text) returns numeric language sql stable as $$ select sum((k -> 'places' ->> place)::numeric) from jsonb_array_elements(t.aview(no) -> 'lots') k $$;
-create function t.adj_sql(no text, icd text, more jsonb default '{}') returns text language sql stable as $$ select t.rpc('fn_lca_save', jsonb_build_object('adjustment_no', no, 'line_id', t.dline(icd), 'cause', 'REASSESSMENT', 'reference', 'A-' || no, 'reason', 'Customs asked for more', 'booked_on', current_date) || more) $$;
+create function t.adj_sql(no text, icd text, more jsonb default '{}') returns text language sql stable as $$ select t.rpc('fn_lca_save', jsonb_build_object('adjustment_no', no, 'line_id', t.dline(icd), 'cause', 'REASSESSMENT', 'reference', 'A-' || no, 'reason', 'Customs asked for more', 'booked_on', current_date) || jsonb_strip_nulls(jsonb_build_object('id', t.auto_adj(more ->> 'settlement_id'))) || more) $$;
 create function t.astep(no text, action text, more jsonb default '{}') returns text language sql stable as $$ select t.rpc('fn_lca_step', jsonb_build_object('id', (t.adj(no)).id, 'action', action) || more) $$;
 create function t.agree(no text) returns void language plpgsql as $$ begin perform t.do(t.astep(no, 'REVIEWED')); perform t.as_person('approver'); perform t.do(t.astep(no, 'APPROVED')); perform t.as_person('manager'); end $$;
 -- the value of a lot is never changed in the app; the test sets the round numbers of the example
 create function t.costs(no text, total numeric) returns void language sql security definer set session_replication_role = replica as $$ update goods_services.lot set invoice_value = total, invoice_currency = 'EGP', fx_rate = 1, fx_date = current_date where declaration_line_id = t.dline(no) $$;
 create function t.accepted(no text) returns void language plpgsql as $$ begin
-  perform t.do(t.sstep(no, 'REVIEW')); perform t.as_person('approver'); perform t.do(t.sstep(no, 'APPROVE')); perform t.as_person('manager'); perform t.do(t.sstep(no, 'SUBMIT', '{"reference": "L"}'));
+  perform t.do(t.sstep(no, 'REVIEW')); perform t.as_person('approver'); perform t.do(t.sstep(no, 'APPROVE')); perform t.as_person('manager'); perform t.do(t.sstep(no, 'SUBMIT', '{"reference": "L", "note": "The rule is not confirmed yet"}'));
 end $$;
 insert into t.ids values ('finance', md5('finance')::uuid) on conflict do nothing;
 insert into auth.users (id, email, aud, role) values (t.id('finance'), 'finance@example.com', 'authenticated', 'authenticated') on conflict do nothing;
@@ -78,7 +80,7 @@ select t.as_person('finance');
 do $$ begin perform t.do(t.astep('AD-1', 'DISPUTED', '{"note": "which lots?"}')); perform t.do(t.astep('AD-1', 'ACKNOWLEDGED')); perform t.do(t.astep('AD-1', 'TREATED')); end $$;
 select t.as_person('manager');
 select t.refused('landed cost adjustments', 'an entry in the books has a number', t.astep('AD-1', 'POSTED'), 'number of the entry');
-do $$ begin perform t.do(t.astep('AD-1', 'POSTED', '{"reference": "JV-1"}')); perform t.do(t.astep('AD-1', 'RECONCILED', '{"reference": "REC-1"}')); perform t.do(t.astep('AD-1', 'CLOSED')); end $$;
+do $$ begin perform t.do(t.astep('AD-1', 'POSTED', '{"reference": "JV-1"}')); perform t.do(t.rpc('fn_books_import', '{"file_name": "books.csv", "rows": [{"entry_no": "JV-1", "day": "2026-01-05", "account": "1300", "debit": 120520, "currency": "EGP"}, {"entry_no": "JV-1", "day": "2026-01-05", "account": "2100", "credit": 120520, "currency": "EGP"}]}')); perform t.do(t.astep('AD-1', 'RECONCILED')); perform t.do(t.astep('AD-1', 'CLOSED')); end $$;
 select t.ok('landed cost adjustments', 'every step is kept with its evidence', (select count(*) = 12 and bool_or(e ->> 'action' = 'POSTED' and e ->> 'reference' = 'JV-1') from jsonb_array_elements(t.aview('AD-1') -> 'events') e), (t.aview('AD-1') -> 'events')::text);
 
 -- a new assessment brings only the difference, and the material has moved
@@ -115,7 +117,7 @@ select t.refused('landed cost adjustments', 'a refund that was not received', t.
 
 -- the page of the fiscal years learns of it
 create function pg_temp.in_year() returns text language sql as $$ select concat_ws(' ', y #>> '{settlements,all}', y #>> '{settlements,adjusted}', y #>> '{settlements,informed}') from jsonb_array_elements(public.fn_fyr_home() -> 'years') y where y ->> 'code' = '2025' $$;
-do $$ begin perform t.do(t.stl_sql('ST-Z', 'YA', 100, jsonb_build_object('report_id', (t.rep('2025')).id))); perform t.accepted('ST-Z'); perform t.do(t.sstep('ST-Z', 'ASSESS', '{"reference": "AS-Z", "duty": 100, "charge": 0, "vat": 0}')); perform t.as_person('approver'); perform t.do(t.sstep('ST-Z', 'ACCEPT')); perform t.as_person('manager'); end $$;
+do $$ begin perform t.do(t.stl_sql('ST-Z', 'YA', 100, jsonb_build_object('report_id', (t.rep('2025')).id, 'qty', 22))); perform t.accepted('ST-Z'); perform t.do(t.sstep('ST-Z', 'ASSESS', '{"reference": "AS-Z", "duty": 100, "charge": 0, "vat": 0}')); perform t.as_person('approver'); perform t.do(t.sstep('ST-Z', 'ACCEPT')); perform t.as_person('manager'); end $$;
 select t.ok('fiscal years', 'a settlement of the year is not in the cost yet', pg_temp.in_year() = '1 0 0', pg_temp.in_year());
 do $$ begin perform t.do(t.adj_sql('AD-Z', 'YA', jsonb_build_object('settlement_id', (t.stl('ST-Z')).id, 'finance_person', t.id('finance')))); perform t.agree('AD-Z'); end $$;
 select t.ok('fiscal years', 'approved, it is in the cost', pg_temp.in_year() = '1 1 0', pg_temp.in_year());

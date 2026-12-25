@@ -7,7 +7,7 @@ import { partOf } from './support/part'
 const { client } = vi.hoisted(() => ({ client: { db: {} as object } }))
 vi.mock('@/infra/supabase/client', () => ({ createClient: () => client.db }))
 import { SettlementsClient } from '@/features/settlements'
-import type { Found, Home, Rule, Settlement } from '@/features/settlements/lib/settlements'
+import type { Answer, Found, Home, Rule, Settlement } from '@/features/settlements/lib/settlements'
 
 let server: ReturnType<typeof fakeDb>
 let page: Awaited<ReturnType<typeof partOf<object>>>
@@ -60,19 +60,47 @@ const S: Settlement = {
     },
   ],
   events: [{ id: 1, action: 'PREPARE', happened_on: '2026-12-31', reference: null, note: 'first', by: 'Mona' }],
-  papers: [],
+  ...{ papers: [], from_report: false, differences: [] },
 }
 const RULE: Rule = {
   ...{ id: 1, regime: 'ANY', month_pct: 1.5, part_month: 'FULL', starts_at: 'REGISTERED', vat_pct: null },
   ...{ basis: 'Customs Law 207 of 2020', valid_from: '2020-11-12', own: false, confirmed: false, by: null },
+  ...{ status: 'APPROVED', decided_why: null, mine: false, decider: null },
 }
 const FOUND: Found = {
   ...{ report_id: 'r1', year: '2026', line_id: 'l1', declaration_no: 'ICD-1', line_no: 1, regime: 'TEMP_ADMISSION' },
   ...{ registered_on: '2026-01-10', product: 'SHIRT', material: 'YARN', treatment: 'DUTY_DUE', uom: 'KG' },
-  ...{ currency: 'EGP', qty: 120, duty: 12000, vat: 1680 },
+  ...{ currency: 'EGP', qty: 120, duty: 12000, vat: 1680, id: 'x1', exposure_no: 'EX-1', kind: 'EXCESS' },
+  ...{ year_open: true, site_code: 'F1', lot_no: 'L-1', state: 'OPEN', settlements: null },
+  ...{ left_qty: 120, left_duty: 12000, left_vat: 1680 },
+  orders: [
+    {
+      ...{ order_no: 'MO-1', finished_on: '2026-05-01', accepted: 1180, actual: 1300, excess: 120, favourable: 0 },
+      figures: 'N-1 v1',
+    },
+  ],
+  history: [
+    { id: 1, what: 'FOUND', version: 1, qty_before: null, qty: 100, duty_before: null, duty: 10000, day: '2026-12-30' },
+    {
+      id: 2,
+      what: 'CHANGED',
+      version: 2,
+      qty_before: 100,
+      qty: 120,
+      duty_before: 10000,
+      duty: 12000,
+      day: '2026-12-31',
+    },
+  ],
+  answers: [],
+}
+const ANSWER: Answer = {
+  ...{ id: 'a1', kind: 'WAIVED', qty: 20, duty: 2000, vat: 280, reference: 'LTR-1', reason: 'accepted by letter' },
+  ...{ status: 'PROPOSED', decided_why: null, mine: false, day: '2026-12-31', decided_on: null, by: 'Mona' },
+  ...{ decider: null, papers: [] },
 }
 const HOME: Home = {
-  ...{ organization: 'o1', settlements: [S], found: [FOUND, { ...FOUND, treatment: 'OVERCLAIM', product: 'BAG' }] },
+  ...{ organization: 'o1', settlements: [S], found: [FOUND] },
   rules: [RULE, { ...RULE, id: 2, regime: 'TEMP_ADMISSION', vat_pct: 14, own: true, confirmed: true, by: 'Omar' }],
   lines: [
     {
@@ -166,9 +194,10 @@ describe('customs settlements', () => {
     expect(await next('APPROVE', { internal: 'APPROVED' })).toMatchObject({ action: 'APPROVE' })
     await page.press('SEND TO CUSTOMS')
     await page.fill('NUMBER OF THE PAPER', 'SUB-1')
+    await page.fill('WHY IT IS SENT ON AN UNCONFIRMED RULE', 'our lawyer agrees')
     server.answers['rpc.fn_stl_home'] = at({ internal: 'APPROVED', customs: 'SUBMITTED' })
     await page.press('SAVE')
-    expect(sent('step')).toMatchObject({ action: 'SUBMIT', reference: 'SUB-1' })
+    expect(sent('step')).toMatchObject({ action: 'SUBMIT', reference: 'SUB-1', note: 'our lawyer agrees' })
     await page.press('ASSESSMENT OF CUSTOMS')
     await page.fill('NUMBER OF THE PAPER', 'AS-1')
     server.answers['rpc.fn_stl_home'] = at({ internal: 'APPROVED', customs: 'ASSESSED', assessment_no: 'AS-1' })
@@ -210,19 +239,90 @@ describe('customs settlements', () => {
     expect(page.text()).toContain('Nothing was paid yet.')
   })
 
-  it('prepares what a yearly report found: duty that is due, or too much claimed back', async () => {
+  it('shows where a difference comes from and settles it without typing its amounts', async () => {
     await open('FOUND BY THE YEARLY REPORT')
-    const buttons = [...page.at.querySelectorAll('button')].filter(b => b.textContent === 'PREPARE')
-    expect(buttons).toHaveLength(2)
-    await page.press('PREPARE')
+    expect(page.text()).toContain('EX-1')
+    await page.press('OPEN')
+    expect(page.text()).toContain('MO-1')
+    expect(page.text()).toContain('100 → 120')
+    await page.press('PREPARE A SETTLEMENT')
+    expect(() => page.box('DUTY THAT IS DUE')).toThrow()
     await page.fill('NUMBER OF THIS SETTLEMENT', 'ST-3')
     await page.press('SAVE')
-    expect(sent('save')).toMatchObject({ report_id: 'r1', product: 'SHIRT', principal: '12000', vat_on_duty: '1680' })
-    await page.leave()
-    await open('FOUND BY THE YEARLY REPORT', { ...HOME, found: [HOME.found[1]] })
-    await page.press('PREPARE')
+    expect(sent('save')).toMatchObject({ report_id: 'r1', product: 'SHIRT', qty: '120' })
+    for (const typed of ['principal', 'vat_on_duty', 'other_duty']) expect(sent('save')).not.toHaveProperty(typed)
+  })
+
+  it('answers a difference without a payment; approving, refusing and taking back are told', async () => {
+    const found = (f: Partial<Found>) => ({ ...HOME, found: [{ ...FOUND, ...f }] })
+    await open('FOUND BY THE YEARLY REPORT')
+    await page.press('OPEN')
+    await page.press('ANSWER WITHOUT A PAYMENT')
+    await page.fill('QUANTITY', '20')
+    await page.fill('NUMBER OF THE PAPER', 'LTR-1')
+    await page.fill('REASON', 'accepted by letter')
+    server.answers['rpc.fn_stl_home'] = found({ state: 'IN_WORK', answers: [ANSWER] })
     await page.press('SAVE')
-    expect(sent('save')).toMatchObject({ product: 'BAG', other_duty: '12000' })
+    expect(server.last('rpc.fn_exp_answer_save', 'call')).toEqual({
+      p: { exposure_id: 'x1', kind: 'WAIVED', qty: '20', reference: 'LTR-1', reason: 'accepted by letter' },
+    })
+    server.answers['rpc.fn_exp_answer_step'] = NO
+    await page.press('APPROVE')
+    expect(page.text()).toContain('Not allowed')
+    server.answers['rpc.fn_exp_answer_step'] = null
+    await because('REFUSE', 'no letter')
+    expect(server.last('rpc.fn_exp_answer_step', 'call')).toEqual({
+      p_id: 'a1',
+      p_action: 'REFUSE',
+      p_note: 'no letter',
+    })
+    server.answers['rpc.fn_stl_home'] = found({
+      state: 'DONE',
+      left_qty: 0,
+      answers: [{ ...ANSWER, status: 'APPROVED' }],
+    })
+    await page.press('APPROVE')
+    expect(server.last('rpc.fn_exp_answer_step', 'call')).toMatchObject({ p_action: 'APPROVE' })
+    expect(page.button('PREPARE A SETTLEMENT')).toBeUndefined()
+    await because('TAKE BACK', 'the letter was withdrawn')
+    expect(server.last('rpc.fn_exp_answer_step', 'call')).toMatchObject({ p_action: 'TAKE_BACK' })
+    await page.press('CLOSE')
+    expect(page.text()).toContain('Nothing waits here.')
+    await page.press('Show settled and answered ones too')
+    expect(page.text()).toContain('Settled or answered')
+  })
+
+  it('a gap has no settlement, and a closed year takes no answer', async () => {
+    const gap = { ...FOUND, kind: 'NOT_EXPLAINED', line_id: null, declaration_no: null, orders: [], history: null }
+    await open('FOUND BY THE YEARLY REPORT', { ...HOME, found: [gap] })
+    await page.press('OPEN')
+    expect(page.button('PREPARE A SETTLEMENT')).toBeUndefined()
+    expect(page.button('ANSWER WITHOUT A PAYMENT')).toBeDefined()
+    expect(page.text()).toContain('No orders are kept for this report.')
+    await page.leave()
+    await open('FOUND BY THE YEARLY REPORT', { ...HOME, found: [{ ...FOUND, year_open: false }] })
+    await page.press('OPEN')
+    expect(page.button('ANSWER WITHOUT A PAYMENT')).toBeUndefined()
+  })
+
+  it('names the differences a settlement settles', async () => {
+    const differences = [
+      { exposure_no: 'EX-1', material: 'YARN', lot_no: 'L-1', site_code: 'F1', qty: 5, duty: 1, vat: 2 },
+    ]
+    await open(undefined, at({ from_report: true, report_id: 'r1', differences }))
+    await page.press('SHOW')
+    expect(page.text()).toContain('DIFFERENCES IT SETTLES')
+    await page.press('CHANGE')
+    expect(() => page.box('DUTY THAT IS DUE')).toThrow()
+  })
+
+  it('a new rule waits for another person', async () => {
+    const waits = { ...HOME, rules: [{ ...RULE, id: 3, own: true, status: 'PROPOSED' }] }
+    await open('RULES OF THE MONTHLY CHARGE', waits)
+    await because('REFUSE', 'wrong rate')
+    expect(server.last('rpc.fn_stl_rule_step', 'call')).toEqual({ p_id: 3, p_action: 'REFUSE', p_note: 'wrong rate' })
+    await page.press('APPROVE')
+    expect(server.last('rpc.fn_stl_rule_step', 'call')).toMatchObject({ p_id: 3, p_action: 'APPROVE' })
   })
 
   it('shows whose rule counts and what is not confirmed, and adds a rule', async () => {

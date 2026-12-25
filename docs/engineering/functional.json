@@ -2,7 +2,7 @@
   "_about": "Requirements of the owner's programme V6.0 for the twelve compliance modules (sections 80 to 83). FUNCTIONAL_SCORECARD.md, MODULE_SCORECARD.md and modules/*.md are made from this file by `npm run scorecard`. Never set a status without the evidence named beside it.",
   "programme": "v6",
   "measuredAt": "2026-12-25",
-  "commit": "release 27 (migration 20261225163000)",
+  "commit": "release 30 (migration 20261225213000)",
   "target": 100,
   "dimensions": [
     {
@@ -377,7 +377,7 @@
           "id": "F-9.2",
           "requirement": "The charge of 1.5 % is confirmed",
           "status": "partial",
-          "evidence": "Customs Law 207 of 2020, articles 1 and 33, in texts of law firms",
+          "evidence": "Customs Law 207 of 2020, articles 1, 15 and 33: the full Arabic text and a full translation agree",
           "acceptance": [],
           "outstanding": "Compare with the Official Gazette, also from which day it counts"
         }
@@ -461,7 +461,7 @@
           "id": "F-13.2",
           "requirement": "The books of an organization are connected",
           "status": "unverified",
-          "evidence": "The number of the entry in the books is typed; no accounting program is connected",
+          "evidence": "Finance reads in the entries of its accounting program as a file, and an adjustment counts as checked only when the same entry is there: 57_guarantees_finance_support.sql. No accounting program is connected",
           "acceptance": [],
           "outstanding": "The owner names the accounting program"
         }
@@ -890,7 +890,7 @@
           "dimension": "regulatory",
           "requirement": "The charge of 1.5 % a month has a source",
           "status": "partial",
-          "evidence": "Customs Law 207 of 2020, articles 1 and 33, in two texts of law firms",
+          "evidence": "Customs Law 207 of 2020, articles 1, 15 and 33: the full Arabic text and a full translation agree",
           "acceptance": [],
           "outstanding": "Compare with the Official Gazette, also from which day it counts"
         },

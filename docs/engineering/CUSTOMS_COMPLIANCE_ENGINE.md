@@ -198,6 +198,10 @@ and only with a legal source; the list starts empty. A claim that names a progra
 code, only exports of its days, and never brings the claims of the organization above the limit; what the authority refused is free again. Once a
 claim uses it, the rates and the limit stay: new rates are a new programme. A claim that is sent after the last day needs a reason.
 
+A programme also names its council, its markets and the share of the export money that has to be in the bank before a claim is sent. `cst.export_receipt`
+keeps the money received for each export (append only; a mistake is taken back by an opposite entry), and SEND is refused below that share. EXPORT MONEY &
+EXPECTED SUPPORT (`public.fn_edf_forecast`) shows what each programme would pay for exports not claimed yet, only from rates that are in the list.
+
 `cst.zone_licence` is the licence of an organization in a zone: approved activity, goods, customs office and days. Goods in a zone that no licence
 of today covers are named on the tab LICENCES. Nothing is refused, because the zone decides about it. Both last days stand in DEADLINES.
 

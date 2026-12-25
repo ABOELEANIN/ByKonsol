@@ -30,7 +30,10 @@ export function Approvals({ m }: { m: Loaded }) {
       {!rows.length ? (
         <Empty>No approval holds yet.</Empty>
       ) : (
-        <Table heads={['APPROVAL', 'MATERIAL', 'UNTIL', 'APPROVED', 'USED', 'ON ITS WAY', 'STILL FREE', '']}>
+        <Table
+          list="import-approvals"
+          heads={['APPROVAL', 'MATERIAL', 'UNTIL', 'APPROVED', 'USED', 'ON ITS WAY', 'STILL FREE', '']}
+        >
           {rows.map(({ n, l }) => (
             <tr key={l.id}>
               <Td style={{ ...nowrap, color: C.text }}>

@@ -105,7 +105,7 @@ export function Pairs({ sources, flash }: { sources: Source[]; flash: (msg: stri
         <div style={{ padding: '10px 14px' }}>
           <Hint>The list is the same for every organization. An answer in law needs its legal source.</Hint>
         </div>
-        <Table heads={['PAIR', 'ANSWER', 'REASON', 'LEGAL SOURCE', '']}>
+        <Table list="pairs" heads={['PAIR', 'ANSWER', 'REASON', 'LEGAL SOURCE', '']}>
           {pairs.map(p => (
             <tr key={p.id}>
               <Td style={{ color: C.text }}>

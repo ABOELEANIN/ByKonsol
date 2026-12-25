@@ -18,7 +18,7 @@ export function Facilities({ m, home }: { m: QizPage; home: Home }) {
       {home.facilities.length === 0 ? (
         <Empty>No factories yet.</Empty>
       ) : (
-        <Table heads={['FACTORY', 'ZONE', 'QUALIFICATION NUMBER', 'VALID', 'TODAY', '']}>
+        <Table list="qualified-factories" heads={['FACTORY', 'ZONE', 'QUALIFICATION NUMBER', 'VALID', 'TODAY', '']}>
           {home.facilities.map(f => (
             <tr key={f.id}>
               <Td style={{ color: C.text }}>

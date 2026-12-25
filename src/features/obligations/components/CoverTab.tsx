@@ -21,7 +21,10 @@ export function CoverTab({ m }: { m: Loaded }) {
       {!cover.length ? (
         <Empty>Nothing needs a guarantee now.</Empty>
       ) : (
-        <Table heads={['DECLARATION', 'REGIME', 'NEEDS COVER', 'COVERED', 'WITHOUT A GUARANTEE', 'CURRENCY', '']}>
+        <Table
+          list="guarantee-cover"
+          heads={['DECLARATION', 'REGIME', 'NEEDS COVER', 'COVERED', 'WITHOUT A GUARANTEE', 'CURRENCY', '']}
+        >
           {cover.map(c => (
             <tr key={c.declaration_id}>
               <Td style={{ ...nowrap, color: C.text }}>

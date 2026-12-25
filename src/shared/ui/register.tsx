@@ -1,6 +1,7 @@
 // The parts of a page that keeps a register: tabs, a card with a table, and a window that saves one record.
 import type { CSSProperties, ReactNode } from 'react'
 import { Btn, C, Drawer, mono, Panel, Th } from './kit'
+import { ListTable } from './table/ListTable'
 
 export const grid: CSSProperties = {
   display: 'grid',
@@ -25,7 +26,18 @@ export const Tick = ({ on, set, children }: { on: boolean; set: (on: boolean) =>
   </label>
 )
 
-export function Table({ heads, children }: { heads: string[]; children: ReactNode }) {
+type TableProps = { heads: string[]; list?: string; ownFile?: boolean; children: ReactNode }
+/**
+ * With `list`, the name of the list, people can search and order it, turn its pages, keep views of it and take it as a file.
+ * `ownFile`: the card has a DOWNLOAD of its own; then the file of the list is offered only where there is something to search.
+ */
+export function Table({ heads, list, ownFile, children }: TableProps) {
+  if (list)
+    return (
+      <ListTable heads={heads} list={list} ownFile={ownFile}>
+        {children}
+      </ListTable>
+    )
   return (
     <div style={{ overflowX: 'auto' }}>
       <table style={{ width: '100%', borderCollapse: 'collapse' }}>

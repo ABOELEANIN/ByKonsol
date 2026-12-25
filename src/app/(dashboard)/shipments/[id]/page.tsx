@@ -4,6 +4,7 @@ import { RunPanel, SharedShipmentCard, ShipmentEmails, ShipmentWhatsApp, type Sh
 import {
   colorOf,
   type ContractChoice,
+  FileCard,
   JourneyCard,
   type Papers,
   PapersCard,
@@ -12,6 +13,7 @@ import {
   PortDaysCard,
   SharedOnly,
   ShipmentFacts,
+  type ShipmentFile,
   ShipmentHeader,
   ToolLinks,
   type Journey,
@@ -21,6 +23,7 @@ import {
   contractChoices,
   getShared,
   shipmentDetail,
+  shipmentFile,
   shipmentJourney,
   shipmentPapers,
   shipmentPortDays,
@@ -30,13 +33,17 @@ import {
 } from '@/features/shipments/pages'
 import { getMe } from '@/infra/session/me'
 import type { SystemTool } from '@/lib/tools'
-import { found, needed, rowsOf } from '@/shared/lib/answers'
+import { found, needed, recordOf, rowsOf } from '@/shared/lib/answers'
 
 /** With somebody else on it, or here with the one who may add others. */
 const isShared = (s: Shared, isManager: boolean) => s.parties.length > 1 || (s.owner_id === s.my_company && isManager)
 
 const manages = (me: Awaited<ReturnType<typeof getMe>>) =>
   !!me && (me.portal_role === 'logistics_manager' || !!me.isPlatformAdmin)
+
+/** What keeps the file open: for managers only; without an answer the page has no such card */
+const fileFor = async (supabase: Awaited<ReturnType<typeof createClient>>, id: string, isManager: boolean) =>
+  isManager ? recordOf<ShipmentFile>((await shipmentFile(supabase, id)).data) : null
 
 export default async function ShipmentDetailPage(props: { params: Promise<{ id: string }> }) {
   const { id } = await props.params
@@ -56,16 +63,25 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
     return <SharedOnly id={id} shared={shared} isManager={isManager} />
   }
 
-  const [{ data: toolRows }, details, stepList, { data: journey }, { data: days }, { data: contracts }, paperList] =
-    await Promise.all([
-      systemTools(supabase),
-      shipmentDetail(supabase, id),
-      shipmentSteps(supabase, id),
-      shipmentJourney(supabase, id),
-      shipmentPortDays(supabase, id),
-      contractChoices(supabase),
-      shipmentPapers(supabase, id),
-    ])
+  const [
+    { data: toolRows },
+    details,
+    stepList,
+    { data: journey },
+    { data: days },
+    { data: contracts },
+    paperList,
+    file,
+  ] = await Promise.all([
+    systemTools(supabase),
+    shipmentDetail(supabase, id),
+    shipmentSteps(supabase, id),
+    shipmentJourney(supabase, id),
+    shipmentPortDays(supabase, id),
+    contractChoices(supabase),
+    shipmentPapers(supabase, id),
+    fileFor(supabase, id, isManager),
+  ])
   const [detail, steps] = [found(details), needed(stepList)]
   const tools = rowsOf<SystemTool>(toolRows)
   const { reference, module_code } = shipment
@@ -82,6 +98,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
       <JourneyCard shipmentId={id} journey={journey as Journey | null} />
       <PortDaysCard shipmentId={id} days={days as PortDays | null} contracts={rowsOf<ContractChoice>(contracts)} />
       <PapersCard papers={needed(paperList) as Papers | null} />
+      <FileCard shipmentId={id} file={file} />
       {detail?.tenant_id && <ShipmentEmails shipmentId={id} />}
       <PhaseList
         steps={steps}

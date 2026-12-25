@@ -191,7 +191,11 @@ export function PeriodSheet({ m, p }: { m: QizPage; p: Period }) {
         ) : entries.length === 0 ? (
           <Empty>Nothing entered yet.</Empty>
         ) : (
-          <Table heads={['DAY', 'WHAT', 'WHO AND INVOICE', 'VALUE', 'STATE', 'STILL MISSING', '']}>
+          <Table
+            list="period-entries"
+            ownFile
+            heads={['DAY', 'WHAT', 'WHO AND INVOICE', 'VALUE', 'STATE', 'STILL MISSING', '']}
+          >
             {entries.map(e => (
               <Row
                 key={e.id}

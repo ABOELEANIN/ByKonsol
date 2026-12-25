@@ -13,6 +13,7 @@ import { REPORT_TITLE, reportParts } from '../lib/report'
 import type { Report, ReportHead, Year } from '../lib/yearly'
 import { Lines } from './Lines'
 import { YearChoice } from './parts'
+import { StillOpen } from './StillOpen'
 import { Workflow } from './Workflow'
 
 type At = { m: Loaded; y: Year }
@@ -110,6 +111,7 @@ export function ReportTab({ m }: { m: Loaded }) {
   if (!y) return <Empty>No fiscal years yet.</Empty>
   return (
     <>
+      <StillOpen y={y} />
       <Card title="YEARLY REPORT TO CUSTOMS" right={<Prepare m={m} y={y} />}>
         <YearChoice m={m} />
         <div style={{ padding: '0 16px 12px' }}>

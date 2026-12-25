@@ -11,9 +11,19 @@ const over = (l: Line) => (l.excess ?? 0) > 0
 export function Lines({ lines }: { lines: Line[] }) {
   return (
     <Table
+      list="yearly-report"
       heads={[
         ...['PRODUCT', 'MATERIAL', 'LOT', 'DECLARATION', 'REGIME', 'UNIT', 'PRODUCED', 'OWN STANDARD', 'SUBMITTED'],
-        ...['ACCEPTED', 'REALLY USED', 'TOO MUCH', 'DUTY', 'CURRENCY', 'WHAT IT MEANS', 'TO CHECK'],
+        ...[
+          'ACCEPTED',
+          'REALLY USED',
+          'TOO MUCH',
+          'LESS THAN ACCEPTED',
+          'DUTY',
+          'CURRENCY',
+          'WHAT IT MEANS',
+          'TO CHECK',
+        ],
       ]}
     >
       {lines.map((l, i) => (
@@ -38,6 +48,7 @@ export function Lines({ lines }: { lines: Line[] }) {
           <Num n={l.accepted} />
           <Num n={l.actual} />
           <Num n={l.excess} bad={over(l)} />
+          <Num n={l.favourable} />
           <Money n={l.duty} />
           <Td>
             <Value>{l.currency ?? ''}</Value>

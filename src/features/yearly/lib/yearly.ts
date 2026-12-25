@@ -49,6 +49,8 @@ export type Year = {
   events: YearEvent[]
   reports: ReportHead[]
   settlements: { all: number; open: number; authorised: number; assessed: number; adjusted: number; informed: number }
+  /** What still stands between the year and its closing, counted in the books */
+  still_open: { code: string; n: number; what: S }[]
 }
 export type Home = { organization: string; people: { id: string; name: S }[]; years: Year[] }
 
@@ -89,6 +91,8 @@ export type Line = {
   actual: N
   /** Too much against the accepted figures; empty where there are none */
   excess: N
+  /** Less than accepted: it is shown and never taken off another import line */
+  favourable: N
   duty: N
   vat: N
   currency: S
@@ -150,11 +154,24 @@ export const EVENTS: Opt[] = [
   { value: 'YEAR_CLOSED', label: 'Year closed' },
   { value: 'YEAR_REOPENED', label: 'Year reopened' },
 ]
+export const BLOCKERS: Opt[] = [
+  { value: 'PERIODS', label: 'Periods that are not closed' },
+  { value: 'NO_REPORT', label: 'The yearly report is not prepared' },
+  { value: 'REPORT_OLD', label: 'Something was written down after the report: prepare a new version' },
+  { value: 'STEPS', label: 'Steps of the report that are not done' },
+  { value: 'SETTLEMENTS', label: 'Settlements that customs has not closed or that are not paid' },
+  { value: 'DIFFERENCES', label: 'Differences without an answer' },
+  { value: 'GAPS', label: 'Something is missing in the numbers' },
+  { value: 'GUARANTEES', label: 'Guarantees that were not adjusted' },
+  { value: 'CUSTODY', label: 'Custody periods that were not counted and closed' },
+  { value: 'COSTS', label: 'Settlements that Finance has not booked in the landed cost' },
+]
 export const FLAGS: Opt[] = [
   { value: 'NO_ACCEPTANCE', label: 'No accepted figures on that day' },
   { value: 'NOT_IN_ACCEPTANCE', label: 'This material is not in the accepted figures' },
   { value: 'OVER_ACCEPTED', label: 'More than accepted' },
   { value: 'NOT_EXPLAINED', label: 'Something is not explained' },
+  { value: 'NO_LOT', label: 'No lot is written down' },
   { value: 'NO_DECLARATION', label: 'No import declaration' },
   { value: 'NO_DUTY', label: 'The duty is not known' },
 ]

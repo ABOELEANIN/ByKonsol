@@ -4,7 +4,7 @@
 
 Duty that was paid on materials is claimed back after the products are exported.
 
-**10.0 of 10.** Measured 2026-12-25 on release 27 (migration 20261225163000). Self-assessed: this is not a certification. Pass gives all points, partial gives half, failed and unverified give none.
+**10.0 of 10.** Measured 2026-12-25 on release 30 (migration 20261225213000). Self-assessed: this is not a certification. Pass gives all points, partial gives half, failed and unverified give none.
 
 - Tables: `cst.declaration_tax`, `cst.claim`, `cst.claim_line`, `cst.claim_event`, `goods_services.export_consumption_alloc`, `goods_services.entitlement_scheme`, `cst.regime_pair`, `cst.return_export`
 - Code: `src/features/claims/`, `src/features/customs/components/custody/`, `supabase/migrations/20261223233000_guarantees_and_claims.sql`, `supabase/migrations/20261224143000_goods_returned_abroad.sql`

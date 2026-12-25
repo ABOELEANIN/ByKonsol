@@ -12,7 +12,7 @@ export function Lots({ home }: { home: Home }) {
       {home.lots.length === 0 ? (
         <Empty>No received goods yet.</Empty>
       ) : (
-        <Table heads={['CODE', 'LOT', 'QUANTITY', 'ORIGIN', 'PROOF']}>
+        <Table list="lots-of-origin" heads={['CODE', 'LOT', 'QUANTITY', 'ORIGIN', 'PROOF']}>
           {home.lots.map(l => (
             <tr key={`${l.item_code}|${l.lot_no}`}>
               <Td style={{ color: C.text }}>

@@ -5,6 +5,7 @@ import { todayIso } from '@/shared/lib/format'
 import { Badge, Btn, C, Empty, Field, Input, inputStyle, Select, Td } from '@/shared/ui/kit'
 import type { Claims } from '../hooks/useClaims'
 import {
+  COMPONENTS,
   GUARANTEE_KINDS,
   guaranteeForm,
   newGuarantee,
@@ -12,18 +13,23 @@ import {
   money,
   MOVES,
   SCHEMES,
+  withCover,
   type Guarantee,
   type GuaranteeForm,
   type Move,
   type Payment,
 } from '../lib/claims'
 import { guaranteesFile } from '../lib/files'
-import { Card, grid, Hint, nowrap, num, Table, Value, Word } from '@/shared/ui/register'
+import { PAPER_KINDS } from '@/features/industrial/parts'
+import { PaperList } from '@/shared/ui/PaperList'
+import { Card, grid, Hint, nowrap, num, Table, Tick, Value, Word } from '@/shared/ui/register'
 import { FormWindow } from './parts'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
 
 const MOVE_NAMES = [...MOVES, { value: 'REVERSAL', label: 'Reversed' }]
+
+const canGoBack = (g: Guarantee, x: Move) => !g.ended_on && !x.reversed && ['USE', 'RELEASE', 'CLAIM'].includes(x.kind)
 
 function Moves({ g, m }: { g: Guarantee; m: Claims }) {
   return (
@@ -34,7 +40,14 @@ function Moves({ g, m }: { g: Guarantee; m: Claims }) {
             <Value>{x.moved_on}</Value>
           </Td>
           <Td>
-            <Word>{labelIn(MOVE_NAMES, x.kind)}</Word> {x.reversed && <Badge>REVERSED</Badge>}
+            <Word>{labelIn(MOVE_NAMES, x.kind)}</Word>
+            {x.component && (
+              <>
+                {' · '}
+                <Word>{labelIn(COMPONENTS, x.component)}</Word>
+              </>
+            )}{' '}
+            {x.reversed && <Badge>REVERSED</Badge>}
           </Td>
           <Td style={num}>
             <Value>{x.new_expiry || money(x.amount)}</Value>
@@ -43,22 +56,41 @@ function Moves({ g, m }: { g: Guarantee; m: Claims }) {
             <Value>{x.declaration_no || '—'}</Value>
           </Td>
           <Td>
-            <Value>{[x.reference, x.note].filter(Boolean).join(' · ') || '—'}</Value>
+            <Value>{[x.other, x.reference, x.note].filter(Boolean).join(' · ') || '—'}</Value>
           </Td>
-          <Td>
-            {(x.kind === 'USE' || x.kind === 'RELEASE') && !x.reversed && (
-              <ReasonButton busy={m.busy} run={note => m.reverseMove(x.id, g.id, note)} />
-            )}
-          </Td>
+          <Td>{canGoBack(g, x) && <ReasonButton busy={m.busy} run={note => m.reverseMove(x.id, g.id, note)} />}</Td>
         </tr>
       ))}
     </Table>
   )
 }
 
+/** Whether it still counts, and if not, why */
+function EndBadge({ g }: { g: Guarantee }) {
+  if (g.ended_how === 'CANCELLED') return <Badge>Given back</Badge>
+  if (g.replaced_with)
+    return (
+      <>
+        <Badge>Replaced</Badge> <Value>{g.replaced_with}</Value>
+      </>
+    )
+  return g.last_day && g.last_day < todayIso() ? <Badge color={C.red}>Expired</Badge> : null
+}
+
+/** What the guarantee stands for; nothing ticked is everything */
+const Covers = ({ covers, set }: { covers: string; set: (covers: string) => void }) => (
+  <Field label="WHAT IT COVERS">
+    {COMPONENTS.map(c => (
+      <Tick key={c.value} on={covers.split(',').includes(c.value)} set={on => set(withCover(covers, c.value, on))}>
+        {c.label}
+      </Tick>
+    ))}
+    <Hint>Nothing ticked means everything.</Hint>
+  </Field>
+)
+
 function Row({ g, m }: { g: Guarantee; m: Claims }) {
   const [open, setOpen] = useState(false)
-  const over = !!g.last_day && g.last_day < todayIso()
   return (
     <>
       <tr>
@@ -86,28 +118,37 @@ function Row({ g, m }: { g: Guarantee; m: Claims }) {
           <Value>{money(g.amount - g.used)}</Value>
         </Td>
         <Td style={nowrap}>
-          <Value>{g.last_day || '—'}</Value> {over && <Badge color={C.red}>Expired</Badge>}
+          <Value>{g.last_day || '—'}</Value> <EndBadge g={g} />
         </Td>
         <Td>
           <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
-            <Btn small onClick={() => m.move.open(g)}>
-              USE OR RELEASE
-            </Btn>
-            <Btn small variant="ghost" onClick={() => m.guarantee.open(guaranteeForm(g))}>
-              EDIT
-            </Btn>
-            {g.moves.length > 0 && (
-              <Btn small variant="ghost" onClick={() => setOpen(!open)}>
-                HISTORY
-              </Btn>
+            {!g.ended_on && (
+              <>
+                <Btn small onClick={() => m.move.open(g)}>
+                  USE OR RELEASE
+                </Btn>
+                <Btn small variant="ghost" onClick={() => m.guarantee.open(guaranteeForm(g))}>
+                  EDIT
+                </Btn>
+              </>
             )}
+            <Btn small variant="ghost" onClick={() => setOpen(!open)}>
+              HISTORY
+            </Btn>
           </div>
         </Td>
       </tr>
       {open && (
         <tr>
           <td colSpan={6} style={{ background: C.bg, padding: '4px 14px 12px' }}>
-            <Moves g={g} m={m} />
+            {g.moves.length > 0 && <Moves g={g} m={m} />}
+            <PaperList
+              papers={g.papers}
+              kinds={PAPER_KINDS}
+              work={m.papers('GUARANTEE', g.id)}
+              label="Paper of this guarantee"
+              empty="No papers yet."
+            />
           </td>
         </tr>
       )}
@@ -136,7 +177,7 @@ export function Guarantees({ m, list }: { m: Claims; list: Guarantee[] }) {
       {list.length === 0 ? (
         <Empty>No guarantees yet.</Empty>
       ) : (
-        <Table heads={['GUARANTEE', 'AMOUNT', 'IN USE', 'FREE', 'LAST DAY', '']}>
+        <Table list="guarantees" ownFile heads={['GUARANTEE', 'AMOUNT', 'IN USE', 'FREE', 'LAST DAY', '']}>
           {list.map(g => (
             <Row key={g.id} g={g} m={m} />
           ))}
@@ -192,6 +233,7 @@ export function GuaranteeWindow({ m }: { m: Claims }) {
           <Input type="number" min={0} step="any" value={g.charges} onChange={e => set({ charges: e.target.value })} />
         </Field>
       </div>
+      <Covers covers={g.covers} set={covers => set({ covers })} />
       <Field label="NOTE">
         <Input value={g.note} maxLength={2000} onChange={e => set({ note: e.target.value })} />
       </Field>
@@ -199,16 +241,89 @@ export function GuaranteeWindow({ m }: { m: Claims }) {
   )
 }
 
-/** One use, release or new last day. It is mounted for one guarantee, so its boxes start empty each time. */
-function MoveForm({ m, g }: { m: Claims; g: Guarantee }) {
-  const [f, setF] = useState({ kind: 'USE', amount: '', declaration_id: '', new_expiry: '', reference: '', note: '' })
-  const [day, setDay] = useState(todayIso())
-  const set = (part: Partial<typeof f>) => setF({ ...f, ...part })
-  const extend = f.kind === 'EXTEND'
+type Step = Record<
+  'kind' | 'amount' | 'component' | 'declaration_id' | 'new_expiry' | 'other_id' | 'reference' | 'note',
+  string
+>
+type Boxes = { m: Claims; g: Guarantee; f: Step; set: (part: Partial<Step>) => void }
+
+const AmountBox = ({ f, set, label = 'AMOUNT' }: Boxes & { label?: string }) => (
+  <Field label={label} required>
+    <Input type="number" min={0} step="any" value={f.amount} onChange={e => set({ amount: e.target.value })} />
+  </Field>
+)
+
+/** A use, a release or a claim of customs: an amount, what it stands for and the declaration */
+function Secured(p: Boxes) {
+  const { m, g, f, set } = p
   const declarations = (m.lines.PAY || []).map((d: Payment) => ({
     value: d.declaration_id,
     label: `${d.declaration_no || '—'} · ${d.regime}`,
   }))
+  return (
+    <>
+      <AmountBox {...p} />
+      <Field label="THE AMOUNT STANDS FOR" required={!!g.covers}>
+        <Select
+          value={f.component}
+          onChange={component => set({ component })}
+          options={COMPONENTS.filter(c => !g.covers || g.covers.includes(c.value))}
+          placeholder={g.covers ? 'Choose' : 'Not divided'}
+        />
+      </Field>
+      <Field label="IMPORT DECLARATION">
+        <Select
+          value={f.declaration_id}
+          onChange={declaration_id => set({ declaration_id })}
+          options={declarations}
+          placeholder="None"
+        />
+      </Field>
+    </>
+  )
+}
+
+const NewLastDay = ({ f, set }: Boxes) => (
+  <Field label="NEW LAST DAY" required>
+    <Input type="date" value={f.new_expiry} onChange={e => set({ new_expiry: e.target.value })} />
+  </Field>
+)
+
+/** The guarantee that takes over what this one secures */
+const TakesOver = ({ m, g, f, set }: Boxes) => (
+  <Field label="THE NEW GUARANTEE" required>
+    <Select
+      value={f.other_id}
+      onChange={other_id => set({ other_id })}
+      placeholder="Choose"
+      options={(m.home?.guarantees ?? [])
+        .filter(x => x.id !== g.id && !x.ended_on && x.currency === g.currency)
+        .map(x => ({ value: x.id, label: `${x.guarantee_no} · ${money(x.amount - x.used)} ${x.currency}` }))}
+    />
+  </Field>
+)
+
+const NewAmount = (p: Boxes) => <AmountBox {...p} label="NEW AMOUNT" />
+const BOXES: Record<string, (p: Boxes) => React.ReactNode> = {
+  ...{ USE: Secured, RELEASE: Secured, CLAIM: Secured, EXTEND: NewLastDay, AMEND: NewAmount, REPLACE: TakesOver },
+}
+const HINTS: Record<string, string> = {
+  CLAIM:
+    'The amount leaves the guarantee. It pays nothing here: enter the payment with the duty or the settlement it is for.',
+  REPLACE: 'Everything this guarantee still secures moves to the new one, amount by amount.',
+  CANCEL: 'Only a guarantee that secures nothing any more can be given back.',
+}
+const EMPTY: Step = {
+  ...{ kind: 'USE', amount: '', component: '', declaration_id: '', new_expiry: '', other_id: '' },
+  ...{ reference: '', note: '' },
+}
+
+/** One step of a guarantee. It is mounted for one guarantee, so its boxes start empty each time. */
+function MoveForm({ m, g }: { m: Claims; g: Guarantee }) {
+  const [f, setF] = useState(EMPTY)
+  const [day, setDay] = useState(todayIso())
+  const set = (part: Partial<Step>) => setF({ ...f, ...part })
+  const More = BOXES[f.kind]
   return (
     <FormWindow
       title={g.guarantee_no}
@@ -216,37 +331,16 @@ function MoveForm({ m, g }: { m: Claims; g: Guarantee }) {
       close={m.move.close}
       save={() => m.saveMove({ ...f, guarantee_id: g.id, moved_on: day })}
     >
-      <Hint>Duty stays guaranteed until customs releases it. An export alone does not free the guarantee.</Hint>
+      <Hint>
+        {HINTS[f.kind] ??
+          'Duty stays guaranteed until customs releases it. An export alone does not free the guarantee.'}
+      </Hint>
       {!m.lines.PAY && <NoAnswer why={m.linesWhy} again={() => m.loadLines('PAY')} />}
       <div style={grid}>
         <Field label="WHAT">
           <Select value={f.kind} onChange={kind => set({ kind })} options={MOVES} />
         </Field>
-        {extend ? (
-          <Field label="NEW LAST DAY" required>
-            <Input type="date" value={f.new_expiry} onChange={e => set({ new_expiry: e.target.value })} />
-          </Field>
-        ) : (
-          <>
-            <Field label="AMOUNT" required>
-              <Input
-                type="number"
-                min={0}
-                step="any"
-                value={f.amount}
-                onChange={e => set({ amount: e.target.value })}
-              />
-            </Field>
-            <Field label="IMPORT DECLARATION">
-              <Select
-                value={f.declaration_id}
-                onChange={declaration_id => set({ declaration_id })}
-                options={declarations}
-                placeholder="None"
-              />
-            </Field>
-          </>
-        )}
+        {More && <More m={m} g={g} f={f} set={set} />}
         <Field label="DAY">
           <Input type="date" value={day} onChange={e => setDay(e.target.value)} />
         </Field>

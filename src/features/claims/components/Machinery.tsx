@@ -338,6 +338,8 @@ export function Machinery({ flash }: { flash: (msg: string, ok?: boolean) => voi
         <Empty>No machinery yet.</Empty>
       ) : (
         <Table
+          list="machinery"
+          ownFile
           heads={[
             ...['MACHINE', 'IMPORT', 'STATUS', 'DUTY', 'MONTHS', 'SHARE OF THE DUTY'],
             ...['CHARGE', 'PAID', 'STILL OPEN', ''],

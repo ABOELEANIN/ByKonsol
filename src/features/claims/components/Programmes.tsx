@@ -1,16 +1,38 @@
 import CurrencySelect from '@/shared/ui/CurrencySelect'
 import { Badge, Btn, C, Empty, Field, Input, inputStyle, Select, Td, TextArea } from '@/shared/ui/kit'
-import { Card, grid, Hint, nowrap, num, Table, Tick, Value } from '@/shared/ui/register'
+import { Card, grid, Hint, nowrap, num, Table, Tick, Value, Word } from '@/shared/ui/register'
 import type { Claims } from '../hooks/useClaims'
 import { money, type Home } from '../lib/claims'
 import { programmeForm, withRate, type Programme, type ProgrammeForm, type RateForm } from '../lib/programmes'
 import { FormWindow } from './parts'
+
+/** The countries and the money from abroad that a programme asks for */
+const Asks = ({ g }: { g: Programme }) => (
+  <>
+    {g.markets && (
+      <div style={{ fontSize: 12 }}>
+        <Word>Only exports to</Word>: <Value>{g.markets.join(', ')}</Value>
+      </div>
+    )}
+    {g.collected_pct !== null && (
+      <div style={{ fontSize: 12 }}>
+        <Word>Money from abroad before a claim is sent</Word>: <Value>{g.collected_pct} %</Value>
+      </div>
+    )}
+  </>
+)
 
 function Row({ g, edit }: { g: Programme; edit?: () => void }) {
   return (
     <tr>
       <Td style={{ color: C.text }}>
         <Value>{g.name}</Value>
+        {g.council && (
+          <div style={{ color: C.faint, fontSize: 12 }}>
+            <Value>{g.council}</Value>
+          </div>
+        )}
+        <Asks g={g} />
         {g.without_zones && <Hint>Without exports from a zone</Hint>}
         {g.conditions && (
           <div style={{ color: C.faint, fontSize: 12, whiteSpace: 'pre-line' }}>
@@ -80,7 +102,10 @@ export function Programmes({ m, home }: { m: Claims; home: Home }) {
       {home.programmes.length === 0 ? (
         <Empty>No support programmes yet. A portal admin enters them from the papers of the authority.</Empty>
       ) : (
-        <Table heads={['SUPPORT PROGRAMME', 'RATES', 'EXPORTS RELEASED', 'APPLY BY', 'LIMIT', 'LEGAL SOURCE', '']}>
+        <Table
+          list="support-programmes"
+          heads={['SUPPORT PROGRAMME', 'RATES', 'EXPORTS RELEASED', 'APPLY BY', 'LIMIT', 'LEGAL SOURCE', '']}
+        >
           {home.programmes.map(g => (
             <Row key={g.id} g={g} edit={home.is_admin ? () => m.programme.open(programmeForm(g)) : undefined} />
           ))}
@@ -165,6 +190,27 @@ export function ProgrammeWindow({ m, home }: { m: Claims; home: Home }) {
         </Field>
         <Field label="CURRENCY">
           <CurrencySelect style={inputStyle} value={f.currency} onChange={currency => set({ currency })} />
+        </Field>
+        <Field label="EXPORT COUNCIL">
+          <Input value={f.council} maxLength={200} onChange={e => set({ council: e.target.value })} />
+        </Field>
+        <Field label="ONLY EXPORTS TO">
+          <Input
+            value={f.markets}
+            maxLength={400}
+            placeholder="Country codes, for example KE, ZA"
+            onChange={e => set({ markets: e.target.value })}
+          />
+        </Field>
+        <Field label="MONEY FROM ABROAD, % OF THE VALUE">
+          <Input
+            type="number"
+            min={0}
+            max={100}
+            step="any"
+            value={f.collected_pct}
+            onChange={e => set({ collected_pct: e.target.value })}
+          />
         </Field>
       </div>
       <Tick on={f.without_zones} set={without_zones => set({ without_zones })}>

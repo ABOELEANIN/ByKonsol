@@ -30,7 +30,10 @@ function Years({ m }: { m: Loaded }) {
       {!years.length ? (
         <Empty>No fiscal years yet.</Empty>
       ) : (
-        <Table heads={['YEAR', 'FIRST DAY', 'LAST DAY', 'BOOKS CLOSE BY', 'RESPONSIBLE PERSON', 'NOTE', 'STATUS', '']}>
+        <Table
+          list="fiscal-years"
+          heads={['YEAR', 'FIRST DAY', 'LAST DAY', 'BOOKS CLOSE BY', 'RESPONSIBLE PERSON', 'NOTE', 'STATUS', '']}
+        >
           {years.map(y => (
             <tr key={y.id}>
               <Td style={{ color: C.text }}>

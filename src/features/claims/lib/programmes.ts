@@ -11,6 +11,11 @@ export type Programme = {
   currency: string | null
   without_zones: boolean
   conditions: string | null
+  council: string | null
+  /** Country codes the exports have to go to; empty: any country */
+  markets: string[] | null
+  /** Share of the export value that has to come in from abroad before a claim is sent */
+  collected_pct: number | null
   regulation: string
   article: string | null
   verified_on: string | null
@@ -21,7 +26,18 @@ export type ProgrammeForm = {
   without_zones: boolean
   rates: RateForm[]
 } & Record<
-  'id' | 'name' | 'source_id' | 'exports_from' | 'exports_to' | 'apply_by' | 'ceiling' | 'currency' | 'conditions',
+  | 'id'
+  | 'name'
+  | 'source_id'
+  | 'exports_from'
+  | 'exports_to'
+  | 'apply_by'
+  | 'ceiling'
+  | 'currency'
+  | 'conditions'
+  | 'council'
+  | 'markets'
+  | 'collected_pct',
   string
 >
 
@@ -31,6 +47,7 @@ export const programmeForm = (g: Partial<Programme> = {}): ProgrammeForm => ({
   ...{ id: text(g.id), name: text(g.name), source_id: text(g.source_id), conditions: text(g.conditions) },
   ...{ exports_from: text(g.exports_from), exports_to: text(g.exports_to), apply_by: text(g.apply_by) },
   ...{ ceiling: text(g.ceiling), currency: g.currency || 'EGP', without_zones: !!g.without_zones },
+  ...{ council: text(g.council), markets: (g.markets ?? []).join(', '), collected_pct: text(g.collected_pct) },
   rates: g.rates
     ? g.rates.map((r, i) => ({
         ...{ id: i + 1, sector: r.sector },

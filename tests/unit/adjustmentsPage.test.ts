@@ -2,19 +2,22 @@
 // LANDED COST ADJUSTMENTS as a person uses it: the cost before and after, where the change belongs, Finance, reports.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fakeDb } from './support/fakeDb'
+import { act } from 'react'
 import { partOf } from './support/part'
 
-const { client, saved, printed } = vi.hoisted(() => ({
+const { client, saved, listed, printed } = vi.hoisted(() => ({
   client: { db: {} as object },
   saved: vi.fn(),
+  listed: vi.fn(),
   printed: vi.fn(),
 }))
 vi.mock('@/infra/supabase/client', () => ({ createClient: () => client.db }))
-vi.mock('@/shared/lib/download', () => ({ saveBlob: saved }))
+vi.mock('@/shared/lib/download', () => ({ saveBlob: saved, downloadCsv: listed }))
 vi.mock('@/features/documents/lib/printReport', async real => ({ ...(await real<object>()), printReport: printed }))
 import { AdjustmentsClient } from '@/features/adjustments'
 import type { Adjustment, Home, Lot, Waiting } from '@/features/adjustments/lib/adjustments'
 import { reportParts, summary } from '@/features/adjustments/lib/report'
+import { entriesOf, fits, toBook } from '@/features/adjustments/lib/books'
 import { beforeAfter, grouped, placed, totals, wholeOf } from '@/features/adjustments/lib/sums'
 
 let server: ReturnType<typeof fakeDb>
@@ -69,6 +72,11 @@ const A: Adjustment = {
   ],
   lots: [LOT],
   events: [{ id: 1, action: 'PREPARED', happened_on: '2026-12-20', reference: 'R-1', note: 'first', by: 'Mona' }],
+  notices: [
+    { nr: 2, kind: 'REMINDER', sent_on: '2026-12-22', error: 'Nobody can be told', people: null },
+    { nr: 1, kind: 'FIRST', sent_on: '2026-12-20', error: null, people: 'Sara' },
+  ],
+  ...{ books_total: 120520, books: null },
   papers: [],
 }
 const W: Waiting = {
@@ -78,10 +86,11 @@ const W: Waiting = {
     ...{ DUTY_PRINCIPAL_DUE: 700, ADDITIONAL_CUSTOMS_CHARGE: 10, VAT_ON_ADDITIONAL_CUSTOMS_CHARGE: null },
     ...{ OTHER_DUTY_ADJUSTMENT: 0, OTHER_VAT_ADJUSTMENT: 0 },
   },
-  prepared: false,
+  ...{ prepared: false, job: null },
 }
 const HOME: Home = {
   ...{ organization: 'o1', currency: 'EGP', people: [{ id: 'u2', name: 'Sara' }], adjustments: [A], waiting: [W] },
+  books: [],
   lines: [
     {
       ...{ line_id: 'l1', declaration_no: 'ICD-1', line_no: 1, description: 'Cotton yarn', regime: 'TEMP_ADMISSION' },
@@ -236,7 +245,7 @@ describe('landed cost adjustments', () => {
     await step('TREATMENT APPROVED BY FINANCE', 'TREATED')
     await step('WRITTEN IN THE BOOKS', 'POSTED', 'JV-1')
     expect(p.button('FINANCE DISAGREES')).toBeUndefined()
-    await step('CHECKED AGAINST THE BOOKS', 'RECONCILED', 'JV-1')
+    await step('CHECKED AGAINST THE BOOKS', 'RECONCILED')
     await step('CLOSE', 'CLOSED')
     await because('REVERSE', 'customs took it back')
     expect(server.last('rpc.fn_lca_reverse', 'call')).toMatchObject({ p_note: 'customs took it back' })
@@ -281,6 +290,14 @@ describe('the report for Finance', () => {
     expect(row(parts, 'Where the change belongs', 'Total')?.[1]).toBe(120520)
     expect(row(parts, 'The landed cost before and after', 'Total')?.slice(6, 9)).toEqual([1000000, 100000, 1100000])
   })
+  it('says why the app could not prepare a change, and tries again', async () => {
+    const job = { status: 'FAILED', error: 'Finance has not chosen the treatment', tries: 2, day: '2026-12-25' }
+    const p = await open('SETTLEMENTS NOT IN THE COST YET', { ...HOME, waiting: [{ ...W, job }] })
+    expect(p.text()).toContain('Finance has not chosen the treatment')
+    await p.press('TRY AGAIN')
+    expect(server.last('rpc.fn_lca_retry', 'call')).toEqual({ p_settlement: 's2' })
+  })
+
   it('says less when there is no settlement, never something invented', () => {
     const parts = reportParts({ ...A, settlement: null, parts: [{ ...A.parts[0], accounting: null }] as never })
     expect(row(parts, 'The settlement', 'Assessment')).toBeUndefined()
@@ -289,5 +306,91 @@ describe('the report for Finance', () => {
     expect(row(noUse, 'The settlement', 'Too much')).toBeUndefined()
     const all = summary([{ ...A, declaration_no: null, year: null, organization: null }, A])
     for (const p of all) for (const r of p.rows) expect(r).toHaveLength(p.heads.length)
+  })
+})
+
+describe('the books', () => {
+  const HEAD = ['Entry', 'DAY', 'Account', 'DEBIT', 'CREDIT', 'CURRENCY']
+  it('reads the file of the accounting program and names a missing heading', () => {
+    const file = [['Journal'], HEAD, ['J-1', '05/01/2026', '1300', '1,250.50', '', 'EGP'], ['', '', '', '', '', '']]
+    expect(entriesOf(file)).toEqual({
+      missing: '',
+      rows: [
+        {
+          entry_no: 'J-1',
+          day: '2026-01-05',
+          account: '1300',
+          debit: '1250.50',
+          credit: '',
+          currency: 'EGP',
+          text: '',
+        },
+      ],
+    })
+    expect(entriesOf([['ENTRY', 'DAY']]).missing).toBe('ACCOUNT, DEBIT, CREDIT, CURRENCY')
+    expect(entriesOf([]).missing).toContain('ENTRY')
+    // what is no amount goes on as it is: the answer then names its row
+    expect(entriesOf([HEAD, ['J', 'soon', '1', '1,2', '', 'EGP']]).rows[0]).toMatchObject({ day: 'soon', debit: '1,2' })
+  })
+  it('gives Finance what is approved and not in the books yet, money back on the other side', () => {
+    const back = { ...A.parts[0], amount: -40 }
+    const noted = { ...A.parts[1], accounting: 'MEMO' as const }
+    expect(toBook([A, { ...A, status: 'POSTED' }])).toEqual([])
+    expect(toBook([{ ...A, status: 'TREATED', parts: [back, noted, A.parts[2]] }])).toMatchObject([
+      { ADJUSTMENT: 'LC-1', ACCOUNT: '1310', DEBIT: 0, CREDIT: 40 },
+      { ACCOUNT: '', DEBIT: 2520, CREDIT: 0 },
+    ])
+  })
+  it('an entry fits only with the same amount and currency', () => {
+    const books = { entry_no: 'J-1', booked_on: '2026-12-21', currency: 'EGP', total: 120520 }
+    expect(fits({ ...A, books })).toBe(true)
+    expect(fits({ ...A, books: { ...books, total: 120519 } })).toBe(false)
+    expect(fits({ ...A, books: { ...books, currency: 'USD' } })).toBe(false)
+    expect(fits(A)).toBe(false)
+  })
+  const choose = async (file: File) => {
+    const box = see().at.querySelector<HTMLInputElement>('[aria-label="File of the accounting program"]')
+    if (!box) throw new Error('No file box')
+    Object.defineProperty(box, 'files', { value: [file], configurable: true })
+    await act(async () => void box.dispatchEvent(new Event('change', { bubbles: true })))
+    await act(async () => void (await new Promise(done => setTimeout(done, 20))))
+  }
+  it('reads a file in, and says what is wrong with one', async () => {
+    const p = await open('BOOKS', at({ status: 'TREATED' }))
+    expect(p.text()).toContain('No entries were read in yet.')
+    await p.press('DOWNLOAD FOR THE ACCOUNTING PROGRAM')
+    expect(listed.mock.lastCall?.[1]).toHaveLength(3)
+    await choose(new File(['ENTRY,DAY\nJ-1,2026-01-05'], 'wrong.csv'))
+    expect(p.text()).toContain('The file needs the headings')
+    await choose(new File(['x'], 'broken.xlsx'))
+    await vi.waitFor(() => expect(p.text()).toContain('This file cannot be read'), 5000)
+    const text = 'ENTRY,DAY,ACCOUNT,DEBIT,CREDIT,CURRENCY\nJ-1,2026-01-05,1300,5,,EGP\nJ-1,2026-01-05,2100,,5,EGP'
+    server.answers['rpc.fn_books_import'] = { entries: 1, known: 0 }
+    await choose(new File([text], 'books.csv'))
+    expect(server.last('rpc.fn_books_import', 'call')).toMatchObject({
+      p: { file_name: 'books.csv', rows: [{ entry_no: 'J-1', debit: '5' }, { credit: '5' }] },
+    })
+    expect(p.text()).toContain('The entries were read in')
+  })
+  it('shows the entries, the messages to Finance and that a typed number proves nothing', async () => {
+    const books = [
+      {
+        ...{ entry_no: 'J-7', booked_on: '2026-12-21', currency: 'EGP', total: 60, file: 'b.csv', by: 'Sara' },
+        ...{
+          read_on: '2026-12-22',
+          adjustment_no: null,
+          lines: [{ account: '1300', debit: 60, credit: 0, text: 'x' }],
+        },
+      },
+    ]
+    const p = await open('BOOKS', { ...at({ status: 'POSTED' }), books })
+    expect(p.text()).toContain('No adjustment names it')
+    await p.press('ADJUSTMENTS')
+    await p.press('SHOW')
+    expect(p.text()).toContain('Nobody can be told')
+    expect(p.text()).toContain('First message')
+    expect(p.text()).toContain('The number of the entry was typed.')
+    await p.press('CHECKED AGAINST THE BOOKS')
+    expect(() => p.box('NUMBER OF')).toThrow()
   })
 })

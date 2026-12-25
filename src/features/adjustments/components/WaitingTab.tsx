@@ -1,7 +1,7 @@
 import { labelIn, Named } from '@/features/industrial/parts'
 import { ALL_REGIMES, Money } from '@/features/obligations/parts'
 import { AMOUNTS } from '@/features/settlements/parts'
-import { Btn, Empty, Td } from '@/shared/ui/kit'
+import { Btn, C, Empty, Td } from '@/shared/ui/kit'
 import { Card, Hint, nowrap, Table, Value, Word } from '@/shared/ui/register'
 import type { Loaded } from '../hooks/useAdjustments'
 import { fromSettlement } from '../lib/forms'
@@ -14,13 +14,15 @@ export function WaitingTab({ m }: { m: Loaded }) {
       <div style={{ padding: '10px 14px' }}>
         <Hint>
           Customs assessed these settlements and the assessment was accepted. When customs changes an assessment, only
-          the difference waits here.
+          the difference waits here. The app prepares each change by itself and tells the managers; what it could not
+          prepare says why and is tried again every day.
         </Hint>
       </div>
       {!waiting.length ? (
         <Empty>Every accepted settlement is in the landed cost.</Empty>
       ) : (
         <Table
+          list="settlements-without-adjustment"
           heads={['SETTLEMENT', 'DECLARATION', 'REGIME', ...AMOUNTS.map(a => a.label.toUpperCase()), 'CURRENCY', '']}
         >
           {waiting.map(w => (
@@ -44,9 +46,21 @@ export function WaitingTab({ m }: { m: Loaded }) {
                 {w.prepared ? (
                   <Word>In preparation</Word>
                 ) : (
-                  <Btn small onClick={() => m.form.open(fromSettlement(w))}>
-                    PREPARE
-                  </Btn>
+                  <>
+                    {w.job?.error && (
+                      <div role="status" style={{ color: C.amber, fontSize: 12, marginBottom: 6 }}>
+                        <Word>{w.job.error}</Word>
+                      </div>
+                    )}
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                      <Btn small disabled={m.busy} onClick={() => void m.retry(w.settlement_id)}>
+                        TRY AGAIN
+                      </Btn>
+                      <Btn small variant="ghost" onClick={() => m.form.open(fromSettlement(w))}>
+                        PREPARE
+                      </Btn>
+                    </div>
+                  </>
                 )}
               </Td>
             </tr>

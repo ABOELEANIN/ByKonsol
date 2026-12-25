@@ -3467,6 +3467,24 @@ export type Database = {
         }
         Returns: boolean
       }
+      fn_bill_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_bill_step: {
+        Args: {
+          p_id: string | null
+          p_action: string | null
+          p?: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_bills: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
       fn_bom_explode: {
         Args: {
           p_tenant: string | null
@@ -3488,6 +3506,12 @@ export type Database = {
       fn_bom_meta: {
         Args: {
           p_tenant?: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_books_import: {
+        Args: {
+          p: JsonInput | null
         }
         Returns: JsonResult
       }
@@ -3971,6 +3995,10 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_edf_forecast: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
       fn_email_disconnect: {
         Args: {
           p_kind: string | null
@@ -4120,6 +4148,20 @@ export type Database = {
           trend: number[] | null
         }[]
       }
+      fn_exp_answer_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_exp_answer_step: {
+        Args: {
+          p_id: string | null
+          p_action: string | null
+          p_note?: string | null
+        }
+        Returns: undefined
+      }
       fn_export_consumption_build: {
         Args: {
           p_tenant: string | null
@@ -4140,6 +4182,12 @@ export type Database = {
         Args: {
           p_tenant: string | null
           p_consumption_id: number | null
+        }
+        Returns: number
+      }
+      fn_export_receipt_save: {
+        Args: {
+          p: JsonInput | null
         }
         Returns: number
       }
@@ -4406,6 +4454,16 @@ export type Database = {
           p_key: string | null
           p_payload: JsonInput | null
         }
+        Returns: JsonResult
+      }
+      fn_fnl_rule_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
+      fn_fnl_rules: {
+        Args: Record<PropertyKey, never>
         Returns: JsonResult
       }
       fn_force_delete: {
@@ -5149,6 +5207,12 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
       }
+      fn_lca_retry: {
+        Args: {
+          p_settlement: string | null
+        }
+        Returns: string
+      }
       fn_lca_reverse: {
         Args: {
           p_id: string | null
@@ -5564,6 +5628,12 @@ export type Database = {
         }
         Returns: number
       }
+      fn_order_confirm: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
       fn_order_edit_close: {
         Args: {
           p_id: string | null
@@ -5655,6 +5725,20 @@ export type Database = {
           p_kind: string | null
         }
         Returns: JsonResult
+      }
+      fn_order_progress: {
+        Args: {
+          p_order: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_order_ship: {
+        Args: {
+          p_line: string | null
+          p_shipment: string | null
+          p_qty: number | null
+        }
+        Returns: undefined
       }
       fn_order_unlink: {
         Args: {
@@ -6504,6 +6588,20 @@ export type Database = {
         }
         Returns: undefined
       }
+      fn_shipment_file: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_shipment_file_close: {
+        Args: {
+          p_shipment: string | null
+          p_close: boolean | null
+          p_note?: string | null
+        }
+        Returns: undefined
+      }
       fn_shipment_join: {
         Args: {
           p_shipment: string | null
@@ -6667,6 +6765,14 @@ export type Database = {
           p: JsonInput | null
         }
         Returns: number
+      }
+      fn_stl_rule_step: {
+        Args: {
+          p_id: number | null
+          p_action: string | null
+          p_note?: string | null
+        }
+        Returns: undefined
       }
       fn_stl_save: {
         Args: {

@@ -29,6 +29,10 @@ export const saveJourney = (db: Db, args: RpcArgs<'fn_shipment_journey_save'>) =
 export const savePortDays = (db: Db, args: RpcArgs<'fn_shipment_port_days_save'>) =>
   db.rpc('fn_shipment_port_days_save', args)
 
+/** public.fn_shipment_file_close: closes the file of a shipment when nothing is open, or opens it again with a reason. */
+export const closeShipmentFile = (db: Db, args: RpcArgs<'fn_shipment_file_close'>) =>
+  db.rpc('fn_shipment_file_close', args)
+
 /** public.shipments: sets the shipment status; no row back: it was not allowed. */
 export const setShipmentStatus = (db: Db, shipmentId: string, status: TablesUpdate<'shipments'>['status']) =>
   db.from('shipments').update({ status }).eq('id', shipmentId).select('id')

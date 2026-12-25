@@ -62,9 +62,23 @@ function OrderStatus({ m: { lock, linksOf }, o }: RowProps) {
   )
 }
 
-function OrderButtons({ m: { editable, entryMode, busy, lock, startEdit, cancelOrder }, o }: RowProps) {
+/** Opens what was confirmed, shipped, received and billed of a purchase order */
+function QuantitiesButton({ m, o }: RowProps) {
+  if (!m.editable || m.kind !== 'PO') return null
+  return (
+    <span style={{ marginInlineEnd: 6 }}>
+      <Btn small variant="ghost" onClick={() => m.setQuantitiesOf(o.id)}>
+        QUANTITIES
+      </Btn>
+    </span>
+  )
+}
+
+function OrderButtons({ m, o }: RowProps) {
+  const { editable, entryMode, busy, lock, startEdit, cancelOrder } = m
   return (
     <td style={{ ...td, textAlign: 'right', whiteSpace: 'nowrap' }} onClick={e => e.stopPropagation()}>
+      <QuantitiesButton m={m} o={o} />
       {editable && entryMode.manual && o.status !== 'cancelled' && (
         <Btn small variant="ghost" color={C.blue} disabled={busy || lock.others.has(o.id)} onClick={() => startEdit(o)}>
           EDIT

@@ -225,7 +225,11 @@ export function ReturnedGoods(p: { on: boolean; flash: (msg: string, ok?: boolea
       {live.length === 0 ? (
         <Empty>No goods were exported again yet.</Empty>
       ) : (
-        <Table heads={['GOODS', 'QUANTITY', 'IMPORT', 'EXPORT', 'CHECKED BY CUSTOMS', 'LAST DAY', 'DUTY', '']}>
+        <Table
+          list="returned-goods"
+          ownFile
+          heads={['GOODS', 'QUANTITY', 'IMPORT', 'EXPORT', 'CHECKED BY CUSTOMS', 'LAST DAY', 'DUTY', '']}
+        >
           {live.map(r => (
             <Row key={r.id} r={r} m={m} />
           ))}

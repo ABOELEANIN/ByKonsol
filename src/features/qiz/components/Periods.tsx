@@ -24,7 +24,7 @@ export function Periods({ m, home }: { m: QizPage; home: Home }) {
       {home.periods.length === 0 ? (
         <Empty>No periods yet. Add a factory first.</Empty>
       ) : (
-        <Table heads={['FACTORY', 'PERIOD', 'STATUS', 'EXPORTS', 'RESULT', '']}>
+        <Table list="qualified-periods" heads={['FACTORY', 'PERIOD', 'STATUS', 'EXPORTS', 'RESULT', '']}>
           {home.periods.map(p => (
             <tr key={p.id}>
               <Td style={{ color: C.text }}>

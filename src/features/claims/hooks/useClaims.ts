@@ -4,7 +4,9 @@ import type { Json } from '@/infra/supabase/database.types'
 import { recordOf, rowsOf } from '@/shared/lib/answers'
 import { errMsg } from '@/shared/ui/kit'
 import { useWindow } from '@/shared/ui/useWindow'
+import { usePapers } from '@/features/customs/papers'
 import * as data from '../data/claims'
+import { coversOf } from '../lib/claims'
 import type {
   Claim,
   ClaimForm,
@@ -30,6 +32,7 @@ export type Tab =
   | 'EXTENSIONS'
   | 'MACHINERY'
   | 'PROGRAMMES'
+  | 'FORECAST'
   | 'PAIRS'
   | 'REPORTS'
   | 'SOURCES'
@@ -89,10 +92,12 @@ export function useClaims(flash: (msg: string, ok?: boolean) => void) {
     void load()
     return true
   }
+  const papers = usePapers({ db, organization: home?.organization ?? '', busy, flash, change })
   return {
+    papers,
     ...{ home, why, load, lines, linesWhy, loadLines, tab, setTab, busy },
     ...{ guarantee, move, claim, step, payment, programme, source },
-    saveGuarantee: (p: Json) => guarantee.save(() => change(() => data.saveGuarantee(db, p))),
+    saveGuarantee: (p: GuaranteeForm) => guarantee.save(() => change(() => data.saveGuarantee(db, coversOf(p)))),
     saveMove: (p: Json) => move.save(() => change(() => data.saveGuaranteeMove(db, p))),
     saveClaim: (p: ClaimForm) => claim.save(() => change(() => data.saveClaim(db, p))),
     saveStep: (p: Json) => step.save(() => change(() => data.saveClaimStep(db, p))),

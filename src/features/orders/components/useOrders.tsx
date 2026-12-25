@@ -57,6 +57,8 @@ export function useOrders({
   const [headCols, reloadHead] = useCompanyCols(supabase, kind, company)
   const [lineCols, reloadLine] = useCompanyCols(supabase, kind + '_LINE', company)
   const [openRow, setOpenRow] = useState<string | null>(null)
+  // the purchase order whose quantities are open
+  const [quantitiesOf, setQuantitiesOf] = useState('')
   const [linking, setLinking] = useState<SharedOrder | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -76,7 +78,19 @@ export function useOrders({
   return {
     ...{ kind, canEdit, isManager, isPlatform, companies, incoterms, uoms, supabase, flash, node, L },
     ...{ company, setCompany, headCols, reloadHead, lineCols, reloadLine, orders, parties, loading, why, load },
-    ...{ openRow, setOpenRow, busy, shared, linking, setLinking, loadLinks, companyLabel, totalOf },
+    ...{
+      openRow,
+      setOpenRow,
+      busy,
+      shared,
+      linking,
+      setLinking,
+      quantitiesOf,
+      setQuantitiesOf,
+      loadLinks,
+      companyLabel,
+      totalOf,
+    },
     ...{ shown, editable, lock, bulk, partyLabel, sel, cellIn, th, td, num, tag },
     ...filter,
     ...useOrderDraft({ ...scope, parties, headCols, lineCols, isManager, lock, load, setBusy }),

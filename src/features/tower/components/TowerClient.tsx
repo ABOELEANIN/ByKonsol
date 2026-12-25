@@ -13,7 +13,7 @@ function LastDays({ home }: { home: Home }) {
   if (!home.days.length) return <Empty>No last days recorded.</Empty>
   return (
     <Card title="LAST DAYS">
-      <Table heads={['DAY', 'KIND', 'REFERENCE', 'DAYS LEFT']}>
+      <Table list="last-days" heads={['DAY', 'KIND', 'REFERENCE', 'DAYS LEFT']}>
         {home.days.map(d => (
           <tr key={`${d.kind}${d.what}${d.due}`}>
             <Td style={nowrap}>

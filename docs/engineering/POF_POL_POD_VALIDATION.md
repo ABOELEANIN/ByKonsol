@@ -25,6 +25,8 @@ flowchart TD
   K --> L[A later change needs a reason; the earlier place stays]
 ```
 
+- What a place may be used for must be confirmed: by the list of places, or by a paper that a manager of the organization writes down on the tab PLACES
+  (number, day, person). An unknown use is refused with its reason and never taken for a yes. Declarations from before are listed there.
 - The same place can play two parts, after a person said that it is so.
 - Ports in between belong to the shipment, not to the declaration. The map and the page of the shipment show loading, ports in between, discharge
   and filing apart. A declaration that names another port than its shipment is shown.
