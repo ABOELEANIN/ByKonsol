@@ -74,8 +74,8 @@ describe('registration form', () => {
 describe('links and codes', () => {
   it('only links to our own addresses', () => {
     expect(linkOrigin('https://bykonsol-test.vercel.app', false)).toBe('https://bykonsol-test.vercel.app')
-    expect(linkOrigin('https://evil.example', false)).toBe('https://bykonsol.app')
-    expect(linkOrigin('http://localhost:3000', false)).toBe('https://bykonsol.app')
+    expect(linkOrigin('https://evil.example', false)).toBe('https://mylogistics.bykonsol.app')
+    expect(linkOrigin('http://localhost:3000', false)).toBe('https://mylogistics.bykonsol.app')
     expect(linkOrigin('http://localhost:3000', true)).toBe('http://localhost:3000')
   })
   it('keeps no address in a rate-limit key', () => {

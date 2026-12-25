@@ -8,22 +8,26 @@ const goesTo = async (url: string) => {
   return getRedirectUrl(res)
 }
 
+const OLD = ['https://bykonsol.vercel.app', 'https://bykonsol.app']
+
 it.each([
   ['/', '/'],
   ['/login', '/login'],
   ['/reset?token_hash=a%2Bb', '/reset?token_hash=a%2Bb'],
   ['/admin/items/7', '/admin/items/7'],
   ['/my-map/full', '/my-map/full'],
-])('the old address sends %s to the new one', async (from, to) =>
-  expect(await goesTo(`https://bykonsol.vercel.app${from}`)).toBe(`https://bykonsol.app${to}`),
-)
+])('the old addresses send %s to the new one', async (from, to) => {
+  for (const old of OLD) expect(await goesTo(`${old}${from}`)).toBe(`https://mylogistics.bykonsol.app${to}`)
+})
 
 it.each(['/api/whatsapp/webhook', '/map-sw.js', '/manifest.webmanifest', '/_next/static/a.js'])(
-  'keeps %s on the old address',
-  async path => expect(await goesTo(`https://bykonsol.vercel.app${path}`)).toBeNull(),
+  'keeps %s on the old addresses',
+  async path => {
+    for (const old of OLD) expect(await goesTo(`${old}${path}`)).toBeNull()
+  },
 )
 
-it.each(['https://bykonsol.app', 'https://bykonsol-test.vercel.app', 'http://localhost:3000'])(
+it.each(['https://mylogistics.bykonsol.app', 'https://bykonsol-test.vercel.app', 'http://localhost:3000'])(
   'leaves %s where it is',
   async site => expect(await goesTo(`${site}/login`)).toBeNull(),
 )

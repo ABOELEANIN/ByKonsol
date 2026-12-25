@@ -14,7 +14,7 @@ import { clientIp, codeHash, linkOrigin, rateKey } from '@/features/signup/lib/g
 import { mailReady, sendMail } from '@/features/signup/lib/mailer.server'
 import { buildMail, ownerMail } from '@/features/signup/lib/mailTexts'
 
-const LIVE = 'https://bykonsol.app'
+const LIVE = 'https://mylogistics.bykonsol.app'
 
 describe('addresses and keys', () => {
   it.each([

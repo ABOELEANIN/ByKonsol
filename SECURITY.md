@@ -2,7 +2,7 @@
 
 ## Reporting a weakness
 
-If you find a security weakness in ByKonsol (https://bykonsol.app), please tell the portal owner
+If you find a security weakness in ByKonsol (https://mylogistics.bykonsol.app), please tell the portal owner
 privately through the ByKonsol contact page or your ByKonsol account manager. Do not open a public issue
 and do not test against other companies' data.
 
@@ -17,7 +17,7 @@ Please include what you found, the page or API involved, and the steps to see it
 
 ## Supported versions
 
-Only the version running at https://bykonsol.app is supported. There are no installed copies.
+Only the version running at https://mylogistics.bykonsol.app is supported. There are no installed copies.
 
 ## How we handle a report
 
