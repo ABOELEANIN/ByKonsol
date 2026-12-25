@@ -5670,6 +5670,14 @@ export type Database = {
         }
         Returns: string
       }
+      fn_rcv_departure_save: {
+        Args: {
+          p_id: number | null
+          p_day: string | null
+          p_ref: string | null
+        }
+        Returns: undefined
+      }
       fn_rcv_extension_save: {
         Args: {
           p: JsonInput | null
@@ -5728,6 +5736,16 @@ export type Database = {
         }
         Returns: undefined
       }
+      fn_rcv_rejection_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_rcv_rejections: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
       fn_rcv_return_save: {
         Args: {
           p: JsonInput | null
@@ -5750,6 +5768,12 @@ export type Database = {
           p_two_people: boolean | null
         }
         Returns: undefined
+      }
+      fn_rcv_settlement_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
       }
       fn_real_speed: {
         Args: {

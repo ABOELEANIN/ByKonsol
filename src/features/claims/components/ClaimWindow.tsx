@@ -228,7 +228,7 @@ function Lines({ m, f, home }: { m: Claims; f: ClaimForm; home: Home }) {
   const mine = saved ? claimForm(saved).lines : []
   const rows = m.lines[f.module]
   if (!rows) return <Waiting why={m.linesWhy} again={() => m.loadLines(f.module)} />
-  if (f.module === 'DRW')
+  if (f.module !== 'EDF')
     return rows.length ? (
       <DutyLines
         rows={rows as DutyLine[]}
@@ -253,24 +253,21 @@ function Lines({ m, f, home }: { m: Claims; f: ClaimForm; home: Home }) {
   )
 }
 
+const TITLES = { DRW: 'CLAIM DUTY BACK', FNL: 'CLAIM FOR REFUSED GOODS', EDF: 'CLAIM EXPORT SUPPORT' }
+const HINTS = {
+  DRW: 'Only duty that was really paid can be asked back, for drawback imports whose goods were used in an export that customs has released. Record the payment under PAID DUTY and link the export under EXPORT CONSUMPTION.',
+  FNL: 'Goods imported for home use get no drawback. Their duty comes back only for goods that were refused for their quality, returned, and proven to have left the country.',
+  EDF: 'The rate comes from the programme of the authority. The same export value can be claimed once in a programme.',
+}
+
 export function ClaimWindow({ m, home }: { m: Claims; home: Home }) {
   const { row: f, change, close } = m.claim
   if (!f) return null
-  const duty = f.module === 'DRW'
   return (
-    <FormWindow
-      title={duty ? 'CLAIM DUTY BACK' : 'CLAIM EXPORT SUPPORT'}
-      busy={m.busy}
-      close={close}
-      save={() => m.saveClaim(f)}
-    >
+    <FormWindow title={TITLES[f.module]} busy={m.busy} close={close} save={() => m.saveClaim(f)}>
       <Head f={f} set={part => change(x => ({ ...x, ...part }))} home={home} />
-      <Hint>
-        {duty
-          ? 'Only duty that was really paid can be asked back, for goods used in an export that customs has released. Record the payment under PAID DUTY and link the export under EXPORT CONSUMPTION.'
-          : 'The rate comes from the programme of the authority. The same export value can be claimed once in a programme.'}
-      </Hint>
-      {duty && <Hint>Goods that left again unchanged are recorded under EXPORTED AGAIN.</Hint>}
+      <Hint>{HINTS[f.module]}</Hint>
+      {f.module === 'DRW' && <Hint>Goods that left again unchanged are recorded under EXPORTED AGAIN.</Hint>}
       <Lines m={m} f={f} home={home} />
     </FormWindow>
   )

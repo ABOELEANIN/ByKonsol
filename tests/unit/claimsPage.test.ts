@@ -34,7 +34,16 @@ const cells = () => [...page.at.querySelectorAll('td')].map(td => td.textContent
 
 const MONEY: Money = {
   ...{ currency: 'EGP', suspended: 900, suspended_unknown: 2, guaranteed: 1000, guarantee_used: 700 },
-  ...{ guarantee_expired: 100, duty_paid: 50, duty_back: 40, duty_claimed: 30, not_sent: 20, pending: 10 },
+  ...{
+    guarantee_expired: 100,
+    duty_paid: 50,
+    home_back: 0,
+    home_claimed: 0,
+    duty_back: 40,
+    duty_claimed: 30,
+    not_sent: 20,
+    pending: 10,
+  },
   ...{ outstanding: 5, received: 3, refused: 0 },
 }
 const GUARANTEE: Guarantee = {

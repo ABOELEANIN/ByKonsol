@@ -1,3 +1,4 @@
+import { add } from '@/shared/lib/exact'
 import { todayIso } from '@/shared/lib/format'
 import CurrencySelect from '@/shared/ui/CurrencySelect'
 import { Badge, Btn, C, Empty, Field, Input, inputStyle, Td } from '@/shared/ui/kit'
@@ -7,7 +8,7 @@ import { money, type Payment } from '../lib/claims'
 import { Card, grid, Hint, nowrap, num, Table, Value } from '@/shared/ui/register'
 import { FormWindow } from './parts'
 
-const total = (p: Payment, key: 'duty_estimate' | 'duty_paid') => p.lines.reduce((n, l) => n + (Number(l[key]) || 0), 0)
+const total = (p: Payment, key: 'duty_estimate' | 'duty_paid') => add(p.lines.map(l => l[key]))
 
 /** Import declarations and the duty customs really received. An estimate is never shown as paid. */
 export function PaidDuty({ m }: { m: Claims }) {

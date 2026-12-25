@@ -210,6 +210,11 @@ export function ClaimsList({ m, home, flash }: { m: Claims; home: Home; flash: F
               + CLAIM DUTY BACK
             </Btn>
           )}
+          {home.on.CST && (
+            <Btn small onClick={() => m.claim.open(newClaim('FNL'))}>
+              + CLAIM FOR REFUSED GOODS
+            </Btn>
+          )}
           {home.on.EDF && (
             <Btn small onClick={() => m.claim.open(newClaim('EDF'))}>
               + CLAIM EXPORT SUPPORT
@@ -223,7 +228,9 @@ export function ClaimsList({ m, home, flash }: { m: Claims; home: Home; flash: F
         </div>
       }
     >
-      {!home.on.DRW && !home.on.EDF && <Empty>Switch on Drawback or Export support in Settings to make claims.</Empty>}
+      {!home.on.DRW && !home.on.EDF && (
+        <Empty>Switch on Drawback or Export support in Settings to make those claims.</Empty>
+      )}
       {home.claims.length === 0 ? (
         <Empty>No claims yet.</Empty>
       ) : (

@@ -294,6 +294,7 @@ fn_pv2_save_site(p jsonb)>json
 fn_queue(p_user uuid DEFAULT NULL::uuid)>TABLE(shipment_step_id uuid, status text, due_at timestamp with time zone, started_at timestamp with time zone, completed_at timestamp with time zone, step_id uuid, step_name text, step_description text, phase_name text, process_name text, shipment_id uuid, shipment_reference text, customer_company_id uuid, customer_company text, department_id uuid, department_name text, record_count bigint, has_form boolean, function_id uuid, function_name text)
 fn_rcv_claim_event_save(p jsonb)>void
 fn_rcv_claim_save(p jsonb)>uuid
+fn_rcv_departure_save(p_id bigint, p_day date, p_ref text)>void
 fn_rcv_extension_save(p jsonb)>bigint
 fn_rcv_extension_undo(p_id bigint, p_note text)>bigint
 fn_rcv_extensions()>jsonb
@@ -304,10 +305,13 @@ fn_rcv_guarantee_save(p jsonb)>uuid
 fn_rcv_home()>jsonb
 fn_rcv_lines(p_kind text)>jsonb
 fn_rcv_payment_save(p jsonb)>void
+fn_rcv_rejection_save(p jsonb)>uuid
+fn_rcv_rejections()>jsonb
 fn_rcv_return_save(p jsonb)>bigint
 fn_rcv_return_undo(p_id bigint, p_note text)>bigint
 fn_rcv_returns()>jsonb
 fn_rcv_setting_save(p_two_people boolean)>void
+fn_rcv_settlement_save(p jsonb)>bigint
 fn_recipes_import(p_tenant uuid, p_recipes jsonb, p_approve boolean DEFAULT false)>jsonb
 fn_reg_source_save(p jsonb)>uuid
 fn_recipe_get(p_tenant uuid, p_recipe_id bigint)>jsonb

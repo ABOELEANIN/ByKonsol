@@ -25,6 +25,7 @@ export type Tab =
   | 'GUARANTEES'
   | 'CLAIMS'
   | 'PAID'
+  | 'REFUSED'
   | 'RETURNS'
   | 'EXTENSIONS'
   | 'MACHINERY'
@@ -32,14 +33,14 @@ export type Tab =
   | 'PAIRS'
   | 'REPORTS'
   | 'SOURCES'
-type Lines = { PAY: Payment[] | null; DRW: DutyLine[] | null; EDF: ExportLine[] | null }
+type Lines = { PAY: Payment[] | null; DRW: DutyLine[] | null; FNL: DutyLine[] | null; EDF: ExportLine[] | null }
 
 /** The page GUARANTEES & CLAIMS: what is read, and every change that can be made */
 export function useClaims(flash: (msg: string, ok?: boolean) => void) {
   const db = useMemo(() => createClient(), [])
   const [home, setHome] = useState<Home | null>(null)
   const [why, setWhy] = useState('')
-  const [lines, setLines] = useState<Lines>({ PAY: null, DRW: null, EDF: null })
+  const [lines, setLines] = useState<Lines>({ PAY: null, DRW: null, FNL: null, EDF: null })
   const [linesWhy, setLinesWhy] = useState('')
   const [tab, setTab] = useState<Tab>('OVERVIEW')
   const [busy, setBusy] = useState(false)

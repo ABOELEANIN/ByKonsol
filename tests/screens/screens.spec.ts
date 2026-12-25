@@ -5780,7 +5780,7 @@ test.describe('customs with a second person', () => {
     const line = { item_code: no, hs_code: '110100', uom: 'KG', customs_value: 1000, origin_country: 'EG' }
     const both = { country_code: 'EG', currency: 'EGP', fx_rate: 1, status: 'RELEASED' }
     const icd = {
-      ...{ ...both, decl_type: 'ICD', regime: 'HOME_USE', declaration_no: no, acid_no: '1234567890123456789' },
+      ...{ ...both, decl_type: 'ICD', regime: 'DRAWBACK', declaration_no: no, acid_no: '1234567890123456789' },
       ...{ released_at: daysAgo(20), lodged_at: daysAgo(21), lines: [{ ...line, quantity: 100 }] },
     }
     const ecd = {
