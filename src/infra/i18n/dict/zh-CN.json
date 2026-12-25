@@ -7127,7 +7127,6 @@
   "Nothing matches “": "没有与“ 匹配的内容",
   "the other person": "对方",
   "Published as version {n}. New runs use it from now on.": "已发布为版本 {n}。新的运行从现在起将使用此版本。",
-  "Reference for this run (leave empty to number it automatically)": "本次运行的参考号（留空则自动编号）",
   "undid a change": "撤销了一项更改",
   "redid a change": "重做了一次更改",
   "{a} (off)": "{a}（已关闭）",
@@ -7649,7 +7648,6 @@
   "Forwarders and rates": "货代与费率",
   "Quotations received, how often each provider was chosen, and their rates": "收到的报价、每家服务商被选中的次数及其费率",
   "Checks run with the system tools and their verdicts": "检查使用系统工具运行，并显示其结论",
-  "e.g. FOU-2026-001": "例如 FOU-2026-001",
   "select —": "选择 —",
   "WORKFLOW RUN": "工作流运行",
   "Organization added to the shipment": "已将组织添加到货运",
@@ -10584,5 +10582,13 @@
   "COURIER": "快递",
   "TRACKING NUMBER": "运单号",
   "TRACKING PAGE": "查询页面",
-  "For goods or original documents sent by courier.": "用于通过快递寄送的货物或正本单据。"
+  "For goods or original documents sent by courier.": "用于通过快递寄送的货物或正本单据。",
+  "The field mode names the mode of transport, such as FCL or JMB; it stands in the reference that the app gives.": "字段 mode 指明运输方式，例如 FCL 或 JMB；它会出现在应用给出的参考号中。",
+  "Mode of transport: AFR, FEX, FCL, LCL, CNS, FTL, LTL or GRP abroad, DBB, JMB or T45 at home:": "运输方式：国际为 AFR、FEX、FCL、LCL、CNS、FTL、LTL 或 GRP，本地为 DBB、JMB 或 T45：",
+  "The reference is given when you create the shipment: organization, flow, mode of transport and number.": "创建货运时自动给出参考号：组织、流程、运输方式和编号。",
+  "Air freight (AFR)": "空运 (AFR)",
+  "Express (FEX)": "快递 (FEX)",
+  "Dababa, small truck (DBB)": "Dababa 小型卡车 (DBB)",
+  "Jumbo truck (JMB)": "大型卡车 (JMB)",
+  "Trailer 45 ft (T45)": "45英尺拖车 (T45)"
 }

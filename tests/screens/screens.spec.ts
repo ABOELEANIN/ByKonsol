@@ -8613,14 +8613,14 @@ test('a new shipment: the ports are searched, and what is refused is told', asyn
   await expect(ports).toHaveCount(2)
 
   // it starts from an approved order: without one nothing is created (docs/adr/0019)
-  await main.getByPlaceholder('e.g. FOU-2026-001').fill('NEW-SHIP')
+  const mode = main.getByLabel('MODE OF TRANSPORT *')
+  await mode.selectOption('FCL')
   await main.locator('button[type="submit"]').click()
   await expect(main.getByText('Choose an approved order first')).toBeVisible()
   await main.getByLabel('APPROVED SALES ORDER *').selectOption({ label: 'SO-UP · Delta Mills · 2026-12-10' })
   await expect(main.getByText('SO-UP · Delta Mills · 2026-12-10')).toBeVisible()
 
   // the module chosen first has no process here
-  await main.getByPlaceholder('e.g. FOU-2026-001').fill('NEW-SHIP')
   await main.locator('button[type="submit"]').click()
   await expect(main.getByText('There is no process for this module yet.')).toBeVisible()
   await main.getByRole('button', { name: 'FIN', exact: true }).click()
@@ -8633,10 +8633,12 @@ test('a new shipment: the ports are searched, and what is refused is told', asyn
   const create = main.locator('button[type="submit"]')
   await create.click()
   await expect(main.getByText('Not for you')).toBeVisible()
-  await expect(main.getByPlaceholder('e.g. FOU-2026-001')).toHaveValue('NEW-SHIP')
+  await expect(mode).toHaveValue('FCL')
   await create.click()
   await page.waitForURL(/shipments\/[0-9a-f-]{36}/)
-  expect(screenSql(`select description from public.shipments where reference = 'NEW-SHIP'`)).toBe('Tea')
+  expect(screenSql(`select reference from public.shipments where description = 'Tea'`)).toMatch(
+    /^[A-Z0-9]{3}-FIN-FCL-\d{4}$/,
+  )
   await main.getByText('ORDERS OF THE SHIPMENT').click()
   await expect(main.getByText('Approved in the ERP: 2026-12-11 · ERP-9')).toBeVisible()
 })

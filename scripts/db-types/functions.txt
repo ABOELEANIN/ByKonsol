@@ -142,7 +142,7 @@ fn_flow_restore(p_template uuid, p_version integer DEFAULT NULL::integer, p_snap
 fn_flow_runs(p_template uuid)>TABLE(id uuid, reference text, is_test boolean, flow_status text, flow_version integer, created_at timestamp with time zone, done integer, total integer)
 fn_flow_save_point(p_template uuid, p_label text)>uuid
 fn_flow_snapshot(p_template uuid, p_version integer DEFAULT 0)>jsonb
-fn_flow_start_manual(p_template uuid, p_reference text DEFAULT NULL::text, p_order text DEFAULT NULL::text)>uuid
+fn_flow_start_manual(p_template uuid, p_reference text DEFAULT NULL::text, p_order text DEFAULT NULL::text, p_mode text DEFAULT NULL::text)>uuid
 fn_flow_stats(p_template uuid)>TABLE(step_key text, runs bigint, avg_hours numeric, max_hours numeric, running bigint)
 fn_flow_test_answer(p_ship uuid, p_node uuid, p_outcome text DEFAULT NULL::text, p_data jsonb DEFAULT NULL::jsonb, p_via text DEFAULT 'TESTER'::text)>void
 fn_flow_test_clear(p_template uuid)>integer

@@ -14,6 +14,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => router }))
 let server: ReturnType<typeof fakeDb>
 let page: Omit<Awaited<ReturnType<typeof partOf>>, 'show'>
 const NO = { error: { message: 'Not allowed' } }
+const MODE = 'select[required]'
 const count = () => server.writes().filter(w => w === 'shipments.insert').length
 beforeEach(async () => {
   vi.clearAllMocks()
@@ -33,7 +34,7 @@ beforeEach(async () => {
   )
   backend.is = server.db
   page = await partOf(NewShipmentForm, { counterparties: [{ id: 'v1', name: 'Delta' }] })
-  await page.type(' FOU-1 ', 'input[placeholder^="e.g. FOU"]')
+  await page.type('FCL', MODE)
 })
 afterEach(() => page.leave())
 const ORDERS = 'select[aria-label^="APPROVED"]'
@@ -45,12 +46,22 @@ const send = () =>
 
 it("takes the organization's own process, and opens the shipment", async () => {
   await page.press('LOU')
+  // a container does not go by local transport
+  expect((page.at.querySelector(MODE) as HTMLSelectElement).value).toBe('')
+  await page.type('JMB', MODE)
   await page.type('o1', ORDERS)
   await page.type('Two pallets', 'input[placeholder^="Brief"]')
   await page.type('2', 'input[type=number]')
   await send()
   expect(server.last('shipments', 'insert')).toEqual({
-    ...{ tenant_id: 'c1', module_id: 'm1', template_id: 'own', reference: 'FOU-1', description: 'Two pallets' },
+    ...{
+      tenant_id: 'c1',
+      module_id: 'm1',
+      template_id: 'own',
+      reference: '',
+      mot_code: 'JMB',
+      description: 'Two pallets',
+    },
     ...{ counterparty_id: 'v1', port_of_loading: null, port_of_discharge: null, incoterm: 'CIF', bl_type: null },
     ...{ bl_originals: 2, status: 'PENDING' },
   })

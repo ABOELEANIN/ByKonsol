@@ -56,7 +56,10 @@ const WebLink = ({ address }: { address: string }) => (
     <br />
     Send an <code>Idempotency-Key</code> header (or an <code>id</code> field): the same key never starts a second run.
     JSON fields become <code>{'{{trigger.field}}'}</code> placeholders, and a <code>reference</code> field names the
-    shipment. <span>The field order_no names the approved order that the shipment starts from.</span>
+    shipment. <span>The field order_no names the approved order that the shipment starts from.</span>{' '}
+    <span>
+      The field mode names the mode of transport, such as FCL or JMB; it stands in the reference that the app gives.
+    </span>
   </div>
 )
 /** The example as it was typed, or written out when it was saved as data */

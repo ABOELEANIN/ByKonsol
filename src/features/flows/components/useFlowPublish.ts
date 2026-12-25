@@ -54,12 +54,15 @@ export function useFlowPublish(p: {
     await run(() => flowDiscard(supabase, { p_template: templateId }), 'Back to the published version')
   }
   async function startRun() {
-    const ref = window.prompt('Reference for this run (leave empty to number it automatically):', '')
-    if (ref === null) return
+    const mode = window.prompt(
+      'Mode of transport: AFR, FEX, FCL, LCL, CNS, FTL, LTL or GRP abroad, DBB, JMB or T45 at home:',
+      '',
+    )
+    if (mode === null) return
     const order = window.prompt('Number of the approved order that the shipment starts from:', '')
     if (order === null) return
     const { data, error } = await flowStartManual(supabase, {
-      ...{ p_template: templateId, p_reference: ref || null, p_order: order || null },
+      ...{ p_template: templateId, p_order: order || null, p_mode: mode || null },
     })
     if (error) return flash(errMsg(error), false)
     router.push(`/shipments/${data}`)

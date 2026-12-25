@@ -1743,6 +1743,7 @@ export type Database = {
           lsp_role_id: string | null
           owning_unit_id: string | null
           connection_id: string | null
+          mot_code: string | null
         }
         Insert: {
           id?: string
@@ -1784,6 +1785,7 @@ export type Database = {
           lsp_role_id?: string | null
           owning_unit_id?: string | null
           connection_id?: string | null
+          mot_code?: string | null
         }
         Update: {
           id?: string
@@ -1825,6 +1827,7 @@ export type Database = {
           lsp_role_id?: string | null
           owning_unit_id?: string | null
           connection_id?: string | null
+          mot_code?: string | null
         }
         Relationships: []
       }
@@ -4452,6 +4455,7 @@ export type Database = {
           p_template: string | null
           p_reference?: string | null
           p_order?: string | null
+          p_mode?: string | null
         }
         Returns: string
       }
