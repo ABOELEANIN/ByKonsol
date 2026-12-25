@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
     icons: {
       icon: `/api/site-icon?v=${tab.version}`,
       shortcut: `/api/site-icon?v=${tab.version}`,
-      apple: `/api/site-icon?v=${tab.version}`,
+      apple: tab.icon ? `/api/site-icon?v=${tab.version}` : '/pwa/byk-apple-180.png',
     },
     openGraph: {
       title: tab.title,
@@ -43,7 +43,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={locale} dir={dirOf(locale)} suppressHydrationWarning>
       <head>
         <link rel="manifest" href="/manifest.webmanifest" />
-        <link rel="apple-touch-icon" href="/pwa/apple-180.png" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-title" content="ByKONSOL" />

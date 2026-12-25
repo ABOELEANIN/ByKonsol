@@ -16,7 +16,13 @@ export type ReturnedGoods = {
   export_no: string | null
   export_line: number
   last_day: string | null
-  /** customs released the export in time */
+  regime?: string
+  /** the case of refused goods */
+  case_no?: string | null
+  departed_on?: string | null
+  departure_ref?: string | null
+  released?: boolean
+  /** customs released the export in time, and refused goods are proven to have left */
   proven: boolean
   by: string | null
   undone: boolean
@@ -27,7 +33,10 @@ export type PaidLot = {
   left: number
   uom: string
   import_no: string | null
+  regime?: string
   last_day: string
+  /** goods of this lot that were refused for good */
+  cases?: { id: string; case_no: string }[]
 }
 export type ExportOf = {
   line_id: string
@@ -49,6 +58,7 @@ export type ReturnForm = {
   declaration_line_id: string
   qty: string
   reason: string
+  rejection_id: string
   checked_on: string
   check_ref: string
   released_on: string
@@ -59,6 +69,7 @@ export const newReturn: ReturnForm = {
   declaration_line_id: '',
   qty: '',
   reason: '',
+  rejection_id: '',
   checked_on: '',
   check_ref: '',
   released_on: '',
@@ -69,11 +80,21 @@ export const newReturn: ReturnForm = {
 export const lotKey = (l: Pick<PaidLot, 'item_code' | 'lot_no'>) => JSON.stringify([l.item_code, l.lot_no])
 export const lotOf = (h: ReturnsHome, key: string) => h.lots.find(l => lotKey(l) === key)
 
+/** Home use goods get their duty back only when they were refused for their quality */
+export const isHomeUse = (l?: Pick<PaidLot, 'regime'>) => l?.regime === 'HOME_USE'
+export const reasonsFor = (l?: PaidLot) =>
+  isHomeUse(l) ? RETURN_REASONS.filter(r => r.value === 'REJECTED') : RETURN_REASONS
+
 /** Another lot: its whole rest is filled in, and an export line of other goods is let go */
 export function withLot(f: ReturnForm, h: ReturnsHome, key: string): ReturnForm {
   const lot = lotOf(h, key)
   const fits = exportsFor(h, key).some(e => e.line_id === f.declaration_line_id)
-  return { ...f, lot: key, qty: lot ? String(lot.left) : '', declaration_line_id: fits ? f.declaration_line_id : '' }
+  const only = lot?.cases?.length === 1 && isHomeUse(lot) ? lot.cases[0]!.id : ''
+  return {
+    ...f,
+    ...{ lot: key, qty: lot ? String(lot.left) : '', declaration_line_id: fits ? f.declaration_line_id : '' },
+    ...{ rejection_id: only, reason: isHomeUse(lot) ? 'REJECTED' : f.reason },
+  }
 }
 export const exportsFor = (h: ReturnsHome, key: string) => {
   const goods = lotOf(h, key)?.item_code
@@ -87,9 +108,15 @@ export function returnToSave(f: ReturnForm, h: ReturnsHome) {
   return { ...rest, item_code: of?.item_code ?? '', lot_no: of?.lot_no ?? '' }
 }
 
+/** Refused goods of a home use import need the proof that they left the country */
+export const needsProof = (r: ReturnedGoods) => !r.undone && isHomeUse(r) && !r.departed_on
+
 /** What the badge of a row says */
-export const stateOf = (r: Pick<ReturnedGoods, 'undone' | 'proven'>) =>
-  r.undone ? 'Taken back' : r.proven ? 'Duty can be claimed' : 'Waits for the release by customs'
+export const stateOf = (r: ReturnedGoods) => {
+  if (r.undone) return 'Taken back'
+  if (r.proven) return 'Duty can be claimed'
+  return r.released && needsProof(r) ? 'Waits for the proof that they left' : 'Waits for the release by customs'
+}
 
 export const returnsFile = (list: ReturnedGoods[]) =>
   list
@@ -101,6 +128,9 @@ export const returnsFile = (list: ReturnedGoods[]) =>
         'CHECKED ON': r.checked_on,
         'REPORT OF THE CUSTOMS COMMITTEE': r.check_ref,
         'LAST DAY': r.last_day,
+        CASE: r.case_no ?? null,
+        'LEFT THE COUNTRY ON': r.departed_on ?? null,
+        'PROOF OF DEPARTURE': r.departure_ref ?? null,
         NOTE: r.note,
       },
     }))

@@ -1,8 +1,11 @@
 // Guarantees and claims as the database gives them, the words of their codes, and what can be done next with a claim.
+import { minus, percentOf } from '@/shared/lib/exact'
 import type { Paper } from './papers'
 import type { Programme } from './programmes'
 
 type Opt = { value: string; label: string }
+/** Drawback, the refund for refused goods of a home use import, and export support: never mixed in one claim */
+export type ClaimKind = 'DRW' | 'FNL' | 'EDF'
 
 export type Move = {
   id: number
@@ -55,7 +58,7 @@ export type ClaimEvent = {
 }
 export type Claim = {
   id: string
-  module: 'DRW' | 'EDF'
+  module: ClaimKind
   claim_no: string
   programme: string | null
   authority: string | null
@@ -85,6 +88,9 @@ export type Money = {
   guarantee_expired: number
   duty_paid: number
   duty_back: number
+  /** of home use imports, for goods that were refused and left again */
+  home_back: number
+  home_claimed: number
   duty_claimed: number
   not_sent: number
   pending: number
@@ -216,6 +222,7 @@ export const MOVES: Opt[] = [
 ]
 export const CLAIM_KINDS: Opt[] = [
   { value: 'DRW', label: 'Duty back on exports (drawback)' },
+  { value: 'FNL', label: 'Duty back on refused goods (home use)' },
   { value: 'EDF', label: 'Export support' },
 ]
 export const STATUSES: Opt[] = [
@@ -246,6 +253,7 @@ export const DEADLINES: Opt[] = [
 ]
 export const MODULES: Opt[] = [
   { value: 'CST', label: 'Customs' },
+  { value: 'FNL', label: 'Home use' },
   { value: 'TAD', label: 'Temporary admission' },
   { value: 'DRW', label: 'Drawback' },
   { value: 'QIZ', label: 'QIZ' },
@@ -254,6 +262,9 @@ export const MODULES: Opt[] = [
   { value: 'EZN', label: 'Economic zone' },
   { value: 'LCM', label: 'Landed cost' },
   { value: 'COO', label: 'Certificate of origin' },
+  { value: 'TMP', label: 'Temporary import' },
+  { value: 'IDA', label: 'Industrial development' },
+  { value: 'ICA', label: 'Industrial control' },
 ]
 export const EVIDENCE: Opt[] = [
   { value: 'OFFICIAL', label: 'Page of the authority' },
@@ -334,9 +345,10 @@ export const stepsFor = (c: Pick<Claim, 'status'>) => STEPS.filter(s => s.from.i
 export const stepLabel = (action: string) =>
   action === 'REVERSE' ? 'Reversed' : STEPS.find(s => s.action === action)?.label || action
 
-export const undecided = (c: Pick<Claim, 'claimed' | 'approved' | 'rejected'>) => c.claimed - c.approved - c.rejected
+export const undecided = (c: Pick<Claim, 'claimed' | 'approved' | 'rejected'>) =>
+  minus(c.claimed, [c.approved, c.rejected])
 export const toReceive = (c: Pick<Claim, 'approved' | 'received' | 'written_off'>) =>
-  c.approved - c.received - c.written_off
+  minus(c.approved, [c.received, c.written_off])
 
 /** The amount a step usually has: all that is still open */
 export const usualAmount = (c: Claim, action: string) => {
@@ -347,7 +359,7 @@ export const usualAmount = (c: Claim, action: string) => {
 export type LineForm = { declaration_line_id: string; amount: string; basis: string; rate_pct: string }
 export type ClaimForm = {
   id?: string
-  module: 'DRW' | 'EDF'
+  module: ClaimKind
   claim_no: string
   programme: string
   authority: string
@@ -356,7 +368,7 @@ export type ClaimForm = {
   note: string
   lines: LineForm[]
 }
-export const newClaim = (module: 'DRW' | 'EDF'): ClaimForm => ({
+export const newClaim = (module: ClaimKind): ClaimForm => ({
   module,
   claim_no: '',
   programme: '',
@@ -396,7 +408,7 @@ export function withLine(f: ClaimForm, id: string, part: Partial<LineForm> | nul
 }
 
 /** What is left of an import line for this claim; its own amount counts as free, because the save replaces it */
-export const dutyLeft = (l: DutyLine, mine = 0) => Math.max(0, Math.round((l.entitled - l.claimed + mine) * 100) / 100)
+export const dutyLeft = (l: DutyLine, mine = 0) => Math.max(0, minus(l.entitled, [l.claimed, -mine]))
 
 /** The claim with everything that is proven and not claimed yet. One claim has one currency: that of its lines, or of the first import. */
 export function withAllDuty(f: ClaimForm, rows: DutyLine[], mine: LineForm[] = []): ClaimForm {
@@ -412,10 +424,9 @@ export function withAllDuty(f: ClaimForm, rows: DutyLine[], mine: LineForm[] = [
 
 /** What is left of the value of an export line in a programme */
 export const valueLeft = (l: ExportLine, programme: string, mine = 0) =>
-  Math.max(0, Math.round(((l.value || 0) - (l.claimed[programme.trim().toUpperCase()] || 0) + mine) * 100) / 100)
+  Math.max(0, minus(l.value, [l.claimed[programme.trim().toUpperCase()], -mine]))
 
-export const support = (l: Pick<LineForm, 'basis' | 'rate_pct'>) =>
-  Math.round(Number(l.basis) * Number(l.rate_pct)) / 100 || 0
+export const support = (l: Pick<LineForm, 'basis' | 'rate_pct'>) => percentOf(l.basis, l.rate_pct)
 
 export const colorOf = (daysLeft: number) => (daysLeft < 0 ? 'red' : daysLeft <= 30 ? 'orange' : 'sec')
 
@@ -427,7 +438,7 @@ export function daysOf(typed: string): number[] | null {
 
 /** Suspended duty that no guarantee in the same currency covers */
 export const uncovered = (m: Pick<Money, 'suspended' | 'guarantee_used' | 'guarantee_expired'>) =>
-  Math.max(0, m.suspended - (m.guarantee_used - m.guarantee_expired))
+  Math.max(0, minus(m.suspended, [m.guarantee_used, -m.guarantee_expired]))
 
 export const lineName = (l: { declaration_no: string | null; line_no: number; item_code: string | null }) =>
   `${l.declaration_no || '—'} / ${l.line_no}${l.item_code ? ` · ${l.item_code}` : ''}`

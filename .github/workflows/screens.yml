@@ -14,9 +14,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  screens:
+  # the tests are divided over four machines; the job "screens" below says whether all four parts passed
+  part:
+    name: screens part ${{ matrix.part }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # the map draws one test at a time (playwright.screens.config.ts), so it has its own two machines
+        include:
+          - { part: 1, project: screens, shard: 1/2 }
+          - { part: 2, project: screens, shard: 2/2 }
+          - { part: 3, project: map, shard: 1/2 }
+          - { part: 4, project: map, shard: 2/2 }
     services:
       pg:
         image: postgres:17
@@ -60,9 +71,10 @@ jobs:
       - name: Install the test browser
         run: npx playwright install --only-shell chromium # the runner image already has the system libraries
       - name: The main screens look the same (tests/pictures)
+        if: matrix.part == 3
         run: npm run test:pictures
       - name: The pictures that differ
-        if: failure()
+        if: failure() && matrix.part == 3
         uses: actions/upload-artifact@v4
         with:
           name: pictures
@@ -71,4 +83,15 @@ jobs:
           if-no-files-found: ignore
       - name: Screens and accessibility
         if: success() || failure()
-        run: npm run test:screens
+        run: npm run test:screens -- --project=${{ matrix.project }} --shard=${{ matrix.shard }}
+
+  screens:
+    needs: part
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: All parts passed
+        env:
+          RESULT: ${{ needs.part.result }}
+        run: test "$RESULT" = success

@@ -44,16 +44,17 @@ export const PLACE_LABEL: Record<string, string> = {
   AIRPORT: 'Airport',
   SITE: 'Site',
   FACTORY: 'Factory',
+  ZONE: 'Free Zone',
   OFFICE: 'Office',
   WAREHOUSE: 'Warehouse',
 }
-/** Sites have no type of their own yet: read it from the name (plant / office / warehouse). */
-const siteKind = (name: string) =>
-  /plant|factory|industrial|zone|mill/i.test(name)
-    ? 'FACTORY'
-    : /office|customer|supplier|\bhq\b|head/i.test(name)
-      ? 'OFFICE'
-      : 'WAREHOUSE'
+/** Sites have no type of their own yet: read it from the name (free zone / plant / office / warehouse). */
+const SITE_KINDS: [RegExp, string][] = [
+  [/(free|economic)\b.*\bzone/i, 'ZONE'],
+  [/plant|factory|industrial|zone|mill/i, 'FACTORY'],
+  [/office|customer|supplier|\bhq\b|head/i, 'OFFICE'],
+]
+const siteKind = (name: string) => SITE_KINDS.find(([words]) => words.test(name))?.[1] ?? 'WAREHOUSE'
 export const placeKind = (kind: string, name: string) => (kind === 'SITE' ? siteKind(name) : kind)
 /** Colours that tell one shipment's cargo from another in the close-up */
 export const CARGO_COLORS = [

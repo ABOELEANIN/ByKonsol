@@ -89,6 +89,7 @@ const PLACES: Record<string, string> = {
   AIRPORT: 'place-airport',
   CUSTOMS: 'place-customs',
   FACTORY: 'place-factory',
+  ZONE: 'place-free-zone',
   OFFICE: 'place-office-small',
   WAREHOUSE: 'place-warehouse',
 }

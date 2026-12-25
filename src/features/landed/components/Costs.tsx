@@ -13,6 +13,7 @@ import {
   DUTY,
   kindsIn,
   labelIn,
+  MISSING,
   money,
   packingForm,
   qty,
@@ -110,7 +111,12 @@ function Lot({ m, on, l, kinds }: { m: Landed; on: boolean; l: LotCost; kinds: s
       <Td style={{ ...num, color: C.text }}>
         <Value>{money(l.per_unit)}</Value>
         <Small>
-          <Word>{l.final ? 'Final' : 'With estimates'}</Word>
+          <Word>{l.final ? 'Final' : 'Not final'}</Word>
+          {l.missing?.map(x => (
+            <div key={x}>
+              <Word>{MISSING[x]}</Word>
+            </div>
+          ))}
         </Small>
       </Td>
       <Td>

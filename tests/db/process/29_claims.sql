@@ -20,7 +20,7 @@ create function t.gua(no text) returns jsonb language sql as $$ select c from js
 create function t.money(k text, cur text default 'EGP') returns numeric language sql as $$ select (c ->> k)::numeric from jsonb_array_elements(public.fn_rcv_home() -> 'money') c where c ->> 'currency' = cur $$;
 create function t.pick(kind text, no text) returns jsonb language sql as $$ select c from jsonb_array_elements(public.fn_rcv_lines(kind)) c where c ->> 'declaration_no' = no limit 1 $$;
 create function t.import(no text, kg numeric, usd numeric, more jsonb default '{}') returns void language plpgsql as $$ begin
-  execute t.declaration_sql(no, jsonb_build_object('acid_no', '1234567890123456789', 'status', 'RELEASED', 'released_at', current_date - 10, 'lodged_at', current_date - 20, 'lines', jsonb_build_array(
+  execute t.declaration_sql(no, jsonb_build_object('acid_no', '1234567890123456789', 'regime', 'DRAWBACK', 'status', 'RELEASED', 'released_at', current_date - 10, 'lodged_at', current_date - 20, 'lines', jsonb_build_array(
     jsonb_build_object('item_code', 'C-MAT', 'hs_code', '110100', 'quantity', kg, 'uom', 'KG', 'customs_value', usd, 'origin_country', 'EG'))) || more);
 end $$;
 create function t.export(no text, kg numeric, usd numeric, more jsonb default '{}') returns void language plpgsql as $$ begin

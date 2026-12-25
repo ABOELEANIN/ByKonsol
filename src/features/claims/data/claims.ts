@@ -6,8 +6,8 @@ import type { Db } from '@/infra/supabase/types'
 /** public.fn_rcv_home: guarantees, claims, deadlines, money per currency and legal sources of the organization. */
 export const claimsHome = (db: Db) => db.rpc('fn_rcv_home')
 
-/** public.fn_rcv_lines: declaration lines to choose from. PAY = duty paid, DRW = duty back, EDF = exports. */
-export const claimLines = (db: Db, kind: 'PAY' | 'DRW' | 'EDF') => db.rpc('fn_rcv_lines', { p_kind: kind })
+/** public.fn_rcv_lines: declaration lines to choose from. PAY = duty paid, DRW = duty back, FNL = refused goods of home use, EDF = exports. */
+export const claimLines = (db: Db, kind: 'PAY' | 'DRW' | 'FNL' | 'EDF') => db.rpc('fn_rcv_lines', { p_kind: kind })
 
 export const saveGuarantee = (db: Db, p: Json) => db.rpc('fn_rcv_guarantee_save', { p })
 export const saveGuaranteeMove = (db: Db, p: Json) => db.rpc('fn_rcv_guarantee_move_save', { p })
@@ -23,6 +23,16 @@ export const saveSource = (db: Db, p: Json) => db.rpc('fn_reg_source_save', { p 
 export const returnsHome = (db: Db) => db.rpc('fn_rcv_returns')
 export const saveReturn = (db: Db, p: Json) => db.rpc('fn_rcv_return_save', { p })
 export const undoReturn = (db: Db, id: number, note: string) => db.rpc('fn_rcv_return_undo', { p_id: id, p_note: note })
+
+/** The proof that goods which were exported again left the country */
+export const saveDeparture = (db: Db, id: number, day: string, ref: string) =>
+  db.rpc('fn_rcv_departure_save', { p_id: id, p_day: day, p_ref: ref })
+
+/** public.fn_rcv_rejections: goods refused for their quality, and the lots that can still be refused */
+export const rejectionsHome = (db: Db) => db.rpc('fn_rcv_rejections')
+export const saveRejection = (db: Db, p: Json) => db.rpc('fn_rcv_rejection_save', { p })
+/** What the supplier gave back and the like; with reverses_id it takes one back */
+export const saveSettlement = (db: Db, p: Json) => db.rpc('fn_rcv_settlement_save', { p })
 
 /** public.fn_rcv_extensions: extra months that were approved for a lot, and the lots whose period can be longer */
 export const extensionsHome = (db: Db) => db.rpc('fn_rcv_extensions')

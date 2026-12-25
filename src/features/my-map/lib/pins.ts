@@ -23,6 +23,7 @@ const PIN: Record<string, string> = {
   AIRPORT: 'airport',
   CUSTOMS: 'customs',
   FACTORY: 'factory',
+  ZONE: 'free-zone',
   OFFICE: 'office',
 }
 /** The round sign of a port or place */
