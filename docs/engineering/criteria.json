@@ -386,7 +386,7 @@
       "requirement": "Every text of the code and every message of the database exists in 12 languages",
       "threshold": "0 missing",
       "method": "npm run i18n:check",
-      "result": "0 of 7,824 texts missing in any of the 11 dictionaries, code and database functions",
+      "result": "0 of 8,300 texts missing in any of the 11 dictionaries, code and database functions",
       "status": "pass",
       "action": "Keep"
     },

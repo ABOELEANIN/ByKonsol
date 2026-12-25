@@ -72,5 +72,33 @@
       "Step completed from the email reply{a}: {b}",
       "Daily reference rate {a} (fawazahmed0 currency-api){b}"
     ]
+  },
+  "codes, short forms and formats that stay the same in every language": {
+    "texts": [
+      "MAIL C",
+      "MAIL P",
+      "MAIL S",
+      "MAIL W",
+      "DUNS",
+      "IATA",
+      "SCAC",
+      "AGADIR",
+      "MERCOSUR",
+      "FIFO",
+      "MSDS",
+      "METAR",
+      "DDEM",
+      "DSTG",
+      "GMAIL",
+      "IMAP",
+      "OUTLOOK",
+      "TELEGRAM"
+    ]
+  },
+  "kept in the database, shown nowhere": {
+    "texts": ["ENRICH", "OBJECT", "ARRAY", "BUILD", "PROD", "INFO"]
+  },
+  "shown with a name of their own: External Admin, External User": {
+    "texts": ["STAKEHOLDER ADMIN", "STAKEHOLDER USER"]
   }
 }

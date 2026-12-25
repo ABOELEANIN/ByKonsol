@@ -142,8 +142,8 @@
       "rule": "security/detect-non-literal-regexp",
       "count": 1,
       "reason": "Built from the app's own texts with every sign escaped, anchored, used on texts up to 1,000 characters, in the browser.",
-      "date": "2026-12-23",
-      "code": ["b70e2f369b45"]
+      "date": "2026-12-25",
+      "code": ["075b909ccc89"]
     },
     {
       "file": "src/features/intel/lib/connectors/awc.ts",

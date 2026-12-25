@@ -6,6 +6,16 @@ const FUNCTIONS = `select json_agg(json_build_object('fn', n.nspname || '.' || p
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname in ('public', 'core', 'cst', 'md', 'goods_services', 'intel', 'audit') and p.prokind = 'f'`
 
+// The words a column may hold (PENDING_APPROVAL); the screens show them as PENDING APPROVAL
+const CODES = `select json_agg(json_build_object('at', at, 'code', code)) from (
+  select c.conrelid::regclass || '.' || coalesce(a.attname, '') as at, m[1] as code
+    from pg_constraint c left join pg_attribute a on a.attrelid = c.conrelid and a.attnum = c.conkey[1],
+         regexp_matches(pg_get_constraintdef(c.oid), '''([A-Za-z][A-Za-z_]{3,})''::', 'g') m
+   where c.contype = 'c' and c.connamespace::regnamespace::text in ('public', 'core', 'cst', 'md', 'goods_services', 'intel', 'ops')
+  union
+  select t.typname, e.enumlabel from pg_enum e join pg_type t on t.oid = e.enumtypid
+   where t.typnamespace = 'public'::regnamespace and length(e.enumlabel) > 3) x`
+
 const TEXT = "'((?:[^']|'')+)'"
 const PLACES = [
   { re: new RegExp(`raise\\s+(?:exception\\s+)?(?:using\\s+message\\s*=\\s*)?${TEXT}`, 'gi') },
@@ -81,18 +91,22 @@ function joinedTexts(body) {
 }
 
 export function dbTexts(database) {
-  const out = execFileSync('psql', ['-X', '-At', '-d', database, '-c', FUNCTIONS], { maxBuffer: 1 << 28 }).toString()
+  const ask = sql =>
+    JSON.parse(execFileSync('psql', ['-X', '-At', '-d', database, '-c', sql], { maxBuffer: 1 << 28 }).toString())
   const texts = new Map()
   const add = (fn, raw) => {
     const text = raw.replace(/\s+/g, ' ').trim()
-    if (!isWords(text)) return
+    if (isWords(text)) keep(fn, text)
+  }
+  const keep = (fn, text) => {
     if (texts.has(text)) texts.get(text).at.push(fn)
     else texts.set(text, { text, at: [fn] })
   }
-  for (const { fn, body: source } of JSON.parse(out)) {
+  for (const { fn, body: source } of ask(FUNCTIONS)) {
     const body = source.replace(/--[^\n']*$/gm, '')
     for (const { re } of PLACES) for (const [, raw] of body.matchAll(re)) add(fn, holesNamed(raw.replace(/''/g, "'")))
     for (const text of joinedTexts(body)) add(fn, text)
   }
+  for (const { at, code } of ask(CODES)) keep(at, code.replace(/_/g, ' ').toUpperCase())
   return [...texts.values()]
 }
