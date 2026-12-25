@@ -203,7 +203,7 @@ exports[`a visitor who is not signed in > search/route.ts 1`] = `
 
 exports[`a visitor who is not signed in > site-icon/route.ts 1`] = `
 [
-  "GET 200",
+  "GET 307",
 ]
 `;
 

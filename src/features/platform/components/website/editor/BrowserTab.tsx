@@ -1,5 +1,5 @@
 'use client'
-import { BYK_ICON_SVG, DEFAULT_TAB_TITLE } from '@/lib/siteTab'
+import { BYK_TAB_ICON, DEFAULT_TAB_TITLE } from '@/lib/siteTab'
 import type { WebsiteModel } from '../../../hooks/useWebsiteEditor'
 
 /** The title and icon every page shows in the browser tab. */
@@ -25,12 +25,7 @@ export function BrowserTab({ m }: { m: WebsiteModel }) {
         What every page of the portal and the website shows in the browser tab. Changes go live when you press Publish.
       </p>
       <div className="we-tabprev" aria-label="Tab preview">
-        <img
-          src={c.tab.icon || `data:image/svg+xml;utf8,${encodeURIComponent(BYK_ICON_SVG)}`}
-          alt=""
-          width={16}
-          height={16}
-        />
+        <img src={c.tab.icon || BYK_TAB_ICON} alt="" width={16} height={16} />
         <span>{c.tab.title.trim() || DEFAULT_TAB_TITLE}</span>
       </div>
       <label className="we-field">
