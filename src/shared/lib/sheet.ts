@@ -62,7 +62,9 @@ export function toIsoDate(v: string): string {
     const y = +m[3] < 100 ? 2000 + +m[3] : +m[3]
     return `${y}-${pad(+m[2])}-${pad(+m[1])}`
   }
-  if (/^\d{5}(\.\d+)?$/.test(t)) return new Date(Math.round((+t - 25569) * 86400000)).toISOString().slice(0, 10)
+  // a date as Excel counts it: days since 1900, five digits before the point
+  if (/^\d{5}(\.|$)/.test(t) && Number.isFinite(+t))
+    return new Date(Math.round((+t - 25569) * 86400000)).toISOString().slice(0, 10)
   return ''
 }
 

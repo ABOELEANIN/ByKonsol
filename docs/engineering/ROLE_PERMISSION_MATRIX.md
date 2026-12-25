@@ -8,19 +8,21 @@ The people of another organization are tried by `npm run test:tenant`: they reac
 
 ## Work
 
-59 things people do, tried on the records of one organization. Department Manager and Internal User work in Purchasing there.
+61 things people do, tried on the records of one organization. Department Manager and Internal User work in Purchasing there.
 
 ### Orders
 
-|                                                      | Portal Super Admin | Logistics Manager | Department Manager | Internal User | External organization | Switched off | Without a department |
-| ---------------------------------------------------- | ------------------ | ----------------- | ------------------ | ------------- | --------------------- | ------------ | -------------------- |
-| see the purchase orders of the organization          | yes                | yes               | yes                | yes           |                       |              | yes                  |
-| save a purchase order                                | yes                | yes               | yes                | yes           |                       |              |                      |
-| save a sales order (work of Sales)                   | yes                | yes               |                    |               |                       |              |                      |
-| cancel a purchase order                              | yes                | yes               | yes                | yes           |                       |              |                      |
-| write in the order table past the functions          |                    |                   |                    |               |                       |              |                      |
-| choose how orders come in, in their own organization | yes                | yes               |                    |               | yes                   |              |                      |
-| choose how orders come in, in another organization   | yes                |                   |                    |               | yes                   |              |                      |
+|                                                                                                  | Portal Super Admin | Logistics Manager | Department Manager | Internal User | External organization | Switched off | Without a department |
+| ------------------------------------------------------------------------------------------------ | ------------------ | ----------------- | ------------------ | ------------- | --------------------- | ------------ | -------------------- |
+| see the purchase orders of the organization                                                      | yes                | yes               | yes                | yes           |                       |              | yes                  |
+| save a purchase order                                                                            | yes                | yes               | yes                | yes           |                       |              |                      |
+| save a sales order (work of Sales)                                                               | yes                | yes               |                    |               |                       |              |                      |
+| cancel a purchase order                                                                          | yes                | yes               | yes                | yes           |                       |              |                      |
+| write in the order table past the functions                                                      |                    |                   |                    |               |                       |              |                      |
+| choose how orders come in, in their own organization                                             | yes                | yes               |                    |               | yes                   |              |                      |
+| choose how orders come in, in another organization                                               | yes                |                   |                    |               | yes                   |              |                      |
+| choose how goods, bills, external organizations and locations come in, in their own organization | yes                | yes               |                    |               | yes                   |              |                      |
+| choose how goods, bills, external organizations and locations come in, in another organization   | yes                |                   |                    |               | yes                   |              |                      |
 
 ### Shipments
 

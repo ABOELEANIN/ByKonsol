@@ -122,14 +122,6 @@
       "code": ["3e6e89acda2a"]
     },
     {
-      "file": "src/features/orders/lib/ordersMapping.ts",
-      "rule": "security/detect-unsafe-regex",
-      "count": 1,
-      "reason": "Anchored, linear (digits then optional fraction); runs in the browser.",
-      "date": "2026-12-23",
-      "code": ["070c47f23b20"]
-    },
-    {
       "file": "src/infra/i18n/lookup.ts",
       "rule": "security/detect-unsafe-regex",
       "count": 2,
