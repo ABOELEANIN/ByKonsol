@@ -13,7 +13,6 @@ import LearningClient from '@/features/platform/components/learning/LearningClie
 import type { AiPlan, Dash } from '@/features/platform/lib/aiManager'
 import BLCheckForm from '@/features/shipments/components/BLCheckForm'
 import SignupClient from '@/features/signup/components/SignupClient'
-import BCacheGate from '@/infra/cache/BCacheGate'
 import { useTableUnderPointer } from '@/shared/ui/table/useTableUnderPointer'
 import { fakeDb } from './support/fakeDb'
 import { screenOf } from './support/hook'
@@ -492,15 +491,19 @@ describe('what the AI learns', () => {
 
 describe('the first loading of the cache', () => {
   let session: object | null
+  let mayMap = true
   let told: (event: string) => void
   const gate = async (path: string) => {
+    vi.resetModules() // the pictures of the earth are asked once for each opening of the app
+    const { default: BCacheGate } = await import('@/infra/cache/BCacheGate')
     backend.path = path
     window.history.replaceState(null, '', path)
     const onAuthStateChange = (to: typeof told) => {
       told = to
       return { data: { subscription: { unsubscribe: vi.fn() } } }
     }
-    backend.is = { auth: { onAuthStateChange, getSession: async () => ({ data: { session } }) } }
+    const rpc = async () => ({ data: mayMap, error: null })
+    backend.is = { rpc, auth: { onAuthStateChange, getSession: async () => ({ data: { session } }) } }
     page = await partOf(BCacheGate, {})
   }
 
@@ -518,6 +521,16 @@ describe('the first loading of the cache', () => {
     expect(cache.sync).toHaveBeenLastCalledWith(false)
     told('SIGNED_OUT')
     expect(cache.clearCache).toHaveBeenCalledTimes(1)
+  })
+
+  it('leaves out the pictures of the earth for who may not use My MAP', async () => {
+    session = {}
+    mayMap = false
+    await gate('/home')
+    await act(async () => {})
+    expect(cache.sync).toHaveBeenCalled()
+    expect(cache.warmWorld).not.toHaveBeenCalled()
+    mayMap = true
   })
 
   it('is emptied where nobody is signed in', async () => {

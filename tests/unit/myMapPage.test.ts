@@ -164,6 +164,30 @@ async function open(given: Record<string, unknown> = {}, session = false) {
   await settle()
 }
 
+describe('the filter by Portal Customer', () => {
+  const filter = () => page.at.querySelector<HTMLSelectElement>('select[aria-label="Portal Customer"]')
+  it('a portal admin sees all Portal Customers or one', async () => {
+    await open()
+    expect([...(filter()?.options || [])].map(o => o.text)).toEqual(['All Portal Customers', 'Nile', 'Delta'])
+    await act(async () => {
+      const list = filter()
+      if (!list) return
+      list.value = 'o2'
+      list.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+    await settle()
+    expect(server.calls.filter(c => JSON.stringify(c).includes('"p_company":"o2"')).length).toBeGreaterThan(0)
+    expect(globe().source.satInfo().carriers).toEqual([])
+  })
+  it('nobody else has it', async () => {
+    await open({ 'rpc.fn_my_map': { ...DATA, is_director: true } })
+    expect(filter()).toBeNull()
+    await page.leave()
+    await open({ 'rpc.fn_my_map': { ...DATA, is_admin: false, companies: null } })
+    expect(filter()).toBeNull()
+  })
+})
+
 describe('the globe', () => {
   it('gets the carriers, places and ports, and shows the own country first', async () => {
     await open()

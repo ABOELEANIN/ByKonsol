@@ -245,6 +245,7 @@ fn_map_place_names(p_lang text, p_cc text, p_border boolean DEFAULT false)>jsonb
 fn_map_port_info(p_kind text, p_code text)>jsonb
 fn_master_incoterms()>TABLE(code text, name text)
 fn_master_uoms()>TABLE(code text, name text, uom_class text, use text, kg_per_unit numeric)
+fn_may_use_my_map()>boolean
 fn_microsoft_oauth_client()>jsonb
 fn_microsoft_oauth_status()>jsonb
 fn_module_save(p_code text, p_on boolean, p_company uuid DEFAULT NULL::uuid)>jsonb

@@ -12,6 +12,15 @@ describe('visible menu', () => {
     expect(hrefs(menu('logistics_manager'))).toContain('/customs')
     expect(hrefs(menu('logistics_manager', { customsOn: false })).filter(h => h.startsWith('/customs'))).toEqual([])
   })
+  it('My MAP only for managers, directors and portal admins', () => {
+    const has = (role: Role) => {
+      const m = menu(role)
+      return [...m.top, ...m.groups.flatMap(g => g.items)].some(i => i.href.startsWith('/my-map'))
+    }
+    const roles = ['super_admin', 'portal_admin', 'logistics_director', 'logistics_manager'] as const
+    expect(roles.map(has)).toEqual([true, true, true, true])
+    expect([has('stakeholder_admin'), has('stakeholder_user')]).toEqual([false, false])
+  })
   it('process pages by the right to build, not by the role', () => {
     expect(hrefs(menu('portal_admin'))).not.toContain('/templates')
     expect(hrefs(menu('logistics_manager', { canBuildProcesses: true }))).toContain('/templates')

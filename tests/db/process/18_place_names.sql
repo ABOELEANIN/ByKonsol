@@ -2,7 +2,7 @@
 delete from md.place_name;
 insert into intel.airports (ident, iata_code, name, airport_type, latitude, longitude, country_code, municipality)
 values ('T-QAA', 'QQQ', 'T First Airport', 'large_airport', 1, 1, 'QX', 'T City'), ('T-QAB', 'QQR', 'T Second Airport', 'small_airport', 2, 2, 'QX', 'T City');
-select id as uid from public.users where is_active order by id limit 1 \gset
+select t.id('manager') as uid \gset
 select set_config('request.jwt.claims', jsonb_build_object('sub', :'uid', 'role', 'authenticated')::text, false);
 select t.ok('places', 'no names yet', public.fn_map_place_names('ar', 'QX') = '{}');
 select public.fn_map_place_names('ar', 'QX');

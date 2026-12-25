@@ -8,6 +8,18 @@ import { sync, onProgress, clearCache } from '@/infra/cache/bcache'
 // later checks run quietly. Signing out empties the cache.
 const SKIP = (p: string) => p === '/' || p.startsWith('/login') || p.startsWith('/auth') || p.startsWith('/api')
 
+/** The pictures of the earth are big: only who may use My MAP gets them. Asked once for each opening of the app. */
+let mapAsked = false
+async function warmMap(sb: ReturnType<typeof createClient>) {
+  if (mapAsked) return
+  mapAsked = true
+  const { data, error } = await sb.rpc('fn_may_use_my_map')
+  if (error) mapAsked = false // asked again at the next check
+  if (!data) return
+  const { warmWorld } = await import('@/infra/cache/mapcache')
+  warmWorld()
+}
+
 export default function BCacheGate() {
   const path = usePathname() || '/'
   const [st, setSt] = useState<{ busy: boolean; done: number; total: number; first: boolean }>({
@@ -28,7 +40,7 @@ export default function BCacheGate() {
       sb.auth.getSession().then(({ data: d }) => {
         if (d?.session) {
           sync(force)
-          import('@/infra/cache/mapcache').then(m => m.warmWorld()).catch(() => {})
+          warmMap(sb).catch(() => {})
         } else {
           clearCache()
         }

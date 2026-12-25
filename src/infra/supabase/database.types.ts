@@ -5371,6 +5371,10 @@ export type Database = {
           kg_per_unit: number | null
         }[]
       }
+      fn_may_use_my_map: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       fn_microsoft_oauth_client: {
         Args: Record<PropertyKey, never>
         Returns: JsonResult

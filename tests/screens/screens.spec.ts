@@ -2431,6 +2431,42 @@ test('My MAP as the start page: full screen after signing in, from CONTINUE, and
   await expect.poll(isFull).toBe(true)
 })
 
+test('My MAP is only for managers and portal admins, who alone filter by Portal Customer', async ({ page }) => {
+  test.setTimeout(120_000)
+  addPerson('map_inside', 'stakeholder_user', 'manager')
+  addPerson('map_outside', 'stakeholder_admin', 'manager')
+  await page.route(/^https:/, r => r.abort()) // the globe itself is tested above
+  const link = page.getByRole('link', { name: 'MY MAP', exact: true })
+  for (const who of ['map_inside', 'map_outside']) {
+    await signIn(page, who)
+    for (const path of ['/my-map', '/my-map/full']) {
+      await page.goto(path)
+      await page.waitForURL(u => !u.pathname.startsWith('/my-map'))
+    }
+    await expect(page.getByRole('navigation').first(), who).toBeVisible()
+    await expect(link, who).toHaveCount(0)
+    await page.goto('/settings')
+    await expect(page.getByRole('button', { name: 'APPEARANCE SETTINGS', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'MY MAP SETTINGS', exact: true })).toHaveCount(0)
+    await page.context().clearCookies()
+  }
+  const filter = page.getByLabel('Portal Customer')
+  await signIn(page, 'manager')
+  await page.goto('/my-map')
+  await expect(page.locator('.byk-mapwrap')).toBeVisible()
+  await expect(link.first()).toBeVisible()
+  await expect(filter).toHaveCount(0)
+  await page.context().clearCookies()
+  await signIn(page, 'platform')
+  await page.goto('/my-map/full')
+  await expect(filter).toBeVisible()
+  await expect(filter.locator('option').first()).toHaveText('All Portal Customers')
+  const asked = page.waitForRequest(r => r.url().includes('fn_my_map') && /"p_company":"/.test(r.postData() || ''))
+  await filter.selectOption({ index: 1 })
+  await asked
+  await page.screenshot({ path: process.env.MAP_SHOT || 'test-results/my-map-filter.png' })
+})
+
 test('the start address opens the usual page when no start page is chosen', async ({ page }) => {
   await signIn(page, 'manager')
   await page.goto('/start')
@@ -8836,7 +8872,7 @@ test('My MAP: search, filters, counts and organizations show the right shipments
     const one = r.request().postDataJSON().p_company
     const shipments = one ? all.filter(s => s.organization_id === one) : all
     return r.fulfill({
-      json: { is_admin: true, is_director: true, now: day(0), companies, carriers: [], shipments },
+      json: { is_admin: true, is_director: false, now: day(0), companies, carriers: [], shipments },
     })
   })
   // in daylight: the test machine draws without a graphics card, and night is not what this test is about
@@ -8936,7 +8972,7 @@ test('My MAP: another organization never shows the shipments or the filters of t
     if (one === 'a') await slow
     if (refuse) return r.fulfill({ status: 500, json: { message: 'The map is not available now' } })
     const shipments = one ? all.filter(s => s.organization_id === one) : all
-    return r.fulfill({ json: { is_admin: true, is_director: true, now, companies, carriers: [], shipments } })
+    return r.fulfill({ json: { is_admin: true, is_director: false, now, companies, carriers: [], shipments } })
   })
   await signIn(page, 'manager')
   await page.goto('/my-map')

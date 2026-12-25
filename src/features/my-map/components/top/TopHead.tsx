@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { font, lang, type MapData } from '../../lib/mapLib'
+import { lang } from '../../lib/mapLib'
 import type { MyMap } from '../useMyMap'
 
 const NARROW = { alignItems: 'center', gap: 8 }
@@ -19,7 +19,7 @@ function About({ m }: { m: MyMap }) {
 
 /** Name of the page, how fresh the map is, and the organization */
 export function TopHead({ m }: { m: MyMap }) {
-  const { companyName, liveData, narrow, admin } = m
+  const { companyName, narrow, admin } = m
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', ...(narrow ? NARROW : WIDE) }}>
       <div style={{ flex: narrow ? '1 1 200px' : '1 1 320px', minWidth: 0 }}>
@@ -44,7 +44,6 @@ export function TopHead({ m }: { m: MyMap }) {
           {!admin && <span translate="no"> · {companyName}</span>}
         </div>
       </div>
-      {admin && liveData?.companies && <OrganizationPicker m={m} companies={liveData.companies} />}
     </div>
   )
 }
@@ -104,36 +103,5 @@ function Live({ m }: { m: MyMap }) {
         </span>
       ) : null}
     </span>
-  )
-}
-
-function OrganizationPicker({ m, companies }: { m: MyMap; companies: NonNullable<MapData['companies']> }) {
-  const { company, setCompany, setSel, narrow } = m
-  return (
-    <select
-      value={company}
-      onChange={e => {
-        setCompany(e.target.value)
-        setSel(null)
-      }}
-      aria-label="Organization"
-      style={{
-        background: 'var(--byk-surface)',
-        color: 'var(--byk-text)',
-        border: '1px solid var(--byk-border)',
-        borderRadius: 6,
-        padding: narrow ? '6px 8px' : '7px 10px',
-        fontFamily: font,
-        fontSize: narrow ? 12 : 13,
-        maxWidth: '100%',
-      }}
-    >
-      <option value="">All organizations</option>
-      {companies.map(c => (
-        <option key={c.id} value={c.id} translate="no">
-          {c.name}
-        </option>
-      ))}
-    </select>
   )
 }

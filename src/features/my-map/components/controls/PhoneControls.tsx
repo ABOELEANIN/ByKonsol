@@ -1,5 +1,5 @@
 import type { MyMap } from '../useMyMap'
-import { ColourBy, CountryPicker, PortTypes } from './MapChoices'
+import { ColourBy, CountryPicker, CustomerPicker, PortTypes } from './MapChoices'
 import { FullButton, MapSwitches, SettingsButton, TiltSwitches } from './ToolButtons'
 import { ViewButtons } from './ViewButtons'
 
@@ -38,6 +38,7 @@ function PhoneSettings({ m, globe }: { m: MyMap; globe: boolean }) {
         ...{ boxShadow: '0 8px 28px rgba(0,0,0,.35)', display: 'flex', flexDirection: 'column', gap: 8 },
       }}
     >
+      <CustomerPicker m={m} />
       {multi && <ColourBy m={m} />}
       {globe && countries.length > 0 && <CountryPicker m={m} />}
       {globe && <PortTypes m={m} />}

@@ -552,9 +552,9 @@ read | intel.maritime_data | SLDIXOU
 read | intel.track_points | SLDIU
 read | intel.watchlist | SLDIU
 read | languages | SLDIXOU
-read | map_places | SLDIXOU
-read | map_shipments | SLDIU
-read | map_sim_carriers | SLDIXOU
+read | map_places | SL
+read | map_shipments | SL
+read | map_sim_carriers | SL
 read | mdx_tables | S
 read | memberships | SLDIU
 read | modules | SLDIXOU

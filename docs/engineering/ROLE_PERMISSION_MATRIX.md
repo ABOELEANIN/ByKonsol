@@ -306,9 +306,9 @@ Empty: nobody.
 | intel.track_points                           | SLDIU   |      |        |        |
 | intel.watchlist                              | SLDIU   | SLDI | SLDI   | SLDI   |
 | languages                                    | SLDIXOU | S    | S      | S      |
-| map_places                                   | SLDIXOU |      |        |        |
-| map_shipments                                | SLDIU   | S    | S      | S      |
-| map_sim_carriers                             | SLDIXOU |      |        |        |
+| map_places                                   | SL      |      |        |        |
+| map_shipments                                | SL      | S    | S      | S      |
+| map_sim_carriers                             | SL      |      |        |        |
 | mdx_tables                                   | S       | S    | S      | S      |
 | memberships                                  | SLDIU   | S    | S      | S      |
 | modules                                      | SLDIXOU |      |        |        |

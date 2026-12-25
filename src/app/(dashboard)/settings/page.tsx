@@ -9,7 +9,7 @@ import { FxScheduleSettings } from '@/features/master-data/settings'
 import { EmailSettings, WecomSettings, WhatsAppSettings } from '@/features/messaging/settings'
 import { MapSettings } from '@/features/my-map/settings'
 import { OrderEntrySettings } from '@/features/orders/settings'
-import { getMe } from '@/infra/session/me'
+import { getMe, mayUseMyMap } from '@/infra/session/me'
 import { getSignedIn } from '@/infra/session/user'
 import { PageHeader } from '@/shared/ui/kit'
 import { Account, System, pickedOrganization, portalOrganizations } from './parts'
@@ -33,7 +33,7 @@ export default async function SettingsPage(props: { searchParams: Promise<{ comp
       <div className="byk-set2-cards">
         <Account user={user} />
         <AppearanceCard />
-        <MapSettings />
+        {mayUseMyMap(me) && <MapSettings />}
         <EmailSettings
           companyId={me.tenant_id}
           companyName={me.organization_name}
