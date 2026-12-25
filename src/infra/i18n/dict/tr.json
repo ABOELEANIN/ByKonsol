@@ -8533,5 +8533,6 @@
   "LOGISTICS PROVIDER": "LOJİSTİK SAĞLAYICI",
   "Logistics Provider": "Lojistik sağlayıcı",
   "LOGISTICS PROVIDER PORTAL": "LOJİSTİK SAĞLAYICI PORTALI",
-  "Search logistics provider name or code": "Lojistik sağlayıcı adı veya kodu ara"
+  "Search logistics provider name or code": "Lojistik sağlayıcı adı veya kodu ara",
+  "{a} days after {b}": "{b} sonrası {a} gün"
 }

@@ -8533,5 +8533,6 @@
   "LOGISTICS PROVIDER": "लॉजिस्टिक्स प्रदाता",
   "Logistics Provider": "लॉजिस्टिक्स प्रदाता",
   "LOGISTICS PROVIDER PORTAL": "लॉजिस्टिक्स प्रदाता पोर्टल",
-  "Search logistics provider name or code": "लॉजिस्टिक्स प्रदाता का नाम या कोड खोजें"
+  "Search logistics provider name or code": "लॉजिस्टिक्स प्रदाता का नाम या कोड खोजें",
+  "{a} days after {b}": "{b} के {a} दिन बाद"
 }

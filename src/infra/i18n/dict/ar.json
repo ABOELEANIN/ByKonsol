@@ -8533,5 +8533,6 @@
   "LOGISTICS PROVIDER": "مزود الخدمات اللوجستية",
   "Logistics Provider": "مزود الخدمات اللوجستية",
   "LOGISTICS PROVIDER PORTAL": "بوابة مزود الخدمات اللوجستية",
-  "Search logistics provider name or code": "ابحث باسم مزود الخدمات اللوجستية أو رمزه"
+  "Search logistics provider name or code": "ابحث باسم مزود الخدمات اللوجستية أو رمزه",
+  "{a} days after {b}": "بعد {a} يومًا من {b}"
 }

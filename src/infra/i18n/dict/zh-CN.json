@@ -8533,5 +8533,6 @@
   "LOGISTICS PROVIDER": "物流服务商",
   "Logistics Provider": "物流服务商",
   "LOGISTICS PROVIDER PORTAL": "物流服务商门户",
-  "Search logistics provider name or code": "搜索物流服务商名称或代码"
+  "Search logistics provider name or code": "搜索物流服务商名称或代码",
+  "{a} days after {b}": "{b}后 {a} 天"
 }

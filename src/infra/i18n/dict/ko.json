@@ -8533,5 +8533,6 @@
   "LOGISTICS PROVIDER": "물류 제공업체",
   "Logistics Provider": "물류 제공업체",
   "LOGISTICS PROVIDER PORTAL": "물류 제공업체 포털",
-  "Search logistics provider name or code": "물류 제공업체 이름 또는 코드 검색"
+  "Search logistics provider name or code": "물류 제공업체 이름 또는 코드 검색",
+  "{a} days after {b}": "{b} 후 {a}일"
 }
