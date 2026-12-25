@@ -66,8 +66,17 @@ export const moduleSave = (db: Db, args: RpcArgs<'fn_module_save'>) => db.rpc('f
 /** public.fn_modules_get */
 export const modulesGet = (db: Db, args: RpcArgs<'fn_modules_get'>) => db.rpc('fn_modules_get', args)
 
-/** public.fn_unlocode_search */
-export const unlocodeSearch = (db: Db, args: RpcArgs<'fn_unlocode_search'>) => db.rpc('fn_unlocode_search', args)
+/** public.fn_cst_places: places for filing, loading or discharge */
+export const cstPlaces = (db: Db, args: RpcArgs<'fn_cst_places'>) => db.rpc('fn_cst_places', args)
+
+/** public.fn_cst_places_home */
+export const cstPlacesHome = (db: Db) => db.rpc('fn_cst_places_home')
+
+/** public.fn_cst_place_save */
+export const cstPlaceSave = (db: Db, args: RpcArgs<'fn_cst_place_save'>) => db.rpc('fn_cst_place_save', args)
+
+/** public.fn_cst_places_report */
+export const cstPlacesReport = (db: Db, args: RpcArgs<'fn_cst_places_report'>) => db.rpc('fn_cst_places_report', args)
 
 // Reads and changes that one route or screen needs, each under its own name.
 /** The first rows of a list that match the typed text */

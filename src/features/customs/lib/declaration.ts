@@ -23,6 +23,15 @@ export const newDeclaration = (type: 'ICD' | 'ECD'): Dec => ({
 /** A stored declaration as the form shows it: no empty values, an older one gets its type from its direction */
 export const forForm = (data: Dec): Dec => ({
   ...data,
+  filing_confirmed: !!data.filing_confirmed_at,
+  original_ids: (data.originals || []).map(o => o.id),
+  place_reason: '',
+  before: {
+    customs_office: data.customs_office,
+    loading_place: data.loading_place,
+    discharge_place: data.discharge_place,
+    status: data.status,
+  },
   decl_type: data.decl_type || (data.direction === 'EXPORT' ? 'ECD' : 'ICD'),
   lines: (data.lines || []).map(l => ({
     ...l,
@@ -143,10 +152,6 @@ export function afterSave<T extends { id?: string }>(now: T | null, sent: T, sav
 
 export const hsOptions = (rows: { code: string; description: string | null }[]): Opt[] =>
   rows.map(h => ({ value: h.code, label: `${h.code} · ${h.description || ''}` }))
-
-export const portOptions = (
-  rows: { code: string; name: string; country: string; country_name?: string | null }[],
-): Opt[] => rows.map(p => ({ value: p.code, label: `${p.code} · ${p.name}, ${p.country_name || p.country}` }))
 
 /** Enough typed to look for an HS code: two digits, or three letters of its description */
 export const hsWorthAsking = (q: string) => q.replace(/\D/g, '').length >= 2 || q.length >= 3

@@ -40,6 +40,7 @@ export type Price = {
   price: number
   minimum: number | null
   port_code: string | null
+  port_role: string
   feet: number | null
   free_days: number | null
   currency: string | null
@@ -194,6 +195,12 @@ export const BASES: Opt[] = [
 ]
 /** The ways that can be part of a mix */
 export const MIXABLE = BASES.filter(b => b.value !== 'MIX' && b.value !== 'CHARGEABLE_WEIGHT')
+/** Which place the port of a price is */
+export const PORT_ROLES: Opt[] = [
+  { value: 'POF', label: 'Port of filing (POF)' },
+  { value: 'POL', label: 'Port of loading (POL)' },
+  { value: 'POD', label: 'Port of discharge (POD)' },
+]
 export const PRICE_BASES: Opt[] = [
   { value: 'CONSIGNMENT', label: 'Consignment' },
   { value: 'CONTAINER', label: 'Container' },
@@ -332,11 +339,13 @@ export const notInside = (f: PackingForm) =>
   Math.max(0, Number((f.quantity - f.containers.reduce((sum, c) => sum + Number(c.qty || 0), 0)).toFixed(6)))
 
 export type PriceForm = Record<
-  ('id' | 'contract_id' | 'charge_code' | 'basis' | 'price') | ('minimum' | 'port_code' | 'feet' | 'free_days'),
+  | ('id' | 'contract_id' | 'charge_code' | 'basis' | 'price')
+  | ('minimum' | 'port_code' | 'port_role' | 'feet' | 'free_days'),
   string
 >
 export const priceForm = (p: Partial<Price>): PriceForm => ({
   ...{ id: text(p.id), contract_id: text(p.contract_id), charge_code: text(p.charge_code) },
   ...{ basis: p.basis || 'CONSIGNMENT', price: text(p.price), minimum: text(p.minimum) },
-  ...{ port_code: text(p.port_code), feet: text(p.feet), free_days: text(p.free_days) },
+  ...{ port_code: text(p.port_code), port_role: p.port_role || 'POD' },
+  ...{ feet: text(p.feet), free_days: text(p.free_days) },
 })

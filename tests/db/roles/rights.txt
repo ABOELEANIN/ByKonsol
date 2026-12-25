@@ -415,6 +415,8 @@ read | cst.custody_period | SL
 read | cst.declaration | SLDIU
 read | cst.declaration_line | SLDIU
 read | cst.declaration_line_invoice | SLDIU
+read | cst.declaration_original | SLDIU
+read | cst.declaration_place_change | SLDIU
 read | cst.declaration_tax | SLDIU
 read | cst.guarantee | SL
 read | cst.guarantee_move | SL
@@ -424,6 +426,7 @@ read | cst.machine_rule | SLX
 read | cst.machine_stay | SL
 read | cst.origin_proof | SL
 read | cst.origin_proof_line | SL
+read | cst.place_setting | SLDIU
 read | cst.qiz_entry | SL
 read | cst.qiz_facility | SL
 read | cst.qiz_period | SL

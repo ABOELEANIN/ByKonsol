@@ -106,7 +106,7 @@ describe('estimated positions', () => {
 
 describe('journey of a shipment', () => {
   it('keeps the moments when the form is opened and saved', () => {
-    const saved = { mode: 'Ocean FCL', vessel: 'Test Star', voyage: null, from: 'CNSHA', to: 'EGALY' }
+    const saved = { mode: 'Ocean FCL', vessel: 'Test Star', voyage: null, from: 'CNSHA', to: 'EGALY', via: 'AEJEA' }
     const form = formOf({ ...saved, etd: '2026-12-01T08:30:00+00:00', atd: null, eta: null, ata: null })
     expect(form).toMatchObject({ mode: 'SEA', vessel: 'Test Star', voyage: '', atd: '' })
     expect(toSave(form)).toMatchObject({ etd: '2026-12-01T08:30:00.000Z', atd: '' })

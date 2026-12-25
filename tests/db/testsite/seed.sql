@@ -102,7 +102,8 @@ select seed.as_person('portaladmin');
 select public.fn_flow_publish(seed.id('template'));
 
 insert into md.unl (row_key, unl_code, unl_name, cnt_code, seaport, tenant_id, active) values ('CNSHA', 'CNSHA', 'Shanghai', 'CN', true, seed.id('PLATFORM'), true),
-  ('EGALY', 'EGALY', 'Alexandria', 'EG', true, seed.id('PLATFORM'), true) on conflict do nothing;
+  ('EGALY', 'EGALY', 'Alexandria', 'EG', true, seed.id('PLATFORM'), true), ('EGCAI', 'EGCAI', 'Cairo', 'EG', false, seed.id('PLATFORM'), true) on conflict do nothing;
+update md.unl set customs_office = true, import_filing = true, export_filing = true, transport_modes = case when seaport then 'Sea, Road' else 'Air, Road' end, loading = seaport, discharge = seaport where unl_code in ('EGALY', 'EGCAI');
 
 -- 30 shipments; a third waits for the approval
 select seed.as_person('manager');
