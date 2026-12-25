@@ -48,7 +48,7 @@
       "{a}Changed columns (+added / -removed): {b}",
       "{a}New functions: {b}",
       "{a}Removed functions: {b}",
-      "{a}App change notes:",
+      "App change notes, the newest first:",
       "Issued by: {a}",
       "Gazette: {a} {b}",
       "Effective: {a}",
