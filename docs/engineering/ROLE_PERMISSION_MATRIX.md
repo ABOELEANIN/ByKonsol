@@ -456,7 +456,7 @@ Empty: nobody.
 | fn_email_link_shipments(uuid,uuid[])                                   | S      |
 | fn_email_unlink_shipment(uuid,uuid)                                    | S      |
 | fn_flow_save_point(uuid,text)                                          | S      |
-| fn_flow_start_manual(uuid,text,text)                                   | SLDI   |
+| fn_flow_start_manual(uuid,text,text,text)                              | SLDI   |
 | fn_flow_test_answer(uuid,uuid,text,jsonb,text)                         | S      |
 | fn_flow_test_clear(uuid)                                               | S      |
 | fn_function_save(uuid,text,uuid)                                       | SL     |
