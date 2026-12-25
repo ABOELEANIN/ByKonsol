@@ -7091,6 +7091,8 @@
   "Anonymous": "匿名",
   "OurAirports CSV is missing column {a}": "OurAirports CSV に列 {a} がありません",
   "OURAIRPORTS endpoint {a} has no sync handler": "OURAIRPORTS エンドポイント {a} に同期ハンドラーがありません",
+  "PANVAYA endpoint {a} has no sync handler": "PANVAYA エンドポイント {a} には同期処理がありません",
+  "Signed in; credits left: {a}": "サインイン済み。残りクレジット: {a}",
   "{a} large and medium airports with IATA codes in today's file": "本日のファイルにある IATA コード付きの大規模および中規模空港：{a} 件",
   "Invalid JSON from {a}": "{a} からの無効な JSON",
   "HTTP {a} from {b}/{c}: {d}": "{b}/{c} からの HTTP {a}：{d}",

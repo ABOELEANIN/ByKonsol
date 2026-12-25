@@ -7091,6 +7091,8 @@
   "Anonymous": "익명",
   "OurAirports CSV is missing column {a}": "OurAirports CSV에 {a} 열이 없습니다",
   "OURAIRPORTS endpoint {a} has no sync handler": "OURAIRPORTS 엔드포인트 {a}에 동기화 핸들러가 없습니다",
+  "PANVAYA endpoint {a} has no sync handler": "PANVAYA 엔드포인트 {a}에는 동기화 처리기가 없습니다",
+  "Signed in; credits left: {a}": "로그인됨, 남은 크레딧: {a}",
   "{a} large and medium airports with IATA codes in today's file": "오늘 파일의 IATA 코드가 있는 대형 및 중형 공항 {a}개",
   "Invalid JSON from {a}": "{a}에서 받은 잘못된 JSON",
   "HTTP {a} from {b}/{c}: {d}": "{b}/{c}에서 HTTP {a}: {d}",

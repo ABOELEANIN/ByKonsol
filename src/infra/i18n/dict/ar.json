@@ -7091,6 +7091,8 @@
   "Anonymous": "مجهول",
   "OurAirports CSV is missing column {a}": "ملف OurAirports CSV يفتقد العمود {a}",
   "OURAIRPORTS endpoint {a} has no sync handler": "نقطة النهاية OURAIRPORTS {a} ليس لها معالج مزامنة",
+  "PANVAYA endpoint {a} has no sync handler": "ليس لنقطة النهاية PANVAYA {a} معالج مزامنة",
+  "Signed in; credits left: {a}": "تم تسجيل الدخول؛ الرصيد المتبقي: {a}",
   "{a} large and medium airports with IATA codes in today's file": "{a} من المطارات الكبيرة والمتوسطة التي لها رموز IATA في ملف اليوم",
   "Invalid JSON from {a}": "JSON غير صالح من {a}",
   "HTTP {a} from {b}/{c}: {d}": "HTTP {a} من {b}/{c}: {d}",

@@ -14,6 +14,7 @@ const { POST: ASSISTANT } = await import('@/app/api/assistant/route')
 const { POST: TOOL } = await import('@/app/api/tools/ai/route')
 const { POST: IMPORT } = await import('@/app/api/orders/ai-import/route')
 const { POST: REPLY } = await import('@/app/api/email/agent-reply/route')
+const { POST: SAILINGS } = await import('@/app/api/route/sailings/route')
 const { POST: TRUCK } = await import('@/app/api/route/truck/route')
 
 const ID = '00000000-0000-4000-8000-000000000001'
@@ -386,5 +387,45 @@ describe('the route of a truck', () => {
     service(body, status)
     expect(await ask()).toEqual({ status: 502, ok: false, error })
     expect(db.own.last('rpc.fn_truck_route_log', 'call')).toMatchObject({ p_error: error })
+  })
+})
+
+describe('the sailings between two ports', () => {
+  const ask = async (body: object = {}) => answer(await SAILINGS(sent({ from: 'egaly', to: 'NLRTM', ...body })))
+  const on = { 'rpc.fn_intel_all_get': true, 'rpc.fn_intel_provider': { enabled: true } }
+  const admin = { id: 'me', isPlatformAdmin: true }
+  beforeEach(() => {
+    now.me = admin
+    vi.stubEnv('PANVAYA_API_KEY', 'hidden')
+  })
+  it('are asked with clean input', async () => {
+    world({}, on)
+    const asked = service({ sailings: [{ carrier: 'MSC', departure: '2026-12-30T08:00:00Z' }] })
+    expect(await ask({ date: 'tomorrow', weeks: 2, carriers: ['mscu', '1; x'] })).toMatchObject({
+      status: 200,
+      from: 'EGALY',
+      sailings: [{ carrier: 'MSC' }],
+    })
+    expect(asked[0].body).toEqual({ origin: 'EGALY', destination: 'NLRTM', weeks: 2, carriers: ['MSCU'] })
+  })
+  it.each([
+    [null, {}, on, 401, /Not signed in/],
+    [{ id: 'me' }, {}, on, 403, /Portal Admins/],
+    [admin, { to: 'Rotterdam' }, on, 400, /Pick a FROM/],
+    [admin, {}, { ...on, 'rpc.fn_intel_all_get': false }, 409, /All APIs are switched off/],
+    [admin, {}, { ...on, 'rpc.fn_intel_provider': { enabled: false } }, 409, /This API is switched off/],
+  ])('%o asking %o is refused before anything is spent', async (me, body, own, status, error) => {
+    now.me = me
+    world({}, own)
+    const asked = service({})
+    expect(await ask(body)).toEqual({ status, ok: false, error: expect.stringMatching(error) })
+    expect(asked).toEqual([])
+  })
+  it('say what is missing or what failed', async () => {
+    world({}, on)
+    service({}, 402)
+    expect(await ask()).toMatchObject({ status: 502, ok: false })
+    vi.stubEnv('PANVAYA_API_KEY', '')
+    expect(await ask()).toMatchObject({ status: 502, error: 'Missing environment variable(s): PANVAYA_API_KEY' })
   })
 })

@@ -7091,6 +7091,8 @@
   "Anonymous": "匿名",
   "OurAirports CSV is missing column {a}": "OurAirports CSV 缺少列 {a}",
   "OURAIRPORTS endpoint {a} has no sync handler": "OURAIRPORTS 端点 {a} 没有同步处理程序",
+  "PANVAYA endpoint {a} has no sync handler": "PANVAYA 端点 {a} 没有同步处理程序",
+  "Signed in; credits left: {a}": "已登录；剩余额度：{a}",
   "{a} large and medium airports with IATA codes in today's file": "今日文件中有 {a} 个带 IATA 代码的大中型机场",
   "Invalid JSON from {a}": "来自 {a} 的 JSON 无效",
   "HTTP {a} from {b}/{c}: {d}": "来自 {b}/{c} 的 HTTP {a}：{d}",

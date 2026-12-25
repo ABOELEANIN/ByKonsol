@@ -7091,6 +7091,8 @@
   "Anonymous": "गुमनाम",
   "OurAirports CSV is missing column {a}": "OurAirports CSV में कॉलम {a} गायब है",
   "OURAIRPORTS endpoint {a} has no sync handler": "OURAIRPORTS एंडपॉइंट {a} का कोई सिंक हैंडलर नहीं है",
+  "PANVAYA endpoint {a} has no sync handler": "PANVAYA एंडपॉइंट {a} के लिए कोई सिंक हैंडलर नहीं है",
+  "Signed in; credits left: {a}": "साइन इन हो गया; शेष क्रेडिट: {a}",
   "{a} large and medium airports with IATA codes in today's file": "आज की फ़ाइल में IATA कोड वाले {a} बड़े और मध्यम हवाई अड्डे",
   "Invalid JSON from {a}": "{a} से अमान्य JSON",
   "HTTP {a} from {b}/{c}: {d}": "{b}/{c} से HTTP {a}: {d}",

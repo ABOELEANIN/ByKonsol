@@ -7091,6 +7091,8 @@
   "Anonymous": "Anonim",
   "OurAirports CSV is missing column {a}": "OurAirports CSV dosyasında {a} sütunu eksik",
   "OURAIRPORTS endpoint {a} has no sync handler": "OURAIRPORTS uç noktası {a} için senkronizasyon işleyicisi yok",
+  "PANVAYA endpoint {a} has no sync handler": "PANVAYA {a} uç noktasının eşitleme işleyicisi yok",
+  "Signed in; credits left: {a}": "Oturum açıldı; kalan kredi: {a}",
   "{a} large and medium airports with IATA codes in today's file": "Bugünkü dosyada IATA kodlu {a} büyük ve orta ölçekli havalimanı",
   "Invalid JSON from {a}": "{a} kaynağından geçersiz JSON",
   "HTTP {a} from {b}/{c}: {d}": "{b}/{c} adresinden HTTP {a}: {d}",

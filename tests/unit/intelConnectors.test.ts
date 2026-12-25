@@ -1,6 +1,7 @@
 // Aircraft and airports from outside: what is asked, what is made of the answer, and what happens when none comes.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { CONNECTORS } from '@/features/intel/lib/connectors'
+import { searchSailings } from '@/features/intel/lib/connectors/panvaya'
 import { redact, request } from '@/features/intel/lib/http'
 import type { ConnectorCtx } from '@/features/intel/lib/types'
 
@@ -166,5 +167,60 @@ describe('answers with gaps', () => {
     const { airports } = await run(`${head}\n\nX,small_airport,Field,1,2,,,abc`, { types: ['small_airport'] })
     expect(airports).toMatchObject([{ iata_code: 'ABC', icao_code: null, country_code: null, municipality: null }])
     await expect(CONNECTORS.ourairports.run('other', {}, ctx())).rejects.toThrow('no sync handler')
+  })
+})
+
+describe('sailings', () => {
+  const env = { PANVAYA_API_KEY: 'hidden' }
+  const ask = { from: 'EGALY', to: 'NLRTM', weeks: 4, carriers: [] }
+  const ship = { carrier: 'Maersk', carrierCode: 'MAEU', departure: '2026-12-20T10:00:00+02:00', direct: true }
+
+  it('come sorted, an arrival nobody published stays empty, and every carrier tells how it went', async () => {
+    const later = { ...ship, arrival: '2027-01-02T08:00:00+01:00', transitHours: 311, vesselName: 'EVER ONE' }
+    const sooner = { ...ship, departure: '2026-12-10T10:00:00+02:00', arrival: null }
+    const carrierStatuses = { MAEU: { carrier: 'Maersk', status: 'FOUND' }, MSCU: { status: 'TIMEOUT' }, ZIMU: null }
+    answers.push(
+      json({
+        sailings: [later, sooner, { ...ship, departure: 'soon' }, { departure: '2026-12-10' }, null],
+        carrierStatuses,
+      }),
+    )
+    const found = await searchSailings({ ...ask, date: '2026-12-05', carriers: ['MAEU'] }, ctx(env))
+    expect(found.sailings).toHaveLength(2)
+    expect(found.sailings[0]).toMatchObject({ departure: sooner.departure, arrival: null, vessel: null })
+    expect(found.sailings[1]).toMatchObject({ vessel: 'EVER ONE', transit_hours: 311, direct: true })
+    expect(found.carriers).toEqual([
+      { carrier: 'Maersk', status: 'FOUND' },
+      { carrier: 'MSCU', status: 'TIMEOUT' },
+      { carrier: 'ZIMU', status: 'UNKNOWN' },
+    ])
+    expect(calls[0].url).toBe('https://api.panvaya.com/api/v1/schedules/search')
+    expect(calls[0].init.headers).toMatchObject({ 'X-API-Key': 'hidden' })
+    expect(JSON.parse(String(calls[0].init.body))).toEqual({
+      origin: 'EGALY',
+      destination: 'NLRTM',
+      weeks: 4,
+      date: '2026-12-05',
+      carriers: ['MAEU'],
+    })
+  })
+
+  it('none is an answer, and a failure is not asked again because every search costs', async () => {
+    answers.push(new Response('{}', { status: 404 }))
+    expect(await searchSailings(ask, ctx(env))).toEqual({ sailings: [], carriers: [] })
+    answers.push(json({}))
+    expect(await searchSailings(ask, ctx(env))).toEqual({ sailings: [], carriers: [] })
+    calls = []
+    answers.push(new Response('{}', { status: 503 }), json({ sailings: [ship] }))
+    await expect(searchSailings(ask, ctx(env))).rejects.toThrow()
+    expect(calls).toHaveLength(1)
+  })
+
+  it('the test only reads what is left, and no job can start a search', async () => {
+    answers.push(json({ creditLimit: 100, creditsUsed: 40 }), json({}))
+    expect(await CONNECTORS.panvaya.test(ctx(env))).toEqual({ ok: true, detail: 'Signed in; credits left: 60' })
+    expect((await CONNECTORS.panvaya.test(ctx())).detail).toBe('Signed in; credits left: not reported')
+    expect(calls.every(c => c.url.endsWith('/usage'))).toBe(true)
+    await expect(CONNECTORS.panvaya.run('schedules_search', {}, ctx(env))).rejects.toThrow('no sync handler')
   })
 })

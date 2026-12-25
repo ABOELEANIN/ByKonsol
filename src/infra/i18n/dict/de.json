@@ -7091,6 +7091,8 @@
   "Anonymous": "Anonym",
   "OurAirports CSV is missing column {a}": "OurAirports-CSV fehlt die Spalte {a}",
   "OURAIRPORTS endpoint {a} has no sync handler": "OURAIRPORTS-Endpunkt {a} hat keinen Synchronisierungs-Handler",
+  "PANVAYA endpoint {a} has no sync handler": "Der PANVAYA-Endpunkt {a} hat keine Synchronisierung",
+  "Signed in; credits left: {a}": "Angemeldet; verbleibendes Guthaben: {a}",
   "{a} large and medium airports with IATA codes in today's file": "{a} große und mittlere Flughäfen mit IATA-Codes in der heutigen Datei",
   "Invalid JSON from {a}": "Ungültiges JSON von {a}",
   "HTTP {a} from {b}/{c}: {d}": "HTTP {a} von {b}/{c}: {d}",
