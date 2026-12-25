@@ -49,7 +49,7 @@ The four numbers of the earlier outside review (75 functions, 90 queries, 21 fil
 | Browser smoke tests                      | 15 of 15                                                                        |
 | Page weight                              | 72 pages, 0 over 240 KB                                                         |
 | Spreadsheet converter (Python)           | 4 of 4                                                                          |
-| Translations                             | 4,405 texts in 5 dictionaries, 0 missing                                        |
+| Translations                             | 8,300 texts in 11 dictionaries, 0 missing                                       |
 | Package audit                            | 0 findings                                                                      |
 
 The coverage shown by `npm test` counts seven selected parts of the code. Over all code it is 9%: most screens and hooks are only

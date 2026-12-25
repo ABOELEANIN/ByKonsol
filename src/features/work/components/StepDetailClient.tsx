@@ -63,7 +63,7 @@ function Decision({
   if (done)
     return (
       <Badge color={yes ? C.green : C.red}>
-        {isApproval ? (yes ? 'APPROVED' : 'REJECTED') : `ANSWERED ${flow?.outcome}`}
+        {isApproval ? (yes ? 'APPROVED' : 'REJECTED') : yes ? 'ANSWERED YES' : 'ANSWERED NO'}
       </Badge>
     )
   const [ok, no] = isApproval ? ['✓ APPROVE', '✕ REJECT'] : ['✓ YES', '✕ NO']

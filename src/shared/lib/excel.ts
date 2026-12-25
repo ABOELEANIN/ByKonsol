@@ -25,8 +25,13 @@ export const cellText = (v: unknown): string => {
   return 'richText' in v ? richText(v.richText) : ''
 }
 
-/** The first line of a form: titles in white on a colour, each with its note, and it stays in sight. */
-export function styleHead(ws: Worksheet, cols: { label: string; width: number; note?: string }[], color: string) {
+type Say = (text: string) => string
+type Head = { label: string; width: number; note?: string }
+/**
+ * The first line of a form: titles in white on a colour, and it stays in sight.
+ * The titles stay in English, because the import reads them; the notes on them are for the person.
+ */
+export function styleHead(ws: Worksheet, cols: Head[], color: string, say: Say) {
   ws.columns = cols.map(c => ({ header: c.label, width: c.width }))
   const row = ws.getRow(1)
   row.height = 30
@@ -35,7 +40,7 @@ export function styleHead(ws: Worksheet, cols: { label: string; width: number; n
     cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: color } }
     cell.alignment = { vertical: 'middle', wrapText: true }
     const note = cols[i - 1]?.note
-    if (note) cell.note = note
+    if (note) cell.note = say(note)
   })
   ws.views = [{ state: 'frozen', ySplit: 1 }]
 }

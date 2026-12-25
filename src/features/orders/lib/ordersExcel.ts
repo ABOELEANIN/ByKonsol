@@ -128,15 +128,16 @@ export async function buildOrderWorkbook(
   uoms: string[],
   orders: OrderOut[] = [],
 ) {
-  const ExcelJS = await loadExcel()
+  const [ExcelJS, { screenSpeaker }] = await Promise.all([loadExcel(), import('@/infra/i18n/speaker')])
+  const say = await screenSpeaker()
   const wb = new ExcelJS.Workbook()
   wb.creator = 'ByKonsol'
   const hc = HEADER_COLS(kind),
     dc = DETAIL_COLS(kind)
   const h = wb.addWorksheet('Header'),
     d = wb.addWorksheet('Detail')
-  styleHead(h, hc, 'FF1E3A8A')
-  styleHead(d, dc, 'FF0F766E')
+  styleHead(h, hc, 'FF1E3A8A', say)
+  styleHead(d, dc, 'FF0F766E', say)
 
   for (const o of orders) addOrder(h, d, o)
   const hRows = Math.max(200, h.rowCount + 50),
@@ -150,8 +151,8 @@ export async function buildOrderWorkbook(
       allowBlank: true,
       formulae: [new Date('2000-01-01')],
       showErrorMessage: true,
-      errorTitle: 'Date',
-      error: 'Type a date, for example 2026-12-01',
+      errorTitle: say('Date'),
+      error: say('Type a date, for example 2026-12-01'),
     }
     if (incoterms.length)
       h.getCell(r, 6).dataValidation = {
@@ -159,8 +160,8 @@ export async function buildOrderWorkbook(
         allowBlank: true,
         formulae: [list(incoterms)],
         showErrorMessage: true,
-        errorTitle: 'Incoterm',
-        error: 'Pick an Incoterm from the list',
+        errorTitle: say('Incoterm'),
+        error: say('Pick an Incoterm from the list'),
       }
     h.getCell(r, 3).numFmt = '@'
   }
@@ -171,8 +172,8 @@ export async function buildOrderWorkbook(
         allowBlank: true,
         formulae: [list(uoms)],
         showErrorMessage: true,
-        errorTitle: 'UOM',
-        error: 'Pick a UOM from the list',
+        errorTitle: say('UOM'),
+        error: say('Pick a UOM from the list'),
       }
     d.getCell(r, 2).dataValidation = {
       type: 'whole',
@@ -180,7 +181,7 @@ export async function buildOrderWorkbook(
       allowBlank: true,
       formulae: [0],
       showErrorMessage: true,
-      error: 'Line No is a whole number from 1',
+      error: say('Line No is a whole number from 1'),
     }
     d.getCell(r, 7).dataValidation = {
       type: 'decimal',
@@ -188,7 +189,7 @@ export async function buildOrderWorkbook(
       allowBlank: true,
       formulae: [0],
       showErrorMessage: true,
-      error: 'QTY must be above 0',
+      error: say('QTY must be above 0'),
     }
     d.getCell(r, 9).dataValidation = {
       type: 'decimal',
@@ -196,7 +197,7 @@ export async function buildOrderWorkbook(
       allowBlank: true,
       formulae: [0],
       showErrorMessage: true,
-      error: 'Unit price must be 0 or more',
+      error: say('Unit price must be 0 or more'),
     }
     d.getCell(r, 8).numFmt = '@'
     d.getCell(r, 4).alignment = { horizontal: 'right', readingOrder: 'rtl' }

@@ -194,7 +194,7 @@ function Results({ m, cfg, filterVal, accent }: { m: Lookup; cfg: LookupCfg; fil
       </div>
     )
   if (busy) return <div style={hint}>SEARCHING…</div>
-  if (!rows.length) return <div style={hint}>NO MATCHES{isFiltered(cfg) ? ` FOR ${filterVal}` : ''}</div>
+  if (!rows.length) return <div style={hint}>{isFiltered(cfg) ? `NO MATCHES FOR ${filterVal}` : 'NO MATCHES'}</div>
   return rows.map((r, i) => (
     <Option key={r.row_key} {...{ r, cfg, accent, pick }} on={i === hi} point={() => setHi(i)} />
   ))

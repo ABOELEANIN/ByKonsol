@@ -43,7 +43,7 @@ const noteOf = (c: SheetCol) =>
 
 /** The empty form: one sheet, the titles on the first line, lists to pick from where a column has a few choices. */
 export async function buildForm(name: string, cols: SheetCol[]): Promise<Blob> {
-  const ExcelJS = await loadExcel()
+  const [ExcelJS, { screenSpeaker }] = await Promise.all([loadExcel(), import('@/infra/i18n/speaker')])
   const wb = new ExcelJS.Workbook()
   wb.creator = 'ByKonsol'
   const ws = wb.addWorksheet(name)
@@ -51,6 +51,7 @@ export async function buildForm(name: string, cols: SheetCol[]): Promise<Blob> {
     ws,
     cols.map(c => ({ label: heading(c), width: c.width ?? 18, note: noteOf(c) || undefined })),
     'FF1E3A8A',
+    await screenSpeaker(),
   )
   cols.forEach((c, i) => {
     const column = ws.getColumn(i + 1)
