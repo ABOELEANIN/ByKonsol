@@ -48,9 +48,10 @@ begin
   if exists (select 1 from public.mdx_tables where code = 'UNL') then return; end if;
   for r in select after, string_agg(format(case t when 'yesno' then ', %L, case when %s then ''Y'' when not %s then ''N'' end' else ', %L, %s' end,
                     n, 'unl.' || lower(n), 'unl.' || lower(n)), '' order by i) a from new_col group by after loop
+    -- An own jsonb_build_object for the new columns, because one call takes at most 100 arguments.
     v_old := format('%L, %s', r.after, 'unl.' || lower(r.after));
-    if position(v_old in v) = 0 then raise exception 'public.mdx_rows: % was not found', v_old; end if;
-    v := replace(v, v_old, v_old || r.a);
+    if position(v_old || ', ' in v) = 0 then raise exception 'public.mdx_rows: % was not found', v_old; end if;
+    v := replace(v, v_old || ', ', v_old || ') || jsonb_build_object(' || substr(r.a, 3) || ') || jsonb_build_object(');
   end loop;
   execute 'create or replace view public.mdx_rows as ' || v;
 end $do$;
