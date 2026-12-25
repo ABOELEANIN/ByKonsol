@@ -46,10 +46,11 @@ export const inKpi = (s: Ship, kpi: string, now: number) => !KPI_TESTS[kpi] || K
 const same = (wanted: string, ...values: (string | null | undefined)[]) => !wanted || values.includes(wanted)
 const AT_BORDER = ['ARRIVED', 'AT_CUSTOMS', 'EXPORT_CUSTOMS', 'CLEARED']
 
+/** The right way, by sea, air or land, and the right load type */
+const travels = (s: Ship, f: MapFilter) => same(f.dir, s.direction) && same(f.mode, s.mode) && same(f.load, s.load)
+
 export const passes = (s: Ship, f: MapFilter) =>
-  same(f.dir, s.direction) &&
-  same(f.mode, s.mode) &&
-  same(f.load, s.load) &&
+  travels(s, f) &&
   same(f.module, s.module) &&
   same(f.partner, s.shipper, s.consignee) &&
   same(f.lsp, s.lsp) &&

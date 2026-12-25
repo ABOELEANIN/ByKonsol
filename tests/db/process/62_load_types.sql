@@ -19,6 +19,8 @@ reset role;
 select t.ok('load types', 'My MAP gets it', (select load_type = 'GRP' and mode = 'LAND' from ops.fn_map_shipments() where id = t.id('SHIP-LOAD')));
 
 -- a form of a step answers the mode with a load type, or has its own field for it
+insert into ops.field_dictionary (std_field, target, detail, description) values ('mode', 'leg', 'mode', 'Mode of transport') on conflict do nothing;
+insert into ops.field_alias (alias, std_field) values ('quote_mode', 'mode') on conflict do nothing;
 select ops.fn_apply_form(t.id('SHIP-LOAD'), '{"quote_mode": "LCL"}');
 select t.ok('load types', 'LCL as the mode of a quotation is sea and LCL', t.leg() = 'SEA LCL', t.leg());
 select ops.fn_apply_form(t.id('SHIP-LOAD'), '{"load_type": "ftl"}');
