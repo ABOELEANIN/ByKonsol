@@ -9016,10 +9016,21 @@ test('My MAP: a shipment is opened from the list and from its ship, also with th
       ],
     }),
   )
+  const line = { kind: 'PO', no: 'PO-77', line: 2, code: 'DYE-2', name: 'Indigo' }
+  await page.route('**/rpc/fn_map_order_search', r => r.fulfill({ json: [{ id: 's2', w: [1], found: [line] }] }))
   await signIn(page, 'manager')
   await page.goto('/my-map')
   const row = (ref: string) => page.locator('.byk-mm-row').filter({ hasText: ref })
   await expect(row('MAP-1')).toHaveCount(1)
+
+  // the search finds a shipment by a line of its order, and says which
+  const search = page.getByRole('searchbox', { name: 'Search' }).filter({ visible: true }).first()
+  await search.fill('indigo')
+  await expect(row('MAP-2').first()).toContainText('PO PO-77 · DYE-2 Indigo')
+  await expect(row('MAP-1')).toHaveCount(0)
+  await search.fill('')
+  await expect(row('MAP-1').first()).toBeVisible()
+  await page.keyboard.press('Escape')
 
   // held at customs: the card opens on what is missing
   await row('MAP-3').click()
