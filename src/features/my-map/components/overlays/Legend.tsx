@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { loadsAmong } from '@/shared/lib/loadTypes'
+import { loadsAmong, trucksAmong } from '@/shared/lib/loadTypes'
 import { LoadSign } from '@/shared/ui/LoadSign'
 import { CAT, CAT_ORDER, font } from '../../lib/mapLib'
 import { FLOW_COLOR } from '../../lib/map-helpers'
@@ -115,7 +115,8 @@ const Loads = ({ m }: { m: MyMap }) =>
 export function Legend({ m }: { m: MyMap }) {
   const { narrow, listOpen, replayOn, flows, shipPorts } = m
   const signs = PORT_ROLES.filter(role => shipPorts.some(p => p.roles.includes(role)))
-  const things = [...signs.map(role => [portSign(role), ROLE_LABEL[role]]), ...THINGS]
+  const trucks = trucksAmong(m.ships.map(s => s.truck)).map(t => [vehiclePicture('TRUCK', t.code), t.label])
+  const things = [...signs.map(role => [portSign(role), ROLE_LABEL[role]]), ...THINGS, ...trucks]
   return (
     <div
       style={{

@@ -58,6 +58,14 @@ const way = measured(sea.route(SHANGHAI, ALEXANDRIA)!)
 const shown = (list: Ship[], t = T) =>
   withEstimates({ shipments: list, carriers: [] } as unknown as MapData, { [wayKey(list[0])]: way }, t)
 
+it('shipments on one truck show the largest of the trucks they name', () => {
+  const truck = (...codes: (string | null)[]) =>
+    shown(codes.map((code, i) => ship({ id: `t${i}`, truck: code }))).carriers[0].vessel_type
+  expect(truck('DBB')).toBe('DBB')
+  expect(truck('DBB', 'T45', null, 'JMB')).toBe('T45')
+  expect(truck(null)).toBeNull()
+})
+
 describe('estimated positions', () => {
   it('half of the time is half of the way', () => {
     const { carriers, shipments } = shown([ship({}), ship({ id: 's2' })])

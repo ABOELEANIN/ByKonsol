@@ -1,6 +1,7 @@
 // My MAP: where a real shipment is now, estimated from its ports and its departure and arrival dates.
 // Nothing here is a satellite position: the card of such a shipment says ESTIMATED.
 import type { Carrier, MapData, Ship } from './mapLib'
+import { trucksAmong } from '@/shared/lib/loadTypes'
 import { km, type Point } from './seaRoute'
 
 /** Points of a route with the kilometres sailed, flown or driven so far. */
@@ -81,6 +82,10 @@ function stateAt(s: Ship, t: number): 'WAITING' | 'MOVING' | 'AS_IS' {
   return s.status === 'IN_TRANSIT' || (!!s.eta && Date.parse(s.eta) > t) ? 'MOVING' : 'AS_IS'
 }
 
+/** Shipments that share a truck but name different ones: the largest carries them all */
+const truckOf = (all: Ship[], key: string) =>
+  trucksAmong(all.filter(s => s.carrier_key === key).map(s => s.truck)).at(-1)?.code ?? null
+
 function carrierOf(s: Ship, way: Way, t: number): Carrier {
   const total = way[way.length - 1][2]
   const dep = Date.parse(s.etd!)
@@ -134,7 +139,10 @@ export function withEstimates(d: MapData, ways: Ways, t: number): MapData {
     const way = ways[wayKey(s)]
     const key = s.carrier_key
     if (!way || !key) return s
-    const c = (carriers[key] = carriers[key] || carrierOf(s, way, t))
+    const c = (carriers[key] = carriers[key] || {
+      ...carrierOf(s, way, t),
+      vessel_type: truckOf(d.shipments, key),
+    })
     return { ...s, status: 'IN_TRANSIT', place_code: null, place: null, place_kind: null, lat: c.lat, lon: c.lon }
   })
   return { ...d, shipments, carriers: d.carriers.concat(Object.values(carriers)) }

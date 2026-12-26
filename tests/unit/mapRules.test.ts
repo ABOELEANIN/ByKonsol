@@ -89,7 +89,9 @@ describe('what is drawn', () => {
     const shown = ['S', 'A', 'D', 'W', 'M', 'B', 'PORT', 'AIRPORT', 'CUSTOMS', 'FACTORY', 'OFFICE', 'WAREHOUSE']
     const ships = ['LNG tanker', 'Ro-ro', 'Bulk carrier', 'Container ship', null].map(t => vehiclePicture('VESSEL', t))
     expect(ships.map(s => /ship-(\w+)/.exec(s)?.[1])).toEqual(['tanker', 'roro', 'bulk', 'container', 'container'])
-    const all = [...shown.map(pinPicture), ...ships, vehiclePicture('FLIGHT'), vehiclePicture('TRUCK')]
+    const trucks = ['DBB', 'JMB', 'T45', null].map(t => vehiclePicture('TRUCK', t))
+    expect(new Set(trucks.slice(0, 3)).size).toBe(3)
+    const all = [...shown.map(pinPicture), ...ships, vehiclePicture('FLIGHT'), ...trucks]
     expect(all.filter(f => !existsSync(`public${f}`))).toEqual([])
   })
   describe('the flat map', () => {
