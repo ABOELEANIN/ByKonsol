@@ -3472,11 +3472,13 @@ test('goods and services: a new one, a change in another language, the filters a
 
   await main.getByRole('button', { name: 'EXPAND' }).click()
 
-  // a change: weight, HS code from the list, the type is fixed
+  // a change: weight, HS code from the list, the unit is fixed
   await search.fill('SCRN-ONE')
   await expect(row('SCRN-TWO')).toHaveCount(0)
   await row('SCRN-ONE').click()
-  await expect(form.getByLabel('TYPE · FIXED AFTER APPROVAL')).toBeDisabled()
+  await expect(form.getByLabel('BASE UNIT · FIXED AFTER APPROVAL')).toBeDisabled()
+  // no type was chosen so far: it can still be chosen, once
+  await expect(form.getByLabel('TYPE', { exact: false }).first()).toBeEnabled()
   await form.getByLabel('NET WEIGHT KG').fill('0.05')
   await form.getByPlaceholder('…or search the HS list by words').fill(hs)
   await form.getByText(hs, { exact: true }).click()
