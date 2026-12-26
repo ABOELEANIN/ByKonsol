@@ -1,5 +1,5 @@
 {
-  "_about": "The 22 acceptance scenarios of the programme V7.1 (section 41; 1 to 15 come from V7.0), step by step, and the checks that prove each step. SCENARIO_EVIDENCE.md is made from this file; a check that is in no test stops the scorecard.",
+  "_about": "The 33 acceptance scenarios of the programme V7.2 (section 41; 1 to 15 come from V7.0, 16 to 22 from V7.1), step by step, and the checks that prove each step. SCENARIO_EVIDENCE.md is made from this file; a check that is in no test stops the scorecard.",
   "scenarios": [
     {
       "id": 1,
@@ -1933,6 +1933,805 @@
             {
               "file": "tests/db/tenant/04_verdict.sql",
               "check": "GAP: "
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "name": "No more declared than was approved and shipped",
+      "steps": [
+        {
+          "step": "Of 1,000 approved and 600 on shipment A, an import of 900 is refused",
+          "proof": [
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "an import of 900 of 600"
+            }
+          ]
+        },
+        {
+          "step": "400 are filed; 201 more are refused and 200 accepted: nothing is left on A and 400 on the order",
+          "proof": [
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "201 more after 400"
+            },
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "400 and 200 leave 0 on the shipment and 400 on the purchase order"
+            }
+          ]
+        },
+        {
+          "step": "The same for a sales order of finished goods and its exports",
+          "proof": [
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "an export of 900 of 600"
+            },
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "201 more of the sales order after 400"
+            },
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "the same for the finished goods: 0 on the shipment and 400 on the sales order"
+            }
+          ]
+        },
+        {
+          "step": "Each declaration names the order line and version it stands on",
+          "proof": [
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "each declaration names its order line and version"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "name": "The same goods on two approved lines",
+      "steps": [
+        {
+          "step": "200 against the first line of 100 are refused, though 250 are approved together",
+          "proof": [
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "200 against the first line of 100"
+            }
+          ]
+        },
+        {
+          "step": "A written split of 100 and 100 leaves 50 on the second line",
+          "proof": [
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "100 and 100 leave 0 on the first line and 50 on the second"
+            }
+          ]
+        },
+        {
+          "step": "Another organization, an older version and the other direction are refused",
+          "proof": [
+            {
+              "file": "tests/db/process/73_sources.sql",
+              "check": "an import does not become an export"
+            },
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "an export takes nothing from an import shipment"
+            },
+            {
+              "file": "tests/db/process/73_sources.sql",
+              "check": "an older version of the order than the one that counts"
+            },
+            {
+              "file": "tests/db/process/73_sources.sql",
+              "check": "nor from another organization"
+            }
+          ]
+        },
+        {
+          "step": "A unit is never guessed; with 12 pieces to a carton, 10 cartons are 120 pieces and 11 are refused",
+          "proof": [
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "a unit without a conversion is not guessed"
+            },
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "10 cartons of 12 are the whole 120"
+            },
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "11 cartons of 12 against 120"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "name": "At the same time, changed and taken back",
+      "steps": [
+        {
+          "step": "Two people file from the same remaining goods: one goes through",
+          "proof": [
+            {
+              "file": "tests/db/process/concurrent.sh",
+              "check": "two declarations never take the same goods"
+            }
+          ]
+        },
+        {
+          "step": "70 of 100 sent twice count once, and a second one of 70 is refused",
+          "proof": [
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "70 of 100, sent twice, count once"
+            },
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "a second one of 70"
+            }
+          ]
+        },
+        {
+          "step": "70 becomes 80 through a correction and 20 are left; a correction that failed changes nothing",
+          "proof": [
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "changed to 80, 20 are left"
+            },
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "changed to 101"
+            },
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "a change that failed leaves 70"
+            }
+          ]
+        },
+        {
+          "step": "A draft takes nothing and leaves nothing behind when it is deleted",
+          "proof": [
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "a draft takes nothing"
+            },
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "and a deleted draft leaves nothing behind"
+            }
+          ]
+        },
+        {
+          "step": "Cancelled by customs, exactly 100 are free again, also when it is sent twice; the same status again changes nothing",
+          "proof": [
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "cancelled by customs, exactly 100 are free again"
+            },
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "the same decision a second time"
+            },
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "and still 100"
+            },
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "the same status again changes nothing"
+            }
+          ]
+        },
+        {
+          "step": "A declaration written today with an old date does not pass the limit",
+          "proof": [
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "the day before the control began does not open the limit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "name": "Refused goods go back from their own lot",
+      "steps": [
+        {
+          "step": "Of two lots of the same goods only the refused one can leave, and no more than was refused",
+          "proof": [
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "the other lot of the same goods"
+            },
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "101 of the 100 that were refused"
+            }
+          ]
+        },
+        {
+          "step": "60 go back, then 40 more and not 41",
+          "proof": [
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "41 more after 60"
+            },
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "after 60 and 40 nothing is left"
+            }
+          ]
+        },
+        {
+          "step": "The refund for 60 at 10 each is 600 at the most, once, and never as drawback",
+          "proof": [
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "duty of 600.01 for 60 at 10 each"
+            },
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "the refund for 60 is 600"
+            },
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "the same refund twice"
+            },
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "and no drawback on it"
+            }
+          ]
+        },
+        {
+          "step": "A mixed export keeps sold and refused goods apart, line by line",
+          "proof": [
+            {
+              "file": "tests/db/process/73_sources.sql",
+              "check": "a mixed export keeps the two apart, line by line"
+            }
+          ]
+        },
+        {
+          "step": "Old records without a certain link are listed, not guessed",
+          "proof": [
+            {
+              "file": "tests/db/process/73_sources.sql",
+              "check": "the list of differences counts what was at customs before"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "name": "A part has left when the approval is withdrawn",
+      "steps": [
+        {
+          "step": "The proof of delivery of the line that left is taken; the line that did not leave stays",
+          "proof": [
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "the proof of delivery of the line that left is taken"
+            },
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "the line that did not leave stays"
+            }
+          ]
+        },
+        {
+          "step": "400 of 1,000 left and 600 stay approved: after the shipment is put right 200 more may leave",
+          "proof": [
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "the ERP approves 600 of the 1,000 after 400 left"
+            },
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "nothing moves while the shipment holds more than is approved"
+            },
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "with 600 on the shipment 200 more leave, and not one more"
+            }
+          ]
+        },
+        {
+          "step": "Approved for less than what left: what happened stays, and the surplus is named",
+          "proof": [
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "then the ERP approves 300, less than what left"
+            },
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "the 600 that left stay as they were, and the 300 too much are named"
+            }
+          ]
+        },
+        {
+          "step": "An incident is settled by another person and releases no other goods",
+          "proof": [
+            {
+              "file": "tests/db/process/73_sources.sql",
+              "check": "another person settles goods that left under a hold, and nothing else is released"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "name": "The company address and old links",
+      "steps": [
+        {
+          "step": "The company address and its www show the public page and unknown pages in place",
+          "proof": [
+            {
+              "file": "tests/unit/oldAddress.test.ts",
+              "check": "the company address keeps %s for itself"
+            },
+            {
+              "file": "tests/unit/oldAddress.test.ts",
+              "check": "its first page is not sent to the app; the first page of the old app address is"
+            }
+          ]
+        },
+        {
+          "step": "Old links to the app arrive once, without keys in the address, and never on another site",
+          "proof": [
+            {
+              "file": "tests/unit/oldAddress.test.ts",
+              "check": "an old link to the app, %s, still opens the page"
+            },
+            {
+              "file": "tests/unit/oldAddress.test.ts",
+              "check": "codes, keys and places to go to afterwards do not travel along"
+            },
+            {
+              "file": "tests/unit/oldAddress.test.ts",
+              "check": "leaves %s where it is, so that nothing goes round in circles"
+            },
+            {
+              "file": "tests/unit/oldAddress.test.ts",
+              "check": "no path leads to another host"
+            }
+          ]
+        },
+        {
+          "step": "Server routes and files stay where they are",
+          "proof": [
+            {
+              "file": "tests/unit/oldAddress.test.ts",
+              "check": "keeps %s on the old addresses"
+            },
+            {
+              "file": "tests/unit/oldAddress.test.ts",
+              "check": "the server answers with a redirect that is not permanent, or says that there is no such page"
+            }
+          ]
+        },
+        {
+          "step": "After signing in the page that was wanted opens; signed out leads to the sign-in",
+          "proof": [
+            {
+              "file": "tests/unit/middlewareSignedIn.test.ts",
+              "check": "after Google or a new password, /start leads to the page that was wanted, never to another site"
+            },
+            {
+              "file": "tests/unit/middlewareSignedIn.test.ts",
+              "check": "sends a token that has ended to /login, also when the browser claims it is fresh"
+            }
+          ]
+        },
+        {
+          "step": "Coming back from Google, and who may not come in",
+          "proof": [
+            {
+              "file": "tests/unit/routeSignInReturn.test.ts",
+              "check": "a known person starts, a new one registers, a linked mailbox returns to the inbox"
+            },
+            {
+              "file": "tests/unit/routeSignInReturn.test.ts",
+              "check": "a login that is switched off, or that cannot be read, stays out"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "name": "Machinery, tools and the kinds of goods an order may hold",
+      "steps": [
+        {
+          "step": "Nothing but material goes on a shipment before a rule for its kind and regime is approved by a second person",
+          "proof": [
+            {
+              "file": "tests/db/process/75_equipment.sql",
+              "check": "no shipment takes the machine before somebody opened its class"
+            },
+            {
+              "file": "tests/db/process/75_equipment.sql",
+              "check": "nobody approves their own rule"
+            },
+            {
+              "file": "tests/db/process/75_equipment.sql",
+              "check": "home use was not opened"
+            },
+            {
+              "file": "tests/db/process/75_equipment.sql",
+              "check": "with the rule and the use the machine may go on a shipment"
+            }
+          ]
+        },
+        {
+          "step": "Each piece has its serial number, its place and every move",
+          "proof": [
+            {
+              "file": "tests/db/process/75_equipment.sql",
+              "check": "one serial number is one machine"
+            },
+            {
+              "file": "tests/db/process/75_equipment.sql",
+              "check": "not more pieces than came"
+            },
+            {
+              "file": "tests/db/process/75_equipment.sql",
+              "check": "the list tells where a machine is, with every move"
+            }
+          ]
+        },
+        {
+          "step": "Out again with its own import and export, once; to stay it needs a release",
+          "proof": [
+            {
+              "file": "tests/db/process/75_equipment.sql",
+              "check": "the machine that left is bound to the line of that export"
+            },
+            {
+              "file": "tests/db/process/75_equipment.sql",
+              "check": "one declared piece carries out one piece"
+            },
+            {
+              "file": "tests/db/process/75_equipment.sql",
+              "check": "what left does not move any more"
+            },
+            {
+              "file": "tests/db/process/75_equipment.sql",
+              "check": "to stay, it needs the release that another person approves"
+            }
+          ]
+        },
+        {
+          "step": "The duty that is held follows the pieces, and the import line adds up",
+          "proof": [
+            {
+              "file": "tests/db/process/75_equipment.sql",
+              "check": "the import line adds up: declared, here, missing"
+            },
+            {
+              "file": "tests/db/process/75_equipment.sql",
+              "check": "exported again, a quarter of the duty is no longer held"
+            },
+            {
+              "file": "tests/db/process/75_equipment.sql",
+              "check": "and no duty is held for it any more"
+            }
+          ]
+        },
+        {
+          "step": "A machine is never finished goods, stock or part of a recipe",
+          "proof": [
+            {
+              "file": "tests/db/process/75_equipment.sql",
+              "check": "and a machine is never finished goods to sell"
+            },
+            {
+              "file": "tests/db/process/75_equipment.sql",
+              "check": "a machine is no stock"
+            },
+            {
+              "file": "tests/db/process/75_equipment.sql",
+              "check": "nor part of a bill of material, so of no yield and no loss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "name": "Support for exports, and the versions of a rule",
+      "steps": [
+        {
+          "step": "5 % of 100,000 with a ceiling of 4,000 is 4,000",
+          "proof": [
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "5 % of 100,000 is 5,000, above the ceiling"
+            },
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "with the ceiling written down it is 4,000"
+            }
+          ]
+        },
+        {
+          "step": "Approved in part, received and taken back: what is still to come follows; no guarantee moves",
+          "proof": [
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "3,000 approved and 1,200 received: 1,800 are still to come"
+            },
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "the receipt taken back: 3,000 are to come again"
+            },
+            {
+              "file": "tests/db/process/80_scenarios.sql",
+              "check": "no guarantee moved"
+            }
+          ]
+        },
+        {
+          "step": "A programme without a source is not used, and an export of before it earns nothing",
+          "proof": [
+            {
+              "file": "tests/db/process/35_papers.sql",
+              "check": "a support programme without a source"
+            },
+            {
+              "file": "tests/db/process/35_papers.sql",
+              "check": "an export of before the programme"
+            }
+          ]
+        },
+        {
+          "step": "A new version of a rule leaves what was decided under the old one",
+          "proof": [
+            {
+              "file": "tests/db/process/60_whole_ways.sql",
+              "check": "scenario 9: and what was written before stays with the reason"
+            }
+          ]
+        },
+        {
+          "step": "Missing parts of a port, expired evidence and disputed sources stay visible",
+          "proof": [
+            {
+              "file": "tests/db/process/47_places.sql",
+              "check": "an export filed at an office for imports"
+            },
+            {
+              "file": "tests/db/process/71_rule_evidence.sql",
+              "check": "one whose last day is over has expired"
+            },
+            {
+              "file": "tests/db/process/71_rule_evidence.sql",
+              "check": "a disputed source confirms nothing, whatever was signed before"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "name": "The exchange difference and the books",
+      "steps": [
+        {
+          "step": "Paid at 52 instead of 50, 120.52 dollars cost 241.04 pounds more",
+          "proof": [
+            {
+              "file": "tests/db/process/69_currency_and_exceptions.sql",
+              "check": "S20: the exchange difference of 241.04 stands apart from the settlement"
+            },
+            {
+              "file": "tests/db/process/76_exchange_entries.sql",
+              "check": "the difference of 241.04 is shown as pending: no rule, no entry"
+            }
+          ]
+        },
+        {
+          "step": "Booked only under a rule of Finance that a second person approved, on its accounts",
+          "proof": [
+            {
+              "file": "tests/db/process/76_exchange_entries.sql",
+              "check": "without an approved rule nothing is booked"
+            },
+            {
+              "file": "tests/db/process/76_exchange_entries.sql",
+              "check": "the one who prepared the entry does not approve it"
+            },
+            {
+              "file": "tests/db/process/76_exchange_entries.sql",
+              "check": "dearer in pounds is a loss: debit 6900, credit 2100, on the last day of the month"
+            }
+          ]
+        },
+        {
+          "step": "A wrong account with the right total, a missing answer and a number alone are told apart",
+          "proof": [
+            {
+              "file": "tests/db/process/76_exchange_entries.sql",
+              "check": "debit and credit the wrong way round"
+            },
+            {
+              "file": "tests/db/process/76_exchange_entries.sql",
+              "check": "what Finance has not answered says so"
+            },
+            {
+              "file": "tests/db/process/76_exchange_entries.sql",
+              "check": "the number alone proves nothing"
+            }
+          ]
+        },
+        {
+          "step": "One entry however often it is sent; taken back once with the other sign",
+          "proof": [
+            {
+              "file": "tests/db/process/76_exchange_entries.sql",
+              "check": "one difference has one entry"
+            },
+            {
+              "file": "tests/db/process/76_exchange_entries.sql",
+              "check": "one entry is taken back once"
+            },
+            {
+              "file": "tests/db/process/76_exchange_entries.sql",
+              "check": "all that is approved adds up to nothing, the new one waits"
+            },
+            {
+              "file": "tests/db/process/69_currency_and_exceptions.sql",
+              "check": "S20: prepared once, however often it is delivered"
+            }
+          ]
+        },
+        {
+          "step": "Before and after for each import line",
+          "proof": [
+            {
+              "file": "tests/db/process/69_currency_and_exceptions.sql",
+              "check": "S20: before and after by import line: 10,000 become 15,000, the charge and its VAT stay out of the stock"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "name": "All reports, a report that was interrupted, and moving the data",
+      "steps": [
+        {
+          "step": "35 reports, each with its page, its function, its tests and its owner",
+          "proof": [
+            {
+              "file": "tests/unit/reportIndex.test.ts",
+              "check": "names the 35 reports, each once"
+            },
+            {
+              "file": "tests/unit/reportIndex.test.ts",
+              "check": "$nr $name has a page, a tab, a function, tests and an owner that exist"
+            }
+          ]
+        },
+        {
+          "step": "Interrupted while it is written, a yearly report goes on and is there once, the same as one made at once",
+          "proof": [
+            {
+              "file": "tests/db/process/77_background_report.sql",
+              "check": "a fault while it is written: nothing of it stays, and it is tried again"
+            },
+            {
+              "file": "tests/db/process/77_background_report.sql",
+              "check": "then it goes on from the rows it has read, and the report is there"
+            },
+            {
+              "file": "tests/db/process/77_background_report.sql",
+              "check": "line by line and order by order the same report as the one made at once"
+            }
+          ]
+        },
+        {
+          "step": "A record that changed is seen, and the report is made from the figures after it",
+          "proof": [
+            {
+              "file": "tests/db/process/77_background_report.sql",
+              "check": "it sees that a record has changed and reads again"
+            },
+            {
+              "file": "tests/db/process/77_background_report.sql",
+              "check": "the report has the figures after the change"
+            }
+          ]
+        },
+        {
+          "step": "Old declarations without a certain source are listed",
+          "proof": [
+            {
+              "file": "tests/db/process/73_sources.sql",
+              "check": "the list of differences counts what was at customs before"
+            }
+          ]
+        },
+        {
+          "step": "Built from nothing and moved up from release 40, the database is the same; a restored copy holds every row",
+          "proof": [
+            {
+              "file": "scripts/db/test-upgrade.sh",
+              "check": "the moved and the new database are the same"
+            },
+            {
+              "file": "scripts/db/test-upgrade.sh",
+              "check": "every row is in the restored copy"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "name": "The same release gives the same result",
+      "steps": [
+        {
+          "step": "The pages of the scores are made again in every pull request and have to be the same",
+          "proof": [
+            {
+              "file": ".github/workflows/check.yml",
+              "check": "node scripts/functional-scorecard.mjs --check"
+            }
+          ]
+        },
+        {
+          "step": "Only a check that exists counts, and one that fails refuses the release",
+          "proof": [
+            {
+              "file": "tests/unit/functionalScorecard.test.ts",
+              "check": "a check that is not in its file stops the scorecard"
+            },
+            {
+              "file": "tests/unit/functionalScorecard.test.ts",
+              "check": "what is open earns nothing, however it is called"
+            }
+          ]
+        },
+        {
+          "step": "Another name of the commit is no change; one changed file is one change",
+          "proof": [
+            {
+              "file": "tests/unit/exportCode.test.ts",
+              "check": "scenario 33: another commit with the same files is the same content"
+            },
+            {
+              "file": "tests/unit/exportCode.test.ts",
+              "check": "scenario 33: one changed file is exactly one change, also in a picture"
+            }
+          ]
+        },
+        {
+          "step": "No key leaves with the code",
+          "proof": [
+            {
+              "file": "tests/unit/exportCode.test.ts",
+              "check": "scenario 33: something that looks like a key stops the export"
+            }
+          ]
+        },
+        {
+          "step": "What people outside have to confirm stays open until their paper is there",
+          "proof": [
+            {
+              "file": "tests/unit/functionalScorecard.test.ts",
+              "check": "a gate without its evidence keeps the release from being called ready"
             }
           ]
         }

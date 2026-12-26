@@ -6,11 +6,20 @@ import { readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Locator, type Page, type Request, type Route } from './reach'
 
-/** Runs SQL in the database of the screen tests and gives back the answer. */
-const screenSql = (q: string) =>
-  execFileSync('psql', ['-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1', '-d', 'bykonsol_test_screens', '-c', q], {
-    encoding: 'utf8',
-  }).trim()
+/**
+ * Runs SQL in the database of the screen tests and gives back the answer. All of it is one transaction. Two tests that switch several
+ * modules on at the same moment can wait for each other; PostgreSQL then takes one back completely, and that one is run again.
+ * The app saves one module at a time, so there it cannot happen.
+ */
+const screenSql = (q: string, tries = 3): string => {
+  try {
+    const args = ['-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1', '-d', 'bykonsol_test_screens', '-c', q]
+    return execFileSync('psql', args, { encoding: 'utf8' }).trim()
+  } catch (e) {
+    if (tries > 1 && /deadlock detected/.test(String(e))) return screenSql(q, tries - 1)
+    throw e
+  }
+}
 
 const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
@@ -9703,7 +9712,7 @@ test('My MAP: a shipment is opened from the list and from its ship, also with th
 
 /** My MAP with a cargo in every kind of carrier and place, and a border crossing. */
 async function closeUps(page: Page) {
-  test.setTimeout(240_000) // without a graphics card the drawings take their time
+  test.setTimeout(80_000) // without a graphics card the drawings take their time
   // the processor draws every point of the picture itself: a small window is drawn sooner
   await page.setViewportSize({ width: 1200, height: 560 })
   const now = new Date().toISOString()
@@ -11881,4 +11890,206 @@ test('a link opened while signed out opens after the sign-in, once, and never an
   await page.waitForLoadState('networkidle')
   await page.goto('/start')
   expect(new URL(page.url()).origin).toBe(url)
+})
+
+test('from an approved order to Finance: every step on its own page, by the people whose work it is', async ({
+  browser,
+  page,
+}) => {
+  test.setTimeout(240_000)
+  const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10)
+  const no = `W${Date.now() % 1000000}`
+  // what stands ready: the goods, a director who checks, two people of Finance, and how the duty is booked
+  screenSql(`select t.class('${no}', 'RAW');
+    insert into public.modules (code, name, direction, scope, family)
+      select 'LCM', 'Landed cost', 'INBOUND', 'FOREIGN', 'COMPLIANCE' where not exists (select 1 from public.modules where code::text = 'LCM');
+    select t.as_person('manager');
+    select public.fn_module_save('CST', true), public.fn_module_save('LCM', true);
+    select public.fn_obl_treatment_save('{"component": "DUTY", "regime": "HOME_USE", "accounting": "COST_OF_GOODS", "recovery": "NO", "basis": "Accounting policy", "account": "1310", "valid_from": "2020-01-01"}')
+      where not exists (select 1 from cst.obligation_treatment where component = 'DUTY' and regime = 'HOME_USE')`)
+  addPerson('flow_checker', 'logistics_director', 'manager')
+  for (const [who, role] of Object.entries({ flow_judge: 'FINANCE_MANAGER', flow_books: 'FINANCE_ACCOUNTANT' })) {
+    addPerson(who, 'stakeholder_user', 'manager')
+    screenSql(`insert into ops.work_role_grant (tenant_id, user_id, role_code)
+      select tenant_id, id, '${role}' from public.users where username = '${who}'`)
+  }
+  const as = async (who: string) => {
+    const own = who === 'manager' ? page : await (await browser.newContext()).newPage()
+    own.setDefaultTimeout(15_000)
+    await signIn(own, who)
+    const form = own.getByRole('dialog')
+    return {
+      ...{ page: own, main: own.getByRole('main'), form },
+      field: (name: string) => form.getByLabel(new RegExp(`^${name}\\s*\\*?$`)).last(),
+      press: (name: string) => form.getByRole('button', { name, exact: true }).last().click(),
+    }
+  }
+  const [clerk, checker, judge, finance] = [
+    ...[await as('manager'), await as('flow_checker')],
+    ...[await as('flow_judge'), await as('flow_books')],
+  ]
+
+  // the order, as the ERP approved it
+  await clerk.page.goto('/orders/purchase')
+  await clerk.page.getByRole('button', { name: 'NEW PO', exact: true }).click()
+  const vendor = clerk.form.getByLabel('External organization', { exact: true })
+  const label = clerk.form.locator('#partner-list option[value*="Delta"]').first()
+  await expect(label).toHaveCount(1)
+  await vendor.fill((await label.getAttribute('value')) ?? '')
+  await clerk.field('PURCHASE ORDER NUMBER').fill(no)
+  await clerk.field('PURCHASE ORDER DATE').fill(daysAgo(20))
+  await clerk.form.getByLabel('Currency', { exact: true }).selectOption('USD')
+  await clerk.field('APPROVED ON').fill(daysAgo(19))
+  await clerk.field('APPROVED BY').fill('Mona')
+  await clerk.field('APPROVAL NUMBER').fill(`ERP-${no}`)
+  await clerk.form.getByLabel('Goods/service code').fill(no)
+  await clerk.form.getByLabel('Description English').fill('Cotton yarn')
+  await clerk.form.getByLabel('UOM').selectOption('KG')
+  await clerk.form.getByLabel('Quantity').fill('500')
+  await clerk.form.getByLabel('Unit price').fill('2')
+  await clerk.press('SAVE PO')
+  await expect(clerk.form).toHaveCount(0)
+
+  // the one who wrote it cannot say that it agrees with the ERP; another person does
+  await checker.page.goto('/approvals')
+  const waits = checker.main.getByRole('row').filter({ hasText: no })
+  await waits.getByRole('button', { name: 'APPROVE' }).click()
+  await checker.form.getByLabel(/WHAT YOU COMPARED/).fill('Order, day and number seen in the ERP')
+  await checker.press('SAVE')
+  await expect(waits).toHaveCount(0)
+
+  // a shipment for the approved line
+  await clerk.page.goto('/orders/approved')
+  await clerk.main.getByLabel('Search an order, goods or an organization').fill(no)
+  await clerk.main
+    .getByRole('row')
+    .filter({ hasText: `${no} / 1` })
+    .getByRole('checkbox')
+    .check()
+  await clerk.main.getByRole('button', { name: 'START A SHIPMENT' }).click()
+  await clerk.page.waitForURL(/shipments\/new\?kind=PO/)
+  await expect(clerk.main.getByLabel('QUANTITY')).toHaveValue('500')
+  await clerk.main.getByRole('button', { name: 'FIN', exact: true }).click()
+  await clerk.main.getByLabel('MODE OF TRANSPORT *').selectOption('FCL')
+  await clerk.main.getByPlaceholder('Brief shipment description').fill(`Yarn ${no}`)
+  await clerk.main.locator('button[type="submit"]').click()
+  await clerk.page.waitForURL(/shipments\/[0-9a-f-]{36}/)
+  const shipment = screenSql(`select reference from public.shipments where description = 'Yarn ${no}'`)
+
+  // the import declaration names the goods of the shipment
+  await clerk.page.goto('/customs')
+  await clerk.page.getByRole('button', { name: '+ NEW ICD' }).click()
+  await clerk.field('DECLARATION NO').fill(no)
+  const ship = clerk.field('SHIPMENT')
+  await ship.selectOption({
+    index: await ship.locator('option', { hasText: shipment }).evaluate(o => (o as HTMLOptionElement).index),
+  })
+  await clerk.press('CHOOSE')
+  const source = clerk.form.getByRole('row').filter({ hasText: `${no} / 1` })
+  await source.getByPlaceholder('0').fill('500')
+  const cell = (n: number) => clerk.form.locator('tbody tr').first().locator('input').nth(n)
+  await expect(cell(3)).toHaveValue('500')
+  await cell(0).fill('110100')
+  await cell(5).fill('1000')
+  await clerk.field('CURRENCY').fill('USD')
+  await clerk.field('EXCHANGE RATE').fill('50')
+  for (const [port, code] of [
+    ['FILING', 'EGCAI'],
+    ['DISCHARGE', 'EGALY'],
+  ]) {
+    await clerk.form.getByLabel(new RegExp(`^PORT OF ${port}`)).fill(code)
+    await clerk.form
+      .getByRole('option', { name: new RegExp(code) })
+      .first()
+      .click()
+  }
+  await clerk.field('ACID NO').fill('1234567890123456789')
+  const saveAs = async (status: string) => {
+    await clerk.press('SAVE')
+    await expect.poll(() => screenSql(`select status from cst.declaration where declaration_no = '${no}'`)).toBe(status)
+    await expect(clerk.form.getByRole('button', { name: 'SAVE', exact: true })).toBeEnabled()
+  }
+  await saveAs('DRAFT')
+  await clerk.field('STATUS').selectOption('LODGED')
+  await clerk.field('LODGED').fill(daysAgo(5))
+  await saveAs('LODGED')
+  await clerk.field('STATUS').selectOption('RELEASED')
+  await clerk.field('RELEASED').fill(daysAgo(3))
+  await saveAs('RELEASED')
+
+  // the goods arrive at the factory and are followed there
+  await clerk.page.goto('/customs/custody')
+  await clerk.main.getByRole('button', { name: '+ NEW SITE' }).click()
+  await clerk.field('SITE CODE').fill(no)
+  await clerk.field('NAME').fill('Store of the test')
+  await clerk.press('SAVE')
+  await expect(clerk.form).toHaveCount(0)
+  await clerk.main.getByRole('button', { name: 'IMPORT DECLARATIONS (ICD)' }).click()
+  await clerk.main.getByRole('button', { name: 'EXPAND' }).click()
+  const icd = clerk.main
+    .locator('div', { hasText: no })
+    .filter({ has: clerk.page.getByRole('button', { name: 'RECEIVE INTO CUSTODY' }) })
+  await icd.last().getByRole('button', { name: 'RECEIVE INTO CUSTODY' }).click()
+  await clerk.field('SITE').selectOption(no)
+  await clerk.press('SAVE')
+  await expect(clerk.form).toHaveCount(0)
+  await expect(clerk.main.getByRole('row').filter({ hasText: `${no}/1` })).toContainText('500')
+
+  // customs asks for more duty: prepared by one, approved by another, and taken over by Finance
+  await clerk.page.goto('/customs/cost-adjustments')
+  await clerk.main.getByRole('button', { name: '+ NEW ADJUSTMENT' }).click()
+  await clerk.field('NUMBER OF THIS ADJUSTMENT').fill(no)
+  const line = clerk.field('LINE OF THE IMPORT DECLARATION')
+  await line.selectOption({
+    index: await line.locator('option', { hasText: `${no} / 1` }).evaluate(o => (o as HTMLOptionElement).index),
+  })
+  await clerk.field('CAUSE').selectOption({ label: 'Additional duty' })
+  await clerk.field('NUMBER OF THE PAPER').fill(`AS-${no}`)
+  await clerk.field('DUTY').fill('1000')
+  await clerk.field('REASON').fill('Another HS code')
+  await clerk.press('SAVE')
+  await expect(clerk.form).toHaveCount(0)
+  const show = async (p: typeof clerk) => {
+    await p.page.goto('/customs/cost-adjustments')
+    await p.main.locator('tr', { hasText: no }).getByRole('button', { name: 'SHOW' }).click()
+  }
+  await show(clerk)
+  await clerk.press('REVIEWED')
+  await clerk.press('APPROVE')
+  await expect(clerk.page.getByText('Another person than the one who prepared it has to approve it')).toBeVisible()
+  await show(judge)
+  await judge.press('APPROVE')
+  await expect(judge.form.getByText('Approved, Finance not informed yet').first()).toBeVisible()
+  await show(finance)
+  const step = async (button: string, box: string, reference: string, state: string) => {
+    await finance.press(button)
+    await finance.field(box).fill(reference)
+    await finance.press('SAVE')
+    await expect(finance.form.getByText(state, { exact: true }).first()).toBeVisible()
+  }
+  const letter = 'NUMBER OF THE LETTER OR MESSAGE'
+  await step('FINANCE INFORMED', letter, 'M-1', 'Finance informed')
+  await step('CONFIRMED BY FINANCE', letter, 'M-2', 'Confirmed by Finance')
+  await step('TREATMENT APPROVED BY FINANCE', letter, 'M-3', 'Treatment approved by Finance')
+  await step('WRITTEN IN THE BOOKS', 'NUMBER OF THE ENTRY IN THE BOOKS', `JV-${no}`, 'Written in the books')
+  await finance.form.getByRole('button', { name: 'CLOSE', exact: true }).last().click()
+  await finance.main.getByRole('button', { name: 'BOOKS', exact: true }).click()
+  const entry = `JV-${no},${daysAgo(0)}`
+  await finance.main.getByLabel('File of the accounting program').setInputFiles({
+    ...{ name: 'books.csv', mimeType: 'text/csv' },
+    buffer: Buffer.from(`ENTRY,DAY,ACCOUNT,DEBIT,CREDIT,CURRENCY\n${entry},1310,1000,,EGP\n${entry},2100,,1000,EGP`),
+  })
+  await expect(finance.main.locator('tr', { hasText: `JV-${no}` })).toBeVisible()
+  await show(finance)
+  await finance.press('CHECKED AGAINST THE BOOKS')
+  await finance.press('SAVE')
+  await expect(finance.form.getByText('Checked against the books', { exact: true }).first()).toBeVisible()
+
+  // each step is written down under the person who took it
+  expect(
+    screenSql(`select string_agg(distinct u.username, ', ' order by u.username) from cst.cost_adjustment a
+    join public.users u on u.id in (a.prepared_by, a.approved_by) where a.adjustment_no = '${no}'`),
+  ).toBe('flow_judge, manager')
+  screenSql(`update ops.work_role_grant set ended_at = now(), ended_why = 'End of the test'
+    where user_id in (md5('flow_judge')::uuid, md5('flow_books')::uuid)`)
 })

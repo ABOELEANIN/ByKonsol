@@ -4,15 +4,16 @@
 
 Goods are bought in for the local market or for production: duty and VAT are paid for good. Only goods that were refused for good and left the country bring duty back.
 
-**9.0 of 10**, target 10. Measured 2026-12-26 on release 40 (migration 20261226110000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 or V7.1 can lower a score, never raise it.
+**9.4 of 10**, target 10. Measured 2026-12-26 on release 42 (migration 20261226241000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. Every criterion counts, passed or open, at its published weight.
 
-Before (programme V7.0) and now: 9.0 → **9.0**
+Before (programme V7.1) and now, by the formula until V7.1: 9.0 → **9.0**
 
-What the programmes V7.0 and V7.1 corrected:
+What the programmes V7.0 to V7.2 corrected:
 
 - The refund for refused goods has a rule of its own, no longer read from the drawback schemes (release 28)
 - The whole way from the refusal to the closed refund is one test (release 32)
 - A claim on an unconfirmed rule needs an approved exception (release 38)
+- Refused goods are bound to their own import line (release 41)
 
 - Tables: `cst.declaration`, `cst.declaration_tax`, `cst.quality_rejection`, `cst.rejection_settlement`, `cst.return_export`, `cst.return_departure`, `cst.claim`
 - Code: `src/features/customs/`, `src/features/claims/`, `supabase/migrations/20261225060000_home_use_apart_from_drawback.sql`
@@ -26,10 +27,11 @@ What the programmes V7.0 and V7.1 corrected:
 
 ## Classification and logic (15 %)
 
-| Id    | Acceptance criterion                                                                         | Status        | Points | Evidence                           | Acceptance tests                  | Still open |
-| ----- | -------------------------------------------------------------------------------------------- | ------------- | ------ | ---------------------------------- | --------------------------------- | ---------- |
-| FNL-3 | An import for home use never gives ordinary drawback                                         | VERIFIED PASS | 0.8    | 46_home_use.sql; 54_acceptance.sql | [2, 18, 51](../TEST_EVIDENCE.md)  |            |
-| FNL-4 | A refund needs a final refusal, the permission, the return and the proof that the goods left | VERIFIED PASS | 0.8    | 46_home_use.sql                    | [13, 14, 16](../TEST_EVIDENCE.md) |            |
+| Id     | Acceptance criterion                                                                         | Status        | Points | Evidence                           | Acceptance tests                       | Still open |
+| ------ | -------------------------------------------------------------------------------------------- | ------------- | ------ | ---------------------------------- | -------------------------------------- | ---------- |
+| FNL-3  | An import for home use never gives ordinary drawback                                         | VERIFIED PASS | 0.5    | 46_home_use.sql; 54_acceptance.sql | [2, 18, 51](../TEST_EVIDENCE.md)       |            |
+| FNL-4  | A refund needs a final refusal, the permission, the return and the proof that the goods left | VERIFIED PASS | 0.5    | 46_home_use.sql                    | [13, 14, 16](../TEST_EVIDENCE.md)      |            |
+| FNL-16 | Refused goods leave from the import line they came in with, 60 and then 40 of 100 and not 41 | VERIFIED PASS | 0.5    | 80_scenarios.sql                   | [scenario 26](../SCENARIO_EVIDENCE.md) |            |
 
 ## Calculation accuracy (15 %)
 

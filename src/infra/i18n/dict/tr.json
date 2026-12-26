@@ -11605,5 +11605,7 @@
   "The day of the reading lies in the future": "Okuma günü gelecekte",
   "This reading is written down already": "Bu okuma zaten yazılmış",
   "SHIPMENT REPORTS": "SEVKİYAT RAPORLARI",
-  "{a} is made for loose cargo on board a ship. For containers, air and road use {b}.": "{a}, gemiye yüklenen dökme yük içindir. Konteyner, hava ve kara taşımacılığı için {b} kullanın."
+  "{a} is made for loose cargo on board a ship. For containers, air and road use {b}.": "{a}, gemiye yüklenen dökme yük içindir. Konteyner, hava ve kara taşımacılığı için {b} kullanın.",
+  "This HS code is not in the list of HS codes. Choose one of the list.": "Bu HS kodu HS kodları listesinde yok. Listeden birini seçin.",
+  "This country of origin is not in the list of countries. Use its code of two letters, such as EG.": "Bu menşe ülke ülkeler listesinde yok. EG gibi iki harfli kodunu kullanın."
 }

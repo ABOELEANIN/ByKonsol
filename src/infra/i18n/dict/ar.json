@@ -11605,5 +11605,7 @@
   "The day of the reading lies in the future": "يوم القراءة في المستقبل",
   "This reading is written down already": "هذه القراءة مكتوبة بالفعل",
   "SHIPMENT REPORTS": "تقارير الشحنات",
-  "{a} is made for loose cargo on board a ship. For containers, air and road use {b}.": "{a} مخصص للبضائع السائبة على متن سفينة. للحاويات والنقل الجوي والبري استخدم {b}."
+  "{a} is made for loose cargo on board a ship. For containers, air and road use {b}.": "{a} مخصص للبضائع السائبة على متن سفينة. للحاويات والنقل الجوي والبري استخدم {b}.",
+  "This HS code is not in the list of HS codes. Choose one of the list.": "رمز HS هذا غير موجود في قائمة رموز HS. اختر رمزًا من القائمة.",
+  "This country of origin is not in the list of countries. Use its code of two letters, such as EG.": "بلد المنشأ هذا غير موجود في قائمة البلدان. استخدم رمزه المكوّن من حرفين، مثل EG."
 }

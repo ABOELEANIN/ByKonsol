@@ -4,15 +4,16 @@
 
 Whether goods have the origin a trade agreement asks for, and the paper that says so.
 
-**9.0 of 10**, target 10. Measured 2026-12-26 on release 40 (migration 20261226110000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 or V7.1 can lower a score, never raise it.
+**9.3 of 10**, target 10. Measured 2026-12-26 on release 42 (migration 20261226241000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. Every criterion counts, passed or open, at its published weight.
 
-Before (programme V7.0) and now: 9.0 → **9.0**
+Before (programme V7.1) and now, by the formula until V7.1: 9.0 → **9.0**
 
-What the programmes V7.0 and V7.1 corrected:
+What the programmes V7.0 to V7.2 corrected:
 
 - A corrected origin of a material gives a new result, and the old one stays with its reason: tested (release 32)
 - A certificate on an unconfirmed rule needs an approved exception (release 38)
 - Every agreement has a review pack with its open questions (release 39)
+- Its figures are tried again on the page of compliance tests (release 41)
 
 - Tables: `goods_services.origin_scheme`, `goods_services.origin_rule`, `goods_services.origin_determination`, `goods_services.lot_origin_history`, `cst.origin_proof`, `cst.origin_proof_line`, `cst.regime_pair`, `cst.last_day_notice`
 - Code: `src/features/customs/components/custody/`, `src/features/origin/`, `src/features/claims/components/Pairs.tsx`, `supabase/migrations/20261225010000_origin_rules_by_version.sql`, `supabase/migrations/20261225153000_trace_tower_and_origin.sql`

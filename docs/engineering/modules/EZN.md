@@ -4,16 +4,17 @@
 
 Goods in a special economic zone; a sale to Egypt is an import.
 
-**9.5 of 10**, target 10. Measured 2026-12-26 on release 40 (migration 20261226110000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 or V7.1 can lower a score, never raise it.
+**9.6 of 10**, target 10. Measured 2026-12-26 on release 42 (migration 20261226241000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. Every criterion counts, passed or open, at its published weight.
 
-Before (programme V7.0) and now: 9.5 → **9.5**
+Before (programme V7.1) and now, by the formula until V7.1: 9.5 → **9.5**
 
-What the programmes V7.0 and V7.1 corrected:
+What the programmes V7.0 to V7.2 corrected:
 
 - A year closes only when every difference has its settlement or its approved answer (release 28)
 - One whole year, from two imports to closed books, is one test in which no amount is typed in (release 32)
 - An order is delivered in parts, and the rest stays in work (release 40)
 - One factory order with several imports needs approved shares (release 37)
+- Goods leave a zone from their own import line (release 41)
 
 - Tables: `goods_services.lot`, `cst.guarantee`, `cst.reg_source`, `cst.custody_period`, `cst.custody_count`, `cst.component_certificate`, `cst.component_line`, `cst.valuation_rule`, `cst.zone_licence`, `cst.zone_licence_goods`, `cst.zone_order`, `cst.zone_move`, `cst.last_day_notice`, `cst.yearly_line`, `cst.settlement`
 - Code: `src/features/zones/`, `src/features/claims/`, `src/features/customs/components/custody/`, `supabase/migrations/20261223233000_guarantees_and_claims.sql`, `supabase/migrations/20261224003000_zone_custody.sql`, `supabase/migrations/20261224063000_programmes_and_licences.sql`, `supabase/migrations/20261224083000_zone_production.sql`, `src/features/yearly/`, `src/features/settlements/`
@@ -28,9 +29,10 @@ What the programmes V7.0 and V7.1 corrected:
 
 ## Classification and logic (15 %)
 
-| Id     | Acceptance criterion                                                                   | Status        | Points | Evidence                                                                                                                                                                                                                              | Acceptance tests | Still open |
-| ------ | -------------------------------------------------------------------------------------- | ------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------- |
-| EZN-10 | Work in progress, finished goods, scrap and local material have a balance of their own | VERIFIED PASS | 1.5    | cst.zone_order and zone_move, 36_production.sql: "store, work, products and waste add up to the book of customs", "local material has a balance of its own"; tab PRODUCTION on /customs/zones; browser test "free and economic zones" |                  |            |
+| Id     | Acceptance criterion                                                                   | Status        | Points | Evidence                                                                                                                                                                                                                              | Acceptance tests                       | Still open |
+| ------ | -------------------------------------------------------------------------------------- | ------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ---------- |
+| EZN-10 | Work in progress, finished goods, scrap and local material have a balance of their own | VERIFIED PASS | 0.8    | cst.zone_order and zone_move, 36_production.sql: "store, work, products and waste add up to the book of customs", "local material has a balance of its own"; tab PRODUCTION on /customs/zones; browser test "free and economic zones" |                                        |            |
+| EZN-20 | What came into a zone goes out from its own import line, no more than came in          | VERIFIED PASS | 0.8    | 73_sources.sql                                                                                                                                                                                                                        | [scenario 25](../SCENARIO_EVIDENCE.md) |            |
 
 ## Calculation accuracy (15 %)
 

@@ -4,14 +4,15 @@
 
 Machines and equipment come in for a time. The duty is suspended, a share of it is paid for each month, and the machine leaves or is released for good.
 
-**9.8 of 10**, target 10. Measured 2026-12-26 on release 40 (migration 20261226110000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 or V7.1 can lower a score, never raise it.
+**9.8 of 10**, target 10. Measured 2026-12-26 on release 42 (migration 20261226241000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. Every criterion counts, passed or open, at its published weight.
 
-Before (programme V7.0) and now: 9.8 → **9.8**
+Before (programme V7.1) and now, by the formula until V7.1: 9.8 → **9.8**
 
-What the programmes V7.0 and V7.1 corrected:
+What the programmes V7.0 to V7.2 corrected:
 
 - Guarantees can be amended, claimed, cancelled and replaced (release 30)
 - Giving back a guarantee needs a second person (release 39)
+- Rules for machinery, tools and samples (release 42)
 
 - Tables: `cst.machine_stay`, `cst.machine_rule`, `cst.machine_payment`, `cst.machine_extension`, `cst.regime_move`, `cst.guarantee`
 - Code: `src/features/obligations/`, `src/features/claims/`, `supabase/migrations/20261224183000_machinery_charge.sql`, `supabase/migrations/20261225123000_obligations_and_regime_moves.sql`, `supabase/migrations/20261225133500_machine_currency_and_release_credit.sql`
@@ -24,10 +25,11 @@ What the programmes V7.0 and V7.1 corrected:
 
 ## Classification and logic (15 %)
 
-| Id    | Acceptance criterion                                                                         | Status        | Points | Evidence           | Acceptance tests | Still open |
-| ----- | -------------------------------------------------------------------------------------------- | ------------- | ------ | ------------------ | ---------------- | ---------- |
-| TMP-2 | A temporary import is no material: it does not go into stock                                 | VERIFIED PASS | 0.8    | 50_obligations.sql |                  |            |
-| TMP-3 | A machine released for good gets a declaration of its own, and what was paid can be a credit | VERIFIED PASS | 0.8    | 50_obligations.sql |                  |            |
+| Id     | Acceptance criterion                                                                         | Status        | Points | Evidence           | Acceptance tests                       | Still open |
+| ------ | -------------------------------------------------------------------------------------------- | ------------- | ------ | ------------------ | -------------------------------------- | ---------- |
+| TMP-2  | A temporary import is no material: it does not go into stock                                 | VERIFIED PASS | 0.5    | 50_obligations.sql |                                        |            |
+| TMP-3  | A machine released for good gets a declaration of its own, and what was paid can be a credit | VERIFIED PASS | 0.5    | 50_obligations.sql |                                        |            |
+| TMP-14 | A machine for a contract is let in only under an approved rule for its kind                  | VERIFIED PASS | 0.5    | 75_equipment.sql   | [scenario 29](../SCENARIO_EVIDENCE.md) |            |
 
 ## Calculation accuracy (15 %)
 

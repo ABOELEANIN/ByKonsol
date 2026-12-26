@@ -58,6 +58,29 @@ guarantees 78, industrial control 72, material trace 23, industrial development 
 shared orders of release 37 had made fiscal years slow, 12,674 ms and 25,691 ms for the report: the duty of the import lines was worked out for every order
 again. It is worked out once now, and the rows of two years are the same as before, character by character.
 
+**A factory six times as large**, 26 December 2026, release 42 (`LOAD_ORDERS=3000 npm run test:load`): 3,000 imports, 3,000 factory orders and 3,000 exports
+in one year, on the same kind of computer, while other tests ran on it. One person, five times each, the middle one in milliseconds. "Before" is the same data
+without the corrections of `20261226240000` and `20261226241000`; their answers were compared as a whole and are the same.
+
+| Page or work                                 | Before        | Release 42      |
+| -------------------------------------------- | ------------- | --------------- |
+| Cost adjustments                             | 5,489         | 1,988           |
+| Fiscal years                                 | 3,756         | 3,000           |
+| Imports in custody                           | not measured  | 220             |
+| Obligations                                  | 692           | 680             |
+| Control tower                                | 596           | 586             |
+| Zones                                        | 621           | 585             |
+| Settlements                                  | 403           | 374             |
+| Claims and guarantees                        | 180           | 165             |
+| Order lines on their way                     | not there yet | 19              |
+| Rows of the whole year, before a report      | 7,863         | 8,242           |
+| Making the yearly report at once             | 19,173        | 14,567          |
+| The same report in the background, two steps | not there yet | 8,907 and 9,572 |
+
+The list of imports in custody was timed with 450 imports: 300 before, 35 after. With 500 people at once on that database half of 766 screens opened within 40 ms
+and 95 of 100 within 252 ms. The slowest customs page took 24.7 seconds: that was before the corrections, and was not measured again. **A factory of this size should ask for its year in parts
+or in the background.** The live service stops a question after some seconds, so the rows of a whole year may be refused there at once.
+
 What a settlement made due was worked out again for every import line. Now it is worked out once, and one line can be asked for alone. The answers
 before and after were compared line by line: no difference.
 

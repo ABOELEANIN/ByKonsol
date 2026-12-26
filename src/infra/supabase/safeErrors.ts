@@ -24,6 +24,11 @@ const KNOWN: [RegExp, string][] = [
     /^insert or update .*_item(_code_fkey|_fk)"/,
     'This goods/service code is not on the GOODS & SERVICES page. Add it there first, or leave the code empty.',
   ],
+  [/^insert or update .*_hs_code_fkey"/, 'This HS code is not in the list of HS codes. Choose one of the list.'],
+  [
+    /^insert or update .*_origin_country_fkey"/,
+    'This country of origin is not in the list of countries. Use its code of two letters, such as EG.',
+  ],
 ]
 
 const known = (message: string) => KNOWN.find(([rule]) => rule.test(message))?.[1]

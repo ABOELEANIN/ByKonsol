@@ -2,7 +2,7 @@
 
 | Question                                                 | Answer                                                                                                                                    |
 | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Do all 100 acceptance tests pass?                        | Yes, and the 22 scenarios, with invented data: [TEST_EVIDENCE.md](TEST_EVIDENCE.md), [SCENARIO_EVIDENCE.md](SCENARIO_EVIDENCE.md)         |
+| Do all 100 acceptance tests pass?                        | Yes, and the 33 scenarios, with invented data: [TEST_EVIDENCE.md](TEST_EVIDENCE.md), [SCENARIO_EVIDENCE.md](SCENARIO_EVIDENCE.md)         |
 | Are all twelve modules live?                             | Yes; each organization switches them on                                                                                                   |
 | Can a release be taken back?                             | The app in seconds; database changes only add, so the earlier app works with them                                                         |
 | Is there a backup?                                       | Every night, before each release, and a copy of what changed in between. How often that one runs is not dependable yet: count on 24 hours |

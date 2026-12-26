@@ -31,6 +31,7 @@
     "test:apply": "scripts/db/test-apply-live.sh",
     "test:mutation:db": "node scripts/db/mutate.mjs",
     "test:mutation:app": "node scripts/mutate-app.mjs",
+    "test:upgrade": "scripts/db/test-upgrade.sh",
     "test:load": "scripts/db/test-load.sh",
     "test:smoke": "playwright test",
     "test:screens": "playwright test -c playwright.screens.config.ts",

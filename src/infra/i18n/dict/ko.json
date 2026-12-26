@@ -11605,5 +11605,7 @@
   "The day of the reading lies in the future": "읽은 날이 미래입니다",
   "This reading is written down already": "이 읽기 기록은 이미 있습니다",
   "SHIPMENT REPORTS": "선적 보고서",
-  "{a} is made for loose cargo on board a ship. For containers, air and road use {b}.": "{a}는 선박에 직접 싣는 비컨테이너 화물을 위한 조건입니다. 컨테이너, 항공, 도로 운송에는 {b}를 사용하세요."
+  "{a} is made for loose cargo on board a ship. For containers, air and road use {b}.": "{a}는 선박에 직접 싣는 비컨테이너 화물을 위한 조건입니다. 컨테이너, 항공, 도로 운송에는 {b}를 사용하세요.",
+  "This HS code is not in the list of HS codes. Choose one of the list.": "이 HS 코드는 HS 코드 목록에 없습니다. 목록에서 선택하세요.",
+  "This country of origin is not in the list of countries. Use its code of two letters, such as EG.": "이 원산지 국가는 국가 목록에 없습니다. EG와 같은 두 글자 코드를 사용하세요."
 }

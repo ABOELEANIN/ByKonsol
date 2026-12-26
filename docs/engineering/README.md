@@ -3,38 +3,41 @@
 The programme that brings ByKonsol to a measured engineering quality of 10 out of 10. Start with
 [ENGINEERING_PROGRESS.md](ENGINEERING_PROGRESS.md): it says where the work stands and what comes next.
 
-| Document                                                             | Holds                                                                                     | State                                      |
-| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------ |
-| [ENGINEERING_PROGRESS.md](ENGINEERING_PROGRESS.md)                   | Last and next task, open pull requests, blockers, latest score                            | Current                                    |
-| [ENGINEERING_SCORECARD.md](ENGINEERING_SCORECARD.md)                 | The score, made from [criteria.json](criteria.json)                                       | Current                                    |
-| [ENGINEERING_BASELINE.md](ENGINEERING_BASELINE.md)                   | What was measured at the start                                                            | Fixed                                      |
-| [ENGINEERING_ROADMAP.md](ENGINEERING_ROADMAP.md)                     | Tasks in order of priority                                                                | Current                                    |
-| [TECHNICAL_DEBT.md](TECHNICAL_DEBT.md)                               | The remediation register                                                                  | Current                                    |
-| [ARCHITECTURE.md](../ARCHITECTURE.md)                                | Views, layers, dependency rules                                                           | Exists                                     |
-| [DATABASE_DICTIONARY](../data/dictionary.md)                         | Tables and columns                                                                        | Exists                                     |
-| [CHANGELOG.md](../../CHANGELOG.md)                                   | Changes per release                                                                       | Exists                                     |
-| [DEPLOYMENT_RUNBOOK.md](DEPLOYMENT_RUNBOOK.md)                       | Going live and going back, with [deploy lanes](../deploy-lanes.md)                        | Current                                    |
-| [FUNCTIONAL_SCORECARD.md](FUNCTIONAL_SCORECARD.md)                   | Score per phase of the compliance programme, made from [functional.json](functional.json) | Current                                    |
-| [MODULE_SCORECARD.md](MODULE_SCORECARD.md)                           | Score of the twelve compliance modules, with a page per module                            | Current                                    |
-| [V7_ASSESSMENT.md](V7_ASSESSMENT.md)                                 | The programme V7.0: before and now, and where each of its 33 deliverables is              | Release 35, kept                           |
-| [V7_TRACEABILITY.md](V7_TRACEABILITY.md)                             | Every section of the programme V7.0 with its place, its tests and what is not there       | Release 35, kept                           |
-| [V7_1_ASSESSMENT.md](V7_1_ASSESSMENT.md)                             | The programme V7.1: scores, before and now, and where each of its 33 deliverables is      | Current                                    |
-| [V7_1_TRACEABILITY.md](V7_1_TRACEABILITY.md)                         | Every section of the programme V7.1 with its place, its tests and what is not there       | Current                                    |
-| [APPROVAL_MATRIX.md](APPROVAL_MATRIX.md)                             | Who prepares and who approves, by kind of record and by work role                         | Current                                    |
-| [EXTERNAL_APPROVALS.md](EXTERNAL_APPROVALS.md)                       | What only people outside can give                                                         | Open                                       |
-| [SCENARIO_EVIDENCE.md](SCENARIO_EVIDENCE.md)                         | The 22 scenarios, step by step, with the check of each                                    | Current                                    |
-| [MASTER_AUDIT.md](MASTER_AUDIT.md)                                   | What the compliance modules had, defects, missing tables                                  | 23 December 2026                           |
-| [CUSTOMS_COMPLIANCE_ENGINE.md](CUSTOMS_COMPLIANCE_ENGINE.md)         | Diagrams, calculations, amounts that stay apart, traceability, regimes that go together   | Current                                    |
-| [REGULATORY_SOURCE_REGISTER.md](REGULATORY_SOURCE_REGISTER.md)       | Legal sources and what they are used for                                                  | 17 of 29 confirmed                         |
-| [PURCHASING_SHIPPING_CONTRACTS.md](PURCHASING_SHIPPING_CONTRACTS.md) | Order quantities, contract prices, bills of providers, the file of a shipment             | Current                                    |
-| [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md)                         | What the compliance modules cannot do yet                                                 | Current                                    |
-| [BUSINESS_RULES.md](BUSINESS_RULES.md)                               | Who may do what, and what happens the second time                                         | Current                                    |
-| [API_CATALOGUE.md](API_CATALOGUE.md)                                 | Every server route: who, what goes in, what a visitor gets. Made from the source          | Current                                    |
-| [ROLE_PERMISSION_MATRIX.md](ROLE_PERMISSION_MATRIX.md)               | Who may do what, as tested. Made from the tests                                           | Current                                    |
-| [TESTING_STRATEGY.md](TESTING_STRATEGY.md)                           | Which test catches which mistake, and the rules                                           | Current                                    |
-| [PERFORMANCE_BASELINE.md](PERFORMANCE_BASELINE.md)                   | Load test, weight of the pages, slow points                                               | Current                                    |
-| [TEST_COVERAGE.md](TEST_COVERAGE.md)                                 | Which code is reached by which tests                                                      | Current, `npm run test:reach`              |
-| [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md)                         | Public part of the recovery plan                                                          | Current; steps by hand not timed (ENG-016) |
+| Document                                                             | Holds                                                                                              | State                                      |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| [ENGINEERING_PROGRESS.md](ENGINEERING_PROGRESS.md)                   | Last and next task, open pull requests, blockers, latest score                                     | Current                                    |
+| [ENGINEERING_SCORECARD.md](ENGINEERING_SCORECARD.md)                 | The score, made from [criteria.json](criteria.json)                                                | Current                                    |
+| [ENGINEERING_BASELINE.md](ENGINEERING_BASELINE.md)                   | What was measured at the start                                                                     | Fixed                                      |
+| [ENGINEERING_ROADMAP.md](ENGINEERING_ROADMAP.md)                     | Tasks in order of priority                                                                         | Current                                    |
+| [TECHNICAL_DEBT.md](TECHNICAL_DEBT.md)                               | The remediation register                                                                           | Current                                    |
+| [ARCHITECTURE.md](../ARCHITECTURE.md)                                | Views, layers, dependency rules                                                                    | Exists                                     |
+| [DATABASE_DICTIONARY](../data/dictionary.md)                         | Tables and columns                                                                                 | Exists                                     |
+| [CHANGELOG.md](../../CHANGELOG.md)                                   | Changes per release                                                                                | Exists                                     |
+| [DEPLOYMENT_RUNBOOK.md](DEPLOYMENT_RUNBOOK.md)                       | Going live and going back, with [deploy lanes](../deploy-lanes.md)                                 | Current                                    |
+| [FUNCTIONAL_SCORECARD.md](FUNCTIONAL_SCORECARD.md)                   | Score per phase of the compliance programme, made from [functional.json](functional.json)          | Current                                    |
+| [MODULE_SCORECARD.md](MODULE_SCORECARD.md)                           | Score of the twelve compliance modules, with a page per module                                     | Current                                    |
+| [V7_ASSESSMENT.md](V7_ASSESSMENT.md)                                 | The programme V7.0: before and now, and where each of its 33 deliverables is                       | Release 35, kept                           |
+| [V7_TRACEABILITY.md](V7_TRACEABILITY.md)                             | Every section of the programme V7.0 with its place, its tests and what is not there                | Release 35, kept                           |
+| [V7_1_ASSESSMENT.md](V7_1_ASSESSMENT.md)                             | The programme V7.1: scores, before and now, and where each of its 33 deliverables is               | Release 40, kept                           |
+| [V7_1_TRACEABILITY.md](V7_1_TRACEABILITY.md)                         | Every section of the programme V7.1 with its place, its tests and what is not there                | Release 40, kept                           |
+| [V7_2_ASSESSMENT.md](V7_2_ASSESSMENT.md)                             | The programme V7.2: scores, before and now, and where each of its 36 deliverables is               | Current                                    |
+| [V7_2_TRACEABILITY.md](V7_2_TRACEABILITY.md)                         | Every correction and section of the programme V7.2 with its place, its tests and what is not there | Current                                    |
+| [UAT_PLAN.md](UAT_PLAN.md)                                           | How users accept the app with their own records and figures                                        | Prepared, not carried out                  |
+| [APPROVAL_MATRIX.md](APPROVAL_MATRIX.md)                             | Who prepares and who approves, by kind of record and by work role                                  | Current                                    |
+| [EXTERNAL_APPROVALS.md](EXTERNAL_APPROVALS.md)                       | What only people outside can give                                                                  | Open                                       |
+| [SCENARIO_EVIDENCE.md](SCENARIO_EVIDENCE.md)                         | The 33 scenarios, step by step, with the check of each                                             | Current                                    |
+| [MASTER_AUDIT.md](MASTER_AUDIT.md)                                   | What the compliance modules had, defects, missing tables                                           | 23 December 2026                           |
+| [CUSTOMS_COMPLIANCE_ENGINE.md](CUSTOMS_COMPLIANCE_ENGINE.md)         | Diagrams, calculations, amounts that stay apart, traceability, regimes that go together            | Current                                    |
+| [REGULATORY_SOURCE_REGISTER.md](REGULATORY_SOURCE_REGISTER.md)       | Legal sources and what they are used for                                                           | 17 of 30 confirmed                         |
+| [PURCHASING_SHIPPING_CONTRACTS.md](PURCHASING_SHIPPING_CONTRACTS.md) | Order quantities, contract prices, bills of providers, the file of a shipment                      | Current                                    |
+| [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md)                         | What the compliance modules cannot do yet                                                          | Current                                    |
+| [BUSINESS_RULES.md](BUSINESS_RULES.md)                               | Who may do what, and what happens the second time                                                  | Current                                    |
+| [API_CATALOGUE.md](API_CATALOGUE.md)                                 | Every server route: who, what goes in, what a visitor gets. Made from the source                   | Current                                    |
+| [ROLE_PERMISSION_MATRIX.md](ROLE_PERMISSION_MATRIX.md)               | Who may do what, as tested. Made from the tests                                                    | Current                                    |
+| [TESTING_STRATEGY.md](TESTING_STRATEGY.md)                           | Which test catches which mistake, and the rules                                                    | Current                                    |
+| [PERFORMANCE_BASELINE.md](PERFORMANCE_BASELINE.md)                   | Load test, weight of the pages, slow points                                                        | Current                                    |
+| [TEST_COVERAGE.md](TEST_COVERAGE.md)                                 | Which code is reached by which tests                                                               | Current, `npm run test:reach`              |
+| [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md)                         | Public part of the recovery plan                                                                   | Current; steps by hand not timed (ENG-016) |
 
 ## The customs programme, page by page
 

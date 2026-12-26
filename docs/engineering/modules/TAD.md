@@ -4,27 +4,29 @@
 
 Goods for production enter under a guarantee, with the duty suspended until they are exported, destroyed or released.
 
-**9.4 of 10**, target 10. Measured 2026-12-26 on release 40 (migration 20261226110000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 or V7.1 can lower a score, never raise it.
+**9.5 of 10**, target 10. Measured 2026-12-26 on release 42 (migration 20261226241000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. Every criterion counts, passed or open, at its published weight.
 
-Before (programme V7.0) and now: 9.4 → **9.4**
+Before (programme V7.1) and now, by the formula until V7.1: 9.4 → **9.4**
 
-What the programmes V7.0 and V7.1 corrected:
+What the programmes V7.0 to V7.2 corrected:
 
 - A difference belongs to its import line and is never set off against another (release 28)
 - The amount of a settlement comes from the difference, not from the person who types (release 28)
 - Guarantees can be amended, claimed, cancelled and replaced (release 30)
 - The monthly charge counts from the registration of the import, and an unconfirmed rule needs an approved exception (release 38)
 - One factory order with several imports needs approved shares (release 37)
+- Holds count what is left, not the whole shipment (release 41)
 
 - Tables: `cst.declaration`, `cst.declaration_line`, `goods_services.lot`, `goods_services.custody_release`, `goods_services.lot_period_extension`, `goods_services.export_consumption`, `cst.guarantee`, `cst.guarantee_move`, `cst.last_day_notice`, `cst.obligation_move`, `cst.regime_move`, `cst.yearly_report`, `cst.yearly_line`, `cst.settlement`, `cst.settlement_amount`, `cst.charge_rule`
 - Code: `src/features/claims/`, `src/features/customs/components/custody/`, `supabase/migrations/20261223233000_guarantees_and_claims.sql`, `src/features/obligations/`, `src/features/yearly/`, `src/features/settlements/`, `supabase/migrations/20261225123000_obligations_and_regime_moves.sql`, `supabase/migrations/20261225133000_fiscal_years_and_settlements.sql`
 
 ## Database integrity and relationships (15 %)
 
-| Id    | Acceptance criterion                                                                        | Status        | Points | Evidence                                     | Acceptance tests | Still open |
-| ----- | ------------------------------------------------------------------------------------------- | ------------- | ------ | -------------------------------------------- | ---------------- | ---------- |
-| TAD-1 | Imports, lots in custody, consumption, waste and extensions are kept with their import line | VERIFIED PASS | 0.8    | tests/db/process/18_rules.sql, 29_claims.sql |                  |            |
-| TAD-2 | Guarantees and every use, release, extension and reversal of them are kept, without deletes | VERIFIED PASS | 0.8    | 29_claims.sql; test:tenant 0 problems        |                  |            |
+| Id     | Acceptance criterion                                                                        | Status        | Points | Evidence                                     | Acceptance tests                       | Still open |
+| ------ | ------------------------------------------------------------------------------------------- | ------------- | ------ | -------------------------------------------- | -------------------------------------- | ---------- |
+| TAD-1  | Imports, lots in custody, consumption, waste and extensions are kept with their import line | VERIFIED PASS | 0.5    | tests/db/process/18_rules.sql, 29_claims.sql |                                        |            |
+| TAD-2  | Guarantees and every use, release, extension and reversal of them are kept, without deletes | VERIFIED PASS | 0.5    | 29_claims.sql; test:tenant 0 problems        |                                        |            |
+| TAD-20 | An export of finished goods names its shipment and the version of its sales order           | VERIFIED PASS | 0.5    | 73_sources.sql, 80_scenarios.sql             | [scenario 23](../SCENARIO_EVIDENCE.md) |            |
 
 ## Classification and logic (15 %)
 
