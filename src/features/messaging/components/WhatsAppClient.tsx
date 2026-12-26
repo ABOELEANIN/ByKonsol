@@ -1,5 +1,5 @@
 'use client'
-/** WhatsApp: the messages of the person or the organization. Phones and the ByKonsol number are set up in WHATSAPP SETUP. */
+/** WhatsApp: the messages of the person or the organization. Phones and the ByKONSOL number are set up in WHATSAPP SETUP. */
 import Link from 'next/link'
 import { Btn, C, PageHeader, useToast } from '@/shared/ui/kit'
 import { useWhatsAppMessages } from '../hooks/useWhatsApp'

@@ -68,7 +68,6 @@ export interface LandingContent {
   /** 6 = the texts of the V6 preview were put in; from then on what the owner deletes stays deleted */
   previewRevision?: number
   theme: { bg: string; a1: string; a2: string; a3: string }
-  brand: { name: string; tagline: string }
   /** Browser tab: the words and the small picture every page shows in the tab. icon is an image data URL; empty = the ByK mark */
   tab: { title: string; icon: string }
   contact: { email: string }
@@ -101,7 +100,7 @@ export function blankSection(type: SectionType): Section {
             code: 'CODE · NAME',
             name: 'Card title',
             desc: 'Describe what this does for the customer.',
-            color: '#38BDF8',
+            color: '#129AF1',
             features: ['First point'],
           },
         ],
@@ -115,7 +114,7 @@ export function blankSection(type: SectionType): Section {
         label: 'New section',
         title: 'Section title',
         sub: 'One or two sentences that introduce this list.',
-        items: [{ id: newId('z'), code: 'NEW', name: 'Item name', color: '#38BDF8' }],
+        items: [{ id: newId('z'), code: 'NEW', name: 'Item name', color: '#129AF1' }],
       }
     case 'features':
       return {
@@ -129,7 +128,7 @@ export function blankSection(type: SectionType): Section {
           {
             id: newId('f'),
             icon: 'box',
-            color: '#38BDF8',
+            color: '#129AF1',
             title: 'Feature title',
             text: 'Explain the benefit in a sentence or two.',
           },
@@ -203,7 +202,6 @@ export function normalize(input: unknown): LandingContent {
     v: 1,
     previewRevision: 6,
     theme: over(d.theme, raw.theme),
-    brand: over(d.brand, raw.brand),
     tab: over(d.tab, raw.tab),
     contact: over(d.contact, raw.contact),
     nav: { login: over(d.nav.login, nav?.login), cta: over(d.nav.cta, nav?.cta) },

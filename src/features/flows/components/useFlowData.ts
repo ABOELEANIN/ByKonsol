@@ -75,7 +75,7 @@ export function useFlowData(supabase: Db, templateId: string) {
     put(setSteps, { data: st, error: ph.error })
     setTpl(t.data)
     const company = t.data?.tenant_id
-    // a template of ByKonsol itself has no departments and people of its own
+    // a template of ByKONSOL itself has no departments and people of its own
     const of = <T>(ask: (id: string) => T) => (company ? ask(company) : none)
     const forSteps = <T>(ask: (ids: string[]) => T) => (ids.length ? ask(ids) : none)
     const [ff, dd, fx, sa, iv, tl, kn, as] = await Promise.all([

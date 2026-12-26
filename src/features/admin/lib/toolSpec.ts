@@ -5,7 +5,7 @@ import { FIELD_TYPES, MODULES, toCode, toKey, type SystemTool, type ToolField } 
 export type ToolDraft = Partial<SystemTool>
 export type ToolUsage = { code: string; steps: number; templates: number; runs: number }
 
-const COLOR = '#38BDF8'
+const COLOR = '#129AF1'
 const ICON = '◎'
 
 export const blankTool = (): ToolDraft => ({

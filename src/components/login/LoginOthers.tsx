@@ -167,7 +167,7 @@ function OrganizationSso({ m }: { m: Login }) {
           style={{
             flex: 2,
             minHeight: 40,
-            background: '#38BDF8',
+            background: '#129AF1',
             color: 'var(--byk-bg)',
             border: 0,
             borderRadius: 6,

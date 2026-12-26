@@ -57,7 +57,7 @@ describe('the draft of the AI', () => {
       ],
       checks: [{ rule: 'Stamped' }],
     })
-    expect(t).toMatchObject({ code: 'T_20_FT_CHECK', kind: 'FORM', color: '#38BDF8', icon: 'ab', modules: ['FOU'] })
+    expect(t).toMatchObject({ code: 'T_20_FT_CHECK', kind: 'FORM', color: '#129AF1', icon: 'ab', modules: ['FOU'] })
     expect(t.fields).toEqual([
       { key: 'gross_weight', label: 'Gross weight', type: 'TEXT', options: undefined, required: false },
       { key: '', label: '', type: 'DROPDOWN', options: ['a', '1'], required: false },

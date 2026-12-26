@@ -21,7 +21,7 @@ const refusedBecause = (d: string) =>
       : `Sign-in did not complete: ${d}`
 
 /**
- * Company SSO (SAML): Supabase signs the person in as a separate SSO account. Hands the session over to their ByKonsol login
+ * Company SSO (SAML): Supabase signs the person in as a separate SSO account. Hands the session over to their ByKONSOL login
  * with the same email; the throwaway SSO account goes (it is recreated on the next SSO sign-in). Answers why it did not work.
  */
 async function handOver(supabase: Awaited<ReturnType<typeof createClient>>, admin: AnyDb, sso: User): Promise<string> {
@@ -78,8 +78,8 @@ async function signIn(code: string, linked: string): Promise<{ refused?: string;
 
 /**
  * Return point for "Sign in with Google / LinkedIn / company SSO" (and for linking either to an existing login).
- * A Google or LinkedIn sign-in that matches no ByKonsol user goes to /onboarding, where the person registers their
- * company or says they already have a ByKonsol account.
+ * A Google or LinkedIn sign-in that matches no ByKONSOL user goes to /onboarding, where the person registers their
+ * company or says they already have a ByKONSOL account.
  */
 export async function GET(req: NextRequest) {
   const origin = req.nextUrl.origin

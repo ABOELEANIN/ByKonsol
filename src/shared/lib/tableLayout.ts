@@ -78,8 +78,8 @@ const widthOf = (p: Pref, l: string) => cssNum(p.widths?.[l], 0) || DEFAULT_W
 
 const BASE = `table[data-tk] > thead > tr > th[data-tk-edge]{cursor:col-resize!important}
 table[data-tk] > thead > tr > th[data-tk-dragging]{opacity:.45}
-table[data-tk] > thead > tr > th[data-tk-drop="l"]{box-shadow:inset 3px 0 0 #38BDF8}
-table[data-tk] > thead > tr > th[data-tk-drop="r"]{box-shadow:inset -3px 0 0 #38BDF8}
+table[data-tk] > thead > tr > th[data-tk-drop="l"]{box-shadow:inset 3px 0 0 #129AF1}
+table[data-tk] > thead > tr > th[data-tk-drop="r"]{box-shadow:inset -3px 0 0 #129AF1}
 `
 
 function tableCss({ h, labels }: Meta, p: Pref) {

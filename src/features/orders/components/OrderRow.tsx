@@ -213,7 +213,7 @@ function OrderDetail({ m, o }: RowProps) {
           paddingBlock: '4px 14px',
           paddingInline: '30px 12px',
           borderBottom: '1px solid var(--byk-border)',
-          background: 'rgba(56,189,248,0.03)',
+          background: 'rgba(18,154,241,0.03)',
         }}
       >
         <Lines lines={o.lines} />
@@ -237,7 +237,7 @@ export function OrderRow({ m, o }: RowProps) {
     <>
       <tr
         {...pressRow(() => setOpenRow(open ? null : o.id))}
-        style={{ cursor: 'pointer', background: open ? 'rgba(56,189,248,0.05)' : undefined }}
+        style={{ cursor: 'pointer', background: open ? 'rgba(18,154,241,0.05)' : undefined }}
       >
         <OrderNo no={o.order_no} open={open} />
         <td style={{ ...td, whiteSpace: 'nowrap' }}>{o.order_date}</td>

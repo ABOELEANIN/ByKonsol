@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { errMsg } from '@/shared/ui/kit'
 import type { Check, WaForm, WaSetup } from '../lib/waScreen'
 
-/** The form that connects the ByKonsol number: the server tests the keys with Meta and saves them only when they work */
+/** The form that connects the ByKONSOL number: the server tests the keys with Meta and saves them only when they work */
 export function useWaSetup(setup: WaSetup, onSaved: () => void) {
   const [f, setF] = useState<WaForm>({
     phone_id: setup.phone_id || '',

@@ -114,7 +114,7 @@ export const STATUS: Record<string, { label: string; color: string }> = {
   BOOKED: { label: 'Booked', color: '#94A3B8' },
   EXPORT_CUSTOMS: { label: 'Export customs', color: '#F97316' },
   LOADING: { label: 'Loading at port', color: '#14B8A6' },
-  IN_TRANSIT: { label: 'In transit', color: '#38BDF8' },
+  IN_TRANSIT: { label: 'In transit', color: '#129AF1' },
   ARRIVED: { label: 'Arrived at port', color: '#22C55E' },
   AT_CUSTOMS: { label: 'At customs', color: '#F59E0B' },
   CLEARED: { label: 'Cleared by customs', color: '#A3E635' },
@@ -133,7 +133,7 @@ export const MOT_LABEL: Record<string, string> = {
 export const motsOf = (s: Ship): string[] => (s.mots?.length ? s.mots : [s.mode === 'LAND' ? 'ROAD' : s.mode])
 export const motText = (s: Ship) => motsOf(s).map(m => MOT_LABEL[m])
 export const KIND_LABEL: Record<string, string> = { VESSEL: 'Vessel', FLIGHT: 'Flight', TRUCK: 'Truck' }
-export const KIND_COLOR: Record<string, string> = { VESSEL: '#38BDF8', FLIGHT: '#A855F7', TRUCK: '#F59E0B' }
+export const KIND_COLOR: Record<string, string> = { VESSEL: '#129AF1', FLIGHT: '#8844F5', TRUCK: '#F59E0B' }
 
 /** One clear colour per state of a shipment: on time, delayed, at customs, delivered. */
 type Cat = 'ONTIME' | 'DELAYED' | 'CUSTOMS' | 'DELIVERED'
@@ -225,11 +225,11 @@ export function journeySteps(s: Ship): string[] {
 export const COMPANY_COLORS = [
   '#0EA5E9',
   '#F97316',
-  '#A855F7',
+  '#8844F5',
   '#10B981',
   '#EC4899',
   '#EAB308',
-  '#6366F1',
+  '#4754E8',
   '#14B8A6',
   '#EF4444',
   '#84CC16',

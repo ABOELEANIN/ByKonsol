@@ -93,7 +93,7 @@ export default function StepLine({
           ↓
         </button>
         <button
-          style={{ ...btnGhost, color: '#A855F7', borderColor: 'rgba(168,85,247,0.4)' }}
+          style={{ ...btnGhost, color: '#8844F5', borderColor: 'rgba(136,68,245,0.4)' }}
           onClick={() => setFormFor(step)}
         >
           {(counts[step.id]?.fields || 0) > 0 ? 'EDIT FORM' : '+ FORM'}

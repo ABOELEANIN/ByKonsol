@@ -73,7 +73,7 @@ function CardHead({ t, accent }: { t: Template; accent: string }) {
         <span
           style={{
             background: 'var(--byk-muted)',
-            color: '#6366F1',
+            color: '#4754E8',
             borderRadius: 3,
             padding: '2px 7px',
             fontFamily: "'Poppins',sans-serif",
@@ -89,7 +89,7 @@ function CardHead({ t, accent }: { t: Template; accent: string }) {
 }
 
 function TemplateCard({ t }: { t: Template }) {
-  const accent = MODULE_COLORS[t.modules?.code || ''] || '#38BDF8'
+  const accent = MODULE_COLORS[t.modules?.code || ''] || '#129AF1'
   const phases = Array.isArray(t.phases) ? t.phases : []
   const phaseCount = phases.length
   const stepCount = phases.reduce((sum, p) => sum + (Array.isArray(p.steps) ? p.steps.length : 0), 0)

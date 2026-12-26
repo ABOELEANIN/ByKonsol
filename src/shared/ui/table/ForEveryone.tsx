@@ -22,7 +22,7 @@ export function ForEveryone({ h, layouts }: { h: string; layouts: Layouts }) {
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
         <button
           type="button"
-          style={{ ...btn, color: '#38BDF8', borderColor: '#38BDF8' }}
+          style={{ ...btn, color: '#129AF1', borderColor: '#129AF1' }}
           onClick={() => layouts.setDefault(h, layouts.prefs[h] || {})}
           title="Everyone who has not changed this table sees it laid out as it is now"
         >

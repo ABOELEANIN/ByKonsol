@@ -11,7 +11,7 @@ import { MFA_ROLES } from '@/features/access'
 import { myRole } from '@/infra/session/auth'
 
 const F = "'Poppins',sans-serif"
-const ACCENT = '#38BDF8'
+const ACCENT = '#129AF1'
 const btn = (primary: boolean): CSSProperties => ({
   background: primary ? ACCENT : 'transparent',
   color: primary ? 'var(--byk-bg)' : 'var(--byk-sub)',

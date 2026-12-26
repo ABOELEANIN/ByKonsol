@@ -38,7 +38,7 @@ export default function ForgotClient() {
             <Notice tone="info">Password reset by email is not switched on yet.</Notice>
           )}
           <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: 'var(--byk-sub)' }}>
-            If you sign in with a username and never added a recovery email, ask your Logistics Manager or ByKonsol to
+            If you sign in with a username and never added a recovery email, ask your Logistics Manager or ByKONSOL to
             set a new password for you.
           </p>
         </div>

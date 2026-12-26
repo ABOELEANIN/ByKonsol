@@ -1,5 +1,5 @@
 /**
- * WhatsApp Cloud API (one ByKonsol number for all companies). Server-only.
+ * WhatsApp Cloud API (one ByKONSOL number for all companies). Server-only.
  * The Portal Super Admin types the keys in WHATSAPP SETUP; they are kept encrypted in the database vault (public.fn_whatsapp_client).
  */
 import crypto from 'crypto'
@@ -12,7 +12,7 @@ const TIMEOUT_MS = 15_000
 /** Meta keeps v25.0 until July 2028 (developers.facebook.com/docs/graph-api/changelog/versions). */
 export const GRAPH = 'https://graph.facebook.com/v25.0'
 
-/** The keys of the ByKonsol number */
+/** The keys of the ByKONSOL number */
 type WaKeys = {
   token: string
   app_secret: string

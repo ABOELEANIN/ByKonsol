@@ -13,7 +13,7 @@ const STEPS: { text: string; href: string; link: string }[] = [
     link: 'Meta for Developers',
   },
   {
-    text: 'Add the phone number of ByKonsol and confirm it by SMS or call. The number must not be in use in the WhatsApp app on a phone. Add a payment method, because Meta charges for alerts.',
+    text: 'Add the phone number of ByKONSOL and confirm it by SMS or call. The number must not be in use in the WhatsApp app on a phone. Add a payment method, because Meta charges for alerts.',
     href: 'https://business.facebook.com/wa/manage/phone-numbers/',
     link: 'WhatsApp Manager',
   },
@@ -147,7 +147,7 @@ function Head({ ready, number, open, onToggle }: HeadProps) {
   )
 }
 
-/** Portal Super Admin and Portal Admins: the one ByKonsol number that serves every organization */
+/** Portal Super Admin and Portal Admins: the one ByKONSOL number that serves every organization */
 export function NumberSetup({
   ready,
   number,
@@ -163,7 +163,7 @@ export function NumberSetup({
   const form = useWaSetup(setup, onSaved)
   const { err, answer } = form
   return (
-    <Panel title={`BYKONSOL WHATSAPP NUMBER · PORTAL SUPER ADMIN · ${ready ? 'ON' : 'NOT SET UP'}`}>
+    <Panel title={`ByKONSOL WHATSAPP NUMBER · PORTAL SUPER ADMIN · ${ready ? 'ON' : 'NOT SET UP'}`}>
       <div
         style={{
           ...{ padding: '10px 16px 14px', display: 'flex', flexDirection: 'column', gap: 10 },

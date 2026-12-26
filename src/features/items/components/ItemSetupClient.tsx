@@ -48,7 +48,7 @@ export default function ItemSetupClient({
         cursor: 'pointer',
         background: 'transparent',
         border: 'none',
-        borderBottom: `2px solid ${tab === k ? '#38BDF8' : 'transparent'}`,
+        borderBottom: `2px solid ${tab === k ? '#129AF1' : 'transparent'}`,
         color: tab === k ? C.text : C.faint,
       }}
     >

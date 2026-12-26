@@ -203,7 +203,7 @@ export default async function RateComparisonPage(props: { params: Promise<{ id: 
 
   const quotations = needed(await shipmentQuotations(supabase, params.id, 'total_rate'))
 
-  const accent = MODULE_COLORS[shipment.module_code ?? ''] || '#38BDF8'
+  const accent = MODULE_COLORS[shipment.module_code ?? ''] || '#129AF1'
   const allQuotes = quotations || []
   // amounts in different currencies cannot be compared: then no quotation is called the lowest
   const oneCurrency = new Set(allQuotes.map(q => q.currency)).size === 1

@@ -8,7 +8,7 @@ import type { TablesInsert } from '@/infra/supabase/database.types'
 export const assistantAlertMailbox = (db: AnyDb) => db.rpc('fn_assistant_alert_mailbox')
 
 /**
- * public.fn_ai_start and fn_ai_done: writes down what each question to an AI costs this organization (null: ByKonsol itself).
+ * public.fn_ai_start and fn_ai_done: writes down what each question to an AI costs this organization (null: ByKONSOL itself).
  * start throws when the organization reached its limit of the month; then the AI is not asked.
  */
 export const aiMeter = (admin: AnyDb, tenant: string | null, feature: string): Meter => ({

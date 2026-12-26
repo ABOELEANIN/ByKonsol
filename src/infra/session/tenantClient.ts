@@ -1,7 +1,7 @@
 'use client'
 import { createClient } from '@/infra/supabase/client'
 
-/** Tenant (company) of the signed-in user — replaces the old hardcoded ByKonsol tenant. */
+/** Tenant (company) of the signed-in user — replaces the old hardcoded ByKONSOL tenant. */
 export async function getTenantId(): Promise<string> {
   const supabase = createClient()
   const {

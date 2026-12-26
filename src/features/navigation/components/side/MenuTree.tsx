@@ -10,7 +10,7 @@ import type { NavLink, TreeNode } from '../NavLayout'
 
 const rgbaOf = (hex: string, a = 0.08) => {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex || '')
-  if (!m) return `rgba(56,189,248,${a})`
+  if (!m) return `rgba(18,154,241,${a})`
   const n = parseInt(m[1], 16)
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`
 }
@@ -26,7 +26,7 @@ function MenuLink({ item, m, parent }: { item: NavLink; m: SideMenu; parent: str
   const t = useT()
   const { open } = m
   const active = isOpenPage(m.path, item.href, m.page)
-  const color = parent ?? '#38BDF8'
+  const color = parent ?? '#129AF1'
   return (
     <Link
       href={item.href}

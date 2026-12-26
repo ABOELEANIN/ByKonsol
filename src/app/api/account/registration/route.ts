@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 export const maxDuration = 60
 
-/** Finish the onboarding: public.fn_signup_submit runs as the signed-in person, then ByKonsol's own mailbox is told. */
+/** Finish the onboarding: public.fn_signup_submit runs as the signed-in person, then ByKONSOL's own mailbox is told. */
 export async function POST(req: NextRequest) {
   const supabase = await createClient()
   const { data: auth } = await supabase.auth.getUser()

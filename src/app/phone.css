@@ -116,6 +116,10 @@
   .byk-sign-card {
     padding-top: 76px !important;
   }
+  .byk-sign-card .byk-card-logo {
+    margin-top: 0;
+    border-radius: 0;
+  }
 
   .byk-main select,
   .byk-main input {

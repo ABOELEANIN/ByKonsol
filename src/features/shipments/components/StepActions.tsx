@@ -34,9 +34,9 @@ export default function StepActions({
           onClick={() => updateStep('IN_PROGRESS')}
           disabled={!!loading}
           style={{
-            background: 'rgba(56,189,248,0.1)',
-            color: '#38BDF8',
-            border: '1px solid rgba(56,189,248,0.3)',
+            background: 'rgba(18,154,241,0.1)',
+            color: '#129AF1',
+            border: '1px solid rgba(18,154,241,0.3)',
             borderRadius: 5,
             padding: '4px 11px',
             fontFamily: "'Poppins',sans-serif",

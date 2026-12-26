@@ -140,7 +140,7 @@ function ShipRow({ s, m }: { s: Ship; m: MyMap }) {
         padding: '9px 12px',
         borderBottom: '1px solid var(--byk-border)',
         cursor: 'pointer',
-        background: active ? 'rgba(56,189,248,.12)' : undefined,
+        background: active ? 'rgba(18,154,241,.12)' : undefined,
         borderInlineStart: `3px solid ${active ? st.color : 'transparent'}`,
       }}
     >

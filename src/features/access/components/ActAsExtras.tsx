@@ -254,7 +254,7 @@ export function ActAsButton({ compact }: { compact?: boolean }) {
   )
 }
 
-// UPGRADE TO PORTAL CUSTOMER (beside SIGN OUT): a partner's External Admin asks ByKonsol to make the company a Portal Customer.
+// UPGRADE TO PORTAL CUSTOMER (beside SIGN OUT): a partner's External Admin asks ByKONSOL to make the company a Portal Customer.
 type UpStatus = {
   can_request: boolean
   organization_name?: string
@@ -264,7 +264,7 @@ type UpStatus = {
 }
 
 const GREEN = '#10B981'
-/** The window that asks ByKonsol, with why the last request was refused */
+/** The window that asks ByKONSOL, with why the last request was refused */
 function UpgradeWindow({ st, close, sent }: { st: UpStatus; close: () => void; sent: () => void }) {
   const supabase = createClient()
   const [note, setNote] = useState('')
@@ -315,7 +315,7 @@ function UpgradeWindow({ st, close, sent }: { st: UpStatus; close: () => void; s
         <div style={{ fontFamily: exo, fontSize: 14, color: C.text, lineHeight: 1.5 }}>
           <div style={{ fontWeight: 600, marginBottom: 4 }}>{st.organization_name}</div>
           <div>
-            Ask ByKonsol to make this organization a Portal Customer. As a Portal Customer you get a Logistics Manager,
+            Ask ByKONSOL to make this organization a Portal Customer. As a Portal Customer you get a Logistics Manager,
             your own processes and your own external organizations.
           </div>
         </div>
@@ -325,7 +325,7 @@ function UpgradeWindow({ st, close, sent }: { st: UpStatus; close: () => void; s
             {st.decision_note && <div>{st.decision_note}</div>}
           </div>
         )}
-        <Input value={note} onChange={e => setNote(e.target.value)} placeholder="Message to ByKonsol (optional)" />
+        <Input value={note} onChange={e => setNote(e.target.value)} placeholder="Message to ByKONSOL (optional)" />
         {err && <div style={{ fontFamily: mono, fontSize: 12, color: C.red }}>{err}</div>}
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
           <Btn variant="ghost" color={C.muted} onClick={close}>
@@ -372,8 +372,8 @@ export function UpgradeButton({ compact }: { compact?: boolean }) {
         }}
         title={
           pending
-            ? 'Upgrade requested. Waiting for ByKonsol approval'
-            : 'Ask ByKonsol to make your organization a Portal Customer'
+            ? 'Upgrade requested. Waiting for ByKONSOL approval'
+            : 'Ask ByKONSOL to make your organization a Portal Customer'
         }
       >
         <Sign name="upgrade" />

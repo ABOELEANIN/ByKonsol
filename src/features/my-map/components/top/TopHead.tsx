@@ -23,7 +23,7 @@ export function TopHead({ m }: { m: MyMap }) {
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', ...(narrow ? NARROW : WIDE) }}>
       <div style={{ flex: narrow ? '1 1 200px' : '1 1 320px', minWidth: 0 }}>
-        <div style={{ fontSize: 11, letterSpacing: '0.12em', color: '#38BDF8', fontWeight: 600 }}>OPERATIONS</div>
+        <div style={{ fontSize: 11, letterSpacing: '0.12em', color: '#129AF1', fontWeight: 600 }}>OPERATIONS</div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
           <h1
             style={{
@@ -50,7 +50,7 @@ export function TopHead({ m }: { m: MyMap }) {
 
 const Marks = ({ m }: { m: MyMap }) => (
   <>
-    {m.director && <Mark color="#A855F7">DIRECTOR VIEW</Mark>}
+    {m.director && <Mark color="#8844F5">DIRECTOR VIEW</Mark>}
     {m.anySample && (
       <Mark
         color="#F59E0B"

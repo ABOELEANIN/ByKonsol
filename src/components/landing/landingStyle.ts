@@ -1,14 +1,13 @@
 /* Page styles. Sizes respond to the page's own width (container queries), so the editor's phone preview shows the real phone layout. */
 export const CSS = `
-.byk-land { container-type: inline-size; container-name: land; margin: 0; font-family: 'Exo 2', sans-serif; background: var(--bg); color: #F1F5F9; min-height: 100%; }
+.byk-land { container-type: inline-size; container-name: land; margin: 0; font-family: 'Exo 2', sans-serif; background: var(--bg); color: #F2F6FC; min-height: 100%; }
 .byk-land svg { direction: ltr; }
 .byk-land * { box-sizing: border-box; }
 .byk-land a { color: var(--a1); }
 .byk-land :focus-visible { outline: 2px solid var(--a1); outline-offset: 3px; }
 .byk-land .gradient-bar { height: 4px; background: linear-gradient(90deg, var(--a1), var(--a2), var(--a3)); }
 .byk-land .byk-nav { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid #0E1420; display: flex; align-items: center; justify-content: space-between; padding: 0 48px; height: 64px; gap: 16px; }
-.byk-land .byk-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
-.byk-land .byk-wordmark { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 18px; letter-spacing: .1em; color: #F1F5F9; }
+.byk-land .byk-brand { flex: 0 1 330px; min-width: 48px; }
 .byk-land .nav-links { display: flex; align-items: center; gap: 28px; }
 .byk-land .nav-link { font-size: 13px; font-weight: 600; letter-spacing: .08em; color: #94A3B8; text-decoration: none; text-transform: uppercase; }
 .byk-land .nav-link:hover { color: var(--a1); }
@@ -21,7 +20,7 @@ export const CSS = `
 .byk-land .hero-glow { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 600px; max-width: 100%; height: 400px; background: radial-gradient(ellipse, color-mix(in srgb, var(--a2) 14%, transparent) 0%, color-mix(in srgb, var(--a3) 6%, transparent) 50%, transparent 70%); pointer-events: none; }
 .byk-land .hero > *:not(.hero-grid):not(.hero-glow) { position: relative; }
 .byk-land .hero-eyebrow { font-family: 'Share Tech Mono', monospace; font-size: 12px; letter-spacing: .2em; color: var(--a1); text-transform: uppercase; margin: 0 0 24px; }
-.byk-land .hero-title { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 68px; line-height: 1.05; letter-spacing: -.02em; color: #F1F5F9; margin: 0 0 20px; max-width: 900px; overflow-wrap: anywhere; }
+.byk-land .hero-title { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 68px; line-height: 1.05; letter-spacing: -.02em; color: #F2F6FC; margin: 0 0 20px; max-width: 900px; overflow-wrap: anywhere; }
 .byk-land .hero-title-gradient { background: linear-gradient(90deg, var(--a1), var(--a2), var(--a3)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
 .byk-land .hero-sub { font-size: 18px; color: #94A3B8; max-width: 560px; line-height: 1.65; margin: 0 0 44px; }
 .byk-land .hero-actions, .byk-land .cta-actions { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; justify-content: center; position: relative; }
@@ -31,11 +30,11 @@ export const CSS = `
 .byk-land .lv-sec { position: relative; }
 .byk-land .modules-section, .byk-land .features-section { padding: 80px 48px; max-width: 1200px; margin: 0 auto; }
 .byk-land .section-label { font-family: 'Share Tech Mono', monospace; font-size: 12px; letter-spacing: .2em; color: var(--a1); text-transform: uppercase; margin: 0 0 12px; }
-.byk-land .section-title { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 36px; color: #F1F5F9; margin: 0 0 48px; letter-spacing: -.01em; }
+.byk-land .section-title { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 36px; color: #F2F6FC; margin: 0 0 48px; letter-spacing: -.01em; }
 .byk-land .modules-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
 .byk-land .module-card { background: color-mix(in srgb, var(--bg) 80%, #1a2238); border: 1px solid #0E1420; border-top: 3px solid var(--c); border-radius: 8px; padding: 32px; position: relative; }
 .byk-land .module-code { font-family: 'Share Tech Mono', monospace; font-size: 12px; letter-spacing: .15em; margin-bottom: 12px; color: var(--c); }
-.byk-land .module-name { font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 20px; color: #F1F5F9; margin: 0 0 10px; }
+.byk-land .module-name { font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 20px; color: #F2F6FC; margin: 0 0 10px; }
 .byk-land .module-desc { font-size: 15px; color: #94A3B8; line-height: 1.65; margin: 0 0 20px; }
 .byk-land .module-features { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .byk-land .module-feature { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #94A3B8; }
@@ -50,16 +49,15 @@ export const CSS = `
 .byk-land .features-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 24px; }
 .byk-land .feature-card { background: color-mix(in srgb, var(--bg) 80%, #1a2238); border: 1px solid #0E1420; border-radius: 8px; padding: 32px; position: relative; }
 .byk-land .feature-icon { width: 44px; height: 44px; border-radius: 6px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; }
-.byk-land .feature-title { font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 15px; color: #F1F5F9; margin: 0 0 10px; letter-spacing: .03em; }
+.byk-land .feature-title { font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 15px; color: #F2F6FC; margin: 0 0 10px; letter-spacing: .03em; }
 .byk-land .feature-text { font-size: 15px; color: #94A3B8; line-height: 1.65; margin: 0; }
 .byk-land .cta-section { padding: 100px 48px; text-align: center; overflow: hidden; }
 .byk-land .cta-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at center bottom, color-mix(in srgb, var(--a2) 12%, transparent) 0%, transparent 60%); pointer-events: none; }
-.byk-land .cta-title { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 48px; color: #F1F5F9; margin: 0 0 20px; position: relative; }
+.byk-land .cta-title { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 48px; color: #F2F6FC; margin: 0 0 20px; position: relative; }
 .byk-land .cta-sub { font-size: 17px; color: #94A3B8; margin: 0 0 44px; position: relative; }
 .byk-land .footer { border-top: 1px solid #0E1420; padding: 40px 48px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.byk-land .footer-brand { display: flex; align-items: center; gap: 12px; }
-.byk-land .footer-name { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 14px; color: #F1F5F9; letter-spacing: .08em; }
-.byk-land .footer-tagline, .byk-land .footer-copy { font-family: 'Share Tech Mono', monospace; font-size: 11px; letter-spacing: .14em; color: #64748B; text-transform: uppercase; }
+.byk-land .footer-brand { width: min(330px, 100%); }
+.byk-land .footer-copy { font-family: 'Share Tech Mono', monospace; font-size: 11px; letter-spacing: .14em; color: #64748B; text-transform: uppercase; }
 @container land (max-width: 1024px) {
   .byk-land .cdz-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
   .byk-land .features-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
@@ -91,7 +89,7 @@ export const CSS = `
 .byk-land.is-editing .lv-ed:empty::before { content: attr(data-hint); color: #475569; }
 .byk-land .lv-btn-ed { position: relative; }
 .byk-land .lv-pencil { margin-inline-start: 10px; font-size: 12px; opacity: .55; }
-.byk-land .lv-tools, .byk-land .lv-rail { font-family: 'Exo 2', sans-serif; display: flex; align-items: center; gap: 4px; background: #F1F5F9; color: #0F172A; border-radius: 8px; padding: 4px; box-shadow: 0 6px 20px rgba(0,0,0,.35); z-index: 15; }
+.byk-land .lv-tools, .byk-land .lv-rail { font-family: 'Exo 2', sans-serif; display: flex; align-items: center; gap: 4px; background: #F2F6FC; color: #0F172A; border-radius: 8px; padding: 4px; box-shadow: 0 6px 20px rgba(0,0,0,.35); z-index: 15; }
 .byk-land .lv-tools { position: absolute; top: -18px; inset-inline-end: 10px; opacity: 0; pointer-events: none; transition: opacity .12s; }
 .byk-land article:hover > .lv-tools, .byk-land .cdz-card:hover > .lv-tools, .byk-land .lv-tools:focus-within { opacity: 1; pointer-events: auto; }
 .byk-land .lv-tools button, .byk-land .lv-rail button { border: 0; background: transparent; color: #0F172A; min-width: 30px; height: 30px; border-radius: 6px; cursor: pointer; font-size: 14px; font-family: inherit; padding: 0 8px; }
@@ -156,7 +154,7 @@ export const CSS = `
 .byk-land .module-card {background:linear-gradient(120deg,color-mix(in srgb,var(--c) 10%,var(--bg)),var(--bg));border-block-start:2px solid var(--c)}
 .byk-land .module-code {letter-spacing:.08em;color:color-mix(in srgb,var(--c) 75%,white)}
 .byk-land .module-name,.byk-land .feature-title {font-size:23px;letter-spacing:-.02em}
-.byk-land :is(.module-desc,.module-feature,.feature-text,.cdz-name,.cdz-sub,.cta-sub,.footer-copy,.footer-tagline) {color:var(--muted)}
+.byk-land :is(.module-desc,.module-feature,.feature-text,.cdz-name,.cdz-sub,.cta-sub,.footer-copy) {color:var(--muted)}
 .byk-land .cdz-grid {grid-template-columns:repeat(3,minmax(0,1fr));margin-top:30px}
 .byk-land .cdz-name {font-size:15px;line-height:1.5}
 .byk-land .cdz-sub {margin-top:-16px;max-width:70ch}
@@ -177,6 +175,7 @@ export const CSS = `
  .byk-land .feature-card,.byk-land .module-card {padding:22px}
 }
 @container land (max-width:500px) {
+ .byk-land .byk-nav {padding-inline:12px;gap:8px}
  .byk-land .trip {font-size:12px;gap:7px}
  .byk-land .trip span:last-child {font-size:11px}
  .byk-land .hero-actions>* {padding:13px 12px;font-size:14px;flex:1 1 130px}

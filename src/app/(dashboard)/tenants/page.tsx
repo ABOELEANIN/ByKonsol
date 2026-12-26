@@ -42,7 +42,7 @@ function TenantRow({ t }: { t: Tenant }) {
           padding: '10px 14px',
           fontFamily: "'Poppins',sans-serif",
           fontSize: 13,
-          color: '#6366F1',
+          color: '#4754E8',
           letterSpacing: '0.03em',
         }}
       >
@@ -52,7 +52,7 @@ function TenantRow({ t }: { t: Tenant }) {
         <span
           style={{
             border: '1px solid var(--byk-muted)',
-            color: '#38BDF8',
+            color: '#129AF1',
             borderRadius: 3,
             padding: '2px 7px',
             fontFamily: "'Poppins',sans-serif",

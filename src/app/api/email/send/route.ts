@@ -254,7 +254,7 @@ export async function POST(req: NextRequest) {
   if (raw instanceof Response) return raw
   const filed = await fileInSent(cred, accessToken, people.bcc, raw)
 
-  // record it in ByKonsol and move the attachments next to the conversation
+  // record it in ByKONSOL and move the attachments next to the conversation
   const { data: rec, error: rErr } = await recorded(admin, user.id, b, { cred, people, talk, mail, files })
   if (rErr)
     return NextResponse.json({ ok: true, warning: 'Sent, but MyLogistics could not file a copy: ' + rErr.message })

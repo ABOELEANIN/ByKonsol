@@ -206,12 +206,12 @@ export const TR_LABEL: Record<string, string> = {
 }
 
 export const TR_COLOR: Record<string, string> = {
-  CONSUMED: '#38BDF8',
+  CONSUMED: '#129AF1',
   WRITE_OFF: '#22C55E',
   DUTY_PAYABLE: '#EF4444',
   DEDUCT: '#FBBF24',
   IGNORE: '#94A3B8',
-  UNSET: '#A855F7',
+  UNSET: '#8844F5',
 }
 
 export const LEVEL_COLOR: Record<string, string> = { OVERDUE: '#EF4444', URGENT: '#F97316', SOON: '#FBBF24' }

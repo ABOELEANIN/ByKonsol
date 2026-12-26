@@ -74,7 +74,7 @@ export function Agreements({ om }: { om: Row }) {
                 {r.hs_prefix ? ` · HS ${r.hs_prefix}` : ''} · {r.group_code}{' '}
                 <span>{r.measure === 'MIN_PCT' ? 'AT LEAST' : 'AT MOST'}</span> {qty(r.pct)}%
               </span>
-              {r.provisional && <Badge color="#A855F7">PROVISIONAL</Badge>}
+              {r.provisional && <Badge color="#8844F5">PROVISIONAL</Badge>}
               {r.source && <span style={{ color: C.faint }}>{r.source}</span>}
             </div>
           ))}

@@ -4,8 +4,8 @@ import { CollapseCard } from '@/shared/ui/Collapse'
 import { getDashboardSummary } from '@/features/dashboard'
 
 const moduleConfig = [
-  { code: 'FOU', label: 'Foreign Outbound', color: '#38BDF8' },
-  { code: 'FIN', label: 'Foreign Inbound', color: '#A855F7' },
+  { code: 'FOU', label: 'Foreign Outbound', color: '#129AF1' },
+  { code: 'FIN', label: 'Foreign Inbound', color: '#8844F5' },
   { code: 'LOU', label: 'Local Outbound', color: '#22C55E' },
   { code: 'LIN', label: 'Local Inbound', color: '#F97316' },
 ]
@@ -150,9 +150,9 @@ function Totals({ total, active, completed }: { total: number; active: number; c
       style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 16, marginBottom: 24 }}
     >
       {[
-        { label: 'TOTAL SHIPMENTS', value: total, color: '#38BDF8' },
+        { label: 'TOTAL SHIPMENTS', value: total, color: '#129AF1' },
         { label: 'ACTIVE', value: active, color: '#22C55E' },
-        { label: 'COMPLETED', value: completed, color: '#A855F7' },
+        { label: 'COMPLETED', value: completed, color: '#8844F5' },
       ].map(k => (
         <div key={k.label} style={{ ...card, borderTop: `2px solid ${k.color}` }}>
           <div
@@ -218,7 +218,7 @@ export default async function DashboardPage() {
       <div
         style={{
           height: 1,
-          background: 'linear-gradient(90deg,#38BDF8,#6366F1,#A855F7)',
+          background: 'linear-gradient(90deg,#129AF1,#4754E8,#8844F5)',
           marginBottom: 28,
           opacity: 0.4,
         }}

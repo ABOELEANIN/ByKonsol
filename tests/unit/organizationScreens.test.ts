@@ -49,7 +49,7 @@ const sends = () => {
 it('a decision on one registration leaves the words typed for another', async () => {
   server.answers['rpc.fn_signup_list'] = [
     person('a', { hold_reason: 'NAME', match: { name: 'Old firm', account: 'customer' } }),
-    person('b', { hold_reason: 'TAX', match: { name: 'ByKonsol', account: 'platform' }, tax_fits: false }),
+    person('b', { hold_reason: 'TAX', match: { name: 'ByKONSOL', account: 'platform' }, tax_fits: false }),
   ]
   const { post, reply } = sends()
   const onChanged = vi.fn()
@@ -390,7 +390,7 @@ it('a person has only the buttons that are allowed', async () => {
 
 it('the menu: the group of the open page cannot be closed, a closed one says how many pages it has', async () => {
   const link = (href: string) => ({ type: 'link', item: { href, label: href, icon: '•' } })
-  const group = (key: string, ...children: object[]) => ({ type: 'group', key, label: key, color: '#38BDF8', children })
+  const group = (key: string, ...children: object[]) => ({ type: 'group', key, label: key, color: '#129AF1', children })
   const toggleGroup = vi.fn()
   const m = {
     ...{ open: true, path: '/orders', openGroups: {} as Record<string, boolean>, toggleGroup },

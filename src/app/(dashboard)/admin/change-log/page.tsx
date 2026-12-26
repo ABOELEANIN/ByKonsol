@@ -32,7 +32,7 @@ function LogRow({ log }: { log: ChangeLogRow }) {
       <td style={{ padding: '8px 14px' }}>
         <span
           style={{
-            color: '#38BDF8',
+            color: '#129AF1',
             fontFamily: "'Poppins',sans-serif",
             fontSize: 12,
             letterSpacing: '0.03em',
@@ -46,7 +46,7 @@ function LogRow({ log }: { log: ChangeLogRow }) {
           padding: '8px 14px',
           fontFamily: "'Poppins',sans-serif",
           fontSize: 12,
-          color: '#6366F1',
+          color: '#4754E8',
           letterSpacing: '0.03em',
         }}
       >

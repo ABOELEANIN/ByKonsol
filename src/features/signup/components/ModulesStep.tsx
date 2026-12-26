@@ -25,7 +25,7 @@ export default function ModulesStep({ chosen, onChange }: { chosen: string[]; on
                   gap: 10,
                   minHeight: 44,
                   boxSizing: 'border-box',
-                  border: `1px solid ${chosen.includes(c) ? '#38BDF8' : 'var(--byk-border)'}`,
+                  border: `1px solid ${chosen.includes(c) ? '#129AF1' : 'var(--byk-border)'}`,
                   borderRadius: 6,
                   padding: '8px 12px',
                   fontSize: 14,

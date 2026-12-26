@@ -73,7 +73,7 @@ describe('the page of the organization', () => {
   const SSO = { is_sso_user: true }
   const KNOWN = { 'rpc.fn_auth_login_for_email': 'u2', users: { id: 'u2', is_active: true } }
 
-  it('hands over to the ByKonsol login with this email, and the passing account goes', async () => {
+  it('hands over to the ByKONSOL login with this email, and the passing account goes', async () => {
     world(SSO, KNOWN)
     expect(await back('code=c')).toEqual(['/start'])
     expect(auth.verifyOtp).toHaveBeenCalledWith({ type: 'magiclink', token_hash: 'hash' })

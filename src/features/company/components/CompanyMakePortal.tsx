@@ -16,7 +16,7 @@ function CandidateRow({ c, on, onPick }: { c: Candidate; on: boolean; onPick: ()
         cursor: 'pointer',
         border: 'none',
         borderBottom: `1px solid ${C.border}`,
-        background: on ? 'rgba(99,102,241,0.10)' : 'transparent',
+        background: on ? 'rgba(71,84,232,0.10)' : 'transparent',
         borderInlineStart: `2px solid ${on ? C.indigo : 'transparent'}`,
       }}
     >

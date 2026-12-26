@@ -27,9 +27,9 @@ function load(): St | null {
 }
 
 const btn = (active = false): CSSProperties => ({
-  background: active ? '#A855F7' : 'transparent',
+  background: active ? '#8844F5' : 'transparent',
   color: active ? '#fff' : '#E5E7EB',
-  border: '1px solid ' + (active ? '#A855F7' : '#4B5563'),
+  border: '1px solid ' + (active ? '#8844F5' : '#4B5563'),
   borderRadius: 6,
   padding: '5px 10px',
   fontFamily: "'Poppins',sans-serif",
@@ -145,7 +145,7 @@ function OpenButton({ setSt }: Model) {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: '#A855F7',
+        background: '#8844F5',
         color: '#fff',
         border: 'none',
         borderRadius: '50%',
@@ -181,7 +181,7 @@ function Bar({ m }: { m: Model }) {
           display: 'flex',
           alignItems: 'center',
           gap: 6,
-          color: '#A855F7',
+          color: '#8844F5',
           fontFamily: "'Poppins',sans-serif",
           fontSize: 12,
           letterSpacing: '0.06em',

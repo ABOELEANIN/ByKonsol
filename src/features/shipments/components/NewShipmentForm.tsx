@@ -20,8 +20,8 @@ import { getTenantId } from '@/infra/session/tenantClient'
 const MODULES = ['FOU', 'FIN', 'LOU', 'LIN']
 
 const moduleColor: Record<string, string> = {
-  FOU: '#38BDF8',
-  FIN: '#A855F7',
+  FOU: '#129AF1',
+  FIN: '#8844F5',
   LOU: '#22C55E',
   LIN: '#F97316',
 }
@@ -66,7 +66,7 @@ const EMPTY = {
   bl_originals: '',
 }
 
-/** The organization's own process for the module, else the one ByKonsol recommends to everyone. */
+/** The organization's own process for the module, else the one ByKONSOL recommends to everyone. */
 async function processOf(supabase: Db, tenantId: string, module: string) {
   const found = needed(await findProcess(supabase, tenantId, module)) || []
   const process = found.find(p => p.tenant_id === tenantId) ?? found[0]
@@ -327,7 +327,7 @@ export default function NewShipmentForm({ counterparties, start }: { counterpart
     }
   }
 
-  const color = moduleColor[kind] ?? '#38BDF8'
+  const color = moduleColor[kind] ?? '#129AF1'
 
   return (
     <form onSubmit={handleSubmit} style={{ maxWidth: 680 }}>

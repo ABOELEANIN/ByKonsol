@@ -123,7 +123,7 @@ export function SizeQtySection({
       {!recipeId ? (
         <div style={lab}>
           THIS STYLE HAS NO RECIPE YET ·{' '}
-          <Link href="/admin/goods&services/recipes" style={{ color: '#38BDF8' }}>
+          <Link href="/admin/goods&services/recipes" style={{ color: '#129AF1' }}>
             ADD ONE IN RECIPES (BOM)
           </Link>
         </div>

@@ -1,4 +1,4 @@
-// Company-specific columns beside ByKonsol's locked columns (items, partners, orders, locations).
+// Company-specific columns beside ByKONSOL's locked columns (items, partners, orders, locations).
 export {
   default,
   blankV,

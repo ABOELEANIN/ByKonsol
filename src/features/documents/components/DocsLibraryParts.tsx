@@ -45,7 +45,7 @@ export const AUDS: {
   color: string
   who: string
 }[] = [
-  { key: 'admins', col: 'to_admins', label: 'PORTAL ADMINS', short: 'A', color: '#38BDF8', who: 'Portal Admins' },
+  { key: 'admins', col: 'to_admins', label: 'PORTAL ADMINS', short: 'A', color: '#129AF1', who: 'Portal Admins' },
   {
     key: 'customers',
     col: 'to_customers',
@@ -271,13 +271,13 @@ export function Tick({
 /** One slide, drawn at 1920 x 1080 and scaled to the width it has. */
 // house theme laid over imported decks, so every deck matches the other documents' slides
 const HOUSE =
-  `:root{--bg:#04101A;--bg2:#0B2233;--panel:rgba(56,189,248,0.07);--line:rgba(148,163,184,0.35);--ink:#FFFFFF;--body:#E8F1F7;--teal:#38BDF8;--sky:#38BDF8}
+  `:root{--bg:#04101A;--bg2:#0B2233;--panel:rgba(18,154,241,0.07);--line:rgba(148,163,184,0.35);--ink:#FFFFFF;--body:#E8F1F7;--teal:#129AF1;--sky:#129AF1}
 ` +
   `section,section.alt{background:linear-gradient(160deg,#0B2233 0%,#04101A 70%)!important;color:#E8F1F7!important;font-family:'Exo 2',Arial,sans-serif!important}
 ` +
-  `section.accent{background:radial-gradient(circle at 80% 20%,rgba(56,189,248,0.25),transparent 45%),linear-gradient(160deg,#0B2233 0%,#04101A 70%)!important}
+  `section.accent{background:radial-gradient(circle at 80% 20%,rgba(18,154,241,0.25),transparent 45%),linear-gradient(160deg,#0B2233 0%,#04101A 70%)!important}
 ` +
-  `h1,h2,h3,.eyebrow{font-family:'Exo 2',Arial,sans-serif!important;color:#FFFFFF}\n.eyebrow{color:#38BDF8!important}\np,.lede,.small{color:#E8F1F7}\n.foot{color:#8FA6B8!important;font-family:'JetBrains Mono',monospace}`
+  `h1,h2,h3,.eyebrow{font-family:'Exo 2',Arial,sans-serif!important;color:#FFFFFF}\n.eyebrow{color:#129AF1!important}\np,.lede,.small{color:#E8F1F7}\n.foot{color:#8FA6B8!important;font-family:'JetBrains Mono',monospace}`
 
 const HOUSE_FONTS = [
   'https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap',

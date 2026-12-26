@@ -13,7 +13,7 @@ type Place = { name: string; kind: string } | null
 /** The one shipment to show in full: the chosen one, or the only one there */
 const oneOf = (sel: Sel, ships: Ship[]) => (sel?.type === 'ship' || ships.length === 1 ? (ships[0] ?? null) : null)
 const colorOf = (c: Carrier | null, place: Place) =>
-  c ? KIND_COLOR[c.kind] : place ? PLACE_COLOR[place.kind] : '#38BDF8'
+  c ? KIND_COLOR[c.kind] : place ? PLACE_COLOR[place.kind] : '#129AF1'
 const carrierOf = (s: Ship, find: (k: string) => Carrier | null) => (s.carrier_key ? find(s.carrier_key) : null)
 
 /** The panel about what was chosen on the map */

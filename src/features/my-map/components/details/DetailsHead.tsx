@@ -116,7 +116,7 @@ const CloseUpButton = ({ color, onOpen }: { color: string; onOpen: () => void })
       fontSize: 12,
       fontWeight: 700,
       background: color,
-      color: '#06080D',
+      color: '#04111A',
     }}
   >
     <AppIcon name="map-close-up" size={18} on="light" />

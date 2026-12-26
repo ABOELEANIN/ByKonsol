@@ -2,7 +2,7 @@ import type { AnyDb } from '@/infra/supabase/types'
 import { emailSmtpCreds, lastMessageIds } from '../data/api'
 import { friendlyError, imapClient, smtpTransport } from './imap'
 
-// What every e-mail that leaves ByKonsol needs, written by a person or by an AI agent.
+// What every e-mail that leaves ByKONSOL needs, written by a person or by an AI agent.
 
 /** The saved sign-in of a mailbox (public.fn_email_smtp_creds). */
 export type Creds = NonNullable<Awaited<ReturnType<typeof emailSmtpCreds>>['data']>

@@ -31,7 +31,7 @@ export function RowsTable({ m, sel, rows }: { m: MasterTablesM; sel: Tbl; rows: 
           {sel.cols.map(c => (
             <Th key={c.n}>
               {c.cx ? (
-                <span title={`${c.n} · your organization's column`} style={{ color: '#6366F1' }}>
+                <span title={`${c.n} · your organization's column`} style={{ color: '#4754E8' }}>
                   {(c.label || c.n).toUpperCase()}
                 </span>
               ) : (
@@ -60,7 +60,7 @@ export function RowsTable({ m, sel, rows }: { m: MasterTablesM; sel: Tbl; rows: 
               }),
             )}
             style={{ cursor: 'pointer' }}
-            onMouseEnter={e => (e.currentTarget.style.background = 'rgba(56,189,248,0.05)')}
+            onMouseEnter={e => (e.currentTarget.style.background = 'rgba(18,154,241,0.05)')}
             onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
           >
             {showCompanyCol && <Td style={{ whiteSpace: 'nowrap' }}>{m.companyName(r.tenant_id)}</Td>}

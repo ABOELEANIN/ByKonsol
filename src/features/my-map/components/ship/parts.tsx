@@ -40,7 +40,7 @@ export function CarrierLink({
         background: 'none',
         border: 'none',
         padding: 0,
-        color: '#38BDF8',
+        color: '#129AF1',
         cursor: 'pointer',
         fontFamily: font,
         fontSize: size,

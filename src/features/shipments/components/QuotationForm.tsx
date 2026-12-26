@@ -115,7 +115,7 @@ function RateLines({
           background: 'transparent',
           border: '1px dashed var(--byk-border)',
           borderRadius: 5,
-          color: '#6366F1',
+          color: '#4754E8',
           padding: '6px 14px',
           cursor: 'pointer',
           fontFamily: "'Poppins',sans-serif",
@@ -148,7 +148,7 @@ function Total({ currency, total }: { currency: string; total: number }) {
       >
         TOTAL
       </span>
-      <span style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 900, fontSize: 20, color: '#38BDF8' }}>
+      <span style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 900, fontSize: 20, color: '#129AF1' }}>
         {currency} {total.toLocaleString('en-US', { minimumFractionDigits: 2 })}
       </span>
     </div>
@@ -252,7 +252,7 @@ export default function QuotationForm({ shipmentId, tenantId }: { shipmentId: st
         onClick={save}
         disabled={saving || !lspName.trim() || !currency}
         style={{
-          background: saving || !lspName ? 'var(--byk-muted)' : '#6366F1',
+          background: saving || !lspName ? 'var(--byk-muted)' : '#4754E8',
           color: saving || !lspName ? 'var(--byk-sub)' : '#FFFFFF',
           border: 'none',
           borderRadius: 6,

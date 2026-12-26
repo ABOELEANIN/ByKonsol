@@ -60,7 +60,7 @@ export function ShipmentHeader({ id, shipment, description }: Props) {
       <div
         style={{
           height: 1,
-          background: `linear-gradient(90deg,${color},#6366F1,#A855F7)`,
+          background: `linear-gradient(90deg,${color},#4754E8,#8844F5)`,
           marginBottom: 20,
           opacity: 0.4,
         }}

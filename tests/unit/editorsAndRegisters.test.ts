@@ -88,7 +88,7 @@ it('somebody who only looks changes nothing', async () => {
 })
 
 const T1 = '2026-12-24T08:00:00Z'
-const page = (name: string) => ({ ...DEFAULT_CONTENT, brand: { name, tagline: 'x' } })
+const page = (name: string) => ({ ...DEFAULT_CONTENT, footer: { note: name } })
 const website = (at: string | null = T1) => kept(screenOf(() => useWebsiteEditor(page('OLD'), at, 'Mona')))
 const DRAFT = 'byk-landing-draft'
 
@@ -96,12 +96,12 @@ it('the website editor starts from what is live now and brings back the draft of
   server.answers.site_content = { content: page('LIVE'), updated_at: '2026-12-24T09:00:00Z' }
   localStorage.setItem(DRAFT, JSON.stringify({ base: T1, c: page('STALE') }))
   const s = await website()
-  expect(s.now.is.c.brand.name).toBe('LIVE')
+  expect(s.now.is.c.footer.note).toBe('LIVE')
   expect(s.now.is.dirty).toBe(false)
   await s.leave()
   localStorage.setItem(DRAFT, JSON.stringify({ base: '2026-12-24T09:00:00Z', c: page('MINE') }))
   const again = await website()
-  expect(again.now.is.c.brand.name).toBe('MINE')
+  expect(again.now.is.c.footer.note).toBe('MINE')
   expect(again.now.is.dirty).toBe(true)
   expect(again.now.is.note?.text).toContain('Your unpublished changes')
 })
@@ -131,18 +131,18 @@ it('discarding and the original design ask first, and can be undone with the key
   const s = await website()
   const ask = vi.spyOn(window, 'confirm').mockReturnValue(true)
   await s.does(h => h.resetToOriginal())
-  expect(s.now.is.c.brand.name).toBe(DEFAULT_CONTENT.brand.name)
+  expect(s.now.is.c.footer.note).toBe(DEFAULT_CONTENT.footer.note)
   const z = (shiftKey: boolean) =>
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, shiftKey, bubbles: true }))
   await s.does(() => z(false))
-  expect(s.now.is.c.brand.name).toBe('OLD')
+  expect(s.now.is.c.footer.note).toBe('OLD')
   await s.does(() => z(true))
-  expect(s.now.is.c.brand.name).toBe(DEFAULT_CONTENT.brand.name)
+  expect(s.now.is.c.footer.note).toBe(DEFAULT_CONTENT.footer.note)
   await s.does(h => h.discard())
-  expect(s.now.is.c.brand.name).toBe('OLD')
+  expect(s.now.is.c.footer.note).toBe('OLD')
   ask.mockReturnValue(false)
   await s.does(h => h.resetToOriginal())
-  expect(s.now.is.c.brand.name).toBe('OLD')
+  expect(s.now.is.c.footer.note).toBe('OLD')
 })
 
 const ship = (id: string) => ({ id, reference: id })

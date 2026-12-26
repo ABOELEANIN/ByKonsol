@@ -129,7 +129,7 @@ describe('the home page', () => {
   it('still opens when the database does not answer', async () => {
     now.cookies = CHOSEN
     now.db = {}
-    expect((await drawn(Landing())).text()).toContain(DEFAULT_CONTENT.brand.tagline)
+    expect((await drawn(Landing())).text()).toContain(DEFAULT_CONTENT.footer.note)
   })
 })
 

@@ -68,7 +68,7 @@ export default function SessionsClient({ isSuperAdmin }: { isSuperAdmin: boolean
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
         <Tile label="USERS SIGNED IN" value={shown(m.totals.users)} color={C.blue} />
         <Tile label="PHONE SESSIONS" value={shown(m.totals.mobile)} color={C.green} />
-        <Tile label="BROWSER SESSIONS" value={shown(m.totals.browser)} color="#A855F7" />
+        <Tile label="BROWSER SESSIONS" value={shown(m.totals.browser)} color="#8844F5" />
         <Tile label="FORCED SIGN-OUTS (7 DAYS)" value={shown(out)} color={out ? C.amber : C.faint} />
       </div>
       {m.limits && <Limits limits={m.limits} isSuperAdmin={isSuperAdmin} />}

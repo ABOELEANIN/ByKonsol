@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
 import { readCookie, readQuery, text } from '@/infra/http/input'
 
-// Google and Microsoft send a person back here after they allowed ByKonsol to use their mailbox.
+// Google and Microsoft send a person back here after they allowed ByKONSOL to use their mailbox.
 
 /** What the provider gave for the code; its shape is checked where a value is used. */
 type Token = Record<string, unknown> & { access_token?: string; refresh_token?: string }

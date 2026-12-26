@@ -39,7 +39,7 @@ export function ItemsTable({
           <Th>BARCODE</Th>
           {cols.map(c => (
             <Th key={c.key}>
-              <span style={{ color: '#6366F1' }} title={`${c.key} · your organization's column`}>
+              <span style={{ color: '#4754E8' }} title={`${c.key} · your organization's column`}>
                 {c.label.toUpperCase()}
               </span>
             </Th>
@@ -53,7 +53,7 @@ export function ItemsTable({
             key={r.organization_uid + '/' + r.item_code}
             {...pressRow(() => onOpen(r))}
             style={{ cursor: 'pointer' }}
-            onMouseEnter={e => (e.currentTarget.style.background = 'rgba(56,189,248,0.05)')}
+            onMouseEnter={e => (e.currentTarget.style.background = 'rgba(18,154,241,0.05)')}
             onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
           >
             {allView && <Td style={{ whiteSpace: 'nowrap' }}>{r.organization_name}</Td>}

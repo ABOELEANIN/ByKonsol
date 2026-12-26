@@ -49,7 +49,7 @@ export function HitList({
           style={{
             padding: '7px 10px',
             cursor: 'pointer',
-            background: i === on ? 'rgba(56,189,248,0.1)' : undefined,
+            background: i === on ? 'rgba(18,154,241,0.1)' : undefined,
             borderBottom: '1px solid var(--byk-border)',
             fontFamily: exo,
             fontSize: 13,

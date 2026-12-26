@@ -38,7 +38,7 @@ export function useCompanies() {
   const load = useCallback(async () => {
     const latest = ask()
     const [c, u, i, d] = await Promise.all([
-      // ByKonsol first, then the Portal Customers, then the partners, each A to Z. The data API returns 1,000 rows at most, so the
+      // ByKONSOL first, then the Portal Customers, then the partners, each A to Z. The data API returns 1,000 rows at most, so the
       // Portal Customers come before the thousands of partners. A column in .order() must also be in .select().
       companyRows(supabase)
         .select('id,name,tax_id,country_code,company_type,is_active,is_platform')

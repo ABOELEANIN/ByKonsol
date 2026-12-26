@@ -1,5 +1,5 @@
 // One mailer for account e-mails (registration, forgot password, decisions). Server only.
-// Sends from ByKonsol's own addresses through Resend when RESEND_API_KEY is set (Vercel Marketplace). Without it, or
+// Sends from ByKONSOL's own addresses through Resend when RESEND_API_KEY is set (Vercel Marketplace). Without it, or
 // when Resend refuses, it uses the SMTP account in the SMTP_* environment variables. Without one it is "off", unless
 // MAIL_FALLBACK=mailbox allows the portal's own connected mailbox. Notes to the Portal Super Admin may
 // always use that mailbox, as the website assistant already does.
@@ -12,7 +12,7 @@ import type { Mail } from './mailTexts'
 type Admin = ReturnType<typeof createAdminClient>
 const smtpSet = () => !!(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS)
 
-/** ByKonsol's own addresses: app = codes, passwords and registration, update = decisions and notes */
+/** ByKONSOL's own addresses: app = codes, passwords and registration, update = decisions and notes */
 const SENDERS = { app: 'MyLogistics <app@bykonsol.app>', update: 'MyLogistics <update@bykonsol.app>' }
 
 const TIMES = { connectionTimeout: 15_000, greetingTimeout: 15_000, socketTimeout: 40_000 }

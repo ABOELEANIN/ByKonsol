@@ -70,7 +70,7 @@ function SaveButton({ saving, save }: { saving: boolean; save: () => void }) {
       onClick={save}
       disabled={saving}
       style={{
-        background: saving ? 'var(--byk-muted)' : '#38BDF8',
+        background: saving ? 'var(--byk-muted)' : '#129AF1',
         color: 'var(--byk-bg)',
         border: 'none',
         borderRadius: 6,
@@ -234,7 +234,7 @@ function Score({ all }: { all: boolean[] }) {
             fontFamily: "'Poppins',sans-serif",
             fontWeight: 900,
             fontSize: 36,
-            color: pct === 100 ? '#22C55E' : pct >= 80 ? '#38BDF8' : '#FB7185',
+            color: pct === 100 ? '#22C55E' : pct >= 80 ? '#129AF1' : '#FB7185',
           }}
         >
           {pct}%
@@ -248,7 +248,7 @@ function Score({ all }: { all: boolean[] }) {
           style={{
             width: `${pct}%`,
             height: '100%',
-            background: pct === 100 ? '#22C55E' : 'linear-gradient(90deg,#38BDF8,#6366F1)',
+            background: pct === 100 ? '#22C55E' : 'linear-gradient(90deg,#129AF1,#4754E8)',
             transition: 'width 0.3s',
           }}
         />
@@ -325,7 +325,7 @@ export default function BLCheckForm({
               fontFamily: "'Poppins',sans-serif",
               fontWeight: 700,
               fontSize: 12,
-              color: '#6366F1',
+              color: '#4754E8',
               letterSpacing: '0.03em',
               marginBottom: 12,
             }}

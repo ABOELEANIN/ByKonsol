@@ -26,7 +26,7 @@ function CompanyRow({ m, c }: { m: Companies; c: Company }) {
         textAlign: 'start',
         padding: '12px 14px',
         cursor: 'pointer',
-        background: active ? 'rgba(99,102,241,0.08)' : 'transparent',
+        background: active ? 'rgba(71,84,232,0.08)' : 'transparent',
         border: 'none',
         borderInlineStart: `2px solid ${active ? C.indigo : 'transparent'}`,
         borderBottom: `1px solid ${C.border}`,

@@ -53,7 +53,7 @@ function Callback({ setup }: { setup: WecomSetup }) {
   )
 }
 
-/** Portal Super Admin and Portal Admins: the one ByKonsol app at WeCom that serves every organization */
+/** Portal Super Admin and Portal Admins: the one ByKONSOL app at WeCom that serves every organization */
 export function KeysPanel({
   status,
   setup,

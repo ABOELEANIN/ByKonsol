@@ -62,7 +62,7 @@ export function DocsNav({ m }: { m: DocsLibraryModel }) {
               fontWeight: 700,
               letterSpacing: '0.04em',
               color: active ? C.text : C.muted,
-              background: active ? 'rgba(56,189,248,0.10)' : 'transparent',
+              background: active ? 'rgba(18,154,241,0.10)' : 'transparent',
               borderInlineStart: `3px solid ${active ? C.blue : 'transparent'}`,
             }}
           >

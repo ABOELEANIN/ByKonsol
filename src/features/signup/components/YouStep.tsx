@@ -44,7 +44,7 @@ export default function YouStep({
               style={{
                 display: 'flex',
                 gap: 12,
-                border: `1px solid ${f.requested_role === code ? '#38BDF8' : 'var(--byk-border)'}`,
+                border: `1px solid ${f.requested_role === code ? '#129AF1' : 'var(--byk-border)'}`,
                 borderRadius: 6,
                 padding: '10px 14px',
                 fontSize: 14,

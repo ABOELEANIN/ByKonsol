@@ -351,7 +351,7 @@ describe('columns of the organization', () => {
     ],
   }
 
-  it('are added, changed and removed; its own columns of ByKonsol are locked', async () => {
+  it('are added, changed and removed; its own columns of ByKONSOL are locked', async () => {
     start({ 'rpc.fn_table_columns': INFO })
     const sure = vi.fn(() => false)
     vi.stubGlobal('confirm', sure)

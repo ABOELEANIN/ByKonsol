@@ -181,7 +181,7 @@ const Ready = () => (
 const Held = () => (
   <AuthShell title="We are checking your registration">
     <Notice tone="info">
-      ByKonsol checks a few details of your organization before opening it. We will email you as soon as it is ready.
+      ByKONSOL checks a few details of your organization before opening it. We will email you as soon as it is ready.
     </Notice>
     <SignOut />
   </AuthShell>
@@ -211,7 +211,7 @@ const Steps = ({ step }: { step: number }) => (
         style={{
           flex: 1,
           minWidth: 0,
-          borderTop: `3px solid ${i <= step ? '#38BDF8' : 'var(--byk-border)'}`,
+          borderTop: `3px solid ${i <= step ? '#129AF1' : 'var(--byk-border)'}`,
           paddingTop: 8,
           fontSize: 13,
           fontWeight: i === step ? 600 : 400,
@@ -253,8 +253,8 @@ function Review({ o, me, countries }: { o: Onboarding; me: SignupMe; countries: 
       <ReviewOrganizations countries={countries} orgs={listed} />
       <Notice tone="info">
         {director && listed.length > 1
-          ? 'Your first organization opens right away and you can look around. The others open when ByKonsol makes you Logistics Director.'
-          : 'Your organization opens right away and you can look around. ByKonsol then makes you its Logistics Manager or Logistics Director.'}
+          ? 'Your first organization opens right away and you can look around. The others open when ByKONSOL makes you Logistics Director.'
+          : 'Your organization opens right away and you can look around. ByKONSOL then makes you its Logistics Manager or Logistics Director.'}
       </Notice>
       <label style={{ display: 'flex', gap: 10, fontSize: 14, lineHeight: 1.5, color: 'var(--byk-text)' }}>
         <input
@@ -263,7 +263,7 @@ function Review({ o, me, countries }: { o: Onboarding; me: SignupMe; countries: 
           onChange={e => setAgree(e.target.checked)}
           style={{ marginTop: 4, flexShrink: 0 }}
         />
-        <span>I may register this organization, and ByKonsol may store these details to run the account.</span>
+        <span>I may register this organization, and ByKONSOL may store these details to run the account.</span>
       </label>
     </>
   )
@@ -324,7 +324,7 @@ const HaveAccount = ({ busy, haveAccount }: Onboarding) => (
 const MoreNeeded = ({ reason }: { reason: string }) => (
   <div style={{ marginBottom: 16 }}>
     <Notice tone="info">
-      <div style={{ fontWeight: 600 }}>ByKonsol needs a little more information</div>
+      <div style={{ fontWeight: 600 }}>ByKONSOL needs a little more information</div>
       <div translate="no">{reason}</div>
     </Notice>
   </div>

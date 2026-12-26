@@ -52,7 +52,7 @@ export function OrganizationChips({ m }: { m: MyMap }) {
             {r.n}
           </span>
           {r.transit > 0 && (
-            <span style={{ color: '#38BDF8' }}>
+            <span style={{ color: '#129AF1' }}>
               <Sign name="map-status-in-transit" /> <span translate="no">{r.transit}</span>
             </span>
           )}

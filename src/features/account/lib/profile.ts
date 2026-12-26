@@ -17,8 +17,8 @@ export interface Profile {
   acting: boolean
 }
 const ROLE: Record<string, [string, string]> = {
-  super_admin: ['SUPER ADMIN', '#A855F7'],
-  portal_admin: ['PORTAL ADMIN', '#38BDF8'],
+  super_admin: ['SUPER ADMIN', '#8844F5'],
+  portal_admin: ['PORTAL ADMIN', '#129AF1'],
   logistics_director: ['LOGISTICS DIRECTOR', '#14B8A6'],
   logistics_manager: ['LOGISTICS MANAGER', '#22C55E'],
   stakeholder_admin: ['EXTERNAL ADMIN', '#F97316'],

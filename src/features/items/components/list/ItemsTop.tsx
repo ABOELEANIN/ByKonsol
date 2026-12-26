@@ -52,7 +52,7 @@ export function ItemsHeader({ m }: { m: ItemsList }) {
             style={{
               fontFamily: mono,
               fontSize: 12,
-              color: '#38BDF8',
+              color: '#129AF1',
               textDecoration: 'none',
               letterSpacing: '0.03em',
             }}

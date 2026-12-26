@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Orbitron:wght@700;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Orbitron:wght@700;800;900&display=swap');
 @import 'tailwindcss';
 @config "../../tailwind.config.ts";
 @layer base {
@@ -19,16 +19,16 @@ input::-ms-reveal {
   display: none;
 }
 :root {
-  /* ByKONSOL Design System v1.0 */
-  --byk-bg: #06080d;
-  --byk-surface: #0a0d18;
-  --byk-border: #0e1420;
-  --byk-muted: #1e293b;
+  /* MyLogistics brand guide, 26 December 2026 */
+  --byk-bg: #04111a;
+  --byk-surface: #071824;
+  --byk-border: #0f2433;
+  --byk-muted: #1b3548;
   --byk-dim: #334155;
-  --byk-sub: #94a3b8;
-  --byk-text: #f1f5f9;
+  --byk-sub: #b2c3d6;
+  --byk-text: #f2f6fc;
   --byk-dim2: #475569;
-  --byk-line: #1e2a3a;
+  --byk-line: #173042;
   --byk-faint: #4a5a6a;
   --byk-faint2: #3a4a5a;
   --byk-faint3: #2a3a4a;
@@ -37,16 +37,16 @@ input::-ms-reveal {
   --byk-sub2: #8a9aaa;
   color-scheme: dark;
   --byk-white: #ffffff;
-  --byk-sky: #38bdf8;
-  --byk-indigo: #6366f1;
-  --byk-violet: #a855f7;
-  --byk-gradient: linear-gradient(90deg, #38bdf8, #6366f1, #a855f7);
+  --byk-sky: #129af1;
+  --byk-indigo: #4754e8;
+  --byk-violet: #8844f5;
+  --byk-gradient: linear-gradient(90deg, #129af1, #4754e8, #8844f5);
   --byk-font-mark: 'Orbitron', sans-serif;
   --byk-font-ui: 'Poppins', sans-serif;
   --byk-font-mono: 'Poppins', sans-serif;
   /* Module accents */
-  --byk-fou: #38bdf8;
-  --byk-fin: #a855f7;
+  --byk-fou: #129af1;
+  --byk-fin: #8844f5;
   --byk-lou: #22c55e;
   --byk-lin: #f97316;
   --byk-tad: #fbbf24;
@@ -125,7 +125,7 @@ body {
 
 /* Selection */
 ::selection {
-  background: rgba(56, 189, 248, 0.25);
+  background: rgba(18, 154, 241, 0.25);
   color: var(--byk-text);
 }
 
@@ -384,7 +384,7 @@ html[dir='rtl'] * {
 html:not([data-theme='light']) {
   --byk-dim: #8b9bb0;
   --byk-dim2: #94a3b8;
-  --byk-sub: #b6c2d1;
+  --byk-sub: #b2c3d6;
   --byk-sub2: #a9b6c4;
   --byk-faint: #8292a4;
   --byk-faint2: #738497;
@@ -882,7 +882,7 @@ html[data-theme='light'] .byk-icon {
   border-radius: 8px;
 }
 .byk-foot-lang:focus-within {
-  outline: 2px solid #38bdf8;
+  outline: 2px solid #129af1;
 }
 /* the list of languages lies unseen over its icon */
 .byk-foot-lang select {
@@ -902,4 +902,47 @@ html[data-theme='light'] .byk-icon {
 .byk-foot-profile:hover,
 .byk-foot-lang:hover {
   background: var(--byk-border) !important;
+}
+
+/* The MyLogistics logo (src/shared/ui/BrandLogo.tsx): the picture from 300 px on, below that the mark alone */
+.byk-logo {
+  display: block;
+  width: 100%;
+  container-type: inline-size;
+  background: #04111a;
+}
+.byk-logo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.byk-logo-mark {
+  display: none;
+}
+@container (max-width: 299px) {
+  .byk-logo img {
+    display: none;
+  }
+  .byk-logo-mark {
+    display: flex;
+    justify-content: center;
+  }
+}
+.byk-sign-card,
+.byk-auth-card {
+  --pad-top: 40px;
+  --pad-side: 36px;
+}
+.byk-auth-card {
+  --pad-top: 32px;
+  --pad-side: clamp(20px, 5vw, 36px);
+}
+.byk-card-logo {
+  margin: calc(-1 * var(--pad-top)) calc(-1 * var(--pad-side)) 24px;
+  padding: 20px var(--pad-side);
+  background: #04111a;
+  border-radius: 11px 11px 0 0;
+}
+.byk-card-logo .byk-logo {
+  margin-inline: auto;
 }

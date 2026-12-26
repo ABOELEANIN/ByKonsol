@@ -106,7 +106,7 @@ function Head({ m }: { m: TplEditor }) {
             <span
               style={{
                 background: 'var(--byk-muted)',
-                color: '#6366F1',
+                color: '#4754E8',
                 borderRadius: 3,
                 padding: '2px 7px',
                 fontFamily: "'Poppins',sans-serif",

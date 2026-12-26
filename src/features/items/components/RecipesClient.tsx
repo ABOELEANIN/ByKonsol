@@ -41,7 +41,7 @@ function RecipesTable({ recipes, onOpen }: { recipes: Any[]; onOpen: (id: number
             key={r.recipe_id}
             {...pressRow(() => onOpen(r.recipe_id))}
             style={{ cursor: 'pointer' }}
-            onMouseEnter={e => (e.currentTarget.style.background = 'rgba(56,189,248,0.05)')}
+            onMouseEnter={e => (e.currentTarget.style.background = 'rgba(18,154,241,0.05)')}
             onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
           >
             <Td style={{ fontFamily: mono, color: C.text, whiteSpace: 'nowrap' }}>{r.item_code}</Td>
@@ -144,7 +144,7 @@ const TabButton = ({ on, choose, label }: { on: boolean; choose: () => void; lab
       cursor: 'pointer',
       background: 'transparent',
       border: 'none',
-      borderBottom: `2px solid ${on ? '#38BDF8' : 'transparent'}`,
+      borderBottom: `2px solid ${on ? '#129AF1' : 'transparent'}`,
       color: on ? C.text : C.faint,
     }}
   >

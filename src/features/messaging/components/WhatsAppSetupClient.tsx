@@ -1,6 +1,6 @@
 'use client'
 /**
- * WHATSAPP SETUP: the Portal Super Admin connects the one ByKonsol number for all organizations; every user links the own phone
+ * WHATSAPP SETUP: the Portal Super Admin connects the one ByKONSOL number for all organizations; every user links the own phone
  * and chooses which alerts arrive there.
  */
 import { C, Panel, exo, useToast } from '@/shared/ui/kit'
@@ -27,7 +27,7 @@ export default function WhatsAppSetupClient({ myId }: { myId: string }) {
           <Panel>
             <div style={{ padding: '12px 16px', fontFamily: exo, fontSize: 14, color: C.amber, lineHeight: 1.6 }}>
               WhatsApp is not switched on for the portal yet. Linking opens once the Portal Super Admin connects the
-              ByKonsol WhatsApp number.
+              ByKONSOL WhatsApp number.
             </div>
           </Panel>
         )}

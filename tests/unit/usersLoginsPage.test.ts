@@ -26,7 +26,7 @@ const open = async () => {
   backend.is = server.db
   page = await partOf(UsersLoginsClient, {
     companies: [
-      org('c0', 'ByKonsol', { is_platform: true }),
+      org('c0', 'ByKONSOL', { is_platform: true }),
       org('c1', 'Nile', { is_active: false }),
       org('c2', 'Empty'),
     ],
@@ -72,7 +72,7 @@ it('an organization shows its people, who waits for a login, and who has none', 
   expect(page.text()).not.toContain('Mona')
   await toggle('Empty')
   expect(page.text()).toContain('NO PEOPLE IN THIS ORGANIZATION YET')
-  await toggle('ByKonsol')
+  await toggle('ByKONSOL')
   expect(page.text()).toContain('YOU')
 })
 

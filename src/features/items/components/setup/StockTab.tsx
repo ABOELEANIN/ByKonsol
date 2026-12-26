@@ -29,7 +29,7 @@ const SiteChip = ({ x, on, onPick, onEdit }: ChipProps) => (
     style={{
       padding: '8px 12px',
       borderRadius: 6,
-      border: `1px solid ${on ? '#38BDF8' : C.border}`,
+      border: `1px solid ${on ? '#129AF1' : C.border}`,
     }}
   >
     <span {...press(onPick)} style={{ cursor: 'pointer' }}>
@@ -39,7 +39,7 @@ const SiteChip = ({ x, on, onPick, onEdit }: ChipProps) => (
       </span>
     </span>
     {onEdit && (
-      <span {...press(onEdit)} style={{ ...lab, color: '#38BDF8', marginInlineStart: 8, cursor: 'pointer' }}>
+      <span {...press(onEdit)} style={{ ...lab, color: '#129AF1', marginInlineStart: 8, cursor: 'pointer' }}>
         EDIT
       </span>
     )}

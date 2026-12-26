@@ -37,7 +37,7 @@ type Place = { key: string; name: string; kind: string; lat: number; lon: number
 
 const badge = (n: number, color: string) =>
   n > 1
-    ? `<span style="position:absolute;top:-7px;right:-9px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:${color};color:#06080D;font:700 10px/17px ${font};text-align:center;box-shadow:0 0 0 2px rgba(6,8,13,.85)">${n}</span>`
+    ? `<span style="position:absolute;top:-7px;right:-9px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:${color};color:#04111A;font:700 10px/17px ${font};text-align:center;box-shadow:0 0 0 2px rgba(4,17,26,.85)">${n}</span>`
     : ''
 
 const priority = (active: boolean, pri: number, count: number) => (active ? 1e7 : 0) + pri * 1e3 + count
@@ -78,7 +78,7 @@ export function carrierMark(
   { c, ships }: { c: Carrier; ships: Ship[] },
   { sel, selCarrier, ringOf, priOf }: Look,
 ): Mark {
-  const color = KIND_COLOR[c.kind] || '#38BDF8',
+  const color = KIND_COLOR[c.kind] || '#129AF1',
     ring = ringOf(ships)
   const active = (sel?.type === 'carrier' && sel.key === c.key) || selCarrier?.key === c.key
   const pulse = isMoving(c)
@@ -97,7 +97,7 @@ export function carrierMark(
     kind: c.kind,
     active,
     tip: `<b>${esc(c.name)}</b> · ${esc(c.from_code || '')} → ${esc(c.to_code || '')}<br>${ships.length}`,
-    html: `<div style="position:relative;width:34px;height:34px;border-radius:50%;background:rgba(6,8,13,.82);border:2px solid ${color};display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px ${ring},0 0 0 ${active ? 8 : 0}px ${ring}55,0 2px 10px rgba(0,0,0,.5)">
+    html: `<div style="position:relative;width:34px;height:34px;border-radius:50%;background:rgba(4,17,26,.82);border:2px solid ${color};display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px ${ring},0 0 0 ${active ? 8 : 0}px ${ring}55,0 2px 10px rgba(0,0,0,.5)">
         ${pulse}
         ${carrierPicture(c)}
         ${badge(ships.length, color)}</div>`,
@@ -222,7 +222,7 @@ export function unbroken(line: number[][]): Line {
 
 /** What a carrier has behind it (its own trail when it is known), and dashed what is still to come */
 export function drawRoute(L: L, to: LLayers, c: Carrier, route: [number, number, number][] | null | undefined) {
-  const color = KIND_COLOR[c.kind] || '#38BDF8'
+  const color = KIND_COLOR[c.kind] || '#129AF1'
   const behind = { color, weight: 3, opacity: 0.9 }
   const trail = c.trail && c.trail.length > 1 ? c.trail : null
   if (trail) L.polyline(trail, behind).addTo(to)

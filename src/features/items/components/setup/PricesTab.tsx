@@ -28,7 +28,7 @@ function ListCards({ lists, list, w, onPick, onEdit }: CardsProps) {
           style={{
             padding: '8px 12px',
             borderRadius: 6,
-            border: `1px solid ${l.code === list ? '#38BDF8' : C.border}`,
+            border: `1px solid ${l.code === list ? '#129AF1' : C.border}`,
           }}
         >
           <span {...press(() => onPick(l.code))} style={{ cursor: 'pointer' }}>
@@ -42,7 +42,7 @@ function ListCards({ lists, list, w, onPick, onEdit }: CardsProps) {
           {w && (
             <span
               {...press(() => onEdit(l))}
-              style={{ ...lab, color: '#38BDF8', marginInlineStart: 8, cursor: 'pointer' }}
+              style={{ ...lab, color: '#129AF1', marginInlineStart: 8, cursor: 'pointer' }}
             >
               EDIT
             </span>

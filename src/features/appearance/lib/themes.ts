@@ -18,21 +18,21 @@ export type ThemeDef = ThemeColors & { id: string; name: string; mode: ThemeMode
 /** The app's built-in look. These two need no extra CSS: globals.css already describes them. */
 export const DEFAULT_DARK = 'void'
 export const DEFAULT_LIGHT = 'daylight'
-export const OCEAN = ['#38bdf8', '#6366f1', '#a855f7'] as const
+export const OCEAN = ['#129af1', '#4754e8', '#8844f5'] as const
 
 export const PRESETS: ThemeDef[] = [
   {
     id: 'void',
     name: 'VOID DARK',
     mode: 'dark',
-    bg: '#06080d',
-    surface: '#0a0d18',
-    border: '#0e1420',
-    text: '#f1f5f9',
-    sub: '#94a3b8',
-    a1: '#38bdf8',
-    a2: '#6366f1',
-    a3: '#a855f7',
+    bg: '#04111a',
+    surface: '#071824',
+    border: '#0f2433',
+    text: '#f2f6fc',
+    sub: '#b2c3d6',
+    a1: '#129af1',
+    a2: '#4754e8',
+    a3: '#8844f5',
   },
   {
     id: 'daylight',
@@ -43,9 +43,9 @@ export const PRESETS: ThemeDef[] = [
     border: '#e2e8f0',
     text: '#0f172a',
     sub: '#475569',
-    a1: '#38bdf8',
-    a2: '#6366f1',
-    a3: '#a855f7',
+    a1: '#129af1',
+    a2: '#4754e8',
+    a3: '#8844f5',
   },
   {
     id: 'navy',
@@ -83,7 +83,7 @@ export const PRESETS: ThemeDef[] = [
     text: '#f4effc',
     sub: '#b4a7cd',
     a1: '#c084fc',
-    a2: '#a855f7',
+    a2: '#8844f5',
     a3: '#ec4899',
   },
   {

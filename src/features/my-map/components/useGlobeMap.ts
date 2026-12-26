@@ -117,7 +117,7 @@ const onGlobe = (c: Carrier, routes: UseGlobeMapIn['routes']): W3Carrier => ({
   progress: c.progress,
   route: routes[c.key] || null,
   count: 0,
-  color: KIND_COLOR[c.kind] || '#38BDF8',
+  color: KIND_COLOR[c.kind] || '#129AF1',
   active: true,
 })
 

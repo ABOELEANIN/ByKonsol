@@ -11,7 +11,7 @@ import { needed } from '@/shared/lib/answers'
 type Template = NonNullable<Awaited<ReturnType<typeof processMapTemplates>>['data']>[number]
 function TemplateRow({ t }: { t: Template }) {
   const moduleCode = t.modules?.code || 'N/A'
-  const accent = MODULE_COLORS[moduleCode] || '#38BDF8'
+  const accent = MODULE_COLORS[moduleCode] || '#129AF1'
   const phaseCount = Array.isArray(t.phases) ? t.phases.length : 0
   const stepCount = Array.isArray(t.phases)
     ? t.phases.reduce((s: number, p) => s + (Array.isArray(p.steps) ? p.steps.length : 0), 0)
@@ -71,7 +71,7 @@ function TemplateRow({ t }: { t: Template }) {
           <span
             style={{
               background: 'var(--byk-muted)',
-              color: '#6366F1',
+              color: '#4754E8',
               borderRadius: 3,
               padding: '2px 7px',
               fontFamily: "'Poppins',sans-serif",
@@ -145,7 +145,7 @@ export default async function ProcessMapPage() {
 
   return (
     <div style={{ padding: '24px 32px', maxWidth: '100%' }}>
-      <Crumbs above={[['/admin', 'ADMIN']]} here="PROCESS MAP" color="#6366F1" />
+      <Crumbs above={[['/admin', 'ADMIN']]} here="PROCESS MAP" color="#4754E8" />
 
       <div style={{ marginBottom: 24 }}>
         <PageName sub="WORKFLOW CONFIGURATION BY MODULE">PROCESS MAP</PageName>

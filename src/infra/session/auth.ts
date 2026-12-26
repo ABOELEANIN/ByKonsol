@@ -9,7 +9,7 @@ export const profileById = (db: AnyDb, id: string) => db.from('users').select('*
 /** A user's full name (public.users). */
 export const fullNameById = (db: AnyDb, id: string) => db.from('users').select('full_name').eq('id', id).maybeSingle()
 
-/** public.fn_auth_login_for_email: the ByKonsol login that uses this email (company SSO hand-over). */
+/** public.fn_auth_login_for_email: the ByKONSOL login that uses this email (company SSO hand-over). */
 export const authLoginForEmail = (db: AnyDb, args: RpcArgs<'fn_auth_login_for_email'>) =>
   db.rpc('fn_auth_login_for_email', args)
 

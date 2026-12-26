@@ -33,7 +33,7 @@ const node = (id: string, more: Partial<LayoutRow>) => ({
   ...{ sort_order: 0, ...more },
 })
 const MENU = [
-  node('g1', { kind: 'group', group_key: 'mine', label: 'MINE', color: '#38BDF8', sort_order: 0 }),
+  node('g1', { kind: 'group', group_key: 'mine', label: 'MINE', color: '#129AF1', sort_order: 0 }),
   node('l1', { parent_id: 'g1', href: '/orders/purchase', sort_order: 0 }),
   node('l2', { parent_id: 'g1', href: '/orders/sales', sort_order: 1 }),
   node('g2', { kind: 'group', group_key: 'other', label: 'OTHER', sort_order: 1 }),

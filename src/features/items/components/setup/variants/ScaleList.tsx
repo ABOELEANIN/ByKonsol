@@ -58,7 +58,7 @@ export function ScaleList({ scales, w, onEdit }: { scales: Any[]; w: boolean; on
               <tr key={x.code} {...pressRow(() => onEdit(x))} style={{ cursor: 'pointer' }}>
                 <Td style={{ fontFamily: mono, color: C.text }}>{x.code}</Td>
                 <Td>
-                  <Badge color={x.kind === 'COLOUR' ? '#F472B6' : '#38BDF8'}>{x.kind}</Badge>
+                  <Badge color={x.kind === 'COLOUR' ? '#F472B6' : '#129AF1'}>{x.kind}</Badge>
                 </Td>
                 <Td style={{ fontFamily: exo }}>{x.name}</Td>
                 <Td>

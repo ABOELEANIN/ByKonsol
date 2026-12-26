@@ -204,7 +204,7 @@ export class CloseUpStage extends CloseUpReal {
   private waiting() {
     const ring = document.createElement('div')
     ring.style.cssText =
-      'position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#38BDF8'
+      'position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#129AF1'
     ring.animate?.({ rotate: ['0deg', '360deg'] }, { duration: 900, iterations: Infinity })
     this.el.appendChild(ring)
     return ring

@@ -78,19 +78,19 @@ export const TYPE_LABEL: Record<ColType, string> = {
 
 const GROUP_COLOR: Record<string, string> = {
   General: '#FBBF24',
-  Trade: '#38BDF8',
+  Trade: '#129AF1',
   Transport: '#22C55E',
-  Organization: '#A855F7',
+  Organization: '#8844F5',
   'External organizations': '#F97316',
   Sites: '#60A5FA',
   Material: '#34D399',
   Finance: '#FB7185',
   Budget: '#C084FC',
   Transactions: '#94A3B8',
-  Custom: '#6366F1',
+  Custom: '#4754E8',
 }
 
-export const gc = (g: string) => GROUP_COLOR[g] || '#6366F1'
+export const gc = (g: string) => GROUP_COLOR[g] || '#4754E8'
 
 // Section 6 of the Portal brief — access levels
 export const LEVELS: { v: Level; label: string; color: string }[] = [
@@ -111,7 +111,7 @@ export const LV_SHORT: Record<string, string> = {
 }
 
 export const LV_COLOR: Record<string, string> = {
-  F: '#A855F7',
+  F: '#8844F5',
   R: '#94A3B8',
   O: '#22C55E',
   RO: '#60A5FA',

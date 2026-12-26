@@ -104,11 +104,11 @@ it.each([
   await part.leave()
 })
 
-it('a logo is shown, and the mark of ByKonsol comes back', async () => {
+it('a logo is shown, and the MyLogistics logo comes back', async () => {
   const part = await opened()
   await picks(part, 0, 'image/png', 10)
   expect(part.at.querySelector<HTMLImageElement>('.le-logo img')?.src).toMatch(/^data:image\/png/)
-  await part.press('Use the ByK mark')
+  await part.press('Use the MyLogistics logo')
   expect(part.at.querySelector('.le-logo img')).toBeNull()
   await part.leave()
 })

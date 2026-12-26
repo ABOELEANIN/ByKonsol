@@ -70,7 +70,7 @@ export const CARGO_COLORS = [
   '#84CC16',
   '#14B8A6',
   '#F43F5E',
-  '#6366F1',
+  '#4754E8',
 ]
 /** How many units to draw for a shipment: its containers by sea, ULDs by air, pallets by road */
 export const cargoUnits = (s: Ship) =>

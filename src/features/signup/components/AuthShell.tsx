@@ -3,10 +3,10 @@
 import type { CSSProperties, ReactNode } from 'react'
 import ThemeToggle from '@/shared/ui/ThemeToggle'
 import LoginLanguageMenu from '@/components/login/LoginLanguageMenu'
-import { BykMark } from '@/shared/ui/BykMark'
+import { CardLogo } from '@/shared/ui/BrandLogo'
 
 const FONT = "'Poppins',sans-serif"
-export const LINK: CSSProperties = { color: '#38BDF8', fontWeight: 600, textDecoration: 'none' }
+export const LINK: CSSProperties = { color: '#129AF1', fontWeight: 600, textDecoration: 'none' }
 export const fieldStyle: CSSProperties = {
   width: '100%',
   boxSizing: 'border-box',
@@ -27,8 +27,8 @@ export const labelStyle: CSSProperties = {
 export const primaryBtn: CSSProperties = {
   width: '100%',
   minHeight: 44,
-  background: '#38BDF8',
-  color: '#06080D',
+  background: '#129AF1',
+  color: '#04111A',
   border: 0,
   borderRadius: 6,
   padding: '0 20px',
@@ -69,7 +69,7 @@ export function Labelled({
 }
 
 export function Notice({ tone, children }: { tone: 'bad' | 'good' | 'info'; children: ReactNode }) {
-  const c = { bad: '251,113,133', good: '34,197,94', info: '56,189,248' }[tone]
+  const c = { bad: '251,113,133', good: '34,197,94', info: '18,154,241' }[tone]
   return (
     <div
       role={tone === 'bad' ? 'alert' : 'status'}
@@ -121,10 +121,11 @@ export default function AuthShell({
           insetInlineStart: 0,
           insetInlineEnd: 0,
           height: 3,
-          background: 'linear-gradient(90deg,#38BDF8,#6366F1,#A855F7)',
+          background: 'linear-gradient(90deg,#129AF1,#4754E8,#8844F5)',
         }}
       />
       <main
+        className="byk-auth-card"
         style={{
           width: '100%',
           maxWidth: width,
@@ -136,9 +137,7 @@ export default function AuthShell({
         }}
       >
         <div style={{ textAlign: 'center', marginBottom: 24 }}>
-          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 14 }}>
-            <BykMark size={64} />
-          </div>
+          <CardLogo />
           <h1 style={{ margin: 0, fontWeight: 700, fontSize: 20, color: 'var(--byk-text)' }}>{title}</h1>
           {sub && <p style={{ margin: '8px 0 0', fontSize: 14, lineHeight: 1.5, color: 'var(--byk-sub)' }}>{sub}</p>}
         </div>

@@ -34,7 +34,7 @@ export const DEFAULT_LOGIN: LoginContent = {
   userPlaceholder: 'Karim.Ahmed or you@company.com',
   passLabel: 'PASSWORD',
   signIn: 'SIGN IN',
-  footer: 'MYLOGISTICS · LOGISTICS ORCHESTRATION',
+  footer: 'ByKONSOL · LOGISTICS ORCHESTRATION',
   image: '',
   dim: 55,
 }
@@ -66,7 +66,7 @@ export function normalizeLogin(raw: unknown): LoginContent {
 export function loginBackground(c: LoginContent): string {
   if (!c.image) return 'var(--byk-bg)'
   const a = (c.dim / 100).toFixed(2)
-  return `linear-gradient(rgba(6,8,13,${a}), rgba(6,8,13,${a})), url("${c.image}") center / cover no-repeat, var(--byk-bg)`
+  return `linear-gradient(rgba(4,17,26,${a}), rgba(4,17,26,${a})), url("${c.image}") center / cover no-repeat, var(--byk-bg)`
 }
 
 const CACHE = 'byk-login-content'

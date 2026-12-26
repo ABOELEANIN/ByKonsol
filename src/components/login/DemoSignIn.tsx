@@ -66,7 +66,7 @@ export function DemoSignIn() {
           ...wideButton,
           background: 'transparent',
           color: 'var(--byk-text)',
-          border: '1px solid #38BDF8',
+          border: '1px solid #129AF1',
           cursor: busy ? 'wait' : 'pointer',
         }}
       >
@@ -75,7 +75,7 @@ export function DemoSignIn() {
           height="18"
           viewBox="0 0 24 24"
           fill="none"
-          stroke="#38BDF8"
+          stroke="#129AF1"
           strokeWidth="1.8"
           aria-hidden="true"
         >

@@ -3,7 +3,7 @@ import { Badge, Btn, C, Td, Th, exo, mono } from '@/shared/ui/kit'
 import { ApiSwitch } from './ApiSwitch'
 import { healthColor, when } from './shared'
 
-/** The data sources that ByKonsol can call, with their health. */
+/** The data sources that ByKONSOL can call, with their health. */
 export function ConnectionsTab({ m }: { m: Integrations }) {
   const { providers, busy, allOn, testConn, setEnabled } = m
   return (

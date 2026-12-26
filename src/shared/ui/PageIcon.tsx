@@ -44,7 +44,7 @@ export function PageIcon({ href, glyph = '•', size = 24 }: { href: string; gly
   return (
     <span
       aria-hidden="true"
-      style={{ width: size, flexShrink: 0, textAlign: 'center', fontSize: size * 0.7, lineHeight: 1, color: '#38BDF8' }}
+      style={{ width: size, flexShrink: 0, textAlign: 'center', fontSize: size * 0.7, lineHeight: 1, color: '#129AF1' }}
     >
       {glyph}
     </span>

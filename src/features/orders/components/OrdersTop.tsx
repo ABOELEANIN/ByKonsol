@@ -84,8 +84,8 @@ function Reading({ text }: { text: string }) {
     <div
       role="status"
       style={{
-        background: 'rgba(56,189,248,0.08)',
-        border: '1px solid rgba(56,189,248,0.35)',
+        background: 'rgba(18,154,241,0.08)',
+        border: '1px solid rgba(18,154,241,0.35)',
         borderRadius: 10,
         padding: '10px 16px',
         marginBottom: 14,

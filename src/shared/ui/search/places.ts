@@ -87,8 +87,8 @@ export const SCOPES: { key: string; label: string; types: string[] }[] = [
 const TYPE_COLOR: Record<string, string> = {
   Page: '#94A3B8',
   Action: '#22C55E',
-  Organization: '#A855F7',
-  Person: '#38BDF8',
+  Organization: '#8844F5',
+  Person: '#129AF1',
   Shipment: '#F97316',
   'External organization': '#FBBF24',
   Party: '#FBBF24',
@@ -96,8 +96,8 @@ const TYPE_COLOR: Record<string, string> = {
   'Sales order': '#22C55E',
   Location: '#2DD4BF',
   'Goods/service': '#2DD4BF',
-  Process: '#6366F1',
-  Department: '#6366F1',
+  Process: '#4754E8',
+  Department: '#4754E8',
   Email: '#EC4899',
 }
 const GROUP_LABEL: Record<string, string> = {

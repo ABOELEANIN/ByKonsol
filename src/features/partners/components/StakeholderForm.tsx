@@ -182,7 +182,7 @@ const Active = ({ form, update }: PartProps) => (
         type="checkbox"
         checked={form.is_active}
         onChange={e => update({ is_active: e.target.checked })}
-        style={{ accentColor: '#38BDF8', width: 15, height: 15 }}
+        style={{ accentColor: '#129AF1', width: 15, height: 15 }}
       />
       <span style={{ fontFamily: poppins, fontSize: 12, color: 'var(--byk-sub)', letterSpacing: '0.03em' }}>
         ACTIVE
@@ -204,7 +204,7 @@ const SaveButton = ({ off, children }: { off: boolean; children: string }) => (
     disabled={off}
     style={{
       ...button,
-      background: off ? 'var(--byk-muted)' : '#38BDF8',
+      background: off ? 'var(--byk-muted)' : '#129AF1',
       color: off ? 'var(--byk-sub)' : 'var(--byk-bg)',
       border: 'none',
       padding: '10px 24px',

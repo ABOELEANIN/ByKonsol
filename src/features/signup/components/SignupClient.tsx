@@ -73,7 +73,7 @@ export default function SignupClient() {
   return (
     <AuthShell
       title="Register your organization"
-      sub="Create your organization and look around right away. ByKonsol then gives you your role."
+      sub="Create your organization and look around right away. ByKONSOL then gives you your role."
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <button type="button" disabled={busy} style={plainBtn} onClick={() => social('google')}>

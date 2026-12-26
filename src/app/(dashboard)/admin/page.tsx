@@ -10,13 +10,13 @@ const adminModules = [
     href: '/admin/process-map',
     label: 'PROCESS MAP',
     desc: 'Workflow phases and step configuration',
-    color: '#6366F1',
+    color: '#4754E8',
   },
   {
     href: '/admin/master-data',
     label: 'MASTER DATA',
     desc: 'Ports, carriers, incoterms, HSCodes',
-    color: '#A855F7',
+    color: '#8844F5',
   },
   {
     href: '/admin/access',

@@ -1,4 +1,4 @@
-// WhatsApp messages that people send to ByKonsol: what the webhook reads and writes (server side, service role).
+// WhatsApp messages that people send to ByKONSOL: what the webhook reads and writes (server side, service role).
 import { found, needed } from '@/shared/lib/answers'
 import type { AnyDb } from '@/infra/supabase/types'
 import type { Database } from '@/infra/supabase/database.types'
