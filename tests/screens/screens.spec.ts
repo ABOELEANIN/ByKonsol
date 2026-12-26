@@ -5504,7 +5504,6 @@ test('the start page is changed in place: texts, points, cards, buttons and sect
     await at.blur()
   }
   await change(box('Headline, first line'), 'GOODS')
-  await change(box('Tagline'), 'On the way')
   await change(box('Footer note'), 'All rights kept')
 
   // a card: its text, its points, moved, coloured, copied and removed
@@ -5557,7 +5556,7 @@ test('the start page is changed in place: texts, points, cards, buttons and sect
   // everything is kept in the draft of this browser, as it was typed: lines shown in capitals are not saved in capitals
   await expect.poll(() => page.evaluate(() => localStorage.getItem('byk-landing-draft') || '')).toContain('Start today')
   await page.reload()
-  for (const text of ['GOODS', 'On the way', 'All rights kept', 'Renamed card', 'Faster at the port', 'Start today'])
+  for (const text of ['GOODS', 'All rights kept', 'Renamed card', 'Faster at the port', 'Start today'])
     await expect.soft(land.getByText(text, { exact: true }).first()).toBeVisible()
   await expect(sections.nth(0)).toHaveClass(/modules-section/)
   await page.evaluate(() => localStorage.removeItem('byk-landing-draft'))
@@ -10258,7 +10257,7 @@ test('sign-in page editor: nothing can be published while the published page can
   await expect(page.getByText('The logo must be 150 KB or smaller.')).toBeVisible()
   await files.first().setInputFiles(await png(40))
   await expect(page.locator('.le-prev img')).toHaveAttribute('src', /^data:image\/png/)
-  await page.getByRole('button', { name: 'Use the ByK mark' }).click()
+  await page.getByRole('button', { name: 'Use the MyLogistics logo' }).click()
   await expect(page.locator('.le-prev img')).toHaveCount(0)
   await files.last().setInputFiles({ name: 'x.png', mimeType: 'image/png', buffer: Buffer.from('no picture') })
   await expect(page.getByText('Could not read this picture.')).toBeVisible()

@@ -939,7 +939,7 @@ html[data-theme='light'] .byk-icon {
 }
 .byk-card-logo {
   margin: calc(-1 * var(--pad-top)) calc(-1 * var(--pad-side)) 24px;
-  padding: 20px var(--pad-side);
+  padding: 20px max(24px, var(--pad-side));
   background: #04111a;
   border-radius: 11px 11px 0 0;
 }
