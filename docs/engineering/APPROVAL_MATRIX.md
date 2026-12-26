@@ -9,6 +9,7 @@ prepares and who approves. The decision behind it is [ADR 0023](../adr/0023-work
 - The Logistics Manager and the Logistics Director of an organization approve in every area. People with a work role approve in their areas only.
 - During an absence a stand-in approves on the page `/approvals`, never what they prepared themselves.
 - A small organization can switch the second person off only while nobody else could approve. The switch is kept in the history.
+- Also then a person whose work role only prepares never decides alone: what they prepare waits for somebody who may approve.
 - An organization can give a work role less or more than the standard below. The change is kept with its name and time.
 - Every decision keeps who, when and why. Nothing of it can be changed afterwards.
 

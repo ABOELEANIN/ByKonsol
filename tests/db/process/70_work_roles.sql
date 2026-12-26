@@ -72,6 +72,20 @@ select t.ok('work roles', 'the customs manager approves it, and it counts', (t.g
 do $$ begin perform t.do(t.gmove('W-LG', 'RELEASE', jsonb_build_object('amount', 50, 'component', 'DUTY', 'reference', 'W-R2'))); end $$;
 select t.refused('work roles', 'the customs manager does not approve the own release', t.decide('GUARANTEE', (t.gwait('W-LG')).id::text, true), 'Another person');
 do $$ begin perform t.do(t.gstep('W-LG', 'TAKE_BACK')); end $$;
+-- the second person switched off: who may approve decides alone, who only prepares still does not
+reset role;
+update cst.compliance_setting set two_people = false where tenant_id = t.id('NILE');
+set role authenticated;
+select t.as_person('w_specialist');
+do $$ begin perform t.do(t.gmove('W-LG', 'RELEASE', jsonb_build_object('amount', 40, 'component', 'DUTY', 'reference', 'W-R3'))); end $$;
+select t.ok('work roles', 'a release of a person who only prepares waits also without the second person', (t.gua('W-LG') ->> 'used')::numeric = 200 and (t.gwait('W-LG')).status = 'PROPOSED', t.gua('W-LG')::text);
+do $$ begin perform t.do(t.gstep('W-LG', 'TAKE_BACK')); end $$;
+select t.as_person('w_customs');
+do $$ begin perform t.do(t.gmove('W-LG', 'RELEASE', jsonb_build_object('amount', 50, 'component', 'DUTY', 'reference', 'W-R4'))); end $$;
+select t.ok('work roles', 'and the release of a person who may approve counts at once', (t.gua('W-LG') ->> 'used')::numeric = 150, t.gua('W-LG')::text);
+reset role;
+update cst.compliance_setting set two_people = true where tenant_id = t.id('NILE');
+set role authenticated;
 select t.as_person('w_accountant');
 do $$ begin perform t.do(t.rate_sql(47.5, current_date - 71)); end $$;
 select t.refused('work roles', 'an accountant writes a rate down and does not approve it', t.rate_step(47.5, 'APPROVE'), 'A person who may approve has to decide');

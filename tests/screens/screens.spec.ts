@@ -5818,8 +5818,22 @@ test.describe('customs with a second person', () => {
     await main.getByRole('button', { name: 'REVERSE' }).click()
     await main.getByLabel('Reason').fill('typed twice')
     await main.getByRole('button', { name: 'REVERSE' }).click()
-    await expect(main.getByText('REVERSED', { exact: true })).toBeVisible()
+    // giving money of a guarantee back counts only when a second person agreed
+    await expect(row).toContainText('Waits for a second person')
+    await expect(row).toContainText('600.00')
+    addPerson('second_guarantee', 'stakeholder_user', 'manager')
+    screenSql(`insert into ops.work_role_grant (tenant_id, user_id, role_code)
+        select tenant_id, id, 'CUSTOMS_MANAGER' from public.users where username = 'second_guarantee';
+      select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false)
+        from public.users where username = 'second_guarantee';
+      select public.fn_rcv_guarantee_step(jsonb_build_object('id', r.id, 'action', 'APPROVE')) from cst.guarantee_request r
+        join cst.guarantee g on g.id = r.guarantee_id where g.guarantee_no = '${no}' and r.status = 'PROPOSED';
+      update ops.work_role_grant set ended_at = now(), ended_why = 'End of the test' where user_id = md5('second_guarantee')::uuid`)
+    await page.reload()
+    await tab('GUARANTEES')
     await expect(row).toContainText('1,000.00')
+    await row.getByRole('button', { name: 'HISTORY' }).click()
+    await expect(main.getByText('REVERSED', { exact: true })).toBeVisible()
 
     // the duty really paid stands beside the estimate
     await tab('PAID DUTY')
@@ -5885,6 +5899,16 @@ test.describe('customs with a second person', () => {
     await mine.getByRole('button', { name: 'OPEN' }).click()
     await step('Approve', { REASON: 'agreed' })
     await expect(mine).toContainText('Approved by us')
+    // its rule has no confirmed source: it goes to the authority only with an exception that another person approved
+    await step('Record that it was sent', { REFERENCE: 'S-1' })
+    await expect(page.getByText(/exception/i).first()).toBeVisible()
+    await form.getByRole('button', { name: 'CANCEL' }).click()
+    screenSql(`with u as (select tenant_id from public.users where username = 'manager'),
+      e as (insert into cst.rule_exception (tenant_id, exception_no, legal_basis, reason, valid_until, status, decided_at)
+        select tenant_id, 'E${no}', 'Letter', 'Test', current_date + 30, 'APPROVED', now() from u returning id, tenant_id)
+      insert into cst.rule_exception_item (exception_id, tenant_id, about, about_id, rule, label)
+        select e.id, e.tenant_id, x.about, x.about_id, x.rule, x.label from e, cst.fn_unconfirmed(e.tenant_id) x
+          join cst.claim c on c.id = x.about_id where c.claim_no = '${no}'`)
     await step('Record that it was sent', { REFERENCE: 'S-1' })
     await expect(mine).toContainText('Sent')
     await step('Record the decision', { 'APPROVED AMOUNT': '60', 'REFUSED AMOUNT': '12', REFERENCE: 'L-1' })
@@ -5913,7 +5937,7 @@ test.describe('customs with a second person', () => {
     await tab('OVERVIEW')
     await expect(main.getByText('APPROVED, NOT RECEIVED')).toBeVisible()
     await tab('LEGAL SOURCES')
-    await expect(main.locator('tr', { hasText: `Rule ${no}` })).toContainText('Not confirmed')
+    await expect(main.locator('tr', { hasText: `Rule ${no}` })).toContainText('Unverified')
     await expect(main.getByRole('button', { name: '+ NEW SOURCE' })).toHaveCount(0)
   })
 
@@ -7375,6 +7399,81 @@ test.describe('customs with a second person', () => {
     await tab('RECEIVED GOODS')
     await expect(main.locator('tr', { hasText: `${no}/1` })).toContainText('No proof')
   })
+
+  test('a work role opens its pages, prepares a release, and a second person approves it', async ({
+    page,
+    browser,
+  }) => {
+    screenSql(`update cst.compliance_setting set two_people = true where true`)
+    addPerson('wr_specialist', 'stakeholder_user', 'warehouse')
+    const colleague = await (await browser.newContext()).newPage()
+    await signIn(colleague, 'wr_specialist')
+    await colleague.goto('/customs/claims')
+    await expect(colleague.getByText(/people whose work role opens it/)).toBeVisible()
+
+    await signIn(page, 'manager')
+    await page.goto('/approvals')
+    await page.getByRole('button', { name: 'WORK ROLES' }).click()
+    await page.getByRole('button', { name: '+ GIVE A ROLE' }).click()
+    const form = page.getByRole('dialog')
+    await form.getByLabel(/^PERSON/).selectOption({ label: 'wr_specialist' })
+    await form.getByLabel(/^WORK ROLE/).selectOption({ label: 'Customs specialist' })
+    await form.getByLabel(/^NOTE/).fill('Imports')
+    await form.getByRole('button', { name: 'SAVE', exact: true }).click()
+    await expect(form).toHaveCount(0)
+    await expect(rowOf(page, 'wr_specialist')).toContainText('Counts now')
+    const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze()
+    expect(violations.map(v => [v.id, v.nodes[0]?.html])).toEqual([])
+
+    // the person prepares: a guarantee, its use, and a release that waits
+    await colleague.goto('/customs/claims')
+    await expect(colleague.getByRole('note')).toContainText('You prepare here')
+    await colleague.getByRole('button', { name: 'GUARANTEES', exact: true }).click()
+    await colleague.getByRole('button', { name: '+ NEW GUARANTEE' }).click()
+    const window = colleague.getByRole('dialog')
+    await window.getByLabel(/^GUARANTEE NUMBER/).fill('WR-LG')
+    await window.getByLabel(/^GIVEN BY/).fill('Screen Bank')
+    await window.getByLabel(/^AMOUNT/).fill('1000')
+    await window.getByLabel(/^FIRST DAY/).fill('2026-01-01')
+    await window.getByRole('button', { name: 'SAVE', exact: true }).click()
+    await expect(window).toHaveCount(0)
+    const mine = rowOf(colleague, 'WR-LG')
+    const move = async (kind: string, amount: string) => {
+      await mine.getByRole('button', { name: 'USE OR RELEASE' }).click()
+      await window.getByLabel(/^WHAT/).selectOption({ label: kind })
+      await window.getByLabel(/^AMOUNT/).fill(amount)
+      await window.getByLabel(/^REFERENCE/).fill('WR-1')
+      await window.getByRole('button', { name: 'SAVE', exact: true }).click()
+      await expect(window).toHaveCount(0)
+    }
+    await move('Use for a declaration', '400')
+    await move('Released by customs', '150')
+    await expect(mine).toContainText('Waits for a second person')
+
+    await page.goto('/approvals')
+    const waits = rowOf(page, 'WR-LG')
+    await expect(waits).toContainText('Change of a guarantee')
+    await waits.getByRole('button', { name: 'APPROVE', exact: true }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'SAVE', exact: true }).click()
+    await expect(waits).toHaveCount(0)
+    await colleague.reload()
+    await colleague.getByRole('button', { name: 'GUARANTEES', exact: true }).click()
+    await expect(mine).not.toContainText('Waits for a second person')
+    expect(
+      screenSql(`select status from cst.guarantee_request r join cst.guarantee g on g.id = r.guarantee_id
+      where g.guarantee_no = 'WR-LG'`),
+    ).toBe('APPROVED')
+
+    // taken away, everything is closed again
+    await page.getByRole('button', { name: 'WORK ROLES' }).click()
+    const given = rowOf(page, 'wr_specialist')
+    await given.getByRole('button', { name: 'TAKE AWAY' }).click()
+    await given.getByLabel('Reason').fill('Other work')
+    await given.getByRole('button', { name: 'TAKE AWAY' }).click()
+    await expect(given).toContainText('Other work')
+    await colleague.reload()
+    await expect(colleague.getByText(/people whose work role opens it/)).toBeVisible()
+  })
 })
 
 test('landed cost: a freight invoice is divided over the goods, and each container counts its own days', async ({
@@ -7635,28 +7734,34 @@ test('a list: search, order, a saved view that comes back, and the file of what 
   await signIn(page, 'manager')
   await page.goto('/customs/claims')
   await main.getByRole('button', { name: 'LEGAL SOURCES', exact: true }).click()
-  const box = main.getByLabel('Search this list')
-  const rows = main.locator('tbody:visible')
+  // the page has a second list, of the evidence that is missing
+  const list = main
+    .locator('div')
+    .filter({ has: page.getByLabel('Search this list') })
+    .filter({ has: page.getByRole('button', { name: 'LAW AND ARTICLE' }) })
+    .last()
+  const box = list.getByLabel('Search this list')
+  const rows = list.locator('tbody:visible')
   await box.fill(no.toLowerCase())
   await expect(rows).toHaveCount(7)
-  await main.getByRole('button', { name: 'LAW AND ARTICLE' }).click()
-  await main.getByRole('button', { name: 'LAW AND ARTICLE' }).click()
+  await list.getByRole('button', { name: 'LAW AND ARTICLE' }).click()
+  await list.getByRole('button', { name: 'LAW AND ARTICLE' }).click()
   await expect(rows.first()).toContainText(`${no} paper 7`)
-  await main.getByRole('button', { name: 'VIEWS', exact: true }).click()
-  await main.getByLabel('Name of the view').fill(no)
-  await main.getByRole('button', { name: 'SAVE VIEW' }).click()
-  await expect(main.getByRole('button', { name: no })).toBeVisible()
+  await list.getByRole('button', { name: 'VIEWS', exact: true }).click()
+  await list.getByLabel('Name of the view').fill(no)
+  await list.getByRole('button', { name: 'SAVE VIEW' }).click()
+  await expect(list.getByRole('button', { name: no })).toBeVisible()
   const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze()
   expect(violations.map(v => v.id)).toEqual([])
   // on another day the view gives the same rows in the same order
   await page.reload()
   await main.getByRole('button', { name: 'LEGAL SOURCES', exact: true }).click()
-  await main.getByRole('button', { name: 'VIEWS', exact: true }).click()
-  await main.getByRole('button', { name: no }).click()
+  await list.getByRole('button', { name: 'VIEWS', exact: true }).click()
+  await list.getByRole('button', { name: no }).click()
   await expect(rows).toHaveCount(7)
   await expect(rows.first()).toContainText(`${no} paper 7`)
   const file = page.waitForEvent('download')
-  await main.getByRole('button', { name: 'DOWNLOAD LIST' }).click()
+  await list.getByRole('button', { name: 'DOWNLOAD LIST' }).click()
   const lines = readFileSync(await (await file).path(), 'utf8').split('\r\n')
   expect(lines).toHaveLength(8)
   expect(lines[1]).toContain(`${no} paper 7`)
@@ -11036,7 +11141,7 @@ test('TRY A DEMO: a visitor comes in as the Logistics Manager and edits, a porta
   await expect(bar).toBeHidden()
   await actAs('INTERNAL USER')
   await page.getByRole('dialog').getByRole('button', { name: 'ACT AS', exact: true }).first().click()
-  await expect(bar).toContainText(/demo.clerk/i)
+  await expect(bar).toContainText(/internal user.*delta mills/i)
   await bar.getByRole('button', { name: /^STOP/ }).click()
   await expect(bar).toBeHidden()
   const refused = await page.evaluate(() => fetch('/api/email/send', { method: 'POST' }).then(r => r.status))
@@ -11544,77 +11649,7 @@ test('a link opened while signed out opens after the sign-in, once, and never an
   // somebody else wrote the address of another site into the cookie: it is not followed
   const url = new URL(page.url()).origin
   await page.context().addCookies([{ name: 'byk_wanted', value: encodeURIComponent('//example.com/x'), url }])
+  await page.waitForLoadState('networkidle')
   await page.goto('/start')
   expect(new URL(page.url()).origin).toBe(url)
-})
-
-test('a work role opens its pages, prepares a release, and a second person approves it', async ({ page, browser }) => {
-  addPerson('wr_specialist', 'stakeholder_user', 'warehouse')
-  const colleague = await (await browser.newContext()).newPage()
-  await signIn(colleague, 'wr_specialist')
-  await colleague.goto('/customs/claims')
-  await expect(colleague.getByText(/people whose work role opens it/)).toBeVisible()
-
-  await signIn(page, 'manager')
-  await page.goto('/approvals')
-  await page.getByRole('button', { name: 'WORK ROLES' }).click()
-  await page.getByRole('button', { name: '+ GIVE A ROLE' }).click()
-  const form = page.getByRole('dialog')
-  await form.getByLabel(/^PERSON/).selectOption({ label: 'wr_specialist' })
-  await form.getByLabel(/^WORK ROLE/).selectOption({ label: 'Customs specialist' })
-  await form.getByLabel(/^NOTE/).fill('Imports')
-  await form.getByRole('button', { name: 'SAVE', exact: true }).click()
-  await expect(form).toHaveCount(0)
-  await expect(rowOf(page, 'wr_specialist')).toContainText('Counts now')
-  const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze()
-  expect(violations.map(v => v.id)).toEqual([])
-
-  // the person prepares: a guarantee, its use, and a release that waits
-  await colleague.goto('/customs/claims')
-  await expect(colleague.getByRole('note')).toContainText('You prepare here')
-  await colleague.getByRole('button', { name: 'GUARANTEES', exact: true }).click()
-  await colleague.getByRole('button', { name: '+ NEW GUARANTEE' }).click()
-  const window = colleague.getByRole('dialog')
-  await window.getByLabel(/^GUARANTEE NUMBER/).fill('WR-LG')
-  await window.getByLabel(/^GIVEN BY/).fill('Screen Bank')
-  await window.getByLabel(/^AMOUNT/).fill('1000')
-  await window.getByLabel(/^FIRST DAY/).fill('2026-01-01')
-  await window.getByRole('button', { name: 'SAVE', exact: true }).click()
-  await expect(window).toHaveCount(0)
-  const mine = rowOf(colleague, 'WR-LG')
-  const move = async (kind: string, amount: string) => {
-    await mine.getByRole('button', { name: 'USE OR RELEASE' }).click()
-    await window.getByLabel(/^WHAT/).selectOption({ label: kind })
-    await window.getByLabel(/^AMOUNT/).fill(amount)
-    await window.getByLabel(/^REFERENCE/).fill('WR-1')
-    await window.getByRole('button', { name: 'SAVE', exact: true }).click()
-    await expect(window).toHaveCount(0)
-  }
-  await move('Use for a declaration', '400')
-  await move('Released by customs', '150')
-  await expect(mine).toContainText('Waits for a second person')
-
-  await page.goto('/approvals')
-  const waits = rowOf(page, 'WR-LG')
-  await expect(waits).toContainText('Change of a guarantee')
-  await waits.getByRole('button', { name: 'APPROVE', exact: true }).click()
-  await page.getByRole('dialog').getByRole('button', { name: 'SAVE', exact: true }).click()
-  await expect(waits).toHaveCount(0)
-  await colleague.reload()
-  await colleague.getByRole('button', { name: 'GUARANTEES', exact: true }).click()
-  await expect(mine).not.toContainText('Waits for a second person')
-  expect(
-    screenSql(`select status from cst.guarantee_request r join cst.guarantee g on g.id = r.guarantee_id
-    where g.guarantee_no = 'WR-LG'`),
-  ).toBe('APPROVED')
-
-  // taken away, everything is closed again
-  await page.getByRole('button', { name: 'WORK ROLES' }).click()
-  const given = rowOf(page, 'wr_specialist')
-  await given.getByRole('button', { name: 'TAKE AWAY' }).click()
-  await given.getByLabel('Reason').fill('Other work')
-  await given.getByRole('button', { name: 'TAKE AWAY' }).click()
-  await expect(given).toContainText('Other work')
-  await colleague.reload()
-  await expect(colleague.getByText(/people whose work role opens it/)).toBeVisible()
 })

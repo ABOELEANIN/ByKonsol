@@ -60,6 +60,18 @@ https://mylogistics.bykonsol.app is written in the [releases](https://github.com
 [V7_1_TRACEABILITY.md](V7_1_TRACEABILITY.md). Open: the approvals of [EXTERNAL_APPROVALS.md](EXTERNAL_APPROVALS.md), a recovery point of 15 minutes, and
 100 of 100. This is a handover of the engineering work, not a certificate.
 
+## Going live, and back
+
+One application, one database, no second environment for customers. The order of [DEPLOYMENT_RUNBOOK.md](DEPLOYMENT_RUNBOOK.md) holds, with two points of its own:
+
+1. The migrations run in the order of their names, `20261226070000` to `20261226110000`, after a backup and after they ran on the test database.
+2. The app follows at once and never comes first: from release 39 on it asks the database for the work role of a person at every sign-in.
+3. Afterwards: the errors of the first minutes, the sign-in, one shipment from an approved order, one page of customs, and `npm run db:drift`.
+
+**Back:** the earlier app is put back in seconds. It works with the new database, because tables and columns were only added. The new rules stay in force
+then: an order needs a trusted approval, and an unconfirmed rule an exception, which the earlier app has no page for. When these rules themselves are the
+reason to go back, the database is restored from the backup ([DISASTER_RECOVERY.md](DISASTER_RECOVERY.md)), and what was entered since is lost.
+
 ## What the app runs on
 
 ```mermaid
