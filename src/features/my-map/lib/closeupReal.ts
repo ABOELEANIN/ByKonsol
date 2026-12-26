@@ -95,7 +95,9 @@ export abstract class CloseUpReal extends CloseUpScene {
   private realCarrier(st: Stage, model: RealModel): Slot[] {
     const { kind, state } = st.spec
     const underway = state === 'UNDERWAY'
-    const scale = LENGTH[kind] / Math.max(model.size[0], model.size[2])
+    // a small truck is wide for its length: as large as a long one it would not fit into the picture
+    const least = kind === 'TRUCK' ? model.size[0] * 3 : model.size[0]
+    const scale = LENGTH[kind] / Math.max(least, model.size[2])
     const { mover, inner, scene } = this.stand(st, model, scale, Math.PI)
     st.carry = inner
     if (kind === 'VESSEL') this.atSea(st, mover, underway)

@@ -9576,7 +9576,9 @@ test.describe('My MAP close-ups', () => {
         if (name === 'Alexandria port') await expect(page.getByText('days over the free days')).toHaveCount(2)
         // a Dababa is a pickup, on the map and in the close-up
         if (name === 'Road Runner')
-          expect(files).toEqual(expect.arrayContaining(['truck-small.webp', 'truck-pickup.glb']))
+          await expect
+            .poll(() => files, { timeout: 30_000 })
+            .toEqual(expect.arrayContaining(['truck-small.webp', 'truck-pickup.glb']))
         await back.click()
         await expect(back).toHaveCount(0)
       }
