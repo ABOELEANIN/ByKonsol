@@ -21,6 +21,12 @@ describe('a saved start page', () => {
     expect(page.extras).toEqual(DEFAULT_CONTENT.extras)
   })
 
+  it('no longer says SaaS in the line above the headline', () => {
+    const page = saved()
+    page.hero.eyebrow = 'B2B SAAS · OMS/LMS · SUPPLY CHAIN'
+    expect(normalize(page).hero.eyebrow).toBe('Results-as-a-Service · OMS/LMS · Supply chain')
+  })
+
   it('is left alone once it was saved with the new design', () => {
     const page = normalize({ ...saved(), extras: DEFAULT_CONTENT.extras })
     expect(page.hero.title1).toBe('LOGISTICS')

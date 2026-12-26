@@ -20,7 +20,7 @@ export const DEFAULT_CONTENT: LandingContent = {
     sub: 'Track every shipment, assign tasks to your team and coordinate with carriers and customs brokers in one workspace.',
     title1: 'Free',
     title2: 'for logistics directors and managers.',
-    eyebrow: 'Logistics orchestration',
+    eyebrow: 'Results-as-a-Service · OMS/LMS · Supply chain',
     primary: {
       href: '/login',
       label: 'Get started free',
