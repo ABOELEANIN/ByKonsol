@@ -17,6 +17,16 @@ describe('messages the database writes itself are replaced', () => {
       'insert or update on table "commercial_invoice_line" violates foreign key constraint "commercial_invoice_line_company_uid_item_code_fkey"',
       /^This goods\/service code is not on/,
     ],
+    [
+      '23503',
+      'insert or update on table "declaration_line" violates foreign key constraint "declaration_line_origin_country_fkey"',
+      /^This country of origin is not in the list/,
+    ],
+    [
+      '23503',
+      'insert or update on table "declaration_line" violates foreign key constraint "declaration_line_hs_code_fkey"',
+      /^This HS code is not in the list/,
+    ],
     ['23502', 'null value in column "tenant_id" of relation "shipments" violates not-null constraint', /missing/],
     ['23514', 'new row for relation "items" violates check constraint "items_qty_check"', /not valid/],
     ['42501', 'permission denied for table users', /permission/],

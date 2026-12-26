@@ -78,7 +78,22 @@ async function listen(page: Page) {
 // The globe of My MAP comes from the public library site cdn.jsdelivr.net. A computer that may not open that site can give the same
 // files from a folder (MAP_LIBRARIES, see README.md); the page still checks that they are the right ones.
 const LIBRARIES = process.env.MAP_LIBRARIES
-const local = plain.extend<{ libraries: void }>({
+// The satellite pictures come from NASA. The tests get one blue point for each of them: how fast a test runs must not hang on another
+// site, and thousands of pictures are not asked from it for nothing.
+const PICTURE = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGOQc8sDAAFYANPkKjt0AAAAAElFTkSuQmCC',
+  'base64',
+)
+const local = plain.extend<{ libraries: void; pictures: void }>({
+  pictures: [
+    async ({ context }, use) => {
+      await context.route('https://gibs.earthdata.nasa.gov/**', route =>
+        route.fulfill({ body: PICTURE, contentType: 'image/png', headers: { 'access-control-allow-origin': '*' } }),
+      )
+      await use()
+    },
+    { auto: true },
+  ],
   libraries: [
     async ({ context }, use) => {
       if (LIBRARIES)

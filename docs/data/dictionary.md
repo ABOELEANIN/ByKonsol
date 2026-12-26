@@ -1,6 +1,6 @@
 # Data dictionary
 
-ISO/IEC 11179. Made from the descriptions in the database (`COMMENT ON`) after migration `20261226230000_legal_sources_read_again` by `npm run db:docs`. Do not edit by hand: change the
+ISO/IEC 11179. Made from the descriptions in the database (`COMMENT ON`) after migration `20261226241000_costs_and_years_of_a_big_factory` by `npm run db:docs`. Do not edit by hand: change the
 description in a migration and make it again.
 
 - Table level (this page): every table and view in the business schemas. 517 of 518 have a description.

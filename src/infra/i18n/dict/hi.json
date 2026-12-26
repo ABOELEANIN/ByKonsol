@@ -11605,5 +11605,7 @@
   "The day of the reading lies in the future": "पढ़ने का दिन भविष्य में है",
   "This reading is written down already": "यह पढ़ना पहले से लिखा है",
   "SHIPMENT REPORTS": "शिपमेंट रिपोर्ट",
-  "{a} is made for loose cargo on board a ship. For containers, air and road use {b}.": "{a} जहाज़ पर लदे खुले माल के लिए बना है। कंटेनर, हवाई और सड़क परिवहन के लिए {b} का उपयोग करें।"
+  "{a} is made for loose cargo on board a ship. For containers, air and road use {b}.": "{a} जहाज़ पर लदे खुले माल के लिए बना है। कंटेनर, हवाई और सड़क परिवहन के लिए {b} का उपयोग करें।",
+  "This HS code is not in the list of HS codes. Choose one of the list.": "यह HS कोड HS कोड की सूची में नहीं है। सूची में से एक चुनें।",
+  "This country of origin is not in the list of countries. Use its code of two letters, such as EG.": "यह मूल देश देशों की सूची में नहीं है। उसका दो अक्षरों का कोड लिखें, जैसे EG।"
 }

@@ -7,13 +7,14 @@ cd "$(dirname "$0")/../.."
 PEOPLE="${1:-100 200 500 1000}"
 SECONDS_EACH="${2:-15}"
 DB="${DB:-bykonsol_test}"
+# LOAD_ORDERS=3000: a factory with that many imports, orders and exports in the year instead of 500 (filling takes some minutes more)
 case "${PGHOST:-localhost}" in
   localhost | 127.0.0.1 | ::1 | /*) ;;
   *) echo "Refusing: PGHOST is ${PGHOST}. This script fills a database with test data, on this machine only." >&2; exit 2 ;;
 esac
 psql -X -q -v ON_ERROR_STOP=1 -d postgres -c "set client_min_messages = warning" -c "drop database if exists \"${DB}_load\"" -c "create database \"${DB}_load\" template \"${DB}_process\""
 psql -X -q -o /dev/null -d "${DB}_load" -f tests/db/load/01_data.sql
-psql -X -q -o /dev/null -v ON_ERROR_STOP=1 -d "${DB}_load" -f tests/db/load/02_customs.sql
+psql -X -q -o /dev/null -v ON_ERROR_STOP=1 -v orders="${LOAD_ORDERS:-500}" -d "${DB}_load" -f tests/db/load/02_customs.sql
 psql -X -q -v ON_ERROR_STOP=1 -d postgres -c "alter database \"${DB}_load\" set jit = off" # as on the live site
 node tests/db/load/customs.mjs "${DB}_load" # the customs pages and the yearly report, one person alone
 LOG="$(mktemp -d)"

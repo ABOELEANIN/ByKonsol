@@ -24,6 +24,9 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     viewport: { width: 1366, height: 850 },
     trace: 'off',
+    // its only work is to download the map of the world in the background, tens of thousands of pictures, which takes the processor
+    // from the test; tests/unit/mapServiceWorker.test.ts and mapcache.test.ts look at it
+    serviceWorkers: 'block',
     launchOptions: process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {},
   },
   webServer: [

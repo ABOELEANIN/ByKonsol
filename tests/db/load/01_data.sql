@@ -7,7 +7,8 @@ select id, coalesce(c.code,'X'||n), 'T'||n, array[coalesce(c.code,'X'||n)||'_COD
 from (select substring(x from '''([0-9a-f-]{36})''::uuid AS table_id')::uuid id, row_number() over () n, substring(x from 'FROM \(?md\.(\w+)') md from regexp_split_to_table(pg_get_viewdef('public.mdx_rows'::regclass), E'\n        UNION ALL\n') x) p
 cross join lateral (select case when id='66d34180-eaae-4db9-a7d2-d28ded3902ad' then 'PRT' else upper(md) end code, coalesce(id='66d34180-eaae-4db9-a7d2-d28ded3902ad' or md in ('pdp','loc'), false) co) c on conflict do nothing;
 insert into md.unl(tenant_id,row_key,unl_code,unl_name,cnt_code,cnt_name,seaport,airport,dryport,active)
- select (select tenant_id from public.users limit 1), 'U'||g,'U'||g,'Place '||g,'EG','Egypt',g%3=0,null,g%7=0,case when g%50=0 then false when g%2=0 then true end from generate_series(1,41000) g on conflict do nothing;
+ select (select tenant_id from public.users limit 1), c.code, c.code,'Place '||g,'EG','Egypt',g%3=0,null,g%7=0,case when g%50=0 then false when g%2=0 then true end from generate_series(1,41000) g
+ cross join lateral (select 'EG'||string_agg(substr('0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ', g/p%36+1, 1),'' order by p desc) as code from unnest(array[1,36,1296]) p) c on conflict do nothing;
 insert into md.cur(tenant_id,row_key,cur_code) select (select tenant_id from public.users limit 1),'C'||g,'C'||g from generate_series(1,170) g on conflict do nothing;
 insert into core.organizations(org_uid,legal_name_ar,legal_name_en,status,is_active) select 'EG8'||lpad(g::text,8,'0'),'ا'||g,case when g%9<>0 then 'Org '||g end,case when g%5=0 then 'UNREGISTERED' else 'VERIFIED' end,true from generate_series(1,8000) g on conflict do nothing;
 insert into core.org_tenant_link(org_uid,tenant_id) select org_uid,organization_id from core.organizations o where org_uid like 'EG8%' and not exists(select 1 from core.org_tenant_link l where l.org_uid=o.org_uid) on conflict do nothing;

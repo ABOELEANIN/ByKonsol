@@ -11605,5 +11605,7 @@
   "The day of the reading lies in the future": "El día de la lectura está en el futuro",
   "This reading is written down already": "Esta lectura ya está anotada",
   "SHIPMENT REPORTS": "INFORMES DE ENVÍOS",
-  "{a} is made for loose cargo on board a ship. For containers, air and road use {b}.": "{a} está pensado para carga suelta a bordo de un buque. Para contenedores, avión y carretera use {b}."
+  "{a} is made for loose cargo on board a ship. For containers, air and road use {b}.": "{a} está pensado para carga suelta a bordo de un buque. Para contenedores, avión y carretera use {b}.",
+  "This HS code is not in the list of HS codes. Choose one of the list.": "Este código HS no está en la lista de códigos HS. Elija uno de la lista.",
+  "This country of origin is not in the list of countries. Use its code of two letters, such as EG.": "Este país de origen no está en la lista de países. Use su código de dos letras, por ejemplo EG."
 }

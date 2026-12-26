@@ -4,16 +4,17 @@
 
 How much material a product may use: what the organization expects, what it submitted, what the authority accepted, and what was really used.
 
-**9.0 of 10**, target 10. Measured 2026-12-26 on release 40 (migration 20261226110000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 or V7.1 can lower a score, never raise it.
+**9.0 of 10**, target 10. Measured 2026-12-26 on release 42 (migration 20261226241000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. Every criterion counts, passed or open, at its published weight.
 
-Before (programme V7.0) and now: 9.0 → **9.0**
+Before (programme V7.1) and now, by the formula until V7.1: 9.0 → **9.0**
 
-What the programmes V7.0 and V7.1 corrected:
+What the programmes V7.0 to V7.2 corrected:
 
 - Orders without accepted figures on their day are listed on the control tower (release 32)
 - New figures in the middle of a year leave earlier production as it was: tested through the yearly report (release 32)
 - One factory order with several imports needs approved shares (release 37)
 - Work roles for quality and factory people (release 39)
+- The yearly report is made in the background (release 42)
 
 - Tables: `cst.norm`, `cst.norm_line`, `cst.loss_kind`, `cst.loss_treatment`, `cst.paper`, `cst.bom_use`, `cst.making_order`, `cst.making_move`, `cst.norm_dispute`, `cst.norm_dispute_event`
 - Code: `src/features/industrial/`, `supabase/migrations/20261225104500_industrial_control_authority.sql`
@@ -56,9 +57,10 @@ What the programmes V7.0 and V7.1 corrected:
 
 ## Workflow and automation (10 %)
 
-| Id    | Acceptance criterion                                                                         | Status        | Points | Evidence                  | Acceptance tests | Still open |
-| ----- | -------------------------------------------------------------------------------------------- | ------------- | ------ | ------------------------- | ---------------- | ---------- |
-| ICA-9 | Submission, answer, difference and its discussion are steps with a day, a person and a paper | VERIFIED PASS | 1.0    | 48_industrial_control.sql |                  |            |
+| Id     | Acceptance criterion                                                                         | Status        | Points | Evidence                  | Acceptance tests                       | Still open |
+| ------ | -------------------------------------------------------------------------------------------- | ------------- | ------ | ------------------------- | -------------------------------------- | ---------- |
+| ICA-9  | Submission, answer, difference and its discussion are steps with a day, a person and a paper | VERIFIED PASS | 0.5    | 48_industrial_control.sql |                                        |            |
+| ICA-17 | A long yearly report with figures of the authority goes on after a fault                     | VERIFIED PASS | 0.5    | 77_background_report.sql  | [scenario 32](../SCENARIO_EVIDENCE.md) |            |
 
 ## Frontend and user experience (5 %)
 

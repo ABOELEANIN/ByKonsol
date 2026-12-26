@@ -1,0 +1,4 @@
+# Tables whose rows a migration after ba149fa changes or removes, and why. Read by test-upgrade.sh.
+md.hsc                  20261226141500 writes the unit of each customs code from the official list
+public.mdx_tables       20261226160000 and later: columns of the lists as the pages show them
+public.cache_versions   counts up whenever a list changes, so that a browser reads it again

@@ -4,16 +4,17 @@
 
 All cost of bringing goods in, divided over the goods.
 
-**9.8 of 10**, target 10. Measured 2026-12-26 on release 40 (migration 20261226110000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 or V7.1 can lower a score, never raise it.
+**9.8 of 10**, target 10. Measured 2026-12-26 on release 42 (migration 20261226241000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. Every criterion counts, passed or open, at its published weight.
 
-Before (programme V7.0) and now: 9.8 → **9.8**
+Before (programme V7.1) and now, by the formula until V7.1: 9.8 → **9.8**
 
-What the programmes V7.0 and V7.1 corrected:
+What the programmes V7.0 to V7.2 corrected:
 
 - The assessment of customs prepares the adjustment by itself, once (release 28)
 - Finance is reminded, and an adjustment is reconciled only by an entry read in from the books (release 30)
 - Settlements in other currencies with approved rates, and the books compared account by account (release 38)
 - Container days are counted every night (release 40)
+- Exchange differences in the books, and every amount of an import line beside them (release 42)
 
 - Tables: `goods_services.landed_charge`, `goods_services.landed_run`, `goods_services.landed_allocation`, `goods_services.charge_type`, `ops.consignment_unit`, `cst.declaration_tax`, `cst.cost_adjustment`, `cst.cost_adjustment_part`, `cst.cost_adjustment_lot`, `cst.cost_adjustment_event`, `cst.obligation_treatment`
 - Code: `src/features/landed/`, `supabase/migrations/20261224023000_landed_cost.sql`, `tests/db/process/32_landed.sql`, `src/features/adjustments/`, `supabase/migrations/20261225143000_landed_cost_adjustments.sql`
@@ -51,10 +52,11 @@ What the programmes V7.0 and V7.1 corrected:
 
 | Id     | Acceptance criterion                                                                                                | Status        | Points | Evidence                                     | Acceptance tests                          | Still open |
 | ------ | ------------------------------------------------------------------------------------------------------------------- | ------------- | ------ | -------------------------------------------- | ----------------------------------------- | ---------- |
-| LCM-14 | Finance chooses the treatment, a second person approves, the entry in the books belongs to one adjustment           | VERIFIED PASS | 0.3    | 52_landed_adjustments.sql; 54_acceptance.sql | [86, 87, 99](../TEST_EVIDENCE.md)         |            |
-| LCM-15 | A cost with unknown duty is not final                                                                               | VERIFIED PASS | 0.3    | 46_home_use.sql; 32_landed.sql               | [42, 46](../TEST_EVIDENCE.md)             |            |
-| LCM-21 | An adjustment is reconciled only by an entry read in from the books                                                 | VERIFIED PASS | 0.3    | 57_guarantees_finance_support.sql            | [scenario 3, 12](../SCENARIO_EVIDENCE.md) |            |
-| LCM-23 | An adjustment in another currency keeps the amount of customs beside the amount of the books, with an approved rate | VERIFIED PASS | 0.3    | 69_currency_and_exceptions.sql               | [scenario 20](../SCENARIO_EVIDENCE.md)    |            |
+| LCM-14 | Finance chooses the treatment, a second person approves, the entry in the books belongs to one adjustment           | VERIFIED PASS | 0.2    | 52_landed_adjustments.sql; 54_acceptance.sql | [86, 87, 99](../TEST_EVIDENCE.md)         |            |
+| LCM-15 | A cost with unknown duty is not final                                                                               | VERIFIED PASS | 0.2    | 46_home_use.sql; 32_landed.sql               | [42, 46](../TEST_EVIDENCE.md)             |            |
+| LCM-21 | An adjustment is reconciled only by an entry read in from the books                                                 | VERIFIED PASS | 0.2    | 57_guarantees_finance_support.sql            | [scenario 3, 12](../SCENARIO_EVIDENCE.md) |            |
+| LCM-23 | An adjustment in another currency keeps the amount of customs beside the amount of the books, with an approved rate | VERIFIED PASS | 0.2    | 69_currency_and_exceptions.sql               | [scenario 20](../SCENARIO_EVIDENCE.md)    |            |
+| LCM-24 | An exchange difference has its own entry and leaves the landed cost as it is                                        | VERIFIED PASS | 0.2    | 76_exchange_entries.sql                      | [scenario 31](../SCENARIO_EVIDENCE.md)    |            |
 
 ## Workflow and automation (10 %)
 

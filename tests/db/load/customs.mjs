@@ -7,6 +7,7 @@ const asked = {
   'Claims and guarantees': 'public.fn_rcv_home()',
   'Fiscal years': 'public.fn_fyr_home()',
   Settlements: 'public.fn_stl_home()',
+  'Imports in custody': 'public.fn_cmp_icd_home(null)',
   Obligations: 'public.fn_obl_home()',
   'Industrial development': 'public.fn_ida_home()',
   'Industrial control': 'public.fn_ica_home()',
@@ -14,7 +15,9 @@ const asked = {
   'Control tower': 'public.fn_tower_home()',
   'Material trace': "public.fn_trace_home('LD-7')",
   'Landed cost adjustments': 'public.fn_lca_home()',
-  'Rows of a year with 500 imports': "public.fn_fyr_rows('2016-01-01', '2016-12-31')",
+  'Order lines on their way': 'public.fn_lines_report()',
+  'Work in the background': 'public.fn_jobs_home()',
+  'Rows of the whole year': "public.fn_fyr_rows('2016-01-01', '2016-12-31')",
 }
 const sql = [
   "set role authenticated; select t.as_person('manager');",
@@ -37,3 +40,20 @@ names.forEach((name, i) => {
   console.log(`  ${name.padEnd(34)} ${mine[RUNS >> 1].toFixed(0).padStart(6)} ${mine.at(-1).toFixed(0).padStart(6)}`)
 })
 console.log(`  ${'The report of that year is made'.padEnd(34)} ${times.at(-1).toFixed(0).padStart(6)}`)
+
+// The same report in the background: how long each step holds a connection, and that it is the same report
+const run = input =>
+  execFileSync('psql', ['-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1', '-d', process.argv[2]], { input, maxBuffer: 1e9 })
+    .toString()
+    .trim()
+const asManager = "set role authenticated; select t.as_person('manager');"
+run(
+  `${asManager} select t.do(t.rpc('fn_fyr_report_ask', jsonb_build_object('year', t.yr('2016'), 'background', true)));`,
+)
+const steps = []
+for (let said = 'begun'; said && steps.length < 100;) {
+  const start = performance.now()
+  said = run('select coalesce(cst.fn_year_work(), $$$$)')
+  if (said) steps.push(`${said} ${Math.round(performance.now() - start)}`)
+}
+console.log(`  In the background, step by step: ${steps.join(', ')}`)

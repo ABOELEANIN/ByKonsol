@@ -4,16 +4,17 @@
 
 Duty that was paid on materials is claimed back after the products are exported.
 
-**9.8 of 10**, target 10. Measured 2026-12-26 on release 40 (migration 20261226110000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 or V7.1 can lower a score, never raise it.
+**9.8 of 10**, target 10. Measured 2026-12-26 on release 42 (migration 20261226241000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. Every criterion counts, passed or open, at its published weight.
 
-Before (programme V7.0) and now: 9.8 → **9.8**
+Before (programme V7.1) and now, by the formula until V7.1: 9.8 → **9.8**
 
-What the programmes V7.0 and V7.1 corrected:
+What the programmes V7.0 to V7.2 corrected:
 
 - A drawback import has differences of its own in the yearly report (release 28)
 - Random imports, claims and payments are tested (release 32)
 - A claim on an unconfirmed rule needs an approved exception (release 38)
 - Giving back a guarantee needs a second person (release 39)
+- What is declared for export is bound to its order and shipment (release 41)
 
 - Tables: `cst.declaration_tax`, `cst.claim`, `cst.claim_line`, `cst.claim_event`, `goods_services.export_consumption_alloc`, `goods_services.entitlement_scheme`, `cst.regime_pair`, `cst.return_export`
 - Code: `src/features/claims/`, `src/features/customs/components/custody/`, `supabase/migrations/20261223233000_guarantees_and_claims.sql`, `supabase/migrations/20261224143000_goods_returned_abroad.sql`
@@ -27,10 +28,11 @@ What the programmes V7.0 and V7.1 corrected:
 
 ## Classification and logic (15 %)
 
-| Id    | Acceptance criterion                                             | Status        | Points | Evidence                                                                                                                                                                                                                                         | Acceptance tests | Still open |
-| ----- | ---------------------------------------------------------------- | ------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- | ---------- |
-| DRW-4 | Only goods used in an export that customs released prove a claim | VERIFIED PASS | 0.8    | 29_claims.sql "claims"                                                                                                                                                                                                                           |                  |            |
-| DRW-5 | Foreign goods that are exported again unchanged (article 37)     | VERIFIED PASS | 0.8    | cst.return_export, cst.fn_returns, tab EXPORTED AGAIN; 40_returned.sql: "300 of 1,000 released abroad give back 30,000 of 100,000", "the last day is one year after the payment, and is among the deadlines", "the same goods never count twice" |                  |            |
+| Id     | Acceptance criterion                                                   | Status        | Points | Evidence                                                                                                                                                                                                                                         | Acceptance tests                       | Still open |
+| ------ | ---------------------------------------------------------------------- | ------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- | ---------- |
+| DRW-4  | Only goods used in an export that customs released prove a claim       | VERIFIED PASS | 0.5    | 29_claims.sql "claims"                                                                                                                                                                                                                           |                                        |            |
+| DRW-5  | Foreign goods that are exported again unchanged (article 37)           | VERIFIED PASS | 0.5    | cst.return_export, cst.fn_returns, tab EXPORTED AGAIN; 40_returned.sql: "300 of 1,000 released abroad give back 30,000 of 100,000", "the last day is one year after the payment, and is among the deadlines", "the same goods never count twice" |                                        |            |
+| DRW-17 | Material counts for drawback once: as sold goods or as goods sent back | VERIFIED PASS | 0.5    | 73_sources.sql, 80_scenarios.sql                                                                                                                                                                                                                 | [scenario 26](../SCENARIO_EVIDENCE.md) |            |
 
 ## Calculation accuracy (15 %)
 

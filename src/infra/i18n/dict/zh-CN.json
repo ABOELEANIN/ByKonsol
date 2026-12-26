@@ -11605,5 +11605,7 @@
   "The day of the reading lies in the future": "阅读日期在将来",
   "This reading is written down already": "此阅读记录已写下",
   "SHIPMENT REPORTS": "货运报告",
-  "{a} is made for loose cargo on board a ship. For containers, air and road use {b}.": "{a} 适用于直接装船的散件货物。集装箱、空运和公路运输请使用 {b}。"
+  "{a} is made for loose cargo on board a ship. For containers, air and road use {b}.": "{a} 适用于直接装船的散件货物。集装箱、空运和公路运输请使用 {b}。",
+  "This HS code is not in the list of HS codes. Choose one of the list.": "此 HS 编码不在 HS 编码列表中。请从列表中选择。",
+  "This country of origin is not in the list of countries. Use its code of two letters, such as EG.": "此原产国不在国家列表中。请使用两个字母的代码，例如 EG。"
 }

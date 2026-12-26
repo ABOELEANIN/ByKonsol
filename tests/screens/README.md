@@ -19,6 +19,9 @@ The globe of My MAP loads its library from `cdn.jsdelivr.net`. Where that site i
 where they are: a folder with `cesium@1.148.1`, `world-atlas@2.0.2` and `leaflet@1.9.4` (each `npm pack`, unpacked), and
 `MAP_LIBRARIES=/that/folder`.
 
+The satellite pictures are one blue point here, not the ones of NASA, and the background download of the map (`public/map-sw.js`) is off:
+the speed of a test must not hang on another site. The download has its own tests in `tests/unit`.
+
 A new screen: add its address to `SCREENS` in `screens.spec.ts`.
 
 ## Pictures

@@ -4,15 +4,16 @@
 
 Goods in a free zone are outside the customs area; what leaves it is counted against what came in.
 
-**9.8 of 10**, target 10. Measured 2026-12-26 on release 40 (migration 20261226110000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 or V7.1 can lower a score, never raise it.
+**9.8 of 10**, target 10. Measured 2026-12-26 on release 42 (migration 20261226241000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. Every criterion counts, passed or open, at its published weight.
 
-Before (programme V7.0) and now: 9.8 → **9.8**
+Before (programme V7.1) and now, by the formula until V7.1: 9.8 → **9.8**
 
-What the programmes V7.0 and V7.1 corrected:
+What the programmes V7.0 to V7.2 corrected:
 
 - A place of filing, loading or discharge counts only with a confirmed use (release 28)
 - Lists with search, order, own views and download (release 31)
 - An order is delivered in parts, and the rest stays in work (release 40)
+- Machinery by the piece (release 42)
 
 - Tables: `goods_services.lot`, `goods_services.custody_balance`, `goods_services.custody_release`, `cst.custody_period`, `cst.custody_count`, `cst.component_certificate`, `cst.component_line`, `cst.valuation_rule`, `cst.zone_licence`, `cst.zone_licence_goods`, `cst.zone_order`, `cst.zone_move`, `cst.last_day_notice`
 - Code: `src/features/zones/`, `src/features/claims/`, `src/features/customs/components/custody/`, `supabase/migrations/20261223233000_guarantees_and_claims.sql`, `supabase/migrations/20261224003000_zone_custody.sql`, `supabase/migrations/20261224063000_programmes_and_licences.sql`, `supabase/migrations/20261224083000_zone_production.sql`
@@ -27,9 +28,10 @@ What the programmes V7.0 and V7.1 corrected:
 
 ## Classification and logic (15 %)
 
-| Id     | Acceptance criterion                                                                   | Status        | Points | Evidence                                                                                                                                                                                                                              | Acceptance tests | Still open |
-| ------ | -------------------------------------------------------------------------------------- | ------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------- |
-| FZN-10 | Work in progress, finished goods, scrap and local material have a balance of their own | VERIFIED PASS | 1.5    | cst.zone_order and zone_move, 36_production.sql: "store, work, products and waste add up to the book of customs", "local material has a balance of its own"; tab PRODUCTION on /customs/zones; browser test "free and economic zones" |                  |            |
+| Id     | Acceptance criterion                                                                               | Status        | Points | Evidence                                                                                                                                                                                                                              | Acceptance tests                       | Still open |
+| ------ | -------------------------------------------------------------------------------------------------- | ------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ---------- |
+| FZN-10 | Work in progress, finished goods, scrap and local material have a balance of their own             | VERIFIED PASS | 0.8    | cst.zone_order and zone_move, 36_production.sql: "store, work, products and waste add up to the book of customs", "local material has a balance of its own"; tab PRODUCTION on /customs/zones; browser test "free and economic zones" |                                        |            |
+| FZN-17 | Machinery in a zone is counted by the piece, apart from stock, and leaves with its own declaration | VERIFIED PASS | 0.8    | 75_equipment.sql                                                                                                                                                                                                                      | [scenario 29](../SCENARIO_EVIDENCE.md) |            |
 
 ## Calculation accuracy (15 %)
 
