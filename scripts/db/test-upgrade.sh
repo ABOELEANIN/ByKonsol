@@ -3,10 +3,10 @@
 #   1. nothing that was there is lost or changed, but for the tables in upgrade-expected.txt
 #   2. the moved database has the same structure as one that was built from nothing (rebuild.sh first)
 #   3. a dump that is restored holds every row
-# On throw-away databases of this machine only. Usage: npm run test:upgrade [-- <commit of the older release> [database built by rebuild.sh]]
+# On throw-away databases of this machine only. Usage: npm run test:upgrade [-- <full id of the commit of the older release> [database built by rebuild.sh]]
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-FROM="${1:-ba149fa}" # the release before the programme V7.2: migration 20261226120000
+FROM="${1:-ba149fad3856cd50c58f2913591b9dfbb40c027a}" # the release before the programme V7.2: migration 20261226120000
 NEW="${2:-bykonsol_test}"
 DB=upgrade_moved
 case "${PGHOST:-localhost}" in
