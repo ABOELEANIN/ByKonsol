@@ -12,6 +12,8 @@ const SUBJECTS = {
     'ops.order_source ops.order_revision ops.order_check ops.order_control ops.order_message ops.order_confirmation ops.shipment_order ops.shipment_line ops.shipment_line_event ops.line_departure ops.movement_incident ops.service_bill ops.service_bill_event ops.contract ops.contract_price ops.contract_level',
   'Work roles and approvals':
     'ops.work_role ops.work_right ops.work_role_grant ops.approval_setting ops.approval_handover ops.approval_decision ops.approval_notice ops.approval_pass',
+  'Compliance tests':
+    'ops.compliance_defect ops.compliance_event ops.compliance_result ops.compliance_right ops.compliance_rule ops.compliance_run ops.compliance_test',
   'Declarations and places':
     'cst.acid cst.declaration cst.declaration_line cst.declaration_line_invoice cst.declaration_correction cst.declaration_line_before cst.declaration_original cst.declaration_place_change cst.declaration_request cst.declaration_source cst.declaration_source_event cst.declaration_tax cst.place_setting',
   'Paid duty, guarantees and claims':

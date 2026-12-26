@@ -516,3 +516,18 @@ q "select t.ok('two at once', 'a correction is confirmed once, and the goods are
 q "update ops.movement_incident i set reported_by = null from ops.shipment_line x where x.id = i.shipment_line_id and x.shipment_id = t.id('K-RX')" >/dev/null
 twice manager approver "t.settled('K-RX', 'FACT')"
 q "select t.ok('two at once', 'an incident is settled once', (select bool_and(i.outcome = 'FACT') from ops.movement_incident i join ops.shipment_line x on x.id = i.shipment_line_id where x.shipment_id = t.id('K-RX')) and $(says 'settled already'), '$(err)')" >/dev/null
+
+# compliance tests: one run at a time, stopped once, reviewed once by one person; a right, a defect and a reset once
+twice platform two_factor_super "\$x\$select public.fn_compliance_ask('ALL')\$x\$"
+q "select t.ok('two at once', 'two people ask for compliance tests: one run waits', (select count(*) = 1 from ops.compliance_run where status = 'QUEUED') and $(says 'not finished yet\|ux_compliance_run_open'), '$(err)')" >/dev/null
+twice platform two_factor_super "format('select public.fn_compliance_stop(%L)', t.run_at())"
+q "select t.ok('two at once', 'a compliance run is stopped once', $(says 'ended already'), '$(err)')" >/dev/null
+q "update ops.compliance_run set status = 'DONE', asked_by = null where id = t.run_at()" >/dev/null
+twice platform two_factor_super "t.review_sql()"
+q "select t.ok('two at once', 'a compliance run is reviewed once', $(says 'reviewed already'), '$(err)')" >/dev/null
+twice platform two_factor_super "t.defect_sql('T3')"
+q "select t.ok('two at once', 'a defect changed by two people keeps the last words', (select count(*) = 1 and bool_and(cause = 'Wrong rate') from ops.compliance_defect where test_id = 'T3' and status <> 'CLOSED') and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
+twice two_factor_super two_factor_super "t.may_sql('platform_2', 'RUN')"
+q "select t.ok('two at once', 'a right for compliance tests is given once', (select count(*) = 1 from ops.compliance_right where person = t.id('platform_2') and what = 'RUN') and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
+twice platform two_factor_super "\$x\$select public.fn_compliance_reset('Both')\$x\$"
+q "select t.ok('two at once', 'two resets of the demo data both keep the evidence', (select count(*) = 2 and bool_and(note like '%\"evidence_kept\": true%') from ops.compliance_event where what = 'DEMO_RESET' and note like 'Both %'), '$(err)')" >/dev/null

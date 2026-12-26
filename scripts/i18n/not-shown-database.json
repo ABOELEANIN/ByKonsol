@@ -229,5 +229,17 @@
       "RECORDED WRONG",
       "NO CODE"
     ]
+  },
+  "codes of the history of COMPLIANCE TESTS; the screen says them in words": {
+    "texts": [
+      "RUN STOPPED",
+      "RIGHT TAKEN",
+      "EVIDENCE BROUGHT",
+      "RUN ASKED",
+      "DEFECT CHANGED",
+      "RIGHT GIVEN",
+      "DEMO RESET",
+      "TESTS CHANGED"
+    ]
   }
 }

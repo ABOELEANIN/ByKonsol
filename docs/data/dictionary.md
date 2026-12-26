@@ -1,9 +1,9 @@
 # Data dictionary
 
-ISO/IEC 11179. Made from the descriptions in the database (`COMMENT ON`) after migration `20261226131000_where_declared_goods_come_from` by `npm run db:docs`. Do not edit by hand: change the
+ISO/IEC 11179. Made from the descriptions in the database (`COMMENT ON`) after migration `20261226150000_compliance_tests` by `npm run db:docs`. Do not edit by hand: change the
 description in a migration and make it again.
 
-- Table level (this page): every table and view in the business schemas. 501 of 502 have a description.
+- Table level (this page): every table and view in the business schemas. 508 of 509 have a description.
 - Column level: run [`scripts/db-dictionary.sql`](../../scripts/db-dictionary.sql) for every column with its type and description.
 - Partitions (for example the monthly parts of `audit.change_log`) are left out; they share the description of their parent.
 
@@ -309,6 +309,13 @@ description in a migration and make it again.
 | `ops.charge`                  | table | Charges on a shipment or leg (code, payee, amount, currency, invoice reference).                                                                                                                   |
 | `ops.commercial_invoice`      | table | Commercial invoices (seller, buyer, currency, Incoterm, linked PO/SO and shipment).                                                                                                                |
 | `ops.commercial_invoice_line` | table | Lines of a commercial invoice: item, HS code, origin, quantity, price, value and weights.                                                                                                          |
+| `ops.compliance_defect`       | table | A test that failed opens one. It closes after a good retest, with its cause and its change, by a reviewer.                                                                                         |
+| `ops.compliance_event`        | table | Who asked, stopped, reviewed, reset, exported or changed something. Only added to.                                                                                                                 |
+| `ops.compliance_result`       | table | What one test found in one run: every step with what was expected and what was read back. test is the test as it was at that moment.                                                               |
+| `ops.compliance_right`        | table | Which portal admin may run, reset, review or read. The Portal Super Admin may do all of it and gives the rights.                                                                                   |
+| `ops.compliance_rule`         | table | The rules that Compliance Tests check: formula, rounding, source, who decides, and what no test covers yet.                                                                                        |
+| `ops.compliance_run`          | table | Each run with the versions it was made with, the check of the report itself, the release gate and the review by another person.                                                                    |
+| `ops.compliance_test`         | table | The list of tests that may be asked for. Nothing else can be run.                                                                                                                                  |
 | `ops.consignment_unit`        | table | Containers, trailers and other units of a shipment (number, size type, seal, weights, VGM).                                                                                                        |
 | `ops.contract`                | table | Contracts with shipping lines, ports and forwarders, and published tariffs (tenant_id empty: every organization may use them).                                                                     |
 | `ops.contract_level`          | table | What a service provider promised: within how many days, and for how many of a hundred shipments. What happened is worked out from the shipments and is never typed in.                             |

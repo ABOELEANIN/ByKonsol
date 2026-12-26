@@ -638,3 +638,12 @@ fn_declaration_differences()>jsonb
 fn_goods_chain(p jsonb)>jsonb
 fn_movement_incidents(p_shipment uuid)>jsonb
 fn_movement_incident_settle(p jsonb)>void
+fn_compliance_ask(p_kind text, p_what text DEFAULT NULL::text)>uuid
+fn_compliance_defect_save(p jsonb)>void
+fn_compliance_exported(p_id uuid, p_format text)>void
+fn_compliance_home()>jsonb
+fn_compliance_reset(p_reason text)>jsonb
+fn_compliance_review(p_id uuid, p_accept boolean, p_note text)>void
+fn_compliance_right(p_person uuid, p_what text, p_on boolean)>void
+fn_compliance_run(p_id uuid)>jsonb
+fn_compliance_stop(p_id uuid)>void

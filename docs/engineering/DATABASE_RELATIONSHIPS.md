@@ -1,6 +1,6 @@
 # How the tables hang together
 
-Made from the foreign keys of the database after migration `20261226131000_where_declared_goods_come_from` by `npm run db:docs`. Do not edit by hand. Links to the organization and to people
+Made from the foreign keys of the database after migration `20261226150000_compliance_tests` by `npm run db:docs`. Do not edit by hand. Links to the organization and to people
 are left out: every table has them.
 
 ## Approved orders and shipments
@@ -51,6 +51,23 @@ erDiagram
   ops_work_role ||--o{ ops_work_right : "role_code"
   ops_work_role ||--o{ ops_work_role_grant : "role_code"
   users ||--o{ ops_work_role_grant : "user_id"
+```
+
+## Compliance tests
+
+```mermaid
+erDiagram
+  ops_compliance_run ||--o{ ops_compliance_defect : "found_run"
+  ops_compliance_run ||--o{ ops_compliance_defect : "retest_run"
+  users ||--o{ ops_compliance_defect : "closed_by"
+  ops_compliance_run ||--o{ ops_compliance_event : "run_id"
+  users ||--o{ ops_compliance_event : "person"
+  ops_compliance_run ||--o{ ops_compliance_result : "run_id"
+  users ||--o{ ops_compliance_right : "given_by"
+  users ||--o{ ops_compliance_right : "person"
+  users ||--o{ ops_compliance_run : "asked_by"
+  users ||--o{ ops_compliance_run : "reviewed_by"
+  ops_compliance_rule ||--o{ ops_compliance_test : "rule_id"
 ```
 
 ## Declarations and places

@@ -49,6 +49,12 @@ const adminModules = [
     color: '#14B8A6',
   },
   {
+    href: '/admin/compliance-tests',
+    label: 'COMPLIANCE TESTS',
+    desc: 'Listed tests with made-up data, and the evidence under each',
+    color: '#EC4899',
+  },
+  {
     href: '/admin/tools',
     label: 'SYSTEM TOOLS',
     desc: 'B/L checker, rate engine, diagnostics',

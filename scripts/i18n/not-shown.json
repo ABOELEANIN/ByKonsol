@@ -257,7 +257,11 @@
       "{a} {b}deg {c}deg",
       "FIN-0231",
       "TODAY()",
-      "{a}|noheader"
+      "{a}|noheader",
+      "XLSX",
+      "CSV",
+      "JSON",
+      "EXCEL"
     ]
   },
   "names of handwriting fonts": {

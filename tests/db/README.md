@@ -90,3 +90,27 @@ Fills a copy of the test database with made-up data (`load/01_data.sql`: 8,000 o
 5,000 shipments) and lets 100, 200 and 500 people open the main screens. Each person opens one every 10 seconds on average.
 A screen is one file in `load/screens`; the number at the end of its name says how often it is opened. Run `db:rebuild` and
 `test:process` first. It is not part of the checks of a pull request: run it before a change to a function that many screens call.
+
+## Compliance tests
+
+`npm run compliance` builds a throw-away database from this repository, puts the tests of `tests/db/compliance/` on it, runs them and writes
+`evidence.json` and `evidence.csv` to `reports/compliance`. Every expected figure is worked out by hand in the test itself, never by the function under
+test. The run also judges five planted mistakes: a report that calls one of them good keeps the release gate shut. Exit code 1 means not good.
+
+- `npm run compliance -- --from <database>` starts from a database that is built already (about a minute)
+- `-- --module EZN`, `-- --scenario P01-P30`, `-- --test P05` run a part; the gate stays shut, because the rest was not run
+- `-- --mismatch` changes one expected figure by a cent: the run has to fail
+- `-- --kit` prints the tests as one piece of SQL. With them the page ADMINISTRATION › COMPLIANCE TESTS of a test system can start runs
+
+| File               | What it holds                                                                              |
+| ------------------ | ------------------------------------------------------------------------------------------ |
+| `01_kit.sql`       | How a test is written, compared and taken back                                             |
+| `02_world.sql`     | The made-up organizations, people, orders and lots                                         |
+| `10_filing.sql`    | P01 to P30, what can be declared at customs                                                |
+| `20_year.sql`      | F01 to F12, the money of a fiscal year, twice                                              |
+| `21_year_more.sql` | Y01 to Y11, the boundaries of the year, the guarantee and the payment                      |
+| `30_modules.sql`   | At least one example for each of the 12 modules                                            |
+| `80_catalog.sql`   | The rules, which test proves which, the check of the report itself, and the worker of runs |
+
+The tests are never a migration and never reach the live database: `db:sql -- live` refuses them, and the page there only shows evidence that was
+brought in (ADR 0028).

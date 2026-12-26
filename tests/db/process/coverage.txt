@@ -47,3 +47,4 @@ legal evidence | 95 | ^(public\.fn_evidence_gap_save|cst\.(fn_source_status|trg_
 parts of an order and container days | 95 | ^(public\.fn_zone_order_part|cst\.fn_(zone_parts|days_cost_run))$
 sources of declared goods | 95 | ^(public\.fn_(declaration_(choices|correction|differences)|goods_chain)|cst\.(fn_(line_sourced|sources_put|request_seen|request_keep|return_source|at_customs|sources_needed)|trg_(filed_stays|source_holds)))$
 holds and incidents | 95 | ^(public\.fn_movement_\w+|ops\.(fn_(lines_free|why_said|departed|hold_left|shipment_go|shipment_left)|trg_departed))$
+compliance tests | 95 | ^(public|ops)\.fn_compliance_\w+$
