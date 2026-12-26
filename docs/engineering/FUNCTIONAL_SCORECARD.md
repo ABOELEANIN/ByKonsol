@@ -11,7 +11,7 @@ Measured 2026-12-25 on release 34 (migration 20261226013000). Self-assessed: thi
 - **Engineering, by the weights of the programme V7.0: 82.8 of 100**. The same criteria by the weights of the
   engineering programme are in [ENGINEERING_SCORECARD.md](ENGINEERING_SCORECARD.md)
 - **Modules: 9.3 of 10 on average**, see [MODULE_SCORECARD.md](MODULE_SCORECARD.md)
-- The 100 acceptance tests: [TEST_EVIDENCE.md](TEST_EVIDENCE.md); the 15 scenarios: [SCENARIO_EVIDENCE.md](SCENARIO_EVIDENCE.md)
+- The 100 acceptance tests: [TEST_EVIDENCE.md](TEST_EVIDENCE.md); the 22 scenarios: [SCENARIO_EVIDENCE.md](SCENARIO_EVIDENCE.md)
 
 |                        | Before: 25 December 2026, programme V6.0 (release 27) | Now  |
 | ---------------------- | ----------------------------------------------------- | ---- |

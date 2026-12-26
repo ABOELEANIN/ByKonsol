@@ -1,5 +1,5 @@
 {
-  "_about": "The 15 acceptance scenarios of the programme V7.0 (section 41), step by step, and the checks that prove each step. SCENARIO_EVIDENCE.md is made from this file; a check that is in no test stops the scorecard.",
+  "_about": "The 22 acceptance scenarios of the programme V7.1 (section 41; 1 to 15 come from V7.0), step by step, and the checks that prove each step. SCENARIO_EVIDENCE.md is made from this file; a check that is in no test stops the scorecard.",
   "scenarios": [
     {
       "id": 1,
@@ -1279,6 +1279,660 @@
             {
               "file": "tests/db/process/60_whole_ways.sql",
               "check": "scenario 15: with nothing open the file is closed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "name": "From an approved sales order to the closed line",
+      "steps": [
+        {
+          "step": "An approved sales order comes from the ERP, and the same message again makes no second one",
+          "proof": [
+            {
+              "file": "tests/db/process/67_trusted_orders.sql",
+              "check": "a sales order comes the same way"
+            },
+            {
+              "file": "tests/db/process/67_trusted_orders.sql",
+              "check": "the same message again gets the same answer and changes nothing"
+            },
+            {
+              "file": "tests/db/process/concurrent.sh",
+              "check": "a message sent twice at once makes one order"
+            }
+          ]
+        },
+        {
+          "step": "One line goes on two shipments",
+          "proof": [
+            {
+              "file": "tests/db/process/67_trusted_orders.sql",
+              "check": "scenario 16: two shipments share the line, it is used up"
+            }
+          ]
+        },
+        {
+          "step": "Outbound takes approved sales orders only, and no purchase order is asked for",
+          "proof": [
+            {
+              "file": "tests/db/process/62_approved_orders.sql",
+              "check": "outbound offers the approved sales orders"
+            },
+            {
+              "file": "tests/db/process/67_trusted_orders.sql",
+              "check": "a purchase order on an outbound shipment"
+            }
+          ]
+        },
+        {
+          "step": "The export papers stand under the line of the order",
+          "proof": [
+            {
+              "file": "tests/db/process/67_trusted_orders.sql",
+              "check": "goods go out only as goods sold"
+            }
+          ]
+        },
+        {
+          "step": "Picked, packed, sent, delivered and sent back are counted line by line",
+          "proof": [
+            {
+              "file": "tests/db/process/67_trusted_orders.sql",
+              "check": "scenario 17: 40 open, 10 picked, 10 packed, 10 on the way, 25 delivered, 5 sent back: 100"
+            },
+            {
+              "file": "tests/db/process/67_trusted_orders.sql",
+              "check": "nothing is sent before it was packed"
+            }
+          ]
+        },
+        {
+          "step": "The file closes only when its orders are settled",
+          "proof": [
+            {
+              "file": "tests/db/process/67_trusted_orders.sql",
+              "check": "scenario 18: the file does not close"
+            }
+          ]
+        },
+        {
+          "step": "Each shipment leads back to the version of the order that was approved",
+          "proof": [
+            {
+              "file": "tests/db/process/67_trusted_orders.sql",
+              "check": "the queue tells who approved it, which version and who compared it"
+            },
+            {
+              "file": "tests/db/process/67_trusted_orders.sql",
+              "check": "the history shows both versions with their terms"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "name": "Orders that may not start anything, and changes of an order",
+      "steps": [
+        {
+          "step": "No approval, cancelled, a draft, the wrong goods, another organization",
+          "proof": [
+            {
+              "file": "tests/db/process/62_approved_orders.sql",
+              "check": "goods of an order without approval go on no shipment"
+            },
+            {
+              "file": "tests/db/process/62_approved_orders.sql",
+              "check": "a cancelled order"
+            },
+            {
+              "file": "tests/db/process/67_trusted_orders.sql",
+              "check": "a draft is not taken in"
+            },
+            {
+              "file": "tests/db/process/67_trusted_orders.sql",
+              "check": "goods to sell and goods without a class stay out, line by line"
+            },
+            {
+              "file": "tests/db/process/67_trusted_orders.sql",
+              "check": "scenario 17: material is not sold as finished goods"
+            },
+            {
+              "file": "tests/db/process/62_approved_orders.sql",
+              "check": "another organization is offered none of them"
+            }
+          ]
+        },
+        {
+          "step": "A refused shipment leaves nothing behind",
+          "proof": [
+            {
+              "file": "tests/db/process/67_trusted_orders.sql",
+              "check": "a refused shipment leaves nothing behind"
+            }
+          ]
+        },
+        {
+          "step": "No shipment without its order: by hand, by a run, by a signal, by the clock, past the functions",
+          "proof": [
+            {
+              "file": "tests/db/process/62_approved_orders.sql",
+              "check": "an inbound shipment without an order does not start"
+            },
+            {
+              "file": "tests/db/process/62_approved_orders.sql",
+              "check": "an outbound shipment without an order does not start"
+            },
+            {
+              "file": "tests/db/process/62_approved_orders.sql",
+              "check": "START A RUN without an order"
+            },
+            {
+              "file": "tests/db/process/62_approved_orders.sql",
+              "check": "a signal without an order starts nothing, and says why"
+            },
+            {
+              "file": "tests/db/process/62_approved_orders.sql",
+              "check": "a process of shipments that starts by the clock has a mistake"
+            },
+            {
+              "file": "tests/db/process/67_trusted_orders.sql",
+              "check": "nobody writes a line of a shipment past the functions"
+            }
+          ]
+        },
+        {
+          "step": "A partly delivered order is cut, and the surplus is held",
+          "proof": [
+            {
+              "file": "tests/db/process/67_trusted_orders.sql",
+              "check": "scenario 18: 400 too much, and a line that is not there any more: held"
+            },
+            {
+              "file": "tests/db/process/67_trusted_orders.sql",
+              "check": "scenario 17: more of a sales order line than was approved"
+            }
+          ]
+        },
+        {
+          "step": "An approval is withdrawn on an open order, and the history stays",
+          "proof": [
+            {
+              "file": "tests/db/process/67_trusted_orders.sql",
+              "check": "an approval taken off counts as withdrawn at once"
+            },
+            {
+              "file": "tests/db/process/67_trusted_orders.sql",
+              "check": "withdrawn there: nothing more goes here"
+            },
+            {
+              "file": "tests/db/process/67_trusted_orders.sql",
+              "check": "a version is never changed"
+            }
+          ]
+        },
+        {
+          "step": "Material refused for quality goes back under its own import, without a sales order",
+          "proof": [
+            {
+              "file": "tests/db/process/67_trusted_orders.sql",
+              "check": "goods refused for good go back under their case"
+            },
+            {
+              "file": "tests/db/process/67_trusted_orders.sql",
+              "check": "without a sales order"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "name": "An approval that can be trusted, and an order that changes meanwhile",
+      "steps": [
+        {
+          "step": "A typed day and name do not count until a second person compared them with the ERP",
+          "proof": [
+            {
+              "file": "tests/db/process/67_trusted_orders.sql",
+              "check": "a typed approval waits, and nothing of the order may go"
+            },
+            {
+              "file": "tests/db/process/67_trusted_orders.sql",
+              "check": "who recorded the approval does not check it"
+            },
+            {
+              "file": "tests/db/process/67_trusted_orders.sql",
+              "check": "after the check its material may go"
+            },
+            {
+              "file": "tests/screens/screens.spec.ts",
+              "check": "approved orders: a line that waits says so, a second person compares it with the ERP, then it may go"
+            }
+          ]
+        },
+        {
+          "step": "1,000 are approved and put on shipments, then the approval falls to 600: 400 are too much and held",
+          "proof": [
+            {
+              "file": "tests/db/process/67_trusted_orders.sql",
+              "check": "scenario 18: 1,000 on shipments, 600 approved: 400 too much, shown on both"
+            },
+            {
+              "file": "tests/db/process/67_trusted_orders.sql",
+              "check": "scenario 18: no step before departure is completed"
+            },
+            {
+              "file": "tests/db/process/67_trusted_orders.sql",
+              "check": "with the surplus taken off nothing is held any more"
+            }
+          ]
+        },
+        {
+          "step": "The order is cancelled after a part left",
+          "proof": [
+            {
+              "file": "tests/db/process/67_trusted_orders.sql",
+              "check": "scenario 18: cancelled after a part left: it is taken in"
+            },
+            {
+              "file": "tests/db/process/67_trusted_orders.sql",
+              "check": "scenario 18: what has not left stays"
+            },
+            {
+              "file": "tests/db/process/67_trusted_orders.sql",
+              "check": "scenario 18: what left is delivered, and stays in the books of the order"
+            }
+          ]
+        },
+        {
+          "step": "Messages that come late or twice",
+          "proof": [
+            {
+              "file": "tests/db/process/67_trusted_orders.sql",
+              "check": "scenario 18: version 2 comes too late"
+            },
+            {
+              "file": "tests/db/process/67_trusted_orders.sql",
+              "check": "its number with other goods is a replay"
+            }
+          ]
+        },
+        {
+          "step": "Two people take the last goods at the same moment, of a purchase and of a sales order",
+          "proof": [
+            {
+              "file": "tests/db/process/concurrent.sh",
+              "check": "the last goods of an order go on one shipment ($kind)"
+            },
+            {
+              "file": "tests/db/process/concurrent.sh",
+              "check": "an order cut while its goods go on a shipment: the surplus is seen"
+            }
+          ]
+        },
+        {
+          "step": "An unrelated line behind a valid order is found",
+          "proof": [
+            {
+              "file": "tests/db/process/67_trusted_orders.sql",
+              "check": "scenario 18: an unrelated line behind a valid order"
+            },
+            {
+              "file": "tests/db/process/67_trusted_orders.sql",
+              "check": "a line that is held there takes no quantity"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "name": "Several imports in one production order",
+      "steps": [
+        {
+          "step": "150 kg of A and 50 kg of B are used and 180 accepted: without an approved share nothing is final",
+          "proof": [
+            {
+              "file": "tests/db/process/68_shared_orders.sql",
+              "check": "S19: two imports in one order wait for a share: 180 accepted, 150 and 50 used"
+            },
+            {
+              "file": "tests/db/process/68_shared_orders.sql",
+              "check": "S19: until then neither import has an accepted quantity or a difference"
+            },
+            {
+              "file": "tests/db/process/68_shared_orders.sql",
+              "check": "S19: and the report cannot be approved"
+            }
+          ]
+        },
+        {
+          "step": "A share needs its paper and another person",
+          "proof": [
+            {
+              "file": "tests/db/process/68_shared_orders.sql",
+              "check": "S19: nobody approves the own share"
+            },
+            {
+              "file": "tests/db/process/68_shared_orders.sql",
+              "check": "S19: without the paper it is not approved"
+            },
+            {
+              "file": "tests/screens/screens.spec.ts",
+              "check": "one production order with two imports: the share of each is written down and approved by a second person"
+            }
+          ]
+        },
+        {
+          "step": "130 and 50 approved: 20 kg too much on A, none on B, EGP 2,000",
+          "proof": [
+            {
+              "file": "tests/db/process/68_shared_orders.sql",
+              "check": "S19: approved 130 and 50 against 150 and 50 used: 20 and 0 too much"
+            },
+            {
+              "file": "tests/db/process/68_shared_orders.sql",
+              "check": "S19: its duty is 2,000 on import A alone, from the day of import A, and the gaps are gone"
+            }
+          ]
+        },
+        {
+          "step": "180 in proportion: 135 and 45, 15 and 5 too much, EGP 1,700, each from its own day",
+          "proof": [
+            {
+              "file": "tests/db/process/68_shared_orders.sql",
+              "check": "S19: 180 in proportion are 135 and 45: 15 and 5 too much"
+            },
+            {
+              "file": "tests/db/process/68_shared_orders.sql",
+              "check": "S19: together 1,700, each import from its own day"
+            }
+          ]
+        },
+        {
+          "step": "Other accepted figures make the share count no more",
+          "proof": [
+            {
+              "file": "tests/db/process/68_shared_orders.sql",
+              "check": "S19: with other accepted figures the share does not count any more"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "name": "A settlement in another currency, and the books",
+      "steps": [
+        {
+          "step": "USD 100 of duty for 12 months: 18 of charge, 2.52 of VAT, 120.52 together",
+          "proof": [
+            {
+              "file": "tests/db/process/69_currency_and_exceptions.sql",
+              "check": "S20: USD 100 of duty, 18 of charge, 2.52 of VAT, 120.52 together"
+            }
+          ]
+        },
+        {
+          "step": "Without a rate nothing is prepared; with the approved rate of 50 it is EGP 6,026",
+          "proof": [
+            {
+              "file": "tests/db/process/69_currency_and_exceptions.sql",
+              "check": "S20: without a rate nothing is prepared, and it says which rate is missing"
+            },
+            {
+              "file": "tests/db/process/69_currency_and_exceptions.sql",
+              "check": "S20: with the approved rate it goes on by itself: 5,000 + 900 + 126 = EGP 6,026"
+            }
+          ]
+        },
+        {
+          "step": "Tried again and delivered twice",
+          "proof": [
+            {
+              "file": "tests/db/process/69_currency_and_exceptions.sql",
+              "check": "S20: trying again without a rate changes nothing"
+            },
+            {
+              "file": "tests/db/process/69_currency_and_exceptions.sql",
+              "check": "S20: prepared once, however often it is delivered"
+            }
+          ]
+        },
+        {
+          "step": "The right total on the wrong accounts is found",
+          "proof": [
+            {
+              "file": "tests/db/process/69_currency_and_exceptions.sql",
+              "check": "S20: 6,026 in total, but the charge stands on the account of the duty"
+            },
+            {
+              "file": "tests/db/process/69_currency_and_exceptions.sql",
+              "check": "S20: the page names each account that does not fit"
+            }
+          ]
+        },
+        {
+          "step": "Reversed and booked again",
+          "proof": [
+            {
+              "file": "tests/db/process/69_currency_and_exceptions.sql",
+              "check": "S20: the reversal has the rate of what it takes back, though that rate is gone"
+            },
+            {
+              "file": "tests/db/process/69_currency_and_exceptions.sql",
+              "check": "S20: corrected in the books it fits, and every number that was named is kept"
+            }
+          ]
+        },
+        {
+          "step": "Before and after by import line",
+          "proof": [
+            {
+              "file": "tests/db/process/69_currency_and_exceptions.sql",
+              "check": "S20: before and after by import line: 10,000 become 15,000, the charge and its VAT stay out of the stock"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "name": "Papers for an authority on a rule that is not confirmed",
+      "steps": [
+        {
+          "step": "A note alone sends nothing",
+          "proof": [
+            {
+              "file": "tests/db/process/69_currency_and_exceptions.sql",
+              "check": "S21: a note does not send it"
+            },
+            {
+              "file": "tests/db/process/69_currency_and_exceptions.sql",
+              "check": "S21: written down alone it allows nothing"
+            }
+          ]
+        },
+        {
+          "step": "Another person decides, never the one who prepared the exception or the settlement",
+          "proof": [
+            {
+              "file": "tests/db/process/69_currency_and_exceptions.sql",
+              "check": "S21: nobody approves the own exception, also where a second person is switched off"
+            },
+            {
+              "file": "tests/db/process/69_currency_and_exceptions.sql",
+              "check": "S21: nor the one who prepared the settlement"
+            }
+          ]
+        },
+        {
+          "step": "An exception ends, and counts only for the records it names",
+          "proof": [
+            {
+              "file": "tests/db/process/69_currency_and_exceptions.sql",
+              "check": "S21: an exception that has ended counts no more"
+            },
+            {
+              "file": "tests/db/process/69_currency_and_exceptions.sql",
+              "check": "S21: it counts only for the records it names"
+            }
+          ]
+        },
+        {
+          "step": "Nobody moves the day of the import",
+          "proof": [
+            {
+              "file": "tests/db/process/69_currency_and_exceptions.sql",
+              "check": "S21: a manager cannot write another first day"
+            },
+            {
+              "file": "tests/db/process/69_currency_and_exceptions.sql",
+              "check": "S21: the registration of the import does not move under a settlement"
+            }
+          ]
+        },
+        {
+          "step": "Every decision is in the history; the rule is no more confirmed than before",
+          "proof": [
+            {
+              "file": "tests/db/process/69_currency_and_exceptions.sql",
+              "check": "S21: every decision is in the audit log"
+            },
+            {
+              "file": "tests/db/process/69_currency_and_exceptions.sql",
+              "check": "S21: with it the settlement is sent, the history says with which, and the rule is no more confirmed than before"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "name": "The address of MyLogistics and the way in",
+      "steps": [
+        {
+          "step": "One address: the old ones lead to the same page, their server routes stay, no other site is touched",
+          "proof": [
+            {
+              "file": "tests/unit/oldAddress.test.ts",
+              "check": "the old addresses send %s to the new one"
+            },
+            {
+              "file": "tests/unit/oldAddress.test.ts",
+              "check": "keeps %s on the old addresses"
+            },
+            {
+              "file": "tests/unit/oldAddress.test.ts",
+              "check": "leaves %s where it is"
+            }
+          ]
+        },
+        {
+          "step": "The app opens at its sign-in; the pages of the website stay",
+          "proof": [
+            {
+              "file": "tests/smoke.spec.ts",
+              "check": "sign-in page shows the sign-in form"
+            },
+            {
+              "file": "tests/smoke.spec.ts",
+              "check": "home page loads"
+            },
+            {
+              "file": "tests/screens/screens.spec.ts",
+              "check": "a button of the website leads to the sign-in, an e-mail, a section or another page"
+            }
+          ]
+        },
+        {
+          "step": "Signing in with a password, with Google and with the page of the organization",
+          "proof": [
+            {
+              "file": "tests/screens/screens.spec.ts",
+              "check": "the sign-in page: wrong password, Google, the organization, a message, and another account"
+            },
+            {
+              "file": "tests/screens/screens.spec.ts",
+              "check": "back from Google: a person of the app goes in, a new one registers, the others are told why not"
+            }
+          ]
+        },
+        {
+          "step": "Invited people, first passwords and registrations",
+          "proof": [
+            {
+              "file": "tests/unit/routeLogins.test.ts",
+              "check": "makes the invitation and the login of an internal user"
+            },
+            {
+              "file": "tests/screens/screens.spec.ts",
+              "check": "a temporary password is changed before anything else, and each refusal is told"
+            },
+            {
+              "file": "tests/screens/screens.spec.ts",
+              "check": "registration: an address that is none, no mail service, a refusal, and the link that was sent"
+            }
+          ]
+        },
+        {
+          "step": "Links for a new password",
+          "proof": [
+            {
+              "file": "tests/screens/screens.spec.ts",
+              "check": "a new password: a lost connection keeps the link, a used link says so, and the second step is asked"
+            },
+            {
+              "file": "tests/unit/signup.test.ts",
+              "check": "only links to our own addresses"
+            }
+          ]
+        },
+        {
+          "step": "The second step of the sign-in",
+          "proof": [
+            {
+              "file": "tests/screens/screens.spec.ts",
+              "check": "the second step of the sign-in: no answer is told, a wrong code is asked again, the right one goes on"
+            }
+          ]
+        },
+        {
+          "step": "A bookmark or a link in a message opens after the sign-in, never another site",
+          "proof": [
+            {
+              "file": "tests/screens/screens.spec.ts",
+              "check": "a link opened while signed out opens after the sign-in, once, and never another site"
+            },
+            {
+              "file": "tests/unit/middlewareSignedIn.test.ts",
+              "check": "after Google or a new password, /start leads to the page that was wanted, never to another site"
+            }
+          ]
+        },
+        {
+          "step": "What comes back from outside: sign-in and mailboxes",
+          "proof": [
+            {
+              "file": "tests/unit/routeSignInReturn.test.ts",
+              "check": "a known person starts, a new one registers, a linked mailbox returns to the inbox"
+            },
+            {
+              "file": "tests/screens/screens.spec.ts",
+              "check": "Google and Microsoft for mailboxes: not known is not \"not set up\", and a refused save keeps what is typed"
+            }
+          ]
+        },
+        {
+          "step": "Organizations stay apart",
+          "proof": [
+            {
+              "file": "tests/db/tenant/04_verdict.sql",
+              "check": "GAP: "
             }
           ]
         }

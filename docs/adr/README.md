@@ -28,5 +28,7 @@ supersedes it.
 | [0020](0020-approvals-that-can-be-trusted.md)  | An approval counts when the ERP sent it or a second person checked it                   | Accepted |
 | [0021](0021-shares-of-imports-are-approved.md) | Which import may have which part of an order is approved, never worked out from its use | Accepted |
 | [0022](0022-exceptions-and-exchange-rates.md)  | An unconfirmed rule needs an approved exception, and money keeps both currencies        | Accepted |
+| [0023](0023-work-roles.md)                     | Work roles open customs, quality and finance to the people who do the work              | Accepted |
+| [0024](0024-legal-sources-have-a-status.md)    | A legal source has a status and a history, and missing papers are a list of their own   | Accepted |
 
 Template: copy [`template.md`](template.md).

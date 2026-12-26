@@ -15,6 +15,7 @@
       "infra/cache/bcache.ts",
       "infra/cache/mapcache.ts",
       "lib/pwa.ts",
+      "infra/session/work.ts",
       "shared/ui/search/places.ts",
       "features/my-map/lib/closeUpOf.ts",
       "features/my-map/lib/pins.ts",

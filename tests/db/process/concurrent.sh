@@ -436,7 +436,10 @@ twice manager approver "t.money_in('G7-1', 5, '{\"reference\": \"RACE\"}')"
 q "select t.ok('two at once', 'one paper of the bank entered by two people counts once', (select count(*) = 1 from cst.export_receipt where reference = 'RACE') and $(says 'entered for this export already'), '$(err)')" >/dev/null
 q "select t.as_person('manager'); do \$\$ begin perform t.do(t.lg('L-RACE', 900)); end \$\$" >/dev/null
 twice manager approver "t.gmove('L-C', 'REPLACE', jsonb_build_object('reference', 'RACE', 'other_id', t.gid('L-RACE')))"
-q "select t.ok('two at once', 'a guarantee is replaced once', (select sum(amount) = 600 from cst.guarantee_move where guarantee_id = t.gid('L-RACE') and kind = 'USE') and $(says 'ended on'), '$(err)')" >/dev/null
+q "select t.ok('two at once', 'one change of a guarantee waits', (select count(*) = 1 from cst.guarantee_request where guarantee_id = t.gid('L-C') and status = 'PROPOSED') and $(says 'waits for a second person'), '$(err)')" >/dev/null
+q "update cst.guarantee_request set prepared_by = null where guarantee_id = t.gid('L-C') and status = 'PROPOSED'" >/dev/null
+twice manager approver "t.gstep('L-C', 'APPROVE')"
+q "select t.ok('two at once', 'a guarantee is replaced once', (select sum(amount) = 600 from cst.guarantee_move where guarantee_id = t.gid('L-RACE') and kind = 'USE') and $(says 'decided already'), '$(err)')" >/dev/null
 twice manager approver "t.level_sql('[{\"measure\": \"CLEARING_DAYS\", \"days\": 6}]')"
 q "select t.ok('two at once', 'two people save one service level: one stays', (select count(*) = 1 from ops.contract_level where contract_id = t.id('L-CONTRACT') and target_days = 6), '$(err)')" >/dev/null
 twice manager approver "t.hand_sql('warehouse', jsonb_build_object('from_user', t.id('manager')))"
@@ -486,3 +489,11 @@ q "select t.ok('two at once', 'one exception under a number', (select count(*) =
 q "update cst.rule_exception set prepared_by = null where exception_no = 'RACE'; update cst.settlement set prepared_by = null where settlement_no = 'EX-T'; select t.decision('RULE_EXCEPTION', (t.exc('RACE')).id)" >/dev/null
 twice manager approver "t.exc_step('RACE', 'APPROVE')"
 q "select t.ok('two at once', 'an exception is decided once', (t.exc('RACE')).status = 'APPROVED' and $(says 'does not fit'), '$(err)')" >/dev/null
+
+# work roles: given once, taken away once, and one choice for a role
+twice manager approver "t.give('w_stock', 'SHIPPING_COORDINATOR')"
+q "select t.ok('two at once', 'a work role is given once', (select count(*) = 1 from ops.work_role_grant where user_id = t.id('w_stock') and role_code = 'SHIPPING_COORDINATOR') and $(says 'in these days already'), '$(err)')" >/dev/null
+twice manager approver "t.take('w_stock', 'SHIPPING_COORDINATOR', 'RACE')"
+q "select t.ok('two at once', 'a work role is taken away once', (select ended_why = 'RACE' from ops.work_role_grant where id = t.grant_of('w_stock', 'SHIPPING_COORDINATOR')) and $(says 'ended already'), '$(err)')" >/dev/null
+twice manager approver "t.right_sql('WAREHOUSE_MANAGER', 'COST', 'SEE')"
+q "select t.ok('two at once', 'two people choose for one role: one choice stays', (select count(*) = 1 from ops.work_right where role_code = 'WAREHOUSE_MANAGER' and area = 'COST' and tenant_id = t.id('NILE')) and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null

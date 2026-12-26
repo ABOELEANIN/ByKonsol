@@ -169,7 +169,12 @@ async function open(tab?: string, home: Partial<Home> | typeof NO = {}, given: R
   })
   client.db = server.db
   page = await partOf(ClaimsClient, {})
-  if (tab) await page.press(tab)
+  if (tab) await show(tab)
+}
+/** Opens a tab; some are fetched only then */
+async function show(tab: string) {
+  await page.press(tab)
+  await act(() => vi.dynamicImportSettled())
 }
 
 describe('guarantees and claims', () => {
@@ -202,13 +207,13 @@ describe('guarantees and claims', () => {
       { 'rpc.fn_rcv_lines': [] },
     )
     expect(page.text()).toContain('No guarantees, claims or suspended duty yet.')
-    await page.press('GUARANTEES')
+    await show('GUARANTEES')
     expect(page.text()).toContain('No guarantees yet.')
     await page.press('CLAIMS')
     expect(page.text()).toContain('Switch on Drawback or Export support in Settings')
     await page.press('PAID DUTY')
     expect(page.text()).toContain('No import declaration is lodged yet.')
-    await page.press('LEGAL SOURCES')
+    await show('LEGAL SOURCES')
     expect(page.text()).toContain('No legal sources yet.')
     expect(page.button('+ NEW SOURCE')).toBeUndefined()
   })
@@ -245,6 +250,20 @@ describe('guarantees and claims', () => {
     await fill('GUARANTEE NUMBER', 'LG-2')
     await page.press('SAVE')
     expect(sent('fn_rcv_guarantee_save')).toMatchObject({ id: '', guarantee_no: 'LG-2', currency: 'EGP' })
+  })
+
+  it('shows a change that waits for a second person; only the one who prepared it takes it back', async () => {
+    const waits = { id: 'w1', kind: 'RELEASE', amount: 50, mine: true, by: 'Sara' }
+    await open('GUARANTEES', { guarantees: [{ ...GUARANTEE, waits }] })
+    expect(page.text()).toContain('Waits for a second person')
+    expect(page.text()).toContain('50.00 · Sara')
+    expect(page.button('USE OR RELEASE')).toBeUndefined()
+    await page.press('TAKE BACK')
+    expect(sent('fn_rcv_guarantee_step')).toEqual({ id: 'w1', action: 'TAKE_BACK' })
+    await page.leave()
+    await open('GUARANTEES', { guarantees: [{ ...GUARANTEE, waits: { ...waits, amount: null, mine: false } }] })
+    expect(page.button('TAKE BACK')).toBeUndefined()
+    expect(page.at.querySelector('a[href="/approvals"]')).not.toBeNull()
   })
 
   it('a use names its declaration; an extension asks for the new last day instead', async () => {
@@ -530,6 +549,52 @@ describe('guarantees and claims', () => {
     await fill('LAW', 'Law Y')
     await page.press('SAVE')
     expect(sent('fn_reg_source_save')).toMatchObject({ module: 'CST', regulation: 'Law Y', verified: false })
+  })
+
+  it('a source shows its status, for whom it counts, who signed and what it said before', async () => {
+    const signed = {
+      approved_name: 'Test Lawyer',
+      approved_as: 'Lawyer',
+      approval_ref: 'S-1',
+      approved_on: '2026-12-01',
+    }
+    const full = {
+      ...{ ...HOME.sources[0], ...signed, verified_on: '2026-11-30', status: 'APPROVED' },
+      ...{ rate: '1.5 % a month', date_convention: 'A started month is a full month' },
+      versions: [{ id: 1, day: '2026-11-30', why: 'Read in the Gazette', was: { rate: '1 %', effective_to: null } }],
+    }
+    await open('LEGAL SOURCES', { sources: [full, { ...HOME.sources[0], id: 's9' }], is_admin: true } as never)
+    expect(page.text()).toContain('Professionally approved')
+    expect(page.text()).toContain('Unverified')
+    expect(page.text()).toContain('1.5 % a month · A started month is a full month')
+    expect(page.text()).toContain('Test Lawyer, Lawyer · S-1')
+    expect(page.text()).toContain('2026-11-30 · Read in the Gazette · 1 %')
+    await page.press('EDIT')
+    await fill('FORMULA', 'duty x rate')
+    await fill('WHY IT CHANGES', 'Better words')
+    await page.press('SAVE')
+    expect(sent('fn_reg_source_save')).toMatchObject({ formula: 'duty x rate', why: 'Better words', verified: true })
+    expect(sent('fn_reg_source_save')).not.toHaveProperty('versions')
+  })
+
+  it('missing evidence is a list of its own: asked, received, and with which paper', async () => {
+    const gap = {
+      ...{ id: 'e1', module: 'EDF', what: 'Rates', authority: 'Fund', effect: 'The list is empty', priority: 1 },
+      ...{ status: 'RECEIVED', asked_on: '2026-12-01', received_on: '2026-12-20', reference: 'F-3' },
+      ...{ source_id: null, note: null },
+    }
+    await open('LEGAL SOURCES', { gaps: [gap], is_admin: true } as never)
+    expect(page.text()).toContain('2026-12-20 · F-3')
+    await page.press('+ NEW LINE')
+    await fill('WHAT IS MISSING', 'A form')
+    await fill('AUTHORITY', 'Customs')
+    await fill('PRIORITY', '1')
+    await page.press('SAVE')
+    expect(sent('fn_evidence_gap_save')).toMatchObject({ what: 'A form', authority: 'Customs', priority: 1 })
+    await page.leave()
+    await open('LEGAL SOURCES', { is_admin: false } as never)
+    expect(page.text()).toContain('No evidence is missing.')
+    expect(page.button('+ NEW LINE')).toBeUndefined()
   })
 
   it('which regimes go together: an answer is saved with its reason and source', async () => {

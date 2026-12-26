@@ -48,6 +48,8 @@ export type Guarantee = {
   note: string | null
   used: number
   moves: Move[]
+  /** A release, reversal, return or replacement that a second person has to approve */
+  waits?: { id: string; kind: string; amount: number | null; mine: boolean; by: string | null } | null
 }
 export type ClaimLine = {
   declaration_line_id: string
@@ -120,6 +122,23 @@ export type Money = {
   refused: number
 }
 export type Deadline = { kind: string; what: string; due: string; days_left: number; told_on: string | null }
+type SourceStatus =
+  ('UNVERIFIED' | 'LOCATED' | 'UNDER_REVIEW' | 'VERIFIED') | ('APPROVED' | 'SUPERSEDED' | 'EXPIRED' | 'DISPUTED')
+/** What an authority still has to say (cst.evidence_gap) */
+export type Gap = {
+  id: string
+  module: string
+  what: string
+  authority: string
+  effect: string | null
+  priority: number
+  status: string
+  asked_on: string | null
+  received_on: string | null
+  reference: string | null
+  source_id: string | null
+  note: string | null
+}
 export type Source = {
   id: string
   module: string
@@ -135,6 +154,25 @@ export type Source = {
   verified_on: string | null
   review_on: string | null
   note: string | null
+  official_title?: string | null
+  source_document?: string | null
+  published_on?: string | null
+  organization_type?: string | null
+  regime?: string | null
+  product_category?: string | null
+  basis?: string | null
+  formula?: string | null
+  rate?: string | null
+  exceptions?: string | null
+  date_convention?: string | null
+  stated?: string | null
+  approved_on?: string | null
+  approved_name?: string | null
+  approved_as?: string | null
+  approval_ref?: string | null
+  /** Worked out by the database from the facts above */
+  status?: SourceStatus
+  versions?: { id: number; day: string; why: string | null; was: Record<string, unknown> }[]
 }
 export type Home = {
   on: { CST: boolean; DRW: boolean; EDF: boolean; FNL: boolean }
@@ -150,6 +188,7 @@ export type Home = {
   money: Money[]
   programmes: Programme[]
   sources: Source[]
+  gaps?: Gap[]
 }
 /** An import line with paid duty: what is proven and what other claims already ask for */
 export type DutyLine = {
@@ -335,6 +374,29 @@ export const EVIDENCE: Opt[] = [
   { value: 'OFFICIAL', label: 'Page of the authority' },
   { value: 'SECONDARY', label: 'Translation or summary' },
   { value: 'NONE', label: 'No source found' },
+]
+export const STATUS: Record<SourceStatus, string> = {
+  UNVERIFIED: 'Unverified',
+  LOCATED: 'Source located',
+  UNDER_REVIEW: 'Under review',
+  VERIFIED: 'Verified against official source',
+  APPROVED: 'Professionally approved',
+  SUPERSEDED: 'Superseded',
+  EXPIRED: 'Expired',
+  DISPUTED: 'Disputed',
+}
+/** What a person can say about a source beside its confirmation */
+export const STATED: Opt[] = [
+  { value: '', label: 'Nothing special' },
+  { value: 'UNDER_REVIEW', label: 'Under review' },
+  { value: 'SUPERSEDED', label: 'Superseded' },
+  { value: 'DISPUTED', label: 'Disputed' },
+]
+export const GAP_STATUS: Opt[] = [
+  { value: 'OPEN', label: 'Not asked yet' },
+  { value: 'ASKED', label: 'Asked' },
+  { value: 'RECEIVED', label: 'Paper received' },
+  { value: 'CLOSED', label: 'Closed' },
 ]
 export const labelIn = (list: Opt[], value: string) => list.find(x => x.value === value)?.label || value
 

@@ -42,3 +42,5 @@ courier of a shipment | 95 | ^public\.fn_shipment_courier(_save)?$
 approvals of orders and the lines on shipments | 95 | ^(public\.fn_(order_(check|source_save|sources|queue|versions|differences)|orders_receive|shipment_from_orders|shipment_goods|line_step_save)|ops\.fn_(order_(control_from|terms|last|trust|revise|saved|state|text|party|write|take|lines|holds)|block_said|line_steps|sales_lines|shipment_left|hold_said|shipment_go|line_put|signal_goods|sales_progress)|cst\.fn_declaration_order)$
 exceptions for unconfirmed rules | 95 | ^(public\.fn_exc_\w+|cst\.(fn_(unconfirmed|exception_of|may_go_out|source_covers)|trg_settlement_start))$
 exchange rates of the books | 95 | ^(public\.fn_fx_rate_\w+|cst\.fn_(rate_on|in_books|account|books_check|fx_differences))$
+work roles | 95 | ^(public\.fn_(my_work|work_roles|work_role_give|work_role_end|work_right_save|paper_open|rcv_guarantee_step)|ops\.fn_(work_level|may|need_work|step_level|kind_area|role_approvers|roles_tenant|decide_right)|cst\.fn_(work_tenant|paper_area))$
+legal evidence | 95 | ^(public\.fn_evidence_gap_save|cst\.(fn_source_status|trg_reg_source_version))$

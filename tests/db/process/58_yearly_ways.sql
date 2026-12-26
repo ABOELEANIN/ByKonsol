@@ -99,7 +99,7 @@ select t.refused('V7.0', 'scenario 3: a closed settlement takes no more money', 
 select t.ok('V7.0', 'scenario 3: 80 % of import A left with the exports, 1,600 are paid, 6,400 stay suspended', t.on('ZY-A', 'discharged') = 32000 and t.on('ZY-A', 'paid') = 1600 and t.on('ZY-A', 'suspended') = 6400 and t.on('ZY-B', 'discharged') = 27000 and t.on('ZY-B', 'paid') = 450 and t.on('ZY-B', 'suspended') = 2550, concat_ws(' ', t.o('ZY-A'), t.o('ZY-B')));
 
 -- the guarantee keeps only what is still suspended
-do $$ begin perform t.do(t.gmove('ZG-1', 'RELEASE', jsonb_build_object('amount', t.on(i, 'assessed') - t.on(i, 'suspended'), 'component', 'DUTY', 'reference', 'ZGR', 'declaration_id', t.decl(i)))) from unnest('{ZY-A,ZY-B}'::text[]) i;
+do $$ declare i text; begin foreach i in array '{ZY-A,ZY-B}'::text[] loop perform t.do(t.gmove('ZG-1', 'RELEASE', jsonb_build_object('amount', t.on(i, 'assessed') - t.on(i, 'suspended'), 'component', 'DUTY', 'reference', 'ZGR', 'declaration_id', t.decl(i)))); perform t.given('ZG-1'); end loop;
   perform t.do(t.ystep('2019', 'GUARANTEE_ADJUSTED', 'ZGR')); end $$;
 select t.ok('V7.0', 'scenario 3: 8,950 of the guarantee stay in use, as much as is suspended', t.lg_now('ZG-1', 'used') = 8950 and t.on('ZY-A', 'suspended') + t.on('ZY-B', 'suspended') = 8950, t.gua('ZG-1')::text);
 select t.refused('V7.0', 'scenario 3: more than was used is not given back', t.gmove('ZG-1', 'RELEASE', jsonb_build_object('amount', 6401, 'component', 'DUTY', 'reference', 'ZGX', 'declaration_id', t.decl('ZY-A'))), 'Only 6400');

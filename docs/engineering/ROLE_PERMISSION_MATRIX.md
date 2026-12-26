@@ -182,6 +182,7 @@ Empty: nobody.
 | cst.declaration_original                     | SLDIU   |      |        |        |
 | cst.declaration_place_change                 | SLDIU   |      |        |        |
 | cst.declaration_tax                          | SLDIU   | SLDI | SLDI   | SLDI   |
+| cst.evidence_gap                             | SLX     |      |        |        |
 | cst.export_receipt                           | SL      |      |        |        |
 | cst.exposure                                 | SL      |      |        |        |
 | cst.exposure_answer                          | SL      |      |        |        |
@@ -193,6 +194,7 @@ Empty: nobody.
 | cst.fx_rate                                  | SL      |      |        |        |
 | cst.guarantee                                | SL      |      |        |        |
 | cst.guarantee_move                           | SL      |      |        |        |
+| cst.guarantee_request                        | SL      |      |        |        |
 | cst.ida_capacity                             | SL      |      |        |        |
 | cst.ida_content                              | SL      |      |        |        |
 | cst.ida_content_line                         | SL      |      |        |        |
@@ -235,6 +237,7 @@ Empty: nobody.
 | cst.quality_rejection                        | SL      |      |        |        |
 | cst.refused_goods_rule                       | SLDIXOU |      |        |        |
 | cst.reg_source                               | SLX     |      |        |        |
+| cst.reg_source_version                       | SLX     |      |        |        |
 | cst.regime_move                              | SL      |      |        |        |
 | cst.regime_pair                              | SLX     |      |        |        |
 | cst.rejection_settlement                     | SL      |      |        |        |
@@ -383,6 +386,9 @@ Empty: nobody.
 | ops.shipment_reference                       | SLDIU   | SLDI | SLDI   | SL     |
 | ops.tariff_line                              | SLDI    | SL   | SL     | SL     |
 | ops.tariff_step                              | SLDI    | SL   | SL     | SL     |
+| ops.work_right                               | SL      |      |        |        |
+| ops.work_role                                | SLX     |      |        |        |
+| ops.work_role_grant                          | SL      |      |        |        |
 | order_import_profiles                        | SLDIU   | SL   | SL     | SL     |
 | order_links                                  | SLDIU   |      |        |        |
 | org_units                                    | SLDIU   | S    | S      | S      |
@@ -452,7 +458,7 @@ Empty: nobody.
 
 ## Database functions that change records
 
-60 functions changed a record of the organization for these people.
+61 functions changed a record of the organization for these people.
 
 | Function                                                               | For    |
 | ---------------------------------------------------------------------- | ------ |
@@ -514,5 +520,6 @@ Empty: nobody.
 | fn_upgrade_decide(uuid,boolean,text)                                   | S      |
 | fn_upgrade_request(text)                                               | X      |
 | fn_wecom_contact_save(uuid,text,uuid)                                  | SL     |
+| fn_work_role_end(uuid,text)                                            | L      |
 | fn_zone_rule_end(uuid,date)                                            | S      |
 | goods_services.ensure_item_types(text)                                 | SL     |

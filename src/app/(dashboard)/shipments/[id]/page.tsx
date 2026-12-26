@@ -42,19 +42,24 @@ import {
 } from '@/features/shipments/pages'
 import { getMe } from '@/infra/session/me'
 import type { SystemTool } from '@/lib/tools'
+import { levelOf } from '@/infra/session/work'
 import { found, needed, recordOf, rowsOf } from '@/shared/lib/answers'
 
 /** With somebody else on it, or here with the one who may add others. */
 const isShared = (s: Shared, isManager: boolean) => s.parties.length > 1 || (s.owner_id === s.my_company && isManager)
 
-const manages = (me: Awaited<ReturnType<typeof getMe>>) =>
-  !!me && (me.portal_role === 'logistics_manager' || !!me.isPlatformAdmin)
+type Person = Awaited<ReturnType<typeof getMe>>
+const manages = (me: Person) => !!me && (me.portal_role === 'logistics_manager' || !!me.isPlatformAdmin)
 
-const isAdmin = (me: Awaited<ReturnType<typeof getMe>>) => !!me?.isPlatformAdmin
+/** A work role that only sees the file has no button to close it */
+const closes = (me: Person) => manages(me) || levelOf(me?.work, 'SHIPMENTS') > 1
+const isAdmin = (me: Person) => !!me?.isPlatformAdmin
 
-/** What keeps the file open: for managers only; without an answer the page has no such card */
-const fileFor = async (supabase: Awaited<ReturnType<typeof createClient>>, id: string, isManager: boolean) =>
-  isManager ? recordOf<ShipmentFile>((await shipmentFile(supabase, id)).data) : null
+/** What keeps the file open: for managers and people whose work role opens it; without an answer the page has no such card */
+const fileFor = async (supabase: Awaited<ReturnType<typeof createClient>>, id: string, me: Person) =>
+  manages(me) || levelOf(me?.work, 'SHIPMENTS') > 0
+    ? recordOf<ShipmentFile>((await shipmentFile(supabase, id)).data)
+    : null
 
 export default async function ShipmentDetailPage(props: { params: Promise<{ id: string }> }) {
   const { id } = await props.params
@@ -94,7 +99,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
     shipmentPortDays(supabase, id),
     contractChoices(supabase),
     shipmentPapers(supabase, id),
-    fileFor(supabase, id, isManager),
+    fileFor(supabase, id, me),
     shipmentOrders(supabase, id),
     shipmentGoods(supabase, id),
     shipmentCourier(supabase, id),
@@ -118,7 +123,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
       <CourierCard shipmentId={id} courier={recordOf<CourierOf>(courier)} live={isAdmin(me)} />
       <PortDaysCard shipmentId={id} days={days as PortDays | null} contracts={rowsOf<ContractChoice>(contracts)} />
       <PapersCard papers={needed(paperList) as Papers | null} />
-      <FileCard shipmentId={id} file={file} />
+      <FileCard shipmentId={id} file={file} mayClose={closes(me)} />
       {detail?.tenant_id && <ShipmentEmails shipmentId={id} />}
       <PhaseList
         steps={steps}

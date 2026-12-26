@@ -2,6 +2,7 @@ import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { isAuthRetryableFetchError } from '@supabase/supabase-js'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { WANTED, wantedCookie, wantedPage } from '@/infra/session/wantedPage'
 import { DEMO_OFF, demoMayNot, isDemoVisitor } from '@/infra/session/demo'
 
 /** Pages a signed-out visitor may open, besides /login */
@@ -11,6 +12,26 @@ const PUBLIC_PAGES = new Set(['/', '/auth/callback', '/signup', '/forgot', '/res
 const goesOn = (request: NextRequest, path: string) =>
   path.startsWith('/api/') &&
   (!demoMayNot(request.method, path) || !request.cookies.getAll().some(c => c.name.startsWith('sb-')))
+
+/** To the sign-in page; the page that the visitor wanted waits until then. Pages that the app fetches by itself do not count. */
+function toSignIn(request: NextRequest, csp: string) {
+  const url = request.nextUrl.clone()
+  const wanted = request.headers.has('rsc') ? null : wantedCookie(url.pathname + url.search, url.protocol === 'https:')
+  url.pathname = '/login'
+  const redirect = NextResponse.redirect(url)
+  redirect.headers.set('content-security-policy', csp)
+  if (wanted) redirect.cookies.set(wanted)
+  return redirect
+}
+
+/** Every way of signing in ends at /start: from there to the page that was wanted before, with a sign-in that was renewed here */
+function toWanted(request: NextRequest, path: string, answer: NextResponse) {
+  const wanted = path === '/start' ? wantedPage(request.cookies.get(WANTED)?.value) : ''
+  if (!wanted) return answer
+  const redirect = NextResponse.redirect(new URL(wanted, request.nextUrl.origin))
+  answer.cookies.getAll().forEach(c => redirect.cookies.set(c))
+  return redirect
+}
 
 export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname
@@ -65,17 +86,13 @@ export async function middleware(request: NextRequest) {
   const isPublicPage = path.startsWith('/login') || PUBLIC_PAGES.has(path)
 
   if (!signedIn && !isPublicPage) {
-    const url = request.nextUrl.clone()
-    url.pathname = '/login'
-    const redirect = NextResponse.redirect(url)
-    redirect.headers.set('content-security-policy', csp)
-    return redirect
+    return toSignIn(request, csp)
   }
 
   // A signed-in visitor still sees /login: the page offers "Continue as …" or "Sign in as someone else".
 
   supabaseResponse.headers.set('content-security-policy', csp)
-  return supabaseResponse
+  return toWanted(request, path, supabaseResponse)
 }
 
 export const config = {

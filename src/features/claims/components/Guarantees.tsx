@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { useState } from 'react'
 import CurrencySelect from '@/shared/ui/CurrencySelect'
 import { downloadCsv } from '@/shared/lib/download'
@@ -89,6 +90,27 @@ const Covers = ({ covers, set }: { covers: string; set: (covers: string) => void
   </Field>
 )
 
+/** A change that counts only when another person approved it */
+function Waits({ g, m }: { g: Guarantee; m: Claims }) {
+  if (!g.waits) return null
+  const { id, kind, amount, mine, by } = g.waits
+  return (
+    <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', fontSize: 12, marginTop: 4 }}>
+      <Badge color={C.orange}>Waits for a second person</Badge> <Word>{labelIn(MOVE_NAMES, kind)}</Word>
+      <Value>{[amount === null ? '' : money(amount), by].filter(Boolean).join(' · ')}</Value>
+      {mine ? (
+        <Btn small variant="ghost" color={C.red} disabled={m.busy} onClick={() => void m.takeBack(id)}>
+          TAKE BACK
+        </Btn>
+      ) : (
+        <Link href="/approvals" style={{ color: C.blue }}>
+          APPROVALS
+        </Link>
+      )}
+    </div>
+  )
+}
+
 function Row({ g, m }: { g: Guarantee; m: Claims }) {
   const [open, setOpen] = useState(false)
   return (
@@ -105,6 +127,7 @@ function Row({ g, m }: { g: Guarantee; m: Claims }) {
               </>
             )}
           </div>
+          <Waits g={g} m={m} />
         </Td>
         <Td style={num}>
           <Value>
@@ -122,7 +145,7 @@ function Row({ g, m }: { g: Guarantee; m: Claims }) {
         </Td>
         <Td>
           <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
-            {!g.ended_on && (
+            {!g.ended_on && !g.waits && (
               <>
                 <Btn small onClick={() => m.move.open(g)}>
                   USE OR RELEASE
@@ -156,7 +179,7 @@ function Row({ g, m }: { g: Guarantee; m: Claims }) {
   )
 }
 
-export function Guarantees({ m, list }: { m: Claims; list: Guarantee[] }) {
+function Guarantees({ m, list }: { m: Claims; list: Guarantee[] }) {
   return (
     <Card
       title="GUARANTEES"
@@ -187,7 +210,7 @@ export function Guarantees({ m, list }: { m: Claims; list: Guarantee[] }) {
   )
 }
 
-export function GuaranteeWindow({ m }: { m: Claims }) {
+function GuaranteeWindow({ m }: { m: Claims }) {
   const { row: g, change, close } = m.guarantee
   if (!g) return null
   const set = (part: Partial<GuaranteeForm>) => change(x => ({ ...x, ...part }))
@@ -354,5 +377,13 @@ function MoveForm({ m, g }: { m: Claims; g: Guarantee }) {
     </FormWindow>
   )
 }
-export const MoveWindow = ({ m }: { m: Claims }) =>
-  m.move.row ? <MoveForm key={m.move.row.id} m={m} g={m.move.row} /> : null
+const MoveWindow = ({ m }: { m: Claims }) => (m.move.row ? <MoveForm key={m.move.row.id} m={m} g={m.move.row} /> : null)
+
+/** The tab with its windows */
+export const GuaranteesTab = ({ m, list }: { m: Claims; list: Guarantee[] }) => (
+  <>
+    <Guarantees m={m} list={list} />
+    <GuaranteeWindow m={m} />
+    <MoveWindow m={m} />
+  </>
+)

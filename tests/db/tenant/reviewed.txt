@@ -25,6 +25,7 @@ read | map_sim_carriers | account | sample carriers of the map simulator
 read | nav_menu_nodes | account | the menu
 read | ops.field_alias | account | names of shipment fields
 read | ops.field_dictionary | account | names of shipment fields
+read | ops.work_role | member | the kinds of work roles, the same list for every organization
 read | permissions | account | the list of permissions
 read | portal_roles | account | the list of roles
 read | role_permissions | account | which role has which permission
@@ -68,6 +69,8 @@ read old company | fn_my_profile() | account | the person's own profile
 
 # Legal sources of customs rules: the same for every organization, written by portal admins only
 read | cst.reg_source | member | public laws and what they say, for the managers of every organization
+read | cst.evidence_gap | member | official papers about the law that are still missing, the same list for the managers of every organization
+read | cst.reg_source_version | member | earlier versions of the public laws and what they say, for the managers of every organization
 read | fn_rcv_home() | member | the guarantees and claims of the own organization, and the legal sources that are the same for all
 read | cst.support_programme | member | export support programmes of the authorities, for the managers of every organization
 read | cst.support_rate | member | the published rates of those programmes, for the managers of every organization
@@ -80,3 +83,4 @@ read | cst.qiz_rule | member | which share of content a public agreement asks fo
 read | cst.loss_kind | member | the kinds of loss, the same list for the managers of every organization
 read | fn_ica_home() | member | the figures and orders of the own organization, and the kinds of loss that are the same for all
 read | fn_qiz_home() | member | the factories and periods of the own organization, and the rules that are the same for all
+read | fn_work_roles() | member | the kinds of work roles with their standard rights; people and grants are of the own organization only

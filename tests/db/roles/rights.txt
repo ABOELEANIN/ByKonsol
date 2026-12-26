@@ -423,6 +423,7 @@ read | cst.declaration_line_invoice | SLDIU
 read | cst.declaration_original | SLDIU
 read | cst.declaration_place_change | SLDIU
 read | cst.declaration_tax | SLDIU
+read | cst.evidence_gap | SLX
 read | cst.export_receipt | SL
 read | cst.exposure | SL
 read | cst.exposure_answer | SL
@@ -434,6 +435,7 @@ read | cst.fiscal_year | SL
 read | cst.fx_rate | SL
 read | cst.guarantee | SL
 read | cst.guarantee_move | SL
+read | cst.guarantee_request | SL
 read | cst.ida_capacity | SL
 read | cst.ida_content | SL
 read | cst.ida_content_line | SL
@@ -476,6 +478,7 @@ read | cst.qiz_rule | SLX
 read | cst.quality_rejection | SL
 read | cst.refused_goods_rule | SLDIXOU
 read | cst.reg_source | SLX
+read | cst.reg_source_version | SLX
 read | cst.regime_move | SL
 read | cst.regime_pair | SLX
 read | cst.rejection_settlement | SL
@@ -624,6 +627,9 @@ read | ops.shipment_order | SLDIU
 read | ops.shipment_reference | SLDIU
 read | ops.tariff_line | SLDI
 read | ops.tariff_step | SLDI
+read | ops.work_right | SL
+read | ops.work_role | SLX
+read | ops.work_role_grant | SL
 read | order_import_profiles | SLDIU
 read | order_links | SLDIU
 read | org_units | SLDIU
@@ -748,5 +754,6 @@ run | fn_unassign_step(uuid) | S
 run | fn_upgrade_decide(uuid,boolean,text) | S
 run | fn_upgrade_request(text) | X
 run | fn_wecom_contact_save(uuid,text,uuid) | SL
+run | fn_work_role_end(uuid,text) | L
 run | fn_zone_rule_end(uuid,date) | S
 run | goods_services.ensure_item_types(text) | SL

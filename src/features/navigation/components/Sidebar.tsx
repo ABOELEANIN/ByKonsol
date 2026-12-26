@@ -2,6 +2,7 @@
 import type { CSSProperties } from 'react'
 
 import { useT } from '@/infra/i18n/client'
+import type { Work } from '@/infra/session/work'
 import { useSideMenu } from '../hooks/useSideMenu'
 import { ModuleBadge } from './SidebarParts'
 import { Brand } from './side/Brand'
@@ -17,6 +18,7 @@ interface SidebarMe {
   portal_role: Role | null
   isPlatformAdmin: boolean
   canBuildProcesses: boolean
+  work?: Work
 }
 
 const WIDE = 293
@@ -56,7 +58,7 @@ const asideStyle = (open: boolean, floats: boolean): CSSProperties => ({
 export default function Sidebar({ me }: { me: SidebarMe }) {
   const t = useT()
   const role: Role = me.portal_role || 'stakeholder_user'
-  const m = useSideMenu(role, me.canBuildProcesses)
+  const m = useSideMenu(role, me.canBuildProcesses, me.work)
   const { pinned, hover, setHover, menu, mobile, open } = m
   const floats = !pinned && hover
   const shown = menu ? ' is-open' : ''

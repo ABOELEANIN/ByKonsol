@@ -55,18 +55,19 @@ const person = (name, demo = false) => ({
   app_metadata: { provider: 'email', ...(demo && { demo }) },
   user_metadata: {},
   created_at: '2026-01-01T00:00:00Z',
-  // two-step sign-in is done, as managers need it; a demo account cannot have it
-  factors: demo
-    ? []
-    : [
-        {
-          id: uuid(`${name}-factor`),
-          factor_type: 'totp',
-          status: 'verified',
-          created_at: '2026-01-01T00:00:00Z',
-          updated_at: '2026-01-01T00:00:00Z',
-        },
-      ],
+  // two-step sign-in is done, as managers need it; a demo account cannot have it, a name starting with single_ has none yet
+  factors:
+    demo || name.startsWith('single_')
+      ? []
+      : [
+          {
+            id: uuid(`${name}-factor`),
+            factor_type: 'totp',
+            status: 'verified',
+            created_at: '2026-01-01T00:00:00Z',
+            updated_at: '2026-01-01T00:00:00Z',
+          },
+        ],
 })
 const signed = claims => {
   const body = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64(claims)}`

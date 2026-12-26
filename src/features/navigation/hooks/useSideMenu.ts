@@ -11,6 +11,7 @@ import {
 import { useCustomsOn } from '@/features/customs/settings'
 import { buildTree, useNavLayout } from '../components/NavLayout'
 import { GROUPS, type Role } from '../components/sidebarNav'
+import type { Work } from '@/infra/session/work'
 import { openPage, visibleMenu } from '../lib/visibleMenu'
 
 const PINNED = 'byk-sidebar-pinned'
@@ -89,7 +90,7 @@ function usePhoneMenu(path: string) {
 }
 
 /** The side menu of this person: what is in it, and whether it is pinned, open or slid in. */
-export function useSideMenu(role: Role, canBuildProcesses: boolean) {
+export function useSideMenu(role: Role, canBuildProcesses: boolean, work?: Work) {
   const path = usePathname()
   const customsOn = useCustomsOn()
   const features = useFeatures()
@@ -99,6 +100,7 @@ export function useSideMenu(role: Role, canBuildProcesses: boolean) {
   const { pages, top, groups } = visibleMenu({
     role,
     canBuildProcesses,
+    work,
     customsOn,
     allows: href => featureAllows(href, features) && moduleAllows(href, modulesOff),
   })

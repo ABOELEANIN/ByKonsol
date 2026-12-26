@@ -4199,6 +4199,12 @@ export type Database = {
           trend: number[] | null
         }[]
       }
+      fn_evidence_gap_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
       fn_exc_home: {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
@@ -5692,6 +5698,10 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_my_work: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
       fn_nav_menu_get: {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
@@ -6328,6 +6338,12 @@ export type Database = {
           p: JsonInput | null
         }
         Returns: string
+      }
+      fn_rcv_guarantee_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
       }
       fn_rcv_home: {
         Args: Record<PropertyKey, never>
@@ -7401,6 +7417,31 @@ export type Database = {
         Returns: JsonResult
       }
       fn_whatsapp_status: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_work_right_save: {
+        Args: {
+          p_role: string | null
+          p_area: string | null
+          p_level: string | null
+        }
+        Returns: undefined
+      }
+      fn_work_role_end: {
+        Args: {
+          p_id: string | null
+          p_why: string | null
+        }
+        Returns: undefined
+      }
+      fn_work_role_give: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_work_roles: {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
       }

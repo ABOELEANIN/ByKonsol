@@ -42,6 +42,10 @@ create function t.allow(record uuid) returns void language plpgsql security defi
 end $$;
 create function t.gid(no text) returns uuid language sql stable security definer as $$ select id from cst.guarantee where guarantee_no = no $$;
 create function t.gmove(no text, kind text, more jsonb) returns text language sql stable as $$ select t.rcv('guarantee_move', jsonb_build_object('guarantee_id', t.gid(no), 'kind', kind) || more) $$;
+-- the second person decides about a release, a reversal, a return or a replacement
+create function t.gwait(no text) returns cst.guarantee_request language sql stable security definer as $$ select r from cst.guarantee_request r where r.guarantee_id = t.gid(no) order by r.created_at desc, r.status = 'PROPOSED' desc limit 1 $$;
+create function t.gstep(no text, action text, note text default null) returns text language sql stable as $$ select format('select public.fn_rcv_guarantee_step(%L)', jsonb_build_object('id', (t.gwait(no)).id, 'action', action, 'note', note)) $$;
+create function t.given(no text) returns void language plpgsql as $$ begin perform t.as_person('approver'); perform t.do(t.gstep(no, 'APPROVE')); perform t.as_person('manager'); end $$;
 create function t.gmove_id(no text, k text) returns bigint language sql stable security definer as $$ select max(id) from cst.guarantee_move where guarantee_id = t.gid(no) and kind = k $$;
 create function t.drw(no text, icd text, amount numeric, more jsonb default '{}') returns text language sql stable as $$
   select t.rcv('claim', jsonb_build_object('module', 'DRW', 'claim_no', no, 'lines', jsonb_build_array(jsonb_build_object('declaration_line_id', t.dline(icd), 'amount', amount))) || more) $$;
@@ -198,8 +202,22 @@ select t.refused('guarantees', 'customs gives it back, not the export', t.gmove(
 select t.refused('guarantees', 'not more than is in use for the declaration', t.gmove('G-1', 'RELEASE', jsonb_build_object('amount', 701, 'reference', 'C-1', 'declaration_id', t.decl('T-1'))), 'Only 700.00 is in use');
 select t.refused('guarantees', 'the amount stays above what is in use', t.rcv('guarantee', jsonb_build_object('id', t.gid('G-1'), 'guarantee_no', 'G-1', 'kind', 'BANK', 'currency', 'EGP', 'amount', 600, 'issued_on', current_date - 30, 'expires_on', current_date + 20)), 'below the 700.00');
 do $$ begin perform t.do(t.gmove('G-1', 'RELEASE', jsonb_build_object('amount', 200, 'reference', 'C-1', 'declaration_id', t.decl('T-1')))); end $$;
+select t.ok('guarantees', 'a release waits for a second person, and until then everything stays in use', (t.gua('G-1') ->> 'used')::numeric = 700 and (t.gua('G-1') #>> '{waits,amount}')::numeric = 200 and (t.gua('G-1') #>> '{waits,mine}')::boolean, t.gua('G-1') ->> 'waits');
+select t.refused('again', 'a second change while one waits', t.gmove('G-1', 'RELEASE', jsonb_build_object('amount', 1, 'reference', 'C-2', 'declaration_id', t.decl('T-1'))), 'waits for a second person');
+select t.refused('guarantees', 'who prepared a release does not approve it', t.gstep('G-1', 'APPROVE'), 'Another person');
+select t.as_person('purchaser');
+select t.refused('no right', 'an internal user decides about a guarantee', t.gstep('G-1', 'APPROVE'), 'Only a manager');
+select t.as_person('approver');
+select t.refused('wrong input', 'a release refused without a reason', t.gstep('G-1', 'REFUSE'), 'Enter the reason');
+select t.refused('guarantees', 'only the person who prepared it takes it back', t.gstep('G-1', 'TAKE_BACK'), 'Only the person who prepared');
+reset role;
+select t.breaks('decide about a guarantee', 'approver', t.gstep('G-1', 'APPROVE'), 'cst.guarantee_move', '{cst.guarantee_request,cst.guarantee_move}');
+set role authenticated;
+select t.refused('again', 'decide about a guarantee twice', t.gstep('G-1', 'APPROVE'), 'decided already');
+select t.as_person('manager');
+select t.ok('guarantees', 'approved by another person it counts', (t.gua('G-1') ->> 'used')::numeric = 500 and t.gua('G-1') ->> 'waits' is null);
 select t.refused('guarantees', 'a use is not reversed below its release', t.gmove('G-1', 'REVERSAL', jsonb_build_object('note', 'x', 'reverses_id', t.gmove_id('G-1', 'USE'))), 'Reverse the release first');
-do $$ begin perform t.do(t.gmove('G-1', 'REVERSAL', jsonb_build_object('note', 'wrong letter', 'reverses_id', t.gmove_id('G-1', 'RELEASE')))); end $$;
+do $$ begin perform t.do(t.gmove('G-1', 'REVERSAL', jsonb_build_object('note', 'wrong letter', 'reverses_id', t.gmove_id('G-1', 'RELEASE')))); perform t.given('G-1'); end $$;
 select t.refused('again', 'a release reversed twice', t.gmove('G-1', 'REVERSAL', jsonb_build_object('note', 'x', 'reverses_id', t.gmove_id('G-1', 'RELEASE'))), 'already reversed');
 select t.ok('V5.0', '10: a reversed release is in use again', (t.gua('G-1') ->> 'used')::numeric = 700);
 do $$ begin perform t.do(t.gmove('G-1', 'EXTEND', jsonb_build_object('new_expiry', current_date + 200, 'reference', 'L-1'))); end $$;

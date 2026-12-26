@@ -1041,3 +1041,35 @@ Decide on an exception | again | again: decide on an exception twice
 Decide on an exception | breaks off halfway | halfway: decide on an exception: nothing of it stays
 Decide on an exception | works afterwards | afterwards: decide on an exception
 Decide on an exception | history | who did it: decide on an exception
+Decide about a guarantee | works | guarantees: approved by another person it counts
+Decide about a guarantee | wrong input | wrong input: a release refused without a reason
+Decide about a guarantee | no right | no right: an internal user decides about a guarantee
+Decide about a guarantee | two at once | two at once: a guarantee is replaced once
+Decide about a guarantee | again | again: decide about a guarantee twice
+Decide about a guarantee | breaks off halfway | halfway: decide about a guarantee: nothing of it stays
+Decide about a guarantee | works afterwards | afterwards: decide about a guarantee
+Decide about a guarantee | history | who did it: decide about a guarantee
+Give a work role | works | work roles: the page of the managers shows 12 roles, the people and who has what
+Give a work role | wrong input | wrong input: a work role that does not exist
+Give a work role | no right | no right: an internal user gives a work role
+Give a work role | two at once | two at once: a work role is given once
+Give a work role | again | again: the same work role twice
+Give a work role | breaks off halfway | halfway: give a work role: nothing of it stays
+Give a work role | works afterwards | afterwards: give a work role
+Give a work role | history | who did it: give a work role
+Choose what a work role opens | works | work roles: the page that was taken from the role is closed, the others stay
+Choose what a work role opens | wrong input | wrong input: an area that does not exist
+Choose what a work role opens | no right | no right: an internal user changes what a role opens
+Choose what a work role opens | two at once | two at once: two people choose for one role: one choice stays
+Choose what a work role opens | again | again: the same choice twice stays one
+Choose what a work role opens | breaks off halfway | halfway: choose what a work role opens: nothing of it stays
+Choose what a work role opens | works afterwards | afterwards: choose what a work role opens
+Choose what a work role opens | history | who did it: choose what a work role opens
+Take a work role away | works | work roles: from then on nothing opens
+Take a work role away | wrong input | wrong input: a work role taken away without a reason
+Take a work role away | no right | no right: an internal user takes a work role away
+Take a work role away | two at once | two at once: a work role is taken away once
+Take a work role away | again | again: a work role taken away twice
+Take a work role away | breaks off halfway | halfway: take a work role away: nothing of it stays
+Take a work role away | works afterwards | afterwards: take a work role away
+Take a work role away | history | who did it: take a work role away

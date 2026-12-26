@@ -57,6 +57,12 @@ describe('getMe', () => {
       await expect(getMe()).rejects.toThrow('no answer')
     },
   )
+  it('knows what the work roles of an internal user open, and is a failure without an answer', async () => {
+    world({ users: person('stakeholder_user'), 'rpc.fn_my_work': { DUTY: 2 } })
+    expect(await getMe()).toMatchObject({ work: { DUTY: 2 } })
+    world({ users: person('stakeholder_user'), 'rpc.fn_my_work': refused })
+    await expect(getMe()).rejects.toThrow('no answer')
+  })
   it('acts as the external organization that was chosen', async () => {
     world({ users: person('logistics_manager'), act_as_sessions: { party_organization_id: 't2' } })
     expect(await getMe()).toMatchObject({ tenant_id: 't2', portal_role: 'stakeholder_admin', actingAsExternal: true })

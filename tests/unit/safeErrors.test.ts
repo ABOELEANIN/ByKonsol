@@ -100,5 +100,7 @@ it('a code that a migration gives to its own messages is known here, or caught i
   const used = new Set(all.flatMap(sql => [...sql.matchAll(/using errcode *= *'(\w{5})'/gi)].map(m => m[1])))
   // the reason that an ERP is told comes back as an answer, not as an error (public.fn_orders_receive)
   used.delete('BKMSG')
+  // a try of a change that is taken back inside the same function (public.fn_rcv_guarantee_move_save)
+  used.delete('BKDRY')
   expect([...used].filter(code => safeMessage(code, 'Choose the order first') !== null)).toEqual([])
 })
