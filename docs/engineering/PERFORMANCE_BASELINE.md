@@ -24,6 +24,17 @@ Without the customs pages, before and after the correction of the rules of who m
 
 **Up to 500 people the target of half a second holds; at 1,000 it does not.** No call failed.
 
+Release 40, 26 December 2026, the same test on another computer with 4 processors and PostgreSQL 17, so the two tables are not a before and after:
+
+| People | Screens opened | Half within | 95% within | Slowest  |
+| ------ | -------------- | ----------- | ---------- | -------- |
+| 100    | 151            | 27 ms       | 141 ms     | 547 ms   |
+| 200    | 297            | 23 ms       | 72 ms      | 259 ms   |
+| 500    | 780            | 20 ms       | 77 ms      | 596 ms   |
+| 1,000  | 1,471          | 29 ms       | 169 ms     | 1,778 ms |
+
+Here half a second holds for all screens together also at 1,000 people. The customs pages alone take up to 1,200 ms then.
+
 ## Customs pages of a large factory
 
 One person, the factory above, milliseconds. "Before" is release 31 with the 500 imports only.
@@ -41,6 +52,11 @@ One person, the factory above, milliseconds. "Before" is release 31 with the 500
 | Industrial development    | 59          | 75         |
 | Material trace of one lot | 53          | 59         |
 | Making the yearly report  | —           | 2,593      |
+
+Release 40 on that other computer: cost adjustments 900, fiscal years 491, settlements 211, control tower 177, obligations 153, zones 115, claims and
+guarantees 78, industrial control 72, material trace 23, industrial development 16, making the yearly report 1,228 milliseconds. This run found that the
+shared orders of release 37 had made fiscal years slow, 12,674 ms and 25,691 ms for the report: the duty of the import lines was worked out for every order
+again. It is worked out once now, and the rows of two years are the same as before, character by character.
 
 What a settlement made due was worked out again for every import line. Now it is worked out once, and one line can be asked for alone. The answers
 before and after were compared line by line: no difference.
