@@ -9009,6 +9009,12 @@ test('a new shipment: the ports are searched, and what is refused is told', asyn
   await create.click()
   await expect(main.getByText(/Only 20 of this line/)).toBeVisible()
   await expect(mode).toHaveValue('FCL')
+  // FOB is made for loose cargo on a ship: the page names the rule for a container
+  const incoterm = main.getByLabel('INCOTERM')
+  await incoterm.selectOption('FOB')
+  await expect(main.getByText(/For containers, air and road use FCA/)).toBeVisible()
+  await incoterm.selectOption('FCA')
+  await expect(main.getByText(/For containers, air and road use/)).toHaveCount(0)
   await main.getByLabel('QUANTITY').fill('12')
   await create.click()
   await page.waitForURL(/shipments\/[0-9a-f-]{36}/)
