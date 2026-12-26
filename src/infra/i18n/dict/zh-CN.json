@@ -11379,5 +11379,6 @@
   "DISPOSED": "已处置",
   "Spare parts": "备件",
   "Maintenance supplies": "维护用品",
-  "OWN USE": "自用"
+  "OWN USE": "自用",
+  "{a} is made for loose cargo on board a ship. For containers, air and road use {b}.": "{a} 适用于直接装船的散件货物。集装箱、空运和公路运输请使用 {b}。"
 }

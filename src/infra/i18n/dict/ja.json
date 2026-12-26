@@ -11379,5 +11379,6 @@
   "DISPOSED": "廃棄済み",
   "Spare parts": "予備部品",
   "Maintenance supplies": "保守用品",
-  "OWN USE": "自社使用"
+  "OWN USE": "自社使用",
+  "{a} is made for loose cargo on board a ship. For containers, air and road use {b}.": "{a} は船に直接積み込むばら積み貨物のための規則です。コンテナ、航空、道路輸送には {b} を使ってください。"
 }
