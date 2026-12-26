@@ -38,7 +38,6 @@
       "{a} where md.hsc_search(hsc) ilike '%'||$10||'%'",
       "PAYMENT {a}",
       "CORRECTION {a}",
-      "order class {a}",
       "office list {a}",
       "reg check {a}"
     ]
