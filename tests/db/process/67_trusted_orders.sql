@@ -105,8 +105,13 @@ reset role;
 insert into ops.milestone (shipment_id, tenant_id, event_code, actual_at) values (t.id('T-S1'), t.id('NILE'), 'DEPARTURE', now()) on conflict (shipment_id, event_code) do update set actual_at = now();
 set role authenticated;
 select t.as_person('manager');
+select t.ok('trusted orders', 'scenario 18: a departure under a hold is an incident for the part that was not free, and releases nothing', (select count(*) = 1 and bool_and((i ->> 'qty')::numeric = 400 and i ->> 'outcome' is null) from jsonb_array_elements(public.fn_movement_incidents(t.id('T-S1'))) i), public.fn_movement_incidents(t.id('T-S1'))::text);
+select t.refused('trusted orders', 'scenario 18: the steps wait until another person has settled it', format('select public.fn_set_my_step_status(%L, ''COMPLETED'')', t.ss('T-S1', 's_docs')), 'on hold: order T-1 line 1: 400 more than approved');
+select t.as_person('approver');
+do $$ begin perform t.do(t.rpc('fn_movement_incident_settle', jsonb_build_object('id', public.fn_movement_incidents(t.id('T-S1')) #>> '{0,id}', 'outcome', 'FACT', 'note', 'The vessel had sailed'))); end $$;
+select t.as_person('manager');
 do $$ begin perform public.fn_set_my_step_status(t.ss('T-S1', 's_docs'), 'COMPLETED'); end $$;
-select t.ok('trusted orders', 'scenario 18: what left already goes on being written down, and stays on the list', t.status('T-S1', 's_docs') = 'COMPLETED' and t.holds('T-S1') = 'TOO_MUCH:1:400');
+select t.ok('trusted orders', 'scenario 18: then what left goes on being written down, and stays on the list', t.status('T-S1', 's_docs') = 'COMPLETED' and t.holds('T-S1') = 'TOO_MUCH:1:400');
 do $$ begin perform t.do(t.o_ship('T-1', 'T-S2', 0)); perform t.do(t.o_ship('T-1', 'T-S1', 600)); end $$;
 select t.ok('trusted orders', 'with the surplus taken off nothing is held any more', t.holds('T-S1') is null and t.holds('T-S2') = 'NO_GOODS', concat_ws(' / ', t.holds('T-S1'), t.holds('T-S2')));
 do $$ begin perform t.o_save('PO', 'T-1', jsonb_build_array(t.o_line(1, 'T-RAW', 600), t.o_line(2, 'T-TRADE', 10), t.o_line(3, 'T-NOBODY', 10), t.o_line(4, 'T-RAW2', 55)), '{"approved_on": "", "approved_by": "", "approval_ref": ""}'); end $$;
@@ -209,6 +214,7 @@ select t.refused('orders from the ERP', 'scenario 18: what has not left stays', 
 do $$ begin perform t.do(t.went('E-X1', 'DELIVERED', 60)); end $$;
 select t.ok('orders from the ERP', 'scenario 18: what left is delivered, and stays in the books of the order', t.so('E-SO') @> '{"delivered": 60, "packed": 40, "open": 0}', t.so('E-SO')::text);
 select t.refused('orders from the ERP', 'goods that left all the same: the reason is asked', t.went('E-X2', 'DISPATCHED', 40, '{"happened": true}'), 'Enter why');
+select t.refused('orders from the ERP', 'and the paper that proves it', t.went('E-X2', 'DISPATCHED', 40, '{"happened": true, "note": "x", "reference": ""}'), 'number of the paper');
 do $$ begin perform t.do(t.went('E-X2', 'DISPATCHED', 40, '{"happened": true, "note": "The truck had gone before the message came"}')); end $$;
 select t.ok('orders from the ERP', 'then it is written down as it was, and marked', exists (select 1 from jsonb_array_elements(public.fn_order_differences() -> 'left_under_hold') x where x ->> 'shipment' = t.id('E-X2')::text and x ->> 'why' like '%cancelled%'));
 select t.refused('orders from the ERP', 'another organization closes no connection', format('select public.fn_order_source_save(%L)', jsonb_build_object('close', gen_random_uuid())), 'does not exist');
@@ -231,12 +237,10 @@ select t.refused('orders and customs', 'nor under an order that lost its approva
 do $$ begin perform t.do(t.dec('TD-4', 'T-RAW', jsonb_build_object('shipment_id', t.id('E-S1')))); end $$;
 select t.ok('orders and customs', 'the goods of an approved order line are', (select status = 'LODGED' from cst.declaration where declaration_no = 'TD-4'));
 select t.refused('orders and customs', 'other goods do not slip into it later', (select format('select public.fn_cst_declaration_save(%L)', jsonb_set(g, '{lines}', (g -> 'lines') || jsonb_build_array((g #> '{lines,0}') - 'id' || '{"item_code": "T-FG"}'))) from (select public.fn_cst_declaration_get(t.decl('TD-4')) as g) x), 'Line 2: these goods are on no order line');
-do $$ begin perform t.do(t.dec('TD-5', 'T-RAW', jsonb_build_object('lodged_at', current_date - 40))); end $$;
-select t.ok('orders and customs', 'what was filed before the control began is history, and is listed', exists (select 1 from jsonb_array_elements(public.fn_order_differences() -> 'declared') d where d ->> 'declaration_no' = 'TD-5'));
+select t.refused('orders and customs', 'an old date makes no history of a new declaration', t.dec('TD-5', 'T-RAW', jsonb_build_object('lodged_at', current_date - 40)), 'under an approved order');
 select t.refused('orders and customs', 'goods go out only as goods sold', t.dec_out('TX-1', 'C-LOC'), 'under an approved order');
 select t.ok('orders and customs', 'goods refused for good go back under their case', (select count(*) > 0 from cst.quality_rejection q where q.item_code = 'C-MAT' and q.final_on is not null and q.return_ref is not null));
-do $$ begin perform t.do(t.dec_out('TX-2', 'C-MAT')); end $$;
-select t.ok('orders and customs', 'without a sales order', (select status = 'LODGED' and shipment_id is null from cst.declaration where declaration_no = 'TX-2'));
+select t.refused('orders and customs', 'a refusal somewhere opens nothing for the same goods: the case has to be named', t.dec_out('TX-2', 'C-MAT'), 'under an approved order');
 reset role;
 update ops.order_control set from_day = current_date + 1 where tenant_id = t.id('NILE');
 -- for the tests of two people at once: an order whose approval waits, and one with ten left

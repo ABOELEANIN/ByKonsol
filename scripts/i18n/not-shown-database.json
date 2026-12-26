@@ -218,7 +218,16 @@
       "DIVIDE",
       "MULTIPLY",
       "NO RATE",
-      "RULE EXCEPTION"
+      "RULE EXCEPTION",
+      "declaration {a} {b}",
+      "AMBIGUOUS",
+      "BACKFILL",
+      "BROUGHT BACK",
+      "ONLY MATCH",
+      "FILED",
+      "FREED",
+      "RECORDED WRONG",
+      "NO CODE"
     ]
   }
 }

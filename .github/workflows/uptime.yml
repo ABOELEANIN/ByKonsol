@@ -34,14 +34,19 @@ jobs:
           done
           grep -qi "^content-security-policy:.*nonce-" headers.txt || { echo "::error::script nonce missing"; exit 1; }
           echo "::notice title=Uptime::$url HTTP $code in ${secs}s, security headers present"
-      - name: The old addresses send visitors to the new one, and their server routes still answer
+      - name: Old links to pages of the app open them at the new address, and the server routes still answer
         run: |
           set -eu
           for old in https://bykonsol.vercel.app https://bykonsol.app; do
-            to=$(curl -sS -o /dev/null -w '%{redirect_url}' --max-time 10 "$old/reset?token_hash=a")
-            [ "$to" = 'https://mylogistics.bykonsol.app/reset?token_hash=a' ] || { echo "::error::$old goes to: $to"; exit 1; }
+            to=$(curl -sS -o /dev/null -w '%{redirect_url}' --max-time 10 "$old/orders?find=a&token_hash=b")
+            [ "$to" = 'https://mylogistics.bykonsol.app/orders?find=a' ] || { echo "::error::$old goes to: $to"; exit 1; }
             to=$(curl -sS -o /dev/null -w '%{redirect_url}' --max-time 10 "$old/api/site-icon")
             case "$to" in https://mylogistics.*) echo "::error::server routes of $old must stay there"; exit 1 ;; esac
+          done
+          # the address of the company is not the app
+          for page in / /about /contact; do
+            to=$(curl -sS -o /dev/null -w '%{redirect_url}' --max-time 10 "https://bykonsol.app$page")
+            case "$to" in https://mylogistics.*) echo "::error::bykonsol.app$page must not lead into the app"; exit 1 ;; esac
           done
           to=$(curl -sS -o /dev/null -w '%{redirect_url}' --max-time 10 https://www.bykonsol.app/)
           [ "$to" = 'https://bykonsol.app/' ] || { echo "::error::www goes to: $to"; exit 1; }

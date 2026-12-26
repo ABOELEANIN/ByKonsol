@@ -1,10 +1,20 @@
 'use client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import type { Json } from '@/infra/supabase/database.types'
 import { errMsg } from '@/shared/ui/kit'
 import { rowsOf } from '@/shared/lib/answers'
-import { cstDeclarationGet, cstDeclarationSave, cstHome, hsSearch, invoiceGet, invoiceSave } from '../data/customs'
+import {
+  cstDeclarationGet,
+  cstDeclarationSave,
+  declarationCorrection,
+  cstHome,
+  hsSearch,
+  invoiceGet,
+  invoiceSave,
+} from '../data/customs'
 import type { Dec, Home, Inv, Opt } from '../lib/customs'
+import { keyed } from '../lib/sources'
 import { forForm, hsOptions, hsWorthAsking, newDeclaration } from '../lib/declaration'
 import { useRecordForm } from './useRecordForm'
 import { useSuggestions } from './useSuggestions'
@@ -46,10 +56,22 @@ export function useCustoms(flash: (text: string, ok?: boolean) => void) {
       flash('Add at least one line', false)
       return
     }
-    if (!(await declaration.save(sent, p => cstDeclarationSave(supabase, { p })))) return
+    if (!(await declaration.save(sent, p => cstDeclarationSave(supabase, { p: keyed(p) })))) return
     flash('Saved. Duty and VAT estimated.')
     setSaves(n => n + 1)
     load()
+  }
+  /** What customs decided about a filed declaration; the form is read again, because the answer changes it */
+  async function correct(id: string, p: Record<string, unknown>) {
+    const { error } = await declarationCorrection(supabase, { p: p as Json })
+    if (error) {
+      flash(errMsg(error), false)
+      return false
+    }
+    flash('Saved')
+    declaration.read(cstDeclarationGet(supabase, { p_id: id }))
+    load()
+    return true
   }
   async function saveInvoice() {
     const sent = invoice.record
@@ -75,6 +97,7 @@ export function useCustoms(flash: (text: string, ok?: boolean) => void) {
     openDeclaration: (id: string) => declaration.read(cstDeclarationGet(supabase, { p_id: id })),
     startDeclaration: (type: 'ICD' | 'ECD') => declaration.show(newDeclaration(type)),
     saveDeclaration,
+    correct,
     saves,
     openInvoice: (id: string) => invoice.read(invoiceGet(supabase, { p_id: id })),
     startInvoice: () => invoice.show({ direction: 'PURCHASE', currency: 'USD', lines: [{ quantity: '' }] }),

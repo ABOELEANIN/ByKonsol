@@ -6,6 +6,7 @@ import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { useCustoms, type Customs } from '../hooks/useCustoms'
 import { DeclarationList, InvoiceList } from './CustomsLists'
 import { DeclarationDrawer } from './declaration/DeclarationDrawer'
+import { DifferencesTab } from './DifferencesTab'
 import InvoiceDrawer from './InvoiceDrawer'
 import { ByPlace } from './places/ByPlace'
 import { PlacesTab } from './places/PlacesTab'
@@ -31,7 +32,7 @@ function TabButton({ on, label, n, onClick }: { on: boolean; label: string; n?: 
   )
 }
 
-type Tab = 'DEC' | 'INV' | 'PLACES' | 'BY'
+type Tab = 'DEC' | 'INV' | 'DIFFERENCES' | 'PLACES' | 'BY'
 
 /** What can be started on this tab */
 function Start({ tab, m }: { tab: Tab; m: Customs }) {
@@ -95,11 +96,13 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
             onClick={() => setTab('DEC')}
           />
           <TabButton on={tab === 'INV'} label="COMMERCIAL INVOICES" n={invoices.length} onClick={() => setTab('INV')} />
+          <TabButton on={tab === 'DIFFERENCES'} label="DIFFERENCES" onClick={() => setTab('DIFFERENCES')} />
           <TabButton on={tab === 'PLACES'} label="PLACES" onClick={() => setTab('PLACES')} />
           <TabButton on={tab === 'BY'} label="NUMBERS BY PLACE" onClick={() => setTab('BY')} />
         </div>
         {tab === 'DEC' && <DeclarationList rows={home.declarations} onOpen={m.openDeclaration} />}
         {tab === 'INV' && <InvoiceList rows={invoices} shipOpts={m.shipOpts} onOpen={m.openInvoice} />}
+        {tab === 'DIFFERENCES' && <DifferencesTab key={m.saves} m={m} />}
         {tab === 'PLACES' && <PlacesTab key={m.saves} m={m} />}
         {tab === 'BY' && <ByPlace m={m} />}
       </Panel>

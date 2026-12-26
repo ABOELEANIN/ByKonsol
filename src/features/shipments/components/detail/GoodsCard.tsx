@@ -20,6 +20,8 @@ import { font } from './look'
 
 const GoodsWindows = dynamic(() => import('./GoodsWindows').then(m => m.GoodsWindows), { loading: () => null })
 
+const Incidents = dynamic(() => import('./Incidents').then(m => m.Incidents), { loading: () => null })
+
 /** What holds the shipment. A shipment that left goes on; the difference stays until it is settled. */
 function Holds({ holds, left }: { holds: Hold[]; left: boolean }) {
   if (!holds.length) return null
@@ -35,8 +37,9 @@ function Holds({ holds, left }: { holds: Hold[]; left: boolean }) {
         </div>
       ))}
       <Hint>
-        No step before departure is completed, and nothing is declared to customs, until the approval, the order or the
-        quantity is put right.
+        What left under a valid approval goes on. The rest waits: no step is completed and nothing more is declared to
+        customs until the approval, the order or the quantity is put right, or the held quantity is taken off the
+        shipment.
       </Hint>
     </div>
   )
@@ -75,6 +78,12 @@ function Line({ m, l, sold, started }: { m: GoodsModel; l: GoodsLine; sold: bool
         <Td style={num}>
           <Value>{qty(l.qty)}</Value>
         </Td>
+        <Td style={num}>
+          <Value>{qty(l.gone)}</Value>
+        </Td>
+        <Td style={{ ...num, color: l.held ? C.red : undefined }}>
+          <Value>{qty(l.held ?? 0)}</Value>
+        </Td>
         {sold &&
           SOLD.map(k => (
             <Td key={k} style={num}>
@@ -100,7 +109,7 @@ function Line({ m, l, sold, started }: { m: GoodsModel; l: GoodsLine; sold: bool
       </tr>
       {l.events.length > 0 && (
         <tr>
-          <td colSpan={sold ? 8 : 3} style={{ paddingBlock: '0 10px', paddingInline: '24px 12px', fontSize: 12 }}>
+          <td colSpan={sold ? 10 : 5} style={{ paddingBlock: '0 10px', paddingInline: '24px 12px', fontSize: 12 }}>
             {l.events.map(e => (
               <Event key={e.id} m={m} e={e} uom={l.uom} />
             ))}
@@ -112,15 +121,15 @@ function Line({ m, l, sold, started }: { m: GoodsModel; l: GoodsLine; sold: bool
 }
 
 const HEADS = {
-  PO: ['ORDER LINE', 'ON THIS SHIPMENT', ''],
-  SO: ['ORDER LINE', 'ON THIS SHIPMENT', 'PICKED', 'PACKED', 'SENT', 'DELIVERED', 'SENT BACK', ''],
+  PO: ['ORDER LINE', 'ON THIS SHIPMENT', 'LEFT', 'ON HOLD', ''],
+  SO: ['ORDER LINE', 'ON THIS SHIPMENT', 'LEFT', 'ON HOLD', 'PICKED', 'PACKED', 'SENT', 'DELIVERED', 'SENT BACK', ''],
 }
 
 /** The order lines on a shipment with their quantities, what happened with goods sold, and what holds the shipment */
 export default function GoodsCard({ shipmentId, goods }: { shipmentId: string; goods: Goods | null }) {
   const m = useGoods(shipmentId)
   if (!goods?.kind) return null
-  const { kind, lines, holds, left, started } = goods
+  const { kind, lines, holds, left, started, incidents } = goods
   return (
     <CollapseCard
       id="shipment-goods"
@@ -135,6 +144,7 @@ export default function GoodsCard({ shipmentId, goods }: { shipmentId: string; g
     >
       <div style={{ fontFamily: font, fontSize: 13, color: C.sec, display: 'grid', gap: 12 }}>
         <Holds holds={holds} left={left} />
+        {incidents > 0 && <Incidents shipment={shipmentId} />}
         {lines.length > 0 ? (
           <Table heads={HEADS[kind]}>
             {lines.map(l => (

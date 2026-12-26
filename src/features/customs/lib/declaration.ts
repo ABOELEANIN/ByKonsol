@@ -2,6 +2,7 @@
 // they link to. Every function returns a new declaration.
 import { times } from '@/shared/lib/exact'
 import type { Dec, Line, Link, Num, Opt, PickLine } from './customs'
+import { follow } from './sources'
 
 export const isExport = (d: Pick<Dec, 'decl_type'> | null) => d?.decl_type === 'ECD'
 
@@ -46,7 +47,7 @@ export const withType = (d: Dec, type: string): Dec => ({
   ...d,
   decl_type: type,
   regime: regimeOf(type),
-  lines: d.lines.map(l => ({ ...l, invoice_links: [] })),
+  lines: d.lines.map(l => ({ ...l, invoice_links: [], sources: undefined })),
 })
 
 const onLine = (d: Dec, i: number, change: (l: Line) => Line): Dec => ({
@@ -54,7 +55,7 @@ const onLine = (d: Dec, i: number, change: (l: Line) => Line): Dec => ({
   lines: d.lines.map((l, j) => (j === i ? change(l) : l)),
 })
 
-export const withLine = (d: Dec, i: number, part: Partial<Line>) => onLine(d, i, l => ({ ...l, ...part }))
+export const withLine = (d: Dec, i: number, part: Partial<Line>) => onLine(d, i, l => follow({ ...l, ...part }))
 export const addLine = (d: Dec): Dec => ({ ...d, lines: [...d.lines, blankLine()] })
 export const removeLine = (d: Dec, i: number): Dec => ({ ...d, lines: d.lines.filter((_, j) => j !== i) })
 

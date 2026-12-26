@@ -15,8 +15,14 @@ import {
 } from '../../lib/declaration'
 import type { Customs } from '../../hooks/useCustoms'
 import { hsCell, numTd, selStyle, textCell } from '../customsCells'
+import { useSources } from '../../hooks/useSources'
+import { sourced } from '../../lib/sources'
+import { Chain } from './Chain'
 import { LinkedInvoiceLines } from './LinkedInvoiceLines'
+import { SourceGrid } from './SourceGrid'
 import { Sign } from '@/shared/ui/Sign'
+
+const SOURCED = { NONE: ['CHOOSE', C.amber], ALL: ['CHOSEN', C.green], DIFFERS: ['DIFFERS', C.red] } as const
 
 function LineRow({
   l,
@@ -34,10 +40,19 @@ function LineRow({
   onRemove: () => void
 }) {
   const links = (l.invoice_links || []).length
+  const from = sourced(l)
   return (
     <tr>
       <Td style={{ fontFamily: mono, fontSize: 12 }}>{i + 1}</Td>
       <Td>{hsCell(findHs, l.hs_code, v => set({ hs_code: v }), l.hs_desc || '')}</Td>
+      <Td>
+        <Btn small variant="ghost" color={SOURCED[from][1]} onClick={() => onOpen()}>
+          {SOURCED[from][0]}
+        </Btn>
+        <div translate="no" style={{ fontFamily: mono, fontSize: 11, color: C.sec }}>
+          {l.item_code}
+        </div>
+      </Td>
       <Td>{textCell(l.description, v => set({ description: v }), 170)}</Td>
       <Td>{textCell(l.origin_country, v => set({ origin_country: v.toUpperCase().slice(0, 2) }), 46, 'CN')}</Td>
       <Td>{textCell(l.quantity, v => set({ quantity: v }), 70)}</Td>
@@ -72,6 +87,7 @@ function LineRow({
 export function DeclarationLines({ m, dec, change }: { m: Customs; dec: Dec; change: (to: (d: Dec) => Dec) => void }) {
   const [open, setOpen] = useState<number | null>(null)
   const isEcd = isExport(dec)
+  const sources = useSources(m.supabase, dec)
   const pick = (m.home?.invoice_lines || []).filter(v => v.direction === invoiceSide(dec))
   const invoices = (m.home?.invoices || [])
     .filter(i => i.direction === invoiceSide(dec))
@@ -111,6 +127,7 @@ export function DeclarationLines({ m, dec, change }: { m: Customs; dec: Dec; cha
               {[
                 '#',
                 'HS CODE',
+                'SOURCE',
                 'DESCRIPTION',
                 'ORIGIN',
                 'QTY',
@@ -143,7 +160,7 @@ export function DeclarationLines({ m, dec, change }: { m: Customs; dec: Dec; cha
                 {open === i && (
                   <tr>
                     <td
-                      colSpan={12}
+                      colSpan={13}
                       style={{
                         paddingBlock: '6px 12px',
                         paddingInline: '34px 10px',
@@ -151,6 +168,8 @@ export function DeclarationLines({ m, dec, change }: { m: Customs; dec: Dec; cha
                         borderBottom: `1px solid ${C.border}`,
                       }}
                     >
+                      <SourceGrid line={l} i={i} s={sources} change={change} />
+                      {l.id && <Chain key={l.id} m={m} line={l.id} />}
                       <LinkedInvoiceLines line={l} i={i} isEcd={isEcd} pick={pick} change={change} />
                     </td>
                   </tr>

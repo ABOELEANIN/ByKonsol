@@ -2,6 +2,7 @@ import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { isAuthRetryableFetchError } from '@supabase/supabase-js'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { fromOldAddress } from '@/infra/http/oldAddress'
 import { WANTED, wantedCookie, wantedPage } from '@/infra/session/wantedPage'
 import { DEMO_OFF, demoMayNot, isDemoVisitor } from '@/infra/session/demo'
 
@@ -33,7 +34,10 @@ function toWanted(request: NextRequest, path: string, answer: NextResponse) {
   return redirect
 }
 
-export async function middleware(request: NextRequest) {
+/** The addresses the app had before are looked at first: the one of the company ByKONSOL is not the app */
+export const middleware = async (request: NextRequest) => fromOldAddress(request) ?? inApp(request)
+
+async function inApp(request: NextRequest) {
   const path = request.nextUrl.pathname
   if (goesOn(request, path)) return NextResponse.next()
 

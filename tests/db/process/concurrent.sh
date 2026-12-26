@@ -455,6 +455,7 @@ q "select t.ok('two at once', 'an approval is decided once', (select count(*) = 
 q "select t.as_person('manager'); select t.up_ship('UP-RACE', 'module')" >/dev/null
 twice manager approver "t.up_put('UP-RACE', '{UP-1}')"
 q "select t.ok('two at once', 'the orders of a shipment are chosen once', (select count(*) = 1 from ops.shipment_order where shipment_id = t.id('UP-RACE')) and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
+q "update ops.order_control set from_day = current_date - 30 where tenant_id = t.id('NILE')" >/dev/null
 # approved orders: the last goods of a line go once, an approval is checked once, a step is written down once, a message of the ERP counts once
 together approver "do \$\$ begin execute t.o_check('R-WAIT', true); end \$\$" approver "do \$\$ begin execute t.o_check('R-WAIT', true); end \$\$"
 q "select t.ok('two at once', 'an approval is checked once', (select count(*) = 1 from ops.order_check where revision_id = t.o_rev('R-WAIT')), '$(err)')" >/dev/null
@@ -503,3 +504,15 @@ twice manager approver "t.take('w_stock', 'SHIPPING_COORDINATOR', 'RACE')"
 q "select t.ok('two at once', 'a work role is taken away once', (select ended_why = 'RACE' from ops.work_role_grant where id = t.grant_of('w_stock', 'SHIPPING_COORDINATOR')) and $(says 'ended already'), '$(err)')" >/dev/null
 twice manager approver "t.right_sql('WAREHOUSE_MANAGER', 'COST', 'SEE')"
 q "select t.ok('two at once', 'two people choose for one role: one choice stays', (select count(*) = 1 from ops.work_right where role_code = 'WAREHOUSE_MANAGER' and area = 'COST' and tenant_id = t.id('NILE')) and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
+
+# declared quantities: the last kilos of a shipment go on one declaration, a decision of customs and an incident are settled once
+together manager "do \$\$ begin perform t.do(t.k_in('KR-A', 'K-RS', jsonb_build_array(t.k_line('T-RAW', 60)))); end \$\$" approver "do \$\$ begin perform t.do(t.k_in('KR-B', 'K-RS', jsonb_build_array(t.k_line('T-RAW', 60)))); end \$\$"
+q "select t.ok('two at once', 'two declarations never take the same goods', t.k_filed('K-RS') = 60 and (select count(*) = 1 from cst.declaration where declaration_no in ('KR-A', 'KR-B')) and $(says 'only 40 KG'), '$(err)')" >/dev/null
+twice manager approver "t.fix((select declaration_no from cst.declaration where declaration_no in ('KR-A', 'KR-B')), 'CANCEL')"
+q "select t.ok('two at once', 'one correction of a declaration waits', (select count(*) = 1 from cst.declaration_correction c join cst.declaration d on d.id = c.declaration_id where d.declaration_no in ('KR-A', 'KR-B')) and $(says 'open already'), '$(err)')" >/dev/null
+q "update cst.declaration_correction set asked_by = null where declaration_id = (select id from cst.declaration where declaration_no in ('KR-A', 'KR-B'))" >/dev/null
+twice manager approver "t.fix_say((select declaration_no from cst.declaration where declaration_no in ('KR-A', 'KR-B')), true)"
+q "select t.ok('two at once', 'a correction is confirmed once, and the goods are free once', t.k_filed('K-RS') = 0 and $(says 'settled already'), '$(err)')" >/dev/null
+q "update ops.movement_incident i set reported_by = null from ops.shipment_line x where x.id = i.shipment_line_id and x.shipment_id = t.id('K-RX')" >/dev/null
+twice manager approver "t.settled('K-RX', 'FACT')"
+q "select t.ok('two at once', 'an incident is settled once', (select bool_and(i.outcome = 'FACT') from ops.movement_incident i join ops.shipment_line x on x.id = i.shipment_line_id where x.shipment_id = t.id('K-RX')) and $(says 'settled already'), '$(err)')" >/dev/null

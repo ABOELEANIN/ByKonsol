@@ -1482,8 +1482,8 @@
               "check": "goods refused for good go back under their case"
             },
             {
-              "file": "tests/db/process/67_trusted_orders.sql",
-              "check": "without a sales order"
+              "file": "tests/db/process/73_sources.sql",
+              "check": "the way back stands on its case, without a sales order"
             }
           ]
         }
@@ -1820,7 +1820,7 @@
           "proof": [
             {
               "file": "tests/unit/oldAddress.test.ts",
-              "check": "the old addresses send %s to the new one"
+              "check": "an old link to the app, %s, still opens the page"
             },
             {
               "file": "tests/unit/oldAddress.test.ts",

@@ -3921,6 +3921,22 @@ export type Database = {
         }
         Returns: undefined
       }
+      fn_declaration_choices: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
+      fn_declaration_correction: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_declaration_differences: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
       fn_demo_list: {
         Args: Record<PropertyKey, never>
         Returns: { id: string | null; name: string | null }[]
@@ -4672,6 +4688,12 @@ export type Database = {
           p: JsonInput | null
         }
         Returns: undefined
+      }
+      fn_goods_chain: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: JsonResult
       }
       fn_google_oauth_client: {
         Args: Record<PropertyKey, never>
@@ -5661,6 +5683,18 @@ export type Database = {
       fn_modules_get: {
         Args: {
           p_company?: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_movement_incident_settle: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_movement_incidents: {
+        Args: {
+          p_shipment: string | null
         }
         Returns: JsonResult
       }

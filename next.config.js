@@ -13,15 +13,7 @@ const nextConfig = {
   // The Organizations screen used to live at /platform/companies: old links and bookmarks still open it.
   // /home always opens the inbox: sent there directly, so the server does not prepare two pages after sign-in.
   redirects: async () => [
-    // The app lives at mylogistics.bykonsol.app since 26 December 2026. Pages of the older addresses go there with
-    // their path and question. Server routes and files stay: outside services still call the old addresses, and a tab
-    // that was open during the move still loads its parts. Not permanent, because browsers never forget a permanent one.
-    {
-      source: '/:path((?!api/|_next/|.*\\.[a-z0-9]+$).*)',
-      has: [{ type: 'host', value: 'bykonsol\\.(?:vercel\\.)?app' }],
-      destination: 'https://mylogistics.bykonsol.app/:path',
-      permanent: false,
-    },
+    // Pages of the older addresses (bykonsol.app, bykonsol.vercel.app) are looked at in src/middleware.ts, one by one.
     { source: '/platform/companies', destination: '/platform/organizations', permanent: true },
     // The External Organizations screen (Partners before) used to live at /stakeholders.
     { source: '/stakeholders/:path*', destination: '/external-organizations/:path*', permanent: true },
