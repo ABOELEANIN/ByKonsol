@@ -54,6 +54,9 @@ const NAMES: Record<string, { w: number; h: number; color: string }> = {
   TRUCK: { w: 0.5, h: 0.05, color: '#1D4E89' },
 }
 
+/** These trucks have the name on a painted door */
+const DARK_DOORS = ['TMN', 'DBB']
+
 /** The track a train stands on, in front of the yard */
 const TRACK: Record<string, number> = { 'place-dry-port': 50.1, 'place-multimodal': 48.3 }
 
@@ -146,7 +149,8 @@ export abstract class CloseUpReal extends CloseUpScene {
 
   /** The name on both sides and at the back, where the model has room for it */
   private names(inner: Obj3D, scene: Obj3D, spec: Stage['spec'], length: number) {
-    const { w, h, color } = NAMES[spec.kind]
+    const { w, h, color: ink } = NAMES[spec.kind]
+    const color = DARK_DOORS.includes(spec.vtype || '') ? '#FFFFFF' : ink
     const text = (spec.kind === 'TRUCK' ? spec.sub || spec.name : spec.name).toUpperCase()
     const sides = [
       { side: 'name_left', wide: w, high: h },
