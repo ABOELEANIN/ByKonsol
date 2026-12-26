@@ -257,7 +257,7 @@ export const GROUPS: Group[] = [
     key: 'control',
     label: 'CUSTOMS CONTROL',
     color: '#06B6D4',
-    items: byHref(navItems, '/customs/control-tower', '/customs/trace', '/customs/jobs'),
+    items: byHref(navItems, '/customs/control-tower', '/customs/trace', '/customs/offices', '/customs/jobs'),
   },
   {
     key: 'customs',
@@ -271,7 +271,6 @@ export const GROUPS: Group[] = [
       '/customs/claims',
       '/customs/custody',
       '/customs/zones',
-      '/customs/offices',
     ),
   },
   {
@@ -287,7 +286,14 @@ export const GROUPS: Group[] = [
     color: '#10B981',
     items: byHref(navItems, '/customs/landed-cost', '/customs/cost-adjustments', '/customs/books'),
   },
-  { key: 'reports', label: 'REPORTS', color: '#22C55E', items: reportItems },
+  { key: 'reports', label: 'REPORTS', color: '#22C55E', items: byHref(reportItems, '/reports/list', '/reports/lines') },
+  {
+    key: 'shipment-reports',
+    label: 'SHIPMENT REPORTS',
+    color: '#22C55E',
+    parent: 'reports',
+    items: reportItems.filter(i => !['/reports/list', '/reports/lines'].includes(i.href)),
+  },
   {
     key: 'data',
     label: 'MY ORGANIZATION DATA',

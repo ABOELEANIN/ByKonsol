@@ -70,7 +70,7 @@ export const at = (time: S) =>
   time ? new Date(time).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : '—'
 
 /** One row for everything that is not finished beside the reports: what it is, what it says, and where it is put right */
-export type Waiting = {
+type Waiting = {
   key: string
   what: string
   name: string

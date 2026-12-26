@@ -190,12 +190,14 @@ describe('yearly reconciliation', () => {
       reports: [HEAD, { ...HEAD, id: 'r1', version: 1, status: 'REPLACED', note: null, steps: [] }],
     })
     await p.press('PREPARE THE REPORT')
-    expect(call('report_make')).toEqual({ p_year: 'y1', p_note: '' })
+    expect(call('report_ask')).toEqual({ p: { year: 'y1', note: '' } })
     expect(p.text()).toContain('a lot was missing')
     await p.press('PREPARE A NEW VERSION')
     await p.fill('WHY A NEW VERSION IS NEEDED', 'a wrong lot')
+    server.answers['rpc.fn_fyr_report_ask'] = { job: 'j1' } // a year with many production orders
     await p.press('SAVE')
-    expect(call('report_make')).toEqual({ p_year: 'y1', p_note: 'a wrong lot' })
+    expect(call('report_ask')).toEqual({ p: { year: 'y1', note: 'a wrong lot' } })
+    expect(p.text()).toContain('The report is made in the background.')
     server.answers['rpc.fn_fyr_report'] = NO
     await p.press('v1 · 2026-01-10')
     expect(call('report')).toEqual({ p_id: 'r1' })

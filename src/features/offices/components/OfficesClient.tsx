@@ -20,7 +20,7 @@ export function OfficesClient() {
   return (
     <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
       <PageHeader
-        kicker="CUSTOMS MANAGEMENT"
+        kicker="CUSTOMS CONTROL"
         title="CUSTOMS OFFICES"
         sub="Published lists of customs offices and ports with their source, and the places for which nobody has said what may be done there."
       />
