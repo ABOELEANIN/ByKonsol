@@ -16,7 +16,7 @@ select t.as_person('manager');
 select t.refused('background', 'a year that is there already needs a reason for a new version', t.ask_report('2018'), 'Enter why a new version');
 select t.refused('wrong input', 'a yearly report in the background of a year that is not there', t.rpc('fn_fyr_report_ask', '{"year": "00000000-0000-0000-0000-000000000000"}'), 'Fiscal year not found');
 select t.refused('wrong input', 'a yearly report in the background of a year that has not ended', t.ask_report('NOW', 'x'), 'has not ended');
-select t.refused('background', 'a closed year', t.ask_report('2025', 'x'), 'closed');
+select t.refused('background', 'a closed year', t.ask_report('2019', 'x'), 'closed');
 select t.ok('background', 'a small year is there at once', (t.do(t.ask_report('2018', 'at once', false))::jsonb ->> 'report') is not null and (t.year_job('2018')).id is null);
 reset role;
 select t.breaks('ask for the yearly report in the background', 'manager', t.ask_report('2018', 'in the background'), 'cst.year_job', '{cst.year_job}');
