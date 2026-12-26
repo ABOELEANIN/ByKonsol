@@ -273,6 +273,7 @@ export const PAGE_ICONS: Record<string, IconName> = {
   '/admin/data-quality': 'data-quality',
   '/admin/speed': 'speed',
   '/admin/engineering-health': 'engineering-health',
+  '/admin/compliance-tests': 'compliance-settings',
 }
 
 /** Menu groups, by the key in sidebarNav.tsx. */

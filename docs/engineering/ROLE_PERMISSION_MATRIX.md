@@ -465,7 +465,7 @@ Empty: nobody.
 
 ## Database functions that change records
 
-61 functions changed a record of the organization for these people.
+63 functions changed a record of the organization for these people.
 
 | Function                                                               | For    |
 | ---------------------------------------------------------------------- | ------ |
@@ -475,6 +475,8 @@ Empty: nobody.
 | fn_ai_limit_set(uuid,numeric)                                          | S      |
 | fn_app_change_note(text,text)                                          | S      |
 | fn_cache_items(text)                                                   | SLDIXU |
+| fn_compliance_defect_save(jsonb)                                       | S      |
+| fn_compliance_stop(uuid)                                               | S      |
 | fn_connection_decide(uuid,boolean,text)                                | L      |
 | fn_doc_settings_save(uuid,jsonb)                                       | L      |
 | fn_email_link_shipments(uuid,uuid[])                                   | S      |

@@ -42,6 +42,7 @@ function guards(thread, needsBackup) {
 function request(target, file, options) {
   const sql = readFileSync(file === '-' ? 0 : file, 'utf8')
   if (target === 'test') return { query: options.migration ? record(file, sql) + sql : sql }
+  if (/\bqa\s*\.\s*\w|\bschema\s+qa\b/i.test(sql)) stop('Compliance Tests (schema qa) never go to the live database')
   if (options.migration) stop('A migration goes to the live database with the db-change workflow, not with this script')
   if (!options.thread) return { query: sql, read_only: true }
 

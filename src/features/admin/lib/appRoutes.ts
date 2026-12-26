@@ -7,6 +7,7 @@ export const APP_ROUTES = [
   '/admin',
   '/admin/access',
   '/admin/change-log',
+  '/admin/compliance-tests',
   '/admin/data-quality',
   '/admin/engineering-health',
   '/admin/integrations',

@@ -23,6 +23,7 @@
     "db:rebuild": "scripts/db/rebuild.sh",
     "db:check": "node scripts/db/apply-live.mjs --check",
     "db:sql": "node scripts/db/run-sql.mjs",
+    "compliance": "node scripts/compliance.mjs",
     "db:drift": "node scripts/db/drift.mjs",
     "test:tenant": "scripts/db/test-tenant.sh",
     "test:roles": "scripts/db/test-roles.sh",

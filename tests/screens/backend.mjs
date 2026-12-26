@@ -1,6 +1,6 @@
 // The back end of the screen tests: the rebuilt database with invented people and orders, the same data API as Supabase
 // (PostgREST), and a stand-in for the sign-in service. This machine only; it accepts one test password for everybody.
-import { execFileSync, spawn } from 'node:child_process'
+import { execFile, execFileSync, spawn } from 'node:child_process'
 import { createHash, createHmac, randomUUID } from 'node:crypto'
 import { createServer, request } from 'node:http'
 
@@ -16,6 +16,21 @@ const psql = (db, ...args) =>
 psql('postgres', '-c', `drop database if exists ${DB}`, '-c', `create database ${DB} template bykonsol_test`)
 for (const f of ['01_world', '02_orders', '03_shipments', '04_customs_mail'])
   psql(DB, '-o', '/dev/null', '-f', `tests/db/process/${f}.sql`)
+// the compliance tests and their worker, which a test system calls every 30 seconds (tests/db/compliance)
+const kit = execFileSync('node', ['scripts/compliance.mjs', '--kit'], { encoding: 'utf8', maxBuffer: 1 << 26 })
+execFileSync('psql', ['-X', '-q', '-o', '/dev/null', '-v', 'ON_ERROR_STOP=1', '-d', DB, '-f', '-'], {
+  input: kit,
+  stdio: ['pipe', 'inherit', 'inherit'],
+})
+setInterval(
+  () =>
+    execFile(
+      'psql',
+      ['-X', '-q', '-d', DB, '-c', 'call qa.work()'],
+      e => e && console.error('compliance worker', e.message),
+    ),
+  2000,
+)
 
 const user = process.env.PGUSER || 'postgres'
 const password = process.env.PGPASSWORD ? `:${encodeURIComponent(process.env.PGPASSWORD)}` : ''

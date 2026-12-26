@@ -710,6 +710,8 @@ run | fn_agent_email_take_over(uuid) | L
 run | fn_ai_limit_set(uuid,numeric) | S
 run | fn_app_change_note(text,text) | S
 run | fn_cache_items(text) | SLDIXU
+run | fn_compliance_defect_save(jsonb) | S
+run | fn_compliance_stop(uuid) | S
 run | fn_connection_decide(uuid,boolean,text) | L
 run | fn_doc_settings_save(uuid,jsonb) | L
 run | fn_email_link_shipments(uuid,uuid[]) | S

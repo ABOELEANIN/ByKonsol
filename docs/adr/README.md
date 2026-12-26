@@ -33,5 +33,6 @@ supersedes it.
 | [0025](0025-a-part-of-an-order-is-an-order.md)             | A delivered part of an order in a zone is an order of its own                           | Accepted |
 | [0026](0026-declared-goods-name-their-source.md)           | Declared goods name their source, and a hold counts for what is still here              | Accepted |
 | [0027](0027-one-list-of-app-pages-on-the-brand-address.md) | The brand address passes on the pages of the app, and nothing else                      | Accepted |
+| [0028](0028-compliance-tests-live-beside-the-app.md)       | The compliance tests live beside the app and never in the live database                 | Accepted |
 
 Template: copy [`template.md`](template.md).

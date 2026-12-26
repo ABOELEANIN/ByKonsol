@@ -1105,3 +1105,51 @@ Settle goods that left under a hold | again | again: an incident is settled twic
 Settle goods that left under a hold | breaks off halfway | halfway: settle goods that left under a hold: nothing of it stays
 Settle goods that left under a hold | works afterwards | afterwards: settle goods that left under a hold
 Settle goods that left under a hold | history | who did it: settle goods that left under a hold
+Ask for compliance tests | works | works: a run holds the listed tests and who asked
+Ask for compliance tests | wrong input | wrong input: a compliance test that is not on the list
+Ask for compliance tests | no right | no right: a portal admin without the right asks for a run
+Ask for compliance tests | two at once | two at once: two people ask for compliance tests: one run waits
+Ask for compliance tests | again | again: a second run while one is open
+Ask for compliance tests | breaks off halfway | halfway: ask for compliance tests: nothing of it stays
+Ask for compliance tests | works afterwards | afterwards: ask for compliance tests
+Ask for compliance tests | history | who did it: ask for compliance tests
+Stop a compliance run | works | works: a stopped run says so
+Stop a compliance run | wrong input | wrong input: stop a run that does not exist
+Stop a compliance run | no right | no right: a reviewer stops a run
+Stop a compliance run | two at once | two at once: a compliance run is stopped once
+Stop a compliance run | again | again: a run stopped twice
+Stop a compliance run | breaks off halfway | halfway: stop a compliance run: nothing of it stays
+Stop a compliance run | works afterwards | afterwards: stop a compliance run
+Stop a compliance run | history | who did it: stop a compliance run
+Review a compliance run | works | works: the review names the other person and the note
+Review a compliance run | wrong input | wrong input: a review without what was checked
+Review a compliance run | no right | no right: the person who asked reviews the run
+Review a compliance run | two at once | two at once: a compliance run is reviewed once
+Review a compliance run | again | again: a run reviewed twice
+Review a compliance run | breaks off halfway | halfway: review a compliance run: nothing of it stays
+Review a compliance run | works afterwards | afterwards: review a compliance run
+Review a compliance run | history | who did it: review a compliance run
+Change a defect | works | works: a closed defect says who closed it, and in which run it was good
+Change a defect | wrong input | wrong input: a defect that does not exist
+Change a defect | no right | no right: a Logistics Manager changes a defect
+Change a defect | two at once | two at once: a defect changed by two people keeps the last words
+Change a defect | again | again: a defect closed twice
+Change a defect | breaks off halfway | halfway: change a defect: nothing of it stays
+Change a defect | works afterwards | afterwards: change a defect
+Change a defect | history | who did it: change a defect
+Give a right for compliance tests | works | again: the same right given twice is there once
+Give a right for compliance tests | wrong input | wrong input: a right for compliance tests that does not exist
+Give a right for compliance tests | no right | no right: a portal admin gives a right for compliance tests
+Give a right for compliance tests | two at once | two at once: a right for compliance tests is given once
+Give a right for compliance tests | again | again: the same right given twice is there once
+Give a right for compliance tests | breaks off halfway | halfway: give a right for compliance tests: nothing of it stays
+Give a right for compliance tests | works afterwards | afterwards: give a right for compliance tests
+Give a right for compliance tests | history | who did it: give a right for compliance tests
+Reset the demo data | works | works: a reset keeps every result
+Reset the demo data | wrong input | wrong input: a reset without a reason
+Reset the demo data | no right | no right: a portal admin without the right resets the demo data
+Reset the demo data | two at once | two at once: two resets of the demo data both keep the evidence
+Reset the demo data | again | again: the demo data reset twice leaves nothing over twice
+Reset the demo data | breaks off halfway | halfway: reset the demo data of compliance tests: nothing of it stays
+Reset the demo data | works afterwards | afterwards: reset the demo data of compliance tests
+Reset the demo data | history | who did it: reset the demo data of compliance tests

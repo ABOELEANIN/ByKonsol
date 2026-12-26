@@ -1,6 +1,6 @@
 # Tables of customs, orders and work roles
 
-135 tables, made from the database after migration `20261226131000_where_declared_goods_come_from` by `npm run db:docs`. Do not edit by hand. Every column with its type: run
+142 tables, made from the database after migration `20261226170000_compliance_tests` by `npm run db:docs`. Do not edit by hand. Every column with its type: run
 [`scripts/db-dictionary.sql`](../../scripts/db-dictionary.sql). Lots, recipes and landed cost runs are in `goods_services`, lists in `md`.
 
 ```mermaid
@@ -45,6 +45,18 @@ flowchart LR
 | `ops.approval_decision` | 10      | Who approved or refused what on the page APPROVALS, and for whom. Never changed.                                                                                      |
 | `ops.approval_notice`   | 8       | Which approval was told to whom because it waited too long. Each step is told once.                                                                                   |
 | `ops.approval_pass`     | 2       | Holds a row only while a stand-in decides, and is empty outside of that moment. Nobody can read or write it.                                                          |
+
+## Compliance tests
+
+| Table                   | Columns | Holds                                                                                                                                |
+| ----------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `ops.compliance_defect` | 14      | A test that failed opens one. It closes after a good retest, with its cause and its change, by a reviewer.                           |
+| `ops.compliance_event`  | 7       | Who asked, stopped, reviewed, reset, exported or changed something. Only added to.                                                   |
+| `ops.compliance_result` | 9       | What one test found in one run: every step with what was expected and what was read back. test is the test as it was at that moment. |
+| `ops.compliance_right`  | 4       | Which portal admin may run, reset, review or read. The Portal Super Admin may do all of it and gives the rights.                     |
+| `ops.compliance_rule`   | 13      | The rules that Compliance Tests check: formula, rounding, source, who decides, and what no test covers yet.                          |
+| `ops.compliance_run`    | 21      | Each run with the versions it was made with, the check of the report itself, the release gate and the review by another person.      |
+| `ops.compliance_test`   | 14      | The list of tests that may be asked for. Nothing else can be run.                                                                    |
 
 ## Declarations and places
 

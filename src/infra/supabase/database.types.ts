@@ -3774,6 +3774,64 @@ export type Database = {
         }
         Returns: undefined
       }
+      fn_compliance_ask: {
+        Args: {
+          p_kind: string | null
+          p_what?: string | null
+        }
+        Returns: string
+      }
+      fn_compliance_defect_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_compliance_exported: {
+        Args: {
+          p_id: string | null
+          p_format: string | null
+        }
+        Returns: undefined
+      }
+      fn_compliance_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_compliance_reset: {
+        Args: {
+          p_reason: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_compliance_review: {
+        Args: {
+          p_id: string | null
+          p_accept: boolean | null
+          p_note: string | null
+        }
+        Returns: undefined
+      }
+      fn_compliance_right: {
+        Args: {
+          p_person: string | null
+          p_what: string | null
+          p_on: boolean | null
+        }
+        Returns: undefined
+      }
+      fn_compliance_run: {
+        Args: {
+          p_id: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_compliance_stop: {
+        Args: {
+          p_id: string | null
+        }
+        Returns: undefined
+      }
       fn_contract_delete: {
         Args: {
           p_id: string | null

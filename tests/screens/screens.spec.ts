@@ -74,6 +74,7 @@ const SCREENS: Record<string, string[]> = {
       '/admin/integrations',
       '/container-tracking',
       '/admin/process-map',
+      '/admin/compliance-tests',
       '/settings',
     ],
   ],
@@ -339,6 +340,62 @@ test('a manager switches a module off for one user, and it is gone for that user
   await expect(theirs.getByRole('button', { name: 'FIN', exact: true })).toHaveCount(0)
   await page.goto('/shipments/new')
   await expect(page.getByRole('button', { name: 'FIN', exact: true })).toBeVisible()
+})
+
+test('compliance tests: a run is asked for by one person, reviewed by another, and taken along as files', async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(150_000)
+  addPerson('tests_asker', 'super_admin', 'platform')
+  addPerson('tests_reviewer', 'portal_admin', 'platform')
+  await signIn(page, 'tests_asker')
+  await page.goto('/admin/compliance-tests')
+  const tab = (p: Page, name: string) => p.getByRole('main').getByRole('button', { name, exact: true }).first().click()
+
+  // the right to review is given here, and only then does the other person see the page
+  const other = await browser.newPage()
+  await signIn(other, 'tests_reviewer')
+  await other.goto('/admin/compliance-tests')
+  await expect(other.getByText('You have no right for this step of Compliance Tests').first()).toBeVisible()
+  await tab(page, 'RIGHTS')
+  const review = page
+    .getByRole('row', { name: /tests_reviewer/ })
+    .getByRole('checkbox', { name: 'Review runs of others' })
+  await review.click()
+  await expect(review).toBeChecked() // it shows what was saved, not what was clicked
+
+  // one listed test runs, and its evidence says what was expected and what was read back
+  await tab(page, 'TESTS')
+  await page.getByRole('textbox', { name: 'TEST OR NAME' }).fill('F02') // what passed goes to the end of the long list
+  await page.getByRole('row', { name: /^F02 / }).getByRole('button', { name: 'RUN', exact: true }).click()
+  await expect(page.getByRole('row', { name: /^F02 .*VERIFIED PASS/ })).toBeVisible({ timeout: 90_000 })
+  await page.getByRole('row', { name: /^F02 / }).getByRole('button', { name: 'EVIDENCE' }).click()
+  await expect(page.getByText('RELEASE GATE CLOSED')).toBeVisible() // one test is not the whole list
+  await expect(page.getByText('charge = 2016', { exact: false }).first()).toBeVisible()
+  await expect(page.getByText('You asked for this run, so another person reviews it.')).toBeVisible()
+  for (const [button, end] of [
+    ['EXCEL', 'xlsx'],
+    ['CSV', 'csv'],
+    ['JSON', 'json'],
+  ] as const) {
+    const file = page.waitForEvent('download')
+    await page.getByRole('button', { name: button, exact: true }).click()
+    expect((await file).suggestedFilename()).toMatch(new RegExp(`^compliance-run-\\d+\\.${end}$`))
+  }
+
+  await other.reload()
+  await tab(other, 'RUNS')
+  await other
+    .getByRole('row', { name: /tests_asker/ })
+    .getByRole('button', { name: 'EVIDENCE' })
+    .click()
+  await other.getByLabel('What you checked').fill('F02 read line by line')
+  await other.getByRole('button', { name: 'ACCEPT', exact: true }).click()
+  await expect(other.getByText('ACCEPTED').first()).toBeVisible()
+  await tab(other, 'HISTORY')
+  await expect(other.getByRole('row', { name: /tests_reviewer.*Run reviewed.*ACCEPTED/ })).toBeVisible()
+  await expect(other.getByRole('row', { name: /tests_asker.*Evidence exported/ })).toHaveCount(3)
 })
 
 test('an invoice asks for its seller, and the same number is refused', async ({ page }) => {
@@ -1726,6 +1783,9 @@ test('users and logins: a link to a person, filters, a new role and a new passwo
   await page.getByRole('button', { name: 'CLEAR FILTERS' }).click()
   await page.getByLabel('Role').selectOption({ label: 'PORTAL ADMIN' })
   await page.getByRole('main').getByRole('button', { name: 'PLATFORM', exact: true }).click()
+  // another test may have a portal admin of its own at the same time
+  await expect(row('Lina Leader')).toHaveCount(0)
+  await page.getByLabel('Filter people').fill('platform@example.com')
   await expect(count).toHaveText('1 PERSON IN 1 ORGANIZATION')
   await page.getByRole('button', { name: 'EXPAND ALL' }).click()
   await expect(row('platform').getByText('YOU')).toBeVisible()

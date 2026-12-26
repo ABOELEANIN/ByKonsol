@@ -10,8 +10,8 @@ import { fitting, take, takenOf, WHY_NOT, type Choice } from '../../lib/sources'
 import { textCell } from '../customsCells'
 
 const HEADS = [
-  ...['ORDER LINE OR CASE', 'SHIPMENT', 'GOODS', 'ON THE SHIPMENT', 'ON HOLD', 'DECLARED ELSEWHERE'],
-  ...['ON OTHER DRAFTS', 'LEFT TO DECLARE', 'THIS LINE', 'LEFT AFTER', 'WHY'],
+  ...['ORDER LINE OR CASE', 'SHIPMENT', 'GOODS', 'LEFT TO DECLARE', 'THIS LINE', 'LEFT AFTER', 'WHY'],
+  ...['ON THE SHIPMENT', 'ON HOLD', 'DECLARED ELSEWHERE', 'ON OTHER DRAFTS'],
 ]
 const Num = ({ n, color }: { n: number | null; color?: string }) => (
   <Td style={{ ...num, color }}>
@@ -42,16 +42,16 @@ function Row({ l, r, set }: { l: Line; r: Choice; set: (qty: string) => void }) 
       <Td>
         <Value>{[r.code, r.description, r.uom].filter(Boolean).join(' · ')}</Value>
       </Td>
-      <Num n={r.all} />
-      <Num n={r.held} color={r.held ? C.red : undefined} />
-      <Num n={r.filed} />
-      <Num n={r.drafts} />
       <Num n={r.left} color={C.text} />
       <Td>{textCell(takenOf(l, r), set, 80, '0')}</Td>
       <Num n={rest} color={over ? C.red : undefined} />
       <Td style={{ color: C.red }}>
         {r.why ? <Word>{WHY_NOT[r.why] ?? whyOf(r.why)}</Word> : over ? <Word>More than is left</Word> : null}
       </Td>
+      <Num n={r.all} />
+      <Num n={r.held} color={r.held ? C.red : undefined} />
+      <Num n={r.filed} />
+      <Num n={r.drafts} />
     </tr>
   )
 }
