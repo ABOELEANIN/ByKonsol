@@ -11072,5 +11072,6 @@
   "Enter the number and the day of the decision of customs": "请输入海关决定的编号和日期",
   "A correction of this declaration is open already": "此报关单已有一项未完成的更正",
   "Another person has to confirm this, not the one who entered it": "须由另一人确认，而不是录入人",
-  "Choose yes or no": "请选择是或否"
+  "Choose yes or no": "请选择是或否",
+  "The codes follow {a}, compared on {b}": "代码遵循{a}，于{b}核对"
 }

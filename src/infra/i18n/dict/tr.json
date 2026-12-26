@@ -11072,5 +11072,6 @@
   "Enter the number and the day of the decision of customs": "Gümrük kararının numarasını ve gününü girin",
   "A correction of this declaration is open already": "Bu beyannamenin zaten açık bir düzeltmesi var",
   "Another person has to confirm this, not the one who entered it": "Bunu giren değil, başka bir kişi onaylamalı",
-  "Choose yes or no": "Evet veya hayır seçin"
+  "Choose yes or no": "Evet veya hayır seçin",
+  "The codes follow {a}, compared on {b}": "Kodlar {a} standardını izler, karşılaştırma tarihi {b}"
 }

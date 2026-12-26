@@ -11072,5 +11072,6 @@
   "Enter the number and the day of the decision of customs": "Saisissez le numéro et le jour de la décision de la douane",
   "A correction of this declaration is open already": "Une correction de cette déclaration est déjà ouverte",
   "Another person has to confirm this, not the one who entered it": "Une autre personne doit confirmer ceci, pas celle qui l’a saisi",
-  "Choose yes or no": "Choisissez oui ou non"
+  "Choose yes or no": "Choisissez oui ou non",
+  "The codes follow {a}, compared on {b}": "Les codes suivent {a}, comparés le {b}"
 }

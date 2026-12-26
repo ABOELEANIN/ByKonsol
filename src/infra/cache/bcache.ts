@@ -431,7 +431,9 @@ function mdxLookup(code: string, a: Args) {
   const fits = ([, d]: MdxRow) => !fc || !fv || txt(field(d, String(fc))) === fv
   // everything contains the empty text
   const says = ([rk, d]: MdxRow) => lc(rk).includes(ql) || lc(pgText(d)).includes(ql)
-  let out = rows.filter(r => isKey(r) && fits(r) && says(r))
+  // a retired code is found by its key, not offered; an organization's own partners keep their own rule
+  const offered = ([, d]: MdxRow) => key != null || code === 'PRT' || txt(field(d, 'ACTIVE')) !== 'N'
+  let out = rows.filter(r => isKey(r) && fits(r) && offered(r) && says(r))
   if (q) {
     out = out
       .map(r => ({ r, s: rankOf(lc(r[0]), lc(txt(field(r[1], code + '_NAME'))), ql) }))

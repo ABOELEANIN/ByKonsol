@@ -117,12 +117,12 @@ select coalesce(string_agg(c.table_name || '.' || c.column_name, ' ' order by c.
    and not exists (select 1 from public.text_fields() f where f.tbl = 'md.' || c.table_name and f.fld = c.column_name)
    and c.table_name || '.' || c.column_name <> all (regexp_split_to_array('
   acc.natural_acc acc.organization acc.parent_acc bmk.pod bmk.pol cnt.capital_unl cnt.dial_prefix cnt.flag_large cnt.flag_medium cnt.flag_small
-  cnt.iso3 cnt.iso_num cnt.leaders_checked cnt.phone_format cnt.phone_pattern cnt.pref_coo cnt.president cnt.prime_minister cnt.tax_id_format
+  cnt.iso3 cnt.iso_num cnt.phone_format cnt.phone_pattern cnt.pref_coo cnt.president cnt.prime_minister cnt.tax_id_format
   cnt.tax_id_pattern cnt.time_zone cnt.tld cnt.trade_agreement cnt.trade_blocs cnt.utc_offset coo.applies_to_flow coo.members
-  coo.trade_bloc cur.central_bank cur.countries cur.flag cur.fx_source cur.latest_fx_date cur.main_country cur.pegged_to cur.symbol cur.symbol_local
+  coo.trade_bloc cur.central_bank cur.countries cur.flag cur.fx_source cur_rate.source cur.main_country cur.pegged_to cur.symbol cur.symbol_local
   doc.aci_eg doc.aci_format doc.aci_mot doc.applies_to_mot doc.doc_list doc.fin doc.fou doc.lin doc.lou flw.allowed_inc flw.allowed_mot
   flw.order_table flw.origin flw.prt_type flw.source_dpt fx_job.last_error hsc.chapter hsc.chapter_name hsc.heading hsc.heading_name hsc.hs6
-  hsc.hs_edition hsc.import_restricted hsc.section hsc.section_name hsc.stat_uom icr.cfr icr.cif icr.ddp icr.dpu icr.fas icr.fcc icr.fcs icr.node
+  hsc.hs_edition hsc.import_restricted hsc.section hsc.section_name hsc.stat_uom icr.node
   icr.req icr.rule_source icr.svc_name inc.cargo_insurance inc.cost_group inc.destination_handling inc.destination_port_dues inc.destination_storage
   inc.destination_unloading inc.duty_basis inc.export_customs inc.export_licence inc.icc_rule inc.import_customs inc.import_duty_tax
   inc.import_licence inc.loading_at_seller inc.main_carriage inc.on_carriage inc.origin_handling inc.origin_loading inc.origin_port_dues
@@ -133,7 +133,7 @@ select coalesce(string_agg(c.table_name || '.' || c.column_name, ' ' order by c.
   rtl.cod rtl.col rtl.node rtl.place rtl.to_place sgl.acc_name sgl.cards sgl.seg_cty sgl.seg_flw sgl.seg_mot sgl.seg_spend sgl.seg_svc
   sub.name_en sub.sub_name sub.sub_type svc.charge_uom svc.flows svc.status svc.vat_applicable tax_code.einvoice_type tax_code.tax_kind
   unl.airport_size unl.airports unl.cnt_name unl.code_src unl.customs_regimes unl.harbor_type unl.iata unl.icao unl.name_local unl.port_size unl.source_ref unl.sub_name unl.time_zone unl.transport_modes
-  unl.un_date unl.un_name unl.un_function unl.un_status unl.unl_name unl.unl_type unl.valid_from unl.valid_to unl.wpi_no uom.aliases uom.base_uom uom.symbol
+  unl.un_date unl.un_name unl.un_function unl.un_status unl.unl_name unl.unl_type unl.wpi_no uom.aliases uom.base_uom uom.symbol
 ', '\s+')) \gset
 select t.ok('language', 'every text column of Master Data has 12 languages', :'lack' = '', :'lack');
 

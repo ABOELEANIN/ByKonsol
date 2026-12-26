@@ -11072,5 +11072,6 @@
   "Enter the number and the day of the decision of customs": "Introduzca el número y el día de la decisión de la aduana",
   "A correction of this declaration is open already": "Ya hay una corrección abierta de esta declaración",
   "Another person has to confirm this, not the one who entered it": "Otra persona tiene que confirmar esto, no quien lo introdujo",
-  "Choose yes or no": "Elija sí o no"
+  "Choose yes or no": "Elija sí o no",
+  "The codes follow {a}, compared on {b}": "Los códigos siguen {a}, comparados el {b}"
 }
