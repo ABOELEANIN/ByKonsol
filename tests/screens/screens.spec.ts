@@ -9715,7 +9715,7 @@ test.describe('My MAP close-ups', () => {
         if (name === 'Road Runner')
           await expect
             .poll(() => files, { timeout: 30_000 })
-            .toEqual(expect.arrayContaining(['truck-small.webp', 'truck-pickup.glb']))
+            .toEqual(expect.arrayContaining(['truck-dbb.webp', 'truck-dbb.glb']))
         await back.click()
         await expect(back).toHaveCount(0)
       }

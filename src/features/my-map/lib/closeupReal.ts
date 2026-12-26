@@ -20,8 +20,9 @@ const CARGO: Record<string, number[]> = {
 const PALLET = [1.05, 1.5, 1.6]
 /** Trucks that are not loaded with pallets side by side */
 const TRUCK_LOADS: Record<string, number[]> = {
-  'truck-mini': [0.95, 0.7, 0.8],
-  'truck-pickup': [1.1, 0.75, 0.7],
+  'truck-tmn': [1, 0.7, 0.8],
+  'truck-dbb': [1.1, 0.75, 0.7],
+  'truck-jmb': [1.1, 1.3, 0.9],
   'truck-container': BOX_40,
   'truck-flatbed': [2.2, 2, 2],
   'truck-low-loader': [2.6, 1.5, 5],
@@ -52,6 +53,9 @@ const NAMES: Record<string, { w: number; h: number; color: string }> = {
   FLIGHT: { w: 0.16, h: 0.022, color: '#1D4E89' },
   TRUCK: { w: 0.5, h: 0.05, color: '#1D4E89' },
 }
+
+/** These trucks have the name on a painted door */
+const DARK_DOORS = ['TMN', 'DBB']
 
 /** The track a train stands on, in front of the yard */
 const TRACK: Record<string, number> = { 'place-dry-port': 50.1, 'place-multimodal': 48.3 }
@@ -145,7 +149,8 @@ export abstract class CloseUpReal extends CloseUpScene {
 
   /** The name on both sides and at the back, where the model has room for it */
   private names(inner: Obj3D, scene: Obj3D, spec: Stage['spec'], length: number) {
-    const { w, h, color } = NAMES[spec.kind]
+    const { w, h, color: ink } = NAMES[spec.kind]
+    const color = DARK_DOORS.includes(spec.vtype || '') ? '#FFFFFF' : ink
     const text = (spec.kind === 'TRUCK' ? spec.sub || spec.name : spec.name).toUpperCase()
     const sides = [
       { side: 'name_left', wide: w, high: h },

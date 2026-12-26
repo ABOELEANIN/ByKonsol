@@ -54,24 +54,25 @@ const ABROAD = [
   { code: 'FEX', label: 'Express (FEX)' },
   ...LOAD_TYPES.map(({ code, label }) => ({ code, label })),
 ]
-const AT_HOME = [
-  { code: 'TMN', label: 'Tomnya, very small truck (TMN)' },
-  { code: 'DBB', label: 'Dababa, pickup (DBB)' },
-  { code: 'JMB', label: 'Jumbo truck (JMB)' },
-  { code: 'T45', label: 'Trailer 45 ft (T45)' },
+type Truck = { code: string; label: string; icon: `truck-${'tmn' | 'dbb' | 'jmb' | 't45'}` }
+export const TRUCKS: Truck[] = [
+  { code: 'TMN', label: 'Tomnya, very small truck (TMN)', icon: 'truck-tmn' },
+  { code: 'DBB', label: 'Dababa, pickup (DBB)', icon: 'truck-dbb' },
+  { code: 'JMB', label: 'Jumbo truck (JMB)', icon: 'truck-jmb' },
+  { code: 'T45', label: 'Trailer 45 ft (T45)', icon: 'truck-t45' },
 ]
 /** The name of a truck at home (TMN, DBB, JMB, T45); empty for another code */
-export const truckLabel = (code: string | null | undefined) => AT_HOME.find(t => t.code === code)?.label ?? ''
+export const truckLabel = (code: string | null | undefined) => TRUCKS.find(t => t.code === code)?.label ?? ''
 /** The trucks that occur, the smallest first */
-export const trucksAmong = (codes: (string | null | undefined)[]) => AT_HOME.filter(t => codes.includes(t.code))
-export const modesOf = (flow: string) => (flow === 'LIN' || flow === 'LOU' ? AT_HOME : ABROAD)
+export const trucksAmong = (codes: (string | null | undefined)[]) => TRUCKS.filter(t => codes.includes(t.code))
+export const modesOf = (flow: string) => (flow === 'LIN' || flow === 'LOU' ? TRUCKS : ABROAD)
 
 const find = (code: string | null | undefined) => LOAD_TYPES.find(t => t.code === code)
 
 export const loadLabel = (code: string | null | undefined) => find(code)?.label ?? ''
 export const loadRule = (code: string | null | undefined) => find(code)?.rule ?? ''
-/** The name of its picture in the icon set */
-export const loadIcon = (code: string | null | undefined) => find(code)?.icon
+/** The picture of a load type or of a truck at home in the icon set */
+export const loadIcon = (code: string | null | undefined) => [...LOAD_TYPES, ...TRUCKS].find(t => t.code === code)?.icon
 /** The load types for sea or land; none by air */
 export const loadsOf = (mode: string) => LOAD_TYPES.filter(t => t.mode === mode)
 /** The load types that occur, in the fixed order */
