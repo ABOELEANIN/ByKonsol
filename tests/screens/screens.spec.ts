@@ -2872,6 +2872,8 @@ test('my profile of the Super Admin: the own department is saved, and the own e-
   for (const place of ['Portal desk', 'Portal support']) {
     await main.getByLabel('DEPARTMENT').selectOption({ label: place })
     await save.click()
+    // the button is also grey while it saves: a reload then would stop the save
+    await expect(page.getByText(/Your details are saved/)).toBeVisible()
     await expect(save).toBeDisabled()
     await page.reload()
     await expect(main.getByLabel('DEPARTMENT').locator('option:checked')).toHaveText(place)
