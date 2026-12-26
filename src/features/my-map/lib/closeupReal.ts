@@ -155,6 +155,7 @@ export abstract class CloseUpReal extends CloseUpScene {
       const m = this.decal(inner, text, wide * length, high * length, color, null, [0, 0, 0], 0)
       m.position.copy(at.position)
       m.quaternion.copy(at.quaternion)
+      m.scale.copy(at.scale) // smaller on a door or a low side wall
       m.translateZ(0.12)
     })
   }

@@ -10587,7 +10587,7 @@
   "The reference is given when you create the shipment: organization, flow, mode of transport and number.": "शिपमेंट बनाने पर संदर्भ दिया जाता है: संगठन, प्रवाह, परिवहन का तरीका और संख्या।",
   "Air freight (AFR)": "हवाई माल (AFR)",
   "Express (FEX)": "एक्सप्रेस (FEX)",
-  "Dababa, small truck (DBB)": "दबाबा, छोटा ट्रक (DBB)",
+  "Dababa, pickup (DBB)": "दबाबा, पिकअप (DBB)",
   "Jumbo truck (JMB)": "जंबो ट्रक (JMB)",
   "Trailer 45 ft (T45)": "45 फुट ट्रेलर (T45)",
   "Open the order in the ERP. Compare the number, the external organization, the goods, the quantities and the prices.": "ERP में ऑर्डर खोलें। संख्या, बाहरी संगठन, माल, मात्राएँ और मूल्य मिलाएँ।",

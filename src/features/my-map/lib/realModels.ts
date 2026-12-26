@@ -43,7 +43,7 @@ const TRUCKS: [string, (l: Load) => boolean][] = [
 const shared = <V>(all: V[]) => (new Set(all).size === 1 ? all[0] : null)
 
 /** A truck at home has its own model; a 45 ft trailer (T45) is always one of the long ones */
-const AT_HOME: Record<string, string> = { DBB: 'truck-pickup', JMB: 'truck-rigid' }
+const AT_HOME: Record<string, string> = { DBB: 'truck-pickup', JMB: 'truck-dropside' }
 const SHORT = ['van-delivery', 'truck-rigid']
 
 function truckFor({ cargo, vtype, seed = 0 }: W3CloseUp) {

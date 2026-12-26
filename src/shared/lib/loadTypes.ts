@@ -55,7 +55,7 @@ const ABROAD = [
   ...LOAD_TYPES.map(({ code, label }) => ({ code, label })),
 ]
 const AT_HOME = [
-  { code: 'DBB', label: 'Dababa, small truck (DBB)' },
+  { code: 'DBB', label: 'Dababa, pickup (DBB)' },
   { code: 'JMB', label: 'Jumbo truck (JMB)' },
   { code: 'T45', label: 'Trailer 45 ft (T45)' },
 ]

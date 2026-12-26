@@ -10587,7 +10587,7 @@
   "The reference is given when you create the shipment: organization, flow, mode of transport and number.": "创建货运时自动给出参考号：组织、流程、运输方式和编号。",
   "Air freight (AFR)": "空运 (AFR)",
   "Express (FEX)": "快递 (FEX)",
-  "Dababa, small truck (DBB)": "Dababa 小型卡车 (DBB)",
+  "Dababa, pickup (DBB)": "Dababa 皮卡 (DBB)",
   "Jumbo truck (JMB)": "大型卡车 (JMB)",
   "Trailer 45 ft (T45)": "45英尺拖车 (T45)",
   "Open the order in the ERP. Compare the number, the external organization, the goods, the quantities and the prices.": "在 ERP 中打开订单，核对编号、外部组织、货物、数量和价格。",

@@ -10587,7 +10587,7 @@
   "The reference is given when you create the shipment: organization, flow, mode of transport and number.": "La référence est donnée à la création de l'expédition : organisation, flux, mode de transport et numéro.",
   "Air freight (AFR)": "Fret aérien (AFR)",
   "Express (FEX)": "Express (FEX)",
-  "Dababa, small truck (DBB)": "Dababa, petit camion (DBB)",
+  "Dababa, pickup (DBB)": "Dababa, pick-up (DBB)",
   "Jumbo truck (JMB)": "Camion jumbo (JMB)",
   "Trailer 45 ft (T45)": "Remorque de 45 pieds (T45)",
   "Open the order in the ERP. Compare the number, the external organization, the goods, the quantities and the prices.": "Ouvrez la commande dans l’ERP. Comparez le numéro, l’organisation externe, les marchandises, les quantités et les prix.",

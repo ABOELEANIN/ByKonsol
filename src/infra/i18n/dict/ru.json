@@ -10587,7 +10587,7 @@
   "The reference is given when you create the shipment: organization, flow, mode of transport and number.": "Номер присваивается при создании отправки: организация, поток, вид транспорта и порядковый номер.",
   "Air freight (AFR)": "Авиаперевозка (AFR)",
   "Express (FEX)": "Экспресс (FEX)",
-  "Dababa, small truck (DBB)": "Дабаба, малый грузовик (DBB)",
+  "Dababa, pickup (DBB)": "Дабаба, пикап (DBB)",
   "Jumbo truck (JMB)": "Грузовик джамбо (JMB)",
   "Trailer 45 ft (T45)": "Прицеп 45 футов (T45)",
   "Open the order in the ERP. Compare the number, the external organization, the goods, the quantities and the prices.": "Откройте заказ в ERP. Сравните номер, внешнюю организацию, товары, количества и цены.",
