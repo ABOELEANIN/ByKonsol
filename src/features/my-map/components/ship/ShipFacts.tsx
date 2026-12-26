@@ -7,11 +7,11 @@ import { CarrierLink, carrierWord, Row } from './parts'
 const amount = (n: number | null | undefined, unit = '', digits = 0) =>
   n == null ? null : `${fmtNum(n, digits)} ${unit}`.trim()
 
-/** The load type: its picture and its name */
+/** A load type or a truck: its picture and its name */
 const Load = ({ code }: { code: string }) => (
-  <span title={loadRule(code)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+  <span title={loadRule(code) || undefined} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
     <LoadSign load={code} />
-    <span>{loadLabel(code)}</span>
+    <span>{loadLabel(code) || truckLabel(code)}</span>
   </span>
 )
 
@@ -24,7 +24,7 @@ export function ShipFacts({ s, isAdmin, onCarrier }: { s: Ship; isAdmin: boolean
       <Row k="Flow" v={`${s.module || ''} · ${DIR_LABEL[s.direction]}`} />
       <Row k="Mode of transport" v={motText(s).join(' · ')} words />
       <Row k="Load type" v={s.load ? <Load code={s.load} /> : null} words />
-      <Row k="Truck type" v={truckLabel(s.truck)} words />
+      <Row k="Truck type" v={s.truck && truckLabel(s.truck) ? <Load code={s.truck} /> : null} words />
       <Row k={carrierWord(s)} v={s.carrier_name ? <CarrierLink s={s} size={12} onCarrier={onCarrier} /> : null} />
       <Row k="Carrier / LSP" v={s.lsp} />
       <Row k="ETD" v={fmtDate(s.etd)} />

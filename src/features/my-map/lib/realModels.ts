@@ -42,9 +42,8 @@ const TRUCKS: [string, (l: Load) => boolean][] = [
 /** What all of them have in common */
 const shared = <V>(all: V[]) => (new Set(all).size === 1 ? all[0] : null)
 
-/** A truck at home has its own model; a 45 ft trailer (T45) is always one of the long ones */
-const AT_HOME: Record<string, string> = { TMN: 'truck-mini', DBB: 'truck-pickup', JMB: 'truck-dropside' }
-const SHORT = ['van-delivery', 'truck-rigid']
+/** A truck at home has its own model, whatever it carries */
+const AT_HOME: Record<string, string> = { TMN: 'truck-tmn', DBB: 'truck-dbb', JMB: 'truck-jmb', T45: 'truck-t45' }
 
 function truckFor({ cargo, vtype, seed = 0 }: W3CloseUp) {
   const own = AT_HOME[vtype || '']
@@ -55,8 +54,7 @@ function truckFor({ cargo, vtype, seed = 0 }: W3CloseUp) {
     units: unitsIn(cargo),
     alone: cargo.length === 1,
   }
-  const fits = TRUCKS.filter(([name]) => vtype !== 'T45' || !SHORT.includes(name))
-  return fits.find(([, suits]) => suits(load))?.[0] ?? pick(CARRIERS.TRUCK, seed)
+  return TRUCKS.find(([, suits]) => suits(load))?.[0] ?? pick(CARRIERS.TRUCK, seed)
 }
 /** Small planes only where everything fits */
 function planeFor(cargo: W3CargoItem[], seed: number) {

@@ -1,7 +1,7 @@
 // What ICON LIBRARY lists: every icon of the app and the places that show it.
 import { NAV_CATALOG } from '@/features/navigation/catalog'
 import { FIELD_TYPES } from '@/features/work/forms'
-import { LOAD_TYPES } from '@/shared/lib/loadTypes'
+import { LOAD_TYPES, TRUCKS } from '@/shared/lib/loadTypes'
 import {
   COMPLIANCE_ICONS,
   FIELD_ICONS,
@@ -111,7 +111,8 @@ export function iconEntries(): IconEntry[] {
     add(WORKFLOW_ICONS[kind], { place: 'Workflow editor', label: WORKFLOW_LABELS[kind] })
   for (const f of FIELD_TYPES) add(FIELD_ICONS[f.type], { place: 'Form builder', label: f.label })
   for (const [name, use] of BUTTONS) add(name, use)
-  for (const l of LOAD_TYPES) add(l.icon, { place: 'Load type', label: l.label })
+  LOAD_TYPES.forEach(l => add(l.icon, { place: 'Load type', label: l.label }))
+  TRUCKS.forEach(t => add(t.icon, { place: 'Truck type', label: t.label }))
   for (const name of Object.values(WEBSITE_ICONS)) add(name, { place: 'Website' })
   const needed = neededIcons.map(n => ({ name: n.name, needed: true, uses: [{ place: n.place, label: n.label }] }))
   return [...needed, ...ICON_NAMES.map(name => ({ name, needed: false, uses: uses.get(name) ?? [] }))]
