@@ -11072,6 +11072,7 @@
   "A correction of this declaration is open already": "Исправление этой декларации уже открыто",
   "Another person has to confirm this, not the one who entered it": "Это должен подтвердить другой человек, а не тот, кто внёс",
   "Choose yes or no": "Выберите да или нет",
+  "The codes follow {a}, compared on {b}": "Коды соответствуют {a}, сверено {b}",
   "A closed defect stays as it is": "Закрытый дефект остаётся как есть",
   "A defect closes after a good retest, with its cause, its change and who is responsible.": "Дефект закрывается после хорошей повторной проверки, с причиной, изменением и ответственным.",
   "Another person has to review this run": "Этот запуск должен проверить другой человек",

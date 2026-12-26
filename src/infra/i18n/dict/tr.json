@@ -11072,6 +11072,7 @@
   "A correction of this declaration is open already": "Bu beyannamenin zaten açık bir düzeltmesi var",
   "Another person has to confirm this, not the one who entered it": "Bunu giren değil, başka bir kişi onaylamalı",
   "Choose yes or no": "Evet veya hayır seçin",
+  "The codes follow {a}, compared on {b}": "Kodlar {a} standardını izler, karşılaştırma tarihi {b}",
   "A closed defect stays as it is": "Kapatılmış bir kusur olduğu gibi kalır",
   "A defect closes after a good retest, with its cause, its change and who is responsible.": "Kusur, iyi bir yeniden testten sonra nedeni, değişikliği ve sorumlusuyla kapanır.",
   "Another person has to review this run": "Bu çalıştırmayı başka bir kişi incelemeli",

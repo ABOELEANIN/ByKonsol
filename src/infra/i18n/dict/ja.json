@@ -11072,6 +11072,7 @@
   "A correction of this declaration is open already": "この申告の訂正がすでに進行中です",
   "Another person has to confirm this, not the one who entered it": "入力した本人ではなく、別の人が確認する必要があります",
   "Choose yes or no": "はい、またはいいえを選んでください",
+  "The codes follow {a}, compared on {b}": "コードは{a}に準拠、{b}に照合",
   "A closed defect stays as it is": "完了した不具合はそのまま残ります",
   "A defect closes after a good retest, with its cause, its change and who is responsible.": "不具合は、再テストが合格した後、原因、変更内容、責任者を記録して完了します。",
   "Another person has to review this run": "この実行は別の人が確認する必要があります",

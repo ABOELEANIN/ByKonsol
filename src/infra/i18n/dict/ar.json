@@ -11072,6 +11072,7 @@
   "A correction of this declaration is open already": "يوجد تصحيح مفتوح لهذا البيان بالفعل",
   "Another person has to confirm this, not the one who entered it": "يجب أن يؤكد هذا شخص آخر، لا من أدخله",
   "Choose yes or no": "اختر نعم أو لا",
+  "The codes follow {a}, compared on {b}": "الرموز تتبع {a}، وقورنت به في {b}",
   "A closed defect stays as it is": "يبقى العيب المغلق كما هو",
   "A defect closes after a good retest, with its cause, its change and who is responsible.": "يُغلق العيب بعد إعادة اختبار ناجحة، مع سببه وما تم تغييره ومن المسؤول.",
   "Another person has to review this run": "يجب أن يراجع شخص آخر هذا التشغيل",

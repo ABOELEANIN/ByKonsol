@@ -11072,6 +11072,7 @@
   "A correction of this declaration is open already": "Já existe uma correção aberta desta declaração",
   "Another person has to confirm this, not the one who entered it": "Outra pessoa tem de confirmar isto, não quem o introduziu",
   "Choose yes or no": "Escolha sim ou não",
+  "The codes follow {a}, compared on {b}": "Os códigos seguem {a}, comparados em {b}",
   "A closed defect stays as it is": "Um defeito encerrado fica como está",
   "A defect closes after a good retest, with its cause, its change and who is responsible.": "Um defeito é encerrado após um novo teste bom, com a causa, a alteração e a pessoa responsável.",
   "Another person has to review this run": "Outra pessoa tem de rever esta execução",

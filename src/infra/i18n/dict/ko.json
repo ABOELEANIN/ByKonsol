@@ -11072,6 +11072,7 @@
   "A correction of this declaration is open already": "이 신고서의 정정이 이미 열려 있습니다",
   "Another person has to confirm this, not the one who entered it": "입력한 사람이 아닌 다른 사람이 확인해야 합니다",
   "Choose yes or no": "예 또는 아니요를 선택하세요",
+  "The codes follow {a}, compared on {b}": "코드는 {a}을(를) 따르며 {b}에 대조함",
   "A closed defect stays as it is": "종료된 결함은 그대로 남습니다",
   "A defect closes after a good retest, with its cause, its change and who is responsible.": "결함은 재시험이 합격한 뒤 원인, 변경 내용, 책임자를 기록하고 종료됩니다.",
   "Another person has to review this run": "이 실행은 다른 사람이 검토해야 합니다",

@@ -11072,6 +11072,7 @@
   "A correction of this declaration is open already": "此报关单已有一项未完成的更正",
   "Another person has to confirm this, not the one who entered it": "须由另一人确认，而不是录入人",
   "Choose yes or no": "请选择是或否",
+  "The codes follow {a}, compared on {b}": "代码遵循{a}，于{b}核对",
   "A closed defect stays as it is": "已关闭的缺陷保持原样",
   "A defect closes after a good retest, with its cause, its change and who is responsible.": "缺陷在复测合格后关闭，并写明原因、更改和负责人。",
   "Another person has to review this run": "这次运行必须由另一个人复核",

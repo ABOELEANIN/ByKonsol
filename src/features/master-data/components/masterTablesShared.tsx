@@ -24,6 +24,10 @@ export interface Tbl {
   grp: string
   kind: string
   descr: string | null
+  /** The international standard the codes follow, its edition, and the day the list was compared with it */
+  standard?: string | null
+  edition?: string | null
+  standard_checked?: string | null
   cols: Col[]
   key_cols: string[]
   scope: 'portal' | 'company'

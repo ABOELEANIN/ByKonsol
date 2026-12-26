@@ -1,9 +1,9 @@
 # Data dictionary
 
-ISO/IEC 11179. Made from the descriptions in the database (`COMMENT ON`) after migration `20261226150000_compliance_tests` by `npm run db:docs`. Do not edit by hand: change the
+ISO/IEC 11179. Made from the descriptions in the database (`COMMENT ON`) after migration `20261226170000_compliance_tests` by `npm run db:docs`. Do not edit by hand: change the
 description in a migration and make it again.
 
-- Table level (this page): every table and view in the business schemas. 508 of 509 have a description.
+- Table level (this page): every table and view in the business schemas. 509 of 510 have a description.
 - Column level: run [`scripts/db-dictionary.sql`](../../scripts/db-dictionary.sql) for every column with its type and description.
 - Partitions (for example the monthly parts of `audit.change_log`) are left out; they share the description of their parent.
 
@@ -264,6 +264,7 @@ description in a migration and make it again.
 | `md.cnt`        | table | COUNTRY (master-data list CNT)                                                                                                                                |
 | `md.coo`        | table | CERTIFICATE OF ORIGIN (master-data list COO)                                                                                                                  |
 | `md.cur`        | table | CURRENCY (master-data list CUR)                                                                                                                               |
+| `md.cur_rate`   | table | Exchange rate of each currency (ISO 4217) to EGP for each day it was saved in the currency list; written by a trigger on md.cur                               |
 | `md.doc`        | table | DOCUMENT TYPE (master-data list DOC): own documents, CargoX document types and UN/EDIFACT 1001 codes. Filter on doc_list.                                     |
 | `md.flw`        | table | FLOW (master-data list FLW)                                                                                                                                   |
 | `md.fx_job`     | table | Daily exchange rate update: the switch (one row) and how the last run went.                                                                                   |

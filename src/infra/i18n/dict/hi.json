@@ -11072,6 +11072,7 @@
   "A correction of this declaration is open already": "इस घोषणा का एक सुधार पहले से खुला है",
   "Another person has to confirm this, not the one who entered it": "इसकी पुष्टि दूसरे व्यक्ति को करनी है, दर्ज करने वाले को नहीं",
   "Choose yes or no": "हाँ या नहीं चुनें",
+  "The codes follow {a}, compared on {b}": "कोड {a} के अनुसार हैं, {b} को मिलान किया गया",
   "A closed defect stays as it is": "बंद दोष जैसा है वैसा ही रहता है",
   "A defect closes after a good retest, with its cause, its change and who is responsible.": "दोष अच्छे पुनः परीक्षण के बाद बंद होता है, अपने कारण, बदलाव और ज़िम्मेदार व्यक्ति के साथ।",
   "Another person has to review this run": "इस रन की समीक्षा किसी दूसरे व्यक्ति को करनी होगी",

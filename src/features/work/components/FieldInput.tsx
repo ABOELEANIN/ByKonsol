@@ -54,7 +54,8 @@ export function useCurrencies() {
     if (curCache) return
     // the whole list: a search gives 100 rows at most, and there are more currencies than that
     wholeList(createClient(), 'CUR').then(({ data }) => {
-      const known = ((data?.rows || []) as [string, { CUR_NAME?: string }][])
+      const known = ((data?.rows || []) as [string, { CUR_NAME?: string; ACTIVE?: string }][])
+        .filter(([, row]) => row?.ACTIVE !== 'N')
         .map(([value, row]) => ({ value, label: `${value} — ${row?.CUR_NAME ?? ''}` }))
         .sort((a, b) => (a.value < b.value ? -1 : 1))
       if (known.length) curCache = known // an empty answer is not kept: the next form asks again
