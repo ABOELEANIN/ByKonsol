@@ -251,7 +251,7 @@ create function ops.fn_compliance_pack(p_run uuid) returns jsonb language sql st
     'results', (select jsonb_agg(to_jsonb(s) - '{id,run_id}'::text[] order by s.id) from ops.compliance_result s where s.run_id = r.id)) from ops.compliance_run r where r.id = p_run and r.status = 'DONE' $$;
 create function ops.fn_compliance_bring(p jsonb) returns uuid language plpgsql set search_path = '' as $$ declare v_id uuid := (p #>> '{run,id}')::uuid; r ops.compliance_run; begin
   if exists (select 1 from ops.compliance_run x where x.id = v_id) then return v_id; end if;
-  delete from ops.compliance_test; delete from ops.compliance_rule;
+  delete from ops.compliance_test where true; delete from ops.compliance_rule where true;
   insert into ops.compliance_rule select * from jsonb_populate_recordset(null::ops.compliance_rule, p -> 'rules'); insert into ops.compliance_test select * from jsonb_populate_recordset(null::ops.compliance_test, p -> 'tests');
   r := jsonb_populate_record(null::ops.compliance_run, p -> 'run');
   insert into ops.compliance_run (id, place, kind, what, status, tests, asked_name, asked_at, started_at, finished_at, taken_up, versions, self_test, gate, review, reviewed_name, reviewed_at, review_note)

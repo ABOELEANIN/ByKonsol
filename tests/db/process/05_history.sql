@@ -19,6 +19,8 @@ insert into t.not_logged values
   ('public.agent_email%', 'messages, kept as sent'), ('public.email_%', 'messages, kept as received'),
   ('public.wa_%', 'messages and link codes'), ('public.site_assistant_log', 'a log'), ('public.user_sessions', 'a log'),
   ('ops.approval_pass', 'holds a row only inside one decision; the decision is in ops.approval_decision'),
+  ('ops.compliance_rule', 'comes from the test files; each new set is a line of ops.compliance_event'), ('ops.compliance_test', 'comes from the test files; each new set is a line of ops.compliance_event'),
+  ('ops.compliance_result', 'written once and never changed: a history itself'),
   ('ops.deploy_%', 'who deploys now and before: a history itself'),
   ('public.order_edit_locks', 'who has an order open now; the change itself is in the history of the order'),
   ('public.map_%', 'sample shipments that move every two minutes'), ('public.name_translations', 'translations made by a job'),
