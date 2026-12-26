@@ -45,6 +45,9 @@ export type Order = {
   materials: Material[]
   expected: { item_code: string; qty: number; uom: string }[]
   moves: Move[]
+  /** How much was delivered in parts, and the order this one is a part of */
+  in_parts: number
+  part_of: string | null
 }
 export type LotPlace = {
   regime: string
@@ -161,6 +164,12 @@ export function compared(o: { expected: Order['expected']; materials: Material[]
 }
 
 export const over = (c: Compared) => (c.expected === null ? null : exact(c.taken - c.expected))
+
+/** The material of a part as the plan divides it: of 95 left to make, 19 take a fifth of what is in work */
+export const shareOf = (o: Pick<Order, 'planned' | 'in_parts'>, made: number, used: number) => {
+  const left = o.planned - o.in_parts
+  return left > 0 && made > 0 ? exact(Math.min(1, made / left) * used) : 0
+}
 
 /** The start of a component certificate for a finished order: its product and the parts that are in it. The value of a local part is not known here. */
 export const certificateOf = (o: Order) => ({

@@ -7484,6 +7484,12 @@ export type Database = {
         }
         Returns: undefined
       }
+      fn_zone_order_part: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
       fn_zone_order_save: {
         Args: {
           p: JsonInput | null

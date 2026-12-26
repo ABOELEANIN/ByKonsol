@@ -38,6 +38,7 @@ export function useMaking({ change }: Pick<Zones, 'change'>) {
     saveOutside: (f: OutsideForm) => outside.save(() => run(() => data.saveMove(db, f))),
     saveMove: (p: Json) => run(() => data.saveMove(db, p)),
     step: (p: Json) => run(() => data.orderStep(db, p)),
+    deliver: (p: Json) => run(() => data.deliverPart(db, p)),
     undo: (id: number, reason: string) => run(() => data.undoMove(db, id, reason)),
   }
 }

@@ -4,14 +4,16 @@
 
 Duty that was paid on materials is claimed back after the products are exported.
 
-**9.8 of 10**, target 10. Measured 2026-12-25 on release 34 (migration 20261226013000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 can lower a score, never raise it.
+**9.8 of 10**, target 10. Measured 2026-12-26 on release 40 (migration 20261226110000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 or V7.1 can lower a score, never raise it.
 
-Before (programme V6.0) and now: 10.0 → **9.8**
+Before (programme V7.0) and now: 9.8 → **9.8**
 
-What the programme V7.0 corrected:
+What the programmes V7.0 and V7.1 corrected:
 
 - A drawback import has differences of its own in the yearly report (release 28)
 - Random imports, claims and payments are tested (release 32)
+- A claim on an unconfirmed rule needs an approved exception (release 38)
+- Giving back a guarantee needs a second person (release 39)
 
 - Tables: `cst.declaration_tax`, `cst.claim`, `cst.claim_line`, `cst.claim_event`, `goods_services.export_consumption_alloc`, `goods_services.entitlement_scheme`, `cst.regime_pair`, `cst.return_export`
 - Code: `src/features/claims/`, `src/features/customs/components/custody/`, `supabase/migrations/20261223233000_guarantees_and_claims.sql`, `supabase/migrations/20261224143000_goods_returned_abroad.sql`
@@ -48,7 +50,8 @@ What the programme V7.0 corrected:
 
 | Id     | Acceptance criterion                                                           | Status        | Points | Evidence                         | Acceptance tests                  | Still open |
 | ------ | ------------------------------------------------------------------------------ | ------------- | ------ | -------------------------------- | --------------------------------- | ---------- |
-| DRW-12 | VAT is not in the drawback, and never more is claimed than was paid and proven | VERIFIED PASS | 1.0    | 54_acceptance.sql; 29_claims.sql | [39, 48, 63](../TEST_EVIDENCE.md) |            |
+| DRW-12 | VAT is not in the drawback, and never more is claimed than was paid and proven | VERIFIED PASS | 0.5    | 54_acceptance.sql; 29_claims.sql | [39, 48, 63](../TEST_EVIDENCE.md) |            |
+| DRW-16 | Giving back a guarantee needs the word of a second person                      | VERIFIED PASS | 0.5    | 70_work_roles.sql                |                                   |            |
 
 ## Workflow and automation (10 %)
 

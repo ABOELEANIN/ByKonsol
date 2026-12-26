@@ -30,5 +30,6 @@ supersedes it.
 | [0022](0022-exceptions-and-exchange-rates.md)  | An unconfirmed rule needs an approved exception, and money keeps both currencies        | Accepted |
 | [0023](0023-work-roles.md)                     | Work roles open customs, quality and finance to the people who do the work              | Accepted |
 | [0024](0024-legal-sources-have-a-status.md)    | A legal source has a status and a history, and missing papers are a list of their own   | Accepted |
+| [0025](0025-a-part-of-an-order-is-an-order.md) | A delivered part of an order in a zone is an order of its own                           | Accepted |
 
 Template: copy [`template.md`](template.md).

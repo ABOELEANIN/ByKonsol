@@ -106,7 +106,7 @@ const made = `<!-- Made by \`npm run scorecard\` from ${SOURCE}, acceptance.json
 const when = `Measured ${s.measuredAt} on ${s.commit}. Self-assessed: this is not a certification.`
 const rules =
   'A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. ' +
-  'A criterion added by the programme V7.0 can lower a score, never raise it.'
+  'A criterion added by the programme V7.0 or V7.1 can lower a score, never raise it.'
 const proof = list =>
   list.map(p => `\`${p.file.split('/').at(-1)}\`: ${p.check === 'GAP: ' ? 'no gap found' : p.check}`).join('<br>')
 const change = (now, before) => `${one(before)} → **${one(now)}**`
@@ -130,17 +130,17 @@ ${when}
 
 - **Overall: ${one(overall)} of 10**, engineering and functions together divided by 20
 - **Functions: ${one(functional)} of 100**
-- **Engineering, by the weights of the programme V7.0: ${one(engineering)} of 100**. The same criteria by the weights of the
+- **Engineering, by the weights of the programme V7.1: ${one(engineering)} of 100**. The same criteria by the weights of the
   engineering programme are in [ENGINEERING_SCORECARD.md](ENGINEERING_SCORECARD.md)
 - **Modules: ${one(average)} of 10 on average**, see [MODULE_SCORECARD.md](MODULE_SCORECARD.md)
 - The 100 acceptance tests: [TEST_EVIDENCE.md](TEST_EVIDENCE.md); the 22 scenarios: [SCENARIO_EVIDENCE.md](SCENARIO_EVIDENCE.md)
 
 ${table(
-  ['', `Before: ${s.previousTotals.on}`, 'Now'],
+  ['', ...s.history.map(h => h.on), 'Now'],
   [
-    ['Engineering', one(s.previousTotals.engineering), one(engineering)],
-    ['Functions', one(s.previousTotals.functional), one(functional)],
-    ['Modules, average of 10', one(s.previousTotals.modules), one(average)],
+    ['Engineering', ...s.history.map(h => one(h.engineering)), one(engineering)],
+    ['Functions', ...s.history.map(h => one(h.functional)), one(functional)],
+    ['Modules, average of 10', ...s.history.map(h => one(h.modules)), one(average)],
   ],
 )}
 
@@ -254,9 +254,9 @@ ${m.purpose}
 
 **${one(score(m))} of 10**, target 10. ${when} ${rules}
 
-Before (programme V6.0) and now: ${change(score(m), m.previous)}
+Before (programme V7.0) and now: ${change(score(m), m.previous)}
 
-What the programme V7.0 corrected:
+What the programmes V7.0 and V7.1 corrected:
 
 ${m.corrections.map(x => `- ${x}`).join('\n')}
 

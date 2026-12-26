@@ -4,14 +4,16 @@
 
 All cost of bringing goods in, divided over the goods.
 
-**9.8 of 10**, target 10. Measured 2026-12-25 on release 34 (migration 20261226013000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 can lower a score, never raise it.
+**9.8 of 10**, target 10. Measured 2026-12-26 on release 40 (migration 20261226110000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 or V7.1 can lower a score, never raise it.
 
-Before (programme V6.0) and now: 9.8 → **9.8**
+Before (programme V7.0) and now: 9.8 → **9.8**
 
-What the programme V7.0 corrected:
+What the programmes V7.0 and V7.1 corrected:
 
 - The assessment of customs prepares the adjustment by itself, once (release 28)
 - Finance is reminded, and an adjustment is reconciled only by an entry read in from the books (release 30)
+- Settlements in other currencies with approved rates, and the books compared account by account (release 38)
+- Container days are counted every night (release 40)
 
 - Tables: `goods_services.landed_charge`, `goods_services.landed_run`, `goods_services.landed_allocation`, `goods_services.charge_type`, `ops.consignment_unit`, `cst.declaration_tax`, `cst.cost_adjustment`, `cst.cost_adjustment_part`, `cst.cost_adjustment_lot`, `cst.cost_adjustment_event`, `cst.obligation_treatment`
 - Code: `src/features/landed/`, `supabase/migrations/20261224023000_landed_cost.sql`, `tests/db/process/32_landed.sql`, `src/features/adjustments/`, `supabase/migrations/20261225143000_landed_cost_adjustments.sql`
@@ -31,12 +33,13 @@ What the programme V7.0 corrected:
 
 ## Calculation accuracy (15 %)
 
-| Id     | Acceptance criterion                                                                  | Status        | Points | Evidence                                                                                                                                                        | Acceptance tests                      | Still open |
-| ------ | ------------------------------------------------------------------------------------- | ------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ---------- |
-| LCM-2  | A cost of 100,000 divided 60, 30 and 10 % over the goods                              | VERIFIED PASS | 0.4    | 32_landed.sql "7: freight of 100,000"; the cents of an uneven division go to one lot                                                                            |                                       |            |
-| LCM-3  | Container days: 100 a day, 5 free days, back on day 8 and 12 makes 1,000              | VERIFIED PASS | 0.4    | 32_landed.sql "7: two containers"; a container that is not back takes no day of another; MY MAP uses the same count                                             |                                       |            |
-| LCM-8  | Division by container, TEU, order or a mix, and one invoice over several consignments | VERIFIED PASS | 0.4    | 39_landed_ways.sql: containers, TEU, orders and a mix of 60 and 40 %; one invoice over two consignments, taken back as a whole; tests/unit/customsPages.test.ts |                                       |            |
-| LCM-13 | 1,000,000 becomes 1,100,000, and 120,520 paid is divided without losing a cent        | VERIFIED PASS | 0.4    | 52_landed_adjustments.sql                                                                                                                                       | [82, 83, 84, 85](../TEST_EVIDENCE.md) |            |
+| Id     | Acceptance criterion                                                                                      | Status        | Points | Evidence                                                                                                                                                        | Acceptance tests                      | Still open |
+| ------ | --------------------------------------------------------------------------------------------------------- | ------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ---------- |
+| LCM-2  | A cost of 100,000 divided 60, 30 and 10 % over the goods                                                  | VERIFIED PASS | 0.3    | 32_landed.sql "7: freight of 100,000"; the cents of an uneven division go to one lot                                                                            |                                       |            |
+| LCM-3  | Container days: 100 a day, 5 free days, back on day 8 and 12 makes 1,000                                  | VERIFIED PASS | 0.3    | 32_landed.sql "7: two containers"; a container that is not back takes no day of another; MY MAP uses the same count                                             |                                       |            |
+| LCM-8  | Division by container, TEU, order or a mix, and one invoice over several consignments                     | VERIFIED PASS | 0.3    | 39_landed_ways.sql: containers, TEU, orders and a mix of 60 and 40 %; one invoice over two consignments, taken back as a whole; tests/unit/customsPages.test.ts |                                       |            |
+| LCM-13 | 1,000,000 becomes 1,100,000, and 120,520 paid is divided without losing a cent                            | VERIFIED PASS | 0.3    | 52_landed_adjustments.sql                                                                                                                                       | [82, 83, 84, 85](../TEST_EVIDENCE.md) |            |
+| LCM-22 | The days of containers that are out are counted every night, once, and only for costs that a person added | VERIFIED PASS | 0.3    | 72_parts_and_days.sql                                                                                                                                           |                                       |            |
 
 ## Regulatory compliance (15 %)
 
@@ -46,11 +49,12 @@ What the programme V7.0 corrected:
 
 ## Financial integrity (10 %)
 
-| Id     | Acceptance criterion                                                                                      | Status        | Points | Evidence                                     | Acceptance tests                          | Still open |
-| ------ | --------------------------------------------------------------------------------------------------------- | ------------- | ------ | -------------------------------------------- | ----------------------------------------- | ---------- |
-| LCM-14 | Finance chooses the treatment, a second person approves, the entry in the books belongs to one adjustment | VERIFIED PASS | 0.3    | 52_landed_adjustments.sql; 54_acceptance.sql | [86, 87, 99](../TEST_EVIDENCE.md)         |            |
-| LCM-15 | A cost with unknown duty is not final                                                                     | VERIFIED PASS | 0.3    | 46_home_use.sql; 32_landed.sql               | [42, 46](../TEST_EVIDENCE.md)             |            |
-| LCM-21 | An adjustment is reconciled only by an entry read in from the books                                       | VERIFIED PASS | 0.3    | 57_guarantees_finance_support.sql            | [scenario 3, 12](../SCENARIO_EVIDENCE.md) |            |
+| Id     | Acceptance criterion                                                                                                | Status        | Points | Evidence                                     | Acceptance tests                          | Still open |
+| ------ | ------------------------------------------------------------------------------------------------------------------- | ------------- | ------ | -------------------------------------------- | ----------------------------------------- | ---------- |
+| LCM-14 | Finance chooses the treatment, a second person approves, the entry in the books belongs to one adjustment           | VERIFIED PASS | 0.3    | 52_landed_adjustments.sql; 54_acceptance.sql | [86, 87, 99](../TEST_EVIDENCE.md)         |            |
+| LCM-15 | A cost with unknown duty is not final                                                                               | VERIFIED PASS | 0.3    | 46_home_use.sql; 32_landed.sql               | [42, 46](../TEST_EVIDENCE.md)             |            |
+| LCM-21 | An adjustment is reconciled only by an entry read in from the books                                                 | VERIFIED PASS | 0.3    | 57_guarantees_finance_support.sql            | [scenario 3, 12](../SCENARIO_EVIDENCE.md) |            |
+| LCM-23 | An adjustment in another currency keeps the amount of customs beside the amount of the books, with an approved rate | VERIFIED PASS | 0.3    | 69_currency_and_exceptions.sql               | [scenario 20](../SCENARIO_EVIDENCE.md)    |            |
 
 ## Workflow and automation (10 %)
 

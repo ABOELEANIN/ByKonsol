@@ -4,13 +4,14 @@
 
 Goods that enter the United States free of duty when enough of their value comes from the zone, Israel and the United States.
 
-**9.8 of 10**, target 10. Measured 2026-12-25 on release 34 (migration 20261226013000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 can lower a score, never raise it.
+**9.8 of 10**, target 10. Measured 2026-12-26 on release 40 (migration 20261226110000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 or V7.1 can lower a score, never raise it.
 
-Before (programme V6.0) and now: 10.0 → **9.8**
+Before (programme V7.0) and now: 9.8 → **9.8**
 
-What the programme V7.0 corrected:
+What the programmes V7.0 and V7.1 corrected:
 
 - Lists with search, order, own views and download (release 31)
+- Every source has a status and a review pack (release 39)
 
 - Tables: `goods_services.origin_rule`, `goods_services.origin_scheme`, `cst.reg_source`, `cst.qiz_facility`, `cst.qiz_rule`, `cst.qiz_period`, `cst.qiz_entry`, `cst.last_day_notice`
 - Code: `src/features/claims/components/Sources.tsx`, `src/features/qiz/`, `supabase/migrations/20261224033000_qiz_periods.sql`
@@ -35,9 +36,10 @@ What the programme V7.0 corrected:
 
 ## Regulatory compliance (15 %)
 
-| Id    | Acceptance criterion     | Status        | Points | Evidence                                                                                                                                                                                                                                                                                                                                                                                      | Acceptance tests | Still open |
-| ----- | ------------------------ | ------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------- |
-| QIZ-3 | The shares have a source | VERIFIED PASS | 1.5    | trade.gov/qiz-egypt: 35 %, 10.5 % and 11.7 %; the protocol of 2004 (Annex B): per company and calendar quarter, evidence within 15 days; the protocol is confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on); 10.5 % since 1 January 2008: answer of the owner on 25 December 2026, and AmCham Egypt, confirmed by the owner on the same day (cst.reg_source.verified_on) |                  |            |
+| Id     | Acceptance criterion                                                                                   | Status        | Points | Evidence                                                                                                                                                                                                                                                                                                                                                                                      | Acceptance tests | Still open |
+| ------ | ------------------------------------------------------------------------------------------------------ | ------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------- |
+| QIZ-3  | The shares have a source                                                                               | VERIFIED PASS | 0.8    | trade.gov/qiz-egypt: 35 %, 10.5 % and 11.7 %; the protocol of 2004 (Annex B): per company and calendar quarter, evidence within 15 days; the protocol is confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on); 10.5 % since 1 January 2008: answer of the owner on 25 December 2026, and AmCham Egypt, confirmed by the owner on the same day (cst.reg_source.verified_on) |                  |            |
+| QIZ-11 | The status of its legal sources and the missing papers are followed in the app, apart from the program | VERIFIED PASS | 0.8    | 71_rule_evidence.sql                                                                                                                                                                                                                                                                                                                                                                          |                  |            |
 
 ## Financial integrity (10 %)
 

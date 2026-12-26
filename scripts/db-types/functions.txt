@@ -514,6 +514,7 @@ fn_qiz_rule_save(p jsonb)>uuid
 fn_zone_making()>jsonb
 fn_zone_move_save(p jsonb)>bigint
 fn_zone_move_undo(p_move bigint, p_reason text)>void
+fn_zone_order_part(p jsonb)>uuid
 fn_zone_order_save(p jsonb)>uuid
 fn_zone_order_step(p jsonb)>void
 fn_demo_list()>TABLE(id uuid, name text)

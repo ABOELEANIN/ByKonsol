@@ -25,7 +25,7 @@ const order = {
   ...{ id: 'o1', order_no: 'PO-1', regime: 'FREE_ZONE', item_code: 'SHIRT', description: 'Shirt', uom: 'EA' },
   ...{ planned: 100, started_on: '2026-12-01', status: 'OPEN', produced: null, finished_on: null, note: null },
   ...{ reason: null, recipe_version: 1, prepared_by: 'Mona', finished_by: null, materials: [yarn, box] },
-  ...{ expected: [{ item_code: 'YARN', qty: 8, uom: 'KGM' }], moves: [move] },
+  ...{ expected: [{ item_code: 'YARN', qty: 8, uom: 'KGM' }], moves: [move], in_parts: 20, part_of: null },
 } as Order
 const lot = {
   ...{ regime: 'FREE_ZONE', item_code: 'YARN', lot_no: 'L1', description: 'Yarn', uom: 'KGM', book: 20 },
@@ -119,6 +119,44 @@ describe('the lists', () => {
     })
     expect(page.button('TAKE BACK')).toBeUndefined()
     expect(page.text()).toContain('-30')
+  })
+})
+
+describe('a part of an order', () => {
+  it('is delivered with a suggested share of the material that can be changed', async () => {
+    await show({ orders: [order] })
+    await page.press('SHOW')
+    expect(page.text()).toContain('Delivered in parts:')
+    expect(page.button('DELIVER PART')?.disabled).toBe(true)
+    await page.fill('QUANTITY IN THIS PART', '40')
+    await page.type('4', 'label input[type=number]')
+    await page.press('DELIVER PART')
+    expect(sent('fn_zone_order_part')).toEqual({
+      p: {
+        ...{ id: 'o1', produced: '40', day: '2026-12-24' },
+        materials: [
+          { item_code: 'YARN', lot_no: 'L1', qty: '4' },
+          { item_code: 'BOX', lot_no: null, qty: '2.5' },
+        ],
+      },
+    })
+    expect(page.box('QUANTITY IN THIS PART').value).toBe('')
+  })
+  it('keeps what was typed when it is refused', async () => {
+    await show({ orders: [order] }, { 'rpc.fn_zone_order_part': { error: { message: 'Finish the order instead.' } } })
+    await page.press('SHOW')
+    await page.fill('QUANTITY IN THIS PART', '80')
+    await page.press('DELIVER PART')
+    expect(page.box('QUANTITY IN THIS PART').value).toBe('80')
+  })
+  it('is not offered inside a part, nor without material in work', async () => {
+    await show({ orders: [{ ...order, part_of: 'o0', in_parts: 0 }] })
+    await page.press('SHOW')
+    expect(page.button('DELIVER PART')).toBeUndefined()
+    await page.leave()
+    await show({ orders: [{ ...order, materials: [] }] })
+    await page.press('SHOW')
+    expect(page.button('DELIVER PART')).toBeUndefined()
   })
 })
 

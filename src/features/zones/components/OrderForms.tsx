@@ -67,7 +67,9 @@ export function NewOrderWindow({ t, busy }: { t: MakingTab; busy: boolean }) {
           <Input value={f.note} maxLength={2000} onChange={e => set({ note: e.target.value })} />
         </Field>
       </div>
-      <Hint>One order is one batch. If the products are delivered in parts, make one order for each part.</Hint>
+      <Hint>
+        One order is one batch. If the products are ready in parts, open the order and deliver each part there.
+      </Hint>
     </FormWindow>
   )
 }

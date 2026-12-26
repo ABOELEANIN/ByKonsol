@@ -7,6 +7,14 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- An order in a free or economic zone is delivered in parts: DELIVER A PART in the order, with the material that is in it. The rest stays in work.
+- Days of containers that are still out raise the landed cost every night, once they were added as a cost.
+- WORK ROLES: customs, quality, factory and finance people see, prepare or approve in their areas. Giving back a guarantee needs a second person.
+- LEGAL SOURCES have a status, their earlier versions and a list of missing papers. A bookmark opened while signed out opens after the sign-in.
+- EXCEPTIONS: nothing goes to an authority on an unconfirmed rule without one that another person approved. EXCHANGE RATES: a settlement in another
+  currency keeps both amounts, and the books are compared account by account.
+- SHARED ORDERS: when a production order used one material from several imports, an approved share says which part belongs to which import.
+- APPROVED ORDERS: an approval counts when the ERP sent it or a second person compared it, and every line on a shipment is checked against its order.
 - UCR numbers of exports from Egypt, 19 digits from Nafeza, like the ACID numbers of imports: a field of the Export process, taken over by the export
   declaration, shown and found on My MAP, and named on the invoice, packing list, transport document and declaration.
 - A new shipment starts from an approved order: a purchase order inbound, a sales order outbound. An order keeps who approved it in the ERP, when, and the

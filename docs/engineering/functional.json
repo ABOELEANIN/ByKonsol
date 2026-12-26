@@ -1,8 +1,8 @@
 {
-  "_about": "Requirements of the owner's programmes V6.0 and V7.0 (sections 42 to 45) for the twelve compliance modules. FUNCTIONAL_SCORECARD.md, MODULE_SCORECARD.md and modules/*.md are made from this file by `npm run scorecard`. Never set a status without the evidence named beside it. A criterion that came with V7.0 (since: v7) can only lower a score: the script takes the lower of the two shares, with and without it, so that new passes hide nothing that is open.",
-  "programme": "v7",
-  "measuredAt": "2026-12-25",
-  "commit": "release 34 (migration 20261226013000)",
+  "_about": "Requirements of the owner's programmes V6.0, V7.0 and V7.1 (sections 42 to 45) for the twelve compliance modules. FUNCTIONAL_SCORECARD.md, MODULE_SCORECARD.md and modules/*.md are made from this file by `npm run scorecard`. Never set a status without the evidence named beside it. A criterion that came later (since: v7 or v7.1) can only lower a score: the script takes the lower of the two shares, with and without it, so that new passes hide nothing that is open.",
+  "programme": "v7.1",
+  "measuredAt": "2026-12-26",
+  "commit": "release 40 (migration 20261226110000)",
   "target": 100,
   "dimensions": [
     {
@@ -137,7 +137,7 @@
     },
     {
       "id": "F-2",
-      "name": "Purchasing and shipping",
+      "name": "Approved material PO and finished goods SO execution and shipping",
       "weight": 10,
       "criteria": [
         {
@@ -182,6 +182,26 @@
           "acceptance": [],
           "outstanding": "The approval is entered or read from a file; no ERP confirms it yet (F-2.3 and the connection to an ERP are criteria of their own)",
           "since": "v7"
+        },
+        {
+          "id": "F-2.6",
+          "requirement": "An approval counts only when the ERP sent it or a second person compared it; every line is checked by itself, for purchase and sales alike",
+          "status": "pass",
+          "evidence": "67_trusted_orders.sql, concurrent.sh, screens.spec.ts",
+          "acceptance": [],
+          "scenarios": [16, 17, 18],
+          "since": "v7.1",
+          "outstanding": ""
+        },
+        {
+          "id": "F-2.7",
+          "requirement": "The ERP of an organization sends its approved orders",
+          "status": "unverified",
+          "evidence": "The address that takes them in was tried with invented messages only: 67_trusted_orders.sql",
+          "acceptance": [],
+          "scenarios": [],
+          "since": "v7.1",
+          "outstanding": "An organization connects its ERP"
         }
       ]
     },
@@ -272,6 +292,26 @@
           "scenarios": [3],
           "since": "v7",
           "outstanding": ""
+        },
+        {
+          "id": "F-4.6",
+          "requirement": "Nothing goes to an authority on an unconfirmed rule without an exception that another person approved",
+          "status": "pass",
+          "evidence": "69_currency_and_exceptions.sql, concurrent.sh",
+          "acceptance": [],
+          "scenarios": [21],
+          "since": "v7.1",
+          "outstanding": ""
+        },
+        {
+          "id": "F-4.7",
+          "requirement": "A professional has signed the review of every legal source",
+          "status": "unverified",
+          "evidence": "The review packs are ready: REGULATORY_REVIEW_PACKS.md; the status of each source and what is missing: 71_rule_evidence.sql",
+          "acceptance": [],
+          "scenarios": [],
+          "since": "v7.1",
+          "outstanding": "A customs specialist signs the 29 packs"
         }
       ]
     },
@@ -320,6 +360,26 @@
           "acceptance": [],
           "scenarios": [8],
           "since": "v7",
+          "outstanding": ""
+        },
+        {
+          "id": "F-5.6",
+          "requirement": "A factory order with material of several imports has a result only after the shares of the imports are approved",
+          "status": "pass",
+          "evidence": "68_shared_orders.sql, concurrent.sh",
+          "acceptance": [],
+          "scenarios": [19],
+          "since": "v7.1",
+          "outstanding": ""
+        },
+        {
+          "id": "F-5.7",
+          "requirement": "An order in a zone is delivered in parts, each with its own material",
+          "status": "pass",
+          "evidence": "72_parts_and_days.sql, concurrent.sh, screens.spec.ts",
+          "acceptance": [],
+          "scenarios": [],
+          "since": "v7.1",
           "outstanding": ""
         }
       ]
@@ -426,6 +486,26 @@
           "scenarios": [3, 12],
           "since": "v7",
           "outstanding": ""
+        },
+        {
+          "id": "F-8.5",
+          "requirement": "A settlement in another currency keeps both amounts and an approved rate, and the books are compared account by account",
+          "status": "pass",
+          "evidence": "69_currency_and_exceptions.sql",
+          "acceptance": [],
+          "scenarios": [20],
+          "since": "v7.1",
+          "outstanding": ""
+        },
+        {
+          "id": "F-8.6",
+          "requirement": "The days of containers that are out raise the landed cost by themselves",
+          "status": "pass",
+          "evidence": "72_parts_and_days.sql",
+          "acceptance": [],
+          "scenarios": [],
+          "since": "v7.1",
+          "outstanding": ""
         }
       ]
     },
@@ -525,6 +605,16 @@
           "acceptance": [],
           "outstanding": "",
           "since": "v7"
+        },
+        {
+          "id": "F-11.4",
+          "requirement": "Customs, quality, factory and finance people work with the rights of their work role, and who prepared never approves",
+          "status": "pass",
+          "evidence": "70_work_roles.sql, rights of every role in tests/db/roles/rights.txt",
+          "acceptance": [],
+          "scenarios": [],
+          "since": "v7.1",
+          "outstanding": ""
         }
       ]
     },
@@ -581,6 +671,16 @@
           "evidence": "Finance reads in the entries of its accounting program as a file, and an adjustment counts as checked only when the same entry is there: 57_guarantees_finance_support.sql. No accounting program is connected",
           "acceptance": [],
           "outstanding": "The owner names the accounting program"
+        },
+        {
+          "id": "F-13.3",
+          "requirement": "The app opens at its own address, and a bookmark opened while signed out opens after the sign-in, also with a Google account",
+          "status": "partial",
+          "evidence": "ACCESS_AND_ADDRESS.md, wantedPage.test.ts, screens.spec.ts; the live address answers every minute check",
+          "acceptance": [],
+          "scenarios": [22],
+          "since": "v7.1",
+          "outstanding": "A real person signs in with Google on the live address and opens a bookmark"
         }
       ]
     }
@@ -731,12 +831,24 @@
           "scenarios": [1],
           "since": "v7",
           "outstanding": ""
+        },
+        {
+          "id": "FNL-15",
+          "dimension": "regulatory",
+          "requirement": "A claim on an unconfirmed rule is not sent without an exception approved by another person",
+          "status": "pass",
+          "evidence": "69_currency_and_exceptions.sql",
+          "acceptance": [],
+          "scenarios": [21],
+          "since": "v7.1",
+          "outstanding": ""
         }
       ],
       "previous": 9.0,
       "corrections": [
         "The refund for refused goods has a rule of its own, no longer read from the drawback schemes (release 28)",
-        "The whole way from the refusal to the closed refund is one test (release 32)"
+        "The whole way from the refusal to the closed refund is one test (release 32)",
+        "A claim on an unconfirmed rule needs an approved exception (release 38)"
       ]
     },
     "DRW": {
@@ -897,12 +1009,25 @@
           "scenarios": [],
           "since": "v7",
           "outstanding": ""
+        },
+        {
+          "id": "DRW-16",
+          "dimension": "finance",
+          "requirement": "Giving back a guarantee needs the word of a second person",
+          "status": "pass",
+          "evidence": "70_work_roles.sql",
+          "acceptance": [],
+          "scenarios": [],
+          "since": "v7.1",
+          "outstanding": ""
         }
       ],
-      "previous": 10.0,
+      "previous": 9.8,
       "corrections": [
         "A drawback import has differences of its own in the yearly report (release 28)",
-        "Random imports, claims and payments are tested (release 32)"
+        "Random imports, claims and payments are tested (release 32)",
+        "A claim on an unconfirmed rule needs an approved exception (release 38)",
+        "Giving back a guarantee needs a second person (release 39)"
       ]
     },
     "TAD": {
@@ -1100,13 +1225,26 @@
           "scenarios": [2],
           "since": "v7",
           "outstanding": ""
+        },
+        {
+          "id": "TAD-19",
+          "dimension": "regulatory",
+          "requirement": "A settlement on an unconfirmed rule is not sent without an exception approved by another person",
+          "status": "pass",
+          "evidence": "69_currency_and_exceptions.sql",
+          "acceptance": [],
+          "scenarios": [21],
+          "since": "v7.1",
+          "outstanding": ""
         }
       ],
       "previous": 9.4,
       "corrections": [
         "A difference belongs to its import line and is never set off against another (release 28)",
         "The amount of a settlement comes from the difference, not from the person who types (release 28)",
-        "Guarantees can be amended, claimed, cancelled and replaced (release 30)"
+        "Guarantees can be amended, claimed, cancelled and replaced (release 30)",
+        "The monthly charge counts from the registration of the import, and an unconfirmed rule needs an approved exception (release 38)",
+        "One factory order with several imports needs approved shares (release 37)"
       ]
     },
     "FZN": {
@@ -1275,12 +1413,24 @@
           "scenarios": [6],
           "since": "v7",
           "outstanding": ""
+        },
+        {
+          "id": "FZN-16",
+          "dimension": "flow",
+          "requirement": "An order is delivered in parts: the material of each part moves with it, the rest stays in work and nothing is counted twice",
+          "status": "pass",
+          "evidence": "72_parts_and_days.sql, concurrent.sh",
+          "acceptance": [],
+          "scenarios": [],
+          "since": "v7.1",
+          "outstanding": ""
         }
       ],
-      "previous": 10.0,
+      "previous": 9.8,
       "corrections": [
         "A place of filing, loading or discharge counts only with a confirmed use (release 28)",
-        "Lists with search, order, own views and download (release 31)"
+        "Lists with search, order, own views and download (release 31)",
+        "An order is delivered in parts, and the rest stays in work (release 40)"
       ]
     },
     "EZN": {
@@ -1473,12 +1623,36 @@
           "scenarios": [3, 4],
           "since": "v7",
           "outstanding": ""
+        },
+        {
+          "id": "EZN-18",
+          "dimension": "flow",
+          "requirement": "An order is delivered in parts: the material of each part moves with it, the rest stays in work and nothing is counted twice",
+          "status": "pass",
+          "evidence": "72_parts_and_days.sql, concurrent.sh",
+          "acceptance": [],
+          "scenarios": [],
+          "since": "v7.1",
+          "outstanding": ""
+        },
+        {
+          "id": "EZN-19",
+          "dimension": "regulatory",
+          "requirement": "A settlement on an unconfirmed rule is not sent without an exception approved by another person",
+          "status": "pass",
+          "evidence": "69_currency_and_exceptions.sql",
+          "acceptance": [],
+          "scenarios": [21],
+          "since": "v7.1",
+          "outstanding": ""
         }
       ],
-      "previous": 9.8,
+      "previous": 9.5,
       "corrections": [
         "A year closes only when every difference has its settlement or its approved answer (release 28)",
-        "One whole year, from two imports to closed books, is one test in which no amount is typed in (release 32)"
+        "One whole year, from two imports to closed books, is one test in which no amount is typed in (release 32)",
+        "An order is delivered in parts, and the rest stays in work (release 40)",
+        "One factory order with several imports needs approved shares (release 37)"
       ]
     },
     "TMP": {
@@ -1609,10 +1783,24 @@
           "scenarios": [7],
           "since": "v7",
           "outstanding": ""
+        },
+        {
+          "id": "TMP-13",
+          "dimension": "finance",
+          "requirement": "Giving back a guarantee needs the word of a second person",
+          "status": "pass",
+          "evidence": "70_work_roles.sql",
+          "acceptance": [],
+          "scenarios": [],
+          "since": "v7.1",
+          "outstanding": ""
         }
       ],
       "previous": 9.8,
-      "corrections": ["Guarantees can be amended, claimed, cancelled and replaced (release 30)"]
+      "corrections": [
+        "Guarantees can be amended, claimed, cancelled and replaced (release 30)",
+        "Giving back a guarantee needs a second person (release 39)"
+      ]
     },
     "IDA": {
       "name": "Industrial development",
@@ -1767,10 +1955,25 @@
           "scenarios": [8],
           "since": "v7",
           "outstanding": ""
+        },
+        {
+          "id": "IDA-16",
+          "dimension": "calc",
+          "requirement": "Without an approved share an order made from several imports gives no final approval use",
+          "status": "pass",
+          "evidence": "68_shared_orders.sql",
+          "acceptance": [],
+          "scenarios": [19],
+          "since": "v7.1",
+          "outstanding": ""
         }
       ],
       "previous": 8.6,
-      "corrections": ["Imports without an import approval are listed on the control tower (release 32)"]
+      "corrections": [
+        "Imports without an import approval are listed on the control tower (release 32)",
+        "What was used is never taken for an approval: shared orders need approved shares (release 37)",
+        "A work role for the people of the industrial approvals (release 39)"
+      ]
     },
     "ICA": {
       "name": "Industrial control",
@@ -1927,12 +2130,25 @@
           "scenarios": [8],
           "since": "v7",
           "outstanding": ""
+        },
+        {
+          "id": "ICA-16",
+          "dimension": "calc",
+          "requirement": "Without an approved share an order made from several imports gives no final quantity or duty",
+          "status": "pass",
+          "evidence": "68_shared_orders.sql",
+          "acceptance": [],
+          "scenarios": [19],
+          "since": "v7.1",
+          "outstanding": ""
         }
       ],
       "previous": 9.0,
       "corrections": [
         "Orders without accepted figures on their day are listed on the control tower (release 32)",
-        "New figures in the middle of a year leave earlier production as it was: tested through the yearly report (release 32)"
+        "New figures in the middle of a year leave earlier production as it was: tested through the yearly report (release 32)",
+        "One factory order with several imports needs approved shares (release 37)",
+        "Work roles for quality and factory people (release 39)"
       ]
     },
     "QIZ": {
@@ -2045,10 +2261,24 @@
           "scenarios": [],
           "since": "v7",
           "outstanding": "The owner or a manager goes through the pages and says what is wrong"
+        },
+        {
+          "id": "QIZ-11",
+          "dimension": "regulatory",
+          "requirement": "The status of its legal sources and the missing papers are followed in the app, apart from the program",
+          "status": "pass",
+          "evidence": "71_rule_evidence.sql",
+          "acceptance": [],
+          "scenarios": [],
+          "since": "v7.1",
+          "outstanding": ""
         }
       ],
-      "previous": 10.0,
-      "corrections": ["Lists with search, order, own views and download (release 31)"]
+      "previous": 9.8,
+      "corrections": [
+        "Lists with search, order, own views and download (release 31)",
+        "Every source has a status and a review pack (release 39)"
+      ]
     },
     "COO": {
       "name": "Certificate of origin",
@@ -2200,11 +2430,24 @@
           "scenarios": [9],
           "since": "v7",
           "outstanding": ""
+        },
+        {
+          "id": "COO-15",
+          "dimension": "regulatory",
+          "requirement": "A certificate on an unconfirmed rule is not issued without an exception approved by another person",
+          "status": "pass",
+          "evidence": "69_currency_and_exceptions.sql",
+          "acceptance": [],
+          "scenarios": [21],
+          "since": "v7.1",
+          "outstanding": ""
         }
       ],
-      "previous": 9.3,
+      "previous": 9.0,
       "corrections": [
-        "A corrected origin of a material gives a new result, and the old one stays with its reason: tested (release 32)"
+        "A corrected origin of a material gives a new result, and the old one stays with its reason: tested (release 32)",
+        "A certificate on an unconfirmed rule needs an approved exception (release 38)",
+        "Every agreement has a review pack with its open questions (release 39)"
       ]
     },
     "EDF": {
@@ -2356,12 +2599,24 @@
           "scenarios": [10],
           "since": "v7",
           "outstanding": ""
+        },
+        {
+          "id": "EDF-15",
+          "dimension": "regulatory",
+          "requirement": "The status of its legal sources and the missing papers are followed in the app, apart from the program",
+          "status": "pass",
+          "evidence": "71_rule_evidence.sql",
+          "acceptance": [],
+          "scenarios": [],
+          "since": "v7.1",
+          "outstanding": ""
         }
       ],
-      "previous": 8.5,
+      "previous": 8.3,
       "corrections": [
         "The expected money comes from the programme and the receipts of exports (release 30)",
-        "Support is proven to move no duty and no guarantee (release 32)"
+        "Support is proven to move no duty and no guarantee (release 32)",
+        "The missing decision of the Fund is a line of its own in the list of missing papers (release 39)"
       ]
     },
     "LCM": {
@@ -2580,12 +2835,36 @@
           "scenarios": [3, 12],
           "since": "v7",
           "outstanding": ""
+        },
+        {
+          "id": "LCM-22",
+          "dimension": "calc",
+          "requirement": "The days of containers that are out are counted every night, once, and only for costs that a person added",
+          "status": "pass",
+          "evidence": "72_parts_and_days.sql",
+          "acceptance": [],
+          "scenarios": [],
+          "since": "v7.1",
+          "outstanding": ""
+        },
+        {
+          "id": "LCM-23",
+          "dimension": "finance",
+          "requirement": "An adjustment in another currency keeps the amount of customs beside the amount of the books, with an approved rate",
+          "status": "pass",
+          "evidence": "69_currency_and_exceptions.sql",
+          "acceptance": [],
+          "scenarios": [20],
+          "since": "v7.1",
+          "outstanding": ""
         }
       ],
       "previous": 9.8,
       "corrections": [
         "The assessment of customs prepares the adjustment by itself, once (release 28)",
-        "Finance is reminded, and an adjustment is reconciled only by an entry read in from the books (release 30)"
+        "Finance is reminded, and an adjustment is reconciled only by an entry read in from the books (release 30)",
+        "Settlements in other currencies with approved rates, and the books compared account by account (release 38)",
+        "Container days are counted every night (release 40)"
       ]
     }
   },
@@ -2593,7 +2872,7 @@
     {
       "gate": "A critical financial calculation defect",
       "state": "met",
-      "evidence": "None known: all acceptance tests, the 15 scenarios and the random-number tests pass on this commit"
+      "evidence": "None known: all acceptance tests, the 22 scenarios and the random-number tests pass on this commit"
     },
     {
       "gate": "Unauthorized cross-tenant access",
@@ -2603,7 +2882,7 @@
     {
       "gate": "Duplicate settlement or recovery exposure",
       "state": "met",
-      "evidence": "55_exposures.sql, 59_random_years.sql and concurrent.sh"
+      "evidence": "55_exposures.sql, 59_random_years.sql, 68_shared_orders.sql and concurrent.sh"
     },
     {
       "gate": "Disabled mandatory regulatory validation",
@@ -2613,7 +2892,7 @@
     {
       "gate": "Incomplete fiscal-year exposure reconciliation",
       "state": "met",
-      "evidence": "Scenarios 3 and 4"
+      "evidence": "Scenarios 3, 4 and 19"
     },
     {
       "gate": "Unresolved critical database integrity errors",
@@ -2628,7 +2907,7 @@
     {
       "gate": "Unverified mandatory legal rules used in official processing",
       "state": "open",
-      "evidence": "12 of 29 sources are not confirmed by a person; the monthly charge was not compared with the Official Gazette"
+      "evidence": "12 of 29 sources are not confirmed by a person, and none is signed by a professional. Without an approved exception nothing on them goes to an authority"
     },
     {
       "gate": "Missing required operational or accounting approval",
@@ -2641,10 +2920,18 @@
       "evidence": "The restore is proven and timed; the minutes that would be lost are measured, and making a new project by hand is not timed"
     }
   ],
-  "previousTotals": {
-    "on": "25 December 2026, programme V6.0 (release 27)",
-    "engineering": 82.8,
-    "functional": 74.8,
-    "modules": 9.4
-  }
+  "history": [
+    {
+      "on": "25 December 2026, programme V6.0 (release 27)",
+      "engineering": 82.8,
+      "functional": 74.8,
+      "modules": 9.4
+    },
+    {
+      "on": "25 December 2026, programme V7.0 (releases 34 and 35)",
+      "engineering": 82.8,
+      "functional": 74.8,
+      "modules": 9.3
+    }
+  ]
 }

@@ -236,6 +236,12 @@ ready="do \$\$ begin execute t.order_step('O-RACE', 'FINISH', '{\"produced\": 9}
 together manager "$ready" approver "$ready"
 q "select t.ok('two at once', 'an order is finished once', (select status = 'FINISHED' and produced = 9 from cst.zone_order where order_no = 'O-RACE') and $(says 'not possible now'), '$(err)')" >/dev/null
 
+# two people deliver a part of one order at once: each part has its own material, never more than is in work
+part="do \$\$ begin execute format('select public.fn_zone_order_part(%L)', jsonb_build_object('id', t.order_id('O-PARTS'), 'produced', 50, 'day', current_date, 'materials', '[{\"item_code\": \"C-MAT\", \"lot_no\": \"M-1/1\", \"qty\": 60}]'::jsonb)); end \$\$"
+q "select t.as_person('manager'); do \$\$ begin perform t.do(t.order_sql('O-PARTS')); perform t.do(t.move('O-PARTS', 'ISSUE', 100, jsonb_build_object('moved_on', current_date))); end \$\$" >/dev/null
+together manager "$part" approver "$part"
+q "select t.ok('two at once', 'two people deliver a part: the material goes into one', (select count(*) = 1 from cst.zone_order where part_of = t.order_id('O-PARTS')) and $(says 'Only 40 of M-1/1'), '$(err)')" >/dev/null
+
 # a programme and a licence of a zone are kept once under one name, and two claims never go above a limit together
 twice platform platform "t.programme('Race')"
 q "select t.ok('two at once', 'two admins write the same programme: one is kept', (select count(*) = 1 from cst.support_programme where name = 'Race') and $(says 'already a programme'), '$(err)')" >/dev/null

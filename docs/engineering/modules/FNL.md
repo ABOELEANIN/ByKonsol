@@ -4,14 +4,15 @@
 
 Goods are bought in for the local market or for production: duty and VAT are paid for good. Only goods that were refused for good and left the country bring duty back.
 
-**9.0 of 10**, target 10. Measured 2026-12-25 on release 34 (migration 20261226013000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 can lower a score, never raise it.
+**9.0 of 10**, target 10. Measured 2026-12-26 on release 40 (migration 20261226110000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 or V7.1 can lower a score, never raise it.
 
-Before (programme V6.0) and now: 9.0 → **9.0**
+Before (programme V7.0) and now: 9.0 → **9.0**
 
-What the programme V7.0 corrected:
+What the programmes V7.0 and V7.1 corrected:
 
 - The refund for refused goods has a rule of its own, no longer read from the drawback schemes (release 28)
 - The whole way from the refusal to the closed refund is one test (release 32)
+- A claim on an unconfirmed rule needs an approved exception (release 38)
 
 - Tables: `cst.declaration`, `cst.declaration_tax`, `cst.quality_rejection`, `cst.rejection_settlement`, `cst.return_export`, `cst.return_departure`, `cst.claim`
 - Code: `src/features/customs/`, `src/features/claims/`, `supabase/migrations/20261225060000_home_use_apart_from_drawback.sql`
@@ -40,9 +41,10 @@ What the programme V7.0 corrected:
 
 ## Regulatory compliance (15 %)
 
-| Id    | Acceptance criterion                      | Status                | Points | Evidence                                                                                                  | Acceptance tests | Still open                                                          |
-| ----- | ----------------------------------------- | --------------------- | ------ | --------------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------- |
-| FNL-7 | The refund for refused goods has a source | PARTIALLY IMPLEMENTED | 0.8    | Customs Law 207 of 2020, articles 37 and 62, read as Arabic text of a law firm: one year from the payment |                  | Confirm the source; read the conditions in the executive regulation |
+| Id     | Acceptance criterion                                                                       | Status                | Points | Evidence                                                                                                  | Acceptance tests                       | Still open                                                          |
+| ------ | ------------------------------------------------------------------------------------------ | --------------------- | ------ | --------------------------------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------- |
+| FNL-7  | The refund for refused goods has a source                                                  | PARTIALLY IMPLEMENTED | 0.4    | Customs Law 207 of 2020, articles 37 and 62, read as Arabic text of a law firm: one year from the payment |                                        | Confirm the source; read the conditions in the executive regulation |
+| FNL-15 | A claim on an unconfirmed rule is not sent without an exception approved by another person | VERIFIED PASS         | 0.8    | 69_currency_and_exceptions.sql                                                                            | [scenario 21](../SCENARIO_EVIDENCE.md) |                                                                     |
 
 ## Financial integrity (10 %)
 

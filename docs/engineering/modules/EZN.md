@@ -4,14 +4,16 @@
 
 Goods in a special economic zone; a sale to Egypt is an import.
 
-**9.5 of 10**, target 10. Measured 2026-12-25 on release 34 (migration 20261226013000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 can lower a score, never raise it.
+**9.5 of 10**, target 10. Measured 2026-12-26 on release 40 (migration 20261226110000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 or V7.1 can lower a score, never raise it.
 
-Before (programme V6.0) and now: 9.8 → **9.5**
+Before (programme V7.0) and now: 9.5 → **9.5**
 
-What the programme V7.0 corrected:
+What the programmes V7.0 and V7.1 corrected:
 
 - A year closes only when every difference has its settlement or its approved answer (release 28)
 - One whole year, from two imports to closed books, is one test in which no amount is typed in (release 32)
+- An order is delivered in parts, and the rest stays in work (release 40)
+- One factory order with several imports needs approved shares (release 37)
 
 - Tables: `goods_services.lot`, `cst.guarantee`, `cst.reg_source`, `cst.custody_period`, `cst.custody_count`, `cst.component_certificate`, `cst.component_line`, `cst.valuation_rule`, `cst.zone_licence`, `cst.zone_licence_goods`, `cst.zone_order`, `cst.zone_move`, `cst.last_day_notice`, `cst.yearly_line`, `cst.settlement`
 - Code: `src/features/zones/`, `src/features/claims/`, `src/features/customs/components/custody/`, `supabase/migrations/20261223233000_guarantees_and_claims.sql`, `supabase/migrations/20261224003000_zone_custody.sql`, `supabase/migrations/20261224063000_programmes_and_licences.sql`, `supabase/migrations/20261224083000_zone_production.sql`, `src/features/yearly/`, `src/features/settlements/`
@@ -40,11 +42,12 @@ What the programme V7.0 corrected:
 
 ## Regulatory compliance (15 %)
 
-| Id     | Acceptance criterion                                                             | Status                | Points | Evidence                                                                                                                                        | Acceptance tests | Still open                   |
-| ------ | -------------------------------------------------------------------------------- | --------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------------------------- |
-| EZN-4  | Basis, ceiling and day of the rate have a source                                 | VERIFIED PASS         | 0.5    | Law 83 of 2002, executive regulation, articles 20 and 21, on sczone.eg; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on) |                  |                              |
-| EZN-5  | The insurance policy for moved goods has a source and can be kept as a guarantee | VERIFIED PASS         | 0.5    | Article 25; guarantee of the kind INSURANCE; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on)                            |                  |                              |
-| EZN-12 | Counts and shortages in economic zones have a source                             | PARTIALLY IMPLEMENTED | 0.3    | A page of the Customs Authority was read                                                                                                        |                  | A person confirms the source |
+| Id     | Acceptance criterion                                                                            | Status                | Points | Evidence                                                                                                                                        | Acceptance tests                       | Still open                   |
+| ------ | ----------------------------------------------------------------------------------------------- | --------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ---------------------------- |
+| EZN-4  | Basis, ceiling and day of the rate have a source                                                | VERIFIED PASS         | 0.4    | Law 83 of 2002, executive regulation, articles 20 and 21, on sczone.eg; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on) |                                        |                              |
+| EZN-5  | The insurance policy for moved goods has a source and can be kept as a guarantee                | VERIFIED PASS         | 0.4    | Article 25; guarantee of the kind INSURANCE; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on)                            |                                        |                              |
+| EZN-12 | Counts and shortages in economic zones have a source                                            | PARTIALLY IMPLEMENTED | 0.2    | A page of the Customs Authority was read                                                                                                        |                                        | A person confirms the source |
+| EZN-19 | A settlement on an unconfirmed rule is not sent without an exception approved by another person | VERIFIED PASS         | 0.4    | 69_currency_and_exceptions.sql                                                                                                                  | [scenario 21](../SCENARIO_EVIDENCE.md) |                              |
 
 ## Financial integrity (10 %)
 
@@ -55,9 +58,10 @@ What the programme V7.0 corrected:
 
 ## Workflow and automation (10 %)
 
-| Id    | Acceptance criterion             | Status        | Points | Evidence                                                                                                                                                                                                                                                        | Acceptance tests | Still open |
-| ----- | -------------------------------- | ------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------- |
-| EZN-6 | Warning when goods stay too long | VERIFIED PASS | 1.0    | cst.fn_last_days and the daily job customs-last-days, 37_last_days.sql: "the message names the paper, the day and what ends", "a day that moved is told again", "the messages of a day are sent once"; the last day of every lot in custody, and of the licence |                  |            |
+| Id     | Acceptance criterion                                                                                                         | Status        | Points | Evidence                                                                                                                                                                                                                                                        | Acceptance tests | Still open |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------- | ------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------- |
+| EZN-6  | Warning when goods stay too long                                                                                             | VERIFIED PASS | 0.5    | cst.fn_last_days and the daily job customs-last-days, 37_last_days.sql: "the message names the paper, the day and what ends", "a day that moved is told again", "the messages of a day are sent once"; the last day of every lot in custody, and of the licence |                  |            |
+| EZN-18 | An order is delivered in parts: the material of each part moves with it, the rest stays in work and nothing is counted twice | VERIFIED PASS | 0.5    | 72_parts_and_days.sql, concurrent.sh                                                                                                                                                                                                                            |                  |            |
 
 ## Frontend and user experience (5 %)
 

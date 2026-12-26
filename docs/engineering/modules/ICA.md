@@ -4,14 +4,16 @@
 
 How much material a product may use: what the organization expects, what it submitted, what the authority accepted, and what was really used.
 
-**9.0 of 10**, target 10. Measured 2026-12-25 on release 34 (migration 20261226013000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 can lower a score, never raise it.
+**9.0 of 10**, target 10. Measured 2026-12-26 on release 40 (migration 20261226110000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 or V7.1 can lower a score, never raise it.
 
-Before (programme V6.0) and now: 9.0 → **9.0**
+Before (programme V7.0) and now: 9.0 → **9.0**
 
-What the programme V7.0 corrected:
+What the programmes V7.0 and V7.1 corrected:
 
 - Orders without accepted figures on their day are listed on the control tower (release 32)
 - New figures in the middle of a year leave earlier production as it was: tested through the yearly report (release 32)
+- One factory order with several imports needs approved shares (release 37)
+- Work roles for quality and factory people (release 39)
 
 - Tables: `cst.norm`, `cst.norm_line`, `cst.loss_kind`, `cst.loss_treatment`, `cst.paper`, `cst.bom_use`, `cst.making_order`, `cst.making_move`, `cst.norm_dispute`, `cst.norm_dispute_event`
 - Code: `src/features/industrial/`, `supabase/migrations/20261225104500_industrial_control_authority.sql`
@@ -34,10 +36,11 @@ What the programme V7.0 corrected:
 
 ## Calculation accuracy (15 %)
 
-| Id    | Acceptance criterion                                                                 | Status        | Points | Evidence                  | Acceptance tests                  | Still open |
-| ----- | ------------------------------------------------------------------------------------ | ------------- | ------ | ------------------------- | --------------------------------- | ---------- |
-| ICA-5 | Loss on the net or the gross quantity, yields of several stages                      | VERIFIED PASS | 0.8    | 48_industrial_control.sql | [24, 25, 29](../TEST_EVIDENCE.md) |            |
-| ICA-6 | Mass balance: what came in is product, scrap, waste, loss, or named as not explained | VERIFIED PASS | 0.8    | 54_acceptance.sql         | [27, 28, 30](../TEST_EVIDENCE.md) |            |
+| Id     | Acceptance criterion                                                                         | Status        | Points | Evidence                  | Acceptance tests                       | Still open |
+| ------ | -------------------------------------------------------------------------------------------- | ------------- | ------ | ------------------------- | -------------------------------------- | ---------- |
+| ICA-5  | Loss on the net or the gross quantity, yields of several stages                              | VERIFIED PASS | 0.5    | 48_industrial_control.sql | [24, 25, 29](../TEST_EVIDENCE.md)      |            |
+| ICA-6  | Mass balance: what came in is product, scrap, waste, loss, or named as not explained         | VERIFIED PASS | 0.5    | 54_acceptance.sql         | [27, 28, 30](../TEST_EVIDENCE.md)      |            |
+| ICA-16 | Without an approved share an order made from several imports gives no final quantity or duty | VERIFIED PASS | 0.5    | 68_shared_orders.sql      | [scenario 19](../SCENARIO_EVIDENCE.md) |            |
 
 ## Regulatory compliance (15 %)
 

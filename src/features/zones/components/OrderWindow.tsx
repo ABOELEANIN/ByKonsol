@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { todayIso } from '@/shared/lib/format'
 import { Badge, Btn, C, Empty, Field, Select, Td } from '@/shared/ui/kit'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
@@ -22,14 +22,8 @@ import {
 import type { Making, Order, Stock } from '../lib/making'
 import { certificateForm, labelIn, qty } from '../lib/zones'
 import { Day, PickGoods, Quantity } from './OrderForms'
-import { FormWindow } from './parts'
-
-const Part = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section style={{ marginTop: 18 }}>
-    <h3 style={{ color: C.text, fontSize: 13, margin: '0 0 8px' }}>{title}</h3>
-    {children}
-  </section>
-)
+import { DeliverPart } from './DeliverPart'
+import { FormWindow, Part } from './parts'
 
 /** What was taken beside what the bill of material says */
 function Materials({ o }: { o: Order }) {
@@ -219,6 +213,11 @@ const Facts = ({ o }: { o: Order }) => (
       {qty(o.produced)} / {qty(o.planned)} {o.uom} · {o.started_on} – {o.finished_on || '…'}
       {o.reason ? ` · ${o.reason}` : ''}
     </Value>
+    {o.in_parts > 0 && (
+      <div>
+        <Word>Delivered in parts:</Word> <Value>{qty(o.in_parts)}</Value>
+      </div>
+    )}
   </div>
 )
 
@@ -236,6 +235,7 @@ export function OrderWindow({ m, t, all, o }: Props & { all: Making }) {
       <Materials o={o} />
       {open && <AddMove t={t} busy={m.busy} o={o} all={all} />}
       <Moves t={t} busy={m.busy} o={o} />
+      {open && !o.part_of && <DeliverPart t={t} busy={m.busy} o={o} />}
       {open && <Finish t={t} busy={m.busy} o={o} />}
     </FormWindow>
   )

@@ -1073,3 +1073,11 @@ Take a work role away | again | again: a work role taken away twice
 Take a work role away | breaks off halfway | halfway: take a work role away: nothing of it stays
 Take a work role away | works afterwards | afterwards: take a work role away
 Take a work role away | history | who did it: take a work role away
+Deliver a part of a production order | works | works: a part is in the products, the rest stays in work
+Deliver a part of a production order | wrong input | wrong input: a part of nothing
+Deliver a part of a production order | no right | no right: an internal user delivers a part
+Deliver a part of a production order | two at once | two at once: two people deliver a part: the material goes into one
+Deliver a part of a production order | again | again: the same part again is the next part, with its own material
+Deliver a part of a production order | breaks off halfway | halfway: deliver a part of an order: nothing of it stays
+Deliver a part of a production order | works afterwards | afterwards: deliver a part of an order
+Deliver a part of a production order | history | who did it: deliver a part of an order
