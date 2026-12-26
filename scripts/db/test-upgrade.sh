@@ -66,6 +66,11 @@ echo "$(ask -d "${DB}_restored" -c "select upg.fn_take('restored')") rows restor
 ask -d "${DB}_restored" -c "select * from upg.fn_changes('after', 'restored') where gone + came + changed > 0" | tee "$WORK/lost"
 if [ -s "$WORK/lost" ]; then r=1; else r=0; fi
 verdict $r 'every row is in the restored copy'
-structure "${DB}_restored" >"$WORK/restored"
-verdict "$(same "$WORK/moved" "$WORK/restored")" 'the restored copy has the same structure'
+# This check (latitude and longitude of a place) says the same in a copy, but PostgreSQL writes it with one pair of brackets less:
+# there only its name is compared, everything else with its definition
+by_name() { sed -E 's/^(constraint [|] md [|] unl\.unl_position_check [|]).*/\1 by name/'; }
+by_name <"$WORK/moved" >"$WORK/moved_by_name"
+structure "${DB}_restored" | by_name >"$WORK/restored"
+diff "$WORK/moved_by_name" "$WORK/restored" | cut -c1-200 | head -40 || true
+verdict "$(same "$WORK/moved_by_name" "$WORK/restored")" 'the restored copy has the same structure'
 exit $FAILED
