@@ -15,7 +15,6 @@ update md.cur set rate_to_egp = 53, latest_fx_date = '2026-01-12' where cur_code
 update md.cur set rate_to_egp = 52 where cur_code = 'XTA';
 select t.ok('master rules', 'the rate of each day is kept, a correction of the day replaces it',
   (select array_agg(rate_to_egp order by rate_date) = array[51, 52]::numeric[] from md.cur_rate where cur_code = 'XTA'));
-select t.ok('master rules', 'a list shows a date as year, month, day', (select data ->> 'LATEST_FX_DATE' = '2026-01-12' from public.mdx_rows where row_key = 'XTA'));
 
 -- A list writes an empty link and an empty date as no value; a retired code is found by its key, not offered.
 insert into public.mdx_tables (code, title, grp, cols, key_cols, scope, access) values ('XRT', 'Retired test', 'Test',
@@ -26,6 +25,7 @@ select m.id, 'a1000000-0000-0000-0000-000000000001', d ->> 'XRT_CODE', d from pu
   ('{"XRT_CODE":"XR1","XRT_NAME":"Used","CNT_CODE":"","VALID_FROM":"","ACTIVE":"Y"}'::jsonb), ('{"XRT_CODE":"XR2","XRT_NAME":"Not said","VALID_FROM":"2026-05-01"}'),
   ('{"XRT_CODE":"XR3","XRT_NAME":"Retired","ACTIVE":"N"}')) x (d) where m.code = 'XRT';
 select t.ok('master rules', 'an empty link and an empty date are no value', (select cnt_code is null and valid_from is null from md.xrt where row_key = 'XR1'));
+select t.ok('master rules', 'a list shows a date as year, month, day', (select data ->> 'VALID_FROM' = '2026-05-01' from public.mdx_rows where row_key = 'XR2'));
 select t.ok('master rules', 'a date column holds a date', (select pg_typeof(valid_from) = 'date'::regtype and valid_from = '2026-05-01' from md.xrt where row_key = 'XR2'));
 set role authenticated;
 select t.as_person('manager');

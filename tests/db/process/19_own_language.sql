@@ -119,7 +119,7 @@ select coalesce(string_agg(c.table_name || '.' || c.column_name, ' ' order by c.
   acc.natural_acc acc.organization acc.parent_acc bmk.pod bmk.pol cnt.capital_unl cnt.dial_prefix cnt.flag_large cnt.flag_medium cnt.flag_small
   cnt.iso3 cnt.iso_num cnt.phone_format cnt.phone_pattern cnt.pref_coo cnt.president cnt.prime_minister cnt.tax_id_format
   cnt.tax_id_pattern cnt.time_zone cnt.tld cnt.trade_agreement cnt.trade_blocs cnt.utc_offset coo.applies_to_flow coo.members
-  coo.trade_bloc cur.central_bank cur.countries cur.flag cur.fx_source cur.main_country cur.pegged_to cur.symbol cur.symbol_local
+  coo.trade_bloc cur.central_bank cur.countries cur.flag cur.fx_source cur_rate.source cur.main_country cur.pegged_to cur.symbol cur.symbol_local
   doc.aci_eg doc.aci_format doc.aci_mot doc.applies_to_mot doc.doc_list doc.fin doc.fou doc.lin doc.lou flw.allowed_inc flw.allowed_mot
   flw.order_table flw.origin flw.prt_type flw.source_dpt fx_job.last_error hsc.chapter hsc.chapter_name hsc.heading hsc.heading_name hsc.hs6
   hsc.hs_edition hsc.import_restricted hsc.section hsc.section_name hsc.stat_uom icr.node
