@@ -82,8 +82,7 @@ export const VERSIONS = [
 export const kindName = (kind: string) => KINDS.find(k => k.value === kind)?.label ?? kind
 
 /** The declaration lines of a line in one text: number, line and quantity */
-const declaredAs = (l: OrderLine) =>
-  l.declarations.map(d => `${d.no ?? '—'} / ${d.line}: ${d.quantity}`).join(', ')
+const declaredAs = (l: OrderLine) => l.declarations.map(d => `${d.no ?? '—'} / ${d.line}: ${d.quantity}`).join(', ')
 
 /** The list as a file, one row for each shipment line */
 export const linesFile = (rows: OrderLine[]) =>
