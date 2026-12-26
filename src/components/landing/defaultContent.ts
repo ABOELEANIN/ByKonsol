@@ -257,7 +257,7 @@ export const DEFAULT_CONTENT: LandingContent = {
     },
     {
       id: 'cta',
-      sub: 'MyLogistics is free for logistics directors and logistics managers. Prefer a guided tour? Choose what you’d like to see and request a demo.',
+      sub: 'If you ship your own goods, the shipment modules of MyLogistics (foreign and local, inbound and outbound) are free. You pay only for the compliance modules you use, customs filing included. Prefer a guided tour? Choose what you’d like to see and request a demo.',
       show: true,
       type: 'cta',
       title: 'Get started free',
@@ -296,7 +296,7 @@ export const DEFAULT_CONTENT: LandingContent = {
       items: [
         {
           q: 'Who can use MyLogistics for free?',
-          a: 'MyLogistics is free for logistics directors and logistics managers.',
+          a: 'If you ship your own goods, the shipment modules of MyLogistics (foreign and local, inbound and outbound) are free. You pay only for the compliance modules you use, customs filing included. Logistics providers pay for the shipment modules.',
         },
         {
           q: 'Can we focus on one shipping flow?',
