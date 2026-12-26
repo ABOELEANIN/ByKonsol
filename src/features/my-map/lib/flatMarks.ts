@@ -23,6 +23,8 @@ export type Mark = {
   name: string
   count: number
   kind: string
+  /** the type of the ship or truck, for its picture */
+  look?: string | null
   tip: string
   active: boolean
 }
@@ -95,6 +97,7 @@ export function carrierMark(
     name: c.name,
     count: ships.length,
     kind: c.kind,
+    look: c.vessel_type,
     active,
     tip: `<b>${esc(c.name)}</b> · ${esc(c.from_code || '')} → ${esc(c.to_code || '')}<br>${ships.length}`,
     html: `<div style="position:relative;width:34px;height:34px;border-radius:50%;background:rgba(4,17,26,.82);border:2px solid ${color};display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px ${ring},0 0 0 ${active ? 8 : 0}px ${ring}55,0 2px 10px rgba(0,0,0,.5)">
@@ -181,7 +184,7 @@ export function openGroup(map: LMap, g: Group, spread: (s: Spider) => void) {
 }
 
 const signOf = (x: Mark) =>
-  `<span style="width:20px;height:20px;background:url(${x.type === 'carrier' ? vehiclePicture(x.kind) : pinPicture(x.kind)}) center/100% 100%"></span>`
+  `<span style="width:20px;height:20px;background:url(${x.type === 'carrier' ? vehiclePicture(x.kind, x.look) : pinPicture(x.kind)}) center/100% 100%"></span>`
 type Here = { L: L; map: LMap; g: Group; ll: [number, number] }
 /** A short list of everything in a group, ready to pick from */
 export function listHere({ L, map, g, ll }: Here, pick: (it: Mark) => void) {

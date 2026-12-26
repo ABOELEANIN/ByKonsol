@@ -20,6 +20,8 @@ const CARGO: Record<string, number[]> = {
 const PALLET = [1.05, 1.5, 1.6]
 /** Trucks that are not loaded with pallets side by side */
 const TRUCK_LOADS: Record<string, number[]> = {
+  'truck-mini': [0.95, 0.7, 0.8],
+  'truck-pickup': [1.1, 0.75, 0.7],
   'truck-container': BOX_40,
   'truck-flatbed': [2.2, 2, 2],
   'truck-low-loader': [2.6, 1.5, 5],
@@ -93,7 +95,9 @@ export abstract class CloseUpReal extends CloseUpScene {
   private realCarrier(st: Stage, model: RealModel): Slot[] {
     const { kind, state } = st.spec
     const underway = state === 'UNDERWAY'
-    const scale = LENGTH[kind] / Math.max(model.size[0], model.size[2])
+    // a small truck is wide for its length: as large as a long one it would not fit into the picture
+    const least = kind === 'TRUCK' ? model.size[0] * 3 : model.size[0]
+    const scale = LENGTH[kind] / Math.max(least, model.size[2])
     const { mover, inner, scene } = this.stand(st, model, scale, Math.PI)
     st.carry = inner
     if (kind === 'VESSEL') this.atSea(st, mover, underway)
@@ -154,6 +158,7 @@ export abstract class CloseUpReal extends CloseUpScene {
       const m = this.decal(inner, text, wide * length, high * length, color, null, [0, 0, 0], 0)
       m.position.copy(at.position)
       m.quaternion.copy(at.quaternion)
+      m.scale.copy(at.scale) // smaller on a door or a low side wall
       m.translateZ(0.12)
     })
   }

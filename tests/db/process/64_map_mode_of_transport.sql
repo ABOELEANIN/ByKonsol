@@ -26,3 +26,7 @@ set role authenticated;
 select t.as_person('manager');
 select t.ok('map mode', 'a journey by ship and truck says both', t.travels('MOT-MANY') = 'SEA ["ROAD", "SEA"]', t.travels('MOT-MANY'));
 reset role;
+-- the truck of a transport at home, for its picture on the map
+update public.shipments set mot_code = case reference when 'MOT-RAIL' then 'JMB' when 'MOT-EXPRESS' then 'FTL' end where id in (t.id('MOT-RAIL'), t.id('MOT-EXPRESS'));
+select t.ok('map mode', 'the map knows the truck, and only the trucks at home', (select string_agg(coalesce(s ->> 'truck', '-'), ' ' order by s ->> 'reference')
+  from jsonb_array_elements(public.fn_my_map(null, false) -> 'shipments') s where s ->> 'reference' in ('MOT-RAIL', 'MOT-EXPRESS', 'MOT-MANY')) = '- - JMB');

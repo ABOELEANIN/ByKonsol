@@ -21,6 +21,8 @@ select t.ok('shipment reference', 'a reference of another system is kept', (sele
 select t.ok('shipment reference', 'without a mode it has none yet', (select v from ref where k = 'none') = (select p || '-FOU-0003' from org), (select v from ref where k = 'none'));
 select t.ok('shipment reference', 'at home it names the truck', (select v from ref where k = 'truck') = (select p || '-LOU-JMB-0001' from org), (select v from ref where k = 'truck'));
 select t.ok('shipment reference', 'the journey begins with the mode', (select string_agg(t.ref_leg(v), ',' order by k) from ref where k in ('fcl', 'air', 'own', 'truck')) = 'AIR -,SEA FCL,LAND LTL,LAND -', (select string_agg(t.ref_leg(v), ',' order by k) from ref));
+insert into ref select 'tomnya', t.ref_new('LIN', 'TMN');
+select t.ok('shipment reference', 'a Tomnya is a truck at home too', (select v from ref where k = 'tomnya') like '%-LIN-TMN-%' and exists (select from ops.leg l join public.shipments s on s.id = l.shipment_id where s.reference = (select v from ref where k = 'tomnya') and l.mode = 'LAND'));
 select t.refused('shipment reference', 'a truck of the city does not go abroad', $$select t.ref_new('FOU', 'DBB')$$, 'fits this kind of shipment');
 select t.refused('shipment reference', 'nor a container by local transport', $$select t.ref_new('LIN', 'FCL')$$, 'fits this kind of shipment');
 

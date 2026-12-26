@@ -9496,7 +9496,7 @@ async function closeUps(page: Page) {
     carrier('v2', 'VESSEL', 'Black Pearl', { vessel_type: 'TANKER', lat: 27 }),
     carrier('f1', 'FLIGHT', 'High Bird', { lat: 26 }),
     carrier('f2', 'FLIGHT', 'Tired Bird', { state: 'ARRIVED', lat: 30, lon: 31 }),
-    carrier('t1', 'TRUCK', 'Road Runner', { lat: 29, lon: 31 }),
+    carrier('t1', 'TRUCK', 'Road Runner', { vessel_type: 'DBB', lat: 29, lon: 31 }),
   ]
   const place = (code: string, name: string, kind: string, lat: number) => ({
     ...{ status: 'AT_CUSTOMS', carrier_key: null, place_code: code, place: name, place_kind: kind, lat, lon: 30 },
@@ -9508,7 +9508,7 @@ async function closeUps(page: Page) {
     ['Black Pearl', { carrier_key: 'v2', mode: 'SEA', packages: 3 }],
     ['High Bird', { carrier_key: 'f1', mode: 'AIR', packages: 12, cbm: 4 }],
     ['Tired Bird', { carrier_key: 'f2', mode: 'AIR', packages: 2 }],
-    ['Road Runner', { carrier_key: 't1', mode: 'LAND', packages: 30, gross_kg: 900 }],
+    ['Road Runner', { carrier_key: 't1', mode: 'LAND', truck: 'DBB', packages: 30, gross_kg: 900 }],
     ['Alexandria port', { ...place('EGALY', 'Alexandria port', 'PORT', 31.2), mode: 'SEA', containers: ['C3'], port }],
     ['Cairo airport', { ...place('EGCAI', 'Cairo airport', 'AIRPORT', 30.1), mode: 'AIR', packages: 4 }],
     ['Sallum border', { ...place('EGSLM', 'Sallum border', 'CUSTOMS', 31.5), mode: 'LAND', packages: 4 }],
@@ -9563,6 +9563,8 @@ test.describe('My MAP close-ups', () => {
     ['places', 5, 10, 'CARGO AT THIS PLACE'],
   ] as const)
     test(`My MAP: ${what} open as a close-up with their cargo`, async ({ page }) => {
+      const files: string[] = []
+      page.on('request', r => files.push(r.url().split('/').at(-1)!))
       const { seen, button, row, back } = await closeUps(page)
       for (const [i, [name]] of [...seen.entries()].slice(from, to)) {
         await row(`CLOSE-${i}`).first().click()
@@ -9572,6 +9574,11 @@ test.describe('My MAP close-ups', () => {
         await expect(page.getByText(cargo)).toBeVisible()
         // the days count over the cargo and in its row, without a click on it
         if (name === 'Alexandria port') await expect(page.getByText('days over the free days')).toHaveCount(2)
+        // a Dababa is a pickup, on the map and in the close-up
+        if (name === 'Road Runner')
+          await expect
+            .poll(() => files, { timeout: 30_000 })
+            .toEqual(expect.arrayContaining(['truck-small.webp', 'truck-pickup.glb']))
         await back.click()
         await expect(back).toHaveCount(0)
       }

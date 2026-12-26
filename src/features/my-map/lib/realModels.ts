@@ -42,14 +42,21 @@ const TRUCKS: [string, (l: Load) => boolean][] = [
 /** What all of them have in common */
 const shared = <V>(all: V[]) => (new Set(all).size === 1 ? all[0] : null)
 
-function truckFor(cargo: W3CargoItem[], seed: number) {
+/** A truck at home has its own model; a 45 ft trailer (T45) is always one of the long ones */
+const AT_HOME: Record<string, string> = { TMN: 'truck-mini', DBB: 'truck-pickup', JMB: 'truck-dropside' }
+const SHORT = ['van-delivery', 'truck-rigid']
+
+function truckFor({ cargo, vtype, seed = 0 }: W3CloseUp) {
+  const own = AT_HOME[vtype || '']
+  if (own) return own
   const load: Load = {
     only: shared(cargo.map(natureOf)),
     pack: shared(cargo.map(c => c.pack)),
     units: unitsIn(cargo),
     alone: cargo.length === 1,
   }
-  return TRUCKS.find(([, suits]) => suits(load))?.[0] ?? pick(CARRIERS.TRUCK, seed)
+  const fits = TRUCKS.filter(([name]) => vtype !== 'T45' || !SHORT.includes(name))
+  return fits.find(([, suits]) => suits(load))?.[0] ?? pick(CARRIERS.TRUCK, seed)
 }
 /** Small planes only where everything fits */
 function planeFor(cargo: W3CargoItem[], seed: number) {
@@ -60,7 +67,7 @@ function planeFor(cargo: W3CargoItem[], seed: number) {
 function carrierModel(spec: W3CloseUp) {
   const seed = spec.seed || 0
   if (spec.kind === 'FLIGHT') return planeFor(spec.cargo, seed)
-  if (spec.kind !== 'VESSEL') return truckFor(spec.cargo, seed)
+  if (spec.kind !== 'VESSEL') return truckFor(spec)
   const type = (spec.vtype || '').toLowerCase()
   return pick(SHIPS.find(([words]) => words.test(type))?.[1] || CARRIERS.VESSEL, seed)
 }
