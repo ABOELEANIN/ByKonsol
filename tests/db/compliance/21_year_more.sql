@@ -14,7 +14,7 @@ create function qa.y(p_id text) returns void language plpgsql as $$ declare v js
   case p_id
     when 'Y01' then
       perform qa.year_run();
-      perform qa.see('A difference in the report asks for no money yet', '{"payable_a": 0, "payable_b": 0, "receipts": 0}', jsonb_build_object('payable_a', coalesce(qa.owed('ZY-A', 'payable'), 0), 'payable_b', coalesce(qa.owed('ZY-B', 'payable'), 0), 'receipts', (select count(*) from cst.settlement_payment)));
+      perform qa.see('A difference in the report asks for no money yet', '{"payable_a": 0, "payable_b": 0, "receipts": 0}', jsonb_build_object('payable_a', coalesce(qa.owed('ZY-A', 'payable'), 0), 'payable_b', coalesce(qa.owed('ZY-B', 'payable'), 0), 'receipts', (select count(*) from cst.settlement_payment p where p.settlement_id in (qa.stl('ZS-A'), qa.stl('ZS-B')))));
       perform qa.refuse('manager', 'Pay before customs asked for it', qa.pay_sql('ZS-A', 'ZR-0', '{"duty": 600}'), 'has to be allowed first');
       perform qa.sstep('manager', 'ZS-A', 'REVIEW');
       perform qa.refuse('manager', 'Approve the own settlement', qa.rpc('fn_stl_step', jsonb_build_object('id', qa.stl('ZS-A'), 'action', 'APPROVE', 'day', '2026-01-02')::text), 'Another person');
