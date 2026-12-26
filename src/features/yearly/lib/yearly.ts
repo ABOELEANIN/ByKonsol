@@ -169,6 +169,7 @@ export const BLOCKERS: Opt[] = [
 export const FLAGS: Opt[] = [
   { value: 'NO_ACCEPTANCE', label: 'No accepted figures on that day' },
   { value: 'NOT_IN_ACCEPTANCE', label: 'This material is not in the accepted figures' },
+  { value: 'NO_SHARE', label: 'Several imports without an approved share' },
   { value: 'OVER_ACCEPTED', label: 'More than accepted' },
   { value: 'NOT_EXPLAINED', label: 'Something is not explained' },
   { value: 'NO_LOT', label: 'No lot is written down' },

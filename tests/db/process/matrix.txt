@@ -993,3 +993,19 @@ Take in an order from the ERP | again | orders from the ERP: the same message ag
 Take in an order from the ERP | breaks off halfway | orders from the ERP: and nothing of the order stays
 Take in an order from the ERP | works afterwards | orders from the ERP: an approved order is there, and its goods may go at once
 Take in an order from the ERP | history | orders from the ERP: every refusal is kept with its reason
+Write down a share of imports | works | V7.1: S19: written down alone it changes nothing
+Write down a share of imports | wrong input | V7.1: the shares must add up to what is accepted
+Write down a share of imports | no right | V7.1: only a manager sees and writes shares
+Write down a share of imports | two at once | two at once: one share of an order waits
+Write down a share of imports | again | V7.1: one share at a time
+Write down a share of imports | breaks off halfway | halfway: write down a share: nothing of it stays
+Write down a share of imports | works afterwards | afterwards: write down a share
+Write down a share of imports | history | who did it: write down a share
+Decide on a share of imports | works | V7.1: S19: approved 130 and 50 against 150 and 50 used: 20 and 0 too much
+Decide on a share of imports | wrong input | V7.1: refusing needs a reason
+Decide on a share of imports | no right | V7.1: nor does a purchaser decide on one
+Decide on a share of imports | two at once | two at once: a share is decided once
+Decide on a share of imports | again | again: decide on a share twice
+Decide on a share of imports | breaks off halfway | halfway: decide on a share: nothing of it stays
+Decide on a share of imports | works afterwards | afterwards: decide on a share
+Decide on a share of imports | history | who did it: decide on a share

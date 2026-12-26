@@ -3,6 +3,7 @@
     "texts": [
       "assign_unregistered_uid: country must be a 2-letter ISO code",
       "reply cut off",
+      "lot {a}",
       "reply without body",
       "enriched text shorter than original",
       "unsafe html",

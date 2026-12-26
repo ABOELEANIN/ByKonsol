@@ -4612,6 +4612,25 @@ export type Database = {
         }
         Returns: string
       }
+      fn_fyr_share_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_fyr_share_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_fyr_shares: {
+        Args: {
+          p_from: string | null
+          p_to: string | null
+        }
+        Returns: JsonResult
+      }
       fn_fyr_step: {
         Args: {
           p: JsonInput | null

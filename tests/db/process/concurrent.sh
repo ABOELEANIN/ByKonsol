@@ -467,3 +467,10 @@ together manager "do \$\$ begin perform t.do(t.from_sql(jsonb_build_array(jsonb_
 q "select t.erp_order('E-RACE')" >/dev/null
 q "select t.keep('R-CUT', x.shipment_id) from ops.shipment_line x where x.po_line_id = t.ol('E-RACE')" >/dev/null
 q "select t.as_person('manager'); select t.ok('two at once', 'an order cut while its goods go on a shipment: the surplus is seen', t.holds('R-CUT') = 'TOO_MUCH:1:3', t.holds('R-CUT'))" >/dev/null
+
+# one order, two imports: one share waits, and it is decided once
+twice manager approver "t.share_sql('SO-1', 'LINES', 120, 50, '{\"reference\": \"RACE\"}')"
+q "select t.ok('two at once', 'one share of an order waits', (select count(*) = 1 from cst.order_share where reference = 'RACE') and $(says 'waits for an approval'), '$(err)')" >/dev/null
+q "update cst.order_share set prepared_by = null where reference = 'RACE'; select t.decision('ORDER_SHARE', (t.shr('SO-1')).id)" >/dev/null
+twice manager approver "t.shr_step('SO-1', 'APPROVE')"
+q "select t.ok('two at once', 'a share is decided once', (select status = 'APPROVED' from cst.order_share where reference = 'RACE') and $(says 'does not fit'), '$(err)')" >/dev/null

@@ -10,6 +10,11 @@ export const reconciled = (db: Db, from: string, to: string) => db.rpc('fn_fyr_r
 /** public.fn_fyr_report: one prepared report with its lines, lots, approvals and settlements. */
 export const yearlyReport = (db: Db, id: string) => db.rpc('fn_fyr_report', { p_id: id })
 
+/** public.fn_fyr_shares: production orders that used one material from several imports, with their shares. */
+export const sharedOrders = (db: Db, from: string, to: string) => db.rpc('fn_fyr_shares', { p_from: from, p_to: to })
+
+export const saveShare = (db: Db, p: Json) => db.rpc('fn_fyr_share_save', { p })
+export const shareStep = (db: Db, p: Json) => db.rpc('fn_fyr_share_step', { p })
 export const saveYear = (db: Db, p: Json) => db.rpc('fn_fyr_save', { p })
 export const savePeriod = (db: Db, p: Json) => db.rpc('fn_fyr_period_save', { p })
 export const lockPeriod = (db: Db, id: number, lock: boolean, note: string) =>

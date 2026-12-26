@@ -565,6 +565,9 @@ fn_fyr_report(p_id uuid)>jsonb
 fn_fyr_report_make(p_year uuid, p_note text DEFAULT NULL::text)>uuid
 fn_fyr_rows(p_from date, p_to date)>jsonb
 fn_fyr_save(p jsonb)>uuid
+fn_fyr_share_save(p jsonb)>uuid
+fn_fyr_share_step(p jsonb)>void
+fn_fyr_shares(p_from date, p_to date)>jsonb
 fn_fyr_step(p jsonb)>void
 fn_stl_home()>jsonb
 fn_stl_pay(p jsonb)>bigint

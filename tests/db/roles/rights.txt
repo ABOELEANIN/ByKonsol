@@ -461,6 +461,8 @@ read | cst.norm_dispute_event | SL
 read | cst.norm_line | SL
 read | cst.obligation_move | SL
 read | cst.obligation_treatment | SL
+read | cst.order_share | SL
+read | cst.order_share_line | SL
 read | cst.origin_proof | SL
 read | cst.origin_proof_line | SL
 read | cst.paper | SL

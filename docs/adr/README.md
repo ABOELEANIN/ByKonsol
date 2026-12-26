@@ -4,27 +4,28 @@ One short file per decision that shapes the code for a long time (format: Michae
 Number them in order, never reuse a number, and do not edit an accepted record: write a new one that
 supersedes it.
 
-| No.                                           | Decision                                                              | Status   |
-| --------------------------------------------- | --------------------------------------------------------------------- | -------- |
-| [0001](0001-record-decisions.md)              | Record architecture decisions                                         | Accepted |
-| [0002](0002-feature-folders.md)               | Group code by business area (feature folders)                         | Accepted |
-| [0003](0003-database-enforces-access.md)      | The database enforces access, not the screens                         | Accepted |
-| [0004](0004-twelve-languages.md)              | Every interface text in 12 languages                                  | Accepted |
-| [0005](0005-test-site-then-go-live.md)        | One repository, test site first, live on "go live"                    | Accepted |
-| [0006](0006-data-access.md)                   | Each feature calls the database only from data/                       | Accepted |
-| [0007](0007-standards-baseline.md)            | Follow six software standards, self-assessed                          | Accepted |
-| [0008](0008-database-in-the-repository.md)    | The database structure lives in this repository                       | Accepted |
-| [0009](0009-deploy-lanes.md)                  | Deploy lanes in the database, and a release train                     | Accepted |
-| [0010](0010-no-any.md)                        | `any` is removed area by area and may not grow                        | Accepted |
-| [0011](0011-structure-limits.md)              | Limits on function size and on queries outside `data/`                | Accepted |
-| [0012](0012-route-input.md)                   | One way to read what callers send to a server route                   | Accepted |
-| [0013](0013-typed-texts-in-12-languages.md)   | Texts people type are kept in 12 languages                            | Accepted |
-| [0014](0014-one-refusal.md)                   | One answer when a server route says no                                | Accepted |
-| [0015](0015-modular-monolith.md)              | One application made of modules (modular monolith)                    | Accepted |
-| [0016](0016-database-changes-by-workflow.md)  | A workflow applies merged database changes                            | Accepted |
-| [0017](0017-sql-without-confirmation.md)      | Threads run SQL through a script with its own key                     | Accepted |
-| [0018](0018-reading-direction.md)             | Styles say start and end, not left and right                          | Accepted |
-| [0019](0019-starts-from-approved-orders.md)   | ByKonsol starts from approved orders                                  | Accepted |
-| [0020](0020-approvals-that-can-be-trusted.md) | An approval counts when the ERP sent it or a second person checked it | Accepted |
+| No.                                            | Decision                                                                                | Status   |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------- | -------- |
+| [0001](0001-record-decisions.md)               | Record architecture decisions                                                           | Accepted |
+| [0002](0002-feature-folders.md)                | Group code by business area (feature folders)                                           | Accepted |
+| [0003](0003-database-enforces-access.md)       | The database enforces access, not the screens                                           | Accepted |
+| [0004](0004-twelve-languages.md)               | Every interface text in 12 languages                                                    | Accepted |
+| [0005](0005-test-site-then-go-live.md)         | One repository, test site first, live on "go live"                                      | Accepted |
+| [0006](0006-data-access.md)                    | Each feature calls the database only from data/                                         | Accepted |
+| [0007](0007-standards-baseline.md)             | Follow six software standards, self-assessed                                            | Accepted |
+| [0008](0008-database-in-the-repository.md)     | The database structure lives in this repository                                         | Accepted |
+| [0009](0009-deploy-lanes.md)                   | Deploy lanes in the database, and a release train                                       | Accepted |
+| [0010](0010-no-any.md)                         | `any` is removed area by area and may not grow                                          | Accepted |
+| [0011](0011-structure-limits.md)               | Limits on function size and on queries outside `data/`                                  | Accepted |
+| [0012](0012-route-input.md)                    | One way to read what callers send to a server route                                     | Accepted |
+| [0013](0013-typed-texts-in-12-languages.md)    | Texts people type are kept in 12 languages                                              | Accepted |
+| [0014](0014-one-refusal.md)                    | One answer when a server route says no                                                  | Accepted |
+| [0015](0015-modular-monolith.md)               | One application made of modules (modular monolith)                                      | Accepted |
+| [0016](0016-database-changes-by-workflow.md)   | A workflow applies merged database changes                                              | Accepted |
+| [0017](0017-sql-without-confirmation.md)       | Threads run SQL through a script with its own key                                       | Accepted |
+| [0018](0018-reading-direction.md)              | Styles say start and end, not left and right                                            | Accepted |
+| [0019](0019-starts-from-approved-orders.md)    | ByKonsol starts from approved orders                                                    | Accepted |
+| [0020](0020-approvals-that-can-be-trusted.md)  | An approval counts when the ERP sent it or a second person checked it                   | Accepted |
+| [0021](0021-shares-of-imports-are-approved.md) | Which import may have which part of an order is approved, never worked out from its use | Accepted |
 
 Template: copy [`template.md`](template.md).

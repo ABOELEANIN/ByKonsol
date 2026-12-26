@@ -220,6 +220,8 @@ Empty: nobody.
 | cst.norm_line                                | SL      |      |        |        |
 | cst.obligation_move                          | SL      |      |        |        |
 | cst.obligation_treatment                     | SL      |      |        |        |
+| cst.order_share                              | SL      |      |        |        |
+| cst.order_share_line                         | SL      |      |        |        |
 | cst.origin_proof                             | SL      |      |        |        |
 | cst.origin_proof_line                        | SL      |      |        |        |
 | cst.paper                                    | SL      |      |        |        |

@@ -4,6 +4,7 @@ import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { Tabs } from '@/shared/ui/register'
 import { useYearly, type Loaded, type Tab } from '../hooks/useYearly'
 import { ReportTab } from './ReportTab'
+import { SharesTab } from './SharesTab'
 import { SoFarTab } from './SoFarTab'
 import { YearlyForms } from './YearlyForms'
 import { YearsTab } from './YearsTab'
@@ -11,9 +12,10 @@ import { YearsTab } from './YearsTab'
 const TABS: [Tab, string][] = [
   ['YEARS', 'FISCAL YEARS'],
   ['SO_FAR', 'RECONCILIATION SO FAR'],
+  ['SHARES', 'SHARED ORDERS'],
   ['REPORT', 'YEARLY REPORT'],
 ]
-const PAGES = { YEARS: YearsTab, SO_FAR: SoFarTab, REPORT: ReportTab }
+const PAGES = { YEARS: YearsTab, SO_FAR: SoFarTab, SHARES: SharesTab, REPORT: ReportTab }
 
 function Loadable({ m }: { m: Loaded }) {
   const Page = PAGES[m.tab]

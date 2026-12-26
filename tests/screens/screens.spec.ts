@@ -6088,6 +6088,83 @@ test.describe('customs with a second person', () => {
     await expect(main.locator('tr', { hasText: 'Approval by management' })).toContainText('Not done')
   })
 
+  test('one production order with two imports: the share of each is written down and approved by a second person', async ({
+    page,
+  }) => {
+    const main = page.getByRole('main')
+    const form = page.getByRole('dialog')
+    const no = `W${Date.now() % 1000000}`
+    const icd = (part: string, month: string) => ({
+      ...{ ...PLACES, decl_type: 'ICD', regime: 'TEMP_ADMISSION', declaration_no: no + part, currency: 'EGP' },
+      ...{ acid_no: '1234567890123456789', country_code: 'EG', fx_rate: 1, status: 'RELEASED' },
+      ...{ lodged_at: `2001-${month}-10`, released_at: `2001-${month}-12` },
+      lines: [
+        { hs_code: '110100', description: 'Yarn', item_code: `${no}M`, quantity: 300, uom: 'KG', customs_value: 9000 },
+      ],
+    })
+    const asPerson = (sql: string, who = 'manager') =>
+      screenSql(`select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false)
+      from public.users where username = '${who}'; ${sql}`)
+    screenSql(`insert into public.modules (code, name, direction, scope, family)
+      select 'ICA', 'Industrial control', 'INBOUND', 'FOREIGN', 'COMPLIANCE' where not exists (select 1 from public.modules where code::text = 'ICA');
+    insert into goods_services.goods_services_type (organization_uid, type_code, name_en, name_ar, kind)
+      select core.tenant_org(tenant_id), 'UNSORTED', 'Unsorted', 'Unsorted', 'RAW' from public.users where username = 'manager' on conflict do nothing;
+    insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status)
+      select core.tenant_org(tenant_id), '${no}' || x, '${no}' || x, 'UNSORTED', 'KG', 'DRAFT' from public.users, unnest('{M,P}'::text[]) x where username = 'manager'`)
+    const order = `(select id from cst.making_order where order_no = '${no}')`
+    const issue = (part: string, qty: number) =>
+      `select public.fn_ica_move_save(jsonb_build_object('order_id', ${order}, 'kind', 'ISSUE', 'item_code', '${no}M', 'lot_no', (select z.lot_no from goods_services.lot z join cst.declaration_line l on l.id = z.declaration_line_id join cst.declaration d on d.id = l.declaration_id where d.declaration_no = '${no}${part}'), 'qty', ${qty}, 'moved_on', '2001-05-05'))`
+    asPerson(`select public.fn_module_save('CST', true), public.fn_module_save('ICA', true),
+      public.fn_cmp_site_save(null, '{"site_code": "SH1", "name_en": "Store of shared orders", "customs_regime": "DOMESTIC"}') is not null,
+      public.fn_cst_declaration_save('${JSON.stringify(icd('A', '01'))}'), public.fn_cst_declaration_save('${JSON.stringify(icd('B', '04'))}');
+    select public.fn_cmp_icd_receive(null, id, 'SH1') is not null from cst.declaration where declaration_no in ('${no}A', '${no}B');
+    select public.fn_ica_order_save('{"order_no": "${no}", "item_code": "${no}P", "planned": 100, "started_on": "2001-05-01"}');
+    ${issue('A', 150)}; ${issue('B', 50)};
+    with n as (insert into cst.norm (tenant_id, layer, norm_no, item_code, uom, valid_from, status, document_no, document_on, approved_at)
+        select tenant_id, 'ACCEPTED', '${no}', '${no}P', 'KG', '2001-01-01', 'DRAFT', '${no}', '2001-01-01', now() from public.users where username = 'manager' returning id, tenant_id)
+      insert into cst.norm_line (norm_id, tenant_id, line_no, item_code, net_qty, gross_qty, uom) select id, tenant_id, 1, '${no}M', 1, 1.8, 'KG' from n;
+    update cst.norm set status = 'APPROVED' where norm_no = '${no}';
+    select public.fn_ica_order_step(jsonb_build_object('id', ${order}, 'action', 'FINISH', 'produced', 100, 'day', '2001-05-31'));
+    select public.fn_fyr_save('{"code": "${no}", "starts_on": "2001-01-01", "ends_on": "2001-12-31"}');
+    update cst.compliance_setting set two_people = true where true`)
+    addPerson('second_checker', 'logistics_director', 'manager')
+    await signIn(page, 'manager')
+    await page.goto('/customs/yearly')
+    await main.getByRole('button', { name: 'SHARED ORDERS', exact: true }).click()
+    await main.getByLabel('FISCAL YEAR').selectOption({ label: no })
+
+    // both imports are shown with what they gave, and nothing counts as too much yet
+    const shared = main.getByRole('region', { name: `${no} ${no}M` })
+    await expect(shared.getByText('No approved share')).toBeVisible()
+    await expect(shared.locator('tr', { hasText: `${no}A / 1` })).toContainText('150')
+    await shared.getByRole('button', { name: 'WRITE A SHARE DOWN' }).click()
+    await form.getByLabel(/^HOW IT IS DIVIDED/).selectOption({ label: 'A quantity for each import' })
+    await form.getByLabel(/^NUMBER OF THE PAPER/).fill('SH-1')
+    await form.getByLabel(/^WHAT THE SHARES ARE BASED ON/).fill('Decision of the authority')
+    await form.getByLabel(`${no}A / 1`).fill('130')
+    await form.getByLabel(`${no}B / 1`).fill('40')
+    await form.getByRole('button', { name: 'SAVE' }).click()
+    await expect(page.getByText('The shares are 170 together, and 180 are accepted for this order')).toBeVisible()
+    await form.getByLabel(`${no}B / 1`).fill('50')
+    await form.getByRole('button', { name: 'SAVE' }).click()
+    await expect(form).toHaveCount(0)
+    await expect(shared.getByText('Waits for approval')).toBeVisible()
+
+    // nobody approves the own share; the other person needs the paper
+    await shared.getByRole('button', { name: 'APPROVE', exact: true }).click()
+    await expect(page.getByText('Another person than the one who prepared it has to approve it')).toBeVisible()
+    asPerson(
+      `insert into cst.paper (tenant_id, about, about_id, kind, file_name, storage_path) select tenant_id, 'ORDER_SHARE', id, 'DECISION', 'paper.pdf', tenant_id || '/papers/' || id || '/paper.pdf' from cst.order_share where order_no = '${no}';
+      select public.fn_fyr_share_step(jsonb_build_object('id', id, 'action', 'APPROVE')) from cst.order_share where order_no = '${no}'`,
+      'second_checker',
+    )
+    await page.reload()
+    await main.getByRole('button', { name: 'SHARED ORDERS', exact: true }).click()
+    await main.getByLabel('FISCAL YEAR').selectOption({ label: no })
+    await expect(shared.locator('tr', { hasText: `${no}A / 1` })).toContainText(/150.*130.*20/)
+    await expect(shared.locator('tr', { hasText: `${no}B / 1` })).toContainText(/50.*50.*0/)
+  })
+
   test('a landed cost adjustment: the cost before and after, a second person, Finance and the entry in the books', async ({
     page,
   }) => {

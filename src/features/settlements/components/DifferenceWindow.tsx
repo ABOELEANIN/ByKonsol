@@ -4,7 +4,7 @@ import { ALL_REGIMES, money } from '@/features/obligations/parts'
 import { Badge, Btn, C, Empty, Td } from '@/shared/ui/kit'
 import { PaperList } from '@/shared/ui/PaperList'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
-import { nowrap, Table, Value, Word } from '@/shared/ui/register'
+import { Hint, nowrap, Table, Value, Word } from '@/shared/ui/register'
 import type { Loaded } from '../hooks/useSettlements'
 import { fromReport, newAnswer } from '../lib/forms'
 import { ANSWER_STATES, ANSWERS, DIFFERENCES, type Answer, type Found } from '../lib/settlements'
@@ -133,6 +133,13 @@ function Summary({ f }: { f: Found }) {
 /** What can be done with the rest: a payment only for duty or VAT, another answer always */
 function NextSteps({ m, f }: { m: Loaded; f: Found }) {
   if (!f.year_open || f.state === 'GONE' || f.left_qty <= 0) return null
+  if (f.kind === 'NO_SHARE')
+    return (
+      <Hint>
+        Approve the shares of the imports on the page YEARLY RECONCILIATION, tab SHARED ORDERS. Then prepare a new
+        version of the report.
+      </Hint>
+    )
   return (
     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '12px 0' }}>
       {f.kind === 'EXCESS' && f.left_duty + f.left_vat > 0 && (
