@@ -164,7 +164,11 @@ export const ICON_NAMES = [
   'tools',
   'translation-audit',
   'trigger',
+  'truck-dbb',
+  'truck-jmb',
   'truck-route',
+  'truck-t45',
+  'truck-tmn',
   'upgrade',
   'user-module-settings',
   'users',
@@ -195,6 +199,7 @@ const STAND_IN = new Map<string, string | null>(neededIcons.map(n => [n.name, n.
 
 /** Pictures drawn again. Browsers keep a picture for a year, so a new one gets a file name of its own. */
 const REDRAWN: Partial<Record<IconName, string>> = {
+  'customs-zones': 'customs-zones-2',
   'map-full-screen': 'map-full-screen-2',
   'map-tilt': 'map-tilt-2',
   'map-zoom-out': 'map-zoom-out-2',

@@ -90,7 +90,7 @@ describe('what is drawn', () => {
     const ships = ['LNG tanker', 'Ro-ro', 'Bulk carrier', 'Container ship', null].map(t => vehiclePicture('VESSEL', t))
     expect(ships.map(s => /ship-(\w+)/.exec(s)?.[1])).toEqual(['tanker', 'roro', 'bulk', 'container', 'container'])
     const trucks = ['TMN', 'DBB', 'JMB', 'T45', null].map(t => vehiclePicture('TRUCK', t))
-    expect(new Set(trucks.slice(0, 4)).size).toBe(4)
+    expect(new Set(trucks).size).toBe(5)
     const all = [...shown.map(pinPicture), ...ships, vehiclePicture('FLIGHT'), ...trucks]
     expect(all.filter(f => !existsSync(`public${f}`))).toEqual([])
   })
