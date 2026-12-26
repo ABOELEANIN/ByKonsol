@@ -292,6 +292,7 @@ export const GROUP_ICONS: Record<string, IconName> = {
   trade: 'proof-of-origin',
   landed: 'landed-cost',
   reports: 'reports',
+  'shipment-reports': 'reports',
   data: 'my-organization-data',
   processes: 'process-setup',
   users: 'organizations-and-users',
