@@ -196,5 +196,18 @@
   },
   "shown with a label or a question of their own on the pages CLAIMS and QIZ": {
     "texts": ["RECOGNISE", "QUALIFICATION", "VALUATION"]
+  },
+  "the answer to an ERP that sends an order, and codes that the page gives a word of its own": {
+    "texts": [
+      "Unknown or closed key",
+      "message_id is missing or too long",
+      "This message_id was used for another order",
+      "order message {a}{b}",
+      "order source {a}",
+      "CONFLICT: {a}",
+      "SAME",
+      "DEMO",
+      "RECORDED"
+    ]
   }
 }

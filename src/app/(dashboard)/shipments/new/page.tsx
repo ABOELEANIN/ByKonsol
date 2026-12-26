@@ -1,13 +1,16 @@
 import { createClient } from '@/infra/supabase/server'
 import { getMe } from '@/infra/session/me'
-import { NewShipmentForm } from '@/features/shipments/new'
+import { linesOf, NewShipmentForm } from '@/features/shipments/new'
 import { myPartnerCompanies } from '@/features/shipments/pages'
 import { needed, rowsOf } from '@/shared/lib/answers'
 
 /** A row of public.fn_my_partner_companies_j. */
 type PartnerLink = { organization_id: string; name: string | null; active: boolean | null }
 
-export default async function NewShipmentPage() {
+type Search = { kind?: string; lines?: string | string[] }
+
+export default async function NewShipmentPage(props: { searchParams: Promise<Search> }) {
+  const asked = await props.searchParams
   const supabase = await createClient()
   const me = await getMe()
   const TENANT = me?.tenant_id || ''
@@ -58,7 +61,10 @@ export default async function NewShipmentPage() {
           opacity: 0.4,
         }}
       />
-      <NewShipmentForm counterparties={counterparties ?? []} />
+      <NewShipmentForm
+        counterparties={counterparties ?? []}
+        start={{ kind: asked.kind === 'PO' ? 'PO' : 'SO', lines: linesOf(asked.lines) }}
+      />
     </div>
   )
 }

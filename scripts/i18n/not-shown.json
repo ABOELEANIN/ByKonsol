@@ -24,7 +24,9 @@
       "lib/siteIcons.ts",
       "app/api/site-icon/route.ts",
       "app/api/wecom/callback/route.ts",
-      "shared/lib/answers.ts"
+      "shared/lib/answers.ts",
+      "app/api/orders/approved/route.ts",
+      "features/orders/lib/erpExample.ts"
     ],
     "texts": [
       "use client",
@@ -61,7 +63,8 @@
       "FREIGHT_3PL",
       "ENDS",
       "'JetBrains Mono','Roboto Mono',ui-monospace,monospace",
-      "try{if({a}&&!sessionStorage.getItem('byk_gate_tab')&&location.pathname!=='/'&&location.pathname.indexOf('/auth/')!==0)location.replace('/')}catch(e){}"
+      "try{if({a}&&!sessionStorage.getItem('byk_gate_tab')&&location.pathname!=='/'&&location.pathname.indexOf('/auth/')!==0)location.replace('/')}catch(e){}",
+      "BKORD P0001 P0002 22004 22012 22023 22P02 23502 23503 23505 23514 23P01 42501"
     ]
   },
   "instructions for the AI service": {
@@ -362,7 +365,6 @@
       "INDUSTRIAL",
       "OBLIGATIONS",
       "OUTSTANDING",
-
       "RECOGNISE",
       "RECOVERY",
       "SUPPORT",

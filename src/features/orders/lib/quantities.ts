@@ -34,7 +34,29 @@ export type ProgressLine = {
   confirmations: Confirmation[]
   shipments: OnShipment[]
 }
+/** A line of a sales order: each unit is in one place, so all up to COMPLETED BEFORE add up to what was ordered */
+export type SoldLine = Pick<ProgressLine, 'id' | 'line_no' | 'item_code' | 'description' | 'uom' | 'shipments'> &
+  Record<(typeof PLACES)[number][0], number | null>
+export const PLACES = [
+  ['ordered', 'ORDERED'],
+  ['cancelled', 'CANCELLED'],
+  ['open', 'OPEN'],
+  ['reserved', 'IN PREPARATION'],
+  ['allocated', 'ON SHIPMENTS'],
+  ['picked', 'PICKED'],
+  ['packed', 'PACKED'],
+  ['on_the_way', 'ON THE WAY'],
+  ['delivered', 'DELIVERED'],
+  ['returned', 'SENT BACK'],
+  // of shipments that were completed before steps were written down
+  ['done', 'COMPLETED BEFORE'],
+  // these two stand beside the others
+  ['exported', 'EXPORTED'],
+  ['billed', 'BILLED'],
+] as const
+export type SalesProgress = Pick<Progress, 'order_no' | 'open' | 'shipments'> & { kind: 'SO'; lines: SoldLine[] }
 export type Progress = {
+  kind?: 'PO'
   order_no: string
   open: boolean
   lines: ProgressLine[]

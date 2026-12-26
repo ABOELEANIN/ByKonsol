@@ -1,5 +1,5 @@
 // No screen and no API answer shows how the database is built, and no message that our own functions wrote gets lost.
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { safeFetch, safeMessage } from '@/infra/supabase/safeErrors'
 
@@ -92,4 +92,13 @@ describe('safeFetch', () => {
     const wrong = { message: 'Invalid login credentials' }
     expect((await ask('https://db.example/auth/v1/token', 400, wrong)).body).toBe(JSON.stringify(wrong))
   })
+})
+
+it('a code that a migration gives to its own messages is known here, or caught in the database', () => {
+  const at = 'supabase/migrations'
+  const all = readdirSync(at).map(f => readFileSync(`${at}/${f}`, 'utf8'))
+  const used = new Set(all.flatMap(sql => [...sql.matchAll(/using errcode *= *'(\w{5})'/gi)].map(m => m[1])))
+  // the reason that an ERP is told comes back as an answer, not as an error (public.fn_orders_receive)
+  used.delete('BKMSG')
+  expect([...used].filter(code => safeMessage(code, 'Choose the order first') !== null)).toEqual([])
 })

@@ -223,6 +223,7 @@ export const PAGE_ICONS: Record<string, IconName> = {
   '/dashboard': 'dashboard',
   '/shipments': 'shipments',
   '/approvals': 'approval',
+  '/orders/approved': 'approval',
   '/orders/purchase': 'purchase-orders',
   '/orders/sales': 'sales-orders',
   '/portal': 'my-portal',

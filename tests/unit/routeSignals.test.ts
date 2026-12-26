@@ -239,3 +239,32 @@ describe('a workflow started by another app', () => {
     expect((await start('{}', { error: { message: 'down' } })).status).toBe(500)
   })
 })
+
+describe('an ERP that sends an approved order', () => {
+  const KEY = `ord_${'a'.repeat(40)}`
+  const send = async (answer: unknown, body = '{"message_id":"1"}', authorization = `Bearer ${KEY}`) => {
+    const db = fakeDb({ 'rpc.fn_orders_receive': answer })
+    now.admin = db.db
+    const { POST } = await import('@/app/api/orders/approved/route')
+    const res = await POST(new NextRequest(SITE, { method: 'POST', body, headers: { authorization } }))
+    return { status: res.status, told: await res.json(), asked: db.last('rpc.fn_orders_receive', 'call') }
+  }
+  it('is told that the order is here, or was here already', async () => {
+    const first = await send({ ok: true, order_id: 'o1' })
+    expect(first).toMatchObject({ status: 201, asked: { p_key: KEY, p: { message_id: '1' } } })
+    expect((await send({ ok: true, duplicate: true })).status).toBe(200)
+  })
+  it('is told what is wrong, with a status that says whether sending it again helps', async () => {
+    const no = (reason: string) => send({ ok: false, reason, error: 'Why' })
+    expect((await no('KEY')).status).toBe(401)
+    expect((await no('FORMAT')).status).toBe(400)
+    expect((await no('STALE')).status).toBe(409)
+    expect(await no('PARTY')).toMatchObject({ status: 422, told: { ok: false, error: 'Why', reason: 'PARTY' } })
+    vi.spyOn(console, 'error').mockImplementationOnce(() => {})
+    expect((await send({ error: { message: 'down' } })).status).toBe(503)
+  })
+  it('without a key or an order nothing is asked', async () => {
+    expect(await send({}, '{}', 'Basic x')).toMatchObject({ status: 401, asked: undefined })
+    for (const body of ['', '[1]', 'x']) expect(await send({}, body)).toMatchObject({ status: 400, asked: undefined })
+  })
+})

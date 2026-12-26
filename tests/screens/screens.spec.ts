@@ -23,6 +23,7 @@ const SCREENS: Record<string, string[]> = {
       '/shipments/new',
       '/orders/purchase',
       '/orders/sales',
+      '/orders/approved',
       '/approvals',
       '/contracts',
       '/customs',
@@ -8587,11 +8588,17 @@ test('a new shipment: the ports are searched, and what is refused is told', asyn
     screenSql(`select t.as_person('manager');
       select public.fn_save_orders('${kind}', jsonb_build_array(jsonb_build_object('order_no', '${order_no}',
         'order_date', '2026-12-10', 'stakeholder_id', t.id('DELTA'), 'currency', 'USD', 'approved_on', '${approval}',
-        'approval_ref', case when '${approval}' <> '' then 'ERP-9' end, 'lines', '[{"line_no": 1, "item_code": "TEA",
-        "description_en": "Tea", "uom": "KG", "qty": 1, "unit_price": 1}]'::jsonb)))`)
+        'approval_ref', case when '${approval}' <> '' then 'ERP-9' end, 'lines', jsonb_build_array(jsonb_build_object(
+        'line_no', 1, 'item_code', 'UP-${kind}', 'description_en', 'Tea', 'uom', 'KG', 'qty', 20, 'unit_price', 1)))))`)
+  const checked = (table: string, order_no: string) =>
+    screenSql(`do $$ begin perform t.keep('${order_no}', (select id from public.${table} where order_no = '${order_no}'));
+      perform t.trust('${order_no}'); end $$`)
+  screenSql(`select t.class('UP-SO', 'FINISHED'), t.class('UP-PO', 'RAW')`)
   order('SO', 'SO-UP', '2026-12-11')
   order('PO', 'PO-UP-1', '2026-12-11')
-  order('PO', 'PO-WAITS', '')
+  order('PO', 'PO-WAITS', '2026-12-11')
+  checked('sales_orders', 'SO-UP')
+  checked('purchase_orders', 'PO-UP-1')
   await signIn(page, 'manager')
   await page.goto('/shipments/new')
   const main = page.getByRole('main')
@@ -8612,28 +8619,33 @@ test('a new shipment: the ports are searched, and what is refused is told', asyn
   await main.getByTitle('Clear').click()
   await expect(ports).toHaveCount(2)
 
-  // it starts from an approved order: without one nothing is created (docs/adr/0019)
+  // it starts from the goods of an approved order: without them nothing is created (docs/adr/0019 and 0020)
   const mode = main.getByLabel('MODE OF TRANSPORT *')
+  const create = main.locator('button[type="submit"]')
+  const add = (no: string) =>
+    main
+      .locator('div', { has: page.getByRole('button', { name: 'ADD' }), hasText: no })
+      .last()
+      .getByRole('button')
   await mode.selectOption('FCL')
-  await main.locator('button[type="submit"]').click()
-  await expect(main.getByText('Choose an approved order first')).toBeVisible()
-  await main.getByLabel('APPROVED SALES ORDER *').selectOption({ label: 'SO-UP · Delta Mills · 2026-12-10' })
-  await expect(main.getByText('SO-UP · Delta Mills · 2026-12-10')).toBeVisible()
+  await create.click()
+  await expect(main.getByText('Choose the goods of an approved order first')).toBeVisible()
+  await add('SO-UP / 1').click()
 
   // the module chosen first has no process here
-  await main.locator('button[type="submit"]').click()
+  await create.click()
   await expect(main.getByText('There is no process for this module yet.')).toBeVisible()
   await main.getByRole('button', { name: 'FIN', exact: true }).click()
+  await main.getByLabel('Search an order, goods or an organization').fill('PO-')
+  await add('PO-UP-1 / 1').click()
+  // nobody has compared the approval of the other one with the ERP yet
   await expect(main.getByText('PO-WAITS')).toHaveCount(0)
-  await main.getByLabel('APPROVED PURCHASE ORDER *').selectOption({ label: 'PO-UP-1 · Delta Mills · 2026-12-10' })
+  await main.getByLabel('QUANTITY').fill('21')
   await main.getByPlaceholder('Brief shipment description').fill('Tea')
-  await page.route('**/rest/v1/shipments*', r => r.fulfill({ status: 403, json: { message: 'Not for you' } }), {
-    times: 1,
-  })
-  const create = main.locator('button[type="submit"]')
   await create.click()
-  await expect(main.getByText('Not for you')).toBeVisible()
+  await expect(main.getByText(/Only 20 of this line/)).toBeVisible()
   await expect(mode).toHaveValue('FCL')
+  await main.getByLabel('QUANTITY').fill('12')
   await create.click()
   await page.waitForURL(/shipments\/[0-9a-f-]{36}/)
   expect(screenSql(`select reference from public.shipments where description = 'Tea'`)).toMatch(
@@ -8641,6 +8653,52 @@ test('a new shipment: the ports are searched, and what is refused is told', asyn
   )
   await main.getByText('ORDERS OF THE SHIPMENT').click()
   await expect(main.getByText('Approved in the ERP: 2026-12-11 · ERP-9')).toBeVisible()
+
+  // the goods and their quantity, and what an order that is cancelled in the ERP does to them
+  const drawer = page.getByRole('dialog')
+  await main.getByText('GOODS OF THE SHIPMENT').click()
+  const line = main.getByRole('row').filter({ hasText: 'PO-UP-1 / 1' })
+  await expect(line).toContainText('KG12')
+  await line.getByRole('button', { name: 'QUANTITY' }).click()
+  await drawer.getByLabel(/^QUANTITY/).fill('15')
+  await drawer.getByRole('button', { name: 'SAVE' }).click()
+  await expect(line).toContainText('KG15')
+  screenSql(`update public.purchase_orders set status = 'cancelled' where order_no = 'PO-UP-1'`)
+  await page.reload()
+  await expect(main.getByText('· ON HOLD')).toBeVisible()
+})
+
+test('approved orders: a line that waits says so, a second person compares it with the ERP, then it may go', async ({
+  page,
+}) => {
+  screenSql(`select t.class('AP-RAW', 'RAW');
+    select t.as_person('purchaser');
+    select public.fn_save_orders('PO', jsonb_build_array(jsonb_build_object('order_no', 'PO-CHECK', 'order_date', '2026-12-10',
+      'stakeholder_id', t.id('DELTA'), 'currency', 'USD', 'approved_on', '2026-12-11', 'approved_by', 'Mona', 'approval_ref', 'ERP-10',
+      'lines', '[{"line_no": 1, "item_code": "AP-RAW", "description_en": "Cotton", "uom": "KG", "qty": 500, "unit_price": 2}]'::jsonb)))`)
+  await signIn(page, 'manager')
+  await page.goto('/orders/approved')
+  const main = page.getByRole('main')
+  const row = main.getByRole('row').filter({ hasText: 'PO-CHECK / 1' })
+  await main.getByLabel('Search an order, goods or an organization').fill('PO-CHECK')
+  await main.getByRole('button', { name: /^NOT ALLOWED/ }).click()
+  await expect(row).toContainText('AP-RAW')
+  await expect(row.getByRole('checkbox')).toHaveCount(0)
+
+  await page.goto('/approvals')
+  const waits = main.getByRole('row').filter({ hasText: 'PO-CHECK' })
+  const drawer = page.getByRole('dialog')
+  await waits.getByRole('button', { name: 'APPROVE' }).click()
+  await drawer.getByLabel(/WHAT YOU COMPARED/).fill('Order, day and number seen in the ERP')
+  await drawer.getByRole('button', { name: 'SAVE' }).click()
+  await expect(waits).toHaveCount(0)
+
+  await page.goto('/orders/approved')
+  await main.getByLabel('Search an order, goods or an organization').fill('PO-CHECK')
+  await row.getByRole('checkbox').check()
+  await main.getByRole('button', { name: 'START A SHIPMENT' }).click()
+  await page.waitForURL(/shipments\/new\?kind=PO/)
+  await expect(main.getByLabel('QUANTITY')).toHaveValue('500')
 })
 
 test('the second step of the sign-in: no answer is told, a wrong code is asked again, the right one goes on', async ({

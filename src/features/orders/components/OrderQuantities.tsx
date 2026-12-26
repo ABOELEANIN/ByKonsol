@@ -5,7 +5,8 @@ import { Btn, C, Drawer, Empty, Field, Input, Select, Td } from '@/shared/ui/kit
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { grid, Hint, num, RecordWindow, Table, Value } from '@/shared/ui/register'
 import { useQuantities, type Quantities } from '../hooks/useQuantities'
-import { confirmForm, shipForm, whyUnknown, type ProgressLine } from '../lib/quantities'
+import { confirmForm, shipForm, whyUnknown, type Progress, type ProgressLine } from '../lib/quantities'
+import { SalesQuantities } from './SalesQuantities'
 import { qtyFmt } from '../lib/ordersShared'
 
 const HEADS = [
@@ -183,7 +184,15 @@ function ShipWindow({ m }: { m: Quantities }) {
   )
 }
 
-/** One purchase order: what was ordered, confirmed, shipped, received, refused and billed */
+const Bought = ({ m, progress }: { m: Quantities; progress: Progress }) => (
+  <Table heads={HEADS}>
+    {progress.lines.map(l => (
+      <LineRows key={l.id} m={m} l={l} open={progress.open} />
+    ))}
+  </Table>
+)
+
+/** One order: a purchase order from the order to the bill, a sales order from the order to the delivery */
 export function OrderQuantities({
   db,
   order,
@@ -212,12 +221,10 @@ export function OrderQuantities({
       >
         <NoAnswer why={m.why} again={m.load} />
         {!m.progress && !m.why && <Empty>LOADING…</Empty>}
-        {m.progress && (
-          <Table heads={HEADS}>
-            {m.progress.lines.map(l => (
-              <LineRows key={l.id} m={m} l={l} open={!!m.progress?.open} />
-            ))}
-          </Table>
+        {m.progress?.kind === 'SO' ? (
+          <SalesQuantities lines={m.progress.lines} />
+        ) : (
+          m.progress && <Bought m={m} progress={m.progress} />
         )}
       </Drawer>
       <ConfirmWindow m={m} />

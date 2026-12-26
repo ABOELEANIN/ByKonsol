@@ -47,12 +47,13 @@ select t.ok('shipment reference', 'a trailer told later completes a local one', 
 
 -- a web link names the mode in its field "mode"
 create temp table ref_order as select o.order_no from public.purchase_orders o where o.id = t.id('UP-1');
-create temp table ref_hook as select public.fn_flow_webhook_start('hook-1', 'REF-A', jsonb_build_object('mode', 'fcl', 'order_no', (select order_no from ref_order))) as a, public.fn_flow_webhook_start('hook-1', 'REF-B', jsonb_build_object('mode', 'JMB', 'order_no', (select order_no from ref_order))) as b;
+create temp table ref_hook as select public.fn_flow_webhook_start('hook-1', 'REF-A', jsonb_build_object('mode', 'fcl', 'lines', '[{"line_no": 1, "qty": 1}]'::jsonb, 'order_no', (select order_no from ref_order))) as a, public.fn_flow_webhook_start('hook-1', 'REF-B', jsonb_build_object('mode', 'JMB', 'order_no', (select order_no from ref_order))) as b;
 select t.ok('shipment reference', 'a shipment from a web link gets one too', (select a ->> 'reference' ~ '-FIN-FCL-[0-9]{4}$' from ref_hook), (select a::text from ref_hook));
 select t.ok('shipment reference', 'and a mode that does not fit is refused with the reason', (select not (b ->> 'ok')::boolean and b ->> 'error' like '%fits this kind of shipment%' from ref_hook), (select b::text from ref_hook));
 set role authenticated;
 select t.as_person('manager');
-do $$ begin perform t.keep('REF-M', public.fn_flow_start_manual(t.id('template'), null, 'UP-3', 'LTL')); end $$;
+do $$ begin perform t.do(t.up_sql('REF-PO', jsonb_build_object('approved_on', current_date - 4, 'approval_ref', 'ERP-R'))); perform t.keep('REF-PO', (select id from public.purchase_orders where order_no = 'REF-PO')); perform t.trust('REF-PO');
+  perform t.keep('REF-M', public.fn_flow_start_manual(t.id('template'), null, 'REF-PO', 'LTL')); end $$;
 reset role;
 select t.ok('shipment reference', 'START A RUN with a mode', (select reference ~ '-FIN-LTL-[0-9]{4}$' from public.shipments where id = t.id('REF-M')), (select reference from public.shipments where id = t.id('REF-M')));
 -- the form of a new shipment, as the person

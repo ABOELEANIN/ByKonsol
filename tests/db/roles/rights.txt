@@ -100,7 +100,6 @@ add | ops.contract | SL
 add | ops.leg | SLDI
 add | ops.milestone | SLDI
 add | ops.shipment_cargo | SLDI
-add | ops.shipment_line | SLDI
 add | ops.shipment_reference | SLDI
 add | ops.tariff_line | SL
 add | ops.tariff_step | SL
@@ -228,7 +227,6 @@ change | ops.contract | SL
 change | ops.leg | SLDI
 change | ops.milestone | SLDI
 change | ops.shipment_cargo | SLDI
-change | ops.shipment_line | SLDI
 change | ops.shipment_reference | SLDI
 change | ops.tariff_line | SL
 change | ops.tariff_step | SL
@@ -342,7 +340,6 @@ delete | ops.contract | SL
 delete | ops.leg | SL
 delete | ops.milestone | SL
 delete | ops.shipment_cargo | SL
-delete | ops.shipment_line | SL
 delete | ops.shipment_reference | SL
 delete | ops.tariff_line | SL
 delete | ops.tariff_step | SL
@@ -358,7 +355,6 @@ delete | quotations | SL
 delete | role_grants | S
 delete | role_permissions | S
 delete | role_terms | S
-delete | shipments | S
 delete | site_content | S
 delete | step_assignments | S
 delete | step_dependencies | S
@@ -607,12 +603,17 @@ read | ops.field_alias | SLDIXOU
 read | ops.field_dictionary | SLDIXOU
 read | ops.leg | SLDIU
 read | ops.milestone | SLDIU
+read | ops.order_check | SLDIU
 read | ops.order_confirmation | SL
+read | ops.order_control | SLDIU
+read | ops.order_message | SLDIU
+read | ops.order_revision | SLDIU
 read | ops.service_bill | SL
 read | ops.service_bill_event | SL
 read | ops.shipment_cargo | SLDIU
 read | ops.shipment_file_event | SL
 read | ops.shipment_line | SLDIU
+read | ops.shipment_line_event | SLDIU
 read | ops.shipment_order | SLDIU
 read | ops.shipment_reference | SLDIU
 read | ops.tariff_line | SLDI
@@ -694,9 +695,7 @@ run | fn_doc_settings_save(uuid,jsonb) | L
 run | fn_email_link_shipments(uuid,uuid[]) | S
 run | fn_email_unlink_shipment(uuid,uuid) | S
 run | fn_flow_save_point(uuid,text) | S
-run | fn_flow_start_manual(uuid,text,text,text) | SLDI
 run | fn_flow_test_answer(uuid,uuid,text,jsonb,text) | S
-run | fn_flow_test_clear(uuid) | S
 run | fn_function_save(uuid,text,uuid) | SL
 run | fn_intel_set_all(boolean) | S
 run | fn_item_xref_set(uuid,text,text) | LDI
@@ -715,6 +714,7 @@ run | fn_map_sample_remove() | S
 run | fn_my_profile_save(text,text) | SLDIXU
 run | fn_nav_menu_reset() | S
 run | fn_order_link_reject(uuid,text) | LDI
+run | fn_order_source_save(jsonb) | L
 run | fn_order_unlink(uuid) | LDI
 run | fn_org_function_save(uuid,uuid,text,uuid,text,boolean) | SL
 run | fn_org_reorder(uuid,text,uuid[]) | SL

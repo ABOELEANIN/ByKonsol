@@ -19,6 +19,7 @@ const ANSWERS = 'tests/unit/__snapshots__/routeRefusals.test.ts.snap'
 
 /** Who may call a route, by what its code asks for. The first one that fits counts. */
 const CALLERS = [
+  [/Authorization: Bearer <key>/, 'The ERP of an organization, with the key of its connection'],
   [/headers\.get\('x-(email|flow)-secret'\)/, 'The database, with the shared worker secret'],
   [/x-hub-signature-256/, 'Meta, every call signed with the app secret'],
   [/cronHeader === secret/, 'The database with its secret, or Portal Admins'],

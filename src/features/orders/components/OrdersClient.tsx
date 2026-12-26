@@ -6,8 +6,9 @@ import { useOrders } from './useOrders'
 import OrdersTop from './OrdersTop'
 import OrdersTable from './OrdersTable'
 import OrderEditor from './OrderEditor'
-import OrderUpload from './OrderUpload'
 
+// windows that a person opens now and then are loaded when they open
+const OrderUpload = dynamic(() => import('./OrderUpload'), { loading: () => null })
 const OrderQuantities = dynamic(() => import('./OrderQuantities').then(m => m.OrderQuantities), { loading: () => null })
 
 export default function OrdersClient({
@@ -34,10 +35,11 @@ export default function OrdersClient({
   const m = useOrders({ kind, canEdit, isManager, isPlatform, myCompany, companyName, companies, incoterms, uoms })
   return (
     <div style={{ padding: '24px 32px', maxWidth: '100%' }}>
+      {m.node}
       <OrdersTop m={m} />
       <OrdersTable m={m} />
       <OrderEditor m={m} />
-      <OrderUpload m={m} />
+      {(m.preview || m.mapper) && <OrderUpload m={m} />}
       {m.quantitiesOf && (
         <OrderQuantities
           key={m.quantitiesOf}

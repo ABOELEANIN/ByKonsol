@@ -3,6 +3,7 @@
 import { act } from 'react'
 import { beforeEach, afterEach, expect, it, vi } from 'vitest'
 import NewShipmentForm from '@/features/shipments/components/NewShipmentForm'
+import { linesOf, newShipmentPage } from '@/features/shipments/goods'
 import { fakeDb } from './support/fakeDb'
 import { partOf } from './support/part'
 
@@ -13,114 +14,154 @@ vi.mock('next/navigation', () => ({ useRouter: () => router }))
 
 let server: ReturnType<typeof fakeDb>
 let page: Omit<Awaited<ReturnType<typeof partOf>>, 'show'>
+const [L1, L2] = ['1', '2'].map(n => `00000000-0000-4000-8000-00000000000${n}`)
 const NO = { error: { message: 'Not allowed' } }
 const MODE = 'select[required]'
-const count = () => server.writes().filter(w => w === 'shipments.insert').length
+const count = () => server.calls.filter(c => c.on === 'rpc.fn_shipment_from_orders').length
+const base = { order_date: '2026-12-01', description: null, uom: 'KG', approved: 100, allocated: 60, why: null }
+const LINES = [
+  {
+    ...base,
+    id: L1,
+    order_no: 'PO-1',
+    line_no: 1,
+    item_code: 'YARN',
+    available: 40,
+    party: 'v1',
+    party_name: 'Delta',
+    incoterm: 'CIF',
+  },
+  {
+    ...base,
+    id: L2,
+    order_no: 'PO-2',
+    line_no: 3,
+    item_code: 'DYE',
+    available: 5,
+    party: 'gone',
+    party_name: null,
+    incoterm: null,
+  },
+]
+/** The queue of the database: of one kind of order, and only the lines that are asked for */
+const queueOf = ({ value }: { value: unknown }) => {
+  const { p } = value as { p: { kind: string; lines?: string[] } }
+  const lines = LINES.filter(l => !p.lines || p.lines.includes(l.id))
+  return { kind: p.kind, manager: true, total: lines.length, counts: {}, lines }
+}
 beforeEach(async () => {
   vi.clearAllMocks()
   const templates = [
     { id: 'shared', tenant_id: 'by', module_id: 'm1' },
     { id: 'own', tenant_id: 'c1', module_id: 'm1' },
   ]
-  const base = { order_date: '2026-12-01', approved_on: '2026-12-02', approved_by: 'Mona', approval_ref: null }
-  const orders = [
-    { ...base, id: 'o1', order_no: 'PO-1', party: 'v1', party_name: 'Delta', incoterm: 'CIF' },
-    { ...base, id: 'o2', order_no: 'PO-2', party: 'gone', party_name: null, incoterm: null },
-  ]
-  const choices = { 'rpc.fn_shipment_order_choices': { kind: 'PO', orders } }
   server = fakeDb(
-    { templates, users: { tenant_id: 'c1' }, 'shipments.insert': { id: 'new' }, ...choices },
+    { templates, users: { tenant_id: 'c1' }, 'rpc.fn_shipment_from_orders': 'new', 'rpc.fn_order_queue': queueOf },
     { id: 'u1' },
   )
   backend.is = server.db
   page = await partOf(NewShipmentForm, { counterparties: [{ id: 'v1', name: 'Delta' }] })
+  await soon()
   await page.type('FCL', MODE)
 })
 afterEach(() => page.leave())
-const ORDERS = 'select[aria-label^="APPROVED"]'
+/** The list of lines is asked for a moment later than the page */
+async function soon() {
+  await act(async () => new Promise(done => setTimeout(done, 50)))
+}
 const send = () =>
   act(async () => {
     page.at.querySelector('form')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
     await new Promise(done => setTimeout(done, 0))
   })
+const sent = () => (server.last('rpc.fn_shipment_from_orders', 'call') as { p: Record<string, unknown> })?.p
 
 it("takes the organization's own process, and opens the shipment", async () => {
   await page.press('LOU')
   // a container does not go by local transport
   expect((page.at.querySelector(MODE) as HTMLSelectElement).value).toBe('')
   await page.type('JMB', MODE)
-  await page.type('o1', ORDERS)
+  await page.press('ADD')
+  await page.type('25', 'input[aria-label=QUANTITY]')
   await page.type('Two pallets', 'input[placeholder^="Brief"]')
-  await page.type('2', 'input[type=number]')
+  await page.type('2', 'input[type=number][max="9"]')
   await send()
-  expect(server.last('shipments', 'insert')).toEqual({
-    ...{
-      tenant_id: 'c1',
-      module_id: 'm1',
-      template_id: 'own',
-      reference: '',
-      mot_code: 'JMB',
-      description: 'Two pallets',
-    },
-    ...{ counterparty_id: 'v1', port_of_loading: null, port_of_discharge: null, incoterm: 'CIF', bl_type: null },
-    ...{ bl_originals: 2, status: 'PENDING' },
+  expect(sent()).toEqual({
+    ...{ template_id: 'own', reference: '', mot_code: 'JMB', description: 'Two pallets', counterparty_id: 'v1' },
+    ...{ port_of_loading: null, port_of_discharge: null, incoterm: 'CIF', bl_type: null, bl_originals: 2 },
+    lines: [{ line_id: L1, qty: 25 }],
   })
-  expect(server.last('rpc.fn_shipment_orders_save', 'call')).toEqual({ p_shipment: 'new', p_orders: ['o1'] })
-  expect(server.last('rpc.fn_shipment_start', 'call')).toEqual({ p_shipment: 'new' })
   expect(router.push).toHaveBeenCalledWith('/shipments/new')
 })
 
-it('says when there is no process, or when the shipment is refused', async () => {
-  await page.type('o2', ORDERS)
+it('says when there is no process, or when the shipment is refused: nothing of it is left to clear up', async () => {
+  await page.press('ADD')
   server.answers.templates = []
   await send()
   expect(page.text()).toContain('There is no process for this module yet.')
-  server.answers.templates = NO
-  await send()
-  expect(page.text()).toContain('ERROR: Not allowed')
   expect(count()).toBe(0)
+  server.answers.templates = [{ id: 'own', tenant_id: 'c1', module_id: 'm1' }]
+  server.answers['rpc.fn_shipment_from_orders'] = { error: { message: 'Only 10 of this line are left to ship' } }
+  await send()
+  expect(page.text()).toContain('ERROR: Only 10 of this line are left to ship')
+  expect(router.push).not.toHaveBeenCalled()
   expect(page.button('CREATE SHIPMENT')?.disabled).toBe(false)
 })
 
-it('a shipment that was created but not started is started by the next press, not created twice', async () => {
-  await page.type('o2', ORDERS)
-  server.answers['rpc.fn_shipment_start'] = NO
+it('starts from no goods: nothing is created, and the page says what is missing', async () => {
   await send()
-  expect(page.text()).toContain('Not allowed')
-  expect(router.push).not.toHaveBeenCalled()
-  delete server.answers['rpc.fn_shipment_start']
-  await send()
-  expect(count()).toBe(1)
-  expect(router.push).toHaveBeenCalledTimes(1)
-})
-
-it('starts from no order: nothing is created, and the page says what is missing', async () => {
-  await send()
-  expect(page.text()).toContain('Choose an approved order first')
+  expect(page.text()).toContain('Choose the goods of an approved order first')
   expect(count()).toBe(0)
 })
 
-it('takes more than one order, takes one off again, and forgets them with another way of shipping', async () => {
-  await page.type('o2', ORDERS)
-  await page.type('o1', ORDERS)
-  expect(page.text()).toContain('PO-2 · 2026-12-01')
-  expect(page.at.querySelector(ORDERS)).toBeNull()
+it('takes several lines, takes one off again, keeps them abroad or at home, and forgets them the other way', async () => {
+  await page.press('ADD')
+  await page.press('ADD')
+  expect(page.text()).toContain('PO-1 / 1 · YARN')
+  expect(page.button('ADD')).toBeFalsy()
   await page.press('REMOVE')
-  expect(page.text()).toContain('PO-1 · Delta · 2026-12-01')
+  expect(page.at.querySelectorAll('input[aria-label=QUANTITY]')).toHaveLength(1)
+  await page.press('LOU')
+  await soon()
+  expect(page.button('REMOVE')).toBeTruthy()
+  expect((server.last('rpc.fn_order_queue', 'call') as { p: { kind: string } }).p.kind).toBe('SO')
   await page.press('FIN')
   expect(page.button('REMOVE')).toBeFalsy()
-  server.answers['rpc.fn_shipment_orders_save'] = NO
-  await page.type('o1', ORDERS)
-  await send()
-  expect(page.text()).toContain('ERROR: Not allowed')
-  expect(server.last('rpc.fn_shipment_start', 'call')).toBeUndefined()
+  await soon()
+  expect((server.last('rpc.fn_order_queue', 'call') as { p: { kind: string } }).p.kind).toBe('PO')
 })
 
-it('says when there is no approved order, or when the list cannot be read', async () => {
-  server.answers['rpc.fn_shipment_order_choices'] = { kind: 'SO', orders: [] }
+it('brings the lines along that were ticked on APPROVED ORDERS', async () => {
+  await page.leave()
+  const ticked = new URL(newShipmentPage('PO', [L2]), 'https://e.example').searchParams
+  const start = { kind: 'PO' as const, lines: linesOf(ticked.get('lines')) }
+  page = await partOf(NewShipmentForm, { counterparties: [{ id: 'v1', name: 'Delta' }], start })
+  await soon()
+  expect(page.text()).toContain('PO-2 / 3 · DYE')
+  await page.type('LCL', MODE)
+  await send()
+  expect(sent().lines).toEqual([{ line_id: L2, qty: 5 }])
+  expect(linesOf(['x'])).toEqual([])
+  expect(linesOf(`${L1},x,${L1}`)).toEqual([L1])
+  await page.leave()
+  server.answers['rpc.fn_order_queue'] = NO
+  page = await partOf(NewShipmentForm, { counterparties: [], start })
+  await soon()
+  expect(page.text()).toContain('ERROR: Not allowed')
+})
+
+it('says when nothing is free, when nothing is found, or when the list cannot be read', async () => {
+  const none = { kind: 'SO', total: 0, counts: {}, lines: [] }
+  server.answers['rpc.fn_order_queue'] = none
+  await page.press('FIN')
+  server.answers['rpc.fn_order_queue'] = { ...none, kind: 'PO' }
+  await soon()
+  expect(page.text()).toContain('No material of an approved purchase order is free.')
+  server.answers['rpc.fn_order_queue'] = NO
   await page.press('LOU')
-  expect(page.text()).toContain('There is no open, approved sales order.')
-  server.answers['rpc.fn_shipment_order_choices'] = NO
-  await page.press('LIN')
+  await soon()
   expect(page.text()).toContain('Not allowed')
+  server.answers['rpc.fn_order_queue'] = { ...none, total: 200, lines: LINES }
+  await page.press('TRY AGAIN')
+  expect(page.text()).toContain('These are the first 100 lines')
 })

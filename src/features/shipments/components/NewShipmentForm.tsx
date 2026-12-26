@@ -1,15 +1,16 @@
 'use client'
-import { errorText } from '@/shared/lib/format'
 import Link from 'next/link'
 import PortPicker from '@/shared/ui/PortPicker'
-import { useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import type { Db } from '@/infra/supabase/types'
-import { needed } from '@/shared/lib/answers'
-import { createShipment, findProcess, startShipment } from '../data/shipments'
-import { saveShipmentOrders } from '../data/shipmentOrders'
-import type { OrderChoice } from '../lib/shipmentOrders'
-import OrderPicker from './OrderPicker'
+import { needed, recordOf } from '@/shared/lib/answers'
+import { errorText } from '@/shared/lib/format'
+import { orderQueue, shipmentFromOrders } from '../data/goods'
+import { findProcess } from '../data/shipments'
+import { kindOf, type Picked, type Queue, type QueueLine } from '../lib/goods'
+import type { OrderKind } from '../lib/shipmentOrders'
+import LinePicker from './LinePicker'
 import { useRouter } from 'next/navigation'
 import { modesOf } from '@/shared/lib/loadTypes'
 import { useModulesOff } from '@/features/company/features'
@@ -54,7 +55,7 @@ const inputStyle: React.CSSProperties = {
 const selectStyle: React.CSSProperties = { ...inputStyle, appearance: 'none' as const }
 
 const EMPTY = {
-  module_code: 'FOU',
+  module_code: '',
   mot_code: '',
   description: '',
   counterparty_id: '',
@@ -74,7 +75,7 @@ async function processOf(supabase: Db, tenantId: string, module: string) {
 }
 
 /** What is saved of the form: a field left empty has no value. */
-function recordOf(form: typeof EMPTY) {
+function recordOfForm(form: typeof EMPTY) {
   const filled = (k: keyof typeof EMPTY) => form[k] || null
   return {
     // the database gives the reference: organization, flow, mode of transport and number
@@ -258,68 +259,68 @@ function Refused({ error }: { error: string }) {
   )
 }
 
-export default function NewShipmentForm({ counterparties }: { counterparties: { id: string; name: string }[] }) {
+/** Lines that were ticked on APPROVED ORDERS, with what is still free of each */
+async function takenAlong(start: Start): Promise<Picked[]> {
+  const answer = await orderQueue(createClient(), { kind: start.kind, show: 'READY', lines: start.lines })
+  return (recordOf<Queue>(needed(answer))?.lines ?? []).map(line => ({ line, qty: String(line.available) }))
+}
+
+type Start = { kind: OrderKind; lines: string[] }
+/** The first kind of shipment this person may use for these orders */
+const firstFor = (kind: OrderKind | undefined, modules: string[]) => modules.find(m => !kind || kindOf(m) === kind)
+
+export default function NewShipmentForm({ counterparties, start }: { counterparties: Counterparty[]; start?: Start }) {
   const router = useRouter()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
-  /** The shipment that was created but not started: trying again starts it, instead of creating it twice. */
-  const created = useRef<{ id: string; as: typeof form } | null>(null)
   const [form, setForm] = useState(EMPTY)
-  const [orders, setOrders] = useState<string[]>([])
+  const [goods, setGoods] = useState<Picked[]>([])
   const off = useModulesOff()
   const modules = MODULES.filter(m => !off.includes(m))
   // the first kind this person may use, until another one is chosen
-  const kind = modules.includes(form.module_code) ? form.module_code : (modules[0] ?? form.module_code)
+  const kind = modules.includes(form.module_code) ? form.module_code : (firstFor(start?.kind, modules) ?? 'FOU')
 
   function set(k: keyof typeof form, v: string) {
     setForm(f => ({ ...f, [k]: v }))
-    // another way of shipping starts from other orders
     if (k !== 'module_code') return
-    setOrders([])
+    // another way of shipping starts from other orders
+    if (kindOf(v) !== kindOf(kind)) setGoods([])
     if (!modesOf(v).some(m => m.code === form.mot_code)) setForm(f => ({ ...f, mot_code: '' }))
   }
-  /** The first order also says with whom, and on which terms. */
-  function choose(ids: string[], added?: OrderChoice) {
-    setOrders(ids)
-    if (!added || ids.length > 1) return
-    const known = counterparties.some(c => c.id === added.party)
+  /** The first line also says with whom, and on which terms. */
+  function termsOf(line: QueueLine) {
+    const known = counterparties.some(c => c.id === line.party)
     setForm(f => ({
       ...f,
-      counterparty_id: f.counterparty_id || (known ? added.party! : ''),
-      incoterm: added.incoterm || f.incoterm,
+      counterparty_id: f.counterparty_id || (known ? line.party! : ''),
+      incoterm: line.incoterm || f.incoterm,
     }))
   }
-
-  /** Creates the shipment of the form and gives its id. */
-  async function create() {
-    const supabase = createClient()
-    const tenantId = await getTenantId()
-    const process = await processOf(supabase, tenantId, kind)
-    const { data: shipment, error: err } = await createShipment(supabase, {
-      tenant_id: tenantId,
-      module_id: process.module_id,
-      template_id: process.id,
-      ...recordOf(form),
-      status: 'PENDING',
-    })
-    if (err || !shipment) throw new Error(err?.message ?? 'Failed to create shipment')
-    return shipment.id
+  function choose(lines: Picked[], added?: QueueLine) {
+    setGoods(lines)
+    if (added && lines.length === 1) termsOf(added)
   }
+  useEffect(() => {
+    if (!start?.lines.length) return
+    takenAlong(start).then(
+      lines => (setGoods(lines), lines[0] && termsOf(lines[0].line)),
+      e => setError(errorText(e)),
+    )
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- read once, when the page opens
+  }, [])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (!orders.length) return setError('Choose an approved order first')
+    if (!goods.length) return setError('Choose the goods of an approved order first')
     setSaving(true)
     setError('')
     try {
-      if (created.current?.as !== form) created.current = { id: await create(), as: form }
-      const { error: orderErr } = await saveShipmentOrders(createClient(), created.current.id, orders)
-      if (orderErr) throw new Error(orderErr.message)
-      // a template with a workflow opens its first steps, otherwise all steps open
-      const { error: startErr } = await startShipment(createClient(), created.current.id)
-      if (startErr) throw new Error(startErr.message)
-
-      router.push(`/shipments/${created.current.id}`)
+      const supabase = createClient()
+      const process = await processOf(supabase, await getTenantId(), kind)
+      const lines = goods.map(g => ({ line_id: g.line.id, qty: Number(g.qty) }))
+      // created and started together: when anything is refused, nothing of it stays
+      const id = needed(await shipmentFromOrders(supabase, { template_id: process.id, ...recordOfForm(form), lines }))
+      router.push(`/shipments/${id}`)
     } catch (e) {
       setError(errorText(e))
       setSaving(false)
@@ -343,7 +344,7 @@ export default function NewShipmentForm({ counterparties }: { counterparties: { 
           gap: 20,
         }}
       >
-        <OrderPicker module={kind} chosen={orders} set={choose} />
+        <LinePicker kind={kindOf(kind)} chosen={goods} set={choose} />
         <WhoAndWhat {...{ form, kind, set, counterparties }} />
         <PortsAndTerms {...{ form, set }} />
       </div>

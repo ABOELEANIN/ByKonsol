@@ -1,0 +1,19 @@
+// Database calls for the lines of approved orders and the goods of a shipment (ops.shipment_line, ops.shipment_line_event).
+import type { Json } from '@/infra/supabase/database.types'
+import type { Db } from '@/infra/supabase/types'
+
+/** public.fn_order_queue: lines of approved orders, what is still free of each, or why nothing of it may go. */
+export const orderQueue = (db: Db, p: Json) => db.rpc('fn_order_queue', { p })
+
+/** public.fn_shipment_from_orders: creates and starts a shipment with these goods, or nothing at all. Gives its id. */
+export const shipmentFromOrders = (db: Db, p: Json) => db.rpc('fn_shipment_from_orders', { p })
+
+/** public.fn_shipment_goods: the goods of one shipment, their steps, and what holds the shipment. */
+export const shipmentGoods = (db: Db, id: string) => db.rpc('fn_shipment_goods', { p_shipment: id })
+
+/** public.fn_order_ship: how much of an order line goes with a shipment; 0 takes it off. */
+export const putGoods = (db: Db, line: string, shipment: string, qty: number) =>
+  db.rpc('fn_order_ship', { p_line: line, p_shipment: shipment, p_qty: qty })
+
+/** public.fn_line_step_save: goods picked, packed, sent, delivered or sent back; or one of these taken back. */
+export const saveStep = (db: Db, p: Json) => db.rpc('fn_line_step_save', { p })

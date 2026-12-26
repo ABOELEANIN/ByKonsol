@@ -4,6 +4,7 @@ set client_min_messages = warning;
 insert into public.modules (id, code, name, direction, scope) values (t.keep('up_out', gen_random_uuid()), 'FOU', 'Foreign Outbound', 'OUTBOUND', 'FOREIGN');
 create function t.up_sql(no text, more jsonb default '{}', kind text default 'PO') returns text language sql stable as $$ select format('select public.fn_save_orders(%L, %L)', kind, jsonb_build_array(jsonb_strip_nulls(jsonb_build_object('id', (select id from t.ids where k = no), 'order_no', no, 'order_date', current_date - 9, 'currency', 'EGP', 'stakeholder_id', t.id('DELTA'),
   'lines', jsonb_build_array(jsonb_build_object('line_no', 1, 'item_code', 'FLOUR', 'description_en', 'Flour', 'uom', 'KG', 'qty', 10, 'unit_price', 1)))) || more)) $$;
+create function t.up_goods(no text, qty numeric, ship text default 'UP-IN') returns text language sql stable security definer as $$ select format('select public.fn_order_ship(%L, %L, %L)', coalesce((select id from public.purchase_order_lines where order_id = t.id(no)), (select id from public.sales_order_lines where order_id = t.id(no))), t.id(ship), $2) $$;
 create function t.up(no text) returns text language sql stable security definer as $$ select concat_ws(' ', o.approved_on, o.approved_by, o.approval_ref) from public.purchase_orders o where o.order_no = no $$;
 create function t.up_ship(k text, module text) returns void language sql security definer as $$ insert into public.shipments (id, tenant_id, template_id, module_id, reference, incoterm) values (t.keep(k, gen_random_uuid()), t.id('NILE'), t.id('template'), t.id(module), k, 'FOB') $$;
 create function t.up_put(ship text, orders text[]) returns text language sql stable as $$ select format('select public.fn_shipment_orders_save(%L, %L)', t.id(ship), (select array_agg(t.id(x)) from unnest(orders) x)) $$;
@@ -25,9 +26,9 @@ select t.ok('approved orders', 'the order keeps the day, who approved it and the
 do $$ begin perform t.do(t.up_sql('UP-1', '{"remarks": "x"}')); end $$;
 select t.ok('approved orders', 'an order saved without a word about the approval keeps it', t.up('UP-1') = concat_ws(' ', current_date - 5, 'Mona', 'ERP-1'), t.up('UP-1'));
 do $$ begin perform t.keep('UP-2', ((t.do(t.up_sql('UP-2')))::jsonb #>> '{saved,0,id}')::uuid); perform t.keep('UP-3', ((t.do(t.up_sql('UP-3', jsonb_build_object('approved_on', current_date - 4, 'approval_ref', 'ERP-3'))))::jsonb #>> '{saved,0,id}')::uuid);
-  perform t.keep('UP-4', ((t.do(t.up_sql('UP-4', jsonb_build_object('approved_on', current_date - 4, 'approval_ref', 'ERP-4'))))::jsonb #>> '{saved,0,id}')::uuid); perform public.fn_set_order_cancelled('PO', t.id('UP-4'), true); end $$;
+  perform t.keep('UP-4', ((t.do(t.up_sql('UP-4', jsonb_build_object('approved_on', current_date - 4, 'approval_ref', 'ERP-4'))))::jsonb #>> '{saved,0,id}')::uuid); perform public.fn_set_order_cancelled('PO', t.id('UP-4'), true); perform t.class('FLOUR', 'RAW'); perform t.class('UP-FG', 'FINISHED'); perform t.trust('UP-1'); perform t.trust('UP-3'); end $$;
 select t.as_person('seller');
-do $$ begin perform t.keep('UP-S', ((t.do(t.up_sql('UP-S', jsonb_build_object('approved_on', current_date - 3, 'approved_by', 'Omar'), 'SO')))::jsonb #>> '{saved,0,id}')::uuid); end $$;
+do $$ begin perform t.keep('UP-S', ((t.do(t.up_sql('UP-S', jsonb_build_object('approved_on', current_date - 3, 'approved_by', 'Omar', 'lines', jsonb_build_array(jsonb_build_object('line_no', 1, 'item_code', 'UP-FG', 'description_en', 'Bread', 'uom', 'KG', 'qty', 10, 'unit_price', 1))), 'SO')))::jsonb #>> '{saved,0,id}')::uuid); perform t.trust('UP-S'); end $$;
 
 -- which orders are offered
 select t.as_person('manager');
@@ -54,15 +55,15 @@ set role authenticated;
 select t.as_person('manager');
 do $$ begin perform t.do(t.up_put('UP-IN', '{UP-1,UP-3}')); end $$;
 select t.ok('again', 'the same orders chosen twice are there once', t.up_of('UP-IN') = 'UP-1 UP-3', t.up_of('UP-IN'));
-do $$ begin perform public.fn_shipment_start(t.id('UP-IN')); perform t.do(t.up_put('UP-OUT', '{UP-S}')); perform public.fn_shipment_start(t.id('UP-OUT')); end $$;
+select t.refused('approved orders', 'an approved order without its goods starts nothing', format('select public.fn_shipment_start(%L)', t.id('UP-IN')), 'Choose the goods of the order');
+do $$ begin perform t.do(t.up_goods('UP-1', 1)); perform public.fn_shipment_start(t.id('UP-IN')); perform t.do(t.up_put('UP-OUT', '{UP-S}')); perform t.do(t.up_goods('UP-S', 4, 'UP-OUT')); perform public.fn_shipment_start(t.id('UP-OUT')); end $$;
 select t.ok('approved orders', 'with approved orders both start', t.status('UP-IN', 's_docs') = 'PENDING' and t.status('UP-OUT', 's_docs') = 'PENDING' and t.up_of('UP-OUT') = 'UP-S');
-select t.refused('approved orders', 'a shipment that runs keeps an order', t.up_put('UP-IN', '{}'), 'keeps at least one order');
+select t.refused('approved orders', 'a shipment that runs keeps an order', t.up_put('UP-IN', '{}'), 'Goods of order UP-1');
 do $$ begin perform t.do(t.up_put('UP-IN', '{UP-1}')); end $$;
 select t.ok('approved orders', 'one of two is taken off', t.up_of('UP-IN') = 'UP-1');
 
 -- goods of an order
 reset role;
-create function t.up_goods(no text, qty numeric) returns text language sql stable security definer as $$ select format('select public.fn_order_ship(%L, %L, %L)', (select id from public.purchase_order_lines where order_id = t.id(no)), t.id('UP-IN'), qty) $$;
 set role authenticated;
 select t.refused('approved orders', 'goods of an order without approval go on no shipment', t.up_goods('UP-2', 5), 'no approval yet');
 do $$ begin perform t.do(t.up_goods('UP-3', 5)); end $$;
@@ -76,7 +77,7 @@ select t.refused('approved orders', 'a cancelled shipment takes no orders', t.up
 -- a signal from another system
 reset role;
 set role service_role;
-create temp table up_hook as select public.fn_flow_webhook_start('hook-1', 'UP-A', '{"reference": "UP-HOOK-A"}') as a, public.fn_flow_webhook_start('hook-1', 'UP-B', '{"reference": "UP-HOOK-B", "order_no": "UP-2"}') as b, public.fn_flow_webhook_start('hook-1', 'UP-C', '{"reference": "UP-HOOK-C", "order_no": "UP-1"}') as c;
+create temp table up_hook as select public.fn_flow_webhook_start('hook-1', 'UP-A', '{"reference": "UP-HOOK-A"}') as a, public.fn_flow_webhook_start('hook-1', 'UP-B', '{"reference": "UP-HOOK-B", "order_no": "UP-2"}') as b, public.fn_flow_webhook_start('hook-1', 'UP-C', '{"reference": "UP-HOOK-C", "order_no": "UP-1", "lines": [{"line_no": 1, "qty": 2}]}') as c;
 reset role;
 select t.ok('approved orders', 'a signal without an order starts nothing, and says why', (select not (a ->> 'ok')::boolean and a ->> 'error' like '%approved purchase order%' and not (b ->> 'ok')::boolean from up_hook) and not exists (select 1 from public.shipments where reference in ('UP-HOOK-A', 'UP-HOOK-B')), (select a::text || b::text from up_hook));
 select t.ok('approved orders', 'a signal with an approved order starts its shipment', (select (c ->> 'ok')::boolean from up_hook) and exists (select 1 from ops.shipment_order k join public.shipments s on s.id = k.shipment_id where s.reference = 'UP-HOOK-C' and k.po_id = t.id('UP-1')), (select c::text from up_hook));

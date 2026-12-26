@@ -96,6 +96,7 @@ export function WaitingList({ m }: { m: Loaded }) {
 export function DecisionWindow({ m }: { m: Loaded }) {
   const { row: d, change, close } = m.decision
   if (!d) return null
+  const order = d.kind === 'ORDER'
   return (
     <RecordWindow
       kicker="APPROVALS"
@@ -107,7 +108,13 @@ export function DecisionWindow({ m }: { m: Loaded }) {
       <div style={{ color: C.text, fontSize: 13, marginBottom: 10 }}>
         <Word>{KIND[d.kind]}</Word> · <Value>{d.label}</Value>
       </div>
-      <Field label="REASON" required={!d.approve}>
+      {order && (
+        <Hint>
+          Open the order in the ERP. Compare the number, the external organization, the goods, the quantities and the
+          prices.
+        </Hint>
+      )}
+      <Field label={order ? 'WHAT YOU COMPARED' : 'REASON'} required={order || !d.approve}>
         <Input value={d.note} maxLength={2000} onChange={e => change(x => ({ ...x, note: e.target.value }))} />
       </Field>
     </RecordWindow>

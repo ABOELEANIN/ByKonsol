@@ -76,7 +76,7 @@ together purchaser "$(report one)" manager "$(report two)"
 q "select t.ok('two at once', 'the speed measurement stops at 500 names a day', (select count(distinct name) = 500 from audit.real_speed), (select count(distinct name) || ' names' from audit.real_speed))" >/dev/null
 
 # another app sends the same start signal twice at the same moment
-hook="set role service_role; insert into t.hooks select public.fn_flow_webhook_start('hook-1', 'K-RACE', '{\"order_no\": \"PO-UP\"}')"
+hook="set role service_role; insert into t.hooks select public.fn_flow_webhook_start('hook-1', 'K-RACE', '{\"order_no\": \"PO-UP\", \"lines\": [{\"line_no\": 1, \"qty\": 1}]}')"
 q "create table t.hooks (r jsonb); grant all on t.hooks to service_role" >/dev/null
 psql -X -q -At -d "$DB" >/dev/null 2>"$ERR" <<<"begin; $hook; select pg_sleep(1); commit;" & sleep 0.3
 psql -X -q -At -d "$DB" >/dev/null 2>>"$ERR" <<<"$hook" || true
@@ -96,7 +96,7 @@ together manager "select public.fn_decide_stakeholder(t.id('vendor_m'), false)" 
 q "select t.ok('two at once', 'yes and no to an external organization: the last answer stays, both are in the history', (select approval_status = 'approved' from public.tenant_stakeholders where stakeholder_id = t.id('vendor_m'))
   and (select count(*) = 2 from (select new_values->>'approval_status' s from audit.change_log where table_name = 'core.organization_partners' and actor = t.id('manager') order by id desc limit 2) x where s in ('approved', 'rejected')))" >/dev/null
 q "insert into public.shipments (id, tenant_id, template_id, module_id, reference, incoterm) values (t.keep('RACE-3', gen_random_uuid()), t.id('NILE'), t.id('template'), t.id('module'), 'RACE-3', 'FOB')" >/dev/null
-q "insert into ops.shipment_order (shipment_id, tenant_id, po_id) values (t.id('RACE-3'), t.id('NILE'), t.id('PO-UP'))" >/dev/null
+q "select t.goods('RACE-3')" >/dev/null
 start="select public.fn_shipment_start(t.id('RACE-3'))"
 together purchaser "$start" manager "$start"
 q "select t.ok('two at once', 'a shipment started twice runs once', (select count(*) = 1 from public.workflow_events where shipment_id = t.id('RACE-3') and kind = 'RUN_STARTED') and (select count(*) = 3 from public.shipment_steps where shipment_id = t.id('RACE-3')))" >/dev/null
@@ -446,3 +446,24 @@ q "select t.ok('two at once', 'an approval is decided once', (select count(*) = 
 q "select t.as_person('manager'); select t.up_ship('UP-RACE', 'module')" >/dev/null
 twice manager approver "t.up_put('UP-RACE', '{UP-1}')"
 q "select t.ok('two at once', 'the orders of a shipment are chosen once', (select count(*) = 1 from ops.shipment_order where shipment_id = t.id('UP-RACE')) and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
+# approved orders: the last goods of a line go once, an approval is checked once, a step is written down once, a message of the ERP counts once
+together approver "do \$\$ begin execute t.o_check('R-WAIT', true); end \$\$" approver "do \$\$ begin execute t.o_check('R-WAIT', true); end \$\$"
+q "select t.ok('two at once', 'an approval is checked once', (select count(*) = 1 from ops.order_check where revision_id = t.o_rev('R-WAIT')), '$(err)')" >/dev/null
+for kind in PO SO; do
+  tpl=$([ $kind = PO ] && echo template || echo t_out)
+  twice manager approver "t.from_sql(jsonb_build_array(jsonb_build_object('line_id', t.ol('R-$kind'), 'qty', 6)), '$tpl')"
+  q "select t.ok('two at once', 'the last goods of an order go on one shipment ($kind)', (select sum(quantity) = 6 from ops.shipment_line where t.ol('R-$kind') in (po_line_id, so_line_id)) and $(says 'left to ship'), '$(err)')" >/dev/null
+done
+q "select t.keep('R-X', x.shipment_id) from ops.shipment_line x where x.so_line_id = t.ol('R-SO')" >/dev/null
+twice manager approver "t.went('R-X', 'PICKED', 6)"
+q "select t.ok('two at once', 'the same goods are picked once', (select count(*) = 1 from ops.shipment_line_event where shipment_line_id = t.sline('R-X')) and $(says 'left to pick'), '$(err)')" >/dev/null
+twice manager approver "t.rpc('fn_order_source_save', '{\"name\": \"RACE\", \"kinds\": [\"PO\"]}')"
+q "select t.ok('two at once', 'a system is connected once', (select count(*) = 1 from ops.order_source where name = 'RACE') and $(says 'open already'), '$(err)')" >/dev/null
+send="do \$\$ begin perform t.erp(t.msg('M-RACE', 'E-RACE', 1, jsonb_build_array(t.o_line(1, 'T-RAW', 5)))); end \$\$"
+together manager "$send" approver "$send"
+q "select t.ok('two at once', 'a message sent twice at once makes one order', (select count(*) = 1 from public.purchase_orders where order_no = 'E-RACE') and (select tries = 2 from ops.order_message where message_id = 'M-RACE') and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
+# the ERP cuts the order while somebody puts its goods on a shipment: whoever is second sees what the first one did
+together manager "do \$\$ begin perform t.do(t.from_sql(jsonb_build_array(jsonb_build_object('line_id', (select id from public.purchase_order_lines where order_id = t.erp_order('E-RACE')), 'qty', 5)))); end \$\$" manager "do \$\$ begin perform t.erp(t.msg('M-RACE2', 'E-RACE', 2, jsonb_build_array(t.o_line(1, 'T-RAW', 2)))); end \$\$"
+q "select t.erp_order('E-RACE')" >/dev/null
+q "select t.keep('R-CUT', x.shipment_id) from ops.shipment_line x where x.po_line_id = t.ol('E-RACE')" >/dev/null
+q "select t.as_person('manager'); select t.ok('two at once', 'an order cut while its goods go on a shipment: the surplus is seen', t.holds('R-CUT') = 'TOO_MUCH:1:3', t.holds('R-CUT'))" >/dev/null

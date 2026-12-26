@@ -100,7 +100,7 @@ select t.ok('V7.0', 'scenario 10: what is owed to customs and what is secured di
 -- ---------- scenario 15: two orders, one shipment, and its file closed at the end ----------
 do $$ begin
   perform t.keep('WP-1', ((t.do(t.order_sql('WP-1', 'C-MAT', 100)))::jsonb #>> '{saved,0,id}')::uuid); perform t.keep('WP-2', ((t.do(t.order_sql('WP-2', 'W-MAT', 50)))::jsonb #>> '{saved,0,id}')::uuid);
-  perform t.ship('WP-S'); perform t.do(format('select public.fn_order_ship(%L, %L, %s)', t.w_line(o) ->> 'id', t.id('WP-S'), q)) from (values ('WP-1', 90), ('WP-2', 50)) v (o, q);
+  perform t.class('W-MAT', 'RAW'); perform t.trust('WP-1'); perform t.trust('WP-2'); perform t.ship('WP-S'); perform t.do(format('select public.fn_order_ship(%L, %L, %s)', t.w_line(o) ->> 'id', t.id('WP-S'), q)) from (values ('WP-1', 90), ('WP-2', 50)) v (o, q);
   perform t.import('WP-D', 0, 0, jsonb_build_object('regime', 'HOME_USE', 'currency', 'EGP', 'fx_rate', 1, 'status', 'LODGED', 'released_at', null, 'lines', jsonb_build_array(
     jsonb_build_object('item_code', 'C-MAT', 'hs_code', '110100', 'quantity', 84, 'uom', 'KG', 'customs_value', 840, 'origin_country', 'EG'), jsonb_build_object('item_code', 'W-MAT', 'hs_code', '110100', 'quantity', 50, 'uom', 'KG', 'customs_value', 500, 'origin_country', 'EG')))); end $$;
 reset role;

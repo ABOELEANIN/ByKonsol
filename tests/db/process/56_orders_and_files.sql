@@ -1,7 +1,8 @@
 -- Orders, contracts and the files of shipments (programme V7.0, sections 28 and 29): an order line from the order to the bill, prices that keep their
 -- history, bills beside the price of the contract, and the closing of a shipment's file.
 set client_min_messages = warning;
-create function t.po_sql(lines jsonb, more jsonb default '{}') returns text language sql stable as $$ select format('select public.fn_save_orders(''PO'', %L)', jsonb_build_array(jsonb_build_object('id', t.id('Q-PO'), 'order_no', 'Q-PO', 'order_date', current_date - 60, 'approved_on', current_date - 59, 'approved_by', 'Head of purchasing', 'currency', 'EGP', 'stakeholder_id', t.id('DELTA'), 'lines', lines) || more)) $$;
+create function t.q_ref() returns text language sql stable security definer as $$ select coalesce((select approval_ref from public.purchase_orders where id = t.id('Q-PO')), 'ERP-1') $$;
+create function t.po_sql(lines jsonb, more jsonb default '{}') returns text language sql stable as $$ select format('select public.fn_save_orders(''PO'', %L)', jsonb_build_array(jsonb_build_object('id', t.id('Q-PO'), 'order_no', 'Q-PO', 'order_date', current_date - 60, 'approved_on', current_date - 59, 'approved_by', 'Head of purchasing', 'approval_ref', t.q_ref(), 'currency', 'EGP', 'stakeholder_id', t.id('DELTA'), 'lines', lines) || more)) $$;
 create function t.po_line(no int, code text, qty numeric, more jsonb default '{}') returns jsonb language sql immutable as $$ select jsonb_build_object('line_no', no, 'item_code', code, 'description_en', 'Line ' || no, 'uom', 'KG', 'qty', qty, 'unit_price', 10) || more $$;
 create function t.q_line(no int) returns uuid language sql stable security definer as $$ select l.id from public.purchase_order_lines l where l.order_id = t.id('Q-PO') and l.line_no = no $$;
 create function t.confirm_sql(no int, qty numeric, more jsonb default '{}') returns text language sql stable as $$ select t.rpc('fn_order_confirm', jsonb_build_object('line_id', t.q_line(no), 'qty', qty, 'delivery_on', current_date + 5, 'reference', 'OC-1') || more) $$;
@@ -16,7 +17,7 @@ create function t.file_open(ship text) returns text language sql stable as $$ se
 
 set role authenticated;
 select t.as_person('manager');
-do $$ begin perform t.keep('Q-PO', null); perform t.keep('Q-PO', ((t.do(t.po_sql(jsonb_build_array(t.po_line(1, 'C-MAT', 100), t.po_line(2, 'FLOUR', 50)))))::jsonb #>> '{saved,0,id}')::uuid); perform t.ship('Q-1'); perform t.ship('Q-2'); end $$;
+do $$ begin perform t.keep('Q-PO', null); perform t.keep('Q-PO', ((t.do(t.po_sql(jsonb_build_array(t.po_line(1, 'C-MAT', 100), t.po_line(2, 'FLOUR', 50)))))::jsonb #>> '{saved,0,id}')::uuid); perform t.class('C-MAT', 'RAW'); perform t.class('FLOUR', 'RAW'); perform t.trust('Q-PO'); perform t.ship('Q-1'); perform t.ship('Q-2'); end $$;
 
 -- what the supplier confirmed
 select t.refused('wrong input', 'a confirmation without its paper', t.confirm_sql(1, 5, '{"reference": " "}'), 'number of the paper');
@@ -43,7 +44,8 @@ select t.ok('again', 'the same quantity on the same shipment counts once', (t.q(
 select t.refused('order quantities', 'more than was ordered cannot be shipped', t.ship_sql(1, 'Q-2', 31), 'Only 30 of this line');
 
 -- an order that is edited keeps its lines, and what hangs on them
-do $$ begin perform t.keep('Q-L1', t.q_line(1)); perform t.do(t.po_sql(jsonb_build_array(t.po_line(1, 'C-MAT', 100, '{"unit_price": 12}'), t.po_line(3, 'FLOUR', 5)))); end $$;
+select t.refused('order quantities', 'an approved price changes only with a new approval', t.po_sql(jsonb_build_array(t.po_line(1, 'C-MAT', 100, '{"unit_price": 12}'), t.po_line(3, 'FLOUR', 5))), 'Enter the new approval');
+do $$ begin perform t.keep('Q-L1', t.q_line(1)); perform t.do(t.po_sql(jsonb_build_array(t.po_line(1, 'C-MAT', 100, '{"unit_price": 12}'), t.po_line(3, 'FLOUR', 5)), '{"approval_ref": "ERP-2"}')); perform t.trust('Q-PO'); end $$;
 select t.ok('order quantities', 'a new price leaves the line, its confirmations and its shipments', t.q_line(1) = t.id('Q-L1') and (t.q(1) ->> 'confirmed')::numeric = 60 and (t.q(1) ->> 'shipped')::numeric = 90 and t.q_line(2) is null and t.q_line(3) is not null
   and (select l.unit_price = 12 from public.purchase_order_lines l where l.id = t.id('Q-L1')), t.q(1)::text);
 select t.refused('order quantities', 'a line cannot be made smaller than what is on its way', t.po_sql(jsonb_build_array(t.po_line(1, 'C-MAT', 89))), '90 are on shipments');
@@ -66,7 +68,7 @@ with v as (insert into ops.commercial_invoice (tenant_id, direction, invoice_no,
 insert into ops.commercial_invoice_line (invoice_id, tenant_id, line_no, purchase_order_line_id, item_code, quantity, uom) select v.id, t.id('NILE'), n, case n when 1 then t.q_line(1) end, 'C-MAT', q, 'KG' from v, (values (1, 70), (2, 40)) x (n, q);
 set role authenticated;
 select t.ok('order quantities', 'invoices of 110 for 100 ordered: 10 are billed too much', (t.q(1) ->> 'billed')::numeric = 110 and (t.q(1) ->> 'billed_too_much')::numeric = 10, t.q(1)::text);
-do $$ begin perform t.do(t.po_sql(jsonb_build_array(t.po_line(1, 'C-MAT', 100), t.po_line(4, 'C-MAT', 30)))); perform t.do(t.ship_sql(4, 'Q-1', 10)); end $$;
+do $$ begin perform t.do(t.po_sql(jsonb_build_array(t.po_line(1, 'C-MAT', 100), t.po_line(4, 'C-MAT', 30)), '{"approval_ref": "ERP-3"}')); perform t.trust('Q-PO'); perform t.do(t.ship_sql(4, 'Q-1', 10)); end $$;
 select t.ok('order quantities', 'two lines of the same goods on one shipment: nobody can tell them apart, so nothing is guessed', (t.q(1) ->> 'shared')::boolean and t.q(1) ->> 'received' is null and t.q(4) ->> 'received' is null, t.q(1)::text);
 do $$ begin perform t.do(t.ship_sql(4, 'Q-1', 0)); end $$;
 select t.ok('order quantities', '0 takes a line off the shipment again', (t.q(4) ->> 'shipped')::numeric = 0 and (t.q(1) ->> 'received')::numeric = 65);

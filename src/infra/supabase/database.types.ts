@@ -5515,6 +5515,12 @@ export type Database = {
         }
         Returns: number
       }
+      fn_line_step_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
       fn_lmld_overview: {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
@@ -5689,11 +5695,23 @@ export type Database = {
         }
         Returns: number
       }
+      fn_order_check: {
+        Args: {
+          p_revision: number | null
+          p_ok: boolean | null
+          p_evidence: string | null
+        }
+        Returns: undefined
+      }
       fn_order_confirm: {
         Args: {
           p: JsonInput | null
         }
         Returns: string
+      }
+      fn_order_differences: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
       }
       fn_order_edit_close: {
         Args: {
@@ -5793,6 +5811,12 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_order_queue: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
       fn_order_ship: {
         Args: {
           p_line: string | null
@@ -5801,11 +5825,34 @@ export type Database = {
         }
         Returns: undefined
       }
+      fn_order_source_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
+      fn_order_sources: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
       fn_order_unlink: {
         Args: {
           p_link: string | null
         }
         Returns: undefined
+      }
+      fn_order_versions: {
+        Args: {
+          p_order: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_orders_receive: {
+        Args: {
+          p_key: string | null
+          p: JsonInput | null
+        }
+        Returns: JsonResult
       }
       fn_org_admin_delete: {
         Args: {
@@ -6675,6 +6722,18 @@ export type Database = {
           p_note?: string | null
         }
         Returns: undefined
+      }
+      fn_shipment_from_orders: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_shipment_goods: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
       }
       fn_shipment_join: {
         Args: {

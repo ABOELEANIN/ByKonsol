@@ -16,6 +16,7 @@ begin
   values (t.id('NILE'), t.id('o_template'), t.id('module'), k, 'FOB', vendor, forwarder) returning id into v;
   perform t.keep(k, v);
   perform public.fn_shipment_orders_save(v, array[t.id('PO-UP')]);
+  perform t.goods(k);
   perform public.fn_shipment_start(v);
 end $$;
 create function t.has(ship text, step text) returns boolean language sql stable as $$ select exists (select 1 from public.fn_queue() q where q.shipment_step_id = t.ss(ship, step)) $$;
