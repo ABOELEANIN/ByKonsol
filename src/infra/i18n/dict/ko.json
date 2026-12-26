@@ -11604,5 +11604,6 @@
   "Enter what the source says now": "출처의 현재 내용을 입력하세요",
   "The day of the reading lies in the future": "읽은 날이 미래입니다",
   "This reading is written down already": "이 읽기 기록은 이미 있습니다",
-  "SHIPMENT REPORTS": "선적 보고서"
+  "SHIPMENT REPORTS": "선적 보고서",
+  "{a} is made for loose cargo on board a ship. For containers, air and road use {b}.": "{a}는 선박에 직접 싣는 비컨테이너 화물을 위한 조건입니다. 컨테이너, 항공, 도로 운송에는 {b}를 사용하세요."
 }

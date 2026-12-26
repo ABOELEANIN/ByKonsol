@@ -11604,5 +11604,6 @@
   "Enter what the source says now": "Укажите, что источник говорит теперь",
   "The day of the reading lies in the future": "День чтения в будущем",
   "This reading is written down already": "Это чтение уже записано",
-  "SHIPMENT REPORTS": "ОТЧЁТЫ ПО ОТПРАВКАМ"
+  "SHIPMENT REPORTS": "ОТЧЁТЫ ПО ОТПРАВКАМ",
+  "{a} is made for loose cargo on board a ship. For containers, air and road use {b}.": "{a} предназначен для неконтейнерных грузов на борту судна. Для контейнеров, авиа- и автоперевозок используйте {b}."
 }

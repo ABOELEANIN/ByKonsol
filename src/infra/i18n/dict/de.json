@@ -11604,5 +11604,6 @@
   "Enter what the source says now": "Geben Sie ein, was die Quelle jetzt sagt",
   "The day of the reading lies in the future": "Der Tag des Lesens liegt in der Zukunft",
   "This reading is written down already": "Dieses Lesen ist bereits notiert",
-  "SHIPMENT REPORTS": "SENDUNGSBERICHTE"
+  "SHIPMENT REPORTS": "SENDUNGSBERICHTE",
+  "{a} is made for loose cargo on board a ship. For containers, air and road use {b}.": "{a} ist für lose Ladung an Bord eines Schiffes gedacht. Für Container, Luft und Straße verwenden Sie {b}."
 }

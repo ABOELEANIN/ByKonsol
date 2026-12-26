@@ -11604,5 +11604,6 @@
   "Enter what the source says now": "情報源の現在の内容を入力してください",
   "The day of the reading lies in the future": "読んだ日が未来です",
   "This reading is written down already": "この記録は既に書かれています",
-  "SHIPMENT REPORTS": "出荷レポート"
+  "SHIPMENT REPORTS": "出荷レポート",
+  "{a} is made for loose cargo on board a ship. For containers, air and road use {b}.": "{a} は船に直接積み込むばら積み貨物のための規則です。コンテナ、航空、道路輸送には {b} を使ってください。"
 }

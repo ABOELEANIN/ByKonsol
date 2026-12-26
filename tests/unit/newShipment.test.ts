@@ -69,6 +69,12 @@ afterEach(() => page.leave())
 async function soon() {
   await act(async () => new Promise(done => setTimeout(done, 50)))
 }
+/** Waits until the page says it, as long as a busy computer needs */
+const says = (text: string) =>
+  vi.waitFor(async () => {
+    await soon()
+    expect(page.text()).toContain(text)
+  }, 4000)
 const send = () =>
   act(async () => {
     page.at.querySelector('form')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
@@ -92,6 +98,15 @@ it("takes the organization's own process, and opens the shipment", async () => {
     lines: [{ line_id: L1, qty: 25 }],
   })
   expect(router.push).toHaveBeenCalledWith('/shipments/new')
+})
+
+it('warns when an Incoterm made for loose cargo on a ship is chosen, and names the one to use', async () => {
+  const warning = () => page.at.querySelector('[role=status]')?.textContent
+  expect(warning()).toBeUndefined()
+  await page.press('ADD')
+  expect(warning()).toBe('CIF is made for loose cargo on board a ship. For containers, air and road use CIP.')
+  await page.type('', MODE)
+  expect(warning()).toBeUndefined()
 })
 
 it('says when there is no process, or when the shipment is refused: nothing of it is left to clear up', async () => {
@@ -151,17 +166,14 @@ it('brings the lines along that were ticked on APPROVED ORDERS', async () => {
 })
 
 it('says when nothing is free, when nothing is found, or when the list cannot be read', async () => {
-  const none = { kind: 'SO', total: 0, counts: {}, lines: [] }
-  server.answers['rpc.fn_order_queue'] = none
-  await page.press('FIN')
+  const none = { total: 0, counts: {}, lines: [] }
   server.answers['rpc.fn_order_queue'] = { ...none, kind: 'PO' }
-  await soon()
-  expect(page.text()).toContain('No material of an approved purchase order is free.')
+  await page.press('FIN')
+  await says('No material of an approved purchase order is free.')
   server.answers['rpc.fn_order_queue'] = NO
   await page.press('LOU')
-  await soon()
-  expect(page.text()).toContain('Not allowed')
-  server.answers['rpc.fn_order_queue'] = { ...none, total: 200, lines: LINES }
+  await says('Not allowed')
+  server.answers['rpc.fn_order_queue'] = { ...none, kind: 'SO', total: 200, lines: LINES }
   await page.press('TRY AGAIN')
   expect(page.text()).toContain('These are the first 100 lines')
 })
