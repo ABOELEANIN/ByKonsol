@@ -11071,5 +11071,6 @@
   "Enter the number and the day of the decision of customs": "Введите номер и дату решения таможни",
   "A correction of this declaration is open already": "Исправление этой декларации уже открыто",
   "Another person has to confirm this, not the one who entered it": "Это должен подтвердить другой человек, а не тот, кто внёс",
-  "Choose yes or no": "Выберите да или нет"
+  "Choose yes or no": "Выберите да или нет",
+  "The codes follow {a}, compared on {b}": "Коды соответствуют {a}, сверено {b}"
 }

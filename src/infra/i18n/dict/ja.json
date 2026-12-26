@@ -11071,5 +11071,6 @@
   "Enter the number and the day of the decision of customs": "税関の決定の番号と日付を入力してください",
   "A correction of this declaration is open already": "この申告の訂正がすでに進行中です",
   "Another person has to confirm this, not the one who entered it": "入力した本人ではなく、別の人が確認する必要があります",
-  "Choose yes or no": "はい、またはいいえを選んでください"
+  "Choose yes or no": "はい、またはいいえを選んでください",
+  "The codes follow {a}, compared on {b}": "コードは{a}に準拠、{b}に照合"
 }

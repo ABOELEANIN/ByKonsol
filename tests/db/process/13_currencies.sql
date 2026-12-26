@@ -1,7 +1,7 @@
 -- Currencies: the list CURRENCY holds the exchange rates, and the cost calculation reads them there.
 set session_replication_role = replica;
 insert into md.cur (tenant_id, row_key, cur_code, cur_name, rate_to_egp, latest_fx_date, budget_year, budget_m01, active)
-select 'a1000000-0000-0000-0000-000000000001', c, c, c, r, d, y, b, true
+select 'a1000000-0000-0000-0000-000000000001', c, c, c, r, d::date, y, b, true
 from (values ('XTA', 50, '2026-01-10', 2027, 52), ('XTB', 25, null, null, null)) x(c, r, d, y, b);
 reset session_replication_role;
 

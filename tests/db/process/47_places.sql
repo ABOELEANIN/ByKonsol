@@ -7,10 +7,11 @@ create function t.missing(no text) returns text language sql stable as $$ select
 create function t.found(role text, q text, mode text default null) returns text language sql as $$ select coalesce(string_agg(x ->> 'code', ' ' order by x ->> 'code'), '') from jsonb_array_elements(public.fn_cst_places(role, q, mode)) x $$;
 create function t.route(via text, a text default 'EGALY', b text default 'EGSOK') returns text language sql stable as $$ select format('select public.fn_shipment_journey_save(%L, %L)', t.id('SHIP-VIA'), jsonb_build_object('mode', 'SEA', 'from', a, 'to', b, 'via', via)) $$;
 create function t.by(by text, k text) returns jsonb language sql as $$ select x from jsonb_array_elements(public.fn_cst_places_report(null, null, by)) x where x ->> 'key' = k $$;
+insert into md.cnt (tenant_id, row_key, cnt_code, cnt_name) values ('a1000000-0000-0000-0000-000000000001', 'QY', 'QY', 'Test country') on conflict do nothing;
 insert into md.unl (tenant_id, row_key, unl_code, unl_name, name_ar, cnt_code, cnt_name, active, seaport, customs_office, import_filing, export_filing, loading, discharge, transport_modes, customs_office_code, valid_to)
-select t.id('BYK'), v.c, v.c, v.n, v.a, v.k, v.k, true, v.s, v.o, v.i, v.e, v.s, v.s, 'Sea', v.oc, v.until from (values
+select t.id('BYK'), v.c, v.c, v.n, v.a, v.k, v.k, true, v.s, v.o, v.i, v.e, v.s, v.s, 'Sea', v.oc, v.until::date from (values
   ('EGXNO', 'Quay without customs', 'رصيف', 'EG', true, null, null, null, null, null), ('EGXIM', 'Office for imports only', 'مكتب', 'EG', false, true, true, false, 'OFF-7', null),
-  ('EGXCL', 'Closed office', 'مغلق', 'EG', false, true, true, true, null, '2020-12-31'), ('ZZXPT', 'Foreign harbour', null, 'ZZ', true, null, null, null, null, null)) v (c, n, a, k, s, o, i, e, oc, until);
+  ('EGXCL', 'Closed office', 'مغلق', 'EG', false, true, true, true, null, '2020-12-31'), ('QYXPT', 'Foreign harbour', null, 'QY', true, null, null, null, null, null)) v (c, n, a, k, s, o, i, e, oc, until);
 set role authenticated;
 select t.as_person('manager');
 
@@ -53,7 +54,7 @@ select t.refused('places', 'filed at an office that is closed', t.places('PL-6',
 select t.refused('places', 'a place that does not exist', t.places('PL-6', '{"discharge_place": "ZZNOT"}'), 'foreign key|does not exist');
 select t.ok('places', 'filing offers customs offices, loading and discharge the ports', t.found('POF_IMPORT', 'EGX') = 'EGXIM' and t.found('POF_EXPORT', 'EGX') = '' and t.found('POL', 'EGX') = 'EGXNO', t.found('POF_IMPORT', 'EGX') || ' / ' || t.found('POF_EXPORT', 'EGX') || ' / ' || t.found('POL', 'EGX'));
 select t.ok('places', 'found by office code, Arabic name and country', t.found('POF_IMPORT', 'off-7') = 'EGXIM' and t.found('POL', 'رصيف') = 'EGXNO' and t.found('POD', 'Egypt', 'AIR') !~ 'EGALY');
-select t.ok('places', 'a country without known offices still offers its ports', t.found('POF_IMPORT', 'ZZX') = 'ZZXPT');
+select t.ok('places', 'a country without known offices still offers its ports', t.found('POF_IMPORT', 'QYX') = 'QYXPT');
 do $$ begin perform public.fn_cst_place_save('{"place_code": "egcai", "for_filing": true, "own_code": "C-1", "office_code": "0214"}'); end $$;
 select t.ok('places', 'the own places stand first, with their own codes', t.found('POF_IMPORT', '') = 'EGCAI' and t.found('POF_IMPORT', '0214') = 'EGCAI' and (public.fn_cst_places('POF_EXPORT', 'Eg') -> 0) ->> 'code' = 'EGCAI');
 select t.as_person('purchaser');
@@ -78,11 +79,11 @@ select t.ok('places', 'filled in without a reason, it leaves the list', not exis
 select t.ship('SHIP-VIA');
 select t.refused('places', 'the same port twice in a row', t.route('EGALY'), 'the same');
 select t.refused('places', 'an unknown port in between', t.route('QQQQQ'), 'does not exist');
-do $$ begin perform t.do(t.route('EGCAI, ZZXPT')); end $$;
-select t.ok('places', 'the legs run from port to port', (select string_agg(from_code || '-' || to_code, ' ' order by seq) = 'EGALY-EGCAI EGCAI-ZZXPT ZZXPT-EGSOK' from ops.leg where shipment_id = t.id('SHIP-VIA')));
-do $$ begin perform t.do(t.route('ZZXPT')); perform t.do(t.places('PL-7', jsonb_build_object('shipment_id', t.id('SHIP-VIA'), 'status', 'LODGED', 'lodged_at', current_date - 4))); end $$;
-select t.ok('places', 'one port less, one leg less', public.fn_shipment_journey(t.id('SHIP-VIA')) ->> 'via' = 'ZZXPT');
-select t.ok('places', 'the map gets loading, ports in between, discharge and filing apart', (select string_agg(x ->> 'role' || ' ' || (x ->> 'code'), ', ') = 'POL EGALY, VIA ZZXPT, POD EGSOK, POF EGCAI' from jsonb_array_elements(public.fn_shipment_places(t.id('SHIP-VIA'))) x), public.fn_shipment_places(t.id('SHIP-VIA'))::text);
+do $$ begin perform t.do(t.route('EGCAI, QYXPT')); end $$;
+select t.ok('places', 'the legs run from port to port', (select string_agg(from_code || '-' || to_code, ' ' order by seq) = 'EGALY-EGCAI EGCAI-QYXPT QYXPT-EGSOK' from ops.leg where shipment_id = t.id('SHIP-VIA')));
+do $$ begin perform t.do(t.route('QYXPT')); perform t.do(t.places('PL-7', jsonb_build_object('shipment_id', t.id('SHIP-VIA'), 'status', 'LODGED', 'lodged_at', current_date - 4))); end $$;
+select t.ok('places', 'one port less, one leg less', public.fn_shipment_journey(t.id('SHIP-VIA')) ->> 'via' = 'QYXPT');
+select t.ok('places', 'the map gets loading, ports in between, discharge and filing apart', (select string_agg(x ->> 'role' || ' ' || (x ->> 'code'), ', ') = 'POL EGALY, VIA QYXPT, POD EGSOK, POF EGCAI' from jsonb_array_elements(public.fn_shipment_places(t.id('SHIP-VIA'))) x), public.fn_shipment_places(t.id('SHIP-VIA'))::text);
 select t.ok('places', 'a declaration that names another port than its shipment is shown', (select x ->> 'declared' = 'EGALY' and x ->> 'shipped' = 'EGSOK' from jsonb_array_elements(public.fn_cst_places_home() -> 'differs') x where x ->> 'declaration_no' = 'PL-7' and x ->> 'place' = 'POD'));
 
 -- numbers by place: filing counts at the port of filing, exports at the port of loading, imports at the port of discharge

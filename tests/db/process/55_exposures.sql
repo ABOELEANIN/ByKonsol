@@ -110,7 +110,7 @@ select t.ok('refused goods', 'a new rule ends the one before it, and an unconfir
 select t.as_person('manager');
 reset role;
 insert into md.unl (tenant_id, row_key, unl_code, unl_name, cnt_code, cnt_name, active, seaport, customs_office, import_filing, export_filing, loading, discharge, transport_modes, valid_to)
-  select t.id('BYK'), c, c, n, 'EG', 'Egypt', a, true, o, i, x, l, d, 'Sea', v from (values ('EGVUN', 'Unknown office', true, null::boolean, null::boolean, null::boolean, null::boolean, null::boolean, null), ('EGVOF', 'Place out of use', false, true, true, true, true, true, null), ('EGVEX', 'Place until 2024', true, true, true, true, true, true, '2024-12-31')) p (c, n, a, o, i, x, l, d, v);
+  select t.id('BYK'), c, c, n, 'EG', 'Egypt', a, true, o, i, x, l, d, 'Sea', v::date from (values ('EGVUN', 'Unknown office', true, null::boolean, null::boolean, null::boolean, null::boolean, null::boolean, null), ('EGVOF', 'Place out of use', false, true, true, true, true, true, null), ('EGVEX', 'Place until 2024', true, true, true, true, true, true, '2024-12-31')) p (c, n, a, o, i, x, l, d, v);
 set role authenticated;
 select t.refused('V7.0', 'a place of filing whose use nobody confirmed', t.places('VP-1', '{"status": "LODGED", "customs_office": "EGVUN"}'), 'Nobody has confirmed that declarations');
 select t.refused('V7.0', 'a port of discharge whose use nobody confirmed', t.places('VP-1', '{"status": "LODGED", "customs_office": "EGCAI", "discharge_place": "EGVUN"}'), 'loaded or discharged');

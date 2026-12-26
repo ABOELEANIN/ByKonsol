@@ -89,6 +89,11 @@ export function TableHead({ m, sel, me }: { m: MasterTablesM; sel: Tbl; me: Me }
             source="Locations & sites are read from a source only. Adding and editing by hand is switched off in Settings."
           />
         </div>
+        {sel.standard && sel.standard_checked && (
+          <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, marginTop: 6 }}>
+            {`The codes follow ${[sel.standard, sel.edition].filter(Boolean).join(' · ')}, compared on ${sel.standard_checked}`}
+          </div>
+        )}
         {sel.descr && (
           <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, marginTop: 6, maxWidth: 900 }}>{sel.descr}</div>
         )}
