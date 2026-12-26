@@ -77,8 +77,9 @@ without the corrections of `20261226240000` and `20261226241000`; their answers 
 | Making the yearly report at once             | 19,173        | 14,567          |
 | The same report in the background, two steps | not there yet | 8,907 and 9,572 |
 
-The list of imports in custody was timed with 450 imports: 300 before, 35 after. With 500 people at once on that database half of 766 screens opened within 40 ms
-and 95 of 100 within 252 ms. The slowest customs page took 24.7 seconds: that was before the corrections, and was not measured again. **A factory of this size should ask for its year in parts
+The list of imports in custody was timed with 450 imports: 300 before, 35 after. Many people at once on that database, after the corrections: with 100 people
+95 of 100 screens opened within 106 ms and the slowest took 3.0 seconds; with 500 people 95 of 100 of 1,076 screens within 107 ms and the slowest, a customs
+page, 7.8 seconds. Before the corrections that slowest page took 24.7 seconds, with other tests running beside it. **A factory of this size should ask for its year in parts
 or in the background.** The live service stops a question after some seconds, so the rows of a whole year may be refused there at once.
 
 What a settlement made due was worked out again for every import line. Now it is worked out once, and one line can be asked for alone. The answers
