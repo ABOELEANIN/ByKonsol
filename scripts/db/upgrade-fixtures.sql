@@ -7,3 +7,8 @@ where not exists (select 1 from md.cnt c where c.cnt_code = left(u.unl_code, 2))
 update md.unl set cnt_code = left(unl_code, 2) where cnt_code <> left(unl_code, 2);
 update md.cnt set cnt_code = translate(cnt_code, '0123456789', 'ABCDEFGHIJ') where cnt_code ~ '[0-9]';
 update md.doc set und_code = right(und_code, 3) where length(und_code) > 3;
+-- 19_organization_window.sql and others of that release give rights to roles that they never enter (their triggers are off), and a
+-- copy with such rows cannot be restored. On the live database every link was followed on 26 December 2026: none is broken.
+insert into public.portal_roles (code, name)
+select distinct p.role_code, initcap(replace(p.role_code, '_', ' ')) from public.role_permissions p
+where not exists (select 1 from public.portal_roles r where r.code = p.role_code);
