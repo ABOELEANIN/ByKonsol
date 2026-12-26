@@ -953,3 +953,43 @@ Choose the orders of a shipment | again | again: the same orders chosen twice ar
 Choose the orders of a shipment | breaks off halfway | halfway: choose the orders of a shipment: nothing of it stays
 Choose the orders of a shipment | works afterwards | afterwards: choose the orders of a shipment
 Choose the orders of a shipment | history | who did it: choose the orders of a shipment
+Check an approval | works | trusted orders: after the check its material may go
+Check an approval | wrong input | wrong input: a check that says nothing
+Check an approval | no right | no right: a purchaser checks an approval
+Check an approval | two at once | two at once: an approval is checked once
+Check an approval | again | again: an approval is checked twice
+Check an approval | breaks off halfway | halfway: check an approval: nothing of it stays
+Check an approval | works afterwards | afterwards: check an approval
+Check an approval | history | who did it: check an approval
+Start a shipment from order lines | works | trusted orders: scenario 16: two shipments share the line, it is used up
+Start a shipment from order lines | wrong input | wrong input: a shipment without goods
+Start a shipment from order lines | no right | trusted orders: another organization reads neither versions nor queue
+Start a shipment from order lines | two at once | two at once: the last goods of an order go on one shipment (PO)
+Start a shipment from order lines | again | again: the same goods go on a second shipment
+Start a shipment from order lines | breaks off halfway | halfway: start a shipment from order lines: nothing of it stays
+Start a shipment from order lines | works afterwards | afterwards: start a shipment from order lines
+Start a shipment from order lines | history | who did it: start a shipment from order lines
+Write down a step of goods sold | works | trusted orders: scenario 17: 40 open, 10 picked, 10 packed, 10 on the way, 25 delivered, 5 sent back: 100
+Write down a step of goods sold | wrong input | wrong input: a step of tomorrow
+Write down a step of goods sold | no right | no right: another organization writes down no step
+Write down a step of goods sold | two at once | two at once: the same goods are picked once
+Write down a step of goods sold | again | trusted orders: nor more picked than is on the shipment
+Write down a step of goods sold | breaks off halfway | halfway: write down a step of goods sold: nothing of it stays
+Write down a step of goods sold | works afterwards | afterwards: write down a step of goods sold
+Write down a step of goods sold | history | who did it: write down a step of goods sold
+Connect a system that sends orders | works | orders from the ERP: the key is shown once: the list has its last four signs, and no person reads the table
+Connect a system that sends orders | wrong input | wrong input: a connection without a name
+Connect a system that sends orders | no right | no right: a purchaser connects a system
+Connect a system that sends orders | two at once | two at once: a system is connected once
+Connect a system that sends orders | again | again: a system is connected twice under one name
+Connect a system that sends orders | breaks off halfway | halfway: connect a system that sends orders: nothing of it stays
+Connect a system that sends orders | works afterwards | afterwards: connect a system that sends orders
+Connect a system that sends orders | history | who did it: connect a system that sends orders
+Take in an order from the ERP | works | orders from the ERP: an approved order is there, and its goods may go at once
+Take in an order from the ERP | wrong input | orders from the ERP: nor one from an unknown supplier
+Take in an order from the ERP | no right | orders from the ERP: a wrong key opens nothing and leaves no trace
+Take in an order from the ERP | two at once | two at once: a message sent twice at once makes one order
+Take in an order from the ERP | again | orders from the ERP: the same message again gets the same answer and changes nothing
+Take in an order from the ERP | breaks off halfway | orders from the ERP: and nothing of the order stays
+Take in an order from the ERP | works afterwards | orders from the ERP: an approved order is there, and its goods may go at once
+Take in an order from the ERP | history | orders from the ERP: every refusal is kept with its reason

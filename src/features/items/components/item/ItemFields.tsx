@@ -12,9 +12,10 @@ export interface ItemForm {
   up: (p: Partial<ItemRow>) => void
 }
 
-/** The code, the name, and the type and unit, which are fixed once it is approved */
+/** The code, the name, and the type and unit, which are fixed once it is approved. A type that was never chosen can still be chosen. */
 export function ItemNames({ f, row, meta, w, up }: ItemForm) {
   const frozen = !!row && row.status !== 'DRAFT'
+  const typeFixed = frozen && row.type_code !== 'UNSORTED'
   return (
     <>
       {!row && (
@@ -30,8 +31,8 @@ export function ItemNames({ f, row, meta, w, up }: ItemForm) {
         <Input value={s(f.description)} disabled={!w} onChange={e => up({ description: e.target.value })} />
       </Field>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-        <Field label={frozen ? 'TYPE · FIXED AFTER APPROVAL' : 'TYPE'} required>
-          {frozen || !w ? (
+        <Field label={typeFixed ? 'TYPE · FIXED AFTER APPROVAL' : 'TYPE'} required>
+          {typeFixed || !w ? (
             <Input value={typeName(meta, f.type_code)} disabled />
           ) : (
             <Select

@@ -8,6 +8,8 @@ import {
   type CourierOf,
   FileCard,
   JourneyCard,
+  GoodsCard,
+  type Goods,
   OrdersCard,
   type Papers,
   PapersCard,
@@ -29,6 +31,7 @@ import {
   shipmentCourier,
   shipmentDetail,
   shipmentFile,
+  shipmentGoods,
   shipmentJourney,
   shipmentOrders,
   shipmentPapers,
@@ -81,6 +84,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
     paperList,
     file,
     { data: orders },
+    { data: goods },
     { data: courier },
   ] = await Promise.all([
     systemTools(supabase),
@@ -92,6 +96,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
     shipmentPapers(supabase, id),
     fileFor(supabase, id, isManager),
     shipmentOrders(supabase, id),
+    shipmentGoods(supabase, id),
     shipmentCourier(supabase, id),
   ])
   const [detail, steps] = [found(details), needed(stepList)]
@@ -108,6 +113,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
       )}
       <ShipmentFacts shipment={shipment} detail={detail} />
       <OrdersCard shipmentId={id} module={module_code ?? ''} home={recordOf<ShipmentOrders>(orders)} />
+      <GoodsCard shipmentId={id} goods={recordOf<Goods>(goods)} />
       <JourneyCard shipmentId={id} journey={journey as Journey | null} />
       <CourierCard shipmentId={id} courier={recordOf<CourierOf>(courier)} live={isAdmin(me)} />
       <PortDaysCard shipmentId={id} days={days as PortDays | null} contracts={rowsOf<ContractChoice>(contracts)} />

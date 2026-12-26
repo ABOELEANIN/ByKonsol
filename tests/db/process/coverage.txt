@@ -39,3 +39,4 @@ service levels of contracts | 95 | ^(public\.fn_contract_levels_save|ops\.fn_(co
 approvals and absences | 95 | ^(public\.fn_approval\w*|ops\.fn_(approvers|works_here|managers|handovers_now|pass_now|waiting|decide_right|approval_\w+))$
 orders that shipments start from | 95 | ^(public\.fn_shipment_order(s|s_save|_choices)|ops\.fn_(order_approval_keep|order_kind_of|orders_approved|shipment_needs_order))$
 courier of a shipment | 95 | ^public\.fn_shipment_courier(_save)?$
+approvals of orders and the lines on shipments | 95 | ^(public\.fn_(order_(check|source_save|sources|queue|versions|differences)|orders_receive|shipment_from_orders|shipment_goods|line_step_save)|ops\.fn_(order_(control_from|terms|last|trust|revise|saved|state|text|party|write|take|lines|holds)|block_said|line_steps|sales_lines|shipment_left|hold_said|shipment_go|line_put|signal_goods|sales_progress)|cst\.fn_declaration_order)$

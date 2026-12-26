@@ -23,7 +23,7 @@ function Foot({ m, ready }: { m: OrdersM; ready: number }) {
 
 /** The windows of an upload: matching the columns of a report, and checking the orders before they are saved */
 export default function OrderUpload({ m }: { m: OrdersM }) {
-  const { kind, uoms, flash, node, company } = m
+  const { kind, uoms, flash, company } = m
   const { preview, setPreview, mapper, setMapper, mapperDone, mapperAi } = m
   const ready = preview?.orders.filter(isReady).length || 0
   return (
@@ -58,7 +58,6 @@ export default function OrderUpload({ m }: { m: OrdersM }) {
           flash={flash}
         />
       )}
-      {node}
     </>
   )
 }

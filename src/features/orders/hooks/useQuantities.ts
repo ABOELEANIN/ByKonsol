@@ -5,11 +5,11 @@ import { useLatest } from '@/shared/lib/useLatest'
 import { errMsg } from '@/shared/ui/kit'
 import { useWindow } from '@/shared/ui/useWindow'
 import { confirmLine, orderProgress, shipLine } from '../data/quantities'
-import type { ConfirmForm, Progress, ShipForm } from '../lib/quantities'
+import type { ConfirmForm, Progress, SalesProgress, ShipForm } from '../lib/quantities'
 
 /** The quantities of one order, and what can be written down about them */
 export function useQuantities(db: Db, order: string, flash: (msg: string, ok?: boolean) => void) {
-  const [progress, setProgress] = useState<Progress | null>(null)
+  const [progress, setProgress] = useState<Progress | SalesProgress | null>(null)
   const [why, setWhy] = useState('')
   const [busy, setBusy] = useState(false)
   const confirm = useWindow<ConfirmForm>()
@@ -21,7 +21,7 @@ export function useQuantities(db: Db, order: string, flash: (msg: string, ok?: b
     const { data, error } = await orderProgress(db, order)
     if (!mine()) return
     setWhy(error ? errMsg(error) : '')
-    if (!error) setProgress(recordOf<Progress>(data))
+    if (!error) setProgress(recordOf<Progress | SalesProgress>(data))
   }, [db, order, latest])
   useEffect(() => void load(), [load])
 

@@ -7,6 +7,7 @@ export const PAGES: Hit[] = [
   ['Corporate Shared Inbox', '/inbox/shared', 'email mail messages shared mailbox function'],
   ['Dashboard', '/dashboard', 'kpi overview numbers'],
   ['Shipments', '/shipments', 'FOU FIN LOU LIN foreign local inbound outbound'],
+  ['Approved Orders', '/orders/approved', 'released PO SO lines ready to ship ERP approval start shipment'],
   ['Purchase Orders', '/orders/purchase', 'PO purchasing suppliers vendors buy'],
   ['Sales Orders', '/orders/sales', 'SO sales customers clients sell'],
   ['My Portal', '/portal', 'queue tasks my work'],

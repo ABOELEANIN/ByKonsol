@@ -61,6 +61,8 @@ values (core.assign_unregistered_uid('EG'), 'المنصة', 'The platform', 'COM
 insert into core.org_tenant_link (org_uid, tenant_id, linked_at) select org_uid, organization_id, now() from core.organizations where organization_id = t.id('BYK');
 insert into core.org_role (org_uid, role) select org_uid, case organization_id when t.id('BYK') then 'PLT' else 'PCL' end from core.organizations on conflict do nothing;
 select public.fn_seed_company_org(id) from t.ids where k in ('NILE', 'DELTA', 'OTHER');
+-- the customs tests look at customs alone; that goods are declared only under an approved order is tested in 67_trusted_orders.sql
+insert into ops.order_control (tenant_id, from_day) select id, current_date + 1 from t.ids where k in ('NILE', 'DELTA', 'OTHER');
 
 -- People: one Logistics Manager per organization, and three departments of NILE
 insert into t.ids select k, md5(k)::uuid from unnest(array['manager', 'purchaser', 'seller', 'warehouse', 'delta_manager', 'other_manager', 'platform']) k;

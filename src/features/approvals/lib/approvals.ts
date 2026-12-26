@@ -1,6 +1,6 @@
 // What waits for a second person, as the database gives it.
 export type Kind =
-  | ('CLAIM' | 'SETTLEMENT' | 'CHARGE_RULE' | 'OBLIGATION' | 'DIFFERENCE' | 'REGIME' | 'COST' | 'BILL')
+  | ('CLAIM' | 'SETTLEMENT' | 'CHARGE_RULE' | 'OBLIGATION' | 'DIFFERENCE' | 'REGIME' | 'COST' | 'BILL' | 'ORDER')
   | ('NORM' | 'YEAR' | 'LICENCE' | 'NEED' | 'CONTENT' | 'CERTIFICATE' | 'PROOF')
 export type Waiting = {
   kind: Kind
@@ -58,6 +58,7 @@ export const KIND: Record<Kind, string> = {
   REGIME: 'Release for the local market',
   COST: 'Landed cost adjustment',
   BILL: 'Bill that differs from the contract',
+  ORDER: 'Approval of an order in the ERP',
   NORM: 'Consumption figures',
   YEAR: 'Yearly report',
   LICENCE: 'Industrial document',

@@ -1,6 +1,6 @@
 'use client'
 import CurrencySelect from '@/shared/ui/CurrencySelect'
-import { Field, Input } from '@/shared/ui/kit'
+import { C, Field, Input } from '@/shared/ui/kit'
 import CompanyColumnsButton, { CompanyFields } from '@/features/master-data/companyColumns'
 import type { Draft } from '../../lib/orderRules'
 import { today } from '../../lib/ordersShared'
@@ -49,6 +49,10 @@ export function OrderHead({ m, draft }: { m: OrdersM; draft: Draft }) {
         </Field>
       </div>
       <PartTitle title="APPROVAL IN THE ERP" />
+      <div style={{ fontSize: 12, color: C.faint }}>
+        Another manager compares it with the ERP on the page APPROVALS. Goods may go after that. A change of the terms
+        needs the new approval.
+      </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
         <Field label="APPROVED ON">
           <Input

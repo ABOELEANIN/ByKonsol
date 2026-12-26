@@ -1,5 +1,6 @@
 'use client'
 // One order of the own list: its row, and below it the lines, the notes and the links when it is open.
+import Link from 'next/link'
 import { CompanyValues } from '@/features/master-data/companyColumns'
 import { PlusBox } from '@/shared/ui/Collapse'
 import { Btn, C, exo, mono } from '@/shared/ui/kit'
@@ -41,7 +42,7 @@ function OrderStatus({ m: { lock, linksOf }, o }: RowProps) {
       {tag(STATUS[o.status].label, STATUS[o.status].color)}
       {o.status !== 'cancelled' && (
         <span style={{ marginInlineStart: 6 }}>
-          {o.approved_on ? tag('APPROVED', C.green) : tag('NO APPROVAL', C.amber)}
+          {o.approved_on ? tag('APPROVAL ENTERED', C.blue) : tag('NO APPROVAL', C.amber)}
         </span>
       )}
       {o.entry_source && (
@@ -67,9 +68,9 @@ function OrderStatus({ m: { lock, linksOf }, o }: RowProps) {
   )
 }
 
-/** Opens what was confirmed, shipped, received and billed of a purchase order */
+/** Opens what became of each line: a purchase order up to the bill, a sales order up to the delivery */
 function QuantitiesButton({ m, o }: RowProps) {
-  if (!m.editable || m.kind !== 'PO') return null
+  if (!m.editable) return null
   return (
     <span style={{ marginInlineEnd: 6 }}>
       <Btn small variant="ghost" onClick={() => m.setQuantitiesOf(o.id)}>
@@ -194,7 +195,10 @@ function Approval({ o }: { o: Order }) {
     )
   return (
     <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, marginTop: 8 }}>
-      <span>Approved in the ERP</span>: {[o.approved_on, o.approved_by, o.approval_ref].filter(Boolean).join(' · ')}
+      <span>Approved in the ERP</span>: {[o.approved_on, o.approved_by, o.approval_ref].filter(Boolean).join(' · ')}{' '}
+      <Link href="/orders/approved" style={{ color: C.blue, textDecoration: 'underline' }}>
+        Which goods may go: APPROVED ORDERS
+      </Link>
     </div>
   )
 }

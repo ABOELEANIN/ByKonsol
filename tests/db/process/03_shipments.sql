@@ -23,9 +23,18 @@ begin
   insert into public.shipments (tenant_id, template_id, module_id, reference, incoterm) values (t.id('NILE'), t.id('template'), t.id('module'), k, 'FOB') returning id into v;
   perform t.keep(k, v);
   perform public.fn_shipment_orders_save(v, array[t.id('PO-UP')]);
+  perform t.goods(k);
   perform public.fn_shipment_start(v);
   return v;
 end $$;
+-- one unit of the order PO-UP on a shipment, whoever asks
+create function t.goods(ship text, qty numeric default 1) returns void language sql security definer as $$ select ops.fn_line_put(l.id, t.id($1), $2) from public.purchase_order_lines l where l.order_id = t.id('PO-UP') $$;
+-- the approval of an order was checked, as if by a person outside these tests; the check itself is tested in 67_trusted_orders.sql
+create function t.trust(k text) returns void language sql security definer as $$ insert into ops.order_check (revision_id, tenant_id, result, evidence, checked_by) select r.id, r.tenant_id, 'CONFIRMED', 'Seen in the ERP', gen_random_uuid() from ops.fn_order_last(t.id(k)) r $$;
+create function t.class(code text, type text) returns void language sql security definer as $$
+  insert into goods_services.goods_services_type (organization_uid, type_code, name_en, name_ar, kind) values (t.org('NILE'), type, initcap(type), initcap(type), type) on conflict do nothing;
+  insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status) values (t.org('NILE'), code, code, type, 'KG', 'DRAFT') on conflict (organization_uid, item_code) do update set type_code = excluded.type_code $$;
+select t.class('UP-MAT', 'RAW');
 grant execute on all functions in schema t to public;
 
 set role authenticated;
@@ -33,7 +42,8 @@ select t.as_person('manager');
 -- the order that the shipments of these tests start from, approved in the system it comes from
 select t.keep('PO-UP', (public.fn_save_orders('PO', jsonb_build_array(jsonb_build_object('order_no', 'PO-UP', 'order_date', current_date - 90, 'currency', 'EGP', 'stakeholder_id', t.id('DELTA'),
   'approved_on', current_date - 80, 'approved_by', 'Head of purchasing', 'approval_ref', 'ERP-77', 'lines', jsonb_build_array(
-    jsonb_build_object('line_no', 1, 'item_code', 'FLOUR', 'description_en', 'Flour', 'uom', 'KG', 'qty', 1, 'unit_price', 1)))))->'saved'->0->>'id')::uuid);
+    jsonb_build_object('line_no', 1, 'item_code', 'UP-MAT', 'description_en', 'Flour', 'uom', 'KG', 'qty', 1000000, 'unit_price', 1)))))->'saved'->0->>'id')::uuid);
+select t.trust('PO-UP');
 select t.ship('SHIP-1');
 select t.ok('shipments', 'only the first step is open at the start', t.status('SHIP-1', 's_docs') = 'PENDING' and t.status('SHIP-1', 's_approve') = 'BLOCKED' and t.status('SHIP-1', 's_unload') = 'BLOCKED');
 select public.fn_shipment_start(t.id('SHIP-1'));

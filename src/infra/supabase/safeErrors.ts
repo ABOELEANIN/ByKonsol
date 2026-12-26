@@ -31,7 +31,7 @@ const known = (message: string) => KNOWN.find(([rule]) => rule.test(message))?.[
 const byCode = (code = '') => TEXT[code] || (code.startsWith('22') ? TEXT['23514'] : AGAIN)
 
 /** Codes that our database functions use for messages of their own. With any other code the message is never theirs. */
-const OWN_CODES = new Set('P0001 P0002 22004 22012 22023 22P02 23502 23503 23505 23514 23P01 42501'.split(' '))
+const OWN_CODES = new Set('BKORD P0001 P0002 22004 22012 22023 22P02 23502 23503 23505 23514 23P01 42501'.split(' '))
 /** How PostgreSQL, PostgREST and the storage service word their messages. */
 const TECHNICAL = [
   /violates .*(constraint|policy)/i,

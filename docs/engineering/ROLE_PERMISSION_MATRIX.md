@@ -362,12 +362,17 @@ Empty: nobody.
 | ops.field_dictionary                         | SLDIXOU |      |        |        |
 | ops.leg                                      | SLDIU   | SLDI | SLDI   | SL     |
 | ops.milestone                                | SLDIU   | SLDI | SLDI   | SL     |
+| ops.order_check                              | SLDIU   |      |        |        |
 | ops.order_confirmation                       | SL      |      |        |        |
+| ops.order_control                            | SLDIU   |      |        |        |
+| ops.order_message                            | SLDIU   |      |        |        |
+| ops.order_revision                           | SLDIU   |      |        |        |
 | ops.service_bill                             | SL      |      |        |        |
 | ops.service_bill_event                       | SL      |      |        |        |
 | ops.shipment_cargo                           | SLDIU   | SLDI | SLDI   | SL     |
 | ops.shipment_file_event                      | SL      |      |        |        |
-| ops.shipment_line                            | SLDIU   | SLDI | SLDI   | SL     |
+| ops.shipment_line                            | SLDIU   |      |        |        |
+| ops.shipment_line_event                      | SLDIU   |      |        |        |
 | ops.shipment_order                           | SLDIU   |      |        |        |
 | ops.shipment_reference                       | SLDIU   | SLDI | SLDI   | SL     |
 | ops.tariff_line                              | SLDI    | SL   | SL     | SL     |
@@ -403,7 +408,7 @@ Empty: nobody.
 | shipment_flow                                | SLDIU   |      |        |        |
 | shipment_parties                             | SLDIU   |      |        |        |
 | shipment_steps                               | SLDIU   |      |        |        |
-| shipments                                    | SLDIU   | SLDI | SLDI   | S      |
+| shipments                                    | SLDIU   | SLDI | SLDI   |        |
 | site_assistant_log                           | S       |      | S      |        |
 | site_content                                 | SLDIXOU | S    | S      | S      |
 | site_content_history                         | S       |      |        |        |
@@ -441,7 +446,7 @@ Empty: nobody.
 
 ## Database functions that change records
 
-61 functions changed a record of the organization for these people.
+60 functions changed a record of the organization for these people.
 
 | Function                                                               | For    |
 | ---------------------------------------------------------------------- | ------ |
@@ -456,9 +461,7 @@ Empty: nobody.
 | fn_email_link_shipments(uuid,uuid[])                                   | S      |
 | fn_email_unlink_shipment(uuid,uuid)                                    | S      |
 | fn_flow_save_point(uuid,text)                                          | S      |
-| fn_flow_start_manual(uuid,text,text,text)                              | SLDI   |
 | fn_flow_test_answer(uuid,uuid,text,jsonb,text)                         | S      |
-| fn_flow_test_clear(uuid)                                               | S      |
 | fn_function_save(uuid,text,uuid)                                       | SL     |
 | fn_intel_set_all(boolean)                                              | S      |
 | fn_item_xref_set(uuid,text,text)                                       | LDI    |
@@ -477,6 +480,7 @@ Empty: nobody.
 | fn_my_profile_save(text,text)                                          | SLDIXU |
 | fn_nav_menu_reset()                                                    | S      |
 | fn_order_link_reject(uuid,text)                                        | LDI    |
+| fn_order_source_save(jsonb)                                            | L      |
 | fn_order_unlink(uuid)                                                  | LDI    |
 | fn_org_function_save(uuid,uuid,text,uuid,text,boolean)                 | SL     |
 | fn_org_reorder(uuid,text,uuid[])                                       | SL     |

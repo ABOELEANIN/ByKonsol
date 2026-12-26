@@ -606,3 +606,13 @@ fn_approval_handover_save(p jsonb)>uuid
 fn_approval_setting_save(p_remind integer, p_late integer)>void
 fn_approvals()>jsonb
 fn_contract_levels_save(p_contract uuid, p_levels jsonb)>void
+fn_order_check(p_revision bigint, p_ok boolean, p_evidence text)>void
+fn_order_source_save(p jsonb)>jsonb
+fn_order_sources()>jsonb
+fn_orders_receive(p_key text, p jsonb)>jsonb
+fn_order_queue(p jsonb)>jsonb
+fn_order_versions(p_order uuid)>jsonb
+fn_order_differences()>jsonb
+fn_shipment_from_orders(p jsonb)>uuid
+fn_shipment_goods(p_shipment uuid)>jsonb
+fn_line_step_save(p jsonb)>bigint
