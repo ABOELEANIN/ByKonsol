@@ -11071,5 +11071,6 @@
   "Enter the number and the day of the decision of customs": "सीमा शुल्क के निर्णय की संख्या और दिन दर्ज करें",
   "A correction of this declaration is open already": "इस घोषणा का एक सुधार पहले से खुला है",
   "Another person has to confirm this, not the one who entered it": "इसकी पुष्टि दूसरे व्यक्ति को करनी है, दर्ज करने वाले को नहीं",
-  "Choose yes or no": "हाँ या नहीं चुनें"
+  "Choose yes or no": "हाँ या नहीं चुनें",
+  "The codes follow {a}, compared on {b}": "कोड {a} के अनुसार हैं, {b} को मिलान किया गया"
 }

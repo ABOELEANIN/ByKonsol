@@ -164,6 +164,16 @@ describe('lists answered in the browser', () => {
     expect(await codes({ p_filter_col: 'NONE', p_filter_val: 'x' })).toEqual([])
     KEPT['fn_cache_mdx:CUR'] = kept
   })
+  it('a retired code is not offered, and still found by its key', async () => {
+    const kept = KEPT['fn_cache_mdx:CUR'] as { rows: unknown[] }
+    KEPT['fn_cache_mdx:CUR'] = { ...kept, rows: [...kept.rows, cur('XAD', 'Retired', { ACTIVE: 'N' })] }
+    const { ask } = await open()
+    const codes = async (args: object) =>
+      (await ask<{ row_key: string }[]>('mdx_lookup', { p_code: 'CUR', ...args })).map(r => r.row_key)
+    expect(await codes({ p_q: 'xad' })).toEqual([])
+    expect(await codes({ p_key: 'XAD' })).toEqual(['XAD'])
+    KEPT['fn_cache_mdx:CUR'] = kept
+  })
   it('HS codes: by the first digits, with or without points, or by a word', async () => {
     const { ask } = await open()
     const codes = async (p_q: string) => (await ask('fn_hs_search', { p_q })).map(r => r.code)

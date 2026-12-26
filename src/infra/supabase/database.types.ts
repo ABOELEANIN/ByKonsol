@@ -764,6 +764,9 @@ export type Database = {
           updated_at: string
           access: Json
           core_sql: string | null
+          standard: string | null
+          edition: string | null
+          standard_checked: string | null
         }
         Insert: {
           id?: string
@@ -783,6 +786,9 @@ export type Database = {
           updated_at?: string
           access?: JsonInput
           core_sql?: string | null
+          standard?: string | null
+          edition?: string | null
+          standard_checked?: string | null
         }
         Update: {
           id?: string
@@ -802,6 +808,9 @@ export type Database = {
           updated_at?: string
           access?: JsonInput
           core_sql?: string | null
+          standard?: string | null
+          edition?: string | null
+          standard_checked?: string | null
         }
         Relationships: []
       }

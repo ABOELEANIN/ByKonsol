@@ -11,14 +11,14 @@ update md.pay set s2_days = 60, short_name = 'typed' where row_key = 'T_CRED';
 select t.ok('master columns', 'the figures follow a change', (select average_days = 45 and short_name = '25% in advance, 75% 60 days after invoice' from md.pay where row_key = 'T_CRED'));
 
 insert into md.cnt (tenant_id, row_key, cnt_code, cnt_name, trade_blocs) select 'a1000000-0000-0000-0000-000000000001', c, c, c, b
-from (values ('T1', 'TBLOC, OTHER'), ('T2', 'TBLOC'), ('T3', null)) x(c, b);
-insert into md.coo (tenant_id, row_key, coo_code, coo_name, trade_bloc) values (t.id('NILE'), 'T_COO', 'T_COO', 'Test certificate', 'TBLOC, T3');
-select t.ok('master columns', 'members are the countries of the bloc and single countries', (select members = 'T1, T2, T3' from md.coo where row_key = 'T_COO'));
-update md.cnt set trade_blocs = null where cnt_code = 'T2';
-select t.ok('master columns', 'members follow the countries', (select members = 'T1, T3' from md.coo where row_key = 'T_COO'));
+from (values ('XT', 'TBLOC, OTHER'), ('XU', 'TBLOC'), ('XV', null)) x(c, b);
+insert into md.coo (tenant_id, row_key, coo_code, coo_name, trade_bloc) values (t.id('NILE'), 'T_COO', 'T_COO', 'Test certificate', 'TBLOC, XV');
+select t.ok('master columns', 'members are the countries of the bloc and single countries', (select members = 'XT, XU, XV' from md.coo where row_key = 'T_COO'));
+update md.cnt set trade_blocs = null where cnt_code = 'XU';
+select t.ok('master columns', 'members follow the countries', (select members = 'XT, XV' from md.coo where row_key = 'T_COO'));
 
 -- Customs facts of a place show in the UN/LOCODE list; an empty value stays away, it is never "no".
 insert into md.unl (tenant_id, row_key, unl_code, unl_name, name_ar, cnt_code, customs_office, loading)
-values (t.id('NILE'), 'ZZAA1', 'ZZAA1', 'Test port', 'ميناء تجريبي', 'EG', true, null);
+values (t.id('NILE'), 'EGZZ1', 'EGZZ1', 'Test port', 'ميناء تجريبي', 'EG', true, null);
 select t.ok('master columns', 'a customs office shows, a value not confirmed is empty', (select data->>'CUSTOMS_OFFICE' = 'Y' and data->>'NAME_AR' = 'ميناء تجريبي'
-  and data->>'LOADING' is null from public.mdx_rows where row_key = 'ZZAA1'));
+  and data->>'LOADING' is null from public.mdx_rows where row_key = 'EGZZ1'));

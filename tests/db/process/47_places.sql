@@ -7,8 +7,9 @@ create function t.missing(no text) returns text language sql stable as $$ select
 create function t.found(role text, q text, mode text default null) returns text language sql as $$ select coalesce(string_agg(x ->> 'code', ' ' order by x ->> 'code'), '') from jsonb_array_elements(public.fn_cst_places(role, q, mode)) x $$;
 create function t.route(via text, a text default 'EGALY', b text default 'EGSOK') returns text language sql stable as $$ select format('select public.fn_shipment_journey_save(%L, %L)', t.id('SHIP-VIA'), jsonb_build_object('mode', 'SEA', 'from', a, 'to', b, 'via', via)) $$;
 create function t.by(by text, k text) returns jsonb language sql as $$ select x from jsonb_array_elements(public.fn_cst_places_report(null, null, by)) x where x ->> 'key' = k $$;
+insert into md.cnt (tenant_id, row_key, cnt_code, cnt_name) values ('a1000000-0000-0000-0000-000000000001', 'ZZ', 'ZZ', 'Test country') on conflict do nothing;
 insert into md.unl (tenant_id, row_key, unl_code, unl_name, name_ar, cnt_code, cnt_name, active, seaport, customs_office, import_filing, export_filing, loading, discharge, transport_modes, customs_office_code, valid_to)
-select t.id('BYK'), v.c, v.c, v.n, v.a, v.k, v.k, true, v.s, v.o, v.i, v.e, v.s, v.s, 'Sea', v.oc, v.until from (values
+select t.id('BYK'), v.c, v.c, v.n, v.a, v.k, v.k, true, v.s, v.o, v.i, v.e, v.s, v.s, 'Sea', v.oc, v.until::date from (values
   ('EGXNO', 'Quay without customs', 'رصيف', 'EG', true, null, null, null, null, null), ('EGXIM', 'Office for imports only', 'مكتب', 'EG', false, true, true, false, 'OFF-7', null),
   ('EGXCL', 'Closed office', 'مغلق', 'EG', false, true, true, true, null, '2020-12-31'), ('ZZXPT', 'Foreign harbour', null, 'ZZ', true, null, null, null, null, null)) v (c, n, a, k, s, o, i, e, oc, until);
 set role authenticated;
