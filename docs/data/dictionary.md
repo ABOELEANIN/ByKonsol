@@ -1,9 +1,9 @@
 # Data dictionary
 
-ISO/IEC 11179. Made from the descriptions in the database (`COMMENT ON`) after migration `20261226180000_equipment_and_order_classes` by `npm run db:docs`. Do not edit by hand: change the
+ISO/IEC 11179. Made from the descriptions in the database (`COMMENT ON`) after migration `20261226190000_drop_ledger_lists` by `npm run db:docs`. Do not edit by hand: change the
 description in a migration and make it again.
 
-- Table level (this page): every table and view in the business schemas. 512 of 513 have a description.
+- Table level (this page): every table and view in the business schemas. 510 of 511 have a description.
 - Column level: run [`scripts/db-dictionary.sql`](../../scripts/db-dictionary.sql) for every column with its type and description.
 - Partitions (for example the monthly parts of `audit.change_log`) are left out; they share the description of their parent.
 
@@ -259,7 +259,6 @@ description in a migration and make it again.
 
 | Table           | Kind  | Description                                                                                                                                                   |
 | --------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `md.acc`        | table | ACCOUNTS (master-data list ACC)                                                                                                                               |
 | `md.bmk`        | table | BENCHMARKS (master-data list BMK)                                                                                                                             |
 | `md.bty`        | table | BRANCH TYPE (master-data list BTY)                                                                                                                            |
 | `md.cnt`        | table | COUNTRY (master-data list CNT)                                                                                                                                |
@@ -290,7 +289,6 @@ description in a migration and make it again.
 | `md.pym`        | table | PAYMENT MODE (master-data list PYM)                                                                                                                           |
 | `md.rtl`        | table | SERVICE RATE LINES (master-data list RTL)                                                                                                                     |
 | `md.set`        | table | SETTINGS (master-data list SET)                                                                                                                               |
-| `md.sgl`        | table | SERVICE GENERAL LEDGER (master-data list SGL)                                                                                                                 |
 | `md.src`        | table | SERVICE (master-data list SRC)                                                                                                                                |
 | `md.sty`        | table | SITE TYPE (master-data list STY)                                                                                                                              |
 | `md.sub`        | table | Country subdivisions (governorates, states, provinces).                                                                                                       |
