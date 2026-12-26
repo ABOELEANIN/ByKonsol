@@ -177,10 +177,15 @@ Empty: nobody.
 | cst.custody_count                            | SL      |      |        |        |
 | cst.custody_period                           | SL      |      |        |        |
 | cst.declaration                              | SLDIU   | S    | SLDI   | SL     |
+| cst.declaration_correction                   | SLDIU   |      |        |        |
 | cst.declaration_line                         | SLDIU   | SLDI | SLDI   | SLDI   |
+| cst.declaration_line_before                  | SLDIU   |      |        |        |
 | cst.declaration_line_invoice                 | SLDIU   | SLDI | SLDI   | SLDI   |
 | cst.declaration_original                     | SLDIU   |      |        |        |
 | cst.declaration_place_change                 | SLDIU   |      |        |        |
+| cst.declaration_request                      | SLDIU   |      |        |        |
+| cst.declaration_source                       | SLDIU   |      |        |        |
+| cst.declaration_source_event                 | SLDIU   |      |        |        |
 | cst.declaration_tax                          | SLDIU   | SLDI | SLDI   | SLDI   |
 | cst.evidence_gap                             | SLX     |      |        |        |
 | cst.export_receipt                           | SL      |      |        |        |
@@ -370,7 +375,9 @@ Empty: nobody.
 | ops.field_alias                              | SLDIXOU |      |        |        |
 | ops.field_dictionary                         | SLDIXOU |      |        |        |
 | ops.leg                                      | SLDIU   | SLDI | SLDI   | SL     |
+| ops.line_departure                           | SLDIU   |      |        |        |
 | ops.milestone                                | SLDIU   | SLDI | SLDI   | SL     |
+| ops.movement_incident                        | SLDIU   |      |        |        |
 | ops.order_check                              | SLDIU   |      |        |        |
 | ops.order_confirmation                       | SL      |      |        |        |
 | ops.order_control                            | SLDIU   |      |        |        |
@@ -420,7 +427,7 @@ Empty: nobody.
 | shipment_flow                                | SLDIU   |      |        |        |
 | shipment_parties                             | SLDIU   |      |        |        |
 | shipment_steps                               | SLDIU   |      |        |        |
-| shipments                                    | SLDIU   | SLDI | SLDI   |        |
+| shipments                                    | SLDIU   | SLDI | SLDI   | S      |
 | site_assistant_log                           | S       |      | S      |        |
 | site_content                                 | SLDIXOU | S    | S      | S      |
 | site_content_history                         | S       |      |        |        |

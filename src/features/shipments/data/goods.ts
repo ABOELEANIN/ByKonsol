@@ -17,3 +17,9 @@ export const putGoods = (db: Db, line: string, shipment: string, qty: number) =>
 
 /** public.fn_line_step_save: goods picked, packed, sent, delivered or sent back; or one of these taken back. */
 export const saveStep = (db: Db, p: Json) => db.rpc('fn_line_step_save', { p })
+
+/** public.fn_movement_incidents: goods of a shipment that left while they were held. */
+export const incidentsOf = (db: Db, shipment: string) => db.rpc('fn_movement_incidents', { p_shipment: shipment })
+
+/** public.fn_movement_incident_settle: how another person than the one who wrote it down settled it. */
+export const settleIncident = (db: Db, p: Json) => db.rpc('fn_movement_incident_settle', { p })

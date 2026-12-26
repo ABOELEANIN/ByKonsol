@@ -77,6 +77,36 @@ export type Line = {
   preference_ref?: string
   taxes?: Tax[]
   invoice_links?: Link[]
+  /** Where the goods come from; not said yet: the database takes the only line of the shipment, if there is one */
+  sources?: Source[]
+  id?: string
+}
+
+// cst.declaration_source: one of the three ids, and the quantity in the unit of the declaration line
+export type Source = {
+  shipment_line_id?: string
+  rejection_id?: string
+  import_line_id?: string
+  /** The version of the order that the person saw */
+  revision_id?: number | null
+  qty: Num
+  /** What customs has of it already, in the unit of the source */
+  filed?: Num
+}
+
+// cst.declaration_correction
+export type Correction = {
+  id: string
+  kind: 'CANCEL' | 'CHANGE'
+  ref: string
+  on: string
+  reason: string
+  asked_by: string | null
+  mine: boolean
+  accepted: boolean | null
+  note: string | null
+  answered_by: string | null
+  used_at: string | null
 }
 
 export type ILine = {
@@ -134,6 +164,7 @@ export type Dec = {
   originals?: Original[]
   original_ids?: string[]
   place_changes?: PlaceChange[]
+  corrections?: Correction[]
   /** The places when the form was opened */
   before?: Pick<Dec, 'customs_office' | 'loading_place' | 'discharge_place' | 'status'>
   broker_org_uid?: string | null

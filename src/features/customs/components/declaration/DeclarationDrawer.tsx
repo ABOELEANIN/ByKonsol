@@ -3,6 +3,7 @@ import { Btn, C, Drawer } from '@/shared/ui/kit'
 import type { Dec } from '../../lib/customs'
 import { isExport } from '../../lib/declaration'
 import type { Customs } from '../../hooks/useCustoms'
+import { Corrections } from './Corrections'
 import { DeclarationHead } from './DeclarationHead'
 import { DeclarationLines } from './DeclarationLines'
 
@@ -17,7 +18,7 @@ export function DeclarationDrawer({ m }: { m: Customs }) {
       onClose={close}
       kicker={isExport(dec) ? 'EXPORT CUSTOMS DECLARATION' : 'IMPORT CUSTOMS DECLARATION'}
       title={`${dec?.decl_type || 'ICD'} · ${dec?.declaration_no || (dec?.id ? 'DRAFT' : 'NEW')}`}
-      width={980}
+      width={1180}
       footer={
         <>
           <span style={{ flex: 1 }} />
@@ -34,6 +35,7 @@ export function DeclarationDrawer({ m }: { m: Customs }) {
         <>
           <DeclarationHead m={m} dec={dec} change={change} />
           <DeclarationLines m={m} dec={dec} change={change} />
+          <Corrections key={dec.id} m={m} dec={dec} />
         </>
       )}
     </Drawer>

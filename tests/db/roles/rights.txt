@@ -355,6 +355,7 @@ delete | quotations | SL
 delete | role_grants | S
 delete | role_permissions | S
 delete | role_terms | S
+delete | shipments | S
 delete | site_content | S
 delete | step_assignments | S
 delete | step_dependencies | S
@@ -418,10 +419,15 @@ read | cst.cost_job | SL
 read | cst.custody_count | SL
 read | cst.custody_period | SL
 read | cst.declaration | SLDIU
+read | cst.declaration_correction | SLDIU
 read | cst.declaration_line | SLDIU
+read | cst.declaration_line_before | SLDIU
 read | cst.declaration_line_invoice | SLDIU
 read | cst.declaration_original | SLDIU
 read | cst.declaration_place_change | SLDIU
+read | cst.declaration_request | SLDIU
+read | cst.declaration_source | SLDIU
+read | cst.declaration_source_event | SLDIU
 read | cst.declaration_tax | SLDIU
 read | cst.evidence_gap | SLX
 read | cst.export_receipt | SL
@@ -611,7 +617,9 @@ read | ops.contract_price | SL
 read | ops.field_alias | SLDIXOU
 read | ops.field_dictionary | SLDIXOU
 read | ops.leg | SLDIU
+read | ops.line_departure | SLDIU
 read | ops.milestone | SLDIU
+read | ops.movement_incident | SLDIU
 read | ops.order_check | SLDIU
 read | ops.order_confirmation | SL
 read | ops.order_control | SLDIU

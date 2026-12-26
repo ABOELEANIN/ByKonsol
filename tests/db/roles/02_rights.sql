@@ -16,7 +16,7 @@ begin
     return case
       when code = 'ZZ999' then case msg when '0' then 'no' else 'yes' end
       when code in ('42501', 'P0001') then 'no' -- refused by the access rules, or by a rule in a trigger
-      when code like '23%' then 'yes' -- got past the access rules, stopped by a constraint
+      when code like '23%' or code = 'BKORD' then 'yes' -- got past the access rules, stopped by a constraint or by the state of an order or a declaration
       else 'error ' || code || ' ' || msg end;
   end;
 end $$;

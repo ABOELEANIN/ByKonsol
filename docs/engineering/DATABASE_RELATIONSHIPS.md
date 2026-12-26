@@ -1,6 +1,6 @@
 # How the tables hang together
 
-Made from the foreign keys of the database after migration `20261226110000_parts_and_container_days` by `npm run db:docs`. Do not edit by hand. Links to the organization and to people
+Made from the foreign keys of the database after migration `20261226131000_where_declared_goods_come_from` by `npm run db:docs`. Do not edit by hand. Links to the organization and to people
 are left out: every table has them.
 
 ## Approved orders and shipments
@@ -12,6 +12,10 @@ erDiagram
   md_unl ||--o{ ops_contract_price : "port_code"
   ops_contract ||--o{ ops_contract_price : "contract_id"
   ops_contract_price ||--o{ ops_contract_price : "previous_id"
+  ops_shipment_line ||--o{ ops_line_departure : "shipment_line_id"
+  ops_line_departure ||--o{ ops_movement_incident : "departure_id"
+  ops_shipment_line ||--o{ ops_movement_incident : "shipment_line_id"
+  ops_shipment_line_event ||--o{ ops_movement_incident : "event_id"
   ops_order_revision ||--o{ ops_order_check : "revision_id"
   purchase_order_lines ||--o{ ops_order_confirmation : "po_line_id"
   ops_order_source ||--o{ ops_order_message : "source_id"
@@ -63,16 +67,25 @@ erDiagram
   md_unl ||--o{ cst_declaration : "discharge_place"
   md_unl ||--o{ cst_declaration : "loading_place"
   shipments ||--o{ cst_declaration : "shipment_id"
+  cst_declaration ||--o{ cst_declaration_correction : "declaration_id"
   cst_declaration ||--o{ cst_declaration_line : "declaration_id"
   goods_services_goods_services ||--o{ cst_declaration_line : "item_code, organization_uid"
   md_cnt ||--o{ cst_declaration_line : "origin_country"
   md_hsc ||--o{ cst_declaration_line : "hs_code"
   ops_shipment_line ||--o{ cst_declaration_line : "shipment_line_id"
+  cst_declaration_line ||--o{ cst_declaration_line_before : "declaration_line_id"
   cst_declaration_line ||--o{ cst_declaration_line_invoice : "declaration_line_id"
   ops_commercial_invoice_line ||--o{ cst_declaration_line_invoice : "invoice_line_id"
   cst_declaration ||--o{ cst_declaration_original : "export_id"
   cst_declaration ||--o{ cst_declaration_original : "import_id"
   cst_declaration ||--o{ cst_declaration_place_change : "declaration_id"
+  cst_declaration ||--o{ cst_declaration_request : "declaration_id"
+  cst_declaration_line ||--o{ cst_declaration_source : "declaration_line_id"
+  cst_declaration_line ||--o{ cst_declaration_source : "import_line_id"
+  cst_quality_rejection ||--o{ cst_declaration_source : "rejection_id"
+  md_uom ||--o{ cst_declaration_source : "uom"
+  ops_order_revision ||--o{ cst_declaration_source : "revision_id"
+  ops_shipment_line ||--o{ cst_declaration_source : "shipment_line_id"
   cst_declaration_line ||--o{ cst_declaration_tax : "line_id"
   md_unl ||--o{ cst_place_setting : "place_code"
 ```
@@ -277,4 +290,4 @@ erDiagram
 - A paper names its record by kind and id (`cst.claim_file`, `cst.paper`); the function that lists it checks that the record is there.
 - An exception names its records the same way (`cst.rule_exception_item`).
 
-Tables without a link to another one here, because they are settings, lists or messages: `ops.order_control`, `ops.approval_setting`, `ops.approval_notice`, `ops.approval_pass`, `cst.compliance_setting`, `cst.paper`, `cst.last_day_notice`, `cst.obligation_treatment`.
+Tables without a link to another one here, because they are settings, lists or messages: `ops.order_control`, `ops.approval_setting`, `ops.approval_notice`, `ops.approval_pass`, `cst.declaration_source_event`, `cst.compliance_setting`, `cst.paper`, `cst.last_day_notice`, `cst.obligation_treatment`.

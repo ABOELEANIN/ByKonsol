@@ -1081,3 +1081,27 @@ Deliver a part of a production order | again | again: the same part again is the
 Deliver a part of a production order | breaks off halfway | halfway: deliver a part of an order: nothing of it stays
 Deliver a part of a production order | works afterwards | afterwards: deliver a part of an order
 Deliver a part of a production order | history | who did it: deliver a part of an order
+Say where declared goods come from | works | works: a filed quantity is bound to its line of the shipment and the version of the order
+Say where declared goods come from | wrong input | sources: more than is left of the line
+Say where declared goods come from | no right | customs: or change it
+Say where declared goods come from | two at once | two at once: two declarations never take the same goods
+Say where declared goods come from | again | again: the same save sent twice is one declaration
+Say where declared goods come from | breaks off halfway | halfway: save a declaration: nothing of it stays
+Say where declared goods come from | works afterwards | afterwards: save a declaration
+Say where declared goods come from | history | who did it: save a declaration
+Correct what customs has | works | works: a confirmed correction makes the filed quantity smaller, and says so
+Correct what customs has | wrong input | wrong input: a correction without the number of customs
+Correct what customs has | no right | no right: a seller asks for a correction
+Correct what customs has | two at once | two at once: a correction is confirmed once, and the goods are free once
+Correct what customs has | again | again: a second correction while one is open
+Correct what customs has | breaks off halfway | halfway: ask for a correction: nothing of it stays
+Correct what customs has | works afterwards | afterwards: ask for a correction
+Correct what customs has | history | who did it: ask for a correction
+Settle goods that left under a hold | works | works: another person settles goods that left under a hold, and nothing else is released
+Settle goods that left under a hold | wrong input | wrong input: an incident without a reason
+Settle goods that left under a hold | no right | no right: a seller settles goods that left under a hold
+Settle goods that left under a hold | two at once | two at once: an incident is settled once
+Settle goods that left under a hold | again | again: an incident is settled twice
+Settle goods that left under a hold | breaks off halfway | halfway: settle goods that left under a hold: nothing of it stays
+Settle goods that left under a hold | works afterwards | afterwards: settle goods that left under a hold
+Settle goods that left under a hold | history | who did it: settle goods that left under a hold

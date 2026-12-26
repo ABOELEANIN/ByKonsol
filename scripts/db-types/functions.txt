@@ -632,3 +632,9 @@ fn_work_role_end(p_id uuid, p_why text)>void
 fn_work_role_give(p jsonb)>uuid
 fn_work_roles()>jsonb
 fn_evidence_gap_save(p jsonb)>uuid
+fn_declaration_choices(p jsonb)>jsonb
+fn_declaration_correction(p jsonb)>uuid
+fn_declaration_differences()>jsonb
+fn_goods_chain(p jsonb)>jsonb
+fn_movement_incidents(p_shipment uuid)>jsonb
+fn_movement_incident_settle(p jsonb)>void

@@ -37,6 +37,20 @@ export const cstDeclarationGet = (db: Db, args: RpcArgs<'fn_cst_declaration_get'
 export const cstDeclarationSave = (db: Db, args: RpcArgs<'fn_cst_declaration_save'>) =>
   db.rpc('fn_cst_declaration_save', args)
 
+/** public.fn_declaration_choices: the shipment lines, refused lots and goods in custody that a declaration may take from */
+export const declarationChoices = (db: Db, args: RpcArgs<'fn_declaration_choices'>) =>
+  db.rpc('fn_declaration_choices', args)
+
+/** public.fn_declaration_correction: what customs decided about a filed declaration, asked by one person, confirmed by another */
+export const declarationCorrection = (db: Db, args: RpcArgs<'fn_declaration_correction'>) =>
+  db.rpc('fn_declaration_correction', args)
+
+/** public.fn_declaration_differences */
+export const declarationDifferences = (db: Db) => db.rpc('fn_declaration_differences')
+
+/** public.fn_goods_chain: order, shipment, declaration, lot and return of the same goods */
+export const goodsChain = (db: Db, args: RpcArgs<'fn_goods_chain'>) => db.rpc('fn_goods_chain', args)
+
 /** public.fn_cst_home */
 export const cstHome = (db: Db) => db.rpc('fn_cst_home')
 

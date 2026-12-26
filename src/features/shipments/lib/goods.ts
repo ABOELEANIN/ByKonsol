@@ -117,6 +117,11 @@ export type GoodsLine = {
   description: string | null
   uom: string
   qty: number
+  /** Left under a valid approval: a hold does not touch it */
+  gone: number
+  /** What the order holds back now; empty when nothing is held */
+  held: number | null
+  why: string | null
   picked: number
   packed: number
   dispatched: number
@@ -125,7 +130,42 @@ export type GoodsLine = {
   events: StepRow[]
 }
 export type Hold = { code: string; order_no: string | null; line_no: number | null; detail: string | null }
-export type Goods = { kind: OrderKind | null; left: boolean; started: boolean; holds: Hold[]; lines: GoodsLine[] }
+export type Goods = {
+  kind: OrderKind | null
+  left: boolean
+  started: boolean
+  /** Goods that left while they were held, and nobody has settled it yet */
+  incidents: number
+  holds: Hold[]
+  lines: GoodsLine[]
+}
+
+// public.fn_movement_incidents
+export const OUTCOME = {
+  APPROVED_SINCE: 'The order was approved since',
+  BROUGHT_BACK: 'The goods were brought back',
+  RECORDED_WRONG: 'It was written down wrong',
+  FACT: 'It happened, and gives no right to anything',
+} as const
+export type Outcome = keyof typeof OUTCOME
+export type Incident = {
+  id: string
+  order_no: string
+  line_no: number
+  item_code: string | null
+  uom: string
+  qty: number
+  at: string
+  why: string
+  reason: string | null
+  evidence: string | null
+  reported_by: string | null
+  mine: boolean
+  outcome: Outcome | null
+  outcome_note: string | null
+  settled_by: string | null
+}
+export type SettleForm = { id: string; outcome: string; note: string }
 export type StepForm = Record<'shipment_line_id' | 'name' | 'kind' | 'qty', string> &
   Record<'happened_on' | 'lot_no' | 'reference' | 'note', string> & { happened: boolean }
 

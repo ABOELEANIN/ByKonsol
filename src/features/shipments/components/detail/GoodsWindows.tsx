@@ -20,7 +20,7 @@ function StepWindow({ m, held }: { m: GoodsModel; held: boolean }) {
   const box = (key: 'qty' | 'happened_on' | 'lot_no' | 'reference' | 'note', type = 'text') => (
     <Input type={type} step="any" value={f[key]} onChange={e => set({ [key]: e.target.value })} />
   )
-  const proof = f.kind === 'DELIVERED' || f.kind === 'RETURNED'
+  const proof = f.happened || f.kind === 'DELIVERED' || f.kind === 'RETURNED'
   return (
     <RecordWindow
       kicker="GOODS OF THE SHIPMENT"
