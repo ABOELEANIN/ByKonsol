@@ -657,3 +657,11 @@ fn_order_class_save(p jsonb)>uuid
 fn_order_class_step(p jsonb)>void
 fn_order_line_use(p jsonb)>void
 fn_tad_machine_move(p jsonb)>bigint
+fn_fyr_report_ask(p jsonb)>jsonb
+fn_job_step(p jsonb)>void
+fn_jobs_home()>jsonb
+fn_lines_report(p jsonb)>jsonb
+fn_office_list_save(p jsonb)>uuid
+fn_office_list_step(p jsonb)>void
+fn_office_lists(p jsonb)>jsonb
+fn_reg_check_save(p jsonb)>bigint

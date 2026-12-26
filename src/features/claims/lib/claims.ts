@@ -173,6 +173,16 @@ export type Source = {
   /** Worked out by the database from the facts above */
   status?: SourceStatus
   versions?: { id: number; day: string; why: string | null; was: Record<string, unknown> }[]
+  /** Every time the source was opened again, the newest first */
+  checks?: Reading[]
+}
+export type Reading = {
+  id: number
+  read_on: string
+  outcome: string
+  url: string | null
+  found: string
+  reader: 'PERSON' | 'ASSISTANT'
 }
 export type Home = {
   on: { CST: boolean; DRW: boolean; EDF: boolean; FNL: boolean }
@@ -385,6 +395,14 @@ export const STATUS: Record<SourceStatus, string> = {
   EXPIRED: 'Expired',
   DISPUTED: 'Disputed',
 }
+/** What a source showed when it was opened again */
+export const OUTCOMES: Opt[] = [
+  { value: 'SAME', label: 'It says the same' },
+  { value: 'CHANGED', label: 'It has changed' },
+  { value: 'CHANGE_AHEAD', label: 'A change is coming' },
+  { value: 'NOT_FOUND', label: 'Nothing found' },
+  { value: 'NOT_REACHED', label: 'The page did not answer' },
+]
 /** What a person can say about a source beside its confirmation */
 export const STATED: Opt[] = [
   { value: '', label: 'Nothing special' },

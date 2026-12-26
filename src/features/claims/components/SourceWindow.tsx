@@ -4,7 +4,7 @@ import type { Claims } from '../hooks/useClaims'
 import { EVIDENCE, MODULES, STATED, type Source } from '../lib/claims'
 import { FormWindow } from './parts'
 
-type Key = Exclude<keyof Source, 'versions'> | 'why'
+type Key = Exclude<keyof Source, 'versions' | 'checks'> | 'why'
 
 /** A legal source: what it is, for whom and how it counts, and who confirmed and signed it */
 export function SourceWindow({ m }: { m: Claims }) {
@@ -34,7 +34,7 @@ export function SourceWindow({ m }: { m: Claims }) {
       busy={m.busy}
       close={close}
       save={() => {
-        const { versions: _v, status: _s, ...row } = s
+        const { versions: _v, checks: _c, status: _s, ...row } = s
         m.saveSource({ ...row, verified: !!s.verified_on })
       }}
     >

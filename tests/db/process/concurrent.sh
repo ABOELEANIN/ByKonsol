@@ -543,3 +543,27 @@ q "select t.ok('two at once', 'a use of a machine is named once', (select purpos
 q "select t.as_person('manager'); select t.do(t.machine('MC-6'))" >/dev/null
 twice manager approver "t.moved('Press MC-6', 'MISSING', null, '{\"note\": \"Race\"}')"
 q "select t.ok('two at once', 'a machine is missing once', (select count(*) = 1 from cst.machine_move where note = 'Race') and $(says 'is missing'), '$(err)')" >/dev/null
+
+# exchange differences, the yearly report in the background, customs offices and legal sources: each step counts once
+twice manager approver "t.fx_rule('Policy RACE', '{\"valid_from\": \"2026-01-02\"}')"
+q "select t.ok('two at once', 'one rule for exchange differences from one day', (select count(*) = 1 from cst.fx_rule where basis = 'Policy RACE') and $(says 'already'), '$(err)')" >/dev/null
+q "update cst.fx_rule set created_by = null where basis = 'Policy RACE'" >/dev/null
+twice manager approver "t.fx_rule_step('Policy RACE', 'APPROVE')"
+q "select t.ok('two at once', 'a rule for exchange differences is decided once', (select status = 'APPROVED' from cst.fx_rule where basis = 'Policy RACE') and $(says 'does not fit'), '$(err)')" >/dev/null
+q "update cst.fx_entry set status = 'WITHDRAWN' where status = 'PREPARED'" >/dev/null
+twice manager approver "t.fx_book('CORRECTION')"
+q "select t.ok('two at once', 'the entry of an exchange difference is prepared once', (select count(*) = 1 from cst.fx_entry where status = 'PREPARED') and $(says 'already'), '$(err)')" >/dev/null
+q "update cst.fx_entry set prepared_by = null where status = 'PREPARED'" >/dev/null
+twice manager approver "t.fx_step('APPROVE')"
+q "select t.ok('two at once', 'the entry of an exchange difference is decided once', (t.fx_entry()).status = 'APPROVED' and $(says 'does not fit'), '$(err)')" >/dev/null
+twice manager approver "t.ask_report('2018', 'RACE')"
+q "select t.ok('two at once', 'one yearly report is made in the background', (select count(*) = 1 from cst.year_job where note = 'RACE') and $(says 'in the background already\|ux_year_job'), '$(err)')" >/dev/null
+twice manager approver "t.job_do('2018', 'STOP')"
+q "select t.ok('two at once', 'work in the background is stopped once', (t.year_job('2018')).status = 'STOPPED' and $(says 'does not fit\|worked on right now'), '$(err)')" >/dev/null
+twice manager platform "t.offices('{\"title\": \"RACE\"}')"
+q "select t.ok('two at once', 'one list of customs offices waits for a country', (select count(*) = 1 from md.office_list where title = 'RACE') and $(says 'waits for its approval already'), '$(err)')" >/dev/null
+q "update md.office_list set created_by = null where title = 'RACE'" >/dev/null
+twice platform two_factor_super "t.offices_do('APPROVE')"
+q "select t.ok('two at once', 'a list of customs offices is decided once', (select status = 'APPROVED' from md.office_list where title = 'RACE') and $(says 'does not fit'), '$(err)')" >/dev/null
+twice platform two_factor_super "t.reading('{\"found\": \"RACE\"}')"
+q "select t.ok('two at once', 'the same reading of a legal source is written down once', (select count(*) = 1 from cst.reg_check where found = 'RACE') and $(says 'written down already'), '$(err)')" >/dev/null

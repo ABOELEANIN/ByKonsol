@@ -139,6 +139,18 @@ export const navItems: NavItem[] = [
     roles: ['super_admin', 'portal_admin', 'logistics_manager'],
   },
   {
+    href: '/customs/offices',
+    label: 'CUSTOMS OFFICES',
+    icon: '⚑',
+    roles: ['super_admin', 'portal_admin', 'logistics_manager'],
+  },
+  {
+    href: '/customs/jobs',
+    label: 'BACKGROUND WORK',
+    icon: '↻',
+    roles: ['super_admin', 'portal_admin', 'logistics_manager'],
+  },
+  {
     href: '/customs/books',
     label: 'CHECK AGAINST THE BOOKS',
     icon: '⚖',
@@ -177,9 +189,11 @@ export const navItems: NavItem[] = [
 ]
 
 const reportItems: NavItem[] = [
+  { href: '/reports/list', label: 'ALL REPORTS', icon: '☰', roles: MANAGERS },
   { href: '/reports/overview', label: 'OVERVIEW', icon: '◈', roles: MANAGERS },
   { href: '/reports/shipments', label: 'SHIPMENT REGISTER', icon: '◧', roles: MANAGERS },
   { href: '/reports/steps', label: 'STEP PERFORMANCE', icon: '⏱', roles: MANAGERS },
+  { href: '/reports/lines', label: 'ORDER LINES', icon: '▤', roles: MANAGERS },
   { href: '/reports/overdue', label: 'OVERDUE NOW', icon: '⚠', roles: MANAGERS },
   { href: '/reports/forwarders', label: 'FORWARDERS & RATES', icon: '⚓', roles: MANAGERS },
   { href: '/reports/tools', label: 'TOOL RESULTS', icon: '◎', roles: MANAGERS },
@@ -243,7 +257,7 @@ export const GROUPS: Group[] = [
     key: 'control',
     label: 'CUSTOMS CONTROL',
     color: '#06B6D4',
-    items: byHref(navItems, '/customs/control-tower', '/customs/trace'),
+    items: byHref(navItems, '/customs/control-tower', '/customs/trace', '/customs/jobs'),
   },
   {
     key: 'customs',
@@ -257,6 +271,7 @@ export const GROUPS: Group[] = [
       '/customs/claims',
       '/customs/custody',
       '/customs/zones',
+      '/customs/offices',
     ),
   },
   {

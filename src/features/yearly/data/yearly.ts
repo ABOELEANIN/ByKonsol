@@ -19,8 +19,8 @@ export const saveYear = (db: Db, p: Json) => db.rpc('fn_fyr_save', { p })
 export const savePeriod = (db: Db, p: Json) => db.rpc('fn_fyr_period_save', { p })
 export const lockPeriod = (db: Db, id: number, lock: boolean, note: string) =>
   db.rpc('fn_fyr_period_lock', { p_id: id, p_lock: lock, p_note: note })
-export const makeReport = (db: Db, year: string, note: string) =>
-  db.rpc('fn_fyr_report_make', { p_year: year, p_note: note })
+/** Makes the report at once, or in the background when the year has many production orders: { report } or { job, orders } */
+export const makeReport = (db: Db, year: string, note: string) => db.rpc('fn_fyr_report_ask', { p: { year, note } })
 export const reportStep = (db: Db, p: Json) => db.rpc('fn_fyr_step', { p })
 export const closeYear = (db: Db, year: string, close: boolean, note: string) =>
   db.rpc('fn_fyr_close', { p_year: year, p_close: close, p_note: note })

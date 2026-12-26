@@ -4739,6 +4739,12 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_fyr_report_ask: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
       fn_fyr_report_make: {
         Args: {
           p_year: string | null
@@ -5411,6 +5417,16 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_job_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_jobs_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
       fn_last_day_setting_save: {
         Args: {
           p_days: number[] | null
@@ -5693,6 +5709,12 @@ export type Database = {
         }
         Returns: number
       }
+      fn_lines_report: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
       fn_lmld_overview: {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
@@ -5882,6 +5904,24 @@ export type Database = {
           p: JsonInput | null
         }
         Returns: number
+      }
+      fn_office_list_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_office_list_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_office_lists: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: JsonResult
       }
       fn_order_check: {
         Args: {
@@ -6651,6 +6691,12 @@ export type Database = {
           p_code_hash: string | null
         }
         Returns: JsonResult
+      }
+      fn_reg_check_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
       }
       fn_reg_source_save: {
         Args: {

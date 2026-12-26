@@ -7,6 +7,7 @@ import { EVIDENCE, labelIn, MODULES, STATUS, type Home, type Source } from '../l
 import { changed, sourcesFile, sourcesToShow } from '../lib/files'
 import { Card, Hint, Table, Value, Word } from '@/shared/ui/register'
 import { MissingEvidence } from './MissingEvidence'
+import { newReading, Readings, ReadingWindow } from './Readings'
 import { SourceWindow } from './SourceWindow'
 
 const SHOWN = [{ value: '', label: 'All sources' }, { value: 'OPEN', label: 'Not confirmed' }, ...MODULES]
@@ -51,6 +52,7 @@ export function Sources({ m, home, flash }: { m: Claims; home: Home; flash: (msg
       </Card>
       <MissingEvidence m={m} home={home} />
       <SourceWindow m={m} />
+      <ReadingWindow m={m} />
     </>
   )
 }
@@ -68,6 +70,7 @@ function Status({ s }: { s: Source }) {
       </div>
       {s.verified_on && <Value>{s.verified_on}</Value>}
       {s.approved_name && <Value>{`${s.approved_name}, ${s.approved_as} · ${s.approval_ref}`}</Value>}
+      <Readings list={s.checks ?? []} />
       {versions.length > 0 && (
         <details>
           <summary>
@@ -136,9 +139,14 @@ function List({ m, list, admin }: { m: Claims; list: Source[]; admin: boolean })
           </Td>
           <Td>
             {admin && (
-              <Btn small variant="ghost" onClick={() => m.source.open(s)}>
-                EDIT
-              </Btn>
+              <div style={{ display: 'grid', gap: 6 }}>
+                <Btn small variant="ghost" onClick={() => m.source.open(s)}>
+                  EDIT
+                </Btn>
+                <Btn small variant="ghost" onClick={() => m.reading.open(newReading(s))}>
+                  READ AGAIN
+                </Btn>
+              </div>
             )}
           </Td>
         </tr>
