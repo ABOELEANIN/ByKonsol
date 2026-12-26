@@ -1783,6 +1783,9 @@ test('users and logins: a link to a person, filters, a new role and a new passwo
   await page.getByRole('button', { name: 'CLEAR FILTERS' }).click()
   await page.getByLabel('Role').selectOption({ label: 'PORTAL ADMIN' })
   await page.getByRole('main').getByRole('button', { name: 'PLATFORM', exact: true }).click()
+  // another test may have a portal admin of its own at the same time
+  await expect(row('Lina Leader')).toHaveCount(0)
+  await page.getByLabel('Filter people').fill('platform@example.com')
   await expect(count).toHaveText('1 PERSON IN 1 ORGANIZATION')
   await page.getByRole('button', { name: 'EXPAND ALL' }).click()
   await expect(row('platform').getByText('YOU')).toBeVisible()
