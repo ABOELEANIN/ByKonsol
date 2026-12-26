@@ -10,7 +10,7 @@ import { useTplView } from './useTplView'
 
 /** Everything the page of one process template needs */
 export function useTemplateEditor({ template: initial, phases: first }: { template: Template; phases: Phase[] }) {
-  const accent = MODULE_COLORS[initial.modules?.code || ''] || '#38BDF8'
+  const accent = MODULE_COLORS[initial.modules?.code || ''] || '#129AF1'
   const saving = useTplSaving()
   const list = useTplPhases(initial.id, first, saving)
   const header = useTplHeader(initial, saving)

@@ -6,8 +6,8 @@ type Shipment = NonNullable<Awaited<ReturnType<typeof recentShipments>>['data']>
 type Shared = NonNullable<Awaited<ReturnType<typeof shipmentsSharedWithMe>>['data']>[number]
 
 const moduleColor: Record<string, string> = {
-  FOU: '#38BDF8',
-  FIN: '#A855F7',
+  FOU: '#129AF1',
+  FIN: '#8844F5',
   LOU: '#22C55E',
   LIN: '#F97316',
 }
@@ -15,7 +15,7 @@ const moduleColor: Record<string, string> = {
 const statusColor: Record<string, string> = {
   DRAFT: 'var(--byk-dim)',
   PENDING: 'var(--byk-sub)',
-  IN_PROGRESS: '#38BDF8',
+  IN_PROGRESS: '#129AF1',
   ON_HOLD: '#FBBF24',
   COMPLETED: '#22C55E',
   CANCELLED: '#FB7185',
@@ -102,10 +102,10 @@ function ShipmentRow({ s }: { s: Shipment }) {
         <Link
           href={`/shipments/${s.id}`}
           style={{
-            ...plainLink('#38BDF8'),
+            ...plainLink('#129AF1'),
             fontFamily: font,
             fontSize: 12,
-            border: '1px solid rgba(56,189,248,0.3)',
+            border: '1px solid rgba(18,154,241,0.3)',
             borderRadius: 4,
             padding: '3px 10px',
           }}
@@ -143,12 +143,12 @@ function SharedRow({ s, external }: { s: Shared; external: boolean }) {
   return (
     <tr style={line}>
       <td style={cell}>
-        <Link href={`/shipments/${s.shipment_id}`} style={plainLink('#38BDF8')}>
+        <Link href={`/shipments/${s.shipment_id}`} style={plainLink('#129AF1')}>
           {nameOf(s.reference, s.shipment_id)}
         </Link>
       </td>
       <td style={{ ...cell, color: 'var(--byk-text)' }}>{s.owner_name}</td>
-      <td style={{ ...cell, fontSize: 12, color: '#A855F7' }}>{String(s.role).toUpperCase()}</td>
+      <td style={{ ...cell, fontSize: 12, color: '#8844F5' }}>{String(s.role).toUpperCase()}</td>
       <td style={{ ...cell, color: colorOf(s.status) }}>{s.status}</td>
       {!external && (
         <td style={cell}>

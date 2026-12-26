@@ -27,9 +27,9 @@ export default function SitePages({ landing, login }: { landing: ReactNode; logi
         padding: '0 14px',
         borderRadius: 8,
         cursor: 'pointer',
-        border: `1px solid ${tab === t ? '#38BDF8' : 'var(--byk-muted)'}`,
-        background: tab === t ? '#38BDF8' : 'transparent',
-        color: tab === t ? '#06080D' : 'var(--byk-text)',
+        border: `1px solid ${tab === t ? '#129AF1' : 'var(--byk-muted)'}`,
+        background: tab === t ? '#129AF1' : 'transparent',
+        color: tab === t ? '#04111A' : 'var(--byk-text)',
       }}
     >
       {label}

@@ -8,6 +8,7 @@ import { getLocale, dirOf } from '@/infra/i18n/server'
 import { I18nProvider } from '@/infra/i18n/client'
 import RefreshOnReturn from '@/components/RefreshOnReturn'
 import BCacheGate from '@/infra/cache/BCacheGate'
+import { SITE } from '@/infra/http/site'
 import { STANDALONE_JS } from '@/lib/pwa'
 import { readOwnIconsCss } from '@/lib/siteIcons'
 import { OWN_ICONS_STYLE } from '@/shared/lib/ownIcons'
@@ -27,6 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title: tab.title,
       description: 'End-to-end logistics orchestration: FIN · FOU · LIN · LOU · CDZ',
       siteName: tab.title,
+      images: [{ url: `${SITE}/pwa/MyLogistics_logo_2x.png`, width: 1486, height: 296 }],
     },
   }
 }
@@ -34,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#06080D',
+  themeColor: '#04111A',
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -75,7 +77,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600;700&display=swap"
           />
         )}
-        <meta name="theme-color" content="#06080D" />
+        <meta name="theme-color" content="#04111A" />
         <script
           nonce={nonce}
           dangerouslySetInnerHTML={{

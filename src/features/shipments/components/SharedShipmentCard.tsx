@@ -43,7 +43,7 @@ export type Shared = {
 const F = "'Poppins',sans-serif"
 const statusColor: Record<string, string> = {
   PENDING: 'var(--byk-dim)',
-  IN_PROGRESS: '#38BDF8',
+  IN_PROGRESS: '#129AF1',
   WAITING_EXTERNAL: '#FBBF24',
   COMPLETED: '#22C55E',
   SKIPPED: 'var(--byk-sub)',
@@ -159,8 +159,8 @@ function PartyRow({ p, mine }: { p: Party; mine: boolean }) {
         style={{
           fontFamily: F,
           fontSize: 11,
-          color: '#A855F7',
-          border: '1px solid #A855F755',
+          color: '#8844F5',
+          border: '1px solid #8844F555',
           borderRadius: 4,
           padding: '1px 6px',
         }}
@@ -266,7 +266,7 @@ function AddParty({ m: { pick, setPick, busy, candidates, addParty } }: { m: Mod
           </option>
         ))}
       </select>
-      <button type="button" style={btn('#A855F7')} disabled={busy || !pick} onClick={addParty}>
+      <button type="button" style={btn('#8844F5')} disabled={busy || !pick} onClick={addParty}>
         ADD ORGANIZATION
       </button>
     </>
@@ -280,7 +280,7 @@ export default function SharedShipmentCard(p: Props) {
   return (
     <CollapseCard
       id={'shared-' + data.root}
-      style={{ borderInlineStart: '3px solid #A855F7', padding: '18px 22px', marginBottom: 20 }}
+      style={{ borderInlineStart: '3px solid #8844F5', padding: '18px 22px', marginBottom: 20 }}
       headerStyle={{ marginBottom: 12 }}
       header={
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
@@ -321,7 +321,7 @@ export default function SharedShipmentCard(p: Props) {
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
         {canJoin && <Join m={m} />}
         {data.my_run && !onRun && (
-          <Link href={`/shipments/${data.my_run}`} style={{ ...btn('#38BDF8'), textDecoration: 'none' }}>
+          <Link href={`/shipments/${data.my_run}`} style={{ ...btn('#129AF1'), textDecoration: 'none' }}>
             OPEN OUR STEPS
           </Link>
         )}

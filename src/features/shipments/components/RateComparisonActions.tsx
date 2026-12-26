@@ -55,9 +55,9 @@ export default function RateComparisonActions({
         disabled={loading}
         style={{
           background: 'transparent',
-          border: '1px solid #6366F1',
+          border: '1px solid #4754E8',
           borderRadius: 5,
-          color: '#6366F1',
+          color: '#4754E8',
           padding: '5px 12px',
           cursor: loading ? 'not-allowed' : 'pointer',
           fontFamily: "'Poppins',sans-serif",

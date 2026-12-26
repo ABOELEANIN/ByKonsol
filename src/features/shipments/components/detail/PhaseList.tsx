@@ -12,7 +12,7 @@ type Ship = { id: string; reference: string | null; color: string; canSkip: bool
 
 const stepStatusColor: Record<string, string> = {
   PENDING: 'var(--byk-dim)',
-  IN_PROGRESS: '#38BDF8',
+  IN_PROGRESS: '#129AF1',
   COMPLETED: '#22C55E',
   SKIPPED: 'var(--byk-sub)',
   BLOCKED: '#FB7185',
@@ -131,8 +131,8 @@ function StepLine({ ss, last, m }: { ss: Phase['steps'][number]; last: boolean; 
             style={{
               fontFamily: font,
               fontSize: 12,
-              color: '#6366F1',
-              border: '1px solid rgba(99,102,241,0.2)',
+              color: '#4754E8',
+              border: '1px solid rgba(71,84,232,0.2)',
               borderRadius: 3,
               padding: '1px 5px',
             }}

@@ -34,7 +34,7 @@ afterEach(async () => {
   vi.restoreAllMocks()
 })
 const open = async () => {
-  page = await partOf(FormBuilder, { stepId: 's1', stepName: 'Booking', accent: '#38BDF8', onClose, onSaved })
+  page = await partOf(FormBuilder, { stepId: 's1', stepName: 'Booking', accent: '#129AF1', onClose, onSaved })
 }
 type Saved = { p_step: string; p_fields: { field_key: string; label: string; field_type: string }[] }
 const sent = () => server.last('rpc.fn_save_step_form', 'call') as Saved

@@ -56,7 +56,7 @@ export default async function NewShipmentPage(props: { searchParams: Promise<Sea
       <div
         style={{
           height: 1,
-          background: 'linear-gradient(90deg,#38BDF8,#6366F1,#A855F7)',
+          background: 'linear-gradient(90deg,#129AF1,#4754E8,#8844F5)',
           marginBottom: 24,
           opacity: 0.4,
         }}

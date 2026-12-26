@@ -30,15 +30,11 @@ export const DEFAULT_CONTENT: LandingContent = {
       href: '#studio',
     },
   },
-  brand: {
-    name: 'KONSOL',
-    tagline: 'Logistics Orchestration',
-  },
   theme: {
-    a1: '#2DD4BF',
-    a2: '#0EA5E9',
-    a3: '#6366F1',
-    bg: '#04101A',
+    a1: '#129AF1',
+    a2: '#4754E8',
+    a3: '#8844F5',
+    bg: '#04111A',
   },
   footer: {
     note: 'ByKONSOL · 2026',
@@ -57,7 +53,7 @@ export const DEFAULT_CONTENT: LandingContent = {
           code: 'FOU · FOREIGN OUTBOUND',
           desc: 'Manage and track all outbound shipments to international destinations — from customs clearance to last-mile delivery confirmation.',
           name: 'Foreign Outbound',
-          color: '#38BDF8',
+          color: '#129AF1',
           features: [
             'Export documentation & customs filing',
             'LSP integration & booking',
@@ -92,7 +88,7 @@ export const DEFAULT_CONTENT: LandingContent = {
           code: 'FIN · FOREIGN INBOUND',
           desc: 'Coordinate all incoming international shipments — purchase orders, supplier management, port clearance, and inland delivery to your FC.',
           name: 'Foreign Inbound',
-          color: '#A855F7',
+          color: '#8844F5',
           features: [
             'PO & supplier portal',
             'Import customs clearance',
@@ -216,14 +212,14 @@ export const DEFAULT_CONTENT: LandingContent = {
           id: 'f1',
           icon: 'layers',
           text: 'Pre-built connectors for all approved Logistics Service Providers. Rate cards, booking, tracking, and invoice reconciliation — automated.',
-          color: '#38BDF8',
+          color: '#129AF1',
           title: 'LSP Integration Hub',
         },
         {
           id: 'f2',
           icon: 'grid',
           text: 'One source of truth across Purchasing, Sales, Planning, and Logistics. Shipment IDs, cost codes, and statuses align across every department.',
-          color: '#A855F7',
+          color: '#8844F5',
           title: 'Unified Data Model',
         },
         {
@@ -237,14 +233,14 @@ export const DEFAULT_CONTENT: LandingContent = {
           id: 'f4',
           icon: 'clock',
           text: preview.platform,
-          color: '#38BDF8',
+          color: '#129AF1',
           title: 'Customs Compliance Engine',
         },
         {
           id: 'f5',
           icon: 'users',
           text: 'Granular RBAC across all modules. Purchasing, Sales, Logistics, and Finance each see exactly what they need — nothing more.',
-          color: '#A855F7',
+          color: '#8844F5',
           title: 'Role-Based Access',
         },
         {

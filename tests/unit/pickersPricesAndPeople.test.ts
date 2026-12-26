@@ -477,7 +477,7 @@ describe('WhatsApp of one person', () => {
     const mine = { phone: '201001234567', verified_at: '2026-01-01', alerts: {} }
     const m = { status: { number: '201000000000' }, mine, pending: null, ...calls }
     const p = await draw(LinkPanel, { m })
-    expect(p.text()).toMatch(/✓ LINKED.*Messages come from ByKonsol on/)
+    expect(p.text()).toMatch(/✓ LINKED.*Messages come from ByKONSOL on/)
     await click(p.at.querySelector('input[type=checkbox]'))
     await p.press('UNLINK')
     expect([calls.setAlert.mock.calls[0][1], calls.unlink.mock.calls.length]).toEqual([false, 1])

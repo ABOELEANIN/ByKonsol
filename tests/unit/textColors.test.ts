@@ -19,7 +19,7 @@ describe('readable text', () => {
     for (const c of [t.a1, t.a2, t.a3]) expect(contrast(inkOn(c), c)).toBeGreaterThan(4.5)
   })
   it('leaves a colour alone that is already readable', () => {
-    expect(readable('#38bdf8', PRESETS[0])).toBe('#38bdf8')
+    expect(readable('#129af1', PRESETS[0])).toBe('#129af1')
   })
   it('is part of a theme that is not built in, and of a theme somebody made', () => {
     const sand = findTheme('sand', [])!
@@ -32,7 +32,7 @@ describe('readable text', () => {
     const css = PRESETS.map(t => textColorCss(t, 'html')).join('\n')
     expect(css).not.toMatch(/" i\]/)
     for (const rule of css.split('\n')) expect(rule).toMatch(/^html :is\(\[style\*="(#|var)/) // the short question first
-    expect(css).toContain('"color:#6366F1"') // capitals are listed instead
+    expect(css).toContain('"color:#4754E8"') // capitals are listed instead
   })
   it('src/app/theme-text.css is up to date', async () => {
     const css = [

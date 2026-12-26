@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { ICON_FOLDER } from './Sign'
 
-/** The ByKonsol mark: the owner's picture, for the dark or the light theme. It is a picture and not drawn text, because
+/** The ByKONSOL mark: the owner's picture, for the dark or the light theme. It is a picture and not drawn text, because
  *  drawn letters move out of the frame on pages that read from right to left. Pass `on` where the surface behind it is
  *  always dark. */
 export function BykMark({ size = 32, on }: { size?: number; on?: 'dark' }) {

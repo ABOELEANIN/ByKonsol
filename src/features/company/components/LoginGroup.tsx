@@ -191,7 +191,7 @@ function UserRow({ a, c, r, u }: { a: LoginActionsState; c: ULCompany; r: Row; u
       style={
         focused
           ? {
-              background: 'rgba(56,189,248,0.08)',
+              background: 'rgba(18,154,241,0.08)',
               outline: `1px solid ${C.blue}`,
               outlineOffset: -1,
             }

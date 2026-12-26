@@ -2,13 +2,13 @@ import { font } from '../../lib/mapLib'
 import type { MyMap } from '../useMyMap'
 
 const KPIS = [
-  ['IN_TRANSIT', 'In transit', '#38BDF8'],
+  ['IN_TRANSIT', 'In transit', '#129AF1'],
   ['CUSTOMS', 'At customs', '#F59E0B'],
   ['DELAYED', 'Delayed', '#EF4444'],
   ['HOLD', 'Missing documents', '#F43F5E'],
   ['ARRIVING', 'Arriving in 7 days', '#22C55E'],
   ['FREE_DAYS', 'Free days ending', '#EF4444'],
-  ['STORAGE', 'In storage', '#A855F7'],
+  ['STORAGE', 'In storage', '#8844F5'],
   ['DELIVERED_WEEK', 'Delivered this week', '#818CF8'],
 ] as const
 /** A count above zero is shown in its colour */

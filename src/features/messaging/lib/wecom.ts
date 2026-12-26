@@ -1,5 +1,5 @@
 /**
- * WeCom (WeChat Customer Service), one ByKonsol app for all organizations. Server-only.
+ * WeCom (WeChat Customer Service), one ByKONSOL app for all organizations. Server-only.
  * The Portal Super Admin types the keys in WECOM SETUP; they are kept encrypted in the database vault (public.fn_wecom_client).
  * WeCom answers only to known IP addresses, so the calls can go through a small relay server (docs/wecom.md).
  */

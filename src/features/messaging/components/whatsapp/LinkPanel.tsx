@@ -35,7 +35,7 @@ function LinkedPhone({ m, mine }: { m: WhatsApp; mine: Linked }) {
       ))}
       {status?.number && (
         <div style={{ fontSize: 13, color: C.muted }}>
-          Messages come from ByKonsol on {fmtPhone(status.number)}. Save it in your contacts.
+          Messages come from ByKONSOL on {fmtPhone(status.number)}. Save it in your contacts.
         </div>
       )}
     </>
@@ -48,7 +48,7 @@ function WaitingForCode({ m, pending }: { m: WhatsApp; pending: { code: string; 
   return (
     <>
       <div style={{ fontFamily: exo, fontSize: 14, color: C.sec, lineHeight: 1.6 }}>
-        Open WhatsApp on the phone with <b>{fmtPhone(pending.phone)}</b> and send this message to ByKonsol. It is
+        Open WhatsApp on the phone with <b>{fmtPhone(pending.phone)}</b> and send this message to ByKONSOL. It is
         already typed in for you:
       </div>
       <div style={{ fontFamily: mono, fontSize: 22, color: C.text, letterSpacing: '0.08em' }}>LINK {pending.code}</div>

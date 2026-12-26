@@ -102,7 +102,7 @@ export default function ChangePasswordPage() {
           insetInlineStart: 0,
           insetInlineEnd: 0,
           height: 3,
-          background: 'linear-gradient(90deg,#38BDF8,#6366F1,#A855F7)',
+          background: 'linear-gradient(90deg,#129AF1,#4754E8,#8844F5)',
         }}
       />
       <form
@@ -142,7 +142,7 @@ export default function ChangePasswordPage() {
           type="submit"
           disabled={busy}
           style={{
-            background: '#38BDF8',
+            background: '#129AF1',
             color: 'var(--byk-bg)',
             border: 'none',
             borderRadius: 6,

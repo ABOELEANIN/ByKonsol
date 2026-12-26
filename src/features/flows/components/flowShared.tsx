@@ -215,12 +215,12 @@ export const KIND: Record<Kind, { label: string; color: string; hint: string }> 
   },
   AI_EXTRACT: {
     label: 'AI READER',
-    color: '#6366F1',
+    color: '#4754E8',
     hint: 'Pulls clean fields (number, total, date…) out of an email, text or PDF',
   },
   AI_WRITE: {
     label: 'AI WRITER',
-    color: '#A855F7',
+    color: '#8844F5',
     hint: 'Writes a summary, a reply or a translation from earlier data',
   },
   AI_GUARD: {
@@ -243,10 +243,10 @@ export const PALETTE: Kind[] = [
 ]
 export const NOTE_COLORS: Record<string, string> = {
   amber: '#FBBF24',
-  blue: '#38BDF8',
+  blue: '#129AF1',
   green: '#22C55E',
   pink: '#F472B6',
-  purple: '#A855F7',
+  purple: '#8844F5',
   grey: '#94A3B8',
 }
 const OPS: { v: string; l: string; needs: boolean }[] = [

@@ -10,7 +10,7 @@ function Tool({ label, active, run }: { label: string; active: boolean; run: () 
       onClick={run}
       title={label}
       style={{
-        background: active ? 'rgba(56,189,248,0.15)' : 'transparent',
+        background: active ? 'rgba(18,154,241,0.15)' : 'transparent',
         color: active ? C.blue : C.sec,
         border: `1px solid ${C.border}`,
         borderRadius: 4,

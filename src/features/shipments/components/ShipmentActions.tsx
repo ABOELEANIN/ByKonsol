@@ -11,14 +11,14 @@ type StepStatus = Enums<'step_status'>
 
 // Match actual DB enum values
 const transitions: Record<string, { label: string; next: StepStatus; color: string }[]> = {
-  DRAFT: [{ label: 'ACTIVATE', next: 'IN_PROGRESS', color: '#38BDF8' }],
-  PENDING: [{ label: 'ACTIVATE', next: 'IN_PROGRESS', color: '#38BDF8' }],
+  DRAFT: [{ label: 'ACTIVATE', next: 'IN_PROGRESS', color: '#129AF1' }],
+  PENDING: [{ label: 'ACTIVATE', next: 'IN_PROGRESS', color: '#129AF1' }],
   IN_PROGRESS: [
     { label: 'PUT ON HOLD', next: 'ON_HOLD', color: '#FBBF24' },
     { label: 'CLOSE', next: 'COMPLETED', color: '#22C55E' },
   ],
   ON_HOLD: [
-    { label: 'RESUME', next: 'IN_PROGRESS', color: '#38BDF8' },
+    { label: 'RESUME', next: 'IN_PROGRESS', color: '#129AF1' },
     { label: 'CANCEL', next: 'CANCELLED', color: '#FB7185' },
   ],
   COMPLETED: [],

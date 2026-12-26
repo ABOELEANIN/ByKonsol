@@ -7,7 +7,7 @@ import { dropDraft, hasProfile } from '@/features/signup/server'
 export const dynamic = 'force-dynamic'
 
 /**
- * "I already have a ByKonsol account": removes the empty sign-in that Google, LinkedIn or the e-mail link just
+ * "I already have a ByKONSOL account": removes the empty sign-in that Google, LinkedIn or the e-mail link just
  * made, so the person can link that Google or LinkedIn account to their existing login. Only the caller's own
  * sign-in, only without a company, and only before a registration was sent.
  */

@@ -28,7 +28,7 @@ export default async function BLCheckPage(props: { params: Promise<{ id: string 
             fontFamily: "'Poppins',sans-serif",
             fontWeight: 900,
             fontSize: 18,
-            color: '#38BDF8',
+            color: '#129AF1',
             letterSpacing: '0.03em',
           }}
         >
@@ -43,7 +43,7 @@ export default async function BLCheckPage(props: { params: Promise<{ id: string 
       <div
         style={{
           height: 1,
-          background: 'linear-gradient(90deg,#38BDF8,#6366F1,#A855F7)',
+          background: 'linear-gradient(90deg,#129AF1,#4754E8,#8844F5)',
           marginBottom: 24,
           opacity: 0.4,
         }}

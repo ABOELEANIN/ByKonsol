@@ -15,7 +15,7 @@ import { RTL, type Locale } from '@/infra/i18n/messages'
 import type { LandingContent, Section, SectionOf, SectionType } from './content'
 import { Cost, Faq, Studio } from './ExtraParts'
 import { A, clone, type EditApi } from './LandingParts'
-import { BykMark } from '@/shared/ui/BykMark'
+import { BrandLogo } from '@/shared/ui/BrandLogo'
 import { CSS } from './landingStyle'
 import { MapDemo } from './MapDemo'
 import { preview } from './preview'
@@ -53,20 +53,13 @@ function useMenu() {
   return { open, toggle: () => setOpen(!open), button, around: { onBlur, onKeyDown, onClickCapture } }
 }
 
-function TopBar({ c, edit, up, words }: PartProps & { words: MenuWords }) {
+function TopBar({ c, edit, words }: PartProps & { words: MenuWords }) {
   const menu = useMenu()
   const inMenu = c.sections.filter(s => s.show && s.navLabel.trim())
   return (
     <nav className="byk-nav" aria-label="Site" {...menu.around}>
       <NextLink href="/" className="byk-brand" onClick={edit ? e => e.preventDefault() : undefined}>
-        <BykMark size={32} on="dark" />
-        <Field
-          className="byk-wordmark notranslate"
-          hint="Brand name"
-          of={c.brand}
-          name="name"
-          editor={{ edit, set: fn => up(n => fn(n.brand)) }}
-        />
+        <BrandLogo max={330} />
       </NextLink>
       <button
         ref={menu.button}
@@ -187,18 +180,7 @@ function Footer({ c, edit, up }: PartProps) {
   return (
     <footer className="footer">
       <div className="footer-brand">
-        <BykMark size={28} on="dark" />
-        <div>
-          <div className="footer-name notranslate">By{c.brand.name}</div>
-          <Field
-            as="div"
-            className="footer-tagline"
-            hint="Tagline"
-            of={c.brand}
-            name="tagline"
-            editor={{ edit, set: fn => up(n => fn(n.brand)) }}
-          />
-        </div>
+        <BrandLogo max={330} />
       </div>
       <Field
         as="div"

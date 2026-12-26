@@ -4044,7 +4044,7 @@ test('WHATSAPP SETUP: keys that Meta refuses are not saved, and after saving the
   await signIn(page, 'platform')
   await page.goto('/whatsapp-setup')
   await expect(main.getByRole('button', { name: 'Expand', exact: true }).first()).toBeVisible()
-  await main.getByText(/^BYKONSOL WHATSAPP NUMBER/).click()
+  await main.getByText(/^ByKONSOL WHATSAPP NUMBER/).click()
   const save = main.getByRole('button', { name: 'TEST AND SAVE' })
   await main.getByLabel('PHONE NUMBER ID').fill('12345')
   await main.getByLabel('WHATSAPP BUSINESS ACCOUNT ID').fill('67890')
@@ -5504,7 +5504,6 @@ test('the start page is changed in place: texts, points, cards, buttons and sect
     await at.blur()
   }
   await change(box('Headline, first line'), 'GOODS')
-  await change(box('Tagline'), 'On the way')
   await change(box('Footer note'), 'All rights kept')
 
   // a card: its text, its points, moved, coloured, copied and removed
@@ -5557,7 +5556,7 @@ test('the start page is changed in place: texts, points, cards, buttons and sect
   // everything is kept in the draft of this browser, as it was typed: lines shown in capitals are not saved in capitals
   await expect.poll(() => page.evaluate(() => localStorage.getItem('byk-landing-draft') || '')).toContain('Start today')
   await page.reload()
-  for (const text of ['GOODS', 'On the way', 'All rights kept', 'Renamed card', 'Faster at the port', 'Start today'])
+  for (const text of ['GOODS', 'All rights kept', 'Renamed card', 'Faster at the port', 'Start today'])
     await expect.soft(land.getByText(text, { exact: true }).first()).toBeVisible()
   await expect(sections.nth(0)).toHaveClass(/modules-section/)
   await page.evaluate(() => localStorage.removeItem('byk-landing-draft'))
@@ -8625,13 +8624,13 @@ test('an external organization asks to become a Portal Customer: refused, asked 
   await open.click()
   await drawer.getByRole('button', { name: 'CANCEL' }).click()
   await open.click()
-  await drawer.getByPlaceholder('Message to ByKonsol (optional)').fill('We grow')
+  await drawer.getByPlaceholder('Message to ByKONSOL (optional)').fill('We grow')
   await asks.route('**/rpc/fn_upgrade_request', r => r.fulfill({ status: 500, json: { message: 'Not now' } }), {
     times: 1,
   })
   await send.click()
   await expect(drawer.getByText('Not now')).toBeVisible()
-  await expect(drawer.getByPlaceholder('Message to ByKonsol (optional)')).toHaveValue('We grow')
+  await expect(drawer.getByPlaceholder('Message to ByKONSOL (optional)')).toHaveValue('We grow')
   await send.click()
   await expect(asks.getByRole('button', { name: 'UPGRADE REQUESTED' })).toBeVisible()
 
@@ -8650,7 +8649,7 @@ test('an external organization asks to become a Portal Customer: refused, asked 
   await asks.reload()
   await open.click()
   await expect(drawer.getByText('Your last request was not approved')).toBeVisible()
-  await drawer.getByPlaceholder('Message to ByKonsol (optional)').fill('We grew')
+  await drawer.getByPlaceholder('Message to ByKONSOL (optional)').fill('We grew')
   await send.click()
   await expect(asks.getByRole('button', { name: 'UPGRADE REQUESTED' })).toBeVisible()
   await list()
@@ -10258,7 +10257,7 @@ test('sign-in page editor: nothing can be published while the published page can
   await expect(page.getByText('The logo must be 150 KB or smaller.')).toBeVisible()
   await files.first().setInputFiles(await png(40))
   await expect(page.locator('.le-prev img')).toHaveAttribute('src', /^data:image\/png/)
-  await page.getByRole('button', { name: 'Use the ByK mark' }).click()
+  await page.getByRole('button', { name: 'Use the MyLogistics logo' }).click()
   await expect(page.locator('.le-prev img')).toHaveCount(0)
   await files.last().setInputFiles({ name: 'x.png', mimeType: 'image/png', buffer: Buffer.from('no picture') })
   await expect(page.getByText('Could not read this picture.')).toBeVisible()
@@ -10528,7 +10527,7 @@ test("an organization's own columns are made, filled in on an order, changed and
   await panel.getByRole('button', { name: 'SAVE COLUMN' }).click()
   await expect(panel.getByText('Grade saved')).toBeVisible()
 
-  // a name that ByKonsol uses itself is refused, and what was typed stays
+  // a name that ByKONSOL uses itself is refused, and what was typed stays
   await panel.getByRole('button', { name: '+ ADD COLUMN' }).click()
   await panel.getByPlaceholder(/^Column name/).fill('Order no')
   await panel.getByRole('button', { name: 'SAVE COLUMN' }).click()

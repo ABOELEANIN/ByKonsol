@@ -141,7 +141,7 @@ export function TableList({ m, me }: { m: MasterTablesM; me: Me }) {
             <Btn small onClick={() => m.design.open(NEW_TABLE)}>
               + NEW TABLE
             </Btn>
-            <Btn small variant="ghost" color="#A855F7" onClick={() => m.setImportOpen(true)}>
+            <Btn small variant="ghost" color="#8844F5" onClick={() => m.setImportOpen(true)}>
               ⇪ IMPORT EXCEL
             </Btn>
           </div>

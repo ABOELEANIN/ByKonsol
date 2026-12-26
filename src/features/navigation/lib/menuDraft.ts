@@ -15,7 +15,7 @@ type MenuGroup = { key: string; label: string; color: string; items: NavLink[]; 
 
 /** This page itself can never be hidden: there would be no way back to it. */
 export const EDITOR = '/platform/menu'
-const COLORS = ['#38BDF8', '#6366F1', '#A855F7', '#22C55E', '#F97316', '#FBBF24', '#EF4444', '#14B8A6']
+const COLORS = ['#129AF1', '#4754E8', '#8844F5', '#22C55E', '#F97316', '#FBBF24', '#EF4444', '#14B8A6']
 
 let seq = 0
 const nid = () => 'n' + ++seq + '_' + Math.random().toString(36).slice(2, 7)

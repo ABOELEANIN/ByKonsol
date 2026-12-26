@@ -14,7 +14,7 @@ const chip = (on: boolean) =>
     borderRadius: 4,
     cursor: 'pointer',
     border: `1px solid ${on ? C.blue : C.border}`,
-    background: on ? 'rgba(56,189,248,0.12)' : 'transparent',
+    background: on ? 'rgba(18,154,241,0.12)' : 'transparent',
     color: on ? C.blue : C.sec,
   }) as const
 

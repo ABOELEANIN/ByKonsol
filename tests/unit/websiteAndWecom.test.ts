@@ -68,10 +68,8 @@ it('a text is changed in place with Enter; Escape puts the old one back', async 
   expect(s.now().hero.title1).toBe(DEFAULT_CONTENT.hero.title1)
   await write(title, 'SHIPPING', 'Enter')
   expect(s.now().hero.title1).toBe('SHIPPING')
-  await write(first('[data-hint="Brand name"]'), 'KONSOL 2')
-  await write(first('[data-hint="Tagline"]'), 'Moves')
   await write(first('[data-hint="Footer note"]'), 'Cairo')
-  expect([s.now().brand, s.now().footer.note]).toEqual([{ name: 'KONSOL 2', tagline: 'Moves' }, 'Cairo'])
+  expect(s.now().footer.note).toBe('Cairo')
   const paste = Object.assign(new Event('paste', { bubbles: true, cancelable: true }), {
     clipboardData: { getData: () => 'plain' },
   })

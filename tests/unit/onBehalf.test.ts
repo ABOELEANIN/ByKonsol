@@ -85,7 +85,7 @@ it('tells who acts for nobody what to do, and offers ACT AS only to roles that m
   expect(opened).toHaveBeenCalledTimes(1)
 })
 
-it('asks ByKonsol to become a Portal Customer; a refusal keeps the message', async () => {
+it('asks ByKONSOL to become a Portal Customer; a refusal keeps the message', async () => {
   const status = {
     can_request: true,
     organization_name: 'Delta',

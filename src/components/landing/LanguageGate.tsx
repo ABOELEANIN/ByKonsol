@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { LOCALES, LOCALE_NAMES, RTL, type Locale } from '@/infra/i18n/messages'
 import { createClient } from '@/infra/supabase/client'
+import { BrandLogo } from '@/shared/ui/BrandLogo'
 import { isStandalone, STANDALONE_JS } from '@/lib/pwa'
 import { setMyLanguage } from '@/shared/data/reference'
 
@@ -79,9 +80,9 @@ export function chooseLanguage(l: Locale, next?: string) {
 
 /** Full-screen language chooser shown before the landing page until the visitor picks a language */
 export default function LanguageGate({ theme, suggested }: { theme?: Theme; suggested?: Locale }) {
-  const a1 = theme?.a1 || '#00E5FF',
-    a2 = theme?.a2 || '#7C4DFF',
-    bg = theme?.bg || '#06080D'
+  const a1 = theme?.a1 || '#129AF1',
+    a2 = theme?.a2 || '#8844F5',
+    bg = theme?.bg || '#04111A'
   return (
     <div
       translate="no"
@@ -100,17 +101,7 @@ export default function LanguageGate({ theme, suggested }: { theme?: Theme; sugg
     >
       <style>{`.byk-lang-gate button{transition:transform .15s,border-color .15s,box-shadow .15s}.byk-lang-gate button:hover,.byk-lang-gate button:focus-visible{transform:translateY(-2px);border-color:${a1};box-shadow:0 0 0 1px ${a1},0 8px 28px ${a1}33;outline:none}`}</style>
       <main style={{ width: '100%', maxWidth: 880, textAlign: 'center' }}>
-        <div
-          style={{
-            fontFamily: "'Orbitron',sans-serif",
-            fontWeight: 900,
-            fontSize: 30,
-            letterSpacing: 3,
-            marginBottom: 8,
-          }}
-        >
-          <span style={{ color: a1 }}>My</span>Logistics
-        </div>
+        <BrandLogo max={480} style={{ margin: '0 auto 20px', mixBlendMode: 'lighten' }} />
         <div
           style={{
             display: 'flex',
@@ -240,7 +231,7 @@ export function LanguageChip({ locale, theme, nonce }: { locale: Locale; theme?:
           cursor: 'pointer',
           padding: '7px 12px',
           borderRadius: 20,
-          background: 'rgba(6,8,13,0.85)',
+          background: 'rgba(4,17,26,0.85)',
           color: '#E8EEF6',
           border: '1px solid rgba(255,255,255,0.25)',
           fontFamily: FONT,

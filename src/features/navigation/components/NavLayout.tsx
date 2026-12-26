@@ -125,7 +125,7 @@ export function buildTree(
     const g: TreeNode & { type: 'group' } = {
       type: 'group',
       key: r.group_key || r.id,
-      color: r.color || def?.color || '#6366F1',
+      color: r.color || def?.color || '#4754E8',
       label: groupLabel(r.label || '', def, builtIn),
       children: below(r.id, depth + 1),
     }

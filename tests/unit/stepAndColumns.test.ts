@@ -281,7 +281,7 @@ it("the organization's own columns: added, changed and removed", async () => {
   await reader.leave()
 })
 
-it('own columns stand beside those of ByKonsol, in the lists and in an order', async () => {
+it('own columns stand beside those of ByKONSOL, in the lists and in an order', async () => {
   const table = { code: 'CUS', cols: [{ n: 'CODE' }, { n: 'X_OLD', cx: true }] }
   const grade = {
     id: 'c1',

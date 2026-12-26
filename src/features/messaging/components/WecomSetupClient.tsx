@@ -1,5 +1,5 @@
 'use client'
-/** WECOM SETUP: a portal administrator connects the one ByKonsol app at WeCom and gives each organization its account. */
+/** WECOM SETUP: a portal administrator connects the one ByKONSOL app at WeCom and gives each organization its account. */
 import { C, exo } from '@/shared/ui/kit'
 import { Waiting } from '@/shared/ui/NoAnswer'
 import { useWecomStatus } from '../hooks/useWecomSetup'

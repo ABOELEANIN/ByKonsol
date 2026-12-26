@@ -10,7 +10,7 @@ import { codeRefusal, TRY_AGAIN } from '@/shared/lib/signInCode'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 
 const F = "'Poppins',sans-serif"
-const ACCENT = '#38BDF8'
+const ACCENT = '#129AF1'
 const label: CSSProperties = {
   display: 'block',
   fontSize: 12,

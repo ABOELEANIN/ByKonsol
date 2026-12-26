@@ -32,7 +32,7 @@ export function TypesTable({ meta, onOpen }: { meta: Meta; onOpen: (t: Any) => v
                 key={t.code}
                 {...pressRow(() => onOpen(asRow(t)))}
                 style={{ cursor: 'pointer' }}
-                onMouseEnter={e => (e.currentTarget.style.background = 'rgba(56,189,248,0.05)')}
+                onMouseEnter={e => (e.currentTarget.style.background = 'rgba(18,154,241,0.05)')}
                 onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
               >
                 <Td style={{ fontFamily: mono, color: C.text }}>{t.code}</Td>

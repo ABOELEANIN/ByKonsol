@@ -1,5 +1,5 @@
 'use client'
-// Company-specific columns (Portal Customer columns beside ByKonsol's locked columns)
+// Company-specific columns (Portal Customer columns beside ByKONSOL's locked columns)
 import { useCallback, useEffect, useState, type CSSProperties, type Dispatch, type SetStateAction } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { Btn, C, Input, mono, exo, errMsg } from '@/shared/ui/kit'
@@ -27,7 +27,7 @@ const TYPES: { v: CCol['col_type']; l: string }[] = [
   { v: 'yesno', l: 'Yes / No' },
   { v: 'list', l: 'List' },
 ]
-const CO = '#6366F1'
+const CO = '#4754E8'
 type CustomCol = { id: string; label: string; type: CCol['col_type']; options?: string[] | null; required?: boolean }
 type ColInfo = { can_edit: boolean; mandatory: { key: string }[]; custom: CustomCol[] }
 
@@ -343,7 +343,7 @@ function ColumnForm({ f, setF, busy, save }: FormProps) {
 }
 const LockedColumns = ({ columns }: { columns: ColInfo['mandatory'] }) => (
   <>
-    <div style={{ ...lab, marginTop: 8 }}>{`MYLOGISTICS COLUMNS · LOCKED (${columns.length})`}</div>
+    <div style={{ ...lab, marginTop: 8 }}>{`MyLogistics COLUMNS · LOCKED (${columns.length})`}</div>
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
       {columns.map(m => (
         <span
@@ -471,7 +471,7 @@ function OwnColumns({ supabase, target, info, f, setF, msg, setMsg, reload }: Pa
   )
 }
 
-/** "+ COLUMNS" button and panel: ByKonsol columns are locked; the company adds, edits and removes its own. */
+/** "+ COLUMNS" button and panel: ByKONSOL columns are locked; the company adds, edits and removes its own. */
 export default function CompanyColumnsButton({
   code,
   onChanged,

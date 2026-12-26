@@ -16,7 +16,7 @@ function TempRow({ m: { editable, busy, verify, setVerify, verifyParty }, p }: R
         gap: 10,
         padding: '6px 0',
         flexWrap: 'wrap',
-        borderTop: '1px solid rgba(168,85,247,0.15)',
+        borderTop: '1px solid rgba(136,68,245,0.15)',
       }}
     >
       <span style={{ fontFamily: exo, fontSize: 14, color: C.text, fontWeight: 600, minWidth: 180 }}>{p.name}</span>
@@ -65,8 +65,8 @@ export function TemporaryIds({ m }: { m: OrdersM }) {
   return (
     <div
       style={{
-        background: 'rgba(168,85,247,0.06)',
-        border: '1px solid rgba(168,85,247,0.35)',
+        background: 'rgba(136,68,245,0.06)',
+        border: '1px solid rgba(136,68,245,0.35)',
         borderRadius: 10,
         padding: '12px 16px',
         marginBottom: 14,

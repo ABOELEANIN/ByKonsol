@@ -65,7 +65,7 @@ export const rulesTable = (rows: Row[]) => (
               {r.provisional ? (
                 <>
                   {' '}
-                  <Badge color="#A855F7">PROVISIONAL</Badge>
+                  <Badge color="#8844F5">PROVISIONAL</Badge>
                 </>
               ) : null}
             </Td>

@@ -19,7 +19,7 @@ function Title({ m, sel }: { m: MasterTablesM; sel: Tbl }) {
       <span style={{ fontFamily: orb, fontWeight: 700, fontSize: 15, color: C.text, letterSpacing: '0.01em' }}>
         {sel.title}
       </span>
-      <Badge color={sel.scope === 'portal' ? '#38BDF8' : '#22C55E'}>{whose(sel, m.companyName)}</Badge>
+      <Badge color={sel.scope === 'portal' ? '#129AF1' : '#22C55E'}>{whose(sel, m.companyName)}</Badge>
       <Badge>{sel.kind.toUpperCase()}</Badge>
       {level && <Badge color={LV_COLOR[level]}>YOU: {LV_SHORT[level]}</Badge>}
     </div>

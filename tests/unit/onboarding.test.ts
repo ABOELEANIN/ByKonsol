@@ -103,7 +103,7 @@ it.each([
   ['member', 'Your account is ready'],
   ['rejected', 'Your registration was not accepted'],
   ['held', 'We are checking your registration'],
-  ['info', 'ByKonsol needs a little more information'],
+  ['info', 'ByKONSOL needs a little more information'],
 ])('an account that is %s reads "%s"', async (state, title) => {
   server.answers['rpc.fn_signup_me'] = { ...person, state, reason: 'Send the register number' }
   const part = await opened()

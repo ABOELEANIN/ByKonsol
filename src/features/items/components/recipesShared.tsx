@@ -85,7 +85,7 @@ export const STATUS_COLOR: Record<string, string> = { DRAFT: '#94A3B8', APPROVED
 
 export const KIND_COLOR: Record<string, string> = {
   FINISHED: '#22C55E',
-  SEMI: '#38BDF8',
+  SEMI: '#129AF1',
   RAW: '#F472B6',
   PACKAGING: '#A3A3A3',
   CONSUMABLE: '#FBBF24',

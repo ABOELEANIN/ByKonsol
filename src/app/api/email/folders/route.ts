@@ -28,8 +28,8 @@ export const runtime = 'nodejs'
 export const maxDuration = 60
 
 /**
- * ByKonsol folders, mirrored onto the mail server so they show in Gmail (as labels) or Outlook/any IMAP client.
- * The ByKonsol change is made first, under the user's own access rules; the server mirror is best-effort and
+ * ByKONSOL folders, mirrored onto the mail server so they show in Gmail (as labels) or Outlook/any IMAP client.
+ * The ByKONSOL change is made first, under the user's own access rules; the server mirror is best-effort and
  * any problem comes back as `warning` without undoing the change.
  *
  * Body: { action: 'create', kind, mailbox_id, name } | { action: 'rename', id, name } | { action: 'delete', id }

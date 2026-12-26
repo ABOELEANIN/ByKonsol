@@ -136,7 +136,7 @@ export function AgentCard({ m, open }: { m: InboxM; open: Thread }) {
     <div
       style={{
         border: `1px solid ${st.you ? C.amber : C.border}`,
-        background: st.you ? 'rgba(251,191,36,0.08)' : 'rgba(168,85,247,0.06)',
+        background: st.you ? 'rgba(251,191,36,0.08)' : 'rgba(136,68,245,0.06)',
         borderRadius: 8,
         padding: '10px 12px',
         marginBottom: 12,

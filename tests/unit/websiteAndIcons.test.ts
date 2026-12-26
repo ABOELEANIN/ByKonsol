@@ -161,7 +161,7 @@ describe('the words of the sign-in page', () => {
       dim: 200,
     })
     expect(odd).toMatchObject({ brand: DEFAULT_LOGIN.brand, signIn: DEFAULT_LOGIN.signIn, logo: '', dim: 90 })
-    expect(loginBackground(odd)).toContain('rgba(6,8,13,0.90)')
+    expect(loginBackground(odd)).toContain('rgba(4,17,26,0.90)')
     expect(loginBackground(DEFAULT_LOGIN)).toBe('var(--byk-bg)')
   })
 

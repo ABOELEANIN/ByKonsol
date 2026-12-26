@@ -177,9 +177,9 @@ describe('sending', () => {
     expect(mail.box).not.toHaveBeenCalled()
   })
   it('uses the sender address that is set', async () => {
-    smtp({ MAIL_FROM: 'ByKonsol <no-reply@example.com>' })
+    smtp({ MAIL_FROM: 'ByKONSOL <no-reply@example.com>' })
     await sendMail(admin, 'a@b.co', m)
-    expect(mail.send.mock.calls[0][0].from).toBe('ByKonsol <no-reply@example.com>')
+    expect(mail.send.mock.calls[0][0].from).toBe('ByKONSOL <no-reply@example.com>')
   })
   it('sends from our own addresses through Resend when it is set up', async () => {
     smtp({ RESEND_API_KEY: 'key', SMTP_HOST: '' })

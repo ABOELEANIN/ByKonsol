@@ -20,7 +20,7 @@ export const portalOrganizations = cache(async () => {
   return (rows || []).flatMap(o => (o.id && o.name ? [{ id: o.id, name: o.name }] : []))
 })
 
-/** The Portal Super Admin picks whose settings are shown: ByKonsol or a Portal Customer. Everybody else has only their own. */
+/** The Portal Super Admin picks whose settings are shown: ByKONSOL or a Portal Customer. Everybody else has only their own. */
 export async function pickedOrganization(asked: string | undefined) {
   const me = await getMe()
   if (!me?.isSuperAdmin) return null
@@ -44,7 +44,7 @@ const label = {
   letterSpacing: '0.03em',
 }
 
-const link = { fontFamily: "'Poppins',sans-serif", fontSize: 13, color: '#38BDF8' }
+const link = { fontFamily: "'Poppins',sans-serif", fontSize: 13, color: '#129AF1' }
 
 const value = {
   fontFamily: "'Poppins',sans-serif",
@@ -88,18 +88,18 @@ export function System() {
     <SettingsCard id="system" icon="system-settings" title="SYSTEM SETTINGS">
       <div style={row}>
         <span style={label}>PLATFORM</span>
-        <span style={{ ...value, color: '#38BDF8' }}>MyLogistics LOGISTICS ORCHESTRATION</span>
+        <span style={{ ...value, color: '#129AF1' }}>MyLogistics</span>
       </div>
       <div style={row}>
         <span style={label}>VERSION</span>
-        <span style={{ ...value, fontFamily: "'Poppins',sans-serif", fontSize: 13, color: '#6366F1' }}>v1.0.0</span>
+        <span style={{ ...value, fontFamily: "'Poppins',sans-serif", fontSize: 13, color: '#4754E8' }}>v1.0.0</span>
       </div>
       <div style={row}>
         <span style={label}>MODULES</span>
         <div style={{ display: 'flex', gap: 6 }}>
           {[
-            ['FOU', '#38BDF8'],
-            ['FIN', '#A855F7'],
+            ['FOU', '#129AF1'],
+            ['FIN', '#8844F5'],
             ['LOU', '#22C55E'],
             ['LIN', '#F97316'],
           ].map(([m, c]) => (

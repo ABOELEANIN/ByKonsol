@@ -227,7 +227,7 @@ export function ImportDrawer({
         style={{ fontFamily: exo, fontSize: 13, color: C.sec }}
       />
       {fileName && <div style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>{fileName}</div>}
-      {prog && <div style={{ fontFamily: mono, fontSize: 12, color: '#38BDF8', letterSpacing: '0.01em' }}>{prog}</div>}
+      {prog && <div style={{ fontFamily: mono, fontSize: 12, color: '#129AF1', letterSpacing: '0.01em' }}>{prog}</div>}
       {plans.length > 0 && <PlanList {...{ plans, setPlans, busy, perCo }} />}
     </Drawer>
   )

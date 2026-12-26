@@ -81,7 +81,7 @@ export default function BCacheGate() {
         position: 'fixed',
         inset: 0,
         zIndex: 9999,
-        background: 'rgba(6,8,13,.82)',
+        background: 'rgba(4,17,26,.82)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',

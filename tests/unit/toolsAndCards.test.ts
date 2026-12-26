@@ -57,7 +57,7 @@ describe('SYSTEM TOOLS', () => {
       kind: 'FORM',
       status: 'ACTIVE',
     },
-    ...{ icon: '◎', color: '#38BDF8', route: null, url: null, instructions: '', sort: 100, show_on_shipment: true },
+    ...{ icon: '◎', color: '#129AF1', route: null, url: null, instructions: '', sort: 100, show_on_shipment: true },
     ...{ fields: [], checks: [], modules: ['FOU'], is_system: false },
   }
   const TRACK = {

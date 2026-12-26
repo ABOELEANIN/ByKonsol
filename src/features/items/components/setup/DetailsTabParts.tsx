@@ -28,7 +28,7 @@ function FilesTable({ files, canWrite, busy, open, remove }: FilesProps) {
               <Badge color={x.is_primary ? '#22C55E' : C.muted}>{x.file_kind}</Badge>
             </Td>
             <Td>
-              <span {...press(() => open(x))} style={{ fontFamily: exo, color: '#38BDF8', cursor: 'pointer' }}>
+              <span {...press(() => open(x))} style={{ fontFamily: exo, color: '#129AF1', cursor: 'pointer' }}>
                 {x.file_name}
               </span>
             </Td>
@@ -127,7 +127,7 @@ export function FilesSection({
               style={{ width: 160 }}
               options={opt(FILE_KINDS)}
             />
-            <label style={{ fontFamily: mono, fontSize: 12, color: '#38BDF8', cursor: 'pointer' }}>
+            <label style={{ fontFamily: mono, fontSize: 12, color: '#129AF1', cursor: 'pointer' }}>
               {busy ? 'UPLOADING…' : '+ UPLOAD'}
               <input
                 type="file"

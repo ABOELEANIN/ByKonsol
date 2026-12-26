@@ -25,9 +25,9 @@ function Scopes({ m }: { m: Search }) {
           onClick={() => m.setScope(s.key)}
           aria-pressed={m.scope === s.key}
           style={{
-            background: m.scope === s.key ? 'rgba(56,189,248,0.14)' : 'transparent',
-            border: `1px solid ${m.scope === s.key ? '#38BDF8' : 'var(--byk-border)'}`,
-            color: m.scope === s.key ? '#38BDF8' : 'var(--byk-sub)',
+            background: m.scope === s.key ? 'rgba(18,154,241,0.14)' : 'transparent',
+            border: `1px solid ${m.scope === s.key ? '#129AF1' : 'var(--byk-border)'}`,
+            color: m.scope === s.key ? '#129AF1' : 'var(--byk-sub)',
             borderRadius: 999,
             padding: '3px 10px',
             fontFamily: font,
@@ -108,7 +108,7 @@ function highlight(text: string, needle: string) {
   return (
     <>
       {text.slice(0, i)}
-      <mark style={{ background: 'rgba(56,189,248,0.25)', color: 'inherit', borderRadius: 2 }}>
+      <mark style={{ background: 'rgba(18,154,241,0.25)', color: 'inherit', borderRadius: 2 }}>
         {text.slice(i, i + needle.length)}
       </mark>
       {text.slice(i + needle.length)}
@@ -133,8 +133,8 @@ function Find({ m, h, i }: { m: Search; h: Hit; i: number }) {
         gap: 10,
         padding: '8px 14px',
         cursor: 'pointer',
-        background: on ? 'rgba(56,189,248,0.1)' : 'transparent',
-        borderInlineStart: `2px solid ${on ? '#38BDF8' : 'transparent'}`,
+        background: on ? 'rgba(18,154,241,0.1)' : 'transparent',
+        borderInlineStart: `2px solid ${on ? '#129AF1' : 'transparent'}`,
       }}
     >
       <span

@@ -27,7 +27,7 @@ export function DocsHeader({ m, full }: { m: DocsLibraryModel; full: Full }) {
                 borderRadius: 16,
                 cursor: 'pointer',
                 border: `1px solid ${d.code === code ? C.blue : C.border}`,
-                background: d.code === code ? 'rgba(56,189,248,0.14)' : 'transparent',
+                background: d.code === code ? 'rgba(18,154,241,0.14)' : 'transparent',
                 color: d.code === code ? C.text : C.muted,
               }}
             >
@@ -54,7 +54,7 @@ export function DocsHeader({ m, full }: { m: DocsLibraryModel; full: Full }) {
                 borderRadius: 4,
                 cursor: 'pointer',
                 border: `1px solid ${view === v ? C.blue : C.border}`,
-                background: view === v ? 'rgba(56,189,248,0.14)' : 'transparent',
+                background: view === v ? 'rgba(18,154,241,0.14)' : 'transparent',
                 color: view === v ? C.text : C.muted,
               }}
             >

@@ -10,6 +10,7 @@ const MIN = 4.6
 /** The accent colours that the screens use for text */
 const TEXT_ACCENTS = [
   ...OCEAN,
+  ...['#38bdf8', '#6366f1', '#a855f7'], // the accents before the brand guide: colours people saved still hold them
   ...[
     '#22c55e',
     '#fb7185',
@@ -83,7 +84,7 @@ export const inkOn = (background: string) =>
 // listed), and one short question first (`mentions`), which nearly every element answers with no.
 const written = (hex: string) => [hex, hex.toUpperCase()]
 const rgb = (hex: string) => `rgb(${hexRgb(hex).join(', ')})`
-// An inline style is "color:#38BDF8" when the server wrote it and "color: rgb(56, 189, 248)" when the browser did
+// An inline style is "color:#129AF1" when the server wrote it and "color: rgb(18, 154, 241)" when the browser did
 const forms = (hex: string) => [...written(hex).map(h => `:${h}`), `: ${rgb(hex)}`]
 const mentions = (...parts: string[]) => `:is(${parts.map(p => `[style*="${p}"]`).join(', ')})`
 // The public website and the language chooser are always dark and have their own colours

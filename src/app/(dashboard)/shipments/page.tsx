@@ -49,7 +49,7 @@ export default async function ShipmentsPage() {
             display: 'inline-flex',
             alignItems: 'center',
             gap: 8,
-            background: '#38BDF8',
+            background: '#129AF1',
             color: 'var(--byk-bg)',
             border: 'none',
             borderRadius: 6,
@@ -69,7 +69,7 @@ export default async function ShipmentsPage() {
       <div
         style={{
           height: 1,
-          background: 'linear-gradient(90deg,#38BDF8,#6366F1,#A855F7)',
+          background: 'linear-gradient(90deg,#129AF1,#4754E8,#8844F5)',
           marginBottom: 24,
           opacity: 0.4,
         }}

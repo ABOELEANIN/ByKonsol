@@ -56,7 +56,7 @@ export function ToolLooks({ m: { t, set } }: Props) {
       <Field label="COLOUR">
         <input
           type="color"
-          value={t.color || '#38BDF8'}
+          value={t.color || '#129AF1'}
           onChange={e => set({ color: e.target.value })}
           style={{
             width: '100%',

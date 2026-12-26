@@ -155,8 +155,8 @@ function Segments({ label, shown, value: cur, set, choices }: SegmentsProps) {
             cursor: 'pointer',
             border: 'none',
             borderRadius: 5,
-            background: cur === val ? '#38BDF8' : 'transparent',
-            color: cur === val ? '#06080D' : 'var(--byk-sub)',
+            background: cur === val ? '#129AF1' : 'transparent',
+            color: cur === val ? '#04111A' : 'var(--byk-sub)',
             fontWeight: cur === val ? 700 : 400,
           }}
         >

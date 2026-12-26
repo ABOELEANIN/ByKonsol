@@ -87,7 +87,7 @@ describe('the menu layout editor', () => {
 
   it('makes and removes groups; the contents of a removed group move up', () => {
     const more = withGroup(menu, 'g')
-    expect(more.at(-1)).toMatchObject({ parent: 'g', kind: 'group', label: 'NEW GROUP', color: '#A855F7' })
+    expect(more.at(-1)).toMatchObject({ parent: 'g', kind: 'group', label: 'NEW GROUP', color: '#8844F5' })
     expect(order(withoutGroup(menu, 'h'))).toBe('/g g/a g/b /c')
     expect(order(withoutGroup(menu, 'g'))).toBe('/a /h h/b /c')
     expect(pathTo(menu, 'h')).toEqual(['g', 'h'])

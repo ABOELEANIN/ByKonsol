@@ -17,9 +17,9 @@ export const editable = (section: Section) =>
   section as unknown as EditableSection
 
 export const SWATCHES = [
-  '#38BDF8',
-  '#6366F1',
-  '#A855F7',
+  '#129AF1',
+  '#4754E8',
+  '#8844F5',
   '#22C55E',
   '#F97316',
   '#FBBF24',

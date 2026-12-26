@@ -276,7 +276,7 @@ describe('notes on the drawing', () => {
 
 describe('the bars and arrows of the drawing', () => {
   const calls = { setEdgeEdit: vi.fn(), setAdding: vi.fn(), exitReplay: vi.fn(), setInspect: vi.fn(), setSel: vi.fn() }
-  const m = (more: object) => ({ accent: '#38BDF8', nodeById, ro: false, ...calls, ...more }) as object as FlowB
+  const m = (more: object) => ({ accent: '#129AF1', nodeById, ro: false, ...calls, ...more }) as object as FlowB
   const arrow = (id: string, config: object = {}, more: object = {}) => ({
     e: { id, from_node: 'a', to_node: 'b', branch: null, config, label: '' },
     ...{ a: ALL[1], b: ALL[2], redirected: false, ...more },

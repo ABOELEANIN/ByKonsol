@@ -236,7 +236,7 @@ export default function PartnersClient({
           flash={flash}
         />
       )}
-      <style>{'.byk-row:hover td{background:rgba(56,189,248,0.05)}'}</style>
+      <style>{'.byk-row:hover td{background:rgba(18,154,241,0.05)}'}</style>
     </div>
   )
 }

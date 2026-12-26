@@ -114,7 +114,12 @@
     justify-content: center;
   }
   .byk-sign-card {
+    --pad-side: 12px;
     padding-top: 76px !important;
+  }
+  .byk-sign-card .byk-card-logo {
+    margin-top: 0;
+    border-radius: 0;
   }
 
   .byk-main select,

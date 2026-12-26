@@ -12,7 +12,7 @@ import {
 } from '@/features/messaging/whatsappServer'
 
 /**
- * Meta calls this for every message people send to the ByKonsol number, every button tap,
+ * Meta calls this for every message people send to the ByKONSOL number, every button tap,
  * and every delivery status. Each call is signed with the app secret; unsigned calls are refused.
  */
 export const dynamic = 'force-dynamic'

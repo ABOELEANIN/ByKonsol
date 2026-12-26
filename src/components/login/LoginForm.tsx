@@ -30,7 +30,7 @@ export function SignedIn({ m }: { m: Login }) {
           style={{
             flex: 1,
             minHeight: 44,
-            background: '#38BDF8',
+            background: '#129AF1',
             color: 'var(--byk-bg)',
             border: 0,
             borderRadius: 6,
@@ -104,7 +104,7 @@ export function LoginForm({ m, c }: { m: Login; c: LoginContent }) {
           placeholder="••••••••"
         />
         <div style={{ textAlign: 'end', marginTop: 8 }}>
-          <Link href="/forgot" style={{ color: '#38BDF8', fontSize: 13, textDecoration: 'none' }}>
+          <Link href="/forgot" style={{ color: '#129AF1', fontSize: 13, textDecoration: 'none' }}>
             Forgot password?
           </Link>
         </div>
@@ -130,7 +130,7 @@ export function LoginForm({ m, c }: { m: Login; c: LoginContent }) {
         type="submit"
         disabled={loading}
         style={{
-          background: loading ? 'var(--byk-muted)' : '#38BDF8',
+          background: loading ? 'var(--byk-muted)' : '#129AF1',
           color: loading ? 'var(--byk-sub)' : 'var(--byk-bg)',
           border: 'none',
           borderRadius: 6,

@@ -50,7 +50,7 @@ export function MessageBox({ m }: { m: ComposerModel }) {
             alignItems: 'center',
             justifyContent: 'center',
             pointerEvents: 'none',
-            background: 'rgba(56,189,248,0.10)',
+            background: 'rgba(18,154,241,0.10)',
             color: C.blue,
             fontFamily: exo,
             fontSize: 15,

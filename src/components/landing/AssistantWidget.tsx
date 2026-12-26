@@ -10,7 +10,7 @@ function cssOf(raw: Theme) {
   // Admin-edited colours go into <style> text: keep only real colour values.
   const theme: Theme = {
     bg: cssColor(raw.bg, '#0B1220'),
-    a1: cssColor(raw.a1, '#38BDF8'),
+    a1: cssColor(raw.a1, '#129AF1'),
     a2: cssColor(raw.a2, '#818CF8'),
     a3: cssColor(raw.a3, '#34D399'),
   }

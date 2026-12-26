@@ -263,7 +263,7 @@ describe('"I already have an account"', () => {
 })
 
 describe('the end of a registration', () => {
-  it('tells the mailbox of ByKonsol', async () => {
+  it('tells the mailbox of ByKONSOL', async () => {
     world({}, { 'rpc.fn_signup_submit': { full_name: 'Mona', organization_name: 'Nile Foods', state: 'held' } })
     expect(await answer(await REGISTRATION(post({})))).toMatchObject({
       status: 200,

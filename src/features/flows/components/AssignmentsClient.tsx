@@ -7,7 +7,7 @@ import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { useAssignments, type Routing, type Step } from '../hooks/useAssignments'
 import { assignmentChoices, assignmentLabel, choiceOf, type Assign } from '../lib/assignmentRules'
 
-const MOD: Record<string, string> = { FOU: '#38BDF8', FIN: '#A855F7', LOU: '#22C55E', LIN: '#F97316' }
+const MOD: Record<string, string> = { FOU: '#129AF1', FIN: '#8844F5', LOU: '#22C55E', LIN: '#F97316' }
 
 function StepRow({
   s,

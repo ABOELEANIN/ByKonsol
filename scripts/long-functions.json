@@ -1,10 +1,8 @@
 {
-  "src/app/(auth)/login/page.tsx LoginPage": "A server page: markup of the sign-in card around components, with the texts and colours of the owner filled in.",
   "src/app/(dashboard)/admin/page.tsx AdminPage": "A server page: a grid of cards that lead to the admin pages, from one list.",
   "src/app/(dashboard)/security/page.tsx SecurityPage": "One flow in fixed steps (off, scan the code, confirm, on, switch off); every step sets the same few states. The forms are their own components.",
   "src/app/account/password/page.tsx ChangePasswordPage": "One form with two boxes and one save, in its own full page with the colours of the sign-in pages.",
   "src/components/landing/AssistantWidget.tsx AssistantWidget": "One conversation: asking, the answer, the errors and scrolling to the newest line share the messages.",
-  "src/components/landing/LanguageGate.tsx LanguageGate": "One full page with a button per language, markup only.",
   "src/components/login/LoginLanguageMenu.tsx LoginLanguageMenu": "One menu: opening, closing by a click elsewhere or Escape, and one button per language.",
   "src/components/login/LoginOthers.tsx OrganizationSso": "One small form of the sign-in page: closed it is a button, open it asks for the address.",
   "src/components/login/useLogin.ts useLogin": "The ways to sign in share the message, the busy state and the page that opens afterwards.",

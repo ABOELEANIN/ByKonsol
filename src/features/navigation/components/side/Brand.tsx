@@ -1,5 +1,4 @@
 'use client'
-import { useT } from '@/infra/i18n/client'
 import CacheSize from '@/shared/ui/CacheSize'
 import { BykMark } from '@/shared/ui/BykMark'
 import { AppIcon } from '@/shared/ui/PageIcon'
@@ -14,9 +13,9 @@ const PinButton = ({ m: { pinned, togglePin } }: { m: SideMenu }) => (
     aria-pressed={pinned}
     style={{
       alignSelf: 'flex-start',
-      background: pinned ? 'rgba(56,189,248,0.1)' : 'transparent',
-      border: `1px solid ${pinned ? '#38BDF8' : 'var(--byk-muted)'}`,
-      color: pinned ? '#38BDF8' : 'var(--byk-sub)',
+      background: pinned ? 'rgba(18,154,241,0.1)' : 'transparent',
+      border: `1px solid ${pinned ? '#129AF1' : 'var(--byk-muted)'}`,
+      color: pinned ? '#129AF1' : 'var(--byk-sub)',
       borderRadius: 4,
       cursor: 'pointer',
       fontFamily: "'Poppins',sans-serif",
@@ -32,7 +31,6 @@ const PinButton = ({ m: { pinned, togglePin } }: { m: SideMenu }) => (
 
 /** The name on top of the menu, with the pin (computer) or the cross that closes it (phone). */
 export function Brand({ m }: { m: SideMenu }) {
-  const t = useT()
   const { open, mobile } = m
   return (
     <div
@@ -52,28 +50,14 @@ export function Brand({ m }: { m: SideMenu }) {
           <div
             style={{
               fontFamily: 'Orbitron,sans-serif',
-              fontWeight: 900,
-              fontSize: 15,
+              fontWeight: 800,
+              fontSize: 16,
               color: 'var(--byk-text)',
               letterSpacing: '0.02em',
             }}
             translate="no"
           >
             MyLogistics
-          </div>
-          <div
-            style={{
-              fontFamily: "'Poppins',sans-serif",
-              fontSize: 10,
-              color: 'var(--byk-dim)',
-              letterSpacing: '0.02em',
-              marginTop: 1,
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-            }}
-          >
-            {t('Logistics orchestration')}
           </div>
           <CacheSize />
         </div>

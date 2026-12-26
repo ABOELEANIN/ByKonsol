@@ -88,7 +88,7 @@ export default function Sidebar({ me }: { me: SidebarMe }) {
         style={asideStyle(open, floats)}
       >
         <Brand m={m} />
-        <div style={{ height: 2, background: 'linear-gradient(90deg,#38BDF8,#6366F1,#A855F7)', flexShrink: 0 }} />
+        <div style={{ height: 2, background: 'linear-gradient(90deg,#129AF1,#4754E8,#8844F5)', flexShrink: 0 }} />
         {open && <Badges />}
         <MenuTree m={m} />
         <SignedIn me={me} role={role} open={open} />

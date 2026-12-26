@@ -57,7 +57,7 @@ export function OwnColumns({
 }) {
   return (
     <div style={{ marginTop: 6 }}>
-      <div style={{ ...lab, color: '#6366F1', margin: '6px 0' }}>YOUR ORGANIZATION&apos;S COLUMNS</div>
+      <div style={{ ...lab, color: '#4754E8', margin: '6px 0' }}>YOUR ORGANIZATION&apos;S COLUMNS</div>
       {meta.columns.map(c => (
         <Field key={c.key} label={c.label.toUpperCase()} required={c.required}>
           <ColumnInput

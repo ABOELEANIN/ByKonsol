@@ -122,7 +122,7 @@ export function Legend({ m }: { m: MyMap }) {
         position: 'absolute',
         zIndex: 999,
         ...(narrow ? ON_PHONE : { ...ON_WIDE, bottom: replayOn ? 112 : 24, insetInlineStart: listOpen ? 312 : 12 }),
-        background: 'rgba(6,8,13,.78)',
+        background: 'rgba(4,17,26,.78)',
         color: '#CBD5E1',
         borderRadius: 8,
         padding: '7px 10px',

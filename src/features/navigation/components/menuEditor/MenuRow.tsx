@@ -90,7 +90,7 @@ function GroupName({ n, m, draft }: RowProps) {
       />
       <input
         type="color"
-        value={n.color || '#6366F1'}
+        value={n.color || '#4754E8'}
         onChange={e => {
           const color = e.target.value.toUpperCase()
           m.change(d => changed(d, n.cid, { color }))
@@ -253,7 +253,7 @@ export function MenuRow({
           padding: '6px 10px',
           marginInlineStart: depth * 24,
           borderInlineStart: `3px solid ${isGroup ? n.color || C.blue : 'transparent'}`,
-          background: drag === n.cid ? 'rgba(56,189,248,0.08)' : isGroup ? 'rgba(99,102,241,0.05)' : 'transparent',
+          background: drag === n.cid ? 'rgba(18,154,241,0.08)' : isGroup ? 'rgba(71,84,232,0.05)' : 'transparent',
           borderBottom: `1px solid ${C.border}`,
           opacity: n.hidden ? 0.5 : 1,
           cursor: 'grab',

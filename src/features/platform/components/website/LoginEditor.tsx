@@ -2,6 +2,7 @@
 // Website > Sign-in page: the Portal Super Admin changes the words and pictures of /login and publishes them.
 import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { LoginBrand } from '@/components/login/LoginBrand'
 import { BykMark } from '@/shared/ui/BykMark'
 import { siteContent } from '../../data/site'
 import { publishSite } from '../../data/platform'
@@ -56,28 +57,7 @@ function Preview({ c }: { c: LoginContent }) {
   return (
     <div className="le-prev" style={{ background: loginBackground(c) }}>
       <div className="le-card">
-        <div style={{ textAlign: 'center', marginBottom: 28 }}>
-          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
-            {c.logo ? (
-              <img src={c.logo} alt="" style={{ maxWidth: 160, maxHeight: 64, objectFit: 'contain' }} />
-            ) : (
-              <BykMark size={64} />
-            )}
-          </div>
-          {c.brand && (
-            <div style={{ fontWeight: 900, fontSize: 22, color: 'var(--byk-text)', letterSpacing: '0.03em' }}>
-              {c.brand}
-            </div>
-          )}
-          {c.tagline && (
-            <div style={{ fontSize: 12, color: 'var(--byk-dim)', letterSpacing: '0.03em', marginTop: 4 }}>
-              {c.tagline}
-            </div>
-          )}
-          {c.note && (
-            <div style={{ fontSize: 13, color: 'var(--byk-sub)', marginTop: 12, whiteSpace: 'pre-line' }}>{c.note}</div>
-          )}
-        </div>
+        <LoginBrand c={c} />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div>
             <span style={lab}>{c.userLabel}</span>
@@ -89,8 +69,8 @@ function Preview({ c }: { c: LoginContent }) {
           </div>
           <div
             style={{
-              background: '#38BDF8',
-              color: '#06080D',
+              background: '#129AF1',
+              color: '#04111A',
               borderRadius: 6,
               padding: '11px 24px',
               fontWeight: 700,
@@ -226,7 +206,7 @@ function LoginForm({ c, put, flash }: Pick<Draft, 'c' | 'put' | 'flash'>) {
           <Upload accept="image/png,image/svg+xml,image/jpeg,image/webp" pick={pickLogo} />
         </label>
         <button type="button" className="le-btn le-quiet" disabled={!c.logo} onClick={() => put('logo', '')}>
-          Use the ByK mark
+          Use the MyLogistics logo
         </button>
       </div>
       <h3>Words</h3>
@@ -417,8 +397,8 @@ const LE_CSS = `
 .le-spacer { flex: 1; }
 .le-btn { position: relative; font-family: inherit; font-size: 13px; font-weight: 600; min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--byk-muted); background: transparent; color: var(--byk-text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
 .le-btn:disabled { opacity: .4; cursor: default; }
-.le-btn:hover:not(:disabled) { border-color: #38BDF8; }
-.le .le-primary { background: #38BDF8; border-color: #38BDF8; color: #06080D; }
+.le-btn:hover:not(:disabled) { border-color: #129AF1; }
+.le .le-primary { background: #129AF1; border-color: #129AF1; color: #04111A; }
 .le .le-primary:disabled { background: transparent; color: var(--byk-sub); border-color: var(--byk-muted); }
 .le .le-quiet { border-color: transparent; }
 .le-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
@@ -436,7 +416,7 @@ const LE_CSS = `
 .le-logo img { max-width: 64px; max-height: 64px; object-fit: contain; }
 .le-side { position: sticky; top: 70px; display: flex; flex-direction: column; gap: 10px; }
 .le-prev { border: 1px solid var(--byk-border); border-radius: 10px; min-height: 560px; display: flex; align-items: center; justify-content: center; padding: 28px 16px; }
-.le-card { width: 100%; max-width: 400px; background: var(--byk-surface); border: 1px solid var(--byk-border); border-radius: 12px; padding: 36px 32px; box-shadow: 0 0 60px rgba(56,189,248,0.06); }
-.le :focus-visible { outline: 2px solid #38BDF8; outline-offset: 2px; }
+.le-card { width: 100%; max-width: 400px; background: var(--byk-surface); border: 1px solid var(--byk-border); border-radius: 12px; --pad-top: 36px; --pad-side: 32px; padding: 36px 32px; box-shadow: 0 0 60px rgba(18,154,241,0.06); }
+.le :focus-visible { outline: 2px solid #129AF1; outline-offset: 2px; }
 @media (max-width: 900px) { .le-cols { grid-template-columns: minmax(0, 1fr); } .le-side { position: static; } }
 `

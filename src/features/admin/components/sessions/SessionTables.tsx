@@ -6,7 +6,7 @@ import { ago, browserName, openCount, reasonWord, roleWord, type SessionUser, ty
 import type { Sessions } from './useSessions'
 import { Sign } from '@/shared/ui/Sign'
 
-const PURPLE = '#A855F7'
+const PURPLE = '#8844F5'
 const REASON_COLOR: Record<string, string> = { bot: C.red, limit: C.amber }
 const when = (s: string | null) =>
   s

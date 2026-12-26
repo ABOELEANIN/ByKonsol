@@ -90,7 +90,7 @@ function Question({ children }: { children: React.ReactNode }) {
           insetInlineStart: 0,
           insetInlineEnd: 0,
           height: 3,
-          background: 'linear-gradient(90deg,#38BDF8,#6366F1,#A855F7)',
+          background: 'linear-gradient(90deg,#129AF1,#4754E8,#8844F5)',
         }}
       />
       <div
@@ -101,7 +101,7 @@ function Question({ children }: { children: React.ReactNode }) {
           border: '1px solid var(--byk-border)',
           borderRadius: 12,
           padding: '32px 28px',
-          boxShadow: '0 0 60px rgba(56,189,248,0.06)',
+          boxShadow: '0 0 60px rgba(18,154,241,0.06)',
         }}
       >
         <div

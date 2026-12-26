@@ -2,8 +2,8 @@
 import { C } from '@/shared/ui/kit'
 
 export const MODULES = [
-  { code: 'FOU', label: 'Foreign Outbound', color: '#38BDF8' },
-  { code: 'FIN', label: 'Foreign Inbound', color: '#A855F7' },
+  { code: 'FOU', label: 'Foreign Outbound', color: '#129AF1' },
+  { code: 'FIN', label: 'Foreign Inbound', color: '#8844F5' },
   { code: 'LOU', label: 'Local Outbound', color: '#22C55E' },
   { code: 'LIN', label: 'Local Inbound', color: '#F97316' },
 ]

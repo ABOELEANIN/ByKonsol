@@ -5,8 +5,8 @@ import { samePage } from '../../../lib/pageHistory'
 import { BrowserTab } from './BrowserTab'
 
 const PRESETS: { name: string; theme: LandingContent['theme'] }[] = [
-  { name: 'ByKonsol', theme: { bg: '#06080D', a1: '#38BDF8', a2: '#6366F1', a3: '#A855F7' } },
-  { name: 'Harbour', theme: { bg: '#04101A', a1: '#2DD4BF', a2: '#0EA5E9', a3: '#6366F1' } },
+  { name: 'ByKONSOL', theme: { bg: '#04111A', a1: '#129AF1', a2: '#4754E8', a3: '#8844F5' } },
+  { name: 'Harbour', theme: { bg: '#04101A', a1: '#2DD4BF', a2: '#0EA5E9', a3: '#4754E8' } },
   { name: 'Container yard', theme: { bg: '#0D0A07', a1: '#F59E0B', a2: '#F97316', a3: '#EF4444' } },
   { name: 'Customs green', theme: { bg: '#050C08', a1: '#4ADE80', a2: '#22C55E', a3: '#14B8A6' } },
 ]

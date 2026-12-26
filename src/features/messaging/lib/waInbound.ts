@@ -1,5 +1,5 @@
 /**
- * What happens with a WhatsApp message that somebody sends to ByKonsol. Meta can deliver the same message twice, also at the
+ * What happens with a WhatsApp message that somebody sends to ByKONSOL. Meta can deliver the same message twice, also at the
  * same moment. So every path first saves the message, and only the delivery that saved it acts and answers.
  */
 import { createHash } from 'crypto'
@@ -202,7 +202,7 @@ export async function handleIncoming(db: AnyDb, m: WaMessage) {
   await fromKnown(known)
 }
 
-/** A message of a person of ByKonsol: a button under an alert, or something to file */
+/** A message of a person of ByKONSOL: a button under an alert, or something to file */
 async function fromKnown(known: Known) {
   const { step, act } = await tapped(known)
   if (step && act) return stepButton(known, act, step.id, step.shipment_id)

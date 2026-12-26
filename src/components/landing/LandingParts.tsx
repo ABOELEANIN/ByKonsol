@@ -191,7 +191,7 @@ export function ItemTools({
           <input
             type="color"
             aria-label="Pick any colour"
-            value={/^#[0-9a-f]{6}$/i.test(color) ? color : '#38bdf8'}
+            value={/^#[0-9a-f]{6}$/i.test(color) ? color : '#129af1'}
             onChange={e => {
               const v = e.target.value
               edit.set(c => {

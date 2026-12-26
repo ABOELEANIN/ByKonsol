@@ -198,7 +198,7 @@ const byHref = (list: NavItem[], ...hrefs: string[]) => hrefs.flatMap(h => list.
 
 export const TOP: NavItem[] = byHref(navItems, '/my-map', '/dashboard', '/approvals', '/portal', '/documentation')
 
-const SETTINGS_COLOR = '#6366F1'
+const SETTINGS_COLOR = '#4754E8'
 
 /** Daily work first, setup and administration last (owner, 23 Dec 2026). */
 export const GROUPS: Group[] = [
@@ -222,7 +222,7 @@ export const GROUPS: Group[] = [
   {
     key: 'operations',
     label: 'OPERATIONS',
-    color: '#38BDF8',
+    color: '#129AF1',
     items: byHref(
       navItems,
       '/shipments',
@@ -270,7 +270,7 @@ export const GROUPS: Group[] = [
   {
     key: 'data',
     label: 'MY ORGANIZATION DATA',
-    color: '#6366F1',
+    color: '#4754E8',
     items: [
       ...byHref(navItems, '/organisation', '/external-organizations', '/contracts', '/external-organization-data'),
       ...byHref(adminItems, '/admin/goods&services', '/admin/locations', '/admin/master-data'),
@@ -279,7 +279,7 @@ export const GROUPS: Group[] = [
   {
     key: 'users',
     label: 'ORGANIZATIONS & USERS',
-    color: '#A855F7',
+    color: '#8844F5',
     items: byHref(platformItems, '/platform/organizations', '/admin/access', '/lm-ld', '/admin/sessions'),
   },
   {
@@ -333,16 +333,16 @@ export { ROLE_LABELS as ROLE_LABEL } from '@/shared/lib/roleLabel'
 
 export const ROLE_COLOR: Record<Role, string> = {
   logistics_director: '#EAB308',
-  super_admin: '#A855F7',
-  portal_admin: '#38BDF8',
+  super_admin: '#8844F5',
+  portal_admin: '#129AF1',
   logistics_manager: '#22C55E',
   stakeholder_admin: '#F97316',
   stakeholder_user: '#FBBF24',
 }
 
 export const modules = [
-  { code: 'FOU', label: 'Foreign Outbound', color: '#38BDF8' },
-  { code: 'FIN', label: 'Foreign Inbound', color: '#A855F7' },
+  { code: 'FOU', label: 'Foreign Outbound', color: '#129AF1' },
+  { code: 'FIN', label: 'Foreign Inbound', color: '#8844F5' },
   { code: 'LOU', label: 'Local Outbound', color: '#22C55E' },
   { code: 'LIN', label: 'Local Inbound', color: '#F97316' },
 ]
