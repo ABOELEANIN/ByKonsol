@@ -38,6 +38,9 @@ const SCREENS: Record<string, string[]> = {
       '/customs/origin',
       '/customs/landed-cost',
       '/customs/cost-adjustments',
+      '/customs/books',
+      '/customs/jobs',
+      '/customs/offices',
       '/customs/control-tower',
       '/customs/trace',
       '/my-map',
@@ -46,6 +49,8 @@ const SCREENS: Record<string, string[]> = {
       '/admin/goods&services',
       '/organisation',
       '/reports/overview',
+      '/reports/lines',
+      '/reports/list',
       '/documentation',
       '/whatsapp',
       '/wecom',
@@ -6300,6 +6305,79 @@ test.describe('customs with a second person', () => {
     await main.getByLabel('FISCAL YEAR').selectOption({ label: no })
     await expect(shared.locator('tr', { hasText: `${no}A / 1` })).toContainText(/150.*130.*20/)
     await expect(shared.locator('tr', { hasText: `${no}B / 1` })).toContainText(/50.*50.*0/)
+
+    // the report of this year is made in the background: it is seen, stopped, begun again and finished
+    asPerson(
+      `select public.fn_fyr_report_ask(jsonb_build_object('year', id, 'background', true)) from cst.fiscal_year where code = '${no}'`,
+    )
+    await page.goto('/customs/jobs')
+    const job = main.locator('tr', { hasText: no })
+    await expect(job).toContainText('Waits for its turn')
+    await job.getByRole('button', { name: 'STOP' }).click()
+    await expect(job).toContainText('Stopped')
+    await job.getByRole('button', { name: 'DO IT AGAIN' }).click()
+    await expect(job).toContainText('Waits for its turn')
+    for (let step = 0; step < 3; step++) screenSql('select cst.fn_year_work()') // begun, read, written
+    await expect(job).toContainText('Done') // the page looks again by itself
+    await job.getByRole('link', { name: no }).click()
+    await main.getByRole('button', { name: 'YEARLY REPORT', exact: true }).click()
+    await main.getByLabel('FISCAL YEAR').selectOption({ label: no })
+    await expect(main.getByRole('button', { name: /^v1 · / })).toBeVisible()
+  })
+
+  test('a published list of customs offices is brought in, and is decided by another person', async ({ page }) => {
+    const main = page.getByRole('main')
+    const form = page.getByRole('dialog')
+    addPerson('office_lister', 'portal_admin', 'platform')
+    await signIn(page, 'office_lister')
+    await page.goto('/customs/offices')
+    await main.getByRole('button', { name: '+ BRING A LIST IN' }).click()
+    await form.getByLabel(/^PUBLISHED BY/).fill('Test authority')
+    await form.getByLabel(/^TITLE OF THE LIST/).fill('Invented list')
+    await form.getByLabel(/^PUBLISHED ON/).fill('2026-01-15')
+    await form.getByLabel(/^NUMBER OF THE LETTER/).fill('T-1')
+    await expect(form.getByText('Choose the filled form')).toBeVisible()
+    await form.getByLabel('Filled form').setInputFiles({
+      ...{ name: 'offices.csv', mimeType: 'text/csv' },
+      buffer: Buffer.from('UN/LOCODE,NAME,IMPORTS FILED,DISCHARGE\nXXQQQ,Nowhere,yes,\nEGSOK,Sokhna,yes,no\n'),
+    })
+    await expect(form.getByText('Rows in the file:')).toBeVisible()
+    await form.getByRole('button', { name: 'SAVE' }).click()
+    await expect(form).toHaveCount(0)
+    const list = main.locator('tr', { hasText: 'Invented list' })
+    await expect(list).toContainText('Waits for approval')
+    await expect(list).toContainText('Another person has to approve this')
+    await list.getByRole('button', { name: 'ROWS' }).click()
+    await expect(main.locator('tr', { hasText: 'XXQQQ' })).toContainText('The place is not known')
+    screenSql(`select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false)
+      from public.users where username = 'platform';
+      select public.fn_office_list_step(jsonb_build_object('id', id, 'action', 'REFUSE', 'note', 'an invented list')) from md.office_list where title = 'Invented list'`)
+    await page.reload()
+    await expect(list).toContainText('Refused')
+    await main.getByRole('button', { name: 'WHAT NOBODY HAS SAID YET' }).click()
+    await expect(main.getByText('IMPORTS FILED').first()).toBeVisible()
+  })
+
+  test('order lines on their way are found by their filters, and every report is in one list', async ({ page }) => {
+    const main = page.getByRole('main')
+    await signIn(page, 'manager')
+    await page.goto('/reports/lines')
+    const rows = main.locator('tbody tr')
+    await expect(rows.first()).toBeVisible()
+    const order = ((await rows.first().locator('td').first().innerText()).split(' / ')[0] ?? '').trim()
+    await main.getByLabel(/^ORDER OR GOODS/).fill(order)
+    await expect(rows.first()).toContainText(order)
+    await main.getByLabel(/^SHIPMENT$/).fill('no such shipment')
+    await expect(main.getByText('No line fits these filters.')).toBeVisible()
+    await main.getByLabel(/^SHIPMENT$/).fill('')
+    await expect(rows.first()).toContainText(order)
+    await rows.first().getByRole('link').first().click()
+    await expect(page).toHaveURL(/\/shipments\//)
+
+    await page.goto('/reports/list')
+    await expect(main.locator('tbody tr')).toHaveCount(35)
+    await main.locator('tbody').getByRole('link', { name: 'Duty paid' }).click()
+    await expect(page).toHaveURL(/\/customs\/claims/)
   })
 
   test('a landed cost adjustment: the cost before and after, a second person, Finance and the entry in the books', async ({

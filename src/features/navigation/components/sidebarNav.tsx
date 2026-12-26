@@ -139,6 +139,24 @@ export const navItems: NavItem[] = [
     roles: ['super_admin', 'portal_admin', 'logistics_manager'],
   },
   {
+    href: '/customs/offices',
+    label: 'CUSTOMS OFFICES',
+    icon: '⚑',
+    roles: ['super_admin', 'portal_admin', 'logistics_manager'],
+  },
+  {
+    href: '/customs/jobs',
+    label: 'BACKGROUND WORK',
+    icon: '↻',
+    roles: ['super_admin', 'portal_admin', 'logistics_manager'],
+  },
+  {
+    href: '/customs/books',
+    label: 'CHECK AGAINST THE BOOKS',
+    icon: '⚖',
+    roles: ['super_admin', 'portal_admin', 'logistics_manager'],
+  },
+  {
     href: '/customs/control-tower',
     label: 'CONTROL TOWER',
     icon: '⚖',
@@ -171,9 +189,11 @@ export const navItems: NavItem[] = [
 ]
 
 const reportItems: NavItem[] = [
+  { href: '/reports/list', label: 'ALL REPORTS', icon: '☰', roles: MANAGERS },
   { href: '/reports/overview', label: 'OVERVIEW', icon: '◈', roles: MANAGERS },
   { href: '/reports/shipments', label: 'SHIPMENT REGISTER', icon: '◧', roles: MANAGERS },
   { href: '/reports/steps', label: 'STEP PERFORMANCE', icon: '⏱', roles: MANAGERS },
+  { href: '/reports/lines', label: 'ORDER LINES', icon: '▤', roles: MANAGERS },
   { href: '/reports/overdue', label: 'OVERDUE NOW', icon: '⚠', roles: MANAGERS },
   { href: '/reports/forwarders', label: 'FORWARDERS & RATES', icon: '⚓', roles: MANAGERS },
   { href: '/reports/tools', label: 'TOOL RESULTS', icon: '◎', roles: MANAGERS },
@@ -237,7 +257,7 @@ export const GROUPS: Group[] = [
     key: 'control',
     label: 'CUSTOMS CONTROL',
     color: '#06B6D4',
-    items: byHref(navItems, '/customs/control-tower', '/customs/trace'),
+    items: byHref(navItems, '/customs/control-tower', '/customs/trace', '/customs/offices', '/customs/jobs'),
   },
   {
     key: 'customs',
@@ -264,9 +284,16 @@ export const GROUPS: Group[] = [
     key: 'landed',
     label: 'LANDED COST MANAGEMENT',
     color: '#10B981',
-    items: byHref(navItems, '/customs/landed-cost', '/customs/cost-adjustments'),
+    items: byHref(navItems, '/customs/landed-cost', '/customs/cost-adjustments', '/customs/books'),
   },
-  { key: 'reports', label: 'REPORTS', color: '#22C55E', items: reportItems },
+  { key: 'reports', label: 'REPORTS', color: '#22C55E', items: byHref(reportItems, '/reports/list', '/reports/lines') },
+  {
+    key: 'shipment-reports',
+    label: 'SHIPMENT REPORTS',
+    color: '#22C55E',
+    parent: 'reports',
+    items: reportItems.filter(i => !['/reports/list', '/reports/lines'].includes(i.href)),
+  },
   {
     key: 'data',
     label: 'MY ORGANIZATION DATA',

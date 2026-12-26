@@ -35,7 +35,11 @@
       "HTTP {a}",
       "TRIP {a}",
       "{a} where hsc.row_key = $6 or hsc.hsc_code = $6",
-      "{a} where md.hsc_search(hsc) ilike '%'||$10||'%'"
+      "{a} where md.hsc_search(hsc) ilike '%'||$10||'%'",
+      "PAYMENT {a}",
+      "CORRECTION {a}",
+      "office list {a}",
+      "reg check {a}"
     ]
   },
   "written for the AI: its instructions and what it reads": {
@@ -241,5 +245,8 @@
       "DEMO RESET",
       "TESTS CHANGED"
     ]
+  },
+  "codes of BACKGROUND WORK, readings of legal sources and rules of Finance; the screen says them in words": {
+    "texts": ["SAME DAY", "MONTH END", "WRITE", "CHANGE AHEAD"]
   }
 }

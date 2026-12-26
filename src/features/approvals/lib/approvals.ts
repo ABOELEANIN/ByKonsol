@@ -2,7 +2,7 @@
 export type Kind =
   | ('CLAIM' | 'SETTLEMENT' | 'CHARGE_RULE' | 'OBLIGATION' | 'DIFFERENCE' | 'REGIME' | 'COST' | 'BILL' | 'ORDER')
   | ('NORM' | 'YEAR' | 'SHARE' | 'LICENCE' | 'NEED' | 'CONTENT' | 'CERTIFICATE' | 'PROOF' | 'EXCEPTION' | 'FX_RATE')
-  | 'GUARANTEE'
+  | ('GUARANTEE' | 'FX_RULE' | 'FX_ENTRY')
 export type Waiting = {
   kind: Kind
   item: string
@@ -72,6 +72,8 @@ export const KIND: Record<Kind, string> = {
   PROOF: 'Proof of origin',
   EXCEPTION: 'Exception for an unconfirmed rule',
   FX_RATE: 'Exchange rate',
+  FX_RULE: 'Rule for exchange differences',
+  FX_ENTRY: 'Exchange difference in the books',
   GUARANTEE: 'Change of a guarantee',
 }
 export const WHY: Record<NonNullable<Waiting['why']>, string> = {

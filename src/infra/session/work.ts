@@ -20,6 +20,8 @@ const PAGES: Record<string, Area> = {
   '/customs/origin': 'ORIGIN',
   '/customs/landed-cost': 'COST',
   '/customs/cost-adjustments': 'COST',
+  '/customs/books': 'COST',
+  '/customs/jobs': 'YEAR',
   '/customs/control-tower': 'OVERVIEW',
   '/customs/trace': 'OVERVIEW',
 }

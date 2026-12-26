@@ -279,7 +279,7 @@
           "id": "F-4.4",
           "requirement": "Every rule has a source that a person confirmed",
           "status": "partial",
-          "evidence": "17 of the 29 sources are confirmed",
+          "evidence": "17 of the 30 sources are confirmed",
           "acceptance": [],
           "outstanding": "Twelve sources wait for a person or for an official paper"
         },
@@ -2907,7 +2907,7 @@
     {
       "gate": "Unverified mandatory legal rules used in official processing",
       "state": "open",
-      "evidence": "12 of 29 sources are not confirmed by a person, and none is signed by a professional. Without an approved exception nothing on them goes to an authority"
+      "evidence": "13 of 30 sources are not confirmed by a person, and none is signed by a professional. Without an approved exception nothing on them goes to an authority"
     },
     {
       "gate": "Missing required operational or accounting approval",

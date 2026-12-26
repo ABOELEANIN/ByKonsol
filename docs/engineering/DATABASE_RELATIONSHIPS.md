@@ -1,6 +1,6 @@
 # How the tables hang together
 
-Made from the foreign keys of the database after migration `20261226202000_country_uk_removed` by `npm run db:docs`. Do not edit by hand. Links to the organization and to people
+Made from the foreign keys of the database after migration `20261226230000_legal_sources_read_again` by `npm run db:docs`. Do not edit by hand. Links to the organization and to people
 are left out: every table has them.
 
 ## Approved orders and shipments
@@ -254,6 +254,8 @@ erDiagram
   cst_exposure ||--o{ cst_settlement_exposure : "exposure_id"
   cst_settlement ||--o{ cst_settlement_exposure : "settlement_id"
   cst_settlement ||--o{ cst_settlement_payment : "settlement_id"
+  cst_fiscal_year ||--o{ cst_year_job : "year_id"
+  cst_yearly_report ||--o{ cst_year_job : "report_id"
   cst_declaration_line ||--o{ cst_yearly_line : "line_id"
   cst_yearly_report ||--o{ cst_yearly_line : "report_id"
   cst_norm ||--o{ cst_yearly_order : "norm_id"
@@ -277,6 +279,9 @@ erDiagram
   cst_cost_adjustment ||--o{ cst_cost_job : "adjustment_id"
   cst_settlement ||--o{ cst_cost_job : "settlement_id"
   cst_cost_adjustment ||--o{ cst_finance_notice : "adjustment_id"
+  cst_fx_entry ||--o{ cst_fx_entry : "reverses_id"
+  cst_fx_rule ||--o{ cst_fx_entry : "rule_id"
+  cst_settlement ||--o{ cst_fx_entry : "settlement_id"
 ```
 
 ## Origin and qualified zones
@@ -301,6 +306,7 @@ erDiagram
 ```mermaid
 erDiagram
   cst_reg_source ||--o{ cst_evidence_gap : "source_id"
+  cst_reg_source ||--o{ cst_reg_check : "source_id"
   md_cnt ||--o{ cst_reg_source : "jurisdiction"
   cst_reg_source ||--o{ cst_reg_source_version : "source_id"
   cst_rule_exception ||--o{ cst_rule_exception_event : "exception_id"
@@ -314,4 +320,4 @@ erDiagram
 - A paper names its record by kind and id (`cst.claim_file`, `cst.paper`); the function that lists it checks that the record is there.
 - An exception names its records the same way (`cst.rule_exception_item`).
 
-Tables without a link to another one here, because they are settings, lists or messages: `ops.order_control`, `ops.approval_setting`, `ops.approval_notice`, `ops.approval_pass`, `cst.declaration_source_event`, `cst.compliance_setting`, `cst.paper`, `cst.last_day_notice`, `cst.obligation_treatment`.
+Tables without a link to another one here, because they are settings, lists or messages: `ops.order_control`, `ops.approval_setting`, `ops.approval_notice`, `ops.approval_pass`, `cst.declaration_source_event`, `cst.compliance_setting`, `cst.paper`, `cst.last_day_notice`, `cst.obligation_treatment`, `cst.year_job_row`.

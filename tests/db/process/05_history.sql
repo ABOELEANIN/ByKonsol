@@ -25,6 +25,7 @@ insert into t.not_logged values
   ('public.order_edit_locks', 'who has an order open now; the change itself is in the history of the order'),
   ('public.map_%', 'sample shipments that move every two minutes'), ('public.name_translations', 'translations made by a job'),
   ('public.site_content%', 'own history: public.site_content_history'), ('public.ui_%', 'column widths and order per person'),
+  ('cst.year_job_row', 'the rows of a report in work, gone when it is made; the report itself is in the history'),
   ('cst.reg_source_version', 'a history itself: what a legal source said before each change'),
   ('public.workflow_%', 'own history: public.workflow_changes and public.workflow_events');
 select t.ok('history', 'in the change history, or a reason why not: ' || x.name, false, 'attach audit.fn_attach() or add it to 05_history.sql')

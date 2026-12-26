@@ -196,7 +196,9 @@ Empty: nobody.
 | cst.fiscal_event                             | SL      |      |        |        |
 | cst.fiscal_period                            | SL      |      |        |        |
 | cst.fiscal_year                              | SL      |      |        |        |
+| cst.fx_entry                                 | SL      |      |        |        |
 | cst.fx_rate                                  | SL      |      |        |        |
+| cst.fx_rule                                  | SL      |      |        |        |
 | cst.guarantee                                | SL      |      |        |        |
 | cst.guarantee_move                           | SL      |      |        |        |
 | cst.guarantee_request                        | SL      |      |        |        |
@@ -242,6 +244,7 @@ Empty: nobody.
 | cst.qiz_rule                                 | SLX     |      |        |        |
 | cst.quality_rejection                        | SL      |      |        |        |
 | cst.refused_goods_rule                       | SLDIXOU |      |        |        |
+| cst.reg_check                                | SLX     |      |        |        |
 | cst.reg_source                               | SLX     |      |        |        |
 | cst.reg_source_version                       | SLX     |      |        |        |
 | cst.regime_move                              | SL      |      |        |        |
@@ -260,6 +263,7 @@ Empty: nobody.
 | cst.support_programme                        | SLX     |      |        |        |
 | cst.support_rate                             | SLX     |      |        |        |
 | cst.valuation_rule                           | SLX     |      |        |        |
+| cst.year_job                                 | SL      |      |        |        |
 | cst.yearly_line                              | SL      |      |        |        |
 | cst.yearly_order                             | SL      |      |        |        |
 | cst.yearly_report                            | SL      |      |        |        |

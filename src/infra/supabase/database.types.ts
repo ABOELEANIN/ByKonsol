@@ -3562,6 +3562,10 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_books_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
       fn_books_import: {
         Args: {
           p: JsonInput | null
@@ -4655,6 +4659,18 @@ export type Database = {
         }
         Returns: string
       }
+      fn_fx_book: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_fx_entry_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
       fn_fx_rate_save: {
         Args: {
           p: JsonInput | null
@@ -4668,6 +4684,18 @@ export type Database = {
           p_note?: string | null
         }
         Returns: number
+      }
+      fn_fx_rule_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_fx_rule_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
       }
       fn_fx_schedule_get: {
         Args: Record<PropertyKey, never>
@@ -4708,6 +4736,12 @@ export type Database = {
       fn_fyr_report: {
         Args: {
           p_id: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_fyr_report_ask: {
+        Args: {
+          p: JsonInput | null
         }
         Returns: JsonResult
       }
@@ -5383,6 +5417,16 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_job_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_jobs_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
       fn_last_day_setting_save: {
         Args: {
           p_days: number[] | null
@@ -5665,6 +5709,12 @@ export type Database = {
         }
         Returns: number
       }
+      fn_lines_report: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
       fn_lmld_overview: {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
@@ -5854,6 +5904,24 @@ export type Database = {
           p: JsonInput | null
         }
         Returns: number
+      }
+      fn_office_list_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_office_list_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_office_lists: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: JsonResult
       }
       fn_order_check: {
         Args: {
@@ -6623,6 +6691,12 @@ export type Database = {
           p_code_hash: string | null
         }
         Returns: JsonResult
+      }
+      fn_reg_check_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
       }
       fn_reg_source_save: {
         Args: {

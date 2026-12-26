@@ -40,7 +40,9 @@ export function RateDifferences({ a }: { a: Adjustment }) {
   if (!a.fx_differences.length) return null
   return (
     <Part title="EXCHANGE DIFFERENCES">
-      <Hint>They come from the exchange rate, not from customs. The app shows them and does not book them.</Hint>
+      <Hint>
+        They come from the exchange rate, not from customs. They are booked on the page CHECK AGAINST THE BOOKS.
+      </Hint>
       <Table heads={['DAY', 'CAUSE', 'REFERENCE', a.source_currency, 'RATE IN THE BOOKS', 'RATE THEN', a.currency]}>
         {a.fx_differences.map(d => (
           <tr key={`${d.kind} ${d.reference}`}>

@@ -1,5 +1,7 @@
 -- One factory and one year of customs work: 500 imports of an economic zone, 500 orders and 500 exports, all through the functions of the app.
 -- Uses the helpers and the product of the process tests (58_yearly_ways.sql). The yearly report is timed at the end.
+-- the invented orders of the load were never approved: the rule for approved orders begins tomorrow in this database only
+update ops.order_control set from_day = current_date + 1 where tenant_id = t.id('NILE');
 set client_min_messages = warning;
 set role authenticated;
 select t.as_person('manager');

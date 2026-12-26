@@ -438,7 +438,9 @@ read | cst.finance_notice | SL
 read | cst.fiscal_event | SL
 read | cst.fiscal_period | SL
 read | cst.fiscal_year | SL
+read | cst.fx_entry | SL
 read | cst.fx_rate | SL
+read | cst.fx_rule | SL
 read | cst.guarantee | SL
 read | cst.guarantee_move | SL
 read | cst.guarantee_request | SL
@@ -484,6 +486,7 @@ read | cst.qiz_period | SL
 read | cst.qiz_rule | SLX
 read | cst.quality_rejection | SL
 read | cst.refused_goods_rule | SLDIXOU
+read | cst.reg_check | SLX
 read | cst.reg_source | SLX
 read | cst.reg_source_version | SLX
 read | cst.regime_move | SL
@@ -502,6 +505,7 @@ read | cst.settlement_payment | SL
 read | cst.support_programme | SLX
 read | cst.support_rate | SLX
 read | cst.valuation_rule | SLX
+read | cst.year_job | SL
 read | cst.yearly_line | SL
 read | cst.yearly_order | SL
 read | cst.yearly_report | SL

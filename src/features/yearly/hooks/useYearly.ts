@@ -9,6 +9,9 @@ import * as data from '../data/yearly'
 import type { SharedOrder, shareToSave } from '../lib/shares'
 import type { Home } from '../lib/yearly'
 
+/** The answer for a year with many production orders */
+const LATER = 'The report is made in the background. You get a message when it is ready.'
+
 export type Tab = 'YEARS' | 'SO_FAR' | 'SHARES' | 'REPORT'
 
 /** The page YEARLY RECONCILIATION: what is read, and every change that can be made */
@@ -31,11 +34,11 @@ export function useYearly(flash: (msg: string, ok?: boolean) => void) {
   useEffect(() => void load(), [load])
 
   /** Runs one change and tells how it ended; true when it is stored */
-  async function run(call: () => PromiseLike<{ error: unknown }>, done = 'Saved') {
+  async function run(call: () => PromiseLike<{ error: unknown; data?: unknown }>, done = 'Saved') {
     setBusy(true)
-    const { error } = await call()
+    const { error, data: answer } = await call()
     setBusy(false)
-    flash(error ? errMsg(error) : done, !error)
+    flash(error ? errMsg(error) : recordOf<{ job?: string }>(answer)?.job ? LATER : done, !error)
     if (!error) await load()
     return !error
   }

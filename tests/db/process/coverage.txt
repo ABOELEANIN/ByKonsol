@@ -49,3 +49,6 @@ sources of declared goods | 95 | ^(public\.fn_(declaration_(choices|correction|d
 holds and incidents | 95 | ^(public\.fn_movement_\w+|ops\.(fn_(lines_free|why_said|departed|hold_left|shipment_go|shipment_left)|trg_departed))$
 compliance tests | 95 | ^(public|ops)\.fn_compliance_\w+$
 machinery, tools and samples on orders | 95 | ^(public\.fn_order_(class(es|_save|_step)|line_use)|ops\.fn_class_(rule|block)|cst\.fn_(class_regime|line_machines|machine_(missing|export|module_on))|goods_services\.(is_asset(_kind)?|guard_(not_an_asset|asset_class)))$
+exchange differences in the books | 95 | ^public\.fn_(fx_(rule_save|rule_step|book|entry_step)|books_home)$
+yearly report in the background | 95 | ^(public\.fn_(fyr_report_ask|job_step|jobs_home)|cst\.fn_year_(write|size|work))$
+order lines, customs offices and readings of sources | 95 | ^(public\.fn_(lines_report|office_list(s|_save|_step)|reg_check_save)|md\.fn_office_rows)$

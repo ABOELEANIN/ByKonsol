@@ -1,6 +1,6 @@
 # Tables of customs, orders and work roles
 
-145 tables, made from the database after migration `20261226202000_country_uk_removed` by `npm run db:docs`. Do not edit by hand. Every column with its type: run
+150 tables, made from the database after migration `20261226230000_legal_sources_read_again` by `npm run db:docs`. Do not edit by hand. Every column with its type: run
 [`scripts/db-dictionary.sql`](../../scripts/db-dictionary.sql). Lots, recipes and landed cost runs are in `goods_services`, lists in `md`.
 
 ```mermaid
@@ -184,6 +184,8 @@ flowchart LR
 | `cst.yearly_order`        | 19      | What each production order gave to a line of a yearly report, with the accepted figures of its own day. Too much of one order and too little of another stay beside each other.                                                                                                                    |
 | `cst.yearly_report`       | 11      | The yearly reconciliation of material as it was on the day it was prepared. A correction is a new version; the old one stays.                                                                                                                                                                      |
 | `cst.yearly_step`         | 11      | The reviews of a yearly report, its approval, and what customs and Finance did with it. Each is its own status: an approval inside the organization says nothing about customs.                                                                                                                    |
+| `cst.year_job`            | 19      | A yearly report that is made in the background: how far it is, how often it was tried, why it failed, and the report it became.                                                                                                                                                                    |
+| `cst.year_job_row`        | 37      | Working copy: the rows a background job has read for a yearly report. They are removed when the report is written or the job ends.                                                                                                                                                                 |
 
 ## Landed cost and the books
 
@@ -197,7 +199,9 @@ flowchart LR
 | `cst.cost_adjustment_part`  | 8       | Each amount of an adjustment with the treatment that Finance had set on that day. A part without a treatment stops the approval.                                                                                             |
 | `cst.cost_job`              | 8       | For each settlement whose assessment was accepted: whether the change of the landed cost was prepared, and if not, why. One row for each settlement, so nothing is prepared twice.                                           |
 | `cst.finance_notice`        | 8       | Every message about a landed cost adjustment that Finance got: the first, the reminders and the one to the managers when nobody answered. A message that could not be sent keeps its reason and is tried again the next day. |
+| `cst.fx_entry`              | 27      | The entry for one exchange difference of a settlement, with the amount and the rates as they were when it was prepared. Above 0 it is a loss, below 0 a gain.                                                                |
 | `cst.fx_rate`               | 13      | One unit of the first currency in units of the second, on a day, with its source. Another person approves it before settlements in other currencies are written in the books with it.                                        |
+| `cst.fx_rule`               | 15      | How Finance books an exchange difference: the accounts of loss and gain, the account on the other side, the day in the books and the smallest amount that is booked. Another person approves it.                             |
 
 ## Origin and qualified zones
 
@@ -216,6 +220,7 @@ flowchart LR
 | Table                      | Columns | Holds                                                                                                                                                                                           |
 | -------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `cst.evidence_gap`         | 14      | Official evidence that is still missing, apart from what the program can do: what, from which authority, asked and received when, with which paper.                                             |
+| `cst.reg_check`            | 9       | Each time a legal source was read again: the day, the page, and whether it still says the same. It confirms nothing.                                                                            |
 | `cst.reg_source`           | 33      | Where each customs rule comes from: law, article, what it says, and whether a person has checked it. The same for every organization.                                                           |
 | `cst.reg_source_version`   | 6       | What a legal source said before each change: only the fields that changed, with the reason. Written by a trigger, never changed.                                                                |
 | `cst.rule_exception`       | 11      | Allows named records to go to an authority although no official source confirms the rule behind them. Another person approves it on evidence, it ends on a day, and the rule stays unconfirmed. |

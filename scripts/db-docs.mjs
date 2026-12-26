@@ -27,13 +27,13 @@ const SUBJECTS = {
   'Obligations and changes of regime':
     'cst.last_day_notice cst.machine_extension cst.machine_move cst.machine_payment cst.machine_rule cst.machine_stay cst.obligation_move cst.obligation_treatment cst.regime_move',
   'Years, differences and settlements':
-    'cst.charge_rule cst.exposure cst.exposure_answer cst.exposure_event cst.fiscal_event cst.fiscal_period cst.fiscal_year cst.netting_rule cst.order_share cst.order_share_line cst.settlement cst.settlement_amount cst.settlement_event cst.settlement_exposure cst.settlement_payment cst.yearly_line cst.yearly_order cst.yearly_report cst.yearly_step',
+    'cst.charge_rule cst.exposure cst.exposure_answer cst.exposure_event cst.fiscal_event cst.fiscal_period cst.fiscal_year cst.netting_rule cst.order_share cst.order_share_line cst.settlement cst.settlement_amount cst.settlement_event cst.settlement_exposure cst.settlement_payment cst.yearly_line cst.yearly_order cst.yearly_report cst.yearly_step cst.year_job cst.year_job_row',
   'Landed cost and the books':
-    'cst.books_entry cst.books_file cst.cost_adjustment cst.cost_adjustment_event cst.cost_adjustment_lot cst.cost_adjustment_part cst.cost_job cst.finance_notice cst.fx_rate',
+    'cst.books_entry cst.books_file cst.cost_adjustment cst.cost_adjustment_event cst.cost_adjustment_lot cst.cost_adjustment_part cst.cost_job cst.finance_notice cst.fx_entry cst.fx_rate cst.fx_rule',
   'Origin and qualified zones':
     'cst.origin_proof cst.origin_proof_line cst.qiz_check cst.qiz_entry cst.qiz_facility cst.qiz_period cst.qiz_rule',
   'Sources of law and exceptions':
-    'cst.evidence_gap cst.reg_source cst.reg_source_version cst.rule_exception cst.rule_exception_event cst.rule_exception_item',
+    'cst.evidence_gap cst.reg_check cst.reg_source cst.reg_source_version cst.rule_exception cst.rule_exception_event cst.rule_exception_item',
 }
 const OWN = "('core', 'goods_services', 'ops', 'cst', 'md', 'intel', 'public', 'audit')"
 /** Every table has these links; a diagram with them shows nothing else */

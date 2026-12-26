@@ -19,6 +19,8 @@ export const saveTwoPeople = (db: Db, on: boolean) => db.rpc('fn_rcv_setting_sav
 export const saveNoticeDays = (db: Db, days: number[]) => db.rpc('fn_last_day_setting_save', { p_days: days })
 export const saveProgramme = (db: Db, p: Json) => db.rpc('fn_programme_save', { p })
 export const saveGap = (db: Db, p: Json) => db.rpc('fn_evidence_gap_save', { p })
+/** public.fn_reg_check_save: a source was opened again, and what it says now (table cst.reg_check) */
+export const saveReading = (db: Db, p: Json) => db.rpc('fn_reg_check_save', { p })
 export const saveSource = (db: Db, p: Json) => db.rpc('fn_reg_source_save', { p })
 
 /** public.fn_edf_forecast: the exports with the money that came in, and what the programmes of the list could bring */

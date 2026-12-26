@@ -1185,3 +1185,75 @@ Record where a machine is | again | again: the same move of a machine twice
 Record where a machine is | breaks off halfway | halfway: record where a machine is: nothing of it stays
 Record where a machine is | works afterwards | afterwards: record where a machine is
 Record where a machine is | history | who did it: record where a machine is
+Write a rule for exchange differences down | works | exchange: a rule that nobody approved is not used
+Write a rule for exchange differences down | wrong input | wrong input: a rule without accounts
+Write a rule for exchange differences down | no right | no right: a purchaser writes a rule for exchange differences
+Write a rule for exchange differences down | two at once | two at once: one rule for exchange differences from one day
+Write a rule for exchange differences down | again | again: two rules from one day
+Write a rule for exchange differences down | breaks off halfway | halfway: write a rule for exchange differences down: nothing of it stays
+Write a rule for exchange differences down | works afterwards | afterwards: write a rule for exchange differences down
+Write a rule for exchange differences down | history | who did it: write a rule for exchange differences down
+Decide on a rule for exchange differences | works | exchange: dearer in pounds is a loss: debit 6900, credit 2100, on the last day of the month
+Decide on a rule for exchange differences | wrong input | wrong input: a rule for exchange differences refused without a reason
+Decide on a rule for exchange differences | no right | no right: a purchaser approves a rule for exchange differences
+Decide on a rule for exchange differences | two at once | two at once: a rule for exchange differences is decided once
+Decide on a rule for exchange differences | again | again: decide on a rule for exchange differences twice
+Decide on a rule for exchange differences | breaks off halfway | halfway: decide on a rule for exchange differences: nothing of it stays
+Decide on a rule for exchange differences | works afterwards | afterwards: decide on a rule for exchange differences
+Decide on a rule for exchange differences | history | who did it: decide on a rule for exchange differences
+Prepare the entry of an exchange difference | works | exchange: it waits on the page of approvals with its amount
+Prepare the entry of an exchange difference | wrong input | wrong input: an entry for a difference that is not there
+Prepare the entry of an exchange difference | no right | no right: a purchaser prepares the entry of an exchange difference
+Prepare the entry of an exchange difference | two at once | two at once: the entry of an exchange difference is prepared once
+Prepare the entry of an exchange difference | again | again: one difference has one entry
+Prepare the entry of an exchange difference | breaks off halfway | halfway: prepare the entry of an exchange difference: nothing of it stays
+Prepare the entry of an exchange difference | works afterwards | afterwards: prepare the entry of an exchange difference
+Prepare the entry of an exchange difference | history | who did it: prepare the entry of an exchange difference
+Decide on the entry of an exchange difference | works | exchange: checked against the file it counts as booked, with who prepared and who approved it
+Decide on the entry of an exchange difference | wrong input | wrong input: an entry withdrawn without a reason
+Decide on the entry of an exchange difference | no right | no right: a purchaser approves the entry of an exchange difference
+Decide on the entry of an exchange difference | two at once | two at once: the entry of an exchange difference is decided once
+Decide on the entry of an exchange difference | again | again: approve the entry of an exchange difference twice
+Decide on the entry of an exchange difference | breaks off halfway | halfway: decide on the entry of an exchange difference: nothing of it stays
+Decide on the entry of an exchange difference | works afterwards | afterwards: decide on the entry of an exchange difference
+Decide on the entry of an exchange difference | history | who did it: decide on the entry of an exchange difference
+Ask for the yearly report in the background | works | background: line by line and order by order the same report as the one made at once
+Ask for the yearly report in the background | wrong input | wrong input: a yearly report in the background of a year that has not ended
+Ask for the yearly report in the background | no right | no right: a purchaser asks for the yearly report in the background
+Ask for the yearly report in the background | two at once | two at once: one yearly report is made in the background
+Ask for the yearly report in the background | again | again: the same report in the background twice
+Ask for the yearly report in the background | breaks off halfway | halfway: ask for the yearly report in the background: nothing of it stays
+Ask for the yearly report in the background | works afterwards | afterwards: ask for the yearly report in the background
+Ask for the yearly report in the background | history | who did it: ask for the yearly report in the background
+Stop or do again what runs in the background | works | background: what was stopped is not worked on
+Stop or do again what runs in the background | wrong input | wrong input: work in the background stopped that is over
+Stop or do again what runs in the background | no right | no right: a purchaser stops what runs in the background
+Stop or do again what runs in the background | two at once | two at once: work in the background is stopped once
+Stop or do again what runs in the background | again | again: done again twice
+Stop or do again what runs in the background | breaks off halfway | halfway: stop or do again what runs in the background: nothing of it stays
+Stop or do again what runs in the background | works afterwards | afterwards: stop or do again what runs in the background
+Stop or do again what runs in the background | history | who did it: stop or do again what runs in the background
+Bring in a list of customs offices | works | offices: every row says what it would do
+Bring in a list of customs offices | wrong input | wrong input: a list of customs offices without its source
+Bring in a list of customs offices | no right | no right: a purchaser brings in a list of customs offices
+Bring in a list of customs offices | two at once | two at once: one list of customs offices waits for a country
+Bring in a list of customs offices | again | again: a second list of the same country beside it
+Bring in a list of customs offices | breaks off halfway | halfway: bring in a list of customs offices: nothing of it stays
+Bring in a list of customs offices | works afterwards | afterwards: bring in a list of customs offices
+Bring in a list of customs offices | history | who did it: bring in a list of customs offices
+Decide on a list of customs offices | works | offices: the office may do what the list says, and nothing more
+Decide on a list of customs offices | wrong input | wrong input: a list of customs offices refused without a reason
+Decide on a list of customs offices | no right | no right: a manager approves a list of customs offices
+Decide on a list of customs offices | two at once | two at once: a list of customs offices is decided once
+Decide on a list of customs offices | again | again: a list of customs offices approved twice
+Decide on a list of customs offices | breaks off halfway | halfway: decide on a list of customs offices: nothing of it stays
+Decide on a list of customs offices | works afterwards | afterwards: decide on a list of customs offices
+Decide on a list of customs offices | history | who did it: decide on a list of customs offices
+Write down that a legal source was read again | works | sources: the register shows it, and that a person read it
+Write down that a legal source was read again | wrong input | wrong input: a reading of a legal source without what it says
+Write down that a legal source was read again | no right | no right: a manager writes a reading of a legal source down
+Write down that a legal source was read again | two at once | two at once: the same reading of a legal source is written down once
+Write down that a legal source was read again | again | again: the same reading of a legal source twice
+Write down that a legal source was read again | breaks off halfway | halfway: write down that a legal source was read again: nothing of it stays
+Write down that a legal source was read again | works afterwards | afterwards: write down that a legal source was read again
+Write down that a legal source was read again | history | who did it: write down that a legal source was read again

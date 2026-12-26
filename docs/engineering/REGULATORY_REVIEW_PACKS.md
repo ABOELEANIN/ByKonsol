@@ -1,8 +1,36 @@
-# Review packs for the 29 legal sources
+# Review packs for the 30 legal sources
 
 For the person who checks the law: one pack for each source, in the order of the modules. Each has the text that was read, what the app makes of it, what it touches and what to answer. Release 39, texts read again on 25 and 26 December 2026.
 
 **What this is not.** An AI assistant read these texts. Nobody with a profession has signed anything here, and no authority was asked. “Confirmed by the owner” means that the owner of the app read the source and said so. A translation or a copy is not the official text. Words in quotation marks are from the page that is linked; “paraphrase” marks the rest.
+
+## Read again on 26 December 2026
+
+The app keeps each reading (`cst.reg_check`, LEGAL SOURCES, READ AGAIN). A reading is not a confirmation: that stays with the owner, and the signature with
+a professional.
+
+| Packs      | What was found                                                                                                                                                                       |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1, 6       | The same text. **A change is ahead:** the Cabinet approved a bill on 23 December 2026 that changes the law. Parliament has not passed it, and nothing changes in the app before that |
+| 3, 4, 5    | The same text of articles 36, 37 and 62. Article 62 names no period                                                                                                                  |
+| 8          | The same: ACID six months, storage one year, EGP 10,000 for a circular guarantee. The page does not say from which day                                                               |
+| 14         | The same shares. A new duty of the United States is in pack 30                                                                                                                       |
+| 18, 19     | The same: the revised rules hold with the EU since 11 March 2025, with EFTA the old ones go on                                                                                       |
+| 25, 26, 27 | The programme of 5 November 2026 has no published rate for a sector, no ceiling and no share of local content. Newspapers disagree on free zones                                     |
+| 2, 10, 13  | **Not reached:** the site of the Customs Authority did not answer                                                                                                                    |
+| All others | Not opened again; the reading of 25 and 26 December for the packs counts                                                                                                             |
+
+**Open for each area**, and what the app does until somebody answers:
+
+| Area     | Question                                                                                                                 | Until then                                                                      |
+| -------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| ICA      | Which decision names the body that accepts consumption and waste?                                                        | The letter of the authority is typed with its number; no share is proposed      |
+| IDA      | Which papers does a renewal need today?                                                                                  | The list of papers is kept by the organization                                  |
+| FNL      | Within how many days must goods refused under article 62 be reported?                                                    | The app names the open period and asks for an approved exception                |
+| TAD      | On which amount is the monthly charge counted, and does VAT follow it?                                                   | 1.5 % for each month begun, marked provisional                                  |
+| FZN, EZN | Which part of making and operating cost counts in the value of goods sold into the country? Which taxes beside the duty? | Both are typed from the paper of customs; the app proposes no share and no rate |
+| QIZ      | Is one base used for all three shares? Does the new duty of the United States reach these goods?                         | One base, the value of the product; no duty of the United States is added       |
+| COO      | Agadir, the African area, who issues certificates, the list of the Arab area                                             | A claim on them needs an approved exception                                     |
 
 ## How to sign
 
@@ -54,6 +82,7 @@ Until then the rules marked open are provisional: nothing that stands on them go
 | [27](#pack-27) | EDF | Rates by sector                                 | Rules of the Ministry of Investment and Foreign Trade                                                 | **open**                                                                                             |
 | [28](#pack-28) | IDA | Industrial licence and register                 | Law 15 of 2017, articles 1 to 4 and 34; regulation, articles 13, 21 and 38                            | **open**                                                                                             |
 | [29](#pack-29) | LCM | Cost of goods                                   | IAS 2, paragraphs 10 to 17                                                                            | confirmed by the owner, 24 December 2026                                                             |
+| [30](#pack-30) | QIZ | Additional duty of the United States            | Section 301 duties of July 2026, United States Trade Representative                                   | **open**                                                                                             |
 
 ## Pack 1
 
@@ -621,6 +650,21 @@ Until then the rules marked open are provisional: nothing that stands on them go
 - Tests: 32_landed, 39_landed_ways, 52_landed_adjustments.
 - To answer:
   - An accountant confirms the treatment of duty differences and of the monthly charge after the goods were sold
+
+| Official text compared (paper, page) | Right as it is, or change | Name and profession | Day | Paper or signature |
+| ------------------------------------ | ------------------------- | ------------------- | --- | ------------------ |
+|                                      |                           |                     |     |                    |
+
+## Pack 30
+
+**QIZ: Additional duty of the United States.** Section 301 duties of July 2026 on goods of 60 economies. State: **open**, added on 26 December 2026.
+
+- Read in: [EY, tax news](https://taxnews.ey.com/news/2026-1607-ustr-finalizes-section-301-forced-labor-tariffs-on-60-economies-additional-tariffs-of-10-percent-or-125-percent-take-effect-24-july-2026).
+- Text (paraphrase): since 24 July 2026 goods of Egypt pay 12.5 % more on entering the United States. Goods with special tariff treatment pay it too, unless exempted.
+- In the app: nothing is worked out with it. The page of the qualified zones shows whether goods qualify, not that they enter free of every duty.
+- Touches: the price that a buyer in the United States pays.
+- To answer:
+  - The notice in the Federal Register (document 2026-15181) could not be opened. Which goods are exempted, and are goods of the QIZ among them?
 
 | Official text compared (paper, page) | Right as it is, or change | Name and profession | Day | Paper or signature |
 | ------------------------------------ | ------------------------- | ------------------- | --- | ------------------ |

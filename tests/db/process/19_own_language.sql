@@ -108,7 +108,7 @@ select t.ok('language', 'every field of the register has its trigger', not exist
 alter table md.mot enable trigger zz_audit;
 
 -- a new text column of Master Data is kept in 12 languages, or stands here because it holds codes, names or settings;
--- the words of md.unl and md.sub (kinds of places) are translated through public.name_translations
+-- a published list of customs offices keeps the words of its source; the words of md.unl and md.sub (kinds of places) are translated through public.name_translations
 select coalesce(string_agg(c.table_name || '.' || c.column_name, ' ' order by c.table_name, c.column_name), '') as lack
   from information_schema.columns c join information_schema.tables b using (table_schema, table_name)
  where c.table_schema = 'md' and b.table_type = 'BASE TABLE' and c.data_type = 'text' and c.column_name !~ '(_|^)(ar|tr|fr|es|zh|zh_cn|de|hi|pt|ja|ru|ko|key|code|id|uid)$'
@@ -128,7 +128,8 @@ select coalesce(string_agg(c.table_name || '.' || c.column_name, ' ' order by c.
   inc.import_licence inc.loading_at_seller inc.main_carriage inc.on_carriage inc.origin_handling inc.origin_loading inc.origin_port_dues
   inc.origin_storage inc.packing inc.pre_carriage inc.rate_as inc.rule_version inc.unloading_at_buyer inc.use_instead irl.desc_has irl.prefix
   loc.address loc.city loc.mot_list loc.owner_prt loc.parent_loc lty.parent_lty mot.applies_to_mot mot.charge_uom mot.default_equ mot.export_consignees mot.export_shippers mot.import_consignees mot.import_shippers mot.parent_mot mot.part_of
-  name_job.en name_job.last_error pay.applies_to pay.legacy pay.s1_mode pay.s1_ref pay.s2_mode pay.s2_ref pay.status pct.flows pct.org_type
+  name_job.en name_job.last_error office_list.authority office_list.country office_list.decided_why office_list.digest office_list.file_name office_list.note
+  office_list.paper_ref office_list.status office_list.title office_list.url office_list_row.name office_list_row.office_type pay.applies_to pay.legacy pay.s1_mode pay.s1_ref pay.s2_mode pay.s2_ref pay.status pct.flows pct.org_type
   pct.prt_type pdp.brn_name pdp.email pdp.head_pus pdp.pdt_name pdp.phone pdp.prt_name place_name.en place_name.last_error pym.icc_rules rtl.basis
   rtl.cod rtl.col rtl.node rtl.place rtl.to_place sgl.acc_name sgl.cards sgl.seg_cty sgl.seg_flw sgl.seg_mot sgl.seg_spend sgl.seg_svc
   sub.name_en sub.sub_name sub.sub_type svc.charge_uom svc.flows svc.status svc.vat_applicable tax_code.einvoice_type tax_code.tax_kind
