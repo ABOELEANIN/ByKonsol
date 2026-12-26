@@ -89,6 +89,10 @@ export const KIND_COLOR: Record<string, string> = {
   RAW: '#F472B6',
   PACKAGING: '#A3A3A3',
   CONSUMABLE: '#FBBF24',
+  SPARE: '#EAB308',
+  TOOL: '#2DD4BF',
+  EQUIPMENT: '#38BDF8',
+  SAMPLE: '#E879F9',
   SERVICE: '#A78BFA',
   TRADED: '#FB923C',
 }

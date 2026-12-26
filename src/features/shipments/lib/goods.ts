@@ -57,6 +57,8 @@ const WHY: Record<string, string> = {
   LINE_CLOSED: 'The line is closed',
   LINE_CANCELLED: 'The line is cancelled',
   NO_CLASS: 'The goods have no type in Goods & Services',
+  CLASS_NOT_OPENED: 'Machinery, tools and samples need an approved rule for this use and day',
+  NO_USE: 'Nobody has said what the machine, tool or sample is meant for',
   NOT_MATERIAL: 'The goods are not material',
   NOT_FINISHED: 'The goods are not finished goods',
   NOTHING_LEFT: 'All of it is on shipments',

@@ -1,9 +1,9 @@
 # Data dictionary
 
-ISO/IEC 11179. Made from the descriptions in the database (`COMMENT ON`) after migration `20261226170000_compliance_tests` by `npm run db:docs`. Do not edit by hand: change the
+ISO/IEC 11179. Made from the descriptions in the database (`COMMENT ON`) after migration `20261226180000_equipment_and_order_classes` by `npm run db:docs`. Do not edit by hand: change the
 description in a migration and make it again.
 
-- Table level (this page): every table and view in the business schemas. 509 of 510 have a description.
+- Table level (this page): every table and view in the business schemas. 512 of 513 have a description.
 - Column level: run [`scripts/db-dictionary.sql`](../../scripts/db-dictionary.sql) for every column with its type and description.
 - Partitions (for example the monthly parts of `audit.change_log`) are left out; they share the description of their parent.
 
@@ -108,6 +108,7 @@ description in a migration and make it again.
 | `cst.loss_kind`                | table | Where material goes in production beside the product. bucket = its place in the mass balance; REWORK stays in work and is never counted as a loss. The same for every organization.                                                                                                                                                                   |
 | `cst.loss_treatment`           | table | How a kind of loss is treated in stock, in cost and by customs: once as the organization sees it, once as the authority accepted it (party ICA, which needs its paper).                                                                                                                                                                               |
 | `cst.machine_extension`        | table | Each time customs lets a machine stay longer. A row is only taken back, never changed.                                                                                                                                                                                                                                                                |
+| `cst.machine_move`             | table | Where a machine or a tool under suspended duty is: moved, counted, missing, found again. Nothing is changed afterwards; a later line corrects an earlier one.                                                                                                                                                                                         |
 | `cst.machine_payment`          | table | Charges paid for a machine, as the receipts of customs say. One that was taken back stays with its reason.                                                                                                                                                                                                                                            |
 | `cst.machine_rule`             | table | Charge for machinery released temporarily: a share of its duty for each month or part of a month, and the most in a year. A new law gets a new row.                                                                                                                                                                                                   |
 | `cst.machine_stay`             | table | A machine that is in the country under a temporary release: its import line, and how and when it left that state                                                                                                                                                                                                                                      |
@@ -332,8 +333,10 @@ description in a migration and make it again.
 | `ops.milestone`               | table | Planned and actual milestone events of a shipment (event code, time, place, source).                                                                                                               |
 | `ops.movement_incident`       | table | Goods that left although they were held: when, how much, why they were held, who wrote it down, and how another person settled it. It gives no right to ship, declare, claim or close anything     |
 | `ops.order_check`             | table | A second person compared a recorded approval with the system it was given in. Only added to.                                                                                                       |
+| `ops.order_class`             | table | Which goods besides material an approved purchase order may bring in: class, intended use, customs regimes and days. Counts once a second person approved it.                                      |
 | `ops.order_confirmation`      | table | How much of an order line the supplier confirmed and for which day; several rows are a delivery schedule. A confirmation that no longer counts is withdrawn, never removed.                        |
 | `ops.order_control`           | table | From this day an organization declares goods to customs only under an approved order. Empty: from the day the organization joined.                                                                 |
+| `ops.order_line_use`          | table | What a machine, a tool or a sample on a purchase order line is meant for.                                                                                                                          |
 | `ops.order_message`           | table | What the ERP sent and what became of it: taken in, already here, or refused with the reason.                                                                                                       |
 | `ops.order_revision`          | table | Every approved version of an order with all its terms, as it came from the ERP or was recorded here. Only added to.                                                                                |
 | `ops.order_source`            | table | The ERP and other systems of an organization that send approved orders. Only a hash of the key is kept.                                                                                            |

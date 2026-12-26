@@ -15,11 +15,13 @@ import {
   machineForm,
   machinesFile,
   openCharge,
+  waysOut,
   WAYS_OUT,
   type Machine,
   type MachineForm,
   type MachinesHome,
 } from '../lib/machines'
+import { Balance, Moves, MoveWindow } from './MachineMoves'
 import { FormWindow } from './parts'
 
 const Amount = ({ n, color }: { n: number | null; color?: string }) => (
@@ -103,7 +105,12 @@ function Whereabouts({ x }: { x: Machine }) {
         </>
       ) : (
         <>
-          <Word>In the country</Word>
+          {x.missing ? <span style={{ color: C.red }}>Missing</span> : <Word>In the country</Word>}
+          {x.place && (
+            <div>
+              <Value>{x.place}</Value>
+            </div>
+          )}
           {x.until && (
             <div style={{ color: x.until < todayIso() ? C.red : C.faint }}>
               <Word>Has to leave by</Word> <Value>{x.until}</Value>
@@ -115,13 +122,28 @@ function Whereabouts({ x }: { x: Machine }) {
   )
 }
 
+/** Only a temporary release pays a share of the duty by the month; in a zone nothing is charged */
+const isTemporary = (x: Machine) => x.regime === 'TEMP_ADMISSION' || x.regime === 'TEMP_IMPORT'
+
+function Guarantees({ x }: { x: Machine }) {
+  if (!x.guarantees.length) return null
+  return (
+    <div style={{ color: C.sec }}>
+      <Word>Guarantees of the import:</Word>{' '}
+      <Value>{x.guarantees.map(g => [g.no, g.issuer].filter(Boolean).join(' · ')).join(', ')}</Value>
+    </div>
+  )
+}
+
 function More({ x, m }: { x: Machine; m: Machines }) {
   return (
     <>
-      {x.charge === null && (
+      {x.charge === null && isTemporary(x) && (
         <Hint>The charge is unknown: the import line has no duty, or there is no rule for the day of its release.</Hint>
       )}
       {x.note && <Value>{x.note}</Value>}
+      <Guarantees x={x} />
+      <Moves x={x} />
       <LongerStays x={x} m={m} />
       <Payments x={x} m={m} />
       <div style={{ marginTop: 10, display: 'flex', gap: 6 }}>
@@ -134,6 +156,17 @@ function More({ x, m }: { x: Machine; m: Machines }) {
             LONGER STAY
           </Btn>
         )}
+        {!x.left_on && (
+          <Btn
+            small
+            variant="ghost"
+            onClick={() =>
+              m.move.open({ machine_id: x.id, kind: x.missing ? 'FOUND' : 'MOVED', happened_on: todayIso() })
+            }
+          >
+            WHERE IT IS
+          </Btn>
+        )}
         <ReasonButton busy={m.busy} label="TAKE OUT" run={note => m.remove(x.id, note)} />
       </div>
     </>
@@ -142,6 +175,15 @@ function More({ x, m }: { x: Machine; m: Machines }) {
 
 const share = (x: Machine) => (x.share_pct === null ? '—' : `${Number(x.share_pct)} %`)
 
+/** The kind, how many pieces, and the numbers it is known by */
+const What = ({ x }: { x: Machine }) => (
+  <div style={{ color: C.faint, fontSize: 12 }}>
+    <Word>{labelIn(MACHINE_KINDS, x.kind)}</Word>
+    {x.units !== 1 && <Value>{` · ${x.units} ${x.uom ?? ''}`}</Value>}
+    {(x.serial_no || x.asset_code) && <Value> · {[x.serial_no, x.asset_code].filter(Boolean).join(' · ')}</Value>}
+  </div>
+)
+
 function Row({ x, m, open, toggle }: { x: Machine; m: Machines; open: boolean; toggle: () => void }) {
   const left = openCharge(x)
   return (
@@ -149,12 +191,7 @@ function Row({ x, m, open, toggle }: { x: Machine; m: Machines; open: boolean; t
       <tr>
         <Td style={{ color: C.text }}>
           <Value>{x.name}</Value>
-          <div style={{ color: C.faint, fontSize: 12 }}>
-            <Word>{labelIn(MACHINE_KINDS, x.kind)}</Word>
-            {(x.serial_no || x.asset_code) && (
-              <Value> · {[x.serial_no, x.asset_code].filter(Boolean).join(' · ')}</Value>
-            )}
-          </div>
+          <What x={x} />
         </Td>
         <Td style={nowrap}>
           <Value>
@@ -213,10 +250,10 @@ function LineBox({ f, h, pick }: { f: MachineForm; h: MachinesHome; pick: (line:
         placeholder="Choose"
         options={h.lines.map(l => ({
           value: l.line_id,
-          label: `${l.declaration_no || '—'} / ${l.line_no} · ${l.description || ''} · ${l.released_on}`,
+          label: `${l.declaration_no || '—'} / ${l.line_no} · ${l.description || ''} · ${l.released_on} · ${l.left} ${l.uom ?? ''}`,
         }))}
       />
-      {!h.lines.length && <Hint>No import was released temporarily yet.</Hint>}
+      {!h.lines.length && <Hint>No import line has pieces that are not in the list yet.</Hint>}
     </Field>
   )
 }
@@ -239,6 +276,7 @@ function MachineWindow({ m, h }: { m: Machines; h: MachinesHome }) {
         <Field label="KIND" required>
           <Select value={f.kind} onChange={kind => change(x => ({ ...x, kind }))} options={MACHINE_KINDS} />
         </Field>
+        <Field label="PIECES">{box('units', 20, 'number')}</Field>
         <Field label="SERIAL NUMBER">{box('serial_no', 100)}</Field>
         <Field label="ASSET CODE">{box('asset_code', 100)}</Field>
         <Field label="NUMBER OF THE PERMIT">{box('permit_no', 100)}</Field>
@@ -250,15 +288,27 @@ function MachineWindow({ m, h }: { m: Machines; h: MachinesHome }) {
                 value={f.left_how}
                 onChange={left_how => change(x => ({ ...x, left_how }))}
                 placeholder="In the country"
-                options={WAYS_OUT}
+                options={waysOut(h.by_declaration, f.left_how)}
               />
             </Field>
             <Field label="LEFT ON">{box('left_on', 10, 'date')}</Field>
-            <Field label="CUSTOMS DECLARATION">{box('left_ref', 200)}</Field>
+            <Field label={f.left_how === 'DISPOSED' ? 'APPROVAL OF CUSTOMS' : 'CUSTOMS DECLARATION'}>
+              {box('left_ref', 200)}
+            </Field>
           </>
         )}
         <Field label="NOTE">{box('note', 2000)}</Field>
       </div>
+      <Hint>
+        Leave the pieces empty to take all that are left of the import line. A machine with a serial number of its own
+        is one piece.
+      </Hint>
+      {f.id && h.by_declaration && (
+        <Hint>
+          A machine that is exported again needs an export declaration whose goods come from its own import line. One
+          that stays for good is released in Customs obligations.
+        </Hint>
+      )}
       <Hint>Passenger cars and yachts have another charge: do not enter them here.</Hint>
     </FormWindow>
   )
@@ -309,7 +359,7 @@ export function Machinery({ flash }: { flash: (msg: string, ok?: boolean) => voi
   if (!h) return <Waiting why={m.why} again={m.load} />
   return (
     <Card
-      title="MACHINERY RELEASED TEMPORARILY"
+      title="MACHINERY AND TOOLS UNDER SUSPENDED DUTY"
       right={
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {h.on && (
@@ -329,10 +379,16 @@ export function Machinery({ flash }: { flash: (msg: string, ok?: boolean) => voi
       <div style={{ padding: '10px 14px' }}>
         <Hint>
           Machinery that customs released temporarily pays a share of its duty for each month or part of a month, up to
-          a limit per year. A year is counted from the release.
+          a limit per year. A year is counted from the release. In a free zone or an economic zone nothing is charged by
+          the month.
         </Hint>
         {h.unconfirmed && <Hint>The rates come from a law that nobody confirmed yet. See LEGAL SOURCES.</Hint>}
-        {!h.on && <Hint>Switch on Temporary admission or Temporary import in Settings to record machinery.</Hint>}
+        {!h.on && (
+          <Hint>
+            Switch on Temporary admission, Temporary import, Free zones or Economic zones in Settings to record
+            machinery.
+          </Hint>
+        )}
       </div>
       {h.machines.length === 0 ? (
         <Empty>No machinery yet.</Empty>
@@ -350,9 +406,11 @@ export function Machinery({ flash }: { flash: (msg: string, ok?: boolean) => voi
           ))}
         </Table>
       )}
+      <Balance list={h.balance} />
       <MachineWindow m={m} h={h} />
       <ChargeWindow m={m} />
       <LongerWindow m={m} />
+      <MoveWindow m={m} />
     </Card>
   )
 }

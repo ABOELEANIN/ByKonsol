@@ -1,6 +1,6 @@
 # How the tables hang together
 
-Made from the foreign keys of the database after migration `20261226170000_compliance_tests` by `npm run db:docs`. Do not edit by hand. Links to the organization and to people
+Made from the foreign keys of the database after migration `20261226180000_equipment_and_order_classes` by `npm run db:docs`. Do not edit by hand. Links to the organization and to people
 are left out: every table has them.
 
 ## Approved orders and shipments
@@ -17,7 +17,11 @@ erDiagram
   ops_shipment_line ||--o{ ops_movement_incident : "shipment_line_id"
   ops_shipment_line_event ||--o{ ops_movement_incident : "event_id"
   ops_order_revision ||--o{ ops_order_check : "revision_id"
+  users ||--o{ ops_order_class : "created_by"
+  users ||--o{ ops_order_class : "decided_by"
   purchase_order_lines ||--o{ ops_order_confirmation : "po_line_id"
+  purchase_order_lines ||--o{ ops_order_line_use : "po_line_id"
+  users ||--o{ ops_order_line_use : "created_by"
   ops_order_source ||--o{ ops_order_message : "source_id"
   ops_order_source ||--o{ ops_order_revision : "source_id"
   purchase_orders ||--o{ ops_order_revision : "po_id"
@@ -207,10 +211,13 @@ erDiagram
 ```mermaid
 erDiagram
   cst_machine_stay ||--o{ cst_machine_extension : "machine_id"
+  cst_machine_stay ||--o{ cst_machine_move : "machine_id"
+  users ||--o{ cst_machine_move : "created_by"
   cst_machine_stay ||--o{ cst_machine_payment : "machine_id"
   cst_reg_source ||--o{ cst_machine_rule : "source_id"
   md_cnt ||--o{ cst_machine_rule : "jurisdiction"
   cst_declaration_line ||--o{ cst_machine_stay : "declaration_line_id"
+  cst_declaration_line ||--o{ cst_machine_stay : "export_line_id"
   cst_declaration_line ||--o{ cst_obligation_move : "line_id"
   cst_obligation_move ||--o{ cst_obligation_move : "reverses_id"
   cst_declaration_line ||--o{ cst_regime_move : "new_line_id"

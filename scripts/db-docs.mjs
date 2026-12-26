@@ -9,7 +9,7 @@ import prettier from 'prettier'
 
 const SUBJECTS = {
   'Approved orders and shipments':
-    'ops.order_source ops.order_revision ops.order_check ops.order_control ops.order_message ops.order_confirmation ops.shipment_order ops.shipment_line ops.shipment_line_event ops.line_departure ops.movement_incident ops.service_bill ops.service_bill_event ops.contract ops.contract_price ops.contract_level',
+    'ops.order_source ops.order_revision ops.order_check ops.order_control ops.order_message ops.order_confirmation ops.order_class ops.order_line_use ops.shipment_order ops.shipment_line ops.shipment_line_event ops.line_departure ops.movement_incident ops.service_bill ops.service_bill_event ops.contract ops.contract_price ops.contract_level',
   'Work roles and approvals':
     'ops.work_role ops.work_right ops.work_role_grant ops.approval_setting ops.approval_handover ops.approval_decision ops.approval_notice ops.approval_pass',
   'Compliance tests':
@@ -25,7 +25,7 @@ const SUBJECTS = {
   'Industrial development':
     'cst.ida_capacity cst.ida_content cst.ida_content_line cst.ida_event cst.ida_licence cst.ida_line cst.ida_need cst.ida_need_line cst.ida_product cst.ida_product_code cst.ida_take cst.ida_take_move',
   'Obligations and changes of regime':
-    'cst.last_day_notice cst.machine_extension cst.machine_payment cst.machine_rule cst.machine_stay cst.obligation_move cst.obligation_treatment cst.regime_move',
+    'cst.last_day_notice cst.machine_extension cst.machine_move cst.machine_payment cst.machine_rule cst.machine_stay cst.obligation_move cst.obligation_treatment cst.regime_move',
   'Years, differences and settlements':
     'cst.charge_rule cst.exposure cst.exposure_answer cst.exposure_event cst.fiscal_event cst.fiscal_period cst.fiscal_year cst.netting_rule cst.order_share cst.order_share_line cst.settlement cst.settlement_amount cst.settlement_event cst.settlement_exposure cst.settlement_payment cst.yearly_line cst.yearly_order cst.yearly_report cst.yearly_step',
   'Landed cost and the books':

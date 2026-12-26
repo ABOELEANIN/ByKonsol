@@ -7,7 +7,15 @@ import { partOf } from './support/part'
 const { client } = vi.hoisted(() => ({ client: { db: {} as object } }))
 vi.mock('@/infra/supabase/client', () => ({ createClient: () => client.db }))
 import { Machinery } from '@/features/claims/components/Machinery'
-import { chargeForm, machinesFile, openCharge, type Machine, type MachinesHome } from '@/features/claims/lib/machines'
+import {
+  chargeForm,
+  machinesFile,
+  moveFields,
+  openCharge,
+  waysOut,
+  type Machine,
+  type MachinesHome,
+} from '@/features/claims/lib/machines'
 
 const PRESS: Machine = {
   ...{ id: 'm1', name: 'Press', kind: 'GENERAL', line_id: 'l1', declaration_no: 'ICD-1', line_no: 1 },
@@ -15,6 +23,7 @@ const PRESS: Machine = {
   ...{ share_pct: 20, charge: 200, paid: 50, left_how: null, left_on: null, left_ref: null, note: 'Hall 2' },
   ...{ regime: 'TEMP_IMPORT', serial_no: 'SN-1', asset_code: 'A-7', permit_no: 'P-1', approved_until: '2026-06-30' },
   until: '2026-09-30',
+  ...{ units: 1, uom: 'PCS', place: null, missing: false, moves: [], guarantees: [] },
   extensions: [
     {
       ...{ id: 8, until_day: '2026-09-30', permit_no: 'P-2', decided_on: '2026-06-01', note: 'first', by: 'Mona' },
@@ -37,8 +46,13 @@ const TURBINE: Machine = {
   ...{ left_how: 'RE_EXPORTED', left_on: '2026-05-01', left_ref: 'E-1' },
 }
 const HOME: MachinesHome = {
-  ...{ on: true, unconfirmed: true, machines: [PRESS, TURBINE] },
-  lines: [{ line_id: 'l9', declaration_no: 'ICD-9', line_no: 2, description: 'Loom', released_on: '2026-03-03' }],
+  ...{ on: true, by_declaration: false, unconfirmed: true, machines: [PRESS, TURBINE], balance: [] },
+  lines: [
+    {
+      ...{ line_id: 'l9', declaration_no: 'ICD-9', line_no: 2, description: 'Loom', released_on: '2026-03-03' },
+      ...{ uom: 'PCS', left: 3 },
+    },
+  ],
 }
 
 describe('machinery released temporarily', () => {
@@ -75,6 +89,7 @@ describe('machinery released temporarily', () => {
     await page.fill('IMPORT LINE', 'l9')
     await page.fill('NAME', 'Loom 1')
     await page.fill('KIND', 'RENEWABLE')
+    await page.fill('PIECES', '2')
     await page.fill('SERIAL NUMBER', 'SN-9')
     await page.fill('PERMIT HOLDS UNTIL', '2027-01-01')
     server.answers['rpc.fn_tad_machine_save'] = { error: { message: 'This import line is already in the list' } }
@@ -83,7 +98,15 @@ describe('machinery released temporarily', () => {
     server.answers['rpc.fn_tad_machine_save'] = 'm3'
     await page.press('SAVE')
     expect(sent('fn_tad_machine_save')).toMatchObject({
-      p: { id: '', line_id: 'l9', name: 'Loom 1', kind: 'RENEWABLE', serial_no: 'SN-9', approved_until: '2027-01-01' },
+      p: {
+        id: '',
+        line_id: 'l9',
+        name: 'Loom 1',
+        kind: 'RENEWABLE',
+        units: '2',
+        serial_no: 'SN-9',
+        approved_until: '2027-01-01',
+      },
     })
     expect(flash).toHaveBeenLastCalledWith('Saved', true)
   })
@@ -98,6 +121,63 @@ describe('machinery released temporarily', () => {
     expect(sent('fn_tad_machine_save')).toMatchObject({
       p: { id: 'm1', left_how: 'FINAL_RELEASE', left_on: '2026-12-01', left_ref: 'D-3', note: 'Hall 2' },
     })
+  })
+
+  it('where a machine is: moves, a loss, and the pieces of the import line that add up', async () => {
+    const lost: Machine = {
+      ...{
+        ...PRESS,
+        id: 'm3',
+        name: 'Loom',
+        regime: 'FREE_ZONE',
+        charge: null,
+        missing: true,
+        place: 'Hall 1',
+        units: 2,
+      },
+      guarantees: [{ no: 'G-1', issuer: 'Bank' }],
+      moves: [
+        {
+          ...{ id: 2, kind: 'MISSING', place: null, happened_on: '2026-12-02' },
+          paper_no: null,
+          note: 'Gone',
+          by: null,
+        },
+        {
+          ...{ id: 1, kind: 'MOVED', place: 'Hall 1', happened_on: '2026-12-01' },
+          paper_no: 'MV-1',
+          note: null,
+          by: 'Mona',
+        },
+      ],
+    }
+    const line = { declaration_no: 'ICD-1', line_no: 1, regime: 'FREE_ZONE', uom: 'PCS' }
+    const balance = [{ ...line, declared: 4, listed: 3, here: 1, missing: 2, re_exported: 0, released: 0, disposed: 0 }]
+    await open({ ...HOME, by_declaration: true, machines: [lost], balance })
+    expect(rows()[1]).toContain('Missing')
+    expect(rows()[1]).toContain('Hall 1')
+    expect(page.text()).toContain('ICD-1 / 14 PCS3 PCS1 PCS2 PCS0 PCS0 PCS0 PCS')
+    await page.press('OPEN')
+    expect(page.text()).toContain('Guarantees of the import: G-1 · Bank')
+    expect(page.text()).toContain('Moved')
+    // a zone charges nothing by the month, so nothing is said to be unknown
+    expect(page.text()).not.toContain('The charge is unknown')
+    await page.press('WHERE IT IS')
+    await page.fill('PLACE', 'Hall 2')
+    await page.fill('NUMBER OF THE PAPER', 'MV-2')
+    await page.press('SAVE')
+    expect(sent('fn_tad_machine_move')).toMatchObject({
+      p: { machine_id: 'm3', kind: 'FOUND', place: 'Hall 2', paper_no: 'MV-2' },
+    })
+    expect(moveFields(true)[0].options?.map(o => o.value)).toEqual(['FOUND'])
+    expect(moveFields(false)[0].options?.map(o => o.value)).toEqual(['MOVED', 'COUNTED', 'MISSING'])
+    expect(moveFields(false)[2].when?.({ kind: 'MISSING' })).toBe(false)
+  })
+
+  it('a release for good has its own page once declarations name their sources', () => {
+    expect(waysOut(true, '').map(w => w.value)).toEqual(['RE_EXPORTED', 'DISPOSED'])
+    expect(waysOut(true, 'FINAL_RELEASE')).toHaveLength(3)
+    expect(waysOut(false, '')).toHaveLength(3)
   })
 
   it('tells by when a machine has to leave, and records a longer stay with its paper', async () => {
@@ -155,10 +235,12 @@ describe('machinery released temporarily', () => {
   it('says why nothing can be shown, and what to switch on first', async () => {
     await open({ error: { message: 'Not allowed' } })
     expect(page.text()).toContain('Not allowed')
-    server.answers['rpc.fn_tad_machines'] = { on: false, machines: [], lines: [], unconfirmed: false }
+    server.answers['rpc.fn_tad_machines'] = { on: false, machines: [], balance: [], lines: [], unconfirmed: false }
     await page.press('TRY AGAIN')
     expect(page.text()).toContain('No machinery yet.')
-    expect(page.text()).toContain('Switch on Temporary admission or Temporary import in Settings')
+    expect(page.text()).toContain(
+      'Switch on Temporary admission, Temporary import, Free zones or Economic zones in Settings',
+    )
     expect(page.button('+ NEW MACHINE')).toBeUndefined()
   })
 })

@@ -55,6 +55,8 @@ export const saveMachine = (db: Db, p: Json) => db.rpc('fn_tad_machine_save', { 
 export const saveLongerStay = (db: Db, p: Json) => db.rpc('fn_tad_extension_save', { p })
 export const undoLongerStay = (db: Db, id: number, note: string) =>
   db.rpc('fn_tad_extension_undo', { p_id: id, p_note: note })
+/** public.fn_tad_machine_move: moved, counted, missing or found again; what is written down stays. */
+export const saveMachineMove = (db: Db, p: Json) => db.rpc('fn_tad_machine_move', { p })
 export const removeMachine = (db: Db, id: string, note: string) =>
   db.rpc('fn_tad_machine_remove', { p_id: id, p_note: note })
 export const saveCharge = (db: Db, p: Json) => db.rpc('fn_tad_payment_save', { p })

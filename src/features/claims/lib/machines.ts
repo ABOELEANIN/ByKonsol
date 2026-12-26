@@ -21,6 +21,16 @@ export type Extension = {
   undone_why: string | null
   by: string | null
 }
+/** Where a piece is, as somebody wrote it down; the newest first */
+export type MachineMove = {
+  id: number
+  kind: string
+  place: string | null
+  happened_on: string
+  paper_no: string | null
+  note: string | null
+  by: string | null
+}
 export type Machine = {
   id: string
   name: string
@@ -51,6 +61,14 @@ export type Machine = {
   approved_until: string | null
   /** The day by which it has to leave: of the last extension that holds, else of the permit */
   until: string | null
+  /** Pieces of the import line */
+  units: number
+  uom: string | null
+  place: string | null
+  missing: boolean
+  moves: MachineMove[]
+  /** Guarantees used for the import declaration */
+  guarantees: { no: string; issuer: string | null }[]
   extensions: Extension[]
   payments: MachinePayment[]
 }
@@ -60,8 +78,26 @@ export type MachineLine = {
   line_no: number
   description: string | null
   released_on: string
+  uom: string | null
+  /** Pieces that are not in the list yet */
+  left: number
 }
-export type MachinesHome = { on: boolean; machines: Machine[]; lines: MachineLine[]; unconfirmed: boolean }
+/** One import line with its pieces: what was declared, and where all of it is */
+export type MachineBalance = {
+  declaration_no: string | null
+  line_no: number
+  regime: string
+  uom: string | null
+} & Record<'declared' | 'listed' | 'here' | 'missing' | 're_exported' | 'released' | 'disposed', number>
+export type MachinesHome = {
+  on: boolean
+  /** A piece leaves with a declaration that names its import line */
+  by_declaration: boolean
+  machines: Machine[]
+  balance: MachineBalance[]
+  lines: MachineLine[]
+  unconfirmed: boolean
+}
 
 export const MACHINE_KINDS: Opt[] = [
   { value: 'GENERAL', label: 'Machinery and equipment' },
@@ -70,6 +106,30 @@ export const MACHINE_KINDS: Opt[] = [
 export const WAYS_OUT: Opt[] = [
   { value: 'RE_EXPORTED', label: 'Exported again' },
   { value: 'FINAL_RELEASE', label: 'Released for good' },
+  { value: 'DISPOSED', label: 'Disposed of with the approval of customs' },
+]
+/** A release for good comes from its own page once declarations name their sources; a piece that has it keeps it */
+export const waysOut = (byDeclaration: boolean, now: string) =>
+  WAYS_OUT.filter(w => !byDeclaration || w.value !== 'FINAL_RELEASE' || now === 'FINAL_RELEASE')
+
+const MOVES: Opt[] = [
+  { value: 'MOVED', label: 'Moved' },
+  { value: 'COUNTED', label: 'Counted' },
+  { value: 'MISSING', label: 'Missing' },
+  { value: 'FOUND', label: 'Found again' },
+]
+export const moveOf = (kind: string) => MOVES.find(k => k.value === kind)?.label ?? kind
+/** What can happen to a piece now: a missing one can only be found */
+export const moveFields = (missing: boolean): FieldSpec[] => [
+  {
+    ...{ key: 'kind', label: 'WHAT HAPPENED', kind: 'choice', required: true },
+    options: MOVES.filter(k => (k.value === 'FOUND') === missing),
+  },
+  { key: 'happened_on', label: 'DAY', kind: 'day', required: true },
+  { key: 'place', label: 'PLACE', required: true, when: v => v.kind !== 'MISSING' },
+  { key: 'paper_no', label: 'NUMBER OF THE PAPER', max: 100 },
+  { key: 'note', label: 'NOTE', max: 2000, required: true, when: v => v.kind === 'MISSING' },
+  { key: 'note', label: 'NOTE', max: 2000, when: v => v.kind !== 'MISSING' },
 ]
 
 export type MachineForm = Record<
@@ -77,6 +137,7 @@ export type MachineForm = Record<
   | 'line_id'
   | 'name'
   | 'kind'
+  | 'units'
   | 'serial_no'
   | 'asset_code'
   | 'permit_no'
@@ -88,14 +149,14 @@ export type MachineForm = Record<
   string
 >
 const NEW: MachineForm = {
-  ...{ id: '', line_id: '', name: '', kind: 'GENERAL', note: '' },
+  ...{ id: '', line_id: '', name: '', kind: 'GENERAL', units: '', note: '' },
   ...{ serial_no: '', asset_code: '', permit_no: '', approved_until: '' },
   ...{ left_how: '', left_on: '', left_ref: '' },
 }
 /** A machine as its window shows it; without one, an empty one */
 export function machineForm(m?: Machine): MachineForm {
   if (!m) return NEW
-  const text = (key: keyof MachineForm) => [key, m[key] ?? '']
+  const text = (key: keyof MachineForm) => [key, String(m[key] ?? '')]
   return Object.fromEntries((Object.keys(NEW) as (keyof MachineForm)[]).map(text))
 }
 export const longerFields: FieldSpec[] = [
@@ -122,5 +183,6 @@ export const machinesFile = (list: Machine[]) =>
     ...{ NAME: m.name, IMPORT: m.declaration_no, LINE: m.line_no, 'RELEASED ON': m.released_on, 'LEFT ON': m.left_on },
     ...{ DECLARATION: m.left_ref, DUTY: m.duty, MONTHS: m.months, 'SHARE OF THE DUTY %': m.share_pct },
     ...{ 'SERIAL NUMBER': m.serial_no, 'ASSET CODE': m.asset_code, PERMIT: m.permit_no, 'HAS TO LEAVE BY': m.until },
+    ...{ PIECES: m.units, UNIT: m.uom, PLACE: m.place, MISSING: m.missing ? 'YES' : '' },
     ...{ CHARGE: m.charge, PAID: m.paid, OPEN: openCharge(m), CURRENCY: m.currency, NOTE: m.note },
   }))

@@ -6032,7 +6032,7 @@ test.describe('customs with a second person', () => {
     await page.goto('/customs/claims')
     await main.getByRole('button', { name: 'MACHINERY', exact: true }).click()
     await main.getByRole('button', { name: '+ NEW MACHINE' }).click()
-    await field('IMPORT LINE').selectOption({ label: `${no} / 1 · Press · ${daysAgo(5)}` })
+    await field('IMPORT LINE').selectOption({ label: `${no} / 1 · Press · ${daysAgo(5)} · 1 KG` })
     await save()
     await expect(page.getByText('Enter the name of the machine')).toBeVisible()
     await field('NAME').fill(`Press ${no}`)
@@ -6046,6 +6046,34 @@ test.describe('customs with a second person', () => {
     await save()
     await expect(form).toHaveCount(0)
     await expect(row).toContainText('0.00 EGP')
+    // where it stands; while it is missing it cannot leave
+    const happened = async (what: string, place?: string) => {
+      await main.getByRole('button', { name: 'WHERE IT IS', exact: true }).click()
+      await field('WHAT HAPPENED').selectOption({ label: what })
+      if (place) await field('PLACE').fill(place)
+      else await field('NOTE').fill('Not at the count')
+      await save()
+      await expect(form).toHaveCount(0)
+    }
+    await row.getByRole('button', { name: 'OPEN', exact: true }).click()
+    await happened('Moved', `Hall 2 ${no}`)
+    await expect(row).toContainText(`Hall 2 ${no}`)
+    await happened('Missing')
+    await expect(row).toContainText('Missing')
+    await happened('Found again', `Yard ${no}`)
+    await expect(row).toContainText(`Yard ${no}`)
+    const line = main.locator('tr', { hasText: `${no} / 1` }).last()
+    await expect(line.getByRole('cell')).toHaveText([
+      `${no} / 1`,
+      '1 KG',
+      '1 KG',
+      '1 KG',
+      '0 KG',
+      '0 KG',
+      '0 KG',
+      '0 KG',
+    ])
+    await row.getByRole('button', { name: 'CLOSE', exact: true }).click()
     await row.getByRole('button', { name: 'EDIT', exact: true }).click()
     await field('HOW IT LEFT').selectOption({ label: 'Exported again' })
     await save()
@@ -9035,6 +9063,55 @@ test('approved orders: a line that waits says so, a second person compares it wi
   await main.getByRole('button', { name: 'START A SHIPMENT' }).click()
   await page.waitForURL(/shipments\/new\?kind=PO/)
   await expect(main.getByLabel('QUANTITY')).toHaveValue('500')
+})
+
+test('approved orders: a machine stays blocked until its use is named and a second person approved a rule', async ({
+  page,
+}) => {
+  screenSql(`select t.class('AP-PRESS', 'EQUIPMENT');
+    select t.as_person('purchaser');
+    select public.fn_save_orders('PO', jsonb_build_array(jsonb_build_object('order_no', 'PO-PRESS', 'order_date', '2026-12-10',
+      'stakeholder_id', t.id('DELTA'), 'currency', 'USD', 'approved_on', '2026-12-11', 'approved_by', 'Mona', 'approval_ref', 'ERP-11',
+      'lines', '[{"line_no": 1, "item_code": "AP-PRESS", "description_en": "Press", "uom": "KG", "qty": 1, "unit_price": 900}]'::jsonb)))`)
+  await signIn(page, 'manager')
+  await page.goto('/approvals')
+  const main = page.getByRole('main')
+  const form = page.getByRole('dialog')
+  const waits = main.getByRole('row').filter({ hasText: 'PO-PRESS' })
+  await waits.getByRole('button', { name: 'APPROVE' }).click()
+  await form.getByLabel(/WHAT YOU COMPARED/).fill('Order, day and number seen in the ERP')
+  await form.getByRole('button', { name: 'SAVE' }).click()
+  await expect(waits).toHaveCount(0)
+
+  await page.goto('/orders/approved')
+  await main.getByRole('button', { name: 'MACHINERY, TOOLS AND SAMPLES', exact: true }).click()
+  const line = main.getByRole('row').filter({ hasText: 'PO-PRESS / 1' })
+  await expect(line).toContainText('need an approved rule for this use and day')
+  await line.getByLabel('Intended use').selectOption({ label: 'Own production' })
+  await expect(line.getByLabel('Intended use')).toHaveValue('OWN_USE')
+
+  await main.getByRole('button', { name: '+ NEW RULE' }).click()
+  await form.getByText('Free zone', { exact: true }).click()
+  await form.getByRole('button', { name: 'SAVE' }).click()
+  await expect(page.getByText('Enter the decision that this rule stands on')).toBeVisible()
+  await form.getByLabel(/DECISION THAT THIS RULE STANDS ON/).fill('Board, 10 December')
+  await form.getByRole('button', { name: 'SAVE' }).click()
+  await expect(form).toHaveCount(0)
+  const rule = main.getByRole('row').filter({ hasText: 'Board, 10 December' })
+  await expect(rule).toContainText('Waits for approval')
+  await expect(rule.getByRole('button', { name: 'APPROVE' })).toHaveCount(0) // the one who wrote it
+
+  addPerson('class_judge', 'stakeholder_user', 'manager')
+  screenSql(`insert into ops.work_role_grant (tenant_id, user_id, role_code)
+      select tenant_id, id, 'FINANCE_MANAGER' from public.users where username = 'class_judge';
+    select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false)
+      from public.users where username = 'class_judge';
+    select public.fn_order_class_step(jsonb_build_object('id', id, 'action', 'APPROVE')) from ops.order_class where evidence = 'Board, 10 December';
+    update ops.work_role_grant set ended_at = now(), ended_why = 'End of the test' where user_id = md5('class_judge')::uuid`)
+  await page.reload()
+  await main.getByRole('button', { name: 'MACHINERY, TOOLS AND SAMPLES', exact: true }).click()
+  await expect(rule).toContainText('Approved')
+  await expect(line).not.toContainText('need an approved rule')
 })
 
 test('the second step of the sign-in: no answer is told, a wrong code is asked again, the right one goes on', async ({

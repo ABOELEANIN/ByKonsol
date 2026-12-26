@@ -1153,3 +1153,35 @@ Reset the demo data | again | again: the demo data reset twice leaves nothing ov
 Reset the demo data | breaks off halfway | halfway: reset the demo data of compliance tests: nothing of it stays
 Reset the demo data | works afterwards | afterwards: reset the demo data of compliance tests
 Reset the demo data | history | who did it: reset the demo data of compliance tests
+Write a rule for machinery | works | works: a rule for machinery waits for a second person and opens nothing yet
+Write a rule for machinery | wrong input | wrong input: a rule for machinery without a regime
+Write a rule for machinery | no right | no right: a seller writes a rule for machinery
+Write a rule for machinery | two at once | two at once: two people write the same rule for machinery: one stays
+Write a rule for machinery | again | again: the same rule for machinery twice
+Write a rule for machinery | breaks off halfway | halfway: write a rule for machinery: nothing of it stays
+Write a rule for machinery | works afterwards | afterwards: write a rule for machinery
+Write a rule for machinery | history | who did it: write a rule for machinery
+Decide on a rule for machinery | works | works: an approved rule for machinery counts from its first day
+Decide on a rule for machinery | wrong input | wrong input: refuse a rule for machinery without a reason
+Decide on a rule for machinery | no right | no right: a seller decides on a rule for machinery
+Decide on a rule for machinery | two at once | two at once: a rule for machinery is decided once
+Decide on a rule for machinery | again | again: a rule for machinery is approved twice
+Decide on a rule for machinery | breaks off halfway | halfway: decide on a rule for machinery: nothing of it stays
+Decide on a rule for machinery | works afterwards | afterwards: decide on a rule for machinery
+Decide on a rule for machinery | history | who did it: decide on a rule for machinery
+Name the use of a machine | works | works: with the rule and the use the machine may go on a shipment
+Name the use of a machine | wrong input | wrong input: a use of a machine that does not exist
+Name the use of a machine | no right | no right: a seller names the use of a machine
+Name the use of a machine | two at once | two at once: a use of a machine is named once
+Name the use of a machine | again | again: the same use of a machine twice
+Name the use of a machine | breaks off halfway | halfway: name the use of a machine: nothing of it stays
+Name the use of a machine | works afterwards | afterwards: name the use of a machine
+Name the use of a machine | history | who did it: name the use of a machine
+Record where a machine is | works | works: the list tells where a machine is, with every move
+Record where a machine is | wrong input | wrong input: a move of a machine without its place
+Record where a machine is | no right | no right: an internal user moves a machine
+Record where a machine is | two at once | two at once: a machine is missing once
+Record where a machine is | again | again: the same move of a machine twice
+Record where a machine is | breaks off halfway | halfway: record where a machine is: nothing of it stays
+Record where a machine is | works afterwards | afterwards: record where a machine is
+Record where a machine is | history | who did it: record where a machine is

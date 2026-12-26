@@ -5863,6 +5863,22 @@ export type Database = {
         }
         Returns: undefined
       }
+      fn_order_class_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_order_class_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_order_classes: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
       fn_order_confirm: {
         Args: {
           p: JsonInput | null
@@ -5930,6 +5946,12 @@ export type Database = {
           p_limit?: number | null
         }
         Returns: JsonResult
+      }
+      fn_order_line_use: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
       }
       fn_order_link: {
         Args: {
@@ -7148,6 +7170,12 @@ export type Database = {
           p_note: string | null
         }
         Returns: undefined
+      }
+      fn_tad_machine_move: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
       }
       fn_tad_machine_remove: {
         Args: {
