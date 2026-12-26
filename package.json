@@ -19,6 +19,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:types": "node scripts/gen-db-types.mjs && prettier --write src/infra/supabase/database.types.ts",
+    "db:docs": "node scripts/db-docs.mjs",
     "db:rebuild": "scripts/db/rebuild.sh",
     "db:check": "node scripts/db/apply-live.mjs --check",
     "db:sql": "node scripts/db/run-sql.mjs",
