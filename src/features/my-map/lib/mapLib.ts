@@ -31,7 +31,7 @@ export type Ship = {
   mots?: string[] | null
   /** FCL, LCL or CNS by sea, FTL, LTL or GRP by land */
   load?: string | null
-  /** the truck of a transport at home: DBB, JMB or T45 */
+  /** the truck of a transport at home: TMN, DBB, JMB or T45 */
   truck?: string | null
   status: string
   status_at: string | null
@@ -81,7 +81,7 @@ export type Carrier = {
   name: string
   ident: string | null
   operator: string | null
-  /** the type of a ship, or DBB, JMB or T45 for a truck */
+  /** the type of a ship, or TMN, DBB, JMB or T45 for a truck */
   vessel_type?: string | null
   lat: number
   lon: number

@@ -20,7 +20,8 @@ const CARGO: Record<string, number[]> = {
 const PALLET = [1.05, 1.5, 1.6]
 /** Trucks that are not loaded with pallets side by side */
 const TRUCK_LOADS: Record<string, number[]> = {
-  'truck-pickup': [1.1, 0.75, 0.75],
+  'truck-mini': [0.95, 0.7, 0.8],
+  'truck-pickup': [1.1, 0.75, 0.7],
   'truck-container': BOX_40,
   'truck-flatbed': [2.2, 2, 2],
   'truck-low-loader': [2.6, 1.5, 5],

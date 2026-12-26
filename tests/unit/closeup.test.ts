@@ -296,7 +296,12 @@ describe('the real models', () => {
     // at home the type of the truck is known, whatever it carries
     const known = (vtype: string, units: number, goods = 'Shirts') =>
       modelNames(spec({ kind: 'TRUCK', seed: 1, vtype, cargo: [load(units, goods)] }))[0]
-    expect(['DBB', 'JMB', 'T45'].map(t => known(t, 1))).toEqual(['truck-pickup', 'truck-dropside', 'truck-box'])
+    expect(['TMN', 'DBB', 'JMB', 'T45'].map(t => known(t, 1))).toEqual([
+      'truck-mini',
+      'truck-pickup',
+      'truck-dropside',
+      'truck-box',
+    ])
     expect(known('DBB', 30)).toBe('truck-pickup')
     expect(known('T45', 3, 'Frozen fish')).toBe('truck-reefer')
     const planes = (units: number) =>

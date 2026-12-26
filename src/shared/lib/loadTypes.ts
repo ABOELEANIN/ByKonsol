@@ -55,11 +55,12 @@ const ABROAD = [
   ...LOAD_TYPES.map(({ code, label }) => ({ code, label })),
 ]
 const AT_HOME = [
+  { code: 'TMN', label: 'Tomnya, very small truck (TMN)' },
   { code: 'DBB', label: 'Dababa, pickup (DBB)' },
   { code: 'JMB', label: 'Jumbo truck (JMB)' },
   { code: 'T45', label: 'Trailer 45 ft (T45)' },
 ]
-/** The name of a truck at home (DBB, JMB, T45); empty for another code */
+/** The name of a truck at home (TMN, DBB, JMB, T45); empty for another code */
 export const truckLabel = (code: string | null | undefined) => AT_HOME.find(t => t.code === code)?.label ?? ''
 /** The trucks that occur, the smallest first */
 export const trucksAmong = (codes: (string | null | undefined)[]) => AT_HOME.filter(t => codes.includes(t.code))
