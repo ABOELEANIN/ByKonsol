@@ -9,7 +9,7 @@ create function t.duties() returns text language sql stable security definer as 
 create function t.without(what text) returns text language sql stable as $$ select string_agg(m ->> 'kind' || ' ' || trim_scale((m ->> 'qty')::numeric), ', ') from jsonb_array_elements(public.fn_tower_home() -> 'missing') m where m ->> 'what' = without.what $$;
 create function t.settled_claim(no text, asked numeric, given numeric, received numeric) returns void language plpgsql as $$ begin
   perform t.do(t.step(no, 'REVIEW')); perform t.as_person('approver'); perform t.do(t.step(no, 'APPROVE', '{"note": "Read by our lawyer"}')); perform t.as_person('manager');
-  perform t.do(t.step(no, 'SUBMIT', '{"reference": "W-S"}')); perform t.do(t.step(no, 'DECIDE', jsonb_build_object('amount', given, 'reference', 'W-D') || case when asked > given then jsonb_build_object('rejected', asked - given) else '{}' end));
+  perform t.allow(t.claim_id(no)); perform t.do(t.step(no, 'SUBMIT', '{"reference": "W-S"}')); perform t.do(t.step(no, 'DECIDE', jsonb_build_object('amount', given, 'reference', 'W-D') || case when asked > given then jsonb_build_object('rejected', asked - given) else '{}' end));
   perform t.do(t.step(no, 'RECEIVE', jsonb_build_object('amount', received, 'reference', 'W-B'))); end $$;
 create function t.order_sql(no text, code text, qty numeric) returns text language sql stable as $$ select format('select public.fn_save_orders(''PO'', %L)', jsonb_build_array(jsonb_build_object('order_no', no, 'order_date', current_date - 60, 'approved_on', current_date - 59, 'approval_ref', 'ERP-' || no, 'currency', 'EGP', 'stakeholder_id', t.id('DELTA'),
   'lines', jsonb_build_array(jsonb_build_object('line_no', 1, 'item_code', code, 'description_en', 'Goods', 'uom', 'KG', 'qty', qty, 'unit_price', 10))))) $$;
@@ -55,7 +55,7 @@ do $$ begin perform t.do(t.stl_sql('WS-1', 'WT-1', null, jsonb_build_object('rep
 select t.ok('V7.0', 'scenario 2: the excess is due: 840 and 12 months of 1.5 % with its VAT; the rest stays suspended', t.on('WT-1', 'payable') = 840 and t.on('WT-1', 'payable', 'MONTHLY_CHARGE') = 151.2 and t.on('WT-1', 'payable', 'VAT_ON_MONTHLY_CHARGE') = 21.17 and t.on('WT-1', 'suspended') = 14160, t.o('WT-1')::text);
 do $$ begin perform t.do(t.spay('WS-1', 'WR-1', jsonb_build_object('duty', t.on('WT-1', 'payable'), 'charge', t.on('WT-1', 'payable', 'MONTHLY_CHARGE'), 'vat', t.on('WT-1', 'payable', 'VAT_ON_MONTHLY_CHARGE'), 'other_vat', t.on('WT-1', 'payable', 'VAT')))); end $$;
 select t.refused('V7.0', 'scenario 2: the guarantee gives back no more than is discharged and paid', t.gmove('WG-1', 'RELEASE', jsonb_build_object('amount', 30001, 'component', 'DUTY', 'reference', 'WGX', 'declaration_id', t.decl('WT-1'))), 'Only 30000');
-do $$ begin perform t.do(t.gmove('WG-1', 'RELEASE', jsonb_build_object('amount', t.on('WT-1', 'assessed') - t.on('WT-1', 'suspended'), 'component', 'DUTY', 'reference', 'WGR', 'declaration_id', t.decl('WT-1')))); end $$;
+do $$ begin perform t.do(t.gmove('WG-1', 'RELEASE', jsonb_build_object('amount', t.on('WT-1', 'assessed') - t.on('WT-1', 'suspended'), 'component', 'DUTY', 'reference', 'WGR', 'declaration_id', t.decl('WT-1')))); perform t.given('WG-1'); end $$;
 select t.ok('V7.0', 'scenario 2: 15,840 are given back, 14,160 still secure what is suspended', t.lg_now('WG-1', 'used') = 14160 and t.on('WT-1', 'suspended') = 14160 and t.sview('WS-1') ->> 'paid' = 'PAID', t.gua('WG-1')::text);
 
 -- ---------- scenario 8: an approval of one authority says nothing about the other ----------

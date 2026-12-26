@@ -1,0 +1,56 @@
+-- Release 39, V7.1 section 32: a legal source says for whom and how it counts, has one status, keeps every earlier version, and is signed with a paper only.
+-- What an authority still has to say stands in a list of its own.
+set client_min_messages = warning;
+create function t.law(more jsonb default '{}') returns text language sql stable as $$ select t.rpc('fn_reg_source_save', '{"module": "TAD", "jurisdiction": "eg", "authority": "Customs", "regulation": "Test law of evidence", "says": "One month is a full month"}' || more) $$;
+create function t.law_row() returns jsonb language sql stable as $$ select s from jsonb_array_elements(public.fn_rcv_home() -> 'sources') s where s ->> 'regulation' = 'Test law of evidence' $$;
+create function t.law_as(more jsonb) returns text language sql stable as $$ select t.law(jsonb_build_object('id', t.law_row() ->> 'id') || more) $$;
+create function t.gap(more jsonb default '{}') returns text language sql stable as $$ select t.rpc('fn_evidence_gap_save', '{"module": "EZN", "what": "Test paper of the zone", "authority": "Zone"}' || more) $$;
+create function t.gap_row() returns jsonb language sql stable as $$ select g from jsonb_array_elements(public.fn_rcv_home() -> 'gaps') g where g ->> 'what' = 'Test paper of the zone' $$;
+create function t.law_id() returns uuid language sql stable security definer as $$ select id from cst.reg_source where regulation = 'Test law of evidence' $$;
+create function t.law_covers(day date) returns boolean language sql stable security definer as $$ select cst.fn_source_covers(t.law_id(), day) $$;
+grant execute on all functions in schema t to public;
+
+set role authenticated;
+select t.as_person('manager');
+select t.refused('no right', 'a manager changes what an authority has to say', t.gap(), 'Only a portal admin');
+select t.ok('legal evidence', 'a manager reads what is still missing, the most important first', (select count(*) >= 18 and min((g ->> 'priority')::int) = 1 from jsonb_array_elements(public.fn_rcv_home() -> 'gaps') g) and (public.fn_rcv_home() -> 'gaps' -> 0 ->> 'priority') = '1');
+select t.as_person('platform');
+do $$ begin perform t.do(t.law()); end $$;
+select t.ok('legal evidence', 'a source without a link is unverified', t.law_row() ->> 'status' = 'UNVERIFIED' and t.law_row() -> 'versions' = '[]', t.law_row()::text);
+do $$ begin perform t.do(t.law_as('{"url": "https://example.com/law", "rate": "1.5 % a month", "formula": "duty x rate x months", "basis": "Unpaid duty", "date_convention": "A started month is a full month", "official_title": "Test title", "source_document": "Issue 1", "published_on": "2020-11-12", "organization_type": "All", "regime": "Temporary admission", "product_category": "All", "exceptions": "None"}')); end $$;
+select t.ok('legal evidence', 'with a link it is located', t.law_row() ->> 'status' = 'LOCATED' and t.law_row() ->> 'rate' = '1.5 % a month' and t.law_row() ->> 'published_on' = '2020-11-12' and t.law_row() ->> 'date_convention' like 'A started%');
+do $$ begin perform t.do(t.law_as('{"url": "https://example.com/law", "stated": "UNDER_REVIEW"}')); end $$;
+select t.ok('legal evidence', 'then under review', t.law_row() ->> 'status' = 'UNDER_REVIEW');
+select t.refused('legal evidence', 'nobody signs what was not compared with the official text', t.law_as('{"url": "https://example.com/law", "approved_name": "Test Lawyer", "approved_as": "Lawyer", "approved_on": "2026-01-02", "approval_ref": "S-1"}'), 'Only a source that was compared');
+do $$ begin perform t.do(t.law_as('{"url": "https://example.com/law", "evidence": "SECONDARY", "verified": true}')); end $$;
+select t.ok('legal evidence', 'a translation somebody read is not a confirmed law', t.law_row() ->> 'status' = 'UNDER_REVIEW' and not cst.fn_source_confirmed(t.law_id()));
+select t.refused('legal evidence', 'a source that was confirmed changes with a reason only', t.law_as('{"url": "https://example.com/law", "evidence": "OFFICIAL", "verified": true}'), 'Enter why it changes');
+do $$ begin perform t.do(t.law_as('{"url": "https://example.com/law", "evidence": "OFFICIAL", "verified": true, "effective_from": "2020-11-13", "why": "Read in the Gazette"}')); end $$;
+select t.ok('legal evidence', 'the official text makes it verified', t.law_row() ->> 'status' = 'VERIFIED' and cst.fn_source_confirmed(t.law_id()));
+select t.refused('legal evidence', 'a signature needs its profession, day and paper', t.law_as('{"url": "https://example.com/law", "evidence": "OFFICIAL", "verified": true, "why": "x", "approved_name": "Test Lawyer"}'), 'the paper of the person who signed');
+do $$ begin perform t.do(t.law_as('{"url": "https://example.com/law", "evidence": "OFFICIAL", "verified": true, "effective_from": "2020-11-13", "why": "Signed", "approved_name": "Test Lawyer", "approved_as": "Lawyer", "approved_on": "2026-01-02", "approval_ref": "S-1"}')); end $$;
+select t.ok('legal evidence', 'and then professionally approved', t.law_row() ->> 'status' = 'APPROVED');
+do $$ begin perform t.do(t.law_as('{"url": "https://example.com/law", "evidence": "OFFICIAL", "verified": true, "effective_from": "2020-11-13", "stated": "DISPUTED", "why": "Customs reads it in another way"}')); end $$;
+select t.ok('legal evidence', 'a disputed source confirms nothing, whatever was signed before', t.law_row() ->> 'status' = 'DISPUTED' and not cst.fn_source_confirmed(t.law_id()) and not t.law_covers('2025-01-01'));
+do $$ begin perform t.do(t.law_as('{"url": "https://example.com/law", "evidence": "OFFICIAL", "verified": true, "effective_from": "2020-11-13", "stated": "SUPERSEDED", "why": "New law"}')); end $$;
+select t.ok('legal evidence', 'a replaced one confirms nothing today and still covers its own days', t.law_row() ->> 'status' = 'SUPERSEDED' and not cst.fn_source_confirmed(t.law_id()) and t.law_covers('2025-01-01'));
+do $$ begin perform t.do(t.law_as(jsonb_build_object('url', 'https://example.com/law', 'evidence', 'OFFICIAL', 'verified', true, 'effective_from', '2020-11-13', 'effective_to', current_date - 1, 'why', 'Ended'))); end $$;
+select t.ok('legal evidence', 'one whose last day is over has expired', t.law_row() ->> 'status' = 'EXPIRED');
+select t.ok('legal evidence', 'every earlier version stays with its reason', (select count(*) >= 7 and bool_or(v ->> 'why' = 'New law' and v -> 'was' ->> 'stated' = 'DISPUTED') and bool_or(v -> 'was' ->> 'rate' = '1.5 % a month') from jsonb_array_elements(t.law_row() -> 'versions') v), t.law_row() ->> 'versions');
+select t.refused('legal evidence', 'and nobody rewrites one', 'update cst.reg_source_version set why = ''x''', 'permission denied');
+reset role;
+select t.refused('legal evidence', 'also not in the database', 'update cst.reg_source_version set why = ''x''', 'append-only');
+set role authenticated;
+
+select t.refused('wrong input', 'missing evidence without its authority', t.gap('{"authority": " "}'), 'which authority has it');
+do $$ begin perform t.do(t.gap()); end $$;
+select t.refused('again', 'the same missing evidence twice', t.gap(), 'in the list already');
+select t.refused('legal evidence', 'an authority was asked on a day', t.gap(jsonb_build_object('id', t.gap_row() ->> 'id', 'status', 'ASKED')), 'on which the authority was asked');
+do $$ begin perform t.do(t.gap(jsonb_build_object('id', t.gap_row() ->> 'id', 'status', 'ASKED', 'asked_on', current_date - 3))); end $$;
+select t.refused('legal evidence', 'an answer has a paper', t.gap(jsonb_build_object('id', t.gap_row() ->> 'id', 'status', 'RECEIVED', 'received_on', current_date)), 'number of the paper');
+do $$ begin perform t.do(t.gap(jsonb_build_object('id', t.gap_row() ->> 'id', 'status', 'RECEIVED', 'asked_on', current_date - 3, 'received_on', current_date, 'reference', 'Z-7', 'source_id', t.law_id()))); end $$;
+select t.ok('legal evidence', 'the answer stands with its source', t.gap_row() ->> 'reference' = 'Z-7' and t.gap_row() ->> 'source_id' = t.law_id()::text);
+select t.refused('gone', 'missing evidence that does not exist', t.gap(jsonb_build_object('id', gen_random_uuid(), 'what', 'Other')), 'not found');
+select t.as_person('w_specialist');
+select t.ok('legal evidence', 'a person with a work role reads the sources too', jsonb_array_length(public.fn_rcv_home() -> 'gaps') >= 18);
+reset role;

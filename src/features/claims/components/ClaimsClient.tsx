@@ -7,11 +7,8 @@ import { useClaims, type Claims, type Tab } from '../hooks/useClaims'
 import type { Home } from '../lib/claims'
 import { ClaimsList } from './ClaimsList'
 import { ClaimWindow } from './ClaimWindow'
-import { Guarantees, GuaranteeWindow, MoveWindow } from './Guarantees'
 import { Overview } from './Overview'
 import { PaidDuty, PaymentWindow } from './PaidDuty'
-import { Programmes, ProgrammeWindow } from './Programmes'
-import { Sources, SourceWindow } from './Sources'
 import { StepWindow } from './StepWindow'
 
 // Tabs that are opened less often are fetched when somebody opens them. Without `loading` the tab before would stay in view.
@@ -21,7 +18,10 @@ const Forecast = dynamic(() => import('./Forecast').then(m => m.Forecast), { loa
 const Machinery = dynamic(() => import('./Machinery').then(m => m.Machinery), { loading })
 const Pairs = dynamic(() => import('./Pairs').then(m => m.Pairs), { loading })
 const RefusedGoods = dynamic(() => import('./RefusedGoods').then(m => m.RefusedGoods), { loading })
+const Sources = dynamic(() => import('./Sources').then(m => m.Sources), { loading })
 const ReturnedGoods = dynamic(() => import('./ReturnedGoods').then(m => m.ReturnedGoods), { loading })
+const Programmes = dynamic(() => import('./Programmes').then(m => m.ProgrammesTab), { loading })
+const Guarantees = dynamic(() => import('./Guarantees').then(m => m.GuaranteesTab), { loading })
 const Reports = dynamic(() => import('./Reports').then(m => m.Reports), { loading })
 
 const TABS: [Tab, string][] = [
@@ -63,13 +63,9 @@ function Content({ m, home, flash }: Part) {
       <OwnList m={m} home={home} flash={flash} />
       {m.tab === 'REPORTS' && <Reports home={home} flash={flash} />}
       {m.tab === 'SOURCES' && <Sources m={m} home={home} flash={flash} />}
-      <GuaranteeWindow m={m} />
-      <MoveWindow m={m} />
       <ClaimWindow m={m} home={home} />
       <StepWindow m={m} />
       <PaymentWindow m={m} />
-      <ProgrammeWindow m={m} home={home} />
-      <SourceWindow m={m} />
     </>
   )
 }

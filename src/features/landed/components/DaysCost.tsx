@@ -61,7 +61,7 @@ export function DaysCost({ m, home, at }: { m: Landed; home: Home; at: Boxes }) 
       </Btn>
       <div style={{ marginTop: 8 }}>
         <Hint>
-          While a container is out the amount is owed and grows; press UPDATE COST to count again. When the last
+          While a container is out the amount is owed and grows; it is counted again every night. When the last
           container is back, saving its day makes the cost final.
         </Hint>
       </div>

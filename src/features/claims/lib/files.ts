@@ -6,6 +6,7 @@ import {
   GUARANTEE_KINDS,
   labelIn,
   MODULES,
+  STATUS,
   SCHEMES,
   STATUSES,
   toReceive,
@@ -48,7 +49,24 @@ export const sourcesToShow = (list: Source[], shown: string) =>
 /** One row per source, with room for the answer of the person who compares it with the law */
 export const sourcesFile = (list: Source[]) =>
   list.map(s => ({
-    ...{ FOR: labelIn(MODULES, s.module), AUTHORITY: s.authority, LAW: s.regulation, ARTICLE: s.article },
-    ...{ 'WHAT IT SAYS': s.says, LINK: s.url, 'WHERE FROM': labelIn(EVIDENCE, s.evidence), NOTE: s.note },
-    ...{ CONFIRMED: s.verified_on, 'RIGHT OR WRONG': '', REMARK: '' },
+    ...{ FOR: labelIn(MODULES, s.module), COUNTRY: s.jurisdiction, AUTHORITY: s.authority, LAW: s.regulation },
+    ...{ ARTICLE: s.article, 'OFFICIAL TITLE': s.official_title, DOCUMENT: s.source_document, LINK: s.url },
+    ...{ 'WHAT IT SAYS': s.says, 'WHERE FROM': labelIn(EVIDENCE, s.evidence), PUBLISHED: s.published_on },
+    ...{ 'VALID FROM': s.effective_from, 'VALID TO': s.effective_to, 'KIND OF ORGANIZATION': s.organization_type },
+    ...{
+      'CUSTOMS REGIME': s.regime,
+      GOODS: s.product_category,
+      'COUNTS ON': s.basis,
+      FORMULA: s.formula,
+      RATE: s.rate,
+    },
+    ...{ EXCEPTIONS: s.exceptions, 'HOW DAYS COUNT': s.date_convention, NOTE: s.note },
+    ...{ STATUS: s.status && STATUS[s.status], CONFIRMED: s.verified_on, 'SIGNED BY': s.approved_name },
+    ...{ 'RIGHT OR WRONG': '', REMARK: '' },
   }))
+
+/** What an earlier version said, in one line */
+export const changed = (was: Record<string, unknown>) =>
+  Object.values(was)
+    .filter(v => typeof v === 'string')
+    .join(' · ')

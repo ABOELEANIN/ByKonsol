@@ -93,6 +93,8 @@ export type Settlement = {
   lots: S
   calc: Calc
   rule: { regime: string; valid_from: string; starts_at: string; basis: string; own: boolean; confirmed: boolean }
+  /** The exception it was sent with, or that lets it go out now */
+  exception: { exception_no: string; valid_until: string } | null
   sums: Sum[]
   kept: Kept[]
   payments: Payment[]
@@ -160,7 +162,9 @@ export type Answer = {
 export type Found = {
   id: string
   exposure_no: string
-  kind: 'EXCESS' | 'NO_ACCEPTANCE' | 'NOT_IN_ACCEPTANCE' | 'NOT_EXPLAINED' | 'NO_LOT' | 'NO_DECLARATION' | 'NO_DUTY'
+  kind:
+    | ('EXCESS' | 'NO_ACCEPTANCE' | 'NOT_IN_ACCEPTANCE' | 'NOT_EXPLAINED')
+    | ('NO_LOT' | 'NO_DECLARATION' | 'NO_DUTY' | 'NO_SHARE')
   report_id: string
   year: string
   year_open: boolean
@@ -215,6 +219,8 @@ export type Home = {
   rules: Rule[]
   found: Found[]
   lines: ImportLine[]
+  /** Official sources that a person confirmed */
+  sources: { id: number; name: string }[]
 }
 
 export const AMOUNTS: { value: Code; label: string }[] = [
@@ -266,6 +272,7 @@ export const DIFFERENCES: Opt[] = [
   { value: 'NO_LOT', label: 'No lot is written down' },
   { value: 'NO_DECLARATION', label: 'No import declaration' },
   { value: 'NO_DUTY', label: 'The duty is not known' },
+  { value: 'NO_SHARE', label: 'Several imports without an approved share' },
 ]
 export const STATES: Opt[] = [
   { value: 'OPEN', label: 'Without an answer' },

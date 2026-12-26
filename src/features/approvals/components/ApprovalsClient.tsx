@@ -6,13 +6,15 @@ import { useApprovals, type Loaded, type Tab } from '../hooks/useApprovals'
 import { Decided } from './Decided'
 import { DecisionWindow, WaitingList } from './WaitingList'
 import { Handovers, HandoverWindow } from './Handovers'
+import { WorkRoles } from './WorkRoles'
 
 const TABS: [Tab, string][] = [
   ['waiting', 'WAITING'],
   ['absence', 'DURING AN ABSENCE'],
   ['decided', 'DECIDED HERE'],
 ]
-const PAGES = { waiting: WaitingList, absence: Handovers, decided: Decided }
+const MANAGERS: [Tab, string][] = [['roles', 'WORK ROLES']]
+const PAGES = { waiting: WaitingList, absence: Handovers, decided: Decided, roles: WorkRoles }
 
 function Loadable({ m }: { m: Loaded }) {
   const Page = PAGES[m.tab]
@@ -24,7 +26,7 @@ function Loadable({ m }: { m: Loaded }) {
           <Word>You approve for</Word> <Value>{`${s.name} → ${s.last_day}`}</Value>
         </div>
       ))}
-      <Tabs tabs={TABS} at={m.tab} go={m.setTab} />
+      <Tabs tabs={m.home.manager ? [...TABS, ...MANAGERS] : TABS} at={m.tab} go={m.setTab} />
       <Page m={m} />
       <DecisionWindow m={m} />
       <HandoverWindow m={m} />

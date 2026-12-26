@@ -34,8 +34,18 @@ create function t.used_sql(kg numeric, first_lot text, ecd text default null, sc
 create function t.claim_id(no text) returns uuid language sql stable security definer as $$ select id from cst.claim where claim_no = no $$;
 create function t.step(no text, action text, more jsonb default '{}') returns text language sql stable as $$ select t.rcv('claim_event', jsonb_build_object('claim_id', t.claim_id(no), 'action', action) || more) $$;
 create function t.event(no text, a text) returns bigint language sql stable security definer as $$ select max(e.id) from cst.claim_event e where e.claim_id = t.claim_id(no) and e.action = a $$;
+-- a rule that no official source confirms lets a record out only with an exception that somebody else approved; here it is written straight into the tables
+create function t.allow(record uuid) returns void language plpgsql security definer as $$ declare v uuid; begin
+  if not exists (select 1 from cst.fn_unconfirmed(t.id('NILE')) x where x.about_id = record) then return; end if;
+  insert into cst.rule_exception (tenant_id, exception_no, legal_basis, reason, valid_until, status, decided_by, decided_at) values (t.id('NILE'), 'EX ' || gen_random_uuid(), 'Letter', 'Test', current_date + 30, 'APPROVED', t.id('approver'), now()) returning id into v;
+  insert into cst.rule_exception_item (exception_id, tenant_id, about, about_id, rule, label) select v, t.id('NILE'), x.about, x.about_id, x.rule, x.label from cst.fn_unconfirmed(t.id('NILE')) x where x.about_id = record;
+end $$;
 create function t.gid(no text) returns uuid language sql stable security definer as $$ select id from cst.guarantee where guarantee_no = no $$;
 create function t.gmove(no text, kind text, more jsonb) returns text language sql stable as $$ select t.rcv('guarantee_move', jsonb_build_object('guarantee_id', t.gid(no), 'kind', kind) || more) $$;
+-- the second person decides about a release, a reversal, a return or a replacement
+create function t.gwait(no text) returns cst.guarantee_request language sql stable security definer as $$ select r from cst.guarantee_request r where r.guarantee_id = t.gid(no) order by r.created_at desc, r.status = 'PROPOSED' desc limit 1 $$;
+create function t.gstep(no text, action text, note text default null) returns text language sql stable as $$ select format('select public.fn_rcv_guarantee_step(%L)', jsonb_build_object('id', (t.gwait(no)).id, 'action', action, 'note', note)) $$;
+create function t.given(no text) returns void language plpgsql as $$ begin perform t.as_person('approver'); perform t.do(t.gstep(no, 'APPROVE')); perform t.as_person('manager'); end $$;
 create function t.gmove_id(no text, k text) returns bigint language sql stable security definer as $$ select max(id) from cst.guarantee_move where guarantee_id = t.gid(no) and kind = k $$;
 create function t.drw(no text, icd text, amount numeric, more jsonb default '{}') returns text language sql stable as $$
   select t.rcv('claim', jsonb_build_object('module', 'DRW', 'claim_no', no, 'lines', jsonb_build_array(jsonb_build_object('declaration_line_id', t.dline(icd), 'amount', amount))) || more) $$;
@@ -144,7 +154,7 @@ select t.refused('claims', 'without a confirmed legal source a reason is needed'
 do $$ begin perform t.do(t.step('DB-1', 'APPROVE', '{"note": "Article 36 read by our lawyer"}')); end $$;
 select t.ok('claims', 'approval inside the organization is not the approval of customs', t.claim('DB-1') ->> 'status' = 'READY' and (t.claim('DB-1') ->> 'approved')::numeric = 0 and t.money('outstanding') = 0);
 select t.refused('claims', 'sending needs the receipt of the authority', t.step('DB-1', 'SUBMIT'), 'document that proves it');
-do $$ begin perform t.do(t.step('DB-1', 'SUBMIT', jsonb_build_object('reference', 'A-1', 'due_on', current_date + 30))); perform t.do(t.step('DB-1', 'ASK', '{"note": "invoice"}')); perform t.do(t.step('DB-1', 'EXAMINE')); end $$;
+do $$ begin perform t.allow(t.claim_id('DB-1')); perform t.do(t.step('DB-1', 'SUBMIT', jsonb_build_object('reference', 'A-1', 'due_on', current_date + 30))); perform t.do(t.step('DB-1', 'ASK', '{"note": "invoice"}')); perform t.do(t.step('DB-1', 'EXAMINE')); end $$;
 select t.refused('claims', 'no money before a decision', t.step('DB-1', 'RECEIVE', '{"amount": 1, "reference": "B-1"}'), 'not possible now');
 select t.ok('claims', 'its next day is among the deadlines', exists (select 1 from jsonb_array_elements(t.home('deadlines')) d where d ->> 'kind' = 'CLAIM' and d ->> 'what' = 'DB-1' and (d ->> 'days_left')::int = 30));
 
@@ -159,7 +169,7 @@ select t.refused('claims', 'the same export value twice in one programme', t.edf
 do $$ begin perform t.do(t.edf('ES-2', 'X-3', 1000, 5, '{"programme": "Freight"}')); end $$;
 select t.ok('claims', 'another programme is asked for on its own', (t.claim('ES-2') ->> 'claimed')::numeric = 50);
 do $$ begin perform t.do(t.step('ES-1', 'REVIEW')); perform t.as_person('approver'); perform t.do(t.step('ES-1', 'APPROVE', '{"note": "letter of the Fund"}'));
-  perform t.do(t.step('ES-1', 'SUBMIT', '{"reference": "F-1"}')); perform t.do(t.step('ES-1', 'DECIDE', '{"amount": 450000, "reference": "F-2"}')); end $$;
+  perform t.allow(t.claim_id('ES-1')); perform t.do(t.step('ES-1', 'SUBMIT', '{"reference": "F-1"}')); perform t.do(t.step('ES-1', 'DECIDE', '{"amount": 450000, "reference": "F-2"}')); end $$;
 reset role;
 select t.breaks('record money received', 'manager', t.step('ES-1', 'RECEIVE', '{"amount": 300000, "reference": "B-2"}'), 'cst.claim_event', t.claim_tables());
 set role authenticated;
@@ -192,8 +202,22 @@ select t.refused('guarantees', 'customs gives it back, not the export', t.gmove(
 select t.refused('guarantees', 'not more than is in use for the declaration', t.gmove('G-1', 'RELEASE', jsonb_build_object('amount', 701, 'reference', 'C-1', 'declaration_id', t.decl('T-1'))), 'Only 700.00 is in use');
 select t.refused('guarantees', 'the amount stays above what is in use', t.rcv('guarantee', jsonb_build_object('id', t.gid('G-1'), 'guarantee_no', 'G-1', 'kind', 'BANK', 'currency', 'EGP', 'amount', 600, 'issued_on', current_date - 30, 'expires_on', current_date + 20)), 'below the 700.00');
 do $$ begin perform t.do(t.gmove('G-1', 'RELEASE', jsonb_build_object('amount', 200, 'reference', 'C-1', 'declaration_id', t.decl('T-1')))); end $$;
+select t.ok('guarantees', 'a release waits for a second person, and until then everything stays in use', (t.gua('G-1') ->> 'used')::numeric = 700 and (t.gua('G-1') #>> '{waits,amount}')::numeric = 200 and (t.gua('G-1') #>> '{waits,mine}')::boolean, t.gua('G-1') ->> 'waits');
+select t.refused('again', 'a second change while one waits', t.gmove('G-1', 'RELEASE', jsonb_build_object('amount', 1, 'reference', 'C-2', 'declaration_id', t.decl('T-1'))), 'waits for a second person');
+select t.refused('guarantees', 'who prepared a release does not approve it', t.gstep('G-1', 'APPROVE'), 'Another person');
+select t.as_person('purchaser');
+select t.refused('no right', 'an internal user decides about a guarantee', t.gstep('G-1', 'APPROVE'), 'Only a manager');
+select t.as_person('approver');
+select t.refused('wrong input', 'a release refused without a reason', t.gstep('G-1', 'REFUSE'), 'Enter the reason');
+select t.refused('guarantees', 'only the person who prepared it takes it back', t.gstep('G-1', 'TAKE_BACK'), 'Only the person who prepared');
+reset role;
+select t.breaks('decide about a guarantee', 'approver', t.gstep('G-1', 'APPROVE'), 'cst.guarantee_move', '{cst.guarantee_request,cst.guarantee_move}');
+set role authenticated;
+select t.refused('again', 'decide about a guarantee twice', t.gstep('G-1', 'APPROVE'), 'decided already');
+select t.as_person('manager');
+select t.ok('guarantees', 'approved by another person it counts', (t.gua('G-1') ->> 'used')::numeric = 500 and t.gua('G-1') ->> 'waits' is null);
 select t.refused('guarantees', 'a use is not reversed below its release', t.gmove('G-1', 'REVERSAL', jsonb_build_object('note', 'x', 'reverses_id', t.gmove_id('G-1', 'USE'))), 'Reverse the release first');
-do $$ begin perform t.do(t.gmove('G-1', 'REVERSAL', jsonb_build_object('note', 'wrong letter', 'reverses_id', t.gmove_id('G-1', 'RELEASE')))); end $$;
+do $$ begin perform t.do(t.gmove('G-1', 'REVERSAL', jsonb_build_object('note', 'wrong letter', 'reverses_id', t.gmove_id('G-1', 'RELEASE')))); perform t.given('G-1'); end $$;
 select t.refused('again', 'a release reversed twice', t.gmove('G-1', 'REVERSAL', jsonb_build_object('note', 'x', 'reverses_id', t.gmove_id('G-1', 'RELEASE'))), 'already reversed');
 select t.ok('V5.0', '10: a reversed release is in use again', (t.gua('G-1') ->> 'used')::numeric = 700);
 do $$ begin perform t.do(t.gmove('G-1', 'EXTEND', jsonb_build_object('new_expiry', current_date + 200, 'reference', 'L-1'))); end $$;

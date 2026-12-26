@@ -156,6 +156,7 @@ const factsOf = (s: Settlement): [string, string | null][] => [
   ['HAS TO BE SETTLED SINCE', s.required_on],
   ['LAST DAY TO PAY', s.due_on],
   ['ASSESSMENT', [s.assessment_no, s.assessed_on].filter(Boolean).join(' · ')],
+  ['EXCEPTION', s.exception && `${s.exception.exception_no} · ${s.exception.valid_until}`],
   ['PREPARED BY', s.prepared],
   ['APPROVED BY', s.approver],
   ['PAYMENT ALLOWED BY', s.authoriser],

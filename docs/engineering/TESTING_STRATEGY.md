@@ -21,7 +21,7 @@ What each database test does is in [tests/db/README.md](../../tests/db/README.md
 [tests/screens/README.md](../../tests/screens/README.md).
 
 Numbers that nobody chose: `59_random_years.sql` makes random imports, factory orders, claims and payments and compares what must always be equal, with
-a number that repeats a run. The 15 scenarios of the programme V7.0 are in `58_yearly_ways.sql` and `60_whole_ways.sql`.
+a number that repeats a run. The scenarios 1 to 15 are in `58_yearly_ways.sql` and `60_whole_ways.sql`, 16 to 22 in `67` to `69`, the screen tests and [ACCESS_AND_ADDRESS.md](ACCESS_AND_ADDRESS.md).
 
 What ran on a release is read from the logs by `scripts/release-evidence.mjs` and added to the release as `release-evidence.json`: tests of another
 commit count only when all its files are the same.

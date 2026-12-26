@@ -41,7 +41,7 @@ do $$ declare owed numeric := t.owed_all(); begin
   perform t.do(t.gmove('L-A', 'CLAIM', jsonb_build_object('amount', 100, 'component', 'DUTY', 'reference', 'CL-1', 'declaration_id', t.decl('T-1'))));
   perform t.ok('guarantees', 'a claim takes the amount out of the guarantee, and what is owed stays until it is paid', t.lg_now('L-A', 'amount') = 700 and t.lg_now('L-A', 'used') = 500 and t.owed_all() is not distinct from owed);
 end $$;
-do $$ begin perform t.do(t.gmove('L-A', 'REVERSAL', jsonb_build_object('note', 'wrong letter', 'reverses_id', t.gmove_id('L-A', 'CLAIM')))); end $$;
+do $$ begin perform t.do(t.gmove('L-A', 'REVERSAL', jsonb_build_object('note', 'wrong letter', 'reverses_id', t.gmove_id('L-A', 'CLAIM')))); perform t.given('L-A'); end $$;
 select t.ok('guarantees', 'a claim taken back gives both back', t.lg_now('L-A', 'amount') = 800 and t.lg_now('L-A', 'used') = 600);
 reset role;
 select t.ok('guarantees', 'what it was worth yesterday is still known', cst.fn_guarantee_worth(t.gid('L-A'), current_date - 1) = 1000 and cst.fn_guarantee_worth(t.gid('L-A'), current_date) = 800);
@@ -57,14 +57,16 @@ select t.refused('guarantees', 'nor by one that covers less', t.gmove('L-A', 'RE
 select t.refused('guarantees', 'nor by one for another regime', t.gmove('L-A', 'REPLACE', jsonb_build_object('reference', 'RP', 'other_id', t.gid('L-ZONE'))), 'another regime');
 select t.refused('guarantees', 'nor by one that has ended', t.gmove('L-A', 'REPLACE', jsonb_build_object('reference', 'RP', 'other_id', t.gid('L-OLD'))), 'does not count on this day');
 reset role;
-select t.breaks('replace a guarantee', 'manager', t.gmove('L-A', 'REPLACE', jsonb_build_object('reference', 'RP-1', 'other_id', t.gid('L-C'))), 'cst.guarantee_move', '{cst.guarantee,cst.guarantee_move}');
+select t.breaks('replace a guarantee', 'manager', t.gmove('L-A', 'REPLACE', jsonb_build_object('reference', 'RP-1', 'other_id', t.gid('L-C'))), 'cst.guarantee_request', '{cst.guarantee_request}');
 set role authenticated;
+do $$ begin perform t.do(t.gstep('L-A', 'TAKE_BACK')); perform t.ok('guarantees', 'taken back, nothing waits and nothing moved', t.gua('L-A') ->> 'waits' is null and t.lg_now('L-A', 'used') = 600);
+  perform t.do(t.gmove('L-A', 'REPLACE', jsonb_build_object('reference', 'RP-1', 'other_id', t.gid('L-C')))); perform t.given('L-A'); end $$;
 select t.ok('guarantees', 'the new one secures the same, amount by amount', t.lg_now('L-A', 'used') = 0 and t.lg_now('L-C', 'used') = 600 and t.gua('L-A') ->> 'ended_how' = 'REPLACED' and t.gua('L-A') ->> 'replaced_with' = 'L-C'
   and (select count(*) = 2 and sum((m ->> 'amount')::numeric) = 600 and bool_and(m ->> 'other' = 'L-A') from jsonb_array_elements(t.gua('L-C') -> 'moves') m), t.gua('L-C')::text);
 select t.refused('again', 'a guarantee replaced twice', t.gmove('L-A', 'REPLACE', jsonb_build_object('reference', 'RP', 'other_id', t.gid('L-C'))), 'ended on');
 select t.refused('guarantees', 'one that ended is not used again', t.gmove('L-A', 'USE', '{"amount": 1, "component": "DUTY"}'), 'ended on');
 select t.refused('guarantees', 'nor changed', t.lg('L-A', 800, jsonb_build_object('id', t.gid('L-A'))), 'ended on');
-do $$ declare was numeric := t.money('guaranteed'); begin perform t.do(t.gmove('L-B', 'CANCEL', '{"reference": "CA-1"}'));
+do $$ declare was numeric := t.money('guaranteed'); begin perform t.do(t.gmove('L-B', 'CANCEL', '{"reference": "CA-1"}')); perform t.given('L-B');
   perform t.ok('guarantees', 'a cancelled one counts no more', t.money('guaranteed') = was - 500 and t.gua('L-B') ->> 'ended_how' = 'CANCELLED'); end $$;
 
 -- Finance is told, reminded, and then the managers are
@@ -120,9 +122,10 @@ select t.ok('export support', 'of two rates that fit the lowest counts, and it i
 select t.refused('export support', 'a programme for other countries', t.edf('G7-X', 'G7-1', 50000, 5, '{"programme": "Far away"}'), 'not for exports to EG');
 do $$ begin perform t.do(t.edf('G7-C', 'G7-1', 30000, 5, '{"programme": "Markets"}')); perform t.do(t.step('G7-C', 'REVIEW')); perform t.as_person('approver'); perform t.do(t.step('G7-C', 'APPROVE', '{"note": "The source is not confirmed yet"}')); perform t.as_person('manager'); end $$;
 select t.ok('export support', 'what a claim asks for is expected no more', (t.forecast('G7-1', 'Markets') ->> 'open_value')::numeric = 20000 and (t.forecast('G7-1', 'Markets') ->> 'expected')::numeric = 1000);
+select t.allow(t.claim_id('G7-C'));
 select t.refused('export support', 'a claim is not sent before the money came in', t.step('G7-C', 'SUBMIT', '{"reference": "F-1"}'), '60 % of its value came in from abroad, the programme asks for 80 %');
 do $$ begin perform t.do(t.money_in('G7-1', 250, '{"reference": "SWIFT-2"}')); end $$;
-do $$ begin perform t.do(t.step('G7-C', 'SUBMIT', '{"reference": "F-1"}')); perform t.ok('export support', 'with 85 % it is', t.step('G7-C', 'SUBMIT') is not null and exists (select 1 from jsonb_array_elements(t.home('claims')) c where c ->> 'claim_no' = 'G7-C' and c ->> 'status' = 'SUBMITTED')); end $$;
+do $$ begin perform t.allow(t.claim_id('G7-C')); perform t.do(t.step('G7-C', 'SUBMIT', '{"reference": "F-1"}')); perform t.ok('export support', 'with 85 % it is', t.step('G7-C', 'SUBMIT') is not null and exists (select 1 from jsonb_array_elements(t.home('claims')) c where c ->> 'claim_no' = 'G7-C' and c ->> 'status' = 'SUBMITTED')); end $$;
 select t.refused('wrong input', 'export money taken back without a reason', t.rpc('fn_export_receipt_save', jsonb_build_object('reverses_id', t.receipt('G7-1'))), 'Enter the reason');
 do $$ begin perform t.do(t.rpc('fn_export_receipt_save', jsonb_build_object('reverses_id', t.receipt('G7-1'), 'note', 'another export'))); end $$;
 select t.ok('export money', 'what was taken back counts no more and stays to be seen', (select (e ->> 'received')::numeric = 600 and jsonb_array_length(e -> 'receipts') = 3 from jsonb_array_elements(public.fn_edf_forecast() -> 'exports') e where e ->> 'declaration_no' = 'G7-1'));

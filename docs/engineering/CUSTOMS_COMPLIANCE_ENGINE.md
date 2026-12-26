@@ -150,7 +150,8 @@ with an opposite line. The duty is never entered as a cost: it is read from the 
 
 Container days (`ops.fn_unit_days`): the day after the arrival is day 1; a container that is not returned counts until today; the return of one
 container never ends the days of another. The amount can be booked as a cost of the consignments (`public.fn_lcm_days_save`): owed while a container is
-out, actual when the last one is back. A container that is saved again corrects it by itself; the days that only pass are counted with UPDATE COST.
+out, actual when the last one is back. A container that is saved again corrects it by itself; the days that only pass are
+counted every night by `cst.fn_days_cost_run()` (job `container-days-cost`), for costs that a person added once.
 
 Prices of contracts (`ops.contract_price`) are worked out for the consignments that came while the contract was valid (`cst.fn_price_offers`): for a
 consignment, container, TEU, kg, cubic metre, percent of the value, or container and day. They are planned costs, never an invoice.
@@ -238,6 +239,11 @@ the header, footer and stamp of DOCUMENT SETTINGS, and without buttons.
 
 `cst.zone_order` is one batch and `cst.zone_move` its movements: taken into work, back to the store, scrap, loss and by-product; without an order, local
 material that came in and goods that left, each with its paper. A movement is never changed: a second row takes it back with a reason.
+
+Products that are ready before the whole batch are delivered with `public.fn_zone_order_part`. The part becomes a finished order of its own
+(`cst.zone_order.part_of`, number of the order with /1, /2) and its material moves from the order into it on one day, so the book of customs,
+certificates, exports, periods and the trace of the material count it like any other order. The rest stays in work. The last part is the end of the order
+itself. A part that was typed wrong is opened again and corrected.
 
 None of this lets goods out of custody. The balance of a lot in the book of customs stays the same, and `cst.fn_zone_places` only says where it is:
 

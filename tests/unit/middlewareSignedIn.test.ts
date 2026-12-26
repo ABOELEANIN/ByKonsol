@@ -15,11 +15,11 @@ async function token(key: CryptoKey, exp: number) {
   return `${body}.${b64(sig)}`
 }
 /** opens /inbox with this token kept in the browser */
-async function open(access_token: string, exp: number) {
+async function open(access_token: string, exp: number, path = '/inbox', more = '') {
   const kept = { access_token, refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: exp, user: {} }
   const ref = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).hostname.split('.')[0]
   const cookie = `sb-${ref}-auth-token=base64-${b64(JSON.stringify(kept))}`
-  return middleware(new NextRequest('http://localhost:3000/inbox', { headers: { cookie } }))
+  return middleware(new NextRequest(`http://localhost:3000${path}`, { headers: { cookie: cookie + more } }))
 }
 const inOneHour = () => Math.floor(Date.now() / 1000) + 3600
 
@@ -42,6 +42,15 @@ describe('middleware, with a sign-in token', () => {
     const exp = inOneHour()
     expect((await open(await token(ours.privateKey, exp), exp)).status).toBe(200)
     expect(asked).not.toContain('/auth/v1/user')
+  })
+  it('after Google or a new password, /start leads to the page that was wanted, never to another site', async () => {
+    const exp = inOneHour()
+    const signedIn = await token(ours.privateKey, exp)
+    const wanted = await open(signedIn, exp, '/start', '; byk_wanted=%2Fshipments%2F42%3Ftab%3Da')
+    expect(wanted.headers.get('location')).toBe('http://localhost:3000/shipments/42?tab=a')
+    expect((await open(signedIn, exp, '/start', '; byk_wanted=%2F%2Fevil.example')).status).toBe(200)
+    expect((await open(signedIn, exp, '/inbox', '; byk_wanted=%2Fshipments%2F42')).status).toBe(200)
+    expect((await open(signedIn, exp, '/start')).status).toBe(200)
   })
   it('asks once more for the key when the connection was closed', async () => {
     const answers = globalThis.fetch

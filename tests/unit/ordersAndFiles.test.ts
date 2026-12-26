@@ -188,8 +188,8 @@ describe('a tariff in use', () => {
 
 describe('the file of a shipment', () => {
   const F: ShipmentFile = { closed: false, open: [{ code: 'BILLS', n: 1, what: 'B-2' }], events: [] }
-  const open = async (file: ShipmentFile | null) => {
-    page = (await partOf(FileCard as never, { shipmentId: 's1', file } as never)) as never
+  const open = async (file: ShipmentFile | null, mayClose = true) => {
+    page = (await partOf(FileCard as never, { shipmentId: 's1', file, mayClose } as never)) as never
     await page.unfold()
   }
   it('names what is open and cannot be closed over it', async () => {
@@ -200,6 +200,10 @@ describe('the file of a shipment', () => {
     await page.leave()
     await open(null)
     expect(page.text()).toBe('')
+    await page.leave()
+    await open({ ...F, open: [] }, false)
+    expect(page.text()).toContain('Nothing is open')
+    expect(page.button('CLOSE THE FILE')).toBeUndefined()
   })
   it('is closed, and opened again only with a reason', async () => {
     serve({})

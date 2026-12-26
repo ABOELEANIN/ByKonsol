@@ -15,10 +15,10 @@ vi.mock('@/infra/supabase/client', () => ({ createClient: () => client.db }))
 vi.mock('@/shared/lib/download', () => ({ saveBlob: saved, downloadCsv: listed }))
 vi.mock('@/features/documents/lib/printReport', async real => ({ ...(await real<object>()), printReport: printed }))
 import { AdjustmentsClient } from '@/features/adjustments'
-import type { Adjustment, Home, Lot, Waiting } from '@/features/adjustments/lib/adjustments'
+import type { Adjustment, Home, Lot, Rate, Waiting } from '@/features/adjustments/lib/adjustments'
 import { reportParts, summary } from '@/features/adjustments/lib/report'
 import { entriesOf, fits, toBook } from '@/features/adjustments/lib/books'
-import { beforeAfter, grouped, placed, totals, wholeOf } from '@/features/adjustments/lib/sums'
+import { beforeAfter, grouped, placed, rateText, totals, wholeOf } from '@/features/adjustments/lib/sums'
 
 let server: ReturnType<typeof fakeDb>
 let page: Awaited<ReturnType<typeof partOf<object>>> | undefined
@@ -66,9 +66,30 @@ const A: Adjustment = {
     used: { accepted: 880, actual: 1000, excess: 120, norms: 'ICA-7' },
   },
   parts: [
-    { code: 'DUTY_PRINCIPAL_DUE', amount: 100000, accounting: 'COST_OF_GOODS', account: '1310', basis: 'IAS 2' },
-    { code: 'ADDITIONAL_CUSTOMS_CHARGE', amount: 18000, accounting: 'EXPENSE', account: '5400', basis: null },
-    { code: 'VAT_ON_ADDITIONAL_CUSTOMS_CHARGE', amount: 2520, accounting: 'RECEIVABLE', account: null, basis: null },
+    {
+      code: 'DUTY_PRINCIPAL_DUE',
+      amount: 100000,
+      source_amount: 2000,
+      accounting: 'COST_OF_GOODS',
+      account: '1310',
+      basis: 'IAS 2',
+    },
+    {
+      code: 'ADDITIONAL_CUSTOMS_CHARGE',
+      amount: 18000,
+      source_amount: 360,
+      accounting: 'EXPENSE',
+      account: '5400',
+      basis: null,
+    },
+    {
+      code: 'VAT_ON_ADDITIONAL_CUSTOMS_CHARGE',
+      amount: 2520,
+      source_amount: 50.4,
+      accounting: 'RECEIVABLE',
+      account: null,
+      basis: null,
+    },
   ],
   lots: [LOT],
   events: [{ id: 1, action: 'PREPARED', happened_on: '2026-12-20', reference: 'R-1', note: 'first', by: 'Mona' }],
@@ -76,7 +97,8 @@ const A: Adjustment = {
     { nr: 2, kind: 'REMINDER', sent_on: '2026-12-22', error: 'Nobody can be told', people: null },
     { nr: 1, kind: 'FIRST', sent_on: '2026-12-20', error: null, people: 'Sara' },
   ],
-  ...{ books_total: 120520, books: null },
+  ...{ books_total: 120520, books: null, checks: [], fx_differences: [], source_currency: 'EGP', book_rate: null },
+  ...{ fx_how: null, fx_on: null, fx_source: null, fx_rounding: 0 },
   papers: [],
 }
 const W: Waiting = {
@@ -89,6 +111,7 @@ const W: Waiting = {
   ...{ prepared: false, job: null },
 }
 const HOME: Home = {
+  rates: [],
   ...{ organization: 'o1', currency: 'EGP', people: [{ id: 'u2', name: 'Sara' }], adjustments: [A], waiting: [W] },
   books: [],
   lines: [
@@ -213,7 +236,7 @@ describe('landed cost adjustments', () => {
     await p.fill('REASON', 'checked')
     await p.press('SAVE')
     expect(sent('save')).toMatchObject({
-      p: { id: 'a1', reason: 'checked', duty: '100000', places: [{ by_hand_why: 'counted', raw_qty: 200 }] },
+      p: { id: 'a1', reason: 'checked', duty: '2000', places: [{ by_hand_why: 'counted', raw_qty: 200 }] },
     })
   })
 
@@ -324,6 +347,7 @@ describe('the books', () => {
           credit: '',
           currency: 'EGP',
           text: '',
+          organization: '',
         },
       ],
     })
@@ -341,11 +365,12 @@ describe('the books', () => {
       { ACCOUNT: '', DEBIT: 2520, CREDIT: 0 },
     ])
   })
-  it('an entry fits only with the same amount and currency', () => {
+  it('an entry fits only when every point of it fits', () => {
     const books = { entry_no: 'J-1', booked_on: '2026-12-21', currency: 'EGP', total: 120520 }
-    expect(fits({ ...A, books })).toBe(true)
-    expect(fits({ ...A, books: { ...books, total: 120519 } })).toBe(false)
-    expect(fits({ ...A, books: { ...books, currency: 'USD' } })).toBe(false)
+    const total = { what: 'TOTAL' as const, account: null, needed: '120520', shown: '120520', fits: true }
+    const account = { what: 'ACCOUNT' as const, account: '1310', needed: '100000', shown: '18000', fits: false }
+    expect(fits({ books, checks: [total] })).toBe(true)
+    expect(fits({ books, checks: [total, account] })).toBe(false)
     expect(fits(A)).toBe(false)
   })
   const choose = async (file: File) => {
@@ -392,5 +417,78 @@ describe('the books', () => {
     expect(p.text()).toContain('The number of the entry was typed.')
     await p.press('CHECKED AGAINST THE BOOKS')
     expect(() => p.box('NUMBER OF')).toThrow()
+  })
+})
+
+describe('another currency than the books', () => {
+  const USD = {
+    ...{ source_currency: 'USD', book_rate: 50, fx_how: 'MULTIPLY' as const, fx_on: '2026-12-20', fx_source: 'Bank' },
+    ...{ fx_rounding: 0.01, status: 'POSTED' as const },
+    checks: [
+      { what: 'TOTAL' as const, account: null, needed: '120520', shown: '120520', fits: true },
+      { what: 'ACCOUNT' as const, account: '1310', needed: '100000', shown: '18000', fits: false },
+    ],
+    fx_differences: [
+      {
+        ...{ kind: 'PAYMENT' as const, happened_on: '2026-12-28', reference: 'RC-5', source_amount: 2410.4 },
+        ...{ rate_books: 50, rate_then: 52, amount: 4820.8 },
+      },
+    ],
+  }
+  const RATE: Rate = {
+    ...{ id: 4, from_currency: 'USD', to_currency: 'EGP', rate: 50, rate_on: '2026-12-20', source: 'Bank' },
+    ...{ status: 'PROPOSED', decided_why: null, mine: false, by: 'Mona', decider: null },
+  }
+  it('says the rate the way round it was written down', () => {
+    expect(rateText(A)).toBe('')
+    expect(rateText({ ...A, ...USD })).toBe('1 USD = 50 EGP · 2026-12-20 · Bank')
+    expect(rateText({ ...A, ...USD, fx_how: 'DIVIDE', book_rate: 0.02 })).toMatch(/^1 EGP = 0.02 USD/)
+  })
+  it('shows both amounts, what does not fit in the books, and the exchange difference apart', async () => {
+    const p = await open(
+      undefined,
+      at({ ...USD, books: { entry_no: 'J-1', booked_on: '2026-12-21', currency: 'EGP', total: 120520 } }),
+    )
+    await p.press('SHOW')
+    expect(p.text()).toContain('1 USD = 50 EGP')
+    expect(p.text()).toContain('360.00')
+    expect(p.text()).toContain('0.01 EGP')
+    expect(p.text()).toContain('Account 1310')
+    expect(p.text()).toContain('4,820.80')
+    await p.press('ANOTHER ENTRY IN THE BOOKS')
+    await p.fill('NUMBER OF THE ENTRY IN THE BOOKS', 'J-2')
+    await p.fill('NOTE', 'wrong account')
+    await p.press('SAVE')
+    expect(server.last('rpc.fn_lca_step', 'call')).toMatchObject({ p: { action: 'POSTED', reference: 'J-2' } })
+    const parts = reportParts({ ...A, ...USD })
+    expect(JSON.stringify(parts)).toContain('Exchange differences, not part of the settlement')
+    for (const part of parts) for (const r of part.rows) expect(r).toHaveLength(part.heads.length)
+  })
+  it('writes a rate down, and another person approves, refuses or takes it back', async () => {
+    const p = await open('EXCHANGE RATES')
+    expect(p.text()).toContain('No exchange rates yet.')
+    await p.press('+ NEW RATE')
+    await p.fill('ONE UNIT OF', 'USD')
+    await p.fill('IS THIS MUCH', '50')
+    await p.fill('WHERE THE RATE COMES FROM', 'Bank')
+    server.answers['rpc.fn_lca_home'] = { ...HOME, rates: [RATE] }
+    await p.press('SAVE')
+    expect(server.last('rpc.fn_fx_rate_save', 'call')).toMatchObject({
+      p: { from_currency: 'USD', to_currency: 'EGP', rate: '50', source: 'Bank' },
+    })
+    await because('REFUSE', 'old rate')
+    expect(server.last('rpc.fn_fx_rate_step', 'call')).toEqual({ p_id: 4, p_action: 'REFUSE', p_note: 'old rate' })
+    server.answers['rpc.fn_lca_home'] = {
+      ...HOME,
+      rates: [
+        { ...RATE, status: 'APPROVED' },
+        { ...RATE, id: 3, status: 'REFUSED', decided_why: 'typed wrong' },
+      ],
+    }
+    await p.press('APPROVE')
+    expect(server.last('rpc.fn_fx_rate_step', 'call')).toEqual({ p_id: 4, p_action: 'APPROVE', p_note: '' })
+    expect(p.text()).toContain('typed wrong')
+    await because('TAKE BACK', 'bank corrected it')
+    expect(server.last('rpc.fn_fx_rate_step', 'call')).toMatchObject({ p_action: 'TAKE_BACK' })
   })
 })

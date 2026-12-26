@@ -4,14 +4,15 @@
 
 A share of the export value that a support programme pays back.
 
-**8.3 of 10**, target 10. Measured 2026-12-25 on release 34 (migration 20261226013000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 can lower a score, never raise it.
+**8.3 of 10**, target 10. Measured 2026-12-26 on release 40 (migration 20261226110000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 or V7.1 can lower a score, never raise it.
 
-Before (programme V6.0) and now: 8.5 → **8.3**
+Before (programme V7.0) and now: 8.3 → **8.3**
 
-What the programme V7.0 corrected:
+What the programmes V7.0 and V7.1 corrected:
 
 - The expected money comes from the programme and the receipts of exports (release 30)
 - Support is proven to move no duty and no guarantee (release 32)
+- The missing decision of the Fund is a line of its own in the list of missing papers (release 39)
 
 - Tables: `cst.claim`, `cst.claim_line`, `cst.claim_event`, `cst.declaration_line`, `cst.regime_pair`, `cst.support_programme`, `cst.support_rate`
 - Code: `src/features/claims/`, `src/features/customs/components/custody/`, `supabase/migrations/20261223233000_guarantees_and_claims.sql`, `supabase/migrations/20261224063000_programmes_and_licences.sql`, `supabase/migrations/20261225163000_support_additions.sql`
@@ -39,9 +40,10 @@ What the programme V7.0 corrected:
 
 ## Regulatory compliance (15 %)
 
-| Id    | Acceptance criterion                         | Status        | Points | Evidence                                                                                                           | Acceptance tests | Still open                                                               |
-| ----- | -------------------------------------------- | ------------- | ------ | ------------------------------------------------------------------------------------------------------------------ | ---------------- | ------------------------------------------------------------------------ |
-| EDF-6 | Rates, ceilings and conditions have a source | VERIFIED FAIL | 0.0    | Newspapers name figures and disagree about free zones; a law firm names 40 % added value for the earlier programme |                  | Decision of the Export Development Fund with rates, limits and last days |
+| Id     | Acceptance criterion                                                                                   | Status        | Points | Evidence                                                                                                           | Acceptance tests | Still open                                                               |
+| ------ | ------------------------------------------------------------------------------------------------------ | ------------- | ------ | ------------------------------------------------------------------------------------------------------------------ | ---------------- | ------------------------------------------------------------------------ |
+| EDF-6  | Rates, ceilings and conditions have a source                                                           | VERIFIED FAIL | 0.0    | Newspapers name figures and disagree about free zones; a law firm names 40 % added value for the earlier programme |                  | Decision of the Export Development Fund with rates, limits and last days |
+| EDF-15 | The status of its legal sources and the missing papers are followed in the app, apart from the program | VERIFIED PASS | 0.8    | 71_rule_evidence.sql                                                                                               |                  |                                                                          |
 
 ## Financial integrity (10 %)
 

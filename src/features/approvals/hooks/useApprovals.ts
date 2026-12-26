@@ -6,7 +6,7 @@ import { useWindow } from '@/shared/ui/useWindow'
 import * as data from '../data/approvals'
 import type { Decide, HandoverForm, Home } from '../lib/approvals'
 
-export type Tab = 'waiting' | 'absence' | 'decided'
+export type Tab = 'waiting' | 'absence' | 'decided' | 'roles'
 
 /** The page APPROVALS: what is read, and every change that can be made */
 export function useApprovals(flash: (msg: string, ok?: boolean) => void) {
@@ -34,7 +34,7 @@ export function useApprovals(flash: (msg: string, ok?: boolean) => void) {
     return !error
   }
   return {
-    ...{ home, why, load, tab, setTab, busy, decision, handover },
+    ...{ home, why, load, tab, setTab, busy, decision, handover, flash },
     decide: ({ label: _l, ...d }: Decide) => decision.save(() => run(() => data.decide(db, d))),
     saveHandover: (f: HandoverForm) => handover.save(() => run(() => data.saveHandover(db, f))),
     endHandover: (id: string) => run(() => data.saveHandover(db, { end: id })),

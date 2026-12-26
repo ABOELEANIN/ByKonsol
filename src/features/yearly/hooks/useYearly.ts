@@ -6,9 +6,10 @@ import { recordOf } from '@/shared/lib/answers'
 import { errMsg } from '@/shared/ui/kit'
 import { useWindow } from '@/shared/ui/useWindow'
 import * as data from '../data/yearly'
+import type { SharedOrder, shareToSave } from '../lib/shares'
 import type { Home } from '../lib/yearly'
 
-export type Tab = 'YEARS' | 'SO_FAR' | 'REPORT'
+export type Tab = 'YEARS' | 'SO_FAR' | 'SHARES' | 'REPORT'
 
 /** The page YEARLY RECONCILIATION: what is read, and every change that can be made */
 export function useYearly(flash: (msg: string, ok?: boolean) => void) {
@@ -20,6 +21,7 @@ export function useYearly(flash: (msg: string, ok?: boolean) => void) {
   const [chosen, choose] = useState('')
   const [year, period, step] = [useWindow<Values>(), useWindow<Values>(), useWindow<Values>()]
   const version = useWindow<Values>()
+  const share = useWindow<SharedOrder>()
 
   const load = useCallback(async () => {
     const { data: got, error } = await data.yearlyHome(db)
@@ -39,7 +41,7 @@ export function useYearly(flash: (msg: string, ok?: boolean) => void) {
   }
   const papers = usePapers({ db, organization: home?.organization ?? '', busy, flash, change: run })
   return {
-    ...{ db, home, why, load, tab, setTab, busy, flash, papers, choose, year, period, step, version },
+    ...{ db, home, why, load, tab, setTab, busy, flash, papers, choose, year, period, step, version, share },
     /** The year that is worked on: the chosen one, else the newest */
     at: home?.years.find(y => y.id === chosen) ?? home?.years[0],
     saveYear: (p: Values) => year.save(() => run(() => data.saveYear(db, p))),
@@ -50,6 +52,8 @@ export function useYearly(flash: (msg: string, ok?: boolean) => void) {
     saveStep: (p: Values) => step.save(() => run(() => data.reportStep(db, p))),
     undoStep: (report_id: string, code: string, note: string) =>
       run(() => data.reportStep(db, { report_id, step: code, note, undo: true })),
+    saveShare: (p: ReturnType<typeof shareToSave>) => share.save(() => run(() => data.saveShare(db, p))),
+    shareStep: (id: string, action: string, note = '') => run(() => data.shareStep(db, { id, action, note })),
     close: (id: string, on: boolean, note = '') => run(() => data.closeYear(db, id, on, note)),
   }
 }

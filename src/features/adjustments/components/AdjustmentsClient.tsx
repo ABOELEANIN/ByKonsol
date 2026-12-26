@@ -7,6 +7,7 @@ import { AdjustmentForm, StepForm } from './AdjustmentForms'
 import { AdjustmentsList } from './AdjustmentsList'
 import { AdjustmentWindow } from './AdjustmentWindow'
 import { BooksTab } from './BooksTab'
+import { RateForm, RatesTab } from './RatesTab'
 import { SumsTab } from './SumsTab'
 import { WaitingTab } from './WaitingTab'
 
@@ -14,9 +15,10 @@ const TABS: [Tab, string][] = [
   ['LIST', 'ADJUSTMENTS'],
   ['WAITING', 'SETTLEMENTS NOT IN THE COST YET'],
   ['BOOKS', 'BOOKS'],
+  ['RATES', 'EXCHANGE RATES'],
   ['SUMS', 'SUMS'],
 ]
-const PAGES = { LIST: AdjustmentsList, WAITING: WaitingTab, BOOKS: BooksTab, SUMS: SumsTab }
+const PAGES = { LIST: AdjustmentsList, WAITING: WaitingTab, BOOKS: BooksTab, RATES: RatesTab, SUMS: SumsTab }
 
 function Loadable({ m }: { m: Loaded }) {
   const Page = PAGES[m.tab]
@@ -28,6 +30,7 @@ function Loadable({ m }: { m: Loaded }) {
       {m.shown && <AdjustmentWindow m={m} a={m.shown} />}
       <AdjustmentForm m={m} />
       <StepForm m={m} />
+      <RateForm m={m} />
     </>
   )
 }

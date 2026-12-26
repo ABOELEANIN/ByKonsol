@@ -1,5 +1,5 @@
 // Makes the functional and the module scorecard, one page per compliance module, the list of the 100 acceptance tests and the
-// 15 scenarios from docs/engineering/functional.json, acceptance.json and scenarios.json.
+// 22 scenarios from docs/engineering/functional.json, acceptance.json and scenarios.json.
 // Points: pass = all, partial = half, fail and unverified = none; a criterion counts equally within its dimension or area.
 // A criterion that came later (since) can only lower a share: otherwise new passes would hide what is still open.
 // Usage: node scripts/functional-scorecard.mjs [--check]
@@ -79,7 +79,7 @@ const problems = [
 for (const name of ['dimensions', 'functional', 'engineering'])
   if (sum(s[name], x => x.weight) !== 100) problems.push(`The weights of ${name} do not add up to 100`)
 if (tests.length !== 100) problems.push(`${tests.length} acceptance tests instead of 100`)
-if (scenarios.length !== 15) problems.push(`${scenarios.length} scenarios instead of 15`)
+if (scenarios.length !== 22) problems.push(`${scenarios.length} scenarios instead of 22`)
 if (problems.length) {
   console.error(problems.join('\n'))
   process.exit(1)
@@ -106,7 +106,7 @@ const made = `<!-- Made by \`npm run scorecard\` from ${SOURCE}, acceptance.json
 const when = `Measured ${s.measuredAt} on ${s.commit}. Self-assessed: this is not a certification.`
 const rules =
   'A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. ' +
-  'A criterion added by the programme V7.0 can lower a score, never raise it.'
+  'A criterion added by the programme V7.0 or V7.1 can lower a score, never raise it.'
 const proof = list =>
   list.map(p => `\`${p.file.split('/').at(-1)}\`: ${p.check === 'GAP: ' ? 'no gap found' : p.check}`).join('<br>')
 const change = (now, before) => `${one(before)} → **${one(now)}**`
@@ -130,17 +130,17 @@ ${when}
 
 - **Overall: ${one(overall)} of 10**, engineering and functions together divided by 20
 - **Functions: ${one(functional)} of 100**
-- **Engineering, by the weights of the programme V7.0: ${one(engineering)} of 100**. The same criteria by the weights of the
+- **Engineering, by the weights of the programme V7.1: ${one(engineering)} of 100**. The same criteria by the weights of the
   engineering programme are in [ENGINEERING_SCORECARD.md](ENGINEERING_SCORECARD.md)
 - **Modules: ${one(average)} of 10 on average**, see [MODULE_SCORECARD.md](MODULE_SCORECARD.md)
-- The 100 acceptance tests: [TEST_EVIDENCE.md](TEST_EVIDENCE.md); the 15 scenarios: [SCENARIO_EVIDENCE.md](SCENARIO_EVIDENCE.md)
+- The 100 acceptance tests: [TEST_EVIDENCE.md](TEST_EVIDENCE.md); the 22 scenarios: [SCENARIO_EVIDENCE.md](SCENARIO_EVIDENCE.md)
 
 ${table(
-  ['', `Before: ${s.previousTotals.on}`, 'Now'],
+  ['', ...s.history.map(h => h.on), 'Now'],
   [
-    ['Engineering', one(s.previousTotals.engineering), one(engineering)],
-    ['Functions', one(s.previousTotals.functional), one(functional)],
-    ['Modules, average of 10', one(s.previousTotals.modules), one(average)],
+    ['Engineering', ...s.history.map(h => one(h.engineering)), one(engineering)],
+    ['Functions', ...s.history.map(h => one(h.functional)), one(functional)],
+    ['Modules, average of 10', ...s.history.map(h => one(h.modules)), one(average)],
   ],
 )}
 
@@ -228,9 +228,9 @@ ${table(
 `,
   'SCENARIO_EVIDENCE.md': `${made}
 
-# The 15 scenarios
+# The 22 scenarios
 
-Section 41 of the programme V7.0: every step with the checks that prove it. All numbers are invented. The checks run in every
+Section 41 of the programme V7.1 (1 to 15 come from V7.0): every step with the checks that prove it. All numbers are invented. The checks run in every
 pull request, and a check whose name is no longer in its file stops this page.
 
 ${scenarios
@@ -254,9 +254,9 @@ ${m.purpose}
 
 **${one(score(m))} of 10**, target 10. ${when} ${rules}
 
-Before (programme V6.0) and now: ${change(score(m), m.previous)}
+Before (programme V7.0) and now: ${change(score(m), m.previous)}
 
-What the programme V7.0 corrected:
+What the programmes V7.0 and V7.1 corrected:
 
 ${m.corrections.map(x => `- ${x}`).join('\n')}
 

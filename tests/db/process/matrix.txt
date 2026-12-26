@@ -993,3 +993,91 @@ Take in an order from the ERP | again | orders from the ERP: the same message ag
 Take in an order from the ERP | breaks off halfway | orders from the ERP: and nothing of the order stays
 Take in an order from the ERP | works afterwards | orders from the ERP: an approved order is there, and its goods may go at once
 Take in an order from the ERP | history | orders from the ERP: every refusal is kept with its reason
+Write down a share of imports | works | V7.1: S19: written down alone it changes nothing
+Write down a share of imports | wrong input | V7.1: the shares must add up to what is accepted
+Write down a share of imports | no right | V7.1: only a manager sees and writes shares
+Write down a share of imports | two at once | two at once: one share of an order waits
+Write down a share of imports | again | V7.1: one share at a time
+Write down a share of imports | breaks off halfway | halfway: write down a share: nothing of it stays
+Write down a share of imports | works afterwards | afterwards: write down a share
+Write down a share of imports | history | who did it: write down a share
+Decide on a share of imports | works | V7.1: S19: approved 130 and 50 against 150 and 50 used: 20 and 0 too much
+Decide on a share of imports | wrong input | V7.1: refusing needs a reason
+Decide on a share of imports | no right | V7.1: nor does a purchaser decide on one
+Decide on a share of imports | two at once | two at once: a share is decided once
+Decide on a share of imports | again | again: decide on a share twice
+Decide on a share of imports | breaks off halfway | halfway: decide on a share: nothing of it stays
+Decide on a share of imports | works afterwards | afterwards: decide on a share
+Decide on a share of imports | history | who did it: decide on a share
+Write down an exchange rate | works | V7.1: S20: a rate that nobody approved is not used, and it waits on the page of approvals
+Write down an exchange rate | wrong input | wrong input: a rate of 0
+Write down an exchange rate | no right | no right: a purchaser writes an exchange rate down
+Write down an exchange rate | two at once | two at once: one rate for a day is written down
+Write down an exchange rate | again | again: two rates of one day
+Write down an exchange rate | breaks off halfway | halfway: write an exchange rate down: nothing of it stays
+Write down an exchange rate | works afterwards | afterwards: write an exchange rate down
+Write down an exchange rate | history | who did it: write an exchange rate down
+Decide on an exchange rate | works | V7.1: S20: with the approved rate it goes on by itself: 5,000 + 900 + 126 = EGP 6,026
+Decide on an exchange rate | wrong input | wrong input: a rate refused without a reason
+Decide on an exchange rate | no right | no right: a purchaser approves an exchange rate
+Decide on an exchange rate | two at once | two at once: a rate is decided once
+Decide on an exchange rate | again | again: decide on an exchange rate twice
+Decide on an exchange rate | breaks off halfway | halfway: decide on an exchange rate: nothing of it stays
+Decide on an exchange rate | works afterwards | afterwards: decide on an exchange rate
+Decide on an exchange rate | history | who did it: decide on an exchange rate
+Write down an exception | works | V7.1: S21: written down alone it allows nothing
+Write down an exception | wrong input | wrong input: an exception without a legal basis
+Write down an exception | no right | no right: a purchaser writes an exception down
+Write down an exception | two at once | two at once: one exception under a number
+Write down an exception | again | again: two exceptions with one number
+Write down an exception | breaks off halfway | halfway: write an exception down: nothing of it stays
+Write down an exception | works afterwards | afterwards: write an exception down
+Write down an exception | history | who did it: write an exception down
+Decide on an exception | works | V7.1: S21: with it the settlement is sent, the history says with which, and the rule is no more confirmed than before
+Decide on an exception | wrong input | wrong input: an exception refused without a reason
+Decide on an exception | no right | no right: a purchaser approves an exception
+Decide on an exception | two at once | two at once: an exception is decided once
+Decide on an exception | again | again: decide on an exception twice
+Decide on an exception | breaks off halfway | halfway: decide on an exception: nothing of it stays
+Decide on an exception | works afterwards | afterwards: decide on an exception
+Decide on an exception | history | who did it: decide on an exception
+Decide about a guarantee | works | guarantees: approved by another person it counts
+Decide about a guarantee | wrong input | wrong input: a release refused without a reason
+Decide about a guarantee | no right | no right: an internal user decides about a guarantee
+Decide about a guarantee | two at once | two at once: a guarantee is replaced once
+Decide about a guarantee | again | again: decide about a guarantee twice
+Decide about a guarantee | breaks off halfway | halfway: decide about a guarantee: nothing of it stays
+Decide about a guarantee | works afterwards | afterwards: decide about a guarantee
+Decide about a guarantee | history | who did it: decide about a guarantee
+Give a work role | works | work roles: the page of the managers shows 12 roles, the people and who has what
+Give a work role | wrong input | wrong input: a work role that does not exist
+Give a work role | no right | no right: an internal user gives a work role
+Give a work role | two at once | two at once: a work role is given once
+Give a work role | again | again: the same work role twice
+Give a work role | breaks off halfway | halfway: give a work role: nothing of it stays
+Give a work role | works afterwards | afterwards: give a work role
+Give a work role | history | who did it: give a work role
+Choose what a work role opens | works | work roles: the page that was taken from the role is closed, the others stay
+Choose what a work role opens | wrong input | wrong input: an area that does not exist
+Choose what a work role opens | no right | no right: an internal user changes what a role opens
+Choose what a work role opens | two at once | two at once: two people choose for one role: one choice stays
+Choose what a work role opens | again | again: the same choice twice stays one
+Choose what a work role opens | breaks off halfway | halfway: choose what a work role opens: nothing of it stays
+Choose what a work role opens | works afterwards | afterwards: choose what a work role opens
+Choose what a work role opens | history | who did it: choose what a work role opens
+Take a work role away | works | work roles: from then on nothing opens
+Take a work role away | wrong input | wrong input: a work role taken away without a reason
+Take a work role away | no right | no right: an internal user takes a work role away
+Take a work role away | two at once | two at once: a work role is taken away once
+Take a work role away | again | again: a work role taken away twice
+Take a work role away | breaks off halfway | halfway: take a work role away: nothing of it stays
+Take a work role away | works afterwards | afterwards: take a work role away
+Take a work role away | history | who did it: take a work role away
+Deliver a part of a production order | works | works: a part is in the products, the rest stays in work
+Deliver a part of a production order | wrong input | wrong input: a part of nothing
+Deliver a part of a production order | no right | no right: an internal user delivers a part
+Deliver a part of a production order | two at once | two at once: two people deliver a part: the material goes into one
+Deliver a part of a production order | again | again: the same part again is the next part, with its own material
+Deliver a part of a production order | breaks off halfway | halfway: deliver a part of an order: nothing of it stays
+Deliver a part of a production order | works afterwards | afterwards: deliver a part of an order
+Deliver a part of a production order | history | who did it: deliver a part of an order

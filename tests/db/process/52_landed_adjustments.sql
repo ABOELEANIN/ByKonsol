@@ -8,11 +8,16 @@ create function t.alot(no text, col text) returns numeric language sql stable as
 create function t.aplace(no text, place text) returns numeric language sql stable as $$ select sum((k -> 'places' ->> place)::numeric) from jsonb_array_elements(t.aview(no) -> 'lots') k $$;
 create function t.adj_sql(no text, icd text, more jsonb default '{}') returns text language sql stable as $$ select t.rpc('fn_lca_save', jsonb_build_object('adjustment_no', no, 'line_id', t.dline(icd), 'cause', 'REASSESSMENT', 'reference', 'A-' || no, 'reason', 'Customs asked for more', 'booked_on', current_date) || jsonb_strip_nulls(jsonb_build_object('id', t.auto_adj(more ->> 'settlement_id'))) || more) $$;
 create function t.astep(no text, action text, more jsonb default '{}') returns text language sql stable as $$ select t.rpc('fn_lca_step', jsonb_build_object('id', (t.adj(no)).id, 'action', action) || more) $$;
+-- an entry of the books: what stands on each account, above 0 on the debit side
+create function t.booked(no text, accounts jsonb, day date default current_date, cur text default 'EGP', more jsonb default '{}') returns text language sql stable as $$
+  select t.rpc('fn_books_import', jsonb_build_object('file_name', 'books.csv', 'rows', (select jsonb_agg(jsonb_build_object('entry_no', no, 'day', day, 'account', k, 'debit', greatest(v::numeric, 0), 'credit', greatest(-v::numeric, 0), 'currency', cur) || more) from jsonb_each_text(accounts) e (k, v)))) $$;
+-- the entry that Finance writes for an adjustment: every amount on its account, all of it owed to customs
+create function t.entry_of(no text) returns jsonb language sql stable as $$ select jsonb_object_agg(x.acc, x.sum) || jsonb_build_object('2100', -sum(x.sum)) from (select p ->> 'account' as acc, sum((p ->> 'amount')::numeric) as sum from jsonb_array_elements(t.aview(no) -> 'parts') p where p ->> 'accounting' <> 'MEMO' group by 1) x $$;
 create function t.agree(no text) returns void language plpgsql as $$ begin perform t.do(t.astep(no, 'REVIEWED')); perform t.as_person('approver'); perform t.do(t.astep(no, 'APPROVED')); perform t.as_person('manager'); end $$;
 -- the value of a lot is never changed in the app; the test sets the round numbers of the example
 create function t.costs(no text, total numeric) returns void language sql security definer set session_replication_role = replica as $$ update goods_services.lot set invoice_value = total, invoice_currency = 'EGP', fx_rate = 1, fx_date = current_date where declaration_line_id = t.dline(no) $$;
 create function t.accepted(no text) returns void language plpgsql as $$ begin
-  perform t.do(t.sstep(no, 'REVIEW')); perform t.as_person('approver'); perform t.do(t.sstep(no, 'APPROVE')); perform t.as_person('manager'); perform t.do(t.sstep(no, 'SUBMIT', '{"reference": "L", "note": "The rule is not confirmed yet"}'));
+  perform t.do(t.sstep(no, 'REVIEW')); perform t.as_person('approver'); perform t.do(t.sstep(no, 'APPROVE')); perform t.as_person('manager'); perform t.allow((t.stl(no)).id); perform t.do(t.sstep(no, 'SUBMIT', '{"reference": "L", "note": "The rule is not confirmed yet"}'));
 end $$;
 insert into t.ids values ('finance', md5('finance')::uuid) on conflict do nothing;
 insert into auth.users (id, email, aud, role) values (t.id('finance'), 'finance@example.com', 'authenticated', 'authenticated') on conflict do nothing;
@@ -52,9 +57,9 @@ select t.refused('landed cost adjustments', 'nor is it approved without the trea
 select t.as_person('manager');
 select t.refused('wrong input', 'an adjustment sent back without a reason', t.astep('AD-1', 'BACK'), 'Enter the reason');
 do $$ begin
-  perform t.do(t.treat('DUTY', '{"accounting": "COST_OF_GOODS", "recovery": "NO", "basis": "Policy 1", "valid_from": "2025-01-01", "regime": "TEMP_ADMISSION"}'));
+  perform t.do(t.treat('DUTY', '{"accounting": "COST_OF_GOODS", "recovery": "NO", "basis": "Policy 1", "account": "1300", "valid_from": "2025-01-01", "regime": "TEMP_ADMISSION"}'));
   perform t.do(t.treat('MONTHLY_CHARGE', '{"accounting": "EXPENSE", "recovery": "NO", "basis": "Policy 1", "account": "6100", "valid_from": "2025-01-01"}'));
-  perform t.do(t.treat('VAT_ON_MONTHLY_CHARGE', '{"basis": "Policy 1", "valid_from": "2025-01-01", "regime": "TEMP_ADMISSION"}'));
+  perform t.do(t.treat('VAT_ON_MONTHLY_CHARGE', '{"basis": "Policy 1", "account": "1400", "valid_from": "2025-01-01", "regime": "TEMP_ADMISSION"}'));
   perform t.do(t.astep('AD-1', 'BACK', '{"note": "treatments"}')); perform t.do(t.astep('AD-1', 'REVIEWED'));
 end $$;
 select t.ok('landed cost adjustments', '1,000,000 becomes 1,100,000: the duty is capitalised, the charge is an expense, its VAT comes back', t.alot('AD-1', 'base_total') = 1000000 and t.alot('AD-1', 'earlier') = 0 and t.alot('AD-1', 'capitalised') = 100000 and t.alot('AD-1', 'qty') = 1000, t.aview('AD-1')::text);
@@ -80,7 +85,7 @@ select t.as_person('finance');
 do $$ begin perform t.do(t.astep('AD-1', 'DISPUTED', '{"note": "which lots?"}')); perform t.do(t.astep('AD-1', 'ACKNOWLEDGED')); perform t.do(t.astep('AD-1', 'TREATED')); end $$;
 select t.as_person('manager');
 select t.refused('landed cost adjustments', 'an entry in the books has a number', t.astep('AD-1', 'POSTED'), 'number of the entry');
-do $$ begin perform t.do(t.astep('AD-1', 'POSTED', '{"reference": "JV-1"}')); perform t.do(t.rpc('fn_books_import', '{"file_name": "books.csv", "rows": [{"entry_no": "JV-1", "day": "2026-01-05", "account": "1300", "debit": 120520, "currency": "EGP"}, {"entry_no": "JV-1", "day": "2026-01-05", "account": "2100", "credit": 120520, "currency": "EGP"}]}')); perform t.do(t.astep('AD-1', 'RECONCILED')); perform t.do(t.astep('AD-1', 'CLOSED')); end $$;
+do $$ begin perform t.do(t.astep('AD-1', 'POSTED', '{"reference": "JV-1"}')); perform t.do(t.booked('JV-1', '{"1300": 100000, "6100": 18000, "1400": 2520, "2100": -120520}')); perform t.do(t.astep('AD-1', 'RECONCILED')); perform t.do(t.astep('AD-1', 'CLOSED')); end $$;
 select t.ok('landed cost adjustments', 'every step is kept with its evidence', (select count(*) = 12 and bool_or(e ->> 'action' = 'POSTED' and e ->> 'reference' = 'JV-1') from jsonb_array_elements(t.aview('AD-1') -> 'events') e), (t.aview('AD-1') -> 'events')::text);
 
 -- a new assessment brings only the difference, and the material has moved

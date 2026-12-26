@@ -22,7 +22,7 @@ create function t.rel_step(no text, action text, note text default null) returns
 create function t.rel_paper(no text) returns void language sql security definer as $$ insert into cst.paper (tenant_id, about, about_id, kind, file_name, storage_path) select t.id('NILE'), 'REGIME_MOVE', (t.rm(no)).id, 'DECISION', 'paper.pdf', t.id('NILE') || '/papers/' || (t.rm(no)).id || '/paper.pdf' $$;
 create function t.longer(no text, until_day date, permit text, more jsonb default '{}') returns text language sql stable as $$ select t.rpc('fn_tad_extension_save', jsonb_build_object('machine_id', t.machine_id(no), 'until_day', until_day, 'permit_no', permit) || more) $$;
 create function t.not_longer(permit text, note text default 'typed wrong') returns text language sql stable security definer as $$ select format('select public.fn_tad_extension_undo(%s, %L)', max(e.id), $2) from cst.machine_extension e where e.permit_no = $1 $$;
-create function t.treat(part text, more jsonb default '{}') returns text language sql stable as $$ select t.rpc('fn_obl_treatment_save', jsonb_build_object('component', part, 'accounting', 'RECEIVABLE', 'recovery', 'YES', 'basis', 'VAT return', 'valid_from', current_date - 100) || more) $$;
+create function t.treat(part text, more jsonb default '{}') returns text language sql stable as $$ select t.rpc('fn_obl_treatment_save', jsonb_build_object('component', part, 'accounting', 'RECEIVABLE', 'recovery', 'YES', 'account', '1400', 'basis', 'VAT return', 'valid_from', current_date - 100) || more) $$;
 set role authenticated;
 
 select t.as_person('manager');

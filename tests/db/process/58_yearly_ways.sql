@@ -99,7 +99,7 @@ select t.refused('V7.0', 'scenario 3: a closed settlement takes no more money', 
 select t.ok('V7.0', 'scenario 3: 80 % of import A left with the exports, 1,600 are paid, 6,400 stay suspended', t.on('ZY-A', 'discharged') = 32000 and t.on('ZY-A', 'paid') = 1600 and t.on('ZY-A', 'suspended') = 6400 and t.on('ZY-B', 'discharged') = 27000 and t.on('ZY-B', 'paid') = 450 and t.on('ZY-B', 'suspended') = 2550, concat_ws(' ', t.o('ZY-A'), t.o('ZY-B')));
 
 -- the guarantee keeps only what is still suspended
-do $$ begin perform t.do(t.gmove('ZG-1', 'RELEASE', jsonb_build_object('amount', t.on(i, 'assessed') - t.on(i, 'suspended'), 'component', 'DUTY', 'reference', 'ZGR', 'declaration_id', t.decl(i)))) from unnest('{ZY-A,ZY-B}'::text[]) i;
+do $$ declare i text; begin foreach i in array '{ZY-A,ZY-B}'::text[] loop perform t.do(t.gmove('ZG-1', 'RELEASE', jsonb_build_object('amount', t.on(i, 'assessed') - t.on(i, 'suspended'), 'component', 'DUTY', 'reference', 'ZGR', 'declaration_id', t.decl(i)))); perform t.given('ZG-1'); end loop;
   perform t.do(t.ystep('2019', 'GUARANTEE_ADJUSTED', 'ZGR')); end $$;
 select t.ok('V7.0', 'scenario 3: 8,950 of the guarantee stay in use, as much as is suspended', t.lg_now('ZG-1', 'used') = 8950 and t.on('ZY-A', 'suspended') + t.on('ZY-B', 'suspended') = 8950, t.gua('ZG-1')::text);
 select t.refused('V7.0', 'scenario 3: more than was used is not given back', t.gmove('ZG-1', 'RELEASE', jsonb_build_object('amount', 6401, 'component', 'DUTY', 'reference', 'ZGX', 'declaration_id', t.decl('ZY-A'))), 'Only 6400');
@@ -109,7 +109,7 @@ do $$ declare k text; n text; begin foreach k in array '{A,B}'::text[] loop n :=
   perform t.do(t.adj_sql(n, 'ZY-' || k, jsonb_build_object('settlement_id', (t.stl('ZS-' || k)).id, 'cause', 'ICA_DEVIATION', 'reference', null, 'finance_person', t.id('finance')))); perform t.agree(n);
   perform t.as_person('finance'); perform t.do(t.astep(n, 'NOTIFIED')); perform t.do(t.astep(n, 'ACKNOWLEDGED')); perform t.do(t.astep(n, 'TREATED')); perform t.as_person('manager');
   perform t.do(t.astep(n, 'POSTED', jsonb_build_object('reference', 'ZJ-' || k)));
-  perform t.do(t.books_sql('ZJ-' || k, (select sum((p ->> 'amount')::numeric) from jsonb_array_elements(t.aview(n) -> 'parts') p))); perform t.do(t.astep(n, 'RECONCILED')); perform t.keep('ZAD-' || k, (t.adj(n)).id); end loop; end $$;
+  perform t.do(t.booked('ZJ-' || k, t.entry_of(n))); perform t.do(t.astep(n, 'RECONCILED')); perform t.keep('ZAD-' || k, (t.adj(n)).id); end loop; end $$;
 reset role;
 select t.ok('V7.0', 'scenario 3: what Finance booked is what customs was paid, part by part', (select bool_and(coalesce(p.amount, 0) = s.amount) from (values ('A', 'DUTY_PRINCIPAL_DUE', 1600), ('A', 'ADDITIONAL_CUSTOMS_CHARGE', 2016), ('A', 'VAT_ON_ADDITIONAL_CUSTOMS_CHARGE', 282.24), ('A', 'OTHER_VAT_ADJUSTMENT', 2464), ('B', 'DUTY_PRINCIPAL_DUE', 450), ('B', 'ADDITIONAL_CUSTOMS_CHARGE', 546.75), ('B', 'VAT_ON_ADDITIONAL_CUSTOMS_CHARGE', 76.55)) s (k, code, amount)
   left join cst.cost_adjustment_part p on p.adjustment_id = t.id('ZAD-' || s.k) and p.code = s.code)

@@ -3,14 +3,17 @@ import { plainAmount } from '@/shared/lib/listRows'
 import { toIsoDate } from '@/shared/lib/sheet'
 import type { Accounting, Adjustment } from './adjustments'
 
-type EntryRow = Record<'entry_no' | 'day' | 'account' | 'debit' | 'credit' | 'currency' | 'text', string>
+type EntryRow = Record<
+  'entry_no' | 'day' | 'account' | 'debit' | 'credit' | 'currency' | 'text' | 'organization',
+  string
+>
 /** The headings of the file, in English in every language so that the same file always works */
 export const COLUMNS: Record<keyof EntryRow, string> = {
   ...{ entry_no: 'ENTRY', day: 'DAY', account: 'ACCOUNT', debit: 'DEBIT', credit: 'CREDIT', currency: 'CURRENCY' },
-  text: 'TEXT',
+  ...{ text: 'TEXT', organization: 'ORGANIZATION' },
 }
 const KEYS = Object.keys(COLUMNS) as (keyof EntryRow)[]
-const NEEDED = KEYS.filter(k => k !== 'text')
+const NEEDED = KEYS.filter(k => k !== 'text' && k !== 'organization')
 
 /** The rows of the file, or the heading that is missing. Empty rows are left out. */
 export function entriesOf(rows: string[][]): { rows: EntryRow[]; missing: string } {
@@ -40,9 +43,9 @@ export const toBook = (list: Adjustment[]) =>
         .map(p => ({
           ...{ ADJUSTMENT: a.adjustment_no, DAY: a.booked_on, ACCOUNT: p.account ?? '', CURRENCY: a.currency },
           ...{ DEBIT: p.amount > 0 ? p.amount : 0, CREDIT: p.amount < 0 ? -p.amount : 0 },
+          ORGANIZATION: a.organization ?? '',
           TEXT: `${a.declaration_no ?? '—'} / ${a.line_no} · ${a.reference}`,
         })),
     )
 /** Whether the entry of the books shows what the adjustment needs */
-export const fits = (a: Pick<Adjustment, 'books' | 'books_total' | 'currency'>) =>
-  !!a.books && a.books.total === a.books_total && a.books.currency === a.currency
+export const fits = (a: Pick<Adjustment, 'books' | 'checks'>) => !!a.books && a.checks.every(c => c.fits)

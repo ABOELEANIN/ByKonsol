@@ -309,7 +309,8 @@ function badgeLike(first: HTMLElement, m: Module) {
     b.style.background = col
     b.style.borderColor = col
   } else {
-    b.style.color = col
+    // small letters: enough of the text colour for a clear contrast in a dark and in a light theme
+    b.style.color = `color-mix(in srgb, ${col} 55%, var(--byk-text))`
     b.style.borderColor = col + '33'
     b.style.background = col + '10'
   }

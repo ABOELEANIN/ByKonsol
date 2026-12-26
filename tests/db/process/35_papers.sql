@@ -61,8 +61,9 @@ do $$ begin perform t.do(t.programme('Wheat 1', jsonb_build_object('id', t.progr
 select t.as_person('manager');
 select t.ok('papers', 'the last day can change, and it stays a deadline while a claim is not sent', t.day_of('PROGRAMME', 'Wheat 1') = -1);
 do $$ begin perform t.do(t.step('P-1', 'REVIEW')); perform t.as_person('approver'); perform t.do(t.step('P-1', 'APPROVE', '{"note": "Test"}')); end $$;
+select t.allow(t.claim_id('P-1'));
 select t.refused('papers', 'a claim is sent too late without a reason', t.step('P-1', 'SUBMIT', '{"reference": "R-1"}'), 'Enter why the claim is sent later');
-do $$ begin perform t.do(t.step('P-1', 'SUBMIT', '{"reference": "R-1", "note": "The office asked for it"}')); end $$;
+do $$ begin perform t.allow(t.claim_id('P-1')); perform t.do(t.step('P-1', 'SUBMIT', '{"reference": "R-1", "note": "The office asked for it"}')); end $$;
 select t.ok('papers', 'with a reason it is sent', (select status = 'SUBMITTED' from cst.claim where claim_no = 'P-1'));
 do $$ begin perform t.do(t.step('P-1', 'DECIDE', '{"amount": 300, "rejected": 200, "reference": "D-1"}')); perform t.export('P-X4', 100, 200); perform t.do(t.edf('P-3', 'P-X4', 4000, 5, '{"programme": "Wheat 1"}')); end $$;
 select t.ok('papers', 'what the authority refused is free again under the limit', (select count(*) = 1 from cst.claim where claim_no = 'P-3'));

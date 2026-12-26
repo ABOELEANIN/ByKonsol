@@ -10,7 +10,7 @@ const { client, router } = vi.hoisted(() => ({ client: { db: {} as object }, rou
 vi.mock('@/infra/supabase/client', () => ({ createClient: () => client.db }))
 vi.mock('next/navigation', () => ({ useRouter: () => router, usePathname: () => '/' }))
 import ToolsClient from '@/features/admin/components/ToolsClient'
-import { ProgrammeWindow, Programmes } from '@/features/claims/components/Programmes'
+import { ProgrammesTab } from '@/features/claims/components/Programmes'
 import type { Claims } from '@/features/claims/hooks/useClaims'
 import type { Home } from '@/features/claims/lib/claims'
 import { programmeForm, type Programme } from '@/features/claims/lib/programmes'
@@ -349,12 +349,7 @@ describe('support programmes', () => {
     const [row, setRow] = useState<ReturnType<typeof programmeForm> | null>(null)
     const programme = { row, open: setRow, change: setRow, close: () => setRow(null) }
     const m = { programme, busy: false, saveProgramme } as unknown as Claims
-    return createElement(
-      'div',
-      null,
-      createElement(Programmes, { m, home }),
-      createElement(ProgrammeWindow, { m, home }),
-    )
+    return createElement('div', null, createElement(ProgrammesTab, { m, home }))
   }
 
   it('show rates, days and what is not confirmed yet; only an admin may edit', async () => {

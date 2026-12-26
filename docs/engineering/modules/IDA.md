@@ -4,13 +4,15 @@
 
 The licence, the registered capacity, the need for imported materials and parts, the approvals of the authority, and the local content of a product.
 
-**8.6 of 10**, target 10. Measured 2026-12-25 on release 34 (migration 20261226013000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 can lower a score, never raise it.
+**8.6 of 10**, target 10. Measured 2026-12-26 on release 40 (migration 20261226110000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 or V7.1 can lower a score, never raise it.
 
-Before (programme V6.0) and now: 8.6 → **8.6**
+Before (programme V7.0) and now: 8.6 → **8.6**
 
-What the programme V7.0 corrected:
+What the programmes V7.0 and V7.1 corrected:
 
 - Imports without an import approval are listed on the control tower (release 32)
+- What was used is never taken for an approval: shared orders need approved shares (release 37)
+- A work role for the people of the industrial approvals (release 39)
 
 - Tables: `cst.ida_licence`, `cst.ida_product`, `cst.ida_capacity`, `cst.ida_need`, `cst.ida_need_line`, `cst.ida_take`, `cst.ida_take_move`, `cst.ida_content`, `cst.ida_content_line`, `cst.ida_event`
 - Code: `src/features/development/`, `supabase/migrations/20261225113000_industrial_development_authority.sql`
@@ -32,10 +34,11 @@ What the programme V7.0 corrected:
 
 ## Calculation accuracy (15 %)
 
-| Id    | Acceptance criterion                                                               | Status        | Points | Evidence                                         | Acceptance tests                  | Still open |
-| ----- | ---------------------------------------------------------------------------------- | ------------- | ------ | ------------------------------------------------ | --------------------------------- | ---------- |
-| IDA-5 | Capacity in use, material need through all levels, and what is free of an approval | VERIFIED PASS | 0.8    | 49_industrial_development.sql; 54_acceptance.sql | [19, 20, 21](../TEST_EVIDENCE.md) |            |
-| IDA-6 | Local content in three ways; worked out, declared and certified stay apart         | VERIFIED PASS | 0.8    | 49_industrial_development.sql; 54_acceptance.sql | [33, 35](../TEST_EVIDENCE.md)     |            |
+| Id     | Acceptance criterion                                                                     | Status        | Points | Evidence                                         | Acceptance tests                       | Still open |
+| ------ | ---------------------------------------------------------------------------------------- | ------------- | ------ | ------------------------------------------------ | -------------------------------------- | ---------- |
+| IDA-5  | Capacity in use, material need through all levels, and what is free of an approval       | VERIFIED PASS | 0.5    | 49_industrial_development.sql; 54_acceptance.sql | [19, 20, 21](../TEST_EVIDENCE.md)      |            |
+| IDA-6  | Local content in three ways; worked out, declared and certified stay apart               | VERIFIED PASS | 0.5    | 49_industrial_development.sql; 54_acceptance.sql | [33, 35](../TEST_EVIDENCE.md)          |            |
+| IDA-16 | Without an approved share an order made from several imports gives no final approval use | VERIFIED PASS | 0.5    | 68_shared_orders.sql                             | [scenario 19](../SCENARIO_EVIDENCE.md) |            |
 
 ## Regulatory compliance (15 %)
 

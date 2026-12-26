@@ -11,7 +11,7 @@ import type { Home } from '../lib/adjustments'
 import { entriesOf } from '../lib/books'
 import { toSave } from '../lib/forms'
 
-export type Tab = 'LIST' | 'WAITING' | 'BOOKS' | 'SUMS'
+export type Tab = 'LIST' | 'WAITING' | 'BOOKS' | 'RATES' | 'SUMS'
 
 /** The page LANDED COST ADJUSTMENTS: what is read, and every change that can be made */
 export function useAdjustments(flash: (msg: string, ok?: boolean) => void) {
@@ -21,7 +21,7 @@ export function useAdjustments(flash: (msg: string, ok?: boolean) => void) {
   const [tab, setTab] = useState<Tab>('LIST')
   const [busy, setBusy] = useState(false)
   const [shown, show] = useState('')
-  const [form, step] = [useWindow<Values>(), useWindow<Values>()]
+  const [form, step, rate] = [useWindow<Values>(), useWindow<Values>(), useWindow<Values>()]
 
   const load = useCallback(async () => {
     const { data: got, error } = await data.adjustmentsHome(db)
@@ -49,13 +49,15 @@ export function useAdjustments(flash: (msg: string, ok?: boolean) => void) {
   }
   const lineOf = (v: Values) => home?.lines.find(l => l.line_id === v.line_id)
   return {
-    ...{ home, why, load, tab, setTab, busy, papers, show, form, step, flash, readBooks },
+    ...{ home, why, load, tab, setTab, busy, papers, show, form, step, rate, flash, readBooks },
     /** The adjustment whose window is open, as it is now */
     shown: home?.adjustments.find(a => a.id === shown),
     save: (v: Values) => form.save(() => run(() => data.saveAdjustment(db, toSave(v, lineOf(v))))),
     press: (id: string, action: string, note = '') => run(() => data.adjustmentStep(db, { id, action, note })),
     saveStep: (v: Values) => step.save(() => run(() => data.adjustmentStep(db, v))),
     retry: (settlement: string) => run(() => data.retryAdjustment(db, settlement), 'Tried again'),
+    saveRate: (v: Values) => rate.save(() => run(() => data.saveRate(db, v))),
+    rateStep: (id: number, action: string, note = '') => run(() => data.rateStep(db, id, action, note)),
     reverse: (id: string, note: string) => run(() => data.reverseAdjustment(db, id, note)),
   }
 }

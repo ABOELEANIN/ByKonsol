@@ -176,8 +176,8 @@ set role authenticated;
 select t.refused('again', 'approve a settlement twice', t.sstep('ST-A', 'APPROVE'), 'does not fit');
 select t.as_person('manager');
 select t.refused('wrong input', 'a settlement sent without a number', t.sstep('ST-A', 'SUBMIT'), 'number of the paper');
-select t.refused('settlements', 'nor on a rule that no official source confirms, unless somebody says why', t.sstep('ST-A', 'SUBMIT', '{"reference": "L-1"}'), 'No official source confirms');
-do $$ begin perform t.do(t.sstep('ST-A', 'SUBMIT', '{"reference": "L-1", "note": "Customs asked for it with this rate"}')); end $$;
+select t.refused('settlements', 'nor on a rule that no official source confirms, whatever the note says', t.sstep('ST-A', 'SUBMIT', '{"reference": "L-1", "note": "Customs asked for it with this rate"}'), 'needs an exception');
+do $$ begin perform t.allow((t.stl('ST-A')).id); perform t.do(t.sstep('ST-A', 'SUBMIT', '{"reference": "L-1", "note": "Customs asked for it with this rate"}')); end $$;
 select t.refused('wrong input', 'an assessment with an amount left out', t.sstep('ST-A', 'ASSESS', '{"reference": "A-1", "duty": 90000, "charge": 16200}'), 'Enter each amount');
 do $$ begin perform t.do(t.sstep('ST-A', 'ASSESS', '{"reference": "A-1", "duty": 90000, "charge": 16200, "vat": 2268}')); end $$;
 select t.ok('settlements', 'what was calculated, sent and assessed stay beside each other', (select count(*) = 15 and sum(amount) filter (where stage = 'CALCULATED') = 120520 and sum(amount) filter (where stage = 'SUBMITTED') = 120520 and sum(amount) filter (where stage = 'ASSESSED') = 108468 from cst.settlement_amount where settlement_id = (t.stl('ST-A')).id));
@@ -213,7 +213,7 @@ do $$ begin perform t.do(t.sstep('ST-B', 'REVIEW')); end $$;
 select t.as_person('approver');
 do $$ begin perform t.do(t.sstep('ST-B', 'APPROVE')); end $$;
 select t.as_person('manager');
-do $$ begin perform t.do(t.sstep('ST-B', 'SUBMIT', '{"reference": "L-2", "note": "As for ST-A"}')); perform t.do(t.sstep('ST-B', 'ASSESS', '{"reference": "A-2", "duty": 100000, "charge": 9000, "vat": 1260, "day": "2025-10-01"}')); end $$;
+do $$ begin perform t.allow((t.stl('ST-B')).id); perform t.do(t.sstep('ST-B', 'SUBMIT', '{"reference": "L-2", "note": "As for ST-A"}')); perform t.do(t.sstep('ST-B', 'ASSESS', '{"reference": "A-2", "duty": 100000, "charge": 9000, "vat": 1260, "day": "2025-10-01"}')); end $$;
 select t.as_person('approver');
 do $$ begin perform t.do(t.sstep('ST-B', 'ACCEPT')); perform t.do(t.sstep('ST-B', 'AUTHORISE')); end $$;
 select t.as_person('manager');
@@ -243,7 +243,10 @@ select t.refused('settlements', 'and it is not settled twice for one year', t.st
 
 -- closing the year
 select t.refused('fiscal years', 'a year with open periods is not closed', format('select public.fn_fyr_close(%L, true)', t.yr('2025')), 'every period');
+select t.refused('fiscal years', 'who opened a period again does not close it alone', (select format('select public.fn_fyr_period_lock(%s, true)', p.id) from cst.fiscal_period p join cst.fiscal_event e on e.year_id = p.year_id and e.kind = p.kind and e.starts_on = p.starts_on and e.what = 'PERIOD_REOPENED' where p.year_id = t.yr('2025') and p.locked_at is null order by p.id limit 1), 'Another person');
+select t.as_person('approver');
 do $$ declare p record; begin for p in select id from cst.fiscal_period where year_id = t.yr('2025') and locked_at is null loop perform public.fn_fyr_period_lock(p.id, true); end loop; end $$;
+select t.as_person('manager');
 select t.refused('fiscal years', 'nor before customs and Finance are done', format('select public.fn_fyr_close(%L, true)', t.yr('2025')), 'Customs has to close');
 do $$ begin perform t.decision('YEARLY_REPORT', (t.rep('2025')).id); perform t.do(t.ystep('2025', 'CUSTOMS_CLOSED', 'C-1')); perform t.do(t.ystep('2025', 'FINANCE_ACKNOWLEDGED')); perform t.do(t.ystep('2025', 'POSTING_CHECKED')); end $$;
 select t.refused('fiscal years', 'nor with an open settlement', format('select public.fn_fyr_close(%L, true)', t.yr('2025')), 'still open');
@@ -283,7 +286,9 @@ do $$ begin perform public.fn_fyr_close(t.yr('2025'), false, 'customs asked agai
 select t.ok('fiscal years', 'it is reopened with a reason that everybody sees', exists (select 1 from jsonb_array_elements(public.fn_fyr_home() -> 'years') y cross join jsonb_array_elements(y -> 'events') e where e ->> 'note' = 'customs asked again'));
 
 -- something is written down after the report was prepared: the report is old
-do $$ begin perform t.do(format('select public.fn_fyr_period_lock(%s, false, ''late order'')', p)) from (select t.period_of('2025', '2025-10-31') p) x; perform t.do(t.mo_sql('YO-5', '{"item_code": "Y-FG2", "started_on": "2025-10-01"}')); perform t.do(t.mv('YO-5', 'ISSUE', 5, '{"item_code": "C-MAT", "lot_no": "YB/1", "moved_on": "2025-10-10"}')); perform t.do(t.mo_step('YO-5', 'FINISH', '{"produced": 4, "day": "2025-10-31"}')); perform t.do(t.lock_sql('2025', '2025-10-15', true)); end $$;
+do $$ begin perform t.do(format('select public.fn_fyr_period_lock(%s, false, ''late order'')', p)) from (select t.period_of('2025', '2025-10-31') p) x; perform t.do(t.mo_sql('YO-5', '{"item_code": "Y-FG2", "started_on": "2025-10-01"}')); perform t.do(t.mv('YO-5', 'ISSUE', 5, '{"item_code": "C-MAT", "lot_no": "YB/1", "moved_on": "2025-10-10"}')); perform t.do(t.mo_step('YO-5', 'FINISH', '{"produced": 4, "day": "2025-10-31"}')); end $$;
+select t.as_person('manager');
+do $$ begin perform t.do(t.lock_sql('2025', '2025-10-15', true)); end $$;
 select t.as_person('approver');
 select t.refused('fiscal years', 'a year whose books changed after its report is not closed', format('select public.fn_fyr_close(%L, true)', t.yr('2025')), 'after the yearly report was prepared');
 select t.as_person('manager');

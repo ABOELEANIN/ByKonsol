@@ -8,7 +8,7 @@ import { useWindow } from '@/shared/ui/useWindow'
 import * as data from '../data/settlements'
 import type { Home } from '../lib/settlements'
 
-export type Tab = 'LIST' | 'FOUND' | 'RULES'
+export type Tab = 'LIST' | 'FOUND' | 'RULES' | 'EXCEPTIONS'
 
 /** The page CUSTOMS SETTLEMENTS: what is read, and every change that can be made */
 export function useSettlements(flash: (msg: string, ok?: boolean) => void) {
@@ -39,7 +39,7 @@ export function useSettlements(flash: (msg: string, ok?: boolean) => void) {
   }
   const papers = usePapers({ db, organization: home?.organization ?? '', busy, flash, change: run })
   return {
-    ...{ home, why, load, tab, setTab, busy, papers, show, see, form, step, rule, answer },
+    ...{ home, why, load, tab, setTab, busy, papers, show, see, form, step, rule, answer, flash, change: run },
     /** The settlement whose window is open, as it is now */
     shown: home?.settlements.find(s => s.id === shown),
     /** The difference whose window is open, as it is now */

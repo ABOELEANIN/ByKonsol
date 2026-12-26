@@ -45,3 +45,14 @@ jobs:
           done
           to=$(curl -sS -o /dev/null -w '%{redirect_url}' --max-time 10 https://www.bykonsol.app/)
           [ "$to" = 'https://bykonsol.app/' ] || { echo "::error::www goes to: $to"; exit 1; }
+      - name: The pages of a visitor open, and a bookmark leads to the sign-in and is kept
+        run: |
+          set -eu
+          site=https://mylogistics.bykonsol.app
+          for page in / /signup /forgot /reset; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 "$site$page")
+            [ "$code" = 200 ] || { echo "::error::$page answers $code"; exit 1; }
+          done
+          curl -sS -o /dev/null -D bookmark.txt --max-time 10 "$site/shipments/42"
+          grep -qi "^location: .*/login" bookmark.txt || { echo "::error::a bookmark does not lead to the sign-in"; exit 1; }
+          grep -qi "^set-cookie: byk_wanted=%2Fshipments%2F42" bookmark.txt || { echo "::error::the wanted page is not kept"; exit 1; }

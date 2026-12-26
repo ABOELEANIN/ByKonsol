@@ -4,15 +4,17 @@
 
 Goods for production enter under a guarantee, with the duty suspended until they are exported, destroyed or released.
 
-**9.4 of 10**, target 10. Measured 2026-12-25 on release 34 (migration 20261226013000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 can lower a score, never raise it.
+**9.4 of 10**, target 10. Measured 2026-12-26 on release 40 (migration 20261226110000). Self-assessed: this is not a certification. A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. A criterion added by the programme V7.0 or V7.1 can lower a score, never raise it.
 
-Before (programme V6.0) and now: 9.4 → **9.4**
+Before (programme V7.0) and now: 9.4 → **9.4**
 
-What the programme V7.0 corrected:
+What the programmes V7.0 and V7.1 corrected:
 
 - A difference belongs to its import line and is never set off against another (release 28)
 - The amount of a settlement comes from the difference, not from the person who types (release 28)
 - Guarantees can be amended, claimed, cancelled and replaced (release 30)
+- The monthly charge counts from the registration of the import, and an unconfirmed rule needs an approved exception (release 38)
+- One factory order with several imports needs approved shares (release 37)
 
 - Tables: `cst.declaration`, `cst.declaration_line`, `goods_services.lot`, `goods_services.custody_release`, `goods_services.lot_period_extension`, `goods_services.export_consumption`, `cst.guarantee`, `cst.guarantee_move`, `cst.last_day_notice`, `cst.obligation_move`, `cst.regime_move`, `cst.yearly_report`, `cst.yearly_line`, `cst.settlement`, `cst.settlement_amount`, `cst.charge_rule`
 - Code: `src/features/claims/`, `src/features/customs/components/custody/`, `supabase/migrations/20261223233000_guarantees_and_claims.sql`, `src/features/obligations/`, `src/features/yearly/`, `src/features/settlements/`, `supabase/migrations/20261225123000_obligations_and_regime_moves.sql`, `supabase/migrations/20261225133000_fiscal_years_and_settlements.sql`
@@ -43,10 +45,11 @@ What the programme V7.0 corrected:
 
 ## Regulatory compliance (15 %)
 
-| Id     | Acceptance criterion                                   | Status                | Points | Evidence                                                                                                                                                                                       | Acceptance tests | Still open                                                       |
-| ------ | ------------------------------------------------------ | --------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------------------------------------------------------------- |
-| TAD-6  | The period of 18 months and one more year has a source | VERIFIED PASS         | 0.8    | Customs Law 207 of 2020, article 33, in a translation; extra months only with the approval of customs: 43_answers.sql; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on) |                  |                                                                  |
-| TAD-13 | The charge of 1.5 % a month has a source               | PARTIALLY IMPLEMENTED | 0.4    | Customs Law 207 of 2020, articles 1, 15 and 33: the full Arabic text and a full translation agree                                                                                              |                  | Compare with the Official Gazette, also from which day it counts |
+| Id     | Acceptance criterion                                                                            | Status                | Points | Evidence                                                                                                                                                                                       | Acceptance tests                       | Still open                                                       |
+| ------ | ----------------------------------------------------------------------------------------------- | --------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ---------------------------------------------------------------- |
+| TAD-6  | The period of 18 months and one more year has a source                                          | VERIFIED PASS         | 0.5    | Customs Law 207 of 2020, article 33, in a translation; extra months only with the approval of customs: 43_answers.sql; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on) |                                        |                                                                  |
+| TAD-13 | The charge of 1.5 % a month has a source                                                        | PARTIALLY IMPLEMENTED | 0.3    | Customs Law 207 of 2020, articles 1, 15 and 33: the full Arabic text and a full translation agree                                                                                              |                                        | Compare with the Official Gazette, also from which day it counts |
+| TAD-19 | A settlement on an unconfirmed rule is not sent without an exception approved by another person | VERIFIED PASS         | 0.5    | 69_currency_and_exceptions.sql                                                                                                                                                                 | [scenario 21](../SCENARIO_EVIDENCE.md) |                                                                  |
 
 ## Financial integrity (10 %)
 

@@ -11,6 +11,7 @@ import {
   pickOf,
   picksFor,
   placesFile,
+  shareOf,
   type Goods,
   type LotPlace,
   type Making,
@@ -85,6 +86,20 @@ describe('a production order in a zone', () => {
     })
     expect(orderForm('2026-04-01')).toMatchObject({ id: '', planned: '', started_on: '2026-04-01' })
     expect(outsideForm('2026-04-01')).toMatchObject({ kind: 'LOCAL_IN', moved_on: '2026-04-01' })
+  })
+})
+
+describe('a part of an order', () => {
+  it('takes its share of what is in work, by what is left to make', () => {
+    const o = { planned: 120, in_parts: 20 }
+    expect(shareOf(o, 25, 60)).toBe(15)
+    expect(shareOf(o, 100, 60)).toBe(60)
+    expect(shareOf(o, 500, 60)).toBe(60)
+    expect(shareOf(o, 1, 1 / 3)).toBe(0.003333)
+  })
+  it('suggests nothing without a quantity, or when everything planned was delivered', () => {
+    expect(shareOf({ planned: 120, in_parts: 20 }, 0, 60)).toBe(0)
+    expect(shareOf({ planned: 120, in_parts: 120 }, 5, 60)).toBe(0)
   })
 })
 

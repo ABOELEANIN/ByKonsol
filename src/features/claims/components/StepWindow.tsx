@@ -31,6 +31,11 @@ function explain(action: string, confirmed: boolean, late: boolean) {
     return { hint: 'This is the approval of your organization. The authority decides later.', must: false }
   if (action === 'APPROVE')
     return { hint: 'The legal source of this claim is not confirmed. Enter why the claim may go ahead.', must: true }
+  if (action === 'SUBMIT' && !confirmed)
+    return {
+      hint: 'No official source confirms this rule yet. The claim can be sent only with an exception that another person approved, on the page CUSTOMS SETTLEMENTS, tab EXCEPTIONS.',
+      must: late,
+    }
   if (action === 'SUBMIT' && late)
     return { hint: 'The last day of the programme is over. Enter why the claim is sent later.', must: true }
   return { hint: '', must: false }

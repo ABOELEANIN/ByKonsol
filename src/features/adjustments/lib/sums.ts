@@ -72,3 +72,11 @@ export function costSteps(l: Lot, currency: string) {
     },
   ]
 }
+
+type Rated = Pick<Adjustment, 'currency' | 'source_currency' | 'book_rate' | 'fx_how' | 'fx_on' | 'fx_source'>
+/** The rate between the currency of customs and the books, the way round it was written down; empty when both are the same */
+export function rateText(a: Rated) {
+  if (a.book_rate === null || a.source_currency === a.currency) return ''
+  const [one, other] = a.fx_how === 'DIVIDE' ? [a.currency, a.source_currency] : [a.source_currency, a.currency]
+  return [`1 ${one} = ${a.book_rate} ${other}`, a.fx_on, a.fx_source].filter(Boolean).join(' · ')
+}

@@ -33,7 +33,7 @@ function Row({ m, w }: { m: Loaded; w: Waiting }) {
         <Word>{KIND[w.kind]}</Word>
       </Td>
       <Td style={{ color: C.text }}>
-        {m.home.manager ? (
+        {m.home.manager || (m.home.decides && !m.home.stands_in.length) ? (
           <Link href={w.page} style={{ color: C.blue }}>
             <Value>{w.label}</Value>
           </Link>
@@ -78,9 +78,9 @@ export function WaitingList({ m }: { m: Loaded }) {
       </div>
       {home.waiting.length === 0 ? (
         <Empty>
-          {home.manager || home.stands_in.length
+          {home.manager || home.decides || home.stands_in.length
             ? 'Nothing waits for an approval.'
-            : 'You see approvals here when a manager lets you approve during an absence.'}
+            : 'You see approvals here when a manager lets you approve during an absence, or gives you a work role.'}
         </Empty>
       ) : (
         <Table list="approvals" heads={['KIND', 'WHAT', 'AMOUNT', 'PREPARED BY', 'SINCE', 'DAYS', '']}>

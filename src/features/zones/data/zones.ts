@@ -23,6 +23,7 @@ export const endRule = (db: Db, id: string, day: string) => db.rpc('fn_zone_rule
 /** public.fn_zone_making: production orders, where each lot is, and goods without an import line. */
 export const zoneMaking = (db: Db) => db.rpc('fn_zone_making')
 export const saveOrder = (db: Db, p: Json) => db.rpc('fn_zone_order_save', { p })
+export const deliverPart = (db: Db, p: Json) => db.rpc('fn_zone_order_part', { p })
 export const orderStep = (db: Db, p: Json) => db.rpc('fn_zone_order_step', { p })
 export const saveMove = (db: Db, p: Json) => db.rpc('fn_zone_move_save', { p })
 export const undoMove = (db: Db, id: number, reason: string) =>

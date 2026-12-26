@@ -14,6 +14,7 @@ import { editAdjustment, newStep, STEP_TITLES } from '../lib/forms'
 import { REPORT_TITLE, reportParts } from '../lib/report'
 import { beforeAfter, costSteps, counts, partsAs, placed, wholeOf } from '../lib/sums'
 import { InTheBooks, Notices } from './FinanceParts'
+import { Currencies, RateDifferences } from './RateParts'
 import { FormWindow, State } from './parts'
 
 type Shown = { m: Loaded; a: Adjustment }
@@ -157,6 +158,11 @@ function After({ m, a }: Shown) {
           {STEP_TITLES[next]}
         </Btn>
       )}
+      {a.status === 'POSTED' && (
+        <Btn small variant="ghost" onClick={() => m.step.open(newStep(a, 'POSTED'))}>
+          ANOTHER ENTRY IN THE BOOKS
+        </Btn>
+      )}
       {['NOTIFIED', 'ACKNOWLEDGED', 'TREATED'].includes(a.status) && (
         <ReasonButton busy={m.busy} label="FINANCE DISAGREES" run={note => m.press(a.id, 'DISPUTED', note)} />
       )}
@@ -201,6 +207,7 @@ export function AdjustmentWindow({ m, a }: Shown) {
         <Costs a={a} />
       </Part>
       <Part title="THE AMOUNTS AND THEIR TREATMENT">
+        <Currencies a={a} />
         <Treatments a={a} />
       </Part>
       <Part title="WHERE THE CHANGE BELONGS">
@@ -215,6 +222,7 @@ export function AdjustmentWindow({ m, a }: Shown) {
         />
       </Part>
       <InTheBooks a={a} />
+      <RateDifferences a={a} />
       <Notices a={a} />
       <Part title="PAPERS">
         <PaperList

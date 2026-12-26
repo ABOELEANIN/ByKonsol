@@ -4199,6 +4199,28 @@ export type Database = {
           trend: number[] | null
         }[]
       }
+      fn_evidence_gap_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_exc_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_exc_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_exc_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
       fn_exp_answer_save: {
         Args: {
           p: JsonInput | null
@@ -4550,6 +4572,20 @@ export type Database = {
         }
         Returns: string
       }
+      fn_fx_rate_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
+      fn_fx_rate_step: {
+        Args: {
+          p_id: number | null
+          p_action: string | null
+          p_note?: string | null
+        }
+        Returns: number
+      }
       fn_fx_schedule_get: {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
@@ -4611,6 +4647,25 @@ export type Database = {
           p: JsonInput | null
         }
         Returns: string
+      }
+      fn_fyr_share_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_fyr_share_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_fyr_shares: {
+        Args: {
+          p_from: string | null
+          p_to: string | null
+        }
+        Returns: JsonResult
       }
       fn_fyr_step: {
         Args: {
@@ -5643,6 +5698,10 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_my_work: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
       fn_nav_menu_get: {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
@@ -6279,6 +6338,12 @@ export type Database = {
           p: JsonInput | null
         }
         Returns: string
+      }
+      fn_rcv_guarantee_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
       }
       fn_rcv_home: {
         Args: Record<PropertyKey, never>
@@ -7355,6 +7420,31 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
       }
+      fn_work_right_save: {
+        Args: {
+          p_role: string | null
+          p_area: string | null
+          p_level: string | null
+        }
+        Returns: undefined
+      }
+      fn_work_role_end: {
+        Args: {
+          p_id: string | null
+          p_why: string | null
+        }
+        Returns: undefined
+      }
+      fn_work_role_give: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_work_roles: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
       fn_zone_certificate_save: {
         Args: {
           p: JsonInput | null
@@ -7393,6 +7483,12 @@ export type Database = {
           p_reason: string | null
         }
         Returns: undefined
+      }
+      fn_zone_order_part: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
       }
       fn_zone_order_save: {
         Args: {

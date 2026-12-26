@@ -81,7 +81,7 @@ function Row({ g, edit }: { g: Programme; edit?: () => void }) {
 }
 
 /** The support programmes of the authorities, the same for every organization */
-export function Programmes({ m, home }: { m: Claims; home: Home }) {
+function Programmes({ m, home }: { m: Claims; home: Home }) {
   return (
     <Card
       title="SUPPORT PROGRAMMES"
@@ -151,7 +151,7 @@ function Rates({ f, set }: { f: ProgrammeForm; set: Set }) {
   )
 }
 
-export function ProgrammeWindow({ m, home }: { m: Claims; home: Home }) {
+function ProgrammeWindow({ m, home }: { m: Claims; home: Home }) {
   const { row: f, change, close } = m.programme
   if (!f) return null
   const set: Set = part => change(x => ({ ...x, ...part }))
@@ -230,3 +230,11 @@ export function ProgrammeWindow({ m, home }: { m: Claims; home: Home }) {
     </FormWindow>
   )
 }
+
+/** The tab with its window */
+export const ProgrammesTab = (p: { m: Claims; home: Home }) => (
+  <>
+    <Programmes {...p} />
+    <ProgrammeWindow {...p} />
+  </>
+)

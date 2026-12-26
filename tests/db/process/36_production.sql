@@ -101,7 +101,7 @@ select t.refused('production', 'nor is its movement taken back', t.undo(t.last_m
 do $$ begin perform t.do(t.used_sql(40, 'M-1/1')); perform t.do(t.out_sql('M-1/1', 7, 'DESTROYED', current_date)); end $$;
 select t.ok('production', 'export and destruction leave the right place', t.place('M-1/1') = '{953,890,0,60,3}' and t.goods('C-OUT', 'exported') = 40 and t.goods('C-OUT', 'on_hand') = 55, t.place('M-1/1')::text);
 do $$ begin perform t.do(t.cert('CC-M', '{"quantity": 30, "production_ref": "O-1", "lines": [{"kind": "FOREIGN", "item_code": "C-MAT", "lot_no": "M-1/1", "quantity": 32}]}')); perform t.as_person('approver');
-  perform t.do(t.cert_step('CC-M', 'APPROVE', '{"note": "x"}')); perform t.do(t.cert_step('CC-M', 'RELEASE', '{"reference": "46-M"}')); perform t.as_person('manager'); end $$;
+  perform t.do(t.cert_step('CC-M', 'APPROVE', '{"note": "x"}')); perform t.allow(t.cert_id('CC-M')); perform t.do(t.cert_step('CC-M', 'RELEASE', '{"reference": "46-M"}')); perform t.as_person('manager'); end $$;
 select t.ok('production', 'a certificate takes its parts out of the products', t.place('M-1/1') = '{921,890,0,28,3}' and t.goods('C-OUT', 'sold') = 30 and t.goods('C-OUT', 'on_hand') = 25, t.place('M-1/1')::text);
 select t.refused('production', 'an order whose products left is not opened again', t.order_step('O-1', 'BACK', '{"note": "x"}'), 'moved on since');
 select t.refused('production', 'opening an order again needs a reason', t.order_step('O-1', 'BACK'), 'Enter the reason');

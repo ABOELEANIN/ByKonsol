@@ -6,7 +6,15 @@ import type { Paper } from '@/shared/lib/papers'
 type N = number | null
 type S = string | null
 export type Accounting = 'COST_OF_GOODS' | 'EXPENSE' | 'RECEIVABLE' | 'MEMO'
-export type Part = { code: Code; amount: number; accounting: Accounting | null; account: S; basis: S }
+/** amount is in the currency of the books, source_amount in the currency of customs */
+export type Part = {
+  code: Code
+  amount: number
+  source_amount: number
+  accounting: Accounting | null
+  account: S
+  basis: S
+}
 /** Where the material of a lot is */
 export type Places = {
   raw_qty: number
@@ -62,6 +70,37 @@ export type Status =
   | 'WITHDRAWN'
 /** A message to Finance about an adjustment; error says why it did not go out */
 export type Notice = { nr: number; kind: string; sent_on: string; error: S; people: S }
+/** What an entry has to show for an adjustment, and what it shows */
+export type Check = {
+  what: 'ORGANIZATION' | 'CURRENCY' | 'PERIOD' | 'TOTAL' | 'ACCOUNT'
+  account: S
+  needed: S
+  shown: S
+  fits: boolean
+}
+/** What another exchange rate made of the same money. It is not part of the settlement. */
+export type FxDifference = {
+  kind: 'PAYMENT' | 'CORRECTION'
+  happened_on: string
+  reference: string
+  source_amount: number
+  rate_books: number
+  rate_then: N
+  amount: N
+}
+export type Rate = {
+  id: number
+  from_currency: string
+  to_currency: string
+  rate: number
+  rate_on: string
+  source: string
+  status: 'PROPOSED' | 'APPROVED' | 'REFUSED' | 'TAKEN_BACK'
+  decided_why: S
+  mine: boolean
+  by: S
+  decider: S
+}
 /** An entry as the accounting program gave it, debit equal to credit */
 export type BookEntry = { entry_no: string; booked_on: string; currency: string; total: number }
 export type BookRow = BookEntry & {
@@ -78,7 +117,15 @@ export type Adjustment = {
   line_id: string
   settlement_id: S
   cause: string
+  /** The currency of the books */
   currency: string
+  /** The currency in which customs asked for it, and the rate between the two; empty when they are the same */
+  source_currency: string
+  book_rate: N
+  fx_how: 'MULTIPLY' | 'DIVIDE' | null
+  fx_on: S
+  fx_source: S
+  fx_rounding: number
   booked_on: string
   reference: string
   reason: string
@@ -131,6 +178,8 @@ export type Adjustment = {
   /** What the entry of the books has to show, and what it shows */
   books_total: number
   books: BookEntry | null
+  checks: Check[]
+  fx_differences: FxDifference[]
   papers: Paper[]
 }
 /** A settlement that customs assessed and that is not in the cost yet */
@@ -149,7 +198,7 @@ export type Waiting = {
   amounts: Record<Code, N>
   prepared: boolean
   /** How the app got on with preparing it by itself */
-  job: { status: 'PENDING' | 'DONE' | 'FAILED'; error: S; tries: number; day: string } | null
+  job: { status: 'PENDING' | 'DONE' | 'FAILED' | 'NO_RATE'; error: S; tries: number; day: string } | null
 }
 export type LotNow = Places & { item_code: string; lot_no: string; qty: number }
 export type ImportLine = {
@@ -168,6 +217,7 @@ export type Home = {
   people: { id: string; name: S }[]
   adjustments: Adjustment[]
   books: BookRow[]
+  rates: Rate[]
   waiting: Waiting[]
   lines: ImportLine[]
 }
@@ -205,6 +255,23 @@ export const ACTIONS: Opt[] = [
   { value: 'BACK', label: 'Sent back to draft' },
   { value: 'APPROVED', label: 'Approved' },
   ...STATUSES.filter(s => s.value !== 'APPROVED'),
+]
+export const RATE_STATES: Opt[] = [
+  { value: 'PROPOSED', label: 'Waits for approval' },
+  { value: 'APPROVED', label: 'Approved' },
+  { value: 'REFUSED', label: 'Refused' },
+  { value: 'TAKEN_BACK', label: 'Taken back' },
+]
+export const CHECKS: Opt[] = [
+  { value: 'ORGANIZATION', label: 'Organization' },
+  { value: 'CURRENCY', label: 'Currency' },
+  { value: 'PERIOD', label: 'Month' },
+  { value: 'TOTAL', label: 'Total' },
+  { value: 'ACCOUNT', label: 'Account' },
+]
+export const FX_KINDS: Opt[] = [
+  { value: 'PAYMENT', label: 'Paid at another rate' },
+  { value: 'CORRECTION', label: 'Written again at another rate' },
 ]
 export const NOTICES: Opt[] = [
   { value: 'FIRST', label: 'First message' },

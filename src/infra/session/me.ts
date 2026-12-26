@@ -2,7 +2,8 @@ import { cache } from 'react'
 import type { Db } from '@/infra/supabase/types'
 import { getSignedIn } from '@/infra/session/user'
 import { companyRows } from '@/infra/session/companies'
-import { allNeeded, needed } from '@/shared/lib/answers'
+import type { Work } from '@/infra/session/work'
+import { allNeeded, needed, recordOf } from '@/shared/lib/answers'
 
 export type PortalRole = 'super_admin' | 'portal_admin' | 'logistics_manager' | 'stakeholder_admin' | 'stakeholder_user'
 
@@ -32,6 +33,8 @@ interface Me {
   actingAsExternal?: boolean
   /** Portal admin acting as an internal user of a company */
   actingAsInternal?: boolean
+  /** What the work roles of an internal user open (ops.work_role_grant), also of the one as whom somebody acts */
+  work?: Work
 }
 
 /** My MAP is only for the Logistics Manager, the Logistics Director and the portal admins, as whom somebody acts now
@@ -56,12 +59,12 @@ async function loadMe(): Promise<Me | null> {
   )
   if (!data) return null
   const is = rolesOf(data.portal_role)
-  const [org, aal, internal, external, manager] = await askRoles(supabase, user.id, data.tenant_id, is)
-  allNeeded(aal, internal, external, manager)
+  const [org, aal, internal, external, manager, work] = await askRoles(supabase, user.id, data.tenant_id, is)
+  allNeeded(aal, internal, external, manager, work)
   // 2FA gate (public.fn_aal2_ok): an admin whose sign-in was not confirmed with the code of an
   // authenticator app is not treated as an admin by the server.
   const confirmedAdmin = is.isAdmin && aal?.data !== false
-  const me = meOf(data, org.data, confirmedAdmin)
+  const me = { ...meOf(data, org.data, confirmedAdmin), work: workOf(work) }
   const mayManage = confirmedAdmin || is.isDirector
   return actingAs(
     supabase,
@@ -72,10 +75,14 @@ async function loadMe(): Promise<Me | null> {
   )
 }
 
+const workOf = (answer: { data: unknown } | null) => recordOf<Work>(answer?.data) ?? {}
+
 function rolesOf(role: string | null) {
-  const isAdmin = role === 'super_admin' || role === 'portal_admin'
-  const isDirector = role === 'logistics_director'
-  return { isAdmin, isDirector, mayActAs: isAdmin || isDirector || role === 'logistics_manager' }
+  const one = (...of: string[]) => of.includes(role ?? '')
+  const isAdmin = one('super_admin', 'portal_admin')
+  const isDirector = one('logistics_director')
+  const mayActAs = isAdmin || isDirector || one('logistics_manager')
+  return { isAdmin, isDirector, mayActAs, mayWork: mayActAs || one('stakeholder_user') }
 }
 
 /** The person themselves, or the one as whom they act now. */
@@ -125,12 +132,7 @@ function meOf(row: Row, org: { name: string | null; company_type: string | null 
 /** The organization of the person, whether the second step of the sign-in was done, and as whom they act now.
  *  Only some roles can act as somebody else. The questions do not depend on each other, so they are asked at the
  *  same moment: asking one after the other made every page wait for five trips to the database. */
-function askRoles(
-  supabase: Db,
-  userId: string,
-  tenantId: string,
-  is: { isAdmin: boolean; isDirector: boolean; mayActAs: boolean },
-) {
+function askRoles(supabase: Db, userId: string, tenantId: string, is: ReturnType<typeof rolesOf>) {
   return Promise.all([
     companyRows(supabase, [tenantId]).select('name, company_type').maybeSingle(),
     is.isAdmin ? supabase.rpc('fn_aal2_ok') : null,
@@ -153,6 +155,8 @@ function askRoles(
           .is('ended_at', null)
           .maybeSingle()
       : null,
+    // of the person as whom somebody acts, when they do
+    is.mayWork ? supabase.rpc('fn_my_work') : null,
   ])
 }
 

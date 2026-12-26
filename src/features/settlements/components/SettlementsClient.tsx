@@ -4,6 +4,7 @@ import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { Tabs } from '@/shared/ui/register'
 import { useSettlements, type Loaded, type Tab } from '../hooks/useSettlements'
 import { DifferenceWindow } from './DifferenceWindow'
+import { ExceptionsTab } from './ExceptionsTab'
 import { FoundTab } from './FoundTab'
 import { RuleForm, RulesTab } from './RulesTab'
 import { AnswerForm, SettlementForm, StepForm } from './SettlementForms'
@@ -14,8 +15,9 @@ const TABS: [Tab, string][] = [
   ['LIST', 'SETTLEMENTS'],
   ['FOUND', 'FOUND BY THE YEARLY REPORT'],
   ['RULES', 'RULES OF THE MONTHLY CHARGE'],
+  ['EXCEPTIONS', 'EXCEPTIONS'],
 ]
-const PAGES = { LIST: SettlementsList, FOUND: FoundTab, RULES: RulesTab }
+const PAGES = { LIST: SettlementsList, FOUND: FoundTab, RULES: RulesTab, EXCEPTIONS: ExceptionsTab }
 
 function Loadable({ m }: { m: Loaded }) {
   const Page = PAGES[m.tab]

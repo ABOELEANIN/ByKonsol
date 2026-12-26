@@ -1,4 +1,5 @@
 // Which pages of the built-in menu a person sees.
+import { workOpens, type Work } from '@/infra/session/work'
 import {
   GROUPS,
   PROCESS_BUILDER,
@@ -11,11 +12,17 @@ import {
   type Role,
 } from '../components/sidebarNav'
 
-type Who = { role: Role; canBuildProcesses: boolean; customsOn: boolean; allows: (href: string) => boolean }
+type Who = {
+  role: Role
+  canBuildProcesses: boolean
+  customsOn: boolean
+  allows: (href: string) => boolean
+  work?: Work
+}
 
-export function visibleMenu({ role, canBuildProcesses, customsOn, allows }: Who) {
+export function visibleMenu({ role, canBuildProcesses, customsOn, allows, work }: Who) {
   const can = (i: NavItem) =>
-    (PROCESS_BUILDER.includes(i.href) ? canBuildProcesses : i.roles.includes(role)) &&
+    (PROCESS_BUILDER.includes(i.href) ? canBuildProcesses : i.roles.includes(role) || workOpens(work, i.href)) &&
     (!i.href.startsWith('/customs') || customsOn) &&
     allows(i.href)
   const admin = role === 'super_admin' || role === 'portal_admin'

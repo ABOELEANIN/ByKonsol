@@ -2,12 +2,12 @@
 
 The record to continue from. Read it first, compare it with the repository, then go on with "Next task".
 
-| Item                    | State on 25 December 2026                                                                                                                                               |
+| Item                    | State on 26 December 2026                                                                                                                                               |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Last completed phase    | The programme V7.0, releases 28 to 33, see [V7_ASSESSMENT.md](V7_ASSESSMENT.md)                                                                                         |
+| Last completed phase    | The programme V7.1, releases 36 to 40, see [V7_1_ASSESSMENT.md](V7_1_ASSESSMENT.md)                                                                                     |
 | Current phase           | Step 5 is done: 0 functions over 150 lines, over 100 only with a written reason, 0 with a complexity over 10; the unit tests reach 91.9% of lines and 85.4% of branches |
 | Built, not live         | Nothing                                                                                                                                                                 |
-| Remaining               | ENG-016; the rows marked "Partly" in [V7_TRACEABILITY.md](V7_TRACEABILITY.md)                                                                                           |
+| Remaining               | ENG-016; the rows marked "Partly" in [V7_1_TRACEABILITY.md](V7_1_TRACEABILITY.md)                                                                                       |
 | Latest verified score   | See the first lines of [ENGINEERING_SCORECARD.md](ENGINEERING_SCORECARD.md)                                                                                             |
 | Baseline commit         | `778ff5b`                                                                                                                                                               |
 | Latest test results     | See `release-evidence.json` of the latest release                                                                                                                       |

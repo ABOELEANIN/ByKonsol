@@ -145,6 +145,8 @@ select t.as_person('manager');
 select t.refused('zones', 'an approved certificate is not changed', t.cert('CC-1', jsonb_build_object('id', t.cert_id('CC-1'))), 'Only a draft');
 select t.refused('wrong input', 'release without the paper of customs', t.cert_step('CC-1', 'RELEASE'), 'number of the customs declaration');
 reset role;
+select t.refused('zones', 'nor without an exception while nobody confirmed the rule of its value', t.cert_step('CC-1', 'RELEASE', '{"reference": "46-1"}'), 'needs an exception');
+select t.allow(t.cert_id('CC-1'));
 select t.breaks('release a certificate', 'manager', t.cert_step('CC-1', 'RELEASE', '{"reference": "46-1"}'), 'goods_services.custody_release', t.zone_tables());
 set role authenticated;
 select t.ok('zones', 'only the foreign parts leave custody', t.balance('EZ-1') = 900, t.balance('EZ-1')::text);
@@ -153,6 +155,7 @@ select t.refused('zones', 'sending back needs a reason', t.cert_step('CC-1', 'BA
 do $$ begin perform t.do(t.cert_step('CC-1', 'BACK', '{"note": "Wrong lot"}')); end $$;
 select t.ok('zones', 'sent back, the parts are in custody again', t.balance('EZ-1') = 1000 and t.cert_row('CC-1') ->> 'status' = 'DRAFT' and t.cert_row('CC-1') ->> 'duty' is null);
 do $$ begin perform t.do(t.cert('CC-2', '{"lines": [{"kind": "FOREIGN", "item_code": "C-MAT", "lot_no": "EZ-1/1", "quantity": 1001}]}')); perform t.as_person('approver'); perform t.do(t.cert_step('CC-2', 'APPROVE', '{"note": "x"}')); end $$;
+select t.allow(t.cert_id('CC-2'));
 select t.refused('zones', 'more than custody holds is not released', t.cert_step('CC-2', 'RELEASE', '{"reference": "46-2"}'), 'less in custody');
 do $$ begin perform t.do(t.cert_step('CC-2', 'CANCEL', '{"note": "Wrong quantity"}')); end $$;
 select t.refused('zones', 'a cancelled certificate stays cancelled', t.cert_step('CC-2', 'APPROVE', '{"note": "x"}'), 'not possible now');

@@ -1,8 +1,10 @@
 import { Fields } from '@/features/customs/fields'
 import { money } from '@/features/obligations/parts'
-import { Hint } from '@/shared/ui/register'
+import { C } from '@/shared/ui/kit'
+import { Hint, Value, Word } from '@/shared/ui/register'
 import type { Loaded } from '../hooks/useSettlements'
 import { answerFields, settlementFields, stepFields, TITLES } from '../lib/forms'
+import type { Settlement } from '../lib/settlements'
 import { FormWindow } from './parts'
 
 export function SettlementForm({ m }: { m: Loaded }) {
@@ -31,10 +33,28 @@ export function SettlementForm({ m }: { m: Loaded }) {
   )
 }
 
+/** A rule that nobody confirmed lets nothing out without an exception, whatever is typed as a note */
+function RuleBehind({ s }: { s: Settlement }) {
+  if (s.rule.confirmed || s.principal === 0) return null
+  if (s.exception)
+    return (
+      <p style={{ color: C.amber, fontSize: 13 }}>
+        <Word>It goes out with this exception:</Word>{' '}
+        <Value>{`${s.exception.exception_no} · ${s.exception.valid_until}`}</Value>
+      </p>
+    )
+  return (
+    <Hint>
+      No official source confirms the rule of the monthly charge yet. It can be sent only with an exception that another
+      person approved: tab EXCEPTIONS.
+    </Hint>
+  )
+}
+
 export function StepForm({ m }: { m: Loaded }) {
   const f = m.step.row
   if (!f) return null
-  const rule = m.home.settlements.find(s => s.id === f.id)?.rule
+  const s = m.home.settlements.find(x => x.id === f.id)
   return (
     <FormWindow
       title={TITLES[f.action as keyof typeof TITLES]}
@@ -42,11 +62,8 @@ export function StepForm({ m }: { m: Loaded }) {
       close={m.step.close}
       save={() => m.saveStep(f)}
     >
-      <Fields
-        specs={stepFields(f.action, rule?.confirmed === false)}
-        values={f}
-        set={part => m.step.change(x => ({ ...x, ...part }))}
-      />
+      {s && f.action === 'SUBMIT' && <RuleBehind s={s} />}
+      <Fields specs={stepFields(f.action)} values={f} set={part => m.step.change(x => ({ ...x, ...part }))} />
     </FormWindow>
   )
 }
