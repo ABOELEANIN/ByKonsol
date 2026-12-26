@@ -34,5 +34,6 @@ supersedes it.
 | [0026](0026-declared-goods-name-their-source.md)           | Declared goods name their source, and a hold counts for what is still here              | Accepted |
 | [0027](0027-one-list-of-app-pages-on-the-brand-address.md) | The brand address passes on the pages of the app, and nothing else                      | Accepted |
 | [0028](0028-compliance-tests-live-beside-the-app.md)       | The compliance tests live beside the app and never in the live database                 | Accepted |
+| [0029](0029-machinery-needs-a-rule-before-it-comes-in.md)  | Machinery, tools and samples come in only under an approved rule                        | Accepted |
 
 Template: copy [`template.md`](template.md).

@@ -10,7 +10,10 @@ import { lab, GOLD, selS } from './directorShared'
 import type { Co } from './directorShared'
 
 /* ---------------- New record for several companies ---------------- */
-const KINDS = ['RAW', 'SEMI', 'FINISHED', 'PACKAGING', 'CONSUMABLE', 'SERVICE', 'TRADED', 'UNSORTED']
+const KINDS = [
+  ...['RAW', 'SEMI', 'FINISHED', 'PACKAGING', 'CONSUMABLE', 'MAINTENANCE', 'SPARE'],
+  ...['TOOL', 'MACHINE', 'SAMPLE', 'SERVICE', 'TRADED', 'UNSORTED'],
+]
 
 const PTYPES: [string, string][] = [
   ['VND', 'VENDOR'],

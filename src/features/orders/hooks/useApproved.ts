@@ -5,6 +5,7 @@ import { errMsg } from '@/shared/ui/kit'
 import { useWindow } from '@/shared/ui/useWindow'
 import * as data from '../data/approved'
 import { sourceOf, type Differences, type SourceForm, type Sources, type Version } from '../lib/approved'
+import type { ClassForm, Classes } from '../lib/classes'
 
 /** One answer of the database, read when the part of the page opens */
 function useAnswer<T>(ask: () => PromiseLike<{ data: unknown; error: unknown }>, of: (data: unknown) => T | null) {
@@ -50,3 +51,27 @@ export function useSources(flash: (msg: string, ok?: boolean) => void) {
   }
 }
 export type SourcesModel = ReturnType<typeof useSources>
+
+/** The rules for machinery, tools and samples, and what the lines of purchase orders are meant for */
+export function useClasses(flash: (msg: string, ok?: boolean) => void) {
+  const db = useMemo(() => createClient(), [])
+  const { answer, why, load } = useAnswer(() => data.orderClasses(db), recordOf<Classes>)
+  const [busy, setBusy] = useState(false)
+  const form = useWindow<ClassForm>()
+
+  async function run(ask: () => PromiseLike<{ error: unknown }>, done: string) {
+    setBusy(true)
+    const { error } = await ask()
+    setBusy(false)
+    flash(error ? errMsg(error) : done, !error)
+    if (!error) await load()
+    return !error
+  }
+  return {
+    ...{ home: answer, why, load, busy, form },
+    save: (f: ClassForm) => form.save(() => run(() => data.saveClass(db, f), 'Saved')),
+    step: (id: string, action: string, note = '') => run(() => data.stepClass(db, { id, action, note }), 'Saved'),
+    use: (line_id: string, purpose: string) => run(() => data.saveLineUse(db, { line_id, purpose }), 'Saved'),
+  }
+}
+export type ClassesModel = ReturnType<typeof useClasses>

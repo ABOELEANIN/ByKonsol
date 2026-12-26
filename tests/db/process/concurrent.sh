@@ -531,3 +531,15 @@ twice two_factor_super two_factor_super "t.may_sql('platform_2', 'RUN')"
 q "select t.ok('two at once', 'a right for compliance tests is given once', (select count(*) = 1 from ops.compliance_right where person = t.id('platform_2') and what = 'RUN') and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
 twice platform two_factor_super "\$x\$select public.fn_compliance_reset('Both')\$x\$"
 q "select t.ok('two at once', 'two resets of the demo data both keep the evidence', (select count(*) = 2 and bool_and(note like '%\"evidence_kept\": true%') from ops.compliance_event where what = 'DEMO_RESET' and note like 'Both %'), '$(err)')" >/dev/null
+
+# machinery on orders: a rule, its approval, the use and a loss count once
+twice manager approver "t.eq_rule('TOOL', 'REPAIR', '{HOME_USE}')"
+q "select t.ok('two at once', 'two people write the same rule for machinery: one stays', (select count(*) = 1 from ops.order_class where kind = 'TOOL' and purpose = 'REPAIR') and $(says 'on these days already'), '$(err)')" >/dev/null
+q "update ops.order_class set created_by = null where kind = 'TOOL' and purpose = 'REPAIR'" >/dev/null
+twice manager approver "t.eq_step('TOOL', 'REPAIR', 'APPROVE')"
+q "select t.ok('two at once', 'a rule for machinery is decided once', $(says 'does not fit'), '$(err)')" >/dev/null
+twice manager approver "t.use_of('EQ-1', 3, 'REPAIR')"
+q "select t.ok('two at once', 'a use of a machine is named once', (select purpose = 'REPAIR' from ops.order_line_use where po_line_id = t.ol('EQ-1', 3)) and $(says 'recorded already'), '$(err)')" >/dev/null
+q "select t.as_person('manager'); select t.do(t.machine('MC-6'))" >/dev/null
+twice manager approver "t.moved('Press MC-6', 'MISSING', null, '{\"note\": \"Race\"}')"
+q "select t.ok('two at once', 'a machine is missing once', (select count(*) = 1 from cst.machine_move where note = 'Race') and $(says 'is missing'), '$(err)')" >/dev/null

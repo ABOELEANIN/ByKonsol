@@ -216,6 +216,7 @@ Empty: nobody.
 | cst.loss_kind                                | SLX     |      |        |        |
 | cst.loss_treatment                           | SL      |      |        |        |
 | cst.machine_extension                        | SL      |      |        |        |
+| cst.machine_move                             | SL      |      |        |        |
 | cst.machine_payment                          | SL      |      |        |        |
 | cst.machine_rule                             | SLX     |      |        |        |
 | cst.machine_stay                             | SL      |      |        |        |
@@ -379,8 +380,10 @@ Empty: nobody.
 | ops.milestone                                | SLDIU   | SLDI | SLDI   | SL     |
 | ops.movement_incident                        | SLDIU   |      |        |        |
 | ops.order_check                              | SLDIU   |      |        |        |
+| ops.order_class                              | SLDIU   |      |        |        |
 | ops.order_confirmation                       | SL      |      |        |        |
 | ops.order_control                            | SLDIU   |      |        |        |
+| ops.order_line_use                           | SLDIU   |      |        |        |
 | ops.order_message                            | SLDIU   |      |        |        |
 | ops.order_revision                           | SLDIU   |      |        |        |
 | ops.service_bill                             | SL      |      |        |        |

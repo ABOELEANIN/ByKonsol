@@ -458,6 +458,7 @@ read | cst.last_day_notice | SL
 read | cst.loss_kind | SLX
 read | cst.loss_treatment | SL
 read | cst.machine_extension | SL
+read | cst.machine_move | SL
 read | cst.machine_payment | SL
 read | cst.machine_rule | SLX
 read | cst.machine_stay | SL
@@ -621,8 +622,10 @@ read | ops.line_departure | SLDIU
 read | ops.milestone | SLDIU
 read | ops.movement_incident | SLDIU
 read | ops.order_check | SLDIU
+read | ops.order_class | SLDIU
 read | ops.order_confirmation | SL
 read | ops.order_control | SLDIU
+read | ops.order_line_use | SLDIU
 read | ops.order_message | SLDIU
 read | ops.order_revision | SLDIU
 read | ops.service_bill | SL

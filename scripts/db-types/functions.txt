@@ -647,3 +647,8 @@ fn_compliance_review(p_id uuid, p_accept boolean, p_note text)>void
 fn_compliance_right(p_person uuid, p_what text, p_on boolean)>void
 fn_compliance_run(p_id uuid)>jsonb
 fn_compliance_stop(p_id uuid)>void
+fn_order_classes()>jsonb
+fn_order_class_save(p jsonb)>uuid
+fn_order_class_step(p jsonb)>void
+fn_order_line_use(p jsonb)>void
+fn_tad_machine_move(p jsonb)>bigint
