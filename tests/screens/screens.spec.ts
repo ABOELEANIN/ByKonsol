@@ -38,6 +38,7 @@ const SCREENS: Record<string, string[]> = {
       '/customs/origin',
       '/customs/landed-cost',
       '/customs/cost-adjustments',
+      '/customs/books',
       '/customs/control-tower',
       '/customs/trace',
       '/my-map',

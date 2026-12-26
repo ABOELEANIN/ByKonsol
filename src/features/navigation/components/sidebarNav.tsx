@@ -139,6 +139,12 @@ export const navItems: NavItem[] = [
     roles: ['super_admin', 'portal_admin', 'logistics_manager'],
   },
   {
+    href: '/customs/books',
+    label: 'CHECK AGAINST THE BOOKS',
+    icon: '⚖',
+    roles: ['super_admin', 'portal_admin', 'logistics_manager'],
+  },
+  {
     href: '/customs/control-tower',
     label: 'CONTROL TOWER',
     icon: '⚖',
@@ -264,7 +270,7 @@ export const GROUPS: Group[] = [
     key: 'landed',
     label: 'LANDED COST MANAGEMENT',
     color: '#10B981',
-    items: byHref(navItems, '/customs/landed-cost', '/customs/cost-adjustments'),
+    items: byHref(navItems, '/customs/landed-cost', '/customs/cost-adjustments', '/customs/books'),
   },
   { key: 'reports', label: 'REPORTS', color: '#22C55E', items: reportItems },
   {

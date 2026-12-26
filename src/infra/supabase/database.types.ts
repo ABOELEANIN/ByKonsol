@@ -3562,6 +3562,10 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_books_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
       fn_books_import: {
         Args: {
           p: JsonInput | null
@@ -4655,6 +4659,18 @@ export type Database = {
         }
         Returns: string
       }
+      fn_fx_book: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_fx_entry_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
       fn_fx_rate_save: {
         Args: {
           p: JsonInput | null
@@ -4668,6 +4684,18 @@ export type Database = {
           p_note?: string | null
         }
         Returns: number
+      }
+      fn_fx_rule_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_fx_rule_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
       }
       fn_fx_schedule_get: {
         Args: Record<PropertyKey, never>

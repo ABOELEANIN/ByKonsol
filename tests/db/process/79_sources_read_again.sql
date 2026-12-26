@@ -1,0 +1,22 @@
+-- Release 42, V72-06: a legal source is read again. The reading is kept and confirms nothing.
+set client_min_messages = warning;
+create function t.reading(p jsonb) returns text language sql stable security definer as $$ select t.rpc('fn_reg_check_save', jsonb_build_object('source_id', (select s.id from cst.reg_source s where s.regulation = 'Test law of machines'), 'outcome', 'SAME', 'found', 'Two percent a month') || p) $$;
+create function t.source_row() returns jsonb language sql stable as $$ select s from jsonb_array_elements(public.fn_rcv_home() -> 'sources') s where s ->> 'regulation' = 'Test law of machines' $$;
+grant execute on all functions in schema t to public;
+set role authenticated;
+select t.as_person('platform');
+select t.refused('wrong input', 'a reading of a legal source without what it says', t.reading('{"found": " "}'), 'what the source says now');
+select t.refused('wrong input', 'a reading of a legal source from tomorrow', t.reading(jsonb_build_object('read_on', current_date + 1)), 'future');
+select t.refused('wrong input', 'a reading of a legal source without its result', t.reading('{"outcome": "MAYBE"}'), 'what the reading showed');
+select t.refused('wrong input', 'a reading of a source that is not there', t.reading('{"source_id": "00000000-0000-0000-0000-000000000000"}'), 'Source not found');
+reset role;
+create temp table law as select to_jsonb(s) as was from cst.reg_source s where s.regulation = 'Test law of machines';
+select t.breaks('write down that a legal source was read again', 'platform', t.reading('{}'), 'cst.reg_check', '{cst.reg_check}');
+select t.ok('sources', 'a reading confirms nothing and changes nothing of the source', (select to_jsonb(s) = l.was from cst.reg_source s cross join law l where s.regulation = 'Test law of machines'));
+select t.refused('sources', 'a reading is not changed afterwards', 'update cst.reg_check set outcome = ''CHANGED''', 'append|changed|never');
+set role authenticated;
+select t.refused('again', 'the same reading of a legal source twice', t.reading('{}'), 'written down already');
+select t.as_person('manager');
+select t.ok('sources', 'the register shows it, and that a person read it', t.source_row() #>> '{checks,0,found}' = 'Two percent a month' and t.source_row() #>> '{checks,0,reader}' = 'PERSON', t.source_row()::text);
+select t.refused('no right', 'a manager writes a reading of a legal source down', t.reading('{"found": "x"}'), 'Only a portal admin');
+reset role;

@@ -244,6 +244,7 @@ export const PAGE_ICONS: Record<string, IconName> = {
   '/customs/ida': 'module-ida',
   '/customs/landed-cost': 'landed-cost',
   '/customs/cost-adjustments': 'landed-cost-adjustments',
+  '/customs/books': 'landed-cost-adjustments',
   '/customs/control-tower': 'control-tower',
   '/customs/trace': 'material-trace',
   '/external-organizations': 'external-organizations',
