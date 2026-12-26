@@ -2187,7 +2187,7 @@ test.describe('the shared inbox', () => {
     // the server route itself answers; the mailboxes have no saved sign-in, so the mail server is not told
     screenSql(`set session_replication_role = replica;
       insert into public.functions (id, organization_id, name, module_code)
-        select md5('mail-function-2')::uuid, organization_id, 'Claims desk', 'FOU' from public.functions
+        select md5('mail-function-2')::uuid, organization_id, 'Shipping desk', 'FOU' from public.functions
          where id = md5('mail-function')::uuid on conflict do nothing;
       insert into public.organization_mailboxes (id, organization_id, function_id, email_address, provider)
         select md5('mail-box-2')::uuid, organization_id, md5('mail-function-2')::uuid, 'claims@example.com', provider
@@ -2197,13 +2197,13 @@ test.describe('the shared inbox', () => {
       screenSql(`select coalesce(f.name, '-') from public.email_threads t left join public.email_folders f on f.id = t.folder_id
         where t.id = md5('mail-${k}')::uuid`)
     await signIn(page, 'other_manager')
-    await page.route('**/rpc/fn_email_my_mailboxes', r =>
+    await page.route('**/rpc/fn_email_my_mailboxes*', r =>
       r.fulfill({ status: 500, json: { message: 'Mailboxes not known now' } }),
     )
     await page.goto('/inbox/shared')
     await expect(page.getByText('Mailboxes not known now')).toBeVisible()
     await expect(page.getByText(/No shared mailbox is available|No mailbox connected/)).toHaveCount(0)
-    await page.unroute('**/rpc/fn_email_my_mailboxes')
+    await page.unroute('**/rpc/fn_email_my_mailboxes*')
     await page.getByRole('button', { name: 'TRY AGAIN' }).click()
     const mail = (subject: string) => page.getByRole('button', { name: new RegExp(subject) })
     await expect(mail('Rates to Hamburg')).toBeVisible()

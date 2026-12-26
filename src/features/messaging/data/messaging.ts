@@ -17,8 +17,9 @@ export const emailDisconnect = (db: Db, args: RpcArgs<'fn_email_disconnect'>) =>
 export const emailLinkShipments = (db: Db, args: RpcArgs<'fn_email_link_shipments'>) =>
   db.rpc('fn_email_link_shipments', args)
 
-/** public.fn_email_my_mailboxes */
-export const emailMyMailboxes = (db: Db) => db.rpc('fn_email_my_mailboxes')
+/** public.fn_email_my_mailboxes, by name: the inbox opens the first shared one, and that must be the same one every time */
+export const emailMyMailboxes = (db: Db) =>
+  db.rpc('fn_email_my_mailboxes').order('function_name').order('email_address')
 
 /** public.fn_email_save_imap */
 export const emailSaveImap = (db: Db, args: RpcArgs<'fn_email_save_imap'>) => db.rpc('fn_email_save_imap', args)

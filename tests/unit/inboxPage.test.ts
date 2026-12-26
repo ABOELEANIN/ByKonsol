@@ -68,6 +68,14 @@ const folderAnswers = (body: object) => {
 }
 const asked = (on: string) => server.calls.filter(c => c.on === on)
 
+it('inbox: the mailboxes are asked for by name, so that the same one opens every time', async () => {
+  await inbox()
+  expect(asked('rpc.fn_email_my_mailboxes')[0].filters.filter(f => f[0] === 'order')).toEqual([
+    ['order', 'function_name'],
+    ['order', 'email_address'],
+  ])
+})
+
 it('inbox: the mailbox and the folder are part of the question for the newest mail', async () => {
   const part = await inbox()
   const filters = () => asked('email_messages').at(-1)!.filters
