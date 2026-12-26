@@ -83,5 +83,9 @@ select cron.schedule('container-days-cost', '10 5 * * *', 'select cst.fn_days_co
 -- 3. A person whose work role only prepares never lets a guarantee change count alone, also where the organization has switched the second person off ---------------
 select pg_temp.splice('public.fn_rcv_guarantee_move_save(jsonb)', $a$or not coalesce((select s.two_people from cst.compliance_setting s where s.tenant_id = v_t), true) then$a$, $b$or not coalesce((select s.two_people from cst.compliance_setting s where s.tenant_id = v_t), true) and ops.fn_may('DUTY', 'APPROVE') then$b$);
 
+-- 4. The duty of the import lines is worked out once for a year, not again for every order: a year with 500 orders took 13 seconds -----------------------------------
+select pg_temp.splice('cst.fn_year_orders(uuid,date,date)', '    tax as (select', '    tax as materialized (select');
+select pg_temp.splice('cst.fn_year_orders(uuid,date,date)', '    unit as (select', '    unit as materialized (select');
+
 select public.fn_app_change_note('Customs', 'An order in a free or economic zone can be delivered in parts: DELIVER A PART in the order, with the material that is in it. The rest stays in work.');
 select public.fn_app_change_note('Landed cost', 'The days of containers that are still out raise the landed cost every night by themselves, once they were added as a cost.');

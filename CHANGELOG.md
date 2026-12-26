@@ -10,6 +10,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - An order in a free or economic zone is delivered in parts: DELIVER A PART in the order, with the material that is in it. The rest stays in work.
 - Days of containers that are still out raise the landed cost every night, once they were added as a cost.
 - A person whose work role only prepares never lets a change of a guarantee count alone, also where the second person is switched off.
+- The fiscal year of a large factory opens in under a second again: the duty of the import lines is worked out once, not for every order.
 - WORK ROLES: customs, quality, factory and finance people see, prepare or approve in their areas. Giving back a guarantee needs a second person.
 - LEGAL SOURCES have a status, their earlier versions and a list of missing papers. A bookmark opened while signed out opens after the sign-in.
 - EXCEPTIONS: nothing goes to an authority on an unconfirmed rule without one that another person approved. EXCHANGE RATES: a settlement in another

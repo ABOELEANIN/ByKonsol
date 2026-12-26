@@ -14,14 +14,14 @@ const asked = {
   'Control tower': 'public.fn_tower_home()',
   'Material trace': "public.fn_trace_home('LD-7')",
   'Landed cost adjustments': 'public.fn_lca_home()',
-  'Rows of a year with 500 imports': "public.fn_fyr_rows('2017-01-01', '2017-12-31')",
+  'Rows of a year with 500 imports': "public.fn_fyr_rows('2016-01-01', '2016-12-31')",
 }
 const sql = [
   "set role authenticated; select t.as_person('manager');",
   ...Object.values(asked).flatMap(call => [
     ...Array.from({ length: RUNS }, () => `explain (analyze, summary, format json) select length(${call}::text);`),
   ]),
-  `begin; explain (analyze, summary, format json) select public.fn_fyr_report_make(t.yr('2017')); rollback;`,
+  `begin; explain (analyze, summary, format json) select public.fn_fyr_report_make(t.yr('2016')); rollback;`,
 ].join('\n')
 const out = execFileSync('psql', ['-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1', '-d', process.argv[2]], {
   input: sql,
