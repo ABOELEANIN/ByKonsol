@@ -208,7 +208,14 @@
       "CONFLICT: {a}",
       "SAME",
       "DEMO",
-      "RECORDED"
+      "RECORDED",
+      "charge {a}",
+      "source {a}",
+      "value {a}",
+      "DIVIDE",
+      "MULTIPLY",
+      "NO RATE",
+      "RULE EXCEPTION"
     ]
   }
 }

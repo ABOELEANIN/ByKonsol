@@ -93,6 +93,8 @@ export type Settlement = {
   lots: S
   calc: Calc
   rule: { regime: string; valid_from: string; starts_at: string; basis: string; own: boolean; confirmed: boolean }
+  /** The exception it was sent with, or that lets it go out now */
+  exception: { exception_no: string; valid_until: string } | null
   sums: Sum[]
   kept: Kept[]
   payments: Payment[]
@@ -217,6 +219,8 @@ export type Home = {
   rules: Rule[]
   found: Found[]
   lines: ImportLine[]
+  /** Official sources that a person confirmed */
+  sources: { id: number; name: string }[]
 }
 
 export const AMOUNTS: { value: Code; label: string }[] = [

@@ -1009,3 +1009,35 @@ Decide on a share of imports | again | again: decide on a share twice
 Decide on a share of imports | breaks off halfway | halfway: decide on a share: nothing of it stays
 Decide on a share of imports | works afterwards | afterwards: decide on a share
 Decide on a share of imports | history | who did it: decide on a share
+Write down an exchange rate | works | V7.1: S20: a rate that nobody approved is not used, and it waits on the page of approvals
+Write down an exchange rate | wrong input | wrong input: a rate of 0
+Write down an exchange rate | no right | no right: a purchaser writes an exchange rate down
+Write down an exchange rate | two at once | two at once: one rate for a day is written down
+Write down an exchange rate | again | again: two rates of one day
+Write down an exchange rate | breaks off halfway | halfway: write an exchange rate down: nothing of it stays
+Write down an exchange rate | works afterwards | afterwards: write an exchange rate down
+Write down an exchange rate | history | who did it: write an exchange rate down
+Decide on an exchange rate | works | V7.1: S20: with the approved rate it goes on by itself: 5,000 + 900 + 126 = EGP 6,026
+Decide on an exchange rate | wrong input | wrong input: a rate refused without a reason
+Decide on an exchange rate | no right | no right: a purchaser approves an exchange rate
+Decide on an exchange rate | two at once | two at once: a rate is decided once
+Decide on an exchange rate | again | again: decide on an exchange rate twice
+Decide on an exchange rate | breaks off halfway | halfway: decide on an exchange rate: nothing of it stays
+Decide on an exchange rate | works afterwards | afterwards: decide on an exchange rate
+Decide on an exchange rate | history | who did it: decide on an exchange rate
+Write down an exception | works | V7.1: S21: written down alone it allows nothing
+Write down an exception | wrong input | wrong input: an exception without a legal basis
+Write down an exception | no right | no right: a purchaser writes an exception down
+Write down an exception | two at once | two at once: one exception under a number
+Write down an exception | again | again: two exceptions with one number
+Write down an exception | breaks off halfway | halfway: write an exception down: nothing of it stays
+Write down an exception | works afterwards | afterwards: write an exception down
+Write down an exception | history | who did it: write an exception down
+Decide on an exception | works | V7.1: S21: with it the settlement is sent, the history says with which, and the rule is no more confirmed than before
+Decide on an exception | wrong input | wrong input: an exception refused without a reason
+Decide on an exception | no right | no right: a purchaser approves an exception
+Decide on an exception | two at once | two at once: an exception is decided once
+Decide on an exception | again | again: decide on an exception twice
+Decide on an exception | breaks off halfway | halfway: decide on an exception: nothing of it stays
+Decide on an exception | works afterwards | afterwards: decide on an exception
+Decide on an exception | history | who did it: decide on an exception

@@ -120,9 +120,10 @@ select t.ok('export support', 'of two rates that fit the lowest counts, and it i
 select t.refused('export support', 'a programme for other countries', t.edf('G7-X', 'G7-1', 50000, 5, '{"programme": "Far away"}'), 'not for exports to EG');
 do $$ begin perform t.do(t.edf('G7-C', 'G7-1', 30000, 5, '{"programme": "Markets"}')); perform t.do(t.step('G7-C', 'REVIEW')); perform t.as_person('approver'); perform t.do(t.step('G7-C', 'APPROVE', '{"note": "The source is not confirmed yet"}')); perform t.as_person('manager'); end $$;
 select t.ok('export support', 'what a claim asks for is expected no more', (t.forecast('G7-1', 'Markets') ->> 'open_value')::numeric = 20000 and (t.forecast('G7-1', 'Markets') ->> 'expected')::numeric = 1000);
+select t.allow(t.claim_id('G7-C'));
 select t.refused('export support', 'a claim is not sent before the money came in', t.step('G7-C', 'SUBMIT', '{"reference": "F-1"}'), '60 % of its value came in from abroad, the programme asks for 80 %');
 do $$ begin perform t.do(t.money_in('G7-1', 250, '{"reference": "SWIFT-2"}')); end $$;
-do $$ begin perform t.do(t.step('G7-C', 'SUBMIT', '{"reference": "F-1"}')); perform t.ok('export support', 'with 85 % it is', t.step('G7-C', 'SUBMIT') is not null and exists (select 1 from jsonb_array_elements(t.home('claims')) c where c ->> 'claim_no' = 'G7-C' and c ->> 'status' = 'SUBMITTED')); end $$;
+do $$ begin perform t.allow(t.claim_id('G7-C')); perform t.do(t.step('G7-C', 'SUBMIT', '{"reference": "F-1"}')); perform t.ok('export support', 'with 85 % it is', t.step('G7-C', 'SUBMIT') is not null and exists (select 1 from jsonb_array_elements(t.home('claims')) c where c ->> 'claim_no' = 'G7-C' and c ->> 'status' = 'SUBMITTED')); end $$;
 select t.refused('wrong input', 'export money taken back without a reason', t.rpc('fn_export_receipt_save', jsonb_build_object('reverses_id', t.receipt('G7-1'))), 'Enter the reason');
 do $$ begin perform t.do(t.rpc('fn_export_receipt_save', jsonb_build_object('reverses_id', t.receipt('G7-1'), 'note', 'another export'))); end $$;
 select t.ok('export money', 'what was taken back counts no more and stays to be seen', (select (e ->> 'received')::numeric = 600 and jsonb_array_length(e -> 'receipts') = 3 from jsonb_array_elements(public.fn_edf_forecast() -> 'exports') e where e ->> 'declaration_no' = 'G7-1'));

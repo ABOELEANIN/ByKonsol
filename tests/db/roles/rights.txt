@@ -431,6 +431,7 @@ read | cst.finance_notice | SL
 read | cst.fiscal_event | SL
 read | cst.fiscal_period | SL
 read | cst.fiscal_year | SL
+read | cst.fx_rate | SL
 read | cst.guarantee | SL
 read | cst.guarantee_move | SL
 read | cst.ida_capacity | SL
@@ -480,6 +481,9 @@ read | cst.regime_pair | SLX
 read | cst.rejection_settlement | SL
 read | cst.return_departure | SL
 read | cst.return_export | SL
+read | cst.rule_exception | SL
+read | cst.rule_exception_event | SL
+read | cst.rule_exception_item | SL
 read | cst.settlement | SL
 read | cst.settlement_amount | SL
 read | cst.settlement_event | SL

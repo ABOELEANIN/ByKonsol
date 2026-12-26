@@ -27,5 +27,6 @@ supersedes it.
 | [0019](0019-starts-from-approved-orders.md)    | ByKonsol starts from approved orders                                                    | Accepted |
 | [0020](0020-approvals-that-can-be-trusted.md)  | An approval counts when the ERP sent it or a second person checked it                   | Accepted |
 | [0021](0021-shares-of-imports-are-approved.md) | Which import may have which part of an order is approved, never worked out from its use | Accepted |
+| [0022](0022-exceptions-and-exchange-rates.md)  | An unconfirmed rule needs an approved exception, and money keeps both currencies        | Accepted |
 
 Template: copy [`template.md`](template.md).

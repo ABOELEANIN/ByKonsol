@@ -4199,6 +4199,22 @@ export type Database = {
           trend: number[] | null
         }[]
       }
+      fn_exc_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_exc_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_exc_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
       fn_exp_answer_save: {
         Args: {
           p: JsonInput | null
@@ -4549,6 +4565,20 @@ export type Database = {
           p_id?: string | null
         }
         Returns: string
+      }
+      fn_fx_rate_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
+      fn_fx_rate_step: {
+        Args: {
+          p_id: number | null
+          p_action: string | null
+          p_note?: string | null
+        }
+        Returns: number
       }
       fn_fx_schedule_get: {
         Args: Record<PropertyKey, never>

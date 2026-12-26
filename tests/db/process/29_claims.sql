@@ -34,6 +34,12 @@ create function t.used_sql(kg numeric, first_lot text, ecd text default null, sc
 create function t.claim_id(no text) returns uuid language sql stable security definer as $$ select id from cst.claim where claim_no = no $$;
 create function t.step(no text, action text, more jsonb default '{}') returns text language sql stable as $$ select t.rcv('claim_event', jsonb_build_object('claim_id', t.claim_id(no), 'action', action) || more) $$;
 create function t.event(no text, a text) returns bigint language sql stable security definer as $$ select max(e.id) from cst.claim_event e where e.claim_id = t.claim_id(no) and e.action = a $$;
+-- a rule that no official source confirms lets a record out only with an exception that somebody else approved; here it is written straight into the tables
+create function t.allow(record uuid) returns void language plpgsql security definer as $$ declare v uuid; begin
+  if not exists (select 1 from cst.fn_unconfirmed(t.id('NILE')) x where x.about_id = record) then return; end if;
+  insert into cst.rule_exception (tenant_id, exception_no, legal_basis, reason, valid_until, status, decided_by, decided_at) values (t.id('NILE'), 'EX ' || gen_random_uuid(), 'Letter', 'Test', current_date + 30, 'APPROVED', t.id('approver'), now()) returning id into v;
+  insert into cst.rule_exception_item (exception_id, tenant_id, about, about_id, rule, label) select v, t.id('NILE'), x.about, x.about_id, x.rule, x.label from cst.fn_unconfirmed(t.id('NILE')) x where x.about_id = record;
+end $$;
 create function t.gid(no text) returns uuid language sql stable security definer as $$ select id from cst.guarantee where guarantee_no = no $$;
 create function t.gmove(no text, kind text, more jsonb) returns text language sql stable as $$ select t.rcv('guarantee_move', jsonb_build_object('guarantee_id', t.gid(no), 'kind', kind) || more) $$;
 create function t.gmove_id(no text, k text) returns bigint language sql stable security definer as $$ select max(id) from cst.guarantee_move where guarantee_id = t.gid(no) and kind = k $$;
@@ -144,7 +150,7 @@ select t.refused('claims', 'without a confirmed legal source a reason is needed'
 do $$ begin perform t.do(t.step('DB-1', 'APPROVE', '{"note": "Article 36 read by our lawyer"}')); end $$;
 select t.ok('claims', 'approval inside the organization is not the approval of customs', t.claim('DB-1') ->> 'status' = 'READY' and (t.claim('DB-1') ->> 'approved')::numeric = 0 and t.money('outstanding') = 0);
 select t.refused('claims', 'sending needs the receipt of the authority', t.step('DB-1', 'SUBMIT'), 'document that proves it');
-do $$ begin perform t.do(t.step('DB-1', 'SUBMIT', jsonb_build_object('reference', 'A-1', 'due_on', current_date + 30))); perform t.do(t.step('DB-1', 'ASK', '{"note": "invoice"}')); perform t.do(t.step('DB-1', 'EXAMINE')); end $$;
+do $$ begin perform t.allow(t.claim_id('DB-1')); perform t.do(t.step('DB-1', 'SUBMIT', jsonb_build_object('reference', 'A-1', 'due_on', current_date + 30))); perform t.do(t.step('DB-1', 'ASK', '{"note": "invoice"}')); perform t.do(t.step('DB-1', 'EXAMINE')); end $$;
 select t.refused('claims', 'no money before a decision', t.step('DB-1', 'RECEIVE', '{"amount": 1, "reference": "B-1"}'), 'not possible now');
 select t.ok('claims', 'its next day is among the deadlines', exists (select 1 from jsonb_array_elements(t.home('deadlines')) d where d ->> 'kind' = 'CLAIM' and d ->> 'what' = 'DB-1' and (d ->> 'days_left')::int = 30));
 
@@ -159,7 +165,7 @@ select t.refused('claims', 'the same export value twice in one programme', t.edf
 do $$ begin perform t.do(t.edf('ES-2', 'X-3', 1000, 5, '{"programme": "Freight"}')); end $$;
 select t.ok('claims', 'another programme is asked for on its own', (t.claim('ES-2') ->> 'claimed')::numeric = 50);
 do $$ begin perform t.do(t.step('ES-1', 'REVIEW')); perform t.as_person('approver'); perform t.do(t.step('ES-1', 'APPROVE', '{"note": "letter of the Fund"}'));
-  perform t.do(t.step('ES-1', 'SUBMIT', '{"reference": "F-1"}')); perform t.do(t.step('ES-1', 'DECIDE', '{"amount": 450000, "reference": "F-2"}')); end $$;
+  perform t.allow(t.claim_id('ES-1')); perform t.do(t.step('ES-1', 'SUBMIT', '{"reference": "F-1"}')); perform t.do(t.step('ES-1', 'DECIDE', '{"amount": 450000, "reference": "F-2"}')); end $$;
 reset role;
 select t.breaks('record money received', 'manager', t.step('ES-1', 'RECEIVE', '{"amount": 300000, "reference": "B-2"}'), 'cst.claim_event', t.claim_tables());
 set role authenticated;

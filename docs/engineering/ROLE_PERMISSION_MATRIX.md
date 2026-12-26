@@ -190,6 +190,7 @@ Empty: nobody.
 | cst.fiscal_event                             | SL      |      |        |        |
 | cst.fiscal_period                            | SL      |      |        |        |
 | cst.fiscal_year                              | SL      |      |        |        |
+| cst.fx_rate                                  | SL      |      |        |        |
 | cst.guarantee                                | SL      |      |        |        |
 | cst.guarantee_move                           | SL      |      |        |        |
 | cst.ida_capacity                             | SL      |      |        |        |
@@ -239,6 +240,9 @@ Empty: nobody.
 | cst.rejection_settlement                     | SL      |      |        |        |
 | cst.return_departure                         | SL      |      |        |        |
 | cst.return_export                            | SL      |      |        |        |
+| cst.rule_exception                           | SL      |      |        |        |
+| cst.rule_exception_event                     | SL      |      |        |        |
+| cst.rule_exception_item                      | SL      |      |        |        |
 | cst.settlement                               | SL      |      |        |        |
 | cst.settlement_amount                        | SL      |      |        |        |
 | cst.settlement_event                         | SL      |      |        |        |

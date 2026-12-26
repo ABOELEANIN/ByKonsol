@@ -28,7 +28,7 @@ const S: Settlement = {
   ...{ line_no: 1, registered_on: '2026-01-10', released_on: '2026-01-12', regime: 'TEMP_ADMISSION' },
   ...{ item_code: 'YARN', description: 'Cotton yarn', hs_code: '520512', origin: 'IN', imported: 1000 },
   ...{ import_uom: 'KG', customs_value: 50000, value_currency: 'USD', fx_rate: 50, duty_rate: 5, pof: 'Cairo' },
-  ...{ pod: 'Alexandria', lots: 'L-1' },
+  ...{ pod: 'Alexandria', lots: 'L-1', exception: null },
   calc: {
     ...{ from: '2026-01-10', until: '2026-04-09', month_pct: 1.5, part_month: 'FULL', charge: 3300 },
     parts: [
@@ -100,6 +100,7 @@ const ANSWER: Answer = {
   ...{ decider: null, papers: [] },
 }
 const HOME: Home = {
+  sources: [{ id: 9, name: 'Customs Authority, Law 1, 5' }],
   ...{ organization: 'o1', settlements: [S], found: [FOUND] },
   rules: [RULE, { ...RULE, id: 2, regime: 'TEMP_ADMISSION', vat_pct: 14, own: true, confirmed: true, by: 'Omar' }],
   lines: [
@@ -193,8 +194,9 @@ describe('customs settlements', () => {
     expect(await next('REVIEWED', { internal: 'REVIEWED' })).toEqual({ id: 's1', action: 'REVIEW', note: '' })
     expect(await next('APPROVE', { internal: 'APPROVED' })).toMatchObject({ action: 'APPROVE' })
     await page.press('SEND TO CUSTOMS')
+    expect(page.text()).toContain('It can be sent only with an exception that another person approved')
     await page.fill('NUMBER OF THE PAPER', 'SUB-1')
-    await page.fill('WHY IT IS SENT ON AN UNCONFIRMED RULE', 'our lawyer agrees')
+    await page.fill('NOTE', 'our lawyer agrees')
     server.answers['rpc.fn_stl_home'] = at({ internal: 'APPROVED', customs: 'SUBMITTED' })
     await page.press('SAVE')
     expect(sent('step')).toMatchObject({ action: 'SUBMIT', reference: 'SUB-1', note: 'our lawyer agrees' })

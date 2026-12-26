@@ -4,8 +4,18 @@ import { labelIn, PAPER_KINDS, type Opt } from '@/features/industrial/parts'
 import { ACCOUNTING, ALL_REGIMES } from '@/features/obligations/parts'
 import { AMOUNTS } from '@/features/settlements/parts'
 import { add } from '@/shared/lib/exact'
-import { ACTIONS, CAUSES, PLACES, QUANTITIES, STATUSES, type Adjustment, type Lot } from './adjustments'
-import { beforeAfter, grouped, partsAs, placed, totals, wholeOf } from './sums'
+import {
+  ACTIONS,
+  CAUSES,
+  CHECKS,
+  FX_KINDS,
+  PLACES,
+  QUANTITIES,
+  STATUSES,
+  type Adjustment,
+  type Lot,
+} from './adjustments'
+import { beforeAfter, grouped, partsAs, placed, rateText, totals, wholeOf } from './sums'
 
 export const REPORT_TITLE = 'Customs settlement and landed cost before-and-after adjustment report'
 
@@ -34,8 +44,11 @@ const identity = (a: Adjustment) =>
     ['Supplier', [...new Set(a.lots.map(l => l.supplier).filter(Boolean))].join(', ')],
     ['Goods', a.description],
     ['HS code', a.hs_code],
-    ['Currency', a.currency],
-    ['Rate of exchange', a.fx_rate],
+    ['Currency of customs', a.source_currency],
+    ['Currency of the books', a.currency],
+    ['Rate of exchange of the declaration', a.fx_rate],
+    ['Exchange rate for the books', rateText(a)],
+    ['Difference from rounding', a.fx_rounding || null],
   ])
 const original = (a: Adjustment): ReportPart => ({
   title: 'The cost as it was first',
@@ -83,14 +96,45 @@ const settlement = (a: Adjustment) =>
   ])
 const treatment = (a: Adjustment): ReportPart => ({
   title: 'The amounts and their treatment by Finance',
-  heads: ['Amount', 'Value', 'Currency', 'Treatment', 'Account', 'What it stands on'],
+  heads: [
+    'Amount',
+    'Asked by customs',
+    'Currency of customs',
+    'Value',
+    'Currency',
+    'Treatment',
+    'Account',
+    'What it stands on',
+  ],
   rows: [
     ...a.parts.map(p => [
-      ...[word(AMOUNTS, p.code), p.amount, a.currency],
+      ...[word(AMOUNTS, p.code), p.source_amount, a.source_currency, p.amount, a.currency],
       ...[p.accounting ? word(ACCOUNTING, p.accounting) : { say: ['Not decided yet'] }, p.account, p.basis],
     ]),
-    [{ say: ['Total'] }, wholeOf(a), a.currency, '', '', ''],
+    [{ say: ['Total'] }, add(a.parts.map(p => p.source_amount)), a.source_currency, wholeOf(a), a.currency, '', '', ''],
   ],
+})
+const inTheBooks = (a: Adjustment): ReportPart => ({
+  title: 'The entry in the books',
+  heads: ['What is checked', 'Account', 'Needed', 'In the books', 'Fits'],
+  rows: a.checks.map(c => [word(CHECKS, c.what), c.account, c.needed, c.shown, { say: [c.fits ? 'Yes' : 'No'] }]),
+})
+const fromTheRate = (a: Adjustment): ReportPart => ({
+  title: 'Exchange differences, not part of the settlement',
+  heads: [
+    'Cause',
+    'Day',
+    'Number of the paper',
+    'Asked by customs',
+    'Rate in the books',
+    'Rate then',
+    'Value',
+    'Currency',
+  ],
+  rows: a.fx_differences.map(d => [
+    ...[word(FX_KINDS, d.kind), d.happened_on, d.reference, d.source_amount, d.rate_books, d.rate_then, d.amount],
+    a.currency,
+  ]),
 })
 const revised = (a: Adjustment): ReportPart => {
   const t = totals(a)
@@ -162,7 +206,7 @@ const people = (a: Adjustment) =>
 export const reportParts = (a: Adjustment): ReportPart[] =>
   [
     ...[identity(a), customs(a), original(a), settlement(a), treatment(a), revised(a)],
-    ...[distribution(a), quantities(a), people(a), control(a)],
+    ...[distribution(a), quantities(a), inTheBooks(a), fromTheRate(a), people(a), control(a)],
   ].filter(p => p.rows.length)
 
 type Group = { title: string; head: string; by: (a: Adjustment) => string; words?: true }

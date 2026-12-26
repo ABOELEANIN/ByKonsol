@@ -94,7 +94,11 @@ export function RuleForm({ m }: { m: Loaded }) {
   if (!f) return null
   return (
     <FormWindow title="NEW RULE OF THE MONTHLY CHARGE" busy={m.busy} close={m.rule.close} save={() => m.saveRule(f)}>
-      <Fields specs={ruleFields} values={f} set={part => m.rule.change(x => ({ ...x, ...part }))} />
+      <Hint>
+        The charge counts from the day the import was registered. Another first day needs a confirmed official source
+        that was in force on that day.
+      </Hint>
+      <Fields specs={ruleFields(m.home.sources)} values={f} set={part => m.rule.change(x => ({ ...x, ...part }))} />
     </FormWindow>
   )
 }

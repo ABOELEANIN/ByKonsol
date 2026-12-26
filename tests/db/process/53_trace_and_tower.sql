@@ -33,7 +33,7 @@ select t.refused('material trace', 'an export that is not there', 'select public
 do $$ begin
   perform t.export('TR-S', 100, 2000); perform t.do(t.edf('TS-1', 'TR-S', 100000, 10)); end $$;
 select t.refused('support', 'a draft is not income', t.step('TS-1', 'RECOGNISE', '{"amount": 100, "reference": "JV-1"}'), 'not possible now');
-do $$ begin perform t.do(t.step('TS-1', 'REVIEW')); perform t.as_person('approver'); perform t.do(t.step('TS-1', 'APPROVE', '{"note": "letter"}')); perform t.as_person('manager'); perform t.do(t.step('TS-1', 'SUBMIT', '{"reference": "F-9"}')); end $$;
+do $$ begin perform t.do(t.step('TS-1', 'REVIEW')); perform t.as_person('approver'); perform t.do(t.step('TS-1', 'APPROVE', '{"note": "letter"}')); perform t.as_person('manager'); perform t.allow(t.claim_id('TS-1')); perform t.do(t.step('TS-1', 'SUBMIT', '{"reference": "F-9"}')); end $$;
 select t.refused('support', 'recognised without its entry in the books', t.step('TS-1', 'RECOGNISE', '{"amount": 100}'), 'document that proves it');
 select t.refused('support', 'more recognised than was claimed', t.step('TS-1', 'RECOGNISE', '{"amount": 10001, "reference": "JV-1"}'), 'Only 10000.00 can still be recognised');
 do $$ begin perform t.do(t.step('TS-1', 'RECOGNISE', '{"amount": 8000, "reference": "JV-1"}')); end $$;

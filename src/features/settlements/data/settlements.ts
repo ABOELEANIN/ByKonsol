@@ -16,4 +16,8 @@ export const answerStep = (db: Db, id: string, action: string, note: string) =>
   db.rpc('fn_exp_answer_step', { p_id: id, p_action: action, p_note: note })
 export const ruleStep = (db: Db, id: number, action: string, note: string) =>
   db.rpc('fn_stl_rule_step', { p_id: id, p_action: action, p_note: note })
+/** public.fn_exc_home: the exceptions, and the records whose rule nobody confirmed */
+export const exceptionsHome = (db: Db) => db.rpc('fn_exc_home')
+export const saveException = (db: Db, p: Json) => db.rpc('fn_exc_save', { p })
+export const exceptionStep = (db: Db, p: Json) => db.rpc('fn_exc_step', { p })
 export const saveRule = (db: Db, p: Json) => db.rpc('fn_stl_rule_save', { p })

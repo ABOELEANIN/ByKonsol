@@ -109,7 +109,7 @@ do $$ declare k text; n text; begin foreach k in array '{A,B}'::text[] loop n :=
   perform t.do(t.adj_sql(n, 'ZY-' || k, jsonb_build_object('settlement_id', (t.stl('ZS-' || k)).id, 'cause', 'ICA_DEVIATION', 'reference', null, 'finance_person', t.id('finance')))); perform t.agree(n);
   perform t.as_person('finance'); perform t.do(t.astep(n, 'NOTIFIED')); perform t.do(t.astep(n, 'ACKNOWLEDGED')); perform t.do(t.astep(n, 'TREATED')); perform t.as_person('manager');
   perform t.do(t.astep(n, 'POSTED', jsonb_build_object('reference', 'ZJ-' || k)));
-  perform t.do(t.books_sql('ZJ-' || k, (select sum((p ->> 'amount')::numeric) from jsonb_array_elements(t.aview(n) -> 'parts') p))); perform t.do(t.astep(n, 'RECONCILED')); perform t.keep('ZAD-' || k, (t.adj(n)).id); end loop; end $$;
+  perform t.do(t.booked('ZJ-' || k, t.entry_of(n))); perform t.do(t.astep(n, 'RECONCILED')); perform t.keep('ZAD-' || k, (t.adj(n)).id); end loop; end $$;
 reset role;
 select t.ok('V7.0', 'scenario 3: what Finance booked is what customs was paid, part by part', (select bool_and(coalesce(p.amount, 0) = s.amount) from (values ('A', 'DUTY_PRINCIPAL_DUE', 1600), ('A', 'ADDITIONAL_CUSTOMS_CHARGE', 2016), ('A', 'VAT_ON_ADDITIONAL_CUSTOMS_CHARGE', 282.24), ('A', 'OTHER_VAT_ADJUSTMENT', 2464), ('B', 'DUTY_PRINCIPAL_DUE', 450), ('B', 'ADDITIONAL_CUSTOMS_CHARGE', 546.75), ('B', 'VAT_ON_ADDITIONAL_CUSTOMS_CHARGE', 76.55)) s (k, code, amount)
   left join cst.cost_adjustment_part p on p.adjustment_id = t.id('ZAD-' || s.k) and p.code = s.code)

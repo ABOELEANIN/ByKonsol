@@ -15,12 +15,22 @@ const CAUSE_OF: Record<string, string> = {
   ...{ TEMP_ADMISSION: 'TAD_SETTLEMENT', FREE_ZONE: 'FZN_SETTLEMENT', ECONOMIC_ZONE: 'EZN_SETTLEMENT' },
 }
 export const newAdjustment = (): Values => ({ line_id: '', booked_on: todayIso(), cause: '' })
+export const newRate = (books: string): Values => ({
+  ...{ from_currency: '', to_currency: books, rate: '', rate_on: todayIso(), source: '' },
+})
+export const rateFields: FieldSpec[] = [
+  { key: 'from_currency', label: 'ONE UNIT OF', required: true, max: 3, hint: 'USD' },
+  { key: 'rate', label: 'IS THIS MUCH', kind: 'number', required: true },
+  { key: 'to_currency', label: 'OF THIS CURRENCY', required: true, max: 3, hint: 'EGP' },
+  { key: 'rate_on', label: 'DAY OF THE RATE', kind: 'day', required: true },
+  { key: 'source', label: 'WHERE THE RATE COMES FROM', required: true, max: 300, hint: 'Bank and kind of rate' },
+]
 export const fromSettlement = (w: Waiting): Values => ({
   ...newAdjustment(),
   ...{ line_id: w.line_id, settlement_id: w.settlement_id, adjustment_no: `LC-${w.settlement_no}`, reason: w.cause },
   ...{ reference: w.assessment_no ?? w.settlement_no, cause: CAUSE_OF[w.regime] ?? 'REASSESSMENT' },
 })
-const amount = (a: Adjustment, code: string) => String(a.parts.find(p => p.code === code)?.amount ?? '')
+const amount = (a: Adjustment, code: string) => String(a.parts.find(p => p.code === code)?.source_amount ?? '')
 /** The key of a quantity that a person typed for one lot */
 export const lotKey = (l: { item_code: string; lot_no: string }, key: string) => `${l.item_code}/${l.lot_no}/${key}`
 export const editAdjustment = (a: Adjustment): Values => ({

@@ -2,7 +2,7 @@
 import type { FieldSpec, Values } from '@/features/customs/fields'
 import { ANY_REGIME, REGIMES } from '@/features/obligations/parts'
 import { todayIso } from '@/shared/lib/format'
-import { ANSWERS, PART_MONTH, STARTS, type Found, type ImportLine, type Settlement } from './settlements'
+import { ANSWERS, PART_MONTH, STARTS, type Found, type Home, type ImportLine, type Settlement } from './settlements'
 import { openOf, sumOf } from './steps'
 
 const text = (n: number | null | undefined) => (n ? String(n) : '')
@@ -57,13 +57,17 @@ export const settlementFields = (lines: ImportLine[], fixed: boolean): FieldSpec
 export const newRule = (): Values => ({
   ...{ regime: 'ANY', month_pct: '', part_month: 'FULL', starts_at: 'REGISTERED', vat_pct: '', valid_from: todayIso() },
 })
-export const ruleFields: FieldSpec[] = [
+export const ruleFields = (sources: Home['sources']): FieldSpec[] => [
   { key: 'regime', label: 'REGIME', kind: 'choice', required: true, options: [ANY_REGIME, ...REGIMES] },
   { key: 'month_pct', label: 'RATE FOR A MONTH %', kind: 'number', required: true },
   { key: 'part_month', label: 'PART OF A MONTH', kind: 'choice', required: true, options: PART_MONTH },
   { key: 'starts_at', label: 'COUNTS FROM', kind: 'choice', required: true, options: STARTS },
   { key: 'vat_pct', label: 'VAT ON THE CHARGE %', kind: 'number', hint: 'Empty: the VAT rate of the declaration' },
   { key: 'valid_from', label: 'FROM', kind: 'day', required: true },
+  {
+    ...{ key: 'source_id', label: 'CONFIRMED OFFICIAL SOURCE', kind: 'choice', none: 'None yet' },
+    options: sources.map(s => ({ value: String(s.id), label: s.name })),
+  },
   { key: 'basis', label: 'WHAT IT STANDS ON', required: true, max: 1000, hint: 'Law, letter or decision of Finance' },
 ]
 
@@ -95,7 +99,7 @@ const five = (required: boolean): FieldSpec[] => [
   { key: 'other_vat', label: 'VAT ON THE DUTY', kind: 'number' },
 ]
 const NOTE: FieldSpec = { key: 'note', label: 'NOTE', max: 2000 }
-export function stepFields(action: string, unconfirmed = false): FieldSpec[] {
+export function stepFields(action: string): FieldSpec[] {
   if (action === 'PAY')
     return [
       { key: 'receipt', label: 'NUMBER OF THE RECEIPT', required: true, max: 100 },
@@ -106,6 +110,5 @@ export function stepFields(action: string, unconfirmed = false): FieldSpec[] {
     { key: 'reference', label: 'NUMBER OF THE PAPER', required: true, max: 100 },
     { key: 'day', label: 'DAY', kind: 'day', required: true },
   ]
-  const why = action === 'SUBMIT' && unconfirmed ? { ...NOTE, label: 'WHY IT IS SENT ON AN UNCONFIRMED RULE' } : NOTE
-  return action === 'ASSESS' ? [...paper, ...five(true), NOTE] : [...paper, why]
+  return action === 'ASSESS' ? [...paper, ...five(true), NOTE] : [...paper, NOTE]
 }

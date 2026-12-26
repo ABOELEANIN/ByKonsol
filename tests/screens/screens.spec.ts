@@ -6036,7 +6036,31 @@ test.describe('customs with a second person', () => {
     await again()
     await press('SEND TO CUSTOMS')
     await field('NUMBER OF THE PAPER').fill('SUB-1')
-    await field('WHY IT IS SENT ON AN UNCONFIRMED RULE').fill('Customs asked for this rate')
+    await field('NOTE').fill('Customs asked for this rate')
+    await press('SAVE')
+    // nobody confirmed the rule: a note does not send it, an exception that another person approved does
+    await expect(page.getByText(/No official source confirms the rule behind this yet/)).toBeVisible()
+    await page.reload()
+    await main.getByRole('button', { name: 'EXCEPTIONS', exact: true }).click()
+    await main.locator('tr', { hasText: no }).getByRole('button', { name: 'WRITE AN EXCEPTION' }).click()
+    await field('NUMBER OF THIS EXCEPTION').fill(`E${no}`)
+    await field('LEGAL BASIS').fill('Letter 12 of customs')
+    await field('REASON').fill('Customs asked for this rate')
+    await field('LAST DAY').fill(daysAgo(-10))
+    await press('SAVE')
+    await expect(form).toHaveCount(0)
+    const exception = main.getByRole('region', { name: `E${no}` })
+    await expect(exception).toContainText('You prepared this: another person has to approve it')
+    manager(
+      `insert into cst.paper (tenant_id, about, about_id, kind, file_name, storage_path) select tenant_id, 'RULE_EXCEPTION', id, 'DECISION', 'letter.pdf', tenant_id || '/papers/' || id || '/letter.pdf' from cst.rule_exception where exception_no = 'E${no}';
+      update cst.settlement set prepared_by = null where settlement_no = '${no}';
+      select public.fn_exc_step(jsonb_build_object('id', id, 'action', 'APPROVE')) from cst.rule_exception where exception_no = 'E${no}'`,
+      'second_checker',
+    )
+    await again()
+    await press('SEND TO CUSTOMS')
+    await expect(form.getByText(`E${no} · ${daysAgo(-10)}`).last()).toBeVisible()
+    await field('NUMBER OF THE PAPER').fill('SUB-1')
     await press('SAVE')
     await expect(form.getByText('Sent to customs').first()).toBeVisible()
 
@@ -6195,11 +6219,33 @@ test.describe('customs with a second person', () => {
       public.fn_cmp_site_save(null, '{"site_code": "LA1", "name_en": "Adjusted store", "customs_regime": "DOMESTIC"}') is not null,
       public.fn_cst_declaration_save('${JSON.stringify(icd)}');
     select public.fn_cmp_icd_receive(null, (select id from cst.declaration where declaration_no = '${no}'), 'LA1') is not null;
-    select public.fn_obl_treatment_save('{"component": "DUTY", "regime": "HOME_USE", "accounting": "COST_OF_GOODS", "recovery": "NO", "basis": "Accounting policy", "valid_from": "2020-01-01"}')
+    select public.fn_obl_treatment_save('{"component": "DUTY", "regime": "HOME_USE", "accounting": "COST_OF_GOODS", "recovery": "NO", "basis": "Accounting policy", "account": "1310", "valid_from": "2020-01-01"}')
       where not exists (select 1 from cst.obligation_treatment where component = 'DUTY' and regime = 'HOME_USE')`)
     addPerson('second_checker', 'logistics_director', 'manager')
     await signIn(page, 'manager')
     await page.goto('/customs/cost-adjustments')
+
+    // a rate for settlements in another currency: written down by one person, approved by another
+    await main.getByRole('button', { name: 'EXCHANGE RATES', exact: true }).click()
+    await main.getByRole('button', { name: '+ NEW RATE' }).click()
+    await field('ONE UNIT OF').fill('USD')
+    await field('IS THIS MUCH').fill('50')
+    await field('OF THIS CURRENCY').fill('XTS')
+    await field('DAY OF THE RATE').fill(daysAgo(1))
+    await field('WHERE THE RATE COMES FROM').fill(`Bank ${no}`)
+    await press('SAVE')
+    const rate = main.locator('tr', { hasText: `Bank ${no}` })
+    await expect(rate).toContainText('1 USD = 50 XTS')
+    await rate.getByRole('button', { name: 'APPROVE' }).click()
+    await expect(page.getByText('Another person than the one who prepared it has to approve it')).toBeVisible()
+    asPerson(
+      `select public.fn_fx_rate_step(id, 'APPROVE') from cst.fx_rate where source = 'Bank ${no}'`,
+      'second_checker',
+    )
+    await page.reload()
+    await main.getByRole('button', { name: 'EXCHANGE RATES', exact: true }).click()
+    await expect(rate).toContainText('Approved')
+    await main.getByRole('button', { name: 'ADJUSTMENTS', exact: true }).click()
 
     // customs asks for 1,000 more; without a reason nothing is stored
     await main.getByRole('button', { name: '+ NEW ADJUSTMENT' }).click()
@@ -6241,6 +6287,35 @@ test.describe('customs with a second person', () => {
     )
     await step('WRITTEN IN THE BOOKS', 'NUMBER OF THE ENTRY IN THE BOOKS', `JV-${no}`, 'Written in the books')
     await expect(form.getByRole('button', { name: 'CHANGE', exact: true })).toHaveCount(0)
+    await form.getByRole('button', { name: 'CLOSE', exact: true }).last().click()
+
+    // the books show the same total on another account: that is not the same entry
+    const today = daysAgo(0)
+    const entry = (name: string, account: string) =>
+      `${name},${today},${account},1000,,EGP\n${name},${today},2100,,1000,EGP`
+    await main.getByRole('button', { name: 'BOOKS', exact: true }).click()
+    await main.getByLabel('File of the accounting program').setInputFiles({
+      ...{ name: 'books.csv', mimeType: 'text/csv' },
+      buffer: Buffer.from(
+        `ENTRY,DAY,ACCOUNT,DEBIT,CREDIT,CURRENCY\n${entry(`JV-${no}`, '9999')}\n${entry(`JW-${no}`, '1310')}`,
+      ),
+    })
+    await expect(main.locator('tr', { hasText: `JW-${no}` })).toBeVisible()
+    await main.getByRole('button', { name: 'ADJUSTMENTS', exact: true }).click()
+    await row.getByRole('button', { name: 'SHOW' }).click()
+    await expect(form.locator('tr', { hasText: 'Account 1310' })).toContainText('No')
+    await press('CHECKED AGAINST THE BOOKS')
+    await press('SAVE')
+    await expect(page.getByText(/shows 0(\.00)? on account 1310, but this adjustment needs 1000/)).toBeVisible()
+    await press('CANCEL')
+    await press('ANOTHER ENTRY IN THE BOOKS')
+    await field('NUMBER OF THE ENTRY IN THE BOOKS').fill(`JW-${no}`)
+    await field('NOTE').fill('Wrong account')
+    await press('SAVE')
+    await expect(form.locator('tr', { hasText: 'Account 1310' })).toContainText('Yes')
+    await press('CHECKED AGAINST THE BOOKS')
+    await press('SAVE')
+    await expect(form.getByText('Checked against the books', { exact: true }).first()).toBeVisible()
     await form.getByRole('button', { name: 'CLOSE', exact: true }).last().click()
 
     // what counts stands in the sums, and in the report for Finance
@@ -7075,6 +7150,13 @@ test.describe('customs with a second person', () => {
     await expect(mine).toContainText('APPROVED')
     await mine.getByRole('button', { name: 'RELEASE FROM CUSTODY' }).click()
     await field('CUSTOMS DECLARATION').fill('46-7')
+    await save()
+    await expect(page.getByText(/No official source confirms the rule behind this yet/)).toBeVisible()
+    screenSql(`with c as (select c.id, c.tenant_id, c.rule_id from cst.component_certificate c where c.certificate_no = '${no}'),
+      e as (insert into cst.rule_exception (tenant_id, exception_no, legal_basis, reason, valid_until, status, decided_at)
+        select tenant_id, 'E${no}', 'Letter', 'Only for the test', current_date + 5, 'APPROVED', now() from c returning id, tenant_id)
+    insert into cst.rule_exception_item (exception_id, tenant_id, about, about_id, rule, label)
+      select e.id, e.tenant_id, 'CERTIFICATE', c.id, 'value ' || c.rule_id, '${no}' from e, c`)
     await save()
     await expect(mine).toContainText('46-7')
     const left = () =>

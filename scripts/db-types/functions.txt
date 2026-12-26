@@ -619,3 +619,8 @@ fn_order_differences()>jsonb
 fn_shipment_from_orders(p jsonb)>uuid
 fn_shipment_goods(p_shipment uuid)>jsonb
 fn_line_step_save(p jsonb)>bigint
+fn_exc_home()>jsonb
+fn_exc_save(p jsonb)>uuid
+fn_exc_step(p jsonb)>void
+fn_fx_rate_save(p jsonb)>bigint
+fn_fx_rate_step(p_id bigint, p_action text, p_note text DEFAULT NULL::text)>integer

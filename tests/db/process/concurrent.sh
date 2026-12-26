@@ -148,7 +148,7 @@ together manager "$use" approver "$use"
 q "select t.ok('two at once', 'a guarantee is not used above its amount', (select sum(amount) = 70 from cst.guarantee_move where guarantee_id = t.gid('G-RACE')) and $(says 'Only 30.00 of this guarantee'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
 together manager "do \$\$ begin execute t.drw('RACE-A', 'P-1', 50000); end \$\$" approver "do \$\$ begin execute t.drw('RACE-B', 'P-1', 50000); end \$\$"
 q "select t.ok('two at once', 'the last of the paid duty is claimed once', (select count(*) = 1 from cst.claim where claim_no like 'RACE-%') and $(says 'would ask for'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
-q "select t.as_person('manager'); do \$\$ begin perform t.do(t.edf('RACE-C', 'X-2', 1000000, 10)); perform t.do(t.step('RACE-C', 'REVIEW')); perform t.as_person('approver'); perform t.do(t.step('RACE-C', 'APPROVE', '{\"note\": \"x\"}')); perform t.do(t.step('RACE-C', 'SUBMIT', '{\"reference\": \"x\"}')); perform t.do(t.step('RACE-C', 'DECIDE', '{\"amount\": 100000, \"reference\": \"x\"}')); end \$\$" >/dev/null
+q "select t.as_person('manager'); do \$\$ begin perform t.do(t.edf('RACE-C', 'X-2', 1000000, 10)); perform t.do(t.step('RACE-C', 'REVIEW')); perform t.as_person('approver'); perform t.do(t.step('RACE-C', 'APPROVE', '{\"note\": \"x\"}')); perform t.allow(t.claim_id('RACE-C')); perform t.do(t.step('RACE-C', 'SUBMIT', '{\"reference\": \"x\"}')); perform t.do(t.step('RACE-C', 'DECIDE', '{\"amount\": 100000, \"reference\": \"x\"}')); end \$\$" >/dev/null
 money="do \$\$ begin execute t.step('RACE-C', 'RECEIVE', '{\"amount\": 60000, \"reference\": \"x\"}'); end \$\$"
 together manager "$money" approver "$money"
 q "select t.ok('two at once', 'the money of a claim is received once', (select sum(amount) = 60000 from cst.claim_event where claim_id = t.claim_id('RACE-C') and action = 'RECEIVE') and $(says 'is still to be received'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
@@ -169,7 +169,7 @@ q "select t.ok('two at once', 'a period is opened again once', (select status = 
 certificate="do \$\$ begin execute t.cert('CC-RACE'); end \$\$"
 together manager "$certificate" approver "$certificate"
 q "select t.ok('two at once', 'the same certificate number is saved once', (select count(*) = 1 from cst.component_certificate where certificate_no = 'CC-RACE') and $(says 'already have a certificate'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
-q "select t.as_person('manager'); do \$\$ begin perform t.do(t.cert('CC-RACE', jsonb_build_object('id', t.cert_id('CC-RACE')))); perform t.as_person('approver'); perform t.do(t.cert_step('CC-RACE', 'APPROVE', '{\"note\": \"x\"}')); end \$\$" >/dev/null
+q "select t.as_person('manager'); do \$\$ begin perform t.do(t.cert('CC-RACE', jsonb_build_object('id', t.cert_id('CC-RACE')))); perform t.as_person('approver'); perform t.do(t.cert_step('CC-RACE', 'APPROVE', '{\"note\": \"x\"}')); perform t.allow(t.cert_id('CC-RACE')); end \$\$" >/dev/null
 letgo="do \$\$ begin execute t.cert_step('CC-RACE', 'RELEASE', '{\"reference\": \"x\"}'); end \$\$"
 together manager "$letgo" approver "$letgo"
 q "select t.ok('two at once', 'a certificate is released once', (select sum(qty) = 100 from goods_services.custody_release where note = 'CC-RACE') and $(says 'not possible now'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
@@ -407,7 +407,7 @@ q "select t.ok('two at once', 'two people never settle more than the duty of a l
 q "update cst.settlement set settlement_no = 'ST-RACE', prepared_by = null, internal = 'REVIEWED' where settlement_no like 'ST-RACE%'" >/dev/null
 twice manager approver "t.sstep('ST-RACE', 'APPROVE')"
 q "select t.ok('two at once', 'a settlement is approved once', (select count(*) = 1 from cst.settlement_event where settlement_id = (t.stl('ST-RACE')).id and action = 'APPROVE') and $(says 'does not fit'), '$(err)')" >/dev/null
-q "select t.as_person('manager'); do \$\$ begin perform t.do(t.sstep('ST-RACE', 'SUBMIT', '{\"reference\": \"L\", \"note\": \"race\"}')); perform t.do(t.sstep('ST-RACE', 'ASSESS', '{\"reference\": \"A\", \"duty\": 100, \"charge\": 0, \"vat\": 0}'));
+q "select t.as_person('manager'); do \$\$ begin perform t.allow((t.stl('ST-RACE')).id); perform t.do(t.sstep('ST-RACE', 'SUBMIT', '{\"reference\": \"L\", \"note\": \"race\"}')); perform t.do(t.sstep('ST-RACE', 'ASSESS', '{\"reference\": \"A\", \"duty\": 100, \"charge\": 0, \"vat\": 0}'));
   perform t.do(t.sstep('ST-RACE', 'ACCEPT')); perform t.do(t.sstep('ST-RACE', 'AUTHORISE')); end \$\$" >/dev/null
 one="do \$\$ begin perform t.do(t.spay('ST-RACE', 'RR-1', '{\"duty\": 60}')); end \$\$"
 two="do \$\$ begin perform t.do(t.spay('ST-RACE', 'RR-2', '{\"duty\": 60}')); end \$\$"
@@ -474,3 +474,15 @@ q "select t.ok('two at once', 'one share of an order waits', (select count(*) = 
 q "update cst.order_share set prepared_by = null where reference = 'RACE'; select t.decision('ORDER_SHARE', (t.shr('SO-1')).id)" >/dev/null
 twice manager approver "t.shr_step('SO-1', 'APPROVE')"
 q "select t.ok('two at once', 'a share is decided once', (select status = 'APPROVED' from cst.order_share where reference = 'RACE') and $(says 'does not fit'), '$(err)')" >/dev/null
+
+# a rate for the books and an exception for an unconfirmed rule: written down once and decided once
+twice manager approver "t.rate_sql(1.1, current_date, 'EUR', 'USD', 'RACE')"
+q "select t.ok('two at once', 'one rate for a day is written down', (select count(*) = 1 from cst.fx_rate where source = 'RACE') and $(says 'a rate for these currencies'), '$(err)')" >/dev/null
+q "update cst.fx_rate set created_by = null where source = 'RACE'" >/dev/null
+twice manager approver "t.rate_step(1.1, 'APPROVE')"
+q "select t.ok('two at once', 'a rate is decided once', (select status = 'APPROVED' from cst.fx_rate where source = 'RACE') and $(says 'does not fit'), '$(err)')" >/dev/null
+twice manager approver "t.exc_sql('RACE', array[(t.stl('EX-T')).id])"
+q "select t.ok('two at once', 'one exception under a number', (select count(*) = 1 from cst.rule_exception where exception_no = 'RACE') and $(says 'already used'), '$(err)')" >/dev/null
+q "update cst.rule_exception set prepared_by = null where exception_no = 'RACE'; update cst.settlement set prepared_by = null where settlement_no = 'EX-T'; select t.decision('RULE_EXCEPTION', (t.exc('RACE')).id)" >/dev/null
+twice manager approver "t.exc_step('RACE', 'APPROVE')"
+q "select t.ok('two at once', 'an exception is decided once', (t.exc('RACE')).status = 'APPROVED' and $(says 'does not fit'), '$(err)')" >/dev/null
