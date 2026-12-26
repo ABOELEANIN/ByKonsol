@@ -3,6 +3,7 @@
 import type { Count } from './portDays'
 import type { Slot, Stage } from './closeupScene'
 import { CloseUpReal } from './closeupReal'
+import { Pace } from './pace'
 import { modelNames, type ModelSource, type RealModel } from './realModels'
 export type { W3CloseUp } from './closeupScene'
 import type { W3CloseUp } from './closeupScene'
@@ -46,6 +47,7 @@ export class CloseUpStage extends CloseUpReal {
   private alive = true
   private t0 = performance.now()
   private last = 0
+  private pace = new Pace()
   private ro: ResizeObserver
   onZoomOut: (() => void) | null = null
 
@@ -73,7 +75,9 @@ export class CloseUpStage extends CloseUpReal {
     const loop = (now: number) => {
       if (!this.alive) return
       this.raf = requestAnimationFrame(loop)
-      if (document.hidden || !this.stage) return
+      if (document.hidden || !this.stage) return this.pace.pause()
+      if (!this.pace.due(now)) return
+      r.shadowMap.autoUpdate = this.pace.shadows(r.shadowMap.autoUpdate)
       const t = (now - this.t0) / 1000
       const dt = Math.min(0.1, (now - (this.last || now)) / 1000)
       this.last = now
@@ -279,6 +283,7 @@ export class CloseUpStage extends CloseUpReal {
     if (keep) Object.assign(st, { yaw: keep.yaw, pitch: keep.pitch, dist: keep.dist, auto: keep.auto })
     st.tgt.copy(st.want)
     this.stage = st
+    this.renderer.shadowMap.needsUpdate = true
     this.resize()
     if (focus) this.focusCargo(focus)
   }
