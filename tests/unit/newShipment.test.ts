@@ -94,6 +94,15 @@ it("takes the organization's own process, and opens the shipment", async () => {
   expect(router.push).toHaveBeenCalledWith('/shipments/new')
 })
 
+it('warns when an Incoterm made for loose cargo on a ship is chosen, and names the one to use', async () => {
+  const warning = () => page.at.querySelector('[role=status]')?.textContent
+  expect(warning()).toBeUndefined()
+  await page.press('ADD')
+  expect(warning()).toBe('CIF is made for loose cargo on board a ship. For containers, air and road use CIP.')
+  await page.type('', MODE)
+  expect(warning()).toBeUndefined()
+})
+
 it('says when there is no process, or when the shipment is refused: nothing of it is left to clear up', async () => {
   await page.press('ADD')
   server.answers.templates = []

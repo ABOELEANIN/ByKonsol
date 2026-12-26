@@ -11379,5 +11379,6 @@
   "DISPOSED": "폐기됨",
   "Spare parts": "예비 부품",
   "Maintenance supplies": "유지 보수 용품",
-  "OWN USE": "자체 사용"
+  "OWN USE": "자체 사용",
+  "{a} is made for loose cargo on board a ship. For containers, air and road use {b}.": "{a}는 선박에 직접 싣는 비컨테이너 화물을 위한 조건입니다. 컨테이너, 항공, 도로 운송에는 {b}를 사용하세요."
 }

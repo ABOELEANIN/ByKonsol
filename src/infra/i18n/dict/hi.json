@@ -11379,5 +11379,6 @@
   "DISPOSED": "निपटाई गई",
   "Spare parts": "स्पेयर पार्ट्स",
   "Maintenance supplies": "रखरखाव आपूर्ति",
-  "OWN USE": "अपना उपयोग"
+  "OWN USE": "अपना उपयोग",
+  "{a} is made for loose cargo on board a ship. For containers, air and road use {b}.": "{a} जहाज़ पर लदे खुले माल के लिए बना है। कंटेनर, हवाई और सड़क परिवहन के लिए {b} का उपयोग करें।"
 }

@@ -11379,5 +11379,6 @@
   "DISPOSED": "ELIMINADA",
   "Spare parts": "Repuestos",
   "Maintenance supplies": "Suministros de mantenimiento",
-  "OWN USE": "USO PROPIO"
+  "OWN USE": "USO PROPIO",
+  "{a} is made for loose cargo on board a ship. For containers, air and road use {b}.": "{a} está pensado para carga suelta a bordo de un buque. Para contenedores, avión y carretera use {b}."
 }

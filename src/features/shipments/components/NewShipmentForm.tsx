@@ -12,6 +12,7 @@ import { kindOf, type Picked, type Queue, type QueueLine } from '../lib/goods'
 import type { OrderKind } from '../lib/shipmentOrders'
 import LinePicker from './LinePicker'
 import { useRouter } from 'next/navigation'
+import { INCOTERMS, incotermWarning } from '@/shared/lib/incoterms'
 import { modesOf } from '@/shared/lib/loadTypes'
 import { useModulesOff } from '@/features/company/features'
 
@@ -25,8 +26,6 @@ const moduleColor: Record<string, string> = {
   LOU: '#22C55E',
   LIN: '#F97316',
 }
-
-const INCOTERMS = ['EXW', 'FCA', 'FAS', 'FOB', 'CFR', 'CIF', 'CPT', 'CIP', 'DAP', 'DPU', 'DDP']
 
 const field = (label: string, children: React.ReactNode) => (
   <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -61,7 +60,7 @@ const EMPTY = {
   counterparty_id: '',
   port_of_loading: '',
   port_of_discharge: '',
-  incoterm: 'FOB',
+  incoterm: 'FCA',
   bl_type: '',
   bl_originals: '',
 }
@@ -126,6 +125,7 @@ function ModuleChoice({ modules, chosen, set }: { modules: string[]; chosen: str
 }
 
 function PortsAndTerms({ form, set }: { form: typeof EMPTY; set: SetField }) {
+  const warning = incotermWarning(form.incoterm, form.mot_code)
   return (
     <>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
@@ -174,6 +174,11 @@ function PortsAndTerms({ form, set }: { form: typeof EMPTY; set: SetField }) {
           />,
         )}
       </div>
+      {warning && (
+        <div role="status" style={{ fontFamily: "'Poppins',sans-serif", fontSize: 13, color: '#F97316' }}>
+          {warning}
+        </div>
+      )}
     </>
   )
 }

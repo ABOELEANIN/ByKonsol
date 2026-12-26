@@ -11379,5 +11379,6 @@
   "DISPOSED": "BERTARAF EDİLDİ",
   "Spare parts": "Yedek parçalar",
   "Maintenance supplies": "Bakım malzemeleri",
-  "OWN USE": "KENDİ KULLANIMI"
+  "OWN USE": "KENDİ KULLANIMI",
+  "{a} is made for loose cargo on board a ship. For containers, air and road use {b}.": "{a}, gemiye yüklenen dökme yük içindir. Konteyner, hava ve kara taşımacılığı için {b} kullanın."
 }
