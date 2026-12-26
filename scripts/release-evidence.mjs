@@ -57,7 +57,8 @@ const jobOf = job => ({
   machine: job.labels?.join(', '),
   url: job.html_url,
   steps: job.steps.map(step => `${step.conclusion}: ${step.name}`),
-  counts: countsOf(clean(logOf(job.id))),
+  // a job that was skipped wrote nothing down
+  counts: job.conclusion === 'skipped' ? {} : countsOf(clean(logOf(job.id))),
 })
 
 const runs = commits
