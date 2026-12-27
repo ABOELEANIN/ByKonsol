@@ -12028,5 +12028,7 @@
   "DOM-MAINLAND TRUCK": "DOM-ANA KARA KAMYONU",
   "TRUCK TYPE": "KAMYON TÜRÜ",
   "Jumbo truck": "Jumbo kamyon",
-  "Trailer 45 ft": "45 ft treyler"
+  "Trailer 45 ft": "45 ft treyler",
+  "The vendor has no facility in the country of origin yet.": "Satıcının menşe ülkesinde henüz tesisi yok.",
+  "The customer has no facility in the country of destination yet.": "Müşterinin varış ülkesinde henüz tesisi yok."
 }

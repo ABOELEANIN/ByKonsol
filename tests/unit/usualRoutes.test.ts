@@ -18,7 +18,7 @@ const sea = {
 }
 const ROUTES: UsualRoutes = {
   ...{ may: true, kinds: ['FIN', 'LIN', 'FOU'] },
-  ...{ own: [site('o1', 'Factory')], party: [site('p1', 'Mill')] },
+  ...{ own: [site('o1', 'Factory')], party: [{ ...site('p1', 'Mill'), kinds: ['FIN', 'FOU'] }] },
   routes: [sea, { ...sea, id: 'r2', mot: 'AFR', pof: null, origin: null }],
 }
 let server: ReturnType<typeof fakeDb>
@@ -81,11 +81,12 @@ it('adds a route: the facilities and the ports follow the kind of shipment', asy
   await act(async () => page.at.querySelector<HTMLInputElement>(filing)?.focus())
   await page.type('cai', filing)
   await vi.waitFor(() => expect(page.at.querySelector('[role=option]')?.textContent).toContain('EGCAI'), 4000)
-  // at home: no ports, other modes, the same two sides
+  // at home: no ports, other modes, and only the facilities of the vendor in the own country
   await fill('KIND OF SHIPMENT', 'LIN')
   expect(page.text()).not.toContain('PORT OF')
   expect(box('MODE OF TRANSPORT').value).toBe('')
-  expect(box('ORIGIN FACILITY').value).toBe('p1')
+  expect(box('ORIGIN FACILITY').value).toBe('')
+  expect(box('ORIGIN FACILITY').textContent).not.toContain('Mill')
   // to a customer: the goods leave the organization itself
   await fill('KIND OF SHIPMENT', 'FOU')
   expect(box('ORIGIN FACILITY').value).toBe('')

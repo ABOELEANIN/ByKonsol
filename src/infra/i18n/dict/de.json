@@ -12028,5 +12028,7 @@
   "DOM-MAINLAND TRUCK": "DOM-LKW AUF DEM FESTLAND",
   "TRUCK TYPE": "LKW-ART",
   "Jumbo truck": "Jumbo-Lkw",
-  "Trailer 45 ft": "45-Fuß-Auflieger"
+  "Trailer 45 ft": "45-Fuß-Auflieger",
+  "The vendor has no facility in the country of origin yet.": "Der Lieferant hat noch keinen Standort im Ursprungsland.",
+  "The customer has no facility in the country of destination yet.": "Der Kunde hat noch keinen Standort im Bestimmungsland."
 }

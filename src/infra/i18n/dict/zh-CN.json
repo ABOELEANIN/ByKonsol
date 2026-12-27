@@ -12028,5 +12028,7 @@
   "DOM-MAINLAND TRUCK": "DOM-本土卡车",
   "TRUCK TYPE": "卡车类型",
   "Jumbo truck": "Jumbo 卡车",
-  "Trailer 45 ft": "45 英尺拖车"
+  "Trailer 45 ft": "45 英尺拖车",
+  "The vendor has no facility in the country of origin yet.": "供应商在原产国还没有设施。",
+  "The customer has no facility in the country of destination yet.": "客户在目的国还没有设施。"
 }

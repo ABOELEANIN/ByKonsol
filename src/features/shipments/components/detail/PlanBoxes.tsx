@@ -26,10 +26,21 @@ const filingFor =
     return { list, why: unread(answer) }
   }
 
-type SiteProps = { label: string; org: string | null; own: boolean; sites: PlanSite[]; value: string }
-/** The facilities of one side; a missing one is added where the facilities of that organization are kept */
-function SiteBox({ label, org, own, sites, value, set }: SiteProps & { set: (id: string) => void }) {
-  const add = own ? '/admin/locations' : `/external-organizations?q=${encodeURIComponent(org ?? '')}`
+type SiteProps = {
+  label: string
+  org: string | null
+  party: 'Vendor' | 'Customer' | null
+  sites: PlanSite[]
+  value: string
+}
+const NONE = {
+  Vendor: 'The vendor has no facility in the country of origin yet.',
+  Customer: 'The customer has no facility in the country of destination yet.',
+}
+/** The facilities of one side: of the vendor or customer (party), or of the organization itself (docs/adr/0047). A missing one is
+ *  added where the facilities of that side are kept. */
+function SiteBox({ label, org, party, sites, value, set }: SiteProps & { set: (id: string) => void }) {
+  const add = party ? `/external-organizations?q=${encodeURIComponent(org ?? '')}` : '/admin/locations'
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 5, minWidth: 0 }}>
       <Field label={label}>
@@ -43,11 +54,20 @@ function SiteBox({ label, org, own, sites, value, set }: SiteProps & { set: (id:
         </select>
       </Field>
       <span style={{ fontFamily: font, fontSize: 12, color: 'var(--byk-dim)' }}>
+        {party && (
+          <>
+            <span>{party}</span>
+            {' · '}
+          </>
+        )}
         <span translate="no">{org || '—'}</span>{' '}
         <Link href={add} style={{ color: '#129AF1', textDecoration: 'underline' }}>
           Add a facility
         </Link>
       </span>
+      {party && !sites.length && (
+        <span style={{ fontFamily: font, fontSize: 12, color: 'var(--byk-dim)' }}>{NONE[party]}</span>
+      )}
     </div>
   )
 }
@@ -126,12 +146,12 @@ export function PlanBoxes({ shipmentId, plan, form, set }: Props) {
           </select>
         </Field>
         <SiteBox
-          {...{ label: 'ORIGIN FACILITY (OFC)', org: plan.from, own: !plan.inbound }}
+          {...{ label: 'ORIGIN FACILITY (OFC)', org: plan.from, party: plan.inbound ? 'Vendor' : null }}
           {...{ sites: plan.origins, value: form.origin, set: v => set('origin', v) }}
         />
         {plan.abroad && <Ports {...{ shipmentId, form, set }} />}
         <SiteBox
-          {...{ label: 'DESTINATION FACILITY (DFC)', org: plan.to, own: plan.inbound }}
+          {...{ label: 'DESTINATION FACILITY (DFC)', org: plan.to, party: plan.inbound ? null : 'Customer' }}
           {...{ sites: plan.destinations, value: form.destination, set: v => set('destination', v) }}
         />
       </div>

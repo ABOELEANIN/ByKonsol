@@ -12028,5 +12028,7 @@
   "DOM-MAINLAND TRUCK": "DOM-ГРУЗОВИК ПО МАТЕРИКОВОЙ ЧАСТИ",
   "TRUCK TYPE": "ТИП ГРУЗОВИКА",
   "Jumbo truck": "Грузовик «джамбо»",
-  "Trailer 45 ft": "Прицеп 45 футов"
+  "Trailer 45 ft": "Прицеп 45 футов",
+  "The vendor has no facility in the country of origin yet.": "У поставщика пока нет объекта в стране происхождения.",
+  "The customer has no facility in the country of destination yet.": "У клиента пока нет объекта в стране назначения."
 }

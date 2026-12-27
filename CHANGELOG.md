@@ -14,6 +14,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - THE PLAN, step 2 of every process: on the page of a shipment the Logistics team chooses the mode of transport,
   the origin and destination facility, and for FIN and FOU the ports of loading, transit, discharge and filing. The usual routes of a vendor or customer, one
   for each mode of transport, are set in its own window (USUAL ROUTES) or while planning, and fill the next plan. THE TRIGGER no longer asks for the mode of transport and the ports.
+- THE MOVEMENT and the usual routes: in FIN and LIN the origin facility is one of the vendor in the country of origin, in FOU and LOU the destination facility is one
+  of the customer in the country of destination, never one of the organization itself. The box says whose facilities it lists.
 - THE SERVICE, the second part of THE PLAN: the Logistics team chooses the services of each move from Goods & Services. The Incoterm cost rules in Master Data
   now have one row for each mode of transport; what the organization arranges by the Incoterm is ticked at first.
 - THE TENDER, the third part of THE PLAN: for each service the Logistics team uses the contract or tariff that covers it, or asks for a spot quote, for this

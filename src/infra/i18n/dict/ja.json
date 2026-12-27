@@ -12028,5 +12028,7 @@
   "DOM-MAINLAND TRUCK": "DOM-本土トラック",
   "TRUCK TYPE": "トラックの種類",
   "Jumbo truck": "ジャンボトラック",
-  "Trailer 45 ft": "45フィートトレーラー"
+  "Trailer 45 ft": "45フィートトレーラー",
+  "The vendor has no facility in the country of origin yet.": "仕入先の施設は原産国にまだありません。",
+  "The customer has no facility in the country of destination yet.": "顧客の施設は仕向国にまだありません。"
 }

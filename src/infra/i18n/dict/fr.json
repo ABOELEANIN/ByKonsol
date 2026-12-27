@@ -12028,5 +12028,7 @@
   "DOM-MAINLAND TRUCK": "DOM-CAMION SUR LE TERRITOIRE PRINCIPAL",
   "TRUCK TYPE": "TYPE DE CAMION",
   "Jumbo truck": "Camion jumbo",
-  "Trailer 45 ft": "Remorque de 45 pieds"
+  "Trailer 45 ft": "Remorque de 45 pieds",
+  "The vendor has no facility in the country of origin yet.": "Le fournisseur n'a pas encore de site dans le pays d'origine.",
+  "The customer has no facility in the country of destination yet.": "Le client n'a pas encore de site dans le pays de destination."
 }

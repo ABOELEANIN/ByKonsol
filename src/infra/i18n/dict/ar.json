@@ -12028,5 +12028,7 @@
   "DOM-MAINLAND TRUCK": "DOM-شاحنة في البر الرئيسي",
   "TRUCK TYPE": "نوع الشاحنة",
   "Jumbo truck": "شاحنة جامبو",
-  "Trailer 45 ft": "مقطورة 45 قدما"
+  "Trailer 45 ft": "مقطورة 45 قدما",
+  "The vendor has no facility in the country of origin yet.": "المورد ليس لديه منشأة في بلد المنشأ بعد.",
+  "The customer has no facility in the country of destination yet.": "العميل ليس لديه منشأة في بلد الوجهة بعد."
 }

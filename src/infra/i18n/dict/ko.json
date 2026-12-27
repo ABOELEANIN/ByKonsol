@@ -12028,5 +12028,7 @@
   "DOM-MAINLAND TRUCK": "DOM-본토 트럭",
   "TRUCK TYPE": "트럭 종류",
   "Jumbo truck": "점보 트럭",
-  "Trailer 45 ft": "45피트 트레일러"
+  "Trailer 45 ft": "45피트 트레일러",
+  "The vendor has no facility in the country of origin yet.": "공급업체의 시설이 원산지 국가에 아직 없습니다.",
+  "The customer has no facility in the country of destination yet.": "고객의 시설이 목적지 국가에 아직 없습니다."
 }
