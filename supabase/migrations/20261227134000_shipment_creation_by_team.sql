@@ -1,4 +1,4 @@
--- Step 1 of the four shipment processes (owner, 27 December 2026; docs/adr/0035): Purchasing creates the inbound shipments (FIN, LIN) and Sales the
+-- Step 1 of the four shipment processes (owner, 27 December 2026; docs/adr/0036): Purchasing creates the inbound shipments (FIN, LIN) and Sales the
 -- outbound ones (FOU, LOU), from orders that are approved already. A shipment has one vendor or one customer. It may take one or many orders and one
 -- or many goods of them, each in full or in part.
 set local lock_timeout = '3s';

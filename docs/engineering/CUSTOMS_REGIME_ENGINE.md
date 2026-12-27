@@ -41,6 +41,7 @@ flowchart LR
 
 An export discharges duty and VAT only as far as accepted figures of the Industrial Control Authority cover what it used (`cst.fn_tad_use`), and the
 guarantee is released for no more than that ([ADR 0033](../adr/0033-a-letter-decides-what-temporary-admission-discharges.md)).
+An import line is discharged in parts, an export declaration only as a whole ([ADR 0035](../adr/0035-an-export-is-settled-as-a-whole.md)).
 
 ```mermaid
 flowchart LR

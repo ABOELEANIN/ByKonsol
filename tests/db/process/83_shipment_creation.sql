@@ -1,4 +1,4 @@
--- THE TRIGGER, step 1 of the four processes (docs/adr/0035): Purchasing creates inbound shipments and Sales outbound ones, from orders that are approved
+-- THE TRIGGER, step 1 of the four processes (docs/adr/0036): Purchasing creates inbound shipments and Sales outbound ones, from orders that are approved
 -- already. One vendor or customer per shipment; one or many orders and goods, each in full or in part.
 set client_min_messages = warning;
 create function t.goods_of(variadic x text[]) returns jsonb language sql stable as $$ -- 'order line quantity'

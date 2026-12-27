@@ -14,6 +14,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
   1 % from 1 November 2026. SUPPORT PROGRAMMES keeps the trademarks and the rates with their days; a claim suggests the trademark of the brand.
 - TEMPORARY ADMISSION: duty and VAT stay suspended until a letter of the Industrial Control Authority accepts what the export used, waste included, and
   the guarantee of the import is not released before. The pages of obligations, guarantees and reports show what waits for a letter.
+  An export declaration counts only as a whole: while one of its goods has no letter or no saved consumption, all of it waits. An import is settled in parts.
 - MADE FOR: a line of a purchase order says how much of it is bought for which sales order; the rest is stock. The exports of that sales order use its
   material first, and no other export can take it. A shortage comes from stock only when TAKE THE REST FROM STOCK is ticked.
 - An order in a free or economic zone is delivered in parts: DELIVER A PART in the order, with the material that is in it. The rest stays in work.

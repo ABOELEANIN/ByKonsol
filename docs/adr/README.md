@@ -40,6 +40,7 @@ supersedes it.
 | [0032](0032-places-and-laws-come-from-a-named-source.md)             | Customs offices and readings of the law come from a named source                         | Accepted |
 | [0033](0033-a-letter-decides-what-temporary-admission-discharges.md) | A letter of the Industrial Control Authority decides what temporary admission discharges | Accepted |
 | [0034](0034-material-bought-to-order-and-to-stock.md)                | Material is bought to order or to stock by quantity of an order line                     | Accepted |
-| [0035](0035-a-team-creates-the-shipment.md)                          | Purchasing or Sales creates the shipment, for one vendor or customer                     | Accepted |
+| [0035](0035-an-export-is-settled-as-a-whole.md)                      | An import is settled in parts, an export only as a whole                                 | Accepted |
+| [0036](0036-a-team-creates-the-shipment.md)                          | Purchasing or Sales creates the shipment, for one vendor or customer                     | Accepted |
 
 Template: copy [`template.md`](template.md).
