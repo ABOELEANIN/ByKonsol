@@ -19,15 +19,23 @@ vi.mock('@/infra/supabase/client', () => ({ createClient: () => backend.is }))
 const offer = (provider: string, more: Partial<ComparedOffer> = {}): ComparedOffer => ({
   ...{ provider, provider_name: `Forwarder ${provider}`, carrier: 'K', carrier_name: 'Line K', ref: `Q-${provider}` },
   ...{ late: false, currency: 'USD', days: 21, free: 14, departs: '2027-01-02', until: '2027-02-01', expired: false },
-  ...{ total: 900, compared: 900, into: 'USD', rate: false, time: false },
-  types: [{ code: '20GP', basis: 'CONTAINER', amount: 900, counts: true, lowest: false }],
+  ...{ total: 900, compared: 45000, rate: false, time: false },
+  types: [{ code: '20GP', basis: 'CONTAINER', amount: 45000, counts: true, lowest: false }],
   ...more,
 })
 const cheap = offer('A', { rate: true })
-const fast = offer('B', { ...{ currency: 'EUR', total: 1000, compared: 1100, days: 12, time: true } })
+const fast = offer('B', { ...{ currency: 'EUR', total: 1000, compared: 55000, days: 12, time: true } })
 const sent = (more: Partial<Sent> = {}): Sent => ({
   ...{ id: 'c1', status: 'SENT', provider: 'B', provider_name: 'Forwarder B', carrier: 'K', carrier_name: 'Line K' },
-  ...{ note: 'Faster', sent: '2026-12-27T10:00:00Z', by: 'Nadia', decided: null, decider: null, reason: null },
+  ...{
+    note: 'Faster',
+    sent: '2026-12-27T10:00:00Z',
+    mailed: null,
+    by: 'Nadia',
+    decided: null,
+    decider: null,
+    reason: null,
+  },
   ...more,
 })
 const comparison = (more: Partial<Comparison> = {}): Comparison => ({
@@ -70,11 +78,14 @@ it('says for which volume or weight the steps were counted', () => {
 })
 
 it('asks why an offer without the better rate is selected, and sends it', async () => {
+  const post = vi.fn(async () => Response.json({ sent: 2 }))
+  vi.stubGlobal('fetch', post)
   const calls = db({ 'rpc.fn_tender_compare_send': comparison({ may: false, history: [sent()] }) })
   const page = await partOf(ComparisonForm, { comparison: comparison() })
   expect(page.text()).toContain('BETTER RATE')
   expect(page.text()).toContain('BETTER TRANSIT TIME')
-  expect(page.text()).toContain('= 1,100.00 USD')
+  expect(page.text()).toContain('Prices compared in EGP')
+  expect(page.text()).toContain('55,000.00 EGP1,000.00 EUR')
   expect(page.button('SEND FOR APPROVAL')?.disabled).toBe(false)
   page.at.querySelectorAll<HTMLInputElement>('input[type=radio]')[1]!.click()
   await page.fill('WHY THIS OFFER', ' ')
@@ -84,7 +95,21 @@ it('asks why an offer without the better rate is selected, and sends it', async 
   await page.press('SEND FOR APPROVAL')
   expect(calls.at(-1)?.value).toEqual({ p_tender: 't1', p_provider: 'B', p_carrier: 'K', p_note: 'Faster' })
   expect(page.text()).toContain('Waits for approval')
+  expect(page.text()).toContain('E-mail sent')
+  expect(post.mock.calls[0]).toMatchObject(['/api/shipments/comparison', { method: 'POST', body: '{"tender":"t1"}' }])
   expect(page.button('SEND FOR APPROVAL')).toBeUndefined()
+})
+
+it.each([
+  ['nobody got it', async () => Response.json({ sent: 0 })],
+  ['the server refuses', async () => new Response('', { status: 503 })],
+  ['there is no connection', async () => Promise.reject(new Error('offline'))],
+])('says that no e-mail was sent when %s; the notice stands in the app', async (_, fetch) => {
+  vi.stubGlobal('fetch', vi.fn(fetch))
+  db({ 'rpc.fn_tender_compare_send': comparison({ may: false, history: [sent()] }) })
+  const page = await partOf(ComparisonForm, { comparison: comparison() })
+  await page.press('SEND FOR APPROVAL')
+  expect(page.text()).toContain('No e-mail was sent. The comparison stands on the page APPROVALS.')
 })
 
 it('is decided by another person: a refusal needs a reason, and what the database refuses is told', async () => {
@@ -112,7 +137,13 @@ it('tells who may not decide, and what is missing', async () => {
   expect(page.button('SEND FOR APPROVAL')?.disabled).toBe(true)
   const none = await partOf(ComparisonForm, { comparison: comparison({ offers: [] }) })
   expect(none.text()).toContain('No quote yet')
-  const odd = offer('C', { compared: null, late: true, expired: true, free: null })
+  const odd = offer('C', {
+    compared: null,
+    types: [{ ...cheap.types[0]!, amount: null }],
+    late: true,
+    expired: true,
+    free: null,
+  })
   const text = (await partOf(ComparisonForm, { comparison: comparison({ offers: [odd] }) })).text()
   for (const part of ['No exchange rate', 'LATE', 'EXPIRED']) expect(text).toContain(part)
 })

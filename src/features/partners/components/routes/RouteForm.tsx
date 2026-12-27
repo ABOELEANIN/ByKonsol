@@ -4,7 +4,6 @@ import { useMemo } from 'react'
 import { useT } from '@/infra/i18n/client'
 import { createClient } from '@/infra/supabase/client'
 import { rowsOf, unread } from '@/shared/lib/answers'
-import { INCOTERMS, incotermWarning } from '@/shared/lib/incoterms'
 import { modesOf } from '@/shared/lib/loadTypes'
 import { Btn, C, Field } from '@/shared/ui/kit'
 import PortPicker, { type PortSearch } from '@/shared/ui/PortPicker'
@@ -94,7 +93,6 @@ export function RouteForm({ rel, all, form, busy, setForm, onSave }: Props & Act
   const t = useT()
   const set: Set = change => setForm({ ...form, ...change })
   const [from, to] = sidesOf(all, form.module)
-  const warning = incotermWarning(form.incoterm, form.mot)
   return (
     <div style={{ border: `1px solid ${C.border}`, borderRadius: 8, padding: 12, marginBottom: 10 }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
@@ -102,10 +100,6 @@ export function RouteForm({ rel, all, form, busy, setForm, onSave }: Props & Act
           {...{ label: t('KIND OF SHIPMENT'), required: true, value: form.module }}
           list={all.kinds.map(k => ({ value: k, label: `${k} · ${t(KIND_NAME[k])}` }))}
           set={kind => kind && setForm(withKind(form, kind))}
-        />
-        <Pick
-          {...{ label: t('INCOTERM'), value: form.incoterm, list: INCOTERMS.map(i => ({ value: i, label: i })) }}
-          set={incoterm => set({ incoterm })}
         />
         <Pick
           {...{ label: t('MODE OF TRANSPORT (MOT)'), required: true, value: form.mot }}
@@ -122,11 +116,6 @@ export function RouteForm({ rel, all, form, busy, setForm, onSave }: Props & Act
           set={destination => set({ destination })}
         />
       </div>
-      {warning && (
-        <div role="status" style={{ fontSize: 12, color: C.orange, marginTop: 10 }}>
-          {t(warning)}
-        </div>
-      )}
       <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', marginTop: 12 }}>
         <Btn small variant="ghost" color={C.sec} onClick={() => setForm(null)}>
           {t('Cancel')}

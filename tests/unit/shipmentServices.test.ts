@@ -16,7 +16,8 @@ const service = (key: string, move: string, who: Service['who']): Service => ({
 })
 const truck = service('S:TRUCK', 'PDL', 'OWN')
 const SERVICES: ShipmentServices = {
-  ...{ may: true, planned: true, module: 'FIN', inbound: true, mot: 'FCL', incoterm: 'FCA', at: null, by: null },
+  ...{ may: true, planned: true, module: 'FIN', inbound: true, mot: 'FCL', at: null, by: null },
+  incoterm: { code: 'FOB', name: 'Free on board', pre: 'S', export: 'S', main: 'B', import: 'B', on: 'B' },
   list: [truck, service('S:PACK', 'POR', 'OTHER'), service('I:WASH', 'ALL', null)],
   chosen: [],
 }
@@ -31,6 +32,19 @@ const ticked = () => [...page.at.querySelectorAll('input')].map(i => i.checked)
 beforeEach(() => {
   server = fakeDb({ 'rpc.fn_shipment_services_save': { ...SERVICES, at: '2026-12-27', chosen: [truck] } })
   backend.is = server.db
+})
+
+it('says by the Incoterm who arranges each part, marks the own ones, and warns when it does not fit the mode', async () => {
+  await open()
+  const text = () => page.at.textContent
+  expect(text()).toMatch(/TO THE MAIN CARRIERSELLER.*EXPORT CUSTOMSSELLER.*MAIN TRANSPORTBUYER ●/)
+  expect(text()).toContain('use FCA')
+  await open({ inbound: false, module: 'LOU', mot: null })
+  expect(text()).toContain('TO THE MAIN CARRIERSELLER ●')
+  expect(text()).not.toContain('CUSTOMS')
+  expect(text()).not.toContain('use FCA')
+  await open({ incoterm: null })
+  expect(text()).toContain('This shipment has no Incoterm')
 })
 
 it('puts the services under their move, and an unknown move under the whole shipment', () => {

@@ -1450,16 +1450,14 @@ test.describe('the window of one external organization', () => {
     const add = async (mode: string) => {
       await drawer.getByRole('button', { name: /ADD ROUTE/i }).click()
       await field('KIND OF SHIPMENT').selectOption('FIN')
-      await field('INCOTERM').selectOption('FCA')
       await field('MODE OF TRANSPORT').selectOption(mode)
       await save()
     }
     await add('FCL')
     await add('AFR')
-    await expect(routes.getByText(/^FCA · /)).toHaveCount(2)
+    await expect(routes.getByRole('button', { name: /^delete$/i })).toHaveCount(2)
     // the same mode twice is refused, and the boxes stay
     await drawer.getByRole('button', { name: /ADD ROUTE/i }).click()
-    await field('INCOTERM').selectOption('FCA')
     await field('MODE OF TRANSPORT').selectOption('FCL')
     await drawer
       .getByRole('button', { name: /^save$/i })
@@ -1470,7 +1468,7 @@ test.describe('the window of one external organization', () => {
     await expect(drawer.getByText('PORT OF TRANSIT (POT)')).toHaveCount(0)
     await field('MODE OF TRANSPORT').selectOption('JMB')
     await save()
-    await expect(routes.getByText(/^FCA · /)).toHaveCount(3)
+    await expect(routes.getByRole('button', { name: /^delete$/i })).toHaveCount(3)
     for (let left = 2; left >= 0; left--) {
       await routes
         .getByRole('button', { name: /^delete$/i })
@@ -9135,6 +9133,7 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
       where not exists (select 1 from md.flw where flw_code = 'FIN');
     insert into md.svc (tenant_id, row_key, svc_code, svc_name) values (t.id('NILE'), 'TEA1', 'TEAT', 'Tea truck'),
       (t.id('NILE'), 'TEA2', 'TEAP', 'Tea packing');
+    update md.cur set rate_to_egp = 50 where cur_code = 'USD';
     insert into md.icr (tenant_id, row_key, icr_code, flw_code, svc_code, mot_code, node, fob, rule_source)
       select t.id('NILE'), c, c, 'FIN', c, 'FCL', n, o, 'Incoterms 2020'
       from (values ('TEAT', 'PDL', true), ('TEAP', 'POR', false)) v (c, n, o);
@@ -9186,13 +9185,11 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   const reference = () => screenSql(`select reference from public.shipments where description = 'Tea'`)
   expect(reference()).toMatch(/^[A-Z0-9]{3}-SRQ-\d{4}$/)
 
-  // THE PLAN (docs/adr/0037): the Logistics team chooses the route by the Incoterm
+  // THE MOVEMENT, the first part of THE PLAN (docs/adr/0037): the Logistics team chooses the route
   await expect(main.getByText('Waits for the Logistics team')).toBeVisible()
-  await main.getByText('THE PLAN', { exact: true }).first().click()
+  await main.getByText('THE MOVEMENT', { exact: true }).click()
   await main.getByRole('button', { name: 'PLAN THE ROUTE' }).click()
-  // FOB is made for loose cargo on a ship: the page names the rule for a container
   await main.getByLabel('MODE OF TRANSPORT (MOT)').selectOption('FCL')
-  await expect(main.getByText(/For containers, air and road use FCA/)).toBeVisible()
   const list = main.getByRole('listbox')
   const ports = main.getByPlaceholder('Search port, city or UN/LOCODE')
   await ports.first().fill('port')
@@ -9205,7 +9202,7 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   await list.getByRole('option', { name: /EGSOK/ }).click()
   await expect(main.getByText('EGSOK · Sokhna (Egypt)')).toBeVisible()
   await main.getByTitle('Change port').click()
-  await main.getByText('MAIN TRANSPORT', { exact: true }).click()
+  await main.getByText('PORT OF TRANSIT (POT)', { exact: true }).click()
   await expect(main.getByText('EGSOK · Sokhna (Egypt)')).toBeVisible()
   await main.getByLabel('ORIGIN FACILITY (OFC)').selectOption({ label: 'Tea garden · EG' })
   await main.getByLabel('DESTINATION FACILITY (DFC)').selectOption({ label: 'Tea store · EG' })
@@ -9220,12 +9217,14 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   await list.getByRole('option', { name: /EGCAI/ }).click()
   await main.getByText('Save as the usual route of this vendor').click()
   await save.click()
-  await expect(main.getByRole('button', { name: 'CHANGE THE PLAN' })).toBeVisible()
+  await expect(main.getByRole('button', { name: 'CHANGE THE ROUTE' })).toBeVisible()
   await expect(main.getByText('Route planned by the Logistics team')).toBeVisible()
   expect(reference()).toMatch(/^[A-Z0-9]{3}-SRQ-\d{4}$/)
 
   // THE SERVICE (docs/adr/0038): what the organization arranges by the Incoterm is ticked at first
   await main.getByText('THE SERVICE', { exact: true }).click()
+  // FOB is made for loose cargo on a ship: the page names the rule for a container
+  await expect(main.getByText(/For containers, air and road use FCA/)).toBeVisible()
   await main.getByRole('button', { name: 'CHOOSE THE SERVICES' }).click()
   await expect(main.getByRole('checkbox', { name: /Tea truck/ })).toBeChecked()
   await expect(main.getByRole('checkbox', { name: /Tea packing.*The vendor arranges this/ })).not.toBeChecked()
@@ -9250,7 +9249,6 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   await expect(main.getByRole('combobox')).toHaveValue('SPOT')
   await save.click()
   await expect(main.getByText('Tender the services that need a spot quote.')).toBeVisible()
-  await main.getByText('TENDER NUMBERS', { exact: true }).click()
   await main.getByRole('button', { name: 'CREATE A TENDER' }).click()
   await expect(main.getByRole('checkbox', { name: 'Tea truck' })).toBeChecked()
   await main.getByRole('checkbox', { name: /Tea Lines/ }).check()
@@ -9270,7 +9268,7 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
     insert into ops.provider_mode (tenant_id, provider_organization_id, mot_code, carrier)
       values (t.id('NILE'), t.id('TEALINES'), 'FCL', true)`)
   await page.reload()
-  await main.getByText('TENDER NUMBERS', { exact: true }).click()
+  await main.getByText('THE TENDER', { exact: true }).click()
   await main.getByRole('button', { name: 'CREATE A TENDER' }).click()
   await main.getByRole('checkbox', { name: /Tea Lines/ }).check()
   await save.click()
@@ -9311,7 +9309,7 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   await there.context().close()
 
   await page.reload()
-  await main.getByText('TENDER NUMBERS', { exact: true }).click()
+  await main.getByText('THE TENDER', { exact: true }).click()
   await expect(asked).toContainText('TL-77')
   await expect(asked).toContainText('1500.5 USD')
 
@@ -9321,6 +9319,7 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   await page.waitForURL(/\/comparison\//)
   const compared = main.getByRole('row').filter({ hasText: 'TL-77' })
   await expect(compared).toContainText('2,400.50 USD')
+  await expect(compared).toContainText('120,025.00 EGP')
   await expect(compared).toContainText('BETTER RATE')
   await expect(compared).toContainText('BETTER TRANSIT TIME')
   await expect(compared.getByRole('radio')).toBeChecked()

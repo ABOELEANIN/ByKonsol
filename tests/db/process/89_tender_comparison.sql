@@ -15,8 +15,8 @@ set role authenticated;
 
 -- ---------- the form ----------
 select t.as_person('approver');
-select t.ok('comparison', 'the better rate is found in one currency, for the volume of the shipment and the step it falls into', t.cmp_offer('T-SEA', 'T-5') @> '{"total": 1320, "compared": 1320, "into": "USD", "rate": true, "time": false}' and t.cmp_offer('T-4', 'T-5') @> '{"total": 1440, "currency": "XRA", "compared": 1728, "rate": false, "time": true, "late": true}', (t.cmp_form() -> 'offers')::text);
-select t.ok('comparison', 'each equipment type says which counts and which is lowest', t.cmp_offer('T-SEA', 'T-5') -> 'types' = '[{"code": "<02CBM", "basis": "M3", "amount": 1680, "counts": false, "lowest": false}, {"code": ">10CBM", "basis": "M3", "amount": 1320, "counts": true, "lowest": true}]', (t.cmp_offer('T-SEA', 'T-5') -> 'types')::text);
+select t.ok('comparison', 'the better rate is found in EGP, for the volume of the shipment and the step it falls into', t.cmp_offer('T-SEA', 'T-5') @> '{"total": 1320, "currency": "USD", "compared": 66000, "rate": true, "time": false}' and t.cmp_offer('T-4', 'T-5') @> '{"total": 1440, "currency": "XRA", "compared": 86400, "rate": false, "time": true, "late": true}', (t.cmp_form() -> 'offers')::text);
+select t.ok('comparison', 'each equipment type says which counts and which is lowest', t.cmp_offer('T-SEA', 'T-5') -> 'types' = '[{"code": "<02CBM", "basis": "M3", "amount": 84000, "counts": false, "lowest": false}, {"code": ">10CBM", "basis": "M3", "amount": 66000, "counts": true, "lowest": true}]', (t.cmp_offer('T-SEA', 'T-5') -> 'types')::text);
 reset role;
 update ops.shipment_cargo set volume_m3 = null where shipment_id = t.id('P-FIN');
 update md.cur set rate_to_egp = null where cur_code = 'XRA';
@@ -53,6 +53,12 @@ set role authenticated;
 select t.refused('comparison', 'an expired offer is refused after the time to respond too', t.cmp_send('T-SEA', 'T-6', 'x'), 'select another offer');
 do $$ begin perform t.do(t.cmp_send('T-4', 'T-5', 'A week earlier')); end $$;
 select t.ok('comparison', 'it waits for the Logistics Manager or Director', t.cmp_form() @> '{"may": false, "decide": false, "why": "OWN", "history": [{"status": "SENT", "provider_name": "T-4", "note": "A week earlier"}]}' and t.sent_tender('SRV-DTRK') ->> 'compared' = 'SENT', (t.cmp_form() -> 'history')::text);
+select t.refused('comparison', 'the addresses are for the server only', format('select * from public.fn_comparison_mails(%L)', t.id('compared')), 'permission denied');
+reset role;
+select t.ok('comparison', 'the managers get an e-mail, not the one who sent it', (select count(*) > 0 and bool_or(m.mail_to = 'manager@example.com') and bool_and(m.mail_to <> 'approver@example.com' and m.sender = t.id('approver') and m.tender_no is not null) from public.fn_comparison_mails(t.id('compared')) m), (select string_agg(m.mail_to, ' ') from public.fn_comparison_mails(t.id('compared')) m));
+select public.fn_comparison_mailed((select id from ops.tender_comparison where tender_id = t.id('compared') and status = 'SENT'));
+select t.ok('comparison', 'once, and the form says so', not exists (select 1 from public.fn_comparison_mails(t.id('compared'))) and t.cmp_form() #>> '{history,0,mailed}' is not null);
+set role authenticated;
 select t.refused('comparison', 'it is sent once', t.cmp_send('T-SEA', 'T-5'), 'for approval already');
 select t.refused('comparison', 'the one who sent it does not approve it', t.cmp_decide(true), 'Another person');
 select t.as_person('purchaser');

@@ -3,7 +3,6 @@ import Link from 'next/link'
 import { useMemo } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { rowsOf, unread } from '@/shared/lib/answers'
-import { incotermWarning } from '@/shared/lib/incoterms'
 import { modesOf } from '@/shared/lib/loadTypes'
 import PortPicker, { type PortSearch } from '@/shared/ui/PortPicker'
 import { Tick } from '@/shared/ui/register'
@@ -54,7 +53,7 @@ function SiteBox({ label, org, own, sites, value, set }: SiteProps & { set: (id:
 }
 
 const routeLabel = (r: ShipmentPlan['routes'][number]) =>
-  [r.incoterm, r.mot, r.pol && r.pod && [r.pol, r.pot, r.pod].filter(Boolean).join(' → ')].filter(Boolean).join(' · ')
+  [r.mot, r.pol && r.pod && [r.pol, r.pot, r.pod].filter(Boolean).join(' → ')].filter(Boolean).join(' · ')
 
 /** The routes that were saved for this vendor or customer: one of them fills all the boxes */
 function SavedRoutes({ plan, form, set }: { plan: ShipmentPlan; form: PlanForm; set: Set }) {
@@ -106,9 +105,8 @@ function Ports({ shipmentId, form, set }: { shipmentId: string; form: PlanForm; 
 }
 
 type Props = { shipmentId: string; plan: ShipmentPlan; form: PlanForm; set: Set }
-/** The boxes of THE PLAN, in the order the goods move */
+/** The boxes of THE MOVEMENT, in the order the goods move */
 export function PlanBoxes({ shipmentId, plan, form, set }: Props) {
-  const warning = incotermWarning(plan.incoterm?.code ?? '', form.mot)
   return (
     <>
       <SavedRoutes {...{ plan, form, set }} />
@@ -137,11 +135,6 @@ export function PlanBoxes({ shipmentId, plan, form, set }: Props) {
           {...{ sites: plan.destinations, value: form.destination, set: v => set('destination', v) }}
         />
       </div>
-      {warning && (
-        <div role="status" style={{ fontFamily: font, fontSize: 13, color: '#F97316', marginTop: 12 }}>
-          {warning}
-        </div>
-      )}
       <div style={{ marginTop: 14 }}>
         <Tick on={!!form.keep} set={on => set('keep', on ? 'yes' : '')}>
           {plan.inbound ? 'Save as the usual route of this vendor' : 'Save as the usual route of this customer'}

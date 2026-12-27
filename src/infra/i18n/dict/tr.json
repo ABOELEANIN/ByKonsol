@@ -11774,8 +11774,6 @@
   "Save as the usual route of this customer": "Bu müşterinin olağan güzergâhı olarak kaydet",
   "This shipment has no Incoterm: agree with the other side who arranges the transport.": "Bu sevkiyatın teslim şekli yok: taşımayı kimin düzenleyeceğini karşı tarafla kararlaştırın.",
   "PLANNED BY": "PLANLAYAN",
-  "Step 2, done by the Logistics team: check the Incoterm and plan the route.": "2. adım, lojistik ekibi yapar: teslim şeklini kontrol edin ve güzergâhı planlayın.",
-  "CHANGE THE PLAN": "PLANI DEĞİŞTİR",
   "PLAN THE ROUTE": "GÜZERGÂHI PLANLA",
   "TO THE MAIN CARRIER": "ANA TAŞIYICIYA KADAR",
   "MAIN TRANSPORT": "ANA TAŞIMA",
@@ -11798,7 +11796,6 @@
   "Usual routes": "Olağan güzergâhlar",
   "Shipment plans": "Sevkiyat planları",
   "Add route": "Güzergâh ekle",
-  "Any Incoterm": "Herhangi bir teslim şekli",
   "KIND OF SHIPMENT": "SEVKİYAT TÜRÜ",
   "THE PLAN of a new shipment starts from these routes.": "Yeni bir sevkiyatın PLANI bu güzergâhlardan başlar.",
   "Delete this route?": "Bu güzergâh silinsin mi?",
@@ -11806,7 +11803,6 @@
   "Choose the kind of shipment": "Sevkiyat türünü seçin",
   "Choose the Incoterm from the list": "Teslim şeklini listeden seçin",
   "Choose a port from the list": "Listeden bir liman seçin",
-  "There is already a usual route with this Incoterm and this mode of transport": "Bu teslim şekli ve bu taşıma şekli için zaten bir olağan güzergâh var",
   "PORT OF TRANSIT (POT)": "AKTARMA LİMANI (POT)",
   "The port of transit is another port than those of loading and discharge": "Aktarma limanı, yükleme ve boşaltma limanlarından farklı olmalıdır",
   "Plan the route first: the services follow the mode of transport": "Önce güzergâhı planlayın: hizmetler taşıma şekline göre belirlenir",
@@ -12003,5 +11999,12 @@
   "A quote of a tender is selected in THE COMPARISON and approved by the Logistics Manager or Director": "İhale teklifi KARŞILAŞTIRMA bölümünde seçilir ve Lojistik Müdürü veya Direktörü tarafından onaylanır",
   "Only the Logistics Manager or Director can cancel a tender with an approved quote": "Onaylı teklifi olan bir ihaleyi yalnızca Lojistik Müdürü veya Direktörü iptal edebilir",
   "{a} CBM": "{a} CBM",
-  "{a} KGM": "{a} KGM"
+  "{a} KGM": "{a} KGM",
+  "THE MOVEMENT": "HAREKET",
+  "Step 2, done by the Logistics team: plan how the goods move.": "2. adım, lojistik ekibi yapar: malların nasıl taşınacağını planlayın.",
+  "CHANGE THE ROUTE": "GÜZERGÂHI DEĞİŞTİR",
+  "CONTRACT, TARIFF OR SPOT QUOTE": "SÖZLEŞME, TARİFE VEYA SPOT TEKLİF",
+  "Prices compared in": "Fiyatların karşılaştırıldığı para birimi",
+  "No e-mail was sent. The comparison stands on the page APPROVALS.": "E-posta gönderilmedi. Karşılaştırma ONAYLAR sayfasında duruyor.",
+  "There is already a usual route with this mode of transport": "Bu taşıma şekliyle zaten bir olağan güzergâh var"
 }

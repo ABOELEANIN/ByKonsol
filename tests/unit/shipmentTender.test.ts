@@ -126,8 +126,7 @@ it('sends the rates, then makes and cancels a tender', async () => {
   expect(server.last('rpc.fn_shipment_rates_save', 'call')).toEqual({ p_shipment: 's1', p: { A: 'SPOT', B: 'c' } })
   expect(page.at.textContent).toContain('1500 EGP')
 
-  // the second card knows it at once
-  await act(async () => page.at.querySelector<HTMLElement>('[title="Expand"]')!.click())
+  // the second part knows it at once
   await press(page.at, 'CREATE A TENDER')
   const ticks = () => [...page.at.querySelectorAll<HTMLInputElement>('[aria-label="SERVICE PROVIDERS"] input')]
   expect(page.at.textContent).toContain('Its modes of transport are not set yet')

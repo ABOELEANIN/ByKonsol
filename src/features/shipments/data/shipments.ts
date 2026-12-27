@@ -72,6 +72,18 @@ export async function mailTender(shipment: string, tender: string): Promise<stri
   }
 }
 
+/** /api/shipments/comparison: the e-mail to the Logistics Manager and Director; whether it went to anyone. */
+export async function mailComparison(tender: string): Promise<boolean> {
+  try {
+    const answer = await fetch('/api/shipments/comparison', {
+      ...{ method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ tender }) },
+    })
+    return answer.ok && ((await answer.json()) as { sent: number }).sent > 0
+  } catch {
+    return false
+  }
+}
+
 /** public.fn_tender_quote_submit: a service provider answers a request, once and complete. */
 export const submitQuote = (db: Db, args: RpcArgs<'fn_tender_quote_submit'>) => db.rpc('fn_tender_quote_submit', args)
 

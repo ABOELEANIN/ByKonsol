@@ -6,7 +6,8 @@ export interface Mail {
   html: string
   text: string
 }
-export type MailKind = 'signup' | 'reset' | 'code' | 'lm' | 'ld' | 'open' | 'info' | 'rejected' | 'tender'
+export type MailKind =
+  'signup' | 'reset' | 'code' | 'lm' | 'ld' | 'open' | 'info' | 'rejected' | 'tender' | 'comparison'
 /** subject, message, button ('' = no button) */
 type Line = [string, string, string]
 type Texts = Record<MailKind, Line> & { hi: string; foot: string }
@@ -56,6 +57,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       '{company} asks your organization for a spot quote. Tender: {number}. Answer until: {until}. Sign in to the portal and fill in every field with your own quote reference.',
       'OPEN THE REQUEST',
     ],
+    comparison: [
+      'A comparison of quotes waits for your approval',
+      '{company}: the Logistics team compared the quotes of tender {number} and selected one. Open the comparison to approve or refuse it.',
+      'OPEN THE COMPARISON',
+    ],
   },
   ar: {
     hi: 'مرحبًا',
@@ -101,6 +107,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       'تطلب {company} من مؤسستكم عرض سعر فوري. رقم المناقصة: {number}. الرد حتى: {until}. سجّل الدخول إلى البوابة واملأ جميع الحقول مع الرقم المرجعي الخاص بعرضكم.',
       'افتح الطلب',
     ],
+    comparison: [
+      'مقارنة عروض أسعار تنتظر موافقتك',
+      '{company}: قارن فريق اللوجستيات عروض المناقصة {number} واختار أحدها. افتح المقارنة للموافقة عليها أو رفضها.',
+      'افتح المقارنة',
+    ],
   },
   tr: {
     hi: 'Merhaba',
@@ -145,6 +156,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       'Spot fiyat teklifi talebi',
       '{company}, kuruluşunuzdan spot fiyat teklifi istiyor. İhale: {number}. Son yanıt zamanı: {until}. Portalda oturum açın ve kendi teklif referansınızla tüm alanları doldurun.',
       'TALEBİ AÇ',
+    ],
+    comparison: [
+      'Bir teklif karşılaştırması onayınızı bekliyor',
+      '{company}: Lojistik ekibi {number} numaralı ihalenin tekliflerini karşılaştırdı ve birini seçti. Onaylamak veya reddetmek için karşılaştırmayı açın.',
+      'KARŞILAŞTIRMAYI AÇ',
     ],
   },
   fr: {
@@ -195,6 +211,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       '{company} demande une cotation spot à votre organisation. Appel d’offres : {number}. Réponse avant : {until}. Connectez-vous au portail et remplissez tous les champs avec votre propre référence de cotation.',
       'OUVRIR LA DEMANDE',
     ],
+    comparison: [
+      'Une comparaison de cotations attend votre approbation',
+      '{company} : l’équipe logistique a comparé les cotations de l’appel d’offres {number} et en a choisi une. Ouvrez la comparaison pour l’approuver ou la refuser.',
+      'OUVRIR LA COMPARAISON',
+    ],
   },
   es: {
     hi: 'Hola',
@@ -240,6 +261,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       '{company} solicita a su organización una cotización spot. Licitación: {number}. Responder hasta: {until}. Inicie sesión en el portal y rellene todos los campos con su propia referencia de cotización.',
       'ABRIR LA SOLICITUD',
     ],
+    comparison: [
+      'Una comparación de cotizaciones espera su aprobación',
+      '{company}: el equipo de logística comparó las cotizaciones de la licitación {number} y eligió una. Abra la comparación para aprobarla o rechazarla.',
+      'ABRIR LA COMPARACIÓN',
+    ],
   },
   'zh-CN': {
     hi: '您好',
@@ -272,6 +298,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       '即期报价请求',
       '{company} 请贵组织提供即期报价。招标编号：{number}。回复截止时间：{until}。请登录门户，填写所有字段以及贵方自己的报价编号。',
       '打开请求',
+    ],
+    comparison: [
+      '一份报价比较等待您批准',
+      '{company}：物流团队已比较招标 {number} 的报价并选择了其中一份。请打开比较进行批准或拒绝。',
+      '打开比较',
     ],
   },
   de: {
@@ -322,6 +353,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       '{company} bittet Ihre Organisation um ein Spot-Angebot. Ausschreibung: {number}. Antwort bis: {until}. Melden Sie sich im Portal an und füllen Sie alle Felder mit Ihrer eigenen Angebotsreferenz aus.',
       'ANFRAGE ÖFFNEN',
     ],
+    comparison: [
+      'Ein Vergleich von Angeboten wartet auf Ihre Genehmigung',
+      '{company}: Das Logistikteam hat die Angebote der Ausschreibung {number} verglichen und eines ausgewählt. Öffnen Sie den Vergleich, um ihn zu genehmigen oder abzulehnen.',
+      'VERGLEICH ÖFFNEN',
+    ],
   },
   hi: {
     hi: 'नमस्ते',
@@ -366,6 +402,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       'स्पॉट कोटेशन का अनुरोध',
       '{company} आपके संगठन से स्पॉट कोटेशन माँगता है। निविदा: {number}। उत्तर की अंतिम तिथि: {until}। पोर्टल में साइन इन करें और अपने कोटेशन संदर्भ के साथ हर फ़ील्ड भरें।',
       'अनुरोध खोलें',
+    ],
+    comparison: [
+      'कोटेशन की एक तुलना आपकी मंज़ूरी की प्रतीक्षा में है',
+      '{company}: लॉजिस्टिक्स टीम ने टेंडर {number} के कोटेशन की तुलना की और एक चुना। मंज़ूर या अस्वीकार करने के लिए तुलना खोलें।',
+      'तुलना खोलें',
     ],
   },
   pt: {
@@ -412,6 +453,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       '{company} pede à sua organização uma cotação spot. Licitação: {number}. Responder até: {until}. Entre no portal e preencha todos os campos com a sua própria referência de cotação.',
       'ABRIR O PEDIDO',
     ],
+    comparison: [
+      'Uma comparação de cotações aguarda a sua aprovação',
+      '{company}: a equipe de logística comparou as cotações da licitação {number} e selecionou uma. Abra a comparação para aprovar ou recusar.',
+      'ABRIR A COMPARAÇÃO',
+    ],
   },
   ja: {
     hi: 'こんにちは',
@@ -456,6 +502,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       'スポット見積の依頼',
       '{company} が貴組織にスポット見積を依頼しています。入札番号: {number}。回答期限: {until}。ポータルにサインインし、貴社の見積番号とすべての項目を入力してください。',
       '依頼を開く',
+    ],
+    comparison: [
+      '見積りの比較があなたの承認を待っています',
+      '{company}：物流チームが入札 {number} の見積りを比較し、1件を選びました。比較を開いて承認または却下してください。',
+      '比較を開く',
     ],
   },
   ru: {
@@ -506,6 +557,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       '{company} запрашивает у вашей организации спот-предложение. Тендер: {number}. Ответить до: {until}. Войдите в портал и заполните все поля, указав собственный номер предложения.',
       'ОТКРЫТЬ ЗАПРОС',
     ],
+    comparison: [
+      'Сравнение предложений ждёт вашего утверждения',
+      '{company}: команда логистики сравнила предложения по тендеру {number} и выбрала одно. Откройте сравнение, чтобы утвердить или отклонить его.',
+      'ОТКРЫТЬ СРАВНЕНИЕ',
+    ],
   },
   ko: {
     hi: '안녕하세요',
@@ -546,6 +602,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       '스팟 견적 요청',
       '{company}에서 귀 조직에 스팟 견적을 요청합니다. 입찰 번호: {number}. 회신 기한: {until}. 포털에 로그인하여 귀사의 견적 번호와 모든 항목을 입력하세요.',
       '요청 열기',
+    ],
+    comparison: [
+      '견적 비교가 승인을 기다리고 있습니다',
+      '{company}: 물류팀이 입찰 {number}의 견적을 비교하고 하나를 선택했습니다. 비교를 열어 승인하거나 거부하세요.',
+      '비교 열기',
     ],
   },
 }

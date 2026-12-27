@@ -27,8 +27,7 @@ function RouteRow({ all, route: r, onEdit, onDelete }: RowProps) {
     <div style={line}>
       <div>
         <div style={{ color: C.text, fontSize: 13, fontWeight: 600 }}>
-          <Badge color={C.blue}>{r.module}</Badge>{' '}
-          <span>{[r.incoterm || t('Any Incoterm'), mode ? t(mode) : r.mot].join(' · ')}</span>
+          <Badge color={C.blue}>{r.module}</Badge> <span>{mode ? t(mode) : r.mot}</span>
         </div>
         <div style={meta}>
           <span translate="no">{wayOf(all, r)}</span>
@@ -70,7 +69,7 @@ function useRoutes({ supabase, d }: PartnerModel) {
   return { all, why }
 }
 
-/** USUAL ROUTES of a vendor or customer: set beforehand, they fill THE PLAN of a new shipment (docs/adr/0037). */
+/** USUAL ROUTES of a vendor or customer: set beforehand, they fill THE MOVEMENT of a new shipment (docs/adr/0037, 0043). */
 export default function PartnerRoutes({ m }: { m: PartnerModel }) {
   const t = useT()
   const { all, why } = useRoutes(m)

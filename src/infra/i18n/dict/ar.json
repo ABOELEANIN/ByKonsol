@@ -11774,8 +11774,6 @@
   "Save as the usual route of this customer": "حفظ كمسار معتاد لهذا العميل",
   "This shipment has no Incoterm: agree with the other side who arranges the transport.": "لا يوجد شرط تجاري دولي لهذه الشحنة: اتفق مع الطرف الآخر على من يرتب النقل.",
   "PLANNED BY": "خطط لها",
-  "Step 2, done by the Logistics team: check the Incoterm and plan the route.": "الخطوة 2، ينفذها فريق اللوجستيات: مراجعة الشرط التجاري الدولي وتخطيط المسار.",
-  "CHANGE THE PLAN": "تغيير الخطة",
   "PLAN THE ROUTE": "تخطيط المسار",
   "TO THE MAIN CARRIER": "إلى الناقل الرئيسي",
   "MAIN TRANSPORT": "النقل الرئيسي",
@@ -11798,7 +11796,6 @@
   "Usual routes": "المسارات المعتادة",
   "Shipment plans": "خطط الشحنات",
   "Add route": "إضافة مسار",
-  "Any Incoterm": "أي شرط تجاري دولي",
   "KIND OF SHIPMENT": "نوع الشحنة",
   "THE PLAN of a new shipment starts from these routes.": "تبدأ خطة الشحنة الجديدة من هذه المسارات.",
   "Delete this route?": "حذف هذا المسار؟",
@@ -11806,7 +11803,6 @@
   "Choose the kind of shipment": "اختر نوع الشحنة",
   "Choose the Incoterm from the list": "اختر الشرط التجاري الدولي من القائمة",
   "Choose a port from the list": "اختر ميناءً من القائمة",
-  "There is already a usual route with this Incoterm and this mode of transport": "يوجد بالفعل مسار معتاد بهذا الشرط التجاري الدولي ووسيلة النقل هذه",
   "PORT OF TRANSIT (POT)": "ميناء العبور (POT)",
   "The port of transit is another port than those of loading and discharge": "يجب أن يختلف ميناء العبور عن ميناءي الشحن والتفريغ",
   "Plan the route first: the services follow the mode of transport": "خطط المسار أولاً: الخدمات تتبع وسيلة النقل",
@@ -12003,5 +11999,12 @@
   "A quote of a tender is selected in THE COMPARISON and approved by the Logistics Manager or Director": "يتم اختيار عرض المناقصة في المقارنة ويوافق عليه مدير اللوجستيات أو مدير اللوجستيات العام",
   "Only the Logistics Manager or Director can cancel a tender with an approved quote": "لا يمكن إلغاء مناقصة لها عرض معتمد إلا لمدير اللوجستيات أو مدير اللوجستيات العام",
   "{a} CBM": "{a} م³",
-  "{a} KGM": "{a} كجم"
+  "{a} KGM": "{a} كجم",
+  "THE MOVEMENT": "الحركة",
+  "Step 2, done by the Logistics team: plan how the goods move.": "الخطوة 2، ينفذها فريق اللوجستيات: تخطيط حركة البضائع.",
+  "CHANGE THE ROUTE": "تغيير المسار",
+  "CONTRACT, TARIFF OR SPOT QUOTE": "عقد أو تعريفة أو عرض سعر فوري",
+  "Prices compared in": "الأسعار مقارنة بعملة",
+  "No e-mail was sent. The comparison stands on the page APPROVALS.": "لم يُرسل بريد إلكتروني. المقارنة موجودة في صفحة الاعتمادات.",
+  "There is already a usual route with this mode of transport": "يوجد بالفعل مسار معتاد بوسيلة النقل هذه"
 }

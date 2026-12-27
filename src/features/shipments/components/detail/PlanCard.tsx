@@ -2,45 +2,10 @@
 import { createClient } from '@/infra/supabase/client'
 import { modesOf } from '@/shared/lib/loadTypes'
 import { savePlan } from '../../data/shipments'
-import { isOwn, partsOf, planForm, planSaved, siteName, whoOf, type PlanForm, type ShipmentPlan } from '../../lib/plan'
+import { planForm, planSaved, siteName, type PlanForm, type ShipmentPlan } from '../../lib/plan'
 import { EditCard } from './EditCard'
 import { Field, grid, Shown } from './fields'
-import { font } from './look'
 import { PlanBoxes } from './PlanBoxes'
-
-/** The Incoterm of the orders: who arranges and pays each part of the way */
-function Terms({ plan }: { plan: ShipmentPlan }) {
-  const { incoterm, abroad, inbound } = plan
-  if (!incoterm)
-    return (
-      <div role="status" style={{ fontFamily: font, fontSize: 13, color: '#F97316', marginBottom: 16 }}>
-        This shipment has no Incoterm: agree with the other side who arranges the transport.
-      </div>
-    )
-  return (
-    <div style={{ borderBottom: '1px solid var(--byk-border)', paddingBottom: 16, marginBottom: 16 }}>
-      <div className="byk-kpi" style={grid}>
-        <Field shown label="INCOTERM">
-          <Shown value={[incoterm.code, incoterm.name].filter(Boolean).join(' · ')} />
-        </Field>
-        {partsOf(incoterm, abroad).map(([part, who]) => (
-          <Field key={part} shown label={part}>
-            <span
-              style={{ fontFamily: font, fontSize: 14, fontWeight: isOwn(who, inbound) ? 700 : 400 }}
-              title={isOwn(who, inbound) ? 'Your organization arranges this' : undefined}
-            >
-              {whoOf(who) || '—'}
-              {isOwn(who, inbound) && ' ●'}
-            </span>
-          </Field>
-        ))}
-      </div>
-      <div style={{ fontFamily: font, fontSize: 12, color: 'var(--byk-dim)', marginTop: 10 }}>
-        <span aria-hidden>●</span> <span>Your organization arranges this</span>
-      </div>
-    </div>
-  )
-}
 
 function PlanView({ plan }: { plan: ShipmentPlan }) {
   const mode = modesOf(plan.module).find(m => m.code === plan.mot)?.label ?? ''
@@ -80,30 +45,20 @@ function PlanView({ plan }: { plan: ShipmentPlan }) {
   )
 }
 
-/** THE PLAN, step 2 of every process: the Logistics team checks the Incoterm and plans how the goods move. */
+/** THE MOVEMENT, the first part of THE PLAN: the Logistics team plans how the goods move. */
 export default function PlanCard({ shipmentId, plan }: { shipmentId: string; plan: ShipmentPlan | null }) {
   if (!plan) return null
   return (
     <EditCard<ShipmentPlan, PlanForm>
       id="shipment-plan"
-      title="THE PLAN"
-      note="Step 2, done by the Logistics team: check the Incoterm and plan the route."
+      title="THE MOVEMENT"
+      note="Step 2, done by the Logistics team: plan how the goods move."
       first={plan}
       may={plan.may}
-      open={p => (p.planned_at ? 'CHANGE THE PLAN' : 'PLAN THE ROUTE')}
+      open={p => (p.planned_at ? 'CHANGE THE ROUTE' : 'PLAN THE ROUTE')}
       formOf={planForm}
-      view={p => (
-        <>
-          <Terms plan={p} />
-          <PlanView plan={p} />
-        </>
-      )}
-      boxes={(form, set) => (
-        <>
-          <Terms plan={plan} />
-          <PlanBoxes {...{ shipmentId, plan, form, set }} />
-        </>
-      )}
+      view={p => <PlanView plan={p} />}
+      boxes={(form, set) => <PlanBoxes {...{ shipmentId, plan, form, set }} />}
       save={f => savePlan(createClient(), { p_shipment: shipmentId, p: planSaved(f, plan.abroad) })}
     />
   )

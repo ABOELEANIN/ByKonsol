@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// THE PLAN of a shipment: who arranges what by the Incoterm, and the route, filled from the saved route of the vendor.
+// THE MOVEMENT of a shipment: the route, filled from the saved route of the vendor.
 import { act } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import PlanCard from '@/features/shipments/components/detail/PlanCard'
@@ -13,17 +13,16 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }), use
 
 const site = (id: string, name: string) => ({ id, name, kind: 'WHS', place: 'Izmir, TR' })
 const route = {
-  ...{ incoterm: 'FOB', mot: 'FCL', origin: 'o2', pol: 'TRIZM', pot: 'GRPIR', pod: 'EGALY' },
+  ...{ mot: 'FCL', origin: 'o2', pol: 'TRIZM', pot: 'GRPIR', pod: 'EGALY' },
   ...{ pof: 'EGCAI', destination: 'd1' },
 }
 const PLAN: ShipmentPlan = {
   ...{ module: 'FIN', abroad: true, inbound: true, may: true, planned_at: null, planned_by: null },
-  incoterm: { code: 'FOB', name: 'Free on board', pre: 'S', export: 'S', main: 'B', import: 'B', on: 'B' },
   ...{ mot: null, origin: null, pol: null, pot: null, pod: null, pof: null, destination: null },
   ...{ from: 'Delta', to: 'Nile' },
   origins: [site('o1', 'Mill'), site('o2', 'Warehouse')],
   destinations: [site('d1', 'Factory')],
-  routes: [route, { ...route, incoterm: 'EXW', mot: 'AFR', origin: 'o1' }],
+  routes: [route, { ...route, mot: 'AFR', origin: 'o1' }],
 }
 const places = [{ code: 'EGCAI', name: 'Cairo', country: 'EG', country_name: 'Egypt', office_code: '201' }]
 type Props = { shipmentId: string; plan: ShipmentPlan | null }
@@ -44,24 +43,24 @@ beforeEach(() => {
 })
 afterEach(() => page.leave())
 
-it('says who arranges each part of the way, and marks what the organization itself arranges', async () => {
+it('shows the ports of a shipment from abroad, none at home, and nothing about the Incoterm', async () => {
   await open()
-  expect(page.text()).toMatch(/TO THE MAIN CARRIERSELLER.*EXPORT CUSTOMSSELLER.*MAIN TRANSPORTBUYER ●/)
+  expect(page.text()).toContain('THE MOVEMENT')
+  expect(page.text()).toContain('PORT OF TRANSIT (POT)')
+  expect(page.text()).not.toContain('INCOTERM')
   await page.leave()
   await open({ inbound: false, abroad: false, module: 'LOU' })
-  expect(page.text()).toContain('TO THE MAIN CARRIERSELLER ●')
-  expect(page.text()).not.toContain('CUSTOMS')
   expect(page.text()).not.toContain('PORT OF')
-  await page.leave()
-  await open({ incoterm: null })
-  expect(page.text()).toContain('This shipment has no Incoterm')
 })
 
 it('starts from the saved route of the vendor, takes another one, and saves what stands in the boxes', async () => {
-  await open()
+  await open({ routes: [route] })
   await page.press('PLAN THE ROUTE')
   expect(boxes()).toEqual(['0', 'FCL', 'o2', 'd1'])
-  expect(page.at.querySelector('[role=status]')?.textContent).toContain('use FCA')
+  await page.leave()
+  await open()
+  await page.press('PLAN THE ROUTE')
+  expect(boxes()).toEqual(['', '', '', 'd1'])
   await page.type('1', 'select')
   expect(boxes()).toEqual(['1', 'AFR', 'o1', 'd1'])
   await page.press('Save as the usual route of this vendor')
@@ -79,19 +78,19 @@ it('starts from the saved route of the vendor, takes another one, and saves what
     },
   })
   expect(page.text()).toContain('Nadia')
-  expect(page.button('CHANGE THE PLAN')).toBeTruthy()
+  expect(page.button('CHANGE THE ROUTE')).toBeTruthy()
 })
 
 it('a vendor with a route for each mode of transport: the boxes follow the mode that is chosen', async () => {
   const air = { ...route, mot: 'AFR', origin: 'o1', pol: 'TRIST', pod: 'EGCAI' }
-  const any = { ...route, incoterm: null, mot: 'LCL', origin: null, pol: 'TRMER' }
+  const any = { ...route, mot: 'LCL', origin: null, pol: 'TRMER' }
   await open({ routes: [route, air, any] })
   await page.press('PLAN THE ROUTE')
   expect(boxes()).toEqual(['', '', '', 'd1'])
   const mode = 'select:has(option[value=AFR])'
   await page.type('AFR', mode)
   expect(boxes()).toEqual(['1', 'AFR', 'o1', 'd1'])
-  // a route for any Incoterm, that leaves the origin facility open
+  // a route that leaves the origin facility open
   await page.type('LCL', mode)
   expect(boxes()).toEqual(['2', 'LCL', 'o1', 'd1'])
   // no route by courier: the ports of the route before it do not stay

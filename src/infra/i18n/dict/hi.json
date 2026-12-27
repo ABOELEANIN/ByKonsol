@@ -11774,8 +11774,6 @@
   "Save as the usual route of this customer": "इस ग्राहक के सामान्य मार्ग के रूप में सहेजें",
   "This shipment has no Incoterm: agree with the other side who arranges the transport.": "इस शिपमेंट में कोई इन्कोटर्म नहीं है: दूसरे पक्ष से तय करें कि परिवहन की व्यवस्था कौन करेगा।",
   "PLANNED BY": "योजनाकार",
-  "Step 2, done by the Logistics team: check the Incoterm and plan the route.": "चरण 2, लॉजिस्टिक्स टीम द्वारा: इन्कोटर्म जाँचें और मार्ग की योजना बनाएँ।",
-  "CHANGE THE PLAN": "योजना बदलें",
   "PLAN THE ROUTE": "मार्ग की योजना बनाएँ",
   "TO THE MAIN CARRIER": "मुख्य वाहक तक",
   "MAIN TRANSPORT": "मुख्य परिवहन",
@@ -11798,7 +11796,6 @@
   "Usual routes": "सामान्य मार्ग",
   "Shipment plans": "शिपमेंट योजनाएँ",
   "Add route": "मार्ग जोड़ें",
-  "Any Incoterm": "कोई भी इन्कोटर्म",
   "KIND OF SHIPMENT": "शिपमेंट का प्रकार",
   "THE PLAN of a new shipment starts from these routes.": "नई शिपमेंट की योजना इन मार्गों से शुरू होती है।",
   "Delete this route?": "यह मार्ग हटाएँ?",
@@ -11806,7 +11803,6 @@
   "Choose the kind of shipment": "शिपमेंट का प्रकार चुनें",
   "Choose the Incoterm from the list": "सूची से इन्कोटर्म चुनें",
   "Choose a port from the list": "सूची से एक बंदरगाह चुनें",
-  "There is already a usual route with this Incoterm and this mode of transport": "इस इन्कोटर्म और परिवहन के इस साधन के लिए सामान्य मार्ग पहले से मौजूद है",
   "PORT OF TRANSIT (POT)": "पारगमन बंदरगाह (POT)",
   "The port of transit is another port than those of loading and discharge": "पारगमन बंदरगाह लदान और उतराई के बंदरगाहों से अलग होना चाहिए",
   "Plan the route first: the services follow the mode of transport": "पहले मार्ग की योजना बनाएँ: सेवाएँ परिवहन के साधन पर निर्भर हैं",
@@ -12003,5 +11999,12 @@
   "A quote of a tender is selected in THE COMPARISON and approved by the Logistics Manager or Director": "टेंडर का कोटेशन तुलना में चुना जाता है और लॉजिस्टिक्स मैनेजर या डायरेक्टर उसे मंज़ूरी देते हैं",
   "Only the Logistics Manager or Director can cancel a tender with an approved quote": "स्वीकृत कोटेशन वाले टेंडर को केवल लॉजिस्टिक्स मैनेजर या डायरेक्टर रद्द कर सकते हैं",
   "{a} CBM": "{a} CBM",
-  "{a} KGM": "{a} KGM"
+  "{a} KGM": "{a} KGM",
+  "THE MOVEMENT": "आवाजाही",
+  "Step 2, done by the Logistics team: plan how the goods move.": "चरण 2, लॉजिस्टिक्स टीम द्वारा: माल की आवाजाही की योजना बनाएँ।",
+  "CHANGE THE ROUTE": "मार्ग बदलें",
+  "CONTRACT, TARIFF OR SPOT QUOTE": "अनुबंध, टैरिफ़ या स्पॉट कोटेशन",
+  "Prices compared in": "कीमतों की तुलना की मुद्रा",
+  "No e-mail was sent. The comparison stands on the page APPROVALS.": "कोई ई-मेल नहीं भेजा गया। तुलना स्वीकृतियाँ पेज पर है।",
+  "There is already a usual route with this mode of transport": "इस परिवहन माध्यम का सामान्य मार्ग पहले से है"
 }

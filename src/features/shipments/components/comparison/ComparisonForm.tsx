@@ -3,8 +3,16 @@ import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { errorText } from '@/shared/lib/format'
 import { Btn, Field, Input } from '@/shared/ui/kit'
-import { decideComparison, sendComparison } from '../../data/shipments'
-import { countedFor, offerKey, selectedAtFirst, waits, type Comparison } from '../../lib/comparison'
+import { decideComparison, mailComparison, sendComparison } from '../../data/shipments'
+import {
+  COMPARED_IN,
+  countedFor,
+  offerKey,
+  selectedAtFirst,
+  waits,
+  withMail,
+  type Comparison,
+} from '../../lib/comparison'
 import { font } from '../detail/look'
 import { dim, nameOf, Said } from '../detail/TenderRates'
 import { Decisions } from './Decisions'
@@ -22,7 +30,7 @@ type Answer = { data: unknown; error: { message: string; code?: string } | null 
 /** What the amounts were compared for */
 function Basis({ comparison: c }: { comparison: Comparison }) {
   const size = countedFor(c)
-  const converted = c.offers.some(o => o.into !== o.currency)
+  const converted = c.offers.some(o => o.currency !== COMPARED_IN)
   return (
     <div style={{ ...dim, display: 'grid', gap: 4, marginBottom: 14 }}>
       <span>
@@ -33,6 +41,9 @@ function Basis({ comparison: c }: { comparison: Comparison }) {
           <span>Compared for</span>: <span>{size}</span>
         </span>
       )}
+      <span>
+        <span>Prices compared in</span> <span translate="no">{COMPARED_IN}</span>
+      </span>
       {converted && c.rates_on && (
         <span>
           <span>Exchange rates of</span> <span translate="no">{c.rates_on}</span>
@@ -78,19 +89,25 @@ export default function ComparisonForm({ comparison }: { comparison: Comparison 
   const [selected, setSelected] = useState(selectedAtFirst(comparison))
   const [busy, setBusy] = useState(false)
   const [why, setWhy] = useState('')
-  const kept = async (answer: PromiseLike<Answer>) => {
+  const kept = async (answer: PromiseLike<Answer>, mail = false) => {
     setBusy(true)
     setWhy('')
     const { data, error } = await answer
+    if (error) {
+      setBusy(false)
+      return setWhy(errorText(error))
+    }
+    // the notice stands in the app now; the e-mail to those who decide is on top of that
+    const said = mail && (await mailComparison(now.id)) ? withMail(data as Comparison) : (data as Comparison)
     setBusy(false)
-    if (error) return setWhy(errorText(error))
-    setNow(data as Comparison)
-    setSelected(selectedAtFirst(data as Comparison))
+    setNow(said)
+    setSelected(selectedAtFirst(said))
   }
   const send = (note: string) => {
     const [provider = '', carrier = ''] = selected.split(' ')
     void kept(
       sendComparison(createClient(), { p_tender: now.id, p_provider: provider, p_carrier: carrier, p_note: note }),
+      true,
     )
   }
   const decide = (ok: boolean, note: string) =>

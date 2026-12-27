@@ -1,4 +1,4 @@
-import { money, offerKey, type ComparedOffer, type Comparison } from '../../lib/comparison'
+import { COMPARED_IN, money, offerKey, type ComparedOffer, type Comparison } from '../../lib/comparison'
 import { font } from '../detail/look'
 
 const cell: React.CSSProperties = {
@@ -17,17 +17,15 @@ function Better({ on, name }: { on: boolean; name: string }) {
 function Total({ offer: o }: { offer: ComparedOffer }) {
   return (
     <td style={{ ...cell, fontWeight: 700, color: o.rate ? good : 'var(--byk-text)' }}>
-      <span translate="no">{`${money(o.total)} ${o.currency}`}</span>
-      {o.into !== o.currency && o.compared !== null && (
-        <span translate="no" style={small}>{`= ${money(o.compared)} ${o.into}`}</span>
-      )}
+      <span translate="no">{o.compared === null ? '—' : `${money(o.compared)} ${COMPARED_IN}`}</span>
+      {o.currency !== COMPARED_IN && <span translate="no" style={small}>{`${money(o.total)} ${o.currency}`}</span>}
       {o.compared === null && <span style={small}>No exchange rate</span>}
       <Better on={o.rate} name="BETTER RATE" />
     </td>
   )
 }
 
-/** Its price for each equipment type; those that do not count for this cargo are pale */
+/** Its price in EGP for each equipment type; those that do not count for this cargo are pale */
 function Prices({ offer: o }: { offer: ComparedOffer }) {
   return o.types.map(x => (
     <td
@@ -35,7 +33,7 @@ function Prices({ offer: o }: { offer: ComparedOffer }) {
       translate="no"
       style={{ ...cell, color: x.lowest ? good : undefined, opacity: x.counts ? 1 : 0.5 }}
     >
-      {money(x.amount)}
+      {x.amount === null ? '—' : money(x.amount)}
     </td>
   ))
 }

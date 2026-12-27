@@ -13,7 +13,7 @@ import {
   type ShipmentTender,
   type TenderForm,
 } from '../../lib/tender'
-import { EditCard } from './EditCard'
+import { EditCard, PlanFrame } from './EditCard'
 import { NewTender, Tenders } from './Tenders'
 import { RateChoice, Rates, Said } from './TenderRates'
 
@@ -21,10 +21,11 @@ type Answer = { data: unknown; error: { message: string; code?: string } | null 
 
 /**
  * THE TENDER, the third part of THE PLAN: the Logistics team uses a contract or tariff for each service or asks for a
- * spot quote. The spot quotes go into tenders, each with its number, to up to five service providers.
+ * spot quote. The spot quotes go into tenders, each with its number, to up to five service providers; the requests, the
+ * preferred carriers and the comparison of the quotes stand under their tender number.
  */
 export default function TenderCard({ shipmentId, tender }: { shipmentId: string; tender: ShipmentTender }) {
-  // both cards show the same record: what one saves the other must know
+  // both parts show the same record: what one saves the other must know
   const [now, setNow] = useState(tender)
   const kept = async (answer: PromiseLike<Answer>) => {
     const got = await answer
@@ -33,10 +34,11 @@ export default function TenderCard({ shipmentId, tender }: { shipmentId: string;
   }
   const left = toTender(now)
   return (
-    <>
+    <PlanFrame id="shipment-tender" title="THE TENDER">
       <EditCard<ShipmentTender, RateForm>
-        id="shipment-tender"
-        title="THE TENDER"
+        part
+        id="shipment-rates"
+        title="CONTRACT, TARIFF OR SPOT QUOTE"
         note="Step 2, done by the Logistics team: use a contract or tariff, or ask for a spot quote. The choice counts for this shipment only, the contract does not change."
         first={tender}
         may={now.may && now.services.length > 0}
@@ -53,6 +55,7 @@ export default function TenderCard({ shipmentId, tender }: { shipmentId: string;
       />
       {(left.length > 0 || now.tenders.length > 0) && (
         <EditCard<ShipmentTender, TenderForm>
+          part
           id="shipment-tenders"
           title="TENDER NUMBERS"
           note="Up to 5 service providers can be selected for a tender. Only those that work with the mode of transport of this shipment are listed."
@@ -71,6 +74,6 @@ export default function TenderCard({ shipmentId, tender }: { shipmentId: string;
           }
         />
       )}
-    </>
+    </PlanFrame>
   )
 }

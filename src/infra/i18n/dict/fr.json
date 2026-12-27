@@ -11774,8 +11774,6 @@
   "Save as the usual route of this customer": "Enregistrer comme itinéraire habituel de ce client",
   "This shipment has no Incoterm: agree with the other side who arranges the transport.": "Cette expédition n’a pas d’Incoterm : convenez avec l’autre partie de qui organise le transport.",
   "PLANNED BY": "PLANIFIÉ PAR",
-  "Step 2, done by the Logistics team: check the Incoterm and plan the route.": "Étape 2, faite par l’équipe logistique : vérifier l’Incoterm et planifier l’itinéraire.",
-  "CHANGE THE PLAN": "MODIFIER LE PLAN",
   "PLAN THE ROUTE": "PLANIFIER L’ITINÉRAIRE",
   "TO THE MAIN CARRIER": "JUSQU’AU TRANSPORTEUR PRINCIPAL",
   "MAIN TRANSPORT": "TRANSPORT PRINCIPAL",
@@ -11798,7 +11796,6 @@
   "Usual routes": "Itinéraires habituels",
   "Shipment plans": "Plans des expéditions",
   "Add route": "Ajouter un itinéraire",
-  "Any Incoterm": "Tout Incoterm",
   "KIND OF SHIPMENT": "TYPE D’EXPÉDITION",
   "THE PLAN of a new shipment starts from these routes.": "LE PLAN d’une nouvelle expédition part de ces itinéraires.",
   "Delete this route?": "Supprimer cet itinéraire ?",
@@ -11806,7 +11803,6 @@
   "Choose the kind of shipment": "Choisissez le type d’expédition",
   "Choose the Incoterm from the list": "Choisissez l’Incoterm dans la liste",
   "Choose a port from the list": "Choisissez un port dans la liste",
-  "There is already a usual route with this Incoterm and this mode of transport": "Il existe déjà un itinéraire habituel avec cet Incoterm et ce mode de transport",
   "PORT OF TRANSIT (POT)": "PORT DE TRANSIT (POT)",
   "The port of transit is another port than those of loading and discharge": "Le port de transit est différent des ports de chargement et de déchargement",
   "Plan the route first: the services follow the mode of transport": "Planifiez d’abord l’itinéraire : les services dépendent du mode de transport",
@@ -12003,5 +11999,12 @@
   "A quote of a tender is selected in THE COMPARISON and approved by the Logistics Manager or Director": "L'offre d'un appel d'offres est choisie dans LA COMPARAISON et approuvée par le responsable ou le directeur logistique",
   "Only the Logistics Manager or Director can cancel a tender with an approved quote": "Seul le responsable ou le directeur logistique peut annuler un appel d'offres dont une offre est approuvée",
   "{a} CBM": "{a} CBM",
-  "{a} KGM": "{a} KGM"
+  "{a} KGM": "{a} KGM",
+  "THE MOVEMENT": "LE MOUVEMENT",
+  "Step 2, done by the Logistics team: plan how the goods move.": "Étape 2, faite par l’équipe logistique : planifier le mouvement des marchandises.",
+  "CHANGE THE ROUTE": "MODIFIER L’ITINÉRAIRE",
+  "CONTRACT, TARIFF OR SPOT QUOTE": "CONTRAT, TARIF OU PRIX SPOT",
+  "Prices compared in": "Prix comparés en",
+  "No e-mail was sent. The comparison stands on the page APPROVALS.": "Aucun e-mail n’a été envoyé. La comparaison figure sur la page APPROBATIONS.",
+  "There is already a usual route with this mode of transport": "Il existe déjà un itinéraire habituel avec ce mode de transport"
 }

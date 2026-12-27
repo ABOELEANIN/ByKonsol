@@ -2,7 +2,8 @@
 type OfferType = {
   code: string
   basis: 'CONTAINER' | 'TRUCK' | 'M3' | 'KG'
-  amount: number
+  /** In EGP; nothing without an exchange rate */
+  amount: number | null
   /** Of the steps of volume or weight only the one the cargo falls into counts */
   counts: boolean
   lowest: boolean
@@ -23,9 +24,8 @@ export type ComparedOffer = {
   expired: boolean
   types: OfferType[]
   total: number
-  /** The total in the currency of the comparison; nothing without an exchange rate */
+  /** The total in EGP, in which the offers are compared; nothing without an exchange rate */
   compared: number | null
-  into: string
   /** The better rate, the better transit time */
   rate: boolean
   time: boolean
@@ -39,6 +39,8 @@ export type Sent = {
   carrier_name: string
   note: string | null
   sent: string
+  /** The e-mail to the Logistics Manager and Director */
+  mailed: string | null
   by: string | null
   decided: string | null
   decider: string | null
@@ -79,9 +81,16 @@ export function selectedAtFirst(c: Comparison): string {
   const best = c.offers.find(o => o.rate)
   return best ? offerKey(best) : ''
 }
+/** The form after the e-mail went out */
+export const withMail = (c: Comparison): Comparison => ({
+  ...c,
+  history: c.history.map((x, i) => (i ? x : { ...x, mailed: new Date().toISOString() })),
+})
 /** Quotes may still arrive: every service provider answers, or the time to respond is over */
 export const waits = (c: Comparison, now: Date) => c.missing.length > 0 && new Date(c.due) > now
 
+/** The offers are compared in the currency of the exchange rates in Master Data */
+export const COMPARED_IN = 'EGP'
 export const money = (amount: number) =>
   amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 /** What the prices of the steps of volume or weight were counted for; nothing for containers and trucks */

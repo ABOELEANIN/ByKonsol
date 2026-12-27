@@ -1,5 +1,17 @@
 // THE SERVICE, the second part of THE PLAN (docs/adr/0038): the services of Goods & Services that each move of a shipment needs.
 
+/** The seller (S) or the buyer (B) arranges it; both codes stand where it is shared */
+type Who = string | null
+export type PlanTerms = {
+  code: string
+  name: string | null
+  pre: Who
+  main: Who
+  on: Who
+  export: Who
+  import: Who
+}
+
 /** A move of the shipment: origin, port of loading, main transport, port of discharge, destination, or the whole shipment */
 type Move = 'POR' | 'POL' | 'MAIN' | 'POD' | 'PDL' | 'ALL'
 export type Service = {
@@ -19,7 +31,7 @@ export type ShipmentServices = {
   module: string
   inbound: boolean
   mot: string | null
-  incoterm: string | null
+  incoterm: PlanTerms | null
   at: string | null
   by: string | null
   list: Service[]
@@ -65,3 +77,17 @@ export function arranger(who: Service['who'], inbound: boolean): string {
   if (who === 'OTHER') return inbound ? 'The vendor arranges this' : 'The customer arranges this'
   return 'Agreed in the contract'
 }
+
+const WHO: Record<string, string> = { S: 'SELLER', B: 'BUYER' }
+export const whoOf = (who: Who) => WHO[who ?? ''] ?? ''
+/** The organization buys what comes in, and sells what goes out */
+export const isOwn = (who: Who, inbound: boolean) => who === (inbound ? 'B' : 'S')
+
+/** The parts of the way, in the order the goods take them; customs only abroad */
+export const partsOf = (t: PlanTerms, abroad: boolean): [string, Who][] => [
+  ['TO THE MAIN CARRIER', t.pre],
+  ...(abroad ? [['EXPORT CUSTOMS', t.export] as [string, Who]] : []),
+  ['MAIN TRANSPORT', t.main],
+  ...(abroad ? [['IMPORT CUSTOMS', t.import] as [string, Who]] : []),
+  ['TO THE DESTINATION', t.on],
+]
