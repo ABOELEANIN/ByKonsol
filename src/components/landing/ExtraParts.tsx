@@ -6,7 +6,7 @@ import { Field } from './sections/Field'
 import { Workspace } from './workspace/Workspace'
 
 type Extras = LandingContent['extras']
-type Props = { x: Extras; edit?: EditApi | null; up: (change: (page: LandingContent) => void) => void }
+export type Props = { x: Extras; edit?: EditApi | null; up: (change: (page: LandingContent) => void) => void }
 
 /** The sample workspace with its heading */
 export function Studio({ x, edit, up }: Props) {

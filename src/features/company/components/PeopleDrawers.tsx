@@ -47,7 +47,7 @@ function LoginDrawer({ a }: Props) {
       open={!!loginFor}
       onClose={() => setLoginFor(null)}
       kicker="CREATE LOGIN"
-      title={loginFor?.full_name.toUpperCase() || ''}
+      title={loginFor?.full_name || ''}
       footer={
         <>
           <Btn variant="ghost" color={C.muted} onClick={() => setLoginFor(null)}>
@@ -139,7 +139,7 @@ function EditDrawer({ a }: Props) {
       open={!!editing}
       onClose={() => setEditing(null)}
       kicker="EDIT PERSON"
-      title={(editing?.full_name || '').toUpperCase()}
+      title={editing?.full_name || ''}
       footer={
         <>
           <Btn variant="ghost" color={C.muted} onClick={() => setEditing(null)}>
@@ -176,7 +176,7 @@ function RemoveDrawer({ a }: Props) {
       open={!!removing}
       onClose={() => setRemoving(null)}
       kicker="REMOVE PERSON"
-      title={(removing?.full_name || '').toUpperCase()}
+      title={removing?.full_name || ''}
       footer={
         <>
           <Btn variant="ghost" color={C.muted} onClick={() => setRemoving(null)}>

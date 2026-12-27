@@ -154,10 +154,19 @@ function MenuNode({ n, parent, ...rest }: NodeProps & { n: TreeNode; parent: str
 
 const keyOf = (n: TreeNode) => (n.type === 'link' ? n.item.href : 'g:' + n.key)
 
-/** The menu of this person: loose pages on top, then groups that open and close. */
+/** The menu of this person: loose pages on top, then groups that open and close. All of it in capitals, however a name was typed. */
 export function MenuTree({ m }: { m: SideMenu }) {
   return (
-    <nav style={{ flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden', padding: '8px 0' }}>
+    <nav
+      style={{
+        flex: 1,
+        minHeight: 0,
+        overflowY: 'auto',
+        overflowX: 'hidden',
+        padding: '8px 0',
+        textTransform: 'uppercase',
+      }}
+    >
       {m.tree.map(n => (
         <MenuNode key={keyOf(n)} n={n} depth={0} parent={null} m={m} />
       ))}

@@ -62,7 +62,7 @@ export default function ResetPasswordDrawer({
       open={!!person}
       onClose={onClose}
       kicker="RESET PASSWORD"
-      title={(person?.full_name || '').toUpperCase()}
+      title={person?.full_name || ''}
       footer={
         <>
           <Btn variant="ghost" color={C.muted} onClick={onClose}>

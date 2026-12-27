@@ -84,20 +84,24 @@ export function SocialLinks() {
   )
 }
 
-/** FOU, FIN, LOU or LIN with its picture. */
+/** FOU, FIN, LOU or LIN with its picture. One size for every code, four in a row; the compliance badges are copies. */
 export function ModuleBadge({ code, color }: { code: string; color: string }) {
   return (
     <span
       style={{
         display: 'inline-flex',
         alignItems: 'center',
+        justifyContent: 'center',
         gap: 4,
+        boxSizing: 'border-box',
+        flex: 'none',
+        width: 60,
+        height: 26,
         fontFamily: "'Poppins',sans-serif",
         fontSize: 12,
         color: color,
         border: `1px solid ${color}33`,
         borderRadius: 4,
-        padding: '2px 6px',
         background: `${color}10`,
       }}
     >
