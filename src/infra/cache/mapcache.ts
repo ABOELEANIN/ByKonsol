@@ -60,14 +60,23 @@ function ready(): Promise<ServiceWorkerRegistration | null> {
   return reg
 }
 /** What was asked for and is not known to be complete. The addresses are made again when they are needed: they are many. */
-const open = new Map<string, { urls: () => string[]; lib: boolean }>()
-function send(key: string, urls: () => string[], lib = false) {
+const open = new Map<string, { pictures: () => Pictures; lib: boolean }>()
+/** Addresses; or, for a whole country, the rows of its pictures: level, row, first and last one. The service worker makes the addresses. */
+type Pictures = string[] | { base: string; rows: number[][] }
+const message = (key: string, pictures: Pictures, lib: boolean) => ({
+  t: 'warm',
+  key,
+  ...(Array.isArray(pictures) ? { urls: pictures } : pictures),
+  lib,
+})
+function send(key: string, pictures: () => Pictures, lib = false) {
   ready().then(r => {
-    const list = urls()
-    if (!r?.active || !list.length) return
-    open.set(key, { urls, lib })
-    sets.set(key, { total: list.length, at: 0, done: false, rests: false })
-    r.active.postMessage({ t: 'warm', key, urls: list, lib })
+    const list = pictures()
+    const total = Array.isArray(list) ? list.length : list.rows.reduce((n, [, , from, to]) => n + to - from + 1, 0)
+    if (!r?.active || !total) return
+    open.set(key, { pictures, lib })
+    sets.set(key, { total, at: 0, done: false, rests: false })
+    r.active.postMessage(message(key, list, lib))
     clearTimeout(first)
     first = setTimeout(() => askLeft(r), SOON)
   })
@@ -100,7 +109,7 @@ function goOn(r: ServiceWorkerRegistration) {
     left.done?.forEach(key => open.delete(key))
     left.again?.forEach(key => {
       const ask = open.get(key)
-      if (ask) r.active?.postMessage({ t: 'warm', key, urls: ask.urls(), lib: ask.lib })
+      if (ask) r.active?.postMessage(message(key, ask.pictures(), ask.lib))
     })
   })
   setInterval(() => {
@@ -120,6 +129,14 @@ function wholeEarth(base: string, from: number, to: number, type = 'jpeg'): stri
   return urls
 }
 
+/** Close-ups (levels 9 to 12, about 40 m a point) of whole countries, on a computer: about 330,000 pictures, 3.8 GB (owner, 27 Dec:
+ *  CN, IN, IT, TR, SA, AE, JO). Which pictures these are is counted once, by scripts/map-close-ups.mjs. */
+async function closeUps() {
+  const { default: countries } = await import('./closeUps.json')
+  for (const [code, rows] of Object.entries(countries))
+    send('close-' + code, () => ({ base: DETAIL, rows: rows.split(' ').map(row => row.split(/[/-]/).map(Number)) }))
+}
+
 let worldAsked = false
 /** after sign-in: map engine + world shapes + the whole Earth at low detail */
 export function warmWorld() {
@@ -133,6 +150,7 @@ export function warmWorld() {
     if (!isComputer()) return
     send('detail' + DETAIL_SHARP, () => wholeEarth(DETAIL, DETAIL_SHARP, DETAIL_SHARP))
     send('night' + NIGHT_LEVEL, () => wholeEarth(NIGHT, 0, NIGHT_LEVEL, 'png'))
+    closeUps().catch(() => {})
   }, 8000)
 }
 

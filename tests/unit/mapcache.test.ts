@@ -7,6 +7,8 @@ interface Asked {
   t: string
   key: string
   urls: string[]
+  base?: string
+  rows?: number[][]
   lib: boolean
 }
 let asked: Asked[]
@@ -50,6 +52,23 @@ describe('pictures', () => {
     fine = true
     ;(await load()).warmWorld()
     await settle()
+    await vi.dynamicImportSettled()
+    await vi.advanceTimersByTimeAsync(0)
+    const close = asked.filter(a => a.key.startsWith('close-'))
+    asked = asked.filter(a => !a.key.startsWith('close-'))
+    expect(close.map(a => a.key.slice(6))).toEqual(['AE', 'JO', 'IT', 'SA', 'TR', 'IN', 'CN'])
+    const has = (code: string, z: number, y: number, x: number) =>
+      close.find(a => a.key === 'close-' + code)?.rows?.some(r => r[0] === z && r[1] === y && r[2] <= x && x <= r[3])
+    // on the closest level, by the rule of the tile maps: ports are at the edge of a country
+    expect(has('AE', 12, 1753, 2674)).toBe(true) // Jebel Ali
+    expect(has('CN', 12, 1787, 3346)).toBe(true) // Hong Kong
+    expect(has('CN', 12, 1673, 3430)).toBe(true) // Shanghai
+    expect(has('IT', 12, 1482, 2149)).toBe(true) // Genoa
+    expect(has('IT', 12, 0, 0)).toBe(false)
+    expect(close[0].base).toMatch(/Landsat.*Level12\/$/)
+    const count = close.flatMap(a => a.rows ?? []).reduce((n, r) => n + r[3] - r[2] + 1, 0)
+    expect(count).toBeGreaterThan(330_000)
+    expect(count).toBeLessThan(332_000)
     expect(asked.slice(3).map(a => [a.key, a.urls.length])).toEqual([
       ['world7-8', 65536],
       ['detail8', 65536],
