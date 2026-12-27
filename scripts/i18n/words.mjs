@@ -40,3 +40,22 @@ export function translator(language, words = dictionaryOf(language)) {
     return [text, bare].some(t => known(t) || known(t.replace(/(?<!\{)\{[a-z]+\}(?!\})/g, '7')))
   }
 }
+
+/**
+ * Answers for a text: the English words that stay between the translated ones, such as "to the cost" when only "Added {a}" is
+ * translated; null when nothing stays. Arabic shows it, as it shares no letters with English, and all languages have the same texts.
+ */
+export function halfTranslated(words = dictionaryOf('ar')) {
+  const dict = lookup.buildDict('ar', words)
+  const onPurpose = Object.values(words).join('\n') // names and commands that the translations keep in English
+  return text => {
+    lookup.setLanguage('ar')
+    const shown = lookup.translateText(dict, text.replace(/\{[a-z]+\}/g, '7'))
+    if (!/\p{Script=Arabic}/u.test(shown)) return null // nothing translated: translator() reports it
+    const runs =
+      shown
+        .replace(/\{\{.*?\}\}|\S+@\S+|MyLogistics|ByKONSOL/g, ' 7 ')
+        .match(/(?<!\w)[A-Za-z][A-Za-z'’-]*(?:,? [A-Za-z][A-Za-z'’-]*)+/g) ?? []
+    return runs.find(run => !onPurpose.toLowerCase().includes(run.toLowerCase())) ?? null
+  }
+}
