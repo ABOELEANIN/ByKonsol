@@ -6,12 +6,14 @@ import {
   hasMissing,
   inKpi,
   kpiCountsOf,
+  listed,
   passes,
   perOrganization,
   placesOf,
   pointsOf,
   shipsOf,
   statusCountsOf,
+  withDelivered,
   type MapFilter,
 } from '@/features/my-map/lib/mapFilter'
 import { findsOf, findText, orderWords } from '@/features/my-map/lib/orderSearch'
@@ -222,5 +224,22 @@ describe('what is drawn on My MAP', () => {
     const tanker = { ...carrier('v'), vessel_type: 'TANKER' }
     expect(closeUpSpec('v', aboard, tanker, null)).toMatchObject({ vtype: 'TANKER' })
     expect(new Set(Object.values(cargoColors(list))).size).toBe(4)
+  })
+})
+
+describe('delivered shipments', () => {
+  const [open, done] = [ship('1'), ship('2', { status: 'DELIVERED' })]
+  it('are not in the list beside the map, unless somebody searches or asks for them', () => {
+    expect(ids(listed([open, done], false))).toEqual(['1'])
+    expect(ids(listed([open, done], true))).toEqual(['1', '2'])
+  })
+  it('of long ago join the map when the search finds them, each once and only of the chosen Portal Customer', () => {
+    const map = { shipments: [open], carriers: [] } as unknown as MapData
+    const other = ship('3', { organization_id: 'd' })
+    expect(ids(withDelivered(map, [open, done, other], '')?.shipments || [])).toEqual(['1', '2', '3'])
+    expect(ids(withDelivered(map, [done, other], 'c')?.shipments || [])).toEqual(['1', '2'])
+    expect(withDelivered(map, [open], '')).toBe(map)
+    expect(withDelivered(map, [], '')).toBe(map)
+    expect(withDelivered(null, [done], '')).toBeNull()
   })
 })

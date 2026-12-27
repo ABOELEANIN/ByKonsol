@@ -8,7 +8,7 @@ import type { MyMap } from '../useMyMap'
 
 /** The list of shipments beside the map; on a phone it covers the map */
 export function ShipListPanel({ m }: { m: MyMap }) {
-  const { narrow, data, ships } = m
+  const { narrow, data, listShips: ships } = m
   return (
     <div
       style={
@@ -38,7 +38,7 @@ export function ShipListPanel({ m }: { m: MyMap }) {
         {!data && <div style={{ padding: 16, fontSize: 13, color: 'var(--byk-sub)' }}>Loading…</div>}
         {data && !ships.length && (
           <div style={{ padding: 16, fontSize: 13, color: 'var(--byk-sub)' }}>
-            {m.ordersPending ? 'Searching…' : 'No shipments match.'}
+            {m.searchPending ? 'Searching…' : 'No shipments match.'}
           </div>
         )}
         {ships.map(s => (
@@ -50,7 +50,7 @@ export function ShipListPanel({ m }: { m: MyMap }) {
 }
 
 function ListHead({ m }: { m: MyMap }) {
-  const { narrow, ships, total, resetView, setListOpen } = m
+  const { narrow, listShips: ships, total, resetView, setListOpen } = m
   return (
     <div
       style={{
@@ -208,7 +208,7 @@ function FoundOrders({ s, m }: { s: Ship; m: MyMap }) {
 
 /** Opens the list again */
 export function ShowList({ m }: { m: MyMap }) {
-  const { narrow, full, view, ships, setListOpen } = m
+  const { narrow, full, view, listShips: ships, setListOpen } = m
   return (
     <button
       type="button"

@@ -234,7 +234,7 @@ describe('the map', () => {
     }
     const codes = { origin_code: 'CNSHA', dest_code: 'EGALY', company: 'Nile' }
     const m = {
-      ...{ narrow: true, data: null, ships: [], total: 0, sel: null, selShips: [], admin: true, nowMs: 0 },
+      ...{ narrow: true, data: null, listShips: [], total: 0, sel: null, selShips: [], admin: true, nowMs: 0 },
       ...{ resetView: vi.fn(), setListOpen: vi.fn(), focusShip: vi.fn() },
     }
     const p = await draw(ShipListPanel, { m })
@@ -245,7 +245,7 @@ describe('the map', () => {
       { ...ship, ...codes },
       { ...ship, ...codes, id: 's2', acid: null, ucr: '456', carrier_name: 'NILE STAR', company: null },
     ]
-    await p.show({ m: { ...m, data: {}, ships, total: 5, sel: { type: 'ship', id: 's1' } } })
+    await p.show({ m: { ...m, data: {}, listShips: ships, total: 5, sel: { type: 'ship', id: 's1' } } })
     expect(p.text()).toContain('ACID 123')
     expect(p.text()).toContain('UCR 456')
     expect(p.text()).toContain('— · CNSHA → EGALY · Nile')
@@ -260,7 +260,9 @@ describe('the map', () => {
     expect(m.resetView).toHaveBeenCalledOnce()
 
     m.setListOpen.mockClear()
-    await p.show({ m: { ...m, narrow: false, data: {}, ships, selShips: [ships[1]], sel: { type: 'place' } } })
+    await p.show({
+      m: { ...m, narrow: false, data: {}, listShips: ships, selShips: [ships[1]], sel: { type: 'place' } },
+    })
     expect(rows().map(r => !!r.style.background)).toEqual([false, true])
     await click(rows()[0])
     expect(m.setListOpen).not.toHaveBeenCalled()
@@ -268,7 +270,7 @@ describe('the map', () => {
     expect(m.setListOpen).toHaveBeenCalledWith(false)
   })
   it('the closed list is opened again', async () => {
-    const m = { narrow: true, full: true, view: '3D', ships: [1, 2], setListOpen: vi.fn() }
+    const m = { narrow: true, full: true, view: '3D', listShips: [1, 2], setListOpen: vi.fn() }
     const p = await draw(ShowList, { m })
     await p.press('SHIPMENTS 2')
     expect(m.setListOpen).toHaveBeenCalledWith(true)

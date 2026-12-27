@@ -9796,7 +9796,10 @@ test.describe('My MAP close-ups', () => {
       const files: string[] = []
       page.on('request', r => files.push(r.url().split('/').at(-1)!))
       const { seen, button, row, back } = await closeUps(page)
-      for (const [i, [name]] of [...seen.entries()].slice(from, to)) {
+      for (const [i, [name, of]] of [...seen.entries()].slice(from, to)) {
+        // a delivered shipment is not in the list, the search finds it
+        if ('status' in of && of.status === 'DELIVERED')
+          await page.getByRole('searchbox', { name: 'Search' }).last().fill(`CLOSE-${i}`)
         await row(`CLOSE-${i}`).first().click()
         await button('Close-up view').click()
         await expect(page.getByText('CLOSE-UP', { exact: true }).first()).toBeVisible()
@@ -10044,7 +10047,8 @@ test('My MAP: search, filters, counts and organizations show the right shipments
     page.locator('.byk-mm-row').evaluateAll(l => l.map(x => x.textContent?.match(/FIND-\d/)?.[0]).sort())
   const see = (...n: number[]) => expect.poll(shown).toEqual(n.map(x => `FIND-${x}`))
   const button = (name: string | RegExp) => page.getByRole('button', { name, exact: typeof name === 'string' })
-  await see(1, 2, 3, 4)
+  // the list leaves out what is delivered
+  await see(1, 2, 3)
 
   // direction and way of transport
   await button('Export').click()
@@ -10060,7 +10064,7 @@ test('My MAP: search, filters, counts and organizations show the right shipments
     'Express',
   ])
   await button('Road').click()
-  await see(4)
+  await see()
   await button('Express').click()
   await see(2)
   await button('Clear all').click()
@@ -10072,11 +10076,17 @@ test('My MAP: search, filters, counts and organizations show the right shipments
   await count(2, 'In transit').click()
   await see(1, 2)
   await count(2, 'In transit').click()
-  await see(1, 2, 3, 4)
+  await see(1, 2, 3)
+  await count(1, 'Delivered this week').click()
+  await see(4)
+  await count(1, 'Delivered this week').click()
+  await see(1, 2, 3)
 
   // search and the folded filters
   await page.getByRole('searchbox', { name: 'Search' }).last().fill('goods 3')
   await see(3)
+  await page.getByRole('searchbox', { name: 'Search' }).last().fill('find-4') // delivered
+  await see(4)
   await page.getByRole('searchbox', { name: 'Search' }).last().fill('')
   await button('Filters').click()
   await page.getByLabel('External organization').selectOption('Rose Export')
@@ -10088,7 +10098,7 @@ test('My MAP: search, filters, counts and organizations show the right shipments
 
   // one organization
   await page.getByTitle('Show only this organization').filter({ hasText: 'Delta Steel' }).click()
-  await see(3, 4)
+  await see(3)
 
   // on a phone the list, the legend and the settings are opened with buttons
   await page.setViewportSize({ width: 390, height: 800 })
