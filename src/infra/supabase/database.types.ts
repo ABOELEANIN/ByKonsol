@@ -3813,6 +3813,26 @@ export type Database = {
         }
         Returns: undefined
       }
+      fn_comparison_mailed: {
+        Args: {
+          p_comparison: string | null
+        }
+        Returns: undefined
+      }
+      fn_comparison_mails: {
+        Args: {
+          p_tender: string | null
+        }
+        Returns: {
+          comparison: string | null
+          mail_to: string | null
+          name: string | null
+          language: string | null
+          tender_no: string | null
+          from_name: string | null
+          sender: string | null
+        }[]
+      }
       fn_compliance_ask: {
         Args: {
           p_kind: string | null

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// USUAL ROUTES in the window of a vendor or customer: set beforehand, for each kind of shipment, Incoterm and mode of transport.
+// USUAL ROUTES in the window of a vendor or customer: set beforehand, for each kind of shipment and mode of transport.
 import { act, useState } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import PartnerRoutes from '@/features/partners/components/routes/PartnerRoutes'
@@ -13,13 +13,13 @@ vi.mock('@/infra/supabase/client', () => ({ createClient: () => backend.is }))
 
 const site = (id: string, name: string) => ({ id, name, kind: 'WHS', place: 'Izmir, TR' })
 const sea = {
-  ...{ id: 'r1', module: 'FIN', incoterm: 'FOB', mot: 'FCL', origin: 'p1', pol: 'TRIZM', pot: 'GRPIR', pod: 'EGALY' },
+  ...{ id: 'r1', module: 'FIN', mot: 'FCL', origin: 'p1', pol: 'TRIZM', pot: 'GRPIR', pod: 'EGALY' },
   ...{ pof: 'EGCAI', destination: 'o1' },
 }
 const ROUTES: UsualRoutes = {
   ...{ may: true, kinds: ['FIN', 'LIN', 'FOU'] },
   ...{ own: [site('o1', 'Factory')], party: [site('p1', 'Mill')] },
-  routes: [sea, { ...sea, id: 'r2', incoterm: null, mot: 'AFR', pof: null, origin: null }],
+  routes: [sea, { ...sea, id: 'r2', mot: 'AFR', pof: null, origin: null }],
 }
 let server: ReturnType<typeof fakeDb>
 let page: Awaited<ReturnType<typeof partOf<object>>>
@@ -62,10 +62,9 @@ afterEach(() => page.leave())
 
 it('shows a route for each mode of transport, and only the Logistics team changes them', async () => {
   await open()
-  expect(page.text()).toMatch(
-    /Usual routes · 2.*FOB · Full container load \(FCL\)Mill → TRIZM → GRPIR → EGALY → Factory/,
-  )
-  expect(page.text()).toContain('Any Incoterm · Air')
+  expect(page.text()).toMatch(/Usual routes · 2.*Full container load \(FCL\)Mill → TRIZM → GRPIR → EGALY → Factory/)
+  expect(page.text()).toContain('Air')
+  expect(page.text()).not.toContain('Incoterm')
   await page.leave()
   await open({ may: false })
   expect(page.button('Edit')).toBeFalsy()
@@ -76,9 +75,7 @@ it('adds a route: the facilities and the ports follow the kind of shipment', asy
   await open()
   await page.press('+ Add route')
   expect((page.button('Save') as HTMLButtonElement).disabled).toBe(true)
-  await fill('INCOTERM', 'FOB')
   await fill('MODE OF TRANSPORT', 'LCL')
-  expect(page.at.querySelector('[role=status]')?.textContent).toContain('use FCA')
   await fill('ORIGIN FACILITY', 'p1')
   const filing = 'input[placeholder^="Search by name"]'
   await act(async () => page.at.querySelector<HTMLInputElement>(filing)?.focus())
@@ -96,7 +93,7 @@ it('adds a route: the facilities and the ports follow the kind of shipment', asy
   await fill('DESTINATION FACILITY', 'p1')
   await fill('MODE OF TRANSPORT', 'AFR')
   await page.press('Save')
-  expect(sent()).toMatchObject({ module: 'FOU', incoterm: 'FOB', mot: 'AFR', origin: 'o1', destination: 'p1' })
+  expect(sent()).toMatchObject({ module: 'FOU', mot: 'AFR', origin: 'o1', destination: 'p1' })
   expect(page.button('Save')).toBeFalsy()
 })
 

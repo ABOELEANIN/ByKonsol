@@ -28,6 +28,7 @@ select t.refused('services of a shipment', 'and chooses nothing', t.choose_servi
 -- ---------- what is offered ----------
 select t.as_person('manager');
 do $$ begin perform t.do(t.to_plan('P-HOME', 'JMB', 'P-DELTA', 'P-OWN')); end $$;
+select t.ok('services of a shipment', 'the Incoterm stands here, with who arranges what', t.shipment_services('P-FIN') -> 'incoterm' @> '{"code": "FCA", "pre": "S", "main": "B"}', (t.shipment_services('P-FIN') -> 'incoterm')::text);
 select t.ok('services of a shipment', 'the Incoterm says that the organization arranges one', t.service_of('P-FIN', 'S:DTRK') @> '{"who": "OWN", "move": "PDL", "item": null}', t.shipment_services('P-FIN')::text);
 select t.ok('services of a shipment', 'and the vendor another one', t.service_of('P-FIN', 'S:iPKG') @> '{"who": "OTHER", "move": "POR"}');
 select t.ok('services of a shipment', 'and that a third one is agreed in the contract', t.service_of('P-FIN', 'S:ILAC') @> '{"who": null, "move": "ALL"}');

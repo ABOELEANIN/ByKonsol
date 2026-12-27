@@ -9,9 +9,9 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 - THE TRIGGER, step 1 of every process: Purchasing creates the FIN and LIN shipping requests and Sales the FOU and LOU ones, each with its own number. The vendor or customer is chosen first,
   then whole orders or single goods of one or more approved orders, each in full or in part. A request has one vendor or customer.
-- THE PLAN, step 2 of every process: on the page of a shipment the Logistics team sees by the Incoterm who arranges what, and chooses the mode of transport,
+- THE PLAN, step 2 of every process: on the page of a shipment the Logistics team chooses the mode of transport,
   the origin and destination facility, and for FIN and FOU the ports of loading, transit, discharge and filing. The usual routes of a vendor or customer, one
-  for each Incoterm and mode of transport, are set in its own window (USUAL ROUTES) or while planning, and fill the next plan. THE TRIGGER no longer asks for the mode of transport and the ports.
+  for each mode of transport, are set in its own window (USUAL ROUTES) or while planning, and fill the next plan. THE TRIGGER no longer asks for the mode of transport and the ports.
 - THE SERVICE, the second part of THE PLAN: the Logistics team chooses the services of each move from Goods & Services. The Incoterm cost rules in Master Data
   now have one row for each mode of transport; what the organization arranges by the Incoterm is ticked at first.
 - THE TENDER, the third part of THE PLAN: for each service the Logistics team uses the contract or tariff that covers it, or asks for a spot quote, for this
@@ -20,8 +20,10 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - The request for a spot quote: the Logistics team sends a tender to its service providers with 8, 24 or 48 hours to respond, up to three preferred carriers
   or the free choice of the provider among the approved carriers (2PL), and the equipment types the freight is asked for. The providers get it in their portal
   and by e-mail and send one complete quote with their own reference; RATE COMPARISON shows the offers side by side.
-- THE COMPARISON: a form for each tender shows every offer with the better rate and the better transit time, in one currency. The Logistics team selects an
-  offer and sends it to the Logistics Manager or Director; the approval assigns the service provider and the carrier, and every provider is told in its portal.
+- THE COMPARISON: a form for each tender shows every offer with the better rate and the better transit time, in EGP. The Logistics team selects an
+  offer and sends it to the Logistics Manager or Director, who get a notice and an e-mail; the approval assigns the service provider and the carrier, and every provider is told in its portal.
+- THE TENDER is one card with the rates, the tender numbers, the requests and the comparison. The Incoterm stands at THE SERVICE. Prices of contracts are
+  shown to the Logistics Manager and the Logistics Director only.
 - Shared inbox: an e-mail that is moved, read or archived while the list still loads no longer comes back into the list.
 - Domestic Express (DEX) is a mode of transport of LIN and LOU shipments, in THE PLAN, the usual routes and on My MAP.
 - LANDED COST: the consignments show and are filtered by mode of transport (All, Sea, Air, Road, Rail, Express) and port of discharge.

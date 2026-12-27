@@ -8,6 +8,24 @@ import { font } from './look'
 
 type Answer = { data: unknown; error: { message: string; code?: string } | null }
 
+const name: React.CSSProperties = {
+  ...{ fontFamily: font, fontWeight: 700, fontSize: 13, color: 'var(--byk-text)', letterSpacing: '0.03em' },
+}
+
+/** The frame of a card of the plan, closed at first */
+export function PlanFrame({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <CollapseCard
+      id={id}
+      style={{ borderInlineStart: '3px solid #0EA5E9', padding: '20px 24px', marginBottom: 20 }}
+      headerStyle={{ marginBottom: 14 }}
+      header={<div style={name}>{title}</div>}
+    >
+      {children}
+    </CollapseCard>
+  )
+}
+
 /** A card of a shipment that shows what is saved, and boxes to change it. Saving gives back what is saved now. */
 export function EditCard<T, F extends Record<string, string>>({
   id,
@@ -20,6 +38,7 @@ export function EditCard<T, F extends Record<string, string>>({
   save,
   open = () => 'EDIT',
   may = true,
+  part = false,
 }: {
   id: string
   title: string
@@ -32,6 +51,8 @@ export function EditCard<T, F extends Record<string, string>>({
   /** The button that opens the boxes; none of it for somebody who may only read */
   open?: (saved: T) => string
   may?: boolean
+  /** A part of another card: its own name and button, without a frame */
+  part?: boolean
 }) {
   const router = useRouter()
   const [saved, setSaved] = useState(first)
@@ -54,19 +75,8 @@ export function EditCard<T, F extends Record<string, string>>({
     router.refresh()
   }
 
-  return (
-    <CollapseCard
-      id={id}
-      style={{ borderInlineStart: '3px solid #0EA5E9', padding: '20px 24px', marginBottom: 20 }}
-      headerStyle={{ marginBottom: 14 }}
-      header={
-        <div
-          style={{ fontFamily: font, fontWeight: 700, fontSize: 13, color: 'var(--byk-text)', letterSpacing: '0.03em' }}
-        >
-          {title}
-        </div>
-      }
-    >
+  const inside = (
+    <>
       {form ? boxes(form, (k, v) => setForm(f => f && { ...f, [k]: v })) : view(saved)}
       <div style={{ fontFamily: font, fontSize: 12, color: 'var(--byk-dim)', margin: '14px 0 12px' }}>{note}</div>
       {error && (
@@ -92,6 +102,18 @@ export function EditCard<T, F extends Record<string, string>>({
           )
         )}
       </div>
-    </CollapseCard>
+    </>
+  )
+  if (!part)
+    return (
+      <PlanFrame id={id} title={title}>
+        {inside}
+      </PlanFrame>
+    )
+  return (
+    <section id={id} aria-label={title} style={{ borderTop: '1px solid var(--byk-border)', padding: '16px 0' }}>
+      <h3 style={{ ...name, fontSize: 12, margin: '0 0 12px' }}>{title}</h3>
+      {inside}
+    </section>
   )
 }

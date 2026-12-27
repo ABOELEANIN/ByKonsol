@@ -11774,8 +11774,6 @@
   "Save as the usual route of this customer": "この顧客の通常の経路として保存",
   "This shipment has no Incoterm: agree with the other side who arranges the transport.": "この出荷にはインコタームズがありません。輸送を手配する側を相手と取り決めてください。",
   "PLANNED BY": "計画した人",
-  "Step 2, done by the Logistics team: check the Incoterm and plan the route.": "ステップ2、物流チームの担当: インコタームズを確認し、経路を計画します。",
-  "CHANGE THE PLAN": "プランを変更",
   "PLAN THE ROUTE": "経路を計画",
   "TO THE MAIN CARRIER": "主運送人まで",
   "MAIN TRANSPORT": "主要輸送",
@@ -11798,7 +11796,6 @@
   "Usual routes": "通常の経路",
   "Shipment plans": "出荷プラン",
   "Add route": "経路を追加",
-  "Any Incoterm": "すべてのインコタームズ",
   "KIND OF SHIPMENT": "出荷の種類",
   "THE PLAN of a new shipment starts from these routes.": "新しい出荷のプランはこれらの経路から始まります。",
   "Delete this route?": "この経路を削除しますか?",
@@ -11806,7 +11803,6 @@
   "Choose the kind of shipment": "出荷の種類を選択してください",
   "Choose the Incoterm from the list": "一覧からインコタームズを選択してください",
   "Choose a port from the list": "一覧から港を選択してください",
-  "There is already a usual route with this Incoterm and this mode of transport": "このインコタームズと輸送手段の通常の経路はすでにあります",
   "PORT OF TRANSIT (POT)": "経由港 (POT)",
   "The port of transit is another port than those of loading and discharge": "経由港は積出港および荷揚港とは別の港にしてください",
   "Plan the route first: the services follow the mode of transport": "先に経路を計画してください。サービスは輸送手段によって決まります",
@@ -12003,5 +11999,12 @@
   "A quote of a tender is selected in THE COMPARISON and approved by the Logistics Manager or Director": "入札の見積りは「比較」で選び、物流マネージャーまたは物流ディレクターが承認します",
   "Only the Logistics Manager or Director can cancel a tender with an approved quote": "承認済みの見積りがある入札を取り消せるのは、物流マネージャーまたは物流ディレクターだけです",
   "{a} CBM": "{a} CBM",
-  "{a} KGM": "{a} KGM"
+  "{a} KGM": "{a} KGM",
+  "THE MOVEMENT": "輸送",
+  "Step 2, done by the Logistics team: plan how the goods move.": "ステップ2、物流チームの担当: 貨物の動きを計画します。",
+  "CHANGE THE ROUTE": "経路を変更",
+  "CONTRACT, TARIFF OR SPOT QUOTE": "契約、料金表またはスポット見積り",
+  "Prices compared in": "価格の比較通貨",
+  "No e-mail was sent. The comparison stands on the page APPROVALS.": "メールは送信されていません。比較は「承認」ページにあります。",
+  "There is already a usual route with this mode of transport": "この輸送手段の通常の経路はすでにあります"
 }

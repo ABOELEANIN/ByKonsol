@@ -28,6 +28,11 @@ function One({ sent: x }: { sent: Sent }) {
       <div style={{ ...dim, marginTop: 4 }}>
         <span>Sent by</span> <span translate="no">{x.by ?? '—'}</span> <Moment at={x.sent} />
       </div>
+      {x.status === 'SENT' && (
+        <div style={dim}>
+          {x.mailed ? 'E-mail sent' : 'No e-mail was sent. The comparison stands on the page APPROVALS.'}
+        </div>
+      )}
       {x.note && (
         <div style={dim}>
           <span>Why this offer</span>: <span translate="no">{x.note}</span>

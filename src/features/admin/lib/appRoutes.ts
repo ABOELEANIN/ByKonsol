@@ -60,6 +60,7 @@ export const APP_ROUTES = [
   '/api/route/truck',
   '/api/search',
   '/api/icons',
+  '/api/shipments/comparison',
   '/api/shipments/tender',
   '/api/site-icon',
   '/api/speed',

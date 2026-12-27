@@ -11774,8 +11774,6 @@
   "Save as the usual route of this customer": "保存为该客户的常用路线",
   "This shipment has no Incoterm: agree with the other side who arranges the transport.": "此货运没有国际贸易术语:请与对方商定由谁安排运输。",
   "PLANNED BY": "计划人",
-  "Step 2, done by the Logistics team: check the Incoterm and plan the route.": "第 2 步,由物流团队完成:核对国际贸易术语并计划路线。",
-  "CHANGE THE PLAN": "更改计划",
   "PLAN THE ROUTE": "计划路线",
   "TO THE MAIN CARRIER": "至主承运人",
   "MAIN TRANSPORT": "主运输",
@@ -11798,7 +11796,6 @@
   "Usual routes": "常用路线",
   "Shipment plans": "货运计划",
   "Add route": "添加路线",
-  "Any Incoterm": "任何国际贸易术语",
   "KIND OF SHIPMENT": "货运类型",
   "THE PLAN of a new shipment starts from these routes.": "新货运的计划从这些路线开始。",
   "Delete this route?": "删除此路线?",
@@ -11806,7 +11803,6 @@
   "Choose the kind of shipment": "请选择货运类型",
   "Choose the Incoterm from the list": "请从列表中选择国际贸易术语",
   "Choose a port from the list": "请从列表中选择港口",
-  "There is already a usual route with this Incoterm and this mode of transport": "已存在使用此国际贸易术语和此运输方式的常用路线",
   "PORT OF TRANSIT (POT)": "中转港 (POT)",
   "The port of transit is another port than those of loading and discharge": "中转港必须不同于装货港和卸货港",
   "Plan the route first: the services follow the mode of transport": "请先计划路线:服务取决于运输方式",
@@ -12003,5 +11999,12 @@
   "A quote of a tender is selected in THE COMPARISON and approved by the Logistics Manager or Director": "招标报价在“比较”中选择，并由物流经理或物流总监批准",
   "Only the Logistics Manager or Director can cancel a tender with an approved quote": "只有物流经理或物流总监可以取消已有获批报价的招标",
   "{a} CBM": "{a} CBM",
-  "{a} KGM": "{a} KGM"
+  "{a} KGM": "{a} KGM",
+  "THE MOVEMENT": "运输路线",
+  "Step 2, done by the Logistics team: plan how the goods move.": "第 2 步，由物流团队完成：计划货物的运输方式和路线。",
+  "CHANGE THE ROUTE": "更改路线",
+  "CONTRACT, TARIFF OR SPOT QUOTE": "合同、费率表或即期报价",
+  "Prices compared in": "比较价格所用货币",
+  "No e-mail was sent. The comparison stands on the page APPROVALS.": "未发送电子邮件。该比较在“批准”页面上。",
+  "There is already a usual route with this mode of transport": "已存在使用此运输方式的常用路线"
 }

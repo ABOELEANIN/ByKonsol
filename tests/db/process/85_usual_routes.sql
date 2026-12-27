@@ -30,7 +30,6 @@ select t.ok('usual routes', 'the places of filing are offered', public.fn_party_
 select t.refused('usual routes', 'without a kind of shipment', t.usual_route(null, 'FCL'), 'Choose the kind of shipment');
 select t.refused('usual routes', 'without a mode of transport', t.usual_route('FIN', ''), 'Choose the mode of transport');
 select t.refused('usual routes', 'a truck of the mainland abroad', t.usual_route('FIN', 'JMB'), 'does not fit');
-select t.refused('usual routes', 'an Incoterm that does not exist', t.usual_route('FIN', 'FCL', '{"incoterm": "ZZZ"}'), 'Choose the Incoterm from the list');
 select t.refused('usual routes', 'a facility of the other side', t.usual_route('FIN', 'FCL', jsonb_build_object('origin', t.id('P-OWN'))), 'Choose a facility from the list');
 select t.refused('usual routes', 'one port twice', t.usual_route('FIN', 'FCL', '{"pol": "EGALY", "pod": "EGALY"}'), 'are the same');
 select t.refused('usual routes', 'a transit through the port of loading', t.usual_route('FIN', 'FCL', '{"pol": "EGALY", "pot": "EGALY"}'), 'The port of transit is another port');
@@ -40,16 +39,16 @@ select t.refused('usual routes', 'ports at home', t.usual_route('LIN', 'JMB', '{
 
 -- ---------- added, used, changed, deleted ----------
 do $$ begin
-  perform t.do(t.usual_route('FIN', 'FCL', (select p from way) || jsonb_build_object('incoterm', 'FCA', 'origin', t.id('P-DELTA'), 'destination', t.id('P-OWN'))));
+  perform t.do(t.usual_route('FIN', 'FCL', (select p from way) || jsonb_build_object('origin', t.id('P-DELTA'), 'destination', t.id('P-OWN'))));
   perform t.do(t.usual_route('LOU', 'JMB', jsonb_build_object('origin', t.id('P-OWN'))));
 end $$;
 select t.ok('usual routes', 'a route may be set with only a part of its boxes', jsonb_array_length(t.usual() -> 'routes') = 2 and t.usual() #>> '{routes,1,destination}' is null, (t.usual() -> 'routes')::text);
-select t.ok('usual routes', 'THE PLAN of a shipment that has none yet starts from it', t.plan('P-FIN2') #> '{routes,0}' @> (select p || '{"mot": "FCL", "incoterm": "FCA"}' from way) and t.plan('P-FIN2') #>> '{routes,0,origin}' = t.id('P-DELTA')::text, t.plan('P-FIN2')::text);
-do $$ begin perform t.do(t.usual_route('FIN', 'AFR', '{"incoterm": "FCA", "pol": "EGCAI"}')); end $$;
-select t.ok('usual routes', 'each mode of transport has its own route', (select count(distinct r ->> 'mot') from jsonb_array_elements(t.plan('P-FIN2') -> 'routes') r where r ->> 'incoterm' = 'FCA') = 2, (t.plan('P-FIN2') -> 'routes')::text);
+select t.ok('usual routes', 'THE MOVEMENT of a shipment that is not planned yet starts from it', t.plan('P-FIN2') #> '{routes,0}' @> (select p || '{"mot": "FCL"}' from way) and t.plan('P-FIN2') #>> '{routes,0,origin}' = t.id('P-DELTA')::text, t.plan('P-FIN2')::text);
+do $$ begin perform t.do(t.usual_route('FIN', 'AFR', '{"pol": "EGCAI"}')); end $$;
+select t.ok('usual routes', 'each mode of transport has its own route', (select count(distinct r ->> 'mot') from jsonb_array_elements(t.plan('P-FIN2') -> 'routes') r) = 2, (t.plan('P-FIN2') -> 'routes')::text);
 do $$ begin perform t.do(format('select public.fn_party_route_delete(%L, %L)', t.id('R-REL'), (select r ->> 'id' from jsonb_array_elements(t.usual() -> 'routes') r where r ->> 'mot' = 'AFR'))); end $$;
-select t.refused('usual routes', 'the same Incoterm and mode twice', t.usual_route('FIN', 'FCL', '{"incoterm": "FCA"}'), 'There is already a usual route');
-do $$ begin perform t.do(t.usual_route('FIN', 'LCL', jsonb_build_object('id', t.usual() #>> '{routes,0,id}', 'incoterm', 'FCA', 'pol', 'EGSOK'))); end $$;
+select t.refused('usual routes', 'the same mode twice', t.usual_route('FIN', 'FCL'), 'There is already a usual route');
+do $$ begin perform t.do(t.usual_route('FIN', 'LCL', jsonb_build_object('id', t.usual() #>> '{routes,0,id}', 'pol', 'EGSOK'))); end $$;
 select t.ok('usual routes', 'a route is changed in place', jsonb_array_length(t.usual() -> 'routes') = 2 and t.usual() #> '{routes,0}' @> '{"mot": "LCL", "pol": "EGSOK", "pod": null}', (t.usual() -> 'routes')::text);
 select t.refused('usual routes', 'a route of nobody', t.usual_route('FIN', 'FCL', '{"id": "00000000-0000-0000-0000-000000000001"}'), 'Not found');
 do $$ begin perform t.do(format('select public.fn_party_route_delete(%L, %L)', t.id('R-REL'), t.usual() #>> '{routes,0,id}')); end $$;

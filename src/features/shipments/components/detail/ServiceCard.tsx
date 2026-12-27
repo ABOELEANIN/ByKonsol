@@ -14,6 +14,7 @@ import {
 } from '../../lib/services'
 import { EditCard } from './EditCard'
 import { font } from './look'
+import { Terms } from './Terms'
 
 const nameOf = (s: Service) => itemDisplayName({ description: s.name, names: s.names })
 
@@ -85,22 +86,30 @@ export default function ServiceCard({ shipmentId, services }: { shipmentId: stri
       may={services.may && services.planned}
       open={s => (s.at ? 'CHANGE THE SERVICES' : 'CHOOSE THE SERVICES')}
       formOf={serviceForm}
-      view={s => <Chosen s={s} />}
+      view={s => (
+        <>
+          <Terms of={s} />
+          <Chosen s={s} />
+        </>
+      )}
       boxes={(form, set) => (
-        <Moves
-          services={offered(services)}
-          row={x => (
-            <label key={x.key} style={{ ...line, cursor: 'pointer' }}>
-              <input
-                type="checkbox"
-                checked={!!form[x.key]}
-                onChange={e => set(x.key, e.target.checked ? 'Y' : '')}
-                style={{ marginTop: 3 }}
-              />
-              <Name service={x} inbound={services.inbound} />
-            </label>
-          )}
-        />
+        <>
+          <Terms of={services} />
+          <Moves
+            services={offered(services)}
+            row={x => (
+              <label key={x.key} style={{ ...line, cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={!!form[x.key]}
+                  onChange={e => set(x.key, e.target.checked ? 'Y' : '')}
+                  style={{ marginTop: 3 }}
+                />
+                <Name service={x} inbound={services.inbound} />
+              </label>
+            )}
+          />
+        </>
       )}
       save={f => saveServices(createClient(), { p_shipment: shipmentId, p_keys: servicesSaved(f) })}
     />

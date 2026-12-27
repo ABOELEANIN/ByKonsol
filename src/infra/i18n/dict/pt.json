@@ -11774,8 +11774,6 @@
   "Save as the usual route of this customer": "Salvar como rota habitual deste cliente",
   "This shipment has no Incoterm: agree with the other side who arranges the transport.": "Esta remessa não tem Incoterm: combine com a outra parte quem organiza o transporte.",
   "PLANNED BY": "PLANEJADO POR",
-  "Step 2, done by the Logistics team: check the Incoterm and plan the route.": "Etapa 2, feita pela equipe de logística: verificar o Incoterm e planejar a rota.",
-  "CHANGE THE PLAN": "ALTERAR O PLANO",
   "PLAN THE ROUTE": "PLANEJAR A ROTA",
   "TO THE MAIN CARRIER": "ATÉ O TRANSPORTADOR PRINCIPAL",
   "MAIN TRANSPORT": "TRANSPORTE PRINCIPAL",
@@ -11798,7 +11796,6 @@
   "Usual routes": "Rotas habituais",
   "Shipment plans": "Planos de remessa",
   "Add route": "Adicionar rota",
-  "Any Incoterm": "Qualquer Incoterm",
   "KIND OF SHIPMENT": "TIPO DE REMESSA",
   "THE PLAN of a new shipment starts from these routes.": "O PLANO de uma nova remessa parte destas rotas.",
   "Delete this route?": "Excluir esta rota?",
@@ -11806,7 +11803,6 @@
   "Choose the kind of shipment": "Escolha o tipo de remessa",
   "Choose the Incoterm from the list": "Escolha o Incoterm da lista",
   "Choose a port from the list": "Escolha um porto da lista",
-  "There is already a usual route with this Incoterm and this mode of transport": "Já existe uma rota habitual com este Incoterm e este modo de transporte",
   "PORT OF TRANSIT (POT)": "PORTO DE TRÂNSITO (POT)",
   "The port of transit is another port than those of loading and discharge": "O porto de trânsito deve ser diferente dos portos de carga e descarga",
   "Plan the route first: the services follow the mode of transport": "Planeje primeiro a rota: os serviços dependem do modo de transporte",
@@ -12003,5 +11999,12 @@
   "A quote of a tender is selected in THE COMPARISON and approved by the Logistics Manager or Director": "A cotação de uma licitação é selecionada em A COMPARAÇÃO e aprovada pelo gerente ou diretor de logística",
   "Only the Logistics Manager or Director can cancel a tender with an approved quote": "Somente o gerente ou o diretor de logística pode cancelar uma licitação com cotação aprovada",
   "{a} CBM": "{a} CBM",
-  "{a} KGM": "{a} KGM"
+  "{a} KGM": "{a} KGM",
+  "THE MOVEMENT": "A MOVIMENTAÇÃO",
+  "Step 2, done by the Logistics team: plan how the goods move.": "Etapa 2, feita pela equipe de logística: planejar como a mercadoria se move.",
+  "CHANGE THE ROUTE": "ALTERAR A ROTA",
+  "CONTRACT, TARIFF OR SPOT QUOTE": "CONTRATO, TARIFA OU COTAÇÃO SPOT",
+  "Prices compared in": "Preços comparados em",
+  "No e-mail was sent. The comparison stands on the page APPROVALS.": "Nenhum e-mail foi enviado. A comparação está na página APROVAÇÕES.",
+  "There is already a usual route with this mode of transport": "Já existe uma rota habitual com este modo de transporte"
 }

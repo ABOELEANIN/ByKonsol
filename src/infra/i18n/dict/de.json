@@ -11774,8 +11774,6 @@
   "Save as the usual route of this customer": "Als übliche Route dieses Kunden speichern",
   "This shipment has no Incoterm: agree with the other side who arranges the transport.": "Diese Sendung hat keinen Incoterm: Klären Sie mit der anderen Seite, wer den Transport organisiert.",
   "PLANNED BY": "GEPLANT VON",
-  "Step 2, done by the Logistics team: check the Incoterm and plan the route.": "Schritt 2, Aufgabe des Logistikteams: den Incoterm prüfen und die Route planen.",
-  "CHANGE THE PLAN": "PLAN ÄNDERN",
   "PLAN THE ROUTE": "ROUTE PLANEN",
   "TO THE MAIN CARRIER": "BIS ZUM HAUPTFRACHTFÜHRER",
   "MAIN TRANSPORT": "HAUPTTRANSPORT",
@@ -11798,7 +11796,6 @@
   "Usual routes": "Übliche Routen",
   "Shipment plans": "Sendungspläne",
   "Add route": "Route hinzufügen",
-  "Any Incoterm": "Jeder Incoterm",
   "KIND OF SHIPMENT": "ART DER SENDUNG",
   "THE PLAN of a new shipment starts from these routes.": "DER PLAN einer neuen Sendung beginnt mit diesen Routen.",
   "Delete this route?": "Diese Route löschen?",
@@ -11806,7 +11803,6 @@
   "Choose the kind of shipment": "Wählen Sie die Art der Sendung",
   "Choose the Incoterm from the list": "Wählen Sie den Incoterm aus der Liste",
   "Choose a port from the list": "Wählen Sie einen Hafen aus der Liste",
-  "There is already a usual route with this Incoterm and this mode of transport": "Es gibt bereits eine übliche Route mit diesem Incoterm und dieser Transportart",
   "PORT OF TRANSIT (POT)": "TRANSITHAFEN (POT)",
   "The port of transit is another port than those of loading and discharge": "Der Transithafen muss sich vom Lade- und vom Löschhafen unterscheiden",
   "Plan the route first: the services follow the mode of transport": "Planen Sie zuerst die Route: Die Leistungen richten sich nach der Transportart",
@@ -12003,5 +11999,12 @@
   "A quote of a tender is selected in THE COMPARISON and approved by the Logistics Manager or Director": "Ein Angebot einer Ausschreibung wird in DER VERGLEICH gewählt und vom Logistikmanager oder Logistikdirektor genehmigt",
   "Only the Logistics Manager or Director can cancel a tender with an approved quote": "Nur der Logistikmanager oder Logistikdirektor kann eine Ausschreibung mit genehmigtem Angebot stornieren",
   "{a} CBM": "{a} CBM",
-  "{a} KGM": "{a} KGM"
+  "{a} KGM": "{a} KGM",
+  "THE MOVEMENT": "DIE BEWEGUNG",
+  "Step 2, done by the Logistics team: plan how the goods move.": "Schritt 2, Aufgabe des Logistikteams: planen, wie sich die Ware bewegt.",
+  "CHANGE THE ROUTE": "ROUTE ÄNDERN",
+  "CONTRACT, TARIFF OR SPOT QUOTE": "VERTRAG, TARIF ODER SPOTANGEBOT",
+  "Prices compared in": "Preise verglichen in",
+  "No e-mail was sent. The comparison stands on the page APPROVALS.": "Es wurde keine E-Mail gesendet. Der Vergleich steht auf der Seite GENEHMIGUNGEN.",
+  "There is already a usual route with this mode of transport": "Es gibt bereits eine übliche Route mit dieser Transportart"
 }

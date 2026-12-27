@@ -36,6 +36,17 @@ do $$ begin perform t.do(t.rate_services('P-FIN', '{"SRV-DTRK": "SPOT", "SRV-IPK
 select t.ok('tender of a shipment', 'a contract is overridden to spot, for this shipment only', t.rated('P-FIN', 'SRV-DTRK') @> '{"way": "SPOT", "contract": null}' and (select count(*) from ops.contract_price where contract_id = t.id('C-GOOD')) = 1);
 select t.as_person('purchaser');
 select t.ok('tender of a shipment', 'Purchasing reads it without prices and changes nothing', t.tender('P-FIN') @> '{"may": false, "providers": []}' and t.rated('P-FIN', 'SRV-DTRK') #>> '{rates,0,no}' = 'GT-1' and t.rated('P-FIN', 'SRV-DTRK') #>> '{rates,0,prices}' is null, t.rated('P-FIN', 'SRV-DTRK')::text);
+reset role;
+set session_replication_role = replica;
+update public.users set portal_role = 'stakeholder_admin' where id = t.id('purchaser');
+set session_replication_role = origin;
+set role authenticated;
+select t.ok('tender of a shipment', 'an External Admin sees no price of a contract either', public.me_role()::text = 'stakeholder_admin' and t.rated('P-FIN', 'SRV-DTRK') #>> '{rates,0,no}' = 'GT-1' and t.rated('P-FIN', 'SRV-DTRK') #>> '{rates,0,prices}' is null and (select count(*) from ops.contract_price) = 0, t.rated('P-FIN', 'SRV-DTRK')::text);
+reset role;
+set session_replication_role = replica;
+update public.users set portal_role = 'stakeholder_user' where id = t.id('purchaser');
+set session_replication_role = origin;
+set role authenticated;
 select t.refused('tender of a shipment', 'Purchasing chooses no rate', t.rate_services('P-FIN', '{}'), 'Only the Logistics team');
 select t.refused('tender of a shipment', 'Purchasing makes no tender', t.make_tender('P-FIN', '{SRV-DTRK}', '{T-SEA}'), 'Only the Logistics team');
 select t.refused('tender of a shipment', 'nor sets modes of transport', format('select public.fn_provider_modes_save(%L, %L)', t.id('rel T-SEA'), '{LCL}'), 'Only the Logistics team');

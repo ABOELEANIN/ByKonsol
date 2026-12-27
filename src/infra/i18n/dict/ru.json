@@ -11774,8 +11774,6 @@
   "Save as the usual route of this customer": "Сохранить как обычный маршрут этого клиента",
   "This shipment has no Incoterm: agree with the other side who arranges the transport.": "У этой отправки нет Инкотермс: договоритесь с другой стороной, кто организует перевозку.",
   "PLANNED BY": "ЗАПЛАНИРОВАЛ(А)",
-  "Step 2, done by the Logistics team: check the Incoterm and plan the route.": "Шаг 2, выполняет команда логистики: проверить Инкотермс и спланировать маршрут.",
-  "CHANGE THE PLAN": "ИЗМЕНИТЬ ПЛАН",
   "PLAN THE ROUTE": "ЗАПЛАНИРОВАТЬ МАРШРУТ",
   "TO THE MAIN CARRIER": "ДО ОСНОВНОГО ПЕРЕВОЗЧИКА",
   "MAIN TRANSPORT": "ОСНОВНАЯ ПЕРЕВОЗКА",
@@ -11798,7 +11796,6 @@
   "Usual routes": "Обычные маршруты",
   "Shipment plans": "Планы отправок",
   "Add route": "Добавить маршрут",
-  "Any Incoterm": "Любой Инкотермс",
   "KIND OF SHIPMENT": "ВИД ОТПРАВКИ",
   "THE PLAN of a new shipment starts from these routes.": "ПЛАН новой отправки начинается с этих маршрутов.",
   "Delete this route?": "Удалить этот маршрут?",
@@ -11806,7 +11803,6 @@
   "Choose the kind of shipment": "Выберите вид отправки",
   "Choose the Incoterm from the list": "Выберите Инкотермс из списка",
   "Choose a port from the list": "Выберите порт из списка",
-  "There is already a usual route with this Incoterm and this mode of transport": "Обычный маршрут с этим Инкотермс и этим видом транспорта уже есть",
   "PORT OF TRANSIT (POT)": "ПОРТ ТРАНЗИТА (POT)",
   "The port of transit is another port than those of loading and discharge": "Порт транзита должен отличаться от портов погрузки и выгрузки",
   "Plan the route first: the services follow the mode of transport": "Сначала спланируйте маршрут: услуги зависят от вида транспорта",
@@ -12003,5 +11999,12 @@
   "A quote of a tender is selected in THE COMPARISON and approved by the Logistics Manager or Director": "Предложение по тендеру выбирают в СРАВНЕНИИ, а утверждает менеджер или директор по логистике",
   "Only the Logistics Manager or Director can cancel a tender with an approved quote": "Отменить тендер с утверждённым предложением может только менеджер или директор по логистике",
   "{a} CBM": "{a} CBM",
-  "{a} KGM": "{a} KGM"
+  "{a} KGM": "{a} KGM",
+  "THE MOVEMENT": "ПЕРЕМЕЩЕНИЕ",
+  "Step 2, done by the Logistics team: plan how the goods move.": "Шаг 2, выполняет команда логистики: спланировать перемещение товаров.",
+  "CHANGE THE ROUTE": "ИЗМЕНИТЬ МАРШРУТ",
+  "CONTRACT, TARIFF OR SPOT QUOTE": "ДОГОВОР, ТАРИФ ИЛИ СПОТОВОЕ ПРЕДЛОЖЕНИЕ",
+  "Prices compared in": "Цены сравниваются в",
+  "No e-mail was sent. The comparison stands on the page APPROVALS.": "Письмо не отправлено. Сравнение находится на странице РАЗРЕШЕНИЯ.",
+  "There is already a usual route with this mode of transport": "Обычный маршрут с этим видом транспорта уже есть"
 }

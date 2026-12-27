@@ -1,4 +1,4 @@
--- THE PLAN, step 2 of the four processes (docs/adr/0037): the Logistics team plans the route by the Incoterm. FIN and FOU have ports, LIN and LOU have none.
+-- THE PLAN, step 2 of the four processes (docs/adr/0037): the Logistics team plans the route. FIN and FOU have ports, LIN and LOU have none.
 -- The usual route of a vendor or customer fills the next plan.
 set client_min_messages = warning;
 create function t.site(k text, org text) returns void language plpgsql security definer as $$ declare v uuid; begin
@@ -31,7 +31,7 @@ select t.ok('planning a shipment', 'another organization sees no plan', t.plan('
 select t.ok('planning a shipment', 'nor its places of filing', public.fn_shipment_filing_places(t.id('P-FIN'), 'EGCAI') = '[]');
 select t.refused('planning a shipment', 'nor does it plan', t.to_plan('P-FIN', 'FCL', 'P-DELTA', 'P-OWN', (select p from ports)), 'Shipment not found');
 select t.as_person('manager');
-select t.ok('planning a shipment', 'the Incoterm says who arranges what', t.plan('P-FIN') -> 'incoterm' @> '{"code": "FCA", "pre": "S", "main": "B"}' and (t.plan('P-FIN') ->> 'may')::boolean and t.plan('P-FIN') ->> 'planned_at' is null, t.plan('P-FIN')::text);
+select t.ok('planning a shipment', 'THE MOVEMENT does not depend on the Incoterm', not t.plan('P-FIN') ? 'incoterm' and (t.plan('P-FIN') ->> 'may')::boolean and t.plan('P-FIN') ->> 'planned_at' is null, t.plan('P-FIN')::text);
 select t.ok('planning a shipment', 'inbound goods leave the vendor, outbound goods the organization itself',
   t.plan('P-FIN') -> 'origins' @> jsonb_build_array(jsonb_build_object('id', t.id('P-DELTA'))) and t.plan('P-FIN') -> 'destinations' @> jsonb_build_array(jsonb_build_object('id', t.id('P-OWN')))
   and t.plan('P-LOU') -> 'origins' @> jsonb_build_array(jsonb_build_object('id', t.id('P-OWN'))) and t.plan('P-LOU') -> 'destinations' @> jsonb_build_array(jsonb_build_object('id', t.id('P-DELTA'))));
@@ -67,7 +67,7 @@ select t.ok('planning a shipment', 'by air, and at home without ports', t.legs('
 select t.ok('planning a shipment', 'the number of the shipment gets its mode', t.ref_of('P-FIN') = regexp_replace((select r from old_ref), '-(\d+)$', '-FCL-\1') and t.ref_of('P-LOU') ~ '-LOU-T45-\d{4}$', concat_ws(' ', (select r from old_ref), t.ref_of('P-FIN'), t.ref_of('P-LOU')));
 
 -- ---------- the usual route ----------
-select t.ok('planning a shipment', 'a route is saved for the vendor only when asked', t.routes() = 1 and jsonb_array_length(t.plan('P-FIN2') -> 'routes') = 1 and t.plan('P-FIN2') #> '{routes,0}' @> (select p || '{"mot": "FCL", "incoterm": "FCA"}' from ports)
+select t.ok('planning a shipment', 'a route is saved for the vendor only when asked', t.routes() = 1 and jsonb_array_length(t.plan('P-FIN2') -> 'routes') = 1 and t.plan('P-FIN2') #> '{routes,0}' @> (select p || '{"mot": "FCL"}' from ports)
   and t.plan('P-LIN') -> 'routes' = '[]', t.plan('P-FIN2')::text);
 do $$ begin
   perform t.do(t.to_plan('P-FIN2', 'FCL', 'P-DELTA', 'P-OWN', '{"pol": "EGCAI", "pod": "EGSOK", "pof": "EGSOK", "keep": true}'));

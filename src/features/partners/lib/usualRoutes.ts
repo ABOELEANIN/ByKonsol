@@ -1,11 +1,10 @@
-// The usual routes of a vendor or customer (docs/adr/0037): set beforehand, they fill THE PLAN of a new shipment.
+// The usual routes of a vendor or customer (docs/adr/0037): set beforehand, they fill THE MOVEMENT of a new shipment.
 import { modesOf } from '@/shared/lib/loadTypes'
 
 export type RouteSite = { id: string; name: string | null; kind: string | null; place: string | null }
 export type UsualRoute = {
   id: string
   module: string
-  incoterm: string | null
   mot: string
   origin: string | null
   pol: string | null
@@ -37,10 +36,10 @@ export const isInbound = (kind: string) => kind === 'FIN' || kind === 'LIN'
 export const hasPorts = (kind: string) => kind === 'FIN' || kind === 'FOU'
 
 export const newRoute = (kind: string): RouteForm => ({
-  ...{ module: kind, incoterm: '', mot: '', origin: '', pol: '', pot: '', pod: '', pof: '', destination: '' },
+  ...{ module: kind, mot: '', origin: '', pol: '', pot: '', pod: '', pof: '', destination: '' },
 })
 export const formOf = (r: UsualRoute): RouteForm => ({
-  ...{ id: r.id, module: r.module, incoterm: r.incoterm ?? '', mot: r.mot, origin: r.origin ?? '' },
+  ...{ id: r.id, module: r.module, mot: r.mot, origin: r.origin ?? '' },
   ...{ pol: r.pol ?? '', pot: r.pot ?? '', pod: r.pod ?? '', pof: r.pof ?? '', destination: r.destination ?? '' },
 })
 
