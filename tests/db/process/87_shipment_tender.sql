@@ -47,7 +47,7 @@ select t.refused('tender of a shipment', 'and makes no tender', t.make_tender('P
 select t.as_person('manager');
 select t.refused('tender of a shipment', 'a mode of transport that does not exist', format('select public.fn_provider_modes_save(%L, %L)', t.id('rel T-SEA'), '{ZZZ}'), 'Choose the mode');
 do $$ begin perform public.fn_provider_modes_save(t.id('rel T-SEA'), '{LCL,FCL}'), public.fn_provider_modes_save(t.id('rel T-AIR'), '{AFR,LCL}'), public.fn_provider_modes_save(t.id('rel T-AIR'), '{AFR}'); end $$;
-select t.ok('tender of a shipment', 'the modes of a service provider are kept', public.fn_provider_modes(t.id('rel T-SEA')) = '{"may": true, "provider": true, "modes": ["FCL", "LCL"]}' and public.fn_provider_modes(t.id('rel T-AIR')) -> 'modes' = '["AFR"]');
+select t.ok('tender of a shipment', 'the modes of a service provider are kept', public.fn_provider_modes(t.id('rel T-SEA')) - 'carrier' = '{"may": true, "provider": true, "modes": ["FCL", "LCL"]}' and public.fn_provider_modes(t.id('rel T-AIR')) -> 'modes' = '["AFR"]');
 select t.ok('tender of a shipment', 'those of the mode are offered, those without a setting are marked', t.offered_providers('P-FIN') like '%T-4? T-5? T-6? T-NEW? T-SEA%' and t.offered_providers('P-FIN') not like '%T-AIR%', t.offered_providers('P-FIN'));
 
 -- ---------- the tender ----------

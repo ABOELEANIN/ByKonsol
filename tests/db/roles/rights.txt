@@ -623,6 +623,7 @@ read | ops.contract_level | SL
 read | ops.contract_price | SL
 read | ops.field_alias | SLDIXOU
 read | ops.field_dictionary | SLDIXOU
+read | ops.freight_type | SLDIXOU
 read | ops.leg | SLDIU
 read | ops.line_departure | SLDIU
 read | ops.made_for | SL
@@ -650,8 +651,10 @@ read | ops.shipment_service | SLDI
 read | ops.tariff_line | SLDI
 read | ops.tariff_step | SLDI
 read | ops.tender | SLDI
+read | ops.tender_carrier | SLDI
 read | ops.tender_provider | SLDI
 read | ops.tender_service | SLDI
+read | ops.tender_type | SLDI
 read | ops.work_right | SL
 read | ops.work_role | SLX
 read | ops.work_role_grant | SL
@@ -727,6 +730,7 @@ run | fn_agent_email_take_over(uuid) | L
 run | fn_ai_limit_set(uuid,numeric) | S
 run | fn_app_change_note(text,text) | S
 run | fn_cache_items(text) | SLDIXU
+run | fn_carrier_modes_save(uuid,text[]) | S
 run | fn_compliance_defect_save(jsonb) | S
 run | fn_compliance_stop(uuid) | S
 run | fn_connection_decide(uuid,boolean,text) | L

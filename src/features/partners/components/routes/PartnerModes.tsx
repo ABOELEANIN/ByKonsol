@@ -5,12 +5,12 @@ import { useT } from '@/infra/i18n/client'
 import { recordOf, unread } from '@/shared/lib/answers'
 import { modesOf } from '@/shared/lib/loadTypes'
 import { Btn, C } from '@/shared/ui/kit'
-import { providerModes, saveProviderModes } from '../../data/partners'
+import { providerModes, saveCarrierModes, saveProviderModes } from '../../data/partners'
 import { meta, Section } from '../partnersShared'
 import type { PartnerModel } from '../usePartner'
 
-/** public.fn_provider_modes; provider: a logistics provider, carrier or customs broker */
-type Modes = { may: boolean; provider: boolean; modes: string[] }
+/** public.fn_provider_modes; provider: a logistics provider, carrier or customs broker; carrier: the modes it is approved for */
+type Modes = { may: boolean; provider: boolean; modes: string[]; carrier: string[] }
 const ALL = [...modesOf('FIN'), ...modesOf('LIN')]
 
 /** Read again when the roles of the organization change */
@@ -48,30 +48,24 @@ function Boxes({ ticked, set }: BoxProps) {
   )
 }
 
-/** MODES OF TRANSPORT of a service provider: a tender offers only those that fit the shipment (docs/adr/0039). */
-export default function PartnerModes({ m }: { m: PartnerModel }) {
+type PartProps = {
+  m: PartnerModel
+  may: boolean
+  now: string[]
+  words: { title: string; note: string; none: string }
+  save: (modes: string[]) => ReturnType<typeof saveProviderModes>
+}
+function Part({ m, may, now, words, save }: PartProps) {
   const t = useT()
-  const { all, why } = useModes(m)
   const [form, setForm] = useState<string[] | null>(null)
-  if (why)
-    return (
-      <Section title={t('Modes of transport')}>
-        <span role="alert">{why}</span>
-      </Section>
-    )
-  if (!all?.provider) return null
-  const save = async () => {
-    const args = { p_rel: m.d.relationship.id, p_modes: form ?? [] }
-    if (await m.run(() => saveProviderModes(m.supabase, args))) setForm(null)
-  }
-  const names = ALL.filter(x => all.modes.includes(x.code)).map(x => t(x.label))
+  const names = ALL.filter(x => now.includes(x.code)).map(x => t(x.label))
   return (
     <Section
-      title={`${t('Modes of transport')} · ${all.modes.length}`}
-      note={t('A tender lists the service providers that work with the mode of transport of the shipment.')}
+      title={`${t(words.title)} · ${now.length}`}
+      note={t(words.note)}
       right={
-        all.may && !form ? (
-          <Btn small variant="ghost" color={C.blue} onClick={() => setForm(all.modes)}>
+        may && !form ? (
+          <Btn small variant="ghost" color={C.blue} onClick={() => setForm(now)}>
             {t('Edit')}
           </Btn>
         ) : undefined
@@ -81,7 +75,7 @@ export default function PartnerModes({ m }: { m: PartnerModel }) {
         <>
           <Boxes ticked={form} set={setForm} />
           <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-            <Btn small disabled={m.busy} onClick={save}>
+            <Btn small disabled={m.busy} onClick={async () => (await m.run(() => save(form))) && setForm(null)}>
               {t('Save')}
             </Btn>
             <Btn small variant="ghost" disabled={m.busy} onClick={() => setForm(null)}>
@@ -90,8 +84,39 @@ export default function PartnerModes({ m }: { m: PartnerModel }) {
           </div>
         </>
       ) : (
-        <div style={meta}>{names.join(', ') || t('Its modes of transport are not set yet')}</div>
+        <div style={meta}>{names.join(', ') || t(words.none)}</div>
       )}
     </Section>
+  )
+}
+
+const QUOTES = {
+  title: 'Modes of transport',
+  note: 'A tender lists the service providers that work with the mode of transport of the shipment.',
+  none: 'Its modes of transport are not set yet',
+}
+const CARRIER = {
+  title: 'Approved carrier (2PL)',
+  note: 'The Logistics team approves a carrier for each mode of transport. Only approved carriers can be offered in a tender.',
+  none: 'Not approved as a carrier',
+}
+
+/** What a service provider does: the modes it quotes for (docs/adr/0039), and those it is an approved carrier for (docs/adr/0040). */
+export default function PartnerModes({ m }: { m: PartnerModel }) {
+  const t = useT()
+  const { all, why } = useModes(m)
+  if (why)
+    return (
+      <Section title={t('Modes of transport')}>
+        <span role="alert">{why}</span>
+      </Section>
+    )
+  if (!all?.provider) return null
+  const args = (p_modes: string[]) => ({ p_rel: m.d.relationship.id, p_modes })
+  return (
+    <>
+      <Part m={m} may={all.may} now={all.modes} words={QUOTES} save={x => saveProviderModes(m.supabase, args(x))} />
+      <Part m={m} may={all.may} now={all.carrier} words={CARRIER} save={x => saveCarrierModes(m.supabase, args(x))} />
+    </>
   )
 }

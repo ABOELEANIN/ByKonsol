@@ -4,15 +4,23 @@ import { getMe } from '@/infra/session/me'
 import { needed } from '@/shared/lib/answers'
 import { QueueClient } from '@/features/work'
 import { SharedTable } from '@/features/shipments/list'
-import { shipmentsSharedWithMe } from '@/features/shipments/pages'
+import { myTenders, shipmentsSharedWithMe } from '@/features/shipments/pages'
+import { RequestList } from '@/features/shipments/tenders'
 
 export default async function PortalPage() {
   const me = await getMe()
   if (!me) redirect('/login')
   // an external organization has no SHIPMENTS page: the ones it takes part in stand under its steps
-  const shared = me.company_type === 'stakeholder' ? needed(await shipmentsSharedWithMe(await createClient())) : null
+  const db = await createClient()
+  const shared = me.company_type === 'stakeholder' ? needed(await shipmentsSharedWithMe(db)) : null
+  const requests = needed(await myTenders(db)) ?? []
   return (
     <>
+      {requests.length > 0 && (
+        <div style={{ padding: '0 32px' }}>
+          <RequestList requests={requests} />
+        </div>
+      )}
       <QueueClient
         me={{
           id: me.id,

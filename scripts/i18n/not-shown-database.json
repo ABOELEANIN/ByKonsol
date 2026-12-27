@@ -25,6 +25,7 @@
       "Nightly learning: {a} benchmarks rebuilt, {b} emails queued.",
       "{a} (master-data list {b})",
       "answer {a}",
+      "tender number {a}",
       "ai_usage {a}",
       "cst.claims {a}",
       "ops.approval_handover {a}",

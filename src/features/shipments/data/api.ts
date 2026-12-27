@@ -1,6 +1,9 @@
 // Database functions the shipment tools AI API routes call (server side, any Supabase client).
 // Routes call these instead of .rpc() (docs/adr/0006-data-access.md). Each returns the query unchanged.
+import type { createAdminClient } from '@/infra/supabase/admin'
 import type { AnyDb } from '@/infra/supabase/types'
+
+type Admin = ReturnType<typeof createAdminClient>
 
 /** public.fn_flow_ai_key */
 export const flowAiKey = (db: AnyDb) => db.rpc('fn_flow_ai_key')
@@ -10,6 +13,13 @@ export const flowAiStatus = (db: AnyDb) => db.rpc('fn_flow_ai_status')
 
 /** public.is_super_admin */
 export const isSuperAdmin = (db: AnyDb) => db.rpc('is_super_admin')
+
+/** public.fn_tender_mails: whom the e-mail of a spot quote request goes to (service role only). */
+export const tenderMails = (db: Admin, tender: string) => db.rpc('fn_tender_mails', { p_tender: tender })
+
+/** public.fn_tender_mailed: these service providers got it (service role only). */
+export const tenderMailed = (db: Admin, tender: string, providers: string[]) =>
+  db.rpc('fn_tender_mailed', { p_tender: tender, p_providers: providers })
 
 // Tables and storage buckets the shipment tools API routes read and write. A route starts its query
 // from one of these instead of .from() / .storage (docs/adr/0006-data-access.md).

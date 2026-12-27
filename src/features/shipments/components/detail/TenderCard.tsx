@@ -60,7 +60,7 @@ export default function TenderCard({ shipmentId, tender }: { shipmentId: string;
           may={now.may && left.length > 0}
           open={() => 'CREATE A TENDER'}
           formOf={() => tenderForm(now)}
-          view={() => <Tenders shipmentId={shipmentId} tender={now} onCancelled={setNow} />}
+          view={() => <Tenders shipmentId={shipmentId} tender={now} onChange={setNow} />}
           boxes={(form, set) => <NewTender services={left} providers={now.providers} form={form} set={set} />}
           save={f =>
             kept(

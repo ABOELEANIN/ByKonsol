@@ -9,6 +9,7 @@ import {
   MOST,
   providersOf,
   roleName,
+  withMail,
   type Provider,
   type RatedService,
   type ShipmentTender,
@@ -17,6 +18,9 @@ import {
 } from '../../lib/tender'
 import { font } from './look'
 import { dim, nameOf, Said } from './TenderRates'
+import { Answers, SentAs } from './TenderAnswers'
+import { SendTender } from './TenderSend'
+import { head, Tick } from './Tick'
 
 /** The button to cancel a tender asks once more before it does */
 function Cancel({ cancel }: { cancel: () => Promise<string> }) {
@@ -46,7 +50,8 @@ function Cancel({ cancel }: { cancel: () => Promise<string> }) {
   )
 }
 
-function One({ tender: x, children }: { tender: Tender; children: React.ReactNode }) {
+type OneProps = { tender: Tender; children: React.ReactNode; more: React.ReactNode }
+function One({ tender: x, children, more }: OneProps) {
   return (
     <div
       role="group"
@@ -58,7 +63,7 @@ function One({ tender: x, children }: { tender: Tender; children: React.ReactNod
           {x.no}
         </span>
         <span style={{ fontSize: 12, fontWeight: 700, color: x.open ? '#22C55E' : 'var(--byk-dim)' }}>
-          {x.open ? 'OPEN' : 'CANCELLED'}
+          {x.open ? (x.sent ? 'SENT' : 'NOT SENT YET') : 'CANCELLED'}
         </span>
         <span translate="no" style={dim}>
           {[x.at.slice(0, 10), x.by].filter(Boolean).join(' · ')}
@@ -71,45 +76,46 @@ function One({ tender: x, children }: { tender: Tender; children: React.ReactNod
       <div style={{ ...dim, fontSize: 13, marginTop: 4 }}>
         <span>Service providers</span>: <span translate="no">{x.providers.join(', ')}</span>
       </div>
+      {x.sent && <SentAs tender={x} />}
+      {more}
     </div>
   )
 }
 
-type TendersProps = { shipmentId: string; tender: ShipmentTender; onCancelled: (now: ShipmentTender) => void }
-export function Tenders({ shipmentId, tender, onCancelled }: TendersProps) {
+type TendersProps = { shipmentId: string; tender: ShipmentTender; onChange: (now: ShipmentTender) => void }
+export function Tenders({ shipmentId, tender, onChange }: TendersProps) {
   const router = useRouter()
   if (!tender.tenders.length) return <Said text="There is no tender yet." />
+  const changed = (now: ShipmentTender) => {
+    onChange(now)
+    router.refresh()
+  }
   const cancel = async (id: string) => {
     const { data, error } = await cancelTender(createClient(), { p_shipment: shipmentId, p_tender: id })
     if (error) return errorText(error)
-    onCancelled(data as ShipmentTender)
-    router.refresh()
+    changed(data as ShipmentTender)
     return ''
   }
   return tender.tenders.map(x => (
-    <One key={x.id} tender={x}>
+    <One
+      key={x.id}
+      tender={x}
+      more={
+        x.sent ? (
+          <Answers
+            shipmentId={shipmentId}
+            tender={x}
+            may={tender.may && x.open}
+            onMailed={providers => onChange(withMail(tender, x.id, providers))}
+          />
+        ) : (
+          x.open && tender.may && <SendTender shipmentId={shipmentId} all={tender} tender={x} onSent={changed} />
+        )
+      }
+    >
       {x.open && tender.may && <Cancel cancel={() => cancel(x.id)} />}
     </One>
   ))
-}
-
-const head: React.CSSProperties = {
-  ...{ fontFamily: font, fontSize: 12, color: 'var(--byk-dim)', letterSpacing: '0.03em', marginBottom: 8 },
-  ...{ borderBottom: '1px solid var(--byk-border)', paddingBottom: 6 },
-}
-type TickProps = { on: boolean; off?: boolean; set: (on: boolean) => void; children: React.ReactNode }
-function Tick({ on, off, set, children }: TickProps) {
-  return (
-    <label
-      style={{
-        ...{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '6px 0', opacity: off ? 0.5 : 1 },
-        ...{ fontFamily: font, fontSize: 14, color: 'var(--byk-text)', cursor: off ? 'default' : 'pointer' },
-      }}
-    >
-      <input type="checkbox" checked={on} disabled={off} onChange={e => set(e.target.checked)} />
-      <span style={{ minWidth: 0 }}>{children}</span>
-    </label>
-  )
 }
 
 function Who({ provider: p }: { provider: Provider }) {

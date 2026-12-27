@@ -381,6 +381,7 @@ Empty: nobody.
 | ops.contract_price                           | SL      |      |        |        |
 | ops.field_alias                              | SLDIXOU |      |        |        |
 | ops.field_dictionary                         | SLDIXOU |      |        |        |
+| ops.freight_type                             | SLDIXOU |      |        |        |
 | ops.leg                                      | SLDIU   | SLDI | SLDI   | SL     |
 | ops.line_departure                           | SLDIU   |      |        |        |
 | ops.made_for                                 | SL      |      |        |        |
@@ -408,8 +409,10 @@ Empty: nobody.
 | ops.tariff_line                              | SLDI    | SL   | SL     | SL     |
 | ops.tariff_step                              | SLDI    | SL   | SL     | SL     |
 | ops.tender                                   | SLDI    |      |        |        |
+| ops.tender_carrier                           | SLDI    |      |        |        |
 | ops.tender_provider                          | SLDI    |      |        |        |
 | ops.tender_service                           | SLDI    |      |        |        |
+| ops.tender_type                              | SLDI    |      |        |        |
 | ops.work_right                               | SL      |      |        |        |
 | ops.work_role                                | SLX     |      |        |        |
 | ops.work_role_grant                          | SL      |      |        |        |
@@ -482,7 +485,7 @@ Empty: nobody.
 
 ## Database functions that change records
 
-66 functions changed a record of the organization for these people.
+67 functions changed a record of the organization for these people.
 
 | Function                                                               | For    |
 | ---------------------------------------------------------------------- | ------ |
@@ -492,6 +495,7 @@ Empty: nobody.
 | fn_ai_limit_set(uuid,numeric)                                          | S      |
 | fn_app_change_note(text,text)                                          | S      |
 | fn_cache_items(text)                                                   | SLDIXU |
+| fn_carrier_modes_save(uuid,text[])                                     | S      |
 | fn_compliance_defect_save(jsonb)                                       | S      |
 | fn_compliance_stop(uuid)                                               | S      |
 | fn_connection_decide(uuid,boolean,text)                                | L      |
