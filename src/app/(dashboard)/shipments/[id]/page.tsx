@@ -138,7 +138,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
           reference,
           color: colorOf(module_code),
           ...beginOf(detail),
-          tools, 
+          tools,
         }}
       />
       <ToolLinks tools={toolsOf(tools, module_code)} id={id} reference={reference} />
