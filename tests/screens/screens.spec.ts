@@ -1720,7 +1720,7 @@ test('the people of an organization: added, changed, switched off, removed and r
   expect(
     screenSql(`select u.full_name || ' ' || u.phone || ' ' || m.username from public.users u join public.users m on m.id = u.manager_id
       where u.id = md5('Nora 2')::uuid`),
-  ).toBe('Nora Two +20 100 delta_manager')
+  ).toBe('Nora TWO +20 100 delta_manager')
 
   // a new person starts with an empty form
   await page.getByRole('button', { name: '+ ADD PERSON' }).click()

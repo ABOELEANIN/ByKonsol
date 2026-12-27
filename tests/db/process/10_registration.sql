@@ -66,18 +66,18 @@ select t.refused('registration', 'a Portal Admin does not see the list', 'select
 select t.refused('registration', 'a Portal Admin gives no role', format('select public.fn_signup_decide(%L, ''LM'')', t.signup('reg_lm')), 'Only the Portal Super Admin');
 
 select t.as_person('reg_admin');
-select t.ok('registration', 'the Portal Super Admin sees all five', (select count(*) from jsonb_array_elements(public.fn_signup_list()) x where x ->> 'full_name' like 'Person reg%') = 5);
+select t.ok('registration', 'the Portal Super Admin sees all five', (select count(*) from jsonb_array_elements(public.fn_signup_list()) x where x ->> 'full_name' like 'Person REG%') = 5);
 select public.fn_signup_decide(t.signup('reg_lm'), 'LM');
 select t.ok('registration', 'the person becomes Logistics Manager', t.role_of('reg_lm') = 'logistics_manager');
 select t.ok('registration', 'the list shows the function asked for and which organizations exist', (select x ->> 'requested_role' = 'LD' and jsonb_array_length(x -> 'extra_orgs') = 3
-  and x #>> '{extra_orgs,0,exists}' is null and x #>> '{extra_orgs,2,exists}' is not null from jsonb_array_elements(public.fn_signup_list()) x where x ->> 'full_name' = 'Person reg_ld'));
+  and x #>> '{extra_orgs,0,exists}' is null and x #>> '{extra_orgs,2,exists}' is not null from jsonb_array_elements(public.fn_signup_list()) x where x ->> 'full_name' = 'Person REG_LD'));
 select t.ok('registration', 'an organization that exists is not given to the new director', public.fn_signup_decide(t.signup('reg_ld'), 'LD') -> 'skipped' = '["Some Other Name"]');
 select t.ok('registration', 'the person becomes Logistics Director', t.role_of('reg_ld') = 'logistics_director', t.role_of('reg_ld'));
 select t.refused('registration', 'a refusal needs a reason', format('select public.fn_signup_decide(%L, ''REJECT'')', t.signup('reg_bad')), 'Write a short reason');
 select public.fn_signup_decide(t.signup('reg_bad'), 'REJECT', 'Not a logistics organization');
 select public.fn_signup_decide(t.signup('reg_name'), 'INFO', 'Send the trade licence');
 select public.fn_signup_decide(t.signup('reg_tax'), 'MATCH');
-select t.ok('registration', 'handled ones leave the list', not exists (select 1 from jsonb_array_elements(public.fn_signup_list()) x where x ->> 'full_name' in ('Person reg_lm', 'Person reg_ld', 'Person reg_bad', 'Person reg_name')));
+select t.ok('registration', 'handled ones leave the list', not exists (select 1 from jsonb_array_elements(public.fn_signup_list()) x where x ->> 'full_name' in ('Person REG_LM', 'Person REG_LD', 'Person REG_BAD', 'Person REG_NAME')));
 
 select t.as_person('reg_lm');
 select t.ok('registration', 'the new manager no longer waits', not (public.fn_signup_me() ->> 'awaiting_role')::boolean and public.me_role() = 'logistics_manager');
@@ -108,3 +108,16 @@ select t.ok('recovery', 'before the code is entered the e-mail finds nobody', pu
 select t.ok('recovery', 'the right code confirms it', (public.fn_recovery_verify(t.id('reg_admin'), 'h1') ->> 'ok')::boolean);
 select t.ok('recovery', 'forgot password finds the account by username and by recovery e-mail', public.fn_recovery_target('reg_admin') ->> 'user_id' = t.id('reg_admin')::text and public.fn_recovery_target('help@example.com') ->> 'user_id' = t.id('reg_admin')::text);
 select t.ok('recovery', 'a refused person gets no link', public.fn_recovery_target('reg_bad@example.com') is null);
+
+-- The name of a person: the first name with one capital, the rest in capitals; a name of one word stays
+select t.as_person(null);
+do $$
+declare
+  typed text;
+  shown text;
+begin
+  for typed, shown in select * from (values ('nadia fawzy', 'Nadia FAWZY'), ('  REEM  Al Falasi ', 'Reem AL FALASI'), ('jean-pierre Moreau', 'Jean-Pierre MOREAU'), ('منى فوزي', 'منى فوزي'), ('BoO', 'BoO')) v loop
+    update public.users set full_name = typed where id = t.id('reg_lm');
+    perform t.ok('registration', 'a name is written as ' || shown, (select full_name = shown from public.users where id = t.id('reg_lm')), (select full_name from public.users where id = t.id('reg_lm')));
+  end loop;
+end $$;
