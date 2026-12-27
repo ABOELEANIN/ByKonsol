@@ -347,6 +347,32 @@ describe('search and replay', () => {
     expect(last('flyTo')?.slice(0, 2)).toEqual([31.2, 29.9])
   })
 
+  it('the list leaves out the delivered shipments, a search finds them, also one the map did not have', async () => {
+    const recent = ship('3', { status: 'DELIVERED' })
+    const old = ship('OLD', { status: 'DELIVERED' })
+    await open({ 'rpc.fn_my_map': { ...DATA, shipments: [...DATA.shipments, recent] } })
+    const rows = () => [...page.at.querySelectorAll('.byk-mm-row')].map(r => r.textContent?.match(/REF-(\d|OLD)/)?.[0])
+    expect(rows()).toEqual(['REF-1', 'REF-2'])
+    await page.type('REF-3', 'input[type=search]')
+    await until(() => rows().length === 1)
+    expect(rows()).toEqual(['REF-3'])
+
+    const { rpc } = fake.db as { rpc: (name: string, args?: { p_find?: string[] }) => unknown }
+    const asked: unknown[] = []
+    const answer = { data: { ...DATA, shipments: [old] }, error: null }
+    fake.db = Object.assign(fake.db as object, {
+      rpc: (name: string, args?: { p_find?: string[] }) =>
+        args?.p_find ? (asked.push(args), Promise.resolve(answer)) : rpc(name, args),
+    })
+    await page.type('ref-old', 'input[type=search]')
+    await until(() => rows().includes('REF-OLD'))
+    expect(rows()).toEqual(['REF-OLD'])
+    expect(asked).toEqual([{ p_company: undefined, p_routes: false, p_find: ['ref-old'] }])
+    await page.type('', 'input[type=search]')
+    await until(() => rows().length === 2)
+    expect(rows()).toEqual(['REF-1', 'REF-2'])
+  })
+
   it('the replay puts the ship where it was, and a period without an answer says why', async () => {
     await open()
     const toggle = [...page.at.querySelectorAll('button')].find(b =>

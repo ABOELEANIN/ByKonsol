@@ -51,3 +51,24 @@ select t.ok('map search', 'a module that is off is not found', not exists (selec
 select t.as_person('um_director');
 select public.fn_user_module_save(t.id('manager'), 'FIN', true);
 reset role;
+
+-- A shipment delivered long ago is found by its numbers only, and never comes with the map (owner, 27 Dec 2026).
+select t.as_person('manager');
+select t.ship('MAP-OLD'); select t.ship('MAP-OLDTEST'); select t.ship('MAP-NEWDONE');
+set session_replication_role = replica;
+update public.shipments set status = 'COMPLETED', completed_at = now() - interval '200 days', is_test = reference = 'MAP-OLDTEST' where id in (t.id('MAP-OLD'), t.id('MAP-OLDTEST'));
+update public.shipments set status = 'COMPLETED', completed_at = now() - interval '3 days' where id = t.id('MAP-NEWDONE');
+insert into ops.shipment_reference (shipment_id, tenant_id, ref_type, ref_value) values (t.id('MAP-OLD'), t.id('NILE'), 'BL', 'ZQBL445566');
+set session_replication_role = origin;
+create function t.on_map(find text[] default null, organization uuid default null) returns text language sql stable as $$
+  select string_agg(x ->> 'reference' || ':' || (x ->> 'status'), ' ' order by x ->> 'reference') from jsonb_array_elements(public.fn_my_map(organization, false, find) -> 'shipments') x where x ->> 'reference' like 'MAP-%' $$;
+grant execute on all functions in schema t to public;
+set role authenticated;
+select t.as_person('manager');
+select t.ok('map search', 'a shipment delivered 3 days ago comes with the map, one of 200 days ago does not', t.on_map() like '%MAP-NEWDONE:DELIVERED%' and t.on_map() not like '%MAP-OLD%', t.on_map());
+select t.ok('map search', 'its number finds the old one, not a test run', t.on_map('{map-old}') = 'MAP-OLD:DELIVERED', t.on_map('{map-old}'));
+select t.ok('map search', 'its B/L too, and only when every word fits', t.on_map('{zqbl4455}') = 'MAP-OLD:DELIVERED' and t.on_map('{zqbl4455,map-old}') = 'MAP-OLD:DELIVERED' and t.on_map('{zqbl4455,nowhere}') is null);
+select t.ok('map search', 'what the map has already, two letters and no word find nothing', t.on_map('{map-newdone}') is null and t.on_map('{ma}') is null and t.on_map('{}') is null);
+select t.as_person('platform');
+select t.ok('map search', 'a Portal Admin finds it in its own organization, not in another', t.on_map('{map-old}', t.id('NILE')) = 'MAP-OLD:DELIVERED' and t.on_map('{map-old}', t.id('OTHER')) is null);
+reset role;

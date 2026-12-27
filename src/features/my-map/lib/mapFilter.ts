@@ -63,6 +63,18 @@ export const passes = (s: Ship, f: MapFilter) =>
   (!f.customs || AT_BORDER.includes(s.status) || hasMissing(s)) &&
   matches(s, f.q.trim(), wordsFor(s, f.orders))
 
+/** The list beside the map leaves out what is delivered, unless somebody searches or asks for it */
+export const listed = (ships: Ship[], delivered: boolean) =>
+  delivered ? ships : ships.filter(s => s.status !== 'DELIVERED')
+
+/** The map with the shipments the search found that it does not have: delivered long ago */
+export function withDelivered(data: MapData | null, found: Ship[], company: string): MapData | null {
+  if (!data || !found.length) return data
+  const has = new Set(data.shipments.map(s => s.id))
+  const more = found.filter(s => !has.has(s.id) && (!company || s.organization_id === company))
+  return more.length ? { ...data, shipments: [...data.shipments, ...more] } : data
+}
+
 /** How many shipments each count stands for */
 export const kpiCountsOf = (ships: Ship[], now: number) =>
   Object.fromEntries(Object.keys(KPI_TESTS).map(k => [k, ships.filter(s => inKpi(s, k, now)).length]))

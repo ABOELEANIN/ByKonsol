@@ -35,7 +35,7 @@ export function useMapMoves({ view, w3Ready, mapReady, w3Ref, mapRef, q, ships, 
     const map = mapRef.current
     if (map) map.flyToBounds(pts, { padding: [60, 60], maxZoom, duration: 0.8 })
   }
-  // search: zoom to what is left (the typing has paused already: useOrderSearch)
+  // search: zoom to what is left (the typing has paused already: useSearch)
   useEffect(() => {
     if (!(view === '3D' ? w3Ready : mapReady) || !q.trim()) return
     const t = setTimeout(() => {

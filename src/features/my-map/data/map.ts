@@ -5,6 +5,9 @@ import type { Db, RpcArgs } from '@/infra/supabase/types'
 /** public.fn_my_map_replay */
 export const myMapReplay = (db: Db, args: RpcArgs<'fn_my_map_replay'>) => db.rpc('fn_my_map_replay', args)
 
+/** public.fn_my_map with words: only shipments delivered long ago that have them in their numbers */
+export const myMapFind = (db: Db, args: RpcArgs<'fn_my_map'>) => db.rpc('fn_my_map', args)
+
 /** public.fn_map_order_search */
 export const mapOrderSearch = (db: Db, args: RpcArgs<'fn_map_order_search'>) => db.rpc('fn_map_order_search', args)
 

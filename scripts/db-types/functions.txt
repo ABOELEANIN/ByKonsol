@@ -251,7 +251,7 @@ fn_microsoft_oauth_client()>jsonb
 fn_microsoft_oauth_status()>jsonb
 fn_module_save(p_code text, p_on boolean, p_company uuid DEFAULT NULL::uuid)>jsonb
 fn_modules_get(p_company uuid DEFAULT NULL::uuid)>jsonb
-fn_my_map(p_company uuid DEFAULT NULL::uuid, p_routes boolean DEFAULT true)>jsonb
+fn_my_map(p_company uuid DEFAULT NULL::uuid, p_routes boolean DEFAULT true, p_find text[] DEFAULT NULL::text[])>jsonb
 fn_my_map_replay(p_company uuid DEFAULT NULL::uuid, p_hours integer DEFAULT 72, p_step_min integer DEFAULT 30)>jsonb
 fn_my_partner_companies_j(p_company uuid DEFAULT NULL::uuid, p_types text[] DEFAULT ARRAY['VND'::text, 'CUS'::text, 'LSP'::text], p_with_users boolean DEFAULT false)>jsonb
 fn_my_profile()>jsonb

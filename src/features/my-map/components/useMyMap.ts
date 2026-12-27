@@ -7,6 +7,7 @@ import type { Ways } from '../lib/estimate'
 import type { EarthGlobe } from '../lib/globe'
 import { MapSource, webglOk } from '../lib/mapSource'
 import type { W3Port } from '../lib/w3-types'
+import { withDelivered } from '../lib/mapFilter'
 import type { MapData } from '../lib/mapLib'
 import { VIEW_KEY, type LLayers, type LMap, type LTiles, type PortDetail, type Sel } from '../lib/map-helpers'
 import type { ReplayData } from './Replay'
@@ -17,6 +18,7 @@ import { useMapFilters } from './state/useMapFilters'
 import { useMapMoves } from './state/useMapMoves'
 import { useMapWindow } from './state/useMapWindow'
 import { rolesOf, useRingColors } from './state/useRingColors'
+import { useSearch } from './state/useSearch'
 import { useShipPorts } from './state/useShipPorts'
 import { useRoutesSwitch } from './state/useRoutesSwitch'
 import { useDayNight } from './useDayNight'
@@ -77,7 +79,6 @@ function useReplayState() {
 
 const countsOf = (data: MapData | null) => ({
   anySample: !!data?.shipments.some(s => s.is_sample),
-  total: data?.shipments.length || 0,
 })
 
 export function useMyMap({ isAdmin, companyName, startFull }: Args) {
@@ -119,12 +120,14 @@ export function useMyMap({ isAdmin, companyName, startFull }: Args) {
     fittedRef.current = false
   }, [company, fittedRef])
 
-  const { data, routes } = useEstimates(liveData, liveRoutes as Ways, replayOn ? rp : null, rt)
+  const search = useSearch(supabase, company, setErr)
+  const found = useMemo(() => withDelivered(liveData, search.delivered, company), [liveData, search.delivered, company])
+  const { data, routes } = useEstimates(found, liveRoutes as Ways, replayOn ? rp : null, rt)
   const nowMs = data ? Date.parse(data.now) : Date.now()
   const { admin, director, multi, picksCustomer } = rolesOf(liveData, isAdmin, company)
   const byCompany = multi && colorBy === 'company'
   const { compColor, ringOf, priOf } = useRingColors(liveData, byCompany, nowMs)
-  const filters = useMapFilters(data, liveData, nowMs, multi, { supabase, company, setErr })
+  const filters = useMapFilters(data, liveData, nowMs, multi, search)
   const { ships, carriers, places, flowOf } = filters
   const setCompany = (id: string) => {
     setCompanyId(id)
@@ -172,8 +175,8 @@ export function useMyMap({ isAdmin, companyName, startFull }: Args) {
 
   const { flyTo, focusShip, resetView } = useMapMoves({
     ...{ view, w3Ready, mapReady, w3Ref, mapRef, ships, setSel },
-    // the map moves when the answer about the orders is there too
-    q: filters.ordersPending ? '' : filters.q,
+    // the map moves when the answers of the search are there too
+    q: search.searchPending ? '' : search.q,
   })
   pickRef.current = p => {
     const at = (p.type === 'carrier' ? data?.carriers : places)?.find(x => x.key === p.key)
@@ -210,6 +213,7 @@ export function useMyMap({ isAdmin, companyName, startFull }: Args) {
     ...{ compColor, colorBy, setColorBy, sel, setSel, selShips, selCarrier, selPlace, shipPorts, view, w3Ready, note },
     ...{ sat, satBusy, portInfo, setPortInfo, home, pickCc, setPickCc, portKinds, setPortKinds, countries },
     ...{ flows, toggleFlows, sky, toggleReplay, flyTo, focusShip, resetView },
+    ...search,
     ...filters,
     ...win,
     ...target,

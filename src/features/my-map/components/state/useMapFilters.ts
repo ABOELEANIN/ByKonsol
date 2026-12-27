@@ -6,17 +6,16 @@ import {
   hasMissing,
   inKpi,
   kpiCountsOf,
+  listed,
   passes,
   perOrganization,
   placesOf,
   statusCountsOf,
 } from '../../lib/mapFilter'
 import type { MapData } from '../../lib/mapLib'
-import type { Db } from '@/infra/supabase/types'
-import { useOrderSearch } from './useOrderSearch'
+import type { Search } from './useSearch'
 
 const NONE: never[] = []
-type Ask = { supabase: Db; company: string; setErr: (message: string) => void }
 
 /** Which shipments are shown: search, direction, transport, the filter panel, the counts and the customs layer */
 export function useMapFilters(
@@ -24,9 +23,8 @@ export function useMapFilters(
   liveData: MapData | null,
   nowMs: number,
   multi: boolean,
-  { supabase, company, setErr }: Ask,
+  { q, orders }: Search,
 ) {
-  const [q, setQ] = useState('')
   const [dir, setDir] = useState('')
   const [mode, setMode] = useState('')
   const [status, setStatus] = useState('')
@@ -38,8 +36,6 @@ export function useMapFilters(
   const [kpi, setKpi] = useState('')
   const [cxLayer, setCxLayer] = useState(false)
   const [filtersOpen, setFiltersOpen] = useState(false)
-
-  const { finds: orders, pending: ordersPending } = useOrderSearch(supabase, company, q, setErr)
 
   const all = data?.shipments || NONE
   const baseShips = useMemo(() => {
@@ -61,6 +57,7 @@ export function useMapFilters(
   const ofKpi = useMemo(() => baseShips.filter(s => inKpi(s, kpi, nowMs)), [baseShips, kpi, nowMs])
   const ships = useMemo(() => ofStatus.filter(s => inKpi(s, kpi, nowMs)), [ofStatus, kpi, nowMs])
   const searching = !!q.trim()
+  const showsDelivered = searching || status === 'DELIVERED' || kpi === 'DELIVERED_WEEK'
   const carriers = useMemo(() => carriersOf(data?.carriers || NONE, ships, searching), [data, ships, searching])
   const organizations = multi ? liveData?.companies : null
 
@@ -81,7 +78,7 @@ export function useMapFilters(
     setCxLayer(false)
   }
   return {
-    ...{ q, setQ, dir, setDir, mode, setMode, status, setStatus, kpi, setKpi, cxLayer, setCxLayer },
+    ...{ dir, setDir, mode, setMode, status, setStatus, kpi, setKpi, cxLayer, setCxLayer },
     ...{
       fLoad,
       setFLoad,
@@ -96,7 +93,9 @@ export function useMapFilters(
       filtersOpen,
       setFiltersOpen,
     },
-    ...{ ships, carriers, clearPanel, clearFilters, orders, ordersPending },
+    ...{ ships, carriers, clearPanel, clearFilters },
+    listShips: useMemo(() => listed(ships, showsDelivered), [ships, showsDelivered]),
+    total: useMemo(() => listed(all, showsDelivered).length, [all, showsDelivered]),
     places: useMemo(() => placesOf(ships), [ships]),
     flowOf: useMemo(() => flowsOf(ships), [ships]),
     kpiCounts: useMemo(() => kpiCountsOf(ofStatus, nowMs), [ofStatus, nowMs]),

@@ -5819,6 +5819,7 @@ export type Database = {
         Args: {
           p_company?: string | null
           p_routes?: boolean | null
+          p_find?: string[] | null
         }
         Returns: JsonResult
       }
