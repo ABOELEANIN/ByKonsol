@@ -1,6 +1,6 @@
 # Tables of customs, orders and work roles
 
-152 tables, made from the database after migration `20261227080500_incentive_for_own_trademark` by `npm run db:docs`. Do not edit by hand. Every column with its type: run
+152 tables, made from the database after migration `20261227085000_trademark_incentive_two_then_one` by `npm run db:docs`. Do not edit by hand. Every column with its type: run
 [`scripts/db-dictionary.sql`](../../scripts/db-dictionary.sql). Lots, recipes and landed cost runs are in `goods_services`, lists in `md`.
 
 ```mermaid

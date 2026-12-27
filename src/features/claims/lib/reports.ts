@@ -14,6 +14,8 @@ export type TadLot = {
   released: number
   destroyed: number
   book: number
+  /** Used in an export, but not covered by a letter of the Industrial Control Authority yet */
+  waits?: number
   currency: string
   /** Null when the import line, its taxes or its rate are not known */
   suspended: number | null
@@ -45,7 +47,13 @@ export const tadFile = (r: TadReport) =>
   r.lots.map(l => ({
     ...{ FROM: r.from, TO: r.to, DECLARATION: l.declaration_no, CODE: l.item_code, NAME: l.description, LOT: l.lot_no },
     ...{ UNIT: l.uom, OPENING: l.opening, RECEIVED: l.received, USED: l.used, RELEASED: l.released },
-    ...{ DESTROYED: l.destroyed, LEFT: l.book, 'CUSTOMS VALUE': l.value, 'SUSPENDED DUTY AND TAXES': l.suspended },
+    ...{
+      DESTROYED: l.destroyed,
+      LEFT: l.book,
+      'WAITS FOR THE LETTER': l.waits ?? 0,
+      'CUSTOMS VALUE': l.value,
+      'SUSPENDED DUTY AND TAXES': l.suspended,
+    },
     ...{ CURRENCY: l.currency, 'LAST DAY': l.deadline },
   }))
 

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { LetterWaits } from '@/features/industrial/letters'
 import { labelIn, Named } from '@/features/industrial/parts'
 import { Facts } from '@/features/development/parts'
 import { Calculation } from '@/shared/ui/Calculation'
@@ -165,10 +166,11 @@ function Line({ m, l }: { m: Loaded; l: ImportLine }) {
 
 /** What is owed on every import line, charge by charge */
 export function Owed({ m }: { m: Loaded }) {
-  const { lines } = m.home
+  const { lines, waits } = m.home
   return (
     <>
       <Totals lines={lines} />
+      <LetterWaits waits={waits} />
       <Card
         title="WHAT IS OWED"
         right={

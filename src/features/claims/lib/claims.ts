@@ -1,5 +1,6 @@
 // Guarantees and claims as the database gives them, the words of their codes, and what can be done next with a claim.
 import { minus, percentOf } from '@/shared/lib/exact'
+import type { LetterWait } from '@/features/industrial/letters'
 import type { Paper } from '@/shared/lib/papers'
 import type { Programme } from './programmes'
 import type { Trademark, TrademarkRate } from './trademarks'
@@ -198,6 +199,7 @@ export type Home = {
   organization: string
   is_admin: boolean
   guarantees: Guarantee[]
+  waits?: LetterWait[]
   claims: Claim[]
   deadlines: Deadline[]
   money: Money[]
