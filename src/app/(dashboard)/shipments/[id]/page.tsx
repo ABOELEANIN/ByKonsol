@@ -2,6 +2,7 @@ import { createClient } from '@/infra/supabase/server'
 import { notFound } from 'next/navigation'
 import { RunPanel, SharedShipmentCard, ShipmentEmails, ShipmentWhatsApp, type Shared } from '@/features/shipments'
 import {
+  type Asked,
   colorOf,
   type ContractChoice,
   CourierCard,
@@ -35,6 +36,7 @@ import {
 import {
   contractChoices,
   getShared,
+  issuedGoods,
   shipmentCourier,
   shipmentDetail,
   shipmentFile,
@@ -109,7 +111,8 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
 
   if (!shipment) {
     if (!shared) notFound()
-    return <SharedOnly id={id} shared={shared} isManager={isManager} />
+    const asked = rowsOf<Asked>((await issuedGoods(supabase, id)).data)
+    return <SharedOnly {...{ id, shared, isManager, asked }} />
   }
 
   const [

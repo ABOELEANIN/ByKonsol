@@ -12006,5 +12006,22 @@
   "CONTRACT, TARIFF OR SPOT QUOTE": "ДОГОВОР, ТАРИФ ИЛИ СПОТОВОЕ ПРЕДЛОЖЕНИЕ",
   "Prices compared in": "Цены сравниваются в",
   "No e-mail was sent. The comparison stands on the page APPROVALS.": "Письмо не отправлено. Сравнение находится на странице РАЗРЕШЕНИЯ.",
-  "There is already a usual route with this mode of transport": "Обычный маршрут с этим видом транспорта уже есть"
+  "There is already a usual route with this mode of transport": "Обычный маршрут с этим видом транспорта уже есть",
+  "Purchase orders of": "Заказы на закупку от",
+  "Sales orders of": "Заказы на продажу от",
+  "You see only the purchase orders issued to your organization. One organization per shipping request.": "Вы видите только заказы на закупку, выданные вашей организации. Одна организация на заявку на отправку.",
+  "You see only the sales orders issued to your organization. One organization per shipping request.": "Вы видите только заказы на продажу, выданные вашей организации. Одна организация на заявку на отправку.",
+  "No goods of an approved purchase order issued to your organization are free.": "Нет свободных товаров по утверждённому заказу на закупку, выданному вашей организации.",
+  "No goods of an approved sales order issued to your organization are free.": "Нет свободных товаров по утверждённому заказу на продажу, выданному вашей организации.",
+  "There is no approved order issued to your organization that you can ask to ship.": "Нет утверждённых заказов, выданных вашей организации, отгрузку которых можно запросить.",
+  "Created by the vendor": "Создано поставщиком",
+  "Created by the customer": "Создано клиентом",
+  "Created by the counterparty": "Создано контрагентом",
+  "Goods of approved orders issued to your organization are ready to ship": "Товары по утверждённым заказам, выданным вашей организации, готовы к отгрузке",
+  "Goods you asked to ship": "Товары, отгрузку которых вы запросили",
+  "Choose the organization that issued the orders first": "Сначала выберите организацию, выдавшую заказы",
+  "This organization has issued no orders to yours": "Эта организация не выдавала заказов вашей",
+  "Choose goods of orders that were issued to your organization": "Выберите товары из заказов, выданных вашей организации",
+  "A vendor created a shipping request": "Поставщик создал заявку на отправку",
+  "A customer created a shipping request": "Клиент создал заявку на отправку"
 }

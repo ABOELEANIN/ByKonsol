@@ -98,18 +98,21 @@ function Sum({ chosen }: { chosen: Picked[] }) {
   )
 }
 
+export const SeeWhy = () => (
+  <Link href="/orders/approved" style={{ color: C.blue, textDecoration: 'underline' }}>
+    See why on APPROVED ORDERS
+  </Link>
+)
+
 /** What to do when there are too many lines, or none */
-function Found({ queue, nothing }: { queue: Queue; nothing: boolean }) {
+function Found({ queue, nothing, issued }: { queue: Queue; nothing: boolean; issued: boolean }) {
   if (queue.total > queue.lines.length)
     return <Hint>These are the first 100 lines. Search for the order you need.</Hint>
   if (queue.total) return null
   if (!nothing) return <Hint>Nothing found.</Hint>
   return (
     <div style={{ color: C.amber }}>
-      <Word>{WORDS[queue.kind].none}</Word>{' '}
-      <Link href="/orders/approved" style={{ color: C.blue, textDecoration: 'underline' }}>
-        See why on APPROVED ORDERS
-      </Link>
+      <Word>{WORDS[queue.kind].none}</Word> {!issued && <SeeWhy />}
     </div>
   )
 }
@@ -120,24 +123,28 @@ export default function LinePicker({
   kind,
   party,
   chosen,
+  issued = false,
   set,
 }: {
   kind: OrderKind
   /** Only the orders of this vendor or customer; without it, of the one whose goods were chosen first */
   party?: string
   chosen: Picked[]
+  /** The orders issued to my organization, not its own */
+  issued?: boolean
   set: (lines: Picked[], added?: QueueLine) => void
 }) {
   const [search, setSearch] = useState('')
-  const { queue, why, load } = useQueue(kind, 'READY', search.trim(), 1, partyOf(party, chosen))
+  const { queue, why, load } = useQueue(kind, 'READY', search.trim(), 1, partyOf(party, chosen), issued)
   const taken = new Set(chosen.map(p => p.line.id))
   const left = (queue?.lines ?? []).filter(l => !taken.has(l.id))
   const add = (line: QueueLine) => set([...chosen, { line, qty: String(line.available) }], line)
-  const whole = useWholeOrder(kind, lines => {
+  const takeWhole = (lines: QueueLine[]) => {
     const ids = new Set(lines.map(l => l.id))
     const rest = chosen.filter(p => !ids.has(p.line.id))
     set([...rest, ...lines.map(line => ({ line, qty: String(line.available) }))], lines[0])
-  })
+  }
+  const whole = useWholeOrder(kind, takeWhole, issued)
   return (
     <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, display: 'grid', gap: 6 }}>
       <span style={{ fontSize: 12, color: 'var(--byk-dim)', letterSpacing: '0.03em' }}>{WORDS[kind].label}</span>
@@ -174,7 +181,7 @@ export default function LinePicker({
           />
         ))}
       </div>
-      {queue && <Found queue={queue} nothing={!search && !chosen.length} />}
+      {queue && <Found queue={queue} nothing={!search && !chosen.length} issued={issued} />}
     </div>
   )
 }

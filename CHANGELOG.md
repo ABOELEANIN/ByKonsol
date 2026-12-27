@@ -9,6 +9,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 - THE TRIGGER, step 1 of every process: Purchasing creates the FIN and LIN shipping requests and Sales the FOU and LOU ones, each with its own number. The vendor or customer is chosen first,
   then whole orders or single goods of one or more approved orders, each in full or in part. A request has one vendor or customer.
+- A vendor or customer creates a shipping request itself in MY PORTAL. It sees only the approved orders issued to it, without prices; the team of the
+  organization and its managers are told.
 - THE PLAN, step 2 of every process: on the page of a shipment the Logistics team chooses the mode of transport,
   the origin and destination facility, and for FIN and FOU the ports of loading, transit, discharge and filing. The usual routes of a vendor or customer, one
   for each mode of transport, are set in its own window (USUAL ROUTES) or while planning, and fill the next plan. THE TRIGGER no longer asks for the mode of transport and the ports.

@@ -9098,6 +9098,64 @@ test('a new process: a copy, and a ready-made one that opens its map', async ({ 
   expect(new URL(page.url()).pathname).toBe('/templates')
 })
 
+test('a vendor creates a shipping request in its portal, for orders issued to it only', async ({ page, browser }) => {
+  const order = (order_no: string, vendor: string) =>
+    screenSql(`do $$ begin perform t.as_person('manager');
+      perform public.fn_save_orders('PO', jsonb_build_array(jsonb_build_object('order_no', '${order_no}',
+        'order_date', '2026-12-10', 'stakeholder_id', t.id('${vendor}'), 'currency', 'USD', 'incoterm', 'FOB',
+        'approved_on', '2026-12-11', 'approval_ref', 'ERP-9', 'lines', jsonb_build_array(jsonb_build_object(
+        'line_no', 1, 'item_code', 'RICE', 'description_en', 'Rice', 'uom', 'KG', 'qty', 20, 'unit_price', 77)))));
+      perform t.keep('${order_no}', (select id from public.purchase_orders where order_no = '${order_no}'));
+      perform t.trust('${order_no}'); end $$`)
+  screenSql(`do $$ begin perform t.class('RICE', 'RAW'); perform t.as_person('manager');
+    perform t.keep('RICEMILL', (public.fn_request_stakeholder('Rice Mill', '300000309', 'EG', 'VENDOR') ->> 'id')::uuid);
+    perform public.fn_decide_stakeholder(t.id('RICEMILL'), true); end $$`)
+  order('PO-RICE', 'RICEMILL')
+  order('PO-OTHERS', 'DELTA')
+  addPerson('rice_admin', 'stakeholder_admin', 'manager')
+  screenSql(`set session_replication_role = replica;
+    update public.users set tenant_id = t.id('RICEMILL') where username = 'rice_admin'`)
+
+  await signIn(page, 'rice_admin')
+  await page.goto('/portal')
+  const main = page.getByRole('main')
+  await expect(main.getByText('Goods of approved orders issued to your organization are ready to ship')).toBeVisible()
+  await main.getByRole('link', { name: 'NEW SHIPPING REQUEST' }).click()
+  await expect(main.getByRole('button', { name: 'LIN', exact: true })).toBeVisible()
+  await expect(main.getByRole('button', { name: 'FOU', exact: true })).toHaveCount(0)
+  const create = main.locator('button[type="submit"]')
+  await create.click()
+  await expect(main.getByText('Choose the organization that issued the orders first')).toBeVisible()
+  await main.getByLabel('PURCHASE ORDERS OF *').selectOption({ label: 'Nile Foods' })
+  await expect(main.getByText('PO-RICE / 1 · RICE · Rice')).toBeVisible()
+  await expect(main.getByText('PO-OTHERS')).toHaveCount(0)
+  await expect(main.getByText('77')).toHaveCount(0)
+  await main.getByRole('button', { name: 'ADD WHOLE ORDER' }).click()
+  await expect(main.getByLabel('INCOTERM')).toBeDisabled()
+  await expect(main.getByLabel('INCOTERM')).toHaveValue('FOB')
+  await main.getByLabel('QUANTITY').fill('21')
+  await create.click()
+  await expect(main.getByText('Only 20 of this line are left to ship')).toBeVisible()
+  await main.getByLabel('QUANTITY').fill('8')
+  await create.click()
+
+  // what it asked for, on the shared page; the rest is still free
+  const asked = main.getByRole('region', { name: 'GOODS YOU ASKED TO SHIP' })
+  await expect(asked).toContainText('8 KG')
+  await page.goto('/portal')
+  await expect(main.getByRole('link', { name: /-SRQ-\d{4}$/ })).toBeVisible()
+
+  // the team that would have created it finds it, marked
+  const there = await (await browser.newContext()).newPage()
+  await signIn(there, 'manager')
+  await there.goto(
+    '/shipments/' + screenSql(`select shipment_id from ops.shipment_order where po_id = t.id('PO-RICE')`).trim(),
+  )
+  await expect(there.getByRole('main').getByText('CREATED BY THE VENDOR')).toBeVisible()
+  await there.goto('/shipments')
+  await expect(there.getByText('CREATED BY THE COUNTERPARTY').first()).toBeVisible()
+})
+
 test('a new shipment and its plan: the ports are searched, and what is refused is told', async ({ page, browser }) => {
   await page.route('**/rpc/fn_cache_ports', r => r.fulfill({ status: 500, json: {} }))
   let refuse = true

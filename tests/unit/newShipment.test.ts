@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
 // The form of a new shipment: it finds the process, creates the shipment once, and starts it.
 import { act } from 'react'
-import { beforeEach, afterEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import NewShipmentForm from '@/features/shipments/components/NewShipmentForm'
+import { AskedGoods } from '@/features/shipments/components/portal/AskedGoods'
+import { AskToShip } from '@/features/shipments/components/portal/AskToShip'
 import { linesOf, newShipmentPage } from '@/features/shipments/goods'
 import { fakeDb } from './support/fakeDb'
 import { partOf } from './support/part'
@@ -252,4 +254,58 @@ it('shows each team its own shipments: Purchasing FIN and LIN, Sales FOU and LOU
   expect(await shown({ PO: none, SO: none })).toEqual([])
   expect(page.text()).toContain('Ask one of them or your Logistics Manager.')
   expect(await shown(null)).toEqual([])
+})
+
+// ---- the other side (docs/adr/0044)
+describe('a vendor or customer asks for goods of orders issued to it', () => {
+  const issuers = [{ id: 'n1', name: 'Nile Foods', orders: 2, lines: 2 }]
+  const theirs = { PO: { may: true, parties: issuers }, SO: { may: false, parties: [] } }
+  const asked = () => (server.last('rpc.fn_issued_request', 'call') as { p: Record<string, unknown> })?.p
+  beforeEach(async () => {
+    await page.leave()
+    server.answers['rpc.fn_issued_queue'] = queueOf
+    server.answers['rpc.fn_issued_request'] = 'asked'
+    page = await partOf(NewShipmentForm, { choices: theirs, issued: true })
+  })
+
+  it('only the kinds of shipment of its orders, only these orders, and the Incoterm stays', async () => {
+    expect(page.button('FOU')).toBeFalsy()
+    expect(page.text()).toContain('You see only the purchase orders issued to your organization.')
+    await send()
+    expect(page.text()).toContain('Choose the organization that issued the orders first')
+    await page.type('n1', PARTY)
+    await says('PO-1')
+    await page.press('ADD WHOLE ORDER')
+    await vi.waitFor(() => expect(page.at.querySelector<HTMLSelectElement>('select[disabled]')?.value).toBe('CIF'))
+    await send()
+    expect(asked()).toEqual({
+      ...{ issuer: 'n1', module: 'FIN', description: null, bl_type: null, bl_originals: null },
+      lines: [{ line_id: L1, qty: 40 }],
+    })
+    expect(server.calls.filter(c => c.on === 'rpc.fn_shipment_from_orders')).toHaveLength(0)
+    expect(router.push).toHaveBeenCalledWith('/shipments/asked')
+  })
+
+  it('says when there is nothing to ask for', async () => {
+    await page.leave()
+    page = await partOf(NewShipmentForm, { choices: { PO: theirs.SO, SO: theirs.SO }, issued: true })
+    expect(page.text()).toContain('There is no approved order issued to your organization')
+    expect(page.button('CREATE SHIPPING REQUEST')).toBeFalsy()
+  })
+
+  it('stands in the portal only when goods are free, and the goods asked for are shown', async () => {
+    await page.leave()
+    page = await partOf(AskToShip, { choices: theirs })
+    expect(page.text()).toContain('Purchase orders: 2')
+    expect(page.at.querySelector('a')?.getAttribute('href')).toBe('/portal/requests/new')
+    await page.leave()
+    page = await partOf(AskToShip, { choices: { PO: theirs.SO, SO: theirs.SO } })
+    expect(page.text()).toBe('')
+    await page.leave()
+    const good = { id: 'g', order_no: 'PO-1', line_no: 1, item_code: 'YARN', description: 'Cotton', uom: 'KG', qty: 40 }
+    page = await partOf(AskedGoods, { goods: [good] })
+    expect(page.text()).toContain('PO-1 / 1')
+    expect(page.text()).toContain('YARN · Cotton')
+    expect(page.text()).toContain('40 KG')
+  })
 })

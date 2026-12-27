@@ -12006,5 +12006,22 @@
   "CONTRACT, TARIFF OR SPOT QUOTE": "SÖZLEŞME, TARİFE VEYA SPOT TEKLİF",
   "Prices compared in": "Fiyatların karşılaştırıldığı para birimi",
   "No e-mail was sent. The comparison stands on the page APPROVALS.": "E-posta gönderilmedi. Karşılaştırma ONAYLAR sayfasında duruyor.",
-  "There is already a usual route with this mode of transport": "Bu taşıma şekliyle zaten bir olağan güzergâh var"
+  "There is already a usual route with this mode of transport": "Bu taşıma şekliyle zaten bir olağan güzergâh var",
+  "Purchase orders of": "Şu kuruluşun satın alma siparişleri",
+  "Sales orders of": "Şu kuruluşun satış siparişleri",
+  "You see only the purchase orders issued to your organization. One organization per shipping request.": "Yalnızca kuruluşunuza verilen satın alma siparişlerini görürsünüz. Her sevkiyat talebi için bir kuruluş.",
+  "You see only the sales orders issued to your organization. One organization per shipping request.": "Yalnızca kuruluşunuza verilen satış siparişlerini görürsünüz. Her sevkiyat talebi için bir kuruluş.",
+  "No goods of an approved purchase order issued to your organization are free.": "Kuruluşunuza verilen onaylı bir satın alma siparişinde serbest mal yok.",
+  "No goods of an approved sales order issued to your organization are free.": "Kuruluşunuza verilen onaylı bir satış siparişinde serbest mal yok.",
+  "There is no approved order issued to your organization that you can ask to ship.": "Kuruluşunuza verilen ve sevkini talep edebileceğiniz onaylı bir sipariş yok.",
+  "Created by the vendor": "Tedarikçi tarafından oluşturuldu",
+  "Created by the customer": "Müşteri tarafından oluşturuldu",
+  "Created by the counterparty": "Karşı taraf tarafından oluşturuldu",
+  "Goods of approved orders issued to your organization are ready to ship": "Kuruluşunuza verilen onaylı siparişlerin malları sevke hazır",
+  "Goods you asked to ship": "Sevkini talep ettiğiniz mallar",
+  "Choose the organization that issued the orders first": "Önce siparişleri veren kuruluşu seçin",
+  "This organization has issued no orders to yours": "Bu kuruluş sizinkine sipariş vermedi",
+  "Choose goods of orders that were issued to your organization": "Kuruluşunuza verilen siparişlerden mal seçin",
+  "A vendor created a shipping request": "Bir tedarikçi sevkiyat talebi oluşturdu",
+  "A customer created a shipping request": "Bir müşteri sevkiyat talebi oluşturdu"
 }

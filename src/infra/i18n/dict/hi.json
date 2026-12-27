@@ -12006,5 +12006,22 @@
   "CONTRACT, TARIFF OR SPOT QUOTE": "अनुबंध, टैरिफ़ या स्पॉट कोटेशन",
   "Prices compared in": "कीमतों की तुलना की मुद्रा",
   "No e-mail was sent. The comparison stands on the page APPROVALS.": "कोई ई-मेल नहीं भेजा गया। तुलना स्वीकृतियाँ पेज पर है।",
-  "There is already a usual route with this mode of transport": "इस परिवहन माध्यम का सामान्य मार्ग पहले से है"
+  "There is already a usual route with this mode of transport": "इस परिवहन माध्यम का सामान्य मार्ग पहले से है",
+  "Purchase orders of": "इनके खरीद आदेश",
+  "Sales orders of": "इनके बिक्री ऑर्डर",
+  "You see only the purchase orders issued to your organization. One organization per shipping request.": "आपको केवल आपके संगठन को जारी किए गए खरीद आदेश दिखते हैं। प्रति शिपिंग अनुरोध एक संगठन।",
+  "You see only the sales orders issued to your organization. One organization per shipping request.": "आपको केवल आपके संगठन को जारी किए गए बिक्री ऑर्डर दिखते हैं। प्रति शिपिंग अनुरोध एक संगठन।",
+  "No goods of an approved purchase order issued to your organization are free.": "आपके संगठन को जारी किसी स्वीकृत खरीद आदेश का कोई माल उपलब्ध नहीं है।",
+  "No goods of an approved sales order issued to your organization are free.": "आपके संगठन को जारी किसी स्वीकृत बिक्री ऑर्डर का कोई माल उपलब्ध नहीं है।",
+  "There is no approved order issued to your organization that you can ask to ship.": "आपके संगठन को जारी ऐसा कोई स्वीकृत आदेश नहीं है जिसकी शिपिंग का आप अनुरोध कर सकें।",
+  "Created by the vendor": "विक्रेता द्वारा बनाया गया",
+  "Created by the customer": "ग्राहक द्वारा बनाया गया",
+  "Created by the counterparty": "प्रतिपक्ष द्वारा बनाया गया",
+  "Goods of approved orders issued to your organization are ready to ship": "आपके संगठन को जारी स्वीकृत आदेशों का माल शिपिंग के लिए तैयार है",
+  "Goods you asked to ship": "वह माल जिसकी शिपिंग का आपने अनुरोध किया",
+  "Choose the organization that issued the orders first": "पहले वह संगठन चुनें जिसने आदेश जारी किए",
+  "This organization has issued no orders to yours": "इस संगठन ने आपके संगठन को कोई आदेश जारी नहीं किया है",
+  "Choose goods of orders that were issued to your organization": "आपके संगठन को जारी आदेशों का माल चुनें",
+  "A vendor created a shipping request": "एक विक्रेता ने शिपिंग अनुरोध बनाया",
+  "A customer created a shipping request": "एक ग्राहक ने शिपिंग अनुरोध बनाया"
 }

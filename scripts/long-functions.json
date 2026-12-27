@@ -83,7 +83,6 @@
   "src/features/platform/components/website/AssistantPanel.tsx AssistantPanel": "One settings form with one save, and the list of questions that was read with it.",
   "src/features/platform/components/website/LoginEditor.tsx LoginForm": "One form with a box for every word and picture of the sign-in page; the state is a hook of its own.",
   "src/features/reports/components/Overview.tsx Overview": "A report: five numbers and two panels of bars from one answer, markup only.",
-  "src/features/shipments/components/NewShipmentForm.tsx NewShipmentForm": "One form with one send; its three parts are components, here are the check, the creation and what is said when refused.",
   "src/features/shipments/components/QuotationForm.tsx QuotationForm": "One quotation: the head, the lines and the total are saved together. Lines and total are components.",
   "src/features/signup/components/EmailCodeForm.tsx EmailCodeForm": "One form: the address, the password that allows the change and the code sent to the address follow one another on one state.",
   "src/features/signup/components/OnboardingClient.tsx useOnboarding": "What a person fills in over several steps is one record; each step checks its part, stores it and goes on.",

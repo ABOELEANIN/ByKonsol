@@ -1772,6 +1772,7 @@ export type Database = {
           connection_id: string | null
           mot_code: string | null
           is_request: boolean
+          asked_by_party: boolean
         }
         Insert: {
           id?: string
@@ -1815,6 +1816,7 @@ export type Database = {
           connection_id?: string | null
           mot_code?: string | null
           is_request?: boolean
+          asked_by_party?: boolean
         }
         Update: {
           id?: string
@@ -1858,6 +1860,7 @@ export type Database = {
           connection_id?: string | null
           mot_code?: string | null
           is_request?: boolean
+          asked_by_party?: boolean
         }
         Relationships: []
       }
@@ -3203,6 +3206,7 @@ export type Database = {
           created_at: string | null
           updated_at: string | null
           is_request: boolean | null
+          asked_by_party: boolean | null
         }
         Relationships: []
       }
@@ -5183,6 +5187,28 @@ export type Database = {
           p: JsonInput | null
         }
         Returns: JsonResult
+      }
+      fn_issued_choices: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_issued_goods: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_issued_queue: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
+      fn_issued_request: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
       }
       fn_item_meta: {
         Args: {

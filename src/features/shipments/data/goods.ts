@@ -8,6 +8,19 @@ export const orderQueue = (db: Db, p: Json) => db.rpc('fn_order_queue', { p })
 /** public.fn_shipment_from_orders: creates and starts a shipment with these goods, or nothing at all. Gives its id. */
 export const shipmentFromOrders = (db: Db, p: Json) => db.rpc('fn_shipment_from_orders', { p })
 
+// ---- the other side: a vendor or customer that asks for goods of orders issued to it (docs/adr/0044)
+/** public.fn_issued_choices: the organizations whose approved orders issued to mine still have free goods. */
+export const issuedChoices = (db: Db) => db.rpc('fn_issued_choices')
+
+/** public.fn_issued_queue: the free lines of these orders, without prices; the same answer as fn_order_queue. */
+export const issuedQueue = (db: Db, p: Json) => db.rpc('fn_issued_queue', { p })
+
+/** public.fn_issued_request: creates and starts a shipping request in the organization that issued the orders. Gives its id. */
+export const issuedRequest = (db: Db, p: Json) => db.rpc('fn_issued_request', { p })
+
+/** public.fn_issued_goods: the goods of a request that my organization created there. */
+export const issuedGoods = (db: Db, id: string) => db.rpc('fn_issued_goods', { p_shipment: id })
+
 /** public.fn_shipment_start_choices: the kinds of shipment this person may create, and the vendors and customers with free goods. */
 export const startChoices = (db: Db) => db.rpc('fn_shipment_start_choices')
 

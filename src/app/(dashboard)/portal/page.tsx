@@ -1,11 +1,12 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/infra/supabase/server'
 import { getMe } from '@/infra/session/me'
-import { needed } from '@/shared/lib/answers'
+import { needed, recordOf } from '@/shared/lib/answers'
 import { QueueClient } from '@/features/work'
 import { SharedTable } from '@/features/shipments/list'
-import { myTenders, shipmentsSharedWithMe } from '@/features/shipments/pages'
-import { RequestList } from '@/features/shipments/tenders'
+import { issuedChoices, myTenders, shipmentsSharedWithMe } from '@/features/shipments/pages'
+import { AskToShip, RequestList } from '@/features/shipments/tenders'
+import type { StartChoices } from '@/features/shipments/new'
 
 export default async function PortalPage() {
   const me = await getMe()
@@ -13,9 +14,11 @@ export default async function PortalPage() {
   // an external organization has no SHIPMENTS page: the ones it takes part in stand under its steps
   const db = await createClient()
   const shared = me.company_type === 'stakeholder' ? needed(await shipmentsSharedWithMe(db)) : null
-  const requests = needed(await myTenders(db)) ?? []
+  const [tenders, issued] = await Promise.all([myTenders(db), issuedChoices(db)])
+  const requests = needed(tenders) ?? []
   return (
     <>
+      <AskToShip choices={recordOf<StartChoices>(needed(issued))} />
       {requests.length > 0 && (
         <div style={{ padding: '0 32px' }}>
           <RequestList requests={requests} />

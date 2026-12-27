@@ -12006,5 +12006,22 @@
   "CONTRACT, TARIFF OR SPOT QUOTE": "계약, 요율표 또는 현물 견적",
   "Prices compared in": "가격 비교 통화",
   "No e-mail was sent. The comparison stands on the page APPROVALS.": "이메일이 발송되지 않았습니다. 비교는 승인 페이지에 있습니다.",
-  "There is already a usual route with this mode of transport": "이 운송 수단의 일반 경로가 이미 있습니다"
+  "There is already a usual route with this mode of transport": "이 운송 수단의 일반 경로가 이미 있습니다",
+  "Purchase orders of": "다음 조직의 구매 주문",
+  "Sales orders of": "다음 조직의 판매 주문",
+  "You see only the purchase orders issued to your organization. One organization per shipping request.": "귀하의 조직에 발행된 구매 주문만 표시됩니다. 선적 요청당 하나의 조직입니다.",
+  "You see only the sales orders issued to your organization. One organization per shipping request.": "귀하의 조직에 발행된 판매 주문만 표시됩니다. 선적 요청당 하나의 조직입니다.",
+  "No goods of an approved purchase order issued to your organization are free.": "귀하의 조직에 발행된 승인된 구매 주문 중 남은 물품이 없습니다.",
+  "No goods of an approved sales order issued to your organization are free.": "귀하의 조직에 발행된 승인된 판매 주문 중 남은 물품이 없습니다.",
+  "There is no approved order issued to your organization that you can ask to ship.": "배송을 요청할 수 있는, 귀하의 조직에 발행된 승인된 주문이 없습니다.",
+  "Created by the vendor": "공급업체가 생성함",
+  "Created by the customer": "고객이 생성함",
+  "Created by the counterparty": "거래 상대방이 생성함",
+  "Goods of approved orders issued to your organization are ready to ship": "귀하의 조직에 발행된 승인된 주문의 물품을 배송할 수 있습니다",
+  "Goods you asked to ship": "배송을 요청한 물품",
+  "Choose the organization that issued the orders first": "먼저 주문을 발행한 조직을 선택하세요",
+  "This organization has issued no orders to yours": "이 조직은 귀하의 조직에 주문을 발행하지 않았습니다",
+  "Choose goods of orders that were issued to your organization": "귀하의 조직에 발행된 주문의 물품을 선택하세요",
+  "A vendor created a shipping request": "공급업체가 선적 요청을 생성했습니다",
+  "A customer created a shipping request": "고객이 선적 요청을 생성했습니다"
 }
