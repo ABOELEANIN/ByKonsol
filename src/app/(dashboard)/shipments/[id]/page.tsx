@@ -173,6 +173,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
           reference,
           color: colorOf(module_code),
           ...beginOf(detail),
+          request: !!shipment.is_request,
           plan,
           tools,
         }}

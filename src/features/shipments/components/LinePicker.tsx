@@ -91,7 +91,7 @@ function Sum({ chosen }: { chosen: Picked[] }) {
       <Hint>{`ORDERS: ${orders} · GOODS: ${chosen.length}`}</Hint>
       {chosen.length > MOST_LINES && (
         <div role="alert" style={{ color: C.amber }}>
-          A shipment is created with 500 lines at most. Take some off.
+          A shipping request is created with 500 lines at most. Take some off.
         </div>
       )}
     </>

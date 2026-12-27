@@ -15,6 +15,8 @@ type Ship = {
   canSkip: boolean
   tools: SystemTool[]
   created?: string | null
+  /** Purchasing or Sales asked for it; Logistics makes the shipment later */
+  request?: boolean
   plan?: { planned_at: string | null } | null
 }
 
@@ -182,11 +184,13 @@ function First({ name, said, at }: { name: string; said: string; at: string | nu
   )
 }
 
-/** Steps 1 and 2 of every process: a team created the shipment, and Logistics plans its route */
-function Begin({ created, plan }: Pick<Ship, 'created' | 'plan'>) {
+/** Steps 1 and 2 of every process: a team created the shipping request, and Logistics plans its route */
+function Begin({ created, request, plan }: Pick<Ship, 'created' | 'request' | 'plan'>) {
   return (
     <>
-      {created && <First name="THE TRIGGER" said="Shipment created" at={created} />}
+      {created && (
+        <First name="THE TRIGGER" said={request ? 'Shipping request created' : 'Shipment created'} at={created} />
+      )}
       {plan && (
         <First
           name="THE PLAN"
@@ -238,7 +242,7 @@ export function PhaseList({ steps, m }: { steps: Step[] | null; m: Ship }) {
       >
         WORKFLOW PHASES
       </div>
-      <Begin created={m.created} plan={m.plan} />
+      <Begin created={m.created} request={m.request} plan={m.plan} />
       {phases.map(p => (
         <CollapseCard
           key={p.phase.id}

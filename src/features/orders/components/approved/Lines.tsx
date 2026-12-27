@@ -110,7 +110,7 @@ export function Lines({ kind }: { kind: OrderKind }) {
   const [versions, setVersions] = useState<QueueLine | null>(null)
   const { queue, why, load } = useQueue(kind, at.show, at.search.trim(), at.page)
   const tick = (l: QueueLine, on: boolean) => setTicked(t => (on ? [...t, l] : t.filter(x => x.id !== l.id)))
-  // a shipment has one vendor or one customer
+  // a shipping request has one vendor or one customer
   const several = new Set(ticked.map(l => l.party)).size > 1
   const start = () =>
     router.push(
@@ -151,7 +151,9 @@ export function Lines({ kind }: { kind: OrderKind }) {
       </div>
       {several && (
         <div role="status" style={{ padding: '0 16px 10px', color: C.amber, fontSize: 12 }}>
-          {kind === 'PO' ? 'A shipment has goods of one vendor only' : 'A shipment has goods of one customer only'}
+          {kind === 'PO'
+            ? 'A shipping request has goods of one vendor only'
+            : 'A shipping request has goods of one customer only'}
         </div>
       )}
       <NoAnswer why={why} again={() => void load()} />

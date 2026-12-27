@@ -7,20 +7,20 @@ import type { OrderKind } from '../lib/shipmentOrders'
 const WORDS = {
   PO: {
     label: 'VENDOR *',
-    hint: 'One vendor per shipment. Purchasing creates the FIN and LIN shipments.',
+    hint: 'One vendor per shipping request. Purchasing creates the FIN and LIN shipping requests.',
     none: 'No material of an approved purchase order is free.',
   },
   SO: {
     label: 'CUSTOMER *',
-    hint: 'One customer per shipment. Sales creates the FOU and LOU shipments.',
+    hint: 'One customer per shipping request. Sales creates the FOU and LOU shipping requests.',
     none: 'No finished goods of an approved sales order are free.',
   },
 }
 
 export const NobodyMay = () => (
   <div role="status" style={{ fontFamily: exo, fontSize: 14, color: C.sec }}>
-    Purchasing creates the FIN and LIN shipments, Sales creates the FOU and LOU shipments. Ask one of them or your
-    Logistics Manager.
+    Purchasing creates the FIN and LIN shipping requests, Sales creates the FOU and LOU shipping requests. Ask one of
+    them or your Logistics Manager.
   </div>
 )
 

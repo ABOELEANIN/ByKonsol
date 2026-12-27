@@ -2905,7 +2905,7 @@ test('the portal search: keys, completion, kinds, last searches, and nothing old
   // / opens it, Escape closes it; the kinds
   await page.keyboard.press('/')
   await expect(box).toBeFocused()
-  await expect(option(/^New shipment/)).toHaveAttribute('aria-selected', 'true')
+  await expect(option(/^New shipping request/)).toHaveAttribute('aria-selected', 'true')
   await page.keyboard.press('Escape')
   await expect(list).toHaveCount(0)
   await box.click()
@@ -9162,7 +9162,7 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   // nobody has compared the approval of the other one with the ERP yet
   await expect(main.getByText('PO-WAITS')).toHaveCount(0)
   await main.getByLabel('QUANTITY').fill('21')
-  await main.getByPlaceholder('Brief shipment description').fill('Tea')
+  await main.getByPlaceholder('Brief description of the request').fill('Tea')
   await create.click()
   await expect(main.getByText(/Only 20 of this line/)).toBeVisible()
   await main.getByLabel('INCOTERM').selectOption('FOB')
@@ -9170,7 +9170,7 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   await create.click()
   await page.waitForURL(/shipments\/[0-9a-f-]{36}/)
   const reference = () => screenSql(`select reference from public.shipments where description = 'Tea'`)
-  expect(reference()).toMatch(/^[A-Z0-9]{3}-FIN-\d{4}$/)
+  expect(reference()).toMatch(/^[A-Z0-9]{3}-SRQ-\d{4}$/)
 
   // THE PLAN (docs/adr/0037): the Logistics team chooses the route by the Incoterm
   await expect(main.getByText('Waits for the Logistics team')).toBeVisible()
@@ -9208,7 +9208,7 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   await save.click()
   await expect(main.getByRole('button', { name: 'CHANGE THE PLAN' })).toBeVisible()
   await expect(main.getByText('Route planned by the Logistics team')).toBeVisible()
-  expect(reference()).toMatch(/^[A-Z0-9]{3}-FIN-FCL-\d{4}$/)
+  expect(reference()).toMatch(/^[A-Z0-9]{3}-SRQ-\d{4}$/)
 
   // THE SERVICE (docs/adr/0038): what the organization arranges by the Incoterm is ticked at first
   await main.getByText('THE SERVICE', { exact: true }).click()
@@ -12173,7 +12173,7 @@ test('from an approved order to Finance: every step on its own page, by the peop
   await clerk.page.waitForURL(/shipments\/new\?kind=PO/)
   await expect(clerk.main.getByLabel('QUANTITY')).toHaveValue('500')
   await clerk.main.getByRole('button', { name: 'FIN', exact: true }).click()
-  await clerk.main.getByPlaceholder('Brief shipment description').fill(`Yarn ${no}`)
+  await clerk.main.getByPlaceholder('Brief description of the request').fill(`Yarn ${no}`)
   await clerk.main.locator('button[type="submit"]').click()
   await clerk.page.waitForURL(/shipments\/[0-9a-f-]{36}/)
   const shipment = screenSql(`select reference from public.shipments where description = 'Yarn ${no}'`)

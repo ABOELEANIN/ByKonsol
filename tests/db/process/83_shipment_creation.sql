@@ -56,6 +56,7 @@ select t.ok('creating a shipment', 'the goods of one vendor, or of one order', (
 -- ---------- how much ----------
 do $$ begin perform t.create_it('CS-1', t.from_sql(t.goods_of('C-1 1 30'))); end $$;
 select t.ok('creating a shipment', 'part of one line of one order', t.on_ship('CS-1') = 'C-1/1=30', t.on_ship('CS-1'));
+select t.ok('creating a shipment', 'it is a shipping request with a number of its own', (select is_request and reference ~ '^[A-Z0-9]{3}-SRQ-[0-9]{4}$' from public.shipments where id = t.id('CS-1')), (select reference from public.shipments where id = t.id('CS-1')));
 select t.ok('creating a shipment', 'its counterparty is the vendor of the order', t.with_whom('CS-1') = t.id('DELTA'));
 do $$ begin perform t.create_it('CS-2', t.from_sql(t.goods_of('C-1 1 70', 'C-1 2 40', 'C-2 1 10'), 'template', jsonb_build_object('counterparty_id', t.id('vendor_m')))); end $$;
 select t.ok('creating a shipment', 'the rest of one order and part of another', t.on_ship('CS-2') = 'C-1/1=70 C-1/2=40 C-2/1=10', t.on_ship('CS-2'));
@@ -67,6 +68,7 @@ select t.ok('creating a shipment', 'another order of the same vendor is added la
 select t.as_person('seller');
 select t.refused('creating a shipment', 'goods of two customers on one shipment', t.from_sql(t.goods_of('C-S1 1 5', 'C-S2 1 5'), 't_out'), 'one customer only');
 do $$ begin perform t.create_it('CS-3', t.from_sql(t.goods_of('C-S1 1 100', 'C-S1 2 30'), 't_out')); end $$;
+select t.ok('creating a shipment', 'requests are counted together, also those of Sales', (select count(distinct reference) = 3 and bool_and(is_request) from public.shipments where id in (t.id('CS-1'), t.id('CS-2'), t.id('CS-3'))));
 select t.ok('creating a shipment', 'Sales sends a whole sales order', t.on_ship('CS-3') = 'C-S1/1=100 C-S1/2=30' and t.with_whom('CS-3') = t.id('DELTA'), t.on_ship('CS-3'));
 select t.ok('creating a shipment', 'a customer whose goods are all on shipments has nothing of it left to offer', not exists (select 1 from jsonb_array_elements(public.fn_order_queue('{"kind": "SO", "search": "C-S1"}') -> 'lines')));
 select t.as_person('other_manager');

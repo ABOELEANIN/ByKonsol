@@ -32,7 +32,7 @@ export default async function NewShipmentPage(props: { searchParams: Promise<Sea
             letterSpacing: '0.03em',
           }}
         >
-          STEP 1 · NEW SHIPMENT
+          STEP 1 · NEW SHIPPING REQUEST
         </div>
       </div>
       <div

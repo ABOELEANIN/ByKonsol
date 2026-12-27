@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { SharedTable, ShipmentTable } from '@/features/shipments/list'
 import { mayCreateShipments, recentShipments, shipmentsSharedWithMe } from '@/features/shipments/pages'
 
-/** Purchasing, Sales and the managers create shipments; the others only see them */
+/** Purchasing, Sales and the managers create shipping requests; the others only see them */
 async function createsShipments(supabase: Awaited<ReturnType<typeof createClient>>) {
   const [inbound, outbound] = await Promise.all([
     mayCreateShipments(supabase, 'PO'),
@@ -34,7 +34,7 @@ const NewShipmentLink = ({ may }: { may: boolean | null }) =>
         textDecoration: 'none',
       }}
     >
-      + NEW SHIPMENT
+      + NEW SHIPPING REQUEST
     </Link>
   )
 
