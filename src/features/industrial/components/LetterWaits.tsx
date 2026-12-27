@@ -13,7 +13,9 @@ export type LetterWait = {
   item_code: string
   product: string
   letter: string | null
-  why: 'NO_LETTER' | 'NOT_IN_LETTER' | 'ABOVE_LETTER'
+  why: 'NO_LETTER' | 'NOT_IN_LETTER' | 'ABOVE_LETTER' | 'REST_OF_EXPORT' | 'REST_NOT_RECORDED'
+  /** The export declarations that used it */
+  exports?: string[]
   used: number
   waiting: number
   uom: string | null
@@ -26,7 +28,12 @@ const WHY: Opt[] = [
   { value: 'NO_LETTER', label: 'No letter for this product' },
   { value: 'NOT_IN_LETTER', label: 'The material is not in the letter' },
   { value: 'ABOVE_LETTER', label: 'More was used than the letter accepts' },
+  { value: 'REST_OF_EXPORT', label: 'Other goods of the same export declaration still need a letter' },
+  { value: 'REST_NOT_RECORDED', label: 'The export consumption is not saved for all goods of the export declaration' },
 ]
+
+/** The first three of a list, and how many more there are */
+const few = (list: string[]) => list.slice(0, 3).join(', ') + (list.length > 3 ? ` +${list.length - 3}` : '')
 
 /** Duty and VAT that stay suspended until the Industrial Control Authority accepts the use and the waste. Nothing waits: nothing is shown. */
 export function LetterWaits({ waits = [] }: { waits?: LetterWait[] }) {
@@ -46,6 +53,10 @@ export function LetterWaits({ waits = [] }: { waits?: LetterWait[] }) {
             Under temporary admission, duty and VAT stay suspended and their guarantee stays in use until accepted
             figures cover what the export used, waste included.
           </Hint>
+          <Hint>
+            An import declaration is settled in parts. An export declaration is settled only as a whole: all its goods
+            wait until the last of them can be settled.
+          </Hint>
         </div>
         <Table
           list="letter-waits"
@@ -62,6 +73,11 @@ export function LetterWaits({ waits = [] }: { waits?: LetterWait[] }) {
               <Named code={w.product} below={w.letter} />
               <Td>
                 <Word>{labelIn(WHY, w.why)}</Word>
+                {!!w.exports?.length && (
+                  <div style={{ color: C.faint, fontSize: 12 }}>
+                    <Value>{few(w.exports)}</Value>
+                  </div>
+                )}
               </Td>
               <Num n={w.used} />
               <Num n={w.waiting} />

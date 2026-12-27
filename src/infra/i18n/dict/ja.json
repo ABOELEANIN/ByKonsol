@@ -11731,5 +11731,8 @@
   "The trademark incentive changed since this claim was saved. Open the claim as a draft and save it again.": "この請求の保存後に商標の奨励が変わりました。請求を下書きとして開き、保存し直してください。",
   "Added to the rate of the programme, in % of the value claimed. The day customs released the export decides.": "プログラムの率に加算されます（請求額に対する％）。税関が輸出を許可した日で決まります。",
   "All ports of discharge": "すべての揚地の港",
-  "No consignment fits this filter.": "このフィルターに合う貨物はありません。"
+  "No consignment fits this filter.": "このフィルターに合う貨物はありません。",
+  "Other goods of the same export declaration still need a letter": "同じ輸出申告の他の商品にまだ認可書が必要です",
+  "The export consumption is not saved for all goods of the export declaration": "輸出申告のすべての商品について輸出消費が保存されていません",
+  "An import declaration is settled in parts. An export declaration is settled only as a whole: all its goods wait until the last of them can be settled.": "輸入申告は部分ごとに精算されます。輸出申告は全体としてのみ精算されます。最後の商品が精算できるまで、すべての商品が待機します。"
 }
