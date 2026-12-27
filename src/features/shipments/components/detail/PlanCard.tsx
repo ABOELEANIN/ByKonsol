@@ -57,6 +57,9 @@ function PlanView({ plan }: { plan: ShipmentPlan }) {
           <Field shown label="PORT OF LOADING (POL)">
             <Shown value={plan.pol ?? ''} />
           </Field>
+          <Field shown label="PORT OF TRANSIT (POT)">
+            <Shown value={plan.pot ?? ''} />
+          </Field>
           <Field shown label="PORT OF DISCHARGE (POD)">
             <Shown value={plan.pod ?? ''} />
           </Field>
@@ -84,7 +87,7 @@ export default function PlanCard({ shipmentId, plan }: { shipmentId: string; pla
     <EditCard<ShipmentPlan, PlanForm>
       id="shipment-plan"
       title="THE PLAN"
-      note="Step 2 of every process: the Logistics team checks the Incoterm and plans the route."
+      note="Step 2, done by the Logistics team: check the Incoterm and plan the route."
       first={plan}
       may={plan.may}
       open={p => (p.planned_at ? 'CHANGE THE PLAN' : 'PLAN THE ROUTE')}

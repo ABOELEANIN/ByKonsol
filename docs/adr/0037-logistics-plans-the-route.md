@@ -11,12 +11,14 @@ and the ports, which these teams do not decide, and no place held the facilities
 ## Decision
 
 - **Step 2 is called THE PLAN**: the Logistics team, the managers and the portal admins see by the Incoterm (`md.inc`) who arranges each part of the way, and
-  choose the route. FIN and FOU: mode of transport (MOT), origin facility (OFC), port of loading (POL), port of discharge (POD), port of filing (POF) and
-  destination facility (DFC). LIN and LOU: MOT, OFC and DFC.
-- **Each fact stays in one place.** The mode and the ports are those of `public.shipments` and its journey (`ops.leg`); `ops.shipment_plan` holds only the
+  choose the route. FIN and FOU: mode of transport (MOT), origin facility (OFC), port of loading (POL), port of transit (POT), port of discharge
+  (POD), port of filing (POF) and destination facility (DFC). The port of transit stays empty when the goods go straight. LIN and LOU: MOT, OFC and DFC.
+- **Each fact stays in one place.** The mode and the ports are those of `public.shipments` and its journey (`ops.leg`, where the port of transit is the
+  first port in between); `ops.shipment_plan` holds only the
   two facilities, the port of filing, and who planned it when.
 - **A usual route for each vendor or customer** (`ops.party_route`), by kind of shipment, Incoterm and mode of transport. It fills the boxes of the next
-  plan, which a person still checks and saves.
+  plan, which a person still checks and saves. The route follows the mode that is chosen; a vendor with several modes has several routes. The Logistics team
+  sets the routes beforehand in the window of the vendor or customer (USUAL ROUTES), or keeps one while it plans. A route may leave boxes open.
 - **The mode of transport leaves THE TRIGGER.** A new shipment is called NIL-FIN-0001 until its first plan and NIL-FIN-FCL-0001 afterwards. The number itself
   never changes, and a message with the shorter name still finds the shipment.
 

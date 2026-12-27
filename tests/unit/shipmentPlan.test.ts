@@ -13,13 +13,13 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }), use
 
 const site = (id: string, name: string) => ({ id, name, kind: 'WHS', place: 'Izmir, TR' })
 const route = {
-  ...{ incoterm: 'FOB', mot: 'FCL', origin: 'o2', pol: 'TRIZM', pod: 'EGALY' },
+  ...{ incoterm: 'FOB', mot: 'FCL', origin: 'o2', pol: 'TRIZM', pot: 'GRPIR', pod: 'EGALY' },
   ...{ pof: 'EGCAI', destination: 'd1' },
 }
 const PLAN: ShipmentPlan = {
   ...{ module: 'FIN', abroad: true, inbound: true, may: true, planned_at: null, planned_by: null },
   incoterm: { code: 'FOB', name: 'Free on board', pre: 'S', export: 'S', main: 'B', import: 'B', on: 'B' },
-  ...{ mot: null, origin: null, pol: null, pod: null, pof: null, destination: null },
+  ...{ mot: null, origin: null, pol: null, pot: null, pod: null, pof: null, destination: null },
   ...{ from: 'Delta', to: 'Nile' },
   origins: [site('o1', 'Mill'), site('o2', 'Warehouse')],
   destinations: [site('d1', 'Factory')],
@@ -67,10 +67,42 @@ it('starts from the saved route of the vendor, takes another one, and saves what
   await page.press('Save as the usual route of this vendor')
   await page.press('SAVE')
   expect(sent()).toEqual({
-    ...{ mot: 'AFR', origin: 'o1', pol: 'TRIZM', pod: 'EGALY', pof: 'EGCAI', destination: 'd1', keep: true },
+    ...{
+      mot: 'AFR',
+      origin: 'o1',
+      pol: 'TRIZM',
+      pot: 'GRPIR',
+      pod: 'EGALY',
+      pof: 'EGCAI',
+      destination: 'd1',
+      keep: true,
+    },
   })
   expect(page.text()).toContain('Nadia')
   expect(page.button('CHANGE THE PLAN')).toBeTruthy()
+})
+
+it('a vendor with a route for each mode of transport: the boxes follow the mode that is chosen', async () => {
+  const air = { ...route, mot: 'AFR', origin: 'o1', pol: 'TRIST', pod: 'EGCAI' }
+  const any = { ...route, incoterm: null, mot: 'LCL', origin: null, pol: 'TRMER' }
+  await open({ routes: [route, air, any] })
+  await page.press('PLAN THE ROUTE')
+  expect(boxes()).toEqual(['', '', '', 'd1'])
+  const mode = 'select:has(option[value=AFR])'
+  await page.type('AFR', mode)
+  expect(boxes()).toEqual(['1', 'AFR', 'o1', 'd1'])
+  // a route for any Incoterm, that leaves the origin facility open
+  await page.type('LCL', mode)
+  expect(boxes()).toEqual(['2', 'LCL', 'o1', 'd1'])
+  // no route by courier: the ports of the route before it do not stay
+  await page.type('FEX', mode)
+  expect(boxes()).toEqual(['', 'FEX', 'o1', 'd1'])
+  await page.press('SAVE')
+  expect(sent()).toMatchObject({ mot: 'FEX', pol: '', pot: '', pod: '', pof: '' })
+  await page.leave()
+  await open({ routes: [route, air], mot: 'AFR' })
+  await page.press('PLAN THE ROUTE')
+  expect(boxes()).toEqual(['1', 'AFR', 'o1', 'd1'])
 })
 
 it('without a saved route: the only facility is chosen already, a mainland shipment sends no ports', async () => {

@@ -17,6 +17,8 @@ export type Route = {
   mot: string | null
   origin: string | null
   pol: string | null
+  /** Empty when the goods go straight to the port of discharge */
+  pot: string | null
   pod: string | null
   pof: string | null
   destination: string | null
@@ -39,12 +41,27 @@ export type ShipmentPlan = Route & {
   routes: (Route & { incoterm: string | null })[]
 }
 
-const KEYS = ['mot', 'origin', 'pol', 'pod', 'pof', 'destination'] as const
+const KEYS = ['mot', 'origin', 'pol', 'pot', 'pod', 'pof', 'destination'] as const
 export type PlanForm = Record<(typeof KEYS)[number] | 'keep' | 'route', string>
+
+/** The saved route for this mode of transport: the one with the Incoterm of the shipment, else one for any Incoterm; -1 when there is none */
+function routeAt(p: ShipmentPlan, mot: string): number {
+  const at = (code: string | null) => p.routes.findIndex(r => r.mot === mot && r.incoterm === code)
+  const exact = at(p.incoterm?.code ?? null)
+  return exact < 0 ? at(null) : exact
+}
+
+/** The mode of transport is known, or every route that fits has the same one; else the person chooses it first */
+function firstMode(p: ShipmentPlan): string {
+  if (p.mot) return p.mot
+  const fits = p.routes.filter(r => r.incoterm === null || r.incoterm === p.incoterm?.code)
+  const modes = new Set(fits.map(r => r.mot))
+  return modes.size === 1 ? (fits[0].mot ?? '') : ''
+}
 
 /** What the boxes show at first: the plan, else the saved route of the vendor or customer that fits, else what is known already */
 export function planForm(p: ShipmentPlan): PlanForm {
-  const at = p.planned_at ? -1 : p.routes.findIndex(r => r.incoterm === (p.incoterm?.code ?? null))
+  const at = p.planned_at ? -1 : routeAt(p, firstMode(p))
   const from: Partial<Route> = p.routes[at] ?? {}
   const only = (sites: PlanSite[]) => (sites.length === 1 ? sites[0].id : '')
   const start = Object.fromEntries(KEYS.map(k => [k, p[k] || from[k] || ''])) as PlanForm
@@ -57,13 +74,22 @@ export function planForm(p: ShipmentPlan): PlanForm {
   }
 }
 
-/** The boxes that a saved route fills */
-export const routeInto = (r: Route) => KEYS.map(k => [k, r[k] || ''] as const)
+/** The boxes that a saved route fills; a facility that it leaves open stays as it is */
+export const routeInto = (r: Route) =>
+  KEYS.map(k => [k, r[k] || ''] as const).filter(([k, v]) => v || (k !== 'origin' && k !== 'destination'))
+
+/** Another mode of transport takes its own saved route; without one, the ports of the route before it are emptied */
+export function modeInto(p: ShipmentPlan, form: PlanForm, mot: string): (readonly [keyof PlanForm, string])[] {
+  const at = routeAt(p, mot)
+  if (at >= 0) return [...routeInto(p.routes[at]), ['route', String(at)]]
+  const ports = ['pol', 'pot', 'pod', 'pof', 'route'] as const
+  return [['mot', mot], ...(form.route ? ports.map(k => [k, ''] as const) : [])]
+}
 
 /** What is saved: a mainland shipment has no ports */
 export const planSaved = ({ route: _, keep, ...f }: PlanForm, abroad: boolean) => ({
   ...f,
-  ...(abroad ? {} : { pol: '', pod: '', pof: '' }),
+  ...(abroad ? {} : { pol: '', pot: '', pod: '', pof: '' }),
   keep: !!keep,
 })
 

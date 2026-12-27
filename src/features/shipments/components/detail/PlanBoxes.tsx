@@ -8,7 +8,7 @@ import { modesOf } from '@/shared/lib/loadTypes'
 import PortPicker, { type PortSearch } from '@/shared/ui/PortPicker'
 import { Tick } from '@/shared/ui/register'
 import { filingPlaces } from '../../data/shipments'
-import { routeInto, siteLabel, type PlanForm, type PlanSite, type ShipmentPlan } from '../../lib/plan'
+import { modeInto, routeInto, siteLabel, type PlanForm, type PlanSite, type ShipmentPlan } from '../../lib/plan'
 import { box, Field, grid } from './fields'
 import { font } from './look'
 
@@ -54,7 +54,7 @@ function SiteBox({ label, org, own, sites, value, set }: SiteProps & { set: (id:
 }
 
 const routeLabel = (r: ShipmentPlan['routes'][number]) =>
-  [r.incoterm, r.mot, r.pol && r.pod && `${r.pol} → ${r.pod}`].filter(Boolean).join(' · ')
+  [r.incoterm, r.mot, r.pol && r.pod && [r.pol, r.pot, r.pod].filter(Boolean).join(' → ')].filter(Boolean).join(' · ')
 
 /** The routes that were saved for this vendor or customer: one of them fills all the boxes */
 function SavedRoutes({ plan, form, set }: { plan: ShipmentPlan; form: PlanForm; set: Set }) {
@@ -87,6 +87,9 @@ function Ports({ shipmentId, form, set }: { shipmentId: string; form: PlanForm; 
       <Field label="PORT OF LOADING (POL)">
         <PortPicker value={form.pol} onChange={v => set('pol', v)} />
       </Field>
+      <Field label="PORT OF TRANSIT (POT)">
+        <PortPicker value={form.pot} onChange={v => set('pot', v)} />
+      </Field>
       <Field label="PORT OF DISCHARGE (POD)">
         <PortPicker value={form.pod} onChange={v => set('pod', v)} />
       </Field>
@@ -111,7 +114,11 @@ export function PlanBoxes({ shipmentId, plan, form, set }: Props) {
       <SavedRoutes {...{ plan, form, set }} />
       <div style={grid}>
         <Field label="MODE OF TRANSPORT (MOT)">
-          <select style={box} value={form.mot} onChange={e => set('mot', e.target.value)}>
+          <select
+            style={box}
+            value={form.mot}
+            onChange={e => modeInto(plan, form, e.target.value).forEach(([k, v]) => set(k, v))}
+          >
             <option value="">—</option>
             {modesOf(plan.module).map(m => (
               <option key={m.code} value={m.code}>

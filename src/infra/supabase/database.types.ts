@@ -6276,6 +6276,35 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: { code: string | null; title: string | null; cols: Json | null; key_cols: string[] | null }[]
       }
+      fn_party_filing_places: {
+        Args: {
+          p_rel: string | null
+          p_inbound: boolean | null
+          p_q?: string | null
+          p_limit?: number | null
+        }
+        Returns: JsonResult
+      }
+      fn_party_route_delete: {
+        Args: {
+          p_rel: string | null
+          p_id: string | null
+        }
+        Returns: undefined
+      }
+      fn_party_route_save: {
+        Args: {
+          p_rel: string | null
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_party_routes: {
+        Args: {
+          p_rel: string | null
+        }
+        Returns: JsonResult
+      }
       fn_password_changed: {
         Args: Record<PropertyKey, never>
         Returns: undefined

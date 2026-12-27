@@ -190,7 +190,7 @@ function Begin({ created, plan }: Pick<Ship, 'created' | 'plan'>) {
       {plan && (
         <First
           name="THE PLAN"
-          said={plan.planned_at ? 'Route planned' : 'Waits for the Logistics team'}
+          said={plan.planned_at ? 'Route planned by the Logistics team' : 'Waits for the Logistics team'}
           at={plan.planned_at}
         />
       )}

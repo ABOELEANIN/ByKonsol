@@ -1440,6 +1440,48 @@ test.describe('the window of one external organization', () => {
     await expect.poll(() => screenSql(`select count(*) from public.sites where name = 'Mill'`)).toBe('0')
   })
 
+  test('the usual routes of a vendor are set before there is a shipment, one for each mode of transport', async ({
+    page,
+  }) => {
+    const { drawer, field, save } = await open(page)
+    const routes = drawer.locator('section').filter({ hasText: /^Usual routes/i })
+    const add = async (mode: string) => {
+      await drawer.getByRole('button', { name: /ADD ROUTE/i }).click()
+      await field('KIND OF SHIPMENT').selectOption('FIN')
+      await field('INCOTERM').selectOption('FCA')
+      await field('MODE OF TRANSPORT').selectOption(mode)
+      await save()
+    }
+    await add('FCL')
+    await add('AFR')
+    await expect(routes.getByText(/^FCA · /)).toHaveCount(2)
+    // the same mode twice is refused, and the boxes stay
+    await drawer.getByRole('button', { name: /ADD ROUTE/i }).click()
+    await field('INCOTERM').selectOption('FCA')
+    await field('MODE OF TRANSPORT').selectOption('FCL')
+    await drawer
+      .getByRole('button', { name: /^save$/i })
+      .last()
+      .click()
+    await expect(page.getByText(/There is already a usual route/)).toBeVisible()
+    await field('KIND OF SHIPMENT').selectOption('LIN')
+    await expect(drawer.getByText('PORT OF TRANSIT (POT)')).toHaveCount(0)
+    await field('MODE OF TRANSPORT').selectOption('JMB')
+    await save()
+    await expect(routes.getByText(/^FCA · /)).toHaveCount(3)
+    for (let left = 2; left >= 0; left--) {
+      await routes
+        .getByRole('button', { name: /^delete$/i })
+        .first()
+        .click()
+      await page.getByRole('alertdialog').getByRole('button').last().click()
+      await expect(routes.getByRole('button', { name: /^delete$/i })).toHaveCount(left)
+    }
+    const left = `select count(*) from ops.party_route r join core.organizations o on o.organization_id = r.party_organization_id
+      where o.legal_name_en = 'Fresh Vendor'`
+    expect(screenSql(left)).toBe('0')
+  })
+
   test('a role of an external organization is ended', async ({ page }) => {
     const { drawer } = await open(page)
     await drawer.getByRole('button', { name: /^end role$/i }).click()
@@ -9137,14 +9179,16 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   const save = main.getByRole('button', { name: 'SAVE', exact: true })
   await save.click()
   await expect(main.getByText('Choose the port of discharge')).toBeVisible()
-  await ports.first().fill('alex')
+  // the port of transit stands between the two and may stay empty
+  await expect(ports).toHaveCount(2)
+  await ports.last().fill('alex')
   await list.getByRole('option', { name: /EGALY/ }).click()
   await main.getByPlaceholder('Search by name, code, country or customs office').fill('EGCAI')
   await list.getByRole('option', { name: /EGCAI/ }).click()
   await main.getByText('Save as the usual route of this vendor').click()
   await save.click()
   await expect(main.getByRole('button', { name: 'CHANGE THE PLAN' })).toBeVisible()
-  await expect(main.getByText('Route planned')).toBeVisible()
+  await expect(main.getByText('Route planned by the Logistics team')).toBeVisible()
   expect(reference()).toMatch(/^[A-Z0-9]{3}-FIN-FCL-\d{4}$/)
   await main.getByText('ORDERS OF THE SHIPMENT').click()
   await expect(main.getByText('Approved in the ERP: 2026-12-11 · ERP-9')).toBeVisible()

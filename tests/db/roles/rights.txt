@@ -755,6 +755,7 @@ run | fn_org_reorder(uuid,text,uuid[]) | SL
 run | fn_org_restore_defaults(uuid) | SL
 run | fn_partner_list(uuid) | SLDIU
 run | fn_partner_list_v2(uuid) | SLDIU
+run | fn_party_route_delete(uuid,uuid) | S
 run | fn_password_changed() | LDIU
 run | fn_publish_site(text,jsonb) | S
 run | fn_pv2_decide(uuid,boolean) | S

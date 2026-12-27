@@ -10,8 +10,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - THE TRIGGER, step 1 of every process: Purchasing creates the FIN and LIN shipments and Sales the FOU and LOU ones. The vendor or customer is chosen first,
   then whole orders or single goods of one or more approved orders, each in full or in part. A shipment has one vendor or customer.
 - THE PLAN, step 2 of every process: on the page of a shipment the Logistics team sees by the Incoterm who arranges what, and chooses the mode of transport,
-  the origin and destination facility, and for FIN and FOU the ports of loading, discharge and filing. A route saved for the vendor or customer fills the next
-  plan. NEW SHIPMENT no longer asks for the mode of transport and the ports.
+  the origin and destination facility, and for FIN and FOU the ports of loading, transit, discharge and filing. The usual routes of a vendor or customer, one
+  for each Incoterm and mode of transport, are set in its own window (USUAL ROUTES) or while planning, and fill the next plan. NEW SHIPMENT no longer asks for the mode of transport and the ports.
 - LANDED COST: the consignments show and are filtered by mode of transport (All, Sea, Air, Road, Rail, Express) and port of discharge.
 - Export support adds an incentive for goods exported under an own registered trademark: 2 % of the value for exports released up to 31 October 2026,
   1 % from 1 November 2026. SUPPORT PROGRAMMES keeps the trademarks and the rates with their days; a claim suggests the trademark of the brand.
