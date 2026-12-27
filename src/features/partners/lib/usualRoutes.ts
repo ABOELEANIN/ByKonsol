@@ -20,7 +20,8 @@ export type UsualRoutes = {
   /** The kinds of shipment with this organization: FIN and LIN from a vendor, FOU and LOU to a customer */
   kinds: string[]
   own: RouteSite[]
-  party: RouteSite[]
+  /** The facilities of the vendor or customer; each says for which kinds of shipment it can be chosen (docs/adr/0048) */
+  party: (RouteSite & { kinds: string[] })[]
   routes: UsualRoute[]
 }
 export type RouteForm = Record<Exclude<keyof UsualRoute, 'id'>, string> & { id?: string }
@@ -50,18 +51,26 @@ export const withKind = (f: RouteForm, kind: string): RouteForm => ({
   mot: modesOf(kind).some(m => m.code === f.mot) ? f.mot : '',
   ...(hasPorts(kind) ? {} : { pol: '', pot: '', pod: '', pof: '' }),
   ...(isInbound(kind) === isInbound(f.module) ? {} : { origin: '', destination: '' }),
+  // the facilities of the vendor or customer differ: at home and abroad they are in other countries
+  ...(kind === f.module ? {} : { [isInbound(kind) ? 'origin' : 'destination']: '' }),
 })
 
-/** Where the goods leave, and where they arrive */
-export const sidesOf = (all: UsualRoutes, kind: string): [RouteSite[], RouteSite[]] =>
-  isInbound(kind) ? [all.party, all.own] : [all.own, all.party]
+const sides = (kind: string, own: RouteSite[], party: RouteSite[]): [RouteSite[], RouteSite[]] =>
+  isInbound(kind) ? [party, own] : [own, party]
+/** Where the goods can leave, and where they can arrive */
+export const sidesOf = (all: UsualRoutes, kind: string) =>
+  sides(
+    kind,
+    all.own,
+    all.party.filter(s => s.kinds.includes(kind)),
+  )
 
 export const siteText = (s: RouteSite) => [s.name || '—', s.place].filter(Boolean).join(' · ')
 const nameOf = (sites: RouteSite[], id: string | null) => sites.find(s => s.id === id)?.name || '—'
 
 /** The way of the goods in one line: facility, ports, facility */
 export function wayOf(all: UsualRoutes, r: UsualRoute): string {
-  const [from, to] = sidesOf(all, r.module)
+  const [from, to] = sides(r.module, all.own, all.party)
   const ports = hasPorts(r.module) ? [r.pol || '—', ...(r.pot ? [r.pot] : []), r.pod || '—'] : []
   return [nameOf(from, r.origin), ...ports, nameOf(to, r.destination)].join(' → ')
 }

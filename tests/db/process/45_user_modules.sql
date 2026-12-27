@@ -88,3 +88,5 @@ select t.as_person('purchaser');
 select t.ok('user modules', 'switched on again, everything is back', exists (select 1 from public.shipments where id = t.id('UM-1')) and exists (select 1 from public.fn_queue()));
 reset role;
 select t.ok('user modules', 'who chose it is in the history', exists (select 1 from audit.change_log where table_name = 'public.user_module_settings'));
+-- the rest of the story has no Logistics Director: with one, the approvals would go to the Director (docs/adr/0049)
+update public.director_organizations set ended_at = now() where user_id = t.id('um_director');

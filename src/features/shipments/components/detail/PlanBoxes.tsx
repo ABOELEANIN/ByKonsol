@@ -8,7 +8,7 @@ import PortPicker, { type PortSearch } from '@/shared/ui/PortPicker'
 import { Tick } from '@/shared/ui/register'
 import { filingPlaces } from '../../data/shipments'
 import { modeInto, routeInto, siteLabel, type PlanForm, type PlanSite, type ShipmentPlan } from '../../lib/plan'
-import { box, Field, grid } from './fields'
+import { box, Field, wide } from './fields'
 import { font } from './look'
 
 type Set = (key: keyof PlanForm, value: string) => void
@@ -26,10 +26,21 @@ const filingFor =
     return { list, why: unread(answer) }
   }
 
-type SiteProps = { label: string; org: string | null; own: boolean; sites: PlanSite[]; value: string }
-/** The facilities of one side; a missing one is added where the facilities of that organization are kept */
-function SiteBox({ label, org, own, sites, value, set }: SiteProps & { set: (id: string) => void }) {
-  const add = own ? '/admin/locations' : `/external-organizations?q=${encodeURIComponent(org ?? '')}`
+type SiteProps = {
+  label: string
+  org: string | null
+  party: 'Vendor' | 'Customer' | null
+  sites: PlanSite[]
+  value: string
+}
+const NONE = {
+  Vendor: 'The vendor has no facility in the country of origin yet.',
+  Customer: 'The customer has no facility in the country of destination yet.',
+}
+/** The facilities of one side: of the vendor or customer (party), or of the organization itself (docs/adr/0048). A missing one is
+ *  added where the facilities of that side are kept. */
+function SiteBox({ label, org, party, sites, value, set }: SiteProps & { set: (id: string) => void }) {
+  const add = party ? `/external-organizations?q=${encodeURIComponent(org ?? '')}` : '/admin/locations'
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 5, minWidth: 0 }}>
       <Field label={label}>
@@ -43,11 +54,20 @@ function SiteBox({ label, org, own, sites, value, set }: SiteProps & { set: (id:
         </select>
       </Field>
       <span style={{ fontFamily: font, fontSize: 12, color: 'var(--byk-dim)' }}>
-        <span translate="no">{org || '—'}</span>{' '}
-        <Link href={add} style={{ color: '#129AF1', textDecoration: 'underline' }}>
-          Add a facility
-        </Link>
+        {party && (
+          <>
+            <span>{party}</span>
+            {' · '}
+          </>
+        )}
+        <span translate="no">{org || '—'}</span>
       </span>
+      {party && !sites.length && (
+        <span style={{ fontFamily: font, fontSize: 12, color: 'var(--byk-dim)' }}>{NONE[party]}</span>
+      )}
+      <Link href={add} style={{ fontFamily: font, fontSize: 12, color: '#129AF1', textDecoration: 'underline' }}>
+        Add a facility
+      </Link>
     </div>
   )
 }
@@ -82,7 +102,7 @@ function SavedRoutes({ plan, form, set }: { plan: ShipmentPlan; form: PlanForm; 
 function Ports({ shipmentId, form, set }: { shipmentId: string; form: PlanForm; set: Set }) {
   const filing = useMemo(() => filingFor(shipmentId), [shipmentId])
   return (
-    <>
+    <div style={wide(260)}>
       <Field label="PORT OF LOADING (POL)">
         <PortPicker value={form.pol} onChange={v => set('pol', v)} />
       </Field>
@@ -100,17 +120,17 @@ function Ports({ shipmentId, form, set }: { shipmentId: string; form: PlanForm; 
           placeholder="Search by name, code, country or customs office"
         />
       </Field>
-    </>
+    </div>
   )
 }
 
 type Props = { shipmentId: string; plan: ShipmentPlan; form: PlanForm; set: Set }
-/** The boxes of THE MOVEMENT, in the order the goods move */
+/** The boxes of THE MOVEMENT: the mode and the two facilities, then the ports in the order the goods move */
 export function PlanBoxes({ shipmentId, plan, form, set }: Props) {
   return (
     <>
       <SavedRoutes {...{ plan, form, set }} />
-      <div style={grid}>
+      <div style={wide(340)}>
         <Field label="MODE OF TRANSPORT (MOT)">
           <select
             style={box}
@@ -126,16 +146,16 @@ export function PlanBoxes({ shipmentId, plan, form, set }: Props) {
           </select>
         </Field>
         <SiteBox
-          {...{ label: 'ORIGIN FACILITY (OFC)', org: plan.from, own: !plan.inbound }}
+          {...{ label: 'ORIGIN FACILITY (OFC)', org: plan.from, party: plan.inbound ? 'Vendor' : null }}
           {...{ sites: plan.origins, value: form.origin, set: v => set('origin', v) }}
         />
-        {plan.abroad && <Ports {...{ shipmentId, form, set }} />}
         <SiteBox
-          {...{ label: 'DESTINATION FACILITY (DFC)', org: plan.to, own: plan.inbound }}
+          {...{ label: 'DESTINATION FACILITY (DFC)', org: plan.to, party: plan.inbound ? null : 'Customer' }}
           {...{ sites: plan.destinations, value: form.destination, set: v => set('destination', v) }}
         />
       </div>
-      <div style={{ marginTop: 14 }}>
+      {plan.abroad && <Ports {...{ shipmentId, form, set }} />}
+      <div>
         <Tick on={!!form.keep} set={on => set('keep', on ? 'yes' : '')}>
           {plan.inbound ? 'Save as the usual route of this vendor' : 'Save as the usual route of this customer'}
         </Tick>

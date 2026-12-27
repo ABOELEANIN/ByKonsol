@@ -95,7 +95,7 @@ export function RouteForm({ rel, all, form, busy, setForm, onSave }: Props & Act
   const [from, to] = sidesOf(all, form.module)
   return (
     <div style={{ border: `1px solid ${C.border}`, borderRadius: 8, padding: 12, marginBottom: 10 }}>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: 10 }}>
         <Pick
           {...{ label: t('KIND OF SHIPMENT'), required: true, value: form.module }}
           list={all.kinds.map(k => ({ value: k, label: `${k} · ${t(KIND_NAME[k])}` }))}

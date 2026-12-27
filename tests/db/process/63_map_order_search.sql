@@ -27,6 +27,8 @@ create function t.found_ships(words text[]) returns text language sql stable sec
   select string_agg(s.reference, ' ' order by s.reference) from jsonb_array_elements(public.fn_map_order_search(words)) x join public.shipments s on s.id = (x ->> 'id')::uuid $$;
 grant execute on all functions in schema t to public;
 
+-- the Logistics Director of 45_user_modules.sql, only here
+update public.director_organizations set ended_at = null where user_id = t.id('um_director');
 set role authenticated;
 select t.as_person('manager');
 select t.ok('map search', 'a PO number finds its shipment, not the test run', t.found_ships('{mapo-77}') = 'MAP-PO', t.found_ships('{mapo-77}'));
@@ -72,3 +74,5 @@ select t.ok('map search', 'what the map has already, two letters and no word fin
 select t.as_person('platform');
 select t.ok('map search', 'a Portal Admin finds it in its own organization, not in another', t.on_map('{map-old}', t.id('NILE')) = 'MAP-OLD:DELIVERED' and t.on_map('{map-old}', t.id('OTHER')) is null);
 reset role;
+select t.as_person('platform');
+update public.director_organizations set ended_at = now() where user_id = t.id('um_director');

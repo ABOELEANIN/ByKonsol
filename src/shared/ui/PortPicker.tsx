@@ -180,15 +180,7 @@ export default function PortPicker({
     <div ref={wrap} style={{ position: 'relative' }}>
       {value && !open ? (
         <div style={{ ...box, display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span
-            dir="auto"
-            style={{
-              flex: 1,
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-            }}
-          >
+          <span dir="auto" style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
             {label || value}
           </span>
           <button

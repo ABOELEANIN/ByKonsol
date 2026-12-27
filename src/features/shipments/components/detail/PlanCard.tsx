@@ -2,10 +2,12 @@
 import { createClient } from '@/infra/supabase/client'
 import { modesOf, truckLabel } from '@/shared/lib/loadTypes'
 import { LoadSign } from '@/shared/ui/LoadSign'
+import { PortName } from '@/shared/ui/PortName'
 import { savePlan } from '../../data/shipments'
 import { planForm, planSaved, siteName, type PlanForm, type ShipmentPlan } from '../../lib/plan'
 import { EditCard } from './EditCard'
-import { Field, grid, Shown } from './fields'
+import { Field, Shown, wide } from './fields'
+import { font } from './look'
 import { PlanBoxes } from './PlanBoxes'
 
 function TruckType({ truck }: { truck: string | null }) {
@@ -20,39 +22,43 @@ function TruckType({ truck }: { truck: string | null }) {
   )
 }
 
+const PORTS = [
+  ['PORT OF LOADING (POL)', 'pol'],
+  ['PORT OF TRANSIT (POT)', 'pot'],
+  ['PORT OF DISCHARGE (POD)', 'pod'],
+  ['PORT OF FILING (POF)', 'pof'],
+] as const
+
 function PlanView({ plan }: { plan: ShipmentPlan }) {
   const mode = modesOf(plan.module).find(m => m.code === plan.mot)?.label ?? ''
   return (
-    <div className="byk-kpi" style={grid}>
-      <Field shown label="MODE OF TRANSPORT (MOT)">
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-          <LoadSign load={plan.mot ?? ''} size={30} />
-          <Shown value={mode} words />
-        </span>
-      </Field>
-      <TruckType truck={plan.truck} />
-      <Field shown label="ORIGIN FACILITY (OFC)">
-        <Shown value={siteName(plan.origins, plan.origin)} />
-      </Field>
+    <div>
+      <div style={wide(300)}>
+        <Field shown label="MODE OF TRANSPORT (MOT)">
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+            <LoadSign load={plan.mot ?? ''} size={30} />
+            <Shown value={mode} words />
+          </span>
+        </Field>
+        <TruckType truck={plan.truck} />
+        <Field shown label="ORIGIN FACILITY (OFC)">
+          <Shown value={siteName(plan.origins, plan.origin)} />
+        </Field>
+        <Field shown label="DESTINATION FACILITY (DFC)">
+          <Shown value={siteName(plan.destinations, plan.destination)} />
+        </Field>
+      </div>
       {plan.abroad && (
-        <>
-          <Field shown label="PORT OF LOADING (POL)">
-            <Shown value={plan.pol ?? ''} />
-          </Field>
-          <Field shown label="PORT OF TRANSIT (POT)">
-            <Shown value={plan.pot ?? ''} />
-          </Field>
-          <Field shown label="PORT OF DISCHARGE (POD)">
-            <Shown value={plan.pod ?? ''} />
-          </Field>
-          <Field shown label="PORT OF FILING (POF)">
-            <Shown value={plan.pof ?? ''} />
-          </Field>
-        </>
+        <div style={wide(240)}>
+          {PORTS.map(([label, key]) => (
+            <Field key={key} shown label={label}>
+              <span translate="no" style={{ fontFamily: font, fontSize: 14, color: 'var(--byk-text)' }}>
+                <PortName code={plan[key]} />
+              </span>
+            </Field>
+          ))}
+        </div>
       )}
-      <Field shown label="DESTINATION FACILITY (DFC)">
-        <Shown value={siteName(plan.destinations, plan.destination)} />
-      </Field>
       {plan.planned_by && (
         <Field shown label="PLANNED BY">
           <Shown value={plan.planned_by} />

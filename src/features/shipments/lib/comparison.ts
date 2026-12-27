@@ -69,7 +69,7 @@ export type Comparison = {
   /** Whether this person may select an offer now, or decide */
   may: boolean
   decide: boolean
-  why: 'OWN' | 'FOR_PREPARER' | 'OTHER_AREA' | null
+  why: 'OWN' | 'FOR_PREPARER' | 'OTHER_AREA' | 'DIRECTOR' | null
   history: Sent[]
 }
 

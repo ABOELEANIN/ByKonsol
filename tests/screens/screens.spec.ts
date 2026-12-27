@@ -5235,8 +5235,8 @@ test('the menu layout editor: a change made while saving stays, and no answer is
 
 test("the director's desk: no answer is told, and only the open list is shown", async ({ page }) => {
   addPerson('steering', 'logistics_director', 'manager')
-  screenSql(`insert into public.director_organizations (user_id, tenant_id)
-    select id, tenant_id from public.users where username = 'steering' on conflict do nothing`)
+  screenSql(`insert into public.director_organizations (user_id, tenant_id, lm_approves_since)
+    select id, tenant_id, now() from public.users where username = 'steering' on conflict do nothing`)
   const main = page.getByRole('main')
   const refuse = (r: Route) => r.fulfill({ status: 500, json: { message: 'no answer' } })
   await signIn(page, 'steering')
@@ -8981,8 +8981,8 @@ test("the director's desk: one new good, external organization and location for 
   page,
 }) => {
   addPerson('desk_head', 'logistics_director', 'manager')
-  screenSql(`insert into public.director_organizations (user_id, tenant_id)
-    select d.id, m.tenant_id from public.users d, public.users m
+  screenSql(`insert into public.director_organizations (user_id, tenant_id, lm_approves_since)
+    select d.id, m.tenant_id, now() from public.users d, public.users m
      where d.username = 'desk_head' and m.username in ('manager', 'delta_manager') on conflict do nothing`)
   screenSql(`insert into public.role_types (code, name) values ('CRR', 'Carrier') on conflict do nothing`)
   const main = page.getByRole('main')
@@ -9590,8 +9590,8 @@ test('a temporary password is changed before anything else, and each refusal is 
 
 test('acting as an internal user: found, refused, started, changed and stopped', async ({ page }) => {
   addPerson('acting_head', 'logistics_director', 'manager')
-  screenSql(`insert into public.director_organizations (user_id, tenant_id)
-    select id, tenant_id from public.users where username = 'acting_head' on conflict do nothing`)
+  screenSql(`insert into public.director_organizations (user_id, tenant_id, lm_approves_since)
+    select id, tenant_id, now() from public.users where username = 'acting_head' on conflict do nothing`)
   addPerson('amal_desk', 'stakeholder_user', 'manager')
   addPerson('basma_desk', 'stakeholder_user', 'manager')
   const drawer = page.getByRole('dialog')
@@ -11353,8 +11353,8 @@ test('director and manager at once: the choice is asked again when it could not 
   page,
 }) => {
   addPerson('two_seats', 'logistics_director', 'manager')
-  screenSql(`insert into public.director_organizations (user_id, tenant_id)
-    select id, tenant_id from public.users where username = 'two_seats' on conflict do nothing`)
+  screenSql(`insert into public.director_organizations (user_id, tenant_id, lm_approves_since)
+    select id, tenant_id, now() from public.users where username = 'two_seats' on conflict do nothing`)
   const down = (r: Route) => r.fulfill({ status: 500, json: { message: 'Not now' } })
   let silent = true
   await page.route('**/rpc/fn_director_overview*', async r => {
@@ -11468,8 +11468,8 @@ test('the language: chosen before the website, changed there and on the sign-in 
 test('LD/LM management: a director hands the seat to a person of the organization or takes it', async ({ page }) => {
   addPerson('seat_giver', 'logistics_director', 'manager')
   addPerson('seat_taker', 'stakeholder_user', 'manager')
-  screenSql(`insert into public.director_organizations (user_id, tenant_id)
-    select id, tenant_id from public.users where username = 'seat_giver' on conflict do nothing`)
+  screenSql(`insert into public.director_organizations (user_id, tenant_id, lm_approves_since)
+    select id, tenant_id, now() from public.users where username = 'seat_giver' on conflict do nothing`)
   const down = (r: Route) => r.fulfill({ status: 500, json: { message: 'Not now' } })
   const main = page.getByRole('main')
   // the seat itself stays with the manager the other tests sign in with

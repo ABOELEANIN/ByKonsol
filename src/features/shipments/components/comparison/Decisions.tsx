@@ -14,6 +14,7 @@ const STATUS = {
 const WHY = {
   OWN: 'You prepared this: another person has to approve it',
   FOR_PREPARER: 'You stand in for the person who prepared this: another manager has to decide',
+  DIRECTOR: 'The Logistics Director approves this',
   OTHER_AREA: 'The Logistics Manager or Director approves this comparison.',
 } as const
 

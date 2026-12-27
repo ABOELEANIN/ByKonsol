@@ -489,6 +489,19 @@ describe('who is Logistics Manager', () => {
     await p.press('CHANGE LM')
     expect(p.text()).toContain('Not allowed')
   })
+  it('the Director delegates the approvals to the Logistics Manager and takes them back', async () => {
+    at({ 'rpc.fn_director_delegate': [{ ...rows[0], lm_approves: '2026-12-27T20:00:00Z' }] })
+    const p = await draw(LmLdClient, { view: 'director' })
+    await p.press('DELEGATE THE APPROVALS TO THE LM')
+    expect(server.last('rpc.fn_director_delegate', 'call')).toEqual({ p_company: 'nile', p_on: true })
+    expect(p.text()).toContain('Delegated to the Logistics Manager')
+    expect(p.text()).toContain('The Logistics Manager approves now')
+    server.answers['rpc.fn_director_delegate'] = NO
+    await p.press('TAKE THE APPROVALS BACK')
+    expect(server.last('rpc.fn_director_delegate', 'call')).toEqual({ p_company: 'nile', p_on: false })
+    expect(p.text()).toContain('Not allowed')
+    expect(p.button('TAKE THE APPROVALS BACK')).toBeTruthy()
+  })
   it('a refusal keeps the choice open; no organizations and an unread list are told apart', async () => {
     at()
     const p = await draw(LmLdClient, { view: 'admin' })
