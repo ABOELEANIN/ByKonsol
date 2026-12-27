@@ -290,7 +290,7 @@ begin
           from cst.guarantee_move m left join cst.declaration d on d.id = m.declaration_id where m.guarantee_id = g.id), '[]'))
       order by x.last_day nulls last, g.guarantee_no) from cst.guarantee g join cst.fn_guarantees(v_t) x on x.id = g.id), '[]'),
     'claims', coalesce((select jsonb_agg(to_jsonb(c) - 'tenant_id' - 'created_at' - 'updated_at' || to_jsonb(m) || jsonb_build_object('recognised', cst.fn_claim_recognised(c.id),
-        'lines', coalesce((select jsonb_agg(jsonb_build_object('declaration_line_id', l.declaration_line_id, 'basis', l.basis, 'rate_pct', l.rate_pct, 'addition', l.addition, 'deduction', l.deduction, 'adjust_rule', l.adjust_rule, 'amount', l.amount,
+        'lines', coalesce((select jsonb_agg(jsonb_build_object('declaration_line_id', l.declaration_line_id, 'basis', l.basis, 'rate_pct', l.rate_pct, 'addition', l.addition, 'deduction', l.deduction, 'adjust_rule', l.adjust_rule, 'trademark_id', l.trademark_id, 'trademark_pct', l.trademark_pct, 'trademark', (select t.name from cst.trademark t where t.id = l.trademark_id), 'amount', l.amount,
             'declaration_no', d.declaration_no, 'line_no', dl.line_no, 'item_code', dl.item_code, 'description', dl.description) order by d.declaration_no, dl.line_no)
           from cst.claim_line l join cst.declaration_line dl on dl.id = l.declaration_line_id join cst.declaration d on d.id = dl.declaration_id where l.claim_id = c.id), '[]'),
         'files', coalesce((select jsonb_agg(jsonb_build_object('id', f.id, 'kind', f.kind, 'file_name', f.file_name, 'storage_path', f.storage_path, 'size_bytes', f.size_bytes, 'added_on', f.created_at::date,
@@ -298,7 +298,9 @@ begin
         'events', coalesce((select jsonb_agg(to_jsonb(e) - 'tenant_id' - 'claim_id' - 'created_by' || jsonb_build_object('by', (select u.full_name from public.users u where u.id = e.created_by),
             'reversed', exists (select 1 from cst.claim_event r where r.reverses_id = e.id)) order by e.id desc) from cst.claim_event e where e.claim_id = c.id), '[]'))
       order by c.created_at desc) from cst.claim c cross join lateral cst.fn_claim_money(c.id) m where c.tenant_id = v_t), '[]'),
-    'waits', cst.fn_tad_waits(v_t), 'programmes', cst.fn_programmes(), 'deadlines', coalesce((select jsonb_agg(jsonb_build_object('kind', x.kind, 'what', x.what, 'due', x.due, 'days_left', x.due - current_date,
+    'waits', cst.fn_tad_waits(v_t), 'programmes', cst.fn_programmes(),
+    'trademarks', coalesce((select jsonb_agg(to_jsonb(t) - 'tenant_id' - 'created_at' - 'updated_at' order by t.name, t.registered_on) from cst.trademark t where t.tenant_id = v_t), '[]'),
+    'trademark_rates', coalesce((select jsonb_agg(to_jsonb(r) - 'created_at' || jsonb_build_object('regulation', s.regulation, 'article', s.article, 'confirmed', cst.fn_source_confirmed(s.id)) order by r.exports_from nulls first) from cst.trademark_rate r join cst.reg_source s on s.id = r.source_id), '[]'), 'deadlines', coalesce((select jsonb_agg(jsonb_build_object('kind', x.kind, 'what', x.what, 'due', x.due, 'days_left', x.due - current_date,
         'told_on', (select max(n.told_at)::date from cst.last_day_notice n where n.tenant_id = v_t and n.kind = x.kind and n.what = x.what and n.due = x.due)) order by x.due, x.kind, x.what) from (
         select y.kind, y.what, y.due from cst.fn_last_days(v_t) y
         union all select 'SOURCE', s.regulation || coalesce(' · ' || s.article, ''), s.review_on from cst.reg_source s where s.review_on is not null and public.is_platform_admin()) x), '[]'),
