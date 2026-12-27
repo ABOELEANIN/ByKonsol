@@ -12030,5 +12030,19 @@
   "Jumbo truck": "Jumbo 卡车",
   "Trailer 45 ft": "45 英尺拖车",
   "The vendor has no facility in the country of origin yet.": "供应商在原产国还没有设施。",
-  "The customer has no facility in the country of destination yet.": "客户在目的国还没有设施。"
+  "The customer has no facility in the country of destination yet.": "客户在目的国还没有设施。",
+  "Delegated to the Logistics Manager": "已委托给物流经理",
+  "TAKE THE APPROVALS BACK": "收回审批权",
+  "DELEGATE THE APPROVALS TO THE LM": "将审批委托给 LM",
+  "The Logistics Manager approves now": "现在由物流经理审批",
+  "The Logistics Director approves again": "重新由物流总监审批",
+  "Approvals go to the Logistics Manager. Where there is a Logistics Director they go to the Director, who can delegate them here.": "审批交给物流经理。设有物流总监的组织交给总监，总监可在此委托。",
+  "The Logistics Director approves this": "此项由物流总监审批",
+  "The Logistics Director lets you approve": "物流总监允许您审批",
+  "Only the Logistics Director of this organization or a portal admin can do this": "只有该组织的物流总监或门户管理员可以这样做",
+  "Choose who approves": "请选择由谁审批",
+  "This organization has no Logistics Director: its Logistics Manager approves already": "该组织没有物流总监：其物流经理已可审批",
+  "This organization has no Logistics Manager": "该组织没有物流经理",
+  "Only the Logistics Director hands over the approvals here": "这里只有物流总监可以移交审批",
+  "The approvals of this organization go to its Logistics Director": "该组织的审批交给其物流总监"
 }

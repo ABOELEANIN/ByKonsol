@@ -15,6 +15,9 @@ export const actAsManagerStart = (db: Db, args: RpcArgs<'fn_act_as_manager_start
 /** public.fn_act_as_manager_stop */
 export const actAsManagerStop = (db: Db) => db.rpc('fn_act_as_manager_stop')
 
+/** public.fn_director_delegate */
+export const directorDelegate = (db: Db, args: RpcArgs<'fn_director_delegate'>) => db.rpc('fn_director_delegate', args)
+
 /** public.fn_director_item_add */
 export const directorItemAdd = (db: Db, args: RpcArgs<'fn_director_item_add'>) => db.rpc('fn_director_item_add', args)
 

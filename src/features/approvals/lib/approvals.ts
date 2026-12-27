@@ -15,7 +15,7 @@ export type Waiting = {
   page: string
   can_refuse: boolean
   /** Why this person cannot approve it: prepared by the person itself, or by the manager who is stood in for */
-  why: 'OWN' | 'FOR_PREPARER' | 'OTHER_AREA' | null
+  why: 'OWN' | 'FOR_PREPARER' | 'OTHER_AREA' | 'DIRECTOR' | null
   by: string | null
 }
 export type HandoverState = 'NOW' | 'COMING' | 'OVER' | 'ENDED' | 'OFF'
@@ -81,6 +81,7 @@ export const WHY: Record<NonNullable<Waiting['why']>, string> = {
   OWN: 'You prepared this: another person has to approve it',
   OTHER_AREA: 'You prepared this: a person with the right to approve decides',
   FOR_PREPARER: 'You stand in for the person who prepared this: another manager has to decide',
+  DIRECTOR: 'The Logistics Director approves this',
 }
 export const STATE: Record<HandoverState, { label: string; tone: 'good' | 'open' | 'gone' }> = {
   NOW: { label: 'Counts now', tone: 'good' },

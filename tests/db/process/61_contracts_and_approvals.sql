@@ -202,6 +202,29 @@ select t.ok('approvals', 'after six days the Logistics Director is told', t.told
 set role authenticated;
 select t.as_person('manager');
 select t.ok('approvals', 'the page shows since how many days it waits', (t.waits('BILL', t.wait_bill('Of the manager')) ->> 'days')::int = 9 and public.fn_approvals() #>> '{setting,late}' = '6');
+-- with a Logistics Director the approvals are the Director's, until they are delegated in LD/LM Management (docs/adr/0048)
+select t.ok('approvals', 'the Logistics Manager sees that it waits for the Director', t.waits('BILL', t.wait_bill('Of the manager')) ->> 'why' in ('OWN', 'DIRECTOR') and exists (select 1 from jsonb_array_elements(public.fn_approvals() -> 'waiting') w where w ->> 'why' = 'DIRECTOR'), (public.fn_approvals() -> 'waiting')::text);
+select t.refused('approvals', 'and does not decide', t.decide('BILL', t.wait_bill('Of the manager'), true), 'The Logistics Director approves this');
+select t.refused('approvals', 'nor on the page of the record', 'select cst.fn_work_tenant(''DUTY'', ''APPROVE'')', 'The Logistics Director approves this|permission denied');
+select t.refused('approvals', 'nor hands over what is the Director''s', format('select public.fn_approval_handover_save(%L)', jsonb_build_object('from_user', t.id('boss'), 'to_user', t.id('seller'), 'first_day', current_date, 'last_day', current_date)), 'Only the Logistics Director hands over');
+select t.refused('approvals', 'the Logistics Manager does not delegate to itself', format('select public.fn_director_delegate(%L, true)', t.id('NILE')), 'Only the Logistics Director of this organization');
+select t.as_person('boss');
+select t.ok('approvals', 'the Director approves', not exists (select 1 from jsonb_array_elements(public.fn_approvals() -> 'waiting') w where w ->> 'why' is not null));
+select t.refused('approvals', 'the Director says yes or no', format('select public.fn_director_delegate(%L, null)', t.id('NILE')), 'Choose who approves');
+select t.refused('approvals', 'and delegates only in the own organizations', format('select public.fn_director_delegate(%L, true)', t.id('OTHER')), 'Only the Logistics Director of this organization');
+do $$ begin perform public.fn_director_delegate(t.id('NILE'), true); perform public.fn_director_delegate(t.id('NILE'), true); end $$;
+select t.ok('approvals', 'the overview says since when', exists (select 1 from jsonb_array_elements(public.fn_lmld_overview()) o where o ->> 'id' = t.id('NILE')::text and o ->> 'lm_approves' is not null));
+select t.as_person('manager');
+select t.ok('approvals', 'then the Logistics Manager approves again', not exists (select 1 from jsonb_array_elements(public.fn_approvals() -> 'waiting') w where w ->> 'why' = 'DIRECTOR') and t.told('The Logistics Director lets you approve', 'manager') = 1);
+select t.as_person('boss');
+do $$ begin perform public.fn_director_delegate(t.id('NILE'), false); end $$;
+select t.as_person('manager');
+select t.ok('approvals', 'until the Director takes it back', exists (select 1 from jsonb_array_elements(public.fn_approvals() -> 'waiting') w where w ->> 'why' = 'DIRECTOR') and t.told('The Logistics Director approves again', 'manager') = 1);
+reset role;
+-- the rest of the story has no Logistics Director
+update public.director_organizations set ended_at = now() where user_id = t.id('boss');
+select t.as_person('platform');
+select t.refused('approvals', 'without a Director there is nothing to delegate', format('select public.fn_director_delegate(%L, true)', t.id('NILE')), 'approves already');
 reset role;
 select t.refused('approvals', 'a decision is never changed', 'update ops.approval_decision set note = ''x''', '.');
 

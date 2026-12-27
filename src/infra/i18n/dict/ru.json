@@ -12030,5 +12030,19 @@
   "Jumbo truck": "Грузовик «джамбо»",
   "Trailer 45 ft": "Прицеп 45 футов",
   "The vendor has no facility in the country of origin yet.": "У поставщика пока нет объекта в стране происхождения.",
-  "The customer has no facility in the country of destination yet.": "У клиента пока нет объекта в стране назначения."
+  "The customer has no facility in the country of destination yet.": "У клиента пока нет объекта в стране назначения.",
+  "Delegated to the Logistics Manager": "Передано менеджеру по логистике",
+  "TAKE THE APPROVALS BACK": "ВЕРНУТЬ СОГЛАСОВАНИЯ",
+  "DELEGATE THE APPROVALS TO THE LM": "ПЕРЕДАТЬ СОГЛАСОВАНИЯ LM",
+  "The Logistics Manager approves now": "Теперь согласует менеджер по логистике",
+  "The Logistics Director approves again": "Снова согласует директор по логистике",
+  "Approvals go to the Logistics Manager. Where there is a Logistics Director they go to the Director, who can delegate them here.": "Согласования поступают менеджеру по логистике. Если есть директор по логистике, они поступают директору, который может передать их здесь.",
+  "The Logistics Director approves this": "Это согласует директор по логистике",
+  "The Logistics Director lets you approve": "Директор по логистике разрешает вам согласовывать",
+  "Only the Logistics Director of this organization or a portal admin can do this": "Это может сделать только директор по логистике этой организации или администратор портала",
+  "Choose who approves": "Выберите, кто согласует",
+  "This organization has no Logistics Director: its Logistics Manager approves already": "В этой организации нет директора по логистике: её менеджер по логистике уже согласует",
+  "This organization has no Logistics Manager": "В этой организации нет менеджера по логистике",
+  "Only the Logistics Director hands over the approvals here": "Здесь согласования передаёт только директор по логистике",
+  "The approvals of this organization go to its Logistics Director": "Согласования этой организации поступают её директору по логистике"
 }

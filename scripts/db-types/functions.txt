@@ -112,6 +112,7 @@ fn_data_entry_save(p_kind text, p_mode text, p_company uuid DEFAULT NULL::uuid)>
 fn_data_quality_latest()>TABLE(measured_on date, area text, rule text, total bigint, passing bigint, score numeric, prev_score numeric)
 fn_decide_stakeholder(p_stakeholder uuid, p_approve boolean, p_note text DEFAULT NULL::text, p_company uuid DEFAULT NULL::uuid)>void
 fn_department_assignments(p_department uuid)>TABLE(assignment_id uuid, step_name text, process_name text, customer_company text)
+fn_director_delegate(p_company uuid, p_on boolean)>jsonb
 fn_director_item_add(p_companies uuid[], p_item jsonb)>jsonb
 fn_director_list(p_user uuid DEFAULT NULL::uuid)>jsonb
 fn_director_location_add(p_companies uuid[], p jsonb)>jsonb

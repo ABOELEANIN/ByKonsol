@@ -4,7 +4,7 @@
 // Logistics Director: the Logistics Manager of each of his companies (or himself). The database checks every call.
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { createClient } from '@/infra/supabase/client'
-import { directorPeople, directorTakeLm, lmldOverview, setLogisticsManager } from '../data/director'
+import { directorDelegate, directorPeople, directorTakeLm, lmldOverview, setLogisticsManager } from '../data/director'
 import { Btn, C, exo, mono, errMsg } from '@/shared/ui/kit'
 import { DirectorsAdmin } from './DirectorsAdmin'
 import { unread } from '@/shared/lib/answers'
@@ -14,7 +14,15 @@ import { NoAnswer } from '@/shared/ui/NoAnswer'
 const GOLD = '#EAB308'
 const GREEN = '#22C55E'
 type P = { id: string; full_name: string; username?: string | null; director?: boolean }
-type Row = { id: string; name: string; managers: P[]; director_lm: P[]; directors: P[]; i_am_lm: boolean }
+type Row = {
+  id: string
+  name: string
+  managers: P[]
+  director_lm: P[]
+  directors: P[]
+  i_am_lm: boolean
+  lm_approves: string | null
+}
 type Person = { id: string; full_name: string; username: string | null; portal_role: string | null; is_active: boolean }
 const lab: CSSProperties = {
   fontFamily: "'Poppins',sans-serif",
@@ -68,6 +76,7 @@ type RowProps = {
   confirm: () => void
   openAssign: (co: string) => void
   takeSeat: (co: string) => void
+  delegate: (co: string, on: boolean) => void
 }
 /** Choosing the new Logistics Manager of one organization */
 function Picking({
@@ -130,6 +139,19 @@ const Change = ({ r, view, busy, openAssign, takeSeat, label }: RowProps & { lab
     )}
   </div>
 )
+/** Who approves: the Logistics Director where there is one, unless the Director delegated it (docs/adr/0048) */
+function Approver({ r, busy, delegate }: RowProps) {
+  if (!r.directors?.length) return <span>Logistics Manager</span>
+  const on = !!r.lm_approves
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-start' }}>
+      <span>{on ? 'Delegated to the Logistics Manager' : 'Logistics Director'}</span>
+      <Btn small variant="ghost" color={GOLD} disabled={busy} onClick={() => delegate(r.id, !on)}>
+        {on ? 'TAKE THE APPROVALS BACK' : 'DELEGATE THE APPROVALS TO THE LM'}
+      </Btn>
+    </div>
+  )
+}
 function CompanyRow(p: RowProps) {
   const { r, pick, setPick, busy, confirm } = p
   const lms = [...(r.managers || []), ...(r.director_lm || [])]
@@ -150,6 +172,12 @@ function CompanyRow(p: RowProps) {
           LOGISTICS DIRECTORS
         </div>
         {(r.directors || []).length ? r.directors.map(who) : <span style={{ color: C.faint }}>—</span>}
+      </td>
+      <td style={td}>
+        <div className="byk-st-lab" style={{ ...lab, display: 'none' }}>
+          APPROVALS
+        </div>
+        <Approver {...p} />
       </td>
       <td className="byk-st-actions" style={{ ...td, minWidth: 280 }}>
         {pick?.co === r.id ? (
@@ -216,6 +244,16 @@ export default function LmLdClient({ view }: { view: 'super' | 'admin' | 'direct
     setOk('Logistics Manager set')
     load()
   }
+  async function delegate(co: string, on: boolean) {
+    setBusy(true)
+    setMsg('')
+    setOk('')
+    const { data, error } = await directorDelegate(supabase, { p_company: co, p_on: on })
+    setBusy(false)
+    if (error) return setMsg(errMsg(error))
+    setRows(data as Row[])
+    setOk(on ? 'The Logistics Manager approves now' : 'The Logistics Director approves again')
+  }
   const takeSeat = (co: string) => {
     setMsg('')
     setOk('')
@@ -232,6 +270,10 @@ export default function LmLdClient({ view }: { view: 'super' | 'admin' | 'direct
         </div>
         <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, marginTop: 6, lineHeight: 1.6, maxWidth: 860 }}>
           <span>LM = Logistics Manager of one organization. LD = Logistics Director over several organizations.</span>{' '}
+          <span>
+            Approvals go to the Logistics Manager. Where there is a Logistics Director they go to the Director, who can
+            delegate them here.
+          </span>{' '}
           {view === 'director' ? (
             <span>Choose the Logistics Manager of each of your organizations, or take the seat yourself.</span>
           ) : (
@@ -262,12 +304,16 @@ export default function LmLdClient({ view }: { view: 'super' | 'admin' | 'direct
                   <th style={th}>ORGANIZATION</th>
                   <th style={th}>LOGISTICS MANAGER</th>
                   <th style={th}>LOGISTICS DIRECTORS</th>
+                  <th style={th}>APPROVALS</th>
                   <th style={th}></th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map(r => (
-                  <CompanyRow key={r.id} {...{ r, view, pick, setPick, busy, confirm, openAssign, takeSeat }} />
+                  <CompanyRow
+                    key={r.id}
+                    {...{ r, view, pick, setPick, busy, confirm, openAssign, takeSeat, delegate }}
+                  />
                 ))}
               </tbody>
             </table>

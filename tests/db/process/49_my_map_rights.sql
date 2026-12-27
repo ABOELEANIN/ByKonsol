@@ -33,6 +33,8 @@ exception when others then perform t.ok('my map', who || ': sees the map and sta
 end $$;
 grant execute on all functions in schema t to public;
 
+-- the Logistics Director of 45_user_modules.sql, only here
+update public.director_organizations set ended_at = null where user_id = t.id('um_director');
 set role authenticated;
 select t.as_person('manager'); select t.map_open('a Logistics Manager');
 select t.ok('my map', 'the manager sees the rows of the organization', exists (select 1 from public.map_shipments where reference = 'MM-1'));
@@ -87,3 +89,5 @@ select t.ok('my map', 'the page of the role comes before the page of everybody',
 select set_config('byk.ctx', '', false), set_config('request.jwt.claims', '', false), set_config('request.jwt.claim.sub', '', false);
 select t.refused('my map', 'nobody without signing in', 'select public.fn_my_map()', 'Sign in first');
 reset role;
+select t.as_person('platform');
+update public.director_organizations set ended_at = now() where user_id = t.id('um_director');

@@ -4099,6 +4099,13 @@ export type Database = {
           customer_company: string | null
         }[]
       }
+      fn_director_delegate: {
+        Args: {
+          p_company: string | null
+          p_on: boolean | null
+        }
+        Returns: JsonResult
+      }
       fn_director_item_add: {
         Args: {
           p_companies: string[] | null
