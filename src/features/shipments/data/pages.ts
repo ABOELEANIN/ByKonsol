@@ -21,10 +21,15 @@ type RateLine = { type: string; desc?: string; amount: number | string | null }
 export const recentShipments = (db: Db, tenantId: string) =>
   db
     .from('v_shipments')
-    .select('id, reference, module_code, status, counterparty_name, due_at, created_at, is_request, asked_by_party', {
-      count: 'exact',
-    })
+    .select(
+      'id, reference, module_code, status, counterparty_name, due_at, created_at, is_request, asked_by_party, equipment',
+      {
+        count: 'exact',
+      },
+    )
     .eq('tenant_id', tenantId)
+    // a request that is loaded stands on the page of its shipment
+    .is('loaded_on', null)
     .order('created_at', { ascending: false })
     .limit(50)
 

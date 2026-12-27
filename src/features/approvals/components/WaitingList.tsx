@@ -10,6 +10,13 @@ const COLOR = { late: C.red, remind: C.orange, new: undefined }
 
 function Decide({ m, w }: { m: Loaded; w: Waiting }) {
   if (w.why) return <Hint>{WHY[w.why]}</Hint>
+  // one of the service providers has to be chosen, which only the page of the shipment can
+  if (w.kind === 'LOAD')
+    return (
+      <Link href={w.page} style={{ color: C.blue, fontWeight: 700 }}>
+        OPEN
+      </Link>
+    )
   const open = (approve: boolean) => m.decision.open({ kind: w.kind, item: w.item, label: w.label, approve, note: '' })
   return (
     <div style={{ display: 'flex', gap: 6 }}>

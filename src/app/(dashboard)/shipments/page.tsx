@@ -3,7 +3,12 @@ import { getMe } from '@/infra/session/me'
 import { needed } from '@/shared/lib/answers'
 import Link from 'next/link'
 import { SharedTable, ShipmentTable } from '@/features/shipments/list'
-import { mayCreateShipments, recentShipments, shipmentsSharedWithMe } from '@/features/shipments/pages'
+import {
+  mayCreateShipments,
+  mayPlanShipments,
+  recentShipments,
+  shipmentsSharedWithMe,
+} from '@/features/shipments/pages'
 
 /** Purchasing, Sales and the managers create shipping requests; the others only see them */
 async function createsShipments(supabase: Awaited<ReturnType<typeof createClient>>) {
@@ -14,10 +19,10 @@ async function createsShipments(supabase: Awaited<ReturnType<typeof createClient
   return inbound.data || outbound.data
 }
 
-const NewShipmentLink = ({ may }: { may: boolean | null }) =>
+const ButtonLink = ({ may, href, children }: { may: boolean | null; href: string; children: string }) =>
   may && (
     <Link
-      href="/shipments/new"
+      href={href}
       style={{
         display: 'inline-flex',
         alignItems: 'center',
@@ -34,7 +39,7 @@ const NewShipmentLink = ({ may }: { may: boolean | null }) =>
         textDecoration: 'none',
       }}
     >
-      + NEW SHIPPING REQUEST
+      {children}
     </Link>
   )
 
@@ -42,10 +47,11 @@ export default async function ShipmentsPage() {
   const supabase = await createClient()
   const me = await getMe()
   const TENANT = me?.tenant_id || ''
-  const [list, shared, mayCreate] = await Promise.all([
+  const [list, shared, mayCreate, plans] = await Promise.all([
     recentShipments(supabase, TENANT),
     shipmentsSharedWithMe(supabase),
     createsShipments(supabase),
+    mayPlanShipments(supabase),
   ])
   const [shipments, sharedWithMe] = [needed(list), needed(shared)]
   const shown = shipments?.length ?? 0
@@ -80,7 +86,14 @@ export default async function ShipmentsPage() {
             {total > shown && <span>{` · The newest ${shown} are shown`}</span>}
           </div>
         </div>
-        <NewShipmentLink may={mayCreate} />
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+          <ButtonLink may={mayCreate} href="/shipments/new">
+            + NEW SHIPPING REQUEST
+          </ButtonLink>
+          <ButtonLink may={plans.data} href="/shipments/load">
+            + NEW SHIPMENT
+          </ButtonLink>
+        </div>
       </div>
 
       {/* Gradient rule */}

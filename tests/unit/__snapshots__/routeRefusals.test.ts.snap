@@ -231,6 +231,12 @@ exports[`a visitor who is not signed in > shipments/comparison/route.ts 1`] = `
 ]
 `;
 
+exports[`a visitor who is not signed in > shipments/load/route.ts 1`] = `
+[
+  "POST 401",
+]
+`;
+
 exports[`a visitor who is not signed in > shipments/tender/route.ts 1`] = `
 [
   "POST 401",

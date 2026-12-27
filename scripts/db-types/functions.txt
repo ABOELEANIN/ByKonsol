@@ -54,6 +54,16 @@ fn_shipment_plan_save(p_shipment uuid, p jsonb)>jsonb
 fn_shipment_services(p_shipment uuid)>jsonb
 fn_shipment_services_save(p_shipment uuid, p_keys text[])>jsonb
 fn_shipment_tender(p_shipment uuid)>jsonb
+fn_can_plan_shipments()>boolean
+fn_load_choices()>jsonb
+fn_load(p_load uuid)>jsonb
+fn_load_submit(p jsonb)>jsonb
+fn_load_decide(p_load uuid, p_ok boolean, p_provider text, p_note text)>jsonb
+fn_load_step(p_load uuid, p_action text)>jsonb
+fn_shipment_load(p_shipment uuid)>jsonb
+fn_shipment_bl_save(p_shipment uuid, p jsonb)>jsonb
+fn_load_mails(p_load uuid)>TABLE(load uuid, mail_to text, name text, language text, label text, from_name text, sender uuid)
+fn_load_mailed(p_load uuid)>void
 fn_shipment_rates_save(p_shipment uuid, p jsonb)>jsonb
 fn_tender_create(p_shipment uuid, p_items text[], p_providers uuid[])>jsonb
 fn_tender_cancel(p_shipment uuid, p_tender uuid)>jsonb

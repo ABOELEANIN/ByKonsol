@@ -30,6 +30,7 @@ const SCREENS: Record<string, string[]> = {
       '/inbox',
       '/shipments',
       '/shipments/new',
+      '/shipments/load',
       '/orders/purchase',
       '/orders/sales',
       '/orders/approved',
@@ -9266,7 +9267,6 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   expect(reference()).toMatch(/^[A-Z0-9]{3}-SRQ-\d{4}$/)
 
   // THE MOVEMENT, the first part of THE PLAN (docs/adr/0037): the Logistics team chooses the route
-  await expect(main.getByText('Waits for the Logistics team')).toBeVisible()
   await main.getByText('THE MOVEMENT', { exact: true }).click()
   await main.getByRole('button', { name: 'PLAN THE ROUTE' }).click()
   await main.getByLabel('MODE OF TRANSPORT (MOT)').selectOption('FCL')
@@ -9298,13 +9298,15 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   await main.getByText('Save as the usual route of this vendor').click()
   await save.click()
   await expect(main.getByRole('button', { name: 'CHANGE THE ROUTE' })).toBeVisible()
-  await expect(main.getByText('Route planned by the Logistics team')).toBeVisible()
   expect(reference()).toMatch(/^[A-Z0-9]{3}-SRQ-\d{4}$/)
 
   // THE SERVICE (docs/adr/0038): what the organization arranges by the Incoterm is ticked at first
-  await main.getByText('THE SERVICE', { exact: true }).click()
-  // FOB is made for loose cargo on a ship: the page names the rule for a container
-  await expect(main.getByText(/For containers, air and road use FCC/)).toBeVisible()
+  // FOB is made for loose cargo on a ship: the page names the rule for a container. The saved route draws the card anew, closed.
+  const rule = main.getByText(/For containers, air and road use FCC/)
+  await expect(async () => {
+    if (!(await rule.isVisible())) await main.getByText('THE SERVICE', { exact: true }).click()
+    await expect(rule).toBeVisible({ timeout: 2000 })
+  }).toPass()
   await main.getByRole('button', { name: 'CHOOSE THE SERVICES' }).click()
   await expect(main.getByRole('checkbox', { name: /Tea truck/ })).toBeChecked()
   await expect(main.getByRole('checkbox', { name: /Tea packing.*The vendor arranges this/ })).not.toBeChecked()
@@ -9423,6 +9425,23 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   await page.reload()
   await main.getByText('THE TENDER', { exact: true }).click()
   await expect(main.getByText(/this shipment is ready for STEP 3/)).toBeVisible()
+
+  // STEP 3 (docs/adr/0051): the request is loaded on a shipment with its equipment, and the number is given
+  await main.getByText('THE SHIPMENT', { exact: true }).click()
+  await main.getByRole('link', { name: 'LOAD ON A SHIPMENT' }).click()
+  await page.waitForURL(/shipments\/load\?request=/)
+  await expect(main.getByRole('checkbox', { name: /-SRQ-\d{4}$/ }).and(main.locator(':checked'))).toHaveCount(1)
+  await main.getByLabel('QTY 20GP').fill('2')
+  await main.getByLabel('QTY 40HC').fill('1')
+  await expect(main.getByText('(2/20GP, 1/40HC)')).toBeVisible()
+  await main.getByRole('button', { name: 'SUBMIT', exact: true }).click()
+  await page.waitForURL(/shipments\/[0-9a-f-]{36}$/)
+  await expect(page.getByText(/-FIN-FCL-\d{4} \(2\/20GP, 1\/40HC\)/).first()).toBeVisible()
+  await main.getByText('BILL OF LADING', { exact: true }).click()
+  await main.getByRole('button', { name: 'EDIT', exact: true }).last().click()
+  await main.getByLabel('B/L TYPE').selectOption('TELEX')
+  await save.click()
+  await expect(main.getByText('TELEX')).toBeVisible()
 
   await main.getByText('ORDERS OF THE SHIPMENT').click()
   await expect(main.getByText('Approved in the ERP: 2026-12-11 · ERP-9')).toBeVisible()

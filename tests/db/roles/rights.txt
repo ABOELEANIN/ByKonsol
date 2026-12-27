@@ -626,6 +626,8 @@ read | ops.field_dictionary | SLDIXOU
 read | ops.freight_type | SLDIXOU
 read | ops.leg | SLDIU
 read | ops.line_departure | SLDIU
+read | ops.load_equipment | SLDI
+read | ops.load_request | SLDI
 read | ops.made_for | SL
 read | ops.milestone | SLDIU
 read | ops.movement_incident | SLDIU

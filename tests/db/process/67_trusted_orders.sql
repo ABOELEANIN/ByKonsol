@@ -12,6 +12,9 @@ create function t.ol(no text, line int default 1) returns uuid language sql stab
 create function t.o_ship(no text, ship text, qty numeric, line int default 1) returns text language sql stable as $$ select format('select public.fn_order_ship(%L, %L, %L)', t.ol(no, line), t.id(ship), qty) $$;
 create function t.q_row(kind text, no text, line int default 1) returns jsonb language sql stable as $$ select l from jsonb_array_elements(public.fn_order_queue(jsonb_build_object('kind', kind, 'show', 'ALL', 'search', no)) -> 'lines') l where l ->> 'order_no' = no and (l ->> 'line_no')::int = line $$;
 create function t.from_sql(lines jsonb, tpl text default 'template', more jsonb default '{}') returns text language sql stable as $$ select t.rpc('fn_shipment_from_orders', jsonb_build_object('template_id', t.id(tpl), 'lines', lines) || more) $$;
+-- a request that is on its way as a shipment (STEP 3 is tested in 89_tender_load.sql)
+create function t.as_shipment(ship uuid) returns uuid language plpgsql security definer as $$ begin update public.shipments set is_request = false where id = ship; perform public.fn_shipment_run(ship); return ship; end $$;
+create function t.go(sql text) returns uuid language sql as $$ select t.as_shipment(t.do(sql)::uuid) $$;
 create function t.holds(ship text) returns text language sql stable as $$ select string_agg(concat_ws(':', h ->> 'code', h ->> 'line_no', h ->> 'detail'), ' ' order by h ->> 'code', h ->> 'line_no') from jsonb_array_elements(public.fn_shipment_goods(t.id(ship)) -> 'holds') h $$;
 create function t.so(no text, line int default 1) returns jsonb language sql stable as $$ select l from jsonb_array_elements(public.fn_order_progress(t.id(no)) -> 'lines') l where (l ->> 'line_no')::int = line $$;
 create function t.sline(ship text, no text default null) returns uuid language sql stable security definer as $$ select x.id from ops.shipment_line x where x.shipment_id = t.id(ship) and (no is null or t.ol(no) in (x.po_line_id, x.so_line_id)) order by x.created_at, x.id limit 1 $$;
@@ -82,10 +85,10 @@ select t.refused('wrong input', 'a quantity of 0', t.from_sql(jsonb_build_array(
 select t.refused('trusted orders', 'a purchase order on an outbound shipment', t.from_sql(jsonb_build_array(jsonb_build_object('line_id', t.ol('T-1'), 'qty', 5)), 't_out'), 'takes goods of sales orders');
 select t.ok('trusted orders', 'a refused shipment leaves nothing behind', (select count(*) = (select n from was) from public.shipments) and (t.q_row('PO', 'T-1') ->> 'allocated')::numeric = 0);
 reset role;
-select t.breaks('start a shipment from order lines', 'manager', t.from_sql(jsonb_build_array(jsonb_build_object('line_id', t.ol('T-1', 4), 'qty', 5))), 'public.shipment_steps', '{public.shipments,public.shipment_steps,ops.shipment_line,ops.shipment_order,public.workflow_events}');
+select t.breaks('start a shipment from order lines', 'manager', t.from_sql(jsonb_build_array(jsonb_build_object('line_id', t.ol('T-1', 4), 'qty', 5))), 'ops.shipment_order', '{public.shipments,ops.shipment_line,ops.shipment_order}');
 set role authenticated;
 select t.as_person('manager');
-do $$ begin perform t.keep('T-S1', t.do(t.from_sql(jsonb_build_array(jsonb_build_object('line_id', t.ol('T-1'), 'qty', 700), jsonb_build_object('line_id', t.ol('T-1', 4), 'qty', 50))))::uuid); perform t.keep('T-S2', t.do(t.from_sql(jsonb_build_array(jsonb_build_object('line_id', t.ol('T-1'), 'qty', 300))))::uuid); end $$;
+do $$ begin perform t.keep('T-S1', t.go(t.from_sql(jsonb_build_array(jsonb_build_object('line_id', t.ol('T-1'), 'qty', 700), jsonb_build_object('line_id', t.ol('T-1', 4), 'qty', 50))))::uuid); perform t.keep('T-S2', t.go(t.from_sql(jsonb_build_array(jsonb_build_object('line_id', t.ol('T-1'), 'qty', 300))))::uuid); end $$;
 select t.refused('again', 'the same goods go on a second shipment', t.from_sql(jsonb_build_array(jsonb_build_object('line_id', t.ol('T-1', 4), 'qty', 55))), 'left to ship');
 select t.ok('trusted orders', 'scenario 16: two shipments share the line, it is used up', (t.q_row('PO', 'T-1') ->> 'allocated')::numeric = 1000 and t.q_row('PO', 'T-1') ->> 'why' = 'NOTHING_LEFT' and t.status('T-S1', 's_docs') = 'PENDING', t.q_row('PO', 'T-1')::text);
 select t.refused('trusted orders', 'nobody writes a line of a shipment past the functions', format('insert into ops.shipment_line (shipment_id, tenant_id, po_line_id, quantity) values (%L, %L, %L, 1)', t.id('T-S1'), t.id('NILE'), t.ol('T-1', 2)), 'permission denied');
@@ -125,7 +128,7 @@ select t.ok('trusted orders', 'an approval taken off counts as withdrawn at once
 
 -- ---------- goods sold: the same limits, and each unit in one place ----------
 do $$ begin perform t.o_save('SO', 'T-SO', jsonb_build_array(t.o_line(1, 'T-FG', 100), t.o_line(2, 'T-RAW', 5))); perform t.as_person('approver'); perform t.do(t.o_check('T-SO', true)); perform t.as_person('manager');
-  perform t.keep('T-X1', t.do(t.from_sql(jsonb_build_array(jsonb_build_object('line_id', t.ol('T-SO'), 'qty', 60)), 't_out'))::uuid); end $$;
+  perform t.keep('T-X1', t.go(t.from_sql(jsonb_build_array(jsonb_build_object('line_id', t.ol('T-SO'), 'qty', 60)), 't_out'))::uuid); end $$;
 select t.refused('trusted orders', 'scenario 17: material is not sold as finished goods', t.from_sql(jsonb_build_array(jsonb_build_object('line_id', t.ol('T-SO', 2), 'qty', 1)), 't_out'), 'not finished goods');
 select t.refused('trusted orders', 'scenario 17: more of a sales order line than was approved', t.from_sql(jsonb_build_array(jsonb_build_object('line_id', t.ol('T-SO'), 'qty', 41)), 't_out'), 'Only 40 of this line');
 select t.refused('trusted orders', 'scenario 17: a sales order line on its way does not leave the order', t.o_sql('SO', 'T-SO', jsonb_build_array(t.o_line(2, 'T-RAW', 5)), '{"approval_ref": "A-2"}'), 'Line 1 is on a shipment');
@@ -189,7 +192,7 @@ set role authenticated;
 select t.as_person('manager');
 select t.refused('orders from the ERP', 'nobody changes its terms here', t.o_sql('PO', 'E-1', jsonb_build_array(t.o_line(1, 'T-RAW', 2000), t.o_line(2, 'T-RAW2', 50)), '{"approval_ref": "A-9"}'), 'comes from ERP');
 select t.refused('orders from the ERP', 'nor cancels it here', format('select public.fn_set_order_cancelled(''PO'', %L, true)', t.id('E-1')), 'comes from ERP');
-do $$ begin perform t.keep('E-S1', t.do(t.from_sql(jsonb_build_array(jsonb_build_object('line_id', t.ol('E-1'), 'qty', 1000), jsonb_build_object('line_id', t.ol('E-1', 2), 'qty', 50))))::uuid); end $$;
+do $$ begin perform t.keep('E-S1', t.go(t.from_sql(jsonb_build_array(jsonb_build_object('line_id', t.ol('E-1'), 'qty', 1000), jsonb_build_object('line_id', t.ol('E-1', 2), 'qty', 50))))::uuid); end $$;
 reset role;
 select t.ok('orders from the ERP', 'scenario 18: version 3 cuts the line to 600 and drops the second: it is taken in', t.erp(t.msg('M-7', 'E-1', 3, jsonb_build_array(t.o_line(1, 'T-RAW', 600)))) ->> 'ok' = 'true');
 select t.ok('orders from the ERP', 'scenario 18: version 2 comes too late', t.erp(t.msg('M-8', 'E-1', 2, jsonb_build_array(t.o_line(1, 'T-RAW', 1000)))) ->> 'reason' = 'STALE' and (select qty = 600 from public.purchase_order_lines where id = t.ol('E-1')));
@@ -211,7 +214,7 @@ do $$ begin perform t.erp_order('E-SO'); end $$;
 set role authenticated;
 select t.as_person('manager');
 select t.refused('orders from the ERP', 'a line that is held there takes no quantity', t.from_sql(jsonb_build_array(jsonb_build_object('line_id', t.ol('E-SO', 2), 'qty', 1)), 't_out'), 'the line is held');
-do $$ begin perform t.keep('E-X1', t.do(t.from_sql(jsonb_build_array(jsonb_build_object('line_id', t.ol('E-SO'), 'qty', 60)), 't_out'))::uuid); perform t.keep('E-X2', t.do(t.from_sql(jsonb_build_array(jsonb_build_object('line_id', t.ol('E-SO'), 'qty', 40)), 't_out'))::uuid);
+do $$ begin perform t.keep('E-X1', t.go(t.from_sql(jsonb_build_array(jsonb_build_object('line_id', t.ol('E-SO'), 'qty', 60)), 't_out'))::uuid); perform t.keep('E-X2', t.go(t.from_sql(jsonb_build_array(jsonb_build_object('line_id', t.ol('E-SO'), 'qty', 40)), 't_out'))::uuid);
   perform t.do(t.went('E-X1', 'PICKED', 60)); perform t.do(t.went('E-X1', 'PACKED', 60)); perform t.do(t.went('E-X1', 'DISPATCHED', 60)); perform t.do(t.went('E-X2', 'PICKED', 40)); perform t.do(t.went('E-X2', 'PACKED', 40)); end $$;
 reset role;
 select t.ok('orders from the ERP', 'scenario 18: cancelled after a part left: it is taken in', t.erp(t.msg('M-21', 'E-SO', 1, '[]', '{"kind": "SO", "status": "cancelled"}')) ->> 'ok' = 'true' and t.o_trust('E-SO') = 'CANCELLED');

@@ -384,6 +384,8 @@ Empty: nobody.
 | ops.freight_type                             | SLDIXOU |      |        |        |
 | ops.leg                                      | SLDIU   | SLDI | SLDI   | SL     |
 | ops.line_departure                           | SLDIU   |      |        |        |
+| ops.load_equipment                           | SLDI    |      |        |        |
+| ops.load_request                             | SLDI    |      |        |        |
 | ops.made_for                                 | SL      |      |        |        |
 | ops.milestone                                | SLDIU   | SLDI | SLDI   | SL     |
 | ops.movement_incident                        | SLDIU   |      |        |        |

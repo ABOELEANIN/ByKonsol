@@ -34,6 +34,12 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - The request for a spot quote: the Logistics team sends a tender to its service providers with 8, 24 or 48 hours to respond, up to three preferred carriers
   or the free choice of the provider among the approved carriers (2PL), and the equipment types the freight is asked for. The providers get it in their portal
   and by e-mail and send one complete quote with their own reference; RATE COMPARISON shows the offers side by side.
+- THE SHIPMENT, step 3 of every process: NEW SHIPMENT shows the open shipping requests by flow, mode of transport and country of origin. The Logistics team
+  loads one or more of them, chooses the equipment and its quantity, and submits. With one service provider the shipment gets its number at once; with several the
+  Logistics Manager or Director compares them side by side and assigns one first. The process steps start with the shipment.
+- The equipment stands behind the number of a shipment, such as (2/20GP, 1/40HC), (1.67/CBM) or (1/DBB, 2/JMB). On its page the rates offered for each type
+  stand beside the equipment that was used.
+- A shipping request can only be cancelled. The Logistics team fills in the bill of lading on the shipment.
 - THE COMPARISON: a form for each tender shows every offer with the better rate and the better transit time, in EGP. The Logistics team selects an
   offer and sends it to the Logistics Manager or Director, who get a notice and an e-mail; the approval assigns the service provider and the carrier, and every provider is told in its portal.
 - THE TENDER is one card with the rates, the tender numbers, the requests and the comparison. The Incoterm stands at THE SERVICE. Prices of contracts are

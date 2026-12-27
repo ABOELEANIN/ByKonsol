@@ -61,6 +61,7 @@ export const PAGES: Hit[] = [
 
 export const ACTIONS: Hit[] = [
   ['New shipping request', '/shipments/new', 'create add booking shipment the trigger step 1'],
+  ['New shipment', '/shipments/load', 'load shipping requests equipment container truck number step 3'],
   ['Download purchase order form', '/orders/purchase', 'excel template upload import po'],
   ['Download sales order form', '/orders/sales', 'excel template upload import so'],
   ['New organization', '/platform/organizations', 'organization organisation company create add client tenant'],

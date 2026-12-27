@@ -1,5 +1,5 @@
 import { AppIcon } from '@/shared/ui/PageIcon'
-import { font, KIND_LABEL, mono, type Carrier, type Ship } from '../../lib/mapLib'
+import { font, KIND_LABEL, mono, numberOf, type Carrier, type Ship } from '../../lib/mapLib'
 import { PLACE_LABEL, placeKind, type Sel } from '../../lib/map-helpers'
 
 type Place = { name: string; kind: string }
@@ -9,7 +9,7 @@ function namesOf(sel: Sel, one: Ship | null, c: Carrier | null, place: Place | n
   if (sel?.type === 'place' && place)
     return { kindLabel: PLACE_LABEL[placeKind(place.kind, place.name)] || '', title: place.name }
   if (sel?.type === 'carrier' && c) return { kindLabel: KIND_LABEL[c.kind], title: c.name }
-  return { kindLabel: 'Shipment', title: one?.reference || '' }
+  return { kindLabel: 'Shipment', title: one ? numberOf(one) : '' }
 }
 
 /** A close-up needs a place; a shipment may have none yet */

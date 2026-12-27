@@ -29,7 +29,7 @@ select t.ok('scenario 23', 'each declaration names its order line and version', 
 
 -- ---------- 24: the same goods from two approved lines ----------
 do $$ begin perform t.k_order('PO', 'S24-PO', jsonb_build_array(t.o_line(1, 'T-RAW', 100), t.o_line(2, 'T-RAW', 150)));
-  perform t.keep('S24-A', t.do(t.from_sql(jsonb_build_array(jsonb_build_object('line_id', t.ol('S24-PO', 1), 'qty', 100), jsonb_build_object('line_id', t.ol('S24-PO', 2), 'qty', 150))))::uuid); end $$;
+  perform t.keep('S24-A', t.go(t.from_sql(jsonb_build_array(jsonb_build_object('line_id', t.ol('S24-PO', 1), 'qty', 100), jsonb_build_object('line_id', t.ol('S24-PO', 2), 'qty', 150))))::uuid); end $$;
 select t.refused('scenario 24', '200 against the first line of 100', t.s_two('S24-1', 'S24-A', 'S24-PO', 200, 0), 'only 100 KG of order S24-PO line 1');
 do $$ begin perform t.do(t.s_two('S24-1', 'S24-A', 'S24-PO', 100, 100)); end $$;
 select t.ok('scenario 24', '100 and 100 leave 0 on the first line and 50 on the second', (select string_agg(concat_ws(' ', c ->> 'line_no', trim_scale((c ->> 'left')::numeric)), ', ' order by c ->> 'line_no') = '1 0, 2 50' from jsonb_array_elements(public.fn_declaration_choices(jsonb_build_object('direction', 'IMPORT', 'shipment_id', t.id('S24-A'))) -> 'lines') c where (c ->> 'here')::boolean),

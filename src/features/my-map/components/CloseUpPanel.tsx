@@ -2,7 +2,7 @@
 import { FromTo } from '@/shared/ui/FromTo'
 import { useEffect, useRef } from 'react'
 import type { Ship, Carrier } from '../lib/mapLib'
-import { DIR_LABEL, KIND_LABEL, KIND_COLOR, font, mono, fmtDate, fmtNum } from '../lib/mapLib'
+import { DIR_LABEL, KIND_LABEL, KIND_COLOR, font, mono, fmtDate, fmtNum, numberOf } from '../lib/mapLib'
 import { Grip, panelBody, panelBox } from './details/frame'
 import ShipCard from './ShipCard'
 import { PortDaysLine } from './ship/ShipPortDays'
@@ -205,7 +205,7 @@ function CargoRow({ s, on, col, selRef, carrier, isAdmin, now, onSel }: RowProps
       >
         <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
           <span translate="no" style={{ fontWeight: 700, fontSize: 13, color: 'var(--byk-text)' }}>
-            {s.reference}
+            {numberOf(s)}
           </span>
           <span style={{ fontSize: 10, color: 'var(--byk-sub)' }}>{DIR_LABEL[s.direction]}</span>
           <span style={{ flex: 1 }} />

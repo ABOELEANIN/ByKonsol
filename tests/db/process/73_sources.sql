@@ -4,7 +4,7 @@ create function t.k_line(code text, kg numeric, more jsonb default '{}') returns
 create function t.k_in(no text, ship text, lines jsonb, more jsonb default '{}') returns text language sql stable as $$ select t.dec(no, 'x', jsonb_build_object('shipment_id', t.id(ship), 'lines', lines) || more) $$;
 create function t.k_out(no text, ship text, lines jsonb, more jsonb default '{}') returns text language sql stable as $$ select t.dec_out(no, 'x', jsonb_build_object('shipment_id', t.id(ship), 'lines', lines) || more) $$;
 create function t.k_from(kind text, id uuid, kg numeric) returns jsonb language sql immutable as $$ select jsonb_build_object(kind || '_id', id, 'qty', kg) $$;
-create function t.k_ship(ship text, kind text, order_no text, kg numeric, line int default 1) returns void language plpgsql as $$ begin perform t.keep(ship, t.do(t.from_sql(jsonb_build_array(jsonb_build_object('line_id', t.ol(order_no, line), 'qty', kg)), case kind when 'PO' then 'template' else 't_out' end))::uuid); end $$;
+create function t.k_ship(ship text, kind text, order_no text, kg numeric, line int default 1) returns void language plpgsql as $$ begin perform t.keep(ship, t.go(t.from_sql(jsonb_build_array(jsonb_build_object('line_id', t.ol(order_no, line), 'qty', kg)), case kind when 'PO' then 'template' else 't_out' end))::uuid); end $$;
 -- what customs has of a line of a shipment
 create function t.k_filed(ship text) returns numeric language sql stable security definer as $$ select coalesce(sum(s.filed), 0) from cst.declaration_source s join ops.shipment_line x on x.id = s.shipment_line_id where x.shipment_id = t.id(ship) $$;
 create function t.k_again(no text, change jsonb) returns text language sql stable as $$ select t.rpc('fn_cst_declaration_save', public.fn_cst_declaration_get(t.decl(no)) || '{"decl_type": null}' || change) $$;
@@ -21,7 +21,7 @@ do $$ begin
   perform t.k_order('PO', 'K-1', jsonb_build_array(t.o_line(1, 'T-RAW', 1000), t.o_line(2, 'T-RAW', 500), t.o_line(3, 'T-RAW2', 300)));
   perform t.k_order('SO', 'K-SO', jsonb_build_array(t.o_line(1, 'T-FG', 1000)));
   perform t.k_ship('K-S1', 'PO', 'K-1', 600); perform t.k_ship('K-S2', 'PO', 'K-1', 400); perform t.k_ship('K-X1', 'SO', 'K-SO', 600);
-  perform t.keep('K-S3', t.do(t.from_sql(jsonb_build_array(jsonb_build_object('line_id', t.ol('K-1', 2), 'qty', 300), jsonb_build_object('line_id', t.ol('K-1', 3), 'qty', 300))))::uuid);
+  perform t.keep('K-S3', t.go(t.from_sql(jsonb_build_array(jsonb_build_object('line_id', t.ol('K-1', 2), 'qty', 300), jsonb_build_object('line_id', t.ol('K-1', 3), 'qty', 300))))::uuid);
 end $$;
 
 -- ---------- split and consolidated declarations ----------
