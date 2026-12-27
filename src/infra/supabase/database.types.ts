@@ -6346,6 +6346,19 @@ export type Database = {
         }
         Returns: string
       }
+      fn_provider_modes: {
+        Args: {
+          p_rel: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_provider_modes_save: {
+        Args: {
+          p_rel: string | null
+          p_modes: string[] | null
+        }
+        Returns: undefined
+      }
       fn_publish_site: {
         Args: {
           p_key: string | null
@@ -7141,6 +7154,26 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_shipment_rates_save: {
+        Args: {
+          p_shipment: string | null
+          p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
+      fn_shipment_services: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_shipment_services_save: {
+        Args: {
+          p_shipment: string | null
+          p_keys: string[] | null
+        }
+        Returns: JsonResult
+      }
       fn_shipment_shared: {
         Args: {
           p_shipment: string | null
@@ -7178,6 +7211,12 @@ export type Database = {
           departments: string | null
           can_act: boolean | null
         }[]
+      }
+      fn_shipment_tender: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
       }
       fn_shipments_shared_with_me: {
         Args: Record<PropertyKey, never>
@@ -7392,6 +7431,21 @@ export type Database = {
           open_work: number | null
           form_fields: number | null
         }[]
+      }
+      fn_tender_cancel: {
+        Args: {
+          p_shipment: string | null
+          p_tender: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_tender_create: {
+        Args: {
+          p_shipment: string | null
+          p_items: string[] | null
+          p_providers: string[] | null
+        }
+        Returns: JsonResult
       }
       fn_tool_usage: {
         Args: Record<PropertyKey, never>

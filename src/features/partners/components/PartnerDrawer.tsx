@@ -18,6 +18,7 @@ import { usePartner, type PartnerProps } from './usePartner'
 
 // loaded when an organization is opened, so that the list stays light
 const PartnerRoutes = dynamic(() => import('./routes/PartnerRoutes'))
+const PartnerModes = dynamic(() => import('./routes/PartnerModes'))
 
 export function PartnerDrawer(props: PartnerProps) {
   const { onClose } = props
@@ -69,6 +70,7 @@ export function PartnerDrawer(props: PartnerProps) {
       <PartnerRoles m={m} />
       <PartnerSites m={m} />
       <PartnerRoutes m={m} />
+      <PartnerModes m={m} />
       <PartnerContacts m={m} />
       {d.org.is_tenant && <PartnerConnection m={m} />}
       <PartnerConfirm m={m} />

@@ -394,6 +394,7 @@ Empty: nobody.
 | ops.order_message                            | SLDIU   |      |        |        |
 | ops.order_revision                           | SLDIU   |      |        |        |
 | ops.party_route                              | SLDI    |      |        |        |
+| ops.provider_mode                            | SLDI    |      |        |        |
 | ops.service_bill                             | SL      |      |        |        |
 | ops.service_bill_event                       | SL      |      |        |        |
 | ops.shipment_cargo                           | SLDIU   | SLDI | SLDI   | SL     |
@@ -403,8 +404,12 @@ Empty: nobody.
 | ops.shipment_order                           | SLDIU   |      |        |        |
 | ops.shipment_plan                            | SLDI    |      |        |        |
 | ops.shipment_reference                       | SLDIU   | SLDI | SLDI   | SL     |
+| ops.shipment_service                         | SLDI    |      |        |        |
 | ops.tariff_line                              | SLDI    | SL   | SL     | SL     |
 | ops.tariff_step                              | SLDI    | SL   | SL     | SL     |
+| ops.tender                                   | SLDI    |      |        |        |
+| ops.tender_provider                          | SLDI    |      |        |        |
+| ops.tender_service                           | SLDI    |      |        |        |
 | ops.work_right                               | SL      |      |        |        |
 | ops.work_role                                | SLX     |      |        |        |
 | ops.work_role_grant                          | SL      |      |        |        |
@@ -477,7 +482,7 @@ Empty: nobody.
 
 ## Database functions that change records
 
-64 functions changed a record of the organization for these people.
+66 functions changed a record of the organization for these people.
 
 | Function                                                               | For    |
 | ---------------------------------------------------------------------- | ------ |
@@ -522,6 +527,7 @@ Empty: nobody.
 | fn_partner_list_v2(uuid)                                               | SLDIU  |
 | fn_party_route_delete(uuid,uuid)                                       | S      |
 | fn_password_changed()                                                  | LDIU   |
+| fn_provider_modes_save(uuid,text[])                                    | S      |
 | fn_publish_site(text,jsonb)                                            | S      |
 | fn_pv2_decide(uuid,boolean)                                            | S      |
 | fn_pv2_save_partner(jsonb)                                             | S      |
@@ -537,6 +543,7 @@ Empty: nobody.
 | fn_submit_record(uuid,jsonb)                                           | SL     |
 | fn_table_column_remove(uuid)                                           | L      |
 | fn_template_create(uuid,uuid,text,text,uuid)                           | S      |
+| fn_tender_cancel(uuid,uuid)                                            | SL     |
 | fn_tr_audit_save12(text,jsonb,boolean)                                 | S      |
 | fn_unassign_step(uuid)                                                 | S      |
 | fn_upgrade_decide(uuid,boolean,text)                                   | S      |

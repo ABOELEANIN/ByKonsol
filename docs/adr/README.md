@@ -43,5 +43,7 @@ supersedes it.
 | [0035](0035-an-export-is-settled-as-a-whole.md)                      | An import is settled in parts, an export only as a whole                                 | Accepted |
 | [0036](0036-a-team-creates-the-shipment.md)                          | Purchasing or Sales creates the shipment, for one vendor or customer                     | Accepted |
 | [0037](0037-logistics-plans-the-route.md)                            | The Logistics team plans the route of a shipment                                         | Accepted |
+| [0038](0038-services-of-a-shipment.md)                               | The services of a shipment come from the Incoterm rules of its mode of transport         | Accepted |
+| [0039](0039-a-tender-for-spot-quotes.md)                             | What no contract covers is tendered under a number of its own                            | Accepted |
 
 Template: copy [`template.md`](template.md).

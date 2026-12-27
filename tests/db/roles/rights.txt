@@ -636,6 +636,7 @@ read | ops.order_line_use | SLDIU
 read | ops.order_message | SLDIU
 read | ops.order_revision | SLDIU
 read | ops.party_route | SLDI
+read | ops.provider_mode | SLDI
 read | ops.service_bill | SL
 read | ops.service_bill_event | SL
 read | ops.shipment_cargo | SLDIU
@@ -645,8 +646,12 @@ read | ops.shipment_line_event | SLDIU
 read | ops.shipment_order | SLDIU
 read | ops.shipment_plan | SLDI
 read | ops.shipment_reference | SLDIU
+read | ops.shipment_service | SLDI
 read | ops.tariff_line | SLDI
 read | ops.tariff_step | SLDI
+read | ops.tender | SLDI
+read | ops.tender_provider | SLDI
+read | ops.tender_service | SLDI
 read | ops.work_right | SL
 read | ops.work_role | SLX
 read | ops.work_role_grant | SL
@@ -757,6 +762,7 @@ run | fn_partner_list(uuid) | SLDIU
 run | fn_partner_list_v2(uuid) | SLDIU
 run | fn_party_route_delete(uuid,uuid) | S
 run | fn_password_changed() | LDIU
+run | fn_provider_modes_save(uuid,text[]) | S
 run | fn_publish_site(text,jsonb) | S
 run | fn_pv2_decide(uuid,boolean) | S
 run | fn_pv2_save_partner(jsonb) | S
@@ -772,6 +778,7 @@ run | fn_shipment_start(uuid) | SLDI
 run | fn_submit_record(uuid,jsonb) | SL
 run | fn_table_column_remove(uuid) | L
 run | fn_template_create(uuid,uuid,text,text,uuid) | S
+run | fn_tender_cancel(uuid,uuid) | SL
 run | fn_tr_audit_save12(text,jsonb,boolean) | S
 run | fn_unassign_step(uuid) | S
 run | fn_upgrade_decide(uuid,boolean,text) | S

@@ -61,11 +61,13 @@ export const TRUCKS: Truck[] = [
   { code: 'JMB', label: 'Jumbo truck (JMB)', icon: 'truck-jmb' },
   { code: 'T45', label: 'Trailer 45 ft (T45)', icon: 'truck-t45' },
 ]
+/** What a shipment at home can travel with; the same as ops.fn_flow_modes in the database */
+const HOME = [...TRUCKS, { code: 'DEX', label: 'Domestic Express (DEX)' }].map(({ code, label }) => ({ code, label }))
 /** The name of a truck at home (TMN, DBB, JMB, T45); empty for another code */
 export const truckLabel = (code: string | null | undefined) => TRUCKS.find(t => t.code === code)?.label ?? ''
 /** The trucks that occur, the smallest first */
 export const trucksAmong = (codes: (string | null | undefined)[]) => TRUCKS.filter(t => codes.includes(t.code))
-export const modesOf = (flow: string) => (flow === 'LIN' || flow === 'LOU' ? TRUCKS : ABROAD)
+export const modesOf = (flow: string) => (flow === 'LIN' || flow === 'LOU' ? HOME : ABROAD)
 
 const find = (code: string | null | undefined) => LOAD_TYPES.find(t => t.code === code)
 
