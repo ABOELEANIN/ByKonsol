@@ -1716,11 +1716,11 @@ test('the people of an organization: added, changed, switched off, removed and r
     ['PATCH', 'taken'],
     ['PATCH', 'Nora.Two'],
   ])
-  await expect(row('Nora Two').getByText('Foreign Inbound').first()).toBeVisible()
+  await expect(row('Nora TWO').getByText('Foreign Inbound').first()).toBeVisible()
   expect(
     screenSql(`select u.full_name || ' ' || u.phone || ' ' || m.username from public.users u join public.users m on m.id = u.manager_id
       where u.id = md5('Nora 2')::uuid`),
-  ).toBe('Nora Two +20 100 delta_manager')
+  ).toBe('Nora TWO +20 100 delta_manager')
 
   // a new person starts with an empty form
   await page.getByRole('button', { name: '+ ADD PERSON' }).click()
@@ -6215,7 +6215,7 @@ test.describe('customs with a second person', () => {
     await expect(page.getByText('Add the document of the authority first')).toBeVisible()
 
     // a fiscal year of any days, its first month closed and opened again with a reason
-    const year = 1950 + (Date.now() % 70)
+    const year = 1950 + (Date.now() % 50) // the next test has the year 2001 for itself
     await page.goto('/customs/yearly')
     await main.getByRole('button', { name: '+ NEW FISCAL YEAR' }).click()
     await field('NAME OF THE YEAR').fill(no)
@@ -10245,7 +10245,7 @@ test.describe('registering an organization', () => {
     await press(page, 'Continue')
     await expect(page.getByText('Papyrus Dye House')).toBeVisible()
     await page.reload()
-    await expect(page.getByLabel(/^Full name/)).toHaveValue('Nadia Director')
+    await expect(page.getByLabel(/^Full name/)).toHaveValue('Nadia DIRECTOR')
     for (let step = 0; step < 3; step++) await press(page, 'Continue')
 
     await expect(page.getByText('Lotus Weaving Works')).toBeVisible()

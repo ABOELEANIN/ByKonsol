@@ -55,10 +55,29 @@ export type Section =
 export type SectionType = Section['type']
 /** A section of one type */
 export type SectionOf<K extends SectionType> = Extract<Section, { type: K }>
-/** The parts between the sections: the sample workspace, the cost example, the questions and the demo topics */
+/** What is free and what is paid */
+interface Pricing {
+  label: string
+  title: string
+  /** what kind of product it is: Results-as-a-Service */
+  raas: string
+  intro: string
+  free: { name: string; price: string; text: string; note: string }
+  paid: {
+    name: string
+    price: string
+    per: string
+    text: string
+    more: string
+    fees: { amount: string; text: string }[]
+    note: string
+  }
+}
+/** The parts between the sections: the sample workspace, the cost example, the prices, the questions and the demo topics */
 interface Extras {
   studio: { label: string; title: string; intro: string; local: string }
   cost: { label: string; title: string; intro: string }
+  pricing: Pricing
   faq: { title: string; items: { q: string; a: string }[] }
   topics: string[]
 }

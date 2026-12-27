@@ -19,6 +19,8 @@ describe('a saved start page', () => {
     expect(page.hero.title1).toBe(DEFAULT_CONTENT.hero.title1)
     expect(page.hero.title2).toBe('My own second line')
     expect(page.extras).toEqual(DEFAULT_CONTENT.extras)
+    const { pricing: _later, ...older } = DEFAULT_CONTENT.extras // saved before the page had prices
+    expect(normalize({ ...saved(), extras: older }).extras.pricing).toEqual(DEFAULT_CONTENT.extras.pricing)
   })
 
   it('no longer says SaaS in the line above the headline', () => {
