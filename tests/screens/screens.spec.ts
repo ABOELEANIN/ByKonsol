@@ -9227,6 +9227,8 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
 
   // THE TENDER (docs/adr/0039): no contract covers the truck, so it needs a spot quote, asked in a tender with a number
   await main.getByText('THE TENDER', { exact: true }).click()
+  // the page brings the services of the shipment again after they were saved
+  await expect(main.getByRole('group', { name: 'Tea packing' })).toHaveCount(0)
   await main.getByRole('button', { name: 'CHOOSE THE RATES' }).click()
   await expect(main.getByRole('combobox')).toHaveValue('SPOT')
   await save.click()
