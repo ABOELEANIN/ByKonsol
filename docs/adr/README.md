@@ -45,5 +45,6 @@ supersedes it.
 | [0037](0037-logistics-plans-the-route.md)                            | The Logistics team plans the route of a shipment                                         | Accepted |
 | [0038](0038-services-of-a-shipment.md)                               | The services of a shipment come from the Incoterm rules of its mode of transport         | Accepted |
 | [0039](0039-a-tender-for-spot-quotes.md)                             | What no contract covers is tendered under a number of its own                            | Accepted |
+| [0040](0040-providers-answer-in-the-portal.md)                       | Service providers answer a tender in the portal, complete and once                       | Accepted |
 
 Template: copy [`template.md`](template.md).

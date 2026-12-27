@@ -12,6 +12,7 @@ import {
   tenderKey,
   type RatedService,
   type ShipmentTender,
+  type Tender,
 } from '@/features/shipments/lib/tender'
 import { fakeDb } from './support/fakeDb'
 import { partOf } from './support/part'
@@ -33,11 +34,14 @@ const used = (contract: string) => ({
 })
 const record = (more: Partial<ShipmentTender> = {}): ShipmentTender => ({
   ...{ may: true, ready: true, mot: 'FCL', services: [service('A')], tenders: [], providers: [] },
+  ...{ carriers: [], types: [] },
   ...more,
 })
-const tender = (no: string, open: boolean) => ({
+const tender = (no: string, open: boolean, more: Partial<Tender> = {}): Tender => ({
   ...{ id: 'id ' + no, no, open, at: '2026-12-27T10:00:00Z', by: 'Mona' },
   ...{ services: [{ item: 'A', name: 'Name A', names: null }], providers: ['Sea One', 'Sea Two'] },
+  ...{ sent: null, due: null, hours: null, choice: null, freight: true, types: [], preferred: [], asked: [] },
+  ...more,
 })
 let server: ReturnType<typeof fakeDb>
 beforeEach(() => {
@@ -139,6 +143,76 @@ it('shows a reader what was decided and nothing to press', async () => {
   expect([...page.at.querySelectorAll('button')].filter(b => b.textContent)).toEqual([])
 })
 
+const tick = (root: HTMLElement, name: string) =>
+  act(async () =>
+    [...root.querySelectorAll('label')]
+      .find(l => l.textContent?.includes(name))!
+      .querySelector('input')!
+      .click(),
+  )
+const ready = (more: Partial<Tender> = {}) =>
+  record({
+    services: [service('A', { way: 'SPOT', tender: 'X' })],
+    tenders: [tender('X', true, more)],
+    carriers: ['K1', 'K2', 'K3', 'K4'].map(id => ({ id, name: 'Line ' + id })),
+    types: [
+      { code: '20GP', basis: 'CONTAINER', usual: false },
+      { code: '40HC', basis: 'CONTAINER', usual: true },
+    ],
+  })
+it('sends a tender: up to three carriers, the equipment types and the hours, then the e-mail', async () => {
+  const mail = vi.fn(async () => Response.json({ ok: true, sent: [] as string[] }))
+  vi.stubGlobal('fetch', mail)
+  const page = await card(ready())
+  await press(page.at, 'SEND THE REQUEST FOR A SPOT QUOTE')
+  for (const k of ['Line K1', 'Line K2', 'Line K3']) await tick(page.at, k)
+  const fourth = [...page.at.querySelectorAll('label')].find(l => l.textContent?.includes('Line K4'))!
+  expect(fourth.querySelector('input')!.disabled).toBe(true)
+  await tick(page.at, '20GP')
+  await tick(page.at, '48 hours')
+  const asked = { id: 'p1', name: 'Sea One', mailed: null, ref: null, answered: null, late: false, offers: [] }
+  server.answers['rpc.fn_tender_send'] = ready({
+    ...{ sent: '2026-12-27T10:00:00Z', due: '2026-12-29T10:00:00Z', hours: 48, choice: 'LOGISTICS' },
+    ...{ preferred: ['Line K1'], types: [{ code: '20GP', basis: 'CONTAINER' }], asked: [asked] },
+  })
+  await press(page.at, 'SEND TO THE SERVICE PROVIDERS')
+  expect(server.last('rpc.fn_tender_send', 'call')).toEqual({
+    ...{ p_shipment: 's1', p_tender: 'id X', p_choice: 'LOGISTICS', p_carriers: ['K1', 'K2', 'K3'] },
+    ...{ p_hours: 48, p_types: ['40HC', '20GP'] },
+  })
+  expect(mail).toHaveBeenCalledWith('/api/shipments/tender', expect.objectContaining({ method: 'POST' }))
+  expect(page.at.textContent).toContain('In the portal, no e-mail sent')
+  await press(page.at, 'SEND THE E-MAIL AGAIN')
+  expect(page.at.textContent).toContain('No e-mail was sent.')
+  mail.mockResolvedValueOnce(Response.json({ ok: true, sent: ['p1'] }))
+  await press(page.at, 'SEND THE E-MAIL AGAIN')
+  expect(page.at.textContent).toContain('E-mail sent')
+  expect(page.at.textContent).not.toContain('In the portal, no e-mail sent')
+  vi.unstubAllGlobals()
+})
+
+it('leaves the carriers to the service provider, and shows the quote that came', async () => {
+  const offer = {
+    ...{ carrier: 'Line K1', type: '20GP', total: 900, currency: 'USD', days: 21, free: 14 },
+    ...{ departs: '2027-01-02', until: '2027-01-20' },
+    lines: [{ type: 'Freight', item: 'A', amount: 900, basis: 'CONTAINER' as const }],
+  }
+  const page = await card(
+    ready({
+      ...{ sent: '2026-12-27T10:00:00Z', due: '2026-12-27T18:00:00Z', hours: 8, choice: 'PROVIDER' },
+      asked: [
+        {
+          ...{ id: 'p1', name: 'Sea One', mailed: '2026-12-27T10:00:00Z', ref: 'Q-7', late: true, offers: [offer] },
+          answered: '2026-12-27T19:00:00Z',
+        },
+      ],
+    }),
+  )
+  for (const words of ['The service provider selects up to 3', 'Q-7', 'LATE', '900 USD', 'RATE COMPARISON'])
+    expect(page.at.textContent).toContain(words)
+  expect(page.at.textContent).not.toContain('SEND THE E-MAIL AGAIN')
+})
+
 const modes = async (answer: unknown) => {
   server.answers['rpc.fn_provider_modes'] = answer
   const run = async (fn: () => PromiseLike<{ error: unknown }>) => !(await fn()).error
@@ -146,7 +220,7 @@ const modes = async (answer: unknown) => {
   return partOf(PartnerModes, { m })
 }
 it('sets the modes of transport of a service provider', async () => {
-  const page = await modes({ may: true, provider: true, modes: ['FCL', 'DEX'] })
+  const page = await modes({ may: true, provider: true, modes: ['FCL', 'DEX'], carrier: [] })
   expect(page.at.textContent).toContain('Full container load (FCL), Domestic Express (DEX)')
   await press(page.at, 'Edit')
   const box = (name: string) =>
@@ -157,6 +231,17 @@ it('sets the modes of transport of a service provider', async () => {
   expect(server.last('rpc.fn_provider_modes_save', 'call')).toEqual({ p_rel: 'rel1', p_modes: ['DEX', 'LCL'] })
 })
 
+it('approves it as a carrier (2PL) apart from that', async () => {
+  const page = await modes({ may: true, provider: true, modes: ['FCL'], carrier: [] })
+  expect(page.at.textContent).toContain('Not approved as a carrier')
+  const edit = [...page.at.querySelectorAll('button')].filter(b => b.textContent === 'Edit')[1]!
+  await act(async () => edit.click())
+  const box = [...page.at.querySelectorAll('label')].find(l => l.textContent?.includes('(FCL)'))!
+  await act(async () => box.querySelector('input')!.click())
+  await press(page.at, 'Save')
+  expect(server.last('rpc.fn_carrier_modes_save', 'call')).toEqual({ p_rel: 'rel1', p_modes: ['FCL'] })
+})
+
 it('has no modes of transport for a vendor', async () => {
-  expect((await modes({ may: true, provider: false, modes: [] })).at.textContent).toBe('')
+  expect((await modes({ may: true, provider: false, modes: [], carrier: [] })).at.textContent).toBe('')
 })

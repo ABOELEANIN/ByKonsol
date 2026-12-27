@@ -9083,7 +9083,7 @@ test('a new process: a copy, and a ready-made one that opens its map', async ({ 
   expect(new URL(page.url()).pathname).toBe('/templates')
 })
 
-test('a new shipment and its plan: the ports are searched, and what is refused is told', async ({ page }) => {
+test('a new shipment and its plan: the ports are searched, and what is refused is told', async ({ page, browser }) => {
   await page.route('**/rpc/fn_cache_ports', r => r.fulfill({ status: 500, json: {} }))
   let refuse = true
   const place = { country: 'EG', country_name: 'Egypt', seaport: true }
@@ -9244,6 +9244,59 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   await made.getByRole('button', { name: 'CANCEL THE TENDER' }).click()
   await made.getByRole('button', { name: 'YES' }).click()
   await expect(made).toContainText('CANCELLED')
+
+  // THE TENDER goes out (docs/adr/0040): an approved carrier, two container types and 8 hours; the provider answers in its portal
+  screenSql(`insert into md.svc (tenant_id, row_key, svc_code, svc_name) values (t.id('NILE'), 'TEA3', 'iFRT', 'Freight')
+      on conflict do nothing;
+    update goods_services.goods_services_service set svc_row_key = 'TEA3', svc_tenant_id = t.id('NILE')
+      where item_code = 'SRV-TEAT';
+    insert into ops.provider_mode (tenant_id, provider_organization_id, mot_code, carrier)
+      values (t.id('NILE'), t.id('TEALINES'), 'FCL', true)`)
+  await page.reload()
+  await main.getByText('TENDER NUMBERS', { exact: true }).click()
+  await main.getByRole('button', { name: 'CREATE A TENDER' }).click()
+  await main.getByRole('checkbox', { name: /Tea Lines/ }).check()
+  await save.click()
+  const asked = main.getByRole('group', { name: /-TND-0002$/ })
+  await asked.getByRole('button', { name: 'SEND THE REQUEST FOR A SPOT QUOTE' }).click()
+  await asked.getByRole('checkbox', { name: 'Tea Lines' }).check()
+  for (const type of [/^20GP/, /^40HC/]) await asked.getByRole('checkbox', { name: type }).check()
+  await asked.getByRole('radio', { name: '8 hours', exact: true }).check()
+  await asked.getByRole('button', { name: 'SEND TO THE SERVICE PROVIDERS' }).click()
+  await expect(asked).toContainText('No quote yet')
+  await expect(asked).toContainText('20GP, 40HC')
+
+  addPerson('tea_line', 'stakeholder_admin', 'manager')
+  screenSql(`set session_replication_role = replica;
+    update public.users set tenant_id = t.id('TEALINES') where username = 'tea_line'`)
+  const there = await (await browser.newContext()).newPage()
+  await signIn(there, 'tea_line')
+  await there.goto('/portal')
+  await there
+    .getByRole('region', { name: 'REQUESTS FOR A SPOT QUOTE' })
+    .getByRole('link', { name: /-TND-0002$/ })
+    .click()
+  const submit = there.getByRole('button', { name: 'SUBMIT THE QUOTE' })
+  await expect(submit).toBeDisabled()
+  await expect(there.getByText('Tea garden, EG')).toBeVisible()
+  await there.getByLabel('YOUR QUOTE REFERENCE').fill('TL-77')
+  await there.getByLabel('CURRENCY').selectOption('USD')
+  await there.getByLabel('QUOTE VALID UNTIL').fill('2099-01-31')
+  await there.getByLabel('CARRIER *').selectOption({ label: 'Tea Lines' })
+  await there.getByLabel('DEPARTURE DATE').fill('2099-01-10')
+  await there.getByLabel('TRANSIT DAYS').fill('21')
+  await there.getByLabel('FREE DAYS').fill('14')
+  await there.getByLabel(/20GP/).fill('900')
+  await expect(there.getByText('Fields still empty: 1')).toBeVisible()
+  await there.getByLabel(/40HC/).fill('1500.5')
+  await submit.click()
+  await expect(there.getByText('Quote sent')).toBeVisible()
+  await there.context().close()
+
+  await page.reload()
+  await main.getByText('TENDER NUMBERS', { exact: true }).click()
+  await expect(asked).toContainText('TL-77')
+  await expect(asked).toContainText('1500.5 USD')
 
   await main.getByText('ORDERS OF THE SHIPMENT').click()
   await expect(main.getByText('Approved in the ERP: 2026-12-11 · ERP-9')).toBeVisible()

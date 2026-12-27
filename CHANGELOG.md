@@ -17,6 +17,9 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - THE TENDER, the third part of THE PLAN: for each service the Logistics team uses the contract or tariff that covers it, or asks for a spot quote, for this
   shipment only. Spot quotes go into a tender with its own number, to at most five service providers that work with the mode of transport of the shipment
   (MODES OF TRANSPORT in the window of a logistics provider, carrier or customs broker). With every service contracted the shipment goes to step 3.
+- The request for a spot quote: the Logistics team sends a tender to its service providers with 8, 24 or 48 hours to respond, up to three preferred carriers
+  or the free choice of the provider among the approved carriers (2PL), and the equipment types the freight is asked for. The providers get it in their portal
+  and by e-mail and send one complete quote with their own reference; RATE COMPARISON shows the offers side by side.
 - Domestic Express (DEX) is a mode of transport of LIN and LOU shipments, in THE PLAN, the usual routes and on My MAP.
 - LANDED COST: the consignments show and are filtered by mode of transport (All, Sea, Air, Road, Rail, Express) and port of discharge.
 - Export support adds an incentive for goods exported under an own registered trademark: 2 % of the value for exports released up to 31 October 2026,

@@ -62,6 +62,10 @@ export const providerModes = (db: Db, args: RpcArgs<'fn_provider_modes'>) => db.
 export const saveProviderModes = (db: Db, args: RpcArgs<'fn_provider_modes_save'>) =>
   db.rpc('fn_provider_modes_save', args)
 
+/** public.fn_carrier_modes_save: the modes it is approved for as a carrier (2PL) */
+export const saveCarrierModes = (db: Db, args: RpcArgs<'fn_carrier_modes_save'>) =>
+  db.rpc('fn_carrier_modes_save', args)
+
 /** public.fn_party_filing_places: where the declarations of this vendor or customer can be filed */
 export const partyFilingPlaces = (db: Db, args: RpcArgs<'fn_party_filing_places'>) =>
   db.rpc('fn_party_filing_places', args)

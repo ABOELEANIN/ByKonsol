@@ -1415,6 +1415,12 @@ export type Database = {
           updated_at: string
           lsp_name: string | null
           lsp_role: string | null
+          tender_id: string | null
+          carrier_organization_id: string | null
+          quote_ref: string | null
+          freight_code: string | null
+          free_days: number | null
+          departs_on: string | null
         }
         Insert: {
           id?: string
@@ -1437,6 +1443,12 @@ export type Database = {
           updated_at?: string
           lsp_name?: string | null
           lsp_role?: string | null
+          tender_id?: string | null
+          carrier_organization_id?: string | null
+          quote_ref?: string | null
+          freight_code?: string | null
+          free_days?: number | null
+          departs_on?: string | null
         }
         Update: {
           id?: string
@@ -1459,6 +1471,12 @@ export type Database = {
           updated_at?: string
           lsp_name?: string | null
           lsp_role?: string | null
+          tender_id?: string | null
+          carrier_organization_id?: string | null
+          quote_ref?: string | null
+          freight_code?: string | null
+          free_days?: number | null
+          departs_on?: string | null
         }
         Relationships: []
       }
@@ -3624,6 +3642,13 @@ export type Database = {
           p_company: string | null
         }
         Returns: boolean
+      }
+      fn_carrier_modes_save: {
+        Args: {
+          p_rel: string | null
+          p_modes: string[] | null
+        }
+        Returns: undefined
       }
       fn_change_log: {
         Args: {
@@ -5867,6 +5892,27 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_my_tender: {
+        Args: {
+          p_tender: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_my_tenders: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string | null
+          tender_no: string | null
+          from_name: string | null
+          module: string | null
+          mot: string | null
+          sent_at: string | null
+          due_at: string | null
+          is_open: boolean | null
+          quote_ref: string | null
+          answered_at: string | null
+        }[]
+      }
       fn_my_work: {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
@@ -7444,6 +7490,45 @@ export type Database = {
           p_shipment: string | null
           p_items: string[] | null
           p_providers: string[] | null
+        }
+        Returns: JsonResult
+      }
+      fn_tender_mailed: {
+        Args: {
+          p_tender: string | null
+          p_providers: string[] | null
+        }
+        Returns: undefined
+      }
+      fn_tender_mails: {
+        Args: {
+          p_tender: string | null
+        }
+        Returns: {
+          provider: string | null
+          mail_to: string | null
+          name: string | null
+          language: string | null
+          tender_no: string | null
+          from_name: string | null
+          due_at: string | null
+        }[]
+      }
+      fn_tender_quote_submit: {
+        Args: {
+          p_tender: string | null
+          p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
+      fn_tender_send: {
+        Args: {
+          p_shipment: string | null
+          p_tender: string | null
+          p_choice: string | null
+          p_carriers: string[] | null
+          p_hours: number | null
+          p_types: string[] | null
         }
         Returns: JsonResult
       }

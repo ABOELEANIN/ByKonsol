@@ -42,6 +42,11 @@ function Offers({ quotes, accent }: { quotes: Quotes; accent: string }) {
             {q.lsp_name}
             <br />
             <span style={{ fontSize: 11, color: 'var(--byk-dim)' }}>{q.lsp_role}</span>
+            {q.tender_id && (
+              <span translate="no" style={{ display: 'block', fontSize: 11 }}>
+                {[q.carrier, q.freight_code, q.quote_ref].filter(Boolean).join(' · ')}
+              </span>
+            )}
           </th>
         ))}
       </tr>
@@ -49,7 +54,23 @@ function Offers({ quotes, accent }: { quotes: Quotes; accent: string }) {
   )
 }
 
-function Totals({ quotes, minTotal }: { quotes: Quotes; minTotal: number | null }) {
+/** The lowest total among the quotes for the same equipment type. Amounts in different currencies cannot be compared. */
+function lowestOf(quotes: Quotes): Set<string> {
+  const same = Map.groupBy(
+    quotes.filter(q => q.total_rate !== null),
+    q => q.freight_code,
+  )
+  return new Set(
+    [...same.values()].flatMap(group => {
+      if (new Set(group.map(q => q.currency)).size > 1) return []
+      const least = Math.min(...group.map(q => Number(q.total_rate)))
+      return group.filter(q => Number(q.total_rate) === least).map(q => q.id)
+    }),
+  )
+}
+
+function Totals({ quotes }: { quotes: Quotes }) {
+  const lowest = lowestOf(quotes)
   return (
     <tr style={{ borderTop: '2px solid var(--byk-border)', background: 'var(--byk-bg)' }}>
       <td
@@ -65,8 +86,7 @@ function Totals({ quotes, minTotal }: { quotes: Quotes; minTotal: number | null 
         TOTAL
       </td>
       {quotes.map(q => {
-        const total = parseFloat(String(q.total_rate || 0))
-        const isLowest = total === minTotal
+        const isLowest = lowest.has(q.id)
         return (
           <td
             key={q.id}
@@ -79,7 +99,9 @@ function Totals({ quotes, minTotal }: { quotes: Quotes; minTotal: number | null 
               color: isLowest ? '#22C55E' : 'var(--byk-text)',
             }}
           >
-            {q.currency} {total.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+            {q.total_rate === null
+              ? '—'
+              : `${q.currency} ${Number(q.total_rate).toLocaleString('en-US', { minimumFractionDigits: 2 })}`}
             {isLowest && (
               <span
                 style={{
@@ -101,9 +123,9 @@ function Totals({ quotes, minTotal }: { quotes: Quotes; minTotal: number | null 
   )
 }
 
-type ComparisonProps = { quotes: Quotes; accent: string; minTotal: number | null; shipmentId: string }
+type ComparisonProps = { quotes: Quotes; accent: string; shipmentId: string }
 /** One row for each kind of cost, one column for each offer */
-function Comparison({ quotes, accent, minTotal, shipmentId }: ComparisonProps) {
+function Comparison({ quotes, accent, shipmentId }: ComparisonProps) {
   const rateTypes = Array.from(new Set(quotes.flatMap(q => (q.rate_lines || []).map(l => l.type)))) as string[]
   return (
     <div style={{ overflowX: 'auto' }}>
@@ -144,7 +166,7 @@ function Comparison({ quotes, accent, minTotal, shipmentId }: ComparisonProps) {
               })}
             </tr>
           ))}
-          <Totals {...{ quotes, minTotal }} />
+          <Totals quotes={quotes} />
           <tr>
             <td style={{ padding: '10px 12px' }}></td>
             {quotes.map(q => (
@@ -205,9 +227,6 @@ export default async function RateComparisonPage(props: { params: Promise<{ id: 
 
   const accent = MODULE_COLORS[shipment.module_code ?? ''] || '#129AF1'
   const allQuotes = quotations || []
-  // amounts in different currencies cannot be compared: then no quotation is called the lowest
-  const oneCurrency = new Set(allQuotes.map(q => q.currency)).size === 1
-  const minTotal = oneCurrency ? Math.min(...allQuotes.map(q => parseFloat(String(q.total_rate || 0)))) : null
 
   return (
     <div style={{ padding: '24px 32px', maxWidth: '100%' }}>
@@ -252,7 +271,7 @@ export default async function RateComparisonPage(props: { params: Promise<{ id: 
       {allQuotes.length === 0 ? (
         <NoQuotations accent={accent} shipmentId={params.id} />
       ) : (
-        <Comparison {...{ accent, minTotal }} quotes={allQuotes} shipmentId={params.id} />
+        <Comparison accent={accent} quotes={allQuotes} shipmentId={params.id} />
       )}
     </div>
   )

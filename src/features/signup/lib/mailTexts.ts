@@ -6,7 +6,7 @@ export interface Mail {
   html: string
   text: string
 }
-export type MailKind = 'signup' | 'reset' | 'code' | 'lm' | 'ld' | 'open' | 'info' | 'rejected'
+export type MailKind = 'signup' | 'reset' | 'code' | 'lm' | 'ld' | 'open' | 'info' | 'rejected' | 'tender'
 /** subject, message, button ('' = no button) */
 type Line = [string, string, string]
 type Texts = Record<MailKind, Line> & { hi: string; foot: string }
@@ -51,6 +51,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       'UPDATE YOUR REGISTRATION',
     ],
     rejected: ['Your MyLogistics registration', 'We could not accept the registration of {company}: {reason}', ''],
+    tender: [
+      'Request for a spot quote',
+      '{company} asks your organization for a spot quote. Tender: {number}. Answer until: {until}. Sign in to the portal and fill in every field with your own quote reference.',
+      'OPEN THE REQUEST',
+    ],
   },
   ar: {
     hi: 'مرحبًا',
@@ -91,6 +96,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       'حدّث تسجيلك',
     ],
     rejected: ['تسجيلك في MyLogistics', 'لم نتمكن من قبول تسجيل {company}: {reason}', ''],
+    tender: [
+      'طلب عرض سعر فوري',
+      'تطلب {company} من مؤسستكم عرض سعر فوري. رقم المناقصة: {number}. الرد حتى: {until}. سجّل الدخول إلى البوابة واملأ جميع الحقول مع الرقم المرجعي الخاص بعرضكم.',
+      'افتح الطلب',
+    ],
   },
   tr: {
     hi: 'Merhaba',
@@ -131,6 +141,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       'KAYDINIZI GÜNCELLEYİN',
     ],
     rejected: ['MyLogistics kaydınız', '{company} kaydını kabul edemedik: {reason}', ''],
+    tender: [
+      'Spot fiyat teklifi talebi',
+      '{company}, kuruluşunuzdan spot fiyat teklifi istiyor. İhale: {number}. Son yanıt zamanı: {until}. Portalda oturum açın ve kendi teklif referansınızla tüm alanları doldurun.',
+      'TALEBİ AÇ',
+    ],
   },
   fr: {
     hi: 'Bonjour',
@@ -175,6 +190,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       'Nous n’avons pas pu accepter l’inscription de {company} : {reason}',
       '',
     ],
+    tender: [
+      'Demande de cotation spot',
+      '{company} demande une cotation spot à votre organisation. Appel d’offres : {number}. Réponse avant : {until}. Connectez-vous au portail et remplissez tous les champs avec votre propre référence de cotation.',
+      'OUVRIR LA DEMANDE',
+    ],
   },
   es: {
     hi: 'Hola',
@@ -215,6 +235,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       'ACTUALIZAR SU REGISTRO',
     ],
     rejected: ['Su registro en MyLogistics', 'No hemos podido aceptar el registro de {company}: {reason}', ''],
+    tender: [
+      'Solicitud de cotización spot',
+      '{company} solicita a su organización una cotización spot. Licitación: {number}. Responder hasta: {until}. Inicie sesión en el portal y rellene todos los campos con su propia referencia de cotización.',
+      'ABRIR LA SOLICITUD',
+    ],
   },
   'zh-CN': {
     hi: '您好',
@@ -243,6 +268,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
     ],
     info: ['ByKONSOL 需要更多信息', '在继续之前，我们需要更多关于 {company} 的信息：{reason}', '更新您的注册信息'],
     rejected: ['您的 ByKONSOL 注册', '我们无法接受 {company} 的注册：{reason}', ''],
+    tender: [
+      '即期报价请求',
+      '{company} 请贵组织提供即期报价。招标编号：{number}。回复截止时间：{until}。请登录门户，填写所有字段以及贵方自己的报价编号。',
+      '打开请求',
+    ],
   },
   de: {
     hi: 'Hallo',
@@ -287,6 +317,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       'Wir konnten die Registrierung von {company} nicht annehmen: {reason}',
       '',
     ],
+    tender: [
+      'Anfrage für ein Spot-Angebot',
+      '{company} bittet Ihre Organisation um ein Spot-Angebot. Ausschreibung: {number}. Antwort bis: {until}. Melden Sie sich im Portal an und füllen Sie alle Felder mit Ihrer eigenen Angebotsreferenz aus.',
+      'ANFRAGE ÖFFNEN',
+    ],
   },
   hi: {
     hi: 'नमस्ते',
@@ -327,6 +362,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       'अपना पंजीकरण अपडेट करें',
     ],
     rejected: ['आपका MyLogistics पंजीकरण', 'हम {company} का पंजीकरण स्वीकार नहीं कर सके: {reason}', ''],
+    tender: [
+      'स्पॉट कोटेशन का अनुरोध',
+      '{company} आपके संगठन से स्पॉट कोटेशन माँगता है। निविदा: {number}। उत्तर की अंतिम तिथि: {until}। पोर्टल में साइन इन करें और अपने कोटेशन संदर्भ के साथ हर फ़ील्ड भरें।',
+      'अनुरोध खोलें',
+    ],
   },
   pt: {
     hi: 'Olá',
@@ -367,6 +407,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       'ATUALIZAR SEU CADASTRO',
     ],
     rejected: ['Seu cadastro no MyLogistics', 'Não foi possível aceitar o cadastro de {company}: {reason}', ''],
+    tender: [
+      'Pedido de cotação spot',
+      '{company} pede à sua organização uma cotação spot. Licitação: {number}. Responder até: {until}. Entre no portal e preencha todos os campos com a sua própria referência de cotação.',
+      'ABRIR O PEDIDO',
+    ],
   },
   ja: {
     hi: 'こんにちは',
@@ -407,6 +452,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       '登録内容を更新',
     ],
     rejected: ['MyLogistics の登録について', '{company} の登録を受け付けることができませんでした：{reason}', ''],
+    tender: [
+      'スポット見積の依頼',
+      '{company} が貴組織にスポット見積を依頼しています。入札番号: {number}。回答期限: {until}。ポータルにサインインし、貴社の見積番号とすべての項目を入力してください。',
+      '依頼を開く',
+    ],
   },
   ru: {
     hi: 'Здравствуйте',
@@ -451,6 +501,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       'Мы не смогли принять регистрацию организации {company}: {reason}',
       '',
     ],
+    tender: [
+      'Запрос спот-предложения',
+      '{company} запрашивает у вашей организации спот-предложение. Тендер: {number}. Ответить до: {until}. Войдите в портал и заполните все поля, указав собственный номер предложения.',
+      'ОТКРЫТЬ ЗАПРОС',
+    ],
   },
   ko: {
     hi: '안녕하세요',
@@ -487,6 +542,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       '등록 정보 수정',
     ],
     rejected: ['MyLogistics 등록 안내', '{company}의 등록을 승인할 수 없습니다: {reason}', ''],
+    tender: [
+      '스팟 견적 요청',
+      '{company}에서 귀 조직에 스팟 견적을 요청합니다. 입찰 번호: {number}. 회신 기한: {until}. 포털에 로그인하여 귀사의 견적 번호와 모든 항목을 입력하세요.',
+      '요청 열기',
+    ],
   },
 }
 
@@ -497,6 +557,8 @@ interface MailData {
   name?: string
   company?: string
   reason?: string
+  number?: string
+  until?: string
   code?: string
   link?: string
 }
@@ -514,7 +576,8 @@ export function buildMail(kind: MailKind, language: string | null | undefined, d
   const l: Locale = isLocale(language) ? language : 'en'
   const t = MAIL_TEXTS[l]
   const [subject, line, button] = t[kind]
-  const fill = (s: string) => s.replace(/\{(company|reason)\}/g, (_, k: 'company' | 'reason') => d[k] || '')
+  const fill = (s: string) =>
+    s.replace(/\{(company|reason|number|until)\}/g, (_, k: 'company' | 'reason' | 'number' | 'until') => d[k] || '')
   const hello = [t.hi, d.name].filter(Boolean).join(' ') + ','
   const foot = ['signup', 'reset', 'code'].includes(kind) ? t.foot : ''
   const link = button && d.link ? d.link : ''

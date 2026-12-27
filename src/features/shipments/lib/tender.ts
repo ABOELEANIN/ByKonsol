@@ -1,5 +1,7 @@
 // THE TENDER, the third part of THE PLAN (docs/adr/0039): the rate of a contract or tariff for each service of a shipment, or a spot quote.
 
+import type { Carrier, FreightType, Offer } from './quote'
+
 type Named = { item: string; name: string; names: Record<string, string> | null }
 type Price = { price: number; currency: string; basis: string; feet: number | null }
 type Rate = {
@@ -30,6 +32,26 @@ export type Tender = {
   by: string | null
   services: Named[]
   providers: string[]
+  /** When it was sent to the service providers, and until when they answer */
+  sent: string | null
+  due: string | null
+  hours: number | null
+  choice: 'LOGISTICS' | 'PROVIDER' | null
+  /** It asks for the freight, which has a price for each equipment type */
+  freight: boolean
+  types: FreightType[]
+  preferred: string[]
+  asked: Asked[]
+}
+/** A service provider of a tender and its quote */
+type Asked = {
+  id: string
+  name: string
+  mailed: string | null
+  ref: string | null
+  answered: string | null
+  late: boolean
+  offers: Offer[]
 }
 /** set: its modes of transport are known, and fit */
 export type Provider = { id: string; name: string; roles: string[]; set: boolean }
@@ -41,6 +63,9 @@ export type ShipmentTender = {
   services: RatedService[]
   tenders: Tender[]
   providers: Provider[]
+  /** The approved carriers (2PL) and the equipment types of its mode of transport */
+  carriers: Carrier[]
+  types: (FreightType & { usual: boolean })[]
 }
 export const MOST = 5
 export const SPOT = 'SPOT'
@@ -104,3 +129,28 @@ const ROLE: Record<string, string> = {
   BRK: 'Customs Broker',
 }
 export const roleName = (role: string) => ROLE[role] ?? role
+
+/** The boxes to send a tender: who selects the carriers, the hours to respond, c: and a carrier, e: and an equipment type */
+export type SendForm = Record<string, string>
+export const HOURS = [8, 24, 48]
+export const MOST_CARRIERS = 3
+export const sendForm = (t: ShipmentTender, x: Tender): SendForm => ({
+  choice: 'LOGISTICS',
+  hours: '24',
+  ...(x.freight ? Object.fromEntries(t.types.filter(e => e.usual).map(e => ['e:' + e.code, 'Y'])) : {}),
+})
+export const carriersOf = (f: SendForm) => (f.choice === 'LOGISTICS' ? ticked(f, 'c:') : [])
+export const typesOf = (f: SendForm) => ticked(f, 'e:')
+
+/** The tenders after the e-mail of one of them went out to these service providers */
+export const withMail = (all: ShipmentTender, tender: string, providers: string[]): ShipmentTender => ({
+  ...all,
+  tenders: all.tenders.map(t =>
+    t.id === tender
+      ? {
+          ...t,
+          asked: t.asked.map(a => (providers.includes(a.id) ? { ...a, mailed: new Date().toISOString() } : a)),
+        }
+      : t,
+  ),
+})

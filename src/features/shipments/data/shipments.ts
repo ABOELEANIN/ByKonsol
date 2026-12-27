@@ -46,6 +46,28 @@ export const createTender = (db: Db, args: RpcArgs<'fn_tender_create'>) => db.rp
 /** public.fn_tender_cancel */
 export const cancelTender = (db: Db, args: RpcArgs<'fn_tender_cancel'>) => db.rpc('fn_tender_cancel', args)
 
+/** public.fn_tender_send: the request goes to the service providers of the tender. */
+export const sendTender = (db: Db, args: RpcArgs<'fn_tender_send'>) => db.rpc('fn_tender_send', args)
+
+/** /api/shipments/tender: the e-mail of a request. Gives the service providers it went to; the request stands in the portal anyway. */
+export async function mailTender(shipment: string, tender: string): Promise<string[]> {
+  try {
+    const answer = await fetch('/api/shipments/tender', {
+      ...{
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ shipment, tender }),
+      },
+    })
+    return answer.ok ? ((await answer.json()) as { sent: string[] }).sent : []
+  } catch {
+    return []
+  }
+}
+
+/** public.fn_tender_quote_submit: a service provider answers a request, once and complete. */
+export const submitQuote = (db: Db, args: RpcArgs<'fn_tender_quote_submit'>) => db.rpc('fn_tender_quote_submit', args)
+
 /** public.fn_shipment_filing_places: where the declaration of a shipment can be filed. */
 export const filingPlaces = (db: Db, args: RpcArgs<'fn_shipment_filing_places'>) =>
   db.rpc('fn_shipment_filing_places', args)

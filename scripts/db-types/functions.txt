@@ -59,6 +59,13 @@ fn_tender_create(p_shipment uuid, p_items text[], p_providers uuid[])>jsonb
 fn_tender_cancel(p_shipment uuid, p_tender uuid)>jsonb
 fn_provider_modes(p_rel uuid)>jsonb
 fn_provider_modes_save(p_rel uuid, p_modes text[])>void
+fn_carrier_modes_save(p_rel uuid, p_modes text[])>void
+fn_tender_send(p_shipment uuid, p_tender uuid, p_choice text, p_carriers uuid[], p_hours integer, p_types text[])>jsonb
+fn_my_tenders()>TABLE(id uuid, tender_no text, from_name text, module text, mot text, sent_at timestamp with time zone, due_at timestamp with time zone, is_open boolean, quote_ref text, answered_at timestamp with time zone)
+fn_my_tender(p_tender uuid)>jsonb
+fn_tender_quote_submit(p_tender uuid, p jsonb)>jsonb
+fn_tender_mailed(p_tender uuid, p_providers uuid[])>void
+fn_tender_mails(p_tender uuid)>TABLE(provider uuid, mail_to text, name text, language text, tender_no text, from_name text, due_at timestamp with time zone)
 fn_shipment_filing_places(p_shipment uuid, p_q text DEFAULT ''::text, p_limit integer DEFAULT 20)>jsonb
 fn_party_routes(p_rel uuid)>jsonb
 fn_party_route_save(p_rel uuid, p jsonb)>uuid
