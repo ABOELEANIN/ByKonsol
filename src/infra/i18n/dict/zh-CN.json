@@ -12006,5 +12006,22 @@
   "CONTRACT, TARIFF OR SPOT QUOTE": "合同、费率表或即期报价",
   "Prices compared in": "比较价格所用货币",
   "No e-mail was sent. The comparison stands on the page APPROVALS.": "未发送电子邮件。该比较在“批准”页面上。",
-  "There is already a usual route with this mode of transport": "已存在使用此运输方式的常用路线"
+  "There is already a usual route with this mode of transport": "已存在使用此运输方式的常用路线",
+  "Purchase orders of": "以下组织的采购订单",
+  "Sales orders of": "以下组织的销售订单",
+  "You see only the purchase orders issued to your organization. One organization per shipping request.": "您只能看到签发给贵组织的采购订单。每个发货申请对应一个组织。",
+  "You see only the sales orders issued to your organization. One organization per shipping request.": "您只能看到签发给贵组织的销售订单。每个发货申请对应一个组织。",
+  "No goods of an approved purchase order issued to your organization are free.": "签发给贵组织的已批准采购订单中没有可发运的货物。",
+  "No goods of an approved sales order issued to your organization are free.": "签发给贵组织的已批准销售订单中没有可发运的货物。",
+  "There is no approved order issued to your organization that you can ask to ship.": "没有签发给贵组织且可申请发运的已批准订单。",
+  "Created by the vendor": "由供应商创建",
+  "Created by the customer": "由客户创建",
+  "Created by the counterparty": "由交易对方创建",
+  "Goods of approved orders issued to your organization are ready to ship": "签发给贵组织的已批准订单中有货物可以发运",
+  "Goods you asked to ship": "您申请发运的货物",
+  "Choose the organization that issued the orders first": "请先选择签发订单的组织",
+  "This organization has issued no orders to yours": "该组织未向贵组织签发订单",
+  "Choose goods of orders that were issued to your organization": "请选择签发给贵组织的订单中的货物",
+  "A vendor created a shipping request": "一家供应商创建了发货申请",
+  "A customer created a shipping request": "一位客户创建了发货申请"
 }

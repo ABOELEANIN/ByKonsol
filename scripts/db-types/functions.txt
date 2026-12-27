@@ -652,6 +652,10 @@ fn_order_queue(p jsonb)>jsonb
 fn_order_versions(p_order uuid)>jsonb
 fn_order_differences()>jsonb
 fn_shipment_from_orders(p jsonb)>uuid
+fn_issued_choices()>jsonb
+fn_issued_queue(p jsonb)>jsonb
+fn_issued_request(p jsonb)>uuid
+fn_issued_goods(p_shipment uuid)>jsonb
 fn_shipment_goods(p_shipment uuid)>jsonb
 fn_line_step_save(p jsonb)>bigint
 fn_exc_home()>jsonb

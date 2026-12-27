@@ -1,11 +1,22 @@
+import { kindOf } from '../../lib/goods'
 import ShipmentActions from '../ShipmentActions'
 import { colorOf, font, titleOf } from './look'
 
 type Props = {
   id: string
-  shipment: { module_code: string | null; reference: string | null; status: string | null; is_request?: boolean | null }
+  shipment: {
+    module_code: string | null
+    reference: string | null
+    status: string | null
+    is_request?: boolean | null
+    asked_by_party?: boolean | null
+  }
   description: string | null | undefined
 }
+
+/** The vendor of goods that come in, the customer of goods that go out */
+const askedBy = (module: string | null) =>
+  kindOf(module ?? '') === 'PO' ? 'CREATED BY THE VENDOR' : 'CREATED BY THE CUSTOMER'
 
 /** Module, reference and state of a shipment, with what can be done with it. */
 export function ShipmentHeader({ id, shipment, description }: Props) {
@@ -49,6 +60,8 @@ export function ShipmentHeader({ id, shipment, description }: Props) {
             }}
           >
             {shipment.is_request && <span>SHIPPING REQUEST</span>}
+            {shipment.asked_by_party && <span aria-hidden> · </span>}
+            {shipment.asked_by_party && <span>{askedBy(shipment.module_code)}</span>}
             {shipment.is_request && <span aria-hidden> · </span>}
             {shipment.status}
           </div>

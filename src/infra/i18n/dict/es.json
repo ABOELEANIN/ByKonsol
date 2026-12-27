@@ -12006,5 +12006,22 @@
   "CONTRACT, TARIFF OR SPOT QUOTE": "CONTRATO, TARIFA O COTIZACIÓN SPOT",
   "Prices compared in": "Precios comparados en",
   "No e-mail was sent. The comparison stands on the page APPROVALS.": "No se envió ningún correo. La comparación está en la página APROBACIONES.",
-  "There is already a usual route with this mode of transport": "Ya existe una ruta habitual con este modo de transporte"
+  "There is already a usual route with this mode of transport": "Ya existe una ruta habitual con este modo de transporte",
+  "Purchase orders of": "Órdenes de compra de",
+  "Sales orders of": "Pedidos de venta de",
+  "You see only the purchase orders issued to your organization. One organization per shipping request.": "Solo ve las órdenes de compra emitidas a su organización. Una organización por solicitud de envío.",
+  "You see only the sales orders issued to your organization. One organization per shipping request.": "Solo ve los pedidos de venta emitidos a su organización. Una organización por solicitud de envío.",
+  "No goods of an approved purchase order issued to your organization are free.": "No hay mercancías libres de una orden de compra aprobada emitida a su organización.",
+  "No goods of an approved sales order issued to your organization are free.": "No hay mercancías libres de un pedido de venta aprobado emitido a su organización.",
+  "There is no approved order issued to your organization that you can ask to ship.": "No hay ningún pedido aprobado emitido a su organización cuyo envío pueda solicitar.",
+  "Created by the vendor": "Creado por el proveedor",
+  "Created by the customer": "Creado por el cliente",
+  "Created by the counterparty": "Creado por la contraparte",
+  "Goods of approved orders issued to your organization are ready to ship": "Hay mercancías de pedidos aprobados emitidos a su organización listas para enviar",
+  "Goods you asked to ship": "Mercancías cuyo envío solicitó",
+  "Choose the organization that issued the orders first": "Elija primero la organización que emitió los pedidos",
+  "This organization has issued no orders to yours": "Esta organización no ha emitido pedidos a la suya",
+  "Choose goods of orders that were issued to your organization": "Elija mercancías de pedidos emitidos a su organización",
+  "A vendor created a shipping request": "Un proveedor creó una solicitud de envío",
+  "A customer created a shipping request": "Un cliente creó una solicitud de envío"
 }

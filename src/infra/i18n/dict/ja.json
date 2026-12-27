@@ -12006,5 +12006,22 @@
   "CONTRACT, TARIFF OR SPOT QUOTE": "契約、料金表またはスポット見積り",
   "Prices compared in": "価格の比較通貨",
   "No e-mail was sent. The comparison stands on the page APPROVALS.": "メールは送信されていません。比較は「承認」ページにあります。",
-  "There is already a usual route with this mode of transport": "この輸送手段の通常の経路はすでにあります"
+  "There is already a usual route with this mode of transport": "この輸送手段の通常の経路はすでにあります",
+  "Purchase orders of": "次の組織の発注書",
+  "Sales orders of": "次の組織の販売注文",
+  "You see only the purchase orders issued to your organization. One organization per shipping request.": "貴組織宛ての発注書だけが表示されます。出荷依頼ごとに1つの組織です。",
+  "You see only the sales orders issued to your organization. One organization per shipping request.": "貴組織宛ての販売注文だけが表示されます。出荷依頼ごとに1つの組織です。",
+  "No goods of an approved purchase order issued to your organization are free.": "貴組織宛ての承認済み発注書に、出荷できる品目は残っていません。",
+  "No goods of an approved sales order issued to your organization are free.": "貴組織宛ての承認済み販売注文に、出荷できる品目は残っていません。",
+  "There is no approved order issued to your organization that you can ask to ship.": "出荷を依頼できる、貴組織宛ての承認済み注文はありません。",
+  "Created by the vendor": "ベンダーが作成",
+  "Created by the customer": "顧客が作成",
+  "Created by the counterparty": "取引先が作成",
+  "Goods of approved orders issued to your organization are ready to ship": "貴組織宛ての承認済み注文の品目が出荷できます",
+  "Goods you asked to ship": "出荷を依頼した品目",
+  "Choose the organization that issued the orders first": "先に注文を発行した組織を選んでください",
+  "This organization has issued no orders to yours": "この組織は貴組織に注文を発行していません",
+  "Choose goods of orders that were issued to your organization": "貴組織宛てに発行された注文の品目を選んでください",
+  "A vendor created a shipping request": "ベンダーが出荷依頼を作成しました",
+  "A customer created a shipping request": "顧客が出荷依頼を作成しました"
 }

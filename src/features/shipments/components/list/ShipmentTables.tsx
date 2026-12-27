@@ -91,6 +91,7 @@ function ShipmentRow({ s }: { s: Shipment }) {
       <td style={{ ...cell, color: 'var(--byk-text)' }}>
         {nameOf(s.reference, s.id)}
         {s.is_request && <div style={{ fontSize: 11, color: 'var(--byk-dim)' }}>SHIPPING REQUEST</div>}
+        {s.asked_by_party && <div style={{ fontSize: 11, color: '#8844F5' }}>CREATED BY THE COUNTERPARTY</div>}
       </td>
       <td style={{ padding: '12px 16px' }}>
         <ModuleBadge code={s.module_code} />

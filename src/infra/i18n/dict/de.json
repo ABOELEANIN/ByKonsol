@@ -12006,5 +12006,22 @@
   "CONTRACT, TARIFF OR SPOT QUOTE": "VERTRAG, TARIF ODER SPOTANGEBOT",
   "Prices compared in": "Preise verglichen in",
   "No e-mail was sent. The comparison stands on the page APPROVALS.": "Es wurde keine E-Mail gesendet. Der Vergleich steht auf der Seite GENEHMIGUNGEN.",
-  "There is already a usual route with this mode of transport": "Es gibt bereits eine übliche Route mit dieser Transportart"
+  "There is already a usual route with this mode of transport": "Es gibt bereits eine übliche Route mit dieser Transportart",
+  "Purchase orders of": "Bestellungen von",
+  "Sales orders of": "Verkaufsaufträge von",
+  "You see only the purchase orders issued to your organization. One organization per shipping request.": "Sie sehen nur die Bestellungen, die an Ihre Organisation gerichtet sind. Eine Organisation pro Versandanfrage.",
+  "You see only the sales orders issued to your organization. One organization per shipping request.": "Sie sehen nur die Verkaufsaufträge, die an Ihre Organisation gerichtet sind. Eine Organisation pro Versandanfrage.",
+  "No goods of an approved purchase order issued to your organization are free.": "Keine Waren einer freigegebenen Bestellung an Ihre Organisation sind frei.",
+  "No goods of an approved sales order issued to your organization are free.": "Keine Waren eines freigegebenen Verkaufsauftrags an Ihre Organisation sind frei.",
+  "There is no approved order issued to your organization that you can ask to ship.": "Es gibt keine freigegebene Bestellung an Ihre Organisation, für die Sie den Versand anfragen können.",
+  "Created by the vendor": "Vom Lieferanten angelegt",
+  "Created by the customer": "Vom Kunden angelegt",
+  "Created by the counterparty": "Vom Geschäftspartner angelegt",
+  "Goods of approved orders issued to your organization are ready to ship": "Waren freigegebener Aufträge an Ihre Organisation können versendet werden",
+  "Goods you asked to ship": "Waren, deren Versand Sie angefragt haben",
+  "Choose the organization that issued the orders first": "Wählen Sie zuerst die Organisation, die die Aufträge erteilt hat",
+  "This organization has issued no orders to yours": "Diese Organisation hat Ihrer keine Aufträge erteilt",
+  "Choose goods of orders that were issued to your organization": "Wählen Sie Waren aus Aufträgen, die an Ihre Organisation erteilt wurden",
+  "A vendor created a shipping request": "Ein Lieferant hat eine Versandanfrage angelegt",
+  "A customer created a shipping request": "Ein Kunde hat eine Versandanfrage angelegt"
 }

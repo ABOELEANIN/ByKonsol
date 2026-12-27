@@ -2,4 +2,4 @@
 export * from './data/pages'
 export { getShared } from './data/sharing'
 export { shipmentOrders } from './data/shipmentOrders'
-export { mayCreateShipments, shipmentGoods, startChoices } from './data/goods'
+export { issuedChoices, issuedGoods, mayCreateShipments, shipmentGoods, startChoices } from './data/goods'

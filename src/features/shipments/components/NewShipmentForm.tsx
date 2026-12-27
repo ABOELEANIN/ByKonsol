@@ -2,22 +2,17 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
-import type { Db } from '@/infra/supabase/types'
-import { needed } from '@/shared/lib/answers'
 import { errorText } from '@/shared/lib/format'
 import { Hint } from '@/shared/ui/register'
-import { shipmentFromOrders } from '../data/goods'
 import { useStartGoods, type Start } from '../hooks/useStartGoods'
-import { findProcess } from '../data/shipments'
+import { createIssued, createOwn, EMPTY } from '../hooks/newRequest'
 import { kindOf, type Picked, type StartChoices } from '../lib/goods'
 import type { OrderKind } from '../lib/shipmentOrders'
 import LinePicker from './LinePicker'
-import { NobodyMay, PartyChoice } from './PartyChoice'
+import { NobodyMay, NothingIssued, PartyChoice } from './PartyChoice'
 import { useRouter } from 'next/navigation'
 import { INCOTERMS } from '@/shared/lib/incoterms'
 import { useModulesOff } from '@/features/company/features'
-
-import { getTenantId } from '@/infra/session/tenantClient'
 
 const MODULES = ['FOU', 'FIN', 'LOU', 'LIN']
 
@@ -54,37 +49,6 @@ const inputStyle: React.CSSProperties = {
 
 const selectStyle: React.CSSProperties = { ...inputStyle, appearance: 'none' as const }
 
-const EMPTY = {
-  module_code: '',
-  description: '',
-  counterparty_id: '',
-  incoterm: 'FCA',
-  bl_type: '',
-  bl_originals: '',
-}
-
-/** The organization's own process for the module, else the one ByKONSOL recommends to everyone. */
-async function processOf(supabase: Db, tenantId: string, module: string) {
-  const found = needed(await findProcess(supabase, tenantId, module)) || []
-  const process = found.find(p => p.tenant_id === tenantId) ?? found[0]
-  if (!process) throw new Error('There is no process for this module yet.')
-  return process
-}
-
-/** What is saved of the form: a field left empty has no value. */
-function recordOfForm(form: typeof EMPTY) {
-  const filled = (k: keyof typeof EMPTY) => form[k] || null
-  return {
-    // the database gives the reference; the mode of transport joins it with THE PLAN (step 2, by the Logistics team)
-    reference: '',
-    description: filled('description'),
-    counterparty_id: filled('counterparty_id'),
-    incoterm: filled('incoterm'),
-    bl_type: filled('bl_type'),
-    bl_originals: form.bl_originals ? parseInt(form.bl_originals) : null,
-  }
-}
-
 type SetField = (k: keyof typeof EMPTY, v: string) => void
 
 /** Which way the goods go: abroad or at home, out or in */
@@ -118,12 +82,18 @@ function ModuleChoice({ modules, chosen, set }: { modules: string[]; chosen: str
   )
 }
 
-function Terms({ form, set }: { form: typeof EMPTY; set: SetField }) {
+/** The Incoterm of orders that were issued to my organization stays as it was agreed */
+function Terms({ form, set, issued }: { form: typeof EMPTY; set: SetField; issued: boolean }) {
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16 }}>
       {field(
         'INCOTERM',
-        <select style={selectStyle} value={form.incoterm} onChange={e => set('incoterm', e.target.value)}>
+        <select
+          style={selectStyle}
+          disabled={issued}
+          value={form.incoterm}
+          onChange={e => set('incoterm', e.target.value)}
+        >
           {INCOTERMS.map(i => (
             <option key={i} value={i}>
               {i}
@@ -203,15 +173,71 @@ const firstFor = (kind: OrderKind | undefined, modules: string[]) =>
 
 const partiesOf = (choices: StartChoices | null, kind: string) => choices?.[kindOf(kind)].parties ?? []
 /** What has to be chosen before the shipping request is created */
-function missingOf(kind: OrderKind, party: string, goods: Picked[]) {
+function missingOf(kind: OrderKind, party: string, goods: Picked[], issued: boolean) {
+  if (!party && issued) return 'Choose the organization that issued the orders first'
   if (!party) return kind === 'PO' ? 'Choose the vendor first' : 'Choose the customer first'
   return goods.length ? '' : 'Choose the goods of an approved order first'
 }
 
-type Props = { choices: StartChoices | null; start?: Start }
+function Buttons({ saving, color, back }: { saving: boolean; color: string; back: string }) {
+  return (
+    <div style={{ display: 'flex', gap: 12, marginTop: 24 }}>
+      <button
+        type="submit"
+        disabled={saving}
+        style={{
+          background: saving ? 'var(--byk-muted)' : color,
+          color: 'var(--byk-bg)',
+          border: 'none',
+          borderRadius: 7,
+          padding: '12px 32px',
+          fontFamily: "'Poppins',sans-serif",
+          fontWeight: 900,
+          fontSize: 13,
+          letterSpacing: '0.03em',
+          cursor: saving ? 'not-allowed' : 'pointer',
+          transition: 'all 0.15s',
+        }}
+      >
+        {saving ? 'CREATING…' : 'CREATE SHIPPING REQUEST'}
+      </button>
+      <Link
+        href={back}
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          padding: '12px 24px',
+          border: '1px solid var(--byk-border)',
+          borderRadius: 7,
+          color: 'var(--byk-dim)',
+          textDecoration: 'none',
+          fontFamily: "'Poppins',sans-serif",
+          fontSize: 13,
+          letterSpacing: '0.03em',
+        }}
+      >
+        CANCEL
+      </Link>
+    </div>
+  )
+}
+
+/** Who asks: the organization itself, or the vendor or customer the orders were issued to */
+const SIDES = {
+  own: { create: createOwn, back: '/shipments', Nobody: NobodyMay },
+  issued: { create: createIssued, back: '/portal', Nobody: NothingIssued },
+}
+
+type Props = {
+  choices: StartChoices | null
+  start?: Start
+  /** A vendor or customer asks for goods of orders that were issued to it (docs/adr/0044) */
+  issued?: boolean
+}
 /** THE TRIGGER, step 1 of every process: one vendor or customer, whole or part orders and goods, and the shipping request is created */
-export default function NewShipmentForm({ choices, start }: Props) {
+export default function NewShipmentForm({ choices, start, issued = false }: Props) {
   const router = useRouter()
+  const side = SIDES[issued ? 'issued' : 'own']
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [form, setForm] = useState(EMPTY)
@@ -235,16 +261,13 @@ export default function NewShipmentForm({ choices, start }: Props) {
   }
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    const missing = missingOf(kindOf(kind), form.counterparty_id, goods)
+    const missing = missingOf(kindOf(kind), form.counterparty_id, goods, issued)
     if (missing) return setError(missing)
     setSaving(true)
     setError('')
     try {
-      const supabase = createClient()
-      const process = await processOf(supabase, await getTenantId(), kind)
-      const lines = goods.map(g => ({ line_id: g.line.id, qty: Number(g.qty) }))
       // created and started together: when anything is refused, nothing of it stays
-      const id = needed(await shipmentFromOrders(supabase, { template_id: process.id, ...recordOfForm(form), lines }))
+      const id = await side.create(createClient(), kind, form, goods)
       router.push(`/shipments/${id}`)
     } catch (e) {
       setError(errorText(e))
@@ -253,7 +276,7 @@ export default function NewShipmentForm({ choices, start }: Props) {
   }
 
   const color = moduleColor[kind] ?? '#129AF1'
-  if (!kind) return <NobodyMay />
+  if (!kind) return <side.Nobody />
 
   return (
     <form onSubmit={handleSubmit} style={{ maxWidth: 680 }}>
@@ -274,55 +297,19 @@ export default function NewShipmentForm({ choices, start }: Props) {
           kind={kindOf(kind)}
           parties={partiesOf(choices, kind)}
           chosen={form.counterparty_id}
+          issued={issued}
           set={chooseParty}
         />
         {notice && <Hint>{notice}</Hint>}
         {form.counterparty_id && (
-          <LinePicker kind={kindOf(kind)} party={form.counterparty_id} chosen={goods} set={choose} />
+          <LinePicker kind={kindOf(kind)} party={form.counterparty_id} chosen={goods} issued={issued} set={choose} />
         )}
         <Words {...{ form, set }} />
-        <Terms {...{ form, set }} />
+        <Terms {...{ form, set, issued }} />
       </div>
 
       <Refused {...{ error }} />
-      <div style={{ display: 'flex', gap: 12, marginTop: 24 }}>
-        <button
-          type="submit"
-          disabled={saving}
-          style={{
-            background: saving ? 'var(--byk-muted)' : color,
-            color: 'var(--byk-bg)',
-            border: 'none',
-            borderRadius: 7,
-            padding: '12px 32px',
-            fontFamily: "'Poppins',sans-serif",
-            fontWeight: 900,
-            fontSize: 13,
-            letterSpacing: '0.03em',
-            cursor: saving ? 'not-allowed' : 'pointer',
-            transition: 'all 0.15s',
-          }}
-        >
-          {saving ? 'CREATING…' : 'CREATE SHIPPING REQUEST'}
-        </button>
-        <Link
-          href="/shipments"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            padding: '12px 24px',
-            border: '1px solid var(--byk-border)',
-            borderRadius: 7,
-            color: 'var(--byk-dim)',
-            textDecoration: 'none',
-            fontFamily: "'Poppins',sans-serif",
-            fontSize: 13,
-            letterSpacing: '0.03em',
-          }}
-        >
-          CANCEL
-        </Link>
-      </div>
+      <Buttons {...{ saving, color }} back={side.back} />
     </form>
   )
 }

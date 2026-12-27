@@ -1,8 +1,8 @@
-import Link from 'next/link'
 import { C, exo, Select } from '@/shared/ui/kit'
 import { Hint, Word } from '@/shared/ui/register'
 import type { Party } from '../lib/goods'
 import type { OrderKind } from '../lib/shipmentOrders'
+import { SeeWhy } from './LinePicker'
 
 const WORDS = {
   PO: {
@@ -17,6 +17,20 @@ const WORDS = {
   },
 }
 
+/** The same choice for a vendor or customer: whose orders it is about */
+const ISSUED = {
+  PO: {
+    label: 'PURCHASE ORDERS OF *',
+    hint: 'You see only the purchase orders issued to your organization. One organization per shipping request.',
+    none: 'No goods of an approved purchase order issued to your organization are free.',
+  },
+  SO: {
+    label: 'SALES ORDERS OF *',
+    hint: 'You see only the sales orders issued to your organization. One organization per shipping request.',
+    none: 'No goods of an approved sales order issued to your organization are free.',
+  },
+}
+
 export const NobodyMay = () => (
   <div role="status" style={{ fontFamily: exo, fontSize: 14, color: C.sec }}>
     Purchasing creates the FIN and LIN shipping requests, Sales creates the FOU and LOU shipping requests. Ask one of
@@ -24,10 +38,22 @@ export const NobodyMay = () => (
   </div>
 )
 
-type Props = { kind: OrderKind; parties: Party[]; chosen: string; set: (id: string) => void }
+export const NothingIssued = () => (
+  <div role="status" style={{ fontFamily: exo, fontSize: 14, color: C.sec }}>
+    There is no approved order issued to your organization that you can ask to ship.
+  </div>
+)
+
+type Props = {
+  kind: OrderKind
+  parties: Party[]
+  chosen: string
+  issued?: boolean
+  set: (id: string) => void
+}
 /** The one vendor or customer of the shipment: those with approved goods that are still free */
-export function PartyChoice({ kind, parties, chosen, set }: Props) {
-  const words = WORDS[kind]
+export function PartyChoice({ kind, parties, chosen, issued = false, set }: Props) {
+  const words = (issued ? ISSUED : WORDS)[kind]
   return (
     <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, display: 'grid', gap: 6 }}>
       <label style={{ display: 'grid', gap: 6 }}>
@@ -43,10 +69,7 @@ export function PartyChoice({ kind, parties, chosen, set }: Props) {
       <Hint>{words.hint}</Hint>
       {!parties.length && (
         <div style={{ color: C.amber }}>
-          <Word>{words.none}</Word>{' '}
-          <Link href="/orders/approved" style={{ color: C.blue, textDecoration: 'underline' }}>
-            See why on APPROVED ORDERS
-          </Link>
+          <Word>{words.none}</Word> {!issued && <SeeWhy />}
         </div>
       )}
     </div>

@@ -12006,5 +12006,22 @@
   "CONTRACT, TARIFF OR SPOT QUOTE": "عقد أو تعريفة أو عرض سعر فوري",
   "Prices compared in": "الأسعار مقارنة بعملة",
   "No e-mail was sent. The comparison stands on the page APPROVALS.": "لم يُرسل بريد إلكتروني. المقارنة موجودة في صفحة الاعتمادات.",
-  "There is already a usual route with this mode of transport": "يوجد بالفعل مسار معتاد بوسيلة النقل هذه"
+  "There is already a usual route with this mode of transport": "يوجد بالفعل مسار معتاد بوسيلة النقل هذه",
+  "Purchase orders of": "أوامر الشراء الخاصة بـ",
+  "Sales orders of": "أوامر البيع الخاصة بـ",
+  "You see only the purchase orders issued to your organization. One organization per shipping request.": "ترى فقط أوامر الشراء الصادرة إلى مؤسستك. مؤسسة واحدة لكل طلب شحن.",
+  "You see only the sales orders issued to your organization. One organization per shipping request.": "ترى فقط أوامر البيع الصادرة إلى مؤسستك. مؤسسة واحدة لكل طلب شحن.",
+  "No goods of an approved purchase order issued to your organization are free.": "لا توجد بضائع متاحة في أمر شراء معتمد صادر إلى مؤسستك.",
+  "No goods of an approved sales order issued to your organization are free.": "لا توجد بضائع متاحة في أمر بيع معتمد صادر إلى مؤسستك.",
+  "There is no approved order issued to your organization that you can ask to ship.": "لا يوجد أمر معتمد صادر إلى مؤسستك يمكنك طلب شحنه.",
+  "Created by the vendor": "أنشأه المورد",
+  "Created by the customer": "أنشأه العميل",
+  "Created by the counterparty": "أنشأه الطرف المقابل",
+  "Goods of approved orders issued to your organization are ready to ship": "بضائع أوامر معتمدة صادرة إلى مؤسستك جاهزة للشحن",
+  "Goods you asked to ship": "البضائع التي طلبت شحنها",
+  "Choose the organization that issued the orders first": "اختر أولاً المؤسسة التي أصدرت الأوامر",
+  "This organization has issued no orders to yours": "لم تصدر هذه المؤسسة أي أوامر إلى مؤسستك",
+  "Choose goods of orders that were issued to your organization": "اختر بضائع من أوامر صادرة إلى مؤسستك",
+  "A vendor created a shipping request": "أنشأ مورد طلب شحن",
+  "A customer created a shipping request": "أنشأ عميل طلب شحن"
 }

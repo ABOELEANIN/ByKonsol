@@ -12006,5 +12006,22 @@
   "CONTRACT, TARIFF OR SPOT QUOTE": "CONTRAT, TARIF OU PRIX SPOT",
   "Prices compared in": "Prix comparés en",
   "No e-mail was sent. The comparison stands on the page APPROVALS.": "Aucun e-mail n’a été envoyé. La comparaison figure sur la page APPROBATIONS.",
-  "There is already a usual route with this mode of transport": "Il existe déjà un itinéraire habituel avec ce mode de transport"
+  "There is already a usual route with this mode of transport": "Il existe déjà un itinéraire habituel avec ce mode de transport",
+  "Purchase orders of": "Bons de commande de",
+  "Sales orders of": "Commandes clients de",
+  "You see only the purchase orders issued to your organization. One organization per shipping request.": "Vous ne voyez que les bons de commande adressés à votre organisation. Une organisation par demande d’expédition.",
+  "You see only the sales orders issued to your organization. One organization per shipping request.": "Vous ne voyez que les commandes clients adressées à votre organisation. Une organisation par demande d’expédition.",
+  "No goods of an approved purchase order issued to your organization are free.": "Aucune marchandise d'un bon de commande approuvé adressé à votre organisation n'est libre.",
+  "No goods of an approved sales order issued to your organization are free.": "Aucune marchandise d'une commande client approuvée adressée à votre organisation n'est libre.",
+  "There is no approved order issued to your organization that you can ask to ship.": "Aucune commande approuvée adressée à votre organisation ne peut faire l'objet d'une demande d’expédition.",
+  "Created by the vendor": "Créé par le fournisseur",
+  "Created by the customer": "Créé par le client",
+  "Created by the counterparty": "Créé par la contrepartie",
+  "Goods of approved orders issued to your organization are ready to ship": "Des marchandises de commandes approuvées adressées à votre organisation sont prêtes à être expédiées",
+  "Goods you asked to ship": "Marchandises dont vous avez demandé l'expédition",
+  "Choose the organization that issued the orders first": "Choisissez d'abord l'organisation qui a émis les commandes",
+  "This organization has issued no orders to yours": "Cette organisation n'a adressé aucune commande à la vôtre",
+  "Choose goods of orders that were issued to your organization": "Choisissez des marchandises de commandes adressées à votre organisation",
+  "A vendor created a shipping request": "Un fournisseur a créé une demande d’expédition",
+  "A customer created a shipping request": "Un client a créé une demande d’expédition"
 }

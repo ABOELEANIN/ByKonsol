@@ -127,6 +127,7 @@ export const APP_ROUTES = [
   '/platform/website',
   '/portal',
   '/portal/[id]',
+  '/portal/requests/new',
   '/portal/tenders/[id]',
   '/profile',
   '/reports',
