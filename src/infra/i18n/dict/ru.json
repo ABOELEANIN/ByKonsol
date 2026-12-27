@@ -11733,5 +11733,8 @@
   "The trademark incentive changed since this claim was saved. Open the claim as a draft and save it again.": "Надбавка за товарный знак изменилась после сохранения этой заявки. Откройте заявку как черновик и сохраните её заново.",
   "Added to the rate of the programme, in % of the value claimed. The day customs released the export decides.": "Добавляется к ставке программы, в % от заявленной стоимости. Решает день, когда таможня выпустила экспорт.",
   "All ports of discharge": "Все порты выгрузки",
-  "No consignment fits this filter.": "Ни одна партия не подходит под этот фильтр."
+  "No consignment fits this filter.": "Ни одна партия не подходит под этот фильтр.",
+  "Other goods of the same export declaration still need a letter": "Другим товарам той же экспортной декларации ещё нужно письмо",
+  "The export consumption is not saved for all goods of the export declaration": "Экспортный расход сохранён не для всех товаров экспортной декларации",
+  "An import declaration is settled in parts. An export declaration is settled only as a whole: all its goods wait until the last of them can be settled.": "Импортная декларация закрывается по частям. Экспортная декларация закрывается только целиком: все её товары ждут, пока не сможет быть закрыт последний."
 }

@@ -11733,5 +11733,8 @@
   "The trademark incentive changed since this claim was saved. Open the claim as a draft and save it again.": "इस दावे के सहेजे जाने के बाद ट्रेडमार्क प्रोत्साहन बदल गया है। दावे को ड्राफ़्ट के रूप में खोलें और फिर से सहेजें।",
   "Added to the rate of the programme, in % of the value claimed. The day customs released the export decides.": "कार्यक्रम की दर में जोड़ा जाता है, दावा किए गए मूल्य के % में। सीमा शुल्क ने निर्यात को जिस दिन छोड़ा, वही दिन तय करता है।",
   "All ports of discharge": "डिस्चार्ज के सभी बंदरगाह",
-  "No consignment fits this filter.": "कोई खेप इस फ़िल्टर से मेल नहीं खाती।"
+  "No consignment fits this filter.": "कोई खेप इस फ़िल्टर से मेल नहीं खाती।",
+  "Other goods of the same export declaration still need a letter": "उसी निर्यात घोषणा की अन्य वस्तुओं के लिए अभी भी पत्र चाहिए",
+  "The export consumption is not saved for all goods of the export declaration": "निर्यात घोषणा की सभी वस्तुओं के लिए निर्यात खपत सहेजी नहीं गई है",
+  "An import declaration is settled in parts. An export declaration is settled only as a whole: all its goods wait until the last of them can be settled.": "आयात घोषणा का निपटान भागों में होता है। निर्यात घोषणा का निपटान केवल पूरी तरह होता है: जब तक आखिरी वस्तु का निपटान न हो सके, उसकी सभी वस्तुएं प्रतीक्षा करती हैं।"
 }

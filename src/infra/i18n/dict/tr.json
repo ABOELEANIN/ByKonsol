@@ -11733,5 +11733,8 @@
   "The trademark incentive changed since this claim was saved. Open the claim as a draft and save it again.": "Marka teşviki bu talep kaydedildikten sonra değişti. Talebi taslak olarak açın ve yeniden kaydedin.",
   "Added to the rate of the programme, in % of the value claimed. The day customs released the export decides.": "Programın oranına eklenir, talep edilen değerin %’si olarak. Gümrüğün ihracatı serbest bıraktığı gün belirleyicidir.",
   "All ports of discharge": "Tüm boşaltma limanları",
-  "No consignment fits this filter.": "Bu filtreye uyan parti yok."
+  "No consignment fits this filter.": "Bu filtreye uyan parti yok.",
+  "Other goods of the same export declaration still need a letter": "Aynı ihracat beyannamesindeki diğer mallar için hâlâ yazı gerekiyor",
+  "The export consumption is not saved for all goods of the export declaration": "İhracat tüketimi, ihracat beyannamesindeki tüm mallar için kaydedilmedi",
+  "An import declaration is settled in parts. An export declaration is settled only as a whole: all its goods wait until the last of them can be settled.": "İthalat beyannamesi kısım kısım kapatılır. İhracat beyannamesi yalnızca bütün olarak kapatılır: sonuncusu kapatılabilene kadar tüm malları bekler."
 }

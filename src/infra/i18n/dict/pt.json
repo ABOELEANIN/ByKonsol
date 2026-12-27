@@ -11733,5 +11733,8 @@
   "The trademark incentive changed since this claim was saved. Open the claim as a draft and save it again.": "O incentivo de marca mudou desde que este pedido foi guardado. Abra o pedido como rascunho e guarde-o de novo.",
   "Added to the rate of the programme, in % of the value claimed. The day customs released the export decides.": "Soma-se à taxa do programa, em % do valor reclamado. Decide o dia em que a alfândega liberou a exportação.",
   "All ports of discharge": "Todos os portos de descarga",
-  "No consignment fits this filter.": "Nenhuma remessa corresponde a este filtro."
+  "No consignment fits this filter.": "Nenhuma remessa corresponde a este filtro.",
+  "Other goods of the same export declaration still need a letter": "Outras mercadorias da mesma declaração de exportação ainda precisam de uma carta",
+  "The export consumption is not saved for all goods of the export declaration": "O consumo de exportação não está guardado para todas as mercadorias da declaração de exportação",
+  "An import declaration is settled in parts. An export declaration is settled only as a whole: all its goods wait until the last of them can be settled.": "Uma declaração de importação é liquidada por partes. Uma declaração de exportação só é liquidada por inteiro: todas as suas mercadorias esperam até que a última possa ser liquidada."
 }

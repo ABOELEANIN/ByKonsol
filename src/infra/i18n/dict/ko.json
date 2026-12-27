@@ -11733,5 +11733,8 @@
   "The trademark incentive changed since this claim was saved. Open the claim as a draft and save it again.": "이 청구가 저장된 뒤 상표 장려금이 바뀌었습니다. 청구를 초안으로 열어 다시 저장하세요.",
   "Added to the rate of the programme, in % of the value claimed. The day customs released the export decides.": "프로그램 비율에 더해지며, 청구 금액의 %입니다. 세관이 수출을 반출 허가한 날짜에 따라 정해집니다.",
   "All ports of discharge": "모든 양하항",
-  "No consignment fits this filter.": "이 필터에 맞는 화물이 없습니다."
+  "No consignment fits this filter.": "이 필터에 맞는 화물이 없습니다.",
+  "Other goods of the same export declaration still need a letter": "같은 수출 신고의 다른 상품에 아직 승인서가 필요합니다",
+  "The export consumption is not saved for all goods of the export declaration": "수출 신고의 모든 상품에 대해 수출 소비가 저장되지 않았습니다",
+  "An import declaration is settled in parts. An export declaration is settled only as a whole: all its goods wait until the last of them can be settled.": "수입 신고는 부분별로 정산됩니다. 수출 신고는 전체로만 정산됩니다. 마지막 상품을 정산할 수 있을 때까지 모든 상품이 대기합니다."
 }
