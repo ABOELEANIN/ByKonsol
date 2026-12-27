@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { labelIn, LetterWaits, Named } from '@/features/industrial/parts'
+import { LetterWaits } from '@/features/industrial/letters'
+import { labelIn, Named } from '@/features/industrial/parts'
 import { Facts } from '@/features/development/parts'
 import { Calculation } from '@/shared/ui/Calculation'
 import { Btn, C, Empty, Td } from '@/shared/ui/kit'

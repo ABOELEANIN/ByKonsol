@@ -21,7 +21,8 @@ import {
   type Payment,
 } from '../lib/claims'
 import { guaranteesFile } from '../lib/files'
-import { LetterWaits, PAPER_KINDS } from '@/features/industrial/parts'
+import { LetterWaits } from '@/features/industrial/letters'
+import { PAPER_KINDS } from '@/features/industrial/parts'
 import { PaperList } from '@/shared/ui/PaperList'
 import { Card, grid, Hint, nowrap, num, Table, Tick, Value, Word } from '@/shared/ui/register'
 import { FormWindow } from './parts'

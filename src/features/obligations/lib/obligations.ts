@@ -1,5 +1,6 @@
 // The page CUSTOMS OBLIGATIONS as the database gives it, its words, and how its numbers came out.
-import type { LetterWait, Opt } from '@/features/industrial/parts'
+import type { LetterWait } from '@/features/industrial/letters'
+import type { Opt } from '@/features/industrial/parts'
 import type { Paper } from '@/shared/lib/papers'
 
 type N = number | null
