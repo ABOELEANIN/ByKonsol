@@ -1326,8 +1326,10 @@ test('a refused save is told and keeps what was typed: quotations and the status
   // one that is still open
   await page.goto(`/shipments/${screenSql(`select id from public.shipments where reference = 'SHIP-3'`)}`)
   await refuse('shipments')
-  await main.getByRole('button', { name: 'ACTIVATE' }).click()
-  await told()
+  await expect(async () => {
+    await main.getByRole('button', { name: 'ACTIVATE' }).click({ timeout: 1000 })
+    await expect(main.getByRole('alert').filter({ hasText: 'Not for you' })).toBeVisible({ timeout: 2000 })
+  }).toPass() // a press before the page listens is lost
   await page.unroute('**/rest/v1/shipments*')
 
   // a page that cannot be read says so, it does not show an empty form
@@ -2025,6 +2027,7 @@ test.describe('the bill of material', () => {
     await says(/Draft deleted/)
     await expect(drawer).toHaveCount(0)
     await page.getByRole('button', { name: 'EXPAND' }).click() // the list starts folded
+    await expect(page.getByRole('cell', { name: 'CAKE1', exact: true })).toHaveCount(1) // the deleted draft has left the list
     await page.getByRole('cell', { name: 'CAKE1', exact: true }).click()
     await button('RETIRE').click()
     await says(/Bill of material retired/)
