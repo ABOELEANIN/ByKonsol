@@ -11819,6 +11819,7 @@
   "Choose the services from the list": "请从列表中选择服务",
   "Shipment services": "货件服务",
   "Domestic Express (DEX)": "国内快递 (DEX)",
+  "Courier van (DEX)": "快递面包车 (DEX)",
   "A tender lists the service providers that work with the mode of transport of the shipment.": "招标只列出使用该货件运输方式的服务商。",
   "Its modes of transport are not set yet": "尚未设置其运输方式",
   "THE TENDER": "招标",

@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react'
 import { errorText } from '@/shared/lib/format'
 import { CollapseCard } from '@/shared/ui/Collapse'
 import { Btn } from '@/shared/ui/kit'
+import { Sign, type SignName } from '@/shared/ui/Sign'
 import { font } from './look'
 
 type Answer = { data: unknown; error: { message: string; code?: string } | null }
@@ -13,13 +14,19 @@ const name: React.CSSProperties = {
 }
 
 /** The frame of a card of the plan, closed at first */
-export function PlanFrame({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+type FrameProps = { id: string; title: string; icon?: SignName; children: ReactNode }
+export function PlanFrame({ id, title, icon, children }: FrameProps) {
   return (
     <CollapseCard
       id={id}
       style={{ borderInlineStart: '3px solid #0EA5E9', padding: '20px 24px', marginBottom: 20 }}
       headerStyle={{ marginBottom: 14 }}
-      header={<div style={name}>{title}</div>}
+      header={
+        <div style={{ ...name, display: 'flex', alignItems: 'center', gap: 10 }}>
+          {icon && <Sign name={icon} size={30} />}
+          <span>{title}</span>
+        </div>
+      }
     >
       {children}
     </CollapseCard>
@@ -30,6 +37,7 @@ export function PlanFrame({ id, title, children }: { id: string; title: string; 
 export function EditCard<T, F extends Record<string, string>>({
   id,
   title,
+  icon,
   note,
   first,
   formOf,
@@ -42,6 +50,7 @@ export function EditCard<T, F extends Record<string, string>>({
 }: {
   id: string
   title: string
+  icon?: SignName
   note: string
   first: T
   formOf: (saved: T) => F
@@ -106,7 +115,7 @@ export function EditCard<T, F extends Record<string, string>>({
   )
   if (!part)
     return (
-      <PlanFrame id={id} title={title}>
+      <PlanFrame id={id} title={title} icon={icon}>
         {inside}
       </PlanFrame>
     )

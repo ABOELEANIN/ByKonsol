@@ -11819,6 +11819,7 @@
   "Choose the services from the list": "リストからサービスを選んでください",
   "Shipment services": "出荷のサービス",
   "Domestic Express (DEX)": "国内エクスプレス (DEX)",
+  "Courier van (DEX)": "宅配バン (DEX)",
   "A tender lists the service providers that work with the mode of transport of the shipment.": "入札には、出荷の輸送手段に対応するサービス業者が表示されます。",
   "Its modes of transport are not set yet": "輸送手段がまだ設定されていません",
   "THE TENDER": "入札",

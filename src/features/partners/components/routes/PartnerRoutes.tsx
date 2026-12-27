@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useT } from '@/infra/i18n/client'
 import { recordOf, unread } from '@/shared/lib/answers'
 import { modesOf } from '@/shared/lib/loadTypes'
+import { LoadSign } from '@/shared/ui/LoadSign'
 import { Badge, Btn, C } from '@/shared/ui/kit'
 import { deletePartyRoute, partyRoutes, savePartyRoute } from '../../data/partners'
 import {
@@ -27,7 +28,8 @@ function RouteRow({ all, route: r, onEdit, onDelete }: RowProps) {
     <div style={line}>
       <div>
         <div style={{ color: C.text, fontSize: 13, fontWeight: 600 }}>
-          <Badge color={C.blue}>{r.module}</Badge> <span>{mode ? t(mode) : r.mot}</span>
+          <Badge color={C.blue}>{r.module}</Badge> <LoadSign load={r.mot} size={26} />{' '}
+          <span>{mode ? t(mode) : r.mot}</span>
         </div>
         <div style={meta}>
           <span translate="no">{wayOf(all, r)}</span>

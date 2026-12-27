@@ -2,6 +2,7 @@ import { createClient } from '@/infra/supabase/server'
 import { linesOf, NewShipmentForm, type StartChoices } from '@/features/shipments/new'
 import { startChoices } from '@/features/shipments/pages'
 import { needed, recordOf } from '@/shared/lib/answers'
+import { Sign } from '@/shared/ui/Sign'
 
 type Search = { kind?: string; lines?: string | string[] }
 
@@ -32,7 +33,7 @@ export default async function NewShipmentPage(props: { searchParams: Promise<Sea
             letterSpacing: '0.03em',
           }}
         >
-          STEP 1 · NEW SHIPPING REQUEST
+          <Sign name="shipping-request" size={26} /> <span>STEP 1 · NEW SHIPPING REQUEST</span>
         </div>
       </div>
       <div

@@ -12,7 +12,7 @@ export function Sign({ name, size = 16, on }: { name: SignName; size?: number; o
   const style = {
     width: size,
     height: size,
-    verticalAlign: '-3px',
+    verticalAlign: `${5 - size / 2}px`, // the middle of the picture beside the middle of the words
     '--icon-dark': `url(${ICON_FOLDER}/${on ?? 'dark'}/${name}.webp)`,
     '--icon-light': `url(${ICON_FOLDER}/${on ?? 'light'}/${name}.webp)`,
   } as CSSProperties

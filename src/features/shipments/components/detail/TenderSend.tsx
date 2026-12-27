@@ -4,6 +4,7 @@ import { createClient } from '@/infra/supabase/client'
 import { whyNot } from '@/shared/lib/answers'
 import { errorText } from '@/shared/lib/format'
 import { Btn } from '@/shared/ui/kit'
+import { LoadSign } from '@/shared/ui/LoadSign'
 import { mailTender, sendTender } from '../../data/shipments'
 import { perName, typeName } from '../../lib/quote'
 import {
@@ -59,6 +60,7 @@ function Equipment({ form, set, types }: PartProps & { types: ShipmentTender['ty
       <div style={head}>EQUIPMENT TYPES</div>
       {types.map(e => (
         <Tick key={e.code} on={!!form['e:' + e.code]} set={on => set('e:' + e.code, on ? 'Y' : '')}>
+          <LoadSign load={e.code} />{' '}
           <span translate="no" style={{ fontWeight: 600 }}>
             {e.code}
           </span>{' '}

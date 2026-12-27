@@ -11819,6 +11819,7 @@
   "Choose the services from the list": "Hizmetleri listeden seçin",
   "Shipment services": "Sevkiyat hizmetleri",
   "Domestic Express (DEX)": "Yurt içi ekspres (DEX)",
+  "Courier van (DEX)": "Kurye minibüsü (DEX)",
   "A tender lists the service providers that work with the mode of transport of the shipment.": "İhale, sevkiyatın taşıma şekliyle çalışan hizmet sağlayıcıları listeler.",
   "Its modes of transport are not set yet": "Taşıma şekilleri henüz ayarlanmadı",
   "THE TENDER": "İHALE",

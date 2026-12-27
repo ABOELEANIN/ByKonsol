@@ -27,7 +27,8 @@ export const Crumbs = ({
 )
 
 /** The name of a page and one line under it */
-export const PageName = ({ children, sub }: { children: string; sub: React.ReactNode }) => (
+type NameProps = { children: string; sub: React.ReactNode; icon?: React.ReactNode }
+export const PageName = ({ children, sub, icon }: NameProps) => (
   <div>
     <h1
       style={{
@@ -39,7 +40,7 @@ export const PageName = ({ children, sub }: { children: string; sub: React.React
         letterSpacing: '0.01em',
       }}
     >
-      {children}
+      {icon} {children}
     </h1>
     <div style={small}>{sub}</div>
   </div>

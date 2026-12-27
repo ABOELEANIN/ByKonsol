@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import Link from 'next/link'
 import type { recentShipments, shipmentsSharedWithMe } from '../../pages'
+import { Sign } from '@/shared/ui/Sign'
 
 type Shipment = NonNullable<Awaited<ReturnType<typeof recentShipments>>['data']>[number]
 type Shared = NonNullable<Awaited<ReturnType<typeof shipmentsSharedWithMe>>['data']>[number]
@@ -90,7 +91,11 @@ function ShipmentRow({ s }: { s: Shipment }) {
     <tr style={line}>
       <td style={{ ...cell, color: 'var(--byk-text)' }}>
         {nameOf(s.reference, s.id)}
-        {s.is_request && <div style={{ fontSize: 11, color: 'var(--byk-dim)' }}>SHIPPING REQUEST</div>}
+        {s.is_request && (
+          <div style={{ fontSize: 11, color: 'var(--byk-dim)' }}>
+            <Sign name="shipping-request" /> <span>SHIPPING REQUEST</span>
+          </div>
+        )}
         {s.asked_by_party && <div style={{ fontSize: 11, color: '#8844F5' }}>CREATED BY THE COUNTERPARTY</div>}
       </td>
       <td style={{ padding: '12px 16px' }}>

@@ -334,6 +334,7 @@ describe('the real models', () => {
       'truck-jmb',
       'truck-t45',
     ])
+    expect(known('DEX', 9)).toBe('van-delivery')
     expect(known('DBB', 30)).toBe('truck-dbb')
     expect(known('T45', 3, 'Frozen fish')).toBe('truck-t45')
     const planes = (units: number) =>

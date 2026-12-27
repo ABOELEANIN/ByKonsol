@@ -34,7 +34,7 @@ export default function TenderCard({ shipmentId, tender }: { shipmentId: string;
   }
   const left = toTender(now)
   return (
-    <PlanFrame id="shipment-tender" title="THE TENDER">
+    <PlanFrame id="shipment-tender" title="THE TENDER" icon="the-tender">
       <EditCard<ShipmentTender, RateForm>
         part
         id="shipment-rates"

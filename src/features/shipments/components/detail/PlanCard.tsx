@@ -1,6 +1,7 @@
 'use client'
 import { createClient } from '@/infra/supabase/client'
 import { modesOf } from '@/shared/lib/loadTypes'
+import { LoadSign } from '@/shared/ui/LoadSign'
 import { savePlan } from '../../data/shipments'
 import { planForm, planSaved, siteName, type PlanForm, type ShipmentPlan } from '../../lib/plan'
 import { EditCard } from './EditCard'
@@ -12,7 +13,10 @@ function PlanView({ plan }: { plan: ShipmentPlan }) {
   return (
     <div className="byk-kpi" style={grid}>
       <Field shown label="MODE OF TRANSPORT (MOT)">
-        <Shown value={mode} words />
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+          <LoadSign load={plan.mot ?? ''} size={30} />
+          <Shown value={mode} words />
+        </span>
       </Field>
       <Field shown label="ORIGIN FACILITY (OFC)">
         <Shown value={siteName(plan.origins, plan.origin)} />
@@ -52,6 +56,7 @@ export default function PlanCard({ shipmentId, plan }: { shipmentId: string; pla
     <EditCard<ShipmentPlan, PlanForm>
       id="shipment-plan"
       title="THE MOVEMENT"
+      icon="the-movement"
       note="Step 2, done by the Logistics team: plan how the goods move."
       first={plan}
       may={plan.may}
