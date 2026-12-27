@@ -1,6 +1,6 @@
 import { FromTo } from '@/shared/ui/FromTo'
 import { asButton } from '../../lib/asButton'
-import { DIR_LABEL, font, mono, type Ship } from '../../lib/mapLib'
+import { DIR_LABEL, font, mono, type Ship, numberOf } from '../../lib/mapLib'
 import { findText, foundFor } from '../../lib/orderSearch'
 import { statusOf } from '../../lib/shipCard'
 import { PortDaysLine } from '../ship/ShipPortDays'
@@ -146,7 +146,7 @@ function ShipRow({ s, m }: { s: Ship; m: MyMap }) {
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
         <span translate="no" style={{ fontSize: 13, fontWeight: 700, color: 'var(--byk-text)' }}>
-          {s.reference}
+          {numberOf(s)}
         </span>
         <span
           style={{

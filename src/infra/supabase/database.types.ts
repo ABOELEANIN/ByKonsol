@@ -3210,6 +3210,8 @@ export type Database = {
           updated_at: string | null
           is_request: boolean | null
           asked_by_party: boolean | null
+          loaded_on: string | null
+          equipment: string | null
         }
         Relationships: []
       }
@@ -3652,6 +3654,10 @@ export type Database = {
         Args: {
           p_company: string | null
         }
+        Returns: boolean
+      }
+      fn_can_plan_shipments: {
+        Args: Record<PropertyKey, never>
         Returns: boolean
       }
       fn_carrier_modes_save: {
@@ -5811,6 +5817,58 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
       }
+      fn_load: {
+        Args: {
+          p_load: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_load_choices: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_load_decide: {
+        Args: {
+          p_load: string | null
+          p_ok: boolean | null
+          p_provider: string | null
+          p_note: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_load_mailed: {
+        Args: {
+          p_load: string | null
+        }
+        Returns: undefined
+      }
+      fn_load_mails: {
+        Args: {
+          p_load: string | null
+        }
+        Returns: {
+          load: string | null
+          mail_to: string | null
+          name: string | null
+          language: string | null
+          label: string | null
+          from_name: string | null
+          sender: string | null
+        }[]
+      }
+      fn_load_step: {
+        Args: {
+          p_load: string | null
+          p_action: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_load_submit: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
       fn_locations_import: {
         Args: {
           p_tenant: string | null
@@ -7137,6 +7195,13 @@ export type Database = {
         }
         Returns: undefined
       }
+      fn_shipment_bl_save: {
+        Args: {
+          p_shipment: string | null
+          p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
       fn_shipment_courier: {
         Args: {
           p_shipment: string | null
@@ -7201,6 +7266,12 @@ export type Database = {
         Args: {
           p_shipment: string | null
           p_data: JsonInput | null
+        }
+        Returns: JsonResult
+      }
+      fn_shipment_load: {
+        Args: {
+          p_shipment: string | null
         }
         Returns: JsonResult
       }

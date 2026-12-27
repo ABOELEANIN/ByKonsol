@@ -10,6 +10,7 @@ type Props = {
     status: string | null
     is_request?: boolean | null
     asked_by_party?: boolean | null
+    equipment?: string | null
   }
   description: string | null | undefined
 }
@@ -49,6 +50,7 @@ export function ShipmentHeader({ id, shipment, description }: Props) {
               }}
             >
               {titleOf(shipment.reference, id)}
+              {shipment.equipment && <span translate="no">{` ${shipment.equipment}`}</span>}
             </span>
           </div>
           <div
@@ -69,7 +71,9 @@ export function ShipmentHeader({ id, shipment, description }: Props) {
             <div style={{ fontFamily: font, fontSize: 13, color: 'var(--byk-sub)', marginTop: 4 }}>{description}</div>
           )}
         </div>
-        <ShipmentActions shipmentId={id} currentStatus={shipment.status ?? ''} />
+        <ShipmentActions
+          {...{ shipmentId: id, currentStatus: shipment.status ?? '', request: !!shipment.is_request }}
+        />
       </div>
 
       <div

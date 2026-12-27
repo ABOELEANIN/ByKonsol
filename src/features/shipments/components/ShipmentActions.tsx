@@ -10,7 +10,9 @@ import { useRouter } from 'next/navigation'
 type StepStatus = Enums<'step_status'>
 
 // Match actual DB enum values
-const transitions: Record<string, { label: string; next: StepStatus; color: string }[]> = {
+type Action = { label: string; next: StepStatus; color: string }
+const CANCEL: Action[] = [{ label: 'CANCEL THE REQUEST', next: 'CANCELLED', color: '#FB7185' }]
+const transitions: Record<string, Action[]> = {
   DRAFT: [{ label: 'ACTIVATE', next: 'IN_PROGRESS', color: '#129AF1' }],
   PENDING: [{ label: 'ACTIVATE', next: 'IN_PROGRESS', color: '#129AF1' }],
   IN_PROGRESS: [
@@ -25,9 +27,11 @@ const transitions: Record<string, { label: string; next: StepStatus; color: stri
   CANCELLED: [],
 }
 
-export default function ShipmentActions({ shipmentId, currentStatus }: { shipmentId: string; currentStatus: string }) {
+type Props = { shipmentId: string; currentStatus: string; request?: boolean }
+export default function ShipmentActions({ shipmentId, currentStatus, request }: Props) {
   const router = useRouter()
   const [loading, setLoading] = useState('')
+  const [sure, setSure] = useState(false)
   const { flash, node: toast } = useToast()
 
   async function transition(next: StepStatus) {
@@ -39,7 +43,9 @@ export default function ShipmentActions({ shipmentId, currentStatus }: { shipmen
     setLoading('')
   }
 
-  const actions = transitions[currentStatus] ?? []
+  // a shipping request is finished by loading it on a shipment: until then it can only be cancelled
+  const open = !!transitions[currentStatus]?.length
+  const actions = request ? (open ? CANCEL : []) : (transitions[currentStatus] ?? [])
   if (!actions.length) return null
 
   return (
@@ -47,7 +53,7 @@ export default function ShipmentActions({ shipmentId, currentStatus }: { shipmen
       {actions.map(a => (
         <button
           key={a.next}
-          onClick={() => transition(a.next)}
+          onClick={() => (request && !sure ? setSure(true) : transition(a.next))}
           disabled={loading === a.next}
           style={{
             background: loading === a.next ? 'var(--byk-muted)' : `${a.color}18`,
@@ -63,7 +69,7 @@ export default function ShipmentActions({ shipmentId, currentStatus }: { shipmen
             transition: 'all 0.15s',
           }}
         >
-          {loading === a.next ? '…' : a.label}
+          {loading === a.next ? '…' : request && sure ? 'REALLY CANCEL IT?' : a.label}
         </button>
       ))}
       {toast}

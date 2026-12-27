@@ -54,3 +54,4 @@ exchange differences in the books | 95 | ^public\.fn_(fx_(rule_save|rule_step|bo
 yearly report in the background | 95 | ^(public\.fn_(fyr_report_ask|job_step|jobs_home)|cst\.fn_year_(write|size|work))$
 order lines, customs offices and readings of sources | 95 | ^(public\.fn_(lines_report|office_list(s|_save|_step)|reg_check_save)|md\.fn_office_rows)$
 map view | 95 | ^public\.fn_map_view(_save)?$
+loading requests on a shipment | 95 | ^(public\.fn_(load(_\w+)?|shipment_load|equipment_said)|ops\.fn_(load_\w+|request_(offers|missing|country|free|facts)|mode_equipment|equipment|size_said))$

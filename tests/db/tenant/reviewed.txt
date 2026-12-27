@@ -86,3 +86,4 @@ read | cst.loss_kind | member | the kinds of loss, the same list for the manager
 read | fn_ica_home() | member | the figures and orders of the own organization, and the kinds of loss that are the same for all
 read | fn_qiz_home() | member | the factories and periods of the own organization, and the rules that are the same for all
 read | fn_work_roles() | member | the kinds of work roles with their standard rights; people and grants are of the own organization only
+read | fn_load_choices() | member | the open shipping requests of the own organization, and the types of equipment that are the same for all

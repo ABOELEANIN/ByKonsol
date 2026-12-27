@@ -91,6 +91,11 @@ function ShipmentRow({ s }: { s: Shipment }) {
     <tr style={line}>
       <td style={{ ...cell, color: 'var(--byk-text)' }}>
         {nameOf(s.reference, s.id)}
+        {s.equipment && (
+          <span translate="no" style={{ color: 'var(--byk-sub)' }}>
+            {` ${s.equipment}`}
+          </span>
+        )}
         {s.is_request && (
           <div style={{ fontSize: 11, color: 'var(--byk-dim)' }}>
             <Sign name="shipping-request" /> <span>SHIPPING REQUEST</span>

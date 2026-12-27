@@ -8,7 +8,9 @@ import {
   CourierCard,
   type CourierOf,
   FileCard,
+  BillCard,
   JourneyCard,
+  LoadCard,
   GoodsCard,
   type Goods,
   OrdersCard,
@@ -22,6 +24,7 @@ import {
   SharedOnly,
   ShipmentFacts,
   type ShipmentFile,
+  type ShipmentLoad,
   type ShipmentPlan,
   type ShipmentOrders,
   type ShipmentServices,
@@ -42,6 +45,7 @@ import {
   shipmentFile,
   shipmentGoods,
   shipmentJourney,
+  shipmentLoad,
   shipmentOrders,
   shipmentPapers,
   shipmentPlan,
@@ -84,14 +88,20 @@ type Parts = {
   plan: ShipmentPlan | null
   services: ShipmentServices | null
   tender: ShipmentTender | null
+  load: ShipmentLoad | null
 }
-/** THE PLAN, step 2 of every process: the route, then the services, then the tender */
-function PlanParts({ id, plan, services, tender }: Parts) {
+/** THE PLAN, step 2 of every process: the route, then the services, then the tender; and step 3, the shipment. The services and
+ *  rates of a shipment that was loaded stand on its requests. */
+function PlanParts({ id, plan, services, tender, load }: Parts) {
+  const loaded = load?.request === false
   return (
     <>
       <PlanCard shipmentId={id} plan={plan} />
-      {services && <ServiceCard key={`${services.mot} ${services.planned}`} shipmentId={id} services={services} />}
-      {tender?.ready && <TenderCard key={tenderKey(tender)} shipmentId={id} tender={tender} />}
+      {!loaded && services && (
+        <ServiceCard key={`${services.mot} ${services.planned}`} shipmentId={id} services={services} />
+      )}
+      {!loaded && tender?.ready && <TenderCard key={tenderKey(tender)} shipmentId={id} tender={tender} />}
+      <LoadCard id={id} load={load} />
     </>
   )
 }
@@ -130,6 +140,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
     { data: planned },
     { data: needs },
     { data: rates },
+    { data: loaded },
   ] = await Promise.all([
     systemTools(supabase),
     shipmentDetail(supabase, id),
@@ -145,6 +156,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
     shipmentPlan(supabase, id),
     shipmentServices(supabase, id),
     shipmentTender(supabase, id),
+    shipmentLoad(supabase, id),
   ])
   const [detail, steps] = [found(details), needed(stepList)]
   const tools = rowsOf<SystemTool>(toolRows)
@@ -159,7 +171,12 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
       {shared && isShared(shared, isManager) && (
         <SharedShipmentCard shipmentId={id} initial={shared} isLogisticsManager={isManager} />
       )}
-      <PlanParts {...{ id, plan }} services={recordOf(needs)} tender={recordOf(rates)} />
+      <PlanParts
+        {...{ id, plan, load: recordOf<ShipmentLoad>(loaded) }}
+        services={recordOf(needs)}
+        tender={recordOf(rates)}
+      />
+      <BillCard {...{ id, plan, detail }} request={shipment.is_request} />
       <ShipmentFacts shipment={shipment} detail={detail} />
       <OrdersCard shipmentId={id} module={module_code ?? ''} home={recordOf<ShipmentOrders>(orders)} />
       <GoodsCard shipmentId={id} goods={recordOf<Goods>(goods)} />

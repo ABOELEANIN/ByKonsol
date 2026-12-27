@@ -7,7 +7,7 @@ export interface Mail {
   text: string
 }
 export type MailKind =
-  'signup' | 'reset' | 'code' | 'lm' | 'ld' | 'open' | 'info' | 'rejected' | 'tender' | 'comparison'
+  'signup' | 'reset' | 'code' | 'lm' | 'ld' | 'open' | 'info' | 'rejected' | 'tender' | 'comparison' | 'load'
 /** subject, message, button ('' = no button) */
 type Line = [string, string, string]
 type Texts = Record<MailKind, Line> & { hi: string; foot: string }
@@ -62,6 +62,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       '{company}: the Logistics team compared the quotes of tender {number} and selected one. Open the comparison to approve or refuse it.',
       'OPEN THE COMPARISON',
     ],
+    load: [
+      'A shipment waits for one service provider',
+      '{company}: the shipping requests {number} have more than one service provider. Compare them and assign one; then the shipment gets its number.',
+      'ASSIGN THE SERVICE PROVIDER',
+    ],
   },
   ar: {
     hi: 'مرحبًا',
@@ -112,6 +117,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       '{company}: قارن فريق اللوجستيات عروض المناقصة {number} واختار أحدها. افتح المقارنة للموافقة عليها أو رفضها.',
       'افتح المقارنة',
     ],
+    load: [
+      'شحنة تنتظر تعيين مقدم خدمة واحد',
+      '{company}: لطلبات الشحن {number} أكثر من مقدم خدمة. قارن بينهم وعيّن واحدًا، وبعدها تحصل الشحنة على رقمها.',
+      'تعيين مقدم الخدمة',
+    ],
   },
   tr: {
     hi: 'Merhaba',
@@ -161,6 +171,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       'Bir teklif karşılaştırması onayınızı bekliyor',
       '{company}: Lojistik ekibi {number} numaralı ihalenin tekliflerini karşılaştırdı ve birini seçti. Onaylamak veya reddetmek için karşılaştırmayı açın.',
       'KARŞILAŞTIRMAYI AÇ',
+    ],
+    load: [
+      'Bir sevkiyat tek bir hizmet sağlayıcı bekliyor',
+      '{company}: {number} sevkiyat taleplerinin birden fazla hizmet sağlayıcısı var. Karşılaştırın ve birini atayın; ardından sevkiyat numarasını alır.',
+      'HİZMET SAĞLAYICIYI ATA',
     ],
   },
   fr: {
@@ -216,6 +231,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       '{company} : l’équipe logistique a comparé les cotations de l’appel d’offres {number} et en a choisi une. Ouvrez la comparaison pour l’approuver ou la refuser.',
       'OUVRIR LA COMPARAISON',
     ],
+    load: [
+      'Une expédition attend un seul prestataire',
+      '{company} : les demandes d’expédition {number} ont plusieurs prestataires. Comparez-les et désignez-en un ; l’expédition reçoit ensuite son numéro.',
+      'DÉSIGNER LE PRESTATAIRE',
+    ],
   },
   es: {
     hi: 'Hola',
@@ -266,6 +286,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       '{company}: el equipo de logística comparó las cotizaciones de la licitación {number} y eligió una. Abra la comparación para aprobarla o rechazarla.',
       'ABRIR LA COMPARACIÓN',
     ],
+    load: [
+      'Un envío espera un único proveedor de servicios',
+      '{company}: las solicitudes de envío {number} tienen más de un proveedor de servicios. Compárelos y asigne uno; después el envío recibe su número.',
+      'ASIGNAR EL PROVEEDOR',
+    ],
   },
   'zh-CN': {
     hi: '您好',
@@ -303,6 +328,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       '一份报价比较等待您批准',
       '{company}：物流团队已比较招标 {number} 的报价并选择了其中一份。请打开比较进行批准或拒绝。',
       '打开比较',
+    ],
+    load: [
+      '一票货物等待指定一家服务商',
+      '{company}：发货申请 {number} 有多家服务商。请比较并指定一家，之后该票货物将获得编号。',
+      '指定服务商',
     ],
   },
   de: {
@@ -358,6 +388,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       '{company}: Das Logistikteam hat die Angebote der Ausschreibung {number} verglichen und eines ausgewählt. Öffnen Sie den Vergleich, um ihn zu genehmigen oder abzulehnen.',
       'VERGLEICH ÖFFNEN',
     ],
+    load: [
+      'Eine Sendung wartet auf einen Dienstleister',
+      '{company}: Die Versandanfragen {number} haben mehr als einen Dienstleister. Vergleichen Sie und bestimmen Sie einen; danach erhält die Sendung ihre Nummer.',
+      'DIENSTLEISTER BESTIMMEN',
+    ],
   },
   hi: {
     hi: 'नमस्ते',
@@ -407,6 +442,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       'कोटेशन की एक तुलना आपकी मंज़ूरी की प्रतीक्षा में है',
       '{company}: लॉजिस्टिक्स टीम ने टेंडर {number} के कोटेशन की तुलना की और एक चुना। मंज़ूर या अस्वीकार करने के लिए तुलना खोलें।',
       'तुलना खोलें',
+    ],
+    load: [
+      'एक शिपमेंट एक सेवा प्रदाता की प्रतीक्षा में है',
+      '{company}: शिपिंग अनुरोध {number} के एक से अधिक सेवा प्रदाता हैं। तुलना करके एक को नियुक्त करें; फिर शिपमेंट को उसका नंबर मिलेगा।',
+      'सेवा प्रदाता नियुक्त करें',
     ],
   },
   pt: {
@@ -458,6 +498,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       '{company}: a equipe de logística comparou as cotações da licitação {number} e selecionou uma. Abra a comparação para aprovar ou recusar.',
       'ABRIR A COMPARAÇÃO',
     ],
+    load: [
+      'Um embarque aguarda um único prestador de serviços',
+      '{company}: os pedidos de embarque {number} têm mais de um prestador de serviços. Compare-os e designe um; depois o embarque recebe o seu número.',
+      'DESIGNAR O PRESTADOR',
+    ],
   },
   ja: {
     hi: 'こんにちは',
@@ -507,6 +552,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       '見積りの比較があなたの承認を待っています',
       '{company}：物流チームが入札 {number} の見積りを比較し、1件を選びました。比較を開いて承認または却下してください。',
       '比較を開く',
+    ],
+    load: [
+      '貨物がサービス業者の決定を待っています',
+      '{company}：出荷依頼 {number} には複数のサービス業者があります。比較して1社を指定すると、貨物に番号が付きます。',
+      'サービス業者を指定',
     ],
   },
   ru: {
@@ -562,6 +612,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       '{company}: команда логистики сравнила предложения по тендеру {number} и выбрала одно. Откройте сравнение, чтобы утвердить или отклонить его.',
       'ОТКРЫТЬ СРАВНЕНИЕ',
     ],
+    load: [
+      'Отправка ждёт назначения одного поставщика услуг',
+      '{company}: у заявок на отправку {number} несколько поставщиков услуг. Сравните их и назначьте одного; после этого отправка получит номер.',
+      'НАЗНАЧИТЬ ПОСТАВЩИКА УСЛУГ',
+    ],
   },
   ko: {
     hi: '안녕하세요',
@@ -607,6 +662,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       '견적 비교가 승인을 기다리고 있습니다',
       '{company}: 물류팀이 입찰 {number}의 견적을 비교하고 하나를 선택했습니다. 비교를 열어 승인하거나 거부하세요.',
       '비교 열기',
+    ],
+    load: [
+      '화물이 서비스 업체 지정을 기다리고 있습니다',
+      '{company}: 선적 요청 {number}에 서비스 업체가 둘 이상 있습니다. 비교하여 하나를 지정하면 화물에 번호가 부여됩니다.',
+      '서비스 업체 지정',
     ],
   },
 }

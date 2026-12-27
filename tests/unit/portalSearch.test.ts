@@ -32,7 +32,7 @@ describe('the finds', () => {
   })
   it('the best first, and the server before a page that fits as well', () => {
     const hits = findHits('ship', { words: 'ship', hits: [hit('Ship Alpha'), hit('Other')] }, 'all').map(h => h.title)
-    expect(hits.slice(0, 3)).toEqual(['Ship Alpha', 'Shipments', 'New shipping request'])
+    expect(hits.slice(0, 3)).toEqual(['Ship Alpha', 'Shipments', 'New shipment'])
     expect(hits).toContain('Other') // found by a field that is not shown
   })
   it('while the server is asked for other words, only finds that fit them stay', () => {

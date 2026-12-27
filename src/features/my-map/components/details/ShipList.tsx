@@ -1,5 +1,5 @@
 import { asButton } from '../../lib/asButton'
-import { CAT, catOf, DIR_LABEL, mono, type Ship } from '../../lib/mapLib'
+import { CAT, catOf, DIR_LABEL, mono, type Ship, numberOf } from '../../lib/mapLib'
 import { statusOf } from '../../lib/shipCard'
 
 type Props = { now: number; isAdmin: boolean; onShip: (s: Ship) => void }
@@ -50,7 +50,7 @@ function ShipRow({ s, now, isAdmin, onShip }: Props & { s: Ship }) {
     >
       <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
         <span translate="no" style={{ fontWeight: 700, fontSize: 13, color: 'var(--byk-text)' }}>
-          {s.reference}
+          {numberOf(s)}
         </span>
         <span style={{ fontSize: 10, color: 'var(--byk-sub)' }}>{DIR_LABEL[s.direction]}</span>
         <span style={{ flex: 1 }} />

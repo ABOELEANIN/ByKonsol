@@ -28,6 +28,12 @@ export const comparisonMails = (db: Admin, tender: string) => db.rpc('fn_compari
 export const comparisonMailed = (db: Admin, comparison: string) =>
   db.rpc('fn_comparison_mailed', { p_comparison: comparison })
 
+/** public.fn_load_mails: whom the e-mail goes to when a shipment waits for one service provider (service role only). */
+export const loadMails = (db: Admin, load: string) => db.rpc('fn_load_mails', { p_load: load })
+
+/** public.fn_load_mailed: that e-mail went out (service role only). */
+export const loadMailed = (db: Admin, load: string) => db.rpc('fn_load_mailed', { p_load: load })
+
 // Tables and storage buckets the shipment tools API routes read and write. A route starts its query
 // from one of these instead of .from() / .storage (docs/adr/0006-data-access.md).
 const systemToolsTable = (db: AnyDb) => db.from('system_tools')

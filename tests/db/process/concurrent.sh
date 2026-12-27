@@ -465,6 +465,7 @@ for kind in PO SO; do
   q "select t.ok('two at once', 'the last goods of an order go on one shipment ($kind)', (select sum(quantity) = 6 from ops.shipment_line where t.ol('R-$kind') in (po_line_id, so_line_id)) and $(says 'left to ship'), '$(err)')" >/dev/null
 done
 q "select t.keep('R-X', x.shipment_id) from ops.shipment_line x where x.so_line_id = t.ol('R-SO')" >/dev/null
+q "select t.as_shipment(t.id('R-X'))" >/dev/null
 twice manager approver "t.went('R-X', 'PICKED', 6)"
 q "select t.ok('two at once', 'the same goods are picked once', (select count(*) = 1 from ops.shipment_line_event where shipment_line_id = t.sline('R-X')) and $(says 'left to pick'), '$(err)')" >/dev/null
 twice manager approver "t.rpc('fn_order_source_save', '{\"name\": \"RACE\", \"kinds\": [\"PO\"]}')"

@@ -16,6 +16,9 @@ type Cx = {
   paid: boolean
   sample?: boolean
 }
+/** The number of a shipment with its equipment behind it */
+export const numberOf = (s: Pick<Ship, 'reference' | 'equipment'>) =>
+  [s.reference, s.equipment].filter(Boolean).join(' ')
 export type Ship = {
   id: string
   organization_id: string
@@ -24,6 +27,8 @@ export type Ship = {
   /** The number of an export from Egypt, like ACID for an import */
   ucr?: string | null
   reference: string
+  /** Its equipment as it stands behind the number: (2/20GP, 1/40HC) */
+  equipment?: string | null
   shipment_id?: string | null
   direction: 'IMPORT' | 'EXPORT' | 'LOCAL'
   module: string | null
