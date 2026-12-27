@@ -3,6 +3,7 @@ import { minus, percentOf } from '@/shared/lib/exact'
 import type { LetterWait } from '@/features/industrial/letters'
 import type { Paper } from '@/shared/lib/papers'
 import type { Programme } from './programmes'
+import type { Trademark, TrademarkRate } from './trademarks'
 
 type Opt = { value: string; label: string }
 /** Drawback, the refund for refused goods of a home use import, and export support: never mixed in one claim */
@@ -60,6 +61,10 @@ export type ClaimLine = {
   addition: number
   deduction: number
   adjust_rule: string | null
+  /** The own registered trademark the goods were exported under, and what the support adds for it in % of the value */
+  trademark_id: string | null
+  trademark_pct: number | null
+  trademark: string | null
   amount: number
   declaration_no: string | null
   line_no: number
@@ -199,6 +204,8 @@ export type Home = {
   deadlines: Deadline[]
   money: Money[]
   programmes: Programme[]
+  trademarks: Trademark[]
+  trademark_rates: TrademarkRate[]
   sources: Source[]
   gaps?: Gap[]
 }
@@ -231,6 +238,9 @@ export type ExportLine = {
   currency: string
   value: number | null
   claimed: Record<string, number>
+  /** What a registered trademark adds for an export of that day, and the own trademark with the name of the brand */
+  trademark_pct: number | null
+  trademark_id: string | null
 }
 export type Payment = {
   declaration_id: string
@@ -520,7 +530,10 @@ export const usualAmount = (c: Claim, action: string) => {
 }
 
 /** The boxes of a claim line that nobody has filled in */
-const BLANK = { amount: '', basis: '', rate_pct: '', addition: '', deduction: '', adjust_rule: '' }
+const BLANK = {
+  ...{ amount: '', basis: '', rate_pct: '', addition: '', deduction: '', adjust_rule: '' },
+  ...{ trademark_id: '', trademark_pct: '' },
+}
 export type LineForm = typeof BLANK & { declaration_line_id: string }
 export type ClaimForm = {
   id?: string
@@ -561,6 +574,8 @@ export const claimForm = (c: Claim): ClaimForm => ({
     addition: text(l.addition || null),
     deduction: text(l.deduction || null),
     adjust_rule: text(l.adjust_rule),
+    trademark_id: text(l.trademark_id),
+    trademark_pct: text(l.trademark_pct),
   })),
 })
 
@@ -594,9 +609,9 @@ export function withAllDuty(f: ClaimForm, rows: DutyLine[], mine: LineForm[] = [
 export const valueLeft = (l: ExportLine, programme: string, mine = 0) =>
   Math.max(0, minus(l.value, [l.claimed[programme.trim().toUpperCase()], -mine]))
 
-/** Value times rate, with what the programme adds and takes off */
-export const support = (l: Pick<LineForm, 'basis' | 'rate_pct' | 'addition' | 'deduction'>) =>
-  minus(percentOf(l.basis, l.rate_pct), [l.deduction, -Number(l.addition)])
+/** Value times rate and times what an own trademark adds, with what the programme adds and takes off */
+export const support = (l: Pick<LineForm, 'basis' | 'rate_pct' | 'addition' | 'deduction' | 'trademark_pct'>) =>
+  minus(percentOf(l.basis, l.rate_pct), [l.deduction, -Number(l.addition), -percentOf(l.basis, l.trademark_pct)])
 
 export const colorOf = (daysLeft: number) => (daysLeft < 0 ? 'red' : daysLeft <= 30 ? 'orange' : 'sec')
 

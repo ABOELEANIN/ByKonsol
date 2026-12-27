@@ -262,6 +262,8 @@ Empty: nobody.
 | cst.settlement_payment                       | SL      |      |        |        |
 | cst.support_programme                        | SLX     |      |        |        |
 | cst.support_rate                             | SLX     |      |        |        |
+| cst.trademark                                | SL      |      |        |        |
+| cst.trademark_rate                           | SLX     |      |        |        |
 | cst.valuation_rule                           | SLX     |      |        |        |
 | cst.year_job                                 | SL      |      |        |        |
 | cst.yearly_line                              | SL      |      |        |        |

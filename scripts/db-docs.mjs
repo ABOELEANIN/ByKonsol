@@ -17,7 +17,7 @@ const SUBJECTS = {
   'Declarations and places':
     'cst.acid cst.declaration cst.declaration_line cst.declaration_line_invoice cst.declaration_correction cst.declaration_line_before cst.declaration_original cst.declaration_place_change cst.declaration_request cst.declaration_source cst.declaration_source_event cst.declaration_tax cst.place_setting',
   'Paid duty, guarantees and claims':
-    'cst.claim cst.claim_event cst.claim_file cst.claim_line cst.compliance_setting cst.export_receipt cst.guarantee cst.guarantee_move cst.guarantee_request cst.quality_rejection cst.refused_goods_rule cst.regime_pair cst.rejection_settlement cst.return_departure cst.return_export cst.support_programme cst.support_rate',
+    'cst.claim cst.claim_event cst.claim_file cst.claim_line cst.compliance_setting cst.export_receipt cst.guarantee cst.guarantee_move cst.guarantee_request cst.quality_rejection cst.refused_goods_rule cst.regime_pair cst.rejection_settlement cst.return_departure cst.return_export cst.support_programme cst.support_rate cst.trademark cst.trademark_rate',
   'Custody and zones':
     'cst.component_certificate cst.component_line cst.component_tax cst.custody_count cst.custody_period cst.valuation_rule cst.zone_licence cst.zone_licence_goods cst.zone_move cst.zone_order',
   'Industrial control':

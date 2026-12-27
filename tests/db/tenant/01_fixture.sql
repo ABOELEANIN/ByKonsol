@@ -134,8 +134,8 @@ begin
           end if;
         when others then
           get stacked diagnostics msg = message_text;
-          -- a table without a tenant may hold a single row: the one of A is enough
-          if not (tcol is null and tt = 'B' and sqlstate = '23505') then insert into test.not_seeded values (c.tab, tt || ': ' || msg); end if;
+          -- a table without a tenant may hold a single row, or one for the same days: the one of A is enough
+          if not (tcol is null and tt = 'B' and sqlstate in ('23505', '23P01')) then insert into test.not_seeded values (c.tab, tt || ': ' || msg); end if;
           exit;
         end;
       end loop;

@@ -17,6 +17,7 @@ import {
   type LineForm,
 } from '../lib/claims'
 import { inTime, named, programmeOf, ratesFor, type Programme } from '../lib/programmes'
+import { marksOn, type Trademark } from '../lib/trademarks'
 import { grid, Hint, num, Table, Value } from '@/shared/ui/register'
 import { FormWindow } from './parts'
 
@@ -118,6 +119,23 @@ function RateBox({ r, at, g, setLine }: RateProps) {
   )
 }
 
+/** The own registered trademark the goods were exported under. What it adds depends on the day of the export. */
+function MarkBox({ r, at, marks, setLine }: Omit<RateProps, 'g'> & { marks: Trademark[] }) {
+  const pct = r.trademark_pct
+  const held = marksOn(marks, r.released_at)
+  if (pct === null || !held.length) return <Value>—</Value>
+  return (
+    <Select
+      aria-label={`Trademark for ${lineName(r)}`}
+      value={at?.trademark_id || ''}
+      disabled={!at}
+      onChange={id => setLine(r.line_id, { trademark_id: id, trademark_pct: id ? String(pct) : '' })}
+      placeholder="None"
+      options={held.map(x => ({ value: x.id, label: `${x.name} · ${pct} %` }))}
+    />
+  )
+}
+
 const ADJUSTED = { addition: 'Added', deduction: 'Taken off' } as const
 /** What the programme adds to or takes off an amount, with its rule */
 function Adjusted({ r, at, setLine }: Omit<RateProps, 'g'>) {
@@ -147,17 +165,26 @@ function Adjusted({ r, at, setLine }: Omit<RateProps, 'g'>) {
   )
 }
 
+/** The trademark that has the name of the brand of the goods, with what it adds */
+const brandOf = (r: ExportLine) =>
+  r.trademark_id ? { trademark_id: r.trademark_id, trademark_pct: String(r.trademark_pct) } : {}
+
 /** Lines of released exports: the part of their value that is claimed, times the rate of the programme */
-function ExportLines({ rows, f, mine, setLine, g }: LineProps & { rows: ExportLine[]; g?: Programme }) {
-  // the closest rate of the programme is filled in with the value
+type ExportProps = LineProps & { rows: ExportLine[]; g?: Programme; marks: Trademark[] }
+function ExportLines({ rows, f, mine, setLine, g, marks }: ExportProps) {
+  // the closest rate of the programme and the trademark of the brand are filled in with the value
   const setBasis = (r: ExportLine, basis: string) => {
-    const known = f.lines.find(l => l.declaration_line_id === r.line_id)?.rate_pct
-    const rate = known || (g && ratesFor(g, r.hs_code)[0]?.rate_pct)
-    setLine(r.line_id, basis ? { basis, rate_pct: rate ? String(rate) : '' } : null)
+    const at = f.lines.find(l => l.declaration_line_id === r.line_id)
+    const rate = at?.rate_pct || (g && ratesFor(g, r.hs_code)[0]?.rate_pct)
+    const mark = at || r.trademark_pct === null ? {} : brandOf(r)
+    setLine(r.line_id, basis ? { basis, rate_pct: rate ? String(rate) : '', ...mark } : null)
   }
   return (
     <Table
-      heads={['EXPORT LINE', 'LEFT TO CLAIM', 'VALUE CLAIMED', 'RATE %', 'ADDED', 'TAKEN OFF', 'RULE FOR IT', 'AMOUNT']}
+      heads={[
+        ...['EXPORT LINE', 'LEFT TO CLAIM', 'VALUE CLAIMED', 'RATE %', 'TRADEMARK'],
+        ...['ADDED', 'TAKEN OFF', 'RULE FOR IT', 'AMOUNT'],
+      ]}
     >
       {rows
         .filter(
@@ -191,6 +218,9 @@ function ExportLines({ rows, f, mine, setLine, g }: LineProps & { rows: ExportLi
               </Td>
               <Td>
                 <RateBox r={r} at={at} g={g} setLine={setLine} />
+              </Td>
+              <Td>
+                <MarkBox r={r} at={at} marks={marks} setLine={setLine} />
               </Td>
               <Adjusted r={r} at={at} setLine={setLine} />
               <Td style={num}>
@@ -279,6 +309,7 @@ function Lines({ m, f, home }: { m: Claims; f: ClaimForm; home: Home }) {
       mine={mine}
       setLine={setLine}
       g={programmeOf(home.programmes, f.programme)}
+      marks={home.trademarks}
     />
   ) : (
     <Empty>No export declaration yet.</Empty>
@@ -299,6 +330,12 @@ export function ClaimWindow({ m, home }: { m: Claims; home: Home }) {
     <FormWindow title={TITLES[f.module]} busy={m.busy} close={close} save={() => m.saveClaim(f)}>
       <Head f={f} set={part => change(x => ({ ...x, ...part }))} home={home} />
       <Hint>{HINTS[f.module]}</Hint>
+      {f.module === 'EDF' && (
+        <Hint>
+          Goods exported under a registered trademark of your organization get more. Enter your trademarks under SUPPORT
+          PROGRAMMES.
+        </Hint>
+      )}
       {f.module === 'DRW' && <Hint>Goods that left again unchanged are recorded under EXPORTED AGAIN.</Hint>}
       <Lines m={m} f={f} home={home} />
     </FormWindow>

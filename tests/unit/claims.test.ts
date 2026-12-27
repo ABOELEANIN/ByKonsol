@@ -21,6 +21,7 @@ import {
   type DutyLine,
   type ExportLine,
 } from '@/features/claims/lib/claims'
+import { marksOn, withTrademarkRate } from '@/features/claims/lib/trademarks'
 
 const claim = (part: Partial<Claim>) =>
   ({
@@ -76,16 +77,20 @@ describe('claims for duty back and export support', () => {
     const l = { value: 1000, claimed: { REBATE: 400 } as Record<string, number> } as ExportLine
     expect([valueLeft(l, ' rebate '), valueLeft(l, 'rebate', 400), valueLeft(l, 'Other')]).toEqual([600, 1000, 1000])
     expect(valueLeft({ value: null, claimed: {} } as unknown as ExportLine, 'x')).toBe(0)
-    const none = { addition: '', deduction: '' }
+    const none = { addition: '', deduction: '', trademark_pct: '' }
     expect(support({ basis: '1000', rate_pct: '8', ...none })).toBe(80)
     expect(support({ basis: '333.33', rate_pct: '10', ...none })).toBe(33.33)
     expect(support({ basis: 'x', rate_pct: '', ...none })).toBe(0)
-    expect(support({ basis: '1000', rate_pct: '8', addition: '20.10', deduction: '5.05' })).toBe(95.05)
+    const both = { basis: '1000', rate_pct: '8', addition: '20.10', deduction: '5.05' }
+    expect(support({ ...both, trademark_pct: '' })).toBe(95.05)
+    // an own trademark adds its share of the same value
+    expect(support({ ...both, trademark_pct: '2' })).toBe(115.05)
+    expect(support({ basis: '333.33', rate_pct: '10', ...none, trademark_pct: '1' })).toBe(36.66)
   })
   it('changes, adds and removes one line', () => {
     const one = withLine(newClaim('EDF'), 'a', { basis: '10' })
     const two = withLine(withLine(one, 'a', { rate_pct: '5' }), 'b', { amount: '1' })
-    const none = { addition: '', deduction: '', adjust_rule: '' }
+    const none = { addition: '', deduction: '', adjust_rule: '', trademark_id: '', trademark_pct: '' }
     expect(two.lines).toEqual([
       { ...none, declaration_line_id: 'a', amount: '', basis: '10', rate_pct: '5' },
       { ...none, declaration_line_id: 'b', amount: '1', basis: '', rate_pct: '' },
@@ -142,5 +147,22 @@ describe('days before a last day', () => {
     expect(daysOf('  ')).toEqual([])
     expect(daysOf('7, soon')).toBeNull()
     expect(daysOf('-1')).toBeNull()
+  })
+})
+
+describe('own trademarks', () => {
+  const mark = (id: string, registered_on: string, valid_to: string | null) => ({
+    ...{ id, name: id, registration_no: '1', registered_with: null, registered_on, valid_to, note: null },
+  })
+  it('count when their registration held on the day customs released the export', () => {
+    const list = [mark('old', '2020-01-01', '2026-10-31'), mark('new', '2026-10-31', null)]
+    const on = (day: string | null) => marksOn(list, day).map(t => t.id)
+    expect([on('2026-10-30T09:00:00Z'), on('2026-10-31T09:00:00Z')]).toEqual([['old'], ['old', 'new']])
+    expect([on('2026-11-01T09:00:00Z'), on(null)]).toEqual([['new'], []])
+  })
+  it('a new rate starts with the source of the last one', () => {
+    expect(withTrademarkRate({ rates: [] }).rates).toEqual([
+      { id: 1, rate_pct: '', exports_from: '', exports_to: '', source_id: '' },
+    ])
   })
 })
