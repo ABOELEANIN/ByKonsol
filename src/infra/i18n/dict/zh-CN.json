@@ -11968,8 +11968,6 @@
   "A shipping request has one customer only: the goods of {a} were taken along.": "一份发货申请只有一个客户:已带入 {a} 的货物。",
   "Only Purchasing and the Logistics Manager can create inbound shipping requests": "只有采购部和物流经理可以创建入境发货申请",
   "Only Sales and the Logistics Manager can create outbound shipping requests": "只有销售部和物流经理可以创建出境发货申请",
-  "One vendor per shipping request. Purchasing creates the FIN and LIN shipping requests.": "每份发货申请一个供应商。采购部创建 FIN 和 LIN 发货申请。",
-  "One customer per shipping request. Sales creates the FOU and LOU shipping requests.": "每份发货申请一个客户。销售部创建 FOU 和 LOU 发货申请。",
   "Purchasing creates the FIN and LIN shipping requests, Sales creates the FOU and LOU shipping requests. Ask one of them or your Logistics Manager.": "采购部创建 FIN 和 LIN 发货申请,销售部创建 FOU 和 LOU 发货申请。请联系其中一方或您的物流经理。",
   "A shipping request is created with 500 lines at most. Take some off.": "一份发货申请最多包含 500 行。请移除一些。",
   "THE COMPARISON": "比较",
@@ -12051,5 +12049,18 @@
   "FCA (shipper premises)": "FCA（发货人场所）",
   "FCA (carrier premises)": "FCA（承运人场所）",
   "FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "FCA 需要指明地点：请选择 FCS（发货人场所）或 FCC（承运人场所）",
-  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "订单 {a}：FCA 需要指明地点：请选择 FCS（发货人场所）或 FCC（承运人场所）"
+  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "订单 {a}：FCA 需要指明地点：请选择 FCS（发货人场所）或 FCC（承运人场所）",
+  "Tariff of an authority, a port or a terminal": "主管机关、港口或码头的费率",
+  "Foreign or local": "国外或本地",
+  "Another country is foreign, the same country is local. An organization in a free or economic zone can be set to foreign.": "其他国家为国外，同一国家为本地。位于自由区或经济区的组织可设为国外。",
+  "Foreign organization": "国外组织",
+  "Local organization": "本地组织",
+  "One vendor per shipping request. FIN is for foreign vendors, LIN for local vendors.": "每个发货申请只有一个供应商。FIN 用于国外供应商，LIN 用于本地供应商。",
+  "One customer per shipping request. FOU is for foreign customers, LOU for local customers.": "每个发货申请只有一个客户。FOU 用于国外客户，LOU 用于本地客户。",
+  "Only the Logistics team says whether an organization is foreign or local": "只有物流团队可以设定组织是国外还是本地",
+  "Choose foreign or local": "请选择国外或本地",
+  "Change to local": "改为本地",
+  "Change to foreign": "改为国外",
+  "This organization is foreign: its shipping requests are FIN or FOU": "该组织为国外组织：其发货申请为 FIN 或 FOU",
+  "This organization is local: its shipping requests are LIN or LOU": "该组织为本地组织：其发货申请为 LIN 或 LOU"
 }

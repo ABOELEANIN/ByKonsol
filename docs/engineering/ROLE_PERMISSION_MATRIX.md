@@ -486,7 +486,7 @@ Empty: nobody.
 
 ## Database functions that change records
 
-67 functions changed a record of the organization for these people.
+68 functions changed a record of the organization for these people.
 
 | Function                                                               | For    |
 | ---------------------------------------------------------------------- | ------ |
@@ -530,6 +530,7 @@ Empty: nobody.
 | fn_org_restore_defaults(uuid)                                          | SL     |
 | fn_partner_list(uuid)                                                  | SLDIU  |
 | fn_partner_list_v2(uuid)                                               | SLDIU  |
+| fn_party_foreign_save(uuid,boolean)                                    | S      |
 | fn_party_route_delete(uuid,uuid)                                       | S      |
 | fn_password_changed()                                                  | LDIU   |
 | fn_provider_modes_save(uuid,text[])                                    | S      |

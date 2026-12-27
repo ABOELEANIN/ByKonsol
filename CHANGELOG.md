@@ -11,6 +11,9 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
   way to the carrier, under FCC the seller. An order that says only FCA is answered with the question which one is meant; printed papers show FCA with its place.
 - THE TRIGGER, step 1 of every process: Purchasing creates the FIN and LIN shipping requests and Sales the FOU and LOU ones, each with its own number. The vendor or customer is chosen first,
   then whole orders or single goods of one or more approved orders, each in full or in part. A request has one vendor or customer.
+  It does not ask for the B/L type and the number of originals: they are not the work of Purchasing or Sales.
+- A vendor or customer is either foreign (FIN, FOU) or local (LIN, LOU), never both. The country says which one; the Logistics team can correct it in the window of the
+  organization, for example for a supplier in a free zone.
 - A vendor or customer creates a shipping request itself in MY PORTAL. It sees only the approved orders issued to it, without prices; the team of the
   organization and its managers are told.
 - THE PLAN, step 2 of every process: on the page of a shipment the Logistics team chooses the mode of transport,
@@ -26,6 +29,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - THE TENDER, the third part of THE PLAN: for each service the Logistics team uses the contract or tariff that covers it, or asks for a spot quote, for this
   shipment only. Spot quotes go into a tender with its own number, to at most five service providers that work with the mode of transport of the shipment
   (MODES OF TRANSPORT in the window of a logistics provider, carrier or customs broker). With every service contracted the shipment goes to step 3.
+- THE TENDER lists its services by node, from the origin facility to the destination facility. A contract can be marked as a tariff of an authority, a port or a
+  terminal, and a rate shows its price where it is chosen.
 - The request for a spot quote: the Logistics team sends a tender to its service providers with 8, 24 or 48 hours to respond, up to three preferred carriers
   or the free choice of the provider among the approved carriers (2PL), and the equipment types the freight is asked for. The providers get it in their portal
   and by e-mail and send one complete quote with their own reference; RATE COMPARISON shows the offers side by side.

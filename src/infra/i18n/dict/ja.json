@@ -11968,8 +11968,6 @@
   "A shipping request has one customer only: the goods of {a} were taken along.": "1件の出荷依頼の顧客は1社だけです。{a} の品目を取り込みました。",
   "Only Purchasing and the Logistics Manager can create inbound shipping requests": "入荷の出荷依頼を作成できるのは購買部と物流マネージャーだけです",
   "Only Sales and the Logistics Manager can create outbound shipping requests": "出庫の出荷依頼を作成できるのは営業部と物流マネージャーだけです",
-  "One vendor per shipping request. Purchasing creates the FIN and LIN shipping requests.": "1件の出荷依頼につきベンダーは1社です。FINとLINの出荷依頼は購買部が作成します。",
-  "One customer per shipping request. Sales creates the FOU and LOU shipping requests.": "1件の出荷依頼につき顧客は1社です。FOUとLOUの出荷依頼は営業部が作成します。",
   "Purchasing creates the FIN and LIN shipping requests, Sales creates the FOU and LOU shipping requests. Ask one of them or your Logistics Manager.": "FINとLINの出荷依頼は購買部、FOUとLOUの出荷依頼は営業部が作成します。いずれかの部署または物流マネージャーに依頼してください。",
   "A shipping request is created with 500 lines at most. Take some off.": "出荷依頼は最大500明細で作成できます。いくつか外してください。",
   "THE COMPARISON": "比較",
@@ -12051,5 +12049,18 @@
   "FCA (shipper premises)": "FCA（荷送人の施設）",
   "FCA (carrier premises)": "FCA（運送人の施設）",
   "FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "FCA には場所の指定が必要です。FCS（荷送人の施設）または FCC（運送人の施設）を選んでください",
-  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "注文 {a}：FCA には場所の指定が必要です。FCS（荷送人の施設）または FCC（運送人の施設）を選んでください"
+  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "注文 {a}：FCA には場所の指定が必要です。FCS（荷送人の施設）または FCC（運送人の施設）を選んでください",
+  "Tariff of an authority, a port or a terminal": "当局、港湾またはターミナルのタリフ",
+  "Foreign or local": "国外または国内",
+  "Another country is foreign, the same country is local. An organization in a free or economic zone can be set to foreign.": "他の国は国外、同じ国は国内です。フリーゾーンや経済特区の組織は国外に設定できます。",
+  "Foreign organization": "国外の組織",
+  "Local organization": "国内の組織",
+  "One vendor per shipping request. FIN is for foreign vendors, LIN for local vendors.": "出荷依頼ごとに仕入先は1社です。FINは国外の仕入先、LINは国内の仕入先です。",
+  "One customer per shipping request. FOU is for foreign customers, LOU for local customers.": "出荷依頼ごとに顧客は1社です。FOUは国外の顧客、LOUは国内の顧客です。",
+  "Only the Logistics team says whether an organization is foreign or local": "組織が国外か国内かを決めるのは物流チームだけです",
+  "Choose foreign or local": "国外または国内を選んでください",
+  "Change to local": "国内に変更",
+  "Change to foreign": "国外に変更",
+  "This organization is foreign: its shipping requests are FIN or FOU": "この組織は国外です：出荷依頼はFINまたはFOUです",
+  "This organization is local: its shipping requests are LIN or LOU": "この組織は国内です：出荷依頼はLINまたはLOUです"
 }

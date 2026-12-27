@@ -6,7 +6,7 @@ import { errorText } from '@/shared/lib/format'
 import { Hint } from '@/shared/ui/register'
 import { useStartGoods, type Start } from '../hooks/useStartGoods'
 import { createIssued, createOwn, EMPTY } from '../hooks/newRequest'
-import { kindOf, type Picked, type StartChoices } from '../lib/goods'
+import { kindOf, partiesOf, type Picked, type StartChoices } from '../lib/goods'
 import type { OrderKind } from '../lib/shipmentOrders'
 import LinePicker from './LinePicker'
 import { NobodyMay, NothingIssued, PartyChoice } from './PartyChoice'
@@ -85,7 +85,7 @@ function ModuleChoice({ modules, chosen, set }: { modules: string[]; chosen: str
 /** The Incoterm of orders that were issued to my organization stays as it was agreed */
 function Terms({ form, set, issued }: { form: typeof EMPTY; set: SetField; issued: boolean }) {
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16 }}>
+    <div>
       {field(
         'INCOTERM',
         <select
@@ -100,28 +100,6 @@ function Terms({ form, set, issued }: { form: typeof EMPTY; set: SetField; issue
             </option>
           ))}
         </select>,
-      )}
-      {field(
-        'B/L TYPE',
-        <select style={selectStyle} value={form.bl_type} onChange={e => set('bl_type', e.target.value)}>
-          <option value="">—</option>
-          <option value="ORIGINAL">ORIGINAL</option>
-          <option value="SEAWAY">SEAWAY</option>
-          <option value="EXPRESS">EXPRESS</option>
-          <option value="TELEX">TELEX</option>
-        </select>,
-      )}
-      {field(
-        'B/L ORIGINALS',
-        <input
-          type="number"
-          style={inputStyle}
-          placeholder="3"
-          min={0}
-          max={9}
-          value={form.bl_originals}
-          onChange={e => set('bl_originals', e.target.value)}
-        />,
       )}
     </div>
   )
@@ -167,11 +145,17 @@ function Refused({ error }: { error: string }) {
   )
 }
 
-/** The first kind of shipment this person may use for these orders, else the first one at all */
-const firstFor = (kind: OrderKind | undefined, modules: string[]) =>
-  modules.find(m => !kind || kindOf(m) === kind) ?? modules[0] ?? ''
+/** The first kind of shipment this person may use for these orders and that has a vendor or customer, else the first one at all */
+const firstFor = (kind: OrderKind | undefined, modules: string[], choices: StartChoices | null) => {
+  const fit = modules.filter(m => !kind || kindOf(m) === kind)
+  return fit.find(m => partiesOf(choices, m).length) ?? fit[0] ?? modules[0] ?? ''
+}
 
-const partiesOf = (choices: StartChoices | null, kind: string) => choices?.[kindOf(kind)].parties ?? []
+/** The kinds of shipment with this vendor or customer, the one that is open first */
+const modulesWith = (choices: StartChoices | null, kind: string, party: string) =>
+  [kind, ...MODULES.filter(m => kindOf(m) === kindOf(kind))].filter(m =>
+    partiesOf(choices, m).some(p => p.id === party),
+  )
 /** What has to be chosen before the shipping request is created */
 function missingOf(kind: OrderKind, party: string, goods: Picked[], issued: boolean) {
   if (!party && issued) return 'Choose the organization that issued the orders first'
@@ -242,22 +226,30 @@ export default function NewShipmentForm({ choices, start, issued = false }: Prop
   const [error, setError] = useState('')
   const [form, setForm] = useState(EMPTY)
   const off = useModulesOff()
-  const modules = MODULES.filter(m => !off.includes(m) && choices?.[kindOf(m)].may)
+  const modules = MODULES.filter(
+    // a vendor or customer is foreign or local for the organization that issued the orders, so it has no choice between them
+    m => !off.includes(m) && choices?.[kindOf(m)].may && (!issued || partiesOf(choices, m).length),
+  )
   // the first kind this person may use, until another one is chosen
-  const kind = modules.includes(form.module_code) ? form.module_code : firstFor(start?.kind, modules)
+  const kind = modules.includes(form.module_code) ? form.module_code : firstFor(start?.kind, modules, choices)
   const { goods, notice, choose, chooseParty } = useStartGoods({
     kind: kindOf(kind),
     start,
     refused: setError,
     termsOf: line => setForm(f => ({ ...f, incoterm: line.incoterm || f.incoterm })),
-    withWhom: id => setForm(f => ({ ...f, counterparty_id: id })),
+    // the goods that were taken along decide between abroad and at home
+    withWhom: id =>
+      setForm(f => ({
+        ...f,
+        counterparty_id: id,
+        module_code: modulesWith(choices, kind, id).find(m => modules.includes(m)) ?? f.module_code,
+      })),
   })
 
   function set(k: keyof typeof form, v: string) {
     setForm(f => ({ ...f, [k]: v }))
-    if (k !== 'module_code') return
-    // another way of shipping starts from other orders
-    if (kindOf(v) !== kindOf(kind)) chooseParty('')
+    // another way of shipping is with other vendors or customers
+    if (k === 'module_code' && v !== kind) chooseParty('')
   }
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()

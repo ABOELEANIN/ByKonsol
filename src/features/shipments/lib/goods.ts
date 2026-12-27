@@ -42,8 +42,19 @@ export type Picked = { line: QueueLine; qty: string }
 
 // public.fn_shipment_start_choices
 /** A vendor or customer with approved goods that are still free */
-export type Party = { id: string; name: string | null; orders: number; lines: number }
+export type Party = {
+  id: string
+  name: string | null
+  orders: number
+  lines: number
+  /** Foreign (FIN, FOU) or local (LIN, LOU), never both; empty when a country is not known */
+  foreign?: boolean | null
+}
 export type StartChoices = Record<OrderKind, { may: boolean; parties: Party[] }>
+const isAbroad = (module: string) => module === 'FIN' || module === 'FOU'
+/** The vendors or customers of one kind of shipment: the foreign ones for FIN and FOU, the local ones for LIN and LOU */
+export const partiesOf = (choices: StartChoices | null, module: string): Party[] =>
+  (choices?.[kindOf(module)].parties ?? []).filter(p => (p.foreign ?? isAbroad(module)) === isAbroad(module))
 /** How many lines one shipment takes when it is created */
 export const MOST_LINES = 500
 

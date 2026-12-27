@@ -11,8 +11,6 @@ export const EMPTY = {
   description: '',
   counterparty_id: '',
   incoterm: 'FCC',
-  bl_type: '',
-  bl_originals: '',
 }
 type RequestForm = typeof EMPTY
 
@@ -27,8 +25,6 @@ async function processOf(db: Db, tenantId: string, module: string) {
 /** What both sides fill in: a field left empty has no value */
 const common = (form: RequestForm, goods: Picked[]) => ({
   description: form.description || null,
-  bl_type: form.bl_type || null,
-  bl_originals: form.bl_originals ? parseInt(form.bl_originals) : null,
   lines: goods.map(g => ({ line_id: g.line.id, qty: Number(g.qty) })),
 })
 

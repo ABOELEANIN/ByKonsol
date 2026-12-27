@@ -18,6 +18,10 @@ function Head({ f, set, isAdmin }: { f: ContractForm; set: Set; isAdmin: boolean
           <span>Published tariff: every organization may use it</span>
         </label>
       )}
+      <label style={{ display: 'flex', gap: 8, alignItems: 'center', color: C.sec, fontSize: 13 }}>
+        <input type="checkbox" checked={f.is_tariff} onChange={e => set({ is_tariff: e.target.checked })} />
+        <span>Tariff of an authority, a port or a terminal</span>
+      </label>
       <div style={grid}>
         <Field label="WITH" required>
           <Input value={f.party_name} maxLength={200} onChange={e => set({ party_name: e.target.value })} />

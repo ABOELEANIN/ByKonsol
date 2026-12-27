@@ -73,6 +73,7 @@ fn_tender_mailed(p_tender uuid, p_providers uuid[])>void
 fn_tender_mails(p_tender uuid)>TABLE(provider uuid, mail_to text, name text, language text, tender_no text, from_name text, due_at timestamp with time zone)
 fn_shipment_filing_places(p_shipment uuid, p_q text DEFAULT ''::text, p_limit integer DEFAULT 20)>jsonb
 fn_party_routes(p_rel uuid)>jsonb
+fn_party_foreign_save(p_rel uuid, p_foreign boolean)>void
 fn_party_route_save(p_rel uuid, p jsonb)>uuid
 fn_party_route_delete(p_rel uuid, p_id uuid)>void
 fn_party_filing_places(p_rel uuid, p_inbound boolean, p_q text DEFAULT ''::text, p_limit integer DEFAULT 20)>jsonb

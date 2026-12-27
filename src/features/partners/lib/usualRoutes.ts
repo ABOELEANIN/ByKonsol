@@ -17,7 +17,9 @@ export type UsualRoute = {
 /** public.fn_party_routes */
 export type UsualRoutes = {
   may: boolean
-  /** The kinds of shipment with this organization: FIN and LIN from a vendor, FOU and LOU to a customer */
+  /** Foreign or local, never both; empty when a country is not known */
+  foreign?: boolean | null
+  /** The kinds of shipment with this organization: FIN or LIN from a vendor, FOU or LOU to a customer */
   kinds: string[]
   own: RouteSite[]
   /** The facilities of the vendor or customer; each says for which kinds of shipment it can be chosen (docs/adr/0048) */

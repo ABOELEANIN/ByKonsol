@@ -51,7 +51,7 @@ beforeEach(() => {
   asked = null
   saved = true
   server = fakeDb({
-    ...{ 'rpc.fn_party_route_save': 'r3', 'rpc.fn_unlocode_search': [] },
+    ...{ 'rpc.fn_party_route_save': 'r3', 'rpc.fn_party_foreign_save': true, 'rpc.fn_unlocode_search': [] },
     'rpc.fn_party_filing_places': [
       { code: 'EGCAI', name: 'Cairo', country: 'EG', country_name: 'Egypt', office_code: '201' },
     ],
@@ -120,4 +120,19 @@ it('is not there for an organization that is neither vendor nor customer, and sa
   server.answers['rpc.fn_party_routes'] = { error: { message: 'Not allowed' } }
   page = await partOf<object>(Window, {})
   expect(page.at.querySelector('[role=alert]')?.textContent).toBe('Not allowed')
+})
+
+it('says whether the organization is foreign or local, and only the Logistics team changes it', async () => {
+  await open({ foreign: true, kinds: ['FIN'] })
+  expect(page.text()).toMatch(/Foreign organization.*FIN/)
+  await page.press('Change to local')
+  expect(server.last('rpc.fn_party_foreign_save', 'call')).toEqual({ p_rel: 'rel1', p_foreign: false })
+  await page.leave()
+  await open({ foreign: false, kinds: ['LIN'], may: false })
+  expect(page.text()).toContain('Local organization')
+  expect(page.button('Change to foreign')).toBeFalsy()
+  await page.leave()
+  // no country is known: nothing to say
+  await open({ foreign: null })
+  expect(page.text()).not.toContain('Foreign or local')
 })

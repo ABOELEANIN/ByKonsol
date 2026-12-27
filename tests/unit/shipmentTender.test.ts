@@ -7,6 +7,7 @@ import type { PartnerModel } from '@/features/partners/components/usePartner'
 import TenderCard from '@/features/shipments/components/detail/TenderCard'
 import {
   rateForm,
+  onlyPrice,
   ratesOf,
   standing,
   tenderKey,
@@ -36,6 +37,7 @@ const service = (item: string, more: Partial<RatedService> = {}): RatedService =
     tender: null,
     assigned: null,
     rates: [],
+    move: 'POL',
   },
   ...more,
 })
@@ -86,6 +88,20 @@ it('starts from the own contract, the only tariff or a spot quote, and lets a pe
   expect(tenderKey(t)).toBe('FCL A B C D E F')
 })
 
+it('shows the services under their node, and a percentage as a percentage', async () => {
+  const price = { price: 0.1, currency: 'EGP', basis: 'VALUE_PCT', feet: null }
+  const insurance = { ...rate('i'), prices: [price] }
+  expect(onlyPrice(insurance)).toBe('0.1 %')
+  expect(onlyPrice(rate('t', false))).toBe('')
+  const at = (move: string, item: string) => service(item, { move, name: 'Handling Fees', way: 'SPOT' })
+  const page = await card(
+    record({ services: [at('POD', 'A'), at('POL', 'B'), { ...at('ALL', 'C'), ...used('i'), rates: [insurance] }] }),
+  )
+  const nodes = [...page.at.querySelectorAll('[aria-label="PORT OF LOADING (POL)"] [role="group"]')]
+  expect(nodes.map(n => n.getAttribute('aria-label'))).toEqual(['Handling Fees'])
+  expect(page.at.textContent).toMatch(/PORT OF LOADING.*PORT OF DISCHARGE.*THE WHOLE SHIPMENT.*0\.1 %/)
+})
+
 it('says where the shipment stands', () => {
   const spot = service('A', { way: 'SPOT' })
   expect(standing(record({ services: [] }))).toMatch(/needs no service/)
@@ -124,7 +140,7 @@ it('sends the rates, then makes and cancels a tender', async () => {
   await press(page.at, 'CHOOSE THE RATES')
   await press(page.at, 'SAVE')
   expect(server.last('rpc.fn_shipment_rates_save', 'call')).toEqual({ p_shipment: 's1', p: { A: 'SPOT', B: 'c' } })
-  expect(page.at.textContent).toContain('1500 EGP')
+  expect(page.at.textContent).toContain('1,500 EGP')
 
   // the second part knows it at once
   await press(page.at, 'CREATE A TENDER')

@@ -7,6 +7,7 @@ type Props = {
   shipment: {
     module_code: string | null
     counterparty_name: string | null
+    is_request?: boolean | null
     due_at: string | null
     created_at: string | null
   }
@@ -63,8 +64,13 @@ export function ShipmentFacts({ shipment, detail }: Props) {
           <Line label="PORT OF LOADING" value={detail?.port_of_loading} />
           <Line label="PORT OF DISCHARGE" value={detail?.port_of_discharge} />
           <Line label="INCOTERM" value={detail?.incoterm} />
-          <Line label="B/L TYPE" value={detail?.bl_type} />
-          <Line label="B/L ORIGINALS" value={detail?.bl_originals?.toString()} />
+          {/* the bill of lading is the work of the Logistics team, so a shipping request does not ask for it */}
+          {!shipment.is_request && (
+            <>
+              <Line label="B/L TYPE" value={detail?.bl_type} />
+              <Line label="B/L ORIGINALS" value={detail?.bl_originals?.toString()} />
+            </>
+          )}
         </div>
         <div>
           <Line label="COUNTERPARTY" value={shipment.counterparty_name} />

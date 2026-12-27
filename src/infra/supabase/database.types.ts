@@ -6401,6 +6401,13 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_party_foreign_save: {
+        Args: {
+          p_rel: string | null
+          p_foreign: boolean | null
+        }
+        Returns: undefined
+      }
       fn_party_route_delete: {
         Args: {
           p_rel: string | null

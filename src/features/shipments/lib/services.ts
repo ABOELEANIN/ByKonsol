@@ -41,18 +41,18 @@ export type ShipmentServices = {
 export type ServiceForm = Record<string, string>
 
 const MOVES: [Move, string][] = [
-  ['POR', 'ORIGIN'],
+  ['POR', 'ORIGIN FACILITY (OFC)'],
   ['POL', 'PORT OF LOADING (POL)'],
   ['MAIN', 'MAIN TRANSPORT'],
   ['POD', 'PORT OF DISCHARGE (POD)'],
-  ['PDL', 'DESTINATION'],
+  ['PDL', 'DESTINATION FACILITY (DFC)'],
   ['ALL', 'THE WHOLE SHIPMENT'],
 ]
 
 /** The services under their move, in the order of the journey; a move without one is left out */
-export function byMove(services: Service[]): { move: string; label: string; services: Service[] }[] {
+export function byMove<S extends { move: string }>(services: S[]): { move: string; label: string; services: S[] }[] {
   const known = new Set<string>(MOVES.map(([m]) => m))
-  const moveOf = (s: Service) => (known.has(s.move) ? s.move : 'ALL')
+  const moveOf = (s: S) => (known.has(s.move) ? s.move : 'ALL')
   return MOVES.map(([move, label]) => ({ move, label, services: services.filter(s => moveOf(s) === move) })).filter(
     m => m.services.length > 0,
   )

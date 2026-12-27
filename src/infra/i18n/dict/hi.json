@@ -11968,8 +11968,6 @@
   "A shipping request has one customer only: the goods of {a} were taken along.": "एक शिपिंग अनुरोध का केवल एक ग्राहक होता है: {a} का माल साथ लिया गया।",
   "Only Purchasing and the Logistics Manager can create inbound shipping requests": "केवल खरीद विभाग और लॉजिस्टिक्स प्रबंधक आवक शिपिंग अनुरोध बना सकते हैं",
   "Only Sales and the Logistics Manager can create outbound shipping requests": "केवल बिक्री विभाग और लॉजिस्टिक्स प्रबंधक जावक शिपिंग अनुरोध बना सकते हैं",
-  "One vendor per shipping request. Purchasing creates the FIN and LIN shipping requests.": "प्रति शिपिंग अनुरोध एक विक्रेता। खरीद विभाग FIN और LIN शिपिंग अनुरोध बनाता है।",
-  "One customer per shipping request. Sales creates the FOU and LOU shipping requests.": "प्रति शिपिंग अनुरोध एक ग्राहक। बिक्री विभाग FOU और LOU शिपिंग अनुरोध बनाता है।",
   "Purchasing creates the FIN and LIN shipping requests, Sales creates the FOU and LOU shipping requests. Ask one of them or your Logistics Manager.": "खरीद विभाग FIN और LIN शिपिंग अनुरोध बनाता है, बिक्री विभाग FOU और LOU शिपिंग अनुरोध बनाता है। उनमें से किसी से या अपने लॉजिस्टिक्स प्रबंधक से कहें।",
   "A shipping request is created with 500 lines at most. Take some off.": "एक शिपिंग अनुरोध अधिकतम 500 पंक्तियों के साथ बनता है। कुछ हटाएँ।",
   "THE COMPARISON": "तुलना",
@@ -12051,5 +12049,18 @@
   "FCA (shipper premises)": "FCA (प्रेषक का परिसर)",
   "FCA (carrier premises)": "FCA (वाहक का परिसर)",
   "FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "FCA के लिए स्थान बताना ज़रूरी है: FCS (प्रेषक का परिसर) या FCC (वाहक का परिसर) चुनें",
-  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "ऑर्डर {a}: FCA के लिए स्थान बताना ज़रूरी है: FCS (प्रेषक का परिसर) या FCC (वाहक का परिसर) चुनें"
+  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "ऑर्डर {a}: FCA के लिए स्थान बताना ज़रूरी है: FCS (प्रेषक का परिसर) या FCC (वाहक का परिसर) चुनें",
+  "Tariff of an authority, a port or a terminal": "किसी प्राधिकरण, बंदरगाह या टर्मिनल का टैरिफ",
+  "Foreign or local": "विदेशी या स्थानीय",
+  "Another country is foreign, the same country is local. An organization in a free or economic zone can be set to foreign.": "दूसरा देश विदेशी है, वही देश स्थानीय है। मुक्त या आर्थिक क्षेत्र के संगठन को विदेशी सेट किया जा सकता है।",
+  "Foreign organization": "विदेशी संगठन",
+  "Local organization": "स्थानीय संगठन",
+  "One vendor per shipping request. FIN is for foreign vendors, LIN for local vendors.": "हर शिपिंग अनुरोध में एक विक्रेता। FIN विदेशी विक्रेताओं के लिए, LIN स्थानीय विक्रेताओं के लिए।",
+  "One customer per shipping request. FOU is for foreign customers, LOU for local customers.": "हर शिपिंग अनुरोध में एक ग्राहक। FOU विदेशी ग्राहकों के लिए, LOU स्थानीय ग्राहकों के लिए।",
+  "Only the Logistics team says whether an organization is foreign or local": "केवल लॉजिस्टिक्स टीम बताती है कि संगठन विदेशी है या स्थानीय",
+  "Choose foreign or local": "विदेशी या स्थानीय चुनें",
+  "Change to local": "स्थानीय में बदलें",
+  "Change to foreign": "विदेशी में बदलें",
+  "This organization is foreign: its shipping requests are FIN or FOU": "यह संगठन विदेशी है: इसके शिपिंग अनुरोध FIN या FOU हैं",
+  "This organization is local: its shipping requests are LIN or LOU": "यह संगठन स्थानीय है: इसके शिपिंग अनुरोध LIN या LOU हैं"
 }

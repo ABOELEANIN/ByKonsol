@@ -48,6 +48,10 @@ export const externalOrganizationsImport = (db: Db, args: RpcArgs<'fn_external_o
 /** public.fn_party_routes: the usual routes of a vendor or customer, and the facilities to choose from */
 export const partyRoutes = (db: Db, args: RpcArgs<'fn_party_routes'>) => db.rpc('fn_party_routes', args)
 
+/** public.fn_party_foreign_save: a vendor or customer is either foreign or local (docs/adr/0052) */
+export const savePartyForeign = (db: Db, args: RpcArgs<'fn_party_foreign_save'>) =>
+  db.rpc('fn_party_foreign_save', args)
+
 /** public.fn_party_route_save */
 export const savePartyRoute = (db: Db, args: RpcArgs<'fn_party_route_save'>) => db.rpc('fn_party_route_save', args)
 

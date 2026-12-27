@@ -11968,8 +11968,6 @@
   "A shipping request has one customer only: the goods of {a} were taken along.": "Una solicitud de envío tiene un solo cliente: se han tomado las mercancías de {a}.",
   "Only Purchasing and the Logistics Manager can create inbound shipping requests": "Solo Compras y el gerente de logística pueden crear solicitudes de envío de entrada",
   "Only Sales and the Logistics Manager can create outbound shipping requests": "Solo Ventas y el gerente de logística pueden crear solicitudes de envío de salida",
-  "One vendor per shipping request. Purchasing creates the FIN and LIN shipping requests.": "Un proveedor por solicitud de envío. Compras crea las solicitudes de envío FIN y LIN.",
-  "One customer per shipping request. Sales creates the FOU and LOU shipping requests.": "Un cliente por solicitud de envío. Ventas crea las solicitudes de envío FOU y LOU.",
   "Purchasing creates the FIN and LIN shipping requests, Sales creates the FOU and LOU shipping requests. Ask one of them or your Logistics Manager.": "Compras crea las solicitudes de envío FIN y LIN, Ventas crea las solicitudes de envío FOU y LOU. Pídaselo a uno de ellos o a su gerente de logística.",
   "A shipping request is created with 500 lines at most. Take some off.": "Una solicitud de envío se crea con 500 líneas como máximo. Quite algunas.",
   "THE COMPARISON": "LA COMPARACIÓN",
@@ -12051,5 +12049,18 @@
   "FCA (shipper premises)": "FCA (instalaciones del expedidor)",
   "FCA (carrier premises)": "FCA (instalaciones del transportista)",
   "FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "FCA necesita su lugar: elija FCS (instalaciones del expedidor) o FCC (instalaciones del transportista)",
-  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "Pedido {a}: FCA necesita su lugar: elija FCS (instalaciones del expedidor) o FCC (instalaciones del transportista)"
+  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "Pedido {a}: FCA necesita su lugar: elija FCS (instalaciones del expedidor) o FCC (instalaciones del transportista)",
+  "Tariff of an authority, a port or a terminal": "Tarifa de una autoridad, un puerto o una terminal",
+  "Foreign or local": "Extranjera o local",
+  "Another country is foreign, the same country is local. An organization in a free or economic zone can be set to foreign.": "Otro país es extranjero, el mismo país es local. Una organización en una zona franca o económica puede marcarse como extranjera.",
+  "Foreign organization": "Organización extranjera",
+  "Local organization": "Organización local",
+  "One vendor per shipping request. FIN is for foreign vendors, LIN for local vendors.": "Un proveedor por solicitud de envío. FIN es para proveedores extranjeros, LIN para proveedores locales.",
+  "One customer per shipping request. FOU is for foreign customers, LOU for local customers.": "Un cliente por solicitud de envío. FOU es para clientes extranjeros, LOU para clientes locales.",
+  "Only the Logistics team says whether an organization is foreign or local": "Solo el equipo de logística indica si una organización es extranjera o local",
+  "Choose foreign or local": "Elija extranjera o local",
+  "Change to local": "Cambiar a local",
+  "Change to foreign": "Cambiar a extranjera",
+  "This organization is foreign: its shipping requests are FIN or FOU": "Esta organización es extranjera: sus solicitudes de envío son FIN o FOU",
+  "This organization is local: its shipping requests are LIN or LOU": "Esta organización es local: sus solicitudes de envío son LIN o LOU"
 }

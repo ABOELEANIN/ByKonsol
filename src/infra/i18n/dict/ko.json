@@ -11968,8 +11968,6 @@
   "A shipping request has one customer only: the goods of {a} were taken along.": "선적 요청의 고객은 하나뿐입니다. {a}의 물품을 가져왔습니다.",
   "Only Purchasing and the Logistics Manager can create inbound shipping requests": "구매팀과 물류 관리자만 입고 선적 요청을 만들 수 있습니다",
   "Only Sales and the Logistics Manager can create outbound shipping requests": "영업팀과 물류 관리자만 출고 선적 요청을 만들 수 있습니다",
-  "One vendor per shipping request. Purchasing creates the FIN and LIN shipping requests.": "선적 요청마다 공급업체는 하나입니다. FIN과 LIN 선적 요청은 구매팀이 만듭니다.",
-  "One customer per shipping request. Sales creates the FOU and LOU shipping requests.": "선적 요청마다 고객은 하나입니다. FOU와 LOU 선적 요청은 영업팀이 만듭니다.",
   "Purchasing creates the FIN and LIN shipping requests, Sales creates the FOU and LOU shipping requests. Ask one of them or your Logistics Manager.": "FIN과 LIN 선적 요청은 구매팀이, FOU와 LOU 선적 요청은 영업팀이 만듭니다. 해당 팀이나 물류 관리자에게 요청하세요.",
   "A shipping request is created with 500 lines at most. Take some off.": "선적 요청은 최대 500개 품목으로 만들 수 있습니다. 일부를 빼세요.",
   "THE COMPARISON": "비교",
@@ -12051,5 +12049,18 @@
   "FCA (shipper premises)": "FCA(송하인 구내)",
   "FCA (carrier premises)": "FCA(운송인 구내)",
   "FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "FCA는 장소가 필요합니다. FCS(송하인 구내) 또는 FCC(운송인 구내)를 선택하세요",
-  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "주문 {a}: FCA는 장소가 필요합니다. FCS(송하인 구내) 또는 FCC(운송인 구내)를 선택하세요"
+  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "주문 {a}: FCA는 장소가 필요합니다. FCS(송하인 구내) 또는 FCC(운송인 구내)를 선택하세요",
+  "Tariff of an authority, a port or a terminal": "당국, 항만 또는 터미널의 요율표",
+  "Foreign or local": "해외 또는 국내",
+  "Another country is foreign, the same country is local. An organization in a free or economic zone can be set to foreign.": "다른 국가는 해외, 같은 국가는 국내입니다. 자유 구역 또는 경제 구역의 조직은 해외로 설정할 수 있습니다.",
+  "Foreign organization": "해외 조직",
+  "Local organization": "국내 조직",
+  "One vendor per shipping request. FIN is for foreign vendors, LIN for local vendors.": "선적 요청마다 공급업체는 하나입니다. FIN은 해외 공급업체, LIN은 국내 공급업체용입니다.",
+  "One customer per shipping request. FOU is for foreign customers, LOU for local customers.": "선적 요청마다 고객은 하나입니다. FOU는 해외 고객, LOU는 국내 고객용입니다.",
+  "Only the Logistics team says whether an organization is foreign or local": "조직이 해외인지 국내인지는 물류팀만 정합니다",
+  "Choose foreign or local": "해외 또는 국내를 선택하세요",
+  "Change to local": "국내로 변경",
+  "Change to foreign": "해외로 변경",
+  "This organization is foreign: its shipping requests are FIN or FOU": "이 조직은 해외 조직입니다: 선적 요청은 FIN 또는 FOU입니다",
+  "This organization is local: its shipping requests are LIN or LOU": "이 조직은 국내 조직입니다: 선적 요청은 LIN 또는 LOU입니다"
 }

@@ -61,6 +61,7 @@ function Row({ c, m, tenantId }: { c: Contract; m: Contracts; tenantId: string }
         <Value>{c.party_name}</Value>
         <div style={{ display: 'flex', gap: 6, marginTop: 4, flexWrap: 'wrap' }}>
           <Badge>{labelIn(PARTY, c.party_kind)}</Badge>
+          {c.tenant_id && c.is_tariff && <Badge color={C.purple}>Tariff</Badge>}
           {!c.tenant_id && <Badge color={C.purple}>Published tariff</Badge>}
           {isOver(c, todayIso()) && <Badge color={C.red}>Expired</Badge>}
         </div>

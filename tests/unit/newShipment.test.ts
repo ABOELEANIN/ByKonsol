@@ -93,17 +93,17 @@ const sent = () => (server.last('rpc.fn_shipment_from_orders', 'call') as { p: R
 
 it("takes the organization's own process, and opens the shipment", async () => {
   await page.press('LOU')
+  await page.type('v1', PARTY)
   await soon()
   // the Logistics team chooses the mode of transport and the ports afterwards, in THE PLAN
   expect(page.text()).toContain('Next comes THE PLAN')
   await page.press('ADD')
   await page.type('25', 'input[aria-label=QUANTITY]')
   await page.type('Two pallets', 'input[placeholder^="Brief"]')
-  await page.type('2', 'input[type=number][max="9"]')
   await send()
   expect(sent()).toEqual({
     ...{ template_id: 'own', reference: '', description: 'Two pallets', counterparty_id: 'v1' },
-    ...{ incoterm: 'CIF', bl_type: null, bl_originals: 2 },
+    ...{ incoterm: 'CIF' },
     lines: [{ line_id: L1, qty: 25 }],
   })
   expect(router.push).toHaveBeenCalledWith('/shipments/new')
@@ -135,16 +135,13 @@ it('starts from no goods: nothing is created, and the page says what is missing'
   expect(count()).toBe(0)
 })
 
-it('takes several lines, takes one off again, keeps them abroad or at home, and forgets them the other way', async () => {
+it('takes several lines, takes one off again, and forgets them for another kind of shipment', async () => {
   await page.press('ADD')
   await page.press('ADD')
   expect(page.text()).toContain('PO-1 / 1 · YARN')
   expect(page.button('ADD')).toBeFalsy()
   await page.press('REMOVE')
   expect(page.at.querySelectorAll('input[aria-label=QUANTITY]')).toHaveLength(1)
-  await page.press('LOU')
-  await soon()
-  expect(page.button('REMOVE')).toBeTruthy()
   expect((server.last('rpc.fn_order_queue', 'call') as { p: { kind: string } }).p.kind).toBe('SO')
   await page.press('FIN')
   expect(page.button('REMOVE')).toBeFalsy()
@@ -204,7 +201,6 @@ it('takes a whole order at once, also the lines that the list does not show', as
   await page.press('ADD')
   await page.type('25', 'input[aria-label=QUANTITY]')
   expect(page.text()).toContain('PARTIAL')
-  await page.press('LOU')
   const whole = page.at.querySelector<HTMLButtonElement>('button[title="ADD WHOLE ORDER PO-2"]')
   expect(whole).toBeTruthy()
   await page.press('REMOVE')
@@ -221,6 +217,34 @@ it('takes a whole order at once, also the lines that the list does not show', as
   await act(async () => page.at.querySelector<HTMLButtonElement>('button[title="ADD WHOLE ORDER PO-2"]')?.click())
   await soon()
   expect(page.text()).toContain('Not allowed')
+})
+
+it('lists the foreign vendors or customers for abroad and the local ones for at home, never both', async () => {
+  await page.leave()
+  const both = [
+    { ...parties[0], foreign: true },
+    { ...parties[1], foreign: false },
+  ]
+  const of = { PO: { may: true, parties: both }, SO: { may: true, parties: both } }
+  page = await partOf(NewShipmentForm, { choices: of })
+  const names = () => page.at.querySelector(PARTY)?.textContent
+  expect(names()).toContain('Delta')
+  expect(names()).not.toContain('Nile Dyes')
+  await page.type('v1', PARTY)
+  await page.press('LOU')
+  expect(names()).toContain('Nile Dyes')
+  expect(names()).not.toContain('Delta')
+  expect(page.at.querySelector<HTMLSelectElement>(PARTY)?.value).toBe('')
+  // ticked goods of a local vendor open the kind of shipment at home
+  await page.leave()
+  server.answers['rpc.fn_order_queue'] = {
+    ...{ kind: 'PO', manager: true, total: 1, counts: {} },
+    lines: [{ ...LINES[1], party: 'v2', party_name: 'Nile Dyes' }],
+  }
+  page = await partOf(NewShipmentForm, { choices: of, start: { kind: 'PO', lines: [L2] } })
+  await soon()
+  expect(page.at.querySelector<HTMLSelectElement>(PARTY)?.value).toBe('v2')
+  expect(names()).not.toContain('Delta')
 })
 
 it('forgets the goods with another vendor, and takes only one along', async () => {
@@ -279,7 +303,7 @@ describe('a vendor or customer asks for goods of orders issued to it', () => {
     await vi.waitFor(() => expect(page.at.querySelector<HTMLSelectElement>('select[disabled]')?.value).toBe('CIF'))
     await send()
     expect(asked()).toEqual({
-      ...{ issuer: 'n1', module: 'FIN', description: null, bl_type: null, bl_originals: null },
+      ...{ issuer: 'n1', module: 'FIN', description: null },
       lines: [{ line_id: L1, qty: 40 }],
     })
     expect(server.calls.filter(c => c.on === 'rpc.fn_shipment_from_orders')).toHaveLength(0)

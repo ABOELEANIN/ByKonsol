@@ -11968,8 +11968,6 @@
   "A shipping request has one customer only: the goods of {a} were taken along.": "لطلب الشحن عميل واحد فقط: أُخذت بضاعة {a}.",
   "Only Purchasing and the Logistics Manager can create inbound shipping requests": "يمكن للمشتريات ومدير اللوجستيات فقط إنشاء طلبات الشحن الواردة",
   "Only Sales and the Logistics Manager can create outbound shipping requests": "يمكن للمبيعات ومدير اللوجستيات فقط إنشاء طلبات الشحن الصادرة",
-  "One vendor per shipping request. Purchasing creates the FIN and LIN shipping requests.": "مورد واحد لكل طلب شحن. قسم المشتريات ينشئ طلبات شحن FIN وLIN.",
-  "One customer per shipping request. Sales creates the FOU and LOU shipping requests.": "عميل واحد لكل طلب شحن. قسم المبيعات ينشئ طلبات شحن FOU وLOU.",
   "Purchasing creates the FIN and LIN shipping requests, Sales creates the FOU and LOU shipping requests. Ask one of them or your Logistics Manager.": "قسم المشتريات ينشئ طلبات شحن FIN وLIN، وقسم المبيعات ينشئ طلبات شحن FOU وLOU. اطلب ذلك من أحدهما أو من مدير اللوجستيات.",
   "A shipping request is created with 500 lines at most. Take some off.": "يُنشأ طلب الشحن بحد أقصى 500 بند. أزل بعضها.",
   "THE COMPARISON": "المقارنة",
@@ -12051,5 +12049,18 @@
   "FCA (shipper premises)": "FCA (منشأة الشاحن)",
   "FCA (carrier premises)": "FCA (منشأة الناقل)",
   "FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "يحتاج FCA إلى تحديد المكان: اختر FCS (منشأة الشاحن) أو FCC (منشأة الناقل)",
-  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "الطلب {a}: يحتاج FCA إلى تحديد المكان: اختر FCS (منشأة الشاحن) أو FCC (منشأة الناقل)"
+  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "الطلب {a}: يحتاج FCA إلى تحديد المكان: اختر FCS (منشأة الشاحن) أو FCC (منشأة الناقل)",
+  "Tariff of an authority, a port or a terminal": "تعريفة جهة حكومية أو ميناء أو محطة",
+  "Foreign or local": "أجنبية أو محلية",
+  "Another country is foreign, the same country is local. An organization in a free or economic zone can be set to foreign.": "البلد الآخر أجنبي والبلد نفسه محلي. يمكن جعل مؤسسة في منطقة حرة أو اقتصادية أجنبية.",
+  "Foreign organization": "مؤسسة أجنبية",
+  "Local organization": "مؤسسة محلية",
+  "One vendor per shipping request. FIN is for foreign vendors, LIN for local vendors.": "مورّد واحد لكل طلب شحن. FIN للموردين الأجانب وLIN للموردين المحليين.",
+  "One customer per shipping request. FOU is for foreign customers, LOU for local customers.": "عميل واحد لكل طلب شحن. FOU للعملاء الأجانب وLOU للعملاء المحليين.",
+  "Only the Logistics team says whether an organization is foreign or local": "فريق اللوجستيات فقط يحدد هل المؤسسة أجنبية أم محلية",
+  "Choose foreign or local": "اختر أجنبية أو محلية",
+  "Change to local": "تغيير إلى محلية",
+  "Change to foreign": "تغيير إلى أجنبية",
+  "This organization is foreign: its shipping requests are FIN or FOU": "هذه المؤسسة أجنبية: طلبات شحنها FIN أو FOU",
+  "This organization is local: its shipping requests are LIN or LOU": "هذه المؤسسة محلية: طلبات شحنها LIN أو LOU"
 }

@@ -30,6 +30,8 @@ export type Contract = {
   valid_from: string
   valid_to: string | null
   currency: string
+  /** A tariff of an authority, a port or a terminal, not a price that was agreed */
+  is_tariff?: boolean
   doc_path: string | null
   doc_name: string | null
   note: string | null
@@ -47,6 +49,7 @@ export type LevelForm = { measure: Measure; days: string; share: string }
 export type ContractForm = {
   id: string | null
   published: boolean
+  is_tariff: boolean
   party_kind: string
   party_name: string
   contract_no: string
@@ -103,6 +106,7 @@ export const newLine = (svc = 'DDEM'): LineForm => ({
 export const newContract = (): ContractForm => ({
   id: null,
   published: false,
+  is_tariff: false,
   party_kind: 'LINE',
   party_name: '',
   contract_no: '',
@@ -117,6 +121,7 @@ export const newContract = (): ContractForm => ({
 export const toForm = (c: Contract): ContractForm => ({
   id: c.id,
   published: !c.tenant_id,
+  is_tariff: !!c.is_tariff,
   party_kind: c.party_kind,
   party_name: c.party_name,
   contract_no: c.contract_no || '',

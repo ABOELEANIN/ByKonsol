@@ -16,6 +16,8 @@ type Rate = {
   prices: Price[] | null
 }
 export type RatedService = Named & {
+  /** The node of the journey it belongs to, as in THE SERVICE */
+  move: string
   /** Empty while nobody has decided */
   way: 'CONTRACT' | 'TARIFF' | 'SPOT' | null
   contract: string | null
@@ -128,6 +130,11 @@ const BASIS: Record<string, string> = {
   VALUE_PCT: 'Percent of the value',
   CONTAINER_DAY: 'Container and day in the port',
 }
+/** A price in words: an amount with its currency, or a percentage of the value of the goods */
+export const priceOf = (p: Price) =>
+  p.basis === 'VALUE_PCT' ? `${p.price} %` : `${p.price.toLocaleString('en-US')} ${p.currency}`
+/** The one price of a rate, for the list to choose from */
+export const onlyPrice = (r: Rate) => (r.prices?.length === 1 ? priceOf(r.prices[0]) : '')
 export const basisName = (basis: string) => BASIS[basis] ?? basis
 const ROLE: Record<string, string> = {
   LSP: 'Logistics Service Provider',

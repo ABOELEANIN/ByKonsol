@@ -56,7 +56,8 @@ begin
     insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status) values (qa.org(r.org), r.code, r.code, r.kind, 'KG', 'DRAFT');
   end loop;
   insert into goods_services.site (organization_uid, site_code, name_ar) select qa.org(o), s, s from unnest('{A,B}'::text[]) o, unnest('{WH1,FACTORY}'::text[]) s;
-  insert into core.organization_partners (organization_uid, partner_uid) select qa.org('A'), qa.org(x) from unnest('{SUPPLIER,CUSTOMER}'::text[]) x on conflict do nothing;
+  -- both count as foreign, as in a free zone (docs/adr/0052): the world ships FIN and FOU
+  insert into core.organization_partners (organization_uid, partner_uid, is_foreign) select qa.org('A'), qa.org(x), true from unnest('{SUPPLIER,CUSTOMER}'::text[]) x on conflict do nothing;
 end $$;
 
 -- ---------- orders, shipments and declarations, as the app sends them
