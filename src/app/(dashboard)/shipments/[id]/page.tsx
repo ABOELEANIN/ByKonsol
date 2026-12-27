@@ -24,6 +24,9 @@ import {
   type ShipmentPlan,
   type ShipmentOrders,
   type ShipmentServices,
+  type ShipmentTender,
+  TenderCard,
+  tenderKey,
   ShipmentHeader,
   ToolLinks,
   type Journey,
@@ -42,6 +45,7 @@ import {
   shipmentPlan,
   shipmentPortDays,
   shipmentServices,
+  shipmentTender,
   shipmentSteps,
   shipmentView,
   systemTools,
@@ -105,6 +109,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
     { data: courier },
     { data: planned },
     { data: needs },
+    { data: rates },
   ] = await Promise.all([
     systemTools(supabase),
     shipmentDetail(supabase, id),
@@ -119,12 +124,14 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
     shipmentCourier(supabase, id),
     shipmentPlan(supabase, id),
     shipmentServices(supabase, id),
+    shipmentTender(supabase, id),
   ])
   const [detail, steps] = [found(details), needed(stepList)]
   const tools = rowsOf<SystemTool>(toolRows)
   const { reference, module_code } = shipment
   const plan = recordOf<ShipmentPlan>(planned)
   const services = recordOf<ShipmentServices>(needs)
+  const tender = recordOf<ShipmentTender>(rates)
 
   return (
     <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
@@ -136,6 +143,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
       )}
       <PlanCard shipmentId={id} plan={plan} />
       {services && <ServiceCard key={`${services.mot} ${services.planned}`} shipmentId={id} services={services} />}
+      {tender?.ready && <TenderCard key={tenderKey(tender)} shipmentId={id} tender={tender} />}
       <ShipmentFacts shipment={shipment} detail={detail} />
       <OrdersCard shipmentId={id} module={module_code ?? ''} home={recordOf<ShipmentOrders>(orders)} />
       <GoodsCard shipmentId={id} goods={recordOf<Goods>(goods)} />

@@ -9120,7 +9120,15 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
       (t.id('NILE'), 'TEA2', 'TEAP', 'Tea packing');
     insert into md.icr (tenant_id, row_key, icr_code, flw_code, svc_code, mot_code, node, fob, rule_source)
       select t.id('NILE'), c, c, 'FIN', c, 'FCL', n, o, 'Incoterms 2020'
-      from (values ('TEAT', 'PDL', true), ('TEAP', 'POR', false)) v (c, n, o)`)
+      from (values ('TEAT', 'PDL', true), ('TEAP', 'POR', false)) v (c, n, o);
+    insert into core.org_role_type (code, label_en, role_group) values ('LSP', 'Logistics service provider', 'SERVICE')
+      on conflict do nothing;
+    update core.org_role_type set partner_role = true where code = 'LSP';
+    select t.keep('TEALINES', core.org_create('Tea Lines', '300000301', 'EG'));
+    insert into public.partner_relationships (tenant_id, partner_org_id, approval_status, is_active)
+      values (t.id('NILE'), t.id('TEALINES'), 'approved', true);
+    insert into public.relationship_roles (relationship_id, tenant_id, role_type, is_active)
+      select id, tenant_id, 'LSP', true from public.partner_relationships where partner_org_id = t.id('TEALINES')`)
   await signIn(page, 'manager')
   await page.goto('/shipments/new')
   const main = page.getByRole('main')
@@ -9216,6 +9224,24 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   await save.click()
   await expect(main.getByText('Tea packing')).toHaveCount(0)
   expect(screenSql(`select item_code from ops.shipment_service where item_code like 'SRV-TEA%'`)).toBe('SRV-TEAT')
+
+  // THE TENDER (docs/adr/0039): no contract covers the truck, so it needs a spot quote, asked in a tender with a number
+  await main.getByText('THE TENDER', { exact: true }).click()
+  await main.getByRole('button', { name: 'CHOOSE THE RATES' }).click()
+  await expect(main.getByRole('combobox')).toHaveValue('SPOT')
+  await save.click()
+  await expect(main.getByText('Tender the services that need a spot quote.')).toBeVisible()
+  await main.getByText('TENDER NUMBERS', { exact: true }).click()
+  await main.getByRole('button', { name: 'CREATE A TENDER' }).click()
+  await expect(main.getByRole('checkbox', { name: 'Tea truck' })).toBeChecked()
+  await main.getByRole('checkbox', { name: /Tea Lines/ }).check()
+  await save.click()
+  const made = main.getByRole('group', { name: /^[A-Z0-9]{3}-TND-\d{4}$/ })
+  await expect(made).toContainText('Tea Lines')
+  await expect(main.getByText('All spot quotes are in a tender.')).toBeVisible()
+  await made.getByRole('button', { name: 'CANCEL THE TENDER' }).click()
+  await made.getByRole('button', { name: 'YES' }).click()
+  await expect(made).toContainText('CANCELLED')
 
   await main.getByText('ORDERS OF THE SHIPMENT').click()
   await expect(main.getByText('Approved in the ERP: 2026-12-11 · ERP-9')).toBeVisible()

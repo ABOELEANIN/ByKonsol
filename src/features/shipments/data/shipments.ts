@@ -37,6 +37,15 @@ export const savePlan = (db: Db, args: RpcArgs<'fn_shipment_plan_save'>) => db.r
 export const saveServices = (db: Db, args: RpcArgs<'fn_shipment_services_save'>) =>
   db.rpc('fn_shipment_services_save', args)
 
+/** public.fn_shipment_rates_save: the contract, tariff or spot quote of each service of one shipment. */
+export const saveRates = (db: Db, args: RpcArgs<'fn_shipment_rates_save'>) => db.rpc('fn_shipment_rates_save', args)
+
+/** public.fn_tender_create: a tender with its number, for up to five service providers. */
+export const createTender = (db: Db, args: RpcArgs<'fn_tender_create'>) => db.rpc('fn_tender_create', args)
+
+/** public.fn_tender_cancel */
+export const cancelTender = (db: Db, args: RpcArgs<'fn_tender_cancel'>) => db.rpc('fn_tender_cancel', args)
+
 /** public.fn_shipment_filing_places: where the declaration of a shipment can be filed. */
 export const filingPlaces = (db: Db, args: RpcArgs<'fn_shipment_filing_places'>) =>
   db.rpc('fn_shipment_filing_places', args)

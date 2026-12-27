@@ -51,6 +51,9 @@ export const shipmentPlan = (db: Db, id: string) => db.rpc('fn_shipment_plan', {
 /** public.fn_shipment_services: the services that fit one shipment and those chosen for it; nothing for another kind of process. */
 export const shipmentServices = (db: Db, id: string) => db.rpc('fn_shipment_services', { p_shipment: id })
 
+/** public.fn_shipment_tender: contract, tariff or spot quote for each service, the tenders, and who can be asked. */
+export const shipmentTender = (db: Db, id: string) => db.rpc('fn_shipment_tender', { p_shipment: id })
+
 /** public.fn_shipment_courier: courier and tracking number of one shipment. */
 export const shipmentCourier = (db: Db, id: string) => db.rpc('fn_shipment_courier', { p_shipment: id })
 

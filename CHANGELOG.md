@@ -14,6 +14,9 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
   for each Incoterm and mode of transport, are set in its own window (USUAL ROUTES) or while planning, and fill the next plan. NEW SHIPMENT no longer asks for the mode of transport and the ports.
 - THE SERVICE, the second part of THE PLAN: the Logistics team chooses the services of each move from Goods & Services. The Incoterm cost rules in Master Data
   now have one row for each mode of transport; what the organization arranges by the Incoterm is ticked at first.
+- THE TENDER, the third part of THE PLAN: for each service the Logistics team uses the contract or tariff that covers it, or asks for a spot quote, for this
+  shipment only. Spot quotes go into a tender with its own number, to at most five service providers that work with the mode of transport of the shipment
+  (MODES OF TRANSPORT in the window of a logistics provider, carrier or customs broker). With every service contracted the shipment goes to step 3.
 - Domestic Express (DEX) is a mode of transport of LIN and LOU shipments, in THE PLAN, the usual routes and on My MAP.
 - LANDED COST: the consignments show and are filtered by mode of transport (All, Sea, Air, Road, Rail, Express) and port of discharge.
 - Export support adds an incentive for goods exported under an own registered trademark: 2 % of the value for exports released up to 31 October 2026,

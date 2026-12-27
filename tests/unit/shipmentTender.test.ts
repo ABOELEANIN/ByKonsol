@@ -1,0 +1,162 @@
+// @vitest-environment jsdom
+// THE TENDER (docs/adr/0039): the contract, tariff or spot quote of each service, and tenders for up to five service providers.
+import { act } from 'react'
+import { beforeEach, expect, it, vi } from 'vitest'
+import PartnerModes from '@/features/partners/components/routes/PartnerModes'
+import type { PartnerModel } from '@/features/partners/components/usePartner'
+import TenderCard from '@/features/shipments/components/detail/TenderCard'
+import {
+  rateForm,
+  ratesOf,
+  standing,
+  tenderKey,
+  type RatedService,
+  type ShipmentTender,
+} from '@/features/shipments/lib/tender'
+import { fakeDb } from './support/fakeDb'
+import { partOf } from './support/part'
+
+const backend = vi.hoisted(() => ({ is: null as unknown }))
+vi.mock('@/infra/supabase/client', () => ({ createClient: () => backend.is }))
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: () => {} }), usePathname: () => '/shipments/s1' }))
+
+const rate = (contract: string, own = true): RatedService['rates'][number] => ({
+  ...{ way: own ? 'CONTRACT' : 'TARIFF', contract, own, party: 'Party ' + contract, no: 'N-' + contract, until: null },
+  prices: own ? [{ price: 1500, currency: 'EGP', basis: 'CONTAINER', feet: 40 }] : null,
+})
+const service = (item: string, more: Partial<RatedService> = {}): RatedService => ({
+  ...{ item, name: 'Name ' + item, names: null, way: null, contract: null, used: null, tender: null, rates: [] },
+  ...more,
+})
+const used = (contract: string) => ({
+  ...{ way: 'CONTRACT' as const, contract, used: { party: 'Party ' + contract, no: null, until: null } },
+})
+const record = (more: Partial<ShipmentTender> = {}): ShipmentTender => ({
+  ...{ may: true, ready: true, mot: 'FCL', services: [service('A')], tenders: [], providers: [] },
+  ...more,
+})
+const tender = (no: string, open: boolean) => ({
+  ...{ id: 'id ' + no, no, open, at: '2026-12-27T10:00:00Z', by: 'Mona' },
+  ...{ services: [{ item: 'A', name: 'Name A', names: null }], providers: ['Sea One', 'Sea Two'] },
+})
+let server: ReturnType<typeof fakeDb>
+beforeEach(() => {
+  server = fakeDb({})
+  backend.is = server.db
+})
+
+it('starts from the own contract, the only tariff or a spot quote, and lets a person choose among several tariffs', () => {
+  const t = record({
+    services: [
+      service('A', { rates: [rate('t', false), rate('c')] }),
+      service('B', { rates: [rate('t', false)] }),
+      service('C', { rates: [rate('t', false), rate('u', false)] }),
+      service('D'),
+      service('E', { way: 'SPOT', rates: [rate('c')] }),
+      service('F', used('old')),
+    ],
+  })
+  expect(rateForm(t)).toEqual({ A: 'c', B: 't', C: '', D: 'SPOT', E: 'SPOT', F: 'old' })
+  // a contract that has run out since stays on offer where it is used
+  expect(ratesOf(t.services[5]).map(r => r.contract)).toEqual(['old'])
+  expect(tenderKey(t)).toBe('FCL A B C D E F')
+})
+
+it('says where the shipment stands', () => {
+  const spot = service('A', { way: 'SPOT' })
+  expect(standing(record({ services: [] }))).toMatch(/needs no service/)
+  expect(standing(record())).toMatch(/^Choose a contract/)
+  expect(standing(record({ services: [service('A', used('c'))] }))).toMatch(/goes to STEP 3/)
+  expect(standing(record({ services: [spot] }))).toMatch(/^Tender the services/)
+  expect(standing(record({ services: [{ ...spot, tender: 'NIL-TND-0001' }] }))).toMatch(/are in a tender/)
+})
+
+const card = async (first: ShipmentTender) => {
+  const page = await partOf(TenderCard, { shipmentId: 's1', tender: first })
+  for (const box of page.at.querySelectorAll<HTMLElement>('[title="Expand"]')) await act(async () => box.click())
+  return page
+}
+const button = (at: Element, name: string) => {
+  const found = [...at.querySelectorAll('button')].find(b => b.textContent === name)
+  if (!found) throw new Error(`No button "${name}" in ${at.textContent}`)
+  return found
+}
+const press = (at: Element, name: string) => act(async () => button(at, name).click())
+
+it('sends the rates, then makes and cancels a tender', async () => {
+  const providers = ['1', '2', '3', '4', '5', '6'].map(id => ({
+    id,
+    name: 'Sea ' + id,
+    roles: ['LSP'],
+    set: id !== '6',
+  }))
+  const spot = record({
+    services: [service('A', { way: 'SPOT' }), service('B', { ...used('c'), rates: [rate('c')] })],
+    providers,
+  })
+  const page = await card(record({ services: [service('A'), service('B', { rates: [rate('c')] })], providers }))
+  expect(page.at.textContent).not.toContain('TENDER NUMBERS')
+  server.answers['rpc.fn_shipment_rates_save'] = spot
+  await press(page.at, 'CHOOSE THE RATES')
+  await press(page.at, 'SAVE')
+  expect(server.last('rpc.fn_shipment_rates_save', 'call')).toEqual({ p_shipment: 's1', p: { A: 'SPOT', B: 'c' } })
+  expect(page.at.textContent).toContain('1500 EGP')
+
+  // the second card knows it at once
+  await act(async () => page.at.querySelector<HTMLElement>('[title="Expand"]')!.click())
+  await press(page.at, 'CREATE A TENDER')
+  const ticks = () => [...page.at.querySelectorAll<HTMLInputElement>('[aria-label="SERVICE PROVIDERS"] input')]
+  expect(page.at.textContent).toContain('Its modes of transport are not set yet')
+  for (const n of [1, 0, 2, 3, 4]) await act(async () => ticks()[n].click())
+  expect(ticks()[5].disabled).toBe(true)
+  const made = { ...spot, services: [{ ...spot.services[0], tender: 'NIL-TND-0001' }, spot.services[1]] }
+  server.answers['rpc.fn_tender_create'] = { ...made, tenders: [tender('NIL-TND-0001', true)] }
+  await press(page.at, 'SAVE')
+  expect(server.last('rpc.fn_tender_create', 'call')).toEqual({
+    ...{ p_shipment: 's1', p_items: ['A'], p_providers: ['2', '1', '3', '4', '5'] },
+  })
+  expect(page.at.textContent).toContain('Sea One, Sea Two')
+
+  server.answers['rpc.fn_tender_cancel'] = { ...spot, tenders: [tender('NIL-TND-0001', false)] }
+  await press(page.at, 'CANCEL THE TENDER')
+  await press(page.at, 'NO')
+  await press(page.at, 'CANCEL THE TENDER')
+  await press(page.at, 'YES')
+  expect(server.last('rpc.fn_tender_cancel', 'call')).toEqual({ p_shipment: 's1', p_tender: 'id NIL-TND-0001' })
+  expect(page.at.textContent).toContain('CANCELLED')
+  expect(button(page.at, 'CREATE A TENDER')).toBeTruthy()
+})
+
+it('shows a reader what was decided and nothing to press', async () => {
+  const page = await card(
+    record({
+      may: false,
+      services: [service('A', { way: 'SPOT', tender: 'X' }), service('B', { rates: [rate('t', false)] })],
+      tenders: [tender('X', true)],
+    }),
+  )
+  expect(page.at.textContent).toContain('Not decided yet')
+  expect([...page.at.querySelectorAll('button')].filter(b => b.textContent)).toEqual([])
+})
+
+const modes = async (answer: unknown) => {
+  server.answers['rpc.fn_provider_modes'] = answer
+  const run = async (fn: () => PromiseLike<{ error: unknown }>) => !(await fn()).error
+  const m = { d: { relationship: { id: 'rel1' } }, run, busy: false, supabase: server.db } as unknown as PartnerModel
+  return partOf(PartnerModes, { m })
+}
+it('sets the modes of transport of a service provider', async () => {
+  const page = await modes({ may: true, provider: true, modes: ['FCL', 'DEX'] })
+  expect(page.at.textContent).toContain('Full container load (FCL), Domestic Express (DEX)')
+  await press(page.at, 'Edit')
+  const box = (name: string) =>
+    [...page.at.querySelectorAll('label')].find(l => l.textContent?.includes(name))!.querySelector('input')!
+  await act(async () => box('(FCL)').click())
+  await act(async () => box('(LCL)').click())
+  await press(page.at, 'Save')
+  expect(server.last('rpc.fn_provider_modes_save', 'call')).toEqual({ p_rel: 'rel1', p_modes: ['DEX', 'LCL'] })
+})
+
+it('has no modes of transport for a vendor', async () => {
+  expect((await modes({ may: true, provider: false, modes: [] })).at.textContent).toBe('')
+})

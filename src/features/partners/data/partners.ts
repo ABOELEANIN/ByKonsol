@@ -55,6 +55,13 @@ export const savePartyRoute = (db: Db, args: RpcArgs<'fn_party_route_save'>) => 
 export const deletePartyRoute = (db: Db, args: RpcArgs<'fn_party_route_delete'>) =>
   db.rpc('fn_party_route_delete', args)
 
+/** public.fn_provider_modes: the modes of transport a service provider works with */
+export const providerModes = (db: Db, args: RpcArgs<'fn_provider_modes'>) => db.rpc('fn_provider_modes', args)
+
+/** public.fn_provider_modes_save */
+export const saveProviderModes = (db: Db, args: RpcArgs<'fn_provider_modes_save'>) =>
+  db.rpc('fn_provider_modes_save', args)
+
 /** public.fn_party_filing_places: where the declarations of this vendor or customer can be filed */
 export const partyFilingPlaces = (db: Db, args: RpcArgs<'fn_party_filing_places'>) =>
   db.rpc('fn_party_filing_places', args)
