@@ -12051,5 +12051,6 @@
   "FCA (shipper premises)": "FCA（发货人场所）",
   "FCA (carrier premises)": "FCA（承运人场所）",
   "FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "FCA 需要指明地点：请选择 FCS（发货人场所）或 FCC（承运人场所）",
-  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "订单 {a}：FCA 需要指明地点：请选择 FCS（发货人场所）或 FCC（承运人场所）"
+  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "订单 {a}：FCA 需要指明地点：请选择 FCS（发货人场所）或 FCC（承运人场所）",
+  "Tariff of an authority, a port or a terminal": "主管机关、港口或码头的费率"
 }

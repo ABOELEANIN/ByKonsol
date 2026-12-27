@@ -12051,5 +12051,6 @@
   "FCA (shipper premises)": "FCA (प्रेषक का परिसर)",
   "FCA (carrier premises)": "FCA (वाहक का परिसर)",
   "FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "FCA के लिए स्थान बताना ज़रूरी है: FCS (प्रेषक का परिसर) या FCC (वाहक का परिसर) चुनें",
-  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "ऑर्डर {a}: FCA के लिए स्थान बताना ज़रूरी है: FCS (प्रेषक का परिसर) या FCC (वाहक का परिसर) चुनें"
+  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "ऑर्डर {a}: FCA के लिए स्थान बताना ज़रूरी है: FCS (प्रेषक का परिसर) या FCC (वाहक का परिसर) चुनें",
+  "Tariff of an authority, a port or a terminal": "किसी प्राधिकरण, बंदरगाह या टर्मिनल का टैरिफ"
 }

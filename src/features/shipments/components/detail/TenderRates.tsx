@@ -1,7 +1,8 @@
 'use client'
 import { useT } from '@/infra/i18n/client'
 import { itemDisplayName } from '@/shared/lib/itemName'
-import { basisName, ratesOf, SPOT, type RatedService, type RateForm } from '../../lib/tender'
+import { byMove } from '../../lib/services'
+import { basisName, onlyPrice, priceOf, ratesOf, SPOT, type RatedService, type RateForm } from '../../lib/tender'
 import { font } from './look'
 
 export const nameOf = (s: { name: string; names: Record<string, string> | null }) =>
@@ -29,10 +30,7 @@ function Prices({ service }: { service: RatedService }) {
     <span style={{ ...dim, display: 'block' }}>
       {prices.map((p, i) => (
         <span key={i} style={{ marginInlineEnd: 12 }}>
-          <span translate="no">
-            {p.price} {p.currency}
-          </span>{' '}
-          <span>{basisName(p.basis)}</span>
+          <span translate="no">{priceOf(p)}</span> <span>{basisName(p.basis)}</span>
           {p.feet && <span style={{ marginInlineStart: 4 }}>{`${p.feet} ft`}</span>}
         </span>
       ))}
@@ -53,19 +51,32 @@ function Decision({ service: s }: { service: RatedService }) {
   )
 }
 
+/** The services under their node, in the order of the journey */
+export function Nodes({ services, row }: { services: RatedService[]; row: (s: RatedService) => React.ReactNode }) {
+  return byMove(services).map(n => (
+    <div key={n.move} role="group" aria-label={n.label} style={{ marginBottom: 20 }}>
+      <div style={{ fontFamily: font, fontSize: 13, fontWeight: 700, color: '#129AF1', padding: '6px 0' }}>
+        {n.label}
+      </div>
+      {n.services.map(row)}
+    </div>
+  ))
+}
+
 export function Rates({ services }: { services: RatedService[] }) {
-  return services.map(s => (
+  const row = (s: RatedService) => (
     <div key={s.item} role="group" aria-label={nameOf(s)} style={line}>
       <span translate="no">{nameOf(s)}</span>
       <Decision service={s} />
     </div>
-  ))
+  )
+  return <Nodes services={services} row={row} />
 }
 
 type ChoiceProps = { services: RatedService[]; form: RateForm; set: (item: string, value: string) => void }
 export function RateChoice({ services, form, set }: ChoiceProps) {
   const t = useT()
-  return services.map(s => (
+  const row = (s: RatedService) => (
     <label key={s.item} style={line}>
       <span>
         <span translate="no">{nameOf(s)}</span>
@@ -88,11 +99,12 @@ export function RateChoice({ services, form, set }: ChoiceProps) {
         {!form[s.item] && <option value="">—</option>}
         {ratesOf(s).map(r => (
           <option key={r.contract} value={r.contract} translate="no">
-            {[t(WAY[r.way]), r.party, r.no].filter(Boolean).join(' · ')}
+            {[t(WAY[r.way]), r.party, r.no, onlyPrice(r)].filter(Boolean).join(' · ')}
           </option>
         ))}
         <option value={SPOT}>{t('Spot quote')}</option>
       </select>
     </label>
-  ))
+  )
+  return <Nodes services={services} row={row} />
 }

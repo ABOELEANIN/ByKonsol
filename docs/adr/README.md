@@ -55,5 +55,6 @@ supersedes it.
 | [0047](0047-fca-has-two-places.md)                                   | FCA is chosen as FCS or FCC                                                              | Accepted |
 | [0048](0048-facilities-of-the-other-side.md)                         | Goods leave a facility of the vendor and arrive at one of the customer                   | Accepted |
 | [0049](0049-who-approves.md)                                         | Approvals go to the Logistics Director where there is one, else to the Logistics Manager | Accepted |
+| [0050](0050-the-tender-by-node.md)                                   | THE TENDER lists its services by node, and a rate can be a tariff                        | Accepted |
 
 Template: copy [`template.md`](template.md).

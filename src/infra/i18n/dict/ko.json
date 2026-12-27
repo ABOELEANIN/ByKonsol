@@ -12051,5 +12051,6 @@
   "FCA (shipper premises)": "FCA(송하인 구내)",
   "FCA (carrier premises)": "FCA(운송인 구내)",
   "FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "FCA는 장소가 필요합니다. FCS(송하인 구내) 또는 FCC(운송인 구내)를 선택하세요",
-  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "주문 {a}: FCA는 장소가 필요합니다. FCS(송하인 구내) 또는 FCC(운송인 구내)를 선택하세요"
+  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "주문 {a}: FCA는 장소가 필요합니다. FCS(송하인 구내) 또는 FCC(운송인 구내)를 선택하세요",
+  "Tariff of an authority, a port or a terminal": "당국, 항만 또는 터미널의 요율표"
 }

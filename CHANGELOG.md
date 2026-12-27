@@ -26,6 +26,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - THE TENDER, the third part of THE PLAN: for each service the Logistics team uses the contract or tariff that covers it, or asks for a spot quote, for this
   shipment only. Spot quotes go into a tender with its own number, to at most five service providers that work with the mode of transport of the shipment
   (MODES OF TRANSPORT in the window of a logistics provider, carrier or customs broker). With every service contracted the shipment goes to step 3.
+- THE TENDER lists its services by node, from the origin facility to the destination facility. A contract can be marked as a tariff of an authority, a port or a
+  terminal, and a rate shows its price where it is chosen.
 - The request for a spot quote: the Logistics team sends a tender to its service providers with 8, 24 or 48 hours to respond, up to three preferred carriers
   or the free choice of the provider among the approved carriers (2PL), and the equipment types the freight is asked for. The providers get it in their portal
   and by e-mail and send one complete quote with their own reference; RATE COMPARISON shows the offers side by side.

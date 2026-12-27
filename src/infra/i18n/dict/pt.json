@@ -12051,5 +12051,6 @@
   "FCA (shipper premises)": "FCA (instalações do expedidor)",
   "FCA (carrier premises)": "FCA (instalações do transportador)",
   "FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "FCA precisa do local: escolha FCS (instalações do expedidor) ou FCC (instalações do transportador)",
-  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "Pedido {a}: FCA precisa do local: escolha FCS (instalações do expedidor) ou FCC (instalações do transportador)"
+  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "Pedido {a}: FCA precisa do local: escolha FCS (instalações do expedidor) ou FCC (instalações do transportador)",
+  "Tariff of an authority, a port or a terminal": "Tarifa de uma autoridade, de um porto ou de um terminal"
 }

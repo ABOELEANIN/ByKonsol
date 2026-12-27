@@ -17,7 +17,7 @@ import {
   type TenderForm,
 } from '../../lib/tender'
 import { font } from './look'
-import { dim, nameOf, Said } from './TenderRates'
+import { dim, nameOf, Nodes, Said } from './TenderRates'
 import { Answers, SentAs } from './TenderAnswers'
 import { SendTender } from './TenderSend'
 import { head, Tick } from './Tick'
@@ -152,7 +152,7 @@ export function NewTender({ services, providers, form, set }: NewProps) {
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '18px 24px' }}>
       <div role="group" aria-label="SERVICES">
         <div style={head}>SERVICES</div>
-        {services.map(s => row('s:' + s.item, false, <span translate="no">{nameOf(s)}</span>))}
+        <Nodes services={services} row={s => row('s:' + s.item, false, <span translate="no">{nameOf(s)}</span>)} />
       </div>
       <div role="group" aria-label="SERVICE PROVIDERS">
         <div style={head}>
