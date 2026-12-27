@@ -1,6 +1,6 @@
 import { MODES, MOT_LABEL } from '@/shared/lib/transport'
 import { Badge, Btn, C, Empty, Select, Td } from '@/shared/ui/kit'
-import { Card, num, Table, Value } from '@/shared/ui/register'
+import { Card, nowrap, num, Table, Value } from '@/shared/ui/register'
 import { Segments } from '@/shared/ui/Segments'
 import type { Landed } from '../hooks/useLanded'
 import { money, onTheWay, portName, portsOf, type Consignment, type Home } from '../lib/landed'
@@ -33,7 +33,7 @@ function Row({ c, currency, open }: { c: Consignment; currency: string | null; o
       <Td style={{ color: C.text }}>
         <Value>{c.consignment}</Value>
       </Td>
-      <Td>
+      <Td style={nowrap}>
         <Value>{c.received_on}</Value>
       </Td>
       <Td>{c.mots.length ? c.mots.map(x => MOT_LABEL[x]).join(' · ') : '—'}</Td>
