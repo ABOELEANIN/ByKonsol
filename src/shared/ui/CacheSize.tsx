@@ -1,12 +1,12 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { useT } from '@/infra/i18n/client'
+import { mapProgress, onMapProgress } from '@/infra/cache/mapProgress'
 
-// How much this app keeps on the device (map pictures, lists, settings), read from the browser.
+// How much this app keeps on the device (map pictures, lists, settings), read from the browser, and how far the download
+// of the map pictures is. The percent is of what there is to download. It is not of the 8 GB that map-sw.js may use at most:
+// that is a limit, and shown as a target it made a finished download look stuck (27 Dec).
 // Shown in the installed app and in a browser tab alike: both use the same storage.
-const LIMIT = 8 * 1073741824 // the map storage cap in public/map-sw.js
-/** What the app may keep here: the cap, or 80% of what this browser gives when that is less (the same rule as map-sw.js) */
-const roomOf = (e: StorageEstimate) => Math.min(LIMIT, (e.quota || LIMIT) * 0.8)
 const size = (n: number) =>
   n >= 1073741824
     ? `${(n / 1073741824).toFixed(2).replace(/\.00$/, '')} GB`
@@ -14,24 +14,23 @@ const size = (n: number) =>
 
 export default function CacheSize() {
   const t = useT()
-  const [kept, setKept] = useState<{ used: number; room: number } | null>(null)
+  const [used, setUsed] = useState<number | null>(null)
+  const map = useSyncExternalStore(onMapProgress, mapProgress, () => null)
   useEffect(() => {
     if (!navigator.storage?.estimate) return
     const read = () =>
       navigator.storage
         .estimate()
-        .then(e => setKept({ used: e.usage ?? 0, room: roomOf(e) }))
+        .then(e => setUsed(e.usage ?? 0))
         .catch(() => {})
     read()
     const id = setInterval(read, 30_000) // the map download keeps growing in the background
     return () => clearInterval(id)
   }, [])
-  if (!kept) return null
-  const { used, room } = kept
-  // same look as the "PREPARING YOUR DATA" bar: grey track, green fill, percent of what the app may keep
-  const pct = Math.min(100, Math.round((used / room) * 100))
+  if (used === null) return null
+  const label = map?.busy ? t('Downloading') : t('Saved on this device')
   return (
-    <div title={t('Saved on this device')} style={{ marginTop: 4, fontFamily: "'Poppins',sans-serif" }}>
+    <div title={label} style={{ marginTop: 4, fontFamily: "'Poppins',sans-serif" }}>
       <div
         style={{
           fontSize: 10,
@@ -41,10 +40,11 @@ export default function CacheSize() {
           textOverflow: 'ellipsis',
         }}
       >
-        {t('Saved on this device')}
+        {label}
       </div>
       <div
         style={{
+          visibility: map ? 'visible' : 'hidden', // its room stays free, so the menu does not move when it comes
           height: 6,
           borderRadius: 3,
           background: '#334155',
@@ -53,13 +53,18 @@ export default function CacheSize() {
         }}
       >
         <div
-          style={{ width: Math.max(pct, 2) + '%', height: '100%', background: '#22C55E', transition: 'width .2s' }}
+          style={{
+            width: Math.max(map?.pct ?? 0, 2) + '%',
+            height: '100%',
+            background: '#22C55E',
+            transition: 'width .2s',
+          }}
         />
       </div>
       <div style={{ fontSize: 10, fontWeight: 600, color: 'var(--byk-text)', marginTop: 2 }}>
-        <bdi dir="ltr">
-          {size(used)} / {size(room)} · {pct}%
-        </bdi>
+        <bdi dir="ltr">{size(used)}</bdi>
+        {map && ' · '}
+        {map && (map.complete ? `${t('All downloaded')} ✓` : <bdi dir="ltr">{map.pct}%</bdi>)}
       </div>
     </div>
   )
