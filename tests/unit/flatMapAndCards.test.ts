@@ -1,16 +1,22 @@
 // @vitest-environment jsdom
 // The flat view of My MAP on a map that only writes down what was drawn, the card of a shared shipment, and the module badges.
-import { act } from 'react'
+import { act, createElement as h } from 'react'
 import { beforeEach, expect, it, vi } from 'vitest'
+import { System } from '@/app/(dashboard)/settings/parts'
 import { useModuleBadgeSplit } from '@/features/company/features'
 import { useFlatMap } from '@/features/my-map/components/useFlatMap'
+import { ModuleBadge } from '@/features/navigation/components/SidebarParts'
 import SharedShipmentCard, { type Shared } from '@/features/shipments/components/SharedShipmentCard'
 import { fakeDb } from './support/fakeDb'
 import { partOf } from './support/part'
 
 const backend = vi.hoisted(() => ({ is: null as unknown, push: vi.fn() }))
 vi.mock('@/infra/supabase/client', () => ({ createClient: () => backend.is }))
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: backend.push }), usePathname: () => '/x' }))
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: backend.push }),
+  usePathname: () => '/x',
+  useSearchParams: () => null,
+}))
 
 let server: ReturnType<typeof fakeDb>
 beforeEach(() => {
@@ -272,6 +278,29 @@ it('module badges: the compliance modules that are on stand under the four logis
   expect(words()).toEqual([...four, '—'])
   await part.leave()
   badges.remove()
+  quiet.mockRestore()
+  vi.useRealTimers()
+})
+
+it('every module badge has the same size, compliance badges too, in the side menu and in the settings', async () => {
+  vi.useFakeTimers()
+  const quiet = vi.spyOn(console, 'log').mockImplementation(() => {})
+  const all = ['ICA', 'IDA', 'CST', 'LCM', 'EDF', 'QIZ', 'COO', 'DRW', 'TAD', 'FZN', 'EZN', 'TMP', 'FNL']
+  server.answers['rpc.fn_modules_get'] = { modules: all.map(code => ({ code, name: code, enabled: true })) }
+  const Rows = () => {
+    useModuleBadgeSplit()
+    const four = ['FOU', 'FIN', 'LOU', 'LIN'].map(code => h(ModuleBadge, { key: code, code, color: '#129AF1' }))
+    return h('div', null, h('div', null, four), h(System))
+  }
+  const part = await partOf(Rows, {})
+  await act(async () => vi.advanceTimersByTimeAsync(500))
+  const badges = [...document.querySelectorAll<HTMLElement>('span')].filter(x => /^[A-Z]{3}$/.test(x.textContent ?? ''))
+  expect(badges).toHaveLength(2 * (4 + all.length))
+  const sizes = new Set(badges.map(x => `${x.style.width} ${x.style.height} ${x.style.padding}`))
+  const titles = [...document.querySelectorAll<HTMLElement>('[data-byk-mb="l"]')]
+  expect(titles.map(x => x.style.textTransform)).toEqual(Array(4).fill('uppercase'))
+  expect([...sizes]).toEqual(['60px 26px ', '42px  2px 0px'])
+  await part.leave()
   quiet.mockRestore()
   vi.useRealTimers()
 })

@@ -109,7 +109,11 @@ export function System() {
                 background: c,
                 color: 'var(--byk-bg)',
                 borderRadius: 3,
-                padding: '2px 7px',
+                boxSizing: 'border-box',
+                flex: 'none',
+                width: 42, // the same for every module, also for the compliance badges copied from the first one
+                padding: '2px 0',
+                textAlign: 'center',
                 fontFamily: "'Poppins',sans-serif",
                 fontWeight: 900,
                 fontSize: 11,
