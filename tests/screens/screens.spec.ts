@@ -1440,6 +1440,48 @@ test.describe('the window of one external organization', () => {
     await expect.poll(() => screenSql(`select count(*) from public.sites where name = 'Mill'`)).toBe('0')
   })
 
+  test('the usual routes of a vendor are set before there is a shipment, one for each mode of transport', async ({
+    page,
+  }) => {
+    const { drawer, field, save } = await open(page)
+    const routes = drawer.locator('section').filter({ hasText: /^Usual routes/i })
+    const add = async (mode: string) => {
+      await drawer.getByRole('button', { name: /ADD ROUTE/i }).click()
+      await field('KIND OF SHIPMENT').selectOption('FIN')
+      await field('INCOTERM').selectOption('FCA')
+      await field('MODE OF TRANSPORT').selectOption(mode)
+      await save()
+    }
+    await add('FCL')
+    await add('AFR')
+    await expect(routes.getByText(/^FCA · /)).toHaveCount(2)
+    // the same mode twice is refused, and the boxes stay
+    await drawer.getByRole('button', { name: /ADD ROUTE/i }).click()
+    await field('INCOTERM').selectOption('FCA')
+    await field('MODE OF TRANSPORT').selectOption('FCL')
+    await drawer
+      .getByRole('button', { name: /^save$/i })
+      .last()
+      .click()
+    await expect(page.getByText(/There is already a usual route/)).toBeVisible()
+    await field('KIND OF SHIPMENT').selectOption('LIN')
+    await expect(drawer.getByText('PORT OF TRANSIT (POT)')).toHaveCount(0)
+    await field('MODE OF TRANSPORT').selectOption('JMB')
+    await save()
+    await expect(routes.getByText(/^FCA · /)).toHaveCount(3)
+    for (let left = 2; left >= 0; left--) {
+      await routes
+        .getByRole('button', { name: /^delete$/i })
+        .first()
+        .click()
+      await page.getByRole('alertdialog').getByRole('button').last().click()
+      await expect(routes.getByRole('button', { name: /^delete$/i })).toHaveCount(left)
+    }
+    const left = `select count(*) from ops.party_route r join core.organizations o on o.organization_id = r.party_organization_id
+      where o.legal_name_en = 'Fresh Vendor'`
+    expect(screenSql(left)).toBe('0')
+  })
+
   test('a role of an external organization is ended', async ({ page }) => {
     const { drawer } = await open(page)
     await drawer.getByRole('button', { name: /^end role$/i }).click()
@@ -9041,13 +9083,17 @@ test('a new process: a copy, and a ready-made one that opens its map', async ({ 
   expect(new URL(page.url()).pathname).toBe('/templates')
 })
 
-test('a new shipment: the ports are searched, and what is refused is told', async ({ page }) => {
+test('a new shipment and its plan: the ports are searched, and what is refused is told', async ({ page }) => {
   await page.route('**/rpc/fn_cache_ports', r => r.fulfill({ status: 500, json: {} }))
   let refuse = true
-  const port = { code: 'EGPSD', name: 'Port Said', country: 'EG', country_name: 'Egypt', seaport: true }
+  const place = { country: 'EG', country_name: 'Egypt', seaport: true }
+  const known = [
+    { ...place, code: 'EGSOK', name: 'Sokhna' },
+    { ...place, code: 'EGALY', name: 'Alexandria' },
+  ]
   await page.route('**/rpc/fn_unlocode_search', r => {
     if (refuse) return r.fulfill({ status: 500, json: { message: 'No places now' } })
-    return r.fulfill({ json: r.request().postDataJSON().p_q.startsWith('zz') ? [] : [port] })
+    return r.fulfill({ json: r.request().postDataJSON().p_q.startsWith('zz') ? [] : known })
   })
   const order = (kind: string, order_no: string, approval: string) =>
     screenSql(`select t.as_person('manager');
@@ -9064,35 +9110,20 @@ test('a new shipment: the ports are searched, and what is refused is told', asyn
   order('PO', 'PO-WAITS', '2026-12-11')
   checked('sales_orders', 'SO-UP')
   checked('purchase_orders', 'PO-UP-1')
+  screenSql(`insert into core.org_locations (org_uid, name_ar, name_en, country_code)
+    select o.org_uid, v.name, v.name, 'EG' from (values ('DELTA', 'Tea garden'), ('NILE', 'Tea store')) v (k, name)
+    join core.organizations o on o.organization_id = t.id(v.k)`)
   await signIn(page, 'manager')
   await page.goto('/shipments/new')
   const main = page.getByRole('main')
-  const ports = main.getByPlaceholder('Search port, city or UN/LOCODE')
-  const list = main.getByRole('listbox')
-  await ports.first().fill('port')
-  await expect(list.getByText('No places now')).toBeVisible()
-  await expect(list.getByText('No matching port in UN/LOCODE')).toHaveCount(0)
-  refuse = false
-  await ports.first().fill('zzz')
-  await expect(list.getByText('No matching port in UN/LOCODE')).toBeVisible()
-  await ports.first().fill('port s')
-  await list.getByRole('option', { name: /EGPSD/ }).click()
-  await expect(main.getByText('EGPSD · Port Said (Egypt)')).toBeVisible()
-  await main.getByTitle('Change port').click()
-  await main.getByText('THE TRIGGER', { exact: true }).click()
-  await expect(main.getByText('EGPSD · Port Said (Egypt)')).toBeVisible()
-  await main.getByTitle('Clear').click()
-  await expect(ports).toHaveCount(2)
 
   // it starts from the goods of an approved order: without them nothing is created (docs/adr/0019 and 0020)
-  const mode = main.getByLabel('MODE OF TRANSPORT *')
   const create = main.locator('button[type="submit"]')
   const add = (no: string) =>
     main
       .locator('div', { has: page.getByRole('button', { name: 'ADD' }), hasText: no })
       .last()
       .getByRole('button')
-  await mode.selectOption('FCL')
   await create.click()
   await expect(main.getByText('Choose the customer first')).toBeVisible()
   const party = screenSql(`select t.id('DELTA')`)
@@ -9115,19 +9146,50 @@ test('a new shipment: the ports are searched, and what is refused is told', asyn
   await main.getByPlaceholder('Brief shipment description').fill('Tea')
   await create.click()
   await expect(main.getByText(/Only 20 of this line/)).toBeVisible()
-  await expect(mode).toHaveValue('FCL')
-  // FOB is made for loose cargo on a ship: the page names the rule for a container
-  const incoterm = main.getByLabel('INCOTERM')
-  await incoterm.selectOption('FOB')
-  await expect(main.getByText(/For containers, air and road use FCA/)).toBeVisible()
-  await incoterm.selectOption('FCA')
-  await expect(main.getByText(/For containers, air and road use/)).toHaveCount(0)
+  await main.getByLabel('INCOTERM').selectOption('FOB')
   await main.getByLabel('QUANTITY').fill('12')
   await create.click()
   await page.waitForURL(/shipments\/[0-9a-f-]{36}/)
-  expect(screenSql(`select reference from public.shipments where description = 'Tea'`)).toMatch(
-    /^[A-Z0-9]{3}-FIN-FCL-\d{4}$/,
-  )
+  const reference = () => screenSql(`select reference from public.shipments where description = 'Tea'`)
+  expect(reference()).toMatch(/^[A-Z0-9]{3}-FIN-\d{4}$/)
+
+  // THE PLAN (docs/adr/0037): the Logistics team chooses the route by the Incoterm
+  await expect(main.getByText('Waits for the Logistics team')).toBeVisible()
+  await main.getByText('THE PLAN', { exact: true }).first().click()
+  await main.getByRole('button', { name: 'PLAN THE ROUTE' }).click()
+  // FOB is made for loose cargo on a ship: the page names the rule for a container
+  await main.getByLabel('MODE OF TRANSPORT (MOT)').selectOption('FCL')
+  await expect(main.getByText(/For containers, air and road use FCA/)).toBeVisible()
+  const list = main.getByRole('listbox')
+  const ports = main.getByPlaceholder('Search port, city or UN/LOCODE')
+  await ports.first().fill('port')
+  await expect(list.getByText('No places now')).toBeVisible()
+  await expect(list.getByText('No matching port in UN/LOCODE')).toHaveCount(0)
+  refuse = false
+  await ports.first().fill('zzz')
+  await expect(list.getByText('No matching port in UN/LOCODE')).toBeVisible()
+  await ports.first().fill('port s')
+  await list.getByRole('option', { name: /EGSOK/ }).click()
+  await expect(main.getByText('EGSOK · Sokhna (Egypt)')).toBeVisible()
+  await main.getByTitle('Change port').click()
+  await main.getByText('MAIN TRANSPORT', { exact: true }).click()
+  await expect(main.getByText('EGSOK · Sokhna (Egypt)')).toBeVisible()
+  await main.getByLabel('ORIGIN FACILITY (OFC)').selectOption({ label: 'Tea garden · EG' })
+  await main.getByLabel('DESTINATION FACILITY (DFC)').selectOption({ label: 'Tea store · EG' })
+  const save = main.getByRole('button', { name: 'SAVE', exact: true })
+  await save.click()
+  await expect(main.getByText('Choose the port of discharge')).toBeVisible()
+  // the port of transit stands between the two and may stay empty
+  await expect(ports).toHaveCount(2)
+  await ports.last().fill('alex')
+  await list.getByRole('option', { name: /EGALY/ }).click()
+  await main.getByPlaceholder('Search by name, code, country or customs office').fill('EGCAI')
+  await list.getByRole('option', { name: /EGCAI/ }).click()
+  await main.getByText('Save as the usual route of this vendor').click()
+  await save.click()
+  await expect(main.getByRole('button', { name: 'CHANGE THE PLAN' })).toBeVisible()
+  await expect(main.getByText('Route planned by the Logistics team')).toBeVisible()
+  expect(reference()).toMatch(/^[A-Z0-9]{3}-FIN-FCL-\d{4}$/)
   await main.getByText('ORDERS OF THE SHIPMENT').click()
   await expect(main.getByText('Approved in the ERP: 2026-12-11 · ERP-9')).toBeVisible()
 
@@ -12000,7 +12062,6 @@ test('from an approved order to Finance: every step on its own page, by the peop
   await clerk.page.waitForURL(/shipments\/new\?kind=PO/)
   await expect(clerk.main.getByLabel('QUANTITY')).toHaveValue('500')
   await clerk.main.getByRole('button', { name: 'FIN', exact: true }).click()
-  await clerk.main.getByLabel('MODE OF TRANSPORT *').selectOption('FCL')
   await clerk.main.getByPlaceholder('Brief shipment description').fill(`Yarn ${no}`)
   await clerk.main.locator('button[type="submit"]').click()
   await clerk.page.waitForURL(/shipments\/[0-9a-f-]{36}/)

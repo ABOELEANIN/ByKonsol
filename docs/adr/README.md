@@ -42,5 +42,6 @@ supersedes it.
 | [0034](0034-material-bought-to-order-and-to-stock.md)                | Material is bought to order or to stock by quantity of an order line                     | Accepted |
 | [0035](0035-an-export-is-settled-as-a-whole.md)                      | An import is settled in parts, an export only as a whole                                 | Accepted |
 | [0036](0036-a-team-creates-the-shipment.md)                          | Purchasing or Sales creates the shipment, for one vendor or customer                     | Accepted |
+| [0037](0037-logistics-plans-the-route.md)                            | The Logistics team plans the route of a shipment                                         | Accepted |
 
 Template: copy [`template.md`](template.md).

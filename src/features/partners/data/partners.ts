@@ -44,3 +44,17 @@ export const requestStakeholder = (db: Db, args: RpcArgs<'fn_request_stakeholder
 /** public.fn_external_organizations_import: external organizations from a file; the answer has one line for each */
 export const externalOrganizationsImport = (db: Db, args: RpcArgs<'fn_external_organizations_import'>) =>
   db.rpc('fn_external_organizations_import', args)
+
+/** public.fn_party_routes: the usual routes of a vendor or customer, and the facilities to choose from */
+export const partyRoutes = (db: Db, args: RpcArgs<'fn_party_routes'>) => db.rpc('fn_party_routes', args)
+
+/** public.fn_party_route_save */
+export const savePartyRoute = (db: Db, args: RpcArgs<'fn_party_route_save'>) => db.rpc('fn_party_route_save', args)
+
+/** public.fn_party_route_delete */
+export const deletePartyRoute = (db: Db, args: RpcArgs<'fn_party_route_delete'>) =>
+  db.rpc('fn_party_route_delete', args)
+
+/** public.fn_party_filing_places: where the declarations of this vendor or customer can be filed */
+export const partyFilingPlaces = (db: Db, args: RpcArgs<'fn_party_filing_places'>) =>
+  db.rpc('fn_party_filing_places', args)

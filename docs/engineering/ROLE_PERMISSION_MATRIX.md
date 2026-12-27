@@ -393,6 +393,7 @@ Empty: nobody.
 | ops.order_line_use                           | SLDIU   |      |        |        |
 | ops.order_message                            | SLDIU   |      |        |        |
 | ops.order_revision                           | SLDIU   |      |        |        |
+| ops.party_route                              | SLDI    |      |        |        |
 | ops.service_bill                             | SL      |      |        |        |
 | ops.service_bill_event                       | SL      |      |        |        |
 | ops.shipment_cargo                           | SLDIU   | SLDI | SLDI   | SL     |
@@ -400,6 +401,7 @@ Empty: nobody.
 | ops.shipment_line                            | SLDIU   |      |        |        |
 | ops.shipment_line_event                      | SLDIU   |      |        |        |
 | ops.shipment_order                           | SLDIU   |      |        |        |
+| ops.shipment_plan                            | SLDI    |      |        |        |
 | ops.shipment_reference                       | SLDIU   | SLDI | SLDI   | SL     |
 | ops.tariff_line                              | SLDI    | SL   | SL     | SL     |
 | ops.tariff_step                              | SLDI    | SL   | SL     | SL     |
@@ -475,7 +477,7 @@ Empty: nobody.
 
 ## Database functions that change records
 
-63 functions changed a record of the organization for these people.
+64 functions changed a record of the organization for these people.
 
 | Function                                                               | For    |
 | ---------------------------------------------------------------------- | ------ |
@@ -518,6 +520,7 @@ Empty: nobody.
 | fn_org_restore_defaults(uuid)                                          | SL     |
 | fn_partner_list(uuid)                                                  | SLDIU  |
 | fn_partner_list_v2(uuid)                                               | SLDIU  |
+| fn_party_route_delete(uuid,uuid)                                       | S      |
 | fn_password_changed()                                                  | LDIU   |
 | fn_publish_site(text,jsonb)                                            | S      |
 | fn_pv2_decide(uuid,boolean)                                            | S      |

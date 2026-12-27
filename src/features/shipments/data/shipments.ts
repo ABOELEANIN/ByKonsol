@@ -30,6 +30,13 @@ export const savePortDays = (db: Db, args: RpcArgs<'fn_shipment_port_days_save'>
 export const closeShipmentFile = (db: Db, args: RpcArgs<'fn_shipment_file_close'>) =>
   db.rpc('fn_shipment_file_close', args)
 
+/** public.fn_shipment_plan_save: THE PLAN of a shipment, and the usual route of its vendor or customer when asked. */
+export const savePlan = (db: Db, args: RpcArgs<'fn_shipment_plan_save'>) => db.rpc('fn_shipment_plan_save', args)
+
+/** public.fn_shipment_filing_places: where the declaration of a shipment can be filed. */
+export const filingPlaces = (db: Db, args: RpcArgs<'fn_shipment_filing_places'>) =>
+  db.rpc('fn_shipment_filing_places', args)
+
 /** public.shipments: sets the shipment status; no row back: it was not allowed. */
 export const setShipmentStatus = (db: Db, shipmentId: string, status: TablesUpdate<'shipments'>['status']) =>
   db.from('shipments').update({ status }).eq('id', shipmentId).select('id')

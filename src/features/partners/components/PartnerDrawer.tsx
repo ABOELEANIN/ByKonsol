@@ -1,5 +1,6 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import { useT } from '@/infra/i18n/client'
 import { Btn, C, Drawer, Empty } from '@/shared/ui/kit'
 import { pv2Decide } from '../data/partners'
@@ -14,6 +15,9 @@ import { PartnerRoles } from './PartnerRoles'
 import { PartnerSites } from './PartnerSites'
 import { SOURCE_ONLY } from './partnersShared'
 import { usePartner, type PartnerProps } from './usePartner'
+
+// loaded when an organization is opened, so that the list stays light
+const PartnerRoutes = dynamic(() => import('./routes/PartnerRoutes'))
 
 export function PartnerDrawer(props: PartnerProps) {
   const { onClose } = props
@@ -64,6 +68,7 @@ export function PartnerDrawer(props: PartnerProps) {
       <PartnerCode m={card} />
       <PartnerRoles m={m} />
       <PartnerSites m={m} />
+      <PartnerRoutes m={m} />
       <PartnerContacts m={m} />
       {d.org.is_tenant && <PartnerConnection m={m} />}
       <PartnerConfirm m={m} />

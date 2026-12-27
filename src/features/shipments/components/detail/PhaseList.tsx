@@ -15,6 +15,7 @@ type Ship = {
   canSkip: boolean
   tools: SystemTool[]
   created?: string | null
+  plan?: { planned_at: string | null } | null
 }
 
 const stepStatusColor: Record<string, string> = {
@@ -159,20 +160,41 @@ function StepLine({ ss, last, m }: { ss: Phase['steps'][number]; last: boolean; 
 const day = (at: string) =>
   new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
-/** Step 1 of every process: Purchasing or Sales created the shipment, and that started all the others */
-function Trigger({ created }: { created: string }) {
+/** A step before the steps of the process: what was done, and when */
+function First({ name, said, at }: { name: string; said: string; at: string | null }) {
   return (
     <div
       style={{
-        ...{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 20px', borderRadius: 10 },
+        ...{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, padding: '14px 20px', borderRadius: 10 },
         ...{ background: 'var(--byk-surface)', border: '1px solid var(--byk-border)', fontFamily: font, fontSize: 13 },
       }}
     >
-      <span style={{ width: 8, height: 8, borderRadius: '50%', background: stepStatusColor.COMPLETED }} />
-      <span style={{ fontWeight: 700, color: 'var(--byk-text)', letterSpacing: '0.03em' }}>THE TRIGGER</span>
-      <span style={{ color: 'var(--byk-dim)' }}>Shipment created</span>
-      <span style={{ color: 'var(--byk-dim)' }}>{day(created)}</span>
+      <span
+        style={{
+          ...{ width: 8, height: 8, borderRadius: '50%' },
+          background: at ? stepStatusColor.COMPLETED : stepStatusColor.PENDING,
+        }}
+      />
+      <span style={{ fontWeight: 700, color: 'var(--byk-text)', letterSpacing: '0.03em' }}>{name}</span>
+      <span style={{ color: 'var(--byk-dim)' }}>{said}</span>
+      {at && <span style={{ color: 'var(--byk-dim)' }}>{day(at)}</span>}
     </div>
+  )
+}
+
+/** Steps 1 and 2 of every process: a team created the shipment, and Logistics plans its route */
+function Begin({ created, plan }: Pick<Ship, 'created' | 'plan'>) {
+  return (
+    <>
+      {created && <First name="THE TRIGGER" said="Shipment created" at={created} />}
+      {plan && (
+        <First
+          name="THE PLAN"
+          said={plan.planned_at ? 'Route planned by the Logistics team' : 'Waits for the Logistics team'}
+          at={plan.planned_at}
+        />
+      )}
+    </>
   )
 }
 
@@ -216,7 +238,7 @@ export function PhaseList({ steps, m }: { steps: Step[] | null; m: Ship }) {
       >
         WORKFLOW PHASES
       </div>
-      {m.created && <Trigger created={m.created} />}
+      <Begin created={m.created} plan={m.plan} />
       {phases.map(p => (
         <CollapseCard
           key={p.phase.id}

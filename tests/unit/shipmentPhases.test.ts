@@ -55,6 +55,15 @@ describe('the process on the page of a shipment', () => {
     expect(shown()).not.toContain('THE TRIGGER')
   })
 
+  it('goes on with THE PLAN: waiting for Logistics, or the day the route was planned', () => {
+    const steps = [{ ...step('1', 1, phase('a', 1)), status: 'PENDING' }]
+    const m = { id: 's', reference: null, color: '#fff', canSkip: true, tools: [], created: '2026-12-27T10:00:00Z' }
+    const shown = (planned_at: string | null) =>
+      renderToStaticMarkup(createElement(PhaseList, { steps: steps as never, m: { ...m, plan: { planned_at } } }))
+    expect(shown(null)).toMatch(/THE TRIGGER.*THE PLAN.*Waits for the Logistics team.*Phase a/)
+    expect(shown('2026-12-28T10:00:00Z')).toMatch(/THE PLAN.*Route planned by the Logistics team.*28 Dec 2026.*Phase a/)
+  })
+
   it('no answer is not shown as "no steps"', () => {
     const m = { id: 's', reference: null, color: '#fff', canSkip: true, tools: [] }
     const shown = (steps: null | []) => renderToStaticMarkup(createElement(PhaseList, { steps, m }))
