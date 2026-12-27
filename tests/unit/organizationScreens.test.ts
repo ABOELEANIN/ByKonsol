@@ -408,6 +408,9 @@ it('the menu: the group of the open page cannot be closed, a closed one says how
   expect(toggleGroup).toHaveBeenCalledWith('DATA', false)
   await part.show({ m: { ...m, openGroups: { DATA: true, MORE: true } } as unknown as M })
   expect(pages()).toEqual(['/home', '/orders', '/a', '/b'])
+  // a button does not take the capitals of the menu around it: every group asks for them itself
+  const groups = [...part.at.querySelectorAll('button')]
+  expect(groups.map(b => b.style.textTransform)).toEqual(Array(3).fill('uppercase'))
   await part.show({ m: { ...m, open: false } as unknown as M }) // the narrow menu: pictures of every page
   expect(pages()).toHaveLength(4)
   expect(part.at.querySelector('button')).toBeNull()

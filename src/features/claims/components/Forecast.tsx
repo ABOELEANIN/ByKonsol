@@ -93,6 +93,11 @@ function ExpectedRow({ e }: { e: Expected }) {
       </Td>
       <Td style={num}>
         <Value>{e.rate_pct} %</Value>
+        {e.trademark_pct !== null && (
+          <div style={{ color: C.faint, fontSize: 12 }}>
+            <Word>Own trademark</Word>: <Value>+ {e.trademark_pct} %</Value>
+          </div>
+        )}
         {e.several && <Hint>Several rates fit: the lowest is taken</Hint>}
       </Td>
       <Td style={num}>
@@ -112,7 +117,13 @@ function ExpectedRow({ e }: { e: Expected }) {
 const file = (list: Expected[]) =>
   list.map(e => ({
     ...{ PROGRAMME: e.programme, DECLARATION: e.declaration_no, LINE: e.line_no, GOODS: e.goods },
-    ...{ RELEASED: e.released_on, VALUE: e.open_value, 'RATE %': e.rate_pct, EXPECTED: e.expected },
+    ...{
+      RELEASED: e.released_on,
+      VALUE: e.open_value,
+      'RATE %': e.rate_pct,
+      'TRADEMARK %': e.trademark_pct,
+      EXPECTED: e.expected,
+    },
     ...{ CURRENCY: e.currency, MISSING: e.missing ? MISSING[e.missing] : '' },
   }))
 

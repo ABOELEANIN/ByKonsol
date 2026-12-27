@@ -395,6 +395,8 @@ fn_template_step_assignments(p_template uuid)>TABLE(step_id uuid, departments bi
 fn_tool_usage()>TABLE(code text, steps integer, templates integer, runs integer)
 fn_tr_audit_list12(p_limit integer DEFAULT 500, p_offset integer DEFAULT 0)>jsonb
 fn_tr_audit_save12(p_en text, p_vals jsonb, p_reviewed boolean DEFAULT NULL::boolean)>jsonb
+fn_trademark_rates_save(p jsonb)>integer
+fn_trademark_save(p jsonb)>uuid
 fn_truck_route_log(p_status integer, p_ms integer, p_error text)>void
 fn_truck_route_points(p_from text, p_to text)>jsonb
 fn_truck_shipments()>jsonb

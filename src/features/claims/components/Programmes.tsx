@@ -5,6 +5,7 @@ import type { Claims } from '../hooks/useClaims'
 import { money, type Home } from '../lib/claims'
 import { programmeForm, withRate, type Programme, type ProgrammeForm, type RateForm } from '../lib/programmes'
 import { FormWindow } from './parts'
+import { Trademarks } from './Trademarks'
 
 /** The countries and the money from abroad that a programme asks for */
 const Asks = ({ g }: { g: Programme }) => (
@@ -235,6 +236,7 @@ function ProgrammeWindow({ m, home }: { m: Claims; home: Home }) {
 export const ProgrammesTab = (p: { m: Claims; home: Home }) => (
   <>
     <Programmes {...p} />
+    <Trademarks {...p} />
     <ProgrammeWindow {...p} />
   </>
 )

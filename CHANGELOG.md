@@ -7,7 +7,12 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+<<<<<<< HEAD
 - LANDED COST: the consignments show and are filtered by mode of transport (All, Sea, Air, Road, Rail, Express) and port of discharge.
+=======
+- Export support adds an incentive for goods exported under an own registered trademark: 1 % of the value for exports released up to 31 October 2026,
+  2 % from 1 November 2026. SUPPORT PROGRAMMES keeps the trademarks and the rates with their days; a claim suggests the trademark of the brand.
+>>>>>>> origin/main
 - An order in a free or economic zone is delivered in parts: DELIVER A PART in the order, with the material that is in it. The rest stays in work.
 - Days of containers that are still out raise the landed cost every night, once they were added as a cost.
 - A person whose work role only prepares never lets a change of a guarantee count alone, also where the second person is switched off.

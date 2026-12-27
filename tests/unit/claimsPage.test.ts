@@ -77,7 +77,7 @@ const GUARANTEE: Guarantee = {
     },
   ],
 }
-const PLAIN = { addition: '', deduction: '', adjust_rule: '' }
+const PLAIN = { addition: '', deduction: '', adjust_rule: '', trademark_id: '', trademark_pct: '' }
 const CLAIM: Claim = {
   ...{ id: 'c1', module: 'DRW', claim_no: 'DRW-1', programme: null, authority: null, authority_ref: null },
   ...{ currency: 'EGP', status: 'PART_APPROVED', submitted_on: null, due_on: '2027-01-05', source_id: 's1' },
@@ -87,6 +87,7 @@ const CLAIM: Claim = {
     {
       ...{ declaration_line_id: 'l1', basis: null, rate_pct: null, amount: 100, declaration_no: 'ICD-1' },
       ...{ line_no: 1, item_code: 'YARN', description: null, addition: 0, deduction: 0, adjust_rule: null },
+      ...{ trademark_id: null, trademark_pct: null, trademark: null },
     },
   ],
   events: [
@@ -116,7 +117,7 @@ const HOME: Home = {
   },
   notice_days: [30, 7, 1],
   ...{ guarantees: [GUARANTEE], claims: [CLAIM], money: [MONEY] },
-  programmes: [],
+  ...{ programmes: [], trademarks: [], trademark_rates: [] },
   deadlines: [
     { kind: 'GUARANTEE', what: 'LG-1', due: '2025-12-31', days_left: -3, told_on: '2025-12-24' },
     { kind: 'CLAIM', what: 'DRW-1', due: '2027-01-05', days_left: 12, told_on: null },
@@ -139,7 +140,10 @@ const DRW = [
     ...{ paid: 90, last_day: '2027-02-01', share_used: 0, share_proven: 0, entitled: 0, claimed: 0 },
   },
 ]
-const EXPORT = { line_no: 1, item_code: 'SHIRT', description: null, quantity: 5, uom: 'EA', currency: 'USD' }
+const EXPORT = {
+  ...{ trademark_pct: null, trademark_id: null },
+  ...{ line_no: 1, item_code: 'SHIRT', description: null, quantity: 5, uom: 'EA', currency: 'USD' },
+}
 const EDF = [
   { ...EXPORT, line_id: 'e1', declaration_no: 'ECD-1', status: 'RELEASED', value: 1000, claimed: { FAIRS: 400 } },
   { ...EXPORT, line_id: 'e2', declaration_no: 'ECD-2', status: 'RELEASED', value: null, claimed: {} },
@@ -329,7 +333,15 @@ describe('guarantees and claims', () => {
     }
     const maybe = {
       ...{ programme: 'Fairs', confirmed: false, apply_by: null, declaration_no: 'ECD-1', line_no: 1, goods: 'Shirts' },
-      ...{ released_on: '2026-11-01', currency: 'EGP', open_value: 5000, rate_pct: 4, several: true, expected: 200 },
+      ...{
+        released_on: '2026-11-01',
+        currency: 'EGP',
+        open_value: 5000,
+        rate_pct: 4,
+        several: true,
+        expected: 300,
+        trademark_pct: 2,
+      },
       missing: null,
     }
     const expected = [
@@ -341,8 +353,8 @@ describe('guarantees and claims', () => {
     ]
     const more = { 'rpc.fn_edf_forecast': { exports: [abroad], expected } }
     await open('EXPORT MONEY & EXPECTED SUPPORT', {}, more)
-    await vi.waitFor(() => expect(page.text()).toContain('Nothing missing: 200.00 EGP')) // the tab is fetched first
-    expect(page.text()).toContain('All together: 300.00 EGP')
+    await vi.waitFor(() => expect(page.text()).toContain('Nothing missing: 300.00 EGP')) // the tab is fetched first
+    expect(page.text()).toContain('All together: 400.00 EGP')
     expect(page.text()).toContain('Not enough money came in from abroad yet')
     expect(page.text()).toContain('Not confirmed')
     await page.press('+ MONEY RECEIVED')
@@ -507,6 +519,83 @@ describe('guarantees and claims', () => {
     expect(sent('fn_rcv_claim_save').lines).toEqual([
       { ...PLAIN, declaration_line_id: 'e1', amount: '', basis: '200', rate_pct: '' },
     ])
+  })
+
+  const MARKS = {
+    trademarks: [
+      {
+        ...{ id: 't1', name: 'NILE STAR', registration_no: '900', registered_with: 'Trademark office' },
+        ...{ registered_on: '2020-01-01', valid_to: null, note: 'Class 25' },
+      },
+    ],
+    trademark_rates: [
+      {
+        ...{ id: 'r1', rate_pct: 1, exports_from: null, exports_to: '2026-10-31', source_id: 's9' },
+        ...{ regulation: 'Fund', article: null, confirmed: false },
+      },
+      {
+        ...{ id: 'r2', rate_pct: 2, exports_from: '2026-11-01', exports_to: null, source_id: 's9' },
+        ...{ regulation: 'Fund', article: '4', confirmed: true },
+      },
+    ],
+  }
+  it('an own trademark adds what counts on the day of the export', async () => {
+    const line = { ...EDF[0], claimed: {}, released_at: '2026-11-01T10:00:00Z', trademark_pct: 2 }
+    const lines = [
+      { ...line, trademark_id: 't1' },
+      { ...line, line_id: 'e5', declaration_no: 'ECD-5', trademark_pct: 1 },
+    ]
+    await open('CLAIMS', MARKS, { 'rpc.fn_rcv_lines': lines })
+    await page.press('+ CLAIM EXPORT SUPPORT')
+    // the brand of the goods has the name of the trademark: it is chosen with the value
+    await labelled('Value for ECD-1 / 1 · SHIRT', '200')
+    await labelled('Rate for ECD-1 / 1 · SHIRT', '8')
+    expect(cells()).toContain('20.00')
+    await labelled('Value for ECD-5 / 1 · SHIRT', '100')
+    await labelled('Rate for ECD-5 / 1 · SHIRT', '8')
+    expect(cells()).toContain('8.00')
+    await labelled('Trademark for ECD-5 / 1 · SHIRT', 't1')
+    expect(cells()).toContain('9.00')
+    await labelled('Trademark for ECD-1 / 1 · SHIRT', '')
+    expect(cells()).toContain('16.00')
+    await page.press('SAVE')
+    expect(sent('fn_rcv_claim_save')).toMatchObject({
+      lines: expect.arrayContaining([
+        expect.objectContaining({ declaration_line_id: 'e5', trademark_id: 't1' }),
+        expect.objectContaining({ declaration_line_id: 'e1', trademark_id: '' }),
+      ]),
+    })
+  })
+
+  it('trademarks and their rates are entered under the programmes', async () => {
+    await open('SUPPORT PROGRAMMES', {
+      ...MARKS,
+      sources: [{ ...HOME.sources[0], id: 's9', module: 'EDF', regulation: 'Fund' }],
+    })
+    expect(page.text()).toContain('… – 2026-10-31')
+    expect(page.text()).toContain('2026-11-01 – …')
+    expect(page.text().match(/Not confirmed/g)).toHaveLength(1)
+    await page.press('+ NEW TRADEMARK')
+    await fill('TRADEMARK', 'DELTA')
+    await fill('REGISTRATION NUMBER', '901')
+    await fill('REGISTERED ON', '2025-02-01')
+    await page.press('SAVE')
+    expect(sent('fn_trademark_save')).toMatchObject({ id: '', name: 'DELTA', registration_no: '901' })
+    await page.press('EDIT')
+    expect(page.text()).toContain('EDIT TRADEMARK')
+    await page.press('CANCEL')
+    await page.press('EDIT RATES')
+    await page.press('+ RATE')
+    await page.press('REMOVE')
+    await labelled('Rate %', '3')
+    await labelled('Exports released from', '2027-07-01')
+    await page.press('SAVE')
+    expect(sent('fn_trademark_rates_save')).toEqual({
+      rates: [
+        { id: 2, rate_pct: '3', exports_from: '2027-07-01', exports_to: '', source_id: 's9' },
+        { id: 3, rate_pct: '', exports_from: '', exports_to: '', source_id: 's9' },
+      ],
+    })
   })
 
   it('lines to claim that cannot be read say why', async () => {

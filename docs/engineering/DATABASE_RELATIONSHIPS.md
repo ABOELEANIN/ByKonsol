@@ -1,6 +1,6 @@
 # How the tables hang together
 
-Made from the foreign keys of the database after migration `20261226241000_costs_and_years_of_a_big_factory` by `npm run db:docs`. Do not edit by hand. Links to the organization and to people
+Made from the foreign keys of the database after migration `20261227080000_incentive_for_own_trademark` by `npm run db:docs`. Do not edit by hand. Links to the organization and to people
 are left out: every table has them.
 
 ## Approved orders and shipments
@@ -123,6 +123,7 @@ erDiagram
   cst_claim ||--o{ cst_claim_file : "claim_id"
   cst_claim ||--o{ cst_claim_line : "claim_id"
   cst_declaration_line ||--o{ cst_claim_line : "declaration_line_id"
+  cst_trademark ||--o{ cst_claim_line : "trademark_id"
   cst_declaration ||--o{ cst_export_receipt : "declaration_id"
   cst_export_receipt ||--o{ cst_export_receipt : "reverses_id"
   cst_guarantee ||--o{ cst_guarantee : "replaced_by"
@@ -143,6 +144,7 @@ erDiagram
   cst_reg_source ||--o{ cst_support_programme : "source_id"
   md_cur ||--o{ cst_support_programme : "currency"
   cst_support_programme ||--o{ cst_support_rate : "programme_id"
+  cst_reg_source ||--o{ cst_trademark_rate : "source_id"
 ```
 
 ## Custody and zones

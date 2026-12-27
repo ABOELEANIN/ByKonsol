@@ -39,6 +39,8 @@ export type Expected = {
   rate_pct: number
   /** More than one rate fits: the lowest is taken */
   several: boolean
+  /** What the support adds for goods under an own registered trademark */
+  trademark_pct: N
   expected: N
   missing: keyof typeof MISSING | null
 }

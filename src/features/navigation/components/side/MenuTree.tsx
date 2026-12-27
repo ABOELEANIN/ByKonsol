@@ -92,6 +92,7 @@ function GroupHead({ n, inner, isOpen, hasActive, toggle }: HeadProps) {
         fontWeight: 700,
         fontSize: size.font,
         letterSpacing: '0.03em',
+        textTransform: 'uppercase', // a button does not take the capitals of the menu around it
         whiteSpace: 'nowrap',
       }}
     >

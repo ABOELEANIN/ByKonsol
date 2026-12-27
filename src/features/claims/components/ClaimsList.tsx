@@ -35,7 +35,18 @@ const COLOR: Record<string, string> = {
 function Details({ c, m }: { c: Claim; m: Claims }) {
   return (
     <>
-      <Table heads={['DECLARATION LINE', 'VALUE CLAIMED', 'RATE %', 'ADDED', 'TAKEN OFF', 'RULE FOR IT', 'AMOUNT']}>
+      <Table
+        heads={[
+          'DECLARATION LINE',
+          'VALUE CLAIMED',
+          'RATE %',
+          'TRADEMARK',
+          'ADDED',
+          'TAKEN OFF',
+          'RULE FOR IT',
+          'AMOUNT',
+        ]}
+      >
         {c.lines.map(l => (
           <tr key={l.declaration_line_id}>
             <Td>
@@ -46,6 +57,9 @@ function Details({ c, m }: { c: Claim; m: Claims }) {
             </Td>
             <Td style={num}>
               <Value>{l.rate_pct ?? '—'}</Value>
+            </Td>
+            <Td>
+              <Value>{l.trademark ? `${l.trademark} · ${l.trademark_pct} %` : '—'}</Value>
             </Td>
             <Td style={num}>
               <Value>{l.addition ? money(l.addition) : '—'}</Value>

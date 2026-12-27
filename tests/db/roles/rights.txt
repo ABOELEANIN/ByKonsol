@@ -504,6 +504,8 @@ read | cst.settlement_exposure | SL
 read | cst.settlement_payment | SL
 read | cst.support_programme | SLX
 read | cst.support_rate | SLX
+read | cst.trademark | SL
+read | cst.trademark_rate | SLX
 read | cst.valuation_rule | SLX
 read | cst.year_job | SL
 read | cst.yearly_line | SL
