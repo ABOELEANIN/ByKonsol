@@ -35,6 +35,7 @@ export function PartyChoice({ kind, parties, chosen, set }: Props) {
         <Select
           value={chosen}
           onChange={set}
+          aria-label={words.label}
           placeholder="— select —"
           options={parties.map(p => ({ value: p.id, label: p.name || '—' }))}
         />

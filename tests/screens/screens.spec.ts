@@ -350,6 +350,8 @@ test('the side menu shows how much is saved on this device, in a browser tab too
 
 test('a manager switches a module off for one user, and it is gone for that user only', async ({ page, browser }) => {
   addPerson('um_buyer', 'stakeholder_user', 'purchaser')
+  screenSql(`insert into public.user_departments (user_id, department_id) select md5('um_buyer')::uuid, department_id
+    from public.user_departments where user_id = t.id('purchaser') on conflict do nothing`)
   await signIn(page, 'manager')
   await page.goto('/settings')
   await openCards(page, 'USER MODULE SETTINGS')
