@@ -10583,7 +10583,7 @@
   "TRACKING PAGE": "صفحة التتبع",
   "For goods or original documents sent by courier.": "للبضائع أو المستندات الأصلية المرسلة بالشحن السريع.",
   "The field mode names the mode of transport, such as FCL or JMB; it stands in the reference that the app gives.": "الحقل mode يحدد وسيلة النقل، مثل FCL أو JMB، وتظهر في المرجع الذي يعطيه التطبيق.",
-  "Mode of transport: AFR, FEX, FCL, LCL, CNS, FTL, LTL or GRP abroad, TMN, DBB, JMB or T45 at home:": "وسيلة النقل: AFR أو FEX أو FCL أو LCL أو CNS أو FTL أو LTL أو GRP للخارج، وTMN أو DBB أو JMB أو T45 للداخل:",
+  "Mode of transport: AFR, FEX, FCL, LCL, CNS, FTL, LTL or GRP abroad, TMN, DBB, JMB, T45 or DEX at home:": "وسيلة النقل: AFR أو FEX أو FCL أو LCL أو CNS أو FTL أو LTL أو GRP للخارج، وTMN أو DBB أو JMB أو T45 أو DEX للداخل:",
   "The reference is given when you create the shipment: organization, flow, mode of transport and number.": "يُعطى المرجع عند إنشاء الشحنة: المؤسسة والمسار ووسيلة النقل والرقم.",
   "Air freight (AFR)": "شحن جوي (AFR)",
   "Express (FEX)": "شحن سريع (FEX)",
@@ -11836,5 +11836,6 @@
   "The customer arranges this": "العميل يرتب هذا",
   "Agreed in the contract": "يُتفق عليه في العقد",
   "Choose the services from the list": "اختر الخدمات من القائمة",
-  "Shipment services": "خدمات الشحنات"
+  "Shipment services": "خدمات الشحنات",
+  "Domestic Express (DEX)": "النقل السريع الداخلي (DEX)"
 }

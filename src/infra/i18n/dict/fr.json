@@ -10583,7 +10583,7 @@
   "TRACKING PAGE": "PAGE DE SUIVI",
   "For goods or original documents sent by courier.": "Pour les marchandises ou les documents originaux envoyés par transporteur express.",
   "The field mode names the mode of transport, such as FCL or JMB; it stands in the reference that the app gives.": "Le champ mode indique le mode de transport, par exemple FCL ou JMB ; il figure dans la référence donnée par l'application.",
-  "Mode of transport: AFR, FEX, FCL, LCL, CNS, FTL, LTL or GRP abroad, TMN, DBB, JMB or T45 at home:": "Mode de transport : AFR, FEX, FCL, LCL, CNS, FTL, LTL ou GRP à l'international, TMN, DBB, JMB ou T45 en local :",
+  "Mode of transport: AFR, FEX, FCL, LCL, CNS, FTL, LTL or GRP abroad, TMN, DBB, JMB, T45 or DEX at home:": "Mode de transport : AFR, FEX, FCL, LCL, CNS, FTL, LTL ou GRP à l'international, TMN, DBB, JMB, T45 ou DEX en local :",
   "The reference is given when you create the shipment: organization, flow, mode of transport and number.": "La référence est donnée à la création de l'expédition : organisation, flux, mode de transport et numéro.",
   "Air freight (AFR)": "Fret aérien (AFR)",
   "Express (FEX)": "Express (FEX)",
@@ -11836,5 +11836,6 @@
   "The customer arranges this": "Le client s’en charge",
   "Agreed in the contract": "Convenu dans le contrat",
   "Choose the services from the list": "Choisissez les services dans la liste",
-  "Shipment services": "Services des expéditions"
+  "Shipment services": "Services des expéditions",
+  "Domestic Express (DEX)": "Express national (DEX)"
 }

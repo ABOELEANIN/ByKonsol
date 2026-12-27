@@ -10583,7 +10583,7 @@
   "TRACKING PAGE": "СТРАНИЦА ОТСЛЕЖИВАНИЯ",
   "For goods or original documents sent by courier.": "Для товаров или оригиналов документов, отправленных курьером.",
   "The field mode names the mode of transport, such as FCL or JMB; it stands in the reference that the app gives.": "Поле mode указывает вид транспорта, например FCL или JMB; он входит в номер, который присваивает приложение.",
-  "Mode of transport: AFR, FEX, FCL, LCL, CNS, FTL, LTL or GRP abroad, TMN, DBB, JMB or T45 at home:": "Вид транспорта: AFR, FEX, FCL, LCL, CNS, FTL, LTL или GRP за границу, TMN, DBB, JMB или T45 внутри страны:",
+  "Mode of transport: AFR, FEX, FCL, LCL, CNS, FTL, LTL or GRP abroad, TMN, DBB, JMB, T45 or DEX at home:": "Вид транспорта: AFR, FEX, FCL, LCL, CNS, FTL, LTL или GRP за границу, TMN, DBB, JMB, T45 или DEX внутри страны:",
   "The reference is given when you create the shipment: organization, flow, mode of transport and number.": "Номер присваивается при создании отправки: организация, поток, вид транспорта и порядковый номер.",
   "Air freight (AFR)": "Авиаперевозка (AFR)",
   "Express (FEX)": "Экспресс (FEX)",
@@ -11836,5 +11836,6 @@
   "The customer arranges this": "Это организует клиент",
   "Agreed in the contract": "Согласуется в договоре",
   "Choose the services from the list": "Выберите услуги из списка",
-  "Shipment services": "Услуги отправок"
+  "Shipment services": "Услуги отправок",
+  "Domestic Express (DEX)": "Внутренний экспресс (DEX)"
 }

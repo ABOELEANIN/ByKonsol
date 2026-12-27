@@ -31,7 +31,8 @@ insert into service_modes values
   ('DTHC ETHC', 'FCL LCL CNS'),
   ('DDEM eDTN', 'FCL CNS'),
   ('iFUL eFUL iSMP eSMP eMRK', 'FEX'),
-  ('dLOD dTRK dUNL LTOL INSU MTLN PTLN LDOX LXXX', 'TMN DBB JMB T45');
+  ('dLOD dTRK dUNL LTOL INSU MTLN PTLN LDOX LXXX', 'TMN DBB JMB T45'),
+  ('dTRK INSU MTLN PTLN LDOX LXXX', 'DEX');
 -- an exporter who sells DAP, DPU or DDP also arranges what happens after the main transport
 insert into md.icr select (jsonb_populate_record(r, jsonb_build_object('row_key', 'FOU-' || r.svc_code, 'icr_code', 'FOU-' || r.svc_code, 'flw_code', 'FOU', 'exw', false, 'fcs', false, 'fcc', false, 'fas', false, 'fob', false,
     'cfr', false, 'cif', false, 'cpt', false, 'cip', false, 'dap', r.svc_code <> 'DCDZ', 'dpu', r.svc_code <> 'DCDZ', 'ddp', true, 'updated_at', now()))).*
@@ -44,7 +45,7 @@ insert into md.icr select (jsonb_populate_record(r, jsonb_build_object('row_key'
     -- fees that nobody controls cannot be planned: they are offered and never chosen beforehand
     || case when r.svc_code = 'IXXX' then '{"exw": false, "fcs": false, "fcc": false, "fas": false, "fob": false, "cfr": false, "cif": false, "cpt": false, "cip": false, "dap": false, "dpu": false, "ddp": false}'::jsonb else '{}' end)).*
   from md.icr r cross join lateral (select distinct x.mot from service_modes s cross join lateral unnest(string_to_array(s.modes, ' ')) x (mot)
-    where r.svc_code = any (string_to_array(s.codes, ' ')) and (x.mot in ('TMN', 'DBB', 'JMB', 'T45')) = (r.flw_code in ('LIN', 'LOU'))) m
+    where r.svc_code = any (string_to_array(s.codes, ' ')) and (x.mot in ('TMN', 'DBB', 'JMB', 'T45', 'DEX')) = (r.flw_code in ('LIN', 'LOU'))) m
   where r.mot_code is null;
 -- the row without a mode has become those rows; one whose service has no mode above stays as it is
 delete from md.icr r where r.mot_code is null and exists (select 1 from md.icr x where x.tenant_id = r.tenant_id and x.flw_code = r.flw_code and x.svc_code = r.svc_code and x.mot_code is not null);

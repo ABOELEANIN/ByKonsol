@@ -61,3 +61,13 @@ update public.shipments set status = 'CANCELLED' where id = t.id('P-HOME');
 set role authenticated;
 select t.refused('services of a shipment', 'a closed shipment keeps its services', t.choose_services('P-HOME', 'I:SRV-LTRK'), 'closed');
 reset role;
+
+-- ---------- Domestic Express (DEX), a mode of transport of LIN and LOU ----------
+select t.ship_of('P-DEX', 'LOU'), t.ship_of('P-ABROAD', 'FOU');
+set role authenticated;
+select t.as_person('manager');
+do $$ begin perform t.do(t.to_plan('P-DEX', 'DEX', 'P-OWN', 'P-DELTA')); end $$;
+select t.ok('domestic express', 'a mainland shipment goes by it', t.plan('P-DEX') ->> 'mot' = 'DEX' and t.legs('P-DEX') = '1/EXPRESS' and t.ref_of('P-DEX') ~ '-LOU-DEX-\d+$', t.legs('P-DEX') || ' ' || t.ref_of('P-DEX'));
+select t.refused('domestic express', 'a shipment abroad does not', t.to_plan('P-ABROAD', 'DEX', 'P-OWN', 'P-DELTA', '{"pol": "EGCAI", "pod": "EGALY", "pof": "EGCAI"}'), 'does not fit');
+reset role;
+select t.ok('domestic express', 'My MAP shows it on the road', (select m.mode from ops.fn_map_shipments(array[t.id('NILE')], null) m where m.shipment_id = t.id('P-DEX')) = 'LAND');

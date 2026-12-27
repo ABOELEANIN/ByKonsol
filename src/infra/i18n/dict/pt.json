@@ -10583,7 +10583,7 @@
   "TRACKING PAGE": "PÁGINA DE RASTREIO",
   "For goods or original documents sent by courier.": "Para mercadorias ou documentos originais enviados por correio expresso.",
   "The field mode names the mode of transport, such as FCL or JMB; it stands in the reference that the app gives.": "O campo mode indica o modo de transporte, como FCL ou JMB; aparece na referência que o aplicativo dá.",
-  "Mode of transport: AFR, FEX, FCL, LCL, CNS, FTL, LTL or GRP abroad, TMN, DBB, JMB or T45 at home:": "Modo de transporte: AFR, FEX, FCL, LCL, CNS, FTL, LTL ou GRP no exterior, TMN, DBB, JMB ou T45 no país:",
+  "Mode of transport: AFR, FEX, FCL, LCL, CNS, FTL, LTL or GRP abroad, TMN, DBB, JMB, T45 or DEX at home:": "Modo de transporte: AFR, FEX, FCL, LCL, CNS, FTL, LTL ou GRP no exterior, TMN, DBB, JMB, T45 ou DEX no país:",
   "The reference is given when you create the shipment: organization, flow, mode of transport and number.": "A referência é dada ao criar o embarque: organização, fluxo, modo de transporte e número.",
   "Air freight (AFR)": "Frete aéreo (AFR)",
   "Express (FEX)": "Expresso (FEX)",
@@ -11836,5 +11836,6 @@
   "The customer arranges this": "O cliente providencia isto",
   "Agreed in the contract": "Combinado no contrato",
   "Choose the services from the list": "Escolha os serviços da lista",
-  "Shipment services": "Serviços das remessas"
+  "Shipment services": "Serviços das remessas",
+  "Domestic Express (DEX)": "Expresso nacional (DEX)"
 }
