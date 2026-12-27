@@ -2141,10 +2141,24 @@ test.describe('the shared inbox', () => {
     await page.getByPlaceholder('Folder name').fill('Hamburg')
     await page.getByPlaceholder('Folder name').press('Enter')
     await expect(page.getByText('This folder is empty. Drag emails here from the Inbox.')).toBeVisible()
+    // the list was asked for before the e-mail is moved and answers after it: the e-mail does not come back
+    let before = true
+    let answered = () => {}
+    const old = new Promise<void>(done => (answered = done))
+    await page.route('**/rest/v1/email_threads?*id=in.*', async r => {
+      if (!before) return r.continue()
+      before = false
+      const list = await r.fetch()
+      await expect(page.getByText('Moved to Hamburg')).toBeVisible()
+      await r.fulfill({ response: list })
+      answered()
+    })
     await page.getByRole('button', { name: /^Inbox/ }).click()
     await mail('Rates to Hamburg').click()
     await page.getByLabel('Move to folder').selectOption({ label: 'Move to Hamburg' })
     await expect(page.getByText('Moved to Hamburg')).toBeVisible()
+    await old
+    await page.waitForTimeout(300)
     await expect(mail('Rates to Hamburg')).toHaveCount(0)
     await page.getByRole('button', { name: /Hamburg/ }).dblclick()
     await page.locator('nav[aria-label=Folders] input').fill('Hamburg 2027')

@@ -29,38 +29,52 @@ export function useInboxThreads({
   const [pending, setPending] = useState<Map<string, Pending>>(new Map())
   const [refs, setRefs] = useState<Map<string, string>>(new Map())
   const round = useRef(0)
+  const asking = useRef(false) // the server has not answered with the list yet
 
-  const load = useCallback(async () => {
-    if (!scope) return
-    setWhy('')
-    // show the list seen last time at once, then reload it
-    const mine = ++round.current // a slower answer for a tab or folder that was left must not replace this list
-    const late = () => mine !== round.current
-    const lk = `inbox:${scope}:${folder}`
-    const seen = await lastGet<Thread[]>(supabase, lk)
-    if (late()) return
-    if (seen) {
-      setThreads(seen)
+  /** Shows the list seen last time at once; whether there was one */
+  const showSeen = useCallback(
+    async (key: string, late: () => boolean) => {
+      const seen = await lastGet<Thread[]>(supabase, key)
+      if (late()) return false
+      if (seen) setThreads(seen)
+      setLoading(!seen)
+      return !!seen
+    },
+    [supabase],
+  )
+
+  // `quiet`: the list on the screen stays until the answer
+  const load = useCallback(
+    async (quiet = false) => {
+      if (!scope) return
+      setWhy('')
+      asking.current = true
+      const mine = ++round.current // a slower answer for a tab or folder that was left must not replace this list
+      const late = () => mine !== round.current
+      const lk = `inbox:${scope}:${folder}`
+      const kept = quiet || (await showSeen(lk, late))
+      if (late()) return
+      const list = await inboxList(supabase, { scope, folder, boxes })
+      if (late()) return
+      asking.current = false
+      setWhy(list.why)
       setLoading(false)
-    } else setLoading(true)
-    const list = await inboxList(supabase, { scope, folder, boxes })
-    if (late()) return
-    setWhy(list.why)
-    setLoading(false)
-    if (list.why) {
-      if (!seen) setThreads([]) // never the e-mails of the folder before
-      return
-    }
-    setThreads(list.threads)
-    lastPut(supabase, lk, list.threads)
-    const marks = await inboxMarks(supabase, list.threads)
-    if (late()) return
-    if (marks.why) toast(marks.why, 'error')
-    setLinked(marks.linked)
-    setAgents(marks.agents)
-    setPending(marks.pending)
-    setRefs(marks.refs)
-  }, [supabase, folder, scope, boxes, toast])
+      if (list.why) {
+        if (!kept) setThreads([]) // never the e-mails of the folder before
+        return
+      }
+      setThreads(list.threads)
+      lastPut(supabase, lk, list.threads)
+      const marks = await inboxMarks(supabase, list.threads)
+      if (late()) return
+      if (marks.why) toast(marks.why, 'error')
+      setLinked(marks.linked)
+      setAgents(marks.agents)
+      setPending(marks.pending)
+      setRefs(marks.refs)
+    },
+    [supabase, folder, scope, boxes, toast, showSeen],
+  )
   useEffect(() => {
     load()
   }, [load])
@@ -68,10 +82,15 @@ export function useInboxThreads({
   const latest = useRef(load)
   latest.current = load
   const reload = useCallback(() => latest.current(), [])
+  // a list asked for before an e-mail was moved, read or archived does not know it: it is asked for again
+  const change: typeof setThreads = useCallback(next => {
+    setThreads(next)
+    if (asking.current) void latest.current(true)
+  }, [])
 
   return {
     threads,
-    setThreads,
+    setThreads: change,
     loading,
     setLoading,
     why,

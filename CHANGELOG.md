@@ -22,6 +22,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
   and by e-mail and send one complete quote with their own reference; RATE COMPARISON shows the offers side by side.
 - THE COMPARISON: a form for each tender shows every offer with the better rate and the better transit time, in one currency. The Logistics team selects an
   offer and sends it to the Logistics Manager or Director; the approval assigns the service provider and the carrier, and every provider is told in its portal.
+- Shared inbox: an e-mail that is moved, read or archived while the list still loads no longer comes back into the list.
 - Domestic Express (DEX) is a mode of transport of LIN and LOU shipments, in THE PLAN, the usual routes and on My MAP.
 - LANDED COST: the consignments show and are filtered by mode of transport (All, Sea, Air, Road, Rail, Express) and port of discharge.
 - Export support adds an incentive for goods exported under an own registered trademark: 2 % of the value for exports released up to 31 October 2026,
