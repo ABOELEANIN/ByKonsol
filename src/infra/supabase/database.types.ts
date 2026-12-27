@@ -4335,6 +4335,7 @@ export type Database = {
           p_output_lot?: string | null
           p_commit?: boolean | null
           p_lot_first?: JsonInput | null
+          p_from_stock?: boolean | null
         }
         Returns: JsonResult
       }
@@ -6055,6 +6056,12 @@ export type Database = {
           p_kind: string | null
         }
         Returns: JsonResult
+      }
+      fn_order_made_for: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
       }
       fn_order_progress: {
         Args: {

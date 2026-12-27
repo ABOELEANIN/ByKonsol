@@ -5,7 +5,8 @@ import { Btn, C, Drawer, Empty, Field, Input, Select, Td } from '@/shared/ui/kit
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { grid, Hint, num, RecordWindow, Table, Value } from '@/shared/ui/register'
 import { useQuantities, type Quantities } from '../hooks/useQuantities'
-import { confirmForm, shipForm, whyUnknown, type Progress, type ProgressLine } from '../lib/quantities'
+import { confirmForm, madeForForm, shipForm, whyUnknown, type Progress, type ProgressLine } from '../lib/quantities'
+import { MadeForList, MadeForWindow } from './MadeFor'
 import { SalesQuantities } from './SalesQuantities'
 import { qtyFmt } from '../lib/ordersShared'
 
@@ -67,7 +68,7 @@ function Confirmed({ m, l }: { m: Quantities; l: ProgressLine }) {
 
 function LineRows({ m, l, open }: { m: Quantities; l: ProgressLine; open: boolean }) {
   const why = whyUnknown(l)
-  const more = l.confirmations.length + l.shipments.length > 0 || !!why
+  const more = [l.confirmations, l.shipments, l.made_for].some(x => x.length) || !!why
   return (
     <>
       <tr>
@@ -94,6 +95,9 @@ function LineRows({ m, l, open }: { m: Quantities; l: ProgressLine; open: boolea
             <Btn small variant="ghost" disabled={!open} onClick={() => m.ship.open(shipForm(l))}>
               SHIPMENT
             </Btn>
+            <Btn small variant="ghost" disabled={!open} onClick={() => m.madeFor.open(madeForForm(l))}>
+              MADE FOR
+            </Btn>
           </div>
         </Td>
       </tr>
@@ -104,6 +108,7 @@ function LineRows({ m, l, open }: { m: Quantities; l: ProgressLine; open: boolea
             style={{ paddingBlock: '0 10px', paddingInline: '24px 12px', fontSize: 12, color: C.sec }}
           >
             {why && <Hint>{why}</Hint>}
+            <MadeForList l={l} />
             <Confirmed m={m} l={l} />
             {l.shipments.map(s => (
               <div key={s.id}>
@@ -229,6 +234,7 @@ export function OrderQuantities({
       </Drawer>
       <ConfirmWindow m={m} />
       <ShipWindow m={m} />
+      <MadeForWindow m={m} />
     </>
   )
 }

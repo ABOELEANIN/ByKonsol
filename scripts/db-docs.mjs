@@ -9,7 +9,7 @@ import prettier from 'prettier'
 
 const SUBJECTS = {
   'Approved orders and shipments':
-    'ops.order_source ops.order_revision ops.order_check ops.order_control ops.order_message ops.order_confirmation ops.order_class ops.order_line_use ops.shipment_order ops.shipment_line ops.shipment_line_event ops.line_departure ops.movement_incident ops.service_bill ops.service_bill_event ops.contract ops.contract_price ops.contract_level',
+    'ops.order_source ops.order_revision ops.order_check ops.order_control ops.order_message ops.order_confirmation ops.made_for ops.order_class ops.order_line_use ops.shipment_order ops.shipment_line ops.shipment_line_event ops.line_departure ops.movement_incident ops.service_bill ops.service_bill_event ops.contract ops.contract_price ops.contract_level',
   'Work roles and approvals':
     'ops.work_role ops.work_right ops.work_role_grant ops.approval_setting ops.approval_handover ops.approval_decision ops.approval_notice ops.approval_pass',
   'Compliance tests':

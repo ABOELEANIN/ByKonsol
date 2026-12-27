@@ -625,6 +625,7 @@ read | ops.field_alias | SLDIXOU
 read | ops.field_dictionary | SLDIXOU
 read | ops.leg | SLDIU
 read | ops.line_departure | SLDIU
+read | ops.made_for | SL
 read | ops.milestone | SLDIU
 read | ops.movement_incident | SLDIU
 read | ops.order_check | SLDIU

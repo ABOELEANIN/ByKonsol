@@ -164,6 +164,8 @@ export const linesTable = (lines: Row[], withTreatment: boolean) => (
   </div>
 )
 
+/** Says what was bought to order only where something was */
+const toOrder = (rows: Row[]) => rows.some(a => a.for_order)
 export const allocTable = (rows: Row[]) =>
   rows.length === 0 ? (
     note('No lot under customs custody was used.')
@@ -172,7 +174,16 @@ export const allocTable = (rows: Row[]) =>
       <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
           <tr>
-            {['LINE', 'GOODS/SERVICE', 'LOT', 'QTY', 'REGIME', 'ORIGIN', 'DEADLINE'].map(h => (
+            {[
+              'LINE',
+              'GOODS/SERVICE',
+              'LOT',
+              'QTY',
+              ...(toOrder(rows) ? ['BOUGHT'] : []),
+              'REGIME',
+              'ORIGIN',
+              'DEADLINE',
+            ].map(h => (
               <Th key={h}>{h}</Th>
             ))}
           </tr>
@@ -184,6 +195,7 @@ export const allocTable = (rows: Row[]) =>
               <Td style={monoTd}>{a.item_code}</Td>
               <Td style={monoTd}>{a.lot_no}</Td>
               <Td style={numTd}>{qty(a.qty)}</Td>
+              {toOrder(rows) && <Td>{a.for_order ? 'TO ORDER' : 'TO STOCK'}</Td>}
               <Td>{regimeLabel(a.customs_regime ?? '')}</Td>
               <Td style={monoTd}>{a.origin_country || ''}</Td>
               <Td>{dt(a.deadline)}</Td>

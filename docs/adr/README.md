@@ -39,5 +39,6 @@ supersedes it.
 | [0031](0031-big-yearly-reports-in-the-background.md)                 | The yearly report of a big factory is made in the background                             | Accepted |
 | [0032](0032-places-and-laws-come-from-a-named-source.md)             | Customs offices and readings of the law come from a named source                         | Accepted |
 | [0033](0033-a-letter-decides-what-temporary-admission-discharges.md) | A letter of the Industrial Control Authority decides what temporary admission discharges | Accepted |
+| [0034](0034-material-bought-to-order-and-to-stock.md)                | Material is bought to order or to stock by quantity of an order line                     | Accepted |
 
 Template: copy [`template.md`](template.md).

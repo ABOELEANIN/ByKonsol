@@ -25,6 +25,7 @@ export function useExport({ supabase, flash, setBusy, saved }: Props) {
     output_lot: '',
     pick: '',
     declaration_line_id: '',
+    from_stock: false,
   })
   const [res, setRes] = useState<Row | null>(null)
   const [proofs, setProofs] = useState<ExportProof[]>([])
@@ -67,6 +68,7 @@ export function useExport({ supabase, flash, setBusy, saved }: Props) {
       p_output_lot: ex.output_lot || null,
       p_commit: commit,
       p_lot_first: pickMap(ex.pick),
+      p_from_stock: ex.from_stock,
     })
     setBusy(false)
     if (error) {

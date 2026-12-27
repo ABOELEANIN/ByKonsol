@@ -33,7 +33,20 @@ export type ProgressLine = {
   unit_unknown: boolean
   confirmations: Confirmation[]
   shipments: OnShipment[]
+  /** the sales order lines this material is bought for; the rest of the line is stock */
+  made_for: MadeFor[]
 }
+type MadeFor = {
+  so_line_id: string
+  order_no: string
+  line_no: number
+  item_code: string
+  qty: number
+  /** what exports of that order used already */
+  used: number | null
+}
+/** A sales order line that material can be bought for */
+export type SoldChoice = { id: string; order_no: string; line_no: number; item_code: string; qty: number; uom: string }
 /** A line of a sales order: each unit is in one place, so all up to COMPLETED BEFORE add up to what was ordered */
 export type SoldLine = Pick<ProgressLine, 'id' | 'line_no' | 'item_code' | 'description' | 'uom' | 'shipments'> &
   Record<(typeof PLACES)[number][0], number | null>
@@ -60,6 +73,7 @@ export type Progress = {
   order_no: string
   open: boolean
   lines: ProgressLine[]
+  sold: SoldChoice[]
   shipments: { id: string; reference: string }[]
 }
 
@@ -81,3 +95,15 @@ export const confirmForm = (l: ProgressLine): ConfirmForm => ({
 export const shipForm = (l: ProgressLine): ShipForm => ({
   ...{ line_id: l.id, name: nameOf(l), shipment: '', qty: String(l.to_ship) },
 })
+
+export type MadeForRow = { key: number; so_line_id: string; name: string; qty: string }
+export type MadeForForm = { line_id: string; name: string; ordered: number; next: number; rows: MadeForRow[] }
+export const madeForForm = (l: ProgressLine): MadeForForm => ({
+  ...{ line_id: l.id, name: nameOf(l), ordered: l.ordered, next: l.made_for.length },
+  rows: l.made_for.map((r, key) => ({
+    ...{ key, so_line_id: r.so_line_id, name: `${r.order_no} / ${r.line_no} · ${r.item_code}`, qty: String(r.qty) },
+  })),
+})
+/** What of a line is bought for no order; below zero when more is given away than was ordered */
+export const inStock = (ordered: number, rows: { qty: number | string }[]) =>
+  Number((ordered - rows.reduce((sum, r) => sum + Number(r.qty), 0)).toFixed(4))

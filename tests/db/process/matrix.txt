@@ -1257,3 +1257,11 @@ Write down that a legal source was read again | again | again: the same reading 
 Write down that a legal source was read again | breaks off halfway | halfway: write down that a legal source was read again: nothing of it stays
 Write down that a legal source was read again | works afterwards | afterwards: write down that a legal source was read again
 Write down that a legal source was read again | history | who did it: write down that a legal source was read again
+Say for whom material is bought | works | made to order: one line of the order is both: 700 to order, the rest to stock
+Say for whom material is bought | wrong input | wrong input: material bought for an order without a quantity
+Say for whom material is bought | no right | no right: the warehouse says for whom material is bought
+Say for whom material is bought | two at once | two at once: two people split one order line: the last answer stays
+Say for whom material is bought | again | again: the same split a second time changes nothing
+Say for whom material is bought | breaks off halfway | halfway: say for whom material is bought: nothing of it stays
+Say for whom material is bought | works afterwards | afterwards: say for whom material is bought
+Say for whom material is bought | history | who did it: say for whom material is bought
