@@ -52,7 +52,8 @@ supersedes it.
 | [0044](0044-a-party-asks-for-its-orders.md)                          | A vendor or customer creates the shipping request itself                                 | Accepted |
 | [0045](0045-trucks-are-the-equipment-of-dom.md)                      | At home the mode of transport is DOM or DEX, and the truck is its equipment              | Accepted |
 | [0046](0046-the-demo-resets-itself.md)                               | The demo goes back to its starting point every 48 hours                                  | Accepted |
-| [0047](0047-facilities-of-the-other-side.md)                         | Goods leave a facility of the vendor and arrive at one of the customer                   | Accepted |
-| [0048](0048-who-approves.md)                                         | Approvals go to the Logistics Director where there is one, else to the Logistics Manager | Accepted |
+| [0047](0047-fca-has-two-places.md)                                   | FCA is chosen as FCS or FCC                                                              | Accepted |
+| [0048](0048-facilities-of-the-other-side.md)                         | Goods leave a facility of the vendor and arrive at one of the customer                   | Accepted |
+| [0049](0049-who-approves.md)                                         | Approvals go to the Logistics Director where there is one, else to the Logistics Manager | Accepted |
 
 Template: copy [`template.md`](template.md).

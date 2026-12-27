@@ -12045,5 +12045,11 @@
   "This organization has no Logistics Director: its Logistics Manager approves already": "इस संगठन में लॉजिस्टिक्स निदेशक नहीं है: इसका लॉजिस्टिक्स मैनेजर पहले से अनुमोदन करता है",
   "This organization has no Logistics Manager": "इस संगठन में लॉजिस्टिक्स मैनेजर नहीं है",
   "Only the Logistics Director hands over the approvals here": "यहाँ केवल लॉजिस्टिक्स निदेशक अनुमोदन सौंपता है",
-  "The approvals of this organization go to its Logistics Director": "इस संगठन के अनुमोदन इसके लॉजिस्टिक्स निदेशक के पास जाते हैं"
+  "The approvals of this organization go to its Logistics Director": "इस संगठन के अनुमोदन इसके लॉजिस्टिक्स निदेशक के पास जाते हैं",
+  "Free Carrier, shipper premises": "वाहक को निःशुल्क, प्रेषक का परिसर",
+  "Free Carrier, carrier premises": "वाहक को निःशुल्क, वाहक का परिसर",
+  "FCA (shipper premises)": "FCA (प्रेषक का परिसर)",
+  "FCA (carrier premises)": "FCA (वाहक का परिसर)",
+  "FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "FCA के लिए स्थान बताना ज़रूरी है: FCS (प्रेषक का परिसर) या FCC (वाहक का परिसर) चुनें",
+  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "ऑर्डर {a}: FCA के लिए स्थान बताना ज़रूरी है: FCS (प्रेषक का परिसर) या FCC (वाहक का परिसर) चुनें"
 }

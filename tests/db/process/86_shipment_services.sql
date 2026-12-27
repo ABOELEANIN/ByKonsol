@@ -1,5 +1,5 @@
 -- THE SERVICE, the second part of THE PLAN (docs/adr/0038): the Logistics team chooses the services of a planned shipment; the Incoterm cost rules of its mode of
--- transport say which ones the organization arranges. The shipments of 84_shipment_plan.sql are planned already: P-FIN by sea, P-HOME, by truck, is made here. All are FCA.
+-- transport say which ones the organization arranges. The shipments of 84_shipment_plan.sql are planned already: P-FIN by sea, P-HOME, by truck, is made here. All are FCC.
 set client_min_messages = warning;
 insert into md.flw (tenant_id, row_key, flw_code) select t.id('NILE'), x, x from unnest(array['FIN', 'LIN']) x where not exists (select 1 from md.flw f where f.flw_code = x);
 insert into md.svc (tenant_id, row_key, svc_code, svc_name, svc_name_ar) values (t.id('NILE'), 'T1', 'DTRK', 'Truck from the port', 'شاحنة من الميناء'), (t.id('NILE'), 'T2', 'dTRK', 'Truck at home', null),
@@ -28,12 +28,26 @@ select t.refused('services of a shipment', 'and chooses nothing', t.choose_servi
 -- ---------- what is offered ----------
 select t.as_person('manager');
 do $$ begin perform t.do(t.to_plan('P-HOME', 'DOM', 'P-DELTA', 'P-OWN')); end $$;
-select t.ok('services of a shipment', 'the Incoterm stands here, with who arranges what', t.shipment_services('P-FIN') -> 'incoterm' @> '{"code": "FCA", "pre": "S", "main": "B"}', (t.shipment_services('P-FIN') -> 'incoterm')::text);
+select t.ok('services of a shipment', 'the Incoterm stands here, with who arranges what', t.shipment_services('P-FIN') -> 'incoterm' @> '{"code": "FCC", "pre": "S", "main": "B"}', (t.shipment_services('P-FIN') -> 'incoterm')::text);
 select t.ok('services of a shipment', 'the Incoterm says that the organization arranges one', t.service_of('P-FIN', 'S:DTRK') @> '{"who": "OWN", "move": "PDL", "item": null}', t.shipment_services('P-FIN')::text);
 select t.ok('services of a shipment', 'and the vendor another one', t.service_of('P-FIN', 'S:iPKG') @> '{"who": "OTHER", "move": "POR"}');
 select t.ok('services of a shipment', 'and that a third one is agreed in the contract', t.service_of('P-FIN', 'S:ILAC') @> '{"who": null, "move": "ALL"}');
 select t.ok('services of a shipment', 'a service of another mode of transport is not offered', t.service_of('P-FIN', 'S:iFUL') is null and t.service_of('P-FIN', 'S:dTRK') is null and t.service_of('P-HOME', 'S:dTRK') is not null);
 select t.ok('services of a shipment', 'the name comes in the languages of Master Data', t.service_of('P-FIN', 'S:DTRK') #>> '{names,ar}' = 'شاحنة من الميناء');
+
+-- FCA has two places (docs/adr/0047): at the shipper's premises the buyer pays the way to the carrier, at the carrier's premises the vendor does
+reset role;
+insert into md.svc (tenant_id, row_key, svc_code, svc_name) values (t.id('NILE'), 'T-PICK', 'T-PICK', 'Truck to the carrier');
+insert into md.icr (tenant_id, row_key, icr_code, flw_code, svc_code, mot_code, node, fcs, fcc, rule_source) values (t.id('NILE'), 'T-PICK', 'T-PICK', 'FIN', 'T-PICK', 'LCL', 'POR', true, false, 'Incoterms 2020');
+select t.ok('services of a shipment', 'under FCC the vendor brings the goods to the carrier', t.service_of('P-FIN', 'S:T-PICK') @> '{"who": "OTHER"}', t.service_of('P-FIN', 'S:T-PICK')::text);
+update public.shipments set incoterm = 'FCS' where id = t.id('P-FIN');
+select t.ok('services of a shipment', 'under FCS the organization fetches them', t.service_of('P-FIN', 'S:T-PICK') @> '{"who": "OWN"}' and t.shipment_services('P-FIN') -> 'incoterm' @> '{"code": "FCS", "pre": "B", "main": "B"}', (t.shipment_services('P-FIN') -> 'incoterm')::text);
+select t.refused('services of a shipment', 'FCA alone does not say which one it is', format('update public.shipments set incoterm = %L where id = %L', 'FCA', t.id('P-FIN')), 'FCA needs its place: choose FCS');
+update public.shipments set incoterm = 'FCC' where id = t.id('P-FIN');
+delete from md.icr where row_key = 'T-PICK';
+delete from md.svc where row_key = 'T-PICK';
+set role authenticated;
+select t.as_person('manager');
 
 -- ---------- chosen ----------
 select t.refused('services of a shipment', 'a service that does not fit', t.choose_services('P-FIN', 'S:iFUL'), 'Choose the services from the list');

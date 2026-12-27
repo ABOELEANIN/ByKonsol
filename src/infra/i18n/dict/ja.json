@@ -12045,5 +12045,11 @@
   "This organization has no Logistics Director: its Logistics Manager approves already": "この組織には物流ディレクターがいません。すでにロジスティクス管理者が承認しています",
   "This organization has no Logistics Manager": "この組織にはロジスティクス管理者がいません",
   "Only the Logistics Director hands over the approvals here": "ここで承認を引き継げるのは物流ディレクターだけです",
-  "The approvals of this organization go to its Logistics Director": "この組織の承認は物流ディレクターに送られます"
+  "The approvals of this organization go to its Logistics Director": "この組織の承認は物流ディレクターに送られます",
+  "Free Carrier, shipper premises": "運送人渡し（荷送人の施設）",
+  "Free Carrier, carrier premises": "運送人渡し（運送人の施設）",
+  "FCA (shipper premises)": "FCA（荷送人の施設）",
+  "FCA (carrier premises)": "FCA（運送人の施設）",
+  "FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "FCA には場所の指定が必要です。FCS（荷送人の施設）または FCC（運送人の施設）を選んでください",
+  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "注文 {a}：FCA には場所の指定が必要です。FCS（荷送人の施設）または FCC（運送人の施設）を選んでください"
 }

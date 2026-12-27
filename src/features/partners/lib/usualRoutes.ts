@@ -20,7 +20,7 @@ export type UsualRoutes = {
   /** The kinds of shipment with this organization: FIN and LIN from a vendor, FOU and LOU to a customer */
   kinds: string[]
   own: RouteSite[]
-  /** The facilities of the vendor or customer; each says for which kinds of shipment it can be chosen (docs/adr/0047) */
+  /** The facilities of the vendor or customer; each says for which kinds of shipment it can be chosen (docs/adr/0048) */
   party: (RouteSite & { kinds: string[] })[]
   routes: UsualRoute[]
 }

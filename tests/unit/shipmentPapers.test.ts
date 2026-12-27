@@ -66,6 +66,14 @@ describe('the papers of a shipment', () => {
     }
     expect(fact(0, 'ACID NO', { ...papers, acid: '77', ucr: null })).toBe('77')
   })
+  it('write the two places of FCA with the official name, which others know', () => {
+    const at = (incoterm: string) => ({ ...papers, incoterm, invoices: [{ ...papers.invoices[0], incoterm }] })
+    for (const paper of [0, 2]) {
+      expect(fact(paper, 'INCOTERM')).toBe('FOB')
+      expect(fact(paper, 'INCOTERM', at('FCS'))).toEqual({ word: 'FCA (shipper premises)' })
+      expect(fact(paper, 'INCOTERM', at('FCC'))).toEqual({ word: 'FCA (carrier premises)' })
+    }
+  })
   it('say only what is known', () => {
     expect(fact(0, 'SELLER')).toBe('Nile · 123')
     expect(fact(0, 'BUYER')).toBe('Marché')

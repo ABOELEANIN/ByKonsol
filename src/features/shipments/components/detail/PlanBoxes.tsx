@@ -37,7 +37,7 @@ const NONE = {
   Vendor: 'The vendor has no facility in the country of origin yet.',
   Customer: 'The customer has no facility in the country of destination yet.',
 }
-/** The facilities of one side: of the vendor or customer (party), or of the organization itself (docs/adr/0047). A missing one is
+/** The facilities of one side: of the vendor or customer (party), or of the organization itself (docs/adr/0048). A missing one is
  *  added where the facilities of that side are kept. */
 function SiteBox({ label, org, party, sites, value, set }: SiteProps & { set: (id: string) => void }) {
   const add = party ? `/external-organizations?q=${encodeURIComponent(org ?? '')}` : '/admin/locations'

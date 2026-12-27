@@ -1,4 +1,4 @@
-# 0047. Goods leave a facility of the vendor and arrive at one of the customer
+# 0048. Goods leave a facility of the vendor and arrive at one of the customer
 
 - Status: Accepted
 - Date: 2026-12-27

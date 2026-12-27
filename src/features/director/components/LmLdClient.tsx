@@ -139,7 +139,7 @@ const Change = ({ r, view, busy, openAssign, takeSeat, label }: RowProps & { lab
     )}
   </div>
 )
-/** Who approves: the Logistics Director where there is one, unless the Director delegated it (docs/adr/0048) */
+/** Who approves: the Logistics Director where there is one, unless the Director delegated it (docs/adr/0049) */
 function Approver({ r, busy, delegate }: RowProps) {
   if (!r.directors?.length) return <span>Logistics Manager</span>
   const on = !!r.lm_approves

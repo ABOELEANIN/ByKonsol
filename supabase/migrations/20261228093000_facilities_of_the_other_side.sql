@@ -1,5 +1,5 @@
 -- In FIN and LIN the goods leave a facility of the vendor in the country of origin, in FOU and LOU they arrive at a facility of the
--- customer in the country of destination: never at a facility of the organization itself (docs/adr/0047).
+-- customer in the country of destination: never at a facility of the organization itself (docs/adr/0048).
 
 -- The facilities of the vendor or customer that fit a kind of shipment. At home: those in the country of the organization. Abroad: those
 -- in another country; when there is none, all, because a vendor or customer in a free or economic zone is in the same country.

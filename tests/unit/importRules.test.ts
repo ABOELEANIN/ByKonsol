@@ -46,6 +46,9 @@ describe('an uploaded order', () => {
       ...['Order number is missing', 'Order date is missing or not a date', 'Unknown Incoterm "XXX"'],
       'No goods & services',
     ])
+    expect(check({ incoterm: 'FCA' })).toEqual([
+      ['FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)'],
+    ])
     expect(check({ approved_by: 'Mona' })).toEqual([['The day of the approval is missing']])
     expect(check({ approved_on: '2026-12-02' })).toEqual([
       ['Who approved the order, or the approval number, is missing'],

@@ -1,4 +1,4 @@
-# 0048. Approvals go to the Logistics Director where there is one, else to the Logistics Manager
+# 0049. Approvals go to the Logistics Director where there is one, else to the Logistics Manager
 
 - Status: Accepted
 - Date: 2026-12-27

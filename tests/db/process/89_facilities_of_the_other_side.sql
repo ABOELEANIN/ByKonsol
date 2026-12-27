@@ -1,4 +1,4 @@
--- Whose facilities THE MOVEMENT and the usual routes offer (docs/adr/0047): in FIN and LIN the origin is one of the vendor in the country
+-- Whose facilities THE MOVEMENT and the usual routes offer (docs/adr/0048): in FIN and LIN the origin is one of the vendor in the country
 -- of origin, in FOU and LOU the destination is one of the customer in the country of destination. Never one of the organization itself.
 set client_min_messages = warning;
 create function t.place(k text, org text, country text) returns void language plpgsql security definer as $$ declare v uuid; begin

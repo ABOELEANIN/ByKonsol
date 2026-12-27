@@ -12045,5 +12045,11 @@
   "This organization has no Logistics Director: its Logistics Manager approves already": "该组织没有物流总监：其物流经理已可审批",
   "This organization has no Logistics Manager": "该组织没有物流经理",
   "Only the Logistics Director hands over the approvals here": "这里只有物流总监可以移交审批",
-  "The approvals of this organization go to its Logistics Director": "该组织的审批交给其物流总监"
+  "The approvals of this organization go to its Logistics Director": "该组织的审批交给其物流总监",
+  "Free Carrier, shipper premises": "货交承运人（发货人场所）",
+  "Free Carrier, carrier premises": "货交承运人（承运人场所）",
+  "FCA (shipper premises)": "FCA（发货人场所）",
+  "FCA (carrier premises)": "FCA（承运人场所）",
+  "FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "FCA 需要指明地点：请选择 FCS（发货人场所）或 FCC（承运人场所）",
+  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "订单 {a}：FCA 需要指明地点：请选择 FCS（发货人场所）或 FCC（承运人场所）"
 }

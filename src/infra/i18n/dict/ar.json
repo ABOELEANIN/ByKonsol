@@ -12045,5 +12045,11 @@
   "This organization has no Logistics Director: its Logistics Manager approves already": "لا يوجد مدير لوجستيات عام في هذه المنشأة: مدير اللوجستيات يوافق بالفعل",
   "This organization has no Logistics Manager": "لا يوجد مدير لوجستيات في هذه المنشأة",
   "Only the Logistics Director hands over the approvals here": "مدير اللوجستيات العام وحده يسلّم الموافقات هنا",
-  "The approvals of this organization go to its Logistics Director": "موافقات هذه المنشأة تذهب إلى مدير اللوجستيات العام"
+  "The approvals of this organization go to its Logistics Director": "موافقات هذه المنشأة تذهب إلى مدير اللوجستيات العام",
+  "Free Carrier, shipper premises": "تسليم للناقل، منشأة الشاحن",
+  "Free Carrier, carrier premises": "تسليم للناقل، منشأة الناقل",
+  "FCA (shipper premises)": "FCA (منشأة الشاحن)",
+  "FCA (carrier premises)": "FCA (منشأة الناقل)",
+  "FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "يحتاج FCA إلى تحديد المكان: اختر FCS (منشأة الشاحن) أو FCC (منشأة الناقل)",
+  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "الطلب {a}: يحتاج FCA إلى تحديد المكان: اختر FCS (منشأة الشاحن) أو FCC (منشأة الناقل)"
 }

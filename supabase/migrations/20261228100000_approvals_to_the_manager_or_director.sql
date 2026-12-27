@@ -1,5 +1,5 @@
 -- Approvals go to the Logistics Manager. Where the organization has a Logistics Director they go to the Director, who can delegate them to
--- the Logistics Manager in LD/LM Management (docs/adr/0048). A person whose work role approves in an area keeps that right.
+-- the Logistics Manager in LD/LM Management (docs/adr/0049). A person whose work role approves in an area keeps that right.
 
 -- since when the Director lets the Logistics Manager of this organization approve; what was given before an earlier end does not count
 alter table public.director_organizations add column if not exists lm_approves_since timestamptz;

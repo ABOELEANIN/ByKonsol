@@ -167,7 +167,8 @@ select t.ok('orders from the ERP', 'nor an order of another organization', t.erp
 select t.ok('orders from the ERP', 'nor one from an unknown supplier', t.erp(t.msg('M-3', 'E-1', 1, jsonb_build_array(t.o_line(1, 'T-RAW', 100)), '{"party_tax_id": "999"}')) ->> 'reason' = 'PARTY');
 select t.ok('orders from the ERP', 'nor one without who approved it', t.erp(t.msg('M-4', 'E-1', 1, jsonb_build_array(t.o_line(1, 'T-RAW', 100)), '{"approved_by": ""}')) ->> 'reason' = 'FORMAT');
 select t.ok('orders from the ERP', 'nor one with a unit nobody knows, and nothing of it stays', t.erp(t.msg('M-5', 'E-1', 1, jsonb_build_array(t.o_line(1, 'T-RAW', 100), t.o_line(2, 'T-RAW2', 5, '{"uom": "BUCKET"}')))) ->> 'reason' = 'FORMAT' and not exists (select 1 from public.purchase_orders where order_no = 'E-1'));
-select t.ok('orders from the ERP', 'every refusal is kept with its reason', (select count(*) = 5 and bool_and(result = 'REFUSED' and said is not null) from ops.order_message));
+select t.ok('orders from the ERP', 'nor one with FCA, which does not say where the goods are handed over', t.erp(t.msg('M-5b', 'E-1', 1, jsonb_build_array(t.o_line(1, 'T-RAW', 100)), '{"incoterm": "FCA"}')) @> '{"reason": "INCOTERM", "error": "FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)"}');
+select t.ok('orders from the ERP', 'every refusal is kept with its reason', (select count(*) = 6 and bool_and(result = 'REFUSED' and said is not null) from ops.order_message));
 -- it breaks off halfway: the ERP is told, nothing of it stays, and the same message works afterwards
 create trigger zzz_broken after insert or update on ops.order_message for each row execute function t.broken();
 select t.refused('orders from the ERP', 'broken off halfway, the ERP gets no yes', format('select t.erp(%L)', t.msg('M-6', 'E-1', 1, jsonb_build_array(t.o_line(1, 'T-RAW', 1000), t.o_line(2, 'T-RAW2', 50)))), 'the disk is full');

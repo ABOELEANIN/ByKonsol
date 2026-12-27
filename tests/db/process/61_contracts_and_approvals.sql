@@ -202,7 +202,7 @@ select t.ok('approvals', 'after six days the Logistics Director is told', t.told
 set role authenticated;
 select t.as_person('manager');
 select t.ok('approvals', 'the page shows since how many days it waits', (t.waits('BILL', t.wait_bill('Of the manager')) ->> 'days')::int = 9 and public.fn_approvals() #>> '{setting,late}' = '6');
--- with a Logistics Director the approvals are the Director's, until they are delegated in LD/LM Management (docs/adr/0048)
+-- with a Logistics Director the approvals are the Director's, until they are delegated in LD/LM Management (docs/adr/0049)
 select t.ok('approvals', 'the Logistics Manager sees that it waits for the Director', t.waits('BILL', t.wait_bill('Of the manager')) ->> 'why' in ('OWN', 'DIRECTOR') and exists (select 1 from jsonb_array_elements(public.fn_approvals() -> 'waiting') w where w ->> 'why' = 'DIRECTOR'), (public.fn_approvals() -> 'waiting')::text);
 select t.refused('approvals', 'and does not decide', t.decide('BILL', t.wait_bill('Of the manager'), true), 'The Logistics Director approves this');
 select t.refused('approvals', 'nor on the page of the record', 'select cst.fn_work_tenant(''DUTY'', ''APPROVE'')', 'The Logistics Director approves this|permission denied');

@@ -12045,5 +12045,11 @@
   "This organization has no Logistics Director: its Logistics Manager approves already": "Esta organización no tiene director de logística: su gerente de logística ya aprueba",
   "This organization has no Logistics Manager": "Esta organización no tiene gerente de logística",
   "Only the Logistics Director hands over the approvals here": "Solo el director de logística cede las aprobaciones aquí",
-  "The approvals of this organization go to its Logistics Director": "Las aprobaciones de esta organización van a su director de logística"
+  "The approvals of this organization go to its Logistics Director": "Las aprobaciones de esta organización van a su director de logística",
+  "Free Carrier, shipper premises": "Franco transportista, instalaciones del expedidor",
+  "Free Carrier, carrier premises": "Franco transportista, instalaciones del transportista",
+  "FCA (shipper premises)": "FCA (instalaciones del expedidor)",
+  "FCA (carrier premises)": "FCA (instalaciones del transportista)",
+  "FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "FCA necesita su lugar: elija FCS (instalaciones del expedidor) o FCC (instalaciones del transportista)",
+  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "Pedido {a}: FCA necesita su lugar: elija FCS (instalaciones del expedidor) o FCC (instalaciones del transportista)"
 }
