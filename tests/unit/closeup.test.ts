@@ -155,6 +155,7 @@ describe('the stage', () => {
     const { stage } = open({ kind, ...more, cargo: [cargo('A', 2), cargo('B', 1, 'AIR')] })
     frames(4)
     expect(drawn).toHaveLength(4)
+    expect(stage().dist).toBe(7)
     expect([unitsOf(stage(), 'A'), unitsOf(stage(), 'B')]).toEqual([2, 1])
     stage().scene.updateMatrixWorld(true)
     stage().scene.traverse(o => expect(o.matrixWorld.elements.every(Number.isFinite)).toBe(true))
@@ -169,7 +170,7 @@ describe('the stage', () => {
     const tag = stage().tags[1].el as unknown as El
     tag.dispatchEvent(new Event('click'))
     expect([stage().mats.A.opacity, stage().mats.B.opacity]).toEqual([0.28, 1])
-    expect(stage().dist).toBeLessThan(far)
+    expect([far, stage().dist]).toEqual([7, 3])
     expect(stage().tags.map(t => t.el.style.opacity)).toEqual(['0.45', '1'])
     frames(2)
     tag.dispatchEvent(new Event('click'))
@@ -398,6 +399,8 @@ describe('the real models', () => {
       const size = o instanceof THREE.Mesh && o.geometry instanceof THREE.BoxGeometry && o.geometry.parameters
       if (size && size.depth === 12.2) boxes++
     })
+    // every scene opens at the same distance (owner, 27 December 2026)
+    expect(stageOf(view).dist).toBe(7)
     // three places: three, two and three high
     expect(boxes).toBe(8)
     view.closeCloseUp()
