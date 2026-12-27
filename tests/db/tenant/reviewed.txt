@@ -25,6 +25,7 @@ read | map_sim_carriers | account | sample carriers of the map simulator
 read | nav_menu_nodes | account | the menu
 read | ops.field_alias | account | names of shipment fields
 read | ops.field_dictionary | account | names of shipment fields
+read | ops.freight_type | account | containers, trucks and steps of volume or weight of each mode of transport
 read | ops.work_role | member | the kinds of work roles, the same list for every organization
 read | permissions | account | the list of permissions
 read | portal_roles | account | the list of roles
