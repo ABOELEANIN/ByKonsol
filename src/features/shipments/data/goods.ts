@@ -8,6 +8,12 @@ export const orderQueue = (db: Db, p: Json) => db.rpc('fn_order_queue', { p })
 /** public.fn_shipment_from_orders: creates and starts a shipment with these goods, or nothing at all. Gives its id. */
 export const shipmentFromOrders = (db: Db, p: Json) => db.rpc('fn_shipment_from_orders', { p })
 
+/** public.fn_shipment_start_choices: the kinds of shipment this person may create, and the vendors and customers with free goods. */
+export const startChoices = (db: Db) => db.rpc('fn_shipment_start_choices')
+
+/** public.fn_can_create_shipments: Purchasing creates inbound shipments, Sales outbound ones, managers both. */
+export const mayCreateShipments = (db: Db, kind: 'PO' | 'SO') => db.rpc('fn_can_create_shipments', { p_kind: kind })
+
 /** public.fn_shipment_goods: the goods of one shipment, their steps, and what holds the shipment. */
 export const shipmentGoods = (db: Db, id: string) => db.rpc('fn_shipment_goods', { p_shipment: id })
 

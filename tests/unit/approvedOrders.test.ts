@@ -73,6 +73,16 @@ describe('APPROVED ORDERS', () => {
     await act(async () => tick.click())
     expect(page.button('START A SHIPMENT')?.disabled).toBe(true)
   })
+  it('starts no shipment with the goods of two vendors', async () => {
+    const lines = [LINE, { ...LINE, id: 'l2', order_no: 'PO-2', party: 'v2', party_name: 'Nile Dyes' }]
+    await open(ApprovedClient, { isManager: true }, { 'rpc.fn_order_queue': { ...QUEUE, total: 2, lines } })
+    const ticks = [...(page.at as HTMLElement).querySelectorAll<HTMLInputElement>('td input[type=checkbox]')]
+    for (const t of ticks) await act(async () => t.click())
+    expect(page.button('START A SHIPMENT')?.disabled).toBe(true)
+    expect(page.text()).toContain('A shipment has goods of one vendor only')
+    await act(async () => ticks[1].click())
+    expect(page.button('START A SHIPMENT')?.disabled).toBe(false)
+  })
   it('turns pages, searches, and says why a line may not go', async () => {
     const refused = { ...approval, checked: { ...approval.checked, result: 'REFUSED' } }
     const lines = [

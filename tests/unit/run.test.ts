@@ -48,7 +48,7 @@ describe('the workflow run of a shipment', () => {
       'Book the truck',
       'Step',
       'Wait a day',
-      'Trigger',
+      'THE TRIGGER',
       'End',
       'APPROVAL',
       '',

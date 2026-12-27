@@ -107,7 +107,7 @@ export function boxName(v: Pick<RunView, 'nodes' | 'names'>, id: string | null):
   if (!n) return ''
   if (n.step_id) return v.names[n.step_id] || 'Step'
   if (n.label) return n.label
-  return n.kind === 'START' ? 'Trigger' : n.kind === 'END' ? 'End' : n.kind
+  return n.kind === 'START' ? 'THE TRIGGER' : n.kind === 'END' ? 'End' : n.kind
 }
 
 const taken = (f: RunBox) => (f.done_at ? new Date(f.done_at).getTime() - new Date(f.entered_at).getTime() : 0)

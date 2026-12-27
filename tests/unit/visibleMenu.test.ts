@@ -21,6 +21,10 @@ describe('visible menu', () => {
     expect(roles.map(has)).toEqual([true, true, true, true])
     expect([has('stakeholder_admin'), has('stakeholder_user')]).toEqual([false, false])
   })
+  it('SHIPMENTS also for Purchasing and Sales, who create them', () => {
+    expect(hrefs(menu('stakeholder_user'))).toContain('/shipments')
+    expect(hrefs(menu('logistics_manager'))).toContain('/shipments')
+  })
   it('process pages by the right to build, not by the role', () => {
     expect(hrefs(menu('portal_admin'))).not.toContain('/templates')
     expect(hrefs(menu('logistics_manager', { canBuildProcesses: true }))).toContain('/templates')

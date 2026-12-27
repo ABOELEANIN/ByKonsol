@@ -18,11 +18,18 @@ const [L1, L2] = ['1', '2'].map(n => `00000000-0000-4000-8000-00000000000${n}`)
 const NO = { error: { message: 'Not allowed' } }
 const MODE = 'select[required]'
 const count = () => server.calls.filter(c => c.on === 'rpc.fn_shipment_from_orders').length
+const parties = [
+  { id: 'v1', name: 'Delta', orders: 2, lines: 2 },
+  { id: 'v2', name: 'Nile Dyes', orders: 1, lines: 1 },
+]
+const choices = { PO: { may: true, parties }, SO: { may: true, parties } }
+const PARTY = 'select:not([required])'
 const base = { order_date: '2026-12-01', description: null, uom: 'KG', approved: 100, allocated: 60, why: null }
 const LINES = [
   {
     ...base,
     id: L1,
+    order_id: 'o1',
     order_no: 'PO-1',
     line_no: 1,
     item_code: 'YARN',
@@ -34,19 +41,20 @@ const LINES = [
   {
     ...base,
     id: L2,
+    order_id: 'o2',
     order_no: 'PO-2',
     line_no: 3,
     item_code: 'DYE',
     available: 5,
-    party: 'gone',
-    party_name: null,
+    party: 'v1',
+    party_name: 'Delta',
     incoterm: null,
   },
 ]
 /** The queue of the database: of one kind of order, and only the lines that are asked for */
 const queueOf = ({ value }: { value: unknown }) => {
-  const { p } = value as { p: { kind: string; lines?: string[] } }
-  const lines = LINES.filter(l => !p.lines || p.lines.includes(l.id))
+  const { p } = value as { p: { kind: string; lines?: string[]; order?: string } }
+  const lines = LINES.filter(l => (!p.lines || p.lines.includes(l.id)) && (!p.order || p.order === l.order_id))
   return { kind: p.kind, manager: true, total: lines.length, counts: {}, lines }
 }
 beforeEach(async () => {
@@ -60,7 +68,8 @@ beforeEach(async () => {
     { id: 'u1' },
   )
   backend.is = server.db
-  page = await partOf(NewShipmentForm, { counterparties: [{ id: 'v1', name: 'Delta' }] })
+  page = await partOf(NewShipmentForm, { choices })
+  await page.type('v1', PARTY)
   await soon()
   await page.type('FCL', MODE)
 })
@@ -84,6 +93,7 @@ const sent = () => (server.last('rpc.fn_shipment_from_orders', 'call') as { p: R
 
 it("takes the organization's own process, and opens the shipment", async () => {
   await page.press('LOU')
+  await soon()
   // a container does not go by local transport
   expect((page.at.querySelector(MODE) as HTMLSelectElement).value).toBe('')
   await page.type('JMB', MODE)
@@ -126,6 +136,12 @@ it('says when there is no process, or when the shipment is refused: nothing of i
 it('starts from no goods: nothing is created, and the page says what is missing', async () => {
   await send()
   expect(page.text()).toContain('Choose the goods of an approved order first')
+  await page.type('', PARTY)
+  await send()
+  expect(page.text()).toContain('Choose the customer first')
+  await page.press('FIN')
+  await send()
+  expect(page.text()).toContain('Choose the vendor first')
   expect(count()).toBe(0)
 })
 
@@ -142,6 +158,9 @@ it('takes several lines, takes one off again, keeps them abroad or at home, and 
   expect((server.last('rpc.fn_order_queue', 'call') as { p: { kind: string } }).p.kind).toBe('SO')
   await page.press('FIN')
   expect(page.button('REMOVE')).toBeFalsy()
+  // another way of shipping starts with whom
+  expect(page.at.querySelector('input[type=search]')).toBeNull()
+  await page.type('v2', PARTY)
   await soon()
   expect((server.last('rpc.fn_order_queue', 'call') as { p: { kind: string } }).p.kind).toBe('PO')
 })
@@ -150,7 +169,7 @@ it('brings the lines along that were ticked on APPROVED ORDERS', async () => {
   await page.leave()
   const ticked = new URL(newShipmentPage('PO', [L2]), 'https://e.example').searchParams
   const start = { kind: 'PO' as const, lines: linesOf(ticked.get('lines')) }
-  page = await partOf(NewShipmentForm, { counterparties: [{ id: 'v1', name: 'Delta' }], start })
+  page = await partOf(NewShipmentForm, { choices, start })
   await soon()
   expect(page.text()).toContain('PO-2 / 3 · DYE')
   await page.type('LCL', MODE)
@@ -160,7 +179,7 @@ it('brings the lines along that were ticked on APPROVED ORDERS', async () => {
   expect(linesOf(`${L1},x,${L1}`)).toEqual([L1])
   await page.leave()
   server.answers['rpc.fn_order_queue'] = NO
-  page = await partOf(NewShipmentForm, { counterparties: [], start })
+  page = await partOf(NewShipmentForm, { choices, start })
   await soon()
   expect(page.text()).toContain('ERROR: Not allowed')
 })
@@ -169,11 +188,82 @@ it('says when nothing is free, when nothing is found, or when the list cannot be
   const none = { total: 0, counts: {}, lines: [] }
   server.answers['rpc.fn_order_queue'] = { ...none, kind: 'PO' }
   await page.press('FIN')
+  await page.type('v1', PARTY)
   await says('No material of an approved purchase order is free.')
   server.answers['rpc.fn_order_queue'] = NO
   await page.press('LOU')
+  await page.type('v1', PARTY)
   await says('Not allowed')
   server.answers['rpc.fn_order_queue'] = { ...none, kind: 'SO', total: 200, lines: LINES }
   await page.press('TRY AGAIN')
   expect(page.text()).toContain('These are the first 100 lines')
+})
+
+it('takes a whole order at once, also the lines that the list does not show', async () => {
+  const third = {
+    ...LINES[0],
+    id: '00000000-0000-4000-8000-000000000003',
+    line_no: 2,
+    item_code: 'THREAD',
+    available: 7,
+  }
+  server.answers['rpc.fn_order_queue'] = ({ value }: { value: unknown }) => {
+    const { p } = value as { p: { order?: string; page?: number } }
+    if (!p.order) return { ...queueOf({ value }), lines: LINES }
+    return { kind: 'SO', manager: true, total: 2, counts: {}, lines: p.page === 1 ? [LINES[0]] : [third] }
+  }
+  await page.press('ADD')
+  await page.type('25', 'input[aria-label=QUANTITY]')
+  expect(page.text()).toContain('PARTIAL')
+  await page.press('LOU')
+  const whole = page.at.querySelector<HTMLButtonElement>('button[title="ADD WHOLE ORDER PO-2"]')
+  expect(whole).toBeTruthy()
+  await page.press('REMOVE')
+  await act(async () => page.at.querySelector<HTMLButtonElement>('button[title="ADD WHOLE ORDER PO-1"]')?.click())
+  await soon()
+  expect(page.text()).toContain('ORDERS: 1 · GOODS: 2')
+  expect(page.text()).not.toContain('PARTIAL')
+  await page.type('JMB', MODE)
+  await send()
+  expect(sent().lines).toEqual([
+    { line_id: L1, qty: 40 },
+    { line_id: third.id, qty: 7 },
+  ])
+  server.answers['rpc.fn_order_queue'] = NO
+  await act(async () => page.at.querySelector<HTMLButtonElement>('button[title="ADD WHOLE ORDER PO-2"]')?.click())
+  await soon()
+  expect(page.text()).toContain('Not allowed')
+})
+
+it('forgets the goods with another vendor, and takes only one along', async () => {
+  await page.press('ADD')
+  await page.type('v2', PARTY)
+  expect(page.button('REMOVE')).toBeFalsy()
+  await soon()
+  expect((server.last('rpc.fn_order_queue', 'call') as { p: { party: string } }).p.party).toBe('v2')
+  await page.leave()
+  server.answers['rpc.fn_order_queue'] = {
+    ...{ kind: 'PO', manager: true, total: 2, counts: {} },
+    lines: [LINES[0], { ...LINES[1], party: 'v2', party_name: 'Nile Dyes' }],
+  }
+  page = await partOf(NewShipmentForm, { choices, start: { kind: 'PO', lines: [L1, L2] } })
+  await soon()
+  expect(page.text()).toContain('A shipment has one vendor only: the goods of Delta were taken along.')
+  expect(page.at.querySelectorAll('input[aria-label=QUANTITY]')).toHaveLength(1)
+})
+
+it('shows each team its own shipments: Purchasing FIN and LIN, Sales FOU and LOU, others none', async () => {
+  const none = { may: false, parties: [] }
+  const shown = async (own: typeof choices | null) => {
+    await page.leave()
+    page = await partOf(NewShipmentForm, { choices: own, start: { kind: 'SO', lines: [] } })
+    return ['FOU', 'FIN', 'LOU', 'LIN'].filter(m => page.button(m))
+  }
+  expect(await shown({ ...choices, SO: none })).toEqual(['FIN', 'LIN'])
+  expect(await shown({ ...choices, PO: none })).toEqual(['FOU', 'LOU'])
+  expect(await shown({ PO: { may: true, parties: [] }, SO: none })).toEqual(['FIN', 'LIN'])
+  expect(page.text()).toContain('No material of an approved purchase order is free.')
+  expect(await shown({ PO: none, SO: none })).toEqual([])
+  expect(page.text()).toContain('Ask one of them or your Logistics Manager.')
+  expect(await shown(null)).toEqual([])
 })

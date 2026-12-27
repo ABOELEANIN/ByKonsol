@@ -362,6 +362,8 @@ test('a manager switches a module off for one user, and it is gone for that user
   await theirs.goto('/shipments/new')
   await expect(theirs.getByRole('button', { name: 'LIN', exact: true })).toBeVisible()
   await expect(theirs.getByRole('button', { name: 'FIN', exact: true })).toHaveCount(0)
+  // Purchasing creates inbound shipments only
+  await expect(theirs.getByRole('button', { name: 'LOU', exact: true })).toHaveCount(0)
   await page.goto('/shipments/new')
   await expect(page.getByRole('button', { name: 'FIN', exact: true })).toBeVisible()
 })
@@ -9075,7 +9077,7 @@ test('a new shipment: the ports are searched, and what is refused is told', asyn
   await list.getByRole('option', { name: /EGPSD/ }).click()
   await expect(main.getByText('EGPSD · Port Said (Egypt)')).toBeVisible()
   await main.getByTitle('Change port').click()
-  await main.getByText('NEW SHIPMENT', { exact: true }).click()
+  await main.getByText('THE TRIGGER', { exact: true }).click()
   await expect(main.getByText('EGPSD · Port Said (Egypt)')).toBeVisible()
   await main.getByTitle('Clear').click()
   await expect(ports).toHaveCount(2)
@@ -9090,6 +9092,10 @@ test('a new shipment: the ports are searched, and what is refused is told', asyn
       .getByRole('button')
   await mode.selectOption('FCL')
   await create.click()
+  await expect(main.getByText('Choose the customer first')).toBeVisible()
+  const party = screenSql(`select t.id('DELTA')`)
+  await main.getByLabel('CUSTOMER *').selectOption(party)
+  await create.click()
   await expect(main.getByText('Choose the goods of an approved order first')).toBeVisible()
   await add('SO-UP / 1').click()
 
@@ -9097,6 +9103,8 @@ test('a new shipment: the ports are searched, and what is refused is told', asyn
   await create.click()
   await expect(main.getByText('There is no process for this module yet.')).toBeVisible()
   await main.getByRole('button', { name: 'FIN', exact: true }).click()
+  // the other way has vendors instead of customers
+  await main.getByLabel('VENDOR *').selectOption(party)
   await main.getByLabel('Search an order, goods or an organization').fill('PO-')
   await add('PO-UP-1 / 1').click()
   // nobody has compared the approval of the other one with the ERP yet

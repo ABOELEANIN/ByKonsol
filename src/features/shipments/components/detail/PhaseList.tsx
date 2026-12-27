@@ -8,7 +8,14 @@ import { font } from './look'
 
 type Step = NonNullable<Awaited<ReturnType<typeof shipmentSteps>>['data']>[number]
 type Phase = ReturnType<typeof stepsByPhase<Step>>[number]
-type Ship = { id: string; reference: string | null; color: string; canSkip: boolean; tools: SystemTool[] }
+type Ship = {
+  id: string
+  reference: string | null
+  color: string
+  canSkip: boolean
+  tools: SystemTool[]
+  created?: string | null
+}
 
 const stepStatusColor: Record<string, string> = {
   PENDING: 'var(--byk-dim)',
@@ -149,6 +156,26 @@ function StepLine({ ss, last, m }: { ss: Phase['steps'][number]; last: boolean; 
   )
 }
 
+const day = (at: string) =>
+  new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+
+/** Step 1 of every process: Purchasing or Sales created the shipment, and that started all the others */
+function Trigger({ created }: { created: string }) {
+  return (
+    <div
+      style={{
+        ...{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 20px', borderRadius: 10 },
+        ...{ background: 'var(--byk-surface)', border: '1px solid var(--byk-border)', fontFamily: font, fontSize: 13 },
+      }}
+    >
+      <span style={{ width: 8, height: 8, borderRadius: '50%', background: stepStatusColor.COMPLETED }} />
+      <span style={{ fontWeight: 700, color: 'var(--byk-text)', letterSpacing: '0.03em' }}>THE TRIGGER</span>
+      <span style={{ color: 'var(--byk-dim)' }}>Shipment created</span>
+      <span style={{ color: 'var(--byk-dim)' }}>{day(created)}</span>
+    </div>
+  )
+}
+
 function NoSteps({ failed }: { failed: boolean }) {
   return (
     <div
@@ -189,6 +216,7 @@ export function PhaseList({ steps, m }: { steps: Step[] | null; m: Ship }) {
       >
         WORKFLOW PHASES
       </div>
+      {m.created && <Trigger created={m.created} />}
       {phases.map(p => (
         <CollapseCard
           key={p.phase.id}

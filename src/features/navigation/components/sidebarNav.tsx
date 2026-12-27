@@ -48,7 +48,8 @@ export const navItems: NavItem[] = [
   { href: '/whatsapp', label: 'WHATSAPP', icon: '✆', roles: ALL },
   { href: '/wecom', label: 'WECOM', icon: '✆', roles: ALL },
   { href: '/dashboard', label: 'DASHBOARD', icon: '◈', roles: MANAGERS },
-  { href: '/shipments', label: 'SHIPMENTS', icon: '◧', roles: MANAGERS },
+  // Purchasing and Sales create the shipments (owner, 27 Dec 2026); the database decides who sees which
+  { href: '/shipments', label: 'SHIPMENTS', icon: '◧', roles: ALL },
   { href: '/approvals', label: 'APPROVALS', icon: '✓', roles: ALL },
   { href: '/orders/approved', label: 'APPROVED ORDERS', icon: '✓', roles: ALL },
   { href: '/orders/purchase', label: 'PURCHASE ORDERS', icon: '⇲', roles: ALL },

@@ -61,6 +61,12 @@ const fileFor = async (supabase: Awaited<ReturnType<typeof createClient>>, id: s
     ? recordOf<ShipmentFile>((await shipmentFile(supabase, id)).data)
     : null
 
+/** When the shipment was created, and whether it runs without a flow: only then a step can be skipped by hand */
+const beginOf = (d: { flow_version: number | null; created_at: string | null } | null) => ({
+  canSkip: !d?.flow_version,
+  created: d?.created_at,
+})
+
 export default async function ShipmentDetailPage(props: { params: Promise<{ id: string }> }) {
   const { id } = await props.params
   const supabase = await createClient()
@@ -127,7 +133,13 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
       {detail?.tenant_id && <ShipmentEmails shipmentId={id} />}
       <PhaseList
         steps={steps}
-        m={{ id, reference, color: colorOf(module_code), canSkip: !detail?.flow_version, tools }}
+        m={{
+          id,
+          reference,
+          color: colorOf(module_code),
+          ...beginOf(detail),
+          tools, 
+        }}
       />
       <ToolLinks tools={toolsOf(tools, module_code)} id={id} reference={reference} />
     </div>

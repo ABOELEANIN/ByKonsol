@@ -3606,6 +3606,12 @@ export type Database = {
         }
         Returns: boolean
       }
+      fn_can_create_shipments: {
+        Args: {
+          p_kind: string | null
+        }
+        Returns: boolean
+      }
       fn_can_edit_orders: {
         Args: {
           p_kind: string | null
@@ -7086,6 +7092,10 @@ export type Database = {
           p_shipment: string | null
         }
         Returns: undefined
+      }
+      fn_shipment_start_choices: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
       }
       fn_shipment_step_detail: {
         Args: {

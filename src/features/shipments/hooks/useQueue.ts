@@ -6,18 +6,18 @@ import { orderQueue } from '../data/goods'
 import type { Queue } from '../lib/goods'
 import type { OrderKind } from '../lib/shipmentOrders'
 
-/** The lines of approved orders that match a search, a hundred at a time */
-export function useQueue(kind: OrderKind, show: string, search: string, page: number) {
+/** The lines of approved orders that match a search, a hundred at a time; with `party`, only those of this vendor or customer */
+export function useQueue(kind: OrderKind, show: string, search: string, page: number, party = '') {
   const [queue, setQueue] = useState<Queue | null>(null)
   const [why, setWhy] = useState('')
   const latest = useLatest()
   const load = useCallback(async () => {
     const mine = latest()
-    const answer = await orderQueue(createClient(), { kind, show, search, page })
+    const answer = await orderQueue(createClient(), { kind, show, search, page, party })
     if (!mine()) return
     setWhy(unread(answer))
     setQueue(recordOf<Queue>(answer.data))
-  }, [kind, show, search, page, latest])
+  }, [kind, show, search, page, party, latest])
   useEffect(() => {
     const soon = setTimeout(() => void load(), search ? 300 : 0)
     return () => clearTimeout(soon)
