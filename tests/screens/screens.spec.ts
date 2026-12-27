@@ -326,6 +326,16 @@ test('the side menu works with the keyboard, and shows where you are', async ({ 
   await page.waitForURL('**/my-map')
 })
 
+test('every page and group of the side menu is shown in capitals, however its name was typed', async ({ page }) => {
+  await signIn(page, 'manager')
+  await page.goto('/shipments')
+  const lines = page.getByRole('navigation').first().locator('a, button')
+  await expect(lines.nth(3)).toBeVisible()
+  expect(await page.getByRole('navigation').first().locator('button').count()).toBeGreaterThan(2)
+  const styles = await lines.evaluateAll(all => all.map(e => getComputedStyle(e).textTransform))
+  expect([...new Set(styles)]).toEqual(['uppercase'])
+})
+
 test('the side menu shows how much is saved on this device, in a browser tab too', async ({ page }) => {
   await signIn(page, 'manager')
   await page.goto('/shipments')
