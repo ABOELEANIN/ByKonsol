@@ -42,7 +42,7 @@ as $$
 $$;
 
 -- Is this change put back at the next reset? Yes for a visitor, and for everybody who works in a demo organization or as one of its external
--- organizations, also acting. A portal admin who acts for nobody: only rows that belong to a demo organization.
+-- organizations, also acting; a Portal Customer on the list of a demo organization is not one of them. A portal admin who acts for nobody: only rows that belong to a demo organization.
 create function core.fn_demo_kept(p_table text, p_row jsonb, p_ctx jsonb) returns boolean
 language plpgsql stable security definer set search_path to ''
 as $$
@@ -58,7 +58,8 @@ begin
     v_works := right(v_known, 1) = 't';
   else
     v_works := exists (select 1 from core.demo_account d where d.organization_id::text = v_tenant)
-      or coalesce(core.fn_demo_org_ours((select o.org_uid::text from core.organizations o where o.organization_id::text = v_tenant)), false);
+      or (core.portal_account(v_tenant::uuid) = 'partner' and core.fn_demo_org_ours((select o.org_uid::text from core.organizations o where o.organization_id::text = v_tenant)));
+    v_works := coalesce(v_works, false);
     perform set_config('byk.demo', v_key || '=' || case when v_works then 't' else 'f' end, true);
   end if;
   if v_works then
@@ -70,7 +71,8 @@ begin
   if not coalesce((p_ctx ->> 'pa')::boolean, false) then return false; end if;
   return exists (select 1 from core.demo_account d join core.organizations o on o.organization_id = d.organization_id
       where d.organization_id::text in (p_row ->> 'tenant_id', p_row ->> 'organization_id') or o.org_uid::text in (p_row ->> 'org_uid', p_row ->> 'organization_uid'))
-    or (p_table in ('core.organizations', 'core.org_identifiers', 'core.org_locations') and core.fn_demo_org_ours(p_row ->> 'org_uid'));
+    or (p_table in ('core.organizations', 'core.org_identifiers', 'core.org_locations') and core.fn_demo_org_ours(p_row ->> 'org_uid')
+      and exists (select 1 from core.organizations o where o.org_uid::text = p_row ->> 'org_uid' and core.portal_account(o.organization_id) = 'partner'));
 end $$;
 revoke all on function core.fn_demo_kept(text, jsonb, jsonb) from public, anon, authenticated;
 comment on function core.fn_demo_kept(text, jsonb, jsonb) is 'Whether a change is kept in core.demo_change, to be put back at the next reset of the demo';

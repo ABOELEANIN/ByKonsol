@@ -135,6 +135,8 @@ create function pg_temp.script() returns void language sql as $$
 select pg_temp.script();
 update public.purchase_orders set notes = 'starting point' where id = t.id('po');
 select t.ok('demo', 'what a script writes is the starting point', not exists (select 1 from core.demo_change));
+insert into core.organization_partners (organization_uid, partner_uid) select o.org_uid, v.org_uid from core.organizations o, core.organizations v where o.organization_id = t.id('NILE') and v.organization_id = t.id('OTHER') on conflict do nothing;
+select t.ok('demo', 'a Portal Customer that only a demo organization has on its list', core.fn_demo_org_ours((select org_uid::text from core.organizations where organization_id = t.id('OTHER'))) and core.portal_account(t.id('OTHER')) = 'customer');
 create temp table admin_was as select full_name, updated_at from public.users where id = t.id('platform');
 truncate t.demo_print;
 select t.demo_look('before');
@@ -149,7 +151,7 @@ select pg_temp.signs_in('other_manager');
 reset role;
 with x as (insert into public.shipments (tenant_id, template_id, module_id, reference) values (t.id('OTHER'), t.id('template'), t.id('module'), 'NOT-DEMO') returning id) select t.keep('NOT-DEMO', id) from x;
 select t.ok('demo', 'what people with a password change in the demo waits for the reset', (select count(*) > 5 and bool_and(not by_visitor) from core.demo_change));
-select t.ok('demo', 'another organization is not part of it', not exists (select 1 from core.demo_change c where c.row_key ->> 'id' = t.id('NOT-DEMO')::text or t.id('OTHER')::text in (c.old_row ->> 'tenant_id', c.new_row ->> 'tenant_id')));
+select t.ok('demo', 'and keeps its own work', not exists (select 1 from core.demo_change c where c.row_key ->> 'id' = t.id('NOT-DEMO')::text or t.id('OTHER')::text in (c.old_row ->> 'tenant_id', c.new_row ->> 'tenant_id')));
 select pg_temp.signs_in('platform');
 update public.shipments set incoterm = 'FOB' where id = t.id('NOT-DEMO');
 update public.users set full_name = 'At WORK' where id = t.id('platform');

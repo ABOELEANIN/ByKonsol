@@ -11,7 +11,7 @@ their requests, tenders and orders behind. The owner wants the demo organization
 ## Decision
 
 - **Everybody's changes are kept.** `core.fn_demo_kept` answers for each change whether it belongs to the demo: everything of a visitor, of people who work in
-  a demo organization or as one of its external organizations (also acting), and the rows of a demo organization that a portal admin changes without acting.
+  a demo organization or as one of its external organizations (also acting; never a Portal Customer), and the rows of a demo organization that a portal admin changes without acting.
 - **Scripts write the starting point.** A script or a scheduled job has no sign-in (no `session_id` in the claims), so what it writes stays. Demo data are changed
   by scripts only.
 - **A job puts it back.** `demo-reset` runs `core.fn_demo_reset_job` every second day at 03:00 UTC, counted from 29 December 2026, and once more half an hour later
