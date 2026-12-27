@@ -1,5 +1,5 @@
 import { useEffect, type RefObject } from 'react'
-import { zDist, type LMap, type Sel } from '../../lib/map-helpers'
+import { kmDist, PICKED, zDist, type LMap, type Sel } from '../../lib/map-helpers'
 import { pointsOf } from '../../lib/mapFilter'
 import type { MapSource } from '../../lib/mapSource'
 import type { Ship } from '../../lib/mapLib'
@@ -18,9 +18,10 @@ type In = {
 /** Moves the map to a shipment, to all of them, or to what a search leaves */
 export function useMapMoves({ view, w3Ready, mapReady, w3Ref, mapRef, q, ships, setSel }: In) {
   // one way to move either map
-  const flyTo = (lat: number, lon: number, zoom: number) => {
+  const flyTo = (lat: number, lon: number, onTheWay: boolean) => {
+    const { km, zoom } = onTheWay ? PICKED.way : PICKED.place
     if (view === '3D') {
-      w3Ref.current?.flyTo(lat, lon, zDist(zoom))
+      w3Ref.current?.flyTo(lat, lon, kmDist(km))
       return
     }
     const map = mapRef.current
@@ -40,7 +41,12 @@ export function useMapMoves({ view, w3Ready, mapReady, w3Ref, mapRef, q, ships, 
     if (!(view === '3D' ? w3Ready : mapReady) || !q.trim()) return
     const t = setTimeout(() => {
       const pts = pointsOf(ships)
-      if (pts.length === 1) flyTo(pts[0][0], pts[0][1], 7)
+      if (pts.length === 1)
+        flyTo(
+          pts[0][0],
+          pts[0][1],
+          ships.some(s => s.status === 'IN_TRANSIT'),
+        )
       else if (pts.length > 1) flyBounds(pts, 7)
       if (ships.length === 1) setSel({ type: 'ship', id: ships[0].id })
     }, 250)
@@ -50,7 +56,7 @@ export function useMapMoves({ view, w3Ready, mapReady, w3Ref, mapRef, q, ships, 
 
   const focusShip = (s: Ship) => {
     setSel({ type: 'ship', id: s.id })
-    if (s.lat != null && s.lon != null) flyTo(s.lat, s.lon, s.status === 'IN_TRANSIT' ? 6 : 9)
+    if (s.lat != null && s.lon != null) flyTo(s.lat, s.lon, s.status === 'IN_TRANSIT')
   }
   const resetView = () => {
     setSel(null)

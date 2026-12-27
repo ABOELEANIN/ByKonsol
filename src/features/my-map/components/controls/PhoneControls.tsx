@@ -2,6 +2,7 @@ import type { MyMap } from '../useMyMap'
 import { ColourBy, CountryPicker, CustomerPicker, PortTypes } from './MapChoices'
 import { FullButton, MapSwitches, SettingsButton, TiltSwitches } from './ToolButtons'
 import { ViewButtons } from './ViewButtons'
+import { ViewLevel } from './ViewLevel'
 
 /** The buttons on a phone: settings and full screen beside the search, zoom and home under the thumb */
 export function PhoneControls({ m, globe }: { m: MyMap; globe: boolean }) {
@@ -17,6 +18,7 @@ export function PhoneControls({ m, globe }: { m: MyMap; globe: boolean }) {
         {!inCloseUp && <SettingsButton m={m} />}
         <FullButton m={m} />
       </div>
+      <PhoneLevel globe={globe} closeUp={inCloseUp} />
       {mapOpt && !inCloseUp && <PhoneSettings m={m} globe={globe} />}
       {globe && bottomFree && (
         <div style={{ position: 'absolute', zIndex: 999, bottom: 34, insetInlineEnd: 10 }}>
@@ -24,6 +26,16 @@ export function PhoneControls({ m, globe }: { m: MyMap; globe: boolean }) {
         </div>
       )}
     </>
+  )
+}
+
+/** Below the buttons at the top, so that it is also seen over the details of a shipment */
+function PhoneLevel({ globe, closeUp }: { globe: boolean; closeUp: boolean }) {
+  if (!globe && !closeUp) return null
+  return (
+    <div style={{ position: 'absolute', zIndex: 999, top: 60, insetInlineEnd: 10, pointerEvents: 'none' }}>
+      <ViewLevel closeUp={closeUp} />
+    </div>
   )
 }
 

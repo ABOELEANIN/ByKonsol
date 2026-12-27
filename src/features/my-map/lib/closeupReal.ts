@@ -32,17 +32,17 @@ const MAIN_DECK = { box: [2.2, 2.1, 3], room: 'DECK' as const }
 const LOWER_DECK = { box: [1.5, 1.5, 1.45], room: 'BELLY' as const }
 /** Ships that leave with an empty deck in the model: other people's containers are drawn on it */
 const OPEN_DECK = ['ship-container-feeder', 'ship-river-barge', 'ship-general-cargo']
-/** Distance, turn, tilt and height of the first look at places that are larger or higher than the others */
+/** Turn, tilt and height of the first look at places that are larger or higher than the others */
 const LOOK: Record<string, number[]> = {
-  'place-sea-port': [11.5, 0.3, 0.56, 0.1],
-  'place-airport': [8.5, 0.5, 0.5, 0.2],
-  'place-oil-terminal': [10, 0.3, 0.56, 0.1],
-  'place-roro-terminal': [10, 0.3, 0.62, 0.1],
-  'place-bulk-terminal': [10, 0.3, 0.56, 0.1],
-  'place-waterway': [8, 0.3, 0.52, 0.1],
-  'place-dry-port': [8, 0.4, 0.52, 0.1],
-  'place-multimodal': [7.8, 0.3, 0.92, 0],
-  'place-office': [7, 0.5, 0.35, 0.65],
+  'place-sea-port': [0.3, 0.56, 0.1],
+  'place-airport': [0.5, 0.5, 0.2],
+  'place-oil-terminal': [0.3, 0.56, 0.1],
+  'place-roro-terminal': [0.3, 0.62, 0.1],
+  'place-bulk-terminal': [0.3, 0.56, 0.1],
+  'place-waterway': [0.3, 0.52, 0.1],
+  'place-dry-port': [0.4, 0.52, 0.1],
+  'place-multimodal': [0.3, 0.92, 0],
+  'place-office': [0.5, 0.35, 0.65],
 }
 const AIR = /airport|air-cargo/
 const BY_THE_SEA = /sea-port|waterway|oil-terminal|roro-terminal|bulk-terminal/
@@ -107,7 +107,6 @@ export abstract class CloseUpReal extends CloseUpScene {
     if (kind === 'VESSEL') this.atSea(st, mover, underway)
     else if (kind === 'FLIGHT') this.flying(st, mover, inner, scene, underway)
     else this.driving(st, scene, underway)
-    st.dist = st.home = { VESSEL: 3.7, FLIGHT: 3.7 }[kind] ?? 3.6
     this.names(inner, scene, st.spec, model.size[2])
     return this.carrierSlots(kind, model, scene)
   }
@@ -220,8 +219,8 @@ export abstract class CloseUpReal extends CloseUpScene {
     this.beside(inner, scene, model, beside)
     this.signs(st, model.slots)
     this.flags(inner, model.name, st.spec)
-    const [dist, yaw, pitch, up] = LOOK[model.name] || [5.6, 0.5, 0.42, 0.25]
-    Object.assign(st, { dist, yaw, pitch, maxD: 18 })
+    const [yaw, pitch, up] = LOOK[model.name] || [0.5, 0.42, 0.25]
+    Object.assign(st, { yaw, pitch, maxD: 18 })
     st.want.set(0, up, 0)
     const sea20 = [BOX_20[2], BOX_20[1], BOX_20[0]]
     return model.slots.map(p => ({ p, type: 'REAL', box: [2.4, 1.9, 2.4], sea: sea20, room: 'YARD' }))

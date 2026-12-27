@@ -181,7 +181,7 @@ export function useMyMap({ isAdmin, companyName, startFull }: Args) {
   pickRef.current = p => {
     const at = (p.type === 'carrier' ? data?.carriers : places)?.find(x => x.key === p.key)
     setSel({ type: p.type, key: p.key })
-    if (at) flyTo(at.lat, at.lon, 8)
+    if (at) flyTo(at.lat, at.lon, 'state' in at && at.state === 'UNDERWAY')
   }
 
   const close = useCloseUp({ target, data, globe: view === '3D', w3Ready, w3El, stageRef, setSel, now: nowMs })

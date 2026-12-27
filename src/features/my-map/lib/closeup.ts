@@ -1,5 +1,6 @@
 // My MAP close-up: one ship, plane, truck or site with its cargo, drawn with three.js (loaded on first use).
 // All models are built from simple shapes in world3d-models.ts.
+import { showCloseUpLevel } from './viewLevel'
 import type { Count } from './portDays'
 import type { Slot, Stage } from './closeupScene'
 import { CloseUpReal } from './closeupReal'
@@ -24,12 +25,15 @@ const twinOf = ({ kind, type, sub }: W3CloseUp) =>
 
 type Yard = { x: number; z: number; cols: number; rows: number; dx: number; dz: number }
 const YARD: Yard = { x: -0.6, z: 0.95, cols: 6, rows: 3, dx: 0.3, dz: 0.34 }
-/** Where a place has its yard and its name board, and from how far it is looked at */
-const LOOKS: Record<string, { yard: Yard; board: [number, number]; x: number; dist: number }> = {
-  PORT: { yard: { x: 1.2, z: -0.95, cols: 4, rows: 5, dx: 0.3, dz: 0.34 }, board: [-1.15, 0.2], x: 0.4, dist: 4.8 },
-  AIRPORT: { yard: { x: 1.35, z: -0.7, cols: 4, rows: 5, dx: 0.3, dz: 0.32 }, board: [-1.15, 0.95], x: 0.4, dist: 4.8 },
-  OFFICE: { yard: YARD, board: [-1.3, 0.8], x: 0, dist: 5.2 },
-  SITE: { yard: YARD, board: [-1.3, 0.8], x: 0, dist: 4.8 },
+/** How far the camera stands when a scene opens, and from a piece of cargo that was clicked (owner, 27 December 2026) */
+const OPENS_AT = 7
+const CARGO_AT = 3
+/** Where a place has its yard and its name board */
+const LOOKS: Record<string, { yard: Yard; board: [number, number]; x: number }> = {
+  PORT: { yard: { x: 1.2, z: -0.95, cols: 4, rows: 5, dx: 0.3, dz: 0.34 }, board: [-1.15, 0.2], x: 0.4 },
+  AIRPORT: { yard: { x: 1.35, z: -0.7, cols: 4, rows: 5, dx: 0.3, dz: 0.32 }, board: [-1.15, 0.95], x: 0.4 },
+  OFFICE: { yard: YARD, board: [-1.3, 0.8], x: 0 },
+  SITE: { yard: YARD, board: [-1.3, 0.8], x: 0 },
 }
 function yardSlots(yard: Yard, type: string) {
   const slots: Slot[] = []
@@ -254,7 +258,7 @@ export class CloseUpStage extends CloseUpReal {
       root,
       yaw: 2.35,
       pitch: 0.4,
-      dist: 4.4,
+      dist: OPENS_AT,
       minD: 1.1,
       maxD: 12,
       tgt: new T.Vector3(0, 0.4, 0),
@@ -269,6 +273,7 @@ export class CloseUpStage extends CloseUpReal {
       loads: {},
       skins: [],
       focus: null,
+      near: false,
       home: 4.4,
       anim: [],
       out: 0,
@@ -285,7 +290,7 @@ export class CloseUpStage extends CloseUpReal {
     this.stage = st
     this.renderer.shadowMap.needsUpdate = true
     this.resize()
-    if (focus) this.focusCargo(focus)
+    this.markAgain(focus, keep)
   }
 
   /** The model from simple shapes, with its surroundings */
@@ -310,7 +315,6 @@ export class CloseUpStage extends CloseUpReal {
     this.decal(carry, spec.name.toUpperCase(), 0.9, 0.1, '#FFFFFF', null, [-0.437, 0.23, -0.1], -Math.PI / 2)
     this.decal(carry, spec.name.toUpperCase(), 0.56, 0.075, '#FFFFFF', null, [0, 0.25, 1.257], 0)
     st.yaw = 2.3
-    st.dist = 4.6
     st.want.set(0, 0.45, 0)
     return s.map(p => ({ p: [p[0], p[1], p[2]], type: 'BOX' }))
   }
@@ -345,7 +349,6 @@ export class CloseUpStage extends CloseUpReal {
     }
     st.yaw = 2.0
     st.pitch = 0.32
-    st.dist = 4.0
     st.want.set(0, root.position.y, -0.1)
     return slots
   }
@@ -360,7 +363,6 @@ export class CloseUpStage extends CloseUpReal {
     this.ground(sc, '#D8C9A6')
     this.stageRoad(st, spec.state === 'UNDERWAY')
     st.yaw = 2.2
-    st.dist = 3.4
     st.want.set(0, 0.45, 0)
     return slots
   }
@@ -385,7 +387,6 @@ export class CloseUpStage extends CloseUpReal {
     this.nameBoard(sc, spec.name, '#0F3B57', look.board[0], look.board[1])
     st.yaw = twin ? 0.2 : 0.55
     st.pitch = 0.5
-    st.dist = twin ? 6.2 : look.dist
     st.want.set(look.x, 0.35, 0.35)
     const type = cargo.length && cargo.every(c => c.mode === 'SEA') ? 'GBOX' : 'GPAL'
     return yardSlots(look.yard, type)
@@ -499,8 +500,15 @@ export class CloseUpStage extends CloseUpReal {
     if (bg && 'dispose' in bg) bg.dispose()
   }
 
-  /** Light up one shipment's cargo and dim the rest (null shows all). */
-  focusCargo(ref: string | null) {
+  /** New facts about the same scene: the mark stays, and the camera stays at the cargo if it was there */
+  private markAgain(ref: string | null, before: Stage | null) {
+    if (!ref) return
+    if (before?.near) this.focusCargo(ref)
+    else this.markCargo(ref)
+  }
+
+  /** Light up one shipment's cargo and dim the rest (null shows all); the camera stays where it is */
+  markCargo(ref: string | null) {
     this.marked = ref
     const st = this.stage
     if (!st) return
@@ -516,6 +524,17 @@ export class CloseUpStage extends CloseUpReal {
     st.units.forEach(u => {
       if (u.edge) u.edge.visible = !ref || u.ref === ref
     })
+    st.tags.forEach(tg => {
+      tg.el.style.opacity = !ref || tg.ref === ref ? '1' : '0.45'
+    })
+  }
+
+  /** The same, and the camera goes to the cargo (null: back to the whole scene) */
+  focusCargo(ref: string | null) {
+    this.markCargo(ref)
+    const st = this.stage
+    if (!st) return
+    st.near = !!ref
     if (ref) {
       const us = st.units.filter(u => u.ref === ref)
       if (us.length) {
@@ -523,15 +542,12 @@ export class CloseUpStage extends CloseUpReal {
         us.forEach(u => c.add(u.mesh.getWorldPosition(new this.T.Vector3())))
         c.multiplyScalar(1 / us.length)
         st.want.copy(c)
-        st.dist = Math.min(st.dist, this.stageNear(st.spec.kind))
+        st.dist = Math.min(st.dist, CARGO_AT)
       }
     } else {
       st.want.copy(st.start)
       st.dist = Math.max(st.dist, st.home)
     }
-    st.tags.forEach(tg => {
-      tg.el.style.opacity = !ref || tg.ref === ref ? '1' : '0.45'
-    })
   }
 
   /** The days of demurrage and storage under the name of each shipment; they change while the close-up is open */
@@ -552,9 +568,6 @@ export class CloseUpStage extends CloseUpReal {
     })
   }
 
-  private stageNear(kind: string) {
-    return kind === 'FLIGHT' ? 2.0 : kind === 'TRUCK' ? 2.2 : 2.8
-  }
   private kitFor(kind: string, seed: number, vtype?: string | null) {
     const T = this.T
     const vt = vesselType(vtype)
@@ -616,7 +629,7 @@ export class CloseUpStage extends CloseUpReal {
       false,
     )[0]
     const ref = hit ? hit.object.userData.cargo : null
-    this.focusCargo(ref && st.focus !== ref ? ref : null)
+    this.focusCargo(ref && !(st.near && st.focus === ref) ? ref : null)
     if (this.onCargo) this.onCargo(st.focus)
   }
   /** Moves the picture aside for a panel that lies over it */
@@ -631,6 +644,7 @@ export class CloseUpStage extends CloseUpReal {
     const T = this.T
     if (st.auto) st.yaw += dt * 0.1
     st.tgt.lerp(st.want, Math.min(1, dt * 4))
+    showCloseUpLevel(st.dist)
     const cam = st.cam
     const w = this.el.clientWidth,
       h = this.el.clientHeight

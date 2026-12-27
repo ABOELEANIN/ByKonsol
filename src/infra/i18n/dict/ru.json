@@ -11607,5 +11607,6 @@
   "SHIPMENT REPORTS": "ОТЧЁТЫ ПО ОТПРАВКАМ",
   "{a} is made for loose cargo on board a ship. For containers, air and road use {b}.": "{a} предназначен для неконтейнерных грузов на борту судна. Для контейнеров, авиа- и автоперевозок используйте {b}.",
   "This HS code is not in the list of HS codes. Choose one of the list.": "Этого кода ТН ВЭД (HS) нет в списке кодов HS. Выберите код из списка.",
-  "This country of origin is not in the list of countries. Use its code of two letters, such as EG.": "Этой страны происхождения нет в списке стран. Укажите её код из двух букв, например EG."
+  "This country of origin is not in the list of countries. Use its code of two letters, such as EG.": "Этой страны происхождения нет в списке стран. Укажите её код из двух букв, например EG.",
+  "View level": "Высота обзора"
 }

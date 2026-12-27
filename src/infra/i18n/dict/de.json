@@ -11607,5 +11607,6 @@
   "SHIPMENT REPORTS": "SENDUNGSBERICHTE",
   "{a} is made for loose cargo on board a ship. For containers, air and road use {b}.": "{a} ist für lose Ladung an Bord eines Schiffes gedacht. Für Container, Luft und Straße verwenden Sie {b}.",
   "This HS code is not in the list of HS codes. Choose one of the list.": "Dieser HS-Code steht nicht in der Liste der HS-Codes. Wählen Sie einen aus der Liste.",
-  "This country of origin is not in the list of countries. Use its code of two letters, such as EG.": "Dieses Ursprungsland steht nicht in der Länderliste. Verwenden Sie den Code aus zwei Buchstaben, zum Beispiel EG."
+  "This country of origin is not in the list of countries. Use its code of two letters, such as EG.": "Dieses Ursprungsland steht nicht in der Länderliste. Verwenden Sie den Code aus zwei Buchstaben, zum Beispiel EG.",
+  "View level": "Ansichtshöhe"
 }
