@@ -35,3 +35,11 @@ select t.ok('places', 'a port that nobody asked for before waits once', (select 
 insert into md.place_name (cnt_code, en) select 'QY', 'T ' || i from generate_series(1, 1000) i;
 select t.ok('places', 'at most 1,000 new names a day, from every screen', md.fn_places_shown((select array_agg(x) from (select u.unl_name x from md.unl u limit 50) l)) = 0);
 select set_config('request.jwt.claims', '', false);
+
+-- an answer that mixes two alphabets in one word is not taken
+delete from md.place_name;
+insert into md.place_name (cnt_code, en, req_id, tries, pos) values ('QX', 'T One', 990011, 1, 1), ('QX', 'T Two', 990011, 1, 2);
+select t.answer(990011, 200, jsonb_build_array(t.langs(1, 'one') || '{"ar":"جenova"}', t.langs(2, 'two') || '{"ar":"ميناء T2"}'));
+select t.ok('places', 'a clean answer beside it is taken', md.fn_places_collect() = 1 and md.fn_mixed_letters('جenova') and not md.fn_mixed_letters('ميناء T2'));
+select t.ok('places', 'a half Arabic word is asked for again', (select ar is null and req_id is null from md.place_name where en = 'T One')
+  and (select ar = 'ميناء T2' from md.place_name where en = 'T Two'));
