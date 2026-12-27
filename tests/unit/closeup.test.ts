@@ -81,7 +81,10 @@ beforeEach(() => {
     }
   }
   vi.stubGlobal('window', { devicePixelRatio: 2, ResizeObserver: watcher })
-  vi.stubGlobal('document', { createElement: () => new El(), createElementNS: () => new El(), hidden: false })
+  vi.stubGlobal('document', {
+    ...{ createElement: () => new El(), createElementNS: () => new El(), hidden: false },
+    documentElement: { lang: 'en' },
+  })
   vi.stubGlobal('requestAnimationFrame', (f: (now: number) => void) => ((next = f), 1))
   vi.stubGlobal('cancelAnimationFrame', () => (next = null))
 })

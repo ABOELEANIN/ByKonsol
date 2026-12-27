@@ -1,5 +1,6 @@
 // My MAP close-up: one ship, plane, truck or site with its cargo, drawn with three.js (loaded on first use).
 // All models are built from simple shapes in world3d-models.ts.
+import { showCloseUpLevel } from './viewLevel'
 import type { Count } from './portDays'
 import type { Slot, Stage } from './closeupScene'
 import { CloseUpReal } from './closeupReal'
@@ -627,6 +628,7 @@ export class CloseUpStage extends CloseUpReal {
     const T = this.T
     if (st.auto) st.yaw += dt * 0.1
     st.tgt.lerp(st.want, Math.min(1, dt * 4))
+    showCloseUpLevel(st.dist)
     const cam = st.cam
     const w = this.el.clientWidth,
       h = this.el.clientHeight
