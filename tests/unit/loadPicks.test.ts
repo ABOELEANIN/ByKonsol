@@ -16,11 +16,11 @@ it('a picture chooses its load type and a second click shows all again', () => {
   const pick = () => document.querySelector<HTMLElement>('[data-icon=load-cns]')!.closest('button')!
   show('')
   expect(document.querySelectorAll('button').length).toBe(6)
-  expect(pick().title).toBe('Consolidation in a full container (CNS)')
+  expect(pick().title).toBe('CNS-CONSOLIDATION IN A FULL CONTAINER')
   act(() => pick().click())
   show('CNS')
   expect(pick().getAttribute('aria-pressed')).toBe('true')
-  expect(document.body.textContent).toContain('Consolidation in a full container (CNS)')
+  expect(document.body.textContent).toContain('CNS-CONSOLIDATION IN A FULL CONTAINER')
   act(() => pick().click())
   expect(set.mock.calls).toEqual([['CNS'], ['']])
 })

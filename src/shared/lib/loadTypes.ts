@@ -1,5 +1,6 @@
 // The load types: how much of a container or truck a shipment fills, and for how many shippers and consignees.
 // The same codes stand in Master Data (md.mot) and on the first leg of a shipment (ops.leg.load_type).
+// A mode, a load type and a truck are shown as CODE-NAME in capitals (owner, 27 December 2026).
 type LoadIcon = `load-${'fcl' | 'lcl' | 'cns' | 'ftl' | 'ltl' | 'grp'}`
 type LoadType = { code: string; mode: 'SEA' | 'LAND'; label: string; rule: string; icon: LoadIcon }
 
@@ -8,68 +9,68 @@ export const LOAD_TYPES: LoadType[] = [
     code: 'FCL',
     mode: 'SEA',
     icon: 'load-fcl',
-    label: 'Full container load (FCL)',
+    label: 'FCL-FULL CONTAINER LOAD',
     rule: 'A full container for one shipper and one consignee.',
   },
   {
     code: 'LCL',
     mode: 'SEA',
     icon: 'load-lcl',
-    label: 'Less than container load (LCL)',
+    label: 'LCL-LESS THAN CONTAINER LOAD',
     rule: 'A part of a full container that several shippers and several consignees share, import and export.',
   },
   {
     code: 'CNS',
     mode: 'SEA',
     icon: 'load-cns',
-    label: 'Consolidation in a full container (CNS)',
+    label: 'CNS-CONSOLIDATION IN A FULL CONTAINER',
     rule: 'A full container. Import: several shippers and one consignee. Export: one shipper and several consignees.',
   },
   {
     code: 'FTL',
     mode: 'LAND',
     icon: 'load-ftl',
-    label: 'Full truck load (FTL)',
+    label: 'FTL-FULL TRUCK LOAD',
     rule: 'A full truck for one shipper and one consignee.',
   },
   {
     code: 'LTL',
     mode: 'LAND',
     icon: 'load-ltl',
-    label: 'Less than truck load (LTL)',
+    label: 'LTL-LESS THAN TRUCK LOAD',
     rule: 'A part of a full truck that several shippers and several consignees share, import and export.',
   },
   {
     code: 'GRP',
     mode: 'LAND',
     icon: 'load-grp',
-    label: 'Consolidation in a full truck (GRP)',
+    label: 'GRP-CONSOLIDATION IN A FULL TRUCK',
     rule: 'A full truck. Import: several shippers and one consignee. Export: one shipper and several consignees.',
   },
 ]
 
 /** The modes of transport that the reference of a shipment names; the same as ops.fn_flow_modes in the database */
 const ABROAD = [
-  { code: 'AFR', label: 'Air freight (AFR)' },
-  { code: 'FEX', label: 'Express (FEX)' },
+  { code: 'AFR', label: 'AFR-AIRFREIGHT' },
+  { code: 'FEX', label: 'FEX-FOREIGN EXPRESS' },
   ...LOAD_TYPES.map(({ code, label }) => ({ code, label })),
 ]
 type ModeIcon = `mode-${'afr' | 'fex' | 'dex'}`
 /** The modes without a load type or a truck of their own */
 export const OTHER_MODES: { code: string; label: string; icon: ModeIcon }[] = [
-  { code: 'AFR', label: 'Air freight (AFR)', icon: 'mode-afr' },
-  { code: 'FEX', label: 'Express (FEX)', icon: 'mode-fex' },
-  { code: 'DEX', label: 'Domestic Express (DEX)', icon: 'mode-dex' },
+  { code: 'AFR', label: 'AFR-AIRFREIGHT', icon: 'mode-afr' },
+  { code: 'FEX', label: 'FEX-FOREIGN EXPRESS', icon: 'mode-fex' },
+  { code: 'DEX', label: 'DEX-DOMESTIC EXPRESS', icon: 'mode-dex' },
 ]
 type Truck = { code: string; label: string; icon: `truck-${'tmn' | 'dbb' | 'jmb' | 't45'}` }
 export const TRUCKS: Truck[] = [
-  { code: 'TMN', label: 'Tomnya, very small truck (TMN)', icon: 'truck-tmn' },
-  { code: 'DBB', label: 'Dababa, pickup (DBB)', icon: 'truck-dbb' },
-  { code: 'JMB', label: 'Jumbo truck (JMB)', icon: 'truck-jmb' },
-  { code: 'T45', label: 'Trailer 45 ft (T45)', icon: 'truck-t45' },
+  { code: 'TMN', label: 'TMN-TOMNYA, VERY SMALL TRUCK', icon: 'truck-tmn' },
+  { code: 'DBB', label: 'DBB-DABABA, PICKUP', icon: 'truck-dbb' },
+  { code: 'JMB', label: 'JMB-JUMBO TRUCK', icon: 'truck-jmb' },
+  { code: 'T45', label: 'T45-TRAILER 45 FT', icon: 'truck-t45' },
 ]
 /** What My MAP draws on the road for a shipment at home, the smallest first: the courier van of DEX and the trucks */
-const VEHICLES = [{ code: 'DEX', label: 'Courier van (DEX)' }, ...TRUCKS]
+const VEHICLES = [{ code: 'DEX', label: 'DEX-COURIER VAN' }, ...TRUCKS]
 /** The equipment a freight quote is asked for (ops.freight_type), where its code is not a truck above. JMC and TRC, a
  *  closed Jumbo and trailer, are for FTL. Steps of weight and volume have none. */
 export const EQUIPMENT = {
@@ -84,8 +85,8 @@ export const EQUIPMENT = {
 /** How a shipment at home can travel; the same as ops.fn_flow_modes in the database. The trucks above are the equipment
  *  of DOM (docs/adr/0045). */
 const HOME = [
-  { code: 'DOM', label: 'Mainland truck (DOM)' },
-  { code: 'DEX', label: 'Domestic Express (DEX)' },
+  { code: 'DOM', label: 'DOM-MAINLAND TRUCK' },
+  { code: 'DEX', label: 'DEX-DOMESTIC EXPRESS' },
 ]
 /** The name of a vehicle at home (DEX, TMN, DBB, JMB, T45); empty for another code */
 export const truckLabel = (code: string | null | undefined) => VEHICLES.find(t => t.code === code)?.label ?? ''

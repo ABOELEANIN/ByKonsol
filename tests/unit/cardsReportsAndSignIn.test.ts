@@ -213,7 +213,7 @@ describe('the map', () => {
     await p.show({ m: { ...m, narrow: true, view: '3D', home: { ports: [] } } })
     expect(p.text()).toContain('Vessel')
     await p.show({ m: { ...m, ships: [{ id: 's1', load: 'GRP' }] } })
-    expect(p.text()).toContain('Consolidation in a full truck (GRP)')
+    expect(p.text()).toContain('GRP-CONSOLIDATION IN A FULL TRUCK')
   })
   it('on a phone a button opens it', async () => {
     const setLegendOpen = vi.fn()

@@ -199,7 +199,7 @@ describe('what is drawn on My MAP', () => {
     ])
     expect(c).toEqual({
       ...{ mods: ['FIN', 'FOU'], parts: ['A', 'B'], lsps: [] },
-      ...{ loads: [['LCL', 'Less than container load (LCL)']] },
+      ...{ loads: [['LCL', 'LCL-LESS THAN CONTAINER LOAD']] },
       ports: [
         ['Y', 'Alpha'],
         ['X', 'Zeta'],
