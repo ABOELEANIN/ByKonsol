@@ -1,6 +1,6 @@
 # Tables of customs, orders and work roles
 
-150 tables, made from the database after migration `20261226241000_costs_and_years_of_a_big_factory` by `npm run db:docs`. Do not edit by hand. Every column with its type: run
+152 tables, made from the database after migration `20261227060000_incentive_for_own_trademark` by `npm run db:docs`. Do not edit by hand. Every column with its type: run
 [`scripts/db-dictionary.sql`](../../scripts/db-dictionary.sql). Lots, recipes and landed cost runs are in `goods_services`, lists in `md`.
 
 ```mermaid
@@ -85,7 +85,7 @@ flowchart LR
 | `cst.claim`                | 17      | Claims for duty back (DRW) and for export support (EDF). READY = approved inside the organization; what the authority decided is in cst.claim_event.                                                                   |
 | `cst.claim_event`          | 14      | The history of a claim: who did what, decisions (amount = approved, rejected), receipts and amounts written off. Rows are only added: a mistake gets a REVERSE.                                                        |
 | `cst.claim_file`           | 13      | Papers of a customs claim. The file is in the storage bucket documents. A paper that is taken out stays in the history with its file.                                                                                  |
-| `cst.claim_line`           | 10      | DRW: the import line whose paid duty is claimed back. EDF: the export line, the part of its value that is claimed (basis) and the rate of the programme.                                                               |
+| `cst.claim_line`           | 12      | DRW: the import line whose paid duty is claimed back. EDF: the export line, the part of its value that is claimed (basis) and the rate of the programme.                                                               |
 | `cst.compliance_setting`   | 4       | How an organization works with claims. two_people: the person who prepared a claim cannot approve it.                                                                                                                  |
 | `cst.export_receipt`       | 10      | Money from abroad for an export declaration, in the currency of the declaration, with the number of the paper of the bank. A wrong one is taken back with a reason, never removed.                                     |
 | `cst.guarantee`            | 21      | Guarantees given to customs for duty that is suspended. What is used and released is in cst.guarantee_move.                                                                                                            |
@@ -99,6 +99,8 @@ flowchart LR
 | `cst.return_export`        | 9       | Imported goods that left the country again unchanged: the export line, why the duty comes back, and the paper of customs on their identity. Only added to; taken back by a reversal in goods_services.custody_release. |
 | `cst.support_programme`    | 15      | Export support programmes: which exports count, by when to apply, and the most an organization can get. Entered by a portal admin from a legal source.                                                                 |
 | `cst.support_rate`         | 5       | Rates of a support programme. hs_prefix = how the HS code of the goods starts; empty = any goods.                                                                                                                      |
+| `cst.trademark`            | 10      | Trademarks that are registered for the organization. Goods whose BRAND in Goods & Services has the same name are exported under it.                                                                                    |
+| `cst.trademark_rate`       | 6       | What export support adds for goods under an own registered trademark, in % of the value claimed, by the day customs released the export. Entered by a portal admin from a legal source.                                |
 
 ## Custody and zones
 

@@ -22,6 +22,7 @@ import type {
 } from '../lib/claims'
 import { fileProblem, paperPath, type Paper } from '@/shared/lib/papers'
 import type { ProgrammeForm } from '../lib/programmes'
+import { useTrademarks } from './useTrademarks'
 
 export type Tab =
   | 'OVERVIEW'
@@ -51,8 +52,7 @@ export function useClaims(flash: (msg: string, ok?: boolean) => void) {
   const [guarantee, move] = [useWindow<GuaranteeForm>(), useWindow<Guarantee>()]
   const claim = useWindow<ClaimForm>()
   const step = useWindow<{ claim: Claim; step: Step }>()
-  const payment = useWindow<Payment>()
-  const programme = useWindow<ProgrammeForm>()
+  const [payment, programme] = [useWindow<Payment>(), useWindow<ProgrammeForm>()]
   const source = useWindow<Partial<Source> & { why?: string }>()
   const gap = useWindow<Partial<Gap>>()
   const reading = useWindow<Record<string, string>>()
@@ -97,6 +97,7 @@ export function useClaims(flash: (msg: string, ok?: boolean) => void) {
   const papers = usePapers({ db, organization: home?.organization ?? '', busy, flash, change })
   return {
     papers,
+    ...useTrademarks(db, change),
     ...{ home, why, load, lines, linesWhy, loadLines, tab, setTab, busy },
     ...{ guarantee, move, claim, step, payment, programme, source, gap, reading },
     saveGuarantee: (p: GuaranteeForm) => guarantee.save(() => change(() => data.saveGuarantee(db, coversOf(p)))),

@@ -7358,6 +7358,18 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_trademark_rates_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
+      fn_trademark_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
       fn_truck_route_log: {
         Args: {
           p_status: number | null

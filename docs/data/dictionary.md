@@ -1,9 +1,9 @@
 # Data dictionary
 
-ISO/IEC 11179. Made from the descriptions in the database (`COMMENT ON`) after migration `20261226241000_costs_and_years_of_a_big_factory` by `npm run db:docs`. Do not edit by hand: change the
+ISO/IEC 11179. Made from the descriptions in the database (`COMMENT ON`) after migration `20261227060000_incentive_for_own_trademark` by `npm run db:docs`. Do not edit by hand: change the
 description in a migration and make it again.
 
-- Table level (this page): every table and view in the business schemas. 517 of 518 have a description.
+- Table level (this page): every table and view in the business schemas. 519 of 520 have a description.
 - Column level: run [`scripts/db-dictionary.sql`](../../scripts/db-dictionary.sql) for every column with its type and description.
 - Partitions (for example the monthly parts of `audit.change_log`) are left out; they share the description of their parent.
 
@@ -154,6 +154,8 @@ description in a migration and make it again.
 | `cst.settlement_payment`       | table | What was paid on a settlement, each part apart. Duty that is paid stops bearing the monthly charge on that day; the rest goes on from the first day.                                                                                                                                                                                                  |
 | `cst.support_programme`        | table | Export support programmes: which exports count, by when to apply, and the most an organization can get. Entered by a portal admin from a legal source.                                                                                                                                                                                                |
 | `cst.support_rate`             | table | Rates of a support programme. hs_prefix = how the HS code of the goods starts; empty = any goods.                                                                                                                                                                                                                                                     |
+| `cst.trademark`                | table | Trademarks that are registered for the organization. Goods whose BRAND in Goods & Services has the same name are exported under it.                                                                                                                                                                                                                   |
+| `cst.trademark_rate`           | table | What export support adds for goods under an own registered trademark, in % of the value claimed, by the day customs released the export. Entered by a portal admin from a legal source.                                                                                                                                                               |
 | `cst.v_declaration_list`       | view  | Read view: declarations with shipment, ACID, line count, value, duty and tax totals.                                                                                                                                                                                                                                                                  |
 | `cst.valuation_rule`           | table | On which value customs works out the duty when goods made in a zone are sold in the country. with_costs = manufacturing and operating cost count too; capped = never more than the duty on the product. Same for every organization.                                                                                                                  |
 | `cst.year_job`                 | table | A yearly report that is made in the background: how far it is, how often it was tried, why it failed, and the report it became.                                                                                                                                                                                                                       |
