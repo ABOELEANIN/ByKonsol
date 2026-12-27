@@ -71,7 +71,7 @@ export function SidePanel({ m }: { m: MyMap }) {
       onCarrier={k => {
         const c = data?.carriers.find(x => x.key === k)
         setSel({ type: 'carrier', key: k })
-        if (c) flyTo(c.lat, c.lon, 6)
+        if (c) flyTo(c.lat, c.lon, c.state === 'UNDERWAY')
       }}
     />
   )

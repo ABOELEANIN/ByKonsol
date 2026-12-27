@@ -4,6 +4,7 @@ import { ColourBy, CountryPicker, CustomerPicker, PortTypes } from './controls/M
 import { PhoneControls } from './controls/PhoneControls'
 import { ToolButtons } from './controls/ToolButtons'
 import { ViewButtons } from './controls/ViewButtons'
+import { ViewLevel } from './controls/ViewLevel'
 
 const LIST_WIDTH = 300 // stage/ShipListPanel.tsx
 
@@ -43,7 +44,15 @@ export default function MapControls({ m }: { m: MyMap }) {
       {globe && countries.length > 0 && <CountryPicker m={m} />}
       {globe && <PortTypes m={m} />}
       <ToolButtons m={m} />
-      {globe && <ViewButtons m={m} />}
+      <LookedAt m={m} globe={globe} />
     </div>
   )
 }
+
+/** From how far, and the buttons to change it */
+const LookedAt = ({ m, globe }: { m: MyMap; globe: boolean }) => (
+  <>
+    {(globe || m.inCloseUp) && <ViewLevel closeUp={m.inCloseUp} />}
+    {globe && <ViewButtons m={m} />}
+  </>
+)

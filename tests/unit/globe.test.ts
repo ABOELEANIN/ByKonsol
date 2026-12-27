@@ -164,6 +164,11 @@ it('the ports of the chosen shipment stand with their point on the place, the na
 it('goes to a place, to all shipments and to the country of the person', () => {
   globe.flyTo(10, 20, 5)
   expect(earth.flights.at(-1)).toMatchObject({ at: { lat: 10, lon: 20 }, range: 550_000 })
+  // close to the ground, but not into it
+  globe.flyTo(10, 20, 200 / 110)
+  expect(earth.flights.at(-1)?.range).toBeCloseTo(200_000)
+  globe.flyTo(10, 20, 0)
+  expect(earth.flights.at(-1)?.range).toBe(1500)
   const before = earth.flights.length
   globe.fitPoints([])
   expect(globe.fitHome()).toBe(false)

@@ -2,6 +2,7 @@
 // Engine: CesiumJS (Apache-2.0) from the jsDelivr CDN, no Cesium ion and no keys.
 // Pictures: NASA GIBS (free and open, attribution only): Blue Marble for the whole Earth, Landsat WELD (30 m) when close.
 // It shows the same shipments, sites, routes, country borders and port pins as the drawn map (World3D), which feeds it.
+import { showGlobeLevel } from './viewLevel'
 import type { W3Carrier, W3Place, W3Port, W3Pick, W3ShipPort } from './w3-types'
 import { pinHtml, pinPicture, twinHtml, vehiclePicture } from './pins'
 import { SIGN_PX, shipPortLabel, shipPortTitle, signsHtml } from './shipPorts'
@@ -27,6 +28,8 @@ const DETAIL_URL =
 const NIGHT_URL = GIBS + 'VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png'
 /** metres of camera height for one unit of the drawn map's camera distance */
 const K = 110000
+/** The camera comes no nearer than this, in metres */
+const NEAREST = 1500
 const D2R = Math.PI / 180
 const EARTH_M = 6378137
 /** Narrower than this the map is on a phone (useMapWindow.ts) */
@@ -227,7 +230,7 @@ export class EarthGlobe {
     scene.globe.maximumScreenSpaceError = 1.5
     scene.highDynamicRange = false
     const ctl = scene.screenSpaceCameraController
-    ctl.minimumZoomDistance = 1500
+    ctl.minimumZoomDistance = NEAREST
     ctl.maximumZoomDistance = 40000000
     this.occ = new Cz.EllipsoidalOccluder(Cz.Ellipsoid.WGS84, Cz.Cartesian3.ZERO)
     this.sc = new Cz.Cartesian2()
@@ -260,7 +263,7 @@ export class EarthGlobe {
     }
     // start where the drawn map was looking
     const v = info.view
-    if (v) this.look(v.lat, v.lon, Math.max(3, v.dist) * K, 0, -Math.PI / 2, 0)
+    if (v) this.look(v.lat, v.lon, Math.max(NEAREST, v.dist * K), 0, -Math.PI / 2, 0)
     else if (!this.showHome(0)) this.look(FIRST[0], FIRST[1], this.wholeEarth(), 0, -Math.PI / 2, 0)
   }
 
@@ -321,12 +324,12 @@ export class EarthGlobe {
     return {
       lat: c.latitude / D2R,
       lon: c.longitude / D2R,
-      dist: Math.max(3, Math.min(320, this.range(this.center()) / K)),
+      dist: Math.max(NEAREST / K, Math.min(320, this.range(this.center()) / K)),
     }
   }
   flyTo(lat: number, lon: number, dist?: number) {
     const cam = this.scene.camera
-    this.look(lat, lon, dist == null ? this.range(this.center()) : Math.max(3, dist) * K, cam.heading, cam.pitch)
+    this.look(lat, lon, dist == null ? this.range(this.center()) : Math.max(NEAREST, dist * K), cam.heading, cam.pitch)
   }
   /** half of the narrower side of the picture, as an angle */
   private halfView() {
@@ -368,7 +371,7 @@ export class EarthGlobe {
   zoomBy(f: number) {
     const c = this.center(),
       cam = this.scene.camera
-    this.lookAt(c, cam.heading, cam.pitch, Math.max(1500, Math.min(40000000, this.range(c) * f)), 0.35)
+    this.lookAt(c, cam.heading, cam.pitch, Math.max(NEAREST, Math.min(40000000, this.range(c) * f)), 0.35)
   }
   tiltBy(deg: number) {
     const c = this.center(),
@@ -811,6 +814,7 @@ export class EarthGlobe {
     this.occ.cameraPosition = cam.positionWC
     const h = cam.positionCartographic.height
     const d = h / K
+    showGlobeLevel(this.range(this.center()))
     const comp = this.src.satInfo().compass()
     if (comp) comp.style.transform = `rotate(${(-cam.heading).toFixed(4)}rad)`
     const sc = this.sc

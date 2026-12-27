@@ -81,7 +81,10 @@ beforeEach(() => {
     }
   }
   vi.stubGlobal('window', { devicePixelRatio: 2, ResizeObserver: watcher })
-  vi.stubGlobal('document', { createElement: () => new El(), createElementNS: () => new El(), hidden: false })
+  vi.stubGlobal('document', {
+    ...{ createElement: () => new El(), createElementNS: () => new El(), hidden: false },
+    documentElement: { lang: 'en' },
+  })
   vi.stubGlobal('requestAnimationFrame', (f: (now: number) => void) => ((next = f), 1))
   vi.stubGlobal('cancelAnimationFrame', () => (next = null))
 })
@@ -155,6 +158,7 @@ describe('the stage', () => {
     const { stage } = open({ kind, ...more, cargo: [cargo('A', 2), cargo('B', 1, 'AIR')] })
     frames(4)
     expect(drawn).toHaveLength(4)
+    expect(stage().dist).toBe(7)
     expect([unitsOf(stage(), 'A'), unitsOf(stage(), 'B')]).toEqual([2, 1])
     stage().scene.updateMatrixWorld(true)
     stage().scene.traverse(o => expect(o.matrixWorld.elements.every(Number.isFinite)).toBe(true))
@@ -169,7 +173,7 @@ describe('the stage', () => {
     const tag = stage().tags[1].el as unknown as El
     tag.dispatchEvent(new Event('click'))
     expect([stage().mats.A.opacity, stage().mats.B.opacity]).toEqual([0.28, 1])
-    expect(stage().dist).toBeLessThan(far)
+    expect([far, stage().dist]).toEqual([7, 3])
     expect(stage().tags.map(t => t.el.style.opacity)).toEqual(['0.45', '1'])
     frames(2)
     tag.dispatchEvent(new Event('click'))
@@ -177,12 +181,25 @@ describe('the stage', () => {
     expect(seen).toEqual(['B', null])
   })
 
+  it('a scene opens as a whole with a shipment marked; a click on its cargo goes to it, the next one back', () => {
+    const { view, spec, stage } = open({ cargo: [cargo('A', 1), cargo('B', 1)] })
+    view.markCargo('B')
+    expect([stage().mats.A.opacity, stage().focus, stage().dist]).toEqual([0.28, 'B', 7])
+    view.openCloseUp({ ...spec, state: 'UNDERWAY' }) // new facts do not move the camera
+    expect([stage().focus, stage().dist]).toEqual(['B', 7])
+    const tag = stage().tags[1].el as unknown as El
+    tag.dispatchEvent(new Event('click'))
+    expect([stage().focus, stage().dist]).toEqual(['B', 3])
+    stage().tags[1].el.dispatchEvent(new Event('click'))
+    expect([stage().focus, stage().dist]).toEqual([null, 7])
+  })
+
   it('new facts about the same ship keep the view and the lit shipment; another ship starts anew', () => {
     const { box, view, spec, stage } = open({ cargo: [cargo('A', 1), cargo('B', 1)] })
     view.focusCargo('A')
     stage().yaw = 1
     view.openCloseUp({ ...spec, state: 'UNDERWAY' })
-    expect([stage().yaw, stage().focus]).toEqual([1, 'A'])
+    expect([stage().yaw, stage().focus, stage().dist]).toEqual([1, 'A', 3])
     view.openCloseUp({ ...spec, key: 'other' })
     expect([stage().yaw, stage().focus]).toEqual([2.3, null])
     expect(box.children).toHaveLength(2) // the drawing, and the names of one ship only
@@ -398,6 +415,8 @@ describe('the real models', () => {
       const size = o instanceof THREE.Mesh && o.geometry instanceof THREE.BoxGeometry && o.geometry.parameters
       if (size && size.depth === 12.2) boxes++
     })
+    // every scene opens at the same distance (owner, 27 December 2026)
+    expect(stageOf(view).dist).toBe(7)
     // three places: three, two and three high
     expect(boxes).toBe(8)
     view.closeCloseUp()

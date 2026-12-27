@@ -11623,5 +11623,6 @@
   "of the landed cost you manage": "yönettiğiniz varış maliyeti üzerinden",
   "Prices are in US dollars.": "Fiyatlar ABD doları cinsindendir.",
   "MyLogistics is RaaS: Results-as-a-Service": "MyLogistics bir RaaS ürünüdür: Hizmet Olarak Sonuç",
-  "Besides the monthly price, your fees follow the results you get: filings made, duty recovered, export support collected.": "Aylık fiyatın dışında ücretler elde ettiğiniz sonuçlara göre belirlenir: verilen beyannameler, geri alınan vergiler, tahsil edilen ihracat desteği."
+  "Besides the monthly price, your fees follow the results you get: filings made, duty recovered, export support collected.": "Aylık fiyatın dışında ücretler elde ettiğiniz sonuçlara göre belirlenir: verilen beyannameler, geri alınan vergiler, tahsil edilen ihracat desteği.",
+  "View level": "Görünüm yüksekliği"
 }

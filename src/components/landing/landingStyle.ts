@@ -422,6 +422,7 @@ export const CSS = `
 .byk-land .price-card .price-note{font-size:14px;margin:auto 0 0}
 @container land (max-width:800px){.byk-land .prices{grid-template-columns:minmax(0,1fr)}}
 .byk-land .pricing .section-title{margin-bottom:20px}
+@container land (min-width:1100.1px) and (max-width:1420px){.byk-land .nav-links{gap:10px;flex-wrap:nowrap}.byk-land .nav-links a.nav-link{font-size:13px}.byk-land .nav-links :is(.nav-cta,.nav-login){font-size:14px;white-space:nowrap}.byk-land .nav-links .nav-cta{padding-inline:14px}}
 .byk-land .raas{display:inline-block;margin:0 0 12px;padding:9px 18px;border:1px solid var(--a1);border-radius:9px;background:color-mix(in srgb,var(--a1) 12%,transparent);font-weight:700;font-size:18px;line-height:1.4;color:#F2F6FC}
 .byk-land .raas-text{margin:0 0 30px;max-width:70ch;font-size:16px;line-height:1.65;color:var(--muted)}
 `

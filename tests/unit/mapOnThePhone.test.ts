@@ -76,8 +76,10 @@ describe('the buttons on a phone', () => {
   it('what opens at the bottom takes the place of the zoom buttons, a close-up that of the settings', async () => {
     const page = await open()
     await page.press('Zoom in')
+    await page.press('Zoom out')
     await page.press('Back to my country')
-    expect(globe.zoomBy).toHaveBeenCalledWith(0.6)
+    // 50% closer, 50% farther
+    expect(globe.zoomBy.mock.calls).toEqual([[0.5], [1.5]])
     expect(globe.fitHome).toHaveBeenCalledOnce()
     for (const at of [
       { sel: { type: 'ship', id: 's1' } },
@@ -160,8 +162,8 @@ describe('the way the map moves', () => {
     const { does } = await open()
     await does(m => m.focusShip(ship('s1', 31)))
     await does(m => m.focusShip(ship('s2', 31, 'LOADING')))
-    const [sailing, standing] = globe.flyTo.mock.calls.map(c => c[2])
-    expect(standing).toBeLessThan(sailing)
+    // 110 km for each unit: 1,000 km on the way, 200 km at a place
+    expect(globe.flyTo.mock.calls.map(c => Math.round(c[2] * 110))).toEqual([1000, 200])
     await does(m => m.focusShip(ship('s3', null)))
     expect(globe.flyTo).toHaveBeenCalledTimes(2)
     expect(setSel).toHaveBeenLastCalledWith({ type: 'ship', id: 's3' })
