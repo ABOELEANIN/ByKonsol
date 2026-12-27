@@ -1,7 +1,4 @@
 import { createClient } from '@/infra/supabase/client'
-import { signedInKey } from '@/infra/i18n/heldNames'
-import { typedIn } from '@/infra/i18n/shown'
-import { speaker } from '@/infra/i18n/speaker'
 import { errMsg } from '@/shared/ui/kit'
 import { docSettingsGet } from '../data/documents'
 import { currentUserName, esc, frameFor, printHtml, renderDocument, type DocSettings } from './doc-letterhead'
@@ -9,19 +6,12 @@ import { currentUserName, esc, frameFor, printHtml, renderDocument, type DocSett
 /** A name or a note from the database (goods, ports) is shown in the language of the paper where it is known; words of the app are given as `say`. */
 export type ReportCell = string | number | null | undefined | { say: string[] }
 /** How a report speaks: the words of the app, and the texts that come from the database */
-type Voice = { say: (text: string) => string; typed: (text: string) => string }
+export type Voice = { say: (text: string) => string; typed: (text: string) => string }
 /** What a cell shows: a number stays a number */
 export const cellOf = (v: ReportCell, { say, typed }: Voice): string | number =>
   v && typeof v === 'object' ? v.say.map(say).join('\n') : typeof v === 'string' ? typed(v) : (v ?? '')
 /** A part of a report: a heading and a table. Its words are English and are said in the language of the paper. */
 export type ReportPart = { title: string; heads: string[]; rows: ReportCell[][] }
-
-/** Asks for everything that the report has to say in that language */
-export async function voiceOf(parts: ReportPart[], language: string): Promise<Voice> {
-  const texts = parts.flatMap(p => p.rows.flat()).filter(v => typeof v === 'string')
-  const [say, typed] = await Promise.all([speaker(language), typedIn(language, texts, signedInKey)])
-  return { say, typed }
-}
 
 const cell = (given: ReportCell, voice: Voice) => {
   const v = cellOf(given, voice)
@@ -44,7 +34,8 @@ export async function printReport(
   const [{ data, error }, printedBy, voice] = await Promise.all([
     docSettingsGet(db, {}),
     currentUserName(db),
-    voiceOf(parts, language),
+    // loaded with the first report: no page has to carry it
+    import('./voice').then(m => m.voiceOf(parts, language)),
   ])
   if (error) {
     paper.close()

@@ -1,12 +1,12 @@
 import { loadExcel } from '@/shared/lib/excel'
-import { cellOf, voiceOf, type ReportPart } from './printReport'
+import { cellOf, type ReportPart } from './printReport'
 
 /** What Excel does not take in the name of a sheet, and its longest name */
 const sheetName = (nr: number, title: string) => `${nr} ${title.replace(/[\\/*?:[\]]/g, ' ')}`.slice(0, 31)
 
 /** The report as an Excel file: one sheet for each part, numbers as numbers, read from the right in Arabic */
 export async function reportFile(title: string, parts: ReportPart[], language: 'ar' | 'en'): Promise<Blob> {
-  const [ExcelJS, voice] = await Promise.all([loadExcel(), voiceOf(parts, language)])
+  const [ExcelJS, voice] = await Promise.all([loadExcel(), import('./voice').then(m => m.voiceOf(parts, language))])
   const { say } = voice
   const book = new ExcelJS.Workbook()
   parts.forEach((p, i) => {
