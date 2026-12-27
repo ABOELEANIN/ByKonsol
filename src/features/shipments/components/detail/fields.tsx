@@ -18,6 +18,11 @@ export const grid: React.CSSProperties = {
   gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
   gap: '14px 20px',
 }
+/** Rows with fewer and wider boxes, for texts that have to stand in full: at least `min` pixels, or the whole width of a phone */
+export const wide = (min: number): React.CSSProperties => ({
+  ...{ ...grid, gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, ${min}px), 1fr))` },
+  ...{ alignItems: 'start', marginBottom: 18 },
+})
 
 export function Field({ label, children, shown }: { label: string; children: React.ReactNode; shown?: boolean }) {
   const Tag = shown ? 'div' : 'label'
