@@ -1,0 +1,2 @@
+-- The app shows a mode of transport as CODE-NAME (owner, 27 December 2026). Only the note for the people who use the app; no data changes.
+select public.fn_app_change_note('Shipments', 'A mode of transport is written with its code first, everywhere it can be chosen or read: AFR-AIRFREIGHT, FEX-FOREIGN EXPRESS, FCL-FULL CONTAINER LOAD, LCL-LESS THAN CONTAINER LOAD, DOM-MAINLAND TRUCK, DEX-DOMESTIC EXPRESS and the others. The truck types and load types on My MAP follow the same form.');

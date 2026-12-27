@@ -62,8 +62,8 @@ afterEach(() => page.leave())
 
 it('shows a route for each mode of transport, and only the Logistics team changes them', async () => {
   await open()
-  expect(page.text()).toMatch(/Usual routes · 2.*Full container load \(FCL\)Mill → TRIZM → GRPIR → EGALY → Factory/)
-  expect(page.text()).toContain('Air')
+  expect(page.text()).toMatch(/Usual routes · 2.*FCL-FULL CONTAINER LOADMill → TRIZM → GRPIR → EGALY → Factory/)
+  expect(page.text()).toContain('AFR-AIRFREIGHT')
   expect(page.text()).not.toContain('Incoterm')
   await page.leave()
   await open({ may: false })

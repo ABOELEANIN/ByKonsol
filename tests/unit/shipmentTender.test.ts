@@ -240,12 +240,12 @@ const modes = async (answer: unknown) => {
 }
 it('sets the modes of transport of a service provider', async () => {
   const page = await modes({ may: true, provider: true, modes: ['FCL', 'DEX'], carrier: [] })
-  expect(page.at.textContent).toContain('Full container load (FCL), Domestic Express (DEX)')
+  expect(page.at.textContent).toContain('FCL-FULL CONTAINER LOAD, DEX-DOMESTIC EXPRESS')
   await press(page.at, 'Edit')
   const box = (name: string) =>
     [...page.at.querySelectorAll('label')].find(l => l.textContent?.includes(name))!.querySelector('input')!
-  await act(async () => box('(FCL)').click())
-  await act(async () => box('(LCL)').click())
+  await act(async () => box('FCL-').click())
+  await act(async () => box('LCL-').click())
   await press(page.at, 'Save')
   expect(server.last('rpc.fn_provider_modes_save', 'call')).toEqual({ p_rel: 'rel1', p_modes: ['DEX', 'LCL'] })
 })
@@ -255,7 +255,7 @@ it('approves it as a carrier (2PL) apart from that', async () => {
   expect(page.at.textContent).toContain('Not approved as a carrier')
   const edit = [...page.at.querySelectorAll('button')].filter(b => b.textContent === 'Edit')[1]!
   await act(async () => edit.click())
-  const box = [...page.at.querySelectorAll('label')].find(l => l.textContent?.includes('(FCL)'))!
+  const box = [...page.at.querySelectorAll('label')].find(l => l.textContent?.includes('FCL-'))!
   await act(async () => box.querySelector('input')!.click())
   await press(page.at, 'Save')
   expect(server.last('rpc.fn_carrier_modes_save', 'call')).toEqual({ p_rel: 'rel1', p_modes: ['FCL'] })
