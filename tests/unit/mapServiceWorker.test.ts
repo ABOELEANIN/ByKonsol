@@ -11,6 +11,7 @@ let heard: (e: Message) => void
 let kept: Map<string, Response>
 let usage: number
 const get = vi.fn()
+const opened = vi.fn()
 
 /** The service worker as the browser starts it: without anything it knew before */
 function start() {
@@ -19,7 +20,7 @@ function start() {
     put: async (u: string, r: Response) => void kept.set(u, r),
     keys: async () => [],
   }
-  const caches = { open: async () => cache, match: cache.match, keys: async () => [] }
+  const caches = { open: async (name: string) => (opened(name), cache), match: cache.match, keys: async () => [] }
   const self = {
     location: { origin: 'https://app.example' },
     addEventListener: (type: string, f: typeof heard) => type === 'message' && (heard = f),
@@ -46,6 +47,7 @@ beforeEach(() => {
   kept = new Map()
   usage = 0
   get.mockReset()
+  opened.mockReset()
   start()
 })
 
@@ -100,4 +102,21 @@ it('a complete set is known at once after a new start, also while a big one befo
   ask({ t: 'warm', key: 'night7', urls: urls.slice(0, 5) })
   await vi.advanceTimersByTimeAsync(10)
   expect(ask({ t: 'left', keys: ['world7', 'night7'] }).said().done).toEqual(['night7'])
+})
+
+it('the pictures of a country come as rows, and are kept apart', async () => {
+  get.mockImplementation(async () => new Response('x'))
+  const rows = [
+    [9, 5, 7, 8],
+    [10, 11, 3, 3],
+  ]
+  await ask({ t: 'warm', key: 'close-JO', base: 'https://pictures.example/', rows }).work
+  expect(get.mock.calls.map(c => c[0])).toEqual([
+    'https://pictures.example/9/5/7.jpeg',
+    'https://pictures.example/9/5/8.jpeg',
+    'https://pictures.example/10/11/3.jpeg',
+  ])
+  expect(opened).toHaveBeenCalledWith('bykmap-close-1')
+  expect(opened).not.toHaveBeenCalledWith('bykmap-keep-1')
+  expect(ask({ t: 'left', keys: ['close-JO'] }).said().done).toEqual(['close-JO'])
 })
