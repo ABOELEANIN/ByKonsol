@@ -1,6 +1,6 @@
 'use client'
 
-import DOMPurify from 'isomorphic-dompurify'
+import DOMPurify from 'dompurify'
 import { useT } from '@/infra/i18n/client'
 import { useState, useEffect, useRef } from 'react'
 import { appDocLiveMap } from '../data/documents'
@@ -9,8 +9,9 @@ import { errMsg, exo, C, mono } from '@/shared/ui/kit'
 import { press } from '@/shared/ui/press'
 
 // Doc section bodies are admin-authored HTML; sanitize before rendering so a stored
-// <script>/onerror/javascript: payload cannot run in a reader's session.
-export const cleanHtml = (html?: string) => DOMPurify.sanitize(html || '')
+// <script>/onerror/javascript: payload cannot run in a reader's session. Only the browser can clean them, and only there are
+// they read: on the server nothing is shown (a parser of its own there, jsdom, does not start on Vercel).
+export const cleanHtml = (html?: string) => (DOMPurify.isSupported ? DOMPurify.sanitize(html || '') : '')
 
 export type Aud = 'customers' | 'users' | 'admins'
 

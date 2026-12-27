@@ -257,7 +257,7 @@ export const DEFAULT_CONTENT: LandingContent = {
     },
     {
       id: 'cta',
-      sub: 'If you ship your own goods, the shipment modules of MyLogistics (foreign and local, inbound and outbound) are free. You pay only for the compliance modules you use, customs filing included. Prefer a guided tour? Choose what you’d like to see and request a demo.',
+      sub: 'If you ship your own goods, the shipment modules of MyLogistics (foreign and local, inbound and outbound) are always free. You pay only for compliance, such as customs filing. Prefer a guided tour? Choose what you’d like to see and request a demo.',
       show: true,
       type: 'cta',
       title: 'Get started free',
@@ -291,12 +291,40 @@ export const DEFAULT_CONTENT: LandingContent = {
       intro:
         'Adjust the shipment totals in USD to see the cost per unit. This example spreads the costs evenly across identical units. Enter duty as an amount.',
     },
+    pricing: {
+      label: 'Pricing',
+      title: 'Logistics is always free. You pay only for compliance.',
+      raas: 'MyLogistics is RaaS: Results-as-a-Service',
+      intro:
+        'Besides the monthly price, your fees follow the results you get: filings made, duty recovered, export support collected.',
+      free: {
+        name: 'Logistics',
+        price: 'Always free',
+        text: 'For organizations that ship their own goods. All four shipment modules, with no time limit.',
+        note: 'Logistics providers pay a fee for each shipment.',
+      },
+      paid: {
+        name: 'Compliance',
+        price: '$100',
+        per: 'a month',
+        text: 'For your organization, when you use the compliance modules.',
+        more: 'Plus a fee for what you use:',
+        fees: [
+          { amount: '$1', text: 'for each customs filing' },
+          { amount: '1%', text: 'of the import duty you recover' },
+          { amount: '0.5%', text: 'of the export support you collect' },
+          { amount: '0.25%', text: 'of the invoice value of your QIZ exports' },
+          { amount: '0.10%', text: 'of the landed cost you manage' },
+        ],
+        note: 'Prices are in US dollars.',
+      },
+    },
     faq: {
       title: 'Access and demos',
       items: [
         {
           q: 'Who can use MyLogistics for free?',
-          a: 'If you ship your own goods, the shipment modules of MyLogistics (foreign and local, inbound and outbound) are free. You pay only for the compliance modules you use, customs filing included. Logistics providers pay for the shipment modules.',
+          a: 'If you ship your own goods, the shipment modules of MyLogistics (foreign and local, inbound and outbound) are always free. You pay only for compliance, such as customs filing. Logistics providers pay for the shipment modules.',
         },
         {
           q: 'Can we focus on one shipping flow?',

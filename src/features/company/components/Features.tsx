@@ -290,8 +290,9 @@ const badgeTitle = (text: string) => {
   const d = document.createElement('div')
   d.dataset.bykMb = 'l'
   d.textContent = text
+  // capitals by style: the translator may give the text back in small letters, as the registration form writes it
   d.style.cssText =
-    "flex-basis:100%;width:100%;font-size:10px;letter-spacing:.08em;font-weight:600;opacity:.65;margin:2px 0 0;font-family:'Poppins',sans-serif"
+    "text-transform:uppercase;flex-basis:100%;width:100%;font-size:10px;letter-spacing:.08em;font-weight:600;opacity:.65;margin:2px 0 0;font-family:'Poppins',sans-serif"
   return d
 }
 /** A faint background of the badge beside it means that badges have a coloured text, a strong one a coloured face. */

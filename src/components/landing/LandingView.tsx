@@ -18,6 +18,7 @@ import { A, clone, type EditApi } from './LandingParts'
 import { BrandLogo } from '@/shared/ui/BrandLogo'
 import { CSS } from './landingStyle'
 import { MapDemo } from './MapDemo'
+import { Pricing } from './Pricing'
 import { preview } from './preview'
 import { CtaSection } from './sections/CtaSection'
 import { FeaturesSection } from './sections/FeaturesSection'
@@ -28,7 +29,7 @@ import { ZonesSection } from './sections/ZonesSection'
 export type { EditApi } from './LandingParts'
 
 /** The words of the menu that the website editor cannot change */
-const MENU_WORDS = { menu: 'Menu', workspace: 'Workspace', cost: 'Cost calculator' }
+const MENU_WORDS = { menu: 'Menu', workspace: 'Workspace', cost: 'Cost calculator', pricing: 'Pricing' }
 export type MenuWords = typeof MENU_WORDS
 
 type Change = (change: (page: LandingContent) => void) => void
@@ -84,6 +85,9 @@ function TopBar({ c, edit, words }: PartProps & { words: MenuWords }) {
         ))}
         <a href="#cost" className="nav-link">
           {words.cost}
+        </a>
+        <a href="#pricing" className="nav-link">
+          {words.pricing}
         </a>
         <A
           className="nav-login"
@@ -214,7 +218,7 @@ function ReadingLine() {
   return <div ref={bar} className="gradient-bar" />
 }
 
-/** The sections, with the cost example before the platform and the questions before the closing words */
+/** The sections, with the cost example before the platform the prices and the questions before the closing words */
 function Sections({ c, edit, up }: PartProps) {
   const first = (types: SectionType[]) => c.sections.findIndex(s => s.show && types.includes(s.type))
   const costAt = first(['features', 'cta'])
@@ -231,6 +235,7 @@ function Sections({ c, edit, up }: PartProps) {
         return (
           <Fragment key={s.id}>
             {si === costAt && <Cost {...extra} />}
+            {si === faqAt && <Pricing {...extra} />}
             {si === faqAt && <Faq {...extra} />}
             <section id={s.id} className={`lv-sec ${CLASS[s.type]}`}>
               {edit && <SectionRail s={s} si={si} count={c.sections.length} up={up} />}
@@ -240,6 +245,7 @@ function Sections({ c, edit, up }: PartProps) {
         )
       })}
       {costAt < 0 && <Cost {...extra} />}
+      {faqAt < 0 && <Pricing {...extra} />}
       {faqAt < 0 && <Faq {...extra} />}
     </>
   )

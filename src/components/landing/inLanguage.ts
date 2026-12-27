@@ -17,6 +17,7 @@ const EN = [
   'Log In',
   'Request Demo',
   'Menu',
+  'Pricing',
 ]
 
 const WORDS: Record<Exclude<Locale, 'en'>, string[]> = {
@@ -33,6 +34,7 @@ const WORDS: Record<Exclude<Locale, 'en'>, string[]> = {
     'تسجيل الدخول',
     'اطلب عرضًا',
     'القائمة',
+    'الأسعار',
   ],
   tr: [
     'Ücretsiz',
@@ -47,6 +49,7 @@ const WORDS: Record<Exclude<Locale, 'en'>, string[]> = {
     'Giriş yap',
     'Demo iste',
     'Menü',
+    'Fiyatlar',
   ],
   fr: [
     'Gratuit',
@@ -61,6 +64,7 @@ const WORDS: Record<Exclude<Locale, 'en'>, string[]> = {
     'Connexion',
     'Demander une démo',
     'Menu',
+    'Tarifs',
   ],
   es: [
     'Gratis',
@@ -75,6 +79,7 @@ const WORDS: Record<Exclude<Locale, 'en'>, string[]> = {
     'Iniciar sesión',
     'Solicitar demo',
     'Menú',
+    'Precios',
   ],
   'zh-CN': [
     '免费',
@@ -89,6 +94,7 @@ const WORDS: Record<Exclude<Locale, 'en'>, string[]> = {
     '登录',
     '申请演示',
     '菜单',
+    '价格',
   ],
   de: [
     'Kostenlos',
@@ -103,6 +109,7 @@ const WORDS: Record<Exclude<Locale, 'en'>, string[]> = {
     'Anmelden',
     'Demo anfordern',
     'Menü',
+    'Preise',
   ],
   hi: [
     'निःशुल्क',
@@ -117,6 +124,7 @@ const WORDS: Record<Exclude<Locale, 'en'>, string[]> = {
     'लॉग इन करें',
     'डेमो माँगें',
     'मेन्यू',
+    'मूल्य',
   ],
   pt: [
     'Grátis',
@@ -131,6 +139,7 @@ const WORDS: Record<Exclude<Locale, 'en'>, string[]> = {
     'Entrar',
     'Solicitar demonstração',
     'Menu',
+    'Preços',
   ],
   ja: [
     '無料',
@@ -145,6 +154,7 @@ const WORDS: Record<Exclude<Locale, 'en'>, string[]> = {
     'ログイン',
     'デモを依頼',
     'メニュー',
+    '料金',
   ],
   ru: [
     'Бесплатно',
@@ -159,6 +169,7 @@ const WORDS: Record<Exclude<Locale, 'en'>, string[]> = {
     'Войти',
     'Запросить демо',
     'Меню',
+    'Цены',
   ],
   ko: [
     '무료',
@@ -173,6 +184,7 @@ const WORDS: Record<Exclude<Locale, 'en'>, string[]> = {
     '로그인',
     '데모 요청',
     '메뉴',
+    '요금',
   ],
 }
 
@@ -206,5 +218,5 @@ export function inLanguage(c: LandingContent, locale: Locale): LandingContent {
 
 export function menuWords(locale: Locale): MenuWords {
   const say = firstWords(locale)
-  return { menu: say('Menu'), workspace: say('Workspace'), cost: say('Cost calculator') }
+  return { menu: say('Menu'), workspace: say('Workspace'), cost: say('Cost calculator'), pricing: say('Pricing') }
 }
