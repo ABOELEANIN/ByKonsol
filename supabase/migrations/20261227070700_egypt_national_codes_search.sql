@@ -7,6 +7,7 @@ update goods_services.duty_rate set effective_to = date '2026-12-26'
  where country_code = 'EG' and hs_code in ('8301401000', '8302410010') and effective_to is null and effective_from < date '2026-12-27';
 insert into goods_services.duty_rate (country_code, hs_code, duty_pct, effective_from)
 select 'EG', v.code, v.duty, date '2026-12-27' from (values ('8301401000', 60), ('8302410010', 20)) v(code, duty)
+  join md.hsc h on h.hs_code = v.code
  where not exists (select 1 from goods_services.duty_rate d where d.country_code = 'EG' and d.hs_code = v.code and d.effective_to is null);
 
 -- The HS code pickers no longer offer a retired code (public.mdx_lookup does the same).

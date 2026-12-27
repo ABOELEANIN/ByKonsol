@@ -703,8 +703,9 @@ select 'EG', n.code, n.duty::numeric, date '2026-12-27'
  where n.duty is not null
    and not exists (select 1 from goods_services.duty_rate d where d.country_code = 'EG' and d.hs_code = n.code and d.effective_to is null);
 
+-- A rebuilt database gets the HS 2022 list afterwards, as data: there is nothing to add to then
 do $$ begin
-  if (select count(*) from md.hsc where extra ->> 'NATIONAL_OF' = 'EG' and hs_code between '3302101000' and '4810990090') <> 683 then
+  if (select count(*) from md.hsc) > 5000 and (select count(*) from md.hsc where extra ->> 'NATIONAL_OF' = 'EG' and hs_code between '3302101000' and '4810990090') <> 683 then
     raise exception 'Egyptian national codes: expected 683 rows in this part';
   end if;
 end $$;
