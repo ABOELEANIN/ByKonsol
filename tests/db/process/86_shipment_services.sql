@@ -37,8 +37,8 @@ select t.ok('services of a shipment', 'the name comes in the languages of Master
 
 -- FCA has two places (docs/adr/0046): at the shipper's premises the buyer pays the way to the carrier, at the carrier's premises the vendor does
 reset role;
-insert into md.icr (tenant_id, row_key, icr_code, flw_code, svc_code, mot_code, node, fcs, fcc, rule_source) values (t.id('NILE'), 'T-PICK', 'T-PICK', 'FIN', 'T-PICK', 'LCL', 'POR', true, false, 'Incoterms 2020');
 insert into md.svc (tenant_id, row_key, svc_code, svc_name) values (t.id('NILE'), 'T-PICK', 'T-PICK', 'Truck to the carrier');
+insert into md.icr (tenant_id, row_key, icr_code, flw_code, svc_code, mot_code, node, fcs, fcc, rule_source) values (t.id('NILE'), 'T-PICK', 'T-PICK', 'FIN', 'T-PICK', 'LCL', 'POR', true, false, 'Incoterms 2020');
 select t.ok('services of a shipment', 'under FCC the vendor brings the goods to the carrier', t.service_of('P-FIN', 'S:T-PICK') @> '{"who": "OTHER"}', t.service_of('P-FIN', 'S:T-PICK')::text);
 update public.shipments set incoterm = 'FCS' where id = t.id('P-FIN');
 select t.ok('services of a shipment', 'under FCS the organization fetches them', t.service_of('P-FIN', 'S:T-PICK') @> '{"who": "OWN"}' and t.shipment_services('P-FIN') -> 'incoterm' @> '{"code": "FCS", "pre": "B", "main": "B"}', (t.shipment_services('P-FIN') -> 'incoterm')::text);
