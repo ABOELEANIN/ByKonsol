@@ -51,5 +51,6 @@ supersedes it.
 | [0043](0043-corrections-to-the-plan.md)                              | The Incoterm belongs to the services, and the comparison to the tender                   | Accepted |
 | [0044](0044-a-party-asks-for-its-orders.md)                          | A vendor or customer creates the shipping request itself                                 | Accepted |
 | [0045](0045-trucks-are-the-equipment-of-dom.md)                      | At home the mode of transport is DOM or DEX, and the truck is its equipment              | Accepted |
+| [0046](0046-the-demo-resets-itself.md)                               | The demo goes back to its starting point every 48 hours                                  | Accepted |
 
 Template: copy [`template.md`](template.md).
