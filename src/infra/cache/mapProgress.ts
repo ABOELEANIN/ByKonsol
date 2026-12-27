@@ -1,7 +1,7 @@
 // How far the download of the map pictures is. It stands apart from mapcache.ts, which is loaded only when it is needed:
 // the side menu shows this line to everybody.
 
-export type MapProgress = {
+type MapProgress = {
   /** pictures kept, of those asked for, in percent; 100 only when nothing is missing */
   pct: number
   complete: boolean
