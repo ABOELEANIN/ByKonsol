@@ -48,6 +48,7 @@ function Declaration({ m, d }: { m: CustodyM; d: Row }) {
                 'USED IN EXPORTS',
                 'RELEASED',
                 'BALANCE',
+                'KEPT FOR ORDERS',
                 'DEADLINE',
                 'EXPORTS',
               ].map(h => (
@@ -69,6 +70,11 @@ function Declaration({ m, d }: { m: CustodyM; d: Row }) {
                 <Td style={monoTd}>{l.received ? l.lot_no : <Badge color={C.muted}>NOT RECEIVED</Badge>}</Td>
                 <Td>{l.customs_regime ? regimeLabel(l.customs_regime) : ''}</Td>
                 <LotAmounts l={l} />
+                <Td style={{ fontFamily: mono, fontSize: 11 }}>
+                  {(l.made_for || []).map(o => (
+                    <div key={`${o.order_no}/${o.line_no}`}>{`${o.order_no} / ${o.line_no}: ${qty(o.kept)}`}</div>
+                  ))}
+                </Td>
                 <Td style={monoTd}>{dt(l.deadline)}</Td>
                 <Td style={{ fontFamily: mono, fontSize: 11 }}>
                   {(l.used_by || []).map((u: Row) => (
@@ -114,6 +120,7 @@ export function DeclarationsTab({ m }: { m: CustodyM }) {
       {note(
         'Each released import customs declaration (ICD) line becomes its own custody lot (ICD no/line no) with the origin, regime, value and release date of the ICD. Every export deducts from the ICDs, nearest deadline first. Duty-paid ICDs are tracked too.',
       )}
+      {note('Material bought for a sales order is used for the exports of that order first, and kept for them.')}
       <NoAnswer why={icdFailed} again={m.loadIcd} />
       {!icd ? (
         icdFailed ? null : (

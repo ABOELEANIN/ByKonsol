@@ -35,6 +35,18 @@ On `/orders`, QUANTITIES. `public.fn_order_progress` works each number out; none
 An order that is edited keeps its lines as the same records. Until release 28 they were deleted and written again, so an invoice lost its line. A line
 that is on a shipment or confirmed cannot leave the order, become other goods or fall below that quantity, and such an order cannot be cancelled.
 
+## Bought to order and bought to stock
+
+MADE FOR on a line of a purchase order (`public.fn_order_made_for`, table `ops.made_for`) says how much of it is bought for which sales order lines. What
+is not made for one is stock ([ADR 0034](../adr/0034-material-bought-to-order-and-to-stock.md)). `goods_services.take_lots` chooses the lots of an export:
+
+1. What is kept for the sales order lines of the export declaration, on the imports of those purchase order lines.
+2. Stock: hand-picked lots, then the nearest deadline, never what is still kept for another order. Where material was bought for the order and is not
+   enough, this step needs TAKE THE REST FROM STOCK.
+
+What is kept is what was bought for the order less what its exports used of these imports. A cancelled sales order keeps nothing. What is left over stays
+kept until somebody lowers the quantity in MADE FOR, but not below what was used.
+
 ## Prices keep their history
 
 - **Demurrage and storage** (`ops.tariff_line`): once a shipment uses a contract, other prices need the day they begin. An arrival before that day

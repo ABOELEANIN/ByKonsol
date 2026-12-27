@@ -1,5 +1,6 @@
 'use client'
 import type { CustodyM } from '../../../hooks/useCustody'
+import { Tick } from '@/shared/ui/register'
 import { Btn, C, Field, Input, Select, mono } from '@/shared/ui/kit'
 import { type Row, nameOf } from '../../../lib/custody'
 import { Search } from '../Search'
@@ -15,6 +16,7 @@ export function ExportTab({ m }: { m: CustodyM }) {
       {note(
         'Works out which inputs an exported quantity used, through the customs-approved recipe valid on the export date, with losses, scrap and by-products, and deducts them from the import declarations (ICD) in custody: hand-picked ICDs first, then the nearest deadline. PREVIEW changes nothing; SAVE freezes it.',
       )}
+      {note('Material bought for a sales order is used for the exports of that order first, and kept for them.')}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0,1fr))', gap: 12 }}>
         <Field label="EXPORTED GOODS" required>
           <Search
@@ -121,8 +123,19 @@ export function ExportTab({ m }: { m: CustodyM }) {
         </div>
       </div>
 
+      <FromStock exp={exp} />
       {res && <ExportResult res={res} />}
       <SavedExports m={m} />
     </div>
+  )
+}
+
+/** Offered once the material of the order is not enough */
+function FromStock({ exp: { ex, res, change } }: { exp: CustodyM['exp'] }) {
+  if (!ex.from_stock && !res?.not_in_custody?.some(n => n.for_order)) return null
+  return (
+    <Tick on={ex.from_stock} set={from_stock => change(x => ({ ...x, from_stock }))}>
+      TAKE THE REST FROM STOCK
+    </Tick>
   )
 }

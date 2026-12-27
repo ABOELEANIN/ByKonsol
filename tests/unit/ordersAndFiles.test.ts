@@ -11,7 +11,7 @@ import { ContractsClient } from '@/features/contracts'
 import { LandedClient } from '@/features/landed'
 import { billGap, billSteps, type Bill } from '@/features/landed/lib/bills'
 import { OrderQuantities } from '@/features/orders/components/OrderQuantities'
-import { whyUnknown, type ProgressLine } from '@/features/orders/lib/quantities'
+import { inStock, whyUnknown, type ProgressLine } from '@/features/orders/lib/quantities'
 import { FileCard, type ShipmentFile } from '@/features/shipments/detail'
 
 let server: ReturnType<typeof fakeDb>
@@ -35,9 +35,17 @@ describe('the quantities of an order', () => {
       { id: 'c2', qty: 30, delivery_on: '2027-01-20', reference: 'OC-2', note: null, withdrawn: 'Changed' },
     ],
     shipments: [{ id: 's1', reference: 'IMP-1', status: 'PENDING', qty: 90 }],
+    made_for: [{ so_line_id: 'x1', order_no: 'SO-1', line_no: 1, item_code: 'SHIRT', qty: 70, used: 20 }],
   }
   const unknown = { ...L, id: 'l2', line_no: 2, received: null, short: null, rejected: null, shared: true }
-  const P = { order_no: 'PO-1', open: true, lines: [L, unknown], shipments: [{ id: 's1', reference: 'IMP-1' }] }
+  const SOLD = { id: 'x2', order_no: 'SO-2', line_no: 3, item_code: 'DRESS', qty: 400, uom: 'PCS' }
+  const P = {
+    order_no: 'PO-1',
+    open: true,
+    sold: [SOLD],
+    lines: [L, unknown],
+    shipments: [{ id: 's1', reference: 'IMP-1' }],
+  }
   const open = async (answers: object = {}) => {
     serve({ 'rpc.fn_order_progress': P, ...answers })
     const props = { db: server.db, order: 'o1', flash: vi.fn(), close: vi.fn() }
@@ -79,6 +87,31 @@ describe('the quantities of an order', () => {
     expect(sent('fn_order_ship')).toEqual({ p_line: 'l1', p_shipment: 's1', p_qty: 10 })
     expect(flash).toHaveBeenLastCalledWith('Not allowed', false)
     expect(page.text()).toContain('GOODS ON A SHIPMENT')
+  })
+  it('splits a line between sales orders and stock', async () => {
+    const { flash } = await open()
+    expect(page.text()).toMatch(/Made to order.*SO-1 \/ 1 · SHIRT · 70.*Used in exports.*20.*Made to stock.*30/)
+    await page.press('MADE FOR')
+    // the order of the first row was cancelled since: it stays in the list with its name
+    expect(page.text()).toContain('SO-1 / 1 · SHIRT')
+    await page.press('+ SALES ORDER LINE')
+    await page.press('SAVE')
+    expect(flash).toHaveBeenLastCalledWith('Choose a sales order line and enter a quantity', false)
+    const second = page.at.querySelectorAll('select')[1].getAttribute('aria-labelledby')
+    await page.type('x2', `[aria-labelledby="${second}"]`)
+    await page.press('SAVE')
+    expect(sent('fn_order_made_for').p).toEqual({
+      line_id: 'l1',
+      rows: [
+        { so_line_id: 'x1', qty: '70' },
+        { so_line_id: 'x2', qty: '30' },
+      ],
+    })
+    await page.press('MADE FOR')
+    await page.press('REMOVE')
+    await page.press('SAVE')
+    expect(sent('fn_order_made_for').p).toEqual({ line_id: 'l1', rows: [] })
+    expect(inStock(100, [{ qty: '70.5' }, { qty: 40 }])).toBe(-10.5)
   })
   it('changes nothing on a cancelled order, and says why nothing could be read', async () => {
     await open({ 'rpc.fn_order_progress': { ...P, open: false } })

@@ -1,6 +1,6 @@
 # How the tables hang together
 
-Made from the foreign keys of the database after migration `20261227080000_incentive_for_own_trademark` by `npm run db:docs`. Do not edit by hand. Links to the organization and to people
+Made from the foreign keys of the database after migration `20261227090000_material_made_to_order` by `npm run db:docs`. Do not edit by hand. Links to the organization and to people
 are left out: every table has them.
 
 ## Approved orders and shipments
@@ -13,6 +13,8 @@ erDiagram
   ops_contract ||--o{ ops_contract_price : "contract_id"
   ops_contract_price ||--o{ ops_contract_price : "previous_id"
   ops_shipment_line ||--o{ ops_line_departure : "shipment_line_id"
+  purchase_order_lines ||--o{ ops_made_for : "po_line_id"
+  sales_order_lines ||--o{ ops_made_for : "so_line_id"
   ops_line_departure ||--o{ ops_movement_incident : "departure_id"
   ops_shipment_line ||--o{ ops_movement_incident : "shipment_line_id"
   ops_shipment_line_event ||--o{ ops_movement_incident : "event_id"

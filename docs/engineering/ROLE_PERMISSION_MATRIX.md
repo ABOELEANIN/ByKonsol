@@ -383,6 +383,7 @@ Empty: nobody.
 | ops.field_dictionary                         | SLDIXOU |      |        |        |
 | ops.leg                                      | SLDIU   | SLDI | SLDI   | SL     |
 | ops.line_departure                           | SLDIU   |      |        |        |
+| ops.made_for                                 | SL      |      |        |        |
 | ops.milestone                                | SLDIU   | SLDI | SLDI   | SL     |
 | ops.movement_incident                        | SLDIU   |      |        |        |
 | ops.order_check                              | SLDIU   |      |        |        |
