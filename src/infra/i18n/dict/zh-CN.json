@@ -12029,5 +12029,11 @@
   "DOM-MAINLAND TRUCK": "DOM-本土卡车",
   "TRUCK TYPE": "卡车类型",
   "Jumbo truck": "Jumbo 卡车",
-  "Trailer 45 ft": "45 英尺拖车"
+  "Trailer 45 ft": "45 英尺拖车",
+  "Free Carrier, shipper premises": "货交承运人（发货人场所）",
+  "Free Carrier, carrier premises": "货交承运人（承运人场所）",
+  "FCA (shipper premises)": "FCA（发货人场所）",
+  "FCA (carrier premises)": "FCA（承运人场所）",
+  "FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "FCA 需要指明地点：请选择 FCS（发货人场所）或 FCC（承运人场所）",
+  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "订单 {a}：FCA 需要指明地点：请选择 FCS（发货人场所）或 FCC（承运人场所）"
 }

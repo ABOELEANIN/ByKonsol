@@ -10,7 +10,7 @@ export const EMPTY = {
   module_code: '',
   description: '',
   counterparty_id: '',
-  incoterm: 'FCA',
+  incoterm: 'FCC',
   bl_type: '',
   bl_originals: '',
 }

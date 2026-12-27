@@ -52,5 +52,6 @@ supersedes it.
 | [0044](0044-a-party-asks-for-its-orders.md)                          | A vendor or customer creates the shipping request itself                                 | Accepted |
 | [0045](0045-trucks-are-the-equipment-of-dom.md)                      | At home the mode of transport is DOM or DEX, and the truck is its equipment              | Accepted |
 | [0046](0046-the-demo-resets-itself.md)                               | The demo goes back to its starting point every 48 hours                                  | Accepted |
+| [0047](0047-fca-has-two-places.md)                                   | FCA is chosen as FCS or FCC                                                              | Accepted |
 
 Template: copy [`template.md`](template.md).

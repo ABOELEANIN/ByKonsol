@@ -38,11 +38,11 @@ it('says by the Incoterm who arranges each part, marks the own ones, and warns w
   await open()
   const text = () => page.at.textContent
   expect(text()).toMatch(/TO THE MAIN CARRIERSELLER.*EXPORT CUSTOMSSELLER.*MAIN TRANSPORTBUYER ●/)
-  expect(text()).toContain('use FCA')
+  expect(text()).toContain('use FCC')
   await open({ inbound: false, module: 'LOU', mot: null })
   expect(text()).toContain('TO THE MAIN CARRIERSELLER ●')
   expect(text()).not.toContain('CUSTOMS')
-  expect(text()).not.toContain('use FCA')
+  expect(text()).not.toContain('use FCC')
   await open({ incoterm: null })
   expect(text()).toContain('This shipment has no Incoterm')
 })

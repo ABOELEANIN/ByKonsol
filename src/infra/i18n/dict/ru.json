@@ -12029,5 +12029,11 @@
   "DOM-MAINLAND TRUCK": "DOM-ГРУЗОВИК ПО МАТЕРИКОВОЙ ЧАСТИ",
   "TRUCK TYPE": "ТИП ГРУЗОВИКА",
   "Jumbo truck": "Грузовик «джамбо»",
-  "Trailer 45 ft": "Прицеп 45 футов"
+  "Trailer 45 ft": "Прицеп 45 футов",
+  "Free Carrier, shipper premises": "Франко-перевозчик, помещения грузоотправителя",
+  "Free Carrier, carrier premises": "Франко-перевозчик, помещения перевозчика",
+  "FCA (shipper premises)": "FCA (помещения грузоотправителя)",
+  "FCA (carrier premises)": "FCA (помещения перевозчика)",
+  "FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "Для FCA нужно указать место: выберите FCS (помещения грузоотправителя) или FCC (помещения перевозчика)",
+  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "Заказ {a}: Для FCA нужно указать место: выберите FCS (помещения грузоотправителя) или FCC (помещения перевозчика)"
 }

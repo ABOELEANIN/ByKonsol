@@ -11,7 +11,7 @@ import type { OrderKind } from '../lib/shipmentOrders'
 import LinePicker from './LinePicker'
 import { NobodyMay, NothingIssued, PartyChoice } from './PartyChoice'
 import { useRouter } from 'next/navigation'
-import { INCOTERMS } from '@/shared/lib/incoterms'
+import { FCA_PLACES, INCOTERMS } from '@/shared/lib/incoterms'
 import { useModulesOff } from '@/features/company/features'
 
 const MODULES = ['FOU', 'FIN', 'LOU', 'LIN']
@@ -96,7 +96,7 @@ function Terms({ form, set, issued }: { form: typeof EMPTY; set: SetField; issue
         >
           {INCOTERMS.map(i => (
             <option key={i} value={i}>
-              {i}
+              {[i, FCA_PLACES[i]].filter(Boolean).join(' · ')}
             </option>
           ))}
         </select>,

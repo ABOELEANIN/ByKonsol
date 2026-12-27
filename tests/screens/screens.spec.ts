@@ -9282,7 +9282,7 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   // THE SERVICE (docs/adr/0038): what the organization arranges by the Incoterm is ticked at first
   await main.getByText('THE SERVICE', { exact: true }).click()
   // FOB is made for loose cargo on a ship: the page names the rule for a container
-  await expect(main.getByText(/For containers, air and road use FCA/)).toBeVisible()
+  await expect(main.getByText(/For containers, air and road use FCC/)).toBeVisible()
   await main.getByRole('button', { name: 'CHOOSE THE SERVICES' }).click()
   await expect(main.getByRole('checkbox', { name: /Tea truck/ })).toBeChecked()
   await expect(main.getByRole('checkbox', { name: /Tea packing.*The vendor arranges this/ })).not.toBeChecked()
@@ -12090,7 +12090,7 @@ test('an invoice of a sale with every field, and the lines are counted', async (
   await form.getByLabel('INVOICE NO').fill('SALE-FULL')
   await form.getByLabel('INVOICE DATE').fill('2026-12-01')
   await form.getByLabel('CURRENCY').fill('usd')
-  await form.getByLabel('INCOTERM').fill('cif')
+  await form.getByLabel('INCOTERM').selectOption('FCS')
   await form.getByLabel('REMARK').fill('Second part follows')
   const cells = form.locator('tbody tr').first().locator('input')
   for (const [n, text] of [
@@ -12121,7 +12121,7 @@ test('an invoice of a sale with every field, and the lines are counted', async (
       where i.invoice_no = 'SALE-FULL'`)
   expect(
     kept(`concat_ws(' ', i.direction, i.currency, i.incoterm, l.origin_country, l.uom, l.quantity * l.unit_price)`),
-  ).toMatch(/^SALE USD CIF EG KGM 25/)
+  ).toMatch(/^SALE USD FCS EG KGM 25/)
 })
 
 /** The rows of a list that hold these words */

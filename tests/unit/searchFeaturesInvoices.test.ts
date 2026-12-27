@@ -315,7 +315,7 @@ describe('a commercial invoice', () => {
       ['INVOICE NO', 'A1'],
       ['INVOICE DATE', '2026-01-01'],
       ['CURRENCY', 'usd'],
-      ['INCOTERM', 'fob'],
+      ['INCOTERM', 'FOB'],
       ['SHIPMENT', 's1'],
       ['REMARK', 'Ok'],
     ])

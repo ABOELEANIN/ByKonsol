@@ -2,6 +2,7 @@
 // certificates of origin and customs declarations. Every paper is a few facts, a table and its totals.
 import { REGIMES } from '@/features/customs/names'
 import { KINDS } from '@/features/origin/names'
+import { FCA_ON_PAPER } from '@/shared/lib/incoterms'
 import { loadLabel } from '@/shared/lib/loadTypes'
 
 type Text = string | null
@@ -86,6 +87,8 @@ const sum = (all: (Num | undefined)[]): Num => {
   const known = all.filter((n): n is number => n != null)
   return known.length ? known.reduce((a, b) => a + Number(b), 0) : null
 }
+/** An authority or a bank knows the official code only, so the two places of FCA are written out */
+const incotermOf = (code: Text) => (code && FCA_ON_PAPER[code] ? word(FCA_ON_PAPER[code]) : code)
 /** The customs number of an import (ACID) or an export (UCR) from the National Single Window of Egypt */
 const customsNo = (x: { acid: Text; ucr: Text }): [string, Cell | null][] => [
   ['ACID NO', x.acid],
@@ -106,7 +109,7 @@ function invoicePaper(i: Invoice, p: Papers): Paper {
       ['INVOICE DATE', day(i.invoice_date)],
       ['SELLER', party(i.seller, i.seller_tax)],
       ['BUYER', party(i.buyer, i.buyer_tax)],
-      ['INCOTERM', i.incoterm],
+      ['INCOTERM', incotermOf(i.incoterm)],
       ['CURRENCY', i.currency],
       ['SHIPMENT', p.reference],
       ...customsNo(p),
@@ -197,7 +200,7 @@ function transportPaper(p: Papers, lines: Line[]): Paper | null {
       ['PORT OF LOADING', p.from],
       ['PORT OF DISCHARGE', p.to],
       ['DEPARTURE', day(p.departure)],
-      ['INCOTERM', p.incoterm],
+      ['INCOTERM', incotermOf(p.incoterm)],
       ['ORIGINALS', p.mode === 'SEA' ? count(p.originals) : null],
       ...cargoFacts(p),
     ]),

@@ -12029,5 +12029,11 @@
   "DOM-MAINLAND TRUCK": "DOM-LKW AUF DEM FESTLAND",
   "TRUCK TYPE": "LKW-ART",
   "Jumbo truck": "Jumbo-Lkw",
-  "Trailer 45 ft": "45-Fuß-Auflieger"
+  "Trailer 45 ft": "45-Fuß-Auflieger",
+  "Free Carrier, shipper premises": "Frei Frachtführer, Gelände des Versenders",
+  "Free Carrier, carrier premises": "Frei Frachtführer, Gelände des Frachtführers",
+  "FCA (shipper premises)": "FCA (Gelände des Versenders)",
+  "FCA (carrier premises)": "FCA (Gelände des Frachtführers)",
+  "FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "FCA braucht einen Ort: Wählen Sie FCS (Gelände des Versenders) oder FCC (Gelände des Frachtführers)",
+  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "Bestellung {a}: FCA braucht einen Ort: Wählen Sie FCS (Gelände des Versenders) oder FCC (Gelände des Frachtführers)"
 }

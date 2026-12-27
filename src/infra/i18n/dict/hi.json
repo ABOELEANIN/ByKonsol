@@ -12029,5 +12029,11 @@
   "DOM-MAINLAND TRUCK": "DOM-मुख्य भूमि ट्रक",
   "TRUCK TYPE": "ट्रक का प्रकार",
   "Jumbo truck": "जंबो ट्रक",
-  "Trailer 45 ft": "45 फुट ट्रेलर"
+  "Trailer 45 ft": "45 फुट ट्रेलर",
+  "Free Carrier, shipper premises": "वाहक को निःशुल्क, प्रेषक का परिसर",
+  "Free Carrier, carrier premises": "वाहक को निःशुल्क, वाहक का परिसर",
+  "FCA (shipper premises)": "FCA (प्रेषक का परिसर)",
+  "FCA (carrier premises)": "FCA (वाहक का परिसर)",
+  "FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "FCA के लिए स्थान बताना ज़रूरी है: FCS (प्रेषक का परिसर) या FCC (वाहक का परिसर) चुनें",
+  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "ऑर्डर {a}: FCA के लिए स्थान बताना ज़रूरी है: FCS (प्रेषक का परिसर) या FCC (वाहक का परिसर) चुनें"
 }

@@ -12029,5 +12029,11 @@
   "DOM-MAINLAND TRUCK": "DOM-CAMION SUR LE TERRITOIRE PRINCIPAL",
   "TRUCK TYPE": "TYPE DE CAMION",
   "Jumbo truck": "Camion jumbo",
-  "Trailer 45 ft": "Remorque de 45 pieds"
+  "Trailer 45 ft": "Remorque de 45 pieds",
+  "Free Carrier, shipper premises": "Franco transporteur, locaux de l'expéditeur",
+  "Free Carrier, carrier premises": "Franco transporteur, locaux du transporteur",
+  "FCA (shipper premises)": "FCA (locaux de l'expéditeur)",
+  "FCA (carrier premises)": "FCA (locaux du transporteur)",
+  "FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "FCA doit préciser le lieu : choisissez FCS (locaux de l'expéditeur) ou FCC (locaux du transporteur)",
+  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "Commande {a} : FCA doit préciser le lieu : choisissez FCS (locaux de l'expéditeur) ou FCC (locaux du transporteur)"
 }

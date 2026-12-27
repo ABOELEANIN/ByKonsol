@@ -12029,5 +12029,11 @@
   "DOM-MAINLAND TRUCK": "DOM-本土トラック",
   "TRUCK TYPE": "トラックの種類",
   "Jumbo truck": "ジャンボトラック",
-  "Trailer 45 ft": "45フィートトレーラー"
+  "Trailer 45 ft": "45フィートトレーラー",
+  "Free Carrier, shipper premises": "運送人渡し（荷送人の施設）",
+  "Free Carrier, carrier premises": "運送人渡し（運送人の施設）",
+  "FCA (shipper premises)": "FCA（荷送人の施設）",
+  "FCA (carrier premises)": "FCA（運送人の施設）",
+  "FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "FCA には場所の指定が必要です。FCS（荷送人の施設）または FCC（運送人の施設）を選んでください",
+  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "注文 {a}：FCA には場所の指定が必要です。FCS（荷送人の施設）または FCC（運送人の施設）を選んでください"
 }
