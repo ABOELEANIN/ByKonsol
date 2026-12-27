@@ -6215,7 +6215,7 @@ test.describe('customs with a second person', () => {
     await expect(page.getByText('Add the document of the authority first')).toBeVisible()
 
     // a fiscal year of any days, its first month closed and opened again with a reason
-    const year = 1950 + (Date.now() % 70)
+    const year = 1950 + (Date.now() % 50) // the next test has the year 2001 for itself
     await page.goto('/customs/yearly')
     await main.getByRole('button', { name: '+ NEW FISCAL YEAR' }).click()
     await field('NAME OF THE YEAR').fill(no)
