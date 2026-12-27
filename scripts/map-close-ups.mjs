@@ -1,6 +1,6 @@
 // Which close-up pictures (levels 9 to 12) lie in the countries that a computer downloads: writes src/infra/cache/closeUps.json.
 // Only needed when a country is added. The borders are Natural Earth 1:10m (public domain):
-//   npm pack world-atlas@2.0.2 && tar xf world-atlas-2.0.2.tgz && node scripts/map-close-ups.mjs package/countries-10m.json
+//   npm pack world-atlas@2.0.2 && tar xf world-atlas-2.0.2.tgz && npm run map:close-ups package/countries-10m.json
 import { readFileSync, writeFileSync } from 'node:fs'
 
 // country -> its numbers in ISO 3166-1; Hong Kong and Macao have their own shapes there. Small ones first: ready first.
