@@ -16,7 +16,6 @@ let server: ReturnType<typeof fakeDb>
 let page: Omit<Awaited<ReturnType<typeof partOf>>, 'show'>
 const [L1, L2] = ['1', '2'].map(n => `00000000-0000-4000-8000-00000000000${n}`)
 const NO = { error: { message: 'Not allowed' } }
-const MODE = 'select[required]'
 const count = () => server.calls.filter(c => c.on === 'rpc.fn_shipment_from_orders').length
 const parties = [
   { id: 'v1', name: 'Delta', orders: 2, lines: 2 },
@@ -71,7 +70,6 @@ beforeEach(async () => {
   page = await partOf(NewShipmentForm, { choices })
   await page.type('v1', PARTY)
   await soon()
-  await page.type('FCL', MODE)
 })
 afterEach(() => page.leave())
 /** The list of lines is asked for a moment later than the page */
@@ -94,29 +92,19 @@ const sent = () => (server.last('rpc.fn_shipment_from_orders', 'call') as { p: R
 it("takes the organization's own process, and opens the shipment", async () => {
   await page.press('LOU')
   await soon()
-  // a container does not go by local transport
-  expect((page.at.querySelector(MODE) as HTMLSelectElement).value).toBe('')
-  await page.type('JMB', MODE)
+  // the Logistics team chooses the mode of transport and the ports afterwards, in THE PLAN
+  expect(page.text()).toContain('Next comes THE PLAN')
   await page.press('ADD')
   await page.type('25', 'input[aria-label=QUANTITY]')
   await page.type('Two pallets', 'input[placeholder^="Brief"]')
   await page.type('2', 'input[type=number][max="9"]')
   await send()
   expect(sent()).toEqual({
-    ...{ template_id: 'own', reference: '', mot_code: 'JMB', description: 'Two pallets', counterparty_id: 'v1' },
-    ...{ port_of_loading: null, port_of_discharge: null, incoterm: 'CIF', bl_type: null, bl_originals: 2 },
+    ...{ template_id: 'own', reference: '', description: 'Two pallets', counterparty_id: 'v1' },
+    ...{ incoterm: 'CIF', bl_type: null, bl_originals: 2 },
     lines: [{ line_id: L1, qty: 25 }],
   })
   expect(router.push).toHaveBeenCalledWith('/shipments/new')
-})
-
-it('warns when an Incoterm made for loose cargo on a ship is chosen, and names the one to use', async () => {
-  const warning = () => page.at.querySelector('[role=status]')?.textContent
-  expect(warning()).toBeUndefined()
-  await page.press('ADD')
-  expect(warning()).toBe('CIF is made for loose cargo on board a ship. For containers, air and road use CIP.')
-  await page.type('', MODE)
-  expect(warning()).toBeUndefined()
 })
 
 it('says when there is no process, or when the shipment is refused: nothing of it is left to clear up', async () => {
@@ -172,7 +160,6 @@ it('brings the lines along that were ticked on APPROVED ORDERS', async () => {
   page = await partOf(NewShipmentForm, { choices, start })
   await soon()
   expect(page.text()).toContain('PO-2 / 3 · DYE')
-  await page.type('LCL', MODE)
   await send()
   expect(sent().lines).toEqual([{ line_id: L2, qty: 5 }])
   expect(linesOf(['x'])).toEqual([])
@@ -223,7 +210,6 @@ it('takes a whole order at once, also the lines that the list does not show', as
   await soon()
   expect(page.text()).toContain('ORDERS: 1 · GOODS: 2')
   expect(page.text()).not.toContain('PARTIAL')
-  await page.type('JMB', MODE)
   await send()
   expect(sent().lines).toEqual([
     { line_id: L1, qty: 40 },

@@ -1,6 +1,5 @@
 'use client'
 import Link from 'next/link'
-import PortPicker from '@/shared/ui/PortPicker'
 import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import type { Db } from '@/infra/supabase/types'
@@ -15,8 +14,7 @@ import type { OrderKind } from '../lib/shipmentOrders'
 import LinePicker from './LinePicker'
 import { NobodyMay, PartyChoice } from './PartyChoice'
 import { useRouter } from 'next/navigation'
-import { INCOTERMS, incotermWarning } from '@/shared/lib/incoterms'
-import { modesOf } from '@/shared/lib/loadTypes'
+import { INCOTERMS } from '@/shared/lib/incoterms'
 import { useModulesOff } from '@/features/company/features'
 
 import { getTenantId } from '@/infra/session/tenantClient'
@@ -58,11 +56,8 @@ const selectStyle: React.CSSProperties = { ...inputStyle, appearance: 'none' as 
 
 const EMPTY = {
   module_code: '',
-  mot_code: '',
   description: '',
   counterparty_id: '',
-  port_of_loading: '',
-  port_of_discharge: '',
   incoterm: 'FCA',
   bl_type: '',
   bl_originals: '',
@@ -80,13 +75,10 @@ async function processOf(supabase: Db, tenantId: string, module: string) {
 function recordOfForm(form: typeof EMPTY) {
   const filled = (k: keyof typeof EMPTY) => form[k] || null
   return {
-    // the database gives the reference: organization, flow, mode of transport and number
+    // the database gives the reference; the mode of transport joins it with THE PLAN (step 2, by the Logistics team)
     reference: '',
-    mot_code: form.mot_code,
     description: filled('description'),
     counterparty_id: filled('counterparty_id'),
-    port_of_loading: filled('port_of_loading'),
-    port_of_discharge: filled('port_of_discharge'),
     incoterm: filled('incoterm'),
     bl_type: filled('bl_type'),
     bl_originals: form.bl_originals ? parseInt(form.bl_originals) : null,
@@ -126,83 +118,48 @@ function ModuleChoice({ modules, chosen, set }: { modules: string[]; chosen: str
   )
 }
 
-function PortsAndTerms({ form, set }: { form: typeof EMPTY; set: SetField }) {
-  const warning = incotermWarning(form.incoterm, form.mot_code)
+function Terms({ form, set }: { form: typeof EMPTY; set: SetField }) {
   return (
-    <>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-        {field(
-          'PORT OF LOADING',
-          <PortPicker value={form.port_of_loading} onChange={v => set('port_of_loading', v)} />,
-        )}
-        {field(
-          'PORT OF DISCHARGE',
-          <PortPicker value={form.port_of_discharge} onChange={v => set('port_of_discharge', v)} />,
-        )}
-      </div>
-
-      {/* Incoterm + B/L */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16 }}>
-        {field(
-          'INCOTERM',
-          <select style={selectStyle} value={form.incoterm} onChange={e => set('incoterm', e.target.value)}>
-            {INCOTERMS.map(i => (
-              <option key={i} value={i}>
-                {i}
-              </option>
-            ))}
-          </select>,
-        )}
-        {field(
-          'B/L TYPE',
-          <select style={selectStyle} value={form.bl_type} onChange={e => set('bl_type', e.target.value)}>
-            <option value="">—</option>
-            <option value="ORIGINAL">ORIGINAL</option>
-            <option value="SEAWAY">SEAWAY</option>
-            <option value="EXPRESS">EXPRESS</option>
-            <option value="TELEX">TELEX</option>
-          </select>,
-        )}
-        {field(
-          'B/L ORIGINALS',
-          <input
-            type="number"
-            style={inputStyle}
-            placeholder="3"
-            min={0}
-            max={9}
-            value={form.bl_originals}
-            onChange={e => set('bl_originals', e.target.value)}
-          />,
-        )}
-      </div>
-      {warning && (
-        <div role="status" style={{ fontFamily: "'Poppins',sans-serif", fontSize: 13, color: '#F97316' }}>
-          {warning}
-        </div>
-      )}
-    </>
-  )
-}
-
-function WhoAndWhat({ form, kind, set }: { form: typeof EMPTY; kind: string; set: SetField }) {
-  return (
-    <>
+    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16 }}>
       {field(
-        'MODE OF TRANSPORT *',
-        <select style={selectStyle} required value={form.mot_code} onChange={e => set('mot_code', e.target.value)}>
-          <option value="">— select —</option>
-          {modesOf(kind).map(m => (
-            <option key={m.code} value={m.code}>
-              {m.label}
+        'INCOTERM',
+        <select style={selectStyle} value={form.incoterm} onChange={e => set('incoterm', e.target.value)}>
+          {INCOTERMS.map(i => (
+            <option key={i} value={i}>
+              {i}
             </option>
           ))}
         </select>,
       )}
-      <div style={{ fontFamily: "'Poppins',sans-serif", fontSize: 13, color: 'var(--byk-dim)' }}>
-        The reference is given when you create the shipment: organization, flow, mode of transport and number.
-      </div>
+      {field(
+        'B/L TYPE',
+        <select style={selectStyle} value={form.bl_type} onChange={e => set('bl_type', e.target.value)}>
+          <option value="">—</option>
+          <option value="ORIGINAL">ORIGINAL</option>
+          <option value="SEAWAY">SEAWAY</option>
+          <option value="EXPRESS">EXPRESS</option>
+          <option value="TELEX">TELEX</option>
+        </select>,
+      )}
+      {field(
+        'B/L ORIGINALS',
+        <input
+          type="number"
+          style={inputStyle}
+          placeholder="3"
+          min={0}
+          max={9}
+          value={form.bl_originals}
+          onChange={e => set('bl_originals', e.target.value)}
+        />,
+      )}
+    </div>
+  )
+}
 
+function Words({ form, set }: { form: typeof EMPTY; set: SetField }) {
+  return (
+    <>
       {field(
         'DESCRIPTION',
         <input
@@ -212,6 +169,7 @@ function WhoAndWhat({ form, kind, set }: { form: typeof EMPTY; kind: string; set
           onChange={e => set('description', e.target.value)}
         />,
       )}
+      <Hint>Next comes THE PLAN: the Logistics team chooses the mode of transport and the route.</Hint>
     </>
   )
 }
@@ -274,7 +232,6 @@ export default function NewShipmentForm({ choices, start }: Props) {
     if (k !== 'module_code') return
     // another way of shipping starts from other orders
     if (kindOf(v) !== kindOf(kind)) chooseParty('')
-    if (!modesOf(v).some(m => m.code === form.mot_code)) setForm(f => ({ ...f, mot_code: '' }))
   }
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -323,8 +280,8 @@ export default function NewShipmentForm({ choices, start }: Props) {
         {form.counterparty_id && (
           <LinePicker kind={kindOf(kind)} party={form.counterparty_id} chosen={goods} set={choose} />
         )}
-        <WhoAndWhat {...{ form, kind, set }} />
-        <PortsAndTerms {...{ form, set }} />
+        <Words {...{ form, set }} />
+        <Terms {...{ form, set }} />
       </div>
 
       <Refused {...{ error }} />

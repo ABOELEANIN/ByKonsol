@@ -49,6 +49,9 @@ fn_can_edit_orders(p_kind text, p_company uuid DEFAULT NULL::uuid)>boolean
 fn_can_manage_partner_company(p_company uuid)>boolean
 fn_can_create_shipments(p_kind text)>boolean
 fn_shipment_start_choices()>jsonb
+fn_shipment_plan(p_shipment uuid)>jsonb
+fn_shipment_plan_save(p_shipment uuid, p jsonb)>jsonb
+fn_shipment_filing_places(p_shipment uuid, p_q text DEFAULT ''::text, p_limit integer DEFAULT 20)>jsonb
 fn_change_log(p_limit integer DEFAULT 100)>jsonb
 fn_change_my_password(p_current text, p_new text, p_sign_out_others boolean DEFAULT true)>jsonb
 fn_cmp_consumption_get(p_tenant uuid, p_consumption_id bigint)>jsonb

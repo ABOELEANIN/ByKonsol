@@ -6999,6 +6999,14 @@ export type Database = {
         }
         Returns: undefined
       }
+      fn_shipment_filing_places: {
+        Args: {
+          p_shipment: string | null
+          p_q?: string | null
+          p_limit?: number | null
+        }
+        Returns: JsonResult
+      }
       fn_shipment_from_orders: {
         Args: {
           p: JsonInput | null
@@ -7065,6 +7073,19 @@ export type Database = {
       fn_shipment_places: {
         Args: {
           p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_shipment_plan: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_shipment_plan_save: {
+        Args: {
+          p_shipment: string | null
+          p: JsonInput | null
         }
         Returns: JsonResult
       }

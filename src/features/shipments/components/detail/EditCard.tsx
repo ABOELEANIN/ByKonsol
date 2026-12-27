@@ -18,6 +18,8 @@ export function EditCard<T, F extends Record<string, string>>({
   view,
   boxes,
   save,
+  open = () => 'EDIT',
+  may = true,
 }: {
   id: string
   title: string
@@ -27,6 +29,9 @@ export function EditCard<T, F extends Record<string, string>>({
   view: (saved: T) => ReactNode
   boxes: (form: F, set: (key: keyof F, value: string) => void) => ReactNode
   save: (form: F) => PromiseLike<Answer>
+  /** The button that opens the boxes; none of it for somebody who may only read */
+  open?: (saved: T) => string
+  may?: boolean
 }) {
   const router = useRouter()
   const [saved, setSaved] = useState(first)
@@ -62,7 +67,7 @@ export function EditCard<T, F extends Record<string, string>>({
         </div>
       }
     >
-      {form ? boxes(form, (k, v) => setForm({ ...form, [k]: v })) : view(saved)}
+      {form ? boxes(form, (k, v) => setForm(f => f && { ...f, [k]: v })) : view(saved)}
       <div style={{ fontFamily: font, fontSize: 12, color: 'var(--byk-dim)', margin: '14px 0 12px' }}>{note}</div>
       {error && (
         <div role="alert" style={{ fontFamily: font, fontSize: 13, color: '#EF4444', marginBottom: 12 }}>
@@ -80,9 +85,11 @@ export function EditCard<T, F extends Record<string, string>>({
             </Btn>
           </>
         ) : (
-          <Btn variant="ghost" onClick={() => setForm(formOf(saved))}>
-            EDIT
-          </Btn>
+          may && (
+            <Btn variant="ghost" onClick={() => setForm(formOf(saved))}>
+              {open(saved)}
+            </Btn>
+          )
         )}
       </div>
     </CollapseCard>
