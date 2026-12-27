@@ -403,6 +403,7 @@ Empty: nobody.
 | ops.shipment_order                           | SLDIU   |      |        |        |
 | ops.shipment_plan                            | SLDI    |      |        |        |
 | ops.shipment_reference                       | SLDIU   | SLDI | SLDI   | SL     |
+| ops.shipment_service                         | SLDI    |      |        |        |
 | ops.tariff_line                              | SLDI    | SL   | SL     | SL     |
 | ops.tariff_step                              | SLDI    | SL   | SL     | SL     |
 | ops.work_right                               | SL      |      |        |        |
@@ -477,7 +478,7 @@ Empty: nobody.
 
 ## Database functions that change records
 
-64 functions changed a record of the organization for these people.
+65 functions changed a record of the organization for these people.
 
 | Function                                                               | For    |
 | ---------------------------------------------------------------------- | ------ |
@@ -533,6 +534,7 @@ Empty: nobody.
 | fn_run_skip(uuid,uuid)                                                 | SL     |
 | fn_session_admin_end(uuid)                                             | S      |
 | fn_shipment_port_days_save(uuid,jsonb)                                 | SLDI   |
+| fn_shipment_services_save(uuid,text[])                                 | SL     |
 | fn_shipment_start(uuid)                                                | SLDI   |
 | fn_submit_record(uuid,jsonb)                                           | SL     |
 | fn_table_column_remove(uuid)                                           | L      |

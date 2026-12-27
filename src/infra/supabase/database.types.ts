@@ -7141,6 +7141,19 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_shipment_services: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_shipment_services_save: {
+        Args: {
+          p_shipment: string | null
+          p_keys: string[] | null
+        }
+        Returns: JsonResult
+      }
       fn_shipment_shared: {
         Args: {
           p_shipment: string | null

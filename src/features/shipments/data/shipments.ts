@@ -33,6 +33,10 @@ export const closeShipmentFile = (db: Db, args: RpcArgs<'fn_shipment_file_close'
 /** public.fn_shipment_plan_save: THE PLAN of a shipment, and the usual route of its vendor or customer when asked. */
 export const savePlan = (db: Db, args: RpcArgs<'fn_shipment_plan_save'>) => db.rpc('fn_shipment_plan_save', args)
 
+/** public.fn_shipment_services_save: THE SERVICE of a shipment, all the services it needs by their key. */
+export const saveServices = (db: Db, args: RpcArgs<'fn_shipment_services_save'>) =>
+  db.rpc('fn_shipment_services_save', args)
+
 /** public.fn_shipment_filing_places: where the declaration of a shipment can be filed. */
 export const filingPlaces = (db: Db, args: RpcArgs<'fn_shipment_filing_places'>) =>
   db.rpc('fn_shipment_filing_places', args)

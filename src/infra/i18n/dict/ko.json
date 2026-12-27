@@ -11823,5 +11823,18 @@
   "Choose a port from the list": "목록에서 항구를 선택하세요",
   "There is already a usual route with this Incoterm and this mode of transport": "이 인코텀즈와 운송 수단의 기본 경로가 이미 있습니다",
   "PORT OF TRANSIT (POT)": "경유항 (POT)",
-  "The port of transit is another port than those of loading and discharge": "경유항은 선적항 및 양륙항과 달라야 합니다"
+  "The port of transit is another port than those of loading and discharge": "경유항은 선적항 및 양륙항과 달라야 합니다",
+  "Plan the route first: the services follow the mode of transport": "먼저 경로를 계획하세요. 서비스는 운송 수단에 따라 정해집니다",
+  "No services are chosen yet.": "아직 선택한 서비스가 없습니다.",
+  "This shipment needs no service.": "이 선적에는 서비스가 필요하지 않습니다.",
+  "THE SERVICE": "서비스",
+  "Step 2, done by the Logistics team: choose the services that each move needs. What your organization arranges by the Incoterm is ticked at first.": "2단계, 물류팀 담당: 각 이동에 필요한 서비스를 선택합니다. 인코텀즈에 따라 귀 조직이 준비하는 항목은 미리 선택되어 있습니다.",
+  "CHANGE THE SERVICES": "서비스 변경",
+  "CHOOSE THE SERVICES": "서비스 선택",
+  "THE WHOLE SHIPMENT": "선적 전체",
+  "The vendor arranges this": "공급업체가 준비합니다",
+  "The customer arranges this": "고객이 준비합니다",
+  "Agreed in the contract": "계약에서 합의",
+  "Choose the services from the list": "목록에서 서비스를 선택하세요",
+  "Shipment services": "선적 서비스"
 }

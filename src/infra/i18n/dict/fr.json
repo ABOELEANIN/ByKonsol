@@ -11823,5 +11823,18 @@
   "Choose a port from the list": "Choisissez un port dans la liste",
   "There is already a usual route with this Incoterm and this mode of transport": "Il existe déjà un itinéraire habituel avec cet Incoterm et ce mode de transport",
   "PORT OF TRANSIT (POT)": "PORT DE TRANSIT (POT)",
-  "The port of transit is another port than those of loading and discharge": "Le port de transit est différent des ports de chargement et de déchargement"
+  "The port of transit is another port than those of loading and discharge": "Le port de transit est différent des ports de chargement et de déchargement",
+  "Plan the route first: the services follow the mode of transport": "Planifiez d’abord l’itinéraire : les services dépendent du mode de transport",
+  "No services are chosen yet.": "Aucun service n’est encore choisi.",
+  "This shipment needs no service.": "Cette expédition n’a besoin d’aucun service.",
+  "THE SERVICE": "LE SERVICE",
+  "Step 2, done by the Logistics team: choose the services that each move needs. What your organization arranges by the Incoterm is ticked at first.": "Étape 2, faite par l’équipe logistique : choisir les services nécessaires à chaque mouvement. Ce que votre organisation organise selon l’Incoterm est coché au départ.",
+  "CHANGE THE SERVICES": "MODIFIER LES SERVICES",
+  "CHOOSE THE SERVICES": "CHOISIR LES SERVICES",
+  "THE WHOLE SHIPMENT": "TOUTE L’EXPÉDITION",
+  "The vendor arranges this": "Le fournisseur s’en charge",
+  "The customer arranges this": "Le client s’en charge",
+  "Agreed in the contract": "Convenu dans le contrat",
+  "Choose the services from the list": "Choisissez les services dans la liste",
+  "Shipment services": "Services des expéditions"
 }

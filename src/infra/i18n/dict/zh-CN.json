@@ -11823,5 +11823,18 @@
   "Choose a port from the list": "请从列表中选择港口",
   "There is already a usual route with this Incoterm and this mode of transport": "已存在使用此国际贸易术语和此运输方式的常用路线",
   "PORT OF TRANSIT (POT)": "中转港 (POT)",
-  "The port of transit is another port than those of loading and discharge": "中转港必须不同于装货港和卸货港"
+  "The port of transit is another port than those of loading and discharge": "中转港必须不同于装货港和卸货港",
+  "Plan the route first: the services follow the mode of transport": "请先计划路线:服务取决于运输方式",
+  "No services are chosen yet.": "尚未选择服务。",
+  "This shipment needs no service.": "此货件不需要任何服务。",
+  "THE SERVICE": "服务",
+  "Step 2, done by the Logistics team: choose the services that each move needs. What your organization arranges by the Incoterm is ticked at first.": "第 2 步,由物流团队完成:选择每段运输所需的服务。按国际贸易术语由贵组织安排的服务已预先勾选。",
+  "CHANGE THE SERVICES": "更改服务",
+  "CHOOSE THE SERVICES": "选择服务",
+  "THE WHOLE SHIPMENT": "整票货件",
+  "The vendor arranges this": "由供应商安排",
+  "The customer arranges this": "由客户安排",
+  "Agreed in the contract": "在合同中约定",
+  "Choose the services from the list": "请从列表中选择服务",
+  "Shipment services": "货件服务"
 }

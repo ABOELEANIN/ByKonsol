@@ -9113,6 +9113,14 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   screenSql(`insert into core.org_locations (org_uid, name_ar, name_en, country_code)
     select o.org_uid, v.name, v.name, 'EG' from (values ('DELTA', 'Tea garden'), ('NILE', 'Tea store')) v (k, name)
     join core.organizations o on o.organization_id = t.id(v.k)`)
+  // by the Incoterm cost rules the buyer pays the truck from the port, and the seller packs
+  screenSql(`insert into md.flw (tenant_id, row_key, flw_code) select t.id('NILE'), 'FIN', 'FIN'
+      where not exists (select 1 from md.flw where flw_code = 'FIN');
+    insert into md.svc (tenant_id, row_key, svc_code, svc_name) values (t.id('NILE'), 'TEA1', 'TEAT', 'Tea truck'),
+      (t.id('NILE'), 'TEA2', 'TEAP', 'Tea packing');
+    insert into md.icr (tenant_id, row_key, icr_code, flw_code, svc_code, mot_code, node, fob, rule_source)
+      select t.id('NILE'), c, c, 'FIN', c, 'FCL', n, o, 'Incoterms 2020'
+      from (values ('TEAT', 'PDL', true), ('TEAP', 'POR', false)) v (c, n, o)`)
   await signIn(page, 'manager')
   await page.goto('/shipments/new')
   const main = page.getByRole('main')
@@ -9190,6 +9198,25 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   await expect(main.getByRole('button', { name: 'CHANGE THE PLAN' })).toBeVisible()
   await expect(main.getByText('Route planned by the Logistics team')).toBeVisible()
   expect(reference()).toMatch(/^[A-Z0-9]{3}-FIN-FCL-\d{4}$/)
+
+  // THE SERVICE (docs/adr/0038): what the organization arranges by the Incoterm is ticked at first
+  await main.getByText('THE SERVICE', { exact: true }).click()
+  await main.getByRole('button', { name: 'CHOOSE THE SERVICES' }).click()
+  await expect(main.getByRole('checkbox', { name: /Tea truck/ })).toBeChecked()
+  await expect(main.getByRole('checkbox', { name: /Tea packing.*The vendor arranges this/ })).not.toBeChecked()
+  await main.getByRole('checkbox', { name: /Tea packing/ }).check()
+  await save.click()
+  await expect(main.getByRole('button', { name: 'CHANGE THE SERVICES' })).toBeVisible()
+  await expect(main.getByRole('group', { name: 'DESTINATION' })).toContainText('Tea truck')
+  await expect(main.getByRole('group', { name: 'ORIGIN' })).toContainText('Tea packing')
+  await page.reload()
+  await main.getByText('THE SERVICE', { exact: true }).click()
+  await main.getByRole('button', { name: 'CHANGE THE SERVICES' }).click()
+  await main.getByRole('checkbox', { name: /Tea packing/ }).uncheck()
+  await save.click()
+  await expect(main.getByText('Tea packing')).toHaveCount(0)
+  expect(screenSql(`select item_code from ops.shipment_service where item_code like 'SRV-TEA%'`)).toBe('SRV-TEAT')
+
   await main.getByText('ORDERS OF THE SHIPMENT').click()
   await expect(main.getByText('Approved in the ERP: 2026-12-11 · ERP-9')).toBeVisible()
 

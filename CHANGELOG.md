@@ -12,6 +12,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - THE PLAN, step 2 of every process: on the page of a shipment the Logistics team sees by the Incoterm who arranges what, and chooses the mode of transport,
   the origin and destination facility, and for FIN and FOU the ports of loading, transit, discharge and filing. The usual routes of a vendor or customer, one
   for each Incoterm and mode of transport, are set in its own window (USUAL ROUTES) or while planning, and fill the next plan. NEW SHIPMENT no longer asks for the mode of transport and the ports.
+- THE SERVICE, the second part of THE PLAN: the Logistics team chooses the services of each move from Goods & Services. The Incoterm cost rules in Master Data
+  now have one row for each mode of transport; what the organization arranges by the Incoterm is ticked at first.
 - LANDED COST: the consignments show and are filtered by mode of transport (All, Sea, Air, Road, Rail, Express) and port of discharge.
 - Export support adds an incentive for goods exported under an own registered trademark: 2 % of the value for exports released up to 31 October 2026,
   1 % from 1 November 2026. SUPPORT PROGRAMMES keeps the trademarks and the rates with their days; a claim suggests the trademark of the brand.

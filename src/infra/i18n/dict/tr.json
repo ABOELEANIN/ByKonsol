@@ -11823,5 +11823,18 @@
   "Choose a port from the list": "Listeden bir liman seçin",
   "There is already a usual route with this Incoterm and this mode of transport": "Bu teslim şekli ve bu taşıma şekli için zaten bir olağan güzergâh var",
   "PORT OF TRANSIT (POT)": "AKTARMA LİMANI (POT)",
-  "The port of transit is another port than those of loading and discharge": "Aktarma limanı, yükleme ve boşaltma limanlarından farklı olmalıdır"
+  "The port of transit is another port than those of loading and discharge": "Aktarma limanı, yükleme ve boşaltma limanlarından farklı olmalıdır",
+  "Plan the route first: the services follow the mode of transport": "Önce güzergâhı planlayın: hizmetler taşıma şekline göre belirlenir",
+  "No services are chosen yet.": "Henüz hizmet seçilmedi.",
+  "This shipment needs no service.": "Bu sevkiyat için hizmet gerekmiyor.",
+  "THE SERVICE": "HİZMET",
+  "Step 2, done by the Logistics team: choose the services that each move needs. What your organization arranges by the Incoterm is ticked at first.": "2. adım, lojistik ekibi yapar: her hareketin ihtiyaç duyduğu hizmetleri seçin. Teslim şekline göre kuruluşunuzun düzenledikleri baştan işaretlidir.",
+  "CHANGE THE SERVICES": "HİZMETLERİ DEĞİŞTİR",
+  "CHOOSE THE SERVICES": "HİZMETLERİ SEÇ",
+  "THE WHOLE SHIPMENT": "SEVKİYATIN TAMAMI",
+  "The vendor arranges this": "Bunu satıcı düzenler",
+  "The customer arranges this": "Bunu müşteri düzenler",
+  "Agreed in the contract": "Sözleşmede kararlaştırılır",
+  "Choose the services from the list": "Hizmetleri listeden seçin",
+  "Shipment services": "Sevkiyat hizmetleri"
 }

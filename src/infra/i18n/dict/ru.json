@@ -11823,5 +11823,18 @@
   "Choose a port from the list": "Выберите порт из списка",
   "There is already a usual route with this Incoterm and this mode of transport": "Обычный маршрут с этим Инкотермс и этим видом транспорта уже есть",
   "PORT OF TRANSIT (POT)": "ПОРТ ТРАНЗИТА (POT)",
-  "The port of transit is another port than those of loading and discharge": "Порт транзита должен отличаться от портов погрузки и выгрузки"
+  "The port of transit is another port than those of loading and discharge": "Порт транзита должен отличаться от портов погрузки и выгрузки",
+  "Plan the route first: the services follow the mode of transport": "Сначала спланируйте маршрут: услуги зависят от вида транспорта",
+  "No services are chosen yet.": "Услуги ещё не выбраны.",
+  "This shipment needs no service.": "Для этой отправки услуги не нужны.",
+  "THE SERVICE": "УСЛУГИ",
+  "Step 2, done by the Logistics team: choose the services that each move needs. What your organization arranges by the Incoterm is ticked at first.": "Шаг 2, выполняет команда логистики: выбрать услуги для каждого этапа перевозки. То, что по Инкотермс организует ваша организация, уже отмечено.",
+  "CHANGE THE SERVICES": "ИЗМЕНИТЬ УСЛУГИ",
+  "CHOOSE THE SERVICES": "ВЫБРАТЬ УСЛУГИ",
+  "THE WHOLE SHIPMENT": "ВСЯ ОТПРАВКА",
+  "The vendor arranges this": "Это организует поставщик",
+  "The customer arranges this": "Это организует клиент",
+  "Agreed in the contract": "Согласуется в договоре",
+  "Choose the services from the list": "Выберите услуги из списка",
+  "Shipment services": "Услуги отправок"
 }

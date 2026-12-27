@@ -11823,5 +11823,18 @@
   "Choose a port from the list": "اختر ميناءً من القائمة",
   "There is already a usual route with this Incoterm and this mode of transport": "يوجد بالفعل مسار معتاد بهذا الشرط التجاري الدولي ووسيلة النقل هذه",
   "PORT OF TRANSIT (POT)": "ميناء العبور (POT)",
-  "The port of transit is another port than those of loading and discharge": "يجب أن يختلف ميناء العبور عن ميناءي الشحن والتفريغ"
+  "The port of transit is another port than those of loading and discharge": "يجب أن يختلف ميناء العبور عن ميناءي الشحن والتفريغ",
+  "Plan the route first: the services follow the mode of transport": "خطط المسار أولاً: الخدمات تتبع وسيلة النقل",
+  "No services are chosen yet.": "لم يتم اختيار أي خدمات بعد.",
+  "This shipment needs no service.": "هذه الشحنة لا تحتاج إلى أي خدمة.",
+  "THE SERVICE": "الخدمة",
+  "Step 2, done by the Logistics team: choose the services that each move needs. What your organization arranges by the Incoterm is ticked at first.": "الخطوة 2، ينفذها فريق اللوجستيات: اختيار الخدمات التي تحتاجها كل حركة. ما ترتبه منظمتك حسب الشرط التجاري الدولي محدد مسبقاً.",
+  "CHANGE THE SERVICES": "تغيير الخدمات",
+  "CHOOSE THE SERVICES": "اختيار الخدمات",
+  "THE WHOLE SHIPMENT": "الشحنة كاملة",
+  "The vendor arranges this": "المورد يرتب هذا",
+  "The customer arranges this": "العميل يرتب هذا",
+  "Agreed in the contract": "يُتفق عليه في العقد",
+  "Choose the services from the list": "اختر الخدمات من القائمة",
+  "Shipment services": "خدمات الشحنات"
 }

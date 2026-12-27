@@ -48,6 +48,9 @@ export const shipmentJourney = (db: Db, id: string) => db.rpc('fn_shipment_journ
 /** public.fn_shipment_plan: THE PLAN of one shipment, its Incoterm, and what can be chosen; nothing for another kind of process. */
 export const shipmentPlan = (db: Db, id: string) => db.rpc('fn_shipment_plan', { p_shipment: id })
 
+/** public.fn_shipment_services: the services that fit one shipment and those chosen for it; nothing for another kind of process. */
+export const shipmentServices = (db: Db, id: string) => db.rpc('fn_shipment_services', { p_shipment: id })
+
 /** public.fn_shipment_courier: courier and tracking number of one shipment. */
 export const shipmentCourier = (db: Db, id: string) => db.rpc('fn_shipment_courier', { p_shipment: id })
 

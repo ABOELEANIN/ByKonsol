@@ -11823,5 +11823,18 @@
   "Choose a port from the list": "一覧から港を選択してください",
   "There is already a usual route with this Incoterm and this mode of transport": "このインコタームズと輸送手段の通常の経路はすでにあります",
   "PORT OF TRANSIT (POT)": "経由港 (POT)",
-  "The port of transit is another port than those of loading and discharge": "経由港は積出港および荷揚港とは別の港にしてください"
+  "The port of transit is another port than those of loading and discharge": "経由港は積出港および荷揚港とは別の港にしてください",
+  "Plan the route first: the services follow the mode of transport": "先に経路を計画してください。サービスは輸送手段によって決まります",
+  "No services are chosen yet.": "サービスはまだ選ばれていません。",
+  "This shipment needs no service.": "この出荷に必要なサービスはありません。",
+  "THE SERVICE": "サービス",
+  "Step 2, done by the Logistics team: choose the services that each move needs. What your organization arranges by the Incoterm is ticked at first.": "ステップ2、物流チームの担当: 各区間に必要なサービスを選びます。インコタームズにより貴組織が手配するものは、最初から選択されています。",
+  "CHANGE THE SERVICES": "サービスを変更",
+  "CHOOSE THE SERVICES": "サービスを選択",
+  "THE WHOLE SHIPMENT": "出荷全体",
+  "The vendor arranges this": "仕入先が手配します",
+  "The customer arranges this": "顧客が手配します",
+  "Agreed in the contract": "契約で取り決め",
+  "Choose the services from the list": "リストからサービスを選んでください",
+  "Shipment services": "出荷のサービス"
 }

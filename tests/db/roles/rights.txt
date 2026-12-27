@@ -645,6 +645,7 @@ read | ops.shipment_line_event | SLDIU
 read | ops.shipment_order | SLDIU
 read | ops.shipment_plan | SLDI
 read | ops.shipment_reference | SLDIU
+read | ops.shipment_service | SLDI
 read | ops.tariff_line | SLDI
 read | ops.tariff_step | SLDI
 read | ops.work_right | SL
@@ -768,6 +769,7 @@ run | fn_run_rewind(uuid,uuid) | SL
 run | fn_run_skip(uuid,uuid) | SL
 run | fn_session_admin_end(uuid) | S
 run | fn_shipment_port_days_save(uuid,jsonb) | SLDI
+run | fn_shipment_services_save(uuid,text[]) | SL
 run | fn_shipment_start(uuid) | SLDI
 run | fn_submit_record(uuid,jsonb) | SL
 run | fn_table_column_remove(uuid) | L

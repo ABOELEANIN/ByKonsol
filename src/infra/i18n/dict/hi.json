@@ -11823,5 +11823,18 @@
   "Choose a port from the list": "सूची से एक बंदरगाह चुनें",
   "There is already a usual route with this Incoterm and this mode of transport": "इस इन्कोटर्म और परिवहन के इस साधन के लिए सामान्य मार्ग पहले से मौजूद है",
   "PORT OF TRANSIT (POT)": "पारगमन बंदरगाह (POT)",
-  "The port of transit is another port than those of loading and discharge": "पारगमन बंदरगाह लदान और उतराई के बंदरगाहों से अलग होना चाहिए"
+  "The port of transit is another port than those of loading and discharge": "पारगमन बंदरगाह लदान और उतराई के बंदरगाहों से अलग होना चाहिए",
+  "Plan the route first: the services follow the mode of transport": "पहले मार्ग की योजना बनाएँ: सेवाएँ परिवहन के साधन पर निर्भर हैं",
+  "No services are chosen yet.": "अभी तक कोई सेवा नहीं चुनी गई है।",
+  "This shipment needs no service.": "इस शिपमेंट को किसी सेवा की ज़रूरत नहीं है।",
+  "THE SERVICE": "सेवा",
+  "Step 2, done by the Logistics team: choose the services that each move needs. What your organization arranges by the Incoterm is ticked at first.": "चरण 2, लॉजिस्टिक्स टीम द्वारा: हर आवाजाही के लिए ज़रूरी सेवाएँ चुनें। इन्कोटर्म के अनुसार आपका संगठन जो व्यवस्था करता है, वह पहले से चिह्नित है।",
+  "CHANGE THE SERVICES": "सेवाएँ बदलें",
+  "CHOOSE THE SERVICES": "सेवाएँ चुनें",
+  "THE WHOLE SHIPMENT": "पूरा शिपमेंट",
+  "The vendor arranges this": "विक्रेता इसकी व्यवस्था करता है",
+  "The customer arranges this": "ग्राहक इसकी व्यवस्था करता है",
+  "Agreed in the contract": "अनुबंध में तय होता है",
+  "Choose the services from the list": "सूची से सेवाएँ चुनें",
+  "Shipment services": "शिपमेंट सेवाएँ"
 }
