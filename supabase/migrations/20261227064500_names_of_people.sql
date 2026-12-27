@@ -22,6 +22,6 @@ create trigger b_person_name before insert or update of full_name on public.port
 create trigger b_person_name before insert or update of full_name on public.organization_signups for each row execute function core.trg_person_name();
 
 -- The names that are there already: the triggers write them
-update public.users set full_name = full_name;
-update public.portal_invites set full_name = full_name;
-update public.organization_signups set full_name = full_name;
+update public.users set full_name = full_name where full_name like '% %';
+update public.portal_invites set full_name = full_name where full_name like '% %';
+update public.organization_signups set full_name = full_name where full_name like '% %';
