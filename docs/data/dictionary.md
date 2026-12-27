@@ -1,6 +1,6 @@
 # Data dictionary
 
-ISO/IEC 11179. Made from the descriptions in the database (`COMMENT ON`) after migration `20261227080000_incentive_for_own_trademark` by `npm run db:docs`. Do not edit by hand: change the
+ISO/IEC 11179. Made from the descriptions in the database (`COMMENT ON`) after migration `20261227080500_incentive_for_own_trademark` by `npm run db:docs`. Do not edit by hand: change the
 description in a migration and make it again.
 
 - Table level (this page): every table and view in the business schemas. 519 of 520 have a description.
