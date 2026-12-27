@@ -14,6 +14,8 @@ export async function selectQuotation(db: Db, shipmentId: string, quotationId: s
     .from('quotations')
     .update({ status: 'NOT_SELECTED' })
     .eq('shipment_id', shipmentId)
+    // the quotes of a tender are selected by the approval of its comparison
+    .is('tender_id', null)
     .neq('id', quotationId)
   return { error, data: chosen.data }
 }

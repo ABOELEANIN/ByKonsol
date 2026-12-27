@@ -171,11 +171,20 @@ function Comparison({ quotes, accent, shipmentId }: ComparisonProps) {
             <td style={{ padding: '10px 12px' }}></td>
             {quotes.map(q => (
               <td key={q.id} style={{ padding: '10px 12px', textAlign: 'end' }}>
-                <RateComparisonActions
-                  quotationId={q.id}
-                  shipmentId={shipmentId}
-                  isSelected={q.status === 'SELECTED'}
-                />
+                {q.tender_id && q.status !== 'SELECTED' ? (
+                  <Link
+                    href={`/shipments/${shipmentId}/comparison/${q.tender_id}`}
+                    style={{ color: accent, fontFamily: "'Poppins',sans-serif", fontSize: 12 }}
+                  >
+                    COMPARE THE QUOTES
+                  </Link>
+                ) : (
+                  <RateComparisonActions
+                    quotationId={q.id}
+                    shipmentId={shipmentId}
+                    isSelected={q.status === 'SELECTED'}
+                  />
+                )}
               </td>
             ))}
           </tr>

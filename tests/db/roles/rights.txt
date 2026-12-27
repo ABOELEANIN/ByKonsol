@@ -652,6 +652,7 @@ read | ops.tariff_line | SLDI
 read | ops.tariff_step | SLDI
 read | ops.tender | SLDI
 read | ops.tender_carrier | SLDI
+read | ops.tender_comparison | SLDI
 read | ops.tender_provider | SLDI
 read | ops.tender_service | SLDI
 read | ops.tender_type | SLDI

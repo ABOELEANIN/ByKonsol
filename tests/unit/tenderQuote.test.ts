@@ -15,7 +15,13 @@ vi.mock('@/shared/ui/CurrencySelect', () => ({ default: () => null }))
 const request = (more: Partial<MyTender> = {}): MyTender => ({
   ...{ id: 't1', no: 'NIL-TND-0001', from: 'Nile Foods', module: 'FIN', mot: 'FCL', incoterm: 'FOB', abroad: true },
   ...{ sent: '2026-12-27T10:00:00Z', due: '2026-12-28T10:00:00Z', hours: 24, open: true, choice: 'PROVIDER' },
-  ...{ ref: null, answered: null, late: false, cargo: { kg: 900, m3: null, packages: 4, containers: 1, size: null } },
+  ...{
+    ref: null,
+    answered: null,
+    late: false,
+    result: null,
+    cargo: { kg: 900, m3: null, packages: 4, containers: 1, size: null },
+  },
   route: [{ point: 'POL', place: 'CNSHA' }],
   goods: [{ name: 'Cotton', qty: 5, uom: 'KG' }],
   services: [

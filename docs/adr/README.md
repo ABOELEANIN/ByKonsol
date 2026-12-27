@@ -47,5 +47,6 @@ supersedes it.
 | [0039](0039-a-tender-for-spot-quotes.md)                             | What no contract covers is tendered under a number of its own                            | Accepted |
 | [0040](0040-providers-answer-in-the-portal.md)                       | Service providers answer a tender in the portal, complete and once                       | Accepted |
 | [0041](0041-a-shipping-request-first.md)                             | Purchasing and Sales create a shipping request, not a shipment                           | Accepted |
+| [0042](0042-the-comparison-is-approved.md)                           | The comparison of the quotes is approved, and the approval assigns the service provider  | Accepted |
 
 Template: copy [`template.md`](template.md).

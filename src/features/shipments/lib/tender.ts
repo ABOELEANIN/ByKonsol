@@ -22,6 +22,8 @@ export type RatedService = Named & {
   used: { party: string; no: string | null; until: string | null } | null
   /** The number of the open tender it is in */
   tender: string | null
+  /** After the approval of the comparison */
+  assigned: { provider: string; carrier: string } | null
   rates: Rate[]
 }
 export type Tender = {
@@ -37,6 +39,8 @@ export type Tender = {
   due: string | null
   hours: number | null
   choice: 'LOGISTICS' | 'PROVIDER' | null
+  /** The last comparison of its quotes */
+  compared: 'SENT' | 'APPROVED' | 'REFUSED' | 'CANCELLED' | null
   /** It asks for the freight, which has a price for each equipment type */
   freight: boolean
   types: FreightType[]
@@ -99,6 +103,8 @@ export function standing(t: ShipmentTender): string {
   if (!t.services.length) return 'This shipment needs no service.'
   if (t.services.some(s => !s.way)) return 'Choose a contract, a tariff or a spot quote for each service.'
   if (t.services.every(s => s.way !== SPOT)) return 'All services are contracted: this shipment goes to STEP 3.'
+  if (t.services.every(s => s.way !== SPOT || s.assigned))
+    return 'All services have an approved service provider: this shipment is ready for STEP 3.'
   return toTender(t).length ? 'Tender the services that need a spot quote.' : 'All spot quotes are in a tender.'
 }
 

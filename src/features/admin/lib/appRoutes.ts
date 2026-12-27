@@ -139,6 +139,7 @@ export const APP_ROUTES = [
   '/shipments',
   '/shipments/[id]',
   '/shipments/[id]/bl-check',
+  '/shipments/[id]/comparison/[tender]',
   '/shipments/[id]/quotations',
   '/shipments/[id]/rate-comparison',
   '/shipments/[id]/tool/[code]',
