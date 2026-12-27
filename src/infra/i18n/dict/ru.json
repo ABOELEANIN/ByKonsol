@@ -11668,5 +11668,7 @@
   "of the landed cost you manage": "от полной стоимости поставок под вашим управлением",
   "Prices are in US dollars.": "Цены указаны в долларах США.",
   "MyLogistics is RaaS: Results-as-a-Service": "MyLogistics — это RaaS: результат как услуга",
-  "Besides the monthly price, your fees follow the results you get: filings made, duty recovered, export support collected.": "Помимо ежемесячной цены, плата зависит от ваших результатов: поданные декларации, возвращённые пошлины, полученная экспортная поддержка."
+  "Besides the monthly price, your fees follow the results you get: filings made, duty recovered, export support collected.": "Помимо ежемесячной цены, плата зависит от ваших результатов: поданные декларации, возвращённые пошлины, полученная экспортная поддержка.",
+  "All ports of discharge": "Все порты выгрузки",
+  "No consignment fits this filter.": "Ни одна партия не подходит под этот фильтр."
 }

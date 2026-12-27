@@ -6,6 +6,7 @@ import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
 import { Card, Hint, nowrap, num, Table, Value, Word } from '@/shared/ui/register'
 import type { Landed } from '../hooks/useLanded'
+import { Consignments } from './Consignments'
 import { Offers } from './Offers'
 import {
   CHARGE_SOURCE,
@@ -248,48 +249,5 @@ export function Costs({ m, home }: { m: Landed; home: Home }) {
       </>
     )
   if (m.file.key) return <Waiting why={m.file.why} again={m.file.again} />
-  return (
-    <Card title="CONSIGNMENTS">
-      {home.consignments.length === 0 ? (
-        <Empty>No received goods yet. Goods come here from a released import declaration.</Empty>
-      ) : (
-        <Table
-          list="consignments"
-          ownFile
-          heads={['CONSIGNMENT', 'RECEIVED ON', 'LINES OF GOODS', 'VALUE OF THE GOODS', 'ENTERED COSTS', '']}
-        >
-          {home.consignments.map(c => (
-            <tr key={c.consignment}>
-              <Td style={{ color: C.text }}>
-                <Value>{c.consignment}</Value>
-              </Td>
-              <Td>
-                <Value>{c.received_on}</Value>
-              </Td>
-              <Td style={num}>
-                <Value>{c.lots}</Value>
-              </Td>
-              <Td style={num}>
-                {c.no_value ? (
-                  <Badge color={C.orange}>A part is missing</Badge>
-                ) : (
-                  <Value>
-                    {money(c.goods)} {home.currency}
-                  </Value>
-                )}
-              </Td>
-              <Td style={num}>
-                <Value>{c.charges}</Value>
-              </Td>
-              <Td>
-                <Btn small variant="ghost" onClick={() => m.file.choose(c.consignment)}>
-                  OPEN
-                </Btn>
-              </Td>
-            </tr>
-          ))}
-        </Table>
-      )}
-    </Card>
-  )
+  return <Consignments m={m} home={home} />
 }

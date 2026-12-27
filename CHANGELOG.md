@@ -7,6 +7,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- LANDED COST: the consignments show and are filtered by mode of transport (All, Sea, Air, Road, Rail, Express) and port of discharge.
 - An order in a free or economic zone is delivered in parts: DELIVER A PART in the order, with the material that is in it. The rest stays in work.
 - Days of containers that are still out raise the landed cost every night, once they were added as a cost.
 - A person whose work role only prepares never lets a change of a guarantee count alone, also where the second person is switched off.

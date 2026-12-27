@@ -11668,5 +11668,7 @@
   "of the landed cost you manage": "管理する陸揚げ原価に対して",
   "Prices are in US dollars.": "価格は米ドルです。",
   "MyLogistics is RaaS: Results-as-a-Service": "MyLogisticsはRaaS（サービスとしての成果）です",
-  "Besides the monthly price, your fees follow the results you get: filings made, duty recovered, export support collected.": "月額料金に加え、料金は得られた成果に応じて決まります：提出した申告、還付された関税、受け取った輸出支援金。"
+  "Besides the monthly price, your fees follow the results you get: filings made, duty recovered, export support collected.": "月額料金に加え、料金は得られた成果に応じて決まります：提出した申告、還付された関税、受け取った輸出支援金。",
+  "All ports of discharge": "すべての揚地の港",
+  "No consignment fits this filter.": "このフィルターに合う貨物はありません。"
 }

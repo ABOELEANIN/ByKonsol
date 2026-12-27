@@ -104,7 +104,18 @@ describe('bills beside the contract', () => {
   const HOME = {
     ...{ on: true, currency: 'EGP', services: [], shipments: [], prices: [PRICE] },
     types: [{ charge_code: 'FREIGHT', name: 'Freight', basis: 'VALUE', treatment: 'STOCK', used: true }],
-    consignments: [{ consignment: 'W-1', received_on: '2026-12-10', lots: 1, goods: 1, no_value: false, charges: 0 }],
+    consignments: [
+      {
+        consignment: 'W-1',
+        received_on: '2026-12-10',
+        lots: 1,
+        goods: 1,
+        no_value: false,
+        charges: 0,
+        mots: [],
+        ports: [],
+      },
+    ],
     contracts: [{ id: 'k1', name: 'Line C-1', currency: 'EGP', valid_to: null }],
   }
   const open = async (bills: unknown, more: object = {}) => {

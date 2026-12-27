@@ -11668,5 +11668,7 @@
   "of the landed cost you manage": "do custo de importação que gerencia",
   "Prices are in US dollars.": "Os preços são em dólares americanos.",
   "MyLogistics is RaaS: Results-as-a-Service": "O MyLogistics é RaaS: Resultados como serviço",
-  "Besides the monthly price, your fees follow the results you get: filings made, duty recovered, export support collected.": "Além do preço mensal, as taxas acompanham os resultados que obtém: declarações feitas, direitos recuperados, apoio à exportação recebido."
+  "Besides the monthly price, your fees follow the results you get: filings made, duty recovered, export support collected.": "Além do preço mensal, as taxas acompanham os resultados que obtém: declarações feitas, direitos recuperados, apoio à exportação recebido.",
+  "All ports of discharge": "Todos os portos de descarga",
+  "No consignment fits this filter.": "Nenhuma remessa corresponde a este filtro."
 }

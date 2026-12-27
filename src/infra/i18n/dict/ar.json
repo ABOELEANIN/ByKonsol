@@ -11668,5 +11668,7 @@
   "of the landed cost you manage": "من التكلفة الواصلة التي تديرها",
   "Prices are in US dollars.": "الأسعار بالدولار الأمريكي.",
   "MyLogistics is RaaS: Results-as-a-Service": "MyLogistics هو RaaS: النتائج كخدمة",
-  "Besides the monthly price, your fees follow the results you get: filings made, duty recovered, export support collected.": "إلى جانب السعر الشهري، تتبع الرسوم النتائج التي تحققها: بيانات جمركية مقدَّمة، ورسوم مستردة، ودعم تصدير محصَّل."
+  "Besides the monthly price, your fees follow the results you get: filings made, duty recovered, export support collected.": "إلى جانب السعر الشهري، تتبع الرسوم النتائج التي تحققها: بيانات جمركية مقدَّمة، ورسوم مستردة، ودعم تصدير محصَّل.",
+  "All ports of discharge": "كل موانئ التفريغ",
+  "No consignment fits this filter.": "لا توجد إرسالية تطابق هذا الفلتر."
 }
