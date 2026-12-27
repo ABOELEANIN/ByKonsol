@@ -158,7 +158,8 @@ describe('the stage', () => {
     const { stage } = open({ kind, ...more, cargo: [cargo('A', 2), cargo('B', 1, 'AIR')] })
     frames(4)
     expect(drawn).toHaveLength(4)
-    expect(stage().dist).toBe(7)
+    // ships, planes and trucks open at 7, ports and sites at 12, and both can go further (owner, 27 December 2026)
+    expect([stage().dist, stage().maxD]).toEqual('type' in more ? [12, 18] : [7, 12])
     expect([unitsOf(stage(), 'A'), unitsOf(stage(), 'B')]).toEqual([2, 1])
     stage().scene.updateMatrixWorld(true)
     stage().scene.traverse(o => expect(o.matrixWorld.elements.every(Number.isFinite)).toBe(true))
@@ -192,6 +193,20 @@ describe('the stage', () => {
     expect([stage().focus, stage().dist]).toEqual(['B', 3])
     stage().tags[1].el.dispatchEvent(new Event('click'))
     expect([stage().focus, stage().dist]).toEqual([null, 7])
+  })
+
+  it('a place opens at 12: cargo is still seen from 3, the next click goes back to 12, and the haze stays behind it', () => {
+    const { canvas, stage } = open({ kind: 'PORT', type: 'place', cargo: [cargo('A', 1), cargo('B', 1)] })
+    const haze = () => (stage().scene.fog as THREE.Fog).near
+    frames(2)
+    expect(haze()).toBeGreaterThan(12)
+    const tag = stage().tags[1].el as unknown as El
+    tag.dispatchEvent(new Event('click'))
+    expect([stage().focus, stage().dist]).toEqual(['B', 3])
+    tag.dispatchEvent(new Event('click'))
+    expect([stage().focus, stage().dist]).toEqual([null, 12])
+    wheel(canvas, 100)
+    expect(stage().dist).toBeGreaterThan(12) // one turn of the wheel does not leave the scene
   })
 
   it('new facts about the same ship keep the view and the lit shipment; another ship starts anew', () => {
@@ -415,8 +430,7 @@ describe('the real models', () => {
       const size = o instanceof THREE.Mesh && o.geometry instanceof THREE.BoxGeometry && o.geometry.parameters
       if (size && size.depth === 12.2) boxes++
     })
-    // every scene opens at the same distance (owner, 27 December 2026)
-    expect(stageOf(view).dist).toBe(7)
+    expect([stageOf(view).dist, stageOf(view).maxD]).toEqual([12, 18])
     // three places: three, two and three high
     expect(boxes).toBe(8)
     view.closeCloseUp()
