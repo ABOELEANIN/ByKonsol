@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { notShown } from '../../scripts/i18n/notShown.mjs'
 import { textsOf } from '../../scripts/i18n/texts.mjs'
-import { translator } from '../../scripts/i18n/words.mjs'
+import { halfTranslated, translator } from '../../scripts/i18n/words.mjs'
 
 const dirs: string[] = []
 afterEach(() => dirs.splice(0).forEach(d => rmSync(d, { recursive: true })))
@@ -44,6 +44,14 @@ describe('whether a text is translated', () => {
   it('tells what is missing', () => {
     for (const text of ['Frobnicate', 'Removed {a} orders']) expect([text, has(text)]).toEqual([text, false])
   })
+})
+
+it('tells which English words stay in a text of which only the start is translated', () => {
+  const left = halfTranslated({ 'Added {a}': 'تمت إضافة {a}', 'Part of the price': 'جزء من السعر', 'e.g': 'مثال' })
+  expect(left('Added to the cost')).toBe('to the cost')
+  expect(left('ADDED TO THE COST')).toBeNull() // capitals count: nothing of it is translated, translator() reports it
+  expect(left('e.g. Book the freight')).toBe('Book the freight')
+  for (const text of ['Added {a}', 'Part of the price']) expect([text, left(text)]).toEqual([text, null])
 })
 
 it('a text that nobody reads is on the list with its reason, also by its first words', () => {

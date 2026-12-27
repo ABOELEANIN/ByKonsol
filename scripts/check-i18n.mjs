@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { dbTexts } from './i18n/dbTexts.mjs'
 import { notShown } from './i18n/notShown.mjs'
 import { textsOf } from './i18n/texts.mjs'
-import { LANGUAGES, dictionaryOf, translator } from './i18n/words.mjs'
+import { LANGUAGES, dictionaryOf, halfTranslated, translator } from './i18n/words.mjs'
 
 const at = process.argv.indexOf('--database')
 const database = at > 0 ? process.argv[at + 1] : null
@@ -16,8 +16,8 @@ const report = (title, list) => {
   if (!list.length) return
   problems.push(...list)
   console.log(`\n${title}: ${list.length}`)
-  for (const line of list.slice(0, 40)) console.log('  - ' + line)
-  if (list.length > 40) console.log(`  … and ${list.length - 40} more`)
+  for (const line of list.slice(0, 80)) console.log('  - ' + line)
+  if (list.length > 80) console.log(`  … and ${list.length - 80} more`)
 }
 
 const listed = notShown(database ? 'not-shown-database.json' : 'not-shown.json')
@@ -32,6 +32,12 @@ const gaps = texts.flatMap(({ text, at }) => {
     : []
 })
 report('Texts without a translation', gaps)
+const left = halfTranslated()
+const halves = texts.flatMap(({ text, at }) => {
+  const english = left(text)
+  return english ? [`"${text}" (${at[0]}) keeps "${english}"`] : []
+})
+report('Texts of which only a part is translated', halves)
 report('Entries of the not-shown list that nothing needs any more', listed.leftOver())
 
 if (!database) {
@@ -52,6 +58,6 @@ if (!database) {
   console.log(`\n${all.size} translations in each of ${LANGUAGES.length} languages.`)
 }
 console.log(
-  `${texts.length} texts of the ${database ? 'database' : 'source code'} checked, ${gaps.length} without a full translation.`,
+  `${texts.length} texts of the ${database ? 'database' : 'source code'} checked, ${gaps.length + halves.length} without a full translation.`,
 )
 process.exit(problems.length ? 1 : 0)

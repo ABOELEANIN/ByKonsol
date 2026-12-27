@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@/infra/i18n/name-source', () => ({ SB_URL: 'https://db.example', SB_KEY: 'public' }))
 import { addTranslation, buildDict, setLanguage, translateShown } from '@/infra/i18n/lookup'
-import { forgetShown, isTyped, screenLanguage, shownAsker, shownText } from '@/infra/i18n/shown'
+import { forgetShown, isTyped, screenLanguage, shownAsker, shownText, typedIn } from '@/infra/i18n/shown'
 import { typingFetch } from '@/infra/supabase/safeErrors'
 
 const answer = (rows: unknown) => new Response(JSON.stringify(rows), { status: 200 })
@@ -95,5 +95,28 @@ describe('the language a person types in', () => {
     const sent = fetchMock.mock.calls.map(c => new Headers(c[1]?.headers).get('x-byk-lang'))
     expect(sent).toEqual(['ar', null, null])
     expect(new Headers(fetchMock.mock.calls[0][1]?.headers).get('apikey')).toBe('k')
+  })
+})
+
+describe('texts for a paper in another language', () => {
+  it('asks once for each name and leaves codes and unknown names as they are', async () => {
+    fetchMock.mockImplementation(async () => answer([{ t: 'Nuwaiba', v: 'نويبع' }]))
+    const say = await typedIn('ar', ['Nuwaiba', 'Nuwaiba', 'Blue box', 'AB-1200'], async () => 'jwt')
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({
+      p_texts: ['Nuwaiba', 'Blue box'],
+      p_lang: 'ar',
+    })
+    expect(['Nuwaiba', 'Blue box', 'AB-1200'].map(say)).toEqual(['نويبع', 'Blue box', 'AB-1200'])
+  })
+  it('asks for many names in parts, and keeps the typed names without a connection', async () => {
+    fetchMock.mockImplementation(async () => answer([]))
+    const many = Array.from({ length: 201 }, (_, i) => `Name ${i}`)
+    await typedIn('ar', many, async () => 'jwt')
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    fetchMock.mockRejectedValue(new Error('offline'))
+    expect((await typedIn('ar', ['Nuwaiba'], async () => 'jwt'))('Nuwaiba')).toBe('Nuwaiba')
+    fetchMock.mockClear()
+    await typedIn('ar', ['Nuwaiba'], async () => null)
+    expect(fetchMock).not.toHaveBeenCalled()
   })
 })

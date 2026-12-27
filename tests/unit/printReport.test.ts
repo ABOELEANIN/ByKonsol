@@ -5,6 +5,11 @@ import { fakeDb } from './support/fakeDb'
 
 const { client } = vi.hoisted(() => ({ client: { db: {} as object } }))
 vi.mock('@/infra/supabase/client', () => ({ createClient: () => client.db }))
+const { typed } = vi.hoisted(() => ({ typed: { Nuwaiba: 'نويبع' } as Record<string, string> }))
+vi.mock('@/infra/i18n/shown', async real => ({
+  ...(await real<object>()),
+  typedIn: async (language: string) => (text: string) => (language === 'ar' ? typed[text] : undefined) ?? text,
+}))
 import { printReport } from '@/features/documents/lib/printReport'
 
 const written: string[] = []
@@ -48,6 +53,13 @@ describe('a printed report', () => {
     expect(html).toContain('1,234.5</td>')
     expect(html).toContain('غير مدفوع<br>معترض عليه')
     expect(flash).not.toHaveBeenCalled()
+  })
+  it('shows the name of a port in the language of the paper', async () => {
+    const ports = [{ title: 'PORTS OF FILING', heads: ['Port', 'Code'], rows: [['Nuwaiba', 'EGNUW']] }]
+    await printReport({ title: 'Settlements', parts: ports, language: 'ar' }, flash)
+    expect(written[0]).toContain('<td>نويبع</td><td>EGNUW</td>')
+    await printReport({ title: 'Settlements', parts: ports, language: 'en' }, flash)
+    expect(written[1]).toContain('<td>Nuwaiba</td>')
   })
   it('is said in English from the left', async () => {
     await printReport({ ...report, language: 'en' }, flash)

@@ -86,3 +86,26 @@ export function shownAsker(locale: string, token: () => Promise<string | null>, 
     },
   }
 }
+
+/** The texts and their translations, asked for in parts */
+async function allTranslations(texts: string[], locale: string, key: Record<string, string>) {
+  const found = new Map<string, string>()
+  for (let i = 0; i < texts.length; i += PER_CALL)
+    for (const row of await translationsOf(texts.slice(i, i + PER_CALL), locale, key)) found.set(row.t, row.v)
+  return found
+}
+
+/**
+ * Names and notes for a paper or a file in another language than the screen: answers with the text in that language, or the
+ * text itself while there is none.
+ */
+export async function typedIn(locale: string, texts: string[], token: () => Promise<string | null>) {
+  const wanted = [...new Set(texts)].filter(isTyped)
+  const jwt = wanted.length ? await token().catch(() => null) : null
+  if (!jwt || !SB_KEY) return (text: string) => text
+  // no connection: the texts stay as they were typed
+  const found = await allTranslations(wanted, locale, { apikey: SB_KEY, Authorization: 'Bearer ' + jwt }).catch(
+    () => null,
+  )
+  return (text: string) => found?.get(text) ?? text
+}

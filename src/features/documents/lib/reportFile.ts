@@ -1,4 +1,3 @@
-import { speaker } from '@/infra/i18n/speaker'
 import { loadExcel } from '@/shared/lib/excel'
 import { cellOf, type ReportPart } from './printReport'
 
@@ -7,7 +6,8 @@ const sheetName = (nr: number, title: string) => `${nr} ${title.replace(/[\\/*?:
 
 /** The report as an Excel file: one sheet for each part, numbers as numbers, read from the right in Arabic */
 export async function reportFile(title: string, parts: ReportPart[], language: 'ar' | 'en'): Promise<Blob> {
-  const [ExcelJS, say] = await Promise.all([loadExcel(), speaker(language)])
+  const [ExcelJS, voice] = await Promise.all([loadExcel(), import('./voice').then(m => m.voiceOf(parts, language))])
+  const { say } = voice
   const book = new ExcelJS.Workbook()
   parts.forEach((p, i) => {
     const sheet = book.addWorksheet(sheetName(i + 1, say(p.title)), {
@@ -18,7 +18,7 @@ export async function reportFile(title: string, parts: ReportPart[], language: '
     const heads = sheet.addRow(p.heads.map(say))
     heads.font = { bold: true }
     heads.alignment = { wrapText: true, vertical: 'middle' }
-    for (const row of p.rows) sheet.addRow(row.map(v => cellOf(v, say)))
+    for (const row of p.rows) sheet.addRow(row.map(v => cellOf(v, voice)))
     p.heads.forEach((_, c) => (sheet.getColumn(c + 1).width = 20))
   })
   return new Blob([await book.xlsx.writeBuffer()], {
