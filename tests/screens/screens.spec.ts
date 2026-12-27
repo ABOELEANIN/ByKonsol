@@ -343,7 +343,7 @@ test('the side menu shows how much is saved on this device, in a browser tab too
   await expect(
     page
       .locator('#byk-side')
-      .getByText(/^[\d.]+ [GM]B( · (\d+%|All downloaded ✓))?$/)
+      .getByText(/^[\d.]+ [GM]B \/ [\d.]+ [GM]B · \d+%$/)
       .first(),
   ).toBeVisible()
 })
