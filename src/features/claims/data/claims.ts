@@ -18,6 +18,10 @@ export const savePayment = (db: Db, p: Json) => db.rpc('fn_rcv_payment_save', { 
 export const saveTwoPeople = (db: Db, on: boolean) => db.rpc('fn_rcv_setting_save', { p_two_people: on })
 export const saveNoticeDays = (db: Db, days: number[]) => db.rpc('fn_last_day_setting_save', { p_days: days })
 export const saveProgramme = (db: Db, p: Json) => db.rpc('fn_programme_save', { p })
+/** public.fn_trademark_save: a registered trademark of the organization (table cst.trademark) */
+export const saveTrademark = (db: Db, p: Json) => db.rpc('fn_trademark_save', { p })
+/** public.fn_trademark_rates_save: what a trademark adds, by the day of the export (table cst.trademark_rate) */
+export const saveTrademarkRates = (db: Db, p: Json) => db.rpc('fn_trademark_rates_save', { p })
 export const saveGap = (db: Db, p: Json) => db.rpc('fn_evidence_gap_save', { p })
 /** public.fn_reg_check_save: a source was opened again, and what it says now (table cst.reg_check) */
 export const saveReading = (db: Db, p: Json) => db.rpc('fn_reg_check_save', { p })

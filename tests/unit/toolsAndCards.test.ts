@@ -342,13 +342,17 @@ describe('support programmes', () => {
     { id: 's2', module: 'EDF', regulation: 'Decree 9', article: null },
     { id: 's3', module: 'TAD', regulation: 'Customs law', article: null },
   ]
-  const home = (more: object) => ({ is_admin: true, programmes: [FAIRS, PLAIN], sources, ...more }) as unknown as Home
+  const home = (more: object) =>
+    ({
+      ...{ is_admin: true, programmes: [FAIRS, PLAIN], sources, trademarks: [], trademark_rates: [], ...more },
+    }) as unknown as Home
   const saveProgramme = vi.fn()
   /** The list and its window, with the row that is open kept as the page keeps it. */
   function Both({ home }: { home: Home }) {
     const [row, setRow] = useState<ReturnType<typeof programmeForm> | null>(null)
     const programme = { row, open: setRow, change: setRow, close: () => setRow(null) }
-    const m = { programme, busy: false, saveProgramme } as unknown as Claims
+    const none = { row: null }
+    const m = { programme, trademark: none, trademarkRates: none, busy: false, saveProgramme } as unknown as Claims
     return createElement('div', null, createElement(ProgrammesTab, { m, home }))
   }
 
