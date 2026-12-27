@@ -54,29 +54,33 @@ it('stops after four minutes, says what is left, and goes on where it was', asyn
   get.mockImplementation(() => new Promise(done => setTimeout(() => done(new Response('x')), 2000)))
   const first = ask({ t: 'warm', key: 'world7', urls })
   await vi.advanceTimersByTimeAsync(60_000)
-  expect(left()).toEqual({ t: 'left', done: [], again: [] })
+  expect(left()).toMatchObject({ t: 'left', done: [], again: [], rests: [] })
+  expect(left().at.world7).toBeGreaterThan(100)
   await vi.advanceTimersByTimeAsync(190_000)
   await first.work
   const before = get.mock.calls.length
   expect(before).toBeGreaterThan(400)
   expect(before).toBeLessThan(520)
-  expect(left()).toEqual({ t: 'left', done: [], again: ['world7'] })
+  expect(left()).toMatchObject({ t: 'left', done: [], again: ['world7'] })
 
   start()
-  for (let i = 0; i < 2; i++) {
-    const next = ask({ t: 'warm', key: 'world7', urls })
-    await vi.advanceTimersByTimeAsync(250_000)
-    await next.work
-  }
+  const waits = ask({ t: 'warm', key: 'world7', urls }) // started again by the browser: it still knows how far it was
+  await vi.advanceTimersByTimeAsync(0)
+  expect(left().at.world7).toBeGreaterThan(400)
+  await vi.advanceTimersByTimeAsync(250_000)
+  await waits.work
+  const last = ask({ t: 'warm', key: 'world7', urls })
+  await vi.advanceTimersByTimeAsync(250_000)
+  await last.work
   expect(get).toHaveBeenCalledTimes(1000) // no picture is fetched twice
-  expect(left()).toEqual({ t: 'left', done: ['world7'], again: [] })
+  expect(left()).toMatchObject({ t: 'left', done: ['world7'], again: [] })
 })
 
 it('waits ten minutes after a lost connection, and when there is no room left', async () => {
   get.mockRejectedValue(new Error('offline'))
   await ask({ t: 'warm', key: 'world7', urls }).work
   expect(get.mock.calls.length).toBeLessThan(50)
-  expect(left().again).toEqual([])
+  expect(left()).toMatchObject({ again: [], rests: ['world7'] })
   await vi.advanceTimersByTimeAsync(600_000)
   expect(left().again).toEqual(['world7'])
 
@@ -85,4 +89,15 @@ it('waits ten minutes after a lost connection, and when there is no room left', 
   await ask({ t: 'warm', key: 'world7', urls }).work
   expect(get).not.toHaveBeenCalled()
   expect(left().again).toEqual([])
+})
+
+it('a complete set is known at once after a new start, also while a big one before it is not complete', async () => {
+  get.mockImplementation(async () => new Response('x'))
+  await ask({ t: 'warm', key: 'night7', urls: urls.slice(0, 5) }).work
+  start()
+  get.mockImplementation(() => new Promise(() => {}))
+  ask({ t: 'warm', key: 'world7', urls })
+  ask({ t: 'warm', key: 'night7', urls: urls.slice(0, 5) })
+  await vi.advanceTimersByTimeAsync(10)
+  expect(ask({ t: 'left', keys: ['world7', 'night7'] }).said().done).toEqual(['night7'])
 })

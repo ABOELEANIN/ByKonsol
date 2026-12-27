@@ -1,12 +1,12 @@
 // ByKonsol My MAP storage (service worker). It keeps the map engine, world shapes and NASA satellite pictures in this
 // browser, so My MAP opens fast and only fetches what it has not seen. It only touches these public map files;
-// every other request of the app goes to the network as before. (v4, 25 Dec: 8 GB; a computer downloads the whole Earth to level 8, a few minutes at a time)
+// every other request of the app goes to the network as before. (v4, 25 Dec: 8 GB; a computer downloads the whole Earth to level 8, a few minutes at a time; v5, 27 Dec: tells the page how far it is)
 const LIB = 'bykmap-lib-1' // map engine + world shapes (never change: versioned URLs)
 const KEEP = 'bykmap-keep-1' // whole world at low detail + the home country (downloaded in the background)
 const SEEN = 'bykmap-seen-1' // every other picture looked at, oldest removed first
 const APP = 'bykapp-files-1' // the app's own built files (/_next/static: names change with every release) + fonts + icons
 const ALL = [LIB, KEEP, SEEN]
-const LIMIT = 8192 * 1024 * 1024 // storage this site may use (8 GB, shown by CacheSize.tsx); above it the oldest SEEN pictures are removed
+const LIMIT = 8192 * 1024 * 1024 // storage this site may use (8 GB, a limit and not the size of the download); above it the oldest SEEN pictures are removed
 const CDN = 'https://cdn.jsdelivr.net/npm/'
 const LIBS = ['cesium@1.148.1/', 'world-atlas@2.0.2/', 'three@0.159.0/', 'leaflet@1.9.4/'].map(p => CDN + p)
 const GIBS = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/'
@@ -104,12 +104,14 @@ const REST = 10 * 60_000 // so long nothing is asked again after a lost connecti
 const done = new Set()
 const running = new Set()
 const resting = new Map() // key -> when it stopped for one of these reasons
+const at = new Map() // key -> how many of its pictures were gone through
 const rests = key => Date.now() - (resting.get(key) ?? -REST) < REST
 // The whole-Earth sets are big: one at a time, so they never take the connection away from the pages of the app.
 let bigOnes = Promise.resolve()
 function ask(key, urls, lib) {
   if (done.has(key) || running.has(key)) return Promise.resolve()
   running.add(key)
+  known(key, lib).catch(() => {}) // it may wait long for its turn: say now how far it was
   const until = Date.now() + AT_ONCE // for those that wait for their turn too
   const go = () =>
     warm(key, urls, lib, until)
@@ -126,25 +128,36 @@ async function room() {
     return true
   }
 }
+const markOf = key => 'https://bykmap.local/done/' + key
+const noteOf = key => 'https://bykmap.local/at/' + key
+/** What an earlier start of this service worker wrote down about a set */
+async function known(key, lib) {
+  const c = await caches.open(lib ? LIB : KEEP)
+  if (await c.match(markOf(key))) return done.add(key)
+  const kept = await c.match(noteOf(key))
+  const n = kept ? Number(await kept.text()) || 0 : 0
+  if (!at.has(key)) at.set(key, n)
+}
 async function warm(key, urls, lib, until) {
   const c = await caches.open(lib ? LIB : KEEP)
-  const mark = 'https://bykmap.local/done/' + key
+  const mark = markOf(key)
   if (await c.match(mark)) {
     done.add(key)
     return
   }
   // the browser stops a service worker now and then: go on from the last note, not from the first picture
-  const note = 'https://bykmap.local/at/' + key
+  const note = noteOf(key)
   const kept = await c.match(note)
   let i = Math.max(0, (kept ? Number(await kept.text()) || 0 : 0) - 8),
     fails = 0,
     full = !(await room())
   const work = async () => {
     while (i < urls.length && fails < 40 && !full && Date.now() < until) {
-      const at = i++
-      const u = urls[at]
-      if (at && at % 500 === 0) {
-        if (!fails) await c.put(note, new Response(String(at)))
+      const n = i++
+      const u = urls[n]
+      at.set(key, n)
+      if (n && n % 500 === 0) {
+        if (!fails) await c.put(note, new Response(String(n)))
         full = !(await room())
       }
       if (navigator.connection && navigator.connection.saveData) full = true
@@ -176,5 +189,7 @@ self.addEventListener('message', e => {
       t: 'left',
       done: d.keys.filter(k => done.has(k)),
       again: d.keys.filter(k => !done.has(k) && !running.has(k) && !rests(k)),
+      rests: d.keys.filter(k => !done.has(k) && !running.has(k) && rests(k)),
+      at: Object.fromEntries(d.keys.map(k => [k, at.get(k) || 0])),
     })
 })

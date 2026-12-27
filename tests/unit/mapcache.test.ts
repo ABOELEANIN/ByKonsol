@@ -14,7 +14,10 @@ let fine: boolean
 let answer: (e: { data: unknown }) => void
 const load = () => import('@/infra/cache/mapcache')
 /** The waiting time is over, and the service worker is there */
-const settle = () => vi.advanceTimersByTimeAsync(10_000)
+const settle = async () => {
+  await vi.advanceTimersByTimeAsync(12_000)
+  asked = asked.filter(a => a.t === 'warm') // without the first question how far it is
+}
 /** level/row/column of a picture */
 const tile = (url: string) => url.split('/').slice(-3).join('/').replace('.jpeg', '')
 const level = (url: string) => Number(tile(url).split('/')[0])
@@ -69,6 +72,25 @@ describe('pictures', () => {
     answer({ data: { t: 'left', done: ['world7'], again: [] } })
     await vi.advanceTimersByTimeAsync(180_000)
     expect(asked).toHaveLength(2)
+  })
+
+  it('says how far it is, of what there is to download and not of the storage limit', async () => {
+    const { mapProgress, onMapProgress } = await import('@/infra/cache/mapProgress')
+    const heard = vi.fn()
+    const leave = onMapProgress(heard)
+    ;(await load()).warmWorld()
+    await settle()
+    const rest = { t: 'left', again: [], rests: [] }
+    answer({ data: { ...rest, done: ['lib2'] } }) // an older service worker does not say where it is
+    expect(mapProgress()).toBeNull()
+    answer({ data: { ...rest, done: ['lib2'], at: { world7: 21845, 'detail6-7': 0 } } })
+    expect(mapProgress()).toEqual({ pct: 51, complete: false, busy: true })
+    answer({ data: { ...rest, done: ['world7'], rests: ['detail6-7'], at: { 'detail6-7': 20480 } } })
+    expect(mapProgress()).toEqual({ pct: 99, complete: false, busy: false })
+    answer({ data: { ...rest, done: ['detail6-7'], at: {} } })
+    expect(mapProgress()).toEqual({ pct: 100, complete: true, busy: false })
+    expect(heard).toHaveBeenCalledTimes(3)
+    leave()
   })
 
   it('around a place: nine pictures of each level, none twice, and a place without coordinates is left out', async () => {

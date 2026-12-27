@@ -1,6 +1,8 @@
 // My MAP storage in the browser: starts the map service worker (public/map-sw.js) and asks it to download,
 // in the background, the map engine, the whole world at low detail and the home country close up.
 // The pictures are public NASA GIBS tiles (the same addresses the satellite globe uses), never company data.
+import { tellMapProgress, type SetOfPictures } from './mapProgress'
+
 const CZ = 'https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/'
 const GIBS = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/'
 const BASE = GIBS + 'BlueMarble_ShadedRelief_Bathymetry/default//GoogleMapsCompatible_Level8/'
@@ -64,15 +66,37 @@ function send(key: string, urls: () => string[], lib = false) {
     const list = urls()
     if (!r?.active || !list.length) return
     open.set(key, { urls, lib })
+    sets.set(key, { total: list.length, at: 0, done: false, rests: false })
     r.active.postMessage({ t: 'warm', key, urls: list, lib })
+    clearTimeout(first)
+    first = setTimeout(() => askLeft(r), SOON)
   })
+}
+/** The same for the line in the side menu, also when complete */
+const sets = new Map<string, SetOfPictures>()
+const SOON = 3000 // the first answer, after the last set was asked for
+let first: ReturnType<typeof setTimeout> | undefined
+function askLeft(r: ServiceWorkerRegistration) {
+  r.active?.postMessage({ t: 'left', keys: [...open.keys()] })
+}
+type Left = { t?: string; done?: string[]; again?: string[]; rests?: string[]; at?: Record<string, number> }
+/** `at` is missing in the answer of an older service worker, which is being replaced: the next answer has it */
+function tell({ done = [], rests = [], at }: Left) {
+  if (!at) return
+  for (const [key, set] of sets) {
+    if (done.includes(key)) set.done = true
+    set.at = at[key] ?? set.at
+    set.rests = rests.includes(key)
+  }
+  tellMapProgress([...sets.values()])
 }
 /** The service worker downloads for some minutes and stops. While the app is open it is asked every minute what is left. */
 const EVERY = 60_000
 function goOn(r: ServiceWorkerRegistration) {
   navigator.serviceWorker.addEventListener('message', e => {
-    const left = e.data as { t?: string; done?: string[]; again?: string[] } | null
+    const left = e.data as Left | null
     if (left?.t !== 'left') return
+    tell(left)
     left.done?.forEach(key => open.delete(key))
     left.again?.forEach(key => {
       const ask = open.get(key)
@@ -80,7 +104,7 @@ function goOn(r: ServiceWorkerRegistration) {
     })
   })
   setInterval(() => {
-    if (open.size && navigator.onLine !== false) r.active?.postMessage({ t: 'left', keys: [...open.keys()] })
+    if (open.size && navigator.onLine !== false) askLeft(r)
   }, EVERY)
 }
 const idle = (f: () => void, ms: number) =>

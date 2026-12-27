@@ -2942,6 +2942,8 @@
   "Saved": "保存済み",
   "Saved mapping loaded": "保存済みのマッピングを読み込みました",
   "Saved on this device": "このデバイスに保存済み",
+  "Downloading": "ダウンロード中",
+  "All downloaded": "すべてダウンロード済み",
   "Saved. Custody written off.": "保存しました。保管を消込しました。",
   "Saved. Duty and VAT estimated.": "保存しました。関税と付加価値税を概算しました。",
   "Saved. Only your organization sees these changes.": "保存しました。これらの変更は貴組織のみに表示されます。",
