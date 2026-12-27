@@ -16,6 +16,7 @@ import {
   type KindForm,
   type PackingForm,
   type PriceForm,
+  type Way,
 } from '../lib/landed'
 import { useBills } from './useBills'
 
@@ -55,6 +56,7 @@ export function useLanded(flash: Flash) {
   const [home, setHome] = useState<Home | null>(null)
   const [why, setWhy] = useState('')
   const [tab, setTab] = useState<Tab>('COSTS')
+  const [way, setWay] = useState<Way>({ mode: '', port: '' })
   const [busy, setBusy] = useState(false)
   const file = useChosen<CostFile>(useCallback((ref: string) => data.costFile(db, ref), [db]))
   const boxes = useChosen<Boxes>(useCallback((id: string) => data.containers(db, id), [db]))
@@ -87,7 +89,7 @@ export function useLanded(flash: Flash) {
     return true
   }
   return {
-    ...{ home, why, load, tab, setTab, busy, file, boxes, kind, charge, box, packing, price, bills },
+    ...{ home, why, load, tab, setTab, way, setWay, busy, file, boxes, kind, charge, box, packing, price, bills },
     flash,
     saveKind: (f: KindForm) => kind.save(() => change(() => data.saveKind(db, f))),
     saveCharge: (f: ChargeForm) => charge.save(() => change(() => data.saveCharge(db, chargePayload(file.key, f)))),

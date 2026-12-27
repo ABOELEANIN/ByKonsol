@@ -11706,5 +11706,7 @@
   "Rate {a}: choose the legal source": "비율 {a}: 법적 근거를 선택하세요",
   "Rate {a}: another rate counts on some of these days": "비율 {a}: 일부 날짜에 다른 비율이 적용됩니다",
   "The trademark incentive changed since this claim was saved. Open the claim as a draft and save it again.": "이 청구가 저장된 뒤 상표 장려금이 바뀌었습니다. 청구를 초안으로 열어 다시 저장하세요.",
-  "Added to the rate of the programme, in % of the value claimed. The day customs released the export decides.": "프로그램 비율에 더해지며, 청구 금액의 %입니다. 세관이 수출을 반출 허가한 날짜에 따라 정해집니다."
+  "Added to the rate of the programme, in % of the value claimed. The day customs released the export decides.": "프로그램 비율에 더해지며, 청구 금액의 %입니다. 세관이 수출을 반출 허가한 날짜에 따라 정해집니다.",
+  "All ports of discharge": "모든 양하항",
+  "No consignment fits this filter.": "이 필터에 맞는 화물이 없습니다."
 }

@@ -11706,5 +11706,7 @@
   "Rate {a}: choose the legal source": "النسبة {a}: اختر المصدر القانوني",
   "Rate {a}: another rate counts on some of these days": "النسبة {a}: نسبة أخرى تسري في بعض هذه الأيام",
   "The trademark incentive changed since this claim was saved. Open the claim as a draft and save it again.": "تغير حافز العلامة التجارية منذ حفظ هذه المطالبة. افتح المطالبة كمسودة واحفظها من جديد.",
-  "Added to the rate of the programme, in % of the value claimed. The day customs released the export decides.": "تضاف إلى نسبة البرنامج كنسبة % من القيمة المطالب بها. ويحدد النسبة يوم إفراج الجمارك عن الصادر."
+  "Added to the rate of the programme, in % of the value claimed. The day customs released the export decides.": "تضاف إلى نسبة البرنامج كنسبة % من القيمة المطالب بها. ويحدد النسبة يوم إفراج الجمارك عن الصادر.",
+  "All ports of discharge": "كل موانئ التفريغ",
+  "No consignment fits this filter.": "لا توجد إرسالية تطابق هذا الفلتر."
 }

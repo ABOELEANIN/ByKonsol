@@ -11706,5 +11706,7 @@
   "Rate {a}: choose the legal source": "दर {a}: कानूनी स्रोत चुनें",
   "Rate {a}: another rate counts on some of these days": "दर {a}: इनमें से कुछ दिनों पर दूसरी दर लागू है",
   "The trademark incentive changed since this claim was saved. Open the claim as a draft and save it again.": "इस दावे के सहेजे जाने के बाद ट्रेडमार्क प्रोत्साहन बदल गया है। दावे को ड्राफ़्ट के रूप में खोलें और फिर से सहेजें।",
-  "Added to the rate of the programme, in % of the value claimed. The day customs released the export decides.": "कार्यक्रम की दर में जोड़ा जाता है, दावा किए गए मूल्य के % में। सीमा शुल्क ने निर्यात को जिस दिन छोड़ा, वही दिन तय करता है।"
+  "Added to the rate of the programme, in % of the value claimed. The day customs released the export decides.": "कार्यक्रम की दर में जोड़ा जाता है, दावा किए गए मूल्य के % में। सीमा शुल्क ने निर्यात को जिस दिन छोड़ा, वही दिन तय करता है।",
+  "All ports of discharge": "डिस्चार्ज के सभी बंदरगाह",
+  "No consignment fits this filter.": "कोई खेप इस फ़िल्टर से मेल नहीं खाती।"
 }

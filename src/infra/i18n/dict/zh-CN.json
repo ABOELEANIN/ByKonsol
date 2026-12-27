@@ -11706,5 +11706,7 @@
   "Rate {a}: choose the legal source": "比率 {a}：请选择法律依据",
   "Rate {a}: another rate counts on some of these days": "比率 {a}：其中某些日期已适用另一比率",
   "The trademark incentive changed since this claim was saved. Open the claim as a draft and save it again.": "保存此申请后商标奖励已变更。请以草稿打开该申请并重新保存。",
-  "Added to the rate of the programme, in % of the value claimed. The day customs released the export decides.": "在项目比率之上另加，按申请金额的百分比计算。以海关放行出口的日期为准。"
+  "Added to the rate of the programme, in % of the value claimed. The day customs released the export decides.": "在项目比率之上另加，按申请金额的百分比计算。以海关放行出口的日期为准。",
+  "All ports of discharge": "所有卸货港",
+  "No consignment fits this filter.": "没有符合此筛选条件的货批。"
 }

@@ -11706,5 +11706,7 @@
   "Rate {a}: choose the legal source": "Taxa {a}: escolha a fonte legal",
   "Rate {a}: another rate counts on some of these days": "Taxa {a}: outra taxa conta em alguns destes dias",
   "The trademark incentive changed since this claim was saved. Open the claim as a draft and save it again.": "O incentivo de marca mudou desde que este pedido foi guardado. Abra o pedido como rascunho e guarde-o de novo.",
-  "Added to the rate of the programme, in % of the value claimed. The day customs released the export decides.": "Soma-se à taxa do programa, em % do valor reclamado. Decide o dia em que a alfândega liberou a exportação."
+  "Added to the rate of the programme, in % of the value claimed. The day customs released the export decides.": "Soma-se à taxa do programa, em % do valor reclamado. Decide o dia em que a alfândega liberou a exportação.",
+  "All ports of discharge": "Todos os portos de descarga",
+  "No consignment fits this filter.": "Nenhuma remessa corresponde a este filtro."
 }

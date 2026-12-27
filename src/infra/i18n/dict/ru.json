@@ -11706,5 +11706,7 @@
   "Rate {a}: choose the legal source": "Ставка {a}: выберите правовой источник",
   "Rate {a}: another rate counts on some of these days": "Ставка {a}: в некоторые из этих дней действует другая ставка",
   "The trademark incentive changed since this claim was saved. Open the claim as a draft and save it again.": "Надбавка за товарный знак изменилась после сохранения этой заявки. Откройте заявку как черновик и сохраните её заново.",
-  "Added to the rate of the programme, in % of the value claimed. The day customs released the export decides.": "Добавляется к ставке программы, в % от заявленной стоимости. Решает день, когда таможня выпустила экспорт."
+  "Added to the rate of the programme, in % of the value claimed. The day customs released the export decides.": "Добавляется к ставке программы, в % от заявленной стоимости. Решает день, когда таможня выпустила экспорт.",
+  "All ports of discharge": "Все порты выгрузки",
+  "No consignment fits this filter.": "Ни одна партия не подходит под этот фильтр."
 }

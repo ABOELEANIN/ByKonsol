@@ -315,6 +315,7 @@ describe('landed cost', () => {
       },
     ],
   }
+  const ALEXANDRIA = { code: 'EGALY', name: 'Alexandria' }
   const HOME: Home = {
     ...{ on: true, currency: 'EGP', shipments: [{ id: 's1', reference: 'FOU-1', units: 1 }] },
     types: [
@@ -351,8 +352,26 @@ describe('landed cost', () => {
       },
     ],
     consignments: [
-      { consignment: 'BL-1', received_on: '2026-12-01', lots: 2, goods: 200, no_value: false, charges: 2 },
-      { consignment: 'BL-2', received_on: '2026-12-02', lots: 1, goods: null, no_value: true, charges: 0 },
+      {
+        consignment: 'BL-1',
+        received_on: '2026-12-01',
+        lots: 2,
+        goods: 200,
+        no_value: false,
+        charges: 2,
+        mots: ['ROAD', 'SEA'],
+        ports: [ALEXANDRIA],
+      },
+      {
+        consignment: 'BL-2',
+        received_on: '2026-12-02',
+        lots: 1,
+        goods: null,
+        no_value: true,
+        charges: 0,
+        mots: ['AIR'],
+        ports: [],
+      },
     ],
   }
   const BOX = {
@@ -392,6 +411,26 @@ describe('landed cost', () => {
     expect(sent('fn_lcm_recalculate')).toEqual({ p_consignment: 'BL-1' })
     await page.press('ALL CONSIGNMENTS')
     expect(page.text()).toContain('LINES OF GOODS')
+  })
+
+  it('filters the consignments by mode of transport and port of discharge, also after one was opened', async () => {
+    const shown = () => ['BL-1', 'BL-2'].filter(ref => page.text().includes(ref)).join(' ')
+    const port = () => page.at.querySelector<HTMLSelectElement>('select[aria-label="Port of discharge"]')!
+    await open()
+    expect(page.text()).toContain('Road · Sea')
+    expect([...port().options].map(o => o.text)).toEqual(['All ports of discharge', 'EGALY · Alexandria'])
+    await page.press('Air')
+    expect(shown()).toBe('BL-2')
+    await page.type('EGALY', 'select[aria-label="Port of discharge"]')
+    expect(page.text()).toContain('No consignment fits this filter.')
+    await page.press('Road')
+    expect(shown()).toBe('BL-1')
+    await page.press('OPEN')
+    await page.press('ALL CONSIGNMENTS')
+    expect(shown()).toBe('BL-1')
+    await page.press('All')
+    await page.type('', 'select[aria-label="Port of discharge"]')
+    expect(shown()).toBe('BL-1 BL-2')
   })
 
   it('adds a cost in another currency to one lot, and keeps the window when it is refused', async () => {

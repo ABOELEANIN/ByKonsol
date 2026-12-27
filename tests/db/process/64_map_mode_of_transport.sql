@@ -30,3 +30,14 @@ reset role;
 update public.shipments set mot_code = case reference when 'MOT-RAIL' then 'JMB' when 'MOT-EXPRESS' then 'FTL' end where id in (t.id('MOT-RAIL'), t.id('MOT-EXPRESS'));
 select t.ok('map mode', 'the map knows the truck, and only the trucks at home', (select string_agg(coalesce(s ->> 'truck', '-'), ' ' order by s ->> 'reference')
   from jsonb_array_elements(public.fn_my_map(null, false) -> 'shipments') s where s ->> 'reference' in ('MOT-RAIL', 'MOT-EXPRESS', 'MOT-MANY')) = '- - JMB');
+-- the consignments of landed cost are filtered by the same modes
+set role authenticated;
+select t.as_person('manager');
+do $$ begin perform t.import('MOT-L1', 1, 1, jsonb_build_object('shipment_id', t.id('MOT-MANY'), 'status', 'DRAFT', 'released_at', null, 'lodged_at', null)); end $$;
+reset role;
+select t.ok('landed cost', 'goods that came by ship and truck say both', cst.fn_way_of(array[t.decl('MOT-L1')]) -> 'mots' = '["ROAD", "SEA"]', cst.fn_way_of(array[t.decl('MOT-L1')])::text);
+update cst.declaration set discharge_place = null where id = t.decl('MOT-L1');
+update public.shipments set port_of_discharge = 'egsok', mot_code = 'FRF' where id = t.id('MOT-MANY');
+delete from ops.leg where shipment_id = t.id('MOT-MANY');
+select t.ok('landed cost', 'without them the shipment says the port and the mode', (select (w -> 'mots')::text || (w #>> '{ports,0,code}') from cst.fn_way_of(array[t.decl('MOT-L1')]) w) = '["ROAD"]EGSOK', cst.fn_way_of(array[t.decl('MOT-L1')])::text);
+select t.ok('landed cost', 'goods without a declaration have neither', cst.fn_way_of('{null}') = '{"mots": [], "ports": []}');

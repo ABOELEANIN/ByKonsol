@@ -27,7 +27,21 @@ export type Consignment = {
   goods: number | null
   no_value: boolean
   charges: number
+  /** every mode of transport of its journey: SEA, AIR, ROAD, RAIL, EXPRESS */
+  mots: string[]
+  /** where the goods are discharged, from the import declaration or else the shipment */
+  ports: { code: string; name: string | null }[]
 }
+export type Way = { mode: string; port: string }
+/** The consignments that travel this way and are discharged at this port; empty counts as all */
+export const onTheWay = (list: Consignment[], { mode, port }: Way) =>
+  list.filter(c => (!mode || c.mots.includes(mode)) && (!port || c.ports.some(p => p.code === port)))
+export const portName = (p: Consignment['ports'][number]) => (p.name ? `${p.code} · ${p.name}` : p.code)
+/** The ports of discharge of these consignments, each once */
+export const portsOf = (list: Consignment[]): Opt[] =>
+  [...new Map(list.flatMap(c => c.ports).map(p => [p.code, portName(p)]))]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([value, label]) => ({ value, label }))
 export type Shipment = { id: string; reference: string; units: number }
 export type Contract = { id: string; name: string; currency: string; valid_to: string | null }
 /** What a contract charges, and which kind of cost it is */

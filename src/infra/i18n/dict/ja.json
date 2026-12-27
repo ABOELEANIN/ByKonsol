@@ -11706,5 +11706,7 @@
   "Rate {a}: choose the legal source": "率 {a}：法的根拠を選んでください",
   "Rate {a}: another rate counts on some of these days": "率 {a}：一部の日に別の率が適用されています",
   "The trademark incentive changed since this claim was saved. Open the claim as a draft and save it again.": "この請求の保存後に商標の奨励が変わりました。請求を下書きとして開き、保存し直してください。",
-  "Added to the rate of the programme, in % of the value claimed. The day customs released the export decides.": "プログラムの率に加算されます（請求額に対する％）。税関が輸出を許可した日で決まります。"
+  "Added to the rate of the programme, in % of the value claimed. The day customs released the export decides.": "プログラムの率に加算されます（請求額に対する％）。税関が輸出を許可した日で決まります。",
+  "All ports of discharge": "すべての揚地の港",
+  "No consignment fits this filter.": "このフィルターに合う貨物はありません。"
 }

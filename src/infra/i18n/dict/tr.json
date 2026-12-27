@@ -11706,5 +11706,7 @@
   "Rate {a}: choose the legal source": "Oran {a}: yasal kaynağı seçin",
   "Rate {a}: another rate counts on some of these days": "Oran {a}: bu günlerin bazılarında başka bir oran geçerli",
   "The trademark incentive changed since this claim was saved. Open the claim as a draft and save it again.": "Marka teşviki bu talep kaydedildikten sonra değişti. Talebi taslak olarak açın ve yeniden kaydedin.",
-  "Added to the rate of the programme, in % of the value claimed. The day customs released the export decides.": "Programın oranına eklenir, talep edilen değerin %’si olarak. Gümrüğün ihracatı serbest bıraktığı gün belirleyicidir."
+  "Added to the rate of the programme, in % of the value claimed. The day customs released the export decides.": "Programın oranına eklenir, talep edilen değerin %’si olarak. Gümrüğün ihracatı serbest bıraktığı gün belirleyicidir.",
+  "All ports of discharge": "Tüm boşaltma limanları",
+  "No consignment fits this filter.": "Bu filtreye uyan parti yok."
 }

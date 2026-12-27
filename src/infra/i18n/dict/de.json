@@ -11706,5 +11706,7 @@
   "Rate {a}: choose the legal source": "Satz {a}: Wählen Sie die Rechtsquelle",
   "Rate {a}: another rate counts on some of these days": "Satz {a}: An einigen dieser Tage gilt ein anderer Satz",
   "The trademark incentive changed since this claim was saved. Open the claim as a draft and save it again.": "Der Markenzuschlag hat sich geändert, seit dieser Antrag gespeichert wurde. Öffnen Sie den Antrag als Entwurf und speichern Sie ihn neu.",
-  "Added to the rate of the programme, in % of the value claimed. The day customs released the export decides.": "Kommt zum Satz des Programms hinzu, in % des beantragten Wertes. Es entscheidet der Tag, an dem der Zoll die Ausfuhr freigegeben hat."
+  "Added to the rate of the programme, in % of the value claimed. The day customs released the export decides.": "Kommt zum Satz des Programms hinzu, in % des beantragten Wertes. Es entscheidet der Tag, an dem der Zoll die Ausfuhr freigegeben hat.",
+  "All ports of discharge": "Alle Entladehäfen",
+  "No consignment fits this filter.": "Keine Sendung passt zu diesem Filter."
 }
