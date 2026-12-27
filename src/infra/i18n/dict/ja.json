@@ -11790,5 +11790,7 @@
   "Choose the port of filing": "申告港を選択してください",
   "The port of loading and the port of discharge are the same": "積出港と荷揚港が同じです",
   "No declaration can be filed at this place": "この場所では申告を提出できません",
-  "LIN and LOU shipments have no ports": "LINとLOUの出荷に港はありません"
+  "LIN and LOU shipments have no ports": "LINとLOUの出荷に港はありません",
+  "Usual routes": "通常の経路",
+  "Shipment plans": "出荷プラン"
 }

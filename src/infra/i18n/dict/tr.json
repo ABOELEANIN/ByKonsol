@@ -11790,5 +11790,7 @@
   "Choose the port of filing": "Beyan limanını seçin",
   "The port of loading and the port of discharge are the same": "Yükleme limanı ile boşaltma limanı aynı",
   "No declaration can be filed at this place": "Bu yerde beyanname verilemez",
-  "LIN and LOU shipments have no ports": "LIN ve LOU sevkiyatlarının limanı olmaz"
+  "LIN and LOU shipments have no ports": "LIN ve LOU sevkiyatlarının limanı olmaz",
+  "Usual routes": "Olağan güzergâhlar",
+  "Shipment plans": "Sevkiyat planları"
 }

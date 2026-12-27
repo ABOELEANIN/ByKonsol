@@ -11790,5 +11790,7 @@
   "Choose the port of filing": "신고항을 선택하세요",
   "The port of loading and the port of discharge are the same": "선적항과 양륙항이 같습니다",
   "No declaration can be filed at this place": "이곳에서는 신고서를 제출할 수 없습니다",
-  "LIN and LOU shipments have no ports": "LIN과 LOU 배송에는 항구가 없습니다"
+  "LIN and LOU shipments have no ports": "LIN과 LOU 배송에는 항구가 없습니다",
+  "Usual routes": "기본 경로",
+  "Shipment plans": "배송 계획"
 }

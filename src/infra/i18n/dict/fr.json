@@ -11790,5 +11790,7 @@
   "Choose the port of filing": "Choisissez le port de déclaration",
   "The port of loading and the port of discharge are the same": "Le port de chargement et le port de déchargement sont identiques",
   "No declaration can be filed at this place": "Aucune déclaration ne peut être déposée à cet endroit",
-  "LIN and LOU shipments have no ports": "Les expéditions LIN et LOU n’ont pas de ports"
+  "LIN and LOU shipments have no ports": "Les expéditions LIN et LOU n’ont pas de ports",
+  "Usual routes": "Itinéraires habituels",
+  "Shipment plans": "Plans des expéditions"
 }

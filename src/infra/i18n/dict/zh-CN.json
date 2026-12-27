@@ -11790,5 +11790,7 @@
   "Choose the port of filing": "请选择申报口岸",
   "The port of loading and the port of discharge are the same": "装货港和卸货港相同",
   "No declaration can be filed at this place": "此地点不能提交报关单",
-  "LIN and LOU shipments have no ports": "LIN 和 LOU 货运没有港口"
+  "LIN and LOU shipments have no ports": "LIN 和 LOU 货运没有港口",
+  "Usual routes": "常用路线",
+  "Shipment plans": "货运计划"
 }

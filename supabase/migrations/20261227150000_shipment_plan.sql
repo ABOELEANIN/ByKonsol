@@ -20,7 +20,7 @@ create table ops.party_route (
   -- one route for each way to ship with this organization: its terms and its mode of transport
   constraint party_route_one unique nulls not distinct (tenant_id, party_organization_id, module_code, incoterm, mot_code)
 );
-comment on table ops.party_route is 'The usual route of a vendor or customer, by kind of shipment, Incoterm and mode of transport; it fills THE PLAN of a new shipment';
+comment on table ops.party_route is '[Usual routes|Shipments|id|incoterm,mot_code,loading_place,discharge_place] The usual route of a vendor or customer, by kind of shipment, Incoterm and mode of transport; it fills THE PLAN of a new shipment';
 create index ix_party_route_party on ops.party_route (party_organization_id);
 create index ix_party_route_incoterm on ops.party_route (incoterm);
 create index ix_party_route_origin on ops.party_route (origin_site);
@@ -36,7 +36,7 @@ create table ops.shipment_plan (
   planned_at timestamptz not null default now(),
   planned_by uuid references public.users (id) on delete set null
 );
-comment on table ops.shipment_plan is 'THE PLAN of a shipment: its facilities and the port of filing. Mode of transport, port of loading and port of discharge stay in public.shipments';
+comment on table ops.shipment_plan is '[Shipment plans|Shipments|shipment_id|filing_place,planned_at] THE PLAN of a shipment: its facilities and the port of filing. Mode of transport, port of loading and port of discharge stay in public.shipments';
 create index ix_shipment_plan_tenant on ops.shipment_plan (tenant_id);
 create index ix_shipment_plan_origin on ops.shipment_plan (origin_site);
 create index ix_shipment_plan_destination on ops.shipment_plan (destination_site);

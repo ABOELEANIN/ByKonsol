@@ -11790,5 +11790,7 @@
   "Choose the port of filing": "اختر ميناء التقديم",
   "The port of loading and the port of discharge are the same": "ميناء الشحن وميناء التفريغ متطابقان",
   "No declaration can be filed at this place": "لا يمكن تقديم إقرار جمركي في هذا المكان",
-  "LIN and LOU shipments have no ports": "شحنات LIN وLOU ليس لها موانئ"
+  "LIN and LOU shipments have no ports": "شحنات LIN وLOU ليس لها موانئ",
+  "Usual routes": "المسارات المعتادة",
+  "Shipment plans": "خطط الشحنات"
 }

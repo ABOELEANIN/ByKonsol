@@ -11790,5 +11790,7 @@
   "Choose the port of filing": "घोषणा का बंदरगाह चुनें",
   "The port of loading and the port of discharge are the same": "लदान और उतराई का बंदरगाह एक ही है",
   "No declaration can be filed at this place": "इस स्थान पर कोई घोषणा दाखिल नहीं की जा सकती",
-  "LIN and LOU shipments have no ports": "LIN और LOU शिपमेंट में बंदरगाह नहीं होते"
+  "LIN and LOU shipments have no ports": "LIN और LOU शिपमेंट में बंदरगाह नहीं होते",
+  "Usual routes": "सामान्य मार्ग",
+  "Shipment plans": "शिपमेंट योजनाएँ"
 }

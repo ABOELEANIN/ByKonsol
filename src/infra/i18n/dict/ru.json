@@ -11790,5 +11790,7 @@
   "Choose the port of filing": "Выберите порт подачи декларации",
   "The port of loading and the port of discharge are the same": "Порт погрузки и порт выгрузки совпадают",
   "No declaration can be filed at this place": "В этом месте нельзя подать декларацию",
-  "LIN and LOU shipments have no ports": "У отправок LIN и LOU нет портов"
+  "LIN and LOU shipments have no ports": "У отправок LIN и LOU нет портов",
+  "Usual routes": "Обычные маршруты",
+  "Shipment plans": "Планы отправок"
 }
