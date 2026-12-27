@@ -16,8 +16,6 @@ export const VIEW_KEY = 'byk-mymap-view'
 /** Leaflet zoom level to 3D camera distance */
 export const zDist = (z: number) => Math.max(20, 300 / Math.pow(1.6, z - 2))
 
-/** Where the map goes for what was picked: the camera of the globe in km, and the zoom of the flat map (owner, 27 December 2026) */
-export const PICKED = { way: { km: 1000, zoom: 6 }, place: { km: 200, zoom: 9 } }
 /** Kilometres to 3D camera distance */
 export const kmDist = (km: number) => km / 110
 

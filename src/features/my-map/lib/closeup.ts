@@ -1,6 +1,7 @@
 // My MAP close-up: one ship, plane, truck or site with its cargo, drawn with three.js (loaded on first use).
 // All models are built from simple shapes in world3d-models.ts.
 import { showCloseUpLevel } from './viewLevel'
+import { closeUpView, viewNow } from './viewSettings'
 import type { Count } from './portDays'
 import type { Slot, Stage } from './closeupScene'
 import { CloseUpReal } from './closeupReal'
@@ -25,10 +26,6 @@ const twinOf = ({ kind, type, sub }: W3CloseUp) =>
 
 type Yard = { x: number; z: number; cols: number; rows: number; dx: number; dz: number }
 const YARD: Yard = { x: -0.6, z: 0.95, cols: 6, rows: 3, dx: 0.3, dz: 0.34 }
-/** How far the camera stands when a scene opens, how far it can go, and how near it comes to cargo that was clicked (owner, 27 December 2026) */
-const CARRIER = { dist: 7, maxD: 12 }
-const PLACE = { dist: 12, maxD: 18 }
-const CARGO_AT = 3
 /** Where a place has its yard and its name board */
 const LOOKS: Record<string, { yard: Yard; board: [number, number]; x: number }> = {
   PORT: { yard: { x: 1.2, z: -0.95, cols: 4, rows: 5, dx: 0.3, dz: 0.34 }, board: [-1.15, 0.2], x: 0.4 },
@@ -259,7 +256,7 @@ export class CloseUpStage extends CloseUpReal {
       root,
       yaw: 2.35,
       pitch: 0.4,
-      ...(spec.type === 'place' ? PLACE : CARRIER),
+      ...closeUpView(spec),
       minD: 1.1,
       tgt: new T.Vector3(0, 0.4, 0),
       want: new T.Vector3(0, 0.4, 0),
@@ -542,7 +539,7 @@ export class CloseUpStage extends CloseUpReal {
         us.forEach(u => c.add(u.mesh.getWorldPosition(new this.T.Vector3())))
         c.multiplyScalar(1 / us.length)
         st.want.copy(c)
-        st.dist = Math.min(st.dist, CARGO_AT)
+        st.dist = Math.min(st.dist, viewNow().cargo)
       }
     } else {
       st.want.copy(st.start)

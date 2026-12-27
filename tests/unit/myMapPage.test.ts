@@ -56,6 +56,7 @@ vi.mock('@/features/my-map/lib/closeup', () => ({
 import MyMapClient from '@/features/my-map/components/MyMapClient'
 import type { Carrier, MapData, Ship } from '@/features/my-map/lib/mapLib'
 import type { MapSource } from '@/features/my-map/lib/mapSource'
+import { applyView } from '@/features/my-map/lib/viewSettings'
 import type { W3Port } from '@/features/my-map/lib/w3-types'
 
 const none = <K extends string>(...keys: K[]) => Object.fromEntries(keys.map(k => [k, null])) as Record<K, null>
@@ -163,6 +164,14 @@ async function open(given: Record<string, unknown> = {}, session = false) {
   page = await partOf(MyMapClient, { isAdmin: true, companyName: 'Nile' })
   await settle()
 }
+
+it('the map takes the numbers of the Portal Super Admin when it opens', async () => {
+  await open({ 'rpc.fn_map_view': { zoom_in: 30 } })
+  await until(() => !!page.button('Zoom in'))
+  await page.press('Zoom in')
+  expect(last('zoomBy')).toEqual([0.7])
+  applyView(null)
+})
 
 describe('the filter by Portal Customer', () => {
   const filter = () => page.at.querySelector<HTMLSelectElement>('select[aria-label="Portal Customer"]')

@@ -33,7 +33,7 @@ export default async function SettingsPage(props: { searchParams: Promise<{ comp
       <div className="byk-set2-cards">
         <Account user={user} />
         <AppearanceCard />
-        {mayUseMyMap(me) && <MapSettings />}
+        {mayUseMyMap(me) && <MapSettings superAdmin={me.isSuperAdmin} />}
         <EmailSettings
           companyId={me.tenant_id}
           companyName={me.organization_name}

@@ -5770,6 +5770,16 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_map_view: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_map_view_save: {
+        Args: {
+          p_view: JsonInput | null
+        }
+        Returns: JsonResult
+      }
       fn_master_incoterms: {
         Args: Record<PropertyKey, never>
         Returns: { code: string | null; name: string | null }[]

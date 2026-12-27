@@ -246,6 +246,8 @@ fn_map_country_geo(p_company uuid DEFAULT NULL::uuid, p_cc text DEFAULT NULL::te
 fn_map_order_search(p_words text[], p_company uuid DEFAULT NULL::uuid, p_lang text DEFAULT 'en'::text)>jsonb
 fn_map_place_names(p_lang text, p_cc text, p_border boolean DEFAULT false)>jsonb
 fn_map_port_info(p_kind text, p_code text)>jsonb
+fn_map_view()>jsonb
+fn_map_view_save(p_view jsonb)>jsonb
 fn_master_incoterms()>TABLE(code text, name text)
 fn_master_uoms()>TABLE(code text, name text, uom_class text, use text, kg_per_unit numeric)
 fn_may_use_my_map()>boolean

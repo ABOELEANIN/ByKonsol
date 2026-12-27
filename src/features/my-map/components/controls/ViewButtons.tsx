@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { AppIcon } from '@/shared/ui/PageIcon'
+import { pressFarther, pressNearer } from '../../lib/viewSettings'
 import type { MyMap } from '../useMyMap'
 
 const Group = ({ children }: { children: ReactNode }) => (
@@ -62,10 +63,10 @@ export function ViewButtons({ m }: { m: MyMap }) {
   const { w3Ref, narrow } = m
   const zoom = (
     <>
-      <ViewButton first big={narrow} name="Zoom in" onClick={() => w3Ref.current?.zoomBy(0.5)}>
+      <ViewButton first big={narrow} name="Zoom in" onClick={() => w3Ref.current?.zoomBy(pressNearer())}>
         <AppIcon name="map-zoom-in" size={22} on="light" />
       </ViewButton>
-      <ViewButton big={narrow} name="Zoom out" onClick={() => w3Ref.current?.zoomBy(1.5)}>
+      <ViewButton big={narrow} name="Zoom out" onClick={() => w3Ref.current?.zoomBy(pressFarther())}>
         <AppIcon name="map-zoom-out" size={22} on="light" />
       </ViewButton>
     </>

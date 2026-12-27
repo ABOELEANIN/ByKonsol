@@ -20,6 +20,7 @@ import { useMapWindow } from './state/useMapWindow'
 import { rolesOf, useRingColors } from './state/useRingColors'
 import { useSearch } from './state/useSearch'
 import { useShipPorts } from './state/useShipPorts'
+import { useViewSettings } from './state/useViewSettings'
 import { useRoutesSwitch } from './state/useRoutesSwitch'
 import { useDayNight } from './useDayNight'
 import { useEstimates } from './useEstimates'
@@ -83,6 +84,7 @@ const countsOf = (data: MapData | null) => ({
 
 export function useMyMap({ isAdmin, companyName, startFull }: Args) {
   const supabase = useMemo(() => createClient(), [])
+  useViewSettings(supabase)
   const [company, setCompanyId] = useState('')
   const [sel, setSel] = useState<Sel>(null)
   const [mapReady, setMapReady] = useState(false)
