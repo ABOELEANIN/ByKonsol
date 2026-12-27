@@ -42,26 +42,25 @@ export default function CacheSize() {
       >
         {label}
       </div>
-      {map && (
+      <div
+        style={{
+          visibility: map ? 'visible' : 'hidden', // its room stays free, so the menu does not move when it comes
+          height: 6,
+          borderRadius: 3,
+          background: '#334155',
+          overflow: 'hidden',
+          marginTop: 3,
+        }}
+      >
         <div
           style={{
-            height: 6,
-            borderRadius: 3,
-            background: '#334155',
-            overflow: 'hidden',
-            marginTop: 3,
+            width: Math.max(map?.pct ?? 0, 2) + '%',
+            height: '100%',
+            background: '#22C55E',
+            transition: 'width .2s',
           }}
-        >
-          <div
-            style={{
-              width: Math.max(map.pct, 2) + '%',
-              height: '100%',
-              background: '#22C55E',
-              transition: 'width .2s',
-            }}
-          />
-        </div>
-      )}
+        />
+      </div>
       <div style={{ fontSize: 10, fontWeight: 600, color: 'var(--byk-text)', marginTop: 2 }}>
         <bdi dir="ltr">{size(used)}</bdi>
         {map && ' · '}
