@@ -10578,8 +10578,8 @@
   "TRACKING NUMBER": "NÚMERO DE RASTREIO",
   "TRACKING PAGE": "PÁGINA DE RASTREIO",
   "For goods or original documents sent by courier.": "Para mercadorias ou documentos originais enviados por correio expresso.",
-  "The field mode names the mode of transport, such as FCL or JMB; it stands in the reference that the app gives.": "O campo mode indica o modo de transporte, como FCL ou JMB; aparece na referência que o aplicativo dá.",
-  "Mode of transport: AFR, FEX, FCL, LCL, CNS, FTL, LTL or GRP abroad, TMN, DBB, JMB, T45 or DEX at home:": "Modo de transporte: AFR, FEX, FCL, LCL, CNS, FTL, LTL ou GRP no exterior, TMN, DBB, JMB, T45 ou DEX no país:",
+  "The field mode names the mode of transport, such as FCL or DOM; it stands in the reference that the app gives.": "O campo mode indica o modo de transporte, como FCL ou DOM; aparece na referência que o aplicativo dá.",
+  "Mode of transport: AFR, FEX, FCL, LCL, CNS, FTL, LTL or GRP abroad, DOM or DEX at home:": "Modo de transporte: AFR, FEX, FCL, LCL, CNS, FTL, LTL ou GRP no exterior, DOM ou DEX no país:",
   "The reference is given when you create the shipment: organization, flow, mode of transport and number.": "A referência é dada ao criar o embarque: organização, fluxo, modo de transporte e número.",
   "Air freight (AFR)": "Frete aéreo (AFR)",
   "Express (FEX)": "Expresso (FEX)",
@@ -11928,7 +11928,6 @@
   "40 ft reefer container": "Contêiner refrigerado de 40 pés",
   "Tomnya, very small truck": "Tomnya, caminhão muito pequeno",
   "Dababa, pickup": "Dababa, picape",
-  "Jumbo, open": "Jumbo, aberto",
   "Jumbo, closed": "Jumbo, fechado",
   "Trailer, open": "Carreta, aberta",
   "Trailer, closed": "Carreta, fechada",
@@ -12024,5 +12023,9 @@
   "This organization has issued no orders to yours": "Esta organização não emitiu pedidos para a sua",
   "Choose goods of orders that were issued to your organization": "Escolha mercadorias de pedidos emitidos para a sua organização",
   "A vendor created a shipping request": "Um fornecedor criou um pedido de embarque",
-  "A customer created a shipping request": "Um cliente criou um pedido de embarque"
+  "A customer created a shipping request": "Um cliente criou um pedido de embarque",
+  "Mainland truck (DOM)": "Caminhão no território principal (DOM)",
+  "TRUCK TYPE": "TIPO DE CAMINHÃO",
+  "Jumbo truck": "Caminhão jumbo",
+  "Trailer 45 ft": "Reboque de 45 pés"
 }

@@ -70,21 +70,23 @@ export const TRUCKS: Truck[] = [
 ]
 /** What My MAP draws on the road for a shipment at home, the smallest first: the courier van of DEX and the trucks */
 const VEHICLES = [{ code: 'DEX', label: 'Courier van (DEX)' }, ...TRUCKS]
-/** The equipment a freight quote is asked for (ops.freight_type), where its code is not a truck above. The pictures of
- *  the Jumbo and the trailer show an open Jumbo (JMO) and a closed trailer (TRC). Steps of weight and volume have none. */
+/** The equipment a freight quote is asked for (ops.freight_type), where its code is not a truck above. JMC and TRC, a
+ *  closed Jumbo and trailer, are for FTL. Steps of weight and volume have none. */
 export const EQUIPMENT = {
   '20GP': 'load-fcl',
   '40GP': 'load-fcl',
   '40HC': 'load-fcl',
   '40FR': 'container-flat-rack',
   '40RF': 'container-reefer',
-  JMO: 'truck-jmb',
   JMC: 'truck-jmc',
-  TRO: 'truck-tro',
   TRC: 'truck-t45',
 } as const
-/** What a shipment at home can travel with; the same as ops.fn_flow_modes in the database */
-const HOME = [...TRUCKS, { code: 'DEX', label: 'Domestic Express (DEX)' }].map(({ code, label }) => ({ code, label }))
+/** How a shipment at home can travel; the same as ops.fn_flow_modes in the database. The trucks above are the equipment
+ *  of DOM (docs/adr/0045). */
+const HOME = [
+  { code: 'DOM', label: 'Mainland truck (DOM)' },
+  { code: 'DEX', label: 'Domestic Express (DEX)' },
+]
 /** The name of a vehicle at home (DEX, TMN, DBB, JMB, T45); empty for another code */
 export const truckLabel = (code: string | null | undefined) => VEHICLES.find(t => t.code === code)?.label ?? ''
 /** The vehicles that occur, the smallest first */
@@ -97,6 +99,7 @@ export const loadLabel = (code: string | null | undefined) => find(code)?.label 
 export const loadRule = (code: string | null | undefined) => find(code)?.rule ?? ''
 const PICTURES = new Map<string, LoadIcon | Truck['icon'] | ModeIcon | (typeof EQUIPMENT)[keyof typeof EQUIPMENT]>([
   ...Object.entries(EQUIPMENT),
+  ['DOM', 'truck-jmb'],
   ...[...LOAD_TYPES, ...TRUCKS, ...OTHER_MODES].map(t => [t.code, t.icon] as const),
 ])
 /** The picture of a mode of transport, a load type, a truck or a type of equipment in the icon set */
