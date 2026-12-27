@@ -1,5 +1,5 @@
 // The rules of Incoterms 2020. FCA stands here twice, by the place where the seller hands over, because another side pays the way
-// to the carrier (docs/adr/0046). Four rules are made for goods that are loaded loose on board a ship; for containers, air and
+// to the carrier (docs/adr/0047). Four rules are made for goods that are loaded loose on board a ship; for containers, air and
 // road the ICC advises the rule beside it (md.inc.use_instead).
 export const INCOTERMS = ['EXW', 'FCS', 'FCC', 'FAS', 'FOB', 'CFR', 'CIF', 'CPT', 'CIP', 'DAP', 'DPU', 'DDP']
 

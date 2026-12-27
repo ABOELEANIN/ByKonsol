@@ -11694,7 +11694,7 @@ test('TRY A DEMO: a visitor comes in as the Logistics Manager and edits, a porta
   await openCards(admin, 'DEMO ORGANIZATIONS')
   await admin.getByRole('button', { name: 'RESET DEMO', exact: true }).click()
   await admin.getByRole('button', { name: 'YES, RESET THE DEMO' }).click()
-  await expect(admin.getByText('The demo is as it was before the visitors.')).toBeVisible()
+  await expect(admin.getByText('The demo is back at its starting point.')).toBeVisible()
   expect(entry()).toBe(before)
   await admin.close()
   screenSql(`select core.fn_demo_offer((select id from public.users where username = 'delta_manager'), false)`)

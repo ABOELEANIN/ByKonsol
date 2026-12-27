@@ -1,4 +1,4 @@
--- FCA of Incoterms 2020 is two rules here (owner, 27 Dec 2026; docs/adr/0046): FCS, Free Carrier at the shipper's premises, and FCC, Free Carrier at the
+-- FCA of Incoterms 2020 is two rules here (owner, 27 Dec 2026; docs/adr/0047): FCS, Free Carrier at the shipper's premises, and FCC, Free Carrier at the
 -- carrier's premises. Who pays the way to the carrier differs (md.icr has a column for each). FCA stays in md.inc as the official name and is chosen no more.
 set local lock_timeout = '3s';
 alter table md.inc add column if not exists active boolean default true; -- live has it since 20261226160000, a database built from nothing has not

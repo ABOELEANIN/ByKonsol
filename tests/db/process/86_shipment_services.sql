@@ -35,7 +35,7 @@ select t.ok('services of a shipment', 'and that a third one is agreed in the con
 select t.ok('services of a shipment', 'a service of another mode of transport is not offered', t.service_of('P-FIN', 'S:iFUL') is null and t.service_of('P-FIN', 'S:dTRK') is null and t.service_of('P-HOME', 'S:dTRK') is not null);
 select t.ok('services of a shipment', 'the name comes in the languages of Master Data', t.service_of('P-FIN', 'S:DTRK') #>> '{names,ar}' = 'شاحنة من الميناء');
 
--- FCA has two places (docs/adr/0046): at the shipper's premises the buyer pays the way to the carrier, at the carrier's premises the vendor does
+-- FCA has two places (docs/adr/0047): at the shipper's premises the buyer pays the way to the carrier, at the carrier's premises the vendor does
 reset role;
 insert into md.svc (tenant_id, row_key, svc_code, svc_name) values (t.id('NILE'), 'T-PICK', 'T-PICK', 'Truck to the carrier');
 insert into md.icr (tenant_id, row_key, icr_code, flw_code, svc_code, mot_code, node, fcs, fcc, rule_source) values (t.id('NILE'), 'T-PICK', 'T-PICK', 'FIN', 'T-PICK', 'LCL', 'POR', true, false, 'Incoterms 2020');
