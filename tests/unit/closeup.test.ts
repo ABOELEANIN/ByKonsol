@@ -181,12 +181,25 @@ describe('the stage', () => {
     expect(seen).toEqual(['B', null])
   })
 
+  it('a scene opens as a whole with a shipment marked; a click on its cargo goes to it, the next one back', () => {
+    const { view, spec, stage } = open({ cargo: [cargo('A', 1), cargo('B', 1)] })
+    view.markCargo('B')
+    expect([stage().mats.A.opacity, stage().focus, stage().dist]).toEqual([0.28, 'B', 7])
+    view.openCloseUp({ ...spec, state: 'UNDERWAY' }) // new facts do not move the camera
+    expect([stage().focus, stage().dist]).toEqual(['B', 7])
+    const tag = stage().tags[1].el as unknown as El
+    tag.dispatchEvent(new Event('click'))
+    expect([stage().focus, stage().dist]).toEqual(['B', 3])
+    stage().tags[1].el.dispatchEvent(new Event('click'))
+    expect([stage().focus, stage().dist]).toEqual([null, 7])
+  })
+
   it('new facts about the same ship keep the view and the lit shipment; another ship starts anew', () => {
     const { box, view, spec, stage } = open({ cargo: [cargo('A', 1), cargo('B', 1)] })
     view.focusCargo('A')
     stage().yaw = 1
     view.openCloseUp({ ...spec, state: 'UNDERWAY' })
-    expect([stage().yaw, stage().focus]).toEqual([1, 'A'])
+    expect([stage().yaw, stage().focus, stage().dist]).toEqual([1, 'A', 3])
     view.openCloseUp({ ...spec, key: 'other' })
     expect([stage().yaw, stage().focus]).toEqual([2.3, null])
     expect(box.children).toHaveLength(2) // the drawing, and the names of one ship only

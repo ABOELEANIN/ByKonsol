@@ -95,8 +95,13 @@ export function useCloseUp({ target, data, globe, w3Ready, w3El, stageRef, setSe
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- cuSig is the key of cuSpec
   }, [stageReady, cuSig])
+  // a scene opens as a whole, also with the cargo of a shipment marked; the camera goes to what is chosen after that
+  const markedIn = useRef('')
   useEffect(() => {
-    if (stageReady) stageRef.current?.focusCargo(cargoSel)
+    if (!stageReady) return
+    if (markedIn.current === cuSig) stageRef.current?.focusCargo(cargoSel)
+    else stageRef.current?.markCargo(cargoSel)
+    markedIn.current = cuSig
   }, [stageReady, cuSig, cargoSel, stageRef])
   // after the drawing: the signs over the cargo are made with it
   useEffect(() => {

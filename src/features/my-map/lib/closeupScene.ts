@@ -57,6 +57,8 @@ export type Stage = {
   loads: Record<string, RealModel>
   skins: Skin[]
   focus: string | null
+  /** The camera went to the marked cargo */
+  near: boolean
   home: number
   anim: ((t: number, dt: number) => void)[]
   out: number
@@ -615,7 +617,7 @@ export abstract class CloseUpScene {
       el.appendChild(stem)
       el.addEventListener('click', e => {
         e.stopPropagation()
-        this.focusCargo(this.stage && this.stage.focus === c.ref ? null : c.ref)
+        this.focusCargo(this.stage?.near && this.stage.focus === c.ref ? null : c.ref)
         if (this.onCargo) this.onCargo(this.stage ? this.stage.focus : null)
       })
       st.ov.appendChild(el)

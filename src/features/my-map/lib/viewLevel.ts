@@ -3,7 +3,7 @@ import { fmtNum } from './mapLib'
 /** How far the globe is looked at from, in km, and the 3D scene of the close-up in the measure of its model */
 type View = 'globe' | 'closeUp'
 
-const text: Record<View, string> = { globe: '', closeUp: '' }
+const text: Record<View, string> = { globe: '…', closeUp: '…' }
 const at: Record<View, HTMLElement | null> = { globe: null, closeUp: null }
 
 /** The number changes with every picture, so it is written into its place without drawing the page again */

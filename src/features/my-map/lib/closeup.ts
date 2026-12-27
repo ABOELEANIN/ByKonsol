@@ -273,6 +273,7 @@ export class CloseUpStage extends CloseUpReal {
       loads: {},
       skins: [],
       focus: null,
+      near: false,
       home: 4.4,
       anim: [],
       out: 0,
@@ -289,7 +290,7 @@ export class CloseUpStage extends CloseUpReal {
     this.stage = st
     this.renderer.shadowMap.needsUpdate = true
     this.resize()
-    if (focus) this.focusCargo(focus)
+    this.markAgain(focus, keep)
   }
 
   /** The model from simple shapes, with its surroundings */
@@ -499,8 +500,15 @@ export class CloseUpStage extends CloseUpReal {
     if (bg && 'dispose' in bg) bg.dispose()
   }
 
-  /** Light up one shipment's cargo and dim the rest (null shows all). */
-  focusCargo(ref: string | null) {
+  /** New facts about the same scene: the mark stays, and the camera stays at the cargo if it was there */
+  private markAgain(ref: string | null, before: Stage | null) {
+    if (!ref) return
+    if (before?.near) this.focusCargo(ref)
+    else this.markCargo(ref)
+  }
+
+  /** Light up one shipment's cargo and dim the rest (null shows all); the camera stays where it is */
+  markCargo(ref: string | null) {
     this.marked = ref
     const st = this.stage
     if (!st) return
@@ -516,6 +524,17 @@ export class CloseUpStage extends CloseUpReal {
     st.units.forEach(u => {
       if (u.edge) u.edge.visible = !ref || u.ref === ref
     })
+    st.tags.forEach(tg => {
+      tg.el.style.opacity = !ref || tg.ref === ref ? '1' : '0.45'
+    })
+  }
+
+  /** The same, and the camera goes to the cargo (null: back to the whole scene) */
+  focusCargo(ref: string | null) {
+    this.markCargo(ref)
+    const st = this.stage
+    if (!st) return
+    st.near = !!ref
     if (ref) {
       const us = st.units.filter(u => u.ref === ref)
       if (us.length) {
@@ -529,9 +548,6 @@ export class CloseUpStage extends CloseUpReal {
       st.want.copy(st.start)
       st.dist = Math.max(st.dist, st.home)
     }
-    st.tags.forEach(tg => {
-      tg.el.style.opacity = !ref || tg.ref === ref ? '1' : '0.45'
-    })
   }
 
   /** The days of demurrage and storage under the name of each shipment; they change while the close-up is open */
@@ -613,7 +629,7 @@ export class CloseUpStage extends CloseUpReal {
       false,
     )[0]
     const ref = hit ? hit.object.userData.cargo : null
-    this.focusCargo(ref && st.focus !== ref ? ref : null)
+    this.focusCargo(ref && !(st.near && st.focus === ref) ? ref : null)
     if (this.onCargo) this.onCargo(st.focus)
   }
   /** Moves the picture aside for a panel that lies over it */
