@@ -39,6 +39,9 @@ flowchart LR
 
 ## Temporary admission
 
+An export discharges duty and VAT only as far as accepted figures of the Industrial Control Authority cover what it used (`cst.fn_tad_use`), and the
+guarantee is released for no more than that ([ADR 0033](../adr/0033-a-letter-decides-what-temporary-admission-discharges.md)).
+
 ```mermaid
 flowchart LR
   I[Import line] --> G[Guarantee in use] --> L[Lot in custody] --> M[Production] --> X[Released export]

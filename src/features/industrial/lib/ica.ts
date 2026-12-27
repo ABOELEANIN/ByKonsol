@@ -189,6 +189,7 @@ export const DISPUTE_STEPS: (Opt & { from: Dispute['status'][] })[] = [
 export const labelIn = (list: Opt[], value: string | null) => list.find(x => x.value === value)?.label || value || '—'
 export const qty = (n?: number | string | null) =>
   n === null || n === undefined || n === '' ? '—' : Number(n).toLocaleString('en-US', { maximumFractionDigits: 6 })
+export const money = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 export const kindOptions = (kinds: Kind[], not: string[] = ['REWORK', 'BY_PRODUCT']): Opt[] =>
   kinds.filter(k => !not.includes(k.bucket)).map(k => ({ value: k.code, label: k.name }))
 

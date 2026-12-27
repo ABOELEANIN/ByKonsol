@@ -64,6 +64,14 @@ select public.fn_module_save('CST', true);
 do $$ begin execute t.good_sql('C-MAT'); execute t.good_sql('C-OUT');
   execute format('select public.fn_recipe_save(%L, %L)', t.id('NILE'), jsonb_build_object('item_code', 'C-OUT', 'effective_from', current_date - 400, 'lines', jsonb_build_array(jsonb_build_object('component_code', 'C-MAT', 'qty', 1)))); end $$;
 reset role;
+-- accepted figures of the Industrial Control Authority, written straight into the tables: file 48 tests the way to them, file 81 what they decide
+create function t.letter(no text, product text, material text, gross numeric, day date default current_date - 400) returns void language plpgsql security definer as $$ declare v uuid; begin
+  insert into cst.norm (tenant_id, layer, norm_no, version, item_code, uom, basis_qty, stages, yield_pct, valid_from, status, document_no, document_on, approved_at) values (t.id('NILE'), 'ACCEPTED', no, 1, product, 'KG', 1, '[]', 100, day, 'APPROVED', no, day, now()) returning id into v;
+  perform set_config('session_replication_role', 'replica', true);
+  insert into cst.norm_line (norm_id, tenant_id, line_no, item_code, method, loss_basis, losses, loss_pct, net_qty, gross_qty, uom) values (v, t.id('NILE'), 1, material, 'PER_UNIT', 'NONE', '[]', 0, gross, gross, 'KG');
+  perform set_config('session_replication_role', 'origin', true); end $$;
+-- without it nothing exported under temporary admission would discharge duty
+select t.letter('C-LETTER', 'C-OUT', 'C-MAT', 1);
 create function t.crecipe() returns bigint language sql stable security definer as $$ select max(recipe_id) from goods_services.recipe where item_code = 'C-OUT' $$;
 set role authenticated;
 select public.fn_recipe_status(t.id('NILE'), t.crecipe(), 'APPROVE') is not null;

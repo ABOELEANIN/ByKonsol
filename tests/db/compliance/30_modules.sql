@@ -14,11 +14,11 @@ create function qa.module_world() returns void language plpgsql as $$ declare v 
   perform qa.do('manager', format('select public.fn_recipe_status(%L, %s, ''APPROVE'')', qa.id('A'), v ->> 'recipe_id'));
 end $$;
 /** Goods that came in: approved order, shipment, declaration released by customs, stock. Values are in EGP. */
-create function qa.imp(p_no text, p_regime text, p_kg numeric, p_worth numeric, p_more jsonb default '{}', p_line jsonb default '{}', p_day date default current_date - 20) returns void language plpgsql as $$ begin
+create function qa.imp(p_no text, p_regime text, p_kg numeric, p_worth numeric, p_more jsonb default '{}', p_line jsonb default '{}', p_day date default current_date - 20, p_receive boolean default true) returns void language plpgsql as $$ begin
   perform qa.order('PO', 'PO-' || p_no, jsonb_build_array(qa.line(1, 'C-MAT', p_kg)), jsonb_build_object('order_date', p_day - 40, 'approved_on', p_day - 35));
   perform qa.ship('IN-' || p_no, 'FIN', qa.take('PO-' || p_no, p_kg));
   perform qa.do('manager', qa.icd_sql(p_no, 'IN-' || p_no, jsonb_build_array(qa.dline('C-MAT', p_kg, jsonb_build_object('customs_value', p_worth) || p_line)), jsonb_build_object('regime', p_regime, 'currency', 'EGP', 'fx_rate', 1, 'status', 'RELEASED', 'lodged_at', p_day, 'released_at', p_day + 5) || p_more));
-  perform qa.do('manager', format('select public.fn_cmp_icd_receive(null, %L, ''WH1'')', qa.decl(p_no))); end $$;
+  if p_receive then perform qa.do('manager', format('select public.fn_cmp_icd_receive(null, %L, ''WH1'')', qa.decl(p_no))); end if; end $$;
 /** Products that went out: approved order, shipment, declaration */
 create function qa.exp(p_no text, p_kg numeric, p_worth numeric default 100000, p_more jsonb default '{}', p_day date default current_date - 3) returns void language plpgsql as $$ begin
   perform qa.order('SO', 'SO-' || p_no, jsonb_build_array(qa.line(1, 'Z-FG', p_kg)), jsonb_build_object('order_date', p_day - 40, 'approved_on', p_day - 35));
@@ -107,12 +107,20 @@ create function qa.m_drw(p_id text) returns void language plpgsql as $$ begin
     perform qa.refuse('manager', 'Receive 25,000.01 when 25,000 are still to come', qa.rcv_sql('claim_event', jsonb_build_object('claim_id', qa.find('claim', 'claim_no', 'QDC-4'), 'action', 'RECEIVE', 'amount', 25000.01, 'reference', 'B-2')), 'Only 25000.00 is still');
   end if; end $$;
 
+/** The letter of the control authority: 1 kg of material and 5 % waste for 1 kg of product */
+create function qa.letter() returns void language plpgsql as $$ declare v uuid; begin
+  perform qa.figures('QL-1', 'STANDARD', 5, jsonb_build_object('valid_from', current_date - 200)); perform qa.nstep('second', 'QL-1', 'APPROVE');
+  perform qa.figures('QL-2', 'SUBMITTED', 5, jsonb_build_object('valid_from', current_date - 200, 'source_id', qa.find('norm', 'norm_no', 'QL-1'), 'application_no', 'AP-L', 'submitted_on', current_date - 190)); perform qa.nstep('manager', 'QL-2', 'SEND');
+  v := qa.figures('QL-3', 'ACCEPTED', 5, jsonb_build_object('valid_from', current_date - 200, 'source_id', qa.find('norm', 'norm_no', 'QL-2'), 'document_no', 'ICA-L', 'document_on', current_date - 180));
+  perform qa.paper('manager', 'NORM', v); perform qa.nstep('second', 'QL-3', 'APPROVE'); end $$;
 create function qa.m_tad(p_id text) returns void language plpgsql as $$ begin
   perform qa.module_world(); perform qa.imp('QT-1', 'TEMP_ADMISSION', 1000, 1000000);
   if p_id = 'M-TAD-1' then
     perform qa.see('The duty of 1,000,000 at 10 % is suspended, not paid', '{"suspended": 100000, "paid": 0}', jsonb_build_object('suspended', qa.owed('QT-1', 'suspended'), 'paid', qa.owed('QT-1', 'paid')));
     perform qa.exp('QTX-1', 600); perform qa.do('manager', qa.used_sql(600, 'QT-1/1', 'QTX-1'));
-    perform qa.see('600 of 1,000 kg left in products: 60,000 are discharged and 40,000 stay', '{"discharged": 60000, "suspended": 40000, "left_kg": 400}', jsonb_build_object('discharged', qa.owed('QT-1', 'discharged'), 'suspended', qa.owed('QT-1', 'suspended'), 'left_kg', qa.balance('QT-1')));
+    perform qa.see('600 of 1,000 kg left in products, no letter of the control authority yet: all of it stays suspended', '{"discharged": 0, "suspended": 100000}', jsonb_build_object('discharged', qa.owed('QT-1', 'discharged'), 'suspended', qa.owed('QT-1', 'suspended')));
+    perform qa.letter();
+    perform qa.see('600 of 1,000 kg left in products and the letter accepts them: 60,000 are discharged and 40,000 stay', '{"discharged": 60000, "suspended": 40000, "left_kg": 400}', jsonb_build_object('discharged', qa.owed('QT-1', 'discharged'), 'suspended', qa.owed('QT-1', 'suspended'), 'left_kg', qa.balance('QT-1')));
     perform qa.refuse('manager', 'Claim discharged duty as money', qa.claim_sql('DRW', 'QTC-1', 'QT-1', 60000), 'only for goods that were imported under drawback|suspended');
     perform qa.refuse('manager', 'Record suspended duty as paid', qa.paid_sql('QT-1', 100), 'suspended under this regime');
     perform qa.refuse('manager', 'Use 401 kg of the lot when 400 kg are left', qa.used_sql(401, 'QT-1/1', 'QTX-1'), 'only|left|not enough|carries');
@@ -120,6 +128,9 @@ create function qa.m_tad(p_id text) returns void language plpgsql as $$ begin
     perform qa.do('manager', qa.rcv_sql('guarantee', jsonb_build_object('guarantee_no', 'QTG-1', 'kind', 'BANK', 'issuer', 'Bank', 'scheme', 'TAD', 'currency', 'EGP', 'amount', 100000, 'issued_on', current_date - 30, 'expires_on', current_date + 20)));
     perform qa.accept('manager', 'Use 100,000 of the guarantee for the import', qa.rcv_sql('guarantee_move', jsonb_build_object('guarantee_id', qa.find('guarantee', 'guarantee_no', 'QTG-1'), 'kind', 'USE', 'amount', 100000, 'component', 'DUTY', 'declaration_id', qa.decl('QT-1'))));
     perform qa.refuse('manager', 'Use one cent more than the guarantee has', qa.rcv_sql('guarantee_move', jsonb_build_object('guarantee_id', qa.find('guarantee', 'guarantee_no', 'QTG-1'), 'kind', 'USE', 'amount', 0.01, 'component', 'DUTY', 'declaration_id', qa.decl('QT-1'))), 'Only 0(\.00)? of this guarantee');
+    perform qa.exp('QTX-1', 600); perform qa.do('manager', qa.used_sql(600, 'QT-1/1', 'QTX-1'));
+    perform qa.refuse('manager', 'Give 60,000 back before the letter of the control authority', qa.rcv_sql('guarantee_move', jsonb_build_object('guarantee_id', qa.find('guarantee', 'guarantee_no', 'QTG-1'), 'kind', 'RELEASE', 'amount', 60000, 'component', 'DUTY', 'reference', 'C-1', 'declaration_id', qa.decl('QT-1'))), 'Only 0 can be released');
+    perform qa.letter();
     perform qa.do('manager', qa.rcv_sql('guarantee_move', jsonb_build_object('guarantee_id', qa.find('guarantee', 'guarantee_no', 'QTG-1'), 'kind', 'RELEASE', 'amount', 60000, 'component', 'DUTY', 'reference', 'C-1', 'declaration_id', qa.decl('QT-1'))));
     perform qa.see('Until a second person approves, everything stays in use', '{"used": 100000}', qa.do('manager', $s$select g from jsonb_array_elements(public.fn_rcv_home() -> 'guarantees') g where g ->> 'guarantee_no' = 'QTG-1'$s$)::jsonb);
     perform qa.call_as('second', 'fn_rcv_guarantee_step', jsonb_build_object('id', (select r.id from cst.guarantee_request r where r.guarantee_id = qa.find('guarantee', 'guarantee_no', 'QTG-1') and r.status = 'PROPOSED'), 'action', 'APPROVE'));
@@ -137,7 +148,7 @@ create function qa.m_fzn(p_id text) returns void language plpgsql as $$ declare 
 end $$;
 
 create function qa.m_tmp(p_id text) returns void language plpgsql as $$ declare v_day date := (current_date - interval '3 months')::date; v uuid; begin
-  perform qa.module_world(); perform qa.imp('QM-1', 'TEMP_ADMISSION', 1, 10000, jsonb_build_object('released_at', v_day), '{}', v_day - 5);
+  perform qa.module_world(); perform qa.imp('QM-1', 'TEMP_ADMISSION', 1, 10000, jsonb_build_object('released_at', v_day), '{}', v_day - 5, false);
   perform qa.see('The duty of a machine worth 10,000 at 10 %', '{"duty": 1000}', qa.taxes('QM-1'));
   v := qa.call_as('manager', 'fn_tad_machine_save', jsonb_build_object('line_id', qa.dl('QM-1'), 'name', 'Press', 'kind', 'GENERAL'))::uuid;
   perform qa.see('3 months and a day: 4 started months of 2 % on 1,000', '{"months": 4, "charge": 80}', qa.do('manager', $s$select x from jsonb_array_elements(public.fn_tad_machines() -> 'machines') x where x ->> 'name' = 'Press'$s$)::jsonb);
@@ -277,7 +288,7 @@ select qa.add('M-' || m || '-' || n, m, 'V72-09', '40A.5', title, purpose, input
   ('DRW', 1, 'Duty back for 600 of 1,000 kg', 'More than was paid for the exported part must never be asked for, nor twice.', 'QD-1: 1,000 kg, duty 100,000 paid; 600 kg in products of QDX-1'),
   ('DRW', 2, 'Home use material does not raise a drawback', 'Material of two regimes in one product must stay apart.', 'QD-1 and home use import QF-9; 200 kg of QF-9 in products of QDX-2'),
   ('DRW', 3, 'A claim that customs approves and pays in part', 'What customs decided and what the bank received are two amounts.', 'Claim QDC-4 of 60,000: 45,000 approved, 20,000 received'),
-  ('TAD', 1, 'Suspended duty less what was exported', 'Suspended duty is an obligation, not money. It ends with the export and is never paid out.', 'QT-1: 1,000 kg, duty 100,000 suspended; 600 kg in products of QTX-1'),
+  ('TAD', 1, 'Suspended duty less what was exported', 'Suspended duty is an obligation, not money. It ends with the export and is never paid out.', 'QT-1: 1,000 kg, duty 100,000 suspended; 600 kg in products of QTX-1; the letter ICA-L accepts them'),
   ('TAD', 2, 'Use and release of the guarantee', 'A guarantee must not be given back by one person alone, nor used above its amount.', 'Guarantee QTG-1 of 100,000 for QT-1'),
   ('FZN', 1, 'Stock under customs custody', 'What came in less what left with a declaration has to be there.', 'QZ-1 1,000 kg, QZ-2 500 kg, 800 kg in products of QZX-1'),
   ('TMP', 1, 'Charge for a machine, for each started month', 'A started month counts as a month, and a year has a limit.', 'QM-1: press with EGP 1,000 duty, released 3 months ago; 2 % a month, 20 % a year'),

@@ -21,7 +21,7 @@ import {
   type Payment,
 } from '../lib/claims'
 import { guaranteesFile } from '../lib/files'
-import { PAPER_KINDS } from '@/features/industrial/parts'
+import { LetterWaits, PAPER_KINDS } from '@/features/industrial/parts'
 import { PaperList } from '@/shared/ui/PaperList'
 import { Card, grid, Hint, nowrap, num, Table, Tick, Value, Word } from '@/shared/ui/register'
 import { FormWindow } from './parts'
@@ -382,6 +382,7 @@ const MoveWindow = ({ m }: { m: Claims }) => (m.move.row ? <MoveForm key={m.move
 /** The tab with its windows */
 export const GuaranteesTab = ({ m, list }: { m: Claims; list: Guarantee[] }) => (
   <>
+    <LetterWaits waits={m.home?.waits} />
     <Guarantees m={m} list={list} />
     <GuaranteeWindow m={m} />
     <MoveWindow m={m} />

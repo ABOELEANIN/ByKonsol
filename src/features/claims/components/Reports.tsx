@@ -55,7 +55,7 @@ function TadTables({ r }: { r: TadReport }) {
       <Table
         heads={[
           ...['DECLARATION', 'GOODS', 'LOT', 'UNIT', 'OPENING', 'RECEIVED', 'USED', 'RELEASED', 'DESTROYED', 'LEFT'],
-          ...['CUSTOMS VALUE', 'SUSPENDED DUTY AND TAXES', 'CURRENCY', 'LAST DAY'],
+          ...['WAITS FOR THE LETTER', 'CUSTOMS VALUE', 'SUSPENDED DUTY AND TAXES', 'CURRENCY', 'LAST DAY'],
         ]}
       >
         {r.lots.map(l => (
@@ -64,7 +64,7 @@ function TadTables({ r }: { r: TadReport }) {
             <Text>{l.item_code}</Text>
             <Text>{l.lot_no}</Text>
             <Text>{l.uom}</Text>
-            <Numbers of={[l.opening, l.received, l.used, l.released, l.destroyed, l.book].map(qty)} />
+            <Numbers of={[l.opening, l.received, l.used, l.released, l.destroyed, l.book, l.waits ?? 0].map(qty)} />
             <Numbers of={[amount(l.value), amount(l.suspended)]} />
             <Text>{l.currency}</Text>
             <Text>{l.deadline}</Text>
