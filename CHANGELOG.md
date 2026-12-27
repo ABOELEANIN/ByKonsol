@@ -30,6 +30,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
   shown to the Logistics Manager and the Logistics Director only.
 - Shared inbox: an e-mail that is moved, read or archived while the list still loads no longer comes back into the list.
 - Domestic Express (DEX) is a mode of transport of LIN and LOU shipments, in THE PLAN, the usual routes and on My MAP.
+- LIN and LOU have two modes of transport, DOM and DEX. The trucks TMN, DBB, JMB and T45 are no modes any more but the equipment of DOM: a shipment keeps its
+  truck, a DOM tender asks the freight for each of them, and new references say DOM.
 - The parts of THE PLAN, every mode of transport and every type of equipment have their own icon, and My MAP shows a Domestic Express (DEX)
   shipment as a courier van.
 - LANDED COST: the consignments show and are filtered by mode of transport (All, Sea, Air, Road, Rail, Express) and port of discharge.

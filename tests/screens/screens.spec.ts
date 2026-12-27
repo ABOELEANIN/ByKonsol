@@ -1466,7 +1466,7 @@ test.describe('the window of one external organization', () => {
     await expect(page.getByText(/There is already a usual route/)).toBeVisible()
     await field('KIND OF SHIPMENT').selectOption('LIN')
     await expect(drawer.getByText('PORT OF TRANSIT (POT)')).toHaveCount(0)
-    await field('MODE OF TRANSPORT').selectOption('JMB')
+    await field('MODE OF TRANSPORT').selectOption('DOM')
     await save()
     await expect(routes.getByRole('button', { name: /^delete$/i })).toHaveCount(3)
     for (let left = 2; left >= 0; left--) {

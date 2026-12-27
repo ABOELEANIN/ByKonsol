@@ -1,12 +1,24 @@
 'use client'
 import { createClient } from '@/infra/supabase/client'
-import { modesOf } from '@/shared/lib/loadTypes'
+import { modesOf, truckLabel } from '@/shared/lib/loadTypes'
 import { LoadSign } from '@/shared/ui/LoadSign'
 import { savePlan } from '../../data/shipments'
 import { planForm, planSaved, siteName, type PlanForm, type ShipmentPlan } from '../../lib/plan'
 import { EditCard } from './EditCard'
 import { Field, grid, Shown } from './fields'
 import { PlanBoxes } from './PlanBoxes'
+
+function TruckType({ truck }: { truck: string | null }) {
+  if (!truck) return null
+  return (
+    <Field shown label="TRUCK TYPE">
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+        <LoadSign load={truck} size={30} />
+        <Shown value={truckLabel(truck)} words />
+      </span>
+    </Field>
+  )
+}
 
 function PlanView({ plan }: { plan: ShipmentPlan }) {
   const mode = modesOf(plan.module).find(m => m.code === plan.mot)?.label ?? ''
@@ -18,6 +30,7 @@ function PlanView({ plan }: { plan: ShipmentPlan }) {
           <Shown value={mode} words />
         </span>
       </Field>
+      <TruckType truck={plan.truck} />
       <Field shown label="ORIGIN FACILITY (OFC)">
         <Shown value={siteName(plan.origins, plan.origin)} />
       </Field>

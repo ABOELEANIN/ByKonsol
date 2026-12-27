@@ -29,18 +29,18 @@ select t.ok('usual routes', 'the places of filing are offered', public.fn_party_
 -- ---------- what is refused ----------
 select t.refused('usual routes', 'without a kind of shipment', t.usual_route(null, 'FCL'), 'Choose the kind of shipment');
 select t.refused('usual routes', 'without a mode of transport', t.usual_route('FIN', ''), 'Choose the mode of transport');
-select t.refused('usual routes', 'a truck of the mainland abroad', t.usual_route('FIN', 'JMB'), 'does not fit');
+select t.refused('usual routes', 'a truck of the mainland abroad', t.usual_route('FIN', 'DOM'), 'does not fit');
 select t.refused('usual routes', 'a facility of the other side', t.usual_route('FIN', 'FCL', jsonb_build_object('origin', t.id('P-OWN'))), 'Choose a facility from the list');
 select t.refused('usual routes', 'one port twice', t.usual_route('FIN', 'FCL', '{"pol": "EGALY", "pod": "EGALY"}'), 'are the same');
 select t.refused('usual routes', 'a transit through the port of loading', t.usual_route('FIN', 'FCL', '{"pol": "EGALY", "pot": "EGALY"}'), 'The port of transit is another port');
 select t.refused('usual routes', 'a port that does not exist', t.usual_route('FIN', 'FCL', '{"pol": "XXXXX"}'), 'Choose a port from the list');
 select t.refused('usual routes', 'filed at a place without customs', t.usual_route('FIN', 'FCL', '{"pof": "XXXXX"}'), 'No declaration can be filed');
-select t.refused('usual routes', 'ports at home', t.usual_route('LIN', 'JMB', '{"pol": "EGALY"}'), 'have no ports');
+select t.refused('usual routes', 'ports at home', t.usual_route('LIN', 'DOM', '{"pol": "EGALY"}'), 'have no ports');
 
 -- ---------- added, used, changed, deleted ----------
 do $$ begin
   perform t.do(t.usual_route('FIN', 'FCL', (select p from way) || jsonb_build_object('origin', t.id('P-DELTA'), 'destination', t.id('P-OWN'))));
-  perform t.do(t.usual_route('LOU', 'JMB', jsonb_build_object('origin', t.id('P-OWN'))));
+  perform t.do(t.usual_route('LOU', 'DOM', jsonb_build_object('origin', t.id('P-OWN'))));
 end $$;
 select t.ok('usual routes', 'a route may be set with only a part of its boxes', jsonb_array_length(t.usual() -> 'routes') = 2 and t.usual() #>> '{routes,1,destination}' is null, (t.usual() -> 'routes')::text);
 select t.ok('usual routes', 'THE MOVEMENT of a shipment that is not planned yet starts from it', t.plan('P-FIN2') #> '{routes,0}' @> (select p || '{"mot": "FCL"}' from way) and t.plan('P-FIN2') #>> '{routes,0,origin}' = t.id('P-DELTA')::text, t.plan('P-FIN2')::text);

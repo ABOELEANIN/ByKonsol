@@ -18,7 +18,7 @@ const route = {
 }
 const PLAN: ShipmentPlan = {
   ...{ module: 'FIN', abroad: true, inbound: true, may: true, planned_at: null, planned_by: null },
-  ...{ mot: null, origin: null, pol: null, pot: null, pod: null, pof: null, destination: null },
+  ...{ mot: null, truck: null, origin: null, pol: null, pot: null, pod: null, pof: null, destination: null },
   ...{ from: 'Delta', to: 'Nile' },
   origins: [site('o1', 'Mill'), site('o2', 'Warehouse')],
   destinations: [site('d1', 'Factory')],
@@ -108,9 +108,18 @@ it('without a saved route: the only facility is chosen already, a mainland shipm
   await open({ module: 'LIN', abroad: false, routes: [], pol: 'EGALY' })
   await page.press('PLAN THE ROUTE')
   expect(boxes()).toEqual(['', '', 'd1'])
-  await page.type('JMB', 'select')
+  await page.type('DOM', 'select')
   await page.press('SAVE')
-  expect(sent()).toMatchObject({ mot: 'JMB', pol: '', destination: 'd1', keep: false })
+  expect(sent()).toMatchObject({ mot: 'DOM', pol: '', destination: 'd1', keep: false })
+})
+
+it('a shipment at home shows its truck beside the mode of transport, when it is known', async () => {
+  await open({ module: 'LOU', abroad: false, mot: 'DOM', truck: 'JMB' })
+  for (const text of ['Mainland truck (DOM)', 'TRUCK TYPE', 'Jumbo truck (JMB)'])
+    expect(page.at.textContent).toContain(text)
+  await page.leave()
+  await open({ module: 'LOU', abroad: false, mot: 'DOM' })
+  expect(page.at.textContent).not.toContain('TRUCK TYPE')
 })
 
 it('offers the places of filing, and says why a plan is refused', async () => {

@@ -6,7 +6,7 @@ insert into md.svc (tenant_id, row_key, svc_code, svc_name, svc_name_ar) values 
   (t.id('NILE'), 'T3', 'iPKG', 'Packing', null), (t.id('NILE'), 'T4', 'ILAC', 'Test in a laboratory', null), (t.id('NILE'), 'T5', 'iFUL', 'Fuel surcharge', null);
 insert into md.icr (tenant_id, row_key, icr_code, flw_code, svc_code, mot_code, node, fcs, fcc, rule_source) select t.id('NILE'), 'T-' || c || '-' || m, 'T-' || c || '-' || m, f, c, m, n, o, o, r from (values
   ('FIN', 'DTRK', 'LCL', 'PDL', true, 'Incoterms 2020'), ('FIN', 'iPKG', 'LCL', 'POR', false, 'Incoterms 2020'), ('FIN', 'ILAC', 'LCL', null, false, 'Agreed in the contract'),
-  ('FIN', 'iFUL', 'FEX', null, false, 'Agreed in the contract'), ('LIN', 'dTRK', 'JMB', 'MAIN', true, 'Incoterms 2020')) v (f, c, m, n, o, r);
+  ('FIN', 'iFUL', 'FEX', null, false, 'Agreed in the contract'), ('LIN', 'dTRK', 'DOM', 'MAIN', true, 'Incoterms 2020')) v (f, c, m, n, o, r);
 create function t.shipment_services(k text) returns jsonb language sql stable as $$ select public.fn_shipment_services(t.id(k)) $$;
 create function t.service_of(k text, service text) returns jsonb language sql stable as $$ select e from jsonb_array_elements(t.shipment_services(k) -> 'list') e where e ->> 'key' = service $$;
 create function t.choose_services(k text, variadic keys text[]) returns text language sql stable as $$ select format('select public.fn_shipment_services_save(%L, %L)', t.id(k), keys) $$;
@@ -27,7 +27,7 @@ select t.refused('services of a shipment', 'and chooses nothing', t.choose_servi
 
 -- ---------- what is offered ----------
 select t.as_person('manager');
-do $$ begin perform t.do(t.to_plan('P-HOME', 'JMB', 'P-DELTA', 'P-OWN')); end $$;
+do $$ begin perform t.do(t.to_plan('P-HOME', 'DOM', 'P-DELTA', 'P-OWN')); end $$;
 select t.ok('services of a shipment', 'the Incoterm stands here, with who arranges what', t.shipment_services('P-FIN') -> 'incoterm' @> '{"code": "FCC", "pre": "S", "main": "B"}', (t.shipment_services('P-FIN') -> 'incoterm')::text);
 select t.ok('services of a shipment', 'the Incoterm says that the organization arranges one', t.service_of('P-FIN', 'S:DTRK') @> '{"who": "OWN", "move": "PDL", "item": null}', t.shipment_services('P-FIN')::text);
 select t.ok('services of a shipment', 'and the vendor another one', t.service_of('P-FIN', 'S:iPKG') @> '{"who": "OTHER", "move": "POR"}');
