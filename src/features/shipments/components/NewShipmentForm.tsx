@@ -164,7 +164,7 @@ function Words({ form, set }: { form: typeof EMPTY; set: SetField }) {
         'DESCRIPTION',
         <input
           style={inputStyle}
-          placeholder="Brief shipment description"
+          placeholder="Brief description of the request"
           value={form.description}
           onChange={e => set('description', e.target.value)}
         />,
@@ -202,14 +202,14 @@ const firstFor = (kind: OrderKind | undefined, modules: string[]) =>
   modules.find(m => !kind || kindOf(m) === kind) ?? modules[0] ?? ''
 
 const partiesOf = (choices: StartChoices | null, kind: string) => choices?.[kindOf(kind)].parties ?? []
-/** What has to be chosen before the shipment is created */
+/** What has to be chosen before the shipping request is created */
 function missingOf(kind: OrderKind, party: string, goods: Picked[]) {
   if (!party) return kind === 'PO' ? 'Choose the vendor first' : 'Choose the customer first'
   return goods.length ? '' : 'Choose the goods of an approved order first'
 }
 
 type Props = { choices: StartChoices | null; start?: Start }
-/** THE TRIGGER, step 1 of every process: one vendor or customer, whole or part orders and goods, and the shipment starts */
+/** THE TRIGGER, step 1 of every process: one vendor or customer, whole or part orders and goods, and the shipping request is created */
 export default function NewShipmentForm({ choices, start }: Props) {
   const router = useRouter()
   const [saving, setSaving] = useState(false)
@@ -303,7 +303,7 @@ export default function NewShipmentForm({ choices, start }: Props) {
             transition: 'all 0.15s',
           }}
         >
-          {saving ? 'CREATING…' : 'CREATE SHIPMENT'}
+          {saving ? 'CREATING…' : 'CREATE SHIPPING REQUEST'}
         </button>
         <Link
           href="/shipments"

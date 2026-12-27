@@ -88,7 +88,10 @@ function ModuleBadge({ code }: { code: string | null }) {
 function ShipmentRow({ s }: { s: Shipment }) {
   return (
     <tr style={line}>
-      <td style={{ ...cell, color: 'var(--byk-text)' }}>{nameOf(s.reference, s.id)}</td>
+      <td style={{ ...cell, color: 'var(--byk-text)' }}>
+        {nameOf(s.reference, s.id)}
+        {s.is_request && <div style={{ fontSize: 11, color: 'var(--byk-dim)' }}>SHIPPING REQUEST</div>}
+      </td>
       <td style={{ padding: '12px 16px' }}>
         <ModuleBadge code={s.module_code} />
       </td>
@@ -128,7 +131,7 @@ export function ShipmentTable({ shipments }: { shipments: Shipment[] | null }) {
         <tr>
           <td colSpan={7} style={wide}>
             {shipments ? (
-              'NO SHIPMENTS FOUND — CREATE YOUR FIRST SHIPMENT'
+              'NO SHIPMENTS FOUND — CREATE YOUR FIRST SHIPPING REQUEST'
             ) : (
               <span role="alert">Something went wrong. Please try again.</span>
             )}

@@ -3,7 +3,7 @@ import { colorOf, font, titleOf } from './look'
 
 type Props = {
   id: string
-  shipment: { module_code: string | null; reference: string | null; status: string | null }
+  shipment: { module_code: string | null; reference: string | null; status: string | null; is_request?: boolean | null }
   description: string | null | undefined
 }
 
@@ -48,6 +48,8 @@ export function ShipmentHeader({ id, shipment, description }: Props) {
               letterSpacing: '0.03em',
             }}
           >
+            {shipment.is_request && <span>SHIPPING REQUEST</span>}
+            {shipment.is_request && <span aria-hidden> · </span>}
             {shipment.status}
           </div>
           {description && (

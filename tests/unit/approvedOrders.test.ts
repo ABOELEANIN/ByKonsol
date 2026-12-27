@@ -79,7 +79,7 @@ describe('APPROVED ORDERS', () => {
     const ticks = [...(page.at as HTMLElement).querySelectorAll<HTMLInputElement>('td input[type=checkbox]')]
     for (const t of ticks) await act(async () => t.click())
     expect(page.button('START A SHIPMENT')?.disabled).toBe(true)
-    expect(page.text()).toContain('A shipment has goods of one vendor only')
+    expect(page.text()).toContain('A shipping request has goods of one vendor only')
     await act(async () => ticks[1].click())
     expect(page.button('START A SHIPMENT')?.disabled).toBe(false)
   })

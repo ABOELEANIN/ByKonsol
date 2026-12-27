@@ -18,8 +18,8 @@ async function takenAlong(start: Start): Promise<Picked[]> {
 /** Said when goods of several vendors or customers were ticked on APPROVED ORDERS */
 const onlyOne = (kind: OrderKind, name: string | null) =>
   kind === 'PO'
-    ? `A shipment has one vendor only: the goods of ${name || '—'} were taken along.`
-    : `A shipment has one customer only: the goods of ${name || '—'} were taken along.`
+    ? `A shipping request has one vendor only: the goods of ${name || '—'} were taken along.`
+    : `A shipping request has one customer only: the goods of ${name || '—'} were taken along.`
 
 type Asked = {
   kind: OrderKind
@@ -29,7 +29,7 @@ type Asked = {
   termsOf: (line: QueueLine) => void
   withWhom: (party: string) => void
 }
-/** The goods of a new shipment, all of one vendor or customer: with another one they are chosen again */
+/** The goods of a new shipping request, all of one vendor or customer: with another one they are chosen again */
 export function useStartGoods({ kind, start, refused, termsOf, withWhom }: Asked) {
   const [goods, setGoods] = useState<Picked[]>([])
   const [notice, setNotice] = useState('')

@@ -118,7 +118,7 @@ it('says when there is no process, or when the shipment is refused: nothing of i
   await send()
   expect(page.text()).toContain('ERROR: Only 10 of this line are left to ship')
   expect(router.push).not.toHaveBeenCalled()
-  expect(page.button('CREATE SHIPMENT')?.disabled).toBe(false)
+  expect(page.button('CREATE SHIPPING REQUEST')?.disabled).toBe(false)
 })
 
 it('starts from no goods: nothing is created, and the page says what is missing', async () => {
@@ -234,7 +234,7 @@ it('forgets the goods with another vendor, and takes only one along', async () =
   }
   page = await partOf(NewShipmentForm, { choices, start: { kind: 'PO', lines: [L1, L2] } })
   await soon()
-  expect(page.text()).toContain('A shipment has one vendor only: the goods of Delta were taken along.')
+  expect(page.text()).toContain('A shipping request has one vendor only: the goods of Delta were taken along.')
   expect(page.at.querySelectorAll('input[aria-label=QUANTITY]')).toHaveLength(1)
 })
 

@@ -1771,6 +1771,7 @@ export type Database = {
           owning_unit_id: string | null
           connection_id: string | null
           mot_code: string | null
+          is_request: boolean
         }
         Insert: {
           id?: string
@@ -1813,6 +1814,7 @@ export type Database = {
           owning_unit_id?: string | null
           connection_id?: string | null
           mot_code?: string | null
+          is_request?: boolean
         }
         Update: {
           id?: string
@@ -1855,6 +1857,7 @@ export type Database = {
           owning_unit_id?: string | null
           connection_id?: string | null
           mot_code?: string | null
+          is_request?: boolean
         }
         Relationships: []
       }
@@ -3199,6 +3202,7 @@ export type Database = {
           due_at: string | null
           created_at: string | null
           updated_at: string | null
+          is_request: boolean | null
         }
         Relationships: []
       }

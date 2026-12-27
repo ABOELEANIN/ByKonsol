@@ -7,11 +7,11 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
-- THE TRIGGER, step 1 of every process: Purchasing creates the FIN and LIN shipments and Sales the FOU and LOU ones. The vendor or customer is chosen first,
-  then whole orders or single goods of one or more approved orders, each in full or in part. A shipment has one vendor or customer.
+- THE TRIGGER, step 1 of every process: Purchasing creates the FIN and LIN shipping requests and Sales the FOU and LOU ones, each with its own number. The vendor or customer is chosen first,
+  then whole orders or single goods of one or more approved orders, each in full or in part. A request has one vendor or customer.
 - THE PLAN, step 2 of every process: on the page of a shipment the Logistics team sees by the Incoterm who arranges what, and chooses the mode of transport,
   the origin and destination facility, and for FIN and FOU the ports of loading, transit, discharge and filing. The usual routes of a vendor or customer, one
-  for each Incoterm and mode of transport, are set in its own window (USUAL ROUTES) or while planning, and fill the next plan. NEW SHIPMENT no longer asks for the mode of transport and the ports.
+  for each Incoterm and mode of transport, are set in its own window (USUAL ROUTES) or while planning, and fill the next plan. THE TRIGGER no longer asks for the mode of transport and the ports.
 - THE SERVICE, the second part of THE PLAN: the Logistics team chooses the services of each move from Goods & Services. The Incoterm cost rules in Master Data
   now have one row for each mode of transport; what the organization arranges by the Incoterm is ticked at first.
 - THE TENDER, the third part of THE PLAN: for each service the Logistics team uses the contract or tariff that covers it, or asks for a spot quote, for this

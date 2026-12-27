@@ -29,7 +29,7 @@ export function ApprovedClient({ isManager }: { isManager: boolean }) {
       <PageHeader
         kicker="ORDERS"
         title="APPROVED ORDERS"
-        sub="Shipments start here: from lines of approved material purchase orders and of approved finished goods sales orders. Orders are made and approved in your ERP."
+        sub="Shipping requests start here: from lines of approved material purchase orders and of approved finished goods sales orders. Orders are made and approved in your ERP."
       />
       <Tabs tabs={isManager ? [...TABS, ...MANAGERS] : TABS} at={tab} go={setTab} />
       {(tab === 'PO' || tab === 'SO') && <Lines key={tab} kind={tab} />}
