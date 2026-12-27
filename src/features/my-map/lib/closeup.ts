@@ -25,8 +25,9 @@ const twinOf = ({ kind, type, sub }: W3CloseUp) =>
 
 type Yard = { x: number; z: number; cols: number; rows: number; dx: number; dz: number }
 const YARD: Yard = { x: -0.6, z: 0.95, cols: 6, rows: 3, dx: 0.3, dz: 0.34 }
-/** How far the camera stands when a scene opens, and from a piece of cargo that was clicked (owner, 27 December 2026) */
-const OPENS_AT = 7
+/** How far the camera stands when a scene opens, how far it can go, and how near it comes to cargo that was clicked (owner, 27 December 2026) */
+const CARRIER = { dist: 7, maxD: 12 }
+const PLACE = { dist: 12, maxD: 18 }
 const CARGO_AT = 3
 /** Where a place has its yard and its name board */
 const LOOKS: Record<string, { yard: Yard; board: [number, number]; x: number }> = {
@@ -258,9 +259,8 @@ export class CloseUpStage extends CloseUpReal {
       root,
       yaw: 2.35,
       pitch: 0.4,
-      dist: OPENS_AT,
+      ...(spec.type === 'place' ? PLACE : CARRIER),
       minD: 1.1,
-      maxD: 12,
       tgt: new T.Vector3(0, 0.4, 0),
       want: new T.Vector3(0, 0.4, 0),
       start: new T.Vector3(),
@@ -639,6 +639,13 @@ export class CloseUpStage extends CloseUpReal {
     if (ox || oy) cam.setViewOffset(w, h, ox, oy, w, h)
     else if (cam.view) cam.clearViewOffset()
   }
+  /** The haze stays behind the scene, however far the camera stands */
+  private haze(st: Stage, away: number) {
+    const fog = st.scene.fog
+    if (!(fog instanceof this.T.Fog)) return
+    fog.near = Math.max(12, away + 5)
+    fog.far = fog.near + 22
+  }
   private stageFrame(t: number, dt: number) {
     const st = this.stage!
     const T = this.T
@@ -653,6 +660,7 @@ export class CloseUpStage extends CloseUpReal {
       sp = Math.sin(st.pitch)
     // tall, narrow screens (phones): step back so the whole model fits across
     const dd = st.dist * Math.max(1, Math.min(2.6, (1.3 * h) / Math.max(1, w)))
+    this.haze(st, dd)
     cam.position.set(st.tgt.x + Math.sin(st.yaw) * cp * dd, st.tgt.y + sp * dd, st.tgt.z + Math.cos(st.yaw) * cp * dd)
     if (cam.position.y < 0.08) cam.position.y = 0.08
     cam.lookAt(st.tgt)

@@ -220,7 +220,7 @@ export abstract class CloseUpReal extends CloseUpScene {
     this.signs(st, model.slots)
     this.flags(inner, model.name, st.spec)
     const [yaw, pitch, up] = LOOK[model.name] || [0.5, 0.42, 0.25]
-    Object.assign(st, { yaw, pitch, maxD: 18 })
+    Object.assign(st, { yaw, pitch })
     st.want.set(0, up, 0)
     const sea20 = [BOX_20[2], BOX_20[1], BOX_20[0]]
     return model.slots.map(p => ({ p, type: 'REAL', box: [2.4, 1.9, 2.4], sea: sea20, room: 'YARD' }))
