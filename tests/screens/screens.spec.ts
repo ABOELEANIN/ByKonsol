@@ -1716,7 +1716,7 @@ test('the people of an organization: added, changed, switched off, removed and r
     ['PATCH', 'taken'],
     ['PATCH', 'Nora.Two'],
   ])
-  await expect(row('Nora Two').getByText('Foreign Inbound').first()).toBeVisible()
+  await expect(row('Nora TWO').getByText('Foreign Inbound').first()).toBeVisible()
   expect(
     screenSql(`select u.full_name || ' ' || u.phone || ' ' || m.username from public.users u join public.users m on m.id = u.manager_id
       where u.id = md5('Nora 2')::uuid`),
