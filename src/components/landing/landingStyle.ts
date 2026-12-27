@@ -161,7 +161,7 @@ export const CSS = `
 .byk-land .cta-sub {line-height:1.6;margin:0 auto 30px;max-width:55ch}
 .byk-land .footer {padding:32px 5cqw 90px;border-color:var(--line)}
 .byk-land :lang(ar),.byk-land :lang(hi) {letter-spacing:normal;line-height:1.5}
-@container land (max-width:1100px) {
+@container land (max-width:1240px) {
  .byk-land .menu-toggle {display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:9px;background:none;color:var(--a1);cursor:pointer}
  .byk-land .nav-links {display:none;position:absolute;inset-inline:0;top:100%;background:var(--bg);border-block-end:1px solid var(--line);padding:16px 5%;max-height:65dvh;overflow:auto;box-shadow:0 18px 32px #0006}
  .byk-land .menu-toggle[aria-expanded=true]+.nav-links {display:grid;justify-content:stretch}
@@ -422,7 +422,7 @@ export const CSS = `
 .byk-land .price-card .price-note{font-size:14px;margin:auto 0 0}
 @container land (max-width:800px){.byk-land .prices{grid-template-columns:minmax(0,1fr)}}
 .byk-land .pricing .section-title{margin-bottom:20px}
-@container land (min-width:1100.1px) and (max-width:1420px){.byk-land .nav-links{gap:10px;flex-wrap:nowrap}.byk-land .nav-links a.nav-link{font-size:13px}.byk-land .nav-links :is(.nav-cta,.nav-login){font-size:14px;white-space:nowrap}.byk-land .nav-links .nav-cta{padding-inline:14px}}
+@container land (min-width:1240.1px) and (max-width:1420px){.byk-land .nav-links{gap:10px;flex-wrap:nowrap}.byk-land .nav-links a.nav-link{font-size:13px;white-space:nowrap}.byk-land .nav-links :is(.nav-cta,.nav-login){font-size:14px;white-space:nowrap}.byk-land .nav-links .nav-cta{padding-inline:14px}}
 .byk-land .raas{display:inline-block;margin:0 0 12px;padding:9px 18px;border:1px solid var(--a1);border-radius:9px;background:color-mix(in srgb,var(--a1) 12%,transparent);font-weight:700;font-size:18px;line-height:1.4;color:#F2F6FC}
 .byk-land .raas-text{margin:0 0 30px;max-width:70ch;font-size:16px;line-height:1.65;color:var(--muted)}
 `
