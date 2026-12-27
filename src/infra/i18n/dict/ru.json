@@ -12024,5 +12024,11 @@
   "This organization has issued no orders to yours": "Эта организация не выдавала заказов вашей",
   "Choose goods of orders that were issued to your organization": "Выберите товары из заказов, выданных вашей организации",
   "A vendor created a shipping request": "Поставщик создал заявку на отправку",
-  "A customer created a shipping request": "Клиент создал заявку на отправку"
+  "A customer created a shipping request": "Клиент создал заявку на отправку",
+  "Free Carrier, shipper premises": "Франко-перевозчик, помещения грузоотправителя",
+  "Free Carrier, carrier premises": "Франко-перевозчик, помещения перевозчика",
+  "FCA (shipper premises)": "FCA (помещения грузоотправителя)",
+  "FCA (carrier premises)": "FCA (помещения перевозчика)",
+  "FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "Для FCA нужно указать место: выберите FCS (помещения грузоотправителя) или FCC (помещения перевозчика)",
+  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "Заказ {a}: Для FCA нужно указать место: выберите FCS (помещения грузоотправителя) или FCC (помещения перевозчика)"
 }

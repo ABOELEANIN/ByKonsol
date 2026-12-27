@@ -7,7 +7,7 @@ create function t.site(k text, org text) returns void language plpgsql security 
 create function t.ship_of(k text, module text, mot text default null) returns void language plpgsql security definer as $$ begin
   perform t.keep(k, gen_random_uuid());
   insert into public.shipments (id, tenant_id, module_id, template_id, reference, mot_code, incoterm, counterparty_id, status)
-    select t.id(k), t.id('NILE'), m.id, t.id('template'), '', mot, 'FCA', t.id('DELTA'), 'PENDING' from public.modules m where m.code::text = module; end $$;
+    select t.id(k), t.id('NILE'), m.id, t.id('template'), '', mot, 'FCC', t.id('DELTA'), 'PENDING' from public.modules m where m.code::text = module; end $$;
 create function t.ref_of(k text) returns text language sql stable security definer as $$ select reference from public.shipments where id = t.id(k) $$;
 create function t.plan(k text) returns jsonb language sql stable as $$ select public.fn_shipment_plan(t.id(k)) $$;
 create function t.to_plan(k text, mot text, origin text, destination text, more jsonb default '{}') returns text language sql stable as $$
@@ -17,7 +17,8 @@ create function t.routes() returns bigint language sql stable security definer a
 grant execute on all functions in schema t to public;
 select t.site('P-OWN', 'NILE'), t.site('P-DELTA', 'DELTA'), t.site('P-OTHER', 'vendor_m');
 do $$ declare m text; begin foreach m in array array['FIN', 'FOU', 'LIN', 'LOU'] loop perform t.ship_of('P-' || m, m); end loop; perform t.ship_of('P-FIN2', 'FIN'); end $$;
-update md.inc set pre_carriage = 'S', main_carriage = 'B' where inc_code = 'FCA';
+update md.inc set pre_carriage = 'S', main_carriage = 'B' where inc_code = 'FCC';
+update md.inc set pre_carriage = 'B', main_carriage = 'B' where inc_code = 'FCS';
 create temp table ports as select '{"pol": "EGSOK", "pod": "EGALY", "pof": "EGCAI"}'::jsonb as p;
 grant select on ports to public;
 

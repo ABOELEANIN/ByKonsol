@@ -9282,7 +9282,7 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   // THE SERVICE (docs/adr/0038): what the organization arranges by the Incoterm is ticked at first
   await main.getByText('THE SERVICE', { exact: true }).click()
   // FOB is made for loose cargo on a ship: the page names the rule for a container
-  await expect(main.getByText(/For containers, air and road use FCA/)).toBeVisible()
+  await expect(main.getByText(/For containers, air and road use FCC/)).toBeVisible()
   await main.getByRole('button', { name: 'CHOOSE THE SERVICES' }).click()
   await expect(main.getByRole('checkbox', { name: /Tea truck/ })).toBeChecked()
   await expect(main.getByRole('checkbox', { name: /Tea packing.*The vendor arranges this/ })).not.toBeChecked()

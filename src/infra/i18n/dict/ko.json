@@ -12024,5 +12024,11 @@
   "This organization has issued no orders to yours": "이 조직은 귀하의 조직에 주문을 발행하지 않았습니다",
   "Choose goods of orders that were issued to your organization": "귀하의 조직에 발행된 주문의 물품을 선택하세요",
   "A vendor created a shipping request": "공급업체가 선적 요청을 생성했습니다",
-  "A customer created a shipping request": "고객이 선적 요청을 생성했습니다"
+  "A customer created a shipping request": "고객이 선적 요청을 생성했습니다",
+  "Free Carrier, shipper premises": "운송인 인도, 송하인 구내",
+  "Free Carrier, carrier premises": "운송인 인도, 운송인 구내",
+  "FCA (shipper premises)": "FCA(송하인 구내)",
+  "FCA (carrier premises)": "FCA(운송인 구내)",
+  "FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "FCA는 장소가 필요합니다. FCS(송하인 구내) 또는 FCC(운송인 구내)를 선택하세요",
+  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "주문 {a}: FCA는 장소가 필요합니다. FCS(송하인 구내) 또는 FCC(운송인 구내)를 선택하세요"
 }

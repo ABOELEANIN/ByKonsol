@@ -2,6 +2,7 @@
 import type { OrderKind, OrderLineIn, ParsedOrder } from './ordersExcel'
 import type { ApplyResult } from './ordersMapping'
 import type { Chunk } from './ordersBulk'
+import { FCA_WHERE } from '@/shared/lib/incoterms'
 import { approvalOf } from './orderRules'
 import type { Opt, Order, Party } from './ordersShared'
 
@@ -81,7 +82,10 @@ function headProblems(o: ParsedOrder, party: Party | undefined, incoterms: Opt[]
       !!o.approved_on && !o.approved_by && !o.approval_ref,
       'Who approved the order, or the approval number, is missing',
     ),
-    ...when(!!o.incoterm && !incoterms.some(i => i.code === o.incoterm), `Unknown Incoterm "${o.incoterm}"`),
+    ...when(
+      !!o.incoterm && !incoterms.some(i => i.code === o.incoterm),
+      o.incoterm === 'FCA' ? FCA_WHERE : `Unknown Incoterm "${o.incoterm}"`,
+    ),
     ...when(!o.lines.length, 'No goods & services'),
   ]
 }

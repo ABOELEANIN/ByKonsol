@@ -12024,5 +12024,11 @@
   "This organization has issued no orders to yours": "Bu kuruluş sizinkine sipariş vermedi",
   "Choose goods of orders that were issued to your organization": "Kuruluşunuza verilen siparişlerden mal seçin",
   "A vendor created a shipping request": "Bir tedarikçi sevkiyat talebi oluşturdu",
-  "A customer created a shipping request": "Bir müşteri sevkiyat talebi oluşturdu"
+  "A customer created a shipping request": "Bir müşteri sevkiyat talebi oluşturdu",
+  "Free Carrier, shipper premises": "Taşıyıcıya Teslim, gönderenin tesisi",
+  "Free Carrier, carrier premises": "Taşıyıcıya Teslim, taşıyıcının tesisi",
+  "FCA (shipper premises)": "FCA (gönderenin tesisi)",
+  "FCA (carrier premises)": "FCA (taşıyıcının tesisi)",
+  "FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "FCA için yer belirtilmelidir: FCS (gönderenin tesisi) veya FCC (taşıyıcının tesisi) seçin",
+  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "Sipariş {a}: FCA için yer belirtilmelidir: FCS (gönderenin tesisi) veya FCC (taşıyıcının tesisi) seçin"
 }

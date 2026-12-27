@@ -12024,5 +12024,11 @@
   "This organization has issued no orders to yours": "该组织未向贵组织签发订单",
   "Choose goods of orders that were issued to your organization": "请选择签发给贵组织的订单中的货物",
   "A vendor created a shipping request": "一家供应商创建了发货申请",
-  "A customer created a shipping request": "一位客户创建了发货申请"
+  "A customer created a shipping request": "一位客户创建了发货申请",
+  "Free Carrier, shipper premises": "货交承运人（发货人场所）",
+  "Free Carrier, carrier premises": "货交承运人（承运人场所）",
+  "FCA (shipper premises)": "FCA（发货人场所）",
+  "FCA (carrier premises)": "FCA（承运人场所）",
+  "FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "FCA 需要指明地点：请选择 FCS（发货人场所）或 FCC（承运人场所）",
+  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "订单 {a}：FCA 需要指明地点：请选择 FCS（发货人场所）或 FCC（承运人场所）"
 }

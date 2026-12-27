@@ -12024,5 +12024,11 @@
   "This organization has issued no orders to yours": "لم تصدر هذه المؤسسة أي أوامر إلى مؤسستك",
   "Choose goods of orders that were issued to your organization": "اختر بضائع من أوامر صادرة إلى مؤسستك",
   "A vendor created a shipping request": "أنشأ مورد طلب شحن",
-  "A customer created a shipping request": "أنشأ عميل طلب شحن"
+  "A customer created a shipping request": "أنشأ عميل طلب شحن",
+  "Free Carrier, shipper premises": "تسليم للناقل، منشأة الشاحن",
+  "Free Carrier, carrier premises": "تسليم للناقل، منشأة الناقل",
+  "FCA (shipper premises)": "FCA (منشأة الشاحن)",
+  "FCA (carrier premises)": "FCA (منشأة الناقل)",
+  "FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "يحتاج FCA إلى تحديد المكان: اختر FCS (منشأة الشاحن) أو FCC (منشأة الناقل)",
+  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "الطلب {a}: يحتاج FCA إلى تحديد المكان: اختر FCS (منشأة الشاحن) أو FCC (منشأة الناقل)"
 }

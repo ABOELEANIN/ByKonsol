@@ -12024,5 +12024,11 @@
   "This organization has issued no orders to yours": "この組織は貴組織に注文を発行していません",
   "Choose goods of orders that were issued to your organization": "貴組織宛てに発行された注文の品目を選んでください",
   "A vendor created a shipping request": "ベンダーが出荷依頼を作成しました",
-  "A customer created a shipping request": "顧客が出荷依頼を作成しました"
+  "A customer created a shipping request": "顧客が出荷依頼を作成しました",
+  "Free Carrier, shipper premises": "運送人渡し（荷送人の施設）",
+  "Free Carrier, carrier premises": "運送人渡し（運送人の施設）",
+  "FCA (shipper premises)": "FCA（荷送人の施設）",
+  "FCA (carrier premises)": "FCA（運送人の施設）",
+  "FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "FCA には場所の指定が必要です。FCS（荷送人の施設）または FCC（運送人の施設）を選んでください",
+  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "注文 {a}：FCA には場所の指定が必要です。FCS（荷送人の施設）または FCC（運送人の施設）を選んでください"
 }

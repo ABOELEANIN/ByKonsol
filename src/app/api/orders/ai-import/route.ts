@@ -107,7 +107,7 @@ Rules:
 - Copy values exactly; do not invent order numbers, tax IDs, prices or quantities. Leave a field empty when it is not in the data.
 - Header values (order number, date, external organization, Incoterm, currency) usually appear once per order; repeat them on every line of that order.
 - If a known external organization below matches by name (spelling may differ a little), use its exact name and tax ID. Never take a tax ID from the list for a different organization.
-- Incoterm must be one of: ${incoterms.join(', ')}. UOM must be one of: ${uoms.join(', ')}.
+- Incoterm must be one of: ${incoterms.join(', ')}. UOM must be one of: ${uoms.join(', ')}. FCA is written as FCS when the goods are handed over at the premises of the seller or shipper, as FCC when at the premises or terminal of the carrier, and as FCA when the document does not say where.
 - Dates: write YYYY-MM-DD. Read day/month order from the data's context (Egypt and Europe write day first).
 - Ignore totals, subtotals, VAT summary lines, signatures and page headers; they are not items.
 - Put anything you assumed or could not read in "notes", in short plain sentences.

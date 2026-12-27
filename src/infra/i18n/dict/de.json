@@ -12024,5 +12024,11 @@
   "This organization has issued no orders to yours": "Diese Organisation hat Ihrer keine Aufträge erteilt",
   "Choose goods of orders that were issued to your organization": "Wählen Sie Waren aus Aufträgen, die an Ihre Organisation erteilt wurden",
   "A vendor created a shipping request": "Ein Lieferant hat eine Versandanfrage angelegt",
-  "A customer created a shipping request": "Ein Kunde hat eine Versandanfrage angelegt"
+  "A customer created a shipping request": "Ein Kunde hat eine Versandanfrage angelegt",
+  "Free Carrier, shipper premises": "Frei Frachtführer, Gelände des Versenders",
+  "Free Carrier, carrier premises": "Frei Frachtführer, Gelände des Frachtführers",
+  "FCA (shipper premises)": "FCA (Gelände des Versenders)",
+  "FCA (carrier premises)": "FCA (Gelände des Frachtführers)",
+  "FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "FCA braucht einen Ort: Wählen Sie FCS (Gelände des Versenders) oder FCC (Gelände des Frachtführers)",
+  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "Bestellung {a}: FCA braucht einen Ort: Wählen Sie FCS (Gelände des Versenders) oder FCC (Gelände des Frachtführers)"
 }

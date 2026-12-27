@@ -12024,5 +12024,11 @@
   "This organization has issued no orders to yours": "Esta organização não emitiu pedidos para a sua",
   "Choose goods of orders that were issued to your organization": "Escolha mercadorias de pedidos emitidos para a sua organização",
   "A vendor created a shipping request": "Um fornecedor criou um pedido de embarque",
-  "A customer created a shipping request": "Um cliente criou um pedido de embarque"
+  "A customer created a shipping request": "Um cliente criou um pedido de embarque",
+  "Free Carrier, shipper premises": "Livre Transportador, instalações do expedidor",
+  "Free Carrier, carrier premises": "Livre Transportador, instalações do transportador",
+  "FCA (shipper premises)": "FCA (instalações do expedidor)",
+  "FCA (carrier premises)": "FCA (instalações do transportador)",
+  "FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "FCA precisa do local: escolha FCS (instalações do expedidor) ou FCC (instalações do transportador)",
+  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "Pedido {a}: FCA precisa do local: escolha FCS (instalações do expedidor) ou FCC (instalações do transportador)"
 }

@@ -12024,5 +12024,11 @@
   "This organization has issued no orders to yours": "इस संगठन ने आपके संगठन को कोई आदेश जारी नहीं किया है",
   "Choose goods of orders that were issued to your organization": "आपके संगठन को जारी आदेशों का माल चुनें",
   "A vendor created a shipping request": "एक विक्रेता ने शिपिंग अनुरोध बनाया",
-  "A customer created a shipping request": "एक ग्राहक ने शिपिंग अनुरोध बनाया"
+  "A customer created a shipping request": "एक ग्राहक ने शिपिंग अनुरोध बनाया",
+  "Free Carrier, shipper premises": "वाहक को निःशुल्क, प्रेषक का परिसर",
+  "Free Carrier, carrier premises": "वाहक को निःशुल्क, वाहक का परिसर",
+  "FCA (shipper premises)": "FCA (प्रेषक का परिसर)",
+  "FCA (carrier premises)": "FCA (वाहक का परिसर)",
+  "FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "FCA के लिए स्थान बताना ज़रूरी है: FCS (प्रेषक का परिसर) या FCC (वाहक का परिसर) चुनें",
+  "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "ऑर्डर {a}: FCA के लिए स्थान बताना ज़रूरी है: FCS (प्रेषक का परिसर) या FCC (वाहक का परिसर) चुनें"
 }
