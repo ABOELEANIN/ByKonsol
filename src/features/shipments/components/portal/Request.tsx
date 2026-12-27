@@ -74,6 +74,17 @@ function Sent({ request: r }: { request: MyTender }) {
         <Moment at={r.answered} />
         {r.late && <span style={{ color: '#F97316' }}>After the time to respond</span>}
       </div>
+      {r.result && (
+        <div role="status" style={{ fontFamily: font, fontSize: 14, fontWeight: 700, marginTop: 10 }}>
+          {r.result.approved ? (
+            <span style={{ color: '#22C55E' }}>
+              <span>Your quote was approved</span> <span translate="no">{r.result.carrier}</span>
+            </span>
+          ) : (
+            <span style={{ color: 'var(--byk-dim)' }}>Your quote was not selected</span>
+          )}
+        </div>
+      )}
       <Offers offers={r.offers} />
     </div>
   )

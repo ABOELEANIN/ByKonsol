@@ -10,6 +10,11 @@ import { Offers } from './Offers'
 import { dim } from './TenderRates'
 
 type Asked = Tender['asked'][number]
+const COMPARED = {
+  SENT: ['Waits for approval', '#F97316'],
+  APPROVED: ['Approved', '#22C55E'],
+  REFUSED: ['Refused', '#EF4444'],
+} as const
 
 /** How a tender was sent: until when, for what equipment, and who selects the carriers */
 export function SentAs({ tender: x }: { tender: Tender }) {
@@ -77,15 +82,21 @@ export function Answers({ shipmentId, tender: x, may, onMailed }: Props) {
         <Answer key={a.id} asked={a} open={x.open} />
       ))}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', marginTop: 8 }}>
-        {may && x.asked.some(a => !a.ref) && (
+        {may && x.compared !== 'APPROVED' && x.asked.some(a => !a.ref) && (
           <Btn small variant="ghost" disabled={mail === 'busy'} onClick={again}>
             SEND THE E-MAIL AGAIN
           </Btn>
         )}
         {x.asked.some(a => a.ref) && (
-          <Link href={`/shipments/${shipmentId}/rate-comparison`} style={{ ...dim, color: '#129AF1' }}>
-            RATE COMPARISON
+          <Link
+            href={`/shipments/${shipmentId}/comparison/${x.id}`}
+            style={{ fontFamily: font, fontSize: 13, fontWeight: 700, color: '#129AF1' }}
+          >
+            COMPARE THE QUOTES
           </Link>
+        )}
+        {x.open && x.compared && x.compared !== 'CANCELLED' && (
+          <span style={{ ...dim, fontWeight: 700, color: COMPARED[x.compared][1] }}>{COMPARED[x.compared][0]}</span>
         )}
         <span role="status" style={dim}>
           {mail === 'sent' && 'E-mail sent'}

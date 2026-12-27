@@ -7489,11 +7489,34 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_tender_compare_send: {
+        Args: {
+          p_tender: string | null
+          p_provider: string | null
+          p_carrier: string | null
+          p_note: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_tender_comparison: {
+        Args: {
+          p_tender: string | null
+        }
+        Returns: JsonResult
+      }
       fn_tender_create: {
         Args: {
           p_shipment: string | null
           p_items: string[] | null
           p_providers: string[] | null
+        }
+        Returns: JsonResult
+      }
+      fn_tender_decide: {
+        Args: {
+          p_comparison: string | null
+          p_ok: boolean | null
+          p_note: string | null
         }
         Returns: JsonResult
       }

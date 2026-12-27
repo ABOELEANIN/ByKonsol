@@ -26,7 +26,17 @@ const rate = (contract: string, own = true): RatedService['rates'][number] => ({
   prices: own ? [{ price: 1500, currency: 'EGP', basis: 'CONTAINER', feet: 40 }] : null,
 })
 const service = (item: string, more: Partial<RatedService> = {}): RatedService => ({
-  ...{ item, name: 'Name ' + item, names: null, way: null, contract: null, used: null, tender: null, rates: [] },
+  ...{
+    item,
+    name: 'Name ' + item,
+    names: null,
+    way: null,
+    contract: null,
+    used: null,
+    tender: null,
+    assigned: null,
+    rates: [],
+  },
   ...more,
 })
 const used = (contract: string) => ({
@@ -40,7 +50,17 @@ const record = (more: Partial<ShipmentTender> = {}): ShipmentTender => ({
 const tender = (no: string, open: boolean, more: Partial<Tender> = {}): Tender => ({
   ...{ id: 'id ' + no, no, open, at: '2026-12-27T10:00:00Z', by: 'Mona' },
   ...{ services: [{ item: 'A', name: 'Name A', names: null }], providers: ['Sea One', 'Sea Two'] },
-  ...{ sent: null, due: null, hours: null, choice: null, freight: true, types: [], preferred: [], asked: [] },
+  ...{
+    sent: null,
+    due: null,
+    hours: null,
+    choice: null,
+    compared: null,
+    freight: true,
+    types: [],
+    preferred: [],
+    asked: [],
+  },
   ...more,
 })
 let server: ReturnType<typeof fakeDb>
@@ -208,7 +228,7 @@ it('leaves the carriers to the service provider, and shows the quote that came',
       ],
     }),
   )
-  for (const words of ['The service provider selects up to 3', 'Q-7', 'LATE', '900 USD', 'RATE COMPARISON'])
+  for (const words of ['The service provider selects up to 3', 'Q-7', 'LATE', '900 USD', 'COMPARE THE QUOTES'])
     expect(page.at.textContent).toContain(words)
   expect(page.at.textContent).not.toContain('SEND THE E-MAIL AGAIN')
 })

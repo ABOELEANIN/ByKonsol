@@ -64,6 +64,9 @@ fn_tender_send(p_shipment uuid, p_tender uuid, p_choice text, p_carriers uuid[],
 fn_my_tenders()>TABLE(id uuid, tender_no text, from_name text, module text, mot text, sent_at timestamp with time zone, due_at timestamp with time zone, is_open boolean, quote_ref text, answered_at timestamp with time zone)
 fn_my_tender(p_tender uuid)>jsonb
 fn_tender_quote_submit(p_tender uuid, p jsonb)>jsonb
+fn_tender_comparison(p_tender uuid)>jsonb
+fn_tender_compare_send(p_tender uuid, p_provider uuid, p_carrier uuid, p_note text)>jsonb
+fn_tender_decide(p_comparison uuid, p_ok boolean, p_note text)>jsonb
 fn_tender_mailed(p_tender uuid, p_providers uuid[])>void
 fn_tender_mails(p_tender uuid)>TABLE(provider uuid, mail_to text, name text, language text, tender_no text, from_name text, due_at timestamp with time zone)
 fn_shipment_filing_places(p_shipment uuid, p_q text DEFAULT ''::text, p_limit integer DEFAULT 20)>jsonb

@@ -49,6 +49,13 @@ export const cancelTender = (db: Db, args: RpcArgs<'fn_tender_cancel'>) => db.rp
 /** public.fn_tender_send: the request goes to the service providers of the tender. */
 export const sendTender = (db: Db, args: RpcArgs<'fn_tender_send'>) => db.rpc('fn_tender_send', args)
 
+/** public.fn_tender_compare_send: one offer of a tender goes to the Logistics Manager or Director for approval. */
+export const sendComparison = (db: Db, args: RpcArgs<'fn_tender_compare_send'>) =>
+  db.rpc('fn_tender_compare_send', args)
+
+/** public.fn_tender_decide: approves or refuses it. */
+export const decideComparison = (db: Db, args: RpcArgs<'fn_tender_decide'>) => db.rpc('fn_tender_decide', args)
+
 /** /api/shipments/tender: the e-mail of a request. Gives the service providers it went to; the request stands in the portal anyway. */
 export async function mailTender(shipment: string, tender: string): Promise<string[]> {
   try {

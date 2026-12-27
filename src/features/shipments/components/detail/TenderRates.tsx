@@ -47,6 +47,7 @@ function Decision({ service: s }: { service: RatedService }) {
       <span style={{ fontWeight: 700, color: s.way === 'SPOT' ? '#F97316' : '#22C55E' }}>{WAY[s.way]}</span>
       {s.used && <span translate="no">{['', s.used.party, s.used.no].filter(x => x !== null).join(' · ')}</span>}
       {s.tender && <span translate="no">{` · ${s.tender}`}</span>}
+      {s.assigned && <span translate="no">{` · ${s.assigned.provider} · ${s.assigned.carrier}`}</span>}
       <Prices service={s} />
     </span>
   )

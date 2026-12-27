@@ -89,6 +89,7 @@ describe('the choice of a quotation', () => {
         { status: 'NOT_SELECTED' },
         [
           ['eq', 'shipment_id', 'ship'],
+          ['is', 'tender_id', null],
           ['neq', 'id', 'q2'],
         ],
       ],

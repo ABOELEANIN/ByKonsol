@@ -410,6 +410,7 @@ Empty: nobody.
 | ops.tariff_step                              | SLDI    | SL   | SL     | SL     |
 | ops.tender                                   | SLDI    |      |        |        |
 | ops.tender_carrier                           | SLDI    |      |        |        |
+| ops.tender_comparison                        | SLDI    |      |        |        |
 | ops.tender_provider                          | SLDI    |      |        |        |
 | ops.tender_service                           | SLDI    |      |        |        |
 | ops.tender_type                              | SLDI    |      |        |        |

@@ -33,6 +33,8 @@ export type MyTender = {
   ref: string | null
   answered: string | null
   late: boolean
+  /** After the approval: whether it was this quote, and with which carrier */
+  result: { approved: boolean; carrier: string | null } | null
   route: { point: string; place: string }[]
   goods: { name: string; qty: number; uom: string | null }[]
   cargo: Record<'kg' | 'm3' | 'packages' | 'containers' | 'size', string | number | null> | null

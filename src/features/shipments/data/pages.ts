@@ -54,6 +54,9 @@ export const shipmentServices = (db: Db, id: string) => db.rpc('fn_shipment_serv
 /** public.fn_shipment_tender: contract, tariff or spot quote for each service, the tenders, and who can be asked. */
 export const shipmentTender = (db: Db, id: string) => db.rpc('fn_shipment_tender', { p_shipment: id })
 
+/** public.fn_tender_comparison: the offers of a tender side by side, and what was decided. */
+export const tenderComparison = (db: Db, id: string) => db.rpc('fn_tender_comparison', { p_tender: id })
+
 /** public.fn_my_tenders: the spot quote requests sent to my organization. */
 export const myTenders = (db: Db) => db.rpc('fn_my_tenders')
 

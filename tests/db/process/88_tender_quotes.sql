@@ -96,7 +96,7 @@ select t.ok('quotes of a tender', 'the Logistics team sees both quotes', t.sent_
 select t.refused('quotes of a tender', 'nobody changes a quote', 'update public.quotations set total_rate = 1 where tender_id is not null', 'stays as the service provider sent it');
 select t.refused('quotes of a tender', 'or deletes one', 'delete from public.quotations where tender_id is not null', 'stays as the service provider sent it');
 select t.refused('quotes of a tender', 'or writes one for a provider', format('insert into public.quotations (shipment_id, tenant_id, tender_id) values (%L, %L, %L)', t.id('P-FIN'), t.id('NILE'), t.tender_of('P-FIN', 'SRV-DTRK')), 'stays as the service provider sent it');
-select t.changes('quotes of a tender', 'one is selected in the rate comparison', 'update public.quotations set status = ''SELECTED'' where tender_id is not null and carrier = ''T-6''', 2);
+select t.refused('quotes of a tender', 'nobody selects one without the approval', 'update public.quotations set status = ''SELECTED'' where tender_id is not null and carrier = ''T-6''', 'approved by the Logistics Manager');
 select t.refused('quotes of a tender', 'the addresses are for the server only', format('select * from public.fn_tender_mails(%L)', t.tender_of('P-FIN', 'SRV-IPKG')), 'permission denied');
 reset role;
 select t.ok('quotes of a tender', 'the e-mail goes to the users of a provider that has not answered', (select string_agg(mail_to, ' ') from public.fn_tender_mails(t.tender_of('P-FIN', 'SRV-IPKG'))) = 'sea_person@example.com' and (select count(*) from public.fn_tender_mails(t.tender_of('P-FIN', 'SRV-DTRK'))) = 0);

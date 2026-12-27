@@ -9301,6 +9301,35 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   await expect(asked).toContainText('TL-77')
   await expect(asked).toContainText('1500.5 USD')
 
+  // THE COMPARISON (docs/adr/0042): the Logistics team sends an offer, another manager approves it, and the services have their provider
+  screenSql(`update cst.compliance_setting set two_people = true where tenant_id = t.id('NILE')`)
+  await asked.getByRole('link', { name: 'COMPARE THE QUOTES' }).click()
+  await page.waitForURL(/\/comparison\//)
+  const compared = main.getByRole('row').filter({ hasText: 'TL-77' })
+  await expect(compared).toContainText('2,400.50 USD')
+  await expect(compared).toContainText('BETTER RATE')
+  await expect(compared).toContainText('BETTER TRANSIT TIME')
+  await expect(compared.getByRole('radio')).toBeChecked()
+  await main.getByRole('button', { name: 'SEND FOR APPROVAL' }).click()
+  await expect(main.getByText('Waits for approval')).toBeVisible()
+  await expect(main.getByText('You prepared this: another person has to approve it')).toBeVisible()
+  await expect(main.getByRole('button', { name: 'APPROVE' })).toHaveCount(0)
+  addPerson('tea_director', 'logistics_director', 'manager')
+  const director = await (await browser.newContext()).newPage()
+  await signIn(director, 'tea_director')
+  await director.goto('/approvals')
+  await expect(director.getByRole('main').getByRole('row').filter({ hasText: '-TND-0002' })).toContainText(
+    'Comparison of quotes',
+  )
+  await director.goto(page.url())
+  await director.getByRole('button', { name: 'APPROVE' }).click()
+  await expect(director.getByText('Approved', { exact: true })).toBeVisible()
+  await director.context().close()
+  await page.goBack()
+  await page.reload()
+  await main.getByText('THE TENDER', { exact: true }).click()
+  await expect(main.getByText(/this shipment is ready for STEP 3/)).toBeVisible()
+
   await main.getByText('ORDERS OF THE SHIPMENT').click()
   await expect(main.getByText('Approved in the ERP: 2026-12-11 · ERP-9')).toBeVisible()
 
