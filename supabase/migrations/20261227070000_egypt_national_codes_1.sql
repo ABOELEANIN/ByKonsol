@@ -2,6 +2,10 @@
 -- Source: Egyptian Customs, https://customs.gov.eg (Services / Tarif), read on 27 Dec 2026: code, Arabic text and general import duty.
 -- The English text is the text of the HS 2022 subheading plus the national detail; the other languages keep the text of the subheading.
 -- Unit, section, chapter and heading come from the subheading. extra.NATIONAL_OF says whose code it is. The general lines (0000) stay.
+-- A rebuilt database has no Master Data register yet, so 20261226160000 did not add these there
+alter table md.hsc add column if not exists active boolean default true, add column if not exists valid_from date,
+  add column if not exists valid_to date;
+
 with n(code, ar, detail, duty) as (values
 ('0104100010','حيوانات حية من فصيلة الضأن للإنسال','for breeding',0),
 ('0104100090','حيوانات حية من فصيلة الضأن لغير الإنسال','not for breeding',0),
