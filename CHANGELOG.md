@@ -11,6 +11,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
   way to the carrier, under FCC the seller. An order that says only FCA is answered with the question which one is meant; printed papers show FCA with its place.
 - THE TRIGGER, step 1 of every process: Purchasing creates the FIN and LIN shipping requests and Sales the FOU and LOU ones, each with its own number. The vendor or customer is chosen first,
   then whole orders or single goods of one or more approved orders, each in full or in part. A request has one vendor or customer.
+  It does not ask for the B/L type and the number of originals: they are not the work of Purchasing or Sales.
 - A vendor or customer creates a shipping request itself in MY PORTAL. It sees only the approved orders issued to it, without prices; the team of the
   organization and its managers are told.
 - THE PLAN, step 2 of every process: on the page of a shipment the Logistics team chooses the mode of transport,

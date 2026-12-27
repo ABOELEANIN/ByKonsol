@@ -99,11 +99,10 @@ it("takes the organization's own process, and opens the shipment", async () => {
   await page.press('ADD')
   await page.type('25', 'input[aria-label=QUANTITY]')
   await page.type('Two pallets', 'input[placeholder^="Brief"]')
-  await page.type('2', 'input[type=number][max="9"]')
   await send()
   expect(sent()).toEqual({
     ...{ template_id: 'own', reference: '', description: 'Two pallets', counterparty_id: 'v1' },
-    ...{ incoterm: 'CIF', bl_type: null, bl_originals: 2 },
+    ...{ incoterm: 'CIF' },
     lines: [{ line_id: L1, qty: 25 }],
   })
   expect(router.push).toHaveBeenCalledWith('/shipments/new')
@@ -279,7 +278,7 @@ describe('a vendor or customer asks for goods of orders issued to it', () => {
     await vi.waitFor(() => expect(page.at.querySelector<HTMLSelectElement>('select[disabled]')?.value).toBe('CIF'))
     await send()
     expect(asked()).toEqual({
-      ...{ issuer: 'n1', module: 'FIN', description: null, bl_type: null, bl_originals: null },
+      ...{ issuer: 'n1', module: 'FIN', description: null },
       lines: [{ line_id: L1, qty: 40 }],
     })
     expect(server.calls.filter(c => c.on === 'rpc.fn_shipment_from_orders')).toHaveLength(0)

@@ -85,7 +85,7 @@ function ModuleChoice({ modules, chosen, set }: { modules: string[]; chosen: str
 /** The Incoterm of orders that were issued to my organization stays as it was agreed */
 function Terms({ form, set, issued }: { form: typeof EMPTY; set: SetField; issued: boolean }) {
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16 }}>
+    <div>
       {field(
         'INCOTERM',
         <select
@@ -100,28 +100,6 @@ function Terms({ form, set, issued }: { form: typeof EMPTY; set: SetField; issue
             </option>
           ))}
         </select>,
-      )}
-      {field(
-        'B/L TYPE',
-        <select style={selectStyle} value={form.bl_type} onChange={e => set('bl_type', e.target.value)}>
-          <option value="">—</option>
-          <option value="ORIGINAL">ORIGINAL</option>
-          <option value="SEAWAY">SEAWAY</option>
-          <option value="EXPRESS">EXPRESS</option>
-          <option value="TELEX">TELEX</option>
-        </select>,
-      )}
-      {field(
-        'B/L ORIGINALS',
-        <input
-          type="number"
-          style={inputStyle}
-          placeholder="3"
-          min={0}
-          max={9}
-          value={form.bl_originals}
-          onChange={e => set('bl_originals', e.target.value)}
-        />,
       )}
     </div>
   )
