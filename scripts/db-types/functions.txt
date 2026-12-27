@@ -114,7 +114,7 @@ fn_email_sync_now(p_kind text, p_mailbox uuid)>void
 fn_email_sync_save(p_secret text, p_kind text, p_mailbox uuid, p_messages jsonb, p_cursor jsonb, p_error text DEFAULT NULL::text, p_final boolean DEFAULT true)>jsonb
 fn_email_unlink_shipment(p_thread uuid, p_shipment uuid)>integer
 fn_engineering_health()>TABLE(key text, value numeric, n bigint, measured_at timestamp with time zone, previous numeric, previous_on date, trend numeric[])
-fn_export_consumption_build(p_tenant uuid, p_item text, p_qty numeric, p_choices jsonb DEFAULT '{}'::jsonb, p_as_of date DEFAULT CURRENT_DATE, p_schemes text[] DEFAULT '{}'::text[], p_batch_qty numeric DEFAULT NULL::numeric, p_declaration_line_id uuid DEFAULT NULL::uuid, p_output_lot text DEFAULT NULL::text, p_commit boolean DEFAULT false, p_lot_first jsonb DEFAULT NULL::jsonb)>jsonb
+fn_export_consumption_build(p_tenant uuid, p_item text, p_qty numeric, p_choices jsonb DEFAULT '{}'::jsonb, p_as_of date DEFAULT CURRENT_DATE, p_schemes text[] DEFAULT '{}'::text[], p_batch_qty numeric DEFAULT NULL::numeric, p_declaration_line_id uuid DEFAULT NULL::uuid, p_output_lot text DEFAULT NULL::text, p_commit boolean DEFAULT false, p_lot_first jsonb DEFAULT NULL::jsonb, p_from_stock boolean DEFAULT false)>jsonb
 fn_export_consumption_reverse(p_tenant uuid, p_consumption_id bigint)>bigint
 fn_external_organizations_import(p_tenant uuid, p_rows jsonb)>jsonb
 fn_feature_save(p_code text, p_on boolean, p_company uuid DEFAULT NULL::uuid)>jsonb
@@ -598,6 +598,7 @@ fn_bill_save(p jsonb)>uuid
 fn_bill_step(p_id uuid, p_action text, p jsonb DEFAULT '{}'::jsonb)>void
 fn_order_progress(p_order uuid)>jsonb
 fn_order_confirm(p jsonb)>uuid
+fn_order_made_for(p jsonb)>void
 fn_order_ship(p_line uuid, p_shipment uuid, p_qty numeric)>void
 fn_shipment_file(p_shipment uuid)>jsonb
 fn_shipment_order_choices(p_module text)>jsonb

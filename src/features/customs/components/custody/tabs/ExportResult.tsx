@@ -40,15 +40,23 @@ export function ExportResult({ res }: { res: Row }) {
       </div>
       <Heading>LOTS TAKEN FROM CUSTODY</Heading>
       {allocTable(res.allocations || [])}
-      {(res.not_in_custody || []).length > 0 && (
-        <>
-          <Heading>NOT IN CUSTODY</Heading>
-          {note((res.not_in_custody || []).map((n: Row) => `${n.item_code}: ${qty(n.qty_not_in_custody)}`).join(' · '))}
-        </>
-      )}
+      <Missing rows={res.not_in_custody || []} />
       <Heading>ALL LEVELS</Heading>
       {linesTable(res.lines || [], true)}
     </div>
+  )
+}
+
+/** What no lot has; for a sales order also that stock was left alone */
+function Missing({ rows }: { rows: Row[] }) {
+  if (!rows.length) return null
+  return (
+    <>
+      <Heading>NOT IN CUSTODY</Heading>
+      {note(rows.map(n => `${n.item_code}: ${qty(n.qty_not_in_custody)}`).join(' · '))}
+      {rows.some(n => n.for_order) &&
+        note('The material bought for this sales order is not enough. Stock was not touched.')}
+    </>
   )
 }
 

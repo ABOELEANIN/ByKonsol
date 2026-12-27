@@ -95,7 +95,8 @@ export function ListTable({ heads, list, ownFile, children }: ListProps) {
     .filter(isValidElement)
     .map(row => ({ key: String(row.key), row }))
   const m = useShown(rows, heads, children)
-  const many = rows.length > FEW
+  // a search that is on stays in sight, also when a filter of the page leaves few records
+  const many = rows.length > FEW || !!m.find || !!m.sort
   const seen = new Set(m.keys.slice(m.page * PAGE, (m.page + 1) * PAGE))
   const place = new Map(m.keys.map((k, i) => [k, i]))
   const inOrder = [...rows].sort((a, b) => (place.get(a.key) ?? rows.length) - (place.get(b.key) ?? rows.length))

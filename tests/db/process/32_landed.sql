@@ -26,6 +26,8 @@ select t.refused('wrong input', 'a kind of cost without a proper code', t.kind('
 select t.refused('landed cost', 'chargeable weight without its factor', t.kind('AIR', 'CHARGEABLE_WEIGHT', 'STOCK'), 'one cubic metre');
 do $$ begin perform t.do(t.kind('FREIGHT', 'VALUE', 'STOCK')); perform t.do(t.kind('DEMURRAGE', 'VALUE', 'EXPENSE')); perform t.do(t.kind('VAT', 'VALUE', 'RECOVERABLE')); perform t.do(t.kind('CIF_FREIGHT', 'VALUE', 'INCLUDED')); perform t.do(t.kind('PORT', 'QUANTITY', 'STOCK')); perform t.do(t.kind('CRANE', 'GROSS_WEIGHT', 'STOCK')); end $$;
 select t.ok('landed cost', 'goods from an import declaration belong to its consignment', exists (select 1 from jsonb_array_elements(public.fn_lcm_home() -> 'consignments') c where c ->> 'consignment' = 'L-1' and (c ->> 'goods')::numeric = 50000 and c ->> 'charges' = '0'), public.fn_lcm_home() ->> 'consignments');
+select t.ok('landed cost', 'a consignment names its port of discharge, and no mode while no shipment is known', (select (c -> 'mots')::text || ' ' || (c #>> '{ports,0,code}') = '[] ' || (select discharge_place from cst.declaration where declaration_no = 'L-1')
+  from jsonb_array_elements(public.fn_lcm_home() -> 'consignments') c where c ->> 'consignment' = 'L-1'), public.fn_lcm_home() ->> 'consignments');
 select t.refused('wrong input', 'a cost of 0', t.cost('L-1', 'FREIGHT', 0), 'Enter an amount');
 select t.refused('landed cost', 'a cost of an unknown consignment', t.cost('L-99', 'FREIGHT', 1), 'Consignment not found');
 select t.refused('landed cost', 'a currency that does not exist', t.cost('L-1', 'FREIGHT', 1, '{"currency": "XXQ"}'), 'Enter a currency');

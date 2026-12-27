@@ -567,3 +567,10 @@ twice platform two_factor_super "t.offices_do('APPROVE')"
 q "select t.ok('two at once', 'a list of customs offices is decided once', (select status = 'APPROVED' from md.office_list where title = 'RACE') and $(says 'does not fit'), '$(err)')" >/dev/null
 twice platform two_factor_super "t.reading('{\"found\": \"RACE\"}')"
 q "select t.ok('two at once', 'the same reading of a legal source is written down once', (select count(*) = 1 from cst.reg_check where found = 'RACE') and $(says 'written down already'), '$(err)')" >/dev/null
+one="do \$\$ begin perform t.do(t.m_use(null, 500, true)); end \$\$"
+together manager "$one" approver "$one"
+q "select t.ok('two at once', 'two exports never take what is kept for an order', t.balance('MI-1') + t.balance('MI-2') + t.balance('MI-S') = 100 and t.m_kept('MS-1') = 100, concat_ws(' ', t.balance('MI-1'), t.balance('MI-2'), t.balance('MI-S'), t.m_kept('MS-1'), '$(err)'))" >/dev/null
+one="do \$\$ begin perform t.do(t.m_for('MP-1', '{\"MS-1\": 500}')); end \$\$"
+two="do \$\$ begin perform t.do(t.m_for('MP-1', '{\"MS-1\": 600}')); end \$\$"
+together manager "$one" purchaser "$two"
+q "select t.ok('two at once', 'two people split one order line: the last answer stays', (select count(*) = 1 and sum(qty) = 600 from ops.made_for), '$(err)')" >/dev/null

@@ -112,6 +112,10 @@ export type Row = {
   lines?: Row[]
   losses?: Row[]
   used_by?: Row[]
+  /** bought for a sales order: taken for it, or missing for it */
+  for_order?: boolean | null
+  /** the sales order lines an import line is bought for */
+  made_for?: { order_no: string; line_no: number; bought: Num; kept: Num }[]
   rules?: Row[]
   lots?: number
   content?: Row[]
@@ -158,6 +162,8 @@ export type ExForm = {
   pick: string
   /** The line of the export declaration that proves the export */
   declaration_line_id: string
+  /** Stock may be used where the material bought for the order is not enough */
+  from_stock: boolean
 }
 
 type Opt = { value: string; label: string }

@@ -207,6 +207,34 @@ describe('custody', () => {
     expect(page.button('+ NEW SITE')).toBeUndefined()
   })
 
+  it('takes stock for an order only when somebody says so', async () => {
+    const lot = { line_no: 1, item_code: 'YARN', qty: 5, customs_regime: 'FREEZONE' }
+    await open(HOME, {
+      'rpc.fn_bom_item_search': [{ item_code: 'SHIRT', name: 'Shirt', has_recipe: true }],
+      'rpc.fn_export_consumption_build': {
+        ...{ item_code: 'SHIRT', qty: 10, uom: 'EA', recipe_id: 1, recipe_version: 2, lines: [], totals_by_item: {} },
+        allocations: [
+          { ...lot, lot_no: 'L1', for_order: true },
+          { ...lot, lot_no: 'L2', for_order: false },
+        ],
+        not_in_custody: [{ item_code: 'YARN', qty_not_in_custody: 2, for_order: true }],
+      },
+    })
+    await page.press('EXPORT CONSUMPTION (1)')
+    await fill('EXPORTED GOODS', 'shi')
+    await rest(300)
+    await key('EXPORTED GOODS', 'ArrowDown')
+    await key('EXPORTED GOODS', 'Enter')
+    await fill('QUANTITY', '10')
+    await page.press('PREVIEW')
+    expect(page.text()).toMatch(/BOUGHT.*L1.*TO ORDER.*L2.*TO STOCK/)
+    expect(page.text()).toContain('Stock was not touched')
+    expect(sent('fn_export_consumption_build')).toMatchObject({ p_from_stock: false })
+    await page.press('TAKE THE REST FROM STOCK')
+    await page.press('PREVIEW')
+    expect(sent('fn_export_consumption_build')).toMatchObject({ p_from_stock: true })
+  })
+
   it('shows what an export would use before it is frozen', async () => {
     const line = { line_no: 1, depth: 2, item_code: 'YARN', line_role: 'INPUT', net_qty: 4, gross_qty: 5, leaf: false }
     await open(HOME, {
@@ -315,6 +343,7 @@ describe('landed cost', () => {
       },
     ],
   }
+  const ALEXANDRIA = { code: 'EGALY', name: 'Alexandria' }
   const HOME: Home = {
     ...{ on: true, currency: 'EGP', shipments: [{ id: 's1', reference: 'FOU-1', units: 1 }] },
     types: [
@@ -351,8 +380,26 @@ describe('landed cost', () => {
       },
     ],
     consignments: [
-      { consignment: 'BL-1', received_on: '2026-12-01', lots: 2, goods: 200, no_value: false, charges: 2 },
-      { consignment: 'BL-2', received_on: '2026-12-02', lots: 1, goods: null, no_value: true, charges: 0 },
+      {
+        consignment: 'BL-1',
+        received_on: '2026-12-01',
+        lots: 2,
+        goods: 200,
+        no_value: false,
+        charges: 2,
+        mots: ['ROAD', 'SEA'],
+        ports: [ALEXANDRIA],
+      },
+      {
+        consignment: 'BL-2',
+        received_on: '2026-12-02',
+        lots: 1,
+        goods: null,
+        no_value: true,
+        charges: 0,
+        mots: ['AIR'],
+        ports: [],
+      },
     ],
   }
   const BOX = {
@@ -392,6 +439,26 @@ describe('landed cost', () => {
     expect(sent('fn_lcm_recalculate')).toEqual({ p_consignment: 'BL-1' })
     await page.press('ALL CONSIGNMENTS')
     expect(page.text()).toContain('LINES OF GOODS')
+  })
+
+  it('filters the consignments by mode of transport and port of discharge, also after one was opened', async () => {
+    const shown = () => ['BL-1', 'BL-2'].filter(ref => page.text().includes(ref)).join(' ')
+    const port = () => page.at.querySelector<HTMLSelectElement>('select[aria-label="Port of discharge"]')!
+    await open()
+    expect(page.text()).toContain('Road · Sea')
+    expect([...port().options].map(o => o.text)).toEqual(['All ports of discharge', 'EGALY · Alexandria'])
+    await page.press('Air')
+    expect(shown()).toBe('BL-2')
+    await page.type('EGALY', 'select[aria-label="Port of discharge"]')
+    expect(page.text()).toContain('No consignment fits this filter.')
+    await page.press('Road')
+    expect(shown()).toBe('BL-1')
+    await page.press('OPEN')
+    await page.press('ALL CONSIGNMENTS')
+    expect(shown()).toBe('BL-1')
+    await page.press('All')
+    await page.type('', 'select[aria-label="Port of discharge"]')
+    expect(shown()).toBe('BL-1 BL-2')
   })
 
   it('adds a cost in another currency to one lot, and keeps the window when it is refused', async () => {

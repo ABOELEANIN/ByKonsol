@@ -1,6 +1,6 @@
 # Tables of customs, orders and work roles
 
-152 tables, made from the database after migration `20261227085000_trademark_incentive_two_then_one` by `npm run db:docs`. Do not edit by hand. Every column with its type: run
+153 tables, made from the database after migration `20261227090000_material_made_to_order` by `npm run db:docs`. Do not edit by hand. Every column with its type: run
 [`scripts/db-dictionary.sql`](../../scripts/db-dictionary.sql). Lots, recipes and landed cost runs are in `goods_services`, lists in `md`.
 
 ```mermaid
@@ -14,26 +14,27 @@ flowchart LR
 
 ## Approved orders and shipments
 
-| Table                     | Columns | Holds                                                                                                                                                                                              |
-| ------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ops.order_source`        | 10      | The ERP and other systems of an organization that send approved orders. Only a hash of the key is kept.                                                                                            |
-| `ops.order_revision`      | 18      | Every approved version of an order with all its terms, as it came from the ERP or was recorded here. Only added to.                                                                                |
-| `ops.order_check`         | 6       | A second person compared a recorded approval with the system it was given in. Only added to.                                                                                                       |
-| `ops.order_control`       | 2       | From this day an organization declares goods to customs only under an approved order. Empty: from the day the organization joined.                                                                 |
-| `ops.order_message`       | 14      | What the ERP sent and what became of it: taken in, already here, or refused with the reason.                                                                                                       |
-| `ops.order_confirmation`  | 12      | How much of an order line the supplier confirmed and for which day; several rows are a delivery schedule. A confirmation that no longer counts is withdrawn, never removed.                        |
-| `ops.order_class`         | 15      | Which goods besides material an approved purchase order may bring in: class, intended use, customs regimes and days. Counts once a second person approved it.                                      |
-| `ops.order_line_use`      | 5       | What a machine, a tool or a sample on a purchase order line is meant for.                                                                                                                          |
-| `ops.shipment_order`      | 7       | The approved orders that a shipment starts from: purchase orders inbound, sales orders outbound.                                                                                                   |
-| `ops.shipment_line`       | 11      | Goods lines of a shipment, linked to PO/SO lines and to a consignment unit.                                                                                                                        |
-| `ops.shipment_line_event` | 13      | How much of an order line was picked, packed, sent, delivered and sent back. A mistake is taken back by a second row. Only added to.                                                               |
-| `ops.line_departure`      | 10      | What of a line of a shipment left with a departure (milestone, leg, completion), and how much of it was free to go at that moment. Append only                                                     |
-| `ops.movement_incident`   | 16      | Goods that left although they were held: when, how much, why they were held, who wrote it down, and how another person settled it. It gives no right to ship, declare, claim or close anything     |
-| `ops.service_bill`        | 22      | What a line, port or forwarder billed for one consignment, beside what the price of the contract gives. A bill that differs is no cost before a second person accepted it or an amount was agreed. |
-| `ops.service_bill_event`  | 9       | What happened to a bill of a service provider, who did it and why. Never changed.                                                                                                                  |
-| `ops.contract`            | 13      | Contracts with shipping lines, ports and forwarders, and published tariffs (tenant_id empty: every organization may use them).                                                                     |
-| `ops.contract_price`      | 18      | What a contract charges for freight, clearance, insurance, storage and other work, and which kind of cost it is in the landed cost.                                                                |
-| `ops.contract_level`      | 6       | What a service provider promised: within how many days, and for how many of a hundred shipments. What happened is worked out from the shipments and is never typed in.                             |
+| Table                     | Columns | Holds                                                                                                                                                                                                  |
+| ------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ops.order_source`        | 10      | The ERP and other systems of an organization that send approved orders. Only a hash of the key is kept.                                                                                                |
+| `ops.order_revision`      | 18      | Every approved version of an order with all its terms, as it came from the ERP or was recorded here. Only added to.                                                                                    |
+| `ops.order_check`         | 6       | A second person compared a recorded approval with the system it was given in. Only added to.                                                                                                           |
+| `ops.order_control`       | 2       | From this day an organization declares goods to customs only under an approved order. Empty: from the day the organization joined.                                                                     |
+| `ops.order_message`       | 14      | What the ERP sent and what became of it: taken in, already here, or refused with the reason.                                                                                                           |
+| `ops.order_confirmation`  | 12      | How much of an order line the supplier confirmed and for which day; several rows are a delivery schedule. A confirmation that no longer counts is withdrawn, never removed.                            |
+| `ops.made_for`            | 9       | How much of a purchase order line is bought for a line of a sales order (make to order). The rest of the line is stock (make to stock). factor turns the unit of the order into the unit of the goods. |
+| `ops.order_class`         | 15      | Which goods besides material an approved purchase order may bring in: class, intended use, customs regimes and days. Counts once a second person approved it.                                          |
+| `ops.order_line_use`      | 5       | What a machine, a tool or a sample on a purchase order line is meant for.                                                                                                                              |
+| `ops.shipment_order`      | 7       | The approved orders that a shipment starts from: purchase orders inbound, sales orders outbound.                                                                                                       |
+| `ops.shipment_line`       | 11      | Goods lines of a shipment, linked to PO/SO lines and to a consignment unit.                                                                                                                            |
+| `ops.shipment_line_event` | 13      | How much of an order line was picked, packed, sent, delivered and sent back. A mistake is taken back by a second row. Only added to.                                                                   |
+| `ops.line_departure`      | 10      | What of a line of a shipment left with a departure (milestone, leg, completion), and how much of it was free to go at that moment. Append only                                                         |
+| `ops.movement_incident`   | 16      | Goods that left although they were held: when, how much, why they were held, who wrote it down, and how another person settled it. It gives no right to ship, declare, claim or close anything         |
+| `ops.service_bill`        | 22      | What a line, port or forwarder billed for one consignment, beside what the price of the contract gives. A bill that differs is no cost before a second person accepted it or an amount was agreed.     |
+| `ops.service_bill_event`  | 9       | What happened to a bill of a service provider, who did it and why. Never changed.                                                                                                                      |
+| `ops.contract`            | 13      | Contracts with shipping lines, ports and forwarders, and published tariffs (tenant_id empty: every organization may use them).                                                                         |
+| `ops.contract_price`      | 18      | What a contract charges for freight, clearance, insurance, storage and other work, and which kind of cost it is in the landed cost.                                                                    |
+| `ops.contract_level`      | 6       | What a service provider promised: within how many days, and for how many of a hundred shipments. What happened is worked out from the shipments and is never typed in.                                 |
 
 ## Work roles and approvals
 

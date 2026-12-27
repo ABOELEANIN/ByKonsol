@@ -1,5 +1,6 @@
 // My MAP shared types, labels and helpers (used by the page, the shipment card, the replay and the KPI panel).
 
+import { MOT_LABEL } from '@/shared/lib/transport'
 import type { Port } from './portDays'
 
 type Cx = {
@@ -124,14 +125,6 @@ export const STATUS: Record<string, { label: string; color: string }> = {
   DELIVERED: { label: 'Delivered', color: '#818CF8' },
 }
 export const DIR_LABEL: Record<string, string> = { IMPORT: 'Import', EXPORT: 'Export', LOCAL: 'Local' }
-/** The modes of transport, as in Master Data (md.mot) */
-export const MOT_LABEL: Record<string, string> = {
-  SEA: 'Sea',
-  AIR: 'Air',
-  ROAD: 'Road',
-  RAIL: 'Rail',
-  EXPRESS: 'Express',
-}
 /** How a shipment travels; a sample has no legs, so it says only by sea, air or land */
 export const motsOf = (s: Ship): string[] => (s.mots?.length ? s.mots : [s.mode === 'LAND' ? 'ROAD' : s.mode])
 export const motText = (s: Ship) => motsOf(s).map(m => MOT_LABEL[m])
