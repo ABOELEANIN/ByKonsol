@@ -21,7 +21,7 @@ create function pg_temp.order_with(changes jsonb, line jsonb default '{}') retur
 select t.refused('orders', 'no order number', pg_temp.order_with('{"order_no": " "}'), 'order number is required');
 select t.refused('orders', 'no order date', pg_temp.order_with('{"order_date": ""}'), 'order date is required');
 select t.refused('orders', 'an unknown Incoterm', pg_temp.order_with('{"incoterm": "XXX"}'), 'unknown Incoterm');
-select t.refused('orders', 'FCA without its place', pg_temp.order_with('{"incoterm": "FCA"}'), 'choose FCS (shipper premises) or FCC (carrier premises)');
+select t.refused('orders', 'FCA without its place', pg_temp.order_with('{"incoterm": "FCA"}'), 'FCA needs its place: choose FCS');
 select t.ok('orders', 'the list offers FCS and FCC instead of FCA', (select array_agg(m.code order by m.code) @> '{FCC,FCS}' and not 'FCA' = any (array_agg(m.code)) from public.fn_master_incoterms() m));
 select t.refused('orders', 'an unknown unit', pg_temp.order_with('{}', '{"uom": "ELL"}'), 'unknown UOM');
 select t.refused('orders', 'a quantity of 0', pg_temp.order_with('{}', '{"qty": 0}'), 'quantity above 0');

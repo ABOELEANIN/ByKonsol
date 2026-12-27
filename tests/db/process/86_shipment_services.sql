@@ -42,7 +42,7 @@ insert into md.icr (tenant_id, row_key, icr_code, flw_code, svc_code, mot_code, 
 select t.ok('services of a shipment', 'under FCC the vendor brings the goods to the carrier', t.service_of('P-FIN', 'S:T-PICK') @> '{"who": "OTHER"}', t.service_of('P-FIN', 'S:T-PICK')::text);
 update public.shipments set incoterm = 'FCS' where id = t.id('P-FIN');
 select t.ok('services of a shipment', 'under FCS the organization fetches them', t.service_of('P-FIN', 'S:T-PICK') @> '{"who": "OWN"}' and t.shipment_services('P-FIN') -> 'incoterm' @> '{"code": "FCS", "pre": "B", "main": "B"}', (t.shipment_services('P-FIN') -> 'incoterm')::text);
-select t.refused('services of a shipment', 'FCA alone does not say which one it is', format('update public.shipments set incoterm = %L where id = %L', 'FCA', t.id('P-FIN')), 'choose FCS (shipper premises) or FCC (carrier premises)');
+select t.refused('services of a shipment', 'FCA alone does not say which one it is', format('update public.shipments set incoterm = %L where id = %L', 'FCA', t.id('P-FIN')), 'FCA needs its place: choose FCS');
 update public.shipments set incoterm = 'FCC' where id = t.id('P-FIN');
 delete from md.icr where row_key = 'T-PICK';
 delete from md.svc where row_key = 'T-PICK';
