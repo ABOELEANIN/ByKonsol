@@ -10245,7 +10245,7 @@ test.describe('registering an organization', () => {
     await press(page, 'Continue')
     await expect(page.getByText('Papyrus Dye House')).toBeVisible()
     await page.reload()
-    await expect(page.getByLabel(/^Full name/)).toHaveValue('Nadia Director')
+    await expect(page.getByLabel(/^Full name/)).toHaveValue('Nadia DIRECTOR')
     for (let step = 0; step < 3; step++) await press(page, 'Continue')
 
     await expect(page.getByText('Lotus Weaving Works')).toBeVisible()
