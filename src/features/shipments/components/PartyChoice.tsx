@@ -7,12 +7,12 @@ import { SeeWhy } from './LinePicker'
 const WORDS = {
   PO: {
     label: 'VENDOR *',
-    hint: 'One vendor per shipping request. Purchasing creates the FIN and LIN shipping requests.',
+    hint: 'One vendor per shipping request. FIN is for foreign vendors, LIN for local vendors.',
     none: 'No material of an approved purchase order is free.',
   },
   SO: {
     label: 'CUSTOMER *',
-    hint: 'One customer per shipping request. Sales creates the FOU and LOU shipping requests.',
+    hint: 'One customer per shipping request. FOU is for foreign customers, LOU for local customers.',
     none: 'No finished goods of an approved sales order are free.',
   },
 }

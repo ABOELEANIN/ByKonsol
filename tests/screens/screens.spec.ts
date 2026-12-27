@@ -161,6 +161,11 @@ const addPerson = (who: string, role: string, colleague: string) =>
       select md5('${who}')::uuid, tenant_id, role, '${who}', '${who}@example.com', '${who}', '${role}'
         from public.users where username = '${colleague}' on conflict (id) do nothing`)
 
+/** An organization of the own country that counts as foreign, as one in a free zone does (docs/adr/0052): it has FIN and FOU. */
+const inFreeZone = (org: string) =>
+  screenSql(`update core.organization_partners p set is_foreign = true from core.organizations o
+    where p.partner_uid = o.org_uid and o.organization_id = t.id('${org}')`)
+
 for (const theme of ['void', 'daylight']) {
   for (const [who, paths] of Object.entries(SCREENS)) {
     test(`${who}, ${theme === 'void' ? 'dark' : 'light'} theme`, async ({ page }) => {
@@ -1453,6 +1458,9 @@ test.describe('the window of one external organization', () => {
       await field('MODE OF TRANSPORT').selectOption(mode)
       await save()
     }
+    // the same country is local: for a free zone the Logistics team says foreign
+    await drawer.getByRole('button', { name: /^change to foreign$/i }).click()
+    await expect(drawer.getByText('FIN')).not.toHaveCount(0)
     await add('FCL')
     await add('AFR')
     await expect(routes.getByRole('button', { name: /^delete$/i })).toHaveCount(2)
@@ -1464,18 +1472,30 @@ test.describe('the window of one external organization', () => {
       .last()
       .click()
     await expect(page.getByText(/There is already a usual route/)).toBeVisible()
+    await drawer
+      .getByRole('button', { name: /^cancel$/i })
+      .last()
+      .click()
+    await drawer.getByRole('button', { name: /^change to local$/i }).click()
+    await expect(drawer.getByRole('button', { name: /^change to foreign$/i })).toBeVisible()
+    await drawer.getByRole('button', { name: /ADD ROUTE/i }).click()
     await field('KIND OF SHIPMENT').selectOption('LIN')
     await expect(drawer.getByText('PORT OF TRANSIT (POT)')).toHaveCount(0)
     await field('MODE OF TRANSPORT').selectOption('DOM')
     await save()
-    await expect(routes.getByRole('button', { name: /^delete$/i })).toHaveCount(3)
-    for (let left = 2; left >= 0; left--) {
+    // only the routes of a local organization are shown; the others are kept
+    await expect(routes.getByRole('button', { name: /^delete$/i })).toHaveCount(1)
+    for (const left of [0, 1, 0]) {
       await routes
         .getByRole('button', { name: /^delete$/i })
         .first()
         .click()
       await page.getByRole('alertdialog').getByRole('button').last().click()
-      await expect(routes.getByRole('button', { name: /^delete$/i })).toHaveCount(left)
+      if (left === 0 && (await drawer.getByRole('button', { name: /^change to foreign$/i }).count())) {
+        await expect(routes.getByRole('button', { name: /^delete$/i })).toHaveCount(0)
+        await drawer.getByRole('button', { name: /^change to foreign$/i }).click()
+        await expect(routes.getByRole('button', { name: /^delete$/i })).toHaveCount(2)
+      } else await expect(routes.getByRole('button', { name: /^delete$/i })).toHaveCount(left)
     }
     const left = `select count(*) from ops.party_route r join core.organizations o on o.organization_id = r.party_organization_id
       where o.legal_name_en = 'Fresh Vendor'`
@@ -9110,6 +9130,7 @@ test('a vendor creates a shipping request in its portal, for orders issued to it
   screenSql(`do $$ begin perform t.class('RICE', 'RAW'); perform t.as_person('manager');
     perform t.keep('RICEMILL', (public.fn_request_stakeholder('Rice Mill', '300000309', 'EG', 'VENDOR') ->> 'id')::uuid);
     perform public.fn_decide_stakeholder(t.id('RICEMILL'), true); end $$`)
+  inFreeZone('RICEMILL')
   order('PO-RICE', 'RICEMILL')
   order('PO-OTHERS', 'DELTA')
   addPerson('rice_admin', 'stakeholder_admin', 'manager')
@@ -9121,8 +9142,8 @@ test('a vendor creates a shipping request in its portal, for orders issued to it
   const main = page.getByRole('main')
   await expect(main.getByText('Goods of approved orders issued to your organization are ready to ship')).toBeVisible()
   await main.getByRole('link', { name: 'NEW SHIPPING REQUEST' }).click()
-  await expect(main.getByRole('button', { name: 'LIN', exact: true })).toBeVisible()
-  await expect(main.getByRole('button', { name: 'FOU', exact: true })).toHaveCount(0)
+  await expect(main.getByRole('button', { name: 'FIN', exact: true })).toBeVisible()
+  await expect(main.getByRole('button', { name: 'LIN', exact: true })).toHaveCount(0)
   const create = main.locator('button[type="submit"]')
   await create.click()
   await expect(main.getByText('Choose the organization that issued the orders first')).toBeVisible()
@@ -9178,6 +9199,7 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
     screenSql(`do $$ begin perform t.keep('${order_no}', (select id from public.${table} where order_no = '${order_no}'));
       perform t.trust('${order_no}'); end $$`)
   screenSql(`select t.class('UP-SO', 'FINISHED'), t.class('UP-PO', 'RAW')`)
+  inFreeZone('DELTA')
   order('SO', 'SO-UP', '2026-12-11')
   order('PO', 'PO-UP-1', '2026-12-11')
   order('PO', 'PO-WAITS', '2026-12-11')
@@ -12234,6 +12256,7 @@ test('from an approved order to Finance: every step on its own page, by the peop
   ]
 
   // the order, as the ERP approved it
+  inFreeZone('DELTA')
   await clerk.page.goto('/orders/purchase')
   await clerk.page.getByRole('button', { name: 'NEW PO', exact: true }).click()
   const vendor = clerk.form.getByLabel('External organization', { exact: true })

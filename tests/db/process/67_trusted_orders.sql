@@ -22,6 +22,12 @@ create function t.tax(k text) returns text language sql stable security definer 
 create function t.msg(id text, no text, rev int, lines jsonb, more jsonb default '{}') returns jsonb language sql stable security definer as $$ select jsonb_build_object('message_id', id, 'kind', 'PO', 'order_no', no, 'source_order_id', 'E-' || no, 'revision', rev, 'status', 'approved', 'organization_tax_id', t.tax('NILE'), 'party_tax_id', t.tax('DELTA'), 'order_date', current_date - 3, 'currency', 'EGP',
   'approved_at', current_date - 1, 'approved_by', 'Board', 'approval_ref', 'E-' || rev, 'lines', (select jsonb_agg(l || jsonb_build_object('source_line_id', l ->> 'line_no')) from jsonb_array_elements(lines) l)) || more $$;
 create function t.erp_order(no text) returns uuid language sql security definer as $$ select t.keep(no, coalesce((select id from public.purchase_orders where order_no = no and tenant_id = t.id('NILE')), (select id from public.sales_orders where order_no = no and tenant_id = t.id('NILE')))) $$;
+-- from here on one vendor and one customer are used for shipments abroad and at home; 89_vendor_foreign_or_local.sql tests the rule that keeps them apart
+create function t.both_ways(p_on boolean) returns void language plpgsql security definer as $$ begin
+  if to_regprocedure('t.fn_foreign(uuid, uuid)') is null then execute replace(pg_get_functiondef('ops.fn_foreign(uuid, uuid)'::regprocedure), 'FUNCTION ops.fn_foreign', 'FUNCTION t.fn_foreign'); end if;
+  execute format('create or replace function ops.fn_foreign(p_tenant uuid, p_party uuid) returns boolean language sql stable security definer set search_path to '''' as %L', case when p_on then 'select null::boolean' else 'select t.fn_foreign(p_tenant, p_party)' end); end $$;
+select t.both_ways(true);
+revoke all on function t.both_ways(boolean) from public;
 grant all on t.erp_key to public;
 grant execute on all functions in schema t to public;
 do $$ begin perform t.class(c, k) from (values ('T-RAW', 'RAW'), ('T-RAW2', 'RAW'), ('T-FG', 'FINISHED'), ('T-FG2', 'FINISHED'), ('T-TRADE', 'TRADED')) v (c, k); end $$;

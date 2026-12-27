@@ -11968,8 +11968,6 @@
   "A shipping request has one customer only: the goods of {a} were taken along.": "Eine Versandanfrage hat nur einen Kunden: Die Waren von {a} wurden übernommen.",
   "Only Purchasing and the Logistics Manager can create inbound shipping requests": "Nur der Einkauf und der Logistikmanager können eingehende Versandanfragen anlegen",
   "Only Sales and the Logistics Manager can create outbound shipping requests": "Nur der Vertrieb und der Logistikmanager können ausgehende Versandanfragen anlegen",
-  "One vendor per shipping request. Purchasing creates the FIN and LIN shipping requests.": "Ein Lieferant pro Versandanfrage. Der Einkauf legt die Versandanfragen FIN und LIN an.",
-  "One customer per shipping request. Sales creates the FOU and LOU shipping requests.": "Ein Kunde pro Versandanfrage. Der Vertrieb legt die Versandanfragen FOU und LOU an.",
   "Purchasing creates the FIN and LIN shipping requests, Sales creates the FOU and LOU shipping requests. Ask one of them or your Logistics Manager.": "Der Einkauf legt die Versandanfragen FIN und LIN an, der Vertrieb die Versandanfragen FOU und LOU. Fragen Sie dort oder Ihren Logistikmanager.",
   "A shipping request is created with 500 lines at most. Take some off.": "Eine Versandanfrage wird mit höchstens 500 Zeilen angelegt. Nehmen Sie einige heraus.",
   "THE COMPARISON": "DER VERGLEICH",
@@ -12052,5 +12050,17 @@
   "FCA (carrier premises)": "FCA (Gelände des Frachtführers)",
   "FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "FCA braucht einen Ort: Wählen Sie FCS (Gelände des Versenders) oder FCC (Gelände des Frachtführers)",
   "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "Bestellung {a}: FCA braucht einen Ort: Wählen Sie FCS (Gelände des Versenders) oder FCC (Gelände des Frachtführers)",
-  "Tariff of an authority, a port or a terminal": "Tarif einer Behörde, eines Hafens oder eines Terminals"
+  "Tariff of an authority, a port or a terminal": "Tarif einer Behörde, eines Hafens oder eines Terminals",
+  "Foreign or local": "Ausländisch oder lokal",
+  "Another country is foreign, the same country is local. An organization in a free or economic zone can be set to foreign.": "Ein anderes Land ist ausländisch, dasselbe Land lokal. Eine Organisation in einer Frei- oder Wirtschaftszone kann als ausländisch eingestellt werden.",
+  "Foreign organization": "Ausländische Organisation",
+  "Local organization": "Lokale Organisation",
+  "One vendor per shipping request. FIN is for foreign vendors, LIN for local vendors.": "Ein Lieferant pro Versandanfrage. FIN ist für ausländische Lieferanten, LIN für lokale Lieferanten.",
+  "One customer per shipping request. FOU is for foreign customers, LOU for local customers.": "Ein Kunde pro Versandanfrage. FOU ist für ausländische Kunden, LOU für lokale Kunden.",
+  "Only the Logistics team says whether an organization is foreign or local": "Nur das Logistikteam legt fest, ob eine Organisation ausländisch oder lokal ist",
+  "Choose foreign or local": "Wählen Sie ausländisch oder lokal",
+  "Change to local": "Auf lokal ändern",
+  "Change to foreign": "Auf ausländisch ändern",
+  "This organization is foreign: its shipping requests are FIN or FOU": "Diese Organisation ist ausländisch: Ihre Versandanfragen sind FIN oder FOU",
+  "This organization is local: its shipping requests are LIN or LOU": "Diese Organisation ist lokal: Ihre Versandanfragen sind LIN oder LOU"
 }

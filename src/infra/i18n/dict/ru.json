@@ -11968,8 +11968,6 @@
   "A shipping request has one customer only: the goods of {a} were taken along.": "У заявки на отправку только один клиент: взяты товары {a}.",
   "Only Purchasing and the Logistics Manager can create inbound shipping requests": "Создавать входящие заявки на отправку могут только отдел закупок и менеджер по логистике",
   "Only Sales and the Logistics Manager can create outbound shipping requests": "Создавать исходящие заявки на отправку могут только отдел продаж и менеджер по логистике",
-  "One vendor per shipping request. Purchasing creates the FIN and LIN shipping requests.": "Один поставщик на заявку. Заявки на отправку FIN и LIN создаёт отдел закупок.",
-  "One customer per shipping request. Sales creates the FOU and LOU shipping requests.": "Один клиент на заявку. Заявки на отправку FOU и LOU создаёт отдел продаж.",
   "Purchasing creates the FIN and LIN shipping requests, Sales creates the FOU and LOU shipping requests. Ask one of them or your Logistics Manager.": "Заявки на отправку FIN и LIN создаёт отдел закупок, заявки на отправку FOU и LOU — отдел продаж. Обратитесь к ним или к вашему менеджеру по логистике.",
   "A shipping request is created with 500 lines at most. Take some off.": "Заявка на отправку создаётся не более чем с 500 строками. Уберите часть.",
   "THE COMPARISON": "СРАВНЕНИЕ",
@@ -12052,5 +12050,17 @@
   "FCA (carrier premises)": "FCA (помещения перевозчика)",
   "FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "Для FCA нужно указать место: выберите FCS (помещения грузоотправителя) или FCC (помещения перевозчика)",
   "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "Заказ {a}: Для FCA нужно указать место: выберите FCS (помещения грузоотправителя) или FCC (помещения перевозчика)",
-  "Tariff of an authority, a port or a terminal": "Тариф органа власти, порта или терминала"
+  "Tariff of an authority, a port or a terminal": "Тариф органа власти, порта или терминала",
+  "Foreign or local": "Иностранная или местная",
+  "Another country is foreign, the same country is local. An organization in a free or economic zone can be set to foreign.": "Другая страна — иностранная, та же страна — местная. Организацию в свободной или экономической зоне можно отметить как иностранную.",
+  "Foreign organization": "Иностранная организация",
+  "Local organization": "Местная организация",
+  "One vendor per shipping request. FIN is for foreign vendors, LIN for local vendors.": "Один поставщик в заявке. FIN — для иностранных поставщиков, LIN — для местных.",
+  "One customer per shipping request. FOU is for foreign customers, LOU for local customers.": "Один клиент в заявке. FOU — для иностранных клиентов, LOU — для местных.",
+  "Only the Logistics team says whether an organization is foreign or local": "Только команда логистики указывает, иностранная организация или местная",
+  "Choose foreign or local": "Выберите: иностранная или местная",
+  "Change to local": "Изменить на местную",
+  "Change to foreign": "Изменить на иностранную",
+  "This organization is foreign: its shipping requests are FIN or FOU": "Это иностранная организация: её заявки — FIN или FOU",
+  "This organization is local: its shipping requests are LIN or LOU": "Это местная организация: её заявки — LIN или LOU"
 }

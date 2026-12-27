@@ -11968,8 +11968,6 @@
   "A shipping request has one customer only: the goods of {a} were taken along.": "Um pedido de embarque tem um só cliente: foram levadas as mercadorias de {a}.",
   "Only Purchasing and the Logistics Manager can create inbound shipping requests": "Só Compras e o gerente de logística podem criar pedidos de embarque de entrada",
   "Only Sales and the Logistics Manager can create outbound shipping requests": "Só Vendas e o gerente de logística podem criar pedidos de embarque de saída",
-  "One vendor per shipping request. Purchasing creates the FIN and LIN shipping requests.": "Um fornecedor por pedido de embarque. Compras cria os pedidos de embarque FIN e LIN.",
-  "One customer per shipping request. Sales creates the FOU and LOU shipping requests.": "Um cliente por pedido de embarque. Vendas cria os pedidos de embarque FOU e LOU.",
   "Purchasing creates the FIN and LIN shipping requests, Sales creates the FOU and LOU shipping requests. Ask one of them or your Logistics Manager.": "Compras cria os pedidos de embarque FIN e LIN, Vendas cria os pedidos de embarque FOU e LOU. Peça a um deles ou ao seu gerente de logística.",
   "A shipping request is created with 500 lines at most. Take some off.": "Um pedido de embarque é criado com no máximo 500 linhas. Retire algumas.",
   "THE COMPARISON": "A COMPARAÇÃO",
@@ -12052,5 +12050,17 @@
   "FCA (carrier premises)": "FCA (instalações do transportador)",
   "FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "FCA precisa do local: escolha FCS (instalações do expedidor) ou FCC (instalações do transportador)",
   "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "Pedido {a}: FCA precisa do local: escolha FCS (instalações do expedidor) ou FCC (instalações do transportador)",
-  "Tariff of an authority, a port or a terminal": "Tarifa de uma autoridade, de um porto ou de um terminal"
+  "Tariff of an authority, a port or a terminal": "Tarifa de uma autoridade, de um porto ou de um terminal",
+  "Foreign or local": "Estrangeira ou local",
+  "Another country is foreign, the same country is local. An organization in a free or economic zone can be set to foreign.": "Outro país é estrangeiro, o mesmo país é local. Uma organização em zona franca ou econômica pode ser definida como estrangeira.",
+  "Foreign organization": "Organização estrangeira",
+  "Local organization": "Organização local",
+  "One vendor per shipping request. FIN is for foreign vendors, LIN for local vendors.": "Um fornecedor por pedido de embarque. FIN é para fornecedores estrangeiros, LIN para fornecedores locais.",
+  "One customer per shipping request. FOU is for foreign customers, LOU for local customers.": "Um cliente por pedido de embarque. FOU é para clientes estrangeiros, LOU para clientes locais.",
+  "Only the Logistics team says whether an organization is foreign or local": "Só a equipe de logística diz se uma organização é estrangeira ou local",
+  "Choose foreign or local": "Escolha estrangeira ou local",
+  "Change to local": "Mudar para local",
+  "Change to foreign": "Mudar para estrangeira",
+  "This organization is foreign: its shipping requests are FIN or FOU": "Esta organização é estrangeira: os seus pedidos de embarque são FIN ou FOU",
+  "This organization is local: its shipping requests are LIN or LOU": "Esta organização é local: os seus pedidos de embarque são LIN ou LOU"
 }

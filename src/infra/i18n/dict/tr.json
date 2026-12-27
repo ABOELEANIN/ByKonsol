@@ -11968,8 +11968,6 @@
   "A shipping request has one customer only: the goods of {a} were taken along.": "Bir sevkiyat talebinin yalnızca bir müşterisi olur: {a} malları alındı.",
   "Only Purchasing and the Logistics Manager can create inbound shipping requests": "Gelen sevkiyat taleplerini yalnızca Satın Alma ve lojistik yöneticisi oluşturabilir",
   "Only Sales and the Logistics Manager can create outbound shipping requests": "Giden sevkiyat taleplerini yalnızca Satış ve lojistik yöneticisi oluşturabilir",
-  "One vendor per shipping request. Purchasing creates the FIN and LIN shipping requests.": "Her sevkiyat talebinde bir tedarikçi. FIN ve LIN sevkiyat taleplerini Satın Alma oluşturur.",
-  "One customer per shipping request. Sales creates the FOU and LOU shipping requests.": "Her sevkiyat talebinde bir müşteri. FOU ve LOU sevkiyat taleplerini Satış oluşturur.",
   "Purchasing creates the FIN and LIN shipping requests, Sales creates the FOU and LOU shipping requests. Ask one of them or your Logistics Manager.": "FIN ve LIN sevkiyat taleplerini Satın Alma, FOU ve LOU sevkiyat taleplerini Satış oluşturur. Onlardan birine veya lojistik yöneticinize sorun.",
   "A shipping request is created with 500 lines at most. Take some off.": "Bir sevkiyat talebi en fazla 500 satırla oluşturulur. Bazılarını çıkarın.",
   "THE COMPARISON": "KARŞILAŞTIRMA",
@@ -12052,5 +12050,17 @@
   "FCA (carrier premises)": "FCA (taşıyıcının tesisi)",
   "FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "FCA için yer belirtilmelidir: FCS (gönderenin tesisi) veya FCC (taşıyıcının tesisi) seçin",
   "Order {a}: FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)": "Sipariş {a}: FCA için yer belirtilmelidir: FCS (gönderenin tesisi) veya FCC (taşıyıcının tesisi) seçin",
-  "Tariff of an authority, a port or a terminal": "Bir makamın, limanın veya terminalin tarifesi"
+  "Tariff of an authority, a port or a terminal": "Bir makamın, limanın veya terminalin tarifesi",
+  "Foreign or local": "Yabancı veya yerel",
+  "Another country is foreign, the same country is local. An organization in a free or economic zone can be set to foreign.": "Başka bir ülke yabancı, aynı ülke yereldir. Serbest veya ekonomik bölgedeki bir organizasyon yabancı olarak ayarlanabilir.",
+  "Foreign organization": "Yabancı organizasyon",
+  "Local organization": "Yerel organizasyon",
+  "One vendor per shipping request. FIN is for foreign vendors, LIN for local vendors.": "Her sevkiyat talebinde bir tedarikçi. FIN yabancı, LIN yerel tedarikçiler içindir.",
+  "One customer per shipping request. FOU is for foreign customers, LOU for local customers.": "Her sevkiyat talebinde bir müşteri. FOU yabancı, LOU yerel müşteriler içindir.",
+  "Only the Logistics team says whether an organization is foreign or local": "Bir organizasyonun yabancı mı yerel mi olduğunu yalnızca lojistik ekibi belirler",
+  "Choose foreign or local": "Yabancı veya yerel seçin",
+  "Change to local": "Yerel yap",
+  "Change to foreign": "Yabancı yap",
+  "This organization is foreign: its shipping requests are FIN or FOU": "Bu organizasyon yabancıdır: sevkiyat talepleri FIN veya FOU olur",
+  "This organization is local: its shipping requests are LIN or LOU": "Bu organizasyon yereldir: sevkiyat talepleri LIN veya LOU olur"
 }

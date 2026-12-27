@@ -56,5 +56,6 @@ supersedes it.
 | [0048](0048-facilities-of-the-other-side.md)                         | Goods leave a facility of the vendor and arrive at one of the customer                   | Accepted |
 | [0049](0049-who-approves.md)                                         | Approvals go to the Logistics Director where there is one, else to the Logistics Manager | Accepted |
 | [0050](0050-the-tender-by-node.md)                                   | THE TENDER lists its services by node, and a rate can be a tariff                        | Accepted |
+| [0052](0052-foreign-or-local.md)                                     | A vendor or customer is either foreign (FIN, FOU) or local (LIN, LOU)                    | Accepted |
 
 Template: copy [`template.md`](template.md).
