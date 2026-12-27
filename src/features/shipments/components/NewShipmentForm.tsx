@@ -1,16 +1,19 @@
 'use client'
 import Link from 'next/link'
 import PortPicker from '@/shared/ui/PortPicker'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import type { Db } from '@/infra/supabase/types'
-import { needed, recordOf } from '@/shared/lib/answers'
+import { needed } from '@/shared/lib/answers'
 import { errorText } from '@/shared/lib/format'
-import { orderQueue, shipmentFromOrders } from '../data/goods'
+import { Hint } from '@/shared/ui/register'
+import { shipmentFromOrders } from '../data/goods'
+import { useStartGoods, type Start } from '../hooks/useStartGoods'
 import { findProcess } from '../data/shipments'
-import { kindOf, type Picked, type Queue, type QueueLine } from '../lib/goods'
+import { kindOf, type Picked, type StartChoices } from '../lib/goods'
 import type { OrderKind } from '../lib/shipmentOrders'
 import LinePicker from './LinePicker'
+import { NobodyMay, PartyChoice } from './PartyChoice'
 import { useRouter } from 'next/navigation'
 import { INCOTERMS, incotermWarning } from '@/shared/lib/incoterms'
 import { modesOf } from '@/shared/lib/loadTypes'
@@ -91,7 +94,6 @@ function recordOfForm(form: typeof EMPTY) {
 }
 
 type SetField = (k: keyof typeof EMPTY, v: string) => void
-type Counterparty = { id: string; name: string }
 
 /** Which way the goods go: abroad or at home, out or in */
 function ModuleChoice({ modules, chosen, set }: { modules: string[]; chosen: string; set: SetField }) {
@@ -183,47 +185,20 @@ function PortsAndTerms({ form, set }: { form: typeof EMPTY; set: SetField }) {
   )
 }
 
-function WhoAndWhat({
-  form,
-  kind,
-  set,
-  counterparties,
-}: {
-  form: typeof EMPTY
-  kind: string
-  set: SetField
-  counterparties: Counterparty[]
-}) {
+function WhoAndWhat({ form, kind, set }: { form: typeof EMPTY; kind: string; set: SetField }) {
   return (
     <>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-        {field(
-          'MODE OF TRANSPORT *',
-          <select style={selectStyle} required value={form.mot_code} onChange={e => set('mot_code', e.target.value)}>
-            <option value="">— select —</option>
-            {modesOf(kind).map(m => (
-              <option key={m.code} value={m.code}>
-                {m.label}
-              </option>
-            ))}
-          </select>,
-        )}
-        {field(
-          'COUNTERPARTY',
-          <select
-            style={selectStyle}
-            value={form.counterparty_id}
-            onChange={e => set('counterparty_id', e.target.value)}
-          >
-            <option value="">— select —</option>
-            {counterparties.map(c => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>,
-        )}
-      </div>
+      {field(
+        'MODE OF TRANSPORT *',
+        <select style={selectStyle} required value={form.mot_code} onChange={e => set('mot_code', e.target.value)}>
+          <option value="">— select —</option>
+          {modesOf(kind).map(m => (
+            <option key={m.code} value={m.code}>
+              {m.label}
+            </option>
+          ))}
+        </select>,
+      )}
       <div style={{ fontFamily: "'Poppins',sans-serif", fontSize: 13, color: 'var(--byk-dim)' }}>
         The reference is given when you create the shipment: organization, flow, mode of transport and number.
       </div>
@@ -264,59 +239,47 @@ function Refused({ error }: { error: string }) {
   )
 }
 
-/** Lines that were ticked on APPROVED ORDERS, with what is still free of each */
-async function takenAlong(start: Start): Promise<Picked[]> {
-  const answer = await orderQueue(createClient(), { kind: start.kind, show: 'READY', lines: start.lines })
-  return (recordOf<Queue>(needed(answer))?.lines ?? []).map(line => ({ line, qty: String(line.available) }))
+/** The first kind of shipment this person may use for these orders, else the first one at all */
+const firstFor = (kind: OrderKind | undefined, modules: string[]) =>
+  modules.find(m => !kind || kindOf(m) === kind) ?? modules[0] ?? ''
+
+const partiesOf = (choices: StartChoices | null, kind: string) => choices?.[kindOf(kind)].parties ?? []
+/** What has to be chosen before the shipment is created */
+function missingOf(kind: OrderKind, party: string, goods: Picked[]) {
+  if (!party) return kind === 'PO' ? 'Choose the vendor first' : 'Choose the customer first'
+  return goods.length ? '' : 'Choose the goods of an approved order first'
 }
 
-type Start = { kind: OrderKind; lines: string[] }
-/** The first kind of shipment this person may use for these orders */
-const firstFor = (kind: OrderKind | undefined, modules: string[]) => modules.find(m => !kind || kindOf(m) === kind)
-
-export default function NewShipmentForm({ counterparties, start }: { counterparties: Counterparty[]; start?: Start }) {
+type Props = { choices: StartChoices | null; start?: Start }
+/** THE TRIGGER, step 1 of every process: one vendor or customer, whole or part orders and goods, and the shipment starts */
+export default function NewShipmentForm({ choices, start }: Props) {
   const router = useRouter()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [form, setForm] = useState(EMPTY)
-  const [goods, setGoods] = useState<Picked[]>([])
   const off = useModulesOff()
-  const modules = MODULES.filter(m => !off.includes(m))
+  const modules = MODULES.filter(m => !off.includes(m) && choices?.[kindOf(m)].may)
   // the first kind this person may use, until another one is chosen
-  const kind = modules.includes(form.module_code) ? form.module_code : (firstFor(start?.kind, modules) ?? 'FOU')
+  const kind = modules.includes(form.module_code) ? form.module_code : firstFor(start?.kind, modules)
+  const { goods, notice, choose, chooseParty } = useStartGoods({
+    kind: kindOf(kind),
+    start,
+    refused: setError,
+    termsOf: line => setForm(f => ({ ...f, incoterm: line.incoterm || f.incoterm })),
+    withWhom: id => setForm(f => ({ ...f, counterparty_id: id })),
+  })
 
   function set(k: keyof typeof form, v: string) {
     setForm(f => ({ ...f, [k]: v }))
     if (k !== 'module_code') return
     // another way of shipping starts from other orders
-    if (kindOf(v) !== kindOf(kind)) setGoods([])
+    if (kindOf(v) !== kindOf(kind)) chooseParty('')
     if (!modesOf(v).some(m => m.code === form.mot_code)) setForm(f => ({ ...f, mot_code: '' }))
   }
-  /** The first line also says with whom, and on which terms. */
-  function termsOf(line: QueueLine) {
-    const known = counterparties.some(c => c.id === line.party)
-    setForm(f => ({
-      ...f,
-      counterparty_id: f.counterparty_id || (known ? line.party! : ''),
-      incoterm: line.incoterm || f.incoterm,
-    }))
-  }
-  function choose(lines: Picked[], added?: QueueLine) {
-    setGoods(lines)
-    if (added && lines.length === 1) termsOf(added)
-  }
-  useEffect(() => {
-    if (!start?.lines.length) return
-    takenAlong(start).then(
-      lines => (setGoods(lines), lines[0] && termsOf(lines[0].line)),
-      e => setError(errorText(e)),
-    )
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- read once, when the page opens
-  }, [])
-
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (!goods.length) return setError('Choose the goods of an approved order first')
+    const missing = missingOf(kindOf(kind), form.counterparty_id, goods)
+    if (missing) return setError(missing)
     setSaving(true)
     setError('')
     try {
@@ -333,6 +296,7 @@ export default function NewShipmentForm({ counterparties, start }: { counterpart
   }
 
   const color = moduleColor[kind] ?? '#129AF1'
+  if (!kind) return <NobodyMay />
 
   return (
     <form onSubmit={handleSubmit} style={{ maxWidth: 680 }}>
@@ -349,8 +313,17 @@ export default function NewShipmentForm({ counterparties, start }: { counterpart
           gap: 20,
         }}
       >
-        <LinePicker kind={kindOf(kind)} chosen={goods} set={choose} />
-        <WhoAndWhat {...{ form, kind, set, counterparties }} />
+        <PartyChoice
+          kind={kindOf(kind)}
+          parties={partiesOf(choices, kind)}
+          chosen={form.counterparty_id}
+          set={chooseParty}
+        />
+        {notice && <Hint>{notice}</Hint>}
+        {form.counterparty_id && (
+          <LinePicker kind={kindOf(kind)} party={form.counterparty_id} chosen={goods} set={choose} />
+        )}
+        <WhoAndWhat {...{ form, kind, set }} />
         <PortsAndTerms {...{ form, set }} />
       </div>
 

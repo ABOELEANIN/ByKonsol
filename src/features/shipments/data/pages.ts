@@ -1,7 +1,7 @@
 // Reads the shipment URL pages (server components) make before they render: the list, one shipment,
 // its steps, tools, quotations and checks. Pages call these instead of .from()/.rpc()
 // (docs/adr/0006-data-access.md). Each returns the query unchanged.
-import type { Db, RpcArgs } from '@/infra/supabase/types'
+import type { Db } from '@/infra/supabase/types'
 
 /** A process step with its phase, as embedded in a shipment step (the generated types miss steps -> phases). */
 export type StepDef = {
@@ -36,7 +36,9 @@ export const shipmentView = (db: Db, id: string) => db.from('v_shipments').selec
 export const shipmentDetail = (db: Db, id: string) =>
   db
     .from('shipments')
-    .select('port_of_loading, port_of_discharge, incoterm, bl_type, bl_originals, description, tenant_id, flow_version')
+    .select(
+      'port_of_loading, port_of_discharge, incoterm, bl_type, bl_originals, description, tenant_id, flow_version, created_at',
+    )
     .eq('id', id)
     .single()
 
@@ -95,7 +97,3 @@ export const blCheckOf = (db: Db, shipmentId: string) =>
     .order('checked_at', { ascending: false, nullsFirst: false })
     .limit(1)
     .maybeSingle()
-
-/** public.fn_my_partner_companies_j */
-export const myPartnerCompanies = (db: Db, args: RpcArgs<'fn_my_partner_companies_j'>) =>
-  db.rpc('fn_my_partner_companies_j', args)

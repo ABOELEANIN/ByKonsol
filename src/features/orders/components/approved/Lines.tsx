@@ -106,15 +106,24 @@ function Pages({ page, total, go }: { page: number; total: number; go: (page: nu
 export function Lines({ kind }: { kind: OrderKind }) {
   const router = useRouter()
   const [at, setAt] = useState<{ show: Show; search: string; page: number }>({ show: 'READY', search: '', page: 1 })
-  const [ticked, setTicked] = useState<string[]>([])
+  const [ticked, setTicked] = useState<QueueLine[]>([])
   const [versions, setVersions] = useState<QueueLine | null>(null)
   const { queue, why, load } = useQueue(kind, at.show, at.search.trim(), at.page)
-  const tick = (id: string, on: boolean) => setTicked(t => (on ? [...t, id] : t.filter(x => x !== id)))
+  const tick = (l: QueueLine, on: boolean) => setTicked(t => (on ? [...t, l] : t.filter(x => x.id !== l.id)))
+  // a shipment has one vendor or one customer
+  const several = new Set(ticked.map(l => l.party)).size > 1
+  const start = () =>
+    router.push(
+      newShipmentPage(
+        kind,
+        ticked.map(l => l.id),
+      ),
+    )
   return (
     <Card
       title={kind === 'PO' ? 'LINES OF PURCHASE ORDERS' : 'LINES OF SALES ORDERS'}
       right={
-        <Btn small disabled={!ticked.length} onClick={() => router.push(newShipmentPage(kind, ticked))}>
+        <Btn small disabled={!ticked.length || several} onClick={start}>
           START A SHIPMENT
         </Btn>
       }
@@ -140,6 +149,11 @@ export function Lines({ kind }: { kind: OrderKind }) {
           />
         </div>
       </div>
+      {several && (
+        <div role="status" style={{ padding: '0 16px 10px', color: C.amber, fontSize: 12 }}>
+          {kind === 'PO' ? 'A shipment has goods of one vendor only' : 'A shipment has goods of one customer only'}
+        </div>
+      )}
       <NoAnswer why={why} again={() => void load()} />
       {at.show === 'BLOCKED' && (
         <div style={{ padding: '0 16px 10px' }}>
@@ -159,8 +173,8 @@ export function Lines({ kind }: { kind: OrderKind }) {
               <Row
                 key={l.id}
                 l={l}
-                on={ticked.includes(l.id)}
-                tick={on => tick(l.id, on)}
+                on={ticked.some(x => x.id === l.id)}
+                tick={on => tick(l, on)}
                 versions={() => setVersions(l)}
               />
             ))}

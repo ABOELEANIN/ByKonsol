@@ -40,6 +40,20 @@ export type Queue = {
 }
 export type Picked = { line: QueueLine; qty: string }
 
+// public.fn_shipment_start_choices
+/** A vendor or customer with approved goods that are still free */
+export type Party = { id: string; name: string | null; orders: number; lines: number }
+export type StartChoices = Record<OrderKind, { may: boolean; parties: Party[] }>
+/** How many lines one shipment takes when it is created */
+export const MOST_LINES = 500
+
+/** The lines under their orders, both in the order of the list */
+export function ordersOf(lines: QueueLine[]): QueueLine[][] {
+  const orders = new Map<string, QueueLine[]>()
+  for (const line of lines) orders.set(line.order_id, [...(orders.get(line.order_id) ?? []), line])
+  return [...orders.values()]
+}
+
 /** Goods come in under purchase orders and go out under sales orders */
 export const kindOf = (module: string): OrderKind => (module.endsWith('OU') ? 'SO' : 'PO')
 

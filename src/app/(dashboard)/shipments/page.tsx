@@ -3,13 +3,50 @@ import { getMe } from '@/infra/session/me'
 import { needed } from '@/shared/lib/answers'
 import Link from 'next/link'
 import { SharedTable, ShipmentTable } from '@/features/shipments/list'
-import { recentShipments, shipmentsSharedWithMe } from '@/features/shipments/pages'
+import { mayCreateShipments, recentShipments, shipmentsSharedWithMe } from '@/features/shipments/pages'
+
+/** Purchasing, Sales and the managers create shipments; the others only see them */
+async function createsShipments(supabase: Awaited<ReturnType<typeof createClient>>) {
+  const [inbound, outbound] = await Promise.all([
+    mayCreateShipments(supabase, 'PO'),
+    mayCreateShipments(supabase, 'SO'),
+  ])
+  return inbound.data || outbound.data
+}
+
+const NewShipmentLink = ({ may }: { may: boolean | null }) =>
+  may && (
+    <Link
+      href="/shipments/new"
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 8,
+        background: '#129AF1',
+        color: 'var(--byk-bg)',
+        border: 'none',
+        borderRadius: 6,
+        padding: '9px 20px',
+        fontFamily: "'Poppins',sans-serif",
+        fontWeight: 700,
+        fontSize: 13,
+        letterSpacing: '0.03em',
+        textDecoration: 'none',
+      }}
+    >
+      + NEW SHIPMENT
+    </Link>
+  )
 
 export default async function ShipmentsPage() {
   const supabase = await createClient()
   const me = await getMe()
   const TENANT = me?.tenant_id || ''
-  const [list, shared] = await Promise.all([recentShipments(supabase, TENANT), shipmentsSharedWithMe(supabase)])
+  const [list, shared, mayCreate] = await Promise.all([
+    recentShipments(supabase, TENANT),
+    shipmentsSharedWithMe(supabase),
+    createsShipments(supabase),
+  ])
   const [shipments, sharedWithMe] = [needed(list), needed(shared)]
   const shown = shipments?.length ?? 0
   const total = list.count ?? shown
@@ -43,26 +80,7 @@ export default async function ShipmentsPage() {
             {total > shown && <span>{` · The newest ${shown} are shown`}</span>}
           </div>
         </div>
-        <Link
-          href="/shipments/new"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 8,
-            background: '#129AF1',
-            color: 'var(--byk-bg)',
-            border: 'none',
-            borderRadius: 6,
-            padding: '9px 20px',
-            fontFamily: "'Poppins',sans-serif",
-            fontWeight: 700,
-            fontSize: 13,
-            letterSpacing: '0.03em',
-            textDecoration: 'none',
-          }}
-        >
-          + NEW SHIPMENT
-        </Link>
+        <NewShipmentLink may={mayCreate} />
       </div>
 
       {/* Gradient rule */}

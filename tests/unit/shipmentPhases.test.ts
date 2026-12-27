@@ -5,7 +5,7 @@ import { PhaseList, toolsOf } from '@/features/shipments/detail'
 import { stepsByPhase, toolOfStep } from '@/features/shipments/lib/phases'
 import type { SystemTool } from '@/lib/tools'
 
-vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: () => {} }) }))
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: () => {} }), usePathname: () => '/shipments/s' }))
 
 const phase = (id: string, position: number) => ({ id, position, name: 'Phase ' + id })
 const step = (id: string, position: number, of: ReturnType<typeof phase> | null) => ({
@@ -44,6 +44,15 @@ describe('the process on the page of a shipment', () => {
     expect(toolOfStep(tools, 'HIDDEN')?.code).toBe('HIDDEN')
     expect(toolOfStep(tools, 'OFF')).toBeUndefined()
     expect(toolOfStep(tools, null)).toBeUndefined()
+  })
+
+  it('begins with THE TRIGGER: the day the shipment was created', () => {
+    const steps = [{ ...step('1', 1, phase('a', 1)), status: 'PENDING' }]
+    const m = { id: 's', reference: null, color: '#fff', canSkip: true, tools: [] }
+    const shown = (created?: string) =>
+      renderToStaticMarkup(createElement(PhaseList, { steps: steps as never, m: { ...m, created } }))
+    expect(shown('2026-12-27T10:00:00Z')).toMatch(/THE TRIGGER.*27 Dec 2026.*Phase a/)
+    expect(shown()).not.toContain('THE TRIGGER')
   })
 
   it('no answer is not shown as "no steps"', () => {

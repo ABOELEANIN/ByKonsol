@@ -176,7 +176,7 @@ export const AI_KINDS: Kind[] = ['AI_AGENT', 'AI_ROUTER', 'AI_EXTRACT', 'AI_WRIT
 export const FALLBACK_KINDS: Kind[] = ['AI_AGENT', 'AI_ROUTER', 'AI_EXTRACT', 'AI_WRITE', 'SUBFLOW']
 export const STEP_KINDS: Kind[] = ['TASK', 'DECISION', 'APPROVAL']
 export const KIND: Record<Kind, { label: string; color: string; hint: string }> = {
-  START: { label: 'TRIGGER', color: C.amber, hint: 'What starts a run' },
+  START: { label: 'THE TRIGGER', color: C.amber, hint: 'What starts a run' },
   TASK: { label: 'TASK', color: C.blue, hint: 'Work for a department or function, with its form' },
   DECISION: {
     label: 'YES / NO',

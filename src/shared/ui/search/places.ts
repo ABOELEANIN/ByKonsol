@@ -60,7 +60,7 @@ export const PAGES: Hit[] = [
 ].map(([title, href, keys]) => ({ type: 'Page', id: href, title, href, keys }))
 
 export const ACTIONS: Hit[] = [
-  ['New shipment', '/shipments/new', 'create add booking'],
+  ['New shipment', '/shipments/new', 'create add booking the trigger step 1'],
   ['Download purchase order form', '/orders/purchase', 'excel template upload import po'],
   ['Download sales order form', '/orders/sales', 'excel template upload import so'],
   ['New organization', '/platform/organizations', 'organization organisation company create add client tenant'],
