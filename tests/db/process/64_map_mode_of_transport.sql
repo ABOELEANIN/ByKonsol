@@ -37,7 +37,7 @@ do $$ begin perform t.import('MOT-L1', 1, 1, jsonb_build_object('shipment_id', t
 reset role;
 select t.ok('landed cost', 'goods that came by ship and truck say both', cst.fn_way_of(array[t.decl('MOT-L1')]) -> 'mots' = '["ROAD", "SEA"]', cst.fn_way_of(array[t.decl('MOT-L1')])::text);
 update cst.declaration set discharge_place = null where id = t.decl('MOT-L1');
-update public.shipments set port_of_discharge = 'egsok', mot_code = 'AFR' where id = t.id('MOT-MANY');
+update public.shipments set port_of_discharge = 'egsok', mot_code = 'FRF' where id = t.id('MOT-MANY');
 delete from ops.leg where shipment_id = t.id('MOT-MANY');
-select t.ok('landed cost', 'without them the shipment says the port and the mode', (select (w -> 'mots')::text || (w #>> '{ports,0,code}') from cst.fn_way_of(array[t.decl('MOT-L1')]) w) = '["AIR"]EGSOK', cst.fn_way_of(array[t.decl('MOT-L1')])::text);
+select t.ok('landed cost', 'without them the shipment says the port and the mode', (select (w -> 'mots')::text || (w #>> '{ports,0,code}') from cst.fn_way_of(array[t.decl('MOT-L1')]) w) = '["ROAD"]EGSOK', cst.fn_way_of(array[t.decl('MOT-L1')])::text);
 select t.ok('landed cost', 'goods without a declaration have neither', cst.fn_way_of('{null}') = '{"mots": [], "ports": []}');
