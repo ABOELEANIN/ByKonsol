@@ -77,6 +77,23 @@ const beginOf = (d: { flow_version: number | null; created_at: string | null } |
   created: d?.created_at,
 })
 
+type Parts = {
+  id: string
+  plan: ShipmentPlan | null
+  services: ShipmentServices | null
+  tender: ShipmentTender | null
+}
+/** THE PLAN, step 2 of every process: the route, then the services, then the tender */
+function PlanParts({ id, plan, services, tender }: Parts) {
+  return (
+    <>
+      <PlanCard shipmentId={id} plan={plan} />
+      {services && <ServiceCard key={`${services.mot} ${services.planned}`} shipmentId={id} services={services} />}
+      {tender?.ready && <TenderCard key={tenderKey(tender)} shipmentId={id} tender={tender} />}
+    </>
+  )
+}
+
 export default async function ShipmentDetailPage(props: { params: Promise<{ id: string }> }) {
   const { id } = await props.params
   const supabase = await createClient()
@@ -130,8 +147,6 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
   const tools = rowsOf<SystemTool>(toolRows)
   const { reference, module_code } = shipment
   const plan = recordOf<ShipmentPlan>(planned)
-  const services = recordOf<ShipmentServices>(needs)
-  const tender = recordOf<ShipmentTender>(rates)
 
   return (
     <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
@@ -141,9 +156,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
       {shared && isShared(shared, isManager) && (
         <SharedShipmentCard shipmentId={id} initial={shared} isLogisticsManager={isManager} />
       )}
-      <PlanCard shipmentId={id} plan={plan} />
-      {services && <ServiceCard key={`${services.mot} ${services.planned}`} shipmentId={id} services={services} />}
-      {tender?.ready && <TenderCard key={tenderKey(tender)} shipmentId={id} tender={tender} />}
+      <PlanParts {...{ id, plan }} services={recordOf(needs)} tender={recordOf(rates)} />
       <ShipmentFacts shipment={shipment} detail={detail} />
       <OrdersCard shipmentId={id} module={module_code ?? ''} home={recordOf<ShipmentOrders>(orders)} />
       <GoodsCard shipmentId={id} goods={recordOf<Goods>(goods)} />
