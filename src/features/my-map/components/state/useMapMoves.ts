@@ -1,8 +1,9 @@
 import { useEffect, type RefObject } from 'react'
-import { kmDist, PICKED, zDist, type LMap, type Sel } from '../../lib/map-helpers'
+import { kmDist, zDist, type LMap, type Sel } from '../../lib/map-helpers'
 import { pointsOf } from '../../lib/mapFilter'
 import type { MapSource } from '../../lib/mapSource'
 import type { Ship } from '../../lib/mapLib'
+import { pickedView } from '../../lib/viewSettings'
 
 type In = {
   view: '3D' | '2D'
@@ -19,7 +20,7 @@ type In = {
 export function useMapMoves({ view, w3Ready, mapReady, w3Ref, mapRef, q, ships, setSel }: In) {
   // one way to move either map
   const flyTo = (lat: number, lon: number, onTheWay: boolean) => {
-    const { km, zoom } = onTheWay ? PICKED.way : PICKED.place
+    const { km, zoom } = pickedView(onTheWay)
     if (view === '3D') {
       w3Ref.current?.flyTo(lat, lon, kmDist(km))
       return

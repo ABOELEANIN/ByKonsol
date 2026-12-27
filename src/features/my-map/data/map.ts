@@ -11,6 +11,13 @@ export const myMapFind = (db: Db, args: RpcArgs<'fn_my_map'>) => db.rpc('fn_my_m
 /** public.fn_map_order_search */
 export const mapOrderSearch = (db: Db, args: RpcArgs<'fn_map_order_search'>) => db.rpc('fn_map_order_search', args)
 
+/** public.fn_map_view: the view settings that differ from the standard */
+export const mapView = (db: Db) => db.rpc('fn_map_view')
+
+/** public.fn_map_view_save: takes the place of all earlier ones (Portal Super Admin only) */
+export const mapViewSave = (db: Db, view: RpcArgs<'fn_map_view_save'>['p_view']) =>
+  db.rpc('fn_map_view_save', { p_view: view })
+
 /** public.fn_truck_shipments */
 export const truckShipments = (db: Db) => db.rpc('fn_truck_shipments')
 
