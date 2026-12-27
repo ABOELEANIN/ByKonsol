@@ -1,5 +1,5 @@
 'use client'
-// RESET DEMO: visitors of TRY A DEMO edit the demo organizations; this puts back what they changed (core.demo_change).
+// The demo organizations go back to their starting point every 48 hours (core.fn_demo_reset_job); RESET DEMO does it now.
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { unread } from '@/shared/lib/answers'
@@ -7,7 +7,7 @@ import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { Btn, C, errMsg, exo, useToast } from '@/shared/ui/kit'
 import { demoReset, demoState } from '../data/admin'
 
-type State = { changes: number; reset_at: string | null }
+type State = { changes: number; reset_at: string | null; next_at: string }
 
 const Line = ({ name, children }: { name: string; children: ReactNode }) => (
   <div
@@ -50,7 +50,7 @@ export default function DemoReset() {
     setBusy(false)
     setAsked(false)
     if (error) return flash(errMsg(error), false)
-    flash('The demo is as it was before the visitors.')
+    flash('The demo is back at its starting point.')
     await load()
   }
 
@@ -58,14 +58,15 @@ export default function DemoReset() {
     <div style={{ padding: '16px 20px' }}>
       {node}
       <p style={{ fontFamily: exo, fontSize: 13, color: C.sec, margin: '0 0 16px' }}>
-        Visitors who come in with Try a demo can edit the demo organizations. RESET DEMO puts back everything they
-        changed. Changes made by people who signed in with a password stay.
+        Whatever people change in the demo organizations goes back to the starting point every 48 hours. What they made
+        since the last reset is removed. RESET DEMO does it now.
       </p>
       <NoAnswer why={why} again={load} />
       {state && (
         <>
-          <Line name="Changes of visitors since the last reset">{state.changes}</Line>
+          <Line name="Changes since the last reset">{state.changes}</Line>
           <Line name="Last reset">{state.reset_at ? new Date(state.reset_at).toLocaleString() : '—'}</Line>
+          <Line name="Next automatic reset">{new Date(state.next_at).toLocaleString()}</Line>
           <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', flexWrap: 'wrap', paddingTop: 12 }}>
             {asked && (
               <Btn small variant="ghost" color={C.muted} disabled={busy} onClick={() => setAsked(false)}>

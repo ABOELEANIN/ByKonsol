@@ -40,7 +40,7 @@ create function t.demo_look(p_moment text) returns void language plpgsql as $$
 declare c text;
 begin
   for c in select x.oid::regclass::text from pg_class x join pg_namespace n on n.oid = x.relnamespace where x.relkind = 'r' and not x.relispartition and n.nspname in ('public', 'core', 'goods_services', 'md', 'cst', 'ops')
-    and x.oid::regclass::text !~ '^(core\.demo_change|core\.demo_reset|(public\.)?(audit_log|cache_.*|rpt_.*|aim_.*|act_as_log|app_error_log|order_edit_locks|user_sessions))$'
+    and x.oid::regclass::text !~ '^(core\.demo_change|core\.demo_reset|core\.demo_copy|(public\.)?(audit_log|cache_.*|rpt_.*|aim_.*|act_as_log|app_error_log|order_edit_locks|user_sessions))$'
   loop execute format('insert into t.demo_print select %L, %L, md5(coalesce(string_agg(h, %L order by h), %L)) from (select md5(to_jsonb(r)::text) h from %s r) q', p_moment, c, '', '', c); end loop;
 end $$;
 create temp table po_was as select order_date, updated_at from public.purchase_orders where id = t.id('po');
@@ -126,6 +126,55 @@ set role authenticated;
 select public.fn_demo_reset();
 reset role;
 select t.ok('demo', 'it stays on their list and leaves the list of the demo', (select count(*) = 1 from core.organization_partners p join core.organizations v on v.org_uid = p.partner_uid where v.organization_id = t.id('visitor two')));
+-- every 48 hours: also what people with a password and a portal admin at work changed
+create function pg_temp.signs_in(k text) returns void language sql as $$
+  select set_config('request.jwt.claims', json_build_object('sub', t.id(k), 'role', 'authenticated', 'aal', 'aal2', 'session_id', gen_random_uuid(), 'amr', json_build_array(json_build_object('method', 'password')))::text, false),
+    set_config('request.jwt.claim.sub', t.id(k)::text, false), set_config('byk.ctx', '', false), set_config('byk.demo', '', false) $$;
+create function pg_temp.script() returns void language sql as $$
+  select set_config('request.jwt.claims', '{}', false), set_config('request.jwt.claim.sub', '', false), set_config('byk.ctx', '', false), set_config('byk.demo', '', false) $$;
+select pg_temp.script();
+update public.purchase_orders set notes = 'starting point' where id = t.id('po');
+select t.ok('demo', 'what a script writes is the starting point', not exists (select 1 from core.demo_change));
+insert into core.organization_partners (organization_uid, partner_uid) select o.org_uid, v.org_uid from core.organizations o, core.organizations v where o.organization_id = t.id('NILE') and v.organization_id = t.id('OTHER') on conflict do nothing;
+select t.ok('demo', 'a Portal Customer that only a demo organization has on its list', core.fn_demo_org_ours((select org_uid::text from core.organizations where organization_id = t.id('OTHER'))) and core.portal_account(t.id('OTHER')) = 'customer');
+create temp table admin_was as select full_name, updated_at from public.users where id = t.id('platform');
+truncate t.demo_print;
+select t.demo_look('before');
+set role authenticated;
+select pg_temp.signs_in('manager');
+select t.ship('PASSWORD-SHIP');
+reset role;
+update public.purchase_orders set notes = 'tested' where id = t.id('po');
+set role authenticated;
+select t.keep('password vendor', (public.fn_request_stakeholder('Password Vendor', '199999995', 'EG', 'VENDOR')->>'id')::uuid);
+select pg_temp.signs_in('other_manager');
+reset role;
+with x as (insert into public.shipments (tenant_id, template_id, module_id, reference) values (t.id('OTHER'), t.id('template'), t.id('module'), 'NOT-DEMO') returning id) select t.keep('NOT-DEMO', id) from x;
+select t.ok('demo', 'what people with a password change in the demo waits for the reset', (select count(*) > 5 and bool_and(not by_visitor) from core.demo_change));
+select t.ok('demo', 'and keeps its own work', not exists (select 1 from core.demo_change c where c.row_key ->> 'id' = t.id('NOT-DEMO')::text or t.id('OTHER')::text in (c.old_row ->> 'tenant_id', c.new_row ->> 'tenant_id')));
+select pg_temp.signs_in('platform');
+update public.shipments set incoterm = 'FOB' where id = t.id('NOT-DEMO');
+update public.users set full_name = 'At WORK' where id = t.id('platform');
+select t.ok('demo', 'nor is the work of a portal admin elsewhere, or their own profile', not exists (select 1 from core.demo_change c where c.table_name = 'public.users' or c.row_key ->> 'id' = t.id('NOT-DEMO')::text));
+update public.users set is_active = false where id = t.id('seller');
+select t.ok('demo', 'a portal admin who changes a demo organization is', exists (select 1 from core.demo_change c where c.table_name = 'public.users' and c.row_key ->> 'id' = t.id('seller')::text));
+select pg_temp.script();
+select t.ok('demo', 'not due the day between', core.fn_demo_reset_job('2026-12-30 03:00+00') is null and exists (select 1 from core.demo_change));
+select t.ok('demo', 'nor before it began', core.fn_demo_reset_job('2026-12-27 03:00+00') is null);
+select t.ok('demo', 'every 48 hours, over the end of a month and a year', core.fn_demo_next('2026-12-27 20:00+00') = '2026-12-29 03:00+00' and core.fn_demo_next('2026-12-29 03:00+00') = '2026-12-31 03:00+00' and core.fn_demo_next('2026-12-31 04:00+00') = '2027-01-02 03:00+00');
+select t.ok('demo', 'the reset by itself', core.fn_demo_reset_job('2026-12-31 03:00+00') > 5);
+select t.ok('demo', 'is written down, with a copy of what went', (select r.automatic and r.by_user is null and r.changes > 5 and exists (select 1 from core.demo_copy c where c.reset_id = r.id and c.op = 'I' and c.row ->> 'reference' = 'PASSWORD-SHIP') from core.demo_reset r order by r.id desc limit 1));
+select t.ok('demo', 'it does not run twice', core.fn_demo_reset_job(now()) is null);
+delete from public.shipments where id = t.id('NOT-DEMO');
+select t.ok('demo', 'the profile of the portal admin stays', (select full_name = 'At WORK' from public.users where id = t.id('platform')));
+set session_replication_role = replica;
+update public.users u set full_name = w.full_name, updated_at = w.updated_at from admin_was w where u.id = t.id('platform');
+set session_replication_role = origin;
+select t.ok('demo', 'orders, shipments and people are back', (select notes = 'starting point' from public.purchase_orders where id = t.id('po')) and (select is_active from public.users where id = t.id('seller'))
+  and not exists (select 1 from public.shipments where id = t.id('PASSWORD-SHIP')) and not exists (select 1 from core.organizations where organization_id = t.id('password vendor')));
+select t.demo_look('after');
+select t.ok('demo', 'what the 48 hours leave different: ' || b.tbl, false, 'differs')
+from t.demo_print b join t.demo_print a on a.tbl = b.tbl and a.moment = 'after' where b.moment = 'before' and a.hash <> b.hash;
 set role authenticated;
 select pg_temp.comes_in('otp');
 select t.refused('demo', 'a visitor cannot ask for the list of demos', 'select * from public.fn_demo_list()', 'permission denied');

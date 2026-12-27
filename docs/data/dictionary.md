@@ -1,9 +1,9 @@
 # Data dictionary
 
-ISO/IEC 11179. Made from the descriptions in the database (`COMMENT ON`) after migration `20261227090000_material_made_to_order` by `npm run db:docs`. Do not edit by hand: change the
+ISO/IEC 11179. Made from the descriptions in the database (`COMMENT ON`) after migration `20261228091500_demo_every_48_hours` by `npm run db:docs`. Do not edit by hand: change the
 description in a migration and make it again.
 
-- Table level (this page): every table and view in the business schemas. 520 of 521 have a description.
+- Table level (this page): every table and view in the business schemas. 532 of 533 have a description.
 - Column level: run [`scripts/db-dictionary.sql`](../../scripts/db-dictionary.sql) for every column with its type and description.
 - Partitions (for example the monthly parts of `audit.change_log`) are left out; they share the description of their parent.
 
@@ -25,24 +25,25 @@ description in a migration and make it again.
 
 ## core
 
-| Table                             | Kind  | Description                                                                                                                                                                     |
-| --------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `core.demo_account`               | table | Demo organizations offered on the sign-in page, each with the Logistics Manager as whom a visitor comes in. is_open false takes one off the page. Written by core.fn_demo_offer |
-| `core.demo_change`                | table | What demo visitors changed since the last RESET DEMO: the row before the change, and which columns. Emptied by core.fn_demo_undo. new_row only for tables without a primary key |
-| `core.demo_reset`                 | table | When the demo was put back with RESET DEMO, by whom and how many changes of visitors went                                                                                       |
-| `core.org_identifiers`            | table | Official identifiers of an organization (tax id, commercial register, EORI, SWIFT...), one row per scheme and value.                                                            |
-| `core.org_locations`              | table | Sites and addresses of an organization (HQ, branches, warehouses, customs sites).                                                                                               |
-| `core.org_role`                   | table | Roles an organization plays (portal customer, vendor, customer, LSP, bank, authority...); one row per organization and role.                                                    |
-| `core.org_role_type`              | table | Reference list of organization role codes with labels, group and allowed modules.                                                                                               |
-| `core.org_tenant_link`            | table | Which portal customer (tenant) can see which organization.                                                                                                                      |
-| `core.org_type`                   | table | Organization types: what an organization is. Names in 12 languages.                                                                                                             |
-| `core.organization_partner_roles` | table | Commercial terms per portal customer, partner and role (currency, payment terms, credit limit, Incoterm, validity).                                                             |
-| `core.organization_partners`      | table | A portal customer's own partner record for an organization: internal code, display name, approval status.                                                                       |
-| `core.organizations`              | table | Every organization in one table (ByKonsol, portal customers, partners, banks, government, NGOs); told apart by core.org_role.                                                   |
-| `core.partner_code_link`          | table | Maps a portal customer's internal partner code to the organization (org_uid).                                                                                                   |
-| `core.sync_issue`                 | table | Problems met while syncing partner data between master data and core tables, until resolved.                                                                                    |
-| `core.tax_id_formats`             | table | Tax id pattern and display mask per country, used to validate tax ids.                                                                                                          |
-| `core.v_partner_organization`     | view  | Read view: each portal customer's partners with code, type, name, country and status.                                                                                           |
+| Table                             | Kind  | Description                                                                                                                                                                                   |
+| --------------------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core.demo_account`               | table | Demo organizations offered on the sign-in page, each with the Logistics Manager as whom a visitor comes in. is_open false takes one off the page. Written by core.fn_demo_offer               |
+| `core.demo_change`                | table | What people changed in the demo organizations since the last reset: the row before the change, and which columns. Emptied by core.fn_demo_undo. new_row only for tables without a primary key |
+| `core.demo_copy`                  | table | Backup of the last five resets of the demo: every touched row as it was just before the reset. op: I made since the last reset, U changed, D deleted, H hung on a row that went               |
+| `core.demo_reset`                 | table | When the demo was put back, by whom (nobody when automatic) and how many changes went                                                                                                         |
+| `core.org_identifiers`            | table | Official identifiers of an organization (tax id, commercial register, EORI, SWIFT...), one row per scheme and value.                                                                          |
+| `core.org_locations`              | table | Sites and addresses of an organization (HQ, branches, warehouses, customs sites).                                                                                                             |
+| `core.org_role`                   | table | Roles an organization plays (portal customer, vendor, customer, LSP, bank, authority...); one row per organization and role.                                                                  |
+| `core.org_role_type`              | table | Reference list of organization role codes with labels, group and allowed modules.                                                                                                             |
+| `core.org_tenant_link`            | table | Which portal customer (tenant) can see which organization.                                                                                                                                    |
+| `core.org_type`                   | table | Organization types: what an organization is. Names in 12 languages.                                                                                                                           |
+| `core.organization_partner_roles` | table | Commercial terms per portal customer, partner and role (currency, payment terms, credit limit, Incoterm, validity).                                                                           |
+| `core.organization_partners`      | table | A portal customer's own partner record for an organization: internal code, display name, approval status.                                                                                     |
+| `core.organizations`              | table | Every organization in one table (ByKonsol, portal customers, partners, banks, government, NGOs); told apart by core.org_role.                                                                 |
+| `core.partner_code_link`          | table | Maps a portal customer's internal partner code to the organization (org_uid).                                                                                                                 |
+| `core.sync_issue`                 | table | Problems met while syncing partner data between master data and core tables, until resolved.                                                                                                  |
+| `core.tax_id_formats`             | table | Tax id pattern and display mask per country, used to validate tax ids.                                                                                                                        |
+| `core.v_partner_organization`     | view  | Read view: each portal customer's partners with code, type, name, country and status.                                                                                                         |
 
 ## cst
 
@@ -335,6 +336,7 @@ description in a migration and make it again.
 | `ops.deploy_test_run`         | table | Runs of a change on ByKONSOL-test, recorded by its thread. The DB lane needs one that passed. Written by ops.fn_test_record                                                                            |
 | `ops.field_alias`             | table | Other names for standard shipment fields, used to map form answers into ops tables.                                                                                                                    |
 | `ops.field_dictionary`        | table | Standard shipment fields and the ops table/column each one is saved to.                                                                                                                                |
+| `ops.freight_type`            | table | For each mode of transport the equipment types, or the steps of volume or weight, that a tender can ask the freight for                                                                                |
 | `ops.leg`                     | table | Transport legs of a shipment: mode, carrier, vessel or flight, voyage, from/to and dates.                                                                                                              |
 | `ops.line_departure`          | table | What of a line of a shipment left with a departure (milestone, leg, completion), and how much of it was free to go at that moment. Append only                                                         |
 | `ops.made_for`                | table | How much of a purchase order line is bought for a line of a sales order (make to order). The rest of the line is stock (make to stock). factor turns the unit of the order into the unit of the goods. |
@@ -348,6 +350,8 @@ description in a migration and make it again.
 | `ops.order_message`           | table | What the ERP sent and what became of it: taken in, already here, or refused with the reason.                                                                                                           |
 | `ops.order_revision`          | table | Every approved version of an order with all its terms, as it came from the ERP or was recorded here. Only added to.                                                                                    |
 | `ops.order_source`            | table | The ERP and other systems of an organization that send approved orders. Only a hash of the key is kept.                                                                                                |
+| `ops.party_route`             | table | The usual route of a vendor or customer, by kind of shipment and mode of transport; it fills THE MOVEMENT of a new shipment                                                                            |
+| `ops.provider_mode`           | table | The modes of transport a service provider works with; a tender offers only the providers that fit the shipment                                                                                         |
 | `ops.service_bill`            | table | What a line, port or forwarder billed for one consignment, beside what the price of the contract gives. A bill that differs is no cost before a second person accepted it or an amount was agreed.     |
 | `ops.service_bill_event`      | table | What happened to a bill of a service provider, who did it and why. Never changed.                                                                                                                      |
 | `ops.shipment_cargo`          | table | Cargo totals of a shipment (weights, volume, packages, free days).                                                                                                                                     |
@@ -355,9 +359,17 @@ description in a migration and make it again.
 | `ops.shipment_line`           | table | Goods lines of a shipment, linked to PO/SO lines and to a consignment unit.                                                                                                                            |
 | `ops.shipment_line_event`     | table | How much of an order line was picked, packed, sent, delivered and sent back. A mistake is taken back by a second row. Only added to.                                                                   |
 | `ops.shipment_order`          | table | The approved orders that a shipment starts from: purchase orders inbound, sales orders outbound.                                                                                                       |
+| `ops.shipment_plan`           | table | THE PLAN of a shipment: its facilities and the port of filing. Mode of transport, port of loading and port of discharge stay in public.shipments                                                       |
 | `ops.shipment_reference`      | table | Reference numbers of a shipment (B/L, AWB, booking, customer reference...).                                                                                                                            |
+| `ops.shipment_service`        | table | THE SERVICE: the services of Goods & Services that a shipment needs, chosen by the Logistics team                                                                                                      |
 | `ops.tariff_line`             | table | What a contract or tariff gives and charges: service, port, container size, free days. The prices are in ops.tariff_step.                                                                              |
 | `ops.tariff_step`             | table | Price per day of a tariff line from a day on, until the next step begins. Day 1 is the first day after the arrival.                                                                                    |
+| `ops.tender`                  | table | THE TENDER: the spot quotes of a shipment, asked from up to five service providers under one number                                                                                                    |
+| `ops.tender_carrier`          | table | The carriers (2PL) that the Logistics team prefers for a tender, at most three                                                                                                                         |
+| `ops.tender_comparison`       | table | The offer the Logistics team chose among the quotes of a tender, and what the Logistics Manager or Director decided. APPROVED assigns the service provider and the carrier                             |
+| `ops.tender_provider`         | table | The service providers a tender is for, at most five                                                                                                                                                    |
+| `ops.tender_service`          | table | The services that a tender asks a price for                                                                                                                                                            |
+| `ops.tender_type`             | table | The equipment types, or steps of volume or weight, that the Logistics team asks the freight for                                                                                                        |
 | `ops.v_deploy_lane`           | view  | Every lane now: who works, who waits (oldest first by asked_at), and the last turn with its result                                                                                                     |
 | `ops.v_invoice_line_pick`     | view  | Read view: invoice lines with the quantity already declared, for picking into declarations.                                                                                                            |
 | `ops.work_right`              | table | How far each work role goes in each area. Lines without an organization are the standard; a line of an organization counts before it.                                                                  |

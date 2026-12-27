@@ -138,7 +138,10 @@ it('the sign-in page: the list opens and closes, and says when a demo does not o
 })
 
 it('RESET DEMO asks first, resets, and shows a refusal', async () => {
-  const fake = fakeDb({ 'rpc.fn_demo_state': { changes: 12, reset_at: null }, 'rpc.fn_demo_reset': 12 })
+  const fake = fakeDb({
+    'rpc.fn_demo_state': { changes: 12, reset_at: null, next_at: '2026-12-29T03:00:00Z' },
+    'rpc.fn_demo_reset': 12,
+  })
   now.own = fake.db
   const card = await partOf(DemoReset, {})
   const resets = () => fake.calls.filter(c => c.on === 'rpc.fn_demo_reset').length
@@ -146,15 +149,16 @@ it('RESET DEMO asks first, resets, and shows a refusal', async () => {
   await press(card.button('CANCEL'))
   expect(resets()).toBe(0)
   await press(card.button('RESET DEMO'))
-  fake.answers['rpc.fn_demo_state'] = { changes: 0, reset_at: '2026-12-25T00:00:00Z' }
+  fake.answers['rpc.fn_demo_state'] = { changes: 0, reset_at: '2026-12-25T00:00:00Z', next_at: '2026-12-29T03:00:00Z' }
   await press(card.button('YES, RESET THE DEMO'))
   expect(resets()).toBe(1)
-  expect(card.at.textContent).toContain('The demo is as it was before the visitors.')
+  expect(card.at.textContent).toContain('The demo is back at its starting point.')
+  expect(card.at.textContent).toContain(new Date('2026-12-29T03:00:00Z').toLocaleString())
   expect(card.button('RESET DEMO')?.disabled).toBe(true)
   await card.leave()
 
   Object.assign(fake.answers, {
-    'rpc.fn_demo_state': { changes: 3, reset_at: null },
+    'rpc.fn_demo_state': { changes: 3, reset_at: null, next_at: '2026-12-29T03:00:00Z' },
     'rpc.fn_demo_reset': { error: { message: 'Only a Portal Admin can reset the demo.' } },
   })
   const other = await partOf(DemoReset, {})
