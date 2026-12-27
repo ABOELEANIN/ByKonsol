@@ -34,8 +34,11 @@ const SIGNS = { POL: 'loading', POD: 'discharge', POF: 'filing' }
 export const portSign = (role: keyof typeof SIGNS) => `${FOLDER}pin-port-of-${SIGNS[role]}.webp`
 
 const SHIP = { CONTAINER: 'container', BULK: 'bulk', TANKER: 'tanker', RORO: 'roro' }
-/** Tomnya, Dababa, Jumbo and the 45 ft trailer; every other truck is the long one */
-const TRUCK: Record<string, string> = { TMN: 'truck-tmn', DBB: 'truck-dbb', JMB: 'truck-jmb', T45: 'truck-t45' }
+/** Tomnya, Dababa, Jumbo, the 45 ft trailer and the courier van; every other truck is the long one */
+const TRUCK: Record<string, string> = {
+  ...{ TMN: 'truck-tmn', DBB: 'truck-dbb', JMB: 'truck-jmb', T45: 'truck-t45' },
+  DEX: 'van-courier',
+}
 /** A plane, the right kind of truck or the right kind of ship, seen from above with the front up */
 export function vehiclePicture(kind: string, type?: string | null) {
   if (kind === 'FLIGHT') return `${FOLDER}plane.webp`

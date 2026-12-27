@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { Sign } from '@/shared/ui/Sign'
 import type { StartChoices } from '../../lib/goods'
 import { font } from '../detail/look'
 
@@ -25,7 +26,8 @@ export function AskToShip({ choices }: { choices: StartChoices | null }) {
     >
       <div>
         <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--byk-text)' }}>
-          Goods of approved orders issued to your organization are ready to ship
+          <Sign name="shipping-request" size={26} />{' '}
+          <span>Goods of approved orders issued to your organization are ready to ship</span>
         </div>
         <div style={{ display: 'flex', gap: 16, fontSize: 13, color: 'var(--byk-dim)', marginTop: 4 }}>
           {count('Purchase orders', purchase)}

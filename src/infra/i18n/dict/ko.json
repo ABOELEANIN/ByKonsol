@@ -11819,6 +11819,7 @@
   "Choose the services from the list": "목록에서 서비스를 선택하세요",
   "Shipment services": "선적 서비스",
   "Domestic Express (DEX)": "국내 특송 (DEX)",
+  "Courier van (DEX)": "택배 밴 (DEX)",
   "A tender lists the service providers that work with the mode of transport of the shipment.": "입찰에는 선적의 운송 수단을 취급하는 서비스 업체가 표시됩니다.",
   "Its modes of transport are not set yet": "운송 수단이 아직 설정되지 않았습니다",
   "THE TENDER": "입찰",

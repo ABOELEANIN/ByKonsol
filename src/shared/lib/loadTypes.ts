@@ -54,6 +54,13 @@ const ABROAD = [
   { code: 'FEX', label: 'Express (FEX)' },
   ...LOAD_TYPES.map(({ code, label }) => ({ code, label })),
 ]
+type ModeIcon = `mode-${'afr' | 'fex' | 'dex'}`
+/** The modes without a load type or a truck of their own */
+export const OTHER_MODES: { code: string; label: string; icon: ModeIcon }[] = [
+  { code: 'AFR', label: 'Air freight (AFR)', icon: 'mode-afr' },
+  { code: 'FEX', label: 'Express (FEX)', icon: 'mode-fex' },
+  { code: 'DEX', label: 'Domestic Express (DEX)', icon: 'mode-dex' },
+]
 type Truck = { code: string; label: string; icon: `truck-${'tmn' | 'dbb' | 'jmb' | 't45'}` }
 export const TRUCKS: Truck[] = [
   { code: 'TMN', label: 'Tomnya, very small truck (TMN)', icon: 'truck-tmn' },
@@ -61,20 +68,39 @@ export const TRUCKS: Truck[] = [
   { code: 'JMB', label: 'Jumbo truck (JMB)', icon: 'truck-jmb' },
   { code: 'T45', label: 'Trailer 45 ft (T45)', icon: 'truck-t45' },
 ]
+/** What My MAP draws on the road for a shipment at home, the smallest first: the courier van of DEX and the trucks */
+const VEHICLES = [{ code: 'DEX', label: 'Courier van (DEX)' }, ...TRUCKS]
+/** The equipment a freight quote is asked for (ops.freight_type), where its code is not a truck above. The pictures of
+ *  the Jumbo and the trailer show an open Jumbo (JMO) and a closed trailer (TRC). Steps of weight and volume have none. */
+export const EQUIPMENT = {
+  '20GP': 'load-fcl',
+  '40GP': 'load-fcl',
+  '40HC': 'load-fcl',
+  '40FR': 'container-flat-rack',
+  '40RF': 'container-reefer',
+  JMO: 'truck-jmb',
+  JMC: 'truck-jmc',
+  TRO: 'truck-tro',
+  TRC: 'truck-t45',
+} as const
 /** What a shipment at home can travel with; the same as ops.fn_flow_modes in the database */
 const HOME = [...TRUCKS, { code: 'DEX', label: 'Domestic Express (DEX)' }].map(({ code, label }) => ({ code, label }))
-/** The name of a truck at home (TMN, DBB, JMB, T45); empty for another code */
-export const truckLabel = (code: string | null | undefined) => TRUCKS.find(t => t.code === code)?.label ?? ''
-/** The trucks that occur, the smallest first */
-export const trucksAmong = (codes: (string | null | undefined)[]) => TRUCKS.filter(t => codes.includes(t.code))
+/** The name of a vehicle at home (DEX, TMN, DBB, JMB, T45); empty for another code */
+export const truckLabel = (code: string | null | undefined) => VEHICLES.find(t => t.code === code)?.label ?? ''
+/** The vehicles that occur, the smallest first */
+export const trucksAmong = (codes: (string | null | undefined)[]) => VEHICLES.filter(t => codes.includes(t.code))
 export const modesOf = (flow: string) => (flow === 'LIN' || flow === 'LOU' ? HOME : ABROAD)
 
 const find = (code: string | null | undefined) => LOAD_TYPES.find(t => t.code === code)
 
 export const loadLabel = (code: string | null | undefined) => find(code)?.label ?? ''
 export const loadRule = (code: string | null | undefined) => find(code)?.rule ?? ''
-/** The picture of a load type or of a truck at home in the icon set */
-export const loadIcon = (code: string | null | undefined) => [...LOAD_TYPES, ...TRUCKS].find(t => t.code === code)?.icon
+const PICTURES = new Map<string, LoadIcon | Truck['icon'] | ModeIcon | (typeof EQUIPMENT)[keyof typeof EQUIPMENT]>([
+  ...Object.entries(EQUIPMENT),
+  ...[...LOAD_TYPES, ...TRUCKS, ...OTHER_MODES].map(t => [t.code, t.icon] as const),
+])
+/** The picture of a mode of transport, a load type, a truck or a type of equipment in the icon set */
+export const loadIcon = (code: string | null | undefined) => PICTURES.get(code ?? '')
 /** The load types for sea or land; none by air */
 export const loadsOf = (mode: string) => LOAD_TYPES.filter(t => t.mode === mode)
 /** The load types that occur, in the fixed order */

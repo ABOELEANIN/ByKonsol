@@ -11819,6 +11819,7 @@
   "Choose the services from the list": "सूची से सेवाएँ चुनें",
   "Shipment services": "शिपमेंट सेवाएँ",
   "Domestic Express (DEX)": "घरेलू एक्सप्रेस (DEX)",
+  "Courier van (DEX)": "कूरियर वैन (DEX)",
   "A tender lists the service providers that work with the mode of transport of the shipment.": "निविदा में वे सेवा प्रदाता दिखते हैं जो शिपमेंट के परिवहन साधन के साथ काम करते हैं।",
   "Its modes of transport are not set yet": "इसके परिवहन के साधन अभी तय नहीं हैं",
   "THE TENDER": "निविदा",

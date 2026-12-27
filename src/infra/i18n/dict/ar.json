@@ -11819,6 +11819,7 @@
   "Choose the services from the list": "اختر الخدمات من القائمة",
   "Shipment services": "خدمات الشحنات",
   "Domestic Express (DEX)": "النقل السريع الداخلي (DEX)",
+  "Courier van (DEX)": "سيارة توصيل (DEX)",
   "A tender lists the service providers that work with the mode of transport of the shipment.": "تعرض المناقصة مزودي الخدمات الذين يعملون بوسيلة نقل الشحنة.",
   "Its modes of transport are not set yet": "لم تُحدد وسائل النقل الخاصة به بعد",
   "THE TENDER": "المناقصة",

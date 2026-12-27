@@ -5,6 +5,7 @@ import { GROUPS, TOP, adminItems, modules, navItems, platformItems } from '@/fea
 import { FIELD_TYPES } from '@/features/work/forms'
 import { findIcons, iconEntries } from '@/features/platform/lib/iconUses'
 import { ownIconsCss } from '@/shared/lib/ownIcons'
+import { EQUIPMENT, loadIcon, modesOf } from '@/shared/lib/loadTypes'
 import {
   COMPLIANCE_ICONS,
   FIELD_ICONS,
@@ -44,6 +45,19 @@ it('every menu page, group and module, and every field type has a picture', () =
 it('every picture exists in dark and light', () => {
   const missing = ICON_NAMES.flatMap(n => ['dark', 'light'].map(t => `public/icons/v1/${t}/${pictureOf(n)}.webp`))
   expect(missing.filter(f => !existsSync(f))).toEqual([])
+})
+
+it('every mode of transport and type of equipment has a picture, a step of weight or volume has none', () => {
+  const codes = [...modesOf('FIN'), ...modesOf('LIN')].map(m => m.code)
+  expect([...codes, ...Object.keys(EQUIPMENT)].filter(c => !loadIcon(c))).toEqual([])
+  expect(['JMO', 'JMC', 'TRO', 'TRC', 'DEX'].map(loadIcon)).toEqual([
+    'truck-jmb',
+    'truck-jmc',
+    'truck-tro',
+    'truck-t45',
+    'mode-dex',
+  ])
+  expect(['<02CBM', '>50KGM', '', null].map(loadIcon)).toEqual([undefined, undefined, undefined, undefined])
 })
 
 it('ICON LIBRARY lists every icon once, with the place that shows it', () => {

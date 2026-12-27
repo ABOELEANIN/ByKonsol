@@ -81,6 +81,7 @@ export default function ServiceCard({ shipmentId, services }: { shipmentId: stri
     <EditCard<ShipmentServices, ServiceForm>
       id="shipment-services"
       title="THE SERVICE"
+      icon="the-service"
       note="Step 2, done by the Logistics team: choose the services that each move needs. What your organization arranges by the Incoterm is ticked at first."
       first={services}
       may={services.may && services.planned}

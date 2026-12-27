@@ -43,7 +43,10 @@ const TRUCKS: [string, (l: Load) => boolean][] = [
 const shared = <V>(all: V[]) => (new Set(all).size === 1 ? all[0] : null)
 
 /** A truck at home has its own model, whatever it carries */
-const AT_HOME: Record<string, string> = { TMN: 'truck-tmn', DBB: 'truck-dbb', JMB: 'truck-jmb', T45: 'truck-t45' }
+const AT_HOME: Record<string, string> = {
+  ...{ TMN: 'truck-tmn', DBB: 'truck-dbb', JMB: 'truck-jmb', T45: 'truck-t45' },
+  DEX: 'van-delivery',
+}
 
 function truckFor({ cargo, vtype, seed = 0 }: W3CloseUp) {
   const own = AT_HOME[vtype || '']

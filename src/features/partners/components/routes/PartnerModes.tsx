@@ -5,6 +5,7 @@ import { useT } from '@/infra/i18n/client'
 import { recordOf, unread } from '@/shared/lib/answers'
 import { modesOf } from '@/shared/lib/loadTypes'
 import { Btn, C } from '@/shared/ui/kit'
+import { LoadSign } from '@/shared/ui/LoadSign'
 import { providerModes, saveCarrierModes, saveProviderModes } from '../../data/partners'
 import { meta, Section } from '../partnersShared'
 import type { PartnerModel } from '../usePartner'
@@ -41,7 +42,7 @@ function Boxes({ ticked, set }: BoxProps) {
             checked={ticked.includes(m.code)}
             onChange={e => set(e.target.checked ? [...ticked, m.code] : ticked.filter(x => x !== m.code))}
           />
-          {t(m.label)}
+          <LoadSign load={m.code} /> <span>{t(m.label)}</span>
         </label>
       ))}
     </div>

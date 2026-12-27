@@ -1,7 +1,7 @@
 // What ICON LIBRARY lists: every icon of the app and the places that show it.
 import { NAV_CATALOG } from '@/features/navigation/catalog'
 import { FIELD_TYPES } from '@/features/work/forms'
-import { LOAD_TYPES, TRUCKS } from '@/shared/lib/loadTypes'
+import { LOAD_TYPES, OTHER_MODES, TRUCKS } from '@/shared/lib/loadTypes'
 import {
   COMPLIANCE_ICONS,
   FIELD_ICONS,
@@ -74,6 +74,15 @@ const BUTTONS: [IconName, IconUse][] = [
   ['key', { place: 'Page', label: 'Key column' }],
   ['pin', { place: 'Workflow editor', label: 'Pinned' }],
   ['create-with-ai', { place: 'Workflow editor', label: 'DESCRIBE THE WORKFLOW' }],
+  ['shipping-request', { place: 'Page', label: 'NEW SHIPPING REQUEST' }],
+  ['the-movement', { place: 'THE PLAN', label: 'THE MOVEMENT' }],
+  ['the-service', { place: 'THE PLAN', label: 'THE SERVICE' }],
+  ['the-tender', { place: 'THE PLAN', label: 'THE TENDER' }],
+  ['quote-comparison', { place: 'THE PLAN', label: 'THE COMPARISON' }],
+  ['truck-jmc', { place: 'EQUIPMENT TYPES', label: 'Jumbo, closed' }],
+  ['truck-tro', { place: 'EQUIPMENT TYPES', label: 'Trailer, open' }],
+  ['container-flat-rack', { place: 'EQUIPMENT TYPES', label: '40 ft flat rack' }],
+  ['container-reefer', { place: 'EQUIPMENT TYPES', label: '40 ft reefer container' }],
   ['settings', { place: 'MY MAP', label: 'Settings' }],
   ['map-routes', { place: 'MY MAP', label: 'Routes' }],
   ['map-replay', { place: 'MY MAP', label: 'Replay' }],
@@ -112,6 +121,7 @@ export function iconEntries(): IconEntry[] {
   for (const f of FIELD_TYPES) add(FIELD_ICONS[f.type], { place: 'Form builder', label: f.label })
   for (const [name, use] of BUTTONS) add(name, use)
   LOAD_TYPES.forEach(l => add(l.icon, { place: 'Load type', label: l.label }))
+  OTHER_MODES.forEach(m => add(m.icon, { place: 'Mode of transport', label: m.label }))
   TRUCKS.forEach(t => add(t.icon, { place: 'Truck type', label: t.label }))
   for (const name of Object.values(WEBSITE_ICONS)) add(name, { place: 'Website' })
   const needed = neededIcons.map(n => ({ name: n.name, needed: true, uses: [{ place: n.place, label: n.label }] }))

@@ -1,3 +1,4 @@
+import { LoadSign } from '@/shared/ui/LoadSign'
 import { COMPARED_IN, money, offerKey, type ComparedOffer, type Comparison } from '../../lib/comparison'
 import { font } from '../detail/look'
 
@@ -99,7 +100,7 @@ export function OfferTable({ comparison: c, selected, pick }: Props) {
             {['', 'SERVICE PROVIDER', 'CARRIER'].map(head)}
             {types.map(x => (
               <th key={x.code} translate="no" style={top}>
-                {x.code}
+                <LoadSign load={x.code} /> {x.code}
               </th>
             ))}
             {['TOTAL', 'TRANSIT DAYS', 'DEPARTURE', 'FREE DAYS', 'VALID UNTIL'].map(head)}

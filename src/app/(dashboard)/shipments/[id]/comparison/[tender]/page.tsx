@@ -5,6 +5,7 @@ import { tenderComparison } from '@/features/shipments/pages'
 import { found, recordOf } from '@/shared/lib/answers'
 import { MODULE_COLORS } from '@/shared/lib/modules'
 import { Crumbs, PageName } from '@/shared/ui/PageParts'
+import { Sign } from '@/shared/ui/Sign'
 
 export default async function ComparisonPage(props: { params: Promise<{ id: string; tender: string }> }) {
   const { id, tender } = await props.params
@@ -22,7 +23,12 @@ export default async function ComparisonPage(props: { params: Promise<{ id: stri
         here="THE COMPARISON"
         color={MODULE_COLORS[s.module] || '#129AF1'}
       />
-      <PageName sub={[comparison.no, s.ref, s.mot, s.incoterm].filter(Boolean).join(' · ')}>THE COMPARISON</PageName>
+      <PageName
+        icon={<Sign name="quote-comparison" size={30} />}
+        sub={[comparison.no, s.ref, s.mot, s.incoterm].filter(Boolean).join(' · ')}
+      >
+        THE COMPARISON
+      </PageName>
       <div style={{ marginTop: 20 }}>
         <ComparisonLater comparison={comparison} />
       </div>

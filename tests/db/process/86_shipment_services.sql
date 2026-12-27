@@ -72,3 +72,7 @@ select t.ok('domestic express', 'a mainland shipment goes by it', t.plan('P-DEX'
 select t.refused('domestic express', 'a shipment abroad does not', t.to_plan('P-ABROAD', 'DEX', 'P-OWN', 'P-DELTA', '{"pol": "EGCAI", "pod": "EGALY", "pof": "EGCAI"}'), 'does not fit');
 reset role;
 select t.ok('domestic express', 'My MAP shows it on the road', (select m.mode from ops.fn_map_shipments(array[t.id('NILE')], null) m where m.shipment_id = t.id('P-DEX')) = 'LAND');
+set role authenticated;
+select t.as_person('manager');
+select t.ok('domestic express', 'and as a courier van', (select x ->> 'truck' from jsonb_array_elements(public.fn_my_map() -> 'shipments') x where x ->> 'id' = t.id('P-DEX')::text) = 'DEX');
+reset role;

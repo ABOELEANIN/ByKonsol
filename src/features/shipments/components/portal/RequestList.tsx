@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import type { myTenders } from '../../data/pages'
+import { Sign } from '@/shared/ui/Sign'
 import { Moment } from '../detail/fields'
 import { font } from '../detail/look'
 
@@ -21,7 +22,7 @@ export function RequestList({ requests }: { requests: Request[] }) {
   return (
     <section aria-label="REQUESTS FOR A SPOT QUOTE" style={{ marginTop: 28 }}>
       <div style={{ fontFamily: font, fontWeight: 700, fontSize: 14, color: 'var(--byk-text)', marginBottom: 12 }}>
-        REQUESTS FOR A SPOT QUOTE
+        <Sign name="the-tender" size={26} /> <span>REQUESTS FOR A SPOT QUOTE</span>
       </div>
       <div
         style={{

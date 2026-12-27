@@ -1,5 +1,6 @@
 'use client'
 import { modesOf } from '@/shared/lib/loadTypes'
+import { LoadSign } from '@/shared/ui/LoadSign'
 import type { MyTender } from '../../lib/quote'
 import { Field, grid, Moment, Shown } from '../detail/fields'
 
@@ -32,7 +33,10 @@ export function RequestFacts({ request: r }: { request: MyTender }) {
           <Moment at={r.due} />
         </Field>
         <Field shown label="MODE OF TRANSPORT">
-          <Shown words value={modesOf(r.module).find(m => m.code === r.mot)?.label ?? r.mot} />
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+            <LoadSign load={r.mot} size={30} />
+            <Shown words value={modesOf(r.module).find(m => m.code === r.mot)?.label ?? r.mot} />
+          </span>
         </Field>
         <Field shown label="INCOTERM">
           <Shown value={r.incoterm ?? ''} />

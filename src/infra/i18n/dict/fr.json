@@ -11819,6 +11819,7 @@
   "Choose the services from the list": "Choisissez les services dans la liste",
   "Shipment services": "Services des expéditions",
   "Domestic Express (DEX)": "Express national (DEX)",
+  "Courier van (DEX)": "Fourgonnette de messagerie (DEX)",
   "A tender lists the service providers that work with the mode of transport of the shipment.": "Un appel d’offres propose les prestataires qui travaillent avec le mode de transport de l’expédition.",
   "Its modes of transport are not set yet": "Ses modes de transport ne sont pas encore définis",
   "THE TENDER": "L’APPEL D’OFFRES",

@@ -11819,6 +11819,7 @@
   "Choose the services from the list": "Выберите услуги из списка",
   "Shipment services": "Услуги отправок",
   "Domestic Express (DEX)": "Внутренний экспресс (DEX)",
+  "Courier van (DEX)": "Курьерский фургон (DEX)",
   "A tender lists the service providers that work with the mode of transport of the shipment.": "В тендере показаны поставщики услуг, которые работают с видом транспорта отправки.",
   "Its modes of transport are not set yet": "Виды транспорта ещё не указаны",
   "THE TENDER": "ТЕНДЕР",
