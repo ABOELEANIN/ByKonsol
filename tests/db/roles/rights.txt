@@ -635,6 +635,7 @@ read | ops.order_control | SLDIU
 read | ops.order_line_use | SLDIU
 read | ops.order_message | SLDIU
 read | ops.order_revision | SLDIU
+read | ops.party_route | SLDI
 read | ops.service_bill | SL
 read | ops.service_bill_event | SL
 read | ops.shipment_cargo | SLDIU
@@ -642,6 +643,7 @@ read | ops.shipment_file_event | SL
 read | ops.shipment_line | SLDIU
 read | ops.shipment_line_event | SLDIU
 read | ops.shipment_order | SLDIU
+read | ops.shipment_plan | SLDI
 read | ops.shipment_reference | SLDIU
 read | ops.tariff_line | SLDI
 read | ops.tariff_step | SLDI
