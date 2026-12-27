@@ -1773,6 +1773,7 @@ export type Database = {
           mot_code: string | null
           is_request: boolean
           asked_by_party: boolean
+          truck_code: string | null
         }
         Insert: {
           id?: string
@@ -1817,6 +1818,7 @@ export type Database = {
           mot_code?: string | null
           is_request?: boolean
           asked_by_party?: boolean
+          truck_code?: string | null
         }
         Update: {
           id?: string
@@ -1861,6 +1863,7 @@ export type Database = {
           mot_code?: string | null
           is_request?: boolean
           asked_by_party?: boolean
+          truck_code?: string | null
         }
         Relationships: []
       }

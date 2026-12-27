@@ -10578,8 +10578,8 @@
   "TRACKING NUMBER": "运单号",
   "TRACKING PAGE": "查询页面",
   "For goods or original documents sent by courier.": "用于通过快递寄送的货物或正本单据。",
-  "The field mode names the mode of transport, such as FCL or JMB; it stands in the reference that the app gives.": "字段 mode 指明运输方式，例如 FCL 或 JMB；它会出现在应用给出的参考号中。",
-  "Mode of transport: AFR, FEX, FCL, LCL, CNS, FTL, LTL or GRP abroad, TMN, DBB, JMB, T45 or DEX at home:": "运输方式：国际为 AFR、FEX、FCL、LCL、CNS、FTL、LTL 或 GRP，本地为 TMN、DBB、JMB、T45 或 DEX：",
+  "The field mode names the mode of transport, such as FCL or DOM; it stands in the reference that the app gives.": "字段 mode 指明运输方式，例如 FCL 或 DOM；它会出现在应用给出的参考号中。",
+  "Mode of transport: AFR, FEX, FCL, LCL, CNS, FTL, LTL or GRP abroad, DOM or DEX at home:": "运输方式：国际为 AFR、FEX、FCL、LCL、CNS、FTL、LTL 或 GRP，本地为 DOM 或 DEX：",
   "The reference is given when you create the shipment: organization, flow, mode of transport and number.": "创建货运时自动给出参考号：组织、流程、运输方式和编号。",
   "Air freight (AFR)": "空运 (AFR)",
   "Express (FEX)": "快递 (FEX)",
@@ -11928,7 +11928,6 @@
   "40 ft reefer container": "40 英尺冷藏箱",
   "Tomnya, very small truck": "Tomnya，微型货车",
   "Dababa, pickup": "Dababa，皮卡",
-  "Jumbo, open": "Jumbo 货车，敞开式",
   "Jumbo, closed": "Jumbo 货车，封闭式",
   "Trailer, open": "挂车，敞开式",
   "Trailer, closed": "挂车，封闭式",
@@ -12024,5 +12023,9 @@
   "This organization has issued no orders to yours": "该组织未向贵组织签发订单",
   "Choose goods of orders that were issued to your organization": "请选择签发给贵组织的订单中的货物",
   "A vendor created a shipping request": "一家供应商创建了发货申请",
-  "A customer created a shipping request": "一位客户创建了发货申请"
+  "A customer created a shipping request": "一位客户创建了发货申请",
+  "Mainland truck (DOM)": "本土卡车 (DOM)",
+  "TRUCK TYPE": "卡车类型",
+  "Jumbo truck": "Jumbo 卡车",
+  "Trailer 45 ft": "45 英尺拖车"
 }

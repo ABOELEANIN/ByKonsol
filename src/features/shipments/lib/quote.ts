@@ -52,9 +52,9 @@ const TYPE: Record<string, string> = {
   '40RF': '40 ft reefer container',
   TMN: 'Tomnya, very small truck',
   DBB: 'Dababa, pickup',
-  JMO: 'Jumbo, open',
+  JMB: 'Jumbo truck',
+  T45: 'Trailer 45 ft',
   JMC: 'Jumbo, closed',
-  TRO: 'Trailer, open',
   TRC: 'Trailer, closed',
 }
 /** What a code such as 40HC means; nothing for a step of weight or volume, which says it itself */

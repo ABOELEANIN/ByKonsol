@@ -50,5 +50,6 @@ supersedes it.
 | [0042](0042-the-comparison-is-approved.md)                           | The comparison of the quotes is approved, and the approval assigns the service provider  | Accepted |
 | [0043](0043-corrections-to-the-plan.md)                              | The Incoterm belongs to the services, and the comparison to the tender                   | Accepted |
 | [0044](0044-a-party-asks-for-its-orders.md)                          | A vendor or customer creates the shipping request itself                                 | Accepted |
+| [0045](0045-trucks-are-the-equipment-of-dom.md)                      | At home the mode of transport is DOM or DEX, and the truck is its equipment              | Accepted |
 
 Template: copy [`template.md`](template.md).

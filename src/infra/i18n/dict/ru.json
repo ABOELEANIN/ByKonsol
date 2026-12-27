@@ -10578,8 +10578,8 @@
   "TRACKING NUMBER": "НОМЕР ОТСЛЕЖИВАНИЯ",
   "TRACKING PAGE": "СТРАНИЦА ОТСЛЕЖИВАНИЯ",
   "For goods or original documents sent by courier.": "Для товаров или оригиналов документов, отправленных курьером.",
-  "The field mode names the mode of transport, such as FCL or JMB; it stands in the reference that the app gives.": "Поле mode указывает вид транспорта, например FCL или JMB; он входит в номер, который присваивает приложение.",
-  "Mode of transport: AFR, FEX, FCL, LCL, CNS, FTL, LTL or GRP abroad, TMN, DBB, JMB, T45 or DEX at home:": "Вид транспорта: AFR, FEX, FCL, LCL, CNS, FTL, LTL или GRP за границу, TMN, DBB, JMB, T45 или DEX внутри страны:",
+  "The field mode names the mode of transport, such as FCL or DOM; it stands in the reference that the app gives.": "Поле mode указывает вид транспорта, например FCL или DOM; он входит в номер, который присваивает приложение.",
+  "Mode of transport: AFR, FEX, FCL, LCL, CNS, FTL, LTL or GRP abroad, DOM or DEX at home:": "Вид транспорта: AFR, FEX, FCL, LCL, CNS, FTL, LTL или GRP за границу, DOM или DEX внутри страны:",
   "The reference is given when you create the shipment: organization, flow, mode of transport and number.": "Номер присваивается при создании отправки: организация, поток, вид транспорта и порядковый номер.",
   "Air freight (AFR)": "Авиаперевозка (AFR)",
   "Express (FEX)": "Экспресс (FEX)",
@@ -11928,7 +11928,6 @@
   "40 ft reefer container": "Рефрижераторный контейнер 40 футов",
   "Tomnya, very small truck": "Томня, очень маленький грузовик",
   "Dababa, pickup": "Дабаба, пикап",
-  "Jumbo, open": "Джамбо, открытый",
   "Jumbo, closed": "Джамбо, закрытый",
   "Trailer, open": "Прицеп, открытый",
   "Trailer, closed": "Прицеп, закрытый",
@@ -12024,5 +12023,9 @@
   "This organization has issued no orders to yours": "Эта организация не выдавала заказов вашей",
   "Choose goods of orders that were issued to your organization": "Выберите товары из заказов, выданных вашей организации",
   "A vendor created a shipping request": "Поставщик создал заявку на отправку",
-  "A customer created a shipping request": "Клиент создал заявку на отправку"
+  "A customer created a shipping request": "Клиент создал заявку на отправку",
+  "Mainland truck (DOM)": "Грузовик по материковой части (DOM)",
+  "TRUCK TYPE": "ТИП ГРУЗОВИКА",
+  "Jumbo truck": "Грузовик «джамбо»",
+  "Trailer 45 ft": "Прицеп 45 футов"
 }

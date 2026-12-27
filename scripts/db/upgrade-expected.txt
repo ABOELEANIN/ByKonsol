@@ -6,3 +6,4 @@ public.cache_versions   counts up whenever a list changes, so that a browser rea
 public.users                 20261227064500 writes the names of people as Nadia FAWZY
 public.portal_invites        20261227064500 the same for people who are invited
 public.organization_signups  20261227064500 the same for people who register
+public.shipments             20261228080000 makes the mode of a LIN or LOU shipment DOM and keeps its truck in truck_code

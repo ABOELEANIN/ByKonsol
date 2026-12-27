@@ -19,11 +19,13 @@ select t.ok('shipment reference', 'mode and number stand in it', (select v from 
 select t.ok('shipment reference', 'all modes of a flow share one count', (select v from ref where k = 'air') = (select p || '-FOU-AFR-0002' from org), (select v from ref where k = 'air'));
 select t.ok('shipment reference', 'a reference of another system is kept', (select v from ref where k = 'own') = 'ERP-77');
 select t.ok('shipment reference', 'without a mode it has none yet', (select v from ref where k = 'none') = (select p || '-FOU-0003' from org), (select v from ref where k = 'none'));
-select t.ok('shipment reference', 'at home it names the truck', (select v from ref where k = 'truck') = (select p || '-LOU-JMB-0001' from org), (select v from ref where k = 'truck'));
+select t.ok('shipment reference', 'at home it says DOM, and an older link that names the truck gives the truck of the shipment', (select v from ref where k = 'truck') = (select p || '-LOU-DOM-0001' from org) and (select mot_code || ' ' || truck_code from public.shipments where reference = (select v from ref where k = 'truck')) = 'DOM JMB', (select v from ref where k = 'truck'));
 select t.ok('shipment reference', 'the journey begins with the mode', (select string_agg(t.ref_leg(v), ',' order by k) from ref where k in ('fcl', 'air', 'own', 'truck')) = 'AIR -,SEA FCL,LAND LTL,LAND -', (select string_agg(t.ref_leg(v), ',' order by k) from ref));
-insert into ref select 'tomnya', t.ref_new('LIN', 'TMN');
-select t.ok('shipment reference', 'a Tomnya is a truck at home too', (select v from ref where k = 'tomnya') like '%-LIN-TMN-%' and exists (select from ops.leg l join public.shipments s on s.id = l.shipment_id where s.reference = (select v from ref where k = 'tomnya') and l.mode = 'LAND'));
+insert into ref select 'dom', t.ref_new('LIN', 'DOM');
+select t.ok('shipment reference', 'DOM goes by land, and no truck is known yet', (select v from ref where k = 'dom') like '%-LIN-DOM-%' and exists (select from ops.leg l join public.shipments s on s.id = l.shipment_id where s.reference = (select v from ref where k = 'dom') and l.mode = 'LAND' and s.truck_code is null));
 select t.refused('shipment reference', 'a truck of the city does not go abroad', $$select t.ref_new('FOU', 'DBB')$$, 'fits this kind of shipment');
+select t.refused('shipment reference', 'nor does DOM', $$select t.ref_new('FOU', 'DOM')$$, 'fits this kind of shipment');
+select t.ok('shipment reference', 'the trucks are no modes of transport any more', ops.fn_flow_modes('LIN') = '{DOM,DEX}' and ops.fn_flow_modes('LOU') = '{DOM,DEX}');
 select t.refused('shipment reference', 'nor a container by local transport', $$select t.ref_new('LIN', 'FCL')$$, 'fits this kind of shipment');
 
 -- the mode told later completes the reference once; a correction leaves it
@@ -45,7 +47,7 @@ end $$;
 select t.ok('shipment reference', 'sea alone does not say FCL or LCL', (select v from ref where k = 'sea') = (select v from ref where k = 'none'));
 select t.ok('shipment reference', 'the mode told later completes it', (select v from ref where k = 'told') = (select p || '-FOU-LCL-0003' from org), (select v from ref where k = 'told'));
 select t.ok('shipment reference', 'a later change of mode leaves it', (select v from ref where k = 'later') = (select v from ref where k = 'told'));
-select t.ok('shipment reference', 'a trailer told later completes a local one', (select v from ref where k = 'trailer') = (select p || '-LIN-T45-0001' from org), (select v from ref where k = 'trailer'));
+select t.ok('shipment reference', 'a trailer told later completes a local one, and is its truck', (select v from ref where k = 'trailer') = (select p || '-LIN-DOM-0001' from org) and (select truck_code from public.shipments where reference = (select v from ref where k = 'trailer')) = 'T45', (select v from ref where k = 'trailer'));
 
 -- a web link names the mode in its field "mode"
 create temp table ref_order as select o.order_no from public.purchase_orders o where o.id = t.id('UP-1');
