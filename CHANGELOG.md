@@ -16,6 +16,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
   for each mode of transport, are set in its own window (USUAL ROUTES) or while planning, and fill the next plan. THE TRIGGER no longer asks for the mode of transport and the ports.
 - THE MOVEMENT and the usual routes: in FIN and LIN the origin facility is one of the vendor in the country of origin, in FOU and LOU the destination facility is one
   of the customer in the country of destination, never one of the organization itself. The box says whose facilities it lists.
+- The card THE MOVEMENT shows every word in full: the mode and the facilities in one row, the ports with their names in the next.
 - Approvals go to the Logistics Manager. In an organization with a Logistics Director they go to the Director, who can delegate them to the Logistics Manager
   in LD/LM Management and take them back.
 - THE SERVICE, the second part of THE PLAN: the Logistics team chooses the services of each move from Goods & Services. The Incoterm cost rules in Master Data
