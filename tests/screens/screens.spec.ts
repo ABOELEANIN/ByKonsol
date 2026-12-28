@@ -5349,14 +5349,40 @@ test('the list of shipments tells how many there are, not only how many are show
   await page.goto('/shipments')
   const main = page.getByRole('main')
   await expect(main.getByText('MANY-1', { exact: true })).toBeVisible()
-  await expect.soft(main.getByRole('link', { name: /^OPEN/ })).toHaveCount(50)
   await expect.soft(main.getByText(/^(6\d|[7-9]\d) RECORDS/)).toBeVisible()
-  await expect.soft(main.getByText(/The newest 50 are shown/)).toBeVisible()
-  await main
-    .getByRole('row', { name: /MANY-1 / })
-    .getByRole('link', { name: /^OPEN/ })
-    .click()
+  await expect.soft(main.getByRole('region')).toHaveCount(25)
+  await main.getByRole('button', { name: 'NEXT', exact: true }).click()
+  await expect(main.getByText('MANY-1', { exact: true })).toHaveCount(0)
+  await main.getByRole('searchbox').fill('many-60')
+  await expect(main.getByRole('region')).toHaveCount(1)
+  await main.getByRole('button', { name: /MANY-60/ }).click()
+  await main.getByRole('link', { name: /^OPEN THE WHOLE/ }).click()
   await page.waitForURL('**/shipments/*-*')
+})
+
+test('SHIPMENTS: a tab for each status, and a shipment opens on the step that waits', async ({ page }) => {
+  await signIn(page, 'manager')
+  await page.goto('/shipments')
+  const main = page.getByRole('main')
+  const tabs = main.getByRole('group', { name: 'STATUS' })
+  // the search works in every tab: the number beside a tab says where the shipment is
+  const open = async (ref: string, tab: RegExp) => {
+    await main.getByRole('searchbox').fill(ref)
+    await tabs.getByRole('button', { name: tab }).click()
+    const line = main.getByRole('region').filter({ hasText: ref }).getByRole('button').first()
+    await line.click()
+    await expect(line).toHaveAttribute('aria-expanded', 'true')
+    const id = screenSql(`select id from public.shipments where reference = '${ref}'`).trim()
+    await expect(main.getByRole('link', { name: 'OPEN THE WHOLE SHIPMENT' })).toHaveAttribute(
+      'href',
+      `/shipments/${id}`,
+    )
+  }
+  await open('SHIP-1', /^COMPLETED 1$/)
+  await expect(page).toHaveURL(/tab=COMPLETED/)
+  await open('SHIP-4', /^Arrival 1$/)
+  await expect(main.getByText('SUBMISSION HISTORY')).toBeVisible()
+  await expect(main.getByRole('button', { name: /^(START|MARK COMPLETED)/ }).first()).toBeVisible()
 })
 
 test('the journey of a shipment is typed on its page, and My MAP gets it', async ({ page }) => {

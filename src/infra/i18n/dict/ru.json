@@ -12158,5 +12158,18 @@
   "Filled in by the Logistics team.": "Заполняет команда логистики.",
   "A shipping request has no bill of lading, the shipment has it": "У заявки нет коносамента, он есть у отправки",
   "Choose the B/L type from the list": "Выберите тип коносамента из списка",
-  "The number of originals is 0 to 9": "Число оригиналов от 0 до 9"
+  "The number of originals is 0 to 9": "Число оригиналов от 0 до 9",
+  "SEARCH SHIPMENTS": "ПОИСК ОТПРАВОК",
+  "Reference, organization or order number": "Номер, организация или номер заказа",
+  "NO SHIPMENTS WITH THIS STATUS": "НЕТ ОТПРАВОК С ЭТИМ СТАТУСОМ",
+  "Saved. It went on to its next status.": "Сохранено. Переведено в следующий статус.",
+  "Ready to be loaded": "Готово к погрузке",
+  "STEPS DONE": "ВЫПОЛНЕНО ШАГОВ",
+  "This shipment is on hold. It goes on from its own page.": "Эта отправка приостановлена. Она продолжается со своей страницы.",
+  "No step waits here now.": "Сейчас здесь нет ожидающих шагов.",
+  "OPEN THE WHOLE REQUEST": "ОТКРЫТЬ ЗАПРОС ПОЛНОСТЬЮ",
+  "OPEN THE WHOLE SHIPMENT": "ОТКРЫТЬ ОТПРАВКУ ПОЛНОСТЬЮ",
+  "SHARED WITH US": "ДОСТУПНЫЕ НАМ",
+  "DEPARTURE PLANNED": "ПЛАНОВОЕ ОТПРАВЛЕНИЕ",
+  "ARRIVAL PLANNED": "ПЛАНОВОЕ ПРИБЫТИЕ"
 }
