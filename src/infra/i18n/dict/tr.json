@@ -6669,6 +6669,7 @@
   "Choose the country that issued the ID (2 letters, e.g. EG)": "Kimliği düzenleyen ülkeyi seçin (2 harf, ör. EG)",
   "This ID already belongs to {a}": "Bu kimlik zaten {a} kaydına ait",
   "Username: 3–40 letters, digits, dot, dash or underscore": "Kullanıcı adı: 3–40 harf, rakam, nokta, tire veya alt çizgi",
+  "Username: 3–40 letters, digits, dot, dash or underscore, or an e-mail address": "Kullanıcı adı: 3–40 harf, rakam, nokta, tire veya alt çizgi ya da bir e-posta adresi",
   "Invite not found": "Davet bulunamadı",
   "This person already has a login": "Bu kişinin zaten bir girişi var",
   "A chosen department belongs to another organization": "Seçilen departman başka bir kuruluşa ait",

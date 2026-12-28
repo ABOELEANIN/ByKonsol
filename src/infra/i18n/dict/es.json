@@ -6669,6 +6669,7 @@
   "Choose the country that issued the ID (2 letters, e.g. EG)": "Elija el país que emitió el documento (2 letras, p. ej. EG)",
   "This ID already belongs to {a}": "Este ID ya pertenece a {a}",
   "Username: 3–40 letters, digits, dot, dash or underscore": "Nombre de usuario: 3–40 letras, dígitos, punto, guion o guion bajo",
+  "Username: 3–40 letters, digits, dot, dash or underscore, or an e-mail address": "Nombre de usuario: 3–40 letras, dígitos, punto, guion o guion bajo, o una dirección de correo electrónico",
   "Invite not found": "Invitación no encontrada",
   "This person already has a login": "Esta persona ya tiene un inicio de sesión",
   "A chosen department belongs to another organization": "Un departamento seleccionado pertenece a otra organización",

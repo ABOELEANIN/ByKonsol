@@ -10,6 +10,7 @@ import { recordOf } from '@/shared/lib/answers'
 import { ROLE_LABELS } from '@/shared/lib/roleLabel'
 import { companyRows } from '@/infra/session/companies'
 import { id, ifSent, listOf, oneOf, rawText, readBody, text } from '@/infra/http/input'
+import { isEmail, isPortalAddress } from '@/features/signup/server'
 import {
   canManagePartnerCompany,
   personIdOwner,
@@ -87,6 +88,15 @@ async function idProblem(
 
 const USERNAME = /^[A-Za-z0-9._-]{3,40}$/
 const BAD_USERNAME = 'Username: 3–40 letters, digits, dot, dash or underscore'
+const BAD_USERNAME_OR_MAIL = 'Username: 3–40 letters, digits, dot, dash or underscore, or an e-mail address'
+
+/** What is wrong with a username, or null. A real e-mail address too, but only from a portal admin: with it the account belongs to
+ *  who reads that mailbox (new password, sign-in with Google), so nobody else may take the address of another person. */
+function nameProblem(username: string, me: Maker) {
+  if (USERNAME.test(username)) return null
+  if (!me.isPlatformAdmin) return BAD_USERNAME
+  return isEmail(username) && !isPortalAddress(username) ? null : BAD_USERNAME_OR_MAIL
+}
 
 type Invite = {
   organization_id: string
@@ -225,8 +235,8 @@ async function createLogin(
 }
 
 /** Why this username and password cannot be given out. */
-async function wordProblem(username: string, password: string) {
-  const weak = USERNAME.test(username) ? tempPasswordProblem(password) : BAD_USERNAME
+async function wordProblem(username: string, password: string, me: Maker) {
+  const weak = nameProblem(username, me) ?? tempPasswordProblem(password)
   if (weak) return refuse(weak, 400)
   return (await leakedPassword(password)) ? refuse(LEAKED_PASSWORD, 400) : null
 }
@@ -257,7 +267,7 @@ export async function POST(req: Request) {
 
   const body = await readBody(req, NEW_LOGIN)
   const { username, password } = body
-  const words = await wordProblem(username, password)
+  const words = await wordProblem(username, password, me)
   if (words) return words
 
   const admin = createAdminClient()
@@ -317,8 +327,9 @@ async function saveLogin(admin: ReturnType<typeof createAdminClient>, u: Login, 
 }
 
 // what is wrong with a new username, null when it can be taken
-async function usernameProblem(admin: ReturnType<typeof createAdminClient>, username: string, id: string) {
-  if (!USERNAME.test(username)) return refuse(BAD_USERNAME, 400)
+async function usernameProblem(admin: ReturnType<typeof createAdminClient>, me: Maker, username: string, id: string) {
+  const bad = nameProblem(username, me)
+  if (bad) return refuse(bad, 400)
   const { data: taken } = await otherUsernameOwner(admin, username, id)
   return taken ? refuse('That username is already in use', 409) : null
 }
@@ -333,7 +344,7 @@ async function patchFor(
 ) {
   const patch: TablesUpdate<'users'> = {}
   if (username !== undefined && username !== (u.username || '')) {
-    const problem = await usernameProblem(admin, username, u.id)
+    const problem = await usernameProblem(admin, me, username, u.id)
     if (problem) return problem
     patch.username = username
     patch.email = usernameToEmail(username)

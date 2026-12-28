@@ -6669,6 +6669,7 @@
   "Choose the country that issued the ID (2 letters, e.g. EG)": "Wählen Sie das Land, das den Ausweis ausgestellt hat (2 Buchstaben, z. B. EG)",
   "This ID already belongs to {a}": "Diese ID gehört bereits zu {a}",
   "Username: 3–40 letters, digits, dot, dash or underscore": "Benutzername: 3–40 Buchstaben, Ziffern, Punkt, Bindestrich oder Unterstrich",
+  "Username: 3–40 letters, digits, dot, dash or underscore, or an e-mail address": "Benutzername: 3–40 Buchstaben, Ziffern, Punkt, Bindestrich oder Unterstrich, oder eine E-Mail-Adresse",
   "Invite not found": "Einladung nicht gefunden",
   "This person already has a login": "Diese Person hat bereits eine Anmeldung",
   "A chosen department belongs to another organization": "Eine gewählte Abteilung gehört zu einer anderen Organisation",

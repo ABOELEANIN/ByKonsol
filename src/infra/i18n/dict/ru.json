@@ -6669,6 +6669,7 @@
   "Choose the country that issued the ID (2 letters, e.g. EG)": "Выберите страну, выдавшую документ (2 буквы, например EG)",
   "This ID already belongs to {a}": "Этот идентификатор уже принадлежит: {a}",
   "Username: 3–40 letters, digits, dot, dash or underscore": "Имя пользователя: 3–40 букв, цифр, точка, дефис или подчёркивание",
+  "Username: 3–40 letters, digits, dot, dash or underscore, or an e-mail address": "Имя пользователя: 3–40 букв, цифр, точка, дефис или подчёркивание либо адрес электронной почты",
   "Invite not found": "Приглашение не найдено",
   "This person already has a login": "У этого человека уже есть учётная запись",
   "A chosen department belongs to another organization": "Выбранный отдел принадлежит другой организации",
