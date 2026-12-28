@@ -47,7 +47,7 @@ select t.ok('contract steps', 'other steps for a price that costs stand on make 
 
 -- what a contract promises, beside what happened: one shipment that was given to this forwarder
 reset role;
-with c as (insert into ops.contract (tenant_id, party_kind, party_name, contract_no, currency, valid_from) values (t.id('NILE'), 'FORWARDER', 'Level Forwarding', 'L-1', 'EGP', current_date - 300) returning id) select t.keep('L-CONTRACT', id) from c;
+with c as (insert into ops.contract (tenant_id, party_kind, party_name, contract_no, currency, valid_from) values (t.id('NILE'), 'FFWD', 'Level Forwarding', 'L-1', 'EGP', current_date - 300) returning id) select t.keep('L-CONTRACT', id) from c;
 select t.ship('Q-9');
 insert into ops.shipment_cargo (shipment_id, tenant_id, storage_contract_id) values (t.id('Q-9'), t.id('NILE'), t.id('L-CONTRACT')) on conflict (shipment_id) do update set storage_contract_id = excluded.storage_contract_id;
 select t.ok('service levels', 'a contract also worked for the shipments whose costs or bills stand on its prices', (select count(*) > 0 from ops.fn_contract_shipments(t.id('W-CONTRACT'))));
@@ -81,7 +81,7 @@ select t.ok('service levels', 'nor read them', ops.fn_contract_levels(t.id('L-CO
 -- a contract that ends
 reset role;
 create function t.ends(name text) returns bigint language sql stable security definer as $$ select count(*) from cst.fn_last_days(t.id('NILE')) d where d.kind = 'CONTRACT' and d.what like name || '%' $$;
-insert into ops.contract (tenant_id, party_kind, party_name, contract_no, currency, valid_from, valid_to) values (t.id('NILE'), 'CARRIER', 'Ending Truck', 'E-1', 'EGP', current_date - 300, current_date + 5), (t.id('OTHER'), 'BROKER', 'Ending Broker', 'E-2', 'EGP', current_date - 300, current_date + 5);
+insert into ops.contract (tenant_id, party_kind, party_name, contract_no, currency, valid_from, valid_to) values (t.id('NILE'), 'CARRIER', 'Ending Truck', 'E-1', 'EGP', current_date - 300, current_date + 5), (t.id('OTHER'), 'BRKR', 'Ending Broker', 'E-2', 'EGP', current_date - 300, current_date + 5);
 select t.ok('end of a contract', 'a contract that ends is in the list of last days', t.ends('Ending Truck') = 1);
 insert into ops.contract (tenant_id, party_kind, party_name, contract_no, currency, valid_from) values (t.id('NILE'), 'CARRIER', ' ending truck', 'E-3', 'EGP', current_date + 6);
 select t.ok('end of a contract', 'one that is followed by the next needs no message', t.ends('Ending Truck') = 0);

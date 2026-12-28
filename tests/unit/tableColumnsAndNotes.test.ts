@@ -37,6 +37,10 @@ const start = (answers: Record<string, unknown> = {}) => {
   now.db = server.db
 }
 const wait = (ms: number) => act(async () => void (await new Promise(r => setTimeout(r, ms))))
+/** The column settings are loaded when they are opened. */
+const comes = async (at: Element, what: string) => {
+  for (let i = 0; i < 100 && !at.querySelector(what); i++) await wait(50)
+}
 /** A part drawn with only the values that it reads. */
 const draw = async (Part: unknown, props: object = {}) => {
   const p = await partOf(Part as FunctionComponent<object>, props)
@@ -103,6 +107,7 @@ describe('the COLUMNS button of a table', () => {
     await wait(300)
     await point(p.at.querySelector('td') as Element)
     await p.press('⚙ COLUMNS')
+    await comes(p.at, '[aria-label="Show A"]')
     const style = () => p.at.querySelector('style')?.textContent
     await click(p.at.querySelector('[aria-label="Show B"]'))
     expect(p.button('⚙ COLUMNS (2/3)')).toBeTruthy()

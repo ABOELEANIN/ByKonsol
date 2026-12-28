@@ -1,4 +1,4 @@
--- A click on the name of a column sorts the whole list, also where a list comes in pages of 100: Goods & Services and Master Data (docs/adr/0056).
+-- A click on the name of a column sorts the whole list, also where a list comes in pages of 100: Goods & Services and Master Data (docs/adr/0058).
 -- The functions of before go on, without an order of their own.
 create or replace function public.fn_number_in(p_word text) returns numeric language sql immutable set search_path to '' as $$
   select case when p_word ~ '^-?[0-9]{1,15}(\.[0-9]{1,10})?$' then p_word::numeric end $$;

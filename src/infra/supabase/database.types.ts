@@ -3605,6 +3605,40 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_booking_answer: {
+        Args: {
+          p_shipment: string | null
+          p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
+      fn_booking_mailed: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: undefined
+      }
+      fn_booking_mails: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: {
+          mail_to: string | null
+          name: string | null
+          language: string | null
+          reference: string | null
+          from_name: string | null
+          sender: string | null
+        }[]
+      }
+      fn_booking_send: {
+        Args: {
+          p_shipment: string | null
+          p_blank: boolean | null
+          p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
       fn_books_home: {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
@@ -6001,6 +6035,26 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_my_booking: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_my_bookings: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string | null
+          reference: string | null
+          from_name: string | null
+          module: string | null
+          mot: string | null
+          sent_at: string | null
+          is_open: boolean | null
+          blank: boolean | null
+          answered_at: string | null
+        }[]
+      }
       fn_my_map: {
         Args: {
           p_company?: string | null
@@ -6351,6 +6405,25 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_org_categories: {
+        Args: {
+          p_lang?: string | null
+        }
+        Returns: { code: string | null; org_type: string | null; name: string | null }[]
+      }
+      fn_org_category_of: {
+        Args: {
+          p_rel: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_org_category_save: {
+        Args: {
+          p_rel: string | null
+          p_categories: string[] | null
+        }
+        Returns: undefined
+      }
       fn_org_function_save: {
         Args: {
           p_company: string | null
@@ -6560,6 +6633,7 @@ export type Database = {
           p_tenant?: string | null
           p_role?: string | null
           p_type?: string | null
+          p_category?: string | null
         }
         Returns: JsonResult
       }
@@ -6599,6 +6673,7 @@ export type Database = {
           p_after?: string | null
           p_limit?: number | null
           p_type?: string | null
+          p_category?: string | null
         }
         Returns: JsonResult
       }
@@ -7229,6 +7304,19 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_shipment_booking: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_shipment_booking_save: {
+        Args: {
+          p_shipment: string | null
+          p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
       fn_shipment_courier: {
         Args: {
           p_shipment: string | null
@@ -7282,19 +7370,6 @@ export type Database = {
           p_module: string | null
         }
         Returns: string
-      }
-      fn_shipment_journey: {
-        Args: {
-          p_shipment: string | null
-        }
-        Returns: JsonResult
-      }
-      fn_shipment_journey_save: {
-        Args: {
-          p_shipment: string | null
-          p_data: JsonInput | null
-        }
-        Returns: JsonResult
       }
       fn_shipment_load: {
         Args: {
@@ -8279,7 +8354,7 @@ export type Database = {
         | 'OLE_OBJECT'
         | 'CALCULATED'
         | 'TOOL'
-      lsp_role: 'FORWARDER' | 'TRUCKER' | 'BROKER'
+      lsp_role: 'FFWD' | 'NVOC' | 'VOCC' | 'TRMN' | 'PORT' | 'BRKR' | 'TRKR' | 'YARD' | 'WHSF' | 'STVD'
       module_code:
         | 'FIN'
         | 'LIN'

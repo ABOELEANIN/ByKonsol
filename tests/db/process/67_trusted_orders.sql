@@ -40,7 +40,7 @@ insert into public.templates (id, tenant_id, module_id, name) values (t.keep('t_
 insert into public.phases (id, template_id, tenant_id, name, position) values (t.keep('t_out_p', gen_random_uuid()), t.id('t_out'), t.id('NILE'), 'Export', 1);
 insert into public.steps (id, phase_id, tenant_id, name, position, sla_hours) select t.keep(k, gen_random_uuid()), t.id('t_out_p'), t.id('NILE'), k, p, 24 from (values ('t_book', 1), ('t_load', 2)) v (k, p);
 
--- ---------- a typed order counts as approved at once (docs/adr/0055) ----------
+-- ---------- a typed order counts as approved at once (docs/adr/0057) ----------
 set role authenticated;
 select t.as_person('manager');
 do $$ begin perform t.o_save('PO', 'T-1', jsonb_build_array(t.o_line(1, 'T-RAW', 1000), t.o_line(2, 'T-TRADE', 10), t.o_line(3, 'T-NOBODY', 10), t.o_line(4, 'T-RAW2', 55))); end $$;

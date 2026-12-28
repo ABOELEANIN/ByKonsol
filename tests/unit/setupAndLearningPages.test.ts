@@ -148,7 +148,7 @@ describe('goods and services setup', () => {
 
 describe('contracts and tariffs', () => {
   const contract: Contract = {
-    ...{ id: 'k1', tenant_id: 't1', party_kind: 'LINE', party_name: 'Sea Line', contract_no: null, currency: 'USD' },
+    ...{ id: 'k1', tenant_id: 't1', party_kind: 'VOCC', party_name: 'Sea Line', contract_no: null, currency: 'USD' },
     ...{ valid_from: '2025-01-01', valid_to: '2025-12-31', doc_path: 'p/a.pdf', doc_name: 'a.pdf', note: null },
     may_change: true,
     lines: [

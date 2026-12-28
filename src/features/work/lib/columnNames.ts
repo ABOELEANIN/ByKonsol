@@ -117,7 +117,7 @@ const NAMES: Record<string, string> = {
   },
   ...{ ex_works: 'Ex works price', factor_to_base: 'Factor to base unit', on_ground: 'On the ground' },
   ...{
-    lsp_role: 'LSP role',
+    lsp_role: 'LSP category',
     recipe_line_no: 'Bill of material line number',
     is_sellable: 'Can be sold',
     is_purchasable: 'Can be purchased',

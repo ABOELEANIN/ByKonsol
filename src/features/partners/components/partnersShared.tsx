@@ -13,6 +13,8 @@ export type ListRow = {
   is_active: boolean
   approval_status: string
   roles: string[]
+  /** What it is within its organization type (md.pct) */
+  categories?: string[]
   sites: number
   contacts: number
   is_tenant: boolean
@@ -24,6 +26,8 @@ export type Counts = {
   roles: Record<string, number>
   /** How many of each organization type (core.org_type); NONE = no type yet */
   types?: Record<string, number>
+  /** How many of each category of the organization types; NONE = no category yet */
+  categories?: Record<string, number>
   countries: { code: string | null; name: string | null; n: number }[]
   pending: number
   review: number | null

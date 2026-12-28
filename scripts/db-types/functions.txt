@@ -331,6 +331,9 @@ fn_org_restore_defaults(p_company uuid)>jsonb
 fn_org_tree(p_company uuid)>jsonb
 fn_org_type_of(p_ids uuid[])>TABLE(id uuid, org_type text)
 fn_org_type_set(p_company uuid, p_type text)>void
+fn_org_categories(p_lang text DEFAULT 'en'::text)>TABLE(code text, org_type text, name text)
+fn_org_category_of(p_rel uuid)>jsonb
+fn_org_category_save(p_rel uuid, p_categories text[])>void
 fn_org_types(p_lang text DEFAULT 'en'::text)>TABLE(code text, name text)
 fn_partner_delete_row(p_tenant uuid, p_code text, p_key text)>void
 fn_partner_list_v2(p_company uuid DEFAULT NULL::uuid)>jsonb
@@ -343,12 +346,12 @@ fn_people_ids(p_company uuid)>TABLE(id uuid, national_id text, passport_number t
 fn_person_id_owner(p_country text, p_national_id text, p_passport text, p_except_user uuid DEFAULT NULL::uuid)>text
 fn_portal_company_candidates(p_q text)>jsonb
 fn_publish_site(p_key text, p_content jsonb)>timestamp with time zone
-fn_pv2_counts(p_tenant uuid DEFAULT NULL::uuid, p_role text DEFAULT NULL::text, p_type text DEFAULT NULL::text)>json
+fn_pv2_counts(p_tenant uuid DEFAULT NULL::uuid, p_role text DEFAULT NULL::text, p_type text DEFAULT NULL::text, p_category text DEFAULT NULL::text)>json
 fn_pv2_decide(p_rel uuid, p_approve boolean)>void
 fn_pv2_delete_site(p_rel uuid, p_site uuid)>void
 fn_pv2_detail(p_rel uuid)>json
 fn_pv2_end_role(p_role uuid, p_day date)>void
-fn_pv2_list(p_tenant uuid DEFAULT NULL::uuid, p_role text DEFAULT NULL::text, p_country text DEFAULT NULL::text, p_q text DEFAULT NULL::text, p_after text DEFAULT NULL::text, p_limit integer DEFAULT 100, p_type text DEFAULT NULL::text)>json
+fn_pv2_list(p_tenant uuid DEFAULT NULL::uuid, p_role text DEFAULT NULL::text, p_country text DEFAULT NULL::text, p_q text DEFAULT NULL::text, p_after text DEFAULT NULL::text, p_limit integer DEFAULT 100, p_type text DEFAULT NULL::text, p_category text DEFAULT NULL::text)>json
 fn_pv2_request_connection(p_rel uuid)>void
 fn_pv2_save_partner(p jsonb)>uuid
 fn_pv2_save_site(p jsonb)>json
@@ -414,8 +417,6 @@ fn_shipment_add_party(p_shipment uuid, p_company uuid)>void
 fn_shipment_join(p_shipment uuid, p_module text)>uuid
 fn_shipment_courier(p_shipment uuid)>jsonb
 fn_shipment_courier_save(p_shipment uuid, p_data jsonb)>jsonb
-fn_shipment_journey(p_shipment uuid)>jsonb
-fn_shipment_journey_save(p_shipment uuid, p_data jsonb)>jsonb
 fn_shipment_port_days(p_shipment uuid)>jsonb
 fn_shipment_port_days_save(p_shipment uuid, p_data jsonb)>jsonb
 fn_shipment_papers(p_shipment uuid)>jsonb
@@ -722,3 +723,11 @@ fn_reg_check_save(p jsonb)>bigint
 fn_upgrade_plan(p_company uuid)>jsonb
 fn_connections_mine()>jsonb
 fn_connection_decide(p_id uuid, p_approve boolean, p_note text DEFAULT NULL::text)>text
+fn_booking_answer(p_shipment uuid, p jsonb)>jsonb
+fn_booking_mailed(p_shipment uuid)>void
+fn_booking_mails(p_shipment uuid)>TABLE(mail_to text, name text, language text, reference text, from_name text, sender uuid)
+fn_booking_send(p_shipment uuid, p_blank boolean, p jsonb)>jsonb
+fn_my_booking(p_shipment uuid)>jsonb
+fn_my_bookings()>TABLE(id uuid, reference text, from_name text, module text, mot text, sent_at timestamp with time zone, is_open boolean, blank boolean, answered_at timestamp with time zone)
+fn_shipment_booking(p_shipment uuid)>jsonb
+fn_shipment_booking_save(p_shipment uuid, p jsonb)>jsonb

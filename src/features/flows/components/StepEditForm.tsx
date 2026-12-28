@@ -2,7 +2,8 @@ import type { TplEditor } from '../hooks/useTemplateEditor'
 import type { Step } from './TemplateEditorParts'
 import { captionStyle, checkStyle } from './stepStyles'
 import ChoiceSelect from './ChoiceSelect'
-import { LSP_ROLES, PARTIES } from '../lib/stepParties'
+import { LSP_CATEGORIES } from '@/shared/lib/lspCategories'
+import { PARTIES } from '../lib/stepParties'
 
 type Props = { m: TplEditor; phaseId: string; step: Step }
 /** What a step can be marked as, with the hint where the word does not say it all */
@@ -85,11 +86,11 @@ export default function StepEditForm({ m, phaseId, step }: Props) {
           />
         </div>
         <div>
-          <div style={captionStyle}>LSP ROLE</div>
+          <div style={captionStyle}>LSP CATEGORY</div>
           <ChoiceSelect
             style={inputStyle}
-            name="LSP role"
-            choices={LSP_ROLES}
+            name="LSP category"
+            choices={LSP_CATEGORIES}
             value={stepDraft.lsp_role}
             onChange={v => put({ lsp_role: v })}
           />

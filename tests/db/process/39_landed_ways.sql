@@ -86,8 +86,8 @@ select t.ok('landed cost', 'when the last container is back the cost corrects it
 select t.ok('landed cost', 'the days are a cost of the period: the goods cost the same', (select bool_and(c ->> 'treatment' = 'EXPENSE') from jsonb_array_elements(public.fn_lcm_file('W-1') -> 'lots') l, jsonb_array_elements(l -> 'charges') c where c ->> 'charge_code' = 'BOXDAYS'));
 
 -- prices of a contract
-do $$ begin perform t.keep('W-CONTRACT', public.fn_contract_save(null, jsonb_build_object('party_kind', 'FORWARDER', 'party_name', 'Test Forwarder', 'contract_no', 'C-1', 'valid_from', current_date - 100, 'currency', 'EGP')));
-  perform t.keep('W-OLD', public.fn_contract_save(null, jsonb_build_object('party_kind', 'FORWARDER', 'party_name', 'Test Forwarder', 'contract_no', 'C-0', 'valid_from', current_date - 100, 'valid_to', current_date - 50, 'currency', 'EGP'))); end $$;
+do $$ begin perform t.keep('W-CONTRACT', public.fn_contract_save(null, jsonb_build_object('party_kind', 'FFWD', 'party_name', 'Test Forwarder', 'contract_no', 'C-1', 'valid_from', current_date - 100, 'currency', 'EGP')));
+  perform t.keep('W-OLD', public.fn_contract_save(null, jsonb_build_object('party_kind', 'FFWD', 'party_name', 'Test Forwarder', 'contract_no', 'C-0', 'valid_from', current_date - 100, 'valid_to', current_date - 50, 'currency', 'EGP'))); end $$;
 select t.refused('wrong input', 'a price of 0', t.price('CONTAINER', 0), 'price above 0');
 select t.refused('landed cost', 'a price for a kind of cost that does not exist', t.price('CONTAINER', 5, '{"charge_code": "NOPE"}'), 'Choose a kind of cost');
 select t.refused('landed cost', 'a price per day without free days', t.price('CONTAINER_DAY', 5), 'Free days');

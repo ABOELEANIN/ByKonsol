@@ -1,4 +1,4 @@
--- An order that is typed or uploaded here was approved in the ERP before (owner, 28 Dec 2026; docs/adr/0055): it counts at once, without a second person.
+-- An order that is typed or uploaded here was approved in the ERP before (owner, 28 Dec 2026; docs/adr/0057): it counts at once, without a second person.
 -- What stays: every version of the terms is kept, each line has its limits, and an order that an ERP sends is changed only there.
 create or replace function pg_temp.splice(f regprocedure, was text, becomes text) returns void language plpgsql as $$
 declare d text := replace(pg_get_functiondef(f), chr(13), '');

@@ -10,6 +10,8 @@ export type Names = {
   cname: (c: string | null) => string
   roleLabel: (r: string) => string
   nameOf: (c: string | null) => string
+  /** A category of an organization type as CODE · Name */
+  labelOf: (c: string) => string
 }
 
 function StatusBadges({ r }: { r: ListRow }) {
@@ -30,7 +32,7 @@ const statusOf = (r: ListRow) =>
   `${r.approval_status} ${r.is_active ? 1 : 0}${r.is_tenant ? 1 : 0} ${r.connection ?? ''}`
 
 /** The rows in the order that was asked for, by the words that stand in the column */
-function sorted(rows: ListRow[], { sort }: Sorting, { cname, roleLabel, nameOf }: Names): ListRow[] {
+function sorted(rows: ListRow[], { sort }: Sorting, { cname, roleLabel, nameOf }: Omit<Names, 'labelOf'>): ListRow[] {
   if (!sort) return rows
   const words: Record<string, (r: ListRow) => string> = {
     code: r => r.partner_code ?? '',
@@ -51,6 +53,7 @@ export function PartnerTable({
   cname,
   roleLabel,
   nameOf,
+  labelOf,
   onOpen,
   sorting,
 }: Names & { sorting: Sorting; rows: ListRow[]; onOpen: (id: string) => void }) {
@@ -98,7 +101,10 @@ export function PartnerTable({
               )}
             </Td>
             <Td style={{ color: C.sec }}>{cname(r.country_code)}</Td>
-            <Td style={{ color: C.sec }}>{nameOf(r.org_type)}</Td>
+            <Td style={{ color: C.sec }}>
+              {nameOf(r.org_type)}
+              {!!r.categories?.length && <div style={meta}>{r.categories.map(labelOf).join(', ')}</div>}
+            </Td>
             <Td>
               <span style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                 {r.roles.map(x => (

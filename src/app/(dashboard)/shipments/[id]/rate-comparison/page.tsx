@@ -1,3 +1,4 @@
+import { lspCategory } from '@/shared/lib/lspCategories'
 import { Crumbs } from '@/shared/ui/PageParts'
 import { createClient } from '@/infra/supabase/server'
 import { notFound } from 'next/navigation'
@@ -41,7 +42,7 @@ function Offers({ quotes, accent }: { quotes: Quotes; accent: string }) {
           >
             {q.lsp_name}
             <br />
-            <span style={{ fontSize: 11, color: 'var(--byk-dim)' }}>{q.lsp_role}</span>
+            <span style={{ fontSize: 11, color: 'var(--byk-dim)' }}>{lspCategory(q.lsp_role)}</span>
             {q.tender_id && (
               <span translate="no" style={{ display: 'block', fontSize: 11 }}>
                 {[q.carrier, q.freight_code, q.quote_ref].filter(Boolean).join(' · ')}

@@ -35,6 +35,11 @@ const open = async (part: unknown, props: object, answers: Record<string, unknow
   await soon()
 }
 const soon = () => act(async () => new Promise(done => setTimeout(done, 50)))
+/** A part that is loaded when it is needed takes as long as the computer needs for it. */
+const comes = async (words: string) => {
+  for (let i = 0; i < 100 && !page.text().includes(words); i++) await soon()
+  expect(page.text()).toContain(words)
+}
 /** The tab with this number behind its name */
 const tab = (n: string) => {
   const all = [...page.at.querySelectorAll('button')].filter(b => b.textContent?.trim().endsWith(` ${n}`))
@@ -71,8 +76,7 @@ describe('the lines of orders', () => {
     await open(TabsOf, { ...PO, wanted: 'nothing' }, { 'rpc.fn_order_queue': QUEUE })
     expect(page.text()).toContain('the list of orders')
     await page.press('MATERIAL TO BRING IN')
-    await soon()
-    expect(page.text()).toContain('PO-1 / 1')
+    await comes('PO-1 / 1')
     expect(window.location.search).toBe('?tab=lines')
     await page.press('ORDERS')
     expect(window.location.search).toBe('')
@@ -84,7 +88,7 @@ describe('the lines of orders', () => {
   })
   it('shows what is free with its approval, and takes the ticked lines to a new shipment', async () => {
     await open(TabsOf, PO, { 'rpc.fn_order_queue': QUEUE })
-    expect(page.text()).toContain('PO-1 / 1 · YARN · Cotton')
+    await comes('PO-1 / 1 · YARN · Cotton')
     expect(page.text()).toContain('Compared with the ERP by Omar · 2026-12-03')
     expect(page.text()).toContain('400 KG')
     expect(page.button('START A SHIPMENT')?.disabled).toBe(true)

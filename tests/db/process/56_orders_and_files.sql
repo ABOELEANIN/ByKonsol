@@ -74,7 +74,7 @@ select t.ok('order quantities', '0 takes a line off the shipment again', (t.q(4)
 
 -- tariffs: older shipments keep the prices of their day
 reset role;
-create function t.tariff_sql(price numeric, more jsonb default '{}') returns text language sql stable as $$ select format('select public.fn_contract_save(%L, %L)', t.id('Q-TARIFF'), jsonb_build_object('party_kind', 'LINE', 'party_name', 'Test Line', 'contract_no', 'T-1', 'valid_from', current_date - 200, 'currency', 'EGP',
+create function t.tariff_sql(price numeric, more jsonb default '{}') returns text language sql stable as $$ select format('select public.fn_contract_save(%L, %L)', t.id('Q-TARIFF'), jsonb_build_object('party_kind', 'VOCC', 'party_name', 'Test Line', 'contract_no', 'T-1', 'valid_from', current_date - 200, 'currency', 'EGP',
   'lines', jsonb_build_array(jsonb_build_object('svc', 'DDEM', 'free', 7, 'steps', jsonb_build_array(jsonb_build_object('from', 8, 'price', price))))) || more) $$;
 create function t.tariff_at(day date) returns numeric language sql security definer as $$ select (f.steps -> 0 ->> 'price')::numeric from ops.fn_tariff(t.id('Q-TARIFF'), 'DDEM', null, null, day) f $$;
 set role authenticated;

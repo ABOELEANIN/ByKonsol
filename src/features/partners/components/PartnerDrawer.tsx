@@ -18,6 +18,7 @@ import { usePartner, type PartnerProps } from './usePartner'
 
 // loaded when an organization is opened, so that the list stays light
 const PartnerRoutes = dynamic(() => import('./routes/PartnerRoutes'))
+const PartnerCategories = dynamic(() => import('./routes/PartnerCategories'))
 const PartnerModes = dynamic(() => import('./routes/PartnerModes'))
 
 export function PartnerDrawer(props: PartnerProps) {
@@ -65,6 +66,7 @@ export function PartnerDrawer(props: PartnerProps) {
     >
       <EntryNote mode={props.byHand ? 'BOTH' : 'SOURCE'} manual="" source={t(SOURCE_ONLY)} />
       <PartnerCard m={card} />
+      <PartnerCategories m={m} />
       <PartnerIds m={m} />
       <PartnerCode m={card} />
       <PartnerRoles m={m} />

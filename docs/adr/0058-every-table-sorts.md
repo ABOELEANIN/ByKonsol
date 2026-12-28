@@ -1,4 +1,4 @@
-# 0056. Every table sorts, and its columns are dragged to their width
+# 0058. Every table sorts, and its columns are dragged to their width
 
 - Status: Accepted
 - Date: 2026-12-28

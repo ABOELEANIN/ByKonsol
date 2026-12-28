@@ -17,15 +17,18 @@
  * Portal Super Admin sets for every company; he can also reset everyone's saved layouts to the defaults.
  */
 import { useCallback, useMemo } from 'react'
+import dynamic from 'next/dynamic'
 import { usePathname } from 'next/navigation'
 import { layoutCss } from '@/shared/lib/tableLayout'
-import { ColumnChooser } from './table/ColumnChooser'
 import { btn } from './table/look'
 import { useLayouts } from './table/useLayouts'
 import { usePhoneCards } from './table/usePhoneCards'
 import { useSorting } from './table/useSorting'
 import { useTables } from './table/useTables'
 import { useTableUnderPointer } from './table/useTableUnderPointer'
+
+// loaded when somebody opens it: every page has this kit
+const ColumnChooser = dynamic(() => import('./table/ColumnChooser').then(m => m.ColumnChooser), { ssr: false })
 
 type ButtonProps = { labels: number; hidden: number; byDefault: boolean; open: boolean; onClick: () => void }
 function ColumnsButton({ labels, hidden, byDefault, open, onClick }: ButtonProps) {
