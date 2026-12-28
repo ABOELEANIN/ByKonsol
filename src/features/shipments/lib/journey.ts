@@ -1,24 +1,4 @@
 // THE JOURNEY, step 4: the booking of a shipment with its service provider (public.fn_shipment_booking, public.fn_my_booking).
-type JourneyMode = 'SEA' | 'AIR' | 'LAND' | 'RAIL' | 'EXPRESS'
-
-export const MODES: [JourneyMode, string][] = [
-  ['SEA', 'Sea'],
-  ['AIR', 'Air'],
-  ['LAND', 'Road'],
-  ['RAIL', 'Rail'],
-  ['EXPRESS', 'Express'],
-]
-
-/** How it travels, also when an older form saved it in other words ("Ocean FCL", "Air freight"). */
-const SAID: [RegExp, JourneyMode][] = [
-  [/express|courier/i, 'EXPRESS'],
-  [/rail/i, 'RAIL'],
-  [/air|flight/i, 'AIR'],
-  [/road|truck|land|ftl|ltl|grp/i, 'LAND'],
-]
-export const modeOf = (mode: string | null): JourneyMode | '' =>
-  mode ? (SAID.find(([words]) => words.test(mode))?.[1] ?? 'SEA') : ''
-
 /** A saved moment as a date-and-time box wants it, in the time of this device. */
 export function toBox(at: string | null) {
   const d = at ? new Date(at) : null
@@ -42,9 +22,10 @@ export type Booking = {
   changed: boolean
 }
 type Travel = {
-  mode: string | null
   load: string | null
   mot: string | null
+  /** The master category of the mode, from Master Data (md.mtc) */
+  category: { code: string; name: string } | null
   route: Point[]
   fields: Fields
   now: Details
