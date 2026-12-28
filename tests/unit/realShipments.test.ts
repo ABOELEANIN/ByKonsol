@@ -4,7 +4,7 @@ import { along, measured, straight, wayKey, withEstimates } from '@/features/my-
 import type { MapData, Ship } from '@/features/my-map/lib/mapLib'
 import { km, SeaMap, type Point } from '@/features/my-map/lib/seaRoute'
 import { placeNote } from '@/features/my-map/lib/shipCard'
-import { formOf, lacking, modeOf, nameOfDetail, toSave, type DetailKey } from '@/features/shipments/lib/journey'
+import { formOf, lacking, nameOfDetail, toSave, type DetailKey } from '@/features/shipments/lib/journey'
 
 const sea = new SeaMap(new Uint8Array(readFileSync('public/map/sea.bin')))
 const SHANGHAI: Point = [31.2, 121.33],
@@ -121,11 +121,6 @@ describe('journey of a shipment', () => {
     const form = formOf(now, ['vessel', 'voyage', 'docs', 'etd', 'atd'])
     expect(form).toMatchObject({ vessel: 'Test Star', voyage: '', etd: '2026-12-01', atd: '' })
     expect(toSave(form)).toMatchObject({ docs: '2026-11-29T08:30:00.000Z', etd: '2026-12-01', atd: '' })
-  })
-  it('understands older words', () => {
-    expect(['GRP', 'LTL', 'CNS'].map(modeOf)).toEqual(['LAND', 'LAND', 'SEA'])
-    expect(['Air freight', 'TRUCK', 'FCL', null].map(modeOf)).toEqual(['AIR', 'LAND', 'SEA', ''])
-    expect(['RAIL', 'Rail freight', 'EXPRESS', 'Courier'].map(modeOf)).toEqual(['RAIL', 'RAIL', 'EXPRESS', 'EXPRESS'])
   })
   it('calls a detail as its way to travel does, and counts what is missing', () => {
     const by = (mode: string, show: DetailKey[]) => ({ mode, show, need: show })

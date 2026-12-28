@@ -462,6 +462,12 @@ describe('columns of the organization', () => {
     expect(sent('fn_column_lookup')[0]).toEqual({ p_column: 'k3', p_key: 'OLD', p_q: null, p_limit: 1 })
     await click(p.at.querySelector('[aria-label="Clear"]'))
     expect(onChange).toHaveBeenCalledWith({ X_D: '' })
+    await p.type('DOCK', '[aria-label="Dock"]')
+    await vi.waitUntil(() => act(async () => !!p.at.querySelector('[role="option"]')), 5000)
+    await act(async () =>
+      p.at.querySelector('[role="option"]')?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })),
+    )
+    expect(onChange).toHaveBeenLastCalledWith({ X_D: 'NILE-DOCK' })
     await p.leave()
   })
 

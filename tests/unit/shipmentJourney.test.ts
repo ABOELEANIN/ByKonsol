@@ -20,7 +20,7 @@ const full: Details = {
   ...{ gate: '2026-12-30T10:00:00+00:00', etd: '2026-12-31T00:00:00+00:00', eta: '2027-01-20T00:00:00+00:00' },
 }
 const travel = {
-  ...{ mode: 'SEA', load: 'FCL', mot: 'FCL' },
+  ...{ load: 'FCL', mot: 'FCL', category: { code: 'OFR', name: 'Ocean Freight' } },
   route: [
     { point: 'POL', place: 'CNSHA' },
     { point: 'POD', place: 'EGALY' },
@@ -80,6 +80,15 @@ it('takes a day for departure and arrival, and an hour with the cut-offs only', 
   expect(kinds.map(k => boxOf(page, k)?.type)).toEqual([
     ...['datetime-local', 'datetime-local', 'date', 'date', 'date', 'date'],
   ])
+})
+
+it('names the mode of transport with its master category from Master Data', async () => {
+  const page = await card(journey())
+  expect(page.text()).toContain('MASTER CATEGORYOFR Ocean Freight')
+  expect(page.text()).toContain('MODE OF TRANSPORT (MOT)FCL')
+  const other = await card(journey({ mot: 'RFC', category: null }))
+  expect(other.text()).not.toContain('MASTER CATEGORY')
+  expect(other.text()).toContain('MODE OF TRANSPORT (MOT)RFC')
 })
 
 it('requests a booking with the details, and writes to the service provider', async () => {
