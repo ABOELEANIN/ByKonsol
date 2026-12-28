@@ -8572,6 +8572,15 @@ test('every table: a click on a header sorts up and down, the line between heade
   await page.reload()
   await expect(head('DATE')).toHaveAttribute('aria-sort', 'ascending')
   await expect.poll(size).toBe(before + 2)
+
+  // taken back: the table and the number in the settings are as before
+  await head('DATE').hover()
+  await page.getByRole('button', { name: /COLUMNS/ }).click()
+  const shown = page.getByRole('group', { name: 'FONT SIZE' })
+  await expect(shown).toContainText(String(before + 2))
+  await page.getByRole('button', { name: 'RESET TABLE' }).click()
+  await expect.poll(size).toBe(before)
+  await expect(shown).toContainText(String(before))
 })
 
 test('table columns: a choice follows its person only, stays reset, and a refused save is tried again', async ({

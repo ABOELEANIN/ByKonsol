@@ -1,3 +1,4 @@
+import { useLayoutEffect, useState } from 'react'
 import { SIZES, effectiveOrder, stepped, toggled, type Meta } from '@/shared/lib/tableLayout'
 import { ForEveryone } from './ForEveryone'
 import { snapshot } from './headerEvents'
@@ -131,6 +132,11 @@ export function ColumnChooser({
   const order = effectiveOrder(meta.labels, pref)
   const hidden = new Set(pref?.hidden || [])
   const names = shownNames(meta)
+  // nobody chose a size: the one the table has, read again once a chosen one is taken back
+  const [plain, setPlain] = useState(() => sizeNow(meta.h))
+  useLayoutEffect(() => {
+    if (pref?.size === undefined) setPlain(sizeNow(meta.h))
+  }, [meta.h, pref?.size])
 
   const move = (label: string, dir: -1 | 1) => {
     const table = tableOf(meta.h)
@@ -171,7 +177,7 @@ export function ColumnChooser({
         TICK TO SHOW. ↑ ↓ OR DRAG A HEADER TO MOVE. CLICK A HEADER TO SORT. DRAG THE LINE BETWEEN TWO HEADERS TO CHANGE
         THE WIDTH.
       </div>
-      <FontSize size={pref?.size ?? sizeNow(meta.h)} set={size => update(meta.h, p => ({ ...p, size }))} />
+      <FontSize size={pref?.size ?? plain} set={size => update(meta.h, p => ({ ...p, size }))} />
       {order.map((l, i) => (
         <ColumnLine
           key={l}

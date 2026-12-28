@@ -425,9 +425,14 @@ it('one order: its state, its links, and who is editing it', async () => {
   expect(does.setOpenRow).not.toHaveBeenCalled() // the buttons do not close the row
   await click(part.at.querySelector('tr'))
   expect(does.setOpenRow).toHaveBeenCalledWith(null)
-  const gone = { ...order, status: 'cancelled', notes: '' } as unknown as Order
+  const goods = ['Cake', 'Bread', '', 'Tea', 'Salt'].map((name, i) => ({
+    ...{ line_no: i + 1, item_code: `G${i + 1}`, description_en: name, qty: 1, unit_price: 1, total_price: 1 },
+  }))
+  const gone = { ...order, status: 'cancelled', notes: '', lines: goods } as unknown as Order
   await part.show({ m: m({ lock: { others: new Map([['o1', 'Mona']]) }, openRow: null, company: 't1' }), o: gone })
   expect(part.text()).toContain('EDITING NOW · Mona')
+  // the goods by name, or by code without one; not how many lines there are
+  expect(part.text()).toContain('CakeBreadG3…and 2 more')
   expect(part.button('EDIT')).toBeUndefined()
   expect(part.button('REOPEN')?.disabled).toBe(true)
   await part.leave()

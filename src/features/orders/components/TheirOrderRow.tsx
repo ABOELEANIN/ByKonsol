@@ -2,6 +2,7 @@
 // One order that another organization on the portal made with this one: read-only, and linked to an own order.
 import { Btn, C, exo, mono } from '@/shared/ui/kit'
 import { STATUS, money, qtyFmt, type Order } from '../lib/ordersShared'
+import { GoodsCell } from './GoodsCell'
 import { LinkCompare, tagStyle, type SharedOrder } from './OrderLinks'
 import { HeadRow, OrderNo } from './OrderRow'
 import { num, tag, td } from './orderStyles'
@@ -139,7 +140,7 @@ export function TheirOrderRow({ m, o }: RowProps) {
         </td>
         <td style={{ ...td, fontFamily: mono, fontSize: 13 }}>{o.company_tax}</td>
         <td style={{ ...td, fontFamily: mono }}>{o.incoterm}</td>
-        <td style={{ ...td, ...num }}>{o.lines.length}</td>
+        <GoodsCell lines={o.lines} />
         <td style={{ ...td, ...num, color: C.text }}>
           {money(total)}
           {o.currency ? ` ${o.currency}` : ''}
