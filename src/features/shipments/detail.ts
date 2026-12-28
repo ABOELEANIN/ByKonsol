@@ -1,5 +1,5 @@
 // Shipments: public entry for the parts of the page of one shipment (/shipments/[id]) made on the server.
-export { default as JourneyCard } from './components/detail/JourneyCard'
+export { default as JourneyCard } from './components/detail/JourneyLater'
 export type { Journey } from './lib/journey'
 export { default as PlanCard } from './components/detail/PlanLater'
 export type { ShipmentPlan } from './lib/plan'

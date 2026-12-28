@@ -105,7 +105,5 @@ const PICTURES = new Map<string, LoadIcon | Truck['icon'] | ModeIcon | (typeof E
 ])
 /** The picture of a mode of transport, a load type, a truck or a type of equipment in the icon set */
 export const loadIcon = (code: string | null | undefined) => PICTURES.get(code ?? '')
-/** The load types for sea or land; none by air */
-export const loadsOf = (mode: string) => LOAD_TYPES.filter(t => t.mode === mode)
 /** The load types that occur, in the fixed order */
 export const loadsAmong = (codes: (string | null | undefined)[]) => LOAD_TYPES.filter(t => codes.includes(t.code))

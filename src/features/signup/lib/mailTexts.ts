@@ -7,7 +7,18 @@ export interface Mail {
   text: string
 }
 export type MailKind =
-  'signup' | 'reset' | 'code' | 'lm' | 'ld' | 'open' | 'info' | 'rejected' | 'tender' | 'comparison' | 'load'
+  | 'signup'
+  | 'reset'
+  | 'code'
+  | 'lm'
+  | 'ld'
+  | 'open'
+  | 'info'
+  | 'rejected'
+  | 'tender'
+  | 'comparison'
+  | 'load'
+  | 'booking'
 /** subject, message, button ('' = no button) */
 type Line = [string, string, string]
 type Texts = Record<MailKind, Line> & { hi: string; foot: string }
@@ -67,6 +78,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       '{company}: the shipping requests {number} have more than one service provider. Compare them and assign one; then the shipment gets its number.',
       'ASSIGN THE SERVICE PROVIDER',
     ],
+    booking: [
+      'A booking is requested from you',
+      '{company} asks your organization for the booking of shipment {number}. Sign in to the portal to confirm the details or fill them in.',
+      'OPEN THE REQUEST',
+    ],
   },
   ar: {
     hi: 'مرحبًا',
@@ -122,6 +138,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       '{company}: لطلبات الشحن {number} أكثر من مقدم خدمة. قارن بينهم وعيّن واحدًا، وبعدها تحصل الشحنة على رقمها.',
       'تعيين مقدم الخدمة',
     ],
+    booking: [
+      'مطلوب منكم حجز',
+      'تطلب {company} من مؤسستكم حجز الشحنة {number}. سجّل الدخول إلى البوابة لتأكيد التفاصيل أو ملئها.',
+      'افتح الطلب',
+    ],
   },
   tr: {
     hi: 'Merhaba',
@@ -176,6 +197,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       'Bir sevkiyat tek bir hizmet sağlayıcı bekliyor',
       '{company}: {number} sevkiyat taleplerinin birden fazla hizmet sağlayıcısı var. Karşılaştırın ve birini atayın; ardından sevkiyat numarasını alır.',
       'HİZMET SAĞLAYICIYI ATA',
+    ],
+    booking: [
+      'Sizden bir rezervasyon isteniyor',
+      '{company}, kuruluşunuzdan {number} sevkiyatı için rezervasyon istiyor. Ayrıntıları onaylamak veya doldurmak için portalda oturum açın.',
+      'TALEBİ AÇ',
     ],
   },
   fr: {
@@ -236,6 +262,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       '{company} : les demandes d’expédition {number} ont plusieurs prestataires. Comparez-les et désignez-en un ; l’expédition reçoit ensuite son numéro.',
       'DÉSIGNER LE PRESTATAIRE',
     ],
+    booking: [
+      'Une réservation vous est demandée',
+      '{company} demande à votre organisation la réservation de l’expédition {number}. Connectez-vous au portail pour confirmer les détails ou les remplir.',
+      'OUVRIR LA DEMANDE',
+    ],
   },
   es: {
     hi: 'Hola',
@@ -291,6 +322,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       '{company}: las solicitudes de envío {number} tienen más de un proveedor de servicios. Compárelos y asigne uno; después el envío recibe su número.',
       'ASIGNAR EL PROVEEDOR',
     ],
+    booking: [
+      'Se le solicita una reserva',
+      '{company} solicita a su organización la reserva del envío {number}. Inicie sesión en el portal para confirmar los detalles o completarlos.',
+      'ABRIR LA SOLICITUD',
+    ],
   },
   'zh-CN': {
     hi: '您好',
@@ -333,6 +369,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       '一票货物等待指定一家服务商',
       '{company}：发货申请 {number} 有多家服务商。请比较并指定一家，之后该票货物将获得编号。',
       '指定服务商',
+    ],
+    booking: [
+      '有订舱请求等待您处理',
+      '{company} 请求贵组织为货件 {number} 订舱。请登录门户确认或填写详细信息。',
+      '打开请求',
     ],
   },
   de: {
@@ -393,6 +434,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       '{company}: Die Versandanfragen {number} haben mehr als einen Dienstleister. Vergleichen Sie und bestimmen Sie einen; danach erhält die Sendung ihre Nummer.',
       'DIENSTLEISTER BESTIMMEN',
     ],
+    booking: [
+      'Eine Buchung wird bei Ihnen angefragt',
+      '{company} bittet Ihre Organisation um die Buchung der Sendung {number}. Melden Sie sich im Portal an, um die Angaben zu bestätigen oder auszufüllen.',
+      'ANFRAGE ÖFFNEN',
+    ],
   },
   hi: {
     hi: 'नमस्ते',
@@ -447,6 +493,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       'एक शिपमेंट एक सेवा प्रदाता की प्रतीक्षा में है',
       '{company}: शिपिंग अनुरोध {number} के एक से अधिक सेवा प्रदाता हैं। तुलना करके एक को नियुक्त करें; फिर शिपमेंट को उसका नंबर मिलेगा।',
       'सेवा प्रदाता नियुक्त करें',
+    ],
+    booking: [
+      'आपसे एक बुकिंग का अनुरोध है',
+      '{company} आपके संगठन से शिपमेंट {number} की बुकिंग का अनुरोध करता है। विवरण की पुष्टि करने या उन्हें भरने के लिए पोर्टल में साइन इन करें।',
+      'अनुरोध खोलें',
     ],
   },
   pt: {
@@ -503,6 +554,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       '{company}: os pedidos de embarque {number} têm mais de um prestador de serviços. Compare-os e designe um; depois o embarque recebe o seu número.',
       'DESIGNAR O PRESTADOR',
     ],
+    booking: [
+      'Uma reserva é solicitada a você',
+      '{company} solicita à sua organização a reserva do embarque {number}. Entre no portal para confirmar os detalhes ou preenchê-los.',
+      'ABRIR A SOLICITAÇÃO',
+    ],
   },
   ja: {
     hi: 'こんにちは',
@@ -557,6 +613,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       '貨物がサービス業者の決定を待っています',
       '{company}：出荷依頼 {number} には複数のサービス業者があります。比較して1社を指定すると、貨物に番号が付きます。',
       'サービス業者を指定',
+    ],
+    booking: [
+      'ブッキングの依頼があります',
+      '{company} が貴組織に貨物 {number} のブッキングを依頼しています。ポータルにサインインして、内容を確認するか入力してください。',
+      '依頼を開く',
     ],
   },
   ru: {
@@ -617,6 +678,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       '{company}: у заявок на отправку {number} несколько поставщиков услуг. Сравните их и назначьте одного; после этого отправка получит номер.',
       'НАЗНАЧИТЬ ПОСТАВЩИКА УСЛУГ',
     ],
+    booking: [
+      'У вас запрашивают бронирование',
+      '{company} запрашивает у вашей организации бронирование отправки {number}. Войдите в портал, чтобы подтвердить данные или заполнить их.',
+      'ОТКРЫТЬ ЗАПРОС',
+    ],
   },
   ko: {
     hi: '안녕하세요',
@@ -667,6 +733,11 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       '화물이 서비스 업체 지정을 기다리고 있습니다',
       '{company}: 선적 요청 {number}에 서비스 업체가 둘 이상 있습니다. 비교하여 하나를 지정하면 화물에 번호가 부여됩니다.',
       '서비스 업체 지정',
+    ],
+    booking: [
+      '예약 요청이 도착했습니다',
+      '{company}이(가) 귀 조직에 선적 {number}의 예약을 요청합니다. 포털에 로그인하여 세부 정보를 확인하거나 입력하세요.',
+      '요청 열기',
     ],
   },
 }

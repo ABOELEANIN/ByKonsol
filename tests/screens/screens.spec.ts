@@ -5389,30 +5389,63 @@ test('SHIPMENTS: a tab for each status, and a shipment opens on the step that wa
   await expect(main.getByRole('button', { name: /^(START|MARK COMPLETED)/ }).first()).toBeVisible()
 })
 
-test('the journey of a shipment is typed on its page, and My MAP gets it', async ({ page }) => {
-  const id = screenSql(`select id from public.shipments where reference = 'SHIP-1'`)
+test('a booking is requested blank, the service provider fills it in, and My MAP gets it', async ({
+  page,
+  browser,
+}) => {
+  const id = screenSql(`select id from public.shipments where reference = 'SHIP-1'`).trim()
+  screenSql(`do $$ begin perform t.as_person('manager');
+    perform t.keep('BOOKER', (public.fn_request_stakeholder('Booking Forwarder', '300000317', 'EG', 'VENDOR') ->> 'id')::uuid);
+    perform public.fn_decide_stakeholder(t.id('BOOKER'), true); end $$`)
+  addPerson('booker', 'stakeholder_admin', 'manager')
+  screenSql(`set session_replication_role = replica;
+    update public.users set tenant_id = t.id('BOOKER') where username = 'booker';
+    update public.shipments set lsp_forwarder_id = t.id('BOOKER'), status = 'IN_PROGRESS' where id = '${id}'`)
   const card = page.getByRole('main')
   await signIn(page, 'manager')
   await page.goto(`/shipments/${id}`)
-  const edit = card.getByRole('button', { name: 'EDIT', exact: true })
+  const ask = card.getByRole('button', { name: 'REQUEST A BOOKING', exact: true })
   await expect(async () => {
-    if (!(await edit.isVisible())) await card.getByText('JOURNEY', { exact: true }).click() // every card starts closed
-    await edit.click({ timeout: 500 })
+    if (!(await ask.isVisible())) await card.getByText('STEP 4, THE JOURNEY').click() // every card starts closed
+    await ask.click({ timeout: 500 })
   }).toPass()
-  await card.getByLabel('HOW IT TRAVELS').selectOption('SEA')
-  await card.getByLabel('SHIP OR FLIGHT').fill('Test Star')
-  await card.getByLabel('PLANNED DEPARTURE').fill('2026-12-01T08:00')
-  await card.getByLabel('PLANNED ARRIVAL').fill('2026-11-01T08:00')
-  await card.getByRole('button', { name: 'SAVE', exact: true }).click()
-  await expect(card.getByText('The arrival cannot be before the departure')).toBeVisible()
-  await card.getByLabel('PLANNED ARRIVAL').fill('2027-01-20T08:00')
-  await card.getByRole('button', { name: 'SAVE', exact: true }).click()
-  await expect(card.getByText('Test Star')).toBeVisible()
+  await expect(card.getByLabel('ARRIVAL (ETA)')).toHaveAttribute('type', 'date')
+  await expect(card.getByLabel('GATE IN CUT-OFF (GCO)')).toHaveAttribute('type', 'datetime-local')
+  await card.getByLabel('Send it blank, the service provider fills in the details').check()
+  await card.getByRole('button', { name: 'SEND THE REQUEST' }).click()
+  await expect(card.getByText('Waits until the service provider fills in the details')).toBeVisible()
+
+  const there = await (await browser.newContext()).newPage()
+  await signIn(there, 'booker')
+  await there.goto('/portal')
+  const main = there.getByRole('main')
+  await expect(main.getByText('BOOKING REQUESTS')).toBeVisible()
+  await main.locator(`a[href="/portal/bookings/${id}"]`).click()
+  const send = main.getByRole('button', { name: 'SEND THE DETAILS' })
+  await expect(send).toBeDisabled()
+  for (const box of await main.locator('input').all())
+    await box.fill(
+      { date: '2027-01-10', 'datetime-local': '2027-01-08T14:30' }[(await box.getAttribute('type'))!] ?? 'Star 7',
+    )
+  await main.getByLabel('ARRIVAL (ETA)').fill('2027-01-05')
+  await send.click()
+  await expect(main.getByText('The arrival cannot be before the departure')).toBeVisible()
+  await main.getByLabel('ARRIVAL (ETA)').fill('2027-01-20')
+  await send.click()
+  await expect(main.getByText('The details are filled in')).toBeVisible()
+
+  await page.goto(`/shipments/${id}`)
+  await expect(async () => {
+    if (!(await card.getByText('Star 7').first().isVisible())) await card.getByText('STEP 4, THE JOURNEY').click()
+    await expect(card.getByText('Star 7').first()).toBeVisible({ timeout: 500 })
+  }).toPass()
   const onMap = page.waitForResponse(r => r.url().includes('/rpc/fn_my_map') && !r.url().includes('replay'))
   await page.goto('/my-map')
   const { shipments } = await (await onMap).json()
-  const mine = shipments.find((s: { id: string }) => s.id === id)
-  expect(mine).toMatchObject({ is_sample: false, carrier_name: 'Test Star', mode: 'SEA' })
+  expect(shipments.find((s: { id: string }) => s.id === id)).toMatchObject({ is_sample: false, carrier_name: 'Star 7' })
+  screenSql(
+    `set session_replication_role = replica; update public.shipments set status = 'COMPLETED' where id = '${id}'`,
+  )
 })
 
 test('courier: a shipment keeps its tracking number, and only a Portal Admin asks 17TRACK', async ({ page }) => {

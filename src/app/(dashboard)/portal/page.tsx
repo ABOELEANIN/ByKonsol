@@ -4,8 +4,8 @@ import { getMe } from '@/infra/session/me'
 import { needed, recordOf } from '@/shared/lib/answers'
 import { QueueClient } from '@/features/work'
 import { SharedTable } from '@/features/shipments/list'
-import { issuedChoices, myTenders, shipmentsSharedWithMe } from '@/features/shipments/pages'
-import { AskToShip, RequestList } from '@/features/shipments/tenders'
+import { issuedChoices, myBookings, myTenders, shipmentsSharedWithMe } from '@/features/shipments/pages'
+import { AskToShip, BookingList, RequestList } from '@/features/shipments/tenders'
 import type { StartChoices } from '@/features/shipments/new'
 
 export default async function PortalPage() {
@@ -14,11 +14,16 @@ export default async function PortalPage() {
   // an external organization has no SHIPMENTS page: the ones it takes part in stand under its steps
   const db = await createClient()
   const shared = me.company_type === 'stakeholder' ? needed(await shipmentsSharedWithMe(db)) : null
-  const [tenders, issued] = await Promise.all([myTenders(db), issuedChoices(db)])
-  const requests = needed(tenders) ?? []
+  const [tenders, booked, issued] = await Promise.all([myTenders(db), myBookings(db), issuedChoices(db)])
+  const [requests, bookings] = [needed(tenders) ?? [], needed(booked) ?? []]
   return (
     <>
       <AskToShip choices={recordOf<StartChoices>(needed(issued))} />
+      {bookings.length > 0 && (
+        <div style={{ padding: '0 32px' }}>
+          <BookingList bookings={bookings} />
+        </div>
+      )}
       {requests.length > 0 && (
         <div style={{ padding: '0 32px' }}>
           <RequestList requests={requests} />
