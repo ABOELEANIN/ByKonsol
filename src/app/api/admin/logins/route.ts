@@ -86,17 +86,18 @@ async function idProblem(
   return owner ? refuse(`This ID already belongs to ${owner}`, 409) : null
 }
 
-const USERNAME = /^[A-Za-z0-9._-]{3,40}$/
-const BAD_USERNAME = 'Username: 3–40 letters, digits, dot, dash or underscore'
-const BAD_USERNAME_OR_MAIL = 'Username: 3–40 letters, digits, dot, dash or underscore, or an e-mail address'
+const USERNAME_TAKEN = 'That username is already in use'
+/** Why the sign-in service did not take the account. */
+const signInRefused = (error: { code?: string; message: string } | null) =>
+  error?.code === 'email_exists'
+    ? refuse(USERNAME_TAKEN, 409)
+    : refuse(error?.message || 'Could not create the login', 400)
 
-/** What is wrong with a username, or null. A real e-mail address too, but only from a portal admin: with it the account belongs to
- *  who reads that mailbox (new password, sign-in with Google), so nobody else may take the address of another person. */
-function nameProblem(username: string, me: Maker) {
-  if (USERNAME.test(username)) return null
-  if (!me.isPlatformAdmin) return BAD_USERNAME
-  return isEmail(username) && !isPortalAddress(username) ? null : BAD_USERNAME_OR_MAIL
-}
+/** What is wrong with a new username, or null: it is the e-mail address of the person, for everyone. Names given before stay. */
+const nameProblem = (username: string) =>
+  isEmail(username) && !isPortalAddress(username)
+    ? null
+    : 'The username must be the e-mail address of the person, like name@company.com'
 
 type Invite = {
   organization_id: string
@@ -229,14 +230,14 @@ async function createLogin(
   })
   if (error || !created?.user) {
     await (isNew ? deleteInvite(admin, inviteId) : clearInviteEmail(admin, inviteId))
-    return refuse(error?.message || 'Could not create the login', 400)
+    return signInRefused(error)
   }
   return NextResponse.json({ ok: true, user_id: created.user.id, username })
 }
 
 /** Why this username and password cannot be given out. */
-async function wordProblem(username: string, password: string, me: Maker) {
-  const weak = nameProblem(username, me) ?? tempPasswordProblem(password)
+async function wordProblem(username: string, password: string) {
+  const weak = nameProblem(username) ?? tempPasswordProblem(password)
   if (weak) return refuse(weak, 400)
   return (await leakedPassword(password)) ? refuse(LEAKED_PASSWORD, 400) : null
 }
@@ -267,7 +268,7 @@ export async function POST(req: Request) {
 
   const body = await readBody(req, NEW_LOGIN)
   const { username, password } = body
-  const words = await wordProblem(username, password, me)
+  const words = await wordProblem(username, password)
   if (words) return words
 
   const admin = createAdminClient()
@@ -284,7 +285,7 @@ export async function POST(req: Request) {
   if (problem) return problem
 
   const { data: taken } = await usernameOwner(admin, username)
-  if (taken) return refuse('That username is already in use', 409)
+  if (taken) return refuse(USERNAME_TAKEN, 409)
   return createLogin(admin, invite, { username, password, invited_by: me.id })
 }
 
@@ -317,7 +318,7 @@ async function saveLogin(admin: ReturnType<typeof createAdminClient>, u: Login, 
       email_confirm: true,
       user_metadata: { username: patch.username },
     })
-    if (error) return refuse(error.message, 400)
+    if (error) return signInRefused(error)
   }
   const { error } = await updateLogin(admin, u.id, patch)
   if (!error) return NextResponse.json({ ok: true })
@@ -327,11 +328,11 @@ async function saveLogin(admin: ReturnType<typeof createAdminClient>, u: Login, 
 }
 
 // what is wrong with a new username, null when it can be taken
-async function usernameProblem(admin: ReturnType<typeof createAdminClient>, me: Maker, username: string, id: string) {
-  const bad = nameProblem(username, me)
+async function usernameProblem(admin: ReturnType<typeof createAdminClient>, username: string, id: string) {
+  const bad = nameProblem(username)
   if (bad) return refuse(bad, 400)
   const { data: taken } = await otherUsernameOwner(admin, username, id)
-  return taken ? refuse('That username is already in use', 409) : null
+  return taken ? refuse(USERNAME_TAKEN, 409) : null
 }
 
 // what changes at the person, or why it may not
@@ -344,7 +345,7 @@ async function patchFor(
 ) {
   const patch: TablesUpdate<'users'> = {}
   if (username !== undefined && username !== (u.username || '')) {
-    const problem = await usernameProblem(admin, me, username, u.id)
+    const problem = await usernameProblem(admin, username, u.id)
     if (problem) return problem
     patch.username = username
     patch.email = usernameToEmail(username)

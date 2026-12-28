@@ -50,7 +50,7 @@ export default function ForgotClient() {
               style={fieldStyle}
               value={login}
               onChange={e => setLogin(e.target.value)}
-              placeholder="Karim.Ahmed or you@company.com"
+              placeholder="you@company.com"
               required
             />
           </Labelled>

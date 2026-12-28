@@ -140,6 +140,9 @@ export function managerName(people: Person[], id: string | null) {
   return m ? `${m.full_name}${m.removed_at ? ' (removed)' : ''}` : 'Not known'
 }
 
+/** The name a person signs in with: people without a username of their own have their e-mail address. */
+export const signsInAs = (p: Pick<Person, 'username' | 'email'>) => p.username || p.email || ''
+
 /** The form of a person as it opens. */
 export const personForm = (p: Person): Record<string, string> => ({
   full_name: p.full_name,
@@ -147,7 +150,7 @@ export const personForm = (p: Person): Record<string, string> => ({
   id_country: p.nationality || 'EG',
   id_number: p.national_id || p.passport_number || '',
   phone: p.phone || '',
-  username: p.username || '',
+  username: signsInAs(p),
   portal_role: p.portal_role || '',
   manager_id: p.manager_id || '',
 })
