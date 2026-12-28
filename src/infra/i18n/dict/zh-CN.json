@@ -6669,6 +6669,7 @@
   "Choose the country that issued the ID (2 letters, e.g. EG)": "选择签发证件的国家（2 个字母，例如 EG）",
   "This ID already belongs to {a}": "此 ID 已属于 {a}",
   "Username: 3–40 letters, digits, dot, dash or underscore": "用户名：3–40 个字母、数字、句点、短横线或下划线",
+  "Username: 3–40 letters, digits, dot, dash or underscore, or an e-mail address": "用户名：3–40 个字母、数字、句点、短横线或下划线，或者一个电子邮件地址",
   "Invite not found": "未找到邀请",
   "This person already has a login": "该人员已有登录账户",
   "A chosen department belongs to another organization": "所选部门属于其他组织",

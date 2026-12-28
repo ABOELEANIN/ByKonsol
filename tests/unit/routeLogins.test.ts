@@ -7,7 +7,7 @@ vi.mock('@/infra/supabase/server', () => ({ createClient: async () => now.own })
 vi.mock('@/infra/supabase/admin', () => ({ createAdminClient: () => now.admin }))
 vi.mock('@/infra/session/me', () => ({
   getMe: async () => now.me,
-  usernameToEmail: (name: string) => `${name.toLowerCase()}@login.example`,
+  usernameToEmail: (name: string) => (name.includes('@') ? name : `${name}@login.example`).toLowerCase(),
 }))
 const { POST, PATCH } = await import('@/app/api/admin/logins/route')
 const { POST: RESET } = await import('@/app/api/admin/logins/reset/route')
@@ -68,6 +68,27 @@ describe('making a login', () => {
         nationality: 'EG',
       },
     })
+  })
+
+  it.each(['super_admin', 'portal_admin'])('%s may give an e-mail address as the username', async who => {
+    const db = world(person(who))
+    expect((await POST(sent(login({ username: 'Mona@Nile.example' })))).status).toBe(200)
+    expect(db.last('portal_invites', 'insert')).toMatchObject({
+      username: 'Mona@Nile.example',
+      email: 'mona@nile.example',
+    })
+  })
+  it.each([
+    ['logistics_manager', 'mona@nile.example', /underscore$/], // only a portal admin hands out the address of a mailbox
+    ['super_admin', 'mona@nile', /e-mail address$/],
+    ['super_admin', 'mona@portal.bykonsol.com', /e-mail address$/], // it would be the same account as the username mona
+  ])('%s may not use %s', async (who, username, error) => {
+    const db = world(person(who))
+    expect(await answer(await POST(sent(login({ username }))))).toMatchObject({
+      status: 400,
+      error: expect.stringMatching(error),
+    })
+    expect(db.writes()).toEqual([])
   })
 
   // who, the role asked for, the kind of organization, may they
@@ -201,6 +222,12 @@ describe('changing a login', () => {
     expect((await res).status).toBe(200)
     expect(db.writes()).toEqual(['auth.updateUserById', 'users.update'])
     expect(db.last('users', 'update')).toEqual({ username: 'Mona.A', email: 'mona.a@login.example' })
+  })
+
+  it('a new username can be an e-mail address', async () => {
+    const { db, res } = change('portal_admin', {}, { username: 'Mona@Nile.example' })
+    expect((await res).status).toBe(200)
+    expect(db.last('users', 'update')).toEqual({ username: 'Mona@Nile.example', email: 'mona@nile.example' })
   })
 
   it('takes the new name back when the second place refuses it', async () => {

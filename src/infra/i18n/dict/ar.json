@@ -6669,6 +6669,7 @@
   "Choose the country that issued the ID (2 letters, e.g. EG)": "اختر الدولة التي أصدرت الهوية (حرفان، مثل EG)",
   "This ID already belongs to {a}": "هذا المعرّف مرتبط بالفعل بـ {a}",
   "Username: 3–40 letters, digits, dot, dash or underscore": "اسم المستخدم: من 3 إلى 40 حرفًا أو رقمًا أو نقطة أو شرطة أو شرطة سفلية",
+  "Username: 3–40 letters, digits, dot, dash or underscore, or an e-mail address": "اسم المستخدم: من 3 إلى 40 حرفًا أو رقمًا أو نقطة أو شرطة أو شرطة سفلية، أو عنوان بريد إلكتروني",
   "Invite not found": "لم يتم العثور على الدعوة",
   "This person already has a login": "لدى هذا الشخص تسجيل دخول بالفعل",
   "A chosen department belongs to another organization": "أحد الأقسام المختارة يتبع مؤسسة أخرى",

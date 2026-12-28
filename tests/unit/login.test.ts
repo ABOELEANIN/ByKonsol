@@ -1,5 +1,6 @@
 // The sign-in page: which organization page is opened, what a failure says, and the message that another page leaves.
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { loginToEmail, usernameToEmail } from '@/infra/session/login'
 import { shownLogin, socialProblem, ssoDomain, ssoProblem } from '@/components/login/loginRules'
 import { leaveLoginNote, loginNoteCookie, readLoginNote, takeLoginNote } from '@/infra/session/loginNote'
 
@@ -55,4 +56,10 @@ describe('the message for the sign-in page', () => {
     expect(loginNoteCookie('x', true)).toEqual({ ...cookie, secure: true })
     expect(loginNoteCookie('x', false)).toEqual({ ...cookie, secure: false })
   })
+})
+
+it('the account that is made is the one the sign-in page looks for', () => {
+  expect(usernameToEmail(' Karim.Ahmed ')).toBe('karim.ahmed@portal.bykonsol.com')
+  expect(usernameToEmail('Karim@Nile.example')).toBe('karim@nile.example')
+  for (const name of ['karim.ahmed', 'karim@nile.example']) expect(loginToEmail(name)).toBe(usernameToEmail(name))
 })

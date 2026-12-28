@@ -6669,6 +6669,7 @@
   "Choose the country that issued the ID (2 letters, e.g. EG)": "ID を発行した国を選択（2 文字、例: EG）",
   "This ID already belongs to {a}": "この ID は既に {a} に属しています",
   "Username: 3–40 letters, digits, dot, dash or underscore": "ユーザー名：3～40文字の英字、数字、ドット、ハイフン、アンダースコア",
+  "Username: 3–40 letters, digits, dot, dash or underscore, or an e-mail address": "ユーザー名：3～40文字の英字、数字、ドット、ハイフン、アンダースコア、またはメールアドレス",
   "Invite not found": "招待が見つかりません",
   "This person already has a login": "この人はすでにログインを持っています",
   "A chosen department belongs to another organization": "選択した部署の一部は別の組織に属しています",

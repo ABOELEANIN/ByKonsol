@@ -6669,6 +6669,7 @@
   "Choose the country that issued the ID (2 letters, e.g. EG)": "신분증을 발급한 국가 선택 (2자리 문자, 예: EG)",
   "This ID already belongs to {a}": "이 ID는 이미 {a}에 속해 있습니다",
   "Username: 3–40 letters, digits, dot, dash or underscore": "사용자 이름: 영문자, 숫자, 점, 대시 또는 밑줄 3–40자",
+  "Username: 3–40 letters, digits, dot, dash or underscore, or an e-mail address": "사용자 이름: 영문자, 숫자, 점, 대시 또는 밑줄 3–40자, 또는 이메일 주소",
   "Invite not found": "초대를 찾을 수 없음",
   "This person already has a login": "이 사람은 이미 로그인 계정이 있습니다",
   "A chosen department belongs to another organization": "선택한 부서 중 하나는 다른 조직에 속해 있습니다",
