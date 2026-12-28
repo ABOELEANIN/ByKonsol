@@ -37,7 +37,7 @@ type Json = string | number | boolean | null | Json[] | { [k: string]: Json }
 type Args = Record<string, unknown> | undefined
 type RpcAnswer = { data: unknown; error: unknown; count?: number | null; status?: number; statusText?: string }
 type RawRpc = (fn: string, args?: Args, opts?: unknown) => PromiseLike<RpcAnswer>
-type Session = { data?: { session?: { user?: { id?: string } } | null } } | null
+type Session = { data?: { session?: { user?: { id?: string } } | null }; error?: unknown } | null
 /** the parts of the Supabase client this file patches */
 type Patchable = {
   rpc: RawRpc
@@ -629,11 +629,12 @@ const given = (data: unknown, how = 'cache'): RpcAnswer => ({
   statusText: `OK (${how})`,
 })
 
-/** A signed-out tab has nothing to keep alive: the database is not called (it would only answer "permission denied"). */
+/** A signed-out tab has nothing to keep alive: the database is not called (it would only answer "permission denied") and the
+ *  page is told, so that it goes to the sign-in page. No answer about the session (no connection) is not "signed out". */
 async function touchSession(c: Patchable, ask: Ask): Promise<RpcAnswer> {
   try {
     const s = await c.auth?.getSession?.()
-    if (s?.data && !s.data.session) return given({ ok: true, tracked: false }, 'signed out')
+    if (s?.data && !s.data.session && !s.error) return given({ ok: false, reason: 'signed_out' }, 'signed out')
   } catch {}
   return await ask()
 }

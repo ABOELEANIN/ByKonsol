@@ -85,6 +85,27 @@ function byScript(target: EventTarget | null) {
   return el.tagName !== 'INPUT' || el.type !== 'file'
 }
 
+/** Asks again every minute, when the tab is looked at again, and after BACK: the browser then shows the old page as it was, so a
+ *  page whose session ended has to leave once more. */
+function lookAgain(touch: () => void, startOver: () => void) {
+  const iv = setInterval(touch, 60000)
+  const onVis = () => {
+    if (document.visibilityState === 'visible') touch()
+  }
+  const onShow = (e: PageTransitionEvent) => {
+    if (!e.persisted) return
+    startOver()
+    touch()
+  }
+  document.addEventListener('visibilitychange', onVis)
+  window.addEventListener('pageshow', onShow)
+  return () => {
+    clearInterval(iv)
+    document.removeEventListener('visibilitychange', onVis)
+    window.removeEventListener('pageshow', onShow)
+  }
+}
+
 export default function SessionGuard() {
   const ended = useRef(false)
 
@@ -123,11 +144,9 @@ export default function SessionGuard() {
     }
 
     touch()
-    const iv = setInterval(touch, 60000)
-    const onVis = () => {
-      if (document.visibilityState === 'visible') touch()
-    }
-    document.addEventListener('visibilitychange', onVis)
+    const stopLooking = lookAgain(touch, () => {
+      ended.current = false
+    })
 
     // Automation check (off for the Portal Super Admin when the Super Admin setting exempts them)
     const offs: (() => void)[] = []
@@ -180,8 +199,7 @@ export default function SessionGuard() {
       .catch(() => {})
 
     return () => {
-      clearInterval(iv)
-      document.removeEventListener('visibilitychange', onVis)
+      stopLooking()
       offs.forEach(f => f())
     }
   }, [])

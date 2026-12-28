@@ -6,7 +6,6 @@
   "src/components/login/LoginLanguageMenu.tsx LoginLanguageMenu": "One menu: opening, closing by a click elsewhere or Escape, and one button per language.",
   "src/components/login/LoginOthers.tsx OrganizationSso": "One small form of the sign-in page: closed it is a button, open it asks for the address.",
   "src/components/login/useLogin.ts useLogin": "The ways to sign in share the message, the busy state and the page that opens afterwards.",
-  "src/features/access/components/SessionGuard.tsx SessionGuard": "One timer from sign-in to leaving: every listener inside sets or reads the same moment of the last activity.",
   "src/features/admin/components/integrations/useIntegrations.ts useIntegrations": "Eleven short actions of one screen; each ends by reading the list, the monitor or the open provider again. The list and the search are hooks of their own.",
   "src/features/appearance/components/AppearanceCard.tsx Editor": "One form for the colours of a theme, shown on the page at once; a colour box is its own component.",
   "src/features/company/components/Features.tsx FeatureSettings": "One card of switches: reads which features are on, switches one, and draws every switch the same way. The card and button styles stand beside the only markup that uses them.",
