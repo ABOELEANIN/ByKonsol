@@ -3235,6 +3235,14 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      fn_act_as_admin_start: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_act_as_admin_stop: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
       fn_act_as_current: {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
@@ -3359,6 +3367,10 @@ export type Database = {
       fn_act_as_stop: {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
+      }
+      fn_acting_portal_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
       }
       fn_agent_email_approve: {
         Args: {

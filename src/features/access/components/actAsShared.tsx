@@ -24,6 +24,12 @@ export type ActAsState = {
   internal_ok?: boolean
   /** The internal user being acted as */
   internal_user_id?: string | null
+  /** As an external organization chosen as Logistics Manager: STOP goes back to the manager */
+  back_to_manager?: boolean
+  /** The Portal Super Admin: may act as Portal Admin */
+  admin_ok?: boolean
+  /** Acts as Portal Admin now */
+  admin_active?: boolean
   /** May act as a partner's External Admin */
   ext_ok?: boolean
   internal_user_name?: string | null

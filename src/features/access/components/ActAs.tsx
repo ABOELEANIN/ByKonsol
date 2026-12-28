@@ -15,6 +15,9 @@ const light = { fontWeight: 400, color: C.sec } as const
 
 const mayAct = (st: BarProps['st'] | null): st is BarProps['st'] =>
   !!st && !!(st.types.length || st.as_admin || st.internal_ok || st.internal_user_id)
+/** As Portal Admin, and not as somebody else on top of it: that one has its own bar */
+const onlyAdmin = (st: BarProps['st']) =>
+  !!st.admin_active && !st.active && !st.internal_user_id && !st.manager_customer_id
 type Acting = ReturnType<typeof useActing>
 type BarProps = {
   st: NonNullable<ReturnType<typeof useActAs>[0]>
@@ -25,6 +28,7 @@ type BarProps = {
 const AsExternal = ({ st, acting, bar }: BarProps) => (
   <PersonBar
     {...bar}
+    stopText={st.back_to_manager ? 'STOP · BACK TO LOGISTICS MANAGER' : bar.stopText}
     title="ACTING AS EXTERNAL ADMIN"
     onStop={acting.stop}
     who={
@@ -54,6 +58,10 @@ const AsManager = ({ st, acting, bar, show }: BarProps) => (
       ACT AS EXTERNAL ORGANIZATION
     </Btn>
   </PersonBar>
+)
+
+const AsPortalAdmin = ({ acting, bar }: BarProps) => (
+  <PersonBar {...bar} title="ACTING AS PORTAL ADMIN" onStop={acting.stopAdmin} who={null} />
 )
 
 /** The "ACT AS" control shown on every page to users allowed to act on behalf of partners. */
@@ -87,6 +95,7 @@ export default function ActAsBar() {
             />
           )}
           {st.manager_customer_id && !st.internal_user_id && <AsManager {...bars} />}
+          {onlyAdmin(st) && <AsPortalAdmin {...bars} />}
         </>
       )}
       {picker.open && <Picker st={st} picker={picker} acting={acting} />}

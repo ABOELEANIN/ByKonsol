@@ -8885,6 +8885,72 @@ test('act as: only the organizations of the chosen kind are offered, and a refus
   await expect(bar).toBeHidden()
 })
 
+test('the Portal Super Admin works as Portal Admin: refused, started, on every page, back with STOP', async ({
+  page,
+}) => {
+  addPerson('super_as_admin', 'super_admin', 'platform')
+  await signIn(page, 'super_as_admin')
+  await page.goto('/platform/icons')
+  const start = page.getByRole('button', { name: 'ACT AS PORTAL ADMIN' })
+  const role = page.locator('.byk-foot-role').first()
+  const open = () =>
+    page
+      .getByRole('button', { name: /^ACT AS/ })
+      .first()
+      .click()
+  await expect(role).toHaveText(/SUPER ADMIN/i)
+  await open()
+  await page.route('**/rpc/fn_act_as_admin_start', r => r.fulfill({ status: 500, json: { message: 'Not now' } }), {
+    times: 1,
+  })
+  await start.click()
+  await expect(page.getByText('Not now')).toBeVisible()
+  await start.click()
+  const bar = page.locator('.byk-actbar')
+  await expect(bar).toContainText('ACTING AS PORTAL ADMIN')
+  await expect(role).toHaveText(/PORTAL ADMIN/i)
+  await expect(role).not.toHaveText(/SUPER/i)
+  await page.goto('/platform/icons')
+  await expect(page.getByText('The icon library is only for the Portal Super Admin.')).toBeVisible()
+  // the window does not offer it twice, and a Portal Customer can still be chosen
+  await open()
+  await expect(page.getByRole('button', { name: 'ACT AS ITS LOGISTICS MANAGER' })).toBeVisible()
+  await expect(start).toHaveCount(0)
+  await page.getByRole('button', { name: 'CLOSE', exact: true }).click()
+  await bar.getByRole('button', { name: 'STOP' }).click()
+  await expect(bar).toBeHidden()
+  await expect(role).toHaveText(/SUPER ADMIN/i)
+})
+
+test('STOP goes back one step: from a vendor to the Logistics Manager who chose it, then to the Super Admin', async ({
+  page,
+}) => {
+  addPerson('super_steps', 'super_admin', 'platform')
+  const customer = screenSql(`select tenant_id from public.users where username = 'manager'`)
+  await signIn(page, 'super_steps')
+  const bar = page.locator('.byk-actbar')
+  const vendors = page.getByRole('dialog').getByRole('button', { name: 'AS EXTERNAL ADMIN' })
+  await page
+    .getByRole('button', { name: /^ACT AS/ })
+    .first()
+    .click()
+  await page.getByLabel('Portal Customer').selectOption(customer)
+  await page.getByRole('button', { name: 'ACT AS ITS LOGISTICS MANAGER' }).click()
+  await expect(bar).toContainText('ACTING AS LOGISTICS MANAGER')
+  // as one vendor, back to the manager, and then as a vendor again: the manager chooses
+  for (const _ of ['one', 'the next']) {
+    await bar.getByRole('button', { name: 'ACT AS EXTERNAL ORGANIZATION' }).click()
+    await page.getByRole('button', { name: 'VENDOR', exact: true }).click()
+    await vendors.first().click()
+    await expect(bar).toContainText('ACTING AS EXTERNAL ADMIN')
+    await bar.getByRole('button', { name: 'STOP · BACK TO LOGISTICS MANAGER' }).click()
+    await expect(bar).toContainText('ACTING AS LOGISTICS MANAGER')
+  }
+  await bar.getByRole('button', { name: 'STOP', exact: true }).click()
+  await expect(bar).toBeHidden()
+  await expect(page.locator('.byk-foot-role').first()).toHaveText(/SUPER ADMIN/i)
+})
+
 test('an external organization asks to become a Portal Customer: refused, asked again, approved', async ({
   browser,
 }) => {

@@ -50,13 +50,16 @@ describe('getMe', () => {
     world({ users: person('super_admin'), 'rpc.fn_aal2_ok': false })
     expect(await getMe()).toMatchObject({ isSuperAdmin: false, isPlatformAdmin: false, canBuildProcesses: false })
   })
-  it.each(['rpc.fn_aal2_ok', 'rpc.fn_act_as_internal_me', 'act_as_sessions', 'act_as_manager_sessions'])(
-    'makes no page with other rights when %s gives no answer',
-    async on => {
-      world({ users: person('super_admin'), 'rpc.fn_aal2_ok': true, [on]: refused })
-      await expect(getMe()).rejects.toThrow('no answer')
-    },
-  )
+  it.each([
+    'rpc.fn_aal2_ok',
+    'rpc.fn_act_as_internal_me',
+    'act_as_sessions',
+    'act_as_manager_sessions',
+    'rpc.fn_acting_portal_admin',
+  ])('makes no page with other rights when %s gives no answer', async on => {
+    world({ users: person('super_admin'), 'rpc.fn_aal2_ok': true, [on]: refused })
+    await expect(getMe()).rejects.toThrow('no answer')
+  })
   it('knows what the work roles of an internal user open, and is a failure without an answer', async () => {
     world({ users: person('stakeholder_user'), 'rpc.fn_my_work': { DUTY: 2 } })
     expect(await getMe()).toMatchObject({ work: { DUTY: 2 } })
@@ -88,6 +91,18 @@ describe('getMe for somebody who acts as another', () => {
     })
     world({ users: person('logistics_manager'), 'rpc.fn_act_as_internal_me': internal })
     expect(await getMe()).toMatchObject({ full_name: 'Test Person', organization_name: '', department_id: null })
+  })
+  it('a Super Admin as Portal Admin: still an admin in the own organization, no longer the Super Admin', async () => {
+    const answers = { 'rpc.fn_aal2_ok': true, 'rpc.fn_acting_portal_admin': true }
+    world({ users: person('super_admin'), ...answers })
+    const mine = { full_name: 'Test Person', tenant_id: 't1', isPlatformAdmin: true, canBuildProcesses: true }
+    const asAdmin = { portal_role: 'portal_admin', isSuperAdmin: false, actingAsPortalAdmin: true }
+    expect(await getMe()).toMatchObject({ ...mine, ...asAdmin })
+    // without the second step it gives no rights, and nobody else is asked
+    world({ users: person('super_admin'), ...answers, 'rpc.fn_aal2_ok': false })
+    expect(await getMe()).toMatchObject({ isPlatformAdmin: false, isSuperAdmin: false })
+    world({ users: person('portal_admin'), ...answers })
+    expect((await getMe())?.actingAsPortalAdmin).toBeUndefined()
   })
   it('the manager of an organization, also when it has none yet', async () => {
     const acting = { act_as_manager_sessions: { customer_id: 't3' } }

@@ -3,6 +3,8 @@ import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/infra/supabase/client'
 import { errMsg } from '@/shared/ui/kit'
 import {
+  actAsAdminStart,
+  actAsAdminStop,
   actAsExternalStart,
   actAsManagerStart,
   actAsManagerStop,
@@ -58,6 +60,9 @@ export function useActing(st: ActAsState | null, picker: ActPicker) {
   return {
     ...{ busy, msg },
     forget: () => setMsg(''),
+    /** The whole app then shows the pages of a Portal Admin; the page one is on may be only for the Super Admin */
+    startAdmin: () => run(() => actAsAdminStart(supabase), goHome),
+    stopAdmin: () => run(() => actAsAdminStop(supabase), goHome),
     startManager: () =>
       run(
         () => actAsManagerStart(supabase, { p_customer: customer }),

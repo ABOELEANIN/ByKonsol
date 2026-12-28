@@ -1,6 +1,9 @@
 assignment_counts(p_kind text, p_id uuid)>TABLE(active_assignments bigint, open_work bigint)
 fn__session_end_all(p_user uuid, p_reason text)>integer
 fn_aal2_ok()>boolean
+fn_act_as_admin_start()>jsonb
+fn_act_as_admin_stop()>jsonb
+fn_acting_portal_admin()>boolean
 fn_act_as_customers()>TABLE(customer_id uuid, name text, manager text)
 fn_act_as_current()>jsonb
 fn_act_as_external_start(p_customer uuid, p_company uuid, p_type text)>jsonb

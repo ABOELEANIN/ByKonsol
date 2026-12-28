@@ -133,6 +133,19 @@ describe('acting for somebody else', () => {
     expect(p.at.querySelector('[role=dialog]')).toBeNull()
   })
 
+  it('the Super Admin becomes Portal Admin and comes back with STOP', async () => {
+    state({ platform: true, admin_ok: true })
+    const p = await opened()
+    await p.press('ACT AS PORTAL ADMIN')
+    expect([sent('fn_act_as_admin_start').length, place.href]).toEqual([1, '/home'])
+    state({ platform: true, admin_ok: true, admin_active: true })
+    const bar = await opened()
+    expect(bar.text()).toContain('ACTING AS PORTAL ADMIN')
+    expect(bar.text()).not.toContain('ACT AS PORTAL ADMIN')
+    await bar.press('STOP')
+    expect(sent('fn_act_as_admin_stop')).toHaveLength(1)
+  })
+
   it('a manager in the name of a customer goes on from the bar, and stops there', async () => {
     state({ platform: true, manager_customer_id: 'c1', manager_customer_name: 'North', manager_names: 'Mona' })
     now.path = '/templates'
@@ -157,6 +170,9 @@ describe('acting for somebody else', () => {
     expect(p.text()).toMatch(/ACTING AS EXTERNAL ADMINYarn Mill · V1 · North/)
     await p.press('STOP')
     expect([sent('fn_act_as_stop').length, place.href]).toEqual([1, '/home'])
+    // chosen as Logistics Manager: the button says where one goes
+    state({ active: true, as_admin: true, name: 'Yarn Mill', back_to_manager: true })
+    expect((await draw(ActAsBar)).text()).toContain('STOP · BACK TO LOGISTICS MANAGER')
   })
 
   it('a vendor covers the app with its own portal, and can be switched', async () => {

@@ -51,7 +51,12 @@ it('a refused password is told; a right one opens the start page', async () => {
 it('a new sign-in ends ACT AS, also when that is refused, but not for the shared demo accounts', async () => {
   const { does } = await screenOf(useLogin)
   await does(h => h.signIn(sent))
-  expect(rpc.mock.calls.flat().sort()).toEqual(['fn_act_as_internal_stop', 'fn_act_as_manager_stop', 'fn_act_as_stop'])
+  expect(rpc.mock.calls.flat().sort()).toEqual([
+    'fn_act_as_admin_stop',
+    'fn_act_as_internal_stop',
+    'fn_act_as_manager_stop',
+    'fn_act_as_stop',
+  ])
   rpc.mockRejectedValueOnce(new Error('offline'))
   await does(h => h.signIn(sent))
   expect(openStart).toHaveBeenCalledTimes(2)
