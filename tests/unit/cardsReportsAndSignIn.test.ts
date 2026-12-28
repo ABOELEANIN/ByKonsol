@@ -215,13 +215,18 @@ describe('the map', () => {
     await p.show({ m: { ...m, ships: [{ id: 's1', load: 'GRP' }] } })
     expect(p.text()).toContain('GRP-CONSOLIDATION IN A FULL TRUCK')
   })
-  it('on a phone a button opens it', async () => {
+  it('a button opens it, on a wide screen beside the list and above the replay', async () => {
     const setLegendOpen = vi.fn()
     const p = await draw(LegendButton, { m: { legendOpen: false, setLegendOpen } })
     await p.press('Legend')
     expect(setLegendOpen.mock.calls[0][0](false)).toBe(true)
     await p.show({ m: { legendOpen: true, setLegendOpen } })
     expect(p.button('Legend')?.getAttribute('aria-pressed')).toBe('true')
+    expect(p.button('Legend')?.style.bottom).toBe('24px')
+    await p.show({ m: { legendOpen: true, setLegendOpen, listOpen: true, replayOn: true } })
+    expect(p.button('Legend')?.style.bottom).toBe('112px')
+    await p.show({ m: { legendOpen: true, setLegendOpen, narrow: true, replayOn: true } })
+    expect(p.button('Legend')).toBeUndefined()
   })
   it('the list of shipments finds one on the map', async () => {
     const ship = {

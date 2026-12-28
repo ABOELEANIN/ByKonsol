@@ -28,15 +28,14 @@ const hasPlace = ({ sel, inCloseUp, selCarrier, selPlace }: MyMap) => !sel || in
 /** On a wide screen: how the globe is moved */
 const GlobeHint = ({ m }: { m: MyMap }) => (m.view === '3D' && m.w3Ready && hasPlace(m) ? <MoveHint m={m} /> : null)
 
-/** What the colours mean; on a phone behind a button, and only while nothing is chosen */
+/** What the colours mean, behind a button; on a phone only while nothing is chosen, and not beside the replay */
 function Legends({ m }: { m: MyMap }) {
   const { narrow, legendOpen, sel, replayOn } = m
-  if (!narrow) return <Legend m={m} />
-  if (sel) return null
+  if (narrow && sel) return null
   return (
     <>
       <LegendButton m={m} />
-      {legendOpen && !replayOn && <Legend m={m} />}
+      {legendOpen && !(narrow && replayOn) && <Legend m={m} />}
     </>
   )
 }
