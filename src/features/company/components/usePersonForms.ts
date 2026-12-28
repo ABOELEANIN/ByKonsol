@@ -9,6 +9,7 @@ import {
   isPlatformRole,
   personForm,
   sameIds,
+  signsInAs,
   type Invite,
   type Person,
   type Viewer,
@@ -146,10 +147,10 @@ export function usePersonForms({
   }
   /** Only a Portal Admin changes usernames and roles. */
   async function saveSignIn(p: Person): Promise<string | null> {
-    const renamed = form.username !== (p.username || '')
+    const renamed = form.username !== signsInAs(p)
     const newRole = !!form.portal_role && form.portal_role !== p.portal_role
     if (isPlatformRole(viewer.role) && (renamed || newRole)) {
-      const body = { user_id: p.id, username: form.username, portal_role: form.portal_role }
+      const body = { user_id: p.id, portal_role: form.portal_role, ...(renamed && { username: form.username }) }
       try {
         await sendLogin('PATCH', body, 'username/role not changed')
       } catch (e) {

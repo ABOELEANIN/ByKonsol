@@ -1,5 +1,5 @@
-/** Usernames are mapped to an internal sign-in address, so people can log in with "Karim.Ahmed". A username that is an e-mail
- *  address is the sign-in address itself. */
+/** A username is an e-mail address and the sign-in address itself. A plain name, as given before 28 Dec 2026, is mapped to an
+ *  internal address, so that its owner can still sign in. */
 const LOGIN_DOMAIN = 'portal.bykonsol.com'
 export function usernameToEmail(username: string) {
   const name = username.trim().toLowerCase()

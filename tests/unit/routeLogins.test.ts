@@ -27,7 +27,7 @@ const person = (portal_role: string, more: object = {}) => ({
 })
 const login = (more: object = {}) => ({
   ...{
-    username: 'mona',
+    username: 'mona@nile.example',
     password: GOOD,
     organization_id: NILE,
     full_name: 'Mona Adel',
@@ -56,13 +56,13 @@ describe('making a login', () => {
   it('makes the invitation and the login of an internal user', async () => {
     const db = world(person('logistics_manager'))
     expect(await answer(await POST(sent(login({ id_number: 'A1', id_type: 'PASSPORT', id_country: 'eg' }))))).toEqual({
-      ...{ status: 200, ok: true, user_id: PERSON, username: 'mona' },
+      ...{ status: 200, ok: true, user_id: PERSON, username: 'mona@nile.example' },
     })
     expect(db.writes()).toEqual(['portal_invites.insert', 'auth.createUser'])
     expect(db.last('portal_invites', 'insert')).toMatchObject({
       ...{
         organization_id: NILE,
-        email: 'mona@login.example',
+        email: 'mona@nile.example',
         passport_number: 'A1',
         national_id: null,
         nationality: 'EG',
@@ -70,25 +70,34 @@ describe('making a login', () => {
     })
   })
 
-  it.each(['super_admin', 'portal_admin'])('%s may give an e-mail address as the username', async who => {
-    const db = world(person(who))
-    expect((await POST(sent(login({ username: 'Mona@Nile.example' })))).status).toBe(200)
-    expect(db.last('portal_invites', 'insert')).toMatchObject({
-      username: 'Mona@Nile.example',
-      email: 'mona@nile.example',
+  it.each(['super_admin', 'portal_admin', 'logistics_manager'])(
+    'the username that %s gives is an e-mail address',
+    async who => {
+      const db = world(person(who))
+      expect((await POST(sent(login({ username: 'Mona@Nile.example' })))).status).toBe(200)
+      expect(db.last('portal_invites', 'insert')).toMatchObject({
+        username: 'Mona@Nile.example',
+        email: 'mona@nile.example',
+      })
+      // a plain name, half an address, and an address of the portal itself, behind which there is no mailbox
+      for (const username of ['mona', 'mona@nile', 'mona@portal.bykonsol.com']) {
+        const no = world(person(who))
+        expect(await answer(await POST(sent(login({ username }))))).toMatchObject({
+          status: 400,
+          error: expect.stringMatching(/must be the e-mail address/),
+        })
+        expect(no.writes()).toEqual([])
+      }
+    },
+  )
+  it('an address that has an account already is called taken', async () => {
+    const error = { code: 'email_exists', message: 'registered' }
+    const db = world(person('portal_admin'), 'customer', { 'auth.createUser': { error } })
+    expect(await answer(await POST(sent(login())))).toMatchObject({
+      status: 409,
+      error: expect.stringMatching(/already in use/),
     })
-  })
-  it.each([
-    ['logistics_manager', 'mona@nile.example', /underscore$/], // only a portal admin hands out the address of a mailbox
-    ['super_admin', 'mona@nile', /e-mail address$/],
-    ['super_admin', 'mona@portal.bykonsol.com', /e-mail address$/], // it would be the same account as the username mona
-  ])('%s may not use %s', async (who, username, error) => {
-    const db = world(person(who))
-    expect(await answer(await POST(sent(login({ username }))))).toMatchObject({
-      status: 400,
-      error: expect.stringMatching(error),
-    })
-    expect(db.writes()).toEqual([])
+    expect(db.writes().at(-1)).toBe('portal_invites.delete')
   })
 
   // who, the role asked for, the kind of organization, may they
@@ -129,7 +138,7 @@ describe('making a login', () => {
   })
 
   it.each([
-    ['a short name', login({ username: 'ab' }), {}, {}, 400, /3–40/],
+    ['no e-mail address', login({ username: 'ab' }), {}, {}, 400, /must be the e-mail address/],
     ['a weak password', login({ password: 'password1234' }), {}, {}, 400, /at least 10/],
     ['no full name', login({ full_name: '' }), {}, {}, 400, /required/],
     ['an unknown invitation', login({ invite_id: uuid(5) }), {}, {}, 404, /Invite not found/],
@@ -218,20 +227,23 @@ describe('changing a login', () => {
   }
 
   it('changes the name in both places', async () => {
-    const { db, res } = change('portal_admin', {}, { username: 'Mona.A' })
-    expect((await res).status).toBe(200)
-    expect(db.writes()).toEqual(['auth.updateUserById', 'users.update'])
-    expect(db.last('users', 'update')).toEqual({ username: 'Mona.A', email: 'mona.a@login.example' })
-  })
-
-  it('a new username can be an e-mail address', async () => {
     const { db, res } = change('portal_admin', {}, { username: 'Mona@Nile.example' })
     expect((await res).status).toBe(200)
+    expect(db.writes()).toEqual(['auth.updateUserById', 'users.update'])
     expect(db.last('users', 'update')).toEqual({ username: 'Mona@Nile.example', email: 'mona@nile.example' })
   })
 
+  it('an address of somebody else is called taken', async () => {
+    const error = { code: 'email_exists', message: 'registered' }
+    const { db, res } = change('portal_admin', {}, { username: 'omar@nile.example' }, 'customer', {
+      'auth.updateUserById': { error },
+    })
+    expect(await answer(await res)).toMatchObject({ status: 409, error: expect.stringMatching(/already in use/) })
+    expect(db.writes()).toEqual(['auth.updateUserById'])
+  })
+
   it('takes the new name back when the second place refuses it', async () => {
-    const { db, res } = change('portal_admin', {}, { username: 'nadia' }, 'customer', {
+    const { db, res } = change('portal_admin', {}, { username: 'nadia@nile.example' }, 'customer', {
       'users.update': { error: { message: 'no' } },
     })
     expect((await res).status).toBe(400)
@@ -256,7 +268,7 @@ describe('changing a login', () => {
       403,
       /Super Admin account/,
     ],
-    ['a bad name', 'portal_admin', {}, { username: 'a b' }, 'customer', 400, /3–40/],
+    ['a bad name', 'portal_admin', {}, { username: 'mona.a' }, 'customer', 400, /must be the e-mail address/],
     ['making a Super Admin', 'super_admin', {}, { portal_role: 'super_admin' }, 'customer', 403, /cannot be changed/],
     ['making a Logistics Manager', 'super_admin', {}, { portal_role: 'logistics_manager' }, 'customer', 400, /MAKE LM/],
     [
@@ -302,7 +314,7 @@ describe('changing a login', () => {
   })
 
   it('a name of somebody else is refused', async () => {
-    const { res } = change('portal_admin', {}, { username: 'omar' }, 'customer', {
+    const { res } = change('portal_admin', {}, { username: 'omar@nile.example' }, 'customer', {
       users: { id: PERSON, username: 'mona' },
     })
     expect((await answer(await res)).error).toMatch(/already in use/)
@@ -403,12 +415,12 @@ describe('answers that do not come', () => {
       return [await answer(await PATCH(sent({ user_id: PERSON, ...body }, 'PATCH'))), db.writes()] as const
     }
     const lost = { error: { message: 'lost' } }
-    expect((await change({ username: 'mona' }, { users: null }))[0].status).toBe(404)
+    expect((await change({ username: 'mona@nile.example' }, { users: null }))[0].status).toBe(404)
     expect((await change({ portal_role: 'stakeholder_admin' }, { 'rpc.fn_companies': lost }))[0].error).toBe('lost')
-    const [refused, writes] = await change({ username: 'mona' }, { 'auth.updateUserById': lost })
+    const [refused, writes] = await change({ username: 'mona@nile.example' }, { 'auth.updateUserById': lost })
     expect([refused.error, writes]).toEqual(['lost', ['auth.updateUserById']])
     // there was no name before, so there is none to put back
-    expect((await change({ username: 'mona' }, { 'users.update': lost }))[1]).toEqual([
+    expect((await change({ username: 'mona@nile.example' }, { 'users.update': lost }))[1]).toEqual([
       ...['auth.updateUserById', 'users.update'],
     ])
   })

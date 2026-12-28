@@ -31,7 +31,7 @@ export const DEFAULT_LOGIN: LoginContent = {
   tagline: 'LOGISTICS ORCHESTRATION',
   note: '',
   userLabel: 'USERNAME OR EMAIL',
-  userPlaceholder: 'Karim.Ahmed or you@company.com',
+  userPlaceholder: 'you@company.com',
   passLabel: 'PASSWORD',
   signIn: 'SIGN IN',
   footer: 'ByKONSOL · LOGISTICS ORCHESTRATION',
