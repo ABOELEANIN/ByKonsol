@@ -25,7 +25,7 @@ const THINGS = [
 
 /** On a wide screen: beside the list, and above the replay; `up` is the room for the button under the legend */
 const wideCorner = ({ listOpen, replayOn }: MyMap, up = 0): CSSProperties => ({
-  bottom: (replayOn ? 112 : 24) + up,
+  bottom: (replayOn ? 128 : 24) + up,
   insetInlineStart: listOpen ? 312 : 12,
 })
 
@@ -71,7 +71,12 @@ const ON_PHONE: CSSProperties = {
   overflowY: 'auto',
   pointerEvents: 'auto',
 }
-const ON_WIDE: CSSProperties = { maxWidth: 460, pointerEvents: 'none' }
+/** On a wide screen it ends before the buttons on the other side, which move aside for the details of what is chosen */
+const onWide = (m: MyMap): CSSProperties => ({
+  ...wideCorner(m, 44),
+  maxWidth: `min(460px, calc(100% - ${(m.listOpen ? 312 : 12) + (m.sel ? 412 : 60)}px))`,
+  pointerEvents: 'none',
+})
 
 const Ring = ({ color, children }: { color: string; children: ReactNode }) => (
   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
@@ -127,7 +132,7 @@ export function Legend({ m }: { m: MyMap }) {
       style={{
         position: 'absolute',
         zIndex: 999,
-        ...(narrow ? ON_PHONE : { ...ON_WIDE, ...wideCorner(m, 44) }),
+        ...(narrow ? ON_PHONE : onWide(m)),
         background: 'rgba(4,17,26,.78)',
         color: '#CBD5E1',
         borderRadius: 8,

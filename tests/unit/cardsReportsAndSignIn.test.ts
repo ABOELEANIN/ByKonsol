@@ -224,7 +224,7 @@ describe('the map', () => {
     expect(p.button('Legend')?.getAttribute('aria-pressed')).toBe('true')
     expect(p.button('Legend')?.style.bottom).toBe('24px')
     await p.show({ m: { legendOpen: true, setLegendOpen, listOpen: true, replayOn: true } })
-    expect(p.button('Legend')?.style.bottom).toBe('112px')
+    expect(p.button('Legend')?.style.bottom).toBe('128px')
     await p.show({ m: { legendOpen: true, setLegendOpen, narrow: true, replayOn: true } })
     expect(p.button('Legend')).toBeUndefined()
   })
