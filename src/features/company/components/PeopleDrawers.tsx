@@ -1,7 +1,7 @@
 'use client'
 // The windows for one person: create a login, add, edit, remove, and set a temporary password.
 import { Btn, C, Drawer, Field, Input, PasswordInput, Select, mono } from '@/shared/ui/kit'
-import { canManage, editableRoles, isPlatformRole } from '../lib/people'
+import { canManage, editableRoles, isPlatformRole, signsInAs } from '../lib/people'
 import { ChipPick, IdFields } from './PeopleParts'
 import ResetPasswordDrawer from './ResetPasswordDrawer'
 import type { PeopleAdmin } from './usePeopleAdmin'
@@ -59,8 +59,12 @@ function LoginDrawer({ a }: Props) {
         </>
       }
     >
-      <Field label="USERNAME" required>
-        <Input value={form.username || ''} onChange={e => set('username', e.target.value)} placeholder="Karim.Ahmed" />
+      <Field label="USERNAME (E-MAIL ADDRESS)" required>
+        <Input
+          value={form.username || ''}
+          onChange={e => set('username', e.target.value)}
+          placeholder="name@company.com"
+        />
       </Field>
       <Field label="TEMPORARY PASSWORD" required>
         <PasswordInput
@@ -102,14 +106,18 @@ function SignIn({ a, editing }: PersonProps) {
   if (!isPlatformRole(viewer.role) || editing.is_protected)
     return (
       <div style={{ fontFamily: mono, fontSize: 12, color: C.muted, lineHeight: 1.6 }}>
-        USERNAME {editing.username ? `(${editing.username}) ` : ''}AND ROLE STAY AS THEY ARE. ASK A PORTAL ADMIN TO
+        USERNAME {signsInAs(editing) ? `(${signsInAs(editing)}) ` : ''}AND ROLE STAY AS THEY ARE. ASK A PORTAL ADMIN TO
         CHANGE THEM.
       </div>
     )
   return (
     <>
-      <Field label="USERNAME">
-        <Input value={form.username || ''} onChange={e => set('username', e.target.value)} placeholder="First.Last" />
+      <Field label="USERNAME (E-MAIL ADDRESS)">
+        <Input
+          value={form.username || ''}
+          onChange={e => set('username', e.target.value)}
+          placeholder="name@company.com"
+        />
       </Field>
       <Role a={a} editing={editing} />
       <div style={{ fontFamily: mono, fontSize: 12, color: C.muted, lineHeight: 1.6 }}>
@@ -254,8 +262,12 @@ function AddDrawer({ a }: Props) {
           options={managerOptions()}
         />
       </Field>
-      <Field label="USERNAME" required>
-        <Input value={form.username || ''} onChange={e => set('username', e.target.value)} placeholder="First.Last" />
+      <Field label="USERNAME (E-MAIL ADDRESS)" required>
+        <Input
+          value={form.username || ''}
+          onChange={e => set('username', e.target.value)}
+          placeholder="name@company.com"
+        />
       </Field>
       <Field label="TEMPORARY PASSWORD" required>
         <PasswordInput

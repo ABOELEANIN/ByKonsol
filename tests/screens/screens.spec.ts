@@ -1785,13 +1785,13 @@ test('the people of an organization: added, changed, switched off, removed and r
   await drawer.getByLabel('USERNAME').fill('taken')
   await pressed('SAVE')
   await says(/Details saved, but: That username is already in use/)
-  await drawer.getByLabel('USERNAME').fill('Nora.Two')
+  await drawer.getByLabel('USERNAME').fill('nora.two@delta.example')
   await pressed('SAVE')
   await says(/✓ Saved/)
   await expect(drawer).toHaveCount(0)
   expect(sent.map(s => [s.method, s.username])).toEqual([
     ['PATCH', 'taken'],
-    ['PATCH', 'Nora.Two'],
+    ['PATCH', 'nora.two@delta.example'],
   ])
   await expect(row('Nora TWO').getByText('Foreign Inbound').first()).toBeVisible()
   expect(
@@ -1806,24 +1806,24 @@ test('the people of an organization: added, changed, switched off, removed and r
   await drawer.getByLabel(/^ROLE/).selectOption({ label: 'EXTERNAL USER' })
   await drawer.getByLabel(/^FULL NAME/).fill('Omar New')
   await drawer.getByRole('button', { name: 'Free Zone' }).click()
-  await drawer.getByLabel(/^USERNAME/).fill('Omar.New')
+  await drawer.getByLabel(/^USERNAME/).fill('omar.new@delta.example')
   await expect(drawer.getByRole('button', { name: 'CREATE', exact: true })).toBeDisabled()
   await drawer.getByLabel(/^TEMPORARY PASSWORD/).fill('invented-1234')
   await pressed('CREATE')
-  await says(/Login created — Omar\.New must set a new password/)
+  await says(/Login created — omar\.new@delta\.example must set a new password/)
   expect(sent.at(-1)).toMatchObject({
     ...{ method: 'POST', organization_id: org, full_name: 'Omar New', portal_role: 'stakeholder_user' },
-    ...{ id_type: 'NID', id_country: 'EG', manager_id: null, department_ids: [], username: 'Omar.New' },
+    ...{ id_type: 'NID', id_country: 'EG', manager_id: null, department_ids: [], username: 'omar.new@delta.example' },
   })
   expect(sent.at(-1)?.function_ids).toHaveLength(1)
 
   // invited people: a login, or taken away
   await press('Ivy Invited', 'CREATE LOGIN')
-  await drawer.getByLabel(/^USERNAME/).fill('Ivy')
+  await drawer.getByLabel(/^USERNAME/).fill('ivy@delta.example')
   await drawer.getByLabel(/^TEMPORARY PASSWORD/).fill('invented-1234')
   await pressed('CREATE LOGIN')
-  await says(/Login created — Ivy/)
-  expect(sent.at(-1)).toMatchObject({ method: 'POST', username: 'Ivy', invite_id: expect.any(String) })
+  await says(/Login created — ivy@delta/)
+  expect(sent.at(-1)).toMatchObject({ method: 'POST', username: 'ivy@delta.example', invite_id: expect.any(String) })
   await press('Ian Invited', 'REMOVE')
   await says(/Ian Invited removed/)
   await expect(row('Ian Invited')).toHaveCount(0)
