@@ -2692,7 +2692,8 @@ test('organizations: the list, a new one, and an external organization that beco
     update core.organizations set org_uid = 'EG' || core.org_tax(organization_id), status = 'UNVERIFIED' where legal_name_en like 'Grow %';
     insert into public.tenant_stakeholders (tenant_id, stakeholder_id, category, approval_status) select n.organization_id, g.organization_id, 'VENDOR', 'approved'
       from core.organizations g, core.organizations n where g.legal_name_en = 'Grow Delta' and n.legal_name_en = 'Nile Foods'`)
-  await signIn(page, 'platform')
+  addPerson('grow_admin', 'portal_admin', 'platform') // it acts as a Logistics Manager
+  await signIn(page, 'grow_admin')
   await page.goto('/platform/organizations')
   await page.getByRole('button', { name: 'EXPAND', exact: true }).click()
   const main = page.getByRole('main')
@@ -2788,7 +2789,7 @@ test('organizations: the list, a new one, and an external organization that beco
   await expect(page.getByText('CONNECTED', { exact: true })).toBeVisible()
   await expect(page.getByText('“Welcome”')).toBeVisible()
   await expect(page.getByRole('button', { name: 'ACCEPT', exact: true })).toHaveCount(0)
-  screenSql(`delete from public.act_as_manager_sessions where user_id = md5('platform')::uuid`)
+  screenSql(`delete from public.act_as_manager_sessions where user_id = md5('grow_admin')::uuid`)
   await page.goto('/platform/organizations')
   await page.getByRole('button', { name: 'EXPAND', exact: true }).click()
   await page.getByPlaceholder('Search name or Tax ID…').fill('grow')
