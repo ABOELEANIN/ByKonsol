@@ -60,6 +60,7 @@ supersedes it.
 | [0052](0052-foreign-or-local.md)                                     | A vendor or customer is either foreign (FIN, FOU) or local (LIN, LOU)                       | Accepted |
 | [0053](0053-an-upgrade-in-four-steps.md)                             | An external organization becomes a Portal Customer in four steps                            | Accepted |
 | [0054](0054-shipments-by-status.md)                                  | The page SHIPMENTS shows one status at a time                                               | Accepted |
+| [0055](0055-the-journey-is-the-booking.md)                           | The journey of a shipment is the booking with its service provider                          | Accepted |
 | [0056](0056-categories-of-each-organization-type.md)                 | Each organization type has its categories, and an external organization one or more of them | Accepted |
 
 Template: copy [`template.md`](template.md).

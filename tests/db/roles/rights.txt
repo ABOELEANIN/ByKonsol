@@ -614,6 +614,7 @@ read | ops.approval_decision | SL
 read | ops.approval_handover | SL
 read | ops.approval_notice | SL
 read | ops.approval_setting | SL
+read | ops.booking | SLDI
 read | ops.charge | SLDIU
 read | ops.commercial_invoice | SLDIU
 read | ops.commercial_invoice_line | SLDIU

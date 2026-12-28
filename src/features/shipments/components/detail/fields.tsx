@@ -51,3 +51,13 @@ export function Moment({ at }: { at: string | null }) {
   useEffect(() => setHere(true), [])
   return <Shown value={here ? when(at) : ''} />
 }
+
+/** A day without an hour (2026-12-31), the same day for every reader, in the reader's language */
+export function Day({ at }: { at: string }) {
+  const [here, setHere] = useState(false)
+  useEffect(() => setHere(true), [])
+  const lang = here ? document.documentElement.lang || 'en' : ''
+  return (
+    <Shown value={at && lang ? new Date(at).toLocaleDateString(lang, { dateStyle: 'medium', timeZone: 'UTC' }) : ''} />
+  )
+}

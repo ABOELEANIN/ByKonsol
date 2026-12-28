@@ -34,6 +34,12 @@ export const loadMails = (db: Admin, load: string) => db.rpc('fn_load_mails', { 
 /** public.fn_load_mailed: that e-mail went out (service role only). */
 export const loadMailed = (db: Admin, load: string) => db.rpc('fn_load_mailed', { p_load: load })
 
+/** public.fn_booking_mails: whom the e-mail of a booking request goes to (service role only). */
+export const bookingMails = (db: Admin, shipment: string) => db.rpc('fn_booking_mails', { p_shipment: shipment })
+
+/** public.fn_booking_mailed: that e-mail went out (service role only). */
+export const bookingMailed = (db: Admin, shipment: string) => db.rpc('fn_booking_mailed', { p_shipment: shipment })
+
 // Tables and storage buckets the shipment tools API routes read and write. A route starts its query
 // from one of these instead of .from() / .storage (docs/adr/0006-data-access.md).
 const systemToolsTable = (db: AnyDb) => db.from('system_tools')

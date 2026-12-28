@@ -14,9 +14,27 @@ export const findProcess = (db: Db, tenantId: string, moduleCode: string) =>
     .order('is_default', { ascending: false })
     .order('created_at')
 
-/** public.fn_shipment_journey_save: ship or flight, ports and dates of a shipment (My MAP shows it from these). */
-export const saveJourney = (db: Db, args: RpcArgs<'fn_shipment_journey_save'>) =>
-  db.rpc('fn_shipment_journey_save', args)
+/** public.fn_shipment_booking_save: the Logistics team corrects the booking and enters the actual dates (My MAP shows them). */
+export const saveBooking = (db: Db, args: RpcArgs<'fn_shipment_booking_save'>) =>
+  db.rpc('fn_shipment_booking_save', args)
+
+/** public.fn_booking_send: asks the service provider for a booking, with the details or blank. */
+export const sendBooking = (db: Db, args: RpcArgs<'fn_booking_send'>) => db.rpc('fn_booking_send', args)
+
+/** public.fn_booking_answer: the answer of the service provider, or of the Logistics team for it. */
+export const answerBooking = (db: Db, args: RpcArgs<'fn_booking_answer'>) => db.rpc('fn_booking_answer', args)
+
+/** /api/shipments/booking: the e-mail of a booking request, and whether it went to anyone; the request stands in the portal anyway. */
+export async function mailBooking(shipment: string): Promise<boolean> {
+  try {
+    const answer = await fetch('/api/shipments/booking', {
+      ...{ method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ shipment }) },
+    })
+    return answer.ok && ((await answer.json()) as { sent: number }).sent > 0
+  } catch {
+    return false
+  }
+}
 
 /** public.fn_shipment_courier_save: courier and tracking number of a shipment. */
 export const saveCourier = (db: Db, args: RpcArgs<'fn_shipment_courier_save'>) =>
