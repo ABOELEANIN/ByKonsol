@@ -15,7 +15,7 @@ export interface LookupRow {
   data: Record<string, unknown>
 }
 
-const valueOf = (cfg: LookupCfg, r: LookupRow) => String((cfg.value && r.data?.[cfg.value]) ?? r.row_key)
+const valueOf = (cfg: LookupCfg, r: LookupRow) => String((cfg.value ? r.data?.[cfg.value] : null) ?? r.row_key)
 const labelOf = (cfg: LookupCfg, r: LookupRow) =>
   cfg.show
     .map(c => r.data?.[c])
