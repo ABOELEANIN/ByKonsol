@@ -41,3 +41,10 @@ export const orgTree = (db: Db, args: RpcArgs<'fn_org_tree'>) => db.rpc('fn_org_
 /** public.fn_portal_company_candidates */
 export const portalCompanyCandidates = (db: Db, args: RpcArgs<'fn_portal_company_candidates'>) =>
   db.rpc('fn_portal_company_candidates', args)
+
+/** public.fn_upgrade_plan: who lists the organization, its open request and its connections */
+export const upgradePlan = (db: Db, args: RpcArgs<'fn_upgrade_plan'>) => db.rpc('fn_upgrade_plan', args)
+
+/** public.fn_act_as_manager_start */
+export const actAsManagerStart = (db: Db, args: RpcArgs<'fn_act_as_manager_start'>) =>
+  db.rpc('fn_act_as_manager_start', args)

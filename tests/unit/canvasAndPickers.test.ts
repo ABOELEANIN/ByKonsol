@@ -572,7 +572,8 @@ describe('the organizations of the portal', () => {
     await act(async () => [...p.at.querySelectorAll('button')].find(b => b.textContent?.includes('Org x1'))?.click())
     expect(p.text()).toContain('ORG X1')
     await p.press('UPGRADE TO PORTAL CUSTOMER')
-    expect(p.text()).toContain('Org x1')
+    await act(() => vi.waitFor(() => expect(p.button('CANCEL')).toBeDefined(), 5000)) // the window is read when it is opened
+    expect(p.text()).toContain('LOGISTICS MANAGER')
     await p.press('CANCEL')
     await p.press('+ NEW ORGANIZATION')
     expect(p.text()).toContain('NEW ORGANIZATION')

@@ -58,12 +58,16 @@ it.each(['mylogistics.bykonsol.app', 'bykonsol-test.vercel.app', 'localhost:3000
   },
 )
 
-it('every page of the app is on the list, and the list has only pages that were there', () => {
+// pages made after the address changed: nobody has an old link to them
+const LATER = ['connections']
+it('every page the app had is on the list, and the list has only pages that were there', () => {
   const app = join(process.cwd(), 'src/app')
   const pages = [...['(auth)', '(dashboard)'].flatMap(d => readdirSync(join(app, d), { withFileTypes: true }))]
     .filter(d => d.isDirectory())
     .map(d => d.name)
-  for (const page of [...pages, 'account', 'mfa', 'start']) expect(APP_PAGES, page).toContain(page)
+  for (const page of LATER) expect(APP_PAGES, page).not.toContain(page)
+  for (const page of [...pages.filter(p => !LATER.includes(p)), 'account', 'mfa', 'start'])
+    expect(APP_PAGES, page).toContain(page)
   for (const page of APP_PAGES)
     expect(
       ['stakeholders', 'partner-data'].includes(page) || pages.includes(page) || existsSync(join(app, page)),

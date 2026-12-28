@@ -32,6 +32,7 @@ export function CompanyHead({
   company: Company
   lm: Manager | null
   flash: (text: string, ok?: boolean) => void
+  /** the guided window: the upgrade of an external organization, or the rest of the set-up of a customer */
   onUpgrade: () => void
   onChanged: () => void
 }) {
@@ -59,6 +60,11 @@ export function CompanyHead({
         {company.company_type === 'stakeholder' && (
           <Btn small color={C.green} onClick={onUpgrade}>
             UPGRADE TO PORTAL CUSTOMER
+          </Btn>
+        )}
+        {company.company_type === 'customer' && !lm && (
+          <Btn small color={C.green} onClick={onUpgrade}>
+            CONTINUE SETUP
           </Btn>
         )}
         {company.company_type === 'customer' && <ManagerOf lm={lm} />}

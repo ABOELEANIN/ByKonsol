@@ -718,3 +718,6 @@ fn_office_list_save(p jsonb)>uuid
 fn_office_list_step(p jsonb)>void
 fn_office_lists(p jsonb)>jsonb
 fn_reg_check_save(p jsonb)>bigint
+fn_upgrade_plan(p_company uuid)>jsonb
+fn_connections_mine()>jsonb
+fn_connection_decide(p_id uuid, p_approve boolean, p_note text DEFAULT NULL::text)>text

@@ -54,6 +54,7 @@ export const PAGES: Hit[] = [
   ['Locations & Sites', '/admin/locations', 'warehouses sites ports'],
   ['Goods & Services', '/admin/goods&services', 'items products sku hs codes'],
   ['Approvals', '/approvals', 'approve waiting second person absence holiday stand in delegate hand over'],
+  ['Connections', '/connections', 'connect portal customer accept decline request shared orders'],
   ['Contracts & Tariffs', '/contracts', 'demurrage detention storage free days prices shipping line port'],
   ['Change Log', '/admin/change-log', 'audit history'],
   ['Tools', '/admin/tools', 'utilities'],
