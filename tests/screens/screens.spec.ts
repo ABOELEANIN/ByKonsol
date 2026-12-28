@@ -9706,7 +9706,7 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   await expect(main.getByText(/this shipment is ready for STEP 3/)).toBeVisible()
 
   // STEP 3 (docs/adr/0051): the request is loaded on a shipment with its equipment, and the number is given
-  await main.getByText('THE SHIPMENT', { exact: true }).click()
+  await main.getByText('THE SHIPMENT', { exact: true }).first().click()
   await main.getByRole('link', { name: 'LOAD ON A SHIPMENT' }).click()
   await page.waitForURL(/shipments\/load\?request=/)
   await expect(main.getByRole('checkbox', { name: /-SRQ-\d{4}$/ }).and(main.locator(':checked'))).toHaveCount(1)
