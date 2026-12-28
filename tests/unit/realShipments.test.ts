@@ -4,7 +4,7 @@ import { along, measured, straight, wayKey, withEstimates } from '@/features/my-
 import type { MapData, Ship } from '@/features/my-map/lib/mapLib'
 import { km, SeaMap, type Point } from '@/features/my-map/lib/seaRoute'
 import { placeNote } from '@/features/my-map/lib/shipCard'
-import { formOf, loadFor, modeOf, toSave } from '@/features/shipments/lib/journey'
+import { formOf, lacking, modeOf, nameOfDetail, toSave, type DetailKey } from '@/features/shipments/lib/journey'
 
 const sea = new SeaMap(new Uint8Array(readFileSync('public/map/sea.bin')))
 const SHANGHAI: Point = [31.2, 121.33],
@@ -113,29 +113,26 @@ describe('estimated positions', () => {
 })
 
 describe('journey of a shipment', () => {
-  it('keeps the moments when the form is opened and saved', () => {
-    const saved = {
-      mode: 'Ocean FCL',
-      load: 'FCL',
-      vessel: 'Test Star',
-      voyage: null,
-      from: 'CNSHA',
-      to: 'EGALY',
-      via: 'AEJEA',
-    }
-    const form = formOf({ ...saved, etd: '2026-12-01T08:30:00+00:00', atd: null, eta: null, ata: null })
-    expect(form).toMatchObject({ mode: 'SEA', load: 'FCL', vessel: 'Test Star', voyage: '', atd: '' })
-    expect(toSave(form)).toMatchObject({ etd: '2026-12-01T08:30:00.000Z', atd: '' })
+  const now = {
+    ...{ carrier: null, vessel: 'Test Star', voyage: null, docs: '2026-11-29T08:30:00+00:00', gate: null },
+    ...{ etd: '2026-12-01T00:00:00+00:00', eta: null, atd: null, ata: null },
+  }
+  it('keeps the hour of a cut-off and the day of a departure when the form is opened and saved', () => {
+    const form = formOf(now, ['vessel', 'voyage', 'docs', 'etd', 'atd'])
+    expect(form).toMatchObject({ vessel: 'Test Star', voyage: '', etd: '2026-12-01', atd: '' })
+    expect(toSave(form)).toMatchObject({ docs: '2026-11-29T08:30:00.000Z', etd: '2026-12-01', atd: '' })
   })
   it('understands older words', () => {
     expect(['GRP', 'LTL', 'CNS'].map(modeOf)).toEqual(['LAND', 'LAND', 'SEA'])
     expect(['Air freight', 'TRUCK', 'FCL', null].map(modeOf)).toEqual(['AIR', 'LAND', 'SEA', ''])
     expect(['RAIL', 'Rail freight', 'EXPRESS', 'Courier'].map(modeOf)).toEqual(['RAIL', 'RAIL', 'EXPRESS', 'EXPRESS'])
   })
-  it('keeps a load type only with the way to travel it belongs to', () => {
-    expect([loadFor('SEA', 'CNS'), loadFor('LAND', 'CNS'), loadFor('AIR', 'FCL'), loadFor('', 'FTL')]).toEqual([
-      ...['CNS', '', '', ''],
-    ])
-    expect(toSave({ ...formOf(null), mode: 'LAND', load: 'LCL' }).load).toBe('')
+  it('calls a detail as its way to travel does, and counts what is missing', () => {
+    const by = (mode: string, show: DetailKey[]) => ({ mode, show, need: show })
+    expect(nameOfDetail(by('AIR', ['carrier', 'voyage']), 'voyage')).toBe('FLIGHT')
+    expect(nameOfDetail(by('ROAD', ['vessel']), 'vessel')).toBe('TRUCK')
+    expect(nameOfDetail(by('EXPRESS', ['carrier']), 'carrier')).toBe('CARRIER')
+    expect(nameOfDetail(by('SEA', ['vessel']), 'docs')).toBe('DOCUMENTS CUT-OFF (DCO)')
+    expect(lacking(by('SEA', ['vessel', 'voyage', 'etd']), { vessel: ' ', etd: '2026-12-01' })).toBe(2)
   })
 })

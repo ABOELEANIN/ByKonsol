@@ -49,8 +49,14 @@ export const shipmentDetail = (db: Db, id: string) =>
     .eq('id', id)
     .single()
 
-/** public.fn_shipment_journey: ship or flight, ports and dates of one shipment. */
-export const shipmentJourney = (db: Db, id: string) => db.rpc('fn_shipment_journey', { p_shipment: id })
+/** public.fn_shipment_booking: THE JOURNEY of one shipment, its route, booking and dates; nothing for a shipping request. */
+export const shipmentJourney = (db: Db, id: string) => db.rpc('fn_shipment_booking', { p_shipment: id })
+
+/** public.fn_my_bookings: the bookings requested from my organization. */
+export const myBookings = (db: Db) => db.rpc('fn_my_bookings')
+
+/** public.fn_my_booking: one of them, by its shipment. */
+export const myBooking = (db: Db, id: string) => db.rpc('fn_my_booking', { p_shipment: id })
 
 /** public.fn_shipment_plan: THE MOVEMENT of one shipment, and what can be chosen; nothing for another kind of process. */
 export const shipmentPlan = (db: Db, id: string) => db.rpc('fn_shipment_plan', { p_shipment: id })
@@ -85,14 +91,15 @@ export const shipmentFile = (db: Db, id: string) => db.rpc('fn_shipment_file', {
 /** public.fn_contracts: the contracts and published tariffs a shipment can travel under. */
 export const contractChoices = (db: Db) => db.rpc('fn_contracts')
 
-/** Steps of one shipment with their template step and phase, by step id. */
+/** Steps of one shipment with their template step and phase, by step id; not those that were taken out of the process. */
 export const shipmentSteps = (db: Db, id: string) =>
   db
     .from('shipment_steps')
     .select(
-      'id, status, notes, step_id, steps(id, name, position, is_external, sla_hours, tool_type, phase_id, phases(id, name, position))',
+      'id, status, notes, step_id, steps!inner(id, name, position, is_external, sla_hours, tool_type, phase_id, phases(id, name, position))',
     )
     .eq('shipment_id', id)
+    .eq('steps.is_active', true)
     .order('step_id')
     .overrideTypes<{ steps: StepDef | null }[]>()
 

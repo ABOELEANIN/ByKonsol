@@ -3,15 +3,8 @@ import { modesOf } from '@/shared/lib/loadTypes'
 import { LoadSign } from '@/shared/ui/LoadSign'
 import type { MyTender } from '../../lib/quote'
 import { Field, grid, Moment, Shown } from '../detail/fields'
+import { POINT } from '../detail/journeyParts'
 
-const POINT: Record<string, string> = {
-  OFC: 'ORIGIN FACILITY (OFC)',
-  POL: 'PORT OF LOADING (POL)',
-  POT: 'PORT OF TRANSIT (POT)',
-  POD: 'PORT OF DISCHARGE (POD)',
-  POF: 'PORT OF FILING (POF)',
-  DFC: 'DESTINATION FACILITY (DFC)',
-}
 const CARGO = [
   ['kg', 'GROSS WEIGHT (KG)'],
   ['m3', 'VOLUME (CBM)'],
