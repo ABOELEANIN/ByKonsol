@@ -1,7 +1,8 @@
 import type { TplEditor } from '../hooks/useTemplateEditor'
 import { captionStyle, checkStyle } from './stepStyles'
 import ChoiceSelect from './ChoiceSelect'
-import { LSP_ROLES, PARTIES } from '../lib/stepParties'
+import { LSP_CATEGORIES } from '@/shared/lib/lspCategories'
+import { PARTIES } from '../lib/stepParties'
 
 export default function StepAddForm({ m, phaseId }: { m: TplEditor; phaseId: string }) {
   const { accent, saving, setAddingStepToPhase, newStep, setNewStep, addStep, inputStyle, btnPrimary, btnGhost } = m
@@ -66,11 +67,11 @@ export default function StepAddForm({ m, phaseId }: { m: TplEditor; phaseId: str
           />
         </div>
         <div>
-          <div style={{ ...captionStyle, letterSpacing: undefined }}>LSP ROLE</div>
+          <div style={{ ...captionStyle, letterSpacing: undefined }}>LSP CATEGORY</div>
           <ChoiceSelect
             style={inputStyle}
-            name="LSP role"
-            choices={LSP_ROLES}
+            name="LSP category"
+            choices={LSP_CATEGORIES}
             value={newStep.lsp_role}
             onChange={v => setNewStep(d => ({ ...d, lsp_role: v }))}
           />

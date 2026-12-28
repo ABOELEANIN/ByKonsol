@@ -638,6 +638,7 @@ read | ops.order_control | SLDIU
 read | ops.order_line_use | SLDIU
 read | ops.order_message | SLDIU
 read | ops.order_revision | SLDIU
+read | ops.organization_category | SLDI
 read | ops.party_route | SLDI
 read | ops.provider_mode | SLDI
 read | ops.service_bill | SL
@@ -762,6 +763,7 @@ run | fn_nav_menu_reset() | S
 run | fn_order_link_reject(uuid,text) | LDI
 run | fn_order_source_save(jsonb) | L
 run | fn_order_unlink(uuid) | LDI
+run | fn_org_category_save(uuid,text[]) | S
 run | fn_org_function_save(uuid,uuid,text,uuid,text,boolean) | SL
 run | fn_org_reorder(uuid,text,uuid[]) | SL
 run | fn_org_restore_defaults(uuid) | SL

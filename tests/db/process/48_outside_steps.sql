@@ -2,7 +2,7 @@
 insert into public.templates (id, tenant_id, module_id, name) values (t.keep('o_template', gen_random_uuid()), t.id('NILE'), t.id('module'), 'Import with the supplier');
 insert into public.phases (id, template_id, tenant_id, name, position) values (t.keep('o_phase', gen_random_uuid()), t.id('o_template'), t.id('NILE'), 'Order', 1);
 insert into public.steps (id, phase_id, tenant_id, name, position, sla_hours, sender_party, lsp_role) select t.keep(k, gen_random_uuid()), t.id('o_phase'), t.id('NILE'), k, p, 24, party::public.party_code, lsp::public.lsp_role
-from (values ('o_confirm', 1, 'VND', null), ('o_move', 2, 'LSP', 'FORWARDER'), ('o_close', 3, 'LOG', null)) v (k, p, party, lsp);
+from (values ('o_confirm', 1, 'VND', null), ('o_move', 2, 'LSP', 'FFWD'), ('o_close', 3, 'LOG', null)) v (k, p, party, lsp);
 insert into public.step_form_fields (step_id, tenant_id, field_key, label, field_type, is_required, position, options) values
   (t.id('o_confirm'), t.id('NILE'), 'confirmation_no', 'Confirmation number', 'TEXT', true, 1, '[]');
 insert into public.workflow_nodes (id, template_id, tenant_id, kind, step_id, version) select t.keep('n_' || k, gen_random_uuid()), t.id('o_template'), t.id('NILE'), kind, t.id(st), 0

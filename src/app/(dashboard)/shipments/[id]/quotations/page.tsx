@@ -1,3 +1,4 @@
+import { lspCategory } from '@/shared/lib/lspCategories'
 import { plural } from '@/shared/lib/format'
 import { Crumbs } from '@/shared/ui/PageParts'
 import { createClient } from '@/infra/supabase/server'
@@ -78,7 +79,7 @@ function Offer({ q, accent }: { q: Quotation; accent: string }) {
               letterSpacing: '0.03em',
             }}
           >
-            {q.lsp_role}
+            {lspCategory(q.lsp_role)}
           </span>
         </div>
         <div style={{ textAlign: 'end' }}>

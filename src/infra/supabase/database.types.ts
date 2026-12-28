@@ -6357,6 +6357,25 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_org_categories: {
+        Args: {
+          p_lang?: string | null
+        }
+        Returns: { code: string | null; org_type: string | null; name: string | null }[]
+      }
+      fn_org_category_of: {
+        Args: {
+          p_rel: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_org_category_save: {
+        Args: {
+          p_rel: string | null
+          p_categories: string[] | null
+        }
+        Returns: undefined
+      }
       fn_org_function_save: {
         Args: {
           p_company: string | null
@@ -6566,6 +6585,7 @@ export type Database = {
           p_tenant?: string | null
           p_role?: string | null
           p_type?: string | null
+          p_category?: string | null
         }
         Returns: JsonResult
       }
@@ -6605,6 +6625,7 @@ export type Database = {
           p_after?: string | null
           p_limit?: number | null
           p_type?: string | null
+          p_category?: string | null
         }
         Returns: JsonResult
       }
@@ -8256,7 +8277,7 @@ export type Database = {
         | 'OLE_OBJECT'
         | 'CALCULATED'
         | 'TOOL'
-      lsp_role: 'FORWARDER' | 'TRUCKER' | 'BROKER'
+      lsp_role: 'FFWD' | 'NVOC' | 'VOCC' | 'TRMN' | 'PORT' | 'BRKR' | 'TRKR' | 'YARD' | 'WHSF' | 'STVD'
       module_code:
         | 'FIN'
         | 'LIN'

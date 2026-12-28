@@ -4,60 +4,61 @@ One short file per decision that shapes the code for a long time (format: Michae
 Number them in order, never reuse a number, and do not edit an accepted record: write a new one that
 supersedes it.
 
-| No.                                                                  | Decision                                                                                 | Status   |
-| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | -------- |
-| [0001](0001-record-decisions.md)                                     | Record architecture decisions                                                            | Accepted |
-| [0002](0002-feature-folders.md)                                      | Group code by business area (feature folders)                                            | Accepted |
-| [0003](0003-database-enforces-access.md)                             | The database enforces access, not the screens                                            | Accepted |
-| [0004](0004-twelve-languages.md)                                     | Every interface text in 12 languages                                                     | Accepted |
-| [0005](0005-test-site-then-go-live.md)                               | One repository, test site first, live on "go live"                                       | Accepted |
-| [0006](0006-data-access.md)                                          | Each feature calls the database only from data/                                          | Accepted |
-| [0007](0007-standards-baseline.md)                                   | Follow six software standards, self-assessed                                             | Accepted |
-| [0008](0008-database-in-the-repository.md)                           | The database structure lives in this repository                                          | Accepted |
-| [0009](0009-deploy-lanes.md)                                         | Deploy lanes in the database, and a release train                                        | Accepted |
-| [0010](0010-no-any.md)                                               | `any` is removed area by area and may not grow                                           | Accepted |
-| [0011](0011-structure-limits.md)                                     | Limits on function size and on queries outside `data/`                                   | Accepted |
-| [0012](0012-route-input.md)                                          | One way to read what callers send to a server route                                      | Accepted |
-| [0013](0013-typed-texts-in-12-languages.md)                          | Texts people type are kept in 12 languages                                               | Accepted |
-| [0014](0014-one-refusal.md)                                          | One answer when a server route says no                                                   | Accepted |
-| [0015](0015-modular-monolith.md)                                     | One application made of modules (modular monolith)                                       | Accepted |
-| [0016](0016-database-changes-by-workflow.md)                         | A workflow applies merged database changes                                               | Accepted |
-| [0017](0017-sql-without-confirmation.md)                             | Threads run SQL through a script with its own key                                        | Accepted |
-| [0018](0018-reading-direction.md)                                    | Styles say start and end, not left and right                                             | Accepted |
-| [0019](0019-starts-from-approved-orders.md)                          | ByKonsol starts from approved orders                                                     | Accepted |
-| [0020](0020-approvals-that-can-be-trusted.md)                        | An approval counts when the ERP sent it or a second person checked it                    | Accepted |
-| [0021](0021-shares-of-imports-are-approved.md)                       | Which import may have which part of an order is approved, never worked out from its use  | Accepted |
-| [0022](0022-exceptions-and-exchange-rates.md)                        | An unconfirmed rule needs an approved exception, and money keeps both currencies         | Accepted |
-| [0023](0023-work-roles.md)                                           | Work roles open customs, quality and finance to the people who do the work               | Accepted |
-| [0024](0024-legal-sources-have-a-status.md)                          | A legal source has a status and a history, and missing papers are a list of their own    | Accepted |
-| [0025](0025-a-part-of-an-order-is-an-order.md)                       | A delivered part of an order in a zone is an order of its own                            | Accepted |
-| [0026](0026-declared-goods-name-their-source.md)                     | Declared goods name their source, and a hold counts for what is still here               | Accepted |
-| [0027](0027-one-list-of-app-pages-on-the-brand-address.md)           | The brand address passes on the pages of the app, and nothing else                       | Accepted |
-| [0028](0028-compliance-tests-live-beside-the-app.md)                 | The compliance tests live beside the app and never in the live database                  | Accepted |
-| [0029](0029-machinery-needs-a-rule-before-it-comes-in.md)            | Machinery, tools and samples come in only under an approved rule                         | Accepted |
-| [0030](0030-exchange-differences-under-a-rule-of-finance.md)         | An exchange difference is booked once, under a rule of Finance                           | Accepted |
-| [0031](0031-big-yearly-reports-in-the-background.md)                 | The yearly report of a big factory is made in the background                             | Accepted |
-| [0032](0032-places-and-laws-come-from-a-named-source.md)             | Customs offices and readings of the law come from a named source                         | Accepted |
-| [0033](0033-a-letter-decides-what-temporary-admission-discharges.md) | A letter of the Industrial Control Authority decides what temporary admission discharges | Accepted |
-| [0034](0034-material-bought-to-order-and-to-stock.md)                | Material is bought to order or to stock by quantity of an order line                     | Accepted |
-| [0035](0035-an-export-is-settled-as-a-whole.md)                      | An import is settled in parts, an export only as a whole                                 | Accepted |
-| [0036](0036-a-team-creates-the-shipment.md)                          | Purchasing or Sales creates the shipment, for one vendor or customer                     | Accepted |
-| [0037](0037-logistics-plans-the-route.md)                            | The Logistics team plans the route of a shipment                                         | Accepted |
-| [0038](0038-services-of-a-shipment.md)                               | The services of a shipment come from the Incoterm rules of its mode of transport         | Accepted |
-| [0039](0039-a-tender-for-spot-quotes.md)                             | What no contract covers is tendered under a number of its own                            | Accepted |
-| [0040](0040-providers-answer-in-the-portal.md)                       | Service providers answer a tender in the portal, complete and once                       | Accepted |
-| [0041](0041-a-shipping-request-first.md)                             | Purchasing and Sales create a shipping request, not a shipment                           | Accepted |
-| [0042](0042-the-comparison-is-approved.md)                           | The comparison of the quotes is approved, and the approval assigns the service provider  | Accepted |
-| [0043](0043-corrections-to-the-plan.md)                              | The Incoterm belongs to the services, and the comparison to the tender                   | Accepted |
-| [0044](0044-a-party-asks-for-its-orders.md)                          | A vendor or customer creates the shipping request itself                                 | Accepted |
-| [0045](0045-trucks-are-the-equipment-of-dom.md)                      | At home the mode of transport is DOM or DEX, and the truck is its equipment              | Accepted |
-| [0046](0046-the-demo-resets-itself.md)                               | The demo goes back to its starting point every 48 hours                                  | Accepted |
-| [0047](0047-fca-has-two-places.md)                                   | FCA is chosen as FCS or FCC                                                              | Accepted |
-| [0048](0048-facilities-of-the-other-side.md)                         | Goods leave a facility of the vendor and arrive at one of the customer                   | Accepted |
-| [0049](0049-who-approves.md)                                         | Approvals go to the Logistics Director where there is one, else to the Logistics Manager | Accepted |
-| [0050](0050-the-tender-by-node.md)                                   | THE TENDER lists its services by node, and a rate can be a tariff                        | Accepted |
-| [0051](0051-requests-loaded-on-a-shipment.md)                        | Shipping requests are loaded on a shipment, which then gets its number                   | Accepted |
-| [0052](0052-foreign-or-local.md)                                     | A vendor or customer is either foreign (FIN, FOU) or local (LIN, LOU)                    | Accepted |
-| [0053](0053-an-upgrade-in-four-steps.md)                             | An external organization becomes a Portal Customer in four steps                         | Accepted |
+| No.                                                                  | Decision                                                                                    | Status   |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | -------- |
+| [0001](0001-record-decisions.md)                                     | Record architecture decisions                                                               | Accepted |
+| [0002](0002-feature-folders.md)                                      | Group code by business area (feature folders)                                               | Accepted |
+| [0003](0003-database-enforces-access.md)                             | The database enforces access, not the screens                                               | Accepted |
+| [0004](0004-twelve-languages.md)                                     | Every interface text in 12 languages                                                        | Accepted |
+| [0005](0005-test-site-then-go-live.md)                               | One repository, test site first, live on "go live"                                          | Accepted |
+| [0006](0006-data-access.md)                                          | Each feature calls the database only from data/                                             | Accepted |
+| [0007](0007-standards-baseline.md)                                   | Follow six software standards, self-assessed                                                | Accepted |
+| [0008](0008-database-in-the-repository.md)                           | The database structure lives in this repository                                             | Accepted |
+| [0009](0009-deploy-lanes.md)                                         | Deploy lanes in the database, and a release train                                           | Accepted |
+| [0010](0010-no-any.md)                                               | `any` is removed area by area and may not grow                                              | Accepted |
+| [0011](0011-structure-limits.md)                                     | Limits on function size and on queries outside `data/`                                      | Accepted |
+| [0012](0012-route-input.md)                                          | One way to read what callers send to a server route                                         | Accepted |
+| [0013](0013-typed-texts-in-12-languages.md)                          | Texts people type are kept in 12 languages                                                  | Accepted |
+| [0014](0014-one-refusal.md)                                          | One answer when a server route says no                                                      | Accepted |
+| [0015](0015-modular-monolith.md)                                     | One application made of modules (modular monolith)                                          | Accepted |
+| [0016](0016-database-changes-by-workflow.md)                         | A workflow applies merged database changes                                                  | Accepted |
+| [0017](0017-sql-without-confirmation.md)                             | Threads run SQL through a script with its own key                                           | Accepted |
+| [0018](0018-reading-direction.md)                                    | Styles say start and end, not left and right                                                | Accepted |
+| [0019](0019-starts-from-approved-orders.md)                          | ByKonsol starts from approved orders                                                        | Accepted |
+| [0020](0020-approvals-that-can-be-trusted.md)                        | An approval counts when the ERP sent it or a second person checked it                       | Accepted |
+| [0021](0021-shares-of-imports-are-approved.md)                       | Which import may have which part of an order is approved, never worked out from its use     | Accepted |
+| [0022](0022-exceptions-and-exchange-rates.md)                        | An unconfirmed rule needs an approved exception, and money keeps both currencies            | Accepted |
+| [0023](0023-work-roles.md)                                           | Work roles open customs, quality and finance to the people who do the work                  | Accepted |
+| [0024](0024-legal-sources-have-a-status.md)                          | A legal source has a status and a history, and missing papers are a list of their own       | Accepted |
+| [0025](0025-a-part-of-an-order-is-an-order.md)                       | A delivered part of an order in a zone is an order of its own                               | Accepted |
+| [0026](0026-declared-goods-name-their-source.md)                     | Declared goods name their source, and a hold counts for what is still here                  | Accepted |
+| [0027](0027-one-list-of-app-pages-on-the-brand-address.md)           | The brand address passes on the pages of the app, and nothing else                          | Accepted |
+| [0028](0028-compliance-tests-live-beside-the-app.md)                 | The compliance tests live beside the app and never in the live database                     | Accepted |
+| [0029](0029-machinery-needs-a-rule-before-it-comes-in.md)            | Machinery, tools and samples come in only under an approved rule                            | Accepted |
+| [0030](0030-exchange-differences-under-a-rule-of-finance.md)         | An exchange difference is booked once, under a rule of Finance                              | Accepted |
+| [0031](0031-big-yearly-reports-in-the-background.md)                 | The yearly report of a big factory is made in the background                                | Accepted |
+| [0032](0032-places-and-laws-come-from-a-named-source.md)             | Customs offices and readings of the law come from a named source                            | Accepted |
+| [0033](0033-a-letter-decides-what-temporary-admission-discharges.md) | A letter of the Industrial Control Authority decides what temporary admission discharges    | Accepted |
+| [0034](0034-material-bought-to-order-and-to-stock.md)                | Material is bought to order or to stock by quantity of an order line                        | Accepted |
+| [0035](0035-an-export-is-settled-as-a-whole.md)                      | An import is settled in parts, an export only as a whole                                    | Accepted |
+| [0036](0036-a-team-creates-the-shipment.md)                          | Purchasing or Sales creates the shipment, for one vendor or customer                        | Accepted |
+| [0037](0037-logistics-plans-the-route.md)                            | The Logistics team plans the route of a shipment                                            | Accepted |
+| [0038](0038-services-of-a-shipment.md)                               | The services of a shipment come from the Incoterm rules of its mode of transport            | Accepted |
+| [0039](0039-a-tender-for-spot-quotes.md)                             | What no contract covers is tendered under a number of its own                               | Accepted |
+| [0040](0040-providers-answer-in-the-portal.md)                       | Service providers answer a tender in the portal, complete and once                          | Accepted |
+| [0041](0041-a-shipping-request-first.md)                             | Purchasing and Sales create a shipping request, not a shipment                              | Accepted |
+| [0042](0042-the-comparison-is-approved.md)                           | The comparison of the quotes is approved, and the approval assigns the service provider     | Accepted |
+| [0043](0043-corrections-to-the-plan.md)                              | The Incoterm belongs to the services, and the comparison to the tender                      | Accepted |
+| [0044](0044-a-party-asks-for-its-orders.md)                          | A vendor or customer creates the shipping request itself                                    | Accepted |
+| [0045](0045-trucks-are-the-equipment-of-dom.md)                      | At home the mode of transport is DOM or DEX, and the truck is its equipment                 | Accepted |
+| [0046](0046-the-demo-resets-itself.md)                               | The demo goes back to its starting point every 48 hours                                     | Accepted |
+| [0047](0047-fca-has-two-places.md)                                   | FCA is chosen as FCS or FCC                                                                 | Accepted |
+| [0048](0048-facilities-of-the-other-side.md)                         | Goods leave a facility of the vendor and arrive at one of the customer                      | Accepted |
+| [0049](0049-who-approves.md)                                         | Approvals go to the Logistics Director where there is one, else to the Logistics Manager    | Accepted |
+| [0050](0050-the-tender-by-node.md)                                   | THE TENDER lists its services by node, and a rate can be a tariff                           | Accepted |
+| [0051](0051-requests-loaded-on-a-shipment.md)                        | Shipping requests are loaded on a shipment, which then gets its number                      | Accepted |
+| [0052](0052-foreign-or-local.md)                                     | A vendor or customer is either foreign (FIN, FOU) or local (LIN, LOU)                       | Accepted |
+| [0053](0053-an-upgrade-in-four-steps.md)                             | An external organization becomes a Portal Customer in four steps                            | Accepted |
+| [0054](0054-categories-of-each-organization-type.md)                 | Each organization type has its categories, and an external organization one or more of them | Accepted |
 
 Template: copy [`template.md`](template.md).

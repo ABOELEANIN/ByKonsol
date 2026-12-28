@@ -7,6 +7,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- Each organization type has its categories (LSP ten, MFG, BNK, TRD, SVC, GOV, NGO, NPO, IGO, FGE), in 12 languages. They are ticked in the window of an external organization, one or
+  more, and the list can be filtered by them. The steps of a process, the quotations and the contracts use the ten of LSP.
 - FCA is split in two everywhere: FCS (Free Carrier, shipper premises) and FCC (Free Carrier, carrier premises), 12 delivery terms instead of 11. Under FCS the buyer pays the
   way to the carrier, under FCC the seller. An order that says only FCA is answered with the question which one is meant; printed papers show FCA with its place.
 - THE TRIGGER, step 1 of every process: Purchasing creates the FIN and LIN shipping requests and Sales the FOU and LOU ones, each with its own number. The vendor or customer is chosen first,

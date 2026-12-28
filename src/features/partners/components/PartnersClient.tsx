@@ -2,14 +2,14 @@
 
 import { useCallback, useMemo, useState } from 'react'
 import { useLocale, useT } from '@/infra/i18n/client'
-import { useOrgTypes } from '@/features/company/orgTypes'
+import { useOrgCategories, useOrgTypes } from '@/features/company/orgTypes'
 import { Btn, C, Empty, Input, PageHeader, Panel, useToast } from '@/shared/ui/kit'
 import { usePartnerList, type PartnerList } from '../hooks/usePartnerList'
 import { EntryNote } from '@/shared/ui/EntryNote'
 import { useEntryMode } from '@/shared/ui/useEntryMode'
 import { AddPartner } from './list/AddPartner'
 import { PartnerUpload } from './list/PartnerUpload'
-import { ListFilters, RoleChips } from './list/ListFilters'
+import { CategoryFilter, ListFilters, RoleChips } from './list/ListFilters'
 import { PartnerTable, type Names } from './list/PartnerTable'
 import { ReviewList } from './list/ReviewList'
 import { PartnerDrawer } from './PartnerDrawer'
@@ -116,6 +116,7 @@ export default function PartnersClient({
   const { flash, node: toast } = useToast()
   const m = usePartnerList({ tenantId, isPlatformAdmin, initialQ: initialQ || '', flash })
   const { types, nameOf } = useOrgTypes()
+  const { categories, labelOf } = useOrgCategories()
   const [openId, setOpenId] = useState<string | null>(null)
   const [adding, setAdding] = useState(false)
   const [uploading, setUploading] = useState(false)
@@ -181,13 +182,17 @@ export default function PartnersClient({
           country={m.filter.country}
           setCountry={m.setCountry}
           orgType={m.filter.orgType}
-          setOrgType={m.setOrgType}
+          setOrgType={code => {
+            m.setOrgType(code)
+            m.setCategory('') // another type has other categories
+          }}
           types={types}
         />
+        <CategoryFilter m={m} types={types} categories={categories} />
       </div>
 
       <Panel>
-        <ListBody m={m} names={{ cname, roleLabel, nameOf }} onOpen={setOpenId} />
+        <ListBody m={m} names={{ cname, roleLabel, nameOf, labelOf }} onOpen={setOpenId} />
       </Panel>
 
       {openId && (

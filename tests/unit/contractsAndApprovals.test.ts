@@ -186,7 +186,7 @@ describe('contracts: prices in steps, taxes and service levels', () => {
     const level = { measure: 'PORT_DAYS', days: 5, share: 90, n: 4, kept: 3, average: 5.5, met: false }
     const later = { ...level, measure: 'CLEARING_DAYS', n: 0, kept: 0, average: null, met: null }
     const c = {
-      ...{ id: 'k1', tenant_id: 't1', party_kind: 'BROKER', party_name: 'Delta', contract_no: null, currency: 'USD' },
+      ...{ id: 'k1', tenant_id: 't1', party_kind: 'BRKR', party_name: 'Delta', contract_no: null, currency: 'USD' },
       ...{ valid_from: '2026-01-01', valid_to: null, doc_path: null, doc_name: null, note: null, may_change: true },
       ...{ used: false, versions: [], lines: [], levels: [level, later] },
     }
