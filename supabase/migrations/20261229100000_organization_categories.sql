@@ -1,4 +1,4 @@
--- Each organization type has its categories (owner, 28 December 2026; docs/adr/0054): his own for LSP, MFG, BNK, TRD and SVC, and the same principle for GOV, NGO, NPO, IGO and FGE.
+-- Each organization type has its categories (owner, 28 December 2026; docs/adr/0056): his own for LSP, MFG, BNK, TRD and SVC, and the same principle for GOV, NGO, NPO, IGO and FGE.
 -- An organization has one or more of the categories of its type. The ten of LSP are also what a step of a process, a quotation and a contract say.
 set local lock_timeout = '3s';
 

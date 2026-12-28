@@ -1,4 +1,4 @@
--- Each organization type has its categories (docs/adr/0054): an external organization has one or more of those of its type, and the list is filtered by them.
+-- Each organization type has its categories (docs/adr/0056): an external organization has one or more of those of its type, and the list is filtered by them.
 set client_min_messages = warning;
 -- the list of the Master Data belongs to the portal organization, which this database does not have
 insert into md.pct (tenant_id, row_key, pct_code, pct_name, pct_name_ar, org_type, active) select t.id('NILE'), x.code, x.code, x.name, x.ar, x.type, x.active from (values

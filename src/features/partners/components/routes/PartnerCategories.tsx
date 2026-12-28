@@ -16,7 +16,7 @@ const WORDS = {
   none: 'No category yet',
 }
 
-/** What an external organization is within its organization type (docs/adr/0054). */
+/** What an external organization is within its organization type (docs/adr/0056). */
 export default function PartnerCategories({ m }: { m: PartnerModel }) {
   const t = useT()
   const { categories, labelOf } = useOrgCategories()

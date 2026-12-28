@@ -1,0 +1,95 @@
+'use client'
+import { useCallback } from 'react'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
+import { Btn, Empty, Input, useToast } from '@/shared/ui/kit'
+import { Segments, type Choice } from '@/shared/ui/Segments'
+import { useBoard, type BoardState } from '../../hooks/useBoard'
+import { pagesOf, SHARED, tabsOf, type Board } from '../../lib/board'
+import { FLOWS } from '../../lib/load'
+import { dim } from './look'
+import { ShipmentLine } from './ShipmentLine'
+import { SharedTable, type Shared } from './ShipmentTables'
+import { StatusTabs } from './StatusTabs'
+
+const MODULES: Choice[] = [['', 'ALL'], ...FLOWS.map((f): Choice => [f, f])]
+
+function Filters({ m }: { m: BoardState }) {
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', marginBottom: 14 }}>
+      <Segments label="MODULE" value={m.query.module} set={module => m.ask({ module })} choices={MODULES} />
+      <Input
+        type="search"
+        aria-label="SEARCH SHIPMENTS"
+        placeholder="Reference, organization or order number"
+        value={m.query.search}
+        onChange={e => m.ask({ search: e.target.value })}
+        style={{ maxWidth: 340 }}
+      />
+    </div>
+  )
+}
+
+function Pages({ m }: { m: BoardState }) {
+  const [page, pages] = [m.query.page, pagesOf(m.board)]
+  if (pages < 2) return null
+  return (
+    <div style={{ display: 'flex', gap: 12, alignItems: 'center', justifyContent: 'center', marginTop: 14 }}>
+      <Btn small variant="ghost" disabled={page < 2} onClick={() => m.ask({ page: page - 1 })}>
+        PREVIOUS
+      </Btn>
+      <span translate="no" style={dim}>
+        {page} / {pages}
+      </span>
+      <Btn small variant="ghost" disabled={page >= pages} onClick={() => m.ask({ page: page + 1 })}>
+        NEXT
+      </Btn>
+    </div>
+  )
+}
+
+function Lines({ m }: { m: BoardState }) {
+  const { board, query } = m
+  // the rows of the tab before stay out of sight while those of the new one are on their way
+  const rows = board.tab === query.tab ? board.rows : null
+  return (
+    <div aria-busy={m.busy}>
+      {rows?.map(r => (
+        <ShipmentLine
+          key={r.id}
+          {...{
+            r,
+            tab: board.tab,
+            open: m.open === r.id,
+            toggle: () => m.toggle(r.id),
+            onChange: () => void m.again(),
+          }}
+        />
+      ))}
+      {!rows?.length && !m.why && <Empty>{rows ? 'NO SHIPMENTS WITH THIS STATUS' : 'LOADING…'}</Empty>}
+      <Pages m={m} />
+    </div>
+  )
+}
+
+type Props = { first: Board; shared: Shared[]; wanted: string }
+/** SHIPMENTS: a tab for each status, and under it its shipments, which open on what has to be done */
+export function ShipmentBoard({ first, shared, wanted }: Props) {
+  const { flash, node } = useToast()
+  const moved = useCallback(() => flash('Saved. It went on to its next status.'), [flash])
+  const m = useBoard(first, shared.length ? wanted : '', moved)
+  return (
+    <>
+      <StatusTabs tabs={tabsOf(m.board.tabs, shared.length)} at={m.tab} go={m.go} />
+      {m.tab === SHARED ? (
+        <SharedTable shipments={shared} />
+      ) : (
+        <>
+          <Filters m={m} />
+          <NoAnswer why={m.why} again={() => void m.again()} />
+          <Lines m={m} />
+        </>
+      )}
+      {node}
+    </>
+  )
+}

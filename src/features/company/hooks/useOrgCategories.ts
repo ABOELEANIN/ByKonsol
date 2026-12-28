@@ -8,7 +8,7 @@ import { listOrgCategories } from '../data/orgTypes'
 /** One category of an organization type: MKTO, MFG, Make to Order */
 export type OrgCategory = { code: string; org_type: string; name: string }
 
-/** The categories of all organization types in the language of the viewer, and one of them as CODE · Name (docs/adr/0054). */
+/** The categories of all organization types in the language of the viewer, and one of them as CODE · Name (docs/adr/0056). */
 export function useOrgCategories() {
   const supabase = useMemo(() => createClient(), [])
   const locale = useLocale()

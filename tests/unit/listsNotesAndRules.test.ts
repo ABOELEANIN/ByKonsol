@@ -28,7 +28,7 @@ import { PreviewNotes } from '@/features/orders/components/upload/PreviewNotes'
 import { AddPartner } from '@/features/partners/components/list/AddPartner'
 import { IconCard } from '@/features/platform/components/icons/IconCard'
 import { LinkEmail } from '@/features/shipments/components/emails/LinkEmail'
-import { SharedTable, ShipmentTable } from '@/features/shipments/components/list/ShipmentTables'
+import { SharedTable } from '@/features/shipments/components/list/ShipmentTables'
 import { RunButtons, RunFacts } from '@/features/shipments/components/run/RunHeader'
 
 const NO = { error: { message: 'Not allowed' } }
@@ -67,36 +67,6 @@ afterEach(async () => {
 
 describe('the list of shipments', () => {
   const at = '2026-01-02T00:00:00Z'
-
-  it('names a shipment without a reference by its id, and tells "none" from "no answer"', async () => {
-    const shipments = [
-      {
-        id: 'abcdefghij',
-        reference: null,
-        module_code: 'FIN',
-        status: 'ON_HOLD',
-        counterparty_name: 'Mill',
-        due_at: at,
-        created_at: at,
-      },
-      {
-        id: 's2',
-        reference: 'IM-2',
-        module_code: null,
-        status: null,
-        counterparty_name: null,
-        due_at: null,
-        created_at: at,
-      },
-    ]
-    const p = await draw(ShipmentTable, { shipments })
-    expect([...p.at.querySelectorAll('tbody tr')].map(r => r.children[0].textContent)).toEqual(['ABCDEFGH', 'IM-2'])
-    expect(p.at.querySelector('a')?.getAttribute('href')).toBe('/shipments/abcdefghij')
-    await p.show({ shipments: [] })
-    expect(p.text()).toContain('NO SHIPMENTS FOUND')
-    await p.show({ shipments: null })
-    expect(p.at.querySelector('[role=alert]')?.textContent).toContain('Something went wrong')
-  })
 
   it('shows what others shared, and whether our own steps run', async () => {
     const row = {

@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/infra/supabase/client'
 import { setMyStepStatus, submitRecord } from '../data/work'
@@ -136,10 +136,11 @@ function Section({ name, m, ssId }: { name: string; m: StepData; ssId: string })
   )
 }
 
-function StepForm({ m, ssId, busy, submit }: { m: StepData; ssId: string; busy: boolean; submit: () => void }) {
+type FormProps = { m: StepData; ssId: string; busy: boolean; submit: () => void; open?: boolean }
+function StepForm({ m, ssId, busy, submit, open }: FormProps) {
   const sections = Array.from(new Set(m.fields.map(f => f.section_name || '')))
   return (
-    <Panel title="FORM">
+    <Panel title="FORM" open={open}>
       <div style={{ padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: 14 }}>
         {sections.map(sec => (
           <Section key={sec} name={sec} m={m} ssId={ssId} />
@@ -187,13 +188,18 @@ function History({ records, fields }: Pick<StepData, 'records' | 'fields'>) {
   )
 }
 
-export default function StepDetailClient({
-  shipmentStepId,
-  actingAs,
-}: {
+type WorkProps = {
   shipmentStepId: string
-  actingAs: string | null
-}) {
+  /** The step was saved or its status changed */
+  onChange?: () => void
+  /** What stands above the step */
+  above?: (d: Step) => ReactNode
+  /** The buttons and the form stand open at first */
+  open?: boolean
+}
+
+/** One step with its form, buttons and history, wherever it is shown */
+export function StepWork({ shipmentStepId, onChange, above, open }: WorkProps) {
   const supabase = createClient()
   const { flash, node } = useToast()
   const step = useStep(shipmentStepId)
@@ -216,6 +222,7 @@ export default function StepDetailClient({
     }
     flash('Record submitted')
     load()
+    onChange?.()
   }
 
   async function setStatus(s: string, outcome?: 'YES' | 'NO') {
@@ -230,12 +237,13 @@ export default function StepDetailClient({
     else {
       flash(statusText(s, outcome, flow?.kind === 'APPROVAL'))
       load(false)
+      onChange?.()
     }
   }
 
   if (failed || loading || !d)
     return (
-      <div style={{ padding: 32 }}>
+      <>
         <Panel>
           {failed || loading ? (
             <Waiting why={failed} again={() => load(!d)} />
@@ -244,21 +252,13 @@ export default function StepDetailClient({
           )}
         </Panel>
         {node}
-      </div>
+      </>
     )
 
-  const backHref = `/portal${actingAs ? `?as=${actingAs}` : ''}`
-
   return (
-    <div style={{ padding: '24px 32px', maxWidth: '100%' }}>
-      <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em', marginBottom: 14 }}>
-        <Link href={backHref} style={{ color: C.faint, textDecoration: 'none' }}>
-          MY STEPS
-        </Link>{' '}
-        / <span style={{ color: C.blue }}>{d.shipment_reference}</span>
-      </div>
-
-      <Panel style={{ marginBottom: 14 }}>
+    <>
+      {above?.(d)}
+      <Panel open={open} style={{ marginBottom: 14 }}>
         <StepHead d={d} />
         {d.can_act && <StepButtons d={d} flow={flow} busy={busy} setStatus={setStatus} />}
       </Panel>
@@ -271,10 +271,36 @@ export default function StepDetailClient({
           alignItems: 'start',
         }}
       >
-        {fields.length > 0 && <StepForm m={step} ssId={shipmentStepId} busy={busy} submit={submit} />}
+        {fields.length > 0 && <StepForm m={step} ssId={shipmentStepId} busy={busy} submit={submit} open={open} />}
         <History records={records} fields={fields} />
       </div>
       {node}
+    </>
+  )
+}
+
+/** The page of one step, opened from My Portal */
+export default function StepDetailClient({
+  shipmentStepId,
+  actingAs,
+}: {
+  shipmentStepId: string
+  actingAs: string | null
+}) {
+  const backHref = `/portal${actingAs ? `?as=${actingAs}` : ''}`
+  return (
+    <div style={{ padding: '24px 32px', maxWidth: '100%' }}>
+      <StepWork
+        shipmentStepId={shipmentStepId}
+        above={d => (
+          <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em', marginBottom: 14 }}>
+            <Link href={backHref} style={{ color: C.faint, textDecoration: 'none' }}>
+              MY STEPS
+            </Link>{' '}
+            / <span style={{ color: C.blue }}>{d.shipment_reference}</span>
+          </div>
+        )}
+      />
     </div>
   )
 }

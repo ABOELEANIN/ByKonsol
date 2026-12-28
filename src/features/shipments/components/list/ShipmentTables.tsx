@@ -1,17 +1,8 @@
 import type { CSSProperties, ReactNode } from 'react'
 import Link from 'next/link'
-import type { recentShipments, shipmentsSharedWithMe } from '../../pages'
-import { Sign } from '@/shared/ui/Sign'
+import type { shipmentsSharedWithMe } from '../../pages'
 
-type Shipment = NonNullable<Awaited<ReturnType<typeof recentShipments>>['data']>[number]
-type Shared = NonNullable<Awaited<ReturnType<typeof shipmentsSharedWithMe>>['data']>[number]
-
-const moduleColor: Record<string, string> = {
-  FOU: '#129AF1',
-  FIN: '#8844F5',
-  LOU: '#22C55E',
-  LIN: '#F97316',
-}
+export type Shared = NonNullable<Awaited<ReturnType<typeof shipmentsSharedWithMe>>['data']>[number]
 
 const statusColor: Record<string, string> = {
   DRAFT: 'var(--byk-dim)',
@@ -26,7 +17,6 @@ const colorOf = (status: string | null) => statusColor[status ?? ''] ?? 'var(--b
 const font = "'Poppins',sans-serif"
 const cell: CSSProperties = { padding: '12px 16px', fontFamily: font, fontSize: 13 }
 const dim: CSSProperties = { ...cell, color: 'var(--byk-dim)' }
-const wide: CSSProperties = { ...dim, padding: '40px 16px', textAlign: 'center' }
 const head: CSSProperties = {
   ...dim,
   textAlign: 'start',
@@ -64,92 +54,6 @@ function Table({ heads, children }: { heads: string[]; children: ReactNode }) {
         <tbody>{children}</tbody>
       </table>
     </div>
-  )
-}
-
-function ModuleBadge({ code }: { code: string | null }) {
-  const color = moduleColor[code ?? '']
-  return (
-    <span
-      style={{
-        fontFamily: font,
-        fontSize: 12,
-        color: color ?? 'var(--byk-sub)',
-        border: `1px solid ${color ?? 'var(--byk-dim)'}44`,
-        borderRadius: 4,
-        padding: '2px 7px',
-        background: `${color ?? 'var(--byk-dim)'}10`,
-      }}
-    >
-      {code}
-    </span>
-  )
-}
-
-function ShipmentRow({ s }: { s: Shipment }) {
-  return (
-    <tr style={line}>
-      <td style={{ ...cell, color: 'var(--byk-text)' }}>
-        {nameOf(s.reference, s.id)}
-        {s.equipment && (
-          <span translate="no" style={{ color: 'var(--byk-sub)' }}>
-            {` ${s.equipment}`}
-          </span>
-        )}
-        {s.is_request && (
-          <div style={{ fontSize: 11, color: 'var(--byk-dim)' }}>
-            <Sign name="shipping-request" /> <span>SHIPPING REQUEST</span>
-          </div>
-        )}
-        {s.asked_by_party && <div style={{ fontSize: 11, color: '#8844F5' }}>CREATED BY THE COUNTERPARTY</div>}
-      </td>
-      <td style={{ padding: '12px 16px' }}>
-        <ModuleBadge code={s.module_code} />
-      </td>
-      <td style={{ padding: '12px 16px' }}>
-        <span style={{ fontFamily: font, fontWeight: 600, fontSize: 13, color: colorOf(s.status) }}>{s.status}</span>
-      </td>
-      <td style={{ ...cell, color: 'var(--byk-sub)' }}>{s.counterparty_name ?? '—'}</td>
-      <td style={dim}>{s.due_at ? day(s.due_at) : '—'}</td>
-      <td style={dim}>{day(s.created_at)}</td>
-      <td style={{ padding: '12px 16px' }}>
-        <Link
-          href={`/shipments/${s.id}`}
-          style={{
-            ...plainLink('#129AF1'),
-            fontFamily: font,
-            fontSize: 12,
-            border: '1px solid rgba(18,154,241,0.3)',
-            borderRadius: 4,
-            padding: '3px 10px',
-          }}
-        >
-          OPEN →
-        </Link>
-      </td>
-    </tr>
-  )
-}
-
-/** The newest shipments of the organization. `shipments` is null when there was no answer. */
-export function ShipmentTable({ shipments }: { shipments: Shipment[] | null }) {
-  return (
-    <Table heads={['REF', 'MODULE', 'STATUS', 'COUNTERPARTY', 'DUE', 'DATE', '']}>
-      {shipments?.map(s => (
-        <ShipmentRow key={s.id} s={s} />
-      ))}
-      {!shipments?.length && (
-        <tr>
-          <td colSpan={7} style={wide}>
-            {shipments ? (
-              'NO SHIPMENTS FOUND — CREATE YOUR FIRST SHIPPING REQUEST'
-            ) : (
-              <span role="alert">Something went wrong. Please try again.</span>
-            )}
-          </td>
-        </tr>
-      )}
-    </Table>
   )
 }
 

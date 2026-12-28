@@ -1,4 +1,4 @@
-// What a logistics service provider does: the ten categories of the owner (docs/adr/0054), shown as CODE-NAME like the modes of transport.
+// What a logistics service provider does: the ten categories of the owner (docs/adr/0056), shown as CODE-NAME like the modes of transport.
 // The same codes are the values of the database type lsp_role and the rows of the Master Data list md.pct with the type LSP.
 import type { Enums } from '@/infra/supabase/database.types'
 

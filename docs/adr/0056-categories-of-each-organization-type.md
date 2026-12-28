@@ -1,4 +1,4 @@
-# 0054. Each organization type has its categories
+# 0056. Each organization type has its categories
 
 - Status: Accepted
 - Date: 2026-12-28

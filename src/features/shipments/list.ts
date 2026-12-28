@@ -1,2 +1,4 @@
 // Shipments: public entry for the list of shipments (/shipments).
-export { ShipmentTable, SharedTable } from './components/list/ShipmentTables'
+export { ShipmentBoard } from './components/list/ShipmentBoard'
+export { SharedTable } from './components/list/ShipmentTables'
+export type { Board } from './lib/board'
