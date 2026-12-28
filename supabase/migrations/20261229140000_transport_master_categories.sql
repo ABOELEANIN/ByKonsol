@@ -58,7 +58,7 @@ select public.fn_ui_queue(array['MTC_CODE', 'MTC_NAME', 'TRANSPORT MASTER CATEGO
 do $do$
 declare v text := pg_get_viewdef('public.mdx_rows'::regclass); r record;
 begin
-  if exists (select 1 from public.mdx_tables where code = 'MOT') then return; end if;
+  if exists (select 1 from public.mdx_tables where code = 'MOT') or position('md.mot' in v) = 0 then return; end if;
   for r in select * from (values
     ('''MODE'', mot.mode', '''MTC_CODE'', mot.mtc_code, ''MODE'', mot.mode'),
     (E'           FROM md.mot\n', E'           FROM md.mot
