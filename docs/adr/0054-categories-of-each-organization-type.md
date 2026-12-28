@@ -16,7 +16,7 @@ shipping line in words of their own. The owner gave the categories of LSP, MFG, 
 - They are ticked in the window of the organization, part CATEGORIES, by the Logistics team and by people who may change external organizations. The list can be filtered by them.
 - When the type of an organization changes, the categories of the old type go.
 - The ten of LSP are also the database type `lsp_role` and the kind of party of a contract. A contract keeps CARRIER for airlines, railways and couriers, and INSURER, SUPPLIER and OTHER.
-- Old rows with a successor got the new code. CPX, SPR and EBB were deleted; the other kinds of vendors and customers are switched off.
+- Old rows with a successor got the new code. The ten kinds of vendors and customers without one (CPX, SPR, EBB, MFR, MLC, OSC, MOT, MRK, DOM, ERT) were deleted.
 
 ## Other ways looked at
 

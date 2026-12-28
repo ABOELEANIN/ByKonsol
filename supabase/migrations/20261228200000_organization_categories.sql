@@ -6,9 +6,8 @@ set local lock_timeout = '3s';
 alter table md.pct add column if not exists active boolean default true;
 update md.pct p set row_key = x.now, pct_code = x.now, updated_at = now() from (values ('FWD', 'FFWD'), ('VOC', 'VOCC'), ('BRK', 'BRKR'), ('TRK', 'TRKR'),
     ('BCN', 'CNTB'), ('BCM', 'COMB'), ('GMN', 'MNST'), ('GCU', 'CUST'), ('GPA', 'PRTA'), ('GFZ', 'ZONE'), ('GRG', 'INSP')) x (was, now) where p.row_key = x.was;
--- the kinds of vendors and customers are not in the new list: the three the owner named go, the others are switched off. Nothing refers to any of them.
-delete from md.pct where row_key in ('CPX', 'SPR', 'EBB');
-update md.pct set active = false, updated_at = now() where row_key in ('MFR', 'MLC', 'OSC', 'MOT', 'MRK', 'DOM', 'ERT');
+-- the kinds of vendors and customers are not in the new list: the owner had them deleted. Nothing refers to any of them.
+delete from md.pct where row_key in ('CPX', 'SPR', 'EBB', 'MFR', 'MLC', 'OSC', 'MOT', 'MRK', 'DOM', 'ERT');
 insert into md.pct as p (tenant_id, row_key, pct_code, prt_type, org_type, pct_name, description, flows, pct_name_ar, pct_name_tr, pct_name_fr, pct_name_es, pct_name_zh, pct_name_de, pct_name_hi, pct_name_pt, pct_name_ja, pct_name_ru, pct_name_ko)
 select o.organization_id, x.code, x.code, x.type, t.code, x.name, x.says, nullif(x.flows, ''), x.ar, x.tr, x.fr, x.es, x.zh, x.de, x.hi, x.pt, x.ja, x.ru, x.ko from (values
   ('FFWD', 'LSP', 'Freight Forwarder', 'Organizes the transport and books space with the carriers.', 'FIN, FOU', 'وكيل الشحن', 'Nakliye komisyoncusu', 'Transitaire', 'Transitario', '货运代理', 'Spediteur', 'फ्रेट फ़ॉरवर्डर', 'Agente de cargas', 'フォワーダー', 'Экспедитор', '포워더'),
