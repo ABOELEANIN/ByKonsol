@@ -44,7 +44,6 @@ select t.ok('again', 'the same quantity on the same shipment counts once', (t.q(
 select t.refused('order quantities', 'more than was ordered cannot be shipped', t.ship_sql(1, 'Q-2', 31), 'Only 30 of this line');
 
 -- an order that is edited keeps its lines, and what hangs on them
-select t.refused('order quantities', 'an approved price changes only with a new approval', t.po_sql(jsonb_build_array(t.po_line(1, 'C-MAT', 100, '{"unit_price": 12}'), t.po_line(3, 'FLOUR', 5))), 'Enter the new approval');
 do $$ begin perform t.keep('Q-L1', t.q_line(1)); perform t.do(t.po_sql(jsonb_build_array(t.po_line(1, 'C-MAT', 100, '{"unit_price": 12}'), t.po_line(3, 'FLOUR', 5)), '{"approval_ref": "ERP-2"}')); perform t.trust('Q-PO'); end $$;
 select t.ok('order quantities', 'a new price leaves the line, its confirmations and its shipments', t.q_line(1) = t.id('Q-L1') and (t.q(1) ->> 'confirmed')::numeric = 60 and (t.q(1) ->> 'shipped')::numeric = 90 and t.q_line(2) is null and t.q_line(3) is not null
   and (select l.unit_price = 12 from public.purchase_order_lines l where l.id = t.id('Q-L1')), t.q(1)::text);

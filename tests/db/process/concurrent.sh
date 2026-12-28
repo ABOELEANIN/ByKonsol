@@ -456,9 +456,7 @@ q "select t.as_person('manager'); select t.up_ship('UP-RACE', 'module')" >/dev/n
 twice manager approver "t.up_put('UP-RACE', '{UP-1}')"
 q "select t.ok('two at once', 'the orders of a shipment are chosen once', (select count(*) = 1 from ops.shipment_order where shipment_id = t.id('UP-RACE')) and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
 q "update ops.order_control set from_day = current_date - 30 where tenant_id = t.id('NILE')" >/dev/null
-# approved orders: the last goods of a line go once, an approval is checked once, a step is written down once, a message of the ERP counts once
-together approver "do \$\$ begin execute t.o_check('R-WAIT', true); end \$\$" approver "do \$\$ begin execute t.o_check('R-WAIT', true); end \$\$"
-q "select t.ok('two at once', 'an approval is checked once', (select count(*) = 1 from ops.order_check where revision_id = t.o_rev('R-WAIT')), '$(err)')" >/dev/null
+# approved orders: the last goods of a line go once, a step is written down once, a message of the ERP counts once
 for kind in PO SO; do
   tpl=$([ $kind = PO ] && echo template || echo t_out)
   twice manager approver "t.from_sql(jsonb_build_array(jsonb_build_object('line_id', t.ol('R-$kind'), 'qty', 6)), '$tpl')"

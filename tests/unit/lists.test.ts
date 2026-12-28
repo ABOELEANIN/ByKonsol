@@ -90,7 +90,7 @@ describe('goods and services', () => {
     return { rows: [{ id: `${p_tenant}/${p_q}`, tenant_id: 'org-2' }], total: '250' }
   }
   const meta = (c: Call) => ({ can_write: true, columns: [], of: (c.value as { p_tenant: string }).p_tenant })
-  const HOME = { 'rpc.fn_items_page': page, 'rpc.fn_item_meta': meta }
+  const HOME = { 'rpc.fn_items_page_by': page, 'rpc.fn_item_meta': meta }
   const items = (given = {}, admin = true) =>
     screen(() => useItemsList({ isPlatformAdmin: admin, flash }), { ...HOME, ...given })
   const ids = (m: ReturnType<typeof useItemsList>) => m.rows.map(r => (r as unknown as { id: string }).id)
@@ -108,7 +108,7 @@ describe('goods and services', () => {
     const { now, does, answers } = await items()
     await does(m => m.chooseCompany('org-1'))
     expect([ids(now.is), now.is.canAdd]).toEqual([['org-1/null'], true])
-    Object.assign(answers, { 'rpc.fn_items_page': NO, 'rpc.fn_item_meta': NO })
+    Object.assign(answers, { 'rpc.fn_items_page_by': NO, 'rpc.fn_item_meta': NO })
     await does(m => m.chooseCompany('org-9'))
     expect([now.is.why, ids(now.is), now.is.total, now.is.canAdd]).toEqual(['Not allowed', [], 0, false])
     await does(m => m.open(null))

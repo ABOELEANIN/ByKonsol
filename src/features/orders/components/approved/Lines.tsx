@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import {
@@ -15,7 +14,7 @@ import {
 } from '@/features/shipments/goods'
 import { Badge, Btn, C, Empty, Input, Td } from '@/shared/ui/kit'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
-import { Card, Hint, num, Table, Value, Word } from '@/shared/ui/register'
+import { Card, num, Table, Value, Word } from '@/shared/ui/register'
 import { Versions } from './Versions'
 
 const SHOWS: [Show, string][] = [
@@ -157,17 +156,6 @@ export function Lines({ kind }: { kind: OrderKind }) {
         </div>
       )}
       <NoAnswer why={why} again={() => void load()} />
-      {at.show === 'BLOCKED' && (
-        <div style={{ padding: '0 16px 10px' }}>
-          <Hint>
-            An approval that was entered here counts when another manager has compared it with the ERP, on the page
-            APPROVALS.
-          </Hint>
-          <Link href="/approvals" style={{ color: C.blue, fontSize: 12 }}>
-            OPEN APPROVALS
-          </Link>
-        </div>
-      )}
       {queue &&
         (queue.lines.length ? (
           <Table heads={HEADS}>

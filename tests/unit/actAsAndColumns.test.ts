@@ -874,7 +874,7 @@ describe('pages that the server draws', () => {
   })
 
   it('orders know who may change them; the organizations are for admins only', async () => {
-    const open = (kind: string) => OrdersPage({ params: Promise.resolve({ kind }) })
+    const open = (kind: string) => OrdersPage({ params: Promise.resolve({ kind }), searchParams: Promise.resolve({}) })
     const answers = {
       'rpc.fn_companies': [{ id: 'c1', name: 'North', tax_id: null }],
       'rpc.fn_mdx_lookup': [],

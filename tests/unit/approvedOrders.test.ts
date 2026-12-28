@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Release 36 as a person uses it: the lines of approved orders, differences, connected systems, and the goods of a shipment.
-import { act } from 'react'
+import { act, createElement } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fakeDb } from './support/fakeDb'
 import { partOf } from './support/part'
@@ -11,7 +11,7 @@ const { client, router } = vi.hoisted(() => ({
 }))
 vi.mock('@/infra/supabase/client', () => ({ createClient: () => client.db }))
 vi.mock('next/navigation', () => ({ useRouter: () => router, usePathname: () => `/x/${router.page}` }))
-import { ApprovedClient } from '@/features/orders/approved'
+import { useOrderTabs } from '@/features/orders/components/approved/OrderTabs'
 import { Connections } from '@/features/orders/components/approved/Connections'
 import { Differences } from '@/features/orders/components/approved/Differences'
 import { OrderQuantities } from '@/features/orders/components/OrderQuantities'
@@ -59,9 +59,31 @@ const LINE = {
 }
 const QUEUE = { kind: 'PO', manager: true, total: 250, counts: { READY: 250, BLOCKED: 2, DONE: 0 }, lines: [LINE] }
 
-describe('APPROVED ORDERS', () => {
+/** The tabs of an order page without its list of orders */
+const TabsOf = (p: { kind: 'PO' | 'SO'; isManager: boolean; wanted: string }) => {
+  const { row, body } = useOrderTabs({ ...p, flash: vi.fn() })
+  return createElement('div', null, row, body ?? 'the list of orders')
+}
+const PO = { kind: 'PO', isManager: true, wanted: 'lines' }
+
+describe('the lines of orders', () => {
+  it('stand in tabs of the order pages, and a link opens the tab it names', async () => {
+    await open(TabsOf, { ...PO, wanted: 'nothing' }, { 'rpc.fn_order_queue': QUEUE })
+    expect(page.text()).toContain('the list of orders')
+    await page.press('MATERIAL TO BRING IN')
+    await soon()
+    expect(page.text()).toContain('PO-1 / 1')
+    expect(window.location.search).toBe('?tab=lines')
+    await page.press('ORDERS')
+    expect(window.location.search).toBe('')
+    await page.leave()
+    await open(TabsOf, { ...PO, kind: 'SO' }, { 'rpc.fn_order_queue': QUEUE })
+    expect(sent('fn_order_queue')).toMatchObject({ kind: 'SO' })
+    expect(page.text()).toContain('CONNECTED SYSTEMS')
+    expect(page.text()).not.toContain('MACHINERY, TOOLS AND SAMPLES')
+  })
   it('shows what is free with its approval, and takes the ticked lines to a new shipment', async () => {
-    await open(ApprovedClient, { isManager: true }, { 'rpc.fn_order_queue': QUEUE })
+    await open(TabsOf, PO, { 'rpc.fn_order_queue': QUEUE })
     expect(page.text()).toContain('PO-1 / 1 · YARN · Cotton')
     expect(page.text()).toContain('Compared with the ERP by Omar · 2026-12-03')
     expect(page.text()).toContain('400 KG')
@@ -75,7 +97,7 @@ describe('APPROVED ORDERS', () => {
   })
   it('starts no shipment with the goods of two vendors', async () => {
     const lines = [LINE, { ...LINE, id: 'l2', order_no: 'PO-2', party: 'v2', party_name: 'Nile Dyes' }]
-    await open(ApprovedClient, { isManager: true }, { 'rpc.fn_order_queue': { ...QUEUE, total: 2, lines } })
+    await open(TabsOf, PO, { 'rpc.fn_order_queue': { ...QUEUE, total: 2, lines } })
     const ticks = [...(page.at as HTMLElement).querySelectorAll<HTMLInputElement>('td input[type=checkbox]')]
     for (const t of ticks) await act(async () => t.click())
     expect(page.button('START A SHIPMENT')?.disabled).toBe(true)
@@ -89,7 +111,7 @@ describe('APPROVED ORDERS', () => {
       { ...LINE, why: 'APPROVAL_REFUSED', approval: refused },
       { ...LINE, id: 'l2', why: 'APPROVAL_NONE', approval: null },
     ]
-    await open(ApprovedClient, { isManager: false }, { 'rpc.fn_order_queue': QUEUE })
+    await open(TabsOf, { ...PO, isManager: false }, { 'rpc.fn_order_queue': QUEUE })
     expect(page.text()).not.toContain('CONNECTED SYSTEMS')
     await page.press('NEXT')
     await soon()
@@ -109,8 +131,8 @@ describe('APPROVED ORDERS', () => {
     expect(sent('fn_order_queue')).toMatchObject({ search: 'silk', page: 1 })
     expect(page.text()).toContain('No lines here.')
     server.answers['rpc.fn_order_queue'] = NO
-    await page.press('FINISHED GOODS TO SEND')
-    await soon()
+    await page.type('wool', 'input[type=search]')
+    await act(async () => new Promise(done => setTimeout(done, 320)))
     expect(page.text()).toContain('Not allowed')
   })
   it('shows every version of an order with its terms', async () => {
@@ -120,7 +142,7 @@ describe('APPROVED ORDERS', () => {
       { ...v, terms },
       { ...v, id: 1, status: 'WITHDRAWN', checked: { ...approval.checked, result: 'REFUSED' }, terms: null },
     ]
-    await open(ApprovedClient, { isManager: true }, { 'rpc.fn_order_queue': QUEUE, 'rpc.fn_order_versions': versions })
+    await open(TabsOf, PO, { 'rpc.fn_order_queue': QUEUE, 'rpc.fn_order_versions': versions })
     await page.press('VERSIONS')
     await soon()
     expect(page.text()).toContain('2.5 USD')

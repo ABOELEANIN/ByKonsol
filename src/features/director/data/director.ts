@@ -52,8 +52,8 @@ export const directorSetCompanies = (db: Db, args: RpcArgs<'fn_director_set_comp
 /** public.fn_director_take_lm */
 export const directorTakeLm = (db: Db, args: RpcArgs<'fn_director_take_lm'>) => db.rpc('fn_director_take_lm', args)
 
-/** public.fn_items_page */
-export const itemsPage = (db: Db, args: RpcArgs<'fn_items_page'>) => db.rpc('fn_items_page', args)
+/** public.fn_items_page_by */
+export const itemsPage = (db: Db, args: RpcArgs<'fn_items_page_by'>) => db.rpc('fn_items_page_by', args)
 
 /** public.fn_lmld_overview */
 export const lmldOverview = (db: Db) => db.rpc('fn_lmld_overview')

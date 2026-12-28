@@ -22,6 +22,8 @@ const nextConfig = {
     { source: '/admin/items/:path*', destination: '/admin/goods&services/:path*', permanent: true },
     // Some programs write the & of a link as %26.
     { source: '/admin/goods%26services/:path*', destination: '/admin/goods&services/:path*', permanent: true },
+    // The page APPROVED ORDERS became tabs of the two order pages.
+    { source: '/orders/approved', destination: '/orders/purchase?tab=lines', permanent: true },
     { source: '/home', destination: '/inbox', permanent: false },
   ],
 }

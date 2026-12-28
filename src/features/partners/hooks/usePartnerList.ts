@@ -3,11 +3,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { companyMap } from '@/infra/session/companies'
 import { errMsg } from '@/shared/ui/kit'
+import type { Sort } from '@/shared/lib/listRows'
 import { recordOf, rowsOf, unread } from '@/shared/lib/answers'
 import { listRoleTypes, tenantIds } from '../data/reads'
 import { pv2Counts, pv2List } from '../data/partners'
 import { PAGE, type Counts, type ListRow, type RoleType } from '../components/partnersShared'
-import { BIG_PAGE, countryStillThere, listArgs, morePendingToFind, shownRows } from '../lib/partnerList'
+import { BIG_PAGE, countryStillThere, goesOn, listArgs, shownRows } from '../lib/partnerList'
 
 type Flash = (m: string, ok?: boolean) => void
 
@@ -87,6 +88,7 @@ export function usePartnerList({
   const { counts, loadCounts } = useCounts(filter.tenant, filter.role, filter.orgType, setCountry)
   const [rows, setRows] = useState<ListRow[]>([])
   const [next, setNext] = useState<string | null>(null)
+  const [sort, setSort] = useState<Sort | null>(null)
   const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState('')
   const round = useRef(0)
@@ -121,7 +123,7 @@ export function usePartnerList({
     load(null)
   }, [load])
 
-  const searching = pendingOnly && morePendingToFind(rows, next, counts?.pending || 0)
+  const searching = goesOn({ rows, next, pendingOnly, sorted: sort !== null }, counts?.pending)
   useEffect(() => {
     if (searching && !loading && !failed) load(next, BIG_PAGE)
   }, [searching, loading, failed, load, next])
@@ -136,6 +138,7 @@ export function usePartnerList({
     rows: shownRows(rows, pendingOnly),
     loading: loading || (searching && !failed),
     failed,
+    sorting: { sort, set: setSort },
     canLoadMore: next !== null && !pendingOnly,
     loadMore: () => load(next),
     retry: () => load(null),

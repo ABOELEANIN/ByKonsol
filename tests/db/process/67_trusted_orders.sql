@@ -7,7 +7,8 @@ create function t.o_sql(kind text, no text, lines jsonb, more jsonb default '{}'
 create function t.o_save(kind text, no text, lines jsonb, more jsonb default '{}') returns void language plpgsql as $$ begin perform t.keep(no, ((t.do(t.o_sql(kind, no, lines, more)))::jsonb #>> '{saved,0,id}')::uuid); end $$;
 create function t.o_trust(no text) returns text language sql security definer as $$ select ops.fn_order_trust(t.id(no)) $$;
 create function t.o_rev(no text) returns bigint language sql stable security definer as $$ select r.id from ops.fn_order_last(t.id(no)) r $$;
-create function t.o_check(no text, yes boolean, evidence text default 'Screen of the ERP, order and number compared') returns text language sql stable as $$ select format('select public.fn_order_check(%s, %L, %L)', t.o_rev(no), yes, evidence) $$;
+-- an approval that was withdrawn, as an ERP can do it
+create function t.o_withdraw(kind text, no text) returns void language sql security definer as $$ select ops.fn_order_revise(kind, t.id(no), 'RECORDED', 'WITHDRAWN') $$;
 create function t.ol(no text, line int default 1) returns uuid language sql stable security definer as $$ select coalesce((select id from public.purchase_order_lines where order_id = t.id(no) and line_no = line), (select id from public.sales_order_lines where order_id = t.id(no) and line_no = line)) $$;
 create function t.o_ship(no text, ship text, qty numeric, line int default 1) returns text language sql stable as $$ select format('select public.fn_order_ship(%L, %L, %L)', t.ol(no, line), t.id(ship), qty) $$;
 create function t.q_row(kind text, no text, line int default 1) returns jsonb language sql stable as $$ select l from jsonb_array_elements(public.fn_order_queue(jsonb_build_object('kind', kind, 'show', 'ALL', 'search', no)) -> 'lines') l where l ->> 'order_no' = no and (l ->> 'line_no')::int = line $$;
@@ -39,36 +40,27 @@ insert into public.templates (id, tenant_id, module_id, name) values (t.keep('t_
 insert into public.phases (id, template_id, tenant_id, name, position) values (t.keep('t_out_p', gen_random_uuid()), t.id('t_out'), t.id('NILE'), 'Export', 1);
 insert into public.steps (id, phase_id, tenant_id, name, position, sla_hours) select t.keep(k, gen_random_uuid()), t.id('t_out_p'), t.id('NILE'), k, p, 24 from (values ('t_book', 1), ('t_load', 2)) v (k, p);
 
--- ---------- a typed approval waits for another person ----------
+-- ---------- a typed order counts as approved at once (docs/adr/0055) ----------
 set role authenticated;
 select t.as_person('manager');
 do $$ begin perform t.o_save('PO', 'T-1', jsonb_build_array(t.o_line(1, 'T-RAW', 1000), t.o_line(2, 'T-TRADE', 10), t.o_line(3, 'T-NOBODY', 10), t.o_line(4, 'T-RAW2', 55))); end $$;
-select t.ok('trusted orders', 'a typed approval waits, and nothing of the order may go', t.o_trust('T-1') = 'WAITING' and t.q_row('PO', 'T-1') ->> 'why' = 'APPROVAL_WAITING' and (t.q_row('PO', 'T-1') ->> 'available')::numeric = 0, t.q_row('PO', 'T-1')::text);
-select t.refused('trusted orders', 'a shipment of it is refused', t.from_sql(jsonb_build_array(jsonb_build_object('line_id', t.ol('T-1'), 'qty', 5))), 'nobody has checked');
-select t.refused('trusted orders', 'who recorded the approval does not check it', t.o_check('T-1', true), 'Another person');
-select t.ok('trusted orders', 'it waits on the page APPROVALS', exists (select 1 from jsonb_array_elements(public.fn_approvals() -> 'waiting') w where w ->> 'kind' = 'ORDER' and w ->> 'label' like 'T-1 %' and w ->> 'why' = 'OWN'));
-select t.as_person('purchaser');
-select t.refused('no right', 'a purchaser checks an approval', t.o_check('T-1', true), 'Only a manager');
-select t.as_person('other_manager');
-select t.refused('trusted orders', 'another organization does not check it', t.o_check('T-1', true), 'Order not found');
-select t.as_person('approver');
-select t.refused('wrong input', 'a check that says nothing', t.o_check('T-1', true, ' '), 'what you compared');
-reset role;
-select t.breaks('check an approval', 'approver', t.o_check('T-1', true), 'ops.order_check', '{ops.order_check}');
-set role authenticated;
-select t.as_person('approver');
-select t.ok('trusted orders', 'after the check its material may go', t.o_trust('T-1') = 'TRUSTED' and t.q_row('PO', 'T-1') ->> 'why' is null and (t.q_row('PO', 'T-1') ->> 'available')::numeric = 1000);
-select t.ok('trusted orders', 'the queue tells who approved it, which version and who compared it', (t.q_row('PO', 'T-1') -> 'approval') @> '{"by": "Mona", "ref": "A-1", "version": 1, "origin": "RECORDED", "checked": {"result": "CONFIRMED"}}', (t.q_row('PO', 'T-1') -> 'approval')::text);
-select t.refused('again', 'an approval is checked twice', t.o_check('T-1', true), 'does not wait');
+select t.ok('trusted orders', 'a typed order counts at once, and its material may go', t.o_trust('T-1') = 'TRUSTED' and t.q_row('PO', 'T-1') ->> 'why' is null and (t.q_row('PO', 'T-1') ->> 'available')::numeric = 1000, t.q_row('PO', 'T-1')::text);
+select t.ok('trusted orders', 'nothing of it waits on the page APPROVALS', not exists (select 1 from jsonb_array_elements(public.fn_approvals() -> 'waiting') w where w ->> 'label' like 'T-1 %'));
+do $$ begin perform t.o_save('PO', 'T-0', jsonb_build_array(t.o_line(1, 'T-RAW', 5)), '{"approved_on": "", "approved_by": "", "approval_ref": ""}'); end $$;
+select t.ok('trusted orders', 'without a word about its approval it keeps who entered it, and today', t.o_trust('T-0') = 'TRUSTED' and t.q_row('PO', 'T-0') #>> '{approval,on}' = current_date::text and nullif(t.q_row('PO', 'T-0') #>> '{approval,by}', '') is not null, t.q_row('PO', 'T-0')::text);
+do $$ begin perform t.o_save('PO', 'T-0', jsonb_build_array(t.o_line(1, 'T-RAW', 5)), '{"approved_on": "", "approved_by": "Omar", "approval_ref": ""}'); end $$;
+select t.ok('trusted orders', 'a name alone is an approval of today', (t.q_row('PO', 'T-0') -> 'approval') @> jsonb_build_object('by', 'Omar', 'on', current_date, 'version', 2), t.q_row('PO', 'T-0')::text);
+do $$ begin perform public.fn_set_order_cancelled('PO', t.id('T-0'), true); end $$;
+select t.ok('trusted orders', 'cancelled, nothing of it may go', t.o_trust('T-0') = 'CANCELLED');
+do $$ begin perform public.fn_set_order_cancelled('PO', t.id('T-0'), false); end $$;
+select t.ok('trusted orders', 'opened again, it counts again', t.o_trust('T-0') = 'TRUSTED' and t.q_row('PO', 'T-0') ->> 'why' is null, t.q_row('PO', 'T-0')::text);
+do $$ begin perform public.fn_set_order_cancelled('PO', t.id('T-0'), true); end $$;
+select t.ok('trusted orders', 'the queue tells who approved it, and which version', (t.q_row('PO', 'T-1') -> 'approval') @> '{"by": "Mona", "ref": "A-1", "version": 1, "origin": "RECORDED"}', (t.q_row('PO', 'T-1') -> 'approval')::text);
 select t.ok('trusted orders', 'goods to sell and goods without a class stay out, line by line', t.q_row('PO', 'T-1', 2) ->> 'why' = 'NOT_MATERIAL' and t.q_row('PO', 'T-1', 3) ->> 'why' = 'NO_CLASS');
 reset role;
 select t.refused('trusted orders', 'a version is never changed', format('update ops.order_revision set approved_by = ''x'' where id = %s', t.o_rev('T-1')), 'append-only');
-select t.refused('trusted orders', 'nor a check', format('delete from ops.order_check where revision_id = %s', t.o_rev('T-1')), 'append-only');
 set role authenticated;
 select t.as_person('manager');
-select t.refused('trusted orders', 'the terms are fixed: another quantity', t.o_sql('PO', 'T-1', jsonb_build_array(t.o_line(1, 'T-RAW', 1200), t.o_line(2, 'T-TRADE', 10), t.o_line(3, 'T-NOBODY', 10), t.o_line(4, 'T-RAW2', 55))), 'Enter the new approval');
-select t.refused('trusted orders', 'another price', t.o_sql('PO', 'T-1', jsonb_build_array(t.o_line(1, 'T-RAW', 1000, '{"unit_price": 3}'), t.o_line(2, 'T-TRADE', 10), t.o_line(3, 'T-NOBODY', 10), t.o_line(4, 'T-RAW2', 55))), 'Enter the new approval');
-select t.refused('trusted orders', 'another currency', t.o_sql('PO', 'T-1', jsonb_build_array(t.o_line(1, 'T-RAW', 1000), t.o_line(2, 'T-TRADE', 10), t.o_line(3, 'T-NOBODY', 10), t.o_line(4, 'T-RAW2', 55)), '{"currency": "USD"}'), 'Enter the new approval');
 do $$ begin perform t.o_save('PO', 'T-1', jsonb_build_array(t.o_line(1, 'T-RAW', 1000), t.o_line(2, 'T-TRADE', 10), t.o_line(3, 'T-NOBODY', 10), t.o_line(4, 'T-RAW2', 55)), '{"notes": "Call before delivery"}'); end $$;
 select t.ok('trusted orders', 'a note is no term: the approval stays', t.o_trust('T-1') = 'TRUSTED' and jsonb_array_length(public.fn_order_versions(t.id('T-1'))) = 1);
 select t.as_person('other_manager');
@@ -102,10 +94,7 @@ select t.refused('no right', 'the warehouse changes no quantity of an order on a
 -- ---------- scenario 18: 1,000 on shipments, the approval is cut to 600 ----------
 select t.as_person('manager');
 do $$ begin perform t.o_save('PO', 'T-1', jsonb_build_array(t.o_line(1, 'T-RAW', 600), t.o_line(2, 'T-TRADE', 10), t.o_line(3, 'T-NOBODY', 10), t.o_line(4, 'T-RAW2', 55)), '{"approval_ref": "A-2"}'); end $$;
-select t.ok('trusted orders', 'scenario 18: the new version waits, and both shipments are held', t.o_trust('T-1') = 'WAITING' and t.holds('T-S1') like '%APPROVAL_WAITING:1%', t.holds('T-S1'));
-select t.as_person('approver');
-do $$ begin perform t.do(t.o_check('T-1', true)); end $$;
-select t.as_person('manager');
+select t.ok('trusted orders', 'scenario 18: the new version counts at once, and both shipments are held', t.o_trust('T-1') = 'TRUSTED' and t.holds('T-S1') like '%TOO_MUCH:1%', t.holds('T-S1'));
 select t.ok('trusted orders', 'scenario 18: 1,000 on shipments, 600 approved: 400 too much, shown on both', t.holds('T-S1') = 'TOO_MUCH:1:400' and t.holds('T-S2') = 'TOO_MUCH:1:400' and t.q_row('PO', 'T-1') ->> 'why' = 'TOO_MUCH', concat_ws(' / ', t.holds('T-S1'), t.holds('T-S2')));
 select t.refused('trusted orders', 'scenario 18: no step before departure is completed', format('select public.fn_set_my_step_status(%L, ''COMPLETED'')', t.ss('T-S2', 's_docs')), 'on hold: order T-1 line 1: 400 more than approved');
 select t.refused('trusted orders', 'scenario 18: the file does not close', t.file_sql('T-S2', true), 'ORDERS|Still open');
@@ -123,11 +112,11 @@ do $$ begin perform public.fn_set_my_step_status(t.ss('T-S1', 's_docs'), 'COMPLE
 select t.ok('trusted orders', 'scenario 18: then what left goes on being written down, and stays on the list', t.status('T-S1', 's_docs') = 'COMPLETED' and t.holds('T-S1') = 'TOO_MUCH:1:400');
 do $$ begin perform t.do(t.o_ship('T-1', 'T-S2', 0)); perform t.do(t.o_ship('T-1', 'T-S1', 600)); end $$;
 select t.ok('trusted orders', 'with the surplus taken off nothing is held any more', t.holds('T-S1') is null and t.holds('T-S2') = 'NO_GOODS', concat_ws(' / ', t.holds('T-S1'), t.holds('T-S2')));
-do $$ begin perform t.o_save('PO', 'T-1', jsonb_build_array(t.o_line(1, 'T-RAW', 600), t.o_line(2, 'T-TRADE', 10), t.o_line(3, 'T-NOBODY', 10), t.o_line(4, 'T-RAW2', 55)), '{"approved_on": "", "approved_by": "", "approval_ref": ""}'); end $$;
-select t.ok('trusted orders', 'an approval taken off counts as withdrawn at once', t.o_trust('T-1') = 'WITHDRAWN' and t.holds('T-S1') like 'APPROVAL_WITHDRAWN%', t.holds('T-S1'));
+do $$ begin perform t.o_withdraw('PO', 'T-1'); end $$;
+select t.ok('trusted orders', 'an approval that is withdrawn holds the shipment at once', t.o_trust('T-1') = 'WITHDRAWN' and t.holds('T-S1') like 'APPROVAL_WITHDRAWN%', t.holds('T-S1'));
 
 -- ---------- goods sold: the same limits, and each unit in one place ----------
-do $$ begin perform t.o_save('SO', 'T-SO', jsonb_build_array(t.o_line(1, 'T-FG', 100), t.o_line(2, 'T-RAW', 5))); perform t.as_person('approver'); perform t.do(t.o_check('T-SO', true)); perform t.as_person('manager');
+do $$ begin perform t.o_save('SO', 'T-SO', jsonb_build_array(t.o_line(1, 'T-FG', 100), t.o_line(2, 'T-RAW', 5)));
   perform t.keep('T-X1', t.go(t.from_sql(jsonb_build_array(jsonb_build_object('line_id', t.ol('T-SO'), 'qty', 60)), 't_out'))::uuid); end $$;
 select t.refused('trusted orders', 'scenario 17: material is not sold as finished goods', t.from_sql(jsonb_build_array(jsonb_build_object('line_id', t.ol('T-SO', 2), 'qty', 1)), 't_out'), 'not finished goods');
 select t.refused('trusted orders', 'scenario 17: more of a sales order line than was approved', t.from_sql(jsonb_build_array(jsonb_build_object('line_id', t.ol('T-SO'), 'qty', 41)), 't_out'), 'Only 40 of this line');
@@ -253,12 +242,10 @@ select t.ok('orders and customs', 'goods refused for good go back under their ca
 select t.refused('orders and customs', 'a refusal somewhere opens nothing for the same goods: the case has to be named', t.dec_out('TX-2', 'C-MAT'), 'under an approved order');
 reset role;
 update ops.order_control set from_day = current_date + 1 where tenant_id = t.id('NILE');
--- for the tests of two people at once: an order whose approval waits, and one with ten left
+-- for the tests of two people at once: orders with ten left
 set role authenticated;
 select t.as_person('manager');
-do $$ begin perform t.o_save('PO', 'R-WAIT', jsonb_build_array(t.o_line(1, 'T-RAW', 10))); perform t.o_save('SO', 'R-SO', jsonb_build_array(t.o_line(1, 'T-FG', 10))); perform t.o_save('PO', 'R-PO', jsonb_build_array(t.o_line(1, 'T-RAW', 10)));
+do $$ begin perform t.o_save('SO', 'R-SO', jsonb_build_array(t.o_line(1, 'T-FG', 10))); perform t.o_save('PO', 'R-PO', jsonb_build_array(t.o_line(1, 'T-RAW', 10)));
   delete from t.erp_key; end $$;
 insert into t.erp_key select (public.fn_order_source_save('{"name": "ERP of the race", "kinds": ["PO", "SO"]}')) ->> 'key';
-select t.as_person('approver');
-do $$ begin perform t.do(t.o_check('R-SO', true)); perform t.do(t.o_check('R-PO', true)); end $$;
 reset role;

@@ -5295,7 +5295,7 @@ export type Database = {
         }
         Returns: JsonResult
       }
-      fn_items_page: {
+      fn_items_page_by: {
         Args: {
           p_tenant?: string | null
           p_q?: string | null
@@ -5303,6 +5303,8 @@ export type Database = {
           p_status?: string | null
           p_offset?: number | null
           p_limit?: number | null
+          p_sort?: string | null
+          p_down?: boolean | null
         }
         Returns: JsonResult
       }
@@ -6128,14 +6130,6 @@ export type Database = {
           p: JsonInput | null
         }
         Returns: JsonResult
-      }
-      fn_order_check: {
-        Args: {
-          p_revision: number | null
-          p_ok: boolean | null
-          p_evidence: string | null
-        }
-        Returns: undefined
       }
       fn_order_class_save: {
         Args: {
@@ -8219,6 +8213,26 @@ export type Database = {
           p_q: string | null
           p_offset: number | null
           p_limit: number | null
+        }
+        Returns: {
+          tenant_id: string | null
+          row_key: string | null
+          data: Json | null
+          updated_at: string | null
+          assigned_tenants: string[] | null
+          assigned_departments: string[] | null
+          total: number | null
+        }[]
+      }
+      mdx_page_by: {
+        Args: {
+          p_table: string | null
+          p_q: string | null
+          p_offset: number | null
+          p_limit: number | null
+          p_tenant: string | null
+          p_sort: string | null
+          p_down: boolean | null
         }
         Returns: {
           tenant_id: string | null

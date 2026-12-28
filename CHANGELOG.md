@@ -7,6 +7,10 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- Every table of every page sorts on each of its columns: a click on the name of a column sorts up, a second one down, a third brings the order of the page back. The line between two column
+  names is dragged to make a column wider or narrower. COLUMNS above a table also sets the font size, and calls the column of buttons ACTIONS.
+- An uploaded or typed purchase or sales order counts at once, without a second person's check. The page APPROVED ORDERS is gone; its lines, differences, machinery and connected systems are tabs of
+  PURCHASE ORDERS and SALES ORDERS.
 - SHIPMENTS has a tab for each status: SHIPPING REQUESTS, ORDER, TRANSPORT, CUSTOMS, DELIVERY, ON HOLD, COMPLETED and CANCELLED, each with how many shipments it has and how many are late. A shipment
   opens under its line with the step that waits and its form, a shipping request with what it still needs. The list can be filtered by module and searched by reference, organization or order.
 - FCA is split in two everywhere: FCS (Free Carrier, shipper premises) and FCC (Free Carrier, carrier premises), 12 delivery terms instead of 11. Under FCS the buyer pays the

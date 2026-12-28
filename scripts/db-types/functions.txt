@@ -228,7 +228,7 @@ fn_item_type_remove(p_tenant uuid, p_code text)>void
 fn_item_type_save(p_tenant uuid, p_type jsonb, p_is_new boolean DEFAULT false)>jsonb
 fn_item_xref_set(p_link uuid, p_other_item text, p_my_item text)>void
 fn_items_import(p_tenant uuid, p_items jsonb)>jsonb
-fn_items_page(p_tenant uuid DEFAULT NULL::uuid, p_q text DEFAULT NULL::text, p_type text DEFAULT NULL::text, p_status text DEFAULT NULL::text, p_offset integer DEFAULT 0, p_limit integer DEFAULT 100)>jsonb
+fn_items_page_by(p_tenant uuid DEFAULT NULL::uuid, p_q text DEFAULT NULL::text, p_type text DEFAULT NULL::text, p_status text DEFAULT NULL::text, p_offset integer DEFAULT 0, p_limit integer DEFAULT 100, p_sort text DEFAULT NULL::text, p_down boolean DEFAULT false)>jsonb
 fn_itemx_axes_save(p_tenant uuid, p_item text, p_axes jsonb)>jsonb
 fn_itemx_category_remove(p_tenant uuid, p_code text)>jsonb
 fn_itemx_category_save(p_tenant uuid, p_cat jsonb, p_is_new boolean DEFAULT false)>jsonb
@@ -480,6 +480,7 @@ mdx_import(p_def jsonb, p_rows jsonb, p_tenant uuid DEFAULT NULL::uuid)>integer
 mdx_lookup(p_code text, p_q text DEFAULT NULL::text, p_filter_col text DEFAULT NULL::text, p_filter_val text DEFAULT NULL::text, p_key text DEFAULT NULL::text, p_limit integer DEFAULT 30, p_once text DEFAULT NULL::text)>TABLE(row_key text, data jsonb)
 mdx_my_levels()>TABLE(table_id uuid, lvl text)
 mdx_page(p_table uuid, p_q text, p_offset integer, p_limit integer)>TABLE(tenant_id uuid, row_key text, data jsonb, updated_at timestamp with time zone, assigned_tenants uuid[], assigned_departments uuid[], total bigint)
+mdx_page_by(p_table uuid, p_q text, p_offset integer, p_limit integer, p_tenant uuid, p_sort text, p_down boolean)>TABLE(tenant_id uuid, row_key text, data jsonb, updated_at timestamp with time zone, assigned_tenants uuid[], assigned_departments uuid[], total bigint)
 mdx_upsert_row(p_row jsonb)>void
 me_role()>portal_role
 fn_auth_rate_ok(p_key text, p_max integer, p_minutes integer)>boolean
@@ -660,7 +661,6 @@ fn_approval_handover_save(p jsonb)>uuid
 fn_approval_setting_save(p_remind integer, p_late integer)>void
 fn_approvals()>jsonb
 fn_contract_levels_save(p_contract uuid, p_levels jsonb)>void
-fn_order_check(p_revision bigint, p_ok boolean, p_evidence text)>void
 fn_order_source_save(p jsonb)>jsonb
 fn_order_sources()>jsonb
 fn_orders_receive(p_key text, p jsonb)>jsonb

@@ -80,11 +80,6 @@ select seed.as_person('seller');
 select jsonb_array_length(public.fn_save_orders('SO', jsonb_agg(jsonb_build_object('order_no', 'SO-' || lpad(g::text, 4, '0'), 'order_date', current_date - g, 'approved_on', current_date - g, 'approved_by', 'Head of sales', 'approval_ref', 'ERP-S' || g, 'incoterm', 'DAP',
   'currency', 'EGP', 'stakeholder_id', seed.id('C' || (1 + g % 40)), 'lines', (select jsonb_agg(jsonb_build_object('line_no', l, 'item_code', 'FIN-' || lpad((3 * ((g + l) % 99) + 1)::text, 4, '0'),
     'description_en', 'Biscuit ' || 3 * ((g + l) % 99) + 1, 'uom', 'KGM', 'qty', 50 * l, 'unit_price', 2 * l)) from generate_series(1, 2) l))))->'saved') from generate_series(1, 120) g;
--- the manager has compared 100 orders of each kind with the ERP; the others wait on /approvals
-select seed.as_person('manager');
-select public.fn_order_check((v ->> 'id')::bigint, true, 'Order, day and number of the approval seen in the ERP') from (
-  select id from public.purchase_orders where order_no <= 'PO-0100' union all select id from public.sales_orders where order_no <= 'SO-0100') o,
-  jsonb_array_elements(public.fn_order_versions(o.id)) v;
 select seed.as_person(null);
 
 -- A published process: check the documents, approve, unload; a refusal ends it

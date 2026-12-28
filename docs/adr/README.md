@@ -60,5 +60,7 @@ supersedes it.
 | [0052](0052-foreign-or-local.md)                                     | A vendor or customer is either foreign (FIN, FOU) or local (LIN, LOU)                    | Accepted |
 | [0053](0053-an-upgrade-in-four-steps.md)                             | An external organization becomes a Portal Customer in four steps                         | Accepted |
 | [0054](0054-shipments-by-status.md)                                  | The page SHIPMENTS shows one status at a time                                            | Accepted |
+| [0055](0055-uploaded-orders-are-approved.md)                         | An uploaded or typed order is an approved order                                          | Accepted |
+| [0056](0056-every-table-sorts.md)                                    | Every table sorts, and its columns are dragged to their width                            | Accepted |
 
 Template: copy [`template.md`](template.md).

@@ -65,12 +65,9 @@ create function qa.line(p_no integer, p_code text, p_qty numeric, p_more jsonb d
 create function qa.order_sql(p_kind text, p_no text, p_lines jsonb, p_more jsonb default '{}') returns text language sql stable as $$
   select qa.rpc('fn_save_orders', p_kind, jsonb_build_array(jsonb_build_object('id', qa.id(p_no), 'order_no', p_no, 'order_date', current_date - 30, 'currency', 'USD', 'stakeholder_id', qa.id(case p_kind when 'PO' then 'SUPPLIER' else 'CUSTOMER' end),
     'approved_on', current_date - 25, 'approved_by', 'Board', 'approval_ref', 'ERP-' || p_no, 'lines', p_lines) || p_more)::text) $$;
-create function qa.checked(p_no text) returns void language plpgsql as $$ begin
-  perform qa.do('manager', format('select public.fn_order_check(%s, true, %L)', (select r.id from ops.fn_order_last(qa.id(p_no)) r), 'Order and quantities compared with the ERP')); end $$;
-/** An order that one person records and another one checks against the system it was approved in */
+/** An order that is recorded here was approved in the system it comes from */
 create function qa.order(p_kind text, p_no text, p_lines jsonb, p_more jsonb default '{}') returns void language plpgsql as $$ begin
-  perform qa.keep(p_no, (qa.do(case p_kind when 'PO' then 'buyer' else 'seller' end, qa.order_sql(p_kind, p_no, p_lines, p_more))::jsonb #>> '{saved,0,id}')::uuid);
-  perform qa.checked(p_no); end $$;
+  perform qa.keep(p_no, (qa.do(case p_kind when 'PO' then 'buyer' else 'seller' end, qa.order_sql(p_kind, p_no, p_lines, p_more))::jsonb #>> '{saved,0,id}')::uuid); end $$;
 create function qa.ol(p_no text, p_line integer default 1) returns uuid language sql stable security definer as $$
   select coalesce((select id from public.purchase_order_lines where order_id = qa.id(p_no) and line_no = p_line), (select id from public.sales_order_lines where order_id = qa.id(p_no) and line_no = p_line)) $$;
 create function qa.ship_sql(p_module text, p_lines jsonb) returns text language sql stable as $$ select qa.rpc('fn_shipment_from_orders', jsonb_build_object('template_id', qa.id('tpl_A_' || p_module), 'lines', p_lines)::text) $$;

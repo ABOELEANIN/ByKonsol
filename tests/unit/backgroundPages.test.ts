@@ -103,7 +103,7 @@ describe('background work', () => {
     for (const said of ['ST-1', 'No weight', 'more than a day', 'SAP · X9', 'older revision'])
       expect(p.text()).toContain(said)
     expect([...p.at.querySelectorAll('td a')].map(a => a.getAttribute('href'))).toEqual([
-      ...['/customs/cost-adjustments', '/customs/cost-adjustments', '/orders/approved'],
+      ...['/customs/cost-adjustments', '/customs/cost-adjustments', '/orders/purchase?tab=connections'],
     ])
   })
 

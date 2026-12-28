@@ -26,6 +26,13 @@ export const shownRows = (rows: ListRow[], pendingOnly: boolean): ListRow[] =>
 export const morePendingToFind = (rows: ListRow[], next: string | null, waiting: number): boolean =>
   next !== null && shownRows(rows, true).length < waiting
 
+/** Whether the next rows are asked for without a press: a sorted list is sorted as a whole */
+export const goesOn = (
+  list: { rows: ListRow[]; next: string | null; pendingOnly: boolean; sorted: boolean },
+  waiting = 0,
+): boolean =>
+  list.next !== null && (list.sorted || (list.pendingOnly && morePendingToFind(list.rows, list.next, waiting)))
+
 /** The chosen country stays chosen as long as the new numbers still hold it. */
 export const countryStillThere = (country: string, counts: Counts): string =>
   country && !(counts.countries || []).some(c => c.code === country) ? '' : country

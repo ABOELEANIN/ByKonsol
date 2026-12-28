@@ -32,7 +32,6 @@ do $$ begin
   perform t.o_save('PO', 'L-2', jsonb_build_array(t.o_line(1, 'T-RAW', 1000)), jsonb_build_object('stakeholder_id', t.id('vendor_m')));
 end $$;
 select t.as_person('approver');
-do $$ begin perform t.do(t.o_check(no, true)) from unnest(array['L-1', 'L-2']) no; end $$;
 select t.as_person('manager');
 do $$ begin perform t.request('L-A', 'L-1', 10), t.request('L-B', 'L-2', 20), t.request('L-C', 'L-1', 30), t.request('L-D', 'L-1', 40), t.request('L-E', 'L-1', 50), t.request('L-F', 'L-2', 60); end $$;
 

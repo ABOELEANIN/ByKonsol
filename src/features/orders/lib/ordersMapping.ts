@@ -45,7 +45,7 @@ export const FIELDS: { key: FieldKey; label: string; required?: boolean; hint?: 
   { key: 'incoterm', label: 'Incoterm' },
   { key: 'currency', label: 'Currency' },
   { key: 'approved_on', label: 'Approved on', hint: 'The day of the approval in your ERP' },
-  { key: 'approved_by', label: 'Approved by', hint: 'This or the approval number' },
+  { key: 'approved_by', label: 'Approved by' },
   { key: 'approval_ref', label: 'Approval number' },
   { key: 'line_no', label: 'Line number', hint: 'Empty numbers the lines 1, 2, 3 within each order' },
   { key: 'item_code', label: 'Internal goods/service code', required: true },
