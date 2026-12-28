@@ -12237,5 +12237,11 @@
   "Smaller letters": "छोटे अक्षर",
   "Larger letters": "बड़े अक्षर",
   "ACTIONS": "कार्रवाइयाँ",
-  "SELECTION": "चयन"
+  "SELECTION": "चयन",
+  "THE JOURNEY": "यात्रा",
+  "THE SHIPMENT": "शिपमेंट",
+  "The shipment has its number": "शिपमेंट को उसका नंबर मिल गया है",
+  "Waits for the service provider": "सेवा प्रदाता की प्रतीक्षा है",
+  "The goods left": "माल रवाना हो गया",
+  "The goods arrived": "माल पहुँच गया"
 }

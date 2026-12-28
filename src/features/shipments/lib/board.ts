@@ -23,6 +23,8 @@ export type BoardRow = {
   closed: string | null
   due: string | null
   late: boolean
+  /** How far the booking of a shipment is; empty for a request and for one that is finished */
+  booking: 'NONE' | 'ASKED' | 'ANSWERED' | null
   pol: string | null
   pod: string | null
   /** What a shipping request still needs; empty: it can be loaded */
@@ -45,10 +47,9 @@ export type Board = { tab: string; size: number; tabs: Count[]; rows: BoardRow[]
 export const SHARED = 'SHARED'
 const FIRST: [string, string][] = [
   ['REQUEST', 'SHIPPING REQUESTS'],
-  ['ORDER', 'ORDER'],
-  ['TRANSPORT', 'TRANSPORT'],
-  ['CUSTOMS', 'CUSTOMS'],
-  ['DELIVERY', 'DELIVERY'],
+  ['JOURNEY', 'THE JOURNEY'],
+  ['ON_THE_WAY', 'ON THE WAY'],
+  ['ARRIVED', 'Arrived'],
 ]
 const LAST: [string, string][] = [
   ['ON_HOLD', 'ON HOLD'],
@@ -57,7 +58,7 @@ const LAST: [string, string][] = [
 ]
 const KNOWN = new Set([...FIRST, ...LAST].map(([key]) => key))
 
-/** The tabs in their order. A phase that an organization named itself stands behind those of the standard processes. */
+/** The tabs in their order: the steps of every process, then the phases of a process that an organization built itself. */
 export function tabsOf(counts: Count[], shared: number): (Count & { label: string })[] {
   const own = counts.filter(c => !KNOWN.has(c.key)).map((c): [string, string] => [c.key, c.key])
   const tabs = [...FIRST, ...own, ...LAST].map(([key, label]) => ({
@@ -73,6 +74,16 @@ export const pagesOf = (board: Board) =>
 
 /** A shipment in a tab of work: neither a request nor finished nor on hold */
 export const isMoving = (tab: string) => tab !== 'REQUEST' && !LAST.some(([key]) => key === tab)
+
+const BOOKED = {
+  NONE: 'No booking is requested yet.',
+  ASKED: 'Waits for the service provider',
+  ANSWERED: 'The booking is confirmed',
+}
+/** What a shipment waits for: its step, or where its journey stands */
+export const waitsFor = (r: BoardRow) =>
+  r.steps[0]?.name ??
+  (r.ata ? 'The goods arrived' : r.atd ? 'The goods left' : r.booking && !r.all ? BOOKED[r.booking] : '—')
 
 const day = (at: string) => new Date(at).toLocaleDateString()
 /** The dates of the way: the real one, else the planned one */

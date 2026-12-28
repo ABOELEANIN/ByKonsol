@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { CollapseCard } from '@/shared/ui/Collapse'
 import { toolHref, type SystemTool } from '@/lib/tools'
 import type { shipmentSteps } from '../../data/pages'
+import { standOf, type Journey } from '../../lib/journey'
 import { stepsByPhase, toolOfStep } from '../../lib/phases'
 import StepActions from '../StepActions'
 import { font } from './look'
@@ -18,6 +19,8 @@ type Ship = {
   /** Purchasing or Sales asked for it; Logistics makes the shipment later */
   request?: boolean
   plan?: { planned_at: string | null } | null
+  /** Nothing for a shipping request */
+  journey?: Pick<Journey, 'now' | 'booking'> | null
 }
 
 const stepStatusColor: Record<string, string> = {
@@ -159,6 +162,7 @@ function StepLine({ ss, last, m }: { ss: Phase['steps'][number]; last: boolean; 
   )
 }
 
+const WAITS = 'Waits for the Logistics team'
 const day = (at: string) =>
   new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
@@ -184,50 +188,29 @@ function First({ name, said, at }: { name: string; said: string; at: string | nu
   )
 }
 
-/** Steps 1 and 2 of every process: a team created the shipping request, and Logistics plans its route */
-function Begin({ created, request, plan }: Pick<Ship, 'created' | 'request' | 'plan'>) {
+/** The four steps of every process: a team asked for the shipment, Logistics planned the route, gave it a number and books its journey */
+function Steps({ m }: { m: Ship }) {
+  if (!m.created) return null
+  const { created, request, plan, journey } = m
   return (
     <>
-      {created && (
-        <First name="THE TRIGGER" said={request ? 'Shipping request created' : 'Shipment created'} at={created} />
-      )}
+      <First name="THE TRIGGER" said={request ? 'Shipping request created' : 'Shipment created'} at={created} />
       {plan && (
         <First
           name="THE PLAN"
-          said={plan.planned_at ? 'Route planned by the Logistics team' : 'Waits for the Logistics team'}
+          said={plan.planned_at ? 'Route planned by the Logistics team' : WAITS}
           at={plan.planned_at}
         />
       )}
+      <First name="THE SHIPMENT" said={request ? WAITS : 'The shipment has its number'} at={request ? null : created} />
+      {journey && <First name="THE JOURNEY" {...standOf(journey)} />}
     </>
   )
 }
 
-function NoSteps({ failed }: { failed: boolean }) {
-  return (
-    <div
-      style={{
-        background: 'var(--byk-surface)',
-        border: '1px solid var(--byk-border)',
-        borderRadius: 10,
-        padding: '32px',
-        textAlign: 'center',
-      }}
-    >
-      <div style={{ fontFamily: font, fontSize: 13, color: 'var(--byk-dim)' }}>
-        {failed ? (
-          <span role="alert">Something went wrong. Please try again.</span>
-        ) : (
-          'NO WORKFLOW STEPS — TEMPLATE MAY NOT BE ASSIGNED'
-        )}
-      </div>
-    </div>
-  )
-}
-
-/** The steps of a shipment under their phases. `steps` is null when there was no answer. */
+/** The steps of a shipment, and under them the phases of a process that the organization built itself. `steps` is null when
+ *  there was no answer. */
 export function PhaseList({ steps, m }: { steps: Step[] | null; m: Ship }) {
-  const phases = stepsByPhase(steps ?? [])
-  if (!phases.length) return <NoSteps failed={!steps} />
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div
@@ -240,10 +223,15 @@ export function PhaseList({ steps, m }: { steps: Step[] | null; m: Ship }) {
           marginBottom: 4,
         }}
       >
-        WORKFLOW PHASES
+        STEPS
       </div>
-      <Begin created={m.created} request={m.request} plan={m.plan} />
-      {phases.map(p => (
+      <Steps m={m} />
+      {!steps && (
+        <p role="alert" style={{ fontFamily: font, fontSize: 13, color: 'var(--byk-dim)', margin: 0 }}>
+          Something went wrong. Please try again.
+        </p>
+      )}
+      {stepsByPhase(steps ?? []).map(p => (
         <CollapseCard
           key={p.phase.id}
           id={'phase-' + p.phase.id}

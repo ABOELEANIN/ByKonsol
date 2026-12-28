@@ -780,7 +780,7 @@ describe('the steps of a shipment', () => {
     expect(p.at.querySelector('a[target=_blank]')).toBeTruthy()
     expect(p.text()).not.toContain('Step d')
     await p.show({ steps: [], m })
-    expect(p.text()).toContain('NO WORKFLOW STEPS')
+    expect(p.text()).toBe('STEPS')
     await p.show({ steps: null, m })
     expect(p.at.querySelector('[role=alert]')).not.toBeNull()
   })

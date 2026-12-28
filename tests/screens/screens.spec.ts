@@ -5600,7 +5600,7 @@ test('the page of a shipment: its head, its facts and its steps in order', async
   await opened('SHIPMENT DETAILS', main.getByText('INCOTERM', { exact: true }))
   await expect(main.getByText('FOB', { exact: true }).first()).toBeVisible()
   await expect(main.getByText('PORT OF LOADING', { exact: true })).toHaveCount(0) // it has none
-  await expect(main.getByText('WORKFLOW PHASES')).toBeVisible()
+  await expect(main.getByText('STEPS', { exact: true })).toBeVisible()
   await expect(main.getByText('3/3', { exact: true })).toBeVisible()
   const steps = ['Check the documents', 'Approve the release', 'Unload the container']
   await opened('Arrival', main.getByText(steps[0], { exact: true }).last())
@@ -9513,6 +9513,14 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   await signIn(page, 'manager')
   await page.goto('/shipments/new')
   const main = page.getByRole('main')
+  // the card is as wide as the page, the customer and the Incoterm beside each other, and no badges of modules above it
+  const boxOf = async (label: string) => (await main.getByLabel(label).boundingBox())!
+  const [customer, incoterm] = [await boxOf('CUSTOMER *'), await boxOf('INCOTERM')]
+  expect(Math.abs(customer.y - incoterm.y)).toBeLessThan(3)
+  expect(incoterm.x).toBeGreaterThan(customer.x + customer.width)
+  const whole = (await main.boundingBox())!
+  expect(whole.x + whole.width - incoterm.x - incoterm.width).toBeLessThan(90)
+  await expect(main.getByText('COMPLIANCE MODULES')).toHaveCount(0)
 
   // it starts from the goods of an approved order: without them nothing is created (docs/adr/0019 and 0020)
   const create = main.locator('button[type="submit"]')
@@ -9711,7 +9719,7 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   await expect(main.getByText(/this shipment is ready for STEP 3/)).toBeVisible()
 
   // STEP 3 (docs/adr/0051): the request is loaded on a shipment with its equipment, and the number is given
-  await main.getByText('THE SHIPMENT', { exact: true }).click()
+  await main.getByText('THE SHIPMENT', { exact: true }).first().click()
   await main.getByRole('link', { name: 'LOAD ON A SHIPMENT' }).click()
   await page.waitForURL(/shipments\/load\?request=/)
   await expect(main.getByRole('checkbox', { name: /-SRQ-\d{4}$/ }).and(main.locator(':checked'))).toHaveCount(1)

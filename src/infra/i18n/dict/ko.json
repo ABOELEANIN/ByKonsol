@@ -12237,5 +12237,11 @@
   "Smaller letters": "글자 작게",
   "Larger letters": "글자 크게",
   "ACTIONS": "작업",
-  "SELECTION": "선택"
+  "SELECTION": "선택",
+  "THE JOURNEY": "여정",
+  "THE SHIPMENT": "배송",
+  "The shipment has its number": "배송 번호가 부여되었습니다",
+  "Waits for the service provider": "서비스 업체를 기다리는 중",
+  "The goods left": "화물이 출발했습니다",
+  "The goods arrived": "화물이 도착했습니다"
 }

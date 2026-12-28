@@ -24,6 +24,36 @@ select t.ok('shipments by status', 'found by the number of its order', exists (s
 select t.ok('shipments by status', 'a sign of a search pattern is only a sign', t.tab('REQUEST', '', '%') -> 'rows' = '[]');
 select t.ok('shipments by status', 'the module filters the numbers of the tabs too', (select coalesce(sum((x ->> 'n')::int), 0) from jsonb_array_elements(t.tab('', 'LOU') -> 'tabs') x) = (select count(*) from public.v_shipments where tenant_id = t.id('NILE') and loaded_on is null and module_code = 'LOU'));
 select t.ok('shipments by status', 'a page has 25 at most, and the next page goes on', (select jsonb_array_length(a -> 'rows') <= 25 and not exists (select 1 from jsonb_array_elements(a -> 'rows') x join jsonb_array_elements(b -> 'rows') y on x ->> 'id' = y ->> 'id') from t.tab('REQUEST') a, t.tab('REQUEST', '', '', 2) b));
+-- a shipment without steps, as in the four flows of the app: its journey says where it stands
+reset role;
+create function t.no_steps(ship text) returns void language plpgsql security definer as $$ begin
+  perform set_config('session_replication_role', 'replica', true);
+  delete from public.shipment_steps where shipment_id = t.id(ship);
+  perform set_config('session_replication_role', 'origin', true); end $$;
+create function t.moment(ship text, event text, planned timestamptz, actual timestamptz) returns void language plpgsql security definer as $$ begin
+  delete from ops.milestone where shipment_id = t.id(ship) and event_code = event;
+  insert into ops.milestone (shipment_id, tenant_id, event_code, planned_at, actual_at) select id, tenant_id, event, planned, actual from public.shipments where id = t.id(ship); end $$;
+create function t.asked_and_answered(ship text, answered timestamptz) returns void language plpgsql security definer as $$ begin
+  delete from ops.booking where shipment_id = t.id(ship);
+  insert into ops.booking (shipment_id, tenant_id, provider_name, answered_at) select id, tenant_id, 'North Lines', answered from public.shipments where id = t.id(ship); end $$;
+create function t.line(ship text) returns text language sql stable as $$ select concat_ws(' ', x ->> 'key', r ->> 'booking', r ->> 'late') from jsonb_array_elements(t.tab('', '', (select reference from public.shipments where id = t.id(ship))) -> 'tabs') x join lateral t.in_tab(ship, x ->> 'key') r on r is not null $$;
+grant execute on all functions in schema t to public;
+set role authenticated;
+select t.as_person('manager');
+select t.lship('BOARD-2');
+select t.no_steps('BOARD-2');
+select t.ok('shipments by status', 'without steps it stands at THE JOURNEY', t.line('BOARD-2') = 'JOURNEY NONE false', t.line('BOARD-2'));
+select t.asked_and_answered('BOARD-2', null);
+select t.moment('BOARD-2', 'DEPARTURE', date_trunc('day', now()), null);
+select t.ok('shipments by status', 'a day is not late before it is over', t.line('BOARD-2') = 'JOURNEY ASKED false', t.line('BOARD-2'));
+select t.asked_and_answered('BOARD-2', now());
+select t.moment('BOARD-2', 'DEPARTURE', now() - interval '3 days', null);
+select t.ok('shipments by status', 'and late when it is over and the goods are still here', t.line('BOARD-2') = 'JOURNEY ANSWERED true', t.line('BOARD-2'));
+select t.moment('BOARD-2', 'DEPARTURE', now() - interval '3 days', now() - interval '2 days');
+select t.moment('BOARD-2', 'ARRIVAL', now() + interval '3 days', null);
+select t.ok('shipments by status', 'gone, it is on the way', t.line('BOARD-2') = 'ON_THE_WAY ANSWERED false', t.line('BOARD-2'));
+select t.moment('BOARD-2', 'ARRIVAL', now() - interval '3 days', now() - interval '1 day');
+select t.ok('shipments by status', 'and then it has arrived', t.line('BOARD-2') = 'ARRIVED ANSWERED false', t.line('BOARD-2'));
 select t.put('BOARD-1', 'flow_status', 'PAUSED');
 select t.ok('shipments by status', 'a paused one is on hold', t.in_tab('BOARD-1', 'ON_HOLD') is not null and t.in_tab('BOARD-1', t.phase_of('BOARD-1')) is null);
 select t.put('BOARD-1', 'status', 'CANCELLED');

@@ -9,7 +9,7 @@ import { Sign } from '@/shared/ui/Sign'
 export default async function NewPortalRequestPage() {
   const choices = recordOf<StartChoices>(needed(await issuedChoices(await createClient())))
   return (
-    <div style={{ padding: '24px 32px', maxWidth: 900 }}>
+    <div style={{ padding: '24px 32px' }}>
       <Crumbs above={[['/portal', 'MY PORTAL']]} here="NEW SHIPPING REQUEST" color="#129AF1" />
       <PageName icon={<Sign name="shipping-request" size={30} />} sub="THE TRIGGER · STEP 1">
         NEW SHIPPING REQUEST

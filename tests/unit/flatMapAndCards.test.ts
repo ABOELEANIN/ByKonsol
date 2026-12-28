@@ -262,6 +262,8 @@ it('module badges: the compliance modules that are on stand under the four logis
   const quiet = vi.spyOn(console, 'log').mockImplementation(() => {})
   const badges = document.body.appendChild(document.createElement('div'))
   badges.innerHTML = '<div><b>FOU</b><b>FIN</b><b>LOU</b><b>LIN</b></div>'
+  const choice = badges.appendChild(document.createElement('div')) // THE TRIGGER: four buttons to choose from
+  choice.innerHTML = ['FOU', 'FIN', 'LOU', 'LIN'].map(m => `<button>${m}</button>`).join('')
   const modules = (...on: string[]) => ({
     modules: ['LCM', 'CST', 'QIZ'].map(code => ({ code, name: `About ${code}`, enabled: on.includes(code) })),
   })
@@ -273,6 +275,7 @@ it('module badges: the compliance modules that are on stand under the four logis
   const words = () => [...badges.firstElementChild!.children].map(x => x.textContent)
   const four = ['LOGISTICS MODULES', 'FOU', 'FIN', 'LOU', 'LIN', 'COMPLIANCE MODULES']
   expect(words()).toEqual([...four, 'CST', 'QIZ'])
+  expect(choice.textContent).toBe('FOUFINLOULIN')
   server.answers['rpc.fn_modules_get'] = modules('QIZ') // nothing counts while Customs is off
   await act(async () => window.dispatchEvent(new Event('byk-modules-changed')))
   expect(words()).toEqual([...four, '—'])

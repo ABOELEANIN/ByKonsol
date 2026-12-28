@@ -283,7 +283,13 @@ const isBadgeRow = (el: Element) => {
   const kids = Array.from(el.children).filter(c => !(c as HTMLElement).dataset.bykMb)
   return (
     kids.length === 4 &&
-    kids.every((c, i) => !c.querySelector(':scope > :not(.byk-icon)') && (c.textContent || '').trim() === LOGI[i])
+    // four buttons are a choice (THE TRIGGER), not badges
+    kids.every(
+      (c, i) =>
+        c.tagName !== 'BUTTON' &&
+        !c.querySelector(':scope > :not(.byk-icon)') &&
+        (c.textContent || '').trim() === LOGI[i],
+    )
   )
 }
 const badgeTitle = (text: string) => {
