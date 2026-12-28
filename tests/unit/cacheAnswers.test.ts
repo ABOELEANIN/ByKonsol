@@ -243,10 +243,10 @@ describe('answers that belong to a person', () => {
     down = false
     expect(await ask('fn_my_profile')).toBe('from the database')
   })
-  it('a page that is signed out does not keep a session alive', async () => {
+  it('a page that is signed out does not keep a session alive, and is told to leave', async () => {
     const { ask } = await open()
     uid = null
-    expect(await ask('fn_session_touch')).toEqual({ ok: true, tracked: false })
+    expect(await ask('fn_session_touch')).toEqual({ ok: false, reason: 'signed_out' })
     expect(asked).toEqual([])
     uid = 'u'
     await ask('fn_session_touch')

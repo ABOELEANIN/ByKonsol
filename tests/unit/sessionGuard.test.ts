@@ -53,6 +53,17 @@ it('registers the device every minute under one id, and signs out once with the 
   expect(note.mock.calls).toEqual([['Your session ended after a period of no activity. Sign in again.']])
 })
 
+it('leaves again when BACK shows the old page after the session ended', async () => {
+  const { does } = await guarded({ 'rpc.fn_session_touch': { ok: false, reason: 'limit' } })
+  expect(signOut).toHaveBeenCalledTimes(1)
+  const shown = (persisted: boolean) =>
+    does(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted })))
+  await shown(false)
+  expect(signOut).toHaveBeenCalledTimes(1)
+  await shown(true)
+  expect(signOut).toHaveBeenCalledTimes(2)
+})
+
 it('knows a phone by its name', async () => {
   vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)' })
   const { asked } = await guarded({})

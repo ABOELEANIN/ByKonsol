@@ -8551,6 +8551,15 @@ test('a session that was ended elsewhere says why on the sign-in page, and a scr
   await expect(page.getByText('An administrator signed you out of all sessions. Sign in again.')).toBeVisible()
   await page.unroute('**/rpc/fn_session_touch')
 
+  // the sign-in is gone while a page is open (ended in another tab): the page does not stay there without its data
+  await signIn(page, 'ended_one')
+  await page.goto('/profile')
+  await expect(page.getByRole('main').getByLabel('FULL NAME')).toHaveValue('ended_one')
+  await page.context().clearCookies()
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await page.waitForURL('**/login**')
+  await expect(page.getByText('Your session has ended. Sign in again.')).toBeVisible()
+
   // a browser that says it is driven by a program
   await page.context().clearCookies()
   await signIn(page, 'ended_one')

@@ -18,10 +18,24 @@ describe('the wanted page', () => {
   })
   it.each([
     ...['//evil.example', '/\\evil.example', 'https://evil.example', '/x\nSet-Cookie: a', '/a\\b', ''],
-    ...['/', '/login', '/login?x=1', '/start', '/mfa', '/onboarding', '/account/password', `/${'a'.repeat(600)}`],
+    ...[
+      '/',
+      '/login',
+      '/login?x=1',
+      '/start',
+      '/mfa',
+      '/onboarding',
+      '/account/password',
+      '/map-sw.js',
+      '/map/a.json?v=2',
+      `/${'a'.repeat(600)}`,
+    ],
   ])('never opens %j', page => {
     expect(wantedCookie(page, true)).toBeNull()
     expect(wantedPage(page)).toBe('')
+  })
+  it('keeps a page with a dot in its number', () => {
+    expect(wantedPage('/orders/PO-1.25?file=a.json')).toBe('/orders/PO-1.25?file=a.json')
   })
   it('keeps a page whose name only begins like a step of the sign-in', () => {
     expect(wantedPage('/started/7')).toBe('/started/7')
@@ -46,7 +60,14 @@ describe('the way to the sign-in and back', () => {
   })
   it('what the app fetches by itself does not count, nor a step of the sign-in', async () => {
     expect((await visit('/orders/PO', { rsc: '1' })).cookies.get(WANTED)).toBeUndefined()
+    expect((await visit('/map-sw.js')).cookies.get(WANTED)).toBeUndefined()
+    expect((await visit('/orders/PO', { 'sec-fetch-dest': 'serviceworker' })).cookies.get(WANTED)).toBeUndefined()
+    expect((await visit('/orders/PO', { 'sec-fetch-dest': 'document' })).cookies.get(WANTED)?.value).toBe('/orders/PO')
     expect((await visit('/start')).cookies.get(WANTED)).toBeUndefined()
+  })
+  it('a script that an earlier visit left waiting is not opened after the sign-in', () => {
+    keep('/map-sw.js')
+    expect(takeWantedPage()).toBe('')
   })
   it('after the password the page opens instead of the start page', async () => {
     const { db } = fakeDb({ 'rpc.fn_nav_start_page': '/admin' })
