@@ -46,7 +46,7 @@ describe('Master Data', () => {
   const rows = [{ tenant_id: 'o', row_key: 'RED', data: { CODE: 'RED' }, updated_at: '2026-12-24', total: 1 }]
   const me = { tenant_id: 'o', organization_name: 'Delta', isPlatformAdmin: false }
   const open = async (answers: object, who: object = {}) => {
-    now.db = fakeDb({ mdx_tables: [list({})], 'rpc.mdx_page': rows, ...answers }).db
+    now.db = fakeDb({ mdx_tables: [list({})], 'rpc.mdx_page_by': rows, ...answers }).db
     const p = await draw(MasterTables, { me: { ...me, ...who } })
     await wait(300)
     return p
@@ -64,8 +64,8 @@ describe('Master Data', () => {
     expect(p.at.querySelectorAll('tbody tr')).toHaveLength(1)
   })
   it('an empty list, and one that cannot be read, are told apart', async () => {
-    expect((await open({ 'rpc.mdx_page': [] })).text()).toContain('NO ROWS YET')
-    const p = await open({ 'rpc.mdx_page': NO })
+    expect((await open({ 'rpc.mdx_page_by': [] })).text()).toContain('NO ROWS YET')
+    const p = await open({ 'rpc.mdx_page_by': NO })
     expect(p.text()).toContain('Not allowed')
     expect(p.text()).not.toContain('NO ROWS YET')
   })

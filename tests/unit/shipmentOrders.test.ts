@@ -51,6 +51,9 @@ it('is not there for a shipment without a kind of order', async () => {
 it('changes the orders; a refusal is told and leaves the list open', async () => {
   const page = await card({ kind: 'PO', orders: [order()] })
   await page.press('CHANGE ORDERS')
+  // the list to choose from is loaded now
+  for (let i = 0; i < 100 && !page.at.querySelector('select'); i++)
+    await act(async () => new Promise(done => setTimeout(done, 50)))
   expect(page.text()).toContain('PO-1')
   await page.type('o2', 'select')
   server.answers['rpc.fn_shipment_orders_save'] = { error: { message: 'This shipment is cancelled' } }

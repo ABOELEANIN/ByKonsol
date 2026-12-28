@@ -7,6 +7,10 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- Every table of every page sorts on each of its columns: a click on the name of a column sorts up, a second one down, a third brings the order of the page back. The line between two column
+  names is dragged to make a column wider or narrower. COLUMNS above a table also sets the font size, and calls the column of buttons ACTIONS.
+- An uploaded or typed purchase or sales order counts at once, without a second person's check. The page APPROVED ORDERS is gone; its lines, differences, machinery and connected systems are tabs of
+  PURCHASE ORDERS and SALES ORDERS.
 - Each organization type has its categories (LSP ten, MFG, BNK, TRD, SVC, GOV, NGO, NPO, IGO, FGE), in 12 languages. They are ticked in the window of an external organization, one or
   more, and the list can be filtered by them. The steps of a process, the quotations and the contracts use the ten of LSP.
 - SHIPMENTS has a tab for each status: SHIPPING REQUESTS, ORDER, TRANSPORT, CUSTOMS, DELIVERY, ON HOLD, COMPLETED and CANCELLED, each with how many shipments it has and how many are late. A shipment

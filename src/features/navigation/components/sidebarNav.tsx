@@ -51,7 +51,6 @@ export const navItems: NavItem[] = [
   // Purchasing and Sales create the shipments (owner, 27 Dec 2026); the database decides who sees which
   { href: '/shipments', label: 'SHIPMENTS', icon: '◧', roles: ALL },
   { href: '/approvals', label: 'APPROVALS', icon: '✓', roles: ALL },
-  { href: '/orders/approved', label: 'APPROVED ORDERS', icon: '✓', roles: ALL },
   { href: '/orders/purchase', label: 'PURCHASE ORDERS', icon: '⇲', roles: ALL },
   { href: '/orders/sales', label: 'SALES ORDERS', icon: '⇱', roles: ALL },
   { href: '/portal', label: 'MY PORTAL', icon: '◉', roles: ALL },
@@ -245,15 +244,7 @@ export const GROUPS: Group[] = [
     key: 'operations',
     label: 'OPERATIONS',
     color: '#129AF1',
-    items: byHref(
-      navItems,
-      '/shipments',
-      '/orders/approved',
-      '/orders/purchase',
-      '/orders/sales',
-      '/truck-route',
-      '/container-tracking',
-    ),
+    items: byHref(navItems, '/shipments', '/orders/purchase', '/orders/sales', '/truck-route', '/container-tracking'),
   },
   {
     key: 'control',

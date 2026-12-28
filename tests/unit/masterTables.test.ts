@@ -34,7 +34,7 @@ const HOME = {
   mdx_tables: [list('t1', 'AAA'), list('t2', 'BBB'), list('t3', 'CCC', 'portal')],
   'rpc.mdx_my_levels': [{ table_id: 't1', lvl: 'O' }],
   'rpc.mdx_counts': [{ table_id: 't1', n: '7' }],
-  'rpc.mdx_page': [row('ONE')],
+  'rpc.mdx_page_by': [row('ONE')],
 }
 const confirmed = vi.fn(() => true)
 beforeEach(() => {

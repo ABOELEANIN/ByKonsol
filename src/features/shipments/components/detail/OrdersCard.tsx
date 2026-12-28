@@ -1,4 +1,5 @@
 'use client'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
@@ -9,8 +10,10 @@ import { Badge, Btn, C } from '@/shared/ui/kit'
 import { Hint, Value, Word } from '@/shared/ui/register'
 import { saveShipmentOrders } from '../../data/shipmentOrders'
 import { approvalLine, KIND_PAGE, type ShipmentOrder, type ShipmentOrders } from '../../lib/shipmentOrders'
-import OrderPicker from '../OrderPicker'
 import { font } from './look'
+
+// loaded when somebody changes the orders
+const OrderPicker = dynamic(() => import('../OrderPicker'), { ssr: false })
 
 function OneOrder({ o, page }: { o: ShipmentOrder; page: string }) {
   return (

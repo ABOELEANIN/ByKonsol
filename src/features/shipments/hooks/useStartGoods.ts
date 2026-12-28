@@ -6,7 +6,7 @@ import { orderQueue } from '../data/goods'
 import type { Picked, Queue, QueueLine } from '../lib/goods'
 import type { OrderKind } from '../lib/shipmentOrders'
 
-/** Lines that were ticked on APPROVED ORDERS */
+/** Lines that were ticked on PURCHASE ORDERS or SALES ORDERS */
 export type Start = { kind: OrderKind; lines: string[] }
 
 /** The ticked lines, with what is still free of each */
@@ -15,7 +15,7 @@ async function takenAlong(start: Start): Promise<Picked[]> {
   return (recordOf<Queue>(needed(answer))?.lines ?? []).map(line => ({ line, qty: String(line.available) }))
 }
 
-/** Said when goods of several vendors or customers were ticked on APPROVED ORDERS */
+/** Said when goods of several vendors or customers were ticked on PURCHASE ORDERS or SALES ORDERS */
 const onlyOne = (kind: OrderKind, name: string | null) =>
   kind === 'PO'
     ? `A shipping request has one vendor only: the goods of ${name || '—'} were taken along.`

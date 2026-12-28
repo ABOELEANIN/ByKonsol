@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Db } from '@/infra/supabase/types'
+import { sortArgs, type Sort } from '@/shared/lib/listRows'
 import { errMsg } from '@/shared/ui/kit'
 import { PAGE, type Row } from '../components/masterTablesShared'
-import { mdxPage } from '../data/masterData'
+import { mdxPageBy } from '../data/masterData'
 
 type Page = { of: string | null; rows: Row[]; total: number }
 
@@ -10,6 +11,7 @@ type Page = { of: string | null; rows: Row[]; total: number }
 export function useMasterRows(supabase: Db, table: string | null) {
   const [q, setQ] = useState('')
   const [offset, setOffset] = useState(0)
+  const [sort, setSort] = useState<Sort | null>(null)
   const [loading, setLoading] = useState(false)
   const [failed, setFailed] = useState('')
   const [page, setPage] = useState<Page>({ of: null, rows: [], total: 0 })
@@ -20,11 +22,13 @@ export function useMasterRows(supabase: Db, table: string | null) {
     if (!table) return
     setLoading(true)
     setFailed('')
-    const { data, error } = await mdxPage(supabase, {
+    const { data, error } = await mdxPageBy(supabase, {
       p_table: table,
       p_q: q.trim(),
       p_offset: offset,
       p_limit: PAGE,
+      p_tenant: null,
+      ...sortArgs(sort),
     })
     if (mine !== asked.current) return
     setLoading(false)
@@ -46,7 +50,7 @@ export function useMasterRows(supabase: Db, table: string | null) {
       assigned_departments: x.assigned_departments || [],
     }))
     setPage({ of: table, rows, total: got.length ? Number(got[0].total) : 0 })
-  }, [supabase, table, q, offset])
+  }, [supabase, table, q, offset, sort])
 
   useEffect(() => {
     const h = setTimeout(loadRows, q ? 300 : 0)
@@ -54,7 +58,10 @@ export function useMasterRows(supabase: Db, table: string | null) {
   }, [loadRows, q])
   useEffect(() => {
     setOffset(0)
-  }, [table, q])
+  }, [table, q, sort])
+  useEffect(() => {
+    setSort(null)
+  }, [table])
 
   const mine = page.of === table
   return {
@@ -62,6 +69,7 @@ export function useMasterRows(supabase: Db, table: string | null) {
     setQ,
     offset,
     setOffset,
+    sorting: { sort, set: setSort },
     loading: loading || !mine,
     rowsFailed: failed,
     rows: mine ? page.rows : [],

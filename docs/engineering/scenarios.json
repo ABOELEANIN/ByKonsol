@@ -1363,7 +1363,7 @@
           "proof": [
             {
               "file": "tests/db/process/67_trusted_orders.sql",
-              "check": "the queue tells who approved it, which version and who compared it"
+              "check": "the queue tells who approved it, and which version"
             },
             {
               "file": "tests/db/process/67_trusted_orders.sql",
@@ -1462,7 +1462,7 @@
           "proof": [
             {
               "file": "tests/db/process/67_trusted_orders.sql",
-              "check": "an approval taken off counts as withdrawn at once"
+              "check": "an approval that is withdrawn holds the shipment at once"
             },
             {
               "file": "tests/db/process/67_trusted_orders.sql",
@@ -1494,23 +1494,23 @@
       "name": "An approval that can be trusted, and an order that changes meanwhile",
       "steps": [
         {
-          "step": "A typed day and name do not count until a second person compared them with the ERP",
+          "step": "A typed or uploaded order counts at once, with who entered it and when",
           "proof": [
             {
               "file": "tests/db/process/67_trusted_orders.sql",
-              "check": "a typed approval waits, and nothing of the order may go"
+              "check": "a typed order counts at once, and its material may go"
             },
             {
               "file": "tests/db/process/67_trusted_orders.sql",
-              "check": "who recorded the approval does not check it"
+              "check": "without a word about its approval it keeps who entered it, and today"
             },
             {
               "file": "tests/db/process/67_trusted_orders.sql",
-              "check": "after the check its material may go"
+              "check": "nothing of it waits on the page APPROVALS"
             },
             {
               "file": "tests/screens/screens.spec.ts",
-              "check": "approved orders: a line that waits says so, a second person compares it with the ERP, then it may go"
+              "check": "uploaded orders: a purchase order counts as approved at once, and its line starts a shipment"
             }
           ]
         },

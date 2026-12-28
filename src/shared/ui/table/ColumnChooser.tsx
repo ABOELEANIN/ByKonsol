@@ -1,8 +1,62 @@
-import { effectiveOrder, stepped, toggled, type Meta } from '@/shared/lib/tableLayout'
+import { SIZES, effectiveOrder, stepped, toggled, type Meta } from '@/shared/lib/tableLayout'
 import { ForEveryone } from './ForEveryone'
 import { snapshot } from './headerEvents'
 import { btn } from './look'
 import type { Layouts } from './useLayouts'
+
+const tableOf = (h: string) => document.querySelector<HTMLTableElement>(`table[data-tk="${h}"]`)
+
+const headAndRow = (h: string) => {
+  const t = tableOf(h)
+  const heads = Array.from(t?.tHead?.rows[0]?.cells ?? [])
+  return { heads, cells: Array.from(t?.tBodies[0]?.rows ?? []).find(r => r.cells.length === heads.length)?.cells }
+}
+
+/** A column without a name is called after what stands in it. */
+function shownNames({ h, labels }: Meta): Record<string, string> {
+  const { heads, cells } = headAndRow(h)
+  const nameOf = (l: string, i: number) => {
+    if (!heads[i] || heads[i].textContent?.trim()) return l
+    const cell = cells?.[i]
+    if (cell?.querySelector('input[type="checkbox"], input[type="radio"]')) return 'SELECTION'
+    return cell?.querySelector('button, a') || i === labels.length - 1 ? 'ACTIONS' : l
+  }
+  return Object.fromEntries(labels.map((l, i) => [l, nameOf(l, i)]))
+}
+
+function sizeNow(h: string) {
+  const cell = tableOf(h)?.tBodies[0]?.rows[0]?.cells[0]
+  return Math.round(parseFloat(cell ? getComputedStyle(cell).fontSize : '')) || SIZES.plain
+}
+
+function FontSize({ size, set }: { size: number; set: (px: number) => void }) {
+  return (
+    <div role="group" aria-label="FONT SIZE" style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+      <span style={{ flex: 1, fontSize: 13, color: 'var(--byk-text)' }}>FONT SIZE</span>
+      <button
+        type="button"
+        style={{ ...btn, padding: '1px 9px' }}
+        disabled={size <= SIZES.min}
+        onClick={() => set(size - 1)}
+        aria-label="Smaller letters"
+      >
+        −
+      </button>
+      <span translate="no" style={{ minWidth: 22, textAlign: 'center', fontSize: 13 }}>
+        {size}
+      </span>
+      <button
+        type="button"
+        style={{ ...btn, padding: '1px 9px' }}
+        disabled={size >= SIZES.max}
+        onClick={() => set(size + 1)}
+        aria-label="Larger letters"
+      >
+        +
+      </button>
+    </div>
+  )
+}
 
 type LineProps = {
   l: string
@@ -76,9 +130,10 @@ export function ColumnChooser({
   const pref = prefs[meta.h]
   const order = effectiveOrder(meta.labels, pref)
   const hidden = new Set(pref?.hidden || [])
+  const names = shownNames(meta)
 
   const move = (label: string, dir: -1 | 1) => {
-    const table = document.querySelector<HTMLTableElement>(`table[data-tk="${meta.h}"]`)
+    const table = tableOf(meta.h)
     const widths = table ? snapshot(table, meta.labels, pref) : {}
     update(meta.h, p => {
       const next = stepped(meta.labels, p, label, dir)
@@ -113,12 +168,14 @@ export function ColumnChooser({
           lineHeight: 1.5,
         }}
       >
-        TICK TO SHOW. ↑ ↓ OR DRAG A HEADER TO MOVE. DRAG A HEADER&apos;S RIGHT EDGE TO RESIZE.
+        TICK TO SHOW. ↑ ↓ OR DRAG A HEADER TO MOVE. CLICK A HEADER TO SORT. DRAG THE LINE BETWEEN TWO HEADERS TO CHANGE
+        THE WIDTH.
       </div>
+      <FontSize size={pref?.size ?? sizeNow(meta.h)} set={size => update(meta.h, p => ({ ...p, size }))} />
       {order.map((l, i) => (
         <ColumnLine
           key={l}
-          l={l}
+          l={names[l]}
           on={!hidden.has(l)}
           last={!hidden.has(l) && meta.labels.length - hidden.size <= 1}
           canMove={dir => (dir < 0 ? i > 0 : i < order.length - 1)}

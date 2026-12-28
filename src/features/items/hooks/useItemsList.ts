@@ -1,6 +1,8 @@
 'use client'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { sortArgs, type Sort } from '@/shared/lib/listRows'
+import { recordOf, rowsOf } from '@/shared/lib/answers'
 import { errMsg } from '@/shared/ui/kit'
 import { itemMeta, itemsPage } from '../data/items'
 import { entryOf, type ItemRow, type Meta } from '../lib/itemForm'
@@ -27,6 +29,7 @@ export function useItemsList({
   const [type, setType] = useState('')
   const [status, setStatus] = useState('')
   const [offset, setOffset] = useState(0)
+  const [sort, setSort] = useState<Sort | null>(null)
   const [rows, setRows] = useState<ItemRow[]>([])
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
@@ -80,14 +83,15 @@ export function useItemsList({
       p_status: status || null,
       p_offset: offset,
       p_limit: PAGE,
+      ...sortArgs(sort),
     })
     if (mine !== round.list) return
     setLoading(false)
     setWhy(error ? errMsg(error) : '') // the rows of the choice before do not stay under this one
-    const page = data as { rows?: ItemRow[]; total?: number | string } | null
-    setRows(page?.rows || [])
+    const page = recordOf<{ rows?: ItemRow[]; total?: number | string }>(data)
+    setRows(rowsOf<ItemRow>(page?.rows))
     setTotal(Number(page?.total || 0))
-  }, [supabase, tenant, qx, type, status, offset, round])
+  }, [supabase, tenant, qx, type, status, offset, sort, round])
   useEffect(() => {
     load()
   }, [load])
@@ -102,6 +106,13 @@ export function useItemsList({
     ...entryOf(meta, allView),
     uploading,
     setUploading,
+    sorting: {
+      sort,
+      set: (s: Sort | null) => {
+        setSort(s)
+        setOffset(0)
+      },
+    },
     chooseCompany: (v: string) => {
       setCompany(v)
       setOffset(0)

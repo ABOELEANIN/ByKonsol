@@ -91,6 +91,32 @@ update public.cache_versions set changed_at = now() - interval '2 minutes' where
 select t.ok('fast lists', 'then it makes the new copy', public.fn_cache_prewarm() = 2 and public.fn_cache_prewarm() = 0);
 select t.ok('fast lists', 'and that copy has the change', (select b.body = public.fn_cache_items('en') and b.body::text like '%Changed for the fast list%'
   from public.cache_goods_services_blob b where b.organization = goods_services.screen_company(null) and b.lang = 'en'));
+-- a click on the name of a column sorts the whole list, not the page that is shown
+set session_replication_role = replica; -- GRADE is no column that this organization has
+update goods_services.goods_services set net_weight_kg = case item_code when 'FAST-1' then 10 when 'FAST-2' then 9.5 end, attrs = jsonb_build_object('GRADE', case item_code when 'FAST-1' then 'b' when 'FAST-2' then 'C' else 'a' end)
+ where item_code like 'FAST-%' and organization_uid = goods_services.screen_company(null);
+set session_replication_role = origin;
+create function t.goods_by(p_sort text, p_down boolean, p_from int default 0, p_most int default 100) returns text language sql as $$
+  select string_agg(right(r ->> 'item_code', 1), '' order by n) from jsonb_array_elements(public.fn_items_page_by(null, 'FAST-', null, null, p_from, p_most, p_sort, p_down) -> 'rows') with ordinality x(r, n) $$;
+select t.ok('fast lists', 'goods by weight: as numbers, without a weight last, in both directions', t.goods_by('NET KG', false) = '213' and t.goods_by('NET KG', true) = '123', t.goods_by('NET KG', false) || ' ' || t.goods_by('NET KG', true));
+select t.ok('fast lists', 'goods by code, down, one page after the other', t.goods_by('CODE', true, 0, 2) = '32' and t.goods_by('CODE', true, 2, 2) = '1');
+select t.ok('fast lists', 'goods by a column of the organization, capitals do not count', t.goods_by('GRADE', false) = '312' and t.goods_by('GRADE', true) = '213');
+select t.ok('fast lists', 'goods by a column that is not there: as without a sort', t.goods_by('x'' or true --', false) = t.goods_by(null, false)
+  and public.fn_items_page(null, 'FAST-') = public.fn_items_page_by(null, 'FAST-'));
+set session_replication_role = replica; -- the rates only, without the rules of a daily rate
+update public.mdx_tables set cols = '[{"n": "CUR_CODE"}, {"n": "RATE_TO_EGP"}]' where code = 'CUR';
+update md.cur set rate_to_egp = case cur_code when 'T1' then 100 when 'T2' then 9.5 end where cur_code in ('T1', 'T2', 'T3');
+set session_replication_role = origin;
+create function t.currencies_by(p_sort text, p_down boolean) returns text language sql as $$
+  select string_agg(right(p.row_key, 1), '' order by n) from public.mdx_page_by((select id from public.mdx_tables where code = 'CUR'), null, 0, 500, null, p_sort, p_down)
+    with ordinality p(tenant_id, row_key, data, updated_at, assigned_tenants, assigned_departments, total, n) where p.row_key in ('T1', 'T2', 'T3') $$;
+select t.ok('fast lists', 'Master Data by code, up and down', t.currencies_by('CUR_CODE', false) = '123' and t.currencies_by('CUR_CODE', true) = '321', concat(t.currencies_by('CUR_CODE', false), ' ', t.currencies_by('CUR_CODE', true)));
+select t.ok('fast lists', 'Master Data by rate: as numbers, without a rate last, in both directions', t.currencies_by('RATE_TO_EGP', false) = '213' and t.currencies_by('RATE_TO_EGP', true) = '123', concat(t.currencies_by('RATE_TO_EGP', false), ' ', t.currencies_by('RATE_TO_EGP', true)));
+select t.ok('fast lists', 'Master Data by a column that is not there: as without a sort', t.currencies_by('x''; select 1 --', true) = t.currencies_by(null, false));
+select t.ok('fast lists', 'a sorted page starts where the page before it ends', (select array_agg(row_key) from public.mdx_page_by((select id from public.mdx_tables where code = 'CUR'), null, 1, 2, null, 'CUR_CODE', true))
+  = (select (array_agg(row_key))[2:3] from public.mdx_page_by((select id from public.mdx_tables where code = 'CUR'), null, 0, 3, null, 'CUR_CODE', true)));
+select t.ok('fast lists', 'words, long codes and nothing are no numbers', public.fn_number_in('-12.50') = -12.5 and coalesce(public.fn_number_in('1e5'), public.fn_number_in('12345678901234567890'), public.fn_number_in('')) is null);
+
 set role authenticated;
 select t.refused('fast lists', 'nobody builds another organization''s items', 'select public.fn_cache_items_build(''EGX00000001'', ''en'')', 'permission denied');
 select t.refused('fast lists', 'nobody starts the job', 'select public.fn_cache_prewarm()', 'permission denied');

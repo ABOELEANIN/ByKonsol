@@ -82,7 +82,10 @@ select t.ok('demo', 'the other one goes on', (public.fn_act_as_current() ->> 'as
 select t.ok('demo', 'until they stop too', not (public.fn_act_as_stop() ->> 'active')::boolean);
 reset role;
 update public.purchase_orders set notes = 'changed by a visitor' where id = t.id('po');
+-- an order with its versions is gone, as nobody could do it in the app
+alter table ops.order_revision disable trigger trg_10_append_only;
 delete from public.purchase_orders where id = (select id from public.purchase_orders where order_no = 'PO-2');
+alter table ops.order_revision enable trigger trg_10_append_only;
 update public.purchase_orders set notes = 'changed again' where id = t.id('po');
 delete from public.shipments where id = t.id('SHIP-1');
 delete from public.step_assignments where step_id = t.id('s_docs');
@@ -108,6 +111,7 @@ select t.ok('demo', 'the triggers work again', current_setting('session_replicat
 select t.ok('demo', 'work of others on a changed order stays, the change of the visitor goes', (select order_date = '2026-12-09' and notes is distinct from 'changed again' from public.purchase_orders where id = t.id('po')));
 set session_replication_role = replica;
 update public.purchase_orders o set order_date = w.order_date, updated_at = w.updated_at from po_was w where o.id = t.id('po');
+delete from ops.order_revision where po_id = t.id('po') and created_by is null; -- the versions of the other person's work
 set session_replication_role = origin;
 select t.demo_look('after');
 select t.ok('demo', 'after the reset every table is as before: ' || b.tbl, false, 'differs')

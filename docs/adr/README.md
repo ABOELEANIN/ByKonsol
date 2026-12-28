@@ -62,6 +62,8 @@ supersedes it.
 | [0054](0054-shipments-by-status.md)                                  | The page SHIPMENTS shows one status at a time                                               | Accepted |
 | [0055](0055-the-journey-is-the-booking.md)                           | The journey of a shipment is the booking with its service provider                          | Accepted |
 | [0056](0056-categories-of-each-organization-type.md)                 | Each organization type has its categories, and an external organization one or more of them | Accepted |
-| [0057](0057-the-old-processes-are-deleted.md)                        | The four processes of before are deleted                                                    | Accepted |
+| [0057](0057-uploaded-orders-are-approved.md)                         | An uploaded or typed order is an approved order                                             | Accepted |
+| [0058](0058-every-table-sorts.md)                                    | Every table sorts, and its columns are dragged to their width                               | Accepted |
+| [0059](0059-the-old-processes-are-deleted.md)                        | The four processes of before are deleted                                                    | Accepted |
 
 Template: copy [`template.md`](template.md).

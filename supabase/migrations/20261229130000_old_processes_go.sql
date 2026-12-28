@@ -1,5 +1,5 @@
 -- The four processes of before (Import, Export, Local purchase, Local sale) go, with their steps, forms, drawings and runs:
--- FIN, FOU, LIN and LOU are the steps of the owner now, THE TRIGGER, THE PLAN, THE SHIPMENT and THE JOURNEY (docs/adr/0057).
+-- FIN, FOU, LIN and LOU are the steps of the owner now, THE TRIGGER, THE PLAN, THE SHIPMENT and THE JOURNEY (docs/adr/0059).
 -- A process that an organization built itself stays as it is. The shipments stay, with everything that is not a step.
 set local lock_timeout = '5s';
 

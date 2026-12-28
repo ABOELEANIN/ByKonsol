@@ -11,7 +11,6 @@ set role authenticated;
 select t.as_person('purchaser');
 do $$ begin perform t.o_save('PO', 'FL-' || k, jsonb_build_array(t.o_line(1, 'T-RAW', 10)), jsonb_build_object('stakeholder_id', t.id(k))) from (values ('DELTA'), ('vendor_m')) v (k); end $$;
 select t.as_person('approver');
-do $$ begin perform t.do(t.o_check('FL-' || k, true)) from (values ('DELTA'), ('vendor_m')) v (k); end $$;
 select t.as_person('manager');
 select t.ok('foreign or local', 'the same country is local', not t.abroad('DELTA') and not t.abroad('vendor_m'), public.fn_shipment_start_choices()::text);
 do $$ begin perform t.do(t.side('vendor_m', true)); end $$;

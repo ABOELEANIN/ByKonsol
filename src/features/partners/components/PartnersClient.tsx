@@ -30,7 +30,7 @@ function ListBody({ m, names, onOpen }: { m: PartnerList; names: Names; onOpen: 
   return (
     <>
       <div style={{ overflowX: 'auto' }}>
-        <PartnerTable rows={m.rows} {...names} onOpen={onOpen} />
+        <PartnerTable rows={m.rows} {...names} onOpen={onOpen} sorting={m.sorting} />
       </div>
       {m.canLoadMore && (
         <div style={{ padding: 12, textAlign: 'center' }}>

@@ -122,7 +122,7 @@ function RuleWindow({ m }: { m: ClassesModel }) {
   if (!f) return null
   return (
     <RecordWindow
-      kicker="APPROVED ORDERS"
+      kicker="PURCHASE ORDERS"
       title={f.id ? 'EDIT RULE' : 'NEW RULE'}
       busy={m.busy}
       close={close}

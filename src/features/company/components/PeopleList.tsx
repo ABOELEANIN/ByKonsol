@@ -29,7 +29,7 @@ function SortTh({ k, label, sort, onSort }: { k: SortKey; label: string; sort: S
         }}
       >
         {label}
-        <span style={{ opacity: on ? 1 : 0.35 }}>{on ? (sort.dir === 'asc' ? '▲' : '▼') : '↕'}</span>
+        {on && <span>{sort.dir === 'asc' ? '▲' : '▼'}</span>}
       </button>
     </Th>
   )

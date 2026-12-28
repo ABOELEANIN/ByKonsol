@@ -1,6 +1,6 @@
 # 0020. An approval counts when the ERP sent it or a second person checked it
 
-- Status: Accepted
+- Status: Accepted. The second look at a recorded approval is gone: [ADR 0057](0057-uploaded-orders-are-approved.md)
 - Date: 2026-12-26
 
 ## Context

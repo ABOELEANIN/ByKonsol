@@ -53,6 +53,7 @@ const ANSWERS = {
   ],
 }
 const PROPS: Props = {
+  tab: '',
   ...{ kind: 'PO', canEdit: true, isManager: true, isPlatform: false, myCompany: 'c1', companyName: 'Home' },
   companies: [{ id: 'c1', name: 'Home', tax_id: '1' }],
   incoterms: [{ code: 'FOB', name: 'Free on board' }],

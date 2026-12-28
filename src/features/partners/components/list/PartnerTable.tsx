@@ -1,8 +1,10 @@
 'use client'
-import { Badge, C, Td, Th, mono } from '@/shared/ui/kit'
+import { Badge, C, Td, mono } from '@/shared/ui/kit'
 import { useT } from '@/infra/i18n/client'
 import { ROLE_COLOR, meta, type ListRow } from '../partnersShared'
 import { pressRow } from '@/shared/ui/press'
+import { SortTh, type Sorting } from '@/shared/ui/table/SortTh'
+import { inOrder } from '@/shared/lib/sortValue'
 
 export type Names = {
   cname: (c: string | null) => string
@@ -26,6 +28,26 @@ function StatusBadges({ r }: { r: ListRow }) {
   )
 }
 
+const statusOf = (r: ListRow) =>
+  `${r.approval_status} ${r.is_active ? 1 : 0}${r.is_tenant ? 1 : 0} ${r.connection ?? ''}`
+
+/** The rows in the order that was asked for, by the words that stand in the column */
+function sorted(rows: ListRow[], { sort }: Sorting, { cname, roleLabel, nameOf }: Omit<Names, 'labelOf'>): ListRow[] {
+  if (!sort) return rows
+  const words: Record<string, (r: ListRow) => string> = {
+    code: r => r.partner_code ?? '',
+    name: r => r.name,
+    country: r => cname(r.country_code),
+    type: r => nameOf(r.org_type),
+    roles: r => r.roles.map(roleLabel).join(' '),
+    sites: r => String(r.sites || ''),
+    contacts: r => String(r.contacts || ''),
+    status: statusOf,
+  }
+  const word = words[sort.col]
+  return word ? [...rows].sort((a, b) => inOrder(word(a), word(b), sort.down)) : rows
+}
+
 export function PartnerTable({
   rows,
   cname,
@@ -33,24 +55,41 @@ export function PartnerTable({
   nameOf,
   labelOf,
   onOpen,
-}: Names & { rows: ListRow[]; onOpen: (id: string) => void }) {
+  sorting,
+}: Names & { sorting: Sorting; rows: ListRow[]; onOpen: (id: string) => void }) {
   const t = useT()
   return (
     <table style={{ width: '100%', borderCollapse: 'collapse' }}>
       <thead>
         <tr>
-          <Th>{t('Code')}</Th>
-          <Th>{t('Name')}</Th>
-          <Th>{t('Country')}</Th>
-          <Th>{t('Organization type')}</Th>
-          <Th>{t('Roles')}</Th>
-          <Th>{t('Sites')}</Th>
-          <Th>{t('Contacts')}</Th>
-          <Th>{t('Status')}</Th>
+          <SortTh {...sorting} col="code">
+            {t('Code')}
+          </SortTh>
+          <SortTh {...sorting} col="name">
+            {t('Name')}
+          </SortTh>
+          <SortTh {...sorting} col="country">
+            {t('Country')}
+          </SortTh>
+          <SortTh {...sorting} col="type">
+            {t('Organization type')}
+          </SortTh>
+          <SortTh {...sorting} col="roles">
+            {t('Roles')}
+          </SortTh>
+          <SortTh {...sorting} col="sites">
+            {t('Sites')}
+          </SortTh>
+          <SortTh {...sorting} col="contacts">
+            {t('Contacts')}
+          </SortTh>
+          <SortTh {...sorting} col="status">
+            {t('Status')}
+          </SortTh>
         </tr>
       </thead>
       <tbody>
-        {rows.map(r => (
+        {sorted(rows, sorting, { cname, roleLabel, nameOf }).map(r => (
           <tr key={r.id} {...pressRow(() => onOpen(r.id))} style={{ cursor: 'pointer' }} className="byk-row">
             <Td style={{ fontFamily: mono, fontSize: 13, color: C.sec }}>
               <span className="byk-ltr">{r.partner_code}</span>

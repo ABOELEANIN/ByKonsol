@@ -1,4 +1,5 @@
 'use client'
+import type { ReactNode } from 'react'
 import type { OrdersM } from './useOrders'
 import { Btn, C, PageHeader, exo, mono } from '@/shared/ui/kit'
 import { OrderEntryNote } from './OrderEntryNote'
@@ -154,8 +155,9 @@ function countsText({ orders, shared, pending, T }: OrdersM) {
   return parts.join(' · ')
 }
 
-export default function OrdersTop({ m }: { m: OrdersM }) {
-  const { kind, canEdit, isPlatform, L, company, companyLabel, entryMode, reading } = m
+/** Name, buttons and tabs of the page; with the list of orders also what belongs to it */
+export default function OrdersTop({ m, tabs, list }: { m: OrdersM; tabs: ReactNode; list: boolean }) {
+  const { L, company, companyLabel } = m
   return (
     <>
       <PageHeader
@@ -164,6 +166,16 @@ export default function OrdersTop({ m }: { m: OrdersM }) {
         sub={countsText(m)}
         right={<TopButtons m={m} />}
       />
+      {tabs}
+      {list && <ListTop m={m} />}
+    </>
+  )
+}
+
+function ListTop({ m }: { m: OrdersM }) {
+  const { kind, canEdit, isPlatform, L, company, entryMode, reading } = m
+  return (
+    <>
       {isPlatform && <PickOrganization m={m} />}
       {!canEdit && (
         <div style={{ fontFamily: exo, fontSize: 13, color: C.faint, marginBottom: 12 }}>

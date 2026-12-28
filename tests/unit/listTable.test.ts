@@ -8,7 +8,8 @@ import { partOf } from './support/part'
 const now = vi.hoisted(() => ({ db: {} as object, file: [] as unknown[] }))
 vi.mock('@/infra/supabase/client', () => ({ createClient: () => now.db }))
 vi.mock('@/shared/lib/download', () => ({ downloadCsv: (...a: unknown[]) => now.file.push(a) }))
-import { fileRows, listed, nextSort, numberIn, plainAmount, viewsIn, withView } from '@/shared/lib/listRows'
+import { fileRows, listed, nextSort, viewsIn, withView } from '@/shared/lib/listRows'
+import { numberIn, plainAmount } from '@/shared/lib/sortValue'
 import { Table } from '@/shared/ui/register'
 
 const row = (key: string, ...cells: string[]) => ({ key, cells })

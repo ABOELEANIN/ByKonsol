@@ -953,14 +953,6 @@ Choose the orders of a shipment | again | again: the same orders chosen twice ar
 Choose the orders of a shipment | breaks off halfway | halfway: choose the orders of a shipment: nothing of it stays
 Choose the orders of a shipment | works afterwards | afterwards: choose the orders of a shipment
 Choose the orders of a shipment | history | who did it: choose the orders of a shipment
-Check an approval | works | trusted orders: after the check its material may go
-Check an approval | wrong input | wrong input: a check that says nothing
-Check an approval | no right | no right: a purchaser checks an approval
-Check an approval | two at once | two at once: an approval is checked once
-Check an approval | again | again: an approval is checked twice
-Check an approval | breaks off halfway | halfway: check an approval: nothing of it stays
-Check an approval | works afterwards | afterwards: check an approval
-Check an approval | history | who did it: check an approval
 Start a shipment from order lines | works | trusted orders: scenario 16: two shipments share the line, it is used up
 Start a shipment from order lines | wrong input | wrong input: a shipment without goods
 Start a shipment from order lines | no right | trusted orders: another organization reads neither versions nor queue

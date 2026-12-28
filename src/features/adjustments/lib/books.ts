@@ -1,5 +1,5 @@
 // The file of the accounting program: its columns, how it is read, and the entry an adjustment waits for.
-import { plainAmount } from '@/shared/lib/listRows'
+import { plainAmount } from '@/shared/lib/sortValue'
 import { toIsoDate } from '@/shared/lib/sheet'
 import type { Accounting, Adjustment } from './adjustments'
 
