@@ -5408,7 +5408,7 @@ test('SHIPMENTS: a tab for each status, and a shipment opens on the step that wa
   }
   await open('TAB-DONE', /^COMPLETED 1$/)
   await expect(page).toHaveURL(/tab=COMPLETED/)
-  await open('TAB-RUNS', /^Arrival 1$/)
+  await open('TAB-RUNS', /^ARRIVAL 1$/)
   await expect(main.getByText('SUBMISSION HISTORY')).toBeVisible()
   await expect(main.getByRole('button', { name: /^(START|MARK COMPLETED)/ }).first()).toBeVisible()
 })
