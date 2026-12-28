@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import { findRows } from '@/features/work/data/lookupRows'
 import { cfgFor, filterValue, lookupCfg, startCfg } from '@/features/work/lib/lookupCfg'
-import { LSP_ROLES, PARTIES, partyName } from '@/features/flows/lib/stepParties'
+import { LSP_CATEGORIES, lspCategory } from '@/shared/lib/lspCategories'
+import { PARTIES, partyName } from '@/features/flows/lib/stepParties'
 
 const db = () => ({ rpc: vi.fn() })
 
@@ -75,6 +76,8 @@ describe('parties of a step', () => {
     expect(partyName('LOG')).toBe('Logistics')
     expect(partyName('NEW')).toBe('NEW')
     expect(Object.keys(PARTIES)).toHaveLength(11)
-    expect(Object.keys(LSP_ROLES)).toEqual(['FORWARDER', 'TRUCKER', 'BROKER'])
+    expect(Object.keys(LSP_CATEGORIES)).toEqual('FFWD NVOC VOCC TRMN PORT BRKR TRKR YARD WHSF STVD'.split(' '))
+    for (const [code, label] of Object.entries(LSP_CATEGORIES)) expect(label.startsWith(`${code}-`)).toBe(true)
+    expect(['STVD', 'SERVICE PROVIDER', null].map(lspCategory)).toEqual(['STVD-STEVEDORE', 'SERVICE PROVIDER', ''])
   })
 })

@@ -8,6 +8,8 @@ export type Names = {
   cname: (c: string | null) => string
   roleLabel: (r: string) => string
   nameOf: (c: string | null) => string
+  /** A category of an organization type as CODE · Name */
+  labelOf: (c: string) => string
 }
 
 function StatusBadges({ r }: { r: ListRow }) {
@@ -29,6 +31,7 @@ export function PartnerTable({
   cname,
   roleLabel,
   nameOf,
+  labelOf,
   onOpen,
 }: Names & { rows: ListRow[]; onOpen: (id: string) => void }) {
   const t = useT()
@@ -59,7 +62,10 @@ export function PartnerTable({
               )}
             </Td>
             <Td style={{ color: C.sec }}>{cname(r.country_code)}</Td>
-            <Td style={{ color: C.sec }}>{nameOf(r.org_type)}</Td>
+            <Td style={{ color: C.sec }}>
+              {nameOf(r.org_type)}
+              {!!r.categories?.length && <div style={meta}>{r.categories.map(labelOf).join(', ')}</div>}
+            </Td>
             <Td>
               <span style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                 {r.roles.map(x => (

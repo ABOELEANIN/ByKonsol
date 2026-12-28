@@ -7,3 +7,6 @@ public.users                 20261227064500 writes the names of people as Nadia 
 public.portal_invites        20261227064500 the same for people who are invited
 public.organization_signups  20261227064500 the same for people who register
 public.shipments             20261228080000 makes the mode of a LIN or LOU shipment DOM and keeps its truck in truck_code
+ops.contract                 20261229100000 gives the parties of a contract the codes of the ten categories of logistics providers
+public.steps                 20261229100000 the same for the logistics provider of a step
+public.name_translations     20261229100000 a category in 12 languages also translates the same English words elsewhere (md.trg_names)

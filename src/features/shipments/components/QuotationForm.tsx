@@ -2,12 +2,12 @@
 import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { whyNot } from '@/shared/lib/answers'
+import { LSP_CHOICES } from '@/shared/lib/lspCategories'
 import CurrencySelect from '@/shared/ui/CurrencySelect'
 import { useToast } from '@/shared/ui/kit'
 import { addQuotation } from '../data/quotations'
 import { useRouter } from 'next/navigation'
 
-const lspRoles = ['FORWARDER', 'TRUCKER', 'BROKER']
 const rateTypes = [
   'OCEAN_FREIGHT',
   'INLAND_TRANSPORT',
@@ -158,7 +158,7 @@ function Total({ currency, total }: { currency: string; total: number }) {
 export default function QuotationForm({ shipmentId, tenantId }: { shipmentId: string; tenantId: string }) {
   const router = useRouter()
   const [lspName, setLspName] = useState('')
-  const [lspRole, setLspRole] = useState('FORWARDER')
+  const [lspRole, setLspRole] = useState(LSP_CHOICES[0].value)
   const [currency, setCurrency] = useState('USD')
   const [lines, setLines] = useState([{ type: 'OCEAN_FREIGHT', desc: '', amount: '' }])
   const [saving, setSaving] = useState(false)
@@ -233,10 +233,12 @@ export default function QuotationForm({ shipmentId, tenantId }: { shipmentId: st
           />
         </div>
         <div>
-          <label style={fieldTitle}>LSP ROLE</label>
+          <label style={fieldTitle}>LSP CATEGORY</label>
           <select style={{ ...inp, width: '100%' }} value={lspRole} onChange={e => setLspRole(e.target.value)}>
-            {lspRoles.map(r => (
-              <option key={r}>{r}</option>
+            {LSP_CHOICES.map(c => (
+              <option key={c.value} value={c.value}>
+                {c.label}
+              </option>
             ))}
           </select>
         </div>

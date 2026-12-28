@@ -95,7 +95,7 @@ select t.ok('V5.0', '7: MY MAP counts each container by its own day as well', op
 do $$
 declare v_c uuid := gen_random_uuid(); v_l uuid := gen_random_uuid(); v_s uuid := t.id('SHIP-L1'); v_got text;
 begin
-  insert into ops.contract (id, tenant_id, party_kind, party_name, contract_no, currency, valid_from) select v_c, tenant_id, 'LINE', 'Line', 'C-40', 'USD', '2020-01-01' from public.shipments where id = v_s;
+  insert into ops.contract (id, tenant_id, party_kind, party_name, contract_no, currency, valid_from) select v_c, tenant_id, 'VOCC', 'Line', 'C-40', 'USD', '2020-01-01' from public.shipments where id = v_s;
   insert into ops.tariff_line (id, contract_id, svc_code, container_size, free_days, basis) values (v_l, v_c, 'DDEM', '40', 2, 'CONTAINER');
   insert into ops.tariff_step (line_id, from_day, per_day) values (v_l, 1, 50);
   insert into ops.shipment_cargo (shipment_id, tenant_id, demurrage_contract_id) select v_s, tenant_id, v_c from public.shipments where id = v_s

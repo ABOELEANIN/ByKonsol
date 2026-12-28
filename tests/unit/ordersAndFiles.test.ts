@@ -216,7 +216,7 @@ describe('bills beside the contract', () => {
 describe('a tariff in use', () => {
   it('asks from which day changed prices count, and names the prices before', async () => {
     const c = {
-      ...{ id: 'k1', tenant_id: 't1', party_kind: 'LINE', party_name: 'Test Line', contract_no: null, currency: 'USD' },
+      ...{ id: 'k1', tenant_id: 't1', party_kind: 'VOCC', party_name: 'Test Line', contract_no: null, currency: 'USD' },
       ...{ valid_from: '2026-01-01', valid_to: null, doc_path: null, doc_name: null, note: null, may_change: true },
       ...{ used: true, versions: [{ from: null, until: '2026-11-30', lines: 1 }], lines: [] },
     }

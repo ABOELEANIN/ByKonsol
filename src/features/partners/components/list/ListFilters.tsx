@@ -1,4 +1,5 @@
 'use client'
+import type { OrgCategory } from '@/features/company/orgTypes'
 import { C } from '@/shared/ui/kit'
 import { useLocale, useT } from '@/infra/i18n/client'
 import { rolesByNumber } from '../../lib/partnerList'
@@ -76,5 +77,35 @@ export function ListFilters({
         ))}
       </select>
     </>
+  )
+}
+
+type CategoryProps = {
+  m: PartnerList
+  types: { code: string; name: string }[]
+  categories: OrgCategory[]
+}
+/** The categories of the chosen organization type, or of all types, under the name of their type. */
+export function CategoryFilter({ m, types, categories }: CategoryProps) {
+  const t = useT()
+  const { orgType, category } = m.filter
+  const n = m.counts?.categories || {}
+  const option = (code: string, name: string) => (
+    <option key={code} value={code}>
+      {name} · {n[code] || 0}
+    </option>
+  )
+  return (
+    <select aria-label={t('Category')} value={category} onChange={e => m.setCategory(e.target.value)} style={select}>
+      <option value="">{t('All categories')}</option>
+      {types
+        .filter(x => !orgType || x.code === orgType)
+        .map(x => (
+          <optgroup key={x.code} label={`${x.code} · ${x.name}`}>
+            {categories.filter(c => c.org_type === x.code).map(c => option(c.code, `${c.code} · ${c.name}`))}
+          </optgroup>
+        ))}
+      {option('NONE', t('No category yet'))}
+    </select>
   )
 }

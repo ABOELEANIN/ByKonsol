@@ -18,7 +18,7 @@ const counts = { roles: { VND: 2, CUS: 9 }, countries: [{ code: 'EG', name: 'Egy
 
 describe('the list of external organizations', () => {
   it('asks for everything when nothing is chosen', () => {
-    const f = { tenant: 't', role: '', country: '', orgType: '', q: '' }
+    const f = { tenant: 't', role: '', country: '', orgType: '', category: '', q: '' }
     expect(listArgs(f, null, 100)).toEqual({
       p_tenant: 't',
       p_role: null,
@@ -27,11 +27,15 @@ describe('the list of external organizations', () => {
       p_after: null,
       p_limit: 100,
       p_type: null,
+      p_category: null,
     })
-    expect(listArgs({ ...f, role: 'VND', country: 'EG', orgType: 'MFG', q: 'x' }, 'C9', 500)).toMatchObject({
+    expect(
+      listArgs({ ...f, role: 'VND', country: 'EG', orgType: 'MFG', category: 'VOCC', q: 'x' }, 'C9', 500),
+    ).toMatchObject({
       p_role: 'VND',
       p_country: 'EG',
       p_type: 'MFG',
+      p_category: 'VOCC',
       p_q: 'x',
       p_after: 'C9',
       p_limit: 500,

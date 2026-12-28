@@ -15,11 +15,4 @@ export const PARTIES: Record<Enums<'party_code'>, string> = {
   CMP: 'Compliance',
 }
 
-/** What a logistics service provider does in a step: the values of the database type lsp_role */
-export const LSP_ROLES: Record<Enums<'lsp_role'>, string> = {
-  FORWARDER: 'Freight forwarder',
-  TRUCKER: 'Trucking company',
-  BROKER: 'Customs broker',
-}
-
 export const partyName = (code: string) => PARTIES[code as Enums<'party_code'>] || code

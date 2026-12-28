@@ -1389,7 +1389,7 @@ test.describe('the window of one external organization', () => {
     await signIn(page, 'manager')
     await page.goto(`/external-organizations?q=${name}`)
     await page
-      .getByText(name === 'Fresh' ? 'Fresh Vendor' : 'Delta Mills')
+      .getByText({ Fresh: 'Fresh Vendor', Delta: 'Delta Mills' }[name] ?? name)
       .filter({ visible: true })
       .first()
       .click()
@@ -1501,6 +1501,30 @@ test.describe('the window of one external organization', () => {
     const left = `select count(*) from ops.party_route r join core.organizations o on o.organization_id = r.party_organization_id
       where o.legal_name_en = 'Fresh Vendor'`
     expect(screenSql(left)).toBe('0')
+  })
+
+  test('the categories of its organization type are ticked, and the list is filtered by them', async ({ page }) => {
+    screenSql(`insert into md.pct (tenant_id, row_key, pct_code, pct_name, org_type)
+        select t.id('NILE'), code, code, name, type from (values ('MKTS', 'Make to Stock', 'MFG'),
+          ('MKTO', 'Make to Order', 'MFG'), ('RTLR', 'Retailer', 'TRD')) x (code, name, type) on conflict do nothing;
+      select core.org_create('Category Mill', null, 'EG');
+      update core.organizations set org_type = 'MFG' where legal_name_en = 'Category Mill';
+      insert into public.partner_relationships (tenant_id, partner_org_id, partner_code, approval_status, is_active)
+        select t.id('NILE'), organization_id, 'CAT-1', 'approved', true
+          from core.organizations where legal_name_en = 'Category Mill'`)
+    const { drawer } = await open(page, 'Category Mill')
+    const part = drawer.locator('section').filter({ hasText: /^Categories/i })
+    await part.getByRole('button', { name: /^edit$/i }).click()
+    await expect(part.getByRole('checkbox')).toHaveCount(2) // those of a manufacturer only
+    await part.getByRole('checkbox', { name: /Make to Order/ }).check()
+    await part.getByRole('button', { name: /^save$/i }).click()
+    await expect(part.getByRole('checkbox')).toHaveCount(0)
+    await expect(part).toContainText('MKTO · Make to Order')
+    await page.goto('/external-organizations') // the window is closed
+    await page.getByLabel('Category', { exact: true }).selectOption('MKTO')
+    await expect(rowOf(page, 'Category Mill')).toContainText('MKTO · Make to Order')
+    await page.getByLabel('Category', { exact: true }).selectOption('RTLR')
+    await expect(rowOf(page, 'Category Mill')).toHaveCount(0)
   })
 
   test('a role of an external organization is ended', async ({ page }) => {
@@ -7884,7 +7908,7 @@ test('landed cost: a freight invoice is divided over the goods, and each contain
     public.fn_cmp_site_save(null, '{"site_code": "LC1", "name_en": "Landed store", "customs_regime": "DOMESTIC"}') is not null,
     public.fn_cst_declaration_save('${JSON.stringify(icd)}');
   select public.fn_cmp_icd_receive(null, (select id from cst.declaration where declaration_no = '${no}'), 'LC1') is not null;
-  select public.fn_contract_save(null, '{"party_kind": "FORWARDER", "party_name": "Carrier", "contract_no": "C-${no}", "valid_from": "2026-01-01", "currency": "EGP"}');
+  select public.fn_contract_save(null, '{"party_kind": "FFWD", "party_name": "Carrier", "contract_no": "C-${no}", "valid_from": "2026-01-01", "currency": "EGP"}');
   insert into public.shipments (tenant_id, module_id, template_id, reference)
     select s.tenant_id, s.module_id, s.template_id, 'SHIP-${no}' from public.shipments s join public.modules m on m.id = s.module_id
       join public.users u on u.tenant_id = s.tenant_id and u.username = 'manager'
@@ -12385,7 +12409,7 @@ test('a contract says what was promised: a service level is kept with it and rea
   await page.goto('/contracts')
   const form = page.getByRole('dialog')
   await press(page.getByRole('button', { name: '+ NEW CONTRACT' }), form)
-  await form.getByLabel('KIND').selectOption('BROKER')
+  await form.getByLabel('KIND').selectOption('BRKR')
   await form.getByLabel('WITH*').fill('Screen Broker')
   await form.getByLabel('FIRST DAY*').fill('2026-01-01')
   await form.getByRole('button', { name: '+ ADD SERVICE LEVEL' }).click()

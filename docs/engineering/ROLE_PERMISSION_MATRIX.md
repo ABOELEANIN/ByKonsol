@@ -397,6 +397,7 @@ Empty: nobody.
 | ops.order_line_use                           | SLDIU   |      |        |        |
 | ops.order_message                            | SLDIU   |      |        |        |
 | ops.order_revision                           | SLDIU   |      |        |        |
+| ops.organization_category                    | SLDI    |      |        |        |
 | ops.party_route                              | SLDI    |      |        |        |
 | ops.provider_mode                            | SLDI    |      |        |        |
 | ops.service_bill                             | SL      |      |        |        |
@@ -489,7 +490,7 @@ Empty: nobody.
 
 ## Database functions that change records
 
-68 functions changed a record of the organization for these people.
+69 functions changed a record of the organization for these people.
 
 | Function                                                               | For    |
 | ---------------------------------------------------------------------- | ------ |
@@ -528,6 +529,7 @@ Empty: nobody.
 | fn_order_link_reject(uuid,text)                                        | LDI    |
 | fn_order_source_save(jsonb)                                            | L      |
 | fn_order_unlink(uuid)                                                  | LDI    |
+| fn_org_category_save(uuid,text[])                                      | S      |
 | fn_org_function_save(uuid,uuid,text,uuid,text,boolean)                 | SL     |
 | fn_org_reorder(uuid,text,uuid[])                                       | SL     |
 | fn_org_restore_defaults(uuid)                                          | SL     |

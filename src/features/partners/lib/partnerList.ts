@@ -3,7 +3,7 @@ import { taxAnswered } from '@/shared/lib/taxId'
 import type { RpcArgs } from '@/infra/supabase/types'
 import type { Counts, ListRow } from '../components/partnersShared'
 
-type ListFilter = { tenant: string; role: string; country: string; orgType: string; q: string }
+type ListFilter = { tenant: string; role: string; country: string; orgType: string; category: string; q: string }
 
 /** The largest page public.fn_pv2_list gives at once; used while looking for the few that wait for approval. */
 export const BIG_PAGE = 500
@@ -16,6 +16,7 @@ export const listArgs = (f: ListFilter, after: string | null, limit: number): Rp
   p_after: after,
   p_limit: limit,
   p_type: f.orgType || null,
+  p_category: f.category || null,
 })
 
 /** The rows on the screen: all of them, or only those that wait for approval. */

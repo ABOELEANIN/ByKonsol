@@ -41,28 +41,49 @@ function useFilter(tenantId: string, initialQ: string) {
   const [role, setRole] = useState('')
   const [country, setCountry] = useState('')
   const [orgType, setOrgType] = useState('')
+  const [category, setCategory] = useState('')
   const [pendingOnly, setPendingOnly] = useState(false)
   useEffect(() => {
     const h = setTimeout(() => setQ(typed.trim()), 300)
     return () => clearTimeout(h)
   }, [typed])
-  const filter = useMemo(() => ({ tenant, role, country, orgType, q }), [tenant, role, country, orgType, q])
-  return { filter, typed, pendingOnly, setTenant, setTyped, setRole, setCountry, setOrgType, setPendingOnly }
+  const filter = useMemo(
+    () => ({ tenant, role, country, orgType, category, q }),
+    [tenant, role, country, orgType, category, q],
+  )
+  return {
+    filter,
+    typed,
+    pendingOnly,
+    setTenant,
+    setTyped,
+    setRole,
+    setCountry,
+    setOrgType,
+    setCategory,
+    setPendingOnly,
+  }
 }
 
 /** The numbers beside the filters. Without an answer the numbers and the chosen country stay as they are. */
-function useCounts(tenant: string, role: string, orgType: string, setCountry: (f: (c: string) => string) => void) {
+type Chosen = { tenant: string; role: string; orgType: string; category: string }
+function useCounts({ tenant, role, orgType, category }: Chosen, setCountry: (f: (c: string) => string) => void) {
   const supabase = useMemo(() => createClient(), [])
   const [counts, setCounts] = useState<Counts | null>(null)
   const round = useRef(0)
   const loadCounts = useCallback(async () => {
     const mine = ++round.current
-    const { data } = await pv2Counts(supabase, { p_tenant: tenant, p_role: role || null, p_type: orgType || null })
+    const { data } = await pv2Counts(supabase, {
+      p_tenant: tenant,
+      p_role: role || null,
+      p_type: orgType || null,
+      p_category: category || null,
+    })
     const c = recordOf<Counts>(data)
     if (mine !== round.current || !c) return
     setCounts(c)
     setCountry(cur => countryStillThere(cur, c))
-  }, [supabase, tenant, role, orgType, setCountry])
+  }, [supabase, tenant, role, orgType, category, setCountry])
   useEffect(() => {
     loadCounts()
   }, [loadCounts])
@@ -84,7 +105,7 @@ export function usePartnerList({
   const choices = useChoices(isPlatformAdmin, flash)
   const f = useFilter(tenantId, initialQ)
   const { filter, pendingOnly, setCountry } = f
-  const { counts, loadCounts } = useCounts(filter.tenant, filter.role, filter.orgType, setCountry)
+  const { counts, loadCounts } = useCounts(filter, setCountry)
   const [rows, setRows] = useState<ListRow[]>([])
   const [next, setNext] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)

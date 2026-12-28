@@ -10,3 +10,12 @@ export const orgTypeOf = (db: Db, args: RpcArgs<'fn_org_type_of'>) => db.rpc('fn
 
 /** public.fn_org_type_set */
 export const orgTypeSet = (db: Db, args: RpcArgs<'fn_org_type_set'>) => db.rpc('fn_org_type_set', args)
+
+/** public.fn_org_categories: the categories of each type (md.pct), named in the given language */
+export const listOrgCategories = (db: Db, args: RpcArgs<'fn_org_categories'>) => db.rpc('fn_org_categories', args)
+
+/** public.fn_org_category_of: the categories of an external organization, and the types it can choose them from */
+export const orgCategoryOf = (db: Db, args: RpcArgs<'fn_org_category_of'>) => db.rpc('fn_org_category_of', args)
+
+/** public.fn_org_category_save */
+export const orgCategorySave = (db: Db, args: RpcArgs<'fn_org_category_save'>) => db.rpc('fn_org_category_save', args)

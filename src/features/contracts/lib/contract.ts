@@ -1,4 +1,6 @@
 // A contract or published tariff as the database gives it, and as the boxes of the screen hold it.
+import { LSP_CHOICES } from '@/shared/lib/lspCategories'
+
 export type Step = { from: number; price: number }
 export type Line = {
   svc: 'DDEM' | 'DSTG'
@@ -64,12 +66,8 @@ export type ContractForm = {
 }
 
 export const PARTY = [
-  { value: 'LINE', label: 'Shipping line' },
-  { value: 'PORT', label: 'Port or terminal' },
-  { value: 'FORWARDER', label: 'Freight forwarder' },
-  { value: 'CARRIER', label: 'Carrier' },
-  { value: 'BROKER', label: 'Customs broker' },
-  { value: 'WAREHOUSE', label: 'Warehouse' },
+  ...LSP_CHOICES,
+  { value: 'CARRIER', label: 'Other carrier (air, rail, courier)' },
   { value: 'INSURER', label: 'Insurer' },
   { value: 'SUPPLIER', label: 'Supplier' },
   { value: 'OTHER', label: 'Other' },
@@ -107,7 +105,7 @@ export const newContract = (): ContractForm => ({
   id: null,
   published: false,
   is_tariff: false,
-  party_kind: 'LINE',
+  party_kind: PARTY[0].value,
   party_name: '',
   contract_no: '',
   valid_from: '',
