@@ -23,10 +23,16 @@ const THINGS = [
   [pinPicture('SITE'), 'Site'],
 ]
 
-/** On a phone the legend is opened with a button */
+/** On a wide screen: beside the list, and above the replay; `up` is the room for the button under the legend */
+const wideCorner = ({ listOpen, replayOn }: MyMap, up = 0): CSSProperties => ({
+  bottom: (replayOn ? 128 : 24) + up,
+  insetInlineStart: listOpen ? 312 : 12,
+})
+
+/** The legend is opened and closed with a button */
 export function LegendButton({ m }: { m: MyMap }) {
-  const { legendOpen, setLegendOpen, replayOn } = m
-  if (replayOn) return null // the replay stands there
+  const { legendOpen, setLegendOpen, replayOn, narrow } = m
+  if (narrow && replayOn) return null // the replay stands there
   return (
     <button
       type="button"
@@ -36,9 +42,8 @@ export function LegendButton({ m }: { m: MyMap }) {
       style={{
         position: 'absolute',
         zIndex: 1000,
-        bottom: 10,
+        ...(narrow ? { bottom: 10, insetInlineStart: 10 } : wideCorner(m)),
         minHeight: 36,
-        insetInlineStart: 10,
         border: 'none',
         borderRadius: 8,
         padding: '6px 10px',
@@ -66,7 +71,12 @@ const ON_PHONE: CSSProperties = {
   overflowY: 'auto',
   pointerEvents: 'auto',
 }
-const ON_WIDE: CSSProperties = { maxWidth: 460, pointerEvents: 'none' }
+/** On a wide screen it ends before the buttons on the other side, which move aside for the details of what is chosen */
+const onWide = (m: MyMap): CSSProperties => ({
+  ...wideCorner(m, 44),
+  maxWidth: `min(460px, calc(100% - ${(m.listOpen ? 312 : 12) + (m.sel ? 412 : 60)}px))`,
+  pointerEvents: 'none',
+})
 
 const Ring = ({ color, children }: { color: string; children: ReactNode }) => (
   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
@@ -113,7 +123,7 @@ const Loads = ({ m }: { m: MyMap }) =>
 
 /** What the lines and colours on the map mean */
 export function Legend({ m }: { m: MyMap }) {
-  const { narrow, listOpen, replayOn, flows, shipPorts } = m
+  const { narrow, replayOn, flows, shipPorts } = m
   const signs = PORT_ROLES.filter(role => shipPorts.some(p => p.roles.includes(role)))
   const trucks = trucksAmong(m.ships.map(s => s.truck)).map(t => [vehiclePicture('TRUCK', t.code), t.label])
   const things = [...signs.map(role => [portSign(role), ROLE_LABEL[role]]), ...THINGS, ...trucks]
@@ -122,7 +132,7 @@ export function Legend({ m }: { m: MyMap }) {
       style={{
         position: 'absolute',
         zIndex: 999,
-        ...(narrow ? ON_PHONE : { ...ON_WIDE, bottom: replayOn ? 112 : 24, insetInlineStart: listOpen ? 312 : 12 }),
+        ...(narrow ? ON_PHONE : onWide(m)),
         background: 'rgba(4,17,26,.78)',
         color: '#CBD5E1',
         borderRadius: 8,

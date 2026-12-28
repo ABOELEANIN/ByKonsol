@@ -219,6 +219,8 @@ describe('the globe', () => {
     await act(async () => globe().source.satInfo().pick({ type: 'place', key: 'EGALY' }))
     await settle()
     expect(last('setShipPorts')).toMatchObject([[{ code: 'EGCAI', roles: ['POF'] }]])
+    expect(page.text()).not.toContain('Port of filing (POF)') // the legend is closed at first
+    await page.press('Legend')
     expect(page.text()).toContain('Port of filing (POF)')
     expect(page.text()).not.toContain('Port of loading (POL)')
   })

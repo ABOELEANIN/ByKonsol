@@ -10039,7 +10039,12 @@ test('My MAP: a shipment is opened from the list and from its ship, also with th
   // the ports of the chosen shipment have their signs, and the legend says what they mean
   await expect(page.getByTitle('SAJED (SAJED)')).toHaveText('POL · SAJED')
   await expect(page.getByTitle('EGSOK (EGSOK)').filter({ hasText: 'POD + POF · EGSOK' })).toHaveCount(1)
+  const legend = page.getByRole('button', { name: 'Legend', exact: true })
+  await expect(page.getByText('Port of filing (POF)')).toHaveCount(0)
+  await legend.click()
   await expect(page.getByText('Port of filing (POF)')).toBeVisible()
+  await legend.click()
+  await expect(page.getByText('Port of filing (POF)')).toHaveCount(0)
   await expect(words('Under way')).toBeVisible()
   await expect(words('20 kn')).toBeVisible()
   await expect.soft(page.getByRole('tab', { name: 'Journey' })).toHaveAttribute('aria-selected', 'true')

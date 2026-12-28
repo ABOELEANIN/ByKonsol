@@ -63,6 +63,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - Days of containers that are still out raise the landed cost every night, once they were added as a cost.
 - A person whose work role only prepares never lets a change of a guarantee count alone, also where the second person is switched off.
 - The fiscal year of a large factory opens in under a second again: the duty of the import lines is worked out once, not for every order.
+- My MAP on a computer: the legend is opened and closed with the button Legend, as on a phone. It is closed at first.
 - MY MAP SETTINGS: the Portal Super Admin sets for everyone at which level each close-up opens, how near a click on cargo goes, how far one press of + and -
   goes on the globe, and how high the globe stays over a picked shipment.
 - WORK ROLES: customs, quality, factory and finance people see, prepare or approve in their areas. Giving back a guarantee needs a second person.
