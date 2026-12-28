@@ -77,11 +77,6 @@ function headProblems(o: ParsedOrder, party: Party | undefined, incoterms: Opt[]
     ...partyProblems(o, party),
     ...when(!o.order_no, 'Order number is missing'),
     ...when(!/^\d{4}-\d{2}-\d{2}$/.test(o.order_date || ''), 'Order date is missing or not a date'),
-    ...when(!o.approved_on && !!(o.approved_by || o.approval_ref), 'The day of the approval is missing'),
-    ...when(
-      !!o.approved_on && !o.approved_by && !o.approval_ref,
-      'Who approved the order, or the approval number, is missing',
-    ),
     ...when(
       !!o.incoterm && !incoterms.some(i => i.code === o.incoterm),
       o.incoterm === 'FCA' ? FCA_WHERE : `Unknown Incoterm "${o.incoterm}"`,

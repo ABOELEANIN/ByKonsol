@@ -17,7 +17,6 @@ prepares and who approves. The decision behind it is [ADR 0023](../adr/0023-work
 
 | What                                                              | Table                                                | Area        | Standard work roles that approve    | Page                        | Proven by                        |
 | ----------------------------------------------------------------- | ---------------------------------------------------- | ----------- | ----------------------------------- | --------------------------- | -------------------------------- |
-| Approval of an order that was typed or read from a file           | `ops.order_revision`                                 | Orders      | Finance manager                     | `/orders/approved`          | `67_trusted_orders.sql`          |
 | Claim: refund, drawback, support                                  | `cst.claim`                                          | Duty        | Customs manager                     | `/customs/claims`           | `29_claims.sql`                  |
 | Release, claim or replacement of a guarantee                      | `cst.guarantee_request`                              | Duty        | Customs manager                     | `/customs/claims`           | `70_work_roles.sql`              |
 | Entry in the ledger of obligations                                | `cst.obligation_move`                                | Duty        | Customs manager                     | `/customs/obligations`      | `50_obligations.sql`             |

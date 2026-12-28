@@ -163,7 +163,7 @@ function Window({ start, ...more }: { start: EditRow; [prop: string]: unknown })
 const saved = vi.fn()
 
 it('a new row: values, suggestions, and who sees it; another organization starts without the ticks of the first', async () => {
-  server.answers['rpc.mdx_page'] = [{ row_key: 'KG' }]
+  server.answers['rpc.mdx_page_by'] = [{ row_key: 'KG' }]
   server.answers['rpc.fn_my_partner_companies_j'] = [{ organization_id: 'e1', name: 'Forwarder' }]
   server.answers['departments'] = [{ id: 'd1', name: 'Customs' }]
   const part = await partOf(Window, { start: { row: null, data: {}, tenant: '' } })

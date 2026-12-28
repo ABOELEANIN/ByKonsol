@@ -11,8 +11,12 @@ const KINDS = new Map([
   ['sales', 'SO' as const],
 ])
 
-export default async function OrdersPage(props: { params: Promise<{ kind: string }> }) {
+export default async function OrdersPage(props: {
+  params: Promise<{ kind: string }>
+  searchParams: Promise<{ tab?: string }>
+}) {
   const params = await props.params
+  const { tab } = await props.searchParams
   const kind = KINDS.get(params.kind)
   if (!kind) notFound()
   const me = await getMe()
@@ -29,6 +33,7 @@ export default async function OrdersPage(props: { params: Promise<{ kind: string
   return (
     <OrdersClient
       kind={kind}
+      tab={tab ?? ''}
       canEdit={!!needed(edit)}
       isManager={me.isPlatformAdmin || ['logistics_manager', 'stakeholder_admin'].includes(me.portal_role || '')}
       isPlatform={me.isPlatformAdmin}

@@ -78,8 +78,8 @@ describe('the empty form', () => {
       'Two letters, for example EG, CN, TR. Empty means EG.',
       'Optional. Pick from the list.',
       'Optional, for example USD, EUR, EGP.',
-      'The day the order was approved in your ERP.',
-      'Who approved it there. This or the approval number.',
+      'The day the order was approved in your ERP. Empty: the day of the upload.',
+      'Who approved it there. Empty: the person who uploads the file.',
       'The number of the approval in your ERP.',
     ])
     expect('ABDFJ'.split('').map(c => note('Detail', `${c}1`))).toEqual([

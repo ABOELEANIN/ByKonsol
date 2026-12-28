@@ -68,12 +68,14 @@ function useFilters() {
   const [status, setStatus] = useState('')
   const [page, setPage] = useState(0)
   useEffect(() => {
+    // nothing new was typed: the page that is open stays open
+    if (q === words) return
     const t = setTimeout(() => {
       setWords(q)
       setPage(0)
     }, 300)
     return () => clearTimeout(t)
-  }, [q])
+  }, [q, words])
   function choose(next: { kind?: string; status?: string }) {
     if (next.kind !== undefined) setKind(next.kind)
     if (next.status !== undefined) setStatus(next.status)

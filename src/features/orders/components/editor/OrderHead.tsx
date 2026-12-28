@@ -50,8 +50,7 @@ export function OrderHead({ m, draft }: { m: OrdersM; draft: Draft }) {
       </div>
       <PartTitle title="APPROVAL IN THE ERP" />
       <div style={{ fontSize: 12, color: C.faint }}>
-        Another manager compares it with the ERP on the page APPROVALS. Goods may go after that. A change of the terms
-        needs the new approval.
+        The order counts as approved as soon as it is saved. Leave these empty to keep your name and today.
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
         <Field label="APPROVED ON">

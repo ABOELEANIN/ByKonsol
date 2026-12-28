@@ -12,7 +12,7 @@ create function t.k_qty(no text, kg numeric) returns text language sql stable as
 create function t.fix(no text, kind text, more jsonb default '{}') returns text language sql stable as $$ select t.rpc('fn_declaration_correction', jsonb_build_object('declaration_id', t.decl(no), 'kind', kind, 'ref', 'CUS-1', 'on', current_date, 'reason', 'Weighed again') || more) $$;
 create function t.fix_say(no text, yes boolean, note text default 'Seen') returns text language sql stable security definer as $$ select t.rpc('fn_declaration_correction', jsonb_build_object('id', (select c.id from cst.declaration_correction c where c.declaration_id = t.decl(no) order by c.asked_at desc limit 1), 'accept', yes, 'note', note)) $$;
 create function t.settled(ship text, outcome text, note text default 'Seen') returns text language sql stable security definer as $$ select t.rpc('fn_movement_incident_settle', jsonb_build_object('id', (select i.id from ops.movement_incident i join ops.shipment_line x on x.id = i.shipment_line_id where x.shipment_id = t.id(ship) order by i.reported_at desc limit 1), 'outcome', outcome, 'note', note)) $$;
-create function t.k_order(kind text, no text, lines jsonb) returns void language plpgsql as $$ begin perform t.o_save(kind, no, lines); perform t.as_person('approver'); perform t.do(t.o_check(no, true)); perform t.as_person('manager'); end $$;
+create function t.k_order(kind text, no text, lines jsonb) returns void language plpgsql as $$ begin perform t.o_save(kind, no, lines); end $$;
 grant execute on all functions in schema t to public;
 update ops.order_control set from_day = current_date - 30 where tenant_id = t.id('NILE');
 set role authenticated;
@@ -103,7 +103,7 @@ select t.refused('sources', 'the same key with other content', t.k_out('KE-1', '
 
 -- ---------- a hold counts for what is still here ----------
 do $$ begin perform t.do(t.went('K-X1', 'PICKED', 600)); perform t.do(t.went('K-X1', 'PACKED', 600)); perform t.do(t.went('K-X1', 'DISPATCHED', 300));
-  perform t.o_save('SO', 'K-SO', jsonb_build_array(t.o_line(1, 'T-FG', 1000)), '{"approved_on": "", "approved_by": "", "approval_ref": ""}'); end $$;
+  perform t.o_withdraw('SO', 'K-SO'); end $$;
 select t.refused('holds', 'the part that left does not carry the rest', t.went('K-X1', 'DISPATCHED', 1), 'on hold: order K-SO line 1');
 select t.refused('holds', 'nor a step of the shipment', format('select public.fn_set_my_step_status(%L, ''COMPLETED'')', t.ss('K-X1', 's_docs')), 'on hold') where t.ss('K-X1', 's_docs') is not null;
 do $$ begin perform t.do(t.k_out('KE-2', 'K-X1', jsonb_build_array(t.k_line('T-FG', 200)))); end $$;
@@ -179,7 +179,7 @@ do $$ begin perform t.as_person('approver'); perform t.do(t.fix_say('KD-1', fals
 
 -- ---------- what the test with two people at the same moment needs ----------
 do $$ begin perform t.k_order('PO', 'K-RACE', jsonb_build_array(t.o_line(1, 'T-RAW', 100))); perform t.k_ship('K-RS', 'PO', 'K-RACE', 100); perform t.k_order('SO', 'K-RACE2', jsonb_build_array(t.o_line(1, 'T-FG', 100))); perform t.k_ship('K-RX', 'SO', 'K-RACE2', 100);
-  perform t.do(t.went('K-RX', 'PICKED', 100)); perform t.do(t.went('K-RX', 'PACKED', 100)); perform t.o_save('SO', 'K-RACE2', jsonb_build_array(t.o_line(1, 'T-FG', 100)), '{"approved_on": "", "approved_by": "", "approval_ref": ""}');
+  perform t.do(t.went('K-RX', 'PICKED', 100)); perform t.do(t.went('K-RX', 'PACKED', 100)); perform t.o_withdraw('SO', 'K-RACE2');
   perform t.do(t.went('K-RX', 'DISPATCHED', 100, '{"happened": true, "note": "Left"}')); end $$;
 reset role;
 update ops.order_control set from_day = current_date + 1 where tenant_id = t.id('NILE'); -- the older tests with two people declare goods without an order

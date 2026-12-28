@@ -69,7 +69,7 @@ it("director's desk: every list of the chosen organization, searching, and worki
   expect(backend.push).toHaveBeenCalledTimes(1)
   for (const [tab, on] of [
     ['EXTERNAL ORGANIZATIONS', 'rpc.fn_partner_list_v2'],
-    ['GOODS & SERVICES', 'rpc.fn_items_page'],
+    ['GOODS & SERVICES', 'rpc.fn_items_page_by'],
     ['LOCATIONS & SITES', 'rpc.fn_director_locations'],
     ['SHIPMENTS', 'shipments'],
     ['SALES ORDERS', 'sales_orders'],

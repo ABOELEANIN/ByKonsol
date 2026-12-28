@@ -120,7 +120,6 @@ export const APP_ROUTES = [
   '/my-map/full',
   '/onboarding',
   '/orders/[kind]',
-  '/orders/approved',
   '/organisation',
   '/platform/icons',
   '/platform/learning',

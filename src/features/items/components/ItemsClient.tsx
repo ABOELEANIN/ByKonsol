@@ -46,7 +46,7 @@ export default function ItemsClient({
           ) : rows.length === 0 ? (
             <Empty>{loading ? 'LOADING…' : m.filtered ? NONE_MATCH : NONE_YET}</Empty>
           ) : (
-            <ItemsTable rows={rows} cols={m.cols} allView={m.allView} onOpen={m.open} />
+            <ItemsTable rows={rows} cols={m.cols} allView={m.allView} onOpen={m.open} sorting={m.sorting} />
           )}
         </div>
         {total > PAGE && <ItemsPager m={m} />}

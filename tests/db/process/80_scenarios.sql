@@ -93,7 +93,7 @@ select t.refused('scenario 26', 'after 60 and 40 nothing is left', pg_temp.s26('
 -- ---------- 27: a part left, then the approval changes ----------
 do $$ begin perform t.k_order('SO', 'S27-A', jsonb_build_array(t.o_line(1, 'T-FG', 500), t.o_line(2, 'T-FG', 500))); perform t.k_ship('S27-1', 'SO', 'S27-A', 500); perform t.k_ship('S27-2', 'SO', 'S27-A', 500, 2);
   perform t.do(t.went('S27-1', k, 500)) from unnest('{PICKED,PACKED,DISPATCHED}'::text[]) k; perform t.do(t.went('S27-2', k, 500)) from unnest('{PICKED,PACKED}'::text[]) k;
-  perform t.o_save('SO', 'S27-A', jsonb_build_array(t.o_line(1, 'T-FG', 500), t.o_line(2, 'T-FG', 500)), '{"approved_on": "", "approved_by": "", "approval_ref": ""}'); end $$;
+  perform t.o_withdraw('SO', 'S27-A'); end $$;
 do $$ begin perform t.do(t.went('S27-1', 'DELIVERED', 500)); end $$;
 select t.ok('scenario 27', 'the proof of delivery of the line that left is taken', (select (l ->> 'gone')::numeric = 500 from jsonb_array_elements(public.fn_shipment_goods(t.id('S27-1')) -> 'lines') l), public.fn_shipment_goods(t.id('S27-1'))::text);
 select t.refused('scenario 27', 'the line that did not leave stays', t.went('S27-2', 'DISPATCHED', 1), 'on hold: order S27-A line 2');

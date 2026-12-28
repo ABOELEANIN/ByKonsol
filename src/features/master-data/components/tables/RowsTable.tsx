@@ -1,10 +1,11 @@
 'use client'
-import { C, Td, Th, exo, mono } from '@/shared/ui/kit'
+import { C, Td, exo, mono } from '@/shared/ui/kit'
 import type { MasterTablesM } from '../../hooks/useMasterTables'
 import { Picture, blank, type Row, type Tbl } from '../masterTablesShared'
 import { pressRow } from '@/shared/ui/press'
 import { LoadSign } from '@/shared/ui/LoadSign'
 import { Sign } from '@/shared/ui/Sign'
+import { SortTh } from '@/shared/ui/table/SortTh'
 
 /** One value of a row. In the list of transport modes (MOT) a load type has its picture before the code. */
 function Value({ sel, c, r }: { sel: Tbl; c: Tbl['cols'][number]; r: Row }) {
@@ -27,9 +28,9 @@ export function RowsTable({ m, sel, rows }: { m: MasterTablesM; sel: Tbl; rows: 
     <table style={{ borderCollapse: 'collapse', minWidth: '100%' }}>
       <thead style={{ position: 'sticky', top: 0, background: C.surface, zIndex: 1 }}>
         <tr>
-          {showCompanyCol && <Th>ORGANIZATION</Th>}
+          {showCompanyCol && <SortTh {...m.sorting} col="ORGANIZATION" />}
           {sel.cols.map(c => (
-            <Th key={c.n}>
+            <SortTh key={c.n} {...m.sorting} col={c.n}>
               {c.cx ? (
                 <span title={`${c.n} · your organization's column`} style={{ color: '#4754E8' }}>
                   {(c.label || c.n).toUpperCase()}
@@ -42,7 +43,7 @@ export function RowsTable({ m, sel, rows }: { m: MasterTablesM; sel: Tbl; rows: 
                   <Sign name="key" />
                 </span>
               )}
-            </Th>
+            </SortTh>
           ))}
         </tr>
       </thead>

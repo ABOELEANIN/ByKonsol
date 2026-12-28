@@ -15,6 +15,9 @@ grant execute on all functions in schema t to public;
 -- an earlier file put the seller into a second department: here Sales only
 delete from public.user_departments x using public.departments d where d.id = x.department_id and x.user_id = t.id('seller') and d.name <> 'Sales';
 
+-- an order of an earlier file: here vendor_m has C-3 only
+update public.purchase_orders set status = 'cancelled' where order_no = 'PO-M2';
+
 set role authenticated;
 select t.as_person('manager');
 do $$ declare v jsonb := jsonb_build_object('stakeholder_id', t.id('vendor_m')); begin
@@ -25,8 +28,8 @@ do $$ declare v jsonb := jsonb_build_object('stakeholder_id', t.id('vendor_m'));
   perform t.o_save('SO', 'C-S1', jsonb_build_array(t.o_line(1, 'T-FG', 100), t.o_line(2, 'T-FG2', 30)));
   perform t.o_save('SO', 'C-S2', jsonb_build_array(t.o_line(1, 'T-FG', 50)), v);
 end $$;
+select t.o_withdraw('PO', 'C-4');
 select t.as_person('approver');
-do $$ begin perform t.do(t.o_check(no, true)) from unnest(array['C-1', 'C-2', 'C-3', 'C-S1', 'C-S2']) no; end $$;
 create temp table before as select t.shipments() as n;
 select t.ok('creating a shipment', 'an approved order alone creates no shipment', (select n from before) = t.shipments());
 
@@ -48,7 +51,7 @@ select t.ok('creating a shipment', 'the Logistics Manager creates both', (public
 select t.as_person('purchaser');
 select t.ok('creating a shipment', 'only vendors with approved goods that are free are offered', (t.party_row('PO', 'vendor_m') ->> 'orders')::int = 1 and (t.party_row('PO', 'vendor_m') ->> 'lines')::int = 1 and t.party_row('PO', 'NILE') is null, public.fn_shipment_start_choices()::text);
 select t.refused('creating a shipment', 'goods of two vendors on one shipment', t.from_sql(t.goods_of('C-1 1 5', 'C-3 1 5')), 'one vendor only');
-select t.refused('creating a shipment', 'an order that waits for its approval', t.from_sql(t.goods_of('C-4 1 5')), 'nobody has checked');
+select t.refused('creating a shipment', 'an order whose approval was withdrawn', t.from_sql(t.goods_of('C-4 1 5')), 'was withdrawn');
 select t.ok('creating a shipment', 'a refused one leaves nothing', (select n from before) = t.shipments());
 select t.ok('creating a shipment', 'the goods of one vendor, or of one order', (select count(*) = 1 and min(l ->> 'order_no') = 'C-3' from jsonb_array_elements(public.fn_order_queue(jsonb_build_object('kind', 'PO', 'party', t.id('vendor_m'))) -> 'lines') l)
   and (select count(*) = 2 and min(l ->> 'order_no') = 'C-1' and max(l ->> 'order_no') = 'C-1' from jsonb_array_elements(public.fn_order_queue(jsonb_build_object('kind', 'PO', 'order', t.id('C-1'))) -> 'lines') l));

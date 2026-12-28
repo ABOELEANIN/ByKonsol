@@ -10,13 +10,12 @@ create function t.up_ship(k text, module text) returns void language sql securit
 create function t.up_put(ship text, orders text[]) returns text language sql stable as $$ select format('select public.fn_shipment_orders_save(%L, %L)', t.id(ship), (select array_agg(t.id(x)) from unnest(orders) x)) $$;
 create function t.up_of(ship text) returns text language sql stable as $$ select string_agg(o ->> 'order_no', ' ' order by o ->> 'order_no') from jsonb_array_elements(public.fn_shipment_orders(t.id(ship)) -> 'orders') o $$;
 create function t.up_offered(module text) returns text language sql stable as $$ select string_agg(o ->> 'order_no', ' ' order by o ->> 'order_no') from jsonb_array_elements(public.fn_shipment_order_choices(module) -> 'orders') o where o ->> 'order_no' like 'UP-%' $$;
+create function t.up_withdraw(no text) returns void language sql security definer as $$ select ops.fn_order_revise('PO', t.id(no), 'RECORDED', 'WITHDRAWN') $$;
 grant execute on all functions in schema t to public;
 
 -- the approval on the order
 set role authenticated;
 select t.as_person('purchaser');
-select t.refused('approved orders', 'an approval without its day', t.up_sql('UP-1', '{"approved_on": "", "approved_by": "Mona"}'), 'enter the day of the approval');
-select t.refused('approved orders', 'an approval without who gave it', t.up_sql('UP-1', jsonb_build_object('approved_on', current_date - 5)), 'enter who approved it');
 select t.refused('approved orders', 'an approval in the future', t.up_sql('UP-1', jsonb_build_object('approved_on', current_date + 2, 'approved_by', 'Mona')), 'in the future');
 select t.refused('approved orders', 'a day that is no date', t.up_sql('UP-1', '{"approved_on": "soon", "approved_by": "Mona"}'), 'is not a date');
 select t.refused('approved orders', 'an endless name', t.up_sql('UP-1', jsonb_build_object('approved_on', current_date - 5, 'approved_by', repeat('x', 201))), 'up to 200 characters');
@@ -26,7 +25,7 @@ select t.ok('approved orders', 'the order keeps the day, who approved it and the
 do $$ begin perform t.do(t.up_sql('UP-1', '{"remarks": "x"}')); end $$;
 select t.ok('approved orders', 'an order saved without a word about the approval keeps it', t.up('UP-1') = concat_ws(' ', current_date - 5, 'Mona', 'ERP-1'), t.up('UP-1'));
 do $$ begin perform t.keep('UP-2', ((t.do(t.up_sql('UP-2')))::jsonb #>> '{saved,0,id}')::uuid); perform t.keep('UP-3', ((t.do(t.up_sql('UP-3', jsonb_build_object('approved_on', current_date - 4, 'approval_ref', 'ERP-3'))))::jsonb #>> '{saved,0,id}')::uuid);
-  perform t.keep('UP-4', ((t.do(t.up_sql('UP-4', jsonb_build_object('approved_on', current_date - 4, 'approval_ref', 'ERP-4'))))::jsonb #>> '{saved,0,id}')::uuid); perform public.fn_set_order_cancelled('PO', t.id('UP-4'), true); perform t.class('FLOUR', 'RAW'); perform t.class('UP-FG', 'FINISHED'); perform t.trust('UP-1'); perform t.trust('UP-3'); end $$;
+  perform t.keep('UP-4', ((t.do(t.up_sql('UP-4', jsonb_build_object('approved_on', current_date - 4, 'approval_ref', 'ERP-4'))))::jsonb #>> '{saved,0,id}')::uuid); perform public.fn_set_order_cancelled('PO', t.id('UP-4'), true); perform t.up_withdraw('UP-2'); perform t.class('FLOUR', 'RAW'); perform t.class('UP-FG', 'FINISHED'); perform t.trust('UP-1'); perform t.trust('UP-3'); end $$;
 select t.as_person('seller');
 do $$ begin perform t.keep('UP-S', ((t.do(t.up_sql('UP-S', jsonb_build_object('approved_on', current_date - 3, 'approved_by', 'Omar', 'lines', jsonb_build_array(jsonb_build_object('line_no', 1, 'item_code', 'UP-FG', 'description_en', 'Bread', 'uom', 'KG', 'qty', 10, 'unit_price', 1))), 'SO')))::jsonb #>> '{saved,0,id}')::uuid); perform t.trust('UP-S'); end $$;
 
@@ -65,7 +64,7 @@ select t.ok('approved orders', 'one of two is taken off', t.up_of('UP-IN') = 'UP
 -- goods of an order
 reset role;
 set role authenticated;
-select t.refused('approved orders', 'goods of an order without approval go on no shipment', t.up_goods('UP-2', 5), 'no approval yet');
+select t.refused('approved orders', 'goods of an order without approval go on no shipment', t.up_goods('UP-2', 5), 'was withdrawn');
 do $$ begin perform t.do(t.up_goods('UP-3', 5)); end $$;
 select t.ok('approved orders', 'the order of the goods is an order of the shipment', t.up_of('UP-IN') = 'UP-1 UP-3', t.up_of('UP-IN'));
 select t.refused('approved orders', 'an order whose goods are on the shipment stays', t.up_put('UP-IN', '{UP-1}'), 'Goods of order UP-3');

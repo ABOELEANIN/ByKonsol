@@ -18,8 +18,10 @@ export const mdxImport = (db: Db, args: RpcArgs<'mdx_import'>) => db.rpc('mdx_im
 /** public.mdx_my_levels */
 export const mdxMyLevels = (db: Db) => db.rpc('mdx_my_levels')
 
-/** public.mdx_page */
+/** public.mdx_page: the first rows, by their key */
 export const mdxPage = (db: Db, args: RpcArgs<'mdx_page'>) => db.rpc('mdx_page', args)
+/** public.mdx_page_by: one page of a list in the order of a column */
+export const mdxPageBy = (db: Db, args: RpcArgs<'mdx_page_by'>) => db.rpc('mdx_page_by', args)
 
 /** public.mdx_upsert_row */
 export const mdxUpsertRow = (db: Db, args: RpcArgs<'mdx_upsert_row'>) => db.rpc('mdx_upsert_row', args)

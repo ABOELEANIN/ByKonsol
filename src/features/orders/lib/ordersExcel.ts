@@ -74,8 +74,18 @@ const HEADER_COLS = (k: OrderKind) => [
   },
   { key: 'incoterm', label: 'Incoterm', width: 12, note: 'Optional. Pick from the list.' },
   { key: 'currency', label: 'Currency', width: 12, note: 'Optional, for example USD, EUR, EGP.' },
-  { key: 'approved_on', label: 'Approved On', width: 16, note: 'The day the order was approved in your ERP.' },
-  { key: 'approved_by', label: 'Approved By', width: 24, note: 'Who approved it there. This or the approval number.' },
+  {
+    key: 'approved_on',
+    label: 'Approved On',
+    width: 16,
+    note: 'The day the order was approved in your ERP. Empty: the day of the upload.',
+  },
+  {
+    key: 'approved_by',
+    label: 'Approved By',
+    width: 24,
+    note: 'Who approved it there. Empty: the person who uploads the file.',
+  },
   { key: 'approval_ref', label: 'Approval Number', width: 20, note: 'The number of the approval in your ERP.' },
 ]
 const DETAIL_COLS = (k: OrderKind) => [

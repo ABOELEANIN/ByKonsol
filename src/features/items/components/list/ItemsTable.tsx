@@ -1,10 +1,11 @@
 'use client'
 import { itemDisplayName } from '@/shared/lib/itemName'
-import { Badge, Btn, C, Td, Th, exo, mono } from '@/shared/ui/kit'
+import { Badge, Btn, C, Td, exo, mono } from '@/shared/ui/kit'
 import { PAGE, type ItemsList } from '../../hooks/useItemsList'
 import { fmtAttr, s, type ItemRow, type Meta } from '../../lib/itemForm'
 import { lab } from '../itemStyles'
 import { pressRow } from '@/shared/ui/press'
+import { SortTh, type Sorting } from '@/shared/ui/table/SortTh'
 
 const STATUS_COLOR: Record<string, string> = {
   DRAFT: '#94A3B8',
@@ -19,32 +20,34 @@ export function ItemsTable({
   cols,
   allView,
   onOpen,
+  sorting,
 }: {
   rows: ItemRow[]
   cols: Meta['columns']
   allView: boolean
   onOpen: (r: ItemRow) => void
+  sorting: Sorting
 }) {
   return (
     <table style={{ borderCollapse: 'collapse', minWidth: '100%' }}>
       <thead style={{ position: 'sticky', top: 0, background: C.surface, zIndex: 1 }}>
         <tr>
-          {allView && <Th>ORGANIZATION</Th>}
-          <Th>CODE</Th>
-          <Th>DESCRIPTION</Th>
-          <Th>TYPE</Th>
-          <Th>UNIT</Th>
-          <Th>HS CODE</Th>
-          <Th>NET KG</Th>
-          <Th>BARCODE</Th>
+          {allView && <SortTh {...sorting} col="ORGANIZATION" />}
+          <SortTh {...sorting} col="CODE" />
+          <SortTh {...sorting} col="DESCRIPTION" />
+          <SortTh {...sorting} col="TYPE" />
+          <SortTh {...sorting} col="UNIT" />
+          <SortTh {...sorting} col="HS CODE" />
+          <SortTh {...sorting} col="NET KG" />
+          <SortTh {...sorting} col="BARCODE" />
           {cols.map(c => (
-            <Th key={c.key}>
+            <SortTh key={c.key} {...sorting} col={c.key}>
               <span style={{ color: '#4754E8' }} title={`${c.key} · your organization's column`}>
                 {c.label.toUpperCase()}
               </span>
-            </Th>
+            </SortTh>
           ))}
-          <Th>STATUS</Th>
+          <SortTh {...sorting} col="STATUS" />
         </tr>
       </thead>
       <tbody>

@@ -95,6 +95,12 @@ export const waiting = (h: Home): Waiting[] => [
       what: 'Order message that was refused',
       name: `${m.source} · ${m.order_no ?? m.message_id ?? '—'}`,
     },
-    ...{ said: m.error ?? m.reason, tries: m.tries, since: m.received_at, stale: false, page: '/orders/approved' },
+    ...{
+      said: m.error ?? m.reason,
+      tries: m.tries,
+      since: m.received_at,
+      stale: false,
+      page: '/orders/purchase?tab=connections',
+    },
   })),
 ]

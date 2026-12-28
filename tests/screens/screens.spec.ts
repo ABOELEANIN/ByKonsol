@@ -33,7 +33,7 @@ const SCREENS: Record<string, string[]> = {
       '/shipments/load',
       '/orders/purchase',
       '/orders/sales',
-      '/orders/approved',
+      '/orders/purchase?tab=lines',
       '/approvals',
       '/contracts',
       '/customs',
@@ -189,7 +189,7 @@ for (const theme of ['void', 'daylight']) {
             await page.waitForTimeout(1500)
             await expect.soft(page.getByText('could not start on this device'), 'the globe starts').toHaveCount(0)
           }
-          expect.soft(new URL(page.url()).pathname, 'stays on the screen').toBe(path)
+          expect.soft(new URL(page.url()).pathname, 'stays on the screen').toBe(path.split('?')[0])
           await expect.soft(page.getByText('This page could not be found'), path).toHaveCount(0)
           expect.soft(errors, `${path}: errors`).toEqual([])
           // cards start closed: open them, so that what is inside is checked too
@@ -3722,7 +3722,7 @@ test('goods and services: a new one, a change in another language, the filters a
   ).toBe(`0.05 ${hs}`)
 
   // the first search is answered last: the rows of the newest search stay
-  await page.route('**/rpc/fn_items_page*', async r => {
+  await page.route('**/rpc/fn_items_page_by*', async r => {
     const answer = await r.fetch()
     if (r.request().postDataJSON().p_q === 'SCRN-TWO') await new Promise(go => setTimeout(go, 1500))
     await r.fulfill({ response: answer })
@@ -8470,7 +8470,7 @@ test('Master Data: a new key keeps the row, only the chosen list is shown, and n
   const slow = new Promise<void>(r => (free = r))
   let fail = false
   const two = screenSql(`select id from public.mdx_tables where code = 'TSTTWO'`)
-  await page.route('**/rpc/mdx_page*', async r => {
+  await page.route('**/rpc/mdx_page_by*', async r => {
     if (fail) return r.fulfill({ status: 500, json: { message: 'x' } })
     if (r.request().postDataJSON().p_table === two) await slow
     await r.continue()
@@ -8500,6 +8500,78 @@ test('Master Data: a new key keeps the row, only the chosen list is shown, and n
   await drawer.getByRole('button', { name: 'DELETE' }).click()
   await expect(drawer).toHaveCount(0)
   expect(keys()).not.toContain('C1')
+})
+
+test('every table: a click on a header sorts up and down, the line between headers sets the width, and the letters get larger', async ({
+  page,
+}) => {
+  addPerson('table_sorter', 'logistics_director', 'manager')
+  screenSql(`select t.as_person('manager');
+    select public.fn_save_orders('PO', jsonb_agg(jsonb_build_object('order_no', o, 'order_date', d, 'stakeholder_id', t.id('DELTA'),
+      'currency', 'USD', 'lines', jsonb_build_array(jsonb_build_object('line_no', 1, 'item_code', 'SORT', 'description_en', 'Sorted',
+      'uom', 'KG', 'qty', q, 'unit_price', 1)))))
+      from (values ('SORT-B', '2026-12-09', 900), ('SORT-A', '2026-11-30', 12000), ('SORT-C', '2026-12-10', 75)) x (o, d, q)`)
+  await signIn(page, 'table_sorter')
+  await page.goto('/orders/purchase')
+  const main = page.getByRole('main')
+  const head = (name: string) => main.getByRole('columnheader', { name, exact: true })
+  /** The orders from top to bottom, as they are seen */
+  const orders = () =>
+    main.locator('tbody tr').evaluateAll(rows =>
+      rows
+        .map(r => ({ no: /SORT-[ABC]/.exec((r as HTMLElement).innerText)?.[0], top: r.getBoundingClientRect().top }))
+        .filter(r => r.no)
+        .sort((a, b) => a.top - b.top)
+        .map(r => r.no?.slice(-1))
+        .join(''),
+    )
+  await expect(head('TOTAL')).toHaveAttribute('aria-sort', 'none')
+  await head('TOTAL').click()
+  await expect.poll(orders).toBe('CBA') // 75, 900, 12,000
+  await head('TOTAL').click()
+  await expect(head('TOTAL')).toHaveAttribute('aria-sort', 'descending')
+  await expect.poll(orders).toBe('ABC')
+  await head('DATE').press('Enter')
+  await expect.poll(orders).toBe('ABC') // November before December
+
+  // by hand, from just past the line: narrower, then wider; the rows keep their order
+  const width = async () => Math.round((await head('DATE').boundingBox())!.width)
+  const drag = async (by: number) => {
+    const box = (await head('DATE').boundingBox())!
+    await page.mouse.move(box.x + box.width + 4, box.y + 8)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width + 4 + by, box.y + 8, { steps: 5 })
+    await page.mouse.up()
+  }
+  const was = await width()
+  await drag(-30)
+  await expect.poll(width).toBeLessThan(was - 20)
+  await drag(120)
+  await expect.poll(width).toBeGreaterThan(was + 70)
+  await expect(head('DATE')).toHaveAttribute('aria-sort', 'ascending') // a drag is no click
+  await expect.poll(orders).toBe('ABC')
+
+  await head('DATE').hover()
+  await page.getByRole('button', { name: /COLUMNS/ }).click()
+  await expect(page.getByRole('checkbox', { name: 'Show ACTIONS' })).toBeVisible()
+  const cell = main.locator('tbody tr').first().locator('td').nth(1)
+  const size = () => cell.evaluate(c => parseFloat(getComputedStyle(c).fontSize))
+  const before = await size()
+  await page.getByRole('button', { name: 'Larger letters' }).click()
+  await page.getByRole('button', { name: 'Larger letters' }).click()
+  await expect.poll(size).toBe(before + 2)
+  await page.getByRole('button', { name: 'DONE' }).click()
+
+  // the table is found again as it was left
+  await expect
+    .poll(() =>
+      screenSql(`select count(*) from public.ui_table_layouts l join public.users u on u.id = l.user_id
+        where u.username = 'table_sorter' and pref -> 'sort' ->> 'col' = 'DATE' and pref ? 'size' and pref ? 'widths'`),
+    )
+    .toBe('1')
+  await page.reload()
+  await expect(head('DATE')).toHaveAttribute('aria-sort', 'ascending')
+  await expect.poll(size).toBe(before + 2)
 })
 
 test('table columns: a choice follows its person only, stays reset, and a refused save is tried again', async ({
@@ -9402,7 +9474,7 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   inFreeZone('DELTA')
   order('SO', 'SO-UP', '2026-12-11')
   order('PO', 'PO-UP-1', '2026-12-11')
-  order('PO', 'PO-WAITS', '2026-12-11')
+  order('PO', 'PO-AT-ONCE', '2026-12-11')
   checked('sales_orders', 'SO-UP')
   checked('purchase_orders', 'PO-UP-1')
   screenSql(`insert into core.org_locations (org_uid, name_ar, name_en, country_code)
@@ -9452,8 +9524,8 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   await main.getByLabel('VENDOR *').selectOption(party)
   await main.getByLabel('Search an order, goods or an organization').fill('PO-')
   await add('PO-UP-1 / 1').click()
-  // nobody has compared the approval of the other one with the ERP yet
-  await expect(main.getByText('PO-WAITS')).toHaveCount(0)
+  // an order counts as soon as it is saved: nobody has to look at the other one first
+  await expect(add('PO-AT-ONCE / 1')).toBeVisible()
   await main.getByLabel('QUANTITY').fill('21')
   await main.getByPlaceholder('Brief description of the request').fill('Tea')
   await create.click()
@@ -9659,32 +9731,23 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   await expect(main.getByText('· ON HOLD')).toBeVisible()
 })
 
-test('approved orders: a line that waits says so, a second person compares it with the ERP, then it may go', async ({
+test('uploaded orders: a purchase order counts as approved at once, and its line starts a shipment', async ({
   page,
 }) => {
   screenSql(`select t.class('AP-RAW', 'RAW');
     select t.as_person('purchaser');
     select public.fn_save_orders('PO', jsonb_build_array(jsonb_build_object('order_no', 'PO-CHECK', 'order_date', '2026-12-10',
-      'stakeholder_id', t.id('DELTA'), 'currency', 'USD', 'approved_on', '2026-12-11', 'approved_by', 'Mona', 'approval_ref', 'ERP-10',
+      'stakeholder_id', t.id('DELTA'), 'currency', 'USD',
       'lines', '[{"line_no": 1, "item_code": "AP-RAW", "description_en": "Cotton", "uom": "KG", "qty": 500, "unit_price": 2}]'::jsonb)))`)
   await signIn(page, 'manager')
-  await page.goto('/orders/approved')
+  await page.goto('/approvals') // nothing about the order waits for anybody
   const main = page.getByRole('main')
+  await expect(main.getByText('WAITS FOR A SECOND PERSON')).toBeVisible()
+  await expect(main.getByText('PO-CHECK')).toHaveCount(0)
+
+  await page.goto('/orders/approved') // the page of before opens the lines of the purchase orders
+  await page.waitForURL(/orders\/purchase\?tab=lines/)
   const row = main.getByRole('row').filter({ hasText: 'PO-CHECK / 1' })
-  await main.getByLabel('Search an order, goods or an organization').fill('PO-CHECK')
-  await main.getByRole('button', { name: /^NOT ALLOWED/ }).click()
-  await expect(row).toContainText('AP-RAW')
-  await expect(row.getByRole('checkbox')).toHaveCount(0)
-
-  await page.goto('/approvals')
-  const waits = main.getByRole('row').filter({ hasText: 'PO-CHECK' })
-  const drawer = page.getByRole('dialog')
-  await waits.getByRole('button', { name: 'APPROVE' }).click()
-  await drawer.getByLabel(/WHAT YOU COMPARED/).fill('Order, day and number seen in the ERP')
-  await drawer.getByRole('button', { name: 'SAVE' }).click()
-  await expect(waits).toHaveCount(0)
-
-  await page.goto('/orders/approved')
   await main.getByLabel('Search an order, goods or an organization').fill('PO-CHECK')
   await row.getByRole('checkbox').check()
   await main.getByRole('button', { name: 'START A SHIPMENT' }).click()
@@ -9692,7 +9755,7 @@ test('approved orders: a line that waits says so, a second person compares it wi
   await expect(main.getByLabel('QUANTITY')).toHaveValue('500')
 })
 
-test('approved orders: a machine stays blocked until its use is named and a second person approved a rule', async ({
+test('uploaded orders: a machine stays blocked until its use is named and a second person approved a rule', async ({
   page,
 }) => {
   screenSql(`select t.class('AP-PRESS', 'EQUIPMENT');
@@ -9701,16 +9764,9 @@ test('approved orders: a machine stays blocked until its use is named and a seco
       'stakeholder_id', t.id('DELTA'), 'currency', 'USD', 'approved_on', '2026-12-11', 'approved_by', 'Mona', 'approval_ref', 'ERP-11',
       'lines', '[{"line_no": 1, "item_code": "AP-PRESS", "description_en": "Press", "uom": "KG", "qty": 1, "unit_price": 900}]'::jsonb)))`)
   await signIn(page, 'manager')
-  await page.goto('/approvals')
+  await page.goto('/orders/purchase?tab=classes')
   const main = page.getByRole('main')
   const form = page.getByRole('dialog')
-  const waits = main.getByRole('row').filter({ hasText: 'PO-PRESS' })
-  await waits.getByRole('button', { name: 'APPROVE' }).click()
-  await form.getByLabel(/WHAT YOU COMPARED/).fill('Order, day and number seen in the ERP')
-  await form.getByRole('button', { name: 'SAVE' }).click()
-  await expect(waits).toHaveCount(0)
-
-  await page.goto('/orders/approved')
   await main.getByRole('button', { name: 'MACHINERY, TOOLS AND SAMPLES', exact: true }).click()
   const line = main.getByRole('row').filter({ hasText: 'PO-PRESS / 1' })
   await expect(line).toContainText('need an approved rule for this use and day')
@@ -12456,7 +12512,6 @@ test('from an approved order to Finance: every step on its own page, by the peop
     select public.fn_module_save('CST', true), public.fn_module_save('LCM', true);
     select public.fn_obl_treatment_save('{"component": "DUTY", "regime": "HOME_USE", "accounting": "COST_OF_GOODS", "recovery": "NO", "basis": "Accounting policy", "account": "1310", "valid_from": "2020-01-01"}')
       where not exists (select 1 from cst.obligation_treatment where component = 'DUTY' and regime = 'HOME_USE')`)
-  addPerson('flow_checker', 'logistics_director', 'manager')
   for (const [who, role] of Object.entries({ flow_judge: 'FINANCE_MANAGER', flow_books: 'FINANCE_ACCOUNTANT' })) {
     addPerson(who, 'stakeholder_user', 'manager')
     screenSql(`insert into ops.work_role_grant (tenant_id, user_id, role_code)
@@ -12473,10 +12528,7 @@ test('from an approved order to Finance: every step on its own page, by the peop
       press: (name: string) => form.getByRole('button', { name, exact: true }).last().click(),
     }
   }
-  const [clerk, checker, judge, finance] = [
-    ...[await as('manager'), await as('flow_checker')],
-    ...[await as('flow_judge'), await as('flow_books')],
-  ]
+  const [clerk, judge, finance] = [await as('manager'), await as('flow_judge'), await as('flow_books')]
 
   // the order, as the ERP approved it
   inFreeZone('DELTA')
@@ -12500,16 +12552,8 @@ test('from an approved order to Finance: every step on its own page, by the peop
   await clerk.press('SAVE PO')
   await expect(clerk.form).toHaveCount(0)
 
-  // the one who wrote it cannot say that it agrees with the ERP; another person does
-  await checker.page.goto('/approvals')
-  const waits = checker.main.getByRole('row').filter({ hasText: no })
-  await waits.getByRole('button', { name: 'APPROVE' }).click()
-  await checker.form.getByLabel(/WHAT YOU COMPARED/).fill('Order, day and number seen in the ERP')
-  await checker.press('SAVE')
-  await expect(waits).toHaveCount(0)
-
-  // a shipment for the approved line
-  await clerk.page.goto('/orders/approved')
+  // an order that was entered is approved: a shipment for its line
+  await clerk.page.goto('/orders/purchase?tab=lines')
   await clerk.main.getByLabel('Search an order, goods or an organization').fill(no)
   await clerk.main
     .getByRole('row')

@@ -158,11 +158,6 @@ export function draftProblems(d: Draft, newParty: NewParty | null, headCols: Col
     ),
     ...when(!d.order_no.trim(), 'order number'),
     ...when(!d.order_date, 'order date'),
-    ...when(!d.approved_on && !!(d.approved_by.trim() || d.approval_ref.trim()), 'day of the approval'),
-    ...when(
-      !!d.approved_on && !d.approved_by.trim() && !d.approval_ref.trim(),
-      'who approved the order, or the number of the approval',
-    ),
     ...d.lines.filter(l => !goodLine(l)).map(l => `line ${l.line_no}`),
     ...when(!d.lines.length, 'at least one goods/service line'),
     ...emptyCols(headCols, d.extra),

@@ -49,11 +49,9 @@ describe('an uploaded order', () => {
     expect(check({ incoterm: 'FCA' })).toEqual([
       ['FCA needs its place: choose FCS (shipper premises) or FCC (carrier premises)'],
     ])
-    expect(check({ approved_by: 'Mona' })).toEqual([['The day of the approval is missing']])
-    expect(check({ approved_on: '2026-12-02' })).toEqual([
-      ['Who approved the order, or the approval number, is missing'],
-    ])
-    expect(check({ approved_on: '2026-12-02', approval_ref: '7' })).toEqual([[]])
+    // an uploaded order counts as approved, whatever its file says about the approval
+    expect(check({ approved_by: 'Mona' })).toEqual([[]])
+    expect(check({ approved_on: '2026-12-02' })).toEqual([[]])
     const refused = checkOrders([order()], { ...lists, parties: [party({ approval: 'rejected' })] })
     expect(refused[0]!.problems).toEqual(['Delta  Mills was rejected as an external organization'])
   })

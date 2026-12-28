@@ -30,8 +30,8 @@ export const itemTypeRemove = (db: Db, args: RpcArgs<'fn_item_type_remove'>) => 
 /** public.fn_item_type_save */
 export const itemTypeSave = (db: Db, args: RpcArgs<'fn_item_type_save'>) => db.rpc('fn_item_type_save', args)
 
-/** public.fn_items_page */
-export const itemsPage = (db: Db, args: RpcArgs<'fn_items_page'>) => db.rpc('fn_items_page', args)
+/** public.fn_items_page_by */
+export const itemsPage = (db: Db, args: RpcArgs<'fn_items_page_by'>) => db.rpc('fn_items_page_by', args)
 
 /** public.fn_itemx_category_remove */
 export const itemxCategoryRemove = (db: Db, args: RpcArgs<'fn_itemx_category_remove'>) =>

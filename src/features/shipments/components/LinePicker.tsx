@@ -98,9 +98,12 @@ function Sum({ chosen }: { chosen: Picked[] }) {
   )
 }
 
-export const SeeWhy = () => (
-  <Link href="/orders/approved" style={{ color: C.blue, textDecoration: 'underline' }}>
-    See why on APPROVED ORDERS
+export const SeeWhy = ({ kind }: { kind: OrderKind }) => (
+  <Link
+    href={kind === 'PO' ? '/orders/purchase?tab=lines' : '/orders/sales?tab=lines'}
+    style={{ color: C.blue, textDecoration: 'underline' }}
+  >
+    See why, line by line
   </Link>
 )
 
@@ -112,7 +115,7 @@ function Found({ queue, nothing, issued }: { queue: Queue; nothing: boolean; iss
   if (!nothing) return <Hint>Nothing found.</Hint>
   return (
     <div style={{ color: C.amber }}>
-      <Word>{WORDS[queue.kind].none}</Word> {!issued && <SeeWhy />}
+      <Word>{WORDS[queue.kind].none}</Word> {!issued && <SeeWhy kind={queue.kind} />}
     </div>
   )
 }

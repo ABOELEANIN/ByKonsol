@@ -1,5 +1,6 @@
 // Moving and resizing columns by the header cells of a table that React renders. Only listens and tags; adds no element.
 import { forward, isRtl } from '@/shared/lib/direction'
+import { nextSort } from '@/shared/lib/listRows'
 import { DEFAULT_W, MIN_W, droppedAt, type Meta, type Pref } from '@/shared/lib/tableLayout'
 
 export type Kit = {
@@ -8,7 +9,8 @@ export type Kit = {
   prefOf: (h: string) => Pref | undefined
   update: (h: string, fn: (p: Pref) => Pref) => void
 }
-const EDGE = 7
+/** How far from the line between two headers the pointer still takes it */
+const EDGE = 9
 const DRAG = 'text/x-byk-col'
 
 /** The cells of a header that can be changed: one row, no joined cells. */
@@ -38,20 +40,32 @@ function columnOf(th: HTMLTableCellElement, kit: Kit) {
   return { table, meta, label: meta.labels[(headerCells(table) || []).indexOf(th)] }
 }
 
-function resizable(th: HTMLTableCellElement, kit: Kit) {
-  const nearEdge = (x: number) => {
-    const r = th.getBoundingClientRect()
-    const past = isRtl() ? x - r.left : r.right - x
-    return past <= EDGE && past >= -2
-  }
-  th.addEventListener('pointermove', e => {
-    if (nearEdge(e.clientX)) th.setAttribute('data-tk-edge', '')
-    else th.removeAttribute('data-tk-edge')
+/** The header whose line is under the pointer: this one, or the one before it when the pointer is just past the line. */
+function takenAt(th: HTMLTableCellElement, x: number): HTMLTableCellElement | undefined {
+  return Array.from(th.parentElement?.children ?? []).find((c): c is HTMLTableCellElement => {
+    const r = c.getBoundingClientRect()
+    return r.width > 0 && Math.abs((isRtl() ? r.left : r.right) - x) <= EDGE
   })
-  th.addEventListener('pointerleave', () => th.removeAttribute('data-tk-edge'))
+}
+
+function resizable(th: HTMLTableCellElement, kit: Kit) {
+  let shown: Element | undefined
+  const show = (next: Element | undefined) => {
+    if (shown !== next) shown?.removeAttribute('data-tk-edge')
+    next?.setAttribute('data-tk-edge', '')
+    shown = next
+    th.style.cursor = next ? 'col-resize' : ''
+  }
+  th.addEventListener('pointermove', e => show(takenAt(th, e.clientX)))
+  th.addEventListener('pointerleave', () => show(undefined))
+  th.addEventListener('dragstart', e => {
+    if (!shown) return
+    e.preventDefault()
+    e.stopImmediatePropagation()
+  })
   th.addEventListener('pointerdown', e => {
-    if (!nearEdge(e.clientX)) return
-    const col = columnOf(th, kit)
+    const taken = e.button === 0 ? takenAt(th, e.clientX) : undefined
+    const col = taken && columnOf(taken, kit)
     if (!col) return
     e.preventDefault()
     e.stopPropagation()
@@ -96,10 +110,6 @@ function draggedColumn(e: DragEvent): { h: string; label: string } | null {
 function movable(th: HTMLTableCellElement, kit: Kit) {
   th.setAttribute('draggable', 'true')
   th.addEventListener('dragstart', e => {
-    if (th.hasAttribute('data-tk-edge')) {
-      e.preventDefault()
-      return
-    }
     const col = columnOf(th, kit)
     if (!col || !e.dataTransfer) return
     e.dataTransfer.effectAllowed = 'move'
@@ -128,7 +138,22 @@ function movable(th: HTMLTableCellElement, kit: Kit) {
   })
 }
 
+/** A click on the name of a column sorts by it: up, down, and then as the page had it. */
+function sorting(th: HTMLTableCellElement, kit: Kit) {
+  const sort = (e: Event) => {
+    const col = th.hasAttribute('data-tk-sort') ? columnOf(th, kit) : null
+    if (!col || (e.target as Element).closest('button, a, input, select, label')) return
+    e.preventDefault()
+    kit.update(col.meta.h, p => ({ ...p, sort: nextSort(p.sort ?? null, col.label) ?? undefined }))
+  }
+  th.addEventListener('click', sort)
+  th.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') sort(e)
+  })
+}
+
 export function bindHeader(th: HTMLTableCellElement, kit: Kit) {
+  sorting(th, kit)
   resizable(th, kit)
   movable(th, kit)
 }

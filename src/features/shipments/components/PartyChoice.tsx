@@ -69,7 +69,7 @@ export function PartyChoice({ kind, parties, chosen, issued = false, set }: Prop
       <Hint>{words.hint}</Hint>
       {!parties.length && (
         <div style={{ color: C.amber }}>
-          <Word>{words.none}</Word> {!issued && <SeeWhy />}
+          <Word>{words.none}</Word> {!issued && <SeeWhy kind={kind} />}
         </div>
       )}
     </div>
