@@ -82,6 +82,7 @@ function LineRow({
             col={c}
             value={l.extra?.[c.col_key]}
             style={cellIn}
+            over
             onChange={v => set({ extra: { ...(l.extra || {}), [c.col_key]: v } })}
           />
         </td>

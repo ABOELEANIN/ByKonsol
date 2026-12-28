@@ -12242,5 +12242,12 @@
   "The shipment has its number": "أصبح للشحنة رقمها",
   "Waits for the service provider": "بانتظار مزود الخدمة",
   "The goods left": "غادرت البضاعة",
-  "The goods arrived": "وصلت البضاعة"
+  "The goods arrived": "وصلت البضاعة",
+  "Choose the list the values come from": "اختر القائمة التي تأتي منها القيم",
+  "List the values come from": "القائمة التي تأتي منها القيم",
+  "— choose a list —": "— اختر قائمة —",
+  "Records of other organizations are never offered.": "لا تُعرض أبدًا سجلات المؤسسات الأخرى.",
+  "Shared lists": "القوائم المشتركة",
+  "Ports and places": "الموانئ والأماكن",
+  "Your organization's records": "سجلات مؤسستك"
 }

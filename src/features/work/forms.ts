@@ -2,7 +2,7 @@
 // app tables, and the layout grid (field positions and sizes).
 export { FormGrid, withLayouts, type Lay } from './components/FormGrid'
 export { FieldInput, useCurrencies } from './components/FieldInput'
-export { LookupSettings } from './components/Lookup'
+export { LookupInput, LookupSettings } from './components/Lookup'
 export { FIELD_TYPES, TYPE_LABEL, listOptions, type FieldType, type FormFieldDef } from './lib/fieldTypes'
 export { evalFormula, formulaRefs } from './lib/formula'
 export { initialValues } from './lib/formValues'

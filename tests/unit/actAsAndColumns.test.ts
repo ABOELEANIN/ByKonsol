@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // Acting for others, the portal search, logistics directors, an organization's own columns, one of the goods, steps of a
 // template and their documents, the days at a port, the choice of the language, and the pages of quotations and orders.
+import { readFileSync } from 'node:fs'
 import { act, type FunctionComponent, type ReactElement } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fakeDb } from './support/fakeDb'
@@ -45,6 +46,7 @@ import CompanyColumnsButton, {
   CompanyValues,
   withCompanyCols,
 } from '@/features/master-data/components/CompanyColumns'
+import { COLUMN_SOURCES } from '@/features/master-data/lib/columnSources'
 import { TableHead } from '@/features/master-data/components/tables/TableHead'
 import { TableList } from '@/features/master-data/components/tables/TableList'
 import { PortDaysLine, ShipPortDays } from '@/features/my-map/components/ship/ShipPortDays'
@@ -410,6 +412,57 @@ describe('columns of the organization', () => {
     expect(onChanged).toHaveBeenCalledTimes(2)
     await p.show({ code: 'ODD' })
     expect(p.text()).toBe('')
+  })
+
+  it('can take their values from a list that is approved, and only from one', async () => {
+    const place = { id: 'k3', label: 'Dock', type: 'lookup', options: { table: 'LOC' } }
+    start({ 'rpc.fn_table_columns': { ...INFO, custom: [place] } })
+    const p = await draw(CompanyColumnsButton, { code: 'PO' })
+    await p.press('+ COLUMNS')
+    expect(p.text()).toContain('DockLOOKUPLocations & Sites')
+    await p.press('+ ADD COLUMN')
+    await p.type('Country', '[placeholder^="Column name"]')
+    await p.type('lookup', '[aria-label="Type"]')
+    await p.press('SAVE COLUMN')
+    expect(p.text()).toContain('Choose the list the values come from')
+    expect(sent('fn_table_column_save')).toEqual([])
+    await p.type('CNT', '[aria-label="List the values come from"]')
+    await p.press('SAVE COLUMN')
+    expect(sent('fn_table_column_save')[0]).toMatchObject({ p_type: 'lookup', p_options: { table: 'CNT' } })
+    await p.press('EDIT')
+    expect(p.at.querySelector<HTMLSelectElement>('[aria-label="List the values come from"]')?.value).toBe('LOC')
+    await p.leave()
+  })
+
+  it('offer the same ten lists as the database', () => {
+    const sql = readFileSync('supabase/migrations/20261229150000_lookup_columns.sql', 'utf8')
+    const own = (yes: boolean) =>
+      [...sql.matchAll(/\('([A-Z]{3})', (true|false)\)/g)].filter(m => (m[2] === 'true') === yes)
+    const codes = (group: RegExp) => COLUMN_SOURCES.filter(s => group.test(s.group)).map(s => s.value)
+    expect(codes(/Shared/)).toEqual(own(false).map(m => m[1]))
+    expect(codes(/Your/)).toEqual(own(true).map(m => m[1]))
+  })
+
+  it('of the type Lookup ask the database by the column, never by a table', async () => {
+    start({ 'rpc.fn_column_lookup': [{ row_key: 'NILE-DOCK', data: { name: 'Dock' } }] })
+    const col = {
+      id: 'k3',
+      col_key: 'X_D',
+      label: 'Dock',
+      col_type: 'lookup',
+      options: [],
+      is_required: false,
+      position: 1,
+    }
+    const onChange = vi.fn()
+    const p = await draw(CompanyFields, { cols: [col], values: { X_D: 'OLD' }, onChange })
+    await vi.waitUntil(() => act(async () => !!p.at.querySelector('[aria-label="Dock"]')), 5000) // the picker loads by itself
+    const field = p.at.querySelector<HTMLInputElement>('[aria-label="Dock"]')
+    expect(field?.closest('label')).toBeNull()
+    expect(sent('fn_column_lookup')[0]).toEqual({ p_column: 'k3', p_key: 'OLD', p_q: null, p_limit: 1 })
+    await click(p.at.querySelector('[aria-label="Clear"]'))
+    expect(onChange).toHaveBeenCalledWith({ X_D: '' })
+    await p.leave()
   })
 
   it('are filled in and shown by their kind', async () => {

@@ -1,20 +1,30 @@
 'use client'
 // Company-specific columns (Portal Customer columns beside ByKONSOL's locked columns)
-import { useCallback, useEffect, useState, type CSSProperties, type Dispatch, type SetStateAction } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useState,
+  type CSSProperties,
+  type Dispatch,
+  type ReactNode,
+  type SetStateAction,
+} from 'react'
 import { createClient } from '@/infra/supabase/client'
-import { Btn, C, Input, mono, exo, errMsg } from '@/shared/ui/kit'
+import { Btn, C, Input, Select, mono, exo, errMsg } from '@/shared/ui/kit'
 import type { Db } from '@/infra/supabase/types'
 import { recordOf } from '@/shared/lib/answers'
 import { useLatest } from '@/shared/lib/useLatest'
 import { companyColumns, tableColumnRemove, tableColumnSave, tableColumns } from '../data/columns'
 import { Sign } from '@/shared/ui/Sign'
+import { COLUMN_SOURCES, sourceOf } from '../lib/columnSources'
+import { ColumnLookup } from './ColumnLookup'
 
 const CC_TARGETS = ['ITM', 'PRT', 'VND', 'CUS', 'LSP', 'LOC', 'PO', 'PO_LINE', 'SO', 'SO_LINE']
 type CCol = {
   id?: string
   col_key: string
   label: string
-  col_type: 'text' | 'number' | 'date' | 'yesno' | 'list'
+  col_type: 'text' | 'number' | 'date' | 'yesno' | 'list' | 'lookup'
   options: string[]
   is_required: boolean
   position: number
@@ -26,9 +36,10 @@ const TYPES: { v: CCol['col_type']; l: string }[] = [
   { v: 'date', l: 'Date' },
   { v: 'yesno', l: 'Yes / No' },
   { v: 'list', l: 'List' },
+  { v: 'lookup', l: 'Lookup' },
 ]
 const CO = '#4754E8'
-type CustomCol = { id: string; label: string; type: CCol['col_type']; options?: string[] | null; required?: boolean }
+type CustomCol = { id: string; label: string; type: CCol['col_type']; options?: unknown; required?: boolean }
 type ColInfo = { can_edit: boolean; mandatory: { key: string }[]; custom: CustomCol[] }
 
 type CColRow = CCol & { target: string }
@@ -66,7 +77,8 @@ export async function withCompanyCols<T extends { code: string; cols: { cx?: boo
         ...t.cols.filter(c => !c.cx),
         ...mine.map(c => ({
           n: c.col_key,
-          t: c.col_type,
+          t: c.col_type === 'lookup' ? 'text' : c.col_type,
+          ...(c.col_type === 'lookup' ? { look: c.id } : {}),
           ...(c.col_type === 'list' && c.options.length ? { list: c.options } : {}),
           ...(c.is_required ? { req: true } : {}),
           cx: true,
@@ -115,19 +127,20 @@ const inStyle: CSSProperties = {
   width: '100%',
 }
 
-export function CompanyCellInput({
-  col,
-  value,
-  onChange,
-  disabled,
-  style,
-}: {
+type CellProps = {
   col: CCol
   value: unknown
   onChange: (v: string) => void
   disabled?: boolean
   style?: CSSProperties
-}) {
+}
+/** The field of an own column. over: it stands inside a table that scrolls */
+export function CompanyCellInput({ over, ...p }: CellProps & { over?: boolean }) {
+  const { col, value, onChange, disabled } = p
+  if (col.col_type !== 'lookup' || !col.id) return <TypedCell {...p} />
+  return <ColumnLookup column={col.id} label={col.label} {...{ value, onChange, disabled, over }} />
+}
+function TypedCell({ col, value, onChange, disabled, style }: CellProps) {
   const v = value ?? ''
   const st = { ...inStyle, ...(style || {}) }
   if (col.col_type === 'yesno' || (col.col_type === 'list' && col.options.length)) {
@@ -168,6 +181,12 @@ export function CompanyCellInput({
   )
 }
 
+/** A name above its field. A lookup has buttons of its own, and a label around them would send their clicks back to the field. */
+function OwnField({ lookup, children }: { lookup: boolean; children: ReactNode }) {
+  const style: CSSProperties = { display: 'flex', flexDirection: 'column', gap: 6 }
+  return lookup ? <div style={style}>{children}</div> : <label style={style}>{children}</label>
+}
+
 /** Order header fields for the company's own columns. */
 export function CompanyFields({
   cols,
@@ -184,7 +203,7 @@ export function CompanyFields({
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
       {cols.map(c => (
-        <label key={c.col_key} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <OwnField key={c.col_key} lookup={c.col_type === 'lookup'}>
           <span style={{ fontFamily: mono, fontSize: 12, color: CO, letterSpacing: '0.03em' }}>
             {c.label.toUpperCase()}
             {c.is_required ? ' *' : ''}
@@ -195,7 +214,7 @@ export function CompanyFields({
             disabled={disabled}
             onChange={v => onChange({ ...(values || {}), [c.col_key]: v })}
           />
-        </label>
+        </OwnField>
       ))}
     </div>
   )
@@ -260,6 +279,11 @@ function OwnColumn({
       <span style={{ fontFamily: mono, fontSize: 11, color: C.faint }}>
         {(TYPES.find(t => t.v === c.type)?.l || c.type).toUpperCase()}
       </span>
+      {c.type === 'lookup' && (
+        <span style={{ fontFamily: exo, fontSize: 13, color: C.sec }}>
+          {COLUMN_SOURCES.find(s => s.value === sourceOf(c.options))?.label}
+        </span>
+      )}
       <Btn small variant="ghost" color={C.sec} disabled={busy} onClick={onEdit}>
         EDIT
       </Btn>
@@ -271,12 +295,30 @@ function OwnColumn({
 }
 
 const lab: CSSProperties = { fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em' }
-type ColForm = { id?: string; label: string; type: CCol['col_type']; options: string; required: boolean }
+type ColForm = {
+  id?: string
+  label: string
+  type: CCol['col_type']
+  options: string
+  source: string
+  required: boolean
+}
 const choicesOf = (typed: string) =>
   typed
     .split(',')
     .map(s => s.trim())
     .filter(Boolean)
+
+/** What is kept with the column: the choices of a list, or which list a lookup uses; else what is still missing */
+function optionsOf({ type, options, source }: ColForm): { options: string[] | { table: string }; wrong?: string } {
+  if (type === 'lookup')
+    return { options: { table: source }, wrong: source ? '' : 'Choose the list the values come from' }
+  const choices = type === 'list' ? choicesOf(options) : []
+  return {
+    options: choices,
+    wrong: type === 'list' && !choices.length ? 'Type the list choices, separated by commas' : '',
+  }
+}
 
 type FormProps = { f: ColForm; setF: (f: ColForm | null) => void; busy: boolean; save: () => void }
 function ColumnForm({ f, setF, busy, save }: FormProps) {
@@ -315,6 +357,20 @@ function ColumnForm({ f, setF, busy, save }: FormProps) {
           placeholder="Choices, separated by commas"
           onChange={e => setF({ ...f, options: e.target.value })}
         />
+      )}
+      {f.type === 'lookup' && (
+        <>
+          <Select
+            aria-label="List the values come from"
+            value={f.source}
+            placeholder="— choose a list —"
+            options={COLUMN_SOURCES}
+            onChange={source => setF({ ...f, source })}
+          />
+          <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, lineHeight: 1.5 }}>
+            Records of other organizations are never offered.
+          </div>
+        </>
       )}
       <label
         style={{
@@ -385,9 +441,9 @@ function OwnColumns({ supabase, target, info, f, setF, msg, setMsg, reload }: Pa
       setMsg({ t: 'Give the column a name', ok: false })
       return
     }
-    const options = f.type === 'list' ? choicesOf(f.options) : []
-    if (f.type === 'list' && !options.length) {
-      setMsg({ t: 'Type the list choices, separated by commas', ok: false })
+    const { options, wrong } = optionsOf(f)
+    if (wrong) {
+      setMsg({ t: wrong, ok: false })
       return
     }
     setBusy(true)
@@ -444,7 +500,8 @@ function OwnColumns({ supabase, target, info, f, setF, msg, setMsg, reload }: Pa
               id: c.id,
               label: c.label,
               type: c.type,
-              options: (c.options || []).join(', '),
+              options: Array.isArray(c.options) ? c.options.join(', ') : '',
+              source: sourceOf(c.options),
               required: !!c.required,
             })
           }
@@ -458,7 +515,7 @@ function OwnColumns({ supabase, target, info, f, setF, msg, setMsg, reload }: Pa
             small
             color={CO}
             onClick={() => {
-              setF({ label: '', type: 'text', options: '', required: false })
+              setF({ label: '', type: 'text', options: '', source: '', required: false })
               setMsg(null)
             }}
           >

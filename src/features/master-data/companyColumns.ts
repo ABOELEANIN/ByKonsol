@@ -7,3 +7,4 @@ export {
   CompanyFields,
   CompanyValues,
 } from './components/CompanyColumns'
+export { ColumnLookup } from './components/ColumnLookup'

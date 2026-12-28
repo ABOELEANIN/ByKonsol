@@ -13,6 +13,7 @@ export interface LookupCfg {
   filter?: LookupFilter | null
   once?: boolean // offer each saved value one time, also when several rows have it
   fill?: { col: string; field: string }[] // copy these columns into other fields when a row is picked
+  column?: string // an organization's own column: the database knows its list, the screen only names the column
 }
 
 /** A table of the app has its schema in its code; a Master Data list has a short code without a dot. */

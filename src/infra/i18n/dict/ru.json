@@ -12242,5 +12242,12 @@
   "The shipment has its number": "У отправки есть номер",
   "Waits for the service provider": "Ожидает поставщика услуг",
   "The goods left": "Товар отправлен",
-  "The goods arrived": "Товар прибыл"
+  "The goods arrived": "Товар прибыл",
+  "Choose the list the values come from": "Выберите список, из которого берутся значения",
+  "List the values come from": "Список, из которого берутся значения",
+  "— choose a list —": "— выберите список —",
+  "Records of other organizations are never offered.": "Записи других организаций никогда не предлагаются.",
+  "Shared lists": "Общие списки",
+  "Ports and places": "Порты и места",
+  "Your organization's records": "Записи вашей организации"
 }

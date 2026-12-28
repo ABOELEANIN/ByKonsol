@@ -12242,5 +12242,12 @@
   "The shipment has its number": "शिपमेंट को उसका नंबर मिल गया है",
   "Waits for the service provider": "सेवा प्रदाता की प्रतीक्षा है",
   "The goods left": "माल रवाना हो गया",
-  "The goods arrived": "माल पहुँच गया"
+  "The goods arrived": "माल पहुँच गया",
+  "Choose the list the values come from": "वह सूची चुनें जिससे मान आते हैं",
+  "List the values come from": "सूची जिससे मान आते हैं",
+  "— choose a list —": "— सूची चुनें —",
+  "Records of other organizations are never offered.": "अन्य संगठनों के रिकॉर्ड कभी नहीं दिखाए जाते।",
+  "Shared lists": "साझा सूचियाँ",
+  "Ports and places": "बंदरगाह और स्थान",
+  "Your organization's records": "आपके संगठन के रिकॉर्ड"
 }

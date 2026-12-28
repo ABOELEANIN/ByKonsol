@@ -3,19 +3,16 @@ import { type Dispatch, type SetStateAction } from 'react'
 import { Field, Input, Select } from '@/shared/ui/kit'
 import { fmtAttr, s, type ItemRow, type Meta } from '../../lib/itemForm'
 import { lab } from '../itemStyles'
+import { ColumnLookup } from '@/features/master-data/companyColumns'
 
-function ColumnInput({
-  c,
-  v,
-  w,
-  set,
-}: {
-  c: Meta['columns'][number]
-  v: unknown
-  w: boolean
-  set: (v: unknown) => void
-}) {
+type InputProps = { c: Meta['columns'][number]; v: unknown; set: (v: unknown) => void }
+function ColumnInput({ w, ...p }: InputProps & { w: boolean }) {
+  const { c, v, set } = p
   if (!w) return <Input value={fmtAttr(v)} disabled />
+  if (c.type === 'lookup' && c.id) return <ColumnLookup column={c.id} label={c.label} value={v} onChange={set} />
+  return <TypedInput {...p} />
+}
+function TypedInput({ c, v, set }: InputProps) {
   return c.type === 'yesno' ? (
     <Select
       value={v === true ? 'Y' : v === false ? 'N' : ''}

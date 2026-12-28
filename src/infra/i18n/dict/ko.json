@@ -12242,5 +12242,12 @@
   "The shipment has its number": "배송 번호가 부여되었습니다",
   "Waits for the service provider": "서비스 업체를 기다리는 중",
   "The goods left": "화물이 출발했습니다",
-  "The goods arrived": "화물이 도착했습니다"
+  "The goods arrived": "화물이 도착했습니다",
+  "Choose the list the values come from": "값을 가져올 목록을 선택하세요",
+  "List the values come from": "값을 가져오는 목록",
+  "— choose a list —": "— 목록 선택 —",
+  "Records of other organizations are never offered.": "다른 조직의 기록은 절대 제공되지 않습니다.",
+  "Shared lists": "공유 목록",
+  "Ports and places": "항구 및 장소",
+  "Your organization's records": "귀 조직의 기록"
 }

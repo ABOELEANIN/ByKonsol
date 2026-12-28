@@ -11,6 +11,7 @@ import { NoAnswer } from '@/shared/ui/NoAnswer'
 import PortPicker from '@/shared/ui/PortPicker'
 import { blank, Chip, Picture } from './masterTablesShared'
 import type { EditRow, Tbl } from './masterTablesShared'
+import { ColumnLookup } from './ColumnLookup'
 
 type Named = { id: string; name: string }
 /** Who a row of this organization can be assigned to: its departments, and the external organizations linked to it. */
@@ -179,6 +180,8 @@ const Typed = ({ c, v, set, canWrite, name, keys }: CellProps) => (
 )
 function Cell(p: CellProps) {
   const { c, v, set, canWrite } = p
+  if (c.look)
+    return <ColumnLookup column={c.look} label={c.label || c.n} value={v} disabled={!canWrite} onChange={set} />
   const options = choicesOf(c)
   if (options) return <Select value={String(v)} disabled={!canWrite} onChange={set} placeholder="—" options={options} />
   if (c.ref === 'UNL' && canWrite) return <PortPicker value={String(v)} onChange={set} />

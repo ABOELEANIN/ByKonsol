@@ -12242,5 +12242,12 @@
   "The shipment has its number": "货运已有编号",
   "Waits for the service provider": "等待服务商",
   "The goods left": "货物已出发",
-  "The goods arrived": "货物已到达"
+  "The goods arrived": "货物已到达",
+  "Choose the list the values come from": "请选择数值来源的列表",
+  "List the values come from": "数值来源的列表",
+  "— choose a list —": "— 选择列表 —",
+  "Records of other organizations are never offered.": "绝不会提供其他组织的记录。",
+  "Shared lists": "共享列表",
+  "Ports and places": "港口和地点",
+  "Your organization's records": "贵组织的记录"
 }

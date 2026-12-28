@@ -11418,6 +11418,32 @@ test("an organization's own columns are made, filled in on an order, changed and
   await expect(panel.getByText('YOUR COLUMNS (1)')).toBeVisible()
   await panel.getByRole('button', { name: 'CLOSE' }).click()
   await expect(drawer.getByLabel('Inspected', { exact: true })).toHaveValue('Y')
+
+  // a lookup takes its values from an approved list: only the goods of the own organization, chosen and never typed freely
+  screenSql(`select set_config('request.jwt.claims', json_build_object('sub', u.id, 'role', 'authenticated')::text, false),
+      public.fn_item_save(u.tenant_id, jsonb_build_object('item_code', 'LOOK-' || left(u.username, 5), 'description', 'Look ' || u.username), true)
+    from public.users u where u.username in ('delta_manager', 'other_manager') order by u.username`)
+  for (const [place, name] of [
+    [0, 'Spare part'],
+    [1, 'Line part'],
+  ] as const) {
+    await drawer.getByRole('button', { name: '+ COLUMNS' }).nth(place).click()
+    await panel.getByRole('button', { name: '+ ADD COLUMN' }).click()
+    await panel.getByPlaceholder(/^Column name/).fill(name)
+    await panel.getByLabel('Type').selectOption('lookup')
+    await panel.getByRole('button', { name: 'SAVE COLUMN' }).click()
+    await expect(panel.getByText('Choose the list the values come from')).toBeVisible()
+    await expect(panel.getByLabel('List the values come from').getByRole('option')).toHaveCount(11)
+    await panel.getByLabel('List the values come from').selectOption('Goods & Services')
+    await panel.getByRole('button', { name: 'SAVE COLUMN' }).click()
+    await expect(panel.getByText(`${name} saved`)).toBeVisible()
+    await panel.getByRole('button', { name: 'CLOSE' }).click()
+    const part = drawer.getByLabel(name, { exact: true }).first()
+    await part.fill('LOOK-')
+    await expect(page.getByRole('option', { name: /LOOK-/ })).toHaveText([/LOOK-delta/i])
+    await page.getByRole('option', { name: /LOOK-delta/i }).click()
+    await expect(part).toHaveValue(/LOOK-DELTA — Look delta_manager/i)
+  }
 })
 
 test('mail and document switches: unreadable is told, a refusal changes nothing, a page that is off says so', async ({
