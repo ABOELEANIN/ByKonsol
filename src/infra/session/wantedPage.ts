@@ -4,10 +4,14 @@ export const WANTED = 'byk_wanted'
 const SECONDS = 600
 /** Steps of the sign-in itself, never a page somebody wanted */
 const STEPS = /^\/(login|start|mfa|onboarding|account\/password|auth)(\/|\?|$)/
+/** Files that the browser fetches by itself, such as the map storage script /map-sw.js, are not pages either */
+const FILES = /^[^?]*\.(js|mjs|css|map|json|webmanifest|txt|xml|ico|png|jpe?g|webp|svg|glb|bin|woff2?)(\?|$)/i
 
 /** Only a page of this site: the browser reads "//other.site" and "/\other.site" as another address. */
 const safe = (page: string) =>
-  /^\/[A-Za-z0-9]/.test(page) && page.length <= 500 && !/[\\\s]/.test(page) && !STEPS.test(page) ? page : ''
+  /^\/[A-Za-z0-9]/.test(page) && page.length <= 500 && !/[\\\s]/.test(page) && !STEPS.test(page) && !FILES.test(page)
+    ? page
+    : ''
 
 /** The page that the cookie names, as the server reads it, or nothing. */
 export const wantedPage = (value: string | undefined) => safe(value ?? '')

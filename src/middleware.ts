@@ -14,10 +14,14 @@ const goesOn = (request: NextRequest, path: string) =>
   path.startsWith('/api/') &&
   (!demoMayNot(request.method, path) || !request.cookies.getAll().some(c => c.name.startsWith('sb-')))
 
-/** To the sign-in page; the page that the visitor wanted waits until then. Pages that the app fetches by itself do not count. */
+/** What the app or the browser fetches by itself (parts of a page, scripts, pictures), not a page that somebody opens */
+const byItself = (headers: Headers) =>
+  headers.has('rsc') || (headers.get('sec-fetch-dest') ?? 'document') !== 'document'
+
+/** To the sign-in page; the page that the visitor wanted waits until then. What is fetched by itself does not count. */
 function toSignIn(request: NextRequest, csp: string) {
   const url = request.nextUrl.clone()
-  const wanted = request.headers.has('rsc') ? null : wantedCookie(url.pathname + url.search, url.protocol === 'https:')
+  const wanted = byItself(request.headers) ? null : wantedCookie(url.pathname + url.search, url.protocol === 'https:')
   url.pathname = '/login'
   const redirect = NextResponse.redirect(url)
   redirect.headers.set('content-security-policy', csp)
