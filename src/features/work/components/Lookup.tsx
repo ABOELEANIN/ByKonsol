@@ -8,13 +8,14 @@ import { rowsOf, unread } from '@/shared/lib/answers'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { cfgFor, isAppTable, isFiltered, type LookupCfg, type SourceTable } from '../lib/lookupCfg'
 import { columnChoices } from '../lib/columnNames'
+import { isRtl } from '@/shared/lib/direction'
 
 export interface LookupRow {
   row_key: string
   data: Record<string, unknown>
 }
 
-const valueOf = (cfg: LookupCfg, r: LookupRow) => String((cfg.value && r.data?.[cfg.value]) ?? r.row_key)
+const valueOf = (cfg: LookupCfg, r: LookupRow) => String((cfg.value ? r.data?.[cfg.value] : null) ?? r.row_key)
 const labelOf = (cfg: LookupCfg, r: LookupRow) =>
   cfg.show
     .map(c => r.data?.[c])
@@ -30,6 +31,10 @@ type PickerProps = {
   filterVal?: string
   disabled?: boolean
   accent?: string
+  /** Its name for a screen reader */
+  label?: string
+  /** Inside a table that scrolls: the list lies over the page, so the table does not cut it off */
+  over?: boolean
 }
 type Supabase = ReturnType<typeof createClient>
 
@@ -200,9 +205,39 @@ function Results({ m, cfg, filterVal, accent }: { m: Lookup; cfg: LookupCfg; fil
   ))
 }
 
+/** Where the list lies: under its field, or over the page at the place where the field is now */
+function listPlace(over: boolean | undefined, field: HTMLElement | null): React.CSSProperties {
+  const r = over ? field?.getBoundingClientRect() : undefined
+  if (!r) return { position: 'absolute', zIndex: 30, insetInlineStart: 0, insetInlineEnd: 0, top: 'calc(100% + 4px)' }
+  const width = Math.max(r.width, 300)
+  const left = Math.max(Math.min(isRtl() ? r.right - width : r.left, window.innerWidth - width - 8), 8)
+  return { position: 'fixed', zIndex: 1200, left, top: r.bottom + 4, width }
+}
+
+type FoundProps = { m: Lookup; cfg: LookupCfg; filterVal?: string; accent: string; over?: boolean }
+function Found({ m, cfg, filterVal, accent, over }: FoundProps) {
+  return (
+    <div
+      role="listbox"
+      style={{
+        ...listPlace(over, m.box.current),
+        maxHeight: 280,
+        overflowY: 'auto',
+        background: C.surface,
+        border: `1px solid ${C.line}`,
+        borderRadius: 8,
+        boxShadow: '0 12px 30px rgba(0,0,0,.35)',
+      }}
+    >
+      <Results {...{ m, cfg, filterVal, accent }} />
+      {m.rows.length === 30 && <div style={hint}>SHOWING FIRST 30 — TYPE TO NARROW</div>}
+    </div>
+  )
+}
+
 /** Search-as-you-type picker over a table of the app (respects the viewer's access) */
 export function LookupInput(p: PickerProps) {
-  const { cfg, value, filterVal, disabled, accent = C.blue } = p
+  const { cfg, value, filterVal, disabled, accent = C.blue, label = 'Search', over } = p
   const m = useLookup(p)
   const { open, blocked } = m
   return (
@@ -224,7 +259,7 @@ export function LookupInput(p: PickerProps) {
           <path d="m20 20-3.5-3.5" />
         </svg>
         <input
-          aria-label="Search"
+          aria-label={label}
           disabled={disabled || blocked}
           value={m.shown}
           placeholder={m.hintText}
@@ -245,27 +280,7 @@ export function LookupInput(p: PickerProps) {
         />
         {value && !disabled && <Clear pick={m.pick} />}
       </div>
-      {open && !blocked && (
-        <div
-          role="listbox"
-          style={{
-            position: 'absolute',
-            zIndex: 30,
-            insetInlineStart: 0,
-            insetInlineEnd: 0,
-            top: 'calc(100% + 4px)',
-            maxHeight: 280,
-            overflowY: 'auto',
-            background: C.surface,
-            border: `1px solid ${C.line}`,
-            borderRadius: 8,
-            boxShadow: '0 12px 30px rgba(0,0,0,.35)',
-          }}
-        >
-          <Results {...{ m, cfg, filterVal, accent }} />
-          {m.rows.length === 30 && <div style={hint}>SHOWING FIRST 30 — TYPE TO NARROW</div>}
-        </div>
-      )}
+      {open && !blocked && <Found {...{ m, cfg, filterVal, accent, over }} />}
     </div>
   )
 }

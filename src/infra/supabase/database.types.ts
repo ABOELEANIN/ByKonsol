@@ -3832,6 +3832,15 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_column_lookup: {
+        Args: {
+          p_column: string | null
+          p_q?: string | null
+          p_key?: string | null
+          p_limit?: number | null
+        }
+        Returns: { row_key: string | null; data: Json | null }[]
+      }
       fn_companies: {
         Args: {
           p_ids?: string[] | null

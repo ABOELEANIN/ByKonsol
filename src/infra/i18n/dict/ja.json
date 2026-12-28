@@ -12243,5 +12243,12 @@
   "The shipment has its number": "出荷番号が付きました",
   "Waits for the service provider": "サービス業者を待っています",
   "The goods left": "貨物が出発しました",
-  "The goods arrived": "貨物が到着しました"
+  "The goods arrived": "貨物が到着しました",
+  "Choose the list the values come from": "値の取得元のリストを選択してください",
+  "List the values come from": "値の取得元のリスト",
+  "— choose a list —": "— リストを選択 —",
+  "Records of other organizations are never offered.": "他の組織のレコードが表示されることはありません。",
+  "Shared lists": "共有リスト",
+  "Ports and places": "港と場所",
+  "Your organization's records": "自組織のレコード"
 }

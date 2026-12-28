@@ -41,7 +41,7 @@ export interface Meta {
   entry_mode?: EntryMode
   types: { code: string; name: string; name_ar: string; kind: string }[]
   uoms: { code: string; name: string; class: string }[]
-  columns: { key: string; label: string; type: string; options: unknown; required: boolean }[]
+  columns: { id?: string; key: string; label: string; type: string; options: unknown; required: boolean }[]
   companies: { tenant_id: string; organization_uid: string; name: string; items: number }[] | null
 }
 

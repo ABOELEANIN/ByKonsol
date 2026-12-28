@@ -82,6 +82,7 @@ function LineRow({
             col={c}
             value={l.extra?.[c.col_key]}
             style={cellIn}
+            over
             onChange={v => set({ extra: { ...(l.extra || {}), [c.col_key]: v } })}
           />
         </td>
@@ -118,7 +119,8 @@ export function OrderLines({ m, draft }: { m: OrdersM; draft: Draft }) {
           <CompanyColumnsButton code={kind + '_LINE'} small onChanged={reloadLine} />
         </PartTitle>
       </div>
-      <div style={{ overflowX: 'auto', border: '1px solid var(--byk-border)', borderRadius: 8 }}>
+      {/* a long order head must not squeeze the lines to nothing */}
+      <div style={{ overflowX: 'auto', flexShrink: 0, border: '1px solid var(--byk-border)', borderRadius: 8 }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 1100 }}>
           <thead>
             <tr>

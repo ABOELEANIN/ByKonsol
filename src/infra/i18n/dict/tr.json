@@ -12243,5 +12243,12 @@
   "The shipment has its number": "Sevkiyatın numarası var",
   "Waits for the service provider": "Hizmet sağlayıcı bekleniyor",
   "The goods left": "Mallar yola çıktı",
-  "The goods arrived": "Mallar vardı"
+  "The goods arrived": "Mallar vardı",
+  "Choose the list the values come from": "Değerlerin geleceği listeyi seçin",
+  "List the values come from": "Değerlerin geldiği liste",
+  "— choose a list —": "— bir liste seçin —",
+  "Records of other organizations are never offered.": "Diğer kuruluşların kayıtları hiçbir zaman sunulmaz.",
+  "Shared lists": "Ortak listeler",
+  "Ports and places": "Limanlar ve yerler",
+  "Your organization's records": "Kuruluşunuzun kayıtları"
 }

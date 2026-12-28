@@ -15,6 +15,8 @@ export interface Col {
   req?: boolean
   cx?: boolean
   label?: string
+  /** An own column of the type Lookup: its id */
+  look?: string
 }
 
 export interface Tbl {

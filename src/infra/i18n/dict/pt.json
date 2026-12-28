@@ -12243,5 +12243,12 @@
   "The shipment has its number": "A remessa tem o seu número",
   "Waits for the service provider": "Aguarda o prestador de serviços",
   "The goods left": "A mercadoria saiu",
-  "The goods arrived": "A mercadoria chegou"
+  "The goods arrived": "A mercadoria chegou",
+  "Choose the list the values come from": "Escolha a lista de onde vêm os valores",
+  "List the values come from": "Lista de onde vêm os valores",
+  "— choose a list —": "— escolha uma lista —",
+  "Records of other organizations are never offered.": "Os registos de outras organizações nunca são apresentados.",
+  "Shared lists": "Listas partilhadas",
+  "Ports and places": "Portos e locais",
+  "Your organization's records": "Registos da sua organização"
 }

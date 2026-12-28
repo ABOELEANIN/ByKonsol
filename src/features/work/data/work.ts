@@ -32,3 +32,6 @@ export const mdxLookup = (db: Db, args: RpcArgs<'mdx_lookup'>) => db.rpc('mdx_lo
 
 /** public.fn_app_table_rows: the same for a table that is not a Master Data list */
 export const appTableRows = (db: Db, args: RpcArgs<'fn_app_table_rows'>) => db.rpc('fn_app_table_rows', args)
+
+/** public.fn_column_lookup: the values an organization's own column can take, only of that organization */
+export const columnRows = (db: Db, args: RpcArgs<'fn_column_lookup'>) => db.rpc('fn_column_lookup', args)
