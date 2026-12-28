@@ -8,13 +8,16 @@ function dayComesFirst(): boolean {
   return parts.indexOf('28') < parts.indexOf('12')
 }
 
+/** 14:05, 14:05:30 and 2:05 pm behind a date, in milliseconds; 0 without a time, null when it is something else */
 function timeIn(rest: string): number | null {
   if (!rest.trim()) return 0
-  const m = /^[,\sT]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([ap]m)?$/i.exec(rest)
-  if (!m) return null
-  const half = m[4]?.toLowerCase()
-  const hour = half ? (Number(m[1]) % 12) + (half === 'pm' ? 12 : 0) : Number(m[1])
-  return ((hour * 60 + Number(m[2])) * 60 + Number(m[3] ?? 0)) * 1000
+  const clock = rest.replace(/^[,\sT]{1,3}/, '')
+  const half = /[ap]m$/i.exec(clock)?.[0].toLowerCase()
+  const parts = (half ? clock.slice(0, -2) : clock).trim().split(':')
+  if (clock === rest || ![2, 3].includes(parts.length) || !parts.every(p => /^\d{1,2}$/.test(p))) return null
+  const [h, min, sec = 0] = parts.map(Number)
+  const hour = half ? (h % 12) + (half === 'pm' ? 12 : 0) : h
+  return ((hour * 60 + min) * 60 + sec) * 1000
 }
 
 /** 28 Dec 2026, Dec 28, 2026, 28/12/2026 and 2026-12-28, each with or without a time; null when it is no date */
@@ -59,8 +62,11 @@ export function numberIn(v: string): number | null {
 
 /** A number with its unit or currency: USD 1,234.50, €5, 12 %, 5 orders. PO-10 and DE200 are codes, not amounts. */
 function amountIn(v: string): number | null {
-  const m = /^(?:[^\d\s-]{1,4}\s|\p{Sc})?(-?[\d.,]*\d)(?:\s?[^\d\s]{1,12})?$/u.exec(v)
-  return m ? numberIn(m[1]) : null
+  const plain = v.replace(/^[^\d\s-]{1,4}\s/, '').replace(/^\p{Sc}/u, '')
+  const amount = /^-?\d[\d.,]{0,20}/.exec(plain)?.[0]
+  if (!amount) return null
+  const unit = plain.slice(amount.length).trim()
+  return unit.length <= 12 && !/[\d\s]/.test(unit) ? numberIn(amount) : null
 }
 
 const isEmpty = (v: string) => v === '' || v === '—' || v === '-'
