@@ -9,6 +9,7 @@ import { PasswordBox } from '@/shared/ui/PasswordBox'
 import { passwordChanged } from '../data/signup'
 import AuthShell, { fieldStyle, Labelled, LINK, Notice, primaryBtn } from './AuthShell'
 import { newPasswordProblem } from '../lib/rules'
+import { currentFactor } from '@/shared/lib/signInCode'
 import { LEAKED_PASSWORD, leakedPassword, passwordRefusal } from '@/shared/lib/password'
 
 type Stage = 'loading' | 'form' | 'code' | 'dead'
@@ -168,7 +169,7 @@ export default function ResetClient() {
     setBusy(true)
     try {
       const { data, error: unread } = await supabase.auth.mfa.listFactors()
-      const factor = data?.totp.find(f => f.status === 'verified')
+      const factor = currentFactor(data?.totp ?? [])
       const { error } = factor
         ? await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code: code.replace(/\s/g, '') })
         : { error: unread ?? new Error('no factor') }

@@ -6,6 +6,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import SecurityPage from '@/app/(dashboard)/security/page'
 import TemplatesPage from '@/app/(dashboard)/templates/page'
 import DirectorClient from '@/features/director/components/DirectorClient'
+import { currentFactor } from '@/shared/lib/signInCode'
 import { useLayouts } from '@/shared/ui/table/useLayouts'
 import { fakeDb } from './support/fakeDb'
 import { screenOf } from './support/hook'
@@ -88,7 +89,10 @@ it("director's desk: every list of the chosen organization, searching, and worki
 
 /** The sign-in service; `refuse` names the step that does not work */
 const signIn = () => {
-  const is = { factors: [] as { id: string; status: string }[], refuse: {} as Record<string, unknown> }
+  const is = {
+    factors: [] as { id: string; status: string; created_at?: string }[],
+    refuse: {} as Record<string, unknown>,
+  }
   const step = (name: string, data: unknown = {}) =>
     vi.fn(async (_?: unknown) => (is.refuse[name] ? { data: null, error: is.refuse[name] } : { data, error: null }))
   const mfa = {
@@ -166,6 +170,42 @@ it('two-step sign-in: required for a role it cannot be turned off; not known is 
   expect(on.text()).toContain('it cannot be turned off')
   expect(on.button('TURN OFF')).toBeUndefined()
   await on.leave()
+})
+
+it('two-step sign-in: set up again; the old codes stop only when the new one is confirmed', async () => {
+  const { is, mfa } = signIn()
+  server.answers['rpc.me_role'] = 'super_admin'
+  const old = { id: 'old', status: 'verified', created_at: '2026-12-21T07:06:00Z' }
+  const fresh = { id: 'new', status: 'verified', created_at: '2026-12-28T09:00:00Z' }
+  is.factors = [old]
+  const part = await partOf(SecurityPage, {})
+  await part.press('SET UP AGAIN')
+  await part.press('CANCEL')
+  expect(mfa.unenroll.mock.calls).toEqual([[{ factorId: 'new' }]])
+  await part.press('SET UP AGAIN')
+  await part.type('111111')
+  is.refuse.verify = { message: 'Invalid TOTP code entered', status: 422 }
+  await part.press('VERIFY')
+  expect(mfa.unenroll).not.toHaveBeenCalledWith({ factorId: 'old' })
+  is.refuse = { unenroll: { message: 'No connection' } }
+  is.factors = [old, fresh]
+  await part.type('222222')
+  await part.press('VERIFY')
+  expect(part.text()).toContain('the old ones could not be switched off')
+  is.refuse = {}
+  mfa.unenroll.mockClear()
+  await part.press('SET UP AGAIN')
+  await part.type('333333')
+  await part.press('VERIFY')
+  expect(mfa.unenroll.mock.calls).toEqual([[{ factorId: 'old' }]])
+  expect(part.text()).toContain('You can delete the old entry')
+  await part.leave()
+})
+
+it('two-step sign-in: the code belongs to the newest confirmed entry', () => {
+  const of = (id: string, status: string, day: number) => ({ id, status, created_at: `2026-12-0${day}T08:00:00Z` })
+  expect(currentFactor([of('a', 'verified', 1), of('b', 'verified', 3), of('c', 'unverified', 5)])?.id).toBe('b')
+  expect(currentFactor([of('c', 'unverified', 5)])).toBeUndefined()
 })
 
 it('process templates: standard ones first, with their numbers; without the organizations there is no page', async () => {
