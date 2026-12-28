@@ -12236,5 +12236,11 @@
   "Smaller letters": "أحرف أصغر",
   "Larger letters": "أحرف أكبر",
   "ACTIONS": "الإجراءات",
-  "SELECTION": "الاختيار"
+  "SELECTION": "الاختيار",
+  "THE JOURNEY": "الرحلة",
+  "THE SHIPMENT": "الشحنة",
+  "The shipment has its number": "أصبح للشحنة رقمها",
+  "Waits for the service provider": "بانتظار مزود الخدمة",
+  "The goods left": "غادرت البضاعة",
+  "The goods arrived": "وصلت البضاعة"
 }

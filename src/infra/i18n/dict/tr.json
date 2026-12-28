@@ -12236,5 +12236,11 @@
   "Smaller letters": "Daha küçük harfler",
   "Larger letters": "Daha büyük harfler",
   "ACTIONS": "İŞLEMLER",
-  "SELECTION": "SEÇİM"
+  "SELECTION": "SEÇİM",
+  "THE JOURNEY": "YOLCULUK",
+  "THE SHIPMENT": "SEVKİYAT",
+  "The shipment has its number": "Sevkiyatın numarası var",
+  "Waits for the service provider": "Hizmet sağlayıcı bekleniyor",
+  "The goods left": "Mallar yola çıktı",
+  "The goods arrived": "Mallar vardı"
 }

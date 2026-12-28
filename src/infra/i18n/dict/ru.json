@@ -12236,5 +12236,11 @@
   "Smaller letters": "Буквы меньше",
   "Larger letters": "Буквы крупнее",
   "ACTIONS": "ДЕЙСТВИЯ",
-  "SELECTION": "ВЫБОР"
+  "SELECTION": "ВЫБОР",
+  "THE JOURNEY": "ПУТЬ",
+  "THE SHIPMENT": "ОТПРАВКА",
+  "The shipment has its number": "У отправки есть номер",
+  "Waits for the service provider": "Ожидает поставщика услуг",
+  "The goods left": "Товар отправлен",
+  "The goods arrived": "Товар прибыл"
 }

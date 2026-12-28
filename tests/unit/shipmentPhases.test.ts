@@ -64,11 +64,25 @@ describe('the process on the page of a shipment', () => {
     expect(shown('2026-12-28T10:00:00Z')).toMatch(/THE PLAN.*Route planned by the Logistics team.*28 Dec 2026.*Phase a/)
   })
 
+  it('ends with THE SHIPMENT and THE JOURNEY, without a process of its own', () => {
+    const m = { id: 's', reference: null, color: '#fff', canSkip: true, tools: [], created: '2026-12-27T10:00:00Z' }
+    const none = { carrier: null, vessel: null, voyage: null, docs: null, gate: null, etd: null, eta: null }
+    const shown = (atd: string | null, more: object = {}) =>
+      renderToStaticMarkup(
+        createElement(PhaseList, {
+          ...{ steps: [], m: { ...m, journey: { now: { ...none, atd, ata: null }, booking: null }, ...more } },
+        }),
+      )
+    expect(shown(null)).toMatch(/THE SHIPMENT.*has its number.*27 Dec 2026.*THE JOURNEY.*Waits for the Logistics team/)
+    expect(shown('2026-12-29T00:00:00Z')).toMatch(/THE JOURNEY.*The goods left.*29 Dec 2026/)
+    expect(shown(null, { request: true, journey: null })).toMatch(/THE SHIPMENT.*Waits for the Logistics team/)
+    expect(shown(null, { request: true, journey: null })).not.toContain('THE JOURNEY')
+  })
+
   it('no answer is not shown as "no steps"', () => {
     const m = { id: 's', reference: null, color: '#fff', canSkip: true, tools: [] }
     const shown = (steps: null | []) => renderToStaticMarkup(createElement(PhaseList, { steps, m }))
     expect(shown(null)).toContain('role="alert"')
-    expect(shown(null)).not.toContain('NO WORKFLOW STEPS')
-    expect(shown([])).toContain('NO WORKFLOW STEPS')
+    expect(shown([])).not.toContain('role="alert"')
   })
 })

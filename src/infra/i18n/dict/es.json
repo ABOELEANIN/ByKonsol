@@ -12236,5 +12236,11 @@
   "Smaller letters": "Letras más pequeñas",
   "Larger letters": "Letras más grandes",
   "ACTIONS": "ACCIONES",
-  "SELECTION": "SELECCIÓN"
+  "SELECTION": "SELECCIÓN",
+  "THE JOURNEY": "EL VIAJE",
+  "THE SHIPMENT": "EL ENVÍO",
+  "The shipment has its number": "El envío tiene su número",
+  "Waits for the service provider": "Espera al proveedor de servicios",
+  "The goods left": "La mercancía ha salido",
+  "The goods arrived": "La mercancía ha llegado"
 }

@@ -12236,5 +12236,11 @@
   "Smaller letters": "文字を小さく",
   "Larger letters": "文字を大きく",
   "ACTIONS": "操作",
-  "SELECTION": "選択"
+  "SELECTION": "選択",
+  "THE JOURNEY": "輸送の旅程",
+  "THE SHIPMENT": "出荷",
+  "The shipment has its number": "出荷番号が付きました",
+  "Waits for the service provider": "サービス業者を待っています",
+  "The goods left": "貨物が出発しました",
+  "The goods arrived": "貨物が到着しました"
 }

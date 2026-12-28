@@ -195,6 +195,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
           ...beginOf(detail),
           request: !!shipment.is_request,
           plan,
+          journey: journey as Journey | null,
           tools,
         }}
       />

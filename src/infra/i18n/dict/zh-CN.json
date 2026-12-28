@@ -12236,5 +12236,11 @@
   "Smaller letters": "缩小文字",
   "Larger letters": "放大文字",
   "ACTIONS": "操作",
-  "SELECTION": "选择"
+  "SELECTION": "选择",
+  "THE JOURNEY": "行程",
+  "THE SHIPMENT": "货运",
+  "The shipment has its number": "货运已有编号",
+  "Waits for the service provider": "等待服务商",
+  "The goods left": "货物已出发",
+  "The goods arrived": "货物已到达"
 }
