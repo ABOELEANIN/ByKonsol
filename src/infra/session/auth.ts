@@ -35,7 +35,12 @@ export async function startPageOr(db: AnyDb, usual: string): Promise<string> {
 export async function endActing(db: AnyDb, who: Parameters<typeof isDemoAccount>[0]) {
   if (isDemoAccount(who)) return
   try {
-    await Promise.all([db.rpc('fn_act_as_manager_stop'), db.rpc('fn_act_as_internal_stop'), db.rpc('fn_act_as_stop')])
+    await Promise.all([
+      db.rpc('fn_act_as_admin_stop'),
+      db.rpc('fn_act_as_manager_stop'),
+      db.rpc('fn_act_as_internal_stop'),
+      db.rpc('fn_act_as_stop'),
+    ])
   } catch {
     /* STOP ends it */
   }

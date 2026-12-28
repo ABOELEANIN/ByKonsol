@@ -50,7 +50,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <SessionGuard />
         <SecurityGuard
           role={me.portal_role}
-          k={String(me.tenant_id) + String(me.actingAsInternal) + String(me.actingAsManager)}
+          k={
+            String(me.tenant_id) +
+            String(me.actingAsInternal) +
+            String(me.actingAsManager) +
+            String(me.actingAsPortalAdmin)
+          }
         />
         <DirectorHome />
         <RealSpeed />

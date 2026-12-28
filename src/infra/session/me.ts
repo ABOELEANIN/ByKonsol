@@ -22,6 +22,8 @@ interface Me {
   isSuperAdmin: boolean
   /** Logistics Director (several Portal Customers) */
   isDirector?: boolean
+  /** Portal Super Admin acting as Portal Admin: without what only a Super Admin may do */
+  actingAsPortalAdmin?: boolean
   /** Portal admin acting as a Portal Customer's Logistics Manager: shown that manager's pages */
   actingAsManager?: boolean
   /** May open the process builder (processes, phases, steps, flow, step assignment, process map).
@@ -59,12 +61,13 @@ async function loadMe(): Promise<Me | null> {
   )
   if (!data) return null
   const is = rolesOf(data.portal_role)
-  const [org, aal, internal, external, manager, work] = await askRoles(supabase, user.id, data.tenant_id, is)
-  allNeeded(aal, internal, external, manager, work)
+  const [org, aal, internal, external, manager, work, asAdmin] = await askRoles(supabase, user.id, data.tenant_id, is)
+  allNeeded(aal, internal, external, manager, work, asAdmin)
   // 2FA gate (public.fn_aal2_ok): an admin whose sign-in was not confirmed with the code of an
   // authenticator app is not treated as an admin by the server.
   const confirmedAdmin = is.isAdmin && aal?.data !== false
-  const me = { ...meOf(data, org.data, confirmedAdmin), work: workOf(work) }
+  const own = { ...meOf(data, org.data, confirmedAdmin), work: workOf(work) }
+  const me = asPortalAdmin(own, asAdmin)
   const mayManage = confirmedAdmin || is.isDirector
   return actingAs(
     supabase,
@@ -82,7 +85,13 @@ function rolesOf(role: string | null) {
   const isAdmin = one('super_admin', 'portal_admin')
   const isDirector = one('logistics_director')
   const mayActAs = isAdmin || isDirector || one('logistics_manager')
-  return { isAdmin, isDirector, mayActAs, mayWork: mayActAs || one('stakeholder_user') }
+  return {
+    isAdmin,
+    isSuperAdmin: one('super_admin'),
+    isDirector,
+    mayActAs,
+    mayWork: mayActAs || one('stakeholder_user'),
+  }
 }
 
 /** The person themselves, or the one as whom they act now. */
@@ -153,15 +162,23 @@ function askRoles(supabase: Db, userId: string, tenantId: string, is: ReturnType
           .select('customer_id')
           .eq('user_id', userId)
           .is('ended_at', null)
+          .gt('started_at', new Date(Date.now() - 2 * 3600 * 1000).toISOString())
           .maybeSingle()
       : null,
     // of the person as whom somebody acts, when they do
     is.mayWork ? supabase.rpc('fn_my_work') : null,
+    askAsPortalAdmin(supabase, is.isSuperAdmin),
   ])
 }
 
+const askAsPortalAdmin = (supabase: Db, isSuperAdmin: boolean) =>
+  isSuperAdmin ? supabase.rpc('fn_acting_portal_admin') : null
+
 /** What nobody keeps while they act as somebody else. */
 const NO_ADMIN = { isPlatformAdmin: false, isSuperAdmin: false, isDirector: false, canBuildProcesses: false }
+
+const asPortalAdmin = (me: Me, answer: { data: boolean | null } | null): Me =>
+  answer?.data ? { ...me, portal_role: 'portal_admin', isSuperAdmin: false, actingAsPortalAdmin: true } : me
 
 type InternalPerson = {
   id?: string

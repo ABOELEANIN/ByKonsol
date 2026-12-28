@@ -2,6 +2,12 @@
 // Components call these instead of .rpc() (docs/adr/0006-data-access.md). Each returns the query unchanged.
 import type { Db, RpcArgs } from '@/infra/supabase/types'
 
+/** public.fn_act_as_admin_start: the Portal Super Admin works as Portal Admin. */
+export const actAsAdminStart = (db: Db) => db.rpc('fn_act_as_admin_start')
+
+/** public.fn_act_as_admin_stop */
+export const actAsAdminStop = (db: Db) => db.rpc('fn_act_as_admin_stop')
+
 /** public.fn_act_as_customers */
 export const actAsCustomers = (db: Db) => db.rpc('fn_act_as_customers')
 

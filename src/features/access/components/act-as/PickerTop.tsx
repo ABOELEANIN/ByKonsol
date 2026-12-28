@@ -6,6 +6,7 @@ import type { ActPicker } from '../../hooks/useActPicker'
 import type { Acting } from '../../hooks/useActing'
 
 const ACT_PICK = 'or pick one of its external organizations below'
+const ADMIN_VIEW = 'You see the pages and have the rights of a Portal Admin until you press STOP, for 2 hours at most.'
 
 type Props = { st: ActAsState; picker: ActPicker; acting: Acting }
 
@@ -31,6 +32,7 @@ export function PickerTop({ st, picker, acting }: Props) {
         </span>{' '}
         <span>Every step you do is recorded as done by you on their behalf.</span>
       </div>
+      {plat && st.admin_ok && !st.admin_active && <AdminChoice acting={acting} />}
       {plat && <CustomerChoice {...{ st, picker, acting }} />}
       <div style={{ display: 'flex', gap: 6, marginTop: 12 }}>
         {kinds.map(k => (
@@ -51,6 +53,19 @@ export function PickerTop({ st, picker, acting }: Props) {
     </div>
   )
 }
+
+/** The Portal Super Admin works with the pages and rights of a Portal Admin */
+const AdminChoice = ({ acting }: Pick<Props, 'acting'>) => (
+  <div style={{ marginTop: 12 }}>
+    <div style={lab}>PORTAL ADMIN</div>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4, flexWrap: 'wrap' }}>
+      <Btn small color={ACT_COLOR} disabled={acting.busy} onClick={acting.startAdmin}>
+        ACT AS PORTAL ADMIN
+      </Btn>
+      <span style={{ fontFamily: exo, fontSize: 12, color: C.faint }}>{ADMIN_VIEW}</span>
+    </div>
+  </div>
+)
 
 function CustomerChoice({ st, picker, acting }: Props) {
   const { customer, customers, pickCustomer } = picker
