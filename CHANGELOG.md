@@ -9,6 +9,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 - An organization can give its own column (+ COLUMNS) the type Lookup: the value is chosen from countries, ports, currencies, units, HS codes, modes of transport, or its own vendors,
   customers, goods & services and locations & sites. The database offers no records of another organization.
+- On a phone the lines of a purchase or sales order keep their height in the order's window; a long order head squeezed them out of sight.
 - Each mode of transport belongs to a master category: OFR Ocean Freight (FCL, LCL, CNS), AFR Air Freight (AFR, FEX), IRF International Road Freight (FTL, LTL, GRP) and DRF Mainland Road
   Freight (DOM, DEX). They are a list of Master Data, in 12 languages. THE JOURNEY of a shipment and the booking of the service provider show the category and the mode.
 - The lists of purchase and sales orders, and the check of an upload, name the goods and services of an order instead of counting them: the first three, and how many more.

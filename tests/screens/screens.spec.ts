@@ -11448,6 +11448,11 @@ test("an organization's own columns are made, filled in on an order, changed and
     await page.getByRole('option', { name: /LOOK-delta/i }).click()
     await expect(part).toHaveValue(/LOOK-DELTA — Look delta_manager/i)
   }
+  // on a phone the head of the order is long: the lines keep their height, so their fields can be touched
+  await page.setViewportSize({ width: 390, height: 844 })
+  await drawer.getByLabel('Line part', { exact: true }).first().click({ timeout: 5000 })
+  await drawer.getByLabel('Line part', { exact: true }).first().fill('LOOK-')
+  await expect(page.getByRole('option', { name: /LOOK-delta/i })).toBeVisible()
 })
 
 test('mail and document switches: unreadable is told, a refusal changes nothing, a page that is off says so', async ({
