@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// STEP 4, THE JOURNEY (docs/adr/0054): a booking is requested with the details or blank, and the service provider answers it.
+// STEP 4, THE JOURNEY (docs/adr/0055): a booking is requested with the details or blank, and the service provider answers it.
 import { beforeEach, expect, it, vi } from 'vitest'
 import JourneyCard from '@/features/shipments/components/detail/JourneyCard'
 import Booking from '@/features/shipments/components/portal/Booking'

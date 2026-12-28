@@ -107,7 +107,7 @@ function Booked({ b }: { b: Booking }) {
   )
 }
 
-/** MY PORTAL of a service provider: the bookings that are requested from it (docs/adr/0054) */
+/** MY PORTAL of a service provider: the bookings that are requested from it (docs/adr/0055) */
 export function BookingList({ bookings }: { bookings: Booking[] }) {
   return (
     <Table

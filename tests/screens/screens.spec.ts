@@ -2692,7 +2692,8 @@ test('organizations: the list, a new one, and an external organization that beco
     update core.organizations set org_uid = 'EG' || core.org_tax(organization_id), status = 'UNVERIFIED' where legal_name_en like 'Grow %';
     insert into public.tenant_stakeholders (tenant_id, stakeholder_id, category, approval_status) select n.organization_id, g.organization_id, 'VENDOR', 'approved'
       from core.organizations g, core.organizations n where g.legal_name_en = 'Grow Delta' and n.legal_name_en = 'Nile Foods'`)
-  await signIn(page, 'platform')
+  addPerson('grow_admin', 'portal_admin', 'platform') // it acts as a Logistics Manager
+  await signIn(page, 'grow_admin')
   await page.goto('/platform/organizations')
   await page.getByRole('button', { name: 'EXPAND', exact: true }).click()
   const main = page.getByRole('main')
@@ -2788,7 +2789,7 @@ test('organizations: the list, a new one, and an external organization that beco
   await expect(page.getByText('CONNECTED', { exact: true })).toBeVisible()
   await expect(page.getByText('“Welcome”')).toBeVisible()
   await expect(page.getByRole('button', { name: 'ACCEPT', exact: true })).toHaveCount(0)
-  screenSql(`delete from public.act_as_manager_sessions where user_id = md5('platform')::uuid`)
+  screenSql(`delete from public.act_as_manager_sessions where user_id = md5('grow_admin')::uuid`)
   await page.goto('/platform/organizations')
   await page.getByRole('button', { name: 'EXPAND', exact: true }).click()
   await page.getByPlaceholder('Search name or Tax ID…').fill('grow')
@@ -5349,14 +5350,43 @@ test('the list of shipments tells how many there are, not only how many are show
   await page.goto('/shipments')
   const main = page.getByRole('main')
   await expect(main.getByText('MANY-1', { exact: true })).toBeVisible()
-  await expect.soft(main.getByRole('link', { name: /^OPEN/ })).toHaveCount(50)
   await expect.soft(main.getByText(/^(6\d|[7-9]\d) RECORDS/)).toBeVisible()
-  await expect.soft(main.getByText(/The newest 50 are shown/)).toBeVisible()
-  await main
-    .getByRole('row', { name: /MANY-1 / })
-    .getByRole('link', { name: /^OPEN/ })
-    .click()
+  await expect.soft(main.getByRole('region')).toHaveCount(25)
+  await main.getByRole('button', { name: 'NEXT', exact: true }).click()
+  await expect(main.getByText('MANY-1', { exact: true })).toHaveCount(0)
+  await main.getByRole('searchbox').fill('many-60')
+  await expect(main.getByRole('region')).toHaveCount(1)
+  await main.getByRole('button', { name: /MANY-60/ }).click()
+  await main.getByRole('link', { name: /^OPEN THE WHOLE/ }).click()
   await page.waitForURL('**/shipments/*-*')
+})
+
+test('SHIPMENTS: a tab for each status, and a shipment opens on the step that waits', async ({ page }) => {
+  screenSql(`select t.as_person('manager'); select t.ship('TAB-RUNS'); select t.ship('TAB-DONE');
+    update public.shipments set status = 'COMPLETED' where reference = 'TAB-DONE'`)
+  await signIn(page, 'manager')
+  await page.goto('/shipments')
+  const main = page.getByRole('main')
+  const tabs = main.getByRole('group', { name: 'STATUS' })
+  // the search works in every tab: the number beside a tab says where the shipment is
+  const open = async (ref: string, tab: RegExp) => {
+    await main.getByRole('searchbox').fill(ref)
+    await expect(tabs.getByRole('button', { name: / [1-9]\d*$/ })).toHaveCount(1) // the numbers of this search are there
+    await tabs.getByRole('button', { name: tab }).click()
+    const line = main.getByRole('region').filter({ hasText: ref }).getByRole('button').first()
+    await line.click()
+    await expect(line).toHaveAttribute('aria-expanded', 'true')
+    const id = screenSql(`select id from public.shipments where reference = '${ref}'`).trim()
+    await expect(main.getByRole('link', { name: 'OPEN THE WHOLE SHIPMENT' })).toHaveAttribute(
+      'href',
+      `/shipments/${id}`,
+    )
+  }
+  await open('TAB-DONE', /^COMPLETED 1$/)
+  await expect(page).toHaveURL(/tab=COMPLETED/)
+  await open('TAB-RUNS', /^Arrival 1$/)
+  await expect(main.getByText('SUBMISSION HISTORY')).toBeVisible()
+  await expect(main.getByRole('button', { name: /^(START|MARK COMPLETED)/ }).first()).toBeVisible()
 })
 
 test('a booking is requested blank, the service provider fills it in, and My MAP gets it', async ({

@@ -1,4 +1,4 @@
--- STEP 4, THE JOURNEY (docs/adr/0054): a booking is requested from the service provider with the details or blank, and answered in its portal or by the Logistics team.
+-- STEP 4, THE JOURNEY (docs/adr/0055): a booking is requested from the service provider with the details or blank, and answered in its portal or by the Logistics team.
 -- L-1ST is a shipment by sea of T-SEA with two requests on it, L-AIR one by air of the same service provider (89_tender_load.sql).
 set client_min_messages = warning;
 create function t.journey(k text) returns jsonb language sql stable as $$ select public.fn_shipment_booking(t.id(k)) $$;

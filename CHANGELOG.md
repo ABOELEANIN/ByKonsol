@@ -7,6 +7,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- SHIPMENTS has a tab for each status: SHIPPING REQUESTS, ORDER, TRANSPORT, CUSTOMS, DELIVERY, ON HOLD, COMPLETED and CANCELLED, each with how many shipments it has and how many are late. A shipment
+  opens under its line with the step that waits and its form, a shipping request with what it still needs. The list can be filtered by module and searched by reference, organization or order.
 - FCA is split in two everywhere: FCS (Free Carrier, shipper premises) and FCC (Free Carrier, carrier premises), 12 delivery terms instead of 11. Under FCS the buyer pays the
   way to the carrier, under FCC the seller. An order that says only FCA is answered with the question which one is meant; printed papers show FCA with its place.
 - THE TRIGGER, step 1 of every process: Purchasing creates the FIN and LIN shipping requests and Sales the FOU and LOU ones, each with its own number. The vendor or customer is chosen first,

@@ -1,14 +1,8 @@
 import { createClient } from '@/infra/supabase/server'
-import { getMe } from '@/infra/session/me'
-import { needed } from '@/shared/lib/answers'
+import { needed, recordOf } from '@/shared/lib/answers'
 import Link from 'next/link'
-import { SharedTable, ShipmentTable } from '@/features/shipments/list'
-import {
-  mayCreateShipments,
-  mayPlanShipments,
-  recentShipments,
-  shipmentsSharedWithMe,
-} from '@/features/shipments/pages'
+import { ShipmentBoard, type Board } from '@/features/shipments/list'
+import { mayCreateShipments, mayPlanShipments, shipmentBoard, shipmentsSharedWithMe } from '@/features/shipments/pages'
 
 /** Purchasing, Sales and the managers create shipping requests; the others only see them */
 async function createsShipments(supabase: Awaited<ReturnType<typeof createClient>>) {
@@ -43,19 +37,20 @@ const ButtonLink = ({ may, href, children }: { may: boolean | null; href: string
     </Link>
   )
 
-export default async function ShipmentsPage() {
+const NOTHING: Board = { tab: 'REQUEST', size: 1, tabs: [], rows: [] }
+
+export default async function ShipmentsPage(props: { searchParams: Promise<{ tab?: string | string[] }> }) {
+  const { tab } = await props.searchParams
+  const wanted = typeof tab === 'string' ? tab : ''
   const supabase = await createClient()
-  const me = await getMe()
-  const TENANT = me?.tenant_id || ''
   const [list, shared, mayCreate, plans] = await Promise.all([
-    recentShipments(supabase, TENANT),
+    shipmentBoard(supabase, { tab: wanted === 'SHARED' ? '' : wanted }),
     shipmentsSharedWithMe(supabase),
     createsShipments(supabase),
     mayPlanShipments(supabase),
   ])
-  const [shipments, sharedWithMe] = [needed(list), needed(shared)]
-  const shown = shipments?.length ?? 0
-  const total = list.count ?? shown
+  const first = recordOf<Board>(needed(list)) ?? NOTHING
+  const total = first.tabs.reduce((sum, t) => sum + t.n, 0)
 
   return (
     <div style={{ padding: '28px 32px' }}>
@@ -82,8 +77,7 @@ export default async function ShipmentsPage() {
               letterSpacing: '0.03em',
             }}
           >
-            {shipments && <>{`${total} RECORDS`}</>}
-            {total > shown && <span>{` · The newest ${shown} are shown`}</span>}
+            {`${total} RECORDS`}
           </div>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
@@ -106,8 +100,7 @@ export default async function ShipmentsPage() {
         }}
       />
 
-      <ShipmentTable shipments={shipments} />
-      {!!sharedWithMe?.length && <SharedTable shipments={sharedWithMe} />}
+      <ShipmentBoard first={first} shared={needed(shared) ?? []} wanted={wanted} />
     </div>
   )
 }

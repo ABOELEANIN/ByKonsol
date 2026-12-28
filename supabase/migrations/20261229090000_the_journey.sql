@@ -1,4 +1,4 @@
--- STEP 4, THE JOURNEY (docs/adr/0054). The Logistics team asks the service provider of a shipment for a booking, with the details filled in or blank; blank details come
+-- STEP 4, THE JOURNEY (docs/adr/0055). The Logistics team asks the service provider of a shipment for a booking, with the details filled in or blank; blank details come
 -- from the service provider. The steps of the recommended processes that asked for the order and the transport once more are taken out, for new and for running shipments.
 set local lock_timeout = '3s';
 

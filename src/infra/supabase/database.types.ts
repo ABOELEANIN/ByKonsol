@@ -7280,6 +7280,15 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_shipment_board: {
+        Args: {
+          p_tab?: string | null
+          p_module?: string | null
+          p_search?: string | null
+          p_page?: number | null
+        }
+        Returns: JsonResult
+      }
       fn_shipment_booking: {
         Args: {
           p_shipment: string | null

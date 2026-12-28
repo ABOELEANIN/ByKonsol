@@ -1,6 +1,6 @@
 'use client'
 import { useRouter } from 'next/navigation'
-import { useState, type ReactNode } from 'react'
+import { createContext, useContext, useState, type ReactNode } from 'react'
 import { errorText } from '@/shared/lib/format'
 import { CollapseCard } from '@/shared/ui/Collapse'
 import { Btn } from '@/shared/ui/kit'
@@ -13,12 +13,16 @@ const name: React.CSSProperties = {
   ...{ fontFamily: font, fontWeight: 700, fontSize: 13, color: 'var(--byk-text)', letterSpacing: '0.03em' },
 }
 
+/** Where a card is shown because it has to be worked on, it stands open */
+export const OpenCards = createContext(false)
+
 /** The frame of a card of the plan, closed at first */
 type FrameProps = { id: string; title: string; icon?: SignName; children: ReactNode }
 export function PlanFrame({ id, title, icon, children }: FrameProps) {
   return (
     <CollapseCard
       id={id}
+      defaultCollapsed={!useContext(OpenCards)}
       style={{ borderInlineStart: '3px solid #0EA5E9', padding: '20px 24px', marginBottom: 20 }}
       headerStyle={{ marginBottom: 14 }}
       header={

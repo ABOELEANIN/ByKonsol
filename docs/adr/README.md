@@ -59,6 +59,7 @@ supersedes it.
 | [0051](0051-requests-loaded-on-a-shipment.md)                        | Shipping requests are loaded on a shipment, which then gets its number                   | Accepted |
 | [0052](0052-foreign-or-local.md)                                     | A vendor or customer is either foreign (FIN, FOU) or local (LIN, LOU)                    | Accepted |
 | [0053](0053-an-upgrade-in-four-steps.md)                             | An external organization becomes a Portal Customer in four steps                         | Accepted |
-| [0054](0054-the-journey-is-the-booking.md)                           | The journey of a shipment is the booking with its service provider                       | Accepted |
+| [0054](0054-shipments-by-status.md)                                  | The page SHIPMENTS shows one status at a time                                            | Accepted |
+| [0055](0055-the-journey-is-the-booking.md)                           | The journey of a shipment is the booking with its service provider                       | Accepted |
 
 Template: copy [`template.md`](template.md).

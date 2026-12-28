@@ -79,7 +79,7 @@ function Answer({ b, onSent }: { b: MyBooking; onSent: (now: MyBooking) => void 
   )
 }
 
-/** One booking request in the portal of a service provider (docs/adr/0054) */
+/** One booking request in the portal of a service provider (docs/adr/0055) */
 export default function Booking({ booking }: { booking: MyBooking }) {
   const [b, setB] = useState(booking)
   const [again, setAgain] = useState(false)
