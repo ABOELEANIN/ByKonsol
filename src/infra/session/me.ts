@@ -67,7 +67,7 @@ async function loadMe(): Promise<Me | null> {
   // authenticator app is not treated as an admin by the server.
   const confirmedAdmin = is.isAdmin && aal?.data !== false
   const own = { ...meOf(data, org.data, confirmedAdmin), work: workOf(work) }
-  const me = asAdmin?.data ? asPortalAdmin(own) : own
+  const me = asPortalAdmin(own, asAdmin)
   const mayManage = confirmedAdmin || is.isDirector
   return actingAs(
     supabase,
@@ -167,19 +167,18 @@ function askRoles(supabase: Db, userId: string, tenantId: string, is: ReturnType
       : null,
     // of the person as whom somebody acts, when they do
     is.mayWork ? supabase.rpc('fn_my_work') : null,
-    is.isSuperAdmin ? supabase.rpc('fn_acting_portal_admin') : null,
+    askAsPortalAdmin(supabase, is.isSuperAdmin),
   ])
 }
+
+const askAsPortalAdmin = (supabase: Db, isSuperAdmin: boolean) =>
+  isSuperAdmin ? supabase.rpc('fn_acting_portal_admin') : null
 
 /** What nobody keeps while they act as somebody else. */
 const NO_ADMIN = { isPlatformAdmin: false, isSuperAdmin: false, isDirector: false, canBuildProcesses: false }
 
-const asPortalAdmin = (me: Me): Me => ({
-  ...me,
-  portal_role: 'portal_admin',
-  isSuperAdmin: false,
-  actingAsPortalAdmin: true,
-})
+const asPortalAdmin = (me: Me, answer: { data: boolean | null } | null): Me =>
+  answer?.data ? { ...me, portal_role: 'portal_admin', isSuperAdmin: false, actingAsPortalAdmin: true } : me
 
 type InternalPerson = {
   id?: string

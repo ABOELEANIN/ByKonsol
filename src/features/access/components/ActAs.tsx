@@ -60,9 +60,8 @@ const AsManager = ({ st, acting, bar, show }: BarProps) => (
   </PersonBar>
 )
 
-const AsPortalAdmin = ({ acting, bar }: BarProps) => (
-  <PersonBar {...bar} title="ACTING AS PORTAL ADMIN" onStop={acting.stopAdmin} who={null} />
-)
+const AsPortalAdmin = ({ st, acting, bar }: BarProps) =>
+  onlyAdmin(st) ? <PersonBar {...bar} title="ACTING AS PORTAL ADMIN" onStop={acting.stopAdmin} who={null} /> : null
 
 /** The "ACT AS" control shown on every page to users allowed to act on behalf of partners. */
 export default function ActAsBar() {
@@ -95,7 +94,7 @@ export default function ActAsBar() {
             />
           )}
           {st.manager_customer_id && !st.internal_user_id && <AsManager {...bars} />}
-          {onlyAdmin(st) && <AsPortalAdmin {...bars} />}
+          <AsPortalAdmin {...bars} />
         </>
       )}
       {picker.open && <Picker st={st} picker={picker} acting={acting} />}
