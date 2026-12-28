@@ -12158,5 +12158,18 @@
   "Filled in by the Logistics team.": "Wird vom Logistikteam ausgefüllt.",
   "A shipping request has no bill of lading, the shipment has it": "Eine Versandanfrage hat kein Konnossement, die Sendung hat es",
   "Choose the B/L type from the list": "Wählen Sie die B/L-Art aus der Liste",
-  "The number of originals is 0 to 9": "Die Anzahl der Originale ist 0 bis 9"
+  "The number of originals is 0 to 9": "Die Anzahl der Originale ist 0 bis 9",
+  "SEARCH SHIPMENTS": "SENDUNGEN SUCHEN",
+  "Reference, organization or order number": "Referenz, Organisation oder Auftragsnummer",
+  "NO SHIPMENTS WITH THIS STATUS": "KEINE SENDUNGEN MIT DIESEM STATUS",
+  "Saved. It went on to its next status.": "Gespeichert. Sie steht jetzt im nächsten Status.",
+  "Ready to be loaded": "Bereit zum Verladen",
+  "STEPS DONE": "ERLEDIGTE SCHRITTE",
+  "This shipment is on hold. It goes on from its own page.": "Diese Sendung ist angehalten. Sie wird auf ihrer eigenen Seite fortgesetzt.",
+  "No step waits here now.": "Hier wartet gerade kein Schritt.",
+  "OPEN THE WHOLE REQUEST": "GANZE ANFRAGE ÖFFNEN",
+  "OPEN THE WHOLE SHIPMENT": "GANZE SENDUNG ÖFFNEN",
+  "SHARED WITH US": "MIT UNS GETEILT",
+  "DEPARTURE PLANNED": "GEPLANTE ABFAHRT",
+  "ARRIVAL PLANNED": "GEPLANTE ANKUNFT"
 }

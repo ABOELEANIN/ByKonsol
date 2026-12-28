@@ -12158,5 +12158,18 @@
   "Filled in by the Logistics team.": "يملؤها فريق اللوجستيات.",
   "A shipping request has no bill of lading, the shipment has it": "ليس لطلب الشحن بوليصة شحن، بل للشحنة",
   "Choose the B/L type from the list": "اختر نوع بوليصة الشحن من القائمة",
-  "The number of originals is 0 to 9": "عدد النسخ الأصلية من 0 إلى 9"
+  "The number of originals is 0 to 9": "عدد النسخ الأصلية من 0 إلى 9",
+  "SEARCH SHIPMENTS": "البحث في الشحنات",
+  "Reference, organization or order number": "المرجع أو المؤسسة أو رقم الطلب",
+  "NO SHIPMENTS WITH THIS STATUS": "لا توجد شحنات بهذه الحالة",
+  "Saved. It went on to its next status.": "تم الحفظ. انتقلت إلى حالتها التالية.",
+  "Ready to be loaded": "جاهز للتحميل",
+  "STEPS DONE": "الخطوات المنجزة",
+  "This shipment is on hold. It goes on from its own page.": "هذه الشحنة معلّقة. تُستأنف من صفحتها.",
+  "No step waits here now.": "لا توجد خطوة منتظرة هنا الآن.",
+  "OPEN THE WHOLE REQUEST": "فتح الطلب كاملاً",
+  "OPEN THE WHOLE SHIPMENT": "فتح الشحنة كاملة",
+  "SHARED WITH US": "مشتركة معنا",
+  "DEPARTURE PLANNED": "المغادرة المخططة",
+  "ARRIVAL PLANNED": "الوصول المخطط"
 }

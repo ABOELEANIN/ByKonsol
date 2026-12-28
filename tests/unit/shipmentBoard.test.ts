@@ -1,0 +1,197 @@
+// @vitest-environment jsdom
+// The page SHIPMENTS: a tab for each status, and shipments that open on what has to be done.
+import { act } from 'react'
+import { beforeEach, expect, it, vi } from 'vitest'
+import { ShipmentBoard } from '@/features/shipments/list'
+import { datesOf, isMoving, pagesOf, tabsOf, type Board, type BoardRow } from '@/features/shipments/lib/board'
+import { fakeDb, type Call } from './support/fakeDb'
+import { partOf } from './support/part'
+
+const now = vi.hoisted(() => ({ db: null as unknown, refresh: vi.fn() }))
+vi.mock('@/infra/supabase/client', () => ({ createClient: () => now.db }))
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn(), refresh: now.refresh }),
+  usePathname: () => '/shipments',
+}))
+
+const row = (n: number, more: Partial<BoardRow> = {}): BoardRow => ({
+  ...{ id: `s${n}`, ref: `NIL-FIN-FCL-000${n}`, equipment: null, module: 'FIN', mot: 'FCL', party: `Vendor ${n}` },
+  ...{ by_party: false, request: false, about: null, created: '2026-12-01T10:00:00Z', closed: null, late: false },
+  ...{ due: null, pol: 'CNSHA', pod: 'EGALY', missing: null, orders: ['PO-1'], etd: null, atd: null, eta: null },
+  ...{ ata: null, done: 1, all: 7, steps: [] },
+  ...more,
+})
+const board = (tab: string, rows: BoardRow[], more: Partial<Board> = {}): Board => ({
+  ...{ tab, rows, size: 25, tabs: [{ key: tab, n: rows.length, late: rows.filter(r => r.late).length }] },
+  ...more,
+})
+const step = (more: object = {}) => ({
+  ...{ id: 'q1', name: 'On the way', status: 'PENDING', due: '2026-12-10T10:00:00Z', may: true },
+  ...more,
+})
+const DETAIL = {
+  ...{ shipment_step_id: 'q1', status: 'PENDING', due_at: null, started_at: null, completed_at: null, notes: null },
+  ...{ step_id: 't1', step_name: 'On the way', step_description: null, phase_name: 'Transport', can_act: true },
+  ...{ process_name: 'Import', shipment_reference: 'NIL-FIN-FCL-0001', customer_company: 'Nile', departments: null },
+}
+let calls: ReturnType<typeof fakeDb>
+const db = (answers: Record<string, unknown> = {}) => {
+  calls = fakeDb(answers)
+  now.db = calls.db
+}
+const asked = () =>
+  calls.calls.filter((c: Call) => c.on === 'rpc.fn_shipment_board').map(c => c.value as Record<string, unknown>)
+const settle = (ms = 20) => act(async () => void (await new Promise(r => setTimeout(r, ms))))
+const show = (first: Board, more: object = {}) => partOf(ShipmentBoard, { first, shared: [], wanted: '', ...more })
+const line = (p: { at: Element }) => p.at.querySelector<HTMLButtonElement>('button[aria-expanded]')!
+const openIt = async (p: { at: Element }) => {
+  await act(async () => line(p).click())
+  await vi.waitFor(async () => {
+    await settle()
+    expect(p.at.textContent).not.toContain('LOADING…')
+  })
+}
+beforeEach(() => {
+  db()
+  window.history.replaceState(null, '', '/shipments')
+})
+
+it('has every status as a tab, own phases behind the usual ones, and what is shared last', () => {
+  const counts = [
+    { key: 'QUALITY', n: 2, late: 1 },
+    { key: 'CUSTOMS', n: 4, late: 0 },
+  ]
+  expect(tabsOf(counts, 0).map(t => `${t.label} ${t.n}`)).toEqual([
+    ...['SHIPPING REQUESTS 0', 'ORDER 0', 'TRANSPORT 0', 'CUSTOMS 4', 'DELIVERY 0', 'QUALITY 2'],
+    ...['ON HOLD 0', 'COMPLETED 0', 'CANCELLED 0'],
+  ])
+  expect(tabsOf([], 3).at(-1)).toMatchObject({ label: 'SHARED WITH US', n: 3 })
+  expect(['REQUEST', 'ORDER', 'QUALITY', 'ON_HOLD', 'COMPLETED'].map(isMoving)).toEqual([
+    false,
+    true,
+    true,
+    false,
+    false,
+  ])
+  expect(pagesOf(board('ORDER', [], { tabs: [{ key: 'ORDER', n: 51, late: 0 }] }))).toBe(3)
+  expect(pagesOf(board('ORDER', [], { tabs: [] }))).toBe(1)
+})
+
+it('shows the real date of the way, else the planned one', () => {
+  const at = '2026-12-05T10:00:00Z'
+  expect(datesOf(row(1, { etd: at, atd: at, eta: at })).map(d => d[0])).toEqual(['DEPARTED', 'ARRIVAL PLANNED'])
+  expect(datesOf(row(1, { etd: at, ata: at })).map(d => d[0])).toEqual(['DEPARTURE PLANNED', 'ARRIVED'])
+  expect(datesOf(row(1))).toEqual([])
+})
+
+it('another tab shows its shipments, and stands in the address', async () => {
+  db({ 'rpc.fn_shipment_board': board('CUSTOMS', [row(2)]) })
+  const p = await show(board('ORDER', [row(1, { late: true, due: '2026-12-02T10:00:00Z', steps: [step()] })]))
+  expect(p.text()).toContain('1 LATE')
+  await p.press('CUSTOMS0')
+  await settle()
+  expect(p.text()).toContain('NIL-FIN-FCL-0002')
+  expect(p.text()).not.toContain('NIL-FIN-FCL-0001')
+  expect(asked()[0]).toMatchObject({ p_tab: 'CUSTOMS', p_page: 1 })
+  expect(window.location.search).toBe('?tab=CUSTOMS')
+})
+
+it('filters by module and search, and turns the pages', async () => {
+  const many = board('ORDER', [row(1)], { tabs: [{ key: 'ORDER', n: 30, late: 0 }] })
+  db({ 'rpc.fn_shipment_board': many })
+  const p = await show(many)
+  await p.press('NEXT')
+  await settle()
+  await p.press('FIN')
+  await settle()
+  await p.type('PO-1', 'input[type=search]')
+  await settle(350)
+  expect(asked().map(a => [a.p_module, a.p_search, a.p_page])).toEqual([
+    [undefined, undefined, 2],
+    ['FIN', undefined, 1],
+    ['FIN', 'PO-1', 1],
+  ])
+})
+
+it('says why there is no answer, and never that there are no shipments', async () => {
+  db({ 'rpc.fn_shipment_board': { error: { message: 'No connection' } } })
+  const p = await show(board('ORDER', [row(1)]))
+  await p.press('DELIVERY0')
+  await settle()
+  expect(p.at.querySelector('[role=alert]')?.textContent).toContain('No connection')
+  expect(p.text()).not.toContain('NO SHIPMENTS WITH THIS STATUS')
+  expect((await show(board('ORDER', []))).text()).toContain('NO SHIPMENTS WITH THIS STATUS')
+})
+
+it('a shipment opens on its step; done, it leaves the tab', async () => {
+  db({ 'rpc.fn_shipment_step_detail': [DETAIL], 'rpc.fn_shipment_board': board('TRANSPORT', []) })
+  const p = await show(board('TRANSPORT', [row(1, { steps: [step()], orders: ['PO-7'] })]))
+  await openIt(p)
+  await vi.waitFor(async () => {
+    await settle()
+    expect(p.text()).toContain('MARK COMPLETED')
+  })
+  expect(p.text()).toMatch(/CNSHA → EGALY.*PO-7.*1 \/ 7/)
+  await p.press('MARK COMPLETED')
+  await settle()
+  expect(calls.last('rpc.fn_set_my_step_status', 'call')).toMatchObject({ p_ss: 'q1', p_status: 'COMPLETED' })
+  expect(p.text()).toContain('It went on to its next status')
+  expect(p.text()).toContain('NO SHIPMENTS WITH THIS STATUS')
+})
+
+it('a request opens on the card that it needs, and asks again after the page was read again', async () => {
+  const wants = (missing: BoardRow['missing']) => board('REQUEST', [row(1, { request: true, missing })])
+  const plan = {
+    ...{ mot: null, origin: null, pol: null, pot: null, pod: null, pof: null, destination: null, truck: null },
+    ...{ module: 'FIN', abroad: true, inbound: true, may: true, planned_at: null, planned_by: null, from: null },
+    ...{ to: null, origins: [], destinations: [], routes: [] },
+  }
+  const load = { request: true, missing: null, may: true, load: null, shipment: null }
+  db({
+    ...{ 'rpc.fn_shipment_plan': plan, 'rpc.fn_shipment_load': load, 'rpc.fn_shipment_board': wants(null) },
+    'rpc.fn_shipment_tender': { error: { message: 'No connection' } },
+  })
+  const p = await show(wants('MOVEMENT'))
+  expect(p.text()).toContain('Needs THE MOVEMENT')
+  await openIt(p)
+  await vi.waitFor(async () => {
+    await settle()
+    expect(p.button('PLAN THE ROUTE')).toBeTruthy()
+  })
+  await p.show({ first: wants('MOVEMENT'), shared: [], wanted: '' })
+  await vi.waitFor(async () => {
+    await settle()
+    expect(p.text()).toContain('LOAD ON A SHIPMENT')
+  })
+  expect(p.text()).toContain('Ready to be loaded')
+  const other = await show(wants('TENDER'))
+  await openIt(other)
+  await vi.waitFor(async () => {
+    await settle()
+    expect(other.at.querySelector('[role=alert]')?.textContent).toContain('No connection')
+  })
+})
+
+it('on hold and finished shipments offer no step', async () => {
+  const held = await show(board('ON_HOLD', [row(1, { steps: [step()] })]))
+  await openIt(held)
+  expect(held.text()).toContain('This shipment is on hold')
+  const done = await show(board('COMPLETED', [row(1, { closed: '2026-12-20T10:00:00Z', by_party: true })]))
+  await openIt(done)
+  expect(done.at.querySelector('a')?.getAttribute('href')).toBe('/shipments/s1')
+  const idle = await show(board('ORDER', [row(1)]))
+  await openIt(idle)
+  expect(idle.text()).toContain('No step waits here now')
+})
+
+it('what other organizations share has its own tab', async () => {
+  const shared = [
+    { shipment_id: 'x1', reference: 'EXT-1', owner_name: 'North', role: 'broker', status: 'PENDING', my_run: '' },
+  ].map(s => ({ ...s, created_at: '2026-12-01T10:00:00Z' }))
+  const p = await show(board('ORDER', [row(1)]), { shared, wanted: 'SHARED' })
+  expect(p.text()).toContain('EXT-1')
+  expect(p.text()).not.toContain('NIL-FIN-FCL-0001')
+  await p.press('SHARED WITH US1')
+  expect(window.location.search).toBe('?tab=SHARED')
+  expect(asked()).toEqual([])
+})
