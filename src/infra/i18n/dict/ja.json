@@ -12230,5 +12230,11 @@
   "No category yet": "カテゴリ未設定",
   "What this organization does, within its organization type. It can have one category or more.": "この組織が組織の種類の中で行っている業務です。カテゴリは1つでも複数でも選べます。",
   "Choose the organization type first: each type has its own categories.": "先に組織の種類を選択してください。種類ごとにカテゴリがあります。",
-  "Choose a category of its organization type": "組織の種類に合うカテゴリを選択してください"
+  "Choose a category of its organization type": "組織の種類に合うカテゴリを選択してください",
+  "THE JOURNEY": "輸送の旅程",
+  "THE SHIPMENT": "出荷",
+  "The shipment has its number": "出荷番号が付きました",
+  "Waits for the service provider": "サービス業者を待っています",
+  "The goods left": "貨物が出発しました",
+  "The goods arrived": "貨物が到着しました"
 }

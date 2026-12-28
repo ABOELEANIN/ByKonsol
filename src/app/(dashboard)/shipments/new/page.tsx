@@ -11,7 +11,7 @@ export default async function NewShipmentPage(props: { searchParams: Promise<Sea
   const choices = recordOf<StartChoices>(needed(await startChoices(await createClient())))
 
   return (
-    <div style={{ padding: '28px 32px', maxWidth: 900 }}>
+    <div style={{ padding: '28px 32px' }}>
       <div style={{ marginBottom: 24 }}>
         <div
           style={{

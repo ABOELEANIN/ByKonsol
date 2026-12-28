@@ -114,3 +114,11 @@ export const toSave = (form: DetailForm) =>
   )
 
 export const lacking = (fields: Fields, form: DetailForm) => fields.need.filter(k => !form[k]?.trim()).length
+
+/** Where the fourth step stands, and since when: a day only for what is done */
+export function standOf({ now, booking }: Pick<Journey, 'now' | 'booking'>): { said: string; at: string | null } {
+  if (now.ata) return { said: 'The goods arrived', at: now.ata }
+  if (now.atd) return { said: 'The goods left', at: now.atd }
+  if (booking?.answered) return { said: 'The booking is confirmed', at: booking.answered }
+  return { said: booking ? 'Waits for the service provider' : 'Waits for the Logistics team', at: null }
+}

@@ -3,7 +3,7 @@
 import { act } from 'react'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { ShipmentBoard } from '@/features/shipments/list'
-import { datesOf, isMoving, pagesOf, tabsOf, type Board, type BoardRow } from '@/features/shipments/lib/board'
+import { datesOf, isMoving, pagesOf, tabsOf, waitsFor, type Board, type BoardRow } from '@/features/shipments/lib/board'
 import { fakeDb, type Call } from './support/fakeDb'
 import { partOf } from './support/part'
 
@@ -18,7 +18,7 @@ const row = (n: number, more: Partial<BoardRow> = {}): BoardRow => ({
   ...{ id: `s${n}`, ref: `NIL-FIN-FCL-000${n}`, equipment: null, module: 'FIN', mot: 'FCL', party: `Vendor ${n}` },
   ...{ by_party: false, request: false, about: null, created: '2026-12-01T10:00:00Z', closed: null, late: false },
   ...{ due: null, pol: 'CNSHA', pod: 'EGALY', missing: null, orders: ['PO-1'], etd: null, atd: null, eta: null },
-  ...{ ata: null, done: 1, all: 7, steps: [] },
+  ...{ ata: null, booking: null, done: 1, all: 7, steps: [] },
   ...more,
 })
 const board = (tab: string, rows: BoardRow[], more: Partial<Board> = {}): Board => ({
@@ -56,13 +56,14 @@ beforeEach(() => {
   window.history.replaceState(null, '', '/shipments')
 })
 
-it('has every status as a tab, own phases behind the usual ones, and what is shared last', () => {
+it('has every status as a tab, own phases behind the steps of every process, and what is shared last', () => {
   const counts = [
     { key: 'QUALITY', n: 2, late: 1 },
     { key: 'CUSTOMS', n: 4, late: 0 },
+    { key: 'JOURNEY', n: 3, late: 0 },
   ]
   expect(tabsOf(counts, 0).map(t => `${t.label} ${t.n}`)).toEqual([
-    ...['SHIPPING REQUESTS 0', 'ORDER 0', 'TRANSPORT 0', 'CUSTOMS 4', 'DELIVERY 0', 'QUALITY 2'],
+    ...['SHIPPING REQUESTS 0', 'THE JOURNEY 3', 'ON THE WAY 0', 'Arrived 0', 'QUALITY 2', 'CUSTOMS 4'],
     ...['ON HOLD 0', 'COMPLETED 0', 'CANCELLED 0'],
   ])
   expect(tabsOf([], 3).at(-1)).toMatchObject({ label: 'SHARED WITH US', n: 3 })
@@ -85,15 +86,15 @@ it('shows the real date of the way, else the planned one', () => {
 })
 
 it('another tab shows its shipments, and stands in the address', async () => {
-  db({ 'rpc.fn_shipment_board': board('CUSTOMS', [row(2)]) })
+  db({ 'rpc.fn_shipment_board': board('ON_THE_WAY', [row(2)]) })
   const p = await show(board('ORDER', [row(1, { late: true, due: '2026-12-02T10:00:00Z', steps: [step()] })]))
   expect(p.text()).toContain('1 LATE')
-  await p.press('CUSTOMS0')
+  await p.press('ON THE WAY0')
   await settle()
   expect(p.text()).toContain('NIL-FIN-FCL-0002')
   expect(p.text()).not.toContain('NIL-FIN-FCL-0001')
-  expect(asked()[0]).toMatchObject({ p_tab: 'CUSTOMS', p_page: 1 })
-  expect(window.location.search).toBe('?tab=CUSTOMS')
+  expect(asked()[0]).toMatchObject({ p_tab: 'ON_THE_WAY', p_page: 1 })
+  expect(window.location.search).toBe('?tab=ON_THE_WAY')
 })
 
 it('filters by module and search, and turns the pages', async () => {
@@ -116,7 +117,7 @@ it('filters by module and search, and turns the pages', async () => {
 it('says why there is no answer, and never that there are no shipments', async () => {
   db({ 'rpc.fn_shipment_board': { error: { message: 'No connection' } } })
   const p = await show(board('ORDER', [row(1)]))
-  await p.press('DELIVERY0')
+  await p.press('Arrived0')
   await settle()
   expect(p.at.querySelector('[role=alert]')?.textContent).toContain('No connection')
   expect(p.text()).not.toContain('NO SHIPMENTS WITH THIS STATUS')
@@ -137,6 +138,41 @@ it('a shipment opens on its step; done, it leaves the tab', async () => {
   expect(calls.last('rpc.fn_set_my_step_status', 'call')).toMatchObject({ p_ss: 'q1', p_status: 'COMPLETED' })
   expect(p.text()).toContain('It went on to its next status')
   expect(p.text()).toContain('NO SHIPMENTS WITH THIS STATUS')
+})
+
+it('a shipment without a process of its own says where its journey stands', () => {
+  const at = '2026-12-05T10:00:00Z'
+  const said = (more: Partial<BoardRow>) => waitsFor(row(1, { all: 0, done: 0, booking: 'NONE', ...more }))
+  expect(said({})).toBe('No booking is requested yet.')
+  expect(said({ booking: 'ASKED' })).toBe('Waits for the service provider')
+  expect(said({ booking: 'ANSWERED' })).toBe('The booking is confirmed')
+  expect(said({ atd: at })).toBe('The goods left')
+  expect(said({ atd: at, ata: at })).toBe('The goods arrived')
+  expect(said({ steps: [step()] })).toBe('On the way')
+  expect(waitsFor(row(1))).toBe('—')
+})
+
+it('it opens on the card THE JOURNEY, and says why when there is no answer', async () => {
+  const none = { carrier: null, vessel: null, voyage: null, docs: null, gate: null, etd: null, eta: null }
+  const journey = {
+    ...{ mode: 'SEA', load: 'FCL', mot: 'FCL', route: [], fields: { mode: 'SEA', show: ['carrier'], need: [] } },
+    ...{ now: { ...none, atd: null, ata: null }, may: true, open: true, provider: 'North Lines', booking: null },
+  }
+  const first = board('JOURNEY', [row(1, { all: 0, booking: 'NONE' })])
+  db({ 'rpc.fn_shipment_booking': journey })
+  const p = await show(first)
+  await openIt(p)
+  await vi.waitFor(async () => {
+    await settle()
+    expect(p.button('REQUEST A BOOKING')).toBeTruthy()
+  })
+  db({ 'rpc.fn_shipment_booking': { error: { message: 'No connection' } } })
+  const other = await show(first)
+  await openIt(other)
+  await vi.waitFor(async () => {
+    await settle()
+    expect(other.at.querySelector('[role=alert]')?.textContent).toContain('No connection')
+  })
 })
 
 it('a request opens on the card that it needs, and asks again after the page was read again', async () => {

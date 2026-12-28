@@ -12230,5 +12230,11 @@
   "No category yet": "بدون فئة بعد",
   "What this organization does, within its organization type. It can have one category or more.": "ما تقوم به هذه المؤسسة ضمن نوعها. يمكن أن تكون لها فئة واحدة أو أكثر.",
   "Choose the organization type first: each type has its own categories.": "اختر نوع المؤسسة أولاً: لكل نوع فئاته الخاصة.",
-  "Choose a category of its organization type": "اختر فئة من فئات نوع المؤسسة"
+  "Choose a category of its organization type": "اختر فئة من فئات نوع المؤسسة",
+  "THE JOURNEY": "الرحلة",
+  "THE SHIPMENT": "الشحنة",
+  "The shipment has its number": "أصبح للشحنة رقمها",
+  "Waits for the service provider": "بانتظار مزود الخدمة",
+  "The goods left": "غادرت البضاعة",
+  "The goods arrived": "وصلت البضاعة"
 }

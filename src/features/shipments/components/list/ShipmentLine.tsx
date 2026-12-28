@@ -4,13 +4,14 @@ import { MODULE_COLORS } from '@/shared/lib/modules'
 import { PlusBox } from '@/shared/ui/Collapse'
 import { LoadSign } from '@/shared/ui/LoadSign'
 import { Sign } from '@/shared/ui/Sign'
-import { datesOf, isMoving, type BoardRow } from '../../lib/board'
+import { datesOf, isMoving, waitsFor, type BoardRow } from '../../lib/board'
 import { NEEDS } from '../../lib/load'
 import { titleOf } from '../detail/look'
 import { dim, LATE, linkButton, text } from './look'
 
 // the forms and cards come only when a shipment is opened
 const RequestWork = dynamic(() => import('./RequestWork'))
+const JourneyWork = dynamic(() => import('./JourneyWork'))
 const StepWork = dynamic(() => import('@/features/work/step').then(m => m.StepWork))
 
 const day = (at: string) => new Date(at).toLocaleDateString()
@@ -27,7 +28,7 @@ function Standing({ r, tab }: Pick<Props, 'r' | 'tab'>) {
   if (!isMoving(tab)) return <span style={dim}>{r.closed ? day(r.closed) : null}</span>
   return (
     <>
-      <span style={{ ...text, display: 'block', fontWeight: 600 }}>{r.steps[0]?.name ?? '—'}</span>
+      <span style={{ ...text, display: 'block', fontWeight: 600 }}>{waitsFor(r)}</span>
       {r.due && (
         <span style={{ ...dim, ...(r.late && { color: LATE, fontWeight: 700 }) }}>
           <span>{r.late ? 'LATE' : 'DUE'}</span> <span translate="no">{day(r.due)}</span>
@@ -99,6 +100,8 @@ function Work({ r, tab, onChange }: Pick<Props, 'r' | 'tab' | 'onChange'>) {
   if (tab === 'REQUEST') return <RequestWork id={r.id} missing={r.missing} />
   if (tab === 'ON_HOLD') return <p style={dim}>This shipment is on hold. It goes on from its own page.</p>
   if (!isMoving(tab)) return null
+  // no process of its own: the shipment is at THE JOURNEY
+  if (!r.all) return <JourneyWork id={r.id} />
   if (!r.steps.length) return <p style={dim}>No step waits here now.</p>
   return r.steps.map(s => <StepWork open key={s.id} shipmentStepId={s.id} onChange={onChange} />)
 }

@@ -12230,5 +12230,11 @@
   "No category yet": "Henüz kategori yok",
   "What this organization does, within its organization type. It can have one category or more.": "Bu kuruluşun kendi kuruluş türü içinde ne yaptığı. Bir veya daha fazla kategorisi olabilir.",
   "Choose the organization type first: each type has its own categories.": "Önce kuruluş türünü seçin: her türün kendi kategorileri vardır.",
-  "Choose a category of its organization type": "Kuruluş türüne ait bir kategori seçin"
+  "Choose a category of its organization type": "Kuruluş türüne ait bir kategori seçin",
+  "THE JOURNEY": "YOLCULUK",
+  "THE SHIPMENT": "SEVKİYAT",
+  "The shipment has its number": "Sevkiyatın numarası var",
+  "Waits for the service provider": "Hizmet sağlayıcı bekleniyor",
+  "The goods left": "Mallar yola çıktı",
+  "The goods arrived": "Mallar vardı"
 }

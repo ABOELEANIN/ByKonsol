@@ -12230,5 +12230,11 @@
   "No category yet": "Aún sin categoría",
   "What this organization does, within its organization type. It can have one category or more.": "Lo que hace esta organización, dentro de su tipo de organización. Puede tener una o más categorías.",
   "Choose the organization type first: each type has its own categories.": "Elija primero el tipo de organización: cada tipo tiene sus propias categorías.",
-  "Choose a category of its organization type": "Elija una categoría de su tipo de organización"
+  "Choose a category of its organization type": "Elija una categoría de su tipo de organización",
+  "THE JOURNEY": "EL VIAJE",
+  "THE SHIPMENT": "EL ENVÍO",
+  "The shipment has its number": "El envío tiene su número",
+  "Waits for the service provider": "Espera al proveedor de servicios",
+  "The goods left": "La mercancía ha salido",
+  "The goods arrived": "La mercancía ha llegado"
 }

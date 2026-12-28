@@ -12230,5 +12230,11 @@
   "No category yet": "अभी तक कोई श्रेणी नहीं",
   "What this organization does, within its organization type. It can have one category or more.": "यह संगठन अपने संगठन प्रकार में क्या करता है। इसकी एक या अधिक श्रेणियाँ हो सकती हैं।",
   "Choose the organization type first: each type has its own categories.": "पहले संगठन प्रकार चुनें: हर प्रकार की अपनी श्रेणियाँ हैं।",
-  "Choose a category of its organization type": "इसके संगठन प्रकार की श्रेणी चुनें"
+  "Choose a category of its organization type": "इसके संगठन प्रकार की श्रेणी चुनें",
+  "THE JOURNEY": "यात्रा",
+  "THE SHIPMENT": "शिपमेंट",
+  "The shipment has its number": "शिपमेंट को उसका नंबर मिल गया है",
+  "Waits for the service provider": "सेवा प्रदाता की प्रतीक्षा है",
+  "The goods left": "माल रवाना हो गया",
+  "The goods arrived": "माल पहुँच गया"
 }

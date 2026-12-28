@@ -23,13 +23,17 @@ const moduleColor: Record<string, string> = {
   LIN: '#F97316',
 }
 
+const labelStyle: React.CSSProperties = {
+  fontFamily: "'Poppins',sans-serif",
+  fontSize: 12,
+  color: 'var(--byk-dim)',
+  letterSpacing: '0.03em',
+  textTransform: 'uppercase',
+}
+
 const field = (label: string, children: React.ReactNode) => (
   <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-    <span
-      style={{ fontFamily: "'Poppins',sans-serif", fontSize: 12, color: 'var(--byk-dim)', letterSpacing: '0.03em' }}
-    >
-      {label}
-    </span>
+    <span style={labelStyle}>{label}</span>
     {children}
   </label>
 )
@@ -47,6 +51,13 @@ const inputStyle: React.CSSProperties = {
   boxSizing: 'border-box',
 }
 
+/** Two fields beside each other, on a phone under each other */
+const beside: React.CSSProperties = {
+  display: 'grid',
+  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
+  gap: '20px 24px',
+  alignItems: 'start',
+}
 const selectStyle: React.CSSProperties = { ...inputStyle, appearance: 'none' as const }
 
 type SetField = (k: keyof typeof EMPTY, v: string) => void
@@ -54,30 +65,33 @@ type SetField = (k: keyof typeof EMPTY, v: string) => void
 /** Which way the goods go: abroad or at home, out or in */
 function ModuleChoice({ modules, chosen, set }: { modules: string[]; chosen: string; set: SetField }) {
   return (
-    <div style={{ display: 'flex', gap: 10, marginBottom: 28 }}>
-      {modules.map(m => (
-        <button
-          key={m}
-          type="button"
-          onClick={() => set('module_code', m)}
-          style={{
-            flex: 1,
-            padding: '14px 10px',
-            borderRadius: 8,
-            border: `1px solid ${chosen === m ? moduleColor[m] : 'var(--byk-border)'}`,
-            background: chosen === m ? `${moduleColor[m]}14` : 'var(--byk-bg)',
-            color: chosen === m ? moduleColor[m] : 'var(--byk-dim)',
-            fontFamily: "'Poppins',sans-serif",
-            fontWeight: 900,
-            fontSize: 14,
-            letterSpacing: '0.03em',
-            cursor: 'pointer',
-            transition: 'all 0.15s',
-          }}
-        >
-          {m}
-        </button>
-      ))}
+    <div role="group" aria-label="LOGISTICS MODULES" style={{ marginBottom: 28 }}>
+      <div style={{ ...labelStyle, marginBottom: 6 }}>LOGISTICS MODULES</div>
+      <div style={{ display: 'flex', gap: 10 }}>
+        {modules.map(m => (
+          <button
+            key={m}
+            type="button"
+            onClick={() => set('module_code', m)}
+            style={{
+              flex: 1,
+              padding: '14px 10px',
+              borderRadius: 8,
+              border: `1px solid ${chosen === m ? moduleColor[m] : 'var(--byk-border)'}`,
+              background: chosen === m ? `${moduleColor[m]}14` : 'var(--byk-bg)',
+              color: chosen === m ? moduleColor[m] : 'var(--byk-dim)',
+              fontFamily: "'Poppins',sans-serif",
+              fontWeight: 900,
+              fontSize: 14,
+              letterSpacing: '0.03em',
+              cursor: 'pointer',
+              transition: 'all 0.15s',
+            }}
+          >
+            {m}
+          </button>
+        ))}
+      </div>
     </div>
   )
 }
@@ -271,7 +285,7 @@ export default function NewShipmentForm({ choices, start, issued = false }: Prop
   if (!kind) return <side.Nobody />
 
   return (
-    <form onSubmit={handleSubmit} style={{ maxWidth: 680 }}>
+    <form onSubmit={handleSubmit}>
       <ModuleChoice modules={modules} chosen={kind} set={set} />
       <div
         style={{
@@ -285,19 +299,21 @@ export default function NewShipmentForm({ choices, start, issued = false }: Prop
           gap: 20,
         }}
       >
-        <PartyChoice
-          kind={kindOf(kind)}
-          parties={partiesOf(choices, kind)}
-          chosen={form.counterparty_id}
-          issued={issued}
-          set={chooseParty}
-        />
+        <div style={beside}>
+          <PartyChoice
+            kind={kindOf(kind)}
+            parties={partiesOf(choices, kind)}
+            chosen={form.counterparty_id}
+            issued={issued}
+            set={chooseParty}
+          />
+          <Terms {...{ form, set, issued }} />
+        </div>
         {notice && <Hint>{notice}</Hint>}
         {form.counterparty_id && (
           <LinePicker kind={kindOf(kind)} party={form.counterparty_id} chosen={goods} issued={issued} set={choose} />
         )}
         <Words {...{ form, set }} />
-        <Terms {...{ form, set, issued }} />
       </div>
 
       <Refused {...{ error }} />

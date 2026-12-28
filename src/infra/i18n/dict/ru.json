@@ -12230,5 +12230,11 @@
   "No category yet": "Категория ещё не указана",
   "What this organization does, within its organization type. It can have one category or more.": "Чем занимается эта организация в рамках своего типа. У неё может быть одна или несколько категорий.",
   "Choose the organization type first: each type has its own categories.": "Сначала выберите тип организации: у каждого типа свои категории.",
-  "Choose a category of its organization type": "Выберите категорию её типа организации"
+  "Choose a category of its organization type": "Выберите категорию её типа организации",
+  "THE JOURNEY": "ПУТЬ",
+  "THE SHIPMENT": "ОТПРАВКА",
+  "The shipment has its number": "У отправки есть номер",
+  "Waits for the service provider": "Ожидает поставщика услуг",
+  "The goods left": "Товар отправлен",
+  "The goods arrived": "Товар прибыл"
 }
