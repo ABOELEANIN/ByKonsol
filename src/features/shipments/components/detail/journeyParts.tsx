@@ -4,8 +4,6 @@ import { LoadSign } from '@/shared/ui/LoadSign'
 import {
   dayOf,
   kindOf,
-  MODES,
-  modeOf,
   nameOfDetail,
   type Booking,
   type DetailForm,
@@ -24,7 +22,7 @@ export const POINT: Record<string, string> = {
   POF: 'PORT OF FILING (POF)',
   DFC: 'DESTINATION FACILITY (DFC)',
 }
-type Travel = Pick<Journey, 'mode' | 'load' | 'route'>
+type Travel = Pick<Journey, 'mot' | 'category' | 'load' | 'route'>
 type Of = Pick<Journey, 'fields' | 'now'>
 
 export function Part({ title, children }: { title: string; children: React.ReactNode }) {
@@ -38,11 +36,17 @@ export function Part({ title, children }: { title: string; children: React.React
 
 /** How and where it travels, as THE MOVEMENT says */
 export function RouteView({ of }: { of: Travel }) {
-  const mode = MODES.find(([k]) => k === modeOf(of.mode))
   return (
     <div className="byk-kpi" style={grid}>
-      <Field shown label="HOW IT TRAVELS">
-        <Shown value={mode ? mode[1] : ''} words />
+      {of.category && (
+        <Field shown label="MASTER CATEGORY">
+          <span>
+            <Shown value={of.category.code} /> <Shown value={of.category.name} words />
+          </span>
+        </Field>
+      )}
+      <Field shown label="MODE OF TRANSPORT (MOT)">
+        <Shown value={of.mot ?? ''} />
       </Field>
       {of.load && (
         <Field shown label="LOAD TYPE">

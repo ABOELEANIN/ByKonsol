@@ -1,6 +1,6 @@
 # How the tables hang together
 
-Made from the foreign keys of the database after migration `20261228091500_demo_every_48_hours` by `npm run db:docs`. Do not edit by hand. Links to the organization and to people
+Made from the foreign keys of the database after migration `20261229140000_transport_master_categories` by `npm run db:docs`. Do not edit by hand. Links to the organization and to people
 are left out: every table has them.
 
 ## Approved orders and shipments
@@ -36,6 +36,7 @@ erDiagram
   ops_consignment_unit ||--o{ ops_shipment_line : "unit_id"
   purchase_order_lines ||--o{ ops_shipment_line : "po_line_id"
   sales_order_lines ||--o{ ops_shipment_line : "so_line_id"
+  shipments ||--o{ ops_shipment_line : "request_id"
   shipments ||--o{ ops_shipment_line : "shipment_id"
   ops_shipment_line ||--o{ ops_shipment_line_event : "shipment_line_id"
   ops_shipment_line_event ||--o{ ops_shipment_line_event : "reverses"

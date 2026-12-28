@@ -11,3 +11,8 @@ select t.refused('transport', 'equipment needs a mode', $$insert into md.mot (te
 select t.refused('transport', 'the mode must exist', $$update md.mot set parent_mot = 'T_NOPE' where mot_code = 'T_SEA-T_BOX'$$, 'mot_parent_fkey');
 select t.refused('transport', 'a container needs an ISO code', $$update md.mot set std_code = 'BOX' where mot_code = 'T_SEA-T_BOX'$$, 'mot_std_code_check');
 select t.ok('transport', 'the separate list is gone', to_regclass('md.equ') is null and not exists (select 1 from md.name_lists() where code = 'EQU'));
+-- the master category of a mode (docs/adr/0060)
+insert into md.mtc (tenant_id, row_key, mtc_code, mtc_name) values (t.id('NILE'), 'T_OFR', 'T_OFR', 'Test ocean freight');
+update md.mot set mtc_code = 'T_OFR' where mot_code = 'T_SEA';
+select t.ok('transport', 'the categories are a list of Master Data, and the list of modes says the category', exists (select 1 from public.mdx_rows where row_key = 'T_OFR' and data ->> 'MTC_NAME' = 'Test ocean freight' and data ->> 'ACTIVE' = 'Y')
+  and (select data ->> 'MTC_CODE' from public.mdx_rows where row_key = 'T_SEA') = 'T_OFR');

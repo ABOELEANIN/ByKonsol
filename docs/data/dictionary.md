@@ -1,9 +1,9 @@
 # Data dictionary
 
-ISO/IEC 11179. Made from the descriptions in the database (`COMMENT ON`) after migration `20261228091500_demo_every_48_hours` by `npm run db:docs`. Do not edit by hand: change the
+ISO/IEC 11179. Made from the descriptions in the database (`COMMENT ON`) after migration `20261229140000_transport_master_categories` by `npm run db:docs`. Do not edit by hand: change the
 description in a migration and make it again.
 
-- Table level (this page): every table and view in the business schemas. 532 of 533 have a description.
+- Table level (this page): every table and view in the business schemas. 539 of 540 have a description.
 - Column level: run [`scripts/db-dictionary.sql`](../../scripts/db-dictionary.sql) for every column with its type and description.
 - Partitions (for example the monthly parts of `audit.change_log`) are left out; they share the description of their parent.
 
@@ -287,6 +287,7 @@ description in a migration and make it again.
 | `md.mc3`             | table | MATERIAL CATEGORY (master-data list MC3)                                                                                                                                |
 | `md.mc4`             | table | MATERIAL SUB CATEGORY (master-data list MC4)                                                                                                                            |
 | `md.mot`             | table | TRANSPORT MODES AND EQUIPMENT (master-data list MOT). Filter on row_type.                                                                                               |
+| `md.mtc`             | table | TRANSPORT MASTER CATEGORY (master-data list MTC)                                                                                                                        |
 | `md.name_job`        | table | Names in Master Data that wait for the translation job (md.fn_names_send, md.fn_names_collect).                                                                         |
 | `md.office_list`     | table | A published list of customs offices and ports: its source, its day, and who approved it. One version for each file that was brought in.                                 |
 | `md.office_list_row` | table | One place of a list and what the source says it may do. What the source does not say is empty. The state before the approval is kept, so that a list can be taken back. |
@@ -316,6 +317,7 @@ description in a migration and make it again.
 | `ops.approval_notice`         | table | Which approval was told to whom because it waited too long. Each step is told once.                                                                                                                    |
 | `ops.approval_pass`           | table | Holds a row only while a stand-in decides, and is empty outside of that moment. Nobody can read or write it.                                                                                           |
 | `ops.approval_setting`        | table | After how many days an approval that waits is told to the managers again, and after how many to the Logistics Director. Without a row: 3 and 7 days.                                                   |
+| `ops.booking`                 | table | The booking that the Logistics team asks the service provider of a shipment for (step 4). The details themselves are in ops.leg and ops.milestone.                                                     |
 | `ops.charge`                  | table | Charges on a shipment or leg (code, payee, amount, currency, invoice reference).                                                                                                                       |
 | `ops.commercial_invoice`      | table | Commercial invoices (seller, buyer, currency, Incoterm, linked PO/SO and shipment).                                                                                                                    |
 | `ops.commercial_invoice_line` | table | Lines of a commercial invoice: item, HS code, origin, quantity, price, value and weights.                                                                                                              |
@@ -339,6 +341,9 @@ description in a migration and make it again.
 | `ops.freight_type`            | table | For each mode of transport the equipment types, or the steps of volume or weight, that a tender can ask the freight for                                                                                |
 | `ops.leg`                     | table | Transport legs of a shipment: mode, carrier, vessel or flight, voyage, from/to and dates.                                                                                                              |
 | `ops.line_departure`          | table | What of a line of a shipment left with a departure (milestone, leg, completion), and how much of it was free to go at that moment. Append only                                                         |
+| `ops.load_equipment`          | table | The equipment a shipment travels with and how many of each; CBM or KGM where the mode of transport is paid by volume or weight                                                                         |
+| `ops.load_plan`               | table | Shipping requests that are put on one shipment (STEP 3): who waits for whom, the one service provider, and its offer as it was when the shipment got its number                                        |
+| `ops.load_request`            | table | The shipping requests of one row of ops.load_plan                                                                                                                                                      |
 | `ops.made_for`                | table | How much of a purchase order line is bought for a line of a sales order (make to order). The rest of the line is stock (make to stock). factor turns the unit of the order into the unit of the goods. |
 | `ops.milestone`               | table | Planned and actual milestone events of a shipment (event code, time, place, source).                                                                                                                   |
 | `ops.movement_incident`       | table | Goods that left although they were held: when, how much, why they were held, who wrote it down, and how another person settled it. It gives no right to ship, declare, claim or close anything         |
@@ -350,6 +355,7 @@ description in a migration and make it again.
 | `ops.order_message`           | table | What the ERP sent and what became of it: taken in, already here, or refused with the reason.                                                                                                           |
 | `ops.order_revision`          | table | Every approved version of an order with all its terms, as it came from the ERP or was recorded here. Only added to.                                                                                    |
 | `ops.order_source`            | table | The ERP and other systems of an organization that send approved orders. Only a hash of the key is kept.                                                                                                |
+| `ops.organization_category`   | table | What an external organization is within its organization type: one category or more (md.pct)                                                                                                           |
 | `ops.party_route`             | table | The usual route of a vendor or customer, by kind of shipment and mode of transport; it fills THE MOVEMENT of a new shipment                                                                            |
 | `ops.provider_mode`           | table | The modes of transport a service provider works with; a tender offers only the providers that fit the shipment                                                                                         |
 | `ops.service_bill`            | table | What a line, port or forwarder billed for one consignment, beside what the price of the contract gives. A bill that differs is no cost before a second person accepted it or an amount was agreed.     |
@@ -381,6 +387,7 @@ description in a migration and make it again.
 | Table                                      | Kind  | Description                                                                                                                                                                                                                  |
 | ------------------------------------------ | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `public.account_recovery`                  | table | Verified recovery e-mail per login, used by forgot password for username-only accounts. Read and written by server functions only.                                                                                           |
+| `public.act_as_admin_sessions`             | table | When the Portal Super Admin works as Portal Admin; one row per person, open while ended_at is empty and for two hours at most.                                                                                               |
 | `public.act_as_internal_sessions`          | table | Sessions where an admin acts as an internal user.                                                                                                                                                                            |
 | `public.act_as_log`                        | table | Log of every act-as start and stop.                                                                                                                                                                                          |
 | `public.act_as_manager_sessions`           | table | Sessions where an admin acts as a portal customer's Logistics Manager.                                                                                                                                                       |

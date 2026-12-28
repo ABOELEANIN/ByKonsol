@@ -5424,7 +5424,9 @@ test('a booking is requested blank, the service provider fills it in, and My MAP
   addPerson('booker', 'stakeholder_admin', 'manager')
   screenSql(`set session_replication_role = replica;
     update public.users set tenant_id = t.id('BOOKER') where username = 'booker';
-    update public.shipments set lsp_forwarder_id = t.id('BOOKER'), status = 'IN_PROGRESS' where id = '${id}'`)
+    insert into md.mtc (tenant_id, row_key, mtc_code, mtc_name) select tenant_id, 'OFR', 'OFR', 'Ocean Freight' from public.shipments where id = '${id}' on conflict do nothing;
+    insert into md.mot (tenant_id, row_key, mot_code, mtc_code) select tenant_id, 'FCL', 'FCL', 'OFR' from public.shipments where id = '${id}' on conflict (tenant_id, row_key) do update set mtc_code = 'OFR';
+    update public.shipments set lsp_forwarder_id = t.id('BOOKER'), status = 'IN_PROGRESS', mot_code = 'FCL' where id = '${id}'`)
   const card = page.getByRole('main')
   await signIn(page, 'manager')
   await page.goto(`/shipments/${id}`)
@@ -5457,12 +5459,14 @@ test('a booking is requested blank, the service provider fills it in, and My MAP
   await main.getByLabel('ARRIVAL (ETA)').fill('2027-01-20')
   await send.click()
   await expect(main.getByText('The details are filled in')).toBeVisible()
+  await expect(main.getByText('Ocean Freight')).toBeVisible()
 
   await page.goto(`/shipments/${id}`)
   await expect(async () => {
     if (!(await card.getByText('Star 7').first().isVisible())) await card.getByText('STEP 4, THE JOURNEY').click()
     await expect(card.getByText('Star 7').first()).toBeVisible({ timeout: 500 })
   }).toPass()
+  await expect(card.getByText('Ocean Freight')).toBeVisible()
   const onMap = page.waitForResponse(r => r.url().includes('/rpc/fn_my_map') && !r.url().includes('replay'))
   await page.goto('/my-map')
   const { shipments } = await (await onMap).json()
