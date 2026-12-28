@@ -72,6 +72,21 @@ export const asCandidate = (c: Company): Candidate => ({
   listed_by: 0,
 })
 
+/** The organization of an upgrade request (public.fn_upgrade_requests). */
+export const askedFor = (r: {
+  organization_id: string
+  organization_name: string
+  tax_id: string
+  country_code: string | null
+}): Company => ({
+  id: r.organization_id,
+  name: r.organization_name,
+  tax_id: r.tax_id,
+  country_code: r.country_code,
+  company_type: 'stakeholder',
+  is_active: true,
+})
+
 export function becameText(r: { name: string; departments: number; connection_requests: number }) {
   const parts = [`${r.name} is now a portal customer`, `${r.departments} departments`]
   if (r.connection_requests)
@@ -79,17 +94,26 @@ export function becameText(r: { name: string; departments: number; connection_re
   return parts.join(' · ')
 }
 
-/** What happens to the organization that was picked, one sentence each: every sentence is translated by itself. */
-export function becomesText(pick: Candidate): string[] {
-  const n = pick.listed_by
-  const asked =
-    n === 1
-      ? 'The Portal Customer that lists it as an external organization gets a connection request it can accept or decline.'
-      : `The ${n} Portal Customers that list it as an external organization get a connection request they can accept or decline.`
-  return [
-    `${pick.name} keeps its ID, so every order, shipment and Master Data link that already points to it stays in place.`,
-    'It gets its default departments.',
-    ...(n > 0 ? [asked] : []),
-    'Then add its Logistics Manager below.',
-  ]
+/** What the guided upgrade shows of an organization (public.fn_upgrade_plan). */
+export interface UpgradePlan {
+  customer: boolean
+  temporary: boolean
+  tax_id: string
+  country: string | null
+  /** the Portal Customers that have it as an external organization: each asks it for a connection */
+  listed_by: string[]
+  request: { by: string | null; at: string; note: string | null } | null
+  connections: { id: string; name: string; status: 'pending' | 'approved' | 'rejected' }[]
 }
+
+/** What happens to the organization that was picked, one sentence each: every sentence is translated by itself. */
+export const becomesText = (name: string, listedBy: number): string[] => [
+  `${name} keeps its ID, so every order, shipment and Master Data link that already points to it stays in place.`,
+  'It gets its default departments.',
+  ...(listedBy
+    ? [
+        'Each Portal Customer that has it as an external organization sends it a connection request.',
+        'Until its Logistics Manager accepts, it no longer sees the orders of that Portal Customer.',
+      ]
+    : []),
+]

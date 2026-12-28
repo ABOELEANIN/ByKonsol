@@ -110,25 +110,27 @@ it('asks ByKONSOL to become a Portal Customer; a refusal keeps the message', asy
   await part.leave()
 })
 
-it('Super Admin approves and rejects requests; only the open ones are listed', async () => {
+it('APPROVE of a request opens the guided window, REJECT answers it; only the open ones are listed', async () => {
   const request = (id: string, status = 'pending') => ({
     ...{ id, organization_name: `Org ${id}`, tax_id: '1', country_code: null, requested_by_name: 'A', status },
     ...{ requested_at: '2026-12-24T00:00:00Z', note: 'Please' },
   })
   server.answers['rpc.fn_upgrade_requests'] = [request('1'), request('2', 'approved')]
-  const onChanged = vi.fn()
-  const part = await partOf(UpgradeRequests, { onChanged })
+  const onApprove = vi.fn()
+  const part = await partOf(UpgradeRequests, { onApprove, rev: 0 })
   expect(part.text()).toContain('UPGRADE REQUESTS · 1')
   await part.press('APPROVE')
-  expect(server.last('rpc.fn_upgrade_decide', 'call')).toEqual({ p_id: '1', p_approve: true, p_note: null })
-  expect(part.text()).toContain('now a Portal Customer')
+  expect(onApprove).toHaveBeenCalledWith(expect.objectContaining({ id: '1', organization_name: 'Org 1' }))
+  expect(server.last('rpc.fn_upgrade_decide', 'call')).toBeUndefined()
+  await part.press('REJECT')
+  expect(server.last('rpc.fn_upgrade_decide', 'call')).toEqual({ p_id: '1', p_approve: false, p_note: null })
+  expect(part.text()).toContain('Request rejected')
   server.answers['rpc.fn_upgrade_decide'] = refused
   await part.press('REJECT')
   expect(part.text()).toContain('Not allowed')
-  expect(onChanged).toHaveBeenCalledTimes(1)
   await part.leave()
   server.answers['rpc.fn_upgrade_requests'] = refused
-  const unread = await partOf(UpgradeRequests, {})
+  const unread = await partOf(UpgradeRequests, { onApprove, rev: 0 })
   expect(unread.text()).toContain('Not allowed')
   await unread.leave()
 })

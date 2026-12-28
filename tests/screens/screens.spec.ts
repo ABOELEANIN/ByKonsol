@@ -2689,7 +2689,9 @@ test('organizations: the list, a new one, and an external organization that beco
     insert into core.partner_code_link (organization_uid, internal_code, partner_uid, prt_type)
       select n.org_uid, right(g.legal_name_en, 5), g.org_uid, 'VND' from core.organizations g, core.organizations n
       where g.legal_name_en like 'Grow %' and n.legal_name_en = 'Nile Foods';
-    update core.organizations set org_uid = 'EG' || core.org_tax(organization_id), status = 'UNVERIFIED' where legal_name_en like 'Grow %'`)
+    update core.organizations set org_uid = 'EG' || core.org_tax(organization_id), status = 'UNVERIFIED' where legal_name_en like 'Grow %';
+    insert into public.tenant_stakeholders (tenant_id, stakeholder_id, category, approval_status) select n.organization_id, g.organization_id, 'VENDOR', 'approved'
+      from core.organizations g, core.organizations n where g.legal_name_en = 'Grow Delta' and n.legal_name_en = 'Nile Foods'`)
   await signIn(page, 'platform')
   await page.goto('/platform/organizations')
   await page.getByRole('button', { name: 'EXPAND', exact: true }).click()
@@ -2732,6 +2734,7 @@ test('organizations: the list, a new one, and an external organization that beco
   await expect(drawer.getByText(/Grow Alpha keeps its ID/)).toBeVisible()
   await drawer.getByRole('button', { name: 'MAKE PORTAL CUSTOMER' }).click()
   await says(/Grow Alpha is now a portal customer · \d+ departments/)
+  await drawer.getByRole('button', { name: 'CLOSE' }).click()
   await expect(drawer).toHaveCount(0)
   await expect(page.getByText('Not assigned')).toBeVisible()
   await expect(page.getByRole('button', { name: 'UPGRADE TO PORTAL CUSTOMER' })).toHaveCount(0)
@@ -2757,6 +2760,40 @@ test('organizations: the list, a new one, and an external organization that beco
   await drawer.getByRole('button', { name: /^Grow Delta/ }).click()
   await drawer.getByRole('button', { name: 'MAKE PORTAL CUSTOMER' }).click()
   await says(/Grow Delta is now a portal customer/)
+
+  // the same window goes on: a new person is its Logistics Manager, then the modules, then the connection that waits
+  await expect(drawer.getByText(/This organization has no people yet/)).toBeVisible()
+  await drawer.getByRole('button', { name: 'SKIP FOR NOW' }).click()
+  await expect(drawer.getByText('Its Logistics Manager switches the modules on in Settings.')).toBeVisible()
+  await drawer.getByRole('button', { name: 'BACK' }).click()
+  screenSql(`set session_replication_role = replica;
+    insert into public.users (id, tenant_id, role, full_name, email, username, portal_role)
+      select md5('grow_boss')::uuid, organization_id, 'ADMIN', 'Grow Boss', 'grow_boss@example.com', 'grow_boss', 'stakeholder_admin'
+        from core.organizations where legal_name_en = 'Grow Delta'`)
+  await drawer.getByRole('button', { name: 'SKIP FOR NOW' }).click()
+  await drawer.getByRole('button', { name: 'BACK' }).click()
+  await expect(drawer.getByText('Grow Boss')).toBeVisible()
+  await drawer.getByRole('button', { name: 'MAKE LM' }).click()
+  await expect(drawer.getByText('LOGISTICS MANAGER', { exact: true })).toHaveCount(2) // the step and the person
+  await drawer.getByRole('button', { name: 'NEXT' }).click()
+  await drawer.getByRole('button', { name: 'NEXT' }).click()
+  await expect(drawer.getByText('Nile Foods')).toBeVisible()
+  await expect(drawer.getByText('WAITING', { exact: true })).toBeVisible()
+  await drawer.getByRole('button', { name: 'ANSWER AS ITS LOGISTICS MANAGER' }).click()
+  await page.waitForURL('**/connections')
+  await expect(page.getByText('WAITS FOR YOUR ANSWER')).toBeVisible()
+  await expect(page.getByText('It has your organization as a vendor.')).toBeVisible()
+  await page.getByPlaceholder('Message to them (optional)').fill('Welcome')
+  await page.getByRole('button', { name: 'ACCEPT', exact: true }).click()
+  await expect(page.getByText('CONNECTED', { exact: true })).toBeVisible()
+  await expect(page.getByText('“Welcome”')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'ACCEPT', exact: true })).toHaveCount(0)
+  screenSql(`delete from public.act_as_manager_sessions where user_id = md5('platform')::uuid`)
+  await page.goto('/platform/organizations')
+  await page.getByRole('button', { name: 'EXPAND', exact: true }).click()
+  await page.getByPlaceholder('Search name or Tax ID…').fill('grow')
+  await item('Grow Delta').click()
+  await expect(page.getByRole('button', { name: 'CONTINUE SETUP' })).toHaveCount(0)
   await expect(page.getByText('GROW DELTA', { exact: true })).toBeVisible()
 })
 
@@ -8951,7 +8988,7 @@ test('STOP goes back one step: from a vendor to the Logistics Manager who chose 
   await expect(page.locator('.byk-foot-role').first()).toHaveText(/SUPER ADMIN/i)
 })
 
-test('an external organization asks to become a Portal Customer: refused, asked again, approved', async ({
+test('an external organization asks to become a Portal Customer: refused, asked again, opened for the upgrade', async ({
   browser,
 }) => {
   addPerson('ext_admin', 'stakeholder_admin', 'manager')
@@ -8997,16 +9034,16 @@ test('an external organization asks to become a Portal Customer: refused, asked 
   await send.click()
   await expect(asks.getByRole('button', { name: 'UPGRADE REQUESTED' })).toBeVisible()
   await list()
-  await decides.route('**/rpc/fn_upgrade_decide', r => r.fulfill({ status: 500, json: { message: 'Not now' } }), {
-    times: 1,
-  })
-  const approve = decides.getByRole('button', { name: 'APPROVE', exact: true }).first()
-  await approve.click()
+  // APPROVE opens the guided window with the request; other tests need this organization as it is, so the upgrade is not made
+  await decides.getByRole('button', { name: 'APPROVE', exact: true }).first().click()
+  const guided = decides.getByRole('dialog', { name: 'UPGRADE TO PORTAL CUSTOMER' })
+  await expect(guided.getByText('Its External Admin asked for this upgrade.')).toBeVisible()
+  await expect(guided.getByText('“We grew”')).toBeVisible()
+  await expect(guided.getByText(/^Fresh Vendor keeps its ID/)).toBeVisible()
+  await decides.route('**/rpc/fn_make_portal_company', r => r.fulfill({ status: 500, json: { message: 'Not now' } }))
+  await guided.getByRole('button', { name: 'MAKE PORTAL CUSTOMER' }).click()
   await expect(decides.getByText('Not now')).toBeVisible()
-  // taken back in the end: other tests need this organization as it is
-  await decides.route('**/rpc/fn_upgrade_decide', r => r.fulfill({ json: { status: 'approved' } }))
-  await approve.click()
-  await expect(decides.getByText(/^Approved\. The organization is now a Portal Customer/)).toBeVisible()
+  await expect(guided.getByRole('button', { name: 'MAKE PORTAL CUSTOMER' })).toBeEnabled()
 })
 
 test('tasks done on behalf of an external organization: started, completed, decided, and a refusal is told', async ({

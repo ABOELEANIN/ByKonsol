@@ -10,6 +10,7 @@ import { unread } from '@/shared/lib/answers'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { SettingsCard } from '@/shared/ui/SettingsCard'
 
+const pop = "'Poppins',sans-serif"
 type Mod = { code: string; name: string; enabled: boolean; base: boolean; group: number | null }
 
 /** Sidebar / pages: is Customs switched on for the signed-in company? */
@@ -34,8 +35,8 @@ export function useCustomsOn() {
   return on
 }
 
-/** Settings page card. Only the organization's Logistics Manager sees it, and the Portal Super Admin for the `company` they picked. */
-export default function ComplianceSettings({ company }: { company?: string }) {
+/** The modules of an organization and the switch of each: Customs first, the others only while it is on. */
+export function useModules(company?: string) {
   const supabase = createClient()
   const { flash, node } = useToast()
   const [mods, setMods] = useState<Mod[] | null>(null)
@@ -52,10 +53,7 @@ export default function ComplianceSettings({ company }: { company?: string }) {
   useEffect(() => {
     void load()
   }, [load])
-  if (why && !mods) return <NoAnswer why={why} again={() => void load()} />
-  if (!canEdit || !mods) return null
-  const cst = mods.find(m => m.base)
-  const cstOn = !!cst?.enabled
+  const cstOn = !!mods?.find(m => m.base)?.enabled
   async function flip(m: Mod) {
     if (!m.base && !cstOn) {
       flash('Switch on Customs first: the other compliance modules are built on it', false)
@@ -72,58 +70,60 @@ export default function ComplianceSettings({ company }: { company?: string }) {
     window.dispatchEvent(new Event('byk-modules-changed'))
     flash('Saved')
   }
-  const pop = "'Poppins',sans-serif"
-  const row = (m: Mod) => {
-    const dim = !m.base && !cstOn
-    return (
-      <div key={m.code} style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 10 }}>
-        <Switch on={m.enabled} onClick={() => flip(m)} label={m.name} disabled={busy !== '' || dim} />
-        <span style={{ fontFamily: mono, fontSize: 11, color: dim ? 'var(--byk-dim)' : C.blue, minWidth: 34 }}>
-          {m.code}
-        </span>
-        <span style={{ fontFamily: pop, fontSize: 13, color: dim ? 'var(--byk-dim)' : 'var(--byk-text)' }}>
-          {m.name}
-        </span>
-      </div>
-    )
-  }
-  const g = (n: number) => mods.filter(m => !m.base && m.group === n)
+  return { mods, canEdit, busy, why, load, cstOn, flip, node }
+}
+type Modules = ReturnType<typeof useModules>
+
+function ModuleRow({ m, a: { cstOn, canEdit, busy, flip } }: { m: Mod; a: Modules }) {
+  const dim = !m.base && !cstOn
+  return (
+    <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 10 }}>
+      <Switch on={m.enabled} onClick={() => flip(m)} label={m.name} disabled={busy !== '' || dim || !canEdit} />
+      <span style={{ fontFamily: mono, fontSize: 11, color: dim ? 'var(--byk-dim)' : C.blue, minWidth: 34 }}>
+        {m.code}
+      </span>
+      <span style={{ fontFamily: pop, fontSize: 13, color: dim ? 'var(--byk-dim)' : 'var(--byk-text)' }}>{m.name}</span>
+    </div>
+  )
+}
+
+const LINE = '1px solid var(--byk-border)'
+/** The switches: the base module, then its groups. */
+export function ModuleSwitches({ a }: { a: Modules }) {
+  const mods = a.mods || []
+  const groups = [mods.filter(m => m.base), ...[1, 2, null].map(n => mods.filter(m => !m.base && m.group === n))]
+  return groups.map(
+    (rows, i) =>
+      rows.length > 0 && (
+        <div
+          key={i}
+          style={{
+            padding: '14px 20px 6px',
+            borderBottom: i < 2 ? LINE : 'none',
+            marginInlineStart: i ? 16 : undefined,
+          }}
+        >
+          {rows.map(m => (
+            <ModuleRow key={m.code} m={m} a={a} />
+          ))}
+        </div>
+      ),
+  )
+}
+
+/** Settings page card. Only the organization's Logistics Manager sees it, and the Portal Super Admin for the `company` they picked. */
+export default function ComplianceSettings({ company }: { company?: string }) {
+  const a = useModules(company)
+  if (a.why && !a.mods) return <NoAnswer why={a.why} again={() => void a.load()} />
+  if (!a.canEdit || !a.mods) return null
   return (
     <SettingsCard id="compliance" icon="compliance-settings" title="COMPLIANCE SETTINGS">
-      <div
-        style={{
-          padding: '12px 20px',
-          borderBottom: '1px solid var(--byk-border)',
-          fontFamily: pop,
-          fontSize: 12,
-          color: 'var(--byk-dim)',
-        }}
-      >
+      <div style={{ padding: '12px 20px', borderBottom: LINE, fontFamily: pop, fontSize: 12, color: 'var(--byk-dim)' }}>
         Customs is the base of every compliance module. Switch it on first; the modules below open when it is on.
         Applies to every user of the organization.
       </div>
-      {cst && <div style={{ padding: '14px 20px 6px', borderBottom: '1px solid var(--byk-border)' }}>{row(cst)}</div>}
-      {[1, 2].map(
-        n =>
-          g(n).length > 0 && (
-            <div
-              key={n}
-              style={{
-                padding: '14px 20px 6px',
-                borderBottom: n === 1 ? '1px solid var(--byk-border)' : 'none',
-                marginInlineStart: 16,
-              }}
-            >
-              {g(n).map(row)}
-            </div>
-          ),
-      )}
-      {mods.filter(m => !m.base && m.group == null).length > 0 && (
-        <div style={{ padding: '14px 20px 6px', marginInlineStart: 16 }}>
-          {mods.filter(m => !m.base && m.group == null).map(row)}
-        </div>
-      )}
-      {node}
+      <ModuleSwitches a={a} />
+      {a.node}
     </SettingsCard>
   )
 }

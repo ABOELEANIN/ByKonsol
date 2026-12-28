@@ -3,6 +3,7 @@ import { useState } from 'react'
 import dynamic from 'next/dynamic'
 import { UpgradeRequests } from '@/features/access'
 import { Btn, C, Empty, PageHeader, Panel, useToast } from '@/shared/ui/kit'
+import { askedFor } from '../lib/companies'
 import type { Role } from '../lib/people'
 import CompanyDepartments from './CompanyDepartments'
 import { CompanyHead } from './CompanyHead'
@@ -14,18 +15,19 @@ import { useMakePortal } from './useMakePortal'
 // these are read after the page is there
 const NewRegistrations = dynamic(() => import('@/features/signup').then(m => m.NewRegistrations), { ssr: false })
 const CompanyNew = dynamic(() => import('./CompanyNew').then(m => m.CompanyNew), { ssr: false })
-const CompanyMakePortal = dynamic(() => import('./CompanyMakePortal').then(m => m.CompanyMakePortal), { ssr: false })
+const GuidedUpgrade = dynamic(() => import('./GuidedUpgrade').then(m => m.GuidedUpgrade), { ssr: false })
 
 export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: string; viewerRole: Role | null }) {
   const { flash, node } = useToast()
   const m = useCompanies()
   const [creating, setCreating] = useState(false)
   const [peopleRev, setPeopleRev] = useState(0)
-  const made = async (id: string) => {
+  const changed = async (id: string) => {
+    setPeopleRev(r => r + 1)
     await m.load()
     m.setSelected(id)
   }
-  const portal = useMakePortal({ flash, onMade: made })
+  const portal = useMakePortal({ flash, onChanged: changed })
   const count = (type: string) => m.companies.filter(c => c.company_type === type).length
   const { open } = m
 
@@ -47,7 +49,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
         }
       />
       {viewerRole === 'super_admin' && <NewRegistrations onChanged={() => m.load()} />}
-      <UpgradeRequests onChanged={() => m.load()} />
+      <UpgradeRequests rev={peopleRev} onApprove={r => portal.start(askedFor(r))} />
 
       <div style={{ display: 'grid', gridTemplateColumns: '360px 1fr', gap: 16, alignItems: 'start' }}>
         <CompanyList m={m} />
@@ -99,7 +101,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
         }}
         flash={flash}
       />
-      <CompanyMakePortal m={portal} />
+      <GuidedUpgrade m={portal} viewerId={viewerId} viewerRole={viewerRole} />
       {node}
     </div>
   )

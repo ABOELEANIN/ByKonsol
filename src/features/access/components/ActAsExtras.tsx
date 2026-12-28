@@ -413,7 +413,8 @@ type UpReq = {
   status: string
 }
 
-export function UpgradeRequests({ onChanged }: { onChanged?: () => void }) {
+/** APPROVE opens the guided window; `rev` is a new number once an organization became a Portal Customer there */
+export function UpgradeRequests({ onApprove, rev }: { onApprove: (r: UpReq) => void; rev: number }) {
   const supabase = createClient()
   const [rows, setRows] = useState<UpReq[]>([])
   const [busy, setBusy] = useState('')
@@ -425,23 +426,18 @@ export function UpgradeRequests({ onChanged }: { onChanged?: () => void }) {
   }, [supabase])
   useEffect(() => {
     load()
-  }, [load])
-  async function decide(r: UpReq, approve: boolean) {
+  }, [load, rev])
+  async function reject(r: UpReq) {
     setBusy(r.id)
     setMsg('')
-    const { error } = await upgradeDecide(supabase, { p_id: r.id, p_approve: approve, p_note: null })
+    const { error } = await upgradeDecide(supabase, { p_id: r.id, p_approve: false, p_note: null })
     setBusy('')
     if (error) {
       setMsg(errMsg(error))
       return
     }
-    setMsg(
-      approve
-        ? 'Approved. The organization is now a Portal Customer. Open it below to assign its Logistics Manager.'
-        : 'Request rejected',
-    )
+    setMsg('Request rejected')
     load()
-    onChanged?.()
   }
   if (!rows.length && !msg) return null
   return (
@@ -470,10 +466,10 @@ export function UpgradeRequests({ onChanged }: { onChanged?: () => void }) {
             </div>
             {r.note && <div style={{ fontFamily: exo, fontSize: 13, color: C.text, marginTop: 2 }}>“{r.note}”</div>}
           </div>
-          <Btn small color="#10B981" disabled={busy === r.id} onClick={() => decide(r, true)}>
+          <Btn small color="#10B981" disabled={busy === r.id} onClick={() => onApprove(r)}>
             APPROVE
           </Btn>
-          <Btn small variant="ghost" color={C.red} disabled={busy === r.id} onClick={() => decide(r, false)}>
+          <Btn small variant="ghost" color={C.red} disabled={busy === r.id} onClick={() => reject(r)}>
             REJECT
           </Btn>
         </div>

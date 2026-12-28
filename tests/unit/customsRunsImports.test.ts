@@ -2,7 +2,7 @@
 // The customs screen, the workflow run of a shipment, matching the columns of a report, and organizations made customers.
 import { act } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { CompanyMakePortal } from '@/features/company/components/CompanyMakePortal'
+import { GuidedUpgrade } from '@/features/company/components/GuidedUpgrade'
 import { OrgTypeEditor, OrgTypeField } from '@/features/company/components/OrgTypes'
 import { useMakePortal } from '@/features/company/components/useMakePortal'
 import CustomsClient from '@/features/customs/components/CustomsClient'
@@ -152,11 +152,11 @@ it('a saved matching is used again; when it cannot be read the person hears it',
 })
 
 it('an external organization is searched, picked and made a customer', async () => {
-  const onMade = vi.fn()
+  const onChanged = vi.fn()
   const Screen = () => {
-    const m = useMakePortal({ flash, onMade })
+    const m = useMakePortal({ flash, onChanged })
     screen.is = m
-    return CompanyMakePortal({ m })
+    return GuidedUpgrade({ m, viewerId: 'me', viewerRole: 'super_admin' })
   }
   const screen = {} as { is: ReturnType<typeof useMakePortal> }
   const page = await kept(partOf(Screen, {}))
@@ -172,17 +172,20 @@ it('an external organization is searched, picked and made a customer', async () 
   server.answers['rpc.fn_portal_company_candidates'] = [
     { id: 'o1', name: 'Nile Foods', tax_id: '123', country: 'EG', temporary: false, listed_by: 1 },
   ]
+  server.answers['rpc.fn_upgrade_plan'] = { temporary: false, listed_by: ['Delta'], request: null, connections: [] }
   await page.press('TRY AGAIN')
   await act(() => later(280) as Promise<void>)
   await act(async () => page.at.querySelector<HTMLButtonElement>('button[aria-pressed]')?.click())
+  expect(page.text()).toContain('Nile Foods keeps its ID')
+  expect(page.text()).toContain('Delta')
   server.answers['rpc.fn_make_portal_company'] = NO
   await page.press('MAKE PORTAL CUSTOMER')
   expect(flash).toHaveBeenLastCalledWith('Not allowed', false)
   server.answers['rpc.fn_make_portal_company'] = { name: 'Nile Foods', departments: 3, connection_requests: 0 }
   await page.press('MAKE PORTAL CUSTOMER')
   expect(called('fn_make_portal_company')).toEqual({ p_company: 'o1', p_type: 'customer' })
-  expect(onMade).toHaveBeenCalledWith('o1')
-  expect(screen.is.open).toBe(false)
+  expect(onChanged).toHaveBeenCalledWith('o1')
+  expect(screen.is.step).toBe(2)
 })
 
 it('the type of an organization is saved at once and goes back when it is refused', async () => {

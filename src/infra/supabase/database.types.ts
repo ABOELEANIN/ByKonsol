@@ -3916,6 +3916,18 @@ export type Database = {
         }
         Returns: undefined
       }
+      fn_connection_decide: {
+        Args: {
+          p_id: string | null
+          p_approve: boolean | null
+          p_note?: string | null
+        }
+        Returns: string
+      }
+      fn_connections_mine: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
       fn_contract_delete: {
         Args: {
           p_id: string | null
@@ -7810,6 +7822,12 @@ export type Database = {
           p_id: string | null
           p_approve: boolean | null
           p_note?: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_upgrade_plan: {
+        Args: {
+          p_company: string | null
         }
         Returns: JsonResult
       }

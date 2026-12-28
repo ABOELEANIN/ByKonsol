@@ -4,7 +4,7 @@ create function t.tell(org text default 'NILE') returns int language sql securit
 create function t.job() returns int language sql security definer as $$ select cst.fn_last_days_job() $$;
 create function t.days_sql(d integer[]) returns text language sql immutable as $$ select format('select public.fn_last_day_setting_save(%L)', d) $$;
 create function t.last_message() returns public.workflow_notifications language sql security definer as $$ select n from public.workflow_notifications n where n.link_page is not null order by n.created_at desc limit 1 $$;
-create function t.messages(org text default 'NILE') returns bigint language sql security definer as $$ select count(*) from public.workflow_notifications n where n.link_page is not null and n.tenant_id = t.id(org) $$;
+create function t.messages(org text default 'NILE') returns bigint language sql security definer as $$ select count(*) from public.workflow_notifications n where n.link_page is not null and n.link_page <> '/connections' and n.tenant_id = t.id(org) $$;
 create function t.steps_of(k text, w text) returns integer[] language sql security definer as $$ select array_agg(n.step order by n.id) from cst.last_day_notice n where n.kind = k and n.what like w || '%' $$;
 -- (the functions above are not stable: they have to see what was sent in the same statement)
 -- the calendar goes on: what was a day away comes closer

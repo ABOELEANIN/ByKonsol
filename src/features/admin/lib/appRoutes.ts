@@ -81,6 +81,7 @@ export const APP_ROUTES = [
   '/auth/callback',
   '/auth/signout',
   '/container-tracking',
+  '/connections',
   '/contracts',
   '/customs',
   '/customs/claims',

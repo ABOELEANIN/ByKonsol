@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   asCandidate,
+  askedFor,
   becameText,
   becomesText,
   countBy,
@@ -75,14 +76,15 @@ describe('an external organization becomes a customer', () => {
   it('takes the open organization over', () => {
     expect(pick).toEqual({ id: 'Delta', name: 'Delta', tax_id: '100', country: 'EG', temporary: false, listed_by: 0 })
   })
+  it('takes the organization of a request over', () => {
+    const asked = { organization_id: 'o1', organization_name: 'Delta', tax_id: '7', country_code: null }
+    expect(asCandidate(askedFor(asked))).toMatchObject({ id: 'o1', name: 'Delta', tax_id: '7', country: null })
+  })
   it('says before what happens, and who is asked', () => {
-    expect(becomesText(pick)).toHaveLength(3)
-    expect(becomesText(pick)[0]).toMatch(/^Delta keeps its ID/)
-    expect(becomesText({ ...pick, listed_by: 1 })[2]).toMatch(
-      /^The Portal Customer that lists it .* gets a connection request it/,
-    )
-    expect(becomesText({ ...pick, listed_by: 3 })[2]).toMatch(
-      /^The 3 Portal Customers that list it .* get a connection request they/,
+    expect(becomesText('Delta', 0)).toHaveLength(2)
+    expect(becomesText('Delta', 0)[0]).toMatch(/^Delta keeps its ID/)
+    expect(becomesText('Delta', 3).slice(2).join(' ')).toMatch(
+      /sends it a connection request.*Until its Logistics Manager/,
     )
   })
   it('says after what was done', () => {
