@@ -5361,6 +5361,8 @@ test('the list of shipments tells how many there are, not only how many are show
 })
 
 test('SHIPMENTS: a tab for each status, and a shipment opens on the step that waits', async ({ page }) => {
+  screenSql(`select t.as_person('manager'); select t.ship('TAB-RUNS'); select t.ship('TAB-DONE');
+    update public.shipments set status = 'COMPLETED' where reference = 'TAB-DONE'`)
   await signIn(page, 'manager')
   await page.goto('/shipments')
   const main = page.getByRole('main')
@@ -5368,6 +5370,7 @@ test('SHIPMENTS: a tab for each status, and a shipment opens on the step that wa
   // the search works in every tab: the number beside a tab says where the shipment is
   const open = async (ref: string, tab: RegExp) => {
     await main.getByRole('searchbox').fill(ref)
+    await expect(tabs.getByRole('button', { name: / [1-9]\d*$/ })).toHaveCount(1) // the numbers of this search are there
     await tabs.getByRole('button', { name: tab }).click()
     const line = main.getByRole('region').filter({ hasText: ref }).getByRole('button').first()
     await line.click()
@@ -5378,9 +5381,9 @@ test('SHIPMENTS: a tab for each status, and a shipment opens on the step that wa
       `/shipments/${id}`,
     )
   }
-  await open('SHIP-1', /^COMPLETED 1$/)
+  await open('TAB-DONE', /^COMPLETED 1$/)
   await expect(page).toHaveURL(/tab=COMPLETED/)
-  await open('SHIP-4', /^Arrival 1$/)
+  await open('TAB-RUNS', /^Arrival 1$/)
   await expect(main.getByText('SUBMISSION HISTORY')).toBeVisible()
   await expect(main.getByRole('button', { name: /^(START|MARK COMPLETED)/ }).first()).toBeVisible()
 })

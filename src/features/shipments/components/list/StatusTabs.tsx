@@ -12,7 +12,10 @@ type Props = { tabs: ReturnType<typeof tabsOf>; at: string; go: (tab: string) =>
 export function StatusTabs({ tabs, at, go }: Props) {
   const chosen = useRef<HTMLButtonElement>(null)
   // on a phone the row is wider than the screen: the chosen tab comes into view
-  useEffect(() => chosen.current?.scrollIntoView?.({ block: 'nearest', inline: 'center' }), [at])
+  // (a new browser answers with a promise here, which must not become what an effect gives back)
+  useEffect(() => {
+    chosen.current?.scrollIntoView?.({ block: 'nearest', inline: 'center' })
+  }, [at])
   return (
     <div
       className="byk-tabs"
