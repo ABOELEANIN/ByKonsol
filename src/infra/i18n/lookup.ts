@@ -181,8 +181,11 @@ function punct(suf: string, core: string) {
   return suf
 }
 
+// English too: a heading in capitals can be a name that somebody typed in small letters
 const sameCapitals = (from: string, to: string) =>
-  LATIN.has(LANG) && /[A-Z]{2}/.test(from) && from === from.toUpperCase() ? to.toLocaleUpperCase(LANG) : to
+  (LANG === 'en' || LATIN.has(LANG)) && /[A-Z]{2}/.test(from) && from === from.toUpperCase()
+    ? to.toLocaleUpperCase(LANG)
+    : to
 
 /** The text in the language of `m`; the text itself when there is no translation. */
 export function translateText(m: Dict, s: string, depth = 0): string {
