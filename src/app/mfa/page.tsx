@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { endActing } from '@/infra/session/auth'
 import { openStart } from '@/infra/session/openStart'
 import { createClient } from '@/infra/supabase/client'
-import { codeRefusal, TRY_AGAIN } from '@/shared/lib/signInCode'
+import { codeRefusal, currentFactor, TRY_AGAIN } from '@/shared/lib/signInCode'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 
 const F = "'Poppins',sans-serif"
@@ -118,7 +118,7 @@ export default function MfaPage() {
         // the start page would send the person back here, again and again
         if (error) return setWhy(TRY_AGAIN)
         setWhy('')
-        const v = f.totp.find(x => x.status === 'verified')
+        const v = currentFactor(f.totp)
         if (v) setFactorId(v.id)
         else window.location.href = '/start'
       })

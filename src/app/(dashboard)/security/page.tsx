@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/infra/supabase/client'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { unread } from '@/shared/lib/answers'
-import { codeRefusal, TRY_AGAIN } from '@/shared/lib/signInCode'
+import { codeRefusal, currentFactor, TRY_AGAIN } from '@/shared/lib/signInCode'
 import { MFA_ROLES } from '@/features/access'
 import { myRole } from '@/infra/session/auth'
 
@@ -79,6 +79,21 @@ const EnrollForm = ({ enroll, code, setCode, busy, confirm, cancel }: EnrollProp
   </form>
 )
 
+// The entry in the authenticator app keeps the name and address it was scanned with: only a new QR code changes them
+const SetUpAgain = ({ busy, start }: { busy: boolean; start: () => void }) => (
+  <>
+    <div style={txt}>
+      New phone, or an old name in your authenticator app? Set it up again with a new QR code. Your present codes work
+      until the new one is confirmed.
+    </div>
+    <div>
+      <button type="button" disabled={busy} style={btn(true)} onClick={start}>
+        SET UP AGAIN
+      </button>
+    </div>
+  </>
+)
+
 type OffProps = {
   required: boolean
   confirmOff: boolean
@@ -114,6 +129,41 @@ function TurnOff({ required, confirmOff, setConfirmOff, busy, off }: OffProps) {
   )
 }
 
+/** Takes away every confirmed entry but the new one; false when one of them still works */
+async function removeOlder(supabase: ReturnType<typeof createClient>, newId: string) {
+  const { data, error } = await supabase.auth.mfa.listFactors()
+  if (error) return false
+  let gone = true
+  for (const f of data.totp) {
+    if (f.id === newId || f.status !== 'verified') continue
+    const { error: kept } = await supabase.auth.mfa.unenroll({ factorId: f.id })
+    if (kept) gone = false
+  }
+  return gone
+}
+
+/** What the page says once the new code was accepted; `again`: there was an entry before */
+async function afterCode(supabase: ReturnType<typeof createClient>, newId: string, again: boolean) {
+  if (!again) return { msg: 'Two-step sign-in is now on. You will be asked for a code at each sign-in.', err: '' }
+  return (await removeOlder(supabase, newId))
+    ? { msg: 'The new codes are on. You can delete the old entry from your authenticator app.', err: '' }
+    : { msg: '', err: 'The new codes work, but the old ones could not be switched off. Set it up again.' }
+}
+
+const Card = ({ children }: { children: React.ReactNode }) => (
+  <div
+    style={{
+      marginTop: 22,
+      background: 'var(--byk-surface)',
+      border: '1px solid var(--byk-border)',
+      borderRadius: 12,
+      padding: 22,
+    }}
+  >
+    {children}
+  </div>
+)
+
 export default function SecurityPage() {
   const [supabase] = useState(() => createClient())
   const router = useRouter()
@@ -134,7 +184,7 @@ export default function SecurityPage() {
     setWhy(unread({ error }))
     setLoaded(!error)
     if (error) return
-    const v = (data?.totp || []).find(x => x.status === 'verified')
+    const v = currentFactor(data?.totp || [])
     setFactor(v ? v.id : null)
   }, [supabase.auth.mfa])
   useEffect(() => {
@@ -165,16 +215,19 @@ export default function SecurityPage() {
     setBusy(true)
     setErr('')
     const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: enroll.id, code: code.replace(/\s/g, '') })
-    setBusy(false)
     if (error) {
+      setBusy(false)
       const refused = codeRefusal(error)
       setErr(refused.why)
       if (!refused.again) setCode('')
       return
     }
+    const said = await afterCode(supabase, enroll.id, !!factor)
+    setBusy(false)
     setEnroll(null)
     setCode('')
-    setMsg('Two-step sign-in is now on. You will be asked for a code at each sign-in.')
+    setMsg(said.msg)
+    setErr(said.err)
     try {
       sessionStorage.removeItem('byk_mfa_later')
     } catch {}
@@ -218,15 +271,7 @@ export default function SecurityPage() {
           Two-step sign-in is required for your role. Set it up to continue.
         </div>
       )}
-      <div
-        style={{
-          marginTop: 22,
-          background: 'var(--byk-surface)',
-          border: '1px solid var(--byk-border)',
-          borderRadius: 12,
-          padding: 22,
-        }}
-      >
+      <Card>
         {!loaded ? (
           <SecurityUnknown why={why} again={load} />
         ) : enroll ? (
@@ -236,6 +281,7 @@ export default function SecurityPage() {
             <div style={{ fontSize: 14, color: '#34D399', fontWeight: 600 }}>
               Two-step sign-in is on for your account.
             </div>
+            <SetUpAgain busy={busy} start={start} />
             <TurnOff {...{ required, confirmOff, setConfirmOff, busy, off }} />
           </div>
         ) : (
@@ -252,7 +298,7 @@ export default function SecurityPage() {
         )}
         {msg && <div style={{ marginTop: 14, fontSize: 13, color: '#34D399' }}>{msg}</div>}
         {err && <div style={{ marginTop: 14, fontSize: 12, color: '#F87171' }}>{err}</div>}
-      </div>
+      </Card>
     </div>
   )
 }
