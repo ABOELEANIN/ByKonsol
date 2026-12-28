@@ -5408,7 +5408,7 @@ test('SHIPMENTS: a tab for each status, and a shipment opens on the step that wa
   }
   await open('TAB-DONE', /^COMPLETED 1$/)
   await expect(page).toHaveURL(/tab=COMPLETED/)
-  await open('TAB-RUNS', /^Arrival 1$/)
+  await open('TAB-RUNS', /^ARRIVAL 1$/)
   await expect(main.getByText('SUBMISSION HISTORY')).toBeVisible()
   await expect(main.getByRole('button', { name: /^(START|MARK COMPLETED)/ }).first()).toBeVisible()
 })
@@ -8572,6 +8572,15 @@ test('every table: a click on a header sorts up and down, the line between heade
   await page.reload()
   await expect(head('DATE')).toHaveAttribute('aria-sort', 'ascending')
   await expect.poll(size).toBe(before + 2)
+
+  // taken back: the table and the number in the settings are as before
+  await head('DATE').hover()
+  await page.getByRole('button', { name: /COLUMNS/ }).click()
+  const shown = page.getByRole('group', { name: 'FONT SIZE' })
+  await expect(shown).toContainText(String(before + 2))
+  await page.getByRole('button', { name: 'RESET TABLE' }).click()
+  await expect.poll(size).toBe(before)
+  await expect(shown).toContainText(String(before))
 })
 
 test('table columns: a choice follows its person only, stays reset, and a refused save is tried again', async ({

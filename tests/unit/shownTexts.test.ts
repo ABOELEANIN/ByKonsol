@@ -51,6 +51,16 @@ describe('texts in the language of the viewer', () => {
     setLanguage('en')
   })
 
+  it('keeps a heading in capitals on an English screen when somebody typed the same words in small letters', async () => {
+    fetchMock.mockImplementation(async () => answer([{ t: 'GOODS & SERVICES', v: 'Goods & Services' }]))
+    const asker = shownAsker('en', async () => 'jwt', vi.fn())
+    const show = (s: string) => translateShown(buildDict('en', {}), s, asker.ask)
+    show('GOODS & SERVICES')
+    await vi.advanceTimersByTimeAsync(300)
+    expect(show('GOODS & SERVICES')).toBe('GOODS & SERVICES')
+    expect(show('Goods & services')).toBe('Goods & Services')
+  })
+
   it('asks for a whole sentence, also when a part of it is an interface word, and shows that translation', async () => {
     const law = 'Agreement on trade in goods between the countries of the region — Egypt · in force since 2004'
     fetchMock.mockImplementation(async () => answer([{ t: law, v: 'Accord complet' }]))

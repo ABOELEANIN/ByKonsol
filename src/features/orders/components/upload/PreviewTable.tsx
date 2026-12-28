@@ -4,6 +4,7 @@ import { isReady, type Preview } from '../../lib/importRules'
 import { draftTotalOf } from '../../lib/orderRules'
 import type { ParsedOrder } from '../../lib/ordersExcel'
 import { money } from '../../lib/ordersShared'
+import { GoodsCell } from '../GoodsCell'
 import { cellIn, num, td, th } from '../orderStyles'
 import type { OrdersM } from '../useOrders'
 
@@ -102,7 +103,7 @@ function PreviewRow({ m, o }: { m: OrdersM; o: ParsedOrder }) {
           ))}
         </select>
       </td>
-      <td style={{ ...td, ...num }}>{o.lines.length}</td>
+      <GoodsCell lines={o.lines} />
       <td style={{ ...td, ...num }}>
         {money(draftTotalOf(o))}
         {o.currency ? ` ${o.currency}` : ''}

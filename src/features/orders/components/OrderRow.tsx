@@ -5,6 +5,7 @@ import { PlusBox } from '@/shared/ui/Collapse'
 import { Btn, C, exo, mono } from '@/shared/ui/kit'
 import { totalOf } from '../lib/orderRules'
 import { STATUS, money, qtyFmt, type Line, type Order } from '../lib/ordersShared'
+import { GoodsCell } from './GoodsCell'
 import { LinkCompare, type LinkInfo } from './OrderLinks'
 import { num, tag, td, th } from './orderStyles'
 import type { OrdersM } from './useOrders'
@@ -241,7 +242,7 @@ export function OrderRow({ m, o }: RowProps) {
         </td>
         {!company && <td style={td}>{companyLabel(o.tenant_id)}</td>}
         <td style={{ ...td, fontFamily: mono }}>{o.incoterm}</td>
-        <td style={{ ...td, ...num }}>{o.lines.length}</td>
+        <GoodsCell lines={o.lines} />
         <td style={{ ...td, ...num, color: C.text }}>
           {money(totalOf(o))}
           {o.currency ? ` ${o.currency}` : ''}
