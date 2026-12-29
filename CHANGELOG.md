@@ -7,6 +7,9 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- STEP 4 goes on until the goods are loaded. The Logistics team fills in the ACID number before a booking is requested, and says which bill the service provider makes: MBL or HBL, MAWB or HAWB, its
+  type, originals and copies, for the shipment or for each shipper or consignee. The service provider answers with the booking confirmation number and the expected loading dates, fills in each step until
+  the goods are on board, and sends the drafts, which the Logistics team approves or sends back.
 - A price of a contract or a tariff can be for some modes of transport only, for a truck, for a step of weight or volume, for the country the goods come from, or for one product. The tender and the
   offers of a shipment take the prices that fit. The page CONTRACTS & TARIFFS shows all prices under their service, and an authority is a kind of party.
 - My MAP and the consignments of Landed cost are filtered by master category of transport, OFR, AFR, IRF and DRF, instead of sea, air, road, rail and express. The buttons come from Master Data.

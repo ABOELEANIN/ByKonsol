@@ -115,7 +115,7 @@ describe('estimated positions', () => {
 describe('journey of a shipment', () => {
   const now = {
     ...{ carrier: null, vessel: 'Test Star', voyage: null, docs: '2026-11-29T08:30:00+00:00', gate: null },
-    ...{ etd: '2026-12-01T00:00:00+00:00', eta: null, atd: null, ata: null },
+    ...{ etd: '2026-12-01T00:00:00+00:00', eta: null, atd: null, ata: null, confirmation: null, loading: null },
   }
   it('keeps the hour of a cut-off and the day of a departure when the form is opened and saved', () => {
     const form = formOf(now, ['vessel', 'voyage', 'docs', 'etd', 'atd'])
@@ -123,7 +123,9 @@ describe('journey of a shipment', () => {
     expect(toSave(form)).toMatchObject({ docs: '2026-11-29T08:30:00.000Z', etd: '2026-12-01', atd: '' })
   })
   it('calls a detail as its way to travel does, and counts what is missing', () => {
-    const by = (mode: string, show: DetailKey[]) => ({ mode, show, need: show })
+    const by = (mode: string, show: DetailKey[]) => ({
+      ...{ mode, show, need: show, answer: [], answer_need: [], bill: null },
+    })
     expect(nameOfDetail(by('AIR', ['carrier', 'voyage']), 'voyage')).toBe('FLIGHT')
     expect(nameOfDetail(by('ROAD', ['vessel']), 'vessel')).toBe('TRUCK')
     expect(nameOfDetail(by('EXPRESS', ['carrier']), 'carrier')).toBe('CARRIER')
