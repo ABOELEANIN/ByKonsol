@@ -12,6 +12,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - My MAP and the consignments of Landed cost are filtered by master category of transport, OFR, AFR, IRF and DRF, instead of sea, air, road, rail and express. The buttons come from Master Data.
 - An organization can give its own column (+ COLUMNS) the type Lookup: the value is chosen from countries, ports, currencies, units, HS codes, modes of transport, or its own vendors,
   customers, goods & services and locations & sites. The database offers no records of another organization.
+- An uploaded Excel file is checked against the list of a Lookup column: a row of goods & services or locations & sites whose value is not in the list stays out, with the row, the column
+  and the value named. The Master Data import checks the same.
 - On a phone the lines of a purchase or sales order keep their height in the order's window; a long order head squeezed them out of sight.
 - Each mode of transport belongs to a master category: OFR Ocean Freight (FCL, LCL, CNS), AFR Air Freight (AFR, FEX), IRF International Road Freight (FTL, LTL, GRP) and DRF Mainland Road
   Freight (DOM, DEX). They are a list of Master Data, in 12 languages. THE JOURNEY of a shipment and the booking of the service provider show the category and the mode.
