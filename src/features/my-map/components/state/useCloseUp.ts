@@ -5,7 +5,7 @@ import { urgentClocks } from '../../lib/portDays'
 import { cargoColors, closeUpPlace, closeUpShips, closeUpSpec } from '../../lib/closeUpOf'
 import type { CloseUpTarget, PortPin } from '../../lib/closeUpOf'
 import { placeKey, type Sel } from '../../lib/map-helpers'
-import type { MapData } from '../../lib/mapLib'
+import { isUnderway, type MapData } from '../../lib/mapLib'
 
 /** The close-up's own code comes with the first one that opens, so that the map opens sooner */
 const loadStage = async () => {
@@ -55,7 +55,7 @@ export function useCloseUp({ target, data, globe, w3Ready, w3El, stageRef, setSe
     if (!s) return
     setSel(to)
     setCargoSel(s.reference)
-    if (s.status === 'IN_TRANSIT' && s.carrier_key) setCloseUp({ type: 'carrier', key: s.carrier_key })
+    if (isUnderway(s) && s.carrier_key) setCloseUp({ type: 'carrier', key: s.carrier_key })
     else if (s.lat != null && s.lon != null) setCloseUp({ type: 'place', key: placeKey(s) })
   }
   const cuShips = useMemo(() => closeUpShips(closeUp, data, portCu), [closeUp, data, portCu])

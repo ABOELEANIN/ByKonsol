@@ -9823,7 +9823,8 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   await expect(main.getByText('(2/20GP, 1/40HC)')).toBeVisible()
   await main.getByRole('button', { name: 'SUBMIT', exact: true }).click()
   await page.waitForURL(/shipments\/[0-9a-f-]{36}$/)
-  await expect(page.getByText(/-FIN-FCL-\d{4} \(2\/20GP, 1\/40HC\)/).first()).toBeVisible()
+  await expect(page.getByText(/-FIN-FCL-\d{4}$/).first()).toBeVisible()
+  await expect(page.getByText('(2/20GP, 1/40HC)', { exact: true }).first()).toBeVisible()
 
   await main.getByText('ORDERS OF THE SHIPMENT').click()
   await expect(main.getByText('Approved in the ERP: 2026-12-11 · ERP-9')).toBeVisible()

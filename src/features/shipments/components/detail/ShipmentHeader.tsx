@@ -50,9 +50,16 @@ export function ShipmentHeader({ id, shipment, description }: Props) {
               }}
             >
               {titleOf(shipment.reference, id)}
-              {shipment.equipment && <span translate="no">{` ${shipment.equipment}`}</span>}
             </span>
           </div>
+          {shipment.equipment && (
+            <div
+              translate="no"
+              style={{ fontFamily: font, fontSize: 14, fontWeight: 700, color: 'var(--byk-sub)', marginBottom: 4 }}
+            >
+              {shipment.equipment}
+            </div>
+          )}
           <div
             style={{
               fontFamily: font,

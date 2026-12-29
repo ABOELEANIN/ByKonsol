@@ -111,5 +111,15 @@ const PICTURES = new Map<string, LoadIcon | Truck['icon'] | ModeIcon | (typeof E
 ])
 /** The picture of a mode of transport, a load type, a truck or a type of equipment in the icon set */
 export const loadIcon = (code: string | null | undefined) => PICTURES.get(code ?? '')
+/** Every type of equipment, then the units of what fills no container or truck: containers, CBM (LCL, LTL), KGM (by air and
+ *  express), and the trucks from small to large */
+export const EQUIPMENT_CODES = [
+  ...Object.keys(EQUIPMENT).filter(code => code !== 'JMC'),
+  ...['CBM', 'KGM', 'TMN', 'DBB', 'JMB', 'JMC', 'TRO', 'TRC'],
+]
+/** The codes in the equipment of a shipment: (2/20GP, 1/40HC) */
+export const equipmentCodes = (said: string | null | undefined) =>
+  [...(said ?? '').matchAll(/\/([A-Z0-9]+)/g)].map(m => m[1])
+
 /** The load types that occur, in the fixed order */
 export const loadsAmong = (codes: (string | null | undefined)[]) => LOAD_TYPES.filter(t => codes.includes(t.code))

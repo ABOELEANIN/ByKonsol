@@ -2,7 +2,7 @@ import { useEffect, type RefObject } from 'react'
 import { kmDist, zDist, type LMap, type Sel } from '../../lib/map-helpers'
 import { pointsOf } from '../../lib/mapFilter'
 import type { MapSource } from '../../lib/mapSource'
-import type { Ship } from '../../lib/mapLib'
+import { isUnderway, type Ship } from '../../lib/mapLib'
 import { pickedView } from '../../lib/viewSettings'
 
 type In = {
@@ -42,12 +42,7 @@ export function useMapMoves({ view, w3Ready, mapReady, w3Ref, mapRef, q, ships, 
     if (!(view === '3D' ? w3Ready : mapReady) || !q.trim()) return
     const t = setTimeout(() => {
       const pts = pointsOf(ships)
-      if (pts.length === 1)
-        flyTo(
-          pts[0][0],
-          pts[0][1],
-          ships.some(s => s.status === 'IN_TRANSIT'),
-        )
+      if (pts.length === 1) flyTo(pts[0][0], pts[0][1], ships.some(isUnderway))
       else if (pts.length > 1) flyBounds(pts, 7)
       if (ships.length === 1) setSel({ type: 'ship', id: ships[0].id })
     }, 250)
@@ -57,7 +52,7 @@ export function useMapMoves({ view, w3Ready, mapReady, w3Ref, mapRef, q, ships, 
 
   const focusShip = (s: Ship) => {
     setSel({ type: 'ship', id: s.id })
-    if (s.lat != null && s.lon != null) flyTo(s.lat, s.lon, s.status === 'IN_TRANSIT')
+    if (s.lat != null && s.lon != null) flyTo(s.lat, s.lon, isUnderway(s))
   }
   const resetView = () => {
     setSel(null)

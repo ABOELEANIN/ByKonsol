@@ -4768,6 +4768,8 @@
   "My MAP shows this shipment from its ports and dates.": "My MAP は港と日付をもとにこの貨物を表示します。",
   "Estimated": "推定",
   "Day and night": "昼と夜",
+  "The truck is shown at the cross-border customs site of its route. It is not a satellite position.": "トラックは経路上の国境税関に表示されています。衛星による位置ではありません。",
+  "The cross-border customs site or facility of this truck is not known, so it is not on the map": "このトラックの国境税関または施設が不明なため、地図に表示されていません",
   "The place of its destination facility is not known, so it is not on the map": "到着施設の場所が不明なため、地図に表示されていません",
   "Add the ports to show this shipment on the map": "この貨物を地図に表示するには港を追加してください",
   "Add the departure and arrival dates to see it move on the map": "地図上で動きを見るには出発日と到着日を追加してください",

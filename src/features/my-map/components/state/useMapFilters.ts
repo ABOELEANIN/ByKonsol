@@ -29,6 +29,7 @@ export function useMapFilters(
   const [mode, setMode] = useState('')
   const [status, setStatus] = useState('')
   const [fLoad, setFLoad] = useState('')
+  const [fEquipment, setFEquipment] = useState('')
   const [fModule, setFModule] = useState('')
   const [fPartner, setFPartner] = useState('')
   const [fLsp, setFLsp] = useState('')
@@ -43,6 +44,7 @@ export function useMapFilters(
       dir,
       mode,
       load: fLoad,
+      equipment: fEquipment,
       module: fModule,
       partner: fPartner,
       lsp: fLsp,
@@ -52,7 +54,7 @@ export function useMapFilters(
       orders,
     }
     return all.filter(s => passes(s, f))
-  }, [all, dir, mode, fLoad, fModule, fPartner, fLsp, fPort, cxLayer, q, orders])
+  }, [all, dir, mode, fLoad, fEquipment, fModule, fPartner, fLsp, fPort, cxLayer, q, orders])
   const ofStatus = useMemo(() => baseShips.filter(s => !status || s.status === status), [baseShips, status])
   const ofKpi = useMemo(() => baseShips.filter(s => inKpi(s, kpi, nowMs)), [baseShips, kpi, nowMs])
   const ships = useMemo(() => ofStatus.filter(s => inKpi(s, kpi, nowMs)), [ofStatus, kpi, nowMs])
@@ -64,6 +66,7 @@ export function useMapFilters(
   /** Another organization has other modules, partners and ports */
   const clearPanel = () => {
     setFLoad('')
+    setFEquipment('')
     setFModule('')
     setFPartner('')
     setFLsp('')
@@ -82,6 +85,8 @@ export function useMapFilters(
     ...{
       fLoad,
       setFLoad,
+      fEquipment,
+      setFEquipment,
       fModule,
       setFModule,
       fPartner,
@@ -106,6 +111,6 @@ export function useMapFilters(
       [organizations, baseShips, nowMs],
     ),
     cxMissing: useMemo(() => all.filter(hasMissing).length, [all]),
-    nFilters: [fLoad, fModule, fPartner, fLsp, fPort].filter(Boolean).length,
+    nFilters: [fLoad, fEquipment, fModule, fPartner, fLsp, fPort].filter(Boolean).length,
   }
 }

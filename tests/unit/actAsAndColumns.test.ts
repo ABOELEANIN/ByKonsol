@@ -818,10 +818,10 @@ describe('the days at a port', () => {
   it.each([
     [
       { free: 14, store_free: 3, store_day: 5, store_cur: 'USD', store_src: 'Contract 1' },
-      /DEMURRAGE4 d 00:00:[23]\duntil demurrage.*STORAGE9 d 23:59:[34]\din storage.*Charged days: 7.*Cost so far: 35 USD.*Contract: Contract 1/,
+      /STORAGE9 d 23:59:[34]\din storage.*DEMURRAGE4 d 00:00:[23]\duntil demurrage.*Charged days: 7.*Cost so far: 35 USD.*Contract: Contract 1/,
     ],
     [{ free: 4, store_free: 5 }, /5 d 23:59:[34]\din demurrage.*No price entered/],
-    [{ free: 14, out: at(4), back: at(5) }, /Returned in the free days.*days stored/],
+    [{ free: 14, out: at(4), back: at(5) }, /days stored.*Returned in the free days/],
     [{}, /Free days not entered/],
   ])('%o', async (port, words) => {
     const p = await draw(ShipPortDays, ship(port))
@@ -834,7 +834,7 @@ describe('the days at a port', () => {
   it('two timers for each container, which run', async () => {
     const box = (no: string, days: number) => ({ no, size: '40HC', at: at(10), ends: at(-days), back: null, out: null })
     const p = await draw(ShipPortDays, ship({ each: [box('TESTU0000011', 4), box('TESTU0000022', 2)] }))
-    expect(p.text()).toMatch(/TESTU0000011 · 40HCDEMURRAGE.*STORAGE.*TESTU0000022 · 40HCDEMURRAGE.*STORAGE/)
+    expect(p.text()).toMatch(/TESTU0000011 · 40HCSTORAGE.*DEMURRAGE.*TESTU0000022 · 40HCSTORAGE.*DEMURRAGE/)
     const before = p.text()
     await wait(1100)
     expect(p.text()).not.toBe(before)

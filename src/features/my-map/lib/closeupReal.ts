@@ -1,7 +1,7 @@
 // My MAP close-up with the real-looking models (realModels.ts): how they stand in the scene, their names and their cargo.
 import { CloseUpScene, PLAIN, type Slot, type Stage } from './closeupScene'
 import type { Group, Obj3D } from './three-types'
-import type { RealModel } from './realModels'
+import { BORDER_TRUCK, type RealModel } from './realModels'
 import { roomsOf } from './cargoModels'
 
 const LENGTH: Record<string, number> = { VESSEL: 2.9, FLIGHT: 2.6, TRUCK: 2.3 }
@@ -57,6 +57,9 @@ const NAMES: Record<string, { w: number; h: number; color: string }> = {
 /** These trucks have the name on a painted door */
 const DARK_DOORS = ['TMN', 'DBB', 'TRO']
 
+/** Trucks side by side at a border */
+const IN_ROW = 8
+
 /** The track a train stands on, in front of the yard */
 const TRACK: Record<string, number> = { 'place-dry-port': 50.1, 'place-multimodal': 48.3 }
 
@@ -80,7 +83,13 @@ export abstract class CloseUpReal extends CloseUpScene {
     st.minD = 0.6
     const [main, ...more] = models.filter(m => !m.name.startsWith('cargo-'))
     for (const m of models) if (m.name.startsWith('cargo-')) st.loads[m.name] = m
-    return st.spec.type === 'place' ? this.realPlace(st, [main, ...more]) : this.realCarrier(st, main)
+    return st.spec.type === 'place'
+      ? this.realPlace(
+          st,
+          [main, ...more.filter(m => m.name !== BORDER_TRUCK)],
+          more.find(m => m.name === BORDER_TRUCK),
+        )
+      : this.realCarrier(st, main)
   }
 
   /** Metres to the measures of the scene; the front of carriers looks to -z, where they go */
@@ -206,7 +215,7 @@ export abstract class CloseUpReal extends CloseUpScene {
     return at
   }
 
-  private realPlace(st: Stage, [model, ...beside]: RealModel[]): Slot[] {
+  private realPlace(st: Stage, [model, ...beside]: RealModel[], truck?: RealModel): Slot[] {
     const [w, , d] = model.size
     const scale = 4.6 / Math.min(w, 110)
     const { inner, scene } = this.stand(st, model, scale, 0)
@@ -224,8 +233,35 @@ export abstract class CloseUpReal extends CloseUpScene {
     const [yaw, pitch, up] = LOOK[model.name] || [0.5, 0.42, 0.25]
     Object.assign(st, { yaw, pitch })
     st.want.set(0, up, 0)
+    if (truck) this.trucks(st, truck, model.slots, scale)
     const sea20 = [BOX_20[2], BOX_20[1], BOX_20[0]]
     return model.slots.map(p => ({ p, type: 'REAL', box: [2.4, 1.9, 2.4], sea: sea20, room: 'YARD' }))
+  }
+
+  /** A truck for each shipment that crosses the border here, side by side in front of the gate with its cargo inside */
+  private trucks(st: Stage, truck: RealModel, yard: number[][], scale: number) {
+    const own = st.spec.cargo.filter(c => c.truck)
+    const free =
+      own.length < st.spec.cargo.length ? Math.max(...yard.map(p => p[2])) + 2 : Math.min(...yard.map(p => p[2]))
+    const [wide, , long] = truck.size
+    const first = free + long / 2
+    own.forEach((c, i) => {
+      const row = Math.floor(i / IN_ROW)
+      const many = Math.min(IN_ROW, own.length - row * IN_ROW)
+      const x = ((i % IN_ROW) - (many - 1) / 2) * (wide + 2.4)
+      const z = first + row * (long + 3)
+      const one: Group = new this.T.Group()
+      one.position.set(x, 0, z)
+      const scene = truck.scene.clone()
+      one.add(scene)
+      st.carry.add(one)
+      this.names(one, scene, { ...st.spec, kind: 'TRUCK', vtype: null, sub: undefined, name: c.ref }, long)
+      st.trucks[c.ref] = truck.slots.map(p => ({
+        ...{ type: 'REAL', box: PALLET, room: roomsOf(truck.name)[0] },
+        p: [x + p[0], p[1], z + p[2]],
+      }))
+    })
+    st.want.z = first * scale
   }
 
   /** The quay at the front, land behind it */

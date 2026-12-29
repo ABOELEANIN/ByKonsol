@@ -160,8 +160,12 @@ export function splitRoute(
   return { done: fwd.slice(0, i).concat([here]), todo: [here].concat(fwd.slice(i)) }
 }
 
-/** The words of a search; a shipment must have all of them */
-export const wordsOf = (q: string) => q.toLowerCase().split(/\s+/).filter(Boolean)
+/** The words of a search, with spaces or commas between them; a shipment must have all of them, each as a part of a text */
+export const wordsOf = (q: string) =>
+  q
+    .toLowerCase()
+    .split(/[\s,;]+/)
+    .filter(Boolean)
 
 /** True when every word is in the shipment itself or among those its orders have */
 export function matches(s: Ship, q: string, inOrders?: ReadonlySet<string>) {
@@ -193,6 +197,7 @@ export function matches(s: Ship, q: string, inOrders?: ReadonlySet<string>) {
     ...motText(s),
     s.category,
     loadLabel(s.load),
+    s.equipment,
     s.status,
   ]
     .join(' ')

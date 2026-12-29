@@ -1,6 +1,6 @@
 // My MAP: where a real shipment is now, estimated from its ports and its departure and arrival dates.
 // Nothing here is a satellite position: the card of such a shipment says ESTIMATED.
-import type { Carrier, MapData, Ship } from './mapLib'
+import { isUnderway, type Carrier, type MapData, type Ship } from './mapLib'
 import { trucksAmong } from '@/shared/lib/loadTypes'
 import { km, type Point } from './seaRoute'
 
@@ -25,7 +25,9 @@ export function endsOf(s: Ship): [Point, Point] | null {
         [c, d],
       ]
 }
-export const wayKey = (s: Ship) => `${s.mode}|${s.origin_code}|${s.dest_code}`
+/** A truck drives between facilities: two of them can be in the same towns */
+export const wayKey = (s: Ship) =>
+  [s.mode, s.origin_code, s.dest_code, ...(s.mode === 'LAND' ? (s.ends ?? []) : [])].join('|')
 
 export function measured(pts: Point[]): Way {
   let sum = 0
@@ -77,11 +79,15 @@ export function along(way: Way, share: number) {
 /** Delivered is delivered, also earlier than planned; a replay of the time before still shows it on its way */
 const deliveredBy = (s: Ship, t: number) => s.status === 'DELIVERED' && !(s.status_at && Date.parse(s.status_at) > t)
 
+/** A truck stands at the cross-border customs site until the delivery */
+const standsAtBorder = (s: Ship) => !!s.border || (s.status === 'IN_TRANSIT' && !isUnderway(s))
+
 /** Was the shipment waiting, under way or already there at time t? (t is now, or the time of the replay) */
 function stateAt(s: Ship, t: number): 'WAITING' | 'MOVING' | 'AS_IS' {
   const dep = s.etd ? Date.parse(s.etd) : NaN
   if (isNaN(dep) || deliveredBy(s, t) || ['BOOKED', 'LOADING', 'EXPORT_CUSTOMS'].includes(s.status)) return 'AS_IS'
   if (dep > t) return 'WAITING'
+  if (standsAtBorder(s)) return 'AS_IS'
   return s.status === 'IN_TRANSIT' || (!!s.eta && Date.parse(s.eta) > t) ? 'MOVING' : 'AS_IS'
 }
 
@@ -120,6 +126,15 @@ function carrierOf(s: Ship, way: Way, t: number): Carrier {
   }
 }
 
+/** Where it waited for its departure. A truck does not wait in a port; its facility is not known here. */
+const originOf = (s: Ship, [lat, lon]: Point) =>
+  s.mode === 'LAND'
+    ? { place_code: null, place: null, place_kind: null, lat: null, lon: null }
+    : {
+        ...{ place_code: s.origin_code, place: s.origin, lat, lon },
+        place_kind: s.mode === 'AIR' ? 'AIRPORT' : 'PORT',
+      }
+
 /** Puts the real shipments on the map as they are at time t. A shipment whose way is not worked out yet stays in the list only. */
 export function withEstimates(d: MapData, ways: Ways, t: number): MapData {
   if (!d.shipments.some(s => s.ends)) return d
@@ -129,16 +144,7 @@ export function withEstimates(d: MapData, ways: Ways, t: number): MapData {
     if (!ends) return s
     const state = stateAt(s, t)
     if (state === 'AS_IS') return s
-    if (state === 'WAITING')
-      return {
-        ...s,
-        status: 'BOOKED',
-        place_code: s.origin_code,
-        place: s.origin,
-        place_kind: s.mode === 'AIR' ? 'AIRPORT' : 'PORT',
-        lat: ends[0][0],
-        lon: ends[0][1],
-      }
+    if (state === 'WAITING') return { ...s, status: 'BOOKED', ...originOf(s, ends[0]) }
     const way = ways[wayKey(s)]
     const key = s.carrier_key
     if (!way || !key) return s

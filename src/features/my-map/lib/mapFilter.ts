@@ -1,7 +1,7 @@
 // What My MAP shows of the shipments it has: filters, counts, and the carriers and places they are on.
-import { catOf } from './mapLib'
+import { catOf, isUnderway } from './mapLib'
 import type { Carrier, MapData, Ship } from './mapLib'
-import { loadsAmong } from '@/shared/lib/loadTypes'
+import { EQUIPMENT_CODES, equipmentCodes, loadsAmong } from '@/shared/lib/loadTypes'
 import { matches, placeKey } from './map-helpers'
 import { wordsFor, type OrderFinds } from './orderSearch'
 import { freeDaysEnding, inStorage } from './portDays'
@@ -13,6 +13,8 @@ export type MapFilter = {
   /** master category of transport, such as OFR */
   mode: string
   load: string
+  /** a type of container or truck, CBM or KGM */
+  equipment?: string
   module: string
   partner: string
   lsp: string
@@ -52,9 +54,11 @@ const AT_BORDER = ['ARRIVED', 'AT_CUSTOMS', 'EXPORT_CUSTOMS', 'CLEARED']
 
 /** The right way, master category and load type */
 const travels = (s: Ship, f: MapFilter) => same(f.dir, s.direction) && same(f.mode, s.category) && same(f.load, s.load)
+const loadedOn = (s: Ship, f: MapFilter) => same(f.equipment ?? '', ...equipmentCodes(s.equipment))
 
 export const passes = (s: Ship, f: MapFilter) =>
   travels(s, f) &&
+  loadedOn(s, f) &&
   same(f.module, s.module) &&
   same(f.partner, s.shipper, s.consignee) &&
   same(f.lsp, s.lsp) &&
@@ -62,9 +66,11 @@ export const passes = (s: Ship, f: MapFilter) =>
   (!f.customs || AT_BORDER.includes(s.status) || hasMissing(s)) &&
   matches(s, f.q.trim(), wordsFor(s, f.orders))
 
-/** The list beside the map leaves out what is delivered, unless somebody searches or asks for it */
-export const listed = (ships: Ship[], delivered: boolean) =>
-  delivered ? ships : ships.filter(s => s.status !== 'DELIVERED')
+/** The list beside the map leaves out what is delivered, unless somebody searches or asks for it; then it comes last */
+export function listed(ships: Ship[], delivered: boolean) {
+  const open = ships.filter(s => s.status !== 'DELIVERED')
+  return delivered ? [...open, ...ships.filter(s => s.status === 'DELIVERED')] : open
+}
 
 /** The map with the shipments the search found that it does not have: delivered long ago */
 export function withDelivered(data: MapData | null, found: Ship[], company: string): MapData | null {
@@ -87,6 +93,13 @@ export function statusCountsOf(ships: Ship[]) {
 const sorted = (values: (string | null | undefined)[]) =>
   [...new Set(values.filter(v => !!v) as string[])].sort((a, b) => a.localeCompare(b))
 
+/** Every type of equipment, and whether a shipment on the map has it */
+function equipmentAmong(ships: Ship[]) {
+  const here = new Set(ships.flatMap(s => equipmentCodes(s.equipment)))
+  const others = [...here].filter(code => !EQUIPMENT_CODES.includes(code)).sort()
+  return [...EQUIPMENT_CODES, ...others].map(code => ({ code, here: here.has(code) }))
+}
+
 /** The choices of the filter panel */
 export function choicesOf(ships: Ship[]) {
   const ports: Record<string, string> = {}
@@ -99,6 +112,7 @@ export function choicesOf(ships: Ship[]) {
     mods: sorted(ships.map(s => s.module)),
     parts: sorted(ships.flatMap(s => [s.shipper, s.consignee])),
     loads: loadsAmong(ships.map(s => s.load)).map((t): [string, string] => [t.code, t.label]),
+    equipment: equipmentAmong(ships),
     lsps: sorted(ships.map(s => s.lsp)),
     ports: Object.entries(ports).sort((a, b) => a[1].localeCompare(b[1])),
   }
@@ -126,7 +140,7 @@ export function carriersOf(all: Carrier[], ships: Ship[], searching: boolean): {
   for (const s of ships) {
     if (!s.carrier_key) continue
     waiting.add(s.carrier_key)
-    if (s.status === 'IN_TRANSIT') aboard.set(s.carrier_key, [...(aboard.get(s.carrier_key) || []), s])
+    if (isUnderway(s)) aboard.set(s.carrier_key, [...(aboard.get(s.carrier_key) || []), s])
   }
   return all
     .filter(c => aboard.has(c.key) || (searching && waiting.has(c.key)))
@@ -137,7 +151,7 @@ export function carriersOf(all: Carrier[], ships: Ship[], searching: boolean): {
 export function placesOf(ships: Ship[]): MapPlace[] {
   const places = new Map<string, MapPlace>()
   for (const s of ships) {
-    if (s.status === 'IN_TRANSIT' || s.lat == null || s.lon == null) continue
+    if (isUnderway(s) || s.lat == null || s.lon == null) continue
     const key = placeKey(s)
     const at = places.get(key)
     if (at) at.ships.push(s)
@@ -162,8 +176,8 @@ export function flowsOf(ships: Ship[]): Record<string, string> {
 /** The shipments the chosen ship, place or shipment stands for */
 export function shipsOf(sel: { type: string; id?: string; key?: string }, data: MapData, shown: Ship[]): Ship[] {
   if (sel.type === 'ship') return data.shipments.filter(s => s.id === sel.id)
-  if (sel.type === 'carrier') return shown.filter(s => s.carrier_key === sel.key && s.status === 'IN_TRANSIT')
-  return shown.filter(s => s.status !== 'IN_TRANSIT' && placeKey(s) === sel.key)
+  if (sel.type === 'carrier') return shown.filter(s => s.carrier_key === sel.key && isUnderway(s))
+  return shown.filter(s => !isUnderway(s) && placeKey(s) === sel.key)
 }
 
 /** Where shipments are, for the map to zoom to */

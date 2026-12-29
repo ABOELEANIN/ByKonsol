@@ -237,7 +237,14 @@ describe('the map', () => {
       acid: '123',
       carrier_name: null,
     }
-    const codes = { origin_code: 'CNSHA', dest_code: 'EGALY', company: 'Nile' }
+    const codes = {
+      origin_code: 'CNSHA',
+      dest_code: 'EGALY',
+      module: 'FIN',
+      equipment: '(2/20GP)',
+      shipper: 'Mill',
+      consignee: 'Nile',
+    }
     const m = {
       ...{ narrow: true, data: null, listShips: [], total: 0, sel: null, selShips: [], admin: true, nowMs: 0 },
       ...{ resetView: vi.fn(), setListOpen: vi.fn(), focusShip: vi.fn() },
@@ -248,12 +255,14 @@ describe('the map', () => {
     expect(p.text()).toContain('No shipments match.')
     const ships = [
       { ...ship, ...codes },
-      { ...ship, ...codes, id: 's2', acid: null, ucr: '456', carrier_name: 'NILE STAR', company: null },
+      { ...ship, ...codes, id: 's2', acid: null, ucr: '456', carrier_name: 'NILE STAR', module: null, equipment: null },
     ]
     await p.show({ m: { ...m, data: {}, listShips: ships, total: 5, sel: { type: 'ship', id: 's1' } } })
     expect(p.text()).toContain('ACID 123')
     expect(p.text()).toContain('UCRD 456')
-    expect(p.text()).toContain('— · CNSHA → EGALY · Nile')
+    // the flow beside the number; then the equipment, both parties and the route, each on its own line
+    expect(p.text()).toMatch(/SH-1FIN.*\(2\/20GP\).*Shipper: MillConsignee: Nile— · CNSHA → EGALY/)
+    expect(p.text()).toContain('SH-1Import')
     expect(p.text()).toContain('NILE STAR · CNSHA → EGALYs2'.slice(0, -2))
     const rows = () => [...p.at.querySelectorAll<HTMLElement>('.byk-mm-row')]
     expect(rows().map(r => !!r.style.background)).toEqual([true, false])

@@ -41,9 +41,11 @@ function ClockText({ c }: { c: Clock }) {
   )
 }
 
-function Under({ d }: { d: Demurrage | Storage }) {
+function Under({ title, d }: { title: string; d: Demurrage | Storage }) {
+  if (d.free == null && !d.over && !d.source) return null
   return (
     <div style={{ flex: 1, minWidth: 0, fontSize: 11, color: 'var(--byk-sub)', marginTop: 1 }}>
+      <div style={{ fontWeight: 700 }}>{title}</div>
       {d.free != null && (
         <div>
           <span>Free days</span>: <Num>{fmtNum(d.free)}</Num>
@@ -90,7 +92,7 @@ const Box = ({ title, color, children }: { title: string; color: string; childre
     {children}
   </div>
 )
-/** One container: its number, and its timers side by side */
+/** One container: its number, then storage and under it demurrage */
 const BoxRow = ({ b }: { b: BoxClocks }) => (
   <div style={{ marginBottom: 6 }}>
     {b.no && (
@@ -98,9 +100,9 @@ const BoxRow = ({ b }: { b: BoxClocks }) => (
         {[b.no, b.size].filter(Boolean).join(' · ')}
       </div>
     )}
-    <div style={{ display: 'flex', gap: 8 }}>
-      {b.demurrage && <Timer title="DEMURRAGE" c={b.demurrage} />}
+    <div style={{ display: 'grid', gap: 6 }}>
       <Timer title="STORAGE" c={b.stored} />
+      {b.demurrage && <Timer title="DEMURRAGE" c={b.demurrage} />}
     </div>
   </div>
 )
@@ -118,7 +120,7 @@ function Timer({ title, c }: { title: string; c: Clock }) {
   )
 }
 
-/** Per container demurrage counts down and storage counts up; under them the days and costs of the shipment */
+/** Per container storage counts up and demurrage counts down; under them the days and costs of the shipment */
 export function ShipPortDays({ s }: Props) {
   const now = useNow()
   const boxes = clocksOf(s, now)
@@ -132,20 +134,20 @@ export function ShipPortDays({ s }: Props) {
           <BoxRow key={b.no || i} b={b} />
         ))}
       </div>
-      <div style={{ display: 'flex', gap: 8 }}>
-        {d && <Under d={d} />}
-        {st && <Under d={st} />}
+      <div style={{ display: 'grid', gap: 6 }}>
+        {st && <Under title="STORAGE" d={st} />}
+        {d && <Under title="DEMURRAGE" d={d} />}
       </div>
     </div>
   )
 }
 
-/** The timers of the most urgent container in one line, for the list and the close-up; only while they run */
+/** The timers of the most urgent container for the list and the close-up; only while they run */
 export function PortDaysLine({ s }: Props) {
   const clocks = urgentClocks(s, useNow())
   if (!clocks.length) return null
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0 10px', fontSize: 11, fontWeight: 700, marginTop: 2 }}>
+    <div style={{ display: 'grid', fontSize: 11, fontWeight: 700, marginTop: 2 }}>
       {clocks.map(c => (
         <ClockText key={c.words} c={c} />
       ))}
