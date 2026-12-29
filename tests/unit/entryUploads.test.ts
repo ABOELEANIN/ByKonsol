@@ -114,6 +114,28 @@ it('a form comes back as it was filled in, and a code keeps its zeros', async ()
   expect(await sheetRows(file)).toHaveLength(3)
 })
 
+it('a column with a list of the app says so in the form, and its value is sent as it was written', () => {
+  const columns = [
+    { id: 'c1', key: 'X_PORT', label: 'Port', type: 'lookup', options: { table: 'UNL' }, required: true },
+    { id: 'c2', key: 'X_DOCK', label: 'Dock', type: 'lookup', options: { table: 'LOC' }, required: false },
+  ]
+  const goods = itemCols({ ...META, columns })
+  expect(goods.slice(-2).map(c => c.note)).toEqual([
+    'Needed for new goods\nWrite a code from the list of this column',
+    'Write a code from the list of this column',
+  ])
+  const { rows } = readForm(
+    [
+      ['Goods/Service Code', 'Description', 'Port'],
+      ['A', 'a', 'egaly'],
+    ],
+    goods,
+  )
+  expect(itemRecords(rows, goods)[0]).toMatchObject({ wrong: [], data: { attrs: { X_PORT: 'egaly' } } })
+  const places = locationCols([{ n: 'X_DOCK', t: 'text', look: 'c2', cx: true, label: 'Dock' }])
+  expect(places[0]).toMatchObject({ label: 'Dock', type: 'text', note: 'Write a code from the list of this column' })
+})
+
 it('the titles are found in any order and place; values that do not fit are named', () => {
   const cols = itemCols(META)
   const read = (...rows: string[][]) => readForm(rows, cols)

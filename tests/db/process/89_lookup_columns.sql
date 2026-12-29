@@ -14,6 +14,11 @@ begin
   perform t.as_person(who);
   perform t.keep(who || '_' || source, public.fn_table_column_save('PO', name, 'lookup', jsonb_build_object('table', source, 'more', 'x')));
 end $$;
+create function t.docks(rows jsonb) returns jsonb language sql as $$ select public.fn_locations_import(t.id('NILE'), rows) $$;
+create function t.dock(k text) returns text language sql as $$
+  select r.data ->> 'X_MAIN_GOOD' from public.mdx_rows r join public.mdx_tables m on m.id = r.table_id where m.code = 'LOC' and r.tenant_id = t.id('NILE') and r.row_key = k $$;
+create function t.book(rows jsonb) returns integer language sql as $$
+  select public.mdx_import((select to_jsonb(m) from public.mdx_tables m where code = 'LOC' and tenant_id is null), rows, t.id('NILE')) $$;
 -- both organizations have a location and a good, under names that say whose they are
 select t.as_person('platform');
 insert into md.loc (row_key, loc_code, loc_name, tenant_id, active) select k || '-DOCK', k || '-DOCK', 'Dock of ' || k, t.id(k), true from unnest(array['NILE', 'OTHER']) k;
@@ -62,7 +67,38 @@ select t.keep('good_column', public.fn_table_column_save('ITM', 'Dock', 'lookup'
 select public.fn_item_save(t.id('NILE'), '{"item_code": "NILE-LOOK", "description": "Good of Nile", "attrs": {"X_DOCK": "NILE-DOCK"}}', false);
 select t.ok('lookup columns', 'a good keeps the value', (select attrs ->> 'X_DOCK' from goods_services.goods_services where item_code = 'NILE-LOOK') = 'NILE-DOCK');
 select t.ok('lookup columns', 'the page of goods knows which column to ask', public.fn_item_meta(t.id('NILE')) -> 'columns' @> jsonb_build_array(jsonb_build_object('id', t.id('good_column'), 'type', 'lookup')));
+-- an uploaded file: the value must be in the list, and what belongs to another organization is answered like a value that does not exist
+select t.ok('lookup columns', 'a file of goods: only the row with a wrong value stays out, and small letters are put right',
+  x -> 0 ->> 'done' = 'ADDED' and x -> 1 ->> 'error' = 'Column Dock: NO-DOCK is not in the list of this column. Write a code from the list.' and x -> 3 ->> 'done' = 'UPDATED' and x -> 4 ->> 'done' = 'ADDED'
+  and x -> 2 ->> 'error' = replace(x -> 1 ->> 'error', 'NO-DOCK', 'OTHER-DOCK'), x::text)
+  from public.fn_items_import(t.id('NILE'), '[{"item_code": "UP-A", "description": "a", "attrs": {"X_DOCK": "nile-dock"}}, {"item_code": "UP-B", "description": "b", "attrs": {"X_DOCK": "NO-DOCK"}},
+    {"item_code": "UP-C", "description": "c", "attrs": {"X_DOCK": "OTHER-DOCK"}}, {"item_code": "NILE-LOOK", "attrs": {"X_DOCK": "NILE-DOCK"}}, {"item_code": "UP-D", "description": "d"}]') x;
+select t.ok('lookup columns', 'what the file saved', (select string_agg(item_code || ':' || coalesce(attrs ->> 'X_DOCK', '-'), ',' order by item_code) from goods_services.goods_services where item_code like 'UP-_') = 'UP-A:NILE-DOCK,UP-D:-');
+select t.keep('dock_column', public.fn_table_column_save('LOC', 'Main good', 'lookup', '{"table": "ITM"}'));
+select t.ok('lookup columns', 'a file of locations', x -> 0 ->> 'done' = 'ADDED' and x -> 1 ->> 'error' like 'Column Main good: OTHER-LOOK is not in the list%' and t.dock('UP-1') = 'NILE-LOOK' and t.dock('UP-2') is null, x::text)
+  from t.docks('[{"LOC_CODE": "UP-1", "LOC_NAME": "One", "X_MAIN_GOOD": "Nile-Look"}, {"LOC_CODE": "UP-2", "LOC_NAME": "Two", "X_MAIN_GOOD": "OTHER-LOOK"}]') x;
+-- a value that left the list stays on its record, and does not come to another one
 reset role;
+update md.loc set extra = extra || '{"X_MAIN_GOOD": "GONE"}' where loc_code = 'UP-1' and tenant_id = t.id('NILE');
+set role authenticated;
+select t.ok('lookup columns', 'a value the record has already is no obstacle', t.dock('UP-1') = 'GONE' and x -> 0 ->> 'done' = 'UPDATED' and x -> 1 ->> 'error' like '%GONE is not in the list%', x::text)
+  from t.docks('[{"LOC_CODE": "UP-1", "LOC_NAME": "One again", "X_MAIN_GOOD": "GONE"}, {"LOC_CODE": "UP-3", "LOC_NAME": "Three", "X_MAIN_GOOD": "GONE"}]') x;
+-- the workbook of Master Data, which a Portal Super Admin imports for an organization
+select t.as_person('two_factor_super');
+select t.refused('lookup columns', 'a workbook with a good of another organization', $$select t.book('[{"k": "WB-1", "d": {"LOC_CODE": "WB-1", "LOC_NAME": "One", "X_MAIN_GOOD": "NILE-LOOK"}},
+  {"k": "WB-2", "d": {"LOC_CODE": "WB-2", "LOC_NAME": "Two", "X_MAIN_GOOD": "OTHER-LOOK"}}, {"k": "WB-3", "d": {"LOC_CODE": "WB-3", "LOC_NAME": "Three", "X_MAIN_GOOD": "NOPE"}}]')$$,
+  'Row WB-2, column Main good: OTHER-LOOK is not in the list of this column. Values that are not in a list: 2.');
+select t.ok('lookup columns', 'a workbook with codes of the list, and with what a record has already', t.book('[{"k": "WB-1", "d": {"LOC_CODE": "WB-1", "LOC_NAME": "One", "X_MAIN_GOOD": "nile-look"}},
+  {"k": "UP-1", "d": {"LOC_CODE": "UP-1", "LOC_NAME": "One", "X_MAIN_GOOD": "GONE"}}, {"k": "WB-4", "d": {"LOC_CODE": "WB-4", "LOC_NAME": "Four"}}]') = 3);
+select t.ok('lookup columns', 'what the workbook saved', t.dock('WB-1') = 'NILE-LOOK' and t.dock('UP-1') = 'GONE' and t.dock('WB-4') is null, concat_ws(',', t.dock('WB-1'), t.dock('UP-1')));
+select t.as_person('other_manager');
+select t.ok('lookup columns', 'nor when its columns and codes are named: ' || s, not exists (select 1 from public.fn_column_codes(t.id('manager_' || s), array['NILE-DOCK', 'NILE-LOOK', 'EGP', 'USD'])))
+  from unnest(array['LOC', 'ITM', 'VND', 'CUS']) s;
+select t.ok('lookup columns', 'its own column does not know them either', not exists (select 1 from public.fn_column_codes(t.id('other_manager_LOC'), array['NILE-DOCK']))
+  and (select string_agg(row_key, ',') from public.fn_column_codes(t.id('other_manager_LOC'), array['NILE-DOCK', 'OTHER-DOCK'])) = 'OTHER-DOCK');
+select t.ok('lookup columns', 'the lists of another organization answer nothing to a file', public.fn_lookup_codes(t.id('NILE'), 'LOC', '[{"X_MAIN_GOOD": "NILE-LOOK"}]') = '{}');
+reset role;
+select t.ok('lookup columns', 'visitors cannot ask with a file', not has_function_privilege('anon', 'public.fn_lookup_codes(uuid,text,jsonb)', 'execute') and not has_function_privilege('anon', 'public.fn_column_codes(uuid,text[])', 'execute') and not has_function_privilege('anon', 'public.fn_lookup_fit(jsonb,jsonb,jsonb)', 'execute'));
 select t.ok('lookup columns', 'visitors have no right to it', not has_function_privilege('anon', 'public.fn_column_lookup(uuid,text,text,integer)', 'execute')
   and not has_function_privilege('anon', 'public.fn_column_lookup_own(uuid,text,text,integer)', 'execute'));
 select t.as_person('platform');
