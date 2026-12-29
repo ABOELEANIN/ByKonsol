@@ -12361,6 +12361,7 @@
   "INVOICE (OPTIONAL)": "송장 (선택 사항)",
   "UPLOAD THE INVOICE": "송장 업로드",
   "The app compares its quantities with the ones you entered and with the purchase order.": "앱이 송장 수량을 입력한 수량 및 구매 주문과 비교합니다.",
+  "The app compares its quantities with the ones you entered and with the sales order.": "앱이 송장 수량을 입력한 수량 및 판매 주문과 비교합니다.",
   "PACKING LIST (OPTIONAL)": "포장 명세서 (선택 사항)",
   "UPLOAD THE PACKING LIST": "포장 명세서 업로드",
   "The app takes the weight and the CBM from it for the Logistics team.": "앱이 물류팀을 위해 중량과 CBM을 가져옵니다.",

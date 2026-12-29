@@ -12361,6 +12361,7 @@
   "INVOICE (OPTIONAL)": "发票（可选）",
   "UPLOAD THE INVOICE": "上传发票",
   "The app compares its quantities with the ones you entered and with the purchase order.": "应用会将其数量与您输入的数量及采购订单进行比较。",
+  "The app compares its quantities with the ones you entered and with the sales order.": "应用会将其数量与您输入的数量及销售订单进行比较。",
   "PACKING LIST (OPTIONAL)": "装箱单（可选）",
   "UPLOAD THE PACKING LIST": "上传装箱单",
   "The app takes the weight and the CBM from it for the Logistics team.": "应用会从中读取重量和 CBM，供物流团队使用。",

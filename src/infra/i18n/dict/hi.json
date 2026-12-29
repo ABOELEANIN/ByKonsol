@@ -12361,6 +12361,7 @@
   "INVOICE (OPTIONAL)": "इनवॉइस (वैकल्पिक)",
   "UPLOAD THE INVOICE": "इनवॉइस अपलोड करें",
   "The app compares its quantities with the ones you entered and with the purchase order.": "ऐप इसकी मात्राओं की तुलना आपकी दर्ज मात्राओं और खरीद आदेश से करता है।",
+  "The app compares its quantities with the ones you entered and with the sales order.": "ऐप इसकी मात्राओं की तुलना आपकी दर्ज मात्राओं और बिक्री ऑर्डर से करता है।",
   "PACKING LIST (OPTIONAL)": "पैकिंग सूची (वैकल्पिक)",
   "UPLOAD THE PACKING LIST": "पैकिंग सूची अपलोड करें",
   "The app takes the weight and the CBM from it for the Logistics team.": "ऐप लॉजिस्टिक्स टीम के लिए इससे भार और CBM लेता है।",

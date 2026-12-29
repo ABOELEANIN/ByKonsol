@@ -556,6 +556,11 @@ describe('the invoice and packing list of a shipping request', () => {
     expect((await ask({ paper: 'INVOICE' })).status).toBe(400)
     world({}, { 'rpc.fn_can_create_shipments': false })
     expect((await ask(invoice)).status).toBe(403)
+    // each kind of order has its own people: Purchasing reads no paper of a sales order
+    world({}, { 'rpc.fn_can_create_shipments': (c: Call) => JSON.stringify(c).includes('"PO"') })
+    expect(await ask({ ...invoice, kind: 'SO' })).toMatchObject({ status: 403, error: expect.stringMatching(/Sales/) })
+    service(used({ rows: [] }))
+    expect((await ask({ ...invoice, kind: 'PO' })).status).toBe(200)
     world({ 'rpc.fn_auth_rate_ok': false }, may)
     expect((await ask(invoice)).status).toBe(429)
     world({ 'rpc.fn_flow_ai_key': null }, may)

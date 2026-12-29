@@ -19,7 +19,7 @@ export const maxDuration = 60
  * Reads the invoice or the packing list of a new shipping request (docs/adr/0063) and answers with what it says. The file is
  * passed on to the AI and forgotten: it is written nowhere, in no table, no storage and no log.
  */
-const REQUEST = { ...FILE_PART, paper: oneOf('INVOICE', 'PACKING_LIST'), lines: listOf(text) }
+const REQUEST = { ...FILE_PART, paper: oneOf('INVOICE', 'PACKING_LIST'), kind: oneOf('PO', 'SO'), lines: listOf(text) }
 type Asked = Awaited<ReturnType<typeof readBody<typeof REQUEST>>>
 
 const RULES = `Rules:
@@ -35,9 +35,9 @@ const list = (properties: object, required: string[]) => ({
 })
 
 const INVOICE = {
-  system: `You read the commercial invoice of a supplier for the purchaser who ordered the goods. Return every row of goods of the invoice through the "found" tool, and for each the order line it belongs to.
+  system: `You read the commercial invoice (also called sales invoice or tax invoice) of goods that are bought or sold, for the person who asks for their shipment. Return every row of goods of the invoice through the "found" tool, and for each the order line it belongs to.
 ${RULES}
-- Match a row to an order line by order number, item code and description together. The invoice may use other words, another language or a code of the supplier. When no line fits, or you cannot decide between lines, leave "line" out: a wrong match is worse than none.
+- Match a row to an order line by order number, item code and description together. The invoice may use other words, another language or a code of the supplier or the customer. When no line fits, or you cannot decide between lines, leave "line" out: a wrong match is worse than none.
 - Leave out freight, insurance, discounts, taxes, totals and subtotals: they are not goods.
 - The file can hold other papers too, such as a packing list. Return rows of the invoice only, and none when there is no invoice.`,
   schema: {
@@ -65,7 +65,7 @@ const SIZES = {
   volume: num('Volume (CBM)'),
 }
 const PACKING_LIST = {
-  system: `You read the packing list of a supplier for the person who plans the transport. Return its rows and its totals through the "found" tool.
+  system: `You read the packing list of goods that are bought or sold for the person who plans the transport. Return its rows and its totals through the "found" tool.
 ${RULES}
 - Do not calculate. When the weight or the volume of a row is that of one package and not of all packages of the row, say so in weight_each or volume_each.
 - "total" is only what the document itself states as the total of the whole packing list. Do not add up rows for it.
@@ -126,10 +126,15 @@ function questionOf(asked: Asked, paper: keyof typeof PAPERS, model: string) {
   }
 }
 
+const REFUSED = {
+  PO: 'Only Purchasing and the Logistics Manager can create inbound shipping requests',
+  SO: 'Only Sales and the Logistics Manager can create outbound shipping requests',
+}
 async function read(asked: Asked, paper: keyof typeof PAPERS, tenant: string) {
   const supabase = await createClient()
-  const { data: may } = await mayCreateShipments(supabase, 'PO')
-  if (!may) return refuse('Only Purchasing and the Logistics Manager can create inbound shipping requests', 403)
+  const kind = asked.kind === 'SO' ? 'SO' : 'PO'
+  const { data: may } = await mayCreateShipments(supabase, kind)
+  if (!may) return refuse(REFUSED[kind], 403)
   const admin = createAdminClient()
   if (!(await rateOk(admin, rateKey('read-paper', tenant), 200, 60)))
     return refuse('Too many tries. Please wait an hour and try again', 429)
