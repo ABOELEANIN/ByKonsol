@@ -12251,5 +12251,8 @@
   "Records of other organizations are never offered.": "Записи других организаций никогда не предлагаются.",
   "Shared lists": "Общие списки",
   "Ports and places": "Порты и места",
-  "Your organization's records": "Записи вашей организации"
+  "Your organization's records": "Записи вашей организации",
+  "Column {a}: {b} is not in the list of this column. Write a code from the list.": "Столбец {a}: значения {b} нет в списке этого столбца. Укажите код из списка.",
+  "Row {a}, column {b}: {c} is not in the list of this column. Values that are not in a list: {d}. Write codes from the lists and import again.": "Строка {a}, столбец {b}: значения {c} нет в списке этого столбца. Значений вне списков: {d}. Укажите коды из списков и импортируйте снова.",
+  "Write a code from the list of this column": "Укажите код из списка этого столбца"
 }

@@ -1,5 +1,5 @@
 // The form for locations & sites: the columns of the list, and the records that go to public.fn_locations_import.
-import type { SheetCol, SheetRecord, SheetRow } from '@/shared/lib/sheetForm'
+import { LOOKUP_NOTE, type SheetCol, type SheetRecord, type SheetRow } from '@/shared/lib/sheetForm'
 import type { Col } from '../components/masterTablesShared'
 
 const NEEDED = ['LOC_CODE', 'LOC_NAME']
@@ -12,6 +12,7 @@ export const locationCols = (cols: Col[]): SheetCol[] =>
       ...(c.t !== 'list' && c.t !== 'image' && { type: c.t }),
       ...(c.t === 'list' && c.list?.length && { choices: c.list.map(code => ({ code })) }),
       ...(c.n === 'CNT_CODE' && { note: 'Two letters, for example EG, CN, TR' }),
+      ...(c.look && { note: LOOKUP_NOTE }),
     }))
 
 export const locationRecords = (rows: SheetRow[], cols: SheetCol[]): SheetRecord[] =>

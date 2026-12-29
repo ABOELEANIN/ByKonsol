@@ -12251,5 +12251,8 @@
   "Records of other organizations are never offered.": "अन्य संगठनों के रिकॉर्ड कभी नहीं दिखाए जाते।",
   "Shared lists": "साझा सूचियाँ",
   "Ports and places": "बंदरगाह और स्थान",
-  "Your organization's records": "आपके संगठन के रिकॉर्ड"
+  "Your organization's records": "आपके संगठन के रिकॉर्ड",
+  "Column {a}: {b} is not in the list of this column. Write a code from the list.": "कॉलम {a}: {b} इस कॉलम की सूची में नहीं है। सूची से कोई कोड लिखें।",
+  "Row {a}, column {b}: {c} is not in the list of this column. Values that are not in a list: {d}. Write codes from the lists and import again.": "पंक्ति {a}, कॉलम {b}: {c} इस कॉलम की सूची में नहीं है। सूची में न मिलने वाले मान: {d}। सूचियों से कोड लिखें और फिर से आयात करें।",
+  "Write a code from the list of this column": "इस कॉलम की सूची से कोई कोड लिखें"
 }

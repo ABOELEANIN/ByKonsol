@@ -12251,5 +12251,8 @@
   "Records of other organizations are never offered.": "绝不会提供其他组织的记录。",
   "Shared lists": "共享列表",
   "Ports and places": "港口和地点",
-  "Your organization's records": "贵组织的记录"
+  "Your organization's records": "贵组织的记录",
+  "Column {a}: {b} is not in the list of this column. Write a code from the list.": "列 {a}：{b} 不在该列的列表中。请填写列表中的代码。",
+  "Row {a}, column {b}: {c} is not in the list of this column. Values that are not in a list: {d}. Write codes from the lists and import again.": "行 {a}，列 {b}：{c} 不在该列的列表中。不在列表中的值：{d}。请填写列表中的代码并重新导入。",
+  "Write a code from the list of this column": "请填写该列列表中的代码"
 }
