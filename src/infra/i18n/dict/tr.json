@@ -4768,6 +4768,8 @@
   "My MAP shows this shipment from its ports and dates.": "My MAP bu sevkiyatı limanlarına ve tarihlerine göre gösterir.",
   "Estimated": "Tahmini",
   "Day and night": "Gündüz ve gece",
+  "The truck is shown at the cross-border customs site of its route. It is not a satellite position.": "Kamyon, güzergâhındaki sınır gümrük noktasında gösterilir. Bu bir uydu konumu değildir.",
+  "The cross-border customs site or facility of this truck is not known, so it is not on the map": "Bu kamyonun sınır gümrük noktası veya tesisi bilinmiyor, bu yüzden haritada gösterilmiyor",
   "The place of its destination facility is not known, so it is not on the map": "Varış tesisinin yeri bilinmiyor, bu yüzden haritada gösterilmiyor",
   "Add the ports to show this shipment on the map": "Bu sevkiyatı haritada göstermek için limanları ekleyin",
   "Add the departure and arrival dates to see it move on the map": "Haritada hareketini görmek için kalkış ve varış tarihlerini ekleyin",

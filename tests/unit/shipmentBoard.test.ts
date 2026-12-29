@@ -16,6 +16,7 @@ vi.mock('next/navigation', () => ({
 
 const row = (n: number, more: Partial<BoardRow> = {}): BoardRow => ({
   ...{ id: `s${n}`, ref: `NIL-FIN-FCL-000${n}`, equipment: null, module: 'FIN', mot: 'FCL', party: `Vendor ${n}` },
+  ...{ shipper: `Vendor ${n}`, consignee: 'Nile Trading' },
   country: 'CN',
   ...{ by_party: false, request: false, about: null, created: '2026-12-01T10:00:00Z', closed: null, late: false },
   ...{ due: null, pol: 'CNSHA', pod: 'EGALY', missing: null, orders: ['PO-1'], etd: null, atd: null, eta: null },

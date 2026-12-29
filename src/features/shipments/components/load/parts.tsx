@@ -119,6 +119,14 @@ export function OfferedRates({ offer }: { offer: LoadOffer }) {
   )
 }
 
+/** The number of a shipment, and its equipment on the line under it */
+export const ShipmentNo = ({ no, equipment }: { no: string; equipment: string | null }) => (
+  <>
+    {no}
+    {equipment && <span style={{ display: 'block', fontWeight: 600 }}>{equipment}</span>}
+  </>
+)
+
 export function Problem({ text }: { text: string }) {
   if (!text) return null
   return (

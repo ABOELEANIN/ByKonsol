@@ -6,7 +6,7 @@ import { PlanFrame } from '../detail/EditCard'
 import { Moment } from '../detail/fields'
 import { font } from '../detail/look'
 import { dim, Said } from '../detail/TenderRates'
-import { cell, FactCells, List, OfferedRates, title, UsedEquipment } from './parts'
+import { cell, FactCells, List, OfferedRates, ShipmentNo, title, UsedEquipment } from './parts'
 
 const link: React.CSSProperties = { color: '#129AF1', fontFamily: font, fontSize: 14, fontWeight: 700 }
 type Of<R extends boolean> = Extract<ShipmentLoad, { request: R }>
@@ -18,7 +18,7 @@ function OfRequest({ id, load: l }: { id: string; load: Of<true> }) {
       <>
         <Said text="This shipping request is loaded on a shipment." />
         <Link href={`/shipments/${l.shipment.id}`} translate="no" style={link}>
-          {[l.shipment.ref, l.shipment.equipment].filter(Boolean).join(' ')}
+          <ShipmentNo no={l.shipment.ref} equipment={l.shipment.equipment} />
         </Link>
       </>
     )

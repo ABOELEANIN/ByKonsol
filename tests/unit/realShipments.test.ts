@@ -90,6 +90,19 @@ describe('estimated positions', () => {
     expect(shown([arrived]).shipments[0].status).toBe('ARRIVED')
     expect(shown([arrived], T - 3 * DAY).shipments[0].status).toBe('IN_TRANSIT')
   })
+  it('a truck stands at the border until the delivery, and never waits in a port', () => {
+    const border = { cc: 'IL', name: 'Nizana', code: 'ILNZN' }
+    const there = { place_code: 'EGAWJ', place_kind: 'CUSTOMS', lat: 30.9, lon: 34.4, border }
+    const truck = ship({ mode: 'LAND', ...there })
+    expect(shown([truck])).toMatchObject({ carriers: [], shipments: [{ place_code: 'EGAWJ', lat: 30.9 }] })
+    expect(placeNote(truck, false)).toMatch(/^The truck is shown at the cross-border customs site/)
+    expect(shown([truck], T - 11 * DAY).shipments[0]).toMatchObject({ status: 'BOOKED', place_code: null, lat: null })
+    const lost = ship({ mode: 'LAND', status: 'ARRIVED', lat: null })
+    expect(placeNote(lost, false)).toMatch(/^The cross-border customs site or facility of this truck is not known/)
+    // between two facilities it drives, on a way of its own
+    expect(shown([ship({ mode: 'LAND' })]).carriers).toHaveLength(1)
+    expect(wayKey(ship({ mode: 'LAND' }))).not.toBe(wayKey(ship({ mode: 'LAND', ends: [...SHANGHAI, 30, 31] })))
+  })
   it('stays off the map without ports, and leaves samples alone', () => {
     const none = ship({ ends: [null, null, ...ALEXANDRIA] })
     expect(shown([none]).carriers).toEqual([])

@@ -8,7 +8,7 @@ export type OrderFind = { kind: 'PO' | 'SO'; no: string; line?: number; code?: s
 export type OrderRow = { id: string; w: number[]; found: OrderFind[] }
 export type OrderFinds = ReadonlyMap<string, { words: ReadonlySet<string>; found: OrderFind[] }>
 
-const MOST_WORDS = 8
+const MOST_WORDS = 20
 
 /** The words the database is asked for: one letter alone would find almost every order */
 export const orderWords = (q: string) => [...new Set(wordsOf(q))].filter(w => w.length > 1).slice(0, MOST_WORDS)

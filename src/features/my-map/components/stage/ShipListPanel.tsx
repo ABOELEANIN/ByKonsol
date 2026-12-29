@@ -1,6 +1,7 @@
 import { FromTo } from '@/shared/ui/FromTo'
 import { asButton } from '../../lib/asButton'
-import { DIR_LABEL, font, mono, type Ship, numberOf } from '../../lib/mapLib'
+import { EquipmentLine, FlowBadge, PartyLines } from '../ship/lines'
+import { font, mono, type Ship } from '../../lib/mapLib'
 import { findText, foundFor } from '../../lib/orderSearch'
 import { statusOf } from '../../lib/shipCard'
 import { PortDaysLine } from '../ship/ShipPortDays'
@@ -126,7 +127,7 @@ function ListHead({ m }: { m: MyMap }) {
 }
 
 function ShipRow({ s, m }: { s: Ship; m: MyMap }) {
-  const { sel, selShips, narrow, admin, focusShip, setListOpen } = m
+  const { sel, selShips, narrow, focusShip, setListOpen } = m
   const st = statusOf(s)
   const active = sel?.type === 'ship' ? sel.id === s.id : selShips.some(x => x.id === s.id)
   return (
@@ -146,22 +147,13 @@ function ShipRow({ s, m }: { s: Ship; m: MyMap }) {
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
         <span translate="no" style={{ fontSize: 13, fontWeight: 700, color: 'var(--byk-text)' }}>
-          {numberOf(s)}
+          {s.reference}
         </span>
-        <span
-          style={{
-            fontSize: 10,
-            color: 'var(--byk-sub)',
-            border: '1px solid var(--byk-border)',
-            borderRadius: 3,
-            padding: '0 4px',
-          }}
-        >
-          {DIR_LABEL[s.direction]}
-        </span>
+        <FlowBadge s={s} />
         <span style={{ flex: 1 }} />
         <span style={{ fontSize: 11, color: st.color, fontWeight: 600 }}>{st.label}</span>
       </div>
+      <EquipmentLine s={s} />
       {s.acid && (
         <div style={{ fontFamily: mono, fontSize: 11, color: 'var(--byk-sub)', marginTop: 2 }}>
           <span>ACID</span> <span translate="no">{s.acid}</span>
@@ -172,6 +164,7 @@ function ShipRow({ s, m }: { s: Ship; m: MyMap }) {
           <span>UCRD</span> <span translate="no">{s.ucr}</span>
         </div>
       )}
+      <PartyLines s={s} />
       <div
         translate="no"
         style={{
@@ -184,7 +177,6 @@ function ShipRow({ s, m }: { s: Ship; m: MyMap }) {
         }}
       >
         {s.carrier_name || '—'} · <FromTo from={s.origin_code} to={s.dest_code} />
-        {admin && s.company ? ` · ${s.company}` : ''}
       </div>
       <FoundOrders s={s} m={m} />
       <PortDaysLine s={s} />

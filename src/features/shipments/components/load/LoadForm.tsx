@@ -12,7 +12,7 @@ import type { Load } from '../../lib/load'
 import { Moment } from '../detail/fields'
 import { font } from '../detail/look'
 import { dim, Said } from '../detail/TenderRates'
-import { card, cell, FactCells, GOOD, List, OfferedRates, Problem, title, UsedEquipment } from './parts'
+import { card, cell, FactCells, GOOD, List, OfferedRates, Problem, ShipmentNo, title, UsedEquipment } from './parts'
 import { STATUS } from './status'
 
 const WHY = {
@@ -68,7 +68,7 @@ function Standing({ load: l }: { load: Load }) {
       <span style={{ fontWeight: 700, color }}>{name}</span>
       {l.shipment && (
         <Link href={`/shipments/${l.shipment.id}`} translate="no" style={{ color: '#129AF1', fontWeight: 700 }}>
-          {[l.shipment.ref, l.shipment.equipment].filter(Boolean).join(' ')}
+          <ShipmentNo no={l.shipment.ref} equipment={l.shipment.equipment} />
         </Link>
       )}
       {l.provider_name && (

@@ -1,4 +1,4 @@
-import { journeySteps, STATUS, type Carrier, type Ship } from './mapLib'
+import { isUnderway, journeySteps, STATUS, type Carrier, type Ship } from './mapLib'
 
 const ARRIVED = ['ARRIVED', 'AT_CUSTOMS', 'CLEARED', 'DELIVERED']
 
@@ -14,11 +14,22 @@ export function journeyDone(s: Ship, carrier: Carrier | null): number {
   return Math.min(1, (at + leg) / Math.max(1, steps.length - 1))
 }
 
+/** A truck at the border, or one whose place is not known */
+function truckNote(s: Ship): string {
+  if (s.border && s.status === 'IN_TRANSIT')
+    return 'The truck is shown at the cross-border customs site of its route. It is not a satellite position.'
+  return s.mode === 'LAND' && s.lat == null && !isUnderway(s)
+    ? 'The cross-border customs site or facility of this truck is not known, so it is not on the map'
+    : ''
+}
+
 /** How a real shipment got its place on the map, or what is missing before it can be shown there */
 export function placeNote(s: Ship, estimated: boolean): string {
   if (!s.ends) return ''
   if (s.status === 'DELIVERED' && s.lat == null)
     return 'The place of its destination facility is not known, so it is not on the map'
+  const truck = truckNote(s)
+  if (truck) return truck
   if (s.ends.some(x => x == null)) return 'Add the ports to show this shipment on the map'
   if (!s.etd) return 'Add the departure and arrival dates to see it move on the map'
   return estimated ? 'The position is estimated from the ports and dates. It is not a satellite position.' : ''

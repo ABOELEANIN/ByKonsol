@@ -1,7 +1,8 @@
 import { incotermLabel } from '@/shared/lib/incoterms'
 import { loadLabel, loadRule, truckLabel } from '@/shared/lib/loadTypes'
 import { LoadSign } from '@/shared/ui/LoadSign'
-import { DIR_LABEL, fmtDate, fmtNum, motText, type Ship, numberOf } from '../../lib/mapLib'
+import { fmtDate, fmtNum, motText, type Ship } from '../../lib/mapLib'
+import { FlowBadge } from './lines'
 import { CarrierLink, carrierWord, Row } from './parts'
 
 /** An amount with its unit, nothing when it is not known */
@@ -20,9 +21,10 @@ const Load = ({ code }: { code: string }) => (
 export function ShipFacts({ s, isAdmin, onCarrier }: { s: Ship; isAdmin: boolean; onCarrier: (key: string) => void }) {
   return (
     <div>
-      <Row k="Reference" v={numberOf(s)} monoV />
+      <Row k="Reference" v={s.reference} monoV />
+      <Row k="Equipment" v={s.equipment} monoV />
       {isAdmin && <Row k="Organization" v={s.company} />}
-      <Row k="Flow" v={`${s.module || ''} · ${DIR_LABEL[s.direction]}`} />
+      <Row k="Flow" v={<FlowBadge s={s} />} />
       <Row k="Master category" v={s.category} />
       <Row k="Mode of transport" v={motText(s).join(' · ')} words />
       <Row k="Load type" v={s.load ? <Load code={s.load} /> : null} words />

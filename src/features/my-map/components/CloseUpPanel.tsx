@@ -2,7 +2,8 @@
 import { FromTo } from '@/shared/ui/FromTo'
 import { useEffect, useRef } from 'react'
 import type { Ship, Carrier } from '../lib/mapLib'
-import { DIR_LABEL, KIND_LABEL, KIND_COLOR, font, mono, fmtDate, fmtNum, numberOf } from '../lib/mapLib'
+import { EquipmentLine, FlowBadge, PartyLines } from './ship/lines'
+import { KIND_LABEL, KIND_COLOR, font, mono, fmtDate, fmtNum } from '../lib/mapLib'
 import { Grip, panelBody, panelBox } from './details/frame'
 import ShipCard from './ShipCard'
 import { PortDaysLine } from './ship/ShipPortDays'
@@ -205,12 +206,13 @@ function CargoRow({ s, on, col, selRef, carrier, isAdmin, now, onSel }: RowProps
       >
         <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
           <span translate="no" style={{ fontWeight: 700, fontSize: 13, color: 'var(--byk-text)' }}>
-            {numberOf(s)}
+            {s.reference}
           </span>
-          <span style={{ fontSize: 10, color: 'var(--byk-sub)' }}>{DIR_LABEL[s.direction]}</span>
+          <FlowBadge s={s} />
           <span style={{ flex: 1 }} />
           <span style={{ fontSize: 11, color: st.color, fontWeight: 600 }}>{st.label}</span>
         </div>
+        <EquipmentLine s={s} />
         {s.acid && (
           <div style={{ fontFamily: mono, fontSize: 11, color: 'var(--byk-sub)' }}>
             ACID <span translate="no">{s.acid}</span>
@@ -221,9 +223,9 @@ function CargoRow({ s, on, col, selRef, carrier, isAdmin, now, onSel }: RowProps
             UCRD <span translate="no">{s.ucr}</span>
           </div>
         )}
+        <PartyLines s={s} />
         <div translate="no" style={{ fontSize: 12, color: 'var(--byk-text)', marginTop: 1 }}>
           {s.goods}
-          {isAdmin && s.company ? ` · ${s.company}` : ''}
         </div>
         <Measures s={s} />
         <PortDaysLine s={s} />

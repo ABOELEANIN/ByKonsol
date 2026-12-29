@@ -92,9 +92,10 @@ describe('filters of My MAP', () => {
 })
 
 describe('the search in the orders of My MAP', () => {
-  it('asks for each word once, never for one letter, and for eight at most', () => {
+  it('asks for each word once, never for one letter, and for twenty at most', () => {
     expect(orderWords(' PO-1  Dye po-1 x ')).toEqual(['po-1', 'dye'])
-    expect(orderWords('aa bb cc dd ee ff gg hh ii')).toHaveLength(8)
+    expect(orderWords('po-1, dye;zip')).toEqual(['po-1', 'dye', 'zip'])
+    expect(orderWords(Array.from({ length: 25 }, (_, i) => `w${i}`).join(' '))).toHaveLength(20)
   })
 
   it('every word must be in the shipment or in its orders', () => {
@@ -199,12 +200,22 @@ describe('what is drawn on My MAP', () => {
     ])
     expect(c).toEqual({
       ...{ mods: ['FIN', 'FOU'], parts: ['A', 'B'], lsps: [] },
-      ...{ loads: [['LCL', 'LCL-LESS THAN CONTAINER LOAD']] },
+      ...{ loads: [['LCL', 'LCL-LESS THAN CONTAINER LOAD']], equipment: expect.any(Array) },
       ports: [
         ['Y', 'Alpha'],
         ['X', 'Zeta'],
       ],
     })
+  })
+
+  it('filters by any type of equipment, and offers all of them', () => {
+    const ships = [ship('1', { equipment: '(2/20GP, 1/40HC)' }), ship('2', { equipment: '(12.50/CBM)' }), ship('3', {})]
+    const f = { ...{ dir: '', mode: '', load: '', module: '', partner: '', lsp: '', port: '', q: '' }, customs: false }
+    const found = (equipment: string) => ids(ships.filter(s => passes(s, { ...f, equipment })))
+    expect(['40HC', '20GP', 'CBM', 'DBB', ''].map(found)).toEqual([['1'], ['1'], ['2'], [], ['1', '2', '3']])
+    const { equipment } = choicesOf([...ships, ship('4', { equipment: '(1/45HC)' })])
+    expect(equipment.filter(e => e.here).map(e => e.code)).toEqual(['20GP', '40HC', 'CBM', '45HC'])
+    expect(equipment.map(e => e.code)).toEqual(expect.arrayContaining(['KGM', 'DBB', 'TRO', 'JMC', '20TK']))
   })
 
   it('draws the close-up of a carrier, a place and a clicked port', () => {
@@ -218,6 +229,20 @@ describe('what is drawn on My MAP', () => {
     expect(at('pin:SUZ', pin)).toMatchObject({ kind: 'PORT', name: 'Suez port', cargo: [{ ref: '2' }, { ref: '3' }] })
     expect(at('pin:SUZ')).toBeNull()
     expect(at('GONE')).toBeNull()
+    // a truck at the border brings the name and flag of the other side
+    const border = { cc: 'IL', name: 'Nizana', code: 'ILNZN' }
+    const site = { place_code: 'EGAWJ', place: 'Al Awja', place_kind: 'CUSTOMS', lat: 30.9, lon: 34.4, border }
+    const crossing = {
+      shipments: [ship('9', { mode: 'LAND', load: 'FTL', ...site })],
+      carriers: [],
+    } as unknown as MapData
+    const gate = { type: 'place' as const, key: 'EGAWJ' }
+    expect(closeUpShips(gate, crossing, null)).toHaveLength(1)
+    expect(closeUpPlace(gate, crossing, null)).toMatchObject({
+      kind: 'CUSTOMS',
+      country: 'EG',
+      sub: 'TWIN|EG|IL|Nizana|ILNZN',
+    })
     const aboard = closeUpShips({ type: 'carrier', key: 'v' }, data, null)
     expect(closeUpSpec('v', aboard, carrier('v'), null)).toMatchObject({ type: 'carrier', cargo: [{ ref: '1' }] })
     // a tanker is drawn as a tanker
@@ -231,7 +256,7 @@ describe('delivered shipments', () => {
   const [open, done] = [ship('1'), ship('2', { status: 'DELIVERED' })]
   it('are not in the list beside the map, unless somebody searches or asks for them', () => {
     expect(ids(listed([open, done], false))).toEqual(['1'])
-    expect(ids(listed([open, done], true))).toEqual(['1', '2'])
+    expect(ids(listed([done, open], true))).toEqual(['1', '2'])
   })
   it('of long ago join the map when the search finds them, each once and only of the chosen Portal Customer', () => {
     const map = { shipments: [open], carriers: [] } as unknown as MapData

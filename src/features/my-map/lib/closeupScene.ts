@@ -3,7 +3,7 @@ import { rnd } from './world3d-geo'
 import type { Camera, Geo, Group, LineSegments, Mesh, Obj3D, Scene, StdMat, Tex, Three, Vec3 } from './three-types'
 import { fitInto, loadName, skinOf, stackOf, type Room, type Skin } from './cargoModels'
 import type { RealModel } from './realModels'
-import { asPallets, containerOf, inTrailer, isLong } from './palletLoads'
+import { asPallets, containerOf, isLong, ownTruck } from './palletLoads'
 import { M, merge, part, type MK } from './world3d-models'
 
 /** One shipment's cargo in the close-up: its colour, tag text and how many units (containers, ULDs, pallets) to draw. */
@@ -22,6 +22,8 @@ export type W3CargoItem = {
   boxes?: string[]
   /** The weight that is written on its pallet, by air */
   written?: string
+  /** At a place it stays inside a truck of its own */
+  truck?: boolean
   /** How much it is, where it is drawn as one unit */
   bulk?: number
 }
@@ -48,6 +50,8 @@ export type Stage = {
   cam: Camera
   root: Group
   carry: Group
+  /** The places in the truck of each shipment that stands here with its truck */
+  trucks: Record<string, Slot[]>
   yaw: number
   pitch: number
   dist: number
@@ -192,7 +196,7 @@ function takeTwo(free: Slot[], { near, box, room }: Wide): Slot | null {
 function withOthers(cargo: W3CargoItem[], first: Slot | undefined, kind: string) {
   if (first?.type === 'REAL' && !first.room) return false // only the shipments are marked on a tank
   // one pallet in a trailer is seen as one: nothing of others beside it
-  if (kind === 'TRUCK' && cargo.some(inTrailer)) return false
+  if (kind === 'TRUCK' && cargo.some(ownTruck)) return false
   return kind !== 'VESSEL' || !!first?.other
 }
 
@@ -224,6 +228,13 @@ function loadOf(cargo: W3CargoItem[], slots: Slot[], kind: string) {
     })
   }
   return used
+}
+
+/** The same, with the shipments that stand in a truck of their own */
+function loadsOf({ spec: { cargo }, trucks }: Stage, slots: Slot[], kind: string) {
+  const [inTruck, inYard] = [cargo.filter(c => trucks[c.ref]), cargo.filter(c => !trucks[c.ref])]
+  const own = inTruck.flatMap(c => loadOf([c], trucks[c.ref], 'TRUCK'))
+  return inTruck.length && !inYard.length ? own : [...own, ...loadOf(inYard, slots, kind)]
 }
 
 /** Colours of other people's cargo */
@@ -631,7 +642,7 @@ export abstract class CloseUpScene {
     const pallet = new T.BoxGeometry(0.26, 0.04, 0.19)
     pallet.translate(0, 0.02, 0)
     const wood = new T.MeshStandardMaterial({ color: '#A57A4B', roughness: 0.9 })
-    loadOf(st.spec.cargo, slots, kind).forEach(({ slot, ref, box }, n) => {
+    loadsOf(st, slots, kind).forEach(({ slot, ref, box }, n) => {
       const c = st.spec.cargo.find(x => x.ref === ref) || null
       const g = new T.Group()
       g.position.set(slot.p[0], slot.p[1], slot.p[2])
