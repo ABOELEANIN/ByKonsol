@@ -12261,5 +12261,10 @@
   "Free Alongside Ship": "Franco al costado del buque",
   "Free On Board": "Libre a bordo",
   "Cost and Freight": "Costo y flete",
-  "Cost, Insurance and Freight": "Coste, seguro y flete"
+  "Cost, Insurance and Freight": "Coste, seguro y flete",
+  "TRIGGER": "DISPARADOR",
+  "PLANNING": "PLANIFICACIÓN",
+  "JOURNEY": "VIAJE",
+  "ACT AS HAS ENDED": "ACTUAR COMO HA TERMINADO",
+  "It stops by itself after 2 hours. The pages show your own organization again.": "Se detiene solo después de 2 horas. Las páginas vuelven a mostrar su propia organización."
 }

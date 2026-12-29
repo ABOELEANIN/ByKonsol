@@ -12261,5 +12261,10 @@
   "Free Alongside Ship": "船側渡し",
   "Free On Board": "本船渡し",
   "Cost and Freight": "コスト・アンド・フレイト",
-  "Cost, Insurance and Freight": "運賃・保険料込み"
+  "Cost, Insurance and Freight": "運賃・保険料込み",
+  "TRIGGER": "トリガー",
+  "PLANNING": "計画",
+  "JOURNEY": "輸送の旅程",
+  "ACT AS HAS ENDED": "代理操作が終了しました",
+  "It stops by itself after 2 hours. The pages show your own organization again.": "2時間後に自動的に終了します。ページには再びご自身の組織が表示されます。"
 }

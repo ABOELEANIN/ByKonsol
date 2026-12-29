@@ -12261,5 +12261,10 @@
   "Free Alongside Ship": "التسليم بجانب السفينة",
   "Free On Board": "التسليم على ظهر السفينة",
   "Cost and Freight": "التكلفة والشحن",
-  "Cost, Insurance and Freight": "التكلفة والتأمين والشحن"
+  "Cost, Insurance and Freight": "التكلفة والتأمين والشحن",
+  "TRIGGER": "المشغّل",
+  "PLANNING": "التخطيط",
+  "JOURNEY": "الرحلة",
+  "ACT AS HAS ENDED": "انتهى التصرف نيابةً",
+  "It stops by itself after 2 hours. The pages show your own organization again.": "يتوقف تلقائيًا بعد ساعتين. تعرض الصفحات مؤسستك أنت من جديد."
 }

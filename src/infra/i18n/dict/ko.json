@@ -12261,5 +12261,10 @@
   "Free Alongside Ship": "선측인도",
   "Free On Board": "본선인도",
   "Cost and Freight": "원가 및 운임",
-  "Cost, Insurance and Freight": "운임·보험료 포함"
+  "Cost, Insurance and Freight": "운임·보험료 포함",
+  "TRIGGER": "트리거",
+  "PLANNING": "계획 수립",
+  "JOURNEY": "여정",
+  "ACT AS HAS ENDED": "대행이 종료되었습니다",
+  "It stops by itself after 2 hours. The pages show your own organization again.": "2시간 후 자동으로 종료됩니다. 페이지에 다시 본인의 조직이 표시됩니다."
 }

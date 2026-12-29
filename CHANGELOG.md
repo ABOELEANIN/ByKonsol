@@ -9,6 +9,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 - Every field where an Incoterm is chosen shows two groups, MULTIMODAL (EXW, FCS, FCC, CPT, CIP, DAP, DPU, DDP) and MARITIME (FAS, FOB, CFR, CIF), each term with its name, in 12 languages: the
   new shipping request, purchase and sales orders, the check of an upload and the customs invoice. The pages of a shipment show the name beside the code.
+- SHIPMENTS has nine tabs in the order of the work: 1_TRIGGER, 2_PLANNING, 3_SHIPMENT, 4_JOURNEY, 5_ARRIVED, 6_CUSTOMS, 7_DELIVERED, 8_ON HOLD and 9_CANCELLED.
+- ACT AS says when it has ended by itself after 2 hours. Before, its bar went on naming the other organization over the empty lists of one's own.
 - My MAP and the consignments of Landed cost are filtered by master category of transport, OFR, AFR, IRF and DRF, instead of sea, air, road, rail and express. The buttons come from Master Data.
 - An organization can give its own column (+ COLUMNS) the type Lookup: the value is chosen from countries, ports, currencies, units, HS codes, modes of transport, or its own vendors,
   customers, goods & services and locations & sites. The database offers no records of another organization.

@@ -12261,5 +12261,10 @@
   "Free Alongside Ship": "Gemi Yanında Teslim",
   "Free On Board": "Gemi Üzerinde Teslim",
   "Cost and Freight": "Maliyet ve Navlun",
-  "Cost, Insurance and Freight": "Maliyet, Sigorta ve Navlun"
+  "Cost, Insurance and Freight": "Maliyet, Sigorta ve Navlun",
+  "TRIGGER": "TETİKLEYİCİ",
+  "PLANNING": "PLANLAMA",
+  "JOURNEY": "YOLCULUK",
+  "ACT AS HAS ENDED": "BAŞKASI ADINA İŞLEM SONA ERDİ",
+  "It stops by itself after 2 hours. The pages show your own organization again.": "2 saat sonra kendiliğinden durur. Sayfalar yeniden kendi kuruluşunuzu gösteriyor."
 }
