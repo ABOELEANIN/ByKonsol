@@ -21,7 +21,9 @@ revoke all on function ops.fn_port_containers(uuid, timestamptz, timestamptz, ti
 
 do $do$ declare v text := pg_get_functiondef('ops.fn_port_days(uuid)'::regprocedure); a text := E'\n  from public.shipments s\n  left join ops.shipment_cargo c on c.shipment_id = s.id'; begin
   if length(v) - length(replace(v, a, '')) <> length(a) then raise exception 'ops.fn_port_days: the place for the containers was not found once'; end if;
-  execute replace(v, a, E'\n    || jsonb_build_object(''each'', ops.fn_port_containers(s.id, m.at, coalesce(m.gone, m.delivered, done.at), coalesce(m.back, done.at)))' || a);
+  execute replace(v, a, E'\n    -- asked only for a shipment with containers: My MAP asks for every shipment at once
+    || case when exists (select 1 from ops.consignment_unit x where x.shipment_id = s.id and x.unit_type = ''CONTAINER'')
+      then jsonb_build_object(''each'', ops.fn_port_containers(s.id, m.at, coalesce(m.gone, m.delivered, done.at), coalesce(m.back, done.at))) else ''{}'' end' || a);
 end $do$;
 
 select public.fn_app_change_note('My MAP', 'Each container of an import by sea has two running timers on My MAP, with days, hours, minutes and seconds: demurrage counts down the free days that are left and then counts the time over them, storage counts up the time in the port. They stand on the card of the shipment for each container, and in the list and over the cargo in the close-up for the container that is the most urgent. Demurrage is counted for FCL only.');
