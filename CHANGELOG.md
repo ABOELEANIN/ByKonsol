@@ -9,6 +9,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 - THE TRIGGER reads the vendor's invoice and packing list of a FIN or LIN shipping request, both optional. The invoice is shown beside the entered quantities and the purchase order, with the
   differences marked; the packing list gives weight, CBM and packages for the Logistics team. The files are not saved. A PDF or picture that is read by AI can have 3 MB.
+- On My MAP a delivered shipment stands at its destination facility, not in the port any more. When nobody knows where that is, it is in the list only and its card says so.
 - The card THE SHIPMENT shows the picture of its mode of transport (container, plane, truck, courier van), no longer always a ship; while none is chosen it shows a plane, a ship and a truck together.
 - Each line of SHIPMENTS shows the country of the vendor or customer. An opened line shows its orders with their goods above the card to work on; each order opens and closes.
 - Only the Portal Super Admin, the Portal Admin, the Logistics Director and the Logistics Manager open a whole shipping request. The others are taken to its line in SHIPMENTS, where the
@@ -32,6 +33,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
   Freight (DOM, DEX). They are a list of Master Data, in 12 languages. THE JOURNEY of a shipment and the booking of the service provider show the category and the mode.
 - The close-up of My MAP shows each load type as it is: FCL with the number and types of its containers, LCL as one pallet and CNS as several in a see-through container, LTL as one pallet and
   GRP as several in a closed trailer, without the trailer at a port or site, and air freight as a pallet with its weight written on it.
+- DOM has an open trailer, TRO, and a closed one, TRC, in place of T45; shipments, quotes and prices that said T45 say TRC. FCL and CNS have five more container types, 20OT, 40OT, 20RF, 20FR and
+  20TK, which My MAP draws and the size codes of ISO 6346 name.
 - The lists of purchase and sales orders, and the check of an upload, name the goods and services of an order instead of counting them: the first three, and how many more.
 - Every table of every page sorts on each of its columns: a click on the name of a column sorts up, a second one down, a third brings the order of the page back. The line between two column
   names is dragged to make a column wider or narrower. COLUMNS above a table also sets the font size, and calls the column of buttons ACTIONS.

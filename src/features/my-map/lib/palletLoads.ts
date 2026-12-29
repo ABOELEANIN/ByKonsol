@@ -11,8 +11,13 @@ const TYPES: Record<string, { model: string; high?: number; long?: number }> = {
   '40GP': { model: 'cargo-container-40' },
   '40HC': { model: 'cargo-container-40', high: 2.9 / 2.6 },
   '45HC': { model: 'cargo-container-40', high: 2.9 / 2.6, long: 13.7 / 12.2 },
-  '40FR': { model: 'cargo-container-flat' },
+  '20OT': { model: 'cargo-container-20-open-top' },
+  '40OT': { model: 'cargo-container-40-open-top' },
+  '20RF': { model: 'cargo-container-20-reefer' },
   '40RF': { model: 'cargo-container-reefer' },
+  '20FR': { model: 'cargo-container-20-flat' },
+  '40FR': { model: 'cargo-container-flat' },
+  '20TK': { model: 'cargo-container-tank' },
 }
 /** One type for each container of a shipment, from the equipment behind its number: (2/20GP, 1/40HC) */
 export const boxesOf = (equipment: string | null | undefined) =>
@@ -27,8 +32,11 @@ const opened = (c: Loaded | null, box?: string) =>
 /** The container a shipment is in, when it is known: seen through for LCL and CNS, else as its type looks */
 export const containerOf = (c: Loaded | null, box?: string) =>
   opened(c, box) ?? (c && box && TYPES[box] ? box : undefined)
-/** The model file a container is made from */
-export const fileOf = (name: string) => TYPES[name]?.model ?? (name.startsWith('open-') ? PALLET_MODEL : name)
+/** The owner's containers with clear walls */
+const clearOf = (name: string) => (name === 'open-cns-40' ? 'container-clear-40hc' : 'container-clear-20')
+/** The model files a container is made from */
+export const filesOf = (name: string) =>
+  name.startsWith('open-') ? [clearOf(name), PALLET_MODEL] : [TYPES[name]?.model ?? name]
 /** These take the room of two places in a yard */
 export const isLong = (name: string | undefined) => /^4|-40$/.test(name || '')
 /** By sea in containers: they go on a ship for containers */
@@ -81,9 +89,8 @@ function beams(L: number) {
   return all
 }
 
-/** A container that is seen through, with one or several pallets on its floor */
-function container(T: Three, name: string, pallet: RealModel): RealModel {
-  const { long: L } = OPEN[name]
+/** A see-through container from simple shapes, for when the model did not come */
+function drawnClear(T: Three, L: number): Group {
   const scene: Group = new T.Group()
   const box = (mat: StdMat, [x, y, z, w, h, l]: number[], solid = true) => {
     const mesh = new T.Mesh(new T.BoxGeometry(w, h, l), mat)
@@ -97,7 +104,36 @@ function container(T: Three, name: string, pallet: RealModel): RealModel {
   const clear = new T.MeshStandardMaterial({
     ...{ name: 'paint-clear', transparent: true, opacity: 0.16, depthWrite: false, side: T.DoubleSide },
   })
-  clear.userData.opacity = 0.16
+  clear.userData.opacity = clear.opacity
+  const wood = new T.MeshStandardMaterial({ name: 'fixed', color: '#8A6A45', roughness: 0.9 })
+  beams(L).forEach(b => box(frame, b))
+  box(wood, [0, FLOOR - 0.03, 0, W - 0.3, 0.06, L - 0.3])
+  box(clear, [0, H - 0.02, 0, W, 0.02, L], false)
+  for (const side of [-1, 1]) {
+    box(clear, [side * (W / 2 - 0.02), H / 2, 0, 0.02, H, L], false)
+    box(clear, [0, H / 2, side * (L / 2 - 0.02), W, H, 0.02], false)
+  }
+  return scene
+}
+
+/** The owner's see-through container: what stands behind its walls is drawn first, and they keep their own opacity when dimmed */
+function realClear({ scene }: RealModel): Obj3D {
+  const all: Obj3D = scene.clone()
+  all.traverse(o => {
+    const { material } = o as Obj3D & { material?: StdMat }
+    if (material?.name !== 'paint-clear') return
+    material.depthWrite = false
+    material.userData.opacity = material.opacity
+    Object.assign(o, { castShadow: false, renderOrder: 3 })
+  })
+  return all
+}
+
+/** A container that is seen through, with one or several pallets on its floor */
+function container(T: Three, name: string, pallet: RealModel, clear?: RealModel): RealModel {
+  const { long } = OPEN[name]
+  const scene: Group = new T.Group()
+  scene.add(clear ? realClear(clear) : drawnClear(T, long))
   // the pallets keep the colour of cardboard, so they stand out in a container of the shipment's colour
   const goods = pallet.scene.clone()
   goods.traverse(o => {
@@ -107,20 +143,12 @@ function container(T: Three, name: string, pallet: RealModel): RealModel {
     mesh.material.name = 'goods'
     mesh.material.color.set('#D6A462')
   })
-  const wood = new T.MeshStandardMaterial({ name: 'fixed', color: '#8A6A45', roughness: 0.9 })
-  beams(L).forEach(b => box(frame, b))
-  box(wood, [0, FLOOR - 0.03, 0, W - 0.3, 0.06, L - 0.3])
-  box(clear, [0, H - 0.02, 0, W, 0.02, L], false)
-  for (const side of [-1, 1]) {
-    box(clear, [side * (W / 2 - 0.02), H / 2, 0, 0.02, H, L], false)
-    box(clear, [0, H / 2, side * (L / 2 - 0.02), W, H, 0.02], false)
-  }
   for (const [x, z] of palletsIn(OPEN[name])) {
     const one: Obj3D = goods.clone()
     one.position.set(x, FLOOR, z)
     scene.add(one)
   }
-  return { name, scene, slots: [], size: [W, H, L] }
+  return { name, scene, slots: [], size: clear?.size ?? [W, H, long] }
 }
 
 /** The owner's container, as high and long as this type is */
@@ -137,8 +165,8 @@ function typed(T: Three, name: string, model: RealModel): RealModel {
 export function addContainers(T: Three, loads: Record<string, RealModel>, cargo: (Loaded & { boxes?: string[] })[]) {
   const names = new Set(cargo.flatMap(c => [undefined, ...(c.boxes ?? [])].map(box => containerOf(c, box))))
   for (const name of names) {
-    const model = name && loads[fileOf(name)]
-    if (name?.startsWith('open-')) loads[name] = container(T, name, model || drawnPallet(T))
+    const [model, pallet] = name ? filesOf(name).map(file => loads[file] as RealModel | undefined) : []
+    if (name?.startsWith('open-')) loads[name] = container(T, name, pallet ?? drawnPallet(T), model)
     else if (name && model) loads[name] = typed(T, name, model)
   }
 }

@@ -44,6 +44,9 @@ export const cargoColors = (ships: Ship[]): Record<string, string> =>
 /** A UN/LOCODE starts with the code of its country */
 const countryOf = (code: string | null | undefined) => /^[A-Z]{2}(?=[A-Z0-9]{3}$)/.exec(code || '')?.[0]
 
+/** A facility has no UN/LOCODE: the goods were delivered in the country they went to */
+const countryAt = (s: Ship) => countryOf(s.place_code) ?? countryOf(s.dest_code)
+
 /** The other side of a border, in one text: codes of both countries, then the name and code over there */
 const twinOf = (nb: W3Port['nb'], here: string | undefined, d2: PortDetail | null | undefined) =>
   nb && ['TWIN', here || '', nb.cc, d2?.name || nb.name || nb.cc, nb.code || ''].join('|')
@@ -69,7 +72,7 @@ export function closeUpPlace(closeUp: CloseUpTarget | null, data: MapData | null
     kind: placeKind(s.place_kind || 'SITE', s.place || ''),
     sub: undefined,
     pin: undefined,
-    country: countryOf(s.place_code),
+    country: countryAt(s),
   }
 }
 

@@ -62,7 +62,7 @@ it('shipments on one truck show the largest of the trucks they name', () => {
   const truck = (...codes: (string | null)[]) =>
     shown(codes.map((code, i) => ship({ id: `t${i}`, truck: code }))).carriers[0].vessel_type
   expect(truck('DBB')).toBe('DBB')
-  expect(truck('DBB', 'T45', null, 'JMB')).toBe('T45')
+  expect(truck('DBB', 'TRC', null, 'JMB')).toBe('TRC')
   expect(truck(null)).toBeNull()
 })
 
@@ -103,12 +103,21 @@ describe('estimated positions', () => {
     expect(mid.lat).toBeGreaterThan(45)
     expect(Math.abs(mid.lon)).toBeGreaterThan(150)
   })
+  it('a delivered shipment stays at its facility, also when it came before the planned arrival', () => {
+    const s = ship({ status: 'DELIVERED', status_at: at(-1), place_code: 'F', lat: 30.3, lon: 31.7 })
+    expect(shown([s]).shipments[0]).toBe(s)
+    expect(shown([s]).carriers).toEqual([])
+    // the replay of a day before the delivery
+    expect(shown([s], T - 3 * DAY).shipments[0].status).toBe('IN_TRANSIT')
+  })
   it('says what is missing', () => {
     expect(placeNote(ship({ ends: null }), false)).toBe('')
     expect(placeNote(ship({ ends: [null, null, 1, 1] }), false)).toMatch(/ports/)
     expect(placeNote(ship({ etd: null }), false)).toMatch(/dates/)
     expect(placeNote(ship({}), true)).toMatch(/estimated/)
     expect(placeNote(ship({}), false)).toBe('')
+    expect(placeNote(ship({ status: 'DELIVERED', lat: null }), false)).toMatch(/destination facility/)
+    expect(placeNote(ship({ status: 'DELIVERED', lat: 30.3, lon: 31.7 }), false)).toBe('')
   })
 })
 

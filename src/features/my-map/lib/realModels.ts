@@ -45,7 +45,7 @@ const shared = <V>(all: V[]) => (new Set(all).size === 1 ? all[0] : null)
 
 /** A truck at home has its own model, whatever it carries */
 const AT_HOME: Record<string, string> = {
-  ...{ TMN: 'truck-tmn', DBB: 'truck-dbb', JMB: 'truck-jmb', T45: 'truck-t45' },
+  ...{ TMN: 'truck-tmn', DBB: 'truck-dbb', JMB: 'truck-jmb', TRO: 'truck-tro', TRC: 'truck-t45' },
   DEX: 'van-delivery',
 }
 
