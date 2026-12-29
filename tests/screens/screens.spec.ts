@@ -10421,8 +10421,8 @@ test.describe('My MAP close-ups', () => {
         await expect(page.getByText('CLOSE-UP', { exact: true }).first()).toBeVisible()
         await expect(page.locator('b').filter({ hasText: name })).toBeVisible()
         await expect(page.getByText(cargo)).toBeVisible()
-        // the days count over the cargo and in its row, without a click on it
-        if (name === 'Alexandria port') await expect(page.getByText('days over the free days')).toHaveCount(2)
+        // the timers run over the cargo and in its row, without a click on it
+        if (name === 'Alexandria port') await expect(page.getByText('in demurrage')).toHaveCount(2)
         // a Dababa is a pickup, on the map and in the close-up
         if (name === 'Road Runner')
           await expect
