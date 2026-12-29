@@ -12,6 +12,8 @@ COPY="${DB}_process"
 psql -X -q -v ON_ERROR_STOP=1 -d postgres -c "drop database if exists \"$COPY\"" -c "create database \"$COPY\" template \"$DB\""
 # counts which functions the tests really run (coverage)
 psql -X -q -v ON_ERROR_STOP=1 -d postgres -c "alter database \"$COPY\" set track_functions = 'all'"
+# as on the live database: compiling the large query of My MAP took 18 seconds a call, running it 0.06
+psql -X -q -v ON_ERROR_STOP=1 -d postgres -c "alter database \"$COPY\" set jit = off"
 for f in tests/db/process/[0-8]*.sql; do
   psql -X -q -At -v ON_ERROR_STOP=1 -d "$COPY" -o /dev/null -f "$f"
 done

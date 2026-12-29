@@ -79,3 +79,24 @@ select t.refused('creating a shipment', 'another organization ships none of it',
 select t.ok('creating a shipment', 'nor is it offered its vendors', t.party_row('PO', 'vendor_m') is null);
 reset role;
 select t.refused('creating a shipment', 'also straight into the table', format('insert into ops.shipment_order (shipment_id, tenant_id, po_id) values (%L, %L, %L)', t.id('CS-1'), t.id('NILE'), t.id('C-3')), 'one vendor only');
+
+-- ---------- weight and volume of the packing list (docs/adr/0063) ----------
+create function t.cargo_of(ship text) returns text language sql stable security definer as $$
+  select concat_ws(' ', trim_scale(c.gross_kg), trim_scale(c.net_kg), trim_scale(c.volume_m3), c.packages) from ops.shipment_cargo c where c.shipment_id = t.id(ship) $$;
+create function t.from_packed(cargo jsonb) returns text language sql stable as $$ select t.from_sql(t.goods_of('C-2 1 1'), 'template', jsonb_build_object('cargo', cargo)) $$;
+grant execute on function t.cargo_of(text), t.from_packed(jsonb) to public;
+set role authenticated;
+select t.as_person('purchaser');
+do $$ begin
+  perform t.create_it('CS-P1', t.from_packed('{"gross_kg": 120.5, "net_kg": 110, "volume_m3": 1.8, "packages": 4}'));
+  perform t.create_it('CS-P2', t.from_packed('{"volume_m3": 2.1}'));
+  perform t.create_it('CS-P3', t.from_packed('{}'));
+end $$;
+select t.ok('creating a shipment', 'weight, volume and packages go with the request', t.cargo_of('CS-P1') = '120.5 110 1.8 4', t.cargo_of('CS-P1'));
+select t.ok('creating a shipment', 'or only what the packing list says', t.cargo_of('CS-P2') = '2.1', t.cargo_of('CS-P2'));
+select t.ok('creating a shipment', 'without any of it nothing is written', t.cargo_of('CS-P3') is null and t.cargo_of('CS-1') is null);
+select t.refused('creating a shipment', 'a weight of nothing', t.from_packed('{"gross_kg": 0}'), 'above 0');
+select t.refused('creating a shipment', 'half a package', t.from_packed('{"packages": 1.5}'), 'whole number');
+select t.refused('creating a shipment', 'more net than gross', t.from_packed('{"gross_kg": 5, "net_kg": 6}'), 'more than the gross weight');
+select t.refused('creating a shipment', 'a weight that no shipment has', t.from_packed('{"gross_kg": 99999999999}'), 'too many');
+reset role;

@@ -5,11 +5,13 @@ import { createClient } from '@/infra/supabase/client'
 import { errorText } from '@/shared/lib/format'
 import { Select } from '@/shared/ui/kit'
 import { Hint } from '@/shared/ui/register'
+import { useReadPapers } from '../hooks/useReadPapers'
 import { useStartGoods, type Start } from '../hooks/useStartGoods'
 import { createIssued, createOwn, EMPTY } from '../hooks/newRequest'
 import { kindOf, partiesOf, type Picked, type StartChoices } from '../lib/goods'
 import type { OrderKind } from '../lib/shipmentOrders'
 import LinePicker from './LinePicker'
+import { ReadPapers } from './papers/ReadPapers'
 import { NobodyMay, NothingIssued, PartyChoice } from './PartyChoice'
 import { useRouter } from 'next/navigation'
 import { incotermOptions } from '@/shared/lib/incotermOptions'
@@ -257,6 +259,8 @@ export default function NewShipmentForm({ choices, start, issued = false }: Prop
       })),
   })
 
+  const papers = useReadPapers({ module: kind, issued, party: form.counterparty_id, goods })
+
   function set(k: keyof typeof form, v: string) {
     setForm(f => ({ ...f, [k]: v }))
     // another way of shipping is with other vendors or customers
@@ -270,7 +274,7 @@ export default function NewShipmentForm({ choices, start, issued = false }: Prop
     setError('')
     try {
       // created and started together: when anything is refused, nothing of it stays
-      const id = await side.create(createClient(), kind, form, goods)
+      const id = await side.create(createClient(), kind, form, goods, papers.toSave)
       router.push(`/shipments/${id}`)
     } catch (e) {
       setError(errorText(e))
@@ -310,6 +314,7 @@ export default function NewShipmentForm({ choices, start, issued = false }: Prop
         {form.counterparty_id && (
           <LinePicker kind={kindOf(kind)} party={form.counterparty_id} chosen={goods} issued={issued} set={choose} />
         )}
+        <ReadPapers papers={papers} goods={goods} setGoods={choose} />
         <Words {...{ form, set }} />
       </div>
 

@@ -26,10 +26,14 @@ const CALLERS = [
   [/!me\.isSuperAdmin/, 'Portal Super Admin'],
   [/!me\.isPlatformAdmin|admin !== true/, 'Portal Super Admin and Portal Admins'],
   [/canBulkOrders/, 'Logistics Manager'],
+  [/mayCreateShipments/, 'Purchasing and Logistics Managers'],
   [/getMe\(\)|auth\.getUser\(\)/, 'Signed-in people; the database decides what they may see and change'],
 ]
 /** Work that several routes hand on to one file: who may call and what is accepted is written there. */
-const SHARED = [[/=> mailSignInReturned\(/, 'src/features/messaging/lib/signInReturn.ts']]
+const SHARED = [
+  [/=> mailSignInReturned\(/, 'src/features/messaging/lib/signInReturn.ts'],
+  [/\.\.\.FILE_PART/, 'src/infra/http/aiFile.ts'],
+]
 /** Said by hand: the routes with a finer rule, and those open to everybody on purpose, with the reason. */
 const SAID = {
   '/api/admin/logins':
@@ -62,12 +66,15 @@ const calls = name => n => ts.isCallExpression(n) && n.expression.getText() === 
 /** The names a route accepts: the object given to readBody or readQuery, written there or as a constant of the file. */
 const inputs = (source, reader) =>
   find(source, calls(reader)).flatMap(call => {
-    let spec = call.arguments[1]
-    if (ts.isIdentifier(spec))
-      spec = find(source, n => ts.isVariableDeclaration(n) && n.name.getText() === spec.text)[0]?.initializer
-    if (!spec || !ts.isObjectLiteralExpression(spec))
-      throw new Error(`${source.fileName}: fields of ${reader} not found`)
-    return spec.properties.map(p => p.name.text)
+    const names = spec => {
+      if (ts.isIdentifier(spec))
+        spec = find(source, n => ts.isVariableDeclaration(n) && n.name.getText() === spec.text)[0]?.initializer
+      if (!spec || !ts.isObjectLiteralExpression(spec))
+        throw new Error(`${source.fileName}: fields of ${reader} not found`)
+      // ...FILE_PART: the fields of a constant that several routes share
+      return spec.properties.flatMap(p => (ts.isSpreadAssignment(p) ? names(p.expression) : [p.name.text]))
+    }
+    return names(call.arguments[1])
   })
 
 const about = text => {

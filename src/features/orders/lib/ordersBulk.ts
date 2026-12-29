@@ -24,7 +24,8 @@ export type AiRow = {
 }
 
 const ROWS_PER_PART = 60
-const MAX_BINARY = 3.5 * 1024 * 1024
+/** In a request a file grows by a third, and the server takes 4.5 MB */
+const MAX_BINARY = 3 * 1024 * 1024
 
 const oneLine = (v: unknown) => cellText(v).replace(/\s+/g, ' ').trim()
 const toB64 = async (f: File) => {
@@ -99,8 +100,7 @@ async function dataParts(f: File): Promise<Parts> {
 const pictureParts =
   (mediaType: string) =>
   async (f: File): Promise<Parts> => {
-    if (f.size > MAX_BINARY)
-      throw new Error('PDFs and pictures can be up to 3.5 MB. Split the file or save it smaller.')
+    if (f.size > MAX_BINARY) throw new Error('PDFs and pictures can be up to 3 MB. Split the file or save it smaller.')
     return { chunks: [{ file: await toB64(f), mediaType }] }
   }
 

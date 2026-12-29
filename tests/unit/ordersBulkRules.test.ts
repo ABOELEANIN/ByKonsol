@@ -74,13 +74,13 @@ describe('PDFs and pictures', () => {
   ])('%s is sent as %s', async (name, mediaType) => {
     expect(await fileToChunks(new File(['hello'], name))).toEqual({ chunks: [{ file: btoa('hello'), mediaType }] })
   })
-  it('sends every byte of a large file, up to 3.5 MB', async () => {
+  it('sends every byte of a large file, up to 3 MB', async () => {
     const bytes = Uint8Array.from({ length: 70_000 }, (_, i) => i % 251)
     const [{ file }] = (await fileToChunks(new File([bytes], 'a.pdf'))).chunks
     expect(Buffer.from(file!, 'base64').equals(Buffer.from(bytes))).toBe(true)
-    const max = 3.5 * 1024 * 1024
+    const max = 3 * 1024 * 1024
     expect((await fileToChunks(new File([new Uint8Array(max)], 'a.png'))).chunks).toHaveLength(1)
-    await expect(fileToChunks(new File([new Uint8Array(max + 1)], 'a.png'))).rejects.toThrow('3.5 MB')
+    await expect(fileToChunks(new File([new Uint8Array(max + 1)], 'a.png'))).rejects.toThrow('3 MB')
   })
   it('refuses the old Word format', async () => {
     await expect(fileToChunks(new File(['x'], 'a.doc'))).rejects.toThrow(

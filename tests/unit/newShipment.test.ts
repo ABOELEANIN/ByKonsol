@@ -333,3 +333,98 @@ describe('a vendor or customer asks for goods of orders issued to it', () => {
     expect(page.text()).toContain('40 KG')
   })
 })
+
+// ---- the invoice and the packing list of the vendor are read, not kept (docs/adr/0063)
+describe('the papers of the vendor', () => {
+  const asked = vi.fn()
+  /** The server answers with what the AI found, or refuses */
+  const reads = (answer: object, status = 200) => {
+    asked.mockReset().mockImplementation(async () => Response.json(answer, { status }))
+    vi.stubGlobal('fetch', asked)
+  }
+  const upload = async (name: string, file: File) => {
+    const box = page.at.querySelector<HTMLInputElement>(`input[type=file][aria-label="${name}"]`)!
+    Object.defineProperty(box, 'files', { value: [file], configurable: true })
+    await act(async () => {
+      box.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+  }
+  const inbound = async () => {
+    await page.press('LIN')
+    await page.press('FIN')
+    await page.type('v1', PARTY)
+    await soon()
+    await page.press('ADD')
+  }
+  const file = new File(['yarn 45 kgs'], 'invoice.txt')
+  const body = () => JSON.parse(asked.mock.lastCall?.[1].body)
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('are asked of Purchasing only', async () => {
+    await inbound()
+    expect(page.text()).toContain('UPLOAD THE INVOICE')
+    await page.press('FOU')
+    await page.type('v1', PARTY)
+    await soon()
+    expect(page.text()).not.toContain('UPLOAD THE INVOICE')
+  })
+
+  it('the invoice stands beside the entered quantity and the order, and its quantities can be taken', async () => {
+    await inbound()
+    const rows = [
+      { line: 1, name: 'Yarn', qty: 30, uom: 'KGS', same_unit: true },
+      { line: 2, name: 'Dye', qty: 5, uom: 'KGS', same_unit: true },
+    ]
+    reads({ ok: true, found: { rows } })
+    await upload('UPLOAD THE INVOICE', file)
+    await says('The invoice has less')
+    expect(asked.mock.lastCall?.[0]).toBe('/api/shipments/read-paper')
+    // the AI gets the names of the order lines, never their quantities
+    expect(body()).toMatchObject({ paper: 'INVOICE', fileName: 'invoice.txt', text: 'yarn 45 kgs' })
+    expect(body().lines).toEqual(['PO-1 / 1 · YARN · KG', 'PO-2 / 3 · DYE · KG'])
+    expect(page.text()).toContain('On the invoice, not entered')
+    await page.press('TAKE THE QUANTITIES OF THE INVOICE')
+    await says('The invoice and the entered quantities are the same.')
+    await send()
+    expect(sent()).toMatchObject({
+      lines: [
+        { line_id: L1, qty: 30 },
+        { line_id: L2, qty: 5 },
+      ],
+    })
+    expect(sent()).not.toHaveProperty('cargo')
+  })
+
+  it('weight and volume of the packing list are corrected and go with the request', async () => {
+    await inbound()
+    reads({ ok: true, found: { rows: [], total: { packages: 4, gross_weight: 120.5, volume: 1.8 } } })
+    await upload('UPLOAD THE PACKING LIST', new File(['4 cartons'], 'packing.txt'))
+    await says('GROSS WEIGHT (KGM)')
+    expect(body()).toMatchObject({ paper: 'PACKING_LIST', lines: [] })
+    expect(page.text()).toContain('Not found on the packing list')
+    const boxOf = (label: string) =>
+      [...page.at.querySelectorAll('label')].find(l => l.textContent?.startsWith(label))!.querySelector('input')!
+    boxOf('VOLUME (CBM)').id = 'volume'
+    await page.type('2.1', '#volume')
+    await send()
+    expect(sent()).toMatchObject({ cargo: { packages: 4, gross_kg: 120.5, volume_m3: 2.1 } })
+    // with another vendor nothing was read yet
+    await page.type('v2', PARTY)
+    await soon()
+    expect(page.text()).not.toContain('GROSS WEIGHT (KGM)')
+  })
+
+  it('say why they could not be read', async () => {
+    await inbound()
+    reads({ ok: false, error: 'The AI limit of this month is reached' }, 502)
+    await upload('UPLOAD THE INVOICE', file)
+    await says('The AI limit of this month is reached')
+    reads({ ok: true, found: { rows: [] } })
+    await upload('UPLOAD THE INVOICE', file)
+    await says('No goods of an invoice were found in this file.')
+    await upload('UPLOAD THE PACKING LIST', file)
+    await says('No weight and no volume were found in this file.')
+    await upload('UPLOAD THE PACKING LIST', new File(['  '], 'packing.txt'))
+    await says('The file looks empty')
+  })
+})

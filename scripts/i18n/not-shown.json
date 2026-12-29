@@ -73,6 +73,9 @@
     "texts": [
       "You are …",
       "You turn …",
+      "Rules: - …",
+      "Number of packages (cartons, pallets, rolls, bags)",
+      "Order lines: {a}",
       "Organization: {a} …",
       "Organization documents (use …",
       "a task",
