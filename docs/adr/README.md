@@ -72,5 +72,6 @@ supersedes it.
 | [0064](0064-trailers-and-container-types.md)                         | DOM has an open and a closed trailer; FCL has ten container types                           | Accepted |
 | [0065](0065-a-number-for-every-flow.md)                              | STEP 4 by flow: ACID, UCRD or a number of the app; at home the arrival has an hour          | Accepted |
 | [0066](0066-every-card-starts-closed.md)                             | Every card starts closed, on every page and visit                                           | Accepted |
+| [0067](0067-a-standard-tariff-for-fcl.md)                            | One standard tariff of demurrage and storage for every FCL import                           | Accepted |
 
 Template: copy [`template.md`](template.md).
