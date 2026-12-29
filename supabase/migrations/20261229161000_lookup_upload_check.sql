@@ -2,24 +2,62 @@
 -- record of another organization, gets the same answer as a value that does not exist.
 set local lock_timeout = '3s';
 
--- The lookup columns of an organization that the rows fill in, with each different value once: {"X_PORT": {"label": "Port",
--- "codes": {"egaly": "EGALY", "NOPE": null}}}. null: not in the list. It asks public.fn_column_lookup, so the same rules hold as on the screen.
-create function public.fn_lookup_codes(p_tenant uuid, p_target text, p_rows jsonb) returns jsonb
-language sql stable set search_path to 'public', 'pg_temp'
+-- Which of these values are codes of the list of one column, all in one question: a file brings hundreds. It runs with the rights of the
+-- owner of the function, as public.fn_column_lookup_own and public.mdx_lookup do, and checks the person as they do. Goods are not
+-- answered here: their own row rules decide, in public.fn_column_lookup.
+create function public.fn_column_codes(p_column uuid, p_values text[]) returns table (val text, row_key text)
+language plpgsql stable security definer set search_path to 'public', 'pg_temp'
 as $function$
-  select coalesce(jsonb_object_agg(x.name, jsonb_build_object('label', x.label, 'codes', x.codes)), '{}') from (
-    select v.name, v.label, jsonb_object_agg(v.val, coalesce(
-             (select l.row_key from public.fn_column_lookup(v.id, p_key => btrim(v.val), p_limit => 1) l),
-             (select l.row_key from public.fn_column_lookup(v.id, p_key => upper(btrim(v.val)), p_limit => 1) l where upper(btrim(v.val)) <> btrim(v.val)))) as codes
-      from (select distinct c.id, c.label, n.name, r.value ->> n.name as val
-              from public.organization_columns c
-              -- a workbook of goods may name the column without its X_, as goods_services.attrs_from_mdx reads it
-              cross join lateral (select c.col_key as name union select substr(c.col_key, 3) where p_target = 'ITM') n
-              cross join lateral jsonb_array_elements(p_rows) r
-             where c.tenant_id = p_tenant and c.target = p_target and c.col_type = 'lookup' and not c.archived
-               and btrim(coalesce(r.value ->> n.name, '')) <> '') v
-     group by v.name, v.label) x
-$function$;
+declare c record; t public.mdx_tables; b text;
+begin
+  select o.tenant_id, s.code, s.own into c from public.organization_columns o
+    join public.fn_column_sources() s on s.code = o.options ->> 'table' and s.code <> 'ITM'
+   where o.id = p_column and o.col_type = 'lookup' and not o.archived
+     and (o.tenant_id = public.current_tenant_id() or public.is_platform_admin() or o.tenant_id = any (coalesce(public.fn_director_companies(), '{}'::uuid[])));
+  if not found then return; end if;
+  select * into t from public.mdx_tables m where m.code = c.code and m.tenant_id is null;
+  if not found or not coalesce(public.mdx_can_see(t), false) or coalesce(public.mdx_level(t), 'N') = 'N' then return; end if;
+  b := public.mdx_branch_sql(t.id);
+  if b is null then return; end if;
+  -- the two long lists are read by their index
+  if c.code = 'UNL' then b := b || ' where unl.row_key = any ($1) or unl.unl_code = any ($1)';
+  elsif c.code = 'HSC' then b := b || ' where hsc.row_key = any ($1) or hsc.hsc_code = any ($1)'; end if;
+  return query execute format($q$
+    select distinct on (v.val) v.val, r.row_key::text from (%s) r
+      join lateral (select r.row_key::text as val union select r.data ->> $5) v on v.val = any ($1)
+     where case when $2 then r.tenant_id = $3 else $4 in ('F', 'R', 'O') and $6 = 'portal' or $4 = 'RO' and r.tenant_id = public.current_tenant_id() or $4 = 'A' end
+       and ($4 <> 'A' or (not $2 and public.current_tenant_id() = any (r.assigned_tenants))
+            or (r.tenant_id = public.current_tenant_id() and (select u.department_id from public.users u where u.id = public.fn_me()) = any (r.assigned_departments)))
+     order by v.val, (r.row_key = v.val) desc, r.row_key$q$, b)
+  using p_values, c.own, c.tenant_id, public.mdx_level(t), t.key_cols[1], t.scope::text;
+end $function$;
+revoke all on function public.fn_column_codes(uuid, text[]) from public, anon;
+grant execute on function public.fn_column_codes(uuid, text[]) to authenticated, service_role;
+
+-- The lookup columns of an organization that the rows fill in, with each different value once: {"X_PORT": {"label": "Port",
+-- "codes": {"egaly": "EGALY", "NOPE": null}}}. null: not in the list.
+create function public.fn_lookup_codes(p_tenant uuid, p_target text, p_rows jsonb) returns jsonb
+language plpgsql stable set search_path to 'public', 'pg_temp'
+as $function$
+declare c record; v_vals text[]; v_keys text[]; v_found jsonb; res jsonb := '{}';
+begin
+  for c in select o.id, o.label, o.options ->> 'table' as source, n.name from public.organization_columns o
+             -- a workbook of goods may name the column without its X_, as goods_services.attrs_from_mdx reads it
+             cross join lateral (select o.col_key as name union select substr(o.col_key, 3) where p_target = 'ITM') n
+            where o.tenant_id = p_tenant and o.target = p_target and o.col_type = 'lookup' and not o.archived loop
+    v_vals := array(select distinct r.value ->> c.name from jsonb_array_elements(p_rows) r where btrim(coalesce(r.value ->> c.name, '')) <> '');
+    continue when v_vals = '{}';
+    v_keys := array(select btrim(v) from unnest(v_vals) v union select upper(btrim(v)) from unnest(v_vals) v);
+    if c.source = 'ITM' then
+      select jsonb_object_agg(k, l.row_key) into v_found from unnest(v_keys) k cross join lateral public.fn_column_lookup(c.id, p_key => k, p_limit => 1) l;
+    else
+      select jsonb_object_agg(l.val, l.row_key) into v_found from public.fn_column_codes(c.id, v_keys) l;
+    end if;
+    res := res || jsonb_build_object(c.name, jsonb_build_object('label', c.label, 'codes',
+      (select jsonb_object_agg(v, coalesce(v_found ->> btrim(v), v_found ->> upper(btrim(v)))) from unnest(v_vals) v)));
+  end loop;
+  return res;
+end $function$;
 revoke all on function public.fn_lookup_codes(uuid, text, jsonb) from public, anon;
 grant execute on function public.fn_lookup_codes(uuid, text, jsonb) to authenticated, service_role;
 
@@ -67,6 +105,10 @@ begin
     ['public.fn_locations_import(uuid,jsonb)', $a$      perform public.mdx_upsert_row($a$,
      $b$      e := public.fn_lookup_fit(v_codes, e, v_old);
       perform public.mdx_upsert_row($b$],
+    -- one port by its code is read alone, as an HS code is: showing a chosen port took half a second
+    ['public.mdx_lookup(text,text,text,text,text,integer,text)', $a$  elsif t.code = 'HSC' and q is not null then$a$,
+     $b$  elsif t.code = 'UNL' and p_key is not null and coalesce(p_once, '') = '' then b := b || ' where unl.row_key = $6 or unl.unl_code = $6';
+  elsif t.code = 'HSC' and q is not null then$b$],
     ['public.mdx_import(jsonb,jsonb,uuid)', $a$v_tenant uuid; n int;$a$, $b$v_tenant uuid; n int; v_codes jsonb; v_wrong record;$b$],
     ['public.mdx_import(jsonb,jsonb,uuid)', $a$  insert into public.mdx_rows ($a$,
      $b$  v_codes := public.fn_lookup_codes(v_tenant, p_def->>'code', (select coalesce(jsonb_agg(r->'d'), '[]') from jsonb_array_elements(coalesce(p_rows,'[]'::jsonb)) r));

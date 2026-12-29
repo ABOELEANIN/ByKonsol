@@ -92,9 +92,13 @@ select t.ok('lookup columns', 'a workbook with codes of the list, and with what 
   {"k": "UP-1", "d": {"LOC_CODE": "UP-1", "LOC_NAME": "One", "X_MAIN_GOOD": "GONE"}}, {"k": "WB-4", "d": {"LOC_CODE": "WB-4", "LOC_NAME": "Four"}}]') = 3);
 select t.ok('lookup columns', 'what the workbook saved', t.dock('WB-1') = 'NILE-LOOK' and t.dock('UP-1') = 'GONE' and t.dock('WB-4') is null, concat_ws(',', t.dock('WB-1'), t.dock('UP-1')));
 select t.as_person('other_manager');
+select t.ok('lookup columns', 'nor when its columns and codes are named: ' || s, not exists (select 1 from public.fn_column_codes(t.id('manager_' || s), array['NILE-DOCK', 'NILE-LOOK', 'EGP', 'USD'])))
+  from unnest(array['LOC', 'ITM', 'VND', 'CUS']) s;
+select t.ok('lookup columns', 'its own column does not know them either', not exists (select 1 from public.fn_column_codes(t.id('other_manager_LOC'), array['NILE-DOCK']))
+  and (select string_agg(row_key, ',') from public.fn_column_codes(t.id('other_manager_LOC'), array['NILE-DOCK', 'OTHER-DOCK'])) = 'OTHER-DOCK');
 select t.ok('lookup columns', 'the lists of another organization answer nothing to a file', public.fn_lookup_codes(t.id('NILE'), 'LOC', '[{"X_MAIN_GOOD": "NILE-LOOK"}]') = '{}');
 reset role;
-select t.ok('lookup columns', 'visitors cannot ask with a file', not has_function_privilege('anon', 'public.fn_lookup_codes(uuid,text,jsonb)', 'execute') and not has_function_privilege('anon', 'public.fn_lookup_fit(jsonb,jsonb,jsonb)', 'execute'));
+select t.ok('lookup columns', 'visitors cannot ask with a file', not has_function_privilege('anon', 'public.fn_lookup_codes(uuid,text,jsonb)', 'execute') and not has_function_privilege('anon', 'public.fn_column_codes(uuid,text[])', 'execute') and not has_function_privilege('anon', 'public.fn_lookup_fit(jsonb,jsonb,jsonb)', 'execute'));
 select t.ok('lookup columns', 'visitors have no right to it', not has_function_privilege('anon', 'public.fn_column_lookup(uuid,text,text,integer)', 'execute')
   and not has_function_privilege('anon', 'public.fn_column_lookup_own(uuid,text,text,integer)', 'execute'));
 select t.as_person('platform');
