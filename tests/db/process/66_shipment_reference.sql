@@ -47,7 +47,7 @@ end $$;
 select t.ok('shipment reference', 'sea alone does not say FCL or LCL', (select v from ref where k = 'sea') = (select v from ref where k = 'none'));
 select t.ok('shipment reference', 'the mode told later completes it', (select v from ref where k = 'told') = (select p || '-FOU-LCL-0003' from org), (select v from ref where k = 'told'));
 select t.ok('shipment reference', 'a later change of mode leaves it', (select v from ref where k = 'later') = (select v from ref where k = 'told'));
-select t.ok('shipment reference', 'a trailer told later completes a local one, and is its truck', (select v from ref where k = 'trailer') = (select p || '-LIN-DOM-0001' from org) and (select truck_code from public.shipments where reference = (select v from ref where k = 'trailer')) = 'T45', (select v from ref where k = 'trailer'));
+select t.ok('shipment reference', 'a trailer told later completes a local one, and is its truck; T45 is the closed one', (select v from ref where k = 'trailer') = (select p || '-LIN-DOM-0001' from org) and (select truck_code from public.shipments where reference = (select v from ref where k = 'trailer')) = 'TRC', (select v from ref where k = 'trailer'));
 
 -- a web link names the mode in its field "mode"
 create temp table ref_order as select o.order_no from public.purchase_orders o where o.id = t.id('UP-1');

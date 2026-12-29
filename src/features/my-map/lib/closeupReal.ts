@@ -55,7 +55,7 @@ const NAMES: Record<string, { w: number; h: number; color: string }> = {
 }
 
 /** These trucks have the name on a painted door */
-const DARK_DOORS = ['TMN', 'DBB']
+const DARK_DOORS = ['TMN', 'DBB', 'TRO']
 
 /** The track a train stands on, in front of the yard */
 const TRACK: Record<string, number> = { 'place-dry-port': 50.1, 'place-multimodal': 48.3 }

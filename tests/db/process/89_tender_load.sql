@@ -48,7 +48,7 @@ do $$ begin
 end $$;
 select t.ok('loading a shipment', 'a service without an agreed price is named', t.open_row('L-E') ->> 'missing' = 'TENDER');
 select t.ok('loading a shipment', 'a ready one shows flow, mode, country, orders and its service provider', t.open_row('L-A') @> jsonb_build_object('missing', null, 'module', 'FIN', 'mot', 'FCL', 'country', 'EG', 'orders', '["L-1"]'::jsonb, 'providers', jsonb_build_array(jsonb_build_object('key', 'O:' || t.id('T-SEA'), 'name', 'T-SEA'))), t.open_row('L-A')::text);
-select t.ok('loading a shipment', 'each mode has its equipment, volume or weight', public.fn_load_choices() #> '{equipment,CNS}' = public.fn_load_choices() #> '{equipment,FCL}' and jsonb_array_length(public.fn_load_choices() #> '{equipment,FCL}') = 5 and public.fn_load_choices() #> '{equipment,DOM}' @> '[{"code": "JMB", "whole": true}]'
+select t.ok('loading a shipment', 'each mode has its equipment, volume or weight', public.fn_load_choices() #> '{equipment,CNS}' = public.fn_load_choices() #> '{equipment,FCL}' and jsonb_array_length(public.fn_load_choices() #> '{equipment,FCL}') = 10 and public.fn_load_choices() #> '{equipment,DOM}' @> '[{"code": "JMB", "whole": true}]'
   and public.fn_load_choices() #> '{equipment,LCL}' = '[{"code": "CBM", "whole": false}]' and public.fn_load_choices() #> '{equipment,AFR}' = '[{"code": "KGM", "whole": false}]');
 
 -- ---------- who, and what goes together ----------
@@ -170,6 +170,7 @@ select t.refused('loading a shipment', 'nor has another organization a say', for
 -- ---------- the equipment of shipments from before ----------
 reset role;
 select t.ship_of('L-O1', 'FIN', 'FCL'), t.ship_of('L-O2', 'FIN', 'CNS'), t.ship_of('L-O3', 'LIN', 'DOM'), t.ship_of('L-O4', 'FOU', 'LCL'), t.ship_of('L-O5', 'LOU', 'DEX'), t.ship_of('L-O6', 'FIN', 'FCL');
+select t.ok('loading a shipment', 'the size code of a container names its type', (select string_agg(coalesce(ops.fn_size_said(x), '-'), ' ' order by n) from unnest(array['22G1', '42G1', '45G1', '22U1', '42U1', '22R1', '45R1', '22P1', '42P3', '22T6', 'L5G1', '20TK', 'X']) with ordinality u (x, n)) = '20GP 40GP 40HC 20OT 40OT 20RF 40RF 20FR 40FR 20TK 45HC 20TK -');
 insert into ops.consignment_unit (shipment_id, tenant_id, size_type) values (t.id('L-O1'), t.id('NILE'), '40HC'), (t.id('L-O1'), t.id('NILE'), '45G1'), (t.id('L-O1'), t.id('NILE'), '22G1'), (t.id('L-O1'), t.id('NILE'), '42P1');
 insert into ops.shipment_cargo (shipment_id, tenant_id, gross_kg, volume_m3, container_size, container_count) values (t.id('L-O2'), t.id('NILE'), 5, 5, '40', 2), (t.id('L-O4'), t.id('NILE'), 5, 1.674, null, null), (t.id('L-O5'), t.id('NILE'), 0.5, 5, null, null)
   on conflict (shipment_id) do update set gross_kg = excluded.gross_kg, volume_m3 = excluded.volume_m3, container_size = excluded.container_size, container_count = excluded.container_count;
