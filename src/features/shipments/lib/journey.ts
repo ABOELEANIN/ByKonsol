@@ -6,9 +6,53 @@ export function toBox(at: string | null) {
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
 }
 
-export type DetailKey = 'carrier' | 'vessel' | 'voyage' | 'docs' | 'gate' | 'etd' | 'eta' | 'atd' | 'ata'
+type AnswerKey = 'confirmation' | 'loading'
+export type DetailKey = 'carrier' | 'vessel' | 'voyage' | 'docs' | 'gate' | 'etd' | 'eta' | 'atd' | 'ata' | AnswerKey
 export type Details = Record<DetailKey, string | null>
-type Fields = { mode: string; show: DetailKey[]; need: DetailKey[] }
+type Fields = {
+  mode: string
+  show: DetailKey[]
+  need: DetailKey[]
+  /** What only the service provider knows, and what of it is needed */
+  answer: AnswerKey[]
+  answer_need: AnswerKey[]
+  /** Which bill the goods travel with: a bill of lading, an air waybill, or none */
+  bill: 'BL' | 'AWB' | null
+}
+/** A shipper of goods that come in, a consignee of goods that go out */
+type Party = { id: string; name: string; loading: string | null }
+export type Acid = { party: string | null; name: string | null; no: string | null }
+export type Bill = {
+  id: string
+  /** Empty: one bill for the whole shipment */
+  party: string | null
+  name: string | null
+  level: 'MASTER' | 'HOUSE'
+  type: string
+  originals: number
+  copies: number
+  draft: { path: string; file: string; at: string; no: number } | null
+  /** What the Logistics team said of the draft; empty: it waits */
+  approved: boolean | null
+  decided: string | null
+  note: string | null
+}
+export type Step = { code: string; on: string | null }
+export type Papers = {
+  /** The folder in the bucket documents where this reader may put files */
+  folder: string
+  side: 'SHIPPER' | 'CONSIGNEE'
+  parties: Party[]
+  /** Empty: the shipment has no ACID number */
+  acids: Acid[] | null
+  steps: Step[]
+  bills: Bill[]
+  bill_before: { type: string; originals: number | null } | null
+  /** Every step is done and every draft approved */
+  finished: boolean
+  /** The shipment is not closed */
+  running: boolean
+}
 type Point = { point: string; place: string }
 /** The request: `asked` is empty when the service provider fills in the details */
 export type Booking = {
@@ -21,7 +65,7 @@ export type Booking = {
   by_provider: boolean
   changed: boolean
 }
-type Travel = {
+type Travel = Papers & {
   load: string | null
   mot: string | null
   /** The master category of the mode, from Master Data (md.mtc) */
@@ -51,7 +95,7 @@ export type MyBooking = Travel & {
 /** The cut-offs have a date and an hour, every other date is a day */
 export const kindOf = (k: keyof DetailForm): 'text' | 'date' | 'datetime-local' => {
   if (k === 'docs' || k === 'gate') return 'datetime-local'
-  return ['etd', 'eta', 'atd', 'ata'].includes(k) ? 'date' : 'text'
+  return ['etd', 'eta', 'atd', 'ata', 'loading'].includes(k) ? 'date' : 'text'
 }
 /** A day is saved as its beginning in world time, so it is the same day everywhere */
 export const dayOf = (at: string | null) => at?.slice(0, 10) ?? ''
@@ -66,6 +110,8 @@ const NAMES: Record<DetailKey, string> = {
   eta: 'ARRIVAL (ETA)',
   atd: 'ACTUAL DEPARTURE (ATD)',
   ata: 'ACTUAL ARRIVAL (ATA)',
+  confirmation: 'BOOKING CONFIRMATION NUMBER',
+  loading: 'EXPECTED LOADING DATE',
 }
 const FLIES = { carrier: 'AIR CARRIER', voyage: 'FLIGHT' }
 /** What the same detail is called by air, road and rail */
@@ -94,12 +140,28 @@ export const toSave = (form: DetailForm) =>
     ]),
   )
 
+/** The boxes of the answer: with several shippers or consignees the loading dates have boxes of their own */
+export const answerKeys = ({ fields, parties }: Pick<Travel, 'fields' | 'parties'>): AnswerKey[] =>
+  fields.answer.filter(k => k !== 'loading' || parties.length < 2)
+export const loadingsOf = (parties: Party[]): Record<string, string> =>
+  Object.fromEntries(parties.map(p => [p.id, dayOf(p.loading)]))
+/** How many boxes of an answer are still empty */
+export function lackingAnswer(of: Pick<Travel, 'fields' | 'parties'>, form: DetailForm, days: Record<string, string>) {
+  const keys = answerKeys(of).filter(k => of.fields.answer_need.includes(k))
+  const several = of.parties.length > 1 && of.fields.answer_need.includes('loading')
+  return keys.filter(k => !form[k]?.trim()).length + (several ? of.parties.filter(p => !days[p.id]).length : 0)
+}
+
 export const lacking = (fields: Fields, form: DetailForm) => fields.need.filter(k => !form[k]?.trim()).length
 
 /** Where the fourth step stands, and since when: a day only for what is done */
-export function standOf({ now, booking }: Pick<Journey, 'now' | 'booking'>): { said: string; at: string | null } {
+export function standOf({ now, booking, finished }: Pick<Journey, 'now' | 'booking' | 'finished'>): {
+  said: string
+  at: string | null
+} {
   if (now.ata) return { said: 'The goods arrived', at: now.ata }
   if (now.atd) return { said: 'The goods left', at: now.atd }
+  if (finished) return { said: 'Loaded, and the drafts are approved', at: null }
   if (booking?.answered) return { said: 'The booking is confirmed', at: booking.answered }
   return { said: booking ? 'Waits for the service provider' : 'Waits for the Logistics team', at: null }
 }

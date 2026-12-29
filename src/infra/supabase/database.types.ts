@@ -3605,10 +3605,33 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_booking_acid_save: {
+        Args: {
+          p_shipment: string | null
+          p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
       fn_booking_answer: {
         Args: {
           p_shipment: string | null
           p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
+      fn_booking_draft: {
+        Args: {
+          p_bill: string | null
+          p_path: string | null
+          p_name: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_booking_draft_decide: {
+        Args: {
+          p_bill: string | null
+          p_ok: boolean | null
+          p_note: string | null
         }
         Returns: JsonResult
       }
@@ -3636,6 +3659,14 @@ export type Database = {
           p_shipment: string | null
           p_blank: boolean | null
           p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
+      fn_booking_step: {
+        Args: {
+          p_shipment: string | null
+          p_code: string | null
+          p_on: string | null
         }
         Returns: JsonResult
       }
@@ -7296,13 +7327,6 @@ export type Database = {
           p_company: string | null
         }
         Returns: undefined
-      }
-      fn_shipment_bl_save: {
-        Args: {
-          p_shipment: string | null
-          p: JsonInput | null
-        }
-        Returns: JsonResult
       }
       fn_shipment_board: {
         Args: {

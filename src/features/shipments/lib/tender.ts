@@ -1,9 +1,19 @@
 // THE TENDER, the third part of THE PLAN (docs/adr/0039): the rate of a contract or tariff for each service of a shipment, or a spot quote.
 
+import { amountOf, scopeOf } from '@/shared/lib/priceScope'
 import type { Carrier, FreightType, Offer } from './quote'
 
 type Named = { item: string; name: string; names: Record<string, string> | null }
-type Price = { price: number; currency: string; basis: string; feet: number | null }
+type Price = {
+  price: number
+  currency: string
+  basis: string
+  feet: number | null
+  /** The truck or step of weight, the country of origin and the product it is for */
+  code?: string | null
+  country?: string | null
+  product?: string | null
+}
 type Rate = {
   way: 'CONTRACT' | 'TARIFF'
   contract: string
@@ -88,12 +98,13 @@ const usedRate = (s: RatedService): Rate[] =>
 /** The rates that cover a service, and the one it uses already, also when that has run out since */
 export const ratesOf = (s: RatedService): Rate[] => [...s.rates, ...usedRate(s)]
 
-/** What was decided; else the organization's own rate, or the only one. Of several published tariffs a person chooses. */
+/** What was decided; else the organization's own rate, or the only one. Between several contracts or tariffs a person chooses. */
 function start(s: RatedService): string {
   if (s.way) return s.way === SPOT ? SPOT : (s.contract ?? '')
   if (!s.rates.length) return SPOT
-  const best = s.rates.find(r => r.own) ?? (s.rates.length === 1 ? s.rates[0] : undefined)
-  return best?.contract ?? ''
+  const own = s.rates.filter(r => r.own)
+  const all = own.length ? own : s.rates
+  return all.length === 1 ? all[0].contract : ''
 }
 export const rateForm = (t: ShipmentTender): RateForm => Object.fromEntries(t.services.map(s => [s.item, start(s)]))
 
@@ -121,21 +132,15 @@ const ticked = (f: TenderForm, kind: string) =>
 export const itemsOf = (f: TenderForm) => ticked(f, 's:')
 export const providersOf = (f: TenderForm) => ticked(f, 'p:')
 
-const BASIS: Record<string, string> = {
-  CONSIGNMENT: 'Consignment',
-  CONTAINER: 'Container',
-  TEU: 'TEU',
-  KG: 'Kg gross',
-  M3: 'Cubic metre',
-  VALUE_PCT: 'Percent of the value',
-  CONTAINER_DAY: 'Container and day in the port',
-}
-/** A price in words: an amount with its currency, or a percentage of the value of the goods */
-export const priceOf = (p: Price) =>
-  p.basis === 'VALUE_PCT' ? `${p.price} %` : `${p.price.toLocaleString('en-US')} ${p.currency}`
-/** The one price of a rate, for the list to choose from */
-export const onlyPrice = (r: Rate) => (r.prices?.length === 1 ? priceOf(r.prices[0]) : '')
-export const basisName = (basis: string) => BASIS[basis] ?? basis
+/** One price of a rate in words, with what it is for: "TMN 3,000 EGP" */
+const shortPrice = (p: Price) => [scopeOf(p), amountOf(p)].filter(Boolean).join(' ')
+/** The prices of a rate, for the list to choose from; a long list says how many it has */
+export const pricesSaid = (r: Rate) =>
+  !r.prices?.length
+    ? ''
+    : r.prices.length > 4
+      ? `${shortPrice(r.prices[0])} … (${r.prices.length})`
+      : r.prices.map(shortPrice).join(', ')
 const ROLE: Record<string, string> = {
   LSP: 'Logistics Service Provider',
   CRR: 'Carrier',
