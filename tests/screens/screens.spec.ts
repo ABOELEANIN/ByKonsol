@@ -5421,6 +5421,35 @@ test('SHIPMENTS: a tab for each status, and a shipment opens on the step that wa
   await expect(main.getByRole('button', { name: /^(START|MARK COMPLETED)/ }).first()).toBeVisible()
 })
 
+test('0_ORDERS: orders with goods still to ship, in groups by the week of their readiness day', async ({ page }) => {
+  screenSql(`select t.as_person('manager');
+    select t.keep('WEEK-1', (public.fn_save_orders('PO', jsonb_build_array(jsonb_build_object('order_no', 'WEEK-1', 'order_date', current_date - 20, 'currency', 'EGP', 'stakeholder_id', t.id('DELTA'),
+      'approved_on', current_date - 10, 'approved_by', 'Head of purchasing', 'approval_ref', 'ERP-9', 'ready_on', (now() at time zone 'Africa/Cairo')::date, 'lines', jsonb_build_array(
+        jsonb_build_object('line_no', 1, 'item_code', 'UP-MAT', 'description_en', 'Flour', 'uom', 'KG', 'qty', 250, 'unit_price', 1))))) -> 'saved' -> 0 ->> 'id')::uuid)`)
+  await signIn(page, 'manager')
+  await page.goto('/shipments')
+  const main = page.getByRole('main')
+  await main.getByRole('searchbox').fill('WEEK-1')
+  await main.getByRole('button', { name: '0_ORDERS 1' }).click()
+  await expect(page).toHaveURL(/tab=ORDERS/)
+  const group = (name: string) => main.getByRole('region', { name, exact: true })
+  await expect(main.getByText('WEEK-1')).toHaveCount(0) // every group starts closed
+  await group('READY').getByRole('button').first().click()
+  await group('WEEK-1').getByRole('button').first().click()
+  await expect(group('WEEK-1').getByText('250 KG').first()).toBeVisible()
+  await expect(group('WEEK-1').getByRole('link', { name: '+ NEW SHIPPING REQUEST' })).toHaveAttribute(
+    'href',
+    /kind=PO&lines=/,
+  )
+  // another day: the order goes to the group of that week
+  await group('WEEK-1').getByLabel('READINESS DAY').fill('2020-01-05')
+  await group('WEEK-1').getByRole('button', { name: 'SAVE' }).click()
+  await expect(group('READY').getByText('NO ORDERS IN THIS GROUP')).toBeVisible()
+  await group('DELAYED 2 WEEKS').getByRole('button').first().click()
+  await expect(group('DELAYED 2 WEEKS').getByText('WEEK-1')).toBeVisible()
+  await expect(main.getByText('NOT SHIPPED')).toBeVisible()
+})
+
 test('a booking is requested blank, the service provider fills it in, and My MAP gets it', async ({
   page,
   browser,
