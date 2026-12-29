@@ -4768,6 +4768,7 @@
   "My MAP shows this shipment from its ports and dates.": "My MAP bu sevkiyatı limanlarına ve tarihlerine göre gösterir.",
   "Estimated": "Tahmini",
   "Day and night": "Gündüz ve gece",
+  "The place of its destination facility is not known, so it is not on the map": "Varış tesisinin yeri bilinmiyor, bu yüzden haritada gösterilmiyor",
   "Add the ports to show this shipment on the map": "Bu sevkiyatı haritada göstermek için limanları ekleyin",
   "Add the departure and arrival dates to see it move on the map": "Haritada hareketini görmek için kalkış ve varış tarihlerini ekleyin",
   "The position is estimated from the ports and dates. It is not a satellite position.": "Konum, limanlara ve tarihlere göre tahmin edilmiştir. Uydu konumu değildir.",

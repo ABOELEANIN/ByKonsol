@@ -4768,6 +4768,7 @@
   "My MAP shows this shipment from its ports and dates.": "My MAP показывает эту отправку по её портам и датам.",
   "Estimated": "Расчётное",
   "Day and night": "День и ночь",
+  "The place of its destination facility is not known, so it is not on the map": "Местоположение объекта назначения неизвестно, поэтому груза нет на карте",
   "Add the ports to show this shipment on the map": "Добавьте порты, чтобы показать эту отправку на карте",
   "Add the departure and arrival dates to see it move on the map": "Добавьте даты отправления и прибытия, чтобы видеть движение на карте",
   "The position is estimated from the ports and dates. It is not a satellite position.": "Положение рассчитано по портам и датам. Это не спутниковые данные.",

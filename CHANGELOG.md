@@ -7,6 +7,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- On My MAP a delivered shipment stands at its destination facility, not in the port any more. When nobody knows where that is, it is in the list only and its card says so.
 - The card THE SHIPMENT shows the picture of its mode of transport (container, plane, truck, courier van), no longer always a ship; while none is chosen it shows a plane, a ship and a truck together.
 - Each line of SHIPMENTS shows the country of the vendor or customer. An opened line shows its orders with their goods above the card to work on; each order opens and closes.
 - Only the Portal Super Admin, the Portal Admin, the Logistics Director and the Logistics Manager open a whole shipping request. The others are taken to its line in SHIPMENTS, where the

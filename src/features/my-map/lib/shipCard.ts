@@ -17,6 +17,8 @@ export function journeyDone(s: Ship, carrier: Carrier | null): number {
 /** How a real shipment got its place on the map, or what is missing before it can be shown there */
 export function placeNote(s: Ship, estimated: boolean): string {
   if (!s.ends) return ''
+  if (s.status === 'DELIVERED' && s.lat == null)
+    return 'The place of its destination facility is not known, so it is not on the map'
   if (s.ends.some(x => x == null)) return 'Add the ports to show this shipment on the map'
   if (!s.etd) return 'Add the departure and arrival dates to see it move on the map'
   return estimated ? 'The position is estimated from the ports and dates. It is not a satellite position.' : ''

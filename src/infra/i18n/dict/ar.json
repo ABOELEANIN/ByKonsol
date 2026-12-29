@@ -4768,6 +4768,7 @@
   "My MAP shows this shipment from its ports and dates.": "تعرض My MAP هذه الشحنة حسب موانئها وتواريخها.",
   "Estimated": "تقديري",
   "Day and night": "النهار والليل",
+  "The place of its destination facility is not known, so it is not on the map": "مكان منشأة الوصول غير معروف، لذلك لا تظهر على الخريطة",
   "Add the ports to show this shipment on the map": "أضف الموانئ لعرض هذه الشحنة على الخريطة",
   "Add the departure and arrival dates to see it move on the map": "أضف تاريخي المغادرة والوصول لترى حركتها على الخريطة",
   "The position is estimated from the ports and dates. It is not a satellite position.": "الموقع تقديري حسب الموانئ والتواريخ، وليس موقعًا من الأقمار الصناعية.",

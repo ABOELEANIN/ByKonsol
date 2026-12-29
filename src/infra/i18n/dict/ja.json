@@ -4768,6 +4768,7 @@
   "My MAP shows this shipment from its ports and dates.": "My MAP は港と日付をもとにこの貨物を表示します。",
   "Estimated": "推定",
   "Day and night": "昼と夜",
+  "The place of its destination facility is not known, so it is not on the map": "到着施設の場所が不明なため、地図に表示されていません",
   "Add the ports to show this shipment on the map": "この貨物を地図に表示するには港を追加してください",
   "Add the departure and arrival dates to see it move on the map": "地図上で動きを見るには出発日と到着日を追加してください",
   "The position is estimated from the ports and dates. It is not a satellite position.": "位置は港と日付から推定したものです。衛星による位置ではありません。",

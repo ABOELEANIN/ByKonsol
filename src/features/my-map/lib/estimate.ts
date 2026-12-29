@@ -74,10 +74,13 @@ export function along(way: Way, share: number) {
   return { lat: a[0] + (b[0] - a[0]) * f, lon, heading: (heading + 360) % 360 }
 }
 
+/** Delivered is delivered, also earlier than planned; a replay of the time before still shows it on its way */
+const deliveredBy = (s: Ship, t: number) => s.status === 'DELIVERED' && !(s.status_at && Date.parse(s.status_at) > t)
+
 /** Was the shipment waiting, under way or already there at time t? (t is now, or the time of the replay) */
 function stateAt(s: Ship, t: number): 'WAITING' | 'MOVING' | 'AS_IS' {
   const dep = s.etd ? Date.parse(s.etd) : NaN
-  if (isNaN(dep) || ['BOOKED', 'LOADING', 'EXPORT_CUSTOMS'].includes(s.status)) return 'AS_IS'
+  if (isNaN(dep) || deliveredBy(s, t) || ['BOOKED', 'LOADING', 'EXPORT_CUSTOMS'].includes(s.status)) return 'AS_IS'
   if (dep > t) return 'WAITING'
   return s.status === 'IN_TRANSIT' || (!!s.eta && Date.parse(s.eta) > t) ? 'MOVING' : 'AS_IS'
 }
