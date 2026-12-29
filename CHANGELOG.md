@@ -7,7 +7,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
-- THE TRIGGER reads the vendor's invoice and packing list of a FIN or LIN shipping request, both optional. The invoice is shown beside the entered quantities and the purchase order, with the
+- THE TRIGGER reads the invoice and packing list of a shipping request, both optional, for Purchasing (FIN, LIN) and Sales (FOU, LOU). The invoice is shown beside the entered quantities and the order, with the
   differences marked; the packing list gives weight, CBM and packages for the Logistics team. The files are not saved. A PDF or picture that is read by AI can have 3 MB.
 - On My MAP a delivered shipment stands at its destination facility, not in the port any more. When nobody knows where that is, it is in the list only and its card says so.
 - The card THE SHIPMENT shows the picture of its mode of transport (container, plane, truck, courier van), no longer always a ship; while none is chosen it shows a plane, a ship and a truck together.

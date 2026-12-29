@@ -11,7 +11,7 @@ const BOXES: [Size, string][] = [
 ]
 
 type Props = { cargo: Cargo; differs: Size[]; set: (size: Size, value: string) => void }
-/** Weight and volume as the packing list says them: the purchaser checks them, and they go with the shipping request */
+/** Weight and volume as the packing list says them: who asks for the shipment checks them, and they go with the shipping request */
 export function PackingBoxes({ cargo, differs, set }: Props) {
   return (
     <div style={{ display: 'grid', gap: 8 }}>

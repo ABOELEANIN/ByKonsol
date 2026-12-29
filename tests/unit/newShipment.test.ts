@@ -334,8 +334,8 @@ describe('a vendor or customer asks for goods of orders issued to it', () => {
   })
 })
 
-// ---- the invoice and the packing list of the vendor are read, not kept (docs/adr/0063)
-describe('the papers of the vendor', () => {
+// ---- the invoice and the packing list are read, not kept (docs/adr/0063)
+describe('the papers of the goods', () => {
   const asked = vi.fn()
   /** The server answers with what the AI found, or refuses */
   const reads = (answer: object, status = 200) => {
@@ -360,13 +360,23 @@ describe('the papers of the vendor', () => {
   const body = () => JSON.parse(asked.mock.lastCall?.[1].body)
   afterEach(() => vi.unstubAllGlobals())
 
-  it('are asked of Purchasing only', async () => {
+  it('are asked of Purchasing and of Sales, each beside its own order', async () => {
     await inbound()
-    expect(page.text()).toContain('UPLOAD THE INVOICE')
+    expect(page.text()).toContain('and with the purchase order.')
+    const rows = [{ line: 1, name: 'Yarn', qty: 45, uom: 'KGS', same_unit: true }]
+    reads({ ok: true, found: { rows } })
+    await upload('UPLOAD THE INVOICE', file)
+    await says('invoice.txt')
+    expect(body()).toMatchObject({ kind: 'PO' })
+    // the same organization as a customer: what was read of it as a vendor is not shown
     await page.press('FOU')
     await page.type('v1', PARTY)
     await soon()
-    expect(page.text()).not.toContain('UPLOAD THE INVOICE')
+    expect(page.text()).toContain('and with the sales order.')
+    expect(page.text()).not.toContain('invoice.txt')
+    await upload('UPLOAD THE INVOICE', file)
+    await says('invoice.txt')
+    expect(body()).toMatchObject({ kind: 'SO' })
   })
 
   it('the invoice stands beside the entered quantity and the order, and its quantities can be taken', async () => {

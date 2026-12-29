@@ -12361,6 +12361,7 @@
   "INVOICE (OPTIONAL)": "請求書（任意）",
   "UPLOAD THE INVOICE": "請求書をアップロード",
   "The app compares its quantities with the ones you entered and with the purchase order.": "アプリがその数量を、入力した数量および発注書と比較します。",
+  "The app compares its quantities with the ones you entered and with the sales order.": "アプリがその数量を、入力した数量および販売注文と比較します。",
   "PACKING LIST (OPTIONAL)": "パッキングリスト（任意）",
   "UPLOAD THE PACKING LIST": "パッキングリストをアップロード",
   "The app takes the weight and the CBM from it for the Logistics team.": "アプリが物流チームのために重量と CBM を読み取ります。",
