@@ -17,22 +17,25 @@ type Flash = (msg: string, ok?: boolean) => void
 /** The goods of an order: what was ordered, what is on a request or a shipment, and what is left */
 const Goods = ({ lines }: { lines: ToShipLine[] }) => (
   <div style={{ maxHeight: 340, overflow: 'auto' }}>
-    <ListCard
-      head={['GOODS', 'ORDERED', 'ON REQUESTS OR SHIPMENTS', 'STILL TO SHIP']}
-      none="No goods yet."
-      empty={!lines.length}
-    >
-      {lines.map(l => (
-        <tr key={l.id}>
-          <td translate="no" style={cell}>
-            {itemNameOf(l)}
-          </td>
-          <td translate="no" style={cell}>{`${qty(l.ordered)} ${l.uom}`}</td>
-          <td translate="no" style={cell}>{`${qty(l.shipped)} ${l.uom}`}</td>
-          <td translate="no" style={{ ...cell, fontWeight: 600 }}>{`${qty(l.left)} ${l.uom}`}</td>
-        </tr>
-      ))}
-    </ListCard>
+    {/* on a phone the table moves sideways, so that its words stay whole */}
+    <div style={{ minWidth: 480 }}>
+      <ListCard
+        head={['GOODS', 'ORDERED', 'ON REQUESTS OR SHIPMENTS', 'STILL TO SHIP']}
+        none="No goods yet."
+        empty={!lines.length}
+      >
+        {lines.map(l => (
+          <tr key={l.id}>
+            <td translate="no" style={cell}>
+              {itemNameOf(l)}
+            </td>
+            <td translate="no" style={cell}>{`${qty(l.ordered)} ${l.uom}`}</td>
+            <td translate="no" style={cell}>{`${qty(l.shipped)} ${l.uom}`}</td>
+            <td translate="no" style={{ ...cell, fontWeight: 600 }}>{`${qty(l.left)} ${l.uom}`}</td>
+          </tr>
+        ))}
+      </ListCard>
+    </div>
   </div>
 )
 
