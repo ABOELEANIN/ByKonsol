@@ -2,7 +2,7 @@
 // All models are built from simple shapes in world3d-models.ts.
 import { showCloseUpLevel } from './viewLevel'
 import { closeUpView, viewNow } from './viewSettings'
-import type { Count } from './portDays'
+import { clockNumber, type Clock } from './portDays'
 import type { Slot, Stage } from './closeupScene'
 import { CloseUpReal } from './closeupReal'
 import { Pace } from './pace'
@@ -40,6 +40,18 @@ function yardSlots(yard: Yard, type: string) {
   return slots
 }
 
+function clockLine(c: Clock) {
+  const line = document.createElement('div')
+  line.style.cssText = `width:fit-content;margin:2px auto 0;background:rgba(15,23,42,.92);border-radius:999px;padding:2px 9px;font:700 11px/1.3 'Poppins',sans-serif;font-variant-numeric:tabular-nums;color:${c.color}`
+  const n = document.createElement('span')
+  n.translate = false
+  n.dir = 'ltr'
+  const words = document.createElement('span')
+  words.textContent = c.words
+  line.append(n, ' ', words)
+  return line
+}
+
 export class CloseUpStage extends CloseUpReal {
   private el: HTMLElement
   private renderer: Renderer
@@ -50,6 +62,8 @@ export class CloseUpStage extends CloseUpReal {
   private t0 = performance.now()
   private last = 0
   private pace = new Pace()
+  /** which timers stand under a sign */
+  private clocks = new WeakMap<HTMLElement, string>()
   private ro: ResizeObserver
   onZoomOut: (() => void) | null = null
 
@@ -547,21 +561,20 @@ export class CloseUpStage extends CloseUpReal {
     }
   }
 
-  /** The days of demurrage and storage under the name of each shipment; they change while the close-up is open */
-  setDays(days: Record<string, Count[]>) {
+  /** The timers of demurrage and storage under the name of each shipment; called every second while the close-up is open */
+  setDays(days: Record<string, Clock[]>) {
     this.stage?.tags.forEach(tg => {
-      const lines = (days[tg.ref] || []).map(c => {
-        const line = document.createElement('div')
-        line.style.cssText = `width:fit-content;margin:2px auto 0;background:rgba(15,23,42,.92);border-radius:999px;padding:2px 9px;font:700 11px/1.3 'Poppins',sans-serif;color:${c.color}`
-        const n = document.createElement('span')
-        n.translate = false
-        n.textContent = c.n
-        const words = document.createElement('span')
-        words.textContent = c.words
-        line.append(n, ' ', words)
-        return line
+      const clocks = days[tg.ref] || []
+      const key = clocks.map(c => c.color + c.words).join()
+      // only the numbers change from one second to the next: the translated words stay as they are
+      if (this.clocks.get(tg.days) !== key) {
+        this.clocks.set(tg.days, key)
+        tg.days.replaceChildren(...clocks.map(clockLine))
+      }
+      clocks.forEach((c, i) => {
+        const n = tg.days.children[i].children[0]
+        n.textContent = clockNumber(c)
       })
-      tg.days.replaceChildren(...lines)
     })
   }
 

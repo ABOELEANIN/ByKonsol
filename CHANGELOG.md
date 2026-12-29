@@ -7,6 +7,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- My MAP has two running timers for each container of an import by sea, with days, hours, minutes and seconds: demurrage counts down the free days that are left, then the time over them, and
+  storage counts up the time in the port. The list and the close-up show the most urgent container. Demurrage is counted for FCL only.
 - My MAP and the consignments of Landed cost are filtered by master category of transport, OFR, AFR, IRF and DRF, instead of sea, air, road, rail and express. The buttons come from Master Data.
 - An organization can give its own column (+ COLUMNS) the type Lookup: the value is chosen from countries, ports, currencies, units, HS codes, modes of transport, or its own vendors,
   customers, goods & services and locations & sites. The database offers no records of another organization.

@@ -5575,11 +5575,11 @@ test('free days and storage come from the shipment and its contract, and My MAP 
   await save.click()
   await expect(free).toHaveCount(0)
 
-  // 9 and a half days in port: 3 days over the 7 free ones, day 10 in storage
+  // 9 and a half days in port: two and a half over the 7 free ones, day 10 in storage
   await page.goto('/my-map')
   const row = page.locator('.byk-mm-row').filter({ hasText: 'PORT-1' })
-  await expect(row).toContainText('3 days over the free days')
-  await expect(row).toContainText('10 days in storage')
+  await expect(row).toContainText(/2 d \d\d:\d\d:\d\d in demurrage/)
+  await expect(row).toContainText(/9 d \d\d:\d\d:\d\d in storage/)
   await row.click()
   await expect(page.getByText('270 USD')).toBeVisible()
   await expect(page.getByText('800 EGP')).toBeVisible() // days 6 and 7 at 100, days 8 to 10 at 200
