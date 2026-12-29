@@ -7,7 +7,7 @@ import type { PartnerModel } from '@/features/partners/components/usePartner'
 import TenderCard from '@/features/shipments/components/detail/TenderCard'
 import {
   rateForm,
-  onlyPrice,
+  pricesSaid,
   ratesOf,
   standing,
   tenderKey,
@@ -88,11 +88,21 @@ it('starts from the own contract, the only tariff or a spot quote, and lets a pe
   expect(tenderKey(t)).toBe('FCL A B C D E F')
 })
 
+it('takes the only rate, and leaves the choice between several to a person', () => {
+  const start = (...rates: ReturnType<typeof rate>[]) => rateForm(record({ services: [service('A', { rates })] })).A
+  expect(start(rate('a'))).toBe('a')
+  expect(start(rate('a'), rate('b', false))).toBe('a')
+  expect(start(rate('a'), rate('b'))).toBe('')
+})
+
 it('shows the services under their node, and a percentage as a percentage', async () => {
   const price = { price: 0.1, currency: 'EGP', basis: 'VALUE_PCT', feet: null }
   const insurance = { ...rate('i'), prices: [price] }
-  expect(onlyPrice(insurance)).toBe('0.1 %')
-  expect(onlyPrice(rate('t', false))).toBe('')
+  expect(pricesSaid(insurance)).toBe('0.1 %')
+  expect(pricesSaid(rate('t', false))).toBe('')
+  const truck = (code: string) => ({ price: 3000, currency: 'EGP', basis: 'TRUCK', feet: null, code })
+  expect(pricesSaid({ ...rate('t'), prices: [truck('TMN'), truck('T45')] })).toBe('TMN 3,000 EGP, T45 3,000 EGP')
+  expect(pricesSaid({ ...rate('t'), prices: Array(5).fill(truck('TMN')) })).toBe('TMN 3,000 EGP … (5)')
   const at = (move: string, item: string) => service(item, { move, name: 'Handling Fees', way: 'SPOT' })
   const page = await card(
     record({ services: [at('POD', 'A'), at('POL', 'B'), { ...at('ALL', 'C'), ...used('i'), rates: [insurance] }] }),

@@ -9,6 +9,11 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 - THE TRIGGER reads the vendor's invoice and packing list of a FIN or LIN shipping request, both optional. The invoice is shown beside the entered quantities and the purchase order, with the
   differences marked; the packing list gives weight, CBM and packages for the Logistics team. The files are not saved. A PDF or picture that is read by AI can have 3 MB.
+- STEP 4 goes on until the goods are loaded. The Logistics team fills in the ACID number before a booking is requested, and says which bill the service provider makes: MBL or HBL, MAWB or HAWB, its
+  type, originals and copies, for the shipment or for each shipper or consignee. The service provider answers with the booking confirmation number and the expected loading dates, fills in each step until
+  the goods are on board, and sends the drafts, which the Logistics team approves or sends back.
+- A price of a contract or a tariff can be for some modes of transport only, for a truck, for a step of weight or volume, for the country the goods come from, or for one product. The tender and the
+  offers of a shipment take the prices that fit. The page CONTRACTS & TARIFFS shows all prices under their service, and an authority is a kind of party.
 - SHIPMENTS has nine tabs in the order of the work: 1_TRIGGER, 2_PLANNING, 3_SHIPMENT, 4_JOURNEY, 5_ARRIVED, 6_CUSTOMS, 7_DELIVERED, 8_ON HOLD and 9_CANCELLED.
 - ACT AS says when it has ended by itself after 2 hours. Before, its bar went on naming the other organization over the empty lists of one's own.
 - My MAP and the consignments of Landed cost are filtered by master category of transport, OFR, AFR, IRF and DRF, instead of sea, air, road, rail and express. The buttons come from Master Data.

@@ -4,7 +4,8 @@ import { Badge, Btn, C, Select, Td } from '@/shared/ui/kit'
 import { Card, num, Table, Value, Word } from '@/shared/ui/register'
 import { billForm } from '../lib/bills'
 import type { Landed } from '../hooks/useLanded'
-import { labelIn, money, PRICE_BASES, qty, STAGES, type Offer } from '../lib/landed'
+import { basisName } from '@/shared/lib/priceScope'
+import { labelIn, money, qty, STAGES, type Offer } from '../lib/landed'
 
 const PLANNED = STAGES.filter(s => s.value !== 'ACTUAL')
 
@@ -19,7 +20,7 @@ function Row({ m, on, o, stage }: { m: Landed; on: boolean; o: Offer; stage: str
         <Value>{o.contract}</Value>
       </Td>
       <Td>
-        <Value>{qty(o.price)}</Value> · <Word>{labelIn(PRICE_BASES, o.basis)}</Word>
+        <Value>{qty(o.price)}</Value> · <Word>{basisName(o.basis)}</Word>
       </Td>
       <Td style={num}>
         <Value>{qty(o.units)}</Value>

@@ -4,7 +4,19 @@ import { createClient } from '@/infra/supabase/client'
 import { errorText } from '@/shared/lib/format'
 import { Btn } from '@/shared/ui/kit'
 import { answerBooking, mailBooking, saveBooking, sendBooking } from '../../data/shipments'
-import { formOf, lacking, toSave, type DetailForm, type DetailKey, type Journey } from '../../lib/journey'
+import { firstBills, lackingBills, type BillForm } from '../../lib/bills'
+import {
+  answerKeys,
+  formOf,
+  lacking,
+  lackingAnswer,
+  loadingsOf,
+  toSave,
+  type DetailForm,
+  type DetailKey,
+  type Journey,
+} from '../../lib/journey'
+import { BillsBoxes, LoadingBoxes } from './bookingBoxes'
 import { DetailBoxes, Words, Wrong } from './journeyParts'
 import { Tick } from './Tick'
 
@@ -45,15 +57,29 @@ const Buttons = ({ words, busy, left, go, cancel }: ButtonsProps) => (
 )
 
 type Props = { id: string; journey: Journey; doing: Doing; onDone: (now?: Journey) => void }
+/** Which parts a form has: a request asks for the bills, an answer has the confirmation number and the loading dates, a correction has both */
+function partsOf(j: Journey, doing: Doing) {
+  const answer = doing === 'answer' || (doing === 'edit' && !!j.booking)
+  return {
+    keys: [...j.fields.show, ...(answer ? answerKeys(j) : []), ...(doing === 'edit' ? ACTUAL : [])],
+    bills: j.fields.bill && (doing === 'send' || (doing === 'edit' && j.bills.length > 0)) ? j.fields.bill : null,
+    loadings: answer && j.parties.length > 1,
+  }
+}
+
 /** What is filled in, and where it goes when the button is pressed */
-function useJourneyForm({ id, journey: j, doing, onDone }: Props, keys: DetailKey[]) {
-  const [form, setForm] = useState<DetailForm>(() => formOf(j.now, keys))
+function useJourneyForm({ id, journey: j, doing, onDone }: Props) {
+  const parts = partsOf(j, doing)
+  const [form, setForm] = useState<DetailForm>(() => formOf(j.now, parts.keys))
+  const [bills, setBills] = useState<BillForm[]>(() => firstBills(j))
+  const [days, setDays] = useState(() => loadingsOf(j.parties))
   const [blank, setBlank] = useState(false)
   const [busy, setBusy] = useState(false)
   const [why, setWhy] = useState('')
 
   const run = () => {
-    const [db, args] = [createClient(), { p_shipment: id, p: toSave(form) }]
+    const more = { ...(parts.bills && { bills }), ...(parts.loadings && { loadings: days }) }
+    const [db, args] = [createClient(), { p_shipment: id, p: { ...toSave(form), ...more } }]
     if (doing === 'edit') return saveBooking(db, args)
     return doing === 'answer' ? answerBooking(db, args) : sendBooking(db, { ...args, p_blank: blank })
   }
@@ -67,24 +93,29 @@ function useJourneyForm({ id, journey: j, doing, onDone }: Props, keys: DetailKe
     onDone(mailed && now.booking ? { ...now, booking: { ...now.booking, mailed: new Date().toISOString() } } : now)
   }
   const set = (k: keyof DetailForm, v: string) => setForm(f => ({ ...f, [k]: v }))
-  return { form, set, blank, setBlank, busy, why, go }
+  const empty = doing === 'send' && blank
+  const left =
+    (doing === 'edit' || empty ? 0 : lacking(j.fields, form)) +
+    (doing === 'answer' ? lackingAnswer(j, form, days) : 0) +
+    (parts.bills ? lackingBills(bills) : 0)
+  return { parts, form, set, bills, setBills, days, setDays, blank, setBlank, empty, left, busy, why, go }
 }
 
 /** The boxes of THE JOURNEY: a request, an answer that came by phone or e-mail, or a correction */
 export function JourneyForm(props: Props) {
   const { journey: j, doing, onDone } = props
-  const keys = doing === 'edit' ? [...j.fields.show, ...ACTUAL] : j.fields.show
-  const { form, set, blank, setBlank, busy, why, go } = useJourneyForm(props, keys)
-  const empty = doing === 'send' && blank
-  const left = doing === 'edit' || empty ? 0 : lacking(j.fields, form)
+  const f = useJourneyForm(props)
+  const { parts, form, set } = f
   return (
     <>
-      {doing === 'send' && <Paths blank={blank} set={setBlank} provider={j.provider ?? ''} />}
-      {!empty && <DetailBoxes of={j} keys={keys} form={form} set={set} must={doing !== 'edit'} />}
+      {doing === 'send' && <Paths blank={f.blank} set={f.setBlank} provider={j.provider ?? ''} />}
+      {!f.empty && <DetailBoxes of={j} keys={parts.keys} form={form} set={set} must={doing !== 'edit'} />}
+      {parts.loadings && <LoadingBoxes parties={j.parties} days={f.days} set={f.setDays} must={doing === 'answer'} />}
+      {parts.bills && <BillsBoxes of={j} kind={parts.bills} bills={f.bills} set={f.setBills} />}
       {doing === 'send' && <Words label="NOTE FOR THE SERVICE PROVIDER" value={form.note} set={v => set('note', v)} />}
       {doing === 'answer' && <Words label="REMARK" value={form.remark} set={v => set('remark', v)} />}
-      <Wrong text={why} />
-      <Buttons words={BUTTON[doing]} busy={busy} left={left} go={go} cancel={() => onDone()} />
+      <Wrong text={f.why} />
+      <Buttons words={BUTTON[doing]} busy={f.busy} left={f.left} go={f.go} cancel={() => onDone()} />
     </>
   )
 }
