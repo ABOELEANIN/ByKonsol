@@ -5431,13 +5431,22 @@ test('a booking is requested blank, the service provider fills it in, and My MAP
   await signIn(page, 'manager')
   await page.goto(`/shipments/${id}`)
   const ask = card.getByRole('button', { name: 'REQUEST A BOOKING', exact: true })
+  const acid = card.getByRole('textbox', { name: 'ACID NUMBER' }) // goods into Egypt need it before the booking (docs/adr/0062)
   await expect(async () => {
-    if (!(await ask.isVisible())) await card.getByText('STEP 4, THE JOURNEY').click() // every card starts closed
-    await ask.click({ timeout: 500 })
+    if (!(await acid.isVisible())) await card.getByText('STEP 4, THE JOURNEY').click() // every card starts closed
+    await acid.fill('1234567890123456789', { timeout: 500 })
   }).toPass()
+  await expect(ask).toHaveCount(0)
+  await card.getByRole('button', { name: 'SAVE THE ACID NUMBER' }).click()
+  await ask.click()
   await expect(card.getByLabel('ARRIVAL (ETA)')).toHaveAttribute('type', 'date')
   await expect(card.getByLabel('GATE IN CUT-OFF (GCO)')).toHaveAttribute('type', 'datetime-local')
   await card.getByLabel('Send it blank, the service provider fills in the details').check()
+  await expect(card.getByRole('button', { name: 'SEND THE REQUEST' })).toBeDisabled()
+  await card.getByLabel('MBL OR HBL *').selectOption('HOUSE')
+  await card.getByLabel('TYPE *').selectOption('ORIGINAL')
+  await card.getByLabel('NUMBER OF ORIGINALS *').fill('3')
+  await card.getByLabel('NUMBER OF COPIES *').fill('2')
   await card.getByRole('button', { name: 'SEND THE REQUEST' }).click()
   await expect(card.getByText('Waits until the service provider fills in the details')).toBeVisible()
 
@@ -5460,6 +5469,8 @@ test('a booking is requested blank, the service provider fills it in, and My MAP
   await send.click()
   await expect(main.getByText('The details are filled in')).toBeVisible()
   await expect(main.getByText('Ocean Freight')).toBeVisible()
+  await expect(main.getByText('Loaded on the vessel')).toBeVisible()
+  await expect(main.getByText('No draft was sent yet')).toBeVisible()
 
   await page.goto(`/shipments/${id}`)
   await expect(async () => {
@@ -9729,11 +9740,6 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   await main.getByRole('button', { name: 'SUBMIT', exact: true }).click()
   await page.waitForURL(/shipments\/[0-9a-f-]{36}$/)
   await expect(page.getByText(/-FIN-FCL-\d{4} \(2\/20GP, 1\/40HC\)/).first()).toBeVisible()
-  await main.getByText('BILL OF LADING', { exact: true }).click()
-  await main.getByRole('button', { name: 'EDIT', exact: true }).last().click()
-  await main.getByLabel('B/L TYPE').selectOption('TELEX')
-  await save.click()
-  await expect(main.getByText('TELEX')).toBeVisible()
 
   await main.getByText('ORDERS OF THE SHIPMENT').click()
   await expect(main.getByText('Approved in the ERP: 2026-12-11 · ERP-9')).toBeVisible()

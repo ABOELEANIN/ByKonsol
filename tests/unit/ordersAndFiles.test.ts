@@ -150,6 +150,7 @@ describe('bills beside the contract', () => {
       },
     ],
     contracts: [{ id: 'k1', name: 'Line C-1', currency: 'EGP', valid_to: null }],
+    sizes: [],
   }
   const open = async (bills: unknown, more: object = {}) => {
     serve({ 'rpc.fn_lcm_home': HOME, 'rpc.fn_bills': bills, ...more })

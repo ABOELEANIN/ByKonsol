@@ -8,7 +8,6 @@ import {
   CourierCard,
   type CourierOf,
   FileCard,
-  BillCard,
   JourneyCard,
   LoadCard,
   GoodsCard,
@@ -176,7 +175,6 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
         services={recordOf(needs)}
         tender={recordOf(rates)}
       />
-      <BillCard {...{ id, plan, detail }} request={shipment.is_request} />
       <ShipmentFacts shipment={shipment} detail={detail} />
       <OrdersCard shipmentId={id} module={module_code ?? ''} home={recordOf<ShipmentOrders>(orders)} />
       <GoodsCard shipmentId={id} goods={recordOf<Goods>(goods)} />

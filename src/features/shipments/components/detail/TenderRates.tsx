@@ -1,8 +1,9 @@
 'use client'
 import { useT } from '@/infra/i18n/client'
 import { itemDisplayName } from '@/shared/lib/itemName'
+import { amountOf, basisName, scopeOf } from '@/shared/lib/priceScope'
 import { byMove } from '../../lib/services'
-import { basisName, onlyPrice, priceOf, ratesOf, SPOT, type RatedService, type RateForm } from '../../lib/tender'
+import { pricesSaid, ratesOf, SPOT, type RatedService, type RateForm } from '../../lib/tender'
 import { font } from './look'
 
 export const nameOf = (s: { name: string; names: Record<string, string> | null }) =>
@@ -30,8 +31,12 @@ function Prices({ service }: { service: RatedService }) {
     <span style={{ ...dim, display: 'block' }}>
       {prices.map((p, i) => (
         <span key={i} style={{ marginInlineEnd: 12 }}>
-          <span translate="no">{priceOf(p)}</span> <span>{basisName(p.basis)}</span>
-          {p.feet && <span style={{ marginInlineStart: 4 }}>{`${p.feet} ft`}</span>}
+          <span translate="no">{amountOf(p)}</span> <span>{basisName(p.basis)}</span>
+          {scopeOf(p) && (
+            <span translate="no" style={{ marginInlineStart: 4 }}>
+              {scopeOf(p)}
+            </span>
+          )}
         </span>
       ))}
     </span>
@@ -99,7 +104,7 @@ export function RateChoice({ services, form, set }: ChoiceProps) {
         {!form[s.item] && <option value="">—</option>}
         {ratesOf(s).map(r => (
           <option key={r.contract} value={r.contract} translate="no">
-            {[t(WAY[r.way]), r.party, r.no, onlyPrice(r)].filter(Boolean).join(' · ')}
+            {[t(WAY[r.way]), r.party, r.no, pricesSaid(r)].filter(Boolean).join(' · ')}
           </option>
         ))}
         <option value={SPOT}>{t('Spot quote')}</option>
