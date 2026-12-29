@@ -12328,5 +12328,10 @@
   "The service provider updated the shipment": "서비스 제공업체가 화물을 업데이트했습니다",
   "A draft waits for your confirmation": "초안이 확인을 기다립니다",
   "Your draft is approved": "초안이 승인되었습니다",
-  "Your draft has to be corrected": "초안을 수정해야 합니다"
+  "Your draft has to be corrected": "초안을 수정해야 합니다",
+  "TRIGGER": "트리거",
+  "PLANNING": "계획 수립",
+  "JOURNEY": "여정",
+  "ACT AS HAS ENDED": "대행이 종료되었습니다",
+  "It stops by itself after 2 hours. The pages show your own organization again.": "2시간 후 자동으로 종료됩니다. 페이지에 다시 본인의 조직이 표시됩니다."
 }

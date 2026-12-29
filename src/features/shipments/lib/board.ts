@@ -45,35 +45,40 @@ export type Board = { tab: string; size: number; tabs: Count[]; rows: BoardRow[]
 
 /** The tab of the shipments that other organizations share; its rows come from another list */
 export const SHARED = 'SHARED'
-const FIRST: [string, string][] = [
-  ['REQUEST', 'SHIPPING REQUESTS'],
-  ['JOURNEY', 'THE JOURNEY'],
-  ['ON_THE_WAY', 'ON THE WAY'],
+/** The nine of the owner, in the order of the work */
+const NINE: [string, string][] = [
+  ['TRIGGER', 'TRIGGER'],
+  ['PLANNING', 'PLANNING'],
+  ['SHIPMENT', 'SHIPMENT'],
+  ['JOURNEY', 'JOURNEY'],
   ['ARRIVED', 'Arrived'],
-]
-const LAST: [string, string][] = [
+  ['CUSTOMS', 'Customs'],
+  ['DELIVERED', 'DELIVERED'],
   ['ON_HOLD', 'ON HOLD'],
-  ['COMPLETED', 'COMPLETED'],
   ['CANCELLED', 'CANCELLED'],
 ]
-const KNOWN = new Set([...FIRST, ...LAST].map(([key]) => key))
+const KNOWN = new Set(NINE.map(([key]) => key))
+export type Tab = Count & { label: string; nr?: number }
 
-/** The tabs in their order: the steps of every process, then the phases of a process that an organization built itself. */
-export function tabsOf(counts: Count[], shared: number): (Count & { label: string })[] {
-  const own = counts.filter(c => !KNOWN.has(c.key)).map((c): [string, string] => [c.key, c.key])
-  const tabs = [...FIRST, ...own, ...LAST].map(([key, label]) => ({
-    ...{ key, label, n: 0, late: 0 },
+/** The nine tabs with their numbers, then the phases of a process that an organization built itself, then what is shared. */
+export function tabsOf(counts: Count[], shared: number): Tab[] {
+  const nine = NINE.map(([key, label], i) => ({
+    ...{ key, label, nr: i + 1, n: 0, late: 0 },
     ...counts.find(c => c.key === key),
   }))
-  return shared ? [...tabs, { key: SHARED, label: 'SHARED WITH US', n: shared, late: 0 }] : tabs
+  const own = counts.filter(c => !KNOWN.has(c.key)).map(c => ({ ...c, label: c.key }))
+  const ours = shared ? [{ key: SHARED, label: 'SHARED WITH US', n: shared, late: 0 }] : []
+  return [...nine, ...own, ...ours]
 }
 
 export type BoardQuery = { tab: string; module: string; search: string; page: number }
 export const pagesOf = (board: Board) =>
   Math.max(1, Math.ceil((board.tabs.find(t => t.key === board.tab)?.n ?? 0) / board.size))
 
+/** The two tabs of the shipping requests that are not loaded on a shipment yet */
+export const isAsked = (tab: string) => tab === 'TRIGGER' || tab === 'PLANNING'
 /** A shipment in a tab of work: neither a request nor finished nor on hold */
-export const isMoving = (tab: string) => tab !== 'REQUEST' && !LAST.some(([key]) => key === tab)
+export const isMoving = (tab: string) => !isAsked(tab) && !['ON_HOLD', 'DELIVERED', 'CANCELLED'].includes(tab)
 
 const BOOKED = {
   NONE: 'No booking is requested yet.',

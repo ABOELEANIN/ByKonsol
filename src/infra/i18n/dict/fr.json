@@ -12328,5 +12328,10 @@
   "The service provider updated the shipment": "Le prestataire a mis à jour l’expédition",
   "A draft waits for your confirmation": "Un projet attend votre confirmation",
   "Your draft is approved": "Votre projet est approuvé",
-  "Your draft has to be corrected": "Votre projet doit être corrigé"
+  "Your draft has to be corrected": "Votre projet doit être corrigé",
+  "TRIGGER": "DÉCLENCHEUR",
+  "PLANNING": "PLANIFICATION",
+  "JOURNEY": "VOYAGE",
+  "ACT AS HAS ENDED": "LE MODE « AGIR EN TANT QUE » EST TERMINÉ",
+  "It stops by itself after 2 hours. The pages show your own organization again.": "Il s'arrête de lui-même après 2 heures. Les pages affichent à nouveau votre propre organisation."
 }

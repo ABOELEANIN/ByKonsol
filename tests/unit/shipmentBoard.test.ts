@@ -56,24 +56,21 @@ beforeEach(() => {
   window.history.replaceState(null, '', '/shipments')
 })
 
-it('has every status as a tab, own phases behind the steps of every process, and what is shared last', () => {
+it('has the nine tabs in the order of the work, then own phases, and what is shared last', () => {
   const counts = [
     { key: 'QUALITY', n: 2, late: 1 },
     { key: 'CUSTOMS', n: 4, late: 0 },
     { key: 'JOURNEY', n: 3, late: 0 },
   ]
-  expect(tabsOf(counts, 0).map(t => `${t.label} ${t.n}`)).toEqual([
-    ...['SHIPPING REQUESTS 0', 'THE JOURNEY 3', 'ON THE WAY 0', 'Arrived 0', 'QUALITY 2', 'CUSTOMS 4'],
-    ...['ON HOLD 0', 'COMPLETED 0', 'CANCELLED 0'],
+  expect(tabsOf(counts, 0).map(t => `${t.nr ?? ''}_${t.label} ${t.n}`)).toEqual([
+    ...['1_TRIGGER 0', '2_PLANNING 0', '3_SHIPMENT 0', '4_JOURNEY 3', '5_Arrived 0', '6_Customs 4'],
+    ...['7_DELIVERED 0', '8_ON HOLD 0', '9_CANCELLED 0', '_QUALITY 2'],
   ])
   expect(tabsOf([], 3).at(-1)).toMatchObject({ label: 'SHARED WITH US', n: 3 })
-  expect(['REQUEST', 'ORDER', 'QUALITY', 'ON_HOLD', 'COMPLETED'].map(isMoving)).toEqual([
-    false,
-    true,
-    true,
-    false,
-    false,
-  ])
+  const moving = ['TRIGGER', 'PLANNING', 'SHIPMENT', 'CUSTOMS', 'QUALITY', 'ON_HOLD', 'DELIVERED', 'CANCELLED'].filter(
+    isMoving,
+  )
+  expect(moving).toEqual(['SHIPMENT', 'CUSTOMS', 'QUALITY'])
   expect(pagesOf(board('ORDER', [], { tabs: [{ key: 'ORDER', n: 51, late: 0 }] }))).toBe(3)
   expect(pagesOf(board('ORDER', [], { tabs: [] }))).toBe(1)
 })
@@ -86,15 +83,15 @@ it('shows the real date of the way, else the planned one', () => {
 })
 
 it('another tab shows its shipments, and stands in the address', async () => {
-  db({ 'rpc.fn_shipment_board': board('ON_THE_WAY', [row(2)]) })
+  db({ 'rpc.fn_shipment_board': board('JOURNEY', [row(2)]) })
   const p = await show(board('ORDER', [row(1, { late: true, due: '2026-12-02T10:00:00Z', steps: [step()] })]))
   expect(p.text()).toContain('1 LATE')
-  await p.press('ON THE WAY0')
+  await p.press('4_JOURNEY0')
   await settle()
   expect(p.text()).toContain('NIL-FIN-FCL-0002')
   expect(p.text()).not.toContain('NIL-FIN-FCL-0001')
-  expect(asked()[0]).toMatchObject({ p_tab: 'ON_THE_WAY', p_page: 1 })
-  expect(window.location.search).toBe('?tab=ON_THE_WAY')
+  expect(asked()[0]).toMatchObject({ p_tab: 'JOURNEY', p_page: 1 })
+  expect(window.location.search).toBe('?tab=JOURNEY')
 })
 
 it('filters by module and search, and turns the pages', async () => {
@@ -117,7 +114,7 @@ it('filters by module and search, and turns the pages', async () => {
 it('says why there is no answer, and never that there are no shipments', async () => {
   db({ 'rpc.fn_shipment_board': { error: { message: 'No connection' } } })
   const p = await show(board('ORDER', [row(1)]))
-  await p.press('Arrived0')
+  await p.press('5_Arrived0')
   await settle()
   expect(p.at.querySelector('[role=alert]')?.textContent).toContain('No connection')
   expect(p.text()).not.toContain('NO SHIPMENTS WITH THIS STATUS')
@@ -183,7 +180,7 @@ it('it opens on the card THE JOURNEY, and says why when there is no answer', asy
 })
 
 it('a request opens on the card that it needs, and asks again after the page was read again', async () => {
-  const wants = (missing: BoardRow['missing']) => board('REQUEST', [row(1, { request: true, missing })])
+  const wants = (missing: BoardRow['missing']) => board('PLANNING', [row(1, { request: true, missing })])
   const plan = {
     ...{ mot: null, origin: null, pol: null, pot: null, pod: null, pof: null, destination: null, truck: null },
     ...{ module: 'FIN', abroad: true, inbound: true, may: true, planned_at: null, planned_by: null, from: null },
@@ -219,7 +216,7 @@ it('on hold and finished shipments offer no step', async () => {
   const held = await show(board('ON_HOLD', [row(1, { steps: [step()] })]))
   await openIt(held)
   expect(held.text()).toContain('This shipment is on hold')
-  const done = await show(board('COMPLETED', [row(1, { closed: '2026-12-20T10:00:00Z', by_party: true })]))
+  const done = await show(board('DELIVERED', [row(1, { closed: '2026-12-20T10:00:00Z', by_party: true })]))
   await openIt(done)
   expect(done.at.querySelector('a')?.getAttribute('href')).toBe('/shipments/s1')
   const idle = await show(board('ORDER', [row(1)]))

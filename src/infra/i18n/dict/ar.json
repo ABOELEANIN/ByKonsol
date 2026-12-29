@@ -12328,5 +12328,10 @@
   "The service provider updated the shipment": "حدّث مقدم الخدمة الشحنة",
   "A draft waits for your confirmation": "مسودة تنتظر تأكيدك",
   "Your draft is approved": "تم اعتماد مسودتك",
-  "Your draft has to be corrected": "مسودتك تحتاج إلى تصحيح"
+  "Your draft has to be corrected": "مسودتك تحتاج إلى تصحيح",
+  "TRIGGER": "المشغّل",
+  "PLANNING": "التخطيط",
+  "JOURNEY": "الرحلة",
+  "ACT AS HAS ENDED": "انتهى التصرف نيابةً",
+  "It stops by itself after 2 hours. The pages show your own organization again.": "يتوقف تلقائيًا بعد ساعتين. تعرض الصفحات مؤسستك أنت من جديد."
 }

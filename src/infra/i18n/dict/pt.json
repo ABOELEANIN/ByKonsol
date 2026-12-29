@@ -12328,5 +12328,10 @@
   "The service provider updated the shipment": "O prestador de serviços atualizou o embarque",
   "A draft waits for your confirmation": "Um rascunho aguarda a sua confirmação",
   "Your draft is approved": "O seu rascunho foi aprovado",
-  "Your draft has to be corrected": "O seu rascunho precisa ser corrigido"
+  "Your draft has to be corrected": "O seu rascunho precisa ser corrigido",
+  "TRIGGER": "GATILHO",
+  "PLANNING": "PLANEJAMENTO",
+  "JOURNEY": "VIAGEM",
+  "ACT AS HAS ENDED": "AGIR COMO TERMINOU",
+  "It stops by itself after 2 hours. The pages show your own organization again.": "Para sozinho após 2 horas. As páginas mostram novamente a sua própria organização."
 }

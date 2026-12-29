@@ -12328,5 +12328,10 @@
   "The service provider updated the shipment": "सेवा प्रदाता ने शिपमेंट अपडेट की",
   "A draft waits for your confirmation": "एक ड्राफ़्ट आपकी पुष्टि की प्रतीक्षा में है",
   "Your draft is approved": "आपका ड्राफ़्ट मंज़ूर है",
-  "Your draft has to be corrected": "आपके ड्राफ़्ट में सुधार करना है"
+  "Your draft has to be corrected": "आपके ड्राफ़्ट में सुधार करना है",
+  "TRIGGER": "ट्रिगर",
+  "PLANNING": "योजना बनाना",
+  "JOURNEY": "यात्रा",
+  "ACT AS HAS ENDED": "की ओर से कार्य समाप्त हो गया",
+  "It stops by itself after 2 hours. The pages show your own organization again.": "यह 2 घंटे बाद अपने आप रुक जाता है। पेज फिर से आपका अपना संगठन दिखाते हैं।"
 }
