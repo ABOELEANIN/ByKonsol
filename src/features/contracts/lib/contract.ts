@@ -52,6 +52,8 @@ export type Contract = {
   currency: string
   /** A tariff of an authority, a port or a terminal, not a price that was agreed */
   is_tariff?: boolean
+  /** Counts for every FCL import without a contract, a chosen tariff or typed values */
+  is_standard?: boolean
   doc_path: string | null
   doc_name: string | null
   note: string | null

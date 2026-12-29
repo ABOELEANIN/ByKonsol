@@ -84,7 +84,7 @@ export default function PortDaysCard({
     <EditCard<PortDays, PortDaysForm>
       id="shipment-port-days"
       title="DEMURRAGE AND STORAGE"
-      note="My MAP counts these days from the actual arrival. Without a price it shows days only."
+      note="My MAP counts these days from the actual arrival. An FCL import without a contract or values here follows the standard tariff."
       first={days}
       formOf={portDaysForm}
       view={p => (
