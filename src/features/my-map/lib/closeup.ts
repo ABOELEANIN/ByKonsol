@@ -5,6 +5,7 @@ import { closeUpView, viewNow } from './viewSettings'
 import type { Count } from './portDays'
 import type { Slot, Stage } from './closeupScene'
 import { CloseUpReal } from './closeupReal'
+import { addContainers } from './palletLoads'
 import { Pace } from './pace'
 import { modelNames, type ModelSource, type RealModel } from './realModels'
 export type { W3CloseUp } from './closeupScene'
@@ -279,6 +280,7 @@ export class CloseUpStage extends CloseUpReal {
     this.el.appendChild(st.ov)
 
     const slots = real ? this.realStage(st, real) : this.drawnStage(st)
+    addContainers(T, st.loads, spec.cargo)
     this.placeCargo(st, slots, kind)
     st.home = st.dist
     st.start.copy(st.want)
@@ -513,9 +515,10 @@ export class CloseUpStage extends CloseUpReal {
     const skins = st.skins.flatMap(s => [...s.mats.values()].map(m => [s.ref ?? ref, m] as const))
     ;[...Object.entries(st.mats), ...skins].forEach(([k, m]) => {
       const dim = !!ref && k !== ref
-      m.transparent = dim
-      m.opacity = dim ? 0.28 : 1
-      m.depthWrite = !dim
+      const own = (m.userData.opacity as number | undefined) ?? 1 // the walls of a container are seen through
+      m.transparent = dim || own < 1
+      m.opacity = dim ? 0.28 * own : own
+      m.depthWrite = !m.transparent
       m.needsUpdate = true
     })
     st.units.forEach(u => {
