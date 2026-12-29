@@ -1,0 +1,81 @@
+// My MAP close-up: what each load type looks like (owner, 29 December 2026).
+import * as THREE from 'three'
+import { describe, expect, it } from 'vitest'
+import { loadName, loadNames } from '@/features/my-map/lib/cargoModels'
+import { closeUpSpec } from '@/features/my-map/lib/closeUpOf'
+import type { Carrier, Ship } from '@/features/my-map/lib/mapLib'
+import { addContainers, boxesOf, containerOf } from '@/features/my-map/lib/palletLoads'
+import { modelNames, type RealModel } from '@/features/my-map/lib/realModels'
+
+const ship = (more: Partial<Ship>) =>
+  ({ reference: 'A', mode: 'SEA', containers: [], goods: 'Olive oil', gross_kg: 2400, ...more }) as Ship
+const carrier = (kind: string, vessel_type: string | null = null) =>
+  ({ key: 'c', kind, name: 'Nile Star', vessel_type, state: 'UNDERWAY' }) as unknown as Carrier
+const place = { name: 'Alexandria', kind: 'PORT', sub: undefined, pin: undefined, country: 'EG' }
+const travels = (s: Ship, c: Carrier) => closeUpSpec('k', [s], c, null)!
+const waits = (s: Ship) => closeUpSpec('k', [s], null, place)!.cargo[0]
+
+it('the types of the containers are read from the equipment of a shipment', () => {
+  expect(boxesOf('(2/20GP, 1/40HC)')).toEqual(['20GP', '20GP', '40HC'])
+  expect([boxesOf('(12.50/CBM)'), boxesOf('(1/T45)'), boxesOf(null)]).toEqual([[], [], []])
+})
+
+describe('by sea', () => {
+  it('FCL shows each container as its own type, and says them', () => {
+    const { cargo } = travels(ship({ load: 'FCL', equipment: '(5/20GP, 1/40RF)' }), carrier('VESSEL'))
+    expect([cargo[0].units, cargo[0].label]).toEqual([6, '5/20GP, 1/40RF · 2,400 kg'])
+    expect(loadName('C40', cargo[0], '40RF')).toBe('40RF')
+    expect(loadNames('ship-container-feeder', cargo)).toEqual([
+      'cargo-container-40',
+      'cargo-container-20',
+      'cargo-container-reefer',
+    ])
+  })
+  it('without known types the number of containers counts', () =>
+    expect(waits(ship({ load: 'FCL', containers: ['A', 'B', 'C', 'D', 'E'] }))).toMatchObject({ units: 5, boxes: [] }))
+  it('LCL is one container with one pallet, CNS is one with several', () => {
+    const [lcl, cns] = ['LCL', 'CNS'].map(load => waits(ship({ load, containers: ['A'] })))
+    expect([lcl.units, containerOf(lcl), containerOf(cns), containerOf(cns, '40HC')]).toEqual([
+      ...[1, 'open-lcl', 'open-cns', 'open-cns-40'],
+    ])
+    const loads: Record<string, RealModel> = {}
+    addContainers(THREE, loads, [lcl, cns, { load: 'CNS', boxes: ['40HC'] }])
+    const pallets = Object.values(loads).map(({ scene }) => {
+      let n = 0
+      scene.traverse(o => o instanceof THREE.Mesh && o.material.name === 'goods' && n++)
+      return n
+    })
+    expect(pallets).toEqual([1, 8, 16])
+  })
+  it('containers go on a ship for containers', () => {
+    const on = (load: string, type: string) => modelNames(travels(ship({ load }), carrier('VESSEL', type)))[0]
+    expect([on('LCL', 'Bulk carrier'), on('FCL', 'Ro-Ro'), on('CNS', 'Reefer')]).toEqual([
+      ...['ship-container-feeder', 'ship-container-feeder', 'ship-reefer'],
+    ])
+  })
+})
+
+describe('by land and air', () => {
+  it('LTL is one pallet and GRP several, in a closed trailer', () => {
+    const spec = (load: string) => travels(ship({ mode: 'LAND', load, packages: 90 }), carrier('TRUCK'))
+    expect(['LTL', 'GRP'].map(l => [modelNames(spec(l)), spec(l).cargo[0].units])).toEqual([
+      [['truck-t45', 'cargo-pallet'], 1],
+      [['truck-t45', 'cargo-pallet'], 6],
+    ])
+    // a truck of its own stays that truck
+    expect(modelNames(travels(ship({ mode: 'LAND', load: 'LTL' }), carrier('TRUCK', 'DBB')))[0]).toBe('truck-dbb')
+  })
+  it('at a port or site only the pallets are seen', () => {
+    const [ltl, grp] = ['LTL', 'GRP'].map(load => waits(ship({ mode: 'LAND', load, packages: 5 })))
+    expect([ltl, grp].map(c => [loadName('YARD', c), c.units])).toEqual([
+      ['cargo-pallet', 1],
+      ['cargo-pallet', 2],
+    ])
+  })
+  it('air freight is one pallet with its weight on it', () => {
+    const { cargo } = travels(ship({ mode: 'AIR', gross_kg: 90_000 }), carrier('FLIGHT'))
+    expect(cargo[0]).toMatchObject({ units: 1, written: '90,000 kg', bulk: 60 })
+    expect(waits(ship({ mode: 'AIR', gross_kg: null })).written).toBeUndefined()
+    expect(loadName('BELLY', cargo[0])).toBe('cargo-air-pallet')
+  })
+})

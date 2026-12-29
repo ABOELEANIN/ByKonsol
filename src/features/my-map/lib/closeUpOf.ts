@@ -1,6 +1,7 @@
 // The close-up of one carrier or place with every shipment of the organization on it.
 import type { W3CloseUp } from './closeup'
 import { CARGO_COLORS, cargoUnits, placeKey, placeKind, type PortDetail } from './map-helpers'
+import { boxesOf } from './palletLoads'
 import { closeUpKind } from './portWords'
 import type { W3Port } from './w3-types'
 import { seedOf } from './mapSource'
@@ -77,11 +78,24 @@ function weight(s: Ship) {
   return s.packages != null ? `${fmtNum(s.packages)} pkg` : ''
 }
 
+/** The number and types of its containers, then its weight */
+const labelOf = (s: Ship) =>
+  [boxesOf(s.equipment).length && s.equipment?.slice(1, -1), weight(s)].filter(Boolean).join(' · ')
+
+/** The types of its containers; by air how much it is, and the weight that is written on its pallet */
+const seaOrAir = (s: Ship) =>
+  s.mode === 'AIR'
+    ? { bulk: Math.round((s.gross_kg || 0) / 1500), written: s.gross_kg ? weight(s) : undefined }
+    : { boxes: boxesOf(s.equipment) }
+
 /** By road: in a container, or poured in without any packages */
 function packOf(s: Ship): 'CONTAINER' | 'BULK' | undefined {
   if (s.containers?.length) return 'CONTAINER'
   return s.packages ? undefined : 'BULK'
 }
+
+/** At a port or site the pallets of GRP stand together, four on a place */
+const unitsAt = (s: Ship, travels: boolean) => (s.load === 'GRP' && !travels ? 2 : cargoUnits(s))
 
 /** What the close-up draws; null when there is nothing to draw */
 export function closeUpSpec(
@@ -94,12 +108,14 @@ export function closeUpSpec(
   const cargo = ships.map(s => ({
     ref: s.reference,
     color: colors[s.reference],
-    units: cargoUnits(s),
+    units: unitsAt(s, !!carrier),
     mode: s.mode,
-    label: weight(s),
+    label: labelOf(s),
     goods: s.goods,
     hs: s.hs_code,
     pack: packOf(s),
+    load: s.load,
+    ...seaOrAir(s),
   }))
   if (carrier)
     return {

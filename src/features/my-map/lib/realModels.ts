@@ -2,6 +2,7 @@
 // Which model shows a carrier or place, and loading it once.
 import { loadNames, natureOf } from './cargoModels'
 import type { W3CargoItem, W3CloseUp } from './closeupScene'
+import { inContainers, inTrailer } from './palletLoads'
 import type { Obj3D, Three } from './three-types'
 
 /** A loaded model: the picture itself, the places for cargo and the places for names, all in metres. */
@@ -26,7 +27,7 @@ const CARRIERS: Record<string, string[]> = {
   TRUCK: ['truck-curtain', 'truck-box'],
 }
 
-const unitsIn = (cargo: W3CargoItem[]) => cargo.reduce((n, c) => n + Math.max(1, c.units), 0)
+const unitsIn = (cargo: W3CargoItem[]) => cargo.reduce((n, c) => n + Math.max(1, c.bulk ?? c.units), 0)
 
 type Load = { only: string | null; pack?: string | null; units: number; alone: boolean }
 /** The truck that fits what it carries; the first one that suits */
@@ -51,6 +52,7 @@ const AT_HOME: Record<string, string> = {
 function truckFor({ cargo, vtype, seed = 0 }: W3CloseUp) {
   const own = AT_HOME[vtype || '']
   if (own) return own
+  if (cargo.some(inTrailer)) return 'truck-t45' // the picture of TRC everywhere in the app
   const load: Load = {
     only: shared(cargo.map(natureOf)),
     pack: shared(cargo.map(c => c.pack)),
@@ -70,7 +72,10 @@ function carrierModel(spec: W3CloseUp) {
   if (spec.kind === 'FLIGHT') return planeFor(spec.cargo, seed)
   if (spec.kind !== 'VESSEL') return truckFor(spec)
   const type = (spec.vtype || '').toLowerCase()
-  return pick(SHIPS.find(([words]) => words.test(type))?.[1] || CARRIERS.VESSEL, seed)
+  const ships = SHIPS.find(([words]) => words.test(type))?.[1] || CARRIERS.VESSEL
+  // containers are best seen on the smaller ship, whatever type of ship the data says
+  if (spec.cargo.some(inContainers) && !ships.includes('ship-reefer')) return CARRIERS.VESSEL[0]
+  return pick(ships, seed)
 }
 
 /** Kind of the pin on the map (sea port, dry port, ...) */
