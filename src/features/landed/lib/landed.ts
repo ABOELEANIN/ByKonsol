@@ -65,6 +65,11 @@ export type Price = {
   steps: PriceStep[] | null
   step_way: 'EACH' | 'ALL' | null
   tax_pct: number | null
+  /** The modes of transport, the truck or step of weight or volume, the country and the product it is for; empty: all */
+  mot_codes: string[] | null
+  freight_code: string | null
+  country_code: string | null
+  product_code: string | null
   /** The last arrival of goods that carry a cost of this price; empty while there are none */
   used: string | null
 }
@@ -77,6 +82,8 @@ export type Home = {
   shipments: Shipment[]
   contracts: Contract[]
   prices: Price[]
+  /** The trucks and the steps of weight and volume of each mode of transport (ops.freight_type) */
+  sizes: { mot: string; code: string; basis: string }[]
 }
 export type Part = {
   charge_code: string
@@ -231,15 +238,6 @@ export const PORT_ROLES: Opt[] = [
   { value: 'POL', label: 'Port of loading (POL)' },
   { value: 'POD', label: 'Port of discharge (POD)' },
 ]
-export const PRICE_BASES: Opt[] = [
-  { value: 'CONSIGNMENT', label: 'Consignment' },
-  { value: 'CONTAINER', label: 'Container' },
-  { value: 'TEU', label: 'TEU' },
-  { value: 'KG', label: 'Kg gross' },
-  { value: 'M3', label: 'Cubic metre' },
-  { value: 'VALUE_PCT', label: 'Percent of the value' },
-  { value: 'CONTAINER_DAY', label: 'Container and day in the port' },
-]
 export const FEET: Opt[] = [
   { value: '20', label: '20 ft' },
   { value: '40', label: '40 ft' },
@@ -371,18 +369,28 @@ export const notInside = (f: PackingForm) =>
 export type PriceForm = Record<
   | ('id' | 'contract_id' | 'charge_code' | 'basis' | 'price')
   | ('minimum' | 'port_code' | 'port_role' | 'feet' | 'free_days' | 'valid_from' | 'valid_to' | 'used')
-  | ('step_way' | 'tax_pct'),
+  | ('step_way' | 'tax_pct' | 'freight_code' | 'country_code' | 'product_code'),
   string
-> & { steps: Record<keyof PriceStep, string>[] }
+> & { mot_codes: string[]; steps: Record<keyof PriceStep, string>[] }
 export const priceForm = (p: Partial<Price>): PriceForm => ({
   ...{ id: text(p.id), contract_id: text(p.contract_id), charge_code: text(p.charge_code) },
   ...{ basis: p.basis || 'CONSIGNMENT', price: text(p.price), minimum: text(p.minimum) },
   ...{ port_code: text(p.port_code), port_role: p.port_role || 'POD' },
   ...{ feet: text(p.feet), free_days: text(p.free_days) },
   ...{ valid_from: text(p.valid_from), valid_to: text(p.valid_to), used: text(p.used) },
-  ...{ step_way: p.step_way || 'EACH', tax_pct: text(p.tax_pct) },
+  ...{ step_way: p.step_way || 'EACH', tax_pct: text(p.tax_pct), freight_code: text(p.freight_code) },
+  ...{ country_code: text(p.country_code), product_code: text(p.product_code), mot_codes: p.mot_codes ?? [] },
   steps: (p.steps ?? []).map(s => ({ from: String(s.from), price: String(s.price) })),
 })
+/** The trucks, or the steps of weight or volume, that a price can name: those of its modes of transport */
+export const sizesFor = (sizes: Home['sizes'], f: Pick<PriceForm, 'basis' | 'mot_codes'>): Opt[] =>
+  [
+    ...new Set(
+      sizes
+        .filter(s => s.basis === f.basis && (s.basis === 'TRUCK' || !f.mot_codes.length || f.mot_codes.includes(s.mot)))
+        .map(s => s.code),
+    ),
+  ].map(value => ({ value, label: value }))
 export const STEP_WAYS = [
   { value: 'EACH', label: 'Each price for its own part' },
   { value: 'ALL', label: 'The price reached for the whole quantity' },

@@ -360,6 +360,7 @@ describe('landed cost', () => {
     ],
     services: [{ code: 'SRV-1', name: 'Sea freight' }],
     contracts: [{ id: 'c1', name: 'SEA 2026', currency: 'USD', valid_to: null }],
+    sizes: [],
     prices: [
       {
         ...{ id: 'p1', contract_id: 'c1', contract: 'SEA 2026', charge_code: 'FREIGHT', basis: 'TEU', price: 600 },
@@ -376,6 +377,7 @@ describe('landed cost', () => {
           steps: null,
           step_way: null,
           tax_pct: null,
+          ...{ mot_codes: ['FCL'], freight_code: null, country_code: null, product_code: null },
         },
       },
     ],

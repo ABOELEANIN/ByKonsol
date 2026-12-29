@@ -1,8 +1,21 @@
 import { todayIso } from '@/shared/lib/format'
+import { itemDisplayName } from '@/shared/lib/itemName'
+import { amountOf, basisName, scopeOf } from '@/shared/lib/priceScope'
 import { Badge, Btn, C, Td, Th } from '@/shared/ui/kit'
 import type { Contracts } from '../hooks/useContracts'
 import { LevelText } from './Levels'
-import { isOver, labelIn, PARTY, SERVICE, SIZE, toForm, type Contract, type Line } from '../lib/contract'
+import {
+  byService,
+  isOver,
+  labelIn,
+  PARTY,
+  SERVICE,
+  SIZE,
+  toForm,
+  type Contract,
+  type ContractPrice,
+  type Line,
+} from '../lib/contract'
 
 const Word = ({ children }: { children: string }) => <span>{children}</span>
 const Value = ({ children }: { children: React.ReactNode }) => <span translate="no">{children}</span>
@@ -24,6 +37,28 @@ function LineText({ l, currency }: { l: Line; currency: string }) {
       ))}
     </div>
   )
+}
+
+/** One service with its prices: the amount, what it counts, and the mode, truck, country or product it is for */
+function PricesText({ prices, currency }: { prices: ContractPrice[]; currency: string }) {
+  return byService(prices).map(({ charge, prices: list }) => (
+    <div key={charge} style={{ padding: '2px 0' }}>
+      <b>
+        <Value>{itemDisplayName({ description: list[0].service ?? list[0].name, names: list[0].names })}</Value>
+      </b>
+      {list.map((p, i) => (
+        <div key={i}>
+          <Value>{amountOf({ ...p, currency })}</Value> <Word>{basisName(p.basis)}</Word> <Value>{scopeOf(p)}</Value>
+          {p.free !== null && (
+            <span>
+              {' · '}
+              <Word>Free days</Word> <Value>{p.free}</Value>
+            </span>
+          )}
+        </div>
+      ))}
+    </div>
+  ))
 }
 
 function DocumentCell({ c, m, own }: { c: Contract; m: Contracts; own: boolean }) {
@@ -75,6 +110,7 @@ function Row({ c, m, tenantId }: { c: Contract; m: Contracts; tenantId: string }
         </Value>
       </Td>
       <Td>
+        <PricesText prices={c.prices ?? []} currency={c.currency} />
         {c.lines.map(l => (
           <LineText key={`${l.svc}${l.port}${l.size}`} l={l} currency={c.currency} />
         ))}
@@ -112,7 +148,7 @@ export function ContractsTable({ m, tenantId }: { m: Contracts; tenantId: string
             <Th>WITH</Th>
             <Th>CONTRACT NUMBER</Th>
             <Th>VALID</Th>
-            <Th>FREE DAYS AND PRICES PER DAY</Th>
+            <Th>SERVICES AND PRICES</Th>
             <Th>SERVICE LEVELS</Th>
             <Th>SIGNED DOCUMENT</Th>
             <Th />

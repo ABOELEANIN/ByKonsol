@@ -12250,5 +12250,17 @@
   "Records of other organizations are never offered.": "لا تُعرض أبدًا سجلات المؤسسات الأخرى.",
   "Shared lists": "القوائم المشتركة",
   "Ports and places": "الموانئ والأماكن",
-  "Your organization's records": "سجلات مؤسستك"
+  "Your organization's records": "سجلات مؤسستك",
+  "What each service costs, by contract or by tariff. Demurrage and storage are entered here, all other prices in LANDED COST under PRICES OF CONTRACTS.": "تكلفة كل خدمة، بعقد أو بتعريفة. تُدخل غرامات التأخير والتخزين هنا، وكل الأسعار الأخرى في LANDED COST ضمن PRICES OF CONTRACTS.",
+  "SERVICES AND PRICES": "الخدمات والأسعار",
+  "Authority (port, road, customs)": "هيئة (موانئ، طرق، جمارك)",
+  "WEIGHT OR VOLUME": "الوزن أو الحجم",
+  "Choose a truck": "اختر شاحنة",
+  "TRUCK": "الشاحنة",
+  "COUNTRY THE GOODS COME FROM": "البلد القادمة منه البضاعة",
+  "Modes of transport this price is for. None ticked: every mode.": "وسائل النقل التي يسري عليها هذا السعر. بدون اختيار: كل الوسائل.",
+  "Choose the truck of this price": "اختر شاحنة هذا السعر",
+  "This size does not belong to the mode of transport": "هذا الحجم لا يخص وسيلة النقل",
+  "This country code does not exist": "رمز البلد هذا غير موجود",
+  "This product does not exist": "هذا المنتج غير موجود"
 }

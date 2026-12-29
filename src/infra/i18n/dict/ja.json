@@ -12250,5 +12250,17 @@
   "Records of other organizations are never offered.": "他の組織のレコードが表示されることはありません。",
   "Shared lists": "共有リスト",
   "Ports and places": "港と場所",
-  "Your organization's records": "自組織のレコード"
+  "Your organization's records": "自組織のレコード",
+  "What each service costs, by contract or by tariff. Demurrage and storage are entered here, all other prices in LANDED COST under PRICES OF CONTRACTS.": "各サービスの費用（契約または料金表）。デマレージと保管料はここで、その他の価格は LANDED COST の PRICES OF CONTRACTS で入力します。",
+  "SERVICES AND PRICES": "サービスと価格",
+  "Authority (port, road, customs)": "当局（港湾、道路、税関）",
+  "WEIGHT OR VOLUME": "重量または容積",
+  "Choose a truck": "トラックを選択",
+  "TRUCK": "トラック",
+  "COUNTRY THE GOODS COME FROM": "貨物の出荷元の国",
+  "Modes of transport this price is for. None ticked: every mode.": "この価格が適用される輸送モード。未選択の場合はすべてのモード。",
+  "Choose the truck of this price": "この価格のトラックを選択してください",
+  "This size does not belong to the mode of transport": "このサイズは輸送モードに対応していません",
+  "This country code does not exist": "この国コードは存在しません",
+  "This product does not exist": "この製品は存在しません"
 }

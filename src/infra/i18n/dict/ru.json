@@ -12250,5 +12250,17 @@
   "Records of other organizations are never offered.": "Записи других организаций никогда не предлагаются.",
   "Shared lists": "Общие списки",
   "Ports and places": "Порты и места",
-  "Your organization's records": "Записи вашей организации"
+  "Your organization's records": "Записи вашей организации",
+  "What each service costs, by contract or by tariff. Demurrage and storage are entered here, all other prices in LANDED COST under PRICES OF CONTRACTS.": "Стоимость каждой услуги по договору или тарифу. Демередж и хранение вводятся здесь, все остальные цены — в LANDED COST, раздел PRICES OF CONTRACTS.",
+  "SERVICES AND PRICES": "УСЛУГИ И ЦЕНЫ",
+  "Authority (port, road, customs)": "Ведомство (порт, дороги, таможня)",
+  "WEIGHT OR VOLUME": "ВЕС ИЛИ ОБЪЁМ",
+  "Choose a truck": "Выберите грузовик",
+  "TRUCK": "ГРУЗОВИК",
+  "COUNTRY THE GOODS COME FROM": "СТРАНА, ИЗ КОТОРОЙ ИДЁТ ТОВАР",
+  "Modes of transport this price is for. None ticked: every mode.": "Виды транспорта, для которых действует эта цена. Ничего не отмечено: все.",
+  "Choose the truck of this price": "Выберите грузовик для этой цены",
+  "This size does not belong to the mode of transport": "Этот размер не относится к виду транспорта",
+  "This country code does not exist": "Такого кода страны нет",
+  "This product does not exist": "Такого товара нет"
 }

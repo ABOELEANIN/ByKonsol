@@ -12250,5 +12250,17 @@
   "Records of other organizations are never offered.": "绝不会提供其他组织的记录。",
   "Shared lists": "共享列表",
   "Ports and places": "港口和地点",
-  "Your organization's records": "贵组织的记录"
+  "Your organization's records": "贵组织的记录",
+  "What each service costs, by contract or by tariff. Demurrage and storage are entered here, all other prices in LANDED COST under PRICES OF CONTRACTS.": "每项服务按合同或费率表的费用。滞期费和仓储费在此录入，其他所有价格在 LANDED COST 的 PRICES OF CONTRACTS 中录入。",
+  "SERVICES AND PRICES": "服务和价格",
+  "Authority (port, road, customs)": "主管机关（港口、公路、海关）",
+  "WEIGHT OR VOLUME": "重量或体积",
+  "Choose a truck": "选择卡车",
+  "TRUCK": "卡车",
+  "COUNTRY THE GOODS COME FROM": "货物来源国",
+  "Modes of transport this price is for. None ticked: every mode.": "此价格适用的运输方式。未勾选：所有方式。",
+  "Choose the truck of this price": "请选择此价格对应的卡车",
+  "This size does not belong to the mode of transport": "此规格不属于该运输方式",
+  "This country code does not exist": "此国家代码不存在",
+  "This product does not exist": "此产品不存在"
 }

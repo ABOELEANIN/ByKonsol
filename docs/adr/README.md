@@ -66,5 +66,6 @@ supersedes it.
 | [0058](0058-every-table-sorts.md)                                    | Every table sorts, and its columns are dragged to their width                               | Accepted |
 | [0059](0059-the-old-processes-are-deleted.md)                        | The four processes of before are deleted                                                    | Accepted |
 | [0060](0060-master-categories-of-the-modes-of-transport.md)          | Each mode of transport belongs to a master category of Master Data                          | Accepted |
+| [0061](0061-tariffs-and-contracted-rates.md)                         | A price is for a mode, a truck, a country or a product                                      | Accepted |
 
 Template: copy [`template.md`](template.md).

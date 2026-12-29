@@ -12250,5 +12250,17 @@
   "Records of other organizations are never offered.": "Les enregistrements des autres organisations ne sont jamais proposés.",
   "Shared lists": "Listes communes",
   "Ports and places": "Ports et lieux",
-  "Your organization's records": "Enregistrements de votre organisation"
+  "Your organization's records": "Enregistrements de votre organisation",
+  "What each service costs, by contract or by tariff. Demurrage and storage are entered here, all other prices in LANDED COST under PRICES OF CONTRACTS.": "Ce que coûte chaque service, par contrat ou par tarif. Les surestaries et le stockage se saisissent ici, tous les autres prix dans LANDED COST sous PRICES OF CONTRACTS.",
+  "SERVICES AND PRICES": "SERVICES ET PRIX",
+  "Authority (port, road, customs)": "Autorité (port, routes, douane)",
+  "WEIGHT OR VOLUME": "POIDS OU VOLUME",
+  "Choose a truck": "Choisissez un camion",
+  "TRUCK": "CAMION",
+  "COUNTRY THE GOODS COME FROM": "PAYS DE PROVENANCE DES MARCHANDISES",
+  "Modes of transport this price is for. None ticked: every mode.": "Modes de transport concernés par ce prix. Aucun coché : tous les modes.",
+  "Choose the truck of this price": "Choisissez le camion de ce prix",
+  "This size does not belong to the mode of transport": "Cette taille ne correspond pas au mode de transport",
+  "This country code does not exist": "Ce code pays n’existe pas",
+  "This product does not exist": "Ce produit n’existe pas"
 }

@@ -12250,5 +12250,17 @@
   "Records of other organizations are never offered.": "다른 조직의 기록은 절대 제공되지 않습니다.",
   "Shared lists": "공유 목록",
   "Ports and places": "항구 및 장소",
-  "Your organization's records": "귀 조직의 기록"
+  "Your organization's records": "귀 조직의 기록",
+  "What each service costs, by contract or by tariff. Demurrage and storage are entered here, all other prices in LANDED COST under PRICES OF CONTRACTS.": "계약 또는 요율표에 따른 각 서비스의 비용입니다. 체선료와 보관료는 여기에서, 다른 모든 가격은 LANDED COST의 PRICES OF CONTRACTS에서 입력합니다.",
+  "SERVICES AND PRICES": "서비스 및 가격",
+  "Authority (port, road, customs)": "당국(항만, 도로, 세관)",
+  "WEIGHT OR VOLUME": "중량 또는 부피",
+  "Choose a truck": "트럭 선택",
+  "TRUCK": "트럭",
+  "COUNTRY THE GOODS COME FROM": "화물이 오는 국가",
+  "Modes of transport this price is for. None ticked: every mode.": "이 가격이 적용되는 운송 방식. 선택하지 않으면 모든 방식.",
+  "Choose the truck of this price": "이 가격의 트럭을 선택하세요",
+  "This size does not belong to the mode of transport": "이 크기는 해당 운송 방식에 속하지 않습니다",
+  "This country code does not exist": "존재하지 않는 국가 코드입니다",
+  "This product does not exist": "존재하지 않는 제품입니다"
 }

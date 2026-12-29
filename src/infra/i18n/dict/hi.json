@@ -12250,5 +12250,17 @@
   "Records of other organizations are never offered.": "अन्य संगठनों के रिकॉर्ड कभी नहीं दिखाए जाते।",
   "Shared lists": "साझा सूचियाँ",
   "Ports and places": "बंदरगाह और स्थान",
-  "Your organization's records": "आपके संगठन के रिकॉर्ड"
+  "Your organization's records": "आपके संगठन के रिकॉर्ड",
+  "What each service costs, by contract or by tariff. Demurrage and storage are entered here, all other prices in LANDED COST under PRICES OF CONTRACTS.": "अनुबंध या टैरिफ के अनुसार हर सेवा की लागत। डेमरेज और भंडारण यहाँ दर्ज होते हैं, बाकी सभी कीमतें LANDED COST में PRICES OF CONTRACTS के अंतर्गत।",
+  "SERVICES AND PRICES": "सेवाएँ और कीमतें",
+  "Authority (port, road, customs)": "प्राधिकरण (बंदरगाह, सड़क, सीमा शुल्क)",
+  "WEIGHT OR VOLUME": "वज़न या आयतन",
+  "Choose a truck": "ट्रक चुनें",
+  "TRUCK": "ट्रक",
+  "COUNTRY THE GOODS COME FROM": "माल जिस देश से आता है",
+  "Modes of transport this price is for. None ticked: every mode.": "यह कीमत किन परिवहन साधनों के लिए है। कुछ न चुना हो: सभी साधन।",
+  "Choose the truck of this price": "इस कीमत का ट्रक चुनें",
+  "This size does not belong to the mode of transport": "यह आकार इस परिवहन साधन का नहीं है",
+  "This country code does not exist": "यह देश कोड मौजूद नहीं है",
+  "This product does not exist": "यह उत्पाद मौजूद नहीं है"
 }

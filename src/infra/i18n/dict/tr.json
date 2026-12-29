@@ -12250,5 +12250,17 @@
   "Records of other organizations are never offered.": "Diğer kuruluşların kayıtları hiçbir zaman sunulmaz.",
   "Shared lists": "Ortak listeler",
   "Ports and places": "Limanlar ve yerler",
-  "Your organization's records": "Kuruluşunuzun kayıtları"
+  "Your organization's records": "Kuruluşunuzun kayıtları",
+  "What each service costs, by contract or by tariff. Demurrage and storage are entered here, all other prices in LANDED COST under PRICES OF CONTRACTS.": "Her hizmetin sözleşmeye veya tarifeye göre maliyeti. Demuraj ve depolama buraya, diğer tüm fiyatlar LANDED COST içinde PRICES OF CONTRACTS altına girilir.",
+  "SERVICES AND PRICES": "HİZMETLER VE FİYATLAR",
+  "Authority (port, road, customs)": "Kurum (liman, yol, gümrük)",
+  "WEIGHT OR VOLUME": "AĞIRLIK VEYA HACİM",
+  "Choose a truck": "Bir kamyon seçin",
+  "TRUCK": "KAMYON",
+  "COUNTRY THE GOODS COME FROM": "MALIN GELDİĞİ ÜLKE",
+  "Modes of transport this price is for. None ticked: every mode.": "Bu fiyatın geçerli olduğu taşıma modları. Hiçbiri işaretli değilse: tüm modlar.",
+  "Choose the truck of this price": "Bu fiyatın kamyonunu seçin",
+  "This size does not belong to the mode of transport": "Bu boyut taşıma moduna ait değil",
+  "This country code does not exist": "Bu ülke kodu yok",
+  "This product does not exist": "Bu ürün yok"
 }
