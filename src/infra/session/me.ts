@@ -44,6 +44,10 @@ interface Me {
 export const mayUseMyMap = (me: Pick<Me, 'portal_role' | 'isDirector'>) =>
   !!me.isDirector || ['super_admin', 'portal_admin', 'logistics_manager'].includes(me.portal_role || '')
 
+/** The page of a whole shipping request is only for the same four, as whom somebody acts now (owner rule 29 Dec 2026).
+ *  Everybody else works on a request under its line in SHIPMENTS. */
+export const mayOpenWholeRequest = (me: Pick<Me, 'portal_role' | 'isDirector'> | null) => !!me && mayUseMyMap(me)
+
 /** The signed-in user's portal profile, or null if not signed in / not provisioned.
  *  Asked once per server request (React cache): the layout and the page share one answer instead of each
  *  reading users, companies and act-as sessions again (21 Dec 2026). */

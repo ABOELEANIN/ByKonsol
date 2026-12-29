@@ -735,3 +735,4 @@ fn_my_booking(p_shipment uuid)>jsonb
 fn_my_bookings()>TABLE(id uuid, reference text, from_name text, module text, mot text, sent_at timestamp with time zone, is_open boolean, blank boolean, answered_at timestamp with time zone)
 fn_shipment_booking(p_shipment uuid)>jsonb
 fn_shipment_booking_save(p_shipment uuid, p jsonb)>jsonb
+fn_shipment_order_details(p_shipment uuid)>jsonb

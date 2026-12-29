@@ -78,6 +78,7 @@ const BUTTONS: [IconName, IconUse][] = [
   ['the-movement', { place: 'THE PLAN', label: 'THE MOVEMENT' }],
   ['the-service', { place: 'THE PLAN', label: 'THE SERVICE' }],
   ['the-tender', { place: 'THE PLAN', label: 'THE TENDER' }],
+  ['the-shipment', { place: 'Page', label: 'THE SHIPMENT' }],
   ['quote-comparison', { place: 'THE PLAN', label: 'THE COMPARISON' }],
   ['truck-jmc', { place: 'EQUIPMENT TYPES', label: 'Jumbo, closed' }],
   ['container-20gp', { place: 'EQUIPMENT TYPES', label: '20 ft container' }],

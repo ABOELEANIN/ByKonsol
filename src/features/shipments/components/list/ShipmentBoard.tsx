@@ -47,7 +47,7 @@ function Pages({ m }: { m: BoardState }) {
   )
 }
 
-function Lines({ m }: { m: BoardState }) {
+function Lines({ m, whole }: { m: BoardState; whole: boolean }) {
   const { board, query } = m
   // the rows of the tab before stay out of sight while those of the new one are on their way
   const rows = board.tab === query.tab ? board.rows : null
@@ -58,6 +58,7 @@ function Lines({ m }: { m: BoardState }) {
           key={r.id}
           {...{
             r,
+            whole,
             tab: board.tab,
             open: m.open === r.id,
             toggle: () => m.toggle(r.id),
@@ -71,12 +72,19 @@ function Lines({ m }: { m: BoardState }) {
   )
 }
 
-type Props = { first: Board; shared: Shared[]; wanted: string }
+type Props = {
+  first: Board
+  shared: Shared[]
+  wanted: string
+  /** The number that a link asked for: it stands in the search, and its line is open */
+  find?: string
+  whole: boolean
+}
 /** SHIPMENTS: a tab for each status, and under it its shipments, which open on what has to be done */
-export function ShipmentBoard({ first, shared, wanted }: Props) {
+export function ShipmentBoard({ first, shared, wanted, find = '', whole }: Props) {
   const { flash, node } = useToast()
   const moved = useCallback(() => flash('Saved. It went on to its next status.'), [flash])
-  const m = useBoard(first, shared.length ? wanted : '', moved)
+  const m = useBoard(first, shared.length ? wanted : '', moved, find)
   return (
     <>
       <StatusTabs tabs={tabsOf(m.board.tabs, shared.length)} at={m.tab} go={m.go} />
@@ -86,7 +94,7 @@ export function ShipmentBoard({ first, shared, wanted }: Props) {
         <>
           <Filters m={m} />
           <NoAnswer why={m.why} again={() => void m.again()} />
-          <Lines m={m} />
+          <Lines m={m} whole={whole} />
         </>
       )}
       {node}

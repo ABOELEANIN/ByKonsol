@@ -8,11 +8,15 @@ create function t.put(ship text, column_name text, value text) returns void lang
   perform set_config('session_replication_role', 'replica', true);
   execute format('update public.shipments set %I = %L where id = %L', column_name, value, t.id(ship));
   perform set_config('session_replication_role', 'origin', true); end $$;
+create function t.party_country(ship text) returns text language sql stable security definer as $$ select o.country_code::text from public.shipments s join core.organizations o on o.organization_id = s.counterparty_id where s.id = t.id(ship) $$;
 grant execute on all functions in schema t to public;
 set role authenticated;
 select t.as_person('manager');
 select t.lship('BOARD-1');
 select t.ok('shipments by status', 'a running shipment stands in the phase of its open step', t.in_tab('BOARD-1', t.phase_of('BOARD-1')) #>> '{steps,0,id}' = t.ss('BOARD-1', 'l_pay')::text, t.phase_of('BOARD-1'));
+select t.ok('shipments by status', 'the line says the country of its vendor or customer', (select r ->> 'country' = t.party_country('BOARD-1') from t.in_tab('BOARD-1', t.phase_of('BOARD-1')) r));
+select t.ok('shipments by status', 'its orders come with their goods, without a price', (select count(*) = 1 and bool_and(o ->> 'no' = 'PO-UP' and o ->> 'date' is not null and jsonb_array_length(o -> 'lines') > 0 and (o #>> '{lines,0,qty}')::numeric > 0 and (o #>> '{lines,0,ordered}')::numeric >= (o #>> '{lines,0,qty}')::numeric and strpos(o::text, 'price') = 0)
+  from jsonb_array_elements(public.fn_shipment_order_details(t.id('BOARD-1'))) o), public.fn_shipment_order_details(t.id('BOARD-1'))::text);
 select t.ok('shipments by status', 'the manager can do that step', (t.in_tab('BOARD-1', t.phase_of('BOARD-1')) #>> '{steps,0,may}')::boolean);
 select t.done('BOARD-1', 'l_pay');
 select t.ok('shipments by status', 'then the next step waits, and one more is done', (select r #>> '{steps,0,id}' = t.ss('BOARD-1', 'l_advice')::text and (r ->> 'done')::int = 1 from t.in_tab('BOARD-1', t.phase_of('BOARD-1')) r));
@@ -66,5 +70,6 @@ select t.ok('shipments by status', 'a paused one is on hold', t.in_tab('BOARD-1'
 select t.put('BOARD-1', 'status', 'CANCELLED');
 select t.ok('shipments by status', 'a cancelled one offers no step', t.in_tab('BOARD-1', 'CANCELLED') -> 'steps' = '[]');
 select t.as_person('other_manager');
+select t.ok('shipments by status', 'nor its orders', public.fn_shipment_order_details(t.id('BOARD-1')) is null);
 select t.ok('shipments by status', 'another organization sees none of it', not exists (select 1 from unnest(array['TRIGGER', 'PLANNING', 'CANCELLED', 'DELIVERED', 'ON_HOLD']) k where t.tab(k, '', 'BOARD-1') -> 'rows' <> '[]' or t.in_tab('BOARD-1', k) is not null));
 reset role;

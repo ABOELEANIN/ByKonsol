@@ -6,11 +6,11 @@ import { shipmentBoard } from '../data/board'
 import { SHARED, type Board, type BoardQuery } from '../lib/board'
 
 /** The page SHIPMENTS: the chosen tab, module, search and page, and which shipment is open. `first` comes with the page. */
-export function useBoard(first: Board, wanted: string, moved: () => void) {
+export function useBoard(first: Board, wanted: string, moved: () => void, find = '') {
   const [board, setBoard] = useState(first)
-  const [query, setQuery] = useState<BoardQuery>({ tab: first.tab, module: '', search: '', page: 1 })
+  const [query, setQuery] = useState<BoardQuery>({ tab: first.tab, module: '', search: find, page: 1 })
   const [shared, setShared] = useState(wanted === SHARED)
-  const [open, setOpen] = useState('')
+  const [open, setOpen] = useState(() => first.rows.find(r => find && r.ref === find)?.id ?? '')
   const [why, setWhy] = useState('')
   const [busy, setBusy] = useState(false)
   const latest = useLatest()
