@@ -1,14 +1,15 @@
 import { Btn, C, Empty, Field, Input, Select, Td } from '@/shared/ui/kit'
-import { Card, grid, Hint, nowrap, num, RecordWindow, Table, Value, Word } from '@/shared/ui/register'
+import { Card, grid, Hint, nowrap, num, RecordWindow, Table, Tick, Value, Word } from '@/shared/ui/register'
+import { basisName, PRICE_BASES, scopeOf } from '@/shared/lib/priceScope'
 import type { Landed } from '../hooks/useLanded'
 import {
   FEET,
   labelIn,
   money,
   PORT_ROLES,
-  PRICE_BASES,
   priceForm,
   qty,
+  sizesFor,
   STEP_WAYS,
   type Home,
   type Price,
@@ -42,7 +43,13 @@ function Row({ m, on, p }: { m: Landed; on: boolean; p: Price }) {
         <Value>{p.charge_code}</Value>
       </Td>
       <Td>
-        <Word>{labelIn(PRICE_BASES, p.basis)}</Word> <Value>{p.feet ? `${p.feet} ft` : ''}</Value>
+        <Word>{basisName(p.basis)}</Word>{' '}
+        <Value>
+          {scopeOf({
+            ...{ mots: p.mot_codes, code: p.freight_code, feet: p.feet, country: p.country_code },
+            product: p.product_code,
+          })}
+        </Value>
       </Td>
       <Td style={{ ...num, color: C.text }}>
         <Value>
@@ -171,6 +178,52 @@ function PriceSteps({ f, set }: { f: PriceForm; set: Set }) {
   )
 }
 
+/** The shipments a price is for: nothing chosen means all of them */
+function PriceFits({ f, set, home }: { f: PriceForm; set: Set; home: Home }) {
+  const modes = [...new Set(home.sizes.map(s => s.mot))]
+  const sizes = sizesFor(home.sizes, f)
+  const truck = f.basis === 'TRUCK'
+  const mode = (code: string, on: boolean) =>
+    set({ mot_codes: on ? [...f.mot_codes, code] : f.mot_codes.filter(m => m !== code) })
+  return (
+    <>
+      <div style={{ ...grid, marginTop: 12 }}>
+        {(truck || f.basis === 'KG' || f.basis === 'M3') && (
+          <Field label={truck ? 'TRUCK' : 'WEIGHT OR VOLUME'} required={truck}>
+            <Select
+              value={f.freight_code}
+              onChange={freight_code => set({ freight_code })}
+              options={truck ? sizes : [{ value: '', label: 'Every size' }, ...sizes]}
+              placeholder={truck ? 'Choose a truck' : undefined}
+            />
+          </Field>
+        )}
+        <Field label="COUNTRY THE GOODS COME FROM">
+          <Input
+            value={f.country_code}
+            maxLength={2}
+            placeholder="TR"
+            onChange={e => set({ country_code: e.target.value.toUpperCase() })}
+          />
+        </Field>
+        <Field label="PRODUCT">
+          <Input value={f.product_code} maxLength={80} onChange={e => set({ product_code: e.target.value })} />
+        </Field>
+      </div>
+      <div role="group" aria-label="MODES OF TRANSPORT" style={{ marginTop: 12 }}>
+        <Hint>Modes of transport this price is for. None ticked: every mode.</Hint>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 16px' }} translate="no">
+          {modes.map(m => (
+            <Tick key={m} on={f.mot_codes.includes(m)} set={on => mode(m, on)}>
+              {m}
+            </Tick>
+          ))}
+        </div>
+      </div>
+    </>
+  )
+}
+
 export function PriceWindow({ m, home }: { m: Landed; home: Home }) {
   const { row: f, change, close } = m.price
   if (!f) return null
@@ -205,7 +258,7 @@ export function PriceWindow({ m, home }: { m: Landed; home: Home }) {
           />
         </Field>
         <Field label="PRICE FOR">
-          <Select value={f.basis} onChange={basis => set({ basis })} options={PRICE_BASES} />
+          <Select value={f.basis} onChange={basis => set({ basis, freight_code: '' })} options={PRICE_BASES} />
         </Field>
         <Field label="PRICE" required>
           {number('price')}
@@ -246,6 +299,7 @@ export function PriceWindow({ m, home }: { m: Landed; home: Home }) {
           <Input type="date" value={f.valid_to} onChange={e => set({ valid_to: e.target.value })} />
         </Field>
       </div>
+      <PriceFits f={f} set={set} home={home} />
       {f.basis !== 'CONSIGNMENT' && <PriceSteps f={f} set={set} />}
       {f.id && f.used && (
         <Hint>

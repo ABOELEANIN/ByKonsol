@@ -6,7 +6,7 @@ import { newContract } from '../lib/contract'
 import { ContractDrawer } from './ContractDrawer'
 import { ContractsTable } from './ContractsTable'
 
-/** CONTRACTS & TARIFFS: free days and prices per day of demurrage and storage */
+/** CONTRACTS & TARIFFS: the prices of every service, and the free days of demurrage and storage */
 export function ContractsClient({ tenantId, isAdmin }: { tenantId: string; isAdmin: boolean }) {
   const { flash, node } = useToast()
   const m = useContracts(flash)
@@ -15,7 +15,7 @@ export function ContractsClient({ tenantId, isAdmin }: { tenantId: string; isAdm
       <PageHeader
         kicker="MY ORGANIZATION DATA"
         title="CONTRACTS & TARIFFS"
-        sub="Free days and prices per day of demurrage and storage. My MAP works out the cost of a shipment from the contract chosen on its page."
+        sub="What each service costs, by contract or by tariff. Demurrage and storage are entered here, all other prices in LANDED COST under PRICES OF CONTRACTS."
         right={<Btn onClick={() => m.setForm(newContract())}>+ NEW CONTRACT</Btn>}
       />
       <NoAnswer why={m.why} again={m.load} />

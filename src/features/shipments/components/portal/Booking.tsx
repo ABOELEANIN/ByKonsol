@@ -4,7 +4,18 @@ import { createClient } from '@/infra/supabase/client'
 import { errorText } from '@/shared/lib/format'
 import { Btn } from '@/shared/ui/kit'
 import { answerBooking } from '../../data/shipments'
-import { formOf, lacking, toSave, type DetailForm, type MyBooking } from '../../lib/journey'
+import {
+  answerKeys,
+  formOf,
+  lacking,
+  lackingAnswer,
+  loadingsOf,
+  toSave,
+  type DetailForm,
+  type MyBooking,
+} from '../../lib/journey'
+import { LoadingBoxes, LoadingView } from '../detail/bookingBoxes'
+import { AfterBooking } from '../detail/bookingPapers'
 import { Field, grid, Shown } from '../detail/fields'
 import { DetailBoxes, DetailsView, Part, RouteView, Standing, Words, Wrong } from '../detail/journeyParts'
 import { font } from '../detail/look'
@@ -26,6 +37,18 @@ function Cargo({ b }: { b: MyBooking }) {
       <Field shown label="EQUIPMENT">
         <Shown value={b.equipment ?? ''} />
       </Field>
+      <Field shown label={b.side === 'SHIPPER' ? 'SHIPPER' : 'CONSIGNEE'}>
+        {b.parties.map(p => (
+          <Shown key={p.id} value={p.name} />
+        ))}
+      </Field>
+      {b.acids && (
+        <Field shown label="ACID NUMBER">
+          {b.acids.map(a => (
+            <Shown key={a.party ?? ''} value={a.no ?? ''} />
+          ))}
+        </Field>
+      )}
       <Field shown label="GOODS">
         {b.goods.map((g, i) => (
           <Shown key={i} value={[g.name, [g.qty, g.uom].filter(Boolean).join(' ')].join(' · ')} />
@@ -41,14 +64,19 @@ function Cargo({ b }: { b: MyBooking }) {
 }
 
 function Answer({ b, onSent }: { b: MyBooking; onSent: (now: MyBooking) => void }) {
-  const [form, setForm] = useState<DetailForm>(() => formOf(b.now, b.fields.show))
+  const keys = [...b.fields.show, ...answerKeys(b)]
+  const several = b.parties.length > 1
+  const [form, setForm] = useState<DetailForm>(() => formOf(b.now, keys))
+  const [days, setDays] = useState(() => loadingsOf(b.parties))
   const [busy, setBusy] = useState(false)
   const [why, setWhy] = useState('')
   const set = (k: keyof DetailForm, v: string) => setForm(f => ({ ...f, [k]: v }))
-  const left = lacking(b.fields, form)
+  const left = lacking(b.fields, form) + lackingAnswer(b, form, days)
   const send = async () => {
     setBusy(true)
-    const { data, error } = await answerBooking(createClient(), { p_shipment: b.id, p: toSave(form) })
+    const { data, error } = await answerBooking(createClient(), {
+      ...{ p_shipment: b.id, p: { ...toSave(form), ...(several && { loadings: days }) } },
+    })
     setBusy(false)
     if (error) return setWhy(errorText(error))
     onSent(data as MyBooking)
@@ -62,7 +90,8 @@ function Answer({ b, onSent }: { b: MyBooking; onSent: (now: MyBooking) => void 
             : 'Fill in the details of the booking.'
         }
       />
-      <DetailBoxes of={b} keys={b.fields.show} form={form} set={set} must />
+      <DetailBoxes of={b} keys={keys} form={form} set={set} must />
+      {several && <LoadingBoxes parties={b.parties} days={days} set={setDays} must={b.fields.answer_need.length > 0} />}
       <Words label="REMARK" value={form.remark} set={v => set('remark', v)} />
       <Wrong text={why} />
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'center', marginTop: 18 }}>
@@ -98,14 +127,24 @@ export default function Booking({ booking }: { booking: MyBooking }) {
       </Part>
       <Part title="BOOKING">
         <Standing booking={b.booking} of={b} />
-        {asks ? <Answer b={b} onSent={sent} /> : <DetailsView of={b} keys={b.fields.show} />}
+        {asks ? (
+          <Answer b={b} onSent={sent} />
+        ) : (
+          <>
+            <DetailsView of={b} keys={[...b.fields.show, ...answerKeys(b)]} />
+            <LoadingView parties={b.parties} />
+          </>
+        )}
       </Part>
-      {!b.open && <Said text="This request is closed." />}
+      {!b.running && <Said text="This request is closed." />}
       {b.open && !asks && (
-        <Btn variant="ghost" onClick={() => setAgain(true)}>
-          CHANGE THE DETAILS
-        </Btn>
+        <div style={{ marginBottom: 20 }}>
+          <Btn variant="ghost" onClick={() => setAgain(true)}>
+            CHANGE THE DETAILS
+          </Btn>
+        </div>
       )}
+      <AfterBooking<MyBooking> {...{ id: b.id, of: b, may: true, logistics: false, onDone: setB }} />
     </div>
   )
 }

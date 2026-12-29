@@ -20,7 +20,7 @@ type Ship = {
   request?: boolean
   plan?: { planned_at: string | null } | null
   /** Nothing for a shipping request */
-  journey?: Pick<Journey, 'now' | 'booking'> | null
+  journey?: Pick<Journey, 'now' | 'booking' | 'finished'> | null
 }
 
 const stepStatusColor: Record<string, string> = {

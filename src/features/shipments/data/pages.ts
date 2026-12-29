@@ -27,9 +27,7 @@ export const shipmentView = (db: Db, id: string) => db.from('v_shipments').selec
 export const shipmentDetail = (db: Db, id: string) =>
   db
     .from('shipments')
-    .select(
-      'port_of_loading, port_of_discharge, incoterm, bl_type, bl_originals, description, tenant_id, flow_version, created_at',
-    )
+    .select('port_of_loading, port_of_discharge, incoterm, description, tenant_id, flow_version, created_at')
     .eq('id', id)
     .single()
 

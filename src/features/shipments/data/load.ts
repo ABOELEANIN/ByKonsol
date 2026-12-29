@@ -14,10 +14,6 @@ export const loadOf = (db: Db, id: string) => db.rpc('fn_load', { p_load: id })
 /** public.fn_shipment_load: the requests and equipment of a shipment, or where a request is loaded. */
 export const shipmentLoad = (db: Db, shipment: string) => db.rpc('fn_shipment_load', { p_shipment: shipment })
 
-/** public.fn_shipment_bl_save: the bill of lading of a shipment, filled in by the Logistics team. */
-export const saveBill = (db: Db, shipment: string, p: Json) =>
-  db.rpc('fn_shipment_bl_save', { p_shipment: shipment, p })
-
 /** public.fn_load_submit: one service provider gives the number at once; several go to the Logistics Manager or Director. */
 export const submitLoad = (db: Db, p: Json) => db.rpc('fn_load_submit', { p })
 

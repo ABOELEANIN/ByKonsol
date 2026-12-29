@@ -23,6 +23,24 @@ export type Level = {
   /** null: nothing has ended yet, so nobody can say */
   met: boolean | null
 }
+/** A price of a contract or tariff (ops.contract_price); entered on the page LANDED COST */
+export type ContractPrice = {
+  charge: string
+  name: string | null
+  /** The service in Goods & Services, and its name in the other languages */
+  service: string | null
+  names: Record<string, string> | null
+  basis: string
+  price: number
+  minimum: number | null
+  free: number | null
+  feet: number | null
+  mots: string[] | null
+  code: string | null
+  country: string | null
+  product: string | null
+  port: string | null
+}
 export type Contract = {
   id: string
   tenant_id: string | null
@@ -44,6 +62,8 @@ export type Contract = {
   versions?: { from: string | null; until: string; lines: number }[]
   levels?: Level[]
   lines: Line[]
+  /** For those who may see prices */
+  prices?: ContractPrice[]
 }
 export type StepForm = { from: string; price: string }
 export type LineForm = { svc: string; port: string; size: string; basis: string; free: string; steps: StepForm[] }
@@ -69,6 +89,7 @@ export const PARTY = [
   ...LSP_CHOICES,
   { value: 'CARRIER', label: 'Other carrier (air, rail, courier)' },
   { value: 'INSURER', label: 'Insurer' },
+  { value: 'AUTHORITY', label: 'Authority (port, road, customs)' },
   { value: 'SUPPLIER', label: 'Supplier' },
   { value: 'OTHER', label: 'Other' },
 ]
@@ -90,6 +111,9 @@ export const MEASURES: { value: Measure; label: string }[] = [
   { value: 'PORT_DAYS', label: 'Days of a container in the port' },
   { value: 'ARRIVAL_DELAY', label: 'Days after the planned arrival' },
 ]
+/** The prices under their service, each service once */
+export const byService = (prices: ContractPrice[]) =>
+  [...new Set(prices.map(p => p.charge))].map(charge => ({ charge, prices: prices.filter(p => p.charge === charge) }))
 export const labelIn = (list: { value: string; label: string }[], value: string) =>
   list.find(x => x.value === value)?.label || value
 
