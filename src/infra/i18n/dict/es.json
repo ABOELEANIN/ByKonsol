@@ -12251,5 +12251,15 @@
   "Records of other organizations are never offered.": "Nunca se ofrecen registros de otras organizaciones.",
   "Shared lists": "Listas compartidas",
   "Ports and places": "Puertos y lugares",
-  "Your organization's records": "Registros de su organización"
+  "Your organization's records": "Registros de su organización",
+  "MULTIMODAL": "MULTIMODAL",
+  "Carriage Paid To": "Transporte pagado hasta",
+  "Carriage and Insurance Paid To": "Transporte y seguro pagados hasta",
+  "Delivered At Place": "Entregado en el lugar",
+  "Delivered at Place Unloaded": "Entregado en lugar descargado",
+  "Delivered Duty Paid": "Entregado con derechos pagados",
+  "Free Alongside Ship": "Franco al costado del buque",
+  "Free On Board": "Libre a bordo",
+  "Cost and Freight": "Costo y flete",
+  "Cost, Insurance and Freight": "Coste, seguro y flete"
 }

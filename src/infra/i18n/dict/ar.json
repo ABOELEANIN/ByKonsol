@@ -12251,5 +12251,15 @@
   "Records of other organizations are never offered.": "لا تُعرض أبدًا سجلات المؤسسات الأخرى.",
   "Shared lists": "القوائم المشتركة",
   "Ports and places": "الموانئ والأماكن",
-  "Your organization's records": "سجلات مؤسستك"
+  "Your organization's records": "سجلات مؤسستك",
+  "MULTIMODAL": "متعدد الوسائط",
+  "Carriage Paid To": "النقل مدفوع الأجرة إلى",
+  "Carriage and Insurance Paid To": "النقل والتأمين مدفوعان حتى",
+  "Delivered At Place": "التسليم في المكان المحدد",
+  "Delivered at Place Unloaded": "التسليم في المكان بعد التفريغ",
+  "Delivered Duty Paid": "التسليم بعد سداد الرسوم",
+  "Free Alongside Ship": "التسليم بجانب السفينة",
+  "Free On Board": "التسليم على ظهر السفينة",
+  "Cost and Freight": "التكلفة والشحن",
+  "Cost, Insurance and Freight": "التكلفة والتأمين والشحن"
 }

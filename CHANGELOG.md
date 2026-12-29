@@ -7,6 +7,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- Every field where an Incoterm is chosen shows two groups, MULTIMODAL (EXW, FCS, FCC, CPT, CIP, DAP, DPU, DDP) and MARITIME (FAS, FOB, CFR, CIF), each term with its name, in 12 languages: the
+  new shipping request, purchase and sales orders, the check of an upload and the customs invoice. The pages of a shipment show the name beside the code.
 - My MAP and the consignments of Landed cost are filtered by master category of transport, OFR, AFR, IRF and DRF, instead of sea, air, road, rail and express. The buttons come from Master Data.
 - An organization can give its own column (+ COLUMNS) the type Lookup: the value is chosen from countries, ports, currencies, units, HS codes, modes of transport, or its own vendors,
   customers, goods & services and locations & sites. The database offers no records of another organization.

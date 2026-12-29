@@ -1,3 +1,4 @@
+import { incotermLabel } from '@/shared/lib/incoterms'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/infra/supabase/server'
 import { ComparisonLater, type Comparison } from '@/features/shipments/comparison'
@@ -25,7 +26,7 @@ export default async function ComparisonPage(props: { params: Promise<{ id: stri
       />
       <PageName
         icon={<Sign name="quote-comparison" size={30} />}
-        sub={[comparison.no, s.ref, s.mot, s.incoterm].filter(Boolean).join(' · ')}
+        sub={[comparison.no, s.ref, s.mot, incotermLabel(s.incoterm)].filter(Boolean).join(' · ')}
       >
         THE COMPARISON
       </PageName>

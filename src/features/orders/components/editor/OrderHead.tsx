@@ -1,6 +1,7 @@
 'use client'
 import CurrencySelect from '@/shared/ui/CurrencySelect'
-import { C, Field, Input } from '@/shared/ui/kit'
+import { incotermOptions } from '@/shared/lib/incoterms'
+import { C, Field, Input, Select } from '@/shared/ui/kit'
 import CompanyColumnsButton, { CompanyFields } from '@/features/master-data/companyColumns'
 import type { Draft } from '../../lib/orderRules'
 import { today } from '../../lib/ordersShared'
@@ -30,19 +31,14 @@ export function OrderHead({ m, draft }: { m: OrdersM; draft: Draft }) {
           />
         </Field>
         <Field label="INCOTERM">
-          <select
+          <Select
             aria-label="Incoterm"
             value={draft.incoterm}
-            onChange={e => setDraft({ ...draft, incoterm: e.target.value })}
+            onChange={v => setDraft({ ...draft, incoterm: v })}
             style={cellIn}
-          >
-            <option value="">Select…</option>
-            {incoterms.map(i => (
-              <option key={i.code} value={i.code}>
-                {i.code} · {i.name}
-              </option>
-            ))}
-          </select>
+            placeholder="Select…"
+            options={incotermOptions(incoterms)}
+          />
         </Field>
         <Field label="CURRENCY">
           <CurrencySelect value={draft.currency} onChange={v => setDraft({ ...draft, currency: v })} style={cellIn} />

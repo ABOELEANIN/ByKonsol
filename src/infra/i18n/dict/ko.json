@@ -12251,5 +12251,15 @@
   "Records of other organizations are never offered.": "다른 조직의 기록은 절대 제공되지 않습니다.",
   "Shared lists": "공유 목록",
   "Ports and places": "항구 및 장소",
-  "Your organization's records": "귀 조직의 기록"
+  "Your organization's records": "귀 조직의 기록",
+  "MULTIMODAL": "복합운송",
+  "Carriage Paid To": "운송비 지급 완료",
+  "Carriage and Insurance Paid To": "운송 및 보험료 지급 한도",
+  "Delivered At Place": "도착지 인도",
+  "Delivered at Place Unloaded": "하역 장소 인도",
+  "Delivered Duty Paid": "관세지급인도",
+  "Free Alongside Ship": "선측인도",
+  "Free On Board": "본선인도",
+  "Cost and Freight": "원가 및 운임",
+  "Cost, Insurance and Freight": "운임·보험료 포함"
 }

@@ -12251,5 +12251,15 @@
   "Records of other organizations are never offered.": "Записи других организаций никогда не предлагаются.",
   "Shared lists": "Общие списки",
   "Ports and places": "Порты и места",
-  "Your organization's records": "Записи вашей организации"
+  "Your organization's records": "Записи вашей организации",
+  "MULTIMODAL": "МУЛЬТИМОДАЛЬНЫЙ",
+  "Carriage Paid To": "Перевозка оплачена до",
+  "Carriage and Insurance Paid To": "Перевозка и страхование оплачены до",
+  "Delivered At Place": "Поставка до места назначения",
+  "Delivered at Place Unloaded": "Поставка в месте разгрузки",
+  "Delivered Duty Paid": "Поставка с уплатой пошлины",
+  "Free Alongside Ship": "Франко вдоль борта судна",
+  "Free On Board": "Франко-борт",
+  "Cost and Freight": "Стоимость и фрахт",
+  "Cost, Insurance and Freight": "Стоимость, страхование и фрахт"
 }

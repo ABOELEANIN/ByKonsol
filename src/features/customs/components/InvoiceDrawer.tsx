@@ -2,7 +2,7 @@
 
 import type { Dispatch, SetStateAction } from 'react'
 import { C, mono, exo, Btn, Th, Td, Drawer, Field, Select, Input } from '@/shared/ui/kit'
-import { FCA_PLACES, INCOTERMS } from '@/shared/lib/incoterms'
+import { incotermOptions } from '@/shared/lib/incoterms'
 import { textCell, hsCell } from './customsCells'
 import { dt, money, INV_DIRS } from '../lib/customs'
 import type { Customs } from '../hooks/useCustoms'
@@ -131,7 +131,7 @@ function InvoiceHead({ m, inv, setInv }: { m: Customs; inv: Inv; setInv: SetInv 
           value={inv.incoterm || ''}
           onChange={(v: string) => setI('incoterm', v)}
           placeholder="None"
-          options={INCOTERMS.map(i => ({ value: i, label: [i, FCA_PLACES[i]].filter(Boolean).join(' · ') }))}
+          options={incotermOptions()}
         />
       </Field>
       <Field label="SHIPMENT">

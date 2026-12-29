@@ -12251,5 +12251,15 @@
   "Records of other organizations are never offered.": "他の組織のレコードが表示されることはありません。",
   "Shared lists": "共有リスト",
   "Ports and places": "港と場所",
-  "Your organization's records": "自組織のレコード"
+  "Your organization's records": "自組織のレコード",
+  "MULTIMODAL": "複合輸送",
+  "Carriage Paid To": "輸送費支払済み",
+  "Carriage and Insurance Paid To": "輸送費・保険料支払い込み",
+  "Delivered At Place": "仕向地持込渡し",
+  "Delivered at Place Unloaded": "荷卸し地持込渡し",
+  "Delivered Duty Paid": "関税込み持込渡し",
+  "Free Alongside Ship": "船側渡し",
+  "Free On Board": "本船渡し",
+  "Cost and Freight": "コスト・アンド・フレイト",
+  "Cost, Insurance and Freight": "運賃・保険料込み"
 }

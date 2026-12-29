@@ -12251,5 +12251,15 @@
   "Records of other organizations are never offered.": "अन्य संगठनों के रिकॉर्ड कभी नहीं दिखाए जाते।",
   "Shared lists": "साझा सूचियाँ",
   "Ports and places": "बंदरगाह और स्थान",
-  "Your organization's records": "आपके संगठन के रिकॉर्ड"
+  "Your organization's records": "आपके संगठन के रिकॉर्ड",
+  "MULTIMODAL": "मल्टीमॉडल",
+  "Carriage Paid To": "परिवहन शुल्क अदा किया गया तक",
+  "Carriage and Insurance Paid To": "परिवहन और बीमा प्रदत्त तक",
+  "Delivered At Place": "स्थान पर वितरित",
+  "Delivered at Place Unloaded": "स्थान पर अनलोड करके दिया गया",
+  "Delivered Duty Paid": "शुल्क चुकाकर वितरित",
+  "Free Alongside Ship": "जहाज़ के बगल में निःशुल्क",
+  "Free On Board": "फ्री ऑन बोर्ड",
+  "Cost and Freight": "लागत और माल भाड़ा",
+  "Cost, Insurance and Freight": "लागत, बीमा और माल ढुलाई"
 }

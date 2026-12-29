@@ -12251,5 +12251,15 @@
   "Records of other organizations are never offered.": "Diğer kuruluşların kayıtları hiçbir zaman sunulmaz.",
   "Shared lists": "Ortak listeler",
   "Ports and places": "Limanlar ve yerler",
-  "Your organization's records": "Kuruluşunuzun kayıtları"
+  "Your organization's records": "Kuruluşunuzun kayıtları",
+  "MULTIMODAL": "ÇOK MODLU",
+  "Carriage Paid To": "Taşıma Ücreti Ödenmiş",
+  "Carriage and Insurance Paid To": "Taşıma ve Sigorta Ödenmiş Olarak",
+  "Delivered At Place": "Belirtilen Yerde Teslim",
+  "Delivered at Place Unloaded": "Boşaltma Yerinde Teslim",
+  "Delivered Duty Paid": "Gümrük Vergisi Ödenmiş Teslim",
+  "Free Alongside Ship": "Gemi Yanında Teslim",
+  "Free On Board": "Gemi Üzerinde Teslim",
+  "Cost and Freight": "Maliyet ve Navlun",
+  "Cost, Insurance and Freight": "Maliyet, Sigorta ve Navlun"
 }

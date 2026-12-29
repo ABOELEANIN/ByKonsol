@@ -12251,5 +12251,15 @@
   "Records of other organizations are never offered.": "绝不会提供其他组织的记录。",
   "Shared lists": "共享列表",
   "Ports and places": "港口和地点",
-  "Your organization's records": "贵组织的记录"
+  "Your organization's records": "贵组织的记录",
+  "MULTIMODAL": "多式联运",
+  "Carriage Paid To": "运费付至",
+  "Carriage and Insurance Paid To": "运费和保险费付至",
+  "Delivered At Place": "目的地交货",
+  "Delivered at Place Unloaded": "卸货地交货",
+  "Delivered Duty Paid": "完税后交货",
+  "Free Alongside Ship": "船边交货",
+  "Free On Board": "船上交货",
+  "Cost and Freight": "成本加运费",
+  "Cost, Insurance and Freight": "成本、保险费加运费"
 }
