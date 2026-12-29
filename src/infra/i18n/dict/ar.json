@@ -5272,8 +5272,9 @@
   "Free days not entered": "لم يتم إدخال الأيام المجانية",
   "days over the free days": "يوم بعد الأيام المجانية",
   "Returned in the free days": "أُعيدت خلال الأيام المجانية",
-  "free days left": "متبقٍ من الأيام المجانية",
-  "days in storage": "يوم في التخزين",
+  "until demurrage": "متبقٍ حتى غرامة التأخير",
+  "in demurrage": "في غرامة التأخير",
+  "in storage": "في التخزين",
   "days stored": "يوم تخزين",
   "Charged days": "الأيام المحتسبة",
   "No price entered": "لم يتم إدخال السعر",
@@ -12337,5 +12338,15 @@
   "It stops by itself after 2 hours. The pages show your own organization again.": "يتوقف تلقائيًا بعد ساعتين. تعرض الصفحات مؤسستك أنت من جديد.",
   "Column {a}: {b} is not in the list of this column. Write a code from the list.": "العمود {a}: القيمة {b} ليست في قائمة هذا العمود. اكتب رمزًا من القائمة.",
   "Row {a}, column {b}: {c} is not in the list of this column. Values that are not in a list: {d}. Write codes from the lists and import again.": "الصف {a}، العمود {b}: القيمة {c} ليست في قائمة هذا العمود. عدد القيم غير الموجودة في قائمة: {d}. اكتب رموزًا من القوائم ثم استورد مرة أخرى.",
-  "Write a code from the list of this column": "اكتب رمزًا من قائمة هذا العمود"
+  "Write a code from the list of this column": "اكتب رمزًا من قائمة هذا العمود",
+  "MULTIMODAL": "متعدد الوسائط",
+  "Carriage Paid To": "النقل مدفوع الأجرة إلى",
+  "Carriage and Insurance Paid To": "النقل والتأمين مدفوعان حتى",
+  "Delivered At Place": "التسليم في المكان المحدد",
+  "Delivered at Place Unloaded": "التسليم في المكان بعد التفريغ",
+  "Delivered Duty Paid": "التسليم بعد سداد الرسوم",
+  "Free Alongside Ship": "التسليم بجانب السفينة",
+  "Free On Board": "التسليم على ظهر السفينة",
+  "Cost and Freight": "التكلفة والشحن",
+  "Cost, Insurance and Freight": "التكلفة والتأمين والشحن"
 }

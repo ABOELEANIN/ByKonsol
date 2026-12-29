@@ -91,6 +91,8 @@ select t.ok('landed cost', 'back on the last free day it costs nothing', pg_temp
 select t.refused('landed cost', 'one shipment has prices in one currency', t.box('SHIP-L1', 'MSCU1004007', 5, '{"currency": "USD"}'), 'are in EGP');
 reset role;
 select t.ok('V5.0', '7: MY MAP counts each container by its own day as well', ops.fn_port_days(t.id('SHIP-L1')) -> 'boxes' ->> 'cost' = '1000.0000', ops.fn_port_days(t.id('SHIP-L1'))::text);
+select t.ok('My MAP', 'each container has its own timers: the free days end at the end of the last one, and the days charged after its return are its own',
+  (select string_agg((e ->> 'over') || ' ' || (((e ->> 'ends')::timestamptz - (e ->> 'back')::timestamptz) < interval '0') || ' ' || (e ->> 'out' is not null), ', ' order by e ->> 'no') from jsonb_array_elements(ops.fn_port_days(t.id('SHIP-L1')) -> 'each') e) = '3 true true, 7 true true, 0 false true', (ops.fn_port_days(t.id('SHIP-L1')) -> 'each')::text);
 -- a contract gives a price for 40 feet: a container written as 40HC gets it too (tried and taken back)
 do $$
 declare v_c uuid := gen_random_uuid(); v_l uuid := gen_random_uuid(); v_s uuid := t.id('SHIP-L1'); v_got text;

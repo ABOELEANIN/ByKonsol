@@ -5272,8 +5272,9 @@
   "Free days not entered": "未输入免费天数",
   "days over the free days": "天超出免费期",
   "Returned in the free days": "在免费期内归还",
-  "free days left": "免费期剩余",
-  "days in storage": "天在库",
+  "until demurrage": "后开始计滞期费",
+  "in demurrage": "滞期中",
+  "in storage": "在库",
   "days stored": "天已存放",
   "Charged days": "计费天数",
   "No price entered": "未输入价格",
@@ -12337,5 +12338,15 @@
   "It stops by itself after 2 hours. The pages show your own organization again.": "2小时后自动停止。页面重新显示您自己的组织。",
   "Column {a}: {b} is not in the list of this column. Write a code from the list.": "列 {a}：{b} 不在该列的列表中。请填写列表中的代码。",
   "Row {a}, column {b}: {c} is not in the list of this column. Values that are not in a list: {d}. Write codes from the lists and import again.": "行 {a}，列 {b}：{c} 不在该列的列表中。不在列表中的值：{d}。请填写列表中的代码并重新导入。",
-  "Write a code from the list of this column": "请填写该列列表中的代码"
+  "Write a code from the list of this column": "请填写该列列表中的代码",
+  "MULTIMODAL": "多式联运",
+  "Carriage Paid To": "运费付至",
+  "Carriage and Insurance Paid To": "运费和保险费付至",
+  "Delivered At Place": "目的地交货",
+  "Delivered at Place Unloaded": "卸货地交货",
+  "Delivered Duty Paid": "完税后交货",
+  "Free Alongside Ship": "船边交货",
+  "Free On Board": "船上交货",
+  "Cost and Freight": "成本加运费",
+  "Cost, Insurance and Freight": "成本、保险费加运费"
 }

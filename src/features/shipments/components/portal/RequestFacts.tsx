@@ -1,4 +1,5 @@
 'use client'
+import { incotermLabel } from '@/shared/lib/incoterms'
 import { modesOf } from '@/shared/lib/loadTypes'
 import { LoadSign } from '@/shared/ui/LoadSign'
 import type { MyTender } from '../../lib/quote'
@@ -32,7 +33,7 @@ export function RequestFacts({ request: r }: { request: MyTender }) {
           </span>
         </Field>
         <Field shown label="INCOTERM">
-          <Shown value={r.incoterm ?? ''} />
+          <Shown words value={incotermLabel(r.incoterm)} />
         </Field>
       </div>
       <div className="byk-kpi" style={grid}>
