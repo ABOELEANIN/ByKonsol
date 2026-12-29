@@ -66,11 +66,11 @@ describe('what is drawn', () => {
     expect(names.map(n => placeKind('SITE', n))).toEqual(['FACTORY', 'OFFICE', 'WAREHOUSE', 'ZONE', 'ZONE'])
     expect(placeKind('PORT', 'Mill')).toBe('PORT')
   })
-  it('a load has a few units, never none and never too many', () => {
+  it('a load has its real number of containers, one pallet by air, and a few pallets by road', () => {
     const units = (more: object) => cargoUnits(ship(more))
-    expect([units({}), units({ containers: Array(9).fill('C') })]).toEqual([1, 4])
+    expect([units({}), units({ containers: Array(9).fill('C') })]).toEqual([1, 9])
     const air = [{}, { gross_kg: 3000 }, { gross_kg: 90000 }].map(m => units({ mode: 'AIR', ...m }))
-    expect(air).toEqual([1, 2, 4])
+    expect(air).toEqual([1, 1, 1])
     const land = [{}, { packages: 25 }, { packages: 900 }].map(m => units({ mode: 'LAND', ...m }))
     expect(land).toEqual([1, 3, 6])
     expect([placeKey(ship({ place_code: 'EGALY' })), placeKey(ship({ lat: 1, lon: 2 }))]).toEqual(['EGALY', '1,2'])

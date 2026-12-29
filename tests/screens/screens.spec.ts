@@ -12138,6 +12138,8 @@ test('goods, bills of material, external organizations and locations: read from 
   screenSql(`insert into public.mdx_tables (code, title, grp, kind, scope, cols, key_cols, access)
     select 'LOC', 'LOCATIONS & SITES', 'MASTER DATA', 'Master', 'company', '[{"n": "LOC_CODE", "t": "text"}, {"n": "LOC_NAME", "t": "text"}]', '{LOC_CODE}', '{"lm": "O", "int": "R", "ext": "O"}'
      where not exists (select 1 from public.mdx_tables where code = 'LOC')`)
+  screenSql(`insert into public.organization_columns (tenant_id, target, col_key, label, col_type, options)
+    select tenant_id, 'ITM', 'X_USED_IN', 'Used in', 'lookup', '{"table": "ITM"}' from public.users where username = 'other_manager'`)
   await signIn(page, 'other_manager')
   await page.goto('/settings')
   const main = page.getByRole('main')
@@ -12166,6 +12168,8 @@ test('goods, bills of material, external organizations and locations: read from 
     if (lines[0].startsWith('Made')) await drawer.getByLabel(/^Approve them at once/).check()
     await drawer.getByRole('button', { name: 'UPLOAD', exact: true }).click()
     await expect(drawer.getByRole('status')).toHaveText(result)
+    if (lines[0].endsWith('Used in'))
+      await expect(drawer.getByText(/^Column Used in: NOPE is not in the list/)).toBeVisible()
     await drawer.getByRole('button', { name: 'CLOSE', exact: true }).last().click()
   }
 
@@ -12173,11 +12177,12 @@ test('goods, bills of material, external organizations and locations: read from 
   await expect(main.getByText(/^Goods & services are read from a source only/)).toBeVisible()
   await expect(main.getByRole('button', { name: /NEW GOODS/ })).toHaveCount(0)
   await upload(
-    '2 added1 not uploaded',
-    'Goods/Service Code,Description,Made In-house',
-    'UP-1,Bread,Y',
-    'UP-2,Flour,',
-    'UP-3,,',
+    '2 added2 not uploaded',
+    'Goods/Service Code,Description,Made In-house,Used in',
+    'UP-1,Bread,Y,',
+    'UP-2,Flour,,',
+    'UP-3,,,',
+    'UP-4,Yeast,,NOPE',
   )
   await main.getByRole('button', { name: 'EXPAND' }).first().click()
   await main.getByText('UP-1', { exact: true }).click()
