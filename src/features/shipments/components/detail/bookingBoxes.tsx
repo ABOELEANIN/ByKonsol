@@ -22,7 +22,8 @@ export function Acids({ id, acids, may, onDone }: AcidProps) {
     onDone(now)
   })
   const boxes = may && open
-  const right = acids.some(a => form[keyOf(a)]?.trim()) && acids.every(a => /^(\d{19})?$/.test(form[keyOf(a)].trim()))
+  const filled = acids.map(a => form[keyOf(a)].trim()).filter(Boolean)
+  const right = filled.length > 0 && filled.every(no => /^\d{19}$/.test(no))
   return (
     <Part title="ACID NUMBER, BEFORE THE BOOKING">
       <div className="byk-kpi" style={wide(280)}>
