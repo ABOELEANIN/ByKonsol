@@ -12336,5 +12336,15 @@
   "It stops by itself after 2 hours. The pages show your own organization again.": "2 saat sonra kendiliğinden durur. Sayfalar yeniden kendi kuruluşunuzu gösteriyor.",
   "Column {a}: {b} is not in the list of this column. Write a code from the list.": "{a} sütunu: {b} bu sütunun listesinde yok. Listeden bir kod yazın.",
   "Row {a}, column {b}: {c} is not in the list of this column. Values that are not in a list: {d}. Write codes from the lists and import again.": "{a} satırı, {b} sütunu: {c} bu sütunun listesinde yok. Bir listede bulunmayan değerler: {d}. Listelerdeki kodları yazın ve yeniden içe aktarın.",
-  "Write a code from the list of this column": "Bu sütunun listesinden bir kod yazın"
+  "Write a code from the list of this column": "Bu sütunun listesinden bir kod yazın",
+  "MULTIMODAL": "ÇOK MODLU",
+  "Carriage Paid To": "Taşıma Ücreti Ödenmiş",
+  "Carriage and Insurance Paid To": "Taşıma ve Sigorta Ödenmiş Olarak",
+  "Delivered At Place": "Belirtilen Yerde Teslim",
+  "Delivered at Place Unloaded": "Boşaltma Yerinde Teslim",
+  "Delivered Duty Paid": "Gümrük Vergisi Ödenmiş Teslim",
+  "Free Alongside Ship": "Gemi Yanında Teslim",
+  "Free On Board": "Gemi Üzerinde Teslim",
+  "Cost and Freight": "Maliyet ve Navlun",
+  "Cost, Insurance and Freight": "Maliyet, Sigorta ve Navlun"
 }

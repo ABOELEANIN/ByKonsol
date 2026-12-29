@@ -1,4 +1,4 @@
-import { incotermWarning } from '@/shared/lib/incoterms'
+import { incotermLabel, incotermWarning } from '@/shared/lib/incoterms'
 import { isOwn, partsOf, whoOf, type ShipmentServices } from '../../lib/services'
 import { Field, grid, Shown } from './fields'
 import { font } from './look'
@@ -17,7 +17,7 @@ export function Terms({ of }: { of: ShipmentServices }) {
     <div style={{ borderBottom: '1px solid var(--byk-border)', paddingBottom: 16, marginBottom: 16 }}>
       <div className="byk-kpi" style={grid}>
         <Field shown label="INCOTERM">
-          <Shown value={[incoterm.code, incoterm.name].filter(Boolean).join(' · ')} />
+          <Shown words value={incotermLabel(incoterm.code, incoterm.name || undefined)} />
         </Field>
         {partsOf(incoterm, of.module === 'FIN' || of.module === 'FOU').map(([part, who]) => (
           <Field key={part} shown label={part}>

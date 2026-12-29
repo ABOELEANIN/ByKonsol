@@ -5609,7 +5609,7 @@ test('the page of a shipment: its head, its facts and its steps in order', async
       await expect(inside).toBeVisible({ timeout: 500 })
     }).toPass()
   await opened('SHIPMENT DETAILS', main.getByText('INCOTERM', { exact: true }))
-  await expect(main.getByText('FOB', { exact: true }).first()).toBeVisible()
+  await expect(main.getByText('FOB · Free On Board', { exact: true }).first()).toBeVisible()
   await expect(main.getByText('PORT OF LOADING', { exact: true })).toHaveCount(0) // it has none
   await expect(main.getByText('STEPS', { exact: true })).toBeVisible()
   await expect(main.getByText('3/3', { exact: true })).toBeVisible()

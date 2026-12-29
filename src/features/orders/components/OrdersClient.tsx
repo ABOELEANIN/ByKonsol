@@ -5,10 +5,10 @@ import { Opt } from '../lib/ordersShared'
 import { useOrders } from './useOrders'
 import OrdersTop from './OrdersTop'
 import OrdersTable from './OrdersTable'
-import OrderEditor from './OrderEditor'
 import { useOrderTabs } from './approved/OrderTabs'
 
-// windows that a person opens now and then are loaded when they open
+// windows that a person opens now and then are loaded when they open; the editor right after the page itself
+const OrderEditor = dynamic(() => import('./OrderEditor'), { loading: () => null })
 const OrderUpload = dynamic(() => import('./OrderUpload'), { loading: () => null })
 const OrderQuantities = dynamic(() => import('./OrderQuantities').then(m => m.OrderQuantities), { loading: () => null })
 

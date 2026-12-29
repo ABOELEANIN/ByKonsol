@@ -12336,5 +12336,15 @@
   "It stops by itself after 2 hours. The pages show your own organization again.": "Se detiene solo después de 2 horas. Las páginas vuelven a mostrar su propia organización.",
   "Column {a}: {b} is not in the list of this column. Write a code from the list.": "Columna {a}: {b} no está en la lista de esta columna. Escriba un código de la lista.",
   "Row {a}, column {b}: {c} is not in the list of this column. Values that are not in a list: {d}. Write codes from the lists and import again.": "Fila {a}, columna {b}: {c} no está en la lista de esta columna. Valores que no están en una lista: {d}. Escriba códigos de las listas e importe de nuevo.",
-  "Write a code from the list of this column": "Escriba un código de la lista de esta columna"
+  "Write a code from the list of this column": "Escriba un código de la lista de esta columna",
+  "MULTIMODAL": "MULTIMODAL",
+  "Carriage Paid To": "Transporte pagado hasta",
+  "Carriage and Insurance Paid To": "Transporte y seguro pagados hasta",
+  "Delivered At Place": "Entregado en el lugar",
+  "Delivered at Place Unloaded": "Entregado en lugar descargado",
+  "Delivered Duty Paid": "Entregado con derechos pagados",
+  "Free Alongside Ship": "Franco al costado del buque",
+  "Free On Board": "Libre a bordo",
+  "Cost and Freight": "Costo y flete",
+  "Cost, Insurance and Freight": "Coste, seguro y flete"
 }
