@@ -2,7 +2,6 @@
 // STEP 3 (docs/adr/0051): shipping requests are loaded on a shipment with its equipment and one service provider.
 import { act } from 'react'
 import { beforeEach, expect, it, vi } from 'vitest'
-import { BillCard } from '@/features/shipments/components/detail/BillCard'
 import LoadCard from '@/features/shipments/components/load/LoadCard'
 import LoadForm from '@/features/shipments/components/load/LoadForm'
 import NewLoad from '@/features/shipments/components/load/NewLoad'
@@ -17,7 +16,6 @@ import {
   type RequestFacts,
   type ShipmentLoad,
 } from '@/features/shipments/lib/load'
-import type { ShipmentPlan } from '@/features/shipments/lib/plan'
 import { fakeDb } from './support/fakeDb'
 import { partOf } from './support/part'
 
@@ -208,24 +206,6 @@ it('shows on a shipment the rates offered beside the equipment that was used', a
   for (const part of ['NIL-SRQ-0001', 'RATES OFFERED AND EQUIPMENT USED', '20GP', '40HC', 'Not used'])
     expect(page.text()).toContain(part)
   expect((await cardOf({ ...all, hidden: true })).text()).toContain('Only managers see the prices of a contract.')
-})
-
-it('has the bill of lading of a shipment by sea, filled in by the Logistics team', async () => {
-  db({ 'rpc.fn_shipment_bl_save': { type: 'TELEX', originals: null } })
-  const plan = { mot: 'FCL', may: true } as ShipmentPlan
-  const props = { id: 's1', plan, detail: { bl_type: null, bl_originals: null }, request: false }
-  const page = await partOf(BillCard, props)
-  await page.unfold()
-  await page.press('EDIT')
-  await page.type('TELEX', 'select')
-  await page.press('SAVE')
-  expect(calls.last('rpc.fn_shipment_bl_save', 'call')).toEqual({
-    p_shipment: 's1',
-    p: { type: 'TELEX', originals: '' },
-  })
-  expect(page.text()).toContain('TELEX')
-  expect((await partOf(BillCard, { ...props, request: true })).text()).toBe('')
-  expect((await partOf(BillCard, { ...props, plan: { ...plan, mot: 'AFR' } })).text()).toBe('')
 })
 
 it('the card THE SHIPMENT shows the picture of its mode of transport, a neutral one while there is none', async () => {

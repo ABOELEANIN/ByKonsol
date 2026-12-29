@@ -84,6 +84,8 @@ export function DetailsView({ of, keys }: { of: Of; keys: DetailKey[] }) {
   )
 }
 
+const needed = (f: Of['fields'], k: DetailKey) => [...f.need, ...f.answer_need].includes(k)
+
 type BoxesProps = {
   of: Of
   keys: DetailKey[]
@@ -96,7 +98,7 @@ export function DetailBoxes({ of, keys, form, set, must }: BoxesProps) {
   return (
     <div style={grid}>
       {keys.map(k => (
-        <Field key={k} label={nameOfDetail(of.fields, k) + (must && of.fields.need.includes(k) ? ' *' : '')}>
+        <Field key={k} label={nameOfDetail(of.fields, k) + (must && needed(of.fields, k) ? ' *' : '')}>
           <input
             type={kindOf(k)}
             maxLength={kindOf(k) === 'text' ? 200 : undefined}

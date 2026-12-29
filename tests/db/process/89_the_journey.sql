@@ -2,10 +2,16 @@
 -- L-1ST is a shipment by sea of T-SEA with two requests on it, L-AIR one by air of the same service provider (89_tender_load.sql).
 set client_min_messages = warning;
 create function t.journey(k text) returns jsonb language sql stable as $$ select public.fn_shipment_booking(t.id(k)) $$;
-create function t.ask(k text, blank boolean, p jsonb) returns text language sql stable security definer as $$ select format('select public.fn_booking_send(%L, %L, %L)', t.id(k), blank, p) $$;
-create function t.answer(k text, p jsonb) returns text language sql stable security definer as $$ select format('select public.fn_booking_answer(%L, %L)', t.id(k), p) $$;
-create function t.correct(k text, p jsonb) returns text language sql stable security definer as $$ select format('select public.fn_shipment_booking_save(%L, %L)', t.id(k), p) $$;
 create function t.day(n int) returns text language sql stable as $$ select to_char(now() at time zone 'UTC' + make_interval(days => n), 'YYYY-MM-DD') $$;
+-- with one bill for the shipment, a confirmation number and the loading dates, unless a test says otherwise (89_till_loaded.sql has their own tests)
+create function t.ask(k text, blank boolean, p jsonb) returns text language sql stable security definer as $$
+  select format('select public.fn_booking_send(%L, %L, %L)', t.id(k), blank, jsonb_build_object('bills', jsonb_build_array(jsonb_build_object('level', 'MASTER', 'type', case k when 'L-AIR' then 'EAWB' else 'ORIGINAL' end, 'originals', 3, 'copies', 3))) || p) $$;
+create function t.answer(k text, p jsonb) returns text language sql stable security definer as $$
+  select format('select public.fn_booking_answer(%L, %L)', t.id(k), jsonb_build_object('confirmation', 'BC-1', 'loading', t.day(10), 'loadings', (select jsonb_object_agg(x.id, t.day(10)) from ops.fn_booking_parties(t.id(k)) x)) || p) $$;
+create function t.acid(k text, p jsonb) returns text language sql stable security definer as $$ select format('select public.fn_booking_acid_save(%L, %L)', t.id(k), p) $$;
+-- the same number for a shipper everywhere: 19 digits that end with n and the place of the shipper
+create function t.acids(k text, n int) returns jsonb language sql stable security definer as $$ select jsonb_object_agg(coalesce(x.id::text, ''), '1234567890123456' || n || lpad(x.i::text, 2, '0')) from (select y.id, row_number() over (order by y.name, y.id) as i from ops.fn_booking_parties(t.id(k)) y) x $$;
+create function t.correct(k text, p jsonb) returns text language sql stable security definer as $$ select format('select public.fn_shipment_booking_save(%L, %L)', t.id(k), p) $$;
 -- ETD in 20 days, ETA in 45; both cut-offs with an hour before it
 create function t.sailing(more jsonb default '{}') returns jsonb language sql stable as $$
   select jsonb_build_object('vessel', 'Test Star', 'voyage', '77E', 'docs', t.day(18) || 'T14:30:00Z', 'gate', t.day(19) || 'T10:00:00Z', 'etd', t.day(20), 'eta', t.day(45)) || more $$;
@@ -16,6 +22,14 @@ select t.as_person('manager');
 select t.ok('the journey', 'a shipping request has none', t.journey('L-H') is null);
 select t.ok('the journey', 'a shipment has its service provider, the details by sea and the route of the movement', t.journey('L-1ST') @> '{"may": true, "open": true, "provider": "T-SEA", "booking": null, "fields": {"mode": "SEA", "need": ["vessel", "voyage", "docs", "gate", "etd", "eta"]}}'
   and t.journey('L-1ST') -> 'route' @> '[{"point": "POL"}, {"point": "POD", "place": "EGALY"}]', t.journey('L-1ST')::text);
+select t.ok('the journey', 'goods of two shippers from abroad need an ACID number of each', jsonb_array_length(t.journey('L-1ST') -> 'acids') = 2 and t.journey('L-1ST') ->> 'side' = 'SHIPPER' and jsonb_array_length(t.journey('L-1ST') -> 'parties') = 2, (t.journey('L-1ST') -> 'acids')::text);
+select t.refused('the journey', 'no booking before the ACID number is there', t.ask('L-1ST', false, t.sailing()), 'ACID number before');
+select t.refused('the journey', 'an ACID number that is too short', t.acid('L-1ST', t.acids('L-1ST', 1) || jsonb_build_object(t.journey('L-1ST') #>> '{acids,0,party}', '123')), '19 digits');
+do $$ begin perform t.do(t.acid('L-1ST', t.acids('L-1ST', 9) - (t.journey('L-1ST') #>> '{acids,1,party}'))); end $$;
+select t.refused('the journey', 'nor with the number of one shipper only', t.ask('L-1ST', false, t.sailing()), 'ACID number before');
+do $$ begin perform t.do(t.acid('L-1ST', t.acids('L-1ST', 1))); perform t.do(t.acid('L-AIR', t.acids('L-AIR', 2))); end $$;
+select t.ok('the journey', 'a number that was typed wrong is corrected, not kept twice', (select count(*) from cst.acid a where a.shipment_id = t.id('L-1ST')) = 2 and not exists (select 1 from cst.acid a where a.acid_no like '1234567890123456901'), (t.journey('L-1ST') -> 'acids')::text);
+select t.refused('the journey', 'the ACID number of another shipment', t.acid('L-AIR', (select jsonb_object_agg(x.key, '1234567890123456101') from jsonb_each(t.acids('L-AIR', 1)) x)), 'belongs to another shipment');
 select t.refused('the journey', 'a request without every detail', t.ask('L-1ST', false, t.sailing('{"voyage": ""}')), 'or send it blank');
 select t.refused('the journey', 'a cut-off after the day of departure', t.ask('L-1ST', false, t.sailing(jsonb_build_object('gate', t.day(21) || 'T00:30:00Z'))), 'cut-off cannot be after');
 select t.refused('the journey', 'an arrival before the departure', t.ask('L-1ST', false, t.sailing(jsonb_build_object('eta', t.day(19)))), 'arrival cannot be before');
@@ -28,10 +42,11 @@ select t.refused('the journey', 'nor changes it', t.correct('L-1ST', t.sailing()
 select t.as_person('other_manager');
 select t.ok('the journey', 'another organization does not see it', t.journey('L-1ST') is null);
 select t.refused('the journey', 'nor requests it', t.ask('L-1ST', true, '{}'), 'Shipment not found');
+select t.refused('the journey', 'nor enters its ACID number', t.acid('L-1ST', t.acids('L-1ST', 3)), 'Shipment not found');
 
 -- ---------- with the details ----------
 reset role;
-select t.breaks('request a booking', 'manager', t.ask('L-1ST', false, t.sailing('{"note": "Please hurry"}')), 'ops.booking', '{ops.booking,ops.leg,ops.milestone,public.workflow_notifications}');
+select t.breaks('request a booking', 'manager', t.ask('L-1ST', false, t.sailing('{"note": "Please hurry"}')), 'ops.booking', '{ops.booking,ops.booking_bill,ops.leg,ops.milestone,public.workflow_notifications}');
 set role authenticated;
 select t.as_person('manager');
 select t.ok('the journey', 'the request goes out with the details; a cut-off keeps its hour on the day of departure too', t.journey('L-1ST') #>> '{booking,asked,vessel}' = 'Test Star' and t.journey('L-1ST') #>> '{booking,note}' = 'Please hurry'

@@ -4,7 +4,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import JourneyCard from '@/features/shipments/components/detail/JourneyCard'
 import Booking from '@/features/shipments/components/portal/Booking'
 import { BookingList } from '@/features/shipments/components/portal/RequestList'
-import type { Booking as Asked, Details, Journey, MyBooking } from '@/features/shipments/lib/journey'
+import type { Booking as Asked, Details, Journey, MyBooking, Papers } from '@/features/shipments/lib/journey'
 import { fakeDb } from './support/fakeDb'
 import { partOf } from './support/part'
 
@@ -14,6 +14,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: now.refresh }),
 
 const none: Details = {
   ...{ carrier: null, vessel: null, voyage: null, docs: null, gate: null, etd: null, eta: null, atd: null, ata: null },
+  ...{ confirmation: null, loading: null },
 }
 const full: Details = {
   ...{ ...none, carrier: 'Blue Line', vessel: 'Test Star', voyage: '77E', docs: '2026-12-29T14:30:00+00:00' },
@@ -29,7 +30,13 @@ const travel = {
     mode: 'SEA',
     show: ['carrier', 'vessel', 'voyage', 'docs', 'gate', 'etd', 'eta'],
     need: ['vessel', 'voyage', 'docs', 'gate', 'etd', 'eta'],
+    ...{ answer: [], answer_need: [], bill: null },
   } satisfies Journey['fields'],
+}
+/** The papers of a shipment without ACID number and bill: tests/unit/shipmentTillLoaded.test.ts has them */
+const papers: Papers = {
+  ...{ folder: 't1', side: 'SHIPPER', parties: [], acids: null, steps: [], bills: [], bill_before: null },
+  ...{ finished: false, running: true },
 }
 const asked = (more: Partial<Asked> = {}): Asked => ({
   ...{ asked: null, note: null, sent: '2026-12-28T10:00:00Z', mailed: null, answered: null, remark: null },
@@ -37,11 +44,11 @@ const asked = (more: Partial<Asked> = {}): Asked => ({
   ...more,
 })
 const journey = (more: Partial<Journey> = {}): Journey => ({
-  ...{ ...travel, now: none, may: true, open: true, provider: 'Forwarder A', booking: null },
+  ...{ ...travel, ...papers, now: none, may: true, open: true, provider: 'Forwarder A', booking: null },
   ...more,
 })
 const mine = (more: Partial<MyBooking> = {}): MyBooking => ({
-  ...{ ...travel, now: none, id: 's1', ref: 'NIL-FIN-FCL-0001', from: 'Nile Foods', equipment: '(2/20GP)' },
+  ...{ ...travel, ...papers, now: none, id: 's1', ref: 'NIL-FIN-FCL-0001', from: 'Nile Foods', equipment: '(2/20GP)' },
   ...{ open: true, booking: asked(), cargo: { kg: 1200, m3: null, packages: null } },
   goods: [{ name: 'Cotton', qty: 5, uom: 'KGM' }],
   ...more,

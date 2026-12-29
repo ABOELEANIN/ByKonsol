@@ -154,8 +154,15 @@ it('a shipment without a process of its own says where its journey stands', () =
 it('it opens on the card THE JOURNEY, and says why when there is no answer', async () => {
   const none = { carrier: null, vessel: null, voyage: null, docs: null, gate: null, etd: null, eta: null }
   const journey = {
-    ...{ mode: 'SEA', load: 'FCL', mot: 'FCL', route: [], fields: { mode: 'SEA', show: ['carrier'], need: [] } },
+    ...{
+      mode: 'SEA',
+      load: 'FCL',
+      mot: 'FCL',
+      route: [],
+      fields: { mode: 'SEA', show: ['carrier'], need: [], answer: [], bill: null },
+    },
     ...{ now: { ...none, atd: null, ata: null }, may: true, open: true, provider: 'North Lines', booking: null },
+    ...{ parties: [], acids: null, steps: [], bills: [], bill_before: null, running: true, finished: false },
   }
   const first = board('JOURNEY', [row(1, { all: 0, booking: 'NONE' })])
   db({ 'rpc.fn_shipment_booking': journey })

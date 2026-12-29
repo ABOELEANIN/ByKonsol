@@ -255,6 +255,9 @@
   "codes of BACKGROUND WORK, readings of legal sources and rules of Finance; the screen says them in words": {
     "texts": ["SAME DAY", "MONTH END", "WRITE", "CHANGE AHEAD"]
   },
+  "codes of the bills of a booking; the screen says them in words (src/features/shipments/lib/bills.ts)": {
+    "texts": ["HOUSE", "EAWB"]
+  },
   "codes of the categories of logistics providers, on a screen always with their translated name (md.pct, src/shared/lib/lspCategories.ts)": {
     "texts": ["FFWD", "NVOC", "VOCC", "TRMN", "BRKR", "TRKR", "YARD", "WHSF", "STVD"]
   }
