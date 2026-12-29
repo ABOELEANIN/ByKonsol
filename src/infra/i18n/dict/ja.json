@@ -12254,5 +12254,10 @@
   "Your organization's records": "自組織のレコード",
   "Column {a}: {b} is not in the list of this column. Write a code from the list.": "列 {a}：{b} はこの列のリストにありません。リストのコードを入力してください。",
   "Row {a}, column {b}: {c} is not in the list of this column. Values that are not in a list: {d}. Write codes from the lists and import again.": "行 {a}、列 {b}：{c} はこの列のリストにありません。リストにない値：{d}。リストのコードを入力して、もう一度インポートしてください。",
-  "Write a code from the list of this column": "この列のリストのコードを入力してください"
+  "Write a code from the list of this column": "この列のリストのコードを入力してください",
+  "TRIGGER": "トリガー",
+  "PLANNING": "計画",
+  "JOURNEY": "輸送の旅程",
+  "ACT AS HAS ENDED": "代理操作が終了しました",
+  "It stops by itself after 2 hours. The pages show your own organization again.": "2時間後に自動的に終了します。ページには再びご自身の組織が表示されます。"
 }

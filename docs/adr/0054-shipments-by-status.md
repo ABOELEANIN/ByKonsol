@@ -17,6 +17,24 @@ for each status, with its shipments below, each of which opens on the data that 
 - A shipment opens under its line with the form of the step that waits, the same as in MY PORTAL. A shipping request opens with the one card that it needs next: THE MOVEMENT, THE SERVICE,
   THE TENDER, or loading it. What is saved there moves it to its next tab by itself.
 
+## Changed on 2026-12-29: nine tabs with numbers
+
+The owner named the tabs after the order of the work. A process that an organization built itself keeps its own phases, as tabs behind the nine.
+
+| Tab         | What stands in it                                                                                                 |
+| ----------- | ----------------------------------------------------------------------------------------------------------------- |
+| 1_TRIGGER   | Shipping requests without a planned movement                                                                      |
+| 2_PLANNING  | Shipping requests with a movement, until they are loaded on a shipment                                            |
+| 3_SHIPMENT  | Shipments for which no booking is requested yet                                                                   |
+| 4_JOURNEY   | The booking is requested, or the goods are on the way                                                             |
+| 5_ARRIVED   | The goods have arrived                                                                                            |
+| 6_CUSTOMS   | An import that arrived and is declared to customs, until it is delivered. Exports pass customs before they leave. |
+| 7_DELIVERED | The goods are delivered, or the shipment is completed                                                             |
+| 8_ON HOLD   | Stopped for now                                                                                                   |
+| 9_CANCELLED | Cancelled                                                                                                         |
+
+`?tab=REQUEST`, `ON_THE_WAY` and `COMPLETED` in saved addresses open 1_TRIGGER, 4_JOURNEY and 7_DELIVERED.
+
 ## Other ways looked at
 
 - **Tabs from `public.shipments.status`.** Nearly every open shipment would stand under PENDING.

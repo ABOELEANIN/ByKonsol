@@ -12254,5 +12254,10 @@
   "Your organization's records": "سجلات مؤسستك",
   "Column {a}: {b} is not in the list of this column. Write a code from the list.": "العمود {a}: القيمة {b} ليست في قائمة هذا العمود. اكتب رمزًا من القائمة.",
   "Row {a}, column {b}: {c} is not in the list of this column. Values that are not in a list: {d}. Write codes from the lists and import again.": "الصف {a}، العمود {b}: القيمة {c} ليست في قائمة هذا العمود. عدد القيم غير الموجودة في قائمة: {d}. اكتب رموزًا من القوائم ثم استورد مرة أخرى.",
-  "Write a code from the list of this column": "اكتب رمزًا من قائمة هذا العمود"
+  "Write a code from the list of this column": "اكتب رمزًا من قائمة هذا العمود",
+  "TRIGGER": "المشغّل",
+  "PLANNING": "التخطيط",
+  "JOURNEY": "الرحلة",
+  "ACT AS HAS ENDED": "انتهى التصرف نيابةً",
+  "It stops by itself after 2 hours. The pages show your own organization again.": "يتوقف تلقائيًا بعد ساعتين. تعرض الصفحات مؤسستك أنت من جديد."
 }

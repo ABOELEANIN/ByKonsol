@@ -12254,5 +12254,10 @@
   "Your organization's records": "Записи вашей организации",
   "Column {a}: {b} is not in the list of this column. Write a code from the list.": "Столбец {a}: значения {b} нет в списке этого столбца. Укажите код из списка.",
   "Row {a}, column {b}: {c} is not in the list of this column. Values that are not in a list: {d}. Write codes from the lists and import again.": "Строка {a}, столбец {b}: значения {c} нет в списке этого столбца. Значений вне списков: {d}. Укажите коды из списков и импортируйте снова.",
-  "Write a code from the list of this column": "Укажите код из списка этого столбца"
+  "Write a code from the list of this column": "Укажите код из списка этого столбца",
+  "TRIGGER": "ТРИГГЕР",
+  "PLANNING": "ПЛАНИРОВАНИЕ",
+  "JOURNEY": "ПУТЬ",
+  "ACT AS HAS ENDED": "РАБОТА ОТ ЧУЖОГО ИМЕНИ ЗАВЕРШЕНА",
+  "It stops by itself after 2 hours. The pages show your own organization again.": "Завершается автоматически через 2 часа. Страницы снова показывают вашу собственную организацию."
 }

@@ -12254,5 +12254,10 @@
   "Your organization's records": "Enregistrements de votre organisation",
   "Column {a}: {b} is not in the list of this column. Write a code from the list.": "Colonne {a} : {b} n'est pas dans la liste de cette colonne. Écrivez un code de la liste.",
   "Row {a}, column {b}: {c} is not in the list of this column. Values that are not in a list: {d}. Write codes from the lists and import again.": "Ligne {a}, colonne {b} : {c} n'est pas dans la liste de cette colonne. Valeurs absentes d'une liste : {d}. Écrivez des codes des listes et importez à nouveau.",
-  "Write a code from the list of this column": "Écrivez un code de la liste de cette colonne"
+  "Write a code from the list of this column": "Écrivez un code de la liste de cette colonne",
+  "TRIGGER": "DÉCLENCHEUR",
+  "PLANNING": "PLANIFICATION",
+  "JOURNEY": "VOYAGE",
+  "ACT AS HAS ENDED": "LE MODE « AGIR EN TANT QUE » EST TERMINÉ",
+  "It stops by itself after 2 hours. The pages show your own organization again.": "Il s'arrête de lui-même après 2 heures. Les pages affichent à nouveau votre propre organisation."
 }
