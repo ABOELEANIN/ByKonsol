@@ -2,6 +2,7 @@
 // and how many of them fill a place. Sizes in metres.
 import type { W3CargoItem } from './closeupScene'
 import type { RealModel } from './realModels'
+import { asPallets, containerOf, fileOf, PALLET_MODEL } from './palletLoads'
 import type { Obj3D, StdMat, Three } from './three-types'
 
 type Nature = 'COLD' | 'LIQUID' | 'BAGS' | 'METAL' | 'HEAVY' | 'MACHINE' | 'OTHER'
@@ -52,10 +53,18 @@ const LOADS: Record<Exclude<Room, 'YARD'>, Partial<Record<Nature, string>> & { O
 }
 const IN_YARD: Record<string, Exclude<Room, 'YARD'>> = { SEA: 'C20', AIR: 'DECK' }
 
-/** The model for a shipment in a room; null is somebody else's cargo */
-export function loadName(room: Room, c: W3CargoItem | null) {
-  const loads = LOADS[room === 'YARD' ? IN_YARD[c?.mode || ''] || 'FLOOR' : room]
-  return (c && loads[natureOf(c)]) || loads.OTHER
+/** The model for a shipment in a room; null is somebody else's cargo. `box`: the type of its container */
+export function loadName(room: Room, c: W3CargoItem | null, box?: string) {
+  if (!c) return LOADS[room === 'YARD' ? 'FLOOR' : room].OTHER
+  const container = room !== 'FLOOR' && containerOf(c, box)
+  if (container) return container
+  // LTL and GRP are pallets, whatever is on them
+  if (asPallets(c)) return PALLET_MODEL
+  if (c.mode === 'AIR') return 'cargo-air-pallet' // its weight is written on it
+  return byNature(room === 'YARD' ? IN_YARD[c.mode || ''] || 'FLOOR' : room, c)
+}
+function byNature(room: Exclude<Room, 'YARD'>, c: W3CargoItem) {
+  return LOADS[room][natureOf(c)] || LOADS[room].OTHER
 }
 
 /** Ships that carry boxes; the others show marks on their deck */
@@ -77,17 +86,21 @@ export function roomsOf(model: string): Room[] {
 
 /** Every cargo model a close-up needs, for the shipments and for other people's cargo */
 export function loadNames(model: string, cargo: W3CargoItem[]) {
-  return [...new Set(roomsOf(model).flatMap(room => [null, ...cargo].map(c => loadName(room, c))))]
+  const names = roomsOf(model).flatMap(room => [
+    loadName(room, null),
+    ...cargo.flatMap(c => (c.boxes?.length ? c.boxes : [undefined]).map(box => loadName(room, c, box))),
+  ])
+  return [...new Set(names.map(fileOf))]
 }
 
 type Fit = { count: number[]; scale: number; turned: boolean; size: number[] }
-/** How a load fills its place: as many as go in, a little smaller when one is too wide */
-export function fitInto(load: number[], box: number[]): Fit {
+/** How a load fills its place: as many as go in, a little smaller when one is too wide. `alone`: only one; `most`: how much larger it may be. */
+export function fitInto(load: number[], box: number[], alone = false, most = 1): Fit {
   const turned = load[2] > load[0] * 1.5 && box[0] > box[2] * 1.5
   const room = turned ? [box[2], box[1], box[0]] : box
-  const scale = Math.min(1, ...room.map((r, i) => (r * 1.12) / load[i]))
+  const scale = Math.min(most, ...room.map((r, i) => (r * (most > 1 ? 1 : 1.12)) / load[i]))
   const one = load.map(x => x * scale)
-  const count = room.map((r, i) => Math.max(1, Math.floor(r / one[i] + 0.15)))
+  const count = room.map((r, i) => (alone ? 1 : Math.max(1, Math.floor(r / one[i] + 0.15))))
   const size = one.map((x, i) => x * count[i])
   return { count, scale, turned, size: turned ? [size[2], size[1], size[0]] : size }
 }
@@ -107,8 +120,8 @@ export function skinOf(skins: Skin[], load: RealModel, ref: string | null, color
     if (!mat || skin.mats.has(mat)) return
     const own = mat.clone()
     skin.mats.set(mat, own)
-    if (mat.name !== 'paint') return
-    skin.paint = own
+    if (!mat.name.startsWith('paint')) return
+    if (mat.name === 'paint') skin.paint = own
     own.color.set(color)
     if (ref) own.emissive.set(color)
     own.emissiveIntensity = GLOW

@@ -12333,5 +12333,8 @@
   "PLANNING": "PLANEJAMENTO",
   "JOURNEY": "VIAGEM",
   "ACT AS HAS ENDED": "AGIR COMO TERMINOU",
-  "It stops by itself after 2 hours. The pages show your own organization again.": "Para sozinho após 2 horas. As páginas mostram novamente a sua própria organização."
+  "It stops by itself after 2 hours. The pages show your own organization again.": "Para sozinho após 2 horas. As páginas mostram novamente a sua própria organização.",
+  "Column {a}: {b} is not in the list of this column. Write a code from the list.": "Coluna {a}: {b} não está na lista desta coluna. Escreva um código da lista.",
+  "Row {a}, column {b}: {c} is not in the list of this column. Values that are not in a list: {d}. Write codes from the lists and import again.": "Linha {a}, coluna {b}: {c} não está na lista desta coluna. Valores que não estão numa lista: {d}. Escreva códigos das listas e importe novamente.",
+  "Write a code from the list of this column": "Escreva um código da lista desta coluna"
 }

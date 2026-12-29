@@ -12333,5 +12333,8 @@
   "PLANNING": "योजना बनाना",
   "JOURNEY": "यात्रा",
   "ACT AS HAS ENDED": "की ओर से कार्य समाप्त हो गया",
-  "It stops by itself after 2 hours. The pages show your own organization again.": "यह 2 घंटे बाद अपने आप रुक जाता है। पेज फिर से आपका अपना संगठन दिखाते हैं।"
+  "It stops by itself after 2 hours. The pages show your own organization again.": "यह 2 घंटे बाद अपने आप रुक जाता है। पेज फिर से आपका अपना संगठन दिखाते हैं।",
+  "Column {a}: {b} is not in the list of this column. Write a code from the list.": "कॉलम {a}: {b} इस कॉलम की सूची में नहीं है। सूची से कोई कोड लिखें।",
+  "Row {a}, column {b}: {c} is not in the list of this column. Values that are not in a list: {d}. Write codes from the lists and import again.": "पंक्ति {a}, कॉलम {b}: {c} इस कॉलम की सूची में नहीं है। सूची में न मिलने वाले मान: {d}। सूचियों से कोड लिखें और फिर से आयात करें।",
+  "Write a code from the list of this column": "इस कॉलम की सूची से कोई कोड लिखें"
 }

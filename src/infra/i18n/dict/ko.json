@@ -12333,5 +12333,8 @@
   "PLANNING": "계획 수립",
   "JOURNEY": "여정",
   "ACT AS HAS ENDED": "대행이 종료되었습니다",
-  "It stops by itself after 2 hours. The pages show your own organization again.": "2시간 후 자동으로 종료됩니다. 페이지에 다시 본인의 조직이 표시됩니다."
+  "It stops by itself after 2 hours. The pages show your own organization again.": "2시간 후 자동으로 종료됩니다. 페이지에 다시 본인의 조직이 표시됩니다.",
+  "Column {a}: {b} is not in the list of this column. Write a code from the list.": "열 {a}: {b}은(는) 이 열의 목록에 없습니다. 목록의 코드를 입력하세요.",
+  "Row {a}, column {b}: {c} is not in the list of this column. Values that are not in a list: {d}. Write codes from the lists and import again.": "행 {a}, 열 {b}: {c}은(는) 이 열의 목록에 없습니다. 목록에 없는 값: {d}. 목록의 코드를 입력하고 다시 가져오세요.",
+  "Write a code from the list of this column": "이 열의 목록에 있는 코드를 입력하세요"
 }

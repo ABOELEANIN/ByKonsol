@@ -2,6 +2,7 @@
 import type * as Leaflet from 'leaflet'
 import type { Ship } from './mapLib'
 import { loadLabel } from '@/shared/lib/loadTypes'
+import { boxesOf } from './palletLoads'
 import { STATUS, DIR_LABEL, motText } from './mapLib'
 
 export type Sel =
@@ -75,13 +76,15 @@ export const CARGO_COLORS = [
   '#F43F5E',
   '#4754E8',
 ]
-/** How many units to draw for a shipment: its containers by sea, ULDs by air, pallets by road */
-export const cargoUnits = (s: Ship) =>
-  s.mode === 'SEA'
-    ? Math.max(1, Math.min(4, (s.containers || []).length || 1))
-    : s.mode === 'AIR'
-      ? Math.max(1, Math.min(4, Math.round((s.gross_kg || 0) / 1500) || 1))
-      : Math.max(1, Math.min(6, Math.ceil((s.packages || 10) / 10)))
+/** How many units to draw for a shipment. By sea its containers, all of them; LCL is in one. By air one pallet, with its
+ *  weight on it. By road pallets: LTL is one, GRP always several. */
+const UNITS: Record<Ship['mode'], (s: Ship) => number> = {
+  SEA: s => (s.load === 'LCL' ? 1 : boxesOf(s.equipment).length || s.containers?.length || 1),
+  AIR: () => 1,
+  LAND: s =>
+    s.load === 'LTL' ? 1 : Math.max(s.load === 'GRP' ? 4 : 1, Math.min(6, Math.ceil((s.packages || 10) / 10))),
+}
+export const cargoUnits = (s: Ship) => UNITS[s.mode](s)
 export const placeKey = (s: Ship) => s.place_code || `${s.lat},${s.lon}`
 
 /** The Leaflet library (loaded from its CDN by loadLeaflet, then window.L). */
