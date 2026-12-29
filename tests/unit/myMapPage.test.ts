@@ -271,7 +271,7 @@ describe('the ports', () => {
     expect(page.text()).toContain('Salloum Gate')
     expect(page.text()).toContain('Musaid Gate')
     await page.press('Zoom in here')
-    await settle()
+    await until(() => !!fake.stages.at(-1)?.did.openCloseUp)
     expect((stage().did.openCloseUp.at(-1) as [object])[0]).toMatchObject({
       ...{ type: 'place', key: 'pin:EGSAL', name: 'Salloum Gate', sub: 'TWIN|EG|LY|Musaid Gate|LYMSA', cargo: [] },
     })
@@ -307,7 +307,7 @@ describe('the close-up', () => {
   it('opens from the globe, marks the cargo, and goes back when zoomed out', async () => {
     await open()
     await act(async () => globe().source.onZoomIn?.({ type: 'carrier', key: 'v1' }))
-    await settle()
+    await until(() => !!fake.stages.at(-1)?.did.openCloseUp)
     expect((stage().did.openCloseUp.at(-1) as [object])[0]).toMatchObject({
       ...{ type: 'carrier', name: 'Sea Lark', cargo: [{ ref: 'REF-1', label: '900 kg' }] },
     })

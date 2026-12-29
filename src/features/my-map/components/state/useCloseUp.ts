@@ -1,12 +1,17 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
-import { CloseUpStage, loadThree } from '../../lib/closeup'
-import { realModels } from '../../lib/realModels'
+import type { CloseUpStage } from '../../lib/closeup'
 import { everySecond, timeNow } from '../../lib/clock'
 import { urgentClocks } from '../../lib/portDays'
 import { cargoColors, closeUpPlace, closeUpShips, closeUpSpec } from '../../lib/closeUpOf'
 import type { CloseUpTarget, PortPin } from '../../lib/closeUpOf'
 import { placeKey, type Sel } from '../../lib/map-helpers'
 import type { MapData } from '../../lib/mapLib'
+
+/** The close-up's own code comes with the first one that opens, so that the map opens sooner */
+const loadStage = async () => {
+  const [stage, { realModels }] = await Promise.all([import('../../lib/closeup'), import('../../lib/realModels')])
+  return { Stage: stage.CloseUpStage, T: await stage.loadThree(), realModels }
+}
 
 /** What is looked at from close by, and which cargo is marked there */
 export function useCloseUpTarget() {
@@ -67,10 +72,10 @@ export function useCloseUp({ target, data, globe, w3Ready, w3El, stageRef, setSe
   useEffect(() => {
     if (!w3Ready || !cuSpec || stageRef.current) return
     let gone = false
-    loadThree()
-      .then(T => {
+    loadStage()
+      .then(({ Stage, T, realModels }) => {
         if (gone || stageRef.current || !w3El.current) return
-        const st = (stageRef.current = new CloseUpStage(w3El.current, T, realModels))
+        const st = (stageRef.current = new Stage(w3El.current, T, realModels))
         st.onZoomOut = () => {
           leaveRef.current()
         }
