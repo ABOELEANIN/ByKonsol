@@ -3472,11 +3472,11 @@ test('customs: a declaration from an invoice, its links, late answers and a wind
   await expect(page.locator(`#byk-cst-hs option[value="${hs}"]`)).toHaveCount(1)
   await form.getByRole('button', { name: 'CANCEL' }).click()
 
-  // an export has its own regime and links by its UCR
+  // an export has its own regime and links by its UCRD
   await page.getByRole('button', { name: '+ NEW ECD' }).click()
   await expect(field('REGIME*')).toHaveValue('EXPORT')
-  await expect(form.getByText('An ECD is linked by its UCR')).toBeVisible()
-  await expect(form.getByLabel('UCR NO')).toBeVisible()
+  await expect(form.getByText('An ECD is linked by its UCRD')).toBeVisible()
+  await expect(form.getByLabel('UCRD NO')).toBeVisible()
 })
 
 test('ports of a declaration: filed inland and discharged at the port, both needed before it goes to customs', async ({

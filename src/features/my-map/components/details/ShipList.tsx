@@ -64,7 +64,7 @@ function ShipRow({ s, now, isAdmin, onShip }: Props & { s: Ship }) {
       )}
       {s.ucr && (
         <div style={{ fontFamily: mono, fontSize: 11, color: 'var(--byk-sub)' }}>
-          UCR <span translate="no">{s.ucr}</span>
+          UCRD <span translate="no">{s.ucr}</span>
         </div>
       )}
       {trouble && <div style={{ fontSize: 11, color: '#EF4444', fontWeight: 600 }}>{trouble}</div>}

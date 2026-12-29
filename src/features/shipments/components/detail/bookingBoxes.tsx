@@ -1,9 +1,9 @@
 'use client'
-// The boxes of STEP 4 that stand once for a shipment, or once for each shipper or consignee: ACID numbers, bills, loading dates.
+// The boxes of STEP 4 that stand once for a shipment, or once for each shipper or consignee: its number (docs/adr/0065), bills, loading dates.
 import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { Btn } from '@/shared/ui/kit'
-import { saveAcids } from '../../data/shipments'
+import { saveAcids, saveUcrd } from '../../data/shipments'
 import { BILL_TYPES, billsFor, LEVELS, type BillForm } from '../../lib/bills'
 import { dayOf, type Acid, type Journey, type Papers } from '../../lib/journey'
 import { useChange } from './bookingPapers'
@@ -12,9 +12,20 @@ import { head, Tick } from './Tick'
 import { Part, Wrong } from './journeyParts'
 
 const keyOf = (a: Acid) => a.party ?? ''
-type AcidProps = { id: string; acids: Acid[]; may: boolean; onDone: (now: Journey) => void }
-/** The ACID number of the shipment, one for each shipper: without it no booking is requested */
-export function Acids({ id, acids, may, onDone }: AcidProps) {
+const WORDS = {
+  ACID: ['ACID NUMBER, BEFORE THE BOOKING', 'ACID NUMBER', 'SAVE THE ACID NUMBER', 'CHANGE THE ACID NUMBER'],
+  UCRD: ['UCRD NUMBER, BEFORE THE BOOKING', 'UCRD NUMBER', 'SAVE THE UCRD NUMBER', 'CHANGE THE UCRD NUMBER'],
+}
+type CustomsProps = {
+  id: string
+  kind: keyof typeof WORDS
+  numbers: Acid[]
+  may: boolean
+  onDone: (now: Journey) => void
+}
+/** The customs number, ACID of each shipper or UCRD of the shipment: without it no booking is requested */
+function CustomsNumbers({ id, kind, numbers: acids, may, onDone }: CustomsProps) {
+  const [title, label, save, change] = WORDS[kind]
   const [form, setForm] = useState(() => Object.fromEntries(acids.map(a => [keyOf(a), a.no ?? ''])))
   const [open, setOpen] = useState(acids.some(a => !a.no))
   const c = useChange<Journey>(now => {
@@ -25,10 +36,10 @@ export function Acids({ id, acids, may, onDone }: AcidProps) {
   const filled = acids.map(a => form[keyOf(a)].trim()).filter(Boolean)
   const right = filled.length > 0 && filled.every(no => /^\d{19}$/.test(no))
   return (
-    <Part title="ACID NUMBER, BEFORE THE BOOKING">
+    <Part title={title}>
       <div className="byk-kpi" style={wide(280)}>
         {acids.map(a => (
-          <Field key={keyOf(a)} shown={!boxes} label={a.name && acids.length > 1 ? a.name : 'ACID NUMBER'}>
+          <Field key={keyOf(a)} shown={!boxes} label={a.name && acids.length > 1 ? a.name : label}>
             {boxes ? (
               <input
                 {...{ inputMode: 'numeric', maxLength: 30, style: box, placeholder: '0000000000000000000' }}
@@ -46,16 +57,37 @@ export function Acids({ id, acids, may, onDone }: AcidProps) {
         <Btn
           small
           disabled={!right || c.busy}
-          onClick={() => c.run(saveAcids(createClient(), { p_shipment: id, p: form }))}
+          onClick={() =>
+            c.run(
+              kind === 'ACID'
+                ? saveAcids(createClient(), { p_shipment: id, p: form })
+                : saveUcrd(createClient(), { p_shipment: id, p_no: form[''] }),
+            )
+          }
         >
-          SAVE THE ACID NUMBER
+          {save}
         </Btn>
       )}
       {may && !open && (
         <Btn small variant="ghost" onClick={() => setOpen(true)}>
-          CHANGE THE ACID NUMBER
+          {change}
         </Btn>
       )}
+    </Part>
+  )
+}
+
+type NumberProps = Pick<CustomsProps, 'id' | 'may' | 'onDone'> & { of: Pick<Journey, 'acids' | 'ucrd' | 'lcn'> }
+/** The number of the shipment by its flow: ACID (FIN), UCRD (FOU), or the one the app gives (LIN, LOU) */
+export function ShipmentNumber({ of, ...rest }: NumberProps) {
+  if (of.acids) return <CustomsNumbers {...rest} kind="ACID" numbers={of.acids} />
+  if (of.ucrd) return <CustomsNumbers {...rest} kind="UCRD" numbers={[{ party: null, name: null, no: of.ucrd.no }]} />
+  if (!of.lcn) return null
+  return (
+    <Part title="NUMBER OF THE SHIPMENT">
+      <Field shown label="LOCAL CONSIGNMENT NUMBER (LCN)">
+        <Shown value={of.lcn} />
+      </Field>
     </Part>
   )
 }

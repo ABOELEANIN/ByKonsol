@@ -201,7 +201,7 @@ describe('a document as slides', () => {
 })
 
 describe('the head of a customs declaration', () => {
-  it('asks for an ACID or a UCR by its type, and cleans what is typed', async () => {
+  it('asks for an ACID or a UCRD by its type, and cleans what is typed', async () => {
     let dec = {} as Dec
     const m = {
       home: { acid: [{ id: 'a1', acid_no: '1234567890123456789', shipment_ref: null }] },
@@ -232,9 +232,9 @@ describe('the head of a customs declaration', () => {
       ...{ lodged_at: '2026-12-01', released_at: '2026-12-05' },
     })
     await p.fill('TYPE', 'ECD')
-    await p.fill('UCR NO', 'ucr-1')
+    await p.fill('UCRD NO', 'ucr-1')
     expect(dec.ucr_no).toBe('1')
-    expect(p.text()).toContain('An ECD is linked by its UCR')
+    expect(p.text()).toContain('An ECD is linked by its UCRD')
   })
 })
 

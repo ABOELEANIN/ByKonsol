@@ -731,6 +731,7 @@ fn_booking_mailed(p_shipment uuid)>void
 fn_booking_mails(p_shipment uuid)>TABLE(mail_to text, name text, language text, reference text, from_name text, sender uuid)
 fn_booking_send(p_shipment uuid, p_blank boolean, p jsonb)>jsonb
 fn_booking_step(p_shipment uuid, p_code text, p_on date)>jsonb
+fn_booking_ucrd_save(p_shipment uuid, p_no text)>jsonb
 fn_my_booking(p_shipment uuid)>jsonb
 fn_my_bookings()>TABLE(id uuid, reference text, from_name text, module text, mot text, sent_at timestamp with time zone, is_open boolean, blank boolean, answered_at timestamp with time zone)
 fn_shipment_booking(p_shipment uuid)>jsonb

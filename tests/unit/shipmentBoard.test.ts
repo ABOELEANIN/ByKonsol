@@ -151,6 +151,14 @@ it('a shipment without a process of its own says where its journey stands', () =
   expect(waitsFor(row(1))).toBe('—')
 })
 
+it('a planned arrival at home has its hour, one from abroad only its day', () => {
+  const planned = (module: string) =>
+    datesOf(row(1, { module, etd: null, atd: null, ata: null, eta: '2026-12-02T09:15:00Z' }))[0][1]
+  expect(planned('LIN')).toMatch(/\d:15/)
+  expect(planned('LOU')).toMatch(/\d:15/)
+  expect(planned('FIN')).not.toMatch(/:/)
+})
+
 it('it opens on the card THE JOURNEY, and says why when there is no answer', async () => {
   const none = { carrier: null, vessel: null, voyage: null, docs: null, gate: null, etd: null, eta: null }
   const journey = {
@@ -159,10 +167,28 @@ it('it opens on the card THE JOURNEY, and says why when there is no answer', asy
       load: 'FCL',
       mot: 'FCL',
       route: [],
-      fields: { mode: 'SEA', show: ['carrier'], need: [], answer: [], bill: null },
+      fields: {
+        mode: 'SEA',
+        show: ['carrier'],
+        need: [],
+        answer: [],
+        bill: null,
+        home: false,
+        hours: ['docs', 'gate'],
+      },
     },
     ...{ now: { ...none, atd: null, ata: null }, may: true, open: true, provider: 'North Lines', booking: null },
-    ...{ parties: [], acids: null, steps: [], bills: [], bill_before: null, running: true, finished: false },
+    ...{
+      parties: [],
+      acids: null,
+      ucrd: null,
+      lcn: null,
+      steps: [],
+      bills: [],
+      bill_before: null,
+      running: true,
+      finished: false,
+    },
   }
   const first = board('JOURNEY', [row(1, { all: 0, booking: 'NONE' })])
   db({ 'rpc.fn_shipment_booking': journey })

@@ -1,4 +1,4 @@
--- An export from Egypt has its UCR number, as an import has its ACID number (owner, 26 Dec 2026). All data are invented.
+-- An export from Egypt has its UCRD number, as an import has its ACID number (owner, 26 Dec 2026). All data are invented.
 reset role;
 select t.as_person('manager');
 select t.ship('UCR-OUT'); select t.ship('UCR-IN');
@@ -24,7 +24,7 @@ select t.ok('ucr', 'the number of the step is on the papers of the export', t.pa
 select t.ok('ucr', 'and an import has its ACID number there', t.papers_of('UCR-IN') ->> 'acid' = '2026000000000000201' and t.papers_of('UCR-IN') -> 'ucr' = 'null', t.papers_of('UCR-IN') ->> 'acid');
 select t.ok('ucr', 'My MAP tells both', t.on_map('UCR-OUT') = '- 2026000000000000101' and t.on_map('UCR-IN') = '2026000000000000201 -', concat_ws(' / ', t.on_map('UCR-OUT'), t.on_map('UCR-IN')));
 
-select t.refused('ucr', 'a UCR number has 19 digits', t.ecd('UCR-D0', '{"ucr_no": "2026-101"}'), '19 digits');
+select t.refused('ucr', 'a UCRD number has 19 digits', t.ecd('UCR-D0', '{"ucr_no": "2026-101"}'), '19 digits');
 do $$ begin perform t.do(t.ecd('UCR-D1', '{"status": "LODGED"}')); end $$;
 select t.ok('ucr', 'the export declaration takes the number of its shipment', t.ucr_of('UCR-D1') = '2026000000000000101', t.ucr_of('UCR-D1'));
 do $$ begin perform t.do(t.ecd('UCR-D2', '{"ucr_no": " 2026 0000 0000 0000 102 "}')); end $$;

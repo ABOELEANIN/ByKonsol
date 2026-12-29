@@ -27,6 +27,9 @@ export const answerBooking = (db: Db, args: RpcArgs<'fn_booking_answer'>) => db.
 /** public.fn_booking_acid_save: the ACID number of each shipper, before a booking is requested. */
 export const saveAcids = (db: Db, args: RpcArgs<'fn_booking_acid_save'>) => db.rpc('fn_booking_acid_save', args)
 
+/** public.fn_booking_ucrd_save: the UCRD number of goods that leave Egypt, before a booking is requested. */
+export const saveUcrd = (db: Db, args: RpcArgs<'fn_booking_ucrd_save'>) => db.rpc('fn_booking_ucrd_save', args)
+
 /** public.fn_booking_step: a step until the goods are on board is done on a day, or not done yet (no day). */
 export const bookingStep = (db: Db, shipment: string, code: string, on: string | null) =>
   db.rpc('fn_booking_step', { p_shipment: shipment, p_code: code, p_on: on as string })

@@ -218,7 +218,7 @@ function CargoRow({ s, on, col, selRef, carrier, isAdmin, now, onSel }: RowProps
         )}
         {s.ucr && (
           <div style={{ fontFamily: mono, fontSize: 11, color: 'var(--byk-sub)' }}>
-            UCR <span translate="no">{s.ucr}</span>
+            UCRD <span translate="no">{s.ucr}</span>
           </div>
         )}
         <div translate="no" style={{ fontSize: 12, color: 'var(--byk-text)', marginTop: 1 }}>

@@ -5,7 +5,7 @@ import { font } from '../../lib/mapLib'
 import { chip } from './StatusChips'
 
 const SEARCH_HINT =
-  'Search PO, SO, goods, ACID, UCR, reference, vessel, flight, container, B/L, external organization or port'
+  'Search PO, SO, goods, ACID, UCRD, reference, vessel, flight, container, B/L, external organization or port'
 const DIRECTIONS: Choice[] = [
   ['', 'All'],
   ['IMPORT', 'Import'],

@@ -3,18 +3,22 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { Btn } from '@/shared/ui/kit'
 import { answerKeys, type Journey } from '../../lib/journey'
-import { Acids, LoadingView } from './bookingBoxes'
+import { LoadingView, ShipmentNumber } from './bookingBoxes'
 import { AfterBooking } from './bookingPapers'
 import { PlanFrame } from './EditCard'
 import { JourneyForm, type Doing } from './JourneyForm'
 import { DetailsView, Part, RouteView, Standing } from './journeyParts'
 import { Said } from './TenderRates'
 
-const lacksAcid = (j: Journey) => !!j.acids?.some(a => !a.no)
+/** The customs number that is still missing, as the Logistics team is told */
+const lacks = (j: Journey) => {
+  if (j.acids?.some(a => !a.no)) return 'Fill in the ACID number before the booking is requested.'
+  return j.ucrd && !j.ucrd.no ? 'Fill in the UCRD number before the booking is requested.' : null
+}
 
 /** What the Logistics team can do now, and the words on its button */
 function doingsOf(j: Journey): [Doing, string][] {
-  const asks = j.open && !!j.provider && !lacksAcid(j)
+  const asks = j.open && !!j.provider && !lacks(j)
   return [
     ...(asks ? [['send', j.booking ? 'REQUEST AGAIN' : 'REQUEST A BOOKING'] satisfies [Doing, string]] : []),
     ...(j.open && j.booking && !j.booking.answered ? [['answer', 'ENTER THE ANSWER'] satisfies [Doing, string]] : []),
@@ -26,11 +30,7 @@ function BookingPart({ j }: { j: Journey }) {
   if (j.booking) return <Standing booking={j.booking} of={j} />
   if (!j.open) return null
   if (!j.provider) return <Said text="A booking needs a service provider: this shipment has none yet." />
-  return (
-    <Said
-      text={lacksAcid(j) ? 'Fill in the ACID number before the booking is requested.' : 'No booking is requested yet.'}
-    />
-  )
+  return <Said text={lacks(j) ?? 'No booking is requested yet.'} />
 }
 
 /** THE JOURNEY, step 4 of every process: the booking with the service provider. My MAP shows the shipment from these dates. */
@@ -50,7 +50,7 @@ export default function JourneyCard({ shipmentId, journey }: { shipmentId: strin
       <Part title="ROUTE, FROM THE MOVEMENT">
         <RouteView of={j} />
       </Part>
-      {j.acids && <Acids {...{ id: shipmentId, acids: j.acids, may: j.may && j.running, onDone: done }} />}
+      <ShipmentNumber {...{ id: shipmentId, of: j, may: j.may && j.running, onDone: done }} />
       <Part title="BOOKING">
         <BookingPart j={j} />
         {doing ? (

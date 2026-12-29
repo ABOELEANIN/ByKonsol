@@ -70,7 +70,7 @@ function partsOf(j: Journey, doing: Doing) {
 /** What is filled in, and where it goes when the button is pressed */
 function useJourneyForm({ id, journey: j, doing, onDone }: Props) {
   const parts = partsOf(j, doing)
-  const [form, setForm] = useState<DetailForm>(() => formOf(j.now, parts.keys))
+  const [form, setForm] = useState<DetailForm>(() => formOf(j, parts.keys))
   const [bills, setBills] = useState<BillForm[]>(() => firstBills(j))
   const [days, setDays] = useState(() => loadingsOf(j.parties))
   const [blank, setBlank] = useState(false)
@@ -79,7 +79,7 @@ function useJourneyForm({ id, journey: j, doing, onDone }: Props) {
 
   const run = () => {
     const more = { ...(parts.bills && { bills }), ...(parts.loadings && { loadings: days }) }
-    const [db, args] = [createClient(), { p_shipment: id, p: { ...toSave(form), ...more } }]
+    const [db, args] = [createClient(), { p_shipment: id, p: { ...toSave(j.fields, form), ...more } }]
     if (doing === 'edit') return saveBooking(db, args)
     return doing === 'answer' ? answerBooking(db, args) : sendBooking(db, { ...args, p_blank: blank })
   }

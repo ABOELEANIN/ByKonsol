@@ -3670,6 +3670,13 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_booking_ucrd_save: {
+        Args: {
+          p_shipment: string | null
+          p_no: string | null
+        }
+        Returns: JsonResult
+      }
       fn_books_home: {
         Args: Record<PropertyKey, never>
         Returns: JsonResult

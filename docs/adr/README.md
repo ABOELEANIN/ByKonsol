@@ -70,5 +70,6 @@ supersedes it.
 | [0062](0062-a-booking-until-the-goods-are-loaded.md)                 | STEP 4 runs from the ACID number to the approved drafts                                     | Accepted |
 | [0063](0063-papers-are-read-not-kept.md)                             | The invoice and packing list of a request are read, not kept                                | Accepted |
 | [0064](0064-trailers-and-container-types.md)                         | DOM has an open and a closed trailer; FCL has ten container types                           | Accepted |
+| [0065](0065-a-number-for-every-flow.md)                              | STEP 4 by flow: ACID, UCRD or a number of the app; at home the arrival has an hour          | Accepted |
 
 Template: copy [`template.md`](template.md).

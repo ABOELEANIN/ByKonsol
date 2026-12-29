@@ -4,7 +4,7 @@ import { along, measured, straight, wayKey, withEstimates } from '@/features/my-
 import type { MapData, Ship } from '@/features/my-map/lib/mapLib'
 import { km, SeaMap, type Point } from '@/features/my-map/lib/seaRoute'
 import { placeNote } from '@/features/my-map/lib/shipCard'
-import { formOf, lacking, nameOfDetail, toSave, type DetailKey } from '@/features/shipments/lib/journey'
+import { formOf, lacking, nameOfDetail, toSave, type DetailKey, type Fields } from '@/features/shipments/lib/journey'
 
 const sea = new SeaMap(new Uint8Array(readFileSync('public/map/sea.bin')))
 const SHANGHAI: Point = [31.2, 121.33],
@@ -126,15 +126,24 @@ describe('journey of a shipment', () => {
     ...{ carrier: null, vessel: 'Test Star', voyage: null, docs: '2026-11-29T08:30:00+00:00', gate: null },
     ...{ etd: '2026-12-01T00:00:00+00:00', eta: null, atd: null, ata: null, confirmation: null, loading: null },
   }
+  const by = (mode: string, show: DetailKey[], home = false): Fields => ({
+    ...{ mode, show, need: show, answer: [], answer_need: [], bill: null },
+    ...{ home, hours: home ? ['eta'] : ['docs', 'gate'] },
+  })
   it('keeps the hour of a cut-off and the day of a departure when the form is opened and saved', () => {
-    const form = formOf(now, ['vessel', 'voyage', 'docs', 'etd', 'atd'])
+    const form = formOf({ fields: by('SEA', []), now }, ['vessel', 'voyage', 'docs', 'etd', 'atd'])
     expect(form).toMatchObject({ vessel: 'Test Star', voyage: '', etd: '2026-12-01', atd: '' })
-    expect(toSave(form)).toMatchObject({ docs: '2026-11-29T08:30:00.000Z', etd: '2026-12-01', atd: '' })
+    expect(toSave(by('SEA', []), form)).toMatchObject({ docs: '2026-11-29T08:30:00.000Z', etd: '2026-12-01', atd: '' })
+  })
+  it('has the hour of the arrival at the facility at home, not of an arrival at a port', () => {
+    const eta = '2026-12-02T09:15:00+00:00'
+    const home = by('ROAD', ['etd', 'eta'], true)
+    expect(nameOfDetail(home, 'eta')).toBe('ARRIVAL AT THE FACILITY (ETA)')
+    const form = formOf({ fields: home, now: { ...now, eta } }, ['etd', 'eta'])
+    expect(toSave(home, form)).toEqual({ etd: '2026-12-01', eta: '2026-12-02T09:15:00.000Z' })
+    expect(formOf({ fields: by('SEA', []), now: { ...now, eta } }, ['eta'])).toEqual({ eta: '2026-12-02' })
   })
   it('calls a detail as its way to travel does, and counts what is missing', () => {
-    const by = (mode: string, show: DetailKey[]) => ({
-      ...{ mode, show, need: show, answer: [], answer_need: [], bill: null },
-    })
     expect(nameOfDetail(by('AIR', ['carrier', 'voyage']), 'voyage')).toBe('FLIGHT')
     expect(nameOfDetail(by('ROAD', ['vessel']), 'vessel')).toBe('TRUCK')
     expect(nameOfDetail(by('EXPRESS', ['carrier']), 'carrier')).toBe('CARRIER')

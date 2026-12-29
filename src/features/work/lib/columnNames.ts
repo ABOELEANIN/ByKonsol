@@ -82,9 +82,9 @@ const NAMES: Record<string, string> = {
     imo: 'IMO number',
     mmsi: 'MMSI number',
     acid: 'ACID number',
-    ucr: 'UCR number',
+    ucr: 'UCRD number',
     acid_no: 'ACID number',
-    ucr_no: 'UCR number',
+    ucr_no: 'UCRD number',
     un_number: 'UN number',
   },
   ...{

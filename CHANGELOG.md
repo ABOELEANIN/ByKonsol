@@ -7,6 +7,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- STEP 4 depends on the flow. FIN has an ACID number and FOU a UCRD number (called UCR before), both filled in before the booking is requested. LIN and LOU get a number from the app, such as
+  NIL-LCN-0001, have no cut-offs, and their arrival at the facility is planned with date and hour.
 - THE TRIGGER reads the invoice and packing list of a shipping request, both optional, for Purchasing (FIN, LIN) and Sales (FOU, LOU). The invoice is shown beside the entered quantities and the order, with the
   differences marked; the packing list gives weight, CBM and packages for the Logistics team. The files are not saved. A PDF or picture that is read by AI can have 3 MB.
 - On My MAP a delivered shipment stands at its destination facility, not in the port any more. When nobody knows where that is, it is in the list only and its card says so.

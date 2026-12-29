@@ -117,6 +117,11 @@ export const waitsFor = (r: BoardRow) =>
   (r.ata ? 'The goods arrived' : r.atd ? 'The goods left' : r.booking && !r.all ? BOOKED[r.booking] : '—')
 
 const day = (at: string) => new Date(at).toLocaleDateString()
+/** At home the arrival at the facility is planned with its hour (docs/adr/0065) */
+const arrival = (r: BoardRow, at: string) =>
+  r.module === 'LIN' || r.module === 'LOU'
+    ? new Date(at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })
+    : day(at)
 /** The dates of the way: the real one, else the planned one */
 export const datesOf = (r: BoardRow): [label: string, value: string][] => [
   ...(r.atd
@@ -127,6 +132,6 @@ export const datesOf = (r: BoardRow): [label: string, value: string][] => [
   ...(r.ata
     ? [['ARRIVED', day(r.ata)] as [string, string]]
     : r.eta
-      ? [['ARRIVAL PLANNED', day(r.eta)] as [string, string]]
+      ? [['ARRIVAL PLANNED', arrival(r, r.eta)] as [string, string]]
       : []),
 ]

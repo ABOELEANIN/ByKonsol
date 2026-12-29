@@ -30,12 +30,22 @@ const travel = {
     mode: 'SEA',
     show: ['carrier', 'vessel', 'voyage', 'docs', 'gate', 'etd', 'eta'],
     need: ['vessel', 'voyage', 'docs', 'gate', 'etd', 'eta'],
-    ...{ answer: [], answer_need: [], bill: null },
+    ...{ answer: [], answer_need: [], bill: null, home: false, hours: ['docs', 'gate'] },
   } satisfies Journey['fields'],
 }
 /** The papers of a shipment without ACID number and bill: tests/unit/shipmentTillLoaded.test.ts has them */
 const papers: Papers = {
-  ...{ folder: 't1', side: 'SHIPPER', parties: [], acids: null, steps: [], bills: [], bill_before: null },
+  ...{
+    folder: 't1',
+    side: 'SHIPPER',
+    parties: [],
+    acids: null,
+    ucrd: null,
+    lcn: null,
+    steps: [],
+    bills: [],
+    bill_before: null,
+  },
   ...{ finished: false, running: true },
 }
 const asked = (more: Partial<Asked> = {}): Asked => ({

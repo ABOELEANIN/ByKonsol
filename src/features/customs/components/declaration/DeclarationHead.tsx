@@ -7,9 +7,9 @@ import type { Customs } from '../../hooks/useCustoms'
 import { Places } from './Places'
 
 export type Part = { m: Customs; dec: Dec; set: (part: Partial<Dec>) => void }
-/** The number that ties the declaration to its shipment: UCR for an export, ACID for an import */
+/** The number that ties the declaration to its shipment: UCRD for an export, ACID for an import */
 const Ucr = ({ dec, set }: Part) => (
-  <Field label="UCR NO">
+  <Field label="UCRD NO">
     <Input
       value={dec.ucr_no || ''}
       maxLength={19}
@@ -99,7 +99,7 @@ export function DeclarationHead({ m, dec, change }: { m: Customs; dec: Dec; chan
       </Field>
       <div style={{ fontFamily: exo, fontSize: 12, color: C.faint, margin: '4px 0 0', lineHeight: 1.6 }}>
         {isEcd
-          ? 'An ECD is linked by its UCR and its lines link to sales invoice lines.'
+          ? 'An ECD is linked by its UCRD and its lines link to sales invoice lines.'
           : 'An ICD is linked by its ACID and its lines link to purchase invoice lines.'}{' '}
         {'A declaration can be saved as a draft without it; it is needed before the status moves on from DRAFT.'}
       </div>
