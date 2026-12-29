@@ -62,25 +62,31 @@ export const OTHER_MODES: { code: string; label: string; icon: ModeIcon }[] = [
   { code: 'FEX', label: 'FEX-FOREIGN EXPRESS', icon: 'mode-fex' },
   { code: 'DEX', label: 'DEX-DOMESTIC EXPRESS', icon: 'mode-dex' },
 ]
-type Truck = { code: string; label: string; icon: `truck-${'tmn' | 'dbb' | 'jmb' | 't45'}` }
+type Truck = { code: string; label: string; icon: `truck-${'tmn' | 'dbb' | 'jmb' | 'tro' | 't45'}` }
 export const TRUCKS: Truck[] = [
   { code: 'TMN', label: 'TMN-TOMNYA, VERY SMALL TRUCK', icon: 'truck-tmn' },
   { code: 'DBB', label: 'DBB-DABABA, PICKUP', icon: 'truck-dbb' },
   { code: 'JMB', label: 'JMB-JUMBO TRUCK', icon: 'truck-jmb' },
-  { code: 'T45', label: 'T45-TRAILER 45 FT', icon: 'truck-t45' },
+  { code: 'TRO', label: 'TRO-TRAILER, OPEN', icon: 'truck-tro' },
+  // the pictures of the closed trailer were made as T45, its name until 29 December 2026
+  { code: 'TRC', label: 'TRC-TRAILER, CLOSED', icon: 'truck-t45' },
 ]
 /** What My MAP draws on the road for a shipment at home, the smallest first: the courier van of DEX and the trucks */
 const VEHICLES = [{ code: 'DEX', label: 'DEX-COURIER VAN' }, ...TRUCKS]
-/** The equipment a freight quote is asked for (ops.freight_type), where its code is not a truck above. JMC and TRC, a
- *  closed Jumbo and trailer, are for FTL. Steps of weight and volume have none. */
+/** The equipment a freight quote is asked for (ops.freight_type), where its code is not a truck above. JMC, a
+ *  closed Jumbo, is for FTL. Steps of weight and volume have none. */
 export const EQUIPMENT = {
-  '20GP': 'load-fcl',
-  '40GP': 'load-fcl',
-  '40HC': 'load-fcl',
-  '40FR': 'container-flat-rack',
-  '40RF': 'container-reefer',
+  '20GP': 'container-20gp',
+  '40GP': 'container-40gp',
+  '40HC': 'container-40hc',
+  '20OT': 'container-20ot',
+  '40OT': 'container-40ot',
+  '20RF': 'container-20rf',
+  '40RF': 'container-40rf',
+  '20FR': 'container-20fr',
+  '40FR': 'container-40fr',
+  '20TK': 'container-20tk',
   JMC: 'truck-jmc',
-  TRC: 'truck-t45',
 } as const
 /** How a shipment at home can travel; the same as ops.fn_flow_modes in the database. The trucks above are the equipment
  *  of DOM (docs/adr/0045). */
@@ -88,7 +94,7 @@ const HOME = [
   { code: 'DOM', label: 'DOM-MAINLAND TRUCK' },
   { code: 'DEX', label: 'DEX-DOMESTIC EXPRESS' },
 ]
-/** The name of a vehicle at home (DEX, TMN, DBB, JMB, T45); empty for another code */
+/** The name of a vehicle at home (DEX, TMN, DBB, JMB, TRO, TRC); empty for another code */
 export const truckLabel = (code: string | null | undefined) => VEHICLES.find(t => t.code === code)?.label ?? ''
 /** The vehicles that occur, the smallest first */
 export const trucksAmong = (codes: (string | null | undefined)[]) => VEHICLES.filter(t => codes.includes(t.code))

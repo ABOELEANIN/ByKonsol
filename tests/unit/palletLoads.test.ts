@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { loadName, loadNames } from '@/features/my-map/lib/cargoModels'
 import { closeUpSpec } from '@/features/my-map/lib/closeUpOf'
 import type { Carrier, Ship } from '@/features/my-map/lib/mapLib'
-import { addContainers, boxesOf, containerOf } from '@/features/my-map/lib/palletLoads'
+import { addContainers, boxesOf, containerOf, filesOf } from '@/features/my-map/lib/palletLoads'
 import { modelNames, type RealModel } from '@/features/my-map/lib/realModels'
 
 const ship = (more: Partial<Ship>) =>
@@ -17,7 +17,7 @@ const waits = (s: Ship) => closeUpSpec('k', [s], null, place)!.cargo[0]
 
 it('the types of the containers are read from the equipment of a shipment', () => {
   expect(boxesOf('(2/20GP, 1/40HC)')).toEqual(['20GP', '20GP', '40HC'])
-  expect([boxesOf('(12.50/CBM)'), boxesOf('(1/T45)'), boxesOf(null)]).toEqual([[], [], []])
+  expect([boxesOf('(12.50/CBM)'), boxesOf('(1/TRC)'), boxesOf(null)]).toEqual([[], [], []])
 })
 
 describe('by sea', () => {
@@ -30,6 +30,17 @@ describe('by sea', () => {
       'cargo-container-20',
       'cargo-container-reefer',
     ])
+  })
+  it('every type of the equipment list is a container of its own', () => {
+    const types = ['20GP', '40GP', '40HC', '20OT', '40OT', '20RF', '40RF', '20FR', '40FR', '20TK']
+    const said = `(${types.map(t => `1/${t}`).join(', ')})`
+    expect(boxesOf(said)).toEqual(types)
+    const model = { name: 'any', scene: new THREE.Group(), slots: [], size: [2, 2.6, 12] } as unknown as RealModel
+    model.scene.add(new THREE.Group())
+    const loads: Record<string, RealModel> = {}
+    for (const file of types.flatMap(filesOf)) loads[file] = model
+    addContainers(THREE, loads, [{ load: 'FCL', boxes: types }])
+    expect(types.filter(t => !loads[t])).toEqual([])
   })
   it('without known types the number of containers counts', () =>
     expect(waits(ship({ load: 'FCL', containers: ['A', 'B', 'C', 'D', 'E'] }))).toMatchObject({ units: 5, boxes: [] }))

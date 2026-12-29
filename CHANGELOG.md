@@ -24,6 +24,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
   Freight (DOM, DEX). They are a list of Master Data, in 12 languages. THE JOURNEY of a shipment and the booking of the service provider show the category and the mode.
 - The close-up of My MAP shows each load type as it is: FCL with the number and types of its containers, LCL as one pallet and CNS as several in a see-through container, LTL as one pallet and
   GRP as several in a closed trailer, without the trailer at a port or site, and air freight as a pallet with its weight written on it.
+- DOM has an open trailer, TRO, and a closed one, TRC, in place of T45; shipments, quotes and prices that said T45 say TRC. FCL and CNS have five more container types, 20OT, 40OT, 20RF, 20FR and
+  20TK, which My MAP draws and the size codes of ISO 6346 name.
 - The lists of purchase and sales orders, and the check of an upload, name the goods and services of an order instead of counting them: the first three, and how many more.
 - Every table of every page sorts on each of its columns: a click on the name of a column sorts up, a second one down, a third brings the order of the page back. The line between two column
   names is dragged to make a column wider or narrower. COLUMNS above a table also sets the font size, and calls the column of buttons ACTIONS.
