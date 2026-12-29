@@ -167,6 +167,7 @@ export const ICON_NAMES = [
   'task',
   'the-movement',
   'the-service',
+  'the-shipment',
   'the-tender',
   'time',
   'tool-results',

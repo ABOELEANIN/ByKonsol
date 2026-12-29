@@ -97,7 +97,7 @@ type Props = { id: string; load: ShipmentLoad | null; way: Way; whole?: boolean 
 /** THE SHIPMENT, step 3 of every process, with the picture of its mode of transport, or a neutral one while none is chosen. The numbers of its requests are links only for who may open a whole request. */
 export default function LoadCard({ id, load, way, whole = false }: Props) {
   if (!load) return null
-  const icon = loadIcon(way?.mot) ?? loadIcon(way?.truck) ?? 'shipment-register'
+  const icon = loadIcon(way?.mot) ?? loadIcon(way?.truck) ?? 'the-shipment'
   return (
     <PlanFrame id="shipment-load" title="THE SHIPMENT" icon={icon}>
       {load.request ? <OfRequest id={id} load={load} /> : <OfShipment load={load} whole={whole} />}

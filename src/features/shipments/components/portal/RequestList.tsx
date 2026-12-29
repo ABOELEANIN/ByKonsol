@@ -112,7 +112,7 @@ export function BookingList({ bookings }: { bookings: Booking[] }) {
   return (
     <Table
       title="BOOKING REQUESTS"
-      icon="shipment-register"
+      icon="the-shipment"
       heads={['SHIPMENT', 'FROM', 'MODE', 'REQUESTED ON', 'STATUS']}
       rows={bookings.map(b => (
         <tr key={b.id}>
