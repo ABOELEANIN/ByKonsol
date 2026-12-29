@@ -198,9 +198,11 @@ const features = (mail: boolean) => ({
 it('switches for documents and mail: the channels wait for mail, a refusal changes nothing', async () => {
   server.answers['rpc.fn_features_get'] = refused
   const part = await partOf(FeatureSettings, {})
+  await part.unfold()
   expect(part.text()).toContain('Not allowed')
   server.answers['rpc.fn_features_get'] = features(false)
   await part.press('TRY AGAIN')
+  await part.unfold()
   // the heading of the card has the same name as its first switch
   const mail = () => act(async () => part.at.querySelector<HTMLElement>('[role=switch][aria-label=MAIL]')?.click())
   expect(part.button('WhatsApp')?.disabled).toBe(true)
@@ -215,6 +217,7 @@ it('switches for documents and mail: the channels wait for mail, a refusal chang
   await part.leave()
   server.answers['rpc.fn_features_get'] = features(true)
   const picked = await partOf<{ company?: string }>(FeatureSettings, { company: 'o2' })
+  await picked.unfold()
   await picked.press('WhatsApp')
   expect(server.last('rpc.fn_feature_save', 'call')).toEqual({ p_code: 'MAIL_W', p_on: false, p_company: 'o2' })
   expect(picked.text()).not.toContain('OPEN')

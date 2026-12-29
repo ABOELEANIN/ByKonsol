@@ -122,7 +122,7 @@ function Work({ r, tab, onChange }: Pick<Props, 'r' | 'tab' | 'onChange'>) {
   // no process of its own: the shipment is at THE JOURNEY
   if (!r.all) return <JourneyWork id={r.id} />
   if (!r.steps.length) return <p style={dim}>No step waits here now.</p>
-  return r.steps.map(s => <StepWork open key={s.id} shipmentStepId={s.id} onChange={onChange} />)
+  return r.steps.map(s => <StepWork key={s.id} shipmentStepId={s.id} onChange={onChange} />)
 }
 
 /** One shipment of the list. It opens under its line, with the data that has to be worked on. */

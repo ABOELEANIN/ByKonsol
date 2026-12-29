@@ -14,7 +14,7 @@ const PersonNotes = ({ p, noManager }: { p: Person; noManager: boolean }) => (
 )
 
 function Hierarchy({ m }: { m: PeopleM }) {
-  const { people, folded, setFolded, deptNames: deptNamesOf, fnNames } = m
+  const { people, unfolded, setUnfolded, deptNames: deptNamesOf, fnNames } = m
   const inChart = people.filter(p => !p.removed_at)
   const ids = new Set(inChart.map(p => p.id))
   const kids = (id: string) =>
@@ -25,7 +25,7 @@ function Hierarchy({ m }: { m: PeopleM }) {
     .sort((a, b) => a.full_name.localeCompare(b.full_name))
   const team = (id: string): number => kids(id).reduce((n, k) => n + 1 + team(k.id), 0)
   const toggle = (id: string) =>
-    setFolded(f => {
+    setUnfolded(f => {
       const n = new Set(f)
       if (n.has(id)) n.delete(id)
       else n.add(id)
@@ -33,7 +33,7 @@ function Hierarchy({ m }: { m: PeopleM }) {
     })
   const Node = ({ p, depth }: { p: Person; depth: number }) => {
     const direct = kids(p.id)
-    const shut = folded.has(p.id)
+    const shut = !unfolded.has(p.id)
     const deptNames = [deptNamesOf(p).join(', '), fnNames(p).join(', ')].filter(Boolean).join(' · ')
     return (
       <div>
@@ -102,15 +102,10 @@ function Hierarchy({ m }: { m: PeopleM }) {
       title={`HIERARCHY · ${roots.length} AT THE TOP`}
       right={
         <div style={{ display: 'flex', gap: 6 }}>
-          <Btn small variant="ghost" color={C.muted} onClick={() => setFolded(new Set())}>
+          <Btn small variant="ghost" color={C.muted} onClick={() => setUnfolded(new Set(inChart.map(p => p.id)))}>
             EXPAND ALL
           </Btn>
-          <Btn
-            small
-            variant="ghost"
-            color={C.muted}
-            onClick={() => setFolded(new Set(inChart.filter(p => kids(p.id).length).map(p => p.id)))}
-          >
+          <Btn small variant="ghost" color={C.muted} onClick={() => setUnfolded(new Set())}>
             COLLAPSE ALL
           </Btn>
         </div>

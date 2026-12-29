@@ -296,6 +296,7 @@ it('every module badge has the same size, compliance badges too, in the side men
     return h('div', null, h('div', null, four), h(System))
   }
   const part = await partOf(Rows, {})
+  await part.unfold()
   await act(async () => vi.advanceTimersByTimeAsync(500))
   const badges = [...document.querySelectorAll<HTMLElement>('span')].filter(x => /^[A-Z]{3}$/.test(x.textContent ?? ''))
   expect(badges).toHaveLength(2 * (4 + all.length))

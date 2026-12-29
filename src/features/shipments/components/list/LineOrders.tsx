@@ -53,7 +53,7 @@ const Said = ({ label, value, words = false }: { label: string; value: string; w
 )
 
 function Order({ o, request }: { o: LineOrder; request: boolean }) {
-  const [open, setOpen] = useState(true)
+  const [open, setOpen] = useState(false)
   return (
     <section aria-label={o.no} style={{ border: '1px solid var(--byk-border)', borderRadius: 8, marginBottom: 8 }}>
       <button

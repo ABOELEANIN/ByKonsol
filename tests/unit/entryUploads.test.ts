@@ -63,11 +63,13 @@ it('the cards: one way stays on, the choice is saved for the picked organization
     ['LOC', 'LOCATIONS & SITES ENTRY SETTINGS', ['true', 'false']],
   ] as const) {
     const card = await partOf(DataEntrySettings, { kind })
+    await card.unfold()
     expect(card.text()).toContain(title)
     expect([...card.at.querySelectorAll('[role=switch]')].map(s => s.getAttribute('aria-checked'))).toEqual(on)
     await card.leave()
   }
   const part = await partOf(DataEntrySettings, { kind: 'ITM', company: 'o2' } as const)
+  await part.unfold()
   const [manual, source] = part.at.querySelectorAll<HTMLElement>('[role=switch]')
   expect(part.button('SAVE')?.disabled).toBe(true)
   await act(async () => manual.click())
@@ -85,10 +87,12 @@ it('the cards: one way stays on, the choice is saved for the picked organization
 
   server.answers['rpc.fn_order_entry_get'] = { can_edit: false }
   const other = await partOf(DataEntrySettings, { kind: 'ITM' } as const)
+  await other.unfold()
   expect(other.text()).toBe('')
   await other.leave()
   server.answers['rpc.fn_order_entry_get'] = refused
   const unread = await partOf(DataEntrySettings, { kind: 'ITM' } as const)
+  await unread.unfold()
   expect(unread.text()).toContain('Not allowed')
   await unread.leave()
 })

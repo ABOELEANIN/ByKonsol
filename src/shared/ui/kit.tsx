@@ -151,27 +151,24 @@ export function Panel({
   title,
   right,
   id,
-  open = false,
 }: {
   children: ReactNode
   style?: CSSProperties
   title?: string
   right?: ReactNode
   id?: string
-  /** Not folded at first: the person came for what is in it */
-  open?: boolean
 }) {
   const kids = Children.toArray(children)
   // Titled panels collapse to their title bar; untitled ones to their first block (their own header).
   const collapsible = kids.length > (title ? 0 : 1)
-  const [collapsed, setCollapsed] = useCollapsed(usePanelKey(id, title, collapsible), collapsible && !open)
+  const [collapsed, setCollapsed] = useCollapsed(usePanelKey(id, title, collapsible), !!title || collapsible)
   const toggle = () => setCollapsed(!collapsed)
   return (
     <div
       style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 10, overflow: 'hidden', ...style }}
     >
       {title && <PanelTitle {...{ title, right, collapsed }} toggle={collapsible ? toggle : undefined} />}
-      {collapsed ? !title && kids[0] : children}
+      {collapsed && collapsible ? !title && kids[0] : children}
       {!title && collapsible && <PanelFoot collapsed={collapsed} toggle={toggle} />}
     </div>
   )

@@ -27,6 +27,7 @@ const open = async (superAdmin: boolean, answers: Record<string, unknown> = {}) 
   server = fakeDb(answers)
   fake.db = server.db
   page = await partOf(MapSettings, { superAdmin })
+  await page.unfold()
 }
 beforeEach(() => localStorage.clear())
 

@@ -57,7 +57,7 @@ function Example({ m, editor }: { m: ModuleItem; editor: Editor<ModuleItem> }) {
             </div>
           )
         return (
-          <details key={i} open={i === 0}>
+          <details key={i}>
             <summary>
               <b>{String(i + 1).padStart(2, '0')}</b>
               {name}

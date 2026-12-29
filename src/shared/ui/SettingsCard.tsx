@@ -1,50 +1,37 @@
 'use client'
-// A card of the settings: opens and closes from its heading. On ALL SETTINGS the cards start closed, and the ones a person
-// opened stay open in this browser. `/settings?open=<id>` opens a card and goes to it (links, search, old addresses).
+// A card of the settings: opens and closes from its heading. It starts closed on every visit, like every card
+// (docs/adr/0066). `/settings?open=<id>` opens a card and goes to it (links, search, old addresses).
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { usePathname, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import { PlusBox } from './Collapse'
 import { Sign, type SignName } from './Sign'
 
-const KEY = 'byk_settings_open'
-
-function remembered(): string[] {
-  try {
-    const ids: unknown = JSON.parse(localStorage.getItem(KEY) || '[]')
-    return Array.isArray(ids) ? ids.filter(id => typeof id === 'string') : []
-  } catch {
-    return []
-  }
-}
-function remember(id: string, open: boolean) {
-  const ids = remembered().filter(i => i !== id)
-  try {
-    localStorage.setItem(KEY, JSON.stringify(open ? [...ids, id] : ids))
-  } catch {}
-}
+/** The open cards that were taken off the screen, and when. Another organization draws its cards anew at that moment. */
+const leftOpen = new Map<string, number>()
 
 function useOpenCard(id: string, at: { current: HTMLElement | null }) {
-  const inList = usePathname() === '/settings'
   const asked = useSearchParams()?.get('open') === id
-  const [open, setOpen] = useState(!inList)
-  useEffect(() => {
-    if (inList) setOpen(remembered().includes(id))
-  }, [id, inList])
+  const [open, setOpen] = useState(false)
   useEffect(() => {
     if (!asked) return
     setOpen(true)
-    remember(id, true)
     at.current?.scrollIntoView?.({ block: 'start' })
     // the address asks once: a card closed later stays closed after a reload
     const url = new URL(window.location.href)
     url.searchParams.delete('open')
     window.history.replaceState(null, '', url)
-  }, [asked, at, id])
-  const flip = () => {
-    setOpen(!open)
-    if (inList) remember(id, !open)
-  }
-  return { open, flip }
+  }, [asked, at])
+  const now = useRef(open)
+  useEffect(() => {
+    now.current = open
+  }, [open])
+  useEffect(() => {
+    // drawn anew while the person works in it, not visited again: it stays open
+    if (performance.now() - (leftOpen.get(id) ?? -Infinity) < 100) setOpen(true)
+    leftOpen.delete(id)
+    return () => void (now.current && leftOpen.set(id, performance.now()))
+  }, [id])
+  return { open, flip: () => setOpen(!open) }
 }
 
 const frame: CSSProperties = {

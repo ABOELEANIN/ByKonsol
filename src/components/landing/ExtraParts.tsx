@@ -124,7 +124,7 @@ export function Faq({ x, edit, up }: Props) {
             </div>
           )
         return (
-          <details key={i} open={i === 0}>
+          <details key={i}>
             <summary>{item.q}</summary>
             <p>{item.a}</p>
           </details>

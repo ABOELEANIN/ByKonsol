@@ -34,7 +34,7 @@ export function useCompanyPeople({
   const [placesLoading, setPlacesLoading] = useState(true)
   const [placesWhy, setPlacesWhy] = useState('')
   const [showRemoved, setShowRemoved] = useState(false)
-  const [folded, setFolded] = useState<Set<string>>(new Set())
+  const [unfolded, setUnfolded] = useState<Set<string>>(new Set())
   const [sort, setSort] = useState<Sort>({ key: 'name', dir: 'asc' })
   const [viewerCompany, setViewerCompany] = useState<string | null>(null)
 
@@ -88,8 +88,8 @@ export function useCompanyPeople({
     loadAll,
     showRemoved,
     setShowRemoved,
-    folded,
-    setFolded,
+    unfolded,
+    setUnfolded,
     sort,
     setSort,
     listed: sortPeople(

@@ -173,7 +173,7 @@ export function EvidenceTab({ m }: { m: Loaded }) {
         </div>
       </Card>
       {results.map(r => (
-        <TestBlock key={r.test_id} run={run} result={r} defects={m.home.defects} open={results.length === 1} />
+        <TestBlock key={r.test_id} run={run} result={r} defects={m.home.defects} />
       ))}
     </>
   )

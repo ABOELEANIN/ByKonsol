@@ -149,7 +149,6 @@ export function useOrganisation({
   const { companies, companyId, setCompanyId } = useOrganizationList(supabase, flash, myCompanyId, isPlatformAdmin)
   const [open, setOpen] = useState<Record<string, boolean>>({})
   const [view, setView] = useState<'dept' | 'reporting'>('dept')
-  const [diagramOpen, setDiagramOpen] = useState(true)
   const [showRemoved, setShowRemoved] = useState(false)
 
   const company = companies.find(c => c.id === companyId)
@@ -221,8 +220,6 @@ export function useOrganisation({
     setOpen,
     view,
     setView,
-    diagramOpen,
-    setDiagramOpen,
     showRemoved,
     setShowRemoved,
     companyName,

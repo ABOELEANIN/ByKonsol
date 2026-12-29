@@ -81,6 +81,13 @@ function primeNextPaint(ap: Ap) {
 /** Makes a saved appearance take effect everywhere on the page. */
 export function applyAndReload(ap: Ap) {
   primeNextPaint(ap)
+  // chosen in the settings: the card comes back open, the person is still busy in it
+  const card = document.querySelector('[data-byk-ap]')
+  if (card && !card.closest('[hidden]')) {
+    const url = new URL(location.href)
+    url.searchParams.set('open', 'appearance')
+    history.replaceState(null, '', url)
+  }
   location.reload()
 }
 

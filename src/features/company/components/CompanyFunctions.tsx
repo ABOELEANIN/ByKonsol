@@ -196,26 +196,20 @@ export default function CompanyFunctions(p: Props) {
   const { canManage } = p
   const { flash, node } = useToast()
   const m = useFunctions(p, flash)
-  const [shut, setShut] = useState(false)
   return (
     <>
       {node}
       <Panel
         title={counted('FUNCTIONS', m.fns.length, m.why)}
         right={
-          <div style={{ display: 'flex', gap: 8 }}>
-            {canManage && !shut && (
-              <Btn small onClick={() => m.start(null)}>
-                + NEW FUNCTION
-              </Btn>
-            )}
-            <Btn small variant="ghost" color={C.muted} onClick={() => setShut(v => !v)} aria-expanded={!shut}>
-              {shut ? 'SHOW' : 'HIDE'}
+          canManage && (
+            <Btn small onClick={() => m.start(null)}>
+              + NEW FUNCTION
             </Btn>
-          </div>
+          )
         }
       >
-        {!shut && <FnList m={m} canManage={canManage} />}
+        <FnList m={m} canManage={canManage} />
       </Panel>
       <NameDrawer m={m} />
       <DeleteDrawer m={m} />

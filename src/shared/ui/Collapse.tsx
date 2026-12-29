@@ -62,24 +62,22 @@ export function Chevron({
   )
 }
 
-/** A card whose header toggles the body. Use from server pages too. */
+/** A card whose header toggles the body, closed at first like every card (docs/adr/0066). Use from server pages too. */
 export function CollapseCard({
   id,
   header,
   children,
   style,
   headerStyle,
-  defaultCollapsed = true,
 }: {
   id: string
   header: ReactNode
   children: ReactNode
   style?: CSSProperties
   headerStyle?: CSSProperties
-  defaultCollapsed?: boolean
 }) {
   const path = usePathname() || ''
-  const [collapsed, setCollapsed] = useCollapsed(id.startsWith('/') ? id : path + '#' + id, defaultCollapsed)
+  const [collapsed, setCollapsed] = useCollapsed(id.startsWith('/') ? id : path + '#' + id)
   return (
     <div
       style={{

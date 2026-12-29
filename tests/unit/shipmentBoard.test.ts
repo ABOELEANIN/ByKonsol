@@ -46,11 +46,19 @@ const settle = (ms = 20) => act(async () => void (await new Promise(r => setTime
 const show = (first: Board, more: object = {}) =>
   partOf(ShipmentBoard, { first, shared: [], wanted: '', whole: true, ...more })
 const line = (p: { at: Element }) => p.at.querySelector<HTMLButtonElement>('button[aria-expanded]')!
+/** Opens the cards of the opened shipment: every card starts closed. Another line would close this one. */
+const cards = async (p: { at: Element }) => {
+  const next = () =>
+    p.at.querySelector<HTMLButtonElement>('button[aria-expanded=false]:not(.byk-ship-line)') ??
+    [...p.at.querySelectorAll('button')].find(b => b.textContent === 'EXPAND')
+  for (let b = next(); b; b = next()) await act(async () => b!.click())
+}
 const openIt = async (p: { at: Element }) => {
   await act(async () => line(p).click())
   await vi.waitFor(async () => {
     await settle()
     expect(p.at.textContent).not.toContain('LOADING…')
+    await cards(p)
   })
 }
 beforeEach(() => {
@@ -129,6 +137,7 @@ it('a shipment opens on its step; done, it leaves the tab', async () => {
   await openIt(p)
   await vi.waitFor(async () => {
     await settle()
+    await cards(p)
     expect(p.text()).toContain('MARK COMPLETED')
   })
   expect(p.text()).toMatch(/CNSHA → EGALY.*1 \/ 7.*PO-7/)
@@ -196,6 +205,7 @@ it('it opens on the card THE JOURNEY, and says why when there is no answer', asy
   await openIt(p)
   await vi.waitFor(async () => {
     await settle()
+    await cards(p)
     expect(p.button('REQUEST A BOOKING')).toBeTruthy()
   })
   db({ 'rpc.fn_shipment_booking': { error: { message: 'No connection' } } })
@@ -223,11 +233,13 @@ it('a request opens on the card that it needs, and asks again after the page was
   await openIt(p)
   await vi.waitFor(async () => {
     await settle()
+    await cards(p)
     expect(p.button('PLAN THE ROUTE')).toBeTruthy()
   })
   await p.show({ first: wants('MOVEMENT'), shared: [], wanted: '', whole: true })
   await vi.waitFor(async () => {
     await settle()
+    await cards(p)
     expect(p.text()).toContain('LOAD ON A SHIPMENT')
   })
   expect(p.text()).toContain('Ready to be loaded')
@@ -272,12 +284,13 @@ it('only managers open a whole request; the others plan all its parts under its 
   expect(line(p).getAttribute('aria-expanded')).toBe('true')
   await vi.waitFor(async () => {
     await settle()
-    expect(p.button('CHOOSE THE SERVICES')).toBeTruthy()
+    expect(p.text()).toContain('THE SERVICE')
   })
   expect(p.text()).not.toContain('OPEN THE WHOLE REQUEST')
-  // the part before it is there too, closed, and can still be changed
-  expect(p.button('CHANGE THE ROUTE')).toBeFalsy()
-  await act(async () => p.at.querySelector<HTMLButtonElement>('[aria-expanded=false][title=Expand]')!.click())
+  // every part starts closed; the one that waits and the ones before it can be changed
+  expect([p.button('CHANGE THE ROUTE'), p.button('CHOOSE THE SERVICES')].some(Boolean)).toBe(false)
+  await cards(p)
+  expect(p.button('CHOOSE THE SERVICES')).toBeTruthy()
   expect(p.button('CHANGE THE ROUTE')).toBeTruthy()
   expect(calls.calls.some((c: Call) => c.on === 'rpc.fn_shipment_tender')).toBe(false)
   const manager = await show(board('PLANNING', [r]), { find: r.ref })
@@ -302,6 +315,7 @@ it('shows the country, and the orders with their goods above the card to work on
   await openIt(p)
   await vi.waitFor(async () => {
     await settle()
+    await cards(p)
     expect(p.text()).toContain('COT · Cotton')
   })
   for (const said of ['FOB', 'Two lots', '520811', '900 KGM', '600 KGM', '40 kg · 0.5 m³', 'Cancelled'])
