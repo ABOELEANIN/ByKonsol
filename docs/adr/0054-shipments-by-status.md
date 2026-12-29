@@ -35,6 +35,15 @@ The owner named the tabs after the order of the work. A process that an organiza
 
 `?tab=REQUEST`, `ON_THE_WAY` and `COMPLETED` in saved addresses open 1_TRIGGER, 4_JOURNEY and 7_DELIVERED.
 
+## Changed on 2026-12-29: who opens a whole request
+
+The owner's rule: only the Portal Super Admin, the Portal Admin, the Logistics Director and the Logistics Manager open the page of a whole shipping request, `/shipments/<id>`.
+
+- `mayOpenWholeRequest` in `src/infra/session/me.ts` decides it on the server, for the person as whom somebody acts. The list shows OPEN THE WHOLE REQUEST only to them.
+- Everybody else who comes with the address, from a message, a search or a saved link, is taken to `/shipments?find=<number>`: the request stands open under its line. A request that was loaded leads to its shipment.
+- The line shows all parts of THE PLAN up to the one that is needed next, not only that one, so the Logistics team can still change the movement, the services and the tender.
+- The page of a shipment stays open to everybody who could open it.
+
 ## Other ways looked at
 
 - **Tabs from `public.shipments.status`.** Nearly every open shipment would stand under PENDING.
@@ -43,3 +52,9 @@ The owner named the tabs after the order of the work. A process that an organiza
 ## Consequences
 
 - Where a shipment stands is worked out when the page is read. Finished shipments are counted without looking at their steps.
+
+## Changed on 2026-12-29: the orders in the line
+
+- The line shows the country of the vendor or customer beside its name.
+- An opened line shows its orders above the card that has to be worked on, each with its date, Incoterm, notes and goods: the quantity of the order and how much of it is on this request or shipment. Each order opens and closes.
+- `public.fn_shipment_order_details` gives them, without prices: these stand on the order itself.

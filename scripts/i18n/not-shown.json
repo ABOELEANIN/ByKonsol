@@ -30,6 +30,7 @@
       "features/orders/lib/erpExample.ts"
     ],
     "texts": [
+      "MOVEMENT",
       "use client",
       "OPERATOR",
       "INFO",

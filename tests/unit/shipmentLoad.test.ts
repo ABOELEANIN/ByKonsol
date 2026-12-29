@@ -183,7 +183,7 @@ it('shows no contract price to somebody who is not a manager', async () => {
 })
 
 const cardOf = async (of: ShipmentLoad | null) => {
-  const page = await partOf(LoadCard, { id: 'r1', load: of })
+  const page = await partOf(LoadCard, { id: 'r1', load: of, way: null })
   await page.unfold()
   return page
 }
@@ -226,4 +226,17 @@ it('has the bill of lading of a shipment by sea, filled in by the Logistics team
   expect(page.text()).toContain('TELEX')
   expect((await partOf(BillCard, { ...props, request: true })).text()).toBe('')
   expect((await partOf(BillCard, { ...props, plan: { ...plan, mot: 'AFR' } })).text()).toBe('')
+})
+
+it('the card THE SHIPMENT shows the picture of its mode of transport, a neutral one while there is none', async () => {
+  const load = { request: true, missing: null, may: true, load: null, shipment: null } as ShipmentLoad
+  const pictureOf = async (way: { mot: string | null; truck: string | null } | null) => {
+    const card = await partOf(LoadCard, { id: 'r1', load, way })
+    return card.at.querySelector('[data-icon]')?.getAttribute('data-icon')
+  }
+  expect(await pictureOf({ mot: 'DEX', truck: null })).toBe('mode-dex')
+  expect(await pictureOf({ mot: 'FCL', truck: 'T45' })).toBe('load-fcl')
+  expect(await pictureOf({ mot: 'DOM', truck: 'JMB' })).toBe('truck-jmb')
+  expect(await pictureOf({ mot: null, truck: null })).toBe('shipment-register')
+  expect(await pictureOf(null)).toBe('shipment-register')
 })

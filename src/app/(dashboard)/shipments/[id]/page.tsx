@@ -1,5 +1,5 @@
 import { createClient } from '@/infra/supabase/server'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { RunPanel, SharedShipmentCard, ShipmentEmails, ShipmentWhatsApp, type Shared } from '@/features/shipments'
 import {
   type Asked,
@@ -56,7 +56,7 @@ import {
   shipmentView,
   systemTools,
 } from '@/features/shipments/pages'
-import { getMe } from '@/infra/session/me'
+import { getMe, mayOpenWholeRequest } from '@/infra/session/me'
 import type { SystemTool } from '@/lib/tools'
 import { levelOf } from '@/infra/session/work'
 import { found, needed, recordOf, rowsOf } from '@/shared/lib/answers'
@@ -83,8 +83,16 @@ const beginOf = (d: { flow_version: number | null; created_at: string | null } |
   created: d?.created_at,
 })
 
+/** The page of a whole request is for managers: others are taken to its line in SHIPMENTS, or to the shipment it was loaded on */
+function placeFor(s: { is_request: boolean | null; loaded_on: string | null; reference: string | null }, me: Person) {
+  if (!s.is_request || mayOpenWholeRequest(me)) return null
+  return s.loaded_on ? `/shipments/${s.loaded_on}` : `/shipments?find=${encodeURIComponent(s.reference ?? '')}`
+}
+
 type Parts = {
   id: string
+  /** Whether the numbers of its requests lead to their pages */
+  whole: boolean
   plan: ShipmentPlan | null
   services: ShipmentServices | null
   tender: ShipmentTender | null
@@ -92,7 +100,7 @@ type Parts = {
 }
 /** THE PLAN, step 2 of every process: the route, then the services, then the tender; and step 3, the shipment. The services and
  *  rates of a shipment that was loaded stand on its requests. */
-function PlanParts({ id, plan, services, tender, load }: Parts) {
+function PlanParts({ id, whole, plan, services, tender, load }: Parts) {
   const loaded = load?.request === false
   return (
     <>
@@ -101,7 +109,7 @@ function PlanParts({ id, plan, services, tender, load }: Parts) {
         <ServiceCard key={`${services.mot} ${services.planned}`} shipmentId={id} services={services} />
       )}
       {!loaded && tender?.ready && <TenderCard key={tenderKey(tender)} shipmentId={id} tender={tender} />}
-      <LoadCard id={id} load={load} />
+      <LoadCard id={id} load={load} way={plan} whole={whole} />
     </>
   )
 }
@@ -124,6 +132,8 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
     const asked = rowsOf<Asked>((await issuedGoods(supabase, id)).data)
     return <SharedOnly {...{ id, shared, isManager, asked }} />
   }
+  const elsewhere = placeFor(shipment, me)
+  if (elsewhere) redirect(elsewhere)
 
   const [
     { data: toolRows },
@@ -172,7 +182,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
         <SharedShipmentCard shipmentId={id} initial={shared} isLogisticsManager={isManager} />
       )}
       <PlanParts
-        {...{ id, plan, load: recordOf<ShipmentLoad>(loaded) }}
+        {...{ id, plan, load: recordOf<ShipmentLoad>(loaded), whole: mayOpenWholeRequest(me) }}
         services={recordOf(needs)}
         tender={recordOf(rates)}
       />

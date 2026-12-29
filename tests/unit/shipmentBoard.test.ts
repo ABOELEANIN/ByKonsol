@@ -16,6 +16,7 @@ vi.mock('next/navigation', () => ({
 
 const row = (n: number, more: Partial<BoardRow> = {}): BoardRow => ({
   ...{ id: `s${n}`, ref: `NIL-FIN-FCL-000${n}`, equipment: null, module: 'FIN', mot: 'FCL', party: `Vendor ${n}` },
+  country: 'CN',
   ...{ by_party: false, request: false, about: null, created: '2026-12-01T10:00:00Z', closed: null, late: false },
   ...{ due: null, pol: 'CNSHA', pod: 'EGALY', missing: null, orders: ['PO-1'], etd: null, atd: null, eta: null },
   ...{ ata: null, booking: null, done: 1, all: 7, steps: [] },
@@ -42,7 +43,8 @@ const db = (answers: Record<string, unknown> = {}) => {
 const asked = () =>
   calls.calls.filter((c: Call) => c.on === 'rpc.fn_shipment_board').map(c => c.value as Record<string, unknown>)
 const settle = (ms = 20) => act(async () => void (await new Promise(r => setTimeout(r, ms))))
-const show = (first: Board, more: object = {}) => partOf(ShipmentBoard, { first, shared: [], wanted: '', ...more })
+const show = (first: Board, more: object = {}) =>
+  partOf(ShipmentBoard, { first, shared: [], wanted: '', whole: true, ...more })
 const line = (p: { at: Element }) => p.at.querySelector<HTMLButtonElement>('button[aria-expanded]')!
 const openIt = async (p: { at: Element }) => {
   await act(async () => line(p).click())
@@ -129,7 +131,7 @@ it('a shipment opens on its step; done, it leaves the tab', async () => {
     await settle()
     expect(p.text()).toContain('MARK COMPLETED')
   })
-  expect(p.text()).toMatch(/CNSHA → EGALY.*PO-7.*1 \/ 7/)
+  expect(p.text()).toMatch(/CNSHA → EGALY.*1 \/ 7.*PO-7/)
   await p.press('MARK COMPLETED')
   await settle()
   expect(calls.last('rpc.fn_set_my_step_status', 'call')).toMatchObject({ p_ss: 'q1', p_status: 'COMPLETED' })
@@ -182,7 +184,6 @@ it('a request opens on the card that it needs, and asks again after the page was
   const load = { request: true, missing: null, may: true, load: null, shipment: null }
   db({
     ...{ 'rpc.fn_shipment_plan': plan, 'rpc.fn_shipment_load': load, 'rpc.fn_shipment_board': wants(null) },
-    'rpc.fn_shipment_tender': { error: { message: 'No connection' } },
   })
   const p = await show(wants('MOVEMENT'))
   expect(p.text()).toContain('Needs THE MOVEMENT')
@@ -191,17 +192,101 @@ it('a request opens on the card that it needs, and asks again after the page was
     await settle()
     expect(p.button('PLAN THE ROUTE')).toBeTruthy()
   })
-  await p.show({ first: wants('MOVEMENT'), shared: [], wanted: '' })
+  await p.show({ first: wants('MOVEMENT'), shared: [], wanted: '', whole: true })
   await vi.waitFor(async () => {
     await settle()
     expect(p.text()).toContain('LOAD ON A SHIPMENT')
   })
   expect(p.text()).toContain('Ready to be loaded')
+  db({ 'rpc.fn_shipment_plan': plan, 'rpc.fn_shipment_tender': { error: { message: 'No connection' } } })
   const other = await show(wants('TENDER'))
   await openIt(other)
   await vi.waitFor(async () => {
     await settle()
     expect(other.at.querySelector('[role=alert]')?.textContent).toContain('No connection')
+  })
+})
+
+it('only managers open a whole request; the others plan all its parts under its line', async () => {
+  const r = row(1, { request: true, missing: 'SERVICE' })
+  const plan = {
+    ...{
+      may: true,
+      module: 'FIN',
+      abroad: true,
+      mot: 'FCL',
+      truck: null,
+      planned_at: '2026-12-02',
+      planned_by: 'Mona',
+    },
+    ...{ origin: null, destination: null, pol: null, pot: null, pod: null, pof: null, party: null, incoterm: null },
+    ...{ to: null, origins: [], destinations: [], routes: [] },
+  }
+  const services = {
+    may: true,
+    planned: true,
+    inbound: true,
+    mot: 'FCL',
+    at: null,
+    chosen: [],
+    services: [],
+    terms: null,
+  }
+  db({ 'rpc.fn_shipment_plan': plan, 'rpc.fn_shipment_services': services })
+  const p = await show(board('PLANNING', [r]), { whole: false, find: r.ref })
+  // the number of the address stands in the search and its line is open
+  expect(p.at.querySelector<HTMLInputElement>('input[type=search]')!.value).toBe(r.ref)
+  expect(line(p).getAttribute('aria-expanded')).toBe('true')
+  await vi.waitFor(async () => {
+    await settle()
+    expect(p.button('CHOOSE THE SERVICES')).toBeTruthy()
+  })
+  expect(p.text()).not.toContain('OPEN THE WHOLE REQUEST')
+  // the part before it is there too, closed, and can still be changed
+  expect(p.button('CHANGE THE ROUTE')).toBeFalsy()
+  await act(async () => p.at.querySelector<HTMLButtonElement>('[aria-expanded=false][title=Expand]')!.click())
+  expect(p.button('CHANGE THE ROUTE')).toBeTruthy()
+  expect(calls.calls.some((c: Call) => c.on === 'rpc.fn_shipment_tender')).toBe(false)
+  const manager = await show(board('PLANNING', [r]), { find: r.ref })
+  expect(manager.text()).toContain('OPEN THE WHOLE REQUEST')
+  const loaded = await show(board('SHIPMENT', [row(2)]), { whole: false })
+  await openIt(loaded)
+  expect(loaded.text()).toContain('OPEN THE WHOLE SHIPMENT')
+})
+
+it('shows the country, and the orders with their goods above the card to work on', async () => {
+  const goods = { names: null, hs: '520811', uom: 'KGM', ordered: 900, qty: 600, kg: null, m3: null }
+  const cotton = { ...goods, id: 'l1', line_no: 1, item_code: 'COT', description: 'Cotton' }
+  const order = { date: '2026-11-20', incoterm: 'FOB', notes: 'Two lots', cancelled: false }
+  db({
+    'rpc.fn_shipment_order_details': [
+      { ...order, id: 'o1', no: 'PO-1', lines: [cotton, { ...cotton, id: 'l2', item_code: 'ZIP', kg: 40, m3: 0.5 }] },
+      { ...order, id: 'o2', no: 'PO-2', incoterm: null, notes: null, cancelled: true, lines: [] },
+    ],
+  })
+  const p = await show(board('ON_HOLD', [row(1, { orders: ['PO-1', 'PO-2'] }), row(2, { party: null, country: null })]))
+  expect(p.text()).toContain('Vendor 1 · China')
+  await openIt(p)
+  await vi.waitFor(async () => {
+    await settle()
+    expect(p.text()).toContain('COT · Cotton')
+  })
+  for (const said of ['FOB', 'Two lots', '520811', '900 KGM', '600 KGM', '40 kg · 0.5 m³', 'Cancelled'])
+    expect(p.text()).toContain(said)
+  expect(p.text().indexOf('COT · Cotton')).toBeLessThan(p.text().indexOf('This shipment is on hold'))
+  const first = p.at.querySelector<HTMLButtonElement>('section section button[aria-expanded=true]')!
+  await act(async () => first.click())
+  expect(p.text()).not.toContain('COT · Cotton')
+  expect(p.text()).toContain('PO-1')
+})
+
+it('says when the orders of a line could not be read', async () => {
+  db({ 'rpc.fn_shipment_order_details': { error: { message: 'No connection' } } })
+  const p = await show(board('ON_HOLD', [row(1)]))
+  await openIt(p)
+  await vi.waitFor(async () => {
+    await settle()
+    expect(p.at.querySelector('[role=alert]')?.textContent).toContain('No connection')
   })
 })
 

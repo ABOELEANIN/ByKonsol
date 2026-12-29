@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import { loadIcon } from '@/shared/lib/loadTypes'
 import { NEEDS, type ShipmentLoad } from '../../lib/load'
 import { PlanFrame } from '../detail/EditCard'
 import { Moment } from '../detail/fields'
@@ -50,7 +51,7 @@ function OfRequest({ id, load: l }: { id: string; load: Of<true> }) {
 }
 
 /** The requests on a shipment, its equipment, and the rates offered beside the equipment that was used */
-function OfShipment({ load: l }: { load: Of<false> }) {
+function OfShipment({ load: l, whole }: { load: Of<false>; whole: boolean }) {
   return (
     <>
       <div style={{ ...dim, marginBottom: 14 }}>
@@ -67,9 +68,15 @@ function OfShipment({ load: l }: { load: Of<false> }) {
         {l.requests.map(r => (
           <tr key={r.id}>
             <td style={{ ...cell, whiteSpace: 'nowrap' }}>
-              <Link href={`/shipments/${r.id}`} translate="no" style={link}>
-                {r.ref}
-              </Link>
+              {whole ? (
+                <Link href={`/shipments/${r.id}`} translate="no" style={link}>
+                  {r.ref}
+                </Link>
+              ) : (
+                <span translate="no" style={{ ...link, color: 'var(--byk-text)' }}>
+                  {r.ref}
+                </span>
+              )}
             </td>
             <FactCells of={r} />
           </tr>
@@ -85,12 +92,15 @@ function OfShipment({ load: l }: { load: Of<false> }) {
   )
 }
 
-/** THE SHIPMENT, step 3 of every process */
-export default function LoadCard({ id, load }: { id: string; load: ShipmentLoad | null }) {
+type Way = { mot: string | null; truck: string | null } | null
+type Props = { id: string; load: ShipmentLoad | null; way: Way; whole?: boolean }
+/** THE SHIPMENT, step 3 of every process, with the picture of its mode of transport, or a neutral one while none is chosen. The numbers of its requests are links only for who may open a whole request. */
+export default function LoadCard({ id, load, way, whole = false }: Props) {
   if (!load) return null
+  const icon = loadIcon(way?.mot) ?? loadIcon(way?.truck) ?? 'shipment-register'
   return (
-    <PlanFrame id="shipment-load" title="THE SHIPMENT" icon="shipments">
-      {load.request ? <OfRequest id={id} load={load} /> : <OfShipment load={load} />}
+    <PlanFrame id="shipment-load" title="THE SHIPMENT" icon={icon}>
+      {load.request ? <OfRequest id={id} load={load} /> : <OfShipment load={load} whole={whole} />}
     </PlanFrame>
   )
 }
