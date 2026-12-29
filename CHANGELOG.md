@@ -7,6 +7,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- On My MAP a delivered shipment stands at its destination facility, not in the port any more. When nobody knows where that is, it is in the list only and its card says so.
 - SHIPMENTS has nine tabs in the order of the work: 1_TRIGGER, 2_PLANNING, 3_SHIPMENT, 4_JOURNEY, 5_ARRIVED, 6_CUSTOMS, 7_DELIVERED, 8_ON HOLD and 9_CANCELLED.
 - ACT AS says when it has ended by itself after 2 hours. Before, its bar went on naming the other organization over the empty lists of one's own.
 - My MAP and the consignments of Landed cost are filtered by master category of transport, OFR, AFR, IRF and DRF, instead of sea, air, road, rail and express. The buttons come from Master Data.

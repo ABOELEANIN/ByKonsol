@@ -69,7 +69,8 @@ export function closeUpPlace(closeUp: CloseUpTarget | null, data: MapData | null
     kind: placeKind(s.place_kind || 'SITE', s.place || ''),
     sub: undefined,
     pin: undefined,
-    country: countryOf(s.place_code),
+    // a facility has no UN/LOCODE: the goods were delivered in the country they went to
+    country: countryOf(s.place_code) ?? countryOf(s.dest_code),
   }
 }
 

@@ -76,6 +76,8 @@ export function along(way: Way, share: number) {
 
 /** Was the shipment waiting, under way or already there at time t? (t is now, or the time of the replay) */
 function stateAt(s: Ship, t: number): 'WAITING' | 'MOVING' | 'AS_IS' {
+  // delivered is delivered, also earlier than planned; a replay of the time before still shows it on its way
+  if (s.status === 'DELIVERED' && !(s.status_at && Date.parse(s.status_at) > t)) return 'AS_IS'
   const dep = s.etd ? Date.parse(s.etd) : NaN
   if (isNaN(dep) || ['BOOKED', 'LOADING', 'EXPORT_CUSTOMS'].includes(s.status)) return 'AS_IS'
   if (dep > t) return 'WAITING'

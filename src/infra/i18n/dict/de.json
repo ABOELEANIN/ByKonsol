@@ -4768,6 +4768,7 @@
   "My MAP shows this shipment from its ports and dates.": "My MAP zeigt diese Sendung anhand ihrer Häfen und Daten.",
   "Estimated": "Geschätzt",
   "Day and night": "Tag und Nacht",
+  "The place of its destination facility is not known, so it is not on the map": "Der Ort des Zielstandorts ist nicht bekannt, deshalb steht die Sendung nicht auf der Karte",
   "Add the ports to show this shipment on the map": "Fügen Sie die Häfen hinzu, um diese Sendung auf der Karte zu zeigen",
   "Add the departure and arrival dates to see it move on the map": "Fügen Sie Abfahrts- und Ankunftsdatum hinzu, um die Bewegung auf der Karte zu sehen",
   "The position is estimated from the ports and dates. It is not a satellite position.": "Die Position ist aus Häfen und Daten geschätzt. Sie ist keine Satellitenposition.",
