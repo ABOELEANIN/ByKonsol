@@ -10,6 +10,9 @@ const numberText = (v: string) => {
 const YES = ['y', 'yes', 'true', '1', 'x']
 const NO = ['n', 'no', 'false', '0']
 
+/** The note on a column whose values come from a list of the app; public.fn_lookup_fit checks them when the rows are saved */
+export const LOOKUP_NOTE = 'Write a code from the list of this column'
+
 export type SheetCol = {
   key: string
   label: string
