@@ -6,7 +6,8 @@ import { errorText } from '@/shared/lib/format'
 import { refuse } from '@/infra/http/refuse'
 import { rateKey, rateOk } from '@/features/signup/server'
 import { createAdminClient } from '@/infra/supabase/admin'
-import { id, numberIn, oneOf, rawText, readBody, text } from '@/infra/http/input'
+import { FILE_PART, fileBlocks } from '@/infra/http/aiFile'
+import { id, oneOf, readBody } from '@/infra/http/input'
 import { aiMeter } from '@/features/platform/api'
 import {
   canBulkOrders,
@@ -65,15 +66,9 @@ const ROW = {
 const UPLOAD = {
   kind: oneOf('PO', 'SO'),
   company: id,
-  text: rawText,
-  file: rawText,
-  mediaType: text,
-  fileName: text,
-  part: numberIn(1, 10_000),
-  parts: numberIn(1, 10_000),
+  ...FILE_PART,
 }
 
-type Upload = Awaited<ReturnType<typeof readBody<typeof UPLOAD>>>
 type Party = { name: string | null; tax_id: string | null; country: string | null; tax_id_verified: boolean | null }
 const partyLine = (p: Party) =>
   `${p.name} | ${p.tax_id_verified === false ? '(temporary, no tax ID yet)' : p.tax_id} | ${p.country}`
@@ -113,17 +108,6 @@ Rules:
 - Put anything you assumed or could not read in "notes", in short plain sentences.
 Known external organizations of this organization (name | tax ID | country):
 ${known.join('\n') || '(none yet)'}`
-}
-
-/** The file itself where the AI can look at it, and what is known about it in words. */
-function contentOf({ file, mediaType, fileName, part, parts, text: data }: Upload) {
-  const source = { type: 'base64', media_type: mediaType, data: file }
-  const looked: Record<string, unknown>[] = []
-  if (file && mediaType === 'application/pdf') looked.push({ type: 'document', source })
-  else if (file && /^image\/(png|jpeg|gif|webp)$/.test(mediaType)) looked.push({ type: 'image', source })
-  const which = parts && parts > 1 ? ` (part ${part} of ${parts}; the same orders may continue in other parts)` : ''
-  const words = data ? `Data:\n"""\n${data.slice(0, 120000)}\n"""` : 'The data is in the attached file.'
-  return [...looked, { type: 'text', text: `File: ${fileName || 'upload'}${which}\n\n${words}` }]
 }
 
 const ROWS_TOOL = {
@@ -173,7 +157,7 @@ export async function POST(req: NextRequest) {
     model: st?.model || 'claude-sonnet-5-5',
     max_tokens: 16000,
     system,
-    messages: [{ role: 'user', content: contentOf(upload) }],
+    messages: [{ role: 'user', content: fileBlocks(upload, '; the same orders may continue in other parts') }],
     tools: [ROWS_TOOL],
     tool_choice: { type: 'tool', name: 'rows' },
   }

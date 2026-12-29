@@ -9553,10 +9553,35 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   await expect(main.getByText(/Only 20 of this line/)).toBeVisible()
   await main.getByLabel('INCOTERM').selectOption('FOB')
   await main.getByLabel('QUANTITY').fill('12')
+
+  // the invoice and the packing list are read, compared and not kept (docs/adr/0063)
+  await page.route('**/api/shipments/read-paper', r => {
+    const invoice = r.request().postDataJSON().paper === 'INVOICE'
+    const total = { packages: 4, net_weight: 11, gross_weight: 12.5, volume: 0.8 }
+    const rows = [{ line: 1, name: 'Tea', qty: 12, uom: 'KGS', same_unit: true }]
+    return r.fulfill({ json: { ok: true, found: invoice ? { rows } : { rows: [], total } } })
+  })
+  const upload = (name: string) =>
+    main.locator(`input[aria-label="${name}"]`).setInputFiles({
+      ...{ name: 'paper.txt', mimeType: 'text/plain', buffer: Buffer.from('Tea 12') },
+    })
+  await upload('UPLOAD THE INVOICE')
+  await expect(main.getByText('The invoice and the entered quantities are the same.')).toBeVisible()
+  await main.getByLabel('QUANTITY').fill('10')
+  await expect(main.getByText('The invoice has more')).toBeVisible()
+  await main.getByRole('button', { name: 'TAKE THE QUANTITIES OF THE INVOICE' }).click()
+  await expect(main.getByLabel('QUANTITY')).toHaveValue('12')
+  await upload('UPLOAD THE PACKING LIST')
+  await expect(main.getByLabel('GROSS WEIGHT (KGM)')).toHaveValue('12.5')
+  await main.getByLabel('VOLUME (CBM)').fill('0.9')
   await create.click()
   await page.waitForURL(/shipments\/[0-9a-f-]{36}/)
   const reference = () => screenSql(`select reference from public.shipments where description = 'Tea'`)
   expect(reference()).toMatch(/^[A-Z0-9]{3}-SRQ-\d{4}$/)
+  expect(
+    screenSql(`select concat_ws(' ', gross_kg::float, net_kg::float, volume_m3::float, packages) from ops.shipment_cargo c
+      join public.shipments s on s.id = c.shipment_id where s.description = 'Tea'`),
+  ).toBe('12.5 11 0.9 4')
 
   // THE MOVEMENT, the first part of THE PLAN (docs/adr/0037): the Logistics team chooses the route
   await main.getByText('THE MOVEMENT', { exact: true }).click()

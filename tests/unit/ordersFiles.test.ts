@@ -105,7 +105,7 @@ describe('other files', () => {
   it('refuses old, unknown and too large files with a reason', async () => {
     await expect(fileToChunks(new File(['x'], 'a.xls'))).rejects.toThrow(/save it as .xlsx/)
     await expect(fileToChunks(new File(['x'], 'a.exe'))).rejects.toThrow(/not supported/)
-    await expect(fileToChunks(new File([new Uint8Array(3.6 * 1024 * 1024)], 'a.pdf'))).rejects.toThrow(/3.5 MB/)
+    await expect(fileToChunks(new File([new Uint8Array(3.1 * 1024 * 1024)], 'a.pdf'))).rejects.toThrow(/3 MB/)
   })
 })
 

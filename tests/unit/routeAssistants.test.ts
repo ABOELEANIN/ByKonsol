@@ -25,6 +25,7 @@ vi.mock('@/features/messaging/lib/imap', async original => ({
 const { POST: ASSISTANT } = await import('@/app/api/assistant/route')
 const { POST: TOOL } = await import('@/app/api/tools/ai/route')
 const { POST: IMPORT } = await import('@/app/api/orders/ai-import/route')
+const { POST: PAPER } = await import('@/app/api/shipments/read-paper/route')
 const { POST: REPLY } = await import('@/app/api/email/agent-reply/route')
 const { POST: CONTAINER } = await import('@/app/api/route/container/route')
 const { POST: PARCEL } = await import('@/app/api/route/parcel/route')
@@ -520,5 +521,49 @@ describe('the status of a courier parcel', () => {
     world({}, on)
     service({ code: -18010002 })
     expect(await ask()).toMatchObject({ status: 502, error: expect.stringMatching(/key of 17TRACK/) })
+  })
+})
+
+describe('the invoice and packing list of a shipping request', () => {
+  const ask = async (b: object) => answer(await PAPER(sent(b) as never))
+  const invoice = { paper: 'INVOICE', text: 'Yarn 45', lines: ['PO-1 / 1 · YARN · KG'] }
+  const may = { 'rpc.fn_can_create_shipments': true }
+
+  it('are read for those who create inbound requests, and written nowhere', async () => {
+    now.me = { id: 'me', tenant_id: ID }
+    const db = world({}, may)
+    const rows = [{ line: 1, name: 'Yarn', qty: 45, uom: 'KGS', same_unit: true }]
+    const asked = service(used({ rows }))
+    expect(await ask(invoice)).toEqual({ status: 200, ok: true, found: { rows } })
+    const words = JSON.stringify(asked[0].body.messages)
+    expect(words).toContain('1. PO-1 / 1 · YARN · KG')
+    expect(words).toContain('Yarn 45')
+    expect(asked[0].body.system).toMatch(/commercial invoice/)
+    // only the count of tries and the cost are written down
+    const kept = JSON.stringify([db.admin.calls, db.own.calls])
+    expect(kept).not.toContain('Yarn 45')
+    await ask({ paper: 'PACKING_LIST', file: 'QUJD', mediaType: 'application/pdf', lines: ['PO-1'] })
+    expect(asked[1].body.system).toMatch(/packing list/)
+    expect(JSON.stringify(asked[1].body.messages)).toContain('"type":"document"')
+    expect(JSON.stringify(asked[1].body.messages)).not.toContain('PO-1')
+  })
+
+  it('are refused to others, without a paper, and when the answer is not whole', async () => {
+    now.me = null
+    world({}, may)
+    expect((await ask(invoice)).status).toBe(401)
+    now.me = { id: 'me', tenant_id: ID }
+    expect((await ask({ paper: 'INVOICE' })).status).toBe(400)
+    world({}, { 'rpc.fn_can_create_shipments': false })
+    expect((await ask(invoice)).status).toBe(403)
+    world({ 'rpc.fn_auth_rate_ok': false }, may)
+    expect((await ask(invoice)).status).toBe(429)
+    world({ 'rpc.fn_flow_ai_key': null }, may)
+    expect((await ask(invoice)).status).toBe(400)
+    world({}, may)
+    service({ ...used({ rows: [] }), stop_reason: 'max_tokens' })
+    expect(await ask(invoice)).toMatchObject({ status: 502, error: expect.stringMatching(/too long/) })
+    service({ content: [] })
+    expect((await ask(invoice)).status).toBe(502)
   })
 })

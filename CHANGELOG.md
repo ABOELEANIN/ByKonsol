@@ -7,6 +7,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- THE TRIGGER reads the vendor's invoice and packing list of a FIN or LIN shipping request, both optional. The invoice is shown beside the entered quantities and the purchase order, with the
+  differences marked; the packing list gives weight, CBM and packages for the Logistics team. The files are not saved. A PDF or picture that is read by AI can have 3 MB.
 - SHIPMENTS has nine tabs in the order of the work: 1_TRIGGER, 2_PLANNING, 3_SHIPMENT, 4_JOURNEY, 5_ARRIVED, 6_CUSTOMS, 7_DELIVERED, 8_ON HOLD and 9_CANCELLED.
 - ACT AS says when it has ended by itself after 2 hours. Before, its bar went on naming the other organization over the empty lists of one's own.
 - My MAP and the consignments of Landed cost are filtered by master category of transport, OFR, AFR, IRF and DRF, instead of sea, air, road, rail and express. The buttons come from Master Data.

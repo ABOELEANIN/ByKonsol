@@ -5,6 +5,7 @@ import { needed } from '@/shared/lib/answers'
 import { issuedRequest, shipmentFromOrders } from '../data/goods'
 import { findProcess } from '../data/shipments'
 import type { Picked } from '../lib/goods'
+import type { cargoToSave } from '../lib/readPapers'
 
 export const EMPTY = {
   module_code: '',
@@ -13,6 +14,7 @@ export const EMPTY = {
   incoterm: 'FCC',
 }
 type RequestForm = typeof EMPTY
+type CargoToSave = ReturnType<typeof cargoToSave>
 
 /** The organization's own process for the module, else the one ByKONSOL recommends to everyone. */
 async function processOf(db: Db, tenantId: string, module: string) {
@@ -29,10 +31,22 @@ const common = (form: RequestForm, goods: Picked[]) => ({
 })
 
 /** Purchasing or Sales asks for goods of the organization's own orders. */
-export async function createOwn(db: Db, module: string, form: RequestForm, goods: Picked[]): Promise<string> {
+export async function createOwn(
+  db: Db,
+  module: string,
+  form: RequestForm,
+  goods: Picked[],
+  /** Weight and volume of the packing list, when it was read */
+  cargo: CargoToSave,
+): Promise<string> {
   const process = await processOf(db, await getTenantId(), module)
   // the database gives the reference; the mode of transport joins it with THE PLAN (step 2, by the Logistics team)
-  const own = { template_id: process.id, reference: '', counterparty_id: form.counterparty_id || null }
+  const own = {
+    template_id: process.id,
+    reference: '',
+    counterparty_id: form.counterparty_id || null,
+    ...(cargo && { cargo }),
+  }
   return needed(await shipmentFromOrders(db, { ...own, incoterm: form.incoterm || null, ...common(form, goods) })) ?? ''
 }
 
