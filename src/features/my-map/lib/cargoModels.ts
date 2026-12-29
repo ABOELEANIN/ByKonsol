@@ -2,7 +2,7 @@
 // and how many of them fill a place. Sizes in metres.
 import type { W3CargoItem } from './closeupScene'
 import type { RealModel } from './realModels'
-import { asPallets, containerOf, fileOf, PALLET_MODEL } from './palletLoads'
+import { asPallets, containerOf, filesOf, PALLET_MODEL } from './palletLoads'
 import type { Obj3D, StdMat, Three } from './three-types'
 
 type Nature = 'COLD' | 'LIQUID' | 'BAGS' | 'METAL' | 'HEAVY' | 'MACHINE' | 'OTHER'
@@ -90,7 +90,7 @@ export function loadNames(model: string, cargo: W3CargoItem[]) {
     loadName(room, null),
     ...cargo.flatMap(c => (c.boxes?.length ? c.boxes : [undefined]).map(box => loadName(room, c, box))),
   ])
-  return [...new Set(names.map(fileOf))]
+  return [...new Set(names.flatMap(filesOf))]
 }
 
 type Fit = { count: number[]; scale: number; turned: boolean; size: number[] }
