@@ -14,9 +14,13 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - My MAP and the consignments of Landed cost are filtered by master category of transport, OFR, AFR, IRF and DRF, instead of sea, air, road, rail and express. The buttons come from Master Data.
 - An organization can give its own column (+ COLUMNS) the type Lookup: the value is chosen from countries, ports, currencies, units, HS codes, modes of transport, or its own vendors,
   customers, goods & services and locations & sites. The database offers no records of another organization.
+- An uploaded Excel file is checked against the list of a Lookup column: a row of goods & services or locations & sites whose value is not in the list stays out, with the row, the column
+  and the value named. The Master Data import checks the same.
 - On a phone the lines of a purchase or sales order keep their height in the order's window; a long order head squeezed them out of sight.
 - Each mode of transport belongs to a master category: OFR Ocean Freight (FCL, LCL, CNS), AFR Air Freight (AFR, FEX), IRF International Road Freight (FTL, LTL, GRP) and DRF Mainland Road
   Freight (DOM, DEX). They are a list of Master Data, in 12 languages. THE JOURNEY of a shipment and the booking of the service provider show the category and the mode.
+- The close-up of My MAP shows each load type as it is: FCL with the number and types of its containers, LCL as one pallet and CNS as several in a see-through container, LTL as one pallet and
+  GRP as several in a closed trailer, without the trailer at a port or site, and air freight as a pallet with its weight written on it.
 - The lists of purchase and sales orders, and the check of an upload, name the goods and services of an order instead of counting them: the first three, and how many more.
 - Every table of every page sorts on each of its columns: a click on the name of a column sorts up, a second one down, a third brings the order of the page back. The line between two column
   names is dragged to make a column wider or narrower. COLUMNS above a table also sets the font size, and calls the column of buttons ACTIONS.
