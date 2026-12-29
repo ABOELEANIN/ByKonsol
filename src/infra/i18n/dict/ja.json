@@ -12251,5 +12251,10 @@
   "Records of other organizations are never offered.": "他の組織のレコードが表示されることはありません。",
   "Shared lists": "共有リスト",
   "Ports and places": "港と場所",
-  "Your organization's records": "自組織のレコード"
+  "Your organization's records": "自組織のレコード",
+  "TRIGGER": "トリガー",
+  "PLANNING": "計画",
+  "JOURNEY": "輸送の旅程",
+  "ACT AS HAS ENDED": "代理操作が終了しました",
+  "It stops by itself after 2 hours. The pages show your own organization again.": "2時間後に自動的に終了します。ページには再びご自身の組織が表示されます。"
 }

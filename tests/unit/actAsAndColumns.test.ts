@@ -166,6 +166,32 @@ describe('acting for somebody else', () => {
     expect(now.router.push).toHaveBeenLastCalledWith('/templates')
   })
 
+  it('says when acting has ended by itself, and reads the page again', async () => {
+    state({ platform: true, manager_customer_id: 'c1', manager_customer_name: 'North' })
+    const p = await draw(ActAsBar)
+    expect(p.text()).not.toContain('ACT AS HAS ENDED')
+    const look = () => act(async () => void document.dispatchEvent(new Event('visibilitychange')))
+    await look()
+    expect(now.router.refresh).not.toHaveBeenCalled()
+    server.answers['rpc.fn_act_as_current'] = { types: ['VND', 'CUS'], active: false, platform: true }
+    await look()
+    await wait(20)
+    expect(p.text()).toContain('ACT AS HAS ENDED')
+    expect(p.text()).not.toContain('ACTING AS LOGISTICS MANAGER')
+    expect(now.router.refresh).toHaveBeenCalledTimes(1)
+    await p.press('OK')
+    expect(p.text()).not.toContain('ACT AS HAS ENDED')
+  })
+
+  it('STOP says nothing about an end', async () => {
+    state({ platform: true, manager_customer_id: 'c1', manager_customer_name: 'North' })
+    const p = await draw(ActAsBar)
+    server.answers['rpc.fn_act_as_current'] = { types: ['VND', 'CUS'], active: false, platform: true }
+    await p.press('STOP')
+    await wait(20)
+    expect(p.text()).not.toContain('ACT AS HAS ENDED')
+  })
+
   it('an external admin sees who one is, and STOP goes home', async () => {
     state({ active: true, as_admin: true, name: 'Yarn Mill', prt_code: 'V1', customer_name: 'North' })
     const p = await draw(ActAsBar)
