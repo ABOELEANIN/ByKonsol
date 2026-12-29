@@ -2,7 +2,7 @@
 
 import type { Dispatch, SetStateAction } from 'react'
 import { C, mono, exo, Btn, Th, Td, Drawer, Field, Select, Input } from '@/shared/ui/kit'
-import { incotermOptions } from '@/shared/lib/incoterms'
+import { incotermOptions } from '@/shared/lib/incotermOptions'
 import { textCell, hsCell } from './customsCells'
 import { dt, money, INV_DIRS } from '../lib/customs'
 import type { Customs } from '../hooks/useCustoms'

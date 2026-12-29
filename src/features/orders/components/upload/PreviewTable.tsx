@@ -1,5 +1,5 @@
 'use client'
-import { incotermOptions } from '@/shared/lib/incoterms'
+import { incotermOptions } from '@/shared/lib/incotermOptions'
 import { C, exo, mono, Select } from '@/shared/ui/kit'
 import { isReady, type Preview } from '../../lib/importRules'
 import { draftTotalOf } from '../../lib/orderRules'

@@ -1,6 +1,6 @@
 'use client'
 import CurrencySelect from '@/shared/ui/CurrencySelect'
-import { incotermOptions } from '@/shared/lib/incoterms'
+import { incotermOptions } from '@/shared/lib/incotermOptions'
 import { C, Field, Input, Select } from '@/shared/ui/kit'
 import CompanyColumnsButton, { CompanyFields } from '@/features/master-data/companyColumns'
 import type { Draft } from '../../lib/orderRules'

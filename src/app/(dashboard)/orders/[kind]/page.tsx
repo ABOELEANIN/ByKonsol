@@ -4,7 +4,7 @@ import { getMe } from '@/infra/session/me'
 import { OrdersClient } from '@/features/orders'
 import { companyRows } from '@/infra/session/companies'
 import { needed } from '@/shared/lib/answers'
-import { inIncotermOrder } from '@/shared/lib/incoterms'
+import { inIncotermOrder } from '@/shared/lib/incotermOptions'
 import { canEditOrders, masterIncoterms, masterUoms } from '@/features/orders/pages'
 
 const KINDS = new Map([

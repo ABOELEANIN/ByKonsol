@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { incotermLabel, incotermOptions, inIncotermOrder } from '@/shared/lib/incoterms'
+import { incotermOptions, inIncotermOrder } from '@/shared/lib/incotermOptions'
+import { incotermLabel } from '@/shared/lib/incoterms'
 
 describe('the list of Incoterms', () => {
   it('has the multimodal rules first, then the maritime ones, each with its name', () => {

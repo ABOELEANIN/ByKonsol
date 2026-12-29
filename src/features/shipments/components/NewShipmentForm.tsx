@@ -12,7 +12,7 @@ import type { OrderKind } from '../lib/shipmentOrders'
 import LinePicker from './LinePicker'
 import { NobodyMay, NothingIssued, PartyChoice } from './PartyChoice'
 import { useRouter } from 'next/navigation'
-import { incotermOptions } from '@/shared/lib/incoterms'
+import { incotermOptions } from '@/shared/lib/incotermOptions'
 import { useModulesOff } from '@/features/company/features'
 
 const MODULES = ['FOU', 'FIN', 'LOU', 'LIN']
