@@ -1,4 +1,5 @@
 // The lines of approved orders, and the goods of a shipment, as the database gives them (docs/adr/0020).
+import { itemDisplayName } from '@/shared/lib/itemName'
 import type { OrderKind } from './shipmentOrders'
 
 export type Show = 'READY' | 'BLOCKED' | 'DONE'
@@ -102,6 +103,9 @@ export const ORIGIN: Record<Approval['origin'], string> = {
 export const qty = (n: number | null | undefined) =>
   n === null || n === undefined ? '—' : Number(n).toLocaleString('en-US', { maximumFractionDigits: 4 })
 export const goodsName = (l: Named) => [l.item_code, l.description].filter(Boolean).join(' · ')
+/** The code and the name of goods, in the language of the reader */
+export const itemNameOf = (l: Parameters<typeof itemDisplayName>[0] & { item_code: string }) =>
+  goodsName({ item_code: l.item_code, description: itemDisplayName(l) || null })
 type Named = { item_code: string | null; description: string | null }
 export const lineName = (l: Named & { order_no: string; line_no: number }) =>
   `${l.order_no} / ${l.line_no} · ${goodsName(l)}`

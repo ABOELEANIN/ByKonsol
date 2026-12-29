@@ -25,6 +25,7 @@ const HEAD = [
   'Approved On',
   'Approved By',
   'Approval Number',
+  'Ready On',
 ]
 const DETAIL = [
   'Purchase Order Number *',
@@ -44,7 +45,7 @@ const file = async (head: Cell[][], detail: Cell[][], tabs = ['Header', 'Detail'
   detail.forEach(r => (wb.getWorksheet(tabs[1]) || wb.addWorksheet(tabs[1])).addRow(r))
   return new File([await wb.xlsx.writeBuffer()], 'a.xlsx')
 }
-const H = ['PO-1', '2026-12-01', '100', 'Acme', 'eg', 'fob', 'usd', '2026-12-02', ' Mona ', 'ERP-7']
+const H = ['PO-1', '2026-12-01', '100', 'Acme', 'eg', 'fob', 'usd', '2026-12-02', ' Mona ', 'ERP-7', '2027-01-04']
 const D = ['PO-1', 1, 'X1', 'دقيق', 'Flour', 'kg', 2, '1101', 3]
 const read = async (heads: Cell[][], details: Cell[][]) =>
   parseOrderWorkbook(await file([HEAD, ...heads], [DETAIL, ...details]), 'PO')
@@ -187,7 +188,7 @@ describe('reading the form', () => {
           order_date: '2026-12-01',
           incoterm: 'FOB',
           currency: 'USD',
-          ...{ approved_on: '2026-12-02', approved_by: 'Mona', approval_ref: 'ERP-7' },
+          ...{ approved_on: '2026-12-02', approved_by: 'Mona', approval_ref: 'ERP-7', ready_on: '2027-01-04' },
           stakeholder: { tax_id: '100', name: 'Acme', country: 'EG' },
           lines: [
             {
@@ -212,6 +213,7 @@ describe('reading the form', () => {
     expect(problems).toEqual([])
     // an older form has no columns for the approval: what the order has stays
     expect(orders[0]).not.toHaveProperty('approved_on')
+    expect(orders[0]!.ready_on).toBeUndefined()
     expect(orders[0]).toMatchObject({
       problems: [],
       order_no: 'PO-1',

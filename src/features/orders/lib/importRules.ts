@@ -3,7 +3,7 @@ import type { OrderKind, OrderLineIn, ParsedOrder } from './ordersExcel'
 import type { ApplyResult } from './ordersMapping'
 import type { Chunk } from './ordersBulk'
 import { FCA_WHERE } from '@/shared/lib/incoterms'
-import { approvalOf } from './orderRules'
+import { approvalOf, readyOf } from './orderRules'
 import type { Opt, Order, Party } from './ordersShared'
 
 export interface Preview {
@@ -128,6 +128,7 @@ export const importPayload = (o: ParsedOrder, kind: OrderKind, onExisting: OnExi
   approved_on: o.approved_on,
   approved_by: o.approved_by,
   approval_ref: o.approval_ref,
+  ready_on: o.ready_on,
   lines: o.lines,
   on_existing: onExisting,
 })
@@ -206,6 +207,7 @@ export const exportRowsOf = (orders: Order[]) =>
     incoterm: o.incoterm || '',
     currency: o.currency || '',
     ...approvalOf(o),
+    ...readyOf(o),
     stakeholder_tax: o.stakeholders?.tax_id || '',
     stakeholder_name: o.stakeholders?.name || '',
     stakeholder_country: o.stakeholders?.country_code || '',

@@ -190,6 +190,12 @@ function Approval({ o }: { o: Order }) {
   )
 }
 
+const Ready = ({ on }: { on: string }) => (
+  <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, marginTop: 8 }}>
+    <span>Readiness day</span>: <span translate="no">{on}</span>
+  </div>
+)
+
 function OrderDetail({ m, o }: RowProps) {
   const { company, headCols, linksOf } = m
   return (
@@ -205,6 +211,7 @@ function OrderDetail({ m, o }: RowProps) {
       >
         <Lines lines={o.lines} />
         <Approval o={o} />
+        {o.ready_on && <Ready on={o.ready_on} />}
         {o.notes && <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, marginTop: 8 }}>{o.notes}</div>}
         <CompanyValues cols={headCols} values={o.extra} />
         {linksOf(o.id).map(k => (

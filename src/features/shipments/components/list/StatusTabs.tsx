@@ -46,7 +46,7 @@ export function StatusTabs({ tabs, at, go }: Props) {
             }}
           >
             <span style={{ textTransform: 'uppercase' }}>
-              {t.nr && <span translate="no">{`${t.nr}_`}</span>}
+              {t.nr !== undefined && <span translate="no">{`${t.nr}_`}</span>}
               <span>{t.label}</span>
             </span>
             <span translate="no" style={{ ...count, color: 'var(--byk-text)' }}>

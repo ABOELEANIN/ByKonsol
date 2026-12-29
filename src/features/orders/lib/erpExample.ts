@@ -15,6 +15,7 @@ Content-Type: application/json
   "order_date": "2026-12-01",
   "currency": "USD",
   "incoterm": "CIF",
+  "ready_on": "2027-01-10",
   "approved_at": "2026-12-02T09:30:00Z",
   "approved_by": "…",
   "approval_ref": "…",
