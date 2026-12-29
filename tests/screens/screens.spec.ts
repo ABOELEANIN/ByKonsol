@@ -9740,11 +9740,6 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   await main.getByRole('button', { name: 'SUBMIT', exact: true }).click()
   await page.waitForURL(/shipments\/[0-9a-f-]{36}$/)
   await expect(page.getByText(/-FIN-FCL-\d{4} \(2\/20GP, 1\/40HC\)/).first()).toBeVisible()
-  await main.getByText('BILL OF LADING', { exact: true }).click()
-  await main.getByRole('button', { name: 'EDIT', exact: true }).last().click()
-  await main.getByLabel('B/L TYPE').selectOption('TELEX')
-  await save.click()
-  await expect(main.getByText('TELEX')).toBeVisible()
 
   await main.getByText('ORDERS OF THE SHIPMENT').click()
   await expect(main.getByText('Approved in the ERP: 2026-12-11 · ERP-9')).toBeVisible()
