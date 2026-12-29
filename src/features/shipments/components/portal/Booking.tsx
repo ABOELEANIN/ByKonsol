@@ -31,6 +31,25 @@ const CARGO = [
   ['packages', 'PACKAGES'],
 ] as const
 
+/** The number of the shipment by its flow (docs/adr/0065) */
+function Numbers({ b }: { b: MyBooking }) {
+  if (b.acids)
+    return (
+      <Field shown label="ACID NUMBER">
+        {b.acids.map(a => (
+          <Shown key={a.party ?? ''} value={a.no ?? ''} />
+        ))}
+      </Field>
+    )
+  const no = b.lcn ?? b.ucrd?.no
+  if (!no) return null
+  return (
+    <Field shown label={b.lcn ? 'LOCAL CONSIGNMENT NUMBER (LCN)' : 'UCRD NUMBER'}>
+      <Shown value={no} />
+    </Field>
+  )
+}
+
 function Cargo({ b }: { b: MyBooking }) {
   return (
     <div className="byk-kpi" style={grid}>
@@ -42,18 +61,7 @@ function Cargo({ b }: { b: MyBooking }) {
           <Shown key={p.id} value={p.name} />
         ))}
       </Field>
-      {b.acids && (
-        <Field shown label="ACID NUMBER">
-          {b.acids.map(a => (
-            <Shown key={a.party ?? ''} value={a.no ?? ''} />
-          ))}
-        </Field>
-      )}
-      {(b.ucrd?.no || b.lcn) && (
-        <Field shown label={b.lcn ? 'LOCAL CONSIGNMENT NUMBER (LCN)' : 'UCRD NUMBER'}>
-          <Shown value={b.lcn ?? b.ucrd?.no ?? ''} />
-        </Field>
-      )}
+      <Numbers b={b} />
       <Field shown label="GOODS">
         {b.goods.map((g, i) => (
           <Shown key={i} value={[g.name, [g.qty, g.uom].filter(Boolean).join(' ')].join(' · ')} />
