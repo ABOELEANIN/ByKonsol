@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import type { Ship } from '@/features/my-map/lib/mapLib'
 import { inKpi } from '@/features/my-map/lib/mapFilter'
-import { demurrageOf, storageOf, type Port } from '@/features/my-map/lib/portDays'
+import {
+  clocksOf,
+  clockText,
+  demurrageOf,
+  storageOf,
+  urgentClocks,
+  type Port,
+  type PortBox,
+} from '@/features/my-map/lib/portDays'
 import { newContract, toForm, toSave, type Contract } from '@/features/contracts/lib/contract'
 import { choicesFor, portDaysForm, portDaysToSave } from '@/features/shipments/lib/portDays'
 
@@ -83,6 +91,50 @@ describe('containers with dates of their own', () => {
     expect(at({ over: null, running: true, cost: null, cur: null })).toMatchObject({
       ...{ over: 0, cost: null, currency: '', running: true },
     }))
+})
+
+describe('the timers of each container', () => {
+  const box = (more: Partial<PortBox> = {}): PortBox => ({
+    ...{ no: 'TESTU0000011', size: '40HC', at: ago(10), ends: ago(-4), back: null, out: null },
+    ...more,
+  })
+  const each = (...boxes: PortBox[]) => ship({ at: ago(10), store_free: 3, each: boxes })
+  it('demurrage counts down, storage counts up', () => {
+    const at = (now: number) => clocksOf(each(box()), now)[0]
+    expect([at(NOW).demurrage?.ms, at(NOW).stored.ms]).toEqual([4 * DAY, 10 * DAY])
+    expect([at(NOW + 1000).demurrage?.ms, at(NOW + 1000).stored.ms]).toEqual([4 * DAY - 1000, 10 * DAY + 1000])
+  })
+  it('after the free days the time over them counts up', () =>
+    expect(clocksOf(each(box({ ends: ago(2) })), NOW)[0].demurrage).toMatchObject({
+      ...{ ms: 2 * DAY, running: true, words: 'in demurrage' },
+    }))
+  it('stop when the container left and came back, each on its own', () => {
+    const s = each(box({ out: ago(8), back: ago(1), over: 2 }), box({ no: 'TESTU0000022' }))
+    const [a, b] = clocksOf(s, NOW)
+    expect([a.demurrage, a.stored]).toMatchObject([
+      { running: false, days: 2 },
+      { running: false, days: 2 },
+    ])
+    expect([b.demurrage?.running, b.stored.running]).toEqual([true, true])
+  })
+  it('the list shows the container with the least time left, or the most time over', () => {
+    const first = (...ends: number[]) => urgentClocks(each(...ends.map(n => box({ ends: ago(n) }))), NOW)[0].ms / DAY
+    expect([first(-4, -2), first(-4, 1, 3), first(1, -1)]).toEqual([2, 3, 1])
+  })
+  it('demurrage is for FCL only, storage for every load', () => {
+    const of = (load: string) => clocksOf({ ...each(box()), load } as Ship, NOW)[0]
+    expect([of('FCL').demurrage !== null, of('LCL').demurrage, of('CNS').demurrage]).toEqual([true, null, null])
+    expect(of('LCL').stored.running).toBe(true)
+  })
+  it('without a list of containers the days of the shipment count for each number', () => {
+    const s = { ...ship({ at: ago(4), free: 14 }), containers: ['A', 'B'] } as Ship
+    expect(clocksOf(s, NOW).map(b => [b.no, b.demurrage?.ms])).toEqual([
+      ['A', 10 * DAY],
+      ['B', 10 * DAY],
+    ])
+  })
+  it('is written with days, hours, minutes and seconds', () =>
+    expect([clockText(9 * DAY + 15_153_000), clockText(61_000)]).toEqual(['9 d 04:12:33', '00:01:01']))
 })
 
 it('the two counts of My MAP', () => {

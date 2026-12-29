@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { mapRpc } from '@/infra/cache/mapAnswers'
 import type { Db } from '@/infra/supabase/types'
 import { errorText } from '@/shared/lib/format'
+import { setClock } from '../../lib/clock'
 import { POLL_MS } from '../../lib/map-helpers'
 import type { Carrier, MapData } from '../../lib/mapLib'
 
@@ -23,6 +24,7 @@ export function useMapData(supabase: Db, company: string) {
       if (withRoutes) setRoutes(Object.fromEntries(md.carriers.map(c => [c.key, c.route])))
       setAnswer(md)
       if (kept) return // an older copy: why there is no new answer stays on the screen
+      setClock(md.now)
       setErr('')
       setUpdated(new Date())
     }

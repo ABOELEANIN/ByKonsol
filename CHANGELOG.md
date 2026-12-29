@@ -207,6 +207,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - The UN/LOCODE list shows the OpenStreetMap credit, with a link to its licence, in 12 languages.
 - New picture icons, one set for dark and one for light, in the side menu and its groups, MENU LAYOUT, Reports, the Admin Panel,
   the workflow editor, the form builder, My MAP, the top bar and the website.
+- My MAP has two running timers for each container of an import by sea, with days, hours, minutes and seconds: demurrage counts down the free days that are left, then the time over them, and
+  storage counts up the time in the port. The list and the close-up show the most urgent container. Demurrage is counted for FCL only.
 
 ### Documentation
 

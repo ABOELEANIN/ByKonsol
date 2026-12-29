@@ -126,7 +126,7 @@ function ListHead({ m }: { m: MyMap }) {
 }
 
 function ShipRow({ s, m }: { s: Ship; m: MyMap }) {
-  const { sel, selShips, narrow, admin, focusShip, setListOpen, nowMs } = m
+  const { sel, selShips, narrow, admin, focusShip, setListOpen } = m
   const st = statusOf(s)
   const active = sel?.type === 'ship' ? sel.id === s.id : selShips.some(x => x.id === s.id)
   return (
@@ -187,7 +187,7 @@ function ShipRow({ s, m }: { s: Ship; m: MyMap }) {
         {admin && s.company ? ` · ${s.company}` : ''}
       </div>
       <FoundOrders s={s} m={m} />
-      <PortDaysLine s={s} now={nowMs} />
+      <PortDaysLine s={s} />
     </div>
   )
 }
