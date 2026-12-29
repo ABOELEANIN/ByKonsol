@@ -1,5 +1,6 @@
 'use client'
-import { C, exo, mono } from '@/shared/ui/kit'
+import { incotermOptions } from '@/shared/lib/incotermOptions'
+import { C, exo, mono, Select } from '@/shared/ui/kit'
 import { isReady, type Preview } from '../../lib/importRules'
 import { draftTotalOf } from '../../lib/orderRules'
 import type { ParsedOrder } from '../../lib/ordersExcel'
@@ -89,19 +90,14 @@ function PreviewRow({ m, o }: { m: OrdersM; o: ParsedOrder }) {
       </td>
       <PartyCells m={m} o={o} edit={edit} />
       <td style={td}>
-        <select
+        <Select
           aria-label="Incoterm"
           value={o.incoterm}
-          onChange={e => edit({ incoterm: e.target.value })}
-          style={{ ...cellIn, minWidth: 80 }}
-        >
-          <option value="">—</option>
-          {incoterms.map(i => (
-            <option key={i.code} value={i.code}>
-              {i.code}
-            </option>
-          ))}
-        </select>
+          onChange={v => edit({ incoterm: v })}
+          style={{ ...cellIn, minWidth: 180 }}
+          placeholder="—"
+          options={incotermOptions(incoterms)}
+        />
       </td>
       <GoodsCell lines={o.lines} />
       <td style={{ ...td, ...num }}>

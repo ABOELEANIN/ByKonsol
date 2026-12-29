@@ -1,5 +1,6 @@
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
+import { useLocale } from '@/infra/i18n/client'
 import { MODULE_COLORS } from '@/shared/lib/modules'
 import { PlusBox } from '@/shared/ui/Collapse'
 import { LoadSign } from '@/shared/ui/LoadSign'
@@ -12,10 +13,19 @@ import { dim, LATE, linkButton, text } from './look'
 // the forms and cards come only when a shipment is opened
 const RequestWork = dynamic(() => import('./RequestWork'))
 const JourneyWork = dynamic(() => import('./JourneyWork'))
+const LineOrders = dynamic(() => import('./LineOrders'))
 const StepWork = dynamic(() => import('@/features/work/step').then(m => m.StepWork))
 
 const day = (at: string) => new Date(at).toLocaleDateString()
-type Props = { r: BoardRow; tab: string; open: boolean; toggle: () => void; onChange: () => void }
+type Props = {
+  r: BoardRow
+  tab: string
+  open: boolean
+  toggle: () => void
+  onChange: () => void
+  /** Whether this person may open the page of a whole request */
+  whole: boolean
+}
 
 /** What waits, at the end of the line: the step and its date, what a request needs, or when it was finished */
 function Standing({ r, tab }: Pick<Props, 'r' | 'tab'>) {
@@ -38,7 +48,19 @@ function Standing({ r, tab }: Pick<Props, 'r' | 'tab'>) {
   )
 }
 
-function Head({ r, tab, open, toggle }: Omit<Props, 'onChange'>) {
+/** The vendor or customer and its country, in the language of the reader */
+function Party({ r }: Pick<Props, 'r'>) {
+  const lang = useLocale()
+  const country = r.country && (new Intl.DisplayNames([lang, 'en'], { type: 'region' }).of(r.country) ?? r.country)
+  return (
+    <span translate="no" style={{ ...text, color: 'var(--byk-sub)' }}>
+      {r.party ?? '—'}
+      {r.party && country && <span style={{ color: 'var(--byk-dim)' }}>{` · ${country}`}</span>}
+    </span>
+  )
+}
+
+function Head({ r, tab, open, toggle }: Omit<Props, 'onChange' | 'whole'>) {
   const color = MODULE_COLORS[r.module] ?? '#129AF1'
   return (
     <button
@@ -62,9 +84,7 @@ function Head({ r, tab, open, toggle }: Omit<Props, 'onChange'>) {
         {r.request && <Sign name="shipping-request" />}
         {r.module} {r.mot && <LoadSign load={r.mot} size={20} />} {r.mot}
       </span>
-      <span translate="no" style={{ ...text, color: 'var(--byk-sub)' }}>
-        {r.party ?? '—'}
-      </span>
+      <Party r={r} />
       <span>
         <Standing r={r} tab={tab} />
       </span>
@@ -88,7 +108,6 @@ function Facts({ r }: { r: BoardRow }) {
       {datesOf(r).map(([label, value]) => (
         <Fact key={label} label={label} value={value} />
       ))}
-      {r.orders.length > 0 && <Fact label="ORDERS" value={r.orders.join(', ')} />}
       <Fact label="CREATED" value={day(r.created)} />
       {r.all > 0 && <Fact label="STEPS DONE" value={`${r.done} / ${r.all}`} />}
     </div>
@@ -97,7 +116,7 @@ function Facts({ r }: { r: BoardRow }) {
 
 /** What the person has to work on */
 function Work({ r, tab, onChange }: Pick<Props, 'r' | 'tab' | 'onChange'>) {
-  if (isAsked(tab)) return <RequestWork id={r.id} missing={r.missing} />
+  if (isAsked(tab)) return <RequestWork r={r} />
   if (tab === 'ON_HOLD') return <p style={dim}>This shipment is on hold. It goes on from its own page.</p>
   if (!isMoving(tab)) return null
   // no process of its own: the shipment is at THE JOURNEY
@@ -122,10 +141,13 @@ export function ShipmentLine(p: Props) {
       {open && (
         <div style={{ borderTop: '1px solid var(--byk-border)', padding: '16px 18px' }}>
           <Facts r={r} />
+          {r.orders.length > 0 && <LineOrders r={r} />}
           <Work {...p} />
-          <Link href={`/shipments/${r.id}`} style={{ ...linkButton, marginTop: 4 }}>
-            {r.request ? 'OPEN THE WHOLE REQUEST' : 'OPEN THE WHOLE SHIPMENT'}
-          </Link>
+          {(p.whole || !r.request) && (
+            <Link href={`/shipments/${r.id}`} style={{ ...linkButton, marginTop: 4 }}>
+              {r.request ? 'OPEN THE WHOLE REQUEST' : 'OPEN THE WHOLE SHIPMENT'}
+            </Link>
+          )}
         </div>
       )}
     </section>

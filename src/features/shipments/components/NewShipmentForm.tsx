@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { errorText } from '@/shared/lib/format'
+import { Select } from '@/shared/ui/kit'
 import { Hint } from '@/shared/ui/register'
 import { useReadPapers } from '../hooks/useReadPapers'
 import { useStartGoods, type Start } from '../hooks/useStartGoods'
@@ -13,7 +14,7 @@ import LinePicker from './LinePicker'
 import { ReadPapers } from './papers/ReadPapers'
 import { NobodyMay, NothingIssued, PartyChoice } from './PartyChoice'
 import { useRouter } from 'next/navigation'
-import { FCA_PLACES, INCOTERMS } from '@/shared/lib/incoterms'
+import { incotermOptions } from '@/shared/lib/incotermOptions'
 import { useModulesOff } from '@/features/company/features'
 
 const MODULES = ['FOU', 'FIN', 'LOU', 'LIN']
@@ -104,18 +105,14 @@ function Terms({ form, set, issued }: { form: typeof EMPTY; set: SetField; issue
     <div>
       {field(
         'INCOTERM',
-        <select
+        <Select
+          aria-label="INCOTERM"
           style={selectStyle}
           disabled={issued}
           value={form.incoterm}
-          onChange={e => set('incoterm', e.target.value)}
-        >
-          {INCOTERMS.map(i => (
-            <option key={i} value={i}>
-              {[i, FCA_PLACES[i]].filter(Boolean).join(' · ')}
-            </option>
-          ))}
-        </select>,
+          onChange={v => set('incoterm', v)}
+          options={incotermOptions()}
+        />,
       )}
     </div>
   )

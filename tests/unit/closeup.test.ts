@@ -129,15 +129,26 @@ describe('places for the cargo', () => {
     expect(stage().tags.map(t => t.ref)).toEqual(['BIG', 'SMALL'])
     expect(stage().tags[0].el.innerHTML).toContain('BIG &amp; co')
   })
-  it('the days at the port stand under the name of their shipment and change while it is open', () => {
+  it('the timers of the port stand under the name of their shipment and change while it is open', () => {
     const { view, stage } = open({ type: 'place', kind: 'PORT', cargo: [cargo('A-1', 2), cargo('B-2', 1)] })
     const under = (i: number) =>
       (stage().tags[i].days as unknown as El).children.map(l => l.children.map(c => c.textContent).join(' '))
-    view.setDays({ 'A-1': [{ color: '#EF4444', n: '3', words: 'days over the free days' }] })
-    expect([under(0), under(1)]).toEqual([['3 days over the free days'], []])
+    const clock = (sec: number, words: string) => ({
+      color: '#EF4444',
+      ms: sec * 1000,
+      running: true,
+      days: null,
+      words,
+    })
+    view.setDays({ 'A-1': [clock(3 * 86400, 'in demurrage')] })
+    expect([under(0), under(1)]).toEqual([['3 d 00:00:00 in demurrage'], []])
+    const words = (stage().tags[0].days as unknown as El).children[0].children[1]
+    view.setDays({ 'A-1': [clock(3 * 86400 + 1, 'in demurrage')] })
+    expect(under(0)).toEqual(['3 d 00:00:01 in demurrage'])
+    expect((stage().tags[0].days as unknown as El).children[0].children[1]).toBe(words)
     frames(2)
-    view.setDays({ 'B-2': [{ color: '#22C55E', n: '4', words: 'days in storage' }] })
-    expect([under(0), under(1)]).toEqual([[], ['4 days in storage']])
+    view.setDays({ 'B-2': [clock(5, 'in storage')] })
+    expect([under(0), under(1)]).toEqual([[], ['00:00:05 in storage']])
   })
 })
 

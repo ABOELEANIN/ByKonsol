@@ -7416,6 +7416,12 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_shipment_order_details: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
       fn_shipment_orders: {
         Args: {
           p_shipment: string | null

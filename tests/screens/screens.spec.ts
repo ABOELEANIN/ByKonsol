@@ -5586,11 +5586,11 @@ test('free days and storage come from the shipment and its contract, and My MAP 
   await save.click()
   await expect(free).toHaveCount(0)
 
-  // 9 and a half days in port: 3 days over the 7 free ones, day 10 in storage
+  // 9 and a half days in port: two and a half over the 7 free ones, day 10 in storage
   await page.goto('/my-map')
   const row = page.locator('.byk-mm-row').filter({ hasText: 'PORT-1' })
-  await expect(row).toContainText('3 days over the free days')
-  await expect(row).toContainText('10 days in storage')
+  await expect(row).toContainText(/2 d \d\d:\d\d:\d\d in demurrage/)
+  await expect(row).toContainText(/9 d \d\d:\d\d:\d\d in storage/)
   await row.click()
   await expect(page.getByText('270 USD')).toBeVisible()
   await expect(page.getByText('800 EGP')).toBeVisible() // days 6 and 7 at 100, days 8 to 10 at 200
@@ -5609,7 +5609,7 @@ test('the page of a shipment: its head, its facts and its steps in order', async
       await expect(inside).toBeVisible({ timeout: 500 })
     }).toPass()
   await opened('SHIPMENT DETAILS', main.getByText('INCOTERM', { exact: true }))
-  await expect(main.getByText('FOB', { exact: true }).first()).toBeVisible()
+  await expect(main.getByText('FOB · Free On Board', { exact: true }).first()).toBeVisible()
   await expect(main.getByText('PORT OF LOADING', { exact: true })).toHaveCount(0) // it has none
   await expect(main.getByText('STEPS', { exact: true })).toBeVisible()
   await expect(main.getByText('3/3', { exact: true })).toBeVisible()
@@ -9471,6 +9471,26 @@ test('a vendor creates a shipping request in its portal, for orders issued to it
   await expect(there.getByRole('main').getByText('CREATED BY THE VENDOR')).toBeVisible()
   await there.goto('/shipments')
   await expect(there.getByText('CREATED BY THE COUNTERPARTY').first()).toBeVisible()
+
+  // only the managers open the whole request: a colleague of the team is taken to its line, with the order above the card
+  addPerson('rice_planner', 'stakeholder_user', 'manager')
+  const colleague = await (await browser.newContext()).newPage()
+  await signIn(colleague, 'rice_planner')
+  const id = screenSql(`select shipment_id from ops.shipment_order where po_id = t.id('PO-RICE')`).trim()
+  await colleague.goto('/shipments/' + id)
+  await expect(colleague).toHaveURL(/\/shipments\?find=.*SRQ/)
+  const opened = colleague.getByRole('main')
+  await expect(opened.getByText('Rice Mill · Egypt')).toBeVisible()
+  const rice = opened.getByRole('region', { name: 'PO-RICE' })
+  await expect(rice).toContainText('RICE · Rice')
+  await expect(rice).toContainText('20 KG')
+  await expect(rice).toContainText('8 KG')
+  await expect(rice).not.toContainText('77')
+  await expect(opened.getByRole('link', { name: 'OPEN THE WHOLE REQUEST' })).toHaveCount(0)
+  await rice.getByRole('button', { name: /PO-RICE/ }).click()
+  await expect(rice).not.toContainText('8 KG')
+  await there.goto('/shipments/' + id)
+  await expect(there).toHaveURL(new RegExp(id))
 })
 
 test('a new shipment and its plan: the ports are searched, and what is refused is told', async ({ page, browser }) => {
@@ -10452,8 +10472,8 @@ test.describe('My MAP close-ups', () => {
         await expect(page.getByText('CLOSE-UP', { exact: true }).first()).toBeVisible()
         await expect(page.locator('b').filter({ hasText: name })).toBeVisible()
         await expect(page.getByText(cargo)).toBeVisible()
-        // the days count over the cargo and in its row, without a click on it
-        if (name === 'Alexandria port') await expect(page.getByText('days over the free days')).toHaveCount(2)
+        // the timers run over the cargo and in its row, without a click on it
+        if (name === 'Alexandria port') await expect(page.getByText('in demurrage')).toHaveCount(2)
         // a Dababa is a pickup, on the map and in the close-up
         if (name === 'Road Runner')
           await expect

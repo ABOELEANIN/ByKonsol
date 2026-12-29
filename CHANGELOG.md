@@ -9,6 +9,12 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 - THE TRIGGER reads the vendor's invoice and packing list of a FIN or LIN shipping request, both optional. The invoice is shown beside the entered quantities and the purchase order, with the
   differences marked; the packing list gives weight, CBM and packages for the Logistics team. The files are not saved. A PDF or picture that is read by AI can have 3 MB.
+- The card THE SHIPMENT shows the picture of its mode of transport (container, plane, truck, courier van), no longer always a ship; while none is chosen it shows a plane, a ship and a truck together.
+- Each line of SHIPMENTS shows the country of the vendor or customer. An opened line shows its orders with their goods above the card to work on; each order opens and closes.
+- Only the Portal Super Admin, the Portal Admin, the Logistics Director and the Logistics Manager open a whole shipping request. The others are taken to its line in SHIPMENTS, where the
+  movement, the services and the tender can all be changed, not only the part that is needed next.
+- Every field where an Incoterm is chosen shows two groups, MULTIMODAL (EXW, FCS, FCC, CPT, CIP, DAP, DPU, DDP) and MARITIME (FAS, FOB, CFR, CIF), each term with its name, in 12 languages: the
+  new shipping request, purchase and sales orders, the check of an upload and the customs invoice. The pages of a shipment show the name beside the code.
 - STEP 4 goes on until the goods are loaded. The Logistics team fills in the ACID number before a booking is requested, and says which bill the service provider makes: MBL or HBL, MAWB or HAWB, its
   type, originals and copies, for the shipment or for each shipper or consignee. The service provider answers with the booking confirmation number and the expected loading dates, fills in each step until
   the goods are on board, and sends the drafts, which the Logistics team approves or sends back.
@@ -207,6 +213,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - The UN/LOCODE list shows the OpenStreetMap credit, with a link to its licence, in 12 languages.
 - New picture icons, one set for dark and one for light, in the side menu and its groups, MENU LAYOUT, Reports, the Admin Panel,
   the workflow editor, the form builder, My MAP, the top bar and the website.
+- My MAP has two running timers for each container of an import by sea, with days, hours, minutes and seconds: demurrage counts down the free days that are left, then the time over them, and
+  storage counts up the time in the port. The list and the close-up show the most urgent container. Demurrage is counted for FCL only.
 
 ### Documentation
 

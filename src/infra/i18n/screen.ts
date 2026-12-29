@@ -2,7 +2,8 @@
 // that was changed is kept with the one it replaced, to put it back when the language changes.
 
 const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE', 'PRE', 'NOSCRIPT', 'KBD'])
-const ATTRS = ['placeholder', 'title', 'aria-label']
+// `label` is the heading of a group of choices in a list (optgroup)
+const ATTRS = ['placeholder', 'title', 'aria-label', 'label']
 
 function skipped(el: Element | null): boolean {
   for (let e = el; e; e = e.parentElement) {

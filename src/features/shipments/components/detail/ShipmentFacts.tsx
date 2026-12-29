@@ -1,3 +1,4 @@
+import { incotermLabel } from '@/shared/lib/incoterms'
 import { CollapseCard } from '@/shared/ui/Collapse'
 import type { shipmentDetail } from '../../data/pages'
 import { colorOf, font } from './look'
@@ -62,7 +63,7 @@ export function ShipmentFacts({ shipment, detail }: Props) {
         <div>
           <Line label="PORT OF LOADING" value={detail?.port_of_loading} />
           <Line label="PORT OF DISCHARGE" value={detail?.port_of_discharge} />
-          <Line label="INCOTERM" value={detail?.incoterm} />
+          <Line label="INCOTERM" value={incotermLabel(detail?.incoterm)} />
         </div>
         <div>
           <Line label="COUNTERPARTY" value={shipment.counterparty_name} />
