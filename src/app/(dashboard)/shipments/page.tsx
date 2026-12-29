@@ -37,7 +37,7 @@ const ButtonLink = ({ may, href, children }: { may: boolean | null; href: string
     </Link>
   )
 
-const NOTHING: Board = { tab: 'REQUEST', size: 1, tabs: [], rows: [] }
+const NOTHING: Board = { tab: 'TRIGGER', size: 1, tabs: [], rows: [] }
 
 export default async function ShipmentsPage(props: { searchParams: Promise<{ tab?: string | string[] }> }) {
   const { tab } = await props.searchParams

@@ -12252,5 +12252,10 @@
   "Records of other organizations are never offered.": "لا تُعرض أبدًا سجلات المؤسسات الأخرى.",
   "Shared lists": "القوائم المشتركة",
   "Ports and places": "الموانئ والأماكن",
-  "Your organization's records": "سجلات مؤسستك"
+  "Your organization's records": "سجلات مؤسستك",
+  "TRIGGER": "المشغّل",
+  "PLANNING": "التخطيط",
+  "JOURNEY": "الرحلة",
+  "ACT AS HAS ENDED": "انتهى التصرف نيابةً",
+  "It stops by itself after 2 hours. The pages show your own organization again.": "يتوقف تلقائيًا بعد ساعتين. تعرض الصفحات مؤسستك أنت من جديد."
 }

@@ -12252,5 +12252,10 @@
   "Records of other organizations are never offered.": "Diğer kuruluşların kayıtları hiçbir zaman sunulmaz.",
   "Shared lists": "Ortak listeler",
   "Ports and places": "Limanlar ve yerler",
-  "Your organization's records": "Kuruluşunuzun kayıtları"
+  "Your organization's records": "Kuruluşunuzun kayıtları",
+  "TRIGGER": "TETİKLEYİCİ",
+  "PLANNING": "PLANLAMA",
+  "JOURNEY": "YOLCULUK",
+  "ACT AS HAS ENDED": "BAŞKASI ADINA İŞLEM SONA ERDİ",
+  "It stops by itself after 2 hours. The pages show your own organization again.": "2 saat sonra kendiliğinden durur. Sayfalar yeniden kendi kuruluşunuzu gösteriyor."
 }

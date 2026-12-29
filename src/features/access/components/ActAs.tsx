@@ -3,6 +3,7 @@
 import { Btn, C, mono } from '@/shared/ui/kit'
 import { useActing } from '../hooks/useActing'
 import { useActPicker } from '../hooks/useActPicker'
+import { useStillActing } from '../hooks/useStillActing'
 import { PartnerPage } from './act-as/PartnerPage'
 import { PersonBar } from './act-as/PersonBar'
 import { Picker } from './act-as/Picker'
@@ -63,6 +64,25 @@ const AsManager = ({ st, acting, bar, show }: BarProps) => (
 const AsPortalAdmin = ({ st, acting, bar }: BarProps) =>
   onlyAdmin(st) ? <PersonBar {...bar} title="ACTING AS PORTAL ADMIN" onStop={acting.stopAdmin} who={null} /> : null
 
+/** Acting ended by itself: the pages show one's own organization again, and that has to be said */
+function Ended({ st, bar, hidden, show }: Omit<BarProps, 'acting'> & { hidden: boolean }) {
+  const [ended, close] = useStillActing(st)
+  if (!ended || hidden) return null
+  return (
+    <PersonBar
+      {...bar}
+      title="ACT AS HAS ENDED"
+      who={<span style={light}>It stops by itself after 2 hours. The pages show your own organization again.</span>}
+      stopText="OK"
+      onStop={close}
+    >
+      <Btn small variant="ghost" color={C.sec} onClick={show}>
+        ACT AS
+      </Btn>
+    </PersonBar>
+  )
+}
+
 /** The "ACT AS" control shown on every page to users allowed to act on behalf of partners. */
 export default function ActAsBar() {
   const [st] = useActAs()
@@ -79,6 +99,7 @@ export default function ActAsBar() {
   const bars = { st, acting, bar, show }
   return (
     <>
+      <Ended {...{ st, bar, show }} hidden={picker.open} />
       {st.active && !st.as_admin ? (
         <PartnerPage st={st} acting={acting} onSwitch={show} />
       ) : (

@@ -12252,5 +12252,10 @@
   "Records of other organizations are never offered.": "अन्य संगठनों के रिकॉर्ड कभी नहीं दिखाए जाते।",
   "Shared lists": "साझा सूचियाँ",
   "Ports and places": "बंदरगाह और स्थान",
-  "Your organization's records": "आपके संगठन के रिकॉर्ड"
+  "Your organization's records": "आपके संगठन के रिकॉर्ड",
+  "TRIGGER": "ट्रिगर",
+  "PLANNING": "योजना बनाना",
+  "JOURNEY": "यात्रा",
+  "ACT AS HAS ENDED": "की ओर से कार्य समाप्त हो गया",
+  "It stops by itself after 2 hours. The pages show your own organization again.": "यह 2 घंटे बाद अपने आप रुक जाता है। पेज फिर से आपका अपना संगठन दिखाते हैं।"
 }
