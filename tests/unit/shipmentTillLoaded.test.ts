@@ -36,12 +36,21 @@ const shared = {
   ...{ load: 'FCL', mot: 'FCL', category: null, route: [], now: details, folder: 't1', side: 'SHIPPER' as const },
   ...{ parties, bills: [] as Bill[], bill_before: null, finished: false, running: true, open: true },
   acids: null as Journey['acids'],
+  ucrd: null as Journey['ucrd'],
+  lcn: null as Journey['lcn'],
   steps: [
     { code: 'EMPTY_PICKED_UP', on: '2026-12-25T00:00:00+00:00' },
     { code: 'ON_BOARD', on: null },
   ],
   fields: {
-    ...{ mode: 'SEA', show: ['vessel', 'etd'], need: ['vessel', 'etd'], bill: 'BL' },
+    ...{
+      mode: 'SEA',
+      show: ['vessel', 'etd'],
+      need: ['vessel', 'etd'],
+      home: false,
+      hours: ['docs', 'gate'],
+      bill: 'BL',
+    },
     ...{ answer: ['confirmation', 'loading'], answer_need: ['confirmation', 'loading'] },
   } satisfies Journey['fields'],
 }
@@ -109,6 +118,27 @@ it('asks for the ACID number of each shipper before a booking is requested', asy
   expect(page.button('REQUEST A BOOKING')).toBeTruthy()
   await page.press('CHANGE THE ACID NUMBER')
   expect(page.button('SAVE THE ACID NUMBER')).toBeTruthy()
+})
+
+it('asks for the UCRD number of an export before a booking is requested', async () => {
+  db({ 'rpc.fn_booking_ucrd_save': journey({ ucrd: { no: ACID } }) })
+  const page = await card(journey({ ucrd: { no: null } }))
+  expect(page.text()).toContain('Fill in the UCRD number before the booking is requested.')
+  expect(page.button('REQUEST A BOOKING')).toBeUndefined()
+  await fill(page, 'UCRD NUMBER', ACID)
+  await page.press('SAVE THE UCRD NUMBER')
+  expect(calls.last('rpc.fn_booking_ucrd_save', 'call')).toEqual({ p_shipment: 's1', p_no: ACID })
+  expect(page.button('REQUEST A BOOKING')).toBeTruthy()
+  expect(page.button('CHANGE THE UCRD NUMBER')).toBeTruthy()
+})
+
+it('shows the number the app gave a shipment at home, for the Logistics team and the service provider', async () => {
+  const page = await card(journey({ lcn: 'NIL-LCN-0001' }))
+  expect(page.text()).toContain('NIL-LCN-0001')
+  expect(page.button('REQUEST A BOOKING')).toBeTruthy()
+  const portal = await partOf(Booking, { booking: mine({ acids: null, lcn: 'NIL-LCN-0001' }) })
+  expect(portal.text()).toContain('LOCAL CONSIGNMENT NUMBER (LCN)')
+  expect(portal.text()).toContain('NIL-LCN-0001')
 })
 
 it('requests one bill for each shipper, with its originals and copies', async () => {

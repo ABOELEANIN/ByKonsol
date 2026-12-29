@@ -59,9 +59,9 @@ describe('the papers of a shipment', () => {
     expect(packing.tables[1].rows[0]).toEqual(['ABCU1', '40HC', 'S9', '1,311.5'])
     expect(declaration.tables[1].total).toEqual([{ word: 'TOTAL' }, '14.00', 'EGP'])
   })
-  it('name the UCR number of an export and the ACID number of an import', () => {
+  it('name the UCRD number of an export and the ACID number of an import', () => {
     for (const at of [0, 1, 2, 4]) {
-      expect(fact(at, 'UCR NO')).toBe('2026000000000000019')
+      expect(fact(at, 'UCRD NO')).toBe('2026000000000000019')
       expect(fact(at, 'ACID NO')).toBeUndefined()
     }
     expect(fact(0, 'ACID NO', { ...papers, acid: '77', ucr: null })).toBe('77')

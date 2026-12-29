@@ -33,7 +33,7 @@ select t.ok('customs', 'VAT is 14% of value plus duty', (select v.amount = round
   join cst.declaration_line l on l.id = v.line_id where v.tax_type = 'VAT' and l.declaration_id = t.id('icd')));
 select t.refused('customs', 'an ACID number has 19 digits', 'select pg_temp.icd(''{"acid_no": "123"}'')', '19 digits');
 select t.refused('customs', 'no lodging without the ACID number', 'select pg_temp.icd(''{"status": "LODGED"}'')', 'ACID number before');
-select t.refused('customs', 'an export declaration needs the UCR number', 'select public.fn_cst_declaration_save(''{"decl_type": "ECD", "status": "LODGED"}'')', 'UCR number');
+select t.refused('customs', 'an export declaration needs the UCRD number', 'select public.fn_cst_declaration_save(''{"decl_type": "ECD", "status": "LODGED"}'')', 'UCRD number');
 select t.refused('customs', 'an export declaration takes no purchase invoice', 'select pg_temp.icd(''{"decl_type": "ECD"}'')', 'sales invoice lines');
 select t.refused('customs', 'an HS code on every line', 'select public.fn_cst_declaration_save(''{"lines": [{"quantity": 1}]}'')', 'HS code');
 select t.refused('customs', 'a declared invoice line cannot disappear', format('select public.fn_invoice_save(''{"id": "%s", "invoice_no": "INV-1", "seller_org_uid": "%s", "lines": []}'')', t.id('invoice'), t.org('DELTA')), 'linked to a customs declaration');

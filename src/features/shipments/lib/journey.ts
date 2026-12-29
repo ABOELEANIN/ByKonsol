@@ -9,13 +9,16 @@ export function toBox(at: string | null) {
 type AnswerKey = 'confirmation' | 'loading'
 export type DetailKey = 'carrier' | 'vessel' | 'voyage' | 'docs' | 'gate' | 'etd' | 'eta' | 'atd' | 'ata' | AnswerKey
 export type Details = Record<DetailKey, string | null>
-type Fields = {
+export type Fields = {
   mode: string
   show: DetailKey[]
   need: DetailKey[]
   /** What only the service provider knows, and what of it is needed */
   answer: AnswerKey[]
   answer_need: AnswerKey[]
+  /** The dates with an hour: the cut-offs of a foreign shipment, the arrival at the facility at home */
+  hours: DetailKey[]
+  home: boolean
   /** Which bill the goods travel with: a bill of lading, an air waybill, or none */
   bill: 'BL' | 'AWB' | null
 }
@@ -45,6 +48,10 @@ export type Papers = {
   parties: Party[]
   /** Empty: the shipment has no ACID number */
   acids: Acid[] | null
+  /** Goods that leave Egypt have a UCRD number; empty: no other shipment has one */
+  ucrd: { no: string | null } | null
+  /** The number the app gives a shipment at home */
+  lcn: string | null
   steps: Step[]
   bills: Bill[]
   bill_before: { type: string; originals: number | null } | null
@@ -92,10 +99,10 @@ export type MyBooking = Travel & {
   goods: { name: string; qty: number | null; uom: string | null }[]
 }
 
-/** The cut-offs have a date and an hour, every other date is a day */
-export const kindOf = (k: keyof DetailForm): 'text' | 'date' | 'datetime-local' => {
-  if (k === 'docs' || k === 'gate') return 'datetime-local'
-  return ['etd', 'eta', 'atd', 'ata', 'loading'].includes(k) ? 'date' : 'text'
+/** Some dates have an hour (public.fn_shipment_booking says which), every other one is a day */
+export const kindOf = (fields: Pick<Fields, 'hours'>, k: keyof DetailForm): 'text' | 'date' | 'datetime-local' => {
+  if (fields.hours.some(h => h === k)) return 'datetime-local'
+  return ['docs', 'gate', 'etd', 'eta', 'atd', 'ata', 'loading'].includes(k) ? 'date' : 'text'
 }
 /** A day is saved as its beginning in world time, so it is the same day everywhere */
 export const dayOf = (at: string | null) => at?.slice(0, 10) ?? ''
@@ -122,21 +129,23 @@ const OTHER: Record<string, Partial<Record<DetailKey, string>>> = {
   RAIL: { vessel: 'TRAIN' },
 }
 export const nameOfDetail = (fields: Fields, k: DetailKey) =>
+  (k === 'eta' && fields.home && 'ARRIVAL AT THE FACILITY (ETA)') ||
   // a courier at home has no flight
-  (fields.show.some(x => x === 'vessel' || x === 'voyage') && OTHER[fields.mode]?.[k]) || NAMES[k]
+  (fields.show.some(x => x === 'vessel' || x === 'voyage') && OTHER[fields.mode]?.[k]) ||
+  NAMES[k]
 
 export type DetailForm = Partial<Record<DetailKey | 'note' | 'remark', string>>
-const boxOf = (now: Details, k: DetailKey) =>
-  ({ text: now[k] ?? '', date: dayOf(now[k]), 'datetime-local': toBox(now[k]) })[kindOf(k)]
-export const formOf = (now: Details, keys: DetailKey[]): DetailForm =>
-  Object.fromEntries(keys.map(k => [k, boxOf(now, k)]))
+type Of = Pick<Travel, 'fields' | 'now'>
+const boxOf = ({ fields, now }: Of, k: DetailKey) =>
+  ({ text: now[k] ?? '', date: dayOf(now[k]), 'datetime-local': toBox(now[k]) })[kindOf(fields, k)]
+export const formOf = (of: Of, keys: DetailKey[]): DetailForm => Object.fromEntries(keys.map(k => [k, boxOf(of, k)]))
 
-/** What goes to the database: the cut-offs in world time */
-export const toSave = (form: DetailForm) =>
+/** What goes to the database: an hour in world time */
+export const toSave = (fields: Fields, form: DetailForm) =>
   Object.fromEntries(
     Object.entries(form).map(([k, v]) => [
       k,
-      v && kindOf(k as keyof DetailForm) === 'datetime-local' ? new Date(v).toISOString() : v.trim(),
+      v && kindOf(fields, k as keyof DetailForm) === 'datetime-local' ? new Date(v).toISOString() : v.trim(),
     ]),
   )
 

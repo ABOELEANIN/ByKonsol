@@ -66,8 +66,8 @@ export function RouteView({ of }: { of: Travel }) {
   )
 }
 
-function DetailValue({ k, at }: { k: DetailKey; at: string | null }) {
-  const kind = kindOf(k)
+function DetailValue({ of, k }: { of: Of; k: DetailKey }) {
+  const [kind, at] = [kindOf(of.fields, k), of.now[k]]
   if (kind === 'datetime-local') return <Moment at={at} />
   return kind === 'date' ? <Day at={dayOf(at)} /> : <Shown value={at || ''} />
 }
@@ -77,7 +77,7 @@ export function DetailsView({ of, keys }: { of: Of; keys: DetailKey[] }) {
     <div className="byk-kpi" style={grid}>
       {keys.map(k => (
         <Field shown key={k} label={nameOfDetail(of.fields, k)}>
-          <DetailValue k={k} at={of.now[k]} />
+          <DetailValue of={of} k={k} />
         </Field>
       ))}
     </div>
@@ -100,8 +100,8 @@ export function DetailBoxes({ of, keys, form, set, must }: BoxesProps) {
       {keys.map(k => (
         <Field key={k} label={nameOfDetail(of.fields, k) + (must && needed(of.fields, k) ? ' *' : '')}>
           <input
-            type={kindOf(k)}
-            maxLength={kindOf(k) === 'text' ? 200 : undefined}
+            type={kindOf(of.fields, k)}
+            maxLength={kindOf(of.fields, k) === 'text' ? 200 : undefined}
             style={box}
             value={form[k] ?? ''}
             onChange={e => set(k, e.target.value)}

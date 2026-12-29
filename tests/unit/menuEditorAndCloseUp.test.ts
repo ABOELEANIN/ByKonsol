@@ -182,7 +182,7 @@ it('close-up: the cargo on board is added up, values by currency', async () => {
     '5 m³',
     '200 USD · 100 EUR',
     'CARGO ON BOARD',
-    'UCR U77',
+    'UCRD U77',
   ])
     expect(part.text()).toContain(words)
   expect(part.text()).not.toContain('Bakery')

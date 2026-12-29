@@ -49,6 +49,11 @@ function Cargo({ b }: { b: MyBooking }) {
           ))}
         </Field>
       )}
+      {(b.ucrd?.no || b.lcn) && (
+        <Field shown label={b.lcn ? 'LOCAL CONSIGNMENT NUMBER (LCN)' : 'UCRD NUMBER'}>
+          <Shown value={b.lcn ?? b.ucrd?.no ?? ''} />
+        </Field>
+      )}
       <Field shown label="GOODS">
         {b.goods.map((g, i) => (
           <Shown key={i} value={[g.name, [g.qty, g.uom].filter(Boolean).join(' ')].join(' · ')} />
@@ -66,7 +71,7 @@ function Cargo({ b }: { b: MyBooking }) {
 function Answer({ b, onSent }: { b: MyBooking; onSent: (now: MyBooking) => void }) {
   const keys = [...b.fields.show, ...answerKeys(b)]
   const several = b.parties.length > 1
-  const [form, setForm] = useState<DetailForm>(() => formOf(b.now, keys))
+  const [form, setForm] = useState<DetailForm>(() => formOf(b, keys))
   const [days, setDays] = useState(() => loadingsOf(b.parties))
   const [busy, setBusy] = useState(false)
   const [why, setWhy] = useState('')
@@ -75,7 +80,7 @@ function Answer({ b, onSent }: { b: MyBooking; onSent: (now: MyBooking) => void 
   const send = async () => {
     setBusy(true)
     const { data, error } = await answerBooking(createClient(), {
-      ...{ p_shipment: b.id, p: { ...toSave(form), ...(several && { loadings: days }) } },
+      ...{ p_shipment: b.id, p: { ...toSave(b.fields, form), ...(several && { loadings: days }) } },
     })
     setBusy(false)
     if (error) return setWhy(errorText(error))

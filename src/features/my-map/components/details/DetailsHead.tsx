@@ -23,7 +23,7 @@ const Marks = ({ one, c }: { one: Ship | null; c: Carrier | null }) => (
   </>
 )
 
-/** The customs number of the shipment: ACID for an import, UCR for an export */
+/** The customs number of the shipment: ACID for an import, UCRD for an export */
 const CustomsNo = ({ name, no }: { name: string; no: string }) => (
   <div style={{ marginTop: 4, fontSize: 12, color: 'var(--byk-sub)' }}>
     <span>{name}</span>{' '}
@@ -85,7 +85,7 @@ export function DetailsHead({
         {title}
       </div>
       {one?.acid && <CustomsNo name="ACID" no={one.acid} />}
-      {one?.ucr && <CustomsNo name="UCR" no={one.ucr} />}
+      {one?.ucr && <CustomsNo name="UCRD" no={one.ucr} />}
       {onCloseUp && hasPlace(sel, one) && <CloseUpButton color={color} onOpen={onCloseUp} />}
     </div>
   )

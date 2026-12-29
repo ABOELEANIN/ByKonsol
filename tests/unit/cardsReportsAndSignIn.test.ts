@@ -252,7 +252,7 @@ describe('the map', () => {
     ]
     await p.show({ m: { ...m, data: {}, listShips: ships, total: 5, sel: { type: 'ship', id: 's1' } } })
     expect(p.text()).toContain('ACID 123')
-    expect(p.text()).toContain('UCR 456')
+    expect(p.text()).toContain('UCRD 456')
     expect(p.text()).toContain('— · CNSHA → EGALY · Nile')
     expect(p.text()).toContain('NILE STAR · CNSHA → EGALYs2'.slice(0, -2))
     const rows = () => [...p.at.querySelectorAll<HTMLElement>('.byk-mm-row')]

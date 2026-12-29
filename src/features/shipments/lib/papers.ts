@@ -89,10 +89,10 @@ const sum = (all: (Num | undefined)[]): Num => {
 }
 /** An authority or a bank knows the official code only, so the two places of FCA are written out */
 const incotermOf = (code: Text) => (code && FCA_ON_PAPER[code] ? word(FCA_ON_PAPER[code]) : code)
-/** The customs number of an import (ACID) or an export (UCR) from the National Single Window of Egypt */
+/** The customs number of an import (ACID) or an export (UCRD) from the National Single Window of Egypt */
 const customsNo = (x: { acid: Text; ucr: Text }): [string, Cell | null][] => [
   ['ACID NO', x.acid],
-  ['UCR NO', x.ucr],
+  ['UCRD NO', x.ucr],
 ]
 const party = (name: Text, tax: Text) => [name, tax].filter(Boolean).join(' · ')
 const named = (list: { value: string; label: string }[], value: Text) => {

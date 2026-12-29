@@ -36,7 +36,7 @@ export function DeclarationList({ rows, onOpen }: { rows: Home['declarations']; 
             {[
               'TYPE',
               'DECLARATION NO',
-              'ACID / UCR',
+              'ACID / UCRD',
               'SHIPMENT',
               'POF · FILING',
               'POL · LOADING',
