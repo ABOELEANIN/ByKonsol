@@ -54,13 +54,17 @@ select t.as_person('um_director');
 select public.fn_user_module_save(t.id('manager'), 'FIN', true);
 reset role;
 
--- A shipment delivered long ago is found by its numbers only, and never comes with the map (owner, 27 Dec 2026).
+-- A shipment delivered long ago is found by its numbers and its orders, and never comes with the map (owner, 27 and 29 Dec 2026).
 select t.as_person('manager');
 select t.ship('MAP-OLD'); select t.ship('MAP-OLDTEST'); select t.ship('MAP-NEWDONE');
 set session_replication_role = replica;
 update public.shipments set status = 'COMPLETED', completed_at = now() - interval '200 days', is_test = reference = 'MAP-OLDTEST' where id in (t.id('MAP-OLD'), t.id('MAP-OLDTEST'));
 update public.shipments set status = 'COMPLETED', completed_at = now() - interval '3 days' where id = t.id('MAP-NEWDONE');
 insert into ops.shipment_reference (shipment_id, tenant_id, ref_type, ref_value) values (t.id('MAP-OLD'), t.id('NILE'), 'BL', 'ZQBL445566');
+insert into public.purchase_orders (id, tenant_id, stakeholder_id, order_no, order_date) values (md5('map_old')::uuid, t.id('NILE'), t.id('DELTA'), 'MAPO-55', current_date);
+insert into public.purchase_order_lines (id, order_id, tenant_id, line_no, item_code, description_en, uom, qty, unit_price, line_key) values
+  (md5('map_old1')::uuid, md5('map_old')::uuid, t.id('NILE'), 1, 'XW-LINEN-7', 'Washed linen', 'KG', 10, 1, 'map5');
+insert into ops.shipment_line (shipment_id, tenant_id, po_line_id, quantity, uom) values (t.id('MAP-OLD'), t.id('NILE'), md5('map_old1')::uuid, 10, 'KG');
 set session_replication_role = origin;
 create function t.on_map(find text[] default null, organization uuid default null) returns text language sql stable as $$
   select string_agg(x ->> 'reference' || ':' || (x ->> 'status'), ' ' order by x ->> 'reference') from jsonb_array_elements(public.fn_my_map(organization, false, find) -> 'shipments') x where x ->> 'reference' like 'MAP-%' $$;
@@ -70,6 +74,8 @@ select t.as_person('manager');
 select t.ok('map search', 'a shipment delivered 3 days ago comes with the map, one of 200 days ago does not', t.on_map() like '%MAP-NEWDONE:DELIVERED%' and t.on_map() not like '%MAP-OLD%', t.on_map());
 select t.ok('map search', 'its number finds the old one, not a test run', t.on_map('{map-old}') = 'MAP-OLD:DELIVERED', t.on_map('{map-old}'));
 select t.ok('map search', 'its B/L too, and only when every word fits', t.on_map('{zqbl4455}') = 'MAP-OLD:DELIVERED' and t.on_map('{zqbl4455,map-old}') = 'MAP-OLD:DELIVERED' and t.on_map('{zqbl4455,nowhere}') is null);
+select t.ok('map search', 'a part of an item code and of its order finds the old one, and tells the line', t.on_map('{-linen-,apo-55,ashed}') = 'MAP-OLD:DELIVERED' and t.found_ships('{-linen-}') = 'MAP-OLD', t.finds('{-linen-}')::text);
+select t.ok('map search', 'the twelfth word counts too', t.on_map('{map,ma,ap,p-,-o,ol,ld,map-,ap-o,p-ol,-old,linen}') = 'MAP-OLD:DELIVERED' and t.on_map('{map,ma,ap,p-,-o,ol,ld,map-,ap-o,p-ol,-old,nowhere}') is null);
 select t.ok('map search', 'what the map has already, two letters and no word find nothing', t.on_map('{map-newdone}') is null and t.on_map('{ma}') is null and t.on_map('{}') is null);
 select t.as_person('platform');
 select t.ok('map search', 'a Portal Admin finds it in its own organization, not in another', t.on_map('{map-old}', t.id('NILE')) = 'MAP-OLD:DELIVERED' and t.on_map('{map-old}', t.id('OTHER')) is null);

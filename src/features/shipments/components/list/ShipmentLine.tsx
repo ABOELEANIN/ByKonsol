@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { useLocale } from '@/infra/i18n/client'
 import { MODULE_COLORS } from '@/shared/lib/modules'
 import { PlusBox } from '@/shared/ui/Collapse'
+import { FromTo } from '@/shared/ui/FromTo'
 import { LoadSign } from '@/shared/ui/LoadSign'
 import { Sign } from '@/shared/ui/Sign'
 import { datesOf, isAsked, isMoving, waitsFor, type BoardRow } from '../../lib/board'
@@ -48,14 +49,28 @@ function Standing({ r, tab }: Pick<Props, 'r' | 'tab'>) {
   )
 }
 
-/** The vendor or customer and its country, in the language of the reader */
-function Party({ r }: Pick<Props, 'r'>) {
+/** Shipper, consignee and route, each on its line; the vendor or customer with its country, in the language of the reader */
+function Parties({ r }: Pick<Props, 'r'>) {
   const lang = useLocale()
   const country = r.country && (new Intl.DisplayNames([lang, 'en'], { type: 'region' }).of(r.country) ?? r.country)
+  const line = (word: string, name: string | null) => (
+    <span style={{ display: 'block' }}>
+      <span style={dim}>{word}</span>{' '}
+      <span translate="no">
+        {name ?? '—'}
+        {name && name === r.party && country && <span style={{ color: 'var(--byk-dim)' }}>{` · ${country}`}</span>}
+      </span>
+    </span>
+  )
   return (
-    <span translate="no" style={{ ...text, color: 'var(--byk-sub)' }}>
-      {r.party ?? '—'}
-      {r.party && country && <span style={{ color: 'var(--byk-dim)' }}>{` · ${country}`}</span>}
+    <span style={{ ...text, color: 'var(--byk-sub)', minWidth: 0, overflowWrap: 'anywhere' }}>
+      {line('Shipper', r.shipper)}
+      {line('Consignee', r.consignee)}
+      {(r.pol || r.pod) && (
+        <span translate="no" style={{ display: 'block' }}>
+          <FromTo from={r.pol ?? '—'} to={r.pod ?? '—'} />
+        </span>
+      )}
     </span>
   )
 }
@@ -76,15 +91,19 @@ function Head({ r, tab, open, toggle }: Omit<Props, 'onChange' | 'whole'>) {
       <span style={{ minWidth: 0 }}>
         <span translate="no" style={{ ...text, fontWeight: 700 }}>
           {titleOf(r.ref, r.id)}
-          {r.equipment && <span style={{ color: 'var(--byk-sub)', fontWeight: 400 }}>{` ${r.equipment}`}</span>}
         </span>
+        {r.equipment && (
+          <span translate="no" style={{ ...text, display: 'block', color: 'var(--byk-sub)' }}>
+            {r.equipment}
+          </span>
+        )}
         {r.by_party && <span style={{ ...dim, display: 'block', color: '#8844F5' }}>CREATED BY THE COUNTERPARTY</span>}
       </span>
       <span translate="no" style={{ ...text, color, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
         {r.request && <Sign name="shipping-request" />}
         {r.module} {r.mot && <LoadSign load={r.mot} size={20} />} {r.mot}
       </span>
-      <Party r={r} />
+      <Parties r={r} />
       <span>
         <Standing r={r} tab={tab} />
       </span>
@@ -104,7 +123,6 @@ const Fact = ({ label, value }: { label: string; value: string }) => (
 function Facts({ r }: { r: BoardRow }) {
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px 32px', marginBottom: 16 }}>
-      {(r.pol || r.pod) && <Fact label="ROUTE" value={`${r.pol ?? '—'} → ${r.pod ?? '—'}`} />}
       {datesOf(r).map(([label, value]) => (
         <Fact key={label} label={label} value={value} />
       ))}

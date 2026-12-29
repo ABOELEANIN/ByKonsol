@@ -1,4 +1,4 @@
-import { fmtDate, journeySteps, STATUS, type Ship } from '../../lib/mapLib'
+import { fmtDate, isUnderway, journeySteps, STATUS, type Ship } from '../../lib/mapLib'
 import { statusOf } from '../../lib/shipCard'
 import { CarrierLink, carrierWord } from './parts'
 
@@ -23,6 +23,9 @@ const Since = ({ s }: { s: Ship }) => (
   </div>
 )
 
+/** A truck at the border stands there: there is no truck to fly to on the globe */
+const hasCarrier = (s: Ship, cur: boolean) => !!s.carrier_name && (!cur || isUnderway(s))
+
 type StepProps = { k: string; s: Ship; onCarrier: (key: string) => void; done: boolean; cur: boolean; last: boolean }
 function Step({ k, s, onCarrier, done, cur, last }: StepProps) {
   const line = done ? '#22C55E' : 'var(--byk-border)'
@@ -43,7 +46,7 @@ function Step({ k, s, onCarrier, done, cur, last }: StepProps) {
           {STATUS[k].label}
         </div>
         {cur && <Since s={s} />}
-        {k === 'IN_TRANSIT' && s.carrier_name && (
+        {k === 'IN_TRANSIT' && hasCarrier(s, cur) && (
           <CarrierLink s={s} size={11} onCarrier={onCarrier}>
             <span>{carrierWord(s)}</span>{' '}
           </CarrierLink>

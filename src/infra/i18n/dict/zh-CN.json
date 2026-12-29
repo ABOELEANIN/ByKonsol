@@ -4768,6 +4768,8 @@
   "My MAP shows this shipment from its ports and dates.": "My MAP 根据港口和日期显示此货件。",
   "Estimated": "预估",
   "Day and night": "昼夜",
+  "The truck is shown at the cross-border customs site of its route. It is not a satellite position.": "卡车显示在其路线的边境海关站点。这不是卫星定位。",
+  "The cross-border customs site or facility of this truck is not known, so it is not on the map": "该卡车的边境海关站点或设施未知，因此未显示在地图上",
   "The place of its destination facility is not known, so it is not on the map": "其目的设施的位置未知，因此未显示在地图上",
   "Add the ports to show this shipment on the map": "添加港口以在地图上显示此货件",
   "Add the departure and arrival dates to see it move on the map": "添加出发和到达日期即可在地图上查看其移动",

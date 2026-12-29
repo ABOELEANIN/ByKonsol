@@ -42,7 +42,7 @@ export function Details(p: {
       <DetailsHead {...{ sel, one, carrier: c, place, color, narrow }} onClose={p.onClose} onCloseUp={p.onCloseUp} />
       <div style={panelBody(narrow, min)}>
         {c && <CarrierBox c={c} moving={isMoving(c)} color={color} onCarrier={p.onCarrier} />}
-        {!one && ships.length > 0 && <ShipList {...{ ships, now, isAdmin }} onShip={p.onShip} />}
+        {!one && ships.length > 0 && <ShipList {...{ ships, now }} onShip={p.onShip} />}
         {one && (
           <ShipCard
             key={one.id}

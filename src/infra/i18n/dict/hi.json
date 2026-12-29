@@ -4768,6 +4768,8 @@
   "My MAP shows this shipment from its ports and dates.": "My MAP इस शिपमेंट को उसके बंदरगाहों और तारीखों के आधार पर दिखाता है।",
   "Estimated": "अनुमानित",
   "Day and night": "दिन और रात",
+  "The truck is shown at the cross-border customs site of its route. It is not a satellite position.": "ट्रक को उसके मार्ग के सीमा-पार सीमा शुल्क स्थल पर दिखाया गया है। यह उपग्रह से मिली स्थिति नहीं है।",
+  "The cross-border customs site or facility of this truck is not known, so it is not on the map": "इस ट्रक का सीमा-पार सीमा शुल्क स्थल या सुविधा ज्ञात नहीं है, इसलिए यह मानचित्र पर नहीं है",
   "The place of its destination facility is not known, so it is not on the map": "इसकी गंतव्य सुविधा का स्थान ज्ञात नहीं है, इसलिए यह मानचित्र पर नहीं है",
   "Add the ports to show this shipment on the map": "इस शिपमेंट को मानचित्र पर दिखाने के लिए बंदरगाह जोड़ें",
   "Add the departure and arrival dates to see it move on the map": "मानचित्र पर इसे चलते देखने के लिए प्रस्थान और आगमन की तारीखें जोड़ें",

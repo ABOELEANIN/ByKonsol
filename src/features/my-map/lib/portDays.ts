@@ -168,7 +168,7 @@ export function clocksOf(s: Ship, now: number): BoxClocks[] {
 
 /** The least time left, or else the most time over the free days */
 const demurrageRank = (c: Clock) => (c.words === 'in demurrage' ? -c.ms : c.ms)
-/** The running timers of the most urgent container, for the list and for the signs over the cargo in the close-up */
+/** The running timers of the most urgent container, storage first, for the list and for the signs over the cargo in the close-up */
 export function urgentClocks(s: Ship, now: number): Clock[] {
   const all = clocksOf(s, now)
   const running = (c: Clock | null): c is Clock => !!c?.running
@@ -176,7 +176,7 @@ export function urgentClocks(s: Ship, now: number): Clock[] {
   const up = all.map(b => b.stored).filter(running)
   down.sort((a, b) => demurrageRank(a) - demurrageRank(b))
   up.sort((a, b) => b.ms - a.ms)
-  return [...down.slice(0, 1), ...up.slice(0, 1)]
+  return [...up.slice(0, 1), ...down.slice(0, 1)]
 }
 
 /** The free days of a container are over or end within 3 days, and it is not back yet */

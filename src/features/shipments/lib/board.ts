@@ -16,6 +16,8 @@ export type BoardRow = {
   module: string
   mot: string | null
   party: string | null
+  shipper: string | null
+  consignee: string | null
   /** The country of the vendor or customer, as its two letters */
   country: string | null
   by_party: boolean | null

@@ -43,6 +43,8 @@ export const isLong = (name: string | undefined) => /^4|-40$/.test(name || '')
 export const inContainers = (c: Loaded) => ['FCL', 'LCL', 'CNS'].includes(c.load || '')
 /** LTL and GRP travel in a closed trailer */
 export const inTrailer = (c: Loaded) => ['LTL', 'GRP'].includes(c.load || '')
+/** Nobody else's cargo is in the truck: LTL and GRP are seen as they are, and FTL is a truck of its own */
+export const ownTruck = (c: Loaded) => inTrailer(c) || c.load === 'FTL'
 /** Without a container only the pallets are seen */
 export const asPallets = (c: Loaded | null) => !!c && (!!opened(c) || inTrailer(c))
 

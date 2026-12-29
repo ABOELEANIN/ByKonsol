@@ -131,10 +131,14 @@ function placeModel(spec: W3CloseUp) {
   return PINS[spec.pin || ''] || named?.[2] || PLACES[spec.kind] || PLACES.WAREHOUSE
 }
 
+/** The truck of a shipment that stands at a cross-border customs site: seen through, with its cargo inside */
+export const BORDER_TRUCK = 'truck-t45'
+
 /** The model of a carrier or place first, then what stands beside it, then the cargo */
 export function modelNames(spec: W3CloseUp): string[] {
   const main = spec.type === 'place' ? placeModel(spec) : carrierModel(spec)
-  return [main, ...(BESIDE[main] || []), ...loadNames(main, spec.cargo)]
+  const trucks = spec.type === 'place' && spec.cargo.some(c => c.truck) ? [BORDER_TRUCK] : []
+  return [main, ...trucks, ...(BESIDE[main] || []), ...loadNames(main, spec.cargo)]
 }
 
 /** Loaded models stay for the next close-up; a model that did not come is asked again next time */

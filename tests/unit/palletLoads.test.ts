@@ -66,6 +66,27 @@ describe('by sea', () => {
   })
 })
 
+describe('at a cross-border customs site', () => {
+  const border = { ...place, kind: 'CUSTOMS' }
+  const at = (s: Partial<Ship>, where = border) =>
+    closeUpSpec('k', [ship({ mode: 'LAND', packages: 90, ...s })], null, where)!
+  it('the cargo stays inside its truck: FTL full, LTL one pallet, GRP several', () => {
+    const units = ['FTL', 'LTL', 'GRP'].map(load => at({ load }).cargo[0])
+    expect(units.map(c => [c.truck, c.units])).toEqual([
+      [true, 14],
+      [true, 1],
+      [true, 6],
+    ])
+    expect(modelNames(at({ load: 'FTL' }))).toContain('truck-t45')
+  })
+  it('a train, a ship and a truck at another place bring none', () => {
+    const others = [at({ load: 'FTL', mots: ['RAIL'] }), at({ mode: 'SEA', load: 'FCL' }), at({ load: 'FTL' }, place)]
+    expect(others.map(o => [o.cargo[0].truck, modelNames(o).includes('truck-t45')])).toEqual(
+      others.map(() => [undefined, false]),
+    )
+  })
+})
+
 describe('by land and air', () => {
   it('LTL is one pallet and GRP several, in a closed trailer', () => {
     const spec = (load: string) => travels(ship({ mode: 'LAND', load, packages: 90 }), carrier('TRUCK'))

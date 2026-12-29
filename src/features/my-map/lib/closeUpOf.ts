@@ -5,7 +5,7 @@ import { boxesOf } from './palletLoads'
 import { closeUpKind } from './portWords'
 import type { W3Port } from './w3-types'
 import { seedOf } from './mapSource'
-import { fmtNum } from './mapLib'
+import { fmtNum, isUnderway } from './mapLib'
 import type { Carrier, MapData, Ship } from './mapLib'
 
 export type CloseUpTarget = { type: 'carrier' | 'place'; key: string }
@@ -24,16 +24,16 @@ export function closeUpShips(closeUp: CloseUpTarget | null, data: MapData | null
   if (!closeUp || !data) return []
   const list =
     closeUp.type === 'carrier'
-      ? data.shipments.filter(s => s.carrier_key === closeUp.key && s.status === 'IN_TRANSIT')
+      ? data.shipments.filter(s => s.carrier_key === closeUp.key && isUnderway(s))
       : closeUp.key.startsWith('pin:')
         ? data.shipments.filter(
             s =>
-              s.status !== 'IN_TRANSIT' &&
+              !isUnderway(s) &&
               !!s.place_code &&
               !!portCu &&
               (s.place_code === portCu.unl || s.place_code === portCu.code),
           )
-        : data.shipments.filter(s => s.status !== 'IN_TRANSIT' && s.lat != null && placeKey(s) === closeUp.key)
+        : data.shipments.filter(s => !isUnderway(s) && s.lat != null && placeKey(s) === closeUp.key)
   return list.slice().sort((a, b) => a.reference.localeCompare(b.reference))
 }
 
@@ -51,6 +51,10 @@ const countryAt = (s: Ship) => countryOf(s.place_code) ?? countryOf(s.dest_code)
 const twinOf = (nb: W3Port['nb'], here: string | undefined, d2: PortDetail | null | undefined) =>
   nb && ['TWIN', here || '', nb.cc, d2?.name || nb.name || nb.cc, nb.code || ''].join('|')
 
+/** The same for a truck that stands at its cross-border customs site */
+const overThere = (b: NonNullable<Ship['border']>, here: string | undefined) =>
+  ['TWIN', here || '', b.cc, b.name || '', b.code || ''].join('|')
+
 /** What the close-up needs to know of a port that was clicked */
 export function pinOf(p: W3Port, d: PortDetail | null | undefined, d2: PortDetail | null | undefined): PortPin {
   const unl = d?.unl || p.code
@@ -59,18 +63,18 @@ export function pinOf(p: W3Port, d: PortDetail | null | undefined, d2: PortDetai
   return { code: p.code, unl, kind: closeUpKind(p.kind), name, twin: twinOf(p.nb, country, d2), pin: p.kind, country }
 }
 
+const placeOfPin = (p: PortPin | null) =>
+  p && { name: p.name, kind: p.kind, sub: p.twin, pin: p.pin, country: p.country }
+
 export function closeUpPlace(closeUp: CloseUpTarget | null, data: MapData | null, portCu: PortPin | null) {
   if (closeUp?.type !== 'place' || !data) return null
-  if (closeUp.key.startsWith('pin:'))
-    return (
-      portCu && { name: portCu.name, kind: portCu.kind, sub: portCu.twin, pin: portCu.pin, country: portCu.country }
-    )
+  if (closeUp.key.startsWith('pin:')) return placeOfPin(portCu)
   const s = data.shipments.find(x => x.lat != null && placeKey(x) === closeUp.key)
   if (!s) return null
   return {
     name: s.place || closeUp.key,
     kind: placeKind(s.place_kind || 'SITE', s.place || ''),
-    sub: undefined,
+    sub: s.border ? overThere(s.border, countryAt(s)) : undefined,
     pin: undefined,
     country: countryAt(s),
   }
@@ -97,8 +101,17 @@ function packOf(s: Ship): 'CONTAINER' | 'BULK' | undefined {
   return s.packages ? undefined : 'BULK'
 }
 
-/** At a port or site the pallets of GRP stand together, four on a place */
-const unitsAt = (s: Ship, travels: boolean) => (s.load === 'GRP' && !travels ? 2 : cargoUnits(s))
+/** At a cross-border customs site the cargo stays inside its truck; a train has none */
+const onTruck = (s: Ship, kind: string | undefined) =>
+  kind === 'CUSTOMS' && s.mode === 'LAND' && !s.mots?.includes('RAIL')
+
+/** As many pallets as go into the longest truck */
+const FULL_TRUCK = 14
+/** FTL fills its truck. At a port or site the pallets of GRP stand together, four on a place. */
+function unitsAt(s: Ship, travels: boolean) {
+  if (travels && s.load === 'FTL') return FULL_TRUCK
+  return s.load === 'GRP' && !travels ? 2 : cargoUnits(s)
+}
 
 /** What the close-up draws; null when there is nothing to draw */
 export function closeUpSpec(
@@ -111,7 +124,9 @@ export function closeUpSpec(
   const cargo = ships.map(s => ({
     ref: s.reference,
     color: colors[s.reference],
-    units: unitsAt(s, !!carrier),
+    units: unitsAt(s, !!carrier || onTruck(s, place?.kind)),
+    ...(onTruck(s, place?.kind) && { truck: true }),
+    ...(s.load === 'FTL' && { bulk: cargoUnits(s) }),
     mode: s.mode,
     label: labelOf(s),
     goods: s.goods,

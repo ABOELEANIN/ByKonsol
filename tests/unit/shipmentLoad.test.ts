@@ -196,7 +196,7 @@ it('tells on a request where it stands', async () => {
   expect((await cardOf(asked({ load: { id: 'l1', status: 'SENT' } }))).text()).toContain('It waits until')
   expect((await cardOf(asked({ load: { id: 'l1', status: 'ASSIGNED' } }))).text()).toContain('is assigned')
   const loaded = asked({ shipment: { id: 's1', ref: 'NIL-FIN-FCL-0001', equipment: '(2/20GP)' } })
-  expect((await cardOf(loaded)).text()).toContain('NIL-FIN-FCL-0001 (2/20GP)')
+  expect((await cardOf(loaded)).text()).toContain('NIL-FIN-FCL-0001(2/20GP)')
 })
 
 it('shows on a shipment the rates offered beside the equipment that was used', async () => {

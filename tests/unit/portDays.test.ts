@@ -118,7 +118,7 @@ describe('the timers of each container', () => {
     expect([b.demurrage?.running, b.stored.running]).toEqual([true, true])
   })
   it('the list shows the container with the least time left, or the most time over', () => {
-    const first = (...ends: number[]) => urgentClocks(each(...ends.map(n => box({ ends: ago(n) }))), NOW)[0].ms / DAY
+    const first = (...ends: number[]) => urgentClocks(each(...ends.map(n => box({ ends: ago(n) }))), NOW)[1].ms / DAY
     expect([first(-4, -2), first(-4, 1, 3), first(1, -1)]).toEqual([2, 3, 1])
   })
   it('demurrage is for FCL only, storage for every load', () => {

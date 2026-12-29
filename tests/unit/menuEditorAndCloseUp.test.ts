@@ -197,7 +197,7 @@ it('close-up: the chosen shipment opens its card, and all cargo comes back; each
   Element.prototype.scrollIntoView = vi.fn()
   const p = closeUp({ carrier: carrier('TRUCK', 'PORT'), ships: [ship('A')], cargoSel: 'A', isAdmin: true })
   const part = await partOf(CloseUpPanel, p)
-  expect(part.text()).toContain('Goods A · Bakery')
+  expect(part.text()).toContain('Goods A')
   expect(part.text()).toContain('Customs & documents')
   await part.press('Show all cargo')
   expect(p.onSel).toHaveBeenLastCalledWith(null)

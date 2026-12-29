@@ -4768,6 +4768,8 @@
   "My MAP shows this shipment from its ports and dates.": "My MAP affiche cette expédition d'après ses ports et ses dates.",
   "Estimated": "Estimé",
   "Day and night": "Jour et nuit",
+  "The truck is shown at the cross-border customs site of its route. It is not a satellite position.": "Le camion est affiché au poste de douane frontalier de son itinéraire. Ce n'est pas une position par satellite.",
+  "The cross-border customs site or facility of this truck is not known, so it is not on the map": "Le poste de douane frontalier ou le site de ce camion n'est pas connu, il n'est donc pas sur la carte",
   "The place of its destination facility is not known, so it is not on the map": "L'emplacement de son site de destination n'est pas connu, il n'est donc pas sur la carte",
   "Add the ports to show this shipment on the map": "Ajoutez les ports pour afficher cette expédition sur la carte",
   "Add the departure and arrival dates to see it move on the map": "Ajoutez les dates de départ et d'arrivée pour la voir se déplacer sur la carte",

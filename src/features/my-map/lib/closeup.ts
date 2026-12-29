@@ -278,6 +278,7 @@ export class CloseUpStage extends CloseUpReal {
       start: new T.Vector3(),
       auto: true,
       carry: root,
+      trucks: {},
       ov: document.createElement('div'),
       tags: [],
       units: [],

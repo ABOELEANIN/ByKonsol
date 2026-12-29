@@ -16,9 +16,6 @@ type Cx = {
   paid: boolean
   sample?: boolean
 }
-/** The number of a shipment with its equipment behind it */
-export const numberOf = (s: Pick<Ship, 'reference' | 'equipment'>) =>
-  [s.reference, s.equipment].filter(Boolean).join(' ')
 export type Ship = {
   id: string
   organization_id: string
@@ -27,7 +24,7 @@ export type Ship = {
   /** The number of an export from Egypt, like ACID for an import */
   ucr?: string | null
   reference: string
-  /** Its equipment as it stands behind the number: (2/20GP, 1/40HC) */
+  /** Its equipment as it stands under the number: (2/20GP, 1/40HC) */
   equipment?: string | null
   shipment_id?: string | null
   direction: 'IMPORT' | 'EXPORT' | 'LOCAL'
@@ -61,6 +58,8 @@ export type Ship = {
   place_code: string | null
   place: string | null
   place_kind: string | null
+  /** at a cross-border site: the country, name and code of the other side */
+  border?: { cc: string; name: string | null; code: string | null } | null
   lat: number | null
   lon: number | null
   shipper: string | null
@@ -134,6 +133,9 @@ export const STATUS: Record<string, { label: string; color: string }> = {
   DELIVERED: { label: 'Delivered', color: '#818CF8' },
 }
 export const DIR_LABEL: Record<string, string> = { IMPORT: 'Import', EXPORT: 'Export', LOCAL: 'Local' }
+/** On its way with a ship, plane or truck. A truck in transit that stands at a cross-border customs site is there, not on the road. */
+export const isUnderway = (s: Ship) => s.status === 'IN_TRANSIT' && !(s.mode === 'LAND' && s.place_code)
+
 /** How a shipment travels; a sample has no legs, so it says only by sea, air or land */
 const motsOf = (s: Ship): string[] => (s.mots?.length ? s.mots : [s.mode === 'LAND' ? 'ROAD' : s.mode])
 export const motText = (s: Ship) => motsOf(s).map(m => MOT_LABEL[m])
