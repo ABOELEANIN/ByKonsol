@@ -120,6 +120,8 @@ export const approvalOf = (o: Partial<Record<'approved_on' | 'approved_by' | 'ap
   approved_by: o.approved_by || '',
   approval_ref: o.approval_ref || '',
 })
+/** Its readiness day, the same way */
+export const readyOf = (o: { ready_on?: string | null }) => ({ ready_on: o.ready_on || '' })
 export const draftOf = (o: Order): Draft => ({
   id: o.id,
   stakeholder_id: o.stakeholder_id,
@@ -128,7 +130,7 @@ export const draftOf = (o: Order): Draft => ({
   incoterm: o.incoterm || '',
   currency: o.currency || '',
   notes: o.notes || '',
-  ready_on: o.ready_on || '',
+  ...readyOf(o),
   ...approvalOf(o),
   extra: o.extra || {},
   lines: o.lines.map(l => ({
