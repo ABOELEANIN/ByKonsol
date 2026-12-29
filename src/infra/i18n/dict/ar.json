@@ -12361,6 +12361,7 @@
   "INVOICE (OPTIONAL)": "الفاتورة (اختياري)",
   "UPLOAD THE INVOICE": "رفع الفاتورة",
   "The app compares its quantities with the ones you entered and with the purchase order.": "يقارن التطبيق كمياتها بالكميات التي أدخلتها وبأمر الشراء.",
+  "The app compares its quantities with the ones you entered and with the sales order.": "يقارن التطبيق كمياتها بالكميات التي أدخلتها وبأمر البيع.",
   "PACKING LIST (OPTIONAL)": "قائمة التعبئة (اختياري)",
   "UPLOAD THE PACKING LIST": "رفع قائمة التعبئة",
   "The app takes the weight and the CBM from it for the Logistics team.": "يأخذ التطبيق منها الوزن والحجم بالمتر المكعب (CBM) لفريق اللوجستيات.",

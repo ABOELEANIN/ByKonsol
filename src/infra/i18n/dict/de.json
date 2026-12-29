@@ -12361,6 +12361,7 @@
   "INVOICE (OPTIONAL)": "RECHNUNG (OPTIONAL)",
   "UPLOAD THE INVOICE": "RECHNUNG HOCHLADEN",
   "The app compares its quantities with the ones you entered and with the purchase order.": "Die App vergleicht ihre Mengen mit den von Ihnen eingegebenen und mit der Bestellung.",
+  "The app compares its quantities with the ones you entered and with the sales order.": "Die App vergleicht ihre Mengen mit den von Ihnen eingegebenen und mit dem Verkaufsauftrag.",
   "PACKING LIST (OPTIONAL)": "PACKLISTE (OPTIONAL)",
   "UPLOAD THE PACKING LIST": "PACKLISTE HOCHLADEN",
   "The app takes the weight and the CBM from it for the Logistics team.": "Die App entnimmt ihr das Gewicht und die CBM für das Logistikteam.",

@@ -12361,6 +12361,7 @@
   "INVOICE (OPTIONAL)": "FATURA (İSTEĞE BAĞLI)",
   "UPLOAD THE INVOICE": "FATURAYI YÜKLE",
   "The app compares its quantities with the ones you entered and with the purchase order.": "Uygulama, faturadaki miktarları girdiğiniz miktarlarla ve satın alma siparişiyle karşılaştırır.",
+  "The app compares its quantities with the ones you entered and with the sales order.": "Uygulama, faturadaki miktarları girdiğiniz miktarlarla ve satış siparişiyle karşılaştırır.",
   "PACKING LIST (OPTIONAL)": "ÇEKİ LİSTESİ (İSTEĞE BAĞLI)",
   "UPLOAD THE PACKING LIST": "ÇEKİ LİSTESİNİ YÜKLE",
   "The app takes the weight and the CBM from it for the Logistics team.": "Uygulama, lojistik ekibi için ağırlığı ve CBM değerini buradan alır.",

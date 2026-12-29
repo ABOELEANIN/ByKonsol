@@ -41,7 +41,7 @@ function Row({ c }: { c: Compared }) {
 }
 
 type Props = { rows: InvoiceRow[]; goods: Picked[]; setGoods: (goods: Picked[]) => void }
-/** The invoice, the entered quantities and the purchase order side by side; it follows every change of a quantity */
+/** The invoice, the entered quantities and the order side by side; it follows every change of a quantity */
 export function InvoiceCheck({ rows, goods, setGoods }: Props) {
   const compared = compare(rows, goods)
   const open = compared.filter(c => c.result !== 'IS_SAME').length

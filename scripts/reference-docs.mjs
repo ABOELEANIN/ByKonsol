@@ -26,7 +26,7 @@ const CALLERS = [
   [/!me\.isSuperAdmin/, 'Portal Super Admin'],
   [/!me\.isPlatformAdmin|admin !== true/, 'Portal Super Admin and Portal Admins'],
   [/canBulkOrders/, 'Logistics Manager'],
-  [/mayCreateShipments/, 'Purchasing and Logistics Managers'],
+  [/mayCreateShipments/, 'Purchasing, Sales and Logistics Managers'],
   [/getMe\(\)|auth\.getUser\(\)/, 'Signed-in people; the database decides what they may see and change'],
 ]
 /** Work that several routes hand on to one file: who may call and what is accepted is written there. */

@@ -12361,6 +12361,7 @@
   "INVOICE (OPTIONAL)": "FACTURE (FACULTATIF)",
   "UPLOAD THE INVOICE": "IMPORTER LA FACTURE",
   "The app compares its quantities with the ones you entered and with the purchase order.": "L’application compare ses quantités avec celles que vous avez saisies et avec le bon de commande.",
+  "The app compares its quantities with the ones you entered and with the sales order.": "L’application compare ses quantités avec celles que vous avez saisies et avec la commande client.",
   "PACKING LIST (OPTIONAL)": "LISTE DE COLISAGE (FACULTATIF)",
   "UPLOAD THE PACKING LIST": "IMPORTER LA LISTE DE COLISAGE",
   "The app takes the weight and the CBM from it for the Logistics team.": "L’application en tire le poids et le CBM pour l’équipe logistique.",

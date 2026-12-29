@@ -12361,6 +12361,7 @@
   "INVOICE (OPTIONAL)": "СЧЁТ (НЕОБЯЗАТЕЛЬНО)",
   "UPLOAD THE INVOICE": "ЗАГРУЗИТЬ СЧЁТ",
   "The app compares its quantities with the ones you entered and with the purchase order.": "Приложение сравнивает его количества с введёнными вами и с заказом на закупку.",
+  "The app compares its quantities with the ones you entered and with the sales order.": "Приложение сравнивает его количества с введёнными вами и с заказом на продажу.",
   "PACKING LIST (OPTIONAL)": "УПАКОВОЧНЫЙ ЛИСТ (НЕОБЯЗАТЕЛЬНО)",
   "UPLOAD THE PACKING LIST": "ЗАГРУЗИТЬ УПАКОВОЧНЫЙ ЛИСТ",
   "The app takes the weight and the CBM from it for the Logistics team.": "Приложение берёт из него вес и CBM для команды логистики.",

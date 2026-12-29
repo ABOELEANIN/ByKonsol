@@ -13,12 +13,18 @@ const PAPERS = {
   INVOICE: {
     label: 'INVOICE (OPTIONAL)',
     upload: 'UPLOAD THE INVOICE',
-    hint: 'The app compares its quantities with the ones you entered and with the purchase order.',
+    hint: {
+      PO: 'The app compares its quantities with the ones you entered and with the purchase order.',
+      SO: 'The app compares its quantities with the ones you entered and with the sales order.',
+    },
   },
   PACKING_LIST: {
     label: 'PACKING LIST (OPTIONAL)',
     upload: 'UPLOAD THE PACKING LIST',
-    hint: 'The app takes the weight and the CBM from it for the Logistics team.',
+    hint: {
+      PO: 'The app takes the weight and the CBM from it for the Logistics team.',
+      SO: 'The app takes the weight and the CBM from it for the Logistics team.',
+    },
   },
 }
 type Kind = keyof typeof PAPERS
@@ -26,7 +32,7 @@ type Kind = keyof typeof PAPERS
 function Upload({ paper, file, papers }: { paper: Kind; file?: string; papers: Reading }) {
   const box = useRef<HTMLInputElement>(null)
   const { label, upload, hint } = PAPERS[paper]
-  const { busy, why, take } = papers
+  const { busy, why, take, kind } = papers
   return (
     <div style={{ display: 'grid', gap: 6, justifyItems: 'start' }}>
       <span style={{ fontSize: 12, color: C.faint, letterSpacing: '0.03em' }}>{label}</span>
@@ -51,7 +57,7 @@ function Upload({ paper, file, papers }: { paper: Kind; file?: string; papers: R
           {file}
         </span>
       )}
-      <Hint>{hint}</Hint>
+      <Hint>{hint[kind]}</Hint>
       {why?.paper === paper && (
         <div role="alert" style={{ color: C.red }}>
           {why.text}
@@ -62,7 +68,7 @@ function Upload({ paper, file, papers }: { paper: Kind; file?: string; papers: R
 }
 
 type Props = { papers: Reading; goods: Picked[]; setGoods: (goods: Picked[]) => void }
-/** The invoice and the packing list of the vendor: read by the app, compared, and not kept (docs/adr/0063) */
+/** The invoice and the packing list of the vendor, or for the customer: read by the app, compared, and not kept (docs/adr/0063) */
 export function ReadPapers({ papers, goods, setGoods }: Props) {
   const { open, invoice, packing, cargo } = papers
   if (!open) return null
