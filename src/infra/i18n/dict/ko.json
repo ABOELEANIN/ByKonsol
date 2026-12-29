@@ -12337,5 +12337,15 @@
   "Column {a}: {b} is not in the list of this column. Write a code from the list.": "열 {a}: {b}은(는) 이 열의 목록에 없습니다. 목록의 코드를 입력하세요.",
   "Row {a}, column {b}: {c} is not in the list of this column. Values that are not in a list: {d}. Write codes from the lists and import again.": "행 {a}, 열 {b}: {c}은(는) 이 열의 목록에 없습니다. 목록에 없는 값: {d}. 목록의 코드를 입력하고 다시 가져오세요.",
   "Write a code from the list of this column": "이 열의 목록에 있는 코드를 입력하세요",
+  "MULTIMODAL": "복합운송",
+  "Carriage Paid To": "운송비 지급 완료",
+  "Carriage and Insurance Paid To": "운송 및 보험료 지급 한도",
+  "Delivered At Place": "도착지 인도",
+  "Delivered at Place Unloaded": "하역 장소 인도",
+  "Delivered Duty Paid": "관세지급인도",
+  "Free Alongside Ship": "선측인도",
+  "Free On Board": "본선인도",
+  "Cost and Freight": "원가 및 운임",
+  "Cost, Insurance and Freight": "운임·보험료 포함",
   "ON THIS REQUEST": "이 요청의 수량"
 }

@@ -12337,5 +12337,15 @@
   "Column {a}: {b} is not in the list of this column. Write a code from the list.": "Spalte {a}: {b} steht nicht in der Liste dieser Spalte. Schreiben Sie einen Code aus der Liste.",
   "Row {a}, column {b}: {c} is not in the list of this column. Values that are not in a list: {d}. Write codes from the lists and import again.": "Zeile {a}, Spalte {b}: {c} steht nicht in der Liste dieser Spalte. Werte, die in keiner Liste stehen: {d}. Schreiben Sie Codes aus den Listen und importieren Sie erneut.",
   "Write a code from the list of this column": "Schreiben Sie einen Code aus der Liste dieser Spalte",
+  "MULTIMODAL": "MULTIMODAL",
+  "Carriage Paid To": "Frachtfrei bezahlt bis",
+  "Carriage and Insurance Paid To": "Frachtfrei versichert bis",
+  "Delivered At Place": "Geliefert benannter Ort",
+  "Delivered at Place Unloaded": "Geliefert benannter Entladeort",
+  "Delivered Duty Paid": "Geliefert verzollt",
+  "Free Alongside Ship": "Frei Längsseite Schiff",
+  "Free On Board": "Frei an Bord",
+  "Cost and Freight": "Kosten und Fracht",
+  "Cost, Insurance and Freight": "Kosten, Versicherung und Fracht",
   "ON THIS REQUEST": "IN DIESER ANFRAGE"
 }

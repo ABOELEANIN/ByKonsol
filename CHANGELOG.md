@@ -11,6 +11,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - Each line of SHIPMENTS shows the country of the vendor or customer. An opened line shows its orders with their goods above the card to work on; each order opens and closes.
 - Only the Portal Super Admin, the Portal Admin, the Logistics Director and the Logistics Manager open a whole shipping request. The others are taken to its line in SHIPMENTS, where the
   movement, the services and the tender can all be changed, not only the part that is needed next.
+- Every field where an Incoterm is chosen shows two groups, MULTIMODAL (EXW, FCS, FCC, CPT, CIP, DAP, DPU, DDP) and MARITIME (FAS, FOB, CFR, CIF), each term with its name, in 12 languages: the
+  new shipping request, purchase and sales orders, the check of an upload and the customs invoice. The pages of a shipment show the name beside the code.
 - STEP 4 goes on until the goods are loaded. The Logistics team fills in the ACID number before a booking is requested, and says which bill the service provider makes: MBL or HBL, MAWB or HAWB, its
   type, originals and copies, for the shipment or for each shipper or consignee. The service provider answers with the booking confirmation number and the expected loading dates, fills in each step until
   the goods are on board, and sends the drafts, which the Logistics team approves or sends back.

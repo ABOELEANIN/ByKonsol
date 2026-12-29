@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import { incotermLabel } from '@/shared/lib/incoterms'
 import { itemDisplayName } from '@/shared/lib/itemName'
 import { PlusBox } from '@/shared/ui/Collapse'
 import { ListCard } from '@/shared/ui/PageParts'
@@ -44,9 +45,10 @@ function Goods({ lines, request }: { lines: Line[]; request: boolean }) {
   )
 }
 
-const Said = ({ label, value }: { label: string; value: string }) => (
+/** `words`: the value is a text of the app, in the language of the reader */
+const Said = ({ label, value, words = false }: { label: string; value: string; words?: boolean }) => (
   <span style={text}>
-    <span style={dim}>{label}</span> <span translate="no">{value}</span>
+    <span style={dim}>{label}</span> <span translate={words ? undefined : 'no'}>{value}</span>
   </span>
 )
 
@@ -68,7 +70,7 @@ function Order({ o, request }: { o: LineOrder; request: boolean }) {
           {o.no}
         </span>
         <Said label="Order date" value={new Date(o.date).toLocaleDateString()} />
-        {o.incoterm && <Said label="Incoterm" value={o.incoterm} />}
+        {o.incoterm && <Said words label="Incoterm" value={incotermLabel(o.incoterm)} />}
         {o.cancelled && <span style={{ ...dim, color: LATE, fontWeight: 700 }}>Cancelled</span>}
       </button>
       {open && (
