@@ -1,6 +1,6 @@
 // My MAP shared types, labels and helpers (used by the page, the shipment card, the replay and the KPI panel).
 
-import { MOT_LABEL } from '@/shared/lib/transport'
+import { MOT_LABEL, type Category } from '@/shared/lib/transport'
 import type { Port } from './portDays'
 
 type Cx = {
@@ -33,6 +33,8 @@ export type Ship = {
   direction: 'IMPORT' | 'EXPORT' | 'LOCAL'
   module: string | null
   mode: 'SEA' | 'AIR' | 'LAND'
+  /** its master category of transport: OFR, AFR, IRF, DRF or another code of md.mtc */
+  category?: string | null
   /** every mode of transport of its journey: SEA, AIR, ROAD, RAIL, EXPRESS */
   mots?: string[] | null
   /** FCL, LCL or CNS by sea, FTL, LTL or GRP by land */
@@ -117,6 +119,8 @@ export type MapData = {
   shipments: Ship[]
   carriers: Carrier[]
   companies: { id: string; name: string }[] | null
+  /** the master categories of transport, for the buttons; a map kept in the browser may not have them yet */
+  categories?: Category[]
 }
 
 export const STATUS: Record<string, { label: string; color: string }> = {

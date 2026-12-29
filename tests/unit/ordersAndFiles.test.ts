@@ -135,7 +135,7 @@ describe('bills beside the contract', () => {
     ...{ valid_from: null, valid_to: '2027-06-30', used: '2026-12-10' },
   }
   const HOME = {
-    ...{ on: true, currency: 'EGP', services: [], shipments: [], prices: [PRICE] },
+    ...{ on: true, currency: 'EGP', categories: [], services: [], shipments: [], prices: [PRICE] },
     types: [{ charge_code: 'FREIGHT', name: 'Freight', basis: 'VALUE', treatment: 'STOCK', used: true }],
     consignments: [
       {
@@ -145,7 +145,7 @@ describe('bills beside the contract', () => {
         goods: 1,
         no_value: false,
         charges: 0,
-        mots: [],
+        categories: [],
         ports: [],
       },
     ],

@@ -1,4 +1,4 @@
-import { MODES } from '@/shared/lib/transport'
+import { Categories } from '@/shared/ui/Categories'
 import { Segments, type Choice } from '@/shared/ui/Segments'
 import type { MyMap } from '../useMyMap'
 import { font } from '../../lib/mapLib'
@@ -31,7 +31,7 @@ export function SearchRow({ m }: { m: MyMap }) {
         style={narrow ? { display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' } : { display: 'contents' }}
       >
         <Segments label="Direction" value={dir} set={setDir} choices={DIRECTIONS} />
-        <Segments label="Mode of transport" shown value={mode} set={setMode} choices={MODES} />
+        <Categories list={m.data?.categories ?? []} value={mode} set={setMode} />
         <FiltersButton m={m} />
         {(nFilters > 0 || [kpi, status, dir, mode, cxLayer].some(Boolean)) && (
           <button type="button" onClick={clearFilters} style={{ ...chip(false, '#94A3B8'), flexShrink: 0 }}>
