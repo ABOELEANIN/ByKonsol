@@ -1,35 +1,49 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { everySecond, timeNow } from '../../lib/clock'
 import { fmtNum, type Ship } from '../../lib/mapLib'
 import {
-  demurrageColor,
-  demurrageCount,
+  clockNumber,
+  clocksOf,
   demurrageOf,
-  runningCounts,
-  storageColor,
-  storageCount,
   storageOf,
-  type Count,
+  urgentClocks,
+  type BoxClocks,
+  type Clock,
   type Demurrage,
   type Storage,
 } from '../../lib/portDays'
 
-type Props = { s: Ship; now: number }
-const Num = ({ children }: { children: ReactNode }) => <span translate="no">{children}</span>
-
-const CountText = ({ c }: { c: Count }) => (
-  <>
-    {c.n && (
-      <>
-        <Num>{c.n}</Num>{' '}
-      </>
-    )}
-    <span>{c.words}</span>
-  </>
+type Props = { s: Ship }
+const Num = ({ children }: { children: ReactNode }) => (
+  <span translate="no" dir="ltr" style={{ fontVariantNumeric: 'tabular-nums', unicodeBidi: 'isolate' }}>
+    {children}
+  </span>
 )
+
+/** The time now, again every second */
+function useNow() {
+  const [now, setNow] = useState(timeNow)
+  useEffect(() => everySecond(() => setNow(timeNow())), [])
+  return now
+}
+
+function ClockText({ c }: { c: Clock }) {
+  const n = clockNumber(c)
+  return (
+    <span style={{ color: c.color }}>
+      {n && (
+        <>
+          <Num>{n}</Num>{' '}
+        </>
+      )}
+      <span>{c.words}</span>
+    </span>
+  )
+}
 
 function Under({ d }: { d: Demurrage | Storage }) {
   return (
-    <div style={{ fontSize: 11, color: 'var(--byk-sub)', marginTop: 1 }}>
+    <div style={{ flex: 1, minWidth: 0, fontSize: 11, color: 'var(--byk-sub)', marginTop: 1 }}>
       {d.free != null && (
         <div>
           <span>Free days</span>: <Num>{fmtNum(d.free)}</Num>
@@ -76,47 +90,64 @@ const Box = ({ title, color, children }: { title: string; color: string; childre
     {children}
   </div>
 )
-const Big = ({ color, children }: { color: string; children: ReactNode }) => (
-  <div style={{ fontSize: 13, fontWeight: 800, color, lineHeight: 1.3 }}>{children}</div>
+/** One container: its number, and its timers side by side */
+const BoxRow = ({ b }: { b: BoxClocks }) => (
+  <div style={{ marginBottom: 6 }}>
+    {b.no && (
+      <div translate="no" style={{ fontSize: 11, fontWeight: 700, color: 'var(--byk-text)', marginBottom: 2 }}>
+        {[b.no, b.size].filter(Boolean).join(' · ')}
+      </div>
+    )}
+    <div style={{ display: 'flex', gap: 8 }}>
+      {b.demurrage && <Timer title="DEMURRAGE" c={b.demurrage} />}
+      <Timer title="STORAGE" c={b.stored} />
+    </div>
+  </div>
 )
+function Timer({ title, c }: { title: string; c: Clock }) {
+  const n = clockNumber(c)
+  return (
+    <Box title={title} color={c.color}>
+      {n && (
+        <div style={{ fontSize: 16, fontWeight: 800, color: c.color, lineHeight: 1.3 }}>
+          <Num>{n}</Num>
+        </div>
+      )}
+      <div style={{ fontSize: 11, fontWeight: 700, color: c.color }}>{c.words}</div>
+    </Box>
+  )
+}
 
-/** Demurrage counts down, storage counts up */
-export function ShipPortDays({ s, now }: Props) {
+/** Per container demurrage counts down and storage counts up; under them the days and costs of the shipment */
+export function ShipPortDays({ s }: Props) {
+  const now = useNow()
+  const boxes = clocksOf(s, now)
+  if (!boxes.length) return null
   const d = demurrageOf(s, now)
   const st = storageOf(s, now)
-  if (!d && !st) return null
   return (
-    <div style={{ display: 'flex', alignItems: 'stretch', gap: 8, marginBottom: 12 }}>
-      {d && (
-        <Box title="DEMURRAGE" color={demurrageColor(d)}>
-          <Big color={demurrageColor(d)}>
-            <CountText c={demurrageCount(d)} />
-          </Big>
-          <Under d={d} />
-        </Box>
-      )}
-      {st && (
-        <Box title="STORAGE" color={storageColor(st)}>
-          <Big color={storageColor(st)}>
-            <CountText c={storageCount(st)} />
-          </Big>
-          <Under d={st} />
-        </Box>
-      )}
+    <div style={{ marginBottom: 12 }}>
+      <div style={{ maxHeight: 260, overflowY: 'auto' }}>
+        {boxes.map((b, i) => (
+          <BoxRow key={b.no || i} b={b} />
+        ))}
+      </div>
+      <div style={{ display: 'flex', gap: 8 }}>
+        {d && <Under d={d} />}
+        {st && <Under d={st} />}
+      </div>
     </div>
   )
 }
 
-/** The same two counts in one line, for the list and the close-up; only while they run */
-export function PortDaysLine({ s, now }: Props) {
-  const counts = runningCounts(s, now)
-  if (!counts.length) return null
+/** The timers of the most urgent container in one line, for the list and the close-up; only while they run */
+export function PortDaysLine({ s }: Props) {
+  const clocks = urgentClocks(s, useNow())
+  if (!clocks.length) return null
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0 10px', fontSize: 11, fontWeight: 700, marginTop: 2 }}>
-      {counts.map(c => (
-        <span key={c.words} style={{ color: c.color }}>
-          <CountText c={c} />
-        </span>
+      {clocks.map(c => (
+        <ClockText key={c.words} c={c} />
       ))}
     </div>
   )

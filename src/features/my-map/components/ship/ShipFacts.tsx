@@ -1,3 +1,4 @@
+import { incotermLabel } from '@/shared/lib/incoterms'
 import { loadLabel, loadRule, truckLabel } from '@/shared/lib/loadTypes'
 import { LoadSign } from '@/shared/ui/LoadSign'
 import { DIR_LABEL, fmtDate, fmtNum, motText, type Ship, numberOf } from '../../lib/mapLib'
@@ -36,7 +37,7 @@ export function ShipFacts({ s, isAdmin, onCarrier }: { s: Ship; isAdmin: boolean
       <Row k="Packages" v={amount(s.packages)} />
       <Row k="Gross weight" v={amount(s.gross_kg, 'kg')} />
       <Row k="Volume" v={amount(s.cbm, 'm³', 1)} />
-      <Row k="Incoterm" v={s.incoterm} />
+      <Row words k="Incoterm" v={incotermLabel(s.incoterm)} />
       <Row k="Value" v={amount(s.value, s.currency || '')} />
       <Row k={s.mode === 'AIR' ? 'AWB' : 'B/L'} v={s.bl_awb} monoV />
       <Row k="Containers" v={s.containers?.join(', ')} monoV />

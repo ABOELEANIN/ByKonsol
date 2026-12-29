@@ -5271,8 +5271,9 @@
   "Free days not entered": "無料日数が未入力",
   "days over the free days": "日 無料日数を超過",
   "Returned in the free days": "無料日数内に返却",
-  "free days left": "無料期間の残り",
-  "days in storage": "日 保管中",
+  "until demurrage": "デマレージ発生まで",
+  "in demurrage": "デマレージ発生中",
+  "in storage": "保管中",
   "days stored": "日 保管済み",
   "Charged days": "課金日数",
   "No price entered": "料金が未入力",
@@ -12341,5 +12342,15 @@
   "It stops by itself after 2 hours. The pages show your own organization again.": "2時間後に自動的に終了します。ページには再びご自身の組織が表示されます。",
   "Column {a}: {b} is not in the list of this column. Write a code from the list.": "列 {a}：{b} はこの列のリストにありません。リストのコードを入力してください。",
   "Row {a}, column {b}: {c} is not in the list of this column. Values that are not in a list: {d}. Write codes from the lists and import again.": "行 {a}、列 {b}：{c} はこの列のリストにありません。リストにない値：{d}。リストのコードを入力して、もう一度インポートしてください。",
-  "Write a code from the list of this column": "この列のリストのコードを入力してください"
+  "Write a code from the list of this column": "この列のリストのコードを入力してください",
+  "MULTIMODAL": "複合輸送",
+  "Carriage Paid To": "輸送費支払済み",
+  "Carriage and Insurance Paid To": "輸送費・保険料支払い込み",
+  "Delivered At Place": "仕向地持込渡し",
+  "Delivered at Place Unloaded": "荷卸し地持込渡し",
+  "Delivered Duty Paid": "関税込み持込渡し",
+  "Free Alongside Ship": "船側渡し",
+  "Free On Board": "本船渡し",
+  "Cost and Freight": "コスト・アンド・フレイト",
+  "Cost, Insurance and Freight": "運賃・保険料込み"
 }

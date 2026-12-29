@@ -49,6 +49,7 @@ import CompanyColumnsButton, {
 import { COLUMN_SOURCES } from '@/features/master-data/lib/columnSources'
 import { TableHead } from '@/features/master-data/components/tables/TableHead'
 import { TableList } from '@/features/master-data/components/tables/TableList'
+import { setClock } from '@/features/my-map/lib/clock'
 import { PortDaysLine, ShipPortDays } from '@/features/my-map/components/ship/ShipPortDays'
 import type { Db } from '@/infra/supabase/types'
 
@@ -810,15 +811,16 @@ describe('the days at a port', () => {
   const at = (days: number) => new Date(NOW - days * DAY).toISOString()
   const ship = (port: object) => ({
     s: { mode: 'SEA', port: { at: at(10), out: null, back: null, ...port } },
-    now: NOW,
   })
+  beforeEach(() => setClock(new Date(NOW - 30_000).toISOString()))
+  afterEach(() => setClock(new Date().toISOString()))
 
   it.each([
     [
       { free: 14, store_free: 3, store_day: 5, store_cur: 'USD', store_src: 'Contract 1' },
-      /free days left.*days in storage.*Charged days: 7.*Cost so far: 35 USD.*Contract: Contract 1/,
+      /DEMURRAGE4 d 00:00:[23]\duntil demurrage.*STORAGE9 d 23:59:[34]\din storage.*Charged days: 7.*Cost so far: 35 USD.*Contract: Contract 1/,
     ],
-    [{ free: 4, store_free: 5 }, /6 days over the free days.*No price entered/],
+    [{ free: 4, store_free: 5 }, /5 d 23:59:[34]\din demurrage.*No price entered/],
     [{ free: 14, out: at(4), back: at(5) }, /Returned in the free days.*days stored/],
     [{}, /Free days not entered/],
   ])('%o', async (port, words) => {
@@ -829,8 +831,18 @@ describe('the days at a port', () => {
     expect(line.text() === '').toBe('back' in port)
   })
 
+  it('two timers for each container, which run', async () => {
+    const box = (no: string, days: number) => ({ no, size: '40HC', at: at(10), ends: at(-days), back: null, out: null })
+    const p = await draw(ShipPortDays, ship({ each: [box('TESTU0000011', 4), box('TESTU0000022', 2)] }))
+    expect(p.text()).toMatch(/TESTU0000011 · 40HCDEMURRAGE.*STORAGE.*TESTU0000022 · 40HCDEMURRAGE.*STORAGE/)
+    const before = p.text()
+    await wait(1100)
+    expect(p.text()).not.toBe(before)
+    await p.leave()
+  })
+
   it('nothing before the ship is there', async () => {
-    expect((await draw(ShipPortDays, { s: {}, now: NOW })).text()).toBe('')
+    expect((await draw(ShipPortDays, { s: {} })).text()).toBe('')
   })
 })
 

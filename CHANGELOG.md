@@ -7,6 +7,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- Every field where an Incoterm is chosen shows two groups, MULTIMODAL (EXW, FCS, FCC, CPT, CIP, DAP, DPU, DDP) and MARITIME (FAS, FOB, CFR, CIF), each term with its name, in 12 languages: the
+  new shipping request, purchase and sales orders, the check of an upload and the customs invoice. The pages of a shipment show the name beside the code.
 - STEP 4 goes on until the goods are loaded. The Logistics team fills in the ACID number before a booking is requested, and says which bill the service provider makes: MBL or HBL, MAWB or HAWB, its
   type, originals and copies, for the shipment or for each shipper or consignee. The service provider answers with the booking confirmation number and the expected loading dates, fills in each step until
   the goods are on board, and sends the drafts, which the Logistics team approves or sends back.
@@ -207,6 +209,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - The UN/LOCODE list shows the OpenStreetMap credit, with a link to its licence, in 12 languages.
 - New picture icons, one set for dark and one for light, in the side menu and its groups, MENU LAYOUT, Reports, the Admin Panel,
   the workflow editor, the form builder, My MAP, the top bar and the website.
+- My MAP has two running timers for each container of an import by sea, with days, hours, minutes and seconds: demurrage counts down the free days that are left, then the time over them, and
+  storage counts up the time in the port. The list and the close-up show the most urgent container. Demurrage is counted for FCL only.
 
 ### Documentation
 

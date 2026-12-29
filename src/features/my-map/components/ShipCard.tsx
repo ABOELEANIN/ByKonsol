@@ -1,14 +1,16 @@
 // My MAP shipment card: journey progress, ETA countdown, customs & documents, cargo and parties, next step.
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { font, type Carrier, type Ship } from '../lib/mapLib'
 import { journeyDone, placeNote } from '../lib/shipCard'
-import { ShipCustoms } from './ship/ShipCustoms'
-import { ShipFacts } from './ship/ShipFacts'
 import { ShipDates, ShipMarks } from './ship/ShipHead'
 import { ShipJourney } from './ship/ShipJourney'
 import { ShipLink } from './ship/ShipLink'
 import { ShipPortDays } from './ship/ShipPortDays'
 import { ShipRoute } from './ship/ShipRoute'
+
+// the map opens without these two tabs: each comes when it is shown for the first time
+const ShipCustoms = lazy(() => import('./ship/ShipCustoms').then(m => ({ default: m.ShipCustoms })))
+const ShipFacts = lazy(() => import('./ship/ShipFacts').then(m => ({ default: m.ShipFacts })))
 
 const TABS = [
   ['journey', 'Journey'],
@@ -38,7 +40,7 @@ export default function ShipCard({
     <div>
       <ShipMarks s={s} now={now} />
       <ShipDates s={s} now={now} />
-      <ShipPortDays s={s} now={now} />
+      <ShipPortDays s={s} />
       <Note text={placeNote(s, !!carrier?.estimated)} />
       <ShipRoute s={s} done={journeyDone(s, carrier)} />
       <div role="tablist" style={{ display: 'flex', borderBottom: '1px solid var(--byk-border)', marginBottom: 10 }}>
@@ -47,8 +49,10 @@ export default function ShipCard({
         ))}
       </div>
       {tab === 'journey' && <ShipJourney s={s} onCarrier={onCarrier} />}
-      {tab === 'customs' && <ShipCustoms s={s} />}
-      {tab === 'details' && <ShipFacts s={s} isAdmin={isAdmin} onCarrier={onCarrier} />}
+      <Suspense fallback={null}>
+        {tab === 'customs' && <ShipCustoms s={s} />}
+        {tab === 'details' && <ShipFacts s={s} isAdmin={isAdmin} onCarrier={onCarrier} />}
+      </Suspense>
       <ShipLink s={s} />
     </div>
   )

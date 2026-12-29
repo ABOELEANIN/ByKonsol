@@ -1,3 +1,4 @@
+import { incotermLabel } from '@/shared/lib/incoterms'
 import { AskedGoods, type Asked } from '../portal/AskedGoods'
 import SharedShipmentCard, { type Shared } from '../SharedShipmentCard'
 import { font, titleOf } from './look'
@@ -34,7 +35,7 @@ export function SharedOnly({ id, shared, isManager, asked }: Props) {
         {[
           shared.port_of_loading && `From ${shared.port_of_loading}`,
           shared.port_of_discharge && `to ${shared.port_of_discharge}`,
-          shared.incoterm,
+          incotermLabel(shared.incoterm),
         ]
           .filter(Boolean)
           .join(' · ')}

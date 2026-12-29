@@ -5271,8 +5271,9 @@
   "Free days not entered": "Freie Tage nicht eingegeben",
   "days over the free days": "Tage über den freien Tagen",
   "Returned in the free days": "Innerhalb der freien Tage zurückgegeben",
-  "free days left": "freie Zeit übrig",
-  "days in storage": "Tage in Lagerung",
+  "until demurrage": "bis zur Demurrage",
+  "in demurrage": "in Demurrage",
+  "in storage": "in Lagerung",
   "days stored": "Tage gelagert",
   "Charged days": "Berechnete Tage",
   "No price entered": "Kein Preis eingegeben",
@@ -12341,5 +12342,15 @@
   "It stops by itself after 2 hours. The pages show your own organization again.": "Es endet nach 2 Stunden von selbst. Die Seiten zeigen wieder Ihre eigene Organisation.",
   "Column {a}: {b} is not in the list of this column. Write a code from the list.": "Spalte {a}: {b} steht nicht in der Liste dieser Spalte. Schreiben Sie einen Code aus der Liste.",
   "Row {a}, column {b}: {c} is not in the list of this column. Values that are not in a list: {d}. Write codes from the lists and import again.": "Zeile {a}, Spalte {b}: {c} steht nicht in der Liste dieser Spalte. Werte, die in keiner Liste stehen: {d}. Schreiben Sie Codes aus den Listen und importieren Sie erneut.",
-  "Write a code from the list of this column": "Schreiben Sie einen Code aus der Liste dieser Spalte"
+  "Write a code from the list of this column": "Schreiben Sie einen Code aus der Liste dieser Spalte",
+  "MULTIMODAL": "MULTIMODAL",
+  "Carriage Paid To": "Frachtfrei bezahlt bis",
+  "Carriage and Insurance Paid To": "Frachtfrei versichert bis",
+  "Delivered At Place": "Geliefert benannter Ort",
+  "Delivered at Place Unloaded": "Geliefert benannter Entladeort",
+  "Delivered Duty Paid": "Geliefert verzollt",
+  "Free Alongside Ship": "Frei Längsseite Schiff",
+  "Free On Board": "Frei an Bord",
+  "Cost and Freight": "Kosten und Fracht",
+  "Cost, Insurance and Freight": "Kosten, Versicherung und Fracht"
 }
