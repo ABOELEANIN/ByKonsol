@@ -1,17 +1,31 @@
 'use client'
 // A card of the settings: opens and closes from its heading. It starts closed on every visit, like every card
 // (docs/adr/0066). `/settings?open=<id>` opens a card and goes to it (links, search, old addresses).
-import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react'
 import { useSearchParams } from 'next/navigation'
 import { PlusBox } from './Collapse'
 import { Sign, type SignName } from './Sign'
 
-/** The open cards that were taken off the screen, and when. Another organization draws its cards anew at that moment. */
-const leftOpen = new Map<string, number>()
+const OpenNow = createContext<Set<string> | null>(null)
+/** Around the cards of one page: a card that is drawn anew for another organization stays open. Gone with the page. */
+export function SettingsVisit({ children }: { children: ReactNode }) {
+  const [now] = useState(() => new Set<string>())
+  return <OpenNow.Provider value={now}>{children}</OpenNow.Provider>
+}
 
 function useOpenCard(id: string, at: { current: HTMLElement | null }) {
   const asked = useSearchParams()?.get('open') === id
-  const [open, setOpen] = useState(false)
+  const visit = useContext(OpenNow)
+  const [open, setOpen] = useState(() => !!visit?.has(id))
   useEffect(() => {
     if (!asked) return
     setOpen(true)
@@ -21,16 +35,10 @@ function useOpenCard(id: string, at: { current: HTMLElement | null }) {
     url.searchParams.delete('open')
     window.history.replaceState(null, '', url)
   }, [asked, at])
-  const now = useRef(open)
   useEffect(() => {
-    now.current = open
-  }, [open])
-  useEffect(() => {
-    // drawn anew while the person works in it, not visited again: it stays open
-    if (performance.now() - (leftOpen.get(id) ?? -Infinity) < 100) setOpen(true)
-    leftOpen.delete(id)
-    return () => void (now.current && leftOpen.set(id, performance.now()))
-  }, [id])
+    if (open) visit?.add(id)
+    else visit?.delete(id)
+  }, [id, open, visit])
   return { open, flip: () => setOpen(!open) }
 }
 

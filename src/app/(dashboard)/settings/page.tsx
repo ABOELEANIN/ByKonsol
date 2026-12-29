@@ -12,6 +12,7 @@ import { OrderEntrySettings } from '@/features/orders/settings'
 import { getMe, mayUseMyMap } from '@/infra/session/me'
 import { getSignedIn } from '@/infra/session/user'
 import { PageHeader } from '@/shared/ui/kit'
+import { SettingsVisit } from '@/shared/ui/SettingsCard'
 import { Account, System, pickedOrganization, portalOrganizations } from './parts'
 
 const GRID_CSS =
@@ -30,30 +31,32 @@ export default async function SettingsPage(props: { searchParams: Promise<{ comp
       <style>{GRID_CSS}</style>
       <PageHeader kicker="SETTINGS" title="ALL SETTINGS" sub="ACCOUNT & SYSTEM CONFIGURATION" />
       {picked && <SettingsOrganization {...picked} />}
-      <div className="byk-set2-cards">
-        <Account user={user} />
-        <AppearanceCard />
-        {mayUseMyMap(me) && <MapSettings superAdmin={me.isSuperAdmin} />}
-        <EmailSettings
-          companyId={me.tenant_id}
-          companyName={me.organization_name}
-          isCompanyAdmin={mailAdmin}
-          myEmail={me.email}
-        />
-        <WhatsAppSettings myId={me.id} />
-        {me.isPlatformAdmin && <WecomSettings organizations={await portalOrganizations()} />}
-        <UserModuleSettings key={`users-${company}`} company={company} />
-        <FeatureSettings key={`features-${company}`} company={company} />
-        <OrderEntrySettings key={`orders-${company}`} company={company} />
-        {(['ITM', 'BOM', 'EXT', 'LOC'] as const).map(kind => (
-          <DataEntrySettings key={`${kind}-${company}`} kind={kind} company={company} />
-        ))}
-        <ComplianceSettings key={`compliance-${company}`} company={company} />
-        <FxScheduleSettings />
-        <System />
-        {me.isPlatformAdmin && <DemoSettings />}
-        {me.isSuperAdmin && <SuperAdminSettings />}
-      </div>
+      <SettingsVisit>
+        <div className="byk-set2-cards">
+          <Account user={user} />
+          <AppearanceCard />
+          {mayUseMyMap(me) && <MapSettings superAdmin={me.isSuperAdmin} />}
+          <EmailSettings
+            companyId={me.tenant_id}
+            companyName={me.organization_name}
+            isCompanyAdmin={mailAdmin}
+            myEmail={me.email}
+          />
+          <WhatsAppSettings myId={me.id} />
+          {me.isPlatformAdmin && <WecomSettings organizations={await portalOrganizations()} />}
+          <UserModuleSettings key={`users-${company}`} company={company} />
+          <FeatureSettings key={`features-${company}`} company={company} />
+          <OrderEntrySettings key={`orders-${company}`} company={company} />
+          {(['ITM', 'BOM', 'EXT', 'LOC'] as const).map(kind => (
+            <DataEntrySettings key={`${kind}-${company}`} kind={kind} company={company} />
+          ))}
+          <ComplianceSettings key={`compliance-${company}`} company={company} />
+          <FxScheduleSettings />
+          <System />
+          {me.isPlatformAdmin && <DemoSettings />}
+          {me.isSuperAdmin && <SuperAdminSettings />}
+        </div>
+      </SettingsVisit>
     </div>
   )
 }
