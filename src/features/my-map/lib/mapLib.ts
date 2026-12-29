@@ -135,7 +135,7 @@ export const STATUS: Record<string, { label: string; color: string }> = {
 }
 export const DIR_LABEL: Record<string, string> = { IMPORT: 'Import', EXPORT: 'Export', LOCAL: 'Local' }
 /** How a shipment travels; a sample has no legs, so it says only by sea, air or land */
-export const motsOf = (s: Ship): string[] => (s.mots?.length ? s.mots : [s.mode === 'LAND' ? 'ROAD' : s.mode])
+const motsOf = (s: Ship): string[] => (s.mots?.length ? s.mots : [s.mode === 'LAND' ? 'ROAD' : s.mode])
 export const motText = (s: Ship) => motsOf(s).map(m => MOT_LABEL[m])
 export const KIND_LABEL: Record<string, string> = { VESSEL: 'Vessel', FLIGHT: 'Flight', TRUCK: 'Truck' }
 export const KIND_COLOR: Record<string, string> = { VESSEL: '#129AF1', FLIGHT: '#8844F5', TRUCK: '#F59E0B' }
