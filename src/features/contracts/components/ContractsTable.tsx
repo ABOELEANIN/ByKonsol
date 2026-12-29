@@ -61,6 +61,23 @@ function PricesText({ prices, currency }: { prices: ContractPrice[]; currency: s
   ))
 }
 
+/** What the services cost now, and since when other prices counted */
+function Costs({ c }: { c: Contract }) {
+  return (
+    <>
+      <PricesText prices={c.prices ?? []} currency={c.currency} />
+      {c.lines.map(l => (
+        <LineText key={`${l.svc}${l.port}${l.size}`} l={l} currency={c.currency} />
+      ))}
+      {c.versions?.map(v => (
+        <div key={v.until} style={{ color: C.faint, fontSize: 12 }}>
+          <Word>Other prices before</Word> <Value>{`${v.from ?? c.valid_from} – ${v.until}`}</Value>
+        </div>
+      ))}
+    </>
+  )
+}
+
 function DocumentCell({ c, m, own }: { c: Contract; m: Contracts; own: boolean }) {
   return (
     <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -110,15 +127,7 @@ function Row({ c, m, tenantId }: { c: Contract; m: Contracts; tenantId: string }
         </Value>
       </Td>
       <Td>
-        <PricesText prices={c.prices ?? []} currency={c.currency} />
-        {c.lines.map(l => (
-          <LineText key={`${l.svc}${l.port}${l.size}`} l={l} currency={c.currency} />
-        ))}
-        {c.versions?.map(v => (
-          <div key={v.until} style={{ color: C.faint, fontSize: 12 }}>
-            <Word>Other prices before</Word> <Value>{`${v.from ?? c.valid_from} – ${v.until}`}</Value>
-          </div>
-        ))}
+        <Costs c={c} />
       </Td>
       <Td>
         {c.levels?.map(v => (
