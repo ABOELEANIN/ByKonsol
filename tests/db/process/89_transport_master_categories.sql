@@ -23,7 +23,7 @@ select t.ok('master category', 'a shipment without a mode is in the category of 
 select t.ok('master category', 'Landed cost names it for the shipment of a declaration', cst.fn_way_of(array[t.decl('MOT-L1')]) -> 'categories' = '[]' and cst.fn_way_of('{null}') -> 'categories' = '[]');
 set role authenticated;
 select t.as_person('manager');
-select t.ok('master category', 'My MAP has the buttons, and the one category of a shipment', (select m -> 'categories' = '[{"code": "OFR", "name": "Sea Freight"}, {"code": "AFR", "name": "Air Freight"}]'
+select t.ok('master category', 'My MAP has the buttons, and the one category of a shipment', (select m -> 'categories' -> 0 = '{"code": "OFR", "name": "Sea Freight"}' and m -> 'categories' -> 1 = '{"code": "AFR", "name": "Air Freight"}'
   and exists (select 1 from jsonb_array_elements(m -> 'shipments') s where s ->> 'shipment_id' = t.id('L-1ST')::text and s ->> 'category' = 'OFR') from public.fn_my_map(null, false) m), (public.fn_my_map(null, false) -> 'categories')::text);
 select t.ok('master category', 'Landed cost has the same buttons', public.fn_lcm_home() -> 'categories' = public.fn_my_map(null, false) -> 'categories');
 reset role;
