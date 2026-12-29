@@ -10636,7 +10636,8 @@ test('My MAP: search, filters, counts and organizations show the right shipments
     ship(2, 'a', {
       direction: 'EXPORT',
       mode: 'AIR',
-      mots: ['AIR', 'EXPRESS'],
+      mots: ['EXPRESS'],
+      category: 'AFR',
       module: 'FOU',
       shipper: 'Rose Export',
       eta: day(20),
@@ -10648,11 +10649,17 @@ test('My MAP: search, filters, counts and organizations show the right shipments
     { id: 'a', name: 'Nile Foods' },
     { id: 'b', name: 'Delta Steel' },
   ]
+  const categories = [
+    { code: 'OFR', name: 'Ocean Freight' },
+    { code: 'AFR', name: 'Air Freight' },
+    { code: 'IRF', name: 'International Road Freight' },
+    { code: 'DRF', name: 'Mainland Road Freight' },
+  ]
   await page.route('**/rpc/fn_my_map', r => {
     const one = r.request().postDataJSON().p_company
     const shipments = one ? all.filter(s => s.organization_id === one) : all
     return r.fulfill({
-      json: { is_admin: true, is_director: false, now: day(0), companies, carriers: [], shipments },
+      json: { is_admin: true, is_director: false, now: day(0), companies, categories, carriers: [], shipments },
     })
   })
   // in daylight: the test machine draws without a graphics card, and night is not what this test is about
@@ -10666,22 +10673,21 @@ test('My MAP: search, filters, counts and organizations show the right shipments
   // the list leaves out what is delivered
   await see(1, 2, 3)
 
-  // direction and way of transport
+  // direction and master category of transport
   await button('Export').click()
   await see(2)
   await expect.soft(button('Export')).toHaveAttribute('aria-pressed', 'true')
   await button('Clear all').click()
-  await expect(page.getByRole('group', { name: 'Mode of transport' }).getByRole('button')).toHaveText([
+  await expect(page.getByRole('group', { name: 'Master category' }).getByRole('button')).toHaveText([
     'All',
-    'Sea',
-    'Air',
-    'Road',
-    'Rail',
-    'Express',
+    'OFR',
+    'AFR',
+    'IRF',
+    'DRF',
   ])
-  await button('Road').click()
+  await button('IRF').click()
   await see()
-  await button('Express').click()
+  await button('AFR').click()
   await see(2)
   await button('Clear all').click()
 

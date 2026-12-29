@@ -1,4 +1,6 @@
 // Landed cost and container days as the database gives them, with the words of their codes.
+import type { Category } from '@/shared/lib/transport'
+
 type Opt = { value: string; label: string }
 
 export type Treatment = 'STOCK' | 'EXPENSE' | 'RECOVERABLE' | 'INCLUDED'
@@ -27,15 +29,15 @@ export type Consignment = {
   goods: number | null
   no_value: boolean
   charges: number
-  /** every mode of transport of its journey: SEA, AIR, ROAD, RAIL, EXPRESS */
-  mots: string[]
+  /** the master categories of transport of its shipments, such as OFR */
+  categories: string[]
   /** where the goods are discharged, from the import declaration or else the shipment */
   ports: { code: string; name: string | null }[]
 }
 export type Way = { mode: string; port: string }
 /** The consignments that travel this way and are discharged at this port; empty counts as all */
 export const onTheWay = (list: Consignment[], { mode, port }: Way) =>
-  list.filter(c => (!mode || c.mots.includes(mode)) && (!port || c.ports.some(p => p.code === port)))
+  list.filter(c => (!mode || c.categories.includes(mode)) && (!port || c.ports.some(p => p.code === port)))
 export const portName = (p: Consignment['ports'][number]) => (p.name ? `${p.code} · ${p.name}` : p.code)
 /** The ports of discharge of these consignments, each once */
 export const portsOf = (list: Consignment[]): Opt[] =>
@@ -76,6 +78,8 @@ export type Price = {
 export type Home = {
   on: boolean
   currency: string | null
+  /** the master categories of transport of Master Data */
+  categories: Category[]
   types: Kind[]
   services: Service[]
   consignments: Consignment[]

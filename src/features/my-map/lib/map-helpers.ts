@@ -188,6 +188,7 @@ export function matches(s: Ship, q: string, inOrders?: ReadonlySet<string>) {
     STATUS[s.status]?.label,
     DIR_LABEL[s.direction],
     ...motText(s),
+    s.category,
     loadLabel(s.load),
     s.status,
   ]

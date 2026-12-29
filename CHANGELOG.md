@@ -9,6 +9,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 - A price of a contract or a tariff can be for some modes of transport only, for a truck, for a step of weight or volume, for the country the goods come from, or for one product. The tender and the
   offers of a shipment take the prices that fit. The page CONTRACTS & TARIFFS shows all prices under their service, and an authority is a kind of party.
+- My MAP and the consignments of Landed cost are filtered by master category of transport, OFR, AFR, IRF and DRF, instead of sea, air, road, rail and express. The buttons come from Master Data.
 - An organization can give its own column (+ COLUMNS) the type Lookup: the value is chosen from countries, ports, currencies, units, HS codes, modes of transport, or its own vendors,
   customers, goods & services and locations & sites. The database offers no records of another organization.
 - On a phone the lines of a purchase or sales order keep their height in the order's window; a long order head squeezed them out of sight.
