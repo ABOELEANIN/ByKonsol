@@ -226,7 +226,7 @@ function CargoRow({ s, on, col, selRef, carrier, isAdmin, now, onSel }: RowProps
           {isAdmin && s.company ? ` · ${s.company}` : ''}
         </div>
         <Measures s={s} />
-        <PortDaysLine s={s} now={now} />
+        <PortDaysLine s={s} />
       </div>
       {on && (
         <div style={{ padding: '4px 10px 10px' }}>

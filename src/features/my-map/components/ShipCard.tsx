@@ -40,7 +40,7 @@ export default function ShipCard({
     <div>
       <ShipMarks s={s} now={now} />
       <ShipDates s={s} now={now} />
-      <ShipPortDays s={s} now={now} />
+      <ShipPortDays s={s} />
       <Note text={placeNote(s, !!carrier?.estimated)} />
       <ShipRoute s={s} done={journeyDone(s, carrier)} />
       <div role="tablist" style={{ display: 'flex', borderBottom: '1px solid var(--byk-border)', marginBottom: 10 }}>
