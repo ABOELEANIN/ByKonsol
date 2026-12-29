@@ -1,4 +1,5 @@
 import { createClient } from '@/infra/supabase/server'
+import { getMe, mayOpenWholeRequest } from '@/infra/session/me'
 import { needed, recordOf } from '@/shared/lib/answers'
 import Link from 'next/link'
 import { ShipmentBoard, type Board } from '@/features/shipments/list'
@@ -39,15 +40,19 @@ const ButtonLink = ({ may, href, children }: { may: boolean | null; href: string
 
 const NOTHING: Board = { tab: 'TRIGGER', size: 1, tabs: [], rows: [] }
 
-export default async function ShipmentsPage(props: { searchParams: Promise<{ tab?: string | string[] }> }) {
-  const { tab } = await props.searchParams
-  const wanted = typeof tab === 'string' ? tab : ''
+type Asked = { tab?: string | string[]; find?: string | string[] }
+const one = (value?: string | string[]) => (typeof value === 'string' ? value : '')
+
+export default async function ShipmentsPage(props: { searchParams: Promise<Asked> }) {
+  const asked = await props.searchParams
+  const [wanted, find] = [one(asked.tab), one(asked.find)]
   const supabase = await createClient()
-  const [list, shared, mayCreate, plans] = await Promise.all([
-    shipmentBoard(supabase, { tab: wanted === 'SHARED' ? '' : wanted }),
+  const [list, shared, mayCreate, plans, me] = await Promise.all([
+    shipmentBoard(supabase, { tab: wanted === 'SHARED' ? '' : wanted, search: find }),
     shipmentsSharedWithMe(supabase),
     createsShipments(supabase),
     mayPlanShipments(supabase),
+    getMe(),
   ])
   const first = recordOf<Board>(needed(list)) ?? NOTHING
   const total = first.tabs.reduce((sum, t) => sum + t.n, 0)
@@ -100,7 +105,12 @@ export default async function ShipmentsPage(props: { searchParams: Promise<{ tab
         }}
       />
 
-      <ShipmentBoard first={first} shared={needed(shared) ?? []} wanted={wanted} />
+      <ShipmentBoard
+        first={first}
+        shared={needed(shared) ?? []}
+        {...{ wanted, find }}
+        whole={mayOpenWholeRequest(me)}
+      />
     </div>
   )
 }

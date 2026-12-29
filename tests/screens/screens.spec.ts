@@ -9471,6 +9471,26 @@ test('a vendor creates a shipping request in its portal, for orders issued to it
   await expect(there.getByRole('main').getByText('CREATED BY THE VENDOR')).toBeVisible()
   await there.goto('/shipments')
   await expect(there.getByText('CREATED BY THE COUNTERPARTY').first()).toBeVisible()
+
+  // only the managers open the whole request: a colleague of the team is taken to its line, with the order above the card
+  addPerson('rice_planner', 'stakeholder_user', 'manager')
+  const colleague = await (await browser.newContext()).newPage()
+  await signIn(colleague, 'rice_planner')
+  const id = screenSql(`select shipment_id from ops.shipment_order where po_id = t.id('PO-RICE')`).trim()
+  await colleague.goto('/shipments/' + id)
+  await expect(colleague).toHaveURL(/\/shipments\?find=.*SRQ/)
+  const opened = colleague.getByRole('main')
+  await expect(opened.getByText('Rice Mill · Egypt')).toBeVisible()
+  const rice = opened.getByRole('region', { name: 'PO-RICE' })
+  await expect(rice).toContainText('RICE · Rice')
+  await expect(rice).toContainText('20 KG')
+  await expect(rice).toContainText('8 KG')
+  await expect(rice).not.toContainText('77')
+  await expect(opened.getByRole('link', { name: 'OPEN THE WHOLE REQUEST' })).toHaveCount(0)
+  await rice.getByRole('button', { name: /PO-RICE/ }).click()
+  await expect(rice).not.toContainText('8 KG')
+  await there.goto('/shipments/' + id)
+  await expect(there).toHaveURL(new RegExp(id))
 })
 
 test('a new shipment and its plan: the ports are searched, and what is refused is told', async ({ page, browser }) => {

@@ -16,6 +16,8 @@ export type BoardRow = {
   module: string
   mot: string | null
   party: string | null
+  /** The country of the vendor or customer, as its two letters */
+  country: string | null
   by_party: boolean | null
   request: boolean
   about: string | null
@@ -38,6 +40,30 @@ export type BoardRow = {
   all: number
   /** The steps that can be worked on now */
   steps: BoardStep[]
+}
+type OrderLine = {
+  id: string
+  line_no: number
+  item_code: string
+  description: string | null
+  names: Record<string, string> | null
+  hs: string | null
+  uom: string
+  /** The quantity of the order, and how much of it goes on this request or shipment */
+  ordered: number
+  qty: number
+  kg: number | null
+  m3: number | null
+}
+/** public.fn_shipment_order_details: an order with its goods on one shipment, without prices */
+export type LineOrder = {
+  id: string
+  no: string
+  date: string
+  incoterm: string | null
+  notes: string | null
+  cancelled: boolean
+  lines: OrderLine[]
 }
 type Count = { key: string; n: number; late: number }
 /** public.fn_shipment_board */
