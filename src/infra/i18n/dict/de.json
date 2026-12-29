@@ -12251,5 +12251,10 @@
   "Records of other organizations are never offered.": "Datensätze anderer Organisationen werden nie angeboten.",
   "Shared lists": "Gemeinsame Listen",
   "Ports and places": "Häfen und Orte",
-  "Your organization's records": "Datensätze Ihrer Organisation"
+  "Your organization's records": "Datensätze Ihrer Organisation",
+  "TRIGGER": "AUSLÖSER",
+  "PLANNING": "PLANUNG",
+  "JOURNEY": "REISE",
+  "ACT AS HAS ENDED": "HANDELN ALS IST BEENDET",
+  "It stops by itself after 2 hours. The pages show your own organization again.": "Es endet nach 2 Stunden von selbst. Die Seiten zeigen wieder Ihre eigene Organisation."
 }

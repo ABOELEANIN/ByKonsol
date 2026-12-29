@@ -12251,5 +12251,10 @@
   "Records of other organizations are never offered.": "Os registos de outras organizações nunca são apresentados.",
   "Shared lists": "Listas partilhadas",
   "Ports and places": "Portos e locais",
-  "Your organization's records": "Registos da sua organização"
+  "Your organization's records": "Registos da sua organização",
+  "TRIGGER": "GATILHO",
+  "PLANNING": "PLANEJAMENTO",
+  "JOURNEY": "VIAGEM",
+  "ACT AS HAS ENDED": "AGIR COMO TERMINOU",
+  "It stops by itself after 2 hours. The pages show your own organization again.": "Para sozinho após 2 horas. As páginas mostram novamente a sua própria organização."
 }

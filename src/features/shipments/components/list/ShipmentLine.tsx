@@ -4,7 +4,7 @@ import { MODULE_COLORS } from '@/shared/lib/modules'
 import { PlusBox } from '@/shared/ui/Collapse'
 import { LoadSign } from '@/shared/ui/LoadSign'
 import { Sign } from '@/shared/ui/Sign'
-import { datesOf, isMoving, waitsFor, type BoardRow } from '../../lib/board'
+import { datesOf, isAsked, isMoving, waitsFor, type BoardRow } from '../../lib/board'
 import { NEEDS } from '../../lib/load'
 import { titleOf } from '../detail/look'
 import { dim, LATE, linkButton, text } from './look'
@@ -19,7 +19,7 @@ type Props = { r: BoardRow; tab: string; open: boolean; toggle: () => void; onCh
 
 /** What waits, at the end of the line: the step and its date, what a request needs, or when it was finished */
 function Standing({ r, tab }: Pick<Props, 'r' | 'tab'>) {
-  if (tab === 'REQUEST')
+  if (isAsked(tab))
     return r.missing ? (
       <span style={{ ...text, color: '#F97316' }}>{NEEDS[r.missing]}</span>
     ) : (
@@ -97,7 +97,7 @@ function Facts({ r }: { r: BoardRow }) {
 
 /** What the person has to work on */
 function Work({ r, tab, onChange }: Pick<Props, 'r' | 'tab' | 'onChange'>) {
-  if (tab === 'REQUEST') return <RequestWork id={r.id} missing={r.missing} />
+  if (isAsked(tab)) return <RequestWork id={r.id} missing={r.missing} />
   if (tab === 'ON_HOLD') return <p style={dim}>This shipment is on hold. It goes on from its own page.</p>
   if (!isMoving(tab)) return null
   // no process of its own: the shipment is at THE JOURNEY
