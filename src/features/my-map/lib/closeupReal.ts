@@ -177,6 +177,8 @@ export abstract class CloseUpReal extends CloseUpScene {
     if (kind === 'FLIGHT') {
       const main = Math.max(...spots.map(p => p[1]))
       const upper = (p: number[]) => p[1] > main - 1 && model.name !== 'plane-passenger-wide'
+      // the shipments in the middle of the main deck, where they are seen
+      spots.sort((a, b) => Number(upper(b)) - Number(upper(a)) || Math.abs(a[2] + 10) - Math.abs(b[2] + 10))
       return spots.map(p => ({ p, type: 'REAL', ...(upper(p) ? MAIN_DECK : LOWER_DECK) }))
     }
     const box = CARGO[model.name] || BOX_40

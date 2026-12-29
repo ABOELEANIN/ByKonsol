@@ -486,6 +486,44 @@ describe('the real models', () => {
     expect(gone).toEqual([])
   })
 
+  it('each load type stands in its place, on the way and at a port, also from simple shapes', () => {
+    const load = (ref: string, load: string, mode: string, more = {}) => ({ ...cargo(ref, 1, mode), load, ...more })
+    const all = [
+      load('LCL', 'LCL', 'SEA'),
+      load('CNS', 'CNS', 'SEA', { boxes: ['40HC'] }),
+      load('LTL', 'LTL', 'LAND'),
+      load('FCL', 'FCL', 'SEA', { units: 2, boxes: ['20GP', '40HC'] }),
+    ]
+    const air = [{ ...cargo('AFR', 1, 'AIR'), written: '2,400 kg' }]
+    const yard = (_: Three, names: string[]) =>
+      names.map(n => ({
+        ...model(n),
+        ...(n.startsWith('place-') && { slots: [0, 1, 2, 3, 4, 5, 6, 7].map(i => [i * 6, 0, i > 3 ? 6 : 0]) }),
+      }))
+    for (const models of [yard, async () => null] as ModelSource[])
+      for (const more of [
+        { type: 'place' as const, kind: 'PORT', cargo: [...all, ...air] },
+        { vtype: 'Container', cargo: all.filter(c => c.mode === 'SEA').slice(0, 2) },
+        { kind: 'TRUCK', cargo: [all[2]] },
+        { kind: 'FLIGHT', cargo: air },
+      ]) {
+        const view = openReal(spec(more), models)
+        const st = stageOf(view)
+        if (!st) continue
+        for (const c of more.cargo) expect([c.ref, unitsOf(st, c.ref)]).toEqual([c.ref, c.units])
+        view.focusCargo(more.cargo[0].ref)
+        frames(2)
+        view.closeCloseUp()
+      }
+    // the drawn ship and yard
+    for (const kind of ['VESSEL', 'PORT']) {
+      const { view, stage } = open({ kind, type: kind === 'PORT' ? 'place' : 'carrier', cargo: all.slice(0, 2) })
+      expect(stage().skins.map(s => s.load)).toContain('open-lcl')
+      expect(stage().units.map(u => u.mesh.visible)).toEqual([false, false])
+      view.closeCloseUp()
+    }
+  })
+
   it('trains stand at a dry port, ships lie at a quay, a forklift works in a warehouse', () => {
     const names = (more: Partial<W3CloseUp>) => modelNames(spec({ type: 'place', name: '', ...more }))
     expect(names({ kind: 'PORT', pin: 'D' })).toContain('train-locomotive')
