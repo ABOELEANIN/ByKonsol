@@ -33,4 +33,6 @@ they are kept, and gave four master categories instead.
 
 - `ops.leg.mode` (SEA, AIR, LAND, RAIL, EXPRESS) stays. It is no word for people: it decides which details a booking needs and what My MAP draws. FEX and AFR are one category, but a courier is not booked
   like air freight at home, so the category cannot replace it.
-- The filters of My MAP and the landed cost keep sea, air, road, rail and express.
+- My MAP and the consignments of Landed cost are filtered by master category since 29 December 2026 (owner), no longer by sea, air, road, rail and express. The buttons come from `md.mtc`. A shipment is
+  in one category, that of its mode of transport, also when its goods go on by truck. One that has no mode yet is in the category of the usual mode for its way (`ops.fn_category_of`), and one by rail is
+  only under All.

@@ -1,4 +1,4 @@
-export type Choice = readonly [value: string, name: string]
+export type Choice = readonly [value: string, name: string, hint?: string]
 type SegmentsProps = {
   label: string
   /** the label stands in front of the buttons; otherwise it is only read aloud */
@@ -7,7 +7,7 @@ type SegmentsProps = {
   set: (v: string) => void
   choices: readonly Choice[]
 }
-/** A row of buttons of which one is chosen, such as the modes of transport */
+/** A row of buttons of which one is chosen, such as the categories of transport */
 export function Segments({ label, shown, value: cur, set, choices }: SegmentsProps) {
   return (
     <div
@@ -28,10 +28,11 @@ export function Segments({ label, shown, value: cur, set, choices }: SegmentsPro
           {label}
         </span>
       )}
-      {choices.map(([val, name]) => (
+      {choices.map(([val, name, hint]) => (
         <button
           key={val || 'all'}
           type="button"
+          title={hint}
           aria-pressed={cur === val}
           onClick={() => set(val)}
           style={{

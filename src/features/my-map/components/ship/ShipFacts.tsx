@@ -22,6 +22,7 @@ export function ShipFacts({ s, isAdmin, onCarrier }: { s: Ship; isAdmin: boolean
       <Row k="Reference" v={numberOf(s)} monoV />
       {isAdmin && <Row k="Organization" v={s.company} />}
       <Row k="Flow" v={`${s.module || ''} · ${DIR_LABEL[s.direction]}`} />
+      <Row k="Master category" v={s.category} />
       <Row k="Mode of transport" v={motText(s).join(' · ')} words />
       <Row k="Load type" v={s.load ? <Load code={s.load} /> : null} words />
       <Row k="Truck type" v={s.truck && truckLabel(s.truck) ? <Load code={s.truck} /> : null} words />
