@@ -45,9 +45,9 @@ function StepTable({ steps }: { steps: Step[] }) {
 }
 
 const OWN_WORDS = ['PURPOSE', 'OUTCOME']
-type Props = { run: FullRun; result: Result; defects: Defect[]; paper?: boolean; open?: boolean }
+type Props = { run: FullRun; result: Result; defects: Defect[]; paper?: boolean }
 /** Everything about one test in one place, in a fixed order: from its name to what was corrected */
-export function TestBlock({ run, result, defects, paper, open }: Props) {
+export function TestBlock({ run, result, defects, paper }: Props) {
   const parts = blockOf(run, result, defects)
   const body = (
     <dl style={{ margin: 0, padding: '10px 16px', display: 'grid', gridTemplateColumns: '130px 1fr', gap: '8px 14px' }}>
@@ -80,7 +80,7 @@ export function TestBlock({ run, result, defects, paper, open }: Props) {
     )
   const frame = { background: C.surface, border: `1px solid ${C.border}`, borderRadius: 10, marginTop: 10 }
   return (
-    <details open={open || result.status !== 'VERIFIED PASS'} style={frame}>
+    <details style={frame}>
       <summary style={{ padding: '12px 16px', cursor: 'pointer', color: C.text, fontSize: 13, fontWeight: 600 }}>
         <Value>{result.test_id}</Value> · <span>{result.test.title}</span> <State>{result.status}</State>
       </summary>

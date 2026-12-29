@@ -136,11 +136,11 @@ function Section({ name, m, ssId }: { name: string; m: StepData; ssId: string })
   )
 }
 
-type FormProps = { m: StepData; ssId: string; busy: boolean; submit: () => void; open?: boolean }
-function StepForm({ m, ssId, busy, submit, open }: FormProps) {
+type FormProps = { m: StepData; ssId: string; busy: boolean; submit: () => void }
+function StepForm({ m, ssId, busy, submit }: FormProps) {
   const sections = Array.from(new Set(m.fields.map(f => f.section_name || '')))
   return (
-    <Panel title="FORM" open={open}>
+    <Panel title="FORM">
       <div style={{ padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: 14 }}>
         {sections.map(sec => (
           <Section key={sec} name={sec} m={m} ssId={ssId} />
@@ -194,12 +194,10 @@ type WorkProps = {
   onChange?: () => void
   /** What stands above the step */
   above?: (d: Step) => ReactNode
-  /** The buttons and the form stand open at first */
-  open?: boolean
 }
 
 /** One step with its form, buttons and history, wherever it is shown */
-export function StepWork({ shipmentStepId, onChange, above, open }: WorkProps) {
+export function StepWork({ shipmentStepId, onChange, above }: WorkProps) {
   const supabase = createClient()
   const { flash, node } = useToast()
   const step = useStep(shipmentStepId)
@@ -258,7 +256,7 @@ export function StepWork({ shipmentStepId, onChange, above, open }: WorkProps) {
   return (
     <>
       {above?.(d)}
-      <Panel open={open} style={{ marginBottom: 14 }}>
+      <Panel style={{ marginBottom: 14 }}>
         <StepHead d={d} />
         {d.can_act && <StepButtons d={d} flow={flow} busy={busy} setStatus={setStatus} />}
       </Panel>
@@ -271,7 +269,7 @@ export function StepWork({ shipmentStepId, onChange, above, open }: WorkProps) {
           alignItems: 'start',
         }}
       >
-        {fields.length > 0 && <StepForm m={step} ssId={shipmentStepId} busy={busy} submit={submit} open={open} />}
+        {fields.length > 0 && <StepForm m={step} ssId={shipmentStepId} busy={busy} submit={submit} />}
         <History records={records} fields={fields} />
       </div>
       {node}

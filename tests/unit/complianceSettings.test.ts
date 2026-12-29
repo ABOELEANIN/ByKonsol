@@ -24,6 +24,7 @@ const open = async (given: object) => {
   server = fakeDb({ 'rpc.fn_modules_get': given })
   client.db = server.db
   page = await partOf(ComplianceSettings, {})
+  await page.unfold()
 }
 const off = (name: string) => page.button(name)?.disabled
 afterEach(() => page.leave())
@@ -33,6 +34,7 @@ it('modules that cannot be read are told, not hidden', async () => {
   expect(page.at.querySelector('[role=alert]')?.textContent).toContain('Not allowed')
   server.answers['rpc.fn_modules_get'] = list(true)
   await page.press('TRY AGAIN')
+  await page.unfold()
   expect(page.text()).toContain('Drawback')
 })
 
@@ -45,6 +47,7 @@ it('the Portal Super Admin reads and changes the organization that was picked', 
   server = fakeDb({ 'rpc.fn_modules_get': list(false), 'rpc.fn_module_save': list(true) })
   client.db = server.db
   page = await partOf<{ company?: string }>(ComplianceSettings, { company: 'o2' })
+  await page.unfold()
   expect(server.last('rpc.fn_modules_get', 'call')).toEqual({ p_company: 'o2' })
   await page.press('Customs')
   expect(server.last('rpc.fn_module_save', 'call')).toEqual({ p_code: 'CST', p_on: true, p_company: 'o2' })

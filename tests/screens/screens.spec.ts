@@ -192,7 +192,13 @@ for (const theme of ['void', 'daylight']) {
           expect.soft(new URL(page.url()).pathname, 'stays on the screen').toBe(path.split('?')[0])
           await expect.soft(page.getByText('This page could not be found'), path).toHaveCount(0)
           expect.soft(errors, `${path}: errors`).toEqual([])
-          // cards start closed: open them, so that what is inside is checked too
+          // every card starts closed (docs/adr/0066)
+          const opened = page.locator('main button[aria-expanded="true"], main details[open]')
+          expect
+            .soft(await opened.evaluateAll(all => all.map(e => e.outerHTML.slice(0, 120))), `${path}: open`)
+            .toEqual([])
+          await expect.soft(page.locator('main').getByRole('button', { name: 'COLLAPSE', exact: true })).toHaveCount(0)
+          // open them, so that what is inside is checked too
           const closed = page.locator('main button[aria-expanded="false"]')
           // (the cards of ALL SETTINGS have closed parts of their own)
           const most = path === '/settings' ? 30 : Math.min(await closed.count(), 12)
@@ -406,6 +412,7 @@ test('compliance tests: a run is asked for by one person, reviewed by another, a
   await expect(page.getByRole('row', { name: /^F02 .*VERIFIED PASS/ })).toBeVisible({ timeout: 90_000 })
   await page.getByRole('row', { name: /^F02 / }).getByRole('button', { name: 'EVIDENCE' }).click()
   await expect(page.getByText('RELEASE GATE CLOSED')).toBeVisible() // one test is not the whole list
+  await page.locator('main details summary').filter({ hasText: 'F02' }).click() // the evidence of a test starts closed
   await expect(page.getByText('charge = 2016', { exact: false }).first()).toBeVisible()
   await expect(page.getByText('You asked for this run, so another person reviews it.')).toBeVisible()
   for (const [button, end] of [
@@ -1665,7 +1672,7 @@ test('the organisation: departments, functions and the people in them', async ({
   await expect(sampling.getByText('DEPARTMENTS', { exact: true })).toBeVisible()
   await button('REPORTING LINES').click()
   await expect(tree.locator('.byk-node', { hasText: 'warehouse' }).last()).toContainText('Quality control · Sampling')
-  await button('HIDE').click()
+  await page.getByText('HIERARCHY', { exact: true }).click()
   await expect(tree).toHaveCount(0)
   await sampling.getByRole('button', { name: 'TAKE OUT' }).click()
   await expect(sampling.getByText('Nobody has this function yet.')).toBeVisible()
@@ -4199,7 +4206,7 @@ test('e-mail setup: servers that were typed stay, only what stands in the form c
   screenSql(`insert into public.user_mailboxes (user_id, organization_id, email_address, provider, sync_status, is_active)
     select u.id, u.tenant_id, 'mine@nile.example', 'imap', 'pending', true from public.users u
       join auth.users a on a.id = u.id where a.email = 'manager@example.com'`)
-  await page.reload()
+  await page.goto('/email-setup')
   await expect(main.getByRole('button', { name: 'Expand', exact: true }).first()).toBeVisible()
   await main.getByText('MY EMAIL · PERSONAL INBOX').click()
   const mine = main.locator('#personal')
@@ -5410,6 +5417,7 @@ test('SHIPMENTS: a tab for each status, and a shipment opens on the step that wa
   await expect(page).toHaveURL(/tab=DELIVERED/)
   await open('TAB-RUNS', /^ARRIVAL 1$/)
   await expect(main.getByText('SUBMISSION HISTORY')).toBeVisible()
+  await main.getByRole('button', { name: 'EXPAND', exact: true }).first().click() // the step starts closed
   await expect(main.getByRole('button', { name: /^(START|MARK COMPLETED)/ }).first()).toBeVisible()
 })
 
@@ -9482,6 +9490,8 @@ test('a vendor creates a shipping request in its portal, for orders issued to it
   const opened = colleague.getByRole('main')
   await expect(opened.getByText('Rice Mill · Egypt')).toBeVisible()
   const rice = opened.getByRole('region', { name: 'PO-RICE' })
+  await expect(rice).not.toContainText('8 KG') // an order starts closed
+  await rice.getByRole('button', { name: /PO-RICE/ }).click()
   await expect(rice).toContainText('RICE · Rice')
   await expect(rice).toContainText('20 KG')
   await expect(rice).toContainText('8 KG')
@@ -10134,7 +10144,7 @@ test('Google and Microsoft for mailboxes: not known is not "not set up", and a r
   await expect(page.getByText('No state now').first()).toBeVisible()
   await expect(main.getByText(/NOT SET UP/)).toHaveCount(0)
   refuse = false
-  await page.reload()
+  await page.goto('/email-setup')
   const title = (name: string, on: string) => main.getByText(`${name} SIGN-IN · PORTAL SUPER ADMIN · ${on}`)
   await title('GOOGLE', 'NOT SET UP').click()
   await main.getByRole('button', { name: 'SET UP' }).first().click()
@@ -11540,6 +11550,7 @@ test('mail and document switches: unreadable is told, a refusal changes nothing,
   await expect(page.getByText(/switched off for your organization/)).toBeVisible()
 
   await page.goto('/settings')
+  await openCards(page, 'MAIL')
   await flip('MAIL').click()
   await expect(flip('Shared mailbox')).toBeEnabled()
   await flip('WhatsApp').click()
@@ -11986,7 +11997,6 @@ test('SETTINGS: cards that open and close on one page, and the big screens in th
   await expect(main.locator('button[aria-controls][aria-expanded="false"]')).toHaveCount(0)
 
   // an old address opens the page at its card, with what came along
-  await page.evaluate(() => localStorage.removeItem('byk_settings_open'))
   await page.goto('/email-setup?oauth_error=Refused#fn-1')
   await expect(page.getByText('Refused').first()).toBeVisible()
   await expect(main.getByText(/^MY EMAIL/)).toBeVisible()
@@ -12019,6 +12029,7 @@ test('settings of every organization: the Portal Super Admin sees each card and 
   await expect(flip('WhatsApp')).toHaveAttribute('aria-checked', 'false')
   await page.reload()
   await expect(pick.locator('option:checked')).toHaveText(other)
+  await openCards(page, 'MAIL')
   await expect(flip('WhatsApp')).toHaveAttribute('aria-checked', 'false')
   await pick.selectOption(own)
   await expect(flip('WhatsApp')).toHaveAttribute('aria-checked', 'true')
@@ -12142,6 +12153,7 @@ test('order entry, compliance modules: a refusal is told, one way of entering st
   await expect(save).toBeVisible()
 
   // customs first, then what is built on it
+  await openCards(page, 'COMPLIANCE SETTINGS')
   const customs = flip('Customs')
   await expect(customs).toBeVisible()
   if ((await customs.getAttribute('aria-checked')) === 'true') {

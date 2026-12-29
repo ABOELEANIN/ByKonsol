@@ -1,18 +1,14 @@
 // @vitest-environment jsdom
-// The cards of ALL SETTINGS: closed at first, kept open once opened, and opened by the address.
+// The cards of ALL SETTINGS: closed at first on every visit, and opened by the address.
 import { act, createElement } from 'react'
 import { beforeEach, expect, it, vi } from 'vitest'
-import { SettingsCard } from '@/shared/ui/SettingsCard'
+import { SettingsCard, SettingsVisit } from '@/shared/ui/SettingsCard'
 import { partOf } from './support/part'
 
-let path = '/settings'
 vi.mock('next/navigation', () => ({
-  usePathname: () => path,
   useSearchParams: () => new URLSearchParams(window.location.search),
 }))
 beforeEach(() => {
-  localStorage.clear()
-  path = '/settings'
   window.history.replaceState(null, '', '/settings')
 })
 
@@ -23,19 +19,15 @@ const heading = (c: Card) => c.at.querySelector<HTMLButtonElement>('button[aria-
 const state = (c: Card) => heading(c).getAttribute('aria-expanded')
 const press = (c: Card) => act(async () => heading(c).click())
 
-it('starts closed without its content, and stays open in this browser once opened', async () => {
+it('starts closed without its content, again on the next visit', async () => {
   const first = await card()
   expect([state(first), first.at.querySelector('input')]).toEqual(['false', null])
   await press(first)
   expect(state(first)).toBe('true')
   await first.leave()
   const second = await card()
-  expect(state(second)).toBe('true')
-  await press(second)
+  expect(state(second)).toBe('false')
   await second.leave()
-  const third = await card()
-  expect(state(third)).toBe('false')
-  await third.leave()
 })
 
 it('closing keeps what was typed', async () => {
@@ -58,13 +50,27 @@ it('the address opens one card, and its other parts stay for the screen in it', 
   await other.leave()
 })
 
-it('on another page the card is open, and a broken memory does no harm', async () => {
-  localStorage.setItem('byk_settings_open', '{')
-  const listed = await card()
-  expect(state(listed)).toBe('false')
-  await listed.leave()
-  path = '/profile'
-  const alone = await card()
-  expect(state(alone)).toBe('true')
-  await alone.leave()
+it('an open card that is drawn anew for another organization stays open, a closed one closed', async () => {
+  const props = (key: string) => ({ k: key })
+  const Cards = ({ k }: { k: string }) =>
+    createElement(
+      SettingsVisit,
+      null,
+      ...['a', 'b'].map(id =>
+        createElement(SettingsCard, { key: id + k, id, title: id, icon: 'settings', children: null } as const),
+      ),
+    )
+  const p = await partOf(Cards, props('1'))
+  const states = () => [...p.at.querySelectorAll('button')].map(b => b.getAttribute('aria-expanded'))
+  await p.press('a')
+  await p.show(props('2'))
+  expect(states()).toEqual(['true', 'false'])
+  await p.press('a')
+  await p.show(props('3'))
+  expect(states()).toEqual(['false', 'false'])
+  await p.press('b')
+  await p.leave()
+  const again = await partOf(Cards, props('3')) // another visit
+  expect([...again.at.querySelectorAll('button')].map(b => b.getAttribute('aria-expanded'))).toEqual(['false', 'false'])
+  await again.leave()
 })

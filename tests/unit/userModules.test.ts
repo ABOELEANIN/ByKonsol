@@ -33,6 +33,7 @@ beforeEach(() => {
 it('switches a module off for one user, and says when steps are still assigned', async () => {
   db({ 'rpc.fn_user_modules_get': answer([], ['FIN']), 'rpc.fn_user_module_save': answer(['FIN'], ['FIN']) })
   const card = await partOf(UserModuleSettings, {})
+  await card.unfold()
   expect(card.text()).toContain('ALL MODULES')
   await card.unfold()
   await card.press('Foreign Inbound, A Buyer')

@@ -80,7 +80,7 @@ function ListHead({ m }: { m: OrgM }) {
 }
 
 export default function OrgTop({ m }: { m: OrgM }) {
-  const { node, view, setView, diagramOpen, setDiagramOpen, companyName } = m
+  const { node, view, setView, companyName } = m
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: TREE_CSS }} />
@@ -97,42 +97,27 @@ export default function OrgTop({ m }: { m: OrgM }) {
         title="HIERARCHY"
         right={
           <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-            <Btn
-              small
-              variant={view === 'dept' ? 'solid' : 'ghost'}
-              color={C.blue}
-              onClick={() => {
-                setView('dept')
-                setDiagramOpen(true)
-              }}
-            >
+            <Btn small variant={view === 'dept' ? 'solid' : 'ghost'} color={C.blue} onClick={() => setView('dept')}>
               BY DEPARTMENT
             </Btn>
             <Btn
               small
               variant={view === 'reporting' ? 'solid' : 'ghost'}
               color={C.blue}
-              onClick={() => {
-                setView('reporting')
-                setDiagramOpen(true)
-              }}
+              onClick={() => setView('reporting')}
             >
               REPORTING LINES
-            </Btn>
-            <Btn small variant="ghost" color={C.muted} onClick={() => setDiagramOpen(o => !o)}>
-              {diagramOpen ? 'HIDE' : 'SHOW'}
             </Btn>
           </div>
         }
       >
-        {diagramOpen &&
-          (m.waiting ? (
-            <Waiting why={m.why} again={m.reload} />
-          ) : view === 'dept' ? (
-            <DeptDiagram m={m} />
-          ) : (
-            <ReportingDiagram m={m} />
-          ))}
+        {m.waiting ? (
+          <Waiting why={m.why} again={m.reload} />
+        ) : view === 'dept' ? (
+          <DeptDiagram m={m} />
+        ) : (
+          <ReportingDiagram m={m} />
+        )}
       </Panel>
 
       {/* List */}

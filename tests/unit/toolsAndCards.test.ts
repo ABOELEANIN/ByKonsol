@@ -213,8 +213,8 @@ describe('messages above the work queue', () => {
       '/shipments/s1',
       '/portal/step9',
     ])
-    await page.press('HIDE')
-    expect(page.text()).not.toContain('Please look')
+    page.at.querySelector<HTMLElement>('[title=Collapse]')!.click()
+    await vi.waitFor(() => expect(page.text()).not.toContain('Please look'))
   })
 
   it('that cannot be read are not passed over in silence', async () => {

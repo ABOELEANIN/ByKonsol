@@ -7,6 +7,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- Every card that opens and closes starts closed, on every page and on every visit, also the step that waits in an opened shipment, the orders of a shipment and the cards of ALL SETTINGS.
 - STEP 4 depends on the flow. FIN has an ACID number and FOU a UCRD number (called UCR before), both filled in before the booking is requested. LIN and LOU get a number from the app, such as
   NIL-LCN-0001, have no cut-offs, and their arrival at the facility is planned with date and hour.
 - THE TRIGGER reads the invoice and packing list of a shipping request, both optional, for Purchasing (FIN, LIN) and Sales (FOU, LOU). The invoice is shown beside the entered quantities and the order, with the

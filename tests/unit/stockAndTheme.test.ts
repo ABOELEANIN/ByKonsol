@@ -18,7 +18,7 @@ beforeEach(() => {
   vi.useFakeTimers()
   server = fakeDb({}, { id: 'me' })
   backend.is = server.db
-  vi.stubGlobal('location', { reload })
+  vi.stubGlobal('location', { reload, href: window.location.href })
   vi.stubGlobal('matchMedia', () => ({ matches: false }))
   localStorage.clear()
   reload.mockReset()
@@ -147,7 +147,9 @@ it('a new site gets a clean code; the customs regime of a saved one stays', asyn
 const mine = { ...PRESETS[0], id: 'own-1', name: 'HARBOUR' }
 const appearance = async (saved: object) => {
   localStorage.setItem('byk-appearance', JSON.stringify(saved))
-  return partOf(AppearanceCard, {})
+  const card = await partOf(AppearanceCard, {})
+  await card.unfold()
+  return card
 }
 
 it('a theme of my own: wrong colours are refused, then it is saved and used', async () => {

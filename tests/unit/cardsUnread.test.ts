@@ -26,6 +26,7 @@ describe('exchange rates', () => {
   it('says why the switch is not there, and shows it when it can be read', async () => {
     const { answers } = db({ 'rpc.fn_fx_schedule_get': NO })
     const card = await partOf(FxSchedule, {})
+    await card.unfold()
     expect(card.text()).toContain('Not allowed')
     answers['rpc.fn_fx_schedule_get'] = {
       enabled: true,

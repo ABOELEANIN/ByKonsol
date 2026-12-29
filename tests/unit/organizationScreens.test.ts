@@ -243,6 +243,7 @@ it('ticks for one director stay while another one is saved', async () => {
 it('how orders are entered: one way stays on, and only the Logistics Manager sees it', async () => {
   server.answers['rpc.fn_order_entry_get'] = { po_mode: 'BOTH', so_mode: 'MANUAL', can_edit: true }
   const part = await partOf(OrderEntrySettings, {})
+  await part.unfold()
   const [poManual, poSource, soManual] = part.at.querySelectorAll<HTMLElement>('[role=switch]')
   await click(soManual)
   expect(part.text()).toContain('At least one way of entering orders must stay on')
@@ -260,10 +261,12 @@ it('how orders are entered: one way stays on, and only the Logistics Manager see
   await part.leave()
   server.answers['rpc.fn_order_entry_get'] = { po_mode: 'BOTH', so_mode: 'BOTH', can_edit: false }
   const other = await partOf(OrderEntrySettings, {})
+  await other.unfold()
   expect(other.text()).toBe('')
   await other.leave()
   server.answers['rpc.fn_order_entry_get'] = { po_mode: 'BOTH', so_mode: 'BOTH', can_edit: true }
   const picked = await partOf<{ company?: string }>(OrderEntrySettings, { company: 'o2' })
+  await picked.unfold()
   expect(server.last('rpc.fn_order_entry_get', 'call')).toEqual({ p_company: 'o2' })
   await click(picked.at.querySelector<HTMLElement>('[role=switch]')!)
   await picked.press('SAVE')
@@ -271,6 +274,7 @@ it('how orders are entered: one way stays on, and only the Logistics Manager see
   await picked.leave()
   server.answers['rpc.fn_order_entry_get'] = refused
   const unread = await partOf(OrderEntrySettings, {})
+  await unread.unfold()
   expect(unread.text()).toContain('Not allowed')
   await unread.leave()
 })
