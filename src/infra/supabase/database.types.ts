@@ -1342,6 +1342,7 @@ export type Database = {
           approved_on: string | null
           approved_by: string | null
           approval_ref: string | null
+          ready_on: string | null
         }
         Insert: {
           id?: string
@@ -1366,6 +1367,7 @@ export type Database = {
           approved_on?: string | null
           approved_by?: string | null
           approval_ref?: string | null
+          ready_on?: string | null
         }
         Update: {
           id?: string
@@ -1390,6 +1392,7 @@ export type Database = {
           approved_on?: string | null
           approved_by?: string | null
           approval_ref?: string | null
+          ready_on?: string | null
         }
         Relationships: []
       }
@@ -1504,6 +1507,7 @@ export type Database = {
           approved_on: string | null
           approved_by: string | null
           approval_ref: string | null
+          ready_on: string | null
         }
         Insert: {
           id?: string
@@ -1528,6 +1532,7 @@ export type Database = {
           approved_on?: string | null
           approved_by?: string | null
           approval_ref?: string | null
+          ready_on?: string | null
         }
         Update: {
           id?: string
@@ -1552,6 +1557,7 @@ export type Database = {
           approved_on?: string | null
           approved_by?: string | null
           approval_ref?: string | null
+          ready_on?: string | null
         }
         Relationships: []
       }
@@ -6374,6 +6380,13 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_order_ready_save: {
+        Args: {
+          p_order: string | null
+          p_ready_on: string | null
+        }
+        Returns: undefined
+      }
       fn_order_ship: {
         Args: {
           p_line: string | null
@@ -6408,6 +6421,15 @@ export type Database = {
         Args: {
           p_key: string | null
           p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
+      fn_orders_to_ship: {
+        Args: {
+          p_group?: string | null
+          p_module?: string | null
+          p_search?: string | null
+          p_page?: number | null
         }
         Returns: JsonResult
       }

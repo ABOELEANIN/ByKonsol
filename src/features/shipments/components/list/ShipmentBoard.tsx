@@ -1,15 +1,20 @@
 'use client'
+import dynamic from 'next/dynamic'
 import { useCallback } from 'react'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { Btn, Empty, Input, useToast } from '@/shared/ui/kit'
 import { Segments, type Choice } from '@/shared/ui/Segments'
 import { useBoard, type BoardState } from '../../hooks/useBoard'
-import { pagesOf, SHARED, tabsOf, type Board } from '../../lib/board'
+import { useToShip } from '../../hooks/useToShip'
+import { ORDERS, pagesOf, SHARED, tabsOf, type Board } from '../../lib/board'
 import { FLOWS } from '../../lib/load'
+import { countOf, type ToShip } from '../../lib/toShip'
 import { dim } from './look'
 import { ShipmentLine } from './ShipmentLine'
 import { SharedTable, type Shared } from './ShipmentTables'
 import { StatusTabs } from './StatusTabs'
+
+const OrdersToShip = dynamic(() => import('./OrdersToShip'))
 
 const MODULES: Choice[] = [['', 'ALL'], ...FLOWS.map((f): Choice => [f, f])]
 
@@ -75,26 +80,35 @@ function Lines({ m, whole }: { m: BoardState; whole: boolean }) {
 type Props = {
   first: Board
   shared: Shared[]
+  /** The orders with goods still to ship, counted; empty for a person without work in this organization */
+  toShip: ToShip | null
   wanted: string
   /** The number that a link asked for: it stands in the search, and its line is open */
   find?: string
   whole: boolean
 }
 /** SHIPMENTS: a tab for each status, and under it its shipments, which open on what has to be done */
-export function ShipmentBoard({ first, shared, wanted, find = '', whole }: Props) {
+export function ShipmentBoard({ first, shared, toShip, wanted, find = '', whole }: Props) {
   const { flash, node } = useToast()
   const moved = useCallback(() => flash('Saved. It went on to its next status.'), [flash])
-  const m = useBoard(first, shared.length ? wanted : '', moved, find)
+  const m = useBoard(first, wanted === SHARED && !shared.length ? '' : wanted, moved, find)
+  const orders = useToShip(toShip, m.query)
   return (
     <>
-      <StatusTabs tabs={tabsOf(m.board.tabs, shared.length)} at={m.tab} go={m.go} />
+      <StatusTabs tabs={tabsOf(m.board.tabs, shared.length, countOf(orders.counts))} at={m.tab} go={m.go} />
       {m.tab === SHARED ? (
         <SharedTable shipments={shared} />
       ) : (
         <>
           <Filters m={m} />
-          <NoAnswer why={m.why} again={() => void m.again()} />
-          <Lines m={m} whole={whole} />
+          {m.tab === ORDERS ? (
+            <OrdersToShip m={orders} flash={flash} />
+          ) : (
+            <>
+              <NoAnswer why={m.why} again={() => void m.again()} />
+              <Lines m={m} whole={whole} />
+            </>
+          )}
         </>
       )}
       {node}

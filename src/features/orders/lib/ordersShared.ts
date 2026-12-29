@@ -53,6 +53,8 @@ export type Order = {
   approved_on?: string | null
   approved_by?: string | null
   approval_ref?: string | null
+  /** The day the goods are ready to leave; the tab 0_ORDERS of SHIPMENTS groups by it */
+  ready_on?: string | null
 }
 
 export const STATUS: Record<Order['status'], { label: string; color: string }> = {

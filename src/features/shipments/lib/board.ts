@@ -71,6 +71,8 @@ export type Board = { tab: string; size: number; tabs: Count[]; rows: BoardRow[]
 
 /** The tab of the shipments that other organizations share; its rows come from another list */
 export const SHARED = 'SHARED'
+/** The tab in front: approved orders with goods still to ship (docs/adr/0068); its rows come from another list too */
+export const ORDERS = 'ORDERS'
 /** The nine of the owner, in the order of the work */
 const NINE: [string, string][] = [
   ['TRIGGER', 'TRIGGER'],
@@ -86,15 +88,16 @@ const NINE: [string, string][] = [
 const KNOWN = new Set(NINE.map(([key]) => key))
 export type Tab = Count & { label: string; nr?: number }
 
-/** The nine tabs with their numbers, then the phases of a process that an organization built itself, then what is shared. */
-export function tabsOf(counts: Count[], shared: number): Tab[] {
+/** The orders and the nine tabs with their numbers, then the phases of a process that an organization built itself, then what is shared. */
+export function tabsOf(counts: Count[], shared: number, orders: number): Tab[] {
+  const toShip = { key: ORDERS, label: 'ORDERS', nr: 0, n: orders, late: 0 }
   const nine = NINE.map(([key, label], i) => ({
     ...{ key, label, nr: i + 1, n: 0, late: 0 },
     ...counts.find(c => c.key === key),
   }))
   const own = counts.filter(c => !KNOWN.has(c.key)).map(c => ({ ...c, label: c.key }))
   const ours = shared ? [{ key: SHARED, label: 'SHARED WITH US', n: shared, late: 0 }] : []
-  return [...nine, ...own, ...ours]
+  return [toShip, ...nine, ...own, ...ours]
 }
 
 export type BoardQuery = { tab: string; module: string; search: string; page: number }

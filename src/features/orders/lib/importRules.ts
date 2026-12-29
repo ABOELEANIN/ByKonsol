@@ -128,6 +128,7 @@ export const importPayload = (o: ParsedOrder, kind: OrderKind, onExisting: OnExi
   approved_on: o.approved_on,
   approved_by: o.approved_by,
   approval_ref: o.approval_ref,
+  ready_on: o.ready_on,
   lines: o.lines,
   on_existing: onExisting,
 })
@@ -206,6 +207,7 @@ export const exportRowsOf = (orders: Order[]) =>
     incoterm: o.incoterm || '',
     currency: o.currency || '',
     ...approvalOf(o),
+    ready_on: o.ready_on || '',
     stakeholder_tax: o.stakeholders?.tax_id || '',
     stakeholder_name: o.stakeholders?.name || '',
     stakeholder_country: o.stakeholders?.country_code || '',

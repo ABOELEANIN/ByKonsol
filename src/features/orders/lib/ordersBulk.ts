@@ -204,6 +204,7 @@ export function ordersToCsv(
     approved_on?: string
     approved_by?: string
     approval_ref?: string
+    ready_on?: string
     stakeholder_tax: string
     stakeholder_name: string
     stakeholder_country: string
@@ -232,6 +233,7 @@ export function ordersToCsv(
     'Approved On',
     'Approved By',
     'Approval Number',
+    'Ready On',
   ]
   const rows = orders.flatMap(o =>
     o.lines.map(l =>
@@ -257,6 +259,7 @@ export function ordersToCsv(
         o.approved_on || '',
         o.approved_by || '',
         o.approval_ref || '',
+        o.ready_on || '',
       ]
         .map(csvCell)
         .join(','),

@@ -30,6 +30,9 @@ export function OrderHead({ m, draft }: { m: OrdersM; draft: Draft }) {
             onChange={e => setDraft({ ...draft, order_date: e.target.value })}
           />
         </Field>
+        <Field label="READINESS DAY">
+          <Input type="date" value={draft.ready_on} onChange={e => setDraft({ ...draft, ready_on: e.target.value })} />
+        </Field>
         <Field label="INCOTERM">
           <Select
             aria-label="Incoterm"

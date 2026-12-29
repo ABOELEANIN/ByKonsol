@@ -3,13 +3,16 @@ import { createClient } from '@/infra/supabase/client'
 import { recordOf, unread } from '@/shared/lib/answers'
 import { useLatest } from '@/shared/lib/useLatest'
 import { shipmentBoard } from '../data/board'
-import { SHARED, type Board, type BoardQuery } from '../lib/board'
+import { ORDERS, SHARED, type Board, type BoardQuery } from '../lib/board'
+
+/** These tabs show another list than the shipments of the board */
+const ELSEWHERE = [ORDERS, SHARED]
 
 /** The page SHIPMENTS: the chosen tab, module, search and page, and which shipment is open. `first` comes with the page. */
 export function useBoard(first: Board, wanted: string, moved: () => void, find = '') {
   const [board, setBoard] = useState(first)
   const [query, setQuery] = useState<BoardQuery>({ tab: first.tab, module: '', search: find, page: 1 })
-  const [shared, setShared] = useState(wanted === SHARED)
+  const [other, setOther] = useState(ELSEWHERE.includes(wanted) ? wanted : '')
   const [open, setOpen] = useState(() => first.rows.find(r => find && r.ref === find)?.id ?? '')
   const [why, setWhy] = useState('')
   const [busy, setBusy] = useState(false)
@@ -59,13 +62,14 @@ export function useBoard(first: Board, wanted: string, moved: () => void, find =
   useEffect(() => () => clearTimeout(typing.current), [])
   const go = (tab: string) => {
     window.history.replaceState(null, '', `/shipments?tab=${encodeURIComponent(tab)}`)
-    setShared(tab === SHARED)
-    if (tab !== SHARED) ask({ tab })
+    const elsewhere = ELSEWHERE.includes(tab)
+    setOther(elsewhere ? tab : '')
+    if (!elsewhere) ask({ tab })
   }
 
   return {
     ...{ board, query, busy, why, again, ask, go, open },
-    tab: shared ? SHARED : query.tab,
+    tab: other || query.tab,
     toggle: (id: string) => setOpen(open === id ? '' : id),
   }
 }

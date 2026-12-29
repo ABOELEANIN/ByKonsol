@@ -48,6 +48,7 @@ interface OrderIn {
   approved_on?: string
   approved_by?: string
   approval_ref?: string
+  ready_on?: string
   lines: OrderLineIn[]
 }
 
@@ -87,6 +88,12 @@ const HEADER_COLS = (k: OrderKind) => [
     note: 'Who approved it there. Empty: the person who uploads the file.',
   },
   { key: 'approval_ref', label: 'Approval Number', width: 20, note: 'The number of the approval in your ERP.' },
+  {
+    key: 'ready_on',
+    label: 'Ready On',
+    width: 16,
+    note: 'The day the goods are ready to leave. Empty: not known yet.',
+  },
 ]
 const DETAIL_COLS = (k: OrderKind) => [
   { key: 'order_no', label: `${KIND_LABEL[k].no} *`, width: 24, note: 'Must match an order number on the Header tab.' },
@@ -112,6 +119,9 @@ interface OrderOut extends OrderIn {
   stakeholder_country: string
 }
 
+/** Empty in the file: the readiness day that somebody entered in the app stays */
+const readyOf = (value: Parameters<typeof dateOf>[0]) => dateOf(value) || undefined
+
 function addOrder(h: Worksheet, d: Worksheet, o: OrderOut) {
   h.addRow([
     o.order_no,
@@ -124,6 +134,7 @@ function addOrder(h: Worksheet, d: Worksheet, o: OrderOut) {
     o.approved_on ? new Date(`${o.approved_on}T00:00:00Z`) : '',
     o.approved_by || '',
     o.approval_ref || '',
+    o.ready_on ? new Date(`${o.ready_on}T00:00:00Z`) : '',
   ])
   for (const l of o.lines)
     d.addRow([
@@ -334,6 +345,7 @@ export async function parseOrderWorkbook(
         approved_by: text(g('approved_by')),
         approval_ref: text(g('approval_ref')),
       }),
+      ready_on: readyOf(g('ready_on')),
       stakeholder: {
         tax_id: text(g('tax_id')),
         name: text(g('name')),

@@ -15,6 +15,7 @@ export type FieldKey =
   | 'approved_on'
   | 'approved_by'
   | 'approval_ref'
+  | 'ready_on'
   | 'line_no'
   | 'item_code'
   | 'description'
@@ -47,6 +48,7 @@ export const FIELDS: { key: FieldKey; label: string; required?: boolean; hint?: 
   { key: 'approved_on', label: 'Approved on', hint: 'The day of the approval in your ERP' },
   { key: 'approved_by', label: 'Approved by' },
   { key: 'approval_ref', label: 'Approval number' },
+  { key: 'ready_on', label: 'Readiness day', hint: 'The day the goods are ready to leave' },
   { key: 'line_no', label: 'Line number', hint: 'Empty numbers the lines 1, 2, 3 within each order' },
   { key: 'item_code', label: 'Internal goods/service code', required: true },
   { key: 'description', label: 'Description (Arabic or English, detected)' },
@@ -96,6 +98,7 @@ const SYN: Partial<Record<FieldKey, RegExp>> = {
   approved_on: /^(approved on|approval date|approved date|release date)$|تاريخ (الاعتماد|الموافقة)/i,
   approved_by: /^(approved by|approver|released by)$|(اعتمده|المعتمد)/i,
   approval_ref: /^(approval|release)[ _]*(no|number|ref|reference|id)$|رقم (الاعتماد|الموافقة)/i,
+  ready_on: /^(ready (on|date|day)|readiness (date|day)|goods ready( date)?|cargo ready( date)?|crd)$|تاريخ الجاهزية/i,
   line_no: /^(po )?line[ _]*(no|num|number)?$|^item no$|^line$/i,
   item_code: /item[ _]*(number|code|no)|goods\/service[ _]*code|sku|part[ _]*(no|number)|material|كود الصنف/i,
   description: /^(item|goods\/service)[ _]*description$|^description$|الوصف|البيان/i,
@@ -217,6 +220,7 @@ const orderOf = (get: Get, row: number): ParsedOrder => ({
   approved_on: toIsoDate(get('approved_on')) || undefined,
   approved_by: get('approved_by') || undefined,
   approval_ref: get('approval_ref') || undefined,
+  ready_on: toIsoDate(get('ready_on')) || undefined,
   stakeholder: {
     tax_id: get('stakeholder_tax_id'),
     name: get('stakeholder_name'),

@@ -90,6 +90,7 @@ export interface Draft {
   incoterm: string
   currency: string
   notes: string
+  ready_on: string
   approved_on: string
   approved_by: string
   approval_ref: string
@@ -109,6 +110,7 @@ export const emptyDraft = (): Draft => ({
   incoterm: '',
   currency: '',
   notes: '',
+  ready_on: '',
   ...{ approved_on: '', approved_by: '', approval_ref: '' },
   lines: [blankLine(1)],
 })
@@ -126,6 +128,7 @@ export const draftOf = (o: Order): Draft => ({
   incoterm: o.incoterm || '',
   currency: o.currency || '',
   notes: o.notes || '',
+  ready_on: o.ready_on || '',
   ...approvalOf(o),
   extra: o.extra || {},
   lines: o.lines.map(l => ({
@@ -178,6 +181,7 @@ export const payloadOf = (d: Draft, newParty: NewParty | null) => ({
   incoterm: d.incoterm,
   currency: d.currency,
   notes: d.notes,
+  ready_on: d.ready_on,
   ...approvalOf(d),
   extra: d.extra || {},
   lines: d.lines,

@@ -2,8 +2,14 @@ import { createClient } from '@/infra/supabase/server'
 import { getMe, mayOpenWholeRequest } from '@/infra/session/me'
 import { needed, recordOf } from '@/shared/lib/answers'
 import Link from 'next/link'
-import { ShipmentBoard, type Board } from '@/features/shipments/list'
-import { mayCreateShipments, mayPlanShipments, shipmentBoard, shipmentsSharedWithMe } from '@/features/shipments/pages'
+import { ShipmentBoard, type Board, type ToShip } from '@/features/shipments/list'
+import {
+  mayCreateShipments,
+  mayPlanShipments,
+  ordersToShip,
+  shipmentBoard,
+  shipmentsSharedWithMe,
+} from '@/features/shipments/pages'
 
 /** Purchasing, Sales and the managers create shipping requests; the others only see them */
 async function createsShipments(supabase: Awaited<ReturnType<typeof createClient>>) {
@@ -47,8 +53,9 @@ export default async function ShipmentsPage(props: { searchParams: Promise<Asked
   const asked = await props.searchParams
   const [wanted, find] = [one(asked.tab), one(asked.find)]
   const supabase = await createClient()
-  const [list, shared, mayCreate, plans, me] = await Promise.all([
-    shipmentBoard(supabase, { tab: wanted === 'SHARED' ? '' : wanted, search: find }),
+  const [list, toShip, shared, mayCreate, plans, me] = await Promise.all([
+    shipmentBoard(supabase, { tab: ['SHARED', 'ORDERS'].includes(wanted) ? '' : wanted, search: find }),
+    ordersToShip(supabase, { search: find }),
     shipmentsSharedWithMe(supabase),
     createsShipments(supabase),
     mayPlanShipments(supabase),
@@ -108,6 +115,7 @@ export default async function ShipmentsPage(props: { searchParams: Promise<Asked
       <ShipmentBoard
         first={first}
         shared={needed(shared) ?? []}
+        toShip={recordOf<ToShip>(needed(toShip))}
         {...{ wanted, find }}
         whole={mayOpenWholeRequest(me)}
       />

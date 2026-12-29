@@ -44,7 +44,7 @@ const asked = () =>
   calls.calls.filter((c: Call) => c.on === 'rpc.fn_shipment_board').map(c => c.value as Record<string, unknown>)
 const settle = (ms = 20) => act(async () => void (await new Promise(r => setTimeout(r, ms))))
 const show = (first: Board, more: object = {}) =>
-  partOf(ShipmentBoard, { first, shared: [], wanted: '', whole: true, ...more })
+  partOf(ShipmentBoard, { first, shared: [], toShip: null, wanted: '', whole: true, ...more })
 const line = (p: { at: Element }) => p.at.querySelector<HTMLButtonElement>('button[aria-expanded]')!
 /** Opens the cards of the opened shipment: every card starts closed. Another line would close this one. */
 const cards = async (p: { at: Element }) => {
@@ -66,17 +66,17 @@ beforeEach(() => {
   window.history.replaceState(null, '', '/shipments')
 })
 
-it('has the nine tabs in the order of the work, then own phases, and what is shared last', () => {
+it('has the orders and the nine tabs in the order of the work, then own phases, and what is shared last', () => {
   const counts = [
     { key: 'QUALITY', n: 2, late: 1 },
     { key: 'CUSTOMS', n: 4, late: 0 },
     { key: 'JOURNEY', n: 3, late: 0 },
   ]
-  expect(tabsOf(counts, 0).map(t => `${t.nr ?? ''}_${t.label} ${t.n}`)).toEqual([
-    ...['1_TRIGGER 0', '2_PLANNING 0', '3_SHIPMENT 0', '4_JOURNEY 3', '5_Arrived 0', '6_Customs 4'],
+  expect(tabsOf(counts, 0, 6).map(t => `${t.nr ?? ''}_${t.label} ${t.n}`)).toEqual([
+    ...['0_ORDERS 6', '1_TRIGGER 0', '2_PLANNING 0', '3_SHIPMENT 0', '4_JOURNEY 3', '5_Arrived 0', '6_Customs 4'],
     ...['7_DELIVERED 0', '8_ON HOLD 0', '9_CANCELLED 0', '_QUALITY 2'],
   ])
-  expect(tabsOf([], 3).at(-1)).toMatchObject({ label: 'SHARED WITH US', n: 3 })
+  expect(tabsOf([], 3, 0).at(-1)).toMatchObject({ label: 'SHARED WITH US', n: 3 })
   const moving = ['TRIGGER', 'PLANNING', 'SHIPMENT', 'CUSTOMS', 'QUALITY', 'ON_HOLD', 'DELIVERED', 'CANCELLED'].filter(
     isMoving,
   )
@@ -236,7 +236,7 @@ it('a request opens on the card that it needs, and asks again after the page was
     await cards(p)
     expect(p.button('PLAN THE ROUTE')).toBeTruthy()
   })
-  await p.show({ first: wants('MOVEMENT'), shared: [], wanted: '', whole: true })
+  await p.show({ first: wants('MOVEMENT'), shared: [], toShip: null, wanted: '', whole: true })
   await vi.waitFor(async () => {
     await settle()
     await cards(p)
