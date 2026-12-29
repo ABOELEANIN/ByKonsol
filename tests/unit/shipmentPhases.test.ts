@@ -66,11 +66,24 @@ describe('the process on the page of a shipment', () => {
 
   it('ends with THE SHIPMENT and THE JOURNEY, without a process of its own', () => {
     const m = { id: 's', reference: null, color: '#fff', canSkip: true, tools: [], created: '2026-12-27T10:00:00Z' }
-    const none = { carrier: null, vessel: null, voyage: null, docs: null, gate: null, etd: null, eta: null }
+    const none = {
+      carrier: null,
+      vessel: null,
+      voyage: null,
+      docs: null,
+      gate: null,
+      etd: null,
+      eta: null,
+      confirmation: null,
+      loading: null,
+    }
     const shown = (atd: string | null, more: object = {}) =>
       renderToStaticMarkup(
         createElement(PhaseList, {
-          ...{ steps: [], m: { ...m, journey: { now: { ...none, atd, ata: null }, booking: null }, ...more } },
+          ...{
+            steps: [],
+            m: { ...m, journey: { now: { ...none, atd, ata: null }, booking: null, finished: false }, ...more },
+          },
         }),
       )
     expect(shown(null)).toMatch(/THE SHIPMENT.*has its number.*27 Dec 2026.*THE JOURNEY.*Waits for the Logistics team/)

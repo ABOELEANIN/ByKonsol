@@ -2,15 +2,19 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { Btn } from '@/shared/ui/kit'
-import type { Journey } from '../../lib/journey'
+import { answerKeys, type Journey } from '../../lib/journey'
+import { Acids, LoadingView } from './bookingBoxes'
+import { AfterBooking } from './bookingPapers'
 import { PlanFrame } from './EditCard'
 import { JourneyForm, type Doing } from './JourneyForm'
 import { DetailsView, Part, RouteView, Standing } from './journeyParts'
 import { Said } from './TenderRates'
 
+const lacksAcid = (j: Journey) => !!j.acids?.some(a => !a.no)
+
 /** What the Logistics team can do now, and the words on its button */
 function doingsOf(j: Journey): [Doing, string][] {
-  const asks = j.open && !!j.provider
+  const asks = j.open && !!j.provider && !lacksAcid(j)
   return [
     ...(asks ? [['send', j.booking ? 'REQUEST AGAIN' : 'REQUEST A BOOKING'] satisfies [Doing, string]] : []),
     ...(j.open && j.booking && !j.booking.answered ? [['answer', 'ENTER THE ANSWER'] satisfies [Doing, string]] : []),
@@ -21,11 +25,10 @@ function doingsOf(j: Journey): [Doing, string][] {
 function BookingPart({ j }: { j: Journey }) {
   if (j.booking) return <Standing booking={j.booking} of={j} />
   if (!j.open) return null
+  if (!j.provider) return <Said text="A booking needs a service provider: this shipment has none yet." />
   return (
     <Said
-      text={
-        j.provider ? 'No booking is requested yet.' : 'A booking needs a service provider: this shipment has none yet.'
-      }
+      text={lacksAcid(j) ? 'Fill in the ACID number before the booking is requested.' : 'No booking is requested yet.'}
     />
   )
 }
@@ -47,14 +50,19 @@ export default function JourneyCard({ shipmentId, journey }: { shipmentId: strin
       <Part title="ROUTE, FROM THE MOVEMENT">
         <RouteView of={j} />
       </Part>
+      {j.acids && <Acids {...{ id: shipmentId, acids: j.acids, may: j.may && j.running, onDone: done }} />}
       <Part title="BOOKING">
         <BookingPart j={j} />
         {doing ? (
           <JourneyForm key={doing} id={shipmentId} journey={j} doing={doing} onDone={done} />
         ) : (
-          <DetailsView of={j} keys={j.fields.show} />
+          <>
+            <DetailsView of={j} keys={[...j.fields.show, ...(j.booking ? answerKeys(j) : [])]} />
+            <LoadingView parties={j.parties} />
+          </>
         )}
       </Part>
+      {!doing && <AfterBooking<Journey> {...{ id: shipmentId, of: j, may: j.may, logistics: true, onDone: done }} />}
       {doing !== 'edit' && (
         <Part title="AFTER THE GOODS LEFT">
           <DetailsView of={j} keys={['atd', 'ata']} />

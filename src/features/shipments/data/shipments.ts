@@ -24,6 +24,27 @@ export const sendBooking = (db: Db, args: RpcArgs<'fn_booking_send'>) => db.rpc(
 /** public.fn_booking_answer: the answer of the service provider, or of the Logistics team for it. */
 export const answerBooking = (db: Db, args: RpcArgs<'fn_booking_answer'>) => db.rpc('fn_booking_answer', args)
 
+/** public.fn_booking_acid_save: the ACID number of each shipper, before a booking is requested. */
+export const saveAcids = (db: Db, args: RpcArgs<'fn_booking_acid_save'>) => db.rpc('fn_booking_acid_save', args)
+
+/** public.fn_booking_step: a step until the goods are on board is done on a day, or not done yet (no day). */
+export const bookingStep = (db: Db, shipment: string, code: string, on: string | null) =>
+  db.rpc('fn_booking_step', { p_shipment: shipment, p_code: code, p_on: on as string })
+
+/** public.fn_booking_draft_decide: the Logistics team approves the draft of a bill, or says what has to be corrected. */
+export const decideDraft = (db: Db, args: RpcArgs<'fn_booking_draft_decide'>) => db.rpc('fn_booking_draft_decide', args)
+
+const papers = (db: Db) => db.storage.from('documents')
+/** Puts the file in the folder of the sender (bucket documents), then public.fn_booking_draft: it is the draft of this bill now. */
+export async function sendDraft(db: Db, folder: string, bill: string, file: File) {
+  const path = `${folder}/bookings/${bill}/${Date.now()}-${file.name.replace(/[^\w.-]+/g, '_')}`
+  const put = await papers(db).upload(path, file, { contentType: file.type || undefined })
+  if (put.error) return { data: null, error: put.error }
+  return db.rpc('fn_booking_draft', { p_bill: bill, p_path: path, p_name: file.name })
+}
+/** A link to the file of a draft that works for 5 minutes. */
+export const draftUrl = (db: Db, path: string) => papers(db).createSignedUrl(path, 300)
+
 /** /api/shipments/booking: the e-mail of a booking request, and whether it went to anyone; the request stands in the portal anyway. */
 export async function mailBooking(shipment: string): Promise<boolean> {
   try {

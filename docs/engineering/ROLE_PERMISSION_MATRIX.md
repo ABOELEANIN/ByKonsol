@@ -373,6 +373,8 @@ Empty: nobody.
 | ops.approval_notice                          | SL      |      |        |        |
 | ops.approval_setting                         | SL      |      |        |        |
 | ops.booking                                  | SLDI    |      |        |        |
+| ops.booking_bill                             | SLDI    |      |        |        |
+| ops.booking_loading                          | SLDI    |      |        |        |
 | ops.charge                                   | SLDIU   | SLDI | SLDI   | SL     |
 | ops.commercial_invoice                       | SLDIU   | SLDI | SLDI   | SL     |
 | ops.commercial_invoice_line                  | SLDIU   | SLDI | SLDI   | SLDI   |

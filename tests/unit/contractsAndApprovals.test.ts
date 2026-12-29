@@ -13,7 +13,7 @@ import { ContractsClient } from '@/features/contracts'
 import { freeMeasures, newContract, newLine as contractLine, toSave } from '@/features/contracts/lib/contract'
 import { LandedClient } from '@/features/landed'
 import { taxGap } from '@/features/landed/lib/bills'
-import { priceForm, sentPrice } from '@/features/landed/lib/landed'
+import { priceForm, sentPrice, sizesFor } from '@/features/landed/lib/landed'
 
 let server: ReturnType<typeof fakeDb>
 let page: Awaited<ReturnType<typeof partOf<never>>>
@@ -162,6 +162,7 @@ describe('contracts: prices in steps, taxes and service levels', () => {
       ...{ id: 'p1', contract_id: 'k1', contract: 'Line C-1', charge_code: 'FREIGHT', basis: 'TEU', price: 100 },
       ...{ minimum: null, port_code: null, port_role: 'POD', feet: null, free_days: null, currency: 'EGP' },
       ...{ valid_from: null, valid_to: null, used: null, step_way: 'EACH', tax_pct: 14 },
+      ...{ mot_codes: ['FCL'], freight_code: null, country_code: null, product_code: null },
       steps: [{ from: 10, price: 90 }],
     }
     await open(LandedClient, {
@@ -169,6 +170,11 @@ describe('contracts: prices in steps, taxes and service levels', () => {
         ...{ on: true, currency: 'EGP', services: [], shipments: [], prices: [PRICE], consignments: [] },
         types: [{ charge_code: 'FREIGHT', name: 'Freight', basis: 'VALUE', treatment: 'STOCK', used: true }],
         contracts: [{ id: 'k1', name: 'Line C-1', currency: 'EGP', valid_to: null }],
+        sizes: [
+          { mot: 'FCL', code: '40HC', basis: 'CONTAINER' },
+          { mot: 'DOM', code: 'TMN', basis: 'TRUCK' },
+          { mot: 'FEX', code: '<10KGM', basis: 'KG' },
+        ],
       },
     })
     await page.press('PRICES OF CONTRACTS')
@@ -181,6 +187,44 @@ describe('contracts: prices in steps, taxes and service levels', () => {
       ...{ step_way: 'ALL', tax_pct: '5' },
       steps: [{ from: '10', price: '90' }],
     })
+    await page.press('EDIT')
+    await page.fill('PRICE FOR', 'TRUCK')
+    await page.fill('TRUCK', 'TMN')
+    await page.fill('COUNTRY THE GOODS COME FROM', 'tr')
+    await page.fill('PRODUCT', 'FAB-1')
+    await page.press('SAVE')
+    expect(sent('fn_lcm_price_save').p).toMatchObject({
+      ...{ basis: 'TRUCK', freight_code: 'TMN', country_code: 'TR', product_code: 'FAB-1', mot_codes: ['FCL'] },
+    })
+  })
+  it('offers the steps of weight of the modes that are chosen', () => {
+    const sizes = [
+      { mot: 'FEX', code: '<10KGM', basis: 'KG' },
+      { mot: 'DEX', code: '<10KGM', basis: 'KG' },
+      { mot: 'AFR', code: '<45KGM', basis: 'KG' },
+      { mot: 'DOM', code: 'TMN', basis: 'TRUCK' },
+    ]
+    const of = (basis: string, ...mot_codes: string[]) => sizesFor(sizes, { basis, mot_codes }).map(s => s.value)
+    expect(of('KG')).toEqual(['<10KGM', '<45KGM'])
+    expect(of('KG', 'AFR')).toEqual(['<45KGM'])
+    expect(of('TRUCK', 'FCL')).toEqual(['TMN'])
+  })
+  it('shows the prices of a tariff under their service', async () => {
+    const price = {
+      ...{ charge: 'DO', name: 'Delivery order', service: 'Delivery Order Fees', names: null, basis: 'CONSIGNMENT' },
+      ...{ price: 80, minimum: null, free: null, feet: null, mots: ['FCL'], code: null, country: null },
+      ...{ product: null, port: null },
+    }
+    const c = {
+      ...{ id: 'k1', tenant_id: 't1', party_kind: 'AUTHORITY', party_name: 'Line', contract_no: null, currency: 'USD' },
+      ...{ valid_from: '2026-01-01', valid_to: null, doc_path: null, doc_name: null, note: null, may_change: true },
+      ...{ is_tariff: true, lines: [], prices: [price, { ...price, price: 50, mots: ['LCL'] }] },
+    }
+    await open(ContractsClient, { 'rpc.fn_contracts': [c] }, { tenantId: 't1', isAdmin: false })
+    expect(page.text()).toContain('Authority (port, road, customs)')
+    expect(page.text().match(/Delivery Order Fees/g)).toHaveLength(1)
+    expect(page.text()).toContain('80 USD Consignment FCL')
+    expect(page.text()).toContain('50 USD Consignment LCL')
   })
   it('shows whether a service level was kept, and saves another one after the contract', async () => {
     const level = { measure: 'PORT_DAYS', days: 5, share: 90, n: 4, kept: 3, average: 5.5, met: false }
