@@ -262,11 +262,10 @@ export default function FeatureSettings({ company }: { company?: string }) {
 // MODULE BADGES SPLIT (20 Dec 2026, owner): wherever the app shows the FOU/FIN/LOU/LIN badges (side menu,
 // Settings > SYSTEM), show two labelled rows: LOGISTICS MODULES and COMPLIANCE MODULES (Customs + the
 // compliance modules switched ON for the company). Since 30 Dec 2026 (owner) CST, the start of all compliance modules,
-// stands beside its title and LOG beside LOGISTICS MODULES. Finds the badge row by its texts, so it works on any layout.
+// stands on the line of its title and LOG on that of LOGISTICS MODULES. Finds the badge row by its texts, so it works on any layout.
 const LOGI = ['FOU', 'FIN', 'LOU', 'LIN']
 const LOG = { code: 'LOG', name: 'Logistics' }
 const MOD_COLORS: Record<string, string> = {
-  LOG: '#6366F1',
   CST: '#0EA5E9',
   LCM: '#EAB308',
   EDF: '#14B8A6',
@@ -304,15 +303,33 @@ const badgeTitle = (text: string) => {
   d.textContent = text
   // capitals by style: the translator may give the text back in small letters, as the registration form writes it
   d.style.cssText =
-    "text-transform:uppercase;font-size:10px;letter-spacing:.08em;font-weight:600;opacity:.65;font-family:'Poppins',sans-serif"
+    "text-transform:uppercase;font-weight:700;letter-spacing:.02em;line-height:1.2;white-space:nowrap;min-width:0;font-family:'Poppins',sans-serif"
   return d
 }
+/** Both titles of a row in one size: 13 px, or smaller where the words of a language would not fit beside the badge. */
+function fitTitles(row: HTMLElement) {
+  const titles = Array.from(row.querySelectorAll<HTMLElement>('[data-byk-mb="l"]'))
+  let size = 13
+  do titles.forEach(t => (t.style.fontSize = size + 'px'))
+  while (titles.some(t => t.scrollWidth > t.clientWidth) && (size -= 0.5) >= 9)
+}
+const fitAll = () => document.querySelectorAll<HTMLElement>('[data-byk-mb-done]').forEach(fitTitles)
 /** The pages that the badges beside the titles open. */
 const BADGE_PAGES: Record<string, string> = { LOG: '/shipments', CST: '/customs' }
+/** LOG and CST are red with a thick outline, so that they stand out from the modules of their group (owner, 30 Dec 2026). */
+const HEAD_LOOK: Partial<CSSStyleDeclaration> = {
+  background: '#DC2626',
+  color: '#FFFFFF',
+  borderWidth: '2px',
+  // darker than the red in a light theme, lighter in a dark one
+  borderColor: 'color-mix(in srgb, #DC2626 45%, var(--byk-text))',
+  fontWeight: '600',
+}
 type Opener = { may: string[]; go: (href: string) => void }
 /** The badge of a module that a group starts from. It opens its page when that page is in the menu of the person. */
 function headBadge(first: HTMLElement, m: Module, { may, go }: Opener) {
   const badge = badgeLike(first, m)
+  Object.assign(badge.style, HEAD_LOOK)
   const href = BADGE_PAGES[m.code]
   if (!may.includes(href)) return badge
   const link = document.createElement('a')
@@ -327,11 +344,12 @@ function headBadge(first: HTMLElement, m: Module, { may, go }: Opener) {
   })
   return link
 }
-/** The line above a group: its title, and beside it the badge of the module that the group starts from. */
+/** The line above a group: its title, and the badge of the module that the group starts from. In the side menu the title
+ *  stands where reading starts and the badge at the other end: right in English, left in Arabic (owner, 30 Dec 2026). */
 function headLine(text: string, badge: HTMLElement | null, right: boolean) {
   const line = document.createElement('div')
   line.dataset.bykMb = 'h'
-  line.style.cssText = `display:flex;align-items:center;gap:6px;flex-basis:100%;width:100%;margin:2px 0 0;justify-content:${right ? 'flex-end' : 'flex-start'}`
+  line.style.cssText = `display:flex;align-items:center;gap:6px;flex-basis:100%;width:100%;margin:2px 0 0;justify-content:${right ? 'flex-end' : 'space-between'}`
   line.append(badgeTitle(text), ...(badge ? [badge] : []))
   return line
 }
@@ -411,6 +429,12 @@ function splitRow(r: HTMLElement, on: Module[], off: string[], opener: Opener) {
   r.insertBefore(headLine('LOGISTICS MODULES', headBadge(first, LOG, opener), right), first)
   r.append(headLine('COMPLIANCE MODULES', cst ? headBadge(first, cst, opener) : null, right), ...others)
   if (!cst) r.append(noneBadge())
+  fitTitles(r)
+  // the translator writes the words of the language into the titles later
+  const words = new MutationObserver(() => fitTitles(r))
+  for (const t of r.querySelectorAll('[data-byk-mb="l"]')) {
+    words.observe(t, { characterData: true, childList: true, subtree: true })
+  }
 }
 
 /** @param may the pages in the menu of the person: LOG and CST open theirs only then */
@@ -488,8 +512,10 @@ export function useModuleBadgeSplit(may: string[] = []) {
     })
     mo.observe(document.body, { childList: true, subtree: true })
     window.addEventListener('byk-modules-changed', read)
+    document.fonts?.addEventListener('loadingdone', fitAll)
     return () => {
       off = true
+      document.fonts?.removeEventListener('loadingdone', fitAll)
       if (t) clearTimeout(t)
       clearTimeout(retry)
       mo.disconnect()
