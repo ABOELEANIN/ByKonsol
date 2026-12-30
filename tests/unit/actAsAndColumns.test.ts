@@ -832,7 +832,7 @@ describe('the days at a port', () => {
   })
 
   it('an export was loaded in its free days', async () => {
-    const { s } = ship({ free: 14, out: at(4), back: at(4) })
+    const { s } = ship({ free: 14, out: at(4), back: at(4), since: at(12) })
     expect((await draw(ShipPortDays, { s: { ...s, direction: 'EXPORT' } })).text()).toMatch(/Loaded in the free days/)
   })
 

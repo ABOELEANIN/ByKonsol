@@ -279,9 +279,15 @@ describe('demurrage and storage of a shipment', () => {
     entered.id = 'entered'
     await page.type('2026-12-18T10:00', '#entered')
     expect(box('LOADED ON THE VESSEL')).toBeDefined()
+    const taken = box('EMPTY CONTAINERS PICKED UP')!
+    taken.id = 'taken'
+    await page.type('2026-12-15T10:00', '#taken')
     await page.press('SAVE')
     expect(args('fn_shipment_port_days_save')).toMatchObject({
-      p_data: { at: new Date('2026-12-18T10:00').toISOString(), out: '' },
+      p_data: {
+        ...{ at: new Date('2026-12-18T10:00').toISOString(), out: '' },
+        taken: new Date('2026-12-15T10:00').toISOString(),
+      },
     })
   })
 

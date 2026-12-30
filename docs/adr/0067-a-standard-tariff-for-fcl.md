@@ -1,6 +1,6 @@
 # 0067. One standard tariff of demurrage and storage for every FCL import and export
 
-- Status: Accepted
+- Status: Accepted, with later rules for detention ([ADR 0075](0075-detention-after-the-port.md)) and for exports ([ADR 0076](0076-free-days-of-exports.md))
 - Date: 2026-12-29
 
 ## Context

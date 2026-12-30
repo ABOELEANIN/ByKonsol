@@ -255,6 +255,10 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
   first day, 250 EGP for 20 feet and 400 EGP for 40 or 45 feet. My MAP, the landed cost and the page of the contracts show it.
 - The standard tariff and the two timers count for FCL exports too: at the port of loading, from the day the containers entered the port until they are loaded on the vessel. The card DEMURRAGE AND STORAGE of
   an export takes both dates.
+- For an FCL import demurrage counts until the container leaves the port, and detention from there until the empty container is returned. The 14 free days are one total for both. My MAP shows a third timer,
+  DETENTION, and the days of the containers in the landed cost show both parts.
+- For an FCL export storage has 7 free days from the day the full containers entered the port, and detention 10 free days from the day the empty containers were picked up. Both end when the containers are loaded
+  on the vessel. The charge of the shipping line is called detention there.
 
 ### Documentation
 

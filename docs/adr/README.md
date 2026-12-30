@@ -80,5 +80,7 @@ supersedes it.
 | [0072](0072-every-site-has-a-place.md)                               | Every site has a UN/LOCODE or a location of LOCATIONS & SITES                               | Accepted |
 | [0073](0073-step-five-by-flow.md)                                    | STEP 5 is customs for FIN and FOU, unloading for LIN and loading for LOU                    | Accepted |
 | [0074](0074-the-customs-file-of-a-shipment.md)                       | Every shipment that customs clears has a customs file: question, route, checklist, facts    | Accepted |
+| [0075](0075-detention-after-the-port.md)                             | An import has demurrage in the port and detention after it, with one total of free days     | Accepted |
+| [0076](0076-free-days-of-exports.md)                                 | An FCL export has 7 free days of storage and 10 of detention, each from its own day         | Accepted |
 
 Template: copy [`template.md`](template.md).

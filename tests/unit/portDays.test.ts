@@ -5,6 +5,7 @@ import {
   clocksOf,
   clockText,
   demurrageOf,
+  detentionOf,
   storageOf,
   urgentClocks,
   type Port,
@@ -93,6 +94,48 @@ describe('containers with dates of their own', () => {
     }))
 })
 
+describe('demurrage and detention of an import share the free days', () => {
+  const of = (more: Partial<Port>, rest: Partial<Ship> = {}) => {
+    const s = { ...ship({ at: ago(20), free: 14, day: 50, ...more }), ...rest } as Ship
+    const [d, a] = [demurrageOf(s, NOW), detentionOf(s, NOW)]
+    return [d?.over, d?.cost, d?.running, a && [a.free, a.over, a.cost, a.running]]
+  }
+  it('in the port all of it is demurrage', () => expect(of({})).toEqual([6, 300, true, null]))
+  it('after 5 days in the port detention has 9 free days left', () =>
+    expect(of({ out: ago(15) })).toEqual([0, 0, false, [9, 6, 300, true]]))
+  it('after 16 days in the port it has none left', () =>
+    expect(of({ out: ago(4), back: ago(1) })).toEqual([2, 100, false, [0, 3, 150, false]]))
+  it('a dearer period goes on in detention', () => {
+    const steps = [
+      { from: 15, price: 50 },
+      { from: 18, price: 90 },
+    ]
+    expect(of({ day: null, steps, units: 1, out: ago(4) })).toEqual([2, 100, false, [0, 4, 320, true]])
+  })
+  it('containers with days of their own are split by the database', () => {
+    const boxes = {
+      over: 6,
+      running: true,
+      cost: 500,
+      cur: 'USD',
+      gone: true,
+      port_over: 2,
+      away_over: 4,
+      port_cost: 200,
+    }
+    expect(of({ out: ago(4), boxes })).toEqual([2, 200, false, [null, 4, 300, true]])
+  })
+  it('containers with only a day out of the port of their own', () => {
+    const each = [ago(9), ago(4)].map(out => ({ no: 'A', at: ago(20), ends: ago(6), back: null, out }))
+    expect(of({ each })).toEqual([2, 100, false, [0, 4, 200, true]])
+  })
+  it('an export has detention only', () =>
+    expect(of({ at: ago(6), since: ago(20), out: ago(4), back: ago(4) }, { direction: 'EXPORT' })).toEqual([
+      ...[undefined, undefined, undefined],
+      [14, 2, 100, false],
+    ]))
+})
+
 describe('the timers of each container', () => {
   const box = (more: Partial<PortBox> = {}): PortBox => ({
     ...{ no: 'TESTU0000011', size: '40HC', at: ago(10), ends: ago(-4), back: null, out: null },
@@ -101,8 +144,8 @@ describe('the timers of each container', () => {
   const each = (...boxes: PortBox[]) => ship({ at: ago(10), store_free: 3, each: boxes })
   it('demurrage counts down, storage counts up', () => {
     const at = (now: number) => clocksOf(each(box()), now)[0]
-    expect([at(NOW).demurrage?.ms, at(NOW).stored.ms]).toEqual([4 * DAY, 10 * DAY])
-    expect([at(NOW + 1000).demurrage?.ms, at(NOW + 1000).stored.ms]).toEqual([4 * DAY - 1000, 10 * DAY + 1000])
+    expect([at(NOW).demurrage?.ms, at(NOW).stored?.ms]).toEqual([4 * DAY, 10 * DAY])
+    expect([at(NOW + 1000).demurrage?.ms, at(NOW + 1000).stored?.ms]).toEqual([4 * DAY - 1000, 10 * DAY + 1000])
   })
   it('after the free days the time over them counts up', () =>
     expect(clocksOf(each(box({ ends: ago(2) })), NOW)[0].demurrage).toMatchObject({
@@ -111,11 +154,40 @@ describe('the timers of each container', () => {
   it('stop when the container left and came back, each on its own', () => {
     const s = each(box({ out: ago(8), back: ago(1), over: 2 }), box({ no: 'TESTU0000022' }))
     const [a, b] = clocksOf(s, NOW)
-    expect([a.demurrage, a.stored]).toMatchObject([
+    expect([a.demurrage, a.detention, a.stored]).toMatchObject([
+      { running: false, days: null },
       { running: false, days: 2 },
       { running: false, days: 2 },
     ])
-    expect([b.demurrage?.running, b.stored.running]).toEqual([true, true])
+    expect([b.demurrage?.running, b.stored?.running]).toEqual([true, true])
+  })
+  it('an import that left the port counts detention, with the free days that are left', () => {
+    const one = (more: Partial<PortBox>) => clocksOf(each(box(more)), NOW)[0]
+    const away = one({ out: ago(8) })
+    expect(away.demurrage).toMatchObject({ running: false, words: 'Left the port in the free days' })
+    expect(away.detention).toMatchObject({ running: true, ms: 4 * DAY, words: 'until detention' })
+    // two days over in the port, then three outside it
+    const over = one({ ends: ago(5), out: ago(3) })
+    expect([over.demurrage?.days, over.detention?.ms, over.detention?.words]).toEqual([2, 3 * DAY, 'in detention'])
+    const back = one({ ends: ago(5), out: ago(3), back: ago(1) })
+    expect([back.demurrage?.days, back.detention?.days]).toEqual([2, 2])
+    expect(one({}).detention).toBeNull()
+  })
+  it('the list and the count of free days ending follow detention after the port', () => {
+    const s = each(box({ ends: ago(2), out: ago(5) }))
+    expect(urgentClocks(s, NOW).map(c => c.words)).toEqual(['in detention'])
+    expect(inKpi(s, 'FREE_DAYS', NOW)).toBe(true)
+  })
+  it('an export has detention instead of demurrage, until it is loaded', () => {
+    const since = ago(10)
+    const s = { ...each(box({ since, out: ago(2), back: ago(2) })), direction: 'EXPORT' } as Ship
+    expect(clocksOf(s, NOW)[0]).toMatchObject({ demurrage: null, detention: { words: 'Loaded in the free days' } })
+    const open = (more: Partial<PortBox>) => ({ ...each(box(more)), direction: 'EXPORT' }) as Ship
+    const words = (more: Partial<PortBox>) => urgentClocks(open(more), NOW).map(c => c.words)
+    expect(words({ since })).toEqual(['in storage', 'until detention'])
+    // picked up, not in the port yet; or in the port, and nobody wrote down when the empty one was picked up
+    expect(words({ since, at: null })).toEqual(['until detention'])
+    expect(words({})).toEqual(['in storage'])
   })
   it('the list shows the container with the least time left, or the most time over', () => {
     const first = (...ends: number[]) => urgentClocks(each(...ends.map(n => box({ ends: ago(n) }))), NOW)[1].ms / DAY
@@ -124,7 +196,7 @@ describe('the timers of each container', () => {
   it('demurrage is for FCL only, storage for every load', () => {
     const of = (load: string) => clocksOf({ ...each(box()), load } as Ship, NOW)[0]
     expect([of('FCL').demurrage !== null, of('LCL').demurrage, of('CNS').demurrage]).toEqual([true, null, null])
-    expect(of('LCL').stored.running).toBe(true)
+    expect(of('LCL').stored?.running).toBe(true)
   })
   it('without a list of containers the days of the shipment count for each number', () => {
     const s = { ...ship({ at: ago(4), free: 14 }), containers: ['A', 'B'] } as Ship

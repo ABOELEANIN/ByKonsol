@@ -5,6 +5,8 @@ export type PortDays = {
   export?: boolean
   /** arrived; an export: its containers entered the port of loading */
   at: string | null
+  /** of an export: the empty containers were picked up */
+  taken?: string | null
   out: string | null
   back: string | null
   free: number | null
@@ -36,6 +38,7 @@ const moment = (box: string) => (box ? new Date(box).toISOString() : '')
 
 export const portDaysForm = (p: PortDays): PortDaysForm => ({
   at: toBox(p.at),
+  taken: toBox(p.taken ?? null),
   out: toBox(p.out),
   back: toBox(p.back),
   free: text(p.free),
@@ -54,6 +57,7 @@ export const portDaysForm = (p: PortDays): PortDaysForm => ({
 export const portDaysToSave = (f: PortDaysForm): PortDaysForm => ({
   ...f,
   at: moment(f.at),
+  taken: moment(f.taken),
   out: moment(f.out),
   back: moment(f.back),
 })

@@ -199,7 +199,10 @@ export type Box = {
   running: boolean
   days: number | null
   free_days: number | null
+  /** demurrage and detention together */
   charged_days: number | null
+  /** demurrage alone: until it left the port; none for an export */
+  port_charged: number | null
   amount: number | null
   currency: string | null
   source: string | null

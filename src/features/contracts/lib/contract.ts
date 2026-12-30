@@ -52,7 +52,9 @@ export type Contract = {
   currency: string
   /** A tariff of an authority, a port or a terminal, not a price that was agreed */
   is_tariff?: boolean
-  /** Counts for every FCL import and export without a contract, a chosen tariff or typed values */
+  /** Which FCL shipments a standard tariff counts for */
+  standard_for?: 'IMPORT' | 'EXPORT' | null
+  /** Counts for every one of them without a contract, a chosen tariff or typed values */
   is_standard?: boolean
   doc_path: string | null
   doc_name: string | null
@@ -99,6 +101,12 @@ export const SERVICE = [
   { value: 'DDEM', label: 'Demurrage' },
   { value: 'DSTG', label: 'Storage' },
 ]
+/** The shipping line's charge for an export is detention, the days of an import begin as demurrage */
+export const serviceName = (svc: string, c: Contract) =>
+  svc === 'DDEM' && c.standard_for === 'EXPORT' ? 'Detention' : labelIn(SERVICE, svc)
+/** Which shipments a standard tariff counts for */
+export const standardName = (c: Contract) =>
+  c.standard_for === 'EXPORT' ? 'Standard for every FCL export' : 'Standard for every FCL import'
 export const SIZE = [
   { value: '20', label: '20 ft' },
   { value: '40', label: '40 ft' },

@@ -9,7 +9,8 @@ import {
   isOver,
   labelIn,
   PARTY,
-  SERVICE,
+  serviceName,
+  standardName,
   SIZE,
   toForm,
   type Contract,
@@ -21,18 +22,18 @@ const Word = ({ children }: { children: string }) => <span>{children}</span>
 const Value = ({ children }: { children: React.ReactNode }) => <span translate="no">{children}</span>
 
 /** One line in words: service, port, size, free days and the price from each day on */
-function LineText({ l, currency }: { l: Line; currency: string }) {
+function LineText({ l, c }: { l: Line; c: Contract }) {
   return (
     <div style={{ padding: '2px 0' }}>
       <b>
-        <Word>{labelIn(SERVICE, l.svc)}</Word>
+        <Word>{serviceName(l.svc, c)}</Word>
       </b>{' '}
       · {l.port ? <Value>{l.port}</Value> : <Word>Every port</Word>} ·{' '}
       <Word>{l.size ? labelIn(SIZE, l.size) : 'Every size'}</Word> · <Word>Free days</Word> <Value>{l.free}</Value>
       {l.steps.map(s => (
         <span key={s.from}>
           {' · '}
-          <Word>From day</Word> <Value>{`${s.from}: ${s.price} ${currency}`}</Value>
+          <Word>From day</Word> <Value>{`${s.from}: ${s.price} ${c.currency}`}</Value>
         </span>
       ))}
     </div>
@@ -67,7 +68,7 @@ function Costs({ c }: { c: Contract }) {
     <>
       <PricesText prices={c.prices ?? []} currency={c.currency} />
       {c.lines.map(l => (
-        <LineText key={`${l.svc}${l.port}${l.size}`} l={l} currency={c.currency} />
+        <LineText key={`${l.svc}${l.port}${l.size}`} l={l} c={c} />
       ))}
       {c.versions?.map(v => (
         <div key={v.until} style={{ color: C.faint, fontSize: 12 }}>
@@ -115,7 +116,7 @@ function Row({ c, m, tenantId }: { c: Contract; m: Contracts; tenantId: string }
           <Badge>{labelIn(PARTY, c.party_kind)}</Badge>
           {c.tenant_id && c.is_tariff && <Badge color={C.purple}>Tariff</Badge>}
           {!c.tenant_id && <Badge color={C.purple}>Published tariff</Badge>}
-          {c.is_standard && <Badge color={C.green}>Standard for every FCL import and export</Badge>}
+          {c.is_standard && <Badge color={C.green}>{standardName(c)}</Badge>}
           {isOver(c, todayIso()) && <Badge color={C.red}>Expired</Badge>}
         </div>
       </Td>

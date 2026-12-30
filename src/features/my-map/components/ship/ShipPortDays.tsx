@@ -5,6 +5,7 @@ import {
   clockNumber,
   clocksOf,
   demurrageOf,
+  detentionOf,
   storageOf,
   urgentClocks,
   type BoxClocks,
@@ -92,7 +93,7 @@ const Box = ({ title, color, children }: { title: string; color: string; childre
     {children}
   </div>
 )
-/** One container: its number, then storage and under it demurrage */
+/** One container: its number, then storage, demurrage and detention */
 const BoxRow = ({ b }: { b: BoxClocks }) => (
   <div style={{ marginBottom: 6 }}>
     {b.no && (
@@ -101,8 +102,9 @@ const BoxRow = ({ b }: { b: BoxClocks }) => (
       </div>
     )}
     <div style={{ display: 'grid', gap: 6 }}>
-      <Timer title="STORAGE" c={b.stored} />
+      {b.stored && <Timer title="STORAGE" c={b.stored} />}
       {b.demurrage && <Timer title="DEMURRAGE" c={b.demurrage} />}
+      {b.detention && <Timer title="DETENTION" c={b.detention} />}
     </div>
   </div>
 )
@@ -126,6 +128,7 @@ export function ShipPortDays({ s }: Props) {
   const boxes = clocksOf(s, now)
   if (!boxes.length) return null
   const d = demurrageOf(s, now)
+  const away = detentionOf(s, now)
   const st = storageOf(s, now)
   return (
     <div style={{ marginBottom: 12 }}>
@@ -137,6 +140,7 @@ export function ShipPortDays({ s }: Props) {
       <div style={{ display: 'grid', gap: 6 }}>
         {st && <Under title="STORAGE" d={st} />}
         {d && <Under title="DEMURRAGE" d={d} />}
+        {away && <Under title="DETENTION" d={away} />}
       </div>
     </div>
   )
