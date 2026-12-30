@@ -4,6 +4,8 @@
 do $$
 declare v_old uuid; v_new uuid;
 begin
+  -- an empty database has no country list and no sources of this kind
+  if not exists (select 1 from md.cnt where cnt_code = 'EG') then return; end if;
   if exists (select 1 from cst.reg_source where module = 'EDF' and regulation = 'New export rebate programme: engineering industries') then return; end if;
 
   insert into cst.reg_source (module, jurisdiction, authority, regulation, article, says, evidence, note, official_title, effective_from, product_category, basis, rate, exceptions)
