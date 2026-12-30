@@ -21,6 +21,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - The card THE SHIPMENT shows the picture of its mode of transport (container, plane, truck, courier van), no longer always a ship; while none is chosen it shows a plane, a ship and a truck together.
 - The filters of My MAP have Equipment: every type of container and truck, CBM and KGM. Its search takes up to 20 words, with spaces or commas between them, and each can be a part of a text: also of the
   item codes, names and order numbers of a PO or SO, now for shipments delivered long ago too. Delivered shipments come last in the list.
+  The orders and their items are for searching only, the list does not show them.
 - On My MAP a truck (FTL, LTL, GRP) never stands in a seaport. It loads at the facility of origin, stands in transit at the cross-border customs site of its route with its cargo inside, and is
   delivered at the destination facility. Without a border crossing it drives between its two facilities.
 - Lists and cards of shipments show, each on its own line, the number, the equipment, the shipper, the consignee, the route, storage and demurrage. My MAP shows the badge of the flow, FIN, FOU, LIN
