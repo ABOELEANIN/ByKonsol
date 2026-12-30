@@ -13107,5 +13107,15 @@
   "A service provider sent an invoice": "サービス業者が請求書を送信しました",
   "A service provider cancelled an invoice": "サービス業者が請求書を取り消しました",
   "A service provider reported a step": "サービス業者が手順を報告しました",
-  "A trucker delivered the goods": "トラック業者が貨物を配達しました"
+  "A trucker delivered the goods": "トラック業者が貨物を配達しました",
+  "Day of the invoice": "請求日",
+  "Answered by the customer": "顧客の回答",
+  "Invoiced without tax": "請求額（税抜）",
+  "Left for you": "手元に残る額",
+  "Given on": "依頼日",
+  "AVAILABLE": "空き",
+  "+ NEW TRUCK": "+ 新規トラック",
+  "+ NEW DRIVER": "+ 新規ドライバー",
+  "+ NEW TRIP": "+ 新規運行",
+  "+ NEW COST": "+ 新規費用"
 }

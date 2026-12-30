@@ -13107,5 +13107,15 @@
   "A service provider sent an invoice": "Bir hizmet sağlayıcı fatura gönderdi",
   "A service provider cancelled an invoice": "Bir hizmet sağlayıcı faturayı iptal etti",
   "A service provider reported a step": "Bir hizmet sağlayıcı bir adım bildirdi",
-  "A trucker delivered the goods": "Bir nakliyeci malları teslim etti"
+  "A trucker delivered the goods": "Bir nakliyeci malları teslim etti",
+  "Day of the invoice": "Fatura tarihi",
+  "Answered by the customer": "Müşterinin yanıtı",
+  "Invoiced without tax": "Vergisiz faturalanan",
+  "Left for you": "Size kalan",
+  "Given on": "Verildiği tarih",
+  "AVAILABLE": "MÜSAİT",
+  "+ NEW TRUCK": "+ YENİ KAMYON",
+  "+ NEW DRIVER": "+ YENİ SÜRÜCÜ",
+  "+ NEW TRIP": "+ YENİ SEFER",
+  "+ NEW COST": "+ YENİ MALİYET"
 }

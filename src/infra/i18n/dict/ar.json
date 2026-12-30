@@ -13107,5 +13107,15 @@
   "A service provider sent an invoice": "أرسل مقدم خدمة فاتورة",
   "A service provider cancelled an invoice": "ألغى مقدم خدمة فاتورة",
   "A service provider reported a step": "أبلغ مقدم خدمة عن خطوة",
-  "A trucker delivered the goods": "سلّم الناقل البضاعة"
+  "A trucker delivered the goods": "سلّم الناقل البضاعة",
+  "Day of the invoice": "تاريخ الفاتورة",
+  "Answered by the customer": "ردّ العميل",
+  "Invoiced without tax": "المفوتر بدون ضريبة",
+  "Left for you": "المتبقي لك",
+  "Given on": "تاريخ الإسناد",
+  "AVAILABLE": "متاح",
+  "+ NEW TRUCK": "+ شاحنة جديدة",
+  "+ NEW DRIVER": "+ سائق جديد",
+  "+ NEW TRIP": "+ رحلة جديدة",
+  "+ NEW COST": "+ تكلفة جديدة"
 }

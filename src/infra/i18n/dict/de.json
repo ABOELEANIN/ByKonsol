@@ -13107,5 +13107,15 @@
   "A service provider sent an invoice": "Ein Dienstleister hat eine Rechnung gesendet",
   "A service provider cancelled an invoice": "Ein Dienstleister hat eine Rechnung storniert",
   "A service provider reported a step": "Ein Dienstleister hat einen Schritt gemeldet",
-  "A trucker delivered the goods": "Ein Lkw-Spediteur hat die Ware zugestellt"
+  "A trucker delivered the goods": "Ein Lkw-Spediteur hat die Ware zugestellt",
+  "Day of the invoice": "Rechnungsdatum",
+  "Answered by the customer": "Vom Kunden beantwortet",
+  "Invoiced without tax": "Berechnet ohne Steuer",
+  "Left for you": "Bleibt für Sie",
+  "Given on": "Beauftragt am",
+  "AVAILABLE": "VERFÜGBAR",
+  "+ NEW TRUCK": "+ NEUER LKW",
+  "+ NEW DRIVER": "+ NEUER FAHRER",
+  "+ NEW TRIP": "+ NEUE FAHRT",
+  "+ NEW COST": "+ NEUE KOSTEN"
 }

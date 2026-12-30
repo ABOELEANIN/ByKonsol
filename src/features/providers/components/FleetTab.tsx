@@ -24,7 +24,7 @@ const driverForm = (d?: Driver): Form => ({
 const State = ({ of }: { of: Pick<Truck, 'active' | 'on_road' | 'until'> }) => {
   if (!of.active) return <Said of={['SWITCHED OFF', C.faint]} />
   if (of.until && of.until < todayIso()) return <Said of={['LICENCE ENDED', C.red]} />
-  return <Said of={of.on_road ? ['ON THE ROAD', C.blue] : ['FREE', C.green]} />
+  return <Said of={of.on_road ? ['ON THE ROAD', C.blue] : ['AVAILABLE', C.green]} />
 }
 const Edit = ({ open }: { open: () => void }) => (
   <Td>

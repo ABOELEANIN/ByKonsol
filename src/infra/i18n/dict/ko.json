@@ -13107,5 +13107,15 @@
   "A service provider sent an invoice": "서비스 업체가 송장을 보냈습니다",
   "A service provider cancelled an invoice": "서비스 업체가 송장을 취소했습니다",
   "A service provider reported a step": "서비스 업체가 단계를 보고했습니다",
-  "A trucker delivered the goods": "트럭 운송업체가 화물을 배송했습니다"
+  "A trucker delivered the goods": "트럭 운송업체가 화물을 배송했습니다",
+  "Day of the invoice": "송장 날짜",
+  "Answered by the customer": "고객 답변",
+  "Invoiced without tax": "청구 금액(세금 제외)",
+  "Left for you": "남는 금액",
+  "Given on": "의뢰일",
+  "AVAILABLE": "이용 가능",
+  "+ NEW TRUCK": "+ 새 트럭",
+  "+ NEW DRIVER": "+ 새 기사",
+  "+ NEW TRIP": "+ 새 운행",
+  "+ NEW COST": "+ 새 비용"
 }

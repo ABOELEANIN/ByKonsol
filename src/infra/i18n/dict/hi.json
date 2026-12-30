@@ -13107,5 +13107,15 @@
   "A service provider sent an invoice": "सेवा प्रदाता ने चालान भेजा",
   "A service provider cancelled an invoice": "सेवा प्रदाता ने चालान रद्द किया",
   "A service provider reported a step": "सेवा प्रदाता ने एक चरण की सूचना दी",
-  "A trucker delivered the goods": "ट्रक परिवहनकर्ता ने माल पहुँचाया"
+  "A trucker delivered the goods": "ट्रक परिवहनकर्ता ने माल पहुँचाया",
+  "Day of the invoice": "इनवॉइस की तारीख",
+  "Answered by the customer": "ग्राहक ने उत्तर दिया",
+  "Invoiced without tax": "बिना कर के इनवॉइस किया गया",
+  "Left for you": "आपके लिए शेष",
+  "Given on": "सौंपा गया",
+  "AVAILABLE": "उपलब्ध",
+  "+ NEW TRUCK": "+ नया ट्रक",
+  "+ NEW DRIVER": "+ नया ड्राइवर",
+  "+ NEW TRIP": "+ नई यात्रा",
+  "+ NEW COST": "+ नई लागत"
 }

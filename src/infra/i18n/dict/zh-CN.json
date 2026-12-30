@@ -13107,5 +13107,15 @@
   "A service provider sent an invoice": "服务商发送了发票",
   "A service provider cancelled an invoice": "服务商取消了发票",
   "A service provider reported a step": "服务商报告了一个步骤",
-  "A trucker delivered the goods": "运输商已送达货物"
+  "A trucker delivered the goods": "运输商已送达货物",
+  "Day of the invoice": "发票日期",
+  "Answered by the customer": "客户已答复",
+  "Invoiced without tax": "已开票金额（不含税）",
+  "Left for you": "您的剩余",
+  "Given on": "委托时间",
+  "AVAILABLE": "可用",
+  "+ NEW TRUCK": "+ 新增卡车",
+  "+ NEW DRIVER": "+ 新增司机",
+  "+ NEW TRIP": "+ 新增行程",
+  "+ NEW COST": "+ 新增费用"
 }

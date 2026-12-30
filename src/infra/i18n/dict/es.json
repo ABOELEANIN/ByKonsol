@@ -13107,5 +13107,15 @@
   "A service provider sent an invoice": "Un proveedor de servicios envió una factura",
   "A service provider cancelled an invoice": "Un proveedor de servicios anuló una factura",
   "A service provider reported a step": "Un proveedor de servicios comunicó un paso",
-  "A trucker delivered the goods": "Un transportista entregó la mercancía"
+  "A trucker delivered the goods": "Un transportista entregó la mercancía",
+  "Day of the invoice": "Fecha de la factura",
+  "Answered by the customer": "Respondida por el cliente",
+  "Invoiced without tax": "Facturado sin impuestos",
+  "Left for you": "Queda para usted",
+  "Given on": "Encargado el",
+  "AVAILABLE": "DISPONIBLE",
+  "+ NEW TRUCK": "+ NUEVO CAMIÓN",
+  "+ NEW DRIVER": "+ NUEVO CONDUCTOR",
+  "+ NEW TRIP": "+ NUEVO VIAJE",
+  "+ NEW COST": "+ NUEVO COSTE"
 }
