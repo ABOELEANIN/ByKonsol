@@ -7,6 +7,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- STEP 5 has a path for each flow. FIN and FOU go to the customs module when STEP 4 is finished: CUSTOMS has a tab TO DECLARE, where an ICD or ECD starts filled in from the shipment and its orders. LIN goes
+  to the warehouse to be unloaded and LOU to be loaded, on the new page WAREHOUSE or on the shipment: date and hour, quantities, damage, paper number and note. The next team gets a notice.
 - A truck is known by its truck number and truck loading date, as a ship is by vessel and voyage. STEP 4 and the portal of the service provider ask for both, the road consignment note shows them, and shipments
   of one organization with the same two travel in one truck on My MAP.
 - External organizations of the own country show where they are behind their name, on every page and on My MAP: (MNL) mainland, (FZN) free zone, (EZN) economic zone. It is chosen in the window of the

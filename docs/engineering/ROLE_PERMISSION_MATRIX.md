@@ -406,6 +406,7 @@ Empty: nobody.
 | ops.service_bill_event                       | SL      |      |        |        |
 | ops.shipment_cargo                           | SLDIU   | SLDI | SLDI   | SL     |
 | ops.shipment_file_event                      | SL      |      |        |        |
+| ops.shipment_handover                        | SLDI    |      |        |        |
 | ops.shipment_line                            | SLDIU   |      |        |        |
 | ops.shipment_line_event                      | SLDIU   |      |        |        |
 | ops.shipment_order                           | SLDIU   |      |        |        |
@@ -420,6 +421,8 @@ Empty: nobody.
 | ops.tender_provider                          | SLDI    |      |        |        |
 | ops.tender_service                           | SLDI    |      |        |        |
 | ops.tender_type                              | SLDI    |      |        |        |
+| ops.warehouse_line                           | SLDI    |      |        |        |
+| ops.warehouse_work                           | SLDI    |      |        |        |
 | ops.work_right                               | SL      |      |        |        |
 | ops.work_role                                | SLX     |      |        |        |
 | ops.work_role_grant                          | SL      |      |        |        |

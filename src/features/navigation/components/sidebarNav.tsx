@@ -61,6 +61,12 @@ export const navItems: NavItem[] = [
   // Portal Admins only until Panvaya allows in writing that customers see its data (owner, 25 Dec 2026)
   { href: '/container-tracking', label: 'CONTAINER TRACKING', icon: '◍', roles: ADMINS },
   {
+    href: '/warehouse',
+    label: 'WAREHOUSE',
+    icon: '▥',
+    roles: ['super_admin', 'portal_admin', 'logistics_manager', 'stakeholder_user'],
+  },
+  {
     href: '/truck-route',
     label: 'TRUCK ROUTE',
     icon: '⛟',
@@ -244,7 +250,15 @@ export const GROUPS: Group[] = [
     key: 'operations',
     label: 'OPERATIONS',
     color: '#129AF1',
-    items: byHref(navItems, '/shipments', '/orders/purchase', '/orders/sales', '/truck-route', '/container-tracking'),
+    items: byHref(
+      navItems,
+      '/shipments',
+      '/orders/purchase',
+      '/orders/sales',
+      '/warehouse',
+      '/truck-route',
+      '/container-tracking',
+    ),
   },
   {
     key: 'control',

@@ -61,3 +61,7 @@ export function Day({ at }: { at: string }) {
     <Shown value={at && lang ? new Date(at).toLocaleDateString(lang, { dateStyle: 'medium', timeZone: 'UTC' }) : ''} />
   )
 }
+
+/** When something is expected: a day for the loading, which has no hour, and a moment for the arrival */
+export const Expected = ({ kind, at }: { kind: 'LOAD' | 'UNLOAD'; at: string | null }) =>
+  kind === 'LOAD' ? <Day at={at?.slice(0, 10) ?? ''} /> : <Moment at={at} />

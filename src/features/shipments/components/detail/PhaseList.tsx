@@ -3,6 +3,7 @@ import { CollapseCard } from '@/shared/ui/Collapse'
 import { toolHref, type SystemTool } from '@/lib/tools'
 import type { shipmentSteps } from '../../data/pages'
 import { standOf, type Journey } from '../../lib/journey'
+import { standOfNext, type Next } from '../../lib/next'
 import { stepsByPhase, toolOfStep } from '../../lib/phases'
 import StepActions from '../StepActions'
 import { font } from './look'
@@ -21,6 +22,8 @@ type Ship = {
   plan?: { planned_at: string | null } | null
   /** Nothing for a shipping request */
   journey?: Pick<Journey, 'now' | 'booking' | 'finished'> | null
+  /** The step after it, at customs or at the warehouse */
+  next?: Next | null
 }
 
 const stepStatusColor: Record<string, string> = {
@@ -188,10 +191,11 @@ function First({ name, said, at }: { name: string; said: string; at: string | nu
   )
 }
 
-/** The four steps of every process: a team asked for the shipment, Logistics planned the route, gave it a number and books its journey */
+/** The steps of every process: a team asked for the shipment, Logistics planned the route, gave it a number and books its journey;
+ *  then it goes to customs or to the warehouse */
 function Steps({ m }: { m: Ship }) {
   if (!m.created) return null
-  const { created, request, plan, journey } = m
+  const { created, request, plan, journey, next } = m
   return (
     <>
       <First name="THE TRIGGER" said={request ? 'Shipping request created' : 'Shipment created'} at={created} />
@@ -204,6 +208,7 @@ function Steps({ m }: { m: Ship }) {
       )}
       <First name="THE SHIPMENT" said={request ? WAITS : 'The shipment has its number'} at={request ? null : created} />
       {journey && <First name="THE JOURNEY" {...standOf(journey)} />}
+      {next && <First {...standOfNext(next)} />}
     </>
   )
 }
