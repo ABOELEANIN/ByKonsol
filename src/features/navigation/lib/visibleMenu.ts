@@ -18,12 +18,22 @@ type Who = {
   customsOn: boolean
   allows: (href: string) => boolean
   work?: Work
+  /** The portals of a service provider: FFWD, TRKR, BRKR */
+  provider?: string[]
 }
 
-export function visibleMenu({ role, canBuildProcesses, customsOn, allows, work }: Who) {
+/** The page of each kind of service provider */
+const PORTAL: Record<string, string> = {
+  FFWD: '/provider/forwarder',
+  TRKR: '/provider/trucker',
+  BRKR: '/provider/broker',
+}
+
+export function visibleMenu({ role, canBuildProcesses, customsOn, allows, work, provider }: Who) {
   const can = (i: NavItem) =>
     (PROCESS_BUILDER.includes(i.href) ? canBuildProcesses : i.roles.includes(role) || workOpens(work, i.href)) &&
     (!i.href.startsWith('/customs') || customsOn) &&
+    (!i.href.startsWith('/provider/') || !!provider?.some(kind => PORTAL[kind] === i.href)) &&
     allows(i.href)
   const admin = role === 'super_admin' || role === 'portal_admin'
   const groups = GROUPS.map(g => ({

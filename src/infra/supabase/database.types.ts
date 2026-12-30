@@ -6225,6 +6225,10 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_my_provider_kinds: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       fn_my_tender: {
         Args: {
           p_tender: string | null
@@ -6795,6 +6799,122 @@ export type Database = {
         }
         Returns: string
       }
+      fn_provider_bill_decide: {
+        Args: {
+          p_invoice: string | null
+          p_yes: boolean | null
+          p_why?: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_provider_bills: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_provider_cost_drop: {
+        Args: {
+          p_cost: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_provider_cost_save: {
+        Args: {
+          p_job: string | null
+          p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
+      fn_provider_driver_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_provider_fleet: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_provider_home: {
+        Args: {
+          p_kind: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_provider_invoice: {
+        Args: {
+          p_invoice: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_provider_invoice_cancel: {
+        Args: {
+          p_invoice: string | null
+          p_why: string | null
+        }
+        Returns: string
+      }
+      fn_provider_invoice_drop: {
+        Args: {
+          p_invoice: string | null
+        }
+        Returns: undefined
+      }
+      fn_provider_invoice_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_provider_invoice_send: {
+        Args: {
+          p_invoice: string | null
+          p_day?: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_provider_job: {
+        Args: {
+          p_job: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_provider_job_answer: {
+        Args: {
+          p_job: string | null
+          p_yes: boolean | null
+          p_why?: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_provider_job_finish: {
+        Args: {
+          p_job: string | null
+          p_done: boolean | null
+          p_why?: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_provider_job_save: {
+        Args: {
+          p_job: string | null
+          p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
+      fn_provider_job_step: {
+        Args: {
+          p_job: string | null
+          p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
+      fn_provider_job_step_undo: {
+        Args: {
+          p_event: number | null
+          p_why: string | null
+        }
+        Returns: JsonResult
+      }
       fn_provider_modes: {
         Args: {
           p_rel: string | null
@@ -6807,6 +6927,46 @@ export type Database = {
           p_modes: string[] | null
         }
         Returns: undefined
+      }
+      fn_provider_payment_save: {
+        Args: {
+          p_invoice: string | null
+          p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
+      fn_provider_payment_undo: {
+        Args: {
+          p_payment: string | null
+          p_why: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_provider_to_invoice: {
+        Args: {
+          p_customer: string | null
+          p_invoice?: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_provider_trip_drop: {
+        Args: {
+          p_trip: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_provider_trip_save: {
+        Args: {
+          p_job: string | null
+          p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
+      fn_provider_truck_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
       }
       fn_publish_site: {
         Args: {
@@ -7720,6 +7880,21 @@ export type Database = {
       fn_shipment_tender: {
         Args: {
           p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_shipment_work: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_shipment_work_give: {
+        Args: {
+          p_shipment: string | null
+          p_slot: string | null
+          p_provider: string | null
+          p_note?: string | null
         }
         Returns: JsonResult
       }

@@ -1,6 +1,6 @@
 # How the tables hang together
 
-Made from the foreign keys of the database after migration `20261231110000_super_admin_approves_anything` by `npm run db:docs`. Do not edit by hand. Links to the organization and to people
+Made from the foreign keys of the database after migration `20261231120000_provider_portals` by `npm run db:docs`. Do not edit by hand. Links to the organization and to people
 are left out: every table has them.
 
 ## Approved orders and shipments
@@ -44,6 +44,36 @@ erDiagram
   sales_orders ||--o{ ops_shipment_order : "so_id"
   shipments ||--o{ ops_shipment_order : "shipment_id"
   users ||--o{ ops_shipment_order : "created_by"
+```
+
+## Service providers
+
+```mermaid
+erDiagram
+  md_cur ||--o{ ops_provider_cost : "currency"
+  ops_provider_job ||--o{ ops_provider_cost : "job_id"
+  users ||--o{ ops_provider_cost : "created_by"
+  md_cur ||--o{ ops_provider_invoice : "currency"
+  users ||--o{ ops_provider_invoice : "created_by"
+  users ||--o{ ops_provider_invoice : "decided_by"
+  users ||--o{ ops_provider_invoice : "sent_by"
+  ops_provider_cost ||--o{ ops_provider_invoice_line : "cost_id"
+  ops_provider_invoice ||--o{ ops_provider_invoice_line : "invoice_id"
+  ops_provider_job ||--o{ ops_provider_invoice_line : "job_id"
+  shipments ||--o{ ops_provider_job : "shipment_id"
+  users ||--o{ ops_provider_job : "answered_by"
+  users ||--o{ ops_provider_job : "given_by"
+  users ||--o{ ops_provider_job : "responsible"
+  ops_provider_job ||--o{ ops_provider_job_event : "job_id"
+  users ||--o{ ops_provider_job_event : "created_by"
+  users ||--o{ ops_provider_job_event : "undone_by"
+  ops_provider_invoice ||--o{ ops_provider_payment : "invoice_id"
+  users ||--o{ ops_provider_payment : "created_by"
+  users ||--o{ ops_provider_payment : "undone_by"
+  ops_provider_driver ||--o{ ops_provider_trip : "driver_id"
+  ops_provider_job ||--o{ ops_provider_trip : "job_id"
+  ops_provider_vehicle ||--o{ ops_provider_trip : "vehicle_id"
+  users ||--o{ ops_provider_trip : "created_by"
 ```
 
 ## Work roles and approvals
