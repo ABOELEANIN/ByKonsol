@@ -56,3 +56,4 @@ order lines, customs offices and readings of sources | 95 | ^(public\.fn_(lines_
 map view | 95 | ^public\.fn_map_view(_save)?$
 loading requests on a shipment | 95 | ^(public\.fn_(load(_\w+)?|shipment_load|equipment_said)|ops\.fn_(load_\w+|request_(offers|missing|country|free|facts)|mode_equipment|equipment|size_said))$
 orders to ship | 95 | ^(public\.fn_(orders_to_ship|order_ready_save)|ops\.fn_(order_ready_put|week_start|ready_group))$
+statuses of a shipment | 95 | ^(public\.fn_shipment_(events|(statuses|dates)(_save)?)|md\.trg_event_code_stays)$

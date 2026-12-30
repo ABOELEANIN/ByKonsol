@@ -8,10 +8,14 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 ### Features
 
 - The badge CST stands beside COMPLIANCE MODULES, because all compliance modules start from Customs, and a new badge LOG stands beside LOGISTICS MODULES, in the side menu and in SYSTEM SETTINGS. CST opens CUSTOMS and LOG opens SHIPMENTS.
+- ALL SETTINGS has the card SHIPMENT STATUS SETTINGS for the Portal Super Admin: the name and colour of each status on My MAP, and which recorded events lead to it for imports, exports and mainland shipments.
+- Master Data has the list EVENT CODE: every event that is recorded for a shipment, in 12 languages.
+- The page of a shipment has the card DATES OF THE STATUS, where the actual dates behind its status are corrected.
 - A truck is known by its truck number and truck loading date, as a ship is by vessel and voyage. STEP 4 and the portal of the service provider ask for both, the road consignment note shows them, and shipments
   of one organization with the same two travel in one truck on My MAP.
 - External organizations of the own country show where they are behind their name, on every page and on My MAP: (MNL) mainland, (FZN) free zone, (EZN) economic zone. It is chosen in the window of the
   organization, part MAINLAND OR ZONE. Printed papers and files keep the registered name.
+- My MAP says Arrived for a shipment that reached its port, airport or site, no longer Arrived at port, in all 12 languages.
 - My MAP calls a shipment that customs has cleared Released, no longer Cleared by customs, in all 12 languages.
 - The names, numbers and notes of the sample organizations no longer hold the word demo; an approval made up for them says Sample data. Try a demo on the sign-in page stays.
 - SHIPMENTS has a new first tab, 0_ORDERS: the approved purchase and sales orders with goods that are on no shipping request or shipment yet, in five groups by the week of their readiness day (Saturday to Thursday):
