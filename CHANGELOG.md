@@ -8,6 +8,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 ### Features
 
 - The Portal Super Admin can approve everything that waits for a second person, also the own work and during ACT AS. For everybody else another person still has to approve. The record shows who prepared and who approved.
+- In the side menu, LOGISTICS MODULES and COMPLIANCE MODULES are bigger and bold, and their badges LOG and CST stand at the end of the line: right in English, left in Arabic. Both badges are red with a thick outline, also in SYSTEM SETTINGS.
 - The page WAREHOUSE has its own picture, a warehouse, no longer the one of LIN. ICON LIBRARY lists two pictures that are still needed: LOG and CUSTOMS FILES.
 - CUSTOMS FILES keeps the goods that stay under customs control: warehouse, temporary storage, duty-free shop, temporary export, transit and the other routes no module counts. A file has a tab GOODS with what it puts
   under control, what it takes over from an earlier file and every movement with its proof. The tab UNDER CUSTOMS CONTROL lists what is still open and the last day customs gave. Duty and taxes show "Pending
