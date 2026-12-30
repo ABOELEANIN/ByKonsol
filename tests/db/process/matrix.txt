@@ -1257,3 +1257,43 @@ Say for whom material is bought | again | again: the same split a second time ch
 Say for whom material is bought | breaks off halfway | halfway: say for whom material is bought: nothing of it stays
 Say for whom material is bought | works afterwards | afterwards: say for whom material is bought
 Say for whom material is bought | history | who did it: say for whom material is bought
+Give work to a service provider | works | providers: the broker reads what was asked, and got a notice
+Give work to a service provider | wrong input | providers: a trucker clears no customs
+Give work to a service provider | no right | providers: Purchasing gives no work
+Give work to a service provider | two at once | two at once: the clearance of a shipment is given once
+Give work to a service provider | again | providers: given twice it is one job
+Give work to a service provider | breaks off halfway | halfway: give the clearance to a broker: nothing of it stays
+Give work to a service provider | works afterwards | afterwards: give the clearance to a broker
+Give work to a service provider | history | who did it: give the clearance to a broker
+Report a step of a job | works | providers: the customer sees the steps, but no own note
+Report a step of a job | wrong input | providers: a declaration without its number
+Report a step of a job | no right | providers: nor reports for it
+Report a step of a job | two at once | two at once: a step of a job is reported once
+Report a step of a job | again | providers: a step is reported once
+Report a step of a job | breaks off halfway | halfway: report a step of a job: nothing of it stays
+Report a step of a job | works afterwards | afterwards: report a step of a job
+Report a step of a job | history | who did it: report a step of a job
+Write an invoice to a customer | works | provider invoices: net, tax and total
+Write an invoice to a customer | wrong input | provider invoices: a line for a job of somebody else
+Write an invoice to a customer | no right | provider invoices: and writes no invoice
+Write an invoice to a customer | two at once | two at once: money paid out is on one invoice only
+Write an invoice to a customer | again | provider invoices: a cost is invoiced once
+Write an invoice to a customer | breaks off halfway | halfway: write an invoice to a customer: nothing of it stays
+Write an invoice to a customer | works afterwards | afterwards: write an invoice to a customer
+Write an invoice to a customer | history | who did it: write an invoice to a customer
+Send an invoice to a customer | works | provider invoices: it gets the next number of the year
+Send an invoice to a customer | wrong input | provider invoices: not sent before the tax of every line is typed
+Send an invoice to a customer | no right | provider invoices: nor cancels it
+Send an invoice to a customer | two at once | two at once: an invoice to a customer is sent once
+Send an invoice to a customer | again | provider invoices: sent once
+Send an invoice to a customer | breaks off halfway | halfway: send an invoice to a customer: nothing of it stays
+Send an invoice to a customer | works afterwards | afterwards: send an invoice to a customer
+Send an invoice to a customer | history | who did it: send an invoice to a customer
+Answer the invoice of a service provider | works | provider invoices: paid in two parts it is paid
+Answer the invoice of a service provider | wrong input | provider invoices: a dispute needs a reason
+Answer the invoice of a service provider | no right | provider invoices: and accepts none
+Answer the invoice of a service provider | two at once | two at once: an invoice of a provider is accepted once
+Answer the invoice of a service provider | again | provider invoices: accepted once
+Answer the invoice of a service provider | breaks off halfway | halfway: accept an invoice of a provider: nothing of it stays
+Answer the invoice of a service provider | works afterwards | afterwards: accept an invoice of a provider
+Answer the invoice of a service provider | history | who did it: accept an invoice of a provider

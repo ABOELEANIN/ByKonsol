@@ -19,6 +19,7 @@ interface SidebarMe {
   isPlatformAdmin: boolean
   canBuildProcesses: boolean
   work?: Work
+  provider?: string[]
 }
 
 const WIDE = 293
@@ -58,7 +59,7 @@ const asideStyle = (open: boolean, floats: boolean): CSSProperties => ({
 export default function Sidebar({ me }: { me: SidebarMe }) {
   const t = useT()
   const role: Role = me.portal_role || 'stakeholder_user'
-  const m = useSideMenu(role, me.canBuildProcesses, me.work)
+  const m = useSideMenu(role, me.canBuildProcesses, me.work, me.provider)
   const { pinned, hover, setHover, menu, mobile, open } = m
   const floats = !pinned && hover
   const shown = menu ? ' is-open' : ''

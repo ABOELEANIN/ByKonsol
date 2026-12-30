@@ -6,13 +6,14 @@ import { Btn, Empty, Input, useToast } from '@/shared/ui/kit'
 import { Segments, type Choice } from '@/shared/ui/Segments'
 import { useBoard, type BoardState } from '../../hooks/useBoard'
 import { useToShip } from '../../hooks/useToShip'
-import { ORDERS, pagesOf, SHARED, tabsOf, type Board } from '../../lib/board'
+import { ORDERS, pagesOf, SHARED, startOf, tabsOf, type Board } from '../../lib/board'
 import { FLOWS } from '../../lib/load'
 import { countOf, type ToShip } from '../../lib/toShip'
 import { dim } from './look'
 import { ShipmentLine } from './ShipmentLine'
 import { SharedTable, type Shared } from './ShipmentTables'
 import { StatusTabs } from './StatusTabs'
+import { BookingList, type Booking } from '../portal/RequestList'
 
 const OrdersToShip = dynamic(() => import('./OrdersToShip'))
 
@@ -77,9 +78,19 @@ function Lines({ m, whole }: { m: BoardState; whole: boolean }) {
   )
 }
 
+/** Shared with us: first the bookings that wait for the service provider */
+const SharedPart = ({ shared, bookings }: { shared: Shared[]; bookings: Booking[] }) => (
+  <>
+    {bookings.length > 0 && <BookingList bookings={bookings} />}
+    {shared.length > 0 && <SharedTable shipments={shared} />}
+  </>
+)
+
 type Props = {
   first: Board
   shared: Shared[]
+  /** The bookings that are requested from my organization, when it is a service provider */
+  bookings?: Booking[]
   /** The orders with goods still to ship, counted; empty for a person without work in this organization */
   toShip: ToShip | null
   wanted: string
@@ -88,16 +99,18 @@ type Props = {
   whole: boolean
 }
 /** SHIPMENTS: a tab for each status, and under it its shipments, which open on what has to be done */
-export function ShipmentBoard({ first, shared, toShip, wanted, find = '', whole }: Props) {
+export function ShipmentBoard({ first, shared, bookings = [], toShip, wanted, find = '', whole }: Props) {
   const { flash, node } = useToast()
   const moved = useCallback(() => flash('Saved. It went on to its next status.'), [flash])
-  const m = useBoard(first, wanted === SHARED && !shared.length ? '' : wanted, moved, find)
+  const own = first.tabs.length + countOf(toShip)
+  const ours = new Set([...shared.map(s => s.shipment_id), ...bookings.map(b => b.id)]).size
+  const m = useBoard(first, startOf({ wanted, find, own, shared: ours }), moved, find)
   const orders = useToShip(toShip, m.query)
   return (
     <>
-      <StatusTabs tabs={tabsOf(m.board.tabs, shared.length, countOf(orders.counts))} at={m.tab} go={m.go} />
+      <StatusTabs tabs={tabsOf(m.board.tabs, ours, countOf(orders.counts))} at={m.tab} go={m.go} />
       {m.tab === SHARED ? (
-        <SharedTable shipments={shared} />
+        <SharedPart shared={shared} bookings={bookings} />
       ) : (
         <>
           <Filters m={m} />

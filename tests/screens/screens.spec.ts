@@ -37,6 +37,7 @@ const SCREENS: Record<string, string[]> = {
       '/approvals',
       '/contracts',
       '/warehouse',
+      '/provider-invoices',
       '/customs',
       '/customs/custody',
       '/customs/claims',
@@ -5547,10 +5548,14 @@ test('a booking is requested blank, the service provider fills it in, and My MAP
 
   const there = await (await browser.newContext()).newPage()
   await signIn(there, 'booker')
-  await there.goto('/portal')
   const main = there.getByRole('main')
-  await expect(main.getByText('BOOKING REQUESTS')).toBeVisible()
-  await main.locator(`a[href="/portal/bookings/${id}"]`).click()
+  const fill = main.getByRole('link', { name: 'FILL IN THE DETAILS' })
+  for (const at of ['/portal', '/shipments']) {
+    await there.goto(at) // SHIPMENTS starts on what is shared: a service provider has no shipments of its own
+    await expect(main.getByText('BOOKING REQUESTS')).toBeVisible()
+    await expect(fill).toHaveAttribute('href', `/portal/bookings/${id}`)
+  }
+  await fill.click()
   const send = main.getByRole('button', { name: 'SEND THE DETAILS' })
   await expect(send).toBeDisabled()
   for (const box of await main.locator('input').all())
@@ -5580,6 +5585,159 @@ test('a booking is requested blank, the service provider fills it in, and My MAP
   screenSql(
     `set session_replication_role = replica; update public.shipments set status = 'COMPLETED' where id = '${id}'`,
   )
+})
+
+test('service providers: trucker, broker and forwarder work on a shipment and invoice it, the customer decides', async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(240_000)
+  screenSql(`do $$ begin perform t.as_person('manager'); perform t.ship('PROVIDED');
+    perform t.keep('SEA-HOUSE', (public.fn_request_stakeholder('Sea House', '300000411', 'EG', 'VENDOR') ->> 'id')::uuid);
+    perform t.keep('WHEELS', (public.fn_request_stakeholder('Wheels and Papers', '300000412', 'EG', 'VENDOR') ->> 'id')::uuid);
+    perform public.fn_decide_stakeholder(t.id('SEA-HOUSE'), true); perform public.fn_decide_stakeholder(t.id('WHEELS'), true); end $$`)
+  addPerson('sea_house', 'stakeholder_admin', 'manager')
+  addPerson('wheels', 'stakeholder_admin', 'manager')
+  screenSql(`set session_replication_role = replica;
+    update public.users set tenant_id = t.id(case username when 'wheels' then 'WHEELS' else 'SEA-HOUSE' end) where username in ('wheels', 'sea_house');
+    insert into ops.organization_category (tenant_id, organization_id, category)
+      select t.id('NILE'), t.id(o), c from (values ('SEA-HOUSE', 'FFWD'), ('WHEELS', 'TRKR'), ('WHEELS', 'BRKR')) v (o, c) on conflict do nothing`)
+  screenSql(`update public.shipments set lsp_forwarder_id = t.id('SEA-HOUSE') where reference = 'PROVIDED'`)
+  const id = screenSql(`select id from public.shipments where reference = 'PROVIDED'`)
+  const card = page.getByRole('main')
+  /** No error, no old word, and readable for everybody, in both themes */
+  const good = async (p: Page, where: string) => {
+    await p.addStyleTag({ content: '*{transition:none!important;animation:none!important}' })
+    const { violations } = await new AxeBuilder({ page: p }).withTags(RULES).analyze()
+    const found = violations.flatMap(v => v.nodes.map(n => `${v.id}: ${n.html.slice(0, 160)}`))
+    expect.soft(found, `${where}: accessibility`).toEqual([])
+    await expect.soft(p.getByText(/stakeholder|partner/i), where).toHaveCount(0)
+  }
+
+  // the Logistics Manager gives the trucking and the clearance
+  await signIn(page, 'manager')
+  await page.goto(`/shipments/${id}`)
+  await press(
+    card.getByText('SERVICE PROVIDERS', { exact: true }),
+    card.getByText('CUSTOMS CLEARANCE', { exact: true }),
+  )
+  const part = (name: string) =>
+    card.locator('section').filter({ has: page.getByRole('heading', { name, exact: true }) })
+  for (const name of ['INLAND TRUCKING', 'CUSTOMS CLEARANCE']) {
+    await part(name).getByLabel('SERVICE PROVIDER').selectOption({ label: 'Wheels and Papers' })
+    await part(name).getByLabel('MESSAGE').fill('Before noon')
+    await part(name).getByRole('button', { name: 'GIVE THE WORK' }).click()
+    await expect(part(name).getByText('ASKED, NO ANSWER YET')).toBeVisible()
+  }
+  await good(page, 'the shipment')
+
+  // the trucker
+  const there = await (await browser.newContext()).newPage()
+  there.setDefaultTimeout(20_000)
+  const main = there.getByRole('main')
+  const open = async (path: string) => {
+    await there.goto(path)
+    await main.getByRole('table').getByRole('link').first().click()
+    await there.waitForURL('**/provider/jobs/*')
+  }
+  const field = (name: string) => there.getByRole('dialog').getByLabel(name)
+  const save = async () => {
+    await there.getByRole('dialog').getByRole('button', { name: 'SAVE', exact: true }).click()
+    await expect(there.getByRole('dialog')).toHaveCount(0)
+  }
+  await signIn(there, 'wheels')
+  await there.goto('/provider/forwarder')
+  await there.waitForURL('**/provider/trucker') // it is no forwarder: its own first portal opens
+  await good(there, 'the portal of the trucker')
+  await main.getByRole('button', { name: 'TRUCKS & DRIVERS' }).click()
+  await main.getByRole('button', { name: '+ NEW TRUCK' }).click()
+  await field('PLATE NUMBER').fill('ABC 123')
+  await save()
+  await main.getByRole('button', { name: '+ NEW DRIVER' }).click()
+  await field('NAME').fill('Omar Road')
+  await field('PHONE').fill('+20 100 000 0000')
+  await save()
+  await expect(main.getByText('Omar Road')).toBeVisible()
+  await good(there, 'trucks and drivers')
+  await open('/provider/trucker')
+  await expect(main.getByText('Before noon')).toBeVisible()
+  await press(main.getByRole('button', { name: 'ACCEPT' }), main.getByText('IN WORK'))
+  const trip = there.getByRole('dialog')
+  await main.getByRole('button', { name: '+ NEW TRIP' }).click()
+  await field('TRUCK').selectOption({ label: 'ABC 123' })
+  await field('DRIVER').selectOption({ label: 'Omar Road' })
+  await field('LOADED').fill('2026-01-05T08:00')
+  await good(there, 'a trip')
+  await save()
+  await expect(main.getByText('ON THE ROAD')).toBeVisible()
+  await main.getByRole('button', { name: 'EDIT', exact: true }).click()
+  await expect(trip.getByRole('button', { name: 'DELETE' })).toHaveCount(0) // the goods are loaded
+  await field('DELIVERED').fill('2026-01-05T17:00')
+  await save()
+  await main.getByRole('button', { name: 'FINISH THE JOB' }).click()
+  await expect(main.getByText('FINISHED', { exact: true })).toBeVisible()
+  await good(there, 'the job of the trucker')
+
+  // the customs broker, and its invoice with the duty that it paid out
+  await open('/provider/broker')
+  await press(main.getByRole('button', { name: 'ACCEPT' }), main.getByText('IN WORK'))
+  const step = async (name: string, number?: string) => {
+    await main.getByRole('row', { name }).getByRole('button', { name: 'REPORT', exact: true }).click()
+    await field('DONE ON').fill('2026-01-06T09:00')
+    if (number) await field('NUMBER OF THE DECLARATION').fill(number)
+    await save()
+  }
+  await step('Papers received from the customer')
+  await step('Declaration filed', 'DEC-77')
+  await step('Goods released by customs')
+  await main.getByRole('button', { name: '+ NEW COST' }).click()
+  await field('WHAT IT WAS FOR').fill('Customs duty')
+  await there.getByRole('dialog').getByRole('spinbutton').fill('900')
+  await there.getByRole('dialog').getByText('Paid out for the customer').click()
+  await save()
+  await main.getByRole('button', { name: 'FINISH THE JOB' }).click()
+  await good(there, 'the job of the broker')
+  await main.getByRole('link', { name: '+ NEW INVOICE' }).click()
+  await expect(main.getByLabel('Service')).toHaveValue('Customs duty') // the money paid out came along by itself
+  await main.getByLabel('ADD A JOB').selectOption({ index: 1 })
+  await main.getByRole('button', { name: '+ ADD ITS LINES' }).click()
+  const last = (name: string) => main.getByLabel(name, { exact: true }).last()
+  await last('Service').fill('Customs clearance')
+  await last('Price').fill('1000')
+  await last('Tax %').fill('14')
+  await expect(main.getByText('2,040.00 EGP')).toBeVisible()
+  await good(there, 'the form of an invoice')
+  await main.getByRole('button', { name: 'SAVE THE DRAFT' }).click()
+  await there.waitForURL(/provider\/invoices\/[0-9a-f-]{36}$/)
+  await main.getByRole('button', { name: 'SEND TO THE CUSTOMER' }).click()
+  await expect(main.getByText('SENT', { exact: true })).toBeVisible()
+  await good(there, 'the invoice')
+
+  // the customer accepts it, and the broker writes down the money
+  await page.goto('/provider-invoices')
+  await card.getByRole('table').getByRole('link').first().click()
+  await press(card.getByRole('button', { name: 'ACCEPT' }), card.getByText('ACCEPTED', { exact: true }))
+  await there.reload()
+  await main.getByRole('button', { name: '+ MONEY RECEIVED' }).click()
+  await save()
+  await expect(main.getByText('PAID', { exact: true })).toBeVisible()
+  await page.goto(`/shipments/${id}`)
+  await press(card.getByText('SERVICE PROVIDERS', { exact: true }), card.getByText('DEC-77'))
+  await expect(card.getByText(/ABC 123 · Omar Road/)).toBeVisible()
+
+  // the forwarder, with the booking, on a phone and in the light theme
+  const sea = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage()
+  await sea.addInitScript(() =>
+    localStorage.setItem('byk-appearance', JSON.stringify({ theme: 'daylight', ts: Date.now() })),
+  )
+  await signIn(sea, 'sea_house')
+  await sea.goto('/provider')
+  await sea.waitForURL('**/provider/forwarder')
+  await good(sea, 'the portal of the forwarder')
+  await sea.getByRole('main').getByRole('table').getByRole('link').first().click()
+  await sea.waitForURL('**/provider/jobs/*')
+  await expect(sea.getByRole('main').getByText('Arrival notice sent')).toBeVisible()
+  await good(sea, 'the job of the forwarder')
 })
 
 test('courier: a shipment keeps its tracking number, and only a Portal Admin asks 17TRACK', async ({ page }) => {
@@ -10526,7 +10684,7 @@ test('My MAP: a shipment is opened from the list and from its ship, also with th
 
 /** My MAP with a cargo in every kind of carrier and place, and a border crossing. */
 async function closeUps(page: Page) {
-  test.setTimeout(80_000) // without a graphics card the drawings take their time
+  test.setTimeout(240_000) // without a graphics card the drawings take their time
   // the processor draws every point of the picture itself: a small window is drawn sooner
   await page.setViewportSize({ width: 1200, height: 560 })
   const now = new Date().toISOString()

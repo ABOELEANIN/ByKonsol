@@ -90,7 +90,7 @@ function usePhoneMenu(path: string) {
 }
 
 /** The side menu of this person: what is in it, and whether it is pinned, open or slid in. */
-export function useSideMenu(role: Role, canBuildProcesses: boolean, work?: Work) {
+export function useSideMenu(role: Role, canBuildProcesses: boolean, work?: Work, provider?: string[]) {
   const path = usePathname()
   const customsOn = useCustomsOn()
   const features = useFeatures()
@@ -100,6 +100,7 @@ export function useSideMenu(role: Role, canBuildProcesses: boolean, work?: Work)
     role,
     canBuildProcesses,
     work,
+    provider,
     customsOn,
     allows: href => featureAllows(href, features) && moduleAllows(href, modulesOff),
   })

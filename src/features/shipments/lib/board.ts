@@ -140,3 +140,11 @@ export const datesOf = (r: BoardRow): [label: string, value: string][] => [
       ? [['ARRIVAL PLANNED', arrival(r, r.eta)] as [string, string]]
       : []),
 ]
+
+/** The tab that the page starts on: the one asked for; an organization without shipments or orders of its own, such as a service
+ *  provider, starts with what is shared with it */
+export function startOf(p: { wanted: string; find: string; own: number; shared: number }) {
+  if (p.wanted === SHARED) return p.shared ? SHARED : ''
+  const guest = !p.wanted && !p.find && !p.own
+  return guest && p.shared ? SHARED : p.wanted
+}

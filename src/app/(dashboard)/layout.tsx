@@ -38,6 +38,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           isPlatformAdmin: me.isPlatformAdmin,
           canBuildProcesses: me.canBuildProcesses,
           work: me.work,
+          provider: me.provider,
         }}
       />
       <TableKit isSuperAdmin={me.portal_role === 'super_admin'} />
