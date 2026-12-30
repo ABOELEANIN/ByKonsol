@@ -13,9 +13,11 @@ create function t.real_day(k text, code text) returns timestamptz language sql s
 create function t.in_home(k text) returns text language sql stable as $$ select r ->> 'kind' || ' ' || (r ->> 'state') from jsonb_array_elements(public.fn_warehouse_home() -> 'rows') r where (r ->> 'id')::uuid = t.id(k) $$;
 create function t.to_declare(k text) returns jsonb language sql stable as $$ select r from jsonb_array_elements(public.fn_customs_waiting()) r where (r ->> 'id')::uuid = t.id(k) $$;
 create function t.start_it(k text) returns jsonb language sql stable as $$ select public.fn_customs_start(t.id(k)) $$;
+create function t.codes(k text) returns text language sql stable as $$ select string_agg(e ->> 'code', ' ' order by n) from jsonb_array_elements(t.journey(k) -> 'steps') with ordinality x (e, n) $$;
+create function t.did(k text, code text, d int) returns text language sql stable security definer as $$ select format('select public.fn_booking_step(%L, %L, %L)', t.id(k), code, t.day(d)) $$;
 create function t.told_to(what text, person text) returns boolean language sql stable security definer as $$ select exists (select 1 from public.workflow_notifications n where n.title = what and t.id(person) = any (n.user_ids)) $$;
 select t.ship_of('W-LIN', 'LIN', 'DOM'), t.ship_of('W-LOU', 'LOU', 'DOM'), t.ship_of('W-FOU', 'FOU', 'FCL'), t.ship_of('W-FIN', 'FIN', 'FCL');
-update public.shipments set lsp_forwarder_id = t.id('T-SEA'), lsp_trucker_id = t.id('T-SEA') where id in (t.id('W-LIN'), t.id('W-LOU'));
+update public.shipments set lsp_forwarder_id = t.id('T-SEA'), lsp_trucker_id = t.id('T-SEA') where id in (t.id('W-LIN'), t.id('W-LOU'), t.id('W-FOU'));
 do $$ declare v_in uuid := (select l.id from public.purchase_order_lines l join public.purchase_orders o on o.id = l.order_id where o.tenant_id = t.id('NILE') and o.order_no = 'L-1' and l.line_no = 1);
   v_out uuid := (select l.id from public.sales_order_lines l join public.sales_orders o on o.id = l.order_id where o.tenant_id = t.id('NILE') and o.order_no = 'S23-SO' and l.line_no = 1);
 begin perform ops.fn_line_put(v_in, t.id('W-LIN'), 20); perform ops.fn_line_put(v_in, t.id('W-FIN'), 30); perform ops.fn_line_put(v_out, t.id('W-LOU'), 40); perform ops.fn_line_put(v_out, t.id('W-FOU'), 50); end $$;
@@ -89,7 +91,15 @@ select t.ok('step 5', 'opened again it is not delivered', t.real_day('W-LIN', 'D
 
 -- ---------- FIN and FOU: customs ----------
 select t.ok('step 5', 'goods that left are given to customs too, though STEP 4 was not finished', t.to_declare('W-FIN') is null);
-do $$ begin perform t.do(t.correct('W-FIN', jsonb_build_object('atd', t.day(-9)))); perform t.do(t.correct('W-FOU', jsonb_build_object('atd', t.day(-1)))); end $$;
+do $$ begin perform t.do(t.correct('W-FIN', jsonb_build_object('atd', t.day(-9)))); end $$;
+-- the clearance of an export stands in STEP 5: customs gets the goods before they go on board
+do $$ begin perform t.do(t.ucrd('W-FOU', '7777777777777777055')); perform t.do(t.ask('W-FOU', false, t.sailing())); perform t.do(t.answer('W-FOU', t.sailing())); end $$;
+select t.ok('step 5', 'STEP 4 of an export has no clearance, that of an import keeps it', t.codes('W-FOU') = 'EMPTY_PICKED_UP SHIPPER_LOADED PORT_IN ON_BOARD' and t.codes('L-1ST') = 'EMPTY_PICKED_UP SHIPPER_LOADED PORT_IN EXPORT_CLEARED ON_BOARD', t.codes('W-FOU'));
+select t.refused('step 5', 'the clearance of an export is not entered in STEP 4', t.did('W-FOU', 'EXPORT_CLEARED', -2), 'does not belong');
+do $$ begin perform t.do(t.did('W-FOU', 'EMPTY_PICKED_UP', -5)); perform t.do(t.did('W-FOU', 'SHIPPER_LOADED', -4)); end $$;
+select t.ok('step 5', 'an export waits until its goods are in the port', t.next('W-FOU') ->> 'state' = 'WAIT' and t.handed('W-FOU') is null and t.to_declare('W-FOU') is null);
+do $$ begin perform t.do(t.did('W-FOU', 'PORT_IN', -3)); end $$;
+select t.ok('step 5', 'then customs gets it, before it is on board', t.next('W-FOU') ->> 'state' = 'OPEN' and t.handed('W-FOU') = 'CUSTOMS' and t.journey('W-FOU') ->> 'finished' = 'false', t.next('W-FOU')::text);
 select t.ok('step 5', 'both stand in the list of customs', t.to_declare('W-FIN') ->> 'module' = 'FIN' and t.to_declare('W-FOU') ->> 'module' = 'FOU' and t.handed('W-FIN') = 'CUSTOMS' and t.handed('W-FOU') = 'CUSTOMS' and t.next('W-FIN') @> '{"state": "OPEN", "on": true, "declarations": []}', t.next('W-FIN')::text);
 select t.ok('step 5', 'an ICD is filled in from the shipment and its order', t.start_it('W-FIN') @> jsonb_build_object('decl_type', 'ICD', 'regime', 'HOME_USE', 'shipment_id', t.id('W-FIN'), 'currency', 'EGP') and jsonb_array_length(t.start_it('W-FIN') -> 'lines') = 1
   and (t.start_it('W-FIN') #>> '{lines,0,quantity}')::numeric = 30 and (t.start_it('W-FIN') #>> '{lines,0,customs_value}')::numeric = 60 and (t.start_it('W-FIN') #>> '{lines,0,sources,0,qty}')::numeric = 30, t.start_it('W-FIN')::text);
@@ -117,6 +127,19 @@ update ops.milestone set actual_at = t.moment(-5, 9)::timestamptz, source = 'MAN
 select t.customs_says('LODGED', t.moment(-4, 9), null);
 select t.ok('step 5', 'a day that somebody entered stays', t.real_day('W-FIN', 'CUSTOMS_DECLARED') = t.moment(-5, 9)::timestamptz);
 select t.customs_says('DRAFT', null, null);
+-- the ECD of the export
+update cst.declaration set shipment_id = t.id('W-FOU'), direction = 'EXPORT', regime = 'EXPORT', acid_id = null, ucr_no = '7777777777777777055' where id = t.id('W-ICD');
+select t.customs_says('LODGED', t.moment(-2, 9), null);
+select t.ok('step 5', 'the ECD sets the day at customs of an export', t.real_day('W-FOU', 'CUSTOMS_DECLARED') = t.moment(-2, 9)::timestamptz and (select n.state from ops.fn_next_step(t.id('W-FOU')) n) = 'OPEN');
+select t.customs_says('RELEASED', t.moment(-2, 9), t.moment(-1, 9));
+select t.ok('step 5', 'its release ends STEP 5 of an export', t.real_day('W-FOU', 'RELEASED') = t.moment(-1, 9)::timestamptz and (select n.state from ops.fn_next_step(t.id('W-FOU')) n) = 'DONE');
+set role authenticated;
+select t.as_person('manager');
+select t.refused('step 5', 'on board before customs released the goods', t.did('W-FOU', 'ON_BOARD', -2), 'follow each other');
+do $$ begin perform t.do(t.did('W-FOU', 'ON_BOARD', -1)); end $$;
+select t.ok('step 5', 'on board on the day of the release', t.real_day('W-FOU', 'ON_BOARD') = (t.day(-1) || 'T00:00:00Z')::timestamptz);
+reset role;
+update cst.declaration set status = 'DRAFT', shipment_id = t.id('W-FIN'), direction = 'IMPORT', regime = 'HOME_USE', ucr_no = null, lodged_at = null, released_at = null where id = t.id('W-ICD');
 alter table cst.declaration enable trigger trg_85_days_of_shipment;
 set session_replication_role = origin;
 select t.ok('step 5', 'every handover is written once', (select count(*) = count(distinct h.shipment_id) and count(*) >= 5 from ops.shipment_handover h));

@@ -81,7 +81,11 @@ const SAID: Record<Next['kind'], Record<State, string>> = {
     MISSED: 'The goods went on without this step',
   },
 }
-export const saidOf = (n: Pick<Next, 'kind' | 'state'>) => SAID[n.kind][n.state]
+/** Customs gets an export before it goes on board, so before STEP 4 is finished */
+export const saidOf = (n: Pick<Next, 'kind' | 'state' | 'module'>) =>
+  n.module === 'FOU' && n.state === 'WAIT'
+    ? 'Starts when the goods are ready to be cleared for export'
+    : SAID[n.kind][n.state]
 
 /** The day the step was done, when it is known */
 const doneAt = (n: Next) => {

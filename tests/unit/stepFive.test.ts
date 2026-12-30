@@ -60,7 +60,10 @@ it('says where the step stands, with a day only for what is done', () => {
   const declarations = days.map(d => ({ id: d, no: null, status: 'RELEASED', lodged: null, released: d }))
   expect(standOfNext({ ...customs, state: 'DONE', declarations }).at).toBe(days[1])
   expect(standOfNext({ ...customs, state: 'DONE' }).at).toBeNull()
-  expect(saidOf({ kind: 'UNLOAD', state: 'WAIT' })).toBe('Starts when STEP 4 is finished')
+  expect(saidOf({ kind: 'UNLOAD', state: 'WAIT', module: 'LIN' })).toBe('Starts when STEP 4 is finished')
+  expect(saidOf({ kind: 'CUSTOMS', state: 'WAIT', module: 'FIN' })).toBe('Starts when STEP 4 is finished')
+  const ready = 'Starts when the goods are ready to be cleared for export'
+  expect(saidOf({ kind: 'CUSTOMS', state: 'WAIT', module: 'FOU' })).toBe(ready)
 })
 
 it('proposes all of the goods and nothing damaged', () => {
