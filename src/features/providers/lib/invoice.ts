@@ -101,7 +101,11 @@ export const linesOf = (job: Billable, currency: string, there: FormLine[]): For
   return prices.length + costs.length ? [...prices, ...costs] : [newLine({ job: job.id })]
 }
 
-const number = (s: string) => (/^\d+(\.\d+)?$/.test(s.trim()) ? s.trim() : '0')
+/** What was typed, when it is a plain number; else nothing */
+const number = (s: string) => {
+  const typed = s.trim()
+  return /^\d[\d.]*$/.test(typed) && Number.isFinite(Number(typed)) ? typed : '0'
+}
 export const netOf = (l: Pick<FormLine, 'qty' | 'price'>) => times(number(l.qty), number(l.price))
 /** Net, tax and total, each line rounded to the cent as the database does */
 export function sums(lines: FormLine[]) {
