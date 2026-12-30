@@ -6258,6 +6258,16 @@ export type Database = {
           answered_at: string | null
         }[]
       }
+      fn_my_time_zone: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_my_time_zone_set: {
+        Args: {
+          p_zone: string | null
+        }
+        Returns: JsonResult
+      }
       fn_my_work: {
         Args: Record<PropertyKey, never>
         Returns: JsonResult

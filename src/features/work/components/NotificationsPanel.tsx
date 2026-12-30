@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/infra/supabase/client'
+import { momentText } from '@/shared/lib/when'
 import { recentNotifications } from '../data/reads'
 import { unread } from '@/shared/lib/answers'
 import { useLatest } from '@/shared/lib/useLatest'
@@ -97,7 +98,7 @@ export default function NotificationsPanel() {
                 )}
               </div>
               <span style={{ fontFamily: mono, fontSize: 12, color: C.faint, whiteSpace: 'nowrap' }}>
-                {new Date(n.created_at).toLocaleString()}
+                {momentText(n.created_at)}
               </span>
               <NoteLink note={n} />
             </div>

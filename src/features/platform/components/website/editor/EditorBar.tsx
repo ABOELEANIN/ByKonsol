@@ -1,4 +1,5 @@
 'use client'
+import { momentText } from '@/shared/lib/when'
 import type { WebsiteModel } from '../../../hooks/useWebsiteEditor'
 
 export type PanelKey = null | 'style' | 'add' | 'assistant'
@@ -19,7 +20,7 @@ const PANELS = [
 /** The tools above the page: preview width, undo, panels, discard and publish. */
 export function EditorBar({ m, view, setView, panel, open }: Props) {
   const { live, dirty, busy } = m
-  const when = live.at ? new Date(live.at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : null
+  const when = live.at ? momentText(live.at, undefined, { dateStyle: 'medium', timeStyle: 'short' }) : null
   return (
     <div className="we-bar" role="toolbar" aria-label="Website editor">
       <div className="we-title">

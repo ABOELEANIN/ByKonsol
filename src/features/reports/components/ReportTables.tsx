@@ -2,6 +2,7 @@
 // The reports that are one table: time per step, overdue steps, rates of the providers, results of the tools.
 import Link from 'next/link'
 import { Badge, C, Td, Th } from '@/shared/ui/kit'
+import { momentText } from '@/shared/lib/when'
 import type { Rep } from '../data/reports'
 import { downloadCsv } from '@/shared/lib/download'
 import { PARTY, modColor, n } from '../lib/format'
@@ -99,8 +100,7 @@ export function Overdue({ rep }: { rep: Rep }) {
             <Td style={{ color: C.text }}>{r.step}</Td>
             <Td>{r.party ? PARTY[r.party] || r.party : '—'}</Td>
             <Td>
-              {new Date(r.due_at).toLocaleString('en-GB', {
-                timeZone: 'Africa/Cairo',
+              {momentText(r.due_at, 'en-GB', {
                 dateStyle: 'medium',
                 timeStyle: 'short',
               })}

@@ -1,5 +1,6 @@
 'use client'
 import { Badge, Btn, C, mono } from '@/shared/ui/kit'
+import { momentText } from '@/shared/lib/when'
 import type { Act } from '../../hooks/useRun'
 import { canCancel, canPause, canResume, dur, type Run } from '../../lib/run'
 
@@ -64,7 +65,7 @@ export function RunFacts({ run }: { run: Run }) {
         STARTED BY: <b style={{ color: C.sec }}>{(run.trigger_type || 'FORM').toLowerCase()}</b>
       </span>
       <span>
-        STARTED: <b style={{ color: C.sec }}>{run.started_at ? new Date(run.started_at).toLocaleString() : '—'}</b>
+        STARTED: <b style={{ color: C.sec }}>{run.started_at ? momentText(run.started_at) : '—'}</b>
       </span>
       <span>
         TOTAL TIME: <b style={{ color: C.text }}>{dur(run.started_at, run.completed_at)}</b>

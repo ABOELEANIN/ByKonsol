@@ -1,5 +1,6 @@
 // What the reports show in the same way: colours, names, days and empty values.
 import { C } from '@/shared/ui/kit'
+import { dayText } from '@/shared/lib/when'
 
 export const MODULES = [
   { code: 'FOU', label: 'Foreign Outbound', color: '#129AF1' },
@@ -30,8 +31,7 @@ export const STATUS_COLOR: Record<string, string> = {
 }
 export const fmtDate = (s: string | null) =>
   s
-    ? new Date(s).toLocaleDateString('en-GB', {
-        timeZone: 'Africa/Cairo',
+    ? dayText(s, 'en-GB', {
         day: '2-digit',
         month: 'short',
         year: 'numeric',

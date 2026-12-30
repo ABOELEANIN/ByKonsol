@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
+import { dayText, isDay, momentText } from '@/shared/lib/when'
 import { font } from './look'
 
 export const box: React.CSSProperties = {
@@ -41,9 +42,11 @@ export function Shown({ value, words }: { value: string; words?: boolean }) {
   )
 }
 const when = (at: string | null) =>
-  at
-    ? new Date(at).toLocaleString(document.documentElement.lang || 'en', { dateStyle: 'medium', timeStyle: 'short' })
-    : ''
+  !at
+    ? ''
+    : isDay(at)
+      ? dayText(at, document.documentElement.lang || 'en', { dateStyle: 'medium' })
+      : momentText(at, document.documentElement.lang || 'en', { dateStyle: 'medium', timeStyle: 'short' })
 
 /** A saved moment in the reader's own time and language: the server knows neither, so it comes once the page is open. */
 export function Moment({ at }: { at: string | null }) {
@@ -57,9 +60,7 @@ export function Day({ at }: { at: string }) {
   const [here, setHere] = useState(false)
   useEffect(() => setHere(true), [])
   const lang = here ? document.documentElement.lang || 'en' : ''
-  return (
-    <Shown value={at && lang ? new Date(at).toLocaleDateString(lang, { dateStyle: 'medium', timeZone: 'UTC' }) : ''} />
-  )
+  return <Shown value={at && lang ? dayText(at, lang, { dateStyle: 'medium' }) : ''} />
 }
 
 /** When something is expected: a day for the loading, which has no hour, and a moment for the arrival */

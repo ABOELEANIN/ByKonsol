@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { errorText } from '@/shared/lib/format'
 import { Btn } from '@/shared/ui/kit'
+import { isoDay } from '@/shared/lib/when'
 import { cancelTender } from '../../data/shipments'
 import {
   MOST,
@@ -66,7 +67,7 @@ function One({ tender: x, children, more }: OneProps) {
           {x.open ? (x.sent ? 'SENT' : 'NOT SENT YET') : 'CANCELLED'}
         </span>
         <span translate="no" style={dim}>
-          {[x.at.slice(0, 10), x.by].filter(Boolean).join(' · ')}
+          {[isoDay(x.at), x.by].filter(Boolean).join(' · ')}
         </span>
         {children}
       </div>

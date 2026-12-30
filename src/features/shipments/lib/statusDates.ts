@@ -1,5 +1,5 @@
 // The dates of a shipment that lead to its status on My MAP (public.fn_shipment_dates), besides departure and arrival.
-import { toBox } from './journey'
+import { fromBox, toBox } from '@/shared/lib/when'
 
 /** An event of Master Data (md.evt) and when it happened */
 export type StatusDate = { code: string; name: string; at: string | null }
@@ -10,8 +10,4 @@ export const statusDatesForm = (dates: StatusDate[]): StatusDatesForm =>
 
 /** Only what was changed goes to the database, in world time: a box has no seconds, so an untouched date would lose them */
 export const statusDatesToSave = (dates: StatusDate[], form: StatusDatesForm): StatusDatesForm =>
-  Object.fromEntries(
-    dates
-      .filter(d => form[d.code] !== toBox(d.at))
-      .map(d => [d.code, form[d.code] ? new Date(form[d.code]).toISOString() : '']),
-  )
+  Object.fromEntries(dates.filter(d => form[d.code] !== toBox(d.at)).map(d => [d.code, fromBox(form[d.code])]))

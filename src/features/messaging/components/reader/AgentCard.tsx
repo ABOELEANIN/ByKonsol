@@ -1,6 +1,7 @@
 'use client'
 import { plural } from '@/shared/lib/format'
 import { Btn, C, exo, mono } from '@/shared/ui/kit'
+import { dayText, momentText } from '@/shared/lib/when'
 import type { Agent, Thread } from '../../lib/inbox'
 import { agentState, Body, intentText } from '../InboxClientParts'
 import type { InboxM } from '../useInbox'
@@ -27,7 +28,7 @@ function WhatFor({ m, a }: { m: InboxM; a: Agent }) {
         <>
           {' '}
           If nobody answers by{' '}
-          {new Date(a.expires_at).toLocaleString([], {
+          {momentText(a.expires_at, undefined, {
             day: 'numeric',
             month: 'short',
             hour: '2-digit',
@@ -118,7 +119,7 @@ function CardNotes({ a }: { a: Agent }) {
       {a.status === 'taken_over' && (
         <div style={{ marginTop: 6, color: C.sec }}>
           A person took this over
-          {a.taken_over_at ? ` on ${new Date(a.taken_over_at).toLocaleDateString()}` : ''}. The AI no longer follows up.
+          {a.taken_over_at ? ` on ${dayText(a.taken_over_at)}` : ''}. The AI no longer follows up.
         </div>
       )}
     </>

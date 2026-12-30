@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { Badge, C, Empty, Input, Panel, exo } from '@/shared/ui/kit'
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
+import { momentText } from '@/shared/lib/when'
 import { findConversations, nameOf, type Conversation } from '../../lib/wecomScreen'
 import { meta } from '../whatsapp/styles'
 
@@ -48,9 +49,7 @@ function Row({
       >
         {c.last_body}
       </span>
-      {c.last_at && (
-        <span style={{ ...meta, display: 'block', marginTop: 2 }}>{new Date(c.last_at).toLocaleString()}</span>
-      )}
+      {c.last_at && <span style={{ ...meta, display: 'block', marginTop: 2 }}>{momentText(c.last_at)}</span>}
     </button>
   )
 }

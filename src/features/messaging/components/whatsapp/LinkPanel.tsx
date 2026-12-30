@@ -1,5 +1,6 @@
 'use client'
 import { Badge, Btn, C, Field, Input, Panel, exo, mono } from '@/shared/ui/kit'
+import { dayText } from '@/shared/lib/when'
 import type { WhatsApp } from '../../hooks/useWhatsApp'
 import { ALERTS, fmtPhone, isPhone, linkAddress, type Linked } from '../../lib/waScreen'
 import { meta } from './styles'
@@ -11,7 +12,7 @@ function LinkedPhone({ m, mine }: { m: WhatsApp; mine: Linked }) {
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
         <Badge color={C.green}>✓ LINKED</Badge>
         <span style={{ fontFamily: mono, fontSize: 15, color: C.text }}>{fmtPhone(mine.phone)}</span>
-        <span style={meta}>SINCE {new Date(mine.verified_at).toLocaleDateString()}</span>
+        <span style={meta}>SINCE {dayText(mine.verified_at)}</span>
         <span style={{ flex: 1 }} />
         <Btn small variant="ghost" color={C.red} onClick={unlink}>
           UNLINK

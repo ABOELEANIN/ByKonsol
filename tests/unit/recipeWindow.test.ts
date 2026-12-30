@@ -132,7 +132,7 @@ it('saves before it approves, and tells when it was only saved', async () => {
     ...RECIPE,
     status: 'APPROVED',
     approved_by: 'Mona',
-    approved_at: '2026-12-24T08',
+    approved_at: '2026-12-24T08:00:00Z',
   }
   await page.press('APPROVE')
   expect(page.text()).toContain('Mona · 2026-12-24')

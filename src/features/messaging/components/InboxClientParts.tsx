@@ -2,7 +2,8 @@
 import { useState } from 'react'
 import { C } from '@/shared/ui/kit'
 import type { SignName } from '@/shared/ui/Sign'
-import { escapeHtml } from '@/shared/lib/format'
+import { escapeHtml, todayIso } from '@/shared/lib/format'
+import { dayText, hourText, isoDay } from '@/shared/lib/when'
 import type { Agent, Msg } from '../lib/inbox'
 
 /** How an AI-started email stands, in the words a person needs. */
@@ -28,11 +29,9 @@ export const intentText = (i: string | null) => (i || 'request').replace(/_/g, '
 
 export function when(s: string | null) {
   if (!s) return ''
-  const d = new Date(s),
-    now = new Date()
-  return d.toDateString() === now.toDateString()
-    ? d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    : d.toLocaleDateString([], { day: 'numeric', month: 'short' })
+  return isoDay(s) === todayIso()
+    ? hourText(s, undefined, { hour: '2-digit', minute: '2-digit' })
+    : dayText(s, undefined, { day: 'numeric', month: 'short' })
 }
 
 /** Email bodies are shown in a sandboxed frame: no scripts, links open in a new tab. */

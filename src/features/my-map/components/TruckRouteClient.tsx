@@ -5,6 +5,7 @@ import { FromTo } from '@/shared/ui/FromTo'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import type { Db } from '@/infra/supabase/types'
+import { fromBox, toBox } from '@/shared/lib/when'
 import { truckShipments, unlocodeSearch } from '../data/map'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { rowsOf, unread } from '@/shared/lib/answers'
@@ -17,10 +18,6 @@ const YESNO: Opt[] = [
   { value: 'YES', label: 'YES' },
 ]
 const pad = (n: number) => String(n).padStart(2, '0')
-const localNow = () => {
-  const d = new Date()
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
-}
 /** What is asked: the code of a place that was chosen or typed with its name, or coordinates without spaces */
 const placeOf = (typed: string) =>
   /^[A-Z]{2}[A-Z0-9]{3} · /.test(typed)
@@ -53,7 +50,7 @@ const place = (p: RoutePlace | null | undefined) => (p ? `${p.code || ''} ${p.na
 
 /** Distance, driving time and arrival, with what the road has on it */
 function Answer({ res, depart }: { res: TruckRoute; depart: string }) {
-  const eta = depart ? new Date(new Date(depart).getTime() + res.minutes * 60000) : null
+  const eta = depart ? new Date(Date.parse(fromBox(depart)) + res.minutes * 60000) : null
   return (
     <div style={{ padding: 16 }}>
       <div style={{ fontSize: 13, color: C.muted, marginBottom: 12 }}>
@@ -117,7 +114,7 @@ export default function TruckRouteClient({ companyName }: { companyName: string 
   const [height, setHeight] = useState('4')
   const [length, setLength] = useState('16.5')
   const [hazmat, setHazmat] = useState('NO')
-  const [depart, setDepart] = useState(localNow())
+  const [depart, setDepart] = useState(toBox(new Date()))
   const { ports, findPort } = usePlaces(supabase, flash)
   const [ships, setShips] = useState<TruckShip[]>([])
   const [ship, setShip] = useState('')

@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import type { Db } from '@/infra/supabase/types'
 import { Btn, C, Drawer, errMsg } from '@/shared/ui/kit'
+import { dayText } from '@/shared/lib/when'
 import { itemSave } from '../../data/items'
 import { attrsOf, changeOf, formOf, payloadOf, s, type ItemRow, type Meta } from '../../lib/itemForm'
 import { lab } from '../itemStyles'
@@ -11,8 +12,8 @@ import { OwnColumns } from './OwnColumns'
 
 const Added = ({ row }: { row: ItemRow }) => (
   <div style={{ ...lab, marginTop: 10 }}>
-    {row.organization_uid} · ADDED {new Date(row.created_at).toLocaleDateString()}
-    {row.approved_at ? ` · APPROVED ${new Date(row.approved_at).toLocaleDateString()}` : ''}
+    {row.organization_uid} · ADDED {dayText(row.created_at)}
+    {row.approved_at ? ` · APPROVED ${dayText(row.approved_at)}` : ''}
   </div>
 )
 const complete = (f: ReturnType<typeof formOf>, isNew: boolean) =>

@@ -2,6 +2,7 @@
 // The steps of a portal: the filters and one table for each organization.
 import Link from 'next/link'
 import { Badge, C, Empty, Input, Panel, STATUS_COLORS, Select, Td, Th, mono } from '@/shared/ui/kit'
+import { dayText } from '@/shared/lib/when'
 import { isLate, type QueueRow } from '../lib/queue'
 import type { Queue } from './useQueue'
 
@@ -55,7 +56,7 @@ function StepRow({ m, r }: { m: Queue; r: QueueRow }) {
       <Td style={{ fontFamily: mono, fontSize: 13 }}>{r.shipment_reference}</Td>
       {m.showDepartment && <Td>{r.department_name}</Td>}
       <Td style={{ fontFamily: mono, fontSize: 12, color: isLate(r) ? C.red : C.muted }}>
-        {r.due_at ? new Date(r.due_at).toLocaleDateString() : '—'}
+        {r.due_at ? dayText(r.due_at) : '—'}
       </Td>
       <Td>
         <Badge color={STATUS_COLORS[r.status] || C.sec}>{r.status.replace('_', ' ')}</Badge>

@@ -2,6 +2,7 @@ import { createClient } from '@/infra/supabase/server'
 import { getMe } from '@/infra/session/me'
 import { CollapseCard } from '@/shared/ui/Collapse'
 import { getDashboardSummary } from '@/features/dashboard'
+import { When } from '@/shared/ui/TimeZone'
 
 const moduleConfig = [
   { code: 'FOU', label: 'Foreign Outbound', color: '#129AF1' },
@@ -97,7 +98,7 @@ function Shipments({ recent }: { recent: Recent }) {
                   color: 'var(--byk-dim)',
                 }}
               >
-                {new Date(s.created_at).toLocaleDateString()}
+                <When at={s.created_at} day />
               </td>
             </tr>
           )

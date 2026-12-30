@@ -1,5 +1,6 @@
 // The lists of the Logistics Director's desk: what each one shows, and where its WORK ON IT button leads. No database calls.
 import { recordOf } from '@/shared/lib/answers'
+import { isoDay } from '@/shared/lib/when'
 import type { Tab } from '../components/directorShared'
 
 /** A row of one of the lists (flat values only). */
@@ -75,7 +76,7 @@ export const LISTS: Record<ListTab, List> = {
       field('FROM', 'port_of_loading'),
       field('TO', 'port_of_discharge'),
       field('STATUS', 'status'),
-      { head: 'DUE', show: r => (r.due_at ? String(r.due_at).slice(0, 10) : '') },
+      { head: 'DUE', show: r => isoDay(r.due_at as string | null) },
     ],
     key: byId,
     page: r => `/shipments/${r.id}`,

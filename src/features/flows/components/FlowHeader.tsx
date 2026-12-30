@@ -1,4 +1,5 @@
 'use client'
+import { momentText } from '@/shared/lib/when'
 import type { FlowB } from './useFlowBuilder'
 import { flowAutolayout } from '../data/flow'
 import { Badge, Btn, C, mono } from '@/shared/ui/kit'
@@ -117,7 +118,7 @@ export default function FlowHeader({ m }: { m: FlowB }) {
         <Badge color={status.c}>{status.t}</Badge>
         {tpl?.flow_published_at && (
           <span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>
-            LAST PUBLISHED {new Date(tpl.flow_published_at).toLocaleString()}
+            LAST PUBLISHED {momentText(tpl.flow_published_at)}
           </span>
         )}
         <span style={{ flex: 1 }} />

@@ -1,4 +1,5 @@
 // Small text and number helpers shared by several screens.
+import { isoDay } from './when'
 
 /** Escape text for safe use inside HTML. */
 export const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -11,11 +12,8 @@ export const formatSize = (n: number) =>
 export const plural = (n: number, word: string) =>
   `${n.toLocaleString('en-US')} ${word}${n === 1 ? '' : word === word.toUpperCase() ? 'S' : 's'}`
 
-/** Today's date as YYYY-MM-DD (local time). */
-export const todayIso = () => {
-  const d = new Date()
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
+/** Today's date as YYYY-MM-DD (in the time zone of the reader). */
+export const todayIso = () => isoDay(new Date())
 
 // Message text of anything thrown (Error, Supabase/PostgREST error object, string).
 export const errorText = (e: unknown): string => {

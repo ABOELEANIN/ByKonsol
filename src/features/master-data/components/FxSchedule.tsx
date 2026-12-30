@@ -6,6 +6,7 @@ import { errMsg, Switch, useToast } from '@/shared/ui/kit'
 import { unread } from '@/shared/lib/answers'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { SettingsCard } from '@/shared/ui/SettingsCard'
+import { momentText } from '@/shared/lib/when'
 import { fxSchedule, fxScheduleSet } from '../data/fxSchedule'
 
 type Schedule = {
@@ -78,7 +79,7 @@ export default function FxSchedule() {
         </span>
       </div>
       <Fact label="DATE OF THE RATES">{s.rate_date || '—'}</Fact>
-      <Fact label="LAST UPDATE">{s.last_ok_at ? new Date(s.last_ok_at).toLocaleString() : '—'}</Fact>
+      <Fact label="LAST UPDATE">{s.last_ok_at ? momentText(s.last_ok_at) : '—'}</Fact>
       {!!s.kept?.length && <Fact label="NOT CHANGED, PLEASE CHECK">{s.kept.join(', ')}</Fact>}
       {s.error && <Fact label="LAST PROBLEM">{s.error}</Fact>}
       {node}

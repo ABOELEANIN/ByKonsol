@@ -6,6 +6,7 @@ import { getMe } from '@/infra/session/me'
 import { getSignedIn } from '@/infra/session/user'
 import { needed } from '@/shared/lib/answers'
 import { SettingsCard } from '@/shared/ui/SettingsCard'
+import { When } from '@/shared/ui/TimeZone'
 
 /** The organizations that use the portal; the others only stand in somebody's list. */
 export const portalOrganizations = cache(async () => {
@@ -68,7 +69,7 @@ export function Account({ user }: { user: Awaited<ReturnType<typeof getSignedIn>
       <div style={row}>
         <span style={label}>LAST SIGN IN</span>
         <span style={{ ...value, fontFamily: "'Poppins',sans-serif", fontSize: 13, color: 'var(--byk-sub)' }}>
-          {user?.last_sign_in_at ? new Date(user.last_sign_in_at).toLocaleString() : '—'}
+          <When at={user?.last_sign_in_at} />
         </span>
       </div>
       <div style={{ ...row, borderBottom: 'none', justifyContent: 'flex-start', gap: 20, flexWrap: 'wrap' }}>

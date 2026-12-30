@@ -3,6 +3,7 @@
 import type { Db } from '@/infra/supabase/types'
 import type { Json } from '@/infra/supabase/database.types'
 import { useState, useEffect } from 'react'
+import { momentText } from '@/shared/lib/when'
 import { myPartnerCompaniesJ, mdxPage } from '../data/masterData'
 import { departmentNames } from '../data/tables'
 import { Drawer, Btn, C, Field, Select, Input, mono, exo } from '@/shared/ui/kit'
@@ -269,7 +270,7 @@ export function RowDrawer(p: Props) {
       )}
       {editRow.row && (
         <div style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>
-          LAST CHANGED {new Date(editRow.row.updated_at).toLocaleString()}
+          LAST CHANGED {momentText(editRow.row.updated_at)}
         </div>
       )}
     </Drawer>

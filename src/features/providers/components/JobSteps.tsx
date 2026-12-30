@@ -3,12 +3,13 @@ import { useState } from 'react'
 import { Btn, C, Field, Td } from '@/shared/ui/kit'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
 import { Card, grid, Hint, RecordWindow, Table, Word } from '@/shared/ui/register'
+import { fromBox, toBox } from '@/shared/lib/when'
 import { saveStep, undoStep } from '../data/provider'
-import { PAPER, STEPS, toBox, toMoment, type Job, type Step } from '../lib/provider'
+import { PAPER, STEPS, type Job, type Step } from '../lib/provider'
 import type { JobProps } from './JobPage'
 import { Box, Data, Moment, pad } from './parts'
 
-const empty = () => ({ at: toBox(new Date().toISOString()), reference: '', note: '' })
+const empty = () => ({ at: toBox(new Date()), reference: '', note: '' })
 
 function Row({ s, open, busy, report, undo }: RowProps) {
   return (
@@ -47,7 +48,7 @@ export function JobSteps({ job, busy, change }: JobProps) {
   const set = (k: keyof typeof f) => (v: string) => setF(x => ({ ...x, [k]: v }))
   async function save() {
     if (!step) return
-    const p = { ...f, code: step.code, at: toMoment(f.at) }
+    const p = { ...f, code: step.code, at: fromBox(f.at) }
     if ((await change(db => saveStep(db, { p_job: job.id, p }), 'Step reported')).ok) setStep(null)
   }
   return (

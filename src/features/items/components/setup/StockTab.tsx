@@ -1,4 +1,5 @@
 // Item setup: STOCK tab (goods_services.site, goods_services.stock_move, goods_services.stock_balance).
+import { dayText, momentText } from '@/shared/lib/when'
 import { RecordButtons, useSaving } from './record'
 import { useT } from '@/infra/i18n/client'
 import { shownText } from '@/infra/i18n/shown'
@@ -111,7 +112,7 @@ const Balances = ({ rows }: { rows: Any[] }) => (
           <Td style={{ fontFamily: mono, color: Number(r.qty) < 0 ? '#FB7185' : C.text }}>
             {fmt(r.qty)} {r.uom}
           </Td>
-          <Td style={{ fontFamily: mono }}>{r.last ? new Date(r.last).toLocaleDateString() : ''}</Td>
+          <Td style={{ fontFamily: mono }}>{r.last ? dayText(r.last) : ''}</Td>
         </tr>
       ))}
     </tbody>
@@ -137,7 +138,7 @@ const Moves = ({ rows }: { rows: Any[] }) => (
       {rows.map(r => (
         <tr key={r.id}>
           <Td style={{ fontFamily: mono }}>{r.id}</Td>
-          <Td style={{ fontFamily: mono }}>{new Date(r.moved_at).toLocaleString()}</Td>
+          <Td style={{ fontFamily: mono }}>{momentText(r.moved_at)}</Td>
           <Td style={{ fontFamily: mono, color: C.text }}>{r.item_code}</Td>
           <Td style={{ fontFamily: mono }}>{r.site_code}</Td>
           <Td style={{ fontFamily: mono }}>{r.lot_no || '—'}</Td>

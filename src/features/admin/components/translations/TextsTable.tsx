@@ -2,6 +2,7 @@
 // The table of the TRANSLATION AUDIT: one row for each text, with the fields to correct it.
 import { Badge, Btn, C, Empty, Td, Th, exo, mono } from '@/shared/ui/kit'
 import { Waiting } from '@/shared/ui/NoAnswer'
+import { dayText } from '@/shared/lib/when'
 import { LANGS, type TrRow } from '../../lib/translations'
 import type { Translations } from './useTranslations'
 
@@ -51,7 +52,7 @@ function State({ r }: { r: TrRow }) {
       </span>
       {(r.by_name || r.edited_at || r.reviewed_at) && (
         <div translate="no" style={{ fontFamily: mono, fontSize: 11, color: C.faint, marginTop: 4 }}>
-          {r.by_name || ''} {new Date(r.edited_at || r.reviewed_at || r.updated_at || '').toLocaleDateString()}
+          {r.by_name || ''} {dayText(r.edited_at || r.reviewed_at || r.updated_at || '')}
         </div>
       )}
     </Td>

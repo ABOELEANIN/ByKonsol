@@ -2,6 +2,7 @@ import { Crumbs, ListCard, PageName } from '@/shared/ui/PageParts'
 import { createClient } from '@/infra/supabase/server'
 import { changeLog } from '@/features/admin/pages'
 import { needed, rowsOf } from '@/shared/lib/answers'
+import { When } from '@/shared/ui/TimeZone'
 
 /** A row of public.fn_change_log (audit.change_log). */
 type ChangeLogRow = {
@@ -27,7 +28,7 @@ function LogRow({ log }: { log: ChangeLogRow }) {
           whiteSpace: 'nowrap',
         }}
       >
-        {new Date(log.created_at).toLocaleString()}
+        <When at={log.created_at} />
       </td>
       <td style={{ padding: '8px 14px' }}>
         <span

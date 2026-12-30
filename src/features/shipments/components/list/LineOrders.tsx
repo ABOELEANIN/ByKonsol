@@ -2,6 +2,7 @@
 import { incotermLabel } from '@/shared/lib/incoterms'
 import { ListCard } from '@/shared/ui/PageParts'
 import { Waiting } from '@/shared/ui/NoAnswer'
+import { dayText } from '@/shared/lib/when'
 import { useLineOrders } from '../../hooks/useLineOrders'
 import type { BoardRow, LineOrder } from '../../lib/board'
 import { itemNameOf, qty } from '../../lib/goods'
@@ -47,7 +48,7 @@ const Order = ({ o, request }: { o: LineOrder; request: boolean }) => (
     notes={o.notes}
     facts={
       <>
-        <Said label="Order date" value={new Date(o.date).toLocaleDateString()} />
+        <Said label="Order date" value={dayText(o.date)} />
         {o.incoterm && <Said words label="Incoterm" value={incotermLabel(o.incoterm)} />}
         {o.cancelled && <span style={{ ...dim, color: LATE, fontWeight: 700 }}>Cancelled</span>}
       </>

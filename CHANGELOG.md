@@ -7,6 +7,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- Every user sets a time zone of their own on ALL SETTINGS, card TIME ZONE. Without a choice it is the time zone of the country of the organization. Dates with an hour are shown and typed in that zone, also in the reports,
+  which used the time of Cairo for everybody. A day without an hour is the same day everywhere, and free days, demurrage and storage do not change.
 - The number the app gives a shipment at home (LIN, LOU) is called Local Consignment Number Document, LCND: NIL-LCN-0001 is NIL-LCND-0001 now, for new and existing shipments, in all 12 languages. SHIPMENTS finds
   a shipment by its numbers (LCND, UCRD, ACID), also when LCN is typed.
 - A service provider finds its booking requests on SHIPMENTS, tab SHARED WITH US, where the page now starts for an organization without shipments of its own, and on the page of the shipment, with a button that opens the booking.

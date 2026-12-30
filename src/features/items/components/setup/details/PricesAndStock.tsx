@@ -1,5 +1,6 @@
 'use client'
 import { C, exo, mono, Td, Th } from '@/shared/ui/kit'
+import { dayText } from '@/shared/lib/when'
 import { fmt, lab, Section, type Any } from '../shared'
 
 /** The sales prices, which are changed on their own tab. */
@@ -65,9 +66,7 @@ export function StockList({ stock, unit }: { stock: Any[]; unit: string }) {
                 <Td style={{ fontFamily: mono }}>{x.bin_code || '—'}</Td>
                 <Td style={{ fontFamily: mono }}>{x.lot_no || '—'}</Td>
                 <Td style={{ fontFamily: mono, color: C.text }}>{fmt(x.qty_on_hand)}</Td>
-                <Td style={{ fontFamily: mono }}>
-                  {x.last_move_at ? new Date(x.last_move_at).toLocaleDateString() : ''}
-                </Td>
+                <Td style={{ fontFamily: mono }}>{x.last_move_at ? dayText(x.last_move_at) : ''}</Td>
               </tr>
             ))}
           </tbody>

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Badge, Btn, C, Empty, Field, Input, Td } from '@/shared/ui/kit'
 import { Card, Hint, nowrap, num, RecordWindow, Table, Value, Word } from '@/shared/ui/register'
+import { isoDay } from '@/shared/lib/when'
 import type { Loaded } from '../hooks/useApprovals'
 import { KIND, lateness, WHY, type Waiting } from '../lib/approvals'
 
@@ -55,7 +56,7 @@ function Row({ m, w }: { m: Loaded; w: Waiting }) {
         <Value>{w.by ?? '—'}</Value>
       </Td>
       <Td style={nowrap}>
-        <Value>{w.since.slice(0, 10)}</Value>
+        <Value>{isoDay(w.since)}</Value>
       </Td>
       <Td style={{ ...num, color }}>
         {color ? (

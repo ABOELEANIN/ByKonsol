@@ -1,4 +1,5 @@
 import type { Db } from '@/infra/supabase/types'
+import { offsetText, zoneNow } from '@/shared/lib/when'
 import { userNames } from '../data/reads'
 // Company document frame (owner 15 Dec 2026): header, footer, stamp and watermark that every generated
 // document of a company uses. Settings are kept per company (rpc fn_doc_settings_get / fn_doc_settings_save)
@@ -246,16 +247,9 @@ export function paperPx(paper?: Paper, orient?: Orient): [number, number] {
 
 /** Print date and time with the time zone, e.g. "16 Dec 2026, 01:32 (Africa/Cairo, UTC+02:00)". */
 function printStamp(lang?: string, d: Date = new Date()): string {
-  const off = -d.getTimezoneOffset(),
-    a = Math.abs(off)
-  const utc = `UTC${off >= 0 ? '+' : '-'}${String(Math.floor(a / 60)).padStart(2, '0')}:${String(a % 60).padStart(2, '0')}`
-  let tz = '',
-    when = ''
-  try {
-    tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''
-  } catch {
-    /* old browser */
-  }
+  const tz = zoneNow()
+  const utc = offsetText(tz, d.getTime())
+  let when = ''
   try {
     when = new Intl.DateTimeFormat((lang || 'en') + '-u-nu-latn', {
       day: '2-digit',
@@ -264,6 +258,7 @@ function printStamp(lang?: string, d: Date = new Date()): string {
       hour: '2-digit',
       minute: '2-digit',
       hourCycle: 'h23',
+      timeZone: tz,
     }).format(d)
   } catch {
     when = d.toISOString().slice(0, 16).replace('T', ' ')

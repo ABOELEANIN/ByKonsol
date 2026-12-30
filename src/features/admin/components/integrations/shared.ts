@@ -1,4 +1,5 @@
 import { C, exo } from '@/shared/ui/kit'
+import { momentText } from '@/shared/lib/when'
 
 export const FREE_LABEL: Record<string, string> = {
   FREE: 'FREE',
@@ -12,7 +13,7 @@ export const freeColor = (s: string) =>
   s === 'FREE' || s === 'FREE_LIMITED' ? C.green : s === 'FREE_NONCOMMERCIAL' ? C.amber : s === 'PAID' ? C.red : C.faint
 export const healthColor = (h: string) =>
   h === 'UP' ? C.green : h === 'DEGRADED' ? C.amber : h === 'DOWN' ? C.red : C.faint
-export const when = (t?: string | null) => (t ? new Date(t).toLocaleString() : '—')
+export const when = (t?: string | null) => (t ? momentText(t) : '—')
 export const mb = (b: number) => (b / 1048576).toFixed(1) + ' MB'
 
 export const ctl = {

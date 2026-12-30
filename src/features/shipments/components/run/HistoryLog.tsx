@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { Btn, C, mono } from '@/shared/ui/kit'
+import { momentText } from '@/shared/lib/when'
 import { EVENT, boxName, type RunView } from '../../lib/run'
 
 export function HistoryLog({ view }: { view: RunView }) {
@@ -26,7 +27,7 @@ export function HistoryLog({ view }: { view: RunView }) {
               }}
             >
               <span style={{ fontFamily: mono, fontSize: 12, color: C.faint, whiteSpace: 'nowrap' }}>
-                {new Date(e.at).toLocaleString()}
+                {momentText(e.at)}
               </span>
               <span style={{ color: C.text, flex: 1 }}>
                 {EVENT[e.kind] || e.kind}

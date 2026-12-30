@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { hourText } from '@/shared/lib/when'
 import { lang } from '../../lib/mapLib'
 import type { MyMap } from '../useMyMap'
 
@@ -98,7 +99,7 @@ function Live({ m }: { m: MyMap }) {
           {' '}
           ·{' '}
           <span translate="no">
-            {updated.toLocaleTimeString(lang(), { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+            {hourText(updated, lang(), { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
           </span>
         </span>
       ) : null}

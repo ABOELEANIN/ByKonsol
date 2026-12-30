@@ -2,6 +2,7 @@
 // The two tables of the SESSIONS screen: the people with their open sessions, and the forced sign-outs.
 import { Fragment } from 'react'
 import { Badge, Btn, C, Empty, Panel, Td, Th, exo, mono } from '@/shared/ui/kit'
+import { momentText } from '@/shared/lib/when'
 import { ago, browserName, openCount, reasonWord, roleWord, type SessionUser, type SignOut } from '../../lib/sessions'
 import type { Sessions } from './useSessions'
 import { Sign } from '@/shared/ui/Sign'
@@ -9,9 +10,7 @@ import { Sign } from '@/shared/ui/Sign'
 const PURPLE = '#8844F5'
 const REASON_COLOR: Record<string, string> = { bot: C.red, limit: C.amber }
 const when = (s: string | null) =>
-  s
-    ? new Date(s).toLocaleString(undefined, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
-    : '—'
+  s ? momentText(s, undefined, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'
 
 function Device({ device }: { device: string }) {
   const phone = device === 'mobile'

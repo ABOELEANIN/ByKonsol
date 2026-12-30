@@ -1,6 +1,7 @@
 // My MAP shared types, labels and helpers (used by the page, the shipment card, the replay and the KPI panel).
 
 import { MOT_LABEL, type Category } from '@/shared/lib/transport'
+import { dayText, isDay, momentText } from '@/shared/lib/when'
 import type { Port } from './portDays'
 import { isUsed, type KeptStatus } from './statuses'
 
@@ -240,11 +241,15 @@ export const font = "'Poppins',sans-serif"
 export const mono = "'JetBrains Mono','Roboto Mono',ui-monospace,monospace"
 export const lang = () => (typeof document !== 'undefined' && document.documentElement.lang) || 'en'
 export const fmtDate = (t?: string | number | null) =>
-  t ? new Date(t).toLocaleString(lang(), { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'
+  !t
+    ? '—'
+    : isDay(t)
+      ? dayText(t, lang(), { day: '2-digit', month: 'short' })
+      : momentText(t, lang(), { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
 /** The voyage of a ship, or the day a truck was loaded: a day of the calendar, the same everywhere */
 export const tripOf = (s: Pick<Ship, 'mode' | 'voyage'>) =>
   s.mode === 'LAND' && /^\d{4}-\d\d-\d\d$/.test(s.voyage ?? '')
-    ? new Date(s.voyage!).toLocaleDateString(lang(), { day: '2-digit', month: 'short', timeZone: 'UTC' })
+    ? dayText(s.voyage!, lang(), { day: '2-digit', month: 'short' })
     : s.voyage
 export const fmtNum = (n?: number | null, d = 0) =>
   n == null ? '—' : Number(n).toLocaleString(lang(), { maximumFractionDigits: d })

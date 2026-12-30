@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { Badge, C, Empty, Input, Panel, Td, Th, mono } from '@/shared/ui/kit'
+import { momentText } from '@/shared/lib/when'
 import { EVENT_LABEL, fmtPhone, matching, type WaMessage } from '../../lib/waScreen'
 import { meta } from './styles'
 import { Sign } from '@/shared/ui/Sign'
@@ -29,9 +30,7 @@ function ShipmentLink({ m }: { m: WaMessage }) {
 function MessageRow({ m, onFile }: { m: WaMessage; onFile: (path: string) => void }) {
   return (
     <tr>
-      <Td style={{ whiteSpace: 'nowrap', fontFamily: mono, fontSize: 12 }}>
-        {new Date(m.created_at).toLocaleString()}
-      </Td>
+      <Td style={{ whiteSpace: 'nowrap', fontFamily: mono, fontSize: 12 }}>{momentText(m.created_at)}</Td>
       <Td>{m.direction === 'in' ? <Badge color={C.green}>← IN</Badge> : <Badge color={C.blue}>OUT →</Badge>}</Td>
       <Td>{m.users?.full_name || fmtPhone(m.phone)}</Td>
       <Td>

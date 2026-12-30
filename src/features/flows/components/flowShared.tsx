@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { Btn, C, Field, Input, Select, exo, mono } from '@/shared/ui/kit'
+import { dayText } from '@/shared/lib/when'
 
 // ── Types ────────────────────────────────────────────────────────────────────
 export type Kind =
@@ -302,7 +303,7 @@ export function ago(iso: string) {
   if (s < 3600) return `${Math.floor(s / 60)} min ago`
   if (s < 86400) return `${Math.floor(s / 3600)} h ago`
   if (s < 172800) return 'yesterday'
-  return new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+  return dayText(iso, undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 // ── Rules editor ─────────────────────────────────────────────────────────────

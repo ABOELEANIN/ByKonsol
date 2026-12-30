@@ -4,6 +4,7 @@ import { AppIcon } from '@/shared/ui/PageIcon'
 import { Sign } from '@/shared/ui/Sign'
 import { useState, useCallback, useEffect, type CSSProperties } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { dayText, momentText } from '@/shared/lib/when'
 import { actAsSteps, actAsSetStep, upgradeStatus, upgradeRequest, upgradeRequests, upgradeDecide } from '../data/access'
 import { unread } from '@/shared/lib/answers'
 import { useLatest } from '@/shared/lib/useLatest'
@@ -163,9 +164,7 @@ const TaskRow = ({ r, busy, act }: RowProps) => (
     <td style={td}>{r.phase_name || '—'}</td>
     <td style={td}>{r.step_name}</td>
     <td style={{ ...td, fontFamily: mono, fontSize: 11 }}>{r.status === 'IN_PROGRESS' ? 'IN PROGRESS' : r.status}</td>
-    <td style={{ ...td, fontFamily: mono, fontSize: 11 }}>
-      {r.due_at ? new Date(r.due_at).toLocaleDateString() : '—'}
-    </td>
+    <td style={{ ...td, fontFamily: mono, fontSize: 11 }}>{r.due_at ? dayText(r.due_at) : '—'}</td>
     <td style={{ ...td, whiteSpace: 'nowrap', textAlign: 'end' }}>
       <Actions r={r} off={busy} act={act} />
     </td>
@@ -461,8 +460,7 @@ export function UpgradeRequests({ onApprove, rev }: { onApprove: (r: UpReq) => v
           <div style={{ flex: 1, minWidth: 220 }}>
             <div style={{ fontFamily: exo, fontSize: 14, color: C.text, fontWeight: 600 }}>{r.organization_name}</div>
             <div style={{ fontFamily: mono, fontSize: 12, color: C.muted }}>
-              TAX ID {r.tax_id} · {r.country_code || '—'} · {r.requested_by_name} ·{' '}
-              {new Date(r.requested_at).toLocaleString()}
+              TAX ID {r.tax_id} · {r.country_code || '—'} · {r.requested_by_name} · {momentText(r.requested_at)}
             </div>
             {r.note && <div style={{ fontFamily: exo, fontSize: 13, color: C.text, marginTop: 2 }}>“{r.note}”</div>}
           </div>

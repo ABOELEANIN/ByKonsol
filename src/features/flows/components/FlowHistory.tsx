@@ -1,6 +1,7 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { dayText, hourText } from '@/shared/lib/when'
 import { savedPoint } from '../data/reads'
 import { flowHistory, flowRestore, flowSavePoint, flowSnapshot } from '../data/flow'
 import { Badge, Btn, C, Drawer, Empty, Input, errMsg, mono, useToast } from '@/shared/ui/kit'
@@ -45,8 +46,7 @@ function RowWords({ r }: { r: HRow }) {
       </div>
       <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, marginTop: 2 }}>
         {version && r.who ? `${r.who.toUpperCase()} · ` : ''}
-        {ago(r.at).toUpperCase()} ·{' '}
-        {new Date(r.at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}
+        {ago(r.at).toUpperCase()} · {hourText(r.at, undefined, { hour: '2-digit', minute: '2-digit' })}
       </div>
     </div>
   )
@@ -267,7 +267,7 @@ export default function FlowHistory({
       ) : (
         <div>
           {shown.map((r, i) => {
-            const day = new Date(r.at).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })
+            const day = dayText(r.at, undefined, { weekday: 'long', day: 'numeric', month: 'long' })
             const head = day !== lastDay ? (lastDay = day) : null
             return (
               <div key={r.kind + r.ref + i}>

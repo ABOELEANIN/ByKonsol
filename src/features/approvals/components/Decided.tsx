@@ -1,5 +1,6 @@
 import { Badge, C, Empty, Td } from '@/shared/ui/kit'
 import { Card, Hint, nowrap, Table, Value, Word } from '@/shared/ui/register'
+import { isoDay } from '@/shared/lib/when'
 import type { Loaded } from '../hooks/useApprovals'
 import { KIND } from '../lib/approvals'
 
@@ -20,7 +21,7 @@ export function Decided({ m }: { m: Loaded }) {
           {decisions.map(d => (
             <tr key={d.id}>
               <Td style={nowrap}>
-                <Value>{d.day.slice(0, 10)}</Value>
+                <Value>{isoDay(d.day)}</Value>
               </Td>
               <Td>
                 <Word>{KIND[d.kind]}</Word>

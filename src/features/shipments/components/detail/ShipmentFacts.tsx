@@ -1,5 +1,7 @@
+import type { ReactNode } from 'react'
 import { incotermLabel } from '@/shared/lib/incoterms'
 import { CollapseCard } from '@/shared/ui/Collapse'
+import { When } from '@/shared/ui/TimeZone'
 import type { shipmentDetail } from '../../data/pages'
 import { colorOf, font } from './look'
 
@@ -14,9 +16,9 @@ type Props = {
   detail: Detail
 }
 
-const day = (at: string | null) => (at ? new Date(at).toLocaleDateString() : null)
+const day = (at: string | null) => at && <When at={at} day />
 
-function Line({ label, value }: { label: string; value: string | null | undefined }) {
+function Line({ label, value }: { label: string; value: ReactNode }) {
   if (!value) return null
   return (
     <div style={{ display: 'flex', gap: 16, padding: '6px 0', borderBottom: '1px solid var(--byk-border)' }}>

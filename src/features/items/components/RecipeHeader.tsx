@@ -2,6 +2,7 @@
 
 import { C, exo, Badge, Field, Input } from '@/shared/ui/kit'
 import { itemDisplayName } from '@/shared/lib/itemName'
+import { isoDay } from '@/shared/lib/when'
 import { ItemPick } from './ItemPick'
 import { lab, s, STATUS_COLOR } from './recipesShared'
 import type { RecipeModel } from './useRecipe'
@@ -19,7 +20,7 @@ export function RecipeHeader({ m }: { m: RecipeModel }) {
         <Badge color={STATUS_COLOR[h.status] || C.muted}>{h.status}</Badge>
         {h.approved_by && (
           <span style={lab}>
-            {h.approved_by} · {s(h.approved_at).slice(0, 10)}
+            {h.approved_by} · {isoDay(s(h.approved_at))}
           </span>
         )}
       </div>

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { CollapseCard } from '@/shared/ui/Collapse'
 import { toolHref, type SystemTool } from '@/lib/tools'
+import { When } from '@/shared/ui/TimeZone'
 import type { shipmentSteps } from '../../data/pages'
 import { standOf, type Journey } from '../../lib/journey'
 import { standOfNext, type Next } from '../../lib/next'
@@ -166,8 +167,7 @@ function StepLine({ ss, last, m }: { ss: Phase['steps'][number]; last: boolean; 
 }
 
 const WAITS = 'Waits for the Logistics team'
-const day = (at: string) =>
-  new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+const DAY = { day: 'numeric', month: 'short', year: 'numeric' } as const
 
 /** A step before the steps of the process: what was done, and when */
 function First({ name, said, at }: { name: string; said: string; at: string | null }) {
@@ -186,7 +186,11 @@ function First({ name, said, at }: { name: string; said: string; at: string | nu
       />
       <span style={{ fontWeight: 700, color: 'var(--byk-text)', letterSpacing: '0.03em' }}>{name}</span>
       <span style={{ color: 'var(--byk-dim)' }}>{said}</span>
-      {at && <span style={{ color: 'var(--byk-dim)' }}>{day(at)}</span>}
+      {at && (
+        <span style={{ color: 'var(--byk-dim)' }}>
+          <When at={at} day lang="en-GB" how={DAY} />
+        </span>
+      )}
     </div>
   )
 }

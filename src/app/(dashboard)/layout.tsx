@@ -5,12 +5,14 @@ import { Sidebar } from '@/features/navigation'
 import { SecurityGuard } from '@/features/access'
 import { SessionGuard } from '@/features/access'
 import { MobilePreview } from '@/features/access'
+import { readMyZone } from '@/features/account/zone'
 import { ActAsBar } from '@/features/access'
 import { DirectorHome } from '@/features/director/home'
 import { RealSpeed } from '@/features/admin/realSpeed'
 import { AwaitingRoleBanner } from '@/features/signup'
 import { AppMain, AppShell } from '@/shared/ui/AppFrame'
 import GlobalSearch from '@/shared/ui/GlobalSearch'
+import { TimeZone } from '@/shared/ui/TimeZone'
 import TableKit from '@/shared/ui/TableKit'
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -21,7 +23,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     if (aal && aal.nextLevel === 'aal2' && aal.currentLevel !== 'aal2') redirect('/mfa')
   }
 
-  const me = await getMe()
+  const [me, zone] = await Promise.all([getMe(), readMyZone(supabase)])
   if (me?.must_change_password) redirect('/account/password')
 
   // Signed in but no company yet: register one, or say "I already have an account"
@@ -29,6 +31,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return (
     <AppShell>
+      <TimeZone zone={zone} />
       <Sidebar
         me={{
           full_name: me.full_name,

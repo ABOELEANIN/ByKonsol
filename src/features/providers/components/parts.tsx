@@ -2,6 +2,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Badge, C, Input, Td } from '@/shared/ui/kit'
 import { nowrap, num, Value, Word } from '@/shared/ui/register'
+import { momentText } from '@/shared/lib/when'
 import { money } from '../lib/provider'
 
 /** A word that is translated, in the colour of its meaning */
@@ -16,7 +17,7 @@ export function Moment({ at }: { at: string | null | undefined }) {
   const [said, setSaid] = useState('')
   useEffect(() => {
     const lang = document.documentElement.lang || 'en'
-    setSaid(at ? new Date(at).toLocaleString(lang, { dateStyle: 'medium', timeStyle: 'short' }) : '—')
+    setSaid(at ? momentText(at, lang, { dateStyle: 'medium', timeStyle: 'short' }) : '—')
   }, [at])
   return <Value>{said}</Value>
 }

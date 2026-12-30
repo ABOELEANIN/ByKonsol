@@ -2,6 +2,7 @@
 import { useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/infra/supabase/client'
+import { momentText } from '@/shared/lib/when'
 import { setMyStepStatus, submitRecord } from '../data/work'
 import { statusText } from '../lib/stepStatus'
 import { useStep } from '../hooks/useStep'
@@ -14,7 +15,7 @@ import { FormGrid, withLayouts } from './FormGrid'
 type StepData = ReturnType<typeof useStep>
 type Step = NonNullable<StepData['d']>
 const small = { fontFamily: mono, fontSize: 12 } as const
-const dayOf = (at: string | null | undefined) => (at ? new Date(at).toLocaleString() : '—')
+const dayOf = (at: string | null | undefined) => (at ? momentText(at) : '—')
 
 /** Which step this is, for whom, and when it is due. */
 function StepHead({ d }: { d: Step }) {

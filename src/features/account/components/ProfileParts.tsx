@@ -4,12 +4,13 @@ import { useState, type CSSProperties, type ReactNode } from 'react'
 import { EmailCodeForm } from '@/features/signup'
 import { Badge, Btn, C, Field, Panel, Select, exo, mono } from '@/shared/ui/kit'
 import { PasswordBox } from '@/shared/ui/PasswordBox'
+import { momentText } from '@/shared/lib/when'
 import { initialsOf, roleBadge, type Profile } from '../lib/profile'
 import type { ProfileData } from './useProfile'
 
 export const when = (s: string | null) =>
   s
-    ? new Date(s).toLocaleString(undefined, {
+    ? momentText(s, undefined, {
         day: '2-digit',
         month: 'short',
         year: 'numeric',

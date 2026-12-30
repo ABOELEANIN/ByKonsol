@@ -2,6 +2,7 @@
 
 import { useT } from '@/infra/i18n/client'
 import { exo, C } from '@/shared/ui/kit'
+import { momentText } from '@/shared/lib/when'
 import { DOC_CARD } from './docsLibraryCss'
 import type { DocsLibraryModel } from './useDocsLibrary'
 import { press } from '@/shared/ui/press'
@@ -83,8 +84,7 @@ export function DocsNav({ m }: { m: DocsLibraryModel }) {
           }}
         >
           <span style={{ color: C.faint, fontSize: 11, lineHeight: 1.5 }}>
-            {t('Automatic update')}:{' '}
-            {watch?.last_run_at ? new Date(watch.last_run_at).toLocaleString() : t('not run yet')}
+            {t('Automatic update')}: {watch?.last_run_at ? momentText(watch.last_run_at) : t('not run yet')}
             {watch && watch.open > 0
               ? ` · ${t('running')} (${watch.open})`
               : watch?.last_run_at

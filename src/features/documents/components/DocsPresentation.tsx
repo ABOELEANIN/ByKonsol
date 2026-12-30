@@ -3,6 +3,7 @@
 import { useT } from '@/infra/i18n/client'
 import { mono, exo, C } from '@/shared/ui/kit'
 import { useState, useRef, useEffect, type CSSProperties, type ReactNode } from 'react'
+import { dayText } from '@/shared/lib/when'
 import { DocsTicks } from './DocsTicks'
 import { Slide, cleanHtml } from './DocsLibraryParts'
 import type { Full } from './DocsLibraryParts'
@@ -89,7 +90,7 @@ function TextSlides({ full, zoom }: { full: Full; zoom: number }) {
           </div>
           <div className="byk-slide-foot">
             <span>{t('LOGISTICS ORCHESTRATION')}</span>
-            <span>{new Date().toLocaleDateString()}</span>
+            <span>{dayText(Date.now())}</span>
           </div>
         </div>
       </Frame>

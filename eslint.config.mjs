@@ -115,6 +115,12 @@ const config = [
   // Arabic is read from right to left (ADR 0018)
   { files: ['src/**/*.{ts,tsx}'], rules: { 'local/start-and-end': 'error' } },
   { files: ['src/features/*/{components,hooks}/**', 'src/app/**/*.tsx'], rules: { 'local/answer-read': 'error' } },
+  // Dates in the time zone of the person (ADR 0081)
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/shared/lib/when.ts', 'src/shared/lib/sortValue.ts'],
+    rules: { 'local/own-zone': 'error' },
+  },
   { files: ['src/app/**/route.ts'], rules: { 'local/checked-input': 'error', 'local/one-refusal': 'error' } },
   { files: TYPED, ignores: TYPED_EXCEPT, rules: { '@typescript-eslint/no-explicit-any': 'error' } },
 ]

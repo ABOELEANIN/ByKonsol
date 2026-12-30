@@ -13149,3 +13149,27 @@ test('from an approved order to Finance: every step on its own page, by the peop
   screenSql(`update ops.work_role_grant set ended_at = now(), ended_why = 'End of the test'
     where user_id in (md5('flow_judge')::uuid, md5('flow_books')::uuid)`)
 })
+
+test('time zone: from the country of the organization, then the own choice, on every date', async ({ page }) => {
+  addPerson('traveller', 'stakeholder_user', 'manager')
+  await signIn(page, 'traveller')
+  await page.goto('/settings')
+  await openCards(page, 'TIME ZONE', 'ACCOUNT SETTINGS')
+  const main = page.getByRole('main')
+  const zone = main.getByRole('combobox', { name: 'TIME ZONE' })
+  await expect(zone).toHaveValue('')
+  await expect(zone.locator('option').first()).toHaveText("Same as my organization's country (Africa/Cairo)")
+  const signedIn = main.getByText('LAST SIGN IN').locator('xpath=following-sibling::*[1]')
+  await expect(signedIn).toHaveText(/\d/)
+  const there = await signedIn.textContent()
+
+  await zone.selectOption('Asia/Tokyo')
+  const opened = page.waitForEvent('load')
+  await main.getByRole('button', { name: 'SAVE TIME ZONE' }).click()
+  await opened
+  await expect(zone).toHaveValue('Asia/Tokyo')
+  await openCards(page, 'ACCOUNT SETTINGS')
+  await expect(signedIn).toHaveText(/\d/)
+  expect(await signedIn.textContent()).not.toBe(there)
+  expect(screenSql(`select time_zone from public.users where username = 'traveller'`)).toContain('Asia/Tokyo')
+})
