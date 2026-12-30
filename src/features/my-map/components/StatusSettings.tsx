@@ -74,7 +74,7 @@ function StatusRow({ s, events, change }: RowProps) {
   const set = (part: Partial<KeptStatus>) => change(list => list.map(x => (x.code === s.code ? { ...x, ...part } : x)))
   return (
     <section aria-label={standard.label} style={{ borderTop: line, padding: '14px 20px' }}>
-      <div style={{ display: 'grid', gridTemplateColumns: 'auto minmax(0, 260px)', gap: 12, alignItems: 'end' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'max-content minmax(0, 260px)', gap: 12, alignItems: 'end' }}>
         <Field label="COLOUR">
           <Input
             type="color"

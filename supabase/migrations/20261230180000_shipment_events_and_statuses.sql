@@ -230,7 +230,7 @@ select pg_temp.change('ops.fn_map_shipments(uuid[], text[])',
   'max(x.actual_at) filter (where st.code = ''LOADING'') as loading_at, max(x.actual_at) filter (where st.code = ''EXPORT_CUSTOMS'') as export_at,
       max(x.actual_at) filter (where st.code = ''IN_TRANSIT'') as transit_at, max(x.actual_at) filter (where st.code = ''ARRIVED'') as arrived_at,
       max(x.actual_at) filter (where st.code = ''AT_CUSTOMS'') as customs_at, max(x.actual_at) filter (where st.code = ''CLEARED'') as cleared_at,
-      max(x.actual_at) filter (where st.code = ''DELIVERED'') as delivered_at,
+      coalesce(max(x.actual_at) filter (where st.code = ''DELIVERED'' and x.event_code <> ''ARRIVAL''), max(x.actual_at) filter (where st.code = ''DELIVERED'')) as delivered_at,
       max(x.planned_at) filter (where x.event_code = ''DEPARTURE'' and st.code = ''IN_TRANSIT'' and (select r.planned from ops.shipment_status r where r.code = ''IN_TRANSIT'')) as leaves_at
     from ops.milestone x join s on s.id = x.shipment_id left join st on st.flow = s.direction and st.event = x.event_code group by x.shipment_id',
   'ms.loaded, ms.declared, ms.released, ms.delivered,', 'ms.loading_at, ms.export_at, ms.arrived_at, ms.customs_at, ms.cleared_at, ms.delivered_at,',

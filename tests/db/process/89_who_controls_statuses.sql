@@ -33,6 +33,13 @@ do $$ begin perform t.reached('S-FIN', 'ARRIVAL', 6), t.reached('S-LOU', 'ARRIVA
 set role authenticated;
 select t.ok('statuses', 'arrived and declared', t.status_of('S-FIN') = 'AT_CUSTOMS', t.status_of('S-FIN'));
 select t.ok('statuses', 'at home the arrival is the delivery', t.status_of('S-LOU') = 'DELIVERED', t.status_of('S-LOU'));
+reset role;
+do $$ begin perform t.reached('S-LOU', 'DELIVERED', 3); end $$;
+set role authenticated;
+select t.ok('statuses', 'with a delivery of its own, that date counts', (select (s ->> 'status_at')::timestamptz < now() - interval '60 hours' from jsonb_array_elements(public.fn_my_map(null, false) -> 'shipments') s where s ->> 'id' = t.id('S-LOU')::text));
+reset role;
+delete from ops.milestone where shipment_id = t.id('S-LOU') and event_code = 'DELIVERED';
+set role authenticated;
 select t.set_dates('S-FIN', jsonb_build_object('RELEASED', t.moment_of(4)));
 select t.ok('statuses', 'released', t.status_of('S-FIN') = 'CLEARED', t.status_of('S-FIN'));
 select t.set_dates('S-FIN', jsonb_build_object('DELIVERED', t.moment_of(3)));
