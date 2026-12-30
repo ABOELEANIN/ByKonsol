@@ -22,6 +22,9 @@ export type Row = {
   scheme_code?: string
   description?: string | null
   names?: Record<string, string> | null
+  /** Where a site is: UNL:<UN/LOCODE> or LOC:<organization>:<location code> */
+  place?: string | null
+  place_name?: string | null
   name?: string
   name_en?: string | null
   name_ar?: string | null

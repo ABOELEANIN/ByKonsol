@@ -29,7 +29,7 @@ create function t.taxed(taxes jsonb, more jsonb default '{}') returns text langu
 create function t.cert_taxes(no text) returns text language sql as $$ select string_agg(coalesce(trim_scale((x ->> 'amount')::numeric)::text, '?'), '/' order by x ->> 'place') from jsonb_array_elements(t.cert_row(no) -> 'taxes') x $$;
 set role authenticated;
 select t.as_person('manager');
-select public.fn_cmp_site_save(null, '{"site_code": "EZ1", "name_en": "Zone factory", "customs_regime": "ECONOMIC_ZONE"}') is not null;
+select public.fn_cmp_site_save(null, '{"site_code": "EZ1", "place": "UNL:EGZZP", "name_en": "Zone factory", "customs_regime": "ECONOMIC_ZONE"}') is not null;
 
 -- 1. the period: 1,000 came in, 200 left for the country, 30 were destroyed, 50 used
 do $$ begin perform t.import('FZ-1', 1000, 10000, jsonb_build_object('regime', 'FREE_ZONE', 'released_at', current_date - 60, 'lodged_at', current_date - 70)); perform t.into_site('FZ-1', 'WH1');

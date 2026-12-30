@@ -5,6 +5,7 @@ import { shownText } from '@/infra/i18n/shown'
 import { itemxSiteSave, itemxStock, itemxStockPost } from '../../data/items'
 import { useCallback, useEffect, useState } from 'react'
 import { Badge, Btn, C, Drawer, Empty, Field, Input, Select, Td, Th, exo, mono } from '@/shared/ui/kit'
+import { SitePlace } from '@/shared/ui/SitePlace'
 import { CUSTOMS_REGIMES, regimeLabel } from '@/shared/lib/customsRegime'
 import { todayIso } from '@/shared/lib/format'
 import { type Any, asRow, s, lab, fmt, MOVE_TYPES, MOVE_LABEL, opt, grid, Section, Search, type P } from './shared'
@@ -293,6 +294,7 @@ function SiteDrawer({
     name: shownText(s(row.name), s(row.name_ar)),
     name_ar: s(row.name_ar),
     regime: s(row.regime) || SITE_REGIMES[0].value,
+    place: s(row.place),
   } as Any)
   const { busy, run } = useSaving(flash)
   const up = (x: Partial<Any>) => setF(v => ({ ...v, ...x }))
@@ -309,7 +311,14 @@ function SiteDrawer({
       width={480}
       kicker="SITES & WAREHOUSES"
       title={isNew ? 'New site' : row.code}
-      footer={<RecordButtons busy={busy} ready={!!(f.code.trim() && f.name.trim())} onSave={save} onClose={onClose} />}
+      footer={
+        <RecordButtons
+          busy={busy}
+          ready={!!(f.code.trim() && f.name.trim() && f.place)}
+          onSave={save}
+          onClose={onClose}
+        />
+      }
     >
       {isNew && (
         <Field label="SITE CODE" required>
@@ -329,6 +338,9 @@ function SiteDrawer({
       )}
       <Field label="NAME" required>
         <Input value={f.name} onChange={e => up({ name: e.target.value })} />
+      </Field>
+      <Field label="PLACE" required>
+        <SitePlace tenant={tenant} value={f.place} name={s(row.place_name)} onChange={place => up({ place })} />
       </Field>
       <Field label="CUSTOMS REGIME">
         {isNew ? (

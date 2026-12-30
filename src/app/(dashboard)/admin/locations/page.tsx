@@ -1,4 +1,4 @@
-import { MasterView } from '@/features/master-data'
+import { MasterView, SitesWithoutPlace } from '@/features/master-data'
 
 // Locations come from Master Data only.
 export default async function LocationsPage(props: { searchParams?: Promise<{ t?: string; q?: string }> }) {
@@ -9,6 +9,7 @@ export default async function LocationsPage(props: { searchParams?: Promise<{ t?
       color="#60A5FA"
       searchParams={searchParams}
       note="Master Data · sites, ports and countries"
+      above={<SitesWithoutPlace />}
       only={['LOC', 'LTY', 'STY', 'CNT', 'UNL']}
     />
   )

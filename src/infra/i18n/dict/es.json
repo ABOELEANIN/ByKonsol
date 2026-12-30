@@ -12445,5 +12445,22 @@
   "This date does not belong to the shipment": "Esta fecha no pertenece al envío",
   "The app records this event itself, so its code cannot be changed or deleted": "La aplicación registra este evento por sí misma, por lo que su código no se puede cambiar ni eliminar",
   "This event leads to a status: take it out of SHIPMENT STATUS SETTINGS first": "Este evento lleva a un estado: quítelo primero de AJUSTES DE ESTADOS DE ENVÍO",
-  "EVENT CODE": "CÓDIGO DE EVENTO"
+  "EVENT CODE": "CÓDIGO DE EVENTO",
+  "CHOOSE PLACE": "ELEGIR LUGAR",
+  "SITES WITHOUT A PLACE": "SEDES SIN LUGAR",
+  "NO PLACE YET": "AÚN SIN LUGAR",
+  "Only the first 100 are shown. Search to find the others.": "Solo se muestran los primeros 100. Busque para encontrar los demás.",
+  "ADD LOCATION": "AÑADIR UBICACIÓN",
+  "No matching place. Type a UN/LOCODE or a city, or add a location.": "Ningún lugar coincide. Escriba un UN/LOCODE o una ciudad, o añada una ubicación.",
+  "UN/LOCODE, city or location": "UN/LOCODE, ciudad o ubicación",
+  "Every site needs a UN/LOCODE or a location from LOCATIONS & SITES.": "Cada sede necesita un UN/LOCODE o una ubicación de la lista de ubicaciones y sedes.",
+  "Search organization, site or city": "Buscar organización, sede o ciudad",
+  "Choose a UN/LOCODE or a location for this site": "Elija un UN/LOCODE o una ubicación para esta sede",
+  "This site already has a place, or you cannot change it": "Esta sede ya tiene un lugar o usted no puede cambiarla",
+  "This place is not in the list": "Este lugar no está en la lista",
+  "This place is in another country than the site": "Este lugar está en otro país que la sede",
+  "Give both latitude and longitude, or neither": "Indique la latitud y la longitud, o ninguna",
+  "You can view locations but not add them": "Puede ver las ubicaciones, pero no añadirlas",
+  "This location code already exists": "Este código de ubicación ya existe",
+  "City is required": "La ciudad es obligatoria"
 }

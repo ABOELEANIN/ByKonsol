@@ -12445,5 +12445,22 @@
   "This date does not belong to the shipment": "Bu tarih sevkiyata ait değil",
   "The app records this event itself, so its code cannot be changed or deleted": "Uygulama bu olayı kendisi kaydeder, bu yüzden kodu değiştirilemez veya silinemez",
   "This event leads to a status: take it out of SHIPMENT STATUS SETTINGS first": "Bu olay bir duruma götürüyor: önce SEVKİYAT DURUMU AYARLARI’ndan çıkarın",
-  "EVENT CODE": "OLAY KODU"
+  "EVENT CODE": "OLAY KODU",
+  "CHOOSE PLACE": "YER SEÇ",
+  "SITES WITHOUT A PLACE": "YERİ OLMAYAN TESİSLER",
+  "NO PLACE YET": "HENÜZ YER YOK",
+  "Only the first 100 are shown. Search to find the others.": "Yalnızca ilk 100 gösteriliyor. Diğerlerini bulmak için arayın.",
+  "ADD LOCATION": "KONUM EKLE",
+  "No matching place. Type a UN/LOCODE or a city, or add a location.": "Eşleşen yer yok. Bir UN/LOCODE veya şehir yazın ya da konum ekleyin.",
+  "UN/LOCODE, city or location": "UN/LOCODE, şehir veya konum",
+  "Every site needs a UN/LOCODE or a location from LOCATIONS & SITES.": "Her tesisin bir UN/LOCODE'a veya konumlar ve tesisler listesinden bir konuma ihtiyacı vardır.",
+  "Search organization, site or city": "Kuruluş, tesis veya şehir ara",
+  "Choose a UN/LOCODE or a location for this site": "Bu tesis için bir UN/LOCODE veya konum seçin",
+  "This site already has a place, or you cannot change it": "Bu tesisin zaten bir yeri var veya onu değiştiremezsiniz",
+  "This place is not in the list": "Bu yer listede yok",
+  "This place is in another country than the site": "Bu yer, tesisten farklı bir ülkede",
+  "Give both latitude and longitude, or neither": "Enlem ve boylamın ikisini de girin ya da hiçbirini girmeyin",
+  "You can view locations but not add them": "Konumları görebilirsiniz ancak ekleyemezsiniz",
+  "This location code already exists": "Bu konum kodu zaten var",
+  "City is required": "Şehir gerekli"
 }

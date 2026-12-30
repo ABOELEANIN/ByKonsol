@@ -12445,5 +12445,22 @@
   "This date does not belong to the shipment": "此日期不属于该货件",
   "The app records this event itself, so its code cannot be changed or deleted": "应用会自行记录此事件，因此其代码不能更改或删除",
   "This event leads to a status: take it out of SHIPMENT STATUS SETTINGS first": "此事件对应某个状态：请先在“货件状态设置”中移除",
-  "EVENT CODE": "事件代码"
+  "EVENT CODE": "事件代码",
+  "CHOOSE PLACE": "选择地点",
+  "SITES WITHOUT A PLACE": "未设地点的场所",
+  "NO PLACE YET": "尚无地点",
+  "Only the first 100 are shown. Search to find the others.": "仅显示前 100 条。请搜索查找其余内容。",
+  "ADD LOCATION": "添加位置",
+  "No matching place. Type a UN/LOCODE or a city, or add a location.": "没有匹配的地点。请输入 UN/LOCODE 或城市，或添加位置。",
+  "UN/LOCODE, city or location": "UN/LOCODE、城市或位置",
+  "Every site needs a UN/LOCODE or a location from LOCATIONS & SITES.": "每个场所都需要 UN/LOCODE 或位置与场所列表中的一个位置。",
+  "Search organization, site or city": "搜索组织、场所或城市",
+  "Choose a UN/LOCODE or a location for this site": "请为此场所选择 UN/LOCODE 或位置",
+  "This site already has a place, or you cannot change it": "此场所已有地点，或您无权更改",
+  "This place is not in the list": "此地点不在列表中",
+  "This place is in another country than the site": "此地点与场所不在同一国家",
+  "Give both latitude and longitude, or neither": "请同时填写纬度和经度，或都不填",
+  "You can view locations but not add them": "您可以查看位置，但不能添加",
+  "This location code already exists": "此位置代码已存在",
+  "City is required": "城市为必填项"
 }

@@ -15,7 +15,7 @@ export interface OrgDetail extends Record<Part, Row[]> {
 export interface FieldSpec {
   key: string
   label: string
-  kind?: 'text' | 'check' | 'choice'
+  kind?: 'text' | 'check' | 'choice' | 'place'
   required?: boolean
   wide?: boolean
 }
@@ -70,6 +70,7 @@ export const PARTS: Record<Part, PartSpec> = {
       { key: 'site_type', label: 'SITE TYPE', kind: 'choice' },
       { key: 'country', label: 'COUNTRY', kind: 'choice' },
       { key: 'city', label: 'CITY' },
+      { key: 'place', label: 'PLACE', kind: 'place', required: true, wide: true },
       { key: 'address', label: 'ADDRESS', wide: true },
       { key: 'phone', label: 'PHONE' },
       { key: 'email', label: 'EMAIL' },
@@ -119,7 +120,15 @@ export function rowDetails(part: Part, row: Row, d: OrgDetail, lists: OrgLists):
     part === 'identifiers'
       ? [labelOf(SCHEMES, row.scheme), country]
       : part === 'sites'
-        ? [labelOf(lists.site_types, row.site_type), row.address, row.city, country, row.phone, row.email]
+        ? [
+            labelOf(lists.site_types, row.site_type),
+            row.place_name || 'NO PLACE YET',
+            row.address,
+            row.city,
+            country,
+            row.phone,
+            row.email,
+          ]
         : [
             row.job_title,
             row.department,

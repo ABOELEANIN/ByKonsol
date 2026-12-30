@@ -332,7 +332,16 @@ it('a new goods/service is saved with the type that is shown', async () => {
 })
 
 it('a site is saved; a city that is not in the list is told', async () => {
-  const site = { id: 'x1', name: 'Store', site_type: 'WHS', country_code: 'EG', city: 'Cairo', address: 'Road 1' }
+  const site = {
+    id: 'x1',
+    name: 'Store',
+    site_type: 'WHS',
+    country_code: 'EG',
+    city: 'Cairo',
+    address: 'Road 1',
+    place: 'UNL:EGCAI',
+    place_name: 'EGCAI · Cairo',
+  }
   const setConfirm = vi.fn()
   let ok = false
   const m = {
@@ -350,6 +359,7 @@ it('a site is saved; a city that is not in the list is told', async () => {
   } as unknown as PartnerModel
   const s = await kept(partOf(PartnerSites, { m }))
   expect(s.text()).toContain('WHS · Cairo · Egypt · Road 1')
+  expect(s.text()).toContain('EGCAI · Cairo')
   await s.press('Edit')
   await s.fill('Site name', 'Main store')
   await s.fill('Site type', 'hq')
@@ -359,7 +369,16 @@ it('a site is saved; a city that is not in the list is told', async () => {
   await s.press('Head office')
   await s.press('Save')
   expect(sent('fn_pv2_save_site')).toMatchObject({
-    p: { id: 'x1', name: 'Main store', site_type: 'HQ', country: 'EG', city: 'Kairo', address: 'Road 2', is_hq: false },
+    p: {
+      id: 'x1',
+      name: 'Main store',
+      site_type: 'HQ',
+      country: 'EG',
+      city: 'Kairo',
+      address: 'Road 2',
+      place: 'UNL:EGCAI',
+      is_hq: false,
+    },
   })
   expect(s.button('Save')).toBeDefined() // refused: what was typed stays
   ok = true

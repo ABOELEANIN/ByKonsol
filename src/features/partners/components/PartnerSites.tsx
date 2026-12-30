@@ -3,14 +3,23 @@
 import { useState } from 'react'
 import { useT } from '@/infra/i18n/client'
 import { Btn, C, Badge, Field, Input } from '@/shared/ui/kit'
+import { SitePlace } from '@/shared/ui/SitePlace'
 import { pv2SaveSite, pv2DeleteSite } from '../data/partners'
 import { Section, line, meta } from './partnersShared'
 import type { Detail } from './partnersShared'
 import type { PartnerModel } from './usePartner'
 
 type Site = Partial<Detail['sites'][number]> & { city_name?: string }
-type FormProps = { site: Site; setSite: (site: Site | null) => void; busy: boolean; saveSite: () => void }
-function SiteForm({ site, setSite, busy, saveSite }: FormProps) {
+/** A site needs a name and a place (docs/adr/0071) */
+const ready = (site: Site) => !!site.name?.trim() && !!site.place
+type FormProps = {
+  site: Site
+  tenant: string
+  setSite: (site: Site | null) => void
+  busy: boolean
+  saveSite: () => void
+}
+function SiteForm({ site, tenant, setSite, busy, saveSite }: FormProps) {
   const t = useT()
   return (
     <div
@@ -48,6 +57,17 @@ function SiteForm({ site, setSite, busy, saveSite }: FormProps) {
         />
       </Field>
       <div style={{ gridColumn: '1 / -1' }}>
+        <Field label={t('Place')} required>
+          <SitePlace
+            tenant={tenant}
+            country={site.country_code}
+            value={site.place || ''}
+            name={site.place_name}
+            onChange={place => setSite({ ...site, place })}
+          />
+        </Field>
+      </div>
+      <div style={{ gridColumn: '1 / -1' }}>
         <Field label={t('Address')}>
           <Input value={site.address || ''} onChange={e => setSite({ ...site, address: e.target.value })} />
         </Field>
@@ -60,13 +80,34 @@ function SiteForm({ site, setSite, busy, saveSite }: FormProps) {
         <Btn small variant="ghost" color={C.sec} onClick={() => setSite(null)}>
           {t('Cancel')}
         </Btn>
-        <Btn small disabled={busy || !site.name?.trim()} onClick={saveSite}>
+        <Btn small disabled={busy || !ready(site)} onClick={saveSite}>
           {t('Save')}
         </Btn>
       </span>
     </div>
   )
 }
+
+function SiteText({ s, country }: { s: Detail['sites'][number]; country: string }) {
+  const t = useT()
+  return (
+    <div>
+      <div style={{ color: C.text, fontSize: 13, fontWeight: 600 }}>
+        {s.name} {s.is_hq && <Badge color={C.blue}>{t('Head office')}</Badge>}
+      </div>
+      <div style={meta}>
+        {[s.site_type, s.city, country].filter(Boolean).join(' · ')}
+        {s.address ? ` · ${s.address}` : ''}
+      </div>
+      <div style={meta}>{s.place_name || t('NO PLACE YET')}</div>
+    </div>
+  )
+}
+
+const savedSite = (rel_id: string, site: Site) => ({
+  ...{ rel_id, id: site.id, name: site.name, site_type: site.site_type, country: site.country_code },
+  ...{ city: site.city_name ?? site.city, address: site.address, place: site.place, is_hq: !!site.is_hq },
+})
 
 /** Its sites. */
 export function PartnerSites({ m }: { m: PartnerModel }) {
@@ -75,21 +116,10 @@ export function PartnerSites({ m }: { m: PartnerModel }) {
   const [site, setSite] = useState<Site | null>(null)
   const rel = d.relationship
   const saveSite = async () => {
-    if (!site?.name?.trim()) return
+    if (!site || !ready(site)) return
     let cityFound = true
     const okd = await run(async () => {
-      const res = await pv2SaveSite(supabase, {
-        p: {
-          rel_id: rel.id,
-          id: site.id,
-          name: site.name,
-          site_type: site.site_type,
-          country: site.country_code,
-          city: site.city_name ?? site.city,
-          address: site.address,
-          is_hq: !!site.is_hq,
-        },
-      })
+      const res = await pv2SaveSite(supabase, { p: savedSite(rel.id, site) })
       cityFound = (res.data as { city_found: boolean } | null)?.city_found ?? true
       return res
     })
@@ -108,18 +138,10 @@ export function PartnerSites({ m }: { m: PartnerModel }) {
         ) : undefined
       }
     >
-      {site && <SiteForm {...{ site, setSite, busy, saveSite }} />}
+      {site && <SiteForm {...{ site, setSite, busy, saveSite }} tenant={rel.tenant_id} />}
       {d.sites.map(s => (
         <div key={s.id} style={line}>
-          <div>
-            <div style={{ color: C.text, fontSize: 13, fontWeight: 600 }}>
-              {s.name} {s.is_hq && <Badge color={C.blue}>{t('Head office')}</Badge>}
-            </div>
-            <div style={meta}>
-              {[s.site_type, s.city, cname(s.country_code)].filter(Boolean).join(' · ')}
-              {s.address ? ` · ${s.address}` : ''}
-            </div>
-          </div>
+          <SiteText s={s} country={cname(s.country_code)} />
           {d.can_edit_org && (
             <span style={{ display: 'flex', gap: 4 }}>
               <Btn small variant="ghost" color={C.sec} onClick={() => setSite({ ...s })}>
