@@ -13,4 +13,19 @@ The measurements of the whole app are in [PERFORMANCE_BASELINE.md](PERFORMANCE_B
   adjustments in 2 and fiscal years in 3. The yearly report is made in the background, so nobody waits for it.
 - Reading that larger factory found three slow places, corrected in release 42: imports in custody, where the goods of a lot are, and the rows of a year.
 
-Not measured: real people on the live site (too few visits), the whole service under load, and a factory with more than 3,000 imports a year.
+## Real people on the live site, 23 to 29 December 2026
+
+Measured in the browsers of signed-in people (`/admin/speed`). Values are ranges: three of four measurements were within the upper end.
+
+| Measure                    | Goal   | Three of four within | Within the goal | Measurements |
+| -------------------------- | ------ | -------------------- | --------------- | ------------ |
+| Main content shown (LCP)   | 2.5 s  | 4.0 s                | 45%             | 169          |
+| Answer to a click (INP)    | 200 ms | 400 ms               | 64%             | 108          |
+| Things that move (CLS)     | 0.10   | 0.10                 | 83%             | 106          |
+| First answer of the server | 0.8 s  | 0.8 s                | 79%             | 222          |
+| First thing drawn (FCP)    | 1.8 s  | 4.0 s                | 44%             | 203          |
+
+Slowest: the inbox (LCP 6 s) and the map in full screen (INP 1.8 s). One cause was common to every page: the style sheet asked another
+server for the fonts before anything was drawn. Since 30 December the fonts are files of the app (`src/app/fonts`).
+
+Not measured: the whole service under load, and a factory with more than 3,000 imports a year.

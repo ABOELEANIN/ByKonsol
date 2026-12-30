@@ -416,9 +416,9 @@
       "requirement": "Real people get the agreed speed",
       "threshold": "P75: LCP 2.5 s, INP 200 ms, CLS 0.10",
       "method": "/admin/speed (audit.real_speed)",
-      "result": "Collected since 22 Dec; too few visits for a P75",
-      "status": "unverified",
-      "action": "Read after 7 days"
+      "result": "23 to 29 December 2026: LCP 3.2 to 4.0 s (169 page loads, 45% within the goal), INP 300 to 400 ms (108, 64%), CLS within 0.10 (106, 83%).",
+      "status": "fail",
+      "action": "Fonts now come from the app itself; read again after 7 days"
     },
     {
       "id": "PER-3",
