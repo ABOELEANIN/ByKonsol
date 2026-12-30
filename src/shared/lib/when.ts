@@ -1,6 +1,6 @@
 // Every date and time a person reads or types goes through here, so that it is in the time zone of that person (docs/adr/0081).
 // The zone comes from the server with the page (shared/ui/TimeZone.tsx). Without one it is the zone of the device. On the server
-// there is no zone of "the" person: a page made there hands it over as { timeZone: me.time_zone }.
+// there is no zone of "the" person: a page made there shows its dates with <When />.
 type At = string | number | Date
 type Lang = Intl.LocalesArgument
 type How = Intl.DateTimeFormatOptions
@@ -20,15 +20,15 @@ export function knownZone(zone: string | null | undefined): zone is string {
 export const setZone = (zone: string | null | undefined) => {
   own = knownZone(zone) ? zone : undefined
 }
-/** The zone in which dates are shown now */
-export const zoneNow = () => own ?? Intl.DateTimeFormat().resolvedOptions().timeZone
+/** The zone that was set, if any */
+export const ownZone = () => own
 
-const inZone = (how?: How): How => ({ ...how, timeZone: how?.timeZone ?? own })
+const inZone = (how?: How): How => ({ timeZone: own, ...how })
 
 /** A day of the calendar and not a moment: 2026-12-31, or midnight UTC, which is how a day without an hour is saved. It is the
  *  same day for every reader. */
 export const isDay = (at: At) =>
-  typeof at === 'string' && /^\d{4}-\d\d-\d\d([T ]00:00(:00(\.0+)?)?(Z|[+-]00(:?00)?))?$/.test(at)
+  typeof at === 'string' && /^\d{4}-\d\d-\d\d/.test(at) && Date.parse(at) % 86_400_000 === 0
 
 /** A day with its hour */
 export const momentText = (at: At, lang?: Lang, how?: How) => new Date(at).toLocaleString(lang, inZone(how))
@@ -38,45 +38,21 @@ export const dayText = (at: At, lang?: Lang, how?: How) =>
 /** Only the hour */
 export const hourText = (at: At, lang?: Lang, how?: How) => new Date(at).toLocaleTimeString(lang, inZone(how))
 
-const clocks = new Map<string, Intl.DateTimeFormat>()
-function clock(zone: string | undefined) {
-  const made = clocks.get(zone ?? '')
-  if (made) return made
-  const two = '2-digit'
-  const clock = new Intl.DateTimeFormat('en-GB-u-ca-gregory-nu-latn', {
-    ...{ timeZone: zone, hourCycle: 'h23', year: 'numeric', month: two, day: two, hour: two, minute: two, second: two },
-  } as How)
-  clocks.set(zone ?? '', clock)
-  return clock
-}
-/** 2026-12-31T14:05:09 as the clock on the wall shows it */
-function wall(at: Date, zone = own) {
-  const p = Object.fromEntries(
-    clock(zone)
-      .formatToParts(at)
-      .map(x => [x.type, x.value]),
-  )
-  return `${p.year.padStart(4, '0')}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}`
-}
+/** 2026-12-31T14:05:09 as the clock on the wall shows it: Swedish writes a date this way */
+const wall = (at: Date, zone = own) => at.toLocaleString('sv-SE', { timeZone: zone }).replace(' ', 'T')
 /** How far a zone is ahead of world time at a moment, in milliseconds */
-const ahead = (t: number, zone = own) => Date.parse(`${wall(new Date(t), zone)}Z`) - Math.floor(t / 1000) * 1000
-/** UTC+02:00 */
-export function offsetText(zone: string, t = Date.now()) {
-  const minutes = Math.round(ahead(t, zone) / 60_000)
-  const two = (n: number) => String(n).padStart(2, '0')
-  return `UTC${minutes < 0 ? '-' : '+'}${two(Math.floor(Math.abs(minutes) / 60))}:${two(Math.abs(minutes) % 60)}`
-}
+export const ahead = (t: number, zone = own) => Date.parse(`${wall(new Date(t), zone)}Z`) - Math.floor(t / 1000) * 1000
 
 /** A saved moment as a date-and-time box wants it: 2026-12-31T14:05 */
 export function toBox(at: At | null | undefined): string {
-  const d = at ? new Date(at) : null
-  return d && !isNaN(d.getTime()) ? wall(d).slice(0, 16) : ''
+  const d = new Date(at || NaN)
+  return isNaN(+d) ? '' : wall(d).slice(0, 16)
 }
 /** What was typed in a date-and-time box, as the moment to save; '' for an empty box */
 export function fromBox(box: string): string {
+  if (!box) return ''
   if (isDay(box)) return new Date(box).toISOString()
-  const t = box ? Date.parse(`${box}Z`) : NaN
-  if (isNaN(t)) return ''
+  const t = Date.parse(`${box}Z`)
   // the zone may change its clock between the two, so it is asked again at the moment that was found
   return new Date(t - ahead(t - ahead(t))).toISOString()
 }

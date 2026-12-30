@@ -13152,5 +13152,6 @@
   "Time there now": "Orada şu an saat",
   "Dates with an hour are shown in this time zone, and you type them in it. Free days, demurrage and storage do not change.": "Saatli tarihler bu saat diliminde gösterilir ve siz de bu dilimde yazarsınız. Serbest günler, demuraj ve depolama değişmez.",
   "Stop acting as another user before changing your time zone": "Saat diliminizi değiştirmeden önce başka bir kullanıcı adına işlem yapmayı bırakın",
-  "This time zone is not known": "Bu saat dilimi bilinmiyor"
+  "This time zone is not known": "Bu saat dilimi bilinmiyor",
+  "TIME ZONE SETTINGS": "SAAT DİLİMİ AYARLARI"
 }

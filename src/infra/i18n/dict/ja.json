@@ -13152,5 +13152,6 @@
   "Time there now": "現地の現在時刻",
   "Dates with an hour are shown in this time zone, and you type them in it. Free days, demurrage and storage do not change.": "時刻のある日付はこのタイムゾーンで表示され、入力もこのタイムゾーンで行います。フリータイム、デマレージ、保管料は変わりません。",
   "Stop acting as another user before changing your time zone": "タイムゾーンを変更する前に、別のユーザーとしての操作を終了してください",
-  "This time zone is not known": "このタイムゾーンは不明です"
+  "This time zone is not known": "このタイムゾーンは不明です",
+  "TIME ZONE SETTINGS": "タイムゾーン設定"
 }

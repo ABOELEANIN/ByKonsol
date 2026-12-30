@@ -1,5 +1,5 @@
 import type { Db } from '@/infra/supabase/types'
-import { offsetText, zoneNow } from '@/shared/lib/when'
+import { offsetText, zoneNow } from '@/shared/lib/zones'
 import { userNames } from '../data/reads'
 // Company document frame (owner 15 Dec 2026): header, footer, stamp and watermark that every generated
 // document of a company uses. Settings are kept per company (rpc fn_doc_settings_get / fn_doc_settings_save)

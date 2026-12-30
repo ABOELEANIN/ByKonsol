@@ -2,18 +2,8 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { zoneChoices, zoneOf } from '@/features/account/lib/zone'
 import { fmtDate } from '@/features/my-map/lib/mapLib'
 import { todayIso } from '@/shared/lib/format'
-import {
-  dayText,
-  fromBox,
-  hourText,
-  isoDay,
-  isoMinute,
-  momentText,
-  offsetText,
-  setZone,
-  toBox,
-  zoneNow,
-} from '@/shared/lib/when'
+import { dayText, fromBox, hourText, isoDay, isoMinute, momentText, setZone, toBox } from '@/shared/lib/when'
+import { offsetText, zoneNow } from '@/shared/lib/zones'
 
 const AT = '2026-12-30T23:30:00+00:00'
 const how = { dateStyle: 'medium', timeStyle: 'short' } as const

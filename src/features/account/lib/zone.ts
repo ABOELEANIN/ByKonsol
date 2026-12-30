@@ -1,6 +1,7 @@
 // The time zone of a person: the own choice, else the one of the country of the organization (docs/adr/0081). No React.
 import { recordOf } from '@/shared/lib/answers'
-import { knownZone, offsetText } from '@/shared/lib/when'
+import { knownZone } from '@/shared/lib/when'
+import { offsetText } from '@/shared/lib/zones'
 
 export type MyZone = { own: string | null; country: string | null }
 export const zoneOf = (answer: unknown): string | null => {

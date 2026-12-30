@@ -13152,5 +13152,6 @@
   "Time there now": "Heure actuelle là-bas",
   "Dates with an hour are shown in this time zone, and you type them in it. Free days, demurrage and storage do not change.": "Les dates avec une heure sont affichées dans ce fuseau horaire, et vous les saisissez dans ce fuseau. Les jours de franchise, les surestaries et le stockage ne changent pas.",
   "Stop acting as another user before changing your time zone": "Arrêtez d’agir en tant qu’un autre utilisateur avant de changer votre fuseau horaire",
-  "This time zone is not known": "Ce fuseau horaire est inconnu"
+  "This time zone is not known": "Ce fuseau horaire est inconnu",
+  "TIME ZONE SETTINGS": "PARAMÈTRES DU FUSEAU HORAIRE"
 }

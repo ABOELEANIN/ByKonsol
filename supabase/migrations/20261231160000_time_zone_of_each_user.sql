@@ -33,4 +33,4 @@ end $$;
 revoke all on function public.fn_my_time_zone(), public.fn_my_time_zone_set(text) from public, anon;
 grant execute on function public.fn_my_time_zone(), public.fn_my_time_zone_set(text) to authenticated, service_role;
 
-select public.fn_app_change_note('Settings', 'Every user can set a time zone of their own on ALL SETTINGS, card TIME ZONE. Without a choice the app uses the time zone of the country of the organization. All dates with an hour are shown and typed in that zone. Saved moments, free days, demurrage, detention and storage do not change, and a day without an hour is the same day for everybody.');
+select public.fn_app_change_note('Settings', 'Every user can set a time zone of their own on ALL SETTINGS, card TIME ZONE SETTINGS. Without a choice the app uses the time zone of the country of the organization. All dates with an hour are shown and typed in that zone. Saved moments, free days, demurrage, detention and storage do not change, and a day without an hour is the same day for everybody.');

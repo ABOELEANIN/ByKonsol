@@ -13152,5 +13152,6 @@
   "Time there now": "Сейчас там",
   "Dates with an hour are shown in this time zone, and you type them in it. Free days, demurrage and storage do not change.": "Даты со временем показываются в этом часовом поясе, и вы вводите их в нём. Свободные дни, демередж и хранение не меняются.",
   "Stop acting as another user before changing your time zone": "Перестаньте действовать от имени другого пользователя, прежде чем менять часовой пояс",
-  "This time zone is not known": "Этот часовой пояс неизвестен"
+  "This time zone is not known": "Этот часовой пояс неизвестен",
+  "TIME ZONE SETTINGS": "НАСТРОЙКИ ЧАСОВОГО ПОЯСА"
 }

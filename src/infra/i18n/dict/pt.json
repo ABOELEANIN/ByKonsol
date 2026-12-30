@@ -13152,5 +13152,6 @@
   "Time there now": "Hora atual nesse fuso",
   "Dates with an hour are shown in this time zone, and you type them in it. Free days, demurrage and storage do not change.": "As datas com hora são mostradas neste fuso horário, e você as digita nele. Os dias livres, a sobre-estadia e a armazenagem não mudam.",
   "Stop acting as another user before changing your time zone": "Pare de agir como outro usuário antes de alterar seu fuso horário",
-  "This time zone is not known": "Este fuso horário não é conhecido"
+  "This time zone is not known": "Este fuso horário não é conhecido",
+  "TIME ZONE SETTINGS": "CONFIGURAÇÕES DE FUSO HORÁRIO"
 }

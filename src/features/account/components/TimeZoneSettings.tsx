@@ -1,5 +1,5 @@
 'use client'
-// ALL SETTINGS > TIME ZONE: in which zone this person sees and types dates with an hour.
+// ALL SETTINGS > TIME ZONE SETTINGS: in which zone this person sees and types dates with an hour.
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useT } from '@/infra/i18n/client'
 import { createClient } from '@/infra/supabase/client'
@@ -77,7 +77,7 @@ function Zone() {
 }
 
 export const TimeZoneSettings = () => (
-  <SettingsCard id="time-zone" icon="date-and-time" title="TIME ZONE">
+  <SettingsCard id="time-zone" icon="date-and-time" title="TIME ZONE SETTINGS">
     <Zone />
   </SettingsCard>
 )

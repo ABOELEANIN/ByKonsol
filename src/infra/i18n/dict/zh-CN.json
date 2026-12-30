@@ -13152,5 +13152,6 @@
   "Time there now": "当地当前时间",
   "Dates with an hour are shown in this time zone, and you type them in it. Free days, demurrage and storage do not change.": "带有时刻的日期按此时区显示，您也按此时区输入。免费天数、滞期费和仓储费不会改变。",
   "Stop acting as another user before changing your time zone": "更改时区前，请先停止以其他用户身份操作",
-  "This time zone is not known": "未知的时区"
+  "This time zone is not known": "未知的时区",
+  "TIME ZONE SETTINGS": "时区设置"
 }
