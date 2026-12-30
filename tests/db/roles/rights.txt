@@ -648,6 +648,7 @@ read | ops.service_bill | SL
 read | ops.service_bill_event | SL
 read | ops.shipment_cargo | SLDIU
 read | ops.shipment_file_event | SL
+read | ops.shipment_handover | SLDI
 read | ops.shipment_line | SLDIU
 read | ops.shipment_line_event | SLDIU
 read | ops.shipment_order | SLDIU
@@ -662,6 +663,8 @@ read | ops.tender_comparison | SLDI
 read | ops.tender_provider | SLDI
 read | ops.tender_service | SLDI
 read | ops.tender_type | SLDI
+read | ops.warehouse_line | SLDI
+read | ops.warehouse_work | SLDI
 read | ops.work_right | SL
 read | ops.work_role | SLX
 read | ops.work_role_grant | SL

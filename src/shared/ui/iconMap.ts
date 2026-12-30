@@ -257,6 +257,7 @@ export const PAGE_ICONS: Record<string, IconName> = {
   '/templates': 'processes',
   '/assignments': 'step-assignment',
   '/truck-route': 'truck-route',
+  '/warehouse': 'local-inbound',
   '/container-tracking': 'container-tracking',
   '/customs': 'customs',
   '/customs/custody': 'custody-and-duty-recovery',

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useToast, Panel, C, mono, PageHeader, Btn } from '@/shared/ui/kit'
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { useCustoms, type Customs } from '../hooks/useCustoms'
@@ -9,6 +9,7 @@ import { DeclarationDrawer } from './declaration/DeclarationDrawer'
 import { DifferencesTab } from './DifferencesTab'
 import InvoiceDrawer from './InvoiceDrawer'
 import { ByPlace } from './places/ByPlace'
+import { ToDeclareTab } from './ToDeclareTab'
 import { PlacesTab } from './places/PlacesTab'
 
 function TabButton({ on, label, n, onClick }: { on: boolean; label: string; n?: number; onClick: () => void }) {
@@ -32,7 +33,7 @@ function TabButton({ on, label, n, onClick }: { on: boolean; label: string; n?: 
   )
 }
 
-type Tab = 'DEC' | 'INV' | 'DIFFERENCES' | 'PLACES' | 'BY'
+type Tab = 'DEC' | 'NEXT' | 'INV' | 'DIFFERENCES' | 'PLACES' | 'BY'
 
 /** What can be started on this tab */
 function Start({ tab, m }: { tab: Tab; m: Customs }) {
@@ -46,11 +47,27 @@ function Start({ tab, m }: { tab: Tab; m: Customs }) {
   )
 }
 
-export default function CustomsClient({ companyName }: { companyName: string }) {
+/** What the page was opened for, from the page of a shipment: its declaration, or a new one */
+type OpenedFor = { shipment?: string; declaration?: string }
+function useOpened(m: Customs, opened: OpenedFor = {}) {
+  const { shipment, declaration } = opened
+  const done = useRef(false)
+  const on = !!m.home?.on
+  useEffect(() => {
+    if (!on || done.current) return
+    done.current = true
+    if (declaration) m.openDeclaration(declaration)
+    else if (shipment) m.startFor(shipment)
+  }, [on, m, shipment, declaration])
+}
+
+type Props = { companyName: string; opened?: OpenedFor }
+export default function CustomsClient({ companyName, opened }: Props) {
   const { flash, node } = useToast()
   const m = useCustoms(flash)
   const [tab, setTab] = useState<Tab>('DEC')
   const { home } = m
+  useOpened(m, opened)
 
   if (!home)
     return (
@@ -95,12 +112,14 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
             n={home.declarations.length}
             onClick={() => setTab('DEC')}
           />
+          <TabButton on={tab === 'NEXT'} label="TO DECLARE" onClick={() => setTab('NEXT')} />
           <TabButton on={tab === 'INV'} label="COMMERCIAL INVOICES" n={invoices.length} onClick={() => setTab('INV')} />
           <TabButton on={tab === 'DIFFERENCES'} label="DIFFERENCES" onClick={() => setTab('DIFFERENCES')} />
           <TabButton on={tab === 'PLACES'} label="PLACES" onClick={() => setTab('PLACES')} />
           <TabButton on={tab === 'BY'} label="NUMBERS BY PLACE" onClick={() => setTab('BY')} />
         </div>
         {tab === 'DEC' && <DeclarationList rows={home.declarations} onOpen={m.openDeclaration} />}
+        {tab === 'NEXT' && <ToDeclareTab key={m.saves} m={m} />}
         {tab === 'INV' && <InvoiceList rows={invoices} shipOpts={m.shipOpts} onOpen={m.openInvoice} />}
         {tab === 'DIFFERENCES' && <DifferencesTab key={m.saves} m={m} />}
         {tab === 'PLACES' && <PlacesTab key={m.saves} m={m} />}

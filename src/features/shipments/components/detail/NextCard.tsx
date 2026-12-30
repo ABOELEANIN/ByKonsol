@@ -1,0 +1,59 @@
+'use client'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { saidOf, TITLE, type AtCustoms, type Next } from '../../lib/next'
+import { PlanFrame } from './EditCard'
+import { Moment, Shown } from './fields'
+import { font } from './look'
+import { WarehouseWork } from './WarehouseWork'
+
+const go: React.CSSProperties = { color: '#129AF1', fontFamily: font, fontSize: 14, fontWeight: 700 }
+const row: React.CSSProperties = { display: 'flex', flexWrap: 'wrap', gap: '6px 16px', fontFamily: font, fontSize: 14 }
+
+/** What the customs module has of the shipment, and the way into it */
+function CustomsView({ id, of }: { id: string; of: AtCustoms }) {
+  if (!of.on)
+    return (
+      <div style={row}>
+        Customs is switched off for this organization. The Logistics Manager can switch it on in Settings.
+      </div>
+    )
+  return (
+    <>
+      {of.declarations.map(d => (
+        <div key={d.id} style={{ ...row, borderBottom: '1px solid var(--byk-border)', padding: '10px 0' }}>
+          <Link href={`/customs?declaration=${d.id}`} style={go}>
+            {d.no ? <span translate="no">{d.no}</span> : 'DECLARATION WITHOUT A NUMBER'}
+          </Link>
+          <Shown value={d.status} words />
+          <Moment at={d.released ?? d.lodged} />
+        </div>
+      ))}
+      {!of.declarations.length && of.state === 'OPEN' && (
+        <Link href={`/customs?shipment=${id}`} style={go}>
+          {of.module === 'FOU' ? 'START THE ECD' : 'START THE ICD'}
+        </Link>
+      )}
+    </>
+  )
+}
+
+/** STEP 5: FIN and FOU go to the customs module, LIN to the warehouse to unload, LOU to the warehouse to load */
+export default function NextCard({ shipmentId, next }: { shipmentId: string; next: Next | null }) {
+  const router = useRouter()
+  if (!next) return null
+  return (
+    <PlanFrame id="shipment-next" title={TITLE[next.kind]}>
+      {next.kind === 'CUSTOMS' ? (
+        <>
+          <div role="status" style={{ ...row, fontWeight: 700, marginBottom: 12 }}>
+            {saidOf(next)}
+          </div>
+          <CustomsView id={shipmentId} of={next} />
+        </>
+      ) : (
+        <WarehouseWork key={next.state} id={shipmentId} first={next} onDone={() => router.refresh()} />
+      )}
+    </PlanFrame>
+  )
+}

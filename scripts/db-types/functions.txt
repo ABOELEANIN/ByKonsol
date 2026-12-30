@@ -745,6 +745,12 @@ fn_shipment_booking_save(p_shipment uuid, p jsonb)>jsonb
 fn_shipment_order_details(p_shipment uuid)>jsonb
 fn_orders_to_ship(p_group text DEFAULT NULL::text, p_module text DEFAULT NULL::text, p_search text DEFAULT NULL::text, p_page integer DEFAULT 1)>jsonb
 fn_order_ready_save(p_order uuid, p_ready_on date)>void
+fn_shipment_next(p_shipment uuid)>jsonb
+fn_warehouse_home()>jsonb
+fn_warehouse_save(p_shipment uuid, p jsonb)>jsonb
+fn_warehouse_reopen(p_shipment uuid, p_why text)>jsonb
+fn_customs_waiting()>jsonb
+fn_customs_start(p_shipment uuid)>jsonb
 fn_shipment_dates(p_shipment uuid)>jsonb
 fn_shipment_dates_save(p_shipment uuid, p_data jsonb)>jsonb
 fn_shipment_events()>jsonb

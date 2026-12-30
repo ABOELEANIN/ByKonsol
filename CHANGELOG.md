@@ -7,6 +7,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- STEP 5 has a path for each flow. FIN and FOU go to the customs module when STEP 4 is finished: CUSTOMS has a tab TO DECLARE, where an ICD or ECD starts filled in from the shipment and its orders. LIN goes
+  to the warehouse to be unloaded and LOU to be loaded, on the new page WAREHOUSE or on the shipment: date and hour, quantities, damage, paper number and note. The next team gets a notice.
 - The badge CST stands beside COMPLIANCE MODULES, because all compliance modules start from Customs, and a new badge LOG stands beside LOGISTICS MODULES, in the side menu and in SYSTEM SETTINGS. CST opens CUSTOMS and LOG opens SHIPMENTS.
 - ALL SETTINGS has the card SHIPMENT STATUS SETTINGS for the Portal Super Admin: the name and colour of each status on My MAP, and which recorded events lead to it for imports, exports and mainland shipments.
 - Master Data has the list EVENT CODE: every event that is recorded for a shipment, in 12 languages.

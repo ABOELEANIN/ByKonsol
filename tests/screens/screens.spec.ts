@@ -36,6 +36,7 @@ const SCREENS: Record<string, string[]> = {
       '/orders/purchase?tab=lines',
       '/approvals',
       '/contracts',
+      '/warehouse',
       '/customs',
       '/customs/custody',
       '/customs/claims',

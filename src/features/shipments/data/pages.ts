@@ -34,6 +34,9 @@ export const shipmentDetail = (db: Db, id: string) =>
 /** public.fn_shipment_booking: THE JOURNEY of one shipment, its route, booking and dates; nothing for a shipping request. */
 export const shipmentJourney = (db: Db, id: string) => db.rpc('fn_shipment_booking', { p_shipment: id })
 
+/** public.fn_shipment_next: STEP 5 of one shipment, at customs or at the warehouse; nothing for a shipping request. */
+export const shipmentNext = (db: Db, id: string) => db.rpc('fn_shipment_next', { p_shipment: id })
+
 /** public.fn_shipment_order_details: the orders of a shipment or request with their goods, without prices. */
 export const shipmentOrderDetails = (db: Db, id: string) => db.rpc('fn_shipment_order_details', { p_shipment: id })
 
