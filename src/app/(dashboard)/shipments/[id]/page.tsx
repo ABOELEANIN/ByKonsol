@@ -83,6 +83,12 @@ const fileFor = async (supabase: Awaited<ReturnType<typeof createClient>>, id: s
     ? recordOf<ShipmentFile>((await shipmentFile(supabase, id)).data)
     : null
 
+/** What somebody it is shared with has to do: the goods to hand over, and the booking that is requested from a service provider */
+async function forGuest(supabase: Awaited<ReturnType<typeof createClient>>, id: string) {
+  const [goods, booked] = await Promise.all([issuedGoods(supabase, id), myBookings(supabase)])
+  return { asked: rowsOf<Asked>(goods.data), booking: needed(booked)?.find(b => b.id === id) }
+}
+
 /** When the shipment was created, and whether it runs without a flow: only then a step can be skipped by hand */
 const beginOf = (d: { flow_version: number | null; created_at: string | null } | null) => ({
   canSkip: !d?.flow_version,
@@ -153,9 +159,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
 
   if (!shipment) {
     if (!shared) notFound()
-    const [goods, booked] = await Promise.all([issuedGoods(supabase, id), myBookings(supabase)])
-    const booking = needed(booked)?.find(b => b.id === id)
-    return <SharedOnly {...{ id, shared, isManager, asked: rowsOf<Asked>(goods.data), booking }} />
+    return <SharedOnly {...{ id, shared, isManager, ...(await forGuest(supabase, id)) }} />
   }
   const elsewhere = placeFor(shipment, me)
   if (elsewhere) redirect(elsewhere)

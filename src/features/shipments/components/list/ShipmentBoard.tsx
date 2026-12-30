@@ -6,7 +6,7 @@ import { Btn, Empty, Input, useToast } from '@/shared/ui/kit'
 import { Segments, type Choice } from '@/shared/ui/Segments'
 import { useBoard, type BoardState } from '../../hooks/useBoard'
 import { useToShip } from '../../hooks/useToShip'
-import { ORDERS, pagesOf, SHARED, tabsOf, type Board } from '../../lib/board'
+import { ORDERS, pagesOf, SHARED, startOf, tabsOf, type Board } from '../../lib/board'
 import { FLOWS } from '../../lib/load'
 import { countOf, type ToShip } from '../../lib/toShip'
 import { dim } from './look'
@@ -78,6 +78,14 @@ function Lines({ m, whole }: { m: BoardState; whole: boolean }) {
   )
 }
 
+/** Shared with us: first the bookings that wait for the service provider */
+const SharedPart = ({ shared, bookings }: { shared: Shared[]; bookings: Booking[] }) => (
+  <>
+    {bookings.length > 0 && <BookingList bookings={bookings} />}
+    <SharedTable shipments={shared} />
+  </>
+)
+
 type Props = {
   first: Board
   shared: Shared[]
@@ -94,23 +102,14 @@ type Props = {
 export function ShipmentBoard({ first, shared, bookings = [], toShip, wanted, find = '', whole }: Props) {
   const { flash, node } = useToast()
   const moved = useCallback(() => flash('Saved. It went on to its next status.'), [flash])
-  // an organization without shipments of its own, such as a service provider, starts with what is shared with it
-  const guest = !wanted && !find && !first.tabs.length && !countOf(toShip)
-  const m = useBoard(
-    first,
-    !shared.length && wanted === SHARED ? '' : guest && shared.length ? SHARED : wanted,
-    moved,
-    find,
-  )
+  const own = first.tabs.length + countOf(toShip)
+  const m = useBoard(first, startOf({ wanted, find, own, shared: shared.length }), moved, find)
   const orders = useToShip(toShip, m.query)
   return (
     <>
       <StatusTabs tabs={tabsOf(m.board.tabs, shared.length, countOf(orders.counts))} at={m.tab} go={m.go} />
       {m.tab === SHARED ? (
-        <>
-          {bookings.length > 0 && <BookingList bookings={bookings} />}
-          <SharedTable shipments={shared} />
-        </>
+        <SharedPart shared={shared} bookings={bookings} />
       ) : (
         <>
           <Filters m={m} />
