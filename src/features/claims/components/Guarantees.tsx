@@ -94,16 +94,17 @@ const Covers = ({ covers, set }: { covers: string; set: (covers: string) => void
 /** A change that counts only when another person approved it */
 function Waits({ g, m }: { g: Guarantee; m: Claims }) {
   if (!g.waits) return null
-  const { id, kind, amount, mine, by } = g.waits
+  const { id, kind, amount, mine, own_ok, by } = g.waits
   return (
     <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', fontSize: 12, marginTop: 4 }}>
       <Badge color={C.orange}>Waits for a second person</Badge> <Word>{labelIn(MOVE_NAMES, kind)}</Word>
       <Value>{[amount === null ? '' : money(amount), by].filter(Boolean).join(' · ')}</Value>
-      {mine ? (
+      {mine && (
         <Btn small variant="ghost" color={C.red} disabled={m.busy} onClick={() => void m.takeBack(id)}>
           TAKE BACK
         </Btn>
-      ) : (
+      )}
+      {(!mine || own_ok) && (
         <Link href="/approvals" style={{ color: C.blue }}>
           APPROVALS
         </Link>

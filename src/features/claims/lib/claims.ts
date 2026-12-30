@@ -51,7 +51,15 @@ export type Guarantee = {
   used: number
   moves: Move[]
   /** A release, reversal, return or replacement that a second person has to approve */
-  waits?: { id: string; kind: string; amount: number | null; mine: boolean; by: string | null } | null
+  /** own_ok: the Portal Super Admin, who approves the own work too */
+  waits?: {
+    id: string
+    kind: string
+    amount: number | null
+    mine: boolean
+    own_ok?: boolean
+    by: string | null
+  } | null
 }
 export type ClaimLine = {
   declaration_line_id: string

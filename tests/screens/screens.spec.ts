@@ -428,7 +428,8 @@ test('compliance tests: a run is asked for by one person, reviewed by another, a
   await expect(page.getByText('RELEASE GATE CLOSED')).toBeVisible() // one test is not the whole list
   await page.locator('main details summary').filter({ hasText: 'F02' }).click() // the evidence of a test starts closed
   await expect(page.getByText('charge = 2016', { exact: false }).first()).toBeVisible()
-  await expect(page.getByText('You asked for this run, so another person reviews it.')).toBeVisible()
+  // the Portal Super Admin may review the own run too (docs/adr/0078); here the other person does
+  await expect(page.getByLabel('What you checked')).toBeVisible()
   for (const [button, end] of [
     ['EXCEL', 'xlsx'],
     ['CSV', 'csv'],
