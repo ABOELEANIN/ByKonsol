@@ -605,12 +605,15 @@ Until then the rules marked open are provisional: nothing that stands on them go
 - Read in: [Newspaper, 24 November 2026](https://www.youm7.com/story/2026/11/24/%D8%AE%D8%B1%D9%8A%D8%B7%D8%A9-%D9%86%D8%B3%D8%A8-%D8%A7%D9%84%D9%85%D8%B3%D8%A7%D9%86%D8%AF%D8%A9-%D8%A7%D9%84%D8%AA%D8%B5%D8%AF%D9%8A%D8%B1%D9%8A%D8%A9-%D9%88%D9%81%D9%82-%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC-%D8%B1%D8%AF-%D8%A7%D9%84%D8%A3%D8%B9%D8%A8%D8%A7%D8%A1-%D8%A7%D9%84%D8%AC%D8%AF%D9%8A%D8%AF/7630515).
 - Text:
   - The newspaper lists 40 to 70 % by sector: clothing, textiles and leather 50 %, food and chemicals 60 %, engineering 40 %. Percent of what is not said
+  - Paper of the ministry for engineering industries, read on 30 December 2026: basic support of 7.25 % with an added value of 70 % or more and 6 % from 40 %, in free zones 4 % and 3.25 %; 1 % more for an
+    Egyptian trademark, final products only; shipments from 1 November 2026 (paraphrase). It shows no decision number, date or signature
 - Dates: Another newspaper has other figures.
-- In the app: None of these figures is in the app.
+- In the app: Only the 1 % for an own trademark, for every sector. It is not confirmed, and neither is the 2 % before 1 November 2026.
 - Touches: Support claims.
 - Tests: 57_guarantees_finance_support.
 - To answer:
-  - The paper itself. A newspaper is not enough to enter a rate
+  - The decision with its annex 2 (payment rules) and the papers of the other sectors. A newspaper is not enough to enter a rate
+  - Which paper states the trademark rate for exports before 1 November 2026?
 
 | Official text compared (paper, page) | Right as it is, or change | Name and profession | Day | Paper or signature |
 | ------------------------------------ | ------------------------- | ------------------- | --- | ------------------ |
