@@ -3625,6 +3625,13 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_booking_containers_save: {
+        Args: {
+          p_shipment: string | null
+          p_units: JsonInput | null
+        }
+        Returns: JsonResult
+      }
       fn_booking_draft: {
         Args: {
           p_bill: string | null

@@ -2,13 +2,15 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { Btn } from '@/shared/ui/kit'
-import { answerKeys, type Journey } from '../../lib/journey'
-import { LoadingView, ShipmentNumber } from './bookingBoxes'
+import type { Journey } from '../../lib/journey'
+import { ShipmentNumber } from './bookingBoxes'
 import { AfterBooking } from './bookingPapers'
+import { BookingView } from './BookingView'
 import { PlanFrame } from './EditCard'
 import { JourneyForm, type Doing } from './JourneyForm'
 import { DetailsView, Part, RouteView, Standing } from './journeyParts'
 import { Said } from './TenderRates'
+import { Containers } from './unitBoxes'
 
 /** The customs number that is still missing, as the Logistics team is told */
 const lacks = (j: Journey) => {
@@ -56,12 +58,10 @@ export default function JourneyCard({ shipmentId, journey }: { shipmentId: strin
         {doing ? (
           <JourneyForm key={doing} id={shipmentId} journey={j} doing={doing} onDone={done} />
         ) : (
-          <>
-            <DetailsView of={j} keys={[...j.fields.show, ...(j.booking ? answerKeys(j) : [])]} />
-            <LoadingView parties={j.parties} />
-          </>
+          <BookingView of={j} answered={!!j.booking} />
         )}
       </Part>
+      {!doing && <Containers<Journey> {...{ id: shipmentId, of: j, may: j.may, onDone: done }} />}
       {!doing && <AfterBooking<Journey> {...{ id: shipmentId, of: j, may: j.may, logistics: true, onDone: done }} />}
       {doing !== 'edit' && (
         <Part title="AFTER THE GOODS LEFT">

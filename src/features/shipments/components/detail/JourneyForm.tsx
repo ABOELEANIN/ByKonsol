@@ -16,9 +16,11 @@ import {
   type DetailKey,
   type Journey,
 } from '../../lib/journey'
+import { lackingUnits, trucksOf, unitForm, unitsToSave, withoutTrucks, type UnitForm } from '../../lib/units'
 import { BillsBoxes, LoadingBoxes } from './bookingBoxes'
 import { DetailBoxes, Words, Wrong } from './journeyParts'
 import { Tick } from './Tick'
+import { UnitBoxes } from './unitBoxes'
 
 export type Doing = 'send' | 'answer' | 'edit'
 const ACTUAL: DetailKey[] = ['atd', 'ata']
@@ -57,28 +59,43 @@ const Buttons = ({ words, busy, left, go, cancel }: ButtonsProps) => (
 )
 
 type Props = { id: string; journey: Journey; doing: Doing; onDone: (now?: Journey) => void }
+/** A date for each shipper or consignee, unless the trucks have the dates */
+const eachDate = (j: Journey) => j.parties.length > 1 && !trucksOf(j.units).length
+
 /** Which parts a form has: a request asks for the bills, an answer has the confirmation number and the loading dates, a correction has both */
 function partsOf(j: Journey, doing: Doing) {
   const answer = doing === 'answer' || (doing === 'edit' && !!j.booking)
   return {
     keys: [...j.fields.show, ...(answer ? answerKeys(j) : []), ...(doing === 'edit' ? ACTUAL : [])],
     bills: j.fields.bill && (doing === 'send' || (doing === 'edit' && j.bills.length > 0)) ? j.fields.bill : null,
-    loadings: answer && j.parties.length > 1,
+    loadings: answer && eachDate(j),
   }
 }
 
+type Filled = { form: DetailForm; lines: UnitForm; days: Record<string, string>; bills: BillForm[] }
+/** The boxes still empty: the details with every truck, those of an answer, and those of the bills */
+const lackingAll = (j: Journey, doing: Doing, blank: boolean, { form, lines, days, bills }: Filled) =>
+  (doing === 'edit' || blank ? 0 : lacking(j.fields, form) + lackingUnits(trucksOf(j.units), lines)) +
+  (doing === 'answer' ? lackingAnswer(j, form, days) : 0) +
+  lackingBills(bills)
+
 /** What is filled in, and where it goes when the button is pressed */
-function useJourneyForm({ id, journey: j, doing, onDone }: Props) {
+function useJourneyForm({ id, journey, doing, onDone }: Props) {
+  const j = withoutTrucks(journey)
+  const trucks = trucksOf(j.units)
   const parts = partsOf(j, doing)
   const [form, setForm] = useState<DetailForm>(() => formOf(j, parts.keys))
   const [bills, setBills] = useState<BillForm[]>(() => firstBills(j))
   const [days, setDays] = useState(() => loadingsOf(j.parties))
+  const [lines, setLines] = useState(() => unitForm(trucks, j.fields))
   const [blank, setBlank] = useState(false)
   const [busy, setBusy] = useState(false)
   const [why, setWhy] = useState('')
 
+  const empty = doing === 'send' && blank
   const run = () => {
-    const more = { ...(parts.bills && { bills }), ...(parts.loadings && { loadings: days }) }
+    const units = trucks.length > 0 && !empty && { units: unitsToSave(trucks, lines, j.fields) }
+    const more = { ...(parts.bills && { bills }), ...(parts.loadings && { loadings: days }), ...units }
     const [db, args] = [createClient(), { p_shipment: id, p: { ...toSave(j.fields, form), ...more } }]
     if (doing === 'edit') return saveBooking(db, args)
     return doing === 'answer' ? answerBooking(db, args) : sendBooking(db, { ...args, p_blank: blank })
@@ -93,23 +110,44 @@ function useJourneyForm({ id, journey: j, doing, onDone }: Props) {
     onDone(mailed && now.booking ? { ...now, booking: { ...now.booking, mailed: new Date().toISOString() } } : now)
   }
   const set = (k: keyof DetailForm, v: string) => setForm(f => ({ ...f, [k]: v }))
-  const empty = doing === 'send' && blank
-  const left =
-    (doing === 'edit' || empty ? 0 : lacking(j.fields, form)) +
-    (doing === 'answer' ? lackingAnswer(j, form, days) : 0) +
-    (parts.bills ? lackingBills(bills) : 0)
-  return { parts, form, set, bills, setBills, days, setDays, blank, setBlank, empty, left, busy, why, go }
+  const left = lackingAll(j, doing, empty, { form, lines, days, bills: parts.bills ? bills : [] })
+  return {
+    j,
+    trucks,
+    lines,
+    setLines,
+    parts,
+    form,
+    set,
+    bills,
+    setBills,
+    days,
+    setDays,
+    blank,
+    setBlank,
+    empty,
+    left,
+    busy,
+    why,
+    go,
+  }
 }
 
 /** The boxes of THE JOURNEY: a request, an answer that came by phone or e-mail, or a correction */
 export function JourneyForm(props: Props) {
-  const { journey: j, doing, onDone } = props
+  const { doing, onDone } = props
   const f = useJourneyForm(props)
-  const { parts, form, set } = f
+  const { j, parts, form, set, trucks } = f
+  const must = doing !== 'edit'
   return (
     <>
       {doing === 'send' && <Paths blank={f.blank} set={f.setBlank} provider={j.provider ?? ''} />}
-      {!f.empty && <DetailBoxes of={j} keys={parts.keys} form={form} set={set} must={doing !== 'edit'} />}
+      {!f.empty && (
+        <>
+          <DetailBoxes of={j} keys={parts.keys} form={form} set={set} must={must} />
+          <UnitBoxes {...{ of: j, units: trucks, form: f.lines, set: f.setLines, must }} />
+        </>
+      )}
       {parts.loadings && <LoadingBoxes parties={j.parties} days={f.days} set={f.setDays} must={doing === 'answer'} />}
       {parts.bills && <BillsBoxes of={j} kind={parts.bills} bills={f.bills} set={f.setBills} />}
       {doing === 'send' && <Words label="NOTE FOR THE SERVICE PROVIDER" value={form.note} set={v => set('note', v)} />}

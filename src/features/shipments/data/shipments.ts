@@ -34,6 +34,10 @@ export const saveUcrd = (db: Db, args: RpcArgs<'fn_booking_ucrd_save'>) => db.rp
 export const bookingStep = (db: Db, shipment: string, code: string, on: string | null) =>
   db.rpc('fn_booking_step', { p_shipment: shipment, p_code: code, p_on: on as string })
 
+/** public.fn_booking_containers_save: the number, seal and weights of every container, by the service provider or the Logistics team. */
+export const saveContainers = (db: Db, args: RpcArgs<'fn_booking_containers_save'>) =>
+  db.rpc('fn_booking_containers_save', args)
+
 /** public.fn_booking_draft_decide: the Logistics team approves the draft of a bill, or says what has to be corrected. */
 export const decideDraft = (db: Db, args: RpcArgs<'fn_booking_draft_decide'>) => db.rpc('fn_booking_draft_decide', args)
 

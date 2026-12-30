@@ -1,4 +1,6 @@
 // THE JOURNEY, step 4: the booking of a shipment with its service provider (public.fn_shipment_booking, public.fn_my_booking).
+import type { Unit } from './units'
+
 /** A saved moment as a date-and-time box wants it, in the time of this device. */
 export function toBox(at: string | null) {
   const d = at ? new Date(at) : null
@@ -53,6 +55,8 @@ export type Papers = {
   /** The number the app gives a shipment at home */
   lcn: string | null
   steps: Step[]
+  /** One line for each truck or container; none when the goods travel without equipment of their own */
+  units?: Unit[]
   bills: Bill[]
   bill_before: { type: string; originals: number | null } | null
   /** Every step is done and every draft approved */
@@ -88,6 +92,11 @@ export type Journey = Travel & {
   provider: string | null
   booking: Booking | null
 }
+/** The active trucks and drivers of a service provider (ops.provider_vehicle, ops.provider_driver) */
+export type Fleet = {
+  trucks: { no: string; code: string | null }[]
+  drivers: { name: string; phone: string | null }[]
+}
 export type MyBooking = Travel & {
   id: string
   ref: string
@@ -97,6 +106,7 @@ export type MyBooking = Travel & {
   booking: Booking
   cargo: Record<'kg' | 'm3' | 'packages', number | null> | null
   goods: { name: string; qty: number | null; uom: string | null }[]
+  fleet?: Fleet
 }
 
 /** Some dates have an hour (public.fn_shipment_booking says which), every other one is a day. A truck has its loading date in the place of a voyage. */
