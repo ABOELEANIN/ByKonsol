@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { Badge, Btn, C, Field, Input, Panel, Select, exo, mono } from '@/shared/ui/kit'
+import { SitePlace } from '@/shared/ui/SitePlace'
 import { PARTS, complete, optionsOf, rowDetails } from '../lib/orgDetails'
 import type { FieldSpec, OrgDetail, Part, Row } from '../lib/orgDetails'
 import type { OrgDetails } from './useOrgDetails'
@@ -29,6 +30,14 @@ function OneField({ f, row, change, m, d }: { f: FieldSpec; row: Row; change: Ch
             onChange={v => change(f.key, v)}
             options={optionsOf(f.key, d, m.lists)}
             placeholder={text && f.required ? undefined : '—'}
+          />
+        ) : f.kind === 'place' ? (
+          <SitePlace
+            tenant={d.card.id}
+            country={String(row.country || '')}
+            value={text}
+            name={String(row.place_name || '')}
+            onChange={v => change(f.key, v)}
           />
         ) : (
           <Input value={text} onChange={e => change(f.key, e.target.value)} />

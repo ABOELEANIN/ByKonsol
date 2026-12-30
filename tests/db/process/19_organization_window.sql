@@ -20,17 +20,17 @@ select t.ok('access', 'a contact without them shows none', pg_temp.contact('With
 
 -- sites: the city stays, is found by its name, is emptied, and an unknown one is reported
 create function pg_temp.site(p_more jsonb) returns json language sql as $$
-  select public.fn_pv2_save_site(jsonb_build_object('rel_id', t.id('contact_rel'), 'id', t.id('own_site'), 'name', 'Mill', 'country', 'EG') || p_more) $$;
+  select public.fn_pv2_save_site(jsonb_build_object('rel_id', t.id('contact_rel'), 'id', t.id('own_site'), 'name', 'Mill', 'country', 'EG', 'place', 'UNL:EGZZP') || p_more) $$;
 create function pg_temp.shown(p_field text) returns text language sql as $$
   select s->>p_field from json_array_elements(public.fn_pv2_detail(t.id('contact_rel'))->'sites') s where s->>'id' = t.id('own_site')::text $$;
 select t.ok('access', 'a city is found by its name', pg_temp.site('{"city": " giza "}')->>'city_found' = 'true' and pg_temp.shown('city') = 'Giza');
 select t.ok('access', 'the city stays when the address is changed', pg_temp.site('{"city": "Giza", "address": "Gate 4"}')->>'city_found' = 'true' and pg_temp.shown('city') = 'Giza' and pg_temp.shown('address') = 'Gate 4');
 select t.ok('access', 'an unknown city is reported and the old one stays', pg_temp.site('{"city": "Nowhere"}')->>'city_found' = 'false' and pg_temp.shown('city') = 'Giza');
-select t.ok('access', 'an emptied city is emptied', pg_temp.site('{"city": ""}')->>'city_found' = 'true' and pg_temp.shown('city') is null);
+select t.ok('access', 'an emptied city is that of its place', pg_temp.site('{"city": ""}')->>'city_found' = 'true' and pg_temp.shown('city') = 'Zz place');
 select t.refused('access', 'a site needs a name', 'select pg_temp.site(''{"name": " "}'')', 'Name is required');
 select t.refused('access', 'and a known country', 'select pg_temp.site(''{"country": "QQ"}'')', 'Unknown country');
 select t.refused('access', 'a site of another organization is not reached through this one', format('select pg_temp.site(%L)', jsonb_build_object('id', t.id('delta_site'))), 'Not found');
-select t.ok('access', 'a new site is added', (public.fn_pv2_save_site(jsonb_build_object('rel_id', t.id('contact_rel'), 'name', 'Yard', 'city', 'Suez', 'country', 'eg'))->>'id') is not null);
+select t.ok('access', 'a new site is added', (public.fn_pv2_save_site(jsonb_build_object('rel_id', t.id('contact_rel'), 'name', 'Yard', 'place', 'UNL:EGZZP', 'city', 'Suez', 'country', 'eg'))->>'id') is not null);
 select t.refused('access', 'an organization on the portal keeps its own sites', format('select public.fn_pv2_save_site(%L)', jsonb_build_object('rel_id', t.id('delta_rel'), 'name', 'X')), 'Not allowed');
 select t.refused('access', 'also from deletion', format('select public.fn_pv2_delete_site(%L, %L)', t.id('delta_rel'), t.id('delta_site')), 'Not allowed');
 

@@ -12445,5 +12445,22 @@
   "This date does not belong to the shipment": "यह तिथि इस शिपमेंट की नहीं है",
   "The app records this event itself, so its code cannot be changed or deleted": "ऐप यह घटना स्वयं दर्ज करता है, इसलिए इसका कोड बदला या हटाया नहीं जा सकता",
   "This event leads to a status: take it out of SHIPMENT STATUS SETTINGS first": "यह घटना एक स्थिति तक ले जाती है: पहले इसे शिपमेंट स्थिति सेटिंग्स से हटाएँ",
-  "EVENT CODE": "घटना कोड"
+  "EVENT CODE": "घटना कोड",
+  "CHOOSE PLACE": "स्थान चुनें",
+  "SITES WITHOUT A PLACE": "बिना स्थान वाली साइटें",
+  "NO PLACE YET": "अभी कोई स्थान नहीं",
+  "Only the first 100 are shown. Search to find the others.": "केवल पहले 100 दिखाए गए हैं। बाकी खोजकर देखें।",
+  "ADD LOCATION": "स्थान जोड़ें",
+  "No matching place. Type a UN/LOCODE or a city, or add a location.": "कोई मेल खाता स्थान नहीं। UN/LOCODE या शहर लिखें, या स्थान जोड़ें।",
+  "UN/LOCODE, city or location": "UN/LOCODE, शहर या स्थान",
+  "Every site needs a UN/LOCODE or a location from LOCATIONS & SITES.": "हर साइट को UN/LOCODE या स्थान और साइट सूची का एक स्थान चाहिए।",
+  "Search organization, site or city": "संगठन, साइट या शहर खोजें",
+  "Choose a UN/LOCODE or a location for this site": "इस साइट के लिए UN/LOCODE या स्थान चुनें",
+  "This site already has a place, or you cannot change it": "इस साइट का स्थान पहले से है, या आप इसे बदल नहीं सकते",
+  "This place is not in the list": "यह स्थान सूची में नहीं है",
+  "This place is in another country than the site": "यह स्थान साइट से अलग देश में है",
+  "Give both latitude and longitude, or neither": "अक्षांश और देशांतर दोनों दें, या कोई नहीं",
+  "You can view locations but not add them": "आप स्थान देख सकते हैं, पर जोड़ नहीं सकते",
+  "This location code already exists": "यह स्थान कोड पहले से मौजूद है",
+  "City is required": "शहर आवश्यक है"
 }

@@ -12445,5 +12445,22 @@
   "This date does not belong to the shipment": "Эта дата не относится к отправке",
   "The app records this event itself, so its code cannot be changed or deleted": "Приложение само записывает это событие, поэтому его код нельзя изменить или удалить",
   "This event leads to a status: take it out of SHIPMENT STATUS SETTINGS first": "Это событие ведёт к статусу: сначала уберите его из НАСТРОЕК СТАТУСОВ ОТПРАВКИ",
-  "EVENT CODE": "КОД СОБЫТИЯ"
+  "EVENT CODE": "КОД СОБЫТИЯ",
+  "CHOOSE PLACE": "ВЫБРАТЬ МЕСТО",
+  "SITES WITHOUT A PLACE": "ОБЪЕКТЫ БЕЗ МЕСТА",
+  "NO PLACE YET": "МЕСТО НЕ УКАЗАНО",
+  "Only the first 100 are shown. Search to find the others.": "Показаны только первые 100. Остальные найдите через поиск.",
+  "ADD LOCATION": "ДОБАВИТЬ МЕСТОПОЛОЖЕНИЕ",
+  "No matching place. Type a UN/LOCODE or a city, or add a location.": "Подходящего места нет. Введите UN/LOCODE или город либо добавьте местоположение.",
+  "UN/LOCODE, city or location": "UN/LOCODE, город или местоположение",
+  "Every site needs a UN/LOCODE or a location from LOCATIONS & SITES.": "Каждому объекту нужен UN/LOCODE или местоположение из списка местоположений и объектов.",
+  "Search organization, site or city": "Поиск организации, объекта или города",
+  "Choose a UN/LOCODE or a location for this site": "Выберите UN/LOCODE или местоположение для этого объекта",
+  "This site already has a place, or you cannot change it": "У этого объекта уже есть место, или вы не можете его изменить",
+  "This place is not in the list": "Этого места нет в списке",
+  "This place is in another country than the site": "Это место находится в другой стране, чем объект",
+  "Give both latitude and longitude, or neither": "Укажите и широту, и долготу либо ничего",
+  "You can view locations but not add them": "Вы можете просматривать местоположения, но не добавлять их",
+  "This location code already exists": "Такой код местоположения уже есть",
+  "City is required": "Город обязателен"
 }

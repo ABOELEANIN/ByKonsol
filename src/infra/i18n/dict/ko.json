@@ -12445,5 +12445,22 @@
   "This date does not belong to the shipment": "이 날짜는 해당 선적에 속하지 않습니다",
   "The app records this event itself, so its code cannot be changed or deleted": "앱이 이 이벤트를 직접 기록하므로 코드를 변경하거나 삭제할 수 없습니다",
   "This event leads to a status: take it out of SHIPMENT STATUS SETTINGS first": "이 이벤트는 상태로 이어집니다. 먼저 선적 상태 설정에서 제거하세요",
-  "EVENT CODE": "이벤트 코드"
+  "EVENT CODE": "이벤트 코드",
+  "CHOOSE PLACE": "장소 선택",
+  "SITES WITHOUT A PLACE": "장소가 없는 사업장",
+  "NO PLACE YET": "아직 장소 없음",
+  "Only the first 100 are shown. Search to find the others.": "처음 100개만 표시됩니다. 나머지는 검색하세요.",
+  "ADD LOCATION": "위치 추가",
+  "No matching place. Type a UN/LOCODE or a city, or add a location.": "일치하는 장소가 없습니다. UN/LOCODE나 도시를 입력하거나 위치를 추가하세요.",
+  "UN/LOCODE, city or location": "UN/LOCODE, 도시 또는 위치",
+  "Every site needs a UN/LOCODE or a location from LOCATIONS & SITES.": "모든 사업장에는 UN/LOCODE 또는 위치 및 사업장 목록의 위치가 필요합니다.",
+  "Search organization, site or city": "조직, 사업장 또는 도시 검색",
+  "Choose a UN/LOCODE or a location for this site": "이 사업장의 UN/LOCODE 또는 위치를 선택하세요",
+  "This site already has a place, or you cannot change it": "이 사업장에는 이미 장소가 있거나 변경할 수 없습니다",
+  "This place is not in the list": "이 장소는 목록에 없습니다",
+  "This place is in another country than the site": "이 장소는 사업장과 다른 국가에 있습니다",
+  "Give both latitude and longitude, or neither": "위도와 경도를 모두 입력하거나 모두 비워 두세요",
+  "You can view locations but not add them": "위치를 볼 수 있지만 추가할 수는 없습니다",
+  "This location code already exists": "이 위치 코드는 이미 있습니다",
+  "City is required": "도시는 필수입니다"
 }

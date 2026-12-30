@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { getMe } from '@/infra/session/me'
 import MasterTables from './MasterTables'
@@ -17,12 +18,15 @@ export default async function MasterView({
   only,
   note,
   searchParams,
+  above,
 }: {
   title: string
   color: string
   only?: string[]
   note?: string
   searchParams?: { t?: string; q?: string }
+  /** Stands between the title and the lists */
+  above?: ReactNode
 }) {
   const me = await getMe()
   return (
@@ -61,6 +65,7 @@ export default async function MasterView({
           </span>
         )}
       </div>
+      {above}
       <MasterTables only={only} initial={searchParams?.t} initialQ={searchParams?.q} me={viewerOf(me)} />
     </div>
   )

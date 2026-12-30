@@ -133,9 +133,15 @@ it('a new site gets a clean code; the customs regime of a saved one stays', asyn
   expect(part.button('SAVE')?.disabled).toBe(true)
   await fill(part, 'NAME', 'North')
   await fill(part, 'CUSTOMS REGIME', 'BONDED')
+  // a site needs a place
+  expect(part.button('SAVE')?.disabled).toBe(true)
+  server.answers['rpc.fn_place_search'] = [{ place: 'UNL:EGCAI', code: 'EGCAI', name: 'Cairo', country: 'EG' }]
+  await part.type('cairo', '[placeholder^="UN/LOCODE"]')
+  await act(() => vi.advanceTimersByTimeAsync(300))
+  await act(async () => part.at.querySelector<HTMLElement>('[role=option]')!.click())
   await part.press('SAVE')
   expect(server.last('rpc.fn_itemx_site_save', 'call')).toMatchObject({
-    ...{ p_is_new: true, p_site: { code: 'NORTH1', name: 'North', regime: 'BONDED' } },
+    ...{ p_is_new: true, p_site: { code: 'NORTH1', name: 'North', regime: 'BONDED', place: 'UNL:EGCAI' } },
   })
   expect(reloadMeta).toHaveBeenCalledTimes(1)
   const edit = [...part.at.querySelectorAll<HTMLElement>('[role=button]')].find(b => b.textContent === 'EDIT')!

@@ -12445,5 +12445,22 @@
   "This date does not belong to the shipment": "この日付はこの貨物のものではありません",
   "The app records this event itself, so its code cannot be changed or deleted": "このイベントはアプリが自動で記録するため、コードの変更や削除はできません",
   "This event leads to a status: take it out of SHIPMENT STATUS SETTINGS first": "このイベントはステータスに対応しています。先に「貨物ステータス設定」から外してください",
-  "EVENT CODE": "イベントコード"
+  "EVENT CODE": "イベントコード",
+  "CHOOSE PLACE": "場所を選択",
+  "SITES WITHOUT A PLACE": "場所が未設定の拠点",
+  "NO PLACE YET": "場所は未設定",
+  "Only the first 100 are shown. Search to find the others.": "最初の100件のみ表示しています。残りは検索してください。",
+  "ADD LOCATION": "ロケーションを追加",
+  "No matching place. Type a UN/LOCODE or a city, or add a location.": "該当する場所がありません。UN/LOCODEか都市名を入力するか、ロケーションを追加してください。",
+  "UN/LOCODE, city or location": "UN/LOCODE、都市、ロケーション",
+  "Every site needs a UN/LOCODE or a location from LOCATIONS & SITES.": "すべての拠点に、UN/LOCODEまたはロケーションと拠点の一覧のロケーションが必要です。",
+  "Search organization, site or city": "組織、拠点、都市を検索",
+  "Choose a UN/LOCODE or a location for this site": "この拠点のUN/LOCODEまたはロケーションを選択してください",
+  "This site already has a place, or you cannot change it": "この拠点には既に場所があるか、変更する権限がありません",
+  "This place is not in the list": "この場所は一覧にありません",
+  "This place is in another country than the site": "この場所は拠点とは別の国にあります",
+  "Give both latitude and longitude, or neither": "緯度と経度は両方入力するか、両方とも空にしてください",
+  "You can view locations but not add them": "ロケーションは閲覧できますが、追加はできません",
+  "This location code already exists": "このロケーションコードは既に存在します",
+  "City is required": "都市は必須です"
 }

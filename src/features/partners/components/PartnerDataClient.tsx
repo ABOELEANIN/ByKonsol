@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { partnerDeleteRow, partnerSaveRow } from '../data/partnerData'
 import { usePartnerData } from '../hooks/usePartnerData'
-import { CODES, missingIn, toSave, type Code, type Col, type Values } from '../lib/partnerRows'
+import { CODES, missingIn, placeOf, toSave, type Code, type Col, type Values } from '../lib/partnerRows'
 import {
   Btn,
   C,
@@ -23,11 +23,12 @@ import {
 } from '@/shared/ui/kit'
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { pressRow } from '@/shared/ui/press'
+import { SitePlace } from '@/shared/ui/SitePlace'
 
 const TAB: Record<Code, string> = { PRB: 'BRANCHES', PDP: 'DEPARTMENTS', PUS: 'USERS' }
 const KEY: Record<Code, string> = { PRB: 'BRN_CODE', PDP: 'PDP_CODE', PUS: 'PUS_CODE' }
 // Filled in by the portal, not typed
-const AUTO = new Set(['PRT_CODE', 'PRT_NAME', 'BRN_CODE', 'PDP_CODE', 'PUS_CODE', 'BRN_NAME', 'PRC_CODE'])
+const AUTO = new Set(['PRT_CODE', 'PRT_NAME', 'BRN_CODE', 'PDP_CODE', 'PUS_CODE', 'BRN_NAME', 'PRC_CODE', 'LOC_CODE'])
 // Columns shown in each list
 const LIST: Record<Code, string[]> = {
   PRB: ['BRN_CODE', 'BRN_NAME', 'BTY_CODE', 'CITY', 'PHONE', 'EMAIL', 'ACTIVE'],
@@ -73,6 +74,19 @@ const Department = ({ data, put, rows }: FieldProps) => (
     />
   </Field>
 )
+/** Where a branch is: a UN/LOCODE; a location that the customer chose from its own list stays until another place is chosen */
+const Place = ({ data, put, country }: FieldProps) => (
+  <Field label="UN/LOCODE" required>
+    <SitePlace
+      tenant={null}
+      codesOnly
+      country={data.CNT_CODE || country}
+      value={placeOf(data)}
+      name={data.LOC_CODE}
+      onChange={x => put({ LOC_CODE: '', UNL_CODE: x.replace(/^UNL:/, '') })}
+    />
+  </Field>
+)
 const isAuto = ({ n }: Col, tab: Code) => AUTO.has(n) && !(n === 'BRN_NAME' && tab === 'PRB')
 /** A column that is typed or chosen as it is */
 function OwnField({ c, data, put, country }: FieldProps) {
@@ -98,6 +112,7 @@ function RowField(p: FieldProps) {
   const { c, tab } = p
   if (c.n === 'BRN_CODE' && tab !== 'PRB') return <Branch {...p} />
   if (c.n === 'PDP_CODE' && tab === 'PUS') return <Department {...p} />
+  if (c.n === 'UNL_CODE') return <Place {...p} />
   return isAuto(c, tab) ? null : <OwnField {...p} />
 }
 

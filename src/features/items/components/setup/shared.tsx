@@ -128,6 +128,7 @@ export type SetupRow = {
   recipes: SetupRow[]
   ref: string
   regime: string
+  place: string
   reorder_point: number | string
   reorder_qty: number | string
   revenue_account: string
