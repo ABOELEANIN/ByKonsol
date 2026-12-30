@@ -12420,5 +12420,9 @@
   "Only Purchasing and the Logistics Manager can change purchase orders": "يمكن لقسم المشتريات ومدير اللوجستيات فقط تغيير أوامر الشراء",
   "Only Sales and the Logistics Manager can change sales orders": "يمكن لقسم المبيعات ومدير اللوجستيات فقط تغيير أوامر البيع",
   "This order is not here any more": "هذا الأمر لم يعد موجودًا",
-  "Order {a}: the readiness day is not a date": "الأمر {a}: يوم الجاهزية ليس تاريخًا"
+  "Order {a}: the readiness day is not a date": "الأمر {a}: يوم الجاهزية ليس تاريخًا",
+  "Mainland or zone": "البر الرئيسي أو منطقة",
+  "Where this organization is. Its sign stands behind its name on every page: (MNL) mainland, (FZN) free zone, (EZN) economic zone.": "مكان هذه المنظمة. يظهر رمزها بعد اسمها في كل صفحة: (MNL) البر الرئيسي، (FZN) منطقة حرة، (EZN) منطقة اقتصادية.",
+  "Not chosen yet: no sign is shown": "لم يتم الاختيار بعد: لا يظهر أي رمز",
+  "Choose mainland, free zone or economic zone": "اختر البر الرئيسي أو منطقة حرة أو منطقة اقتصادية"
 }

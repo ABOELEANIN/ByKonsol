@@ -1,4 +1,5 @@
-// What a card shows, as plain HTML for the paper: tables and texts in the language of the screen, without colours and buttons.
+// What a card shows, as plain HTML for the paper: tables and texts in the language of the screen, without colours and buttons, with the registered names.
+import { withoutAreas } from '@/infra/i18n/partnerAreas'
 import { esc } from './doc-letterhead'
 
 const LEFT_OUT = 'button,input,select,textarea,svg,script,style,[hidden],[data-no-print]'
@@ -13,7 +14,7 @@ function tag(el: HTMLElement): string {
 
 /** Only the texts and the tables; every text is escaped, and nothing else of the page comes along */
 export function paperHtml(node: Node): string {
-  if (node.nodeType === Node.TEXT_NODE) return esc(node.nodeValue)
+  if (node.nodeType === Node.TEXT_NODE) return esc(withoutAreas(node.nodeValue ?? ''))
   if (!(node instanceof HTMLElement) || node.matches(LEFT_OUT)) return ''
   const inside = [...node.childNodes].map(paperHtml).join('')
   if (!KEPT.has(node.tagName)) return inside

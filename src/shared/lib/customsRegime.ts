@@ -13,3 +13,6 @@ export const CUSTOMS_REGIMES = [
 ]
 
 export const regimeLabel = (v?: string | null) => CUSTOMS_REGIMES.find(r => r.value === v)?.label || v || ''
+
+/** Where an external organization of the own country is (docs/adr/0069) */
+export const PARTY_AREAS = CUSTOMS_REGIMES.filter(r => ['DOMESTIC', 'FREE_ZONE', 'ECONOMIC_ZONE'].includes(r.value))

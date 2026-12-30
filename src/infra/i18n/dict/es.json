@@ -12420,5 +12420,9 @@
   "Only Purchasing and the Logistics Manager can change purchase orders": "Solo Compras y el Gerente de Logística pueden cambiar los pedidos de compra",
   "Only Sales and the Logistics Manager can change sales orders": "Solo Ventas y el Gerente de Logística pueden cambiar los pedidos de venta",
   "This order is not here any more": "Este pedido ya no está aquí",
-  "Order {a}: the readiness day is not a date": "Pedido {a}: el día de disponibilidad no es una fecha"
+  "Order {a}: the readiness day is not a date": "Pedido {a}: el día de disponibilidad no es una fecha",
+  "Mainland or zone": "Territorio principal o zona",
+  "Where this organization is. Its sign stands behind its name on every page: (MNL) mainland, (FZN) free zone, (EZN) economic zone.": "Dónde está esta organización. Su signo aparece detrás de su nombre en todas las páginas: (MNL) territorio principal, (FZN) zona franca, (EZN) zona económica.",
+  "Not chosen yet: no sign is shown": "Aún no elegido: no se muestra ningún signo",
+  "Choose mainland, free zone or economic zone": "Elija territorio principal, zona franca o zona económica"
 }

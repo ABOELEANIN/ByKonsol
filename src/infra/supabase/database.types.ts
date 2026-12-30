@@ -6610,6 +6610,19 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: { code: string | null; title: string | null; cols: Json | null; key_cols: string[] | null }[]
       }
+      fn_party_area: {
+        Args: {
+          p_rel: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_party_area_save: {
+        Args: {
+          p_rel: string | null
+          p_area: string | null
+        }
+        Returns: undefined
+      }
       fn_party_filing_places: {
         Args: {
           p_rel: string | null

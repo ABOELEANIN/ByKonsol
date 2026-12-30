@@ -12420,5 +12420,9 @@
   "Only Purchasing and the Logistics Manager can change purchase orders": "केवल क्रय विभाग और लॉजिस्टिक्स मैनेजर खरीद ऑर्डर बदल सकते हैं",
   "Only Sales and the Logistics Manager can change sales orders": "केवल बिक्री विभाग और लॉजिस्टिक्स मैनेजर बिक्री ऑर्डर बदल सकते हैं",
   "This order is not here any more": "यह ऑर्डर अब यहाँ नहीं है",
-  "Order {a}: the readiness day is not a date": "ऑर्डर {a}: तैयार होने का दिन कोई तिथि नहीं है"
+  "Order {a}: the readiness day is not a date": "ऑर्डर {a}: तैयार होने का दिन कोई तिथि नहीं है",
+  "Mainland or zone": "मुख्य भूमि या क्षेत्र",
+  "Where this organization is. Its sign stands behind its name on every page: (MNL) mainland, (FZN) free zone, (EZN) economic zone.": "यह संगठन कहाँ है। इसका चिह्न हर पृष्ठ पर इसके नाम के बाद आता है: (MNL) मुख्य भूमि, (FZN) मुक्त क्षेत्र, (EZN) आर्थिक क्षेत्र।",
+  "Not chosen yet: no sign is shown": "अभी नहीं चुना गया: कोई चिह्न नहीं दिखता",
+  "Choose mainland, free zone or economic zone": "मुख्य भूमि, मुक्त क्षेत्र या आर्थिक क्षेत्र चुनें"
 }
