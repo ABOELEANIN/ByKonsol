@@ -10723,7 +10723,6 @@
   "The shipment has no goods of its order": "El envío no tiene mercancías de su pedido",
   "Sent by the ERP": "Enviado por el ERP",
   "Entered here": "Registrado aquí",
-  "Made up for the demo": "Inventado para la demo",
   "Goods are declared to customs under an approved order. Choose the shipment of these goods first.": "Las mercancías se declaran en aduana con un pedido aprobado. Elija primero el envío de estas mercancías.",
   "Line {a}: these goods are on no order line of the shipment": "Línea {a}: estas mercancías no están en ninguna línea de pedido del envío",
   "This order comes from {a}. It is cancelled and opened again there.": "Este pedido viene de {a}. Allí se cancela y se vuelve a abrir.",

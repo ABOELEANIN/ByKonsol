@@ -97,7 +97,7 @@ export const whyOf = (code: string) => WHY[code] ?? code
 export const ORIGIN: Record<Approval['origin'], string> = {
   ERP: 'Sent by the ERP',
   RECORDED: 'Entered here',
-  DEMO: 'Made up for the demo',
+  DEMO: 'Sample data',
 }
 
 export const qty = (n: number | null | undefined) =>

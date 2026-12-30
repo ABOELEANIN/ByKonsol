@@ -10723,7 +10723,6 @@
   "The shipment has no goods of its order": "货件没有其订单的货物",
   "Sent by the ERP": "由 ERP 发送",
   "Entered here": "在此录入",
-  "Made up for the demo": "为演示编造",
   "Goods are declared to customs under an approved order. Choose the shipment of these goods first.": "货物须凭已批准的订单向海关申报。请先选择这些货物的货件。",
   "Line {a}: these goods are on no order line of the shipment": "第 {a} 行：该货物不在此货件的任何订单行中",
   "This order comes from {a}. It is cancelled and opened again there.": "此订单来自 {a}，须在那里取消和重新打开。",

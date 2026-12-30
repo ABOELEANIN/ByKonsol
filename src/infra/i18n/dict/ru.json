@@ -10723,7 +10723,6 @@
   "The shipment has no goods of its order": "В отправке нет товаров её заказа",
   "Sent by the ERP": "Отправлено из ERP",
   "Entered here": "Внесено здесь",
-  "Made up for the demo": "Придумано для демонстрации",
   "Goods are declared to customs under an approved order. Choose the shipment of these goods first.": "Товары декларируются по утверждённому заказу. Сначала выберите отправку этих товаров.",
   "Line {a}: these goods are on no order line of the shipment": "Строка {a}: этих товаров нет ни в одной строке заказа отправки",
   "This order comes from {a}. It is cancelled and opened again there.": "Этот заказ пришёл из {a}. Там его отменяют и открывают снова.",

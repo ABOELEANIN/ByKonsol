@@ -10723,7 +10723,6 @@
   "The shipment has no goods of its order": "出荷に注文の品目がありません",
   "Sent by the ERP": "ERPから受信",
   "Entered here": "ここで入力",
-  "Made up for the demo": "デモ用のデータ",
   "Goods are declared to customs under an approved order. Choose the shipment of these goods first.": "品目は承認済みの注文に基づいて税関に申告します。先にこの品目の出荷を選択してください。",
   "Line {a}: these goods are on no order line of the shipment": "明細 {a}：この品目は出荷のどの注文明細にもありません",
   "This order comes from {a}. It is cancelled and opened again there.": "この注文は {a} から来ています。取り消しと再開はそちらで行います。",
