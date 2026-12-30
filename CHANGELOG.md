@@ -237,8 +237,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
   the workflow editor, the form builder, My MAP, the top bar and the website.
 - My MAP has two running timers for each container of an import by sea, with days, hours, minutes and seconds: demurrage counts down the free days that are left, then the time over them, and
   storage counts up the time in the port. The list and the close-up show the most urgent container. Demurrage is counted for FCL only.
-- A standard tariff counts for every FCL import without a contract, a chosen tariff or typed values: demurrage 14 free days, then 50 USD a day for 20 feet and 80 USD for 40 feet; storage from the
-  first day, 250 EGP for 20 feet and 400 EGP for 40 feet. My MAP, the landed cost and the page of the contracts show it.
+- A standard tariff counts for every FCL import without a contract, a chosen tariff or typed values: demurrage 14 free days, then 50 USD a day for 20 feet and 80 USD for 40 or 45 feet; storage from the
+  first day, 250 EGP for 20 feet and 400 EGP for 40 or 45 feet. My MAP, the landed cost and the page of the contracts show it.
 
 ### Documentation
 

@@ -23,5 +23,5 @@ for every FCL container, by size and for any type: demurrage has 14 free days, t
 
 ## Consequences
 
-- A container of 45 feet gets the free days and shows that no price is entered, because the owner named 20 and 40 feet only.
+- A container of 45 feet costs the same as one of 40 feet (owner, 30 December 2026). A container whose size is not known gets the free days without a price.
 - A rebuilt database has no currencies, so the migration adds no rows there; the process test makes the tariff itself.

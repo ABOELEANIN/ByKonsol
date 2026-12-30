@@ -4,8 +4,8 @@ set client_min_messages = warning;
 insert into md.cur (tenant_id, row_key, cur_code, cur_name) select t.id('NILE'), c, c, c from unnest(array['USD', 'EGP']) c where not exists (select 1 from md.cur m where m.cur_code = c);
 select t.keep('STD-D', gen_random_uuid()), t.keep('STD-S', gen_random_uuid());
 insert into ops.contract (id, party_kind, party_name, contract_no, valid_from, currency, is_tariff, is_standard) values (t.id('STD-D'), 'OTHER', 'Standard tariff', 'D', '2020-01-01', 'USD', true, true), (t.id('STD-S'), 'OTHER', 'Standard tariff', 'S', '2020-01-01', 'EGP', true, true);
-with x as (insert into ops.tariff_line (contract_id, svc_code, container_size, free_days) values (t.id('STD-D'), 'DDEM', '20', 14), (t.id('STD-D'), 'DDEM', '40', 14), (t.id('STD-D'), 'DDEM', null, 14), (t.id('STD-S'), 'DSTG', '20', 0), (t.id('STD-S'), 'DSTG', '40', 0), (t.id('STD-S'), 'DSTG', null, 0) returning *)
-  insert into ops.tariff_step (line_id, from_day, per_day) select x.id, x.free_days + 1, case x.svc_code || x.container_size when 'DDEM20' then 50 when 'DDEM40' then 80 when 'DSTG20' then 250 else 400 end from x where x.container_size is not null;
+with x as (insert into ops.tariff_line (contract_id, svc_code, container_size, free_days) values (t.id('STD-D'), 'DDEM', '20', 14), (t.id('STD-D'), 'DDEM', '40', 14), (t.id('STD-D'), 'DDEM', '45', 14), (t.id('STD-D'), 'DDEM', null, 14), (t.id('STD-S'), 'DSTG', '20', 0), (t.id('STD-S'), 'DSTG', '40', 0), (t.id('STD-S'), 'DSTG', '45', 0), (t.id('STD-S'), 'DSTG', null, 0) returning *)
+  insert into ops.tariff_step (line_id, from_day, per_day) select x.id, x.free_days + 1, case x.svc_code || x.container_size when 'DDEM20' then 50 when 'DDEM40' then 80 when 'DDEM45' then 80 when 'DSTG20' then 250 else 400 end from x where x.container_size is not null;
 -- an FCL import that arrived 20 days ago with these containers
 create function t.landed_with(k text, module text, mot text, variadic sizes text[]) returns void language plpgsql security definer as $$ begin
   perform t.ship_of(k, module, mot);
@@ -21,7 +21,7 @@ select t.landed_with('STD-20', 'FIN', 'FCL', '20GP', '20RF'), t.landed_with('STD
 select t.ok('standard tariff', '20 feet of any type: 14 free days then 50 USD, storage 250 EGP from the first day', t.days_of('STD-20') = '14 USD 50 2 / 0 EGP 250 2' and t.box_cost('STD-20') = '20GP 14 6 300, 20RF 14 6 300', t.days_of('STD-20') || ' | ' || t.box_cost('STD-20'));
 select t.ok('standard tariff', '40 feet: 80 USD and 400 EGP', t.days_of('STD-40') = '14 USD 80 1 / 0 EGP 400 1' and t.box_cost('STD-40') = '40HC 14 6 480', t.days_of('STD-40') || ' | ' || t.box_cost('STD-40'));
 select t.ok('standard tariff', 'containers of several sizes: a day costs what all of them cost together', t.days_of('STD-MIX') = '14 USD 210 1 / 0 EGP 1050 1' and t.box_cost('STD-MIX') = '20GP 14 6 300, 40HC 14 6 480, 40OT 14 6 480', t.days_of('STD-MIX') || ' | ' || t.box_cost('STD-MIX'));
-select t.ok('standard tariff', '45 feet has the free days and no price', t.days_of('STD-45') = '14 USD / 0 EGP' and t.box_cost('STD-45') = '45HC 14 6 -', t.days_of('STD-45') || ' | ' || t.box_cost('STD-45'));
+select t.ok('standard tariff', '45 feet costs the same as 40 feet', t.days_of('STD-45') = '14 USD 80 1 / 0 EGP 400 1' and t.box_cost('STD-45') = '45HC 14 6 480', t.days_of('STD-45') || ' | ' || t.box_cost('STD-45'));
 select t.ok('standard tariff', 'without containers yet, the free days are known', t.days_of('STD-NONE') = '14 USD / 0 EGP', t.days_of('STD-NONE'));
 select t.ok('standard tariff', 'LCL and an export have none', t.days_of('STD-LCL') = '/' and t.days_of('STD-OUT') = '/' and t.box_cost('STD-LCL') = '40HC 0 0', t.days_of('STD-LCL') || t.days_of('STD-OUT') || t.box_cost('STD-LCL'));
 insert into ops.shipment_cargo (shipment_id, tenant_id, free_days) values (t.id('STD-SEVEN'), t.id('NILE'), 7) on conflict (shipment_id) do update set free_days = 7;
