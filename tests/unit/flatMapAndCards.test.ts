@@ -268,7 +268,7 @@ it('module badges: the compliance modules that are on stand under the four logis
     modules: ['LCM', 'CST', 'QIZ'].map(code => ({ code, name: `About ${code}`, enabled: on.includes(code) })),
   })
   server.answers['rpc.fn_modules_get'] = { error: { message: 'Down' } }
-  const Split = () => (useModuleBadgeSplit(), null)
+  const Split = () => (useModuleBadgeSplit(['/shipments', '/customs']), null)
   const part = await partOf(Split, {})
   server.answers['rpc.fn_modules_get'] = modules('CST', 'QIZ')
   await act(async () => vi.advanceTimersByTimeAsync(1500)) // asked again by itself
@@ -276,6 +276,8 @@ it('module badges: the compliance modules that are on stand under the four logis
   const four = ['LOGISTICS MODULESLOG', 'FOU', 'FIN', 'LOU', 'LIN']
   expect(words()).toEqual([...four, 'COMPLIANCE MODULESCST', 'QIZ'])
   expect(choice.textContent).toBe('FOUFINLOULIN')
+  const links = [...badges.querySelectorAll('a')].map(a => `${a.textContent} ${a.getAttribute('href')} ${a.title}`)
+  expect(links).toEqual(['LOG /shipments Logistics', 'CST /customs About CST'])
   server.answers['rpc.fn_modules_get'] = modules('QIZ') // nothing counts while Customs is off
   await act(async () => window.dispatchEvent(new Event('byk-modules-changed')))
   expect(words()).toEqual([...four, 'COMPLIANCE MODULES', '—'])

@@ -3,8 +3,9 @@
 // MAIL is the master switch; Personal mailbox, Shared mailbox, WhatsApp and WeCom each have their own switch under it.
 // Data: public.organization_module_settings (codes DOC, MAIL, MAIL_P, MAIL_S, MAIL_W, MAIL_C) via fn_features_get / fn_feature_save.
 // A company with no saved choice keeps everything ON.
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { createClient } from '@/infra/supabase/client'
 import { C, mono, useToast, Switch } from '@/shared/ui/kit'
 import { COMPLIANCE_ICONS, LOGISTICS_ICON } from '@/shared/ui/iconMap'
@@ -306,6 +307,26 @@ const badgeTitle = (text: string) => {
     "text-transform:uppercase;font-size:10px;letter-spacing:.08em;font-weight:600;opacity:.65;font-family:'Poppins',sans-serif"
   return d
 }
+/** The pages that the badges beside the titles open. */
+const BADGE_PAGES: Record<string, string> = { LOG: '/shipments', CST: '/customs' }
+type Opener = { may: string[]; go: (href: string) => void }
+/** The badge of a module that a group starts from. It opens its page when that page is in the menu of the person. */
+function headBadge(first: HTMLElement, m: Module, { may, go }: Opener) {
+  const badge = badgeLike(first, m)
+  const href = BADGE_PAGES[m.code]
+  if (!may.includes(href)) return badge
+  const link = document.createElement('a')
+  for (const a of Array.from(badge.attributes)) link.setAttribute(a.name, a.value)
+  link.append(...Array.from(badge.childNodes))
+  link.href = href
+  link.style.textDecoration = 'none'
+  link.addEventListener('click', e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return // a new tab or window
+    e.preventDefault()
+    go(href)
+  })
+  return link
+}
 /** The line above a group: its title, and beside it the badge of the module that the group starts from. */
 function headLine(text: string, badge: HTMLElement | null, right: boolean) {
   const line = document.createElement('div')
@@ -367,7 +388,7 @@ function hideBadge(badge: HTMLElement, hide: boolean) {
   }
 }
 /** Draws one badge row again, with the modules that are on. */
-function splitRow(r: HTMLElement, on: Module[], off: string[]) {
+function splitRow(r: HTMLElement, on: Module[], off: string[], opener: Opener) {
   r.querySelectorAll(':scope > [data-byk-mb]').forEach(n => n.remove())
   const first = Array.from(r.children).find(c => (c.textContent || '').trim() === 'FOU') as HTMLElement
   wrapRow(r)
@@ -380,23 +401,33 @@ function splitRow(r: HTMLElement, on: Module[], off: string[]) {
   }
   const cst = on.find(m => m.code === 'CST')
   const others = on.filter(m => m !== cst).map(m => badgeLike(first, m))
-  r.insertBefore(headLine('LOGISTICS MODULES', badgeLike(first, LOG), right), first)
-  r.append(headLine('COMPLIANCE MODULES', cst ? badgeLike(first, cst) : null, right), ...others)
+  r.insertBefore(headLine('LOGISTICS MODULES', headBadge(first, LOG, opener), right), first)
+  r.append(headLine('COMPLIANCE MODULES', cst ? headBadge(first, cst, opener) : null, right), ...others)
   if (!cst) r.append(noneBadge())
 }
 
-export function useModuleBadgeSplit() {
+/** @param may the pages in the menu of the person: LOG and CST open theirs only then */
+export function useModuleBadgeSplit(may: string[] = []) {
+  const router = useRouter()
+  const opener = useRef<Opener>({ may, go: router.push })
+  opener.current = { may, go: router.push }
   useEffect(() => {
     let off = false
     let on: Module[] = []
     let gone: string[] = []
+    const pages = Object.values(BADGE_PAGES)
     const apply = () => {
       const rows = Array.from(document.querySelectorAll<HTMLElement>('div,span,td')).filter(isBadgeRow)
       for (const r of rows) {
         if (r.dataset.bykMbDone === undefined && Date.now() - lastRead > 3000) read()
-        const want = on.map(m => m.code).join(',') + '|' + gone.join(',')
+        const want =
+          on.map(m => m.code).join(',') +
+          '|' +
+          gone.join(',') +
+          '|' +
+          opener.current.may.filter(p => pages.includes(p)).join()
         if (r.dataset.bykMbDone === want) continue
-        splitRow(r, on, gone)
+        splitRow(r, on, gone, opener.current)
         r.dataset.bykMbDone = want
       }
     }
@@ -440,6 +471,7 @@ export function useModuleBadgeSplit() {
     if (w.__bykModsOn) on = w.__bykModsOn
     read()
     let t: ReturnType<typeof setTimeout> | null = null
+    window.addEventListener('byk-badge-pages', apply)
     const mo = new MutationObserver(() => {
       if (t) return
       t = setTimeout(() => {
@@ -454,7 +486,10 @@ export function useModuleBadgeSplit() {
       if (t) clearTimeout(t)
       clearTimeout(retry)
       mo.disconnect()
+      window.removeEventListener('byk-badge-pages', apply)
       window.removeEventListener('byk-modules-changed', read)
     }
   }, [])
+  const known = may.join()
+  useEffect(() => void window.dispatchEvent(new Event('byk-badge-pages')), [known])
 }

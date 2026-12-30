@@ -7,7 +7,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
-- The badge CST stands beside COMPLIANCE MODULES, because all compliance modules start from Customs, and a new badge LOG stands beside LOGISTICS MODULES, in the side menu and in SYSTEM SETTINGS.
+- The badge CST stands beside COMPLIANCE MODULES, because all compliance modules start from Customs, and a new badge LOG stands beside LOGISTICS MODULES, in the side menu and in SYSTEM SETTINGS. CST opens CUSTOMS and LOG opens SHIPMENTS.
 - A truck is known by its truck number and truck loading date, as a ship is by vessel and voyage. STEP 4 and the portal of the service provider ask for both, the road consignment note shows them, and shipments
   of one organization with the same two travel in one truck on My MAP.
 - External organizations of the own country show where they are behind their name, on every page and on My MAP: (MNL) mainland, (FZN) free zone, (EZN) economic zone. It is chosen in the window of the
