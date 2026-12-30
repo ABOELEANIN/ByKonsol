@@ -88,14 +88,15 @@ describe('the portal', () => {
   })
 
   it('without the right to see money has no invoices and no amounts', async () => {
-    const none = { kind: 'BRKR' as const, home: { money: false, jobs: [], invoices: null }, organization: 'Lighthouse' }
+    const closed: Home = { money: false, jobs: [], invoices: null }
+    const none = { kind: 'BRKR' as const, home: closed, organization: 'Lighthouse' }
     const page = await partOf(ProviderPortal, none)
     expect(page.text()).toContain('No jobs yet')
     expect(page.button('INVOICES')).toBeUndefined()
     expect(page.button('TRUCKS & DRIVERS')).toBeUndefined()
     await page.press('CUSTOMERS')
     expect(page.text()).toContain('No customers yet')
-    await page.show({ ...none, home: { ...none.home, jobs: [list({})] } })
+    await page.show({ ...none, home: { ...closed, jobs: [list({})] } })
     expect(page.text()).toContain('Nile')
     expect(page.text()).not.toContain('NEW INVOICE')
   })
