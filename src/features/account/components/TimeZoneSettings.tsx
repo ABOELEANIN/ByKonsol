@@ -1,7 +1,6 @@
 'use client'
 // ALL SETTINGS > TIME ZONE SETTINGS: in which zone this person sees and types dates with an hour.
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useT } from '@/infra/i18n/client'
 import { createClient } from '@/infra/supabase/client'
 import { recordOf } from '@/shared/lib/answers'
 import { momentText } from '@/shared/lib/when'
@@ -12,12 +11,11 @@ import { myTimeZone, setMyTimeZone } from '../data/account'
 import { zoneChoices, type MyZone } from '../lib/zone'
 
 function Choice({ mine }: { mine: MyZone }) {
-  const t = useT()
   const [zone, setZone] = useState(mine.own ?? '')
   const [busy, setBusy] = useState(false)
   const [why, setWhy] = useState('')
   const choices = useMemo(() => zoneChoices(mine), [mine])
-  const same = mine.country ? `${t("Same as my organization's country")} (${mine.country})` : t('Same as this device')
+  const same = mine.country ? `Same as my organization's country (${mine.country})` : 'Same as this device'
   const now = momentText(Date.now(), document.documentElement.lang || 'en', {
     ...{ dateStyle: 'full', timeStyle: 'short', timeZone: zone || mine.country || undefined },
   })
@@ -33,9 +31,7 @@ function Choice({ mine }: { mine: MyZone }) {
   return (
     <>
       <Field label="TIME ZONE">
-        <div translate="no">
-          <Select value={zone} onChange={setZone} options={[{ value: '', label: same }, ...choices]} />
-        </div>
+        <Select value={zone} onChange={setZone} options={[{ value: '', label: same }, ...choices]} />
       </Field>
       <div style={{ fontFamily: exo, fontSize: 14, color: C.text }}>
         <span>Time there now</span>: <b translate="no">{now}</b>

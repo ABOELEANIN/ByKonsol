@@ -13147,7 +13147,7 @@
   "This shipment has no containers": "لا توجد حاويات في هذه الشحنة",
   "TIME ZONE": "المنطقة الزمنية",
   "SAVE TIME ZONE": "حفظ المنطقة الزمنية",
-  "Same as my organization's country": "مثل بلد مؤسستي",
+  "Same as my organization's country ({a})": "مثل بلد مؤسستي ({a})",
   "Same as this device": "مثل هذا الجهاز",
   "Time there now": "الوقت هناك الآن",
   "Dates with an hour are shown in this time zone, and you type them in it. Free days, demurrage and storage do not change.": "تُعرض التواريخ المصحوبة بساعة بهذه المنطقة الزمنية، وتكتبها أنت بها أيضًا. لا تتغير أيام السماح وغرامات التأخير ورسوم التخزين.",

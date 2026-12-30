@@ -13147,7 +13147,7 @@
   "This shipment has no containers": "Diese Sendung hat keine Container",
   "TIME ZONE": "ZEITZONE",
   "SAVE TIME ZONE": "ZEITZONE SPEICHERN",
-  "Same as my organization's country": "Wie das Land meiner Organisation",
+  "Same as my organization's country ({a})": "Wie das Land meiner Organisation ({a})",
   "Same as this device": "Wie dieses Gerät",
   "Time there now": "Aktuelle Zeit dort",
   "Dates with an hour are shown in this time zone, and you type them in it. Free days, demurrage and storage do not change.": "Datumsangaben mit Uhrzeit werden in dieser Zeitzone angezeigt, und Sie geben sie in ihr ein. Freie Tage, Demurrage und Lagerung ändern sich nicht.",

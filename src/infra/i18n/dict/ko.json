@@ -13147,7 +13147,7 @@
   "This shipment has no containers": "이 선적에는 컨테이너가 없습니다",
   "TIME ZONE": "시간대",
   "SAVE TIME ZONE": "시간대 저장",
-  "Same as my organization's country": "내 조직의 국가와 동일",
+  "Same as my organization's country ({a})": "내 조직의 국가와 동일 ({a})",
   "Same as this device": "이 기기와 동일",
   "Time there now": "현지 현재 시각",
   "Dates with an hour are shown in this time zone, and you type them in it. Free days, demurrage and storage do not change.": "시각이 있는 날짜는 이 시간대로 표시되며, 입력도 이 시간대로 합니다. 무료 일수, 체선료, 보관료는 바뀌지 않습니다.",

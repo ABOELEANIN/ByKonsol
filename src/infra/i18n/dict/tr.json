@@ -13147,7 +13147,7 @@
   "This shipment has no containers": "Bu sevkiyatta konteyner yok",
   "TIME ZONE": "SAAT DİLİMİ",
   "SAVE TIME ZONE": "SAAT DİLİMİNİ KAYDET",
-  "Same as my organization's country": "Kuruluşumun ülkesiyle aynı",
+  "Same as my organization's country ({a})": "Kuruluşumun ülkesiyle aynı ({a})",
   "Same as this device": "Bu cihazla aynı",
   "Time there now": "Orada şu an saat",
   "Dates with an hour are shown in this time zone, and you type them in it. Free days, demurrage and storage do not change.": "Saatli tarihler bu saat diliminde gösterilir ve siz de bu dilimde yazarsınız. Serbest günler, demuraj ve depolama değişmez.",

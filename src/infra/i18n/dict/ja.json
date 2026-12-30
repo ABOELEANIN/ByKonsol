@@ -13147,7 +13147,7 @@
   "This shipment has no containers": "この出荷にはコンテナがありません",
   "TIME ZONE": "タイムゾーン",
   "SAVE TIME ZONE": "タイムゾーンを保存",
-  "Same as my organization's country": "所属組織の国と同じ",
+  "Same as my organization's country ({a})": "所属組織の国と同じ ({a})",
   "Same as this device": "このデバイスと同じ",
   "Time there now": "現地の現在時刻",
   "Dates with an hour are shown in this time zone, and you type them in it. Free days, demurrage and storage do not change.": "時刻のある日付はこのタイムゾーンで表示され、入力もこのタイムゾーンで行います。フリータイム、デマレージ、保管料は変わりません。",

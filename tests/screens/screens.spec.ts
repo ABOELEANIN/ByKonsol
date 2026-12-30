@@ -13174,7 +13174,7 @@ test('time zone: from the country of the organization, then the own choice, on e
   const there = await since()
   await page.goto('/settings')
   await openCards(page, 'TIME ZONE SETTINGS')
-  const zone = main.getByRole('combobox', { name: 'TIME ZONE' })
+  const zone = main.locator('section', { has: page.locator('option[value=UTC]') }).getByRole('combobox')
   await expect(zone).toHaveValue('')
   await expect(zone.locator('option').first()).toHaveText("Same as my organization's country (Africa/Cairo)")
 
@@ -13185,4 +13185,9 @@ test('time zone: from the country of the organization, then the own choice, on e
   await expect(zone).toHaveValue('Asia/Tokyo')
   expect(screenSql(`select time_zone from public.users where username = 'traveller'`)).toBe('Asia/Tokyo')
   expect(await since()).not.toBe(there)
+
+  await page.context().addCookies([{ name: 'byk_lang', value: 'fr', url: page.url() }])
+  await page.goto('/settings?open=time-zone')
+  await expect(zone.locator('option').first()).toHaveText('Identique au pays de mon organisation (Africa/Cairo)')
+  await expect(zone.locator('option[value="Asia/Tokyo"]')).toHaveText('Asia/Tokyo · UTC+09:00')
 })
