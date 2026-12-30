@@ -1,5 +1,5 @@
 'use client'
-// The sites that still need a UN/LOCODE or a location (docs/adr/0071): own and external ones, for a portal admin all.
+// The sites that still need a UN/LOCODE or a location (docs/adr/0072): own and external ones, for a portal admin all.
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { sitePlaceSave, sitesWithoutPlace } from '@/shared/data/places'

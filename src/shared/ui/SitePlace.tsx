@@ -1,5 +1,5 @@
 'use client'
-// The place of a site (docs/adr/0071): a UN/LOCODE, or a location of the list LOCATIONS & SITES, which can be added here.
+// The place of a site (docs/adr/0072): a UN/LOCODE, or a location of the list LOCATIONS & SITES, which can be added here.
 import { useCallback, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { placeNew, placeSearch } from '@/shared/data/places'

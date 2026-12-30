@@ -1,5 +1,5 @@
 -- Every site has a defined place (owner, 30 Dec 2026): a UN/LOCODE, or a location of the list LOCATIONS & SITES of a Portal Customer.
--- docs/adr/0071. Nothing is filled in here: sites that have no place yet stay as they are and are listed until somebody chooses one.
+-- docs/adr/0072. Nothing is filled in here: sites that have no place yet stay as they are and are listed until somebody chooses one.
 -- Undo: the function bodies of the migrations before this one, then drop the new functions and the columns place_tenant, place_loc (both tables), goods_services.site.loc_code, md.loc.lat, md.loc.lon.
 set local lock_timeout = '3s';
 

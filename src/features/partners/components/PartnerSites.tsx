@@ -10,7 +10,7 @@ import type { Detail } from './partnersShared'
 import type { PartnerModel } from './usePartner'
 
 type Site = Partial<Detail['sites'][number]> & { city_name?: string }
-/** A site needs a name and a place (docs/adr/0071) */
+/** A site needs a name and a place (docs/adr/0072) */
 const ready = (site: Site) => !!site.name?.trim() && !!site.place
 type FormProps = {
   site: Site

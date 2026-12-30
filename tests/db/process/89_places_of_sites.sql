@@ -1,4 +1,4 @@
--- Every site has a defined place (docs/adr/0071): a UN/LOCODE, or a location of the list LOCATIONS & SITES of a Portal Customer.
+-- Every site has a defined place (docs/adr/0072): a UN/LOCODE, or a location of the list LOCATIONS & SITES of a Portal Customer.
 reset role;
 set client_min_messages = warning;
 select set_config('request.jwt.claims', '{}', false), set_config('request.jwt.claim.sub', '', false), set_config('byk.ctx', '', false);

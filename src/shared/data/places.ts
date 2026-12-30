@@ -1,4 +1,4 @@
-// The place of a site: a UN/LOCODE, or a location of LOCATIONS & SITES (docs/adr/0071).
+// The place of a site: a UN/LOCODE, or a location of LOCATIONS & SITES (docs/adr/0072).
 import type { Db, RpcArgs } from '@/infra/supabase/types'
 
 /** public.fn_place_search */

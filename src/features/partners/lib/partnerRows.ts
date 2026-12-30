@@ -36,7 +36,7 @@ export function missingIn(code: Code, data: Values): string {
   return data.FULL_NAME ? '' : 'Type the full name'
 }
 
-/** The place of a branch in one word (docs/adr/0071); empty when it has none yet */
+/** The place of a branch in one word (docs/adr/0072); empty when it has none yet */
 export const placeOf = ({ LOC_CODE, UNL_CODE }: Values): string =>
   LOC_CODE ? ['LOC', LOC_CODE].join(':') : UNL_CODE ? ['UNL', UNL_CODE].join(':') : ''
 
