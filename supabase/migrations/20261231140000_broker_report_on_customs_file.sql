@@ -1,6 +1,6 @@
 -- What the customs broker reported stands beside what the organization wrote down in its customs file (docs/adr/0074, 0079).
 -- The report is the word of the broker: it changes no file. A person takes a line over, checks it and saves it with its proof.
-set lock_timeout = '5s';
+set local lock_timeout = '3s';
 
 create function cst.fn_broker_reports(p_shipment uuid) returns jsonb language sql stable set search_path = '' as $$
   select coalesce(jsonb_agg(jsonb_build_object('id', e.id, 'code', e.code, 'on', (e.happened_at at time zone 'Africa/Cairo')::date, 'reference', e.reference, 'note', e.note, 'broker', ops.fn_org_name(e.provider_organization_id), 'job', ops.fn_job_no(j.kind, j.seq)) order by e.happened_at, e.id), '[]')
@@ -31,3 +31,5 @@ begin
       from unnest(array['LCM', 'EDF', 'QIZ', 'COO', 'DRW', 'TAD', 'FZN', 'EZN', 'TMP', 'ICA', 'IDA', 'FNL']) with ordinality m (c, n)),
     'reports', cst.fn_broker_reports(f.shipment_id), 'papers', cst.fn_papers(f.id));
 end $$;
+
+select public.fn_app_change_note('Customs', 'A customs file (page CUSTOMS FILES) shows on its tab AT CUSTOMS what the customs broker reported in its portal. The report changes nothing by itself: a person checks a line against its paper and writes it down with the button CHECK AND WRITE DOWN.');
