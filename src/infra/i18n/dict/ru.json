@@ -5281,7 +5281,7 @@
   "Detention and storage": "Детеншн и хранение",
   "Standard for every FCL import": "Стандарт для каждого импорта FCL",
   "Standard for every FCL export": "Стандарт для каждого экспорта FCL",
-  "My MAP counts storage and detention from the day the containers entered the port until they are loaded on the vessel, each with its own free days. An FCL export without a contract or values here follows the standard tariff.": "My MAP считает хранение и детеншн со дня поступления контейнеров в порт до их погрузки на судно, у каждого свои бесплатные дни. Для экспорта FCL без договора или значений здесь действует стандартный тариф.",
+  "My MAP counts detention from the day the empty containers were picked up and storage from the day the full containers entered the port, both until they are loaded on the vessel. Each has its own free days. An FCL export without a contract or values here follows the standard tariff.": "My MAP считает детеншн со дня получения порожних контейнеров, а хранение со дня поступления гружёных контейнеров в порт, оба до погрузки на судно. У каждого свои бесплатные дни. Для экспорта FCL без договора или значений здесь действует стандартный тариф.",
   "Loaded in the free days": "Погружено в бесплатные дни",
   "Free days not entered": "Бесплатные дни не указаны",
   "days over the free days": "дн. сверх бесплатных",

@@ -5281,7 +5281,7 @@
   "Detention and storage": "Detention ve depolama",
   "Standard for every FCL import": "Her FCL ithalatı için standart",
   "Standard for every FCL export": "Her FCL ihracatı için standart",
-  "My MAP counts storage and detention from the day the containers entered the port until they are loaded on the vessel, each with its own free days. An FCL export without a contract or values here follows the standard tariff.": "My MAP depolamayı ve detention süresini konteynerlerin limana girdiği günden gemiye yüklenmelerine kadar sayar; her birinin kendi ücretsiz günleri vardır. Burada sözleşmesi veya değerleri olmayan bir FCL ihracatı standart tarifeye uyar.",
+  "My MAP counts detention from the day the empty containers were picked up and storage from the day the full containers entered the port, both until they are loaded on the vessel. Each has its own free days. An FCL export without a contract or values here follows the standard tariff.": "My MAP detention süresini boş konteynerlerin alındığı günden, depolamayı dolu konteynerlerin limana girdiği günden sayar; ikisi de gemiye yüklenene kadar sürer. Her birinin kendi ücretsiz günleri vardır. Burada sözleşmesi veya değerleri olmayan bir FCL ihracatı standart tarifeye uyar.",
   "Loaded in the free days": "Ücretsiz günler içinde yüklendi",
   "Free days not entered": "Ücretsiz günler girilmedi",
   "days over the free days": "gün ücretsiz süreyi aştı",

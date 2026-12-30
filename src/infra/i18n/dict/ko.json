@@ -5281,7 +5281,7 @@
   "Detention and storage": "지체료 및 보관",
   "Standard for every FCL import": "모든 FCL 수입의 표준",
   "Standard for every FCL export": "모든 FCL 수출의 표준",
-  "My MAP counts storage and detention from the day the containers entered the port until they are loaded on the vessel, each with its own free days. An FCL export without a contract or values here follows the standard tariff.": "My MAP은 컨테이너가 항만에 들어온 날부터 선박에 적재될 때까지 보관과 지체료를 계산하며, 각각 별도의 무료 일수가 있습니다. 여기에 계약이나 값이 없는 FCL 수출은 표준 요율을 따릅니다.",
+  "My MAP counts detention from the day the empty containers were picked up and storage from the day the full containers entered the port, both until they are loaded on the vessel. Each has its own free days. An FCL export without a contract or values here follows the standard tariff.": "My MAP은 빈 컨테이너를 인수한 날부터 지체료를, 적재된 컨테이너가 항만에 들어온 날부터 보관을 계산하며, 둘 다 선박에 적재될 때까지입니다. 각각 별도의 무료 일수가 있습니다. 여기에 계약이나 값이 없는 FCL 수출은 표준 요율을 따릅니다.",
   "Loaded in the free days": "무료 일수 내 선적됨",
   "Free days not entered": "무료 일수 미입력",
   "days over the free days": "일 무료 기간 초과",

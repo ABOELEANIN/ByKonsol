@@ -5281,7 +5281,7 @@
   "Detention and storage": "滞箱费与仓储",
   "Standard for every FCL import": "适用于所有 FCL 进口的标准费率",
   "Standard for every FCL export": "适用于所有 FCL 出口的标准费率",
-  "My MAP counts storage and detention from the day the containers entered the port until they are loaded on the vessel, each with its own free days. An FCL export without a contract or values here follows the standard tariff.": "My MAP 从集装箱进港之日起到装船为止计算仓储和滞箱费，两者各有自己的免费天数。此处没有合同或数值的 FCL 出口按标准费率计算。",
+  "My MAP counts detention from the day the empty containers were picked up and storage from the day the full containers entered the port, both until they are loaded on the vessel. Each has its own free days. An FCL export without a contract or values here follows the standard tariff.": "My MAP 从提取空箱之日起计算滞箱费，从重箱进港之日起计算仓储，两者都算到装船为止，并各有自己的免费天数。此处没有合同或数值的 FCL 出口按标准费率计算。",
   "Loaded in the free days": "已在免费天数内装船",
   "Free days not entered": "未输入免费天数",
   "days over the free days": "天超出免费期",

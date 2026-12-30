@@ -35,17 +35,18 @@ const EXPORT_LABELS: { [k in Key]?: string } = {
   day: 'DETENTION PER DAY',
   cur: 'DETENTION CURRENCY',
 }
-const EXPORT_BOXES = BOXES.map(([k, label, kind]): [Key, string, Kind] =>
-  k === 'back'
-    ? ['at', 'CONTAINERS ENTERED THE PORT', kind]
-    : k === 'out'
-      ? ['out', 'LOADED ON THE VESSEL', kind]
-      : [k, EXPORT_LABELS[k] ?? label, kind],
-)
+const EXPORT_BOXES = BOXES.flatMap(([k, label, kind]): [Key, string, Kind][] => {
+  if (k === 'back') return [['taken', 'EMPTY CONTAINERS PICKED UP', kind]]
+  if (k !== 'out') return [[k, EXPORT_LABELS[k] ?? label, kind]]
+  return [
+    ['at', 'CONTAINERS ENTERED THE PORT', kind],
+    ['out', 'LOADED ON THE VESSEL', kind],
+  ]
+})
 const IMPORT_NOTE =
   'My MAP counts these days from the actual arrival: demurrage until the containers leave the port, then detention until they are returned. The free days count for both together. An FCL import without a contract or values here follows the standard tariff.'
 const EXPORT_NOTE =
-  'My MAP counts storage and detention from the day the containers entered the port until they are loaded on the vessel, each with its own free days. An FCL export without a contract or values here follows the standard tariff.'
+  'My MAP counts detention from the day the empty containers were picked up and storage from the day the full containers entered the port, both until they are loaded on the vessel. Each has its own free days. An FCL export without a contract or values here follows the standard tariff.'
 const SIZES = [
   { value: '20', label: '20 ft' },
   { value: '40', label: '40 ft' },

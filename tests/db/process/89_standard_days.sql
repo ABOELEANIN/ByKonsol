@@ -4,7 +4,7 @@ set client_min_messages = warning;
 insert into md.cur (tenant_id, row_key, cur_code, cur_name) select t.id('NILE'), c, c, c from unnest(array['USD', 'EGP']) c where not exists (select 1 from md.cur m where m.cur_code = c);
 select t.keep('STD-D', gen_random_uuid()), t.keep('STD-S', gen_random_uuid()), t.keep('STD-XD', gen_random_uuid()), t.keep('STD-XS', gen_random_uuid());
 insert into ops.contract (id, party_kind, party_name, contract_no, valid_from, currency, is_tariff, is_standard, standard_for) select t.id(k), 'OTHER', 'Standard tariff', k, '2020-01-01', c, true, true, f from (values ('STD-D', 'USD', 'IMPORT'), ('STD-S', 'EGP', 'IMPORT'), ('STD-XD', 'USD', 'EXPORT'), ('STD-XS', 'EGP', 'EXPORT')) x (k, c, f);
-with x as (insert into ops.tariff_line (contract_id, svc_code, container_size, free_days) select t.id(k), svc, size, free from (values ('STD-D', 'DDEM', 14), ('STD-S', 'DSTG', 0), ('STD-XD', 'DDEM', 10), ('STD-XS', 'DSTG', 10)) c (k, svc, free), unnest(array['20', '40', '45', null]) size returning *)
+with x as (insert into ops.tariff_line (contract_id, svc_code, container_size, free_days) select t.id(k), svc, size, free from (values ('STD-D', 'DDEM', 14), ('STD-S', 'DSTG', 0), ('STD-XD', 'DDEM', 10), ('STD-XS', 'DSTG', 7)) c (k, svc, free), unnest(array['20', '40', '45', null]) size returning *)
   insert into ops.tariff_step (line_id, from_day, per_day) select x.id, x.free_days + 1, case x.svc_code || x.container_size when 'DDEM20' then 50 when 'DDEM40' then 80 when 'DDEM45' then 80 when 'DSTG20' then 250 else 400 end from x where x.container_size is not null;
 -- an FCL import that arrived 20 days ago with these containers
 create function t.landed_with(k text, module text, mot text, variadic sizes text[]) returns void language plpgsql security definer as $$ begin
@@ -30,13 +30,20 @@ create function t.happened(k text, code text, days int) returns void language sq
 create function t.timers(k text) returns text language sql stable security definer as $$
   select concat_ws(' ', current_date - (p ->> 'at')::date, current_date - (p ->> 'out')::date, '/', jsonb_array_length(p -> 'each'), current_date - (p #>> '{each,0,back}')::date, current_date - (p #>> '{each,0,out}')::date) from ops.fn_port_days(t.id(k)) p $$;
 grant execute on all functions in schema t to public;
-select t.ok('standard tariff', 'an export has no days before its containers entered the port', t.days_of('STD-OUT') = '/' and t.timers('STD-OUT') = '/ 0' and t.box_cost('STD-OUT') = '40HC 0 0', t.days_of('STD-OUT') || ' | ' || t.timers('STD-OUT') || ' | ' || t.box_cost('STD-OUT'));
+create function t.starts(k text) returns text language sql stable security definer as $$
+  select concat_ws(' ', current_date - (p ->> 'at')::date, '/', current_date - (p ->> 'since')::date, '/', current_date - (p #>> '{each,0,at}')::date, current_date - (p #>> '{each,0,since}')::date, ((p #>> '{each,0,ends}')::date - current_date)) from ops.fn_port_days(t.id(k)) p $$;
+grant execute on function t.starts(text) to public;
+select t.ok('standard tariff', 'an export has no days before one of its first days', t.days_of('STD-OUT') = '/' and t.timers('STD-OUT') = '/ 0' and t.box_cost('STD-OUT') = '40HC 0 0', t.days_of('STD-OUT') || ' | ' || t.timers('STD-OUT') || ' | ' || t.box_cost('STD-OUT'));
 select t.happened('STD-OUT', 'LOADED', 40), t.happened('STD-OUT', 'PORT_IN', 30);
-select t.ok('standard tariff', 'its days run from the day the containers entered the port; the loading of the truck before it does not end them', t.days_of('STD-OUT') = '10 USD 80 1 / 10 EGP 400 1' and t.timers('STD-OUT') = '30 / 1' and t.box_cost('STD-OUT') = '40HC 10 20 1600', t.timers('STD-OUT') || ' | ' || t.box_cost('STD-OUT'));
+select t.ok('standard tariff', 'storage of an export runs from the gate in with 7 free days, without detention; the loading of the truck before it does not end it', t.days_of('STD-OUT') = '/ 7 EGP 400 1' and t.timers('STD-OUT') = '30 / 1' and t.box_cost('STD-OUT') = '40HC 0 0', t.days_of('STD-OUT') || ' | ' || t.timers('STD-OUT') || ' | ' || t.box_cost('STD-OUT'));
+select t.happened('STD-OUT', 'EMPTY_PICKED_UP', 36);
+select t.ok('standard tariff', 'detention runs from the day the empty containers were picked up, with 10 free days', t.days_of('STD-OUT') = '10 USD 80 1 / 7 EGP 400 1' and t.starts('STD-OUT') = '30 / 36 / 30 36 -26' and t.box_cost('STD-OUT') = '40HC 10 26 2080', t.days_of('STD-OUT') || ' | ' || t.starts('STD-OUT') || ' | ' || t.box_cost('STD-OUT'));
 select t.happened('STD-OUT', 'DEPARTURE', 8);
-select t.ok('standard tariff', 'they end at the departure when nobody recorded the loading', t.timers('STD-OUT') = '30 8 / 1 8 8' and t.box_cost('STD-OUT') = '40HC 10 12 960', t.timers('STD-OUT') || ' | ' || t.box_cost('STD-OUT'));
+select t.ok('standard tariff', 'both end at the departure when nobody recorded the loading', t.timers('STD-OUT') = '30 8 / 1 8 8' and t.box_cost('STD-OUT') = '40HC 10 18 1440', t.timers('STD-OUT') || ' | ' || t.box_cost('STD-OUT'));
 select t.happened('STD-OUT', 'ON_BOARD', 10);
-select t.ok('standard tariff', 'and at the loading on the vessel when it is recorded', t.timers('STD-OUT') = '30 10 / 1 10 10' and t.box_cost('STD-OUT') = '40HC 10 10 800', t.timers('STD-OUT') || ' | ' || t.box_cost('STD-OUT'));
+select t.ok('standard tariff', 'and at the loading on the vessel when it is recorded', t.timers('STD-OUT') = '30 10 / 1 10 10' and t.box_cost('STD-OUT') = '40HC 10 16 1280', t.timers('STD-OUT') || ' | ' || t.box_cost('STD-OUT'));
+select t.landed_with('STD-OUT2', 'FOU', 'FCL', '20GP'), t.happened('STD-OUT2', 'EMPTY_PICKED_UP', 12);
+select t.ok('standard tariff', 'detention counts before the containers are in the port', t.days_of('STD-OUT2') = '10 USD 50 1 /' and t.starts('STD-OUT2') = '/ 12 / 12 -2' and t.box_cost('STD-OUT2') = '20GP 10 2 100', t.days_of('STD-OUT2') || ' | ' || t.starts('STD-OUT2') || ' | ' || t.box_cost('STD-OUT2'));
 -- an import: demurrage until the container left the port, detention after it, one total of free days (docs/adr/0075)
 create function t.split(k text) returns text language sql stable security definer as $$
   select string_agg(concat_ws(' ', u.size_type, d.port_charged, d.port_amount::int, '/', d.charged_days - d.port_charged, (d.amount - d.port_amount)::int, case when d.running then 'runs' end), ', ' order by u.size_type) from ops.fn_unit_days(t.id(k)) d join ops.consignment_unit u on u.id = d.unit_id $$;
@@ -50,7 +57,7 @@ select t.ok('detention', 'after 5 days in the port the other 9 free days count f
 update ops.consignment_unit set left_on = current_date - 5, returned_on = current_date - 2 where shipment_id = t.id('DET') and size_type = '20GP';
 select t.ok('detention', 'a container with days of its own does not follow the shipment, and the other one is still in the port', t.split('DET') = '20GP 1 50 / 3 150, 40HC 6 480 / 0 0 runs', t.split('DET'));
 select t.ok('detention', 'My MAP gets both parts', (select concat_ws(' ', p ->> 'gone', p ->> 'port_over', p ->> 'away_over', (p ->> 'port_cost')::numeric::int, (p ->> 'cost')::numeric::int) from (select ops.fn_port_days(t.id('DET')) -> 'boxes' as p) x) = 'true 6 3 530 680', (ops.fn_port_days(t.id('DET')) -> 'boxes')::text);
-select t.ok('detention', 'an export has detention only', (select port_charged = 0 and port_amount = 0 and charged_days = 10 from ops.fn_unit_days(t.id('STD-OUT'))));
+select t.ok('detention', 'an export has detention only', (select port_charged = 0 and port_amount = 0 and charged_days = 16 from ops.fn_unit_days(t.id('STD-OUT'))));
 insert into ops.shipment_cargo (shipment_id, tenant_id, free_days) values (t.id('STD-SEVEN'), t.id('NILE'), 7) on conflict (shipment_id) do update set free_days = 7;
 select t.ok('standard tariff', 'typed free days come first, the standard price counts after them', t.box_cost('STD-SEVEN') = '40HC 7 13 1040', t.box_cost('STD-SEVEN'));
 select t.keep('STD-C', gen_random_uuid());
@@ -64,6 +71,9 @@ select t.ok('standard tariff', 'the page of the contracts shows it to every orga
 select t.refused('standard tariff', 'nor delete it', format('select public.fn_contract_delete(%L)', t.id('STD-D')), 'Shipments use this contract|not found');
 select t.ok('standard tariff', 'the card of an export takes the day of entering the port and of the loading', (select (p ->> 'export')::boolean and (p ->> 'at')::date = current_date - 5 and (p ->> 'out')::date = current_date - 2 and p ->> 'back' is null
   from public.fn_shipment_port_days_save(t.id('STD-OUT'), jsonb_build_object('at', now() - interval '5 days', 'out', now() - interval '2 days')) p));
+select t.ok('standard tariff', 'a card that does not know the day of the empty containers leaves it', (select (public.fn_shipment_port_days(t.id('STD-OUT')) ->> 'taken')::date = current_date - 36));
+select t.ok('standard tariff', 'the card takes that day too', (select (p ->> 'taken')::date = current_date - 9 from public.fn_shipment_port_days_save(t.id('STD-OUT'), jsonb_build_object('taken', now() - interval '9 days', 'at', now() - interval '5 days', 'out', now() - interval '2 days')) p));
+select t.refused('standard tariff', 'the empty containers leave before the full ones come', format('select public.fn_shipment_port_days_save(%L, %L)', t.id('STD-OUT'), jsonb_build_object('taken', now() - interval '3 days', 'at', now() - interval '5 days')), 'not in the right order');
 select t.refused('standard tariff', 'in this order', format('select public.fn_shipment_port_days_save(%L, %L)', t.id('STD-OUT'), jsonb_build_object('at', now() - interval '2 days', 'out', now() - interval '5 days')), 'not in the right order');
 reset role;
 select t.ok('standard tariff', 'an export keeps no days of an import', not exists (select 1 from ops.milestone where shipment_id = t.id('STD-OUT') and event_code in ('GATE_OUT', 'EMPTY_RETURNED')));

@@ -5281,7 +5281,7 @@
   "Detention and storage": "غرامة الاحتجاز والتخزين",
   "Standard for every FCL import": "قياسية لكل استيراد FCL",
   "Standard for every FCL export": "قياسية لكل تصدير FCL",
-  "My MAP counts storage and detention from the day the containers entered the port until they are loaded on the vessel, each with its own free days. An FCL export without a contract or values here follows the standard tariff.": "تحسب My MAP التخزين وغرامة الاحتجاز من يوم دخول الحاويات إلى الميناء حتى تحميلها على السفينة، ولكل منهما أيامه المجانية. وتصدير FCL بلا عقد أو قيم هنا يتبع التعريفة القياسية.",
+  "My MAP counts detention from the day the empty containers were picked up and storage from the day the full containers entered the port, both until they are loaded on the vessel. Each has its own free days. An FCL export without a contract or values here follows the standard tariff.": "تحسب My MAP غرامة الاحتجاز من يوم استلام الحاويات الفارغة، والتخزين من يوم دخول الحاويات الممتلئة إلى الميناء، وكلاهما حتى تحميلها على السفينة. ولكل منهما أيامه المجانية. وتصدير FCL بلا عقد أو قيم هنا يتبع التعريفة القياسية.",
   "Loaded in the free days": "تم التحميل خلال الأيام المجانية",
   "Free days not entered": "لم يتم إدخال الأيام المجانية",
   "days over the free days": "يوم بعد الأيام المجانية",

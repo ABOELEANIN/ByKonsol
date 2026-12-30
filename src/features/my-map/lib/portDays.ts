@@ -1,6 +1,6 @@
 // Days at the port of arrival, of an FCL export at the port of loading: the free days of the container count down (demurrage, detention), the days in storage count up.
 // An import has one total of free days: demurrage uses it until the container leaves the port, detention the rest until it is back empty.
-// An export has no demurrage: detention runs from the day the containers entered the port until they are loaded, beside storage.
+// An export has no demurrage: storage runs from the gate in of the full containers, detention from the gate out of the empty ones, both until they are loaded.
 import { fmtNum, type Ship } from './mapLib'
 
 const DAY = 86_400_000
@@ -16,6 +16,8 @@ export type PortBox = {
   no: string | null
   size?: string | null
   at: string | null
+  /** of an export: the empty container was picked up */
+  since?: string | null
   /** the free days end; null when nobody entered them */
   ends: string | null
   back: string | null
@@ -29,6 +31,8 @@ export type PortBox = {
 export type Port = {
   /** arrived, or for an export entered the port; nothing counts before that */
   at: string | null
+  /** of an export: the empty containers were picked up; detention counts from there */
+  since?: string | null
   /** the goods left the port, or for an export were loaded on the vessel */
   out: string | null
   /** the empty containers were returned; for an export the same as `out` */
@@ -86,9 +90,9 @@ const costOf = (free: number | null, over: number, p: Price): Cost => ({
   currency: p.cur || '',
   source: p.src || '',
 })
-/** From the arrival to the end, or to now while it still runs */
-function span(p: Port, end: string | null, now: number) {
-  const from = time(p.at)
+/** From the start to the end, or to now while it still runs */
+function span(start: string | null | undefined, end: string | null, now: number) {
+  const from = time(start)
   const to = time(end)
   return isNaN(from) || from > now ? null : { from, to: isNaN(to) ? now : to, running: isNaN(to) }
 }
@@ -102,9 +106,12 @@ const ofBoxes = (b: NonNullable<Port['boxes']>, free: number | null, left: numbe
 /** Demurrage is a tariff of the carrier for full containers of one shipper and one consignee only */
 const hasDemurrage = (s: Ship) => s.mode === 'SEA' && (!s.load || s.load === 'FCL')
 
+/** The first of the free days: the arrival, for an export the day the empty containers were picked up */
+const freeFrom = (s: Ship, p: Port | PortBox) => (s.direction === 'EXPORT' ? p.since : p.at)
+
 /** Demurrage and detention together */
 function freeDaysOf(s: Ship, now: number): Demurrage | null {
-  const at = s.port && hasDemurrage(s) ? span(s.port, s.port.back, now) : null
+  const at = s.port && hasDemurrage(s) ? span(freeFrom(s, s.port), s.port.back, now) : null
   if (!at || !s.port) return null
   const free = s.port.free ?? null
   const left = free == null ? 0 : at.from + free * DAY - at.to
@@ -154,7 +161,7 @@ export function detentionOf(s: Ship, now: number): Demurrage | null {
 }
 
 export function storageOf(s: Ship, now: number): Storage | null {
-  const at = s.port && s.mode !== 'LAND' ? span(s.port, s.port.out, now) : null
+  const at = s.port && s.mode !== 'LAND' ? span(s.port.at, s.port.out, now) : null
   if (!at || !s.port) return null
   const free = s.port.store_free ?? null
   const days = begun(at.to - at.from)
@@ -175,7 +182,8 @@ export type BoxClocks = {
   size: string
   demurrage: Clock | null
   detention: Clock | null
-  stored: Clock
+  /** null for an export before its containers entered the port */
+  stored: Clock | null
 }
 
 /** The containers that arrived. Without a list of them the days of the shipment count for each, or for the shipment as a whole */
@@ -183,10 +191,10 @@ function boxesOf(s: Ship): PortBox[] {
   const p = s.port
   if (!p) return []
   if (p.each?.length) return p.each
-  const at = time(p.at)
+  const at = time(freeFrom(s, p))
   const ends = isNaN(at) || p.free == null ? null : new Date(at + p.free * DAY).toISOString()
   const nos: (string | null)[] = s.mode === 'SEA' && s.containers?.length ? s.containers : [null]
-  return nos.map(no => ({ no, at: p.at, ends, back: p.back, out: p.out }))
+  return nos.map(no => ({ no, at: p.at, since: p.since, ends, back: p.back, out: p.out }))
 }
 
 /** A clock that stopped: the days over the free ones, or what happened within them */
@@ -221,7 +229,8 @@ function detentionClock(b: PortBox, now: number): Clock | null {
   return countdown(ends, time(b.out), now, ['until detention', 'in detention'])
 }
 /** For an export `back` is the loading on the vessel */
-function exportClock(b: PortBox, now: number): Clock {
+function exportClock(b: PortBox, now: number): Clock | null {
+  if (!(time(b.since) <= now)) return null
   const ends = time(b.ends)
   if (isNaN(ends)) return NO_FREE_DAYS
   if (b.back) return stopped(overAtAll(b), 'Loaded in the free days')
@@ -233,8 +242,9 @@ function freeClocks(b: PortBox, s: Ship, now: number): Pick<BoxClocks, 'demurrag
   return { demurrage: demurrageClock(b, now), detention: detentionClock(b, now) }
 }
 
-function storageClock(b: PortBox, free: number | null, now: number): Clock {
+function storageClock(b: PortBox, free: number | null, now: number): Clock | null {
   const from = time(b.at)
+  if (!(from <= now)) return null
   const ms = Math.max(0, (b.out ? time(b.out) : now) - from)
   const days = begun(ms)
   const color = free != null && days > free ? RED : !b.out && days === free ? AMBER : GREEN
@@ -247,7 +257,7 @@ function storageClock(b: PortBox, free: number | null, now: number): Clock {
 export function clocksOf(s: Ship, now: number): BoxClocks[] {
   if (s.mode === 'LAND') return []
   return boxesOf(s)
-    .filter(b => time(b.at) <= now)
+    .filter(b => time(b.at) <= now || time(freeFrom(s, b)) <= now)
     .map(b => ({
       no: b.no || '',
       size: b.size || '',
@@ -276,7 +286,7 @@ export const freeDaysEnding = (s: Ship, now: number) =>
   clocksOf(s, now)
     .map(freeClock)
     .some(c => c?.running && c.color !== GREEN)
-export const inStorage = (s: Ship, now: number) => clocksOf(s, now).some(b => b.stored.running)
+export const inStorage = (s: Ship, now: number) => clocksOf(s, now).some(b => b.stored?.running)
 
 const two = (n: number) => String(n).padStart(2, '0')
 /** 9 d 04:12:33 */

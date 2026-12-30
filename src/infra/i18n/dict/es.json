@@ -5281,7 +5281,7 @@
   "Detention and storage": "Detención y almacenamiento",
   "Standard for every FCL import": "Estándar para cada importación FCL",
   "Standard for every FCL export": "Estándar para cada exportación FCL",
-  "My MAP counts storage and detention from the day the containers entered the port until they are loaded on the vessel, each with its own free days. An FCL export without a contract or values here follows the standard tariff.": "My MAP cuenta el almacenamiento y la detención desde el día en que los contenedores entran en el puerto hasta que se cargan en el buque, cada uno con sus propios días libres. Una exportación FCL sin contrato ni valores aquí sigue la tarifa estándar.",
+  "My MAP counts detention from the day the empty containers were picked up and storage from the day the full containers entered the port, both until they are loaded on the vessel. Each has its own free days. An FCL export without a contract or values here follows the standard tariff.": "My MAP cuenta la detención desde el día en que se retiran los contenedores vacíos y el almacenamiento desde el día en que los contenedores llenos entran en el puerto, ambos hasta que se cargan en el buque. Cada uno tiene sus propios días libres. Una exportación FCL sin contrato ni valores aquí sigue la tarifa estándar.",
   "Loaded in the free days": "Cargado en los días libres",
   "Free days not entered": "Días libres no introducidos",
   "days over the free days": "días por encima de los días libres",

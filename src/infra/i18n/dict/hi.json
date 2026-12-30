@@ -5281,7 +5281,7 @@
   "Detention and storage": "डिटेंशन और भंडारण",
   "Standard for every FCL import": "हर FCL आयात के लिए मानक",
   "Standard for every FCL export": "हर FCL निर्यात के लिए मानक",
-  "My MAP counts storage and detention from the day the containers entered the port until they are loaded on the vessel, each with its own free days. An FCL export without a contract or values here follows the standard tariff.": "My MAP भंडारण और डिटेंशन को कंटेनरों के बंदरगाह में आने के दिन से जहाज़ पर लादे जाने तक गिनता है, और दोनों के अपने-अपने मुफ़्त दिन हैं। यहाँ बिना अनुबंध या मानों वाला FCL निर्यात मानक टैरिफ़ का पालन करता है।",
+  "My MAP counts detention from the day the empty containers were picked up and storage from the day the full containers entered the port, both until they are loaded on the vessel. Each has its own free days. An FCL export without a contract or values here follows the standard tariff.": "My MAP डिटेंशन को खाली कंटेनर उठाए जाने के दिन से और भंडारण को भरे कंटेनरों के बंदरगाह में आने के दिन से गिनता है, दोनों जहाज़ पर लादे जाने तक। दोनों के अपने-अपने मुफ़्त दिन हैं। यहाँ बिना अनुबंध या मानों वाला FCL निर्यात मानक टैरिफ़ का पालन करता है।",
   "Loaded in the free days": "मुफ़्त दिनों में लोड किया गया",
   "Free days not entered": "निःशुल्क दिन दर्ज नहीं",
   "days over the free days": "दिन निःशुल्क अवधि से अधिक",

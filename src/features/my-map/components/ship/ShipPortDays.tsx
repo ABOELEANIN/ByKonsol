@@ -102,7 +102,7 @@ const BoxRow = ({ b }: { b: BoxClocks }) => (
       </div>
     )}
     <div style={{ display: 'grid', gap: 6 }}>
-      <Timer title="STORAGE" c={b.stored} />
+      {b.stored && <Timer title="STORAGE" c={b.stored} />}
       {b.demurrage && <Timer title="DEMURRAGE" c={b.demurrage} />}
       {b.detention && <Timer title="DETENTION" c={b.detention} />}
     </div>
