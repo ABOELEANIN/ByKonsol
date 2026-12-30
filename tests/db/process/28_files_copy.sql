@@ -1,4 +1,4 @@
--- The second copy of the uploaded files on the owner's computer: only its key opens the list, and a copy that stays away is told.
+-- The second copy of the uploaded files in Google Drive: only its key opens the list, and a copy that stays away is told.
 set client_min_messages = warning;
 create function t.key(k text) returns text language sql as $$ select repeat(k, 32) $$;
 insert into storage.buckets (id, name) values ('copy-test', 'copy-test');

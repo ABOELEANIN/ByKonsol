@@ -1,4 +1,4 @@
-// node scripts/files-copy/restore.mjs <folder of the copy>: puts the files of the copy (files-copy.ps1) back into Supabase.
+// node scripts/files-copy/restore.mjs <folder of the copy>: puts the files of the copy (files-copy.py of the backup repository) back into Supabase.
 // The settings SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY come from the environment. Restore the database first, so that the
 // buckets are there. A file that is already there stays as it is, so a restore that was cut off can be started again.
 import { createHash } from 'node:crypto'
