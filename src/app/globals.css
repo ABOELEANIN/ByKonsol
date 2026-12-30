@@ -893,7 +893,7 @@ html[data-theme='light'] .byk-icon {
   font-size: 16px !important;
   opacity: 0;
 }
-.byk-foot .byk-foot-wide {
+.byk-foot button.byk-foot-wide:not([role='dialog'] *) {
   order: 1;
   flex: 1 0 100%;
   max-width: none;

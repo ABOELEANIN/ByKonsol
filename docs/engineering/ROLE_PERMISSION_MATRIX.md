@@ -504,7 +504,7 @@ Empty: nobody.
 
 ## Database functions that change records
 
-68 functions changed a record of the organization for these people.
+73 functions changed a record of the organization for these people.
 
 | Function                                                               | For    |
 | ---------------------------------------------------------------------- | ------ |
@@ -551,6 +551,11 @@ Empty: nobody.
 | fn_party_foreign_save(uuid,boolean)                                    | S      |
 | fn_party_route_delete(uuid,uuid)                                       | S      |
 | fn_password_changed()                                                  | LDIU   |
+| fn_provider_driver_save(jsonb)                                         | LDI    |
+| fn_provider_invoice_drop(uuid)                                         | L      |
+| fn_provider_invoice_send(uuid,date)                                    | L      |
+| fn_provider_job_answer(uuid,boolean,text)                              | LDI    |
+| fn_provider_job_save(uuid,jsonb)                                       | LDI    |
 | fn_provider_modes_save(uuid,text[])                                    | S      |
 | fn_publish_site(text,jsonb)                                            | S      |
 | fn_pv2_decide(uuid,boolean)                                            | S      |

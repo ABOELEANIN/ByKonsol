@@ -1,0 +1,45 @@
+import Link from 'next/link'
+import { C, Empty, Td } from '@/shared/ui/kit'
+import { nowrap, Table, Value, Word } from '@/shared/ui/register'
+import { INVOICE_STATUS, type InvoiceRow } from '../lib/provider'
+import { link } from './JobsTab'
+import { Data, Money, Said } from './parts'
+
+const NAMES = { provider: 'CUSTOMER', customer: 'SERVICE PROVIDER' }
+/** The invoices of a service provider, or the ones that came to a customer */
+export function InvoicesTable({ rows, side }: { rows: InvoiceRow[]; side: 'provider' | 'customer' }) {
+  const base = side === 'provider' ? '/provider/invoices' : '/provider-invoices'
+  if (!rows.length) return <Empty>No invoices yet</Empty>
+  return (
+    <Table
+      list={`${side}-invoices`}
+      heads={['INVOICE', NAMES[side], 'SHIPMENTS', 'DAY', 'TO PAY UNTIL', 'STATE', 'TOTAL', 'PAID', 'STILL OPEN']}
+    >
+      {rows.map(i => (
+        <tr key={i.id}>
+          <Td style={nowrap}>
+            <Link href={`${base}/${i.id}`} style={link}>
+              {i.no ? <Value>{i.no}</Value> : <Word>Draft</Word>}
+            </Link>
+          </Td>
+          <Data>{side === 'provider' ? i.customer : i.provider}</Data>
+          <Td>
+            <Value>{[...new Set(i.jobs.map(j => j.ref))].join(', ') || '—'}</Value>
+          </Td>
+          <Data>{i.issued}</Data>
+          <Data color={i.late ? C.red : undefined}>{i.due}</Data>
+          <Td>
+            <Said of={INVOICE_STATUS[i.status]} />
+          </Td>
+          <Money of={i.total} currency={i.currency} />
+          <Money of={i.paid} currency={i.currency} />
+          <Money
+            of={i.status === 'DRAFT' || i.status === 'CANCELLED' ? 0 : i.total - i.paid}
+            currency={i.currency}
+            color={i.late ? C.red : undefined}
+          />
+        </tr>
+      ))}
+    </Table>
+  )
+}

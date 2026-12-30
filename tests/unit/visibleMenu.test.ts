@@ -29,6 +29,14 @@ describe('visible menu', () => {
     expect(hrefs(menu('portal_admin'))).not.toContain('/templates')
     expect(hrefs(menu('logistics_manager', { canBuildProcesses: true }))).toContain('/templates')
   })
+  it('the portal of a service provider only for the trade it has', () => {
+    const portals = (provider?: string[]) =>
+      hrefs(menu('stakeholder_admin', { provider })).filter(h => h.startsWith('/provider/'))
+    expect(portals(['TRKR'])).toEqual(['/provider/trucker'])
+    expect(portals(['FFWD', 'BRKR'])).toEqual(['/provider/forwarder', '/provider/broker'])
+    expect([portals(), portals([])]).toEqual([[], []])
+    expect(hrefs(menu('logistics_manager', { provider: ['FFWD'] }))).not.toContain('/provider/forwarder')
+  })
   it('leaves out what a feature switch hides, and groups without a page', () => {
     const none = menu('logistics_manager', { allows: () => false })
     expect([none.top, none.groups, none.pages]).toEqual([[], [], []])

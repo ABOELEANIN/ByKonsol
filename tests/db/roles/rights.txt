@@ -786,6 +786,11 @@ run | fn_partner_list_v2(uuid) | SLDIU
 run | fn_party_foreign_save(uuid,boolean) | S
 run | fn_party_route_delete(uuid,uuid) | S
 run | fn_password_changed() | LDIU
+run | fn_provider_driver_save(jsonb) | LDI
+run | fn_provider_invoice_drop(uuid) | L
+run | fn_provider_invoice_send(uuid,date) | L
+run | fn_provider_job_answer(uuid,boolean,text) | LDI
+run | fn_provider_job_save(uuid,jsonb) | LDI
 run | fn_provider_modes_save(uuid,text[]) | S
 run | fn_publish_site(text,jsonb) | S
 run | fn_pv2_decide(uuid,boolean) | S

@@ -62,6 +62,8 @@ import {
   shipmentView,
   systemTools,
 } from '@/features/shipments/pages'
+import { shipmentWork } from '@/features/providers/api'
+import { WorkCard, type Work } from '@/features/providers/shipment'
 import { getMe, mayOpenWholeRequest } from '@/infra/session/me'
 import type { SystemTool } from '@/lib/tools'
 import { levelOf } from '@/infra/session/work'
@@ -133,11 +135,13 @@ type Way = {
   dates: StatusDate[] | null
   next: Next | null
   courier: CourierOf | null
+  work: Work | null
 }
 /** Steps 4 and 5 of every process, the journey and then customs or the warehouse, and the courier on the way */
-const WayParts = ({ id, live, journey, dates, next, courier }: Way) => (
+const WayParts = ({ id, live, journey, dates, next, courier, work }: Way) => (
   <>
     <JourneyCard shipmentId={id} journey={journey} />
+    <WorkCard shipmentId={id} work={work} />
     <NextCard shipmentId={id} next={next} />
     <StatusDatesCard shipmentId={id} dates={dates} />
     <CourierCard shipmentId={id} courier={courier} live={live} />
@@ -182,6 +186,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
     { data: rates },
     { data: loaded },
     { data: next },
+    { data: given },
   ] = await Promise.all([
     systemTools(supabase),
     shipmentDetail(supabase, id),
@@ -200,11 +205,13 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
     shipmentTender(supabase, id),
     shipmentLoad(supabase, id),
     shipmentNext(supabase, id),
+    shipmentWork(supabase, id),
   ])
   const [detail, steps, tools] = [found(details), needed(stepList), rowsOf<SystemTool>(toolRows)]
   const { reference, module_code } = shipment
   const [plan, passed] = [recordOf<ShipmentPlan>(planned), dates as StatusDate[] | null]
   const way = { id, journey: recordOf<Journey>(journey), next: recordOf<Next>(next), dates: passed }
+  const work = recordOf<Work>(given)
 
   return (
     <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
@@ -222,7 +229,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
       <ShipmentFacts shipment={shipment} detail={detail} />
       <OrdersCard shipmentId={id} module={module_code ?? ''} home={recordOf<ShipmentOrders>(orders)} />
       <GoodsCard shipmentId={id} goods={recordOf<Goods>(goods)} />
-      <WayParts {...way} live={isAdmin(me)} courier={recordOf<CourierOf>(courier)} />
+      <WayParts {...way} work={work} live={isAdmin(me)} courier={recordOf<CourierOf>(courier)} />
       <PortDaysCard shipmentId={id} days={days as PortDays | null} contracts={rowsOf<ContractChoice>(contracts)} />
       <PapersCard papers={needed(paperList) as Papers | null} />
       <FileCard shipmentId={id} file={file} mayClose={closes(me)} />

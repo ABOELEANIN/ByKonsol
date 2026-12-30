@@ -37,6 +37,8 @@ interface Me {
   actingAsInternal?: boolean
   /** What the work roles of an internal user open (ops.work_role_grant), also of the one as whom somebody acts */
   work?: Work
+  /** The portals of an external organization that is a service provider (docs/adr/0079): FFWD, TRKR, BRKR */
+  provider?: string[]
 }
 
 /** My MAP is only for the Logistics Manager, the Logistics Director and the portal admins, as whom somebody acts now
@@ -51,10 +53,14 @@ export const mayOpenWholeRequest = (me: Pick<Me, 'portal_role' | 'isDirector'> |
 /** The signed-in user's portal profile, or null if not signed in / not provisioned.
  *  Asked once per server request (React cache): the layout and the page share one answer instead of each
  *  reading users, companies and act-as sessions again (21 Dec 2026). */
-export const getMe = cache(loadMe)
-async function loadMe(): Promise<Me | null> {
+export const getMe = cache(async (): Promise<Me | null> => {
   const { supabase, user } = await getSignedIn()
-  if (!user) return null
+  const me = user && (await loadMe(supabase, user))
+  // as whom somebody acts now is known only here, so this one question comes after the others
+  if (me?.company_type !== 'stakeholder') return me
+  return { ...me, provider: needed(await supabase.rpc('fn_my_provider_kinds')) ?? [] }
+})
+async function loadMe(supabase: Db, user: { id: string }): Promise<Me | null> {
   // Who this is and as whom they act must be known: without an answer there is no page, instead of one with other rights
   const data = needed(
     await supabase
