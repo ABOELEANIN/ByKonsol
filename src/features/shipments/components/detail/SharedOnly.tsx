@@ -1,11 +1,13 @@
+import Link from 'next/link'
 import { incotermLabel } from '@/shared/lib/incoterms'
 import { AskedGoods, type Asked } from '../portal/AskedGoods'
 import SharedShipmentCard, { type Shared } from '../SharedShipmentCard'
+import { Booked, type Booking } from '../portal/RequestList'
 import { font, titleOf } from './look'
 
 /** The shipment of another organization that mine has a part in: only the shared view. */
-type Props = { id: string; shared: Shared; isManager: boolean; asked: Asked[] }
-export function SharedOnly({ id, shared, isManager, asked }: Props) {
+type Props = { id: string; shared: Shared; isManager: boolean; asked: Asked[]; booking?: Booking }
+export function SharedOnly({ id, shared, isManager, asked, booking }: Props) {
   return (
     <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
       <div
@@ -40,6 +42,16 @@ export function SharedOnly({ id, shared, isManager, asked }: Props) {
           .filter(Boolean)
           .join(' · ')}
       </div>
+      {booking && (
+        <div
+          style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 18, fontFamily: font, fontSize: 13 }}
+        >
+          <Link href={`/portal/bookings/${id}`} style={{ color: '#129AF1', textDecoration: 'none' }}>
+            THE JOURNEY
+          </Link>
+          <Booked b={booking} />
+        </div>
+      )}
       <AskedGoods goods={asked} />
       <SharedShipmentCard shipmentId={id} initial={shared} isLogisticsManager={isManager} />
     </div>

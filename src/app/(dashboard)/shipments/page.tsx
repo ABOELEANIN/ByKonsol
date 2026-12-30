@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { ShipmentBoard, type Board, type ToShip } from '@/features/shipments/list'
 import {
   mayCreateShipments,
+  myBookings,
   mayPlanShipments,
   ordersToShip,
   shipmentBoard,
@@ -53,10 +54,11 @@ export default async function ShipmentsPage(props: { searchParams: Promise<Asked
   const asked = await props.searchParams
   const [wanted, find] = [one(asked.tab), one(asked.find)]
   const supabase = await createClient()
-  const [list, toShip, shared, mayCreate, plans, me] = await Promise.all([
+  const [list, toShip, shared, booked, mayCreate, plans, me] = await Promise.all([
     shipmentBoard(supabase, { tab: ['SHARED', 'ORDERS'].includes(wanted) ? '' : wanted, search: find }),
     ordersToShip(supabase, { search: find }),
     shipmentsSharedWithMe(supabase),
+    myBookings(supabase),
     createsShipments(supabase),
     mayPlanShipments(supabase),
     getMe(),
@@ -115,6 +117,7 @@ export default async function ShipmentsPage(props: { searchParams: Promise<Asked
       <ShipmentBoard
         first={first}
         shared={needed(shared) ?? []}
+        bookings={needed(booked) ?? []}
         toShip={recordOf<ToShip>(needed(toShip))}
         {...{ wanted, find }}
         whole={mayOpenWholeRequest(me)}

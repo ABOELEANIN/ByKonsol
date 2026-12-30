@@ -739,7 +739,7 @@ fn_booking_send(p_shipment uuid, p_blank boolean, p jsonb)>jsonb
 fn_booking_step(p_shipment uuid, p_code text, p_on date)>jsonb
 fn_booking_ucrd_save(p_shipment uuid, p_no text)>jsonb
 fn_my_booking(p_shipment uuid)>jsonb
-fn_my_bookings()>TABLE(id uuid, reference text, from_name text, module text, mot text, sent_at timestamp with time zone, is_open boolean, blank boolean, answered_at timestamp with time zone)
+fn_my_bookings()>TABLE(id uuid, reference text, from_name text, module text, mot text, sent_at timestamp with time zone, is_open boolean, blank boolean, answered_at timestamp with time zone, no text)
 fn_shipment_booking(p_shipment uuid)>jsonb
 fn_shipment_booking_save(p_shipment uuid, p jsonb)>jsonb
 fn_shipment_order_details(p_shipment uuid)>jsonb

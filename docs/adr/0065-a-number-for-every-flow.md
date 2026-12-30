@@ -14,8 +14,8 @@ is planned with date and hour.
 - FOU: the Logistics team fills in the UCRD number before the booking is requested, one number of 19 digits for the shipment. Without it `public.fn_booking_send` refuses the request. It is asked for
   when the goods leave Egypt. It is kept in `ops.shipment_reference` (type `UCR`), where customs reads it already; a draft declaration follows a correction.
 - The app says UCRD everywhere. The stored code and the column names stay `UCR` and `ucr_no`: they are not shown, and customs files use them.
-- LIN and LOU: a trigger on `public.shipments` gives the number, such as `NIL-LCN-0001`: the short name of the organization, `LCN` (local consignment number) and one count for each organization. It is
-  a reference of type `LCN` of the shipment. The shipments from before got theirs in the order they were made. A shipping request has none.
+- LIN and LOU: a trigger on `public.shipments` gives the number, such as `NIL-LCND-0001`: the short name of the organization, `LCND` (Local Consignment Number Document; `LCN` until the owner renamed it on 30 December 2026) and one count for each organization. It is
+  a reference of type `LCND` of the shipment. The shipments from before got theirs in the order they were made. A shipping request has none.
 - `public.fn_shipment_booking` says which dates have an hour: the cut-offs of a foreign shipment, the arrival of a local one.
 
 ## Other ways looked at

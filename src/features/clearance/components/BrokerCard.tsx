@@ -1,8 +1,8 @@
-import { JOB_STEPS } from '@/features/providers'
 import { Badge, Btn, C, Td } from '@/shared/ui/kit'
 import { Card, Hint, Table, Value, Word } from '@/shared/ui/register'
 import type { Opened } from '../hooks/useFiles'
 import { reportOf, say, type Report } from '../lib/files'
+import { REPORTS } from '../lib/words'
 import { Plain } from './parts'
 
 function ReportRow({ m, r }: { m: Opened; r: Report }) {
@@ -11,7 +11,7 @@ function ReportRow({ m, r }: { m: Opened; r: Report }) {
     <tr>
       <Plain>{r.on}</Plain>
       <Td style={{ color: C.text }}>
-        <Word>{say(JOB_STEPS, r.code)}</Word>
+        <Word>{say(REPORTS, r.code)}</Word>
       </Td>
       <Plain>{r.reference}</Plain>
       <Plain>{r.note}</Plain>

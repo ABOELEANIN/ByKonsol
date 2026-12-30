@@ -133,12 +133,12 @@ it('asks for the UCRD number of an export before a booking is requested', async 
 })
 
 it('shows the number the app gave a shipment at home, for the Logistics team and the service provider', async () => {
-  const page = await card(journey({ lcn: 'NIL-LCN-0001' }))
-  expect(page.text()).toContain('NIL-LCN-0001')
+  const page = await card(journey({ lcn: 'NIL-LCND-0001' }))
+  expect(page.text()).toContain('NIL-LCND-0001')
   expect(page.button('REQUEST A BOOKING')).toBeTruthy()
-  const portal = await partOf(Booking, { booking: mine({ acids: null, lcn: 'NIL-LCN-0001' }) })
-  expect(portal.text()).toContain('LOCAL CONSIGNMENT NUMBER (LCN)')
-  expect(portal.text()).toContain('NIL-LCN-0001')
+  const portal = await partOf(Booking, { booking: mine({ acids: null, lcn: 'NIL-LCND-0001' }) })
+  expect(portal.text()).toContain('LOCAL CONSIGNMENT NUMBER DOCUMENT (LCND)')
+  expect(portal.text()).toContain('NIL-LCND-0001')
 })
 
 it('requests one bill for each shipper, with its originals and copies', async () => {
