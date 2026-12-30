@@ -80,7 +80,7 @@ export type Ship = {
   /** a real shipment: latitude and longitude of its two ports, null when a port is missing */
   ends?: (number | null)[] | null
   cx?: Cx | null
-  /** an import: its days at the port of arrival */
+  /** an import: its days at the port of arrival; an FCL export: at the port of loading */
   port?: Port | null
 }
 export type Carrier = {

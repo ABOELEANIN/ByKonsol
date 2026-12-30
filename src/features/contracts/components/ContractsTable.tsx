@@ -115,7 +115,7 @@ function Row({ c, m, tenantId }: { c: Contract; m: Contracts; tenantId: string }
           <Badge>{labelIn(PARTY, c.party_kind)}</Badge>
           {c.tenant_id && c.is_tariff && <Badge color={C.purple}>Tariff</Badge>}
           {!c.tenant_id && <Badge color={C.purple}>Published tariff</Badge>}
-          {c.is_standard && <Badge color={C.green}>Standard for every FCL import</Badge>}
+          {c.is_standard && <Badge color={C.green}>Standard for every FCL import and export</Badge>}
           {isOver(c, todayIso()) && <Badge color={C.red}>Expired</Badge>}
         </div>
       </Td>

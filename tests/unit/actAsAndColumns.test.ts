@@ -831,6 +831,11 @@ describe('the days at a port', () => {
     expect(line.text() === '').toBe('back' in port)
   })
 
+  it('an export was loaded in its free days', async () => {
+    const { s } = ship({ free: 14, out: at(4), back: at(4) })
+    expect((await draw(ShipPortDays, { s: { ...s, direction: 'EXPORT' } })).text()).toMatch(/Loaded in the free days/)
+  })
+
   it('two timers for each container, which run', async () => {
     const box = (no: string, days: number) => ({ no, size: '40HC', at: at(10), ends: at(-days), back: null, out: null })
     const p = await draw(ShipPortDays, ship({ each: [box('TESTU0000011', 4), box('TESTU0000022', 2)] }))
