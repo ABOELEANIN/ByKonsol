@@ -9,6 +9,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 - External organizations of the own country show where they are behind their name, on every page and on My MAP: (MNL) mainland, (FZN) free zone, (EZN) economic zone. It is chosen in the window of the
   organization, part MAINLAND OR ZONE. Printed papers and files keep the registered name.
+- My MAP calls a shipment that customs has cleared Released, no longer Cleared by customs, in all 12 languages.
 - The names, numbers and notes of the sample organizations no longer hold the word demo; an approval made up for them says Sample data. Try a demo on the sign-in page stays.
 - SHIPMENTS has a new first tab, 0_ORDERS: the approved purchase and sales orders with goods that are on no shipping request or shipment yet, in five groups by the week of their readiness day (Saturday to Thursday):
   DELAYED 2 WEEKS, DELAYED 1 WEEK, READY, READY NEXT WEEK and NOT READY. An opened order shows what is left to ship and starts a shipping request.
