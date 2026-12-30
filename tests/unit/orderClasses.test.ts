@@ -70,6 +70,10 @@ describe('rules for machinery, tools and samples', () => {
     expect(page.button('APPROVE')).toBeUndefined()
     expect(page.button('EDIT')).toBeDefined()
     await page.leave()
+    // the Portal Super Admin approves the own rule too: the database names nobody who may not
+    await open({ ...HOME, me: null })
+    expect(page.button('APPROVE')).toBeDefined()
+    await page.leave()
     await open(HOME)
     await page.press('APPROVE')
     expect(sent('fn_order_class_step')).toEqual({ p: { id: 'r1', action: 'APPROVE', note: '' } })

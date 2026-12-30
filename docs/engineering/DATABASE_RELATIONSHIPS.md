@@ -1,6 +1,6 @@
 # How the tables hang together
 
-Made from the foreign keys of the database after migration `20261231090000_goods_under_customs_control` by `npm run db:docs`. Do not edit by hand. Links to the organization and to people
+Made from the foreign keys of the database after migration `20261231110000_super_admin_approves_anything` by `npm run db:docs`. Do not edit by hand. Links to the organization and to people
 are left out: every table has them.
 
 ## Approved orders and shipments

@@ -268,6 +268,11 @@ describe('guarantees and claims', () => {
     await open('GUARANTEES', { guarantees: [{ ...GUARANTEE, waits: { ...waits, amount: null, mine: false } }] })
     expect(page.button('TAKE BACK')).toBeUndefined()
     expect(page.at.querySelector('a[href="/approvals"]')).not.toBeNull()
+    await page.leave()
+    // the Portal Super Admin takes the own change back or approves it
+    await open('GUARANTEES', { guarantees: [{ ...GUARANTEE, waits: { ...waits, own_ok: true } }] })
+    expect(page.button('TAKE BACK')).toBeDefined()
+    expect(page.at.querySelector('a[href="/approvals"]')).not.toBeNull()
   })
 
   it('a use names its declaration; an extension asks for the new last day instead', async () => {

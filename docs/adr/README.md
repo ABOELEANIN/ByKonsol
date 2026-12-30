@@ -83,5 +83,6 @@ supersedes it.
 | [0075](0075-detention-after-the-port.md)                             | An import has demurrage in the port and detention after it, with one total of free days     | Accepted |
 | [0076](0076-free-days-of-exports.md)                                 | An FCL export has 7 free days of storage and 10 of detention, each from its own day         | Accepted |
 | [0077](0077-goods-under-customs-control.md)                          | A customs file keeps the goods that no module counts, until customs is settled              | Accepted |
+| [0078](0078-the-super-admin-approves-anything.md)                    | The Portal Super Admin approves everything that waits for a second person                   | Accepted |
 
 Template: copy [`template.md`](template.md).
