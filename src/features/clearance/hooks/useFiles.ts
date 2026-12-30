@@ -8,9 +8,10 @@ import { errMsg } from '@/shared/ui/kit'
 import { useWindow } from '@/shared/ui/useWindow'
 import * as data from '../data/files'
 import { movementOf, sentMovement, type CustomsFile, type Home, type RuleRow } from '../lib/files'
+import { useGoods } from './useGoods'
 
-export type Tab = 'FILES' | 'RULES'
-export type Part = 'ROUTE' | 'CHECKLIST' | 'CUSTOMS' | 'MODULES' | 'PAPERS' | 'HISTORY'
+export type Tab = 'FILES' | 'STOCK' | 'RULES'
+export type Part = 'ROUTE' | 'CHECKLIST' | 'GOODS' | 'CUSTOMS' | 'MODULES' | 'PAPERS' | 'HISTORY'
 
 /** The page CUSTOMS FILES: the list, one open file, and every change that can be made */
 export function useFiles(flash: (msg: string, ok?: boolean) => void) {
@@ -59,15 +60,35 @@ export function useFiles(flash: (msg: string, ok?: boolean) => void) {
     return !error
   }
   const papers = usePapers({ db, organization: home?.organization ?? '', busy, flash, change: run })
+  const work = useGoods({ db, file, shown: part === 'GOODS', flash, run })
   const id = file?.file.id ?? ''
+  async function open(of: string, at: Part = 'ROUTE') {
+    setPart(at)
+    await read(of)
+  }
   return {
+    ...work,
     ...{ home, file, rules, why, load, tab, part, setPart, busy, movement, papers, item, fact, showRules },
     showFiles: () => setTab('FILES'),
-    open: async (of: string) => {
-      setPart('ROUTE')
-      await read(of)
+    showControl: () => {
+      setTab('STOCK')
+      void work.showStock()
     },
-    close: () => setFile(null),
+    open,
+    /** Opens the file for the next step of released goods */
+    nextFile: async () => {
+      const got: { id?: string | null } = {}
+      const done = await run(async () => {
+        const { data: made, error } = await data.nextFile(db, id)
+        got.id = made
+        return { error }
+      })
+      if (done && got.id) await open(got.id)
+    },
+    close: () => {
+      setFile(null)
+      if (tab === 'STOCK') void work.showStock()
+    },
     typeMovement: (more: Values) => setMovement(was => ({ ...was, ...more })),
     saveMovement: () => run(() => data.saveMovement(db, sentMovement(movement))),
     choose: (route: string, purpose: string) => run(() => data.chooseRoute(db, { id, route, purpose })),

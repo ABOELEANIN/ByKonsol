@@ -6,18 +6,23 @@ import { useFiles, type Loaded, type Tab } from '../hooks/useFiles'
 import { FileDetail } from './FileDetail'
 import { FilesList } from './FilesList'
 import { RulesTab } from './RulesTab'
+import { StockTab } from './StockTab'
 
 const TABS: [Tab, string][] = [
   ['FILES', 'CUSTOMS FILES'],
+  ['STOCK', 'UNDER CUSTOMS CONTROL'],
   ['RULES', 'ROUTES AND RULES'],
 ]
+const PAGES = { FILES: FilesList, STOCK: StockTab, RULES: RulesTab }
 
 function Shown({ m }: { m: Loaded }) {
   if (m.file) return <FileDetail m={{ ...m, file: m.file }} />
+  const Page = PAGES[m.tab]
+  const go = { FILES: m.showFiles, STOCK: m.showControl, RULES: () => void m.showRules() }
   return (
     <>
-      <Tabs tabs={TABS} at={m.tab} go={tab => (tab === 'RULES' ? void m.showRules() : m.showFiles())} />
-      {m.tab === 'FILES' ? <FilesList m={m} /> : <RulesTab m={m} />}
+      <Tabs tabs={TABS} at={m.tab} go={tab => go[tab]()} />
+      <Page m={m} />
     </>
   )
 }

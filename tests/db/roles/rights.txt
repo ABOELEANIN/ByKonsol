@@ -437,7 +437,10 @@ read | cst.export_receipt | SL
 read | cst.exposure | SL
 read | cst.exposure_answer | SL
 read | cst.exposure_event | SL
+read | cst.file_account | SLDIXOU
 read | cst.file_fit | SLDIXOU
+read | cst.file_lot | SL
+read | cst.file_move | SL
 read | cst.file_route | SLDIXOU
 read | cst.file_step | SLDIXOU
 read | cst.finance_notice | SL

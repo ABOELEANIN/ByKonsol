@@ -45,7 +45,7 @@ export type Source = {
   evidence: string
   status: string
 }
-type Rule = { code: string; regime: string | null; built: 'LEDGER' | 'FILE'; sources: Source[] }
+type Rule = { code: string; regime: string | null; built: 'LEDGER' | 'COUNT' | 'FILE'; sources: Source[] }
 export type Route = Rule & { needs_earlier: boolean; fits: Partial<Record<string, Verdict>> }
 export type RuleRow = Rule & { direction: string; version: number; modules: string[]; fits: Route['fits'] }
 export type Item = {
@@ -101,7 +101,7 @@ export type CustomsFile = {
     verdict: Verdict | null
     rules: { sources: Source[] } | null
     regime: string | null
-    built: 'LEDGER' | 'FILE' | null
+    built: 'LEDGER' | 'COUNT' | 'FILE' | null
     owner_id: string | null
     due_on: string | null
     ready_at: string | null
