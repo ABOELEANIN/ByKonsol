@@ -7,6 +7,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- For exports (FOU), the step in which customs clears the goods moved from STEP 4 to STEP 5. Customs gets the shipment before the goods go on board, and registration and release of the ECD set its customs days.
 - CUSTOMS FILES is the start of customs and compliance. The end of STEP 4 of a FIN or FOU shipment opens its customs file. It asks where the goods are, where they go and what happens to them, shows the routes that
   fit with their reason and legal source, brings the checklist, keeps what customs did with its proof, and leads to the compliance modules that apply. When no route fits, a second person decides after a legal review.
   Nothing is sent to customs, and no lawyer has approved the rules yet.

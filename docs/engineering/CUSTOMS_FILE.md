@@ -8,17 +8,17 @@ What the page `/customs/files` covers of the Egyptian customs scenarios, and wha
 
 ## Where it stands
 
-| Part                                                                                          | State                                                                |
-| --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Opened by the end of STEP 4 of FIN and FOU, never without a shipment                          | Built, tested                                                        |
-| First question, routes that fit with reason and source, no silent ordinary release            | Built, tested                                                        |
-| Legal review when nothing fits; a second person agrees, says ready and closes                 | Built, tested                                                        |
-| Checklist of the route, papers with a last valid day, split into parts                        | Built, tested                                                        |
-| What customs did, written down by a person with its proof; holds; packages that did not leave | Built, tested                                                        |
-| Way to the twelve compliance modules                                                          | Built: links to the modules that apply                               |
-| Quantities and money of a route                                                               | In the modules, for the routes marked LEDGER only                    |
-| Sending to Nafeza, answers of the authorities, payment                                        | Not built, not simulated: no official interface was given            |
-| Duty and tax amounts                                                                          | Not calculated by the file. What is not known stays open, never zero |
+| Part                                                                                                               | State                                                                |
+| ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| Opened by the end of STEP 4 of FIN, or when FOU goods are ready to be cleared for export, never without a shipment | Built, tested                                                        |
+| First question, routes that fit with reason and source, no silent ordinary release                                 | Built, tested                                                        |
+| Legal review when nothing fits; a second person agrees, says ready and closes                                      | Built, tested                                                        |
+| Checklist of the route, papers with a last valid day, split into parts                                             | Built, tested                                                        |
+| What customs did, written down by a person with its proof; holds; packages that did not leave                      | Built, tested                                                        |
+| Way to the twelve compliance modules                                                                               | Built: links to the modules that apply                               |
+| Quantities and money of a route                                                                                    | In the modules, for the routes marked LEDGER only                    |
+| Sending to Nafeza, answers of the authorities, payment                                                             | Not built, not simulated: no official interface was given            |
+| Duty and tax amounts                                                                                               | Not calculated by the file. What is not known stays open, never zero |
 
 ## Routes
 
@@ -107,7 +107,7 @@ purpose in the texts that were read: every purpose waits for a review.
 
 ```mermaid
 flowchart TD
-  A[STEP 4 of FIN or FOU ends] --> B[Customs file opens]
+  A[STEP 4 of FIN ends, or FOU goods are ready to be cleared for export] --> B[Customs file opens]
   B --> C{Where are the goods, where do they go, what happens to them?}
   C -->|routes fit| D[A person takes a route and a purpose]
   C -->|nothing fits| E[Legal review by a second person]
