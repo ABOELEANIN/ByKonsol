@@ -6188,6 +6188,7 @@ export type Database = {
           is_open: boolean | null
           blank: boolean | null
           answered_at: string | null
+          no: string | null
         }[]
       }
       fn_my_map: {

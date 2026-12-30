@@ -361,3 +361,21 @@ it('what other organizations share has its own tab', async () => {
   expect(window.location.search).toBe('?tab=SHARED')
   expect(asked()).toEqual([])
 })
+
+it('starts a service provider with the bookings it has to fill in and what is shared with it', async () => {
+  db()
+  const base = { from_name: 'Nile Trading', module: 'LOU', mot: 'DOM', sent_at: '2026-12-30T08:20:00Z' }
+  const booking = { ...base, id: 's9', reference: 'NIL-LOU-DOM-0009', no: 'NIL-LCND-0035', is_open: true }
+  const shared = [
+    { ...{ shipment_id: 's9', reference: 'NIL-LOU-DOM-0009', owner_name: 'Nile Trading', role: 'trucker' } },
+  ].map(s => ({ ...s, status: 'PENDING', my_run: null, created_at: '2026-12-30T08:05:00Z' }))
+  const more = { shared, bookings: [{ ...booking, blank: true, answered_at: null }] }
+  const none = board('TRIGGER', [], { tabs: [] })
+  const p = await show(none, more)
+  expect(p.text()).toContain('NIL-LCND-0035')
+  const todo = [...p.at.querySelectorAll('a')].find(a => a.textContent === 'FILL IN THE DETAILS')
+  expect(todo?.getAttribute('href')).toBe('/portal/bookings/s9')
+  // with shipments of its own, or another tab in the address, the page starts there
+  expect((await show(board('TRIGGER', [row(1)]), more)).text()).not.toContain('NIL-LCND-0035')
+  expect((await show(none, { ...more, wanted: 'JOURNEY' })).text()).not.toContain('NIL-LCND-0035')
+})

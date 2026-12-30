@@ -5,7 +5,7 @@ import { Moment } from '../detail/fields'
 import { font } from '../detail/look'
 
 type Request = NonNullable<Awaited<ReturnType<typeof myTenders>>['data']>[number]
-type Booking = NonNullable<Awaited<ReturnType<typeof myBookings>>['data']>[number]
+export type Booking = NonNullable<Awaited<ReturnType<typeof myBookings>>['data']>[number]
 const cell: React.CSSProperties = {
   ...{ padding: '12px 16px', textAlign: 'start', fontFamily: font, fontSize: 13, color: 'var(--byk-text)' },
   ...{ borderBottom: '1px solid var(--byk-border)' },
@@ -57,13 +57,19 @@ function Table({
   )
 }
 
-type FirstProps = { href: string; name: string | null; r: Pick<Request, 'from_name' | 'module' | 'mot'> }
-const First = ({ href, name, r }: FirstProps) => (
+type FirstProps = {
+  href: string
+  name: string | null
+  no?: string | null
+  r: Pick<Request, 'from_name' | 'module' | 'mot'>
+}
+const First = ({ href, name, no, r }: FirstProps) => (
   <>
     <td translate="no" style={cell}>
       <Link href={href} style={{ color: '#129AF1', textDecoration: 'none' }}>
         {name}
       </Link>
+      {no && <div style={{ fontSize: 12, color: 'var(--byk-dim)' }}>{no}</div>}
     </td>
     <td translate="no" style={cell}>
       {r.from_name}
@@ -99,11 +105,17 @@ export function RequestList({ requests }: { requests: Request[] }) {
   )
 }
 
-function Booked({ b }: { b: Booking }) {
+const todo: React.CSSProperties = {
+  ...{ display: 'inline-block', padding: '7px 14px', borderRadius: 6, background: '#F97316', color: '#111827' },
+  ...{ fontFamily: font, fontWeight: 700, fontSize: 12, textDecoration: 'none' },
+}
+export function Booked({ b }: { b: Pick<Booking, 'id' | 'is_open' | 'blank' | 'answered_at'> }) {
   if (b.answered_at) return <span style={{ color: '#22C55E' }}>ANSWERED</span>
   if (!b.is_open) return <span style={{ color: 'var(--byk-dim)' }}>CLOSED</span>
   return (
-    <span style={{ color: '#F97316', fontWeight: 700 }}>{b.blank ? 'FILL IN THE DETAILS' : 'CONFIRM THE BOOKING'}</span>
+    <Link href={`/portal/bookings/${b.id}`} style={todo}>
+      {b.blank ? 'FILL IN THE DETAILS' : 'CONFIRM THE BOOKING'}
+    </Link>
   )
 }
 
@@ -116,7 +128,7 @@ export function BookingList({ bookings }: { bookings: Booking[] }) {
       heads={['SHIPMENT', 'FROM', 'MODE', 'REQUESTED ON', 'STATUS']}
       rows={bookings.map(b => (
         <tr key={b.id}>
-          <First href={`/portal/bookings/${b.id}`} name={b.reference} r={b} />
+          <First href={`/portal/bookings/${b.id}`} name={b.reference} no={b.no} r={b} />
           <td style={cell}>
             <Moment at={b.sent_at} />
           </td>

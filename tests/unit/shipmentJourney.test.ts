@@ -201,10 +201,26 @@ it('lets the service provider confirm what was asked, as long as it is open', as
 
 it('lists the requests in the portal with what is to be done', async () => {
   const row = { id: 's1', reference: 'NIL-FIN-FCL-0001', from_name: 'Nile Foods', module: 'FIN', mot: 'FCL' }
-  const one = { ...row, sent_at: '2026-12-28T10:00:00Z', is_open: true, blank: true, answered_at: null }
+  const one = {
+    ...row,
+    sent_at: '2026-12-28T10:00:00Z',
+    is_open: true,
+    blank: true,
+    answered_at: null,
+    no: 'NIL-LCND-0001',
+  }
   const bookings = [one, { ...one, id: 's2', blank: false }, { ...one, id: 's3', is_open: false }]
   const page = await partOf(BookingList, { bookings: [...bookings, { ...one, id: 's4', answered_at: one.sent_at }] })
-  for (const part of ['FILL IN THE DETAILS', 'CONFIRM THE BOOKING', 'CLOSED', 'ANSWERED', 'NIL-FIN-FCL-0001'])
+  for (const part of [
+    'FILL IN THE DETAILS',
+    'CONFIRM THE BOOKING',
+    'CLOSED',
+    'ANSWERED',
+    'NIL-FIN-FCL-0001',
+    'NIL-LCND-0001',
+  ])
     expect(page.text()).toContain(part)
   expect(page.at.querySelector('a')?.getAttribute('href')).toBe('/portal/bookings/s1')
+  const todo = [...page.at.querySelectorAll('a')].find(a => a.textContent === 'FILL IN THE DETAILS')
+  expect(todo?.getAttribute('href')).toBe('/portal/bookings/s1')
 })

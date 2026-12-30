@@ -13,6 +13,7 @@ import { dim } from './look'
 import { ShipmentLine } from './ShipmentLine'
 import { SharedTable, type Shared } from './ShipmentTables'
 import { StatusTabs } from './StatusTabs'
+import { BookingList, type Booking } from '../portal/RequestList'
 
 const OrdersToShip = dynamic(() => import('./OrdersToShip'))
 
@@ -80,6 +81,8 @@ function Lines({ m, whole }: { m: BoardState; whole: boolean }) {
 type Props = {
   first: Board
   shared: Shared[]
+  /** The bookings that are requested from my organization, when it is a service provider */
+  bookings?: Booking[]
   /** The orders with goods still to ship, counted; empty for a person without work in this organization */
   toShip: ToShip | null
   wanted: string
@@ -88,16 +91,26 @@ type Props = {
   whole: boolean
 }
 /** SHIPMENTS: a tab for each status, and under it its shipments, which open on what has to be done */
-export function ShipmentBoard({ first, shared, toShip, wanted, find = '', whole }: Props) {
+export function ShipmentBoard({ first, shared, bookings = [], toShip, wanted, find = '', whole }: Props) {
   const { flash, node } = useToast()
   const moved = useCallback(() => flash('Saved. It went on to its next status.'), [flash])
-  const m = useBoard(first, wanted === SHARED && !shared.length ? '' : wanted, moved, find)
+  // an organization without shipments of its own, such as a service provider, starts with what is shared with it
+  const guest = !wanted && !find && !first.tabs.length && !countOf(toShip)
+  const m = useBoard(
+    first,
+    !shared.length && wanted === SHARED ? '' : guest && shared.length ? SHARED : wanted,
+    moved,
+    find,
+  )
   const orders = useToShip(toShip, m.query)
   return (
     <>
       <StatusTabs tabs={tabsOf(m.board.tabs, shared.length, countOf(orders.counts))} at={m.tab} go={m.go} />
       {m.tab === SHARED ? (
-        <SharedTable shipments={shared} />
+        <>
+          {bookings.length > 0 && <BookingList bookings={bookings} />}
+          <SharedTable shipments={shared} />
+        </>
       ) : (
         <>
           <Filters m={m} />

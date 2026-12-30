@@ -43,6 +43,7 @@ import {
   contractChoices,
   getShared,
   issuedGoods,
+  myBookings,
   shipmentCourier,
   shipmentDetail,
   shipmentFile,
@@ -152,8 +153,9 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
 
   if (!shipment) {
     if (!shared) notFound()
-    const asked = rowsOf<Asked>((await issuedGoods(supabase, id)).data)
-    return <SharedOnly {...{ id, shared, isManager, asked }} />
+    const [goods, booked] = await Promise.all([issuedGoods(supabase, id), myBookings(supabase)])
+    const booking = needed(booked)?.find(b => b.id === id)
+    return <SharedOnly {...{ id, shared, isManager, asked: rowsOf<Asked>(goods.data), booking }} />
   }
   const elsewhere = placeFor(shipment, me)
   if (elsewhere) redirect(elsewhere)

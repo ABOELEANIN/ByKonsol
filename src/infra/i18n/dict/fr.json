@@ -12403,7 +12403,7 @@
   "Cost, Insurance and Freight": "Coût, assurance et fret",
   "ON THIS REQUEST": "SUR CETTE DEMANDE",
   "NUMBER OF THE SHIPMENT": "NUMÉRO DE L’EXPÉDITION",
-  "LOCAL CONSIGNMENT NUMBER (LCN)": "NUMÉRO D’ENVOI LOCAL (LCN)",
+  "LOCAL CONSIGNMENT NUMBER DOCUMENT (LCND)": "DOCUMENT DU NUMÉRO D’ENVOI LOCAL (LCND)",
   "ARRIVAL AT THE FACILITY (ETA)": "ARRIVÉE AU SITE (ETA)",
   "This UCRD number belongs to another shipment": "Ce numéro UCRD appartient à une autre expédition",
   "This shipment has no UCRD number": "Cette expédition n’a pas de numéro UCRD",
