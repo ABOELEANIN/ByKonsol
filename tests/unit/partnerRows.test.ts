@@ -5,7 +5,9 @@ import { unread } from '@/shared/lib/answers'
 describe('rows of an external organization at a customer', () => {
   it('asks for what is missing, one thing at a time', () => {
     expect(missingIn('PRB', {})).toBe('Type the branch name')
-    expect(missingIn('PRB', { BRN_NAME: 'Port' })).toBe('')
+    expect(missingIn('PRB', { BRN_NAME: 'Port' })).toBe('Choose a UN/LOCODE or a location for this site')
+    expect(missingIn('PRB', { BRN_NAME: 'Port', UNL_CODE: 'EGPSD' })).toBe('')
+    expect(missingIn('PRB', { BRN_NAME: 'Port', LOC_CODE: 'GATE' })).toBe('')
     expect(missingIn('PDP', { PDP_NAME: 'Export' })).toBe('Choose the branch')
     expect(missingIn('PDP', { BRN_CODE: 'B' })).toBe('Type the department name')
     expect(missingIn('PUS', { BRN_CODE: 'B' })).toBe('Type the full name')

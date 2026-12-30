@@ -9,6 +9,8 @@ import { Input } from '@/shared/ui/kit'
 
 export type Port = {
   code: string
+  /** What people read instead of the code */
+  shown?: string
   name: string
   country: string
   country_name: string
@@ -39,7 +41,8 @@ const everyPlace: PortSearch = async (q, limit) => {
   return { list: rowsOf<Found>(answer.data).map(p => ({ ...p, kind: kindOf(p) })), why: unread(answer) }
 }
 
-const titleOf = (p: Port) => `${p.code} · ${p.name} (${p.country_name || p.country})`
+const titleOf = (p: Port) =>
+  [p.shown || p.code, p.name && `${p.name} (${p.country_name || p.country})`].filter(Boolean).join(' · ')
 
 type FoundProps = { list: Port[]; busy: boolean; none: string; value: string; onPick: (p: Port) => void }
 function FoundList({ list, busy, none, value, onPick }: FoundProps) {
@@ -88,7 +91,9 @@ function FoundList({ list, busy, none, value, onPick }: FoundProps) {
             fontFamily: "'Poppins',sans-serif",
           }}
         >
-          <span style={{ fontFamily: 'monospace', fontSize: 12, color: 'var(--byk-dim)', minWidth: 52 }}>{p.code}</span>
+          <span style={{ fontFamily: 'monospace', fontSize: 12, color: 'var(--byk-dim)', minWidth: 52 }}>
+            {p.shown || p.code}
+          </span>
           <span style={{ flex: 1, fontSize: 14 }}>
             {p.name} <span style={{ color: 'var(--byk-dim)', fontSize: 12 }}>{p.country_name || p.country}</span>
           </span>

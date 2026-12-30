@@ -52,6 +52,8 @@ fn_can_edit_orders(p_kind text, p_company uuid DEFAULT NULL::uuid)>boolean
 fn_can_manage_partner_company(p_company uuid)>boolean
 fn_can_create_shipments(p_kind text)>boolean
 fn_column_lookup(p_column uuid, p_q text DEFAULT NULL::text, p_key text DEFAULT NULL::text, p_limit integer DEFAULT 30)>TABLE(row_key text, data jsonb)
+fn_place_new(p_tenant uuid, p jsonb)>text
+fn_place_search(p_tenant uuid, p_q text, p_country text DEFAULT NULL::text, p_limit integer DEFAULT 20)>TABLE(place text, code text, name text, country text, country_name text, kind text)
 fn_shipment_start_choices()>jsonb
 fn_shipment_plan(p_shipment uuid)>jsonb
 fn_shipment_plan_save(p_shipment uuid, p jsonb)>jsonb
@@ -69,6 +71,8 @@ fn_shipment_load(p_shipment uuid)>jsonb
 fn_load_mails(p_load uuid)>TABLE(load uuid, mail_to text, name text, language text, label text, from_name text, sender uuid)
 fn_load_mailed(p_load uuid)>void
 fn_shipment_rates_save(p_shipment uuid, p jsonb)>jsonb
+fn_site_place_save(p_kind text, p_id text, p_place text)>void
+fn_sites_without_place(p_q text DEFAULT NULL::text, p_limit integer DEFAULT 50, p_offset integer DEFAULT 0)>jsonb
 fn_tender_create(p_shipment uuid, p_items text[], p_providers uuid[])>jsonb
 fn_tender_cancel(p_shipment uuid, p_tender uuid)>jsonb
 fn_provider_modes(p_rel uuid)>jsonb

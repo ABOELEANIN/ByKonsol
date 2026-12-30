@@ -3,6 +3,7 @@
 reset role;
 select set_config('request.jwt.claims', '{}', false), set_config('request.jwt.claim.sub', '', false), set_config('byk.ctx', '', false);
 insert into md.cnt (row_key, tenant_id, cnt_code, cnt_name, active) values ('TR', 'a1000000-0000-0000-0000-000000000001', 'TR', 'Türkiye', true) on conflict do nothing;
+insert into md.unl (row_key, tenant_id, unl_code, unl_name, cnt_code, cnt_name, active) values ('TRZZP', 'a1000000-0000-0000-0000-000000000001', 'TRZZP', 'Zz yer', 'TR', 'Türkiye', true);
 insert into md.sty (row_key, tenant_id, sty_code, sty_name) values ('HQ', 'a1000000-0000-0000-0000-000000000001', 'HQ', 'Head office') on conflict do nothing;
 create temp table eo as select core.org_create('Directory Mills', null, 'EG', null, t.id('BYK')) dir;
 grant select on eo to public;
@@ -38,7 +39,7 @@ select t.refused('edit organizations', 'the commercial register of another organ
 select public.fn_org_admin_delete(dir, 'identifiers', (i->>'id')::uuid) from eo, jsonb_array_elements(public.fn_org_admin_get(dir)->'identifiers') i where i->>'scheme' = 'COMM_REG';
 select t.refused('edit organizations', 'an empty number', t.part(dir, 'identifiers', '{"scheme": "TAX", "value": "-"}'), 'The number is required') from eo;
 
-select public.fn_org_admin_save(dir, 'sites', '{"name": "Main office", "site_type": "HQ", "country": "TR", "city": "Anywhere", "address": "Street 1", "phone": "1", "is_hq": true}') from eo;
+select public.fn_org_admin_save(dir, 'sites', '{"name": "Main office", "site_type": "HQ", "country": "TR", "place": "UNL:TRZZP", "city": "Anywhere", "address": "Street 1", "phone": "1", "is_hq": true}') from eo;
 select t.ok('edit organizations', 'an address is added', a->'sites'->0->>'city' = 'Anywhere' and a->'sites'->0->>'address' = 'Street 1' and (a->'sites'->0->>'is_hq')::boolean) from eo, public.fn_org_admin_get(dir) a;
 select public.fn_org_admin_save(dir, 'contacts', jsonb_build_object('name', 'Mona', 'email', 'mona@example.com', 'is_main', true, 'site_id', public.fn_org_admin_get(dir)->'sites'->0->>'id')) from eo;
 select t.ok('edit organizations', 'a contact of its own is added', a->'contacts'->0->>'email' = 'mona@example.com' and a->'contacts'->0->>'kept_by' is null) from eo, public.fn_org_admin_get(dir) a;

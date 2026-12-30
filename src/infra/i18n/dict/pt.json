@@ -12497,5 +12497,22 @@
   "This date does not belong to the shipment": "Esta data não pertence à remessa",
   "The app records this event itself, so its code cannot be changed or deleted": "O aplicativo registra este evento por conta própria, por isso o código não pode ser alterado nem excluído",
   "This event leads to a status: take it out of SHIPMENT STATUS SETTINGS first": "Este evento leva a um status: retire-o primeiro das CONFIGURAÇÕES DE STATUS DA REMESSA",
-  "EVENT CODE": "CÓDIGO DE EVENTO"
+  "EVENT CODE": "CÓDIGO DE EVENTO",
+  "CHOOSE PLACE": "ESCOLHER LOCAL",
+  "SITES WITHOUT A PLACE": "UNIDADES SEM LOCAL",
+  "NO PLACE YET": "AINDA SEM LOCAL",
+  "Only the first 100 are shown. Search to find the others.": "São mostrados apenas os primeiros 100. Pesquise para encontrar os outros.",
+  "ADD LOCATION": "ADICIONAR LOCALIZAÇÃO",
+  "No matching place. Type a UN/LOCODE or a city, or add a location.": "Nenhum local correspondente. Digite um UN/LOCODE ou uma cidade, ou adicione uma localização.",
+  "UN/LOCODE, city or location": "UN/LOCODE, cidade ou localização",
+  "Every site needs a UN/LOCODE or a location from LOCATIONS & SITES.": "Cada unidade precisa de um UN/LOCODE ou de uma localização da lista de localizações e unidades.",
+  "Search organization, site or city": "Pesquisar organização, unidade ou cidade",
+  "Choose a UN/LOCODE or a location for this site": "Escolha um UN/LOCODE ou uma localização para esta unidade",
+  "This site already has a place, or you cannot change it": "Esta unidade já tem um local ou você não pode alterá-la",
+  "This place is not in the list": "Este local não está na lista",
+  "This place is in another country than the site": "Este local fica em um país diferente do da unidade",
+  "Give both latitude and longitude, or neither": "Informe a latitude e a longitude, ou nenhuma das duas",
+  "You can view locations but not add them": "Você pode ver as localizações, mas não adicioná-las",
+  "This location code already exists": "Este código de localização já existe",
+  "City is required": "A cidade é obrigatória"
 }

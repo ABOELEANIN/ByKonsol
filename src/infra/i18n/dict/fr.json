@@ -12497,5 +12497,22 @@
   "This date does not belong to the shipment": "Cette date n’appartient pas à l’expédition",
   "The app records this event itself, so its code cannot be changed or deleted": "L’application enregistre elle-même cet événement : son code ne peut être ni modifié ni supprimé",
   "This event leads to a status: take it out of SHIPMENT STATUS SETTINGS first": "Cet événement mène à un statut : retirez-le d’abord des PARAMÈTRES DES STATUTS D’EXPÉDITION",
-  "EVENT CODE": "CODE D’ÉVÉNEMENT"
+  "EVENT CODE": "CODE D’ÉVÉNEMENT",
+  "CHOOSE PLACE": "CHOISIR LE LIEU",
+  "SITES WITHOUT A PLACE": "SITES SANS LIEU",
+  "NO PLACE YET": "PAS ENCORE DE LIEU",
+  "Only the first 100 are shown. Search to find the others.": "Seuls les 100 premiers sont affichés. Faites une recherche pour trouver les autres.",
+  "ADD LOCATION": "AJOUTER L'EMPLACEMENT",
+  "No matching place. Type a UN/LOCODE or a city, or add a location.": "Aucun lieu correspondant. Saisissez un UN/LOCODE ou une ville, ou ajoutez un emplacement.",
+  "UN/LOCODE, city or location": "UN/LOCODE, ville ou emplacement",
+  "Every site needs a UN/LOCODE or a location from LOCATIONS & SITES.": "Chaque site a besoin d'un UN/LOCODE ou d'un emplacement de la liste des emplacements et sites.",
+  "Search organization, site or city": "Rechercher une organisation, un site ou une ville",
+  "Choose a UN/LOCODE or a location for this site": "Choisissez un UN/LOCODE ou un emplacement pour ce site",
+  "This site already has a place, or you cannot change it": "Ce site a déjà un lieu, ou vous ne pouvez pas le modifier",
+  "This place is not in the list": "Ce lieu n'est pas dans la liste",
+  "This place is in another country than the site": "Ce lieu se trouve dans un autre pays que le site",
+  "Give both latitude and longitude, or neither": "Indiquez la latitude et la longitude, ou aucune des deux",
+  "You can view locations but not add them": "Vous pouvez voir les emplacements, mais pas en ajouter",
+  "This location code already exists": "Ce code d'emplacement existe déjà",
+  "City is required": "La ville est obligatoire"
 }

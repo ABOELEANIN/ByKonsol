@@ -757,7 +757,6 @@ run | fn_itemx_file_remove(uuid,bigint) | SL
 run | fn_itemx_price_remove(uuid,bigint) | SL
 run | fn_itemx_routing_save(uuid,jsonb,boolean) | SL
 run | fn_itemx_scale_save(uuid,jsonb,boolean) | SL
-run | fn_itemx_site_save(uuid,jsonb,boolean) | SL
 run | fn_layout_set_default(text,jsonb) | S
 run | fn_layouts_reset_all() | S
 run | fn_learn_legal_add(text,text,text,date,date,text,text[],uuid[],text[]) | S

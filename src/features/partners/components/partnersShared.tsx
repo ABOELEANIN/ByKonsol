@@ -78,6 +78,9 @@ export type Detail = {
     city: string | null
     country_code: string | null
     address: string | null
+    /** UNL:<UN/LOCODE> or LOC:<organization>:<location code>; empty: none chosen yet */
+    place: string | null
+    place_name: string | null
     is_hq: boolean
     is_active: boolean
   }[]

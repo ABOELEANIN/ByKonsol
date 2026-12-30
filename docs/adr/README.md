@@ -77,6 +77,7 @@ supersedes it.
 | [0069](0069-mainland-or-zone-behind-the-name.md)                     | The name of an external organization of the own country ends with (MNL), (FZN) or (EZN)     | Accepted |
 | [0070](0070-a-truck-like-a-vessel.md)                                | A truck is known by its truck number and loading date, as a ship by vessel and voyage       | Accepted |
 | [0071](0071-one-list-of-shipment-statuses.md)                        | The Portal Super Admin sets what leads to each status of a shipment                         | Accepted |
+| [0072](0072-every-site-has-a-place.md)                               | Every site has a UN/LOCODE or a location of LOCATIONS & SITES                               | Accepted |
 | [0073](0073-step-five-by-flow.md)                                    | STEP 5 is customs for FIN and FOU, unloading for LIN and loading for LOU                    | Accepted |
 
 Template: copy [`template.md`](template.md).

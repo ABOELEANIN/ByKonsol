@@ -23,7 +23,7 @@ select t.ok('goods', 'the unit is chosen in the draft and stays afterwards, what
 select t.refused('goods', 'a good in use does not become a draft again', t.good('OIL-1', '{"status": "DRAFT"}'), 'cannot go from ACTIVE to DRAFT');
 
 -- stock
-select public.fn_itemx_site_save(t.id('NILE'), jsonb_build_object('code', k, 'name', k), true) from unnest(array['cairo', 'alex']) k;
+select public.fn_itemx_site_save(t.id('NILE'), jsonb_build_object('code', k, 'name', k, 'place', 'UNL:EGZZP'), true) from unnest(array['cairo', 'alex']) k;
 select t.move('{"item_code": "oil-1", "site_code": "CAIRO", "move_type": "RECEIPT", "qty": 100, "unit_cost": 2, "currency": "USD"}') as receipt,
   t.move('{"item_code": "OIL-1", "site_code": "CAIRO", "move_type": "ISSUE", "qty": 30}') as issue,
   t.move('{"item_code": "OIL-1", "site_code": "CAIRO", "to_site": "ALEX", "move_type": "TRANSFER", "qty": 25}') as transfer,

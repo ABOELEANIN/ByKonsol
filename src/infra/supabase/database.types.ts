@@ -6688,6 +6688,29 @@ export type Database = {
         }
         Returns: string
       }
+      fn_place_new: {
+        Args: {
+          p_tenant: string | null
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_place_search: {
+        Args: {
+          p_tenant: string | null
+          p_q: string | null
+          p_country?: string | null
+          p_limit?: number | null
+        }
+        Returns: {
+          place: string | null
+          code: string | null
+          name: string | null
+          country: string | null
+          country_name: string | null
+          kind: string | null
+        }[]
+      }
       fn_portal_company_candidates: {
         Args: {
           p_q: string | null
@@ -7670,6 +7693,22 @@ export type Database = {
       }
       fn_signup_submit: {
         Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_site_place_save: {
+        Args: {
+          p_kind: string | null
+          p_id: string | null
+          p_place: string | null
+        }
+        Returns: undefined
+      }
+      fn_sites_without_place: {
+        Args: {
+          p_q?: string | null
+          p_limit?: number | null
+          p_offset?: number | null
+        }
         Returns: JsonResult
       }
       fn_step_flow: {

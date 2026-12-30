@@ -14,6 +14,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - The page of a shipment has the card DATES OF THE STATUS, where the actual dates behind its status are corrected.
 - A truck is known by its truck number and truck loading date, as a ship is by vessel and voyage. STEP 4 and the portal of the service provider ask for both, the road consignment note shows them, and shipments
   of one organization with the same two travel in one truck on My MAP.
+- Every site has a defined place: a UN/LOCODE, or a location from LOCATIONS & SITES that can be added in the same form. It is asked for sites of organizations and external organizations, customs sites and
+  warehouses. The card SITES WITHOUT A PLACE on the page LOCATIONS & SITES lists the older sites that still need one. A location can have a latitude and a longitude for My MAP.
 - External organizations of the own country show where they are behind their name, on every page and on My MAP: (MNL) mainland, (FZN) free zone, (EZN) economic zone. It is chosen in the window of the
   organization, part MAINLAND OR ZONE. Printed papers and files keep the registered name.
 - My MAP says Arrived for a shipment that reached its port, airport or site, no longer Arrived at port, in all 12 languages.

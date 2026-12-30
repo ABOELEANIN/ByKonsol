@@ -12497,5 +12497,22 @@
   "This date does not belong to the shipment": "هذا التاريخ لا يخص الشحنة",
   "The app records this event itself, so its code cannot be changed or deleted": "يسجل التطبيق هذا الحدث بنفسه، لذلك لا يمكن تغيير رمزه أو حذفه",
   "This event leads to a status: take it out of SHIPMENT STATUS SETTINGS first": "يؤدي هذا الحدث إلى حالة: أزله أولاً من إعدادات حالة الشحنة",
-  "EVENT CODE": "رمز الحدث"
+  "EVENT CODE": "رمز الحدث",
+  "CHOOSE PLACE": "اختر المكان",
+  "SITES WITHOUT A PLACE": "مواقع بلا مكان محدد",
+  "NO PLACE YET": "لا يوجد مكان بعد",
+  "Only the first 100 are shown. Search to find the others.": "تظهر أول 100 فقط. ابحث للعثور على الباقي.",
+  "ADD LOCATION": "إضافة موقع",
+  "No matching place. Type a UN/LOCODE or a city, or add a location.": "لا يوجد مكان مطابق. اكتب رمز UN/LOCODE أو مدينة، أو أضف موقعًا.",
+  "UN/LOCODE, city or location": "UN/LOCODE أو مدينة أو موقع",
+  "Every site needs a UN/LOCODE or a location from LOCATIONS & SITES.": "يحتاج كل موقع إلى رمز UN/LOCODE أو إلى موقع من قائمة المواقع.",
+  "Search organization, site or city": "ابحث عن مؤسسة أو موقع أو مدينة",
+  "Choose a UN/LOCODE or a location for this site": "اختر رمز UN/LOCODE أو موقعًا من القائمة لهذا المكان",
+  "This site already has a place, or you cannot change it": "لهذا الموقع مكان محدد بالفعل، أو لا يمكنك تغييره",
+  "This place is not in the list": "هذا المكان ليس في القائمة",
+  "This place is in another country than the site": "هذا المكان في بلد غير بلد الموقع",
+  "Give both latitude and longitude, or neither": "أدخل خط العرض وخط الطول معًا، أو اتركهما فارغين",
+  "You can view locations but not add them": "يمكنك عرض المواقع ولكن لا يمكنك إضافتها",
+  "This location code already exists": "رمز الموقع هذا موجود بالفعل",
+  "City is required": "المدينة مطلوبة"
 }
