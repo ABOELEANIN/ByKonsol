@@ -34,6 +34,11 @@ comment on column ops.consignment_unit.temperature_c is 'The temperature a reefe
 comment on column ops.consignment_unit.oversize is 'What stands out of an open top or a flat rack';
 comment on column ops.consignment_unit.last_cargo is 'What a tank carried before';
 
+-- A shipment without a load plan: the number of containers it was said to have counts until as many are known, so filling in one of two leaves two
+select pg_temp.change('ops.fn_equipment(uuid)', $a$old as (select c.code, c.n from c where c.code is not null$a$, $b$fewer as (select 1 from g where g.container_size is not null and g.container_count > (select coalesce(sum(c.n), 0) from c where c.code is not null)),
+    old as (select c.code, c.n from c where c.code is not null and not exists (select 1 from fewer)$b$,
+  $a$and g.container_count > 0 and not exists (select 1 from c where c.code is not null)$a$, $b$and exists (select 1 from fewer)$b$);
+
 -- Which details a type of equipment has, and which of them are needed
 create function ops.fn_unit_fields(p_code text, p_home boolean) returns jsonb language sql immutable set search_path to '' as $$
   select case when p_code !~ '^[0-9]' then jsonb_build_object('kind', 'TRUCK', 'show', case when p_home then '["no", "loading", "etd", "eta", "driver", "phone"]' else '["no", "loading", "etd", "eta", "driver", "phone", "seal"]' end::jsonb, 'need', '["no", "loading", "etd", "eta"]'::jsonb)
@@ -49,12 +54,16 @@ create function ops.fn_booking_units(p_shipment uuid) returns jsonb language sql
     plan as (select e.code, k::int as k, row_number() over (order by e.place, e.code, k)::int as n
       from ops.fn_equipment(p_shipment) e cross join s cross join lateral generate_series(1, least(trunc(e.quantity), 200)::int) k
       where e.code not in ('CBM', 'KGM') and (e.code ~ '^[0-9]' or s.road)),
-    have as (select r.*, row_number() over (partition by r.code order by r.line_no nulls last, r.container_no, r.id)::int as k
-      from (select u.*, coalesce(ops.fn_size_said(u.size_type), u.size_type, (select p.code from plan p order by p.n limit 1)) as code from ops.consignment_unit u cross join s
-        where u.shipment_id = p_shipment and exists (select 1 from plan) and u.unit_type = case when (select p.code from plan p order by p.n limit 1) ~ '^[0-9]' then 'CONTAINER' else 'TRAILER' end) r),
+    unit as (select u.*, coalesce(ops.fn_size_said(u.size_type), u.size_type, (select p.code from plan p order by p.n limit 1)) as code from ops.consignment_unit u
+        where u.shipment_id = p_shipment and exists (select 1 from plan) and u.unit_type = case when (select p.code from plan p order by p.n limit 1) ~ '^[0-9]' then 'CONTAINER' else 'TRAILER' end),
+    -- a row keeps the line it was saved on; the others take the free lines of their type, one after the other
+    own as (select distinct on (p.n) u.id, p.n from unit u join plan p on p.n = u.line_no and p.code = u.code order by p.n, u.id),
+    free as (select p.n, p.code, row_number() over (partition by p.code order by p.n) as k from plan p where not exists (select 1 from own o where o.n = p.n)),
+    rest as (select u.id, u.code, row_number() over (partition by u.code order by u.line_no nulls last, u.container_no, u.id) as k from unit u where not exists (select 1 from own o where o.id = u.id)),
+    have as (select u.*, coalesce(o.n, f.n) as n, r.k from unit u left join own o on o.id = u.id left join rest r on r.id = u.id left join free f on f.code = r.code and f.k = r.k),
     line as (select coalesce(p.code, h.code) as code, coalesce(p.n, 1000 + h.k) as n, h.id, h.container_no, h.party_id, h.loading_on, h.etd, h.eta, h.driver_name, h.driver_phone, h.seal_no, h.gross_kg, h.tare_kg, h.vgm_kg, h.temperature_c, h.oversize, h.last_cargo,
         s.home, p.n = 1 and s.road and s.no is not null and not exists (select 1 from have x where x.loading_on is not null) as old, s.no, s.loading
-      from plan p full join have h on h.code = p.code and h.k = p.k cross join s)
+      from plan p full join have h on h.n = p.n cross join s)
   select coalesce(jsonb_agg(jsonb_build_object('id', x.id, 'code', x.code, 'n', x.at) || ops.fn_unit_fields(x.code, x.home) || jsonb_build_object('party', x.party_id,
       'now', jsonb_build_object('no', case when x.old then x.no else x.container_no end, 'loading', case when x.old then x.loading else x.loading_on end,
         'etd', case when x.old then (ops.fn_booking_details(p_shipment) ->> 'etd')::timestamptz::date else x.etd end, 'eta', case when x.old then (ops.fn_booking_details(p_shipment) ->> 'eta')::timestamptz else x.eta end,
@@ -79,7 +88,7 @@ begin
     if l ->> 'kind' = 'CONTAINER' then
       v_no := nullif(upper(regexp_replace(coalesce(v_no, ''), '[\s-]', '', 'g')), '');
       if v_no is null and exists (select 1 from jsonb_each_text(v) e where e.value is not null) then raise exception 'Enter the number of the container' using errcode = 'BKORD'; end if;
-      if not md.fn_iso6346_ok(v_no) then raise exception 'This is not a valid container number: four letters and seven digits, the last one is a check digit' using errcode = 'BKORD'; end if;
+      if v_no is not null and not md.fn_iso6346_ok(v_no) then raise exception 'This is not a valid container number: four letters and seven digits, the last one is a check digit' using errcode = 'BKORD'; end if;
       if exists (select 1 from unnest(array['gross', 'tare', 'vgm', 'temperature']) k where v ->> k !~ '^-?[0-9]{1,9}([.][0-9]{1,3})?$' or k <> 'temperature' and v ->> k ~ '^-') then raise exception 'Enter a number' using errcode = 'BKORD'; end if;
       if (v ->> 'temperature')::numeric not between -90 and 60 then raise exception 'The temperature is between -90 and 60 degrees' using errcode = 'BKORD'; end if;
     else

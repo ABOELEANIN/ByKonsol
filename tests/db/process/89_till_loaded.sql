@@ -60,6 +60,8 @@ select t.refused('till loaded', 'the same container on two lines', t.boxes(t.box
 select t.refused('till loaded', 'a container of another type than planned', t.boxes(t.box(1, '40HC', t.iso(1))), 'equipment of the shipment was changed');
 select t.refused('till loaded', 'a fifth container', t.boxes(t.box(5, '40HC', t.iso(5))), 'equipment of the shipment was changed');
 select t.refused('till loaded', 'a weight that is no number', t.boxes(t.box(1, '20GP', t.iso(1), '{"gross": "heavy"}')), 'Enter a number');
+do $$ begin perform t.do(t.boxes(t.box(1, '20GP', '', '{"seal": ""}'), t.box(2, '20GP', t.iso(2)))); end $$;
+select t.ok('till loaded', 'the second container stays on the second line while the first is empty', t.mine() #>> '{units,0,now,no}' is null and t.mine() #>> '{units,1,now,no}' = t.iso(2), (t.mine() -> 'units')::text);
 do $$ begin perform t.do(t.boxes(t.box(1, '20GP', lower(t.iso(1)), '{"seal": "S1", "gross": "18000.5"}'), t.box(2, '20GP', t.iso(2)), t.box(3, '40HC', t.iso(3)))); end $$;
 select t.refused('till loaded', 'one of four is still missing', t.step('SHIPPER_LOADED', -3), 'every container first');
 do $$ begin perform t.do(t.boxes(t.box(4, '40HC', t.iso(4)))); perform t.do(t.boxes(t.box(1, '20GP', t.iso(2)), t.box(2, '20GP', t.iso(1)))); end $$;
