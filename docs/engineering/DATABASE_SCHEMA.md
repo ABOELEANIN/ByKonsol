@@ -1,6 +1,6 @@
 # Tables of customs, orders and work roles
 
-153 tables, made from the database after migration `20261229140000_transport_master_categories` by `npm run db:docs`. Do not edit by hand. Every column with its type: run
+153 tables, made from the database after migration `20261230180000_shipment_events_and_statuses` by `npm run db:docs`. Do not edit by hand. Every column with its type: run
 [`scripts/db-dictionary.sql`](../../scripts/db-dictionary.sql). Lots, recipes and landed cost runs are in `goods_services`, lists in `md`.
 
 ```mermaid
@@ -32,8 +32,8 @@ flowchart LR
 | `ops.movement_incident`   | 16      | Goods that left although they were held: when, how much, why they were held, who wrote it down, and how another person settled it. It gives no right to ship, declare, claim or close anything         |
 | `ops.service_bill`        | 22      | What a line, port or forwarder billed for one consignment, beside what the price of the contract gives. A bill that differs is no cost before a second person accepted it or an amount was agreed.     |
 | `ops.service_bill_event`  | 9       | What happened to a bill of a service provider, who did it and why. Never changed.                                                                                                                      |
-| `ops.contract`            | 14      | Contracts with shipping lines, ports and forwarders, and published tariffs (tenant_id empty: every organization may use them).                                                                         |
-| `ops.contract_price`      | 18      | What a contract charges for freight, clearance, insurance, storage and other work, and which kind of cost it is in the landed cost.                                                                    |
+| `ops.contract`            | 15      | Contracts with shipping lines, ports and forwarders, and published tariffs (tenant_id empty: every organization may use them).                                                                         |
+| `ops.contract_price`      | 22      | What a contract charges for freight, clearance, insurance, storage and other work, and which kind of cost it is in the landed cost.                                                                    |
 | `ops.contract_level`      | 6       | What a service provider promised: within how many days, and for how many of a hundred shipments. What happened is worked out from the shipments and is never typed in.                                 |
 
 ## Work roles and approvals
