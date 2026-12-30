@@ -1,10 +1,18 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { along, measured, straight, wayKey, withEstimates } from '@/features/my-map/lib/estimate'
-import type { MapData, Ship } from '@/features/my-map/lib/mapLib'
+import { tripOf, type MapData, type Ship } from '@/features/my-map/lib/mapLib'
 import { km, SeaMap, type Point } from '@/features/my-map/lib/seaRoute'
 import { placeNote } from '@/features/my-map/lib/shipCard'
-import { formOf, lacking, nameOfDetail, toSave, type DetailKey, type Fields } from '@/features/shipments/lib/journey'
+import {
+  formOf,
+  kindOf,
+  lacking,
+  nameOfDetail,
+  toSave,
+  type DetailKey,
+  type Fields,
+} from '@/features/shipments/lib/journey'
 
 const sea = new SeaMap(new Uint8Array(readFileSync('public/map/sea.bin')))
 const SHANGHAI: Point = [31.2, 121.33],
@@ -156,9 +164,20 @@ describe('journey of a shipment', () => {
     expect(toSave(home, form)).toEqual({ etd: '2026-12-01', eta: '2026-12-02T09:15:00.000Z' })
     expect(formOf({ fields: by('SEA', []), now: { ...now, eta } }, ['eta'])).toEqual({ eta: '2026-12-02' })
   })
+  it('has a day for the loading of a truck where a ship has its voyage', () => {
+    const [truck, ship] = [by('ROAD', ['vessel', 'voyage']), by('SEA', ['vessel', 'voyage'])]
+    expect([kindOf(truck, 'voyage'), kindOf(ship, 'voyage'), kindOf(truck, 'vessel')]).toEqual(['date', 'text', 'text'])
+    const form = formOf({ fields: truck, now: { ...now, voyage: '2026-11-30' } }, ['voyage'])
+    expect(toSave(truck, form)).toEqual({ voyage: '2026-11-30' })
+    expect(tripOf({ mode: 'LAND', voyage: '2026-11-30' })).toMatch(/30/)
+    expect(tripOf({ mode: 'LAND', voyage: '2026-11-30' })).not.toContain('2026')
+    expect(tripOf({ mode: 'SEA', voyage: '77E' })).toBe('77E')
+    expect(tripOf({ mode: 'LAND', voyage: null })).toBeNull()
+  })
   it('calls a detail as its way to travel does, and counts what is missing', () => {
     expect(nameOfDetail(by('AIR', ['carrier', 'voyage']), 'voyage')).toBe('FLIGHT')
-    expect(nameOfDetail(by('ROAD', ['vessel']), 'vessel')).toBe('TRUCK')
+    expect(nameOfDetail(by('ROAD', ['vessel']), 'vessel')).toBe('TRUCK NUMBER')
+    expect(nameOfDetail(by('ROAD', ['vessel', 'voyage']), 'voyage')).toBe('TRUCK LOADING DATE')
     expect(nameOfDetail(by('EXPRESS', ['carrier']), 'carrier')).toBe('CARRIER')
     expect(nameOfDetail(by('SEA', ['vessel']), 'docs')).toBe('DOCUMENTS CUT-OFF (DCO)')
     expect(lacking(by('SEA', ['vessel', 'voyage', 'etd']), { vessel: ' ', etd: '2026-12-01' })).toBe(2)

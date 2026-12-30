@@ -99,8 +99,12 @@ export type MyBooking = Travel & {
   goods: { name: string; qty: number | null; uom: string | null }[]
 }
 
-/** Some dates have an hour (public.fn_shipment_booking says which), every other one is a day */
-export const kindOf = (fields: Pick<Fields, 'hours'>, k: keyof DetailForm): 'text' | 'date' | 'datetime-local' => {
+/** Some dates have an hour (public.fn_shipment_booking says which), every other one is a day. A truck has its loading date in the place of a voyage. */
+export const kindOf = (
+  fields: Pick<Fields, 'hours' | 'mode'>,
+  k: keyof DetailForm,
+): 'text' | 'date' | 'datetime-local' => {
+  if (k === 'voyage' && fields.mode === 'ROAD') return 'date'
   if (fields.hours.some(h => h === k)) return 'datetime-local'
   return ['docs', 'gate', 'etd', 'eta', 'atd', 'ata', 'loading'].includes(k) ? 'date' : 'text'
 }
@@ -125,7 +129,7 @@ const FLIES = { carrier: 'AIR CARRIER', voyage: 'FLIGHT' }
 const OTHER: Record<string, Partial<Record<DetailKey, string>>> = {
   AIR: FLIES,
   EXPRESS: FLIES,
-  ROAD: { vessel: 'TRUCK' },
+  ROAD: { vessel: 'TRUCK NUMBER', voyage: 'TRUCK LOADING DATE' },
   RAIL: { vessel: 'TRAIN' },
 }
 export const nameOfDetail = (fields: Fields, k: DetailKey) =>

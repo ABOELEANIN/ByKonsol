@@ -12423,5 +12423,7 @@
   "Mainland or zone": "Материковая часть или зона",
   "Where this organization is. Its sign stands behind its name on every page: (MNL) mainland, (FZN) free zone, (EZN) economic zone.": "Где находится эта организация. Её знак стоит после названия на каждой странице: (MNL) материковая часть, (FZN) свободная зона, (EZN) экономическая зона.",
   "Not chosen yet: no sign is shown": "Ещё не выбрано: знак не показывается",
-  "Choose mainland, free zone or economic zone": "Выберите материковую часть, свободную зону или экономическую зону"
+  "Choose mainland, free zone or economic zone": "Выберите материковую часть, свободную зону или экономическую зону",
+  "TRUCK NUMBER": "НОМЕР ГРУЗОВИКА",
+  "TRUCK LOADING DATE": "ДАТА ПОГРУЗКИ ГРУЗОВИКА"
 }

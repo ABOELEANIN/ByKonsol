@@ -247,6 +247,11 @@ export const mono = "'JetBrains Mono','Roboto Mono',ui-monospace,monospace"
 export const lang = () => (typeof document !== 'undefined' && document.documentElement.lang) || 'en'
 export const fmtDate = (t?: string | number | null) =>
   t ? new Date(t).toLocaleString(lang(), { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'
+/** The voyage of a ship, or the day a truck was loaded: a day of the calendar, the same everywhere */
+export const tripOf = (s: Pick<Ship, 'mode' | 'voyage'>) =>
+  s.mode === 'LAND' && /^\d{4}-\d\d-\d\d$/.test(s.voyage ?? '')
+    ? new Date(s.voyage!).toLocaleDateString(lang(), { day: '2-digit', month: 'short', timeZone: 'UTC' })
+    : s.voyage
 export const fmtNum = (n?: number | null, d = 0) =>
   n == null ? '—' : Number(n).toLocaleString(lang(), { maximumFractionDigits: d })
 /** "2 d 4 h", "5 h 10 min" or "12 min" */

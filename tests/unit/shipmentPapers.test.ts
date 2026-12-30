@@ -94,6 +94,9 @@ describe('the papers of a shipment', () => {
     expect(kinds({ ...papers, mode: 'EXPRESS' })[2]).toBe('air_waybill')
     expect(kinds({ ...papers, mode: 'LAND' })[2]).toBe('road_consignment_note')
     expect(fact(2, 'ORIGINALS', { ...papers, mode: 'LAND' })).toBeUndefined()
+    const road = { ...papers, mode: 'LAND', vessel: 'ABC 123', voyage: '2026-05-01' }
+    expect([fact(2, 'TRUCK NUMBER', road), fact(2, 'TRUCK LOADING DATE', road)]).toEqual(['ABC 123', '2026-05-01'])
+    expect(fact(2, 'VESSEL', road)).toBeUndefined()
     expect(kinds({ ...papers, mode: null })).not.toContain('bill_of_lading')
   })
   it('without an invoice there is no packing list; a paper of somebody else is a copy', () => {

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { font, KIND_LABEL, mono, type Ship } from '../../lib/mapLib'
+import { font, KIND_LABEL, mono, tripOf, type Ship } from '../../lib/mapLib'
 
 /** One named value; nothing when it is empty */
 /** `words`: the value is a text of the app, which is translated; else it is data, which is not */
@@ -50,7 +50,7 @@ export function CarrierLink({
       {children}
       <span translate="no">
         {s.carrier_name}
-        {s.voyage ? ` · ${s.voyage}` : ''}
+        {s.voyage ? ` · ${tripOf(s)}` : ''}
       </span>
     </button>
   )

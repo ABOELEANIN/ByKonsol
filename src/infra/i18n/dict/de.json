@@ -12423,5 +12423,7 @@
   "Mainland or zone": "Festland oder Zone",
   "Where this organization is. Its sign stands behind its name on every page: (MNL) mainland, (FZN) free zone, (EZN) economic zone.": "Wo diese Organisation ist. Ihr Zeichen steht auf jeder Seite hinter ihrem Namen: (MNL) Festland, (FZN) Freizone, (EZN) Wirtschaftszone.",
   "Not chosen yet: no sign is shown": "Noch nicht gewählt: kein Zeichen wird gezeigt",
-  "Choose mainland, free zone or economic zone": "Festland, Freizone oder Wirtschaftszone wählen"
+  "Choose mainland, free zone or economic zone": "Festland, Freizone oder Wirtschaftszone wählen",
+  "TRUCK NUMBER": "LKW-NUMMER",
+  "TRUCK LOADING DATE": "LKW-LADEDATUM"
 }

@@ -12423,5 +12423,7 @@
   "Mainland or zone": "본토 또는 구역",
   "Where this organization is. Its sign stands behind its name on every page: (MNL) mainland, (FZN) free zone, (EZN) economic zone.": "이 조직이 있는 곳입니다. 모든 페이지에서 이름 뒤에 표시가 붙습니다: (MNL) 본토, (FZN) 자유무역지대, (EZN) 경제 구역.",
   "Not chosen yet: no sign is shown": "아직 선택하지 않음: 표시가 나타나지 않습니다",
-  "Choose mainland, free zone or economic zone": "본토, 자유무역지대 또는 경제 구역을 선택하세요"
+  "Choose mainland, free zone or economic zone": "본토, 자유무역지대 또는 경제 구역을 선택하세요",
+  "TRUCK NUMBER": "트럭 번호",
+  "TRUCK LOADING DATE": "트럭 적재일"
 }
