@@ -63,7 +63,7 @@ describe('the portal', () => {
     ...{ id: 'j1', no: 'TRK-1', status: 'OPEN', ref: 'S-1', module: 'FIN', mot: 'FCL', customer: 'Nile' },
     ...{ customer_id: 'n', route: null, equipment: null, given: '2026-12-01', etd: null, eta: '2026-12-09T00:00:00Z' },
     ...{ own_ref: null, responsible: null, steps: null, trips: 0, delivered: 0, next_trip: null, ready: false },
-    invoiced: null,
+    ...{ invoiced: null, booking: null },
     ...more,
   })
   const home: Home = {
@@ -85,6 +85,17 @@ describe('the portal', () => {
     expect(page.at.querySelector('a[href="/provider/invoices/new"]')).not.toBeNull()
     await page.press('CUSTOMERS')
     expect(page.text()).toContain('228.00 EGP')
+  })
+
+  it('leads to the booking whose details the customer waits for', async () => {
+    const jobs = [list({ booking: 's1', ready: true }), list({ id: 'j2' })]
+    const page = await partOf(ProviderPortal, {
+      ...{ kind: 'FFWD', home: { ...home, jobs, invoices: [] }, organization: 'Lotus' },
+    })
+    expect(page.at.querySelector('a[href="/portal/bookings/s1"]')?.textContent).toBe('Add the booking details')
+    expect(page.text()).toContain('Booking details to add')
+    const open = await partOf(JobPage, { first: job({ kind: 'FFWD', booking: 's1', to_book: true }) })
+    expect(open.at.querySelector('a[href="/portal/bookings/s1"]')?.textContent).toBe('ADD THE BOOKING DETAILS')
   })
 
   it('without the right to see money has no invoices and no amounts', async () => {

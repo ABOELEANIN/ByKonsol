@@ -101,6 +101,8 @@ export type JobRow = {
   next_trip: string | null
   ready: boolean
   invoiced: boolean | null
+  /** The shipment whose booking details the customer waits for */
+  booking: string | null
 }
 export type InvoiceStatus = 'DRAFT' | 'SENT' | 'ACCEPTED' | 'DISPUTED' | 'CANCELLED' | 'PAID'
 export const INVOICE_STATUS: Record<InvoiceStatus, [word: string, color: string]> = {
@@ -179,6 +181,8 @@ export type Job = {
   >
   /** The shipment whose booking this provider answers */
   booking: string | null
+  /** The customer asked for the booking details and has no answer yet */
+  to_book?: boolean
   cargo?: { kg: number | null; m3: number | null; packages: number | null } | null
   acids?: { name: string | null; no: string | null }[] | null
   ucrd?: string | null
@@ -260,6 +264,7 @@ export function summary(home: Home, today: string) {
   return {
     waiting: home.jobs.filter(j => j.status === 'NEW').length,
     open: home.jobs.filter(j => j.status === 'OPEN').length,
+    toBook: home.jobs.filter(j => j.booking).length,
     ready: home.jobs.filter(j => j.ready).length,
     late: home.jobs.filter(j => j.status === 'OPEN' && !!j.next_trip && j.next_trip < today).length,
     toInvoice: home.jobs.filter(j => j.status === 'DONE' && j.invoiced === false).length,
@@ -337,6 +342,7 @@ export function waitsFor(j: JobRow, kind: Kind): string {
   if (j.status === 'NEW') return 'Accept or refuse it'
   if (j.status === 'DONE' && j.invoiced === false) return 'Write the invoice'
   if (j.status !== 'OPEN') return '—'
+  if (j.booking) return 'Add the booking details'
   if (j.ready) return 'Finish the job'
   if (kind === 'TRKR') return j.trips ? 'Next trip' : 'Plan the trips'
   return STEPS[nextStep(j.steps) ?? ''] ?? '—'

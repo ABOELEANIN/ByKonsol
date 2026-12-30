@@ -13117,5 +13117,7 @@
   "+ NEW TRUCK": "+ 새 트럭",
   "+ NEW DRIVER": "+ 새 기사",
   "+ NEW TRIP": "+ 새 운행",
-  "+ NEW COST": "+ 새 비용"
+  "+ NEW COST": "+ 새 비용",
+  "Add the booking details": "예약 세부 정보를 추가하세요",
+  "Booking details to add": "추가할 예약 세부 정보"
 }

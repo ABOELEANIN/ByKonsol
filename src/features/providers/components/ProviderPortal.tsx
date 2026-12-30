@@ -27,6 +27,7 @@ function Numbers({ home, kind }: { home: Home; kind: Kind }) {
     ['Jobs in work', n.open],
     ['Ready to finish', n.ready],
   ]
+  if (kind !== 'BRKR') all.splice(1, 0, ['Booking details to add', n.toBook, n.toBook ? C.orange : undefined])
   if (kind === 'TRKR') all.push(['Trips past their day', n.late, n.late ? C.red : undefined])
   if (home.money) {
     all.push(['Finished, not invoiced yet', n.toInvoice, n.toInvoice ? C.orange : undefined])

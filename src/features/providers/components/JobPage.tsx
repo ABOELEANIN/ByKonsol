@@ -55,7 +55,7 @@ function Facts({ job }: { job: Job }) {
       right={
         job.booking && (
           <Link href={`/portal/bookings/${job.booking}`} style={link}>
-            BOOKING
+            {job.to_book ? 'ADD THE BOOKING DETAILS' : 'BOOKING'}
           </Link>
         )
       }

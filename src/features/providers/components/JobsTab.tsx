@@ -11,6 +11,12 @@ export const link = { color: C.blue, textDecoration: 'none' }
 /** What the job waits for: the next step, the next trip, or its end */
 function NextOf({ j, kind }: { j: JobRow; kind: Kind }) {
   const said = waitsFor(j, kind)
+  if (j.booking)
+    return (
+      <Link href={`/portal/bookings/${j.booking}`} style={{ ...link, fontWeight: 700 }}>
+        <Word>{said}</Word>
+      </Link>
+    )
   if (said !== 'Next trip') return <Word>{said}</Word>
   const late = !!j.next_trip && j.next_trip < todayIso()
   return (

@@ -13117,5 +13117,7 @@
   "+ NEW TRUCK": "+ NUEVO CAMIÓN",
   "+ NEW DRIVER": "+ NUEVO CONDUCTOR",
   "+ NEW TRIP": "+ NUEVO VIAJE",
-  "+ NEW COST": "+ NUEVO COSTE"
+  "+ NEW COST": "+ NUEVO COSTE",
+  "Add the booking details": "Añada los datos de la reserva",
+  "Booking details to add": "Datos de reserva por añadir"
 }

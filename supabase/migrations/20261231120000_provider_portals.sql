@@ -347,9 +347,12 @@ begin
     'jobs', coalesce((select jsonb_agg(jsonb_build_object('id', j.id, 'no', ops.fn_job_no(j.kind, j.seq), 'status', j.status, 'ref', s.reference, 'module', m.code, 'mot', s.mot_code, 'customer', ops.fn_org_name(j.tenant_id), 'customer_id', j.tenant_id,
           'from', s.port_of_loading, 'to', s.port_of_discharge, 'route', ops.fn_booking_route(s.id), 'equipment', public.fn_equipment_said(s.id), 'given', j.given_at, 'etd', d.etd, 'eta', d.eta, 'own_ref', j.own_ref, 'responsible', (select u.full_name from public.users u where u.id = j.responsible),
           'steps', case when j.kind <> 'TRKR' then ops.fn_provider_steps_of(j.id) end, 'trips', t.n, 'delivered', t.done, 'next_trip', t.next, 'ready', j.status = 'OPEN' and ops.fn_provider_job_ready(j.id),
-          'invoiced', case when v_money then exists (select 1 from ops.provider_invoice_line l join ops.provider_invoice i on i.id = l.invoice_id where l.job_id = j.id and i.status not in ('DRAFT', 'CANCELLED')) end)
-        order by j.status = 'NEW' desc, j.status = 'OPEN' desc, j.given_at desc, j.seq desc)
+          'invoiced', case when v_money then exists (select 1 from ops.provider_invoice_line l join ops.provider_invoice i on i.id = l.invoice_id where l.job_id = j.id and i.status not in ('DRAFT', 'CANCELLED')) end,
+          -- the customer asked for the booking details and has no answer yet
+          'booking', case when j.status = 'OPEN' then b.shipment_id end)
+        order by j.status = 'NEW' desc, (j.status = 'OPEN' and b.shipment_id is not null) desc, j.status = 'OPEN' desc, j.given_at desc, j.seq desc)
       from (select * from ops.provider_job x where x.provider_organization_id = v and x.kind = p_kind order by x.status in ('NEW', 'OPEN') desc, x.given_at desc, x.seq desc limit 300) j join public.shipments s on s.id = j.shipment_id join public.modules m on m.id = s.module_id
+        left join ops.booking b on b.shipment_id = s.id and b.provider_organization_id = v and b.sent_at is not null and b.answered_at is null
         cross join lateral (select max(coalesce(x.actual_at, x.planned_at)) filter (where x.event_code = 'DEPARTURE') as etd, max(coalesce(x.actual_at, x.planned_at)) filter (where x.event_code = 'ARRIVAL') as eta from ops.milestone x where x.shipment_id = s.id) d
         cross join lateral (select count(*) as n, count(x.delivered_at) as done, min(x.planned_on) filter (where x.delivered_at is null) as next from ops.provider_trip x where x.job_id = j.id) t), '[]'),
     'invoices', case when v_money then coalesce((select jsonb_agg(ops.fn_provider_invoice_row(i) order by i.status = 'DRAFT' desc, i.issued_on desc, i.created_at desc) from (select * from ops.provider_invoice x where x.provider_organization_id = v order by x.created_at desc limit 500) i), '[]') end);
@@ -396,6 +399,7 @@ begin
     -- a job that was refused or taken back shows nothing more of the shipment
     || case when j.status in ('REFUSED', 'CANCELLED') then jsonb_build_object('ref', s.reference, 'module', v_module, 'mot', s.mot_code, 'route', '[]'::jsonb, 'goods', '[]'::jsonb, 'acids', null, 'ucrd', null, 'booking', null) else
       jsonb_build_object('ref', s.reference, 'module', v_module, 'mot', s.mot_code, 'route', ops.fn_booking_route(s.id), 'equipment', public.fn_equipment_said(s.id), 'dates', ops.fn_booking_details(s.id), 'booking', (select b.shipment_id from ops.booking b where b.shipment_id = s.id and b.provider_organization_id = v),
+        'to_book', exists (select 1 from ops.booking b where b.shipment_id = s.id and b.provider_organization_id = v and b.sent_at is not null and b.answered_at is null),
         'cargo', (select jsonb_build_object('kg', c.gross_kg, 'm3', c.volume_m3, 'packages', c.packages) from ops.shipment_cargo c where c.shipment_id = s.id),
         'acids', case when j.kind <> 'TRKR' then ops.fn_booking_acids(s.id) end, 'ucrd', case when j.kind <> 'TRKR' then ops.fn_booking_ucrd(s.id) ->> 'no' end,
         'goods', coalesce((select jsonb_agg(jsonb_build_object('name', g.description, 'qty', x.quantity, 'uom', g.uom) order by g.order_no, g.line_no) from ops.shipment_line x cross join lateral ops.fn_order_lines(array[coalesce(x.po_line_id, x.so_line_id)]) g where x.shipment_id = s.id), '[]')) end

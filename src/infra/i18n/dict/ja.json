@@ -13117,5 +13117,7 @@
   "+ NEW TRUCK": "+ 新規トラック",
   "+ NEW DRIVER": "+ 新規ドライバー",
   "+ NEW TRIP": "+ 新規運行",
-  "+ NEW COST": "+ 新規費用"
+  "+ NEW COST": "+ 新規費用",
+  "Add the booking details": "予約の詳細を追加する",
+  "Booking details to add": "追加待ちの予約詳細"
 }

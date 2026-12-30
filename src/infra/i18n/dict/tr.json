@@ -13117,5 +13117,7 @@
   "+ NEW TRUCK": "+ YENİ KAMYON",
   "+ NEW DRIVER": "+ YENİ SÜRÜCÜ",
   "+ NEW TRIP": "+ YENİ SEFER",
-  "+ NEW COST": "+ YENİ MALİYET"
+  "+ NEW COST": "+ YENİ MALİYET",
+  "Add the booking details": "Rezervasyon ayrıntılarını ekleyin",
+  "Booking details to add": "Eklenecek rezervasyon ayrıntıları"
 }

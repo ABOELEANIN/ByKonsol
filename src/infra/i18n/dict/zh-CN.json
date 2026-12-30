@@ -13117,5 +13117,7 @@
   "+ NEW TRUCK": "+ 新增卡车",
   "+ NEW DRIVER": "+ 新增司机",
   "+ NEW TRIP": "+ 新增行程",
-  "+ NEW COST": "+ 新增费用"
+  "+ NEW COST": "+ 新增费用",
+  "Add the booking details": "填写订舱详情",
+  "Booking details to add": "待填写的订舱详情"
 }

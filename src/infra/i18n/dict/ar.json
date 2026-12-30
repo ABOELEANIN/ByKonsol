@@ -13117,5 +13117,7 @@
   "+ NEW TRUCK": "+ شاحنة جديدة",
   "+ NEW DRIVER": "+ سائق جديد",
   "+ NEW TRIP": "+ رحلة جديدة",
-  "+ NEW COST": "+ تكلفة جديدة"
+  "+ NEW COST": "+ تكلفة جديدة",
+  "Add the booking details": "أضف تفاصيل الحجز",
+  "Booking details to add": "تفاصيل حجز بانتظار الإضافة"
 }
