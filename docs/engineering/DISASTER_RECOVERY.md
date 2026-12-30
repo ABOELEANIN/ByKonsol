@@ -19,14 +19,14 @@ A guarantee needs point-in-time restore, a paid extra of Supabase. That is a dec
 
 ## What is kept
 
-| Part              | Where                                                                                                | How long                               |
-| ----------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| Database          | Encrypted file every night (AES-256), read back and compared after writing                           | 14 days, the first of a month one year |
-| Changes of a day  | Encrypted copy of every table that changed since the night                                           | Until the next nights                  |
-| Structure         | `supabase/migrations`; `npm run db:rebuild` builds it in seconds                                     | In Git                                 |
-| App               | This repository, and the last deployments at Vercel                                                  | In Git                                 |
-| Uploaded files    | Supabase storage, and every night on the owner's computer ([below](#the-copy-of-the-uploaded-files)) | Replaced and deleted files 30 days     |
-| Keys and settings | Vercel and Supabase; the list of names is private                                                    | —                                      |
+| Part              | Where                                                                                                 | How long                               |
+| ----------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| Database          | Encrypted file in Google Drive every night (AES-256), read back and compared after writing            | 14 days, the first of a month one year |
+| Changes of a day  | Encrypted copy of every table that changed since the night                                            | Until the next nights                  |
+| Structure         | `supabase/migrations`; `npm run db:rebuild` builds it in seconds                                      | In Git                                 |
+| App               | This repository, and the last deployments at Vercel                                                   | In Git                                 |
+| Uploaded files    | Supabase storage, and once a day encrypted in Google Drive ([below](#the-copy-of-the-uploaded-files)) | 30 days                                |
+| Keys and settings | Vercel and Supabase; the list of names is private                                                     | —                                      |
 
 ## What to do
 
@@ -50,7 +50,7 @@ Is it Vercel itself? Look at its status page and wait; nothing is lost.
 4. Put the new address and keys in the settings of Vercel and deploy the last good commit.
 5. Tell people which hours are missing.
 
-**Uploaded files are lost.** See [below](#the-copy-of-the-uploaded-files): open a few files in the folder of the copy, or put all of
+**Uploaded files are lost.** See [below](#the-copy-of-the-uploaded-files): open the copy and take a few files, or put all of
 them back with `restore.mjs`.
 
 **A key has become known.** Make a new one at its service first, put it in the settings, deploy, then end the old one. Look at the
@@ -58,22 +58,18 @@ log for its use.
 
 ## The copy of the uploaded files
 
-A Windows computer of the owner keeps it. The task "ByKonsol files copy" runs `scripts/files-copy/files-copy.ps1` every night at
-01:30; when the computer is off then, it runs as soon as it is on again. It asks the function `files-copy` at Supabase what there is,
-downloads what is new and compares every file, new and old, with its fingerprint. The files are plain files: whoever may sign in
-as the owner on that computer can open them.
+The workflow "Database backup" of the backup repository makes it once a day (`files-copy.sh` there). It asks the function `files-copy`
+at Supabase what there is, downloads every file and compares it, and stores all of them in one encrypted file in the shared drive
+"MyLogistics backups", in a folder `files-<date>_<time>`. Then it reads the stored file back and compares every file again. Copies
+are kept for 30 days. After three days without a copy the portal admins get a message in the app.
 
-In the folder: `current` (the files as they are now), `old` (replaced and deleted files, 30 days), `list of files.csv`,
-`LAST COPY.txt`, and `COPY FAILED.txt` when the last copy did not work. After three days without a copy the portal admins get a
-message in ByKonsol.
+Nobody holds a key for it: each run makes one, writes its fingerprint in `audit.files_copy` (`key_hash`) and replaces it at the end.
 
-**Set it up** on a computer: put `files-copy.ps1` in an empty folder and run it with `-Setup`. It makes a key that only this person on
-this computer can read, and shows its fingerprint. Put the fingerprint in `audit.files_copy` (`key_hash`); one computer at a time has
-the right. The key can only read. To take the right away, delete the row.
-
-**Bring files back.** A few: open them in `current` or `old`. All: restore the database first, so that the buckets are there, then run
-`node scripts/files-copy/restore.mjs <folder>` with `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in the environment. It compares every
-file before it sends the first one. A file that is already there stays as it is, so it can be started again.
+**Bring files back.** Decrypt the file as the README of the backup repository says; that gives a folder with `list.json` and
+`current`. The names in `current` are short codes, `list.json` says which file is which. A few files: take them from there. All:
+restore the database first, so that the buckets are there, then run `node scripts/files-copy/restore.mjs <folder>` with
+`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in the environment. It compares every file before it sends the first one. A file that is
+already there stays as it is, so it can be started again.
 
 ## Practice
 
