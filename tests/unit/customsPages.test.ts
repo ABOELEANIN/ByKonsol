@@ -411,7 +411,7 @@ describe('landed cost', () => {
   }
   const BOX = {
     ...{ unit_id: 'u1', container_no: 'MSCU1', size_type: '40HC', arrived_on: '2026-12-01', running: true, days: 23 },
-    ...{ free_days: 10, charged_days: 13, amount: null, currency: 'USD' },
+    ...{ free_days: 10, charged_days: 13, port_charged: 4, amount: null, currency: 'USD' },
   }
   const DAYS = { charge_code: 'FREIGHT', stage: 'ACCRUED', amount: 60, consignments: ['BL-1'], current: false }
   async function open(home: Home | typeof NO = HOME) {

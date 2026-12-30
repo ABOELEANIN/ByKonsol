@@ -1,4 +1,6 @@
-// Days at the port of arrival, of an FCL export at the port of loading: the free days of the container count down (demurrage), the days in storage count up.
+// Days at the port of arrival, of an FCL export at the port of loading: the free days of the container count down (demurrage, detention), the days in storage count up.
+// An import has one total of free days: demurrage uses it until the container leaves the port, detention the rest until it is back empty.
+// An export has no demurrage: detention runs from the day the containers entered the port until they are loaded, beside storage.
 import { fmtNum, type Ship } from './mapLib'
 
 const DAY = 86_400_000
@@ -19,6 +21,8 @@ export type PortBox = {
   back: string | null
   /** days charged after the return, when the container has days of its own */
   over?: number | null
+  /** those of them in the port, once it left */
+  port_over?: number | null
   out: string | null
 }
 
@@ -43,8 +47,18 @@ export type Port = {
   store_units?: number | null
   store_src?: string
   /** the containers that have dates of their own, added up; the return of one never ends the days of another */
-  boxes?: { over: number | null; running: boolean; cost: number | null; cur: string | null }
-  /** every container that arrived, for its two timers */
+  boxes?: {
+    over: number | null
+    running: boolean
+    cost: number | null
+    cur: string | null
+    /** a container left the port: the days over the free ones before and after that, and the cost of the first */
+    gone?: boolean
+    port_over?: number | null
+    away_over?: number | null
+    port_cost?: number | null
+  }
+  /** every container that arrived, for its timers */
   each?: PortBox[]
 }
 /** `cost` is null when nobody entered a price: then only days are shown */
@@ -88,7 +102,8 @@ const ofBoxes = (b: NonNullable<Port['boxes']>, free: number | null, left: numbe
 /** Demurrage is a tariff of the carrier for full containers of one shipper and one consignee only */
 const hasDemurrage = (s: Ship) => s.mode === 'SEA' && (!s.load || s.load === 'FCL')
 
-export function demurrageOf(s: Ship, now: number): Demurrage | null {
+/** Demurrage and detention together */
+function freeDaysOf(s: Ship, now: number): Demurrage | null {
   const at = s.port && hasDemurrage(s) ? span(s.port, s.port.back, now) : null
   if (!at || !s.port) return null
   const free = s.port.free ?? null
@@ -97,6 +112,44 @@ export function demurrageOf(s: Ship, now: number): Demurrage | null {
   return s.port.boxes
     ? ofBoxes(s.port.boxes, free, left)
     : { free, left, over, running: at.running, ...costOf(free, over, s.port) }
+}
+
+/** When all of it was out of the port: the last container with a day of its own, else the day of the shipment */
+function outOf(p: Port) {
+  const outs = p.each?.length ? p.each.map(b => time(b.out)) : [NaN]
+  return outs.some(isNaN) ? time(p.out) : Math.max(...outs)
+}
+/** An import whose containers left the port: the days before that are demurrage, the later ones detention */
+const leftPort = (s: Ship, now: number) => !!s.port && (s.port.boxes ? !!s.port.boxes.gone : outOf(s.port) <= now)
+
+export function demurrageOf(s: Ship, now: number): Demurrage | null {
+  if (s.direction === 'EXPORT') return null
+  const all = freeDaysOf(s, now)
+  if (!all || !s.port || !leftPort(s, now)) return all
+  const { boxes, at } = s.port
+  if (boxes) {
+    // some containers may still be in the port
+    const running = clocksOf(s, now).some(b => b.demurrage?.running)
+    return { ...all, over: Number(boxes.port_over), running, cost: boxes.port_cost ?? null }
+  }
+  const left = all.free == null ? 0 : time(at) + all.free * DAY - outOf(s.port)
+  const over = Math.min(all.over, begun(-left))
+  return { ...all, left, over, running: false, ...costOf(all.free, over, s.port) }
+}
+
+/** The days outside the port, from the free days that demurrage left over; for an export all of its days */
+export function detentionOf(s: Ship, now: number): Demurrage | null {
+  const all = freeDaysOf(s, now)
+  if (s.direction === 'EXPORT') return all
+  const port = demurrageOf(s, now)
+  if (!all || !port || !s.port || !leftPort(s, now)) return null
+  const { boxes, at } = s.port
+  return {
+    ...all,
+    free: boxes || all.free == null ? null : Math.max(0, all.free - begun(outOf(s.port) - time(at))),
+    over: boxes ? Number(boxes.away_over) : all.over - port.over,
+    cost: all.cost == null || port.cost == null ? null : all.cost - port.cost,
+  }
 }
 
 export function storageOf(s: Ship, now: number): Storage | null {
@@ -116,7 +169,13 @@ const GREEN = '#22C55E'
 
 /** A timer: `ms` runs while `running`; a stopped one shows `days`, or its words only */
 export type Clock = { color: string; ms: number; running: boolean; days: number | null; words: string }
-export type BoxClocks = { no: string; size: string; demurrage: Clock | null; stored: Clock }
+export type BoxClocks = {
+  no: string
+  size: string
+  demurrage: Clock | null
+  detention: Clock | null
+  stored: Clock
+}
 
 /** The containers that arrived. Without a list of them the days of the shipment count for each, or for the shipment as a whole */
 function boxesOf(s: Ship): PortBox[] {
@@ -129,24 +188,48 @@ function boxesOf(s: Ship): PortBox[] {
   return nos.map(no => ({ no, at: p.at, ends, back: p.back, out: p.out }))
 }
 
-function demurrageClock(b: PortBox, now: number, isExport: boolean): Clock {
-  const ends = time(b.ends)
-  if (isNaN(ends)) return { color: GREEN, ms: 0, running: false, days: null, words: 'Free days not entered' }
-  if (b.back) {
-    const days = b.over ?? begun(time(b.back) - ends)
-    return days
-      ? { color: RED, ms: 0, running: false, days, words: 'days over the free days' }
-      : {
-          color: GREEN,
-          ms: 0,
-          running: false,
-          days: null,
-          words: isExport ? 'Loaded in the free days' : 'Returned in the free days',
-        }
-  }
+/** A clock that stopped: the days over the free ones, or what happened within them */
+const stopped = (days: number, words: string): Clock =>
+  days > 0
+    ? { color: RED, ms: 0, running: false, days, words: 'days over the free days' }
+    : { color: GREEN, ms: 0, running: false, days: null, words }
+/** The free days run down, then the time over them runs up, from `since` at the earliest */
+function countdown(ends: number, since: number, now: number, [until, over]: [string, string]): Clock {
   const left = ends - now
-  if (left <= 0) return { color: RED, ms: -left, running: true, days: null, words: 'in demurrage' }
-  return { color: left <= SOON * DAY ? AMBER : GREEN, ms: left, running: true, days: null, words: 'until demurrage' }
+  return left <= 0
+    ? { color: RED, ms: now - Math.max(ends, since), running: true, days: null, words: over }
+    : { color: left <= SOON * DAY ? AMBER : GREEN, ms: left, running: true, days: null, words: until }
+}
+const NO_FREE_DAYS: Clock = { color: GREEN, ms: 0, running: false, days: null, words: 'Free days not entered' }
+/** It left the port of an import: from then on detention counts */
+const isAway = (b: PortBox, now: number) => time(b.out) <= now
+const overAtAll = (b: PortBox) => b.over ?? begun(time(b.back) - time(b.ends))
+const overInPort = (b: PortBox) => b.port_over ?? begun(time(b.out) - time(b.ends))
+
+function demurrageClock(b: PortBox, now: number): Clock {
+  const ends = time(b.ends)
+  if (isNaN(ends)) return NO_FREE_DAYS
+  if (isAway(b, now)) return stopped(overInPort(b), 'Left the port in the free days')
+  if (b.back) return stopped(overAtAll(b), 'Returned in the free days')
+  return countdown(ends, 0, now, ['until demurrage', 'in demurrage'])
+}
+function detentionClock(b: PortBox, now: number): Clock | null {
+  const ends = time(b.ends)
+  if (isNaN(ends) || !isAway(b, now)) return null
+  if (b.back) return stopped(overAtAll(b) - overInPort(b), 'Returned in the free days')
+  return countdown(ends, time(b.out), now, ['until detention', 'in detention'])
+}
+/** For an export `back` is the loading on the vessel */
+function exportClock(b: PortBox, now: number): Clock {
+  const ends = time(b.ends)
+  if (isNaN(ends)) return NO_FREE_DAYS
+  if (b.back) return stopped(overAtAll(b), 'Loaded in the free days')
+  return countdown(ends, 0, now, ['until detention', 'in detention'])
+}
+function freeClocks(b: PortBox, s: Ship, now: number): Pick<BoxClocks, 'demurrage' | 'detention'> {
+  if (!hasDemurrage(s)) return { demurrage: null, detention: null }
+  if (s.direction === 'EXPORT') return { demurrage: null, detention: exportClock(b, now) }
+  return { demurrage: demurrageClock(b, now), detention: detentionClock(b, now) }
 }
 
 function storageClock(b: PortBox, free: number | null, now: number): Clock {
@@ -159,7 +242,7 @@ function storageClock(b: PortBox, free: number | null, now: number): Clock {
     : { color, ms, running: true, days: null, words: 'in storage' }
 }
 
-/** The two timers of every container: demurrage down (FCL only), storage up */
+/** The timers of every container: demurrage down (import), detention down (an import that left the port, or an export), both FCL only; storage up */
 export function clocksOf(s: Ship, now: number): BoxClocks[] {
   if (s.mode === 'LAND') return []
   return boxesOf(s)
@@ -167,27 +250,31 @@ export function clocksOf(s: Ship, now: number): BoxClocks[] {
     .map(b => ({
       no: b.no || '',
       size: b.size || '',
-      demurrage: hasDemurrage(s) ? demurrageClock(b, now, s.direction === 'EXPORT') : null,
+      ...freeClocks(b, s, now),
       stored: storageClock(b, s.port?.store_free ?? null, now),
     }))
 }
 
 /** The least time left, or else the most time over the free days */
-const demurrageRank = (c: Clock) => (c.words === 'in demurrage' ? -c.ms : c.ms)
+const freeRank = (c: Clock) => (c.color === RED ? -c.ms : c.ms)
+/** The timer of the free days that runs now: demurrage in the port, detention after it */
+const freeClock = (b: BoxClocks) => b.detention ?? b.demurrage
 /** The running timers of the most urgent container, storage first, for the list and for the signs over the cargo in the close-up */
 export function urgentClocks(s: Ship, now: number): Clock[] {
   const all = clocksOf(s, now)
   const running = (c: Clock | null): c is Clock => !!c?.running
-  const down = all.map(b => b.demurrage).filter(running)
+  const down = all.map(freeClock).filter(running)
   const up = all.map(b => b.stored).filter(running)
-  down.sort((a, b) => demurrageRank(a) - demurrageRank(b))
+  down.sort((a, b) => freeRank(a) - freeRank(b))
   up.sort((a, b) => b.ms - a.ms)
   return [...up.slice(0, 1), ...down.slice(0, 1)]
 }
 
 /** The free days of a container are over or end within 3 days, and it is not back yet */
 export const freeDaysEnding = (s: Ship, now: number) =>
-  clocksOf(s, now).some(b => b.demurrage?.running && b.demurrage.color !== GREEN)
+  clocksOf(s, now)
+    .map(freeClock)
+    .some(c => c?.running && c.color !== GREEN)
 export const inStorage = (s: Ship, now: number) => clocksOf(s, now).some(b => b.stored.running)
 
 const two = (n: number) => String(n).padStart(2, '0')

@@ -24,7 +24,12 @@ function Row({ m, on, b, currency }: { m: Landed; on: boolean; b: Box; currency:
         <Value>{qty(b.free_days)}</Value>
       </Td>
       <Td style={num}>
-        <Value>{qty(b.charged_days)}</Value>
+        <Value>{qty(b.port_charged)}</Value>
+      </Td>
+      <Td style={num}>
+        <Value>
+          {qty(b.charged_days === null || b.port_charged === null ? null : b.charged_days - b.port_charged)}
+        </Value>
       </Td>
       <Td style={{ ...num, color: C.text }}>
         {b.amount === null ? (
@@ -46,7 +51,17 @@ function Row({ m, on, b, currency }: { m: Landed; on: boolean; b: Box; currency:
 
 function List({ m, on, at }: { m: Landed; on: boolean; at: Boxes }) {
   if (!at.units.length) return <Empty>No containers yet.</Empty>
-  const heads = ['CONTAINER', 'ARRIVED ON', 'RETURNED ON', 'DAYS', 'FREE DAYS', 'CHARGED DAYS', 'AMOUNT', '']
+  const heads = [
+    'CONTAINER',
+    'ARRIVED ON',
+    'RETURNED ON',
+    'DAYS',
+    'FREE DAYS',
+    'DEMURRAGE DAYS',
+    'DETENTION DAYS',
+    'AMOUNT',
+    '',
+  ]
   return (
     <>
       <Table heads={heads}>
@@ -66,7 +81,7 @@ function List({ m, on, at }: { m: Landed; on: boolean; at: Boxes }) {
   )
 }
 
-/** Demurrage: every container has its own arrival and its own return */
+/** Demurrage and detention: every container has its own arrival and its own return */
 export function Containers({ m, home }: { m: Landed; home: Home }) {
   const { key, record, why, choose, again } = m.boxes
   return (
