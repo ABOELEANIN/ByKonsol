@@ -7,6 +7,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- A customs file shows on its tab AT CUSTOMS what the customs broker reported in its portal. The report changes nothing by itself: a person checks a line against its paper and writes it down with one button.
 - Freight forwarders, mainland truckers and customs brokers have a portal of their own: the jobs that Portal Customers gave them, steps or trips with trucks and drivers, their costs, and their invoices with payments.
   The page of a shipment has the card SERVICE PROVIDERS, where the trucking and the customs clearance are given to one of them, and INVOICES OF SERVICE PROVIDERS is where their invoices are accepted or disputed.
 - The Portal Super Admin can approve everything that waits for a second person, also the own work and during ACT AS. For everybody else another person still has to approve. The record shows who prepared and who approved.

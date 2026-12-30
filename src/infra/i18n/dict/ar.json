@@ -13119,5 +13119,12 @@
   "+ NEW TRIP": "+ رحلة جديدة",
   "+ NEW COST": "+ تكلفة جديدة",
   "Add the booking details": "أضف تفاصيل الحجز",
-  "Booking details to add": "تفاصيل حجز بانتظار الإضافة"
+  "Booking details to add": "تفاصيل حجز بانتظار الإضافة",
+  "Written down": "تم التدوين",
+  "CHECK AND WRITE DOWN": "راجع ودوّن",
+  "REPORTED BY THE CUSTOMS BROKER": "ما أبلغ به المستخلص الجمركي",
+  "This is the word of the broker and changes nothing in this file. Check a line against its paper before you write it down.": "هذا كلام المستخلص ولا يغيّر شيئًا في هذا الملف. راجع السطر على مستنده قبل تدوينه.",
+  "The broker reports on the whole shipment, not on one part of it.": "يبلغ المستخلص عن الشحنة كلها، لا عن جزء منها.",
+  "WHAT THE BROKER REPORTED": "ما أبلغ به المستخلص",
+  "IN THIS FILE": "في هذا الملف"
 }

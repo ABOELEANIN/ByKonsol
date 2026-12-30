@@ -13119,5 +13119,12 @@
   "+ NEW TRIP": "+ NEUE FAHRT",
   "+ NEW COST": "+ NEUE KOSTEN",
   "Add the booking details": "Buchungsdetails eintragen",
-  "Booking details to add": "Einzutragende Buchungsdetails"
+  "Booking details to add": "Einzutragende Buchungsdetails",
+  "Written down": "Eingetragen",
+  "CHECK AND WRITE DOWN": "PRÜFEN UND EINTRAGEN",
+  "REPORTED BY THE CUSTOMS BROKER": "VOM ZOLLAGENTEN GEMELDET",
+  "This is the word of the broker and changes nothing in this file. Check a line against its paper before you write it down.": "Dies ist die Angabe des Zollagenten und ändert nichts in dieser Akte. Prüfen Sie eine Zeile anhand ihres Belegs, bevor Sie sie eintragen.",
+  "The broker reports on the whole shipment, not on one part of it.": "Der Zollagent meldet für die ganze Sendung, nicht für einen Teil davon.",
+  "WHAT THE BROKER REPORTED": "WAS DER ZOLLAGENT GEMELDET HAT",
+  "IN THIS FILE": "IN DIESER AKTE"
 }
