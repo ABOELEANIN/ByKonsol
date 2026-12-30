@@ -7961,6 +7961,7 @@
   "Organization name is required": "组织名称为必填项",
   "An organization with Tax ID {a} already exists: {b}": "税号为 {a} 的组织已存在：{b}",
   "MyLogistics does not answer since {a}": "自 {a} 起 MyLogistics 无响应",
+  "MyLogistics: the backups in Google Drive use {a} GB": "MyLogistics：Google Drive 中的备份已使用 {a} GB",
   "person_uid: no known dialing prefix for this number": "person_uid：此号码没有已知的拨号前缀",
   "person_uid: not a mobile number for prefix {a} (landlines cannot receive an OTP)": "person_uid：前缀 {a} 对应的不是手机号码（固定电话无法接收 OTP）",
   "Organization not linked to the data layer": "组织未关联到数据层",

@@ -7961,6 +7961,7 @@
   "Organization name is required": "Kuruluş adı zorunludur",
   "An organization with Tax ID {a} already exists: {b}": "Vergi No {a} ile bir kuruluş zaten var: {b}",
   "MyLogistics does not answer since {a}": "MyLogistics {a} tarihinden beri yanıt vermiyor",
+  "MyLogistics: the backups in Google Drive use {a} GB": "MyLogistics: Google Drive’daki yedekler {a} GB yer kaplıyor",
   "person_uid: no known dialing prefix for this number": "person_uid: bu numara için bilinen bir arama öneki yok",
   "person_uid: not a mobile number for prefix {a} (landlines cannot receive an OTP)": "person_uid: {a} öneki için bir cep numarası değil (sabit hatlar OTP alamaz)",
   "Organization not linked to the data layer": "Kuruluş veri katmanına bağlı değil",

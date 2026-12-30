@@ -7961,6 +7961,7 @@
   "Organization name is required": "اسم المنظمة مطلوب",
   "An organization with Tax ID {a} already exists: {b}": "توجد مؤسسة بالرقم الضريبي {a} بالفعل: {b}",
   "MyLogistics does not answer since {a}": "لا يستجيب MyLogistics منذ {a}",
+  "MyLogistics: the backups in Google Drive use {a} GB": "MyLogistics: النسخ الاحتياطية في Google Drive تستخدم {a} غيغابايت",
   "person_uid: no known dialing prefix for this number": "person_uid: لا توجد بادئة اتصال معروفة لهذا الرقم",
   "person_uid: not a mobile number for prefix {a} (landlines cannot receive an OTP)": "person_uid: ليس رقم جوال للبادئة {a} (لا يمكن للهواتف الأرضية استقبال رمز OTP)",
   "Organization not linked to the data layer": "المؤسسة غير مرتبطة بطبقة البيانات",

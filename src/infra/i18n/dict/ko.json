@@ -7961,6 +7961,7 @@
   "Organization name is required": "조직 이름은 필수입니다",
   "An organization with Tax ID {a} already exists: {b}": "세금 ID {a}인 조직이 이미 있습니다: {b}",
   "MyLogistics does not answer since {a}": "{a} 이후 MyLogistics가 응답하지 않습니다",
+  "MyLogistics: the backups in Google Drive use {a} GB": "MyLogistics: Google Drive의 백업이 {a}GB를 사용 중입니다",
   "person_uid: no known dialing prefix for this number": "person_uid: 이 번호에 대한 알려진 국가 번호가 없습니다",
   "person_uid: not a mobile number for prefix {a} (landlines cannot receive an OTP)": "person_uid: 국가 번호 {a}의 휴대폰 번호가 아닙니다 (유선 전화는 OTP를 받을 수 없습니다)",
   "Organization not linked to the data layer": "조직이 데이터 계층에 연결되어 있지 않습니다",

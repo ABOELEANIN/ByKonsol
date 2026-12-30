@@ -7961,6 +7961,7 @@
   "Organization name is required": "Требуется название организации",
   "An organization with Tax ID {a} already exists: {b}": "Организация с ИНН {a} уже существует: {b}",
   "MyLogistics does not answer since {a}": "MyLogistics не отвечает с {a}",
+  "MyLogistics: the backups in Google Drive use {a} GB": "MyLogistics: резервные копии в Google Drive занимают {a} ГБ",
   "person_uid: no known dialing prefix for this number": "person_uid: для этого номера не найден известный код набора",
   "person_uid: not a mobile number for prefix {a} (landlines cannot receive an OTP)": "person_uid: это не мобильный номер для кода {a} (на стационарные телефоны OTP не доставляется)",
   "Organization not linked to the data layer": "Организация не связана с слоем данных",
