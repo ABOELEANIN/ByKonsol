@@ -946,16 +946,3 @@ html[data-theme='light'] .byk-icon {
 .byk-card-logo .byk-logo {
   margin-inline: auto;
 }
-
-/* LOGISTICS MODULES and COMPLIANCE MODULES above the module badges. Beside the badge of the side menu there are 190 px:
-   the Spanish and Portuguese titles fit on one line only when they are a little smaller. */
-.byk-mb-title {
-  font-size: 13px;
-  line-height: 1.2;
-  letter-spacing: 0.02em;
-}
-:lang(es) .byk-mb-title,
-:lang(pt) .byk-mb-title {
-  font-size: 12px;
-  letter-spacing: 0;
-}

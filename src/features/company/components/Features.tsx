@@ -302,11 +302,18 @@ const badgeTitle = (text: string) => {
   d.dataset.bykMb = 'l'
   d.textContent = text
   // capitals by style: the translator may give the text back in small letters, as the registration form writes it
-  // the size is in globals.css, because the longest languages need a smaller one
-  d.className = 'byk-mb-title'
-  d.style.cssText = "text-transform:uppercase;font-weight:700;min-width:0;font-family:'Poppins',sans-serif"
+  d.style.cssText =
+    "text-transform:uppercase;font-weight:700;letter-spacing:.02em;line-height:1.2;white-space:nowrap;min-width:0;font-family:'Poppins',sans-serif"
   return d
 }
+/** Both titles of a row in one size: 13 px, or smaller where the words of a language would not fit beside the badge. */
+function fitTitles(row: HTMLElement) {
+  const titles = Array.from(row.querySelectorAll<HTMLElement>('[data-byk-mb="l"]'))
+  let size = 13
+  do titles.forEach(t => (t.style.fontSize = size + 'px'))
+  while (titles.some(t => t.scrollWidth > t.clientWidth) && (size -= 0.5) >= 9)
+}
+const fitAll = () => document.querySelectorAll<HTMLElement>('[data-byk-mb-done]').forEach(fitTitles)
 /** The pages that the badges beside the titles open. */
 const BADGE_PAGES: Record<string, string> = { LOG: '/shipments', CST: '/customs' }
 /** LOG and CST are red with a thick outline, so that they stand out from the modules of their group (owner, 30 Dec 2026). */
@@ -422,6 +429,12 @@ function splitRow(r: HTMLElement, on: Module[], off: string[], opener: Opener) {
   r.insertBefore(headLine('LOGISTICS MODULES', headBadge(first, LOG, opener), right), first)
   r.append(headLine('COMPLIANCE MODULES', cst ? headBadge(first, cst, opener) : null, right), ...others)
   if (!cst) r.append(noneBadge())
+  fitTitles(r)
+  // the translator writes the words of the language into the titles later
+  const words = new MutationObserver(() => fitTitles(r))
+  for (const t of r.querySelectorAll('[data-byk-mb="l"]')) {
+    words.observe(t, { characterData: true, childList: true, subtree: true })
+  }
 }
 
 /** @param may the pages in the menu of the person: LOG and CST open theirs only then */
@@ -499,8 +512,10 @@ export function useModuleBadgeSplit(may: string[] = []) {
     })
     mo.observe(document.body, { childList: true, subtree: true })
     window.addEventListener('byk-modules-changed', read)
+    document.fonts?.addEventListener('loadingdone', fitAll)
     return () => {
       off = true
+      document.fonts?.removeEventListener('loadingdone', fitAll)
       if (t) clearTimeout(t)
       clearTimeout(retry)
       mo.disconnect()
