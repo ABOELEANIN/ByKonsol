@@ -63,14 +63,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             __html: `try{if(${STANDALONE_JS}&&!sessionStorage.getItem('byk_gate_tab')&&location.pathname!=='/'&&location.pathname.indexOf('/auth/')!==0)location.replace('/')}catch(e){}`,
           }}
         />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        {locale === 'ar' && (
-          <link
-            rel="stylesheet"
-            href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;700&display=swap"
-          />
-        )}
         {locale === 'zh-CN' && (
           <link
             rel="stylesheet"

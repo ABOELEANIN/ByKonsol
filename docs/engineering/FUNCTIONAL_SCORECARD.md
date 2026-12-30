@@ -35,7 +35,7 @@ Three questions, answered apart:
 | User experience and integration                                   | 4        | 1             | 1                     | 0             | 2                              | 1.1 of 3        |
 | **All functions**                                                 | 68       | 52            | 7                     | 1             | 8                              | **81.3 of 100** |
 | The twelve modules                                                | 204      | 183           | 7                     | 2             | 12                             | 9.5 of 10       |
-| Engineering                                                       | 51       | 42            | 3                     | 3             | 3                              | 82.8 of 100     |
+| Engineering                                                       | 51       | 42            | 3                     | 4             | 2                              | 82.8 of 100     |
 
 No criterion has another status (STATICALLY INSPECTED, IMPLEMENTED BUT NOT EXECUTED, BLOCKED, NOT APPLICABLE WITH DOCUMENTED JUSTIFICATION): 0.
 
