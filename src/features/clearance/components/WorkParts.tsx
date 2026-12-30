@@ -23,6 +23,7 @@ import {
   say,
 } from '../lib/files'
 import { MODULES, ONLY_WHEN, STAGES, STEPS, WHO } from '../lib/words'
+import { BrokerCard } from './BrokerCard'
 import { Plain } from './parts'
 
 const pad = { padding: '10px 14px' }
@@ -186,6 +187,7 @@ export function CustomsPart({ m }: { m: Opened }) {
           </Table>
         )}
       </Card>
+      <BrokerCard m={m} />
       <Declarations m={m} />
     </>
   )

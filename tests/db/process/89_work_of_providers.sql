@@ -108,6 +108,11 @@ select t.ok('providers', 'the customer sees the steps, but no own note', t.pv_wo
 select t.refused('providers', 'a finished job is not given to another', t.pv_give('CLEARANCE', 'T-BROKE'), 'finished already');
 reset role;
 select t.ok('providers', 'what the broker reports moves nothing in customs', not exists (select 1 from ops.milestone m where m.shipment_id = t.id('L-1ST') and m.event_code = 'RELEASED' and m.actual_at > now() - interval '2 hours'));
+do $$ begin if t.cf('L-1ST') is null then perform t.cf_open('L-1ST'); end if; end $$;
+set role authenticated;
+select t.ok('providers', 'the customs file shows the report beside its own lines, without a step that was taken back', (select array_agg(r ->> 'code' order by n) from jsonb_array_elements(t.cf_got('L-1ST') -> 'reports') with ordinality x (r, n)) = '{PAPERS_RECEIVED,FILED,RELEASED}'
+  and t.cf_got('L-1ST') -> 'reports' @> '[{"code": "FILED", "reference": "DEC-77", "job": "CLR-0002"}]' and t.cf_got('L-1ST') -> 'facts' @> '{"submitted": false, "released": false}', t.cf_got('L-1ST') ->> 'reports');
+reset role;
 
 -- ---------- the trucker ----------
 set role authenticated;
