@@ -218,3 +218,11 @@ export const MODULES: Record<string, string> = {
   IDA: 'Industrial licence and importation needs',
   FNL: 'Goods for the local market, and refunds for refused goods',
 }
+/** The steps of a customs broker (ops.provider_job_event), in the words of its own portal */
+export const REPORTS: Record<string, string> = {
+  PAPERS_RECEIVED: 'Papers received from the customer',
+  FILED: 'Declaration filed',
+  INSPECTED: 'Goods inspected',
+  DUTY_PAID: 'Customs duty paid',
+  RELEASED: 'Goods released by customs',
+}

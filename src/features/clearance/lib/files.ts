@@ -73,6 +73,16 @@ export type Happened = {
   by: string | null
   back: boolean
 }
+/** A step that the customs broker reported: its word, not a fact of the file */
+export type Report = {
+  id: number
+  code: string
+  on: string
+  reference: string | null
+  note: string | null
+  broker: string
+  job: string
+}
 export type CustomsFile = {
   state: State
   facts: {
@@ -108,6 +118,7 @@ export type CustomsFile = {
   }
   items: Item[]
   events: Happened[]
+  reports: Report[]
   declarations: { id: string; no: string | null; type: string; regime: string; status: string; fits: boolean }[]
   rules_changed: boolean
   modules: { code: string; on: boolean; applies: boolean }[]
@@ -254,6 +265,16 @@ export function factOptions({ state, facts }: Pick<CustomsFile, 'state' | 'facts
   const held = facts.holds > 0 && next.length > 0
   const kinds = held ? ['HOLD_OVER', ...next.filter(k => k !== 'RELEASED' && k !== 'LEFT')] : next
   return kinds.map(value => ({ value, label: eventName(value) }))
+}
+/** The line of the file that a report of the broker can become; the other reports are only read */
+const REPORTED: Record<string, string> = { FILED: 'SUBMITTED', INSPECTED: 'INSPECTED', RELEASED: 'RELEASED' }
+/** Whether a report is written down in the file, and the form a person checks to write it down when its turn has come */
+export function reportOf(r: Report, file: Pick<CustomsFile, 'state' | 'facts' | 'events'>) {
+  const kind = REPORTED[r.code]
+  const written = file.events.some(e => e.kind === kind && !e.back)
+  const due = !written && factOptions(file).some(o => o.value === kind)
+  const form: Values = { kind, happened_on: r.on, reference: r.reference ?? '', packages: '', note: '' }
+  return { counts: !!kind, written, form: due ? form : null }
 }
 const counts = (v: Values) => v.kind === 'RELEASED' || v.kind === 'LEFT'
 export const factFields = (file: CustomsFile): FieldSpec[] => [

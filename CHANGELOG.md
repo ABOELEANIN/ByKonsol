@@ -10,6 +10,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - The number the app gives a shipment at home (LIN, LOU) is called Local Consignment Number Document, LCND: NIL-LCN-0001 is NIL-LCND-0001 now, for new and existing shipments, in all 12 languages. SHIPMENTS finds
   a shipment by its numbers (LCND, UCRD, ACID), also when LCN is typed.
 - A service provider finds its booking requests on SHIPMENTS, tab SHARED WITH US, where the page now starts for an organization without shipments of its own, and on the page of the shipment, with a button that opens the booking.
+- A customs file shows on its tab AT CUSTOMS what the customs broker reported in its portal. The report changes nothing by itself: a person checks a line against its paper and writes it down with one button.
 - Freight forwarders, mainland truckers and customs brokers have a portal of their own: the jobs that Portal Customers gave them, steps or trips with trucks and drivers, their costs, and their invoices with payments.
   The page of a shipment has the card SERVICE PROVIDERS, where the trucking and the customs clearance are given to one of them, and INVOICES OF SERVICE PROVIDERS is where their invoices are accepted or disputed.
 - The Portal Super Admin can approve everything that waits for a second person, also the own work and during ACT AS. For everybody else another person still has to approve. The record shows who prepared and who approved.

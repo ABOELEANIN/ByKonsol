@@ -16,6 +16,7 @@ import {
   movementOf,
   notGone,
   purposeOptions,
+  reportOf,
   say,
   sentMovement,
   summary,
@@ -54,7 +55,7 @@ const none = {
   ...{ left_packages: null, holds: 0 },
 }
 const FILE: CustomsFile = {
-  ...{ state: 'QUESTION', facts: none, routes: [], items: [], events: [], declarations: [], papers: [] },
+  ...{ state: 'QUESTION', facts: none, routes: [], items: [], events: [], reports: [], declarations: [], papers: [] },
   ...{ rules_changed: false, modules: [] },
   file: {
     ...{ id: 'f1', shipment_id: 's1', reference: 'DEMO-FIN-FCL-0001', part_no: 1, covers: null, from_place: null },
@@ -214,6 +215,32 @@ describe('the work on a file', () => {
     expect(next('REGISTERED')).toContain('RELEASED')
     expect(next('REGISTERED', 1)).toEqual(['HOLD_OVER', 'HOLD', 'INSPECTED', 'ASSESSED', 'CANCELLED'])
     expect(notGone({ ...FILE, facts: { ...none, released_packages: 3 } })).toBeNull()
+  })
+  it('shows the word of the broker beside the file, and a person checks a line before it counts', async () => {
+    const report = {
+      ...{ id: 1, code: 'FILED', on: '2026-12-04', reference: 'DEC-77', note: null, broker: 'Safe Broker' },
+      job: 'CLR-0001',
+    }
+    const reports = [report, { ...report, id: 2, code: 'DUTY_PAID' }, { ...report, id: 3, code: 'RELEASED' }]
+    await open({ state: 'READY', file: chosen, reports })
+    await page.press('AT CUSTOMS')
+    expect(page.text()).toContain('Safe Broker · CLR-0001')
+    expect(page.text()).toContain('not on one part of it')
+    await page.press('CHECK AND WRITE DOWN')
+    expect(server.last('rpc.fn_file_event_save', 'call')).toBeUndefined()
+    const window = [...document.body.querySelectorAll('input')].map(i => i.value)
+    expect(window).toContain('DEC-77')
+    expect(window).toContain('2026-12-04')
+  })
+  it('offers a report only when its turn has come and it is not written down', () => {
+    const report = { id: 1, code: 'RELEASED', on: '2026-12-04', reference: null, note: null, broker: 'B', job: 'C' }
+    const at = (state: State, events = FILE.events, code = 'RELEASED') =>
+      reportOf({ ...report, code }, { state, facts: none, events })
+    expect(at('READY').form).toBeNull()
+    expect(at('REGISTERED').form).toMatchObject({ kind: 'RELEASED', reference: '' })
+    expect(at('REGISTERED', [event])).toEqual({ counts: true, written: true, form: null })
+    expect(at('REGISTERED', [{ ...event, back: true }]).written).toBe(false)
+    expect(at('REGISTERED', [], 'DUTY_PAID')).toEqual({ counts: false, written: false, form: null })
   })
   it('leads to the modules of the route that are switched on', async () => {
     const modules = [

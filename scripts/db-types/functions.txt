@@ -732,6 +732,7 @@ fn_connection_decide(p_id uuid, p_approve boolean, p_note text DEFAULT NULL::tex
 fn_booking_acid_save(p_shipment uuid, p jsonb)>jsonb
 fn_booking_answer(p_shipment uuid, p jsonb)>jsonb
 fn_booking_draft(p_bill uuid, p_path text, p_name text)>jsonb
+fn_booking_containers_save(p_shipment uuid, p_units jsonb)>jsonb
 fn_booking_draft_decide(p_bill uuid, p_ok boolean, p_note text)>jsonb
 fn_booking_mailed(p_shipment uuid)>void
 fn_booking_mails(p_shipment uuid)>TABLE(mail_to text, name text, language text, reference text, from_name text, sender uuid)
