@@ -269,3 +269,30 @@ describe('on a phone', () => {
     expect(first.range).toBeGreaterThan(6_378_137)
   })
 })
+
+it('the names beside the marks are measured once, and again only for other words or another font', () => {
+  const fonts = new EventTarget()
+  Object.defineProperty(document, 'fonts', { value: fonts, configurable: true })
+  globe.dispose()
+  globe = new EarthGlobe(el, earth.Cesium as never, src)
+  const measured = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(50)
+  for (const chosen of ['v1', 'p1', '']) {
+    globe.setData([ship()], [site], chosen) // with their names and without them
+    earth.draw()
+  }
+  expect(measured).toHaveBeenCalled()
+  measured.mockClear()
+  earth.draw()
+  globe.setData([ship({ lat: 31 })], [site], 'p1') // another one is chosen: the words stay
+  earth.draw()
+  expect(measured).not.toHaveBeenCalled()
+  globe.setData([ship({ name: 'Delta Star' })], [site], 'p1')
+  earth.draw()
+  expect(measured).toHaveBeenCalledTimes(1)
+  measured.mockClear()
+  fonts.dispatchEvent(new Event('loadingdone'))
+  earth.draw()
+  expect(measured.mock.calls.length).toBeGreaterThan(1)
+  measured.mockRestore()
+  Reflect.deleteProperty(document, 'fonts')
+})

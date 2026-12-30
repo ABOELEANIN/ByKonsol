@@ -7,6 +7,7 @@ import type { W3Carrier, W3Place, W3Port, W3Pick, W3ShipPort } from './w3-types'
 import { pinHtml, pinPicture, twinHtml, vehiclePicture } from './pins'
 import { SIGN_PX, shipPortLabel, shipPortTitle, signsHtml } from './shipPorts'
 import { placeName } from './placeNames'
+import { answerFirst } from './answerFirst'
 import type {
   Cartesian2,
   Cartesian3,
@@ -118,7 +119,8 @@ type Room = {
  *  phone shows fewer, and none that would hang over the edge of the earth (facing: 1 in the middle, 0 at the edge). */
 const WIDE_NAMES = { near: 70, far: 70, farFrom: Infinity, facing: 0, air: 0, out: Infinity }
 const PHONE_NAMES = { near: 70, far: 14, farFrom: 100, facing: 0.55, air: 7, out: 0 }
-type Mark = { el: HTMLDivElement; pos: Cartesian3 | null; on: boolean; w: number }
+/** w: how wide it is as it is shown now, other: with its name shown or hidden the other way; 0 is not measured yet */
+type Mark = { el: HTMLDivElement; pos: Cartesian3 | null; on: boolean; w: number; other?: number }
 
 /** The shorter way round the earth */
 const shortWay = (dLon: number) => (dLon > 180 ? dLon - 360 : dLon < -180 ? dLon + 360 : dLon)
@@ -137,13 +139,20 @@ function partsAt(pts: { lat: number; lon: number; f: number }[], f: number, c: W
   return { done, rest }
 }
 
-/** Shows or hides the name beside a mark; its width is measured again after a change. */
+/** Shows or hides the name beside a mark. Both widths are kept: this runs for every mark in every picture of the globe, and measuring makes the browser lay out the page. */
 function showName(m: Mark, on: boolean) {
   const lab = m.el.lastChild as HTMLElement
   if (lab.style.display !== (on ? '' : 'none')) {
     lab.style.display = on ? '' : 'none'
-    m.w = 0
+    ;[m.w, m.other] = [m.other || 0, m.w]
   }
+}
+/** The words beside a mark; only other words are measured again. */
+function writeName(m: Mark, text: string) {
+  const lab = m.el.lastChild as HTMLElement
+  if (lab.textContent === text) return
+  lab.textContent = text
+  m.w = m.other = 0
 }
 
 export class EarthGlobe {
@@ -177,6 +186,7 @@ export class EarthGlobe {
   private mo: MutationObserver
   private ro: ResizeObserver | null = null
   private alive = true
+  private unhold: () => void
   private occ: Occluder
   private sc: Cartesian2
 
@@ -207,6 +217,7 @@ export class EarthGlobe {
       scene3DOnly: true,
       shouldAnimate: false,
     })
+    this.unhold = answerFirst(this.widget)
     const scene = (this.scene = this.widget.scene)
     // close up: Landsat 30 m pictures; black (no data, open sea) lets Blue Marble show through
     const detail = new Cz.ImageryLayer(
@@ -256,6 +267,7 @@ export class EarthGlobe {
     scene.postRender.addEventListener(this.place)
     this.mo = new MutationObserver(() => this.nameCountries())
     this.mo.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] })
+    document.fonts?.addEventListener('loadingdone', this.measureAgain)
     const RO = window.ResizeObserver
     if (RO) {
       this.ro = new RO(() => scene.requestRender())
@@ -270,6 +282,8 @@ export class EarthGlobe {
   dispose() {
     this.alive = false
     window.clearInterval(this.gliding)
+    this.unhold()
+    document.fonts?.removeEventListener('loadingdone', this.measureAgain)
     try {
       this.scene.postRender.removeEventListener(this.place)
     } catch {
@@ -283,6 +297,14 @@ export class EarthGlobe {
       /* already gone */
     }
     this.el.innerHTML = ''
+  }
+
+  /** A font that came in late makes every name wider or narrower */
+  private measureAgain = () => {
+    const all: Mark[] = [...this.cMarks, ...this.pMarks, ...this.sMarks]
+    all.push(...Object.values(this.carriers), ...Object.values(this.places))
+    all.forEach(m => (m.w = m.other = 0))
+    this.scene.requestRender()
   }
 
   // ---------- camera ----------
@@ -520,8 +542,7 @@ export class EarthGlobe {
           : p.nb.code
             ? ' ⇄ ' + placeName(p.nb.cc, p.nb.name || p.nb.cc) + ' (' + p.nb.code + ')'
             : ' ⇄ ' + info.cname(p.nb.cc, p.nb.name || p.nb.cc, lang))
-      ;(m.el.lastChild as HTMLElement).textContent = p.nb ? p.code + ' ⇄ ' + (p.nb.code || p.nb.cc) : p.code || name
-      m.w = 0
+      writeName(m, p.nb ? p.code + ' ⇄ ' + (p.nb.code || p.nb.cc) : p.code || name)
     })
     this.scene.requestRender()
   }
@@ -578,9 +599,8 @@ export class EarthGlobe {
       gem.style.boxShadow = `0 0 0 3px ${p.color},0 1px 5px rgba(0,0,0,.6)`
       gem.style.outline = p.key === selKey ? '3px solid #22C55E' : ''
       gem.style.outlineOffset = '3px'
-      ;(m.el.lastChild as HTMLElement).textContent = p.name + (p.count > 1 ? ' · ' + p.count : '')
+      writeName(m, p.name + (p.count > 1 ? ' · ' + p.count : ''))
       m.el.style.opacity = p.active || !selKey ? '1' : '0.6' // only beside a chosen one
-      m.w = 0
     })
     Object.keys(this.places).forEach(k => {
       if (!seenP[k]) {
@@ -611,9 +631,8 @@ export class EarthGlobe {
       const vehicle = dot.firstChild as HTMLElement
       vehicle.style.backgroundImage = `url(${vehiclePicture(c.kind, c.vtype)})`
       vehicle.style.transform = `rotate(${(c.heading || 0).toFixed(0)}deg)`
-      ;(m.el.lastChild as HTMLElement).textContent = c.name
+      writeName(m, c.name)
       m.el.style.opacity = c.active || !selKey ? '1' : '0.6'
-      m.w = 0
     })
     Object.keys(this.carriers).forEach(k => {
       if (!seenC[k]) {

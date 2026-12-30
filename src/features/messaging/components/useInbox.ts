@@ -44,10 +44,12 @@ const asCompose = (b: Box): ComposeMailbox => ({
   label: b.kind === 'personal' ? 'My email' : b.function_name || 'Shared',
 })
 
+const inUse = (boxes?: Box[]) => (boxes || []).filter(b => b.is_active)
+
 /** The mailboxes of this person, and the tab that is open: personal, a shared mailbox, or all */
-function useMailboxes(supabase: Db, kind?: 'personal' | 'shared') {
-  const [boxes, setBoxes] = useState<Box[]>([])
-  const [boxesAre, setBoxesAre] = useState({ known: false, why: '' })
+function useMailboxes(supabase: Db, kind?: 'personal' | 'shared', first?: Box[]) {
+  const [boxes, setBoxes] = useState<Box[]>(() => inUse(first))
+  const [boxesAre, setBoxesAre] = useState({ known: !!first, why: '' })
   const [scope, setScopeRaw] = useState<string>('') // personal | <shared mailbox id>; '' until mailboxes load
   const setScope = (v: string) => {
     setScopeRaw(v)
@@ -56,18 +58,32 @@ function useMailboxes(supabase: Db, kind?: 'personal' | 'shared') {
     } catch {}
   }
   const [read, setRead] = useState(false)
-  const loadBoxes = useCallback(() => {
-    emailMyMailboxes(supabase).then(answer => {
-      setBoxesAre({ known: !answer.error, why: unread(answer) })
-      const { data } = answer
-      if (!data) return
-      const active = ((data || []) as Box[]).filter(b => b.is_active)
+  const shown = useRef('') // the mailboxes on the screen
+  const show = useCallback(
+    (all: Box[]) => {
+      const active = inUse(all)
+      const now = JSON.stringify(active.map(b => [b.kind, b.mailbox_id, b.function_name, b.email_address]))
+      if (now === shown.current) return // the same ones: the open tab and its list stay
+      shown.current = now
       setBoxes(active)
       setScopeRaw(landingTab(active, kind, savedTab()))
       setRead(true)
+    },
+    [kind],
+  )
+  const loadBoxes = useCallback(() => {
+    emailMyMailboxes(supabase).then(answer => {
+      // without an answer the mailboxes that came with the page stay
+      if (answer.error && shown.current) return
+      setBoxesAre({ known: !answer.error, why: unread(answer) })
+      if (answer.data) show(answer.data as Box[])
     })
-  }, [supabase, kind])
-  useEffect(loadBoxes, [loadBoxes])
+  }, [supabase, show])
+  // The page brings the mailboxes. It can be an older page that the browser kept, so they are asked for once more behind it
+  useEffect(() => {
+    if (first) show(first)
+    loadBoxes()
+  }, [first, show, loadBoxes])
 
   return { boxes, boxesAre, loadBoxes, read, scope, setScope, openTab: setScopeRaw }
 }
@@ -134,11 +150,14 @@ function useSync({ supabase, toast, boxes, scope, load }: SyncIn) {
   return { syncing, syncNow }
 }
 
-export function useInbox({ companyId, kind }: { companyId: string; kind?: 'personal' | 'shared' }) {
+/** `mailboxes`: those that came with the page, when the server had them in time */
+export type InboxIn = { companyId: string; kind?: 'personal' | 'shared'; mailboxes?: Box[] }
+
+export function useInbox({ companyId, kind, mailboxes: first }: InboxIn) {
   const supabase = useMemo(() => createClient(), [])
   const { flash, node: toastNode } = useToast()
   const toast = useCallback((m: string, k: 'success' | 'error' = 'success') => flash(m, k === 'success'), [flash])
-  const mailboxes = useMailboxes(supabase, kind)
+  const mailboxes = useMailboxes(supabase, kind, first)
   const { boxes, scope, setScope, openTab } = mailboxes
   const [filter, setFilter] = useState<ThreadFilter>('all')
   const [folder, setFolder] = useState<Folder>('inbox')
