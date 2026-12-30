@@ -7,7 +7,7 @@ import { DataEntrySettings, SettingsOrganization, UserModuleSettings } from '@/f
 import { ComplianceSettings } from '@/features/customs/settings'
 import { FxScheduleSettings } from '@/features/master-data/settings'
 import { EmailSettings, WecomSettings, WhatsAppSettings } from '@/features/messaging/settings'
-import { MapSettings } from '@/features/my-map/settings'
+import { MapSettings, StatusSettings } from '@/features/my-map/settings'
 import { OrderEntrySettings } from '@/features/orders/settings'
 import { getMe, mayUseMyMap } from '@/infra/session/me'
 import { getSignedIn } from '@/infra/session/user'
@@ -36,6 +36,7 @@ export default async function SettingsPage(props: { searchParams: Promise<{ comp
           <Account user={user} />
           <AppearanceCard />
           {mayUseMyMap(me) && <MapSettings superAdmin={me.isSuperAdmin} />}
+          {me.isSuperAdmin && <StatusSettings />}
           <EmailSettings
             companyId={me.tenant_id}
             companyName={me.organization_name}

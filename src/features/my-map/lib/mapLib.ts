@@ -2,6 +2,7 @@
 
 import { MOT_LABEL, type Category } from '@/shared/lib/transport'
 import type { Port } from './portDays'
+import { isUsed, type KeptStatus } from './statuses'
 
 type Cx = {
   steps: string[]
@@ -120,18 +121,10 @@ export type MapData = {
   companies: { id: string; name: string }[] | null
   /** the master categories of transport, for the buttons; a map kept in the browser may not have them yet */
   categories?: Category[]
+  /** the statuses as the Portal Super Admin set them */
+  statuses?: KeptStatus[]
 }
 
-export const STATUS: Record<string, { label: string; color: string }> = {
-  BOOKED: { label: 'Booked', color: '#94A3B8' },
-  EXPORT_CUSTOMS: { label: 'Export customs', color: '#F97316' },
-  LOADING: { label: 'Loading at port', color: '#14B8A6' },
-  IN_TRANSIT: { label: 'In transit', color: '#129AF1' },
-  ARRIVED: { label: 'Arrived at port', color: '#22C55E' },
-  AT_CUSTOMS: { label: 'At customs', color: '#F59E0B' },
-  CLEARED: { label: 'Released', color: '#A3E635' },
-  DELIVERED: { label: 'Delivered', color: '#818CF8' },
-}
 export const DIR_LABEL: Record<string, string> = { IMPORT: 'Import', EXPORT: 'Export', LOCAL: 'Local' }
 /** On its way with a ship, plane or truck. A truck in transit that stands at a cross-border customs site is there, not on the road. */
 export const isUnderway = (s: Ship) => s.status === 'IN_TRANSIT' && !(s.mode === 'LAND' && s.place_code)
@@ -220,13 +213,14 @@ export function nextStep(s: Ship): string {
   if (s.cx?.hold) return 'Upload the missing documents to release the hold'
   return NEXT_BY_DIRECTION[`${s.direction} ${s.status}`] || NEXT_STEP[s.status] || ''
 }
-export function journeySteps(s: Ship): string[] {
-  return s.direction === 'IMPORT'
+const stepsOf = (s: Ship) =>
+  s.direction === 'IMPORT'
     ? ['LOADING', 'IN_TRANSIT', 'ARRIVED', 'AT_CUSTOMS', 'CLEARED', 'DELIVERED']
     : s.direction === 'EXPORT'
       ? ['BOOKED', 'EXPORT_CUSTOMS', 'LOADING', 'IN_TRANSIT', 'ARRIVED', 'DELIVERED']
       : ['BOOKED', 'LOADING', 'IN_TRANSIT', 'DELIVERED']
-}
+/** The steps of its journey; a status that is switched off is none */
+export const journeySteps = (s: Ship): string[] => stepsOf(s).filter(k => k === s.status || isUsed(k, s.direction))
 
 /** Colours that tell one company from another in the director view. */
 export const COMPANY_COLORS = [

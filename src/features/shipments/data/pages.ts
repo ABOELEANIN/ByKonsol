@@ -68,6 +68,8 @@ export const myTender = (db: Db, id: string) => db.rpc('fn_my_tender', { p_tende
 export const shipmentCourier = (db: Db, id: string) => db.rpc('fn_shipment_courier', { p_shipment: id })
 
 /** public.fn_shipment_port_days: free days and storage at the port of arrival; nothing for other than an import. */
+/** public.fn_shipment_dates: the events that lead to the status of a shipment; null for a request */
+export const shipmentDates = (db: Db, id: string) => db.rpc('fn_shipment_dates', { p_shipment: id })
 export const shipmentPortDays = (db: Db, id: string) => db.rpc('fn_shipment_port_days', { p_shipment: id })
 
 /** public.fn_shipment_papers: what the invoice, packing list, transport document, certificates and declarations of one shipment say. */

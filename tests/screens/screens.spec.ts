@@ -3120,6 +3120,41 @@ test('my profile of the Super Admin: the own department is saved, and the own e-
   expect(violations.map(v => v.id)).toEqual([])
 })
 
+test('the statuses of a shipment: the Super Admin chooses the events that lead to each', async ({ page }) => {
+  addPerson('status_keeper', 'super_admin', 'platform')
+  await signIn(page, 'status_keeper')
+  await page.goto('/settings?open=shipment-status')
+  const released = page.getByRole('region', { name: 'Released', exact: true })
+  await expect(released.getByRole('button', { name: 'Released', exact: true })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Arrived', exact: true })).toBeVisible()
+  await released.getByRole('combobox').selectOption({ label: 'Left the port' })
+  await expect(released.getByRole('button', { name: 'Left the port', exact: true })).toBeVisible()
+  const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze()
+  expect(violations.map(v => v.id)).toEqual([])
+})
+
+test('the dates of the status: the loading is entered on the page of the shipment', async ({ page }) => {
+  const id = screenSql(`select md5('status-dates')::uuid`)
+  screenSql(`insert into public.shipments
+    select (jsonb_populate_record(null::public.shipments, to_jsonb(s) || jsonb_build_object('id', '${id}', 'reference', 'DATES-1', 'status', 'IN_PROGRESS', 'completed_at', null))).*
+    from public.shipments s where s.reference = 'SHIP-3'`)
+  await signIn(page, 'manager')
+  await page.goto(`/shipments/${id}`)
+  // the other cards of the page are closed, so there is one button of each name
+  const edit = page.getByRole('main').getByRole('button', { name: 'EDIT', exact: true })
+  await expect(async () => {
+    if (!(await edit.count())) await page.getByText('DATES OF THE STATUS', { exact: true }).click()
+    await expect(edit).toBeVisible({ timeout: 2_000 })
+  }).toPass()
+  await edit.click()
+  await page.getByLabel('Loaded', { exact: true }).fill('2026-12-01T09:30')
+  await page.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(edit).toBeVisible()
+  expect(
+    screenSql(`select actual_at is not null from ops.milestone where shipment_id = '${id}' and event_code = 'LOADED'`),
+  ).toBe('t')
+})
+
 test('sessions: who is signed in, the devices, and signing somebody out everywhere', async ({ page }) => {
   addPerson('phone_person', 'stakeholder_user', 'manager')
   screenSql(`insert into public.session_limits (id, enabled, bot_check, idle_minutes) values (1, false, false, 1440) on conflict do nothing;
@@ -10648,7 +10683,7 @@ test('My MAP: the replay shows where everything was, and goes back to live', asy
   refuse = false
   await page.getByLabel('Period').selectOption('24')
   await expect(status(1)).toContainText('In transit')
-  await expect(status(2)).toContainText('Arrived at port')
+  await expect(status(2)).toContainText('Arrived')
   if (await button('Pause').isVisible()) await button('Pause').click()
   // to a moment in the middle, with the ship chosen: its track until then
   const time = page.getByLabel('Time')
@@ -12015,7 +12050,7 @@ test('SETTINGS: cards that open and close on one page, and the big screens in th
   // every card is closed at first and opens from its heading; the three mail screens come with it
   await menu.getByRole('link', { name: 'ALL SETTINGS' }).click()
   await page.waitForURL('**/settings')
-  await openCards(page, 'ACCOUNT SETTINGS', 'APPEARANCE SETTINGS', 'MY MAP SETTINGS')
+  await openCards(page, 'ACCOUNT SETTINGS', 'APPEARANCE SETTINGS', 'MY MAP SETTINGS', 'SHIPMENT STATUS SETTINGS')
   await expect(main.getByRole('switch', { name: 'ROUTES' })).toHaveAttribute('aria-checked', 'true')
   await openCards(page, 'E-MAIL SETTINGS', 'WHATSAPP SETTINGS', 'WECOM SETTINGS')
   for (const part of [/^GOOGLE SIGN-IN/, /^MY EMAIL/, /^HOW IT WORKS/, /^WECOM CONNECTION/])

@@ -1,9 +1,10 @@
-import { isUnderway, journeySteps, STATUS, type Carrier, type Ship } from './mapLib'
+import { isUnderway, journeySteps, type Carrier, type Ship } from './mapLib'
+import { statusLook } from './statuses'
 
 const ARRIVED = ['ARRIVED', 'AT_CUSTOMS', 'CLEARED', 'DELIVERED']
 
 export const hasArrived = (s: Ship) => ARRIVED.includes(s.status)
-export const statusOf = (s: Ship) => STATUS[s.status] || { label: s.status, color: '#94A3B8' }
+export const statusOf = (s: Ship) => statusLook(s.status)
 
 /** How much of the journey is done, 0 to 1: the steps, with the part of the sea, air or road leg the carrier made */
 export function journeyDone(s: Ship, carrier: Carrier | null): number {

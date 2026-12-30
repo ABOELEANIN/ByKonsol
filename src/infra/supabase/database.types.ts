@@ -7415,6 +7415,23 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_shipment_dates: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_shipment_dates_save: {
+        Args: {
+          p_shipment: string | null
+          p_data: JsonInput | null
+        }
+        Returns: JsonResult
+      }
+      fn_shipment_events: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
       fn_shipment_file: {
         Args: {
           p_shipment: string | null
@@ -7571,6 +7588,16 @@ export type Database = {
       }
       fn_shipment_start_choices: {
         Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_shipment_statuses: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_shipment_statuses_save: {
+        Args: {
+          p_list: JsonInput | null
+        }
         Returns: JsonResult
       }
       fn_shipment_step_detail: {

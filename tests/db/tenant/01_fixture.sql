@@ -19,6 +19,9 @@ create table test.people (persona text primary key, id uuid, tenant text, role p
 
 set session_replication_role = replica;
 
+-- filled by its migration; it makes room for the sample row
+delete from ops.shipment_status;
+
 -- The organizations. C is another customer of A's director, P is a partner of A, Z is the platform.
 insert into core.organizations (org_uid, legal_name_ar, legal_name_en, organization_id, status)
   select test.org(t), 'LEAK_' || t || '_org', 'LEAK_' || t || '_org', test.u(t), 'VERIFIED' from unnest(array['A', 'B', 'C', 'P', 'Z']) t;
