@@ -162,6 +162,7 @@ export const APP_ROUTES = [
   '/templates/[id]',
   '/tenants',
   '/truck-route',
+  '/warehouse',
   '/wecom',
   '/wecom-setup',
   '/whatsapp',

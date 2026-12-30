@@ -4136,6 +4136,16 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_customs_start: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_customs_waiting: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
       fn_dashboard_summary: {
         Args: {
           p_tenant: string | null
@@ -7492,6 +7502,12 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_shipment_next: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
       fn_shipment_order_choices: {
         Args: {
           p_module: string | null
@@ -8192,6 +8208,24 @@ export type Database = {
       fn_wa_user_by_phone: {
         Args: {
           p_phone: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_warehouse_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_warehouse_reopen: {
+        Args: {
+          p_shipment: string | null
+          p_why: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_warehouse_save: {
+        Args: {
+          p_shipment: string | null
+          p: JsonInput | null
         }
         Returns: JsonResult
       }

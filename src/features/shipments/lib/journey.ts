@@ -167,11 +167,9 @@ export function lackingAnswer(of: Pick<Travel, 'fields' | 'parties'>, form: Deta
 
 export const lacking = (fields: Fields, form: DetailForm) => fields.need.filter(k => !form[k]?.trim()).length
 
+export type SaidStep = { said: string; at: string | null }
 /** Where the fourth step stands, and since when: a day only for what is done */
-export function standOf({ now, booking, finished }: Pick<Journey, 'now' | 'booking' | 'finished'>): {
-  said: string
-  at: string | null
-} {
+export function standOf({ now, booking, finished }: Pick<Journey, 'now' | 'booking' | 'finished'>): SaidStep {
   if (now.ata) return { said: 'The goods arrived', at: now.ata }
   if (now.atd) return { said: 'The goods left', at: now.atd }
   if (finished) return { said: 'Loaded, and the drafts are approved', at: null }

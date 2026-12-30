@@ -78,6 +78,7 @@ supersedes it.
 | [0070](0070-a-truck-like-a-vessel.md)                                | A truck is known by its truck number and loading date, as a ship by vessel and voyage       | Accepted |
 | [0071](0071-one-list-of-shipment-statuses.md)                        | The Portal Super Admin sets what leads to each status of a shipment                         | Accepted |
 | [0072](0072-every-site-has-a-place.md)                               | Every site has a UN/LOCODE or a location of LOCATIONS & SITES                               | Accepted |
+| [0073](0073-step-five-by-flow.md)                                    | STEP 5 is customs for FIN and FOU, unloading for LIN and loading for LOU                    | Accepted |
 | [0075](0075-detention-after-the-port.md)                             | An import has demurrage in the port and detention after it, with one total of free days     | Accepted |
 | [0076](0076-ten-free-days-for-exports.md)                            | An FCL export has storage and detention side by side, each with 10 free days                | Accepted |
 
