@@ -23,6 +23,7 @@ const AREAS = [
   { name: 'Sokhna Fabrics', area: 'ECONOMIC_ZONE' },
   { name: 'Sokhna Fabrics (Economic Zone)', area: 'ECONOMIC_ZONE' },
   { name: 'نسيج الدلتا', area: 'DOMESTIC' },
+  { name: 'شماعات بورسعيد (منطقة حرة)', area: 'FREE_ZONE' },
 ]
 const settled = () => act(async () => void (await new Promise(done => setTimeout(done, 5))))
 let rows: unknown
@@ -47,6 +48,7 @@ it('puts the sign behind the name, once, and takes it away for a paper', () => {
     ['Hangers (Free Zone)', 'Hangers (FZN)'],
     ['Sokhna Fabrics (Economic Zone)', 'Sokhna Fabrics (EZN)'],
     ['نسيج الدلتا', 'نسيج الدلتا (MNL)'],
+    ['شماعات بورسعيد (منطقة حرة)', 'شماعات بورسعيد (FZN)'],
   ]
   for (const [plain, signed] of both) {
     expect(withAreas(plain)).toBe(signed)

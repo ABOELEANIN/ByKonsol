@@ -7,7 +7,8 @@ import { SB_URL, SB_KEY } from './name-source'
 
 const SIGNS: Record<string, string> = { DOMESTIC: 'MNL', FREE_ZONE: 'FZN', ECONOMIC_ZONE: 'EZN' }
 /** A name that says it in words already: "Port Said Hangers (Free Zone)" */
-const IN_WORDS = /\s*\((?:mainland|free zone|economic zone)\)$/i
+const IN_WORDS =
+  /\s*\((?:mainland|free zone|economic zone|البر الرئيسي|(?:ال)?منطقة (?:ال)?حرة|(?:ال)?منطقة (?:ال)?اقتصادية)\)$/i
 const CHANGED = 'byk-party-areas'
 const READ_AGAIN_MS = 60_000
 
