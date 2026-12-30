@@ -7964,6 +7964,7 @@
   "Organization name is required": "O nome da organização é obrigatório",
   "An organization with Tax ID {a} already exists: {b}": "Já existe uma organização com o ID fiscal {a}: {b}",
   "MyLogistics does not answer since {a}": "MyLogistics não responde desde {a}",
+  "MyLogistics: the backups in Google Drive use {a} GB": "MyLogistics: as cópias de segurança no Google Drive ocupam {a} GB",
   "person_uid: no known dialing prefix for this number": "person_uid: não há prefixo de discagem conhecido para este número",
   "person_uid: not a mobile number for prefix {a} (landlines cannot receive an OTP)": "person_uid: não é um número de celular para o prefixo {a} (telefones fixos não podem receber OTP)",
   "Organization not linked to the data layer": "Organização não vinculada à camada de dados",

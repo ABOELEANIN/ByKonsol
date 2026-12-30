@@ -9,19 +9,19 @@ description in a migration and make it again.
 
 ## audit
 
-| Table                      | Kind  | Description                                                                                                                                                     |
-| -------------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `audit.change_log`         | table | Append-only change history (who, when, which row, old and new values, acting-as), partitioned by month.                                                         |
-| `audit.engineering_health` | table | One value per measure and day, for the previous value and the trend. Filled every night by audit.fn_engineering_health_take()                                   |
-| `audit.files_copy`         | table | The computer that keeps the second copy of the uploaded files: the fingerprint of its key, and its last copy                                                    |
-| `audit.outage_mail`        | table | E-mails about outages: one at the start, one at the end. The key lets the function outage-mail fetch the message once                                           |
-| `audit.query_speed`        | table | Per day and database function or table: how often it was asked and how long it took. Filled by audit.fn_query_speed_take()                                      |
-| `audit.real_speed`         | table | Per day, page or server call: how many measurements fell in each time range. Filled by public.fn_real_speed_add()                                               |
-| `audit.retention_log`      | table | What the nightly clean-up of the histories removed; one row per kind, only when something was removed                                                           |
-| `audit.schema_fingerprint` | table | Latest nightly list of database objects (kind, schema, name) with the md5 of each definition. Compared with the app repository by its Database check.           |
-| `audit.uptime_day`         | table | Per day: how often the sign-in page was asked for and answered 200. Filled every minute by audit.fn_uptime_tick()                                               |
-| `audit.uptime_outage`      | table | One row per outage of the app: first failed answer, when it was certain (second failure in a row), first good answer after it. Filled by audit.fn_uptime_tick() |
-| `audit.uptime_state`       | table | The address that audit.fn_uptime_tick() asks for. No row: nothing is asked (test and local databases)                                                           |
+| Table                      | Kind  | Description                                                                                                                                                            |
+| -------------------------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `audit.change_log`         | table | Append-only change history (who, when, which row, old and new values, acting-as), partitioned by month.                                                                |
+| `audit.engineering_health` | table | One value per measure and day, for the previous value and the trend. Filled every night by audit.fn_engineering_health_take()                                          |
+| `audit.files_copy`         | table | The computer that keeps the second copy of the uploaded files: the fingerprint of its key, and its last copy                                                           |
+| `audit.outage_mail`        | table | E-mails to the owner about outages (one at the start, one at the end) and about the space of the backups. The key lets the function outage-mail fetch the message once |
+| `audit.query_speed`        | table | Per day and database function or table: how often it was asked and how long it took. Filled by audit.fn_query_speed_take()                                             |
+| `audit.real_speed`         | table | Per day, page or server call: how many measurements fell in each time range. Filled by public.fn_real_speed_add()                                                      |
+| `audit.retention_log`      | table | What the nightly clean-up of the histories removed; one row per kind, only when something was removed                                                                  |
+| `audit.schema_fingerprint` | table | Latest nightly list of database objects (kind, schema, name) with the md5 of each definition. Compared with the app repository by its Database check.                  |
+| `audit.uptime_day`         | table | Per day: how often the sign-in page was asked for and answered 200. Filled every minute by audit.fn_uptime_tick()                                                      |
+| `audit.uptime_outage`      | table | One row per outage of the app: first failed answer, when it was certain (second failure in a row), first good answer after it. Filled by audit.fn_uptime_tick()        |
+| `audit.uptime_state`       | table | The address that audit.fn_uptime_tick() asks for. No row: nothing is asked (test and local databases)                                                                  |
 
 ## core
 

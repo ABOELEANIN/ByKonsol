@@ -7964,6 +7964,7 @@
   "Organization name is required": "संगठन का नाम आवश्यक है",
   "An organization with Tax ID {a} already exists: {b}": "कर आईडी {a} वाली एक संस्था पहले से मौजूद है: {b}",
   "MyLogistics does not answer since {a}": "{a} से MyLogistics जवाब नहीं दे रहा है",
+  "MyLogistics: the backups in Google Drive use {a} GB": "MyLogistics: Google Drive में बैकअप {a} GB जगह ले रहे हैं",
   "person_uid: no known dialing prefix for this number": "person_uid: इस नंबर का कोई ज्ञात डायलिंग प्रीफ़िक्स नहीं है",
   "person_uid: not a mobile number for prefix {a} (landlines cannot receive an OTP)": "person_uid: प्रीफ़िक्स {a} के लिए यह मोबाइल नंबर नहीं है (लैंडलाइन OTP प्राप्त नहीं कर सकते)",
   "Organization not linked to the data layer": "संगठन डेटा लेयर से लिंक नहीं है",

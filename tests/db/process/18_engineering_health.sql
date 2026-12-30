@@ -73,6 +73,19 @@ select audit.fn_outage_mail_post();
 select t.ok('outage mail', 'the test says that it is a test', public.fn_outage_mail_take(key) ->> 'text' like 'This is a test. MyLogistics works.%') from audit.outage_mail where kind = 'test';
 insert into audit.outage_mail (kind, tries, posted_at) values ('test', 3, now() - interval '1 hour');
 select t.ok('outage mail', 'after three tries it stops', audit.fn_outage_mail_post() = 0);
+-- the backups in Google Drive: one e-mail a week from 40 GB on
+select t.ok('backup space', 'below 40 GB nobody is told', audit.fn_backup_space(40 * 1024::bigint * 1024 * 1024 - 1) = 'enough space'
+  and not exists (select 1 from audit.outage_mail where kind = 'space'));
+select t.ok('backup space', 'at 40 GB an e-mail is asked for', audit.fn_backup_space(40 * 1024::bigint * 1024 * 1024) = 'e-mail asked for');
+select t.ok('backup space', 'and not again the same week', audit.fn_backup_space(50 * 1024::bigint * 1024 * 1024) = 'told this week'
+  and (select count(*) = 1 from audit.outage_mail where kind = 'space'));
+select audit.fn_outage_mail_post();
+select t.ok('backup space', 'it says how much there is', m ->> 'subject' = 'MyLogistics: the backups in Google Drive use 40.0 GB' and m ->> 'text' like '%60 GB%', (m - 'password')::text)
+from (select public.fn_outage_mail_take(key) m from audit.outage_mail where kind = 'space') x;
+update audit.outage_mail set made_at = now() - interval '8 days' where kind = 'space';
+select t.ok('backup space', 'a week later it is told again', audit.fn_backup_space(50 * 1024::bigint * 1024 * 1024) = 'e-mail asked for');
+select t.ok('backup space', 'nobody in the app may ask', not exists (
+  select 1 from unnest(array['anon', 'authenticated', 'service_role']) r where has_function_privilege(r, 'audit.fn_backup_space(bigint)', 'execute')));
 select t.ok('outage mail', 'only the function outage-mail may ask', not exists (
   select 1 from unnest(array['anon', 'authenticated']) r, unnest(array['public.fn_outage_mail_take(uuid)', 'public.fn_outage_mail_done(uuid, text)']) f
   where has_function_privilege(r, f, 'execute')) and has_function_privilege('service_role', 'public.fn_outage_mail_take(uuid)', 'execute')

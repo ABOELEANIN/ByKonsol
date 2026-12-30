@@ -7964,6 +7964,7 @@
   "Organization name is required": "組織名は必須です",
   "An organization with Tax ID {a} already exists: {b}": "税ID {a} の組織は既に存在します: {b}",
   "MyLogistics does not answer since {a}": "{a} 以降、MyLogistics が応答していません",
+  "MyLogistics: the backups in Google Drive use {a} GB": "MyLogistics: Google Drive のバックアップが {a} GB を使用しています",
   "person_uid: no known dialing prefix for this number": "person_uid：この番号には既知の国番号がありません",
   "person_uid: not a mobile number for prefix {a} (landlines cannot receive an OTP)": "person_uid：国番号 {a} の携帯電話番号ではありません（固定電話では OTP を受信できません）",
   "Organization not linked to the data layer": "組織がデータレイヤーにリンクされていません",
