@@ -375,6 +375,10 @@ it('starts a service provider with the bookings it has to fill in and what is sh
   expect(p.text()).toContain('NIL-LCND-0035')
   const todo = [...p.at.querySelectorAll('a')].find(a => a.textContent === 'FILL IN THE DETAILS')
   expect(todo?.getAttribute('href')).toBe('/portal/bookings/s9')
+  // a booking alone is enough, before the shipment stands in the list of what is shared
+  const alone = (await show(none, { ...more, shared: [] })).text()
+  expect(alone).toContain('NIL-LCND-0035')
+  expect(alone).toContain('SHARED WITH US')
   // with shipments of its own, or another tab in the address, the page starts there
   expect((await show(board('TRIGGER', [row(1)]), more)).text()).not.toContain('NIL-LCND-0035')
   expect((await show(none, { ...more, wanted: 'JOURNEY' })).text()).not.toContain('NIL-LCND-0035')

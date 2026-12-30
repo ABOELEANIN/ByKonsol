@@ -82,7 +82,7 @@ function Lines({ m, whole }: { m: BoardState; whole: boolean }) {
 const SharedPart = ({ shared, bookings }: { shared: Shared[]; bookings: Booking[] }) => (
   <>
     {bookings.length > 0 && <BookingList bookings={bookings} />}
-    <SharedTable shipments={shared} />
+    {shared.length > 0 && <SharedTable shipments={shared} />}
   </>
 )
 
@@ -103,11 +103,12 @@ export function ShipmentBoard({ first, shared, bookings = [], toShip, wanted, fi
   const { flash, node } = useToast()
   const moved = useCallback(() => flash('Saved. It went on to its next status.'), [flash])
   const own = first.tabs.length + countOf(toShip)
-  const m = useBoard(first, startOf({ wanted, find, own, shared: shared.length }), moved, find)
+  const ours = new Set([...shared.map(s => s.shipment_id), ...bookings.map(b => b.id)]).size
+  const m = useBoard(first, startOf({ wanted, find, own, shared: ours }), moved, find)
   const orders = useToShip(toShip, m.query)
   return (
     <>
-      <StatusTabs tabs={tabsOf(m.board.tabs, shared.length, countOf(orders.counts))} at={m.tab} go={m.go} />
+      <StatusTabs tabs={tabsOf(m.board.tabs, ours, countOf(orders.counts))} at={m.tab} go={m.go} />
       {m.tab === SHARED ? (
         <SharedPart shared={shared} bookings={bookings} />
       ) : (
