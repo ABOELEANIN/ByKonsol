@@ -104,6 +104,9 @@ export const SERVICE = [
 /** The shipping line's charge for an export is detention, the days of an import begin as demurrage */
 export const serviceName = (svc: string, c: Contract) =>
   svc === 'DDEM' && c.standard_for === 'EXPORT' ? 'Detention' : labelIn(SERVICE, svc)
+/** Which shipments a standard tariff counts for */
+export const standardName = (c: Contract) =>
+  c.standard_for === 'EXPORT' ? 'Standard for every FCL export' : 'Standard for every FCL import'
 export const SIZE = [
   { value: '20', label: '20 ft' },
   { value: '40', label: '40 ft' },

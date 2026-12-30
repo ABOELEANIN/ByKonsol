@@ -137,19 +137,20 @@ export function demurrageOf(s: Ship, now: number): Demurrage | null {
   return { ...all, left, over, running: false, ...costOf(all.free, over, s.port) }
 }
 
+/** What detention gets of the free days: those that began in the port are used */
+const freeAfterPort = (p: Port, free: number) => Math.max(0, free - begun(outOf(p) - time(p.at)))
+/** All days without those in the port */
+function withoutPort(all: Demurrage, port: Demurrage, p: Port): Demurrage {
+  const cost = all.cost == null || port.cost == null ? null : all.cost - port.cost
+  if (p.boxes) return { ...all, free: null, over: Number(p.boxes.away_over), cost }
+  return { ...all, free: all.free == null ? null : freeAfterPort(p, all.free), over: all.over - port.over, cost }
+}
 /** The days outside the port, from the free days that demurrage left over; for an export all of its days */
 export function detentionOf(s: Ship, now: number): Demurrage | null {
   const all = freeDaysOf(s, now)
   if (s.direction === 'EXPORT') return all
   const port = demurrageOf(s, now)
-  if (!all || !port || !s.port || !leftPort(s, now)) return null
-  const { boxes, at } = s.port
-  return {
-    ...all,
-    free: boxes || all.free == null ? null : Math.max(0, all.free - begun(outOf(s.port) - time(at))),
-    over: boxes ? Number(boxes.away_over) : all.over - port.over,
-    cost: all.cost == null || port.cost == null ? null : all.cost - port.cost,
-  }
+  return all && port && s.port && leftPort(s, now) ? withoutPort(all, port, s.port) : null
 }
 
 export function storageOf(s: Ship, now: number): Storage | null {
