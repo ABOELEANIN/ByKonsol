@@ -10723,7 +10723,6 @@
   "The shipment has no goods of its order": "Sevkiyatta siparişinin malı yok",
   "Sent by the ERP": "ERP gönderdi",
   "Entered here": "Burada girildi",
-  "Made up for the demo": "Demo için hazırlandı",
   "Goods are declared to customs under an approved order. Choose the shipment of these goods first.": "Mallar gümrüğe onaylı bir siparişle beyan edilir. Önce bu malların sevkiyatını seçin.",
   "Line {a}: these goods are on no order line of the shipment": "Satır {a}: bu mallar sevkiyatın hiçbir sipariş satırında yok",
   "This order comes from {a}. It is cancelled and opened again there.": "Bu sipariş {a} sisteminden geliyor. Orada iptal edilir ve yeniden açılır.",

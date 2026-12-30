@@ -10723,7 +10723,6 @@
   "The shipment has no goods of its order": "선적에 주문의 물품이 없습니다",
   "Sent by the ERP": "ERP가 보냄",
   "Entered here": "여기에서 입력됨",
-  "Made up for the demo": "데모용으로 만든 것",
   "Goods are declared to customs under an approved order. Choose the shipment of these goods first.": "물품은 승인된 주문에 따라 세관에 신고합니다. 먼저 이 물품의 선적을 선택하세요.",
   "Line {a}: these goods are on no order line of the shipment": "품목 {a}: 이 물품은 선적의 어떤 주문 품목에도 없습니다",
   "This order comes from {a}. It is cancelled and opened again there.": "이 주문은 {a}에서 왔습니다. 취소와 재개는 그곳에서 합니다.",

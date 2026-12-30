@@ -10723,7 +10723,6 @@
   "The shipment has no goods of its order": "शिपमेंट में उसके ऑर्डर का कोई माल नहीं है",
   "Sent by the ERP": "ERP ने भेजा",
   "Entered here": "यहाँ दर्ज",
-  "Made up for the demo": "डेमो के लिए बनाया गया",
   "Goods are declared to customs under an approved order. Choose the shipment of these goods first.": "माल स्वीकृत ऑर्डर के तहत सीमा शुल्क को घोषित होता है। पहले इस माल का शिपमेंट चुनें।",
   "Line {a}: these goods are on no order line of the shipment": "पंक्ति {a}: यह माल शिपमेंट की किसी ऑर्डर पंक्ति में नहीं है",
   "This order comes from {a}. It is cancelled and opened again there.": "यह ऑर्डर {a} से आता है। वहीं रद्द होता और दोबारा खुलता है।",
