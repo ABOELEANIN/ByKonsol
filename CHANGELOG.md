@@ -115,6 +115,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - The parts of THE PLAN, every mode of transport and every type of equipment have their own icon, and My MAP shows a Domestic Express (DEX)
   shipment as a courier van.
 - LANDED COST: the consignments show and are filtered by mode of transport (All, Sea, Air, Road, Rail, Express) and port of discharge.
+- The 1 % for goods exported under an own trademark from 1 November 2026 names its paper, the new export support programme for engineering industries. It stays not confirmed: the paper covers that sector only.
 - Export support adds an incentive for goods exported under an own registered trademark: 2 % of the value for exports released up to 31 October 2026,
   1 % from 1 November 2026. SUPPORT PROGRAMMES keeps the trademarks and the rates with their days; a claim suggests the trademark of the brand.
 - TEMPORARY ADMISSION: duty and VAT stay suspended until a letter of the Industrial Control Authority accepts what the export used, waste included, and
