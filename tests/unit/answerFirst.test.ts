@@ -3,7 +3,12 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { answerFirst } from '@/features/my-map/lib/answerFirst'
 
-const widget = { useDefaultRenderLoop: true }
+let drawn: (() => void) | null = null
+const postRender = {
+  addEventListener: (f: () => void) => void (drawn = f),
+  removeEventListener: () => void (drawn = null),
+}
+const widget = { useDefaultRenderLoop: true, scene: { postRender } }
 let end: () => void
 const press = (what = 'click') => window.dispatchEvent(new Event(what))
 beforeEach(() => {
@@ -51,4 +56,27 @@ it('never starts a globe again that stopped after an error or was closed', () =>
   widget.useDefaultRenderLoop = true
   press()
   expect(widget.useDefaultRenderLoop).toBe(true)
+})
+
+it('rests after a picture that took long, and only then', () => {
+  let finished = () => {}
+  vi.stubGlobal('requestAnimationFrame', (f: () => void) => (finished = f))
+  const picture = (ms: number) => {
+    drawn!()
+    vi.advanceTimersByTime(ms)
+    finished()
+  }
+  picture(100)
+  expect(widget.useDefaultRenderLoop).toBe(true)
+  picture(300)
+  expect(widget.useDefaultRenderLoop).toBe(false)
+  vi.advanceTimersByTime(150)
+  expect(widget.useDefaultRenderLoop).toBe(true)
+  picture(5000) // never longer than a quarter of a second
+  vi.advanceTimersByTime(249)
+  expect(widget.useDefaultRenderLoop).toBe(false)
+  vi.advanceTimersByTime(1)
+  expect(widget.useDefaultRenderLoop).toBe(true)
+  end()
+  expect(drawn).toBeNull()
 })

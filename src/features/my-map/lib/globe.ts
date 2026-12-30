@@ -282,9 +282,9 @@ export class EarthGlobe {
   dispose() {
     this.alive = false
     window.clearInterval(this.gliding)
-    this.unhold()
     document.fonts?.removeEventListener('loadingdone', this.measureAgain)
     try {
+      this.unhold()
       this.scene.postRender.removeEventListener(this.place)
     } catch {
       /* gone */

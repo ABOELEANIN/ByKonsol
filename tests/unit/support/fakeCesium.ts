@@ -24,7 +24,7 @@ export function fakeCesium() {
   const lines: Lines[] = []
   const flights: { at: Pos; range: number; heading: number; pitch: number }[] = []
   const layers = new Layers()
-  let frame = () => {}
+  const frames = new Set<() => void>()
   let gone = false
   const camera = {
     ...{ heading: 0, pitch: -1.5, frustum: { fovy: 1 }, positionWC: at(30, 30, 5e6) },
@@ -38,7 +38,10 @@ export function fakeCesium() {
   const scene = {
     ...{ camera, canvas: { clientWidth: 800, clientHeight: 600 }, globe: {}, imageryLayers: layers },
     ...{ screenSpaceCameraController: {}, primitives: { add: <T>(x: T) => x }, requestRender: () => {} },
-    postRender: { addEventListener: (f: () => void) => (frame = f), removeEventListener: () => (frame = () => {}) },
+    postRender: {
+      addEventListener: (f: () => void) => void frames.add(f),
+      removeEventListener: (f: () => void) => void frames.delete(f),
+    },
   }
   const Cesium = {
     ...{ ImageryLayer: Kept, UrlTemplateImageryProvider: Kept, Credit: Kept, EllipsoidTerrainProvider: Kept },
@@ -84,5 +87,5 @@ export function fakeCesium() {
   }
   /** borders, home, flows, track, route: in the order the globe makes them */
   const drawn = (which: number) => lines[which].all
-  return { Cesium, camera, flights, layers, drawn, draw: () => frame(), isGone: () => gone }
+  return { Cesium, camera, flights, layers, drawn, draw: () => frames.forEach(f => f()), isGone: () => gone }
 }
