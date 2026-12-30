@@ -389,6 +389,7 @@ function hideBadge(badge: HTMLElement, hide: boolean) {
 }
 /** Draws one badge row again, with the modules that are on. */
 function splitRow(r: HTMLElement, on: Module[], off: string[], opener: Opener) {
+  const focused = r.contains(document.activeElement) ? document.activeElement?.getAttribute('href') : null
   r.querySelectorAll(':scope > [data-byk-mb]').forEach(n => n.remove())
   const first = Array.from(r.children).find(c => (c.textContent || '').trim() === 'FOU') as HTMLElement
   wrapRow(r)
@@ -404,6 +405,8 @@ function splitRow(r: HTMLElement, on: Module[], off: string[], opener: Opener) {
   r.insertBefore(headLine('LOGISTICS MODULES', headBadge(first, LOG, opener), right), first)
   r.append(headLine('COMPLIANCE MODULES', cst ? headBadge(first, cst, opener) : null, right), ...others)
   if (!cst) r.append(noneBadge())
+  // the keyboard stays where it was
+  if (focused) r.querySelector<HTMLElement>(`a[href="${focused}"]`)?.focus()
 }
 
 /** @param may the pages in the menu of the person: LOG and CST open theirs only then */
