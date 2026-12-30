@@ -418,6 +418,9 @@ read | cst.cost_adjustment_part | SL
 read | cst.cost_job | SL
 read | cst.custody_count | SL
 read | cst.custody_period | SL
+read | cst.customs_file | SL
+read | cst.customs_file_event | SL
+read | cst.customs_file_item | SL
 read | cst.declaration | SLDIU
 read | cst.declaration_correction | SLDIU
 read | cst.declaration_line | SLDIU
@@ -434,6 +437,9 @@ read | cst.export_receipt | SL
 read | cst.exposure | SL
 read | cst.exposure_answer | SL
 read | cst.exposure_event | SL
+read | cst.file_fit | SLDIXOU
+read | cst.file_route | SLDIXOU
+read | cst.file_step | SLDIXOU
 read | cst.finance_notice | SL
 read | cst.fiscal_event | SL
 read | cst.fiscal_period | SL

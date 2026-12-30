@@ -1,6 +1,6 @@
 # How the tables hang together
 
-Made from the foreign keys of the database after migration `20261230180000_shipment_events_and_statuses` by `npm run db:docs`. Do not edit by hand. Links to the organization and to people
+Made from the foreign keys of the database after migration `20261230235500_paper_for_engineering_exports` by `npm run db:docs`. Do not edit by hand. Links to the organization and to people
 are left out: every table has them.
 
 ## Approved orders and shipments
@@ -75,6 +75,20 @@ erDiagram
   users ||--o{ ops_compliance_run : "asked_by"
   users ||--o{ ops_compliance_run : "reviewed_by"
   ops_compliance_rule ||--o{ ops_compliance_test : "rule_id"
+```
+
+## Customs files
+
+```mermaid
+erDiagram
+  cst_file_route ||--o{ cst_customs_file : "route"
+  shipments ||--o{ cst_customs_file : "shipment_id"
+  users ||--o{ cst_customs_file : "owner_id"
+  cst_customs_file ||--o{ cst_customs_file_event : "file_id"
+  cst_customs_file_event ||--o{ cst_customs_file_event : "takes_back"
+  cst_customs_file ||--o{ cst_customs_file_item : "file_id"
+  cst_file_step ||--o{ cst_customs_file_item : "step"
+  cst_file_route ||--o{ cst_file_fit : "route"
 ```
 
 ## Declarations and places

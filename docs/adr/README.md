@@ -79,5 +79,6 @@ supersedes it.
 | [0071](0071-one-list-of-shipment-statuses.md)                        | The Portal Super Admin sets what leads to each status of a shipment                         | Accepted |
 | [0072](0072-every-site-has-a-place.md)                               | Every site has a UN/LOCODE or a location of LOCATIONS & SITES                               | Accepted |
 | [0073](0073-step-five-by-flow.md)                                    | STEP 5 is customs for FIN and FOU, unloading for LIN and loading for LOU                    | Accepted |
+| [0074](0074-the-customs-file-of-a-shipment.md)                       | Every shipment that customs clears has a customs file: question, route, checklist, facts    | Accepted |
 
 Template: copy [`template.md`](template.md).

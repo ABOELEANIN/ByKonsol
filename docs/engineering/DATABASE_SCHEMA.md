@@ -1,6 +1,6 @@
 # Tables of customs, orders and work roles
 
-153 tables, made from the database after migration `20261230180000_shipment_events_and_statuses` by `npm run db:docs`. Do not edit by hand. Every column with its type: run
+159 tables, made from the database after migration `20261230235500_paper_for_engineering_exports` by `npm run db:docs`. Do not edit by hand. Every column with its type: run
 [`scripts/db-dictionary.sql`](../../scripts/db-dictionary.sql). Lots, recipes and landed cost runs are in `goods_services`, lists in `md`.
 
 ```mermaid
@@ -60,6 +60,17 @@ flowchart LR
 | `ops.compliance_rule`   | 13      | The rules that Compliance Tests check: formula, rounding, source, who decides, and what no test covers yet.                          |
 | `ops.compliance_run`    | 21      | Each run with the versions it was made with, the check of the report itself, the release gate and the review by another person.      |
 | `ops.compliance_test`   | 14      | The list of tests that may be asked for. Nothing else can be run.                                                                    |
+
+## Customs files
+
+| Table                    | Columns | Holds                                                                                                                                                                                   |
+| ------------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cst.customs_file`       | 25      | The way of a shipment through customs: movement, purpose, route, checklist and what the authority did. Always belongs to a shipment; a shipment with goods of two routes has two parts. |
+| `cst.customs_file_event` | 11      | What people decided and what the authority did, each with its evidence. Never changed: a wrong line is taken back by another one.                                                       |
+| `cst.customs_file_item`  | 11      | Each paper and task of a customs file, with its number, last day and who did it.                                                                                                        |
+| `cst.file_fit`           | 3       | Whether a purpose fits a customs route. A combination that is not here waits for a legal review, it is never taken as allowed.                                                          |
+| `cst.file_route`         | 12      | The ways goods can take through customs, with the movement each one covers. The codes are of this app, not of the authority.                                                            |
+| `cst.file_step`          | 8       | The papers and tasks of a customs file, for the routes that need them.                                                                                                                  |
 
 ## Declarations and places
 
@@ -224,7 +235,7 @@ flowchart LR
 | -------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `cst.evidence_gap`         | 14      | Official evidence that is still missing, apart from what the program can do: what, from which authority, asked and received when, with which paper.                                             |
 | `cst.reg_check`            | 9       | Each time a legal source was read again: the day, the page, and whether it still says the same. It confirms nothing.                                                                            |
-| `cst.reg_source`           | 33      | Where each customs rule comes from: law, article, what it says, and whether a person has checked it. The same for every organization.                                                           |
+| `cst.reg_source`           | 34      | Where each customs rule comes from: law, article, what it says, and whether a person has checked it. The same for every organization.                                                           |
 | `cst.reg_source_version`   | 6       | What a legal source said before each change: only the fields that changed, with the reason. Written by a trigger, never changed.                                                                |
 | `cst.rule_exception`       | 11      | Allows named records to go to an authority although no official source confirms the rule behind them. Another person approves it on evidence, it ends on a day, and the rule stays unconfirmed. |
 | `cst.rule_exception_event` | 8       | Every decision on an exception and every record that went to an authority with it. Only added to.                                                                                               |

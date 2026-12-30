@@ -4569,6 +4569,50 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_file_answer: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_file_choose: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_file_event_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
+      fn_file_get: {
+        Args: {
+          p_file: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_file_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_file_item_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_file_rules: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_file_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
       fn_flow_add: {
         Args: {
           p_template: string | null

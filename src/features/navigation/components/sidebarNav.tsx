@@ -79,6 +79,12 @@ export const navItems: NavItem[] = [
     roles: ['super_admin', 'portal_admin', 'logistics_manager', 'stakeholder_user'],
   },
   {
+    href: '/customs/files',
+    label: 'CUSTOMS FILES',
+    icon: '⚖',
+    roles: ['super_admin', 'portal_admin', 'logistics_manager'],
+  },
+  {
     href: '/customs/custody',
     label: 'CUSTODY & DUTY RECOVERY',
     icon: '⚖',
@@ -272,11 +278,11 @@ export const GROUPS: Group[] = [
     color: '#14B8A6',
     items: byHref(
       navItems,
+      '/customs/files',
       '/customs',
       '/customs/obligations',
       '/customs/settlements',
       '/customs/claims',
-      '/customs/custody',
       '/customs/zones',
     ),
   },
@@ -284,7 +290,7 @@ export const GROUPS: Group[] = [
     key: 'industrial',
     label: 'INDUSTRIAL COMPLIANCE',
     color: '#0EA5E9',
-    items: byHref(navItems, '/customs/ida', '/customs/ica', '/customs/yearly'),
+    items: byHref(navItems, '/customs/custody', '/customs/ida', '/customs/ica', '/customs/yearly'),
   },
   { key: 'trade', label: 'TRADE QUALIFICATION', color: '#0891B2', items: byHref(navItems, '/customs/origin') },
   {

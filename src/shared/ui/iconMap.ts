@@ -276,6 +276,7 @@ export const PAGE_ICONS: Record<string, IconName> = {
   '/customs/offices': 'proof-of-origin',
   '/customs/control-tower': 'control-tower',
   '/customs/trace': 'material-trace',
+  '/customs/files': 'module-cst',
   '/external-organizations': 'external-organizations',
   '/external-organization-data': 'my-data-at-customers',
   '/organisation': 'organisation',

@@ -176,6 +176,9 @@ Empty: nobody.
 | cst.cost_job                                 | SL      |      |        |        |
 | cst.custody_count                            | SL      |      |        |        |
 | cst.custody_period                           | SL      |      |        |        |
+| cst.customs_file                             | SL      |      |        |        |
+| cst.customs_file_event                       | SL      |      |        |        |
+| cst.customs_file_item                        | SL      |      |        |        |
 | cst.declaration                              | SLDIU   | S    | SLDI   | SL     |
 | cst.declaration_correction                   | SLDIU   |      |        |        |
 | cst.declaration_line                         | SLDIU   | SLDI | SLDI   | SLDI   |
@@ -192,6 +195,9 @@ Empty: nobody.
 | cst.exposure                                 | SL      |      |        |        |
 | cst.exposure_answer                          | SL      |      |        |        |
 | cst.exposure_event                           | SL      |      |        |        |
+| cst.file_fit                                 | SLDIXOU |      |        |        |
+| cst.file_route                               | SLDIXOU |      |        |        |
+| cst.file_step                                | SLDIXOU |      |        |        |
 | cst.finance_notice                           | SL      |      |        |        |
 | cst.fiscal_event                             | SL      |      |        |        |
 | cst.fiscal_period                            | SL      |      |        |        |

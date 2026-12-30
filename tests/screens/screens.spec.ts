@@ -54,6 +54,7 @@ const SCREENS: Record<string, string[]> = {
       '/customs/offices',
       '/customs/control-tower',
       '/customs/trace',
+      '/customs/files',
       '/my-map',
     ],
     ...[
