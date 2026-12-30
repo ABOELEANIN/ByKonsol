@@ -13,7 +13,7 @@ description in a migration and make it again.
 | -------------------------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `audit.change_log`         | table | Append-only change history (who, when, which row, old and new values, acting-as), partitioned by month.                                                                |
 | `audit.engineering_health` | table | One value per measure and day, for the previous value and the trend. Filled every night by audit.fn_engineering_health_take()                                          |
-| `audit.files_copy`         | table | The computer that keeps the second copy of the uploaded files: the fingerprint of its key, and its last copy                                                           |
+| `audit.files_copy`         | table | The daily copy of the uploaded files in Google Drive: the fingerprint of the key of its run, and the last copy                                                         |
 | `audit.outage_mail`        | table | E-mails to the owner about outages (one at the start, one at the end) and about the space of the backups. The key lets the function outage-mail fetch the message once |
 | `audit.query_speed`        | table | Per day and database function or table: how often it was asked and how long it took. Filled by audit.fn_query_speed_take()                                             |
 | `audit.real_speed`         | table | Per day, page or server call: how many measurements fell in each time range. Filled by public.fn_real_speed_add()                                                      |
