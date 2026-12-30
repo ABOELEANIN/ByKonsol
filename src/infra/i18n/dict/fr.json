@@ -12423,5 +12423,7 @@
   "Mainland or zone": "Territoire principal ou zone",
   "Where this organization is. Its sign stands behind its name on every page: (MNL) mainland, (FZN) free zone, (EZN) economic zone.": "Où se trouve cette organisation. Son signe suit son nom sur chaque page : (MNL) territoire principal, (FZN) zone franche, (EZN) zone économique.",
   "Not chosen yet: no sign is shown": "Pas encore choisi : aucun signe n'est affiché",
-  "Choose mainland, free zone or economic zone": "Choisissez territoire principal, zone franche ou zone économique"
+  "Choose mainland, free zone or economic zone": "Choisissez territoire principal, zone franche ou zone économique",
+  "TRUCK NUMBER": "NUMÉRO DU CAMION",
+  "TRUCK LOADING DATE": "DATE DE CHARGEMENT DU CAMION"
 }

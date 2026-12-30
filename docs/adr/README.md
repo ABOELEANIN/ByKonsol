@@ -75,5 +75,6 @@ supersedes it.
 | [0067](0067-a-standard-tariff-for-fcl.md)                            | One standard tariff of demurrage and storage for every FCL import                           | Accepted |
 | [0068](0068-orders-to-ship-by-week.md)                               | Orders with goods still to ship stand in front of the shipments, by week of readiness       | Accepted |
 | [0069](0069-mainland-or-zone-behind-the-name.md)                     | The name of an external organization of the own country ends with (MNL), (FZN) or (EZN)     | Accepted |
+| [0070](0070-a-truck-like-a-vessel.md)                                | A truck is known by its truck number and loading date, as a ship by vessel and voyage       | Accepted |
 
 Template: copy [`template.md`](template.md).

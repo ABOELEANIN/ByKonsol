@@ -7,6 +7,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- A truck is known by its truck number and truck loading date, as a ship is by vessel and voyage. STEP 4 and the portal of the service provider ask for both, the road consignment note shows them, and shipments
+  of one organization with the same two travel in one truck on My MAP.
 - External organizations of the own country show where they are behind their name, on every page and on My MAP: (MNL) mainland, (FZN) free zone, (EZN) economic zone. It is chosen in the window of the
   organization, part MAINLAND OR ZONE. Printed papers and files keep the registered name.
 - My MAP calls a shipment that customs has cleared Released, no longer Cleared by customs, in all 12 languages.

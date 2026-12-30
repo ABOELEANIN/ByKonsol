@@ -12423,5 +12423,7 @@
   "Mainland or zone": "本土或区域",
   "Where this organization is. Its sign stands behind its name on every page: (MNL) mainland, (FZN) free zone, (EZN) economic zone.": "该组织所在的位置。其标记在每个页面上都显示在名称之后：(MNL) 本土，(FZN) 自由区，(EZN) 经济区。",
   "Not chosen yet: no sign is shown": "尚未选择：不显示标记",
-  "Choose mainland, free zone or economic zone": "请选择本土、自由区或经济区"
+  "Choose mainland, free zone or economic zone": "请选择本土、自由区或经济区",
+  "TRUCK NUMBER": "卡车号",
+  "TRUCK LOADING DATE": "卡车装货日期"
 }

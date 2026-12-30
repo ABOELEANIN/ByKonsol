@@ -6,7 +6,7 @@ update public.shipments set lsp_forwarder_id = t.id('T-SEA'), lsp_trucker_id = t
 create function t.ucrd(k text, no text) returns text language sql stable security definer as $$ select format('select public.fn_booking_ucrd_save(%L, %L)', t.id(k), no) $$;
 -- the details by road: ETD in 20 days, the arrival at the facility n days later at an hour
 create function t.by_truck(n int, hour text) returns jsonb language sql stable as $$
-  select jsonb_build_object('carrier', 'Test Trucks', 'vessel', 'ABC 123', 'voyage', 'D1', 'etd', t.day(20), 'eta', t.day(20 + n) || 'T' || hour || ':00Z', 'docs', t.day(18) || 'T14:30:00Z', 'gate', t.day(19) || 'T10:00:00Z') $$;
+  select jsonb_build_object('carrier', 'Test Trucks', 'vessel', 'ABC 123', 'voyage', t.day(19), 'etd', t.day(20), 'eta', t.day(20 + n) || 'T' || hour || ':00Z', 'docs', t.day(18) || 'T14:30:00Z', 'gate', t.day(19) || 'T10:00:00Z') $$;
 grant execute on all functions in schema t to public;
 select t.ok('step 4 by flow', 'every shipment at home has its own number of the app, a foreign one has none', (select count(distinct r.ref_value) = count(*) and bool_and(r.ref_value ~ '^[A-Z0-9]{3}-LCN-[0-9]{4}$') from public.shipments s join public.modules m on m.id = s.module_id left join ops.shipment_reference r on r.shipment_id = s.id and r.ref_type = 'LCN' where m.code::text in ('LIN', 'LOU') and not s.is_request)
   and not exists (select 1 from ops.shipment_reference r join public.shipments s on s.id = r.shipment_id join public.modules m on m.id = s.module_id where r.ref_type = 'LCN' and m.code::text in ('FIN', 'FOU')));

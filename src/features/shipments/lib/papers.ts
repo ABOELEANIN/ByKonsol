@@ -180,6 +180,18 @@ const TRANSPORT: Record<string, [string, string]> = {
   EXPRESS: ['air_waybill', 'Air Waybill'],
   LAND: ['road_consignment_note', 'Road Consignment Note (CMR)'],
 }
+/** A truck is known by its number and loading date, as a ship is by its name and voyage */
+const travelsWith = (p: Papers): [string, string | null][] =>
+  p.mode === 'LAND'
+    ? [
+        ['TRUCK NUMBER', p.vessel],
+        ['TRUCK LOADING DATE', day(p.voyage)],
+      ]
+    : [
+        ['VESSEL', p.vessel],
+        ['VOYAGE', p.voyage],
+      ]
+
 function transportPaper(p: Papers, lines: Line[]): Paper | null {
   const kind = TRANSPORT[p.mode ?? '']
   if (!kind) return null
@@ -195,8 +207,7 @@ function transportPaper(p: Papers, lines: Line[]): Paper | null {
       ['CONSIGNEE', first.buyer],
       ['CARRIER', p.carrier],
       ['LOAD TYPE', p.load ? word(loadLabel(p.load)) : null],
-      ['VESSEL', p.vessel],
-      ['VOYAGE', p.voyage],
+      ...travelsWith(p),
       ['PORT OF LOADING', p.from],
       ['PORT OF DISCHARGE', p.to],
       ['DEPARTURE', day(p.departure)],

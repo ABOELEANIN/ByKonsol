@@ -12423,5 +12423,7 @@
   "Mainland or zone": "मुख्य भूमि या क्षेत्र",
   "Where this organization is. Its sign stands behind its name on every page: (MNL) mainland, (FZN) free zone, (EZN) economic zone.": "यह संगठन कहाँ है। इसका चिह्न हर पृष्ठ पर इसके नाम के बाद आता है: (MNL) मुख्य भूमि, (FZN) मुक्त क्षेत्र, (EZN) आर्थिक क्षेत्र।",
   "Not chosen yet: no sign is shown": "अभी नहीं चुना गया: कोई चिह्न नहीं दिखता",
-  "Choose mainland, free zone or economic zone": "मुख्य भूमि, मुक्त क्षेत्र या आर्थिक क्षेत्र चुनें"
+  "Choose mainland, free zone or economic zone": "मुख्य भूमि, मुक्त क्षेत्र या आर्थिक क्षेत्र चुनें",
+  "TRUCK NUMBER": "ट्रक नंबर",
+  "TRUCK LOADING DATE": "ट्रक लोडिंग तिथि"
 }

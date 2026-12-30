@@ -12423,5 +12423,7 @@
   "Mainland or zone": "本土または区域",
   "Where this organization is. Its sign stands behind its name on every page: (MNL) mainland, (FZN) free zone, (EZN) economic zone.": "この組織の所在地。その記号はすべてのページで名前の後ろに表示されます：(MNL) 本土、(FZN) フリーゾーン、(EZN) 経済区域。",
   "Not chosen yet: no sign is shown": "未選択：記号は表示されません",
-  "Choose mainland, free zone or economic zone": "本土、フリーゾーン、経済区域のいずれかを選んでください"
+  "Choose mainland, free zone or economic zone": "本土、フリーゾーン、経済区域のいずれかを選んでください",
+  "TRUCK NUMBER": "トラック番号",
+  "TRUCK LOADING DATE": "トラック積込日"
 }
