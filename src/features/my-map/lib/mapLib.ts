@@ -129,7 +129,7 @@ export const STATUS: Record<string, { label: string; color: string }> = {
   IN_TRANSIT: { label: 'In transit', color: '#129AF1' },
   ARRIVED: { label: 'Arrived at port', color: '#22C55E' },
   AT_CUSTOMS: { label: 'At customs', color: '#F59E0B' },
-  CLEARED: { label: 'Cleared by customs', color: '#A3E635' },
+  CLEARED: { label: 'Released', color: '#A3E635' },
   DELIVERED: { label: 'Delivered', color: '#818CF8' },
 }
 export const DIR_LABEL: Record<string, string> = { IMPORT: 'Import', EXPORT: 'Export', LOCAL: 'Local' }
