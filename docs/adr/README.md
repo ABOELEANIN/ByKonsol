@@ -76,5 +76,6 @@ supersedes it.
 | [0068](0068-orders-to-ship-by-week.md)                               | Orders with goods still to ship stand in front of the shipments, by week of readiness       | Accepted |
 | [0069](0069-mainland-or-zone-behind-the-name.md)                     | The name of an external organization of the own country ends with (MNL), (FZN) or (EZN)     | Accepted |
 | [0070](0070-a-truck-like-a-vessel.md)                                | A truck is known by its truck number and loading date, as a ship by vessel and voyage       | Accepted |
+| [0071](0071-one-list-of-shipment-statuses.md)                        | The Portal Super Admin sets what leads to each status of a shipment                         | Accepted |
 
 Template: copy [`template.md`](template.md).

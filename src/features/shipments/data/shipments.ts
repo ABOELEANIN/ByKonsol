@@ -64,6 +64,10 @@ export async function mailBooking(shipment: string): Promise<boolean> {
 export const saveCourier = (db: Db, args: RpcArgs<'fn_shipment_courier_save'>) =>
   db.rpc('fn_shipment_courier_save', args)
 
+/** public.fn_shipment_dates_save: corrects the dates that lead to the status; an empty one is taken away */
+export const saveStatusDates = (db: Db, args: RpcArgs<'fn_shipment_dates_save'>) =>
+  db.rpc('fn_shipment_dates_save', args)
+
 /** public.fn_shipment_port_days_save: free days, storage, their prices, and when goods and empty containers left. */
 export const savePortDays = (db: Db, args: RpcArgs<'fn_shipment_port_days_save'>) =>
   db.rpc('fn_shipment_port_days_save', args)

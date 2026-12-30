@@ -1,5 +1,6 @@
-import { fmtDate, isUnderway, journeySteps, STATUS, type Ship } from '../../lib/mapLib'
+import { fmtDate, isUnderway, journeySteps, type Ship } from '../../lib/mapLib'
 import { statusOf } from '../../lib/shipCard'
+import { statusLook } from '../../lib/statuses'
 import { CarrierLink, carrierWord } from './parts'
 
 const Dot = ({ color, done, cur }: { color: string; done: boolean; cur: boolean }) => (
@@ -43,7 +44,7 @@ function Step({ k, s, onCarrier, done, cur, last }: StepProps) {
             color: done || cur ? 'var(--byk-text)' : 'var(--byk-sub)',
           }}
         >
-          {STATUS[k].label}
+          {statusLook(k).label}
         </div>
         {cur && <Since s={s} />}
         {k === 'IN_TRANSIT' && hasCarrier(s, cur) && (

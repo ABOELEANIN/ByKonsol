@@ -60,6 +60,30 @@ select t.keep(k, core.org_create(name, tax, 'EG')) from (values ('NILE', 'Nile F
 insert into core.organizations (org_uid, legal_name_ar, legal_name_en, org_kind, status, is_active, tax_id_verified, organization_id)
 values (core.assign_unregistered_uid('EG'), 'المنصة', 'The platform', 'COMPANY', 'UNREGISTERED', true, true, t.keep('BYK', public.platform_tenant_id()));
 insert into core.org_tenant_link (org_uid, tenant_id, linked_at) select org_uid, organization_id, now() from core.organizations where organization_id = t.id('BYK');
+-- what can happen to a shipment: the list of the migration, which had no platform yet to belong to
+insert into md.evt (tenant_id, row_key, evt_code, evt_seq, evt_name) select t.id('BYK'), code, code, n * 10, name from (values
+  (1.0, 'CARGO_READY', 'Cargo ready'),
+  (2, 'PICKUP', 'Cargo picked up'),
+  (3, 'EMPTY_PICKED_UP', 'Empty containers picked up'),
+  (4, 'SHIPPER_LOADED', 'Goods loaded at the shipper'),
+  (5, 'WAREHOUSE_IN', 'Goods received in the warehouse of the service provider'),
+  (6, 'CUT_OFF', 'Cut-off'),
+  (7, 'PORT_IN', 'Containers entered the port'),
+  (8, 'LOADED', 'Loaded'),
+  (9, 'EXPORT_CLEARED', 'Customs cleared the goods for export'),
+  (10, 'ON_BOARD', 'On board'),
+  (11, 'DISPATCHED', 'Dispatched'),
+  (12, 'DEPARTURE', 'Departure'),
+  (13, 'ARRIVAL', 'Arrival'),
+  (14, 'CUSTOMS_DECLARED', 'Declared to customs'),
+  (15, 'RELEASED', 'Released'),
+  (16, 'GATE_OUT', 'Left the port'),
+  (17, 'ARRIVED_SITE', 'Arrived at the site'),
+  (18, 'RECEIVED', 'Received'),
+  (19, 'DELIVERED', 'Delivered'),
+  (20, 'EMPTY_RETURNED', 'Empty container returned'),
+  (6.2, 'DCO', 'Documents cut-off (DCO)'),
+  (6.5, 'GCO', 'Gate in cut-off (GCO)')) v (n, code, name) on conflict do nothing;
 insert into core.org_role (org_uid, role) select org_uid, case organization_id when t.id('BYK') then 'PLT' else 'PCL' end from core.organizations on conflict do nothing;
 select public.fn_seed_company_org(id) from t.ids where k in ('NILE', 'DELTA', 'OTHER');
 -- the customs tests look at customs alone; that goods are declared only under an approved order is tested in 67_trusted_orders.sql
