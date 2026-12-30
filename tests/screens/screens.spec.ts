@@ -5522,7 +5522,9 @@ test('a booking is requested blank, the service provider fills it in, and My MAP
     update public.users set tenant_id = t.id('BOOKER') where username = 'booker';
     insert into md.mtc (tenant_id, row_key, mtc_code, mtc_name) select tenant_id, 'OFR', 'OFR', 'Ocean Freight' from public.shipments where id = '${id}' on conflict do nothing;
     insert into md.mot (tenant_id, row_key, mot_code, mtc_code) select tenant_id, 'FCL', 'FCL', 'OFR' from public.shipments where id = '${id}' on conflict (tenant_id, row_key) do update set mtc_code = 'OFR';
-    update public.shipments set lsp_forwarder_id = t.id('BOOKER'), status = 'IN_PROGRESS', mot_code = 'FCL' where id = '${id}'`)
+    update public.shipments set lsp_forwarder_id = t.id('BOOKER'), status = 'IN_PROGRESS', mot_code = 'FCL' where id = '${id}';
+    insert into ops.shipment_cargo (shipment_id, tenant_id, container_size, container_count) select id, tenant_id, '40', 2 from public.shipments where id = '${id}'
+      on conflict (shipment_id) do update set container_size = '40', container_count = 2`)
   const card = page.getByRole('main')
   await signIn(page, 'manager')
   await page.goto(`/shipments/${id}`)
@@ -5571,6 +5573,15 @@ test('a booking is requested blank, the service provider fills it in, and My MAP
   await expect(main.getByText('Ocean Freight')).toBeVisible()
   await expect(main.getByText('Loaded on the vessel')).toBeVisible()
   await expect(main.getByText('No draft was sent yet')).toBeVisible()
+  // one line for each container, filled in when its number is known (docs/adr/0080)
+  await main.getByRole('button', { name: 'FILL IN THE CONTAINERS' }).click()
+  const second = main.getByRole('group', { name: '2/2 40GP' })
+  await second.getByLabel('CONTAINER NUMBER *').fill('CSQU3054384')
+  await main.getByRole('button', { name: 'SAVE THE CONTAINERS' }).click()
+  await expect(main.getByText(/This is not a valid container number/)).toBeVisible()
+  await second.getByLabel('CONTAINER NUMBER *').fill('CSQU3054383')
+  await main.getByRole('button', { name: 'SAVE THE CONTAINERS' }).click()
+  await expect(second.getByText('CSQU3054383')).toBeVisible()
 
   await page.goto(`/shipments/${id}`)
   await expect(async () => {

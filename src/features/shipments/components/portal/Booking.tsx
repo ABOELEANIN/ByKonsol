@@ -14,12 +14,15 @@ import {
   type DetailForm,
   type MyBooking,
 } from '../../lib/journey'
-import { LoadingBoxes, LoadingView } from '../detail/bookingBoxes'
+import { lackingUnits, trucksOf, unitForm, unitsToSave, withoutTrucks } from '../../lib/units'
+import { LoadingBoxes } from '../detail/bookingBoxes'
 import { AfterBooking } from '../detail/bookingPapers'
 import { Field, grid, Shown } from '../detail/fields'
-import { DetailBoxes, DetailsView, Part, RouteView, Standing, Words, Wrong } from '../detail/journeyParts'
+import { BookingView } from '../detail/BookingView'
+import { DetailBoxes, Part, RouteView, Standing, Words, Wrong } from '../detail/journeyParts'
 import { font } from '../detail/look'
 import { Said } from '../detail/TenderRates'
+import { Containers, UnitBoxes } from '../detail/unitBoxes'
 
 const card: React.CSSProperties = {
   ...{ background: 'var(--byk-surface)', border: '1px solid var(--byk-border)', borderRadius: 10 },
@@ -76,19 +79,26 @@ function Cargo({ b }: { b: MyBooking }) {
   )
 }
 
-function Answer({ b, onSent }: { b: MyBooking; onSent: (now: MyBooking) => void }) {
+function Answer({ b: whole, onSent }: { b: MyBooking; onSent: (now: MyBooking) => void }) {
+  const b = withoutTrucks(whole)
+  const trucks = trucksOf(b.units)
   const keys = [...b.fields.show, ...answerKeys(b)]
-  const several = b.parties.length > 1
+  const several = b.parties.length > 1 && !trucks.length
   const [form, setForm] = useState<DetailForm>(() => formOf(b, keys))
   const [days, setDays] = useState(() => loadingsOf(b.parties))
+  const [lines, setLines] = useState(() => unitForm(trucks, b.fields))
   const [busy, setBusy] = useState(false)
   const [why, setWhy] = useState('')
   const set = (k: keyof DetailForm, v: string) => setForm(f => ({ ...f, [k]: v }))
-  const left = lacking(b.fields, form) + lackingAnswer(b, form, days)
+  const left = lacking(b.fields, form) + lackingAnswer(b, form, days) + lackingUnits(trucks, lines)
   const send = async () => {
     setBusy(true)
+    const more = {
+      ...(several && { loadings: days }),
+      ...(trucks.length > 0 && { units: unitsToSave(trucks, lines, b.fields) }),
+    }
     const { data, error } = await answerBooking(createClient(), {
-      ...{ p_shipment: b.id, p: { ...toSave(b.fields, form), ...(several && { loadings: days }) } },
+      ...{ p_shipment: b.id, p: { ...toSave(b.fields, form), ...more } },
     })
     setBusy(false)
     if (error) return setWhy(errorText(error))
@@ -104,6 +114,7 @@ function Answer({ b, onSent }: { b: MyBooking; onSent: (now: MyBooking) => void 
         }
       />
       <DetailBoxes of={b} keys={keys} form={form} set={set} must />
+      <UnitBoxes {...{ of: b, units: trucks, form: lines, set: setLines, must: true, fleet: b.fleet }} />
       {several && <LoadingBoxes parties={b.parties} days={days} set={setDays} must={b.fields.answer_need.length > 0} />}
       <Words label="REMARK" value={form.remark} set={v => set('remark', v)} />
       <Wrong text={why} />
@@ -140,14 +151,7 @@ export default function Booking({ booking }: { booking: MyBooking }) {
       </Part>
       <Part title="BOOKING">
         <Standing booking={b.booking} of={b} />
-        {asks ? (
-          <Answer b={b} onSent={sent} />
-        ) : (
-          <>
-            <DetailsView of={b} keys={[...b.fields.show, ...answerKeys(b)]} />
-            <LoadingView parties={b.parties} />
-          </>
-        )}
+        {asks ? <Answer b={b} onSent={sent} /> : <BookingView of={b} answered />}
       </Part>
       {!b.running && <Said text="This request is closed." />}
       {b.open && !asks && (
@@ -157,6 +161,7 @@ export default function Booking({ booking }: { booking: MyBooking }) {
           </Btn>
         </div>
       )}
+      <Containers<MyBooking> {...{ id: b.id, of: b, may: !!b.booking.answered, onDone: setB }} />
       <AfterBooking<MyBooking> {...{ id: b.id, of: b, may: true, logistics: false, onDone: setB }} />
     </div>
   )

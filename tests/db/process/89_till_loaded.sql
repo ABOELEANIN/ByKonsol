@@ -10,6 +10,10 @@ create function t.draft(n int, person text default 'sea_person') returns text la
 create function t.decide(n int, ok boolean, note text default null) returns text language sql stable security definer as $$ select format('select public.fn_booking_draft_decide(%L, %L, %L)', t.bill_no(n), ok, note) $$;
 create function t.step(code text, d int) returns text language sql stable security definer as $$ select format('select public.fn_booking_step(%L, %L, %L)', t.id('L-1ST'), code, t.day(d)) $$;
 create function t.mine() returns jsonb language sql stable as $$ select public.fn_my_booking(t.id('L-1ST')) $$;
+create function t.box(n int, code text, no text, more jsonb default '{}') returns jsonb language sql immutable as $$ select jsonb_build_object('n', n, 'code', code, 'now', jsonb_build_object('no', no) || more) $$;
+create function t.boxes(variadic p jsonb[]) returns text language sql stable security definer as $$ select format('select public.fn_booking_containers_save(%L, %L)', t.id('L-1ST'), to_jsonb(p)) $$;
+-- a valid container number: the last digit is found by trying
+create function t.iso(n int) returns text language sql stable security definer as $$ select 'TSTU' || lpad((770000 + n)::text, 6, '0') || d from generate_series(0, 9) d where md.fn_iso6346_ok('TSTU' || lpad((770000 + n)::text, 6, '0') || d) limit 1 $$;
 grant execute on all functions in schema t to public;
 
 set role authenticated;
@@ -44,7 +48,36 @@ select t.refused('till loaded', 'nor sends a draft', t.draft(1, 'air_person'), '
 select t.as_person('sea_person');
 select t.refused('till loaded', 'a step of another way to travel', t.step('WAREHOUSE_IN', 0), 'does not belong');
 select t.refused('till loaded', 'a step in the future', t.step('EMPTY_PICKED_UP', 3), 'in the future');
-do $$ begin perform t.do(t.step('EMPTY_PICKED_UP', -4)); perform t.do(t.step('SHIPPER_LOADED', -3)); end $$;
+do $$ begin perform t.do(t.step('EMPTY_PICKED_UP', -4)); end $$;
+
+-- ---------- a line for every container (docs/adr/0080): 2/20GP and 2/40HC ----------
+select t.ok('till loaded', 'one line for each planned container, with the details of its type', (select string_agg(concat_ws(' ', u ->> 'n', u ->> 'code'), ', ' order by (u ->> 'n')::int) from jsonb_array_elements(t.mine() -> 'units') u) = '1 20GP, 2 20GP, 3 40HC, 4 40HC'
+  and t.mine() #> '{units,0}' @> '{"kind": "CONTAINER", "need": ["no"]}', (t.mine() -> 'units')::text);
+select t.refused('till loaded', 'loaded without the numbers of the containers', t.step('SHIPPER_LOADED', -3), 'every container first');
+select t.refused('till loaded', 'a container number with a wrong check digit', t.boxes(t.box(1, '20GP', 'CSQU3054384')), 'not a valid container number');
+select t.refused('till loaded', 'a seal without a container', t.boxes(t.box(1, '20GP', '', '{"seal": "S1"}')), 'Enter the number of the container');
+select t.refused('till loaded', 'the same container on two lines', t.boxes(t.box(1, '20GP', t.iso(1)), t.box(2, '20GP', t.iso(1))), 'on two lines');
+select t.refused('till loaded', 'a container of another type than planned', t.boxes(t.box(1, '40HC', t.iso(1))), 'equipment of the shipment was changed');
+select t.refused('till loaded', 'a fifth container', t.boxes(t.box(5, '40HC', t.iso(5))), 'equipment of the shipment was changed');
+select t.refused('till loaded', 'a weight that is no number', t.boxes(t.box(1, '20GP', t.iso(1), '{"gross": "heavy"}')), 'Enter a number');
+do $$ begin perform t.do(t.boxes(t.box(1, '20GP', '', '{"seal": ""}'), t.box(2, '20GP', t.iso(2)))); end $$;
+select t.ok('till loaded', 'the second container stays on the second line while the first is empty', t.mine() #>> '{units,0,now,no}' is null and t.mine() #>> '{units,1,now,no}' = t.iso(2), (t.mine() -> 'units')::text);
+do $$ begin perform t.do(t.boxes(t.box(1, '20GP', lower(t.iso(1)), '{"seal": "S1", "gross": "18000.5"}'), t.box(2, '20GP', t.iso(2)), t.box(3, '40HC', t.iso(3)))); end $$;
+select t.refused('till loaded', 'one of four is still missing', t.step('SHIPPER_LOADED', -3), 'every container first');
+do $$ begin perform t.do(t.boxes(t.box(4, '40HC', t.iso(4)))); perform t.do(t.boxes(t.box(1, '20GP', t.iso(2)), t.box(2, '20GP', t.iso(1)))); end $$;
+select t.ok('till loaded', 'two lines change their numbers; what was not sent stays', t.mine() #>> '{units,0,now,no}' = t.iso(2) and t.mine() #>> '{units,1,now,no}' = t.iso(1) and t.mine() #>> '{units,0,now,seal}' = 'S1' and t.mine() #>> '{units,0,now,gross}' = '18000.500', (t.mine() -> 'units')::text);
+select t.as_person('air_person');
+select t.refused('till loaded', 'another service provider saves no container', t.boxes(t.box(1, '20GP', t.iso(1))), 'not found');
+select t.as_person('purchaser');
+select t.refused('till loaded', 'nor does Purchasing', t.boxes(t.box(1, '20GP', t.iso(1))), 'Only the Logistics team');
+select t.as_person('manager');
+do $$ begin perform t.do(t.boxes(t.box(1, '20GP', t.iso(2), '{"seal": "S2"}'))); end $$;
+select t.ok('till loaded', 'the Logistics team corrects a line; the equipment stays as planned', t.journey('L-1ST') #>> '{units,0,now,seal}' = 'S2' and public.fn_equipment_said(t.id('L-1ST')) = '(2/20GP, 2/40HC)');
+reset role;
+select t.ok('till loaded', 'they are the containers of demurrage and storage', (select count(*) from ops.fn_unit_days(t.id('L-1ST'))) = 4);
+set role authenticated;
+select t.as_person('sea_person');
+do $$ begin perform t.do(t.step('SHIPPER_LOADED', -3)); end $$;
 select t.refused('till loaded', 'a step before the one it follows', t.step('PORT_IN', -5), 'follow each other');
 do $$ begin perform t.do(t.step('PORT_IN', -2)); perform t.do(t.step('EXPORT_CLEARED', -1)); end $$;
 select t.as_person('manager');

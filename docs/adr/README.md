@@ -85,5 +85,6 @@ supersedes it.
 | [0077](0077-goods-under-customs-control.md)                          | A customs file keeps the goods that no module counts, until customs is settled              | Accepted |
 | [0078](0078-the-super-admin-approves-anything.md)                    | The Portal Super Admin approves everything that waits for a second person                   | Accepted |
 | [0079](0079-provider-portals.md)                                     | Forwarders, truckers and customs brokers have a portal for their jobs and invoices          | Accepted |
+| [0080](0080-every-truck-and-container.md)                            | Every truck and container of a shipment has a line with the details of its type             | Accepted |
 
 Template: copy [`template.md`](template.md).
