@@ -16,7 +16,7 @@ import {
   withDelivered,
   type MapFilter,
 } from '@/features/my-map/lib/mapFilter'
-import { findsOf, findText, orderWords } from '@/features/my-map/lib/orderSearch'
+import { findsOf, orderWords } from '@/features/my-map/lib/orderSearch'
 import { cargoColors, closeUpPlace, closeUpShips, closeUpSpec } from '@/features/my-map/lib/closeUpOf'
 import type { Carrier, MapData, Ship } from '@/features/my-map/lib/mapLib'
 
@@ -99,16 +99,11 @@ describe('the search in the orders of My MAP', () => {
   })
 
   it('every word must be in the shipment or in its orders', () => {
-    const orders = findsOf(['po-1', 'dye'], [{ id: 'real', w: [2], found: [] }])
+    const orders = findsOf(['po-1', 'dye'], [{ id: 'real', w: [2] }])
     const s = ship('1', { shipment_id: 'real', shipper: 'Lotus' })
     expect(passes(s, { ...NONE, q: 'dye lotus', orders })).toBe(true)
     expect(passes(s, { ...NONE, q: 'dye po-1', orders })).toBe(false)
     expect(passes(ship('2'), { ...NONE, q: 'dye', orders })).toBe(false)
-  })
-
-  it('names the order, and the line when there is one', () => {
-    expect(findText({ kind: 'SO', no: 'SO-8' })).toBe('SO SO-8')
-    expect(findText({ kind: 'PO', no: '77', line: 1, code: 'D-1', name: 'Dye' })).toBe('PO 77 · D-1 Dye')
   })
 })
 

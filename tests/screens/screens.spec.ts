@@ -10370,11 +10370,12 @@ test('My MAP: a shipment is opened from the list and from its ship, also with th
   const row = (ref: string) => page.locator('.byk-mm-row').filter({ hasText: ref })
   await expect(row('MAP-1')).toHaveCount(1)
 
-  // the search finds a shipment by a line of its order, and says which
+  // the search finds a shipment by a line of its order; the list does not show the order
   const search = page.getByRole('searchbox', { name: 'Search' }).filter({ visible: true }).first()
   await search.fill('indigo')
-  await expect(row('MAP-2').first()).toContainText('PO PO-77 · DYE-2 Indigo')
   await expect(row('MAP-1')).toHaveCount(0)
+  await expect(row('MAP-2').first()).toBeVisible()
+  await expect(row('MAP-2').filter({ hasText: /PO-77|DYE-2|Indigo/ })).toHaveCount(0)
   await search.fill('')
   await expect(row('MAP-1').first()).toBeVisible()
   await page.keyboard.press('Escape')

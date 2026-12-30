@@ -2,7 +2,6 @@ import { FromTo } from '@/shared/ui/FromTo'
 import { asButton } from '../../lib/asButton'
 import { EquipmentLine, FlowBadge, PartyLines } from '../ship/lines'
 import { font, mono, type Ship } from '../../lib/mapLib'
-import { findText, foundFor } from '../../lib/orderSearch'
 import { statusOf } from '../../lib/shipCard'
 import { PortDaysLine } from '../ship/ShipPortDays'
 import type { MyMap } from '../useMyMap'
@@ -178,24 +177,9 @@ function ShipRow({ s, m }: { s: Ship; m: MyMap }) {
       >
         {s.carrier_name || '—'} · <FromTo from={s.origin_code} to={s.dest_code} />
       </div>
-      <FoundOrders s={s} m={m} />
       <PortDaysLine s={s} />
     </div>
   )
-}
-
-/** Why the search found this shipment: the orders or order lines that have the words */
-function FoundOrders({ s, m }: { s: Ship; m: MyMap }) {
-  const found = foundFor(s, m.orders)?.found || []
-  return found.map(f => (
-    <div
-      key={`${f.kind}${f.no}${f.line ?? ''}`}
-      translate="no"
-      style={{ fontSize: 11, fontWeight: 600, color: 'var(--byk-text)', marginTop: 2, overflowWrap: 'anywhere' }}
-    >
-      {findText(f)}
-    </div>
-  ))
 }
 
 /** Opens the list again */
