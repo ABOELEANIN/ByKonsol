@@ -67,6 +67,7 @@ read old company | nav_start_pages | account | the start page of each role
 read old company | fn_nav_start_get() | account | the start page of each role
 read old company | fn_nav_start_page() | account | the start page of each role
 read old company | fn_my_profile() | account | the person's own profile
+read old company | fn_shipment_statuses() | account | the statuses of a shipment: names, colours and event codes for everyone, no organization's data
 
 # Legal sources of customs rules: the same for every organization, written by portal admins only
 read | cst.reg_source | member | public laws and what they say, for the managers of every organization

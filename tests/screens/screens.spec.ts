@@ -10647,7 +10647,7 @@ test('My MAP: the replay shows where everything was, and goes back to live', asy
   refuse = false
   await page.getByLabel('Period').selectOption('24')
   await expect(status(1)).toContainText('In transit')
-  await expect(status(2)).toContainText('Arrived at port')
+  await expect(status(2)).toContainText('Arrived')
   if (await button('Pause').isVisible()) await button('Pause').click()
   // to a moment in the middle, with the ship chosen: its track until then
   const time = page.getByLabel('Time')

@@ -18,6 +18,16 @@ export const mapView = (db: Db) => db.rpc('fn_map_view')
 export const mapViewSave = (db: Db, view: RpcArgs<'fn_map_view_save'>['p_view']) =>
   db.rpc('fn_map_view_save', { p_view: view })
 
+/** public.fn_shipment_statuses: the statuses of a shipment, null where the standard of the app counts */
+export const shipmentStatuses = (db: Db) => db.rpc('fn_shipment_statuses')
+
+/** public.fn_shipment_events: the event codes of Master Data that can lead to a status */
+export const shipmentEvents = (db: Db) => db.rpc('fn_shipment_events')
+
+/** public.fn_shipment_statuses_save: all of them together, for everyone (Portal Super Admin only) */
+export const saveShipmentStatuses = (db: Db, list: RpcArgs<'fn_shipment_statuses_save'>['p_list']) =>
+  db.rpc('fn_shipment_statuses_save', { p_list: list })
+
 /** public.fn_truck_shipments */
 export const truckShipments = (db: Db) => db.rpc('fn_truck_shipments')
 

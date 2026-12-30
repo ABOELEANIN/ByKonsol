@@ -18,6 +18,8 @@ import {
   PhaseList,
   PlanCard,
   type PortDays,
+  type StatusDate,
+  StatusDatesCard,
   PortDaysCard,
   ServiceCard,
   SharedOnly,
@@ -48,6 +50,7 @@ import {
   shipmentOrders,
   shipmentPapers,
   shipmentPlan,
+  shipmentDates,
   shipmentPortDays,
   shipmentServices,
   shipmentTender,
@@ -139,6 +142,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
     details,
     stepList,
     { data: journey },
+    { data: dates },
     { data: days },
     { data: contracts },
     paperList,
@@ -155,6 +159,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
     shipmentDetail(supabase, id),
     shipmentSteps(supabase, id),
     shipmentJourney(supabase, id),
+    shipmentDates(supabase, id),
     shipmentPortDays(supabase, id),
     contractChoices(supabase),
     shipmentPapers(supabase, id),
@@ -167,8 +172,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
     shipmentTender(supabase, id),
     shipmentLoad(supabase, id),
   ])
-  const [detail, steps] = [found(details), needed(stepList)]
-  const tools = rowsOf<SystemTool>(toolRows)
+  const [detail, steps, tools] = [found(details), needed(stepList), rowsOf<SystemTool>(toolRows)]
   const { reference, module_code } = shipment
   const plan = recordOf<ShipmentPlan>(planned)
 
@@ -189,6 +193,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
       <OrdersCard shipmentId={id} module={module_code ?? ''} home={recordOf<ShipmentOrders>(orders)} />
       <GoodsCard shipmentId={id} goods={recordOf<Goods>(goods)} />
       <JourneyCard shipmentId={id} journey={journey as Journey | null} />
+      <StatusDatesCard shipmentId={id} dates={dates as StatusDate[] | null} />
       <CourierCard shipmentId={id} courier={recordOf<CourierOf>(courier)} live={isAdmin(me)} />
       <PortDaysCard shipmentId={id} days={days as PortDays | null} contracts={rowsOf<ContractChoice>(contracts)} />
       <PapersCard papers={needed(paperList) as Papers | null} />

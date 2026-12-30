@@ -1,9 +1,9 @@
 # Data dictionary
 
-ISO/IEC 11179. Made from the descriptions in the database (`COMMENT ON`) after migration `20261229140000_transport_master_categories` by `npm run db:docs`. Do not edit by hand: change the
+ISO/IEC 11179. Made from the descriptions in the database (`COMMENT ON`) after migration `20261230170000_shipment_events_and_statuses` by `npm run db:docs`. Do not edit by hand: change the
 description in a migration and make it again.
 
-- Table level (this page): every table and view in the business schemas. 539 of 540 have a description.
+- Table level (this page): every table and view in the business schemas. 543 of 544 have a description.
 - Column level: run [`scripts/db-dictionary.sql`](../../scripts/db-dictionary.sql) for every column with its type and description.
 - Partitions (for example the monthly parts of `audit.change_log`) are left out; they share the description of their parent.
 
@@ -274,6 +274,7 @@ description in a migration and make it again.
 | `md.cur`             | table | CURRENCY (master-data list CUR)                                                                                                                                         |
 | `md.cur_rate`        | table | Exchange rate of each currency (ISO 4217) to EGP for each day it was saved in the currency list; written by a trigger on md.cur                                         |
 | `md.doc`             | table | DOCUMENT TYPE (master-data list DOC): own documents, CargoX document types and UN/EDIFACT 1001 codes. Filter on doc_list.                                               |
+| `md.evt`             | table | EVENT CODE (master-data list EVT): what can happen to a shipment, with a planned and an actual date in ops.milestone                                                    |
 | `md.flw`             | table | FLOW (master-data list FLW)                                                                                                                                             |
 | `md.fx_job`          | table | Daily exchange rate update: the switch (one row) and how the last run went.                                                                                             |
 | `md.hsc`             | table | HS CODE (master-data list HSC)                                                                                                                                          |
@@ -318,6 +319,8 @@ description in a migration and make it again.
 | `ops.approval_pass`           | table | Holds a row only while a stand-in decides, and is empty outside of that moment. Nobody can read or write it.                                                                                           |
 | `ops.approval_setting`        | table | After how many days an approval that waits is told to the managers again, and after how many to the Logistics Director. Without a row: 3 and 7 days.                                                   |
 | `ops.booking`                 | table | The booking that the Logistics team asks the service provider of a shipment for (step 4). The details themselves are in ops.leg and ops.milestone.                                                     |
+| `ops.booking_bill`            | table | The bill of lading or air waybill a booking asks for: one for the whole shipment, or one for each shipper or consignee, with its latest draft                                                          |
+| `ops.booking_loading`         | table | The day the goods of each shipper or consignee are expected to be loaded, when a shipment has several of them; the last one is the SHIPPER_LOADED of ops.milestone                                     |
 | `ops.charge`                  | table | Charges on a shipment or leg (code, payee, amount, currency, invoice reference).                                                                                                                       |
 | `ops.commercial_invoice`      | table | Commercial invoices (seller, buyer, currency, Incoterm, linked PO/SO and shipment).                                                                                                                    |
 | `ops.commercial_invoice_line` | table | Lines of a commercial invoice: item, HS code, origin, quantity, price, value and weights.                                                                                                              |
@@ -368,6 +371,7 @@ description in a migration and make it again.
 | `ops.shipment_plan`           | table | THE PLAN of a shipment: its facilities and the port of filing. Mode of transport, port of loading and port of discharge stay in public.shipments                                                       |
 | `ops.shipment_reference`      | table | Reference numbers of a shipment (B/L, AWB, booking, customer reference...).                                                                                                                            |
 | `ops.shipment_service`        | table | THE SERVICE: the services of Goods & Services that a shipment needs, chosen by the Logistics team                                                                                                      |
+| `ops.shipment_status`         | table | The statuses of a shipment on My MAP, for all organizations: name, colour and the events (md.evt) whose recorded date leads to each. The furthest one reached counts                                   |
 | `ops.tariff_line`             | table | What a contract or tariff gives and charges: service, port, container size, free days. The prices are in ops.tariff_step.                                                                              |
 | `ops.tariff_step`             | table | Price per day of a tariff line from a day on, until the next step begins. Day 1 is the first day after the arrival.                                                                                    |
 | `ops.tender`                  | table | THE TENDER: the spot quotes of a shipment, asked from up to five service providers under one number                                                                                                    |
