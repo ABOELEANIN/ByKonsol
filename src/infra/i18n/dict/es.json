@@ -13144,5 +13144,14 @@
   "The equipment of the shipment was changed: open the page again": "El equipo del envío ha cambiado: abra la página de nuevo",
   "The temperature is between -90 and 60 degrees": "La temperatura está entre -90 y 60 grados",
   "This number stands on two lines": "Este número aparece en dos líneas",
-  "This shipment has no containers": "Este envío no tiene contenedores"
+  "This shipment has no containers": "Este envío no tiene contenedores",
+  "TIME ZONE": "ZONA HORARIA",
+  "SAVE TIME ZONE": "GUARDAR ZONA HORARIA",
+  "Same as my organization's country ({a})": "Igual que el país de mi organización ({a})",
+  "Same as this device": "Igual que este dispositivo",
+  "Time there now": "Hora actual allí",
+  "Dates with an hour are shown in this time zone, and you type them in it. Free days, demurrage and storage do not change.": "Las fechas con hora se muestran en esta zona horaria, y usted las escribe en ella. Los días libres, las demoras y el almacenaje no cambian.",
+  "Stop acting as another user before changing your time zone": "Deje de actuar como otro usuario antes de cambiar su zona horaria",
+  "This time zone is not known": "Esta zona horaria no se conoce",
+  "TIME ZONE SETTINGS": "CONFIGURACIÓN DE ZONA HORARIA"
 }

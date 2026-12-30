@@ -13144,5 +13144,14 @@
   "The equipment of the shipment was changed: open the page again": "出荷の機材が変更されました。ページを開き直してください",
   "The temperature is between -90 and 60 degrees": "温度は -90 度から 60 度の間です",
   "This number stands on two lines": "この番号が2行に入力されています",
-  "This shipment has no containers": "この出荷にはコンテナがありません"
+  "This shipment has no containers": "この出荷にはコンテナがありません",
+  "TIME ZONE": "タイムゾーン",
+  "SAVE TIME ZONE": "タイムゾーンを保存",
+  "Same as my organization's country ({a})": "所属組織の国と同じ ({a})",
+  "Same as this device": "このデバイスと同じ",
+  "Time there now": "現地の現在時刻",
+  "Dates with an hour are shown in this time zone, and you type them in it. Free days, demurrage and storage do not change.": "時刻のある日付はこのタイムゾーンで表示され、入力もこのタイムゾーンで行います。フリータイム、デマレージ、保管料は変わりません。",
+  "Stop acting as another user before changing your time zone": "タイムゾーンを変更する前に、別のユーザーとしての操作を終了してください",
+  "This time zone is not known": "このタイムゾーンは不明です",
+  "TIME ZONE SETTINGS": "タイムゾーン設定"
 }

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Btn, C, Panel, exo } from '@/shared/ui/kit'
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
+import { momentText } from '@/shared/lib/when'
 import { useChat, type Chat } from '../../hooks/useWecom'
 import { hoursLeft, nameOf, textFits, type ChatMessage, type Conversation } from '../../lib/wecomScreen'
 import { meta } from '../whatsapp/styles'
@@ -39,7 +40,7 @@ function Under({ m }: { m: ChatMessage }) {
       <div style={{ ...meta, marginTop: 4, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
         {m.users && <span className="notranslate">{m.users.full_name}</span>}
         {m.event === 'wecom_app' && <span>SENT IN THE WECOM APP</span>}
-        <span>{new Date(m.created_at).toLocaleString()}</span>
+        <span>{momentText(m.created_at)}</span>
         {mark && <span style={{ color: mark.color }}>{mark.text}</span>}
       </div>
       {m.status === 'failed' && m.error && <div style={{ color: C.red, fontSize: 12 }}>{m.error}</div>}

@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { momentText } from '@/shared/lib/when'
 import { wholeList } from '../data/work'
 import { C, Input, Select, exo, mono } from '@/shared/ui/kit'
 import { fieldOpts, listOptions, type FormFieldDef } from '../lib/fieldTypes'
@@ -33,7 +34,7 @@ const SHOWN = new Map<string, Shown>([
       </a>
     ),
   ],
-  ['DATETIME', v => (v ? new Date(v as string).toLocaleString() : String(v))],
+  ['DATETIME', v => (v ? momentText(v as string) : String(v))],
 ])
 const areFiles = (v: unknown): v is FileRef[] => Array.isArray(v) && typeof v[0] === 'object' && 'path' in v[0]
 

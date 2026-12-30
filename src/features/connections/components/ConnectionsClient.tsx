@@ -2,12 +2,13 @@
 import { useState } from 'react'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { Badge, Btn, C, Empty, Input, PageHeader, Panel, exo, mono, useToast } from '@/shared/ui/kit'
+import { dayText } from '@/shared/lib/when'
 import { useConnections, type Connections } from '../hooks/useConnections'
 import { relationText, statusText, type Connection } from '../lib/connection'
 
 const COLOR = { pending: C.amber, approved: C.green, rejected: C.red }
 const small = { fontFamily: exo, fontSize: 13, color: C.muted, lineHeight: 1.6 } as const
-const day = (iso: string) => new Date(iso).toLocaleDateString()
+const day = (iso: string) => dayText(iso)
 
 /** ACCEPT and DECLINE, with a message for the other organization */
 function Answer({ c, m }: { c: Connection; m: Connections }) {

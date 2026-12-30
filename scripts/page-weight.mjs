@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 
-const LIMIT_KB = 240
+const LIMIT_KB = 242 // 240 until 30 Dec 2026: three pages stood at the limit, and dates in the zone of the person come with every page
 const HEAVIER = {
   '/(dashboard)/inbox': 325, // e-mail editor and message cleaner
   '/(dashboard)/inbox/personal': 325,

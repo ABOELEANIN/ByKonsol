@@ -1,6 +1,7 @@
 'use client'
 import type { ReactNode } from 'react'
 import { Btn, C, Field, Input, Panel, PasswordInput, exo, mono } from '@/shared/ui/kit'
+import { momentText } from '@/shared/lib/when'
 import { useWecomKeys } from '../../hooks/useWecomSetup'
 import { canSaveWecom, type WecomSetup, type WecomStatus } from '../../lib/wecomScreen'
 import { Copyable } from '../Copyable'
@@ -43,7 +44,7 @@ function Callback({ setup }: { setup: WecomSetup }) {
       <div role="status" style={{ color: setup.callback_ok_at ? C.green : C.amber }}>
         {setup.callback_ok_at ? (
           <>
-            <span>✓ WeCom reached MyLogistics on</span> <span>{new Date(setup.callback_ok_at).toLocaleString()}</span>
+            <span>✓ WeCom reached MyLogistics on</span> <span>{momentText(setup.callback_ok_at)}</span>
           </>
         ) : (
           'WeCom has not checked this address yet.'

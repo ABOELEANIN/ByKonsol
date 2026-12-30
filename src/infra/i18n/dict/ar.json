@@ -13144,5 +13144,14 @@
   "The equipment of the shipment was changed: open the page again": "تم تغيير معدات الشحنة: افتح الصفحة مرة أخرى",
   "The temperature is between -90 and 60 degrees": "درجة الحرارة بين -90 و60 درجة",
   "This number stands on two lines": "هذا الرقم مكرر في سطرين",
-  "This shipment has no containers": "لا توجد حاويات في هذه الشحنة"
+  "This shipment has no containers": "لا توجد حاويات في هذه الشحنة",
+  "TIME ZONE": "المنطقة الزمنية",
+  "SAVE TIME ZONE": "حفظ المنطقة الزمنية",
+  "Same as my organization's country ({a})": "مثل بلد مؤسستي ({a})",
+  "Same as this device": "مثل هذا الجهاز",
+  "Time there now": "الوقت هناك الآن",
+  "Dates with an hour are shown in this time zone, and you type them in it. Free days, demurrage and storage do not change.": "تُعرض التواريخ المصحوبة بساعة بهذه المنطقة الزمنية، وتكتبها أنت بها أيضًا. لا تتغير أيام السماح وغرامات التأخير ورسوم التخزين.",
+  "Stop acting as another user before changing your time zone": "توقف عن العمل بصفة مستخدم آخر قبل تغيير منطقتك الزمنية",
+  "This time zone is not known": "هذه المنطقة الزمنية غير معروفة",
+  "TIME ZONE SETTINGS": "إعدادات المنطقة الزمنية"
 }

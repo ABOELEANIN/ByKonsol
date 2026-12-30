@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/infra/supabase/client'
+import { dayText } from '@/shared/lib/when'
 import { addParty as addPartyRpc, getShared, joinShipment, partyCandidates } from '../data/sharing'
 import { CollapseCard } from '@/shared/ui/Collapse'
 import { rowsOf, unread } from '@/shared/lib/answers'
@@ -183,7 +184,7 @@ function PartyRow({ p, mine }: { p: Party; mine: boolean }) {
 }
 
 function MilestoneRow({ m, last }: { m: Milestone; last: boolean }) {
-  const done = m.completed_at && new Date(m.completed_at).toLocaleDateString()
+  const done = m.completed_at && dayText(m.completed_at)
   return (
     <div
       style={{

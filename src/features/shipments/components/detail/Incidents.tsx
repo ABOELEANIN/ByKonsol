@@ -5,11 +5,12 @@ import { createClient } from '@/infra/supabase/client'
 import { rowsOf } from '@/shared/lib/answers'
 import { Btn, C, errMsg, Field, Input, Select } from '@/shared/ui/kit'
 import { grid, Hint, RecordWindow, Value, Word } from '@/shared/ui/register'
+import { isoDay } from '@/shared/lib/when'
 import { incidentsOf, settleIncident } from '../../data/goods'
 import { OUTCOME, qty, type Incident, type Outcome, type SettleForm } from '../../lib/goods'
 
 const said = (i: Incident) =>
-  [`${i.order_no} / ${i.line_no}`, i.item_code, `${qty(i.qty)} ${i.uom}`, i.at.slice(0, 10), i.reason, i.evidence]
+  [`${i.order_no} / ${i.line_no}`, i.item_code, `${qty(i.qty)} ${i.uom}`, isoDay(i.at), i.reason, i.evidence]
     .concat(i.reported_by)
     .filter(Boolean)
     .join(' · ')

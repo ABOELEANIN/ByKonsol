@@ -1,5 +1,5 @@
 // Free days of the container and storage at the port of arrival of a shipment, or at the port of loading of an FCL export (public.fn_shipment_port_days).
-import { toBox } from './journey'
+import { fromBox, toBox } from '@/shared/lib/when'
 
 export type PortDays = {
   export?: boolean
@@ -34,7 +34,6 @@ export const choicesFor = (list: ContractChoice[], svc: 'DDEM' | 'DSTG') =>
 export type PortDaysForm = Record<Exclude<keyof PortDays, 'export'>, string>
 
 const text = (v?: string | number | null) => (v == null ? '' : String(v))
-const moment = (box: string) => (box ? new Date(box).toISOString() : '')
 
 export const portDaysForm = (p: PortDays): PortDaysForm => ({
   at: toBox(p.at),
@@ -56,8 +55,8 @@ export const portDaysForm = (p: PortDays): PortDaysForm => ({
 /** What goes to the database: the dates in world time. */
 export const portDaysToSave = (f: PortDaysForm): PortDaysForm => ({
   ...f,
-  at: moment(f.at),
-  taken: moment(f.taken),
-  out: moment(f.out),
-  back: moment(f.back),
+  at: fromBox(f.at),
+  taken: fromBox(f.taken),
+  out: fromBox(f.out),
+  back: fromBox(f.back),
 })

@@ -1,11 +1,12 @@
 import { Badge, Btn, C, Empty, Field, Input, Td } from '@/shared/ui/kit'
 import { Waiting } from '@/shared/ui/NoAnswer'
 import { Card, Hint, nowrap, RecordWindow, Table, Tick, Value, Word } from '@/shared/ui/register'
+import { isoMinute } from '@/shared/lib/when'
 import { useSources, type SourcesModel } from '../../hooks/useApproved'
 import { RESULT, type Message, type Source } from '../../lib/approved'
 import { EXAMPLE } from '../../lib/erpExample'
 
-const minute = (at: string | null) => at?.slice(0, 16).replace('T', ' ') ?? '—'
+const minute = (at: string | null) => isoMinute(at) || '—'
 
 function System({ m, s }: { m: SourcesModel; s: Source }) {
   return (

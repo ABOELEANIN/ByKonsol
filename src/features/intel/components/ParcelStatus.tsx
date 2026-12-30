@@ -2,6 +2,7 @@
 // Live status of a courier parcel, for Portal Admins. API: POST /api/route/parcel (17TRACK).
 import { useState } from 'react'
 import { Badge, Btn, C, errMsg, mono } from '@/shared/ui/kit'
+import { momentText } from '@/shared/lib/when'
 import type { Parcel } from '../lib/connectors/track17'
 
 const STATUS = new Map([
@@ -17,7 +18,7 @@ const STATUS = new Map([
 ])
 
 const timeOf = (at: string) =>
-  `${new Date(at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' })} UTC`
+  `${momentText(at, 'en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' })} UTC`
 
 async function look(courier: string, number: string): Promise<Parcel> {
   const r = await fetch('/api/route/parcel', {

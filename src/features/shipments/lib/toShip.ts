@@ -1,4 +1,5 @@
 // The tab 0_ORDERS of SHIPMENTS (docs/adr/0068): approved orders with goods still to ship, by the week of their readiness day.
+import { dayText } from '@/shared/lib/when'
 import type { OrderKind } from './shipmentOrders'
 
 type GroupKey = 'DELAYED_2' | 'DELAYED_1' | 'READY' | 'READY_NEXT' | 'NOT_READY'
@@ -50,7 +51,7 @@ export const countOf = (answer: ToShip | null) => GROUPS.reduce((sum, g) => sum 
 export const dayOf = (iso: string, plus = 0) => {
   const at = new Date(`${iso}T00:00:00Z`)
   at.setUTCDate(at.getUTCDate() + plus)
-  return at.toLocaleDateString(undefined, { timeZone: 'UTC' })
+  return dayText(at.toISOString())
 }
 /** Saturday to Thursday of the week that is so many weeks from this one */
 export const weekOf = (saturday: string, weeks: number) =>

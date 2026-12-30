@@ -1,12 +1,6 @@
 // THE JOURNEY, step 4: the booking of a shipment with its service provider (public.fn_shipment_booking, public.fn_my_booking).
+import { fromBox, toBox } from '@/shared/lib/when'
 import type { Unit } from './units'
-
-/** A saved moment as a date-and-time box wants it, in the time of this device. */
-export function toBox(at: string | null) {
-  const d = at ? new Date(at) : null
-  if (!d || isNaN(d.getTime())) return ''
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
-}
 
 type AnswerKey = 'confirmation' | 'loading'
 export type DetailKey = 'carrier' | 'vessel' | 'voyage' | 'docs' | 'gate' | 'etd' | 'eta' | 'atd' | 'ata' | AnswerKey
@@ -159,7 +153,7 @@ export const toSave = (fields: Fields, form: DetailForm) =>
   Object.fromEntries(
     Object.entries(form).map(([k, v]) => [
       k,
-      v && kindOf(fields, k as keyof DetailForm) === 'datetime-local' ? new Date(v).toISOString() : v.trim(),
+      v && kindOf(fields, k as keyof DetailForm) === 'datetime-local' ? fromBox(v) : v.trim(),
     ]),
   )
 

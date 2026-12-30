@@ -1,5 +1,6 @@
 'use client'
 import type { Db } from '@/infra/supabase/types'
+import { hourText, momentText } from '@/shared/lib/when'
 import { lexLive, runLegalAction } from '../../data/platform'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Btn, C, errMsg, exo, mono, orb } from '@/shared/ui/kit'
@@ -41,14 +42,14 @@ function useEngine({ supabase, flash, onRunEnded }: CardProps) {
 }
 
 const time = (t: string | null | undefined) =>
-  t ? new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—'
+  t ? hourText(t, undefined, { hour: '2-digit', minute: '2-digit' }) : '—'
 function ago(t: string) {
   const m = Math.round((Date.now() - new Date(t).getTime()) / 60000)
   if (m < 1) return 'just now'
   return m < 60 ? `${m} min ago` : `${Math.floor(m / 60)} h ${m % 60} min ago`
 }
 const dayTime = (t: string | null) =>
-  t ? new Date(t).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : '—'
+  t ? momentText(t, undefined, { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : '—'
 
 const STATES: Record<State, { color: string; title: string }> = {
   running: { color: C.green, title: 'The engine is working' },

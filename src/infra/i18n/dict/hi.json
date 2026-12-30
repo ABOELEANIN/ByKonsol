@@ -13144,5 +13144,14 @@
   "The equipment of the shipment was changed: open the page again": "शिपमेंट का उपकरण बदल गया है: पेज फिर से खोलें",
   "The temperature is between -90 and 60 degrees": "तापमान -90 और 60 डिग्री के बीच होता है",
   "This number stands on two lines": "यह नंबर दो पंक्तियों में है",
-  "This shipment has no containers": "इस शिपमेंट में कोई कंटेनर नहीं है"
+  "This shipment has no containers": "इस शिपमेंट में कोई कंटेनर नहीं है",
+  "TIME ZONE": "समय क्षेत्र",
+  "SAVE TIME ZONE": "समय क्षेत्र सहेजें",
+  "Same as my organization's country ({a})": "मेरे संगठन के देश के समान ({a})",
+  "Same as this device": "इस डिवाइस के समान",
+  "Time there now": "वहाँ अभी का समय",
+  "Dates with an hour are shown in this time zone, and you type them in it. Free days, demurrage and storage do not change.": "घंटे वाली तारीखें इस समय क्षेत्र में दिखाई जाती हैं, और आप उन्हें इसी में लिखते हैं। मुफ़्त दिन, डेमरेज और भंडारण नहीं बदलते।",
+  "Stop acting as another user before changing your time zone": "अपना समय क्षेत्र बदलने से पहले किसी अन्य उपयोगकर्ता के रूप में कार्य करना बंद करें",
+  "This time zone is not known": "यह समय क्षेत्र ज्ञात नहीं है",
+  "TIME ZONE SETTINGS": "समय क्षेत्र सेटिंग्स"
 }

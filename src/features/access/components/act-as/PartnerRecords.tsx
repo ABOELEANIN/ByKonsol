@@ -7,6 +7,7 @@ import { C, exo, mono } from '@/shared/ui/kit'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { unread } from '@/shared/lib/answers'
 import { useLatest } from '@/shared/lib/useLatest'
+import { dayText } from '@/shared/lib/when'
 import { actAsRecords } from '../../data/access'
 import { ACT_EVENT, lab } from '../actAsShared'
 
@@ -42,7 +43,7 @@ const td: CSSProperties = {
 }
 const code: CSSProperties = { ...td, fontFamily: mono, fontSize: 12 }
 const words = (status: string) => status.replace(/_/g, ' ').toUpperCase()
-const day = (at: string | null) => (at ? new Date(at).toLocaleDateString() : '—')
+const day = (at: string | null) => (at ? dayText(at) : '—')
 
 function useRecords() {
   const [supabase] = useState(() => createClient())

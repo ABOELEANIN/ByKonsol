@@ -4,6 +4,7 @@ import { createClient } from '@/infra/supabase/client'
 import { unread, whyNot } from '@/shared/lib/answers'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { CONTACT } from '@/infra/http/site'
+import { momentText } from '@/shared/lib/when'
 import { assistantLog, assistantSettings, markAssistantReviewed, saveAssistantSettings } from '../../data/site'
 
 /** Website editor → Assistant: the Portal Super Admin's settings for the website assistant and what visitors asked */
@@ -147,9 +148,7 @@ export default function AssistantPanel({ flash }: { flash: (t: string, ok?: bool
         {shown.map(l => (
           <div key={l.id} className={`we-log ${l.verdict}${l.reviewed ? ' done' : ''}`}>
             <div className="we-log-meta">
-              <span>
-                {new Date(l.created_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
-              </span>
+              <span>{momentText(l.created_at, undefined, { dateStyle: 'medium', timeStyle: 'short' })}</span>
               <span>{VERDICT[l.verdict] || l.verdict}</span>
               {l.verdict === 'suspicious' && <span>{mailState(l)}</span>}
             </div>

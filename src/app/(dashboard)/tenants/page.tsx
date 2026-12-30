@@ -3,6 +3,7 @@ import type { Db } from '@/infra/supabase/types'
 import { createClient } from '@/infra/supabase/server'
 import { companyRows } from '@/infra/session/companies'
 import { needed } from '@/shared/lib/answers'
+import { When } from '@/shared/ui/TimeZone'
 
 const tenantsOf = (supabase: Db) =>
   companyRows(supabase)
@@ -82,7 +83,7 @@ function TenantRow({ t }: { t: Tenant }) {
           color: 'var(--byk-dim)',
         }}
       >
-        {t.created_at ? new Date(t.created_at).toLocaleDateString() : '—'}
+        <When at={t.created_at} day />
       </td>
     </tr>
   )

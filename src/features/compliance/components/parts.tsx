@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { Badge, C, Field, Input, Select } from '@/shared/ui/kit'
 import { grid } from '@/shared/ui/register'
+import { momentText } from '@/shared/lib/when'
 import { choices, type Filter, type Test } from '../lib/evidence'
 
 const COLOR: Record<string, string> = {
@@ -12,7 +13,7 @@ export const State = ({ children }: { children: string }) => <Badge color={COLOR
 
 /** 2026-12-26 14:01 in the time of the reader */
 export const moment = (at: string | null) =>
-  at ? new Date(at).toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' }) : '—'
+  at ? momentText(at, 'sv-SE', { dateStyle: 'short', timeStyle: 'short' }) : '—'
 
 export const pad: CSSProperties = { padding: '12px 16px' }
 const STATES = ['VERIFIED PASS', 'VERIFIED FAIL', 'BLOCKED', 'NOT RUN']

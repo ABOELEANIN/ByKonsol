@@ -13144,5 +13144,14 @@
   "The equipment of the shipment was changed: open the page again": "Sevkiyatın ekipmanı değişti: sayfayı yeniden açın",
   "The temperature is between -90 and 60 degrees": "Sıcaklık -90 ile 60 derece arasındadır",
   "This number stands on two lines": "Bu numara iki satırda yer alıyor",
-  "This shipment has no containers": "Bu sevkiyatta konteyner yok"
+  "This shipment has no containers": "Bu sevkiyatta konteyner yok",
+  "TIME ZONE": "SAAT DİLİMİ",
+  "SAVE TIME ZONE": "SAAT DİLİMİNİ KAYDET",
+  "Same as my organization's country ({a})": "Kuruluşumun ülkesiyle aynı ({a})",
+  "Same as this device": "Bu cihazla aynı",
+  "Time there now": "Orada şu an saat",
+  "Dates with an hour are shown in this time zone, and you type them in it. Free days, demurrage and storage do not change.": "Saatli tarihler bu saat diliminde gösterilir ve siz de bu dilimde yazarsınız. Serbest günler, demuraj ve depolama değişmez.",
+  "Stop acting as another user before changing your time zone": "Saat diliminizi değiştirmeden önce başka bir kullanıcı adına işlem yapmayı bırakın",
+  "This time zone is not known": "Bu saat dilimi bilinmiyor",
+  "TIME ZONE SETTINGS": "SAAT DİLİMİ AYARLARI"
 }

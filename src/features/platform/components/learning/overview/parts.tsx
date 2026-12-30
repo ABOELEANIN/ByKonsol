@@ -1,8 +1,9 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { C, exo, mono, orb } from '@/shared/ui/kit'
+import { momentText } from '@/shared/lib/when'
 
 export const WIDE: CSSProperties = { gridColumn: '1 / -1' }
-export const when = (t: string | null) => (t ? new Date(t).toLocaleString() : '—')
+export const when = (t: string | null) => (t ? momentText(t) : '—')
 
 /** One number with its name */
 export function Stat({

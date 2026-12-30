@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 import Link from 'next/link'
+import { When } from '@/shared/ui/TimeZone'
 import type { shipmentsSharedWithMe } from '../../pages'
 
 export type Shared = NonNullable<Awaited<ReturnType<typeof shipmentsSharedWithMe>>['data']>[number]
@@ -36,7 +37,6 @@ const plainLink = (color: string): CSSProperties => ({ color, textDecoration: 'n
 
 /** The reference of a shipment, or the first signs of its id. */
 const nameOf = (reference: string | null, id: string | null) => reference || (id ?? '').slice(0, 8).toUpperCase()
-const day = (at: string | null) => new Date(at ?? '').toLocaleDateString()
 
 function Table({ heads, children }: { heads: string[]; children: ReactNode }) {
   return (
@@ -79,7 +79,9 @@ function SharedRow({ s, external }: { s: Shared; external: boolean }) {
           )}
         </td>
       )}
-      <td style={dim}>{day(s.created_at)}</td>
+      <td style={dim}>
+        <When at={s.created_at} day />
+      </td>
     </tr>
   )
 }

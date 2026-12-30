@@ -23,3 +23,9 @@ export const departmentsOfPerson = (db: Db, user: string) =>
 /** public.fn_set_user_departments */
 export const setPersonDepartments = (db: Db, args: RpcArgs<'fn_set_user_departments'>) =>
   db.rpc('fn_set_user_departments', args)
+
+/** public.fn_my_time_zone: the zone the person chose, and the one of the country of the organization */
+export const myTimeZone = (db: Db) => db.rpc('fn_my_time_zone')
+
+/** public.fn_my_time_zone_set; '' takes the choice back */
+export const setMyTimeZone = (db: Db, zone: string) => db.rpc('fn_my_time_zone_set', { p_zone: zone })

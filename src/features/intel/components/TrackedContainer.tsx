@@ -1,4 +1,5 @@
 import { Badge, C, Empty, Panel, Td, Th, mono } from '@/shared/ui/kit'
+import { momentText } from '@/shared/lib/when'
 import type { Tracked } from '../lib/connectors/panvayaTracking'
 
 type Stop = Tracked['stops'][number]
@@ -34,8 +35,8 @@ function timeAt(time: string | null, place: Place | null) {
   const how = { dateStyle: 'medium', timeStyle: 'short' } as const
   try {
     return place?.timezone
-      ? new Date(time).toLocaleString('en-GB', { ...how, timeZone: place.timezone })
-      : `${new Date(time).toLocaleString('en-GB', { ...how, timeZone: 'UTC' })} UTC`
+      ? momentText(time, 'en-GB', { ...how, timeZone: place.timezone })
+      : `${momentText(time, 'en-GB', { ...how, timeZone: 'UTC' })} UTC`
   } catch {
     return time
   }

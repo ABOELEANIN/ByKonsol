@@ -1,5 +1,6 @@
 // The rules of EMAIL SETUP: which servers belong to which provider, and what may be tested and saved. No React.
 
+import { momentText } from '@/shared/lib/when'
 export type Kind = 'shared' | 'personal'
 
 export type Mailbox = {
@@ -74,7 +75,7 @@ export const ago = (t: string | null) => {
       ? `${Math.floor(s / 60)} min ago`
       : s < 86400
         ? `${Math.floor(s / 3600)} h ago`
-        : new Date(t).toLocaleString()
+        : momentText(t)
 }
 
 const OUTLOOK = /@(outlook|hotmail|live|msn)\./i

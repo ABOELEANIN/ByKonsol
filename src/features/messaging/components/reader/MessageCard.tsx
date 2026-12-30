@@ -1,6 +1,7 @@
 'use client'
 import { formatSize } from '@/shared/lib/format'
 import { C, exo, mono } from '@/shared/ui/kit'
+import { momentText } from '@/shared/lib/when'
 import type { Msg } from '../../lib/inbox'
 import { Body } from '../InboxClientParts'
 import { chip } from '../inboxStyles'
@@ -56,7 +57,7 @@ export function MessageCard({ m, msg }: { m: InboxM; msg: Msg }) {
           </div>
         </div>
         <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, flex: 'none' }}>
-          {msg.sent_at ? new Date(msg.sent_at).toLocaleString() : ''}
+          {msg.sent_at ? momentText(msg.sent_at) : ''}
         </div>
       </div>
       {msg.sent_by_agent && (

@@ -4,9 +4,10 @@ import { todayIso } from '@/shared/lib/format'
 import { Btn, C, Empty, Field, Select, Td } from '@/shared/ui/kit'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { Card, grid, Hint, RecordWindow, Table, Value } from '@/shared/ui/register'
+import { fromBox, toBox } from '@/shared/lib/when'
 import { dropTrip, providerFleet, saveTrip } from '../data/provider'
 import { useRead } from '../hooks/useRead'
-import { toBox, toMoment, type Fleet, type Trip } from '../lib/provider'
+import { type Fleet, type Trip } from '../lib/provider'
 import type { JobProps } from './JobPage'
 import { Box, Data, Moment, pad, Said } from './parts'
 
@@ -132,7 +133,7 @@ export function JobTrips({ job, busy, change }: JobProps) {
   const set = (k: keyof Form) => (v: string) => setF(x => x && { ...x, [k]: v })
   async function run(what: 'save' | 'drop') {
     if (!f) return
-    const p = { ...f, loaded: toMoment(f.loaded), delivered: toMoment(f.delivered) }
+    const p = { ...f, loaded: fromBox(f.loaded), delivered: fromBox(f.delivered) }
     const { ok } =
       what === 'drop'
         ? await change(db => dropTrip(db, { p_trip: f.id }), 'Trip deleted')

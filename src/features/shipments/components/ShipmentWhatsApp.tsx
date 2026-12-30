@@ -2,6 +2,7 @@
 /** WhatsApp and WeCom messages filed on a shipment (alerts, replies, photos, documents), a card for each. Hidden when there are none. */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { momentText } from '@/shared/lib/when'
 import { listWhatsApp, whatsAppMediaUrl } from '../data/messages'
 import { CollapseCard } from '@/shared/ui/Collapse'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
@@ -133,7 +134,7 @@ function MessageCard({
               )}
             </div>
             <div style={{ fontFamily: mono, fontSize: 11, color: C.faint, marginTop: 2 }}>
-              {personOf(m)} · {new Date(m.created_at).toLocaleString()}
+              {personOf(m)} · {momentText(m.created_at)}
             </div>
           </div>
         </div>

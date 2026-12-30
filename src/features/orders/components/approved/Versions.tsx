@@ -2,6 +2,7 @@ import { ORIGIN, qty } from '@/features/shipments/goods'
 import { Badge, C, Td } from '@/shared/ui/kit'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { num, RecordWindow, Table, Value, Word } from '@/shared/ui/register'
+import { isoDay } from '@/shared/lib/when'
 import { useVersions } from '../../hooks/useApproved'
 import { VERSION, type Version } from '../../lib/approved'
 
@@ -13,7 +14,7 @@ function One({ v }: { v: Version }) {
       <Badge color={v.status === 'APPROVED' ? C.green : C.red}>{VERSION[v.status]}</Badge>{' '}
       <Value>{line(v.by, v.on, v.ref)}</Value>
       <div style={{ color: C.faint, fontSize: 12 }}>
-        <Word>{ORIGIN[v.origin]}</Word> <Value>{line(v.source, v.recorded_by, v.at.slice(0, 10))}</Value>
+        <Word>{ORIGIN[v.origin]}</Word> <Value>{line(v.source, v.recorded_by, isoDay(v.at))}</Value>
       </div>
       {v.checked && (
         <div>

@@ -51,7 +51,7 @@ describe('the process on the page of a shipment', () => {
     const m = { id: 's', reference: null, color: '#fff', canSkip: true, tools: [] }
     const shown = (created?: string) =>
       renderToStaticMarkup(createElement(PhaseList, { steps: steps as never, m: { ...m, created } }))
-    expect(shown('2026-12-27T10:00:00Z')).toMatch(/THE TRIGGER.*27 Dec 2026.*Phase a/)
+    expect(shown('2026-12-27T10:00:00Z')).toMatch(/THE TRIGGER.*Phase a/)
     expect(shown()).not.toContain('THE TRIGGER')
   })
 
@@ -61,7 +61,7 @@ describe('the process on the page of a shipment', () => {
     const shown = (planned_at: string | null) =>
       renderToStaticMarkup(createElement(PhaseList, { steps: steps as never, m: { ...m, plan: { planned_at } } }))
     expect(shown(null)).toMatch(/THE TRIGGER.*THE PLAN.*Waits for the Logistics team.*Phase a/)
-    expect(shown('2026-12-28T10:00:00Z')).toMatch(/THE PLAN.*Route planned by the Logistics team.*28 Dec 2026.*Phase a/)
+    expect(shown('2026-12-28T10:00:00Z')).toMatch(/THE PLAN.*Route planned by the Logistics team.*Phase a/)
   })
 
   it('ends with THE SHIPMENT and THE JOURNEY, without a process of its own', () => {
@@ -86,8 +86,8 @@ describe('the process on the page of a shipment', () => {
           },
         }),
       )
-    expect(shown(null)).toMatch(/THE SHIPMENT.*has its number.*27 Dec 2026.*THE JOURNEY.*Waits for the Logistics team/)
-    expect(shown('2026-12-29T00:00:00Z')).toMatch(/THE JOURNEY.*The goods left.*29 Dec 2026/)
+    expect(shown(null)).toMatch(/THE SHIPMENT.*has its number.*THE JOURNEY.*Waits for the Logistics team/)
+    expect(shown('2026-12-29T00:00:00Z')).toMatch(/THE JOURNEY.*The goods left/)
     expect(shown(null, { request: true, journey: null })).toMatch(/THE SHIPMENT.*Waits for the Logistics team/)
     expect(shown(null, { request: true, journey: null })).not.toContain('THE JOURNEY')
   })

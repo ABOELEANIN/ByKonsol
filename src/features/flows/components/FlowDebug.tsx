@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import type { Json } from '@/infra/supabase/database.types'
 import { createClient } from '@/infra/supabase/client'
+import { hourText } from '@/shared/lib/when'
 import { nodeEvents } from '../data/reads'
 import { flowAiDecide, flowPin, flowRuns, flowTestAnswer, flowTestClear, flowTestStart } from '../data/flow'
 import { Badge, Btn, C, Drawer, Field, TextArea, errMsg, mono, useToast } from '@/shared/ui/kit'
@@ -454,9 +455,7 @@ function WhatHappened({ runId, nodeId, status }: { runId: string; nodeId?: strin
                   color: C.sec,
                 }}
               >
-                <span style={{ fontFamily: mono, fontSize: 12, color: C.faint, minWidth: 64 }}>
-                  {new Date(e.at).toLocaleTimeString()}
-                </span>
+                <span style={{ fontFamily: mono, fontSize: 12, color: C.faint, minWidth: 64 }}>{hourText(e.at)}</span>
                 <span style={{ color: C.text }}>{e.kind.replace(/_/g, ' ').toLowerCase()}</span>
                 {e.detail && Object.keys(e.detail).length > 0 && (
                   <span style={{ color: C.faint, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -489,7 +488,7 @@ function StateLine({ node, row }: { node: WNode; row?: FlowRow }) {
       )}
       {row?.entered_at && (
         <span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>
-          STARTED {new Date(row.entered_at).toLocaleTimeString()} · TOOK {dur(row.entered_at, row.done_at)}
+          STARTED {hourText(row.entered_at)} · TOOK {dur(row.entered_at, row.done_at)}
           {row.attempts > 1 ? ` · ${row.attempts} TRIES` : ''}
         </span>
       )}

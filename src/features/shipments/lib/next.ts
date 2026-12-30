@@ -1,7 +1,7 @@
 // STEP 5 of a shipment, by its flow (docs/adr/0073): FIN and FOU go to customs, LIN to the warehouse to unload, LOU to the warehouse
 // to load. From public.fn_shipment_next and public.fn_warehouse_home.
+import { fromBox, toBox } from '@/shared/lib/when'
 import type { SaidStep } from './journey'
-import { toBox } from './journey'
 
 /** Waits for STEP 4, can be worked on, is done, or the goods went on without it */
 type State = 'WAIT' | 'OPEN' | 'DONE' | 'MISSED'
@@ -108,7 +108,7 @@ export type WarehouseForm = {
 }
 /** All of it, now, and nothing damaged: the person changes what is different */
 export const warehouseForm = (w: Warehouse, now: Date): WarehouseForm => ({
-  at: toBox(now.toISOString()),
+  at: toBox(now),
   paper: w.paper ?? '',
   note: w.note ?? '',
   lines: Object.fromEntries(
@@ -118,7 +118,7 @@ export const warehouseForm = (w: Warehouse, now: Date): WarehouseForm => ({
 /** The moment goes in world time, and beside it the day as this person sees it */
 export const warehouseSave = (f: WarehouseForm) => ({
   ...f,
-  at: f.at && new Date(f.at).toISOString(),
+  at: fromBox(f.at),
   day: f.at.slice(0, 10),
 })
 /** Something is missing, too much or damaged, so the note has to say why */

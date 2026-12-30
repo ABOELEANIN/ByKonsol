@@ -1,4 +1,5 @@
 // The page SHIPMENTS shows one status at a time (docs/adr/0054): which tabs there are, and what stands in one of them.
+import { dayText, momentText } from '@/shared/lib/when'
 import type { Missing } from './load'
 
 type BoardStep = {
@@ -121,11 +122,11 @@ export const waitsFor = (r: BoardRow) =>
   r.steps[0]?.name ??
   (r.ata ? 'The goods arrived' : r.atd ? 'The goods left' : r.booking && !r.all ? BOOKED[r.booking] : '—')
 
-const day = (at: string) => new Date(at).toLocaleDateString()
+const day = (at: string) => dayText(at)
 /** At home the arrival at the facility is planned with its hour (docs/adr/0065) */
 const arrival = (r: BoardRow, at: string) =>
   r.module === 'LIN' || r.module === 'LOU'
-    ? new Date(at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })
+    ? momentText(at, undefined, { dateStyle: 'short', timeStyle: 'short' })
     : day(at)
 /** The dates of the way: the real one, else the planned one */
 export const datesOf = (r: BoardRow): [label: string, value: string][] => [

@@ -7,6 +7,7 @@ import { QuotationForm } from '@/features/shipments/quotations'
 import { MODULE_COLORS } from '@/shared/lib/modules'
 import { shipmentQuotations, shipmentView } from '@/features/shipments/pages'
 import { found, needed } from '@/shared/lib/answers'
+import { When } from '@/shared/ui/TimeZone'
 
 type Quotation = NonNullable<Awaited<ReturnType<typeof shipmentQuotations>>['data']>[number]
 function RateLines({ q }: { q: Quotation }) {
@@ -94,7 +95,7 @@ function Offer({ q, accent }: { q: Quotation; accent: string }) {
               letterSpacing: '0.03em',
             }}
           >
-            {new Date(q.submitted_at ?? '').toLocaleDateString()}
+            <When at={q.submitted_at} day />
           </div>
         </div>
       </div>

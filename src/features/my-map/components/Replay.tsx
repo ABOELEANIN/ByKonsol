@@ -1,5 +1,6 @@
 'use client'
 // My MAP timeline replay: where every carrier and shipment was over the last hours or days.
+import { fromBox, isoDay, momentText } from '@/shared/lib/when'
 import type { MapData, Ship, Carrier } from '../lib/mapLib'
 import { font, lang } from '../lib/mapLib'
 
@@ -132,7 +133,7 @@ const REPLAY_SPEEDS: [number, string][] = [
 ]
 
 const timeText = (t: number) =>
-  new Date(t).toLocaleString(lang(), {
+  momentText(t, lang(), {
     weekday: 'short',
     day: '2-digit',
     month: 'short',
@@ -143,9 +144,8 @@ const timeText = (t: number) =>
 /** Where each day starts on the slider, as a part of its length */
 function dayTicks(t0: number, t1: number) {
   const ticks: number[] = []
-  const d = new Date(t0)
-  d.setHours(24, 0, 0, 0)
-  for (let x = d.getTime(); x < t1; x += 86400e3) ticks.push((x - t0) / Math.max(1, t1 - t0))
+  for (let x = Date.parse(fromBox(`${isoDay(new Date(t0))}T24:00`)); x < t1; x += 86400e3)
+    ticks.push((x - t0) / Math.max(1, t1 - t0))
   return ticks
 }
 

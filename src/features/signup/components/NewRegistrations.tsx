@@ -4,6 +4,7 @@ import { Fragment, useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { Badge, Btn, C, Input, Panel, errMsg, exo } from '@/shared/ui/kit'
 import { rowsOf } from '@/shared/lib/answers'
+import { momentText } from '@/shared/lib/when'
 import { signupList, type Registration } from '../data/signup'
 import { FUNCTIONS, MODULE_GROUPS } from '../lib/rules'
 import { post } from '../lib/post'
@@ -126,7 +127,7 @@ const About = ({ r }: One) => (
     </div>
     {r.modules.length > 0 && <Modules codes={r.modules} />}
     <div style={line} translate="no">
-      {new Date(r.submitted_at).toLocaleString()}
+      {momentText(r.submitted_at)}
     </div>
     <Note r={r} />
   </div>

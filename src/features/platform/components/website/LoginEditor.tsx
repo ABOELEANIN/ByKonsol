@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { LoginBrand } from '@/components/login/LoginBrand'
 import { BykMark } from '@/shared/ui/BykMark'
+import { momentText } from '@/shared/lib/when'
 import { siteContent } from '../../data/site'
 import { publishSite } from '../../data/platform'
 import { DEFAULT_LOGIN, LoginContent, loginBackground, normalizeLogin } from '@/components/login/loginContent'
@@ -108,7 +109,7 @@ function Preview({ c }: { c: LoginContent }) {
 function stateOf(dirty: boolean, publishedAt: string | null) {
   if (dirty) return 'Unpublished changes'
   if (!publishedAt) return 'Showing the original design'
-  return `Published ${new Date(publishedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}`
+  return `Published ${momentText(publishedAt, undefined, { dateStyle: 'medium', timeStyle: 'short' })}`
 }
 
 /** What was changed here before and not published, when the published page is still the same one. */

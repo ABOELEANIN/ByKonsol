@@ -15,8 +15,6 @@ import {
   customersOf,
   factsOf,
   summary,
-  toBox,
-  toMoment,
   waitsFor,
   wayOf,
   type Home,
@@ -25,6 +23,7 @@ import {
   type JobRow,
   type Step,
 } from '@/features/providers/lib/provider'
+import { fromBox, toBox } from '@/shared/lib/when'
 
 const step = (code: string, on: string | null, needed = true) => ({ code, on, needed }) as Step
 const job = (more: Partial<JobRow>) =>
@@ -189,7 +188,7 @@ describe('the jobs of a service provider', () => {
     ])
   })
   it('a moment goes to the box and back', () => {
-    expect(toMoment(toBox('2026-01-02T03:04:00.000Z'))).toBe('2026-01-02T03:04:00.000Z')
-    expect([toMoment(''), toBox(null)]).toEqual(['', ''])
+    expect(fromBox(toBox('2026-01-02T03:04:00.000Z'))).toBe('2026-01-02T03:04:00.000Z')
+    expect([fromBox(''), toBox(null)]).toEqual(['', ''])
   })
 })

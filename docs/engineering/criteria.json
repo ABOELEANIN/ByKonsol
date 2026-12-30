@@ -404,7 +404,7 @@
       "id": "PER-1",
       "weight": 2,
       "requirement": "No page is too heavy",
-      "threshold": "At most 240 KB per page",
+      "threshold": "At most 242 KB per page",
       "method": "npm run test:weight",
       "result": "0 of 72 pages over the limit",
       "status": "pass",

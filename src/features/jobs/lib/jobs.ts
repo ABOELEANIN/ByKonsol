@@ -1,4 +1,5 @@
 // The page BACKGROUND WORK: what waits, failed or stands still (public.fn_jobs_home).
+import { momentText } from '@/shared/lib/when'
 type S = string | null
 export type YearJob = {
   id: string
@@ -66,8 +67,7 @@ export function progress(j: YearJob): string {
   return j.step === 'READ' ? 'Step 1 of 2: the production orders are read' : 'Step 2 of 2: the report is written'
 }
 /** A time as the person reads it, up to the minute */
-export const at = (time: S) =>
-  time ? new Date(time).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : '—'
+export const at = (time: S) => (time ? momentText(time, 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : '—')
 
 /** One row for everything that is not finished beside the reports: what it is, what it says, and where it is put right */
 type Waiting = {

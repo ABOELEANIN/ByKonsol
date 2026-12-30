@@ -1,5 +1,6 @@
 // What a new e-mail, an answer or a forwarded e-mail starts with. No database calls.
 import { escapeHtml } from '@/shared/lib/format'
+import { momentText } from '@/shared/lib/when'
 
 export type ComposeMailbox = { kind: 'shared' | 'personal'; id: string; email: string; label: string }
 export type ComposeSource = {
@@ -47,7 +48,7 @@ export function firstFields(source: ComposeSource | null | undefined, mode: Comp
 /** The earlier e-mail under the one that is written. */
 export function quoted(source: ComposeSource, forward: boolean): string {
   const l = source.last
-  const when = escapeHtml(l.sent_at ? new Date(l.sent_at).toLocaleString() : '')
+  const when = escapeHtml(l.sent_at ? momentText(l.sent_at) : '')
   const body = l.html || `<p>${escapeHtml(l.text || '').replace(/\n/g, '<br>')}</p>`
   const sender = escapeHtml(l.from_name ? `${l.from_name} <${l.from}>` : l.from)
   const head = forward

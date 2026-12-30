@@ -4,6 +4,7 @@ import type { Db } from '@/infra/supabase/types'
 import { Badge, Btn, C, Input, Panel, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
 import { unread } from '@/shared/lib/answers'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
+import { dayText } from '@/shared/lib/when'
 import { aiManagerSet, aiManagerStatus } from '../../../data/platform'
 import { planDone, type AiPlan } from '../../../lib/aiManager'
 import { Stat } from './parts'
@@ -92,7 +93,6 @@ export function SilentPlan({ supabase, flash }: { supabase: Db; flash: (m: strin
       load()
     }
   }
-  const until = new Date(a.silent_until)
   return (
     <Panel title="SILENT LEARNING PLAN · 2 YEARS">
       <div style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -100,7 +100,7 @@ export function SilentPlan({ supabase, flash }: { supabase: Db; flash: (m: strin
           <Badge color={a.silent ? C.purple : C.green}>{a.silent ? '🔇 SILENT' : 'SILENCE ENDED'}</Badge>
           <span style={{ fontFamily: exo, fontSize: 14, color: C.text }}>
             Learning only, until{' '}
-            <b>{until.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}</b> ·{' '}
+            <b>{dayText(a.silent_until, undefined, { day: 'numeric', month: 'long', year: 'numeric' })}</b> ·{' '}
             {a.days_left} days left
           </span>
         </div>

@@ -1,5 +1,6 @@
 'use client'
 import { Badge, Btn, C, exo, mono } from '@/shared/ui/kit'
+import { momentText } from '@/shared/lib/when'
 import type { Act } from '../../hooks/useRun'
 import { boxName, canRewind, canSkip, dur, isSlowest, slowestTime, type RunBox, type RunView } from '../../lib/run'
 
@@ -81,13 +82,11 @@ const Why = ({ f }: { f: RunBox }) => (
       </div>
     )}
     {f.status === 'WAITING' && f.wait_until && (
-      <div style={{ fontSize: 13, color: '#14B8A6', marginTop: 3 }}>
-        Continues {new Date(f.wait_until).toLocaleString()}
-      </div>
+      <div style={{ fontSize: 13, color: '#14B8A6', marginTop: 3 }}>Continues {momentText(f.wait_until)}</div>
     )}
   </>
 )
-const at = (t: string | null) => (t ? new Date(t).toLocaleString() : '—')
+const at = (t: string | null) => (t ? momentText(t) : '—')
 
 function BoxRow({ f, view, slowest, busy, act }: Doing & { f: RunBox; view: RunView; slowest: number }) {
   const n = view.nodes.find(x => x.id === f.node_id)

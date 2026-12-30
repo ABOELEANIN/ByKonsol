@@ -5,6 +5,7 @@ import { createClient } from '@/infra/supabase/client'
 import { unread } from '@/shared/lib/answers'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { Btn, C, errMsg, exo, useToast } from '@/shared/ui/kit'
+import { momentText } from '@/shared/lib/when'
 import { demoReset, demoState } from '../data/admin'
 
 type State = { changes: number; reset_at: string | null; next_at: string }
@@ -65,8 +66,8 @@ export default function DemoReset() {
       {state && (
         <>
           <Line name="Changes since the last reset">{state.changes}</Line>
-          <Line name="Last reset">{state.reset_at ? new Date(state.reset_at).toLocaleString() : '—'}</Line>
-          <Line name="Next automatic reset">{new Date(state.next_at).toLocaleString()}</Line>
+          <Line name="Last reset">{state.reset_at ? momentText(state.reset_at) : '—'}</Line>
+          <Line name="Next automatic reset">{momentText(state.next_at)}</Line>
           <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', flexWrap: 'wrap', paddingTop: 12 }}>
             {asked && (
               <Btn small variant="ghost" color={C.muted} disabled={busy} onClick={() => setAsked(false)}>

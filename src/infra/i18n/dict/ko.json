@@ -13144,5 +13144,14 @@
   "The equipment of the shipment was changed: open the page again": "선적 장비가 변경되었습니다. 페이지를 다시 여세요",
   "The temperature is between -90 and 60 degrees": "온도는 -90도에서 60도 사이입니다",
   "This number stands on two lines": "이 번호가 두 줄에 있습니다",
-  "This shipment has no containers": "이 선적에는 컨테이너가 없습니다"
+  "This shipment has no containers": "이 선적에는 컨테이너가 없습니다",
+  "TIME ZONE": "시간대",
+  "SAVE TIME ZONE": "시간대 저장",
+  "Same as my organization's country ({a})": "내 조직의 국가와 동일 ({a})",
+  "Same as this device": "이 기기와 동일",
+  "Time there now": "현지 현재 시각",
+  "Dates with an hour are shown in this time zone, and you type them in it. Free days, demurrage and storage do not change.": "시각이 있는 날짜는 이 시간대로 표시되며, 입력도 이 시간대로 합니다. 무료 일수, 체선료, 보관료는 바뀌지 않습니다.",
+  "Stop acting as another user before changing your time zone": "시간대를 변경하기 전에 다른 사용자로 활동하는 것을 중지하세요",
+  "This time zone is not known": "알 수 없는 시간대입니다",
+  "TIME ZONE SETTINGS": "시간대 설정"
 }

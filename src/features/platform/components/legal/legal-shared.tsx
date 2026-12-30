@@ -1,6 +1,7 @@
 'use client'
 import { Fragment, useMemo } from 'react'
 import { C, Empty, exo, mono, orb } from '@/shared/ui/kit'
+import { dayText, momentText } from '@/shared/lib/when'
 
 // Page fills the window; cards flow into as many columns as fit (one on phones, two or more on wide screens).
 export const PAGE: React.CSSProperties = { padding: 'clamp(14px, 2.2vw, 32px)', width: '100%', boxSizing: 'border-box' }
@@ -187,10 +188,10 @@ export const STATUS_COLOR: Record<string, string> = {
 
 export const TIER_COLOR: Record<string, string> = { A: C.green, B: C.blue, C: C.amber, D: C.red }
 
-export const when = (t: string | null | undefined) => (t ? new Date(t).toLocaleString() : '—')
+export const when = (t: string | null | undefined) => (t ? momentText(t) : '—')
 
 export const day = (t: string | null | undefined) =>
-  t ? new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '—'
+  t ? dayText(t, undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '—'
 
 export const daysTo = (d: string) => Math.ceil((new Date(d).getTime() - Date.now()) / 86400000)
 

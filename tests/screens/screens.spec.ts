@@ -12289,7 +12289,14 @@ test('SETTINGS: cards that open and close on one page, and the big screens in th
   // every card is closed at first and opens from its heading; the three mail screens come with it
   await menu.getByRole('link', { name: 'ALL SETTINGS' }).click()
   await page.waitForURL('**/settings')
-  await openCards(page, 'ACCOUNT SETTINGS', 'APPEARANCE SETTINGS', 'MY MAP SETTINGS', 'SHIPMENT STATUS SETTINGS')
+  await openCards(
+    page,
+    'ACCOUNT SETTINGS',
+    'TIME ZONE SETTINGS',
+    'APPEARANCE SETTINGS',
+    'MY MAP SETTINGS',
+    'SHIPMENT STATUS SETTINGS',
+  )
   await expect(main.getByRole('switch', { name: 'ROUTES' })).toHaveAttribute('aria-checked', 'true')
   await openCards(page, 'E-MAIL SETTINGS', 'WHATSAPP SETTINGS', 'WECOM SETTINGS')
   for (const part of [/^GOOGLE SIGN-IN/, /^MY EMAIL/, /^HOW IT WORKS/, /^WECOM CONNECTION/])
@@ -13148,4 +13155,39 @@ test('from an approved order to Finance: every step on its own page, by the peop
   ).toBe('flow_judge, manager')
   screenSql(`update ops.work_role_grant set ended_at = now(), ended_why = 'End of the test'
     where user_id in (md5('flow_judge')::uuid, md5('flow_books')::uuid)`)
+})
+
+test('time zone: from the country of the organization, then the own choice, on every date', async ({ page }) => {
+  addPerson('traveller', 'stakeholder_user', 'manager')
+  screenSql(`insert into md.cnt (tenant_id, row_key, cnt_code) select public.platform_tenant_id(), 'EG', 'EG'
+      where not exists (select 1 from md.cnt where cnt_code = 'EG');
+    update md.cnt set time_zone = 'Africa/Cairo' where cnt_code = 'EG'`)
+  await signIn(page, 'traveller')
+  const main = page.getByRole('main')
+  /** A moment that does not change: when the account was made */
+  const since = async () => {
+    await page.goto('/profile')
+    const at = main.getByText('MEMBER SINCE').locator('xpath=following-sibling::*[1]')
+    await expect(at).toHaveText(/\d:\d/)
+    return at.textContent()
+  }
+  const there = await since()
+  await page.goto('/settings')
+  await openCards(page, 'TIME ZONE SETTINGS')
+  const zone = main.locator('section', { has: page.locator('option[value=UTC]') }).getByRole('combobox')
+  await expect(zone).toHaveValue('')
+  await expect(zone.locator('option').first()).toHaveText("Same as my organization's country (Africa/Cairo)")
+
+  await zone.selectOption('Asia/Tokyo')
+  const opened = page.waitForEvent('load')
+  await main.getByRole('button', { name: 'SAVE TIME ZONE' }).click()
+  await opened
+  await expect(zone).toHaveValue('Asia/Tokyo')
+  expect(screenSql(`select time_zone from public.users where username = 'traveller'`)).toBe('Asia/Tokyo')
+  expect(await since()).not.toBe(there)
+
+  await page.context().addCookies([{ name: 'byk_lang', value: 'fr', url: page.url() }])
+  await page.goto('/settings?open=time-zone')
+  await expect(zone.locator('option').first()).toHaveText('Identique au pays de mon organisation (Africa/Cairo)')
+  await expect(zone.locator('option[value="Asia/Tokyo"]')).toHaveText('Asia/Tokyo · UTC+09:00')
 })

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { rowsOf } from '@/shared/lib/answers'
 import { Btn, C, errMsg } from '@/shared/ui/kit'
 import { Value, Word } from '@/shared/ui/register'
+import { isoMinute } from '@/shared/lib/when'
 import { goodsChain } from '../../data/customs'
 import type { Customs } from '../../hooks/useCustoms'
 import { qty } from '../../lib/customs'
@@ -48,7 +49,7 @@ function Way({ r }: { r: ChainRow }) {
       {(r.history ?? []).map(h => (
         <div key={h.at + h.kind} style={{ color: C.faint }}>
           <Word>{KIND[h.kind] ?? h.kind}</Word>{' '}
-          <Value>{parts([`${qty(h.before)} → ${qty(h.after)}`, h.at.slice(0, 16).replace('T', ' '), h.by])}</Value>
+          <Value>{parts([`${qty(h.before)} → ${qty(h.after)}`, isoMinute(h.at), h.by])}</Value>
         </div>
       ))}
     </div>

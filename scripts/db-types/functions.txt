@@ -309,6 +309,8 @@ fn_my_map_replay(p_company uuid DEFAULT NULL::uuid, p_hours integer DEFAULT 72, 
 fn_my_partner_companies_j(p_company uuid DEFAULT NULL::uuid, p_types text[] DEFAULT ARRAY['VND'::text, 'CUS'::text, 'LSP'::text], p_with_users boolean DEFAULT false)>jsonb
 fn_my_profile()>jsonb
 fn_my_profile_save(p_full_name text, p_phone text)>jsonb
+fn_my_time_zone()>jsonb
+fn_my_time_zone_set(p_zone text)>jsonb
 fn_nav_menu_get()>jsonb
 fn_nav_menu_reset()>void
 fn_nav_menu_save(p_nodes jsonb)>integer

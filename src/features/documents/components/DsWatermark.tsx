@@ -1,4 +1,5 @@
 'use client'
+import { momentText } from '@/shared/lib/when'
 import type { DsModel } from './useDocSettings'
 import { C, mono } from '@/shared/ui/kit'
 import { inp, row, Fld, Num, Sec, Pic } from './DocSettingsClientParts'
@@ -66,7 +67,7 @@ export default function DsWatermark({ m }: { m: DsModel }) {
       </Sec>
       {got.updated_at && (
         <div style={{ fontFamily: mono, fontSize: 11, color: C.faint }}>
-          {'Last saved'}: {new Date(got.updated_at).toLocaleString()}
+          {'Last saved'}: {momentText(got.updated_at)}
         </div>
       )}
     </>

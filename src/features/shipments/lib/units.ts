@@ -1,5 +1,6 @@
 // Every truck and container of a shipment has a line of its own (ops.fn_booking_units, docs/adr/0080).
-import { dayOf, toBox, type DetailKey, type Fields } from './journey'
+import { fromBox, toBox } from '@/shared/lib/when'
+import { dayOf, type DetailKey, type Fields } from './journey'
 
 type TruckKey = 'loading' | 'etd' | 'eta' | 'driver' | 'phone'
 type ContainerKey = 'gross' | 'tare' | 'vgm' | 'temperature' | 'oversize' | 'last_cargo'
@@ -54,7 +55,7 @@ export const unitsToSave = (units: Unit[], form: UnitForm, fields: Hours) =>
     const { party, ...boxes } = form[u.n] ?? {}
     const now = Object.entries(boxes).map(([k, v]) => {
       const hour = v && kindOfUnitKey(k as UnitKey, fields) === 'datetime-local'
-      return [k, hour ? new Date(v).toISOString() : v.trim()]
+      return [k, hour ? fromBox(v) : v.trim()]
     })
     return { n: u.n, code: u.code, party: party || null, now: Object.fromEntries(now) as Record<string, string> }
   })

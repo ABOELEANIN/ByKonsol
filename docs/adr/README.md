@@ -86,5 +86,6 @@ supersedes it.
 | [0078](0078-the-super-admin-approves-anything.md)                    | The Portal Super Admin approves everything that waits for a second person                   | Accepted |
 | [0079](0079-provider-portals.md)                                     | Forwarders, truckers and customs brokers have a portal for their jobs and invoices          | Accepted |
 | [0080](0080-every-truck-and-container.md)                            | Every truck and container of a shipment has a line with the details of its type             | Accepted |
+| [0081](0081-time-zone-of-each-user.md)                               | Dates and times are shown and typed in the zone of the person, by default of their country  | Accepted |
 
 Template: copy [`template.md`](template.md).

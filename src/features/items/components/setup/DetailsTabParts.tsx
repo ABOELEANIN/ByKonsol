@@ -1,4 +1,5 @@
 // Item setup: DETAILS tab (goods_services.goods_services + side tables) and the item files section.
+import { dayText } from '@/shared/lib/when'
 import { itemFileUrl, removeItemFile, uploadItemFile } from '../../data/files'
 import { itemxFileAdd, itemxFileRemove } from '../../data/items'
 import { useState } from 'react'
@@ -33,7 +34,7 @@ function FilesTable({ files, canWrite, busy, open, remove }: FilesProps) {
               </span>
             </Td>
             <Td style={{ fontFamily: mono }}>{x.size_bytes ? `${Math.ceil(Number(x.size_bytes) / 1024)} KB` : ''}</Td>
-            <Td style={{ fontFamily: mono }}>{new Date(x.uploaded_at).toLocaleDateString()}</Td>
+            <Td style={{ fontFamily: mono }}>{dayText(x.uploaded_at)}</Td>
             <Td style={{ fontFamily: mono }}>{x.uploaded_by}</Td>
             <Td>
               {canWrite && (

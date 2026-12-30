@@ -3,6 +3,7 @@ import { createClient } from '@/infra/supabase/client'
 import { recordOf, rowsOf } from '@/shared/lib/answers'
 import { useLatest } from '@/shared/lib/useLatest'
 import { errMsg, useToast } from '@/shared/ui/kit'
+import { fromBox } from '@/shared/lib/when'
 import { intelAllGet, intelMonitor, intelProvider, intelProviders, intelSearch } from '../../data/admin'
 import type { ApiAnswer, DataRow, Kind, Monitor, Provider, ProviderDetail, Tab } from './types'
 
@@ -56,7 +57,7 @@ function useDataSearch(supabase: Db, flash: Flash, shown: boolean) {
     const args: Parameters<typeof intelSearch>[1] = {
       p_kind: kind,
       p_q: dq || null,
-      p_since: since ? new Date(since).toISOString() : null,
+      p_since: fromBox(since) || null,
       p_limit: 500,
     }
     if (b.length === 4) Object.assign(args, { p_min_lat: b[0], p_min_lon: b[1], p_max_lat: b[2], p_max_lon: b[3] })

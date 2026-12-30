@@ -6,6 +6,7 @@ import { PlusBox } from '@/shared/ui/Collapse'
 import { FromTo } from '@/shared/ui/FromTo'
 import { LoadSign } from '@/shared/ui/LoadSign'
 import { Sign } from '@/shared/ui/Sign'
+import { dayText } from '@/shared/lib/when'
 import { datesOf, isAsked, isMoving, waitsFor, type BoardRow } from '../../lib/board'
 import { NEEDS } from '../../lib/load'
 import { titleOf } from '../detail/look'
@@ -17,7 +18,7 @@ const JourneyWork = dynamic(() => import('./JourneyWork'))
 const LineOrders = dynamic(() => import('./LineOrders'))
 const StepWork = dynamic(() => import('@/features/work/step').then(m => m.StepWork))
 
-const day = (at: string) => new Date(at).toLocaleDateString()
+const day = (at: string) => dayText(at)
 type Props = {
   r: BoardRow
   tab: string

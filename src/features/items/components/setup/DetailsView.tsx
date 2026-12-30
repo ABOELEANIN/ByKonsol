@@ -1,4 +1,5 @@
 'use client'
+import { momentText } from '@/shared/lib/when'
 import type { DetailsM } from './useDetailsTab'
 import { Badge, Btn, C, Empty, Panel, exo, mono } from '@/shared/ui/kit'
 import { lab, Search } from './shared'
@@ -57,8 +58,7 @@ export default function DetailsView({ m }: { m: DetailsM }) {
                 </span>
               )}
               <span style={{ ...lab, marginInlineStart: 'auto' }}>
-                LAST CHANGED{' '}
-                <span style={{ color: C.text }}>{i.updated_at ? new Date(i.updated_at).toLocaleString() : '—'}</span>
+                LAST CHANGED <span style={{ color: C.text }}>{i.updated_at ? momentText(i.updated_at) : '—'}</span>
                 {i.updated_by && (
                   <>
                     {' '}

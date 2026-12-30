@@ -1,5 +1,6 @@
 // ALL SETTINGS: every setting of a person and of the organization is a card here that opens and closes.
 import { redirect } from 'next/navigation'
+import { TimeZoneSettings } from '@/features/account/settings'
 import { AppearanceCard } from '@/features/appearance'
 import { DemoSettings, SuperAdminSettings } from '@/features/admin/settings'
 import { FeatureSettings } from '@/features/company/features'
@@ -34,6 +35,7 @@ export default async function SettingsPage(props: { searchParams: Promise<{ comp
       <SettingsVisit>
         <div className="byk-set2-cards">
           <Account user={user} />
+          <TimeZoneSettings />
           <AppearanceCard />
           {mayUseMyMap(me) && <MapSettings superAdmin={me.isSuperAdmin} />}
           {me.isSuperAdmin && <StatusSettings />}

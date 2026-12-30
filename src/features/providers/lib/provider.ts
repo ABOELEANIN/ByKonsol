@@ -301,14 +301,6 @@ export function customersOf(home: Home): Customer[] {
     .sort((a, b) => a.name.localeCompare(b.name))
 }
 
-/** A moment of the box (local time of the reader) for the database, and back */
-export const toMoment = (box: string) => (box ? new Date(box).toISOString() : '')
-export const toBox = (at: string | null) => {
-  if (!at) return ''
-  const d = new Date(at)
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16)
-}
-
 const DOES: [name: string, of: (j: Job) => string | number | null | undefined | false][] = [
   ['Equipment', j => j.equipment],
   ['Weight (kg)', j => j.cargo?.kg],

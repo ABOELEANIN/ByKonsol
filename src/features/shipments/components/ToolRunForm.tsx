@@ -2,6 +2,7 @@
 import { errorText } from '@/shared/lib/format'
 import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { momentText } from '@/shared/lib/when'
 import { saveToolRun } from '../data/checks'
 import { Badge, Btn, C, Field, Input, Panel, Select, TextArea, errMsg, mono, useToast } from '@/shared/ui/kit'
 import type { SystemTool } from '@/lib/tools'
@@ -224,7 +225,7 @@ const Buttons = ({ saved, run }: { saved?: string | null; run: Run }) => (
   <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
     {saved && (
       <span style={{ flex: 1, fontSize: 12, color: C.faint, alignSelf: 'center' }}>
-        Last saved {new Date(saved).toLocaleString('en-GB', { timeZone: 'Africa/Cairo' })}
+        Last saved {momentText(saved, 'en-GB')}
       </span>
     )}
     <Btn variant="ghost" disabled={run.busy} onClick={() => run.save()}>

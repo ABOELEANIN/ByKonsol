@@ -51,6 +51,24 @@ const checkedInput = {
   create: context => Object.fromEntries(RAW_INPUT.map(at => [at, node => context.report({ node, messageId: 'raw' })])),
 }
 
+/** Dates and times are written in the time zone of the person (ADR 0081), which only src/shared/lib/when.ts knows. */
+const ownZone = {
+  meta: {
+    type: 'problem',
+    schema: [],
+    messages: {
+      zone: 'Write it with dayText, momentText or hourText, and read a date-and-time box with fromBox (src/shared/lib/when.ts), so that it is in the time zone of the person.',
+    },
+  },
+  create: context => ({
+    [[
+      'CallExpression[callee.property.name=/^toLocale(Date|Time)String$/]',
+      "CallExpression[callee.property.name='toLocaleString'][callee.object.type='NewExpression']",
+      "CallExpression[callee.property.name='getTimezoneOffset']",
+    ].join(',')]: node => context.report({ node, messageId: 'zone' }),
+  }),
+}
+
 /** A server route that says no does it with refuse (ADR 0014), so every caller finds the reason in the same place. */
 const NO_BY_HAND = [
   "CallExpression[callee.property.name='json'][arguments.0.type='ObjectExpression'] > ObjectExpression:first-child > Property[key.name='error']",
@@ -131,6 +149,7 @@ const local = {
     'row-keys': rowKeys,
     'answer-read': answerRead,
     'start-and-end': startAndEnd,
+    'own-zone': ownZone,
   },
 }
 export default local

@@ -13144,5 +13144,14 @@
   "The equipment of the shipment was changed: open the page again": "货运的设备已更改：请重新打开页面",
   "The temperature is between -90 and 60 degrees": "温度应在 -90 至 60 度之间",
   "This number stands on two lines": "该号码出现在两行中",
-  "This shipment has no containers": "该货运没有集装箱"
+  "This shipment has no containers": "该货运没有集装箱",
+  "TIME ZONE": "时区",
+  "SAVE TIME ZONE": "保存时区",
+  "Same as my organization's country ({a})": "与我的组织所在国家/地区相同 ({a})",
+  "Same as this device": "与此设备相同",
+  "Time there now": "当地当前时间",
+  "Dates with an hour are shown in this time zone, and you type them in it. Free days, demurrage and storage do not change.": "带有时刻的日期按此时区显示，您也按此时区输入。免费天数、滞期费和仓储费不会改变。",
+  "Stop acting as another user before changing your time zone": "更改时区前，请先停止以其他用户身份操作",
+  "This time zone is not known": "未知的时区",
+  "TIME ZONE SETTINGS": "时区设置"
 }
