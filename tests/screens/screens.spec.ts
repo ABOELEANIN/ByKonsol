@@ -8501,8 +8501,11 @@ test('side menu: the titles of the modules are bold on one line, LOG and CST at 
     await expect(page.locator('html')).toHaveAttribute('lang', lang)
     await expect(lines.locator('[data-byk-mb="b"]')).toHaveCount(2) // CST comes when the modules are read
     const look = () =>
-      lines.evaluateAll(all =>
-        all.map(line => {
+      lines.evaluateAll(all => {
+        const poppins = [...document.fonts].some(
+          f => /Poppins/.test(f.family) && f.weight === '700' && f.status === 'loaded',
+        )
+        return all.map(line => {
           const [title, badge] = [...line.children].map(x => x.getBoundingClientRect())
           const row = line.getBoundingClientRect()
           const rtl = getComputedStyle(line).direction === 'rtl'
@@ -8511,13 +8514,14 @@ test('side menu: the titles of the modules are bold on one line, LOG and CST at 
               document.documentElement.lang === 'en' || !/(LOGISTICS|COMPLIANCE) MODULES/i.test(line.textContent || ''),
             bold: getComputedStyle(line.children[0]).fontWeight,
             rtl,
-            oneLine: title.height < 24,
+            // a computer that cannot reach the font of the app shows a wider one: two lines at most
+            fits: title.height < (poppins ? 24 : 40),
             apart: rtl ? badge.right <= title.left : title.right <= badge.left,
             fromTheEnd: Math.round(rtl ? badge.left - row.left : row.right - badge.right),
           }
-        }),
-      )
-    const right = { translated: true, bold: '700', rtl: lang === 'ar', oneLine: true, apart: true, fromTheEnd: 0 }
+        })
+      })
+    const right = { translated: true, bold: '700', rtl: lang === 'ar', fits: true, apart: true, fromTheEnd: 0 }
     await expect.poll(look, { message: lang }).toEqual([right, right])
   }
 })
