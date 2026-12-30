@@ -13119,5 +13119,12 @@
   "+ NEW TRIP": "+ 新規運行",
   "+ NEW COST": "+ 新規費用",
   "Add the booking details": "予約の詳細を追加する",
-  "Booking details to add": "追加待ちの予約詳細"
+  "Booking details to add": "追加待ちの予約詳細",
+  "Written down": "記録済み",
+  "CHECK AND WRITE DOWN": "確認して記録",
+  "REPORTED BY THE CUSTOMS BROKER": "通関業者からの報告",
+  "This is the word of the broker and changes nothing in this file. Check a line against its paper before you write it down.": "これは通関業者の報告であり、このファイルの内容は変わりません。記録する前に、各行を書類と照合してください。",
+  "The broker reports on the whole shipment, not on one part of it.": "通関業者の報告は貨物全体についてのもので、その一部についてではありません。",
+  "WHAT THE BROKER REPORTED": "通関業者の報告内容",
+  "IN THIS FILE": "このファイルでの状態"
 }

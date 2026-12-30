@@ -13119,5 +13119,12 @@
   "+ NEW TRIP": "+ 새 운행",
   "+ NEW COST": "+ 새 비용",
   "Add the booking details": "예약 세부 정보를 추가하세요",
-  "Booking details to add": "추가할 예약 세부 정보"
+  "Booking details to add": "추가할 예약 세부 정보",
+  "Written down": "기록됨",
+  "CHECK AND WRITE DOWN": "확인 후 기록",
+  "REPORTED BY THE CUSTOMS BROKER": "관세사 보고",
+  "This is the word of the broker and changes nothing in this file. Check a line against its paper before you write it down.": "이 내용은 관세사의 보고이며 이 파일을 변경하지 않습니다. 기록하기 전에 각 줄을 서류와 대조하세요.",
+  "The broker reports on the whole shipment, not on one part of it.": "관세사는 일부가 아니라 전체 선적에 대해 보고합니다.",
+  "WHAT THE BROKER REPORTED": "관세사가 보고한 내용",
+  "IN THIS FILE": "이 파일에서"
 }
