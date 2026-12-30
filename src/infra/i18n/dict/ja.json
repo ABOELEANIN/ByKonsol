@@ -6841,6 +6841,7 @@
   "Sign-in failed: {a}": "サインインに失敗しました: {a}",
   "no account returned": "アカウントが返されませんでした",
   "FOU": "FOU",
+  "LOG": "LOG",
   "LIN": "LIN",
   "LOU": "LOU",
   "Colour {a}": "色 {a}",

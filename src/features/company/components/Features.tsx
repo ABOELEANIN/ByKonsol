@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/infra/supabase/client'
 import { C, mono, useToast, Switch } from '@/shared/ui/kit'
-import { COMPLIANCE_ICONS } from '@/shared/ui/iconMap'
+import { COMPLIANCE_ICONS, LOGISTICS_ICON } from '@/shared/ui/iconMap'
 import { iconNode } from '@/shared/ui/iconNode'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { SettingsCard } from '@/shared/ui/SettingsCard'
@@ -260,9 +260,12 @@ export default function FeatureSettings({ company }: { company?: string }) {
 
 // MODULE BADGES SPLIT (20 Dec 2026, owner): wherever the app shows the FOU/FIN/LOU/LIN badges (side menu,
 // Settings > SYSTEM), show two labelled rows: LOGISTICS MODULES and COMPLIANCE MODULES (Customs + the
-// compliance modules switched ON for the company). Finds the badge row by its texts, so it works on any layout.
+// compliance modules switched ON for the company). Since 30 Dec 2026 (owner) CST, the start of all compliance modules,
+// stands beside its title and LOG beside LOGISTICS MODULES. Finds the badge row by its texts, so it works on any layout.
 const LOGI = ['FOU', 'FIN', 'LOU', 'LIN']
+const LOG = { code: 'LOG', name: 'Logistics' }
 const MOD_COLORS: Record<string, string> = {
+  LOG: '#6366F1',
   CST: '#0EA5E9',
   LCM: '#EAB308',
   EDF: '#14B8A6',
@@ -277,8 +280,10 @@ const MOD_COLORS: Record<string, string> = {
   IDA: '#0284C7',
 }
 /** The module's picture, where the badges beside it have pictures too (Settings > SYSTEM shows letters only). */
-const moduleIcon = (code: string, beside: Element) =>
-  COMPLIANCE_ICONS[code] && beside.querySelector('.byk-icon') ? [iconNode(COMPLIANCE_ICONS[code], 18)] : []
+const moduleIcon = (code: string, beside: Element) => {
+  const icon = code === LOG.code ? LOGISTICS_ICON : COMPLIANCE_ICONS[code]
+  return icon && beside.querySelector('.byk-icon') ? [iconNode(icon, 18)] : []
+}
 const isBadgeRow = (el: Element) => {
   const kids = Array.from(el.children).filter(c => !(c as HTMLElement).dataset.bykMb)
   return (
@@ -293,13 +298,21 @@ const isBadgeRow = (el: Element) => {
   )
 }
 const badgeTitle = (text: string) => {
-  const d = document.createElement('div')
+  const d = document.createElement('span')
   d.dataset.bykMb = 'l'
   d.textContent = text
   // capitals by style: the translator may give the text back in small letters, as the registration form writes it
   d.style.cssText =
-    "text-transform:uppercase;flex-basis:100%;width:100%;font-size:10px;letter-spacing:.08em;font-weight:600;opacity:.65;margin:2px 0 0;font-family:'Poppins',sans-serif"
+    "text-transform:uppercase;font-size:10px;letter-spacing:.08em;font-weight:600;opacity:.65;font-family:'Poppins',sans-serif"
   return d
+}
+/** The line above a group: its title, and beside it the badge of the module that the group starts from. */
+function headLine(text: string, badge: HTMLElement | null, right: boolean) {
+  const line = document.createElement('div')
+  line.dataset.bykMb = 'h'
+  line.style.cssText = `display:flex;align-items:center;gap:6px;flex-basis:100%;width:100%;margin:2px 0 0;justify-content:${right ? 'flex-end' : 'flex-start'}`
+  line.append(badgeTitle(text), ...(badge ? [badge] : []))
+  return line
 }
 /** A faint background of the badge beside it means that badges have a coloured text, a strong one a coloured face. */
 function isSolid(badge: Element) {
@@ -310,6 +323,8 @@ type Module = { code: string; name: string }
 function badgeLike(first: HTMLElement, m: Module) {
   const b = first.cloneNode(true) as HTMLElement
   b.dataset.bykMb = 'b'
+  // a copy of a badge that is hidden because its own module is off must show
+  if (first.dataset.bykShown !== undefined) hideBadge(b, false)
   b.textContent = m.code
   b.title = m.name
   b.prepend(...moduleIcon(m.code, first))
@@ -359,14 +374,15 @@ function splitRow(r: HTMLElement, on: Module[], off: string[]) {
   for (const c of Array.from(r.children) as HTMLElement[]) hideBadge(c, off.includes((c.textContent || '').trim()))
   // In Settings (inside .byk-set2) the badges sit on the right like the other values; in the side menu they stay left.
   const right = !!r.closest('.byk-set2') || ['flex-end', 'end', 'right'].includes(getComputedStyle(r).justifyContent)
-  const titles = [badgeTitle('LOGISTICS MODULES'), badgeTitle('COMPLIANCE MODULES')]
   if (right) {
     r.style.justifyContent = 'flex-end'
     r.style.marginLeft = 'auto'
-    titles.forEach(l => (l.style.textAlign = 'end'))
   }
-  r.insertBefore(titles[0], first)
-  r.append(titles[1], ...(on.length ? on.map(m => badgeLike(first, m)) : [noneBadge()]))
+  const cst = on.find(m => m.code === 'CST')
+  const others = on.filter(m => m !== cst).map(m => badgeLike(first, m))
+  r.insertBefore(headLine('LOGISTICS MODULES', badgeLike(first, LOG), right), first)
+  r.append(headLine('COMPLIANCE MODULES', cst ? badgeLike(first, cst) : null, right), ...others)
+  if (!cst) r.append(noneBadge())
 }
 
 export function useModuleBadgeSplit() {

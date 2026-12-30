@@ -6841,6 +6841,7 @@
   "Sign-in failed: {a}": "로그인 실패: {a}",
   "no account returned": "반환된 계정 없음",
   "FOU": "FOU",
+  "LOG": "LOG",
   "LIN": "LIN",
   "LOU": "LOU",
   "Colour {a}": "색상 {a}",
