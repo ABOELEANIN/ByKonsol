@@ -97,7 +97,7 @@ describe('the list', () => {
   it('shows every route with its sources and says that no lawyer approved them', async () => {
     const rule = { ...route, direction: 'IN', version: 1, modules: ['LCM'] }
     await open(null, {
-      'rpc.fn_file_rules': { routes: [rule, { ...rule, code: 'TR02', regime: null, built: 'FILE', fits: {} }] },
+      'rpc.fn_file_rules': { routes: [rule, { ...rule, code: 'TR02', regime: null, built: 'COUNT', fits: {} }] },
     })
     await page.press('ROUTES AND RULES')
     for (const word of [
@@ -105,7 +105,7 @@ describe('the list', () => {
       'Waits for a legal review',
       'Customs law',
       'Not approved by a reviewer yet',
-      'no ledger',
+      'on the tab GOODS, no money',
     ])
       expect(page.text().toLowerCase()).toContain(word.toLowerCase())
     expect(page.text()).not.toContain('Supplies to ships')

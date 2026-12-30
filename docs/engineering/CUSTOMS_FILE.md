@@ -16,55 +16,89 @@ What the page `/customs/files` covers of the Egyptian customs scenarios, and wha
 | Checklist of the route, papers with a last valid day, split into parts                                             | Built, tested                                                        |
 | What customs did, written down by a person with its proof; holds; packages that did not leave                      | Built, tested                                                        |
 | Way to the twelve compliance modules                                                                               | Built: links to the modules that apply                               |
-| Quantities and money of a route                                                                                    | In the modules, for the routes marked LEDGER only                    |
+| Quantities of a route                                                                                              | In the module for LEDGER, in the customs file for COUNT              |
+| Money of a route                                                                                                   | In the modules, for the routes marked LEDGER only                    |
 | Sending to Nafeza, answers of the authorities, payment                                                             | Not built, not simulated: no official interface was given            |
 | Duty and tax amounts                                                                                               | Not calculated by the file. What is not known stays open, never zero |
 
 ## Routes
 
-**LEDGER**: the file, and a module that keeps quantities and money. **FILE**: the file only (route, checklist, facts); quantities are not kept yet.
+**LEDGER**: the file, and a module that keeps quantities and money. **COUNT**: the file keeps the quantities itself, on its tab GOODS ([ADR 0077](../adr/0077-goods-under-customs-control.md)); it keeps no money.
 
 | Code  | Route                                                                | Coverage                                                      | Modules                      | Sources                            |
 | ----- | -------------------------------------------------------------------- | ------------------------------------------------------------- | ---------------------------- | ---------------------------------- |
 | IM01  | Final import                                                         | LEDGER                                                        | LCM, COO, FNL                | EG-DECLARATION, EG-PAYMENT         |
-| IM02  | Import with full or partial relief                                   | FILE                                                          | LCM, COO, FNL                | EG-EXEMPTION, EG-DECLARATION       |
+| IM02  | Import with full or partial relief                                   | COUNT                                                         | LCM, COO, FNL                | EG-EXEMPTION, EG-DECLARATION       |
 | IM03  | Temporary admission for production                                   | LEDGER                                                        | LCM, TAD, ICA, IDA           | EG-TEMP-ADMISSION, EG-DECLARATION  |
 | IM04  | Temporary release                                                    | LEDGER                                                        | LCM, TMP                     | EG-TEMP-RELEASE                    |
 | IM05  | Paid duty with a later refund (drawback)                             | LEDGER                                                        | LCM, DRW, ICA, IDA           | EG-DRAWBACK, EG-DECLARATION        |
-| IM06  | Return of an export                                                  | FILE                                                          | LCM                          | EG-RETURNED-EXPORT                 |
-| IM07  | Return after a temporary export                                      | FILE                                                          | LCM                          | EG-TEMP-EXPORT                     |
-| IM08  | Entry into a customs warehouse                                       | FILE                                                          | LCM                          | EG-WAREHOUSE                       |
+| IM06  | Return of an export                                                  | COUNT                                                         | LCM                          | EG-RETURNED-EXPORT                 |
+| IM07  | Return after a temporary export                                      | COUNT                                                         | LCM                          | EG-TEMP-EXPORT                     |
+| IM08  | Entry into a customs warehouse                                       | COUNT                                                         | LCM                          | EG-WAREHOUSE                       |
 | IM09  | From abroad to a free zone                                           | LEDGER                                                        | LCM, FZN, ICA                | EG-FREE-ZONE                       |
 | IM10  | From a free zone to the mainland                                     | LEDGER                                                        | LCM, COO, FZN                | EG-FREE-ZONE, EG-DECLARATION       |
 | IM11  | From abroad to an economic zone                                      | LEDGER                                                        | LCM, EZN, ICA                | EG-ECONOMIC-ZONE                   |
 | IM12  | From an economic zone to the mainland                                | LEDGER                                                        | LCM, COO, EZN                | EG-ECONOMIC-ZONE, EG-DECLARATION   |
-| IM13  | Supply of a duty-free shop                                           | FILE                                                          | LCM                          | EG-DUTY-FREE                       |
+| IM13  | Supply of a duty-free shop                                           | COUNT                                                         | LCM                          | EG-DUTY-FREE                       |
 | IM14  | Release for the local market after a special regime                  | LEDGER                                                        | TAD, TMP                     | EG-TEMP-ADMISSION, EG-TEMP-RELEASE |
 | EX01  | Final export                                                         | LEDGER                                                        | EDF, QIZ, COO                | EG-DECLARATION, EG-EXPORT-SYSTEM   |
-| EX02  | Temporary export, returned unchanged                                 | FILE                                                          | —                            | EG-TEMP-EXPORT                     |
-| EX03  | Temporary export for repair or processing                            | FILE                                                          | —                            | EG-TEMP-EXPORT                     |
-| EX04  | Re-export of goods not released or refused                           | FILE                                                          | —                            | EG-REJECTED                        |
+| EX02  | Temporary export, returned unchanged                                 | COUNT                                                         | —                            | EG-TEMP-EXPORT                     |
+| EX03  | Temporary export for repair or processing                            | COUNT                                                         | —                            | EG-TEMP-EXPORT                     |
+| EX04  | Re-export of goods not released or refused                           | COUNT                                                         | —                            | EG-REJECTED                        |
 | EX05  | Return abroad after a final import                                   | LEDGER                                                        | FNL                          | EG-REFUND-UNUSED                   |
 | EX06  | Re-export after a temporary release                                  | LEDGER                                                        | TMP                          | EG-TEMP-RELEASE                    |
 | EX07  | Export of goods made under temporary admission                       | LEDGER                                                        | EDF, QIZ, COO, TAD, ICA, IDA | EG-TEMP-ADMISSION                  |
 | EX08  | Export with a duty refund (drawback)                                 | LEDGER                                                        | EDF, QIZ, COO, DRW, ICA, IDA | EG-DRAWBACK                        |
-| EX09  | Re-export from a customs warehouse                                   | FILE                                                          | —                            | EG-WAREHOUSE, EG-TRANSIT           |
+| EX09  | Re-export from a customs warehouse                                   | COUNT                                                         | —                            | EG-WAREHOUSE, EG-TRANSIT           |
 | EX10  | From a free zone to abroad                                           | LEDGER                                                        | QIZ, COO, FZN, ICA           | EG-FREE-ZONE                       |
-| EX11  | From the mainland to a free zone                                     | FILE                                                          | FZN                          | EG-FREE-ZONE                       |
+| EX11  | From the mainland to a free zone                                     | COUNT                                                         | FZN                          | EG-FREE-ZONE                       |
 | EX12  | From an economic zone to abroad                                      | LEDGER                                                        | QIZ, COO, EZN, ICA           | EG-ECONOMIC-ZONE                   |
-| EX13  | From the mainland to an economic zone                                | FILE                                                          | EZN                          | EG-ECONOMIC-ZONE                   |
-| EX14  | Stores for ships or aircraft and duty-free goods                     | FILE                                                          | —                            | EG-DUTY-FREE                       |
-| EX15  | Temporary export that stays abroad for good                          | FILE                                                          | —                            | EG-TEMP-EXPORT                     |
-| TR01  | Direct transit or transshipment                                      | FILE                                                          | —                            | EG-TRANSIT                         |
-| TR02  | Indirect transit                                                     | FILE                                                          | —                            | EG-TRANSIT                         |
-| TR03  | Move between two places of customs                                   | FILE                                                          | —                            | EG-TRANSIT                         |
-| TR04  | Move between warehouses, projects or zones                           | FILE                                                          | FZN, EZN                     | EG-FREE-ZONE, EG-WAREHOUSE         |
-| ST01  | Temporary storage                                                    | FILE                                                          | —                            | EG-TEMP-STORAGE                    |
+| EX13  | From the mainland to an economic zone                                | COUNT                                                         | EZN                          | EG-ECONOMIC-ZONE                   |
+| EX14  | Stores for ships or aircraft and duty-free goods                     | COUNT                                                         | —                            | EG-DUTY-FREE                       |
+| EX15  | Temporary export that stays abroad for good                          | COUNT                                                         | —                            | EG-TEMP-EXPORT                     |
+| TR01  | Direct transit or transshipment                                      | COUNT                                                         | —                            | EG-TRANSIT                         |
+| TR02  | Indirect transit                                                     | COUNT                                                         | —                            | EG-TRANSIT                         |
+| TR03  | Move between two places of customs                                   | COUNT                                                         | —                            | EG-TRANSIT                         |
+| TR04  | Move between warehouses, projects or zones                           | COUNT                                                         | FZN, EZN                     | EG-FREE-ZONE, EG-WAREHOUSE         |
+| ST01  | Temporary storage                                                    | COUNT                                                         | —                            | EG-TEMP-STORAGE                    |
 | CH01  | Mode of transport: sea, air, land, rail                              | PARTLY: the mode comes from the shipment, no rules of its own | —                            | —                                  |
 | CH02  | Courier, post, e-commerce and baggage                                | NONE: not built                                               | —                            | —                                  |
 | CH03  | Advance clearance, conditional release and checks after release      | NONE: not built                                               | —                            | —                                  |
 | CH04  | Special goods: vehicles, petroleum, food, dangerous goods, medicines | NONE: not built                                               | —                            | —                                  |
 | EXC01 | Abandonment, destruction, seizure, auction, loss or damage           | NONE: not built                                               | —                            | —                                  |
+
+## Goods under customs control
+
+For the 18 routes marked COUNT, and for goods of a final export that come back. Tables `cst.file_account` (the rules below), `cst.file_lot` (the goods), `cst.file_move` (what happened, never changed).
+
+| Route | Puts goods under control                    | Who can take them over                                           | What else ends the control                               |
+| ----- | ------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------- |
+| EX01  | only goods of a declaration outside the app | IM06                                                             | —                                                        |
+| IM02  | yes                                         | EX01, EX05                                                       | duty and taxes paid, ended by customs                    |
+| IM06  | no, it takes goods over                     | —                                                                | —                                                        |
+| IM07  | no, it takes goods over                     | —                                                                | —                                                        |
+| IM08  | yes                                         | IM01, IM02, IM03, IM04, IM05, IM09, IM11, IM13, EX09, EX14, TR04 | duty and taxes paid, ended by customs                    |
+| IM13  | yes                                         | EX14                                                             | sold in the shop, duty and taxes paid, ended by customs  |
+| EX02  | yes                                         | IM07, EX15                                                       | ended by customs                                         |
+| EX03  | yes                                         | IM07, EX15                                                       | ended by customs                                         |
+| EX04  | no, it takes goods over                     | —                                                                | —                                                        |
+| EX09  | no, it takes goods over                     | —                                                                | —                                                        |
+| EX11  | yes                                         | —                                                                | arrival confirmed, duty and taxes paid, ended by customs |
+| EX13  | yes                                         | —                                                                | arrival confirmed, duty and taxes paid, ended by customs |
+| EX14  | yes                                         | —                                                                | arrival confirmed, duty and taxes paid, ended by customs |
+| EX15  | no, it takes goods over                     | —                                                                | —                                                        |
+| TR01  | yes                                         | —                                                                | arrival confirmed, duty and taxes paid, ended by customs |
+| TR02  | yes                                         | —                                                                | arrival confirmed, duty and taxes paid, ended by customs |
+| TR03  | yes                                         | —                                                                | arrival confirmed, duty and taxes paid, ended by customs |
+| TR04  | yes                                         | —                                                                | arrival confirmed, duty and taxes paid, ended by customs |
+| ST01  | yes                                         | IM01, IM02, IM03, IM04, IM05, IM08, IM09, IM11, IM13, EX04, TR03 | duty and taxes paid, ended by customs                    |
+
+- Open is the quantity less every movement that counts. More than what is open cannot be taken, also when two people try at the same moment.
+- A route that takes goods over cannot be released before it names them. A file cannot be closed while its goods are open.
+- Goods that leave a warehouse, store or shop later get a next file of the same shipment: the button on the tab GOODS of the released file.
+- The last day is the one customs gave, typed from its paper. The app works out no period, no duty and no conversion of units: duty and taxes show "Pending verification".
+- Goods of a declaration from outside the app are written down once, with its number and line.
+- The page `/customs/files`, tab UNDER CUSTOMS CONTROL, lists what is open, the nearest last day first.
 
 ## Which purpose goes with which route
 
@@ -217,8 +251,9 @@ In the app: `cst.reg_source`, tab LEGAL SOURCES. OFFICIAL was read on a page of 
 ## Setup, test and way back
 
 - Setup: migration `20261230230000_customs_file_of_a_shipment`, after `20261230210000_step_5_by_flow`. No setting is needed; the module CST has to be on.
-- Tests: `tests/db/process/89_customs_file.sql`, `tests/unit/customsFiles.test.ts`.
+- The goods: migration `20261231090000_goods_under_customs_control`.
+- Tests: `tests/db/process/89_customs_file.sql`, `tests/db/process/89_goods_under_control.sql`, `tests/unit/customsFiles.test.ts`, `tests/unit/customsGoods.test.ts`.
 - Way back of the app: promote the previous deployment ([runbook](DEPLOYMENT_RUNBOOK.md)). The tables can stay, nothing else reads them.
 - To stop new files at once: `drop trigger trg_60_customs_file on ops.shipment_handover;`. STEP 5 goes on without it.
-- To remove everything: a fresh backup, then a new migration that drops the trigger, the functions `public.fn_file_*` and `cst.fn_file_*`, and `cst.customs_file_event`, `cst.customs_file_item`,
+- To remove everything: a fresh backup, then a new migration that drops the triggers, the functions `public.fn_file_*`, `cst.fn_file_*` and `cst.fn_lot_*`, and `cst.file_move`, `cst.file_lot`, `cst.file_account`, `cst.customs_file_event`, `cst.customs_file_item`,
   `cst.customs_file`, `cst.file_step`, `cst.file_fit`, `cst.file_route`. The papers of a file (`cst.paper`, about `CUSTOMS_FILE`) are moved or deleted first. The records of the files are lost.

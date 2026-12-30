@@ -17,7 +17,7 @@ customs route that means, and nobody saw which papers were missing.
 - A route brings its checklist (`cst.file_step`). The route and its rules are kept with the file as they were when it was chosen; when the rules change later, the file says so.
 - The steps of the authority are written down by a person, each with its number or paper, in `cst.customs_file_event`, which is never changed: a wrong line is taken back by a new one.
 - The person who chose the route cannot say that the file is ready, agree to the review or close it.
-- The file leads to the compliance modules that apply to the route. It keeps no quantities or money of its own, so nothing is counted twice.
+- The file leads to the compliance modules that apply to the route. It keeps no quantities or money of a module, so nothing is counted twice.
 
 The coverage of every route, the matrix and the sources: [CUSTOMS_FILE.md](../engineering/CUSTOMS_FILE.md).
 
@@ -29,5 +29,5 @@ The coverage of every route, the matrix and the sources: [CUSTOMS_FILE.md](../en
 ## Consequences
 
 - The rules are no legal advice. A route or period that a broker or lawyer corrects gets a new version in a migration.
-- For 18 routes (warehouses, transit, temporary export and others) the file is all there is; their quantities need a ledger later.
+- For 18 routes (warehouses, transit, temporary export and others) the file is all there is; since [ADR 0077](0077-goods-under-customs-control.md) it keeps their quantities.
 - Nothing is sent to customs. A connection needs an official interface and its own decision.

@@ -15,3 +15,12 @@ export const chooseRoute = (db: Db, p: Json) => db.rpc('fn_file_choose', { p })
 export const saveItem = (db: Db, p: Json) => db.rpc('fn_file_item_save', { p })
 export const saveFact = (db: Db, p: Json) => db.rpc('fn_file_event_save', { p })
 export const fileStep = (db: Db, p: Json) => db.rpc('fn_file_step', { p })
+
+/** public.fn_file_goods: the goods of a file, what it takes from other files, and what it can still take. */
+export const goodsOf = (db: Db, id: string) => db.rpc('fn_file_goods', { p_file: id })
+/** public.fn_file_stock: everything that is still under customs control, the nearest last day first. */
+export const openGoods = (db: Db) => db.rpc('fn_file_stock')
+/** public.fn_file_next: the same shipment gets another file, for goods that leave a warehouse, store or shop later. */
+export const nextFile = (db: Db, id: string) => db.rpc('fn_file_next', { p_file: id })
+export const saveLot = (db: Db, p: Json) => db.rpc('fn_file_lot_save', { p })
+export const saveMove = (db: Db, p: Json) => db.rpc('fn_file_move_save', { p })

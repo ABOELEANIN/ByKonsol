@@ -5,6 +5,7 @@ import { Card, Hint, Tabs, Word } from '@/shared/ui/register'
 import type { Opened, Part } from '../hooks/useFiles'
 import { say, type State } from '../lib/files'
 import { PURPOSES, ROUTES } from '../lib/words'
+import { GoodsPart, LotWindow, MoveWindow } from './GoodsPart'
 import { StateBadge, VerdictBadge } from './parts'
 import { RoutePart } from './RoutePart'
 import { ChecklistPart, CustomsPart, FactWindow, HistoryPart, ItemWindow, ModulesPart, PapersPart } from './WorkParts'
@@ -12,13 +13,14 @@ import { ChecklistPart, CustomsPart, FactWindow, HistoryPart, ItemWindow, Module
 const PARTS: [Part, string][] = [
   ['ROUTE', 'MOVEMENT AND ROUTE'],
   ['CHECKLIST', 'CHECKLIST'],
+  ['GOODS', 'GOODS'],
   ['CUSTOMS', 'AT CUSTOMS'],
   ['MODULES', 'COMPLIANCE MODULES'],
   ['PAPERS', 'PAPERS'],
   ['HISTORY', 'HISTORY'],
 ]
 const PAGES = {
-  ...{ ROUTE: RoutePart, CHECKLIST: ChecklistPart, CUSTOMS: CustomsPart },
+  ...{ ROUTE: RoutePart, CHECKLIST: ChecklistPart, GOODS: GoodsPart, CUSTOMS: CustomsPart },
   ...{ MODULES: ModulesPart, PAPERS: PapersPart, HISTORY: HistoryPart },
 }
 
@@ -130,6 +132,8 @@ export function FileDetail({ m }: { m: Opened }) {
       <Page m={m} />
       <ItemWindow m={m} />
       <FactWindow m={m} />
+      <LotWindow m={m} />
+      <MoveWindow m={m} />
     </>
   )
 }

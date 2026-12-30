@@ -2,7 +2,7 @@
   "about": "Coverage of the Egyptian customs scenarios by the customs file (docs/adr/0074). The codes are of this app, not of the authority. Nothing here was approved by a lawyer.",
   "status": {
     "LEDGER": "route, checklist and facts in the customs file; quantities and money in a module",
-    "FILE": "route, checklist and facts in the customs file only",
+    "COUNT": "route, checklist, facts and quantities in the customs file; no money",
     "PARTLY": "partly",
     "NONE": "not built"
   },
@@ -90,7 +90,7 @@
       "needs_earlier": false,
       "regime": "HOME_USE",
       "modules": ["LCM", "COO", "FNL"],
-      "coverage": "FILE",
+      "coverage": "COUNT",
       "sources": ["EG-EXEMPTION", "EG-DECLARATION"],
       "steps": [
         "PARTY",
@@ -271,7 +271,7 @@
       "needs_earlier": true,
       "regime": null,
       "modules": ["LCM"],
-      "coverage": "FILE",
+      "coverage": "COUNT",
       "sources": ["EG-RETURNED-EXPORT"],
       "steps": [
         "PARTY",
@@ -315,7 +315,7 @@
       "needs_earlier": true,
       "regime": null,
       "modules": ["LCM"],
-      "coverage": "FILE",
+      "coverage": "COUNT",
       "sources": ["EG-TEMP-EXPORT"],
       "steps": [
         "PARTY",
@@ -360,7 +360,7 @@
       "needs_earlier": false,
       "regime": null,
       "modules": ["LCM"],
-      "coverage": "FILE",
+      "coverage": "COUNT",
       "sources": ["EG-WAREHOUSE"],
       "steps": [
         "PARTY",
@@ -579,7 +579,7 @@
       "needs_earlier": false,
       "regime": null,
       "modules": ["LCM"],
-      "coverage": "FILE",
+      "coverage": "COUNT",
       "sources": ["EG-DUTY-FREE"],
       "steps": [
         "PARTY",
@@ -703,7 +703,7 @@
       "needs_earlier": false,
       "regime": null,
       "modules": [],
-      "coverage": "FILE",
+      "coverage": "COUNT",
       "sources": ["EG-TEMP-EXPORT"],
       "steps": [
         "PARTY",
@@ -746,7 +746,7 @@
       "needs_earlier": false,
       "regime": null,
       "modules": [],
-      "coverage": "FILE",
+      "coverage": "COUNT",
       "sources": ["EG-TEMP-EXPORT"],
       "steps": [
         "PARTY",
@@ -789,7 +789,7 @@
       "needs_earlier": false,
       "regime": "RE_EXPORT",
       "modules": [],
-      "coverage": "FILE",
+      "coverage": "COUNT",
       "sources": ["EG-REJECTED"],
       "steps": [
         "PARTY",
@@ -1000,7 +1000,7 @@
       "needs_earlier": false,
       "regime": "RE_EXPORT",
       "modules": [],
-      "coverage": "FILE",
+      "coverage": "COUNT",
       "sources": ["EG-WAREHOUSE", "EG-TRANSIT"],
       "steps": [
         "PARTY",
@@ -1082,7 +1082,7 @@
       "needs_earlier": false,
       "regime": "EXPORT",
       "modules": ["FZN"],
-      "coverage": "FILE",
+      "coverage": "COUNT",
       "sources": ["EG-FREE-ZONE"],
       "steps": [
         "PARTY",
@@ -1161,7 +1161,7 @@
       "needs_earlier": false,
       "regime": "EXPORT",
       "modules": ["EZN"],
-      "coverage": "FILE",
+      "coverage": "COUNT",
       "sources": ["EG-ECONOMIC-ZONE"],
       "steps": [
         "PARTY",
@@ -1199,7 +1199,7 @@
       "needs_earlier": false,
       "regime": null,
       "modules": [],
-      "coverage": "FILE",
+      "coverage": "COUNT",
       "sources": ["EG-DUTY-FREE"],
       "steps": [
         "PARTY",
@@ -1237,7 +1237,7 @@
       "needs_earlier": true,
       "regime": null,
       "modules": [],
-      "coverage": "FILE",
+      "coverage": "COUNT",
       "sources": ["EG-TEMP-EXPORT"],
       "steps": [
         "PARTY",
@@ -1274,7 +1274,7 @@
       "needs_earlier": false,
       "regime": "TRANSIT",
       "modules": [],
-      "coverage": "FILE",
+      "coverage": "COUNT",
       "sources": ["EG-TRANSIT"],
       "steps": ["MANDATE", "TRANSPORT", "COUNT", "EXIT"],
       "purposes": {}
@@ -1288,7 +1288,7 @@
       "needs_earlier": false,
       "regime": "TRANSIT",
       "modules": [],
-      "coverage": "FILE",
+      "coverage": "COUNT",
       "sources": ["EG-TRANSIT"],
       "steps": ["MANDATE", "TRANSPORT", "GUARANTEE", "COUNT", "EXIT", "ARRIVED", "BACK"],
       "purposes": {}
@@ -1302,7 +1302,7 @@
       "needs_earlier": false,
       "regime": "TRANSIT",
       "modules": [],
-      "coverage": "FILE",
+      "coverage": "COUNT",
       "sources": ["EG-TRANSIT"],
       "steps": ["MANDATE", "TRANSPORT", "GUARANTEE", "COUNT", "RECEIVE", "ARRIVED"],
       "purposes": {}
@@ -1316,7 +1316,7 @@
       "needs_earlier": false,
       "regime": null,
       "modules": ["FZN", "EZN"],
-      "coverage": "FILE",
+      "coverage": "COUNT",
       "sources": ["EG-FREE-ZONE", "EG-WAREHOUSE"],
       "steps": ["MANDATE", "TRANSPORT", "LICENCE", "GUARANTEE", "COUNT", "RECEIVE", "ARRIVED"],
       "purposes": {}
@@ -1330,7 +1330,7 @@
       "needs_earlier": false,
       "regime": null,
       "modules": [],
-      "coverage": "FILE",
+      "coverage": "COUNT",
       "sources": ["EG-TEMP-STORAGE"],
       "steps": ["MANDATE", "TRANSPORT", "LICENCE", "COUNT", "RECEIVE", "LAST_DAY"],
       "purposes": {}
@@ -1510,6 +1510,103 @@
       "url": "https://customs.gov.eg/Legislations/InternationalTrade?internationalTradeTypeId=8",
       "evidence": "OFFICIAL",
       "approved_by_a_reviewer": false
+    }
+  },
+  "goods": {
+    "EX01": {
+      "opens": false,
+      "taken_by": ["IM06"],
+      "ends": []
+    },
+    "IM02": {
+      "opens": true,
+      "taken_by": ["EX01", "EX05"],
+      "ends": ["DUTY_PAID", "CUSTOMS_END"]
+    },
+    "IM06": {
+      "opens": false,
+      "taken_by": [],
+      "ends": []
+    },
+    "IM07": {
+      "opens": false,
+      "taken_by": [],
+      "ends": []
+    },
+    "IM08": {
+      "opens": true,
+      "taken_by": ["IM01", "IM02", "IM03", "IM04", "IM05", "IM09", "IM11", "IM13", "EX09", "EX14", "TR04"],
+      "ends": ["DUTY_PAID", "CUSTOMS_END"]
+    },
+    "IM13": {
+      "opens": true,
+      "taken_by": ["EX14"],
+      "ends": ["SOLD", "DUTY_PAID", "CUSTOMS_END"]
+    },
+    "EX02": {
+      "opens": true,
+      "taken_by": ["IM07", "EX15"],
+      "ends": ["CUSTOMS_END"]
+    },
+    "EX03": {
+      "opens": true,
+      "taken_by": ["IM07", "EX15"],
+      "ends": ["CUSTOMS_END"]
+    },
+    "EX04": {
+      "opens": false,
+      "taken_by": [],
+      "ends": []
+    },
+    "EX09": {
+      "opens": false,
+      "taken_by": [],
+      "ends": []
+    },
+    "EX11": {
+      "opens": true,
+      "taken_by": [],
+      "ends": ["ARRIVED", "DUTY_PAID", "CUSTOMS_END"]
+    },
+    "EX13": {
+      "opens": true,
+      "taken_by": [],
+      "ends": ["ARRIVED", "DUTY_PAID", "CUSTOMS_END"]
+    },
+    "EX14": {
+      "opens": true,
+      "taken_by": [],
+      "ends": ["ARRIVED", "DUTY_PAID", "CUSTOMS_END"]
+    },
+    "EX15": {
+      "opens": false,
+      "taken_by": [],
+      "ends": []
+    },
+    "TR01": {
+      "opens": true,
+      "taken_by": [],
+      "ends": ["ARRIVED", "DUTY_PAID", "CUSTOMS_END"]
+    },
+    "TR02": {
+      "opens": true,
+      "taken_by": [],
+      "ends": ["ARRIVED", "DUTY_PAID", "CUSTOMS_END"]
+    },
+    "TR03": {
+      "opens": true,
+      "taken_by": [],
+      "ends": ["ARRIVED", "DUTY_PAID", "CUSTOMS_END"]
+    },
+    "TR04": {
+      "opens": true,
+      "taken_by": [],
+      "ends": ["ARRIVED", "DUTY_PAID", "CUSTOMS_END"]
+    },
+    "ST01": {
+      "opens": true,
+      "taken_by": ["IM01", "IM02", "IM03", "IM04", "IM05", "IM08", "IM09", "IM11", "IM13", "EX04", "TR03"],
+      "ends": ["DUTY_PAID", "CUSTOMS_END"]
     }
   }
 }
