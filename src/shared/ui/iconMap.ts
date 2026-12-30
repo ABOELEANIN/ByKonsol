@@ -43,6 +43,7 @@ export const ICON_NAMES = [
   'customs',
   'customs-claims',
   'customs-files',
+  'customs-offices',
   'customs-obligations',
   'customs-settlements',
   'customs-zones',
@@ -213,7 +214,25 @@ type PictureName = (typeof ICON_NAMES)[number]
  *  uploads the picture there; it then shows everywhere without a release. New page, button or module without a picture:
  *  add a line here. `standIn` is the picture shown until then (without it: the drawn sign at that place, or nothing). */
 type NeededIcon = { name: string; label: string; place: string; standIn?: PictureName }
-export const NEEDED_ICONS = [] as const satisfies readonly NeededIcon[]
+export const NEEDED_ICONS = [
+  { name: 'provider-forwarder', label: 'FREIGHT FORWARDER', place: 'Side menu', standIn: 'forwarders-and-rates' },
+  { name: 'provider-trucker', label: 'MAINLAND TRUCKER', place: 'Side menu', standIn: 'truck-route' },
+  { name: 'provider-broker', label: 'CUSTOMS BROKER', place: 'Side menu', standIn: 'customs' },
+  {
+    name: 'provider-invoices',
+    label: 'INVOICES OF SERVICE PROVIDERS',
+    place: 'Side menu',
+    standIn: 'shipment-register',
+  },
+  { name: 'background-work', label: 'BACKGROUND WORK', place: 'Side menu', standIn: 'step-performance' },
+  {
+    name: 'check-against-books',
+    label: 'CHECK AGAINST THE BOOKS',
+    place: 'Side menu',
+    standIn: 'landed-cost-adjustments',
+  },
+  { name: 'connections', label: 'CONNECTIONS', place: 'Side menu', standIn: 'external-organizations' },
+] as const satisfies readonly NeededIcon[]
 
 export type IconName = PictureName | (typeof NEEDED_ICONS)[number]['name']
 
@@ -248,7 +267,7 @@ export const PAGE_ICONS: Record<string, IconName> = {
   '/inbox/shared': 'corporate-shared-inbox',
   '/whatsapp': 'whatsapp',
   '/wecom': 'wecom',
-  '/connections': 'external-organizations',
+  '/connections': 'connections',
   '/contracts': 'contracts-and-tariffs',
   '/dashboard': 'dashboard',
   '/shipments': 'shipments',
@@ -256,10 +275,10 @@ export const PAGE_ICONS: Record<string, IconName> = {
   '/orders/purchase': 'purchase-orders',
   '/orders/sales': 'sales-orders',
   '/portal': 'my-portal',
-  '/provider/forwarder': 'forwarders-and-rates',
-  '/provider/trucker': 'truck-route',
-  '/provider/broker': 'customs',
-  '/provider-invoices': 'shipment-register',
+  '/provider/forwarder': 'provider-forwarder',
+  '/provider/trucker': 'provider-trucker',
+  '/provider/broker': 'provider-broker',
+  '/provider-invoices': 'provider-invoices',
   '/my-map': 'my-map',
   '/templates': 'processes',
   '/assignments': 'step-assignment',
@@ -278,9 +297,9 @@ export const PAGE_ICONS: Record<string, IconName> = {
   '/customs/ida': 'module-ida',
   '/customs/landed-cost': 'landed-cost',
   '/customs/cost-adjustments': 'landed-cost-adjustments',
-  '/customs/books': 'landed-cost-adjustments',
-  '/customs/jobs': 'step-performance',
-  '/customs/offices': 'proof-of-origin',
+  '/customs/books': 'check-against-books',
+  '/customs/jobs': 'background-work',
+  '/customs/offices': 'customs-offices',
   '/customs/control-tower': 'control-tower',
   '/customs/trace': 'material-trace',
   '/customs/files': 'customs-files',
