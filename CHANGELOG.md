@@ -7,6 +7,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- In the side menu, LOGISTICS MODULES and COMPLIANCE MODULES are bigger and bold, and their badges LOG and CST stand at the end of the line: right in English, left in Arabic. Both badges are red with a thick outline, also in SYSTEM SETTINGS.
 - The page WAREHOUSE has its own picture, a warehouse, no longer the one of LIN. ICON LIBRARY lists two pictures that are still needed: LOG and CUSTOMS FILES.
 - For exports (FOU), the step in which customs clears the goods moved from STEP 4 to STEP 5. Customs gets the shipment before the goods go on board, and registration and release of the ECD set its customs days.
 - CUSTOMS FILES is the start of customs and compliance. The end of STEP 4 of a FIN or FOU shipment opens its customs file. It asks where the goods are, where they go and what happens to them, shows the routes that
