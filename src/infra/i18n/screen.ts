@@ -9,17 +9,20 @@ function skipped(el: Element | null): boolean {
   for (let e = el; e; e = e.parentElement) {
     if (SKIP.has(e.tagName.toUpperCase())) return true
     if ((e as HTMLElement).isContentEditable) return true
-    if (e.getAttribute('translate') === 'no' || e.classList.contains('notranslate')) return true
   }
   return false
 }
+
+/** Data: it is not translated, but the names of organizations in it get their sign (partnerAreas.ts) */
+const isData = (el: Element | null) => !!el?.closest('[translate="no"], .notranslate')
 
 /** The words on such a button stand in its value */
 const hasButtonText = (el: Element) =>
   el.tagName === 'INPUT' && /^(button|submit|reset)$/i.test((el as HTMLInputElement).type)
 
-/** `show` gives a text in the language of the viewer */
-export function screenTexts(show: (text: string) => string) {
+/** `show` gives a text in the language of the viewer, `showData` what is shown of a text that is not translated */
+export function screenTexts(show: (text: string) => string, showData: (text: string) => string = text => text) {
+  const shownIn = (el: Element | null, text: string) => (isData(el) ? showData(text) : show(text))
   const texts = new Map<Text, { o: string; t: string }>()
   const attrs = new Map<Element, Record<string, { o: string; t: string }>>()
   let obs: MutationObserver | null = null
@@ -29,7 +32,7 @@ export function screenTexts(show: (text: string) => string) {
     const rec = texts.get(n)
     if (rec && v === rec.t) return
     if (skipped(n.parentElement)) return
-    const t = show(v)
+    const t = shownIn(n.parentElement, v)
     if (t !== v) {
       texts.set(n, { o: v, t })
       n.nodeValue = t
@@ -40,7 +43,7 @@ export function screenTexts(show: (text: string) => string) {
     if (!v) return
     const rec = attrs.get(el)?.[a]
     if (rec && v === rec.t) return
-    const t = show(v)
+    const t = shownIn(el, v)
     if (t !== v) {
       const r = attrs.get(el) || {}
       r[a] = { o: v, t }
@@ -98,7 +101,7 @@ export function screenTexts(show: (text: string) => string) {
   const refresh = () => {
     texts.forEach((r, n) => {
       if (n.isConnected && n.nodeValue === r.t) {
-        const t = show(r.o)
+        const t = shownIn(n.parentElement, r.o)
         if (t !== r.t) {
           r.t = t
           n.nodeValue = t
@@ -108,7 +111,7 @@ export function screenTexts(show: (text: string) => string) {
     attrs.forEach((rec, el) => {
       for (const [a, v] of Object.entries(rec))
         if (el.getAttribute(a) === v.t) {
-          const t = show(v.o)
+          const t = shownIn(el, v.o)
           if (t !== v.t) {
             v.t = t
             el.setAttribute(a, t)

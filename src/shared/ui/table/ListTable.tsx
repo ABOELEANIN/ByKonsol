@@ -5,6 +5,7 @@
  * unfolds below a record stays with it.
  */
 import { Children, isValidElement, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { withoutAreas } from '@/infra/i18n/partnerAreas'
 import { downloadCsv } from '@/shared/lib/download'
 import { fileRows, listed, type RowWords, type Sort } from '@/shared/lib/listRows'
 import { Btn, C, Input, Th } from '../kit'
@@ -78,7 +79,7 @@ export function ListTable({ heads, list, ownFile, children }: ListProps) {
   const now = { find: m.find, sort: m.sort }
 
   const download = () => {
-    const words = new Map(rowsIn(m.table.current).map(r => [r.key, r]))
+    const words = new Map(rowsIn(m.table.current).map(r => [r.key, { ...r, cells: r.cells.map(withoutAreas) }]))
     return downloadCsv(
       list,
       fileRows(

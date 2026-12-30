@@ -12419,5 +12419,9 @@
   "Only Purchasing and the Logistics Manager can change purchase orders": "구매 부서와 물류 관리자만 구매 주문을 변경할 수 있습니다",
   "Only Sales and the Logistics Manager can change sales orders": "영업 부서와 물류 관리자만 판매 주문을 변경할 수 있습니다",
   "This order is not here any more": "이 주문은 더 이상 여기에 없습니다",
-  "Order {a}: the readiness day is not a date": "주문 {a}: 준비 완료일이 날짜가 아닙니다"
+  "Order {a}: the readiness day is not a date": "주문 {a}: 준비 완료일이 날짜가 아닙니다",
+  "Mainland or zone": "본토 또는 구역",
+  "Where this organization is. Its sign stands behind its name on every page: (MNL) mainland, (FZN) free zone, (EZN) economic zone.": "이 조직이 있는 곳입니다. 모든 페이지에서 이름 뒤에 표시가 붙습니다: (MNL) 본토, (FZN) 자유무역지대, (EZN) 경제 구역.",
+  "Not chosen yet: no sign is shown": "아직 선택하지 않음: 표시가 나타나지 않습니다",
+  "Choose mainland, free zone or economic zone": "본토, 자유무역지대 또는 경제 구역을 선택하세요"
 }

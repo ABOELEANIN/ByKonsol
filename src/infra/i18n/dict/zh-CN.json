@@ -12419,5 +12419,9 @@
   "Only Purchasing and the Logistics Manager can change purchase orders": "只有采购部和物流经理可以更改采购订单",
   "Only Sales and the Logistics Manager can change sales orders": "只有销售部和物流经理可以更改销售订单",
   "This order is not here any more": "此订单已不在这里",
-  "Order {a}: the readiness day is not a date": "订单 {a}：备妥日期不是有效日期"
+  "Order {a}: the readiness day is not a date": "订单 {a}：备妥日期不是有效日期",
+  "Mainland or zone": "本土或区域",
+  "Where this organization is. Its sign stands behind its name on every page: (MNL) mainland, (FZN) free zone, (EZN) economic zone.": "该组织所在的位置。其标记在每个页面上都显示在名称之后：(MNL) 本土，(FZN) 自由区，(EZN) 经济区。",
+  "Not chosen yet: no sign is shown": "尚未选择：不显示标记",
+  "Choose mainland, free zone or economic zone": "请选择本土、自由区或经济区"
 }

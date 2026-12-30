@@ -122,6 +122,14 @@
       "code": ["3e6e89acda2a"]
     },
     {
+      "file": "src/infra/i18n/partnerAreas.ts",
+      "rule": "security/detect-non-literal-regexp",
+      "count": 2,
+      "reason": "A list of the names of the person's own external organizations with every sign escaped: no repetition can come from a name, so it stays linear; in the browser, and only on texts that hold the first word of a name.",
+      "date": "2026-12-30",
+      "code": ["fbc2bb62aec9", "74fb5119297b"]
+    },
+    {
       "file": "src/infra/i18n/lookup.ts",
       "rule": "security/detect-unsafe-regex",
       "count": 2,

@@ -12419,5 +12419,9 @@
   "Only Purchasing and the Logistics Manager can change purchase orders": "Изменять заказы на закупку могут только отдел закупок и менеджер по логистике",
   "Only Sales and the Logistics Manager can change sales orders": "Изменять заказы на продажу могут только отдел продаж и менеджер по логистике",
   "This order is not here any more": "Этого заказа здесь больше нет",
-  "Order {a}: the readiness day is not a date": "Заказ {a}: день готовности не является датой"
+  "Order {a}: the readiness day is not a date": "Заказ {a}: день готовности не является датой",
+  "Mainland or zone": "Материковая часть или зона",
+  "Where this organization is. Its sign stands behind its name on every page: (MNL) mainland, (FZN) free zone, (EZN) economic zone.": "Где находится эта организация. Её знак стоит после названия на каждой странице: (MNL) материковая часть, (FZN) свободная зона, (EZN) экономическая зона.",
+  "Not chosen yet: no sign is shown": "Ещё не выбрано: знак не показывается",
+  "Choose mainland, free zone or economic zone": "Выберите материковую часть, свободную зону или экономическую зону"
 }

@@ -52,6 +52,12 @@ export const partyRoutes = (db: Db, args: RpcArgs<'fn_party_routes'>) => db.rpc(
 export const savePartyForeign = (db: Db, args: RpcArgs<'fn_party_foreign_save'>) =>
   db.rpc('fn_party_foreign_save', args)
 
+/** public.fn_party_area: mainland, free zone or economic zone, for an organization of the same country (docs/adr/0069) */
+export const partyArea = (db: Db, args: RpcArgs<'fn_party_area'>) => db.rpc('fn_party_area', args)
+
+/** public.fn_party_area_save */
+export const savePartyArea = (db: Db, args: RpcArgs<'fn_party_area_save'>) => db.rpc('fn_party_area_save', args)
+
 /** public.fn_party_route_save */
 export const savePartyRoute = (db: Db, args: RpcArgs<'fn_party_route_save'>) => db.rpc('fn_party_route_save', args)
 
