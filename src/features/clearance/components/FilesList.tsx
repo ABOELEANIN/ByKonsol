@@ -79,8 +79,8 @@ export function FilesList({ m }: { m: Loaded }) {
         </Table>
       ) : (
         <Empty>
-          No customs files yet. A file opens by itself when STEP 4 of a FIN or FOU shipment ends; it is never opened
-          without a shipment.
+          No customs files yet. A file opens by itself when STEP 4 of FIN ends, or when the goods of FOU are ready to be
+          cleared for export; it is never opened without a shipment.
         </Empty>
       )}
     </Card>

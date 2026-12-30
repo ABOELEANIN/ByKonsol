@@ -37,7 +37,8 @@ export function ToDeclareTab({ m }: { m: Customs }) {
   return (
     <>
       <Hint>
-        Foreign shipments (FIN and FOU) come here when STEP 4 is finished. A declaration takes them off this list.
+        FIN comes here when STEP 4 is finished, FOU when the goods are ready to be cleared for export. A declaration
+        takes them off this list.
       </Hint>
       {rows.length ? (
         <Table heads={HEADS} list="customs-to-declare">
