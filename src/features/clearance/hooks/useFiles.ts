@@ -1,0 +1,82 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import type { Values } from '@/features/customs/fields'
+import { usePapers } from '@/features/customs/papers'
+import { createClient } from '@/infra/supabase/client'
+import type { Json } from '@/infra/supabase/database.types'
+import { recordOf } from '@/shared/lib/answers'
+import { errMsg } from '@/shared/ui/kit'
+import { useWindow } from '@/shared/ui/useWindow'
+import * as data from '../data/files'
+import { movementOf, sentMovement, type CustomsFile, type Home, type RuleRow } from '../lib/files'
+
+export type Tab = 'FILES' | 'RULES'
+export type Part = 'ROUTE' | 'CHECKLIST' | 'CUSTOMS' | 'MODULES' | 'PAPERS' | 'HISTORY'
+
+/** The page CUSTOMS FILES: the list, one open file, and every change that can be made */
+export function useFiles(flash: (msg: string, ok?: boolean) => void) {
+  const db = useMemo(() => createClient(), [])
+  const [home, setHome] = useState<Home | null>(null)
+  const [file, setFile] = useState<CustomsFile | null>(null)
+  const [rules, setRules] = useState<RuleRow[] | null>(null)
+  const [why, setWhy] = useState('')
+  const [tab, setTab] = useState<Tab>('FILES')
+  const [part, setPart] = useState<Part>('ROUTE')
+  const [busy, setBusy] = useState(false)
+  const [movement, setMovement] = useState<Values>({})
+  const [item, fact] = [useWindow<Values>(), useWindow<Values>()]
+
+  const load = useCallback(async () => {
+    const { data: got, error } = await data.filesHome(db)
+    setWhy(error ? errMsg(error) : '')
+    if (!error) setHome(recordOf<Home>(got))
+  }, [db])
+  const read = useCallback(
+    async (id: string) => {
+      const { data: got, error } = await data.fileOf(db, id)
+      const next = recordOf<CustomsFile>(got)
+      if (error || !next) return flash(errMsg(error), false)
+      setFile(next)
+      setMovement(movementOf(next))
+    },
+    [db, flash],
+  )
+  useEffect(() => void load(), [load])
+
+  async function showRules() {
+    setTab('RULES')
+    if (rules) return
+    const { data: got, error } = await data.fileRules(db)
+    if (error) return flash(errMsg(error), false)
+    setRules(recordOf<{ routes: RuleRow[] }>(got)?.routes ?? [])
+  }
+  /** Runs one change and tells how it ended; true when it is stored */
+  async function run(call: () => PromiseLike<{ error: unknown }>, done = 'Saved') {
+    setBusy(true)
+    const { error } = await call()
+    setBusy(false)
+    flash(error ? errMsg(error) : done, !error)
+    if (!error) await Promise.all([load(), file ? read(file.file.id) : undefined])
+    return !error
+  }
+  const papers = usePapers({ db, organization: home?.organization ?? '', busy, flash, change: run })
+  const id = file?.file.id ?? ''
+  return {
+    ...{ home, file, rules, why, load, tab, part, setPart, busy, movement, papers, item, fact, showRules },
+    showFiles: () => setTab('FILES'),
+    open: async (of: string) => {
+      setPart('ROUTE')
+      await read(of)
+    },
+    close: () => setFile(null),
+    typeMovement: (more: Values) => setMovement(was => ({ ...was, ...more })),
+    saveMovement: () => run(() => data.saveMovement(db, sentMovement(movement))),
+    choose: (route: string, purpose: string) => run(() => data.chooseRoute(db, { id, route, purpose })),
+    saveItem: (p: Values) => item.save(() => run(() => data.saveItem(db, p))),
+    saveFact: (p: Values) => fact.save(() => run(() => data.saveFact(db, { ...p, id }))),
+    step: (action: string, note = '', more: { [key: string]: Json } = {}) =>
+      run(() => data.fileStep(db, { id, action, note, ...more })),
+  }
+}
+export type Files = ReturnType<typeof useFiles>
+export type Loaded = Files & { home: Home }
+export type Opened = Loaded & { file: CustomsFile }

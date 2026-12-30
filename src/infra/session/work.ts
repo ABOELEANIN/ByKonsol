@@ -9,6 +9,7 @@ export type Work = Partial<Record<Area, number>>
 
 /** The area that opens a page of the menu */
 const PAGES: Record<string, Area> = {
+  '/customs/files': 'DUTY',
   '/customs/custody': 'DUTY',
   '/customs/claims': 'DUTY',
   '/customs/obligations': 'DUTY',

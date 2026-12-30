@@ -101,6 +101,7 @@ export const APP_ROUTES = [
   '/customs/offices',
   '/customs/control-tower',
   '/customs/trace',
+  '/customs/files',
   '/customs/custody',
   '/dashboard',
   '/departments',
