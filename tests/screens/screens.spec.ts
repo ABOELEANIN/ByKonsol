@@ -429,7 +429,8 @@ test('compliance tests: a run is asked for by one person, reviewed by another, a
   await expect(page.getByText('RELEASE GATE CLOSED')).toBeVisible() // one test is not the whole list
   await page.locator('main details summary').filter({ hasText: 'F02' }).click() // the evidence of a test starts closed
   await expect(page.getByText('charge = 2016', { exact: false }).first()).toBeVisible()
-  await expect(page.getByText('You asked for this run, so another person reviews it.')).toBeVisible()
+  // the Portal Super Admin may review the own run too (docs/adr/0078); here the other person does
+  await expect(page.getByLabel('What you checked')).toBeVisible()
   for (const [button, end] of [
     ['EXCEL', 'xlsx'],
     ['CSV', 'csv'],
@@ -8641,6 +8642,39 @@ test('side menu: LOG beside LOGISTICS MODULES opens SHIPMENTS, CST beside COMPLI
   await expect(page).toHaveURL(/\/shipments$/)
   await badge('COMPLIANCE MODULES', 'CST').click()
   await expect(page).toHaveURL(/\/customs$/)
+})
+
+test('side menu: the titles of the modules are bold on one line, LOG and CST at the end of it, in every language', async ({
+  page,
+}) => {
+  await signIn(page, 'manager')
+  await page.goto('/profile')
+  const lines = page.locator('#byk-side [data-byk-mb="h"]')
+  for (const lang of ['en', 'ar', 'tr', 'fr', 'es', 'zh-CN', 'de', 'hi', 'pt', 'ja', 'ru', 'ko']) {
+    await page.context().addCookies([{ name: 'byk_lang', value: lang, domain: 'localhost', path: '/' }])
+    await page.reload()
+    await expect(page.locator('html')).toHaveAttribute('lang', lang)
+    await expect(lines.locator('[data-byk-mb="b"]')).toHaveCount(2) // CST comes when the modules are read
+    const look = () =>
+      lines.evaluateAll(all =>
+        all.map(line => {
+          const [title, badge] = [...line.children].map(x => x.getBoundingClientRect())
+          const row = line.getBoundingClientRect()
+          const rtl = getComputedStyle(line).direction === 'rtl'
+          return {
+            translated:
+              document.documentElement.lang === 'en' || !/(LOGISTICS|COMPLIANCE) MODULES/i.test(line.textContent || ''),
+            bold: getComputedStyle(line.children[0]).fontWeight,
+            rtl,
+            fits: line.children[0].scrollWidth <= line.children[0].clientWidth && title.height < 24,
+            apart: rtl ? badge.right <= title.left : title.right <= badge.left,
+            fromTheEnd: Math.round(rtl ? badge.left - row.left : row.right - badge.right),
+          }
+        }),
+      )
+    const right = { translated: true, bold: '700', rtl: lang === 'ar', fits: true, apart: true, fromTheEnd: 0 }
+    await expect.poll(look, { message: lang }).toEqual([right, right])
+  }
 })
 
 test('side menu: opened groups are remembered, and on a phone the keyboard goes in and out with it', async ({

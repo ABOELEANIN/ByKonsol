@@ -276,6 +276,8 @@ it('module badges: the compliance modules that are on stand under the four logis
   const four = ['LOGISTICS MODULESLOG', 'FOU', 'FIN', 'LOU', 'LIN']
   expect(words()).toEqual([...four, 'COMPLIANCE MODULESCST', 'QIZ'])
   expect(choice.textContent).toBe('FOUFINLOULIN')
+  const red = [...badges.querySelectorAll<HTMLElement>('[data-byk-mb="b"]')].filter(x => x.style.borderWidth === '2px')
+  expect(red.map(x => x.textContent)).toEqual(['LOG', 'CST'])
   const links = [...badges.querySelectorAll('a')].map(a => `${a.textContent} ${a.getAttribute('href')} ${a.title}`)
   expect(links).toEqual(['LOG /shipments Logistics', 'CST /customs About CST'])
   server.answers['rpc.fn_modules_get'] = modules('QIZ') // nothing counts while Customs is off

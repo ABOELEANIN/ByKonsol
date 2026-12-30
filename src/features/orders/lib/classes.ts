@@ -59,7 +59,7 @@ export type ClassLine = {
 export type Classes = {
   may: boolean
   may_decide: boolean
-  me: string
+  me: string | null
   rules: ClassRule[]
   lines: ClassLine[]
 }

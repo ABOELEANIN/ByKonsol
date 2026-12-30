@@ -1,9 +1,9 @@
 # Data dictionary
 
-ISO/IEC 11179. Made from the descriptions in the database (`COMMENT ON`) after migration `20261231090000_goods_under_customs_control` by `npm run db:docs`. Do not edit by hand: change the
+ISO/IEC 11179. Made from the descriptions in the database (`COMMENT ON`) after migration `20261231120000_provider_portals` by `npm run db:docs`. Do not edit by hand: change the
 description in a migration and make it again.
 
-- Table level (this page): every table and view in the business schemas. 555 of 556 have a description.
+- Table level (this page): every table and view in the business schemas. 564 of 565 have a description.
 - Column level: run [`scripts/db-dictionary.sql`](../../scripts/db-dictionary.sql) for every column with its type and description.
 - Partitions (for example the monthly parts of `audit.change_log`) are left out; they share the description of their parent.
 
@@ -369,7 +369,16 @@ description in a migration and make it again.
 | `ops.order_source`            | table | The ERP and other systems of an organization that send approved orders. Only a hash of the key is kept.                                                                                                |
 | `ops.organization_category`   | table | What an external organization is within its organization type: one category or more (md.pct)                                                                                                           |
 | `ops.party_route`             | table | The usual route of a vendor or customer, by kind of shipment and mode of transport; it fills THE MOVEMENT of a new shipment                                                                            |
+| `ops.provider_cost`           | table | What a job costs the service provider itself. The customer never sees it, unless it is invoiced on as money paid out for the customer (rebill).                                                        |
+| `ops.provider_driver`         | table | The drivers of a mainland trucker.                                                                                                                                                                     |
+| `ops.provider_invoice`        | table | What a service provider invoices a Portal Customer for its jobs. After it is sent its lines do not change.                                                                                             |
+| `ops.provider_invoice_line`   | table | One service, or money paid out for the customer, on an invoice.                                                                                                                                        |
+| `ops.provider_job`            | table | The work that a logistics service provider does on a shipment of a Portal Customer: the main transport (FFWD or TRKR), the inland trucking (TRKR) or the customs clearance (BRKR).                     |
+| `ops.provider_job_event`      | table | What a service provider reports about its job. It is the word of the provider: it changes no customs file, declaration or milestone of the customer.                                                   |
 | `ops.provider_mode`           | table | The modes of transport a service provider works with; a tender offers only the providers that fit the shipment                                                                                         |
+| `ops.provider_payment`        | table | Money that a service provider received for an invoice.                                                                                                                                                 |
+| `ops.provider_trip`           | table | The trips of a trucking job: which truck and driver, when loaded and delivered, and who received the goods.                                                                                            |
+| `ops.provider_vehicle`        | table | The trucks of a mainland trucker.                                                                                                                                                                      |
 | `ops.service_bill`            | table | What a line, port or forwarder billed for one consignment, beside what the price of the contract gives. A bill that differs is no cost before a second person accepted it or an amount was agreed.     |
 | `ops.service_bill_event`      | table | What happened to a bill of a service provider, who did it and why. Never changed.                                                                                                                      |
 | `ops.shipment_cargo`          | table | Cargo totals of a shipment (weights, volume, packages, free days).                                                                                                                                     |

@@ -1,6 +1,6 @@
 # Tables of customs, orders and work roles
 
-162 tables, made from the database after migration `20261231090000_goods_under_customs_control` by `npm run db:docs`. Do not edit by hand. Every column with its type: run
+171 tables, made from the database after migration `20261231120000_provider_portals` by `npm run db:docs`. Do not edit by hand. Every column with its type: run
 [`scripts/db-dictionary.sql`](../../scripts/db-dictionary.sql). Lots, recipes and landed cost runs are in `goods_services`, lists in `md`.
 
 ```mermaid
@@ -35,6 +35,20 @@ flowchart LR
 | `ops.contract`            | 16      | Contracts with shipping lines, ports and forwarders, and published tariffs (tenant_id empty: every organization may use them).                                                                         |
 | `ops.contract_price`      | 22      | What a contract charges for freight, clearance, insurance, storage and other work, and which kind of cost it is in the landed cost.                                                                    |
 | `ops.contract_level`      | 6       | What a service provider promised: within how many days, and for how many of a hundred shipments. What happened is worked out from the shipments and is never typed in.                                 |
+
+## Service providers
+
+| Table                       | Columns | Holds                                                                                                                                                                              |
+| --------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ops.provider_job`          | 18      | The work that a logistics service provider does on a shipment of a Portal Customer: the main transport (FFWD or TRKR), the inland trucking (TRKR) or the customs clearance (BRKR). |
+| `ops.provider_job_event`    | 12      | What a service provider reports about its job. It is the word of the provider: it changes no customs file, declaration or milestone of the customer.                               |
+| `ops.provider_vehicle`      | 9       | The trucks of a mainland trucker.                                                                                                                                                  |
+| `ops.provider_driver`       | 8       | The drivers of a mainland trucker.                                                                                                                                                 |
+| `ops.provider_trip`         | 14      | The trips of a trucking job: which truck and driver, when loaded and delivered, and who received the goods.                                                                        |
+| `ops.provider_cost`         | 12      | What a job costs the service provider itself. The customer never sees it, unless it is invoiced on as money paid out for the customer (rebill).                                    |
+| `ops.provider_invoice`      | 17      | What a service provider invoices a Portal Customer for its jobs. After it is sent its lines do not change.                                                                         |
+| `ops.provider_invoice_line` | 12      | One service, or money paid out for the customer, on an invoice.                                                                                                                    |
+| `ops.provider_payment`      | 11      | Money that a service provider received for an invoice.                                                                                                                             |
 
 ## Work roles and approvals
 
