@@ -1,5 +1,6 @@
 {
   "src/app/(dashboard)/admin/page.tsx AdminPage": "A server page: a grid of cards that lead to the admin pages, from one list.",
+  "src/app/(dashboard)/shipments/[id]/page.tsx ShipmentDetailPage": "A server page: it asks for the parts of a shipment side by side and gives each to its card, in the order of the process.",
   "src/app/(dashboard)/security/page.tsx SecurityPage": "One flow in fixed steps (off, scan the code, confirm, on, switch off); every step sets the same few states. The forms are their own components.",
   "src/app/account/password/page.tsx ChangePasswordPage": "One form with two boxes and one save, in its own full page with the colours of the sign-in pages.",
   "src/components/landing/AssistantWidget.tsx AssistantWidget": "One conversation: asking, the answer, the errors and scrolling to the newest line share the messages.",

@@ -573,3 +573,16 @@ one="do \$\$ begin perform t.do(t.m_for('MP-1', '{\"MS-1\": 500}')); end \$\$"
 two="do \$\$ begin perform t.do(t.m_for('MP-1', '{\"MS-1\": 600}')); end \$\$"
 together manager "$one" purchaser "$two"
 q "select t.ok('two at once', 'two people split one order line: the last answer stays', (select count(*) = 1 and sum(qty) = 600 from ops.made_for), '$(err)')" >/dev/null
+# the portals of the service providers (89_work_of_providers.sql)
+twice manager approver "t.pv_give('CLEARANCE', 'T-BROKE', null, 'L-AIR')"
+q "select t.ok('two at once', 'the clearance of a shipment is given once', (select count(*) = 1 from ops.provider_job j where j.shipment_id = t.id('L-AIR') and j.slot = 'CLEARANCE' and j.status = 'NEW'), '$(err)')" >/dev/null
+twice broke_person broke_two "t.pv_pstep('CLEARANCE', '{\"code\": \"INSPECTED\"}')"
+q "select t.ok('two at once', 'a step of a job is reported once', (select count(*) = 1 from ops.provider_job_event e where e.job_id = t.pv_job('L-1ST', 'CLEARANCE') and e.code = 'INSPECTED') and $(says 'entered already'), '$(err)')" >/dev/null
+q "select t.as_person('broke_person'); select t.do(t.pv_pcost('CLEARANCE', '{\"description\": \"RACE\", \"amount\": 70, \"rebill\": true}')); select t.keep('race_cost', (select c.id from ops.provider_cost c where c.description = 'RACE'))" >/dev/null
+twice broke_person broke_two "t.pv_bill(jsonb_build_array(t.pv_bill_line('CLEARANCE', jsonb_build_object('cost', t.id('race_cost'), 'price', 70, 'tax', 0))))"
+q "select t.ok('two at once', 'money paid out is on one invoice only', (select count(*) = 1 from ops.provider_invoice_line l where l.cost_id = t.id('race_cost')) and $(says 'on an invoice'), '$(err)')" >/dev/null
+q "select t.keep('race_bill', (select l.invoice_id from ops.provider_invoice_line l where l.cost_id = t.id('race_cost')))" >/dev/null
+twice broke_person broke_two "t.pv_on_inv('invoice_send', 'race_bill')"
+q "select t.ok('two at once', 'an invoice to a customer is sent once', (select i.status = 'SENT' from ops.provider_invoice i where i.id = t.id('race_bill')) and $(says 'sent already'), '$(err)')" >/dev/null
+twice manager approver "t.pv_on_inv('bill_decide', 'race_bill', ', true')"
+q "select t.ok('two at once', 'an invoice of a provider is accepted once', (select i.status = 'ACCEPTED' from ops.provider_invoice i where i.id = t.id('race_bill')) and $(says 'answered already'), '$(err)')" >/dev/null

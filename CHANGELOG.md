@@ -7,6 +7,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- Freight forwarders, mainland truckers and customs brokers have a portal of their own: the jobs that Portal Customers gave them, steps or trips with trucks and drivers, their costs, and their invoices with payments.
+  The page of a shipment has the card SERVICE PROVIDERS, where the trucking and the customs clearance are given to one of them, and INVOICES OF SERVICE PROVIDERS is where their invoices are accepted or disputed.
 - The page WAREHOUSE has its own picture, a warehouse, no longer the one of LIN. ICON LIBRARY lists two pictures that are still needed: LOG and CUSTOMS FILES.
 - CUSTOMS FILES keeps the goods that stay under customs control: warehouse, temporary storage, duty-free shop, temporary export, transit and the other routes no module counts. A file has a tab GOODS with what it puts
   under control, what it takes over from an earlier file and every movement with its proof. The tab UNDER CUSTOMS CONTROL lists what is still open and the last day customs gave. Duty and taxes show "Pending

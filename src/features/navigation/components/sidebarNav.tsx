@@ -15,6 +15,8 @@ export const PROCESS_BUILDER = ['/templates', '/assignments', '/admin/process-ma
 
 const MANAGERS: Role[] = ['super_admin', 'portal_admin', 'logistics_manager']
 
+const EXTERNAL: Role[] = ['stakeholder_admin', 'stakeholder_user']
+
 export const platformItems: NavItem[] = [
   { href: '/platform/menu', label: 'MENU LAYOUT', icon: '☰', roles: ['super_admin'] },
   { href: '/platform/organizations', label: 'ORGANIZATIONS', icon: '⬢', roles: ADMINS },
@@ -180,6 +182,11 @@ export const navItems: NavItem[] = [
     icon: '⚖',
     roles: ['super_admin', 'portal_admin', 'logistics_manager'],
   },
+  // the portals of the service providers: only for an organization that is one (lib/visibleMenu.ts)
+  { href: '/provider/forwarder', label: 'FREIGHT FORWARDER', icon: '⚓', roles: EXTERNAL },
+  { href: '/provider/trucker', label: 'MAINLAND TRUCKER', icon: '⛟', roles: EXTERNAL },
+  { href: '/provider/broker', label: 'CUSTOMS BROKER', icon: '⛨', roles: EXTERNAL },
+  { href: '/provider-invoices', label: 'INVOICES OF SERVICE PROVIDERS', icon: '▤', roles: MANAGERS },
   { href: '/external-organizations', label: 'EXTERNAL ORGANIZATIONS', icon: '◍', roles: ALL },
   { href: '/connections', label: 'CONNECTIONS', icon: '⇄', roles: ['logistics_manager'] },
   { href: '/contracts', label: 'CONTRACTS & TARIFFS', icon: '▤', roles: MANAGERS },
@@ -265,6 +272,12 @@ export const GROUPS: Group[] = [
       '/truck-route',
       '/container-tracking',
     ),
+  },
+  {
+    key: 'providers',
+    label: 'SERVICE PROVIDERS',
+    color: '#8844F5',
+    items: byHref(navItems, '/provider/forwarder', '/provider/trucker', '/provider/broker', '/provider-invoices'),
   },
   {
     key: 'control',
