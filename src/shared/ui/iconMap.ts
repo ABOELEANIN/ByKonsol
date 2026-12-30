@@ -16,12 +16,15 @@ export const ICON_NAMES = [
   'artificial-intelligence',
   'attachment',
   'auto-number',
+  'background-work',
   'bom-entry-settings',
   'bykonsol',
   'calculated',
   'change-log',
+  'check-against-books',
   'compliance-settings',
   'condition',
+  'connections',
   'container-20fr',
   'container-20gp',
   'container-20ot',
@@ -154,6 +157,10 @@ export const ICON_NAMES = [
   'process-setup',
   'processes',
   'proof-of-origin',
+  'provider-broker',
+  'provider-forwarder',
+  'provider-invoices',
+  'provider-trucker',
   'pulse',
   'purchase-orders',
   'quote-comparison',
@@ -214,25 +221,7 @@ type PictureName = (typeof ICON_NAMES)[number]
  *  uploads the picture there; it then shows everywhere without a release. New page, button or module without a picture:
  *  add a line here. `standIn` is the picture shown until then (without it: the drawn sign at that place, or nothing). */
 type NeededIcon = { name: string; label: string; place: string; standIn?: PictureName }
-export const NEEDED_ICONS = [
-  { name: 'provider-forwarder', label: 'FREIGHT FORWARDER', place: 'Side menu', standIn: 'forwarders-and-rates' },
-  { name: 'provider-trucker', label: 'MAINLAND TRUCKER', place: 'Side menu', standIn: 'truck-route' },
-  { name: 'provider-broker', label: 'CUSTOMS BROKER', place: 'Side menu', standIn: 'customs' },
-  {
-    name: 'provider-invoices',
-    label: 'INVOICES OF SERVICE PROVIDERS',
-    place: 'Side menu',
-    standIn: 'shipment-register',
-  },
-  { name: 'background-work', label: 'BACKGROUND WORK', place: 'Side menu', standIn: 'step-performance' },
-  {
-    name: 'check-against-books',
-    label: 'CHECK AGAINST THE BOOKS',
-    place: 'Side menu',
-    standIn: 'landed-cost-adjustments',
-  },
-  { name: 'connections', label: 'CONNECTIONS', place: 'Side menu', standIn: 'external-organizations' },
-] as const satisfies readonly NeededIcon[]
+export const NEEDED_ICONS = [] as const satisfies readonly NeededIcon[]
 
 export type IconName = PictureName | (typeof NEEDED_ICONS)[number]['name']
 
