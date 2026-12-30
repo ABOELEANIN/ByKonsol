@@ -387,9 +387,15 @@ function hideBadge(badge: HTMLElement, hide: boolean) {
     delete badge.dataset.bykShown
   }
 }
+/** Draws a row again; the keyboard stays on the badge where it was. */
+function keepFocus(row: HTMLElement, draw: () => void) {
+  const at = document.activeElement
+  const href = at && row.contains(at) ? at.getAttribute('href') : null
+  draw()
+  if (href) row.querySelector<HTMLElement>(`a[href="${href}"]`)?.focus()
+}
 /** Draws one badge row again, with the modules that are on. */
 function splitRow(r: HTMLElement, on: Module[], off: string[], opener: Opener) {
-  const focused = r.contains(document.activeElement) ? document.activeElement?.getAttribute('href') : null
   r.querySelectorAll(':scope > [data-byk-mb]').forEach(n => n.remove())
   const first = Array.from(r.children).find(c => (c.textContent || '').trim() === 'FOU') as HTMLElement
   wrapRow(r)
@@ -405,8 +411,6 @@ function splitRow(r: HTMLElement, on: Module[], off: string[], opener: Opener) {
   r.insertBefore(headLine('LOGISTICS MODULES', headBadge(first, LOG, opener), right), first)
   r.append(headLine('COMPLIANCE MODULES', cst ? headBadge(first, cst, opener) : null, right), ...others)
   if (!cst) r.append(noneBadge())
-  // the keyboard stays where it was
-  if (focused) r.querySelector<HTMLElement>(`a[href="${focused}"]`)?.focus()
 }
 
 /** @param may the pages in the menu of the person: LOG and CST open theirs only then */
@@ -430,7 +434,7 @@ export function useModuleBadgeSplit(may: string[] = []) {
           '|' +
           opener.current.may.filter(p => pages.includes(p)).join()
         if (r.dataset.bykMbDone === want) continue
-        splitRow(r, on, gone, opener.current)
+        keepFocus(r, () => splitRow(r, on, gone, opener.current))
         r.dataset.bykMbDone = want
       }
     }
