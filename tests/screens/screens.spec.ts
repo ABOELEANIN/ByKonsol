@@ -136,6 +136,12 @@ const press = (button: Locator, result: Locator) =>
   }).toPass()
 
 /** Gives the site in a form its place, a UN/LOCODE (docs/adr/0070) */
+/** The list LOCATIONS & SITES, when no other test has made it yet */
+const locationList = () =>
+  screenSql(`insert into public.mdx_tables (code, title, grp, kind, scope, cols, key_cols, access)
+    select 'LOC', 'LOCATIONS & SITES', 'MASTER DATA', 'Master', 'company', '[{"n": "LOC_CODE", "t": "text"}, {"n": "LOC_NAME", "t": "text"}]', '{LOC_CODE}', '{"lm": "O", "int": "R", "ext": "O"}'
+     where not exists (select 1 from public.mdx_tables where code = 'LOC')`)
+
 async function choosePlace(form: Locator, words = 'EGZZP') {
   await form.getByPlaceholder('UN/LOCODE, city or location').fill(words)
   await form.getByRole('option', { name: words }).click()
@@ -5110,7 +5116,7 @@ test('an external organization keeps its branches, departments and people at a c
     screenSql(`insert into public.mdx_tables (code, title, grp, kind, cols, key_cols, source, access, position) values
       ('${code}', '${title}', 'Custom', 'Master', '${JSON.stringify(cols)}', '{${cols[0].n}}', 'mdm', '${own}', ${at})`)
   }
-  table('PRB', 'Branches', 1, 'BRN_CODE PRT_CODE PRT_NAME CNT_CODE BTY_CODE BRN_NAME CITY ACTIVE')
+  table('PRB', 'Branches', 1, 'BRN_CODE PRT_CODE PRT_NAME CNT_CODE BTY_CODE BRN_NAME LOC_CODE UNL_CODE CITY ACTIVE')
   table('PDP', 'Departments', 2, 'PDP_CODE PRT_CODE PRT_NAME CNT_CODE BRN_CODE BRN_NAME PDP_NAME ACTIVE')
   table('PUS', 'People', 3, 'PUS_CODE PRT_CODE PRT_NAME CNT_CODE BRN_CODE BRN_NAME PDP_CODE FULL_NAME ACTIVE')
   addPerson('vendor_admin', 'stakeholder_admin', 'manager')
@@ -5140,9 +5146,13 @@ test('an external organization keeps its branches, departments and people at a c
   await says('Type the branch name')
   await drawer.getByLabel('BRN NAME').fill(' Port office ')
   await save()
+  await says('Choose a UN/LOCODE or a location for this site')
+  await choosePlace(drawer)
+  await save()
   await expect(row('Port office')).toHaveCount(1)
   await add('BRANCH')
   await drawer.getByLabel('BRN NAME').fill('Mill')
+  await choosePlace(drawer)
   await save()
   await expect(row('Mill')).toHaveCount(1)
   await main.getByRole('button', { name: /^DEPARTMENTS/ }).click()
@@ -12255,9 +12265,7 @@ test('goods, bills of material, external organizations and locations: read from 
   page,
 }) => {
   partnerRights()
-  screenSql(`insert into public.mdx_tables (code, title, grp, kind, scope, cols, key_cols, access)
-    select 'LOC', 'LOCATIONS & SITES', 'MASTER DATA', 'Master', 'company', '[{"n": "LOC_CODE", "t": "text"}, {"n": "LOC_NAME", "t": "text"}]', '{LOC_CODE}', '{"lm": "O", "int": "R", "ext": "O"}'
-     where not exists (select 1 from public.mdx_tables where code = 'LOC')`)
+  locationList()
   screenSql(`insert into public.organization_columns (tenant_id, target, col_key, label, col_type, options)
     select tenant_id, 'ITM', 'X_USED_IN', 'Used in', 'lookup', '{"table": "ITM"}' from public.users where username = 'other_manager'`)
   await signIn(page, 'other_manager')
@@ -12339,6 +12347,7 @@ test('goods, bills of material, external organizations and locations: read from 
 test('a site without a place: it is listed, a new location is made for it, and it leaves the list', async ({
   page,
 }) => {
+  locationList()
   screenSql(`insert into core.org_locations (org_uid, name_ar, name_en, country_code)
     select o.org_uid, 'Nowhere store', 'Nowhere store', 'EG' from core.organizations o where o.organization_id = t.id('NILE')`)
   await signIn(page, 'manager')

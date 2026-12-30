@@ -79,9 +79,11 @@ type Props = {
   value: string
   /** Code and name of the place it has now: a location of another organization is in no list here */
   name?: string | null
+  /** Only UN/LOCODE: for people who cannot see the locations of the organization */
+  codesOnly?: boolean
   onChange: (place: string) => void
 }
-export function SitePlace({ tenant, country, value, name, onChange }: Props) {
+export function SitePlace({ tenant, country, value, name, codesOnly, onChange }: Props) {
   const db = useMemo(() => createClient(), [])
   const [adding, setAdding] = useState(false)
   const [now] = useState({ place: value, name })
@@ -96,10 +98,11 @@ export function SitePlace({ tenant, country, value, name, onChange }: Props) {
         p_country: within,
         p_limit: limit,
       })
-      const list = rowsOf<Found>(answer.data).map(p => ({ ...p, code: p.place, shown: p.code }))
+      const found = rowsOf<Found>(answer.data).filter(p => !codesOnly || p.place.startsWith('UNL:'))
+      const list = found.map(p => ({ ...p, code: p.place, shown: p.code }))
       return { list, why: unread(answer) || 'No matching place. Type a UN/LOCODE or a city, or add a location.' }
     },
-    [db, tenant, within, now],
+    [db, tenant, within, now, codesOnly],
   )
   return (
     <div>
@@ -115,7 +118,8 @@ export function SitePlace({ tenant, country, value, name, onChange }: Props) {
           }}
         />
       ) : (
-        !value && (
+        !value &&
+        !codesOnly && (
           <div style={{ marginTop: 6 }}>
             <Btn small variant="ghost" color={C.blue} onClick={() => setAdding(true)}>
               + NEW LOCATION

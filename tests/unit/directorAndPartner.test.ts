@@ -112,7 +112,10 @@ it('a new location, and a new order that opens the organization it belongs to', 
 
 const col = (n: string, t = 'text') => ({ n, t })
 const tables = [
-  { code: 'PRB', cols: [col('BRN_CODE'), col('BRN_NAME'), col('CNT_CODE'), col('ACTIVE', 'yesno')] },
+  {
+    code: 'PRB',
+    cols: [col('BRN_CODE'), col('BRN_NAME'), col('LOC_CODE'), col('UNL_CODE'), col('CNT_CODE'), col('ACTIVE', 'yesno')],
+  },
   { code: 'PDP', cols: [col('BRN_CODE'), col('PDP_NAME')] },
   { code: 'PUS', cols: [col('BRN_CODE'), col('PDP_CODE'), col('FULL_NAME'), col('SIGNS', 'yesno')] },
 ]
@@ -155,8 +158,22 @@ it('own branches at a customer: added, refused, deleted', async () => {
   await part.press('SAVE')
   expect(part.text()).toContain('Type the branch name')
   await part.type('Suez', '[role=dialog] input')
+  // a branch needs a UN/LOCODE; the locations of the customer are not for outsiders
+  await part.press('SAVE')
+  expect(part.text()).toContain('Choose a UN/LOCODE or a location for this site')
+  expect(part.button('+ NEW LOCATION')).toBeUndefined()
+  server.answers['rpc.fn_place_search'] = [
+    { place: 'LOC:x:GATE', code: 'GATE', name: 'Gate', country: 'EG' },
+    { place: 'UNL:EGSUZ', code: 'EGSUZ', name: 'Suez', country: 'EG' },
+  ]
+  await part.type('suez', '[placeholder^="UN/LOCODE"]')
+  await act(() => new Promise(done => setTimeout(done, 300)))
+  const found = [...part.at.querySelectorAll<HTMLElement>('[role=option]')]
+  expect(found).toHaveLength(1)
+  await act(async () => found[0].click())
   server.answers['rpc.fn_partner_save_row'] = refused
   await part.press('SAVE')
+  expect(server.last('rpc.fn_partner_save_row', 'call')).toMatchObject({ p_data: { UNL_CODE: 'EGSUZ' } })
   expect(part.at.querySelector<HTMLInputElement>('[role=dialog] input')?.value).toBe('Suez')
   server.answers['rpc.fn_partner_save_row'] = 'B3'
   await part.press('SAVE')
