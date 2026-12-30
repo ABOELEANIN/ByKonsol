@@ -217,3 +217,44 @@ it('inbox: finding a shipment says that it is searching, not that nothing matche
   await part.leave()
   vi.useRealTimers()
 })
+
+it('inbox: the mailboxes that come with the page show at once, and an answer behind it changes only what is new', async () => {
+  const mailboxes = [box('shared', 'imp', 'Import'), box('personal', 'me', null)] as never
+  const { renderToString } = await import('react-dom/server')
+  const { createElement } = await import('react')
+  const first = renderToString(createElement(InboxClient, { companyId: 'nile', mailboxes }))
+  expect(first).toContain('Import')
+  expect(renderToString(createElement(InboxClient, { companyId: 'nile', mailboxes: [] }))).toContain('Email Setup')
+  expect(renderToString(createElement(InboxClient, { companyId: 'nile' }))).toContain('LOADING…')
+
+  const part = await partOf(InboxClient, { companyId: 'nile', mailboxes })
+  expect(part.text()).toContain('Subject t1')
+  expect(asked('rpc.fn_email_my_mailboxes')).toHaveLength(1)
+  expect(asked('email_threads')).toHaveLength(1) // the same mailboxes: the list is not read twice
+  await part.leave()
+
+  server.answers['rpc.fn_email_my_mailboxes'] = NO
+  const kept = await partOf(InboxClient, { companyId: 'nile', mailboxes })
+  expect(kept.text()).toContain('Subject t1')
+  expect(kept.text()).not.toContain('Not allowed')
+  await kept.leave()
+
+  server.answers['rpc.fn_email_my_mailboxes'] = [box('shared', 'exp', 'Export')]
+  const older = await partOf(InboxClient, { companyId: 'nile', mailboxes })
+  expect(older.button('Export')).toBeDefined()
+  expect(older.button('Import')).toBeUndefined()
+  await older.leave()
+})
+
+it('inbox: mailboxes that nobody could read are never shown as "none", and are asked for again', async () => {
+  const mailboxes = server.answers['rpc.fn_email_my_mailboxes']
+  server.answers['rpc.fn_email_my_mailboxes'] = NO
+  const part = await partOf(InboxClient, { companyId: 'nile', kind: 'shared' })
+  expect(part.text()).toContain('Not allowed')
+  expect(part.text()).not.toMatch(/No shared mailbox is available|No mailbox connected/)
+  server.answers['rpc.fn_email_my_mailboxes'] = mailboxes
+  await part.press('TRY AGAIN')
+  expect(part.text()).toContain('Subject t1')
+  expect(part.text()).not.toContain('Not allowed')
+  await part.leave()
+})

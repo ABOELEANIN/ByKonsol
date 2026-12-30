@@ -45,7 +45,12 @@ export type CzScene = {
   requestRender(): void
 }
 type JulianDate = { readonly __julian: true }
-export type CesiumWidget = { scene: CzScene; clock: { currentTime: JulianDate }; destroy(): void }
+export type CesiumWidget = {
+  scene: CzScene
+  clock: { currentTime: JulianDate }
+  useDefaultRenderLoop: boolean
+  destroy(): void
+}
 
 type New<A extends unknown[], R> = new (...a: A) => R
 

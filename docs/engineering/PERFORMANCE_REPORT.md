@@ -28,4 +28,19 @@ Measured in the browsers of signed-in people (`/admin/speed`). Values are ranges
 Slowest: the inbox (LCP 6 s) and the map in full screen (INP 1.8 s). One cause was common to every page: the style sheet asked another
 server for the fonts before anything was drawn. Since 30 December the fonts are files of the app (`src/app/fonts`).
 
+Both were corrected on 30 December, measured on a local copy (invented data, 350 ms added on the way from the browser to the database,
+no graphics card; middle of 9 inbox loads, one run of the map before and two after):
+
+| Page and what is waited for                       | Before | After        | What changed                                                                                       |
+| ------------------------------------------------- | ------ | ------------ | -------------------------------------------------------------------------------------------------- |
+| Inbox, main content shown (LCP)                   | 0.70 s | 0.10 s       | The page brings the mailboxes; before, it asked for them after it was open                         |
+| Inbox, e-mails shown                              | 0.71 s | 0.35 s       | The same                                                                                           |
+| My MAP, click on a shipment in the list (INP)     | 1.1 s  | 0.1 to 0.5 s | After a press the globe leaves out one picture, and it rests after a picture that took over 0.25 s |
+| My MAP, work for the names while the globe starts | 1.6 s  | 0.2 s        | The width of each name is kept; before, it was measured in every picture                           |
+
+On one slow processor the list of shipments stayed on "Loading…" for over 15 seconds, because the pictures of the globe followed each other
+without a gap. It comes now; the test of the days in port shows it.
+
+Whether real people notice it is read on 7 January 2027.
+
 Not measured: the whole service under load, and a factory with more than 3,000 imports a year.
