@@ -341,7 +341,10 @@ export const factsOf = (job: Job): [name: string, value: string][] =>
 export function waitsFor(j: JobRow, kind: Kind): string {
   if (j.status === 'NEW') return 'Accept or refuse it'
   if (j.status === 'DONE' && j.invoiced === false) return 'Write the invoice'
-  if (j.status !== 'OPEN') return '—'
+  return j.status === 'OPEN' ? workOf(j, kind) : '—'
+}
+/** What comes next in an open job: the booking, the steps or trips, its end */
+function workOf(j: JobRow, kind: Kind): string {
   if (j.booking) return 'Add the booking details'
   if (j.ready) return 'Finish the job'
   if (kind === 'TRKR') return j.trips ? 'Next trip' : 'Plan the trips'
