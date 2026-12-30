@@ -5,6 +5,7 @@ import { errorText } from '@/shared/lib/format'
 import { setClock } from '../../lib/clock'
 import { POLL_MS } from '../../lib/map-helpers'
 import type { Carrier, MapData } from '../../lib/mapLib'
+import { applyStatuses } from '../../lib/statuses'
 
 type Routes = Record<string, Carrier['route']>
 
@@ -22,6 +23,7 @@ export function useMapData(supabase: Db, company: string) {
       const md = d as MapData
       if (gone || !Array.isArray(md?.carriers)) return
       if (withRoutes) setRoutes(Object.fromEntries(md.carriers.map(c => [c.key, c.route])))
+      applyStatuses(md.statuses)
       setAnswer(md)
       if (kept) return // an older copy: why there is no new answer stays on the screen
       setClock(md.now)

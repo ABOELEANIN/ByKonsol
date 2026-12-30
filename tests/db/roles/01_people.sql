@@ -32,5 +32,8 @@ update public.users set manager_id = (select id from test.identity where name = 
 insert into public.departments (id, organization_id, name) values (md5('department of A')::uuid, test.u('A'), 'Purchasing');
 insert into public.user_departments (user_id, department_id)
   select id, md5('department of A')::uuid from test.identity where name in ('department_manager', 'internal_user');
+-- the events that the functions record; a database made from the files has no platform to keep them for
+insert into md.evt (tenant_id, row_key, evt_code, evt_seq, evt_name) select test.u('Z'), code, code, n, code
+  from unnest(array['LOADED', 'DEPARTURE', 'ARRIVAL', 'CUSTOMS_DECLARED', 'RELEASED', 'GATE_OUT', 'DELIVERED', 'EMPTY_RETURNED']) with ordinality x (code, n) on conflict do nothing;
 set session_replication_role = origin;
 grant select on test.identity to public;
