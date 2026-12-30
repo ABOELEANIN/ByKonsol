@@ -16,12 +16,15 @@ export const ICON_NAMES = [
   'artificial-intelligence',
   'attachment',
   'auto-number',
+  'background-work',
   'bom-entry-settings',
   'bykonsol',
   'calculated',
   'change-log',
+  'check-against-books',
   'compliance-settings',
   'condition',
+  'connections',
   'container-20fr',
   'container-20gp',
   'container-20ot',
@@ -42,6 +45,8 @@ export const ICON_NAMES = [
   'custody-and-duty-recovery',
   'customs',
   'customs-claims',
+  'customs-files',
+  'customs-offices',
   'customs-obligations',
   'customs-settlements',
   'customs-zones',
@@ -125,6 +130,7 @@ export const ICON_NAMES = [
   'module-ica',
   'module-ida',
   'module-lcm',
+  'module-log',
   'module-qiz',
   'module-tad',
   'module-tmp',
@@ -151,6 +157,10 @@ export const ICON_NAMES = [
   'process-setup',
   'processes',
   'proof-of-origin',
+  'provider-broker',
+  'provider-forwarder',
+  'provider-invoices',
+  'provider-trucker',
   'pulse',
   'purchase-orders',
   'quote-comparison',
@@ -211,10 +221,7 @@ type PictureName = (typeof ICON_NAMES)[number]
  *  uploads the picture there; it then shows everywhere without a release. New page, button or module without a picture:
  *  add a line here. `standIn` is the picture shown until then (without it: the drawn sign at that place, or nothing). */
 type NeededIcon = { name: string; label: string; place: string; standIn?: PictureName }
-export const NEEDED_ICONS = [
-  { name: 'module-log', label: 'LOG', place: 'LOGISTICS MODULES', standIn: 'the-shipment' },
-  { name: 'customs-files', label: 'CUSTOMS FILES', place: 'Side menu', standIn: 'module-cst' },
-] as const satisfies readonly NeededIcon[]
+export const NEEDED_ICONS = [] as const satisfies readonly NeededIcon[]
 
 export type IconName = PictureName | (typeof NEEDED_ICONS)[number]['name']
 
@@ -249,7 +256,7 @@ export const PAGE_ICONS: Record<string, IconName> = {
   '/inbox/shared': 'corporate-shared-inbox',
   '/whatsapp': 'whatsapp',
   '/wecom': 'wecom',
-  '/connections': 'external-organizations',
+  '/connections': 'connections',
   '/contracts': 'contracts-and-tariffs',
   '/dashboard': 'dashboard',
   '/shipments': 'shipments',
@@ -257,10 +264,10 @@ export const PAGE_ICONS: Record<string, IconName> = {
   '/orders/purchase': 'purchase-orders',
   '/orders/sales': 'sales-orders',
   '/portal': 'my-portal',
-  '/provider/forwarder': 'forwarders-and-rates',
-  '/provider/trucker': 'truck-route',
-  '/provider/broker': 'customs',
-  '/provider-invoices': 'shipment-register',
+  '/provider/forwarder': 'provider-forwarder',
+  '/provider/trucker': 'provider-trucker',
+  '/provider/broker': 'provider-broker',
+  '/provider-invoices': 'provider-invoices',
   '/my-map': 'my-map',
   '/templates': 'processes',
   '/assignments': 'step-assignment',
@@ -279,9 +286,9 @@ export const PAGE_ICONS: Record<string, IconName> = {
   '/customs/ida': 'module-ida',
   '/customs/landed-cost': 'landed-cost',
   '/customs/cost-adjustments': 'landed-cost-adjustments',
-  '/customs/books': 'landed-cost-adjustments',
-  '/customs/jobs': 'step-performance',
-  '/customs/offices': 'proof-of-origin',
+  '/customs/books': 'check-against-books',
+  '/customs/jobs': 'background-work',
+  '/customs/offices': 'customs-offices',
   '/customs/control-tower': 'control-tower',
   '/customs/trace': 'material-trace',
   '/customs/files': 'customs-files',
@@ -346,7 +353,7 @@ export const MODULE_ICONS: Record<string, IconName> = {
   LIN: 'local-inbound',
 }
 
-/** LOG, the badge beside LOGISTICS MODULES: its own picture is still to come. */
+/** LOG, the badge beside LOGISTICS MODULES: a container on a crane hook. */
 export const LOGISTICS_ICON: IconName = 'module-log'
 
 export const COMPLIANCE_ICONS: Record<string, IconName> = {
