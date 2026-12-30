@@ -128,6 +128,7 @@ export const ICON_NAMES = [
   'module-qiz',
   'module-tad',
   'module-tmp',
+  'module-wms',
   'my-data-at-customers',
   'my-map',
   'my-organization-data',
@@ -210,7 +211,10 @@ type PictureName = (typeof ICON_NAMES)[number]
  *  uploads the picture there; it then shows everywhere without a release. New page, button or module without a picture:
  *  add a line here. `standIn` is the picture shown until then (without it: the drawn sign at that place, or nothing). */
 type NeededIcon = { name: string; label: string; place: string; standIn?: PictureName }
-export const NEEDED_ICONS = [] as const satisfies readonly NeededIcon[]
+export const NEEDED_ICONS = [
+  { name: 'module-log', label: 'LOG', place: 'LOGISTICS MODULES', standIn: 'the-shipment' },
+  { name: 'customs-files', label: 'CUSTOMS FILES', place: 'Side menu', standIn: 'module-cst' },
+] as const satisfies readonly NeededIcon[]
 
 export type IconName = PictureName | (typeof NEEDED_ICONS)[number]['name']
 
@@ -257,7 +261,7 @@ export const PAGE_ICONS: Record<string, IconName> = {
   '/templates': 'processes',
   '/assignments': 'step-assignment',
   '/truck-route': 'truck-route',
-  '/warehouse': 'local-inbound',
+  '/warehouse': 'module-wms',
   '/container-tracking': 'container-tracking',
   '/customs': 'customs',
   '/customs/custody': 'custody-and-duty-recovery',
@@ -276,7 +280,7 @@ export const PAGE_ICONS: Record<string, IconName> = {
   '/customs/offices': 'proof-of-origin',
   '/customs/control-tower': 'control-tower',
   '/customs/trace': 'material-trace',
-  '/customs/files': 'module-cst',
+  '/customs/files': 'customs-files',
   '/external-organizations': 'external-organizations',
   '/external-organization-data': 'my-data-at-customers',
   '/organisation': 'organisation',
@@ -337,8 +341,8 @@ export const MODULE_ICONS: Record<string, IconName> = {
   LIN: 'local-inbound',
 }
 
-/** LOG, the badge beside LOGISTICS MODULES: plane, ship and truck together. */
-export const LOGISTICS_ICON: IconName = 'the-shipment'
+/** LOG, the badge beside LOGISTICS MODULES: its own picture is still to come. */
+export const LOGISTICS_ICON: IconName = 'module-log'
 
 export const COMPLIANCE_ICONS: Record<string, IconName> = {
   CST: 'module-cst',
