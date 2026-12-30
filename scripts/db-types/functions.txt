@@ -756,3 +756,11 @@ fn_shipment_dates_save(p_shipment uuid, p_data jsonb)>jsonb
 fn_shipment_events()>jsonb
 fn_shipment_statuses()>jsonb
 fn_shipment_statuses_save(p_list jsonb)>jsonb
+fn_file_home()>jsonb
+fn_file_get(p_file uuid)>jsonb
+fn_file_answer(p jsonb)>void
+fn_file_choose(p jsonb)>void
+fn_file_item_save(p jsonb)>void
+fn_file_event_save(p jsonb)>bigint
+fn_file_step(p jsonb)>uuid
+fn_file_rules()>jsonb
