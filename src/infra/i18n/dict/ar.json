@@ -6842,6 +6842,7 @@
   "Sign-in failed: {a}": "فشل تسجيل الدخول: {a}",
   "no account returned": "لم يُرجع أي حساب",
   "FOU": "FOU",
+  "LOG": "LOG",
   "LIN": "LIN",
   "LOU": "LOU",
   "Colour {a}": "اللون {a}",

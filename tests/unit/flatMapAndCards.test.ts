@@ -268,17 +268,23 @@ it('module badges: the compliance modules that are on stand under the four logis
     modules: ['LCM', 'CST', 'QIZ'].map(code => ({ code, name: `About ${code}`, enabled: on.includes(code) })),
   })
   server.answers['rpc.fn_modules_get'] = { error: { message: 'Down' } }
-  const Split = () => (useModuleBadgeSplit(), null)
+  const Split = () => (useModuleBadgeSplit(['/shipments', '/customs']), null)
   const part = await partOf(Split, {})
   server.answers['rpc.fn_modules_get'] = modules('CST', 'QIZ')
   await act(async () => vi.advanceTimersByTimeAsync(1500)) // asked again by itself
   const words = () => [...badges.firstElementChild!.children].map(x => x.textContent)
-  const four = ['LOGISTICS MODULES', 'FOU', 'FIN', 'LOU', 'LIN', 'COMPLIANCE MODULES']
-  expect(words()).toEqual([...four, 'CST', 'QIZ'])
+  const four = ['LOGISTICS MODULESLOG', 'FOU', 'FIN', 'LOU', 'LIN']
+  expect(words()).toEqual([...four, 'COMPLIANCE MODULESCST', 'QIZ'])
   expect(choice.textContent).toBe('FOUFINLOULIN')
+  const links = [...badges.querySelectorAll('a')].map(a => `${a.textContent} ${a.getAttribute('href')} ${a.title}`)
+  expect(links).toEqual(['LOG /shipments Logistics', 'CST /customs About CST'])
   server.answers['rpc.fn_modules_get'] = modules('QIZ') // nothing counts while Customs is off
   await act(async () => window.dispatchEvent(new Event('byk-modules-changed')))
-  expect(words()).toEqual([...four, '—'])
+  expect(words()).toEqual([...four, 'COMPLIANCE MODULES', '—'])
+  server.answers['rpc.fn_modules_get'] = { ...modules('CST', 'QIZ'), off: ['FOU'] } // FOU is off for this person
+  await act(async () => window.dispatchEvent(new Event('byk-modules-changed')))
+  const hidden = [...badges.querySelectorAll<HTMLElement>('b')].filter(x => x.style.display === 'none')
+  expect(hidden.map(x => x.textContent)).toEqual(['FOU'])
   await part.leave()
   badges.remove()
   quiet.mockRestore()
@@ -299,7 +305,7 @@ it('every module badge has the same size, compliance badges too, in the side men
   await part.unfold()
   await act(async () => vi.advanceTimersByTimeAsync(500))
   const badges = [...document.querySelectorAll<HTMLElement>('span')].filter(x => /^[A-Z]{3}$/.test(x.textContent ?? ''))
-  expect(badges).toHaveLength(2 * (4 + all.length))
+  expect(badges).toHaveLength(2 * (5 + all.length)) // LOG too
   const sizes = new Set(badges.map(x => `${x.style.width} ${x.style.height} ${x.style.padding}`))
   const titles = [...document.querySelectorAll<HTMLElement>('[data-byk-mb="l"]')]
   expect(titles.map(x => x.style.textTransform)).toEqual(Array(4).fill('uppercase'))

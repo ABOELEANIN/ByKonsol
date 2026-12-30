@@ -7,6 +7,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- The badge CST stands beside COMPLIANCE MODULES, because all compliance modules start from Customs, and a new badge LOG stands beside LOGISTICS MODULES, in the side menu and in SYSTEM SETTINGS. CST opens CUSTOMS and LOG opens SHIPMENTS.
 - ALL SETTINGS has the card SHIPMENT STATUS SETTINGS for the Portal Super Admin: the name and colour of each status on My MAP, and which recorded events lead to it for imports, exports and mainland shipments.
 - Master Data has the list EVENT CODE: every event that is recorded for a shipment, in 12 languages.
 - The page of a shipment has the card DATES OF THE STATUS, where the actual dates behind its status are corrected.
