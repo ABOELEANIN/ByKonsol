@@ -7,6 +7,9 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- The number the app gives a shipment at home (LIN, LOU) is called Local Consignment Number Document, LCND: NIL-LCN-0001 is NIL-LCND-0001 now, for new and existing shipments, in all 12 languages. SHIPMENTS finds
+  a shipment by its numbers (LCND, UCRD, ACID), also when LCN is typed.
+- A service provider finds its booking requests on SHIPMENTS, tab SHARED WITH US, where the page now starts for an organization without shipments of its own, and on the page of the shipment, with a button that opens the booking.
 - Freight forwarders, mainland truckers and customs brokers have a portal of their own: the jobs that Portal Customers gave them, steps or trips with trucks and drivers, their costs, and their invoices with payments.
   The page of a shipment has the card SERVICE PROVIDERS, where the trucking and the customs clearance are given to one of them, and INVOICES OF SERVICE PROVIDERS is where their invoices are accepted or disputed.
 - The Portal Super Admin can approve everything that waits for a second person, also the own work and during ACT AS. For everybody else another person still has to approve. The record shows who prepared and who approved.
@@ -39,7 +42,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - Purchase and sales orders have a readiness day, entered in the order, in the Excel form (Ready On), from a mapped report, by the ERP (`ready_on`) or in the tab 0_ORDERS.
 - Every card that opens and closes starts closed, on every page and on every visit, also the step that waits in an opened shipment, the orders of a shipment and the cards of ALL SETTINGS.
 - STEP 4 depends on the flow. FIN has an ACID number and FOU a UCRD number (called UCR before), both filled in before the booking is requested. LIN and LOU get a number from the app, such as
-  NIL-LCN-0001, have no cut-offs, and their arrival at the facility is planned with date and hour.
+  NIL-LCND-0001, have no cut-offs, and their arrival at the facility is planned with date and hour.
 - THE TRIGGER reads the invoice and packing list of a shipping request, both optional, for Purchasing (FIN, LIN) and Sales (FOU, LOU). The invoice is shown beside the entered quantities and the order, with the
   differences marked; the packing list gives weight, CBM and packages for the Logistics team. The files are not saved. A PDF or picture that is read by AI can have 3 MB.
 - On My MAP a delivered shipment stands at its destination facility, not in the port any more. When nobody knows where that is, it is in the list only and its card says so.

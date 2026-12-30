@@ -12403,7 +12403,7 @@
   "Cost, Insurance and Freight": "Стоимость, страхование и фрахт",
   "ON THIS REQUEST": "В ЭТОМ ЗАПРОСЕ",
   "NUMBER OF THE SHIPMENT": "НОМЕР ОТПРАВКИ",
-  "LOCAL CONSIGNMENT NUMBER (LCN)": "НОМЕР МЕСТНОЙ ОТПРАВКИ (LCN)",
+  "LOCAL CONSIGNMENT NUMBER DOCUMENT (LCND)": "ДОКУМЕНТ НОМЕРА МЕСТНОЙ ОТПРАВКИ (LCND)",
   "ARRIVAL AT THE FACILITY (ETA)": "ПРИБЫТИЕ НА ОБЪЕКТ (ETA)",
   "This UCRD number belongs to another shipment": "Этот номер UCRD принадлежит другой отправке",
   "This shipment has no UCRD number": "У этой отправки нет номера UCRD",

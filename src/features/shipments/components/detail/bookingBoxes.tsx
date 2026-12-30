@@ -85,7 +85,7 @@ export function ShipmentNumber({ of, ...rest }: NumberProps) {
   if (!of.lcn) return null
   return (
     <Part title="NUMBER OF THE SHIPMENT">
-      <Field shown label="LOCAL CONSIGNMENT NUMBER (LCN)">
+      <Field shown label="LOCAL CONSIGNMENT NUMBER DOCUMENT (LCND)">
         <Shown value={of.lcn} />
       </Field>
     </Part>

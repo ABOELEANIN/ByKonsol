@@ -12403,7 +12403,7 @@
   "Cost, Insurance and Freight": "運賃・保険料込み",
   "ON THIS REQUEST": "この依頼の数量",
   "NUMBER OF THE SHIPMENT": "出荷の番号",
-  "LOCAL CONSIGNMENT NUMBER (LCN)": "国内貨物番号 (LCN)",
+  "LOCAL CONSIGNMENT NUMBER DOCUMENT (LCND)": "国内貨物番号書類 (LCND)",
   "ARRIVAL AT THE FACILITY (ETA)": "施設への到着 (ETA)",
   "This UCRD number belongs to another shipment": "この UCRD 番号は別の出荷のものです",
   "This shipment has no UCRD number": "この出荷に UCRD 番号はありません",

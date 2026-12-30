@@ -5548,10 +5548,14 @@ test('a booking is requested blank, the service provider fills it in, and My MAP
 
   const there = await (await browser.newContext()).newPage()
   await signIn(there, 'booker')
-  await there.goto('/portal')
   const main = there.getByRole('main')
-  await expect(main.getByText('BOOKING REQUESTS')).toBeVisible()
-  await main.locator(`a[href="/portal/bookings/${id}"]`).click()
+  const fill = main.getByRole('link', { name: 'FILL IN THE DETAILS' })
+  for (const at of ['/portal', '/shipments']) {
+    await there.goto(at) // SHIPMENTS starts on what is shared: a service provider has no shipments of its own
+    await expect(main.getByText('BOOKING REQUESTS')).toBeVisible()
+    await expect(fill).toHaveAttribute('href', `/portal/bookings/${id}`)
+  }
+  await fill.click()
   const send = main.getByRole('button', { name: 'SEND THE DETAILS' })
   await expect(send).toBeDisabled()
   for (const box of await main.locator('input').all())

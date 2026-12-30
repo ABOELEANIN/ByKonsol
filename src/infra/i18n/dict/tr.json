@@ -12403,7 +12403,7 @@
   "Cost, Insurance and Freight": "Maliyet, Sigorta ve Navlun",
   "ON THIS REQUEST": "BU TALEPTE",
   "NUMBER OF THE SHIPMENT": "SEVKİYATIN NUMARASI",
-  "LOCAL CONSIGNMENT NUMBER (LCN)": "YEREL SEVKİYAT NUMARASI (LCN)",
+  "LOCAL CONSIGNMENT NUMBER DOCUMENT (LCND)": "YEREL SEVKİYAT NUMARASI BELGESİ (LCND)",
   "ARRIVAL AT THE FACILITY (ETA)": "TESİSE VARIŞ (ETA)",
   "This UCRD number belongs to another shipment": "Bu UCRD numarası başka bir sevkiyata ait",
   "This shipment has no UCRD number": "Bu sevkiyatın UCRD numarası yok",
