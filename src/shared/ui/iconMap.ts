@@ -42,6 +42,7 @@ export const ICON_NAMES = [
   'custody-and-duty-recovery',
   'customs',
   'customs-claims',
+  'customs-files',
   'customs-obligations',
   'customs-settlements',
   'customs-zones',
@@ -125,6 +126,7 @@ export const ICON_NAMES = [
   'module-ica',
   'module-ida',
   'module-lcm',
+  'module-log',
   'module-qiz',
   'module-tad',
   'module-tmp',
@@ -211,10 +213,7 @@ type PictureName = (typeof ICON_NAMES)[number]
  *  uploads the picture there; it then shows everywhere without a release. New page, button or module without a picture:
  *  add a line here. `standIn` is the picture shown until then (without it: the drawn sign at that place, or nothing). */
 type NeededIcon = { name: string; label: string; place: string; standIn?: PictureName }
-export const NEEDED_ICONS = [
-  { name: 'module-log', label: 'LOG', place: 'LOGISTICS MODULES', standIn: 'the-shipment' },
-  { name: 'customs-files', label: 'CUSTOMS FILES', place: 'Side menu', standIn: 'module-cst' },
-] as const satisfies readonly NeededIcon[]
+export const NEEDED_ICONS = [] as const satisfies readonly NeededIcon[]
 
 export type IconName = PictureName | (typeof NEEDED_ICONS)[number]['name']
 
@@ -346,7 +345,7 @@ export const MODULE_ICONS: Record<string, IconName> = {
   LIN: 'local-inbound',
 }
 
-/** LOG, the badge beside LOGISTICS MODULES: its own picture is still to come. */
+/** LOG, the badge beside LOGISTICS MODULES: a container on a crane hook. */
 export const LOGISTICS_ICON: IconName = 'module-log'
 
 export const COMPLIANCE_ICONS: Record<string, IconName> = {
