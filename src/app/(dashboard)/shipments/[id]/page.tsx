@@ -197,8 +197,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
   ])
   const [detail, steps, tools] = [found(details), needed(stepList), rowsOf<SystemTool>(toolRows)]
   const { reference, module_code } = shipment
-  const plan = recordOf<ShipmentPlan>(planned)
-  const passed = dates as StatusDate[] | null
+  const [plan, passed] = [recordOf<ShipmentPlan>(planned), dates as StatusDate[] | null]
   const way = { id, journey: recordOf<Journey>(journey), next: recordOf<Next>(next), dates: passed }
 
   return (
