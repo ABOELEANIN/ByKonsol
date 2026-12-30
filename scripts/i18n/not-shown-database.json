@@ -44,7 +44,8 @@
       "PAYMENT {a}",
       "CORRECTION {a}",
       "office list {a}",
-      "reg check {a}"
+      "reg check {a}",
+      "provider_invoice {a}"
     ]
   },
   "written for the AI: its instructions and what it reads": {
@@ -260,5 +261,8 @@
   },
   "codes of the categories of logistics providers, on a screen always with their translated name (md.pct, src/shared/lib/lspCategories.ts)": {
     "texts": ["FFWD", "NVOC", "VOCC", "TRMN", "BRKR", "TRKR", "YARD", "WHSF", "STVD"]
+  },
+  "codes of the steps of a service provider; the screen says them in words (src/features/providers/lib/provider.ts)": {
+    "texts": ["BILL SENT", "PAPERS RECEIVED", "DELIVERY ORDER"]
   }
 }
