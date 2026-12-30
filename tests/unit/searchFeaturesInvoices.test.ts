@@ -425,11 +425,11 @@ describe('what an organization has switched on', () => {
     start({ 'rpc.fn_modules_get': { modules: mods } })
     const s = await screenOf(() => useModuleBadgeSplit())
     const at = (id: string) => document.getElementById(id) as HTMLElement
-    expect(at('menu').textContent).toBe('LOGISTICS MODULESFOUFINLOULINCOMPLIANCE MODULESCSTODD')
+    expect(at('menu').textContent).toBe('LOGISTICS MODULESLOGFOUFINLOULINCOMPLIANCE MODULESCSTODD')
     expect(at('set').style.justifyContent).toBe('flex-end')
     server.answers['rpc.fn_modules_get'] = { modules: [{ ...mods[0], enabled: false }] }
     await act(async () => void window.dispatchEvent(new Event('byk-modules-changed')))
-    expect(at('menu').textContent).toBe('LOGISTICS MODULESFOUFINLOULINCOMPLIANCE MODULES—')
+    expect(at('menu').textContent).toBe('LOGISTICS MODULESLOGFOUFINLOULINCOMPLIANCE MODULES—')
     await s.leave()
     server.answers['rpc.fn_modules_get'] = NO
     const again = await screenOf(() => useModuleBadgeSplit())

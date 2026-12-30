@@ -336,6 +336,9 @@ export const MODULE_ICONS: Record<string, IconName> = {
   LIN: 'local-inbound',
 }
 
+/** LOG, the badge beside LOGISTICS MODULES: plane, ship and truck together. */
+export const LOGISTICS_ICON: IconName = 'the-shipment'
+
 export const COMPLIANCE_ICONS: Record<string, IconName> = {
   CST: 'module-cst',
   LCM: 'module-lcm',

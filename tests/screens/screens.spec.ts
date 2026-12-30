@@ -8474,6 +8474,20 @@ test('left and right follow the language: the menu and its button, on a phone an
   }
 })
 
+test('side menu: LOG beside LOGISTICS MODULES opens SHIPMENTS, CST beside COMPLIANCE MODULES opens CUSTOMS', async ({
+  page,
+}) => {
+  await signIn(page, 'manager')
+  await page.goto('/profile')
+  const side = page.locator('#byk-side')
+  const badge = (title: string, code: string) =>
+    side.locator('[data-byk-mb="h"]').filter({ hasText: title }).getByRole('link', { name: code, exact: true })
+  await badge('LOGISTICS MODULES', 'LOG').click()
+  await expect(page).toHaveURL(/\/shipments$/)
+  await badge('COMPLIANCE MODULES', 'CST').click()
+  await expect(page).toHaveURL(/\/customs$/)
+})
+
 test('side menu: opened groups are remembered, and on a phone the keyboard goes in and out with it', async ({
   page,
 }) => {

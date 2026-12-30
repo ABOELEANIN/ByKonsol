@@ -269,6 +269,22 @@ describe('demurrage and storage of a shipment', () => {
     expect(page.text()).not.toContain('First Line')
   })
 
+  it('an export takes the day it entered the port instead of the return of the empty containers', async () => {
+    start({ 'rpc.fn_shipment_port_days_save': { ...DAYS, export: true } })
+    await open({ ...DAYS, export: true })
+    expect(page.text()).toContain('until they are loaded on the vessel')
+    expect(page.text()).not.toContain('EMPTY CONTAINER RETURNED')
+    await page.press('EDIT')
+    const entered = box('CONTAINERS ENTERED THE PORT')!
+    entered.id = 'entered'
+    await page.type('2026-12-18T10:00', '#entered')
+    expect(box('LOADED ON THE VESSEL')).toBeDefined()
+    await page.press('SAVE')
+    expect(args('fn_shipment_port_days_save')).toMatchObject({
+      p_data: { at: new Date('2026-12-18T10:00').toISOString(), out: '' },
+    })
+  })
+
   it('a refusal keeps what was typed', async () => {
     start({ 'rpc.fn_shipment_port_days_save': { error: { message: 'x', code: '42501' } } })
     await open()
