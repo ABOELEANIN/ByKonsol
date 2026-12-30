@@ -4593,6 +4593,12 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_file_goods: {
+        Args: {
+          p_file: string | null
+        }
+        Returns: JsonResult
+      }
       fn_file_home: {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
@@ -4603,6 +4609,24 @@ export type Database = {
         }
         Returns: undefined
       }
+      fn_file_lot_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
+      fn_file_move_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
+      fn_file_next: {
+        Args: {
+          p_file: string | null
+        }
+        Returns: string
+      }
       fn_file_rules: {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
@@ -4612,6 +4636,10 @@ export type Database = {
           p: JsonInput | null
         }
         Returns: string
+      }
+      fn_file_stock: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
       }
       fn_flow_add: {
         Args: {

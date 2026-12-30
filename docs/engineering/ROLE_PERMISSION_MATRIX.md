@@ -195,7 +195,10 @@ Empty: nobody.
 | cst.exposure                                 | SL      |      |        |        |
 | cst.exposure_answer                          | SL      |      |        |        |
 | cst.exposure_event                           | SL      |      |        |        |
+| cst.file_account                             | SLDIXOU |      |        |        |
 | cst.file_fit                                 | SLDIXOU |      |        |        |
+| cst.file_lot                                 | SL      |      |        |        |
+| cst.file_move                                | SL      |      |        |        |
 | cst.file_route                               | SLDIXOU |      |        |        |
 | cst.file_step                                | SLDIXOU |      |        |        |
 | cst.finance_notice                           | SL      |      |        |        |

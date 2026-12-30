@@ -9,6 +9,9 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 - In the side menu, LOGISTICS MODULES and COMPLIANCE MODULES are bigger and bold, and their badges LOG and CST stand at the end of the line: right in English, left in Arabic. Both badges are red with a thick outline, also in SYSTEM SETTINGS.
 - The page WAREHOUSE has its own picture, a warehouse, no longer the one of LIN. ICON LIBRARY lists two pictures that are still needed: LOG and CUSTOMS FILES.
+- CUSTOMS FILES keeps the goods that stay under customs control: warehouse, temporary storage, duty-free shop, temporary export, transit and the other routes no module counts. A file has a tab GOODS with what it puts
+  under control, what it takes over from an earlier file and every movement with its proof. The tab UNDER CUSTOMS CONTROL lists what is still open and the last day customs gave. Duty and taxes show "Pending
+  verification": the app works out no amount and no period.
 - For exports (FOU), the step in which customs clears the goods moved from STEP 4 to STEP 5. Customs gets the shipment before the goods go on board, and registration and release of the ECD set its customs days.
 - CUSTOMS FILES is the start of customs and compliance. The end of STEP 4 of a FIN or FOU shipment opens its customs file. It asks where the goods are, where they go and what happens to them, shows the routes that
   fit with their reason and legal source, brings the checklist, keeps what customs did with its proof, and leads to the compliance modules that apply. When no route fits, a second person decides after a legal review.

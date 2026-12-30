@@ -764,3 +764,8 @@ fn_file_item_save(p jsonb)>void
 fn_file_event_save(p jsonb)>bigint
 fn_file_step(p jsonb)>uuid
 fn_file_rules()>jsonb
+fn_file_goods(p_file uuid)>jsonb
+fn_file_lot_save(p jsonb)>bigint
+fn_file_move_save(p jsonb)>bigint
+fn_file_stock()>jsonb
+fn_file_next(p_file uuid)>uuid

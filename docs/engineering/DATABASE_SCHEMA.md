@@ -1,6 +1,6 @@
 # Tables of customs, orders and work roles
 
-159 tables, made from the database after migration `20261230235500_paper_for_engineering_exports` by `npm run db:docs`. Do not edit by hand. Every column with its type: run
+162 tables, made from the database after migration `20261231090000_goods_under_customs_control` by `npm run db:docs`. Do not edit by hand. Every column with its type: run
 [`scripts/db-dictionary.sql`](../../scripts/db-dictionary.sql). Lots, recipes and landed cost runs are in `goods_services`, lists in `md`.
 
 ```mermaid
@@ -32,7 +32,7 @@ flowchart LR
 | `ops.movement_incident`   | 16      | Goods that left although they were held: when, how much, why they were held, who wrote it down, and how another person settled it. It gives no right to ship, declare, claim or close anything         |
 | `ops.service_bill`        | 22      | What a line, port or forwarder billed for one consignment, beside what the price of the contract gives. A bill that differs is no cost before a second person accepted it or an amount was agreed.     |
 | `ops.service_bill_event`  | 9       | What happened to a bill of a service provider, who did it and why. Never changed.                                                                                                                      |
-| `ops.contract`            | 15      | Contracts with shipping lines, ports and forwarders, and published tariffs (tenant_id empty: every organization may use them).                                                                         |
+| `ops.contract`            | 16      | Contracts with shipping lines, ports and forwarders, and published tariffs (tenant_id empty: every organization may use them).                                                                         |
 | `ops.contract_price`      | 22      | What a contract charges for freight, clearance, insurance, storage and other work, and which kind of cost it is in the landed cost.                                                                    |
 | `ops.contract_level`      | 6       | What a service provider promised: within how many days, and for how many of a hundred shipments. What happened is worked out from the shipments and is never typed in.                                 |
 
@@ -68,7 +68,10 @@ flowchart LR
 | `cst.customs_file`       | 25      | The way of a shipment through customs: movement, purpose, route, checklist and what the authority did. Always belongs to a shipment; a shipment with goods of two routes has two parts. |
 | `cst.customs_file_event` | 11      | What people decided and what the authority did, each with its evidence. Never changed: a wrong line is taken back by another one.                                                       |
 | `cst.customs_file_item`  | 11      | Each paper and task of a customs file, with its number, last day and who did it.                                                                                                        |
+| `cst.file_account`       | 6       | What a customs route does with quantities: whether it opens some, which routes take them, and what else can end them.                                                                   |
 | `cst.file_fit`           | 3       | Whether a purpose fits a customs route. A combination that is not here waits for a legal review, it is never taken as allowed.                                                          |
+| `cst.file_lot`           | 17      | Goods a customs file put under customs control, or goods of an earlier declaration from outside the app that a file takes over.                                                         |
+| `cst.file_move`          | 13      | What took goods out of customs control, or the last day customs gave, each with its proof. Never changed: a wrong line is taken back by another one.                                    |
 | `cst.file_route`         | 12      | The ways goods can take through customs, with the movement each one covers. The codes are of this app, not of the authority.                                                            |
 | `cst.file_step`          | 8       | The papers and tasks of a customs file, for the routes that need them.                                                                                                                  |
 

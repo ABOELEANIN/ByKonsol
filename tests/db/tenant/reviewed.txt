@@ -16,6 +16,7 @@ read | intel.maritime_data | account | public vessel data
 read | goods_services.duty_rate | account | customs tariff
 read | goods_services.entitlement_scheme | account | customs schemes
 read | cst.refused_goods_rule | account | the law of a country on refused goods, no organization's data
+read | cst.file_account | account | rules of the customs file: what each route does with quantities, no organization's data
 read | cst.file_fit | account | rules of the customs file: which purpose goes with which route, no organization's data
 read | cst.file_route | account | rules of the customs file: the routes through customs, no organization's data
 read | cst.file_step | account | rules of the customs file: the checklist of each route, no organization's data

@@ -1,6 +1,6 @@
 # How the tables hang together
 
-Made from the foreign keys of the database after migration `20261230235500_paper_for_engineering_exports` by `npm run db:docs`. Do not edit by hand. Links to the organization and to people
+Made from the foreign keys of the database after migration `20261231090000_goods_under_customs_control` by `npm run db:docs`. Do not edit by hand. Links to the organization and to people
 are left out: every table has them.
 
 ## Approved orders and shipments
@@ -88,7 +88,16 @@ erDiagram
   cst_customs_file_event ||--o{ cst_customs_file_event : "takes_back"
   cst_customs_file ||--o{ cst_customs_file_item : "file_id"
   cst_file_step ||--o{ cst_customs_file_item : "step"
+  cst_file_route ||--o{ cst_file_account : "route"
   cst_file_route ||--o{ cst_file_fit : "route"
+  cst_customs_file ||--o{ cst_file_lot : "file_id"
+  cst_file_account ||--o{ cst_file_lot : "account"
+  cst_file_move ||--o{ cst_file_lot : "from_move"
+  md_uom ||--o{ cst_file_lot : "uom"
+  ops_shipment_line ||--o{ cst_file_lot : "shipment_line_id"
+  cst_customs_file ||--o{ cst_file_move : "taker"
+  cst_file_lot ||--o{ cst_file_move : "lot_id"
+  cst_file_move ||--o{ cst_file_move : "takes_back"
 ```
 
 ## Declarations and places

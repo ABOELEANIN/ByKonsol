@@ -65,7 +65,7 @@ export function RulesTab({ m }: { m: Loaded }) {
               <Word>
                 {r.built === 'LEDGER'
                   ? 'A module keeps quantities and money'
-                  : 'This file only, no ledger of its own yet'}
+                  : 'This file keeps the quantities on the tab GOODS, no money'}
               </Word>
             </Td>
             <Td style={{ minWidth: 220 }}>
