@@ -72,10 +72,11 @@ supersedes it.
 | [0064](0064-trailers-and-container-types.md)                         | DOM has an open and a closed trailer; FCL has ten container types                           | Accepted |
 | [0065](0065-a-number-for-every-flow.md)                              | STEP 4 by flow: ACID, UCRD or a number of the app; at home the arrival has an hour          | Accepted |
 | [0066](0066-every-card-starts-closed.md)                             | Every card starts closed, on every page and visit                                           | Accepted |
-| [0067](0067-a-standard-tariff-for-fcl.md)                            | One standard tariff of demurrage and storage for every FCL import                           | Accepted |
+| [0067](0067-a-standard-tariff-for-fcl.md)                            | One standard tariff of demurrage and storage for every FCL import and export                | Accepted |
 | [0068](0068-orders-to-ship-by-week.md)                               | Orders with goods still to ship stand in front of the shipments, by week of readiness       | Accepted |
 | [0069](0069-mainland-or-zone-behind-the-name.md)                     | The name of an external organization of the own country ends with (MNL), (FZN) or (EZN)     | Accepted |
 | [0070](0070-a-truck-like-a-vessel.md)                                | A truck is known by its truck number and loading date, as a ship by vessel and voyage       | Accepted |
 | [0071](0071-one-list-of-shipment-statuses.md)                        | The Portal Super Admin sets what leads to each status of a shipment                         | Accepted |
+| [0072](0072-every-site-has-a-place.md)                               | Every site has a UN/LOCODE or a location of LOCATIONS & SITES                               | Accepted |
 
 Template: copy [`template.md`](template.md).

@@ -27,11 +27,18 @@ export type Rows = Record<Code, Row[]>
 
 /** The first thing that is still missing in a row; empty when it can be saved. */
 export function missingIn(code: Code, data: Values): string {
-  if (code === 'PRB') return data.BRN_NAME ? '' : 'Type the branch name'
+  if (code === 'PRB') {
+    if (!data.BRN_NAME) return 'Type the branch name'
+    return data.UNL_CODE || data.LOC_CODE ? '' : 'Choose a UN/LOCODE or a location for this site'
+  }
   if (!data.BRN_CODE) return 'Choose the branch'
   if (code === 'PDP') return data.PDP_NAME ? '' : 'Type the department name'
   return data.FULL_NAME ? '' : 'Type the full name'
 }
+
+/** The place of a branch in one word (docs/adr/0072); empty when it has none yet */
+export const placeOf = ({ LOC_CODE, UNL_CODE }: Values): string =>
+  LOC_CODE ? ['LOC', LOC_CODE].join(':') : UNL_CODE ? ['UNL', UNL_CODE].join(':') : ''
 
 /** The values as they are saved: no spaces around them, nothing empty, and the name of the chosen branch. */
 export function toSave(code: Code, data: Values, branches: Row[]): Values {

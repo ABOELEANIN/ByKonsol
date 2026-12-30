@@ -492,7 +492,7 @@ Empty: nobody.
 
 ## Database functions that change records
 
-69 functions changed a record of the organization for these people.
+68 functions changed a record of the organization for these people.
 
 | Function                                                               | For    |
 | ---------------------------------------------------------------------- | ------ |
@@ -519,7 +519,6 @@ Empty: nobody.
 | fn_itemx_price_remove(uuid,bigint)                                     | SL     |
 | fn_itemx_routing_save(uuid,jsonb,boolean)                              | SL     |
 | fn_itemx_scale_save(uuid,jsonb,boolean)                                | SL     |
-| fn_itemx_site_save(uuid,jsonb,boolean)                                 | SL     |
 | fn_layout_set_default(text,jsonb)                                      | S      |
 | fn_layouts_reset_all()                                                 | S      |
 | fn_learn_legal_add(text,text,text,date,date,text,text[],uuid[],text[]) | S      |

@@ -7,6 +7,7 @@ import {
   FIELD_ICONS,
   GROUP_ICONS,
   ICON_NAMES,
+  LOGISTICS_ICON,
   MODULE_ICONS,
   neededIcons,
   PAGE_ICONS,
@@ -122,6 +123,7 @@ export function iconEntries(): IconEntry[] {
   for (const p of [...top, ...groups.flatMap(g => g.items)])
     add(PAGE_ICONS[p.href], { place: 'Side menu', label: p.label })
   for (const g of groups) add(GROUP_ICONS[g.key], { place: 'Side menu', label: g.label })
+  add(LOGISTICS_ICON, { place: 'LOGISTICS MODULES', label: 'LOG' })
   for (const [code, name] of Object.entries(MODULE_ICONS)) add(name, { place: 'LOGISTICS MODULES', label: code })
   for (const [code, name] of Object.entries(COMPLIANCE_ICONS)) add(name, { place: 'COMPLIANCE MODULES', label: code })
   for (const kind of Object.keys(WORKFLOW_ICONS) as (keyof typeof WORKFLOW_ICONS)[])

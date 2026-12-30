@@ -1,4 +1,4 @@
-// Days at the port of arrival: the free days of the container count down (demurrage), the days in storage count up.
+// Days at the port of arrival, of an FCL export at the port of loading: the free days of the container count down (demurrage), the days in storage count up.
 import { fmtNum, type Ship } from './mapLib'
 
 const DAY = 86_400_000
@@ -23,11 +23,11 @@ export type PortBox = {
 }
 
 export type Port = {
-  /** arrived; nothing counts before that */
+  /** arrived, or for an export entered the port; nothing counts before that */
   at: string | null
-  /** the goods left the port */
+  /** the goods left the port, or for an export were loaded on the vessel */
   out: string | null
-  /** the empty containers were returned */
+  /** the empty containers were returned; for an export the same as `out` */
   back: string | null
   free?: number | null
   day?: number | null
@@ -129,14 +129,20 @@ function boxesOf(s: Ship): PortBox[] {
   return nos.map(no => ({ no, at: p.at, ends, back: p.back, out: p.out }))
 }
 
-function demurrageClock(b: PortBox, now: number): Clock {
+function demurrageClock(b: PortBox, now: number, isExport: boolean): Clock {
   const ends = time(b.ends)
   if (isNaN(ends)) return { color: GREEN, ms: 0, running: false, days: null, words: 'Free days not entered' }
   if (b.back) {
     const days = b.over ?? begun(time(b.back) - ends)
     return days
       ? { color: RED, ms: 0, running: false, days, words: 'days over the free days' }
-      : { color: GREEN, ms: 0, running: false, days: null, words: 'Returned in the free days' }
+      : {
+          color: GREEN,
+          ms: 0,
+          running: false,
+          days: null,
+          words: isExport ? 'Loaded in the free days' : 'Returned in the free days',
+        }
   }
   const left = ends - now
   if (left <= 0) return { color: RED, ms: -left, running: true, days: null, words: 'in demurrage' }
@@ -161,7 +167,7 @@ export function clocksOf(s: Ship, now: number): BoxClocks[] {
     .map(b => ({
       no: b.no || '',
       size: b.size || '',
-      demurrage: hasDemurrage(s) ? demurrageClock(b, now) : null,
+      demurrage: hasDemurrage(s) ? demurrageClock(b, now, s.direction === 'EXPORT') : null,
       stored: storageClock(b, s.port?.store_free ?? null, now),
     }))
 }

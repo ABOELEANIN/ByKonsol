@@ -95,7 +95,6 @@ export function useSideMenu(role: Role, canBuildProcesses: boolean, work?: Work)
   const customsOn = useCustomsOn()
   const features = useFeatures()
   const modulesOff = useModulesOff()
-  useModuleBadgeSplit()
   useAppearance()
   const { pages, top, groups } = visibleMenu({
     role,
@@ -104,6 +103,7 @@ export function useSideMenu(role: Role, canBuildProcesses: boolean, work?: Work)
     customsOn,
     allows: href => featureAllows(href, features) && moduleAllows(href, modulesOff),
   })
+  useModuleBadgeSplit(pages.map(p => p.href))
   const layout = useNavLayout()
   const pin = usePin()
   const phone = usePhoneMenu(path)

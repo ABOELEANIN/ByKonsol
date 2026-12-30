@@ -52,7 +52,7 @@ describe('custody', () => {
     can_edit: true,
     sites: [
       { site_code: 'HOME', name_en: 'Store', customs_regime: 'DOMESTIC' },
-      { site_code: 'FREE', name_en: 'Zone store', customs_regime: 'FREEZONE' },
+      { site_code: 'FREE', name_en: 'Zone store', customs_regime: 'FREEZONE', place: 'UNL:EGPSD' },
     ],
     schemes: [{ scheme_code: 'EG-TAD', kind: 'TEMPORARY_ADMISSION' }],
     custody: [{ item_code: 'YARN', lot_no: 'L1', balance_qty: 5, uom: 'KGM', deadline: '2026-12-30', days_left: 6 }],

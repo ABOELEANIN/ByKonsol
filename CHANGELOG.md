@@ -7,12 +7,14 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
-- The 1 % for goods exported under an own trademark from 1 November 2026 names its paper, the new export support programme for engineering industries. It stays not confirmed: the paper covers that sector only.
+- The badge CST stands beside COMPLIANCE MODULES, because all compliance modules start from Customs, and a new badge LOG stands beside LOGISTICS MODULES, in the side menu and in SYSTEM SETTINGS. CST opens CUSTOMS and LOG opens SHIPMENTS.
 - ALL SETTINGS has the card SHIPMENT STATUS SETTINGS for the Portal Super Admin: the name and colour of each status on My MAP, and which recorded events lead to it for imports, exports and mainland shipments.
 - Master Data has the list EVENT CODE: every event that is recorded for a shipment, in 12 languages.
 - The page of a shipment has the card DATES OF THE STATUS, where the actual dates behind its status are corrected.
 - A truck is known by its truck number and truck loading date, as a ship is by vessel and voyage. STEP 4 and the portal of the service provider ask for both, the road consignment note shows them, and shipments
   of one organization with the same two travel in one truck on My MAP.
+- Every site has a defined place: a UN/LOCODE, or a location from LOCATIONS & SITES that can be added in the same form. It is asked for sites of organizations and external organizations, customs sites and
+  warehouses. The card SITES WITHOUT A PLACE on the page LOCATIONS & SITES lists the older sites that still need one. A location can have a latitude and a longitude for My MAP.
 - External organizations of the own country show where they are behind their name, on every page and on My MAP: (MNL) mainland, (FZN) free zone, (EZN) economic zone. It is chosen in the window of the
   organization, part MAINLAND OR ZONE. Printed papers and files keep the registered name.
 - My MAP says Arrived for a shipment that reached its port, airport or site, no longer Arrived at port, in all 12 languages.
@@ -113,6 +115,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - The parts of THE PLAN, every mode of transport and every type of equipment have their own icon, and My MAP shows a Domestic Express (DEX)
   shipment as a courier van.
 - LANDED COST: the consignments show and are filtered by mode of transport (All, Sea, Air, Road, Rail, Express) and port of discharge.
+- The 1 % for goods exported under an own trademark from 1 November 2026 names its paper, the new export support programme for engineering industries. It stays not confirmed: the paper covers that sector only.
 - Export support adds an incentive for goods exported under an own registered trademark: 2 % of the value for exports released up to 31 October 2026,
   1 % from 1 November 2026. SUPPORT PROGRAMMES keeps the trademarks and the rates with their days; a claim suggests the trademark of the brand.
 - TEMPORARY ADMISSION: duty and VAT stay suspended until a letter of the Industrial Control Authority accepts what the export used, waste included, and
@@ -242,8 +245,10 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
   the workflow editor, the form builder, My MAP, the top bar and the website.
 - My MAP has two running timers for each container of an import by sea, with days, hours, minutes and seconds: demurrage counts down the free days that are left, then the time over them, and
   storage counts up the time in the port. The list and the close-up show the most urgent container. Demurrage is counted for FCL only.
-- A standard tariff counts for every FCL import without a contract, a chosen tariff or typed values: demurrage 14 free days, then 50 USD a day for 20 feet and 80 USD for 40 feet; storage from the
-  first day, 250 EGP for 20 feet and 400 EGP for 40 feet. My MAP, the landed cost and the page of the contracts show it.
+- A standard tariff counts for every FCL import without a contract, a chosen tariff or typed values: demurrage 14 free days, then 50 USD a day for 20 feet and 80 USD for 40 or 45 feet; storage from the
+  first day, 250 EGP for 20 feet and 400 EGP for 40 or 45 feet. My MAP, the landed cost and the page of the contracts show it.
+- The standard tariff and the two timers count for FCL exports too: at the port of loading, from the day the containers entered the port until they are loaded on the vessel. The card DEMURRAGE AND STORAGE of
+  an export takes both dates.
 
 ### Documentation
 

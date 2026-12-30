@@ -135,6 +135,18 @@ const press = (button: Locator, result: Locator) =>
     await expect(result).toBeVisible({ timeout: 4000 })
   }).toPass()
 
+/** Gives the site in a form its place, a UN/LOCODE (docs/adr/0070) */
+/** The list LOCATIONS & SITES, when no other test has made it yet */
+const locationList = () =>
+  screenSql(`insert into public.mdx_tables (code, title, grp, kind, scope, cols, key_cols, access)
+    select 'LOC', 'LOCATIONS & SITES', 'MASTER DATA', 'Master', 'company', '[{"n": "LOC_CODE", "t": "text"}, {"n": "LOC_NAME", "t": "text"}]', '{LOC_CODE}', '{"lm": "O", "int": "R", "ext": "O"}'
+     where not exists (select 1 from public.mdx_tables where code = 'LOC')`)
+
+async function choosePlace(form: Locator, words = 'EGZZP') {
+  await form.getByPlaceholder('UN/LOCODE, city or location').fill(words)
+  await form.getByRole('option', { name: words }).click()
+}
+
 async function signIn(page: Page, who: string) {
   // after the sign-in the app opens the start page of the person by itself; when that comes late, it can break off
   // the page the test asks for: then that page is asked for once more
@@ -1429,6 +1441,7 @@ test.describe('the window of one external organization', () => {
     const { drawer, field, save, edit } = await open(page)
     await drawer.getByRole('button', { name: /ADD SITE/i }).click()
     await field('Site name').fill('Mill')
+    await choosePlace(drawer)
     await field('City').fill('giza')
     await save()
     await expect.poll(city).toBe('Giza')
@@ -1743,9 +1756,10 @@ test('a portal admin edits every detail of an organization, also of one in the g
   await press('+ ADD ADDRESS')
   await drawer.getByLabel(/^NAME/).fill('Mill 1')
   await drawer.getByLabel('SITE TYPE').selectOption('WHS')
+  await choosePlace(drawer)
   await drawer.getByLabel('CITY').fill('Tanta')
   await press('SAVE')
-  await expect(row('Mill 1')).toContainText('Warehouse · Tanta · Egypt')
+  await expect(row('Mill 1')).toContainText('Warehouse · EGZZP · Zz place · Tanta · Egypt')
   await press('+ ADD CONTACT')
   await drawer.getByLabel(/^FULL NAME/).fill('Salma Quiet')
   await drawer.getByLabel('SITE', { exact: true }).selectOption({ label: 'Mill 1' })
@@ -3874,6 +3888,7 @@ test('goods and services setup: categories, routings, price lists and sites are 
   await button('+ NEW SITE').click()
   await field('SITE CODE').fill('setsite')
   await field('NAME').fill('Test site')
+  await choosePlace(drawer)
   await save()
   await says('Site added')
   expect(screenSql(`select count(*) from goods_services.site where site_code = 'SETSITE'`)).toBe('1')
@@ -3970,6 +3985,7 @@ test('goods and services setup: nothing of one price list, type or organization 
     await button('+ NEW SITE').click()
     await field('SITE CODE').fill(code)
     await field('NAME').fill(`Site ${code}`)
+    await choosePlace(drawer)
     await drawer.getByRole('button', { name: 'SAVE', exact: true }).click()
     await expect(drawer).toHaveCount(0)
   }
@@ -5100,7 +5116,7 @@ test('an external organization keeps its branches, departments and people at a c
     screenSql(`insert into public.mdx_tables (code, title, grp, kind, cols, key_cols, source, access, position) values
       ('${code}', '${title}', 'Custom', 'Master', '${JSON.stringify(cols)}', '{${cols[0].n}}', 'mdm', '${own}', ${at})`)
   }
-  table('PRB', 'Branches', 1, 'BRN_CODE PRT_CODE PRT_NAME CNT_CODE BTY_CODE BRN_NAME CITY ACTIVE')
+  table('PRB', 'Branches', 1, 'BRN_CODE PRT_CODE PRT_NAME CNT_CODE BTY_CODE BRN_NAME LOC_CODE UNL_CODE CITY ACTIVE')
   table('PDP', 'Departments', 2, 'PDP_CODE PRT_CODE PRT_NAME CNT_CODE BRN_CODE BRN_NAME PDP_NAME ACTIVE')
   table('PUS', 'People', 3, 'PUS_CODE PRT_CODE PRT_NAME CNT_CODE BRN_CODE BRN_NAME PDP_CODE FULL_NAME ACTIVE')
   addPerson('vendor_admin', 'stakeholder_admin', 'manager')
@@ -5130,9 +5146,13 @@ test('an external organization keeps its branches, departments and people at a c
   await says('Type the branch name')
   await drawer.getByLabel('BRN NAME').fill(' Port office ')
   await save()
+  await says('Choose a UN/LOCODE or a location for this site')
+  await choosePlace(drawer)
+  await save()
   await expect(row('Port office')).toHaveCount(1)
   await add('BRANCH')
   await drawer.getByLabel('BRN NAME').fill('Mill')
+  await choosePlace(drawer)
   await save()
   await expect(row('Mill')).toHaveCount(1)
   await main.getByRole('button', { name: /^DEPARTMENTS/ }).click()
@@ -6569,7 +6589,7 @@ test.describe('customs with a second person', () => {
     const issue = (part: string, qty: number) =>
       `select public.fn_ica_move_save(jsonb_build_object('order_id', ${order}, 'kind', 'ISSUE', 'item_code', '${no}M', 'lot_no', (select z.lot_no from goods_services.lot z join cst.declaration_line l on l.id = z.declaration_line_id join cst.declaration d on d.id = l.declaration_id where d.declaration_no = '${no}${part}'), 'qty', ${qty}, 'moved_on', '2001-05-05'))`
     asPerson(`select public.fn_module_save('CST', true), public.fn_module_save('ICA', true),
-      public.fn_cmp_site_save(null, '{"site_code": "SH1", "name_en": "Store of shared orders", "customs_regime": "DOMESTIC"}') is not null,
+      public.fn_cmp_site_save(null, '{"site_code": "SH1", "place": "UNL:EGZZP", "name_en": "Store of shared orders", "customs_regime": "DOMESTIC"}') is not null,
       public.fn_cst_declaration_save('${JSON.stringify(icd('A', '01'))}'), public.fn_cst_declaration_save('${JSON.stringify(icd('B', '04'))}');
     select public.fn_cmp_icd_receive(null, id, 'SH1') is not null from cst.declaration where declaration_no in ('${no}A', '${no}B');
     select public.fn_ica_order_save('{"order_no": "${no}", "item_code": "${no}P", "planned": 100, "started_on": "2001-05-01"}');
@@ -6719,7 +6739,7 @@ test.describe('customs with a second person', () => {
     insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status)
       select core.tenant_org(tenant_id), '${no}', '${no}', 'UNSORTED', 'KG', 'DRAFT' from public.users where username = 'manager'`)
     asPerson(`select public.fn_module_save('CST', true), public.fn_module_save('LCM', true),
-      public.fn_cmp_site_save(null, '{"site_code": "LA1", "name_en": "Adjusted store", "customs_regime": "DOMESTIC"}') is not null,
+      public.fn_cmp_site_save(null, '{"site_code": "LA1", "place": "UNL:EGZZP", "name_en": "Adjusted store", "customs_regime": "DOMESTIC"}') is not null,
       public.fn_cst_declaration_save('${JSON.stringify(icd)}');
     select public.fn_cmp_icd_receive(null, (select id from cst.declaration where declaration_no = '${no}'), 'LA1') is not null;
     select public.fn_obl_treatment_save('{"component": "DUTY", "regime": "HOME_USE", "accounting": "COST_OF_GOODS", "recovery": "NO", "basis": "Accounting policy", "account": "1310", "valid_from": "2020-01-01"}')
@@ -6848,7 +6868,7 @@ test.describe('customs with a second person', () => {
       select core.tenant_org(tenant_id), '${no}', '${no}', 'UNSORTED', 'KG', 'DRAFT' from public.users where username = 'manager';
     select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false) from public.users where username = 'manager';
     select public.fn_module_save('CST', true), public.fn_module_save('IDA', true),
-      public.fn_cmp_site_save(null, '{"site_code": "TR1", "name_en": "Traced store", "customs_regime": "DOMESTIC"}') is not null,
+      public.fn_cmp_site_save(null, '{"site_code": "TR1", "place": "UNL:EGZZP", "name_en": "Traced store", "customs_regime": "DOMESTIC"}') is not null,
       public.fn_cst_declaration_save('${JSON.stringify(icd(`${no}H`, 'HOME_USE'))}'), public.fn_cst_declaration_save('${JSON.stringify(icd(`${no}D`, 'DRAWBACK'))}');
     select public.fn_cmp_icd_receive(null, id, 'TR1') is not null from cst.declaration where declaration_no in ('${no}H', '${no}D')`)
     await signIn(page, 'manager')
@@ -7025,7 +7045,7 @@ test.describe('customs with a second person', () => {
     insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status)
       select core.tenant_org(tenant_id), '${no}', 'Material', 'UNSORTED', 'KG', 'DRAFT' from public.users where username = 'manager';
     select public.fn_module_save('CST', true), public.fn_module_save('DRW', true),
-      public.fn_cmp_site_save(null, '{"site_code": "DR1", "name_en": "Store"}') is not null,
+      public.fn_cmp_site_save(null, '{"site_code": "DR1", "place": "UNL:EGZZP", "name_en": "Store"}') is not null,
       public.fn_cst_declaration_save('${JSON.stringify(icd)}'), public.fn_cst_declaration_save('${JSON.stringify(ecd)}');
     select public.fn_cmp_icd_receive(null, (select id from cst.declaration where declaration_no = '${no}'), 'DR1') is not null;
     select public.fn_rcv_payment_save(jsonb_build_object('declaration_id', d.id, 'paid_on', '${daysAgo(20)}', 'payment_ref', 'R-1',
@@ -7530,7 +7550,7 @@ test.describe('customs with a second person', () => {
     insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status)
       select core.tenant_org(tenant_id), '${no}', 'Zone material', 'UNSORTED', 'KG', 'DRAFT' from public.users where username = 'manager';
     select public.fn_module_save('CST', true), public.fn_module_save('EZN', true),
-      public.fn_cmp_site_save(null, '{"site_code": "EZ1", "name_en": "Zone factory", "customs_regime": "ECONOMIC_ZONE"}') is not null,
+      public.fn_cmp_site_save(null, '{"site_code": "EZ1", "place": "UNL:EGZZP", "name_en": "Zone factory", "customs_regime": "ECONOMIC_ZONE"}') is not null,
       public.fn_cst_declaration_save('${JSON.stringify(icd)}');
     select public.fn_cmp_icd_receive(null, (select id from cst.declaration where declaration_no = '${no}'), 'EZ1') is not null`)
     screenSql(`update cst.declaration_tax set rate_pct = 10 where tax_type = 'DUTY' and line_id in
@@ -7801,7 +7821,7 @@ test.describe('customs with a second person', () => {
     insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status, is_manufacturable)
       select core.tenant_org(tenant_id), c, c, 'UNSORTED', 'KG', 'DRAFT', c like '%-OUT' from public.users, unnest(array['${no}', '${no}-OUT']) c where username = 'manager';
     select public.fn_module_save('CST', true), public.fn_module_save('COO', true),
-      public.fn_cmp_site_save(null, '{"site_code": "OR1", "name_en": "Origin store", "customs_regime": "DOMESTIC"}') is not null,
+      public.fn_cmp_site_save(null, '{"site_code": "OR1", "place": "UNL:EGZZP", "name_en": "Origin store", "customs_regime": "DOMESTIC"}') is not null,
       public.fn_cst_declaration_save('${JSON.stringify(icd)}');
     select public.fn_cmp_icd_receive(null, (select id from cst.declaration where declaration_no = '${no}'), 'OR1') is not null;
     select public.fn_recipe_save(tenant_id, '${JSON.stringify(recipe)}') from public.users where username = 'manager';
@@ -7992,7 +8012,7 @@ test('landed cost: a freight invoice is divided over the goods, and each contain
   insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status)
     select core.tenant_org(tenant_id), '${no}', '${no}', 'UNSORTED', 'KG', 'DRAFT' from public.users where username = 'manager';
   select public.fn_module_save('CST', true), public.fn_module_save('LCM', true),
-    public.fn_cmp_site_save(null, '{"site_code": "LC1", "name_en": "Landed store", "customs_regime": "DOMESTIC"}') is not null,
+    public.fn_cmp_site_save(null, '{"site_code": "LC1", "place": "UNL:EGZZP", "name_en": "Landed store", "customs_regime": "DOMESTIC"}') is not null,
     public.fn_cst_declaration_save('${JSON.stringify(icd)}');
   select public.fn_cmp_icd_receive(null, (select id from cst.declaration where declaration_no = '${no}'), 'LC1') is not null;
   select public.fn_contract_save(null, '{"party_kind": "FFWD", "party_name": "Carrier", "contract_no": "C-${no}", "valid_from": "2026-01-01", "currency": "EGP"}');
@@ -8263,6 +8283,7 @@ test('custody: a lot, a release, and an export that is saved once and as it was 
   await main.getByRole('button', { name: '+ NEW SITE' }).click()
   await field('SITE CODE').fill(site)
   await field('NAME').fill('Test site')
+  await choosePlace(form)
   await form.getByRole('button', { name: 'SAVE' }).click()
   await expect(form).toHaveCount(0)
   await main.getByRole('button', { name: '+ NEW IMPORTED LOT' }).click()
@@ -8450,6 +8471,20 @@ test('left and right follow the language: the menu and its button, on a phone an
       await context.close()
     }
   }
+})
+
+test('side menu: LOG beside LOGISTICS MODULES opens SHIPMENTS, CST beside COMPLIANCE MODULES opens CUSTOMS', async ({
+  page,
+}) => {
+  await signIn(page, 'manager')
+  await page.goto('/profile')
+  const side = page.locator('#byk-side')
+  const badge = (title: string, code: string) =>
+    side.locator('[data-byk-mb="h"]').filter({ hasText: title }).getByRole('link', { name: code, exact: true })
+  await badge('LOGISTICS MODULES', 'LOG').click()
+  await expect(page).toHaveURL(/\/shipments$/)
+  await badge('COMPLIANCE MODULES', 'CST').click()
+  await expect(page).toHaveURL(/\/customs$/)
 })
 
 test('side menu: opened groups are remembered, and on a phone the keyboard goes in and out with it', async ({
@@ -12244,9 +12279,7 @@ test('goods, bills of material, external organizations and locations: read from 
   page,
 }) => {
   partnerRights()
-  screenSql(`insert into public.mdx_tables (code, title, grp, kind, scope, cols, key_cols, access)
-    select 'LOC', 'LOCATIONS & SITES', 'MASTER DATA', 'Master', 'company', '[{"n": "LOC_CODE", "t": "text"}, {"n": "LOC_NAME", "t": "text"}]', '{LOC_CODE}', '{"lm": "O", "int": "R", "ext": "O"}'
-     where not exists (select 1 from public.mdx_tables where code = 'LOC')`)
+  locationList()
   screenSql(`insert into public.organization_columns (tenant_id, target, col_key, label, col_type, options)
     select tenant_id, 'ITM', 'X_USED_IN', 'Used in', 'lookup', '{"table": "ITM"}' from public.users where username = 'other_manager'`)
   await signIn(page, 'other_manager')
@@ -12323,6 +12356,38 @@ test('goods, bills of material, external organizations and locations: read from 
   screenSql(
     `update public.organization_order_settings set item_mode = 'BOTH', bom_mode = 'BOTH', ext_mode = 'BOTH', loc_mode = 'BOTH'`,
   )
+})
+
+test('a site without a place: it is listed, a new location is made for it, and it leaves the list', async ({
+  page,
+}) => {
+  locationList()
+  screenSql(`insert into core.org_locations (org_uid, name_ar, name_en, country_code)
+    select o.org_uid, 'Nowhere store', 'Nowhere store', 'EG' from core.organizations o where o.organization_id = t.id('NILE')`)
+  await signIn(page, 'manager')
+  await page.goto('/admin/locations')
+  const main = page.getByRole('main')
+  const form = page.getByRole('dialog')
+  await main.getByText('SITES WITHOUT A PLACE').click()
+  await main.getByPlaceholder('Search organization, site or city').fill('nowhere st')
+  await expect(main.locator('tbody tr', { hasText: 'Nowhere store' })).toHaveCount(1)
+  await main.getByRole('button', { name: 'CHOOSE PLACE' }).first().click()
+  await expect(form.getByRole('button', { name: 'SAVE', exact: true })).toBeDisabled()
+  await form.getByRole('button', { name: '+ NEW LOCATION' }).click()
+  const fill = (label: string, value: string) => form.getByLabel(label, { exact: false }).first().fill(value)
+  await fill('LOCATION CODE', 'some-1')
+  await fill('NAME', 'Somewhere yard')
+  await fill('CITY', 'Somewhere')
+  await fill('LATITUDE', '30')
+  await form.getByRole('button', { name: 'ADD LOCATION' }).click()
+  await expect(form.getByText('Give both latitude and longitude, or neither')).toBeVisible()
+  await fill('LONGITUDE', '31')
+  await form.getByRole('button', { name: 'ADD LOCATION' }).click()
+  await expect(form.getByText('SOME-1 · Somewhere yard')).toBeVisible()
+  await form.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(form).toHaveCount(0)
+  await expect(main.getByText('Nowhere store')).toHaveCount(0)
+  expect(screenSql(`select place_loc from core.org_locations where name_en = 'Nowhere store'`)).toBe('SOME-1')
 })
 
 test('registration: an address that is none, no mail service, a refusal, and the link that was sent', async ({
@@ -12807,6 +12872,7 @@ test('from an approved order to Finance: every step on its own page, by the peop
   await clerk.main.getByRole('button', { name: '+ NEW SITE' }).click()
   await clerk.field('SITE CODE').fill(no)
   await clerk.field('NAME').fill('Store of the test')
+  await choosePlace(clerk.form)
   await clerk.press('SAVE')
   await expect(clerk.form).toHaveCount(0)
   await clerk.main.getByRole('button', { name: 'IMPORT DECLARATIONS (ICD)' }).click()
