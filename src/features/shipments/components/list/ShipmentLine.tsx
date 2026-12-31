@@ -6,6 +6,7 @@ import { PlusBox } from '@/shared/ui/Collapse'
 import { FromTo } from '@/shared/ui/FromTo'
 import { LoadSign } from '@/shared/ui/LoadSign'
 import { Sign } from '@/shared/ui/Sign'
+import { When } from '@/shared/ui/TimeZone'
 import { dayText } from '@/shared/lib/when'
 import { datesOf, isAsked, isMoving, waitsFor, type BoardRow } from '../../lib/board'
 import { NEEDS } from '../../lib/load'
@@ -37,13 +38,16 @@ function Standing({ r, tab }: Pick<Props, 'r' | 'tab'>) {
     ) : (
       <span style={{ ...text, color: '#22C55E' }}>Ready to be loaded</span>
     )
-  if (!isMoving(tab)) return <span style={dim}>{r.closed ? day(r.closed) : null}</span>
+  if (!isMoving(tab)) return <span style={dim}>{r.closed ? <When at={r.closed} day /> : null}</span>
   return (
     <>
       <span style={{ ...text, display: 'block', fontWeight: 600 }}>{waitsFor(r)}</span>
       {r.due && (
         <span style={{ ...dim, ...(r.late && { color: LATE, fontWeight: 700 }) }}>
-          <span>{r.late ? 'LATE' : 'DUE'}</span> <span translate="no">{day(r.due)}</span>
+          <span>{r.late ? 'LATE' : 'DUE'}</span>{' '}
+          <span translate="no">
+            <When at={r.due} day />
+          </span>
         </span>
       )}
     </>
