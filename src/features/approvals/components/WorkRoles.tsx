@@ -4,7 +4,7 @@ import { todayIso } from '@/shared/lib/format'
 import { Badge, Btn, C, Empty, Field, Input, Select, Td } from '@/shared/ui/kit'
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
-import { Card, grid, Hint, nowrap, RecordWindow, Table, Value, Word } from '@/shared/ui/register'
+import { Card, grid, Hint, nowrap, RecordWindow, Table, Typed, Value, Word } from '@/shared/ui/register'
 import type { Loaded } from '../hooks/useApprovals'
 import { useWorkRoles, type Roles } from '../hooks/useWorkRoles'
 import { AREAS, GRANT, grantForm, levelsFor, roleName, type Grant, type GrantForm, type Level } from '../lib/workRoles'
@@ -28,7 +28,7 @@ function GrantRow({ m, g }: { m: Roles; g: Grant }) {
         <Value>{g.by ?? '—'}</Value>
       </Td>
       <Td>
-        <Value>{g.ended_why ?? g.note ?? '—'}</Value>
+        <Typed>{g.ended_why ?? g.note ?? '—'}</Typed>
       </Td>
       <Td>
         <Badge color={TONE[state.tone]}>{state.label}</Badge>

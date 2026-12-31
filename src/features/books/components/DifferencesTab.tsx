@@ -2,7 +2,7 @@ import { Money } from '@/features/obligations/parts'
 import { downloadCsv } from '@/shared/lib/download'
 import { Badge, Btn, C, Empty, Td } from '@/shared/ui/kit'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
-import { Card, Hint, nowrap, Table, Value, Word } from '@/shared/ui/register'
+import { Card, Hint, nowrap, Table, Typed, Value, Word } from '@/shared/ui/register'
 import type { Loaded } from '../hooks/useBooks'
 import { CAUSES, ENTRY_STATES, forTheBooks, MISFITS, nameIn, pending, type Difference, type Entry } from '../lib/books'
 
@@ -104,7 +104,7 @@ function State({ e }: { e: Entry }) {
         </div>
       )}
       <div style={{ color: C.faint, fontSize: 12 }}>
-        <Value>{[e.by, e.decider, e.note].filter(Boolean).join(' · ')}</Value>
+        <Typed>{[e.by, e.decider, e.note].filter(Boolean).join(' · ')}</Typed>
       </div>
     </Td>
   )

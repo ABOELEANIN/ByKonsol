@@ -31,9 +31,10 @@ const split = (s: string) => {
 }
 const firstWord = (k: string) => k.split(' ', 1)[0]
 const MONTHS = 'Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec'
-// "23 Dec 2026", "Dec 23, 2026", with or without a time behind it
-const DAY_FIRST = new RegExp(`^(\\d{1,2}) (${MONTHS}) (\\d{4})(,? \\d{1,2}:\\d{2}.{0,6})?$`)
-const MONTH_FIRST = new RegExp(`^(${MONTHS}) (\\d{1,2}), (\\d{4})(,? \\d{1,2}:\\d{2}.{0,6})?$`)
+// "23 Dec 2026", "Dec 23, 2026", "Dec 23, 10:00 AM", with or without a time behind it
+const TIME = '(,? \\d{1,2}:\\d{2}.{0,6})?'
+const DAY_FIRST = new RegExp(`^(\\d{1,2}) (${MONTHS})(?: (\\d{4}))?${TIME}$`)
+const MONTH_FIRST = new RegExp(`^(${MONTHS}) (\\d{1,2})(?:, (\\d{4}))?${TIME}$`)
 
 /** A date that the app wrote in English, in the language of the page. The time stays as it is. */
 function lookDate(core: string): string | undefined {
@@ -41,11 +42,12 @@ function lookDate(core: string): string | undefined {
   const b = a ? null : MONTH_FIRST.exec(core)
   const [day, month, year, time] = a ? [a[1], a[2], a[3], a[4]] : b ? [b[2], b[1], b[3], b[4]] : []
   if (!month) return undefined
-  const date = new Date(Date.UTC(Number(year), MONTHS.split('|').indexOf(month), Number(day)))
+  // a year with a 29 February stands in for the one that was left out
+  const date = new Date(Date.UTC(Number(year ?? 2024), MONTHS.split('|').indexOf(month), Number(day)))
   const text = new Intl.DateTimeFormat(LANG, {
     day: 'numeric',
     month: 'short',
-    year: 'numeric',
+    ...(year && { year: 'numeric' }),
     timeZone: 'UTC',
     numberingSystem: 'latn',
   }).format(date)
@@ -159,10 +161,36 @@ function lookParts(m: Dict, core: string, depth: number): string | undefined {
   }
   return undefined
 }
+/** The word of a state as the database writes it: HOME_USE. Names of columns (ORDER_NO) stay: a file is read by them. */
+function lookState(m: Dict, core: string): string | undefined {
+  if (!/^[A-Z]+(_[A-Z]+)+$/.test(core) || /_(CODE|NAME|NO|ID|DATE|PRICE|AR|EN)$/.test(core)) return undefined
+  return m.exact.get(key(core.replace(/_/g, ' ')))
+}
+/** Known texts put together: "Side menu: SHIPMENTS", "MY MAP (Full screen)", "VENDOR, CUSTOMER", "REPORTS › SPEED" */
+function lookTogether(m: Dict, core: string, depth: number): string | undefined {
+  const all = (texts: string[]) => {
+    const out = texts.map(t => translateText(m, t, depth + 1))
+    return out.every((t, i) => t !== texts[i] || !/[A-Za-z]{2}/.test(t)) ? out : undefined
+  }
+  const extra = /^(.+) \(([^()]+)\)$/.exec(core)
+  const both = extra && all([extra[1], extra[2]])
+  if (both) return `${both[0]} (${both[1]})`
+  for (const sep of [' › ', ': ', ', ']) {
+    const out = core.includes(sep) ? all(core.split(sep)) : undefined
+    if (out) return out.join(LANG === 'ar' && sep === ', ' ? '، ' : sep)
+  }
+  return undefined
+}
 function look(m: Dict, core: string, depth: number): string | undefined {
-  const hit = m.exact.get(key(core)) ?? (lookDate(core) || undefined) ?? lookNumbers(m, core) ?? lookCounted(m, core)
+  const hit =
+    m.exact.get(key(core)) ?? lookNumbers(m, core) ?? lookDate(core) ?? lookCounted(m, core) ?? lookState(m, core)
   if (hit !== undefined || depth >= 2) return hit
-  return lookExample(m, core, depth) ?? lookPattern(m, core, depth) ?? lookParts(m, core, depth)
+  return (
+    lookExample(m, core, depth) ??
+    lookPattern(m, core, depth) ??
+    lookParts(m, core, depth) ??
+    lookTogether(m, core, depth)
+  )
 }
 
 let LANG = 'en'

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { todayIso } from '@/shared/lib/format'
 import { Badge, Btn, C, Empty, Field, Select, Td } from '@/shared/ui/kit'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
-import { grid, Hint, nowrap, num, Table, Value, Word } from '@/shared/ui/register'
+import { grid, Hint, nowrap, num, Table, Typed, Value, Word } from '@/shared/ui/register'
 import type { MakingTab } from '../hooks/useMaking'
 import type { Zones } from '../hooks/useZones'
 import {
@@ -73,7 +73,7 @@ function Moves({ t, busy, o }: { t: MakingTab; busy: boolean; o: Order }) {
                 </div>
               )}
               <div style={{ color: C.faint, fontSize: 12 }}>
-                <Value>{r.reason || ''}</Value>
+                <Typed>{r.reason || ''}</Typed>
               </div>
             </Td>
             <Td style={{ color: C.text }}>

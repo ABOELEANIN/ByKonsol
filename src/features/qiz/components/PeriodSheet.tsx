@@ -3,7 +3,7 @@ import { downloadCsv } from '@/shared/lib/download'
 import { Btn, C, Empty, Input, Td } from '@/shared/ui/kit'
 import { Waiting } from '@/shared/ui/NoAnswer'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
-import { Card, Hint, nowrap, num, Table, Value } from '@/shared/ui/register'
+import { Card, Hint, nowrap, num, Table, Typed, Value } from '@/shared/ui/register'
 import type { QizPage } from '../hooks/useQiz'
 import {
   CONTENTS,
@@ -166,7 +166,7 @@ export function PeriodSheet({ m, p }: { m: QizPage; p: Period }) {
           <Closing m={m} p={p} />
           {p.note && (
             <div style={{ whiteSpace: 'pre-line', color: C.sec, fontSize: 13, marginTop: 8 }}>
-              <Value>{p.note}</Value>
+              <Typed>{p.note}</Typed>
             </div>
           )}
         </div>

@@ -5,7 +5,7 @@ import { Calculation } from '@/shared/ui/Calculation'
 import { Btn, C, Empty, Td } from '@/shared/ui/kit'
 import { PaperList } from '@/shared/ui/PaperList'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
-import { nowrap, Table, Value, Word } from '@/shared/ui/register'
+import { nowrap, Table, Typed, Value, Word } from '@/shared/ui/register'
 import type { Loaded } from '../hooks/useSettlements'
 import { editSettlement, newStep, type Asked } from '../lib/forms'
 import { ACTIONS, AMOUNTS, type Kept, type Settlement } from '../lib/settlements'
@@ -56,7 +56,7 @@ function Payments({ m, s }: Shown) {
             <Value>{p.paid_on}</Value>
           </Td>
           <Td>
-            <Value>{[p.receipt, p.undone_why].filter(Boolean).join(' · ')}</Value>
+            <Typed>{[p.receipt, p.undone_why].filter(Boolean).join(' · ')}</Typed>
           </Td>
           <Money n={p.duty} />
           <Money n={p.charge} />
@@ -232,7 +232,7 @@ export function SettlementWindow({ m, s }: Shown) {
                 <Word>{labelIn(ACTIONS, e.action)}</Word>
               </Td>
               <Td>
-                <Value>{[e.reference, e.note].filter(Boolean).join(' · ')}</Value>
+                <Typed>{[e.reference, e.note].filter(Boolean).join(' · ')}</Typed>
               </Td>
               <Td>
                 <Value>{e.by ?? ''}</Value>

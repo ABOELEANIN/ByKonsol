@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { todayIso } from '@/shared/lib/format'
 import { Btn, C, Empty, Field, Td } from '@/shared/ui/kit'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
-import { grid, Hint, nowrap, num, Table, Value, Word } from '@/shared/ui/register'
+import { grid, Hint, nowrap, num, Table, Typed, Value, Word } from '@/shared/ui/register'
 import type { Home, Ica } from '../hooks/useIca'
 import { labelIn, qty, type Opt } from '../lib/ica'
 import { editOrder, inWork, isVoid, moveForm, MOVES, NAMES_LOSS, type Order } from '../lib/making'
@@ -95,7 +95,7 @@ function Moves({ m, home, o }: Props) {
             </Value>
           </Td>
           <Td>
-            <Value>{[x.reference, x.reason].filter(Boolean).join(' · ')}</Value>
+            <Typed>{[x.reference, x.reason].filter(Boolean).join(' · ')}</Typed>
           </Td>
           <Td>
             <Value>{x.by || ''}</Value>

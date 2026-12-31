@@ -71,6 +71,26 @@ describe('translateText', () => {
     expect(screen('de', {})('5 May 2026')).toBe('5. Mai 2026')
     expect(t('23 Dec 2026 Trading')).toBe('23 Dec 2026 Trading')
   })
+  it('writes a date without its year, and the word of a state as the database keeps it', () => {
+    const t = screen('fr', { 'HOME USE': 'MISE À LA CONSOMMATION', 'ORDER NO': 'N° DE COMMANDE' })
+    expect(t('Dec 23, 10:00 AM')).toBe('23 déc., 10:00 AM')
+    expect(t('HOME_USE')).toBe('MISE À LA CONSOMMATION')
+    for (const s of ['ORDER_NO', 'SOME_CODE', 'NOT_KNOWN']) expect(t(s)).toBe(s)
+  })
+  it('puts known texts together, and leaves them alone when one part is not known', () => {
+    const words = {
+      VENDOR: 'مورد',
+      CUSTOMER: 'عميل',
+      REPORTS: 'التقارير',
+      'MY MAP': 'خريطتي',
+      'Full screen': 'ملء الشاشة',
+    }
+    const t = screen('ar', words)
+    expect(t('VENDOR, CUSTOMER')).toBe('مورد، عميل')
+    expect(t('REPORTS › VENDOR')).toBe('التقارير › مورد')
+    expect(t('MY MAP (Full screen)')).toBe('خريطتي (ملء الشاشة)')
+    for (const s of ['VENDOR, Nile Foods', 'Nile Foods (VENDOR)']) expect(t(s)).toBe(s)
+  })
   it('leaves data alone', () => {
     const t = screen('fr', { 'Remove {a}': 'Retirer {a}', 'In {a}': 'Dans {a}', 'NEW {a}': 'NOUVEAU {a}' })
     for (const s of ['Nile Foods', 'New Cairo Trading', 'In transit since Monday', 'INV-1 · 2026-12-05'])

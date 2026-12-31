@@ -5,7 +5,7 @@ import { createClient } from '@/infra/supabase/client'
 import { errorText } from '@/shared/lib/format'
 import { CollapseCard } from '@/shared/ui/Collapse'
 import { Badge, Btn, C, Input } from '@/shared/ui/kit'
-import { Value, Word } from '@/shared/ui/register'
+import { Typed, Value, Word } from '@/shared/ui/register'
 import { closeShipmentFile } from '../../data/shipments'
 import { FILE_EVENT, FILE_OPEN, type ShipmentFile } from '../../lib/shipmentFile'
 import { font } from './look'
@@ -31,7 +31,7 @@ function History({ file }: { file: ShipmentFile }) {
   return file.events.map(e => (
     <div key={e.id} style={{ color: C.faint, fontSize: 12 }}>
       <Value>{e.day}</Value> · <Word>{FILE_EVENT[e.action]}</Word>{' '}
-      <Value>{[e.by, e.note].filter(Boolean).join(' · ')}</Value>
+      <Typed>{[e.by, e.note].filter(Boolean).join(' · ')}</Typed>
     </div>
   ))
 }

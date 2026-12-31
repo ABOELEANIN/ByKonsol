@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { todayIso } from '@/shared/lib/format'
 import { Badge, Btn, C, Empty, Field, Input, Select, Td } from '@/shared/ui/kit'
-import { Card, grid, Hint, nowrap, RecordWindow, Table, Value } from '@/shared/ui/register'
+import { Card, grid, Hint, nowrap, RecordWindow, Table, Typed, Value } from '@/shared/ui/register'
 import type { Loaded } from '../hooks/useApprovals'
 import { handoverForm, STATE, type Handover, type HandoverForm } from '../lib/approvals'
 
@@ -21,7 +21,7 @@ function Row({ m, h }: { m: Loaded; h: Handover }) {
         <Value>{`${h.first_day} – ${h.last_day}`}</Value>
       </Td>
       <Td>
-        <Value>{h.note ?? '—'}</Value>
+        <Typed>{h.note ?? '—'}</Typed>
       </Td>
       <Td>
         <Badge color={TONE[state.tone]}>{state.label}</Badge>

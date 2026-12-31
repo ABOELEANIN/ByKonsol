@@ -3,7 +3,7 @@ import { downloadCsv } from '@/shared/lib/download'
 import { Btn, C, Empty, Field, Input, Td } from '@/shared/ui/kit'
 import { Waiting } from '@/shared/ui/NoAnswer'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
-import { Hint, num, Table, Value, Word } from '@/shared/ui/register'
+import { Hint, num, Table, Typed, Value, Word } from '@/shared/ui/register'
 import type { Zones } from '../hooks/useZones'
 import { acceptedToSave } from '../lib/shortage'
 import {
@@ -89,7 +89,7 @@ function Lot({ l, at, free, set }: LotPart) {
             style={{ minWidth: 140 }}
           />
         ) : (
-          <Value>{at.reason || '—'}</Value>
+          <Typed>{at.reason || '—'}</Typed>
         )}
         {free && <Shortage l={l} at={at} set={set} />}
       </Td>
@@ -163,7 +163,7 @@ function Sheet({ m, p, lines }: { m: Zones; p: Period; lines: PeriodLine[] }) {
       )}
       {p.note && (
         <div style={{ whiteSpace: 'pre-line', color: C.sec, fontSize: 13, marginTop: 12 }}>
-          <Value>{p.note}</Value>
+          <Typed>{p.note}</Typed>
         </div>
       )}
       {open && <Closing m={m} p={p} changed={changed} />}

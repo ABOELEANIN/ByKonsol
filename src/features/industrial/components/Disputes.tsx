@@ -1,6 +1,6 @@
 import { todayIso } from '@/shared/lib/format'
 import { Badge, Btn, C, Empty, Field, Td, TextArea } from '@/shared/ui/kit'
-import { Card, grid, Hint, nowrap, num, Table, Value, Word } from '@/shared/ui/register'
+import { Card, grid, Hint, nowrap, num, Table, Typed, Value, Word } from '@/shared/ui/register'
 import type { Home, Ica } from '../hooks/useIca'
 import { DISPUTE_KINDS, DISPUTE_STEPS, disputeForm, labelIn, qty, type Dispute } from '../lib/ica'
 import { ChoiceField, DayField, FormWindow, Named, Num, NumberField, Part, TextField } from './parts'
@@ -75,7 +75,7 @@ function History({ d }: { d: Dispute }) {
             <Value>{e.reference || ''}</Value>
           </Td>
           <Td>
-            <Value>{e.note || ''}</Value>
+            <Typed>{e.note || ''}</Typed>
           </Td>
           <Td>
             <Value>{e.by || ''}</Value>
@@ -100,7 +100,7 @@ export function DisputeWindow({ m, home }: { m: Ica; home: Home }) {
     >
       {d.reason && (
         <p style={{ color: C.sec, fontSize: 13 }}>
-          <Word>Reason of the authority:</Word> <Value>{d.reason}</Value>
+          <Word>Reason of the authority:</Word> <Typed>{d.reason}</Typed>
         </p>
       )}
       <div style={grid}>
