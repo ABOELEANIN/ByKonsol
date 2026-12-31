@@ -5,11 +5,10 @@ import { useRouter } from 'next/navigation'
 import { taxAnswered } from '@/shared/lib/taxId'
 import { NoTaxId } from '@/shared/ui/NoTaxId'
 import { EntryNote } from '@/shared/ui/EntryNote'
-import { AreaFields } from '@/features/company/places'
+import { AreaFields, placeGiven } from '@/features/company/places'
 import { useEntryMode } from '@/shared/ui/useEntryMode'
 import { SOURCE_ONLY } from './partnersShared'
 import { companyUpdate, requestStakeholder } from '../data/partners'
-import { placeAnswered } from '../lib/partnerList'
 
 /** The partner being edited (core.organizations row fields this form shows). */
 type StakeholderIn = {
@@ -55,9 +54,9 @@ const formOf = (s: StakeholderIn = {}) => ({
 })
 type Form = ReturnType<typeof formOf>
 
-/** What only a new partner must say: its tax ID or that it has none, and where in Egypt it is */
+/** A new partner says its tax ID or that it has none. This form does not ask for a role, so the area may wait: the booking asks a vendor or customer for it. */
 const answered = (form: Form, noTax: boolean) =>
-  taxAnswered({ tax: form.tax_id, none: noTax }) && placeAnswered(countryOf(form), form.place)
+  taxAnswered({ tax: form.tax_id, none: noTax }) && (!form.place.area || placeGiven(form.place))
 const countryOf = (form: Form) => form.country_code.trim().toUpperCase() || 'EG'
 
 /** A partner is an organization (core.organizations): edits go through fn_company_update, new partners go through the same request rule as the External Organizations page */
@@ -73,7 +72,7 @@ function store(form: Form, stakeholder: StakeholderIn | undefined, tenantId: str
     return requestStakeholder(supabase, {
       ...{ p_name: name, p_tax_id: tax, p_country: country, p_email: email, p_phone: phone },
       p_company: tenantId || null,
-      ...(country === 'EG' && { p_area: area, p_zone: zone.trim() }),
+      ...(country === 'EG' && area && { p_area: area, p_zone: zone.trim() }),
     })
   const p = { name, country_code: country, tax_id: tax, contact_email: email, contact_phone: phone }
   return companyUpdate(supabase, { p_id: stakeholder.id ?? null, p: { ...p, is_active: form.is_active } })
@@ -145,7 +144,7 @@ function Identity({ form, update, isEdit, noTax, setNoTax }: PartProps & TaxAnsw
       </div>
       {!isEdit && countryOf(form) === 'EG' && (
         <div style={{ marginTop: 14 }}>
-          <AreaFields required place={form.place} set={place => update({ place })} />
+          <AreaFields none="Not chosen yet: no sign is shown" place={form.place} set={place => update({ place })} />
         </div>
       )}
       {!isEdit && (

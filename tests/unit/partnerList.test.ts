@@ -77,6 +77,10 @@ describe('adding an external organization', () => {
     expect(canSavePartner({ ...full, place: { area: '', zone: '' } })).toBe(false)
     expect(canSavePartner({ ...full, place: { area: 'FREE_ZONE', zone: ' ' } })).toBe(false)
     expect(canSavePartner({ ...full, country: 'CN', place: { area: '', zone: '' } })).toBe(true)
+    // a logistics company or a customs broker only gives a service; as a vendor too it has to say it
+    const nowhere = { ...full, place: { area: '', zone: '' } }
+    expect(canSavePartner({ ...nowhere, roles: ['LSP', 'BRK'] })).toBe(true)
+    expect(canSavePartner({ ...nowhere, roles: ['LSP', 'CUS'] })).toBe(false)
   })
 
   it('looks a tax ID up only with a whole country code', () => {

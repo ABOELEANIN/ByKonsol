@@ -5,7 +5,7 @@ import { AreaFields } from '@/features/company/places'
 import { Btn, C, Drawer, Field, Input } from '@/shared/ui/kit'
 import { NoTaxId } from '@/shared/ui/NoTaxId'
 import { useNewPartner } from '../../hooks/useNewPartner'
-import { canSavePartner, toggleRole } from '../../lib/partnerList'
+import { canSavePartner, placeNeeded, toggleRole } from '../../lib/partnerList'
 import { Chip, ROLE_COLOR, type RoleType } from '../partnersShared'
 
 type Form = ReturnType<typeof useNewPartner>
@@ -118,8 +118,8 @@ export function AddPartner({
             <OrgTypeSelect value={f.type} onChange={type => m.set({ type })} types={types} />
           </Field>
         )}
-        {f.country === 'EG' && <AreaFields required place={f.place} set={place => m.set({ place })} />}
         <RoleField m={m} roleTypes={roleTypes} roleLabel={roleLabel} />
+        {placeNeeded(f) && <AreaFields required place={f.place} set={place => m.set({ place })} />}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
           <Field label={t('External organization code')}>
             <Input

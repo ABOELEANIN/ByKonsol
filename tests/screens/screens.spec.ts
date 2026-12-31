@@ -4011,7 +4011,7 @@ test('goods and services setup: nothing of one price list, type or organization 
   await drawer.getByLabel('BIN', { exact: true }).fill('A-1')
   await field('LOT').fill('L-1')
   await post.click()
-  await says(/This lot does not exist/)
+  await says('The stock of a lot changes on the page WAREHOUSE, tab STOCK')
   await field('LOT').fill('')
   await post.click()
   await says('Stock move posted')

@@ -53,7 +53,7 @@ export type NewPartner = {
   alias: string
   type: string
   roles: string[]
-  /** Mainland or a zone, for an organization in Egypt */
+  /** Mainland or a zone, for a vendor or customer in Egypt */
   place: Place
 }
 
@@ -76,15 +76,18 @@ export const EMPTY_PARTNER: NewPartner = {
 export const canLookUp = (tax: string, country: string): boolean =>
   taxAnswered({ tax, none: false }) && country.length === 2
 
-/** Where an organization in Egypt is decides between FIN or FOU and LIN or LOU, so it is always answered */
-export const placeAnswered = (country: string, place: Place): boolean => country !== 'EG' || placeGiven(place)
+/** Goods are bought from a vendor and sold to a customer. The others only give a service, and their place decides nothing. */
+const GOODS_SIDES = ['VND', 'CUS']
+/** Where a vendor or customer in Egypt is decides between FIN or FOU and LIN or LOU, so only they must answer it */
+export const placeNeeded = (f: Pick<NewPartner, 'country' | 'roles'>): boolean =>
+  f.country === 'EG' && f.roles.some(r => GOODS_SIDES.includes(r))
 
 export const canSavePartner = (f: NewPartner): boolean =>
   f.name.trim() !== '' &&
   f.country.length === 2 &&
   f.roles.length > 0 &&
   taxAnswered({ tax: f.tax, none: f.noTax }) &&
-  placeAnswered(f.country, f.place)
+  (!placeNeeded(f) || placeGiven(f.place))
 
 export const toggleRole = (roles: string[], code: string): string[] =>
   roles.includes(code) ? roles.filter(r => r !== code) : [...roles, code]
@@ -100,5 +103,5 @@ export const partnerToSave = (f: NewPartner, tenant: string, found: FoundOrg | n
   alias: f.alias || null,
   org_type: found ? null : f.type || null,
   roles: f.roles,
-  ...(f.country === 'EG' && { area: f.place.area, zone: f.place.zone.trim() }),
+  ...(placeNeeded(f) && { area: f.place.area, zone: f.place.zone.trim() }),
 })
