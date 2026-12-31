@@ -11213,9 +11213,15 @@ test.describe('registering an organization', () => {
     await press(page, 'Continue')
     await expect(page.getByText('Enter the organization Tax ID')).toBeVisible()
     await tax.fill('811-222-333')
+    await press(page, 'Continue')
+    await expect(page.getByText('Choose the operating regime')).toBeVisible()
+    const regime = page.getByLabel(/^Operating regime/)
+    await regime.selectOption('PUFZ')
+    await page.getByLabel(/^Name of the zone/).fill('Alexandria')
     await press(page, 'Add another organization')
     await name.nth(1).fill('Papyrus Dye House')
     await tax.nth(1).fill('811 222 333')
+    await regime.nth(1).selectOption('GEN')
     await press(page, 'Continue')
     await expect(page.getByText('The same organization is listed twice (Papyrus Dye House)')).toBeVisible()
     await press(page, 'Remove')
@@ -11223,6 +11229,7 @@ test.describe('registering an organization', () => {
     await press(page, 'Add another organization')
     await name.nth(1).fill('Papyrus Dye House')
     await tax.nth(1).fill('811-222-444')
+    await regime.nth(1).selectOption('INVZ')
     await press(page, 'Continue')
 
     await page.getByLabel(/Foreign Inbound/).check()
@@ -11231,6 +11238,7 @@ test.describe('registering an organization', () => {
 
     // what was filled in is kept when the person goes away and comes back
     await page.getByLabel(/Customs/).check()
+    await expect(page.getByLabel(/Local Outbound/)).toBeChecked() // Customs needs all four
     await press(page, 'Continue')
     await expect(page.getByText('Papyrus Dye House')).toBeVisible()
     await page.reload()
@@ -11261,6 +11269,7 @@ test.describe('registering an organization', () => {
     const name = page.getByLabel(/^Organization name\*/)
     await name.fill(known)
     await page.getByLabel(/^Tax ID/).fill('822-333-444')
+    await page.getByLabel(/^Operating regime/).selectOption('GEN')
     for (let step = 1; step < 3; step++) await press(page, 'Continue')
     await page.getByLabel(/I may register this organization/).check()
     await press(page, 'Create my organization')
@@ -12305,7 +12314,14 @@ test('SETTINGS: cards that open and close on one page, and the big screens in th
   await openCards(page, 'DOCUMENT SETTINGS', 'MAIL', 'ORDER ENTRY SETTINGS', 'COMPLIANCE SETTINGS')
   await openCards(page, 'GOODS & SERVICES ENTRY SETTINGS', 'BOM ENTRY SETTINGS')
   await openCards(page, 'EXTERNAL ORGANIZATION ENTRY SETTINGS', 'LOCATIONS & SITES ENTRY SETTINGS')
-  await openCards(page, 'EXCHANGE RATE SETTINGS', 'SYSTEM SETTINGS', 'DEMO ORGANIZATIONS', 'SUPER ADMIN SETTINGS')
+  await openCards(
+    page,
+    'LOGISTICS MODULES',
+    'EXCHANGE RATE SETTINGS',
+    'SYSTEM SETTINGS',
+    'DEMO ORGANIZATIONS',
+    'SUPER ADMIN SETTINGS',
+  )
   await expect(main.getByText(/^PLATFORM-WIDE SETTINGS/)).toBeVisible()
   await expect(main.locator('button[aria-controls][aria-expanded="false"]')).toHaveCount(0)
 
@@ -13190,4 +13206,61 @@ test('time zone: from the country of the organization, then the own choice, on e
   await page.goto('/settings?open=time-zone')
   await expect(zone.locator('option').first()).toHaveText('Identique au pays de mon organisation (Africa/Cairo)')
   await expect(zone.locator('option[value="Asia/Tokyo"]')).toHaveText('Asia/Tokyo · UTC+09:00')
+})
+
+test('logistics modules: one goes off, Customs brings it back, open work keeps one on, and the regime names its zone', async ({
+  page,
+}) => {
+  screenSql(`insert into public.modules (code, name, direction, scope) values ('FOU', 'Foreign Outbound', 'OUTBOUND', 'FOREIGN'),
+    ('LIN', 'Local Inbound', 'INBOUND', 'LOCAL'), ('LOU', 'Local Outbound', 'OUTBOUND', 'LOCAL') on conflict (code) do nothing`)
+  // an organization of its own: what is off here is not missing in the other tests
+  screenSql(`set session_replication_role = replica;
+    insert into core.organizations (org_uid, organization_id, legal_name_en, legal_name_ar, org_kind, status, org_type)
+      select 'EGX00990001', md5('mix_org')::uuid, 'Mix Trading', 'Mix Trading', o.org_kind, o.status, 'TRD'
+        from core.organizations o where o.organization_id = t.id('OTHER');
+    insert into public.tenants (id) values (md5('mix_org')::uuid);
+    insert into core.org_role (org_uid, role, active) values ('EGX00990001', 'PCL', true) on conflict do nothing`)
+  addPerson('mix_manager', 'stakeholder_user', 'other_manager')
+  screenSql(`set session_replication_role = replica;
+    update public.users set tenant_id = md5('mix_org')::uuid, portal_role = 'logistics_manager' where username = 'mix_manager'`)
+  await signIn(page, 'mix_manager')
+  await page.goto('/settings?open=logistics-modules')
+  const main = page.getByRole('main')
+  const flip = (name: string) => main.getByRole('switch', { name, exact: true })
+  const lou = flip('Local Outbound')
+  await expect(lou).toHaveAttribute('aria-checked', 'true')
+  await lou.click()
+  await expect(lou).toHaveAttribute('aria-checked', 'false')
+  await expect(page.getByText('Saved').first()).toBeVisible()
+
+  // Customs needs all four, and offers to switch on what is missing
+  await openCards(page, 'COMPLIANCE SETTINGS')
+  await flip('Customs').click()
+  await expect(main.getByText('CST also needs LOU. Switch them on too?')).toBeVisible()
+  await main.getByRole('button', { name: 'SWITCH THEM ON' }).click()
+  await expect(flip('Customs')).toHaveAttribute('aria-checked', 'true')
+  await expect(lou).toHaveAttribute('aria-checked', 'true')
+  await lou.click()
+  await expect(page.getByText('LOU is needed by CST. Switch these off first.')).toBeVisible()
+  await flip('Customs').click()
+  await expect(flip('Customs')).toHaveAttribute('aria-checked', 'false')
+
+  // a company in a free zone says which one
+  await main.getByRole('combobox', { name: 'OPERATING REGIME' }).selectOption('PUFZ')
+  await main.getByLabel('NAME OF THE ZONE').fill('Alexandria')
+  await main.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(main.getByRole('button', { name: 'SAVE', exact: true })).toBeDisabled()
+  expect(screenSql(`select operating_regime, zone_name from core.organizations where org_uid = 'EGX00990001'`)).toBe(
+    'PUFZ|Alexandria',
+  )
+
+  // a request that is open keeps its module on, and the card says which one
+  screenSql(`insert into public.shipments (tenant_id, module_id, template_id, reference, status, is_request)
+    select md5('mix_org')::uuid, m.id, t.id('template'), 'MIX-LIN-0001', 'PENDING', true from public.modules m where m.code::text = 'LIN'`)
+  await flip('Local Inbound').click()
+  await expect(main.getByText('LIN stays on until this work is finished or cancelled:')).toBeVisible()
+  await expect(main.getByText('MIX-LIN-0001')).toBeVisible()
+  await expect(flip('Local Inbound')).toHaveAttribute('aria-checked', 'true')
+  const found = await new AxeBuilder({ page }).withTags(RULES).analyze()
+  expect(found.violations.map(v => v.id)).toEqual([])
 })

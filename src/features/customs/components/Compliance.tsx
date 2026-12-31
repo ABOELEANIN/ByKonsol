@@ -173,8 +173,12 @@ function ModuleRow({ m, a }: { m: Mod; a: Modules }) {
         <span translate="no" style={{ fontFamily: mono, fontSize: 11, color: C.blue, minWidth: 34 }}>
           {m.code}
         </span>
-        <span style={{ fontFamily: pop, fontSize: 13, color: 'var(--byk-text)' }}>{m.name}</span>
-        {m.level && <span style={{ fontFamily: pop, fontSize: 12, color: 'var(--byk-dim)' }}>{LEVELS[m.level]}</span>}
+        <span style={{ fontFamily: pop, fontSize: 13, color: 'var(--byk-text)', flex: '1 1 180px' }}>
+          <span>{m.name}</span>
+          {m.level && (
+            <span style={{ display: 'block', fontSize: 12, color: 'var(--byk-dim)' }}>{LEVELS[m.level]}</span>
+          )}
+        </span>
       </div>
       {a.ask?.m.code === m.code && <NeedsMore a={a} />}
       {a.open?.code === m.code && <StillOpen open={a.open} />}
