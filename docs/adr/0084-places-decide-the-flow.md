@@ -24,5 +24,5 @@ customs, also inside one zone, that all zones follow the same procedure, and tha
 
 ## Consequences
 
-The names of the procedures stay as the authorities write them, in every language. Two procedures (vessels and rigs, infrastructure projects) say that the declaration is not confirmed yet. An organization that nobody has placed counts as the
+The names of the procedures are read in the language of the person (src/infra/i18n/dict, owner 1 January 2027); in English they stand as the authorities write them. Two procedures (vessels and rigs, infrastructure projects) say that the declaration is not confirmed yet. An organization that nobody has placed counts as the
 mainland for planning, and the booking asks. The same goods sold from one zone project to another now need both declarations, which is more work than the circulation permit some free zones use: the owner chose this.

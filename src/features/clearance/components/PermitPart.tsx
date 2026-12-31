@@ -39,27 +39,23 @@ function PermitForm({ of, busy, may, save }: Form) {
           />
         </Field>
         <Field label="CUSTOMS PROCESS" required>
-          <span translate="no">
-            <Select
-              value={v.process}
-              disabled={!may || !v.procedure}
-              placeholder="—"
-              options={same(lists.processes)}
-              onChange={x => setV(was => withLevel(was, 'process', x))}
-            />
-          </span>
+          <Select
+            value={v.process}
+            disabled={!may || !v.procedure}
+            placeholder="—"
+            options={same(lists.processes)}
+            onChange={x => setV(was => withLevel(was, 'process', x))}
+          />
         </Field>
       </div>
       <Field label="DECLARATION PROCEDURE" required>
-        <span translate="no">
-          <Select
-            value={v.name}
-            disabled={!may || !v.process}
-            placeholder="—"
-            options={lists.names.map(p => ({ value: String(p.no), label: p.name }))}
-            onChange={x => setV(was => withLevel(was, 'name', x))}
-          />
-        </span>
+        <Select
+          value={v.name}
+          disabled={!may || !v.process}
+          placeholder="—"
+          options={lists.names.map(p => ({ value: String(p.no), label: p.name }))}
+          onChange={x => setV(was => withLevel(was, 'name', x))}
+        />
       </Field>
       {follows && (
         <div role="status" style={{ fontSize: 13, color: C.text }}>
