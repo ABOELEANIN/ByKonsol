@@ -2,8 +2,49 @@
 // The details of one organization in the registration form. A Logistics Director fills in several of these.
 import type { ReactNode } from 'react'
 import type { FormCountry } from '../lib/phone'
-import type { OrgForm } from '../lib/rules'
+import { useRegimes } from '@/features/company/regimes'
+import { inZone, type OrgForm } from '../lib/rules'
 import { fieldStyle, Labelled } from './AuthShell'
+
+type SetField = (k: keyof OrgForm) => (e: { target: { value: string } }) => void
+/** Where and under which law a company in Egypt works; a company in a zone also names the zone */
+function RegimeFields({ org, set }: { org: OrgForm; set: SetField }) {
+  const regimes = useRegimes()
+  return (
+    <>
+      <Labelled
+        label="Operating regime"
+        required
+        hint="It decides which customs rules and modules fit your organization"
+      >
+        <select style={fieldStyle} translate="no" value={org.operating_regime} onChange={set('operating_regime')}>
+          <option value="" />
+          {regimes.map(r => (
+            <option key={r.code} value={r.code}>
+              {r.name}
+            </option>
+          ))}
+        </select>
+      </Labelled>
+      {inZone(org.operating_regime) && (
+        <>
+          <Labelled label="Name of the zone" required>
+            <input style={fieldStyle} maxLength={200} value={org.zone_name} onChange={set('zone_name')} />
+          </Labelled>
+          <Labelled label="Licence number">
+            <input
+              style={fieldStyle}
+              dir="ltr"
+              maxLength={100}
+              value={org.zone_licence_no}
+              onChange={set('zone_licence_no')}
+            />
+          </Labelled>
+        </>
+      )}
+    </>
+  )
+}
 
 export default function OrganizationFields({
   countries,
@@ -63,6 +104,7 @@ export default function OrganizationFields({
       <Labelled label="Tax ID" required={!c?.no_tax} hint={taxHint}>
         <input style={fieldStyle} dir="ltr" maxLength={40} value={org.tax_id} onChange={set('tax_id')} />
       </Labelled>
+      {org.country_code === 'EG' && <RegimeFields org={org} set={set} />}
       <Labelled label="City">
         <input style={fieldStyle} maxLength={120} value={org.city} onChange={set('city')} />
       </Labelled>

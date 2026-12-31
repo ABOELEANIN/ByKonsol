@@ -42,6 +42,18 @@ export type AtCustoms = {
   /** Customs is switched on for the organization and the reader */
   on: boolean
   declarations: Declared[]
+  /** Only without the Customs module: the Logistics team enters what the customs broker says */
+  release?: Release
+}
+export type Release = {
+  may: boolean
+  folder: string
+  at: string | null
+  reference?: string
+  path?: string | null
+  paper?: string | null
+  note?: string | null
+  by?: string | null
 }
 export type Next = Warehouse | AtCustoms
 
@@ -82,16 +94,16 @@ const SAID: Record<Next['kind'], Record<State, string>> = {
   },
 }
 /** Customs gets an export before it goes on board, so before STEP 4 is finished */
-export const saidOf = (n: Pick<Next, 'kind' | 'state' | 'module'>) =>
-  n.module === 'FOU' && n.state === 'WAIT'
-    ? 'Starts when the goods are ready to be cleared for export'
-    : SAID[n.kind][n.state]
+export const saidOf = (n: Pick<Next, 'kind' | 'state' | 'module'> & { release?: Release }) => {
+  if (n.module === 'FOU' && n.state === 'WAIT') return 'Starts when the goods are ready to be cleared for export'
+  return n.release && n.state === 'OPEN' ? 'Waits for the release by customs' : SAID[n.kind][n.state]
+}
 
 /** The day the step was done, when it is known */
 const doneAt = (n: Next) => {
   if (n.kind !== 'CUSTOMS') return n.at
   const days = n.declarations.map(d => d.released ?? '').sort()
-  return n.state === 'DONE' ? days.at(-1) || null : null
+  return n.state === 'DONE' ? days.at(-1) || n.release?.at || null : null
 }
 /** How the list of the steps names it */
 export const standOfNext = (n: Next): SaidStep & { name: string } => ({

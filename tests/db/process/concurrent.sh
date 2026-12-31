@@ -586,3 +586,14 @@ twice broke_person broke_two "t.pv_on_inv('invoice_send', 'race_bill')"
 q "select t.ok('two at once', 'an invoice to a customer is sent once', (select i.status = 'SENT' from ops.provider_invoice i where i.id = t.id('race_bill')) and $(says 'sent already'), '$(err)')" >/dev/null
 twice manager approver "t.pv_on_inv('bill_decide', 'race_bill', ', true')"
 q "select t.ok('two at once', 'an invoice of a provider is accepted once', (select i.status = 'ACCEPTED' from ops.provider_invoice i where i.id = t.id('race_bill')) and $(says 'answered already'), '$(err)')" >/dev/null
+
+# a module is switched off and a request comes in at the same moment, once in each order: only one of the two
+off="select public.fn_module_save('LIN', false)"
+q "create function t.race_request() returns void language sql security definer set search_path = '' as \$\$ insert into public.shipments (tenant_id, module_id, template_id, reference, status, is_request) select t.id('OTHER'), m.id, t.id('template'), 'RACE-MODULE', 'PENDING', true from public.modules m where m.code::text = 'LIN' \$\$" >/dev/null
+new="select t.race_request()"
+one="(select count(*) from public.shipments where reference = 'RACE-MODULE') + (case when public.fn_org_module_on(t.id('OTHER'), 'LIN') then 0 else 1 end) = 1"
+together other_manager "$off" other_manager "$new"
+q "select t.ok('two at once', 'a module goes off and the request that came later is refused', $one and not public.fn_org_module_on(t.id('OTHER'), 'LIN') and $(says 'is switched off'))" >/dev/null
+q "update public.organization_module_settings set enabled = true where organization_id = t.id('OTHER') and module_code = 'LIN'" >/dev/null
+together other_manager "$new" other_manager "$off"
+q "select t.ok('two at once', 'a request came first and the module stays on', $one and public.fn_org_module_on(t.id('OTHER'), 'LIN'))" >/dev/null

@@ -87,5 +87,6 @@ supersedes it.
 | [0079](0079-provider-portals.md)                                     | Forwarders, truckers and customs brokers have a portal for their jobs and invoices          | Accepted |
 | [0080](0080-every-truck-and-container.md)                            | Every truck and container of a shipment has a line with the details of its type             | Accepted |
 | [0081](0081-time-zone-of-each-user.md)                               | Dates and times are shown and typed in the zone of the person, by default of their country  | Accepted |
+| [0082](0082-modules-of-an-organization.md)                           | Each logistics module has a switch of its own, Customs needs all four                       | Accepted |
 
 Template: copy [`template.md`](template.md).

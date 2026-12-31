@@ -49,6 +49,15 @@ export async function sendDraft(db: Db, folder: string, bill: string, file: File
   if (put.error) return { data: null, error: put.error }
   return db.rpc('fn_booking_draft', { p_bill: bill, p_path: path, p_name: file.name })
 }
+/** Puts the paper of the customs broker in the folder of the organization; `path` goes along with the release. */
+export async function putReleasePaper(db: Db, folder: string, shipment: string, file: File) {
+  const path = `${folder}/releases/${shipment}/${Date.now()}-${file.name.replace(/[^\w.-]+/g, '_')}`
+  const put = await papers(db).upload(path, file, { contentType: file.type || undefined })
+  return { path, error: put.error }
+}
+/** public.fn_shipment_release_save: the release by customs in an organization without the Customs module. */
+export const saveRelease = (db: Db, args: RpcArgs<'fn_shipment_release_save'>) =>
+  db.rpc('fn_shipment_release_save', args)
 /** A link to the file of a draft that works for 5 minutes. */
 export const draftUrl = (db: Db, path: string) => papers(db).createSignedUrl(path, 300)
 

@@ -1,6 +1,7 @@
 'use client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
+import { useModulesOff } from '@/features/company/features'
 import { createClient } from '@/infra/supabase/client'
 import { getReport, REGISTER_PAGE, type Rep } from '../data/reports'
 import { Btn, C, Empty, Input, PageHeader, Select, errMsg, mono } from '@/shared/ui/kit'
@@ -91,6 +92,7 @@ function Tabs({ view }: { view: string }) {
 
 type BarProps = Omit<Filters, 'args'> & { loading: boolean; load: () => void }
 function FilterBar({ range, setRange, from, setFrom, to, setTo, mod, setMod, test, setTest, loading, load }: BarProps) {
+  const off = useModulesOff()
   return (
     <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 18 }}>
       <div style={{ width: 170 }}>
@@ -123,7 +125,10 @@ function FilterBar({ range, setRange, from, setFrom, to, setTo, mod, setMod, tes
           value={mod}
           onChange={setMod}
           placeholder="All shipment types"
-          options={MODULES.map(m => ({ value: m.code, label: `${m.code} · ${m.label}` }))}
+          options={MODULES.filter(m => !off.includes(m.code)).map(m => ({
+            value: m.code,
+            label: `${m.code} · ${m.label}`,
+          }))}
         />
       </div>
       <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 13, color: C.sec }}>

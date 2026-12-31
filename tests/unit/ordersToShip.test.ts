@@ -51,6 +51,16 @@ const press = async (p: { at: Element }, label: string) => {
 }
 beforeEach(() => db())
 
+it('an order whose module is switched off is shown with the reason, and cannot be shipped', async () => {
+  const off = order(1, { module: 'LIN', off: true, ship: false })
+  db({ 'rpc.fn_orders_to_ship': answer({ READY: 1 }, [off]) })
+  const p = await show(answer({ READY: 1 }, [off]))
+  await press(p, 'READY')
+  await press(p, 'PO-1')
+  expect(p.text()).toContain('LIN is switched off for this organization')
+  await p.leave()
+})
+
 it('counts the orders and says which week a group is', () => {
   expect(countOf(answer({ READY: 2, NOT_READY: 3 }))).toBe(5)
   expect(countOf(null)).toBe(0)

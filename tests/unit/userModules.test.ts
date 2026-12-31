@@ -65,4 +65,6 @@ it('hides the pages of customs whose modules are all off', () => {
   expect(moduleAllows('/customs/zones', ['FZN', 'EZN'])).toBe(false)
   expect(moduleAllows('/customs/ica', ['ICA'])).toBe(false)
   expect(moduleAllows('/customs/ida', ['IDA'])).toBe(false)
+  expect(moduleAllows('/warehouse', ['LIN'])).toBe(true)
+  expect(moduleAllows('/warehouse', ['LIN', 'LOU'])).toBe(false)
 })

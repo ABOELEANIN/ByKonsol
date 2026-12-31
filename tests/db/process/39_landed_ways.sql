@@ -143,5 +143,5 @@ select t.refused('no right', 'another organization takes over container days', t
 select t.refused('no right', 'another organization uses the contract', t.price('TEU', 1), 'Contract not found');
 select t.refused('no right', 'another organization uses a price', t.use_price('P-BOX'), 'Price not found');
 select t.ok('landed cost', 'another organization sees none of it', not exists (select 1 from jsonb_array_elements(pg_temp.report() -> 'lots') l where l ->> 'consignment' like 'W-%') and not exists (select 1 from ops.contract_price) and not exists (select 1 from goods_services.lot_packing));
-do $$ begin perform public.fn_module_save('LCM', false); end $$;
+do $$ begin perform t.switched_off('LCM'); end $$;
 reset role;

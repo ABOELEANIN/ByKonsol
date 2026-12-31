@@ -27,6 +27,9 @@ export interface SignupMe {
   city: string | null
   address: string | null
   website: string | null
+  operating_regime: string | null
+  zone_name: string | null
+  zone_licence_no: string | null
   modules: string[]
   reason: string | null
 }
@@ -48,6 +51,9 @@ export interface Registration {
   city: string | null
   address: string | null
   website: string | null
+  operating_regime: string | null
+  zone_name: string | null
+  zone_licence_no: string | null
   modules: string[]
   organization_id: string | null
   joined_existing: boolean

@@ -1,13 +1,21 @@
 'use client'
 // Third step of the registration form: the modules the organization needs, operations first, then compliance.
-import { MODULE_GROUPS } from '../lib/rules'
+import { MODULE_GROUPS, addedTo } from '../lib/rules'
 
 export default function ModulesStep({ chosen, onChange }: { chosen: string[]; onChange: (chosen: string[]) => void }) {
+  const added = addedTo(chosen)
+  const on = (c: string) => chosen.includes(c) || added.includes(c)
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       <p style={{ margin: 0, fontSize: 14, color: 'var(--byk-sub)' }}>
-        Which modules does your organization need? Choose all that apply.
+        Which modules does your organization need? Choose all that apply. You can switch them on and off later in the
+        settings.
       </p>
+      {added.length > 0 && (
+        <p role="status" style={{ margin: 0, fontSize: 14, color: '#F59E0B' }}>
+          {`Added: ${added.join(', ')}. Customs and every compliance module need Customs and all four logistics modules.`}
+        </p>
+      )}
       {MODULE_GROUPS.map(g => (
         <fieldset key={g.title} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
           <legend style={{ fontSize: 15, fontWeight: 600, color: 'var(--byk-text)', marginBottom: 10, padding: 0 }}>
@@ -25,7 +33,7 @@ export default function ModulesStep({ chosen, onChange }: { chosen: string[]; on
                   gap: 10,
                   minHeight: 44,
                   boxSizing: 'border-box',
-                  border: `1px solid ${chosen.includes(c) ? '#129AF1' : 'var(--byk-border)'}`,
+                  border: `1px solid ${on(c) ? '#129AF1' : 'var(--byk-border)'}`,
                   borderRadius: 6,
                   padding: '8px 12px',
                   fontSize: 14,
@@ -35,7 +43,8 @@ export default function ModulesStep({ chosen, onChange }: { chosen: string[]; on
               >
                 <input
                   type="checkbox"
-                  checked={chosen.includes(c)}
+                  checked={on(c)}
+                  disabled={added.includes(c)}
                   onChange={() => onChange(chosen.includes(c) ? chosen.filter(x => x !== c) : [...chosen, c])}
                   style={{ flexShrink: 0 }}
                 />

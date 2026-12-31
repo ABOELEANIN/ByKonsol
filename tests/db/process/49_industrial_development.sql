@@ -31,7 +31,7 @@ insert into public.modules (code, name, direction, scope, family) values ('IDA',
 set role authenticated;
 
 select t.as_person('manager');
-do $$ begin perform public.fn_module_save('IDA', false); end $$;
+do $$ begin perform t.switched_off('IDA'); end $$;
 select t.refused('industrial development', 'nothing is written while the module is off', t.lic_sql('REG-1'), 'switched off');
 do $$ begin perform public.fn_module_save('IDA', true); end $$;
 

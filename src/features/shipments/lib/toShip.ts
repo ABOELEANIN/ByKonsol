@@ -31,6 +31,8 @@ export type ToShipOrder = {
   /** Whether this person may enter the readiness day, and start a shipping request */
   edit: boolean
   ship: boolean
+  /** Its kind of shipment is switched off for the organization */
+  off?: boolean
   lines: ToShipLine[]
 }
 /** public.fn_orders_to_ship: how many orders each group has, and those of one of them. `week` is the Saturday of this week. */

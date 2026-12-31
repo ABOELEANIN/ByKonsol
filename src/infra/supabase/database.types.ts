@@ -6156,6 +6156,7 @@ export type Database = {
           p_code: string | null
           p_on: boolean | null
           p_company?: string | null
+          p_with_needs?: boolean | null
         }
         Returns: JsonResult
       }
@@ -6341,6 +6342,21 @@ export type Database = {
           p: JsonInput | null
         }
         Returns: JsonResult
+      }
+      fn_operating_regime_save: {
+        Args: {
+          p_company: string | null
+          p_regime: string | null
+          p_zone?: string | null
+          p_licence?: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_operating_regimes: {
+        Args: {
+          p_lang?: string | null
+        }
+        Returns: { code: string | null; side: string | null; name: string | null }[]
       }
       fn_order_class_save: {
         Args: {
@@ -7828,6 +7844,13 @@ export type Database = {
         Returns: JsonResult
       }
       fn_shipment_rates_save: {
+        Args: {
+          p_shipment: string | null
+          p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
+      fn_shipment_release_save: {
         Args: {
           p_shipment: string | null
           p: JsonInput | null

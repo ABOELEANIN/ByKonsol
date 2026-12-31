@@ -36,6 +36,10 @@ export interface OrgForm {
   city: string
   address: string
   website: string
+  /** core.operating_regime, asked of companies in Egypt */
+  operating_regime: string
+  zone_name: string
+  zone_licence_no: string
 }
 export const EMPTY_ORG: OrgForm = {
   organization_name: '',
@@ -45,14 +49,22 @@ export const EMPTY_ORG: OrgForm = {
   city: '',
   address: '',
   website: '',
+  operating_regime: '',
+  zone_name: '',
+  zone_licence_no: '',
 }
+/** The regimes of a company in a free zone or an economic zone: it says which one */
+export const inZone = (regime: string) => ['PUFZ', 'PRFZ', 'SPZN'].includes(regime)
 
 /** What is wrong with one organization, or null */
 function orgProblem(o: OrgForm, countries: FormCountry[]): string | null {
   if (o.organization_name.trim().length < 2) return 'Enter the organization name'
   if (!o.country_code) return 'Choose the country'
   const c = countries.find(x => x.code === o.country_code)
-  return !o.tax_id.trim() && !c?.no_tax ? 'Enter the organization Tax ID' : null
+  if (!o.tax_id.trim() && !c?.no_tax) return 'Enter the organization Tax ID'
+  if (o.country_code !== 'EG') return null
+  if (!o.operating_regime) return 'Choose the operating regime'
+  return inZone(o.operating_regime) && !o.zone_name.trim() ? 'Enter the name of the zone' : null
 }
 
 /** What stops a step of the onboarding, or null; org = which organization it is about */
@@ -103,8 +115,15 @@ export const MODULE_GROUPS: { title: string; modules: [string, string][] }[] = [
       ['FZN', 'Free Zone Management'],
       ['EZN', 'Economic Zone Management'],
       ['TMP', 'Temporary Import Management'],
+      ['FNL', 'Final Importation'],
       ['IDA', 'Industrial Development Authority'],
       ['ICA', 'Industrial Control Authority'],
     ],
   },
 ]
+
+const FLOWS = ['FIN', 'FOU', 'LIN', 'LOU']
+const COMPLIANCE = MODULE_GROUPS[1].modules.map(([c]) => c)
+/** What comes along with the chosen modules: Customs and every compliance module need Customs and the four kinds of shipment (public.module_needs) */
+export const addedTo = (chosen: string[]) =>
+  chosen.some(c => COMPLIANCE.includes(c)) ? [...FLOWS, 'CST'].filter(c => !chosen.includes(c)) : []

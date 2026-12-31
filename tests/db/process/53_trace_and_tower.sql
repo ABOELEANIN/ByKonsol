@@ -45,7 +45,7 @@ do $$ begin perform t.do(t.step('TS-1', 'RECOGNISE', '{"amount": 6000, "referenc
 select t.refused('support', 'only export support is recognised here', t.step('DB-1', 'RECOGNISE', '{"amount": 1, "reference": "JV-3"}'), 'Only export support|not possible now');
 
 -- refused goods of home use are a module of their own
-do $$ begin perform public.fn_module_save('FNL', false); end $$;
+do $$ begin perform t.switched_off('FNL'); end $$;
 select t.refused('home use', 'a claim for refused goods while its module is off', t.fnl('HB-OFF', 'H-1', 1), 'switched off');
 do $$ begin perform public.fn_module_save('FNL', true); end $$;
 
@@ -98,7 +98,7 @@ select t.ok('control tower', 'the first cost and what was added are apart', t.to
 select t.ok('control tower', 'open settlements and approvals are counted', t.counted('OPEN_SETTLEMENTS') >= 1 and t.counted('ICA_ACCEPTED') is not null and t.counted('QIZ_AT_RISK') is not null, (public.fn_tower_home() -> 'counts')::text);
 select t.ok('control tower', 'a port is measured by what it does', (select bool_or(p ->> 'role' = 'POF') and bool_or(p ->> 'role' = 'POL' and p ->> 'direction' = 'EXPORT') and bool_or(p ->> 'role' = 'POD' and p ->> 'direction' = 'IMPORT') and bool_and((p ->> 'cleared')::int <= (p ->> 'declarations')::int) from jsonb_array_elements(public.fn_tower_home() -> 'ports') p), (public.fn_tower_home() -> 'ports')::text);
 select t.ok('control tower', 'the last days are in their order', (select count(*) > 0 from jsonb_array_elements(public.fn_tower_home() -> 'days')));
-do $$ begin perform public.fn_module_save('EDF', false); end $$;
+do $$ begin perform t.switched_off('EDF'); end $$;
 select t.ok('control tower', 'a module that is off has no figures', t.tower('EDF_RECEIVED') is null and not (public.fn_tower_home() #>> '{on,EDF}')::boolean);
 do $$ begin perform public.fn_module_save('EDF', true); end $$;
 

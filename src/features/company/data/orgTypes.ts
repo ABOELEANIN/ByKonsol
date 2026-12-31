@@ -19,3 +19,6 @@ export const orgCategoryOf = (db: Db, args: RpcArgs<'fn_org_category_of'>) => db
 
 /** public.fn_org_category_save */
 export const orgCategorySave = (db: Db, args: RpcArgs<'fn_org_category_save'>) => db.rpc('fn_org_category_save', args)
+
+/** public.fn_operating_regimes: the operating regimes of companies in Egypt, named in the given language */
+export const listRegimes = (db: Db, args: RpcArgs<'fn_operating_regimes'>) => db.rpc('fn_operating_regimes', args)

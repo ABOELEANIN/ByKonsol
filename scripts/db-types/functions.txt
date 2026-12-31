@@ -302,7 +302,7 @@ fn_master_uoms()>TABLE(code text, name text, uom_class text, use text, kg_per_un
 fn_may_use_my_map()>boolean
 fn_microsoft_oauth_client()>jsonb
 fn_microsoft_oauth_status()>jsonb
-fn_module_save(p_code text, p_on boolean, p_company uuid DEFAULT NULL::uuid)>jsonb
+fn_module_save(p_code text, p_on boolean, p_company uuid DEFAULT NULL::uuid, p_with_needs boolean DEFAULT false)>jsonb
 fn_modules_get(p_company uuid DEFAULT NULL::uuid)>jsonb
 fn_my_map(p_company uuid DEFAULT NULL::uuid, p_routes boolean DEFAULT true, p_find text[] DEFAULT NULL::text[])>jsonb
 fn_my_map_replay(p_company uuid DEFAULT NULL::uuid, p_hours integer DEFAULT 72, p_step_min integer DEFAULT 30)>jsonb
@@ -749,6 +749,9 @@ fn_shipment_order_details(p_shipment uuid)>jsonb
 fn_orders_to_ship(p_group text DEFAULT NULL::text, p_module text DEFAULT NULL::text, p_search text DEFAULT NULL::text, p_page integer DEFAULT 1)>jsonb
 fn_order_ready_save(p_order uuid, p_ready_on date)>void
 fn_shipment_next(p_shipment uuid)>jsonb
+fn_shipment_release_save(p_shipment uuid, p jsonb)>jsonb
+fn_operating_regimes(p_lang text DEFAULT 'en'::text)>TABLE(code text, side text, name text)
+fn_operating_regime_save(p_company uuid, p_regime text, p_zone text DEFAULT NULL::text, p_licence text DEFAULT NULL::text)>jsonb
 fn_warehouse_home()>jsonb
 fn_warehouse_save(p_shipment uuid, p jsonb)>jsonb
 fn_warehouse_reopen(p_shipment uuid, p_why text)>jsonb

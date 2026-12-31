@@ -1,6 +1,7 @@
 'use client'
 import dynamic from 'next/dynamic'
 import { useCallback } from 'react'
+import { useModulesOff } from '@/features/company/features'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { Btn, Empty, Input, useToast } from '@/shared/ui/kit'
 import { Segments, type Choice } from '@/shared/ui/Segments'
@@ -17,12 +18,12 @@ import { BookingList, type Booking } from '../portal/RequestList'
 
 const OrdersToShip = dynamic(() => import('./OrdersToShip'))
 
-const MODULES: Choice[] = [['', 'ALL'], ...FLOWS.map((f): Choice => [f, f])]
-
 function Filters({ m }: { m: BoardState }) {
+  const off = useModulesOff()
+  const modules: Choice[] = [['', 'ALL'], ...FLOWS.filter(f => !off.includes(f)).map((f): Choice => [f, f])]
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', marginBottom: 14 }}>
-      <Segments label="MODULE" value={m.query.module} set={module => m.ask({ module })} choices={MODULES} />
+      <Segments label="MODULE" value={m.query.module} set={module => m.ask({ module })} choices={modules} />
       <Input
         type="search"
         aria-label="SEARCH SHIPMENTS"

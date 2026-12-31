@@ -1,7 +1,7 @@
 'use client'
 // Steps 2 to 4 of the guided upgrade, and the window that all four steps share.
 import { useState, type ReactNode } from 'react'
-import { ModuleSwitches, useModules } from '@/features/customs/settings'
+import { FlowSwitches, ModuleSwitches, useModules } from '@/features/customs/settings'
 import { createClient } from '@/infra/supabase/client'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { Badge, Btn, C, Drawer, exo, mono, errMsg } from '@/shared/ui/kit'
@@ -169,14 +169,15 @@ export function ModulesStep({ m, company }: StepProps) {
   return (
     <StepWindow m={m} actions={<Btn onClick={() => m.go(4)}>NEXT</Btn>}>
       <div style={note}>
-        Orders, shipments and master data are always there. Customs is the base of the compliance modules: switch it on
-        first.
+        Orders, shipments and master data are always there. Customs is the base of the compliance modules, and it needs
+        all four logistics modules.
       </div>
       {a.mods && !a.canEdit && (
         <div style={{ ...note, color: C.amber }}>Its Logistics Manager switches the modules on in Settings.</div>
       )}
       <NoAnswer why={a.why} again={() => void a.load()} />
       <div style={box}>
+        <FlowSwitches a={a} />
         <ModuleSwitches a={a} />
       </div>
       {a.node}

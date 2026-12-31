@@ -92,6 +92,39 @@ it('a shipment at customs leads into the customs module', async () => {
   expect(page.text()).toBe('')
 })
 
+it('without the customs module Logistics records the release, with the paper of the broker', async () => {
+  const release = { may: true, folder: 'org', at: null }
+  const waits: AtCustoms = { ...customs, on: false, release }
+  expect(saidOf(waits)).toBe('Waits for the release by customs')
+  db({ 'rpc.fn_shipment_release_save': { ...waits, state: 'DONE' }, 'storage.upload': { path: 'x' } })
+  const page = await card(waits)
+  expect(page.button('SAVE')?.disabled).toBe(true)
+  await page.type('BR-7', 'input[maxlength="100"]')
+  const paper = page.at.querySelector<HTMLInputElement>('input[type=file]')!
+  Object.defineProperty(paper, 'files', { value: [new File(['x'], 'exit letter.pdf')] })
+  await act(async () => void paper.dispatchEvent(new Event('change', { bubbles: true })))
+  await page.press('SAVE')
+  const given = sent('fn_shipment_release_save') as { p_shipment: string; p: Record<string, string> }
+  expect(given).toMatchObject({ p_shipment: 's1', p: { reference: 'BR-7', name: 'exit letter.pdf' } })
+  expect(given.p.path).toMatch(/^org\/releases\/s1\/\d+-exit_letter\.pdf$/)
+  const at = '2026-12-29T08:00:00Z'
+  const done: AtCustoms = {
+    ...waits,
+    state: 'DONE',
+    release: { ...release, at, reference: 'BR-7', paper: 'a.pdf', path: 'p' },
+  }
+  expect(standOfNext(done).at).toBe(at)
+  await page.show({ shipmentId: 's1', next: done })
+  expect(page.text()).toContain('BR-7')
+  await page.press('CORRECT IT')
+  expect(page.button('SAVE')?.disabled).toBe(false)
+  await page.show({
+    shipmentId: 's1',
+    next: { ...done, release: { ...done.release!, at: null, may: false }, state: 'OPEN' },
+  })
+  expect(page.button('SAVE')).toBeUndefined()
+})
+
 it('the warehouse enters the loading, with a note for what is different', async () => {
   db({ 'rpc.fn_warehouse_save': loaded })
   const page = await card(load)

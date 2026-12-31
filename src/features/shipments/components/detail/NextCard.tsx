@@ -5,6 +5,7 @@ import { saidOf, TITLE, type AtCustoms, type Next } from '../../lib/next'
 import { PlanFrame } from './EditCard'
 import { Moment, Shown } from './fields'
 import { font } from './look'
+import { ReleaseForm } from './ReleaseForm'
 import { WarehouseWork } from './WarehouseWork'
 
 const go: React.CSSProperties = { color: '#129AF1', fontFamily: font, fontSize: 14, fontWeight: 700 }
@@ -12,6 +13,7 @@ const row: React.CSSProperties = { display: 'flex', flexWrap: 'wrap', gap: '6px 
 
 /** What the customs module has of the shipment, and the way into it */
 function CustomsView({ id, of }: { id: string; of: AtCustoms }) {
+  if (of.release) return <ReleaseForm key={of.release.at} id={id} r={of.release} state={of.state} />
   if (!of.on)
     return (
       <div style={row}>

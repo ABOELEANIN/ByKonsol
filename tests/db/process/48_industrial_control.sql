@@ -26,7 +26,7 @@ set role authenticated;
 
 -- the module
 select t.as_person('manager');
-do $$ begin perform public.fn_module_save('ICA', false); end $$;
+do $$ begin perform t.switched_off('ICA'); end $$;
 select t.refused('industrial control', 'nothing is written while the module is off', t.figures('N-1', 'STANDARD', jsonb_build_array(t.line('I-RM', 1))), 'switched off');
 do $$ begin perform public.fn_module_save('ICA', true); end $$;
 

@@ -15,6 +15,7 @@ const person = {
   ...{ state: 'draft', full_name: 'Mona Adel', phone: '+201001234567', phone_country: 'EG', requested_role: 'LM' },
   ...{ email: 'mona@nile.example', organization_name: 'Nile Trading', country_code: 'EG', tax_id: '123456789' },
   ...{ legal_name: 'Nile Trading', city: 'Cairo', address: 'Street 1', org_type: 'TRD', website: '', modules: ['FIN'] },
+  ...{ operating_regime: 'GEN', zone_name: '', zone_licence_no: '' },
 }
 let server: ReturnType<typeof fakeDb>
 let routes: Record<string, unknown>

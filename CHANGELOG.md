@@ -7,6 +7,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- FIN, FOU, LIN and LOU work alone: the Logistics Manager switches each on and off on ALL SETTINGS, card LOGISTICS MODULES. Customs and every compliance module need all four, and the app offers to switch on what is missing. A module with
+  open work stays on and shows that work. Without Customs, Logistics records the release with the reference and the paper of the customs broker in STEP 5. A company in Egypt gives its operating regime when it registers, or on that card.
 - Every user sets a time zone of their own on ALL SETTINGS, card TIME ZONE SETTINGS. Without a choice it is the time zone of the country of the organization. Dates with an hour are shown and typed in that zone, also in the reports,
   which used the time of Cairo for everybody. A day without an hour is the same day everywhere, and free days, demurrage and storage do not change.
 - The number the app gives a shipment at home (LIN, LOU) is called Local Consignment Number Document, LCND: NIL-LCN-0001 is NIL-LCND-0001 now, for new and existing shipments, in all 12 languages. SHIPMENTS finds

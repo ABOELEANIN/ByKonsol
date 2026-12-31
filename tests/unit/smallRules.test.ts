@@ -4,6 +4,7 @@ import { callingCode, phoneLocal } from '@/features/signup/lib/phone'
 import type { FormCountry } from '@/features/signup/lib/phone'
 import { post } from '@/features/signup/lib/post'
 import {
+  addedTo,
   EMPTY_ORG,
   FUNCTIONS,
   isEmail,
@@ -89,6 +90,7 @@ describe('registration', () => {
     organization_name: 'Nile',
     country_code: 'EG',
     tax_id: '100-200',
+    operating_regime: 'GEN',
     ...over,
   })
   const countries = [country('EG', '+20'), country('AE', '+971', true)]
@@ -119,6 +121,10 @@ describe('registration', () => {
       { text: 'The same organization is listed twice', org: 1 },
     ],
     [[org(), org({ country_code: 'AE' })], null],
+    [[org({ operating_regime: '' })], { text: 'Choose the operating regime', org: 0 }],
+    [[org({ operating_regime: '', country_code: 'AE' })], null],
+    [[org({ operating_regime: 'PUFZ', zone_name: ' ' })], { text: 'Enter the name of the zone', org: 0 }],
+    [[org({ operating_regime: 'SPZN', zone_name: 'Sokhna' })], null],
     [
       [org({ tax_id: '', country_code: 'AE' }), org({ tax_id: '', country_code: 'AE', organization_name: ' NILE ' })],
       { text: 'The same organization is listed twice', org: 1 },
@@ -128,13 +134,19 @@ describe('registration', () => {
       null,
     ],
   ] as const)('organizations %#', (orgs, problem) => expect(stepProblem(1, me, [...orgs], countries)).toEqual(problem))
+  it('adds what the chosen modules need', () => {
+    expect(addedTo([])).toEqual([])
+    expect(addedTo(['FIN', 'LOU'])).toEqual([])
+    expect(addedTo(['FIN', 'EDF'])).toEqual(['FOU', 'LIN', 'LOU', 'CST'])
+    expect(addedTo(['CST'])).toEqual(['FIN', 'FOU', 'LIN', 'LOU'])
+  })
   it('offers the choices the database accepts', () => {
     expect(FUNCTIONS.map(f => f[0])).toEqual(['LD', 'LM'])
     expect(MODULE_GROUPS.map(g => [g.title, ...g.modules.map(m => m[0])])).toEqual([
       ['Operations Modules', 'FIN', 'FOU', 'LIN', 'LOU', 'WMS'],
-      ['Compliance Modules', 'CST', 'LCM', 'EDF', 'QIZ', 'COO', 'DRW', 'TAD', 'FZN', 'EZN', 'TMP', 'IDA', 'ICA'],
+      ['Compliance Modules', 'CST', 'LCM', 'EDF', 'QIZ', 'COO', 'DRW', 'TAD', 'FZN', 'EZN', 'TMP', 'FNL', 'IDA', 'ICA'],
     ])
-    expect(new Set([...FUNCTIONS, ...MODULE_GROUPS.flatMap(g => g.modules)].flat()).size).toBe(40)
+    expect(new Set([...FUNCTIONS, ...MODULE_GROUPS.flatMap(g => g.modules)].flat()).size).toBe(42)
     expect(Object.values(EMPTY_ORG).join('')).toBe('')
     expect(MAX_ORGS).toBe(20)
   })

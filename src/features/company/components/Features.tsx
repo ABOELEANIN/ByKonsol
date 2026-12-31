@@ -71,14 +71,24 @@ export function featureAllows(href: string, map: FeatMap): boolean {
   return !f || map[f] !== false
 }
 
-/** The modules that are switched off for the signed-in person (public.user_module_settings). None until loaded. */
+type FlowsAnswer = { off?: unknown; flows?: { code: string; enabled: boolean }[] }
+/** What is off for the person, and the kinds of shipment that are off for the whole organization */
+const offOf = (data: FlowsAnswer): string[] => [
+  ...new Set([
+    ...(Array.isArray(data.off) ? (data.off as string[]) : []),
+    ...(data.flows ?? []).filter(f => !f.enabled).map(f => f.code),
+  ]),
+]
+
+/** The modules that the signed-in person cannot use: switched off for the person (public.user_module_settings), or a kind of
+ *  shipment that is off for the organization. None until loaded. */
 export function useModulesOff(): string[] {
   const [codes, setCodes] = useState<string[]>([])
   useEffect(() => {
     let off = false
     const read = () =>
       modulesGet(createClient()).then(({ data }) => {
-        if (!off && Array.isArray(data?.off)) setCodes(data.off)
+        if (!off && Array.isArray(data?.off)) setCodes(offOf(data))
       })
     read()
     window.addEventListener('byk-modules-changed', read)
@@ -101,12 +111,15 @@ const PAGE_MODULES: Record<string, string[]> = {
   '/customs/cost-adjustments': ['LCM'],
   '/customs/books': ['LCM'],
   '/customs/jobs': ['ICA', 'LCM', 'CST'],
+  // goods are unloaded and loaded there only when they come from or go to a place at home
+  '/warehouse': ['LIN', 'LOU'],
 }
 /** Side menu: false when every module of the page is off for the person. */
 export function moduleAllows(href: string, off: string[]): boolean {
-  if (!href.startsWith('/customs')) return true
-  const codes = PAGE_MODULES[href.split('?')[0]] || ['CST']
-  return !off.includes('CST') && codes.some(c => !off.includes(c))
+  const page = href.split('?')[0]
+  const customs = page.startsWith('/customs')
+  const codes = PAGE_MODULES[page] || (customs ? ['CST'] : [])
+  return !codes.length || (!(customs && off.includes('CST')) && codes.some(c => !off.includes(c)))
 }
 
 /** Page guard used by the layout files of the governed pages. */
@@ -481,7 +494,7 @@ export function useModuleBadgeSplit(may: string[] = []) {
             return
           }
           tries = 0
-          gone = Array.isArray(data.off) ? data.off : []
+          gone = offOf(data)
           const mods = (data.modules as { code: string; name: string; enabled: boolean }[]).filter(
             m => !gone.includes(m.code),
           )

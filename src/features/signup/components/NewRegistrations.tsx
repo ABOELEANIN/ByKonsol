@@ -125,6 +125,14 @@ const About = ({ r }: One) => (
     <div style={line} translate="no">
       {[r.full_name, r.job_title, r.email, r.phone].filter(Boolean).join(' · ')}
     </div>
+    {r.operating_regime && (
+      <div style={line}>
+        <span>Operating regime</span>
+        <span translate="no">
+          {': ' + [r.operating_regime, r.zone_name, r.zone_licence_no].filter(Boolean).join(' · ')}
+        </span>
+      </div>
+    )}
     {r.modules.length > 0 && <Modules codes={r.modules} />}
     <div style={line} translate="no">
       {momentText(r.submitted_at)}
