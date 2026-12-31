@@ -3,6 +3,7 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { Btn } from '@/shared/ui/kit'
 import type { Journey } from '../../lib/journey'
+import AcidNotNeeded from './AcidNotNeededLater'
 import { ShipmentNumber } from './bookingBoxes'
 import { AfterBooking } from './bookingPapers'
 import { BookingView } from './BookingView'
@@ -53,6 +54,9 @@ export default function JourneyCard({ shipmentId, journey }: { shipmentId: strin
         <RouteView of={j} />
       </Part>
       <ShipmentNumber {...{ id: shipmentId, of: j, may: j.may && j.running, onDone: done }} />
+      {j.acid_exemption && (
+        <AcidNotNeeded {...{ id: shipmentId, of: j.acid_exemption, may: j.running, onDone: done }} />
+      )}
       <Part title="BOOKING">
         <BookingPart j={j} />
         {doing ? (

@@ -20,7 +20,7 @@ select t.refused('org types', 'a manager does not change an organization that is
 select t.ok('org types', 'and does not see the type of one they do not work with', not exists (select 1 from public.fn_org_type_of(array[t.id('type_mill')])));
 
 select t.as_person('platform');
-select t.keep('type_rel', public.fn_pv2_save_partner(jsonb_build_object('tenant_id', t.id('NILE'), 'name', 'Type Trader', 'country', 'EG', 'roles', jsonb_build_array('VND'), 'org_type', 'TRD')));
+select t.keep('type_rel', public.fn_pv2_save_partner(jsonb_build_object('tenant_id', t.id('NILE'), 'name', 'Type Trader', 'country', 'EG', 'area', 'DOMESTIC', 'roles', jsonb_build_array('VND'), 'org_type', 'TRD')));
 select t.ok('org types', 'a new external organization with its type', (public.fn_pv2_detail(t.id('type_rel')) -> 'org' ->> 'org_type') = 'TRD');
 select t.ok('org types', 'the list filters by type', json_array_length(public.fn_pv2_list(t.id('NILE'), p_type => 'TRD') -> 'rows') = 1
   and not exists (select 1 from json_array_elements(public.fn_pv2_list(t.id('NILE'), p_type => 'NONE') -> 'rows') r where r ->> 'org_type' is not null));

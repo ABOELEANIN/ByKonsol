@@ -7,6 +7,10 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- The places of both sides decide the kind of shipment: with a zone or another country on one side it is a FIN or FOU, between two places on the mainland a LIN or LOU. An external organization in Egypt says when it is added whether it is on
+  the mainland, in a free zone or in an economic zone, and which one. A site can be in another area than its organization, and then a new shipping request asks for the site. A booking waits until both places are known.
+- A customs file with a zone on one side has the part PERMIT OF THE ZONE, with the linked lists of the zone authorities. The declaration starts only after a valid permit is entered. Four routes are new for sellers and buyers in a zone.
+- ACID NOT REQUIRED: for a purchase inside Egypt with a zone on one side, the Logistics Director, the Logistics Manager or a customs approver records the reason and the paper, and the booking asks for no ACID number.
 - ALL SETTINGS has the card COMPANY PROFILE: main business, operating regime, legal structure, the capacities in which the organization imports and exports, and its importers and exporters registers. A new organization gives the first four when
   it registers, and the form proposes the capacities and the compliance modules that belong to such a company. A FIN or FOU carries one capacity, filled in when only one fits, and the customs file proposes the purpose that belongs to it.
   The app reminds of missing and expired register entries and blocks nothing. New organization types: MFT, AGR and CON. SVC is SRV.

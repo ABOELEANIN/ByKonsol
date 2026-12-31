@@ -15,7 +15,7 @@ select t.as_person('manager');
 select t.ok('foreign or local', 'the same country is local', not t.abroad('DELTA') and not t.abroad('vendor_m'), public.fn_shipment_start_choices()::text);
 do $$ begin perform t.do(t.side('vendor_m', true)); end $$;
 select t.ok('foreign or local', 'one in a free zone can count as foreign', t.abroad('vendor_m'), public.fn_shipment_start_choices()::text);
-select t.refused('foreign or local', 'a local vendor has no FIN', t.from_sql(t.goods_of('FL-DELTA 1 1')), 'This organization is local');
+select t.refused('foreign or local', 'a local vendor has no FIN', t.from_sql(t.goods_of('FL-DELTA 1 1')), 'Both sides are on the mainland');
 do $$ begin perform t.create_it('FL-1', t.from_sql(t.goods_of('FL-vendor_m 1 1'))); end $$;
 select t.ok('foreign or local', 'a foreign vendor has one', t.on_ship('FL-1') = 'FL-vendor_m/1=1');
 select t.ok('foreign or local', 'the usual routes of a local one are LIN and LOU', t.usual() -> 'kinds' <@ '["LIN", "LOU"]' and t.usual() ->> 'foreign' = 'false', (t.usual() -> 'kinds')::text);
@@ -32,7 +32,7 @@ select t.ok('foreign or local', 'the Logistics team says that it counts as forei
 do $$ begin perform t.do(t.side('DELTA', false)); end $$;
 select t.ok('foreign or local', 'back to what the country says, nothing is kept', not t.abroad('DELTA') and t.side_kept('DELTA') is null);
 do $$ begin perform t.do(t.side('vendor_m', false)); end $$;
-select t.refused('foreign or local', 'a vendor that counts as local has no FIN either', t.from_sql(t.goods_of('FL-vendor_m 1 1')), 'This organization is local');
+select t.refused('foreign or local', 'a vendor that counts as local has no FIN either', t.from_sql(t.goods_of('FL-vendor_m 1 1')), 'Both sides are on the mainland');
 do $$ begin perform t.do(t.side('vendor_m', true)); end $$;
 
 -- ---------- the vendor itself ----------
@@ -41,7 +41,7 @@ select t.ok('foreign or local', 'a vendor asks for the kind that fits it', (publ
 select t.as_person('manager');
 do $$ begin perform t.do(t.side('vendor_m', false)); end $$;
 select t.as_person('party_admin');
-select t.refused('foreign or local', 'and for no other', t.ask_sql('FIN', t.goods_of('FL-vendor_m 1 1')), 'This organization is local');
+select t.refused('foreign or local', 'and for no other', t.ask_sql('FIN', t.goods_of('FL-vendor_m 1 1')), 'Both sides are on the mainland');
 reset role;
 -- the tests after this one use the same organizations both ways again
 select t.both_ways(true);

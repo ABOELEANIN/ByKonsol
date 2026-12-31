@@ -154,7 +154,16 @@ function StillOpen({ open }: { open: Open }) {
   )
 }
 
+/** Said under a module: how well it fits the company, or that a zone needs no shipments inside the mainland */
+const saidOf = (m: Mod, zoned: boolean) => {
+  if (m.level) return LEVELS[m.level]
+  return zoned && ['LIN', 'LOU'].includes(m.code)
+    ? 'Only for your sites on the mainland: goods to and from your zone are FIN and FOU.'
+    : null
+}
+
 function ModuleRow({ m, a }: { m: Mod; a: Modules }) {
+  const said = saidOf(m, a.zoned)
   return (
     <>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', marginBottom: 10 }}>
@@ -164,9 +173,7 @@ function ModuleRow({ m, a }: { m: Mod; a: Modules }) {
         </span>
         <span style={{ fontFamily: pop, fontSize: 13, color: 'var(--byk-text)', flex: '1 1 180px' }}>
           <span>{m.name}</span>
-          {m.level && (
-            <span style={{ display: 'block', fontSize: 12, color: 'var(--byk-dim)' }}>{LEVELS[m.level]}</span>
-          )}
+          {said && <span style={{ display: 'block', fontSize: 12, color: 'var(--byk-dim)' }}>{said}</span>}
         </span>
       </div>
       {a.ask?.m.code === m.code && <NeedsMore a={a} />}

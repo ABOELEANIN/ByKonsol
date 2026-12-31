@@ -399,6 +399,7 @@ read | core.partner_code_link | SLDIU
 read | core.sync_issue | S
 read | core.tax_id_formats | SLDIXOU
 read | cst.acid | SLDIU
+read | cst.acid_exemption | SLDI
 read | cst.bom_use | SL
 read | cst.books_entry | SL
 read | cst.books_file | SL
@@ -525,6 +526,8 @@ read | cst.zone_licence | SL
 read | cst.zone_licence_goods | SL
 read | cst.zone_move | SL
 read | cst.zone_order | SL
+read | cst.zone_permit | SL
+read | cst.zone_procedure | SLDIXOU
 read | data_quality_score | S
 read | departments | SLDIU
 read | director_organizations | S

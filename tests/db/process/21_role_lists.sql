@@ -24,7 +24,7 @@ create function t.put(p_code text, p_key text, p_data jsonb) returns void langua
 create function t.take(p_code text, p_key text) returns void language sql as $$
   select md.apply_delete(m.id, t.id('NILE'), p_key, '{}') from public.mdx_tables m where m.code = p_code $$;
 create function t.ext(p_name text, p_role text, p_type text) returns text language plpgsql as $$
-declare v uuid := public.fn_pv2_save_partner(jsonb_build_object('tenant_id', t.id('NILE'), 'name', p_name, 'country', 'EG', 'roles', jsonb_build_array(p_role), 'org_type', p_type));
+declare v uuid := public.fn_pv2_save_partner(jsonb_build_object('tenant_id', t.id('NILE'), 'name', p_name, 'country', 'EG', 'area', 'DOMESTIC', 'roles', jsonb_build_array(p_role), 'org_type', p_type));
 begin return (select internal_code from core.organization_partners where id = v); end $$;
 
 insert into core.org_role_type (code, label_en, role_group) values ('GOV', 'Government', 'INSTITUTION'), ('LSP', 'Logistics service provider', 'SERVICE') on conflict do nothing;

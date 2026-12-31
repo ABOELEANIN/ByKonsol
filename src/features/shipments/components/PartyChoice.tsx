@@ -7,12 +7,12 @@ import { SeeWhy } from './LinePicker'
 const WORDS = {
   PO: {
     label: 'VENDOR *',
-    hint: 'One vendor per shipping request. FIN is for foreign vendors, LIN for local vendors.',
+    hint: 'One vendor per shipping request. FIN is for vendors abroad or in a zone, LIN for vendors on the mainland.',
     none: 'No material of an approved purchase order is free.',
   },
   SO: {
     label: 'CUSTOMER *',
-    hint: 'One customer per shipping request. FOU is for foreign customers, LOU for local customers.',
+    hint: 'One customer per shipping request. FOU is for customers abroad or in a zone, LOU for customers on the mainland.',
     none: 'No finished goods of an approved sales order are free.',
   },
 }

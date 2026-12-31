@@ -20,6 +20,7 @@ read | cst.file_account | account | rules of the customs file: what each route d
 read | cst.file_fit | account | rules of the customs file: which purpose goes with which route, no organization's data
 read | cst.file_route | account | rules of the customs file: the routes through customs, no organization's data
 read | cst.file_step | account | rules of the customs file: the checklist of each route, no organization's data
+read | cst.zone_procedure | account | rules of the customs file: the procedures of the zone authorities, no organization's data
 read | goods_services.origin_group_country | account | trade agreements
 read | goods_services.origin_rule | account | trade agreements
 read | goods_services.origin_scheme | account | trade agreements

@@ -2,6 +2,7 @@
 import type { FieldSpec, Values } from '@/features/customs/fields'
 import type { Opt } from '@/features/industrial/parts'
 import type { Paper } from '@/shared/lib/papers'
+import type { Permit } from './permit'
 import { PLACES, PURPOSES, ROUTES, STAGES, USES } from './words'
 
 export type State =
@@ -96,6 +97,8 @@ export type CustomsFile = {
   }
   /** The capacity of the shipment, and the purposes it proposes */
   capacity?: { code: string; purposes: string[] } | null
+  /** Only when a zone is on one side of the movement */
+  permit?: Permit | null
   routes: Route[]
   file: {
     id: string
@@ -155,6 +158,7 @@ const DECIDED: Record<string, string> = {
   OPENED: 'File opened',
   ANSWERED: 'Movement changed',
   CHOSEN: 'Route chosen',
+  PERMIT: 'Permit of the zone entered',
   REVIEW_ASKED: 'Legal review asked for',
   REVIEW_AGREED: 'Reviewer agreed',
   REVIEW_REFUSED: 'Reviewer refused',

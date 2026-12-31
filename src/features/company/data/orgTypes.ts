@@ -34,3 +34,10 @@ export const companyProfileGet = (db: Db, args: RpcArgs<'fn_company_profile_get'
 /** public.fn_company_profile_save: answers like fn_modules_get, because the profile decides how well a module fits */
 export const companyProfileSave = (db: Db, args: RpcArgs<'fn_company_profile_save'>) =>
   db.rpc('fn_company_profile_save', args)
+
+// ---- where the sites are (docs/adr/0084)
+/** public.fn_site_areas: the sites of the own organization, or of a vendor or customer, with the area of each */
+export const siteAreas = (db: Db, args: RpcArgs<'fn_site_areas'>) => db.rpc('fn_site_areas', args)
+
+/** public.fn_site_area_save */
+export const siteAreaSave = (db: Db, args: RpcArgs<'fn_site_area_save'>) => db.rpc('fn_site_area_save', args)

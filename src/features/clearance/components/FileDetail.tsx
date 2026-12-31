@@ -6,12 +6,14 @@ import type { Opened, Part } from '../hooks/useFiles'
 import { say, type State } from '../lib/files'
 import { PURPOSES, ROUTES } from '../lib/words'
 import { GoodsPart, LotWindow, MoveWindow } from './GoodsPart'
+import { PermitPart } from './PermitPart'
 import { StateBadge, VerdictBadge } from './parts'
 import { RoutePart } from './RoutePart'
 import { ChecklistPart, CustomsPart, FactWindow, HistoryPart, ItemWindow, ModulesPart, PapersPart } from './WorkParts'
 
 const PARTS: [Part, string][] = [
   ['ROUTE', 'MOVEMENT AND ROUTE'],
+  ['PERMIT', 'PERMIT OF THE ZONE'],
   ['CHECKLIST', 'CHECKLIST'],
   ['GOODS', 'GOODS'],
   ['CUSTOMS', 'AT CUSTOMS'],
@@ -20,7 +22,7 @@ const PARTS: [Part, string][] = [
   ['HISTORY', 'HISTORY'],
 ]
 const PAGES = {
-  ...{ ROUTE: RoutePart, CHECKLIST: ChecklistPart, GOODS: GoodsPart, CUSTOMS: CustomsPart },
+  ...{ ROUTE: RoutePart, PERMIT: PermitPart, CHECKLIST: ChecklistPart, GOODS: GoodsPart, CUSTOMS: CustomsPart },
   ...{ MODULES: ModulesPart, PAPERS: PapersPart, HISTORY: HistoryPart },
 }
 
@@ -119,7 +121,10 @@ function Head({ m }: { m: Opened }) {
 
 /** One customs file: what it is, what is due, and its parts */
 export function FileDetail({ m }: { m: Opened }) {
-  const Page = PAGES[m.part]
+  // the permit is a part of the file only when a zone is on one side
+  const parts = PARTS.filter(([part]) => part !== 'PERMIT' || m.file.permit)
+  const at = parts.some(([part]) => part === m.part) ? m.part : 'ROUTE'
+  const Page = PAGES[at]
   return (
     <>
       <div style={{ marginBottom: 12 }}>
@@ -128,7 +133,7 @@ export function FileDetail({ m }: { m: Opened }) {
         </Btn>
       </div>
       <Head m={m} />
-      <Tabs tabs={PARTS} at={m.part} go={m.setPart} />
+      <Tabs tabs={parts} at={at} go={m.setPart} />
       <Page m={m} />
       <ItemWindow m={m} />
       <FactWindow m={m} />

@@ -54,7 +54,7 @@ fn_can_create_shipments(p_kind text)>boolean
 fn_column_lookup(p_column uuid, p_q text DEFAULT NULL::text, p_key text DEFAULT NULL::text, p_limit integer DEFAULT 30)>TABLE(row_key text, data jsonb)
 fn_place_new(p_tenant uuid, p jsonb)>text
 fn_place_search(p_tenant uuid, p_q text, p_country text DEFAULT NULL::text, p_limit integer DEFAULT 20)>TABLE(place text, code text, name text, country text, country_name text, kind text)
-fn_shipment_start_choices()>jsonb
+fn_shipment_start_choices(p_site uuid DEFAULT NULL::uuid)>jsonb
 fn_shipment_plan(p_shipment uuid)>jsonb
 fn_shipment_plan_save(p_shipment uuid, p jsonb)>jsonb
 fn_shipment_services(p_shipment uuid)>jsonb
@@ -93,7 +93,9 @@ fn_shipment_filing_places(p_shipment uuid, p_q text DEFAULT ''::text, p_limit in
 fn_party_routes(p_rel uuid)>jsonb
 fn_party_foreign_save(p_rel uuid, p_foreign boolean)>void
 fn_party_area(p_rel uuid)>jsonb
-fn_party_area_save(p_rel uuid, p_area text)>void
+fn_party_area_save(p_rel uuid, p_area text, p_zone text DEFAULT NULL::text)>void
+fn_site_areas(p_rel uuid DEFAULT NULL::uuid)>jsonb
+fn_site_area_save(p_site uuid, p_area text, p_zone text DEFAULT NULL::text, p_rel uuid DEFAULT NULL::uuid)>void
 fn_party_route_save(p_rel uuid, p jsonb)>uuid
 fn_party_route_delete(p_rel uuid, p_id uuid)>void
 fn_party_filing_places(p_rel uuid, p_inbound boolean, p_q text DEFAULT ''::text, p_limit integer DEFAULT 20)>jsonb
@@ -395,7 +397,7 @@ fn_records(p_ss uuid)>TABLE(id uuid, data jsonb, submitted_at timestamp with tim
 fn_reorder_phases(p_template uuid, p_ids uuid[])>void
 fn_reorder_steps(p_phase uuid, p_ids uuid[])>void
 fn_reports(p_from date DEFAULT NULL::date, p_to date DEFAULT NULL::date, p_module text DEFAULT NULL::text, p_test boolean DEFAULT false, p_section text DEFAULT NULL::text, p_q text DEFAULT NULL::text, p_limit integer DEFAULT 1000, p_offset integer DEFAULT 0)>jsonb
-fn_request_stakeholder(p_name text, p_tax_id text, p_country text DEFAULT 'EG'::text, p_category text DEFAULT 'OTHER'::text, p_email text DEFAULT NULL::text, p_phone text DEFAULT NULL::text, p_company uuid DEFAULT NULL::uuid)>jsonb
+fn_request_stakeholder(p_name text, p_tax_id text, p_country text DEFAULT 'EG'::text, p_category text DEFAULT 'OTHER'::text, p_email text DEFAULT NULL::text, p_phone text DEFAULT NULL::text, p_company uuid DEFAULT NULL::uuid, p_area text DEFAULT NULL::text, p_zone text DEFAULT NULL::text)>jsonb
 fn_run_cancel(p_ship uuid, p_reason text DEFAULT NULL::text)>void
 fn_run_pause(p_ship uuid)>void
 fn_run_resume(p_ship uuid)>void
@@ -754,7 +756,7 @@ fn_operating_regimes(p_lang text DEFAULT 'en'::text)>TABLE(code text, side text,
 fn_company_lists(p_lang text DEFAULT 'en'::text)>jsonb
 fn_module_levels(p_regime text, p_type text)>jsonb
 fn_company_profile_get(p_company uuid DEFAULT NULL::uuid)>jsonb
-fn_company_profile_save(p_company uuid, p jsonb)>jsonb
+fn_company_profile_save(p_company uuid DEFAULT NULL::uuid, p jsonb DEFAULT NULL::jsonb)>jsonb
 fn_shipment_capacity(p_shipment uuid)>jsonb
 fn_shipment_capacity_save(p_shipment uuid, p_capacity text)>jsonb
 fn_warehouse_home()>jsonb
@@ -773,6 +775,9 @@ fn_file_answer(p jsonb)>void
 fn_file_choose(p jsonb)>void
 fn_file_item_save(p jsonb)>void
 fn_file_event_save(p jsonb)>bigint
+fn_zone_permit_save(p jsonb)>void
+fn_acid_exemption(p_shipment uuid)>jsonb
+fn_acid_exemption_save(p_shipment uuid, p jsonb)>jsonb
 fn_file_step(p jsonb)>uuid
 fn_file_rules()>jsonb
 fn_file_goods(p_file uuid)>jsonb

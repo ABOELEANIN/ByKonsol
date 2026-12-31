@@ -3241,6 +3241,19 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      fn_acid_exemption: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_acid_exemption_save: {
+        Args: {
+          p_shipment: string | null
+          p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
       fn_act_as_admin_start: {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
@@ -3939,8 +3952,8 @@ export type Database = {
       }
       fn_company_profile_save: {
         Args: {
-          p_company: string | null
-          p: JsonInput | null
+          p_company?: string | null
+          p?: JsonInput | null
         }
         Returns: JsonResult
       }
@@ -6757,6 +6770,7 @@ export type Database = {
         Args: {
           p_rel: string | null
           p_area: string | null
+          p_zone?: string | null
         }
         Returns: undefined
       }
@@ -7468,6 +7482,8 @@ export type Database = {
           p_email?: string | null
           p_phone?: string | null
           p_company?: string | null
+          p_area?: string | null
+          p_zone?: string | null
         }
         Returns: JsonResult
       }
@@ -7913,7 +7929,9 @@ export type Database = {
         Returns: undefined
       }
       fn_shipment_start_choices: {
-        Args: Record<PropertyKey, never>
+        Args: {
+          p_site?: string | null
+        }
         Returns: JsonResult
       }
       fn_shipment_statuses: {
@@ -8011,6 +8029,21 @@ export type Database = {
       }
       fn_signup_submit: {
         Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_site_area_save: {
+        Args: {
+          p_site: string | null
+          p_area: string | null
+          p_zone?: string | null
+          p_rel?: string | null
+        }
+        Returns: undefined
+      }
+      fn_site_areas: {
+        Args: {
+          p_rel?: string | null
+        }
         Returns: JsonResult
       }
       fn_site_place_save: {
@@ -8727,6 +8760,12 @@ export type Database = {
           p: JsonInput | null
         }
         Returns: string
+      }
+      fn_zone_permit_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
       }
       fn_zone_rule_end: {
         Args: {

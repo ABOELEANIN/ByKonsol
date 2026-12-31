@@ -8,10 +8,11 @@ import { errMsg } from '@/shared/ui/kit'
 import { useWindow } from '@/shared/ui/useWindow'
 import * as data from '../data/files'
 import { movementOf, sentMovement, type CustomsFile, type Home, type RuleRow } from '../lib/files'
+import { permitToSave } from '../lib/permit'
 import { useGoods } from './useGoods'
 
 export type Tab = 'FILES' | 'STOCK' | 'RULES'
-export type Part = 'ROUTE' | 'CHECKLIST' | 'GOODS' | 'CUSTOMS' | 'MODULES' | 'PAPERS' | 'HISTORY'
+export type Part = 'ROUTE' | 'PERMIT' | 'CHECKLIST' | 'GOODS' | 'CUSTOMS' | 'MODULES' | 'PAPERS' | 'HISTORY'
 
 /** The page CUSTOMS FILES: the list, one open file, and every change that can be made */
 export function useFiles(flash: (msg: string, ok?: boolean) => void) {
@@ -90,6 +91,7 @@ export function useFiles(flash: (msg: string, ok?: boolean) => void) {
       if (tab === 'STOCK') void work.showStock()
     },
     typeMovement: (more: Values) => setMovement(was => ({ ...was, ...more })),
+    savePermit: (v: Values) => run(() => data.savePermit(db, permitToSave(id, v))),
     saveMovement: () => run(() => data.saveMovement(db, sentMovement(movement))),
     choose: (route: string, purpose: string) => run(() => data.chooseRoute(db, { id, route, purpose })),
     saveItem: (p: Values) => item.save(() => run(() => data.saveItem(db, p))),

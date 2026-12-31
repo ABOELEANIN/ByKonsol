@@ -1390,6 +1390,9 @@ test('a new partner needs a tax ID, or the answer that it has none', async ({ pa
   await page.getByPlaceholder('Full legal name').fill('Tax Question Trading')
   await expect(save).toBeDisabled()
   await page.getByPlaceholder('Tax registration number').fill('100-261-175')
+  // in Egypt it also says where it is (docs/adr/0084)
+  await expect(save).toBeDisabled()
+  await page.getByLabel('MAINLAND OR ZONE').selectOption('DOMESTIC')
   await expect(save).toBeEnabled()
   await page.getByLabel('This organization has no tax ID').check()
   await expect(page.getByPlaceholder('Tax registration number')).toBeDisabled()
@@ -4526,6 +4529,7 @@ test('external organizations: those waiting for approval are found on any page, 
   await tax.fill('700-111-333')
   await expect.soft(name).toHaveValue('')
   await name.fill('Late Answer Trading')
+  await drawer.getByLabel('MAINLAND OR ZONE').selectOption('DOMESTIC')
   await drawer.getByRole('button', { name: /^save$/i }).click()
   await expect(page.getByRole('dialog').getByText('Late Answer Trading').first()).toBeVisible()
 })
@@ -13295,6 +13299,95 @@ test('logistics modules: one goes off, Customs brings it back, open work keeps o
   await expect(main.getByText('LIN stays on until this work is finished or cancelled:')).toBeVisible()
   await expect(main.getByText('MIX-LIN-0001')).toBeVisible()
   await expect(flip('Local Inbound')).toHaveAttribute('aria-checked', 'true')
+  const found = await new AxeBuilder({ page }).withTags(RULES).analyze()
+  expect(found.violations.map(v => v.id)).toEqual([])
+})
+
+test('places: a vendor in a free zone, a site in a zone, a purchase without an ACID, and the permit before the declaration', async ({
+  page,
+}) => {
+  partnerRights()
+  // an organization of its own: its places are not those of the other tests
+  screenSql(`set session_replication_role = replica;
+    insert into core.organizations (org_uid, organization_id, legal_name_en, legal_name_ar, org_kind, status, org_type, operating_regime)
+      select 'EGX00990002', md5('area_org')::uuid, 'Area Trading', 'Area Trading', o.org_kind, o.status, 'TRD', 'GEN'
+        from core.organizations o where o.organization_id = t.id('OTHER');
+    insert into public.tenants (id) values (md5('area_org')::uuid);
+    insert into core.org_tenant_link (org_uid, tenant_id) values ('EGX00990002', md5('area_org')::uuid);
+    insert into core.org_role (org_uid, role, active) values ('EGX00990002', 'PCL', true) on conflict do nothing;
+    insert into core.org_locations (org_uid, name_ar, name_en, country_code) values ('EGX00990002', 'Port Store', 'Port Store', 'EG')`)
+  addPerson('area_manager', 'stakeholder_user', 'other_manager')
+  screenSql(`set session_replication_role = replica;
+    update public.users set tenant_id = md5('area_org')::uuid, portal_role = 'logistics_manager' where username = 'area_manager';
+    insert into public.organization_module_settings (organization_id, module_code, enabled) values (md5('area_org')::uuid, 'CST', true)`)
+  await signIn(page, 'area_manager')
+  const main = page.getByRole('main')
+
+  // a new external organization in Egypt says where it is, and which zone
+  await page.goto('/external-organizations')
+  await main.getByRole('button', { name: 'ADD EXTERNAL ORGANIZATION' }).click()
+  const drawer = page.getByRole('dialog')
+  const save = drawer.getByRole('button', { name: /^save$/i })
+  await drawer.getByLabel(/^tax id/i).fill('300000911')
+  await drawer.getByLabel(/^legal name/i).fill('Zone Mill')
+  await expect(save).toBeDisabled()
+  await drawer.getByLabel('MAINLAND OR ZONE').selectOption('FREE_ZONE')
+  await expect(save).toBeDisabled()
+  await drawer.getByLabel('NAME OF THE ZONE').fill('Suez Free Zone')
+  await save.click()
+  const partner = `select customs_area || '|' || zone_name from core.organization_partners where organization_uid = 'EGX00990002'`
+  await expect.poll(() => screenSql(partner)).toBe('FREE_ZONE|Suez Free Zone')
+
+  // one site of the own organization is in another area
+  await page.goto('/settings?open=company-profile')
+  const site = main.getByRole('group', { name: 'Port Store' })
+  await site.getByLabel('MAINLAND OR ZONE').selectOption('ECONOMIC_ZONE')
+  await expect(site.getByRole('button', { name: 'SAVE' })).toBeDisabled()
+  await site.getByLabel('NAME OF THE ZONE').fill('Ain Sokhna')
+  await site.getByRole('button', { name: 'SAVE' }).click()
+  await expect(site.getByRole('button', { name: 'SAVE' })).toHaveCount(0)
+  await expect(site.getByLabel('NAME OF THE ZONE')).toHaveValue('Ain Sokhna')
+
+  // a purchase from the zone: customs may need no ACID, and says why
+  const id = screenSql(`set session_replication_role = replica;
+    insert into public.shipments (tenant_id, module_id, template_id, reference, status, mot_code, incoterm, counterparty_id, by_places)
+      select md5('area_org')::uuid, m.id, t.id('template'), 'AREA-FIN-1', 'IN_PROGRESS', 'FCL', 'FCC', o.organization_id, true
+        from public.modules m, core.organizations o where m.code::text = 'FIN' and o.legal_name_en = 'Zone Mill' returning id`)
+  screenSql(`select cst.fn_file_open('${id}')`)
+  await page.goto(`/shipments/${id}`)
+  const none = main.getByRole('button', { name: 'NO ACID IS REQUIRED' })
+  await expect(async () => {
+    if (!(await none.isVisible())) await main.getByText('STEP 4, THE JOURNEY').click()
+    await expect(none).toBeVisible({ timeout: 500 })
+  }).toPass()
+  await none.click()
+  const part = main.locator('div', { hasText: 'ACID NOT REQUIRED' }).last().locator('..')
+  await part.getByLabel('REASON *').fill('Purchase from a free zone')
+  await expect(part.getByRole('button', { name: 'SAVE' })).toBeDisabled()
+  await part.getByLabel('PAPER THAT PROVES IT *').fill('Letter 7')
+  await part.getByRole('button', { name: 'SAVE' }).click()
+  await expect(main.getByText('Letter 7')).toBeVisible()
+  await expect(main.getByRole('button', { name: 'AN ACID IS REQUIRED' })).toBeVisible()
+
+  // the zone authority gives its permit before the declaration
+  await page.goto('/customs/files')
+  await main
+    .getByRole('row', { name: /AREA-FIN-1/ })
+    .getByRole('button', { name: 'OPEN' })
+    .click()
+  await main.getByRole('button', { name: 'PERMIT OF THE ZONE' }).click()
+  const keep = main.getByRole('button', { name: 'SAVE THE PERMIT' })
+  await main.getByLabel('CUSTOMS PROCEDURE').selectOption('EXPORT')
+  await main.getByLabel('CUSTOMS PROCESS').selectOption('To Local Market')
+  await main.getByLabel('DECLARATION PROCEDURE').selectOption('21')
+  await expect(main.getByLabel('ZONE AUTHORITY')).toHaveValue('GAFI')
+  await main.getByLabel('PERMIT NUMBER').fill('ZP-1')
+  await expect(keep).toBeDisabled()
+  await main.getByLabel('ISSUED ON').fill('2026-12-01')
+  await keep.click()
+  await expect
+    .poll(() => screenSql(`select permit_no from cst.zone_permit where tenant_id = md5('area_org')::uuid`))
+    .toBe('ZP-1')
   const found = await new AxeBuilder({ page }).withTags(RULES).analyze()
   expect(found.violations.map(v => v.id)).toEqual([])
 })

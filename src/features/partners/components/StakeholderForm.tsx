@@ -5,9 +5,11 @@ import { useRouter } from 'next/navigation'
 import { taxAnswered } from '@/shared/lib/taxId'
 import { NoTaxId } from '@/shared/ui/NoTaxId'
 import { EntryNote } from '@/shared/ui/EntryNote'
+import { AreaFields } from '@/features/company/places'
 import { useEntryMode } from '@/shared/ui/useEntryMode'
 import { SOURCE_ONLY } from './partnersShared'
 import { companyUpdate, requestStakeholder } from '../data/partners'
+import { placeAnswered } from '../lib/partnerList'
 
 /** The partner being edited (core.organizations row fields this form shows). */
 type StakeholderIn = {
@@ -49,21 +51,29 @@ const formOf = (s: StakeholderIn = {}) => ({
   contact_email: s.contact_email || '',
   contact_phone: s.contact_phone || '',
   is_active: s.is_active ?? true,
+  place: { area: '', zone: '' },
 })
 type Form = ReturnType<typeof formOf>
+
+/** What only a new partner must say: its tax ID or that it has none, and where in Egypt it is */
+const answered = (form: Form, noTax: boolean) =>
+  taxAnswered({ tax: form.tax_id, none: noTax }) && placeAnswered(countryOf(form), form.place)
+const countryOf = (form: Form) => form.country_code.trim().toUpperCase() || 'EG'
 
 /** A partner is an organization (core.organizations): edits go through fn_company_update, new partners go through the same request rule as the External Organizations page */
 function store(form: Form, stakeholder: StakeholderIn | undefined, tenantId: string) {
   const supabase = createClient()
   const name = form.name.trim()
+  const { area, zone } = form.place
   const tax = form.tax_id.trim()
-  const country = form.country_code.trim().toUpperCase() || 'EG'
+  const country = countryOf(form)
   const email = form.contact_email.trim() || null
   const phone = form.contact_phone.trim() || null
   if (!stakeholder)
     return requestStakeholder(supabase, {
       ...{ p_name: name, p_tax_id: tax, p_country: country, p_email: email, p_phone: phone },
       p_company: tenantId || null,
+      ...(country === 'EG' && { p_area: area, p_zone: zone.trim() }),
     })
   const p = { name, country_code: country, tax_id: tax, contact_email: email, contact_phone: phone }
   return companyUpdate(supabase, { p_id: stakeholder.id ?? null, p: { ...p, is_active: form.is_active } })
@@ -133,6 +143,11 @@ function Identity({ form, update, isEdit, noTax, setNoTax }: PartProps & TaxAnsw
           />
         </div>
       </div>
+      {!isEdit && countryOf(form) === 'EG' && (
+        <div style={{ marginTop: 14 }}>
+          <AreaFields required place={form.place} set={place => update({ place })} />
+        </div>
+      )}
       {!isEdit && (
         <div style={{ marginTop: 10 }}>
           <NoTaxId
@@ -226,7 +241,7 @@ export default function StakeholderForm({ stakeholder, tenantId }: { stakeholder
 
   // an organization that reads them from a source only adds none by hand
   const ways = useEntryMode(isEdit ? '' : tenantId, 'EXT', setErr)
-  const ready = ways.manual && !!form.name.trim() && (isEdit || taxAnswered({ tax: form.tax_id, none: noTax }))
+  const ready = ways.manual && !!form.name.trim() && (isEdit || answered(form, noTax))
   const update = (part: Partial<Form>) => setForm(f => ({ ...f, ...part }))
 
   async function save() {

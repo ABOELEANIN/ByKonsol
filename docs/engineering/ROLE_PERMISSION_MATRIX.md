@@ -157,6 +157,7 @@ Empty: nobody.
 | core.sync_issue                              | S       |      |        |        |
 | core.tax_id_formats                          | SLDIXOU | S    | S      | S      |
 | cst.acid                                     | SLDIU   | S    | SLDI   | SL     |
+| cst.acid_exemption                           | SLDI    |      |        |        |
 | cst.bom_use                                  | SL      |      |        |        |
 | cst.books_entry                              | SL      |      |        |        |
 | cst.books_file                               | SL      |      |        |        |
@@ -283,6 +284,8 @@ Empty: nobody.
 | cst.zone_licence_goods                       | SL      |      |        |        |
 | cst.zone_move                                | SL      |      |        |        |
 | cst.zone_order                               | SL      |      |        |        |
+| cst.zone_permit                              | SL      |      |        |        |
+| cst.zone_procedure                           | SLDIXOU |      |        |        |
 | data_quality_score                           | S       |      |        |        |
 | departments                                  | SLDIU   | SL   | SL     |        |
 | director_organizations                       | S       |      |        |        |
@@ -504,7 +507,7 @@ Empty: nobody.
 
 ## Database functions that change records
 
-73 functions changed a record of the organization for these people.
+74 functions changed a record of the organization for these people.
 
 | Function                                                               | For    |
 | ---------------------------------------------------------------------- | ------ |
@@ -515,6 +518,7 @@ Empty: nobody.
 | fn_app_change_note(text,text)                                          | S      |
 | fn_cache_items(text)                                                   | SLDIXU |
 | fn_carrier_modes_save(uuid,text[])                                     | S      |
+| fn_company_profile_save(uuid,jsonb)                                    | SL     |
 | fn_compliance_defect_save(jsonb)                                       | S      |
 | fn_compliance_stop(uuid)                                               | S      |
 | fn_connection_decide(uuid,boolean,text)                                | L      |

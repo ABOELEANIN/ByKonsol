@@ -21,6 +21,11 @@ export type Fields = {
 /** A shipper of goods that come in, a consignee of goods that go out */
 type Party = { id: string; name: string; loading: string | null }
 export type Acid = { party: string | null; name: string | null; no: string | null }
+/** Whether this person may say that no ACID is required, and what was said (public.fn_acid_exemption) */
+export type AcidExemption = {
+  may: boolean
+  now: { reason: string; paper: string; on: string; by: string | null } | null
+}
 export type Bill = {
   id: string
   /** Empty: one bill for the whole shipment */
@@ -44,6 +49,8 @@ export type Papers = {
   parties: Party[]
   /** Empty: the shipment has no ACID number */
   acids: Acid[] | null
+  /** Only for a purchase inside Egypt with a zone on one side */
+  acid_exemption?: AcidExemption | null
   /** Goods that leave Egypt have a UCRD number; empty: no other shipment has one */
   ucrd: { no: string | null } | null
   /** The number the app gives a shipment at home */

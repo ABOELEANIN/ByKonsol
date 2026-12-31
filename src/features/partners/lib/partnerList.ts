@@ -1,5 +1,6 @@
 // The rules of the list of external organizations and of the window that adds one. No screen code, no database calls.
 import { taxAnswered } from '@/shared/lib/taxId'
+import { placeGiven, type Place } from '@/features/company/places'
 import type { RpcArgs } from '@/infra/supabase/types'
 import type { Counts, ListRow } from '../components/partnersShared'
 
@@ -52,6 +53,8 @@ export type NewPartner = {
   alias: string
   type: string
   roles: string[]
+  /** Mainland or a zone, for an organization in Egypt */
+  place: Place
 }
 
 export type FoundOrg = { org_id: string; name: string; is_tenant: boolean }
@@ -66,14 +69,22 @@ export const EMPTY_PARTNER: NewPartner = {
   alias: '',
   type: '',
   roles: ['VND'],
+  place: { area: '', zone: '' },
 }
 
 /** Whether the tax ID and the country are complete enough to look the organization up. */
 export const canLookUp = (tax: string, country: string): boolean =>
   taxAnswered({ tax, none: false }) && country.length === 2
 
+/** Where an organization in Egypt is decides between FIN or FOU and LIN or LOU, so it is always answered */
+export const placeAnswered = (country: string, place: Place): boolean => country !== 'EG' || placeGiven(place)
+
 export const canSavePartner = (f: NewPartner): boolean =>
-  f.name.trim() !== '' && f.country.length === 2 && f.roles.length > 0 && taxAnswered({ tax: f.tax, none: f.noTax })
+  f.name.trim() !== '' &&
+  f.country.length === 2 &&
+  f.roles.length > 0 &&
+  taxAnswered({ tax: f.tax, none: f.noTax }) &&
+  placeAnswered(f.country, f.place)
 
 export const toggleRole = (roles: string[], code: string): string[] =>
   roles.includes(code) ? roles.filter(r => r !== code) : [...roles, code]
@@ -89,4 +100,5 @@ export const partnerToSave = (f: NewPartner, tenant: string, found: FoundOrg | n
   alias: f.alias || null,
   org_type: found ? null : f.type || null,
   roles: f.roles,
+  ...(f.country === 'EG' && { area: f.place.area, zone: f.place.zone.trim() }),
 })

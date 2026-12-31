@@ -3,7 +3,7 @@ import { incotermLabel } from '@/shared/lib/incoterms'
 import { CollapseCard } from '@/shared/ui/Collapse'
 import { When } from '@/shared/ui/TimeZone'
 import type { shipmentDetail } from '../../data/pages'
-import { CapacityLine } from './CapacityLine'
+import CapacityLine from './CapacityLater'
 import { colorOf, font } from './look'
 
 type Detail = Awaited<ReturnType<typeof shipmentDetail>>['data']

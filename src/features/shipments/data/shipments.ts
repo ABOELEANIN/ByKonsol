@@ -27,6 +27,10 @@ export const answerBooking = (db: Db, args: RpcArgs<'fn_booking_answer'>) => db.
 /** public.fn_booking_acid_save: the ACID number of each shipper, before a booking is requested. */
 export const saveAcids = (db: Db, args: RpcArgs<'fn_booking_acid_save'>) => db.rpc('fn_booking_acid_save', args)
 
+/** public.fn_acid_exemption_save: no ACID is required, with the reason and the paper; or this is taken back. */
+export const saveAcidExemption = (db: Db, args: RpcArgs<'fn_acid_exemption_save'>) =>
+  db.rpc('fn_acid_exemption_save', args)
+
 /** public.fn_booking_ucrd_save: the UCRD number of goods that leave Egypt, before a booking is requested. */
 export const saveUcrd = (db: Db, args: RpcArgs<'fn_booking_ucrd_save'>) => db.rpc('fn_booking_ucrd_save', args)
 

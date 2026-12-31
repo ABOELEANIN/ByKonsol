@@ -28,8 +28,11 @@ create function t.msg(id text, no text, rev int, lines jsonb, more jsonb default
 create function t.erp_order(no text) returns uuid language sql security definer as $$ select t.keep(no, coalesce((select id from public.purchase_orders where order_no = no and tenant_id = t.id('NILE')), (select id from public.sales_orders where order_no = no and tenant_id = t.id('NILE')))) $$;
 -- from here on one vendor and one customer are used for shipments abroad and at home; 89_vendor_foreign_or_local.sql tests the rule that keeps them apart
 create function t.both_ways(p_on boolean) returns void language plpgsql security definer as $$ begin
-  if to_regprocedure('t.fn_foreign(uuid, uuid)') is null then execute replace(pg_get_functiondef('ops.fn_foreign(uuid, uuid)'::regprocedure), 'FUNCTION ops.fn_foreign', 'FUNCTION t.fn_foreign'); end if;
-  execute format('create or replace function ops.fn_foreign(p_tenant uuid, p_party uuid) returns boolean language sql stable security definer set search_path to '''' as %L', case when p_on then 'select null::boolean' else 'select t.fn_foreign(p_tenant, p_party)' end); end $$;
+  if to_regprocedure('t.fn_crosses(uuid, uuid, uuid, uuid)') is null then execute replace(pg_get_functiondef('ops.fn_crosses(uuid, uuid, uuid, uuid)'::regprocedure), 'FUNCTION ops.fn_crosses', 'FUNCTION t.fn_crosses'); end if;
+  execute format('create or replace function ops.fn_crosses(p_tenant uuid, p_party uuid, p_own_site uuid default null, p_party_site uuid default null) returns boolean language sql stable security definer set search_path to '''' as %L',
+    case when p_on then 'select null::boolean' else 'select t.fn_crosses(p_tenant, p_party, p_own_site, p_party_site)' end);
+  -- a booking waits until somebody said where both sides are (docs/adr/0084); here every one of them is on the mainland
+  if p_on then update core.organization_partners set customs_area = 'DOMESTIC' where customs_area is null; end if; end $$;
 select t.both_ways(true);
 revoke all on function t.both_ways(boolean) from public;
 grant all on t.erp_key to public;

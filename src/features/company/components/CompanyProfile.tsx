@@ -13,6 +13,7 @@ import { useCompanyLists } from '../hooks/useCompanyLists'
 import { useRegimes } from '../hooks/useRegimes'
 import { formOf, reminders, withCapacity, withStructure, withType } from '../lib/companyProfile'
 import type { CompanyLists, Profile, ProfileForm } from '../lib/companyProfile'
+import SiteAreas from './SiteAreas'
 
 type Change = (next: ProfileForm) => void
 type Part = { f: ProfileForm; set: Change; lists: CompanyLists }
@@ -187,6 +188,11 @@ export default function CompanyProfile({ company }: { company?: string }) {
   return (
     <SettingsCard id="company-profile" icon="company-profile-settings" title="COMPANY PROFILE">
       <ProfileFields key={JSON.stringify(saved)} {...{ saved, busy }} save={f => void save(f)} />
+      {saved.egypt && !company && (
+        <div style={{ padding: '0 20px 18px' }}>
+          <SiteAreas />
+        </div>
+      )}
       {node}
     </SettingsCard>
   )
