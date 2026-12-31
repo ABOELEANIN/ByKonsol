@@ -286,7 +286,7 @@ begin
     v := case r.missing when 'LOADED' then 'is loaded on a shipment already' when 'WAITS' then 'waits to be loaded already' when 'CLOSED' then 'is closed' when 'MOVEMENT' then 'has no movement yet' when 'SERVICE' then 'has no services yet' when 'TENDER' then 'has a service without an agreed price' end;
     if v is not null then raise exception 'Shipping request % %', r.reference, v using errcode = 'BKORD'; end if;
   end loop;
-  if cardinality(p_requests) > 1 and exists (select 1 from ops.shipment_return r where r.shipment_id = any (p_requests)) then raise exception 'A return has a shipment of its own' using errcode = 'BKORD'; end if;
+  if cardinality(p_requests) > 1 and exists (select 1 from ops.shipment_return b where b.shipment_id = any (p_requests)) then raise exception 'A return has a shipment of its own' using errcode = 'BKORD'; end if;
   if (select count(distinct (s.module_id, s.mot_code)) from public.shipments s where s.id = any (p_requests)) > 1 then raise exception 'Shipping requests on one shipment have the same flow and mode of transport' using errcode = 'BKORD'; end if;
   if (select count(distinct coalesce(ops.fn_request_country(i), '-')) from unnest(p_requests) i) > 1 then raise exception 'Shipping requests on one shipment have the same country of origin' using errcode = 'BKORD'; end if;
   if (select count(distinct concat_ws('/', coalesce(s.port_of_loading, '-'), coalesce(s.port_of_discharge, '-'))) from public.shipments s where s.id = any (p_requests)) > 1 then raise exception 'Shipping requests on one shipment have the same port of loading and port of discharge' using errcode = 'BKORD'; end if;
