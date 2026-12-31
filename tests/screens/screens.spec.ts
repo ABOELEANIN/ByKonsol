@@ -21,6 +21,11 @@ const screenSql = (q: string, tries = 3): string => {
   }
 }
 
+/** The day n days from today, as the app counts it: today in the zone of the organization's country (Egypt, set in backend.mjs) */
+const dayIn = (n: number) =>
+  new Date(Date.now() + n * 86_400_000).toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' })
+const daysAgo = (n: number) => dayIn(-n)
+
 const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
 const SCREENS: Record<string, string[]> = {
@@ -4116,7 +4121,7 @@ test('sizes and colours: a list, a style with its variants, a pack and quantitie
     await expect(main.getByText('SIZES & COLOURS OF THIS STYLE')).toBeVisible()
   }
   screenSql(`with r as (insert into goods_services.recipe (organization_uid, item_code, version, base_qty, effective_from)
-      values (${org}, 'STYLE-A', 1, 1, current_date) returning recipe_id)
+      values (${org}, 'STYLE-A', 1, 1, (now() at time zone 'Africa/Cairo')::date) returning recipe_id)
     insert into goods_services.recipe_line (organization_uid, recipe_id, line_no, component_code, qty)
     select ${org}, recipe_id, 10, 'CLOTH-A', 2 from r`)
 
@@ -5482,8 +5487,8 @@ test('SHIPMENTS: a tab for each status, and a shipment opens on the step that wa
 
 test('0_ORDERS: orders with goods still to ship, in groups by the week of their readiness day', async ({ page }) => {
   screenSql(`select t.as_person('manager');
-    select t.keep('WEEK-1', (public.fn_save_orders('PO', jsonb_build_array(jsonb_build_object('order_no', 'WEEK-1', 'order_date', current_date - 20, 'currency', 'EGP', 'stakeholder_id', t.id('DELTA'),
-      'approved_on', current_date - 10, 'approved_by', 'Head of purchasing', 'approval_ref', 'ERP-9', 'ready_on', (now() at time zone 'Africa/Cairo')::date, 'lines', jsonb_build_array(
+    select t.keep('WEEK-1', (public.fn_save_orders('PO', jsonb_build_array(jsonb_build_object('order_no', 'WEEK-1', 'order_date', (now() at time zone 'Africa/Cairo')::date - 20, 'currency', 'EGP', 'stakeholder_id', t.id('DELTA'),
+      'approved_on', (now() at time zone 'Africa/Cairo')::date - 10, 'approved_by', 'Head of purchasing', 'approval_ref', 'ERP-9', 'ready_on', (now() at time zone 'Africa/Cairo')::date, 'lines', jsonb_build_array(
         jsonb_build_object('line_no', 1, 'item_code', 'UP-MAT', 'description_en', 'Flour', 'uom', 'KG', 'qty', 250, 'unit_price', 1))))) -> 'saved' -> 0 ->> 'id')::uuid)`)
   await signIn(page, 'manager')
   await page.goto('/shipments')
@@ -6475,7 +6480,7 @@ test.describe('customs with a second person', () => {
     await form.getByRole('button', { name: 'CANCEL' }).click()
     screenSql(`with u as (select tenant_id from public.users where username = 'manager'),
       e as (insert into cst.rule_exception (tenant_id, exception_no, legal_basis, reason, valid_until, status, decided_at)
-        select tenant_id, 'E${no}', 'Letter', 'Test', current_date + 30, 'APPROVED', now() from u returning id, tenant_id)
+        select tenant_id, 'E${no}', 'Letter', 'Test', (now() at time zone 'Africa/Cairo')::date + 30, 'APPROVED', now() from u returning id, tenant_id)
       insert into cst.rule_exception_item (exception_id, tenant_id, about, about_id, rule, label)
         select e.id, e.tenant_id, x.about, x.about_id, x.rule, x.label from e, cst.fn_unconfirmed(e.tenant_id) x
           join cst.claim c on c.id = x.about_id where c.claim_no = '${no}'`)
@@ -6516,7 +6521,6 @@ test.describe('customs with a second person', () => {
     const form = page.getByRole('dialog')
     const field = (name: string) => form.getByLabel(new RegExp(`^${name}\\s*\\*?$`))
     const save = () => form.getByRole('button', { name: 'SAVE', exact: true }).click()
-    const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10)
     const no = `T${Date.now() % 1000000}`
     // customs released it 5 days ago; its duty is 1,000
     const icd = {
@@ -6603,7 +6607,6 @@ test.describe('customs with a second person', () => {
     const form = page.getByRole('dialog')
     const field = (name: string) => form.getByLabel(new RegExp(`^${name}\\s*\\*?$`)).last()
     const press = (name: string) => form.getByRole('button', { name, exact: true }).last().click()
-    const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10)
     const no = `S${Date.now() % 1000000}`
     const icd = {
       ...{ ...PLACES, decl_type: 'ICD', regime: 'TEMP_ADMISSION', declaration_no: `${no}A` },
@@ -6891,7 +6894,6 @@ test.describe('customs with a second person', () => {
     const form = page.getByRole('dialog')
     const field = (name: string) => form.getByLabel(new RegExp(`^${name}\\s*\\*?$`)).last()
     const press = (name: string) => form.getByRole('button', { name, exact: true }).last().click()
-    const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10)
     const no = `J${Date.now() % 1000000}`
     const icd = {
       ...{ ...PLACES, decl_type: 'ICD', regime: 'HOME_USE', declaration_no: no, acid_no: '1234567890123456789' },
@@ -7026,7 +7028,6 @@ test.describe('customs with a second person', () => {
   }) => {
     const main = page.getByRole('main')
     const form = page.getByRole('dialog')
-    const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10)
     const no = `T${Date.now() % 1000000}`
     const icd = (number: string, regime: string) => ({
       ...{ ...PLACES, decl_type: 'ICD', regime, declaration_no: number, acid_no: '1234567890123456789' },
@@ -7082,7 +7083,6 @@ test.describe('customs with a second person', () => {
     const field = (name: string) => form.getByLabel(new RegExp(`^${name}\\s*\\*?$`))
     const save = () => form.getByRole('button', { name: 'SAVE', exact: true }).click()
     const tab = (name: string) => main.getByRole('button', { name, exact: true }).first().click()
-    const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10)
     const no = `O${Date.now() % 1000000}`
     const icd = (number: string, regime: string, description: string) => ({
       ...{ ...PLACES, decl_type: 'ICD', regime, declaration_no: number, acid_no: '1234567890123456789' },
@@ -7176,7 +7176,6 @@ test.describe('customs with a second person', () => {
     const field = (name: string) => form.getByLabel(new RegExp(`^${name}\\s*\\*?$`))
     const save = () => form.getByRole('button', { name: 'SAVE', exact: true }).click()
     const tab = (name: string) => main.getByRole('button', { name, exact: true }).first().click()
-    const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10)
     const no = `N${Date.now() % 1000000}`
     // 100 kg came in 20 days ago, 1,000 EGP of duty were paid; 40 kg of the same goods left 2 days ago
     const line = { item_code: no, hs_code: '110100', uom: 'KG', customs_value: 1000, origin_country: 'EG' }
@@ -7369,7 +7368,6 @@ test.describe('customs with a second person', () => {
     const form = page.getByRole('dialog')
     const field = (name: string) => form.getByLabel(new RegExp(`^${name}\\s*\\*?$`))
     const press = (name: string) => main.getByRole('button', { name, exact: true }).first().click()
-    const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10)
     const no = `Q${Date.now() % 1000000}`
     const save = async () => {
       await form.getByRole('button', { name: 'SAVE', exact: true }).click()
@@ -7696,7 +7694,6 @@ test.describe('customs with a second person', () => {
     const field = (name: string) => form.getByLabel(new RegExp(`^${name}\\s*\\*?$`))
     const save = () => form.getByRole('button', { name: 'SAVE', exact: true }).click()
     const tab = (name: string) => main.getByRole('button', { name, exact: true }).first().click()
-    const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10)
     const no = `Z${Date.now() % 1000000}`
     // 100 kg for 1,000 EGP came into the economic zone 40 days ago, with a duty of 10 %. Only this test uses the zone.
     const icd = {
@@ -7849,7 +7846,7 @@ test.describe('customs with a second person', () => {
     await expect(page.getByText(/No official source confirms the rule behind this yet/)).toBeVisible()
     screenSql(`with c as (select c.id, c.tenant_id, c.rule_id from cst.component_certificate c where c.certificate_no = '${no}'),
       e as (insert into cst.rule_exception (tenant_id, exception_no, legal_basis, reason, valid_until, status, decided_at)
-        select tenant_id, 'E${no}', 'Letter', 'Only for the test', current_date + 5, 'APPROVED', now() from c returning id, tenant_id)
+        select tenant_id, 'E${no}', 'Letter', 'Only for the test', (now() at time zone 'Africa/Cairo')::date + 5, 'APPROVED', now() from c returning id, tenant_id)
     insert into cst.rule_exception_item (exception_id, tenant_id, about, about_id, rule, label)
       select e.id, e.tenant_id, 'CERTIFICATE', c.id, 'value ' || c.rule_id, '${no}' from e, c`)
     await save()
@@ -7954,7 +7951,6 @@ test.describe('customs with a second person', () => {
     const field = (name: string) => form.getByLabel(new RegExp(`^${name}\\s*\\*?$`))
     const save = () => form.getByRole('button', { name: 'SAVE', exact: true }).click()
     const tab = (name: string) => main.getByRole('button', { name, exact: true }).first().click()
-    const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10)
     const no = `O${Date.now() % 1000000}`
     // 100 kg for 5,000 EGP from Germany go into goods worth 10,000 EGP. The two agreements and their limits are invented.
     const icd = {
@@ -7966,13 +7962,13 @@ test.describe('customs with a second person', () => {
         acid_no: '1234567890123456789',
         country_code: 'EG',
       },
-      ...{ currency: 'EGP', fx_rate: 1, status: 'RELEASED', released_at: day(-10), lodged_at: day(-11) },
+      ...{ currency: 'EGP', fx_rate: 1, status: 'RELEASED', released_at: dayIn(-10), lodged_at: dayIn(-11) },
       lines: [
         { item_code: no, hs_code: '110100', quantity: 100, uom: 'KG', customs_value: 5000, origin_country: 'DE' },
       ],
     }
     const recipe = {
-      ...{ item_code: `${no}-OUT`, effective_from: day(-400) },
+      ...{ item_code: `${no}-OUT`, effective_from: dayIn(-400) },
       lines: [{ component_code: no, qty: 1 }],
     }
     screenSql(`insert into public.modules (code, name, direction, scope, family)
@@ -7999,7 +7995,7 @@ test.describe('customs with a second person', () => {
     select public.fn_recipe_save(tenant_id, '${JSON.stringify(recipe)}') from public.users where username = 'manager';
     select public.fn_recipe_status(u.tenant_id, r.recipe_id, 'APPROVE') is not null from public.users u, goods_services.recipe r
       where u.username = 'manager' and r.item_code = '${no}-OUT';
-    select public.fn_export_consumption_build(null, '${no}-OUT', 100, '{}', current_date, '{}', null, null, null, true, '{"${no}": ["${no}/1"]}') is not null`)
+    select public.fn_export_consumption_build(null, '${no}-OUT', 100, '{}', (now() at time zone 'Africa/Cairo')::date, '{}', null, null, null, true, '{"${no}": ["${no}/1"]}') is not null`)
     screenSql(`update cst.compliance_setting set two_people = true where true`)
     await signIn(page, 'manager')
     await page.goto('/customs/origin')
@@ -8042,7 +8038,7 @@ test.describe('customs with a second person', () => {
     await field('PROOF NUMBER').fill(`EUR-${no}`)
     await field('TRADE AGREEMENT').selectOption(`${no}-WIDE`)
     await field('COUNTRY OF ORIGIN').fill('eg')
-    await field('LAST DAY').fill(day(20))
+    await field('LAST DAY').fill(dayIn(20))
     await save()
     await expect(page.getByText('Add at least one line of goods')).toBeVisible()
     await form.getByRole('button', { name: '+ LINE OF GOODS' }).click()
@@ -8158,7 +8154,6 @@ test('landed cost: a freight invoice is divided over the goods, and each contain
     await expect(form).toHaveCount(0)
   }
   const tab = (name: string) => main.getByRole('button', { name, exact: true }).first().click()
-  const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10)
   const no = `L${Date.now() % 1000000}`
   const line = { item_code: no, hs_code: '110100', quantity: 10, uom: 'KG', origin_country: 'EG' }
   // three goods worth 60, 30 and 10 % of 50,000 EGP
@@ -8171,7 +8166,7 @@ test('landed cost: a freight invoice is divided over the goods, and each contain
       acid_no: '1234567890123456789',
       country_code: 'EG',
     },
-    ...{ currency: 'EGP', fx_rate: 1, status: 'RELEASED', released_at: day(-10), lodged_at: day(-11) },
+    ...{ currency: 'EGP', fx_rate: 1, status: 'RELEASED', released_at: dayIn(-10), lodged_at: dayIn(-11) },
     lines: [30000, 15000, 5000].map(customs_value => ({ ...line, customs_value })),
   }
   screenSql(`insert into public.modules (code, name, direction, scope, family)
@@ -8237,8 +8232,8 @@ test('landed cost: a freight invoice is divided over the goods, and each contain
   ] as const) {
     await main.getByRole('button', { name: '+ CONTAINER' }).click()
     await field('CONTAINER NUMBER').fill(box)
-    await field('ARRIVED ON').fill(day(-20))
-    await field('RETURNED ON').fill(day(-20 + back))
+    await field('ARRIVED ON').fill(dayIn(-20))
+    await field('RETURNED ON').fill(dayIn(-20 + back))
     await field('FREE DAYS').fill('5')
     await field('PRICE PER DAY').fill('100')
     await field('CURRENCY').fill('EGP')
@@ -8318,9 +8313,8 @@ test('what goes together: a portal admin gives an answer in law only with its so
 test('reports: temporary admission between two days, on the screen, as a file and on paper', async ({ page }) => {
   const main = page.getByRole('main')
   const no = `TAD-${Date.now() % 1000000}`
-  const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10)
   const icd = {
-    ...{ country_code: 'EG', currency: 'EGP', fx_rate: 1, status: 'RELEASED', released_at: day(-10) },
+    ...{ country_code: 'EG', currency: 'EGP', fx_rate: 1, status: 'RELEASED', released_at: dayIn(-10) },
     ...{ ...PLACES, decl_type: 'ICD', regime: 'TEMP_ADMISSION', declaration_no: no, acid_no: '1234567890123456789' },
     lines: [{ item_code: no, hs_code: '110100', description: 'Flour', quantity: 40, uom: 'KG', customs_value: 1000 }],
   }
@@ -8335,7 +8329,7 @@ test('reports: temporary admission between two days, on the screen, as a file an
   await signIn(page, 'manager')
   await page.goto('/customs/claims')
   await main.getByRole('button', { name: 'REPORTS', exact: true }).click()
-  await main.getByLabel('FROM').fill(day(-100))
+  await main.getByLabel('FROM').fill(dayIn(-100))
   await main.getByRole('button', { name: 'SHOW', exact: true }).click()
   const row = main.locator('tr', { hasText: `${no}/1` })
   await expect(row).toContainText('1,000.00')
@@ -8358,7 +8352,7 @@ test('last days: the manager chooses the days, gets one message and opens the pa
   const main = page.getByRole('main')
   const no = `LAST-${Date.now() % 1000000}`
   screenSql(`insert into cst.zone_licence (tenant_id, licence_no, regime, zone_name, activity, valid_from, valid_to)
-    select tenant_id, '${no}', 'FREE_ZONE', 'Zone ${no}', 'Milling', current_date - 5, current_date + 12 from public.users where username = 'manager'`)
+    select tenant_id, '${no}', 'FREE_ZONE', 'Zone ${no}', 'Milling', (now() at time zone 'Africa/Cairo')::date - 5, (now() at time zone 'Africa/Cairo')::date + 12 from public.users where username = 'manager'`)
   await signIn(page, 'manager')
   await page.goto('/customs/claims')
   const row = main.locator('tr', { hasText: no })
@@ -8382,7 +8376,7 @@ test('last days: the manager chooses the days, gets one message and opens the pa
   await expect(main.getByText('Last days at customs').first()).toBeVisible()
   await main.locator('a[href="/customs/claims"]').first().click()
   await expect(page).toHaveURL(/customs\/claims/)
-  await expect(row).toContainText(new Date().toISOString().slice(0, 10))
+  await expect(row).toContainText(dayIn(0))
 })
 
 test('guarantees and claims: an answer that fails is told and can be asked again', async ({ page }) => {
@@ -12915,7 +12909,7 @@ test('a manager who is away lets a colleague approve, and takes the right back',
   await form.getByLabel(/^WHO APPROVES/).selectOption({ label: 'ho_stand_in' })
   await form.getByRole('button', { name: 'SAVE', exact: true }).click()
   await expect(form).toBeVisible()
-  await form.getByLabel(/^LAST DAY/).fill(new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10))
+  await form.getByLabel(/^LAST DAY/).fill(dayIn(5))
   await form.getByRole('button', { name: 'SAVE', exact: true }).click()
   await expect(form).toHaveCount(0)
   const given = rowOf(page, 'ho_stand_in')
@@ -12971,7 +12965,6 @@ test('from an approved order to Finance: every step on its own page, by the peop
   page,
 }) => {
   test.setTimeout(240_000)
-  const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10)
   const no = `W${Date.now() % 1000000}`
   // what stands ready: the goods, a director who checks, two people of Finance, and how the duty is booked
   screenSql(`select t.class('${no}', 'RAW');
