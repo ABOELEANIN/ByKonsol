@@ -156,9 +156,9 @@ describe('contracts and tariffs', () => {
       { svc: 'DSTG', port: 'EGALY', size: '40', basis: 'SHIPMENT', free: 3, steps: [] },
     ],
   }
-  const open = async (list: unknown = [contract]) => {
+  const open = async (list: unknown = [contract], tariffs = false) => {
     server.answers['rpc.fn_contracts'] = list
-    page = await partOf(ContractsClient, { tenantId: 't1', isAdmin: true })
+    page = await partOf(ContractsClient, { tenantId: 't1', isAdmin: true, tariffs })
     await page.unfold()
   }
 
@@ -171,10 +171,14 @@ describe('contracts and tariffs', () => {
   })
 
   it('a price that is half filled in is told, a refusal keeps the window', async () => {
-    await open([])
-    await page.press('+ NEW CONTRACT')
+    await open([], true)
+    await page.press('+ NEW TARIFF')
     await page.press('Published tariff')
-    await page.fill('WITH', 'Port')
+    await page.press('SAVE')
+    expect(page.text()).toContain('Enter whose tariff it is')
+    await page.fill('TARIFF OF', 'Port')
+    await page.press('SAVE')
+    expect(page.text()).toContain('Enter the first day of the tariff')
     await page.fill('KIND', 'PORT')
     await page.fill('FIRST DAY', '2027-01-01')
     await page.fill('FREE DAYS', '5')
@@ -194,7 +198,7 @@ describe('contracts and tariffs', () => {
     expect(sent('fn_contract_save')).toMatchObject({
       p_id: null,
       p_data: {
-        ...{ published: true, party_name: 'Port', party_kind: 'PORT' },
+        ...{ published: true, is_tariff: true, party_name: 'Port', party_kind: 'PORT' },
         // the line that was added and left empty is not sent
         lines: [{ svc: 'DSTG', size: '40', free: '5', steps: [{ from: '6', price: '12' }] }],
       },
@@ -205,9 +209,8 @@ describe('contracts and tariffs', () => {
   it('shows a contract in words, opens its document, and deletes it after a second press', async () => {
     const opened = vi.fn()
     vi.stubGlobal('open', opened)
-    await open([contract, { ...contract, id: 'k2', tenant_id: null, valid_to: null, may_change: false }])
-    for (const said of ['Expired', 'Published tariff', 'Every port', 'EGALY', 'From day 8: 20 USD'])
-      expect(page.text()).toContain(said)
+    await open([contract])
+    for (const said of ['Expired', 'Every port', 'EGALY', 'From day 8: 20 USD']) expect(page.text()).toContain(said)
     server.answers['storage.createSignedUrl'] = NO
     await page.press('a.pdf')
     expect([page.text().includes('Not allowed'), opened.mock.calls.length]).toEqual([true, 0])
@@ -220,6 +223,28 @@ describe('contracts and tariffs', () => {
     expect(sent('fn_contract_delete')).toBeUndefined()
     await page.press('REALLY DELETE?')
     expect(sent('fn_contract_delete')).toEqual({ p_id: 'k1' })
+  })
+
+  it('every row is on one of the two pages: a published one is a tariff, also without the mark', async () => {
+    const list = [
+      contract,
+      { ...contract, id: 'k2', party_name: 'Port Authority', is_tariff: true },
+      { ...contract, id: 'k3', party_name: 'Every Line', tenant_id: null, is_tariff: false, may_change: false },
+    ]
+    const names = () => ['Sea Line', 'Port Authority', 'Every Line'].filter(n => page.text().includes(n))
+    await open(list)
+    expect(names()).toEqual(['Sea Line'])
+    expect(page.text()).toContain('SERVICE LEVELS')
+    await page.leave()
+    await open(list, true)
+    expect(names()).toEqual(['Port Authority', 'Every Line'])
+    expect(page.text()).toContain('Published tariff')
+    expect(page.text()).not.toContain('SERVICE LEVELS')
+    // entered on the wrong page: it moves to the other one
+    await page.press('EDIT')
+    await page.press('This is a tariff, not a contract')
+    await page.press('SAVE')
+    expect(sent('fn_contract_save')).toMatchObject({ p_id: 'k2', p_data: { is_tariff: false } })
   })
 
   it('a document is named in the contract only when it arrived', async () => {

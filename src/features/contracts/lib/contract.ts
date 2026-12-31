@@ -89,6 +89,9 @@ export type ContractForm = {
   levels: LevelForm[]
 }
 
+/** Which of the two pages a row belongs to: everything published counts for every organization, so it is a tariff too */
+export const isTariff = (c: Pick<Contract, 'tenant_id' | 'is_tariff'>) => !!c.is_tariff || !c.tenant_id
+
 export const PARTY = [
   ...LSP_CHOICES,
   { value: 'CARRIER', label: 'Other carrier (air, rail, courier)' },
@@ -135,11 +138,11 @@ export const newLine = (svc = 'DDEM'): LineForm => ({
   free: '',
   steps: [{ from: '', price: '' }],
 })
-export const newContract = (): ContractForm => ({
+export const newContract = (tariff = false): ContractForm => ({
   id: null,
   published: false,
-  is_tariff: false,
-  party_kind: PARTY[0].value,
+  is_tariff: tariff,
+  party_kind: tariff ? 'AUTHORITY' : PARTY[0].value,
   party_name: '',
   contract_no: '',
   valid_from: '',
@@ -153,7 +156,7 @@ export const newContract = (): ContractForm => ({
 export const toForm = (c: Contract): ContractForm => ({
   id: c.id,
   published: !c.tenant_id,
-  is_tariff: !!c.is_tariff,
+  is_tariff: isTariff(c),
   party_kind: c.party_kind,
   party_name: c.party_name,
   contract_no: c.contract_no || '',
@@ -181,6 +184,9 @@ export const freeMeasures = (f: Pick<ContractForm, 'levels'>) =>
 
 /** What goes to the database: a line or a price row with nothing in it is left out; one that is half filled in is told. */
 export function toSave(f: ContractForm): { data?: ContractForm; problem?: string } {
+  // the database speaks of a contract here
+  if (f.is_tariff && !f.party_name.trim()) return { problem: 'Enter whose tariff it is' }
+  if (f.is_tariff && !f.valid_from) return { problem: 'Enter the first day of the tariff' }
   const lines = f.lines.map(l => ({ ...l, steps: l.steps.filter(s => s.from || s.price) })).filter(l => !isEmpty(l))
   if (lines.some(l => l.steps.some(s => !s.from || !s.price)))
     return { problem: 'Enter both the day and the price, or leave both empty' }

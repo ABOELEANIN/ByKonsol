@@ -85,6 +85,7 @@ export const APP_ROUTES = [
   '/container-tracking',
   '/connections',
   '/contracts',
+  '/tariffs',
   '/customs',
   '/customs/claims',
   '/customs/ica',
