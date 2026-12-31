@@ -13441,9 +13441,17 @@ test('stock by lot: opening stock, a lot into quarantine, and its history', asyn
 })
 
 test('a return: goods go back to a vendor from the first shipment', async ({ page }) => {
-  // an LIN of which the warehouse unloaded 40, and a process for the LOU that brings goods back
-  const order = `(select o.id from public.purchase_orders o join public.users u on u.tenant_id = o.tenant_id and u.username = 'manager' order by o.order_no limit 1)`
+  // an LIN of which the warehouse unloaded 40, and a process for the LOU that brings goods back. The vendor and the order are of
+  // this test alone: the others order from the same vendors as foreign ones
+  const order = `md5('return order')::uuid`
   screenSql(`set session_replication_role = replica;
+    insert into core.organizations (org_uid, organization_id, legal_name_en, legal_name_ar, org_kind, status, org_type)
+      select 'EGX00990004', md5('return_mill')::uuid, 'Return Mill', 'Return Mill', o.org_kind, o.status, 'MFG' from core.organizations o where o.organization_id = t.id('OTHER');
+    insert into core.org_tenant_link (org_uid, tenant_id) values ('EGX00990004', md5('return_mill')::uuid);
+    with first as (select o.* from public.purchase_orders o join public.users u on u.tenant_id = o.tenant_id and u.username = 'manager' order by o.order_no limit 1),
+      made as (insert into public.purchase_orders select (jsonb_populate_record(o, jsonb_build_object('id', ${order}, 'order_no', 'PO-RETURN', 'party_organization_id', md5('return_mill')::uuid))).* from first f join public.purchase_orders o on o.id = f.id returning id)
+    insert into public.purchase_order_lines (id, order_id, tenant_id, line_no, item_code, description_en, uom, qty, hs_code, unit_price, line_key, extra, item_organization_uid, item_ref, cancelled_qty, line_state)
+      select md5('return order line')::uuid, ${order}, l.tenant_id, l.line_no, l.item_code, l.description_en, l.uom, l.qty, l.hs_code, l.unit_price, 'PO-RETURN / 1', l.extra, l.item_organization_uid, l.item_ref, l.cancelled_qty, l.line_state from public.purchase_order_lines l join first f on f.id = l.order_id order by l.line_no limit 1;
     insert into public.modules (code, name, direction, scope) values ('LIN', 'Local Inbound', 'INBOUND', 'LOCAL'), ('LOU', 'Local Outbound', 'OUTBOUND', 'LOCAL') on conflict (code) do nothing;
     insert into public.templates select (jsonb_populate_record(p, jsonb_build_object('id', gen_random_uuid(), 'module_id', m.id, 'name', 'Local sale'))).*
       from public.templates p, public.modules m where p.id = (select x.id from public.templates x join public.users u on u.tenant_id = x.tenant_id and u.username = 'manager' limit 1) and m.code::text = 'LOU';
