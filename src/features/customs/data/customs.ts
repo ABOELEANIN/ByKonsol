@@ -83,10 +83,6 @@ export const invoiceSave = (db: Db, args: RpcArgs<'fn_invoice_save'>) => db.rpc(
 /** public.fn_module_save */
 export const moduleSave = (db: Db, args: RpcArgs<'fn_module_save'>) => db.rpc('fn_module_save', args)
 
-/** public.fn_operating_regime_save: under which operating regime the organization works */
-export const regimeSave = (db: Db, args: RpcArgs<'fn_operating_regime_save'>) =>
-  db.rpc('fn_operating_regime_save', args)
-
 /** public.fn_modules_get */
 export const modulesGet = (db: Db, args: RpcArgs<'fn_modules_get'>) => db.rpc('fn_modules_get', args)
 

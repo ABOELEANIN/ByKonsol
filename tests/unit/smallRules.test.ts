@@ -90,7 +90,7 @@ describe('registration', () => {
     organization_name: 'Nile',
     country_code: 'EG',
     tax_id: '100-200',
-    operating_regime: 'GEN',
+    ...{ operating_regime: 'GEN', org_type: 'MFG', legal_structure: 'SAE' },
     ...over,
   })
   const countries = [country('EG', '+20'), country('AE', '+971', true)]
@@ -121,6 +121,10 @@ describe('registration', () => {
       { text: 'The same organization is listed twice', org: 1 },
     ],
     [[org(), org({ country_code: 'AE' })], null],
+    [[org({ org_type: '', country_code: 'AE' })], { text: 'Choose the main business', org: 0 }],
+    [[org({ legal_structure: '' })], { text: 'Choose the legal structure', org: 0 }],
+    [[org({ legal_structure: '', legal_structure_other: 'Branch' })], null],
+    [[org({ legal_structure: '', country_code: 'AE' })], null],
     [[org({ operating_regime: '' })], { text: 'Choose the operating regime', org: 0 }],
     [[org({ operating_regime: '', country_code: 'AE' })], null],
     [[org({ operating_regime: 'PUFZ', zone_name: ' ' })], { text: 'Enter the name of the zone', org: 0 }],

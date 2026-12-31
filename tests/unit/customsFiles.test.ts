@@ -13,6 +13,7 @@ import {
   eventName,
   factOptions,
   itemFields,
+  firstPurpose,
   movementOf,
   notGone,
   purposeOptions,
@@ -126,6 +127,15 @@ describe('the movement and the route', () => {
     })
     const yes = { ...movementOf({ ...FILE, file: { ...FILE.file, earlier: true, earlier_ref: 'D-1' } }) }
     expect(sentMovement(yes)).toMatchObject({ earlier: true, earlier_ref: 'D-1' })
+  })
+  it('opens with the purpose that the capacity of the shipment proposes', () => {
+    const file = { ...FILE, capacity: { code: 'IPD', purposes: ['IP02'] } }
+    const options = [{ code: 'IP01' }, { code: 'IP02' }]
+    expect(firstPurpose(file, 'IM01', options)).toBe('IP02')
+    expect(firstPurpose(file, 'IM01', [{ code: 'IP01' }])).toBeNull()
+    expect(firstPurpose({ ...FILE, capacity: null }, 'IM01', options)).toBeNull()
+    const taken = { ...file, file: { ...FILE.file, route: 'IM01', purpose: 'IP01' } }
+    expect(firstPurpose(taken, 'IM01', options)).toBe('IP01')
   })
   it('takes a route only with a purpose, and shows the answer of the rules beside it', async () => {
     await open({ file: answered, routes: [route] })

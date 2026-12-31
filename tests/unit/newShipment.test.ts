@@ -103,7 +103,7 @@ it("takes the organization's own process, and opens the shipment", async () => {
   await send()
   expect(sent()).toEqual({
     ...{ template_id: 'own', reference: '', description: 'Two pallets', counterparty_id: 'v1' },
-    ...{ incoterm: 'CIF' },
+    ...{ incoterm: 'CIF', trade_capacity: null },
     lines: [{ line_id: L1, qty: 25 }],
   })
   expect(router.push).toHaveBeenCalledWith('/shipments/new')

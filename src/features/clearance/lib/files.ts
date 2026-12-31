@@ -94,6 +94,8 @@ export type CustomsFile = {
     left_packages: number | null
     holds: number
   }
+  /** The capacity of the shipment, and the purposes it proposes */
+  capacity?: { code: string; purposes: string[] } | null
   routes: Route[]
   file: {
     id: string
@@ -222,6 +224,10 @@ export const purposeOptions = (route: Route): { code: string; verdict: Verdict }
   if (known.length || Object.keys(route.fits).length || route.needs_earlier) return known
   return Object.keys(PURPOSES).map(code => ({ code, verdict: 'PENDING' }))
 }
+
+/** The purpose a route opens with: the one that was taken, else the first one that the capacity of the shipment proposes */
+export const firstPurpose = (f: CustomsFile, route: string, options: { code: string }[]) =>
+  f.file.route === route ? f.file.purpose : (f.capacity?.purposes.find(p => options.some(o => o.code === p)) ?? null)
 
 /** Another route or purpose can be taken until a second person says that the file is ready */
 export const routeOpen = (f: CustomsFile['file'], route: string, purpose: string | null) =>

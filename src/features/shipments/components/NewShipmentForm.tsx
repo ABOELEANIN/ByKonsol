@@ -8,7 +8,7 @@ import { Hint } from '@/shared/ui/register'
 import { useReadPapers } from '../hooks/useReadPapers'
 import { useStartGoods, type Start } from '../hooks/useStartGoods'
 import { createIssued, createOwn, EMPTY } from '../hooks/newRequest'
-import { kindOf, partiesOf, type Picked, type StartChoices } from '../lib/goods'
+import { capacitiesOf, kindOf, partiesOf, type Picked, type StartChoices } from '../lib/goods'
 import type { OrderKind } from '../lib/shipmentOrders'
 import LinePicker from './LinePicker'
 import { ReadPapers } from './papers/ReadPapers'
@@ -16,6 +16,7 @@ import { NobodyMay, NothingIssued, PartyChoice } from './PartyChoice'
 import { useRouter } from 'next/navigation'
 import { incotermOptions } from '@/shared/lib/incotermOptions'
 import { useModulesOff } from '@/features/company/features'
+import { useCompanyLists } from '@/features/company/profile'
 
 const MODULES = ['FOU', 'FIN', 'LOU', 'LIN']
 
@@ -115,6 +116,23 @@ function Terms({ form, set, issued }: { form: typeof EMPTY; set: SetField; issue
         />,
       )}
     </div>
+  )
+}
+
+/** In which capacity the goods are imported or exported, when the organization has several */
+function CapacityChoice({ codes, chosen, set }: { codes: string[]; chosen: string; set: SetField }) {
+  const { capacities } = useCompanyLists()
+  if (!codes.length) return null
+  return field(
+    'TRADE CAPACITY',
+    <Select
+      aria-label="TRADE CAPACITY"
+      style={selectStyle}
+      value={codes.includes(chosen) ? chosen : ''}
+      onChange={v => set('trade_capacity', v)}
+      placeholder="— select —"
+      options={codes.map(c => ({ value: c, label: `${c} · ${capacities.find(x => x.code === c)?.name ?? ''}` }))}
+    />,
   )
 }
 
@@ -264,7 +282,10 @@ export default function NewShipmentForm({ choices, start, issued = false }: Prop
   function set(k: keyof typeof form, v: string) {
     setForm(f => ({ ...f, [k]: v }))
     // another way of shipping is with other vendors or customers
-    if (k === 'module_code' && v !== kind) chooseParty('')
+    if (k === 'module_code' && v !== kind) {
+      setForm(f => ({ ...f, trade_capacity: '' }))
+      chooseParty('')
+    }
   }
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -309,6 +330,7 @@ export default function NewShipmentForm({ choices, start, issued = false }: Prop
             set={chooseParty}
           />
           <Terms {...{ form, set, issued }} />
+          <CapacityChoice codes={capacitiesOf(choices, kind)} chosen={form.trade_capacity} set={set} />
         </div>
         {notice && <Hint>{notice}</Hint>}
         {form.counterparty_id && (

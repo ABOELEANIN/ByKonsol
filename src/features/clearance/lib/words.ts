@@ -36,6 +36,7 @@ export const PURPOSES: Record<string, string> = {
   IP10: 'Processing for a foreign principal',
   IP11: 'Leasing, project machinery and temporary operation',
   IP12: 'Diplomatic or international beneficiary',
+  IP13: 'Supplies of a service activity',
   EP01: 'Sale by the manufacturer',
   EP02: 'Sale by a trader',
   EP03: 'Supply without a sale',

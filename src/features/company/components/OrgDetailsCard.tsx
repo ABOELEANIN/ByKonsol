@@ -4,6 +4,7 @@ import { Btn, C, Field, Input, Panel, Select, exo } from '@/shared/ui/kit'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { KINDS } from '../lib/orgDetails'
 import type { OrgDetail, Row } from '../lib/orgDetails'
+import { useCompanyLists } from '../hooks/useCompanyLists'
 import { OrgTypeField } from './OrgTypes'
 import { Check } from './OrgDetailsRows'
 import type { OrgDetails } from './useOrgDetails'
@@ -44,6 +45,38 @@ function GroupField({ row, choose }: { row: Row; choose: (id: string, name: stri
   )
 }
 
+/** The legal structure: one of the seven of Egypt, or typed as it stands in the company's own register */
+function StructureFields({ row, set }: { row: Row; set: (part: Row) => void }) {
+  const { structures } = useCompanyLists()
+  const egypt = row.country === 'EG'
+  const code = String(row.legal_structure || '')
+  return (
+    <>
+      {(egypt || code) && (
+        <Field label="LEGAL STRUCTURE">
+          <Select
+            value={code}
+            onChange={legal_structure => set({ legal_structure, legal_structure_other: '' })}
+            options={[
+              { value: '', label: 'Other' },
+              ...structures.map(s => ({ value: s.code, label: `${s.code} · ${s.name}` })),
+            ]}
+          />
+        </Field>
+      )}
+      {!code && (
+        <Field label={egypt ? 'OTHER LEGAL STRUCTURE' : 'LEGAL STRUCTURE'}>
+          <Input
+            value={String(row.legal_structure_other || '')}
+            maxLength={200}
+            onChange={e => set({ legal_structure_other: e.target.value })}
+          />
+        </Field>
+      )}
+    </>
+  )
+}
+
 /** Names, country, type and the general e-mail and telephone of an organization. */
 export function OrgDetailsCard({ m, d }: { m: OrgDetails; d: OrgDetail }) {
   const [row, setRow] = useState<Row>(d.card)
@@ -70,9 +103,10 @@ export function OrgDetailsCard({ m, d }: { m: OrgDetails; d: OrgDetail }) {
             />
           </Field>
           <OrgTypeField value={String(row.org_type || '')} edit onChange={org_type => set({ org_type })} />
-          <Field label="LEGAL FORM">
+          <Field label="KIND OF ORGANIZATION">
             <Select value={String(row.kind || '')} onChange={kind => set({ kind })} options={KINDS} />
           </Field>
+          <StructureFields {...{ row, set }} />
           <GroupField row={row} choose={(parent_id, parent) => set({ parent_id, parent })} />
           {input('email', 'EMAIL')}
           {input('phone', 'PHONE')}

@@ -29,7 +29,7 @@ create function t.register(k text, org text, tax text, more jsonb default '{}') 
 begin
   perform t.as_person(k);
   perform public.fn_signup_save(jsonb_build_object('full_name', 'Person ' || k, 'organization_name', org, 'country_code', 'EG', 'tax_id', tax,
-    'phone_country', 'EG', 'phone', '0100 123 4567', 'operating_regime', 'GEN') || more);
+    'phone_country', 'EG', 'phone', '0100 123 4567', 'operating_regime', 'GEN', 'org_type', 'TRD', 'legal_structure', 'LLC') || more);
   return public.fn_signup_submit() ->> 'state';
 end $$;
 create function t.signup(k text) returns uuid language sql security definer as $$ select id from public.organization_signups where user_id = t.id(k) $$;
@@ -42,8 +42,8 @@ select t.refused('registration', 'an e-mail that is not confirmed cannot registe
 select t.as_person('reg_lm');
 select t.refused('registration', 'a phone number that does not fit the country', 'select public.fn_signup_save(''{"phone_country": "EG", "phone": "12"}'')', 'does not fit the chosen country');
 select t.refused('registration', 'no phone number', 'select t.register(''reg_lm'', ''Cedar Imports'', ''700000001'', ''{"phone": ""}'')', 'Enter your phone number');
-select t.refused('registration', 'the same organization twice', 'select t.register(''reg_ld'', ''Lotus Freight'', ''700000002'', ''{"requested_role": "LD", "extra_orgs": [{"organization_name": "Lotus Two", "country_code": "EG", "operating_regime": "MNLD", "tax_id": "700-000-002"}]}'')', 'listed twice');
-select t.refused('registration', 'a further organization without a tax ID', 'select t.register(''reg_ld'', ''Lotus Freight'', ''700000002'', ''{"requested_role": "LD", "extra_orgs": [{"organization_name": "Lotus Two", "country_code": "EG", "operating_regime": "MNLD"}]}'')', 'Tax ID');
+select t.refused('registration', 'the same organization twice', 'select t.register(''reg_ld'', ''Lotus Freight'', ''700000002'', ''{"requested_role": "LD", "extra_orgs": [{"organization_name": "Lotus Two", "country_code": "EG", "operating_regime": "MNLD", "org_type": "MFG", "legal_structure": "SAE", "tax_id": "700-000-002"}]}'')', 'listed twice');
+select t.refused('registration', 'a further organization without a tax ID', 'select t.register(''reg_ld'', ''Lotus Freight'', ''700000002'', ''{"requested_role": "LD", "extra_orgs": [{"organization_name": "Lotus Two", "country_code": "EG", "operating_regime": "MNLD", "org_type": "MFG", "legal_structure": "SAE"}]}'')', 'Tax ID');
 select t.ok('registration', 'an odd tax ID is a warning, for the organization it belongs to', public.fn_signup_save('{"country_code": "EG", "tax_id": "700000001", "requested_role": "LD",
   "extra_orgs": [{"country_code": "EG", "tax_id": "12345"}, {"country_code": "AG"}]}') -> 'tax_problems' = '[null, "FORMAT", null]');
 select t.ok('registration', 'operations and compliance modules are kept, unknown ones are not',
@@ -54,8 +54,8 @@ select t.ok('registration', 'a new organization is open at once', t.register('re
 select t.ok('registration', 'and its person waits for a role', (public.fn_signup_me() ->> 'awaiting_role')::boolean);
 select t.refused('registration', 'nobody gives a role to themselves', format('select public.fn_signup_decide(%L, ''LM'')', t.signup('reg_lm')), 'Only the Portal Super Admin');
 select t.ok('registration', 'a second new organization opens too', t.register('reg_ld', 'Lotus Freight', '700000002', '{"requested_role": "LD", "modules": ["WMS"], "extra_orgs": [
-  {"organization_name": "Lotus Trucking", "country_code": "EG", "operating_regime": "MNLD", "tax_id": "700000012"}, {"organization_name": "Lotus Islands", "country_code": "AG"},
-  {"organization_name": "Some Other Name", "country_code": "EG", "operating_regime": "MNLD", "tax_id": "100000001"}]}') = 'member');
+  {"organization_name": "Lotus Trucking", "country_code": "EG", "operating_regime": "MNLD", "org_type": "MFG", "legal_structure": "SAE", "tax_id": "700000012"}, {"organization_name": "Lotus Islands", "country_code": "AG", "org_type": "SRV", "legal_structure_other": "Ltd", "trade_capacities": "IOU ISV"},
+  {"organization_name": "Some Other Name", "country_code": "EG", "operating_regime": "MNLD", "org_type": "MFG", "legal_structure": "SAE", "tax_id": "100000001"}]}') = 'member');
 select t.ok('registration', 'a tax number that exists is held', t.register('reg_tax', 'Another Name', '100000001', '{"modules": ["QIZ"]}') = 'held');
 select t.ok('registration', 'a name that exists is held', t.register('reg_name', 'Nile Foods', '700000003') = 'held');
 select t.ok('registration', 'a third one opens', t.register('reg_bad', 'Unwanted Ventures', '700000004', '{"modules": ["FIN"]}') = 'member');

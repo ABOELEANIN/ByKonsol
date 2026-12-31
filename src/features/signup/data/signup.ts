@@ -30,6 +30,10 @@ export interface SignupMe {
   operating_regime: string | null
   zone_name: string | null
   zone_licence_no: string | null
+  org_type: string | null
+  legal_structure: string | null
+  legal_structure_other: string | null
+  trade_capacities: string | null
   modules: string[]
   reason: string | null
 }
@@ -54,6 +58,10 @@ export interface Registration {
   operating_regime: string | null
   zone_name: string | null
   zone_licence_no: string | null
+  org_type: string | null
+  legal_structure: string | null
+  legal_structure_other: string | null
+  trade_capacities: string | null
   modules: string[]
   organization_id: string | null
   joined_existing: boolean
@@ -71,6 +79,9 @@ export const signupMe = (db: Db) => db.rpc('fn_signup_me')
 
 /** public.fn_signup_save: keeps a draft after each step */
 export const signupSave = (db: Db, p: RpcArgs<'fn_signup_save'>['p']) => db.rpc('fn_signup_save', { p })
+
+/** public.fn_module_levels: how well the compliance modules fit a company of this regime and business */
+export const moduleLevels = (db: Db, args: RpcArgs<'fn_module_levels'>) => db.rpc('fn_module_levels', args)
 
 /** public.fn_signup_list */
 export const signupList = (db: Db) => db.rpc('fn_signup_list')

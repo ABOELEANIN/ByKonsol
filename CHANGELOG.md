@@ -7,8 +7,11 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- ALL SETTINGS has the card COMPANY PROFILE: main business, operating regime, legal structure, the capacities in which the organization imports and exports, and its importers and exporters registers. A new organization gives the first four when
+  it registers, and the form proposes the capacities and the compliance modules that belong to such a company. A FIN or FOU carries one capacity, filled in when only one fits, and the customs file proposes the purpose that belongs to it.
+  The app reminds of missing and expired register entries and blocks nothing. New organization types: MFT, AGR and CON. SVC is SRV.
 - FIN, FOU, LIN and LOU work alone: the Logistics Manager switches each on and off on ALL SETTINGS, card LOGISTICS MODULES. Customs and every compliance module need all four, and the app offers to switch on what is missing. A module with
-  open work stays on and shows that work. Without Customs, Logistics records the release with the reference and the paper of the customs broker in STEP 5. A company in Egypt gives its operating regime when it registers, or on that card.
+  open work stays on and shows that work. Without Customs, Logistics records the release with the reference and the paper of the customs broker in STEP 5. A company in Egypt gives its operating regime when it registers.
 - Every user sets a time zone of their own on ALL SETTINGS, card TIME ZONE SETTINGS. Without a choice it is the time zone of the country of the organization. Dates with an hour are shown and typed in that zone, also in the reports,
   which used the time of Cairo for everybody. A day without an hour is the same day everywhere, and free days, demurrage and storage do not change.
 - The number the app gives a shipment at home (LIN, LOU) is called Local Consignment Number Document, LCND: NIL-LCN-0001 is NIL-LCND-0001 now, for new and existing shipments, in all 12 languages. SHIPMENTS finds

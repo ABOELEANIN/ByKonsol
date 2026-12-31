@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The logistics and compliance modules of an organization: what each needs, what keeps one on, and the operating regime.
+// The logistics and compliance modules of an organization: what each needs, and what keeps one on.
 import { afterEach, expect, it, vi } from 'vitest'
 import { fakeDb } from './support/fakeDb'
 import { partOf } from './support/part'
@@ -68,10 +68,6 @@ it('a refused change leaves the switch as it was, and a saved one is told to the
 })
 
 const flow = (code: string, enabled: boolean) => ({ code, name: `Flow ${code}`, enabled })
-const REGIMES = [
-  { code: 'GEN', side: 'MAINLAND', name: 'General' },
-  { code: 'PUFZ', side: 'FREE_ZONE', name: 'Public free zone' },
-]
 const flows = (on: string[], more: object = {}) => ({
   ...{ can_edit: true, flows: ['FIN', 'FOU', 'LIN', 'LOU'].map(c => flow(c, on.includes(c))) },
   modules: [
@@ -94,7 +90,6 @@ const flows = (on: string[], more: object = {}) => ({
       level: 'OUTSIDE',
     },
   ],
-  regime: { egypt: true, code: 'GEN', side: 'MAINLAND', zone: null, licence: null },
   ...more,
 })
 const FOUR = ['FIN', 'FOU', 'LIN', 'LOU']
@@ -118,7 +113,6 @@ it('a logistics module with open work stays on, and the work is listed', async (
   const work = [{ kind: 'SHIPMENTS', n: 12, refs: 'A-1, A-2' }]
   server = fakeDb({
     'rpc.fn_modules_get': flows(FOUR),
-    'rpc.fn_operating_regimes': REGIMES,
     'rpc.fn_module_save': flows(FOUR, { open: { code: 'LIN', work } }),
   })
   client.db = server.db
@@ -128,23 +122,4 @@ it('a logistics module with open work stays on, and the work is listed', async (
   expect(server.last('rpc.fn_module_save', 'call')).toEqual({ p_code: 'LIN', p_on: false })
   expect(page.text()).toContain('LIN stays on until this work is finished or cancelled:')
   expect(page.text()).toContain('Shipments (12): A-1, A-2, …')
-})
-
-it('the operating regime is saved with its zone, and only companies in Egypt have one', async () => {
-  const zone = { egypt: true, code: 'PUFZ', side: 'FREE_ZONE', zone: 'Nasr City', licence: null }
-  server = fakeDb({ 'rpc.fn_modules_get': flows(FOUR, { regime: zone }), 'rpc.fn_operating_regimes': REGIMES })
-  client.db = server.db
-  page = await partOf(LogisticsSettings, {})
-  await page.unfold()
-  expect(page.button('SAVE')?.disabled).toBe(true)
-  await page.type('Alexandria', 'input[maxlength="200"]')
-  server.answers['rpc.fn_operating_regime_save'] = flows(FOUR, { regime: { ...zone, zone: 'Alexandria' } })
-  await page.press('SAVE')
-  const sent = { p_company: null, p_regime: 'PUFZ', p_zone: 'Alexandria', p_licence: '' }
-  expect(server.last('rpc.fn_operating_regime_save', 'call')).toEqual(sent)
-  await page.leave()
-  server.answers['rpc.fn_modules_get'] = flows(FOUR, { regime: { ...zone, egypt: false } })
-  page = await partOf(LogisticsSettings, {})
-  await page.unfold()
-  expect(page.button('SAVE')).toBeUndefined()
 })

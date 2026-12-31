@@ -58,6 +58,11 @@ export async function putReleasePaper(db: Db, folder: string, shipment: string, 
 /** public.fn_shipment_release_save: the release by customs in an organization without the Customs module. */
 export const saveRelease = (db: Db, args: RpcArgs<'fn_shipment_release_save'>) =>
   db.rpc('fn_shipment_release_save', args)
+/** public.fn_shipment_capacity: the import or export capacity of a FIN or FOU, and what else can be chosen. */
+export const shipmentCapacity = (db: Db, id: string) => db.rpc('fn_shipment_capacity', { p_shipment: id })
+/** public.fn_shipment_capacity_save */
+export const saveCapacity = (db: Db, args: RpcArgs<'fn_shipment_capacity_save'>) =>
+  db.rpc('fn_shipment_capacity_save', args)
 /** A link to the file of a draft that works for 5 minutes. */
 export const draftUrl = (db: Db, path: string) => papers(db).createSignedUrl(path, 300)
 

@@ -40,6 +40,13 @@ export interface OrgForm {
   operating_regime: string
   zone_name: string
   zone_licence_no: string
+  /** core.org_type: the main business */
+  org_type: string
+  /** core.legal_structure, for a company in Egypt; another one is typed */
+  legal_structure: string
+  legal_structure_other: string
+  /** Codes of core.trade_capacity with a space between them */
+  trade_capacities: string
 }
 export const EMPTY_ORG: OrgForm = {
   organization_name: '',
@@ -52,9 +59,20 @@ export const EMPTY_ORG: OrgForm = {
   operating_regime: '',
   zone_name: '',
   zone_licence_no: '',
+  org_type: '',
+  legal_structure: '',
+  legal_structure_other: '',
+  trade_capacities: '',
 }
 /** The regimes of a company in a free zone or an economic zone: it says which one */
 export const inZone = (regime: string) => ['PUFZ', 'PRFZ', 'SPZN'].includes(regime)
+
+/** What only a company in Egypt has to say */
+function egyptProblem(o: OrgForm): string | null {
+  if (!o.operating_regime) return 'Choose the operating regime'
+  if (inZone(o.operating_regime) && !o.zone_name.trim()) return 'Enter the name of the zone'
+  return o.legal_structure || o.legal_structure_other.trim() ? null : 'Choose the legal structure'
+}
 
 /** What is wrong with one organization, or null */
 function orgProblem(o: OrgForm, countries: FormCountry[]): string | null {
@@ -62,9 +80,8 @@ function orgProblem(o: OrgForm, countries: FormCountry[]): string | null {
   if (!o.country_code) return 'Choose the country'
   const c = countries.find(x => x.code === o.country_code)
   if (!o.tax_id.trim() && !c?.no_tax) return 'Enter the organization Tax ID'
-  if (o.country_code !== 'EG') return null
-  if (!o.operating_regime) return 'Choose the operating regime'
-  return inZone(o.operating_regime) && !o.zone_name.trim() ? 'Enter the name of the zone' : null
+  if (!o.org_type) return 'Choose the main business'
+  return o.country_code === 'EG' ? egyptProblem(o) : null
 }
 
 /** What stops a step of the onboarding, or null; org = which organization it is about */
@@ -121,6 +138,17 @@ export const MODULE_GROUPS: { title: string; modules: [string, string][] }[] = [
     ],
   },
 ]
+
+/** How well a compliance module fits the company (public.fn_module_levels) */
+export type Levels = Record<string, 'CORE' | 'CONDITIONAL' | 'OUTSIDE'>
+/** What the form proposes: the modules that belong to such a company */
+export const proposedOf = (levels: Levels) => COMPLIANCE.filter(c => levels[c] === 'CORE')
+export const capacitiesOf = (o: OrgForm) => o.trade_capacities.split(' ').filter(Boolean)
+/** One capacity more or less, in the order of the list */
+export const withCapacity = (o: OrgForm, code: string, all: string[]) => {
+  const now = capacitiesOf(o)
+  return all.filter(c => (c === code ? !now.includes(c) : now.includes(c))).join(' ')
+}
 
 const FLOWS = ['FIN', 'FOU', 'LIN', 'LOU']
 const COMPLIANCE = MODULE_GROUPS[1].modules.map(([c]) => c)

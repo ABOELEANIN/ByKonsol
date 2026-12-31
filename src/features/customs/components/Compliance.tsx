@@ -4,11 +4,10 @@
 // Data: public.organization_module_settings via fn_modules_get / fn_module_save.
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
-import { moduleSave, modulesGet, regimeSave } from '../data/customs'
-import { choiceOf, inZone, missingFor, sameChoice, shownOf } from '../lib/modules'
-import type { Answer, Level, Mod, Open, Regime } from '../lib/modules'
-import { useRegimes } from '@/features/company/regimes'
-import { Btn, C, Field, Input, Select, mono, useToast, Switch } from '@/shared/ui/kit'
+import { moduleSave, modulesGet } from '../data/customs'
+import { missingFor, shownOf } from '../lib/modules'
+import type { Answer, Level, Mod, Open } from '../lib/modules'
+import { Btn, C, mono, useToast, Switch } from '@/shared/ui/kit'
 import { unread } from '@/shared/lib/answers'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { SettingsCard } from '@/shared/ui/SettingsCard'
@@ -91,19 +90,9 @@ export function useModules(company?: string) {
     setOpen(null)
     setAsk({ m, missing })
   }
-  async function saveRegime(code: string, zone: string, licence: string) {
-    setBusy('regime')
-    const { data, error } = await regimeSave(supabase, {
-      ...{ p_company: company ?? null, p_regime: code },
-      ...{ p_zone: zone, p_licence: licence },
-    })
-    setBusy('')
-    if (error) return flash(error.message, false)
-    changed(data as Answer)
-  }
   return {
     ...shownOf(answer),
-    ...{ busy, why, load, flip, save, saveRegime, node },
+    ...{ busy, why, load, flip, save, node },
     ...{ ask, dropAsk: () => setAsk(null), open },
   }
 }
@@ -222,44 +211,6 @@ export function FlowSwitches({ a }: { a: Modules }) {
 }
 
 /** Under which law and in which kind of place the company works */
-function RegimeForm({ a, now }: { a: Modules; now: Regime }) {
-  const regimes = useRegimes()
-  const [is, setIs] = useState(choiceOf(now))
-  const set = (more: Partial<typeof is>) => setIs({ ...is, ...more })
-  return (
-    <div style={{ padding: '14px 20px 18px', display: 'grid', gap: 12 }}>
-      <Field label="OPERATING REGIME">
-        <Select
-          value={is.code}
-          onChange={code => set({ code })}
-          aria-label="OPERATING REGIME"
-          placeholder="— select —"
-          options={regimes.map(r => ({ value: r.code, label: `${r.code} · ${r.name}` }))}
-        />
-      </Field>
-      {inZone(is.code, regimes) && (
-        <>
-          <Field label="NAME OF THE ZONE" required>
-            <Input value={is.zone} maxLength={200} onChange={e => set({ zone: e.target.value })} />
-          </Field>
-          <Field label="LICENCE NUMBER">
-            <Input value={is.licence} maxLength={100} onChange={e => set({ licence: e.target.value })} />
-          </Field>
-        </>
-      )}
-      <div>
-        <Btn
-          small
-          disabled={sameChoice(is, now) || a.busy !== ''}
-          onClick={() => void a.saveRegime(is.code, is.zone, is.licence)}
-        >
-          SAVE
-        </Btn>
-      </div>
-    </div>
-  )
-}
-
 const about = {
   ...{ padding: '12px 20px', borderBottom: LINE },
   ...{ fontFamily: pop, fontSize: 12, color: 'var(--byk-dim)' },
@@ -276,7 +227,6 @@ export function LogisticsSettings({ company }: { company?: string }) {
         with open work cannot be switched off.
       </div>
       <FlowSwitches a={a} />
-      {a.regime?.egypt && <RegimeForm key={JSON.stringify(a.regime)} a={a} now={a.regime} />}
       {a.node}
     </SettingsCard>
   )

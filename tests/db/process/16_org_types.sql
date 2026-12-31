@@ -1,7 +1,7 @@
 -- Organization types: the ten of the list, filled in from a role, chosen by hand, and who may do that.
 set client_min_messages = warning;
 select t.as_person('platform');
-select t.ok('org types', 'the ten types, in order', (select string_agg(code, ' ') from public.fn_org_types('en')) = 'MFG TRD SVC LSP GOV NGO NPO BNK IGO FGE');
+select t.ok('org types', 'the thirteen types, in order', (select string_agg(code, ' ') from public.fn_org_types('en')) = 'MFG TRD MFT SRV AGR CON LSP GOV NGO NPO BNK IGO FGE');
 select t.ok('org types', 'named in the language of the viewer', (select name from public.fn_org_types('zh-CN') where code = 'BNK') = '银行'
   and (select name from public.fn_org_types('xx') where code = 'BNK') = 'Bank');
 insert into core.org_role_type (code, label_en, role_group) values ('BNK', 'Bank', 'INSTITUTION'), ('CRR', 'Carrier', 'SERVICE') on conflict do nothing;

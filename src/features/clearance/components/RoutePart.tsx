@@ -3,7 +3,7 @@ import { Fields } from '@/features/customs/fields'
 import { Btn, C, Input, Select } from '@/shared/ui/kit'
 import { Card, Hint, Word } from '@/shared/ui/register'
 import type { Opened } from '../hooks/useFiles'
-import { movementFields, purposeOptions, routeOpen, say, type Route, type Verdict } from '../lib/files'
+import { firstPurpose, movementFields, purposeOptions, routeOpen, say, type Route, type Verdict } from '../lib/files'
 import { CONDITIONS, PURPOSES, REASONS, ROUTES } from '../lib/words'
 import { Sources, VerdictBadge } from './parts'
 
@@ -25,11 +25,16 @@ function Movement({ m }: { m: Opened }) {
   )
 }
 
+function OfCapacity({ of, purpose }: { of: Opened['file']['capacity']; purpose: string | null }) {
+  if (!of || !purpose || !of.purposes.includes(purpose)) return null
+  return <Hint>{`This purpose belongs to the capacity ${of.code} of the shipment.`}</Hint>
+}
+
 type Option = { code: string; verdict: Verdict }
 /** The purposes the route can serve; the answer of the rules stands beside the one that is chosen */
 function Purposes({ m, r, options }: { m: Opened; r: Route; options: Option[] }) {
-  const { route, purpose: was } = m.file.file
-  const [purpose, setPurpose] = useState(route === r.code ? was : null)
+  const [purpose, setPurpose] = useState(() => firstPurpose(m.file, r.code, options))
+  const { capacity } = m.file
   const verdict = options.find(o => o.code === purpose)?.verdict
   return (
     <>
@@ -51,6 +56,7 @@ function Purposes({ m, r, options }: { m: Opened; r: Route; options: Option[] })
         </Btn>
       </div>
       {verdict && <Hint>{say(REASONS, verdict)}</Hint>}
+      <OfCapacity of={capacity} purpose={purpose} />
     </>
   )
 }

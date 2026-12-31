@@ -267,5 +267,8 @@
   },
   "codes of how well a module fits an organization; the screen says them in words (src/features/customs/components/Compliance.tsx)": {
     "texts": ["CORE", "TRADER", "OUTSIDE"]
+  },
+  "codes of the registers a capacity asks for; the screen says them in words (src/features/company/lib/companyProfile.ts)": {
+    "texts": ["IMPORTERS", "EXPORTERS"]
   }
 }

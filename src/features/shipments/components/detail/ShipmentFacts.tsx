@@ -3,10 +3,12 @@ import { incotermLabel } from '@/shared/lib/incoterms'
 import { CollapseCard } from '@/shared/ui/Collapse'
 import { When } from '@/shared/ui/TimeZone'
 import type { shipmentDetail } from '../../data/pages'
+import { CapacityLine } from './CapacityLine'
 import { colorOf, font } from './look'
 
 type Detail = Awaited<ReturnType<typeof shipmentDetail>>['data']
 type Props = {
+  id: string
   shipment: {
     module_code: string | null
     counterparty_name: string | null
@@ -40,8 +42,9 @@ function Line({ label, value }: { label: string; value: ReactNode }) {
 }
 
 /** Ports, terms and dates of a shipment. */
-export function ShipmentFacts({ shipment, detail }: Props) {
+export function ShipmentFacts({ id, shipment, detail }: Props) {
   const color = colorOf(shipment.module_code)
+  const abroad = shipment.module_code === 'FIN' || shipment.module_code === 'FOU'
   return (
     <CollapseCard
       id="shipment-details"
@@ -66,6 +69,7 @@ export function ShipmentFacts({ shipment, detail }: Props) {
           <Line label="PORT OF LOADING" value={detail?.port_of_loading} />
           <Line label="PORT OF DISCHARGE" value={detail?.port_of_discharge} />
           <Line label="INCOTERM" value={incotermLabel(detail?.incoterm)} />
+          <Line label="TRADE CAPACITY" value={abroad && <CapacityLine shipmentId={id} />} />
         </div>
         <div>
           <Line label="COUNTERPARTY" value={shipment.counterparty_name} />

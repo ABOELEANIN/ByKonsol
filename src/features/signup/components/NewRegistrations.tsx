@@ -133,6 +133,13 @@ const About = ({ r }: One) => (
         </span>
       </div>
     )}
+    <div style={line}>
+      <span>Main business</span>
+      <span translate="no">
+        {': ' +
+          [r.org_type, r.legal_structure || r.legal_structure_other, r.trade_capacities].filter(Boolean).join(' · ')}
+      </span>
+    </div>
     {r.modules.length > 0 && <Modules codes={r.modules} />}
     <div style={line} translate="no">
       {momentText(r.submitted_at)}

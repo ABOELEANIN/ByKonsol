@@ -225,7 +225,8 @@ for (const theme of ['void', 'daylight']) {
           }
           await page.waitForTimeout(300)
           // an organization that is not a Portal Customer is called External Organization, so neither old word nor a role code may show
-          const words = (await page.locator('body').innerText()).match(/.{0,40}(stakeholder|partner).{0,40}/gi)
+          // (a partnership is a legal structure of a company, not a word for an organization)
+          const words = (await page.locator('body').innerText()).match(/.{0,40}(stakeholder|partner(?!ship)).{0,40}/gi)
           // (the speed page lists the real names of database functions)
           if (path !== '/admin/speed') expect.soft(words, `${path}: old wording`).toBeNull()
           // colours fade in when a screen opens; measure the final ones
@@ -11214,6 +11215,13 @@ test.describe('registering an organization', () => {
     await expect(page.getByText('Enter the organization Tax ID')).toBeVisible()
     await tax.fill('811-222-333')
     await press(page, 'Continue')
+    await expect(page.getByText('Choose the main business')).toBeVisible()
+    const business = page.getByLabel(/^Main business/)
+    const structure = page.getByLabel(/^Legal structure/)
+    await business.selectOption('LSP')
+    await expect(page.getByLabel('Import for Service Activities')).toBeChecked() // the business proposes its capacities
+    await structure.selectOption('LLC')
+    await press(page, 'Continue')
     await expect(page.getByText('Choose the operating regime')).toBeVisible()
     const regime = page.getByLabel(/^Operating regime/)
     await regime.selectOption('PUFZ')
@@ -11222,6 +11230,8 @@ test.describe('registering an organization', () => {
     await name.nth(1).fill('Papyrus Dye House')
     await tax.nth(1).fill('811 222 333')
     await regime.nth(1).selectOption('GEN')
+    await business.nth(1).selectOption('MFG')
+    await structure.nth(1).selectOption('SAE')
     await press(page, 'Continue')
     await expect(page.getByText('The same organization is listed twice (Papyrus Dye House)')).toBeVisible()
     await press(page, 'Remove')
@@ -11230,7 +11240,14 @@ test.describe('registering an organization', () => {
     await name.nth(1).fill('Papyrus Dye House')
     await tax.nth(1).fill('811-222-444')
     await regime.nth(1).selectOption('INVZ')
+    await business.nth(1).selectOption('MFT')
+    await page.getByLabel(/^Other legal structure/).fill('Cooperative')
     await press(page, 'Continue')
+
+    // Customs and the zone belong to a logistics company in a free zone; the person can start from nothing
+    await expect(page.getByRole('checkbox', { name: /Free Zone/ })).toBeChecked()
+    await expect(page.getByText('Belongs to a company like yours').first()).toBeVisible()
+    await press(page, 'Clear all')
 
     await page.getByLabel(/Foreign Inbound/).check()
     await page.getByLabel(/Foreign Outbound/).check()
@@ -11270,6 +11287,8 @@ test.describe('registering an organization', () => {
     await name.fill(known)
     await page.getByLabel(/^Tax ID/).fill('822-333-444')
     await page.getByLabel(/^Operating regime/).selectOption('GEN')
+    await page.getByLabel(/^Main business/).selectOption('TRD')
+    await page.getByLabel(/^Legal structure/).selectOption('LLC')
     for (let step = 1; step < 3; step++) await press(page, 'Continue')
     await page.getByLabel(/I may register this organization/).check()
     await press(page, 'Create my organization')
@@ -12316,6 +12335,7 @@ test('SETTINGS: cards that open and close on one page, and the big screens in th
   await openCards(page, 'EXTERNAL ORGANIZATION ENTRY SETTINGS', 'LOCATIONS & SITES ENTRY SETTINGS')
   await openCards(
     page,
+    'COMPANY PROFILE',
     'LOGISTICS MODULES',
     'EXCHANGE RATE SETTINGS',
     'SYSTEM SETTINGS',
@@ -13245,14 +13265,28 @@ test('logistics modules: one goes off, Customs brings it back, open work keeps o
   await flip('Customs').click()
   await expect(flip('Customs')).toHaveAttribute('aria-checked', 'false')
 
-  // a company in a free zone says which one
+  // a company in a free zone says which one, and the profile reminds of the register
+  await openCards(page, 'COMPANY PROFILE')
   await main.getByRole('combobox', { name: 'OPERATING REGIME' }).selectOption('PUFZ')
   await main.getByLabel('NAME OF THE ZONE').fill('Alexandria')
   await main.getByRole('button', { name: 'SAVE', exact: true }).click()
   await expect(main.getByRole('button', { name: 'SAVE', exact: true })).toBeDisabled()
-  expect(screenSql(`select operating_regime, zone_name from core.organizations where org_uid = 'EGX00990001'`)).toBe(
-    'PUFZ|Alexandria',
-  )
+  await expect
+    .poll(() => screenSql(`select operating_regime, zone_name from core.organizations where org_uid = 'EGX00990001'`))
+    .toBe('PUFZ|Alexandria')
+  await main.getByLabel('Import for Trading').check()
+  await expect(main.getByText('Importing for trading needs the number of the importers register.')).toBeVisible()
+  await main.getByRole('textbox', { name: 'IMPORTERS REGISTER NUMBER' }).fill('IR-77')
+  await main.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(main.getByRole('button', { name: 'SAVE', exact: true })).toBeDisabled()
+  await expect(main.getByText('Importing for trading needs the number of the importers register.')).toHaveCount(0)
+  await expect
+    .poll(() =>
+      screenSql(
+        `select trade_capacities, importers_no from core.company_profile where organization_id = md5('mix_org')::uuid`,
+      ),
+    )
+    .toBe('{ITR}|IR-77')
 
   // a request that is open keeps its module on, and the card says which one
   screenSql(`insert into public.shipments (tenant_id, module_id, template_id, reference, status, is_request)

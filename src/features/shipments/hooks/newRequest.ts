@@ -12,6 +12,8 @@ export const EMPTY = {
   description: '',
   counterparty_id: '',
   incoterm: 'FCC',
+  /** core.trade_capacity, for goods that cross the customs border */
+  trade_capacity: '',
 }
 type RequestForm = typeof EMPTY
 type CargoToSave = ReturnType<typeof cargoToSave>
@@ -45,6 +47,7 @@ export async function createOwn(
     template_id: process.id,
     reference: '',
     counterparty_id: form.counterparty_id || null,
+    trade_capacity: form.trade_capacity || null,
     ...(cargo && { cargo }),
   }
   return needed(await shipmentFromOrders(db, { ...own, incoterm: form.incoterm || null, ...common(form, goods) })) ?? ''

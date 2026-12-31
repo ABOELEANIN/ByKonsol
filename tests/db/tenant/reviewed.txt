@@ -53,6 +53,7 @@ read | fn_intel_providers(text,text,text,text) | account | list of data services
 read | fn_nav_menu_get() | account | second pass: the menu, whose top entries have no parent
 read | fn_org_types(text) | account | the kinds of organizations, no organization in it
 read | fn_operating_regimes(text) | account | the operating regimes of companies in Egypt, for the registration form; no organization in it
+read | fn_company_lists(text) | account | main businesses, capacities and legal structures, for the registration form; no organization in it
 read | fn_name_translations() | visitor | translated words, also used by the sign-in page
 read | fn_name_translations_x() | visitor | translated words, also used by the sign-in page
 read | fn_schema_fingerprint() | visitor | one md5 per group of database objects, no data

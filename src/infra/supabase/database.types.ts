@@ -3925,6 +3925,25 @@ export type Database = {
         }
         Returns: string
       }
+      fn_company_lists: {
+        Args: {
+          p_lang?: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_company_profile_get: {
+        Args: {
+          p_company?: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_company_profile_save: {
+        Args: {
+          p_company: string | null
+          p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
       fn_company_update: {
         Args: {
           p_id: string | null
@@ -6151,6 +6170,13 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
       }
+      fn_module_levels: {
+        Args: {
+          p_regime: string | null
+          p_type: string | null
+        }
+        Returns: JsonResult
+      }
       fn_module_save: {
         Args: {
           p_code: string | null
@@ -6340,15 +6366,6 @@ export type Database = {
       fn_office_lists: {
         Args: {
           p: JsonInput | null
-        }
-        Returns: JsonResult
-      }
-      fn_operating_regime_save: {
-        Args: {
-          p_company: string | null
-          p_regime: string | null
-          p_zone?: string | null
-          p_licence?: string | null
         }
         Returns: JsonResult
       }
@@ -7688,6 +7705,19 @@ export type Database = {
         Args: {
           p_shipment: string | null
           p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
+      fn_shipment_capacity: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_shipment_capacity_save: {
+        Args: {
+          p_shipment: string | null
+          p_capacity: string | null
         }
         Returns: JsonResult
       }

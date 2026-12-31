@@ -226,7 +226,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
         services={recordOf(needs)}
         tender={recordOf(rates)}
       />
-      <ShipmentFacts shipment={shipment} detail={detail} />
+      <ShipmentFacts id={id} shipment={shipment} detail={detail} />
       <OrdersCard shipmentId={id} module={module_code ?? ''} home={recordOf<ShipmentOrders>(orders)} />
       <GoodsCard shipmentId={id} goods={recordOf<Goods>(goods)} />
       <WayParts {...way} work={work} live={isAdmin(me)} courier={recordOf<CourierOf>(courier)} />

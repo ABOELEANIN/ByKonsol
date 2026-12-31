@@ -750,6 +750,7 @@ run | fn_ai_limit_set(uuid,numeric) | S
 run | fn_app_change_note(text,text) | S
 run | fn_cache_items(text) | SLDIXU
 run | fn_carrier_modes_save(uuid,text[]) | S
+run | fn_company_profile_save(uuid,jsonb) | SL
 run | fn_compliance_defect_save(jsonb) | S
 run | fn_compliance_stop(uuid) | S
 run | fn_connection_decide(uuid,boolean,text) | L

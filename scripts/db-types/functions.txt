@@ -751,7 +751,12 @@ fn_order_ready_save(p_order uuid, p_ready_on date)>void
 fn_shipment_next(p_shipment uuid)>jsonb
 fn_shipment_release_save(p_shipment uuid, p jsonb)>jsonb
 fn_operating_regimes(p_lang text DEFAULT 'en'::text)>TABLE(code text, side text, name text)
-fn_operating_regime_save(p_company uuid, p_regime text, p_zone text DEFAULT NULL::text, p_licence text DEFAULT NULL::text)>jsonb
+fn_company_lists(p_lang text DEFAULT 'en'::text)>jsonb
+fn_module_levels(p_regime text, p_type text)>jsonb
+fn_company_profile_get(p_company uuid DEFAULT NULL::uuid)>jsonb
+fn_company_profile_save(p_company uuid, p jsonb)>jsonb
+fn_shipment_capacity(p_shipment uuid)>jsonb
+fn_shipment_capacity_save(p_shipment uuid, p_capacity text)>jsonb
 fn_warehouse_home()>jsonb
 fn_warehouse_save(p_shipment uuid, p jsonb)>jsonb
 fn_warehouse_reopen(p_shipment uuid, p_why text)>jsonb

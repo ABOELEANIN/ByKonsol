@@ -77,12 +77,12 @@ select t.refused('modules', 'but are not opened again while it is off', $$ selec
 select t.ok('modules', 'on again, they can be', t.flow_on(public.fn_module_save('FOU', true), 'FOU') and t.goes($$ select t.ends('MOD-2', 'PENDING') $$) = 'yes');
 
 -- ---------- which modules fit: advice, by regime and activity ----------
-select t.refused('modules', 'a regime that is not in the list', $$ select public.fn_operating_regime_save(null, 'XXXX') $$, 'from the list');
-select t.refused('modules', 'a free zone has a name', $$ select public.fn_operating_regime_save(null, 'PUFZ') $$, 'name of the zone');
+select t.refused('modules', 'a regime that is not in the list', $$ select public.fn_company_profile_save(null, '{"regime": "XXXX"}') $$, 'from the list');
+select t.refused('modules', 'a free zone has a name', $$ select public.fn_company_profile_save(null, '{"regime": "PUFZ"}') $$, 'name of the zone');
 select t.ok('modules', 'a free zone company: Free Zone is core, Economic Zone is outside', p @> '{"regime": {"code": "PUFZ", "side": "FREE_ZONE", "zone": "Nasr City"}}'
-  and jsonb_path_exists(p, '$.modules[*] ? (@.code == "FZN" && @.level == "CORE")') and jsonb_path_exists(p, '$.modules[*] ? (@.code == "EZN" && @.level == "OUTSIDE")'), p::text) from public.fn_operating_regime_save(null, 'PUFZ', 'Nasr City', 'L-1') p
+  and jsonb_path_exists(p, '$.modules[*] ? (@.code == "FZN" && @.level == "CORE")') and jsonb_path_exists(p, '$.modules[*] ? (@.code == "EZN" && @.level == "OUTSIDE")'), p::text) from public.fn_company_profile_save(null, '{"regime": "PUFZ", "zone": "Nasr City", "licence": "L-1"}') p
   where exists (select 1 from public.modules where code::text = 'FZN');
-select t.ok('modules', 'on the mainland again the zone goes', p #> '{regime}' @> '{"code": "INVZ", "side": "MAINLAND", "zone": null, "licence": null}') from public.fn_operating_regime_save(null, 'INVZ', 'Nasr City', 'L-1') p;
+select t.ok('modules', 'on the mainland again the zone goes', p #> '{regime}' @> '{"code": "INVZ", "side": "MAINLAND", "zone": null, "licence": null}') from public.fn_company_profile_save(null, '{"regime": "INVZ", "zone": "Nasr City", "licence": "L-1"}') p;
 select t.ok('modules', 'the seven regimes in the language of the reader', (select count(*) = 7 and count(*) filter (where code = 'PUFZ' and name = 'Zone franche publique') = 1 from public.fn_operating_regimes('fr')));
 
 -- ---------- what is offered ----------

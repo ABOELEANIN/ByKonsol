@@ -22,6 +22,7 @@ export const ICON_NAMES = [
   'calculated',
   'change-log',
   'check-against-books',
+  'company-profile-settings',
   'compliance-settings',
   'logistics-modules-settings',
   'condition',

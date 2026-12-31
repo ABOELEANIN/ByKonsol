@@ -53,11 +53,19 @@ export type Party = {
   /** The kind of shipment for it is switched off for the organization of the orders */
   off?: boolean
 }
-export type StartChoices = Record<OrderKind, { may: boolean; parties: Party[] }>
+export type StartChoices = Record<OrderKind, { may: boolean; parties: Party[] }> & {
+  /** The capacities of the own organization for goods that cross the customs border (docs/adr/0083) */
+  capacities?: Partial<Record<string, string[]>> | null
+}
 const isAbroad = (module: string) => module === 'FIN' || module === 'FOU'
 /** The vendors or customers of one kind of shipment: the foreign ones for FIN and FOU, the local ones for LIN and LOU */
 export const partiesOf = (choices: StartChoices | null, module: string): Party[] =>
   (choices?.[kindOf(module)].parties ?? []).filter(p => !p.off && (p.foreign ?? isAbroad(module)) === isAbroad(module))
+/** The capacities to choose from; with one or none there is nothing to choose */
+export const capacitiesOf = (choices: StartChoices | null, module: string) => {
+  const fit = choices?.capacities?.[module] ?? []
+  return fit.length > 1 ? fit : []
+}
 /** How many lines one shipment takes when it is created */
 export const MOST_LINES = 500
 

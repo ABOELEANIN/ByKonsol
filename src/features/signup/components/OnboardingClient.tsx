@@ -5,9 +5,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { useLocale } from '@/infra/i18n/client'
 import { recordOf } from '@/shared/lib/answers'
-import { signupMe, signupSave, type SignupMe } from '../data/signup'
+import { moduleLevels, signupMe, signupSave, type SignupMe } from '../data/signup'
 import AuthShell, { Notice, plainBtn, primaryBtn } from './AuthShell'
-import { EMPTY_ORG, FUNCTIONS, stepProblem, type OrgForm, type PersonForm } from '../lib/rules'
+import { EMPTY_ORG, FUNCTIONS, proposedOf, stepProblem, type Levels, type OrgForm, type PersonForm } from '../lib/rules'
 import { phoneLocal, type FormCountry } from '../lib/phone'
 import OrganizationsStep, { ReviewOrganizations } from './OrganizationsStep'
 import ModulesStep from './ModulesStep'
@@ -54,6 +54,7 @@ function useOnboarding(countries: FormCountry[]) {
   const [f, setF] = useState<PersonForm>(NOBODY)
   const [orgs, setOrgs] = useState<OrgForm[]>([EMPTY_ORG])
   const [modules, setModules] = useState<string[]>([])
+  const [levels, setLevels] = useState<Levels>({})
   const [agree, setAgree] = useState(false)
   const [step, setStep] = useState(0)
   const [busy, setBusy] = useState(false)
@@ -105,6 +106,16 @@ function useOnboarding(countries: FormCountry[]) {
     return null
   }
 
+  /** How well the modules fit the first organization. The ones that belong to it are proposed, once for each kind of company. */
+  async function propose({ operating_regime, org_type }: OrgForm) {
+    const { data } = await moduleLevels(supabase, { p_regime: operating_regime, p_type: org_type })
+    const said = recordOf<Levels>(data) ?? {}
+    if (JSON.stringify(said) === JSON.stringify(levels)) return
+    setLevels(said)
+    // what a person chose stays: an earlier visit, or another kind of company before
+    setModules(now => (now.length ? now : proposedOf(said)))
+  }
+
   async function next() {
     const problem = stepProblem(step, f, listed, countries)
     fail(problem?.text ?? '', problem?.org)
@@ -119,6 +130,7 @@ function useOnboarding(countries: FormCountry[]) {
       const { missing, strange } = taxCheck(saved, odd)
       if (missing !== undefined) return fail('Enter the organization Tax ID', missing)
       if (strange) return setOdd(strange)
+      await propose(listed[0])
     }
     setStep(s => s + 1)
   }
@@ -158,7 +170,7 @@ function useOnboarding(countries: FormCountry[]) {
   }
 
   return {
-    ...{ me, f, setF, listed, director, odd, changeOrgs, modules, setModules, agree, setAgree },
+    ...{ me, f, setF, listed, director, odd, changeOrgs, modules, setModules, levels, agree, setAgree },
     ...{ step, next, back, finish, haveAccount, busy, err, errOrg },
   }
 }
@@ -282,7 +294,7 @@ function Fields({ o, me, countries }: { o: Onboarding; me: SignupMe; countries: 
         onChange={o.changeOrgs}
       />
     )
-  if (o.step === 2) return <ModulesStep chosen={o.modules} onChange={o.setModules} />
+  if (o.step === 2) return <ModulesStep chosen={o.modules} levels={o.levels} onChange={o.setModules} />
   return <Review o={o} me={me} countries={countries} />
 }
 
