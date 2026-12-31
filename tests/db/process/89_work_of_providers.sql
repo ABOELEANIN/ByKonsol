@@ -167,7 +167,7 @@ select t.refused('provider invoices', 'and decides none', t.pv_on_inv('bill_deci
 reset role;
 select t.breaks('send an invoice to a customer', 'broke_person', t.pv_on_inv('invoice_send', 'bill'), 'ops.provider_invoice', '{ops.provider_invoice,public.workflow_notifications}');
 set role authenticated;
-select t.ok('provider invoices', 'it gets the next number of the year', t.pv_inv('bill') ->> 'no' = 'INV-' || to_char(current_date, 'YYYY') || '-0001' and t.pv_inv('bill') ->> 'status' = 'SENT', t.pv_inv('bill')::text);
+select t.ok('provider invoices', 'it gets the next number of the year', t.pv_inv('bill') ->> 'no' = 'INV-' || to_char(public.fn_today(), 'YYYY') || '-0001' and t.pv_inv('bill') ->> 'status' = 'SENT', t.pv_inv('bill')::text);
 select t.refused('provider invoices', 'sent once', t.pv_on_inv('invoice_send', 'bill'), 'sent already');
 select t.refused('provider invoices', 'after that its lines stay', t.pv_bill('[]', jsonb_build_object('id', t.id('bill'))), 'stay as they are');
 select t.refused('provider invoices', 'and it is not deleted', t.pv_on_inv('invoice_drop', 'bill'), 'Only a draft');

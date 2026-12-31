@@ -6,9 +6,11 @@ update md.cnt set time_zone = 'XXX-24' where cnt_code = 'EG';
 set role authenticated;
 select t.as_person('manager');
 select t.ok('today', 'it is the day of the organization', public.fn_today() = current_date + 1);
+reset role; -- the person stays signed in; nobody calls cst.fn_day directly
 select t.ok('today', 'a day typed as today is taken', cst.fn_day((current_date + 1)::text) = current_date + 1);
 select t.ok('today', 'without a day it is today', cst.fn_day('') = current_date + 1);
 select t.refused('today', 'tomorrow is refused', format('select cst.fn_day(%L)', current_date + 2), 'future');
+set role authenticated;
 select t.ok('today', 'the own time zone does not count', (public.fn_my_time_zone_set('Pacific/Pago_Pago') ->> 'ok')::boolean);
 select t.ok('today', 'and today stays', public.fn_today() = current_date + 1);
 select t.ok('today', 'the choice is taken back', (public.fn_my_time_zone_set('') ->> 'ok')::boolean);
