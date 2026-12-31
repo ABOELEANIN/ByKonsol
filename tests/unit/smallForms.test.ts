@@ -55,9 +55,12 @@ it('a new external organization needs a name and an answer to the tax question',
   await part.type('Delta', '[placeholder="Full legal name"]')
   expect(part.button('CREATE EXTERNAL ORGANIZATION')?.disabled).toBe(true)
   await part.type('55501', '[placeholder="Tax registration number"]')
+  // in Egypt it also says where it is (docs/adr/0084)
+  expect(part.button('CREATE EXTERNAL ORGANIZATION')?.disabled).toBe(true)
+  await part.type('DOMESTIC', 'select')
   await part.press('CREATE EXTERNAL ORGANIZATION')
   expect(server.last('rpc.fn_request_stakeholder', 'call')).toMatchObject({
-    ...{ p_name: 'Delta', p_tax_id: '55501', p_country: 'EG', p_email: null, p_company: 'me' },
+    ...{ p_name: 'Delta', p_tax_id: '55501', p_country: 'EG', p_email: null, p_company: 'me', p_area: 'DOMESTIC' },
   })
   await part.leave()
 })

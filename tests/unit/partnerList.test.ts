@@ -64,7 +64,7 @@ describe('the list of external organizations', () => {
 })
 
 describe('adding an external organization', () => {
-  const full = { ...EMPTY_PARTNER, name: 'Nile Mills', tax: '100-261-175' }
+  const full = { ...EMPTY_PARTNER, name: 'Nile Mills', tax: '100-261-175', place: { area: 'DOMESTIC', zone: '' } }
 
   it('needs a name, a country, a role, and a tax ID or the answer that there is none', () => {
     expect(canSavePartner(full)).toBe(true)
@@ -73,6 +73,10 @@ describe('adding an external organization', () => {
     expect(canSavePartner({ ...full, country: 'E' })).toBe(false)
     expect(canSavePartner({ ...full, roles: [] })).toBe(false)
     expect(canSavePartner({ ...full, tax: '' })).toBe(false)
+    // in Egypt also where it is, and which zone (docs/adr/0084)
+    expect(canSavePartner({ ...full, place: { area: '', zone: '' } })).toBe(false)
+    expect(canSavePartner({ ...full, place: { area: 'FREE_ZONE', zone: ' ' } })).toBe(false)
+    expect(canSavePartner({ ...full, country: 'CN', place: { area: '', zone: '' } })).toBe(true)
   })
 
   it('looks a tax ID up only with a whole country code', () => {
@@ -93,6 +97,8 @@ describe('adding an external organization', () => {
       alias: null,
       org_type: 'MFG',
       roles: ['VND'],
+      area: 'DOMESTIC',
+      zone: '',
     })
     expect(partnerToSave(f, 't', { org_id: 'o', name: 'n', is_tenant: false }).org_type).toBeNull()
   })
