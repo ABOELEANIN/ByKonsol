@@ -139,6 +139,21 @@ describe('the tab WORK ROLES', () => {
     expect(HOME.roles.map(r => levelsFor(r).length)).toEqual([4, 2])
     expect([roleName('INTERNAL_AUDITOR'), roleName('NEW')]).toEqual(['Internal auditor', 'NEW'])
   })
+  it('leaves the declarations to the customs team, once there are people for it', async () => {
+    const lock = { on: false, since: null, ready: false, module: true }
+    const p = await open({ 'rpc.fn_work_roles': { ...HOME, customs_only: lock } })
+    await p.press('WORK ROLES')
+    expect(p.text()).toContain('First give one person a work role that prepares customs work.')
+    expect(p.button('ONLY THE CUSTOMS TEAM')).toHaveProperty('disabled', true)
+    await p.leave()
+    const q = await open({ 'rpc.fn_work_roles': { ...HOME, customs_only: { ...lock, ready: true } } })
+    await q.press('WORK ROLES')
+    await q.press('ONLY THE CUSTOMS TEAM')
+    expect(sent('fn_customs_only_save')).toEqual({ p_on: true })
+    server.answers['rpc.fn_work_roles'] = { ...HOME, customs_only: { ...lock, on: true } }
+    await q.press('ONLY THE CUSTOMS TEAM')
+    expect(q.button('LET EVERY INTERNAL USER WRITE')).toBeDefined()
+  })
   it('says why there is no answer', async () => {
     const p = await open({ 'rpc.fn_work_roles': { error: { message: 'Not allowed' } } })
     await p.press('WORK ROLES')

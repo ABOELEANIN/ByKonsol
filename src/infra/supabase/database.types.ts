@@ -4175,6 +4175,12 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_customs_only_save: {
+        Args: {
+          p_on: boolean | null
+        }
+        Returns: undefined
+      }
       fn_customs_start: {
         Args: {
           p_shipment: string | null
@@ -4190,6 +4196,12 @@ export type Database = {
           p_tenant: string | null
         }
         Returns: JsonResult
+      }
+      fn_data_check_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
       }
       fn_data_entry_save: {
         Args: {
@@ -7926,6 +7938,12 @@ export type Database = {
         Args: {
           p_shipment: string | null
           p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
+      fn_shipment_sent_back: {
+        Args: {
+          p_shipment: string | null
         }
         Returns: JsonResult
       }

@@ -18,6 +18,7 @@ import {
   type StepRow,
 } from '../../lib/goods'
 import { font } from './look'
+import { SentBack } from './SentBack'
 
 const GoodsWindows = dynamic(() => import('./GoodsWindows').then(m => m.GoodsWindows), { loading: () => null })
 
@@ -183,6 +184,7 @@ export default function GoodsCard({ shipmentId, goods }: { shipmentId: string; g
       }
     >
       <div style={{ fontFamily: font, fontSize: 13, color: C.sec, display: 'grid', gap: 12 }}>
+        <SentBack shipmentId={shipmentId} />
         <Holds holds={holds} left={left} />
         {incidents > 0 && <Incidents shipment={shipmentId} />}
         {lines.length > 0 ? (

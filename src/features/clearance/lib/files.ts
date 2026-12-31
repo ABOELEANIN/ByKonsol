@@ -2,6 +2,7 @@
 import type { FieldSpec, Values } from '@/features/customs/fields'
 import type { Opt } from '@/features/industrial/parts'
 import type { Paper } from '@/shared/lib/papers'
+import type { Check } from './checks'
 import type { Permit } from './permit'
 import { PLACES, PURPOSES, ROUTES, STAGES, USES } from './words'
 
@@ -99,6 +100,7 @@ export type CustomsFile = {
   capacity?: { code: string; purposes: string[] } | null
   /** Only when a zone is on one side of the movement */
   permit?: Permit | null
+  checks: Check[]
   routes: Route[]
   file: {
     id: string

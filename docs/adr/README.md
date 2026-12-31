@@ -92,5 +92,6 @@ supersedes it.
 | [0084](0084-places-decide-the-flow.md)                               | Mainland or zone of both sides decides FIN, FOU, LIN or LOU; the permit of the zone comes before the declaration | Accepted |
 | [0085](0085-stock-by-lot.md)                                         | Local goods come into stock with a GRN and lot numbers, and a local sale takes them out; one book of lots        | Accepted |
 | [0086](0086-returns-on-the-mainland.md)                              | A return takes the opposite flow and its goods from the first shipment, never more than that had                 | Accepted |
+| [0087](0087-who-owns-which-data.md)                                  | Logistics owns the shipment and its papers, Customs confirms them and owns the declaration; a manager does both  | Accepted |
 
 Template: copy [`template.md`](template.md).

@@ -57,7 +57,7 @@ const none = {
 }
 const FILE: CustomsFile = {
   ...{ state: 'QUESTION', facts: none, routes: [], items: [], events: [], reports: [], declarations: [], papers: [] },
-  ...{ rules_changed: false, modules: [] },
+  ...{ rules_changed: false, modules: [], checks: [] },
   file: {
     ...{ id: 'f1', shipment_id: 's1', reference: 'DEMO-FIN-FCL-0001', part_no: 1, covers: null, from_place: null },
     ...{ to_place: null, use_code: null, earlier: null, earlier_ref: null, purpose: null, route: null, verdict: null },
@@ -113,6 +113,43 @@ describe('the list', () => {
     expect(page.text()).not.toContain('Supplies to ships')
     await page.press('CUSTOMS FILES')
     expect(page.text()).toContain('DEMO-FIN-FCL-0001')
+  })
+})
+
+describe('checked by Customs', () => {
+  const check = { subject: 's', title: null, detail: null, print: 'p1', why: null, by: null, on: null }
+  it('confirms a number, and sends a paper back only with a reason', async () => {
+    await open({
+      checks: [
+        { ...check, kind: 'INVOICE', title: 'INV-7', state: 'OPEN' },
+        { ...check, kind: 'ACID', title: '1000000000000000001', state: 'CHANGED', by: 'Mona', on: '2026-12-05' },
+      ],
+    })
+    await page.press('CHECKED BY CUSTOMS')
+    expect(page.text()).toContain('Changed since the check')
+    await page.press('SEND BACK')
+    await page.type('Weights are missing', '[aria-label="Reason"]')
+    await page.press('SEND BACK')
+    expect(sent('fn_data_check_save')).toEqual({
+      p: { id: 'f1', kind: 'INVOICE', subject: 's', print: 'p1', ok: false, why: 'Weights are missing' },
+    })
+    await page.press('CONFIRM')
+    expect(sent('fn_data_check_save')).toMatchObject({ p: { ok: true } })
+  })
+  it('decides the HS code: a confirmed one waits for another code', async () => {
+    await open({ checks: [{ ...check, kind: 'HS', title: 'SHIRT', detail: '610910', state: 'OK', by: 'Mona' }] })
+    await page.press('CHECKED BY CUSTOMS')
+    expect(page.button('CONFIRM')).toHaveProperty('disabled', true)
+    await page.type('6109', '[aria-label="HS code of the goods"]')
+    expect(page.button('CONFIRM')).toHaveProperty('disabled', true)
+    await page.type('610990', '[aria-label="HS code of the goods"]')
+    await page.press('CONFIRM')
+    expect(sent('fn_data_check_save')).toMatchObject({ p: { kind: 'HS', ok: true, hs: '610990' } })
+  })
+  it('says that nothing is there to check', async () => {
+    await open({})
+    await page.press('CHECKED BY CUSTOMS')
+    expect(page.text()).toContain('This shipment has no data to check yet.')
   })
 })
 

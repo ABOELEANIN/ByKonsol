@@ -21,7 +21,13 @@ export type Grant = {
   ended_why: string | null
   state: GrantState
 }
-export type WorkRoles = { roles: Role[]; people: { id: string; name: string }[]; grants: Grant[] }
+export type WorkRoles = {
+  roles: Role[]
+  people: { id: string; name: string }[]
+  grants: Grant[]
+  /** Only customs people write declarations; `ready` when somebody prepares and somebody else can approve */
+  customs_only?: { on: boolean; since: string | null; ready: boolean; module: boolean }
+}
 export type GrantForm = Record<'user_id' | 'role' | 'first_day' | 'last_day' | 'note', string>
 
 const ROLES: Record<string, string> = {

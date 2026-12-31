@@ -13490,3 +13490,69 @@ test('a return: goods go back to a vendor from the first shipment', async ({ pag
   await main.getByRole('link', { name: 'RETURN GOODS OF THIS SHIPMENT' }).click()
   await expect(main.getByText(/^25 /)).toBeVisible()
 })
+
+test('checked by Customs: a number is confirmed, another is sent back, and the lock needs a customs person', async ({
+  page,
+}) => {
+  // an organization of its own, with one import and two ACID numbers
+  screenSql(`set session_replication_role = replica;
+    insert into core.organizations (org_uid, organization_id, legal_name_en, legal_name_ar, org_kind, status, org_type)
+      select 'EGX00990003', md5('check_org')::uuid, 'Check Trading', 'Check Trading', o.org_kind, o.status, 'TRD'
+        from core.organizations o where o.organization_id = t.id('OTHER');
+    insert into public.tenants (id) values (md5('check_org')::uuid);
+    insert into core.org_tenant_link (org_uid, tenant_id) values ('EGX00990003', md5('check_org')::uuid);
+    insert into core.org_role (org_uid, role, active) values ('EGX00990003', 'PCL', true) on conflict do nothing`)
+  for (const name of ['check_manager', 'check_customs']) addPerson(name, 'stakeholder_user', 'other_manager')
+  const id = screenSql(`set session_replication_role = replica;
+    update public.users set tenant_id = md5('check_org')::uuid, portal_role = case username when 'check_manager' then 'logistics_manager' else portal_role::text end::public.portal_role
+      where username in ('check_manager', 'check_customs');
+    insert into public.organization_module_settings (organization_id, module_code, enabled) values (md5('check_org')::uuid, 'CST', true);
+    insert into public.shipments (tenant_id, module_id, template_id, reference, status, mot_code, incoterm)
+      select md5('check_org')::uuid, m.id, t.id('template'), 'CHECK-FIN-1', 'IN_PROGRESS', 'FCL', 'FCC' from public.modules m where m.code::text = 'FIN' returning id`)
+  screenSql(`select cst.fn_file_open('${id}');
+    insert into cst.acid (tenant_id, shipment_id, acid_no) values (md5('check_org')::uuid, '${id}', '8880000000000000001'), (md5('check_org')::uuid, '${id}', '8880000000000000002')`)
+  await signIn(page, 'check_manager')
+  const main = page.getByRole('main')
+  await page.goto('/customs/files')
+  await main
+    .getByRole('row', { name: /CHECK-FIN-1/ })
+    .getByRole('button', { name: 'OPEN' })
+    .click()
+  await main.getByRole('button', { name: 'CHECKED BY CUSTOMS' }).click()
+  const row = (no: number) => main.getByRole('row', { name: new RegExp(`888000000000000000${no}`) })
+  await row(1).getByRole('button', { name: 'CONFIRM' }).click()
+  await expect(row(1)).toContainText('Confirmed')
+  await row(2).getByRole('button', { name: 'SEND BACK' }).click()
+  await expect(row(2).getByRole('button', { name: 'SEND BACK' })).toBeDisabled()
+  await row(2).getByLabel('Reason').fill('One digit is wrong')
+  await row(2).getByRole('button', { name: 'SEND BACK' }).click()
+  await expect(row(2)).toContainText('One digit is wrong')
+  const file = await new AxeBuilder({ page }).withTags(RULES).analyze()
+  expect(file.violations.map(v => v.id)).toEqual([])
+
+  // Logistics reads it on the shipment
+  await page.goto(`/shipments/${id}`)
+  await expect(async () => {
+    // a shipment that waits for something opens this card by itself
+    if (!(await main.getByText('CUSTOMS SENT THIS BACK').isVisible()))
+      await main.getByText(/GOODS OF THE SHIPMENT/).click()
+    await expect(main.getByText('CUSTOMS SENT THIS BACK')).toBeVisible({ timeout: 1500 })
+  }).toPass()
+  await expect(main.getByText(/8880000000000000002 · One digit is wrong/)).toBeVisible()
+
+  // only the customs team writes declarations, once there is a customs person
+  await page.goto('/approvals')
+  await main.getByRole('button', { name: 'WORK ROLES' }).click()
+  const lock = main.getByRole('button', { name: 'ONLY THE CUSTOMS TEAM' })
+  await expect(lock).toBeDisabled()
+  screenSql(
+    `insert into ops.work_role_grant (tenant_id, user_id, role_code) select u.tenant_id, u.id, 'CUSTOMS_SPECIALIST' from public.users u where u.username = 'check_customs'`,
+  )
+  await page.reload()
+  await main.getByRole('button', { name: 'WORK ROLES' }).click()
+  await lock.click()
+  await expect(main.getByRole('button', { name: 'LET EVERY INTERNAL USER WRITE' })).toBeEnabled()
+  await page.mouse.move(0, 0) // the button changes its colour slowly under the mouse
+  const roles = await new AxeBuilder({ page }).withTags(RULES).analyze()
+  expect(roles.violations.map(v => v.id)).toEqual([])
+})

@@ -180,6 +180,7 @@ Empty: nobody.
 | cst.customs_file                             | SL      |      |        |        |
 | cst.customs_file_event                       | SL      |      |        |        |
 | cst.customs_file_item                        | SL      |      |        |        |
+| cst.data_check                               | SL      |      |        |        |
 | cst.declaration                              | SLDIU   | S    | SLDI   | SL     |
 | cst.declaration_correction                   | SLDIU   |      |        |        |
 | cst.declaration_line                         | SLDIU   | SLDI | SLDI   | SLDI   |

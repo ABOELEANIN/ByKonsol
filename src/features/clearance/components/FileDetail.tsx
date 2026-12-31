@@ -5,6 +5,7 @@ import { Card, Hint, Tabs, Word } from '@/shared/ui/register'
 import type { Opened, Part } from '../hooks/useFiles'
 import { say, type State } from '../lib/files'
 import { PURPOSES, ROUTES } from '../lib/words'
+import { CheckedPart } from './CheckedPart'
 import { GoodsPart, LotWindow, MoveWindow } from './GoodsPart'
 import { PermitPart } from './PermitPart'
 import { StateBadge, VerdictBadge } from './parts'
@@ -15,6 +16,7 @@ const PARTS: [Part, string][] = [
   ['ROUTE', 'MOVEMENT AND ROUTE'],
   ['PERMIT', 'PERMIT OF THE ZONE'],
   ['CHECKLIST', 'CHECKLIST'],
+  ['CHECKED', 'CHECKED BY CUSTOMS'],
   ['GOODS', 'GOODS'],
   ['CUSTOMS', 'AT CUSTOMS'],
   ['MODULES', 'COMPLIANCE MODULES'],
@@ -23,7 +25,7 @@ const PARTS: [Part, string][] = [
 ]
 const PAGES = {
   ...{ ROUTE: RoutePart, PERMIT: PermitPart, CHECKLIST: ChecklistPart, GOODS: GoodsPart, CUSTOMS: CustomsPart },
-  ...{ MODULES: ModulesPart, PAPERS: PapersPart, HISTORY: HistoryPart },
+  ...{ MODULES: ModulesPart, CHECKED: CheckedPart, PAPERS: PapersPart, HISTORY: HistoryPart },
 }
 
 type Step = { action: string; label: string; approves?: boolean }

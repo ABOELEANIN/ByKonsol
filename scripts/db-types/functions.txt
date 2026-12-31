@@ -784,6 +784,9 @@ fn_file_choose(p jsonb)>void
 fn_file_item_save(p jsonb)>void
 fn_file_event_save(p jsonb)>bigint
 fn_zone_permit_save(p jsonb)>void
+fn_data_check_save(p jsonb)>void
+fn_shipment_sent_back(p_shipment uuid)>jsonb
+fn_customs_only_save(p_on boolean)>void
 fn_acid_exemption(p_shipment uuid)>jsonb
 fn_acid_exemption_save(p_shipment uuid, p jsonb)>jsonb
 fn_file_step(p jsonb)>uuid

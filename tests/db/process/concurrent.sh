@@ -611,3 +611,8 @@ q "select t.ok('two at once', 'customs never releases more of a lot than waits',
 # returns on the mainland (89_zzz_returns.sql): 40 of 50 can still go back
 twice manager approver "t.returns('RT-IN', '30')"
 q "select t.ok('two at once', 'two returns never exceed the shipment', (select sum(x.quantity) = 42 from ops.shipment_line x join public.shipments h on h.id = x.shipment_id and h.status <> 'CANCELLED' where x.returned_line_id = t.first_line('RT-IN')) and $(says 'can still be returned'), '$(err)')" >/dev/null
+# who owns which data (89_zzzz_data_owners.sql)
+twice w_specialist w_customs "t.checking('CF-1', 'INVOICE')"
+q "select t.ok('two at once', 'two answers of Customs leave one check', (select count(*) = 1 from cst.data_check d join ops.commercial_invoice i on i.id::text = d.subject where i.invoice_no = 'LOCK-1' and d.ok) and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
+twice manager approver "t.only_customs(true)"
+q "select t.ok('two at once', 'two managers close the lock once', (select count(*) = 1 from cst.compliance_setting c where c.tenant_id = t.id('NILE') and c.customs_only), '$(err)')" >/dev/null

@@ -1337,3 +1337,19 @@ Return goods of a shipment | again | again: the same return sent twice counts on
 Return goods of a shipment | breaks off halfway | halfway: return goods: nothing of it stays
 Return goods of a shipment | works afterwards | afterwards: return goods
 Return goods of a shipment | history | who did it: return goods
+Check data of a shipment by Customs | works | data owners: Customs decides the HS code of the goods
+Check data of a shipment by Customs | wrong input | wrong input: Customs sends data back without a reason
+Check data of a shipment by Customs | no right | no right: the shipping coordinator confirms for Customs
+Check data of a shipment by Customs | two at once | two at once: two answers of Customs leave one check
+Check data of a shipment by Customs | again | again: the same number confirmed twice is one confirmation
+Check data of a shipment by Customs | breaks off halfway | halfway: check data: nothing of it stays
+Check data of a shipment by Customs | works afterwards | afterwards: check data
+Check data of a shipment by Customs | history | who did it: check data
+Leave declarations to the customs team | works | data owners: the page of the work roles says so
+Leave declarations to the customs team | wrong input | wrong input: the lock neither on nor off
+Leave declarations to the customs team | no right | no right: a customs person switches the lock
+Leave declarations to the customs team | two at once | two at once: two managers close the lock once
+Leave declarations to the customs team | again | again: the lock opened twice is open once
+Leave declarations to the customs team | breaks off halfway | halfway: leave declarations to customs: nothing of it stays
+Leave declarations to the customs team | works afterwards | afterwards: leave declarations to customs
+Leave declarations to the customs team | history | who did it: leave declarations to customs

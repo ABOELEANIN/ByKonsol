@@ -7,6 +7,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- A customs file has the part CHECKED BY CUSTOMS. The customs team confirms invoices, the packing list, transport documents, the ACID or UCRD number and HS codes, or sends them back with a reason that the shipment shows. A confirmed number or HS
+  code is changed only by the customs team. In APPROVALS, tab WORK ROLES, a manager can leave declarations to the customs team. The shipping coordinator may enter costs of a shipment.
 - NEW SHIPPING REQUEST has the tab RETURN OF GOODS: a customer returns goods with an LIN, and goods go back to a vendor with an LOU. The goods come from the first shipment, never more than it had, and the module of the return has to be switched on.
   The first shipment and its returns show each other in GOODS OF THE SHIPMENT.
 - WAREHOUSE keeps the stock by lot. The goods of an unloaded LIN wait for their GRN number and lot numbers and are then in stock, and what is damaged stands in quarantine. Loading an LOU takes the goods out of the lots, the oldest first. The new tab

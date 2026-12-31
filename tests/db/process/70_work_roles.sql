@@ -43,7 +43,7 @@ select t.ok('work roles', 'the page of the managers shows 12 roles, the people a
 -- least privilege: every role opens its own pages and no other
 do $$ declare x record; seen text; begin
   for x in select * from (values ('w_specialist', 'DUTY SETTLEMENTS ZONES INDUSTRY YEAR ORIGIN OVERVIEW'), ('w_customs', 'DUTY SETTLEMENTS ZONES INDUSTRY YEAR ORIGIN COST OVERVIEW'), ('w_quality', 'DUTY ZONES INDUSTRY OVERVIEW'), ('w_stock', 'DUTY ZONES'), ('w_engineer', 'DUTY ZONES INDUSTRY YEAR ORIGIN'),
-      ('w_accountant', 'DUTY SETTLEMENTS YEAR COST'), ('w_finance', 'DUTY SETTLEMENTS YEAR COST OVERVIEW'), ('w_auditor', 'DUTY SETTLEMENTS ZONES INDUSTRY YEAR ORIGIN COST OVERVIEW'), ('w_reviewer', 'DUTY SETTLEMENTS ZONES INDUSTRY YEAR ORIGIN COST OVERVIEW'), ('w_shipping', 'DUTY ZONES ORIGIN')) v (who, pages) loop
+      ('w_accountant', 'DUTY SETTLEMENTS YEAR COST'), ('w_finance', 'DUTY SETTLEMENTS YEAR COST OVERVIEW'), ('w_auditor', 'DUTY SETTLEMENTS ZONES INDUSTRY YEAR ORIGIN COST OVERVIEW'), ('w_reviewer', 'DUTY SETTLEMENTS ZONES INDUSTRY YEAR ORIGIN COST OVERVIEW'), ('w_shipping', 'DUTY ZONES ORIGIN COST')) v (who, pages) loop
     perform t.as_person(x.who); seen := t.pages();
     perform t.ok('work roles', 'the pages of ' || x.who, seen = x.pages, seen);
   end loop; end $$;

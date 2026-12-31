@@ -15,6 +15,7 @@ export const chooseRoute = (db: Db, p: Json) => db.rpc('fn_file_choose', { p })
 export const saveItem = (db: Db, p: Json) => db.rpc('fn_file_item_save', { p })
 /** public.fn_zone_permit_save: the permit of the zone authority, before the declaration. */
 export const savePermit = (db: Db, p: Json) => db.rpc('fn_zone_permit_save', { p })
+export const saveCheck = (db: Db, p: Json) => db.rpc('fn_data_check_save', { p })
 export const saveFact = (db: Db, p: Json) => db.rpc('fn_file_event_save', { p })
 export const fileStep = (db: Db, p: Json) => db.rpc('fn_file_step', { p })
 
