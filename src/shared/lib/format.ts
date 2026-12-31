@@ -1,5 +1,5 @@
 // Small text and number helpers shared by several screens.
-import { isoDay } from './when'
+import { officeToday } from './when'
 
 /** Escape text for safe use inside HTML. */
 export const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -12,8 +12,8 @@ export const formatSize = (n: number) =>
 export const plural = (n: number, word: string) =>
   `${n.toLocaleString('en-US')} ${word}${n === 1 ? '' : word === word.toUpperCase() ? 'S' : 's'}`
 
-/** Today's date as YYYY-MM-DD (in the time zone of the reader). */
-export const todayIso = () => isoDay(new Date())
+/** Today's date as YYYY-MM-DD for a record: the day in the country of the organization, as the database counts it. */
+export const todayIso = officeToday
 
 // Message text of anything thrown (Error, Supabase/PostgREST error object, string).
 export const errorText = (e: unknown): string => {

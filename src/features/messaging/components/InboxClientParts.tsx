@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { C } from '@/shared/ui/kit'
 import type { SignName } from '@/shared/ui/Sign'
-import { escapeHtml, todayIso } from '@/shared/lib/format'
+import { escapeHtml } from '@/shared/lib/format'
 import { dayText, hourText, isoDay } from '@/shared/lib/when'
 import type { Agent, Msg } from '../lib/inbox'
 
@@ -29,7 +29,7 @@ export const intentText = (i: string | null) => (i || 'request').replace(/_/g, '
 
 export function when(s: string | null) {
   if (!s) return ''
-  return isoDay(s) === todayIso()
+  return isoDay(s) === isoDay(new Date())
     ? hourText(s, undefined, { hour: '2-digit', minute: '2-digit' })
     : dayText(s, undefined, { day: 'numeric', month: 'short' })
 }

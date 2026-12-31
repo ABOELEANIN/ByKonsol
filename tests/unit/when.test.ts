@@ -1,13 +1,16 @@
-import { afterEach, describe, expect, it } from 'vitest'
-import { zoneChoices, zoneOf } from '@/features/account/lib/zone'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { zoneChoices, zonesOf } from '@/features/account/lib/zone'
 import { fmtDate } from '@/features/my-map/lib/mapLib'
 import { todayIso } from '@/shared/lib/format'
-import { dayText, fromBox, hourText, isoDay, isoMinute, momentText, setZone, toBox } from '@/shared/lib/when'
+import { dayText, fromBox, hourText, isoDay, isoMinute, momentText, setOffice, setZone, toBox } from '@/shared/lib/when'
 import { offsetText, zoneNow } from '@/shared/lib/zones'
 
 const AT = '2026-12-30T23:30:00+00:00'
 const how = { dateStyle: 'medium', timeStyle: 'short' } as const
-afterEach(() => setZone(null))
+afterEach(() => {
+  setZone(null)
+  setOffice(null)
+})
 
 describe('dates in the time zone of the person', () => {
   it('shows one moment in the zone that was chosen, else in the one of the device', () => {
@@ -63,19 +66,25 @@ describe('dates in the time zone of the person', () => {
     expect(fromBox('2026-11-01T00:30')).toBe('2026-11-01T04:30:00.000Z')
     expect(fromBox('2026-11-01T03:00')).toBe('2026-11-01T08:00:00.000Z')
   })
-  it('takes today from the zone', () => {
-    setZone('Pacific/Kiritimati')
-    const ahead = todayIso()
+  it('takes today from the organization and not from the own choice, else from world time as the database does', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(Date.parse('2026-12-31T23:28:00Z'))
     setZone('Pacific/Pago_Pago')
-    expect(ahead > todayIso()).toBe(true)
+    expect(todayIso()).toBe('2026-12-31')
+    setOffice('Africa/Cairo')
+    expect([todayIso(), isoDay(new Date())]).toEqual(['2027-01-01', '2026-12-31'])
+    vi.useRealTimers()
   })
 })
 
 describe('the choice of a time zone', () => {
   it('counts before the one of the country', () => {
-    expect(zoneOf({ own: 'Asia/Dubai', country: 'Africa/Cairo' })).toBe('Asia/Dubai')
-    expect(zoneOf({ own: null, country: 'Africa/Cairo' })).toBe('Africa/Cairo')
-    expect([zoneOf({ own: null, country: null }), zoneOf(null)]).toEqual([null, null])
+    expect(zonesOf({ own: 'Asia/Dubai', country: 'Africa/Cairo' })).toEqual({
+      zone: 'Asia/Dubai',
+      office: 'Africa/Cairo',
+    })
+    expect(zonesOf({ own: null, country: 'Africa/Cairo' })).toEqual({ zone: 'Africa/Cairo', office: 'Africa/Cairo' })
+    expect(zonesOf(null)).toEqual({ zone: null, office: null })
   })
   it('lists every zone with its distance from world time, also the one of the country', () => {
     const list = zoneChoices({ own: null, country: 'Asia/Kolkata' }, Date.parse('2026-12-30T12:00:00Z'))

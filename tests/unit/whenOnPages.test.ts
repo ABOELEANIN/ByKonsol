@@ -23,7 +23,7 @@ afterEach(() => setZone(null))
 
 it('a date of a page made on the server comes in the browser, in the zone of the person', async () => {
   expect(renderToStaticMarkup(createElement(When, { at: '2026-12-30T23:30:00Z' }))).toBe('')
-  await partOf(TimeZone, { zone: 'America/New_York' })
+  await partOf(TimeZone, { zone: 'America/New_York', office: null })
   expect(zoneNow()).toBe('America/New_York')
   const at = '2026-12-30T23:30:00Z'
   expect((await partOf(When, { at, day: true, lang: 'en-GB' })).text()).toBe('30/12/2026')
@@ -34,9 +34,9 @@ it('a date of a page made on the server comes in the browser, in the zone of the
 
 it('the frame asks for the zone; no answer leaves the zone of the device', async () => {
   server = fakeDb({ 'rpc.fn_my_time_zone': { own: null, country: 'Asia/Dubai' } })
-  expect(await readMyZone(server.db as unknown as Db)).toBe('Asia/Dubai')
+  expect(await readMyZone(server.db as unknown as Db)).toEqual({ zone: 'Asia/Dubai', office: 'Asia/Dubai' })
   server = fakeDb({ 'rpc.fn_my_time_zone': { error: { message: 'away' } } })
-  expect(await readMyZone(server.db as unknown as Db)).toBeNull()
+  expect(await readMyZone(server.db as unknown as Db)).toEqual({ zone: null, office: null })
 })
 
 it('the card shows the zone of the country until one is chosen, and saves the choice', async () => {

@@ -7,6 +7,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- Today, as a record has it, is the day in the country of the organization, on the pages and in the database. Between midnight and 02:00 in Cairo the database still had yesterday: a day typed as today was refused, and a hand-over of approvals that starts today did not count yet.
 - Every user sets a time zone of their own on ALL SETTINGS, card TIME ZONE SETTINGS. Without a choice it is the time zone of the country of the organization. Dates with an hour are shown and typed in that zone, also in the reports,
   which used the time of Cairo for everybody. A day without an hour is the same day everywhere, and free days, demurrage and storage do not change.
 - The number the app gives a shipment at home (LIN, LOU) is called Local Consignment Number Document, LCND: NIL-LCN-0001 is NIL-LCND-0001 now, for new and existing shipments, in all 12 languages. SHIPMENTS finds
