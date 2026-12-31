@@ -597,3 +597,17 @@ q "select t.ok('two at once', 'a module goes off and the request that came later
 q "update public.organization_module_settings set enabled = true where organization_id = t.id('OTHER') and module_code = 'LIN'" >/dev/null
 together other_manager "$new" other_manager "$off"
 q "select t.ok('two at once', 'a request came first and the module stays on', $one and public.fn_org_module_on(t.id('OTHER'), 'LIN'))" >/dev/null
+
+# stock by lot (89_zz_stock_by_lot.sql)
+q "select t.as_person('warehouse'); select t.do(t.again('ST-IN2', 'Race')); select t.do(t.store('ST-IN2', -1, '10'))" >/dev/null
+twice warehouse manager "t.grn('ST-IN2', '[{\"lot\": \"RACE-1\", \"qty\": 10}]', 'GRN-R')"
+q "select t.ok('two at once', 'one receipt brings the goods into stock once', t.entries('T-RAW', 'RACE-1') = 1 and t.booked('T-RAW', 'RACE-1') = '10 usable 0 held', '$(err)')" >/dev/null
+twice warehouse manager "t.opening('T-RAW', 'RACE-2', '10', 'COUNT-R', '00000000-0000-4000-8000-000000000009')"
+q "select t.ok('two at once', 'the same opening stock counts once', t.entries('T-RAW', 'RACE-2') = 1 and t.booked('T-RAW', 'RACE-2') = '10 usable 0 held', '$(err)')" >/dev/null
+twice warehouse manager "t.step_of('HELD', 'T-RAW', 'RACE-2', '6', '{\"why\": \"Race\"}')"
+q "select t.ok('two at once', 'two people never hold back more than there is', t.booked('T-RAW', 'RACE-2') = '4 usable 6 held' and $(says 'are usable'), '$(err)')" >/dev/null
+twice manager approver "t.cleared('T-FG', 'MADE-1', '15')"
+q "select t.ok('two at once', 'customs never releases more of a lot than waits', (select sum(e.qty) = 25 from goods_services.lot_entry e where e.lot_no = 'MADE-1' and e.kind = 'CUSTOMS_OK') and $(says 'wait for customs'), '$(err)')" >/dev/null
+# returns on the mainland (89_zzz_returns.sql): 40 of 50 can still go back
+twice manager approver "t.returns('RT-IN', '30')"
+q "select t.ok('two at once', 'two returns never exceed the shipment', (select sum(x.quantity) = 42 from ops.shipment_line x join public.shipments h on h.id = x.shipment_id and h.status <> 'CANCELLED' where x.returned_line_id = t.first_line('RT-IN')) and $(says 'can still be returned'), '$(err)')" >/dev/null

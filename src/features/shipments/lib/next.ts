@@ -17,7 +17,35 @@ export type WarehouseLine = {
   damaged: number | null
   /** Why the goods may not be loaded */
   held: string | null
+  /** Goods that are kept in stock; services and goods without a code are not */
+  stocked?: boolean
+  /** Whether the app knows how many units of the goods one unit of the order is */
+  counted?: boolean
+  /** The lots with which this line came into stock or was loaded */
+  got?: GotLot[]
+  /** The lots that are there: to load from, or beside a new receipt */
+  lots?: StockLot[]
+  /** Goods a customer returns: the lots they left from, less what is back already */
+  back?: { lot: string; qty: number }[]
 }
+export type GotLot = { lot: string; qty: number; damaged: number }
+export type StockLot = {
+  lot: string
+  have: number
+  /** How much of it may be loaded: nothing while its duty is not settled */
+  may: number
+  customs: boolean
+  day: string
+  /** Typed on the custody page, so it may be the same goods */
+  by_hand: boolean
+  /** Imported for the own use of the organization */
+  own_use: boolean
+  /** On a return to a vendor: how much of it stands in quarantine and goes first */
+  held?: number
+}
+export type Site = { code: string; name: string | null; customs: boolean }
+/** The goods of an unloaded LIN come into stock with their GRN number and lot numbers */
+export type Receipt = { waits: boolean; earlier: boolean; may: boolean; sites: Site[]; site: string | null }
 export type Warehouse = {
   kind: 'LOAD' | 'UNLOAD'
   state: State
@@ -32,6 +60,7 @@ export type Warehouse = {
   paper: string | null
   note: string | null
   reopened: string | null
+  receipt?: Receipt | null
   lines: WarehouseLine[]
 }
 type Declared = { id: string; no: string | null; status: string; lodged: string | null; released: string | null }
@@ -60,13 +89,19 @@ export type Next = Warehouse | AtCustoms
 export type WarehouseRow = Pick<Warehouse, 'kind' | 'module' | 'at' | 'equipment' | 'expected'> & {
   id: string
   ref: string
-  state: 'OPEN' | 'DONE'
+  state: 'OPEN' | 'DONE' | 'RECEIVE' | 'EARLIER'
   party: string | null
 }
 export type WarehouseHome = { may: boolean; rows: WarehouseRow[] }
-export const HOME_TABS = { UNLOAD: 'TO UNLOAD', LOAD: 'TO LOAD', DONE: 'DONE' } as const
+export const HOME_TABS = {
+  UNLOAD: 'TO UNLOAD',
+  RECEIVE: 'WAITS FOR GRN AND LOT NUMBER',
+  LOAD: 'TO LOAD',
+  DONE: 'DONE',
+  EARLIER: 'UNLOADED EARLIER',
+} as const
 export type HomeTab = keyof typeof HOME_TABS
-export const tabOf = (r: WarehouseRow): HomeTab => (r.state === 'DONE' ? 'DONE' : r.kind)
+export const tabOf = (r: WarehouseRow): HomeTab => (r.state === 'OPEN' ? r.kind : r.state)
 
 export const TITLE: Record<Next['kind'], string> = {
   CUSTOMS: 'STEP 5, CUSTOMS',
@@ -116,15 +151,41 @@ export type WarehouseForm = {
   at: string
   paper: string
   note: string
-  lines: Record<string, { qty: string; damaged: string }>
+  lines: Record<string, { qty: string; damaged: string; lots?: Record<string, string> }>
 }
+const plain = (n: number) => String(Math.round(n * 10000) / 10000)
+/** The oldest lots first, until the quantity is reached. The person can choose others. */
+export const oldestFirst = (lots: StockLot[], qty: number) => {
+  let left = qty
+  const taken: Record<string, string> = {}
+  for (const l of lots) {
+    const n = Math.min(l.may, left)
+    if (!(n > 0)) continue
+    taken[l.lot] = plain(n)
+    left -= n
+  }
+  return taken
+}
+/** What the chosen lots make together */
+export const sumOf = (numbers: string[]) => Number(plain(numbers.reduce((sum, n) => sum + (Number(n) || 0), 0)))
+/** How much of the line has to come out of the lots: all of it, or all there is */
+export const toName = (l: WarehouseLine, qty: number) =>
+  Math.min(
+    qty || 0,
+    (l.lots ?? []).reduce((sum, x) => sum + x.have, 0),
+  )
+
 /** All of it, now, and nothing damaged: the person changes what is different */
 export const warehouseForm = (w: Warehouse, now: Date): WarehouseForm => ({
   at: toBox(now),
   paper: w.paper ?? '',
   note: w.note ?? '',
   lines: Object.fromEntries(
-    w.lines.map(l => [l.id, { qty: String(l.done ?? l.qty), damaged: String(l.damaged ?? 0) }]),
+    w.lines.map(l => {
+      const qty = l.done ?? l.qty
+      const lots = w.kind === 'LOAD' && l.lots?.length ? { lots: oldestFirst(l.lots, qty) } : {}
+      return [l.id, { qty: String(qty), damaged: String(l.damaged ?? 0), ...lots }]
+    }),
   ),
 })
 /** The moment goes in world time, and beside it the day as this person sees it */
@@ -132,6 +193,20 @@ export const warehouseSave = (f: WarehouseForm) => ({
   ...f,
   at: fromBox(f.at),
   day: f.at.slice(0, 10),
+  lots: Object.fromEntries(
+    Object.entries(f.lines).flatMap(([id, l]) =>
+      l.lots
+        ? [
+            [
+              id,
+              Object.entries(l.lots)
+                .filter(([, qty]) => Number(qty))
+                .map(([lot, qty]) => ({ lot, qty })),
+            ],
+          ]
+        : [],
+    ),
+  ),
 })
 /** Something is missing, too much or damaged, so the note has to say why */
 export const differs = (w: Warehouse, f: WarehouseForm) =>

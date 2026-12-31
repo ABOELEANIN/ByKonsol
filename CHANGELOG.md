@@ -7,6 +7,11 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- NEW SHIPPING REQUEST has the tab RETURN OF GOODS: a customer returns goods with an LIN, and goods go back to a vendor with an LOU. The goods come from the first shipment, never more than it had, and the module of the return has to be switched on.
+  The first shipment and its returns show each other in GOODS OF THE SHIPMENT.
+- WAREHOUSE keeps the stock by lot. The goods of an unloaded LIN wait for their GRN number and lot numbers and are then in stock, and what is damaged stands in quarantine. Loading an LOU takes the goods out of the lots, the oldest first. The new tab
+  STOCK shows every lot with its history, takes opening stock with its paper, and records quarantine and corrections. Goods whose duty is not paid wait until the customs team records the local sale.
+- LOCAL CONTENT of the industrial development authority proposes its lines from the lots in stock, with the value and the proven origin of each material.
 - The places of both sides decide the kind of shipment: with a zone or another country on one side it is a FIN or FOU, between two places on the mainland a LIN or LOU. An external organization in Egypt says when it is added whether it is on
   the mainland, in a free zone or in an economic zone, and which one. A site can be in another area than its organization, and then a new shipping request asks for the site. A booking waits until both places are known.
 - A customs file with a zone on one side has the part PERMIT OF THE ZONE, with the linked lists of the zone authorities. The declaration starts only after a valid permit is entered. Four routes are new for sellers and buyers in a zone.

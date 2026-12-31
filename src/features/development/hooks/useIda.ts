@@ -8,7 +8,7 @@ import { recordOf } from '@/shared/lib/answers'
 import { errMsg } from '@/shared/ui/kit'
 import { useWindow } from '@/shared/ui/useWindow'
 import * as data from '../data/ida'
-import type { ContentForm, NeedForm } from '../lib/forms'
+import { proposed, type ContentForm, type NeedForm } from '../lib/forms'
 import type { Content, Happening, Import, Licence, Need, NeedLine, Product, ProductionLine } from '../lib/ida'
 
 export type Tab = 'LICENCES' | 'PRODUCTS' | 'CAPACITY' | 'NEEDS' | 'APPROVALS' | 'CONTENT'
@@ -100,6 +100,13 @@ export function useIda(flash: (msg: string, ok?: boolean) => void) {
     saveContent: (f: ContentForm) =>
       w.content.save(() => change(() => data.saveContent(db, { ...f.head, layer: f.layer, lines: f.lines }))),
     contentStep: (p: Json) => change(() => data.contentStep(db, p)),
+    proposeContent: async (item: string) => {
+      setBusy(true)
+      const { data: found, error } = await data.proposeContent(db, item)
+      setBusy(false)
+      if (error) flash(errMsg(error), false)
+      else w.content.change(f => proposed(f, found as Parameters<typeof proposed>[1]))
+    },
   }
 }
 export type Ida = ReturnType<typeof useIda>

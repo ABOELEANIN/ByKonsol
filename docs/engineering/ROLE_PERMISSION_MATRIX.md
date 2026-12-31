@@ -325,6 +325,7 @@ Empty: nobody.
 | goods_services.lot                           | SLDIU   | SL   | SL     |        |
 | goods_services.lot_consumption               | SLDIU   | SL   | SL     |        |
 | goods_services.lot_container                 | SL      |      |        |        |
+| goods_services.lot_entry                     | SLDI    |      |        |        |
 | goods_services.lot_origin_history            | SLDIU   | SL   | SL     |        |
 | goods_services.lot_packing                   | SL      |      |        |        |
 | goods_services.lot_period_extension          | SLDIU   |      |        |        |
@@ -424,6 +425,7 @@ Empty: nobody.
 | ops.shipment_order                           | SLDIU   |      |        |        |
 | ops.shipment_plan                            | SLDI    |      |        |        |
 | ops.shipment_reference                       | SLDIU   | SLDI | SLDI   | SL     |
+| ops.shipment_return                          | SLDI    |      |        |        |
 | ops.shipment_service                         | SLDI    |      |        |        |
 | ops.tariff_line                              | SLDI    | SL   | SL     | SL     |
 | ops.tariff_step                              | SLDI    | SL   | SL     | SL     |

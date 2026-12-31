@@ -187,6 +187,11 @@ export type Goods = {
   incidents: number
   holds: Hold[]
   lines: GoodsLine[]
+  /** On a return: the shipment the goods came with (docs/adr/0086) */
+  return_of: { id: string; ref: string; why: string } | null
+  /** The returns of this shipment */
+  returns?: { id: string; ref: string; status: string; why: string }[]
+  can_return: boolean
 }
 
 // public.fn_movement_incidents

@@ -13391,3 +13391,83 @@ test('places: a vendor in a free zone, a site in a zone, a purchase without an A
   const found = await new AxeBuilder({ page }).withTags(RULES).analyze()
   expect(found.violations.map(v => v.id)).toEqual([])
 })
+
+test('stock by lot: opening stock, a lot into quarantine, and its history', async ({ page }) => {
+  const org = `core.tenant_org((select tenant_id from public.users where username = 'warehouse'))`
+  screenSql(`insert into goods_services.goods_services_type (organization_uid, type_code, name_en, name_ar, kind)
+    select ${org}, 'LOTTED', 'Kept by lot', 'Kept by lot', 'FINISHED' on conflict do nothing;
+    insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status)
+    select ${org}, 'PUMP-LOT', 'Water pump', 'LOTTED', 'PCS', 'DRAFT'`)
+  const main = page.locator('main')
+  await signIn(page, 'warehouse')
+  await page.goto('/warehouse')
+  await main.getByRole('button', { name: 'STOCK', exact: true }).click()
+  await main.getByRole('button', { name: '+ OPENING STOCK' }).click()
+  const opening = main.getByRole('region', { name: 'OPENING STOCK' })
+  await opening.getByLabel(/^GOODS/).fill('PUMP-LOT')
+  await opening.getByText('Water pump').click()
+  await opening.getByLabel(/^LOT NUMBER/).fill('OPEN-7')
+  await opening.getByLabel(/^QUANTITY/).fill('100')
+  await expect(opening.getByRole('button', { name: 'SAVE' })).toBeDisabled()
+  await opening.getByLabel(/^PAPER/).fill('COUNT-7')
+  await opening.getByRole('button', { name: 'SAVE' }).click()
+
+  const lot = main.getByRole('button', { name: /OPEN-7/ })
+  await expect(lot).toContainText('100 PCS usable')
+  await lot.click()
+  await main.getByRole('button', { name: 'PUT INTO QUARANTINE' }).click()
+  const step = main.getByRole('region', { name: 'PUT INTO QUARANTINE' })
+  await step.getByLabel(/^QUANTITY/).fill('101')
+  await step.getByLabel(/^WHY/).fill('Two are wet')
+  await step.getByRole('button', { name: 'SAVE' }).click()
+  await expect(step.getByText(/Only 100 of lot OPEN-7/)).toBeVisible()
+  await step.getByLabel(/^QUANTITY/).fill('2')
+  await step.getByRole('button', { name: 'SAVE' }).click()
+  await expect(lot).toContainText('98 PCS usable')
+  await expect(lot).toContainText('2 PCS in quarantine')
+  await expect(main.getByText('COUNT-7').first()).toBeVisible()
+  await expect(main.getByText('Two are wet')).toBeVisible()
+  const found = await new AxeBuilder({ page }).withTags(RULES).analyze()
+  expect(found.violations.map(v => v.id)).toEqual([])
+})
+
+test('a return: goods go back to a vendor from the first shipment', async ({ page }) => {
+  // an LIN of which the warehouse unloaded 40, and a process for the LOU that brings goods back
+  const order = `(select o.id from public.purchase_orders o join public.users u on u.tenant_id = o.tenant_id and u.username = 'manager' order by o.order_no limit 1)`
+  screenSql(`set session_replication_role = replica;
+    insert into public.modules (code, name, direction, scope) values ('LIN', 'Local Inbound', 'INBOUND', 'LOCAL'), ('LOU', 'Local Outbound', 'OUTBOUND', 'LOCAL') on conflict (code) do nothing;
+    insert into public.templates select (jsonb_populate_record(p, jsonb_build_object('id', gen_random_uuid(), 'module_id', m.id, 'name', 'Local sale'))).*
+      from public.templates p, public.modules m where p.id = (select x.id from public.templates x join public.users u on u.tenant_id = x.tenant_id and u.username = 'manager' limit 1) and m.code::text = 'LOU';
+    insert into public.shipments (id, tenant_id, module_id, template_id, reference, mot_code, counterparty_id, status)
+      select md5('return first')::uuid, o.tenant_id, m.id, (select x.id from public.templates x where x.tenant_id = o.tenant_id limit 1), 'RET-LIN-1', 'DOM', o.party_organization_id, 'IN_PROGRESS' from public.purchase_orders o, public.modules m where o.id = ${order} and m.code::text = 'LIN';
+    insert into ops.shipment_line (id, shipment_id, tenant_id, po_line_id, quantity, uom)
+      select md5('return line')::uuid, md5('return first')::uuid, o.tenant_id, l.id, 40, l.uom from public.purchase_orders o join public.purchase_order_lines l on l.order_id = o.id where o.id = ${order} order by l.line_no limit 1;
+    insert into ops.warehouse_work (shipment_id, tenant_id, kind, done_at) select s.id, s.tenant_id, 'UNLOAD', now() from public.shipments s where s.id = md5('return first')::uuid;
+    insert into ops.warehouse_line (shipment_line_id, shipment_id, tenant_id, quantity, damaged) select x.id, x.shipment_id, x.tenant_id, 40, 0 from ops.shipment_line x where x.id = md5('return line')::uuid;
+    insert into core.organization_partners (organization_uid, partner_uid, is_foreign) select core.tenant_org(s.tenant_id), core.tenant_org(s.counterparty_id), false from public.shipments s where s.id = md5('return first')::uuid
+      on conflict (organization_uid, partner_uid) do update set is_foreign = false`)
+  const main = page.locator('main')
+  await signIn(page, 'manager')
+  await page.goto('/shipments/new')
+  await main.getByRole('button', { name: 'RETURN OF GOODS' }).click()
+  await main.getByRole('button', { name: 'CHOOSE', exact: true }).click()
+  await main.getByLabel('COMES BACK', { exact: true }).fill('41')
+  await expect(main.getByText(/Only 40 .* can still come back/)).toBeVisible()
+  await main.getByLabel('COMES BACK', { exact: true }).fill('15')
+  const create = main.getByRole('button', { name: 'CREATE THE RETURN' })
+  await expect(create).toBeDisabled()
+  await main.getByLabel('WHY *').fill('Wrong colour')
+  const found = await new AxeBuilder({ page }).withTags(RULES).analyze()
+  expect(found.violations.map(v => v.id)).toEqual([])
+  await create.click()
+
+  // the return is an LOU and points to the first shipment, which points back
+  await page.waitForURL(/shipments\/[0-9a-f-]{36}$/)
+  await main.getByText(/GOODS OF THE SHIPMENT/).click()
+  await expect(main.getByText('Wrong colour').first()).toBeVisible()
+  await main.getByRole('link', { name: 'RET-LIN-1' }).click()
+  await page.waitForURL(/shipments\/aece1d04-/) // md5 of 'return first'
+  await main.getByText(/GOODS OF THE SHIPMENT/).click()
+  await main.getByRole('link', { name: 'RETURN GOODS OF THIS SHIPMENT' }).click()
+  await expect(main.getByText(/^25 /)).toBeVisible()
+})

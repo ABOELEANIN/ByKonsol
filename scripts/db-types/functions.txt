@@ -54,6 +54,8 @@ fn_can_create_shipments(p_kind text)>boolean
 fn_column_lookup(p_column uuid, p_q text DEFAULT NULL::text, p_key text DEFAULT NULL::text, p_limit integer DEFAULT 30)>TABLE(row_key text, data jsonb)
 fn_place_new(p_tenant uuid, p jsonb)>text
 fn_place_search(p_tenant uuid, p_q text, p_country text DEFAULT NULL::text, p_limit integer DEFAULT 20)>TABLE(place text, code text, name text, country text, country_name text, kind text)
+fn_return_choices(p_q text DEFAULT NULL::text, p_first uuid DEFAULT NULL::uuid)>jsonb
+fn_return_start(p jsonb)>uuid
 fn_shipment_start_choices(p_site uuid DEFAULT NULL::uuid)>jsonb
 fn_shipment_plan(p_shipment uuid)>jsonb
 fn_shipment_plan_save(p_shipment uuid, p jsonb)>jsonb
@@ -598,6 +600,7 @@ fn_ica_use_save(p jsonb)>uuid
 fn_ida_capacity(p_year integer)>jsonb
 fn_ida_capacity_save(p jsonb)>uuid
 fn_ida_content_save(p jsonb)>uuid
+fn_ida_content_propose(p_item text)>jsonb
 fn_ida_content_step(p jsonb)>void
 fn_ida_event_save(p jsonb)>bigint
 fn_ida_home()>jsonb
@@ -762,6 +765,11 @@ fn_shipment_capacity_save(p_shipment uuid, p_capacity text)>jsonb
 fn_warehouse_home()>jsonb
 fn_warehouse_save(p_shipment uuid, p jsonb)>jsonb
 fn_warehouse_reopen(p_shipment uuid, p_why text)>jsonb
+fn_receipt_save(p_shipment uuid, p jsonb)>jsonb
+fn_stock_home(p_q text)>jsonb
+fn_stock_open(p jsonb)>uuid
+fn_stock_step(p jsonb)>uuid
+fn_stock_customs(p jsonb)>uuid
 fn_customs_waiting()>jsonb
 fn_customs_start(p_shipment uuid)>jsonb
 fn_shipment_dates(p_shipment uuid)>jsonb

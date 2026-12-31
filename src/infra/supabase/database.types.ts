@@ -5216,6 +5216,12 @@ export type Database = {
         }
         Returns: string
       }
+      fn_ida_content_propose: {
+        Args: {
+          p_item: string | null
+        }
+        Returns: JsonResult
+      }
       fn_ida_content_save: {
         Args: {
           p: JsonInput | null
@@ -7353,6 +7359,13 @@ export type Database = {
         }
         Returns: number
       }
+      fn_receipt_save: {
+        Args: {
+          p_shipment: string | null
+          p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
       fn_recipe_get: {
         Args: {
           p_tenant: string | null
@@ -7486,6 +7499,19 @@ export type Database = {
           p_zone?: string | null
         }
         Returns: JsonResult
+      }
+      fn_return_choices: {
+        Args: {
+          p_q?: string | null
+          p_first?: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_return_start: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
       }
       fn_rgm_home: {
         Args: Record<PropertyKey, never>
@@ -8116,6 +8142,30 @@ export type Database = {
           p: JsonInput | null
         }
         Returns: undefined
+      }
+      fn_stock_customs: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_stock_home: {
+        Args: {
+          p_q: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_stock_open: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_stock_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
       }
       fn_submit_record: {
         Args: {

@@ -1297,3 +1297,43 @@ Answer the invoice of a service provider | again | provider invoices: accepted o
 Answer the invoice of a service provider | breaks off halfway | halfway: accept an invoice of a provider: nothing of it stays
 Answer the invoice of a service provider | works afterwards | afterwards: accept an invoice of a provider
 Answer the invoice of a service provider | history | who did it: accept an invoice of a provider
+Bring local goods into stock | works | stock by lot: 95 are usable and 5 stand in quarantine under that lot number
+Bring local goods into stock | wrong input | stock by lot: less than was unloaded
+Bring local goods into stock | no right | no right: Purchasing brings goods into stock
+Bring local goods into stock | two at once | two at once: one receipt brings the goods into stock once
+Bring local goods into stock | again | again: the same receipt sent twice changes the stock once
+Bring local goods into stock | breaks off halfway | halfway: bring local goods into stock: nothing of it stays
+Bring local goods into stock | works afterwards | afterwards: bring local goods into stock
+Bring local goods into stock | history | who did it: bring local goods into stock
+Enter opening stock | works | stock by lot: opening stock of 100 with 40 loaded leaves 60, also of goods with serial numbers
+Enter opening stock | wrong input | stock by lot: opening stock without a paper
+Enter opening stock | no right | no right: Purchasing enters opening stock
+Enter opening stock | two at once | two at once: the same opening stock counts once
+Enter opening stock | again | again: the same opening stock sent twice counts once
+Enter opening stock | breaks off halfway | halfway: enter opening stock: nothing of it stays
+Enter opening stock | works afterwards | afterwards: enter opening stock
+Enter opening stock | history | who did it: enter opening stock
+Correct the stock of a lot | works | stock by lot: seven are held back, and a count takes ten away
+Correct the stock of a lot | wrong input | stock by lot: a correction below nothing
+Correct the stock of a lot | no right | no right: Purchasing corrects a lot
+Correct the stock of a lot | two at once | two at once: two people never hold back more than there is
+Correct the stock of a lot | again | again: the same correction sent twice counts once
+Correct the stock of a lot | breaks off halfway | halfway: correct the stock of a lot: nothing of it stays
+Correct the stock of a lot | works afterwards | afterwards: correct the stock of a lot
+Correct the stock of a lot | history | who did it: correct the stock of a lot
+Record the local sale of goods under customs | works | stock by lot: recorded by customs, exactly that much is loaded
+Record the local sale of goods under customs | wrong input | stock by lot: more than waits for customs
+Record the local sale of goods under customs | no right | no right: the warehouse says that the duty is settled
+Record the local sale of goods under customs | two at once | two at once: customs never releases more of a lot than waits
+Record the local sale of goods under customs | again | again: the same record of customs sent twice counts once
+Record the local sale of goods under customs | breaks off halfway | halfway: record the local sale of goods under customs: nothing of it stays
+Record the local sale of goods under customs | works afterwards | afterwards: record the local sale of goods under customs
+Record the local sale of goods under customs | history | who did it: record the local sale of goods under customs
+Return goods of a shipment | works | returns: twelve are on their way back
+Return goods of a shipment | wrong input | returns: more than was unloaded
+Return goods of a shipment | no right | no right: Sales returns goods to a vendor
+Return goods of a shipment | two at once | two at once: two returns never exceed the shipment
+Return goods of a shipment | again | again: the same return sent twice counts once
+Return goods of a shipment | breaks off halfway | halfway: return goods: nothing of it stays
+Return goods of a shipment | works afterwards | afterwards: return goods
+Return goods of a shipment | history | who did it: return goods

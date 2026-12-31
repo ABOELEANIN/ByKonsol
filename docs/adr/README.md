@@ -90,5 +90,7 @@ supersedes it.
 | [0082](0082-modules-of-an-organization.md)                           | Each logistics module has a switch of its own, Customs needs all four                                            | Accepted |
 | [0083](0083-company-profile.md)                                      | Main business, legal structure, capacities and registers of a company; one capacity on each FIN and FOU          | Accepted |
 | [0084](0084-places-decide-the-flow.md)                               | Mainland or zone of both sides decides FIN, FOU, LIN or LOU; the permit of the zone comes before the declaration | Accepted |
+| [0085](0085-stock-by-lot.md)                                         | Local goods come into stock with a GRN and lot numbers, and a local sale takes them out; one book of lots        | Accepted |
+| [0086](0086-returns-on-the-mainland.md)                              | A return takes the opposite flow and its goods from the first shipment, never more than that had                 | Accepted |
 
 Template: copy [`template.md`](template.md).

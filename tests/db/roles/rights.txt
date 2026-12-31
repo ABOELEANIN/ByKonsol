@@ -567,6 +567,7 @@ read | goods_services.landed_run | SLDIU
 read | goods_services.lot | SLDIU
 read | goods_services.lot_consumption | SLDIU
 read | goods_services.lot_container | SL
+read | goods_services.lot_entry | SLDI
 read | goods_services.lot_origin_history | SLDIU
 read | goods_services.lot_packing | SL
 read | goods_services.lot_period_extension | SLDIU
@@ -666,6 +667,7 @@ read | ops.shipment_line_event | SLDIU
 read | ops.shipment_order | SLDIU
 read | ops.shipment_plan | SLDI
 read | ops.shipment_reference | SLDIU
+read | ops.shipment_return | SLDI
 read | ops.shipment_service | SLDI
 read | ops.tariff_line | SLDI
 read | ops.tariff_step | SLDI
