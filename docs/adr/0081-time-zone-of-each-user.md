@@ -17,6 +17,8 @@ some lists showed world time without saying so.
 - A page made on the server does not know the browser. It uses `<When at={…} />`, which fills in the date once the page is open.
 - What is saved does not change: moments stay in world time. A day without an hour, also when it is saved as midnight UTC, is a day of the calendar and is the same for every reader. Free days, demurrage, detention and storage
   are counted in the database and do not know the zone of the reader.
+- The database counts its days in world time, so `current_date` is still yesterday between midnight and 02:00 in Cairo. A check that a day is not in the future asks `ops.fn_today()`: the day of the person who writes, and never
+  before the day of world time.
 
 ## Consequences
 

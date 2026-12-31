@@ -288,6 +288,11 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - For an FCL export storage has 7 free days from the day the full containers entered the port, and detention 10 free days from the day the empty containers were picked up. Both end when the containers are loaded
   on the vessel. The charge of the shipping line is called detention there.
 
+### Fixes
+
+- A day is "in the future" by the time zone of the person who types it. Between midnight and 02:00 in Cairo the app refused the new day
+  for orders, stock, permits, payments and customs records.
+
 ### Documentation
 
 - Architecture description, decision records, contributing guide, commit-message check and changelog script.

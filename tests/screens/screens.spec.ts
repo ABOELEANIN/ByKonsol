@@ -13198,10 +13198,19 @@ test('from an approved order to Finance: every step on its own page, by the peop
 })
 
 test('time zone: from the country of the organization, then the own choice, on every date', async ({ page }) => {
-  addPerson('traveller', 'stakeholder_user', 'manager')
-  screenSql(`insert into md.cnt (tenant_id, row_key, cnt_code) select public.platform_tenant_id(), 'EG', 'EG'
-      where not exists (select 1 from md.cnt where cnt_code = 'EG');
-    update md.cnt set time_zone = 'Africa/Cairo' where cnt_code = 'EG'`)
+  // an organization and a country of its own: a zone for the country of the other tests would change their today while they run
+  screenSql(`set session_replication_role = replica;
+    insert into core.organizations (org_uid, organization_id, legal_name_en, legal_name_ar, org_kind, status, org_type)
+      select 'LYX00990001', md5('zone_org')::uuid, 'Zone Trading', 'Zone Trading', o.org_kind, o.status, 'TRD'
+        from core.organizations o where o.organization_id = t.id('OTHER');
+    insert into public.tenants (id) values (md5('zone_org')::uuid);
+    insert into core.org_role (org_uid, role, active) values ('LYX00990001', 'PCL', true) on conflict do nothing;
+    insert into md.cnt (tenant_id, row_key, cnt_code) select public.platform_tenant_id(), 'LY', 'LY'
+      where not exists (select 1 from md.cnt where cnt_code = 'LY');
+    update md.cnt set time_zone = 'Africa/Tripoli' where cnt_code = 'LY'`)
+  addPerson('traveller', 'stakeholder_user', 'other_manager')
+  screenSql(`set session_replication_role = replica;
+    update public.users set tenant_id = md5('zone_org')::uuid where username = 'traveller'`)
   await signIn(page, 'traveller')
   const main = page.getByRole('main')
   /** A moment that does not change: when the account was made */
@@ -13216,7 +13225,7 @@ test('time zone: from the country of the organization, then the own choice, on e
   await openCards(page, 'TIME ZONE SETTINGS')
   const zone = main.locator('section', { has: page.locator('option[value=UTC]') }).getByRole('combobox')
   await expect(zone).toHaveValue('')
-  await expect(zone.locator('option').first()).toHaveText("Same as my organization's country (Africa/Cairo)")
+  await expect(zone.locator('option').first()).toHaveText("Same as my organization's country (Africa/Tripoli)")
 
   await zone.selectOption('Asia/Tokyo')
   const opened = page.waitForEvent('load')
@@ -13228,7 +13237,7 @@ test('time zone: from the country of the organization, then the own choice, on e
 
   await page.context().addCookies([{ name: 'byk_lang', value: 'fr', url: page.url() }])
   await page.goto('/settings?open=time-zone')
-  await expect(zone.locator('option').first()).toHaveText('Identique au pays de mon organisation (Africa/Cairo)')
+  await expect(zone.locator('option').first()).toHaveText('Identique au pays de mon organisation (Africa/Tripoli)')
   await expect(zone.locator('option[value="Asia/Tokyo"]')).toHaveText('Asia/Tokyo · UTC+09:00')
 })
 
