@@ -89,7 +89,7 @@ insert into md.evt (tenant_id, row_key, evt_code, evt_seq, evt_name) select t.id
 insert into core.org_role (org_uid, role) select org_uid, case organization_id when t.id('BYK') then 'PLT' else 'PCL' end from core.organizations on conflict do nothing;
 select public.fn_seed_company_org(id) from t.ids where k in ('NILE', 'DELTA', 'OTHER');
 -- the customs tests look at customs alone; that goods are declared only under an approved order is tested in 67_trusted_orders.sql
-insert into ops.order_control (tenant_id, from_day) select id, current_date + 1 from t.ids where k in ('NILE', 'DELTA', 'OTHER');
+insert into ops.order_control (tenant_id, from_day) select id, current_date + 2 from t.ids where k in ('NILE', 'DELTA', 'OTHER'); -- two days: tomorrow of the server can be today of the organization
 
 -- People: one Logistics Manager per organization, and three departments of NILE
 insert into t.ids select k, md5(k)::uuid from unnest(array['manager', 'purchaser', 'seller', 'warehouse', 'delta_manager', 'other_manager', 'platform']) k;

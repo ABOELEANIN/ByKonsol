@@ -67,7 +67,7 @@ select t.ok('scenario 25', 'and still 100', t.s_left('S25-A') = 100);
 
 -- ---------- 26: two lots of the same goods, one is refused ----------
 reset role;
-update ops.order_control set from_day = current_date + 1 where tenant_id = t.id('NILE');
+update ops.order_control set from_day = current_date + 2 where tenant_id = t.id('NILE');
 set role authenticated;
 select t.as_person('manager');
 do $$ declare n text; begin foreach n in array array['S26-A', 'S26-B'] loop perform t.import(n, 500, 1000, '{"regime": "HOME_USE"}'); perform t.do(t.receive_no(n)); perform t.do(t.paid_sql(n, 5000)); end loop; perform t.do(t.refuse('S26', 'S26-A', 100)); end $$;
@@ -148,4 +148,4 @@ select t.ok('scenario 30', 'the receipt taken back: 3,000 are to come again', (t
 select t.ok('scenario 30', 'no guarantee moved', (select moves from s30_before) = (select count(*) from cst.guarantee_move));
 
 reset role;
-update ops.order_control set from_day = current_date + 1 where tenant_id = t.id('NILE'); -- the older tests with two people declare goods without an order
+update ops.order_control set from_day = current_date + 2 where tenant_id = t.id('NILE'); -- the older tests with two people declare goods without an order

@@ -130,7 +130,7 @@ select t.ok('works', 'another person settles goods that left under a hold, and n
 -- ---------- the way back of refused goods: this lot, this case, and no more ----------
 -- the imports are from before the control began
 reset role;
-update ops.order_control set from_day = current_date + 1 where tenant_id = t.id('NILE');
+update ops.order_control set from_day = current_date + 2 where tenant_id = t.id('NILE');
 set role authenticated;
 select t.as_person('manager');
 do $$ declare n text; begin foreach n in array array['KR-1', 'KR-2'] loop perform t.import(n, 100, 1000, '{"regime": "HOME_USE"}'); perform t.do(t.receive_no(n)); perform t.do(t.paid_sql(n, 5000)); end loop;
@@ -182,4 +182,4 @@ do $$ begin perform t.k_order('PO', 'K-RACE', jsonb_build_array(t.o_line(1, 'T-R
   perform t.do(t.went('K-RX', 'PICKED', 100)); perform t.do(t.went('K-RX', 'PACKED', 100)); perform t.o_withdraw('SO', 'K-RACE2');
   perform t.do(t.went('K-RX', 'DISPATCHED', 100, '{"happened": true, "note": "Left"}')); end $$;
 reset role;
-update ops.order_control set from_day = current_date + 1 where tenant_id = t.id('NILE'); -- the older tests with two people declare goods without an order
+update ops.order_control set from_day = current_date + 2 where tenant_id = t.id('NILE'); -- the older tests with two people declare goods without an order

@@ -168,4 +168,4 @@ do $$ begin perform t.k_order('PO', 'EQ-2', jsonb_build_array(t.o_line(1, 'Q-PRE
 select t.ok('equipment', 'without its rule the shipment waits', t.holds('EQ-S2') ~ 'CLASS_NOT_OPENED', t.holds('EQ-S2'));
 do $$ begin perform t.do(t.eq_rule('SAMPLE', 'TRIAL', '{HOME_USE}')); end $$;
 reset role;
-update ops.order_control set from_day = current_date + 1 where tenant_id = t.id('NILE'); -- the older tests with two people declare goods without an order
+update ops.order_control set from_day = current_date + 2 where tenant_id = t.id('NILE'); -- the older tests with two people declare goods without an order
