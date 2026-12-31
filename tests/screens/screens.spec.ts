@@ -8376,7 +8376,7 @@ test('last days: the manager chooses the days, gets one message and opens the pa
   await expect(main.getByText('Last days at customs').first()).toBeVisible()
   await main.locator('a[href="/customs/claims"]').first().click()
   await expect(page).toHaveURL(/customs\/claims/)
-  await expect(row).toContainText(dayIn(0))
+  await expect(row).toContainText(screenSql('select current_date')) // the job has no person, so it writes the day of the server
 })
 
 test('guarantees and claims: an answer that fails is told and can be asked again', async ({ page }) => {

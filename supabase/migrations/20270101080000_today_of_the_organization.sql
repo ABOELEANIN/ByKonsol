@@ -39,7 +39,7 @@ begin
          'public.fn_learn_daily', 'public.fn_lex_next_check', 'public.fn_lex_register',
          'public.fn_has_perm', 'public.fn_refresh_effective_access',
          'cst.fn_finance_follow', 'cst.fn_last_days_tell', 'ops.fn_approval_tell', 'md.fn_fx_collect', 'md.trg_cur_rate',
-         'cst.fn_tower_ports', 'cst.fn_price_offers', 'goods_services.fn_lcm_days_book', 'ops.fn_unit_days'])
+         'cst.fn_tower_ports', 'cst.fn_price_offers', 'ops.fn_unit_days'])
   loop
     if f.text ~* '\mcurrent_date\M' then
       execute regexp_replace(f.text, '\mcurrent_date\M', 'public.fn_today()', 'gi');
