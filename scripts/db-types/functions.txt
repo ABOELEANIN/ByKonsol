@@ -823,3 +823,10 @@ fn_provider_bills()>jsonb
 fn_provider_bill_decide(p_invoice uuid, p_yes boolean, p_why text DEFAULT NULL::text)>jsonb
 fn_shipment_work(p_shipment uuid)>jsonb
 fn_shipment_work_give(p_shipment uuid, p_slot text, p_provider uuid, p_note text DEFAULT NULL::text)>jsonb
+fn_open_steps()>jsonb
+fn_permit_home()>jsonb
+fn_permit_save(p jsonb)>uuid
+fn_permit_end(p_permit uuid, p_why text)>void
+fn_permit_lines(p_permit uuid)>jsonb
+fn_permit_use(p jsonb)>bigint
+fn_permit_use_back(p_use bigint, p_why text)>void

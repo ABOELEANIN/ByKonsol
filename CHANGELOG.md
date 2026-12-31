@@ -7,6 +7,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- The page OPEN STEPS shows in one list what every team has to do now: goods to unload, load or receive, data that Customs sent back, tasks of the customs files, and last days within 30 days. A finished step leaves the list and stays under
+  FINISHED for 90 days. The tab PERMITS keeps the permits and approvals of 17 authorities for goods of every industry, gives them to exact quantities of the goods of a shipment, and the app warns before a permit ends.
 - A customs file has the part CHECKED BY CUSTOMS. The customs team confirms invoices, the packing list, transport documents, the ACID or UCRD number and HS codes, or sends them back with a reason that the shipment shows. A confirmed number or HS
   code is changed only by the customs team. In APPROVALS, tab WORK ROLES, a manager can leave declarations to the customs team. The shipping coordinator may enter costs of a shipment.
 - NEW SHIPPING REQUEST has the tab RETURN OF GOODS: a customer returns goods with an LIN, and goods go back to a vendor with an LOU. The goods come from the first shipment, never more than it had, and the module of the return has to be switched on.

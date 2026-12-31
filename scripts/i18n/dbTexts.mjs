@@ -17,8 +17,10 @@ const CODES = `select json_agg(json_build_object('at', at, 'code', code)) from (
    where t.typnamespace = 'public'::regnamespace and length(e.enumlabel) > 3) x`
 
 // Names of the lists whose translations stand in the dictionaries, not in columns of the table
-const NAMES = `select json_agg(json_build_object('at', 'cst.zone_procedure', 'name', name)) from (
-  select process as name from cst.zone_procedure union select name from cst.zone_procedure) x`
+const NAMES = `select json_agg(json_build_object('at', at, 'name', name)) from (
+  select 'cst.zone_procedure' as at, process as name from cst.zone_procedure
+  union select 'cst.zone_procedure', name from cst.zone_procedure
+  union select 'cst.permit_authority', name from cst.permit_authority) x`
 
 const TEXT = "'((?:[^']|'')+)'"
 const PLACES = [

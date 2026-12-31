@@ -63,6 +63,12 @@ export const navItems: NavItem[] = [
   // Portal Admins only until Panvaya allows in writing that customers see its data (owner, 25 Dec 2026)
   { href: '/container-tracking', label: 'CONTAINER TRACKING', icon: '◍', roles: ADMINS },
   {
+    href: '/open-steps',
+    label: 'OPEN STEPS',
+    icon: '☑',
+    roles: ['super_admin', 'portal_admin', 'logistics_director', 'logistics_manager', 'stakeholder_user'],
+  },
+  {
     href: '/warehouse',
     label: 'WAREHOUSE',
     icon: '▥',
@@ -236,7 +242,15 @@ type Group = { key: string; label: string; color: string; items: NavItem[]; pare
 
 const byHref = (list: NavItem[], ...hrefs: string[]) => hrefs.flatMap(h => list.filter(i => i.href === h))
 
-export const TOP: NavItem[] = byHref(navItems, '/my-map', '/dashboard', '/approvals', '/portal', '/documentation')
+export const TOP: NavItem[] = byHref(
+  navItems,
+  '/my-map',
+  '/dashboard',
+  '/open-steps',
+  '/approvals',
+  '/portal',
+  '/documentation',
+)
 
 const SETTINGS_COLOR = '#4754E8'
 

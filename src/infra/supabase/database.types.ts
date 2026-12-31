@@ -6400,6 +6400,10 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_open_steps: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
       fn_operating_regimes: {
         Args: {
           p_lang?: string | null
@@ -6837,6 +6841,42 @@ export type Database = {
           p_company: string | null
         }
         Returns: { id: string | null; national_id: string | null; passport_number: string | null }[]
+      }
+      fn_permit_end: {
+        Args: {
+          p_permit: string | null
+          p_why: string | null
+        }
+        Returns: undefined
+      }
+      fn_permit_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_permit_lines: {
+        Args: {
+          p_permit: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_permit_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_permit_use: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
+      fn_permit_use_back: {
+        Args: {
+          p_use: number | null
+          p_why: string | null
+        }
+        Returns: undefined
       }
       fn_person_id_owner: {
         Args: {

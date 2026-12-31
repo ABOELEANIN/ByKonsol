@@ -1353,3 +1353,35 @@ Leave declarations to the customs team | again | again: the lock opened twice is
 Leave declarations to the customs team | breaks off halfway | halfway: leave declarations to customs: nothing of it stays
 Leave declarations to the customs team | works afterwards | afterwards: leave declarations to customs
 Leave declarations to the customs team | history | who did it: leave declarations to customs
+Enter a permit of an authority | works | permits: it is kept with its holder and days
+Enter a permit of an authority | wrong input | wrong input: a permit without its paper
+Enter a permit of an authority | no right | no right: an auditor enters a permit
+Enter a permit of an authority | two at once | two at once: two people enter the same permit once
+Enter a permit of an authority | again | again: the same permit entered twice
+Enter a permit of an authority | breaks off halfway | halfway: enter a permit: nothing of it stays
+Enter a permit of an authority | works afterwards | afterwards: enter a permit
+Enter a permit of an authority | history | who did it: enter a permit
+Approve goods with a permit | works | permits: three units have the approval of this authority and none of another
+Approve goods with a permit | wrong input | wrong input: more goods than the shipment has
+Approve goods with a permit | no right | no right: an auditor approves goods
+Approve goods with a permit | two at once | two at once: two people never approve more than there is
+Approve goods with a permit | again | again: the same goods approved twice count once
+Approve goods with a permit | breaks off halfway | halfway: approve goods: nothing of it stays
+Approve goods with a permit | works afterwards | afterwards: approve goods
+Approve goods with a permit | history | who did it: approve goods
+Take an approval back | works | permits: the goods wait for the approval again
+Take an approval back | wrong input | wrong input: an approval taken back without a reason
+Take an approval back | no right | no right: an auditor takes an approval back
+Take an approval back | two at once | two at once: two people take an approval back once
+Take an approval back | again | again: an approval taken back twice keeps the first reason
+Take an approval back | breaks off halfway | halfway: take an approval back: nothing of it stays
+Take an approval back | works afterwards | afterwards: take an approval back
+Take an approval back | history | who did it: take an approval back
+End a permit | works | permits: an ended permit covers nothing any more, and stands under finished
+End a permit | wrong input | wrong input: a permit ended without a reason
+End a permit | no right | no right: an auditor ends a permit
+End a permit | two at once | two at once: two people end a permit once
+End a permit | again | again: a permit ended twice keeps the first reason
+End a permit | breaks off halfway | halfway: end a permit: nothing of it stays
+End a permit | works afterwards | afterwards: end a permit
+End a permit | history | who did it: end a permit

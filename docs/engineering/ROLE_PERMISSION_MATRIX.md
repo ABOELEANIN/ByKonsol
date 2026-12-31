@@ -247,6 +247,9 @@ Empty: nobody.
 | cst.origin_proof                             | SL      |      |        |        |
 | cst.origin_proof_line                        | SL      |      |        |        |
 | cst.paper                                    | SL      |      |        |        |
+| cst.permit                                   | SL      |      |        |        |
+| cst.permit_authority                         | SL      |      |        |        |
+| cst.permit_use                               | SL      |      |        |        |
 | cst.place_setting                            | SLDIU   |      |        |        |
 | cst.qiz_check                                | SL      |      |        |        |
 | cst.qiz_entry                                | SL      |      |        |        |

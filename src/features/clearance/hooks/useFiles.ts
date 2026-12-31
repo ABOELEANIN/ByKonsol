@@ -43,6 +43,11 @@ export function useFiles(flash: (msg: string, ok?: boolean) => void) {
     [db, flash],
   )
   useEffect(() => void load(), [load])
+  // another page can link to one file
+  useEffect(() => {
+    const named = new URLSearchParams(window.location.search).get('file')
+    if (named) void read(named)
+  }, [read])
 
   async function showRules() {
     setTab('RULES')

@@ -56,6 +56,7 @@ const SCREENS: Record<string, string[]> = {
       '/customs/control-tower',
       '/customs/trace',
       '/customs/files',
+      '/open-steps',
       '/my-map',
     ],
     ...[
@@ -13555,4 +13556,68 @@ test('checked by Customs: a number is confirmed, another is sent back, and the l
   await page.mouse.move(0, 0) // the button changes its colour slowly under the mouse
   const roles = await new AxeBuilder({ page }).withTags(RULES).analyze()
   expect(roles.violations.map(v => v.id)).toEqual([])
+})
+
+test('open steps: a permit is entered, gives its approval to exact goods, and a finished step leaves the list', async ({
+  page,
+}) => {
+  // an organization of its own, with one import of 40 kg
+  screenSql(`set session_replication_role = replica;
+    insert into core.organizations (org_uid, organization_id, legal_name_en, legal_name_ar, org_kind, status, org_type)
+      select 'EGX00990005', md5('steps_org')::uuid, 'Steps Trading', 'Steps Trading', o.org_kind, o.status, 'TRD'
+        from core.organizations o where o.organization_id = t.id('OTHER');
+    insert into public.tenants (id) values (md5('steps_org')::uuid);
+    insert into core.org_tenant_link (org_uid, tenant_id) values ('EGX00990005', md5('steps_org')::uuid);
+    insert into core.org_role (org_uid, role, active) values ('EGX00990005', 'PCL', true) on conflict do nothing`)
+  addPerson('steps_manager', 'stakeholder_user', 'other_manager')
+  const id = screenSql(`set session_replication_role = replica;
+    update public.users set tenant_id = md5('steps_org')::uuid, portal_role = 'logistics_manager' where username = 'steps_manager';
+    insert into public.organization_module_settings (organization_id, module_code, enabled) values (md5('steps_org')::uuid, 'CST', true);
+    insert into public.shipments (tenant_id, module_id, template_id, reference, status, mot_code, incoterm)
+      select md5('steps_org')::uuid, m.id, t.id('template'), 'STEPS-FIN-1', 'IN_PROGRESS', 'FCL', 'FCC' from public.modules m where m.code::text = 'FIN' returning id`)
+  screenSql(`select cst.fn_file_open('${id}'); set session_replication_role = replica;
+    insert into ops.shipment_line (shipment_id, tenant_id, po_line_id, quantity, uom) values ('${id}', md5('steps_org')::uuid, gen_random_uuid(), 40, 'KG')`)
+  await signIn(page, 'steps_manager')
+  const main = page.getByRole('main')
+  const drawer = page.getByRole('dialog')
+  await page.goto('/open-steps')
+  const route = main.getByRole('row', { name: /Choose the route of the customs file/ })
+  await expect(route).toContainText('STEPS-FIN-1')
+
+  await main.getByRole('button', { name: 'PERMITS' }).click()
+  await main.getByRole('button', { name: '+ NEW PERMIT' }).click()
+  await drawer.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(page.getByText('Choose the authority and the kind of permit').last()).toBeVisible()
+  await drawer.getByLabel('AUTHORITY', { exact: false }).selectOption('NFSA')
+  await drawer.getByLabel('KIND OF PERMIT').selectOption('GOODS')
+  await drawer.getByLabel('PERMIT NUMBER').fill('FOOD-7')
+  await drawer.getByLabel('ISSUED ON').fill('2026-12-01')
+  await drawer.getByLabel('PAPER OR FILE NAME').fill('food-7.pdf')
+  await drawer.getByLabel('QUANTITY IT ALLOWS').fill('25')
+  await drawer.getByLabel('UNIT', { exact: true }).fill('KG')
+  await drawer.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(drawer).toHaveCount(0)
+  const line = main.getByRole('row', { name: /FOOD-7/ })
+  await expect(line).toContainText('25 KG')
+  await expect(line).toContainText('Our organization')
+  await line.getByRole('button', { name: 'OPEN' }).click()
+  await main.getByLabel('GOODS OF A SHIPMENT').selectOption({ index: 1 })
+  await main.getByRole('button', { name: 'ADD THE GOODS' }).click()
+  await expect(page.getByText('Only 25 are left on this permit').last()).toBeVisible()
+  await main.getByLabel('APPROVED QUANTITY').fill('10')
+  await main.getByRole('button', { name: 'ADD THE GOODS' }).click()
+  await expect(main.getByRole('row', { name: /STEPS-FIN-1/ })).toContainText('10 KG')
+  await page.mouse.move(0, 0)
+  const one = await new AxeBuilder({ page }).withTags(RULES).analyze()
+  expect(one.violations.map(v => v.id)).toEqual([])
+  await main.getByRole('button', { name: 'BACK TO THE LIST' }).click()
+  await expect(line).toContainText('15 KG')
+
+  // the step opens the customs file, and the permit stands under finished
+  await main.getByRole('button', { name: 'FINISHED' }).click()
+  await expect(main.getByRole('row', { name: /Permit entered/ })).toContainText('FOOD-7')
+  await main.getByRole('button', { name: 'OPEN STEPS' }).click()
+  await route.getByRole('link', { name: 'OPEN' }).click()
+  await page.waitForURL(/customs\/files\?file=/)
+  await expect(main.getByText('STEPS-FIN-1').first()).toBeVisible()
 })

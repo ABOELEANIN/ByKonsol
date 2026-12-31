@@ -366,6 +366,7 @@ export const DEADLINES: Opt[] = [
   { value: 'CUSTODY', label: 'Goods in customs custody' },
   { value: 'GUARANTEE', label: 'Guarantee ends' },
   { value: 'ACID', label: 'ACID number ends' },
+  { value: 'PERMIT', label: 'Permit or approval ends' },
   { value: 'CLAIM', label: 'Claim' },
   { value: 'RETURN', label: 'Goods exported again: release by' },
   { value: 'PROGRAMME', label: 'Support programme: apply by' },

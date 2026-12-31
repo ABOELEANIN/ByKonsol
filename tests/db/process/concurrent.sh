@@ -616,3 +616,12 @@ twice w_specialist w_customs "t.checking('CF-1', 'INVOICE')"
 q "select t.ok('two at once', 'two answers of Customs leave one check', (select count(*) = 1 from cst.data_check d join ops.commercial_invoice i on i.id::text = d.subject where i.invoice_no = 'LOCK-1' and d.ok) and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
 twice manager approver "t.only_customs(true)"
 q "select t.ok('two at once', 'two managers close the lock once', (select count(*) = 1 from cst.compliance_setting c where c.tenant_id = t.id('NILE') and c.customs_only), '$(err)')" >/dev/null
+# permits of authorities (89_zzzz_permits.sql): the goods of one line are approved once
+twice manager approver "t.permit_sql('{\"no\": \"P-RACE\"}')"
+q "select t.ok('two at once', 'two people enter the same permit once', (select count(*) = 1 from cst.permit where permit_no = 'P-RACE') and $(says 'is there already'), '$(err)')" >/dev/null
+twice manager approver "t.permit_use('P-RACE', jsonb_build_object('quantity', (select x.quantity - t.approved('GOEIC') from ops.shipment_line x where x.id = t.id('permit line'))))"
+q "select t.ok('two at once', 'two people never approve more than there is', (select x.quantity = cst.fn_approved_qty(x.id, 'GOEIC') from ops.shipment_line x where x.id = t.id('permit line')) and $(says 'still need an approval'), '$(err)')" >/dev/null
+twice manager approver "t.permit_back('P-RACE')"
+q "select t.ok('two at once', 'two people take an approval back once', (select count(*) = 1 from cst.permit_use u where u.permit_id = t.permit_of('P-RACE') and u.taken_back_at is not null) and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
+twice manager approver "t.permit_end('P-RACE')"
+q "select t.ok('two at once', 'two people end a permit once', (select count(*) = 1 from audit.change_log c where c.new_values ->> 'ended_why' = 'Withdrawn' and c.row_key ->> 'id' = t.permit_of('P-RACE')::text) and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null

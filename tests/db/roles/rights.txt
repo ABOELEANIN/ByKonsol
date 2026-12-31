@@ -489,6 +489,9 @@ read | cst.order_share_line | SL
 read | cst.origin_proof | SL
 read | cst.origin_proof_line | SL
 read | cst.paper | SL
+read | cst.permit | SL
+read | cst.permit_authority | SLDIXOU
+read | cst.permit_use | SL
 read | cst.place_setting | SLDIU
 read | cst.qiz_check | SL
 read | cst.qiz_entry | SL
