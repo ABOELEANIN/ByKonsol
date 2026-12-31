@@ -119,3 +119,5 @@ select t.refused('returns', 'over the customs border', t.returns('RT-IN', '1'), 
 reset role;
 select t.placed('DOMESTIC', null, 'DOMESTIC', null);
 select t.both_ways(true);
+-- the raw material is one again for the tests that follow
+select t.sells('T-FG');
