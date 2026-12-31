@@ -271,6 +271,10 @@ function Words({ of, text }: { of: string[] | null; text: string | null }) {
   ))
 }
 
+/** The answers are codes and the name of a zone procedure comes from a list: both are read in the language of the person */
+const noteWords = (kind: string, note: string | null) =>
+  kind === 'ANSWERED' ? codeWords(note) : kind === 'PERMIT' && note ? [note] : null
+
 export function HistoryPart({ m }: { m: Opened }) {
   return (
     <Card title="HISTORY">
@@ -285,7 +289,7 @@ export function HistoryPart({ m }: { m: Opened }) {
               <Words of={e.kind === 'CHOSEN' ? codeWords(e.reference) : null} text={e.reference} />
             </Td>
             <Td>
-              <Words of={e.kind === 'ANSWERED' ? codeWords(e.note) : null} text={e.note} />
+              <Words of={noteWords(e.kind, e.note)} text={e.note} />
             </Td>
             <Plain>{e.by}</Plain>
           </tr>
