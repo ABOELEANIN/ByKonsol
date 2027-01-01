@@ -14,12 +14,13 @@ const ABROAD_EQUIPMENT: Record<string, string[]> = {
 }
 /** The load types of a flow: at home only those of trucks. Without a flow all of them. */
 export const loadsOf = (flow: string) => LOAD_TYPES.filter(t => !isHome(flow) || t.mode === 'LAND').map(t => t.code)
-/** The equipment that fits a flow and a load type; KGM only without a load type, because air and express have none */
+/** The equipment that fits a flow and a load type; KGM and the
+ *  van of the couriers (PVAN) only without a load type, because air and express have none */
 export function equipmentOf(flow: string, load: string) {
   const byTruck = !load || LOAD_TYPES.some(t => t.code === load && t.mode === 'LAND')
-  const home = byTruck && (!flow || isHome(flow)) ? TRUCKS.map(t => t.code) : []
+  const home = byTruck && (!flow || isHome(flow)) ? TRUCKS.filter(t => !t.van).map(t => t.code) : []
   const abroad = isHome(flow) ? [] : load ? (ABROAD_EQUIPMENT[load] ?? []) : Object.values(ABROAD_EQUIPMENT).flat()
-  return [...home, ...abroad, ...(load ? [] : ['KGM'])]
+  return [...home, ...abroad, ...(load ? [] : ['KGM', 'PVAN'])]
 }
 const EQUIPMENT_NAMES: Record<string, string> = {
   '20GP': '20 ft container',
@@ -44,6 +45,13 @@ const EQUIPMENT_NAMES: Record<string, string> = {
   TROP: 'Trailer, open',
   TRCL: 'Trailer, closed',
   TRRF: 'Trailer, refrigerated',
+  TRTN: 'Trailer, tanker',
+  TRCR: 'Trailer, curtain',
+  TRFB: 'Trailer, flatbed',
+  TRLL: 'Trailer, low loader',
+  TRRG: 'Trailer, rigid',
+  TFCL: 'Trailer, container',
+  PVAN: 'Pickup van',
   CBM: 'Cubic metre',
   KGM: 'Kilogram',
 }

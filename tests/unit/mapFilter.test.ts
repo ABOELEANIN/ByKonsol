@@ -229,11 +229,18 @@ describe('what is drawn on My MAP', () => {
     const abroad = ['JMOP', 'JMCL', 'JMRF', 'TROP', 'TRCL', 'TRRF']
     const atHome = ['TMOP', 'TMCL', 'TMRF', 'DBOP', 'DBCL', 'DBRF', ...abroad]
     expect(types('FIN', 'FTL')).toEqual(abroad)
-    expect(types('', 'FTL')).toEqual(atHome)
+    const trailers = ['TRTN', 'TRCR', 'TRFB', 'TRLL', 'TRRG', 'TFCL']
+    expect(types('', 'FTL')).toEqual([...atHome, ...trailers])
     expect(types('FIN', 'LCL')).toEqual(['CBM'])
-    expect(types('LIN', '')).toEqual(['KGM', ...atHome])
+    expect(types('LIN', '')).toEqual(['KGM', 'PVAN', ...atHome, ...trailers])
     expect(types('FIN', '')).toEqual(expect.arrayContaining(['40HC', 'CBM', 'KGM', 'JMCL']))
     expect(types('FIN', '')).not.toContain('DBOP')
+    // the van of the couriers stands beside air and express
+    expect([types('FIN', ''), types('LIN', ''), types('FIN', 'FTL')].map(l => l.includes('PVAN'))).toEqual([
+      true,
+      true,
+      false,
+    ])
     // what no longer fits is taken away, what fits stays
     expect(keptChoices(ships, 'LIN', 'CNS', '40HC')).toEqual({ load: '', equipment: '' })
     expect(keptChoices(ships, 'FIN', 'CNS', '40HC')).toEqual({ load: 'CNS', equipment: '40HC' })

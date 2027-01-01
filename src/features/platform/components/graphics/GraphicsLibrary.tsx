@@ -19,7 +19,7 @@ export default function GraphicsLibrary() {
   const { flash, node: toast } = useToast()
   const lib = useIconLibrary(flash)
   const [typed, setTyped] = useState('')
-  const [upload, setUpload] = useState<string | null>(null)
+  const [upload, setUpload] = useState<Graphic | null>(null)
   const { own } = lib
   const groups = graphicGroups(name => !!own?.has(name))
   const searching = !!typed.trim()
@@ -49,7 +49,7 @@ export default function GraphicsLibrary() {
               graphic={g}
               own={g.own ? own?.get(g.own) : undefined}
               busy={lib.busy}
-              onUpload={() => setUpload(g.own!)}
+              onUpload={() => setUpload(g)}
               onRemove={() => lib.remove(g.own!)}
             />
           )}
@@ -57,9 +57,9 @@ export default function GraphicsLibrary() {
       </LibraryPage>
       {upload && (
         <IconUpload
-          name={upload}
+          name={upload.own!}
           graphic
-          note={own?.get(upload)?.note ?? ''}
+          note={own?.get(upload.own!)?.note ?? (upload.truck ? upload.label! : '')}
           busy={lib.busy}
           onClose={() => setUpload(null)}
           onSave={async picture => {

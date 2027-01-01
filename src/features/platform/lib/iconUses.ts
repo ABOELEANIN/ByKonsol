@@ -1,7 +1,7 @@
 // What ICON LIBRARY lists: every icon of the app and the places that show it.
 import { NAV_CATALOG } from '@/features/navigation/catalog'
 import { FIELD_TYPES } from '@/features/work/forms'
-import { LOAD_TYPES, OTHER_MODES, TRUCKS } from '@/shared/lib/loadTypes'
+import { LOAD_TYPES, OTHER_MODES } from '@/shared/lib/loadTypes'
 import {
   COMPLIANCE_ICONS,
   GROUP_ICONS,
@@ -14,9 +14,13 @@ import {
 import { ICON_NAMES } from '@/shared/ui/iconNames'
 import { FIELD_ICONS, WEBSITE_ICONS, WORKFLOW_ICONS } from '@/shared/ui/toolIcons'
 import { grouped, holds, type Group } from './groups'
+import { TRUCK_CLASSES } from './truckClasses'
 
 /** `place` and `label` are interface texts; an icon without a label is told apart by its place. */
 export type IconUse = { place: string; label?: string; area?: string }
+/** The use that names a truck: its code and description stand for the name of the icon */
+export const truckOf = (uses: IconUse[]) => uses.find(u => u.place === 'Truck type')?.label
+
 export type IconEntry = { name: IconName; needed: boolean; uses: IconUse[] }
 
 const WORKFLOW_LABELS: Record<keyof typeof WORKFLOW_ICONS, string> = {
@@ -158,17 +162,24 @@ export function iconEntries(): IconEntry[] {
   for (const [name, use] of BUTTONS) add(name, use)
   LOAD_TYPES.forEach(l => add(l.icon, { place: 'Load type', label: l.label }))
   OTHER_MODES.forEach(m => add(m.icon, { place: 'Mode of transport', label: m.label }))
-  TRUCKS.forEach(t => add(t.icon, { place: 'Truck type', label: t.label }))
+  for (const { title, trucks } of TRUCK_CLASSES)
+    for (const t of trucks) add(t.icon, { place: 'Truck type', label: t.label, area: title })
   for (const name of Object.values(WEBSITE_ICONS)) add(name, { place: 'Website' })
-  const needed = neededIcons.map(n => ({ name: n.name, needed: true, uses: [{ place: n.place, label: n.label }] }))
+  const needed = neededIcons.map(n => ({
+    ...{ name: n.name, needed: true },
+    uses: uses.get(n.name) ?? [{ place: n.place, label: n.label }],
+  }))
   return [...needed, ...ICON_NAMES.map(name => ({ name, needed: false, uses: uses.get(name) ?? [] }))]
 }
 
+const IN_ORDER = TRUCK_CLASSES.flatMap(c => c.trucks.map(t => t.label))
+const placeOf = (i: IconEntry) => IN_ORDER.indexOf(truckOf(i.uses) ?? '')
+
 /** The groups of ICON LIBRARY: what is missing, then every icon under the place that shows it first. The icons of the side
- *  menu stand under their menu group. */
+ *  menu stand under their menu group and the trucks under their class, also the ones that are still missing. */
 export function iconGroups(all: IconEntry[], uploaded: (name: string) => boolean): Group<IconEntry>[] {
   const missing = all.filter(i => i.needed && !uploaded(i.name))
-  const there = all.filter(i => !missing.includes(i))
+  const there = all.filter(i => !missing.includes(i) || truckOf(i.uses)).sort((a, b) => placeOf(a) - placeOf(b)) // the trucks in the order of their classes
   const pathOf = ({ uses: [use] }: IconEntry) => {
     if (use.area) return [use.place, use.area]
     return [use.label === 'ALL SETTINGS' ? use.label : use.place]

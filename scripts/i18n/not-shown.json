@@ -285,7 +285,14 @@
       "XLSX",
       "CSV",
       "JSON",
-      "EXCEL"
+      "EXCEL",
+      "TRTN",
+      "TRCR",
+      "TRFB",
+      "TRLL",
+      "TRRG",
+      "TFCL",
+      "PVAN"
     ]
   },
   "names of handwriting fonts": {

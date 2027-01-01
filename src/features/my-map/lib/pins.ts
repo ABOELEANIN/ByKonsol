@@ -1,4 +1,5 @@
 // My MAP: which picture shows a port, a place or a vehicle, on the globe and the flat map. Each is a CSS background.
+import { TRUCKS } from '@/shared/lib/loadTypes'
 import { graphicPicture } from '@/shared/lib/mapPictures'
 
 /** Vessel type from AIS-style text: container, bulk / general cargo, tanker or ro-ro. */
@@ -33,19 +34,12 @@ const SIGNS = { POL: 'loading', POD: 'discharge', POF: 'filing' }
 export const portSign = (role: keyof typeof SIGNS) => graphicPicture(`pin-port-of-${SIGNS[role]}`)
 
 const SHIP = { CONTAINER: 'container', BULK: 'bulk', TANKER: 'tanker', RORO: 'roro' }
-/** The trucks at home and the courier van; every other truck is the long one. A closed or refrigerated truck without a
- *  picture of its own has the one of the same size. */
-const TRUCK: Record<string, string> = {
-  ...{ TMOP: 'truck-tmn', TMCL: 'truck-tmcl', TMRF: 'truck-tmrf' },
-  ...{ DBOP: 'truck-dbb', DBCL: 'truck-dbcl', DBRF: 'truck-dbrf' },
-  ...{ JMOP: 'truck-jmb', JMCL: 'truck-jmcl', JMRF: 'truck-jmrf' },
-  ...{ TROP: 'truck-tro', TRCL: 'truck-t45', TRRF: 'truck-trrf' },
-  DEX: 'van-courier',
-}
+/** A truck whose type is known has its own picture, DEX the van of the couriers; every other truck is the long one. */
+const truckPicture = (type: string) => (type === 'DEX' ? 'truck-pvan' : TRUCKS.find(t => t.code === type)?.icon)
 /** A plane, the right kind of truck or the right kind of ship, seen from above with the front up */
 export function vehiclePicture(kind: string, type?: string | null) {
   if (kind === 'FLIGHT') return graphicPicture('plane')
-  return graphicPicture(kind === 'TRUCK' ? TRUCK[type || ''] || 'truck' : `ship-${SHIP[vesselType(type)]}`)
+  return graphicPicture(kind === 'TRUCK' ? truckPicture(type || '') || 'truck' : `ship-${SHIP[vesselType(type)]}`)
 }
 
 /** How large a sign is, by the rank of the port (1 = the largest ports) */

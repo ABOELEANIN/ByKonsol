@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs'
 import { expect, it } from 'vitest'
 import { GROUPS, TOP, adminItems, modules, navItems, platformItems } from '@/features/navigation/components/sidebarNav'
 import { FIELD_TYPES } from '@/features/work/forms'
-import { findIcons, iconEntries } from '@/features/platform/lib/iconUses'
+import { findIcons, iconEntries, iconGroups } from '@/features/platform/lib/iconUses'
 import { ownIconsCss } from '@/shared/lib/ownIcons'
 import { EQUIPMENT, loadIcon, modesOf } from '@/shared/lib/loadTypes'
 import { COMPLIANCE_ICONS, GROUP_ICONS, MODULE_ICONS, NEEDED_ICONS, PAGE_ICONS, pictureOf } from '@/shared/ui/iconMap'
@@ -50,10 +50,10 @@ it('every mode of transport and type of equipment has a picture, a step of weigh
   const codes = [...modesOf('FIN'), ...modesOf('LIN')].map(m => m.code)
   expect([...codes, ...Object.keys(EQUIPMENT)].filter(c => !loadIcon(c))).toEqual([])
   expect(['DOM', 'JMOP', 'JMCL', 'TRCL', 'DEX'].map(loadIcon)).toEqual([
-    'truck-jmb',
-    'truck-jmb',
-    'truck-jmc',
-    'truck-t45',
+    'truck-jmop',
+    'truck-jmop',
+    'truck-jmcl',
+    'truck-trcl',
     'mode-dex',
   ])
   expect(['<02CBM', '>50KGM', '', null].map(loadIcon)).toEqual([undefined, undefined, undefined, undefined])
@@ -68,6 +68,21 @@ it('ICON LIBRARY lists every icon once, with the place that shows it', () => {
     { place: 'Side menu', area: 'MYLOGISTICS', label: 'SHIPMENTS' },
     { place: 'Website' },
   ])
+  // the trucks in their classes, also those whose picture is still missing
+  const groups = iconGroups(all, () => false)
+  const classes = groups.find(g => g.title === 'Truck type')?.inner?.map(g => [g.title, g.items?.length])
+  expect(classes).toEqual([
+    ...[
+      ['Tomnya', 3],
+      ['Dababa', 3],
+      ['Jumbo', 3],
+    ],
+    ...[
+      ['Trailer', 9],
+      ['Van', 1],
+    ],
+  ])
+  expect(groups[0].items?.map(i => i.name)).toEqual(NEEDED_ICONS.map(n => n.name))
   expect(findIcons(all, 'menu speed', s => s)).toEqual([])
   expect(findIcons(all, 'admin speed', s => s).map(i => i.name)).toEqual(['speed'])
   expect(findIcons(all, 'geschwindigkeit', s => (s === 'SPEED' ? 'Geschwindigkeit' : s)).length).toBe(1)

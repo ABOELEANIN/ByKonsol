@@ -327,30 +327,30 @@ describe('the real models', () => {
       pack,
     })
     const truck = (...list: ReturnType<typeof load>[]) => modelNames(spec({ kind: 'TRUCK', seed: 1, cargo: list }))[0]
-    expect(truck(load(2, 'Shirts', 'CONTAINER'))).toBe('truck-container')
-    expect(truck(load(1, 'Diesel', 'BULK'))).toBe('truck-tanker')
-    expect(truck(load(3, 'Frozen fish'))).toBe('truck-reefer')
-    expect(truck(load(3, 'Steel coils'))).toBe('truck-flatbed')
-    expect(truck(load(1, 'Generator'))).toBe('truck-low-loader')
+    expect(truck(load(2, 'Shirts', 'CONTAINER'))).toBe('truck-tfcl')
+    expect(truck(load(1, 'Diesel', 'BULK'))).toBe('truck-trtn')
+    expect(truck(load(3, 'Frozen fish'))).toBe('truck-trrf')
+    expect(truck(load(3, 'Steel coils'))).toBe('truck-trfb')
+    expect(truck(load(1, 'Generator'))).toBe('truck-trll')
     expect(truck(load(1, 'Shirts'))).toBe('van-delivery')
-    expect(truck(load(3, 'Shirts'))).toBe('truck-rigid')
-    expect(truck(load(6, 'Shirts'), load(2, 'Paint'))).toBe('truck-box')
-    expect(truck()).toBe('truck-box')
+    expect(truck(load(3, 'Shirts'))).toBe('truck-trrg')
+    expect(truck(load(6, 'Shirts'), load(2, 'Paint'))).toBe('truck-trcl')
+    expect(truck()).toBe('truck-trcl')
     // at home the type of the truck is known, whatever it carries
     const known = (vtype: string, units: number, goods = 'Shirts') =>
       modelNames(spec({ kind: 'TRUCK', seed: 1, vtype, cargo: [load(units, goods)] }))[0]
     expect(['TMOP', 'DBOP', 'JMOP', 'TROP', 'TRCL'].map(t => known(t, 1))).toEqual([
-      'truck-tmn',
-      'truck-dbb',
-      'truck-jmb',
-      'truck-tro',
-      'truck-t45',
+      'truck-tmop',
+      'truck-dbop',
+      'truck-jmop',
+      'truck-trop',
+      'truck-trcl',
     ])
     for (const type of ['TMCL', 'TMRF', 'DBCL', 'DBRF', 'JMCL', 'JMRF', 'TRRF'])
       expect(known(type, 1)).toBe(`truck-${type.toLowerCase()}`)
     expect(known('DEX', 9)).toBe('van-delivery')
-    expect(known('DBOP', 30)).toBe('truck-dbb')
-    expect(known('TRCL', 3, 'Frozen fish')).toBe('truck-t45')
+    expect(known('DBOP', 30)).toBe('truck-dbop')
+    expect(known('TRCL', 3, 'Frozen fish')).toBe('truck-trcl')
     const planes = (units: number) =>
       [0, 1, 2, 3, 4].map(seed => modelNames(spec({ kind: 'FLIGHT', seed, cargo: [cargo('A', units, 'AIR')] }))[0])
     expect(planes(2)).toContain('plane-turboprop')

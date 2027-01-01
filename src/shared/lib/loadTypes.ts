@@ -62,27 +62,32 @@ export const OTHER_MODES: { code: string; label: string; icon: ModeIcon }[] = [
   { code: 'FEX', label: 'FEX-FOREIGN EXPRESS', icon: 'mode-fex' },
   { code: 'DEX', label: 'DEX-DOMESTIC EXPRESS', icon: 'mode-dex' },
 ]
-/** Every truck is open (OP), closed (CL) or refrigerated (RF); the same codes stand in ops.freight_type (docs/adr/0120).
- *  A picture keeps the name of its file: truck-tmn, truck-dbb, truck-jmb, truck-jmc and truck-t45 carry older codes. */
-type Truck = {
-  code: string
-  label: string
-  icon: `truck-${'tmn' | 'tmcl' | 'tmrf' | 'dbb' | 'dbcl' | 'dbrf' | 'jmb' | 'jmc' | 'jmrf' | 'tro' | 't45' | 'trrf'}`
-}
-export const TRUCKS: Truck[] = [
-  { code: 'TMOP', label: 'TMOP-TOMNYA, OPEN', icon: 'truck-tmn' },
-  { code: 'TMCL', label: 'TMCL-TOMNYA, CLOSED', icon: 'truck-tmcl' },
-  { code: 'TMRF', label: 'TMRF-TOMNYA, REFRIGERATED', icon: 'truck-tmrf' },
-  { code: 'DBOP', label: 'DBOP-DABABA, OPEN', icon: 'truck-dbb' },
-  { code: 'DBCL', label: 'DBCL-DABABA, CLOSED', icon: 'truck-dbcl' },
-  { code: 'DBRF', label: 'DBRF-DABABA, REFRIGERATED', icon: 'truck-dbrf' },
-  { code: 'JMOP', label: 'JMOP-JUMBO TRUCK, OPEN', icon: 'truck-jmb' },
-  { code: 'JMCL', label: 'JMCL-JUMBO TRUCK, CLOSED', icon: 'truck-jmc' },
-  { code: 'JMRF', label: 'JMRF-JUMBO TRUCK, REFRIGERATED', icon: 'truck-jmrf' },
-  { code: 'TROP', label: 'TROP-TRAILER, OPEN', icon: 'truck-tro' },
-  { code: 'TRCL', label: 'TRCL-TRAILER, CLOSED', icon: 'truck-t45' },
-  { code: 'TRRF', label: 'TRRF-TRAILER, REFRIGERATED', icon: 'truck-trrf' },
-]
+/** The types of truck by size, the trailers last; the same codes stand in ops.freight_type (docs/adr/0120). PVAN is the van of the
+ *  couriers (FEX and DEX). The pictures of a truck have its code in their name: truck-tmop. */
+const TYPES = [
+  { code: 'PVAN', label: 'PVAN-PICKUP VAN', van: true },
+  { code: 'TMOP', label: 'TMOP-TOMNYA, OPEN' },
+  { code: 'TMCL', label: 'TMCL-TOMNYA, CLOSED' },
+  { code: 'TMRF', label: 'TMRF-TOMNYA, REFRIGERATED' },
+  { code: 'DBOP', label: 'DBOP-DABABA, OPEN' },
+  { code: 'DBCL', label: 'DBCL-DABABA, CLOSED' },
+  { code: 'DBRF', label: 'DBRF-DABABA, REFRIGERATED' },
+  { code: 'JMOP', label: 'JMOP-JUMBO TRUCK, OPEN' },
+  { code: 'JMCL', label: 'JMCL-JUMBO TRUCK, CLOSED' },
+  { code: 'JMRF', label: 'JMRF-JUMBO TRUCK, REFRIGERATED' },
+  { code: 'TROP', label: 'TROP-TRAILER, OPEN' },
+  { code: 'TRCL', label: 'TRCL-TRAILER, CLOSED' },
+  { code: 'TRRF', label: 'TRRF-TRAILER, REFRIGERATED' },
+  { code: 'TRTN', label: 'TRTN-TRAILER, TANKER' },
+  { code: 'TRCR', label: 'TRCR-TRAILER, CURTAIN' },
+  { code: 'TRFB', label: 'TRFB-TRAILER, FLATBED' },
+  { code: 'TRLL', label: 'TRLL-TRAILER, LOW LOADER' },
+  { code: 'TRRG', label: 'TRRG-TRAILER, RIGID' },
+  { code: 'TFCL', label: 'TFCL-TRAILER, CONTAINER' },
+] as const
+/** `van`: not a truck of DOM, FTL or GRP */
+type Truck = { code: string; label: string; van?: boolean; icon: `truck-${Lowercase<(typeof TYPES)[number]['code']>}` }
+export const TRUCKS: Truck[] = TYPES.map(t => ({ ...t, icon: `truck-${t.code.toLowerCase()}` as Truck['icon'] }))
 /** What My MAP draws on the road for a shipment at home, the smallest first: the courier van of DEX and the trucks */
 const VEHICLES = [{ code: 'DEX', label: 'DEX-COURIER VAN' }, ...TRUCKS]
 /** The equipment a freight quote is asked for (ops.freight_type), where its code is not a truck above.
@@ -118,7 +123,7 @@ export const loadLabel = (code: string | null | undefined) => find(code)?.label 
 export const loadRule = (code: string | null | undefined) => find(code)?.rule ?? ''
 const PICTURES = new Map<string, LoadIcon | Truck['icon'] | ModeIcon | (typeof EQUIPMENT)[keyof typeof EQUIPMENT]>([
   ...Object.entries(EQUIPMENT),
-  ['DOM', 'truck-jmb'],
+  ['DOM', 'truck-jmop'],
   ...[...LOAD_TYPES, ...TRUCKS, ...OTHER_MODES].map(t => [t.code, t.icon] as const),
 ])
 /** The picture of a mode of transport, a load type, a truck or a type of equipment in the icon set */

@@ -28,7 +28,11 @@ function Actions({ graphic: g, own, busy, onUpload, onRemove }: Props) {
         </Btn>
       )}
       {g.file && (
-        <a href={g.file} download style={{ fontFamily: exo, fontSize: 12, fontWeight: 600, color: C.blue, padding: 6 }}>
+        <a
+          href={g.file}
+          download={g.truck ? g.label + g.file.slice(g.file.lastIndexOf('.')) : ''}
+          style={{ fontFamily: exo, fontSize: 12, fontWeight: 600, color: C.blue, padding: 6 }}
+        >
           {t('DOWNLOAD')}
         </a>
       )}
@@ -59,9 +63,9 @@ export function GraphicCard({ graphic: g, own, busy, onUpload, onRemove }: Props
       />
       <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, lineHeight: 1.5, flex: 1, overflowWrap: 'anywhere' }}>
         <div translate="no" style={{ color: C.text, fontWeight: 600 }}>
-          {g.name}
+          {g.truck ? label : g.name}
         </div>
-        {label && <div>{label}</div>}
+        {label && !g.truck && <div>{label}</div>}
         {own?.note && <div style={{ color: C.muted }}>{own.note}</div>}
       </div>
       <Actions graphic={g} own={own} busy={busy} onUpload={onUpload} onRemove={onRemove} />

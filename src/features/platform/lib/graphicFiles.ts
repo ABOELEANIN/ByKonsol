@@ -1,5 +1,5 @@
 // The files in public/ that APP GRAPHICS SETTINGS lists beside the pictures of the map. A test compares both.
-/** Name of the group, kind, and the models of that kind */
+/** Name of the group, kind, and the models of that kind; the trucks are in truckClasses.ts */
 export const MODELS: [string, string, string][] = [
   [
     'SHIPS',
@@ -7,11 +7,6 @@ export const MODELS: [string, string, string][] = [
     'container-feeder container-large bulk general-cargo reefer roro tanker-oil tanker-gas river-barge',
   ],
   ['PLANES', 'plane', 'freighter-large freighter-twin freighter-narrow passenger-wide turboprop'],
-  [
-    'TRUCKS',
-    'truck',
-    'tmn tmcl tmrf dbb dbcl dbrf jmb jmcl jmrf tro t45 trrf box curtain container flatbed low-loader reefer rigid tanker',
-  ],
   ['Rail', 'train', 'locomotive container-wagon'],
   [
     'PLACES',
@@ -27,7 +22,6 @@ export const MODELS: [string, string, string][] = [
 ]
 /** Models whose name begins with another word than the rest of their group */
 export const ALSO: Record<string, string[]> = {
-  TRUCKS: ['van-delivery'],
   CARGO: ['container-clear-20', 'container-clear-40hc'],
 }
 export const LOGOS: [string, string][] = [

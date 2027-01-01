@@ -23,13 +23,13 @@ const DABABA = [1.1, 0.75, 0.7]
 const JUMBO = [1.1, 1.3, 0.9]
 /** Trucks that are not loaded with pallets side by side */
 const TRUCK_LOADS: Record<string, number[]> = {
-  ...{ 'truck-tmn': TOMNYA, 'truck-tmcl': TOMNYA, 'truck-tmrf': TOMNYA },
-  ...{ 'truck-dbb': DABABA, 'truck-dbcl': DABABA, 'truck-dbrf': DABABA },
-  ...{ 'truck-jmb': JUMBO, 'truck-jmcl': JUMBO, 'truck-jmrf': JUMBO },
-  'truck-container': BOX_40,
-  'truck-flatbed': [2.2, 2, 2],
-  'truck-low-loader': [2.6, 1.5, 5],
-  'truck-tanker': [0.6, 0.08, 1],
+  ...{ 'truck-tmop': TOMNYA, 'truck-tmcl': TOMNYA, 'truck-tmrf': TOMNYA },
+  ...{ 'truck-dbop': DABABA, 'truck-dbcl': DABABA, 'truck-dbrf': DABABA },
+  ...{ 'truck-jmop': JUMBO, 'truck-jmcl': JUMBO, 'truck-jmrf': JUMBO },
+  'truck-tfcl': BOX_40,
+  'truck-trfb': [2.2, 2, 2],
+  'truck-trll': [2.6, 1.5, 5],
+  'truck-trtn': [0.6, 0.08, 1],
 }
 const MAIN_DECK = { box: [2.2, 2.1, 3], room: 'DECK' as const }
 const LOWER_DECK = { box: [1.5, 1.5, 1.45], room: 'BELLY' as const }

@@ -77,11 +77,11 @@ describe('at a cross-border customs site', () => {
       [true, 1],
       [true, 6],
     ])
-    expect(modelNames(at({ load: 'FTL' }))).toContain('truck-t45')
+    expect(modelNames(at({ load: 'FTL' }))).toContain('truck-trcl')
   })
   it('a train, a ship and a truck at another place bring none', () => {
     const others = [at({ load: 'FTL', mots: ['RAIL'] }), at({ mode: 'SEA', load: 'FCL' }), at({ load: 'FTL' }, place)]
-    expect(others.map(o => [o.cargo[0].truck, modelNames(o).includes('truck-t45')])).toEqual(
+    expect(others.map(o => [o.cargo[0].truck, modelNames(o).includes('truck-trcl')])).toEqual(
       others.map(() => [undefined, false]),
     )
   })
@@ -91,11 +91,11 @@ describe('by land and air', () => {
   it('LTL is one pallet and GRP several, in a closed trailer', () => {
     const spec = (load: string) => travels(ship({ mode: 'LAND', load, packages: 90 }), carrier('TRUCK'))
     expect(['LTL', 'GRP'].map(l => [modelNames(spec(l)), spec(l).cargo[0].units])).toEqual([
-      [['truck-t45', 'cargo-pallet'], 1],
-      [['truck-t45', 'cargo-pallet'], 6],
+      [['truck-trcl', 'cargo-pallet'], 1],
+      [['truck-trcl', 'cargo-pallet'], 6],
     ])
     // a truck of its own stays that truck
-    expect(modelNames(travels(ship({ mode: 'LAND', load: 'LTL' }), carrier('TRUCK', 'DBOP')))[0]).toBe('truck-dbb')
+    expect(modelNames(travels(ship({ mode: 'LAND', load: 'LTL' }), carrier('TRUCK', 'DBOP')))[0]).toBe('truck-dbop')
   })
   it('at a port or site only the pallets are seen', () => {
     const [ltl, grp] = ['LTL', 'GRP'].map(load => waits(ship({ mode: 'LAND', load, packages: 5 })))

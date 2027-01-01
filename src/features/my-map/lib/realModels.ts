@@ -1,5 +1,6 @@
 // My MAP close-up: the real-looking models of the owner (public/models/v1, metres, front towards +z).
 // Which model shows a carrier or place, and loading it once.
+import { TRUCKS as TYPES } from '@/shared/lib/loadTypes'
 import { loadNames, natureOf } from './cargoModels'
 import type { W3CargoItem, W3CloseUp } from './closeupScene'
 import { inContainers, inTrailer } from './palletLoads'
@@ -24,7 +25,7 @@ const SHIPS: [RegExp, string[]][] = [
 const CARRIERS: Record<string, string[]> = {
   VESSEL: ['ship-container-feeder', 'ship-container-large'],
   FLIGHT: ['plane-freighter-twin', 'plane-freighter-large', 'plane-passenger-wide'],
-  TRUCK: ['truck-curtain', 'truck-box'],
+  TRUCK: ['truck-trcr', 'truck-trcl'],
 }
 
 const unitsIn = (cargo: W3CargoItem[]) => cargo.reduce((n, c) => n + Math.max(1, c.bulk ?? c.units), 0)
@@ -32,30 +33,28 @@ const unitsIn = (cargo: W3CargoItem[]) => cargo.reduce((n, c) => n + Math.max(1,
 type Load = { only: string | null; pack?: string | null; units: number; alone: boolean }
 /** The truck that fits what it carries; the first one that suits */
 const TRUCKS: [string, (l: Load) => boolean][] = [
-  ['truck-container', l => l.alone && l.pack === 'CONTAINER'],
-  ['truck-low-loader', l => l.alone && l.only === 'HEAVY'],
-  ['truck-reefer', l => l.only === 'COLD'],
-  ['truck-tanker', l => l.only === 'LIQUID' && l.pack === 'BULK'],
-  ['truck-flatbed', l => l.only === 'METAL' && l.units <= 6],
+  ['truck-tfcl', l => l.alone && l.pack === 'CONTAINER'],
+  ['truck-trll', l => l.alone && l.only === 'HEAVY'],
+  ['truck-trrf', l => l.only === 'COLD'],
+  ['truck-trtn', l => l.only === 'LIQUID' && l.pack === 'BULK'],
+  ['truck-trfb', l => l.only === 'METAL' && l.units <= 6],
   ['van-delivery', l => l.units === 1],
-  ['truck-rigid', l => l.units > 0 && l.units <= 4],
+  ['truck-trrg', l => l.units > 0 && l.units <= 4],
 ]
 /** What all of them have in common */
 const shared = <V>(all: V[]) => (new Set(all).size === 1 ? all[0] : null)
 
-/** A truck at home has its own model, whatever it carries */
-const AT_HOME: Record<string, string> = {
-  ...{ TMOP: 'truck-tmn', TMCL: 'truck-tmcl', TMRF: 'truck-tmrf' },
-  ...{ DBOP: 'truck-dbb', DBCL: 'truck-dbcl', DBRF: 'truck-dbrf' },
-  ...{ JMOP: 'truck-jmb', JMCL: 'truck-jmcl', JMRF: 'truck-jmrf' },
-  ...{ TROP: 'truck-tro', TRCL: 'truck-t45', TRRF: 'truck-trrf' },
-  DEX: 'van-delivery',
+/** A truck whose type is known has its own model, whatever it carries. Until the owner's model of the PVAN is there, it has
+ *  the first van. */
+function ownModel(type: string) {
+  if (type === 'DEX' || type === 'PVAN') return 'van-delivery'
+  return TYPES.find(t => t.code === type)?.icon
 }
 
 function truckFor({ cargo, vtype, seed = 0 }: W3CloseUp) {
-  const own = AT_HOME[vtype || '']
+  const own = ownModel(vtype || '')
   if (own) return own
-  if (cargo.some(inTrailer)) return 'truck-t45' // the picture of TRCL everywhere in the app
+  if (cargo.some(inTrailer)) return 'truck-trcl' // the picture of TRCL everywhere in the app
   const load: Load = {
     only: shared(cargo.map(natureOf)),
     pack: shared(cargo.map(c => c.pack)),
@@ -116,15 +115,15 @@ const BESIDE: Record<string, string[]> = {
   'place-air-cargo': ['plane-freighter-twin', 'equip-aircraft-dollies'],
   'place-dry-port': ['equip-reach-stacker', 'train-locomotive', 'train-container-wagon'],
   'place-multimodal': ['equip-reach-stacker', 'train-locomotive', 'train-container-wagon'],
-  'place-customs-inspection': ['truck-container'],
+  'place-customs-inspection': ['truck-tfcl'],
   'place-waterway': ['ship-river-barge', 'equip-tugboat'],
   'place-oil-terminal': ['ship-tanker-oil'],
   'place-roro-terminal': ['ship-roro'],
   'place-bulk-terminal': ['ship-bulk'],
-  'place-border': ['truck-container', 'truck-curtain'],
-  'place-customs': ['truck-container', 'truck-box'],
-  'place-warehouse': ['truck-curtain', 'equip-forklift'],
-  'place-warehouse-cold': ['truck-reefer', 'equip-forklift'],
+  'place-border': ['truck-tfcl', 'truck-trcr'],
+  'place-customs': ['truck-tfcl', 'truck-trrf'],
+  'place-warehouse': ['truck-trcr', 'equip-forklift'],
+  'place-warehouse-cold': ['truck-trrf', 'equip-forklift'],
 }
 
 function placeModel(spec: W3CloseUp) {
@@ -135,7 +134,7 @@ function placeModel(spec: W3CloseUp) {
 }
 
 /** The truck of a shipment that stands at a cross-border customs site: seen through, with its cargo inside */
-export const BORDER_TRUCK = 'truck-t45'
+export const BORDER_TRUCK = 'truck-trcl'
 
 /** The model of a carrier or place first, then what stands beside it, then the cargo */
 export function modelNames(spec: W3CloseUp): string[] {

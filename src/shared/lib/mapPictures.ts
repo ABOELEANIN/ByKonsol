@@ -5,7 +5,7 @@
 const FOLDER = '/icons/v1/map/'
 const OWN = 'graphic-'
 
-/** What each picture shows, as an interface text */
+/** What each picture shows, as an interface text. The types of truck (truck-tmop and so on) are in loadTypes.ts. */
 export const MAP_PICTURES: { title: string; pictures: Record<string, string> }[] = [
   {
     title: 'Ports and places',
@@ -35,26 +35,20 @@ export const MAP_PICTURES: { title: string; pictures: Record<string, string> }[]
       'ship-roro': 'Ro-ro ship',
       plane: 'Flight',
       truck: 'Truck',
-      'truck-tmn': 'TMOP-TOMNYA, OPEN',
-      'truck-tmcl': 'TMCL-TOMNYA, CLOSED',
-      'truck-tmrf': 'TMRF-TOMNYA, REFRIGERATED',
-      'truck-dbb': 'DBOP-DABABA, OPEN',
-      'truck-dbcl': 'DBCL-DABABA, CLOSED',
-      'truck-dbrf': 'DBRF-DABABA, REFRIGERATED',
-      'truck-jmb': 'JMOP-JUMBO TRUCK, OPEN',
-      'truck-jmcl': 'JMCL-JUMBO TRUCK, CLOSED',
-      'truck-jmrf': 'JMRF-JUMBO TRUCK, REFRIGERATED',
-      'truck-tro': 'TROP-TRAILER, OPEN',
-      'truck-t45': 'TRCL-TRAILER, CLOSED',
-      'truck-trrf': 'TRRF-TRAILER, REFRIGERATED',
-      'van-courier': 'DEX-COURIER VAN',
     },
   },
 ]
 
 /** Pictures My MAP has no file for yet: the nearest one is shown until the Portal Super Admin uploads it. When the file is
- *  in public/, move the line to the list above. */
-export const NEEDED_PICTURES: Record<string, { label: string; standIn: string }> = {}
+ *  in public/, take the line away; a picture that is no type of truck goes to the list above. */
+export const NEEDED_PICTURES: Record<string, { label: string; standIn: string }> = {
+  'truck-trtn': { label: 'TRTN-TRAILER, TANKER', standIn: 'truck-trcl' },
+  'truck-trcr': { label: 'TRCR-TRAILER, CURTAIN', standIn: 'truck-trcl' },
+  'truck-trfb': { label: 'TRFB-TRAILER, FLATBED', standIn: 'truck-trop' },
+  'truck-trll': { label: 'TRLL-TRAILER, LOW LOADER', standIn: 'truck-trop' },
+  'truck-trrg': { label: 'TRRG-TRAILER, RIGID', standIn: 'truck-jmcl' },
+  'truck-tfcl': { label: 'TFCL-TRAILER, CONTAINER', standIn: 'truck-trcl' },
+}
 
 /** The name under which an uploaded picture of My MAP is kept in public.app_icons */
 export const ownGraphic = (name: string) => OWN + name

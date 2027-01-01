@@ -2,12 +2,14 @@
 import { graphicPicture, MAP_PICTURES, NEEDED_PICTURES, ownGraphic } from '@/shared/lib/mapPictures'
 import { ALSO, FLAGS, LOGOS, MODELS } from './graphicFiles'
 import type { Group } from './groups'
+import { TRUCK_CLASSES } from './truckClasses'
 
-/** `label` is an interface text, `country` the code of a flag, `own` the name under which an uploaded picture is kept
+/** `label` is an interface text, `truck` says that it is the code and description of a truck, which then stand for the name, `country` the code of a flag, `own` the name under which an uploaded picture is kept
  *  (without it the graphic comes with the app), `file` what DOWNLOAD gives (none while it is missing). `picture` is a CSS background. */
 export type Graphic = {
   name: string
   label?: string
+  truck?: boolean
   country?: string
   own?: string
   file?: string
@@ -32,6 +34,15 @@ const needed = Object.entries(NEEDED_PICTURES).map(([name, { label }]) => ({
   needed: true,
 }))
 
+/** The trucks by class, each under its code and description */
+const trucks = (of: (name: string, label: string) => Graphic): Group<Graphic>[] =>
+  TRUCK_CLASSES.map(c => ({ title: c.title, items: c.trucks.map(t => ({ ...of(t.icon, t.label), truck: true })) }))
+// until the owner's model of the PVAN is there, it has the first van
+const truckModel = (name: string, label: string) => ({
+  ...model(name === 'truck-pvan' ? 'van-delivery' : name),
+  label,
+})
+
 /** `uploaded` tells whether the Portal Super Admin gave a picture of his own: then it is no longer missing. */
 export const graphicGroups = (uploaded: (own: string) => boolean): Group<Graphic>[] => [
   {
@@ -42,19 +53,28 @@ export const graphicGroups = (uploaded: (own: string) => boolean): Group<Graphic
   {
     title: 'MY MAP',
     hint: 'These pictures stand on the globe and on the flat map. You can replace each of them.',
-    inner: MAP_PICTURES.map(({ title, pictures }) => ({
-      title,
-      items: Object.entries(pictures).map(([name, label]) => ofMap(name, label)),
-    })),
-    items: needed.filter(g => uploaded(g.own!)).map(g => ({ ...g, needed: false })),
+    inner: [
+      ...MAP_PICTURES.map(({ title, pictures }) => ({
+        title,
+        items: Object.entries(pictures).map(([name, label]) => ofMap(name, label)),
+      })),
+      // one that is missing stands here too, so that every type of truck is in its class
+      ...trucks((name, label) => {
+        const missing = needed.find(g => g.name === name)
+        return missing ? { ...missing, needed: !uploaded(missing.own!) } : ofMap(name, label)
+      }),
+    ],
   },
   {
     title: '3D MODELS',
     hint: 'These models stand in the close-up of MY MAP. You can download each of them; a new model comes with a new version of the app.',
-    inner: MODELS.map(([title, kind, names]) => ({
-      title,
-      items: [...names.split(' ').map(n => `${kind}-${n}`), ...(ALSO[title] ?? [])].map(model),
-    })),
+    inner: [
+      ...MODELS.map(([title, kind, names]) => ({
+        title,
+        items: [...names.split(' ').map(n => `${kind}-${n}`), ...(ALSO[title] ?? [])].map(model),
+      })),
+      ...trucks(truckModel),
+    ],
   },
   {
     title: 'LOGOS',

@@ -13,6 +13,7 @@ ICON LIBRARY showed about two hundred icons in one long list. The other pictures
 - The Portal Super Admin can replace each picture of My MAP. It is kept in `public.app_icons` like an icon, as `graphic-` and the name of the built-in file, so no new table or rule was needed.
 - A picture of My MAP is drawn as a CSS background: `var(--graphic-<name>, url(<built-in file>))`. The style sheet of the uploaded icons sets the property, so an upload shows on the next page without a release.
 - 3D models, logos and flags can be seen and downloaded. They are replaced with a new version of the app, because the close-up and the browser icons read them as files.
+- The trucks stand in the classes Tomnya, Dababa, Jumbo, Trailer and Van in both lists, each under its code and description (the owner, 1 January 2027). Every file of a truck has its code in its name: `truck-tmop`. A truck without a picture stands in its class too.
 
 ## Consequences
 
