@@ -2,6 +2,7 @@
 // certificates of origin and customs declarations. Every paper is a few facts, a table and its totals.
 import { REGIMES } from '@/features/customs/names'
 import { KINDS } from '@/features/origin/names'
+import { unitPrice } from '@/shared/lib/unitPrice'
 import { FCA_ON_PAPER } from '@/shared/lib/incoterms'
 import { loadLabel } from '@/shared/lib/loadTypes'
 
@@ -30,7 +31,10 @@ type Declaration = Record<'id' | 'direction' | 'status', string> &
     Text
   > & {
     lines: Line[]
+    /** In the currency of customs; empty while the exchange rate is not known */
     taxes: { tax_type: string; amount: Num }[]
+    /** Only when the declaration is in another currency than customs asks in */
+    fx_rate: Num
   }
 type Unit = { container_no: Text; size: Text; seal_no: Text; gross_kg: Num }
 type Cargo = Record<'packages' | 'net_kg' | 'gross_kg' | 'volume_m3', Num>
@@ -267,15 +271,19 @@ function declarationPaper(d: Declaration, reference: string): Paper {
       ['LODGED', day(d.lodged_at)],
       ['RELEASED', day(d.released_at)],
       ['SHIPMENT', reference],
+      ['EXCHANGE RATE', d.fx_rate ? `1 ${d.currency} = ${price(d.fx_rate)} ${d.tax_currency}` : null],
     ]),
     tables: [
       {
-        heads: ['LINE', 'ITEM CODE', 'DESCRIPTION', 'HS CODE', 'ORIGIN', 'QUANTITY', 'UNIT', 'NET KG', 'CUSTOMS VALUE'],
+        heads: [
+          ...['LINE', 'ITEM CODE', 'DESCRIPTION', 'HS CODE', 'ORIGIN'],
+          ...['QUANTITY', 'UNIT', 'UNIT PRICE', 'NET KG', 'CUSTOMS VALUE'],
+        ],
         rows: d.lines.map(l => [
           ...[count(l.line_no), l.item_code ?? '', l.description ?? '', l.hs_code ?? '', l.origin_country ?? ''],
-          ...[count(l.quantity), l.uom ?? '', count(l.net_kg), money(l.value)],
+          ...[count(l.quantity), l.uom ?? '', price(unitPrice(l.value, l.quantity)), count(l.net_kg), money(l.value)],
         ]),
-        total: [word('TOTAL'), '', '', '', '', '', '', d.currency ?? '', money(sum(d.lines.map(l => l.value)))],
+        total: [word('TOTAL'), '', '', '', '', '', '', '', d.currency ?? '', money(sum(d.lines.map(l => l.value)))],
       },
       ...(d.taxes.length ? [taxes] : []),
     ],

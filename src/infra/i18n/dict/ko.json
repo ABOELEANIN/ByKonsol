@@ -1075,6 +1075,8 @@
   "EVAPORATION LOSS": "증발 손실",
   "EVERY MyLogistics DOCUMENT. TICK A BOX TO PUBLISH A WHOLE DOCUMENT OR ONE SECTION": "모든 MyLogistics 문서. 상자를 체크하면 문서 전체 또는 한 섹션을 게시합니다",
   "EX-WORKS VALUE": "공장인도 가격",
+  "Exported goods pay no import duty and their VAT rate is zero. Some goods have an export duty; the app does not work it out.": "수출 물품에는 수입 관세가 없으며 부가가치세율은 0입니다. 일부 물품에는 수출 관세가 있으며, 앱은 이를 계산하지 않습니다.",
+  "Enter the exchange rate to see duty and VAT in the currency of customs.": "세관 통화로 관세와 부가가치세를 보려면 환율을 입력하세요.",
   "EXCHANGE RATE": "환율",
   "EXIT MOBILE VIEW": "모바일 보기 종료",
   "EXPENSE": "비용",
@@ -15641,5 +15643,14 @@
   "Tomnya": "톰나야",
   "Dababa": "다바바",
   "Jumbo": "점보",
-  "Van": "밴"
+  "Van": "밴",
+  "CUSTOMS MODULES": "통관 모듈",
+  "FINANCE MODULES": "재무 모듈",
+  "MODULES OF THIS FILE": "이 파일의 모듈",
+  "The module of this route keeps its quantities. Open it from MODULES.": "이 경로의 모듈이 수량을 관리합니다. 모듈에서 여십시오.",
+  "Each module works alone, and at least one stays on. Customs, compliance and finance modules need all four. A module with open work cannot be switched off.": "각 모듈은 단독으로 작동하며 최소 하나는 켜져 있어야 합니다. 통관, 규정 준수, 재무 모듈에는 네 개가 모두 필요합니다. 진행 중인 작업이 있는 모듈은 끌 수 없습니다.",
+  "Customs is the base of every customs, compliance and finance module, and it needs all four logistics modules. What a module needs is switched on with it. Applies to every user of the organization.": "통관은 모든 통관, 규정 준수, 재무 모듈의 기반이며 네 개의 물류 모듈이 모두 필요합니다. 모듈에 필요한 것은 함께 켜집니다. 조직의 모든 사용자에게 적용됩니다.",
+  "Orders, shipments and master data are always there. Customs is the base of the customs, compliance and finance modules, and it needs all four logistics modules.": "주문, 선적, 기준 데이터는 항상 있습니다. 통관은 통관, 규정 준수, 재무 모듈의 기반이며 네 개의 물류 모듈이 모두 필요합니다.",
+  "Added: {a}. Customs, compliance and finance modules need Customs and all four logistics modules.": "추가됨: {a}. 통관, 규정 준수, 재무 모듈에는 통관과 네 개의 물류 모듈이 모두 필요합니다.",
+  "These modules need Customs and all four logistics modules. What a module needs is switched on with it. Applies to every user of the organization.": "이 모듈들에는 통관과 네 개의 물류 모듈이 모두 필요합니다. 모듈에 필요한 것은 함께 켜집니다. 조직의 모든 사용자에게 적용됩니다."
 }

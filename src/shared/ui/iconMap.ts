@@ -184,8 +184,13 @@ export const MODULE_ICONS: Record<string, IconName> = {
   LIN: 'local-inbound',
 }
 
-/** LOG, the badge beside LOGISTICS MODULES: a container on a crane hook. */
-export const LOGISTICS_ICON: IconName = 'module-log'
+/** The badges beside the titles of the four groups (moduleGroups.ts); LOG is a container on a crane hook. */
+export const GROUP_BADGES: Record<string, IconName> = {
+  LOG: 'module-log',
+  CST: 'module-cst',
+  CMP: 'my-compliance',
+  FNC: 'my-finances',
+}
 
 export const COMPLIANCE_ICONS: Record<string, IconName> = {
   CST: 'module-cst',

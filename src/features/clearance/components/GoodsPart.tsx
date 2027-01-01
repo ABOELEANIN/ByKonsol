@@ -277,7 +277,7 @@ export function GoodsPart({ m }: { m: Opened }) {
   if (!m.file.file.route) return <Empty>The goods come after the route. Choose the route first.</Empty>
   if (!goods) return <Empty>Loading…</Empty>
   const nothing = !goods.opens && !goods.brings.length && !goods.taken.length
-  if (nothing) return <Empty>The module of this route keeps its quantities. Open it from COMPLIANCE MODULES.</Empty>
+  if (nothing) return <Empty>The module of this route keeps its quantities. Open it from MODULES.</Empty>
   return (
     <div style={{ display: 'grid', gap: 14 }}>
       <Takes m={m} goods={goods} />

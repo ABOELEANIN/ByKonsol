@@ -1075,6 +1075,8 @@
   "EVAPORATION LOSS": "ПОТЕРИ НА ИСПАРЕНИЕ",
   "EVERY MyLogistics DOCUMENT. TICK A BOX TO PUBLISH A WHOLE DOCUMENT OR ONE SECTION": "ВСЕ ДОКУМЕНТЫ MyLogistics. ОТМЕТЬТЕ ПОЛЕ, ЧТОБЫ ОПУБЛИКОВАТЬ ВЕСЬ ДОКУМЕНТ ИЛИ ОДИН РАЗДЕЛ",
   "EX-WORKS VALUE": "СТОИМОСТЬ ФРАНКО-ЗАВОД",
+  "Exported goods pay no import duty and their VAT rate is zero. Some goods have an export duty; the app does not work it out.": "Экспортируемые товары не облагаются ввозной пошлиной, а ставка НДС для них равна нулю. Для некоторых товаров есть вывозная пошлина; приложение её не рассчитывает.",
+  "Enter the exchange rate to see duty and VAT in the currency of customs.": "Введите обменный курс, чтобы увидеть пошлину и НДС в валюте таможни.",
   "EXCHANGE RATE": "КУРС ВАЛЮТЫ",
   "EXIT MOBILE VIEW": "ВЫЙТИ ИЗ МОБИЛЬНОГО ВИДА",
   "EXPENSE": "РАСХОД",
@@ -15641,5 +15643,14 @@
   "Tomnya": "Томнайя",
   "Dababa": "Дабаба",
   "Jumbo": "Джамбо",
-  "Van": "Фургон"
+  "Van": "Фургон",
+  "CUSTOMS MODULES": "ТАМОЖЕННЫЕ МОДУЛИ",
+  "FINANCE MODULES": "ФИНАНСОВЫЕ МОДУЛИ",
+  "MODULES OF THIS FILE": "МОДУЛИ ЭТОГО ДЕЛА",
+  "The module of this route keeps its quantities. Open it from MODULES.": "Модуль этого маршрута ведёт свои количества. Откройте его в разделе МОДУЛИ.",
+  "Each module works alone, and at least one stays on. Customs, compliance and finance modules need all four. A module with open work cannot be switched off.": "Каждый модуль работает отдельно, и хотя бы один остаётся включённым. Таможенным модулям, модулям соответствия и финансовым модулям нужны все четыре. Модуль с незавершённой работой нельзя выключить.",
+  "Customs is the base of every customs, compliance and finance module, and it needs all four logistics modules. What a module needs is switched on with it. Applies to every user of the organization.": "Таможня — основа всех таможенных модулей, модулей соответствия и финансовых модулей, и ей нужны все четыре логистических модуля. Всё, что нужно модулю, включается вместе с ним. Действует для всех пользователей организации.",
+  "Orders, shipments and master data are always there. Customs is the base of the customs, compliance and finance modules, and it needs all four logistics modules.": "Заказы, отправки и справочные данные есть всегда. Таможня — основа таможенных модулей, модулей соответствия и финансовых модулей, и ей нужны все четыре логистических модуля.",
+  "Added: {a}. Customs, compliance and finance modules need Customs and all four logistics modules.": "Добавлено: {a}. Таможенным модулям, модулям соответствия и финансовым модулям нужны Таможня и все четыре логистических модуля.",
+  "These modules need Customs and all four logistics modules. What a module needs is switched on with it. Applies to every user of the organization.": "Этим модулям нужны Таможня и все четыре логистических модуля. Всё, что нужно модулю, включается вместе с ним. Действует для всех пользователей организации."
 }

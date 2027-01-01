@@ -148,29 +148,13 @@ describe('registration', () => {
   it('offers the choices the database accepts', () => {
     expect(FUNCTIONS.map(f => f[0])).toEqual(['LD', 'LM'])
     expect(MODULE_GROUPS.map(g => [g.title, ...g.modules.map(m => m[0])])).toEqual([
-      ['Operations Modules', 'FIN', 'FOU', 'LIN', 'LOU', 'WMS'],
+      ['LOGISTICS MODULES', 'FOU', 'FIN', 'LOU', 'LIN', 'WMS'],
       [
-        'Compliance Modules',
-        'CST',
-        'LCM',
-        'EDF',
-        'QIZ',
-        'COO',
-        'DRW',
-        'TAD',
-        'FZN',
-        'EZN',
-        'BWH',
-        'TRN',
-        'EXF',
-        'EXT',
-        'REX',
-        'RIM',
-        'TMP',
-        'FNL',
-        'IDA',
-        'ICA',
+        'CUSTOMS MODULES',
+        ...['CST', 'FNL', 'TAD', 'DRW', 'FZN', 'EZN', 'TMP', 'BWH', 'TRN', 'EXF', 'EXT', 'REX', 'RIM'],
       ],
+      ['COMPLIANCE MODULES', 'IDA', 'ICA', 'QIZ', 'COO'],
+      ['FINANCE MODULES', 'LCM', 'EDF'],
     ])
     expect(new Set([...FUNCTIONS, ...MODULE_GROUPS.flatMap(g => g.modules)].flat()).size).toBe(54)
     expect(Object.values(EMPTY_ORG).join('')).toBe('')

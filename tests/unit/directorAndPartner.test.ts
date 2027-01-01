@@ -3,7 +3,8 @@
 // switches for documents and mail.
 import { act } from 'react'
 import { beforeEach, expect, it, vi } from 'vitest'
-import FeatureSettings, { FeatureGate, featureAllows } from '@/features/company/components/Features'
+import { FeatureGate, featureAllows } from '@/features/company/components/Features'
+import FeatureSettings from '@/features/company/components/FeatureSettings'
 import { NewOrder, NewShared } from '@/features/director/components/DirectorForms'
 import type { Co } from '@/features/director/components/directorShared'
 import PartnerDataClient from '@/features/partners/components/PartnerDataClient'

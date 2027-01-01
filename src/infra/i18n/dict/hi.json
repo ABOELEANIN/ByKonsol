@@ -1075,6 +1075,8 @@
   "EVAPORATION LOSS": "वाष्पीकरण हानि",
   "EVERY MyLogistics DOCUMENT. TICK A BOX TO PUBLISH A WHOLE DOCUMENT OR ONE SECTION": "MyLogistics के सभी दस्तावेज़। पूरा दस्तावेज़ या एक खंड प्रकाशित करने के लिए बॉक्स पर टिक करें",
   "EX-WORKS VALUE": "एक्स-वर्क्स मूल्य",
+  "Exported goods pay no import duty and their VAT rate is zero. Some goods have an export duty; the app does not work it out.": "निर्यात किए गए माल पर आयात शुल्क नहीं लगता और उनकी वैट दर शून्य है। कुछ माल पर निर्यात शुल्क लगता है; ऐप उसकी गणना नहीं करता।",
+  "Enter the exchange rate to see duty and VAT in the currency of customs.": "सीमा शुल्क की मुद्रा में शुल्क और वैट देखने के लिए विनिमय दर दर्ज करें।",
   "EXCHANGE RATE": "विनिमय दर",
   "EXIT MOBILE VIEW": "मोबाइल व्यू से बाहर निकलें",
   "EXPENSE": "व्यय",
@@ -15641,5 +15643,14 @@
   "Tomnya": "तोमनया",
   "Dababa": "दबाबा",
   "Jumbo": "जंबो",
-  "Van": "वैन"
+  "Van": "वैन",
+  "CUSTOMS MODULES": "सीमा शुल्क मॉड्यूल",
+  "FINANCE MODULES": "वित्त मॉड्यूल",
+  "MODULES OF THIS FILE": "इस फ़ाइल के मॉड्यूल",
+  "The module of this route keeps its quantities. Open it from MODULES.": "इस मार्ग का मॉड्यूल अपनी मात्राएँ रखता है। इसे मॉड्यूल से खोलें।",
+  "Each module works alone, and at least one stays on. Customs, compliance and finance modules need all four. A module with open work cannot be switched off.": "हर मॉड्यूल अकेले काम करता है और कम से कम एक चालू रहता है। सीमा शुल्क, अनुपालन और वित्त मॉड्यूल को चारों की ज़रूरत है। जिस मॉड्यूल में काम खुला है उसे बंद नहीं किया जा सकता।",
+  "Customs is the base of every customs, compliance and finance module, and it needs all four logistics modules. What a module needs is switched on with it. Applies to every user of the organization.": "सीमा शुल्क हर सीमा शुल्क, अनुपालन और वित्त मॉड्यूल का आधार है, और इसे चारों लॉजिस्टिक्स मॉड्यूल की ज़रूरत है। मॉड्यूल को जो चाहिए वह उसके साथ चालू हो जाता है। यह संगठन के हर उपयोगकर्ता पर लागू होता है।",
+  "Orders, shipments and master data are always there. Customs is the base of the customs, compliance and finance modules, and it needs all four logistics modules.": "ऑर्डर, शिपमेंट और मास्टर डेटा हमेशा उपलब्ध हैं। सीमा शुल्क, सीमा शुल्क, अनुपालन और वित्त मॉड्यूल का आधार है, और इसे चारों लॉजिस्टिक्स मॉड्यूल की ज़रूरत है।",
+  "Added: {a}. Customs, compliance and finance modules need Customs and all four logistics modules.": "जोड़ा गया: {a}। सीमा शुल्क, अनुपालन और वित्त मॉड्यूल को सीमा शुल्क और चारों लॉजिस्टिक्स मॉड्यूल की ज़रूरत है।",
+  "These modules need Customs and all four logistics modules. What a module needs is switched on with it. Applies to every user of the organization.": "इन मॉड्यूल को सीमा शुल्क और चारों लॉजिस्टिक्स मॉड्यूल की ज़रूरत है। मॉड्यूल को जो चाहिए वह उसके साथ चालू हो जाता है। यह संगठन के हर उपयोगकर्ता पर लागू होता है।"
 }

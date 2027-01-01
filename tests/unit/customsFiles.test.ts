@@ -322,7 +322,7 @@ describe('the work on a file', () => {
       { code: 'COO', on: false, applies: true },
     ]
     await open({ file: chosen, state: 'PREPARE', modules })
-    await page.press('COMPLIANCE MODULES')
+    await page.press('MODULES')
     const links = [...page.at.querySelectorAll('a')].map(a => a.getAttribute('href'))
     expect(links).toEqual(['/customs/landed-cost'])
     expect(page.text()).toContain('Switched off in the settings')

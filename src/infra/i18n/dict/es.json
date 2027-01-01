@@ -1075,6 +1075,8 @@
   "EVAPORATION LOSS": "MERMA POR EVAPORACIÓN",
   "EVERY MyLogistics DOCUMENT. TICK A BOX TO PUBLISH A WHOLE DOCUMENT OR ONE SECTION": "TODOS LOS DOCUMENTOS DE MyLogistics. MARQUE UNA CASILLA PARA PUBLICAR UN DOCUMENTO COMPLETO O UNA SOLA SECCIÓN",
   "EX-WORKS VALUE": "VALOR EN FÁBRICA",
+  "Exported goods pay no import duty and their VAT rate is zero. Some goods have an export duty; the app does not work it out.": "Las mercancías exportadas no pagan derechos de importación y su tipo de IVA es cero. Algunas mercancías tienen un derecho de exportación; la aplicación no lo calcula.",
+  "Enter the exchange rate to see duty and VAT in the currency of customs.": "Introduzca el tipo de cambio para ver los derechos y el IVA en la moneda de la aduana.",
   "EXCHANGE RATE": "TIPO DE CAMBIO",
   "EXIT MOBILE VIEW": "SALIR DE LA VISTA MÓVIL",
   "EXPENSE": "GASTO",
@@ -15641,5 +15643,14 @@
   "Tomnya": "Tomnya",
   "Dababa": "Dababa",
   "Jumbo": "Jumbo",
-  "Van": "Furgoneta"
+  "Van": "Furgoneta",
+  "CUSTOMS MODULES": "MÓDULOS DE ADUANAS",
+  "FINANCE MODULES": "MÓDULOS DE FINANZAS",
+  "MODULES OF THIS FILE": "MÓDULOS DE ESTE EXPEDIENTE",
+  "The module of this route keeps its quantities. Open it from MODULES.": "El módulo de esta ruta lleva sus cantidades. Ábralo desde MÓDULOS.",
+  "Each module works alone, and at least one stays on. Customs, compliance and finance modules need all four. A module with open work cannot be switched off.": "Cada módulo funciona por sí solo y al menos uno queda activado. Los módulos de aduanas, cumplimiento y finanzas necesitan los cuatro. Un módulo con trabajo abierto no se puede desactivar.",
+  "Customs is the base of every customs, compliance and finance module, and it needs all four logistics modules. What a module needs is switched on with it. Applies to every user of the organization.": "Aduanas es la base de todos los módulos de aduanas, cumplimiento y finanzas, y necesita los cuatro módulos logísticos. Lo que un módulo necesita se activa con él. Se aplica a todos los usuarios de la organización.",
+  "Orders, shipments and master data are always there. Customs is the base of the customs, compliance and finance modules, and it needs all four logistics modules.": "Los pedidos, los envíos y los datos maestros están siempre. Aduanas es la base de los módulos de aduanas, cumplimiento y finanzas, y necesita los cuatro módulos logísticos.",
+  "Added: {a}. Customs, compliance and finance modules need Customs and all four logistics modules.": "Añadido: {a}. Los módulos de aduanas, cumplimiento y finanzas necesitan Aduanas y los cuatro módulos logísticos.",
+  "These modules need Customs and all four logistics modules. What a module needs is switched on with it. Applies to every user of the organization.": "Estos módulos necesitan Aduanas y los cuatro módulos logísticos. Lo que un módulo necesita se activa con él. Se aplica a todos los usuarios de la organización."
 }

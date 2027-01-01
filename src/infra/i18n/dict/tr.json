@@ -1075,6 +1075,8 @@
   "EVAPORATION LOSS": "BUHARLAŞMA FİRESİ",
   "EVERY MyLogistics DOCUMENT. TICK A BOX TO PUBLISH A WHOLE DOCUMENT OR ONE SECTION": "TÜM MyLogistics BELGELERİ. BİR BELGENİN TAMAMINI VEYA TEK BİR BÖLÜMÜNÜ YAYINLAMAK İÇİN KUTUYU İŞARETLEYİN",
   "EX-WORKS VALUE": "FABRİKA TESLİM DEĞERİ",
+  "Exported goods pay no import duty and their VAT rate is zero. Some goods have an export duty; the app does not work it out.": "İhraç edilen mallar ithalat vergisi ödemez ve KDV oranları sıfırdır. Bazı mallarda ihracat vergisi vardır; uygulama bunu hesaplamaz.",
+  "Enter the exchange rate to see duty and VAT in the currency of customs.": "Gümrük vergisini ve KDV'yi gümrüğün para biriminde görmek için döviz kurunu girin.",
   "EXCHANGE RATE": "DÖVİZ KURU",
   "EXIT MOBILE VIEW": "MOBİL GÖRÜNÜMDEN ÇIK",
   "EXPENSE": "GİDER",
@@ -15641,5 +15643,14 @@
   "Tomnya": "Tomnya",
   "Dababa": "Dababa",
   "Jumbo": "Jumbo",
-  "Van": "Minibüs"
+  "Van": "Minibüs",
+  "CUSTOMS MODULES": "GÜMRÜK MODÜLLERİ",
+  "FINANCE MODULES": "FİNANS MODÜLLERİ",
+  "MODULES OF THIS FILE": "BU DOSYANIN MODÜLLERİ",
+  "The module of this route keeps its quantities. Open it from MODULES.": "Bu rotanın modülü miktarlarını tutar. MODÜLLER bölümünden açın.",
+  "Each module works alone, and at least one stays on. Customs, compliance and finance modules need all four. A module with open work cannot be switched off.": "Her modül tek başına çalışır ve en az biri açık kalır. Gümrük, uyum ve finans modülleri dördünün de açık olmasını gerektirir. Açık işi olan bir modül kapatılamaz.",
+  "Customs is the base of every customs, compliance and finance module, and it needs all four logistics modules. What a module needs is switched on with it. Applies to every user of the organization.": "Gümrük, tüm gümrük, uyum ve finans modüllerinin temelidir ve dört lojistik modülün hepsini gerektirir. Bir modülün ihtiyaç duydukları onunla birlikte açılır. Organizasyonun tüm kullanıcıları için geçerlidir.",
+  "Orders, shipments and master data are always there. Customs is the base of the customs, compliance and finance modules, and it needs all four logistics modules.": "Siparişler, sevkiyatlar ve ana veriler her zaman vardır. Gümrük; gümrük, uyum ve finans modüllerinin temelidir ve dört lojistik modülün hepsini gerektirir.",
+  "Added: {a}. Customs, compliance and finance modules need Customs and all four logistics modules.": "Eklendi: {a}. Gümrük, uyum ve finans modülleri, Gümrük modülünü ve dört lojistik modülün hepsini gerektirir.",
+  "These modules need Customs and all four logistics modules. What a module needs is switched on with it. Applies to every user of the organization.": "Bu modüller Gümrük modülünü ve dört lojistik modülün hepsini gerektirir. Bir modülün ihtiyaç duydukları onunla birlikte açılır. Organizasyonun tüm kullanıcıları için geçerlidir."
 }

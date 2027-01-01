@@ -6,7 +6,7 @@ import { partOf } from './support/part'
 
 const client = vi.hoisted(() => ({ db: {} as object }))
 vi.mock('@/infra/supabase/client', () => ({ createClient: () => client.db }))
-import ComplianceSettings, { LogisticsSettings } from '@/features/customs/components/Compliance'
+import ModuleSettings from '@/features/customs/components/Compliance'
 
 let server: ReturnType<typeof fakeDb>
 let page: Omit<Awaited<ReturnType<typeof partOf>>, 'show'>
@@ -23,7 +23,7 @@ const list = (customs: boolean, drawback = false) => ({
 const open = async (given: object) => {
   server = fakeDb({ 'rpc.fn_modules_get': given })
   client.db = server.db
-  page = await partOf(ComplianceSettings, {})
+  page = await partOf(ModuleSettings, {})
   await page.unfold()
 }
 afterEach(() => page.leave())
@@ -37,6 +37,19 @@ it('modules that cannot be read are told, not hidden', async () => {
   expect(page.text()).toContain('Drawback')
 })
 
+it('each group of modules has its own card, with its own modules', async () => {
+  await open({ ...list(true), flows: [{ code: 'FIN', name: 'Foreign inbound', enabled: true }] })
+  const cards = [...page.at.querySelectorAll('section')].map(card => [
+    card.querySelector('button')?.textContent,
+    ...[...card.querySelectorAll('[role=switch]')].map(x => x.getAttribute('aria-label')),
+  ])
+  expect(cards).toEqual([
+    ['LOGISTICS MODULES', 'Foreign inbound'],
+    ['CUSTOMS MODULES', 'Customs', 'Drawback', 'Later'],
+    ['COMPLIANCE MODULES', 'Zones'],
+  ])
+})
+
 it('nobody else sees the card', async () => {
   await open({ ...list(true), can_edit: false })
   expect(page.text()).toBe('')
@@ -45,7 +58,7 @@ it('nobody else sees the card', async () => {
 it('the Portal Super Admin reads and changes the organization that was picked', async () => {
   server = fakeDb({ 'rpc.fn_modules_get': list(false), 'rpc.fn_module_save': list(true) })
   client.db = server.db
-  page = await partOf<{ company?: string }>(ComplianceSettings, { company: 'o2' })
+  page = await partOf<{ company?: string }>(ModuleSettings, { company: 'o2' })
   await page.unfold()
   expect(server.last('rpc.fn_modules_get', 'call')).toEqual({ p_company: 'o2' })
   await page.press('Customs')
@@ -116,7 +129,7 @@ it('a logistics module with open work stays on, and the work is listed', async (
     'rpc.fn_module_save': flows(FOUR, { open: { code: 'LIN', work } }),
   })
   client.db = server.db
-  page = await partOf(LogisticsSettings, {})
+  page = await partOf(ModuleSettings, {})
   await page.unfold()
   await page.press('Flow LIN')
   expect(server.last('rpc.fn_module_save', 'call')).toEqual({ p_code: 'LIN', p_on: false })
