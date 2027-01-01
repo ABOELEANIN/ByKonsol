@@ -1,4 +1,4 @@
--- New codes of the modes of transport and of their four groups (owner, 1 January 2027; docs/adr/0129).
+-- New codes of the modes of transport and of their four groups (owner, 1 January 2027; docs/adr/0135).
 -- FCL OFCL, LCL OLCL, CNS OCNS, FEX FEXP, FTL IFTL, GRP IGRP, LTL ILTL, DOM DOMT, DEX DEXP. AFR becomes two modes: APAX, by weight on passenger aircraft, and ACAO, with unit load devices on
 -- cargo aircraft only. Groups: OFR OFRT, AFR AFRT, IRF IRFT, DRF DRFT. The number of a shipment that has one stays; new numbers name the new code.
 -- md.mot also has a mode DRF, which is not the group and stays as it is.
