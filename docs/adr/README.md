@@ -134,6 +134,6 @@ supersedes it.
 | [0126](0126-containers-and-ulds-by-variant-code.md)                  | 36 containers and 41 unit load devices by variant code, in place of 20GP, 40HC and the others                                       | Accepted |
 | [0127](0127-compliance-and-finance-without-customs.md)               | The compliance and finance modules work without Customs                                                                             | Accepted |
 | [0129](0129-two-blocks-of-the-side-menu-close.md)                    | The modules and the signed-in person are closed blocks of the side menu                                                             | Accepted |
-| [0130](0130-cargo-weight-of-every-truck.md)                          | Every truck of a booking has its cargo weight                                                                                       | Accepted |
+| [0131](0131-cargo-weight-of-every-truck.md)                          | Every truck of a booking has its cargo weight                                                                                       | Accepted |
 
 Template: copy [`template.md`](template.md).

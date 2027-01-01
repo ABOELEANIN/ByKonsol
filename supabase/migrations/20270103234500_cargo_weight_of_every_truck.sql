@@ -1,4 +1,4 @@
--- The cargo weight of every truck (owner, 1 January 2027, "it should show the weight per each truck"; docs/adr/0130): the line of a truck in STEP 4 and in the booking of the service
+-- The cargo weight of every truck (owner, 1 January 2027, "it should show the weight per each truck"; docs/adr/0131): the line of a truck in STEP 4 and in the booking of the service
 -- provider has it too, in ops.consignment_unit.gross_kg, which a container already used. Nobody has to fill it in, and a blank request keeps it: it belongs to the goods, not to the truck.
 do $do$
 declare r record; v text; n int;

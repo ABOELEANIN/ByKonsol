@@ -1,4 +1,4 @@
-# 0130. Every truck of a booking has its cargo weight
+# 0131. Every truck of a booking has its cargo weight
 
 - Status: Accepted
 - Date: 2027-01-01

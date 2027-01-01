@@ -103,7 +103,7 @@ function UnitBox({ of, u, k, form, must, put, fleet }: LineProps & { k: UnitKey 
 }
 
 const kg = (n: number) => `${n.toLocaleString('en-US', { maximumFractionDigits: 3 })} kg`
-/** The trucks added up, beside the weight of the shipment. Advice only: nothing is refused (docs/adr/0130). */
+/** The trucks added up, beside the weight of the shipment. Advice only: nothing is refused (docs/adr/0131). */
 function TruckWeights({ of, units, form }: Pick<BoxesProps, 'of' | 'units' | 'form'>) {
   const all = weightOfTrucks(units, form, of.cargo_kg)
   if (!all) return null
