@@ -1,6 +1,6 @@
 'use client'
 import { Fragment, useState } from 'react'
-import { unitPrice } from '@/shared/lib/format'
+import { unitPrice } from '@/shared/lib/unitPrice'
 import { Btn, C, exo, mono, Td, Th } from '@/shared/ui/kit'
 import { dt, money, preferences, type Agreement } from '../../lib/customs'
 import type { Dec, Line } from '../../lib/customs'

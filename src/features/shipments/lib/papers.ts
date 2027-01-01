@@ -2,7 +2,7 @@
 // certificates of origin and customs declarations. Every paper is a few facts, a table and its totals.
 import { REGIMES } from '@/features/customs/names'
 import { KINDS } from '@/features/origin/names'
-import { unitPrice } from '@/shared/lib/format'
+import { unitPrice } from '@/shared/lib/unitPrice'
 import { FCA_ON_PAPER } from '@/shared/lib/incoterms'
 import { loadLabel } from '@/shared/lib/loadTypes'
 

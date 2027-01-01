@@ -21,11 +21,3 @@ export const errorText = (e: unknown): string => {
   if (e && typeof e === 'object' && 'message' in e) return String((e as { message: unknown }).message)
   return String(e ?? '')
 }
-
-type Typed = number | string | null | undefined
-/** The price of one unit from the value of a line, as numbers come from the database or a form; null without a quantity */
-export const unitPrice = (value: Typed, quantity: Typed) => {
-  const all = value == null || value === '' ? NaN : Number(value)
-  const each = all / Number(quantity || NaN)
-  return Number.isFinite(each) ? each : null
-}
