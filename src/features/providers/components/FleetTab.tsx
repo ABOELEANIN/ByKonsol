@@ -1,9 +1,11 @@
 'use client'
 import { useState } from 'react'
 import { todayIso } from '@/shared/lib/format'
-import { Btn, C, Empty, Field, Select, Td, useToast } from '@/shared/ui/kit'
+import { Btn, C, Empty, Field, Td, useToast } from '@/shared/ui/kit'
 import { Waiting } from '@/shared/ui/NoAnswer'
 import { Card, grid, RecordWindow, Table, Tick } from '@/shared/ui/register'
+import { EquipmentCode } from '@/shared/ui/VehicleName'
+import { VehiclePick } from '@/shared/ui/VehiclePick'
 import { providerFleet, saveDriver, saveTruck } from '../data/provider'
 import { useChange } from '../hooks/useChange'
 import { useRead } from '../hooks/useRead'
@@ -34,20 +36,16 @@ const Edit = ({ open }: { open: () => void }) => (
   </Td>
 )
 
-type WindowProps = { f: Form; set: (k: string, v: string) => void; kinds: string[] }
-function TruckBoxes({ f, set, kinds }: WindowProps) {
+type WindowProps = { f: Form; set: (k: string, v: string) => void }
+function TruckBoxes({ f, set }: WindowProps) {
   return (
     <>
       <Field label="PLATE NUMBER" required>
         <Box value={f.plate} set={v => set('plate', v)} max={30} />
       </Field>
       <Field label="TYPE OF TRUCK">
-        <Select
-          value={f.truck}
-          onChange={v => set('truck', v)}
-          placeholder="Choose…"
-          options={kinds.map(k => ({ value: k, label: k }))}
-        />
+        {f.truck && <EquipmentCode code={f.truck} />}
+        <VehiclePick pick={v => set('truck', v)} />
       </Field>
       <Field label="CARRIES UP TO (KG)">
         <Box value={f.kg} set={v => set('kg', v)} type="number" />
@@ -166,7 +164,7 @@ export function FleetTab() {
           save={() => void save()}
         >
           <div style={grid}>
-            <Boxes f={form} set={set} kinds={data.kinds} />
+            <Boxes f={form} set={set} />
           </div>
           <Tick on={form.active === 'true'} set={on => set('active', String(on))}>
             Can be planned for new trips

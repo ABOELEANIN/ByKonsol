@@ -502,6 +502,7 @@ fn_user_modules_get(p_company uuid DEFAULT NULL::uuid)>jsonb
 fn_user_remove(p_user uuid)>void
 fn_user_set_functions(p_user uuid, p_functions uuid[])>void
 fn_user_update(p_user uuid, p_full_name text, p_id_type text, p_id_country text, p_id_number text, p_phone text, p_departments uuid[])>void
+fn_vehicles()>jsonb
 fn_verify_stakeholder(p_stakeholder uuid, p_tax_id text, p_name text DEFAULT NULL::text, p_country text DEFAULT NULL::text, p_company uuid DEFAULT NULL::uuid)>jsonb
 fn_wa_confirm_link(p_phone text, p_code text)>jsonb
 fn_wa_link_start(p_phone text)>jsonb

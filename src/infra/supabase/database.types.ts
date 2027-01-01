@@ -9276,6 +9276,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      fn_vehicles: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
       fn_verify_stakeholder: {
         Args: {
           p_stakeholder: string | null

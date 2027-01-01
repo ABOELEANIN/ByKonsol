@@ -1,5 +1,6 @@
-/** A group of ICON LIBRARY or APP GRAPHICS SETTINGS. `title` and `hint` are interface texts. */
-export type Group<T> = { title: string; hint?: string; items?: T[]; inner?: Group<T>[] }
+/** A group of ICON LIBRARY or APP GRAPHICS SETTINGS. `title` and `hint` are interface texts; a class or family
+ *  of vehicles has a code before its title. */
+export type Group<T> = { title: string; code?: string; hint?: string; items?: T[]; inner?: Group<T>[] }
 
 export const sizeOf = <T>(g: Group<T>): number =>
   (g.items?.length ?? 0) + (g.inner ?? []).reduce((n, i) => n + sizeOf(i), 0)

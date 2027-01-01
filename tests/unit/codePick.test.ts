@@ -6,14 +6,18 @@ import { expect, it, vi } from 'vitest'
 import { CodePick } from '@/features/my-map/components/top/CodePick'
 import { EQUIPMENT_CODES } from '@/shared/lib/equipment'
 import { LOAD_TYPES } from '@/shared/lib/loadTypes'
+import { VEHICLES } from './support/vehicles'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 Element.prototype.scrollIntoView = vi.fn()
 
-const all = [...LOAD_TYPES.map(t => t.code), ...EQUIPMENT_CODES]
+vi.mock('@/infra/supabase/client', () => ({
+  createClient: () => ({ rpc: async () => ({ data: VEHICLES, error: null }) }),
+}))
+const all = [...LOAD_TYPES.map(t => t.code), ...EQUIPMENT_CODES, 'RTEGJM-DY42']
 const list = all.map(code => ({ code, here: code !== '20GP' }))
 
-it('every line has its picture, code and name; a line without shipments cannot be chosen', () => {
+it('every line has its picture, code and name; a line without shipments cannot be chosen', async () => {
   const set = vi.fn()
   const root = createRoot(document.body.appendChild(document.createElement('div')))
   const show = (value: string) =>
@@ -25,16 +29,17 @@ it('every line has its picture, code and name; a line without shipments cannot b
   show('')
   expect(field().textContent).toContain('All')
   act(() => field().click())
+  await act(async () => void (await Promise.resolve())) // the names of the vehicles arrive
   expect(lines().length).toBe(all.length + 1)
   expect(
     lines()
       .slice(1)
-      .filter(l => !l.querySelector('[data-icon]') || !/^\w{3,4}-.{5}/.test(l.textContent!)),
+      .filter(l => !l.querySelector('[data-icon]') || !/^(\w{3,4}-|\w{6}-\w{4} ).{5}/.test(l.textContent!)),
   ).toEqual([])
   for (const name of [
     '40HC-40 FT HIGH CUBE CONTAINER',
     'CBM-CUBIC METRE',
-    'JMC-JUMBO, CLOSED',
+    'RTEGJM-DY42 Jumbo · Day cab · 4×2',
     'FCL-FULL CONTAINER LOAD',
   ])
     expect(line(name)).toBeTruthy()

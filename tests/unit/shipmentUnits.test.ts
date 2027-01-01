@@ -48,8 +48,15 @@ const asked = {
   ...{ by_provider: true, changed: false },
 }
 const mine = (more: Partial<MyBooking> = {}): MyBooking => ({
-  ...{ ...travel, id: 's1', ref: 'EZN-LOU-DOM-0078', from: 'Nile', equipment: '(1/DBB, 1/JMB)', booking: asked },
-  ...{ cargo: null, goods: [], units: [truck(1, 'DBB'), truck(2, 'JMB')] },
+  ...{
+    ...travel,
+    id: 's1',
+    ref: 'EZN-LOU-DOM-0078',
+    from: 'Nile',
+    equipment: '(1/PUEGDB-SC42, 1/RTEGJM-DY42)',
+    booking: asked,
+  },
+  ...{ cargo: null, goods: [], units: [truck(1, 'PUEGDB-SC42'), truck(2, 'RTEGJM-DY42')] },
   ...more,
 })
 let calls: ReturnType<typeof fakeDb>
@@ -69,7 +76,7 @@ const fill = async (page: Page, line: string, heading: string, value: string) =>
 }
 
 it('asks for each truck its own number, dates and driver', async () => {
-  const fleet = { trucks: [{ no: 'ABC 1', code: 'DBB' }], drivers: [{ name: 'Sami', phone: '0100' }] }
+  const fleet = { trucks: [{ no: 'ABC 1', code: 'PUEGDB-SC42' }], drivers: [{ name: 'Sami', phone: '0100' }] }
   calls = fakeDb({ 'rpc.fn_booking_answer': mine({ booking: { ...asked, answered: '2026-12-30T09:00:00Z' } }) })
   now.db = calls.db
   const page = await partOf(Booking, { booking: mine({ fleet }) })
@@ -77,27 +84,32 @@ it('asks for each truck its own number, dates and driver', async () => {
   expect(page.text()).toContain('Fields still empty: 8')
   expect(page.text()).not.toContain('EXPECTED LOADING DATE')
   for (const [line, no] of [
-    ['1/2 DBB', 'ABC 1'],
-    ['2/2 JMB', 'ABC 2'],
+    ['1/2 PUEGDB-SC42', 'ABC 1'],
+    ['2/2 RTEGJM-DY42', 'ABC 2'],
   ]) {
     await fill(page, line, 'TRUCK NUMBER', no)
     await fill(page, line, 'TRUCK LOADING DATE', '2027-01-02')
     await fill(page, line, 'DEPARTURE (ETD)', '2027-01-03')
     await fill(page, line, 'ARRIVAL AT THE FACILITY', '2027-01-04T09:30')
   }
-  await fill(page, '1/2 DBB', 'NAME OF THE DRIVER', 'Sami')
-  await fill(page, '2/2 JMB', 'CONSIGNEE', 'p2')
+  await fill(page, '1/2 PUEGDB-SC42', 'NAME OF THE DRIVER', 'Sami')
+  await fill(page, '2/2 RTEGJM-DY42', 'CONSIGNEE', 'p2')
   await page.press('SEND THE DETAILS')
   const { p } = calls.last('rpc.fn_booking_answer', 'call') as { p: { units: ReturnType<typeof unitsToSave> } }
   expect(p.units).toMatchObject([
-    { n: 1, code: 'DBB', party: null, now: { no: 'ABC 1', loading: '2027-01-02', driver: 'Sami', phone: '0100' } },
-    { n: 2, code: 'JMB', party: 'p2', now: { no: 'ABC 2', eta: new Date('2027-01-04T09:30').toISOString() } },
+    {
+      n: 1,
+      code: 'PUEGDB-SC42',
+      party: null,
+      now: { no: 'ABC 1', loading: '2027-01-02', driver: 'Sami', phone: '0100' },
+    },
+    { n: 2, code: 'RTEGJM-DY42', party: 'p2', now: { no: 'ABC 2', eta: new Date('2027-01-04T09:30').toISOString() } },
   ])
   expect(p).not.toHaveProperty('vessel')
 })
 
 it('shows every truck of an answered booking', async () => {
-  const units = [truck(1, 'DBB', { no: 'ABC 1' }), { ...truck(2, 'JMB', { no: 'ABC 2' }), party: 'p2' }]
+  const units = [truck(1, 'PUEGDB-SC42', { no: 'ABC 1' }), { ...truck(2, 'RTEGJM-DY42', { no: 'ABC 2' }), party: 'p2' }]
   const page = await partOf(Booking, {
     booking: mine({ units, booking: { ...asked, answered: '2026-12-30T09:00:00Z' } }),
   })
@@ -133,7 +145,7 @@ it('saves the containers on their own, each with the details of its type', async
 })
 
 it('counts what is still empty, and keeps an empty box empty', () => {
-  const units = [truck(1, 'DBB', { no: 'A', loading: '2027-01-02' }), container(2, '20RF', ['temperature'])]
+  const units = [truck(1, 'PUEGDB-SC42', { no: 'A', loading: '2027-01-02' }), container(2, '20RF', ['temperature'])]
   const form = unitForm(units, { hours: ['eta'] })
   expect(lackingUnits(units, form)).toBe(4)
   expect(unitsToSave(units, form, { hours: ['eta'] })[0].now).toMatchObject({ no: 'A', eta: '', etd: '' })

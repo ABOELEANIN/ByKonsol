@@ -77,7 +77,7 @@ function Equipment({ m }: { m: NewLoad }) {
   return (
     <div style={card}>
       <div style={title}>EQUIPMENT</div>
-      <EquipmentBoxes list={m.list} form={m.form} set={m.setQty} />
+      <EquipmentBoxes list={m.list} form={m.form} set={m.setQty} mode={m.filter.mode} />
       {m.used.length > 0 && (
         <div style={{ ...dim, marginTop: 12 }}>
           <span>Behind the shipment number</span>:{' '}
