@@ -46,6 +46,7 @@ export type Invoice = InvoiceRow & {
 /** A job of the customer that can go on the invoice */
 export type Billable = {
   id: string
+  shipment: string
   no: string
   ref: string
   status: string
@@ -69,6 +70,7 @@ export type FormLine = {
 export type Form = {
   id: string
   customer: string
+  shipment: string
   no: string
   tax_paper: string
   due_days: string
@@ -76,16 +78,27 @@ export type Form = {
   note: string
   lines: FormLine[]
 }
+/** The shipments of these jobs, each once, with the invoices that they have already */
+export const shipmentsOf = (jobs: Billable[]) =>
+  [...new Map(jobs.map(j => [j.shipment, j.ref]))].map(([id, ref]) => {
+    const invoiced = jobs.flatMap(j => (j.shipment === id && j.invoiced ? j.invoiced.split(', ') : []))
+    return { id, ref, invoiced: [...new Set(invoiced)].join(', ') }
+  })
+/** The shipment to begin with: the one of the job from which the form was opened, or the only one there is */
+export const firstShipment = (jobs: Billable[], job?: string) => {
+  const all = shipmentsOf(jobs)
+  return jobs.find(j => j.id === job)?.shipment ?? (all.length === 1 ? all[0].id : '')
+}
 let last = 0
 const newLine = (of: Partial<FormLine>): FormLine => ({
   ...{ at: ++last, job: '', description: '', qty: '1', price: '', tax: '', cost: '', key: '', agreed: '' },
   ...of,
 })
 export const emptyForm = (customer: string): Form => ({
-  ...{ id: '', customer, no: '', tax_paper: '', due_days: '30', currency: 'EGP', note: '', lines: [] },
+  ...{ id: '', customer, shipment: '', no: '', tax_paper: '', due_days: '30', currency: 'EGP', note: '', lines: [] },
 })
 export const formOf = (i: Invoice): Form => ({
-  ...{ id: i.id, customer: i.customer_id, no: i.no ?? '', tax_paper: i.tax_paper ?? '' },
+  ...{ id: i.id, customer: i.customer_id, shipment: i.shipment, no: i.no ?? '', tax_paper: i.tax_paper ?? '' },
   ...{ due_days: String(i.due_days), currency: i.currency, note: i.note ?? '' },
   lines: i.lines.map(l =>
     newLine({
@@ -118,7 +131,7 @@ export const toClaim = (jobs: Billable[], currency: string): Claimable[] =>
   )
 /** A claim request as the database takes it: each line is one cost, with the amount that was paid */
 export const claimToSave = (
-  f: { id: string; customer: string; currency: string; due_days: string; note: string },
+  f: { id: string; customer: string; shipment: string; currency: string; due_days: string; note: string },
   costs: Claimable[],
 ) => ({
   ...{ ...f, kind: 'CLAIM' },
@@ -139,7 +152,7 @@ export function sums(lines: FormLine[]) {
 }
 /** The invoice as the database takes it */
 export const toSave = (f: Form) => ({
-  ...{ id: f.id, customer: f.customer, no: f.no, tax_paper: f.tax_paper, due_days: f.due_days },
+  ...{ id: f.id, customer: f.customer, shipment: f.shipment, no: f.no, tax_paper: f.tax_paper, due_days: f.due_days },
   ...{ currency: f.currency, note: f.note },
   lines: f.lines.map(({ job, description, qty, price, tax, cost, key }) => ({
     ...{ job, description, qty, price, tax, cost, key },
