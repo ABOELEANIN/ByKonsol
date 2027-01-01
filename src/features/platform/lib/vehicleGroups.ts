@@ -1,6 +1,6 @@
 // The vehicles, containers and ULDs in ICON LIBRARY and APP GRAPHICS SETTINGS: class, family and vehicle, each by its code and
 // description, as they stand in Master Data (docs/adr/0125).
-import { feetOf, pictureFile, unitName, type UnitName } from '@/shared/lib/unitPictures'
+import { drawnUnits, feetOf, pictureFile, unitName, type UnitName } from '@/shared/lib/unitPictures'
 import { drawnVehicles, vehicleName, type VehicleName } from '@/shared/lib/vehiclePictures'
 import type { Vehicle, Vehicles } from '@/shared/lib/vehicles'
 import type { Group } from './groups'
@@ -31,11 +31,17 @@ function picturesOf(v: Vehicle): { code: string; name: LibraryVehicle['name'] }[
   })
 }
 
-/** The vehicles of Master Data; when there are none, the ones with a picture, by their code */
+/** The code in the name of a picture: container-cndygp-45 is CNDYGP-45FT */
+const codeIn = (name: string) =>
+  name
+    .slice(name.indexOf('-') + 1)
+    .replace(/-\d+$/, feet => feet.concat('ft'))
+    .toUpperCase()
+/** The vehicles, containers and ULDs of Master Data; when there are none, the ones with a picture, by their code */
 export function libraryVehicles(all: Vehicles | null): LibraryVehicle[] {
   if (!all?.vehicles.length) {
-    const codes = drawnVehicles().map(name => ({ name, code: name.slice(6).toUpperCase() }))
-    return codes.map(v => ({ ...v, description: '', drawn: true, find: '' }))
+    const names = [...drawnVehicles(), ...drawnUnits()]
+    return names.map(name => ({ name, code: codeIn(name), description: '', drawn: true, find: '' }))
   }
   const list = new Map<string, LibraryVehicle>()
   for (const v of all.vehicles) {

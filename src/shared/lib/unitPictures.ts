@@ -15,6 +15,28 @@ const FIRST: Record<string, string> = {
   'cnflfr-40': '40fr',
   'cntklq-20': '20tk',
 }
+/** The containers that have pictures of their own beside these: the six letters, then the lengths in feet. New pictures of the
+ *  owner: add their letters here and in ULDS. */
+const CONTAINERS: Record<string, string> = {
+  cnacdd: '20',
+  cnacso: '20 40',
+  cnbkdr: '20',
+  cnbkpw: '20 30 45',
+  cndydm: '53',
+  cndygp: '10 45',
+  cndypw: '45',
+  cndyvt: '20',
+  cnflpl: '20 40',
+  cnopht: '20 40',
+  cntkgs: '20',
+}
+/** The ULDs that have pictures, by the letters after UL */
+const ULDS = [
+  ...['caaf', 'caak', 'caap', 'caav', 'caay', 'cabb', 'cabz', 'cake'],
+  ...['cakh', 'calf', 'cama', 'camd', 'camf', 'camp', 'cqaf', 'cqak'],
+  ...['cqay', 'cqke', 'cqkh', 'cqlf', 'cqmf', 'ppag', 'ppbj', 'ppga'],
+  ...['ppkc', 'ppla', 'ppmc', 'ppra', 'ppyb', 'trap', 'trkn', 'trlp'],
+]
 /** The nearest kind for the families of containers: cooled, open at the top, flat, tank. All others are closed. */
 const KINDS: Record<string, string> = { cl: 'rf', op: 'ot', fl: 'fr', tk: 'tk' }
 /** ULDs that look like another one */
@@ -22,6 +44,14 @@ const SAME: Record<string, string> = { ulclak: 'ulcaak', ulclay: 'ulcaay', ulppg
 
 const CONTAINER = /^(CN[A-Z]{4})-(\d\d)([A-Z0-9]{2})$/i
 const ULD = /^UL[A-Z]{4}$/i
+
+/** Every container and ULD whose pictures come with the app under the name of its code */
+export const drawnUnits = (): UnitName[] => [
+  ...Object.entries(CONTAINERS).flatMap(([base, all]) =>
+    all.split(' ').map((feet): UnitName => `container-${base}-${feet}`),
+  ),
+  ...ULDS.map((type): UnitName => `uld-ul${type}`),
+]
 
 /** The length of a container in feet, from CNDYGP-45HC or 45HC; 0 when the code does not say it */
 export function feetOf(code: string | null | undefined): number {
@@ -51,8 +81,8 @@ function nearest(base: string, feet: number) {
 
 /** The file that shows a vehicle, a container or a ULD, by the name of its picture; every other name is a file itself */
 export function pictureFile(name: string): string {
-  if (name.startsWith('uld-')) return 'mode-afr'
+  if (name.startsWith('uld-')) return ULDS.includes(name.slice(6)) ? name : 'mode-afr'
   const [, base, feet] = /^container-(cn[a-z]{4})-(\d\d)$/.exec(name) ?? []
-  if (base) return nearest(base, +feet)
+  if (base) return CONTAINERS[base]?.includes(feet) ? name : nearest(base, +feet)
   return (name.startsWith('truck-') && vehicleFile(name.slice(6))) || name
 }

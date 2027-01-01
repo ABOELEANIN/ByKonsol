@@ -7,6 +7,7 @@ import { findIcons, iconEntries } from '@/features/platform/lib/iconUses'
 import { EQUIPMENT_CODES } from '@/shared/lib/equipment'
 import { ownIconsCss } from '@/shared/lib/ownIcons'
 import { loadIcon, modesOf } from '@/shared/lib/loadTypes'
+import { drawnUnits } from '@/shared/lib/unitPictures'
 import { drawnVehicles } from '@/shared/lib/vehiclePictures'
 import { COMPLIANCE_ICONS, GROUP_ICONS, MODULE_ICONS, NEEDED_ICONS, PAGE_ICONS, pictureOf } from '@/shared/ui/iconMap'
 import { ICON_NAMES } from '@/shared/ui/iconNames'
@@ -62,7 +63,9 @@ it('every mode of transport and type of equipment has a picture, a step of weigh
 
 it('ICON LIBRARY lists every icon once, with the place that shows it', () => {
   const all = iconEntries()
-  expect(new Set(all.map(i => i.name)).size).toBe(ICON_NAMES.length + NEEDED_ICONS.length + drawnVehicles().length)
+  expect(new Set(all.map(i => i.name)).size).toBe(
+    ICON_NAMES.length + NEEDED_ICONS.length + drawnVehicles().length + drawnUnits().length,
+  )
   expect(all.filter(i => !i.uses.length).map(i => i.name)).toEqual([])
   const shipments = all.find(i => i.name === 'shipments')
   expect(shipments?.uses).toEqual([
