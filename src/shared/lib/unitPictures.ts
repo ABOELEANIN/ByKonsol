@@ -21,11 +21,13 @@ const KINDS: Record<string, string> = { cl: 'rf', op: 'ot', fl: 'fr', tk: 'tk' }
 const SAME: Record<string, string> = { ulclak: 'ulcaak', ulclay: 'ulcaay', ulppgf: 'ulppga' }
 
 const CONTAINER = /^(CN[A-Z]{4})-(\d\d)([A-Z0-9]{2})$/i
-const ULD = /^(UL[A-Z]{4})(-[A-Z0-9]{4})?$/i
+const ULD = /^UL[A-Z]{4}$/i
 
 /** The length of a container in feet, from CNDYGP-45HC or 45HC; 0 when the code does not say it */
-export const feetOf = (code: string | null | undefined) =>
-  +(/^(?:CN[A-Z]{4}-)?(\d\d)[A-Z0-9]{2}$/i.exec(code ?? '')?.[1] ?? 0)
+export function feetOf(code: string | null | undefined): number {
+  const size = (code ?? '').replace(/^CN[A-Z]{4}-/i, '')
+  return +(/^(\d\d)[A-Z0-9]{2}$/i.exec(size)?.[1] ?? 0)
+}
 
 export type UnitName = `container-${string}` | `uld-${string}`
 function containerName(base: string, feet: string, end: string): UnitName {
@@ -37,8 +39,8 @@ export function unitName(code: string | null | undefined): UnitName | undefined 
   const small = (code ?? '').toLowerCase()
   const container = CONTAINER.exec(small)
   if (container) return containerName(container[1], container[2], container[3])
-  const uld = ULD.exec(small)?.[1]
-  return uld ? `uld-${SAME[uld] ?? uld}` : undefined
+  const [uld, side = 'main'] = small.split('-', 2)
+  return ULD.test(uld) && /^[a-z0-9]{4}$/.test(side) ? `uld-${SAME[uld] ?? uld}` : undefined
 }
 
 /** The nearest picture there is for a container without one: its kind, and 20 or 40 ft */
