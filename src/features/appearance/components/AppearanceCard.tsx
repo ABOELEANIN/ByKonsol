@@ -351,7 +351,7 @@ export default function AppearanceCard() {
   } = useThemes()
 
   return (
-    <SettingsCard id="appearance" icon="dark-mode" title="APPEARANCE SETTINGS">
+    <SettingsCard id="appearance" icon="dark-mode" title="APPEARANCE SETTINGS" inside>
       <div data-byk-ap="">
         <div style={{ ...block, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span style={label}>THEME</span>
