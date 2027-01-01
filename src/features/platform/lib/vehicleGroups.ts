@@ -15,9 +15,9 @@ export type LibraryVehicle = {
 
 const DRAWN = new Set<string>(drawnVehicles())
 
-/** The vehicles of Master Data; when they did not come, the ones with a picture, by their code */
+/** The vehicles of Master Data; when there are none, the ones with a picture, by their code */
 export function libraryVehicles(all: Vehicles | null): LibraryVehicle[] {
-  if (!all) {
+  if (!all?.vehicles.length) {
     const codes = drawnVehicles().map(name => ({ name, code: name.slice(6).toUpperCase() }))
     return codes.map(v => ({ ...v, description: '', drawn: true, find: '' }))
   }
