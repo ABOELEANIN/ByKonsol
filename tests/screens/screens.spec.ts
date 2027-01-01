@@ -9817,6 +9817,7 @@ test('an external organization asks to become a Portal Customer: refused, asked 
   const open = asks.getByRole('button', { name: 'UPGRADE TO PORTAL CUSTOMER' })
   const drawer = asks.getByRole('dialog', { name: 'UPGRADE TO PORTAL CUSTOMER' })
   const send = drawer.getByRole('button', { name: 'SEND REQUEST' })
+  await openBlock(asks, 'person')
   await open.click()
   await drawer.getByRole('button', { name: 'CANCEL' }).click()
   await open.click()
