@@ -8,6 +8,7 @@ import {
   type Flow,
   lookOf,
   nextOf,
+  RULE_FIELDS,
   scopeFields,
   type Start,
   stepFields,
@@ -123,7 +124,7 @@ function PlainWindow({ title, w, save, busy, specs }: Form & { specs: Specs }) {
 /** Every window that changes something */
 export function Windows({ m }: { m: Loaded }) {
   const { authorities } = m.home
-  const { start, step, units, days, exempt, code, busy } = m
+  const { start, step, units, days, exempt, code, rule, busy } = m
   return (
     <>
       {start.row && <StartWindow s={start.row} m={m} />}
@@ -138,6 +139,7 @@ export function Windows({ m }: { m: Loaded }) {
         {...{ title: 'HS CODE OF AN AUTHORITY', w: code, save: m.saveCode, busy }}
         specs={scopeFields(authorities)}
       />
+      <PlainWindow {...{ title: 'LAST DAYS', w: rule, save: m.saveRule, busy }} specs={RULE_FIELDS} />
     </>
   )
 }

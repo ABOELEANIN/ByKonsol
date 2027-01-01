@@ -7,6 +7,9 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- COMPANY PROFILE has a first and a last day for each trade capacity. New shipments are offered only the capacities that count today.
+- The Portal Super Admin adds and removes ports of the new export system on CUSTOMS OFFICES, and changes the last days of GOEIC and NTRA on GOEIC AND NTRA.
+- The yearly report lists goods of a bonded warehouse as goods under customs.
 - Customs brokers have a score in percent: half for a release within three days of lodging, a quarter for declarations without a correction and a quarter for declarations without a penalty. CONTROL TOWER shows it for all brokers together, and the report Performance of customs brokers for each of them.
 - Customs finance, compliance and disputes, customs reconciliation, and the menu areas MYCOMPLIANCE and MYFINANCES have pictures of their own.
 - The side menu has five areas: SHARED DATA, MYLOGISTICS, MYCUSTOMS, MYCOMPLIANCE and MYFINANCES, each with its groups inside. Import and export have lines of their own for shipments, customs files and declarations, and temporary admission, drawback, machinery, refused goods and export support open from their own line. A module that is off takes its lines away. OPEN STEPS also reminds of paying an assessment, of using a new invoice in the customs value and of entering the costs of a released import.

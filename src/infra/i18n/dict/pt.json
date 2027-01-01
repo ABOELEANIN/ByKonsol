@@ -15529,5 +15529,20 @@
   "WITHOUT CORRECTION, %": "SEM CORREÇÃO, %",
   "WITHOUT PENALTY, %": "SEM MULTA, %",
   "SCORE, %": "PONTUAÇÃO, %",
-  "Half for a release within three days of lodging, a quarter for no corrections, a quarter for no penalties.": "Metade pela autorização de saída em até três dias após a apresentação, um quarto por não haver correções e um quarto por não haver multas."
+  "Half for a release within three days of lodging, a quarter for no corrections, a quarter for no penalties.": "Metade pela autorização de saída em até três dias após a apresentação, um quarto por não haver correções e um quarto por não haver multas.",
+  "HS CODES AND LAST DAYS": "CÓDIGOS SH E ÚLTIMOS DIAS",
+  "No last days yet.": "Ainda não há últimos dias.",
+  "DAYS FOR FOOD": "DIAS PARA ALIMENTOS",
+  "Only when it is different": "Somente se for diferente",
+  "Without a last day a capacity counts until you take it away.": "Sem último dia, uma qualidade vale até que a retire.",
+  "New shipments are not offered these capacities today:": "Estas qualidades não são oferecidas hoje a novos embarques:",
+  "ADD PORT": "ADICIONAR PORTO",
+  "PORTS OF THE NEW EXPORT SYSTEM": "PORTOS DO NOVO SISTEMA DE EXPORTAÇÃO",
+  "Exports from these ports need three more papers in the customs file: the empty container permit, the stowage list and number 46.": "As exportações destes portos precisam de mais três documentos no processo aduaneiro: a licença do contentor vazio, a lista de estiva e o número 46.",
+  "No port yet.": "Ainda não há portos.",
+  "NEW EXPORT SYSTEM": "NOVO SISTEMA DE EXPORTAÇÃO",
+  "Choose a port of Egypt from the list": "Escolha um porto do Egito na lista",
+  "Enter the port on the day the system starts there": "Introduza o porto no dia em que o sistema começa lá",
+  "Enter a whole number of days": "Introduza um número inteiro de dias",
+  "Enter the source": "Introduza a fonte"
 }

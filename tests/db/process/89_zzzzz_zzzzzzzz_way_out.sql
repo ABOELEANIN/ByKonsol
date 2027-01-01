@@ -138,3 +138,20 @@ do $$ begin perform t.do(t.cf_item('WO-D', 'STOWAGE', '{"status": "DONE", "refer
 reset role;
 update public.shipments set port_of_loading = 'EGALY' where id = t.id('WO-D');
 select t.ok('export papers', 'another port: only what somebody wrote stays', t.wo_steps('WO-D') = 'STOWAGE', t.wo_steps('WO-D'));
+
+-- ---------- the ports of the new export system (docs/adr/0115) ----------
+create function t.wo_port(code text, since date) returns text language sql immutable as $$ select format('select public.fn_export_port_save(%L, %L)', code, since) $$;
+grant execute on function t.wo_port(text, date) to public;
+set role authenticated;
+select t.as_person('manager');
+select t.ok('export papers', 'everybody of Customs reads the ports', public.fn_export_ports() ->> 'super' = 'false' and jsonb_path_exists(public.fn_export_ports(), '$.ports[*] ? (@.code == "EGSOK" && @.since == "2026-07-18")'), public.fn_export_ports()::text);
+select t.refused('no right', 'a manager adds a port of the new export system', t.wo_port('EGALY', '2026-01-01'), 'Only the Portal Super Admin');
+select t.as_person('two_factor_super');
+select t.refused('wrong input', 'a port of another country', t.wo_port('ITGOA', '2026-01-01'), 'port of Egypt');
+select t.refused('wrong input', 'a port before its day', t.wo_port('EGALY', '2099-01-01'), 'on the day the system starts there');
+select t.refused('wrong input', 'a port that is not in the list is taken away', t.wo_port('EGALY', null), 'not found');
+do $$ begin perform t.do(t.wo_port('EGALY', '2026-01-01')); end $$;
+select t.ok('export papers', 'a new port: the open files of its exports ask for the three papers', t.wo_steps('WO-A') = 'EMPTY_PERMIT NUMBER_FORTY_SIX STOWAGE', t.wo_steps('WO-A'));
+do $$ begin perform t.do(t.wo_port('EGALY', null)); end $$;
+select t.ok('export papers', 'taken away: they go, and what somebody wrote stays', t.wo_steps('WO-A') = '' and t.wo_steps('WO-D') = 'STOWAGE', t.wo_steps('WO-A'));
+reset role;

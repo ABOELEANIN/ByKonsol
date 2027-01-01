@@ -15529,5 +15529,20 @@
   "WITHOUT CORRECTION, %": "无更正，%",
   "WITHOUT PENALTY, %": "无罚款，%",
   "SCORE, %": "得分，%",
-  "Half for a release within three days of lodging, a quarter for no corrections, a quarter for no penalties.": "申报后三天内放行占一半，无更正占四分之一，无罚款占四分之一。"
+  "Half for a release within three days of lodging, a quarter for no corrections, a quarter for no penalties.": "申报后三天内放行占一半，无更正占四分之一，无罚款占四分之一。",
+  "HS CODES AND LAST DAYS": "HS编码和截止日",
+  "No last days yet.": "尚无截止日。",
+  "DAYS FOR FOOD": "食品的天数",
+  "Only when it is different": "仅在不同时填写",
+  "Without a last day a capacity counts until you take it away.": "没有最后一天时，该身份在您取消之前一直有效。",
+  "New shipments are not offered these capacities today:": "今天新货运不可选择这些身份：",
+  "ADD PORT": "添加港口",
+  "PORTS OF THE NEW EXPORT SYSTEM": "新出口系统的港口",
+  "Exports from these ports need three more papers in the customs file: the empty container permit, the stowage list and number 46.": "从这些港口出口时，海关档案还需要三份文件：空箱许可、装箱清单和46号。",
+  "No port yet.": "尚无港口。",
+  "NEW EXPORT SYSTEM": "新出口系统",
+  "Choose a port of Egypt from the list": "请从列表中选择埃及的港口",
+  "Enter the port on the day the system starts there": "请在系统于该港口启用当天录入该港口",
+  "Enter a whole number of days": "请输入整数天数",
+  "Enter the source": "请输入来源"
 }

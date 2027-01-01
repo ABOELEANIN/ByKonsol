@@ -15529,5 +15529,20 @@
   "WITHOUT CORRECTION, %": "DÜZELTMESİZ, %",
   "WITHOUT PENALTY, %": "CEZASIZ, %",
   "SCORE, %": "PUAN, %",
-  "Half for a release within three days of lodging, a quarter for no corrections, a quarter for no penalties.": "Yarısı tescilden sonra üç gün içinde serbest bırakma, dörtte biri düzeltme olmaması, dörtte biri ceza olmaması içindir."
+  "Half for a release within three days of lodging, a quarter for no corrections, a quarter for no penalties.": "Yarısı tescilden sonra üç gün içinde serbest bırakma, dörtte biri düzeltme olmaması, dörtte biri ceza olmaması içindir.",
+  "HS CODES AND LAST DAYS": "GTİP KODLARI VE SON GÜNLER",
+  "No last days yet.": "Henüz son gün yok.",
+  "DAYS FOR FOOD": "GIDA İÇİN GÜN SAYISI",
+  "Only when it is different": "Yalnızca farklıysa",
+  "Without a last day a capacity counts until you take it away.": "Son gün yoksa bir sıfat siz kaldırana kadar geçerlidir.",
+  "New shipments are not offered these capacities today:": "Bu sıfatlar bugün yeni sevkiyatlara sunulmuyor:",
+  "ADD PORT": "LİMAN EKLE",
+  "PORTS OF THE NEW EXPORT SYSTEM": "YENİ İHRACAT SİSTEMİNİN LİMANLARI",
+  "Exports from these ports need three more papers in the customs file: the empty container permit, the stowage list and number 46.": "Bu limanlardan yapılan ihracatta gümrük dosyasına üç belge daha gerekir: boş konteyner izni, istif listesi ve 46 numarası.",
+  "No port yet.": "Henüz liman yok.",
+  "NEW EXPORT SYSTEM": "YENİ İHRACAT SİSTEMİ",
+  "Choose a port of Egypt from the list": "Listeden Mısır’daki bir limanı seçin",
+  "Enter the port on the day the system starts there": "Limanı, sistemin orada başladığı gün girin",
+  "Enter a whole number of days": "Gün sayısını tam sayı olarak girin",
+  "Enter the source": "Kaynağı girin"
 }

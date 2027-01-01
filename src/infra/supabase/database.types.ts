@@ -3582,6 +3582,16 @@ export type Database = {
         }
         Returns: boolean
       }
+      fn_authority_day_list: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_authority_day_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
       fn_authority_days_save: {
         Args: {
           p: JsonInput | null
@@ -4783,6 +4793,17 @@ export type Database = {
           p_consumption_id: number | null
         }
         Returns: number
+      }
+      fn_export_port_save: {
+        Args: {
+          p_port: string | null
+          p_since: string | null
+        }
+        Returns: undefined
+      }
+      fn_export_ports: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
       }
       fn_export_receipt_save: {
         Args: {

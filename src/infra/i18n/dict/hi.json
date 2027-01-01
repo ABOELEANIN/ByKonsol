@@ -15529,5 +15529,20 @@
   "WITHOUT CORRECTION, %": "बिना सुधार, %",
   "WITHOUT PENALTY, %": "बिना जुर्माना, %",
   "SCORE, %": "अंक, %",
-  "Half for a release within three days of lodging, a quarter for no corrections, a quarter for no penalties.": "आधा हिस्सा दाखिल करने के तीन दिन के भीतर रिहाई का, एक चौथाई कोई सुधार न होने का और एक चौथाई कोई जुर्माना न होने का।"
+  "Half for a release within three days of lodging, a quarter for no corrections, a quarter for no penalties.": "आधा हिस्सा दाखिल करने के तीन दिन के भीतर रिहाई का, एक चौथाई कोई सुधार न होने का और एक चौथाई कोई जुर्माना न होने का।",
+  "HS CODES AND LAST DAYS": "एचएस कोड और अंतिम दिन",
+  "No last days yet.": "अभी कोई अंतिम दिन नहीं है।",
+  "DAYS FOR FOOD": "खाद्य पदार्थों के लिए दिन",
+  "Only when it is different": "केवल अलग होने पर",
+  "Without a last day a capacity counts until you take it away.": "अंतिम दिन के बिना कोई हैसियत तब तक मान्य रहती है जब तक आप उसे हटा न दें।",
+  "New shipments are not offered these capacities today:": "ये हैसियतें आज नए शिपमेंट को नहीं दी जातीं:",
+  "ADD PORT": "बंदरगाह जोड़ें",
+  "PORTS OF THE NEW EXPORT SYSTEM": "नई निर्यात प्रणाली के बंदरगाह",
+  "Exports from these ports need three more papers in the customs file: the empty container permit, the stowage list and number 46.": "इन बंदरगाहों से निर्यात के लिए सीमा शुल्क फ़ाइल में तीन और दस्तावेज़ चाहिए: खाली कंटेनर परमिट, स्टोवेज सूची और नंबर 46।",
+  "No port yet.": "अभी कोई बंदरगाह नहीं है।",
+  "NEW EXPORT SYSTEM": "नई निर्यात प्रणाली",
+  "Choose a port of Egypt from the list": "सूची से मिस्र का कोई बंदरगाह चुनें",
+  "Enter the port on the day the system starts there": "बंदरगाह उसी दिन दर्ज करें जिस दिन वहाँ प्रणाली शुरू हो",
+  "Enter a whole number of days": "दिनों की पूर्ण संख्या दर्ज करें",
+  "Enter the source": "स्रोत दर्ज करें"
 }
