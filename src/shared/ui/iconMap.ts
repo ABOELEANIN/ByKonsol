@@ -24,7 +24,7 @@ const REDRAWN: Partial<Record<IconName, string>> = {
 export function pictureOf(name: IconName): string | null {
   const needed = NEEDED_ICONS.find(n => n.name === name)
   if (needed) return needed.standIn ?? null
-  return REDRAWN[name] ?? vehicleFile('icon', name.replace('truck-', '')) ?? name
+  return REDRAWN[name] ?? vehicleFile(name.replace('truck-', '')) ?? name
 }
 
 export const PAGE_ICONS: Record<string, IconName> = {

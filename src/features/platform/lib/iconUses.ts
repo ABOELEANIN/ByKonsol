@@ -12,14 +12,16 @@ import {
   PAGE_ICONS,
   type IconName,
 } from '@/shared/ui/iconMap'
-import { drawnVehicles } from '@/shared/lib/vehiclePictures'
+import type { Vehicles } from '@/shared/lib/vehicles'
 import { ICON_NAMES } from '@/shared/ui/iconNames'
 import { FIELD_ICONS, WEBSITE_ICONS, WORKFLOW_ICONS } from '@/shared/ui/toolIcons'
 import { grouped, holds, type Group } from './groups'
+import { libraryVehicles, vehicleGroups, type LibraryVehicle } from './vehicleGroups'
 
 /** `place` and `label` are interface texts; an icon without a label is told apart by its place. */
 export type IconUse = { place: string; label?: string; area?: string }
-export type IconEntry = { name: IconName; needed: boolean; uses: IconUse[] }
+/** `vehicle`: the icon of a vehicle, which goes by its code and description */
+export type IconEntry = { name: IconName; needed: boolean; uses: IconUse[]; vehicle?: LibraryVehicle }
 
 const WORKFLOW_LABELS: Record<keyof typeof WORKFLOW_ICONS, string> = {
   START: 'TRIGGER',
@@ -121,7 +123,7 @@ const BUTTONS: [IconName, IconUse][] = [
 /** The order of the groups; one that is not named here comes first */
 const PLACES = [
   ...['Side menu', 'ALL SETTINGS', 'ADMIN PANEL', ...MODULE_GROUPS.map(g => g.title), 'THE PLAN', 'MY MAP'],
-  ...['Mode of transport', 'Load type', 'Truck type', 'EQUIPMENT TYPES', 'Workflow editor', 'Form builder'],
+  ...['Mode of transport', 'Load type', 'VEHICLES', 'EQUIPMENT TYPES', 'Workflow editor', 'Form builder'],
   ...['Buttons', 'Page', 'Website'],
 ]
 
@@ -142,7 +144,7 @@ function addMenu(add: Add) {
     })
 }
 
-export function iconEntries(): IconEntry[] {
+export function iconEntries(all: Vehicles | null = null): IconEntry[] {
   const uses = new Map<IconName, IconUse[]>()
   const add: Add = (name, use) => {
     if (!name) return
@@ -160,18 +162,29 @@ export function iconEntries(): IconEntry[] {
   for (const [name, use] of BUTTONS) add(name, use)
   LOAD_TYPES.forEach(l => add(l.icon, { place: 'Load type', label: l.label }))
   OTHER_MODES.forEach(m => add(m.icon, { place: 'Mode of transport', label: m.label }))
-  const vehicles = drawnVehicles('icon')
-  for (const name of vehicles) add(name, { place: 'Truck type', label: name.slice(6).toUpperCase() })
   for (const name of Object.values(WEBSITE_ICONS)) add(name, { place: 'Website' })
   const needed = NEEDED_ICONS.map(n => ({ name: n.name, needed: true, uses: [{ place: n.place, label: n.label }] }))
-  return [...needed, ...[...ICON_NAMES, ...vehicles].map(name => ({ name, needed: false, uses: uses.get(name) ?? [] }))]
+  const vehicles = libraryVehicles(all).map(vehicle => ({
+    ...{ name: vehicle.name, needed: !vehicle.drawn, vehicle },
+    uses: [{ place: 'VEHICLES', label: vehicle.description }],
+  }))
+  return [...needed, ...ICON_NAMES.map(name => ({ name, needed: false, uses: uses.get(name) ?? [] })), ...vehicles]
 }
 
 /** The groups of ICON LIBRARY: what is missing, then every icon under the place that shows it first. The icons of the side
- *  menu stand under their menu group. */
-export function iconGroups(all: IconEntry[], uploaded: (name: string) => boolean): Group<IconEntry>[] {
+ *  menu stand under their menu group, the vehicles under class and family, also one that has no picture yet. */
+export function iconGroups(
+  all: IconEntry[],
+  uploaded: (name: string) => boolean,
+  vehicles: Vehicles | null = null,
+): Group<IconEntry>[] {
   const missing = all.filter(i => i.needed && !uploaded(i.name))
-  const there = all.filter(i => !missing.includes(i))
+  const there = all.filter(i => !missing.includes(i) && !i.vehicle)
+  const ofVehicles = vehicleGroups(
+    vehicles,
+    all.filter(i => i.vehicle),
+    i => i.vehicle!,
+  )
   const pathOf = ({ uses: [use] }: IconEntry) => {
     if (use.area) return [use.place, use.area]
     return [use.label === 'ALL SETTINGS' ? use.label : use.place]
@@ -182,14 +195,21 @@ export function iconGroups(all: IconEntry[], uploaded: (name: string) => boolean
       hint: 'These places have no picture of their own yet. New pages are added here as the app grows. Until you upload a picture, the nearest icon or a simple sign is shown.',
       items: missing,
     },
-    ...grouped(there, pathOf).sort((a, b) => PLACES.indexOf(a.title) - PLACES.indexOf(b.title)),
+    ...[...grouped(there, pathOf), { title: 'VEHICLES', inner: ofVehicles }].sort(
+      (a, b) => PLACES.indexOf(a.title) - PLACES.indexOf(b.title),
+    ),
   ]
 }
 
 /** The icons whose name, place or label holds every word typed; `t` gives the texts in the language on screen. */
 export function findIcons(list: IconEntry[], typed: string, t: (s: string) => string): IconEntry[] {
   return list.filter(i => {
-    const text = [i.name, ...i.uses.flatMap(u => [u.place, u.label ?? '', t(u.place), u.label ? t(u.label) : ''])]
+    const text = [
+      i.name,
+      i.vehicle?.code,
+      i.vehicle?.find,
+      ...i.uses.flatMap(u => [u.place, u.label ?? '', t(u.place), u.label ? t(u.label) : '']),
+    ]
     return holds(text.join(' '), typed)
   })
 }
