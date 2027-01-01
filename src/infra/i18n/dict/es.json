@@ -15740,5 +15740,12 @@
   "This is not a valid ULD number: three letters, four or five digits and the two signs of its owner": "No es un número de ULD válido: tres letras, cuatro o cinco dígitos y los dos signos de su propietario",
   "10 ft": "10 pies",
   "30 ft": "30 pies",
-  "53 ft": "53 pies"
+  "53 ft": "53 pies",
+  "MY ACCOUNT SETTINGS": "AJUSTES DE MI CUENTA",
+  "My Account Settings": "Ajustes de mi cuenta",
+  "Time zone": "Zona horaria",
+  "User modules": "Módulos de usuarios",
+  "Documents": "Documentos",
+  "Choose which cards you see below. This is only for you, and hiding a card changes none of its settings.": "Elija qué tarjetas ve abajo. Es solo para usted, y ocultar una tarjeta no cambia ninguno de sus ajustes.",
+  "The DOCUMENT SETTINGS page opens only from this card. Tick it to reach the page.": "La página AJUSTES DE DOCUMENTOS solo se abre desde esta tarjeta. Márquela para llegar a la página."
 }

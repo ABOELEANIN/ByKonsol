@@ -19,7 +19,7 @@ vi.mock('next/navigation', () => ({
 import { POST as aiBox } from '@/app/api/flow/ai/route'
 import { GET as search } from '@/app/api/search/route'
 import { featureAllows, FeatureGate, useModuleBadgeSplit } from '@/features/company/components/Features'
-import FeatureSettings from '@/features/company/components/FeatureSettings'
+import { CommunicationSettings } from '@/features/company/components/FeatureSettings'
 import InvoiceDrawer from '@/features/customs/components/InvoiceDrawer'
 import { InspectDrawer, RunPicker } from '@/features/flows/components/FlowDebug'
 import { useInboxFolders } from '@/features/messaging/components/useInboxFolders'
@@ -391,18 +391,17 @@ describe('what an organization has switched on', () => {
       'rpc.fn_features_get': { features, can_edit: true },
       'rpc.fn_feature_save': { features: [feat('MAIL', false), feat('MAIL_P', true, 'MAIL')] },
     })
-    const p = await draw(FeatureSettings, { channels: { email: 'mailboxes', whatsapp: 'phone' } })
-    expect(p.text()).toMatch(/COMMUNICATION SETTINGS.*OPEN DOCUMENT SETTINGS/)
+    const p = await draw(CommunicationSettings, { channels: { email: 'mailboxes', whatsapp: 'phone' } })
+    expect(p.text()).toContain('COMMUNICATION SETTINGS')
     const flip = (name: string) => click(p.at.querySelector(`[aria-label="${name}"]`))
     await flip('Personal mailbox')
     expect(server.last('rpc.fn_feature_save', 'call')).toEqual({ p_code: 'MAIL_P', p_on: true })
-    expect(p.text()).not.toContain('OPEN')
     server.answers['rpc.fn_feature_save'] = NO
     await flip('COMMUNICATION')
     expect(p.text()).toContain('Not allowed')
     await p.leave()
     start({ 'rpc.fn_features_get': NO })
-    const none = await draw(FeatureSettings, { channels: { email: 'mailboxes', whatsapp: 'phone' } })
+    const none = await draw(CommunicationSettings, { channels: { email: 'mailboxes', whatsapp: 'phone' } })
     server.answers['rpc.fn_features_get'] = { can_edit: false }
     await click(none.at.querySelector('button'))
     expect(none.text()).toContain('mailboxes')

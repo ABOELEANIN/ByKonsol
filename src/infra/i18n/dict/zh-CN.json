@@ -15740,5 +15740,12 @@
   "This is not a valid ULD number: three letters, four or five digits and the two signs of its owner": "这不是有效的 ULD 编号：三个字母、四或五位数字以及所有者的两位代码",
   "10 ft": "10 英尺",
   "30 ft": "30 英尺",
-  "53 ft": "53 英尺"
+  "53 ft": "53 英尺",
+  "MY ACCOUNT SETTINGS": "我的账户设置",
+  "My Account Settings": "我的账户设置",
+  "Time zone": "时区",
+  "User modules": "用户模块",
+  "Documents": "文件",
+  "Choose which cards you see below. This is only for you, and hiding a card changes none of its settings.": "选择您在下方看到的卡片。此选择仅对您有效，隐藏卡片不会更改其任何设置。",
+  "The DOCUMENT SETTINGS page opens only from this card. Tick it to reach the page.": "“文档设置”页面只能从此卡片打开。勾选它即可进入该页面。"
 }

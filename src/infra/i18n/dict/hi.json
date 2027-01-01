@@ -15740,5 +15740,12 @@
   "This is not a valid ULD number: three letters, four or five digits and the two signs of its owner": "यह मान्य ULD नंबर नहीं है: तीन अक्षर, चार या पाँच अंक और मालिक के दो चिह्न",
   "10 ft": "10 फ़ुट",
   "30 ft": "30 फ़ुट",
-  "53 ft": "53 फ़ुट"
+  "53 ft": "53 फ़ुट",
+  "MY ACCOUNT SETTINGS": "मेरी खाता सेटिंग्स",
+  "My Account Settings": "मेरी खाता सेटिंग्स",
+  "Time zone": "समय क्षेत्र",
+  "User modules": "उपयोगकर्ता मॉड्यूल",
+  "Documents": "दस्तावेज़",
+  "Choose which cards you see below. This is only for you, and hiding a card changes none of its settings.": "चुनें कि नीचे कौन-से कार्ड दिखें। यह केवल आपके लिए है, और कार्ड छिपाने से उसकी कोई सेटिंग नहीं बदलती।",
+  "The DOCUMENT SETTINGS page opens only from this card. Tick it to reach the page.": "दस्तावेज़ सेटिंग्स पेज केवल इसी कार्ड से खुलता है। पेज तक पहुँचने के लिए इसे चुनें।"
 }

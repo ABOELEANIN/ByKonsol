@@ -15740,5 +15740,12 @@
   "This is not a valid ULD number: three letters, four or five digits and the two signs of its owner": "올바른 ULD 번호가 아닙니다: 문자 3자, 숫자 4~5자리, 소유자 기호 2자",
   "10 ft": "10피트",
   "30 ft": "30피트",
-  "53 ft": "53피트"
+  "53 ft": "53피트",
+  "MY ACCOUNT SETTINGS": "내 계정 설정",
+  "My Account Settings": "내 계정 설정",
+  "Time zone": "시간대",
+  "User modules": "사용자 모듈",
+  "Documents": "문서",
+  "Choose which cards you see below. This is only for you, and hiding a card changes none of its settings.": "아래에 표시할 카드를 선택하세요. 이 선택은 본인에게만 적용되며, 카드를 숨겨도 설정은 바뀌지 않습니다.",
+  "The DOCUMENT SETTINGS page opens only from this card. Tick it to reach the page.": "문서 설정 페이지는 이 카드에서만 열립니다. 페이지로 가려면 이 카드를 선택하세요."
 }

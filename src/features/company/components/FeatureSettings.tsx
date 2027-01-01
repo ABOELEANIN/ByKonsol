@@ -121,11 +121,11 @@ function Communication({ a, channels }: { a: Switches; channels: Channels }) {
   )
 }
 
-/** `company` = the organization that the Portal Super Admin picked. The link is not there then: the page opens for the person's
- *  own organization. */
+/** The only way to the page DOCUMENT SETTINGS, which has no line in the menu. `company` = the organization that the Portal Super
+ *  Admin picked. The link is not there then: the page opens for the person's own organization. */
 function Documents({ a, company }: { a: Switches; company?: string }) {
   return (
-    <SettingsCard id="documents" icon="document-settings" title="DOCUMENT SETTINGS">
+    <SettingsCard id="documents" icon="document-settings" title="DOCUMENT SETTINGS" inside>
       <div style={note}>
         Header, footer, stamp, signature and watermark for printed documents. When off, the DOCUMENT SETTINGS page is
         hidden for every user of the organization; saved settings are kept.
@@ -136,8 +136,8 @@ function Documents({ a, company }: { a: Switches; company?: string }) {
           ...{ justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' },
         }}
       >
-        <Row a={a} code="DOC" />
-        {a.get('DOC')?.saved && !company && (
+        {a.may && <Row a={a} code="DOC" />}
+        {a.on('DOC') && !company && (
           <Link href="/document-settings" style={btn}>
             OPEN DOCUMENT SETTINGS
           </Link>
@@ -147,15 +147,26 @@ function Documents({ a, company }: { a: Switches; company?: string }) {
   )
 }
 
-/** Settings page. The switches are only for the organization's Logistics Manager, and the Portal Super Admin for the `company`
- *  they picked. */
-export default function FeatureSettings({ company, channels }: { company?: string; channels: Channels }) {
+/** The switches are only for the organization's Logistics Manager, and the Portal Super Admin for the `company` they picked. */
+export function CommunicationSettings({ company, channels }: { company?: string; channels: Channels }) {
   const a = useSwitches(company)
   return (
-    <div style={{ display: 'contents' }}>
+    <>
       <Communication a={a} channels={channels} />
-      {a.may && <Documents a={a} company={company} />}
       {a.node}
-    </div>
+    </>
+  )
+}
+
+/** Stands in MY ACCOUNT SETTINGS, for everybody who may open the page. Only the same people have the switch. */
+export function DocumentSettings({ company }: { company?: string }) {
+  const a = useSwitches(company)
+  if (a.unread) return <NoAnswer why={a.unread} again={() => void a.load()} />
+  if (!a.get('DOC')) return null
+  return (
+    <>
+      <Documents a={a} company={company} />
+      {a.node}
+    </>
   )
 }

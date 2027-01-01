@@ -1,6 +1,9 @@
-// Parts of the page with all settings: whose settings are shown, and the cards ENTRY SETTINGS, ACCOUNT and SYSTEM.
+// Parts of the page with all settings: whose settings are shown, and the cards MY ACCOUNT, ENTRY and SYSTEM SETTINGS.
 import { cache } from 'react'
-import { DataEntrySettings } from '@/features/company/settings'
+import { hiddenCards, MyAccount, TimeZoneSettings } from '@/features/account/settings'
+import { AppearanceCard } from '@/features/appearance'
+import { DocumentSettings } from '@/features/company/features'
+import { DataEntrySettings, UserModuleSettings } from '@/features/company/settings'
 import { FxScheduleSettings } from '@/features/master-data/settings'
 import { OrderEntrySettings } from '@/features/orders/settings'
 import { companyRows } from '@/infra/session/companies'
@@ -34,6 +37,9 @@ export async function pickedOrganization(asked: string | undefined) {
   return { organizations, company }
 }
 
+/** Asked once for a page: who may change the entry settings may also switch the documents (public.fn_order_entry_can_edit) */
+const entryModes = cache(async (company?: string) => getEntryMode((await getSignedIn()).supabase, company ?? null))
+
 const entry = (kind: 'ITM' | 'BOM' | 'EXT' | 'LOC', company?: string) => (
   <DataEntrySettings key={`${kind}-${company}`} kind={kind} company={company} />
 )
@@ -44,8 +50,7 @@ const ENTRY_GROUPS = [
 /** How data comes into the organization, one group for each kind, in the owner's order (docs/adr/0128). Each group shows itself
  *  only to who may change it; somebody who may change none does not see the card. */
 export async function EntrySettings({ company, admin }: { company?: string; admin: boolean }) {
-  const { supabase } = await getSignedIn()
-  const answer = await getEntryMode(supabase, company ?? null)
+  const answer = await entryModes(company)
   // what cannot be read is told by the groups
   if (!admin && !answer.error && !answer.data?.can_edit) return null
   return (
@@ -88,9 +93,40 @@ const value = {
   color: 'var(--byk-text)',
 }
 
-export function Account({ user }: { user: Awaited<ReturnType<typeof getSignedIn>>['user'] }) {
+type Me = NonNullable<Awaited<ReturnType<typeof getMe>>>
+/** The nested cards that a person may see; the modules of users and the document settings are not for everybody */
+async function accountParts(me: Me, company?: string) {
+  const users = me.isPlatformAdmin || me.isDirector || me.portal_role === 'logistics_manager'
+  const documents = me.portal_role === 'logistics_manager' || !!(await entryModes(company)).data?.can_edit
+  return [
+    { id: 'time-zone', name: 'Time zone', card: <TimeZoneSettings /> },
+    { id: 'appearance', name: 'Appearance', card: <AppearanceCard /> },
+    ...(users
+      ? [
+          {
+            ...{ id: 'user-modules', name: 'User modules' },
+            card: <UserModuleSettings key={`users-${company}`} company={company} />,
+          },
+        ]
+      : []),
+    ...(documents
+      ? [
+          {
+            ...{ id: 'documents', name: 'Documents' },
+            note: 'The DOCUMENT SETTINGS page opens only from this card. Tick it to reach the page.',
+            card: <DocumentSettings key={`documents-${company}`} company={company} />,
+          },
+        ]
+      : []),
+  ]
+}
+
+type User = Awaited<ReturnType<typeof getSignedIn>>['user']
+export async function Account({ user, me, company }: { user: User; me: Me; company?: string }) {
+  const { supabase } = await getSignedIn()
+  const [mine, parts] = await Promise.all([hiddenCards(supabase), accountParts(me, company)])
   return (
-    <SettingsCard id="account" icon="my-profile" title="ACCOUNT SETTINGS">
+    <MyAccount user={me.id} hidden={mine.data?.pref.hidden ?? []} parts={parts}>
       <div style={row}>
         <span style={label}>EMAIL</span>
         <span style={value}>{user?.email}</span>
@@ -104,7 +140,7 @@ export function Account({ user }: { user: Awaited<ReturnType<typeof getSignedIn>
       <div style={row}>
         <span style={label}>LAST SIGN IN</span>
         <span style={{ ...value, fontFamily: "'Poppins',sans-serif", fontSize: 13, color: 'var(--byk-sub)' }}>
-          <When at={user?.last_sign_in_at} />
+          <When at={user?.last_sign_in_at} how={{ dateStyle: 'medium', timeStyle: 'short' }} />
         </span>
       </div>
       <div style={{ ...row, borderBottom: 'none', justifyContent: 'flex-start', gap: 20, flexWrap: 'wrap' }}>
@@ -115,7 +151,7 @@ export function Account({ user }: { user: Awaited<ReturnType<typeof getSignedIn>
           TWO-STEP SIGN-IN
         </Link>
       </div>
-    </SettingsCard>
+    </MyAccount>
   )
 }
 

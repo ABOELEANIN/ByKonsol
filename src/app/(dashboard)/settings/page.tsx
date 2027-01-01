@@ -1,10 +1,8 @@
 // ALL SETTINGS: every setting of a person and of the organization is a card here that opens and closes.
 import { redirect } from '@/infra/http/open'
-import { TimeZoneSettings } from '@/features/account/settings'
-import { AppearanceCard } from '@/features/appearance'
 import { DemoSettings, SuperAdminSettings } from '@/features/admin/settings'
-import { FeatureSettings } from '@/features/company/features'
-import { SettingsOrganization, UserModuleSettings } from '@/features/company/settings'
+import { CommunicationSettings } from '@/features/company/features'
+import { SettingsOrganization } from '@/features/company/settings'
 import { CompanyProfileSettings } from '@/features/company/profile'
 import { ModuleSettings } from '@/features/customs/settings'
 import { EmailSettings, WecomSettings, WhatsAppSettings } from '@/features/messaging/settings'
@@ -34,12 +32,10 @@ export default async function SettingsPage(props: { searchParams: Promise<{ comp
       {picked && <SettingsOrganization {...picked} />}
       <SettingsVisit>
         <div>
-          <Account user={user} />
-          <TimeZoneSettings />
-          <AppearanceCard />
+          <Account user={user} me={me} company={company} />
           {mayUseMyMap(me) && <MapSettings superAdmin={me.isSuperAdmin} />}
           {me.isSuperAdmin && <StatusSettings />}
-          <FeatureSettings
+          <CommunicationSettings
             key={`features-${company}`}
             company={company}
             channels={{
@@ -55,7 +51,6 @@ export default async function SettingsPage(props: { searchParams: Promise<{ comp
               wecom: me.isPlatformAdmin && <WecomSettings organizations={await portalOrganizations()} />,
             }}
           />
-          <UserModuleSettings key={`users-${company}`} company={company} />
           <EntrySettings company={company} admin={me.isPlatformAdmin} />
           <CompanyProfileSettings key={`profile-${company}`} company={company} />
           <ModuleSettings key={`modules-${company}`} company={company} />

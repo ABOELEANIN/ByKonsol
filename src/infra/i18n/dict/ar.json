@@ -15740,5 +15740,12 @@
   "This is not a valid ULD number: three letters, four or five digits and the two signs of its owner": "رقم وحدة ULD غير صحيح: ثلاثة أحرف ثم أربعة أو خمسة أرقام ثم رمزا المالك",
   "10 ft": "10 قدمًا",
   "30 ft": "30 قدمًا",
-  "53 ft": "53 قدمًا"
+  "53 ft": "53 قدمًا",
+  "MY ACCOUNT SETTINGS": "إعدادات حسابي",
+  "My Account Settings": "إعدادات حسابي",
+  "Time zone": "المنطقة الزمنية",
+  "User modules": "وحدات المستخدمين",
+  "Documents": "المستندات",
+  "Choose which cards you see below. This is only for you, and hiding a card changes none of its settings.": "اختر البطاقات التي تراها أدناه. هذا لك وحدك، وإخفاء بطاقة لا يغيّر أيًا من إعداداتها.",
+  "The DOCUMENT SETTINGS page opens only from this card. Tick it to reach the page.": "لا تُفتح صفحة إعدادات المستندات إلا من هذه البطاقة. فعّلها للوصول إلى الصفحة."
 }

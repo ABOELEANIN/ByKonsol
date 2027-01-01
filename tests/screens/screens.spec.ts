@@ -449,7 +449,7 @@ test('a manager switches a module off for one user, and it is gone for that user
     from public.user_departments where user_id = t.id('purchaser') on conflict do nothing`)
   await signIn(page, 'manager')
   await page.goto(addr('/settings'))
-  await openCards(page, 'USER MODULE SETTINGS')
+  await openCards(page, 'MY ACCOUNT SETTINGS', 'USER MODULE SETTINGS')
   await page.getByRole('button', { name: /^um_buyer/ }).click()
   await page.getByRole('switch', { name: 'Foreign Inbound, um_buyer' }).click()
   await expect(page.getByRole('button', { name: /^um_buyer.*OFF: FIN/ })).toBeVisible()
@@ -2744,6 +2744,7 @@ test('My MAP is only for managers and portal admins, who alone filter by Portal 
     await expect(page.getByRole('navigation').first(), who).toBeVisible()
     await expect(link, who).toHaveCount(0)
     await page.goto(addr('/settings'))
+    await openCards(page, 'MY ACCOUNT SETTINGS')
     await expect(page.getByRole('button', { name: 'APPEARANCE SETTINGS', exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: 'MY MAP SETTINGS', exact: true })).toHaveCount(0)
     await page.context().clearCookies()
@@ -12693,7 +12694,7 @@ test('SETTINGS: cards that open and close on one page, and the big screens in th
   await page.waitForURL('**' + addr('/settings'))
   await openCards(
     page,
-    'ACCOUNT SETTINGS',
+    'MY ACCOUNT SETTINGS',
     'TIME ZONE SETTINGS',
     'APPEARANCE SETTINGS',
     'MY MAP SETTINGS',
@@ -12726,7 +12727,38 @@ test('SETTINGS: cards that open and close on one page, and the big screens in th
   await page.goto(addr('/settings?open=e-mail&oauth_error=Refused#fn-1'))
   await expect(page.getByText('Refused').first()).toBeVisible()
   await expect(main.getByText(/^MY EMAIL/)).toBeVisible()
-  await expect(main.getByRole('button', { name: 'ACCOUNT SETTINGS' })).toHaveAttribute('aria-expanded', 'false')
+  await expect(main.getByRole('button', { name: 'MY ACCOUNT SETTINGS' })).toHaveAttribute('aria-expanded', 'false')
+})
+
+test('my account settings: a tick hides a card for this person only, and the page of the documents opens from its card', async ({
+  page,
+}) => {
+  await signIn(page, 'other_manager')
+  const main = page.getByRole('main')
+  const tick = (name: string) => main.getByRole('switch', { name, exact: true })
+  const card = (name: string) => main.getByRole('button', { name, exact: true })
+  await page.goto(addr('/settings'))
+  await openCards(page, 'MY ACCOUNT SETTINGS')
+  for (const name of ['TIME ZONE', 'APPEARANCE', 'USER MODULE', 'DOCUMENT'])
+    await expect(card(`${name} SETTINGS`)).toBeVisible()
+  await tick('Appearance').click()
+  await expect(card('APPEARANCE SETTINGS')).toHaveCount(0)
+  await expect(card('TIME ZONE SETTINGS')).toBeVisible()
+  await page.reload()
+  await openCards(page, 'MY ACCOUNT SETTINGS')
+  await expect(tick('Appearance')).toHaveAttribute('aria-checked', 'false')
+  await expect(card('APPEARANCE SETTINGS')).toHaveCount(0)
+  await tick('Appearance').click()
+  await expect(card('APPEARANCE SETTINGS')).toBeVisible()
+
+  // no line in the menu: the card leads to the page, and the page back to the card
+  await expect(page.locator('#byk-side').getByText('DOCUMENT SETTINGS', { exact: true })).toHaveCount(0)
+  await openCards(page, 'DOCUMENT SETTINGS')
+  await main.getByRole('link', { name: 'OPEN DOCUMENT SETTINGS' }).click()
+  await page.waitForURL('**/settings/all-settings/document-settings')
+  await expect(main.getByLabel('Organization name')).toBeVisible()
+  await main.getByRole('link', { name: 'ALL SETTINGS' }).click()
+  await expect(card('DOCUMENT SETTINGS')).toHaveAttribute('aria-expanded', 'true')
 })
 
 test('settings of every organization: the Portal Super Admin sees each card and picks whose they are', async ({
@@ -12738,13 +12770,13 @@ test('settings of every organization: the Portal Super Admin sees each card and 
   const main = page.getByRole('main')
   const pick = main.getByLabel('Organization', { exact: true })
   const flip = (name: string) => main.getByRole('switch', { name, exact: true })
-  for (const card of ['ACCOUNT', 'SYSTEM', 'APPEARANCE', 'ENTRY'])
+  for (const card of ['MY ACCOUNT', 'SYSTEM', 'ENTRY'])
     await expect(main.getByRole('button', { name: `${card} SETTINGS`, exact: true })).toBeVisible()
   // one card for the modules: its groups show when it is open
   await expect(main.getByRole('button', { name: /(LOGISTICS|CUSTOMS|COMPLIANCE|FINANCE) MODULES/ })).toHaveCount(0)
   await openCards(page, 'MODULE SETTINGS')
   await expect(main.getByRole('button', { name: /(LOGISTICS|CUSTOMS) MODULES/ })).toHaveCount(2)
-  await openCards(page, 'DOCUMENT SETTINGS', 'COMMUNICATION SETTINGS')
+  await openCards(page, 'MY ACCOUNT SETTINGS', 'DOCUMENT SETTINGS', 'COMMUNICATION SETTINGS')
   await expect(flip('DOCUMENT SETTINGS')).toBeVisible()
 
   const names = await pick.locator('option').allTextContents()
@@ -13604,7 +13636,7 @@ test('time zone: from the country of the organization, then the own choice, on e
   }
   const there = await since()
   await page.goto(addr('/settings'))
-  await openCards(page, 'TIME ZONE SETTINGS')
+  await openCards(page, 'MY ACCOUNT SETTINGS', 'TIME ZONE SETTINGS')
   const zone = main.locator('section', { has: page.locator('option[value=UTC]') }).getByRole('combobox')
   await expect(zone).toHaveValue('')
   await expect(zone.locator('option').first()).toHaveText("Same as my organization's country (Africa/Tripoli)")

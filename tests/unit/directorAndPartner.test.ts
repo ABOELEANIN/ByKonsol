@@ -4,7 +4,7 @@
 import { act } from 'react'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { FeatureGate, featureAllows } from '@/features/company/components/Features'
-import FeatureSettings from '@/features/company/components/FeatureSettings'
+import { CommunicationSettings, DocumentSettings } from '@/features/company/components/FeatureSettings'
 import { NewOrder, NewShared } from '@/features/director/components/DirectorForms'
 import type { Co } from '@/features/director/components/directorShared'
 import PartnerDataClient from '@/features/partners/components/PartnerDataClient'
@@ -216,9 +216,9 @@ const features = (mail: boolean) => ({
 /** The main switch is off, so every channel is */
 const off = () => ({ features: features(false).features.map(f => ({ ...f, on: f.code === 'DOC' })) })
 const channels = { email: 'mailboxes here', whatsapp: 'phone here', wecom: 'wecom here' }
-it('switches for documents and communication: the channels wait for the main switch, and each shows its settings while it is on', async () => {
+it('switches for communication: the channels wait for the main switch, and each shows its settings while it is on', async () => {
   server.answers['rpc.fn_features_get'] = refused
-  const part = await partOf(FeatureSettings, { channels })
+  const part = await partOf(CommunicationSettings, { channels })
   await part.unfold()
   expect(part.text()).toContain('Not allowed')
   server.answers['rpc.fn_features_get'] = { ...features(false), ...off() }
@@ -238,7 +238,7 @@ it('switches for documents and communication: the channels wait for the main swi
   expect(part.text()).toContain('mailboxes herephone herewecom here')
   await part.leave()
   server.answers['rpc.fn_features_get'] = features(true)
-  const picked = await partOf(FeatureSettings, { company: 'o2', channels })
+  const picked = await partOf(CommunicationSettings, { company: 'o2', channels })
   await picked.unfold()
   const noPhone = features(true)
   noPhone.features = noPhone.features.map(f => (f.code === 'MAIL_W' ? feature('MAIL_W', false) : f))
@@ -250,13 +250,34 @@ it('switches for documents and communication: the channels wait for the main swi
   await picked.leave()
   server.answers['rpc.fn_features_get'] = { ...features(true), can_edit: false }
   // somebody who may not switch has the settings of the channels that are on, and no switches
-  const person = await partOf(FeatureSettings, { channels: { ...channels, wecom: false } })
+  const person = await partOf(CommunicationSettings, { channels: { ...channels, wecom: false } })
   await person.unfold()
   expect(person.at.querySelector('[role=switch]')).toBeNull()
   expect(person.text()).toBe('COMMUNICATION SETTINGSmailboxes herephone here')
   await person.leave()
   server.answers['rpc.fn_features_get'] = { ...off(), can_edit: false }
-  expect((await partOf(FeatureSettings, { channels })).text()).toBe('')
+  expect((await partOf(CommunicationSettings, { channels })).text()).toBe('')
+})
+
+it('the card of the documents leads to their page while it is on, also for a manager without the switch', async () => {
+  server.answers['rpc.fn_features_get'] = refused
+  const failed = await partOf(DocumentSettings, {})
+  expect(failed.text()).toContain('Not allowed')
+  await failed.leave()
+  const card = async (answer: object, company?: string) => {
+    server.answers['rpc.fn_features_get'] = answer
+    const part = await partOf(DocumentSettings, { company })
+    await part.unfold()
+    const seen = [!!part.at.querySelector('[role=switch]'), part.text().includes('OPEN DOCUMENT SETTINGS')]
+    await part.leave()
+    return seen
+  }
+  const closed = { ...features(true), features: [feature('DOC', false)] }
+  expect(await card(features(true))).toEqual([true, true])
+  expect(await card({ ...features(true), can_edit: false })).toEqual([false, true])
+  expect(await card(closed)).toEqual([true, false])
+  // the page opens for the own organization, so there is no link for a picked one
+  expect(await card(features(true), 'o2')).toEqual([true, false])
 })
 
 it('a page whose switch is off says so, and its link leaves the menu', async () => {
