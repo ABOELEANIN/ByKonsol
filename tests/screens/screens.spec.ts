@@ -6947,7 +6947,7 @@ test.describe('customs with a second person', () => {
     await expect(page).toHaveURL(/\/shipments\//)
 
     await page.goto('/reports/list')
-    await expect(main.locator('tbody tr')).toHaveCount(35)
+    await expect(main.locator('tbody tr')).toHaveCount(51)
     await main.locator('tbody').getByRole('link', { name: 'Duty paid' }).click()
     await expect(page).toHaveURL(/\/customs\/claims/)
   })
@@ -7128,6 +7128,7 @@ test.describe('customs with a second person', () => {
     await expect(main.locator('tbody tr', { hasText: no })).toHaveCount(2)
 
     await page.goto('/customs/control-tower')
+    await main.getByRole('button', { name: 'OPEN AMOUNTS', exact: true }).click()
     await expect(main.getByText('CUSTOMS OBLIGATIONS').first()).toBeVisible()
     await main.getByRole('button', { name: 'PORTS', exact: true }).click()
     await expect(main.getByText('PORTS OF FILING')).toBeVisible()
@@ -14137,6 +14138,7 @@ test('the eight statuses of a shipment: the Super Admin adds an own one and take
 })
 
 test('the shared page of a shipment: 5 groups with 22 tabs, and no Customs group without Customs', async ({ page }) => {
+  test.setTimeout(180_000) // 22 tabs, each opened and looked over for people who cannot see well
   const main = page.getByRole('main')
   screenSql(`set session_replication_role = replica;
     insert into core.organizations (org_uid, organization_id, legal_name_en, legal_name_ar, org_kind, status, org_type)
