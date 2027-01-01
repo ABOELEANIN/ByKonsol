@@ -1,9 +1,9 @@
 # Data dictionary
 
-ISO/IEC 11179. Made from the descriptions in the database (`COMMENT ON`) after migration `20270102130000_broker_score` by `npm run db:docs`. Do not edit by hand: change the
+ISO/IEC 11179. Made from the descriptions in the database (`COMMENT ON`) after migration `20270102140000_days_ports_and_last_days` by `npm run db:docs`. Do not edit by hand: change the
 description in a migration and make it again.
 
-- Table level (this page): every table and view in the business schemas. 669 of 678 have a description.
+- Table level (this page): every table and view in the business schemas. 670 of 679 have a description.
 - Column level: run [`scripts/db-dictionary.sql`](../../scripts/db-dictionary.sql) for every column with its type and description.
 - Partitions (for example the monthly parts of `audit.change_log`) are left out; they share the description of their parent.
 
@@ -27,6 +27,7 @@ description in a migration and make it again.
 
 | Table                             | Kind  | Description                                                                                                                                                                                   |
 | --------------------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core.capacity_period`            | table | First and last day of a trade capacity of an organization. Without a row it counts without an end.                                                                                            |
 | `core.company_profile`            | table | Legal structure, capacities and register numbers of an organization. Its own managers and the Portal Super Admin read it through functions, other organizations never see it.                 |
 | `core.demo_account`               | table | Demo organizations offered on the sign-in page, each with the Logistics Manager as whom a visitor comes in. is_open false takes one off the page. Written by core.fn_demo_offer               |
 | `core.demo_change`                | table | What people changed in the demo organizations since the last reset: the row before the change, and which columns. Emptied by core.fn_demo_undo. new_row only for tables without a primary key |

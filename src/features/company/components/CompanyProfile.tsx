@@ -11,8 +11,18 @@ import { Btn, C, Field, Input, Select, useToast } from '@/shared/ui/kit'
 import { companyProfileGet, companyProfileSave } from '../data/orgTypes'
 import { useCompanyLists } from '../hooks/useCompanyLists'
 import { useRegimes } from '../hooks/useRegimes'
-import { formOf, reminders, withCapacity, withStructure, withType } from '../lib/companyProfile'
-import type { CompanyLists, Profile, ProfileForm } from '../lib/companyProfile'
+import {
+  daysOf,
+  formOf,
+  reminders,
+  resting,
+  withCapacity,
+  withDays,
+  withStructure,
+  withType,
+} from '../lib/companyProfile'
+import type { CompanyLists } from '../lib/companyLists'
+import type { Profile, ProfileForm } from '../lib/companyProfile'
 import SiteAreas from './SiteAreas'
 
 type Change = (next: ProfileForm) => void
@@ -101,6 +111,41 @@ function Capacities({ f, set, lists }: Part) {
   )
 }
 
+/** From when until when each chosen capacity counts */
+function CapacityDays({ f, set }: Part) {
+  if (!f.capacities.length) return null
+  const day = (code: string, key: 'from' | 'to', label: string) => (
+    <Field label={label}>
+      <Input
+        type="date"
+        value={daysOf(f, code)[key]}
+        onChange={e => set(withDays(f, code, { [key]: e.target.value }))}
+      />
+    </Field>
+  )
+  const over = resting(f, todayIso())
+  return (
+    <div style={{ display: 'grid', gap: 8 }}>
+      <div style={small}>Without a last day a capacity counts until you take it away.</div>
+      {f.capacities.map(code => (
+        <div key={code} style={{ ...grid, alignItems: 'end' }}>
+          <strong translate="no" style={{ ...small, color: C.text, alignSelf: 'center' }}>
+            {code}
+          </strong>
+          {day(code, 'from', 'FIRST DAY')}
+          {day(code, 'to', 'LAST DAY')}
+        </div>
+      ))}
+      {over.length > 0 && (
+        <div role="status" style={{ ...small, color: '#F97316' }}>
+          <span>New shipments are not offered these capacities today:</span>{' '}
+          <span translate="no">{over.join(', ')}</span>
+        </div>
+      )}
+    </div>
+  )
+}
+
 function Registers({ f, set }: Part) {
   const text = (key: 'importers_no' | 'exporters_no', label: string) => (
     <Field label={label}>
@@ -143,6 +188,7 @@ function ProfileFields({ saved, busy, save }: FormProps) {
         <StructureFields {...part} egypt={saved.egypt} />
       </div>
       <Capacities {...part} />
+      <CapacityDays {...part} />
       {saved.egypt && <Registers {...part} />}
       {said.map(s => (
         <div key={s} role="status" style={{ ...small, color: '#F97316' }}>

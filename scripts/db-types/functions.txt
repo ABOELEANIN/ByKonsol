@@ -39,6 +39,8 @@ fn_app_tables(p_code text DEFAULT NULL::text)>TABLE(code text, title text, grp t
 fn_assign_step(p_step uuid, p_department uuid, p_function uuid DEFAULT NULL::uuid)>uuid
 fn_assistant_alert_mailbox()>TABLE(kind text, mailbox_id uuid)
 fn_auth_login_for_email(p_email text)>uuid
+fn_authority_day_list()>jsonb
+fn_authority_day_save(p jsonb)>void
 fn_authority_days_save(p jsonb)>void
 fn_authority_exempt_save(p jsonb)>uuid
 fn_authority_home()>jsonb
@@ -191,6 +193,8 @@ fn_email_unlink_shipment(p_thread uuid, p_shipment uuid)>integer
 fn_engineering_health()>TABLE(key text, value numeric, n bigint, measured_at timestamp with time zone, previous numeric, previous_on date, trend numeric[])
 fn_export_consumption_build(p_tenant uuid, p_item text, p_qty numeric, p_choices jsonb DEFAULT '{}'::jsonb, p_as_of date DEFAULT CURRENT_DATE, p_schemes text[] DEFAULT '{}'::text[], p_batch_qty numeric DEFAULT NULL::numeric, p_declaration_line_id uuid DEFAULT NULL::uuid, p_output_lot text DEFAULT NULL::text, p_commit boolean DEFAULT false, p_lot_first jsonb DEFAULT NULL::jsonb, p_from_stock boolean DEFAULT false)>jsonb
 fn_export_consumption_reverse(p_tenant uuid, p_consumption_id bigint)>bigint
+fn_export_port_save(p_port text, p_since date)>void
+fn_export_ports()>jsonb
 fn_external_organizations_import(p_tenant uuid, p_rows jsonb)>jsonb
 fn_feature_save(p_code text, p_on boolean, p_company uuid DEFAULT NULL::uuid)>jsonb
 fn_features_get(p_company uuid DEFAULT NULL::uuid)>jsonb

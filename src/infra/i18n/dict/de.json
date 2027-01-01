@@ -15529,5 +15529,20 @@
   "WITHOUT CORRECTION, %": "OHNE KORREKTUR, %",
   "WITHOUT PENALTY, %": "OHNE STRAFE, %",
   "SCORE, %": "BEWERTUNG, %",
-  "Half for a release within three days of lodging, a quarter for no corrections, a quarter for no penalties.": "Die Hälfte zählt die Freigabe innerhalb von drei Tagen nach der Anmeldung, je ein Viertel keine Korrekturen und keine Strafen."
+  "Half for a release within three days of lodging, a quarter for no corrections, a quarter for no penalties.": "Die Hälfte zählt die Freigabe innerhalb von drei Tagen nach der Anmeldung, je ein Viertel keine Korrekturen und keine Strafen.",
+  "HS CODES AND LAST DAYS": "HS-CODES UND LETZTE TAGE",
+  "No last days yet.": "Noch keine letzten Tage.",
+  "DAYS FOR FOOD": "TAGE FÜR LEBENSMITTEL",
+  "Only when it is different": "Nur wenn es anders ist",
+  "Without a last day a capacity counts until you take it away.": "Ohne letzten Tag gilt eine Eigenschaft, bis Sie sie entfernen.",
+  "New shipments are not offered these capacities today:": "Diese Eigenschaften werden neuen Sendungen heute nicht angeboten:",
+  "ADD PORT": "HAFEN HINZUFÜGEN",
+  "PORTS OF THE NEW EXPORT SYSTEM": "HÄFEN DES NEUEN EXPORTSYSTEMS",
+  "Exports from these ports need three more papers in the customs file: the empty container permit, the stowage list and number 46.": "Ausfuhren aus diesen Häfen brauchen drei weitere Papiere in der Zollakte: die Genehmigung für den leeren Container, die Stauliste und die Nummer 46.",
+  "No port yet.": "Noch kein Hafen.",
+  "NEW EXPORT SYSTEM": "NEUES EXPORTSYSTEM",
+  "Choose a port of Egypt from the list": "Wählen Sie einen Hafen in Ägypten aus der Liste",
+  "Enter the port on the day the system starts there": "Tragen Sie den Hafen an dem Tag ein, an dem das System dort beginnt",
+  "Enter a whole number of days": "Geben Sie eine ganze Zahl von Tagen ein",
+  "Enter the source": "Geben Sie die Quelle ein"
 }

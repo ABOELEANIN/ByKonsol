@@ -15529,5 +15529,20 @@
   "WITHOUT CORRECTION, %": "БЕЗ ИСПРАВЛЕНИЙ, %",
   "WITHOUT PENALTY, %": "БЕЗ ШТРАФОВ, %",
   "SCORE, %": "ОЦЕНКА, %",
-  "Half for a release within three days of lodging, a quarter for no corrections, a quarter for no penalties.": "Половина за выпуск в течение трёх дней после подачи, четверть за отсутствие исправлений, четверть за отсутствие штрафов."
+  "Half for a release within three days of lodging, a quarter for no corrections, a quarter for no penalties.": "Половина за выпуск в течение трёх дней после подачи, четверть за отсутствие исправлений, четверть за отсутствие штрафов.",
+  "HS CODES AND LAST DAYS": "КОДЫ ТН ВЭД И ПОСЛЕДНИЕ ДНИ",
+  "No last days yet.": "Последних дней пока нет.",
+  "DAYS FOR FOOD": "ДНЕЙ ДЛЯ ПРОДУКТОВ ПИТАНИЯ",
+  "Only when it is different": "Только если отличается",
+  "Without a last day a capacity counts until you take it away.": "Без последнего дня статус действует, пока вы его не уберёте.",
+  "New shipments are not offered these capacities today:": "Сегодня эти статусы не предлагаются новым отправкам:",
+  "ADD PORT": "ДОБАВИТЬ ПОРТ",
+  "PORTS OF THE NEW EXPORT SYSTEM": "ПОРТЫ НОВОЙ СИСТЕМЫ ЭКСПОРТА",
+  "Exports from these ports need three more papers in the customs file: the empty container permit, the stowage list and number 46.": "Для экспорта из этих портов в таможенном деле нужны ещё три документа: разрешение на пустой контейнер, список укладки и номер 46.",
+  "No port yet.": "Портов пока нет.",
+  "NEW EXPORT SYSTEM": "НОВАЯ СИСТЕМА ЭКСПОРТА",
+  "Choose a port of Egypt from the list": "Выберите порт Египта из списка",
+  "Enter the port on the day the system starts there": "Введите порт в день, когда система там начнёт работать",
+  "Enter a whole number of days": "Введите целое число дней",
+  "Enter the source": "Введите источник"
 }

@@ -15529,5 +15529,20 @@
   "WITHOUT CORRECTION, %": "訂正なし、%",
   "WITHOUT PENALTY, %": "罰金なし、%",
   "SCORE, %": "スコア、%",
-  "Half for a release within three days of lodging, a quarter for no corrections, a quarter for no penalties.": "申告から3日以内の許可が半分、訂正なしが4分の1、罰金なしが4分の1です。"
+  "Half for a release within three days of lodging, a quarter for no corrections, a quarter for no penalties.": "申告から3日以内の許可が半分、訂正なしが4分の1、罰金なしが4分の1です。",
+  "HS CODES AND LAST DAYS": "HSコードと最終日",
+  "No last days yet.": "最終日はまだありません。",
+  "DAYS FOR FOOD": "食品の日数",
+  "Only when it is different": "異なる場合のみ",
+  "Without a last day a capacity counts until you take it away.": "最終日がない資格は、取り消すまで有効です。",
+  "New shipments are not offered these capacities today:": "本日、新しい出荷で選べない資格：",
+  "ADD PORT": "港を追加",
+  "PORTS OF THE NEW EXPORT SYSTEM": "新しい輸出システムの港",
+  "Exports from these ports need three more papers in the customs file: the empty container permit, the stowage list and number 46.": "これらの港からの輸出には、税関ファイルにさらに3つの書類が必要です：空コンテナ許可、積付リスト、46番。",
+  "No port yet.": "港はまだありません。",
+  "NEW EXPORT SYSTEM": "新しい輸出システム",
+  "Choose a port of Egypt from the list": "リストからエジプトの港を選んでください",
+  "Enter the port on the day the system starts there": "その港でシステムが始まる日に港を入力してください",
+  "Enter a whole number of days": "日数を整数で入力してください",
+  "Enter the source": "出典を入力してください"
 }

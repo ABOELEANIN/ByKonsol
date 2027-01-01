@@ -238,6 +238,23 @@ describe('customs offices', () => {
     expect(p.text()).toContain('Not in the list that counts')
   })
 
+  it('the Portal Super Admin adds and removes a port of the new export system, others read them', async () => {
+    const ports = [{ code: 'EGAIS', name: 'Ain Sokhna', since: '2026-07-18' }]
+    const given = { 'rpc.fn_office_lists': offices(), 'rpc.fn_export_ports': { super: false, ports } }
+    const p = await open(OfficesClient, given)
+    await p.press('NEW EXPORT SYSTEM')
+    expect(p.text()).toContain('EGAIS · Ain Sokhna')
+    expect(p.button('REMOVE')).toBeUndefined()
+    await p.press('PUBLISHED LISTS')
+    server.answers['rpc.fn_export_ports'] = { super: true, ports }
+    await p.press('NEW EXPORT SYSTEM')
+    expect(p.button('ADD PORT')?.disabled).toBe(true)
+    server.answers['rpc.fn_export_ports'] = { super: true, ports: [] }
+    await p.press('REMOVE')
+    expect(server.last('rpc.fn_export_port_save', 'call')).toEqual({ p_port: 'EGAIS', p_since: null })
+    expect(p.text()).toContain('No port yet.')
+  })
+
   it('a list is brought in with its source and a filled form, never without them', async () => {
     expect(missing({})).toContain('who published')
     expect(missing({ authority: 'a', title: 'b' })).toContain('the day')

@@ -15529,5 +15529,20 @@
   "WITHOUT CORRECTION, %": "정정 없음, %",
   "WITHOUT PENALTY, %": "벌금 없음, %",
   "SCORE, %": "점수, %",
-  "Half for a release within three days of lodging, a quarter for no corrections, a quarter for no penalties.": "신고 후 3일 이내 반출 허가가 절반, 정정 없음이 4분의 1, 벌금 없음이 4분의 1입니다."
+  "Half for a release within three days of lodging, a quarter for no corrections, a quarter for no penalties.": "신고 후 3일 이내 반출 허가가 절반, 정정 없음이 4분의 1, 벌금 없음이 4분의 1입니다.",
+  "HS CODES AND LAST DAYS": "HS 코드와 마지막 날",
+  "No last days yet.": "아직 마지막 날이 없습니다.",
+  "DAYS FOR FOOD": "식품의 일수",
+  "Only when it is different": "다를 때만",
+  "Without a last day a capacity counts until you take it away.": "마지막 날이 없으면 자격은 삭제할 때까지 유효합니다.",
+  "New shipments are not offered these capacities today:": "오늘 새 선적에 제공되지 않는 자격:",
+  "ADD PORT": "항구 추가",
+  "PORTS OF THE NEW EXPORT SYSTEM": "새 수출 시스템의 항구",
+  "Exports from these ports need three more papers in the customs file: the empty container permit, the stowage list and number 46.": "이 항구에서 수출하려면 세관 파일에 서류 세 가지가 더 필요합니다: 빈 컨테이너 허가서, 적재 목록, 46번.",
+  "No port yet.": "아직 항구가 없습니다.",
+  "NEW EXPORT SYSTEM": "새 수출 시스템",
+  "Choose a port of Egypt from the list": "목록에서 이집트의 항구를 선택하세요",
+  "Enter the port on the day the system starts there": "시스템이 그곳에서 시작되는 날에 항구를 입력하세요",
+  "Enter a whole number of days": "일수를 정수로 입력하세요",
+  "Enter the source": "출처를 입력하세요"
 }

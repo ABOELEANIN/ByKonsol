@@ -207,6 +207,15 @@ export const scopeFields = (all: Authority[]): FieldSpec[] => [
   { key: 'numbers', label: 'The authority wants the IMEI number of every device', kind: 'tick' },
 ]
 
+/** How many days an authority gives (cst.authority_day); `food` = for food, where that is different */
+export type DayRule = { authority: string; kind: string; days: number; food: number | null; source: string }
+export const ruleForm = (r: DayRule): Values => ({ ...r, days: String(r.days), food: String(r.food ?? '') })
+export const RULE_FIELDS: FieldSpec[] = [
+  { key: 'days', label: 'DAYS', kind: 'number', required: true },
+  { key: 'food', label: 'DAYS FOR FOOD', kind: 'number', hint: 'Only when it is different' },
+  { key: 'source', label: 'SOURCE', required: true, max: 500 },
+]
+
 /** Open goods by shipment and authority: one press opens one flow for all of them */
 export type Group = {
   key: string

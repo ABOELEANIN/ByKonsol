@@ -11,7 +11,7 @@ import { useWindow } from '@/shared/ui/useWindow'
 import * as data from '../data/offices'
 import { asRow, COLS, type Home } from '../lib/offices'
 
-export type Tab = 'LISTS' | 'GAPS'
+export type Tab = 'LISTS' | 'GAPS' | 'PORTS'
 export type Picked = { name: string; missing: string[]; rows: SheetRow[]; failed: boolean }
 
 /** The page CUSTOMS OFFICES: a country, its lists, the rows of the opened one, and the window that brings a list in */

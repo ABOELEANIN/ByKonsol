@@ -7,6 +7,9 @@ export const authorityHome = (db: Db) => db.rpc('fn_authority_home')
 /** public.fn_authority_scope: the HS codes each authority looks at; one list for all organizations. */
 export const authorityScope = (db: Db) => db.rpc('fn_authority_scope')
 export const saveScope = (db: Db, p: Json) => db.rpc('fn_authority_scope_save', { p })
+/** public.fn_authority_day_list: how many days each authority gives; one list for all organizations. */
+export const dayList = (db: Db) => db.rpc('fn_authority_day_list')
+export const saveDayRule = (db: Db, p: Json) => db.rpc('fn_authority_day_save', { p })
 export const startFlow = (db: Db, p: Json) => db.rpc('fn_authority_start', { p })
 export const saveStep = (db: Db, p: Json) => db.rpc('fn_authority_step', { p })
 export const takeBack = (db: Db, step: number, why: string) =>

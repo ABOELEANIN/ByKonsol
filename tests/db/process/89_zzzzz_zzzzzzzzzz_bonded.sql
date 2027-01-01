@@ -165,6 +165,8 @@ select t.refused('again', 'a step is taken back once', t.tn_undo(), 'already tak
 do $$ begin perform t.do(t.gc_end(t.gc_lot('TN-1'), 'ARRIVED', 20)); end $$;
 select t.ok('transit', 'the confirmed arrival ends it, and the days it was late stay', t.tn('TN-1') ->> 'state' = 'ARRIVED' and (t.tn('TN-1') ->> 'late')::int = 2 and t.bw_due('TRANSIT') = 0, t.tn('TN-1')::text);
 
+select t.ok('bonded', 'goods of a bonded warehouse are under customs in the yearly report, free goods are not', cst.fn_lot_regime('BONDED') = 'BONDED' and cst.fn_lot_regime('DOMESTIC') = 'HOME_USE');
+
 -- ---------- switching off ----------
 select t.ok('bonded', 'a module with goods in it stays on, and says which', public.fn_module_save('BWH', false) #>> '{open,work}' like '%BW-1, BW-2, BW-3%' and public.fn_module_save('TRN', false) #>> '{open,work}' like '%TN-2%');
 select t.as_person('other_manager');

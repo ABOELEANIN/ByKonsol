@@ -57,6 +57,17 @@ select t.ok('works', 'the list shows the new HS code', exists (select 1 from jso
 select t.as_person('manager');
 select t.ok('authorities', 'a rule that ended counts no more', t.au_open('AU-2', 'GOEIC') #>> '{0,why}' = 'PART');
 
+-- ---------- how many days an authority gives (docs/adr/0115) ----------
+select t.ok('authorities', 'everybody of Customs reads the days', jsonb_path_exists(public.fn_authority_day_list(), '$[*] ? (@.authority == "GOEIC" && @.kind == "SAMPLES" && @.days == 15 && @.food == 2)'), public.fn_authority_day_list()::text);
+select t.refused('no right', 'a manager changes the days of an authority', t.au('day_save', '{"authority": "GOEIC", "kind": "SAMPLES", "days": 20, "source": "Letter"}'), 'Only the Portal Super Admin');
+select t.as_person('two_factor_super');
+select t.refused('wrong input', 'no days of an authority', t.au('day_save', '{"authority": "GOEIC", "kind": "SAMPLES", "days": 0, "source": "Letter"}'), 'whole number of days');
+select t.refused('wrong input', 'days of an authority without a source', t.au('day_save', '{"authority": "GOEIC", "kind": "SAMPLES", "days": 20}'), 'Enter the source');
+do $$ begin perform t.do(t.au('day_save', '{"authority": "GOEIC", "kind": "SAMPLES", "days": "20", "food": "", "source": " Letter "}')); end $$;
+select t.ok('authorities', 'the days are changed for everybody', jsonb_path_exists(public.fn_authority_day_list(), '$[*] ? (@.kind == "SAMPLES" && @.days == 20 && @.food == null && @.source == "Letter")'), public.fn_authority_day_list()::text);
+do $$ begin perform t.do(t.au('day_save', '{"authority": "GOEIC", "kind": "SAMPLES", "days": "15", "food": "2", "source": "GOEIC, rules of the inspection"}')); end $$;
+select t.as_person('manager');
+
 -- ---------- the flow ----------
 select t.refused('wrong input', 'a flow of nothing', t.au('start', jsonb_build_object('id', t.au_id('X'), 'shipment', t.id('AU-1'), 'authority', 'GOEIC')), 'Choose the goods');
 select t.refused('authorities', 'a flow with more than the shipment has', t.au_start('X', 'AU-1', 'GOEIC', 'AU-STONE', 101), 'more of AU-STONE than the shipment');

@@ -15529,5 +15529,20 @@
   "WITHOUT CORRECTION, %": "SANS RECTIFICATION, %",
   "WITHOUT PENALTY, %": "SANS PÉNALITÉ, %",
   "SCORE, %": "NOTE, %",
-  "Half for a release within three days of lodging, a quarter for no corrections, a quarter for no penalties.": "La moitié pour une mainlevée dans les trois jours suivant le dépôt, un quart pour l’absence de rectification, un quart pour l’absence de pénalité."
+  "Half for a release within three days of lodging, a quarter for no corrections, a quarter for no penalties.": "La moitié pour une mainlevée dans les trois jours suivant le dépôt, un quart pour l’absence de rectification, un quart pour l’absence de pénalité.",
+  "HS CODES AND LAST DAYS": "CODES SH ET DERNIERS JOURS",
+  "No last days yet.": "Aucun dernier jour pour le moment.",
+  "DAYS FOR FOOD": "JOURS POUR LES ALIMENTS",
+  "Only when it is different": "Seulement si c’est différent",
+  "Without a last day a capacity counts until you take it away.": "Sans dernier jour, une qualité reste valable jusqu’à ce que vous la retiriez.",
+  "New shipments are not offered these capacities today:": "Ces qualités ne sont pas proposées aujourd’hui aux nouvelles expéditions :",
+  "ADD PORT": "AJOUTER UN PORT",
+  "PORTS OF THE NEW EXPORT SYSTEM": "PORTS DU NOUVEAU SYSTÈME D’EXPORTATION",
+  "Exports from these ports need three more papers in the customs file: the empty container permit, the stowage list and number 46.": "Les exportations depuis ces ports demandent trois documents de plus dans le dossier douanier : le permis de conteneur vide, la liste d’empotage et le numéro 46.",
+  "No port yet.": "Aucun port pour le moment.",
+  "NEW EXPORT SYSTEM": "NOUVEAU SYSTÈME D’EXPORTATION",
+  "Choose a port of Egypt from the list": "Choisissez un port d’Égypte dans la liste",
+  "Enter the port on the day the system starts there": "Saisissez le port le jour où le système y démarre",
+  "Enter a whole number of days": "Saisissez un nombre entier de jours",
+  "Enter the source": "Saisissez la source"
 }

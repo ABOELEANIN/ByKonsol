@@ -221,12 +221,12 @@ describe('the page', () => {
 
   it('shows the HS codes to everybody, and lets only the Portal Super Admin change them', async () => {
     await show()
-    await page.press('HS CODES')
+    await page.press('HS CODES AND LAST DAYS')
     expect(page.text()).toContain('2026-01-01 – …')
     expect(page.button('+ NEW HS CODE')).toBeUndefined()
     await page.leave()
     await show(home({ super: true }), [scope, { ...scope, id: 'c2', hs: '3204', whole: false, from: null }])
-    await page.press('HS CODES')
+    await page.press('HS CODES AND LAST DAYS')
     expect(page.text()).toContain('Only some goods: the app asks')
     await page.press('+ NEW HS CODE')
     await page.press('CANCEL')
@@ -234,6 +234,25 @@ describe('the page', () => {
     await page.fill('GOODS THAT THE RULE MEANS', 'Marble and granite')
     await page.press('SAVE')
     expect(sent('fn_authority_scope_save').p).toMatchObject({ id: 'c1', hs: '6802', goods: 'Marble and granite' })
+  })
+
+  it('shows how many days an authority gives, and the Portal Super Admin changes them', async () => {
+    await show(home({ super: true }))
+    await page.press('HS CODES AND LAST DAYS')
+    expect(page.text()).toContain('No last days yet.')
+    const rule = { authority: 'GOEIC', kind: 'SAMPLES', days: 15, food: 2, source: 'GOEIC, rules' }
+    server.answers['rpc.fn_authority_day_list'] = [rule, { ...rule, kind: 'OTHER', food: null }]
+    await page.press('FLOWS')
+    await page.press('HS CODES AND LAST DAYS')
+    await inRow('Last day to collect the samples', 'EDIT')
+    await page.fill('DAYS', '20')
+    await page.press('SAVE')
+    expect(sent('fn_authority_day_save').p).toMatchObject({
+      authority: 'GOEIC',
+      kind: 'SAMPLES',
+      days: '20',
+      food: '2',
+    })
   })
 
   it('says when there is nothing, and offers an auditor no change', async () => {
@@ -246,12 +265,12 @@ describe('the page', () => {
     expect(page.text()).toContain('Nothing to decide.')
     await page.press('NOT NEEDED')
     expect(page.text()).toContain('No goods are on this list.')
-    await page.press('HS CODES')
+    await page.press('HS CODES AND LAST DAYS')
     expect(page.text()).toContain('No HS codes yet.')
     await page.leave()
     await show(home({ cases: [] }), NO)
     expect(page.text()).toContain('No authority has a flow yet.')
-    await page.press('HS CODES')
+    await page.press('HS CODES AND LAST DAYS')
     expect(page.text()).toContain('Not allowed')
   })
 })

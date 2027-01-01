@@ -7,8 +7,17 @@ import { partOf } from './support/part'
 const client = vi.hoisted(() => ({ db: {} as object }))
 vi.mock('@/infra/supabase/client', () => ({ createClient: () => client.db }))
 import CompanyProfile from '@/features/company/components/CompanyProfile'
-import { formOf, reminders, withCapacity, withStructure, withType } from '@/features/company/lib/companyProfile'
-import type { CompanyLists, Profile } from '@/features/company/lib/companyProfile'
+import {
+  formOf,
+  reminders,
+  resting,
+  withCapacity,
+  withDays,
+  withStructure,
+  withType,
+} from '@/features/company/lib/companyProfile'
+import type { CompanyLists } from '@/features/company/lib/companyLists'
+import type { Profile } from '@/features/company/lib/companyProfile'
 import { CapacityLine } from '@/features/shipments/components/detail/CapacityLine'
 
 const LISTS: CompanyLists = {
@@ -28,7 +37,7 @@ const REGIMES = [
   { code: 'PUFZ', side: 'FREE_ZONE', name: 'Public free zone' },
 ]
 const NOBODY: Profile = {
-  ...{ egypt: true, org_type: null, regime: 'GEN', zone: null, licence: null, capacities: [] },
+  ...{ egypt: true, org_type: null, regime: 'GEN', zone: null, licence: null, capacities: [], capacity_days: {} },
   ...{ legal_structure: null, legal_structure_other: null },
   ...{ importers_no: null, importers_until: null, exporters_no: null, exporters_until: null },
 }
@@ -67,6 +76,21 @@ it('reminds of what the registers need, for the chosen capacities alone', () => 
   expect(said({ ...joint, exporters_until: '2026-12-30' })).toEqual([
     'The entry in the exporters register has expired.',
   ])
+})
+
+it('a capacity has a first and a last day, and rests outside them', async () => {
+  const f = { ...formOf(NOBODY), capacities: ['IPD', 'ITR', 'ETP'] }
+  const days = withDays(withDays(f, 'IPD', { to: '2026-12-30' }), 'ITR', { from: '2026-12-31', to: '2026-12-31' })
+  expect(resting(days, '2026-12-31')).toEqual(['IPD'])
+  expect(resting(days, '2026-12-30')).toEqual(['ITR'])
+  await open({ ...NOBODY, capacities: ['IPD'] })
+  expect(page.text()).not.toContain('New shipments are not offered')
+  await page.fill('LAST DAY', '2020-01-01')
+  expect(page.text()).toContain('New shipments are not offered these capacities today')
+  await page.press('SAVE')
+  expect(server.last('rpc.fn_company_profile_save', 'call')).toMatchObject({
+    p: { capacity_days: { IPD: { from: '', to: '2020-01-01' } } },
+  })
 })
 
 it('is saved in one press, for the organization that was picked, and told to the module cards', async () => {

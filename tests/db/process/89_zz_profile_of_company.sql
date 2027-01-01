@@ -58,6 +58,18 @@ select t.refused('profile', 'a capacity the organization does not have', format(
 do $$ begin perform public.fn_company_profile_save(null, t.profile_form('{"capacities": ["IPD", "IOU", "REX", "IET"], "importers_until": "2020-01-01"}')); end $$;
 select t.ok('profile', 'an entry that expired is told', public.fn_shipment_capacity(t.id('CAP-4')) -> 'registers' = '[{"until": "2020-01-01", "register": "IMPORTERS"}]');
 select t.ok('profile', 'a shipment at home has none', public.fn_shipment_capacity(t.id('CAP-3')) is null);
+
+-- ---------- first and last day of a capacity (docs/adr/0115) ----------
+do $$ begin perform public.fn_company_profile_save(null, t.profile_form('{"capacities": ["IPD", "IOU", "REX", "IET"], "capacity_days": {"IOU": {"from": "", "to": "2020-01-01"}, "IET": {"from": "2099-01-01", "to": ""}, "IPD": {"from": "2020-01-01", "to": "2099-01-01"}, "ITR": {"from": "2020-01-01"}}}')); end $$;
+select t.ok('profile', 'the days of the chosen capacities are kept, and read again', p -> 'capacity_days' = '{"IET": {"to": "", "from": "2099-01-01"}, "IOU": {"to": "2020-01-01", "from": ""}, "IPD": {"to": "2099-01-01", "from": "2020-01-01"}}', p::text) from public.fn_company_profile_get() p;
+select t.ok('profile', 'a new request is offered only what counts today', (public.fn_shipment_start_choices() -> 'capacities') = '{"FIN": ["IPD"], "FOU": ["REX"]}');
+select t.ok('profile', 'a shipment keeps the capacity it has', public.fn_shipment_capacity(t.id('CAP-4')) @> '{"code": "IET", "choices": ["IPD", "IET"]}', public.fn_shipment_capacity(t.id('CAP-4'))::text);
+select t.refused('profile', 'a last day before the first', $$ select public.fn_company_profile_save(null, t.profile_form('{"capacity_days": {"IPD": {"from": "2026-02-01", "to": "2026-01-01"}}}')) $$, 'before the first day');
+do $$ begin perform public.fn_company_profile_save(null, t.profile_form('{"capacities": ["IPD"], "capacity_days": {"IPD": {"from": "", "to": "2020-01-01"}}}')); end $$;
+select t.ok('profile', 'an organization whose capacities are all over can take none of the others', public.fn_shipment_capacity(t.id('CAP-4')) -> 'choices' = '["IET"]', public.fn_shipment_capacity(t.id('CAP-4'))::text);
+do $$ begin perform public.fn_company_profile_save(null, t.profile_form('{"capacities": ["IPD", "IOU", "REX", "IET"], "importers_until": "2020-01-01", "capacity_days": {"IPD": {"from": "", "to": ""}}}')); end $$;
+select t.ok('profile', 'without days a capacity counts without an end', public.fn_company_profile_get() -> 'capacity_days' = '{}' and (public.fn_shipment_start_choices() -> 'capacities') = '{"FIN": ["IPD", "IOU", "IET"], "FOU": ["REX", "IET"]}');
+select t.refused('profile', 'the days are closed as a table', 'select * from core.capacity_period', 'permission denied');
 select t.as_person('other_manager');
 select t.refused('profile', 'another organization does not choose it', format('select public.fn_shipment_capacity_save(%L, ''IPD'')', t.id('CAP-4')), 'Shipment not found');
 reset role;

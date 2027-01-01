@@ -4,12 +4,14 @@ import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { Tabs } from '@/shared/ui/register'
 import { useOffices, type Tab } from '../hooks/useOffices'
 import { Gaps } from './Gaps'
+import { ExportPorts } from './ExportPorts'
 import { ImportWindow } from './ImportWindow'
 import { Lists } from './Lists'
 
 const TABS: [Tab, string][] = [
   ['LISTS', 'PUBLISHED LISTS'],
   ['GAPS', 'WHAT NOBODY HAS SAID YET'],
+  ['PORTS', 'NEW EXPORT SYSTEM'],
 ]
 
 /** CUSTOMS OFFICES: published lists of customs offices and ports with their source, and the places nobody has confirmed */
@@ -39,7 +41,9 @@ export function OfficesClient() {
             </Field>
           </div>
           <Tabs tabs={TABS} at={m.tab} go={m.setTab} />
-          {m.tab === 'LISTS' ? <Lists m={m} home={home} /> : <Gaps home={home} />}
+          {m.tab === 'LISTS' && <Lists m={m} home={home} />}
+          {m.tab === 'GAPS' && <Gaps home={home} />}
+          {m.tab === 'PORTS' && <ExportPorts flash={flash} />}
           <ImportWindow m={m} />
         </>
       )}

@@ -15529,5 +15529,20 @@
   "WITHOUT CORRECTION, %": "بدون تصحيح، %",
   "WITHOUT PENALTY, %": "بدون غرامة، %",
   "SCORE, %": "التقييم، %",
-  "Half for a release within three days of lodging, a quarter for no corrections, a quarter for no penalties.": "النصف للإفراج خلال ثلاثة أيام من التقديم، والربع لعدم وجود تصحيحات، والربع لعدم وجود غرامات."
+  "Half for a release within three days of lodging, a quarter for no corrections, a quarter for no penalties.": "النصف للإفراج خلال ثلاثة أيام من التقديم، والربع لعدم وجود تصحيحات، والربع لعدم وجود غرامات.",
+  "HS CODES AND LAST DAYS": "أكواد النظام المنسق والمواعيد النهائية",
+  "No last days yet.": "لا توجد مواعيد نهائية بعد.",
+  "DAYS FOR FOOD": "الأيام للأغذية",
+  "Only when it is different": "فقط إذا كان مختلفًا",
+  "Without a last day a capacity counts until you take it away.": "من دون يوم أخير تبقى الصفة سارية حتى تزيلها.",
+  "New shipments are not offered these capacities today:": "لا تُعرض هذه الصفات اليوم على الشحنات الجديدة:",
+  "ADD PORT": "إضافة ميناء",
+  "PORTS OF THE NEW EXPORT SYSTEM": "موانئ نظام التصدير الجديد",
+  "Exports from these ports need three more papers in the customs file: the empty container permit, the stowage list and number 46.": "يحتاج التصدير من هذه الموانئ إلى ثلاثة مستندات إضافية في الملف الجمركي: إذن الحاوية الفارغة وقائمة التستيف ورقم 46.",
+  "No port yet.": "لا يوجد ميناء بعد.",
+  "NEW EXPORT SYSTEM": "نظام التصدير الجديد",
+  "Choose a port of Egypt from the list": "اختر ميناءً في مصر من القائمة",
+  "Enter the port on the day the system starts there": "أدخل الميناء في اليوم الذي يبدأ فيه النظام هناك",
+  "Enter a whole number of days": "أدخل عدد الأيام كرقم صحيح",
+  "Enter the source": "أدخل المصدر"
 }

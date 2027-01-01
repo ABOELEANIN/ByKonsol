@@ -5,7 +5,7 @@ import { recordOf, rowsOf } from '@/shared/lib/answers'
 import { errMsg } from '@/shared/ui/kit'
 import { useWindow } from '@/shared/ui/useWindow'
 import * as data from '../data/authorities'
-import { type Home, type Scope, type Start, startToSave } from '../lib/authorities'
+import { type DayRule, type Home, type Scope, type Start, startToSave } from '../lib/authorities'
 
 export type Tab = 'FLOWS' | 'OPEN' | 'EXEMPT' | 'CODES'
 export type Units = { flow: string; line: string; name: string; model: string; most: number; numbers: string }
@@ -15,6 +15,7 @@ export function useAuthorities(flash: (msg: string, ok?: boolean) => void) {
   const db = useMemo(() => createClient(), [])
   const [home, setHome] = useState<Home | null>(null)
   const [scope, setScope] = useState<Scope[] | null>(null)
+  const [rules, setRules] = useState<DayRule[]>([])
   const [why, setWhy] = useState('')
   const [busy, setBusy] = useState(false)
   const [tab, setTab] = useState<Tab>('FLOWS')
@@ -25,6 +26,7 @@ export function useAuthorities(flash: (msg: string, ok?: boolean) => void) {
   const exempt = useWindow<Values>()
   const code = useWindow<Values>()
   const units = useWindow<Units>()
+  const rule = useWindow<Values>()
 
   const load = useCallback(async () => {
     const { data: answer, error } = await data.authorityHome(db)
@@ -32,9 +34,12 @@ export function useAuthorities(flash: (msg: string, ok?: boolean) => void) {
     if (!error) setHome(recordOf<Home>(answer))
   }, [db])
   const loadCodes = useCallback(async () => {
-    const { data: answer, error } = await data.authorityScope(db)
+    const [codes, last] = await Promise.all([data.authorityScope(db), data.dayList(db)])
+    const error = codes.error ?? last.error
     setWhy(error ? errMsg(error) : '')
-    if (!error) setScope(rowsOf<Scope>(answer))
+    if (error) return
+    setScope(rowsOf<Scope>(codes.data))
+    setRules(rowsOf<DayRule>(last.data))
   }, [db])
   useEffect(() => void load(), [load])
   useEffect(() => {
@@ -56,7 +61,7 @@ export function useAuthorities(flash: (msg: string, ok?: boolean) => void) {
     units.open({ ...u, numbers: rowsOf<string>(answer).join('\n') })
   }
   return {
-    ...{ home, scope, why, load, busy, tab, setTab, start, step, days, exempt, code, units, openUnits },
+    ...{ home, scope, rules, rule, why, load, busy, tab, setTab, start, step, days, exempt, code, units, openUnits },
     /** The flow that is shown, as it is now */
     at: home?.cases?.find(c => c.id === at) ?? null,
     show: setAt,
@@ -72,6 +77,7 @@ export function useAuthorities(flash: (msg: string, ok?: boolean) => void) {
     saveExempt: (v: Values) => exempt.save(() => run(() => data.saveExempt(db, v))),
     endExempt: (id: string) => run(() => data.saveExempt(db, { end: id }), 'Ended'),
     saveCode: (v: Values) => code.save(() => run(() => data.saveScope(db, v))),
+    saveRule: (v: Values) => rule.save(() => run(() => data.saveDayRule(db, v))),
     saveUnits: (u: Units) => units.save(() => run(() => data.saveUnits(db, u.flow, u.line, u.numbers))),
   }
 }
