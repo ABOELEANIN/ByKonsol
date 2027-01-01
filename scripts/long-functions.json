@@ -17,7 +17,6 @@
   "src/features/company/components/usePeopleAdmin.ts usePeopleAdmin": "Thirteen one-step actions on people that all end in the same refresh and message. The windows are a hook of their own.",
   "src/features/company/components/usePersonForms.ts usePersonForms": "Adding, changing and removing a person share the typed values; saving goes in steps that name what was not saved. The windows are a hook of their own.",
   "src/features/customs/components/custody/tabs/ExportTab.tsx ExportTab": "One form of nine fields and two buttons: show first, then freeze. The result and the saved list are components.",
-  "src/features/customs/components/declaration/DeclarationLines.tsx DeclarationLines": "One table: the lines, where a new one comes from, and the invoice lines behind each. A line is its own component.",
   "src/features/customs/hooks/useCustody.ts useCustody": "One ledger: every action ends by reading the same lists again, and they share one way of calling and of telling a refusal.",
   "src/features/director/components/LmLdClient.tsx LmLdClient": "One table of organizations and one choice of a director; a row and the director list are components.",
   "src/features/documents/components/DocsNav.tsx DocsNav": "One list: the search field, the groups with their documents, and the automatic update for the owner.",

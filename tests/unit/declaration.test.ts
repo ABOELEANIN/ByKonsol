@@ -70,7 +70,7 @@ describe('its lines', () => {
     expect(addInvoiceLines(withLine(newDeclaration('ICD'), 0, { quantity: '' }), [row()]).lines).toHaveLength(1)
   })
   it('show the estimate of a tax', () => {
-    expect(taxOf({ hs_code: '1', taxes: [{ tax_type: 'VAT', amount: 14 }] }, 'VAT')).toBe(14)
+    expect(taxOf({ hs_code: '1', taxes: [{ tax_type: 'VAT', amount: 14, due: 700 }] }, 'VAT')).toBe(700)
     expect(taxOf({ hs_code: '1' }, 'DUTY')).toBeUndefined()
   })
 })

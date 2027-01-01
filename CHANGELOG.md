@@ -345,6 +345,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Documentation
 
+- Export declarations no longer show import duty and VAT: exported goods pay no import duty and their VAT rate is zero. Duty and VAT of an import are shown in the currency of customs, with the exchange rate of the declaration, on the paper, in the list, in the declaration and in the numbers by place. The paper and the declaration show the price of one unit.
 - Architecture description, decision records, contributing guide, commit-message check and changelog script.
 
 ## 0.1.0 (2026-12-21)

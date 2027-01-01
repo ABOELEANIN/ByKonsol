@@ -1075,6 +1075,8 @@
   "EVAPORATION LOSS": "MERMA POR EVAPORACIÓN",
   "EVERY MyLogistics DOCUMENT. TICK A BOX TO PUBLISH A WHOLE DOCUMENT OR ONE SECTION": "TODOS LOS DOCUMENTOS DE MyLogistics. MARQUE UNA CASILLA PARA PUBLICAR UN DOCUMENTO COMPLETO O UNA SOLA SECCIÓN",
   "EX-WORKS VALUE": "VALOR EN FÁBRICA",
+  "Exported goods pay no import duty and their VAT rate is zero. Some goods have an export duty; the app does not work it out.": "Las mercancías exportadas no pagan derechos de importación y su tipo de IVA es cero. Algunas mercancías tienen un derecho de exportación; la aplicación no lo calcula.",
+  "Enter the exchange rate to see duty and VAT in the currency of customs.": "Introduzca el tipo de cambio para ver los derechos y el IVA en la moneda de la aduana.",
   "EXCHANGE RATE": "TIPO DE CAMBIO",
   "EXIT MOBILE VIEW": "SALIR DE LA VISTA MÓVIL",
   "EXPENSE": "GASTO",
