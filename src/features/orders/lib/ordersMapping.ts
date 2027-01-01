@@ -121,12 +121,12 @@ const SYN: Partial<Record<FieldKey, RegExp>> = {
 }
 // "Bill to" on a purchase order is the own organization, so only a sales order reads it
 const BILLED: Partial<Record<FieldKey, RegExp>> = {
-  billing_name: /^(billed by|invoiced by|billing (party|organi[sz]ation))([ _]*name)?$/i,
+  billing_name: /^(billed by|invoiced by|billing (party|organi[sz]ation))[ _]*(name)?$/i,
   billing_tax_id: /^(billed by|invoiced by|billing (party|organi[sz]ation))[ _]*(tax|vat)/i,
   billing_country: /^(billed by|invoiced by|billing (party|organi[sz]ation))[ _]*country/i,
 }
 const BILLED_TO: Partial<Record<FieldKey, RegExp>> = {
-  billing_name: /^(bill|invoice|billed|billing)[ _-]?(to|party)([ _]*(name|customer))?$/i,
+  billing_name: /^(bill|invoice|billed|billing)[ _-]?(to|party)[ _]*(name|customer)?$/i,
   billing_tax_id: /^(bill|invoice|billed|billing)[ _-]?(to|party)[ _]*(tax|vat)/i,
   billing_country: /^(bill|invoice|billed|billing)[ _-]?(to|party)[ _]*country/i,
 }
