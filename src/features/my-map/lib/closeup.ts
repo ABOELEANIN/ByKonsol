@@ -54,6 +54,10 @@ function clockLine(c: Clock) {
   return line
 }
 
+/** The camera is at this piece already */
+const isOpen = ({ near, focus, chosen }: Stage, { ref, at }: Chosen) =>
+  near && focus === ref && (at == null || at === chosen?.at)
+
 /** With more units than this the cargo stands close together */
 const FULL = 18
 
@@ -681,10 +685,10 @@ export class CloseUpStage extends CloseUpReal {
   }
   /** Goes to a shipment, or back to the whole scene when it was chosen already */
   private choose(st: Stage, one: Chosen | undefined) {
-    const again = !one?.ref || (st.near && st.focus === one.ref && (one.at == null || one.at === st.chosen?.at))
-    st.chosen = again ? undefined : { ref: one.ref, at: one.at }
-    this.focusCargo(again ? null : one.ref)
-    if (this.onCargo) this.onCargo(st.focus, st.chosen?.at)
+    const next = one && !isOpen(st, one) ? { ref: one.ref, at: one.at } : undefined
+    st.chosen = next
+    this.focusCargo(next ? next.ref : null)
+    if (this.onCargo) this.onCargo(st.focus, next?.at)
   }
   /** Moves the picture aside for a panel that lies over it */
   private aside(cam: Camera, w: number, h: number) {
