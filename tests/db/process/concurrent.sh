@@ -793,10 +793,14 @@ q "select t.ok('two at once', 'two people add one extra duty', (select count(*) 
 q "set session_replication_role = replica; update public.users set portal_role = 'portal_admin' where id = t.id('platform')" >/dev/null
 twice manager approver "t.fi_fig('FI-R', 'CUSTOMS', t.fi_rows('FI-R', '{\"DUTY\": 77}'))"
 q "select t.ok('two at once', 'two people enter the figures of customs: each tax has one', (select count(*) = 1 from cst.tax_figure f where f.line_id = t.dline('FI-R') and f.stage = 'CUSTOMS' and f.amount = 77), '$(err)')" >/dev/null
+# these goods have no order: a payment declares them again
+WAS=$(q "select from_day from ops.order_control where tenant_id = t.id('NILE')")
+q "update ops.order_control set from_day = current_date + 1 where tenant_id = t.id('NILE')" >/dev/null
 twice manager approver "t.fi_pay('FI-R', 'RACE', t.fi_rows('FI-R', '{\"VAT\": 5}'))"
 q "select t.ok('two at once', 'two people enter one receipt: it counts once', (select x.paid_amount = 5 from cst.declaration_tax x where x.line_id = t.dline('FI-R') and x.tax_type = 'VAT'), '$(err)')" >/dev/null
 twice manager approver "t.fi_undo('RACE')"
 q "select t.ok('two at once', 'two people take a payment to customs back once', (select x.paid_amount is null from cst.declaration_tax x where x.line_id = t.dline('FI-R') and x.tax_type = 'VAT') and $(says 'taken back already'), '$(err)')" >/dev/null
+q "update ops.order_control set from_day = nullif('$WAS', '')::date where tenant_id = t.id('NILE')" >/dev/null
 together manager "do \$\$ begin execute t.fi_value('FI-R', 'RV1', '[{\"kind\": \"PRICE\", \"amount\": 200}]'); end \$\$" approver "do \$\$ begin execute t.fi_value('FI-R', 'RV2', '[{\"kind\": \"PRICE\", \"amount\": 200}]'); end \$\$"
 q "select t.ok('two at once', 'two people build the customs value of a line: one stays', (select count(*) = 1 from cst.line_value v where v.line_id = t.dline('FI-R') and v.removed_at is null) and $(says 'its valuation already'), '$(err)')" >/dev/null
 twice manager approver "t.fi_hs('HN', '{\"item\": \"FI-BOLT\", \"hs\": \"731815\"}')"
@@ -816,4 +820,4 @@ q "select t.ok('two at once', 'two people close a finding once', (select f.done_
 together manager "do \$\$ begin execute t.re_say('RA', 'RE-1', 290, '{\"on\": \"2026-08-01\"}'); end \$\$" approver "do \$\$ begin execute t.re_say('RB', 'RE-1', 300, '{\"on\": \"2026-08-01\"}'); end \$\$"
 q "select t.ok('two at once', 'two people enter one statement of a bank', (select count(*) = 1 from cst.guarantee_statement s where s.guarantee_id = t.re_id('RE-1') and s.on_day = '2026-08-01' and s.undone_why is null) and $(says 'statement of this day already'), '$(err)')" >/dev/null
 twice manager approver "t.re_undo('S3')"
-q "select t.ok('two at once', 'two people take the statement of a bank back once', (select count(*) = 1 from audit.change_log l where l.table_name = 'cst.guarantee_statement' and l.new_values ->> 'undone_why' = 'Wrong day' and l.new_values ->> 'id' = t.re_id('S3')::text), '$(err)')" >/dev/null
+q "select t.ok('two at once', 'two people take the statement of a bank back once', (select count(*) = 1 from audit.change_log l where l.table_name = 'cst.guarantee_statement' and l.new_values ->> 'undone_why' = 'Wrong day' and l.row_key ->> 'id' = t.re_id('S3')::text), '$(err)')" >/dev/null

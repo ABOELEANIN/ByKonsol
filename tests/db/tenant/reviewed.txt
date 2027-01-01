@@ -63,6 +63,7 @@ read | app_doc_section_i18n | member | in-app help
 read | fn_app_docs_list(text) | member | in-app help
 
 # Functions that answer with the lists above
+read | fn_finance_rules() | member | extra duties and versions of the tariff, kept by the Super Admin, no organization's data
 read | fn_form_save_targets() | account | names of shipment fields
 read | fn_intel_providers(text,text,text,text) | account | list of data services, no keys
 read | fn_nav_menu_get() | account | second pass: the menu, whose top entries have no parent

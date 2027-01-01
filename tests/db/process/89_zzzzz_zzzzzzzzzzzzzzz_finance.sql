@@ -86,6 +86,7 @@ set role authenticated;
 select t.as_person('manager');
 select t.ok('works', 'the assessment is kept to the cent and the estimate stays', t.fi_tax('FI-1', 'DUTY') ->> 'customs' = '5001.11' and t.fi_tax('FI-1', 'DUTY') ->> 'estimate' is not null and t.fi_tax('FI-1', 'DUTY') ->> 'broker' = '4900.00', t.fi_tax('FI-1', 'DUTY')::text);
 select t.ok('customs finance', 'a tax that only customs names has no estimate', t.fi_tax('FI-1', 'SERVICE_FEE') ->> 'estimate' is null and t.fi_tax('FI-1', 'SERVICE_FEE') ->> 'customs' = '250.00', t.fi_tax('FI-1', 'SERVICE_FEE')::text);
+select t.ok('customs finance', 'a declaration that customs has is listed before anybody entered a tax', t.fi_home('A-10') is not null or exists (select 1 from jsonb_array_elements(public.fn_finance_home() -> 'rows') x where x -> 'estimate' = 'null' and x -> 'customs' = 'null' and not (x ->> 'assessed')::boolean));
 select t.ok('customs finance', 'the declaration is assessed only in part', not (t.fi_home('FI-1') ->> 'assessed')::boolean, t.fi_home('FI-1')::text);
 select t.ok('again', 'the same assessment twice changes nothing', t.do(t.fi_fig('FI-1', 'CUSTOMS', t.fi_rows('FI-1', '{"DUTY": 5001.11, "VAT": 9100.10, "ANTI_DUMPING": 10000, "SERVICE_FEE": 250}'))) = '0');
 do $$ begin perform cst.fn_estimate_taxes(t.decl('FI-1')); end $$;

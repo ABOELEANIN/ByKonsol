@@ -14602,10 +14602,18 @@ test('customs finance, disputes and reports, reached from the areas of the menu'
   await unfold('MYCUSTOMS')
   await unfold('IMPORT CLEARANCE')
   await side.getByRole('link', { name: 'IMPORT DECLARATIONS', exact: true }).click()
-  await expect(main.getByLabel('Imports and exports')).toHaveValue('IMPORT')
+  const way = main.getByLabel('Imports and exports')
+  /** The card starts closed each time the page opens */
+  const shows = (value: string) =>
+    expect(async () => {
+      if (!(await way.isVisible())) await main.getByRole('button', { name: 'EXPAND' }).first().click()
+      await expect(way).toHaveValue(value, { timeout: 1000 })
+    }).toPass()
+  await shows('IMPORT')
   await expect(main.getByText('FIN-ICD-1').first()).toBeVisible()
   await unfold('EXPORT CLEARANCE')
   await side.getByRole('link', { name: 'EXPORT DECLARATIONS', exact: true }).click()
+  await shows('EXPORT')
   await expect(main.getByText('FIN-ICD-1')).toHaveCount(0)
 
   await page.goto('/customs/compliance')
