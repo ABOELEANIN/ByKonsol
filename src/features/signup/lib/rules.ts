@@ -131,6 +131,8 @@ export const MODULE_GROUPS: { title: string; modules: [string, string][] }[] = [
       ['TAD', 'Temporary Admission Management'],
       ['FZN', 'Free Zone Management'],
       ['EZN', 'Economic Zone Management'],
+      ['BWH', 'Customs Bonded Warehouse'],
+      ['TRN', 'Transit'],
       ['TMP', 'Temporary Release Management'],
       ['FNL', 'Permanent Import / Final Release'],
       ['IDA', 'Industrial Development Authority'],

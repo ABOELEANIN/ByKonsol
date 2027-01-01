@@ -307,8 +307,14 @@ Empty: nobody.
 | cst.trade_programme                          | SLDIXOU |      |        |        |
 | cst.trademark                                | SL      |      |        |        |
 | cst.trademark_rate                           | SLX     |      |        |        |
+| cst.transit                                  | SLDI    |      |        |        |
+| cst.transit_step                             | SLDI    |      |        |        |
 | cst.valuation                                | SL      |      |        |        |
 | cst.valuation_rule                           | SLX     |      |        |        |
+| cst.warehouse                                | SLDI    |      |        |        |
+| cst.warehouse_count                          | SLDI    |      |        |        |
+| cst.warehouse_count_line                     | SLDI    |      |        |        |
+| cst.warehouse_stay                           | SLDI    |      |        |        |
 | cst.year_job                                 | SL      |      |        |        |
 | cst.yearly_line                              | SL      |      |        |        |
 | cst.yearly_order                             | SL      |      |        |        |

@@ -3,7 +3,7 @@ import type { Values } from '@/features/customs/fields'
 import { useWindow } from '@/shared/ui/useWindow'
 import { applicationStep, saveApplication, saveSubcontract, settlementHome } from '../data/claims'
 import { moveToSave, releaseToSave, type Application, type Draft, type SettlementHome } from '../lib/settlement'
-import { useOwnList } from './useOwnList'
+import { useOwnList } from '@/features/customs/list'
 
 /** The tab TEMPORARY ADMISSION: applications to customs, and goods with a subcontractor */
 export function useSettlement(flash: (msg: string, ok?: boolean) => void, after: () => void) {

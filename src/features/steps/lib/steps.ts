@@ -47,6 +47,9 @@ const REMIND: Record<string, string> = {
   DECIDE_HS: 'Decide about the HS code that customs accepted',
   EXIT_EVIDENCE: 'Ask for the evidence that the goods left the country',
   SETTLE_TAD: 'Ask customs to settle goods under temporary admission',
+  PLACE_GOODS: 'Enter the bonded warehouse of the goods',
+  COUNT_DECISION: 'Enter the decision of customs about a difference',
+  PLAN_TRANSIT: 'Plan the transit and its expected arrival',
   TAKE_INTO_STOCK: 'Take the unloaded goods into stock on their declaration',
 }
 const ONE: Partial<Record<Kind, string>> = {
@@ -77,6 +80,8 @@ const DAY_PAGES: Record<string, string> = {
   ACID: '/customs',
   AUTHORIZATION: '/customs/files?tab=PROFILE',
   LICENCE: '/customs/zones',
+  WAREHOUSE: '/customs/warehouses',
+  TRANSIT: '/customs/transit',
   ORIGIN: '/customs/origin',
   QIZ: '/customs/origin',
   IDA_LICENCE: '/customs/ida',
@@ -97,11 +102,13 @@ const TABS: Record<string, string> = {
 }
 const PAGES: Record<string, string> = {
   ...{ DRAWBACK: '/customs/claims?tab=DRAWBACK', TAD: '/customs/claims?tab=TAD', WAREHOUSE: '/warehouse' },
+  ...{ BWH: '/customs/warehouses', TRN: '/customs/transit' },
 }
 /** Where the step is done; null when it is on this page */
 export function stepPage({ page, of, step }: Pick<Row, 'page' | 'of' | 'step'>): string | null {
   if (page === 'FILE') return `/customs/files?file=${of}`
   if (page === 'SHIPMENT') return `/shipments/${of}?tab=${TABS[step] ?? 'OVERVIEW'}`
+  if (step === 'COUNT_DECISION') return '/customs/warehouses?tab=COUNTS'
   if (page === 'DECLARE') return `/customs?shipment=${of}`
   if (page === 'DAY' && of !== 'PERMIT') return DAY_PAGES[String(of)] ?? '/customs/control-tower'
   return PAGES[String(page)] ?? null

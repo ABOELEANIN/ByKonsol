@@ -1625,3 +1625,59 @@ Take back a movement of a subcontractor | again | again: a movement is taken bac
 Take back a movement of a subcontractor | breaks off halfway | halfway: take back a movement of a subcontractor: nothing of it stays
 Take back a movement of a subcontractor | works afterwards | afterwards: take back a movement of a subcontractor
 Take back a movement of a subcontractor | history | who did it: take back a movement of a subcontractor
+Save a bonded warehouse | works | works: a bonded warehouse stands in the list with its licence
+Save a bonded warehouse | wrong input | wrong input: a warehouse without its licence
+Save a bonded warehouse | no right | no right: an auditor adds a bonded warehouse
+Save a bonded warehouse | two at once | two at once: two people add one bonded warehouse
+Save a bonded warehouse | again | again: a warehouse is in the list once
+Save a bonded warehouse | breaks off halfway | halfway: save a bonded warehouse: nothing of it stays
+Save a bonded warehouse | works afterwards | afterwards: save a bonded warehouse
+Save a bonded warehouse | history | who did it: save a bonded warehouse
+Place goods in a bonded warehouse | works | works: the goods are in the warehouse
+Place goods in a bonded warehouse | wrong input | wrong input: goods placed without a warehouse
+Place goods in a bonded warehouse | no right | no right: an auditor places bonded goods
+Place goods in a bonded warehouse | two at once | two at once: two people move the goods once
+Place goods in a bonded warehouse | again | again: goods are not placed twice at the same spot
+Place goods in a bonded warehouse | breaks off halfway | halfway: place goods in a bonded warehouse: nothing of it stays
+Place goods in a bonded warehouse | works afterwards | afterwards: place goods in a bonded warehouse
+Place goods in a bonded warehouse | history | who did it: place goods in a bonded warehouse
+Close the count of a bonded warehouse | works | works: a closed count keeps the books beside what was found
+Close the count of a bonded warehouse | wrong input | wrong input: a count closed with an empty line
+Close the count of a bonded warehouse | no right | no right: an auditor closes a count
+Close the count of a bonded warehouse | two at once | two at once: two people close a count once
+Close the count of a bonded warehouse | again | again: a count is closed once
+Close the count of a bonded warehouse | breaks off halfway | halfway: close the count of a bonded warehouse: nothing of it stays
+Close the count of a bonded warehouse | works afterwards | afterwards: close the count of a bonded warehouse
+Close the count of a bonded warehouse | history | who did it: close the count of a bonded warehouse
+Record the decision about a difference | works | works: the missing goods leave the books of their customs file with the same paper
+Record the decision about a difference | wrong input | wrong input: a decision without its paper
+Record the decision about a difference | no right | no right: who only prepares records the decision about a difference
+Record the decision about a difference | two at once | two at once: two people decide about a difference once
+Record the decision about a difference | again | again: a difference is decided once
+Record the decision about a difference | breaks off halfway | halfway: record the decision about a difference: nothing of it stays
+Record the decision about a difference | works afterwards | afterwards: record the decision about a difference
+Record the decision about a difference | history | who did it: record the decision about a difference
+Take back the decision about a difference | works | works: the goods are in the books again
+Take back the decision about a difference | wrong input | wrong input: a decision taken back without a reason
+Take back the decision about a difference | no right | no right: who only prepares takes a decision back
+Take back the decision about a difference | two at once | two at once: two people take a decision back once
+Take back the decision about a difference | again | again: a decision is taken back once
+Take back the decision about a difference | breaks off halfway | halfway: take back the decision about a difference: nothing of it stays
+Take back the decision about a difference | works afterwards | afterwards: take back the decision about a difference
+Take back the decision about a difference | history | who did it: take back the decision about a difference
+Plan a transit | works | works: the plan shows both offices and the road
+Plan a transit | wrong input | wrong input: a transit that arrives before it leaves
+Plan a transit | no right | no right: an auditor plans a transit
+Plan a transit | two at once | two at once: two people plan a transit once
+Plan a transit | again | again: a transit planned twice is one plan
+Plan a transit | breaks off halfway | halfway: plan a transit: nothing of it stays
+Plan a transit | works afterwards | afterwards: plan a transit
+Plan a transit | history | who did it: plan a transit
+Record a step for a late transit | works | works: the step stands with the transit
+Record a step for a late transit | wrong input | wrong input: a step without a word
+Record a step for a late transit | no right | no right: an auditor records a step for a transit
+Record a step for a late transit | two at once | two at once: two people take a step back once
+Record a step for a late transit | again | again: a step is taken back once
+Record a step for a late transit | breaks off halfway | halfway: record a step for a late transit: nothing of it stays
+Record a step for a late transit | works afterwards | afterwards: record a step for a late transit
+Record a step for a late transit | history | who did it: record a step for a late transit

@@ -1,7 +1,7 @@
-import { useState } from 'react'
 import { labelIn, qty } from '@/features/industrial/parts'
 import { downloadCsv } from '@/shared/lib/download'
 import { Badge, Btn, C, Empty, Field, Input, Td } from '@/shared/ui/kit'
+import { Fold } from '@/shared/ui/Fold'
 import { PaperList } from '@/shared/ui/PaperList'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
 import { Card, Hint, nowrap, num, Table, Tick, Typed, Value, Word } from '@/shared/ui/register'
@@ -85,7 +85,7 @@ function Buttons({ a, m, h }: Props) {
 
 /** What the application shows when it is opened: its lines and its papers */
 const Inside = ({ a, m, h }: Props) => (
-  <div style={{ display: 'grid', gap: 12, padding: '0 14px 14px' }}>
+  <>
     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
       <Buttons {...{ a, m, h }} />
       <Btn
@@ -111,38 +111,34 @@ const Inside = ({ a, m, h }: Props) => (
         work={m.papers('TAD_APPLICATION', a.id)}
       />
     )}
-  </div>
+  </>
 )
 
 function Row({ a, m, h }: Props) {
-  const [open, setOpen] = useState(a.status === 'SUBMITTED')
   const exports = (a.exports ?? []).map(e => e.declaration_no).join(', ')
   return (
-    <section style={{ borderTop: `1px solid ${C.border}` }}>
-      <button
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-        style={{
-          ...{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', width: '100%', padding: '12px 14px' },
-          ...{ background: 'none', border: 0, color: C.sec, cursor: 'pointer', textAlign: 'start', fontSize: 13 },
-        }}
-      >
-        <strong style={{ color: C.text }}>
-          {a.application_no ? <Value>{a.application_no}</Value> : <Word>Draft application</Word>}
-        </strong>
-        <Badge color={COLORS[a.status]}>{labelIn(APPLICATION_STATUSES, a.status)}</Badge>
-        <Value>{[a.submitted_on, exports].filter(Boolean).join(' · ')}</Value>
-        {a.paper_kind && (
-          <span style={{ color: C.green }}>
-            <Word>{labelIn(CUSTOMS_PAPERS, a.paper_kind)}</Word>{' '}
-            <Value>{[a.paper_no, a.statement_no, a.decided_on].filter(Boolean).join(' · ')}</Value>
-          </span>
-        )}
-        <Typed>{[a.reason, a.note].filter(Boolean).join(' · ')}</Typed>
-        <Value>{a.by}</Value>
-      </button>
-      {open && <Inside {...{ a, m, h }} />}
-    </section>
+    <Fold
+      start={a.status === 'SUBMITTED'}
+      line={
+        <>
+          <strong style={{ color: C.text }}>
+            {a.application_no ? <Value>{a.application_no}</Value> : <Word>Draft application</Word>}
+          </strong>
+          <Badge color={COLORS[a.status]}>{labelIn(APPLICATION_STATUSES, a.status)}</Badge>
+          <Value>{[a.submitted_on, exports].filter(Boolean).join(' · ')}</Value>
+          {a.paper_kind && (
+            <span style={{ color: C.green }}>
+              <Word>{labelIn(CUSTOMS_PAPERS, a.paper_kind)}</Word>{' '}
+              <Value>{[a.paper_no, a.statement_no, a.decided_on].filter(Boolean).join(' · ')}</Value>
+            </span>
+          )}
+          <Typed>{[a.reason, a.note].filter(Boolean).join(' · ')}</Typed>
+          <Value>{a.by}</Value>
+        </>
+      }
+    >
+      <Inside {...{ a, m, h }} />
+    </Fold>
   )
 }
 

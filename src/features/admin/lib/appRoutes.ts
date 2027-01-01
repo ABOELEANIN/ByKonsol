@@ -94,6 +94,8 @@ export const APP_ROUTES = [
   '/customs/settlements',
   '/customs/yearly',
   '/customs/zones',
+  '/customs/warehouses',
+  '/customs/transit',
   '/customs/origin',
   '/customs/landed-cost',
   '/customs/cost-adjustments',

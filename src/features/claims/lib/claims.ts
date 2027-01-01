@@ -323,6 +323,7 @@ export const SCHEMES: Opt[] = [
   { value: 'DRW', label: 'Drawback' },
   { value: 'FZN', label: 'Free zone' },
   { value: 'EZN', label: 'Economic zone' },
+  { value: 'BWH', label: 'Customs bonded warehouse' },
   { value: 'TRANSIT', label: 'Transit' },
 ]
 export const MOVES: Opt[] = [
@@ -373,6 +374,8 @@ export const DEADLINES: Opt[] = [
   { value: 'RETURN', label: 'Goods exported again: release by' },
   { value: 'PROGRAMME', label: 'Support programme: apply by' },
   { value: 'LICENCE', label: 'Licence of a zone ends' },
+  { value: 'WAREHOUSE', label: 'Licence of a bonded warehouse ends' },
+  { value: 'TRANSIT', label: 'Transit has to arrive' },
   { value: 'ORIGIN', label: 'Proof of origin ends' },
   { value: 'QIZ', label: 'Qualified zone period ends' },
   { value: 'AUTHORIZATION', label: 'Customs authorization ends' },

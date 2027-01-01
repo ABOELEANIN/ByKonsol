@@ -21,7 +21,15 @@ const PRESS: Machine = {
   ...{ id: 'm1', name: 'Press', kind: 'GENERAL', line_id: 'l1', declaration_no: 'ICD-1', line_no: 1 },
   ...{ released_on: '2026-01-10', duty: 1000, currency: 'EGP', months: 12, month_pct: 2, year_pct: 20 },
   ...{ share_pct: 20, charge: 200, paid: 50, left_how: null, left_on: null, left_ref: null, note: 'Hall 2' },
-  ...{ regime: 'TEMP_IMPORT', serial_no: 'SN-1', asset_code: 'A-7', permit_no: 'P-1', approved_until: '2026-06-30' },
+  ...{
+    regime: 'TEMP_IMPORT',
+    serial_no: 'SN-1',
+    asset_code: 'A-7',
+    permit_no: 'P-1',
+    purpose: null,
+    allowed_place: null,
+    approved_until: '2026-06-30',
+  },
   until: '2026-09-30',
   ...{ units: 1, uom: 'PCS', place: null, missing: false, moves: [], guarantees: [] },
   extensions: [

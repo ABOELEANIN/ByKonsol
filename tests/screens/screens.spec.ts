@@ -56,6 +56,8 @@ const SCREENS: Record<string, string[]> = {
       '/customs/settlements',
       '/customs/yearly',
       '/customs/zones',
+      '/customs/warehouses',
+      '/customs/transit',
       '/customs/ica',
       '/customs/ida',
       '/customs/origin',
@@ -8384,6 +8386,42 @@ test('reports: temporary admission between two days, on the screen, as a file an
   ])
   await expect(paper.getByRole('heading', { name: 'Temporary admission: goods, duty and guarantees' })).toBeVisible()
   await expect(paper.locator('tr', { hasText: `${no}/1` }).last()).toContainText('1,000.00')
+})
+
+test('bonded warehouses: a warehouse with its licence, and a count that waits for its signed list', async ({
+  page,
+}) => {
+  const main = page.getByRole('main')
+  const name = `Store ${Date.now() % 1000000}`
+  screenSql(`select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false) from public.users where username = 'manager';
+    select public.fn_module_save('CST', true), public.fn_module_save('BWH', true), public.fn_module_save('TRN', true)`)
+  await signIn(page, 'manager')
+  await page.goto('/customs/warehouses')
+  await main.getByRole('button', { name: 'WAREHOUSES', exact: true }).click()
+  await main.getByRole('button', { name: '+ WAREHOUSE', exact: true }).click()
+  const form = page.getByRole('dialog', { name: 'CUSTOMS BONDED WAREHOUSE' })
+  await form.getByLabel('NAME').fill(name)
+  await form.getByLabel('NUMBER OF THE LICENCE').fill('BL-1')
+  await form.getByLabel('LICENCE ENDS ON').fill(dayIn(90))
+  const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze()
+  expect(violations.map(v => v.id)).toEqual([])
+  await form.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(form).toHaveCount(0)
+  await expect(main.getByRole('button', { name: new RegExp(name) })).toContainText('Public warehouse')
+  // a count without the signed list stays open and says why
+  await main.getByRole('button', { name: 'COUNTS', exact: true }).click()
+  await main.getByRole('button', { name: '+ COUNT', exact: true }).click()
+  const start = page.getByRole('dialog', { name: 'NEW COUNT' })
+  await start.getByLabel('WAREHOUSE').selectOption({ label: name })
+  await start.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(start).toHaveCount(0)
+  await expect(main.getByText('Open count').first()).toBeVisible()
+  const count = main.locator('section', { hasText: name })
+  await count.getByRole('button', { name: 'ENTER WHAT WAS FOUND' }).click()
+  await page.getByRole('button', { name: 'CLOSE THE COUNT', exact: true }).click()
+  await expect(page.getByText('Add the signed list of the count first')).toBeVisible()
+  await page.goto('/customs/transit')
+  await expect(main.getByText('No transit here.')).toBeVisible()
 })
 
 test('last days: the manager chooses the days, gets one message and opens the page from it', async ({ page }) => {

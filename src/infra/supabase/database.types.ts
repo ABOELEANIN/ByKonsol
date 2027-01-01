@@ -3720,6 +3720,28 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_bwh_count: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_bwh_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_bwh_place: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
+      fn_bwh_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
       fn_cache_bump: {
         Args: {
           p_keys: string[] | null
@@ -8673,6 +8695,22 @@ export type Database = {
           p: JsonInput | null
         }
         Returns: string
+      }
+      fn_trn_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_trn_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_trn_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
       }
       fn_truck_route_log: {
         Args: {

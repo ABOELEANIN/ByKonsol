@@ -549,8 +549,14 @@ read | cst.tad_application_line | SLDI
 read | cst.trade_programme | SLDIXOU
 read | cst.trademark | SL
 read | cst.trademark_rate | SLX
+read | cst.transit | SLDI
+read | cst.transit_step | SLDI
 read | cst.valuation | SL
 read | cst.valuation_rule | SLX
+read | cst.warehouse | SLDI
+read | cst.warehouse_count | SLDI
+read | cst.warehouse_count_line | SLDI
+read | cst.warehouse_stay | SLDI
 read | cst.year_job | SL
 read | cst.yearly_line | SL
 read | cst.yearly_order | SL

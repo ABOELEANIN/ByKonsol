@@ -336,6 +336,8 @@ export const MODULE_PAGES: Record<string, string> = {
   TAD: '/customs/custody',
   FZN: '/customs/zones',
   EZN: '/customs/zones',
+  BWH: '/customs/warehouses',
+  TRN: '/customs/transit',
   TMP: '/customs/claims',
   ICA: '/customs/ica',
   IDA: '/customs/ida',

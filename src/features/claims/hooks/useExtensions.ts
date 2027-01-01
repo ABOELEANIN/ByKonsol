@@ -1,6 +1,6 @@
 import { extensionsHome, saveExtension, undoExtension } from '../data/claims'
 import { extensionToSave, type ExtensionForm, type ExtensionsHome } from '../lib/extensions'
-import { useOwnList } from './useOwnList'
+import { useOwnList } from '@/features/customs/list'
 
 /** The tab EXTRA MONTHS */
 export function useExtensions(flash: (msg: string, ok?: boolean) => void, after: () => void) {

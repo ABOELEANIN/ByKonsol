@@ -110,6 +110,7 @@ const WORK: Record<string, string> = {
   ...{ DUTIES: 'Duties and taxes that are owed or suspended', LOTS: 'Goods under customs control' },
   ...{
     MACHINES: 'Machinery released temporarily',
+    FILE_GOODS: 'Goods of customs files that are still open',
     ZONE_ORDERS: 'Production orders in a zone',
     PERIODS: 'Open periods',
   },

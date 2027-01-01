@@ -21,9 +21,14 @@ export const REGIMES: Regime[] = [
   { value: 'RE_EXPORT', code: 'REX', label: 'REX · Re-export', ways: OUT },
   { value: 'RE_IMPORT', code: 'RIM', label: 'RIM · Re-import', ways: IN },
 ]
-/** The regimes that a declaration of this type can have */
-export const regimesFor = (type?: string | null) =>
-  REGIMES.filter(r => r.ways.includes(type === 'ECD' ? 'EXPORT' : 'IMPORT'))
+/** Regimes that need their module to be on (cst.fn_regime_off) */
+const OWN_MODULE = ['BWH', 'TRN']
+/** The regimes that a declaration of this type can have; `off` = the modules that are switched off */
+export const regimesFor = (type?: string | null, off: string[] = []) =>
+  REGIMES.filter(
+    r =>
+      r.ways.includes(type === 'ECD' ? 'EXPORT' : 'IMPORT') && !(OWN_MODULE.includes(r.code) && off.includes(r.code)),
+  )
 /** Some of them, in the order of the list */
 export const someRegimes = (...values: string[]) => REGIMES.filter(r => values.includes(r.value))
 export const regimeWords = (value?: string | null) => REGIMES.find(r => r.value === value)?.label ?? value ?? ''

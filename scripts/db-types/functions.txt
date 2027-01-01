@@ -864,3 +864,10 @@ fn_tad_home()>jsonb
 fn_tad_apply(p jsonb)>uuid
 fn_tad_step(p jsonb)>void
 fn_tad_subcontract(p jsonb)>bigint
+fn_bwh_home()>jsonb
+fn_bwh_save(p jsonb)>uuid
+fn_bwh_place(p jsonb)>bigint
+fn_bwh_count(p jsonb)>uuid
+fn_trn_home()>jsonb
+fn_trn_save(p jsonb)>uuid
+fn_trn_step(p jsonb)>bigint

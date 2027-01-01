@@ -709,3 +709,22 @@ twice manager approver "t.rl_sub('OUT', 'CR-1', 600)"
 q "select t.ok('two at once', 'two people do not send the same goods to a subcontractor', (select count(*) = 2 from cst.subcontract_move m where m.qty = 600 and m.kind = 'OUT') and $(says 'Only 350 of this lot'), '$(err)')" >/dev/null
 twice manager approver "t.rl_undo('OUT', 'Race')"
 q "select t.ok('two at once', 'two people take a movement of a subcontractor back once', (select count(*) = 1 from cst.subcontract_move m where m.undone_why = 'Race') and $(says 'already taken back'), '$(err)')" >/dev/null
+
+# bonded warehouses and transit (89_zzzzz_zzzzzzzzzz_bonded.sql)
+twice manager approver "t.bw_new('Race store')"
+q "select t.ok('two at once', 'two people add one bonded warehouse', (select count(*) = 1 from cst.warehouse w where w.name = 'Race store') and $(says 'in the list already'), '$(err)')" >/dev/null
+twice manager approver "t.bw_put('BW-1', 'Port store', '{\"spot\": \"C-3\", \"since\": \"$(q 'select current_date - 1')\"}')"
+q "select t.ok('two at once', 'two people move the goods once', (select count(*) = 1 from cst.warehouse_stay s where s.spot = 'C-3') and $(says 'there already'), '$(err)')" >/dev/null
+q "begin; select t.as_person('manager'); set local role authenticated; select t.do(t.bw_do('START', jsonb_build_object('warehouse_id', t.bw_id('Port store')))); select t.do(t.bw_do('SAVE', t.bw_found(69, 40))); commit" >/dev/null
+q "select t.bw_paper('WAREHOUSE_COUNT', t.bw_count())" >/dev/null
+twice manager approver "t.bw_do('CLOSE')"
+q "select t.ok('two at once', 'two people close a count once', (select c.closed_at is not null from cst.warehouse_count c where c.id = t.bw_count()) and $(says 'count is closed'), '$(err)')" >/dev/null
+twice manager approver "t.bw_decide('BW-1', 'ACCEPTED')"
+q "select t.ok('two at once', 'two people decide about a difference once', t.gc_open(t.gc_lot('BW-1')) = 69 and $(says 'decided about this difference already'), '$(err)')" >/dev/null
+twice manager approver "t.bw_undecide('BW-1', 'Race')"
+q "select t.ok('two at once', 'two people take a decision back once', t.gc_open(t.gc_lot('BW-1')) = 70 and $(says 'has not decided'), '$(err)')" >/dev/null
+twice manager approver "t.tn_plan('TN-2')"
+q "select t.ok('two at once', 'two people plan a transit once', (select count(*) = 1 from cst.transit x where x.file_id = t.cf('TN-2')))" >/dev/null
+twice manager approver "t.tn_step('TN-2')"
+twice manager approver "t.tn_undo('Race')"
+q "select t.ok('two at once', 'two people take a step back once', (select count(*) = 1 from cst.transit_step s where s.undone_why = 'Race') and $(says 'already taken back'), '$(err)')" >/dev/null

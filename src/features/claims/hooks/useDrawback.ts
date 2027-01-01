@@ -1,6 +1,6 @@
 import { drawbackRights, saveDrawbackRight } from '../data/claims'
 import type { RightsHome } from '../lib/drawback'
-import { useOwnList } from './useOwnList'
+import { useOwnList } from '@/features/customs/list'
 
 /** The tab DRAWBACK ENTITLEMENTS */
 export function useDrawback(flash: (msg: string, ok?: boolean) => void, after: () => void) {

@@ -107,5 +107,6 @@ supersedes it.
 | [0099](0099-how-and-why-goods-leave.md)                              | How and why goods leave the country                                                                                             | Accepted |
 | [0100](0100-the-ucrd-before-the-booking.md)                          | The UCRD number before the booking, and the papers after it                                                                     | Accepted |
 | [0101](0101-temporary-admission-until-customs-releases-it.md)        | Temporary admission stays open until customs releases it                                                                        | Accepted |
+| [0102](0102-bonded-warehouses-and-transit-have-their-own-page.md)    | Bonded warehouses and transit have a switch and a page of their own                                                             | Accepted |
 
 Template: copy [`template.md`](template.md).

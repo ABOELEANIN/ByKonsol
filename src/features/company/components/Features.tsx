@@ -14,6 +14,7 @@ import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { SettingsCard } from '@/shared/ui/SettingsCard'
 import { unread } from '@/shared/lib/answers'
 import { featureSave, featuresGet, modulesGet } from '../data/features'
+import { offOf } from '../hooks/useModulesOff'
 
 type Feat = { code: string; parent: string | null; saved: boolean; on: boolean }
 type FeatMap = Record<string, boolean>
@@ -71,38 +72,11 @@ export function featureAllows(href: string, map: FeatMap): boolean {
   return !f || map[f] !== false
 }
 
-type FlowsAnswer = { off?: unknown; flows?: { code: string; enabled: boolean }[] }
-/** What is off for the person, and the kinds of shipment that are off for the whole organization */
-const offOf = (data: FlowsAnswer): string[] => [
-  ...new Set([
-    ...(Array.isArray(data.off) ? (data.off as string[]) : []),
-    ...(data.flows ?? []).filter(f => !f.enabled).map(f => f.code),
-  ]),
-]
-
-/** The modules that the signed-in person cannot use: switched off for the person (public.user_module_settings), or a kind of
- *  shipment that is off for the organization. None until loaded. */
-export function useModulesOff(): string[] {
-  const [codes, setCodes] = useState<string[]>([])
-  useEffect(() => {
-    let off = false
-    const read = () =>
-      modulesGet(createClient()).then(({ data }) => {
-        if (!off && Array.isArray(data?.off)) setCodes(offOf(data))
-      })
-    read()
-    window.addEventListener('byk-modules-changed', read)
-    return () => {
-      off = true
-      window.removeEventListener('byk-modules-changed', read)
-    }
-  }, [])
-  return codes
-}
-
 /** The modules a page of customs belongs to. */
 const PAGE_MODULES: Record<string, string[]> = {
   '/customs/zones': ['FZN', 'EZN'],
+  '/customs/warehouses': ['BWH'],
+  '/customs/transit': ['TRN'],
   '/customs/ica': ['ICA'],
   '/customs/ida': ['IDA'],
   '/customs/yearly': ['ICA', 'CST'],
@@ -289,6 +263,8 @@ const MOD_COLORS: Record<string, string> = {
   FZN: '#06B6D4',
   EZN: '#10B981',
   TMP: '#F59E0B',
+  BWH: '#A16207',
+  TRN: '#6366F1',
   ICA: '#0EA5E9',
   IDA: '#0284C7',
 }

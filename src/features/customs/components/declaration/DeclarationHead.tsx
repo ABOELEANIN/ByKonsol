@@ -1,5 +1,6 @@
 'use client'
 import { C, exo, Field, Input, Select } from '@/shared/ui/kit'
+import { useModulesOff } from '@/features/company/modulesOff'
 import { regimesFor } from '@/shared/lib/regimes'
 import { CHANNELS, D_STATUS, dt, FILED_BY, TYPES } from '../../lib/customs'
 import { EFFECTS, PROCEDURES, SCENARIOS, wordOf } from '../../lib/clearance'
@@ -94,6 +95,7 @@ function Export({ of }: { of: Dec }) {
 /** The upper part of the form: everything except the lines */
 export function DeclarationHead({ m, dec, change }: { m: Customs; dec: Dec; change: (to: (d: Dec) => Dec) => void }) {
   const isEcd = isExport(dec)
+  const off = useModulesOff()
   const set = (part: Partial<Dec>) => change(d => ({ ...d, ...part }))
   const part = { m, dec, set }
   const v = filled(dec)
@@ -108,7 +110,11 @@ export function DeclarationHead({ m, dec, change }: { m: Customs; dec: Dec; chan
           <Input value={v.declaration_no} onChange={e => set({ declaration_no: e.target.value })} />
         </Field>
         <Field label="REGIME" required>
-          <Select value={v.regime} onChange={(v: string) => set({ regime: v })} options={regimesFor(v.decl_type)} />
+          <Select
+            value={v.regime}
+            onChange={(v: string) => set({ regime: v })}
+            options={regimesFor(v.decl_type, off)}
+          />
           {dec.procedure && (
             <div style={{ color: C.faint, fontSize: 12, marginTop: 4 }}>
               <Word>Procedure:</Word> <Word>{wordOf(PROCEDURES, dec.procedure)}</Word>

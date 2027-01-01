@@ -12,6 +12,7 @@ import { Btn, C, Input, Th } from '../kit'
 import { wordsOf } from './cellWords'
 import { ListViews } from './ListViews'
 import { SortTh } from './SortTh'
+import { ScrollBox } from './ScrollBox'
 
 /** With fewer records everything is seen at once, and only the file is offered */
 const FEW = 5
@@ -113,8 +114,7 @@ export function ListTable({ heads, list, file, ownFile, children }: ListProps) {
           </Btn>
         )}
       </div>
-      {/* without headings to press, the arrow keys need a stop here to scroll a wide table */}
-      <div style={{ overflowX: 'auto' }} tabIndex={rows.length > 1 ? undefined : 0}>
+      <ScrollBox>
         <table ref={m.table} style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
             <tr>
@@ -133,7 +133,7 @@ export function ListTable({ heads, list, file, ownFile, children }: ListProps) {
             </tbody>
           ))}
         </table>
-      </div>
+      </ScrollBox>
       <Pages page={m.page} of={m.keys.length} go={m.setPage} />
     </>
   )

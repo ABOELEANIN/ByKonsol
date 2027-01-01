@@ -123,6 +123,18 @@ export const navItems: NavItem[] = [
     roles: ['super_admin', 'portal_admin', 'logistics_manager'],
   },
   {
+    href: '/customs/warehouses',
+    label: 'CUSTOMS BONDED WAREHOUSES',
+    icon: '⚖',
+    roles: ['super_admin', 'portal_admin', 'logistics_manager'],
+  },
+  {
+    href: '/customs/transit',
+    label: 'TRANSIT',
+    icon: '⚖',
+    roles: ['super_admin', 'portal_admin', 'logistics_manager'],
+  },
+  {
     href: '/customs/ida',
     label: 'INDUSTRIAL DEVELOPMENT (IDA)',
     icon: '⚖',
@@ -313,6 +325,12 @@ export const GROUPS: Group[] = [
       '/customs/claims',
       '/customs/zones',
     ),
+  },
+  {
+    key: 'special',
+    label: 'SPECIAL PROCEDURES',
+    color: '#14B8A6',
+    items: byHref(navItems, '/customs/warehouses', '/customs/transit'),
   },
   {
     key: 'industrial',
