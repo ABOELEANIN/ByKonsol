@@ -110,6 +110,13 @@ the saved check behind it (`goods_services.origin_determination`) and today, so 
 out says why. Materials of unknown origin are named: when a rule fails because of them, the answer is that evidence is missing. The same
 exported goods are named once per agreement.
 
+### What a person answers
+
+Four questions (`cst.origin_answer`) cover what no number shows: wholly obtained, the work of the rule, more than simple steps, and direct transport.
+Goods that are wholly obtained need no other rule. An answer with no stops the proof, an open one gives a condition. A certificate also carries marks
+(an invoice of another company, a sale through a third country, an issue after the export), and `goods_services.origin_scheme` says whether the
+agreement accepts each. A check by an authority (`cst.origin_verification`) has a last day; a proof it does not confirm is suspended.
+
 ### Which tolerance counts
 
 No tolerance is written into the code. `goods_services.origin_rule` keeps it by agreement, version of the protocol (ORIGINAL of 2012, REVISED of
@@ -164,11 +171,13 @@ per kg, cubic metre, container and TEU. A figure stays empty while one of the lo
 A factory (`cst.qiz_facility`) has periods (`cst.qiz_period`) with exports and content that was bought or worked in (`cst.qiz_entry`).
 Each rule (`cst.qiz_rule`, with its legal source) names which content counts and its smallest share of the exports.
 
-- share = content that counts / exports, in the currency of the period. It is compared before it is rounded; exactly the smallest share is enough.
+- share = content that counts / exports, or / the cost of production when the period is worked out by it, in the currency of the period. It is compared before it is rounded; exactly the smallest share is enough.
 - Content counts only with evidence that is valid on the day of its invoice. When the content without evidence would be enough, the result is
   "evidence is missing" and not "not met".
 - Every rule is worked out by itself: too much of one content does not help another rule. The period has the rules of its last day.
 - A result under a source that nobody has confirmed is met with a condition. An export on a day without qualification gives "factory not qualified".
+- An export needs a product of the list (`cst.qiz_product`), an approved address (`cst.qiz_address`), the declaration of the manufacturer and, when it
+  was sold through another company, invoices that follow one another (`cst.qiz_invoice`). What is missing stands in the tab EXCEPTIONS.
 - An invoice or an export declaration line counts once, in one period. A closed period keeps the result it was closed with, and its rule cannot change.
 
 ## Amounts that are never added together

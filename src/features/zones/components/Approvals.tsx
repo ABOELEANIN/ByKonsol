@@ -1,3 +1,4 @@
+import { PickGoods } from '@/features/customs/goods'
 import { Btn, C, Empty, Field, Input, Select, Td } from '@/shared/ui/kit'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
 import { Card, grid, Hint, nowrap, Table, Typed, Value, Word } from '@/shared/ui/register'
@@ -5,7 +6,6 @@ import type { RegisterTab } from '../hooks/useRegister'
 import { ALL_APPROVED, approvalForm, APPROVED, standing, type ApprovalForm, type Register } from '../lib/register'
 import { labelIn } from '../lib/zones'
 import { Standing } from './Entries'
-import { PickGoods } from './OrderForms'
 import { FormWindow } from './parts'
 
 /** What the authority of the zone allowed beside the licence */

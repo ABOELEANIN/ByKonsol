@@ -385,6 +385,7 @@ export const DEADLINES: Opt[] = [
   { value: 'TRANSIT', label: 'Transit has to arrive' },
   { value: 'ABROAD', label: 'Goods have to be back from abroad' },
   { value: 'ORIGIN', label: 'Proof of origin ends' },
+  { value: 'ORIGIN_CHECK', label: 'Check of a proof of origin: answer by' },
   { value: 'QIZ', label: 'Qualified zone period ends' },
   { value: 'AUTHORIZATION', label: 'Customs authorization ends' },
   { value: 'IDA_LICENCE', label: 'Industrial licence or register ends' },

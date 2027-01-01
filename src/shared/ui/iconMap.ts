@@ -301,6 +301,7 @@ export const PAGE_ICONS: Record<string, IconName> = {
   '/customs/re-exports': 'module-rex',
   '/customs/re-imports': 'module-rim',
   '/customs/origin': 'proof-of-origin',
+  '/customs/qiz': 'module-qiz',
   '/customs/ica': 'module-ica',
   '/customs/ida': 'module-ida',
   '/customs/landed-cost': 'landed-cost',

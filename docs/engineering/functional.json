@@ -2368,7 +2368,8 @@
       "files": [
         "src/features/claims/components/Sources.tsx",
         "src/features/qiz/",
-        "supabase/migrations/20261224033000_qiz_periods.sql"
+        "supabase/migrations/20261224033000_qiz_periods.sql",
+        "supabase/migrations/20270102050000_trade_agreements_and_origin.sql"
       ],
       "objects": [
         "goods_services.origin_rule",
@@ -2378,7 +2379,11 @@
         "cst.qiz_rule",
         "cst.qiz_period",
         "cst.qiz_entry",
-        "cst.last_day_notice"
+        "cst.last_day_notice",
+        "cst.qiz_product",
+        "cst.qiz_address",
+        "cst.qiz_invoice",
+        "cst.qiz_check"
       ],
       "criteria": [
         {
@@ -2483,6 +2488,28 @@
           "scenarios": [],
           "since": "v7.1",
           "outstanding": ""
+        },
+        {
+          "id": "QIZ-12",
+          "dimension": "logic",
+          "requirement": "Eligible products, approved addresses, the maker and the chain of invoices are checked for every export",
+          "status": "pass",
+          "evidence": "89_zzzzz_zzzzzzzzzzzzz_agreements.sql; tab EXCEPTIONS on /customs/qiz; browser test \"qualified zones\"",
+          "acceptance": [],
+          "scenarios": [],
+          "since": "v7.2",
+          "outstanding": ""
+        },
+        {
+          "id": "QIZ-13",
+          "dimension": "calc",
+          "requirement": "A period by the cost of production",
+          "status": "pass",
+          "evidence": "89_zzzzz_zzzzzzzzzzzzz_agreements.sql",
+          "acceptance": [],
+          "scenarios": [],
+          "since": "v7.2",
+          "outstanding": ""
         }
       ],
       "previous": 9.8,
@@ -2500,7 +2527,8 @@
         "src/features/origin/",
         "src/features/claims/components/Pairs.tsx",
         "supabase/migrations/20261225010000_origin_rules_by_version.sql",
-        "supabase/migrations/20261225153000_trace_tower_and_origin.sql"
+        "supabase/migrations/20261225153000_trace_tower_and_origin.sql",
+        "supabase/migrations/20270102050000_trade_agreements_and_origin.sql"
       ],
       "objects": [
         "goods_services.origin_scheme",
@@ -2510,7 +2538,9 @@
         "cst.origin_proof",
         "cst.origin_proof_line",
         "cst.regime_pair",
-        "cst.last_day_notice"
+        "cst.last_day_notice",
+        "cst.origin_answer",
+        "cst.origin_verification"
       ],
       "criteria": [
         {
@@ -2652,6 +2682,17 @@
           "acceptance": [],
           "scenarios": [21],
           "since": "v7.1",
+          "outstanding": ""
+        },
+        {
+          "id": "COO-16",
+          "dimension": "logic",
+          "requirement": "Questions, marks of a certificate and checks of an authority decide the state of a proof",
+          "status": "pass",
+          "evidence": "89_zzzzz_zzzzzzzzzzzzz_agreements.sql; browser test \"proof of origin\"",
+          "acceptance": [],
+          "scenarios": [],
+          "since": "v7.2",
           "outstanding": ""
         }
       ],

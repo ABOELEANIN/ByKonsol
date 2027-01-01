@@ -53,7 +53,7 @@ flowchart TB
 | TMP  | Temporary import            | What does a machine cost each month, and when must it leave?   | `/customs/claims`, `/customs/obligations`           |
 | IDA  | Industrial development      | What may be made, and what may be imported for it?             | `/customs/ida`                                      |
 | ICA  | Industrial control          | How much material may a product use, and how much was used?    | `/customs/ica`                                      |
-| QIZ  | Qualifying industrial zones | Does the quarter meet its shares?                              | `/customs/claims`                                   |
+| QIZ  | Qualifying industrial zones | Does the quarter meet its shares?                              | `/customs/qiz`                                      |
 | COO  | Certificate of origin       | Under which agreement do the goods qualify?                    | `/customs/origin`                                   |
 | EDF  | Export support              | What can be claimed, and what came in?                         | `/customs/claims`                                   |
 | LCM  | Landed cost                 | What do the goods really cost, before and after a settlement?  | `/customs/landed-cost`, `/customs/cost-adjustments` |

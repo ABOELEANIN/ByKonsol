@@ -67,7 +67,7 @@ const LINES: Line[] = [
   [17, 'Import approvals in use', '/customs/ida', 'APPROVALS IN USE', 'fn_ida_home', 'LEDGER', 'LIST', '49_industrial', 'PRODUCTION'],
   [18, 'Industrial licences and their last days', '/customs/ida', 'LICENCES AND REGISTERS', 'fn_ida_home', 'RECORD', 'LIST', '49_industrial', 'PRODUCTION'],
   [19, 'Local content of products', '/customs/ida', 'LOCAL CONTENT', 'fn_ida_home', 'RECORD', 'LIST', '49_industrial', 'PRODUCTION'],
-  [20, 'Qualified industrial zones', '/customs/origin', 'QUALIFIED ZONES', 'fn_qiz_home', 'RECORD', 'LIST', '33', 'CUSTOMS'],
+  [20, 'Qualified industrial zones', '/customs/qiz', 'PERIODS', 'fn_qiz_home', 'RECORD', 'LIST', '33', 'CUSTOMS'],
   [21, 'Proofs of origin and their last days', '/customs/origin', 'PROOFS', 'fn_coo_home', 'RECORD', 'LIST', '31', 'CUSTOMS'],
   [22, 'Export support that can be claimed', '/customs/claims', 'EXPORT MONEY & EXPECTED SUPPORT', 'fn_edf_forecast', 'CLAIM', 'LIST', '29 57', 'FINANCE'],
   [23, 'Export support still to receive, by age', '/customs/claims', 'REPORTS', 'fn_rcv_home', 'CLAIM', 'BOTH', '57', 'FINANCE'],

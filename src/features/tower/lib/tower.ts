@@ -122,6 +122,11 @@ export const AREAS: Area[] = [
     kinds: kinds([
       ['PROOFS', 'Proofs of origin'],
       ['PROOFS_DRAFT', 'Proofs of origin not confirmed yet'],
+    ]),
+  },
+  {
+    ...{ area: 'TRADE', title: 'QUALIFIED ZONES', page: '/customs/qiz' },
+    kinds: kinds([
       ['QIZ_AT_RISK', 'Qualified zone periods at risk'],
       ['QIZ_NO_EVIDENCE', 'Content without valid evidence'],
     ]),

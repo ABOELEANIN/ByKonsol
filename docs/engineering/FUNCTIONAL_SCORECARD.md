@@ -11,7 +11,7 @@ Three questions, answered apart:
 1. **What the app does: 81.3 of 100** for the functions, **82.8 of 100** for engineering (by the weights of the programmes;
    by the weights of the engineering programme in [ENGINEERING_SCORECARD.md](ENGINEERING_SCORECARD.md)), together **8.2 of 10**. The modules
    have **9.5 of 10** on average, see [MODULE_SCORECARD.md](MODULE_SCORECARD.md).
-2. **What was really run:** 215 of the 235 criteria that pass name a check that runs; 100 of 100 acceptance tests
+2. **What was really run:** 218 of the 238 criteria that pass name a check that runs; 100 of 100 acceptance tests
    ([TEST_EVIDENCE.md](TEST_EVIDENCE.md), 149 checks) and 33 of 33 scenarios
    ([SCENARIO_EVIDENCE.md](SCENARIO_EVIDENCE.md), 198 steps, 387 checks). All of it with invented records: none of it is an acceptance by users.
 3. **Whether it is ready for official use: NO.** 3 of 10 gates are open, and 37 criteria are not passed.
@@ -34,7 +34,7 @@ Three questions, answered apart:
 | Reporting and reconciliation                                      | 5        | 5             | 0                     | 0             | 0                              | 3.0 of 3        |
 | User experience and integration                                   | 4        | 1             | 1                     | 0             | 2                              | 1.1 of 3        |
 | **All functions**                                                 | 68       | 52            | 7                     | 1             | 8                              | **81.3 of 100** |
-| The twelve modules                                                | 204      | 183           | 7                     | 2             | 12                             | 9.5 of 10       |
+| The twelve modules                                                | 207      | 186           | 7                     | 2             | 12                             | 9.5 of 10       |
 | Engineering                                                       | 51       | 42            | 3                     | 4             | 2                              | 82.8 of 100     |
 
 No criterion has another status (STATICALLY INSPECTED, IMPLEMENTED BUT NOT EXECUTED, BLOCKED, NOT APPLICABLE WITH DOCUMENTED JUSTIFICATION): 0.

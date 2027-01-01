@@ -189,6 +189,12 @@ export const navItems: NavItem[] = [
     roles: ['super_admin', 'portal_admin', 'logistics_manager'],
   },
   {
+    href: '/customs/qiz',
+    label: 'QUALIFIED ZONES',
+    icon: '⚖',
+    roles: ['super_admin', 'portal_admin', 'logistics_manager'],
+  },
+  {
     href: '/customs/landed-cost',
     label: 'LANDED COST',
     icon: '⚖',
@@ -381,7 +387,7 @@ export const GROUPS: Group[] = [
     color: '#0EA5E9',
     items: byHref(navItems, '/customs/custody', '/customs/ida', '/customs/ica', '/customs/yearly'),
   },
-  { key: 'trade', label: 'TRADE QUALIFICATION', color: '#0891B2', items: byHref(navItems, '/customs/origin') },
+  { key: 'trade', label: 'TRADE QUALIFICATION', color: '#0891B2', items: byHref(navItems, '/customs/origin', '/customs/qiz') },
   {
     key: 'landed',
     label: 'LANDED COST MANAGEMENT',

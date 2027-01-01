@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { PickGoods } from '@/features/customs/goods'
 import { Badge, Btn, C, Empty, Field, Input, Select, Td } from '@/shared/ui/kit'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
 import { Card, grid, Hint, nowrap, num, Table, Value, Word } from '@/shared/ui/register'
@@ -15,7 +16,7 @@ import {
   type Register,
 } from '../lib/register'
 import { labelIn, qty, type Lot } from '../lib/zones'
-import { Day, PickGoods, Quantity } from './OrderForms'
+import { Day, Quantity } from './OrderForms'
 import { FormWindow } from './parts'
 
 const COLOR: Record<string, string> = { OUTSIDE: C.amber, LATE: C.red, CLOSED: C.green, 'TAKEN BACK': C.faint }

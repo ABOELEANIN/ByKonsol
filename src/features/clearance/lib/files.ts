@@ -332,7 +332,7 @@ export const isLate = (f: Pick<Listed, 'state' | 'due_on'>, today: string) =>
 export const MODULE_PAGES: Record<string, string> = {
   LCM: '/customs/landed-cost',
   EDF: '/customs/claims',
-  QIZ: '/customs/origin',
+  QIZ: '/customs/qiz',
   COO: '/customs/origin',
   DRW: '/customs/claims',
   TAD: '/customs/custody',

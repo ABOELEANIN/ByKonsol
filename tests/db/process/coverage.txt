@@ -77,3 +77,4 @@ customs release letters | 95 | ^(public\.fn_tad_(home|apply|step|subcontract)|cs
 bonded warehouses and transit | 95 | ^(public\.fn_(bwh_(home|save|place|count)|trn_(home|save|step))|cst\.fn_(regime_off|lot_held|lot_stay|transits))$
 exports and goods that come back | 95 | ^(public\.fn_(regime_home|same_goods_save)|ops\.fn_return_(kind|off)|cst\.(fn_(same_goods_ticks|lot_abroad|export_waits|file_of_return)|trg_file_of_return))$
 papers of the zones | 95 | ^(public\.fn_((zone|ez)_(entry_save|approval_save|outside_save|fee_save|register)|transfer_approve)|cst\.(fn_((zone|ez)_(entry_used|still_out|fees|stop)|transfer_of)|trg_zone_goods))$
+trade agreements and qualified zones | 95 | ^(public\.fn_(coo_(answer_save|check_save|check_answer|agreement_save)|qiz_(product|address|invoices)_save)|cst\.(fn_(origin_(answers|said|mark)|duty_free|qiz_(chain_holds|missing|exceptions|result))|trg_line_preference))$

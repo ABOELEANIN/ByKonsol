@@ -37,7 +37,7 @@ const SUBJECTS = {
   'Landed cost and the books':
     'cst.books_entry cst.books_file cst.cost_adjustment cst.cost_adjustment_event cst.cost_adjustment_lot cst.cost_adjustment_part cst.cost_job cst.finance_notice cst.fx_entry cst.fx_rate cst.fx_rule',
   'Origin and qualified zones':
-    'cst.origin_proof cst.origin_proof_line cst.qiz_check cst.qiz_entry cst.qiz_facility cst.qiz_period cst.qiz_rule',
+    'cst.origin_proof cst.origin_proof_line cst.origin_answer cst.origin_verification cst.qiz_product cst.qiz_address cst.qiz_invoice cst.qiz_check cst.qiz_entry cst.qiz_facility cst.qiz_period cst.qiz_rule',
   'Sources of law and exceptions':
     'cst.evidence_gap cst.reg_check cst.reg_source cst.reg_source_version cst.rule_exception cst.rule_exception_event cst.rule_exception_item',
 }

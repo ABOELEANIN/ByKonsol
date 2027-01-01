@@ -1,28 +1,10 @@
-import { useMemo } from 'react'
-import { GoodsSearch, nameOf } from '@/features/customs/goods'
-import { createClient } from '@/infra/supabase/client'
+import { PickGoods } from '@/features/customs/goods'
 import { Field, Input, Select } from '@/shared/ui/kit'
 import { grid, Hint } from '@/shared/ui/register'
 import type { MakingTab } from '../hooks/useMaking'
 import { OUTSIDE, type OrderForm, type OutsideForm } from '../lib/making'
 import { FormWindow } from './parts'
 
-/** Goods or services of the organization, found by code or name */
-export function PickGoods({ value, set }: { value: string; set: (code: string) => void }) {
-  const db = useMemo(() => createClient(), [])
-  return (
-    <GoodsSearch
-      rpc="fn_bom_item_search"
-      supabase={db}
-      value={value}
-      placeholder="Code or name"
-      keyOf={h => h.item_code}
-      render={h => `${h.item_code} · ${nameOf(h)}`}
-      onPick={h => set(h.item_code)}
-      onType={() => set('')}
-    />
-  )
-}
 export const Quantity = ({ value, set }: { value: string; set: (n: string) => void }) => (
   <Input type="number" min={0} step="any" value={value} onChange={e => set(e.target.value)} />
 )

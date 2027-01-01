@@ -14,7 +14,8 @@
 | Industrial compliance  | Industrial development  | `/customs/ida`              | IDA                           |
 |                        | Industrial control      | `/customs/ica`              | ICA                           |
 |                        | Yearly reconciliation   | `/customs/yearly`           | ICA, CST                      |
-| Trade qualification    | Proof of origin         | `/customs/origin`           | COO, QIZ                      |
+| Trade qualification    | Proof of origin         | `/customs/origin`           | COO                           |
+|                        | Qualified zones         | `/customs/qiz`              | QIZ                           |
 | Landed cost management | Landed cost             | `/customs/landed-cost`      | LCM                           |
 |                        | Cost adjustments        | `/customs/cost-adjustments` | LCM                           |
 

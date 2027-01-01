@@ -1,3 +1,4 @@
+import { PickGoods } from '@/features/customs/goods'
 import { Btn, C, Field, Input, Select, TextArea } from '@/shared/ui/kit'
 import { grid, Hint, Value, Word } from '@/shared/ui/register'
 import type { Home, Ica } from '../hooks/useIca'
@@ -15,7 +16,7 @@ import {
   stageYield,
 } from '../lib/ica'
 import type { FiguresForm as Form, Kind, LineForm, Stage } from '../lib/ica'
-import { ChoiceField, DayField, FormWindow, NumberField, Part, PickGoods, siteOptions, TextField } from './parts'
+import { ChoiceField, DayField, FormWindow, NumberField, Part, siteOptions, TextField } from './parts'
 
 type Set = (part: Partial<Form>) => void
 const put = <T,>(list: T[], i: number, part: Partial<T>) => list.map((x, n) => (n === i ? { ...x, ...part } : x))

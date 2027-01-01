@@ -194,7 +194,7 @@ Empty: nobody.
 | cst.declaration                              | SLDIU   | S    | SLDI   | SL     |
 | cst.declaration_container                    | SL      |      |        |        |
 | cst.declaration_correction                   | SLDIU   |      |        |        |
-| cst.declaration_line                         | SLDIU   | SLDI | SLDI   | SLDI   |
+| cst.declaration_line                         | SLDIU   |      | SLDI   | SLDI   |
 | cst.declaration_line_before                  | SLDIU   |      |        |        |
 | cst.declaration_line_invoice                 | SLDIU   | SLDI | SLDI   | SLDI   |
 | cst.declaration_news                         | SLDI    |      |        |        |
@@ -281,17 +281,22 @@ Empty: nobody.
 | cst.obligation_treatment                     | SL      |      |        |        |
 | cst.order_share                              | SL      |      |        |        |
 | cst.order_share_line                         | SL      |      |        |        |
+| cst.origin_answer                            | SL      |      |        |        |
 | cst.origin_proof                             | SL      |      |        |        |
 | cst.origin_proof_line                        | SL      |      |        |        |
+| cst.origin_verification                      | SL      |      |        |        |
 | cst.paper                                    | SL      |      |        |        |
 | cst.permit                                   | SL      |      |        |        |
 | cst.permit_authority                         | SLDIXOU |      |        |        |
 | cst.permit_use                               | SL      |      |        |        |
 | cst.place_setting                            | SLDIU   |      |        |        |
+| cst.qiz_address                              | SL      |      |        |        |
 | cst.qiz_check                                | SL      |      |        |        |
 | cst.qiz_entry                                | SL      |      |        |        |
 | cst.qiz_facility                             | SL      |      |        |        |
+| cst.qiz_invoice                              | SL      |      |        |        |
 | cst.qiz_period                               | SL      |      |        |        |
+| cst.qiz_product                              | SL      |      |        |        |
 | cst.qiz_rule                                 | SLX     |      |        |        |
 | cst.quality_rejection                        | SL      |      |        |        |
 | cst.refused_goods_rule                       | SLDIXOU |      |        |        |

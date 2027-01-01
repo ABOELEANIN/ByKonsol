@@ -66,6 +66,7 @@ const SCREENS: Record<string, string[]> = {
       '/customs/ica',
       '/customs/ida',
       '/customs/origin',
+      '/customs/qiz',
       '/customs/landed-cost',
       '/customs/cost-adjustments',
       '/customs/books',
@@ -7420,15 +7421,22 @@ test.describe('customs with a second person', () => {
     select public.fn_module_save('CST', true), public.fn_module_save('QIZ', true)`)
     screenSql(`update cst.compliance_setting set two_people = true where true`)
     await signIn(page, 'manager')
-    await page.goto('/customs/origin')
-    await press('QUALIFIED ZONES')
-
+    await page.goto('/customs/qiz')
+    await press('FACTORIES AND ADDRESSES')
     await press('+ NEW FACTORY')
     await field('NAME').fill(`Mill ${no}`)
     await field('QUALIFICATION NUMBER').fill('Q-1')
     await field('VALID FROM').fill(daysAgo(500))
     await save()
     await expect(main.locator('tr', { hasText: `Mill ${no}` })).toContainText('Qualified')
+    await press('+ NEW ADDRESS')
+    await field('FACTORY').selectOption({ label: `Mill ${no}` })
+    await field('ADDRESS').fill(`Plot ${no}`)
+    await field('NUMBER OF THE APPROVAL').fill('AP-1')
+    await field('APPROVED ON').fill(daysAgo(400))
+    await save()
+    await expect(main.locator('tr', { hasText: `Plot ${no}` })).toContainText('AP-1')
+    await press('PERIODS')
     await press('+ NEW PERIOD')
     await field('FACTORY').selectOption({ label: `Mill ${no}` })
     await field('FIRST DAY').fill(daysAgo(90))
@@ -7467,7 +7475,19 @@ test.describe('customs with a second person', () => {
     await expect(rule).toContainText('Met, rule not confirmed')
     await expect(rule).toContainText('10 %')
     await expect(bought).toContainText('Counts')
-    await expect(main.locator('tr', { hasText: `X-${no}` })).toContainText('Transport document')
+    const sold = main.locator('tr', { hasText: `X-${no}` })
+    await expect(sold).toContainText('Transport document')
+
+    // it was made at the approved address, and one list names what is still missing
+    await expect(sold).toContainText('Approved production address')
+    await sold.getByRole('button', { name: 'EDIT', exact: true }).click()
+    await field('MADE AT').selectOption({ label: `Plot ${no}` })
+    await save()
+    await expect(sold).not.toContainText('Approved production address')
+    await main.getByRole('button', { name: /^EXCEPTIONS/ }).click()
+    await expect(sold).toContainText('Product in the list of eligible products')
+    expect((await new AxeBuilder({ page }).withTags(RULES).analyze()).violations).toEqual([])
+    await sold.getByRole('button', { name: 'SHOW' }).click()
 
     const file = page.waitForEvent('download')
     await press('DOWNLOAD')
@@ -8127,6 +8147,15 @@ test.describe('customs with a second person', () => {
     await expect(form).toHaveCount(0)
     await expect(row).toContainText('Rule met')
     await expect(main.locator('div', { hasText: /^These proofs end within 30 days/ })).toContainText(`EUR-${no}`)
+
+    // what the app cannot see is asked: a question that is not clear yet gives a condition
+    await row.getByRole('button', { name: 'QUESTIONS 0/4' }).click()
+    await form.getByLabel('ANSWER').first().selectOption({ label: 'Not clear yet' })
+    await form.getByLabel('REASON').first().fill('The farm letter is asked for')
+    await form.getByRole('button', { name: 'SAVE ANSWER' }).first().click()
+    await expect(form).toContainText('The farm letter is asked for ·')
+    await form.getByRole('button', { name: 'CLOSE' }).click()
+    await expect(row).toContainText('Met with a condition')
 
     // what was suspended says so, and the received goods show that nobody has proven them yet
     await row.getByRole('button', { name: 'SUSPEND' }).click()

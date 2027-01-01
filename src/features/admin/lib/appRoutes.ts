@@ -102,6 +102,7 @@ export const APP_ROUTES = [
   '/customs/re-exports',
   '/customs/re-imports',
   '/customs/origin',
+  '/customs/qiz',
   '/customs/landed-cost',
   '/customs/cost-adjustments',
   '/customs/books',

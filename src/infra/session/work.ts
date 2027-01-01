@@ -26,6 +26,7 @@ const PAGES: Record<string, Area> = {
   '/customs/ica': 'INDUSTRY',
   '/customs/yearly': 'YEAR',
   '/customs/origin': 'ORIGIN',
+  '/customs/qiz': 'ORIGIN',
   '/customs/landed-cost': 'COST',
   '/customs/cost-adjustments': 'COST',
   '/customs/books': 'COST',

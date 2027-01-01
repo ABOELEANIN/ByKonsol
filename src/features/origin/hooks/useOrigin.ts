@@ -6,9 +6,10 @@ import { useLatest } from '@/shared/lib/useLatest'
 import { errMsg } from '@/shared/ui/kit'
 import { useWindow } from '@/shared/ui/useWindow'
 import * as data from '../data/origin'
+import type { CheckForm, ReplyForm } from '../lib/questions'
 import { proofPayload, type Comparison, type Home, type Proof, type ProofForm, type Step } from '../lib/origin'
 
-export type Tab = 'PROOFS' | 'COMPARE' | 'RULES' | 'LOTS' | 'QIZ'
+export type Tab = 'PROOFS' | 'COMPARE' | 'RULES' | 'LOTS'
 
 /** The page PROOF OF ORIGIN: what is read, and every change that can be made */
 export function useOrigin(flash: (msg: string, ok?: boolean) => void) {
@@ -21,6 +22,9 @@ export function useOrigin(flash: (msg: string, ok?: boolean) => void) {
   const asked = useLatest()
   const proof = useWindow<ProofForm>()
   const step = useWindow<{ proof: Proof; step: Step }>()
+  const check = useWindow<CheckForm>()
+  const reply = useWindow<ReplyForm>()
+  const [about, setAbout] = useState('')
 
   const load = useCallback(async () => {
     const { data: answer, error } = await data.originHome(db)
@@ -57,7 +61,12 @@ export function useOrigin(flash: (msg: string, ok?: boolean) => void) {
   }
   return {
     ...{ home, why, load, tab, setTab, busy, proof, step, result, compare },
-    ...{ flash, forget },
+    ...{ flash, forget, check, reply, setAbout },
+    /** The proof whose questions and checks are open, as it is now */
+    about: home?.proofs.find(p => p.id === about),
+    saveAnswer: (p: Json) => change(() => data.saveAnswer(db, p)),
+    saveCheck: (f: CheckForm) => check.save(() => change(() => data.saveCheck(db, f))),
+    answerCheck: (f: ReplyForm) => reply.save(() => change(() => data.answerCheck(db, f))),
     saveProof: (f: ProofForm) => proof.save(() => change(() => data.saveProof(db, proofPayload(f)))),
     saveStep: (p: Json) => step.save(() => change(() => data.proofStep(db, p))),
   }

@@ -1,4 +1,6 @@
 // Proofs of origin and the results of agreements as the database gives them, with the words of their codes.
+import type { Answer, Check, Mark } from './questions'
+
 type Opt = { value: string; label: string }
 
 export type Outcome = 'QUALIFIED' | 'CONDITIONAL' | 'PENDING_EVIDENCE' | 'NOT_QUALIFIED' | 'NOT_ASSESSED'
@@ -39,7 +41,9 @@ export type Proof = {
   prepared_by: string | null
   confirmed_by: string | null
   lines: ProofLine[]
-}
+  answers: Answer[]
+  checks: Check[]
+} & Record<Mark, boolean> & { third_party: string | null }
 export type ExportUse = {
   consumption_id: number
   item_code: string
@@ -58,7 +62,7 @@ export type Lot = {
 }
 export type Home = {
   on: boolean
-  schemes: { scheme_code: string; name: string }[]
+  schemes: { scheme_code: string; short: string | null; name: string; marks: Record<Mark, boolean | null> }[]
   exports: ExportUse[]
   lots: Lot[]
   proofs: Proof[]
@@ -83,6 +87,7 @@ export type RuleResult = {
 export type Version = 'ORIGINAL' | 'REVISED'
 export type AgreementResult = {
   scheme_code: string
+  short: string | null
   name: string
   state: Outcome
   why?: string
@@ -108,7 +113,7 @@ export const checkFile = (about: Record<string, unknown>, r: Comparison) =>
   r.agreements.flatMap(a =>
     (a.rules.length ? a.rules : [{}]).map(rule => ({
       ...about,
-      ...{ AGREEMENT: a.scheme_code, RESULT: outcomeName(a.state), WHY: a.why, ...ruleColumns(rule) },
+      ...{ AGREEMENT: a.short || a.scheme_code, RESULT: outcomeName(a.state), WHY: a.why, ...ruleColumns(rule) },
       ...{ 'LEGAL SOURCE': a.source?.law, 'CONFIRMED ON': a.source?.confirmed_on },
     })),
   )
@@ -148,6 +153,10 @@ export const outcomeName = (state: Outcome) => STATES[state]
 export const stateName = (p: Pick<Proof, 'direction' | 'scheme_code' | 'state'>) =>
   (p.direction === 'RECEIVED' || !p.scheme_code ? PAPER[p.state] : undefined) || STATES[p.state]
 
+/** The short name of an agreement; its code when it has none */
+export const shortName = (schemes: { scheme_code: string; short: string | null }[], code: string) =>
+  schemes.find(s => s.scheme_code === code)?.short || code
+
 /** An agreement with several sets of rules is met by one whole set */
 export const hasAlternatives = (rules: Pick<RuleResult, 'rule_set'>[]) =>
   new Set(rules.map(r => r.rule_set).filter(set => set !== '*')).size > 1
@@ -179,8 +188,9 @@ export const endingSoon = (proofs: Proof[]) =>
 export type LineForm = { id: number; key: string; name: string; quantity: string; ex_works: string }
 type Text =
   | ('id' | 'kind' | 'proof_no' | 'scheme_code' | 'origin_country' | 'authority' | 'exporter' | 'manufacturer')
-  | ('importer' | 'invoice_ref' | 'shipment_ref' | 'issued_on' | 'valid_until' | 'replaces_id' | 'note')
-export type ProofForm = Record<Text, string> & { direction: Proof['direction']; lines: LineForm[] }
+  | ('importer' | 'invoice_ref' | 'shipment_ref' | 'issued_on' | 'valid_until' | 'replaces_id' | 'note' | 'third_party')
+export type ProofForm = Record<Text, string> &
+  Record<Mark, boolean> & { direction: Proof['direction']; lines: LineForm[] }
 
 const text = (v: unknown) => (v === null || v === undefined ? '' : String(v))
 const lineKey = (l: Pick<ProofLine, 'consumption_id' | 'item_code' | 'lot_no'>) =>
@@ -193,7 +203,9 @@ export const proofForm = (p: Partial<Proof>, today: string): ProofForm => ({
   ...{ origin_country: text(p.origin_country), authority: text(p.authority), exporter: text(p.exporter) },
   ...{ manufacturer: text(p.manufacturer), importer: text(p.importer), invoice_ref: text(p.invoice_ref) },
   ...{ shipment_ref: text(p.shipment_ref), issued_on: p.issued_on || today, valid_until: text(p.valid_until) },
-  ...{ replaces_id: text(p.replaces_id), note: text(p.note) },
+  ...{ replaces_id: text(p.replaces_id), note: text(p.note), third_party: text(p.third_party) },
+  ...{ third_party_invoice: !!p.third_party_invoice, triangular_trade: !!p.triangular_trade },
+  issued_afterwards: !!p.issued_afterwards,
   // the ex-works value belongs to the check, which is made again with every save
   lines: (p.lines || []).map((l, i) => ({
     ...{ id: i + 1, key: lineKey(l), name: [l.item_code, l.lot_no].filter(Boolean).join(' · ') },

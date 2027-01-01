@@ -1,10 +1,11 @@
+import { PickGoods } from '@/features/customs/goods'
 import { Badge, Btn, C, Empty, Field, Input, Td } from '@/shared/ui/kit'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
 import { Card, grid, Hint, nowrap, Table, Typed, Value } from '@/shared/ui/register'
 import type { RegisterTab } from '../hooks/useRegister'
 import { entryForm, NO_GOODS, standing, STANDING, type Entry, type EntryForm, type Register } from '../lib/register'
 import { labelIn, qty } from '../lib/zones'
-import { PickGoods, Quantity } from './OrderForms'
+import { Quantity } from './OrderForms'
 import { FormWindow, Part } from './parts'
 
 const COLOR: Record<string, string> = { HOLDS: C.green, LATE: C.red, ENDED: C.faint }

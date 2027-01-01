@@ -21,3 +21,5 @@ cst.custody_period           20270102040000 moves the rows of economic zones to 
 cst.valuation_rule           20270102040000 moves the rows of economic zones to the tables cst.ez_*, compared before they leave
 cst.zone_move                20270102040000 moves the rows of economic zones to the tables cst.ez_*, compared before they leave
 cst.zone_order               20270102040000 moves the rows of economic zones to the tables cst.ez_*, compared before they leave
+goods_services.origin_scheme 20270102050000 adds the short name, what an agreement accepts and whether it is free of duty
+goods_services.origin_rule   20270102050000 names the tariff heading in the rules that count foreign material by heading

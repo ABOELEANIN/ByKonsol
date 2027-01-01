@@ -900,3 +900,10 @@ fn_ez_approval_save(p jsonb)>uuid
 fn_ez_outside_save(p jsonb)>uuid
 fn_ez_fee_save(p jsonb)>uuid
 fn_transfer_approve(p jsonb)>void
+fn_coo_answer_save(p jsonb)>void
+fn_coo_check_save(p jsonb)>uuid
+fn_coo_check_answer(p jsonb)>void
+fn_coo_agreement_save(p jsonb)>void
+fn_qiz_product_save(p jsonb)>uuid
+fn_qiz_address_save(p jsonb)>uuid
+fn_qiz_invoices_save(p jsonb)>void

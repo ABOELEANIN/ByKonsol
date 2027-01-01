@@ -1,10 +1,11 @@
+import { PickGoods } from '@/features/customs/goods'
 import { todayIso } from '@/shared/lib/format'
 import { Badge, Btn, C, Empty, Field, Td } from '@/shared/ui/kit'
 import { Card, grid, Hint, nowrap, num, Table, Value } from '@/shared/ui/register'
 import type { Home, Ica } from '../hooks/useIca'
 import { qty } from '../lib/ica'
 import { newOrder, type Order } from '../lib/making'
-import { ChoiceField, DayField, FormWindow, Named, Num, NumberField, PickGoods, siteOptions, TextField } from './parts'
+import { ChoiceField, DayField, FormWindow, Named, Num, NumberField, siteOptions, TextField } from './parts'
 
 const COLOR = { OPEN: C.amber, FINISHED: C.green, CANCELLED: C.faint }
 export const OrderBadge = ({ o }: { o: Order }) => <Badge color={COLOR[o.status]}>{o.status}</Badge>

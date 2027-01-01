@@ -1,12 +1,13 @@
-import { Btn, C, Empty, Field, Input, Select, Td } from '@/shared/ui/kit'
+import { Badge, Btn, C, Empty, Field, Input, Select, Td } from '@/shared/ui/kit'
 import { grid, Hint, RecordWindow, Table } from '@/shared/ui/register'
 import type { Origin } from '../hooks/useOrigin'
 import { choicesFor, DIRECTIONS, KINDS, withLine, type Home, type LineForm, type ProofForm } from '../lib/origin'
+import { acceptName, MARKS, type Mark } from '../lib/questions'
 
 type Set = (part: Partial<ProofForm>) => void
 
 function Head({ f, set, home }: { f: ProofForm; set: Set; home: Home }) {
-  const box = (key: Exclude<keyof ProofForm, 'lines' | 'direction'>, max: number, type?: string) => (
+  const box = (key: Exclude<keyof ProofForm, 'lines' | 'direction' | Mark>, max: number, type?: string) => (
     <Input
       type={type}
       value={f[key]}
@@ -16,7 +17,7 @@ function Head({ f, set, home }: { f: ProofForm; set: Set; home: Home }) {
   )
   const agreements = [
     { value: '', label: 'Without preference' },
-    ...home.schemes.map(s => ({ value: s.scheme_code, label: s.name })),
+    ...home.schemes.map(s => ({ value: s.scheme_code, label: s.short ? `${s.short} · ${s.name}` : s.name })),
   ]
   return (
     <div style={grid}>
@@ -55,6 +56,27 @@ function Head({ f, set, home }: { f: ProofForm; set: Set; home: Home }) {
       <Field label="INVOICE">{box('invoice_ref', 200)}</Field>
       <Field label="SHIPMENT">{box('shipment_ref', 200)}</Field>
       <Field label="NOTE">{box('note', 2000)}</Field>
+    </div>
+  )
+}
+
+/** What is unusual about this certificate; the agreement says whether it accepts it */
+function Marks({ f, set, home }: { f: ProofForm; set: Set; home: Home }) {
+  const says = home.schemes.find(s => s.scheme_code === f.scheme_code)?.marks
+  return (
+    <div style={{ marginTop: 12 }}>
+      {MARKS.map(({ value, label }) => (
+        <label key={value} style={{ display: 'flex', gap: 8, color: C.sec, fontSize: 13, marginTop: 6 }}>
+          <input type="checkbox" checked={f[value]} onChange={e => set({ [value]: e.target.checked })} />
+          <span>{label}</span>
+          {f[value] && says && <Badge color={says[value] ? C.green : C.amber}>{acceptName(says[value])}</Badge>}
+        </label>
+      ))}
+      {f.third_party_invoice && (
+        <Field label="COMPANY THAT WROTE THE INVOICE" required>
+          <Input value={f.third_party} maxLength={200} onChange={e => set({ third_party: e.target.value })} />
+        </Field>
+      )}
     </div>
   )
 }
@@ -116,6 +138,7 @@ export function ProofWindow({ m, home }: { m: Origin; home: Home }) {
       save={() => m.saveProof(f)}
     >
       <Head f={f} home={home} set={part => change(x => ({ ...x, ...part }))} />
+      <Marks f={f} home={home} set={part => change(x => ({ ...x, ...part }))} />
       {checked && (
         <Hint>
           The goods are checked under this agreement when you save. The ex-works value is that of the whole export, in

@@ -4115,6 +4115,30 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
       }
+      fn_coo_agreement_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_coo_answer_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_coo_check_answer: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_coo_check_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
       fn_coo_compare: {
         Args: {
           p_consumption: number | null
@@ -7401,6 +7425,12 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_qiz_address_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
       fn_qiz_check_save: {
         Args: {
           p: JsonInput | null
@@ -7435,6 +7465,12 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
       }
+      fn_qiz_invoices_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
       fn_qiz_period_close: {
         Args: {
           p_period: string | null
@@ -7450,6 +7486,12 @@ export type Database = {
         Returns: undefined
       }
       fn_qiz_period_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_qiz_product_save: {
         Args: {
           p: JsonInput | null
         }

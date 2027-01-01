@@ -6,15 +6,20 @@ import { Card, grid, Hint, nowrap, num, RecordWindow, Table, Value, Word } from 
 import { useRules, type RulesPage } from '../hooks/useRules'
 import {
   bySchemes,
+  DIGITS,
+  firstRule,
   inForce,
+  marksForm,
   ruleForm,
   versionName,
   VERSIONS,
+  type AgreementInfo,
   type AgreementRule,
   type Countries,
   type RuleForm,
 } from '../lib/rules'
 import { qty } from '../lib/origin'
+import { ACCEPTS, acceptName, MARKS, wordIn } from '../lib/questions'
 import { GROUPS, Notes } from './parts'
 
 const small = { color: C.faint, fontSize: 12 }
@@ -42,6 +47,11 @@ function Limit({ r }: { r: AgreementRule }) {
         {name ? <Word>{name}</Word> : <Value>{r.group_code}</Value>} ·{' '}
         <Word>{r.basis === 'VALUE' ? 'by value' : 'by weight'}</Word>
       </div>
+      {r.hs_digits && (
+        <div style={small}>
+          <Word>{wordIn(DIGITS, String(r.hs_digits))}</Word>
+        </div>
+      )}
     </>
   )
 }
@@ -104,6 +114,50 @@ function Row({ m, r }: { m: RulesPage; r: AgreementRule }) {
   )
 }
 
+/** Which marks of a certificate the agreement accepts */
+function Marks({ m, a }: { m: RulesPage; a: AgreementInfo }) {
+  return (
+    <div style={{ marginTop: 8 }}>
+      {MARKS.map(({ value, label }) => (
+        <div key={value}>
+          <Word>{label}</Word>: <Word>{acceptName(a.marks[value])}</Word>
+        </div>
+      ))}
+      {m.book?.is_admin && (
+        <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
+          <Btn small variant="ghost" onClick={() => m.form.open(firstRule(a.scheme_code))}>
+            + NEW RULE
+          </Btn>
+          <Btn small variant="ghost" onClick={() => m.marks.open(marksForm(a))}>
+            CHANGE WHAT IS ACCEPTED
+          </Btn>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function MarksWindow({ m }: { m: RulesPage }) {
+  const { row: f, change, close } = m.marks
+  if (!f) return null
+  return (
+    <RecordWindow
+      kicker={f.scheme_code}
+      title="WHAT THE AGREEMENT ACCEPTS"
+      busy={m.busy}
+      close={close}
+      save={() => m.saveMarks(f)}
+    >
+      <Hint>Leave a point on “Not confirmed” until a person has read it in the text of the agreement.</Hint>
+      {MARKS.map(({ value, label }) => (
+        <Field key={value} label={label}>
+          <Select value={f[value]} onChange={v => change(x => ({ ...x, [value]: v }))} options={ACCEPTS} />
+        </Field>
+      ))}
+    </RecordWindow>
+  )
+}
+
 function RuleWindow({ m }: { m: RulesPage }) {
   const { row: f, change, close } = m.form
   if (!f) return null
@@ -137,6 +191,9 @@ function RuleWindow({ m }: { m: RulesPage }) {
         <Field label="HS CODE BEGINS WITH">{box('hs_prefix', 'text')}</Field>
         <Field label="LIMIT IN %" required>
           {box('pct', 'number')}
+        </Field>
+        <Field label="WHICH FOREIGN MATERIAL COUNTS">
+          <Select value={f.hs_digits} onChange={hs_digits => set({ hs_digits })} options={DIGITS} />
         </Field>
         <Field label="VALID FROM" required>
           {box('effective_from', 'date')}
@@ -178,7 +235,7 @@ export function AgreementRules({ flash }: { flash: (msg: string, ok?: boolean) =
                 value={only}
                 onChange={setOnly}
                 placeholder="All agreements"
-                options={all.map(a => ({ value: a.scheme_code, label: `${a.scheme_code} · ${a.name}` }))}
+                options={all.map(a => ({ value: a.scheme_code, label: `${a.short || a.scheme_code} · ${a.name}` }))}
               />
             </Field>
           </div>
@@ -186,7 +243,7 @@ export function AgreementRules({ flash }: { flash: (msg: string, ok?: boolean) =
         {all.length === 0 && <Empty>No rules yet.</Empty>}
       </Card>
       {bySchemes(m.book, only).map(a => (
-        <Card key={a.scheme_code} title={`${a.scheme_code} · ${a.name}`}>
+        <Card key={a.scheme_code} title={`${a.short || a.scheme_code} · ${a.name}`}>
           <div style={{ padding: '10px 16px', color: C.sec, fontSize: 13 }}>
             {a.url ? (
               <a href={a.url} target="_blank" rel="noreferrer noopener" style={{ color: C.blue }}>
@@ -197,7 +254,9 @@ export function AgreementRules({ flash }: { flash: (msg: string, ok?: boolean) =
             )}{' '}
             {a.confirmed_on ? <Value>· {a.confirmed_on}</Value> : <Badge color={C.amber}>Not confirmed</Badge>}
             <WhoCounts list={a.countries} />
+            {a.short !== 'NPO' && <Marks m={m} a={a} />}
           </div>
+          {a.rules.length === 0 && <Empty>No rule yet, so the app never says that goods qualify.</Empty>}
           <Table
             list="agreement-rules"
             heads={['VERSION', 'HS CODE', 'LIMIT', 'VALID', 'REQUIREMENTS', 'WHERE IT WAS READ', '']}
@@ -209,6 +268,7 @@ export function AgreementRules({ flash }: { flash: (msg: string, ok?: boolean) =
         </Card>
       ))}
       <RuleWindow m={m} />
+      <MarksWindow m={m} />
     </>
   )
 }

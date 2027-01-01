@@ -1761,3 +1761,59 @@ Approve a transfer between zones | again | again: a second approval of a transfe
 Approve a transfer between zones | breaks off halfway | halfway: approve a transfer between zones: nothing of it stays
 Approve a transfer between zones | works afterwards | afterwards: approve a transfer between zones
 Approve a transfer between zones | history | who did it: approve a transfer between zones
+Answer a question about a proof of origin | works | agreements: answered with a paper there is no condition
+Answer a question about a proof of origin | wrong input | wrong input: a yes without the paper that shows it
+Answer a question about a proof of origin | no right | no right: an internal user answers a question about a proof
+Answer a question about a proof of origin | two at once | two at once: two people answer a question about a proof: both answers stay, one counts
+Answer a question about a proof of origin | again | again: the same answer again stays beside the first one
+Answer a question about a proof of origin | breaks off halfway | halfway: answer a question about a proof of origin: nothing of it stays
+Answer a question about a proof of origin | works afterwards | afterwards: answer a question about a proof of origin
+Answer a question about a proof of origin | history | who did it: answer a question about a proof of origin
+Write down a check of a proof of origin | works | agreements: an open check can be corrected
+Write down a check of a proof of origin | wrong input | wrong input: a check without who asked
+Write down a check of a proof of origin | no right | no right: an internal user writes down a check of a proof
+Write down a check of a proof of origin | two at once | two at once: two people write down one check of a proof
+Write down a check of a proof of origin | again | again: a second check while one is open
+Write down a check of a proof of origin | breaks off halfway | halfway: write down a check of a proof of origin: nothing of it stays
+Write down a check of a proof of origin | works afterwards | afterwards: write down a check of a proof of origin
+Write down a check of a proof of origin | history | who did it: write down a check of a proof of origin
+Write down the answer of the authority | works | agreements: after a good answer it counts again
+Write down the answer of the authority | wrong input | wrong input: an answer of the authority without its reference
+Write down the answer of the authority | no right | no right: an internal user writes down the answer of the authority
+Write down the answer of the authority | two at once | two at once: two people write down the answer of the authority once
+Write down the answer of the authority | again | again: the answer to a check twice
+Write down the answer of the authority | breaks off halfway | halfway: write down the answer of the authority: nothing of it stays
+Write down the answer of the authority | works afterwards | afterwards: write down the answer of the authority
+Write down the answer of the authority | history | who did it: write down the answer of the authority
+Change the marks of an agreement | works | agreements: marks that the agreement accepts give none
+Change the marks of an agreement | wrong input | wrong input: marks of an agreement that is not there
+Change the marks of an agreement | no right | no right: a manager changes the marks of an agreement
+Change the marks of an agreement | two at once | two at once: two people change the marks of an agreement: one set holds
+Change the marks of an agreement | again | again: the same marks of an agreement again change nothing
+Change the marks of an agreement | breaks off halfway | halfway: change the marks of an agreement: nothing of it stays
+Change the marks of an agreement | works afterwards | afterwards: change the marks of an agreement
+Change the marks of an agreement | history | who did it: change the marks of an agreement
+Save an eligible product | works | agreements: with product, address, declaration, invoices and answers the export lacks nothing
+Save an eligible product | wrong input | wrong input: an eligible product that is not in Goods & Services
+Save an eligible product | no right | no right: an internal user saves an eligible product
+Save an eligible product | two at once | two at once: two people add one eligible product
+Save an eligible product | again | again: the same eligible product twice
+Save an eligible product | breaks off halfway | halfway: save an eligible product: nothing of it stays
+Save an eligible product | works afterwards | afterwards: save an eligible product
+Save an eligible product | history | who did it: save an eligible product
+Save a production address | works | agreements: an address whose approval ended before the export does not count
+Save a production address | wrong input | wrong input: an approved address without its approval
+Save a production address | no right | no right: an internal user saves a production address
+Save a production address | two at once | two at once: two people add one production address
+Save a production address | again | again: the same production address twice
+Save a production address | breaks off halfway | halfway: save a production address: nothing of it stays
+Save a production address | works afterwards | afterwards: save a production address
+Save a production address | history | who did it: save a production address
+Save the invoices of an export | works | agreements: a chain that breaks in the middle is named
+Save the invoices of an export | wrong input | wrong input: an invoice of an export without a buyer
+Save the invoices of an export | no right | no right: an internal user saves the invoices of an export
+Save the invoices of an export | two at once | two at once: two people save the invoices of an export: one chain stays
+Save the invoices of an export | again | again: the same invoices of an export again stay the same
+Save the invoices of an export | breaks off halfway | halfway: save the invoices of an export: nothing of it stays
+Save the invoices of an export | works afterwards | afterwards: save the invoices of an export
+Save the invoices of an export | history | who did it: save the invoices of an export

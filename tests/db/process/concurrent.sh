@@ -748,3 +748,19 @@ for s in ZONE EZ; do
 done
 twice manager approver "t.zt('FREE_ZONE', 'LEAVE', 'TA-R', jsonb_build_object('id', t.cf('ZT-Y')))"
 q "select t.ok('two at once', 'two people approve one step of a transfer: one approval holds', (select count(*) = 1 from cst.zone_approval a where a.approval_no = 'TA-R' and a.undone_on is null), '$(err)')" >/dev/null
+
+# trade agreements and qualified zones (89_zzzzz_zzzzzzzzzzzzz_agreements.sql)
+twice manager approver "t.ag_answer('AG-3', 'PROCESSING', 'YES', '{\"paper\": \"Race\"}')"
+q "select t.ok('two at once', 'two people answer a question about a proof: both answers stay, one counts', (select count(*) = 2 from cst.origin_answer a where a.paper = 'Race') and (select count(*) = 1 from cst.fn_origin_answers(t.proof_id('AG-3')) a where a.topic = 'PROCESSING'), '$(err)')" >/dev/null
+twice manager approver "t.ag_check('AG-3')"
+q "select t.ok('two at once', 'two people write down one check of a proof', (select count(*) = 1 from cst.origin_verification v where v.proof_id = t.proof_id('AG-3')) and $(says 'still open'), '$(err)')" >/dev/null
+twice manager approver "t.ag_reply('AG-3', 'NOT_CONFIRMED')"
+q "select t.ok('two at once', 'two people write down the answer of the authority once', (select count(*) = 1 from cst.origin_verification v where v.proof_id = t.proof_id('AG-3') and v.answer = 'NOT_CONFIRMED') and $(says 'its answer already'), '$(err)')" >/dev/null
+twice platform platform "t.ag_marks('T-MARK', '{\"triangular_trade\": true}')"
+q "select t.ok('two at once', 'two people change the marks of an agreement: one set holds', (select s.triangular_trade and s.third_party_invoice is null from goods_services.origin_scheme s where s.scheme_code = 'T-MARK'), '$(err)')" >/dev/null
+twice manager approver "t.ag_product(jsonb_build_object('item_code', t.ag_item('AG-E')))"
+q "select t.ok('two at once', 'two people add one eligible product', (select count(*) = 1 from cst.qiz_product p where p.item_code = t.ag_item('AG-E')) and $(says 'already in the list'), '$(err)')" >/dev/null
+twice manager approver "t.ag_address('Race plot')"
+q "select t.ok('two at once', 'two people add one production address', (select count(*) = 1 from cst.qiz_address a where a.address = 'Race plot') and $(says 'already in the list'), '$(err)')" >/dev/null
+twice manager approver "t.ag_chain('AG-X', jsonb_build_array(t.ag_invoice('Weave', 'Trader', 'R-1'), t.ag_invoice('Trader', 'Shop', 'R-2')))"
+q "select t.ok('two at once', 'two people save the invoices of an export: one chain stays', (select count(*) = 2 from cst.qiz_invoice i where i.entry_id = t.qeid('AG-X')), '$(err)')" >/dev/null
