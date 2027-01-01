@@ -17,6 +17,7 @@ import type { OrgForm, PersonForm } from '@/features/signup/lib/rules'
 import { blankLine, money, qtyFmt, STATUS, today } from '@/features/orders/lib/ordersShared'
 import { cssColor, cssNum } from '@/shared/lib/cssSafe'
 import { errorText, escapeHtml, formatSize, todayIso } from '@/shared/lib/format'
+import { setOffice } from '@/shared/lib/when'
 import { tempPasswordProblem } from '@/shared/lib/password'
 
 // the colours only; the component file itself is not needed here
@@ -185,8 +186,10 @@ describe('texts and values', () => {
   it('writes today with two digits', () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date(2026, 0, 5, 0, 30)) // the evening before in UTC
+    setOffice('Africa/Cairo')
     expect(todayIso()).toBe('2026-01-05')
     expect(today()).toBe('2026-01-05')
+    setOffice(null)
   })
   it.each([
     [new Error('a'), 'a'],

@@ -4,9 +4,10 @@ import { knownZone } from '@/shared/lib/when'
 import { offsetText } from '@/shared/lib/zones'
 
 export type MyZone = { own: string | null; country: string | null }
-export const zoneOf = (answer: unknown): string | null => {
+/** In which zone the person reads dates, and in which one the organization counts its days */
+export const zonesOf = (answer: unknown): { zone: string | null; office: string | null } => {
   const z = recordOf<MyZone>(answer)
-  return z?.own || z?.country || null
+  return { zone: z?.own || z?.country || null, office: z?.country || null }
 }
 
 /** Every zone this browser knows, with those of the person, each with its distance from world time */

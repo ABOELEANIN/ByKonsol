@@ -6,6 +6,7 @@ type Lang = Intl.LocalesArgument
 type How = Intl.DateTimeFormatOptions
 
 let own: string | undefined
+let office = 'UTC'
 
 /** Whether this browser knows the zone: an old one may not know a new name */
 export function knownZone(zone: string | null | undefined): zone is string {
@@ -19,6 +20,11 @@ export function knownZone(zone: string | null | undefined): zone is string {
 }
 export const setZone = (zone: string | null | undefined) => {
   own = knownZone(zone) ? zone : undefined
+}
+/** The zone of the country of the organization: "today" in a record is its day (docs/adr/0091). Without one it is world time, as in
+ *  the database (public.fn_today). */
+export const setOffice = (zone: string | null | undefined) => {
+  office = knownZone(zone) ? zone : 'UTC'
 }
 /** The zone that was set, if any */
 export const ownZone = () => own
@@ -66,5 +72,7 @@ export function fromBox(box: string): string {
 /** 2026-12-31, the day of a moment; a day without an hour stays as it is */
 export const isoDay = (at: At | null | undefined) =>
   at && isDay(at) ? String(at).slice(0, 10) : toBox(at).slice(0, 10)
+/** Today as a record has it, the same day as public.fn_today in the database */
+export const officeToday = () => wall(new Date(), office).slice(0, 10)
 /** 2026-12-31 14:05 */
 export const isoMinute = (at: At | null | undefined) => toBox(at).replace('T', ' ')

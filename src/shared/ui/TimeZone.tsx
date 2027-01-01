@@ -1,11 +1,14 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { dayText, momentText, setZone } from '@/shared/lib/when'
+import { dayText, momentText, setOffice, setZone } from '@/shared/lib/when'
 
-/** Tells the browser the time zone of the person. It stands before everything that shows a date. */
-export function TimeZone({ zone }: { zone: string | null }) {
+/** Tells the browser the time zone of the person, and the one of the organization, which says what day it is in a record. It stands before everything that shows a date. */
+export function TimeZone({ zone, office }: { zone: string | null; office: string | null }) {
   // on the server the module is shared by everybody, so it never holds the zone of one person
-  if (typeof window !== 'undefined') setZone(zone)
+  if (typeof window !== 'undefined') {
+    setZone(zone)
+    setOffice(office)
+  }
   return null
 }
 
