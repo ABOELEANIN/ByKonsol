@@ -201,7 +201,7 @@ Empty: nobody.
 | cst.customs_rule_version                     | SL      |      |        |        |
 | cst.customs_treatment                        | SLDIXOU |      |        |        |
 | cst.data_check                               | SL      |      |        |        |
-| cst.declaration                              | SLDIU   | S    | SLDI   | SL     |
+| cst.declaration                              | SLDIU   |      | SLDI   | SL     |
 | cst.declaration_container                    | SL      |      |        |        |
 | cst.declaration_correction                   | SLDIU   |      |        |        |
 | cst.declaration_line                         | SLDIU   |      | SLDI   | SLDI   |
