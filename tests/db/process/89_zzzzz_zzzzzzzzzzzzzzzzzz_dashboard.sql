@@ -37,6 +37,31 @@ select t.ok('dashboard', 'duties by item and by HS code give the same total', (s
 select t.ok('dashboard', 'a balance in an economic zone is what came in less what left', not exists (select 1 from jsonb_array_elements(t.da('EZ_COMPONENTS')) x where (x ->> 2)::numeric + (x ->> 3)::numeric - (x ->> 4)::numeric - (x ->> 5)::numeric - (x ->> 6)::numeric <> (x ->> 7)::numeric), t.da('EZ_COMPONENTS')::text);
 select t.ok('dashboard', 'the findings name the penalty', t.da('FINDINGS') @> '[["DA penalty"]]');
 select t.ok('dashboard', 'lines of an agreement show what was saved and never a minus', not exists (select 1 from jsonb_array_elements(t.da('AGREEMENTS')) x where (x ->> 4)::numeric < 0));
+
+-- ---------- the score of customs brokers: half clearance time, a quarter corrections, a quarter penalties ----------
+reset role;
+-- four declarations of one broker: two released in time (one corrected), one released late with a penalty, one still open after ten days; a fresh one and a draft do not count
+set session_replication_role = replica;
+insert into cst.declaration (id, tenant_id, country_code, direction, regime, declaration_no, broker_org_uid, currency, status, lodged_at, released_at)
+  select md5('score ' || v.k)::uuid, t.id('NILE'), 'EG', 'IMPORT', 'HOME_USE', 'SCORE-' || v.k, b.org_uid, 'USD', v.s, v.l, v.r
+    from (select min(o.org_uid) as org_uid from core.organizations o) b, (values ('A', 'RELEASED', timestamptz '2025-03-01 10:00+02', timestamptz '2025-03-03 10:00+02'), ('B', 'RELEASED', '2025-03-01 10:00+02', '2025-03-04 10:00+02'), ('C', 'RELEASED', '2025-03-01 10:00+02', '2025-03-04 11:00+02'),
+      ('D', 'LODGED', '2025-03-10 10:00+02', null), ('E', 'LODGED', now() - interval '1 day', null), ('F', 'DRAFT', null, null)) v (k, s, l, r);
+insert into cst.declaration_correction (tenant_id, declaration_id, kind, authority_ref, authority_on, reason, asked_by, accepted, answered_by, answered_at) select t.id('NILE'), md5('score ' || v.k)::uuid, 'CHANGE', 'SC-' || v.k, '2025-03-05', 'Weight', t.id('manager'), v.a, t.id('w_customs'), now() from (values ('A', true), ('B', false)) v (k, a);
+insert into cst.finding (id, tenant_id, kind, about, title, found_by, found_on, amount, currency, declaration_id, responsible, due_on, removed_at, removed_why) select md5('score V' || v.d)::uuid, t.id('NILE'), v.k, 'DEADLINE', 'Score ' || v.d, 'CUSTOMS', '2025-03-06', 10, 'EGP', md5('score ' || v.d)::uuid, t.id('w_customs'), '2025-04-01', v.gone, case when v.gone is not null then 'Entered twice' end from (values ('C', 'VIOLATION', null::timestamptz), ('A', 'FINDING', null), ('B', 'VIOLATION', now())) v (d, k, gone);
+set session_replication_role = origin;
+create function t.da_score(a date, z date) returns jsonb language sql stable as $$ select coalesce(jsonb_agg(to_jsonb(s) - 'broker' order by s.broker nulls last), '[]') from cst.fn_broker_scores(t.id('NILE'), a, z) s $$;
+select t.ok('dashboard', 'a broker is scored on time, corrections and penalties, and all brokers together', t.da_score('2025-03-01', '2025-03-31') = '[{"n": 4, "in_time": 50.0, "uncorrected": 75.0, "unpunished": 75.0, "score": 62.5}, {"n": 4, "in_time": 50.0, "uncorrected": 75.0, "unpunished": 75.0, "score": 62.5}]', t.da_score('2025-03-01', '2025-03-31')::text);
+select t.ok('dashboard', 'a period without declarations of a broker has no score', t.da_score('2001-01-01', '2001-12-31') = '[]');
+set role authenticated;
+select t.as_person('manager');
+select t.ok('dashboard', 'the key figure is the score of all brokers', (select (x ->> 'amount')::numeric = 62.5 and (x ->> 'n')::int = 4 from jsonb_array_elements(t.da_figures('2025-03-01', '2025-03-31')) x where x ->> 'kind' = 'BROKER') and not exists (select 1 from jsonb_array_elements(t.da_figures('2001-01-01', '2001-12-31')) x where x ->> 'kind' = 'BROKER'));
+select t.ok('dashboard', 'the report shows the three parts and the score of each broker, and none without a broker', (select count(*) = 1 from jsonb_array_elements(t.da('BROKER_AGE', '2025-03-01', '2025-03-31')) x where x ->> 0 is not null and x -> 7 = '50.0' and x -> 8 = '75.0' and x -> 9 = '75.0' and x -> 10 = '62.5')
+  and not exists (select 1 from jsonb_array_elements(t.da('BROKER_AGE')) x where x ->> 0 is null and x ->> 10 is not null), t.da('BROKER_AGE', '2025-03-01', '2025-03-31')::text);
+reset role;
+delete from cst.finding f where f.title like 'Score _';
+delete from cst.declaration d where d.declaration_no like 'SCORE-_';
+set role authenticated;
+select t.as_person('manager');
 select t.refused('dashboard', 'a report nobody knows', t.da_sql('SECRET'), 'was not found');
 select t.refused('dashboard', 'a period that ends before it starts', t.da_sql('DUTY_HS', '2027-02-01', '2027-01-01'), 'before the first day');
 select t.refused('dashboard', 'a period without its first day', t.da_sql('DUTY_HS', null), 'Enter the first and the last day');

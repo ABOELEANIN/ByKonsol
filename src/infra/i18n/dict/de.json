@@ -15434,7 +15434,6 @@
   "ARRIVED AT THE PORT": "ANKUNFT IM HAFEN",
   "LAST EVENT": "LETZTES EREIGNIS",
   "Clearance time by customs office": "Abfertigungszeit nach Zollstelle",
-  "Clearance time by customs broker": "Abfertigungszeit nach Zollagent",
   "Open inspections by age": "Offene Prüfungen nach Alter",
   "ACID and UCR numbers": "ACID- und UCR-Nummern",
   "Duties by item": "Abgaben nach Artikel",
@@ -15495,7 +15494,6 @@
   "Assessment against the estimate": "Festsetzung gegenüber der Schätzung",
   "What customs assessed, above or below our estimate": "Was der Zoll festgesetzt hat, über oder unter unserer Schätzung",
   "Performance of customs brokers": "Leistung der Zollagenten",
-  "Needs your rule for the score. The report shows the clearance time of each broker.": "Braucht Ihre Regel für die Bewertung. Der Bericht zeigt die Abfertigungszeit jedes Agenten.",
   "Every morning the Logistics Manager and the Logistics Director get one message on My Portal with the last days that come up, up to 6 messages for each day. While a last day has passed, it is told again every week until it is closed. A reminder never moves the last day itself. Leave it empty for no messages.": "Jeden Morgen erhalten der Logistikleiter und der Logistikdirektor eine Nachricht in Mein Portal mit den nahenden letzten Tagen, bis zu 6 Nachrichten je Tag. Ist ein letzter Tag vorbei, wird jede Woche erneut erinnert, bis er erledigt ist. Eine Erinnerung verschiebt den letzten Tag nie. Leer lassen für keine Nachrichten.",
   "Every report reads the records of the app at this moment. Nothing is typed here.": "Jeder Bericht liest die Daten der App in diesem Moment. Hier wird nichts eingegeben.",
   "A report covers three years at most": "Ein Bericht umfasst höchstens drei Jahre",
@@ -15526,5 +15524,10 @@
   "Take the new invoice into the customs value of the declaration": "Nehmen Sie die neue Rechnung in den Zollwert der Anmeldung auf",
   "Enter the customs expenses of the released import in landed cost": "Erfassen Sie die Zollkosten des freigegebenen Imports in den Einstandskosten",
   "RE-EXPORTS": "WIEDERAUSFUHREN",
-  "RE-IMPORTS": "WIEDEREINFUHREN"
+  "RE-IMPORTS": "WIEDEREINFUHREN",
+  "RELEASED IN TIME, %": "RECHTZEITIG FREIGEGEBEN, %",
+  "WITHOUT CORRECTION, %": "OHNE KORREKTUR, %",
+  "WITHOUT PENALTY, %": "OHNE STRAFE, %",
+  "SCORE, %": "BEWERTUNG, %",
+  "Half for a release within three days of lodging, a quarter for no corrections, a quarter for no penalties.": "Die Hälfte zählt die Freigabe innerhalb von drei Tagen nach der Anmeldung, je ein Viertel keine Korrekturen und keine Strafen."
 }

@@ -15434,7 +15434,6 @@
   "ARRIVED AT THE PORT": "LLEGADA AL PUERTO",
   "LAST EVENT": "ÚLTIMO EVENTO",
   "Clearance time by customs office": "Tiempo de despacho por oficina de aduanas",
-  "Clearance time by customs broker": "Tiempo de despacho por agente de aduanas",
   "Open inspections by age": "Inspecciones abiertas por antigüedad",
   "ACID and UCR numbers": "Números ACID y UCR",
   "Duties by item": "Derechos por artículo",
@@ -15495,7 +15494,6 @@
   "Assessment against the estimate": "Valoración frente a la estimación",
   "What customs assessed, above or below our estimate": "Lo que la aduana valoró, por encima o por debajo de nuestra estimación",
   "Performance of customs brokers": "Desempeño de los agentes de aduanas",
-  "Needs your rule for the score. The report shows the clearance time of each broker.": "Necesita su regla para la puntuación. El informe muestra el tiempo de despacho de cada agente.",
   "Every morning the Logistics Manager and the Logistics Director get one message on My Portal with the last days that come up, up to 6 messages for each day. While a last day has passed, it is told again every week until it is closed. A reminder never moves the last day itself. Leave it empty for no messages.": "Cada mañana el gerente y el director de logística reciben un mensaje en Mi portal con los últimos días que se acercan, hasta 6 mensajes por cada día. Mientras un último día esté vencido, se avisa de nuevo cada semana hasta que se cierre. Un recordatorio nunca cambia el último día. Déjelo vacío para no recibir mensajes.",
   "Every report reads the records of the app at this moment. Nothing is typed here.": "Cada informe lee los registros de la aplicación en este momento. Aquí no se escribe nada.",
   "A report covers three years at most": "Un informe abarca tres años como máximo",
@@ -15526,5 +15524,10 @@
   "Take the new invoice into the customs value of the declaration": "Incluya la nueva factura en el valor en aduana de la declaración",
   "Enter the customs expenses of the released import in landed cost": "Introduzca los gastos aduaneros de la importación liberada en el coste en destino",
   "RE-EXPORTS": "REEXPORTACIONES",
-  "RE-IMPORTS": "REIMPORTACIONES"
+  "RE-IMPORTS": "REIMPORTACIONES",
+  "RELEASED IN TIME, %": "LEVANTE A TIEMPO, %",
+  "WITHOUT CORRECTION, %": "SIN CORRECCIÓN, %",
+  "WITHOUT PENALTY, %": "SIN SANCIÓN, %",
+  "SCORE, %": "PUNTUACIÓN, %",
+  "Half for a release within three days of lodging, a quarter for no corrections, a quarter for no penalties.": "La mitad por el levante en los tres días siguientes a la presentación, un cuarto por no tener correcciones y un cuarto por no tener sanciones."
 }

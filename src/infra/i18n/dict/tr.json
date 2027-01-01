@@ -15434,7 +15434,6 @@
   "ARRIVED AT THE PORT": "LİMANA VARIŞ",
   "LAST EVENT": "SON OLAY",
   "Clearance time by customs office": "Gümrük müdürlüğüne göre işlem süresi",
-  "Clearance time by customs broker": "Gümrük müşavirine göre işlem süresi",
   "Open inspections by age": "Yaşına göre açık muayeneler",
   "ACID and UCR numbers": "ACID ve UCR numaraları",
   "Duties by item": "Ürüne göre vergiler",
@@ -15495,7 +15494,6 @@
   "Assessment against the estimate": "Tahmine karşı gümrük tespiti",
   "What customs assessed, above or below our estimate": "Gümrüğün tespitinin tahminimizin üstünde veya altında olması",
   "Performance of customs brokers": "Gümrük müşavirlerinin performansı",
-  "Needs your rule for the score. The report shows the clearance time of each broker.": "Puan için kuralınız gerekli. Rapor her müşavirin işlem süresini gösterir.",
   "Every morning the Logistics Manager and the Logistics Director get one message on My Portal with the last days that come up, up to 6 messages for each day. While a last day has passed, it is told again every week until it is closed. A reminder never moves the last day itself. Leave it empty for no messages.": "Her sabah Lojistik Müdürü ve Lojistik Direktörü, Portalımda yaklaşan son günleri içeren tek bir mesaj alır; her gün için en fazla 6 mesaj. Son gün geçtiyse kapanana kadar her hafta yeniden bildirilir. Hatırlatma son günü asla değiştirmez. Mesaj istemiyorsanız boş bırakın.",
   "Every report reads the records of the app at this moment. Nothing is typed here.": "Her rapor uygulamanın şu andaki kayıtlarını okur. Buraya hiçbir şey yazılmaz.",
   "A report covers three years at most": "Bir rapor en fazla üç yılı kapsar",
@@ -15526,5 +15524,10 @@
   "Take the new invoice into the customs value of the declaration": "Yeni faturayı beyannamenin gümrük kıymetine dahil edin",
   "Enter the customs expenses of the released import in landed cost": "Serbest bırakılan ithalatın gümrük masraflarını varış maliyetine girin",
   "RE-EXPORTS": "YENİDEN İHRACATLAR",
-  "RE-IMPORTS": "YENİDEN İTHALATLAR"
+  "RE-IMPORTS": "YENİDEN İTHALATLAR",
+  "RELEASED IN TIME, %": "ZAMANINDA SERBEST BIRAKILAN, %",
+  "WITHOUT CORRECTION, %": "DÜZELTMESİZ, %",
+  "WITHOUT PENALTY, %": "CEZASIZ, %",
+  "SCORE, %": "PUAN, %",
+  "Half for a release within three days of lodging, a quarter for no corrections, a quarter for no penalties.": "Yarısı tescilden sonra üç gün içinde serbest bırakma, dörtte biri düzeltme olmaması, dörtte biri ceza olmaması içindir."
 }

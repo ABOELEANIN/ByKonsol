@@ -81,6 +81,7 @@ describe('a key figure', () => {
     expect(valuesOf(of('VARIANCE'), KNOWN)).toEqual([{ value: '-4.2', unit: '%' }])
     expect(valuesOf(of('DUTY_PAID'), KNOWN).map(v => `${v.value} ${v.unit}`)).toEqual(['1,500.00 EGP', '20.00 USD'])
     expect(valuesOf(of('OVERDUE'), KNOWN).map(v => v.value)).toEqual(['3', '700.00'])
+    expect(valuesOf(of('BROKER'), [figure('BROKER', { amount: 62.5, n: 4 })])).toEqual([{ value: '62.5', unit: '%' }])
     expect(unknownOf(of('DUTY_PAID'), KNOWN)).toBe(1)
   })
 })

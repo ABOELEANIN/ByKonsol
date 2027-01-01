@@ -8,7 +8,15 @@ export type Cell = string | number | null
 type Words = Record<string, string>
 /** DAY and TEXT are shown as they are, WORD is a code with its name, NUM a number, MONEY an amount in the currency of the last column */
 type Col = { head: string; kind: 'DAY' | 'TEXT' | 'WORD' | 'NUM' | 'MONEY'; words?: Words }
-export type Report = { code: string; name: string; group: string; period?: boolean; cols?: Col[]; page?: string }
+export type Report = {
+  code: string
+  name: string
+  group: string
+  period?: boolean
+  cols?: Col[]
+  page?: string
+  note?: string
+}
 
 const text = (head: string): Col => ({ head, kind: 'TEXT' })
 const day = (head: string): Col => ({ head, kind: 'DAY' })
@@ -75,8 +83,12 @@ export const REPORTS: Report[] = [
     cols: [text('CUSTOMS OFFICE'), ...AGES],
   },
   {
-    ...{ code: 'BROKER_AGE', name: 'Clearance time by customs broker', group: SHIPMENTS, period: true },
-    cols: [text('CUSTOMS BROKER'), ...AGES],
+    ...{ code: 'BROKER_AGE', name: 'Performance of customs brokers', group: SHIPMENTS, period: true },
+    cols: [
+      ...[text('CUSTOMS BROKER'), ...AGES, num('RELEASED IN TIME, %'), num('WITHOUT CORRECTION, %')],
+      ...[num('WITHOUT PENALTY, %'), num('SCORE, %')],
+    ],
+    note: 'Half for a release within three days of lodging, a quarter for no corrections, a quarter for no penalties.',
   },
   {
     ...{ code: 'INSPECTION_AGE', name: 'Open inspections by age', group: SHIPMENTS },
