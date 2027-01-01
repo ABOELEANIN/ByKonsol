@@ -77,6 +77,10 @@ const PAGE_MODULES: Record<string, string[]> = {
   '/customs/zones': ['FZN', 'EZN'],
   '/customs/warehouses': ['BWH'],
   '/customs/transit': ['TRN'],
+  '/customs/exports': ['EXF'],
+  '/customs/temporary-exports': ['EXT'],
+  '/customs/re-exports': ['REX'],
+  '/customs/re-imports': ['RIM'],
   '/customs/ica': ['ICA'],
   '/customs/ida': ['IDA'],
   '/customs/yearly': ['ICA', 'CST'],
@@ -263,8 +267,12 @@ const MOD_COLORS: Record<string, string> = {
   FZN: '#06B6D4',
   EZN: '#10B981',
   TMP: '#F59E0B',
-  BWH: '#A16207',
-  TRN: '#6366F1',
+  BWH: '#CA8A04',
+  TRN: '#818CF8',
+  EXF: '#0EA5E9',
+  EXT: '#8B5CF6',
+  REX: '#F97316',
+  RIM: '#10B981',
   ICA: '#0EA5E9',
   IDA: '#0284C7',
 }
@@ -356,10 +364,11 @@ function badgeLike(first: HTMLElement, m: Module) {
   b.textContent = m.code
   b.title = m.name
   b.prepend(...moduleIcon(m.code, first))
-  const col = MOD_COLORS[m.code] || '#64748B'
+  const col = MOD_COLORS[m.code] || '#94A3B8'
   if (isSolid(first)) {
     b.style.background = col
     b.style.borderColor = col
+    b.style.color = '#04111A' // every colour of the list is light enough for dark letters, in both themes
   } else {
     // small letters: enough of the text colour for a clear contrast in a dark and in a light theme
     b.style.color = `color-mix(in srgb, ${col} 55%, var(--byk-text))`

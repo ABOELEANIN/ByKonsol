@@ -58,6 +58,10 @@ const SCREENS: Record<string, string[]> = {
       '/customs/zones',
       '/customs/warehouses',
       '/customs/transit',
+      '/customs/exports',
+      '/customs/temporary-exports',
+      '/customs/re-exports',
+      '/customs/re-imports',
       '/customs/ica',
       '/customs/ida',
       '/customs/origin',
@@ -118,8 +122,11 @@ async function openCards(page: Page, ...names: string[]) {
   for (const name of names) {
     const heading = page.getByRole('main').getByRole('button', { name, exact: true })
     await expect(heading).toBeVisible()
-    if ((await heading.getAttribute('aria-expanded')) !== 'true') await heading.click()
-    await expect(heading).toHaveAttribute('aria-expanded', 'true')
+    // a press before the page listens does nothing, so look again and press again
+    await expect(async () => {
+      if ((await heading.getAttribute('aria-expanded')) !== 'true') await heading.click()
+      await expect(heading).toHaveAttribute('aria-expanded', 'true', { timeout: 1000 })
+    }).toPass()
   }
 }
 
@@ -8388,6 +8395,38 @@ test('reports: temporary admission between two days, on the screen, as a file an
   await expect(paper.locator('tr', { hasText: `${no}/1` }).last()).toContainText('1,000.00')
 })
 
+test('temporary exports: goods abroad keep the proof that they are the same goods', async ({ page }) => {
+  const main = page.getByRole('main')
+  screenSql(`select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false) from public.users where username = 'manager';
+    select public.fn_module_save('CST', true), public.fn_module_save('EXT', true), public.fn_module_save('REX', true), public.fn_module_save('RIM', true);
+    insert into public.modules (code, name, direction, scope) values ('FOU', 'Foreign Outbound', 'OUTBOUND', 'FOREIGN') on conflict (code) do nothing;
+    insert into public.shipments (id, tenant_id, template_id, module_id, reference, incoterm, status)
+      select '00000000-0000-4000-8000-0000000028a1', u.tenant_id, t.id('template'), m.id, 'XR-SCREEN', 'FOB', 'IN_PROGRESS' from public.users u, public.modules m where u.username = 'manager' and m.code::text = 'FOU' on conflict do nothing;
+    insert into cst.customs_file (tenant_id, shipment_id) select s.tenant_id, s.id from public.shipments s where s.reference = 'XR-SCREEN' on conflict do nothing;
+    update cst.customs_file f set from_place = 'MAINLAND', to_place = 'OVERSEAS', use_code = 'REPAIR', route = 'EX03', purpose = 'EP05', verdict = 'ALLOWED' from public.shipments s where s.id = f.shipment_id and s.reference = 'XR-SCREEN'`)
+  await signIn(page, 'manager')
+  await page.goto('/customs/temporary-exports')
+  await main.getByRole('button', { name: /XR-SCREEN/ }).click()
+  await main.getByRole('button', { name: '+ PROOF OF THE SAME GOODS', exact: true }).click()
+  const form = page.getByRole('dialog', { name: 'PROOF OF THE SAME GOODS' })
+  await form.getByLabel('HOW THE GOODS ARE RECOGNISED').selectOption('SERIAL_NUMBERS')
+  await form.getByLabel('NUMBER OF THE PAPER').fill('INSP-7')
+  await form.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(form).toHaveCount(0)
+  await expect(main.getByRole('cell', { name: 'INSP-7' })).toBeVisible()
+  const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze()
+  expect(violations.map(v => v.id)).toEqual([])
+  for (const [address, title] of [
+    ['/customs/exports', 'PERMANENT EXPORTS'],
+    ['/customs/re-exports', 'RE-EXPORTS'],
+    ['/customs/re-imports', 'RE-IMPORTS'],
+  ]) {
+    await page.goto(address)
+    await expect(main.getByRole('heading', { name: title })).toBeVisible()
+    await expect(main.getByText('CUSTOMS FILES', { exact: true })).toBeVisible()
+  }
+})
+
 test('bonded warehouses: a warehouse with its licence, and a count that waits for its signed list', async ({
   page,
 }) => {
@@ -11327,7 +11366,7 @@ test.describe('registering an organization', () => {
     await page.getByLabel(/Foreign Outbound/).uncheck()
 
     // what was filled in is kept when the person goes away and comes back
-    await page.getByLabel(/Customs/).check()
+    await page.getByLabel(/^CST/).check()
     await expect(page.getByLabel(/Local Outbound/)).toBeChecked() // Customs needs all four
     await press(page, 'Continue')
     await expect(page.getByText('Papyrus Dye House')).toBeVisible()

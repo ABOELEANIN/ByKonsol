@@ -728,3 +728,7 @@ q "select t.ok('two at once', 'two people plan a transit once', (select count(*)
 twice manager approver "t.tn_step('TN-2')"
 twice manager approver "t.tn_undo('Race')"
 q "select t.ok('two at once', 'two people take a step back once', (select count(*) = 1 from cst.transit_step s where s.undone_why = 'Race') and $(says 'already taken back'), '$(err)')" >/dev/null
+
+# the proof that goods are the same (89_zzzzz_zzzzzzzzzzz_exports.sql)
+twice manager approver "t.xr_undo('XR-4', 'Race')"
+q "select t.ok('two at once', 'two people take one proof back once', (select count(*) = 1 from cst.same_goods g where g.undone_why = 'Race') and t.xr_step('XR-4') = 'OPEN', '$(err)')" >/dev/null

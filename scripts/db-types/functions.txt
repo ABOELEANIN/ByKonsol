@@ -869,5 +869,7 @@ fn_bwh_save(p jsonb)>uuid
 fn_bwh_place(p jsonb)>bigint
 fn_bwh_count(p jsonb)>uuid
 fn_trn_home()>jsonb
+fn_regime_home(p_code text)>jsonb
+fn_same_goods_save(p jsonb)>uuid
 fn_trn_save(p jsonb)>uuid
 fn_trn_step(p jsonb)>bigint

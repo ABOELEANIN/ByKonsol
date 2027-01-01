@@ -291,6 +291,7 @@ Empty: nobody.
 | cst.rule_exception                           | SL      |      |        |        |
 | cst.rule_exception_event                     | SL      |      |        |        |
 | cst.rule_exception_item                      | SL      |      |        |        |
+| cst.same_goods                               | SLDI    |      |        |        |
 | cst.settlement                               | SL      |      |        |        |
 | cst.settlement_amount                        | SL      |      |        |        |
 | cst.settlement_event                         | SL      |      |        |        |

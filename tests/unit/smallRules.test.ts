@@ -162,13 +162,17 @@ describe('registration', () => {
         'EZN',
         'BWH',
         'TRN',
+        'EXF',
+        'EXT',
+        'REX',
+        'RIM',
         'TMP',
         'FNL',
         'IDA',
         'ICA',
       ],
     ])
-    expect(new Set([...FUNCTIONS, ...MODULE_GROUPS.flatMap(g => g.modules)].flat()).size).toBe(46)
+    expect(new Set([...FUNCTIONS, ...MODULE_GROUPS.flatMap(g => g.modules)].flat()).size).toBe(54)
     expect(Object.values(EMPTY_ORG).join('')).toBe('')
     expect(MAX_ORGS).toBe(20)
   })

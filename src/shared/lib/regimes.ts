@@ -22,7 +22,7 @@ export const REGIMES: Regime[] = [
   { value: 'RE_IMPORT', code: 'RIM', label: 'RIM · Re-import', ways: IN },
 ]
 /** Regimes that need their module to be on (cst.fn_regime_off) */
-const OWN_MODULE = ['BWH', 'TRN']
+const OWN_MODULE = ['BWH', 'TRN', 'EXT', 'REX', 'RIM']
 /** The regimes that a declaration of this type can have; `off` = the modules that are switched off */
 export const regimesFor = (type?: string | null, off: string[] = []) =>
   REGIMES.filter(

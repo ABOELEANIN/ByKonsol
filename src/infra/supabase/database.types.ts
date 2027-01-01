@@ -7623,6 +7623,12 @@ export type Database = {
         }
         Returns: string
       }
+      fn_regime_home: {
+        Args: {
+          p_code: string | null
+        }
+        Returns: JsonResult
+      }
       fn_reorder_phases: {
         Args: {
           p_template: string | null
@@ -7762,6 +7768,12 @@ export type Database = {
           p_node: string | null
         }
         Returns: undefined
+      }
+      fn_same_goods_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
       }
       fn_save_orders: {
         Args: {

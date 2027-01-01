@@ -82,6 +82,7 @@ const DAY_PAGES: Record<string, string> = {
   LICENCE: '/customs/zones',
   WAREHOUSE: '/customs/warehouses',
   TRANSIT: '/customs/transit',
+  ABROAD: '/customs/temporary-exports',
   ORIGIN: '/customs/origin',
   QIZ: '/customs/origin',
   IDA_LICENCE: '/customs/ida',

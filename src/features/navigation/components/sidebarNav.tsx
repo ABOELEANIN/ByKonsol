@@ -135,6 +135,30 @@ export const navItems: NavItem[] = [
     roles: ['super_admin', 'portal_admin', 'logistics_manager'],
   },
   {
+    href: '/customs/exports',
+    label: 'PERMANENT EXPORTS',
+    icon: '⚖',
+    roles: ['super_admin', 'portal_admin', 'logistics_manager'],
+  },
+  {
+    href: '/customs/temporary-exports',
+    label: 'TEMPORARY EXPORTS',
+    icon: '⚖',
+    roles: ['super_admin', 'portal_admin', 'logistics_manager'],
+  },
+  {
+    href: '/customs/re-exports',
+    label: 'RE-EXPORTS',
+    icon: '⚖',
+    roles: ['super_admin', 'portal_admin', 'logistics_manager'],
+  },
+  {
+    href: '/customs/re-imports',
+    label: 'RE-IMPORTS',
+    icon: '⚖',
+    roles: ['super_admin', 'portal_admin', 'logistics_manager'],
+  },
+  {
     href: '/customs/ida',
     label: 'INDUSTRIAL DEVELOPMENT (IDA)',
     icon: '⚖',
@@ -330,7 +354,15 @@ export const GROUPS: Group[] = [
     key: 'special',
     label: 'SPECIAL PROCEDURES',
     color: '#14B8A6',
-    items: byHref(navItems, '/customs/warehouses', '/customs/transit'),
+    items: byHref(
+      navItems,
+      '/customs/exports',
+      '/customs/temporary-exports',
+      '/customs/re-exports',
+      '/customs/re-imports',
+      '/customs/warehouses',
+      '/customs/transit',
+    ),
   },
   {
     key: 'industrial',

@@ -1681,3 +1681,11 @@ Record a step for a late transit | again | again: a step is taken back once
 Record a step for a late transit | breaks off halfway | halfway: record a step for a late transit: nothing of it stays
 Record a step for a late transit | works afterwards | afterwards: record a step for a late transit
 Record a step for a late transit | history | who did it: record a step for a late transit
+Prove that goods are the same | works | works: the proof stands with the goods and does the task of the customs file
+Prove that goods are the same | wrong input | wrong input: a proof without its paper
+Prove that goods are the same | no right | no right: an auditor writes down a proof of the same goods
+Prove that goods are the same | two at once | two at once: two people take one proof back once
+Prove that goods are the same | again | again: a proof is taken back once
+Prove that goods are the same | breaks off halfway | halfway: prove that goods are the same: nothing of it stays
+Prove that goods are the same | works afterwards | afterwards: prove that goods are the same
+Prove that goods are the same | history | who did it: prove that goods are the same
