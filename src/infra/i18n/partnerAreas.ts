@@ -1,5 +1,6 @@
 /*
  * An external organization shows what it is behind its name: "Lotus Freight (LSP) (MNL)", or (FRG) in another country (docs/adr/0069, 0106).
+ * An organization that works with the app shows its area too: "EZN TEXTILE COMPANY (EZN)" (docs/adr/0118).
  * The names come from public.fn_party_areas; every screen writes the sign itself (screen.ts), so no page has to think of it.
  * Fields that a person fills in, printed papers and files keep the registered name.
  */
@@ -73,7 +74,7 @@ export function setPartyAreas(rows: PartyArea[]) {
   }
 }
 
-/** The text with the sign behind every name of an external organization in it */
+/** The text with the sign behind every name of an organization in it */
 export function withAreas(text: string): string {
   if (!signs) return text
   const { find, firsts, sign } = signs

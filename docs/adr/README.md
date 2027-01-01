@@ -123,6 +123,7 @@ supersedes it.
 | [0115](0115-days-of-capacities-and-lists-on-a-page.md)               | Days of trade capacities, and two lists that are kept on a page                                                                     | Accepted |
 | [0116](0116-mandates-of-brokers-and-the-local-share.md)              | Mandates of customs brokers, loadings in the trace, and the local share of an export                                                | Accepted |
 | [0117](0117-own-statuses-fin-stock-and-money-of-a-return.md)         | Own statuses on My MAP, stock of a FIN without Customs, and the money of a return                                                   | Accepted |
-| [0118](0118-one-shipment-per-invoice.md)                             | An invoice or a claim request of a service provider is for one shipment                                                             | Accepted |
+| [0118](0118-signs-of-own-organizations.md)                           | An organization that works with the app shows its area too                                                                          | Accepted |
+| [0121](0121-one-shipment-per-invoice.md)                             | An invoice or a claim request of a service provider is for one shipment                                                             | Accepted |
 
 Template: copy [`template.md`](template.md).

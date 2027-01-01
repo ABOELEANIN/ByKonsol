@@ -1,4 +1,4 @@
--- One invoice or claim request of a service provider is for one shipment (docs/adr/0118). A shipment can have several of them.
+-- One invoice or claim request of a service provider is for one shipment (docs/adr/0121). A shipment can have several of them.
 set local lock_timeout = '3s';
 create or replace function pg_temp.change(p_fn regprocedure, variadic p_pairs text[]) returns void language plpgsql as $function$
 declare v text := pg_get_functiondef(p_fn); i int;

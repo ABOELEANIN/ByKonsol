@@ -263,7 +263,7 @@ select t.refused('claim requests', 'the own work is no line of a claim request',
 select t.refused('claim requests', 'the amount is the amount that was paid', t.cl_bill(jsonb_build_array(t.cl_line('lab', 650))), 'same amount');
 select t.keep('claim', t.do(t.cl_bill(jsonb_build_array(t.cl_line('lab', 600), t.cl_line('duty', 900, '{"tax": 14, "description": "Another name"}'))))::uuid);
 select t.ok('claim requests', 'no tax is added, and a line keeps the name of its cost', t.pv_inv('claim') @> '{"kind": "CLAIM", "net": 1500, "tax": 0, "total": 1500}' and t.cl_at('claim', 'Duty paid') is not null, t.pv_inv('claim')::text);
--- one paper, one shipment (docs/adr/0118): many services of it, several papers for it, never a second shipment
+-- one paper, one shipment (docs/adr/0121): many services of it, several papers for it, never a second shipment
 reset role;
 create function t.two_ship() returns text language sql stable security definer as $$ select id::text from public.shipments where tenant_id = t.id('NILE') and id <> t.id('L-1ST') order by id limit 1 $$;
 insert into ops.provider_job (tenant_id, shipment_id, provider_organization_id, slot, kind, seq, status, closed_at)

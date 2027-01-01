@@ -4,7 +4,7 @@ import { grid, Hint } from '@/shared/ui/register'
 import { shipmentsOf, type Billable } from '../lib/invoice'
 
 type Props = { jobs: Billable[]; value: string; set: (shipment: string) => void }
-/** The one shipment of an invoice or a claim request (docs/adr/0118); behind each, the invoices that it has already */
+/** The one shipment of an invoice or a claim request (docs/adr/0121); behind each, the invoices that it has already */
 export function ShipmentChoice({ jobs, value, set }: Props) {
   return (
     <div style={{ ...grid, alignItems: 'end' }}>

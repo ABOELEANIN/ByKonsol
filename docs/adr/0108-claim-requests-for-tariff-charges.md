@@ -26,4 +26,4 @@ Port authorities, customs, Nafeza, carriers and road authorities publish tariffs
 
 - Invoices sent before keep the money paid out that they hold. A draft with such a line is saved only after the line is taken off.
 - A receipt is a file in the folder of the provider. The customer can open it once the claim request was sent.
-- Since [ADR 0118](0118-one-shipment-per-invoice.md) a claim request is for one shipment.
+- Since [ADR 0121](0121-one-shipment-per-invoice.md) a claim request is for one shipment.
