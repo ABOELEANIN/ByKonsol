@@ -1,6 +1,6 @@
 # How the tables hang together
 
-Made from the foreign keys of the database after migration `20270102190000_one_shipment_per_invoice` by `npm run db:docs`. Do not edit by hand. Links to the organization and to people
+Made from the foreign keys of the database after migration `20270103090000_taxes_of_exports_and_their_currency` by `npm run db:docs`. Do not edit by hand. Links to the organization and to people
 are left out: every table has them.
 
 ## Approved orders and shipments
@@ -58,7 +58,6 @@ erDiagram
   ops_provider_job ||--o{ ops_provider_cost : "job_id"
   users ||--o{ ops_provider_cost : "created_by"
   md_cur ||--o{ ops_provider_invoice : "currency"
-  shipments ||--o{ ops_provider_invoice : "shipment_id"
   users ||--o{ ops_provider_invoice : "created_by"
   users ||--o{ ops_provider_invoice : "decided_by"
   users ||--o{ ops_provider_invoice : "sent_by"

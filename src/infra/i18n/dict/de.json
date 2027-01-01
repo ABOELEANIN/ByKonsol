@@ -1075,6 +1075,8 @@
   "EVAPORATION LOSS": "VERDUNSTUNGSVERLUST",
   "EVERY MyLogistics DOCUMENT. TICK A BOX TO PUBLISH A WHOLE DOCUMENT OR ONE SECTION": "ALLE MyLogistics-DOKUMENTE. KÄSTCHEN ANKREUZEN, UM EIN GANZES DOKUMENT ODER EINEN ABSCHNITT ZU VERÖFFENTLICHEN",
   "EX-WORKS VALUE": "AB-WERK-WERT",
+  "Exported goods pay no import duty and their VAT rate is zero. Some goods have an export duty; the app does not work it out.": "Ausgeführte Waren zahlen keinen Einfuhrzoll und ihr Mehrwertsteuersatz ist null. Für manche Waren gibt es einen Ausfuhrzoll; die App berechnet ihn nicht.",
+  "Enter the exchange rate to see duty and VAT in the currency of customs.": "Geben Sie den Wechselkurs ein, um Zoll und Mehrwertsteuer in der Währung des Zolls zu sehen.",
   "EXCHANGE RATE": "WECHSELKURS",
   "EXIT MOBILE VIEW": "MOBILANSICHT BEENDEN",
   "EXPENSE": "AUFWAND",
@@ -15625,5 +15627,14 @@
   "Container ship": "Containerschiff",
   "Bulk carrier": "Massengutfrachter",
   "Tanker": "Tankschiff",
-  "Ro-ro ship": "Ro-Ro-Schiff"
+  "Ro-ro ship": "Ro-Ro-Schiff",
+  "CUSTOMS MODULES": "ZOLLMODULE",
+  "FINANCE MODULES": "FINANZMODULE",
+  "MODULES OF THIS FILE": "MODULE DIESER AKTE",
+  "The module of this route keeps its quantities. Open it from MODULES.": "Das Modul dieses Wegs führt seine Mengen. Öffnen Sie es unter MODULE.",
+  "Each module works alone, and at least one stays on. Customs, compliance and finance modules need all four. A module with open work cannot be switched off.": "Jedes Modul arbeitet für sich, und mindestens eines bleibt eingeschaltet. Zoll-, Compliance- und Finanzmodule brauchen alle vier. Ein Modul mit offener Arbeit kann nicht ausgeschaltet werden.",
+  "Customs is the base of every customs, compliance and finance module, and it needs all four logistics modules. What a module needs is switched on with it. Applies to every user of the organization.": "Zoll ist die Grundlage aller Zoll-, Compliance- und Finanzmodule und braucht alle vier Logistikmodule. Was ein Modul braucht, wird mit ihm eingeschaltet. Gilt für alle Benutzer der Organisation.",
+  "Orders, shipments and master data are always there. Customs is the base of the customs, compliance and finance modules, and it needs all four logistics modules.": "Bestellungen, Sendungen und Stammdaten sind immer da. Zoll ist die Grundlage der Zoll-, Compliance- und Finanzmodule und braucht alle vier Logistikmodule.",
+  "Added: {a}. Customs, compliance and finance modules need Customs and all four logistics modules.": "Hinzugefügt: {a}. Zoll-, Compliance- und Finanzmodule brauchen Zoll und alle vier Logistikmodule.",
+  "These modules need Customs and all four logistics modules. What a module needs is switched on with it. Applies to every user of the organization.": "Diese Module brauchen Zoll und alle vier Logistikmodule. Was ein Modul braucht, wird mit ihm eingeschaltet. Gilt für alle Benutzer der Organisation."
 }

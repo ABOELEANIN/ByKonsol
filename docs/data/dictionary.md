@@ -1,6 +1,6 @@
 # Data dictionary
 
-ISO/IEC 11179. Made from the descriptions in the database (`COMMENT ON`) after migration `20270102190000_one_shipment_per_invoice` by `npm run db:docs`. Do not edit by hand: change the
+ISO/IEC 11179. Made from the descriptions in the database (`COMMENT ON`) after migration `20270103090000_taxes_of_exports_and_their_currency` by `npm run db:docs`. Do not edit by hand: change the
 description in a migration and make it again.
 
 - Table level (this page): every table and view in the business schemas. 672 of 681 have a description.

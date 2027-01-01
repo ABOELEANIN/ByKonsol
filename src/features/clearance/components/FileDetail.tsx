@@ -28,7 +28,7 @@ const PARTS: [Part, string][] = [
   ['CHECKED', 'CHECKED BY CUSTOMS'],
   ['GOODS', 'GOODS'],
   ['CUSTOMS', 'AT CUSTOMS'],
-  ['MODULES', 'COMPLIANCE MODULES'],
+  ['MODULES', 'MODULES'],
   ['PAPERS', 'PAPERS'],
   ['HISTORY', 'HISTORY'],
 ]

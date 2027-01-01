@@ -1075,6 +1075,8 @@
   "EVAPORATION LOSS": "PERDA POR EVAPORAÇÃO",
   "EVERY MyLogistics DOCUMENT. TICK A BOX TO PUBLISH A WHOLE DOCUMENT OR ONE SECTION": "TODOS OS DOCUMENTOS MyLogistics. MARQUE UMA CAIXA PARA PUBLICAR UM DOCUMENTO INTEIRO OU UMA SECÇÃO",
   "EX-WORKS VALUE": "VALOR À SAÍDA DA FÁBRICA",
+  "Exported goods pay no import duty and their VAT rate is zero. Some goods have an export duty; the app does not work it out.": "As mercadorias exportadas não pagam direitos de importação e a sua taxa de IVA é zero. Algumas mercadorias têm um direito de exportação; a aplicação não o calcula.",
+  "Enter the exchange rate to see duty and VAT in the currency of customs.": "Introduza a taxa de câmbio para ver os direitos e o IVA na moeda da alfândega.",
   "EXCHANGE RATE": "TAXA DE CÂMBIO",
   "EXIT MOBILE VIEW": "SAIR DA VISUALIZAÇÃO MÓVEL",
   "EXPENSE": "DESPESA",
@@ -15625,5 +15627,14 @@
   "Container ship": "Navio porta-contêineres",
   "Bulk carrier": "Navio graneleiro",
   "Tanker": "Navio-tanque",
-  "Ro-ro ship": "Navio ro-ro"
+  "Ro-ro ship": "Navio ro-ro",
+  "CUSTOMS MODULES": "MÓDULOS DE ALFÂNDEGA",
+  "FINANCE MODULES": "MÓDULOS DE FINANÇAS",
+  "MODULES OF THIS FILE": "MÓDULOS DESTE PROCESSO",
+  "The module of this route keeps its quantities. Open it from MODULES.": "O módulo deste percurso mantém as suas quantidades. Abra-o em MÓDULOS.",
+  "Each module works alone, and at least one stays on. Customs, compliance and finance modules need all four. A module with open work cannot be switched off.": "Cada módulo funciona sozinho e pelo menos um fica ligado. Os módulos de alfândega, conformidade e finanças precisam dos quatro. Um módulo com trabalho em aberto não pode ser desligado.",
+  "Customs is the base of every customs, compliance and finance module, and it needs all four logistics modules. What a module needs is switched on with it. Applies to every user of the organization.": "A alfândega é a base de todos os módulos de alfândega, conformidade e finanças e precisa dos quatro módulos de logística. O que um módulo precisa é ligado com ele. Aplica-se a todos os utilizadores da organização.",
+  "Orders, shipments and master data are always there. Customs is the base of the customs, compliance and finance modules, and it needs all four logistics modules.": "As encomendas, os envios e os dados mestres estão sempre presentes. A alfândega é a base dos módulos de alfândega, conformidade e finanças e precisa dos quatro módulos de logística.",
+  "Added: {a}. Customs, compliance and finance modules need Customs and all four logistics modules.": "Adicionado: {a}. Os módulos de alfândega, conformidade e finanças precisam da alfândega e dos quatro módulos de logística.",
+  "These modules need Customs and all four logistics modules. What a module needs is switched on with it. Applies to every user of the organization.": "Estes módulos precisam da alfândega e dos quatro módulos de logística. O que um módulo precisa é ligado com ele. Aplica-se a todos os utilizadores da organização."
 }

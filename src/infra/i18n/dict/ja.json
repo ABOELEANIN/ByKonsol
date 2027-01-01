@@ -1075,6 +1075,8 @@
   "EVAPORATION LOSS": "蒸発ロス",
   "EVERY MyLogistics DOCUMENT. TICK A BOX TO PUBLISH A WHOLE DOCUMENT OR ONE SECTION": "MyLogistics のすべての文書。チェックを入れると文書全体または1つのセクションを公開します",
   "EX-WORKS VALUE": "工場渡し価額",
+  "Exported goods pay no import duty and their VAT rate is zero. Some goods have an export duty; the app does not work it out.": "輸出貨物には輸入関税がかからず、付加価値税率はゼロです。一部の貨物には輸出関税がありますが、アプリは計算しません。",
+  "Enter the exchange rate to see duty and VAT in the currency of customs.": "税関の通貨で関税と付加価値税を表示するには、為替レートを入力してください。",
   "EXCHANGE RATE": "為替レート",
   "EXIT MOBILE VIEW": "モバイル表示を終了",
   "EXPENSE": "費用",
@@ -15625,5 +15627,14 @@
   "Container ship": "コンテナ船",
   "Bulk carrier": "ばら積み船",
   "Tanker": "タンカー",
-  "Ro-ro ship": "RORO船"
+  "Ro-ro ship": "RORO船",
+  "CUSTOMS MODULES": "通関モジュール",
+  "FINANCE MODULES": "財務モジュール",
+  "MODULES OF THIS FILE": "このファイルのモジュール",
+  "The module of this route keeps its quantities. Open it from MODULES.": "このルートのモジュールが数量を管理します。「モジュール」から開いてください。",
+  "Each module works alone, and at least one stays on. Customs, compliance and finance modules need all four. A module with open work cannot be switched off.": "各モジュールは単独で動作し、少なくとも1つはオンのままです。通関、コンプライアンス、財務のモジュールには4つすべてが必要です。未完了の作業があるモジュールはオフにできません。",
+  "Customs is the base of every customs, compliance and finance module, and it needs all four logistics modules. What a module needs is switched on with it. Applies to every user of the organization.": "通関はすべての通関、コンプライアンス、財務モジュールの基盤であり、4つの物流モジュールすべてが必要です。モジュールに必要なものは一緒にオンになります。組織のすべてのユーザーに適用されます。",
+  "Orders, shipments and master data are always there. Customs is the base of the customs, compliance and finance modules, and it needs all four logistics modules.": "注文、出荷、マスターデータは常に利用できます。通関は通関、コンプライアンス、財務モジュールの基盤であり、4つの物流モジュールすべてが必要です。",
+  "Added: {a}. Customs, compliance and finance modules need Customs and all four logistics modules.": "追加：{a}。通関、コンプライアンス、財務のモジュールには、通関と4つの物流モジュールすべてが必要です。",
+  "These modules need Customs and all four logistics modules. What a module needs is switched on with it. Applies to every user of the organization.": "これらのモジュールには、通関と4つの物流モジュールすべてが必要です。モジュールに必要なものは一緒にオンになります。組織のすべてのユーザーに適用されます。"
 }
