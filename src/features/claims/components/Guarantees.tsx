@@ -9,6 +9,7 @@ import {
   COMPONENTS,
   GUARANTEE_KINDS,
   guaranteeForm,
+  guaranteeStatus,
   newGuarantee,
   labelIn,
   money,
@@ -67,16 +68,20 @@ function Moves({ g, m }: { g: Guarantee; m: Claims }) {
   )
 }
 
-/** Whether it still counts, and if not, why */
-function EndBadge({ g }: { g: Guarantee }) {
-  if (g.ended_how === 'CANCELLED') return <Badge>Given back</Badge>
-  if (g.replaced_with)
-    return (
-      <>
-        <Badge>Replaced</Badge> <Value>{g.replaced_with}</Value>
-      </>
-    )
-  return g.last_day && g.last_day < todayIso() ? <Badge color={C.red}>Expired</Badge> : null
+const STATUS_COLORS = { Active: C.green, 'Partially released': C.blue, Expired: C.red, Closed: C.faint }
+/** Active, partially released, expired or closed; and how it was closed */
+function StatusBadge({ g }: { g: Guarantee }) {
+  const status = guaranteeStatus(g, todayIso())
+  return (
+    <>
+      <Badge color={STATUS_COLORS[status]}>{status}</Badge> {g.ended_how === 'CANCELLED' && <Word>Given back</Word>}
+      {g.replaced_with && (
+        <>
+          <Word>Replaced</Word> <Value>{g.replaced_with}</Value>
+        </>
+      )}
+    </>
+  )
 }
 
 /** What the guarantee stands for; nothing ticked is everything */
@@ -143,7 +148,7 @@ function Row({ g, m }: { g: Guarantee; m: Claims }) {
           <Value>{money(g.amount - g.used)}</Value>
         </Td>
         <Td style={nowrap}>
-          <Value>{g.last_day || '—'}</Value> <EndBadge g={g} />
+          <Value>{g.last_day || '—'}</Value> <StatusBadge g={g} />
         </Td>
         <Td>
           <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>

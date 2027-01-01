@@ -2,6 +2,7 @@
  * The lists that a tab of a shipment keeps itself (docs/adr/0095): what a line of each is made of. Data: public.fn_shipment_record_save.
  */
 import type { FieldSpec, Values } from '@/features/customs/fields'
+import { VALUE_METHODS } from '@/features/customs/names'
 
 type Opt = { value: string; label: string }
 export type RecordKind = 'PACKING' | 'VALUATION' | 'APPROVAL' | 'INSPECTION' | 'ACCEPTED' | 'DISPUTE'
@@ -16,14 +17,7 @@ export const PACKAGES: Record<string, string> = {
   ...{ CRATE: 'Crate', DRUM: 'Drum', CAN: 'Can', CYLINDER: 'Cylinder', IBC: 'IBC container' },
   ...{ BULK: 'In bulk', UNPACKED: 'Not packed', OTHER: 'Another kind' },
 }
-export const METHODS: Record<string, string> = {
-  1: '1. Transaction value of the goods',
-  2: '2. Transaction value of identical goods',
-  3: '3. Transaction value of similar goods',
-  4: '4. Deductive value',
-  5: '5. Computed value',
-  6: '6. Fall-back method',
-}
+export const METHODS = VALUE_METHODS
 export const ANSWERS: Record<string, string> = {
   ...{ ASKED: 'Asked', GRANTED: 'Granted', REFUSED: 'Refused', NOT_NEEDED: 'Not needed' },
 }

@@ -2,3 +2,4 @@
 export { REGIMES } from './lib/customs'
 export { ofExport, PROCEDURES, SCENARIOS, TREATMENTS, wordOf } from './lib/clearance'
 export { PURPOSES as IMPORT_PURPOSES } from './lib/clearance'
+export { TAXES, VALUE_METHODS } from './lib/finance'

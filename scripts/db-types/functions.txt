@@ -49,6 +49,16 @@ fn_authority_step(p jsonb)>bigint
 fn_authority_step_back(p_step bigint, p_why text)>void
 fn_authority_units(p_case uuid, p_line uuid)>jsonb
 fn_authority_units_save(p_case uuid, p_line uuid, p_numbers text)>integer
+fn_finance_figures_save(p jsonb)>integer
+fn_finance_file(p_declaration uuid)>jsonb
+fn_finance_home()>jsonb
+fn_finance_hs_save(p jsonb)>uuid
+fn_finance_pay(p jsonb)>uuid
+fn_finance_pay_undo(p_payment uuid, p_why text)>void
+fn_finance_rule_save(p jsonb)>uuid
+fn_finance_rules()>jsonb
+fn_finance_usual_kinds()>integer
+fn_finance_value_save(p jsonb)>uuid
 fn_bom_explode(p_tenant uuid, p_item text, p_qty numeric DEFAULT 1, p_as_of date DEFAULT CURRENT_DATE, p_drafts boolean DEFAULT true)>jsonb
 fn_bom_item_search(p_tenant uuid, p_q text, p_limit integer DEFAULT 12)>jsonb
 fn_bom_meta(p_tenant uuid DEFAULT NULL::uuid)>jsonb

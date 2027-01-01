@@ -10,6 +10,8 @@ export const costFile = (db: Db, consignment: string) => db.rpc('fn_lcm_file', {
 /** public.fn_lcm_units: the containers of one shipment, each with its own days. */
 export const containers = (db: Db, shipment: string) => db.rpc('fn_lcm_units', { p_shipment: shipment })
 
+/** public.fn_finance_usual_kinds: the kinds of cost an import usually has; those that exist stay as they are. */
+export const usualKinds = (db: Db) => db.rpc('fn_finance_usual_kinds')
 export const saveKind = (db: Db, p: Json) => db.rpc('fn_lcm_type_save', { p })
 export const saveCharge = (db: Db, p: Json) => db.rpc('fn_lcm_charge_save', { p })
 export const reverseCharge = (db: Db, id: number, reason: string) =>

@@ -1,7 +1,7 @@
 import { Field, Input, Select } from '@/shared/ui/kit'
 import { grid, Hint, RecordWindow, Tick } from '@/shared/ui/register'
 import type { Landed } from '../hooks/useLanded'
-import { lotKey, STAGES, type ChargeForm, type Home } from '../lib/landed'
+import { lotKey, partKey, STAGES, type ChargeForm, type Home } from '../lib/landed'
 
 /** A cost of the consignment. Saving divides it over the goods at once. */
 export function ChargeWindow({ m, home }: { m: Landed; home: Home }) {
@@ -54,6 +54,10 @@ export function ChargeWindow({ m, home }: { m: Landed; home: Home }) {
             onChange={lot => set({ lot, also: [] })}
             options={[
               { value: '', label: 'All goods of the consignment' },
+              ...(file.parts ?? []).map(p => ({
+                value: partKey(p),
+                label: `${p.of === 'INVOICE' ? 'INVOICE' : 'DECLARATION'} · ${p.no}`,
+              })),
               ...file.lots.map(l => ({ value: lotKey(l), label: `${l.item_code} · ${l.lot_no}` })),
             ]}
           />

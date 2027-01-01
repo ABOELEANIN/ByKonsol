@@ -782,3 +782,21 @@ twice manager approver "t.au('exempt_save', '{\"item\": \"AU-DYE\", \"authority\
 q "select t.ok('two at once', 'two people free the same goods: they stand once on the list', (select count(*) = 1 from cst.authority_exempt e where e.item_code = 'AU-DYE' and e.ended_at is null), '$(err)')" >/dev/null
 twice manager approver "t.au_units('N2', 'AU-PHONE', 'AU-3', '352099001761481')"
 q "select t.ok('two at once', 'two people enter the same IMEI numbers: each stands once', (select count(*) = 1 from cst.authority_unit u where u.number = '352099001761481'), '$(err)')" >/dev/null
+
+# customs finance (89_zzzzz_zzzzzzzzzzzzzzz_finance.sql)
+q "set session_replication_role = replica; update public.users set portal_role = 'super_admin' where id = t.id('platform')" >/dev/null
+twice platform platform "t.fi_rule('{\"hs\": \"731815\", \"decision\": \"Race\"}')"
+q "select t.ok('two at once', 'two people add one extra duty', (select count(*) = 1 from cst.trade_remedy r where r.decision = 'Race') and $(says 'already'), '$(err)')" >/dev/null
+q "set session_replication_role = replica; update public.users set portal_role = 'portal_admin' where id = t.id('platform')" >/dev/null
+twice manager approver "t.fi_fig('FI-R', 'CUSTOMS', t.fi_rows('FI-R', '{\"DUTY\": 77}'))"
+q "select t.ok('two at once', 'two people enter the figures of customs: each tax has one', (select count(*) = 1 from cst.tax_figure f where f.line_id = t.dline('FI-R') and f.stage = 'CUSTOMS' and f.amount = 77), '$(err)')" >/dev/null
+twice manager approver "t.fi_pay('FI-R', 'RACE', t.fi_rows('FI-R', '{\"VAT\": 5}'))"
+q "select t.ok('two at once', 'two people enter one receipt: it counts once', (select x.paid_amount = 5 from cst.declaration_tax x where x.line_id = t.dline('FI-R') and x.tax_type = 'VAT'), '$(err)')" >/dev/null
+twice manager approver "t.fi_undo('RACE')"
+q "select t.ok('two at once', 'two people take a payment to customs back once', (select x.paid_amount is null from cst.declaration_tax x where x.line_id = t.dline('FI-R') and x.tax_type = 'VAT') and $(says 'taken back already'), '$(err)')" >/dev/null
+together manager "do \$\$ begin execute t.fi_value('FI-R', 'RV1', '[{\"kind\": \"PRICE\", \"amount\": 200}]'); end \$\$" approver "do \$\$ begin execute t.fi_value('FI-R', 'RV2', '[{\"kind\": \"PRICE\", \"amount\": 200}]'); end \$\$"
+q "select t.ok('two at once', 'two people build the customs value of a line: one stays', (select count(*) = 1 from cst.line_value v where v.line_id = t.dline('FI-R') and v.removed_at is null) and $(says 'its valuation already'), '$(err)')" >/dev/null
+twice manager approver "t.fi_hs('HN', '{\"item\": \"FI-BOLT\", \"hs\": \"731815\"}')"
+q "select t.ok('two at once', 'two people save one decision about an HS code', (select count(*) = 1 from cst.hs_decision h where h.id = t.fi_id('HN')), '$(err)')" >/dev/null
+together manager "do \$\$ begin execute t.fi_hs_do('HR', 'APPROVE'); end \$\$" approver "do \$\$ begin execute t.fi_hs_do('HN', 'APPROVE'); end \$\$"
+q "select t.ok('two at once', 'two people approve a decision about an HS code: one holds', (select count(*) = 1 from cst.hs_decision h where h.item_code = 'FI-BOLT' and h.approved_at is not null and h.ended_at is null), '$(err)')" >/dev/null

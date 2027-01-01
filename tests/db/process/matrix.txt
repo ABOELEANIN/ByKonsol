@@ -1873,3 +1873,59 @@ Enter IMEI numbers | again | again: the same IMEI numbers again stay the same
 Enter IMEI numbers | breaks off halfway | halfway: enter IMEI numbers: nothing of it stays
 Enter IMEI numbers | works afterwards | afterwards: enter IMEI numbers
 Enter IMEI numbers | history | who did it: enter IMEI numbers
+Save an extra duty | works | works: the list shows the extra duties
+Save an extra duty | wrong input | wrong input: an extra duty of 0 percent
+Save an extra duty | no right | no right: a manager changes the extra duties
+Save an extra duty | two at once | two at once: two people add one extra duty
+Save an extra duty | again | again: the same extra duty twice
+Save an extra duty | breaks off halfway | halfway: save an extra duty: nothing of it stays
+Save an extra duty | works afterwards | afterwards: save an extra duty
+Save an extra duty | history | who did it: save an extra duty
+Enter the figures of customs | works | works: the assessment is kept to the cent and the estimate stays
+Enter the figures of customs | wrong input | wrong input: an assessment below 0
+Enter the figures of customs | no right | no right: an auditor enters the figures of customs
+Enter the figures of customs | two at once | two at once: two people enter the figures of customs: each tax has one
+Enter the figures of customs | again | again: the same assessment twice changes nothing
+Enter the figures of customs | breaks off halfway | halfway: enter the figures of customs: nothing of it stays
+Enter the figures of customs | works afterwards | afterwards: enter the figures of customs
+Enter the figures of customs | history | who did it: enter the figures of customs
+Enter a payment to customs | works | works: two receipts make one paid amount
+Enter a payment to customs | wrong input | wrong input: a payment of nothing
+Enter a payment to customs | no right | no right: an auditor enters a payment to customs
+Enter a payment to customs | two at once | two at once: two people enter one receipt: it counts once
+Enter a payment to customs | again | again: the same receipt entered twice
+Enter a payment to customs | breaks off halfway | halfway: enter a payment to customs: nothing of it stays
+Enter a payment to customs | works afterwards | afterwards: enter a payment to customs
+Enter a payment to customs | history | who did it: enter a payment to customs
+Take a payment to customs back | works | works: a payment taken back counts no more and stays in the list with its reason
+Take a payment to customs back | wrong input | wrong input: a payment taken back without a reason
+Take a payment to customs back | no right | no right: an auditor takes a payment to customs back
+Take a payment to customs back | two at once | two at once: two people take a payment to customs back once
+Take a payment to customs back | again | again: a payment to customs taken back twice
+Take a payment to customs back | breaks off halfway | halfway: take a payment to customs back: nothing of it stays
+Take a payment to customs back | works afterwards | afterwards: take a payment to customs back
+Take a payment to customs back | history | who did it: take a payment to customs back
+Build the customs value of a line | works | works: price, additions and deductions make the customs value
+Build the customs value of a line | wrong input | wrong input: a customs value without a price
+Build the customs value of a line | no right | no right: an auditor builds the customs value of a line
+Build the customs value of a line | two at once | two at once: two people build the customs value of a line: one stays
+Build the customs value of a line | again | again: a second customs value of one line
+Build the customs value of a line | breaks off halfway | halfway: build the customs value of a line: nothing of it stays
+Build the customs value of a line | works afterwards | afterwards: build the customs value of a line
+Build the customs value of a line | history | who did it: build the customs value of a line
+Decide about an HS code | works | works: a decision waits for approval with its reason
+Decide about an HS code | wrong input | wrong input: a decision about an HS code without evidence
+Decide about an HS code | no right | no right: an auditor decides about an HS code
+Decide about an HS code | two at once | two at once: two people save one decision about an HS code
+Decide about an HS code | again | again: the same decision about an HS code saved twice is one
+Decide about an HS code | breaks off halfway | halfway: decide about an HS code: nothing of it stays
+Decide about an HS code | works afterwards | afterwards: decide about an HS code
+Decide about an HS code | history | who did it: decide about an HS code
+Approve a decision about an HS code | works | works: the newer approved decision takes the place of the earlier
+Approve a decision about an HS code | wrong input | wrong input: an unknown decision is approved
+Approve a decision about an HS code | no right | no right: an auditor approves a decision about an HS code
+Approve a decision about an HS code | two at once | two at once: two people approve a decision about an HS code: one holds
+Approve a decision about an HS code | again | again: an approved decision approved again stays approved
+Approve a decision about an HS code | breaks off halfway | halfway: approve a decision about an HS code: nothing of it stays
+Approve a decision about an HS code | works afterwards | afterwards: approve a decision about an HS code
+Approve a decision about an HS code | history | who did it: approve a decision about an HS code

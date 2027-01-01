@@ -91,6 +91,7 @@ export function useLanded(flash: Flash) {
   return {
     ...{ home, why, load, tab, setTab, way, setWay, busy, file, boxes, kind, charge, box, packing, price, bills },
     flash,
+    usualKinds: () => change(() => data.usualKinds(db)),
     saveKind: (f: KindForm) => kind.save(() => change(() => data.saveKind(db, f))),
     saveCharge: (f: ChargeForm) => charge.save(() => change(() => data.saveCharge(db, chargePayload(file.key, f)))),
     saveBox: (f: BoxForm) => box.save(() => change(() => data.saveContainer(db, { ...f, shipment: boxes.key }))),

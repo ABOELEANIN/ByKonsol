@@ -61,6 +61,12 @@ export type Guarantee = {
     by: string | null
   } | null
 }
+/** The four statuses of a guarantee (docs/adr/0108). A part is released when customs gave back any amount of it. */
+export const guaranteeStatus = (g: Pick<Guarantee, 'ended_on' | 'last_day' | 'moves'>, today: string) => {
+  if (g.ended_on) return 'Closed'
+  if (g.last_day && g.last_day < today) return 'Expired'
+  return g.moves.some(x => x.kind === 'RELEASE' && !x.reversed) ? 'Partially released' : 'Active'
+}
 export type ClaimLine = {
   declaration_line_id: string
   basis: number | null

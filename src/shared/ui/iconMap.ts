@@ -314,6 +314,7 @@ export const PAGE_ICONS: Record<string, IconName> = {
   '/customs/trace': 'material-trace',
   '/customs/files': 'customs-files',
   '/customs/authorities': 'goeic-inspection',
+  '/customs/finance': 'currency',
   '/open-steps': 'open-steps',
   '/external-organizations': 'external-organizations',
   '/external-organization-data': 'my-data-at-customers',

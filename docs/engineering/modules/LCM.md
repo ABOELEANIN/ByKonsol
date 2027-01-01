@@ -28,9 +28,10 @@ What the programmes V7.0 to V7.2 corrected:
 
 ## Classification and logic (15 %)
 
-| Id     | Acceptance criterion                                                       | Status        | Points | Evidence                  | Acceptance tests              | Still open |
-| ------ | -------------------------------------------------------------------------- | ------------- | ------ | ------------------------- | ----------------------------- | ---------- |
-| LCM-12 | An adjustment after a settlement keeps the first cost and stands beside it | VERIFIED PASS | 1.5    | 52_landed_adjustments.sql | [47, 83](../TEST_EVIDENCE.md) |            |
+| Id     | Acceptance criterion                                                         | Status        | Points | Evidence                             | Acceptance tests              | Still open |
+| ------ | ---------------------------------------------------------------------------- | ------------- | ------ | ------------------------------------ | ----------------------------- | ---------- |
+| LCM-12 | An adjustment after a settlement keeps the first cost and stands beside it   | VERIFIED PASS | 0.8    | 52_landed_adjustments.sql            | [47, 83](../TEST_EVIDENCE.md) |            |
+| LCM-27 | The customs value of a line has its method, additions, deductions and papers | VERIFIED PASS | 0.8    | 89_zzzzz_zzzzzzzzzzzzzzz_finance.sql |                               |            |
 
 ## Calculation accuracy (15 %)
 
@@ -41,6 +42,7 @@ What the programmes V7.0 to V7.2 corrected:
 | LCM-8  | Division by container, TEU, order or a mix, and one invoice over several consignments                     | VERIFIED PASS | 0.3    | 39_landed_ways.sql: containers, TEU, orders and a mix of 60 and 40 %; one invoice over two consignments, taken back as a whole; tests/unit/customsPages.test.ts |                                       |            |
 | LCM-13 | 1,000,000 becomes 1,100,000, and 120,520 paid is divided without losing a cent                            | VERIFIED PASS | 0.3    | 52_landed_adjustments.sql                                                                                                                                       | [82, 83, 84, 85](../TEST_EVIDENCE.md) |            |
 | LCM-22 | The days of containers that are out are counted every night, once, and only for costs that a person added | VERIFIED PASS | 0.3    | 72_parts_and_days.sql                                                                                                                                           |                                       |            |
+| LCM-26 | Anti-dumping and safeguard duty come on top of the duty and count for VAT                                 | VERIFIED PASS | 0.3    | 89_zzzzz_zzzzzzzzzzzzzzz_finance.sql                                                                                                                            |                                       |            |
 
 ## Regulatory compliance (15 %)
 
@@ -50,13 +52,14 @@ What the programmes V7.0 to V7.2 corrected:
 
 ## Financial integrity (10 %)
 
-| Id     | Acceptance criterion                                                                                                | Status        | Points | Evidence                                     | Acceptance tests                          | Still open |
-| ------ | ------------------------------------------------------------------------------------------------------------------- | ------------- | ------ | -------------------------------------------- | ----------------------------------------- | ---------- |
-| LCM-14 | Finance chooses the treatment, a second person approves, the entry in the books belongs to one adjustment           | VERIFIED PASS | 0.2    | 52_landed_adjustments.sql; 54_acceptance.sql | [86, 87, 99](../TEST_EVIDENCE.md)         |            |
-| LCM-15 | A cost with unknown duty is not final                                                                               | VERIFIED PASS | 0.2    | 46_home_use.sql; 32_landed.sql               | [42, 46](../TEST_EVIDENCE.md)             |            |
-| LCM-21 | An adjustment is reconciled only by an entry read in from the books                                                 | VERIFIED PASS | 0.2    | 57_guarantees_finance_support.sql            | [scenario 3, 12](../SCENARIO_EVIDENCE.md) |            |
-| LCM-23 | An adjustment in another currency keeps the amount of customs beside the amount of the books, with an approved rate | VERIFIED PASS | 0.2    | 69_currency_and_exceptions.sql               | [scenario 20](../SCENARIO_EVIDENCE.md)    |            |
-| LCM-24 | An exchange difference has its own entry and leaves the landed cost as it is                                        | VERIFIED PASS | 0.2    | 76_exchange_entries.sql                      | [scenario 31](../SCENARIO_EVIDENCE.md)    |            |
+| Id     | Acceptance criterion                                                                                                | Status        | Points | Evidence                                                             | Acceptance tests                          | Still open |
+| ------ | ------------------------------------------------------------------------------------------------------------------- | ------------- | ------ | -------------------------------------------------------------------- | ----------------------------------------- | ---------- |
+| LCM-14 | Finance chooses the treatment, a second person approves, the entry in the books belongs to one adjustment           | VERIFIED PASS | 0.2    | 52_landed_adjustments.sql; 54_acceptance.sql                         | [86, 87, 99](../TEST_EVIDENCE.md)         |            |
+| LCM-15 | A cost with unknown duty is not final                                                                               | VERIFIED PASS | 0.2    | 46_home_use.sql; 32_landed.sql                                       | [42, 46](../TEST_EVIDENCE.md)             |            |
+| LCM-21 | An adjustment is reconciled only by an entry read in from the books                                                 | VERIFIED PASS | 0.2    | 57_guarantees_finance_support.sql                                    | [scenario 3, 12](../SCENARIO_EVIDENCE.md) |            |
+| LCM-23 | An adjustment in another currency keeps the amount of customs beside the amount of the books, with an approved rate | VERIFIED PASS | 0.2    | 69_currency_and_exceptions.sql                                       | [scenario 20](../SCENARIO_EVIDENCE.md)    |            |
+| LCM-24 | An exchange difference has its own entry and leaves the landed cost as it is                                        | VERIFIED PASS | 0.2    | 76_exchange_entries.sql                                              | [scenario 31](../SCENARIO_EVIDENCE.md)    |            |
+| LCM-25 | Estimate, broker, customs and payment stay side by side for every tax, and every payment has its receipt            | VERIFIED PASS | 0.2    | 89_zzzzz_zzzzzzzzzzzzzzz_finance.sql; browser test "customs finance" |                                           |            |
 
 ## Workflow and automation (10 %)
 

@@ -3143,6 +3143,50 @@
           "acceptance": [],
           "outstanding": "",
           "scenarios": [31]
+        },
+        {
+          "id": "LCM-25",
+          "since": "v7.2",
+          "dimension": "finance",
+          "requirement": "Estimate, broker, customs and payment stay side by side for every tax, and every payment has its receipt",
+          "status": "pass",
+          "evidence": "89_zzzzz_zzzzzzzzzzzzzzz_finance.sql; browser test \"customs finance\"",
+          "acceptance": [],
+          "outstanding": "",
+          "scenarios": []
+        },
+        {
+          "id": "LCM-26",
+          "since": "v7.2",
+          "dimension": "calc",
+          "requirement": "Anti-dumping and safeguard duty come on top of the duty and count for VAT",
+          "status": "pass",
+          "evidence": "89_zzzzz_zzzzzzzzzzzzzzz_finance.sql",
+          "acceptance": [],
+          "outstanding": "",
+          "scenarios": []
+        },
+        {
+          "id": "LCM-27",
+          "since": "v7.2",
+          "dimension": "logic",
+          "requirement": "The customs value of a line has its method, additions, deductions and papers",
+          "status": "pass",
+          "evidence": "89_zzzzz_zzzzzzzzzzzzzzz_finance.sql",
+          "acceptance": [],
+          "outstanding": "",
+          "scenarios": []
+        },
+        {
+          "id": "LCM-28",
+          "since": "v7.2",
+          "dimension": "audit",
+          "requirement": "Every version of a declaration and every decision about an HS code is kept",
+          "status": "pass",
+          "evidence": "89_zzzzz_zzzzzzzzzzzzzzz_finance.sql",
+          "acceptance": [],
+          "outstanding": "",
+          "scenarios": []
         }
       ],
       "previous": 9.8,

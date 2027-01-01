@@ -4988,6 +4988,61 @@ export type Database = {
         }
         Returns: undefined
       }
+      fn_finance_figures_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
+      fn_finance_file: {
+        Args: {
+          p_declaration: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_finance_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_finance_hs_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_finance_pay: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_finance_pay_undo: {
+        Args: {
+          p_payment: string | null
+          p_why: string | null
+        }
+        Returns: undefined
+      }
+      fn_finance_rule_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_finance_rules: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_finance_usual_kinds: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      fn_finance_value_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
       fn_flow_add: {
         Args: {
           p_template: string | null

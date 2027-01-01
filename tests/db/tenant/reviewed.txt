@@ -19,6 +19,8 @@ read | cst.refused_goods_rule | account | the law of a country on refused goods,
 read | cst.authority_day | account | the last days of the authorities from the law, no organization's data
 read | cst.authority_flow | account | which authorities have a flow, no organization's data
 read | cst.authority_scope | account | the HS codes of the authorities, kept by the Super Admin, no organization's data
+read | cst.tariff_version | account | the versions of the customs tariff, no organization's data
+read | cst.trade_remedy | account | anti-dumping and safeguard duty, kept by the Super Admin, no organization's data
 read | cst.authority_status | account | the statuses of the authorities, no organization's data
 read | cst.permit_authority | account | names of the authorities that give permits, no organization's data
 read | cst.file_account | account | rules of the customs file: what each route does with quantities, no organization's data
