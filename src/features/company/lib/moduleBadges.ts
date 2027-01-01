@@ -272,9 +272,11 @@ export function watchBadges(opener: { current: Opener }) {
   mo.observe(document.body, { childList: true, subtree: true })
   window.addEventListener('byk-modules-changed', read)
   document.fonts?.addEventListener('loadingdone', fitAll)
+  window.addEventListener('byk-badges-shown', fitAll) // a closed block has no width to fit the titles to
   return () => {
     off = true
     document.fonts?.removeEventListener('loadingdone', fitAll)
+    window.removeEventListener('byk-badges-shown', fitAll)
     if (t) clearTimeout(t)
     clearTimeout(retry)
     mo.disconnect()

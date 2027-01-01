@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// MY ACCOUNT SETTINGS (docs/adr/0129): which nested cards this person sees.
+// MY ACCOUNT SETTINGS (docs/adr/0130): which nested cards this person sees.
 import { act } from 'react'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { MyAccount } from '@/features/account/components/MyAccount'

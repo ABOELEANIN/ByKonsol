@@ -12,7 +12,7 @@ import {
   type Role,
 } from '../components/sidebarNav'
 
-/** Pages that open only from a card of another page (docs/adr/0129): no line in the menu, and no layout brings one back. Their
+/** Pages that open only from a card of another page (docs/adr/0130): no line in the menu, and no layout brings one back. Their
  *  address stands under that page, whose line is lit while they are open. */
 export const UNDER = [{ href: '/document-settings', label: 'DOCUMENT SETTINGS', under: '/settings' }]
 

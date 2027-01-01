@@ -5,8 +5,10 @@ import { ActAsButton, UpgradeButton } from '@/features/access'
 import LanguageSwitch from '@/shared/ui/LanguageSwitch'
 import { AppIcon } from '@/shared/ui/PageIcon'
 import ThemeToggle from '@/shared/ui/ThemeToggle'
+import type { SideMenu } from '../../hooks/useSideMenu'
 import { SocialLinks } from '../SidebarParts'
 import { ROLE_COLOR, ROLE_LABEL, type Role } from '../sidebarNav'
+import { BlockHead, useSideBlock } from './SideBlock'
 
 type Me = { full_name: string; organization_name: string }
 
@@ -19,29 +21,23 @@ function ProfileLink() {
   )
 }
 
-/** Who is signed in, and what they can do about it. */
-function Full({ me, role }: { me: Me; role: Role }) {
+/** Who is signed in, and, when the block is open, what they can do about it. */
+function Full({ me, role, m }: { me: Me; role: Role; m: SideMenu }) {
+  const block = useSideBlock(m, 'person')
+  const name = (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+      <BlockHead {...block}>
+        <span dir="auto" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          {me.full_name}
+        </span>
+      </BlockHead>
+      {block.isOpen && <ProfileLink />}
+    </div>
+  )
+  if (!block.isOpen) return name
   return (
     <>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
-        <div
-          dir="auto"
-          style={{
-            flex: 1,
-            minWidth: 0,
-            fontFamily: "'Poppins',sans-serif",
-            fontWeight: 600,
-            fontSize: 13,
-            color: 'var(--byk-text)',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          {me.full_name}
-        </div>
-        <ProfileLink />
-      </div>
+      {name}
       <div
         dir="auto"
         style={{
@@ -202,13 +198,14 @@ function Slim({ me, role }: { me: Me; role: Role }) {
 }
 
 /** The foot of the menu. */
-export function SignedIn({ me, role, open }: { me: Me; role: Role; open: boolean }) {
+export function SignedIn({ me, role, m }: { me: Me; role: Role; m: SideMenu }) {
+  const { open } = m
   return (
     <div
       style={{
         flexShrink: 0,
         background: 'var(--byk-surface)',
-        padding: open ? '12px 16px' : '12px 0',
+        padding: open ? '8px 16px' : '12px 0',
         borderTop: '1px solid var(--byk-border)',
         display: 'flex',
         flexDirection: 'column',
@@ -216,7 +213,7 @@ export function SignedIn({ me, role, open }: { me: Me; role: Role; open: boolean
         gap: open ? 0 : 10,
       }}
     >
-      {open ? <Full me={me} role={role} /> : <Slim me={me} role={role} />}
+      {open ? <Full me={me} role={role} m={m} /> : <Slim me={me} role={role} />}
     </div>
   )
 }

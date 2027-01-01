@@ -1,5 +1,5 @@
 'use client'
-// MY ACCOUNT SETTINGS on ALL SETTINGS (docs/adr/0129): who is signed in, and the nested cards this person wants to see. The ticks belong to the
+// MY ACCOUNT SETTINGS on ALL SETTINGS (docs/adr/0130): who is signed in, and the nested cards this person wants to see. The ticks belong to the
 // person and not to the organization: they hide or show a card and change nothing that is set in it.
 import { Fragment, useState, type ReactNode } from 'react'
 import { createClient } from '@/infra/supabase/client'

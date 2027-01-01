@@ -1,4 +1,4 @@
-# 0129. MY ACCOUNT SETTINGS holds the cards of the person
+# 0130. MY ACCOUNT SETTINGS holds the cards of the person
 
 - Status: Accepted
 - Date: 2027-01-01
