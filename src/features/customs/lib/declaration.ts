@@ -141,7 +141,8 @@ export const unlink = (d: Dec, i: number, x: number) =>
 export const linkable = (l: Line, pick: PickLine[]) =>
   pick.filter(v => !(l.invoice_links || []).some(k => k.invoice_line_id === v.id))
 
-export const taxOf = (l: Line, type: string) => (l.taxes || []).find(t => t.tax_type === type)?.amount
+/** What a tax comes to in the currency of customs */
+export const taxOf = (l: Line, type: string) => (l.taxes || []).find(t => t.tax_type === type)?.due
 
 /**
  * What the form shows after a save. A closed form stays closed. What somebody typed while the save was running

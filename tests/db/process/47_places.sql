@@ -91,5 +91,6 @@ select t.ok('places', 'a declaration that names another port than its shipment i
 -- numbers by place: filing counts at the port of filing, exports at the port of loading, imports at the port of discharge
 select t.ok('places', 'numbers by port of filing hold both ways, by port of loading only exports, by port of discharge only imports',
   (t.by('POF', 'EGCAI') ->> 'imports')::int > 0 and (t.by('POF', 'EGCAI') ->> 'exports')::int > 0 and (t.by('POL', 'EGALY') ->> 'imports')::int = 0 and (t.by('POD', 'EGALY') ->> 'exports')::int = 0 and (t.by('POD', 'EGSOK') ->> 'import_value')::numeric = 25000, t.by('POD', 'EGSOK')::text);
+select t.ok('places', 'duty stands in the currency of customs', (select sum(cst.fn_tax_due(x, d)) from cst.declaration d join cst.declaration_line l on l.declaration_id = d.id join cst.declaration_tax x on x.line_id = l.id and x.tax_type = 'DUTY' where d.discharge_place = 'EGSOK' and d.direction = 'IMPORT' and d.status not in ('DRAFT', 'CANCELLED')) is not distinct from (t.by('POD', 'EGSOK') ->> 'duty')::numeric, t.by('POD', 'EGSOK')::text);
 select t.ok('places', 'and by regime and trading partner', t.by('REGIME', 'RE_EXPORT') is not null and jsonb_array_length(public.fn_cst_places_report(null, null, 'PARTY')) > 0);
 reset role;

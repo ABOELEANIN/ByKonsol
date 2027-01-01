@@ -76,8 +76,8 @@ export function DeclarationList({ rows, onOpen }: { rows: Home['declarations']; 
               <Td style={numTd}>
                 {d.currency} {money(d.customs_value)}
               </Td>
-              <Td style={numTd}>{money(d.duty)}</Td>
-              <Td style={numTd}>{money(d.taxes_total)}</Td>
+              <Td style={numTd}>{d.duty != null && `${d.tax_currency} ${money(d.duty)}`}</Td>
+              <Td style={numTd}>{d.taxes_total != null && `${d.tax_currency} ${money(d.taxes_total)}`}</Td>
             </tr>
           ))}
         </tbody>

@@ -40,7 +40,7 @@ const papers = {
       ...{ id: 'd1', direction: 'EXPORT', status: 'RELEASED', declaration_no: 'E-1', regime: 'ECONOMIC_ZONE' },
       ...{ acid: null, ucr: '2026000000000000019' },
       ...{ customs_office: null, currency: 'USD', tax_currency: 'EGP', lodged_at: '2026-05-01', released_at: null },
-      ...{ lines, taxes: [{ tax_type: 'VAT', amount: 14 }] },
+      ...{ fx_rate: 48.5, lines, taxes: [{ tax_type: 'VAT', amount: 14 }] },
     },
   ],
 } satisfies Papers
@@ -58,6 +58,17 @@ describe('the papers of a shipment', () => {
     expect(packing.tables[0].total?.slice(-2)).toEqual(['1,210', '1,311.5']) // as weighed, not as added up
     expect(packing.tables[1].rows[0]).toEqual(['ABCU1', '40HC', 'S9', '1,311.5'])
     expect(declaration.tables[1].total).toEqual([{ word: 'TOTAL' }, '14.00', 'EGP'])
+  })
+  it('show the price of one unit and the exchange rate of a declaration', () => {
+    const [d] = papers.declarations
+    const one = (quantity: number | null) => ({ ...lines[0], quantity, value: 10 })
+    const paper = papersOf({ ...papers, declarations: [{ ...d, taxes: [], lines: [one(3), one(null)] }] })[4]
+    const at = paper.tables[0].heads.indexOf('UNIT PRICE')
+    expect(paper.tables[0].rows.map(r => r[at])).toEqual(['3.3333', ''])
+    expect(paper.tables[0].rows.every(r => r.length === paper.tables[0].heads.length)).toBe(true)
+    expect(paper.tables[0].total).toHaveLength(paper.tables[0].heads.length)
+    expect(paper.tables).toHaveLength(1) // an export without taxes has no table for them
+    expect(fact(4, 'EXCHANGE RATE')).toBe('1 USD = 48.50 EGP')
   })
   it('name the UCRD number of an export and the ACID number of an import', () => {
     for (const at of [0, 1, 2, 4]) {
