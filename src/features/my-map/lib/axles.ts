@@ -17,13 +17,15 @@ export function axlesIn(code: string | null | undefined): number | undefined {
   return trailer ? +trailer : wheels ? +wheels / 2 : undefined
 }
 
+/** The loader writes a number behind a name that is there twice */
+const NAMES = { front: /^front_[\d_]+$/, rear: /^rear_[\d_]+$/ }
+
 /** The axles with this name, the first one in front: of the tractor, or of what it pulls. In the models the axles of the tractor
- *  stand behind the part `tractor`. The loader writes a number behind a name that is there twice. */
+ *  stand behind the part `tractor`. */
 function axles(scene: Obj3D, kind: 'front' | 'rear', tractor: boolean) {
   const from = scene.children.findIndex(o => o.name === 'tractor')
-  const name = new RegExp(`^${kind}(_\\d+)+$`)
   return scene.children
-    .filter((o, i) => name.test(o.name) && (from >= 0 && i > from) === tractor)
+    .filter((o, i) => NAMES[kind].test(o.name) && (from >= 0 && i > from) === tractor)
     .sort((a, b) => b.position.z - a.position.z)
 }
 

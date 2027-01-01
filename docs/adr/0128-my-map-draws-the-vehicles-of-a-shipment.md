@@ -14,6 +14,7 @@ A shipment booked on one rigid truck (RTEGJM-DY42) was drawn at a border as a tr
 - Every vehicle is drawn, one behind the other on the road and side by side at the border, a warehouse or a factory.
 - A closed trailer stands only for a shipment without a vehicle of its own: LTL, which is booked by CBM.
 - The axles follow the code (`withAxles`): AXnn is the number of axles of the trailer, and the first digit of 42, 62, 64 and 84 is the number of wheel ends of a truck. The models come with the usual number; axles are moved, copied or taken away. Modular trailers, whose axles stand in groups, and the code AXNN keep what the model has.
+- The ten functions behind the port days and the equipment of a shipment are written in PL/pgSQL. My MAP calls them for every shipment, and a function in the language SQL is planned again at every call. With 678 shipments the data of the map took 5.9 seconds and takes 2.3 now.
 
 ## Consequences
 

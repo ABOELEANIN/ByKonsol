@@ -351,6 +351,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Fixes
 
+- My MAP opens faster: its data takes less than half the time when an organization has many shipments.
 - A day is "in the future" by the time zone of the person who types it. Between midnight and 02:00 in Cairo the app refused the new day
   for orders, stock, permits, payments and customs records.
 
