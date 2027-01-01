@@ -1,7 +1,7 @@
 import { PURPOSES, ROUTES } from '@/features/clearance/parts'
 import { Btn, C, Td } from '@/shared/ui/kit'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
-import { Card, Hint, nowrap, Table, Value, Word } from '@/shared/ui/register'
+import { Card, Hint, nowrap, Table, Typed, Value, Word } from '@/shared/ui/register'
 import type { Loaded } from '../hooks/useRules'
 import { DIRECTIONS, mayEnd, ruleForm, SIDES, statusOf, stepsOf, type Rule, type Version } from '../lib/rules'
 import { Asks, Result } from './words'
@@ -70,7 +70,7 @@ function VersionRow({ v, r, m }: Props & { v: Version }) {
         <Word>{statusOf(v)}</Word>
         <Person label="Written" day={v.written} who={v.writer} />
         <Person label="Approved" day={v.approved} who={v.approver} />
-        {v.retired_why && <Value>{v.retired_why}</Value>}
+        {v.retired_why && <Typed>{v.retired_why}</Typed>}
       </Td>
       <Td>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>

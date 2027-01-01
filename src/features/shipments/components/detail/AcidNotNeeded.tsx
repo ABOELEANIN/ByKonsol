@@ -25,7 +25,7 @@ function Kept({ now }: { now: NonNullable<AcidExemption['now']> }) {
   return (
     <div className="byk-kpi" style={wide(200)}>
       <Field shown label="REASON">
-        <Shown value={now.reason} />
+        <Shown words value={now.reason} />
       </Field>
       <Field shown label="PAPER THAT PROVES IT">
         <Shown value={now.paper} />

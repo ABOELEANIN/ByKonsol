@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Badge, Btn, C, Empty, Input, Td } from '@/shared/ui/kit'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
-import { Card, Hint, Table, Value, Word } from '@/shared/ui/register'
+import { Card, Hint, Table, Typed, Value, Word } from '@/shared/ui/register'
 import type { Opened } from '../hooks/useFiles'
 import { canConfirm, checkToSave, KINDS, STATES, yes, type Check } from '../lib/checks'
 import { Plain } from './parts'
@@ -15,7 +15,7 @@ function State({ c }: { c: Check }) {
       <Badge color={TONE[state.tone]}>{state.word}</Badge>
       {c.why && (
         <div style={{ marginTop: 4, color: C.red }}>
-          <Value>{c.why}</Value>
+          <Typed>{c.why}</Typed>
         </div>
       )}
     </>

@@ -27,7 +27,7 @@ function EntryLine({ e, uom }: { e: Entry; uom: string }) {
       {e.back && <span style={{ color: 'var(--byk-sub)' }}>{ENTRY[e.kind]}</span>}
       <Shown value={`${e.qty} ${uom}`} />
       {e.damaged > 0 && <span>{`${e.damaged} of them damaged`}</span>}
-      <Shown value={[e.paper, e.why].filter(Boolean).join(' · ')} />
+      <Shown words value={[e.paper, e.why].filter(Boolean).join(' · ')} />
       {e.shipment && (
         <Link href={`/shipments/${e.shipment}`} translate="no" style={{ color: '#129AF1' }}>
           {e.ref}

@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { qty } from '@/features/industrial/parts'
 import { Btn, C, Empty, Td } from '@/shared/ui/kit'
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
-import { Card, nowrap, num, Table, Value, Word } from '@/shared/ui/register'
+import { Card, nowrap, num, Table, Typed, Value, Word } from '@/shared/ui/register'
 import { usePermits, type LoadedPermits } from '../hooks/usePermits'
 import { leftOn, permitForm, stateOf, type Permit, type ZonePermit } from '../lib/permits'
 import { Authority, PermitView } from './PermitView'
@@ -26,7 +26,7 @@ function Line({ p, m }: { p: Permit; m: LoadedPermits }) {
       </Td>
       <Td>{p.holder_name ? <Value>{p.holder_name}</Value> : <Word>Our organization</Word>}</Td>
       <Td>
-        <Value>{p.item ?? p.covers}</Value>
+        <Typed>{p.item ?? p.covers}</Typed>
       </Td>
       <Td style={nowrap}>{p.valid_until ? <Value>{p.valid_until}</Value> : <Word>No last day</Word>}</Td>
       <Td style={num}>

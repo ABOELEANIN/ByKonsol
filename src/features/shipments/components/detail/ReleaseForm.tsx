@@ -38,7 +38,7 @@ function View({ r, change }: { r: Release; change?: () => void }) {
         )}
         {r.note && (
           <Field shown label="NOTE">
-            <Shown value={r.note} />
+            <Shown words value={r.note} />
           </Field>
         )}
         {r.by && (

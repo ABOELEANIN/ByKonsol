@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { C } from '@/shared/ui/kit'
-import { Value, Word } from '@/shared/ui/register'
+import { Typed, Word } from '@/shared/ui/register'
 import { sentBack } from '../../data/sentBack'
 import { useRead } from '../../hooks/useRead'
 
@@ -24,7 +24,7 @@ export function SentBack({ shipmentId }: { shipmentId: string }) {
       <strong style={{ color: C.red }}>CUSTOMS SENT THIS BACK</strong>
       {data.map(b => (
         <div key={`${b.kind} ${b.subject}`}>
-          <Word>{KINDS[b.kind] ?? b.kind}</Word> <Value>{[b.title, b.why].filter(Boolean).join(' · ')}</Value>
+          <Word>{KINDS[b.kind] ?? b.kind}</Word> <Typed>{[b.title, b.why].filter(Boolean).join(' · ')}</Typed>
         </div>
       ))}
     </div>

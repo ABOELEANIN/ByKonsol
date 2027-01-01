@@ -4,7 +4,7 @@ import { labelIn, qty } from '@/features/industrial/parts'
 import { Btn, C, Empty, Field, Input, Select, Td } from '@/shared/ui/kit'
 import { PaperList } from '@/shared/ui/PaperList'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
-import { Card, grid, Hint, nowrap, num, Table, Value, Word } from '@/shared/ui/register'
+import { Card, grid, Hint, nowrap, num, Table, Typed, Value, Word } from '@/shared/ui/register'
 import type { LoadedPermits } from '../hooks/usePermits'
 import {
   authorityName,
@@ -86,7 +86,7 @@ function UseRow({ u, m, may }: { u: Use; m: LoadedPermits; may: boolean }) {
         <Value>{u.by}</Value>
       </Td>
       <Td>
-        {u.back_why && <Value>{u.back_why}</Value>}
+        {u.back_why && <Typed>{u.back_why}</Typed>}
         {!u.back_why && may && <ReasonButton busy={m.busy} label="TAKE BACK" run={note => m.back(u.id, note)} />}
       </Td>
     </tr>
@@ -117,9 +117,9 @@ export function PermitView({ p, m }: Props) {
           </strong>
           <Word>{labelIn(KINDS, p.kind)}</Word>
           <Authority p={p} all={m.home.authorities} />
-          <Value>{facts.filter(Boolean).join(' · ')}</Value>
+          <Typed>{facts.filter(Boolean).join(' · ')}</Typed>
           <Value>{[p.issued_on, p.valid_until].filter(Boolean).join(' / ')}</Value>
-          {p.ended_on && <Value>{`${p.ended_on} · ${p.ended_why}`}</Value>}
+          {p.ended_on && <Typed>{`${p.ended_on} · ${p.ended_why}`}</Typed>}
         </div>
       </Card>
       <Card title="GOODS WITH THIS APPROVAL">

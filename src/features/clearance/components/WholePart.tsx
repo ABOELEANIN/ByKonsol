@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Fields, type Values } from '@/features/customs/fields'
 import { Btn, C, Empty, Field, Input, Select, Td } from '@/shared/ui/kit'
 import PortPicker from '@/shared/ui/PortPicker'
-import { Card, grid, Hint, nowrap, num, Table, Value, Word } from '@/shared/ui/register'
+import { Card, grid, Hint, nowrap, num, Table, Typed, Value, Word } from '@/shared/ui/register'
 import type { Opened } from '../hooks/useFiles'
 import {
   BASIS,
@@ -60,7 +60,7 @@ function DeclaredRow({ d, m, whole }: Of & { d: Declared }) {
         {d.filed_by ? <Word>{FILED[d.filed_by]}</Word> : '—'}
         {d.reason && (
           <div style={{ color: C.faint, fontSize: 12 }}>
-            <Value>{[d.reason, d.paper].filter(Boolean).join(' · ')}</Value>
+            <Typed>{[d.reason, d.paper].filter(Boolean).join(' · ')}</Typed>
           </div>
         )}
       </Td>
@@ -125,9 +125,9 @@ function Left({ m, whole }: Of) {
       <Card title="GOODS WITHOUT A DECLARATION">
         <div style={inside}>
           <Word>The other goods of this shipment never come to customs.</Word>
-          <Value>
+          <Typed>
             {[whole.rest.reason, whole.rest.paper, whole.rest.on, whole.rest.by].filter(Boolean).join(' · ')}
-          </Value>
+          </Typed>
           <div>
             <Btn
               small
@@ -221,9 +221,9 @@ function BoxRow({ b, m, asked, ask }: { b: Box; m: Opened; asked: boolean; ask: 
         <Word>{boxState(b)}</Word>
         {(b.early || b.waits_at) && (
           <div style={{ color: C.faint, fontSize: 12 }}>
-            <Value>
+            <Typed>
               {[b.waits_name ?? b.waits_at, b.waits_until, b.early?.reason, b.early?.paper].filter(Boolean).join(' · ')}
-            </Value>
+            </Typed>
           </div>
         )}
       </Td>

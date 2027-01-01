@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { todayIso } from '@/shared/lib/format'
 import { CollapseCard } from '@/shared/ui/Collapse'
 import { Btn, C, Td } from '@/shared/ui/kit'
-import { Hint, num, Table, Value, Word } from '@/shared/ui/register'
+import { Hint, num, Table, Typed, Value, Word } from '@/shared/ui/register'
 import { useGoods, type GoodsModel } from '../../hooks/useGoods'
 import {
   lineName,
@@ -142,7 +142,7 @@ function Returns({ id, goods }: { id: string; goods: Goods }) {
           <Link href={`/shipments/${of.id}`} translate="no" style={link}>
             {of.ref}
           </Link>{' '}
-          <Value>{of.why}</Value>
+          <Typed>{of.why}</Typed>
         </div>
       )}
       {returns?.map(r => (
@@ -151,7 +151,7 @@ function Returns({ id, goods }: { id: string; goods: Goods }) {
           <Link href={`/shipments/${r.id}`} translate="no" style={link}>
             {r.ref}
           </Link>{' '}
-          <Value>{r.why}</Value>
+          <Typed>{r.why}</Typed>
         </div>
       ))}
       {can_return && (

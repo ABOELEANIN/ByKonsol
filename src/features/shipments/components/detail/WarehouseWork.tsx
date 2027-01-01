@@ -63,7 +63,7 @@ function View({ w }: { w: Warehouse }) {
     [doneName(w), <Moment key="a" at={w.at} />, done],
     ['ENTERED BY', <Shown key="b" value={w.by ?? ''} />, done],
     [paperName(w), <Shown key="n" value={w.paper ?? ''} />, done],
-    ['NOTE', <Shown key="o" value={w.note ?? ''} />, done && !!w.note],
+    ['NOTE', <Shown words key="o" value={w.note ?? ''} />, done && !!w.note],
     ['OPENED AGAIN BECAUSE', <Shown key="r" value={w.reopened ?? ''} />, !!w.reopened],
   ]
   return (
