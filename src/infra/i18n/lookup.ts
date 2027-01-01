@@ -163,7 +163,8 @@ function lookParts(m: Dict, core: string, depth: number): string | undefined {
 }
 /** The word of a state as the database writes it: HOME_USE. Names of columns (ORDER_NO) stay: a file is read by them. */
 function lookState(m: Dict, core: string): string | undefined {
-  if (!/^[A-Z]+(_[A-Z]+)+$/.test(core) || /_(CODE|NAME|NO|ID|DATE|PRICE|AR|EN)$/.test(core)) return undefined
+  if (!core.includes('_') || !/^[A-Z][A-Z_]+[A-Z]$/.test(core) || /_(CODE|NAME|NO|ID|DATE|PRICE|AR|EN)$/.test(core))
+    return undefined
   return m.exact.get(key(core.replace(/_/g, ' ')))
 }
 /** Known texts put together: "Side menu: SHIPMENTS", "MY MAP (Full screen)", "VENDOR, CUSTOMER", "REPORTS › SPEED" */
