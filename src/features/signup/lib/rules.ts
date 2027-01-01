@@ -1,5 +1,5 @@
 // Rules shared by the registration and password screens and their API routes.
-import { MODULE_GROUPS as GROUPS } from '@/shared/lib/moduleGroups'
+import { MODULE_GROUPS as GROUPS, needsCustoms } from '@/shared/lib/moduleGroups'
 import type { FormCountry } from './phone'
 
 const EMAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/
@@ -137,8 +137,11 @@ export const withCapacity = (o: OrgForm, code: string, all: string[]) => {
 }
 
 const FLOWS = ['FIN', 'FOU', 'LIN', 'LOU']
-/** Customs and every module that is built on it */
+/** The modules of customs, compliance and finance */
 const COMPLIANCE = GROUPS.slice(1).flatMap(g => g.modules)
-/** What comes along with the chosen modules: Customs and every compliance module need Customs and the four kinds of shipment (public.module_needs) */
-export const addedTo = (chosen: string[]) =>
-  chosen.some(c => COMPLIANCE.includes(c)) ? [...FLOWS, 'CST'].filter(c => !chosen.includes(c)) : []
+/** What comes along with the chosen modules: all of them need the four kinds of shipment, the customs modules also Customs (public.module_needs) */
+export const addedTo = (chosen: string[]) => {
+  if (!chosen.some(c => COMPLIANCE.includes(c))) return []
+  const customs = chosen.some(c => COMPLIANCE.includes(c) && needsCustoms(c))
+  return [...FLOWS, ...(customs ? ['CST'] : [])].filter(c => !chosen.includes(c))
+}

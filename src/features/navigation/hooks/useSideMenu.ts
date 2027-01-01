@@ -6,9 +6,8 @@ import {
   moduleAllows,
   useFeatures,
   useModuleBadgeSplit,
-  useModulesOff,
+  useModulesKnown,
 } from '@/features/company/features'
-import { useCustomsOn } from '@/features/customs/settings'
 import { usePathname } from '@/shared/lib/nav'
 import { useMenuLayout } from '../components/MenuAddresses'
 import { buildTree } from '../lib/menuTree'
@@ -95,17 +94,16 @@ function usePhoneMenu(path: string) {
 export function useSideMenu(role: Role, canBuildProcesses: boolean, work?: Work, provider?: string[]) {
   const path = usePathname()
   const asked = useSearchParams().toString()
-  const customsOn = useCustomsOn()
   const features = useFeatures()
-  const modulesOff = useModulesOff()
+  const modulesOff = useModulesKnown()
   useAppearance()
   const { pages, top, groups } = visibleMenu({
     role,
     canBuildProcesses,
     work,
     provider,
-    customsOn,
-    allows: href => featureAllows(href, features) && moduleAllows(href, modulesOff),
+    modulesKnown: !!modulesOff,
+    allows: href => featureAllows(href, features) && moduleAllows(href, modulesOff ?? []),
   })
   useModuleBadgeSplit(pages.map(p => p.href))
   const layout = useMenuLayout()

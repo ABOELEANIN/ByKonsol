@@ -4817,6 +4817,13 @@ export type Database = {
         }
         Returns: number
       }
+      fn_export_record_save: {
+        Args: {
+          p_shipment: string | null
+          p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
       fn_external_organizations_import: {
         Args: {
           p_tenant: string | null

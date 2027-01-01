@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAddresses, useRouter } from '@/shared/lib/nav'
 import { createClient } from '@/infra/supabase/client'
+import { needsCustoms } from '@/shared/lib/moduleGroups'
 import { C, mono } from '@/shared/ui/kit'
 import { featuresGet } from '../data/features'
 import type { Opener } from '../lib/moduleBadges'
@@ -68,12 +69,16 @@ const PAGE_MODULES: Record<string, string[]> = {
   '/shipments?module=FOU': ['FOU'],
   '/shipments?module=LIN': ['LIN'],
   '/shipments?module=LOU': ['LOU'],
+  '/customs/claims': ['CST', 'EDF'],
   '/customs/claims?tab=REFUSED': ['FNL'],
   '/customs/claims?tab=TAD': ['TAD'],
   '/customs/claims?tab=DRAWBACK': ['DRW'],
   '/customs/claims?tab=MACHINERY': ['TMP'],
   '/customs/claims?tab=PROGRAMMES': ['EDF'],
   '/customs/claims?tab=FORECAST': ['EDF'],
+  // export support waits for an exception there
+  '/customs/settlements': ['CST', 'EDF'],
+  '/customs/custody': ['CST', 'COO', 'EDF'],
   '/customs/zones': ['FZN'],
   '/customs/economic-zones': ['EZN'],
   '/customs/warehouses': ['BWH'],
@@ -94,12 +99,12 @@ const PAGE_MODULES: Record<string, string[]> = {
   // goods are unloaded and loaded there only when they come from or go to a place at home
   '/warehouse': ['LIN', 'LOU'],
 }
-/** Side menu: false when every module of the page is off for the person. */
+/** Side menu: false when every module of the page is off for the person. The modules of the group CST work only with Customs;
+ *  those of compliance and finance also without it (docs/adr/0127). */
 export function moduleAllows(href: string, off: string[]): boolean {
   const page = href.split('?')[0]
-  const customs = page.startsWith('/customs')
-  const codes = PAGE_MODULES[href] || PAGE_MODULES[page] || (customs ? ['CST'] : [])
-  return !codes.length || (!(customs && off.includes('CST')) && codes.some(c => !off.includes(c)))
+  const codes = PAGE_MODULES[href] || PAGE_MODULES[page] || (page.startsWith('/customs') ? ['CST'] : [])
+  return !codes.length || codes.some(c => !off.includes(c) && !(needsCustoms(c) && off.includes('CST')))
 }
 
 /** Page guard used by the layout files of the governed pages. */

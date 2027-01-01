@@ -90,6 +90,7 @@ const HOME = {
   ],
   lines: [{ id: 'pl1', line_no: 'L-1', name: 'Sewing', site_code: null, ended_on: null }],
   sites: [{ code: 'F1', name: 'Factory one' }],
+  customs: true,
   imports: [{ id: 'dl1', item_code: 'YARN', qty: 40, uom: 'KG', no: 'ICD-1', line: 1, status: 'LODGED' }],
 }
 const line = (product: string, practical: number, planned: number, available: number) => ({

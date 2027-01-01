@@ -5,13 +5,13 @@ import { isOpenPage, openPage, visibleMenu } from '@/features/navigation/lib/vis
 import type { Role } from '@/features/navigation/components/sidebarNav'
 
 const menu = (role: Role, more: Partial<Parameters<typeof visibleMenu>[0]> = {}) =>
-  visibleMenu({ role, canBuildProcesses: false, customsOn: true, allows: () => true, ...more })
+  visibleMenu({ role, canBuildProcesses: false, modulesKnown: true, allows: () => true, ...more })
 const hrefs = (m: ReturnType<typeof visibleMenu>) => m.groups.flatMap(g => g.items.map(i => i.href))
 
 describe('visible menu', () => {
-  it('customs only where the module is on', () => {
+  it('no page of customs before it is known which modules are off', () => {
     expect(hrefs(menu('logistics_manager'))).toContain('/customs')
-    expect(hrefs(menu('logistics_manager', { customsOn: false })).filter(h => h.startsWith('/customs'))).toEqual([])
+    expect(hrefs(menu('logistics_manager', { modulesKnown: false })).filter(h => h.startsWith('/customs'))).toEqual([])
   })
   it('My MAP only for managers, directors and portal admins', () => {
     const has = (role: Role) => {
@@ -57,15 +57,26 @@ describe('visible menu', () => {
     expect(inside('MYFINANCES')).toEqual(['LANDED COST', 'GUARANTEES AND REFUNDS', 'EXPORT SUBSIDIES'])
   })
   it('a module that is off takes its line away, and an area without a module does not show', () => {
-    const keys = (off: string[], customsOn = true) =>
-      menu('logistics_manager', { customsOn, allows: href => moduleAllows(href, off) }).groups.map(g => g.key)
+    const keys = (off: string[]) =>
+      menu('logistics_manager', { allows: href => moduleAllows(href, off) }).groups.map(g => g.key)
     expect(keys([])).toContain('subsidies')
     expect(keys(['EDF'])).not.toContain('subsidies')
     expect(keys(['LIN', 'LOU'])).not.toContain('mainland-logistics')
     expect(keys(['FZN', 'EZN'])).not.toContain('zones')
-    const logistics = keys(['CST'], false)
+    const logistics = keys(['CST', 'IDA', 'ICA', 'QIZ', 'COO', 'LCM', 'EDF'])
     expect(logistics).toContain('operations')
     expect(logistics.filter(k => ['customs', 'compliance', 'finances'].includes(k))).toEqual([])
+    expect(keys(['CST']).filter(k => ['customs', 'compliance', 'finances'].includes(k))).toEqual([
+      ...['compliance', 'finances'],
+    ])
+  })
+  it('without Customs compliance and finance keep their own pages', () => {
+    const pages = hrefs(menu('logistics_manager', { allows: href => moduleAllows(href, ['CST']) }))
+    expect(pages.filter(h => h.startsWith('/customs')).sort()).toEqual([
+      ...['/customs/books', '/customs/claims', '/customs/claims?tab=FORECAST', '/customs/claims?tab=PROGRAMMES'],
+      ...['/customs/cost-adjustments', '/customs/custody', '/customs/ica', '/customs/ida', '/customs/jobs'],
+      ...['/customs/landed-cost', '/customs/origin', '/customs/qiz', '/customs/settlements', '/customs/yearly'],
+    ])
   })
   it('a line that shows one part of a page is marked while that part shows', () => {
     const { pages } = menu('logistics_manager')

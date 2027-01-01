@@ -41,11 +41,11 @@ it('switches a module off for one user, and says when steps are still assigned',
   expect(card.text()).toContain('Saved. Steps of this module are still assigned to this person.')
 })
 
-it('without Customs the modules built on it cannot be switched on', async () => {
+it('without Customs only the modules of customs cannot be switched on', async () => {
   db({ 'rpc.fn_user_modules_get': answer(['CST']) })
   const card = await partOf(UserModuleSettings, {})
   await card.unfold()
-  expect(card.button('Landed Cost Management, A Buyer')?.disabled).toBe(true)
+  expect(card.button('Landed Cost Management, A Buyer')?.disabled).toBe(false)
   expect(card.button('Customs, A Buyer')?.disabled).toBe(false)
 })
 
@@ -59,7 +59,8 @@ it('is not shown to who may not choose, and says why it cannot be read', async (
 it('hides the pages of customs whose modules are all off', () => {
   expect(moduleAllows('/shipments', ['CST'])).toBe(true)
   expect(moduleAllows('/customs', ['CST'])).toBe(false)
-  expect(moduleAllows('/customs/landed-cost', ['CST'])).toBe(false)
+  expect(moduleAllows('/customs/landed-cost', ['CST'])).toBe(true)
+  expect(moduleAllows('/customs/economic-zones', ['CST'])).toBe(false)
   expect(moduleAllows('/customs/landed-cost', ['LCM'])).toBe(false)
   expect(moduleAllows('/customs/economic-zones', ['FZN'])).toBe(true)
   expect(moduleAllows('/customs/zones', ['FZN'])).toBe(false)

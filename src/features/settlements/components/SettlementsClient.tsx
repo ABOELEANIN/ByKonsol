@@ -1,4 +1,5 @@
 'use client'
+import { useModulesOff } from '@/features/company/modulesOff'
 import { PageHeader, useToast } from '@/shared/ui/kit'
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { Tabs } from '@/shared/ui/register'
@@ -41,6 +42,8 @@ export function SettlementsClient() {
   const { flash, node } = useToast()
   const m = useSettlements(flash)
   const { home } = m
+  // without Customs only export support has something here: the exception that lets a claim go out
+  const alone = useModulesOff().includes('CST')
   return (
     <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
       <PageHeader
@@ -48,7 +51,13 @@ export function SettlementsClient() {
         title="CUSTOMS SETTLEMENTS"
         sub="Duty that has to be settled, the charge for each month since the import was registered, and the VAT on that charge, each on its own."
       />
-      {home ? <Loadable m={{ ...m, home }} /> : <Waiting why={m.why} again={m.load} />}
+      {alone ? (
+        <ExceptionsTab m={m} />
+      ) : home ? (
+        <Loadable m={{ ...m, home }} />
+      ) : (
+        <Waiting why={m.why} again={m.load} />
+      )}
       {node}
     </div>
   )

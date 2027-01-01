@@ -13,7 +13,9 @@ const COLOR: Record<string, string> = {
   ...{ DRAFT: C.amber, SENT: C.amber, ACKNOWLEDGED: C.amber, RESERVED: C.amber, SHIPPED: C.amber, DECLARED: C.amber },
   ...{ SUSPENDED: C.red, REFUSED: C.red },
 }
-export const Status = ({ of }: { of: string }) => <Badge color={COLOR[of] ?? C.faint}>{of}</Badge>
+export const Status = ({ of, text = of }: { of: string; text?: string }) => (
+  <Badge color={COLOR[of] ?? C.faint}>{text}</Badge>
+)
 export const Amount = ({ n, uom }: { n?: number | null; uom: string }) => (
   <Td style={{ textAlign: 'end', whiteSpace: 'nowrap' }}>
     <Value>{n === null || n === undefined ? '—' : `${qty(n)} ${uom}`}</Value>

@@ -2,6 +2,7 @@
 import Link, { useRouter } from '@/shared/lib/nav'
 import { saidOf, TITLE, type AtCustoms, type Next } from '../../lib/next'
 import { PlanFrame } from './EditCard'
+import { ExportRecord } from './ExportRecord'
 import { Moment, Shown } from './fields'
 import { font } from './look'
 import { ReleaseForm } from './ReleaseForm'
@@ -12,7 +13,15 @@ const row: React.CSSProperties = { display: 'flex', flexWrap: 'wrap', gap: '6px 
 
 /** What the customs module has of the shipment, and the way into it */
 function CustomsView({ id, of }: { id: string; of: AtCustoms }) {
-  if (of.release) return <ReleaseForm key={of.release.at} id={id} r={of.release} state={of.state} />
+  if (of.release)
+    return (
+      <>
+        <ReleaseForm key={of.release.at} id={id} r={of.release} state={of.state} />
+        {of.release.export && of.state === 'DONE' && (
+          <ExportRecord id={id} x={of.release.export} may={of.release.may} />
+        )}
+      </>
+    )
   if (!of.on)
     return (
       <div style={row}>

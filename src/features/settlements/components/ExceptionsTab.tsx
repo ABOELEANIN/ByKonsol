@@ -5,8 +5,7 @@ import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { PaperList } from '@/shared/ui/PaperList'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
 import { Card, Hint, nowrap, Table, Tick, Typed, Value, Word } from '@/shared/ui/register'
-import { useExceptions, type Exceptions } from '../hooks/useExceptions'
-import type { Loaded } from '../hooks/useSettlements'
+import { useExceptions, type Exceptions, type Page } from '../hooks/useExceptions'
 import { ABOUT, DONE, exceptionFields, newException, tickKey, type Exception } from '../lib/exceptions'
 import { ANSWER_STATES } from '../lib/settlements'
 import { FormWindow } from './parts'
@@ -177,7 +176,7 @@ function Read({ x }: { x: Exceptions }) {
 }
 
 /** What may go to an authority on a rule that nobody confirmed: named records, for a time, approved by another person */
-export function ExceptionsTab({ m }: { m: Loaded }) {
+export function ExceptionsTab({ m }: { m: Page }) {
   const x = useExceptions(m)
   const { home } = x
   return home ? <Read x={{ ...x, home }} /> : <Waiting why={x.why} again={x.load} />

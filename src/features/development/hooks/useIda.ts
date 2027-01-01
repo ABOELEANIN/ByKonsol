@@ -23,6 +23,8 @@ type Home = {
   contents: Content[]
   sites: { code: string; name: string | null }[]
   imports: Import[]
+  /** Whether the organization has Customs: without it an import counts from its GRN */
+  customs: boolean
 }
 type ProductForm = { head: Values; goods: Values[] }
 

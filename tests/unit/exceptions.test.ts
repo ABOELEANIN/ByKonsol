@@ -20,6 +20,7 @@ const E: Exception = {
   events: [{ id: 1, action: 'PREPARED', day: '2026-12-26', note: null, by: 'Mona' }],
 }
 const HOME: ExceptionsHome = {
+  organization: 'o1',
   exceptions: [E],
   waiting: [
     { about: 'SETTLEMENT', about_id: 's1', rule_name: '1.5 % · Customs Law', label: 'ST-1 · SHIRT', covered: false },

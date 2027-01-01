@@ -1,3 +1,4 @@
+import { useModulesOff } from '@/features/company/modulesOff'
 import { todayIso } from '@/shared/lib/format'
 import { Btn, C, Empty, Field, Input, Select, Td } from '@/shared/ui/kit'
 import { Card, grid, Hint, RecordWindow, Table, Value, Word } from '@/shared/ui/register'
@@ -53,6 +54,7 @@ function MixFields({ f, set }: { f: KindForm; set: (part: Partial<KindForm>) => 
 
 /** The kinds of cost of this organization: how each is divided, and whether it belongs to the goods */
 export function Kinds({ m, home }: { m: Landed; home: Home }) {
+  const alone = useModulesOff().includes('CST')
   return (
     <Card
       title="KINDS OF COST"
@@ -69,8 +71,9 @@ export function Kinds({ m, home }: { m: Landed; home: Home }) {
     >
       <div style={{ padding: '10px 16px' }}>
         <Hint>
-          The duty needs no kind of cost: it is read from the customs declaration. Ask your accountant which costs
-          belong to the goods.
+          {alone
+            ? 'Customs is switched off, so the duty is a cost like the others: add a kind for it and enter what was paid. Ask your accountant which costs belong to the goods.'
+            : 'The duty needs no kind of cost: it is read from the customs declaration. Ask your accountant which costs belong to the goods.'}
         </Hint>
       </div>
       {home.types.length === 0 ? (

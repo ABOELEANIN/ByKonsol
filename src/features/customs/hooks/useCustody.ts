@@ -1,4 +1,5 @@
 'use client'
+import { useModulesOff } from '@/features/company/modulesOff'
 import type { RpcName } from '@/infra/supabase/database.types'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
@@ -51,7 +52,10 @@ export function useCustody({ companyName }: { companyName: string }) {
   const { flash, node } = useToast()
   const [home, setHome] = useState<Home | null>(null)
   const [failed, setFailed] = useState('')
-  const [tab, setTab] = useState<Tab>('CUS')
+  const [chosen, setTab] = useState<Tab>('CUS')
+  // without Customs there are no lots under custody: only what an export used and the origin of it (docs/adr/0127)
+  const customs = !useModulesOff().includes('CST')
+  const tab: Tab = customs || chosen === 'ORG' ? chosen : 'EXP'
   const [busy, setBusy] = useState(false)
   const site = useWindow<Row>()
   const lot = useWindow<Row>()
@@ -154,8 +158,7 @@ export function useCustody({ companyName }: { companyName: string }) {
     homeV,
     failed,
     load,
-    tab,
-    setTab,
+    ...{ tab, setTab, customs },
     busy,
     site,
     lot,

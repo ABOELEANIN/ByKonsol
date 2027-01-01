@@ -61,7 +61,7 @@ describe('the pages a work role opens', () => {
   it('puts these pages in the menu, and no other', () => {
     const menu = (work?: Work) =>
       visibleMenu({
-        ...{ role: 'stakeholder_user', canBuildProcesses: false, customsOn: true, allows: () => true, work },
+        ...{ role: 'stakeholder_user', canBuildProcesses: false, modulesKnown: true, allows: () => true, work },
       }).groups.flatMap(g => g.items.map(i => i.href))
     const extra = menu({ COST: 1 }).filter(h => !menu().includes(h))
     expect(extra.sort()).toEqual(['/customs/books', '/customs/cost-adjustments', '/customs/landed-cost'])

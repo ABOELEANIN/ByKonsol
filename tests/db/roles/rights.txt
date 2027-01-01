@@ -14,7 +14,6 @@ add | core.organization_partner_roles | S
 add | core.organization_partners | S
 add | core.tax_id_formats | S
 add | cst.acid | S
-add | cst.declaration | S
 add | cst.declaration_line_invoice | SLDI
 add | cst.declaration_tax | SLDI
 add | departments | SL

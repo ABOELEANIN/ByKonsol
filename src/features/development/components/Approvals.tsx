@@ -8,7 +8,7 @@ import { ReasonButton } from '@/shared/ui/ReasonButton'
 import { Card, grid, Hint, nowrap, Table, Typed, Value, Word } from '@/shared/ui/register'
 import type { Loaded } from '../hooks/useIda'
 import { takeFields } from '../lib/forms'
-import { STAGES, TAKE_STEPS, type Need, type NeedLine, type Take } from '../lib/ida'
+import { importLabel, onDeclaration, STAGES, TAKE_STEPS, type Need, type NeedLine, type Take } from '../lib/ida'
 import { freeSteps } from '../lib/steps'
 import { Amount, FormWindow, Status } from './parts'
 
@@ -23,8 +23,9 @@ export function Approvals({ m }: { m: Loaded }) {
     <Card title="IMPORT APPROVALS IN USE">
       <div style={{ padding: '10px 14px' }}>
         <Hint>
-          A quantity goes from the purchase over the shipment to the import declaration, and is used once customs has
-          released it. It stands in one place at a time, so no approval is used twice.
+          {m.home.customs
+            ? 'A quantity goes from the purchase over the shipment to the import declaration, and is used once customs has released it. It stands in one place at a time, so no approval is used twice.'
+            : 'A quantity goes from the purchase over the shipment to the lot that came in with a GRN. It stands in one place at a time, so no approval is used twice.'}
         </Hint>
       </div>
       {!rows.length ? (
@@ -99,19 +100,20 @@ function Next({ m, l, t }: { m: Loaded; l: NeedLine; t: Take }) {
   const steps = TAKE_STEPS[t.stage]
   if (!steps.length) return null
   const imports = m.home.imports.filter(i => i.item_code === l.item_code)
+  const { customs } = m.home
   const declares = steps.some(([action]) => action === 'DECLARE')
   return (
     <div style={{ ...grid, alignItems: 'end', marginTop: 8 }}>
       <NumberField label={`QUANTITY (${l.uom})`} value={f.qty} set={q => setF({ ...f, qty: q })} />
       {declares && (
         <ChoiceField
-          label="LINE OF THE IMPORT DECLARATION"
+          label={customs ? 'LINE OF THE IMPORT DECLARATION' : 'LOT OF THE IMPORT'}
           value={f.declaration_line_id}
           set={id => setF({ ...f, declaration_line_id: id })}
-          none="Choose the declaration"
+          none={customs ? 'Choose the declaration' : 'Choose the lot'}
           options={imports.map(i => ({
             value: i.id,
-            label: `${i.no ?? '—'} / ${i.line} · ${qty(i.qty)} ${i.uom ?? ''} · ${i.status}`,
+            label: [importLabel(i), `${qty(i.qty)} ${i.uom ?? ''}`, ...(i.lot ? [] : [i.status])].join(' · '),
           }))}
         />
       )}
@@ -123,7 +125,7 @@ function Next({ m, l, t }: { m: Loaded; l: NeedLine; t: Take }) {
             disabled={m.busy || (action === 'DECLARE' && !f.declaration_line_id)}
             onClick={() => void m.takeStep({ id: t.id, action, ...f })}
           >
-            {label}
+            {action === 'DECLARE' ? onDeclaration(customs).action : label}
           </Btn>
         ))}
       </div>
@@ -133,11 +135,12 @@ function Next({ m, l, t }: { m: Loaded; l: NeedLine; t: Take }) {
 
 function TakeCard({ m, l, t }: { m: Loaded; l: NeedLine; t: Take }) {
   const step = (action: string) => (note: string) => m.takeStep({ id: t.id, action, note })
+  const declared = onDeclaration(m.home.customs || !!t.declaration_no)
   const moving = t.stage !== 'USED' && t.stage !== 'RELEASED'
   return (
     <div style={{ border: `1px solid ${C.border}`, borderRadius: 8, padding: 12, marginBottom: 10 }}>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', color: C.text }}>
-        <Status of={t.stage} />
+        <Status of={t.stage} text={t.stage === 'DECLARED' ? declared.action : undefined} />
         <Value>
           {t.reference} · {qty(t.qty)} {l.uom}
           {t.declaration_no ? ` · ${t.declaration_no}` : ''}
@@ -155,7 +158,7 @@ function TakeCard({ m, l, t }: { m: Loaded; l: NeedLine; t: Take }) {
               <Value>{x.happened_on}</Value>
             </Td>
             <Td>
-              <Word>{labelIn(STAGES, x.to_stage)}</Word>
+              <Word>{x.to_stage === 'DECLARED' ? declared.stage : labelIn(STAGES, x.to_stage)}</Word>
             </Td>
             <Amount n={x.qty} uom={l.uom} />
             <Td>

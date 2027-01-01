@@ -51,6 +51,7 @@ fn_authority_step(p jsonb)>bigint
 fn_authority_step_back(p_step bigint, p_why text)>void
 fn_authority_units(p_case uuid, p_line uuid)>jsonb
 fn_authority_units_save(p_case uuid, p_line uuid, p_numbers text)>integer
+fn_export_record_save(p_shipment uuid, p jsonb)>jsonb
 fn_finance_figures_save(p jsonb)>integer
 fn_finance_file(p_declaration uuid)>jsonb
 fn_finance_home()>jsonb

@@ -1,6 +1,6 @@
 // Draws the badges of the modules under the titles of their groups. Fetched by useModuleBadgeSplit when the menu is there.
 import { createClient } from '@/infra/supabase/client'
-import { inGroups, MODULE_GROUPS } from '@/shared/lib/moduleGroups'
+import { inGroups, MODULE_GROUPS, needsCustoms } from '@/shared/lib/moduleGroups'
 import { COMPLIANCE_ICONS, GROUP_BADGES } from '@/shared/ui/iconMap'
 import { iconNode } from '@/shared/ui/iconNode'
 import { modulesGet } from '../data/features'
@@ -70,9 +70,12 @@ function fitTitles(row: HTMLElement) {
   while (titles.some(t => t.scrollWidth > t.clientWidth) && (size -= 0.5) >= 9)
 }
 const fitAll = () => document.querySelectorAll<HTMLElement>('[data-byk-mb-done]').forEach(fitTitles)
-/** The pages that the badges beside the titles open. */
-const BADGE_PAGES: Record<string, string> = {
-  ...{ LOG: '/shipments', CST: '/customs', CMP: '/customs/compliance', FNC: '/customs/finance' },
+/** The pages that the badges beside the titles open: the first one that is in the menu of the person. */
+const BADGE_PAGES: Record<string, string[]> = {
+  ...{ LOG: ['/shipments'], CST: ['/customs'] },
+  // without Customs their own pages come first (docs/adr/0127)
+  CMP: ['/customs/compliance', '/customs/ida', '/customs/ica', '/customs/qiz', '/customs/origin'],
+  FNC: ['/customs/finance', '/customs/landed-cost', '/customs/claims'],
 }
 /** The badges of the groups are red with a thick outline, so that they stand out from the modules of their group (owner, 30 Dec 2026). */
 const HEAD_LOOK: Partial<CSSStyleDeclaration> = {
@@ -88,8 +91,8 @@ export type Opener = { may: string[]; go: (href: string) => void; to: (href: str
 function headBadge(first: HTMLElement, m: Module, { may, go, to }: Opener) {
   const badge = badgeLike(first, m)
   Object.assign(badge.style, HEAD_LOOK)
-  const href = BADGE_PAGES[m.code]
-  if (!may.includes(href)) return badge
+  const href = BADGE_PAGES[m.code].find(p => may.includes(p))
+  if (!href) return badge
   const link = document.createElement('a')
   for (const a of Array.from(badge.attributes)) link.setAttribute(a.name, a.value)
   link.append(...Array.from(badge.childNodes))
@@ -188,7 +191,6 @@ function splitRow(r: HTMLElement, on: Module[], off: string[], opener: Opener) {
     const own = rows.filter(m => m.code !== group.code).map(m => badgeLike(first, m))
     r.append(headLine(group.title, headBadge(first, group, opener), right), ...own)
   }
-  // without Customs none of the others works
   if (!on.length) r.append(headLine(CUSTOMS.title, null, right), noneBadge())
   fitTitles(r)
   // the translator writes the words of the language into the titles later
@@ -203,7 +205,7 @@ export function watchBadges(opener: { current: Opener }) {
   let off = false
   let on: Module[] = []
   let gone: string[] = []
-  const pages = Object.values(BADGE_PAGES)
+  const pages = Object.values(BADGE_PAGES).flat()
   const apply = () => {
     const rows = Array.from(document.querySelectorAll<HTMLElement>('div,span,td')).filter(isBadgeRow)
     for (const r of rows) {
@@ -242,11 +244,8 @@ export function watchBadges(opener: { current: Opener }) {
         }
         tries = 0
         gone = offOf(data)
-        const mods = (data.modules as { code: string; name: string; enabled: boolean }[]).filter(
-          m => !gone.includes(m.code),
-        )
-        const cst = mods.find(m => m.code === 'CST' && m.enabled)
-        on = cst ? [cst, ...mods.filter(m => m.code !== 'CST' && m.enabled)] : []
+        const customs = !gone.includes('CST')
+        on = (data.modules as Module[]).filter(m => !gone.includes(m.code) && (customs || !needsCustoms(m.code)))
         ;(window as ModsWindow).__bykModsOn = on
         console.log('byk-badges', on.map(m => m.code).join(',') || 'none on')
         document.querySelectorAll('[data-byk-mb-done]').forEach(n => ((n as HTMLElement).dataset.bykMbDone = '-'))

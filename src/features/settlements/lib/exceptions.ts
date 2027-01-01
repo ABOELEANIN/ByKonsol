@@ -24,7 +24,7 @@ export type Exception = {
 }
 /** A record that is not sent yet and whose rule nobody confirmed */
 export type Unconfirmed = { about: About; about_id: string; rule_name: S; label: string; covered: boolean }
-export type ExceptionsHome = { exceptions: Exception[]; waiting: Unconfirmed[] }
+export type ExceptionsHome = { organization: string; exceptions: Exception[]; waiting: Unconfirmed[] }
 
 export const ABOUT: Opt[] = [
   { value: 'SETTLEMENT', label: 'Settlement' },

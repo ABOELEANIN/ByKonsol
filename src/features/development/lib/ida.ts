@@ -194,14 +194,15 @@ export type Content = Signed & {
   note: string | null
   lines: ContentLine[]
 }
-/** A line of an import declaration that can use an approval */
+/** What can use an approval: a line of an import declaration, or without one the lot of a GRN */
 export type Import = {
   id: string
+  lot?: string
   item_code: string
   qty: N
   uom: string | null
   no: string | null
-  line: number
+  line: number | null
   status: string
 }
 
@@ -257,6 +258,13 @@ export const STAGES: Opt[] = [
   { value: 'USED', label: 'Used' },
   { value: 'RELEASED', label: 'Released' },
 ]
+/** Without Customs the goods come in with a GRN instead of a declaration (docs/adr/0127) */
+export const onDeclaration = (customs: boolean) =>
+  customs
+    ? { stage: 'On an import declaration', action: 'ON A DECLARATION' }
+    : { stage: 'Received with a GRN', action: 'RECEIVED WITH A GRN' }
+export const importLabel = (i: Import) =>
+  i.lot ? [i.no, i.lot].filter(Boolean).join(' · ') : `${i.no ?? '—'} / ${i.line}`
 /** What can be done with a quantity in each stage */
 export const TAKE_STEPS: Record<Stage, [action: string, label: string][]> = {
   RESERVED: [

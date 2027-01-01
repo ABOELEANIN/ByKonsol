@@ -64,7 +64,7 @@ export function Deadlines({ m, home }: { m: Claims; home: Home }) {
           ))}
         </Table>
       )}
-      {home.on.CST && <NoticeDays key={home.notice_days.join()} m={m} days={home.notice_days} />}
+      <NoticeDays key={home.notice_days.join()} m={m} days={home.notice_days} />
     </Card>
   )
 }
