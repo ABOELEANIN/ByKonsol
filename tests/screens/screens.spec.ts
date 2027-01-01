@@ -10182,7 +10182,7 @@ test('uploaded orders: a purchase order counts as approved at once, and its line
   await signIn(page, 'manager')
   await page.goto('/approvals') // nothing about the order waits for anybody
   const main = page.getByRole('main')
-  await expect(main.getByText('WAITS FOR A SECOND PERSON')).toBeVisible()
+  await expect(main.getByText('WAITS FOR A SECOND PERSON', { exact: true })).toBeVisible()
   await expect(main.getByText('PO-CHECK')).toHaveCount(0)
 
   await page.goto('/orders/approved') // the page of before opens the lines of the purchase orders
@@ -11844,6 +11844,7 @@ test("an organization's own columns are made, filled in on an order, changed and
   await panel.getByLabel('Required').check()
   await panel.getByRole('button', { name: 'SAVE COLUMN' }).click()
   await expect(panel.getByText('Grade saved')).toBeVisible()
+  await expect(panel.getByText('YOUR COLUMNS (1)')).toBeVisible() // the list is read again and moves the form down
 
   // a name that ByKONSOL uses itself is refused, and what was typed stays
   await panel.getByRole('button', { name: '+ ADD COLUMN' }).click()
