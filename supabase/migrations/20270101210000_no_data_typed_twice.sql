@@ -201,8 +201,10 @@ begin
 end $$;
 -- a person writes as authenticated; the steps of the app itself have their own rules
 create trigger trg_11_declared_stays before update on cst.declaration_line for each row
-  when (current_user = 'authenticated' and (old.item_code, old.hs_code, old.origin_country, old.quantity, old.uom, old.gross_kg, old.net_kg, old.customs_value, old.preference) is distinct from (new.item_code, new.hs_code, new.origin_country, new.quantity, new.uom, new.gross_kg, new.net_kg, new.customs_value, new.preference))
-  execute function cst.trg_declared_stays();
+  -- one by one and not as a row: a restored copy then writes it the same way
+  when (current_user = 'authenticated' and (old.item_code is distinct from new.item_code or old.hs_code is distinct from new.hs_code or old.origin_country is distinct from new.origin_country
+    or old.quantity is distinct from new.quantity or old.uom is distinct from new.uom or old.gross_kg is distinct from new.gross_kg or old.net_kg is distinct from new.net_kg
+    or old.customs_value is distinct from new.customs_value or old.preference is distinct from new.preference)) execute function cst.trg_declared_stays();
 create trigger trg_14_declared_stays before update on cst.declaration for each row when (current_user = 'authenticated' and old.currency is distinct from new.currency) execute function cst.trg_declared_stays();
 create trigger trg_11_declared_stays_new before insert on cst.declaration_line for each row when (current_user = 'authenticated') execute function cst.trg_declared_stays();
 
