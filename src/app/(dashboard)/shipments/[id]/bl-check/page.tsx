@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/infra/supabase/server'
 import { BLCheckForm } from '@/features/shipments/blCheck'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { blCheckOf, shipmentView } from '@/features/shipments/pages'
 import { found, needed, recordOf } from '@/shared/lib/answers'
 

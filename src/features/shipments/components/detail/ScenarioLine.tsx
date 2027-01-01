@@ -1,6 +1,6 @@
 'use client'
 // Why the goods of an export leave, when it is no normal sale of own goods (docs/adr/0099).
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/shared/lib/nav'
 import { useEffect, useMemo, useState } from 'react'
 import { SCENARIOS, wordOf } from '@/features/customs/names'
 import { createClient } from '@/infra/supabase/client'

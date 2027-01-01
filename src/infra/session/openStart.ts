@@ -1,4 +1,5 @@
 import type { AnyDb } from '@/infra/supabase/types'
+import { through } from '@/infra/http/open'
 import { MAP_FULL, startPageOr } from './auth'
 import { takeWantedPage } from './wantedPage'
 
@@ -10,8 +11,11 @@ export async function openStart(
   router: { push: (href: string) => void; refresh: () => void },
   codeFirst = false,
 ) {
-  const start = (!codeFirst && takeWantedPage()) || (await startPageOr(db, '/home'))
+  const wanted = codeFirst ? '' : takeWantedPage()
+  // it came as an address: loaded whole, so that one from before a page was moved is not found, as without the sign-in
+  if (wanted) return location.assign(wanted)
+  const start = await startPageOr(db, '/home')
   if (start === MAP_FULL && !codeFirst) await document.documentElement.requestFullscreen?.().catch(() => {})
-  router.push(start)
+  router.push(through(start))
   router.refresh()
 }

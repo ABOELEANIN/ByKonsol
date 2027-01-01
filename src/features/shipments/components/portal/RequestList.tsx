@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import type { myBookings, myTenders } from '../../data/pages'
 import { Sign, type SignName } from '@/shared/ui/Sign'
 import { Moment } from '../detail/fields'

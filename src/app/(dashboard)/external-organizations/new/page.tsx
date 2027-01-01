@@ -1,6 +1,6 @@
 import { getSignedIn } from '@/infra/session/user'
 import { getMe } from '@/infra/session/me'
-import { redirect } from 'next/navigation'
+import { redirect } from '@/infra/http/open'
 import { StakeholderForm } from '@/features/partners/form'
 
 export default async function NewStakeholderPage() {

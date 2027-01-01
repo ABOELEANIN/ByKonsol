@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { useState } from 'react'
 import { Badge, Btn, C, exo, Input } from '@/shared/ui/kit'
 import { NoAnswer } from '@/shared/ui/NoAnswer'

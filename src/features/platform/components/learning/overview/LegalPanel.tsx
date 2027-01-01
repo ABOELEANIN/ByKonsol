@@ -1,3 +1,4 @@
+import Link from '@/shared/lib/nav'
 import { Badge, Btn, C, Empty, Panel, exo, mono } from '@/shared/ui/kit'
 import { legalLine, type LegalUpdate } from '../../../lib/aiManager'
 
@@ -56,11 +57,11 @@ export function LegalPanel({
       title="LEGAL & REGULATORY UPDATES"
       right={
         <span style={{ display: 'flex', gap: 8 }}>
-          <a href="/platform/learning/legal" style={{ textDecoration: 'none' }}>
+          <Link href="/platform/learning/legal" style={{ textDecoration: 'none' }}>
             <Btn small variant="ghost">
               OPEN LEGAL INTELLIGENCE
             </Btn>
-          </a>
+          </Link>
           <Btn small onClick={onAdd}>
             LOG AN UPDATE
           </Btn>

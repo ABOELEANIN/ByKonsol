@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { useState } from 'react'
 import { Btn } from '@/shared/ui/kit'
 import { mailTender } from '../../data/shipments'

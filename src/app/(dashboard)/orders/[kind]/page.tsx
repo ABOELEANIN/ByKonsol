@@ -1,4 +1,5 @@
-import { notFound, redirect } from 'next/navigation'
+import { notFound } from 'next/navigation'
+import { redirect } from '@/infra/http/open'
 import { createClient } from '@/infra/supabase/server'
 import { getMe } from '@/infra/session/me'
 import { OrdersClient } from '@/features/orders'

@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { PageIcon } from '@/shared/ui/PageIcon'
 import { Sign } from '@/shared/ui/Sign'
 import { getMe } from '@/infra/session/me'

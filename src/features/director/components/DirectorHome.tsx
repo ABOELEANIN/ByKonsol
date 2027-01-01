@@ -3,7 +3,7 @@
 // 15 Dec: a Director who also holds a Logistics Manager seat chooses at sign-in, once per browser tab,
 // whether he works as LOGISTICS DIRECTOR (/director) or as LOGISTICS MANAGER of one of those companies.
 import { useEffect, useState } from 'react'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname, useRouter } from '@/shared/lib/nav'
 import { createClient } from '@/infra/supabase/client'
 import { startPageOr } from '@/infra/session/auth'
 import {

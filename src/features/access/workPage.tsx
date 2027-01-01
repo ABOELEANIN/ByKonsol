@@ -1,6 +1,6 @@
 // A page of customs or cost for managers, admins and people whose work role opens it. The database checks every call.
 import type { ReactNode } from 'react'
-import { redirect } from 'next/navigation'
+import { redirect } from '@/infra/http/open'
 import { getMe } from '@/infra/session/me'
 import { areaOf, levelOf } from '@/infra/session/work'
 

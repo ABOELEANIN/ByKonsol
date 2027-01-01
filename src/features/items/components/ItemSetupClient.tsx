@@ -1,6 +1,6 @@
 'use client'
 import { useMemo, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { createClient } from '@/infra/supabase/client'
 import { useSetupMeta } from '../hooks/useSetupMeta'
 import { orgLabel } from '../lib/itemForm'

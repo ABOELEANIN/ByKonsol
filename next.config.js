@@ -10,22 +10,8 @@ const nextConfig = {
   // src/components/RefreshOnReturn.tsx then reloads it behind the page.
   experimental: { staleTimes: { dynamic: 300, static: 300 }, serverSourceMaps: MEASURE },
   productionBrowserSourceMaps: MEASURE,
-  // The Organizations screen used to live at /platform/companies: old links and bookmarks still open it.
-  // /home always opens the inbox: sent there directly, so the server does not prepare two pages after sign-in.
-  redirects: async () => [
-    // Pages of the older addresses (bykonsol.app, bykonsol.vercel.app) are looked at in src/middleware.ts, one by one.
-    { source: '/platform/companies', destination: '/platform/organizations', permanent: true },
-    // The External Organizations screen (Partners before) used to live at /stakeholders.
-    { source: '/stakeholders/:path*', destination: '/external-organizations/:path*', permanent: true },
-    { source: '/partner-data', destination: '/external-organization-data', permanent: true },
-    // The Goods & Services screens used to live at /admin/items.
-    { source: '/admin/items/:path*', destination: '/admin/goods&services/:path*', permanent: true },
-    // Some programs write the & of a link as %26.
-    { source: '/admin/goods%26services/:path*', destination: '/admin/goods&services/:path*', permanent: true },
-    // The page APPROVED ORDERS became tabs of the two order pages.
-    { source: '/orders/approved', destination: '/orders/purchase?tab=lines', permanent: true },
-    { source: '/home', destination: '/inbox', permanent: false },
-  ],
+  // /home always opens the inbox (src/app/(dashboard)/home/page.tsx). The addresses of the pages follow the side menu, and the ones
+  // from before are not kept (docs/adr/0123). Some programs write the & of a link as %26: src/features/navigation/lib/address.ts.
 }
 
 module.exports = nextConfig

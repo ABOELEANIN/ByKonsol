@@ -1,3 +1,4 @@
+import { through } from '@/infra/http/open'
 import type { User } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
@@ -92,12 +93,12 @@ export async function GET(req: NextRequest) {
   }
 
   const d = reasonOf(p)
-  if (d && linking) return NextResponse.redirect(`${origin}/inbox?link_error=${encodeURIComponent(d)}`)
+  if (d && linking) return NextResponse.redirect(origin + through(`/inbox?link_error=${encodeURIComponent(d)}`))
   if (d) return toLogin(refusedBecause(d))
   const { code } = p
   if (!code) return toLogin(AGAIN)
 
   const { refused, to } = await signIn(code, linking ? p.provider || 'account' : '')
   if (!refused && !linking) await endActing(await createClient(), null)
-  return refused ? toLogin(refused) : NextResponse.redirect(origin + to)
+  return refused ? toLogin(refused) : NextResponse.redirect(origin + through(to!))
 }

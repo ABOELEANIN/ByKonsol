@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { useLocale } from '@/infra/i18n/client'
 import { useModulesOff } from '@/features/company/features'
 import { Btn, Field, Input, Select } from '@/shared/ui/kit'

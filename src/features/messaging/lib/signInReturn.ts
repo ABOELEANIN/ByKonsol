@@ -1,3 +1,4 @@
+import { through } from '@/infra/http/open'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
 import { readCookie, readQuery, text } from '@/infra/http/input'
@@ -101,7 +102,7 @@ export async function mailSignInReturned(req: NextRequest, provider: MailProvide
     e => `${provider.failure}=${encodeURIComponent((e as Error).message)}`,
   )
   const hash = saved.kind === 'shared' && saved.fn ? `#fn-${saved.fn}` : ''
-  const res = NextResponse.redirect(`${req.nextUrl.origin}/email-setup?${query}${hash}`)
+  const res = NextResponse.redirect(req.nextUrl.origin + through(`/settings?open=e-mail&${query}${hash}`))
   res.cookies.set(provider.cookie, '', { path: provider.path, maxAge: 0 })
   return res
 }

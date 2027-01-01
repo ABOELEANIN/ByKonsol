@@ -1,4 +1,4 @@
-import { usePathname, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAppearance } from '@/features/appearance'
 import {
@@ -9,7 +9,9 @@ import {
   useModulesOff,
 } from '@/features/company/features'
 import { useCustomsOn } from '@/features/customs/settings'
-import { buildTree, useNavLayout } from '../components/NavLayout'
+import { usePathname } from '@/shared/lib/nav'
+import { useMenuLayout } from '../components/MenuAddresses'
+import { buildTree } from '../lib/menuTree'
 import { GROUPS, type Role } from '../components/sidebarNav'
 import type { Work } from '@/infra/session/work'
 import { openPage, visibleMenu } from '../lib/visibleMenu'
@@ -106,7 +108,7 @@ export function useSideMenu(role: Role, canBuildProcesses: boolean, work?: Work,
     allows: href => featureAllows(href, features) && moduleAllows(href, modulesOff),
   })
   useModuleBadgeSplit(pages.map(p => p.href))
-  const layout = useNavLayout()
+  const layout = useMenuLayout()
   const pin = usePin()
   const phone = usePhoneMenu(`${path}?${asked}`)
   return {

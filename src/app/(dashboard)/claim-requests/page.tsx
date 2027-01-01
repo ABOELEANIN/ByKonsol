@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation'
+import { redirect } from '@/infra/http/open'
 import { BillsClient, type InvoiceRow } from '@/features/providers'
 import { providerBills } from '@/features/providers/api'
 import { getMe } from '@/infra/session/me'

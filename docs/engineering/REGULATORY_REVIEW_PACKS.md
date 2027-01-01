@@ -36,7 +36,7 @@ a professional.
 
 1. Compare the quoted text with the Official Gazette or the paper of the authority.
 2. Answer the questions of the pack.
-3. A portal admin opens https://mylogistics.bykonsol.app/customs/claims, tab LEGAL SOURCES, sets the kind to official, and enters name, profession, day and number of the signed paper. The app takes a signature only for a source compared with the official text, and keeps every earlier version.
+3. A portal admin opens https://mylogistics.bykonsol.app/myfinances/guarantees-and-refunds/guarantees&claims, tab LEGAL SOURCES, sets the kind to official, and enters name, profession, day and number of the signed paper. The app takes a signature only for a source compared with the official text, and keeps every earlier version.
 
 Until then the rules marked open are provisional: nothing that stands on them goes to an authority without an approved exception ([ADR 0022](../adr/0022-exceptions-and-exchange-rates.md)).
 

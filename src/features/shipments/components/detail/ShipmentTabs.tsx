@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { groupOf, openOnes, stateOf, tabHref, type groupsFor, type TabRights } from '../../lib/tabs'
 import { font } from './look'
 

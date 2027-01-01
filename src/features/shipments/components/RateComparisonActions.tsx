@@ -4,7 +4,7 @@ import { createClient } from '@/infra/supabase/client'
 import { whyNot } from '@/shared/lib/answers'
 import { useToast } from '@/shared/ui/kit'
 import { selectQuotation as saveSelection } from '../data/quotations'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/shared/lib/nav'
 
 export default function RateComparisonActions({
   quotationId,

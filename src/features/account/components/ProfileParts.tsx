@@ -1,5 +1,6 @@
 'use client'
 // The small pieces of MY PROFILE: captions, fields, and the first card with the person's own details.
+import Link from '@/shared/lib/nav'
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { EmailCodeForm } from '@/features/signup'
 import { Badge, Btn, C, Field, Panel, Select, exo, mono } from '@/shared/ui/kit'
@@ -265,9 +266,9 @@ export function SecurityCard({ p }: { p: Profile }) {
           </Fact>
         </div>
         <div style={{ paddingTop: 12, marginTop: 12, borderTop: `1px solid ${C.border}` }}>
-          <a href="/security" style={{ color: C.blue, fontFamily: exo, fontSize: 13 }}>
+          <Link href="/security" style={{ color: C.blue, fontFamily: exo, fontSize: 13 }}>
             SET UP TWO-STEP SIGN-IN
-          </a>
+          </Link>
         </div>
       </div>
     </Panel>

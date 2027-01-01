@@ -2,7 +2,7 @@
 // Settings page, Portal Super Admin only: whose ORDER ENTRY, COMPLIANCE, DOCUMENT SETTINGS and MAIL cards are shown.
 // The choice is in the address (?company=<id>), so a reload or a shared link keeps it.
 import { useTransition } from 'react'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname, useRouter } from '@/shared/lib/nav'
 
 const pop = "'Poppins',sans-serif"
 

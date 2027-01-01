@@ -1,4 +1,5 @@
 'use client'
+import Link from '@/shared/lib/nav'
 import dynamic from 'next/dynamic'
 import type { InboxM } from './useInbox'
 import { connectedText } from '../lib/inbox'
@@ -30,17 +31,17 @@ function NoBoxes({ kind }: { kind: Kind }) {
         <>
           No shared mailbox is available to you yet. Shared mailboxes belong to job functions (for example Foreign
           Inbound); they are connected in{' '}
-          <a href="/email-setup" style={{ color: C.blue, textDecoration: 'underline' }}>
+          <Link href="/settings?open=e-mail" style={{ color: C.blue, textDecoration: 'underline' }}>
             Email Setup
-          </a>{' '}
+          </Link>{' '}
           and shown to the people who hold that function.
         </>
       ) : (
         <>
           Connect your corporate email in{' '}
-          <a href="/email-setup" style={{ color: C.blue, textDecoration: 'underline' }}>
+          <Link href="/settings?open=e-mail" style={{ color: C.blue, textDecoration: 'underline' }}>
             Email Setup
-          </a>{' '}
+          </Link>{' '}
           to see your messages here.
         </>
       )}
@@ -80,9 +81,9 @@ function BoxChips({ m }: { m: InboxM }) {
           <Sign name="my-profile" /> My Inbox
         </button>
       ) : (
-        <a href="/email-setup" style={{ ...chip(false), textDecoration: 'none' }}>
+        <Link href="/settings?open=e-mail" style={{ ...chip(false), textDecoration: 'none' }}>
           <Sign name="my-profile" /> Connect my inbox
-        </a>
+        </Link>
       )}
     </>
   )

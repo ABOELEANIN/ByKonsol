@@ -1,4 +1,5 @@
 'use client'
+import Link from '@/shared/lib/nav'
 import { Btn, C, exo, mono } from '@/shared/ui/kit'
 import type { ShipmentEmailsState } from '../../hooks/useShipmentEmails'
 import { canIntervene, canUnlink, needsPerson, type EmailLink, type EmailRow } from '../../lib/shipmentEmails'
@@ -26,7 +27,7 @@ type Agent = NonNullable<EmailRow['agent']>
 type RowProps = { row: EmailRow; m: ShipmentEmailsState }
 
 const Subject = ({ row: { id, thread } }: { row: EmailRow }) => (
-  <a
+  <Link
     href={`/inbox?thread=${id}`}
     style={{
       fontFamily: exo,
@@ -38,7 +39,7 @@ const Subject = ({ row: { id, thread } }: { row: EmailRow }) => (
   >
     {thread.subject || '(no subject)'}
     {thread.message_count > 1 && <span style={{ color: C.faint, fontWeight: 400 }}> ({thread.message_count})</span>}
-  </a>
+  </Link>
 )
 /** What the AI did with it */
 function Chip({ agent }: { agent: Agent }) {
@@ -72,9 +73,9 @@ const Actions = ({ row: { id, link, agent }, m }: RowProps) => (
         {m.busy === agent.id ? '…' : 'Intervene'}
       </Btn>
     )}
-    <a href={`/inbox?thread=${id}`} style={{ fontFamily: exo, fontSize: 13, color: C.blue, padding: '5px 6px' }}>
+    <Link href={`/inbox?thread=${id}`} style={{ fontFamily: exo, fontSize: 13, color: C.blue, padding: '5px 6px' }}>
       Open
-    </a>
+    </Link>
     {link && canUnlink(link) && (
       <Btn
         small

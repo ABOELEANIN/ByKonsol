@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { randomBytes } from 'crypto'
+import { through } from '@/infra/http/open'
 import { createClient } from '@/infra/supabase/server'
 import { id, NO_ID, oneOf, readQuery, text } from '@/infra/http/input'
 import { MS_AUTH, MS_SCOPES, microsoftClient, msRedirectUri } from '@/features/messaging/mailServer'
@@ -10,7 +11,7 @@ export const runtime = 'nodejs'
 /** Sends the user to Microsoft to connect an Outlook.com or Microsoft 365 mailbox. */
 export async function GET(req: NextRequest) {
   const origin = req.nextUrl.origin
-  const back = (q: string) => NextResponse.redirect(`${origin}/email-setup?${q}`)
+  const back = (q: string) => NextResponse.redirect(origin + through(`/settings?open=e-mail&${q}`))
   const supabase = await createClient()
   const {
     data: { user },

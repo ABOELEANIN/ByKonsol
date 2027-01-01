@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { whyOf } from '@/features/shipments/goods'
 import { Btn, C, Empty, Field, Input, PageHeader, Select, Td, useToast } from '@/shared/ui/kit'
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'

@@ -83,9 +83,9 @@ const HEAD_LOOK: Partial<CSSStyleDeclaration> = {
   borderColor: 'color-mix(in srgb, #DC2626 45%, var(--byk-text))',
   fontWeight: '600',
 }
-export type Opener = { may: string[]; go: (href: string) => void }
+export type Opener = { may: string[]; go: (href: string) => void; to: (href: string) => string }
 /** The badge of a module that a group starts from. It opens its page when that page is in the menu of the person. */
-function headBadge(first: HTMLElement, m: Module, { may, go }: Opener) {
+function headBadge(first: HTMLElement, m: Module, { may, go, to }: Opener) {
   const badge = badgeLike(first, m)
   Object.assign(badge.style, HEAD_LOOK)
   const href = BADGE_PAGES[m.code]
@@ -93,7 +93,7 @@ function headBadge(first: HTMLElement, m: Module, { may, go }: Opener) {
   const link = document.createElement('a')
   for (const a of Array.from(badge.attributes)) link.setAttribute(a.name, a.value)
   link.append(...Array.from(badge.childNodes))
-  link.href = href
+  link.href = to(href)
   link.style.textDecoration = 'none'
   link.addEventListener('click', e => {
     if (e.ctrlKey || e.metaKey || e.shiftKey) return // a new tab or window
@@ -213,7 +213,10 @@ export function watchBadges(opener: { current: Opener }) {
         '|' +
         gone.join(',') +
         '|' +
-        opener.current.may.filter(p => pages.includes(p)).join()
+        opener.current.may
+          .filter(p => pages.includes(p))
+          .map(opener.current.to)
+          .join()
       if (r.dataset.bykMbDone === want) continue
       keepFocus(r, () => splitRow(r, on, gone, opener.current))
       r.dataset.bykMbDone = want

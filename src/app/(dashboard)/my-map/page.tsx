@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation'
+import { redirect } from '@/infra/http/open'
 import { getMe, mayUseMyMap } from '@/infra/session/me'
 import { MyMapClient } from '@/features/my-map'
 

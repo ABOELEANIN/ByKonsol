@@ -1,4 +1,5 @@
-import { notFound, redirect } from 'next/navigation'
+import { notFound } from 'next/navigation'
+import { redirect } from '@/infra/http/open'
 import { InvoicePage, type Invoice } from '@/features/providers'
 import { providerInvoice } from '@/features/providers/api'
 import { getMe } from '@/infra/session/me'

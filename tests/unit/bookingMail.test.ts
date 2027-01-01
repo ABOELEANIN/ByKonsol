@@ -43,7 +43,8 @@ it('writes to each of them in their language, with a link to the request, and no
   expect(await (await post()).json()).toEqual({ ok: true, sent: 2 })
   const [, to, mail, way] = now.send.mock.calls[0]
   expect([to, mail.subject, way]).toEqual(['omar@example.com', 'Une réservation vous est demandée', { from: 'update' }])
-  for (const part of ['Nile Foods', 'NIL-FIN-FCL-0002', `/portal/bookings/${SHIP}`]) expect(mail.text).toContain(part)
+  for (const part of ['Nile Foods', 'NIL-FIN-FCL-0002', `/my-portal/bookings/${SHIP}`])
+    expect(mail.text).toContain(part)
   expect(admin.last('rpc.fn_booking_mailed', 'call')).toEqual({ p_shipment: SHIP })
 })
 

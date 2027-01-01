@@ -1,5 +1,5 @@
 // /lm-ld: LD/LM Management (Super Admin, Portal Admin, Logistics Director)
-import { redirect } from 'next/navigation'
+import { redirect } from '@/infra/http/open'
 import { getMe } from '@/infra/session/me'
 import { LmLdClient } from '@/features/director/lmLd'
 

@@ -1,6 +1,6 @@
 'use client'
 import dynamic from 'next/dynamic'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { useSearchParams } from 'next/navigation'
 import { Btn, C, Empty, Field, Input, PageHeader, Td, useToast } from '@/shared/ui/kit'
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'

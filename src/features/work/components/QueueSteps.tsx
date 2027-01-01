@@ -1,6 +1,6 @@
 'use client'
 // The steps of a portal: the filters and one table for each organization.
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { Badge, C, Empty, Input, Panel, STATUS_COLORS, Select, Td, Th, mono } from '@/shared/ui/kit'
 import { dayText } from '@/shared/lib/when'
 import { isLate, type QueueRow } from '../lib/queue'

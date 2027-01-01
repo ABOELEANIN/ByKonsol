@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname, useRouter } from '@/shared/lib/nav'
 import { createClient } from '@/infra/supabase/client'
 import { ACT_EVENT, type ActAsState } from '../components/actAsShared'
 import { actAsCurrent } from '../data/access'

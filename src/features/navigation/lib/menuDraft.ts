@@ -1,5 +1,5 @@
 // The rules of the MENU LAYOUT editor: the menu as a flat list of nodes, in the order of the screen. No screen code.
-import { currentHref, type LayoutRow, type NavLink } from '../components/NavLayout'
+import { currentHref, type LayoutRow, type NavLink } from './menuTree'
 
 export type MenuNode = {
   cid: string

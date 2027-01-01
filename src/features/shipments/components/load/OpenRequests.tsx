@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { LoadSign } from '@/shared/ui/LoadSign'
 import { fits, NEEDS, type OpenRequest } from '../../lib/load'
 import { colorOf } from '../detail/look'

@@ -7,6 +7,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- The address of a page shows where it stands in the side menu, for example `/mycustoms/import-clearance/import-files`. When the Portal Super Admin moves a page or renames a group on MENU LAYOUT, the address changes with it, for everybody and at once. Old addresses are not kept: a saved bookmark has to be saved again.
 - Each of the 254 vehicles has its own icon, picture on My MAP and 3D model. ICON LIBRARY and APP GRAPHICS SETTINGS show them by class and family, each with its code and description.
 - Vehicles are chosen from one list of 2,216 pickup trucks, cargo vans, rigid trucks and trailers by their VARIANT CODE, such as PUEGDB-SC42 or TRGCDV-AX03, in place of TMN, DBB, JMB, JMC, TRO and TRC. A window searches them by class, family, code or name, and a load says when the payload of a vehicle is missing. Master Data has the lists VEHICLE FAMILY and VEHICLE.
 - One invoice or claim request of a service provider is for one shipment. The provider chooses the shipment after the customer, and only its services or payment receipts are offered. A paper can hold many of them, and a shipment can have several papers. Papers that covered two shipments were divided; the first shipment kept the number.

@@ -40,12 +40,20 @@ it('a refused password is told; a right one opens the start page', async () => {
   await does(h => h.signIn(sent))
   expect(now.is.error).toBe('')
   expect(auth.signInWithPassword.mock.lastCall?.[0]).toMatchObject({ email: 'mona@portal.bykonsol.com' })
-  expect(openStart).toHaveBeenLastCalledWith(expect.anything(), router, false)
+  expect(openStart).toHaveBeenLastCalledWith(
+    expect.anything(),
+    expect.objectContaining({ refresh: router.refresh }),
+    false,
+  )
   // a second step follows: that page asks for the full screen
   const user = { factors: [{ status: 'verified' }] }
   auth.signInWithPassword.mockResolvedValueOnce({ data: { user }, error: null })
   await does(h => h.signIn(sent))
-  expect(openStart).toHaveBeenLastCalledWith(expect.anything(), router, true)
+  expect(openStart).toHaveBeenLastCalledWith(
+    expect.anything(),
+    expect.objectContaining({ refresh: router.refresh }),
+    true,
+  )
 })
 
 it('a new sign-in ends ACT AS, also when that is refused, but not for the shared demo accounts', async () => {

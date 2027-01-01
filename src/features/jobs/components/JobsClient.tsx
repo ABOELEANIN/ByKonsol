@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { Badge, Btn, C, Empty, PageHeader, Td, useToast } from '@/shared/ui/kit'
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { Card, Hint, nowrap, Table, Value, Word } from '@/shared/ui/register'

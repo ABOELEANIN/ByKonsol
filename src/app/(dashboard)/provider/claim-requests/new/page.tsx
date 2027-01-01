@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation'
+import { redirect } from '@/infra/http/open'
 import { customersOf, NewInvoice, type Home } from '@/features/providers'
 import { providerHome } from '@/features/providers/api'
 import { providerPerson } from '@/features/providers/server'

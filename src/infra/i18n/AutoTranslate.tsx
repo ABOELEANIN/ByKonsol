@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef } from 'react'
-import { usePathname } from 'next/navigation'
+import { usePathname } from '@/shared/lib/nav'
 import { turnArrows } from './arrows'
 import { RTL, type Locale } from './messages'
 import { loadBuiltinDict } from './dict'

@@ -232,7 +232,7 @@ it('process templates: standard ones first, with their numbers; without the orga
   server.answers['rpc.fn_companies'] = NO
   await expect(TemplatesPage()).rejects.toThrow('Not allowed')
   backend.me = { canBuildProcesses: false }
-  await expect(TemplatesPage()).rejects.toThrow('to /home')
+  await expect(TemplatesPage()).rejects.toThrow('to /open?to=%2Fhome')
 })
 
 it('table layouts: a change is kept in this browser until the account has it', async () => {

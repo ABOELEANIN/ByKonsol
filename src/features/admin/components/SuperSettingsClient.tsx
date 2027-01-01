@@ -1,6 +1,7 @@
 'use client'
 // Super Admin Settings (2026-12-15): platform-wide switches only the Portal Super Admin can change.
 // First section: sign-in security (session limit per user, AI agent / automation check).
+import Link from '@/shared/lib/nav'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { sessionLimits } from '../data/tables'
@@ -216,12 +217,12 @@ export default function SuperSettingsClient() {
               borderTop: `1px solid ${C.border}`,
             }}
           >
-            <a
+            <Link
               href="/admin/sessions"
               style={{ alignSelf: 'center', marginInlineEnd: 'auto', color: C.blue, fontFamily: exo, fontSize: 13 }}
             >
               SEE OPEN SESSIONS
-            </a>
+            </Link>
             <Btn small variant="ghost" color={C.muted} disabled={!dirty || busy} onClick={() => setD(lim)}>
               CANCEL
             </Btn>

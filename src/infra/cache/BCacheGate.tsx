@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { usePathname } from 'next/navigation'
+import { usePathname } from '@/shared/lib/nav'
 import { createClient } from '@/infra/supabase/client'
 import { sync, onProgress, clearCache } from '@/infra/cache/bcache'
 

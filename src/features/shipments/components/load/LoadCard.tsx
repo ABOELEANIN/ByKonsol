@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { loadIcon } from '@/shared/lib/loadTypes'
 import { NEEDS, type ShipmentLoad } from '../../lib/load'
 import { PlanFrame } from '../detail/EditCard'

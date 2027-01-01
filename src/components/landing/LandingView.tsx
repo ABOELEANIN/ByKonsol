@@ -10,7 +10,7 @@ import {
   type KeyboardEvent,
   type MouseEvent,
 } from 'react'
-import NextLink from 'next/link'
+import NextLink from '@/shared/lib/nav'
 import { RTL, type Locale } from '@/infra/i18n/messages'
 import type { LandingContent, Section, SectionOf, SectionType } from './content'
 import { Cost, Faq, Studio } from './ExtraParts'

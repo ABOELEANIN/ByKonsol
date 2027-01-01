@@ -2,7 +2,7 @@
 // Two-step sign-in settings (2026-12-17): turn an authenticator app (TOTP) on or off for your own account.
 // Since 2026-12-21 it is required for the roles in MFA_ROLES: they cannot turn it off.
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/shared/lib/nav'
 import { createClient } from '@/infra/supabase/client'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { unread } from '@/shared/lib/answers'

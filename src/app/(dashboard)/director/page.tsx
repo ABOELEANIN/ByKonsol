@@ -1,5 +1,5 @@
 // /director: Logistics Director workspace (his companies). Admins manage Directors on /lm-ld.
-import { redirect } from 'next/navigation'
+import { redirect } from '@/infra/http/open'
 import { getMe } from '@/infra/session/me'
 import { DirectorClient } from '@/features/director'
 

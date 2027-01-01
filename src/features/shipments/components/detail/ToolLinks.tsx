@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { toolHref, type SystemTool } from '@/lib/tools'
 import { font } from './look'
 

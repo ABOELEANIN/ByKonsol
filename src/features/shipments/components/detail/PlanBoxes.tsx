@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { useMemo } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { rowsOf, unread } from '@/shared/lib/answers'

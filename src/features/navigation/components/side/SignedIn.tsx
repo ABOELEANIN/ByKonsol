@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { useT } from '@/infra/i18n/client'
 import { ActAsButton, UpgradeButton } from '@/features/access'
 import LanguageSwitch from '@/shared/ui/LanguageSwitch'

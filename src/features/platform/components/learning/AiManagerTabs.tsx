@@ -1,5 +1,5 @@
 'use client'
-import NextLink from 'next/link'
+import NextLink from '@/shared/lib/nav'
 import { C, mono } from '@/shared/ui/kit'
 
 const TABS = [
