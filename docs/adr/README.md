@@ -123,5 +123,6 @@ supersedes it.
 | [0115](0115-days-of-capacities-and-lists-on-a-page.md)               | Days of trade capacities, and two lists that are kept on a page                                                                     | Accepted |
 | [0116](0116-mandates-of-brokers-and-the-local-share.md)              | Mandates of customs brokers, loadings in the trace, and the local share of an export                                                | Accepted |
 | [0117](0117-own-statuses-fin-stock-and-money-of-a-return.md)         | Own statuses on My MAP, stock of a FIN without Customs, and the money of a return                                                   | Accepted |
+| [0118](0118-addresses-follow-the-side-menu.md)                       | The address of a page is its place in the side menu                                                                                 | Accepted |
 
 Template: copy [`template.md`](template.md).

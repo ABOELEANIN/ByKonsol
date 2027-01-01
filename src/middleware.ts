@@ -74,7 +74,7 @@ async function inApp(request: NextRequest) {
   // only the address of a whole page is looked up in the menu (app/(dashboard)/layout.tsx)
   requestHeaders.delete(ADDRESS)
   if (!byItself(request.headers)) requestHeaders.set(ADDRESS, path)
-  // the address is the place of the page in the menu; the page itself is where its folder is (docs/adr/0117)
+  // the address is the place of the page in the menu; the page itself is where its folder is (docs/adr/0118)
   const page = pageOf(path)
   const goOn = () => {
     const init = { request: { headers: requestHeaders } }

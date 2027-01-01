@@ -1,4 +1,4 @@
-// The address of a page is its place in the side menu (docs/adr/0117).
+// The address of a page is its place in the side menu (docs/adr/0118).
 import { readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { addressHolds } from '@/features/navigation/server'

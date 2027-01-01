@@ -1,7 +1,8 @@
 'use client'
 // Moving between pages. The code names a page by its folder under src/app ("/customs/files"); people see its address, which is its
-// place in the side menu (docs/adr/0117). These three stand in for the ones of Next.js and translate between the two. The menu hands
-// them the addresses (features/navigation); without it a page is its own address.
+// place in the side menu (docs/adr/0118). These three stand in for the ones of Next.js and translate between the two. The menu hands
+// them the addresses (features/navigation); without it, as on the sign-in page, a page
+// is its own address.
 import NextLink from 'next/link'
 import { usePathname as useNextPathname, useRouter as useNextRouter } from 'next/navigation'
 import { createContext, useContext, useMemo, type ComponentProps, type ReactNode } from 'react'

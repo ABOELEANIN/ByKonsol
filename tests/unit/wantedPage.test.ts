@@ -72,13 +72,17 @@ describe('the way to the sign-in and back', () => {
   it('after the password the page opens instead of the start page', async () => {
     const { db } = fakeDb({ 'rpc.fn_nav_start_page': '/admin' })
     const router = { push: vi.fn(), refresh: vi.fn() }
+    const assign = vi.fn()
+    vi.stubGlobal('location', { assign })
     keep('/shipments/42')
     // the code of the authenticator app is still to come: the page goes on waiting
     await openStart(db as never, router, true)
-    expect(router.push).not.toHaveBeenLastCalledWith('/shipments/42')
+    expect(assign).not.toHaveBeenCalled()
     await openStart(db as never, router)
-    expect(router.push).toHaveBeenLastCalledWith('/shipments/42')
+    expect(assign).toHaveBeenLastCalledWith('/shipments/42')
+    router.push.mockClear()
     await openStart(db as never, router)
-    expect(router.push).not.toHaveBeenLastCalledWith('/shipments/42')
+    expect(assign).toHaveBeenCalledTimes(1)
+    expect(router.push).toHaveBeenLastCalledWith('/open?to=%2Fadmin')
   })
 })

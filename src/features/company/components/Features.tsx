@@ -4,7 +4,7 @@
 // Data: public.organization_module_settings (codes DOC, MAIL, MAIL_P, MAIL_S, MAIL_W, MAIL_C) via fn_features_get / fn_feature_save.
 // A company with no saved choice keeps everything ON.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import Link, { useRouter } from '@/shared/lib/nav'
+import Link, { useAddresses, useRouter } from '@/shared/lib/nav'
 import { createClient } from '@/infra/supabase/client'
 import { C, mono, useToast, Switch } from '@/shared/ui/kit'
 import { COMPLIANCE_ICONS, LOGISTICS_ICON } from '@/shared/ui/iconMap'
@@ -333,9 +333,9 @@ const HEAD_LOOK: Partial<CSSStyleDeclaration> = {
   borderColor: 'color-mix(in srgb, #DC2626 45%, var(--byk-text))',
   fontWeight: '600',
 }
-type Opener = { may: string[]; go: (href: string) => void }
+type Opener = { may: string[]; go: (href: string) => void; to: (href: string) => string }
 /** The badge of a module that a group starts from. It opens its page when that page is in the menu of the person. */
-function headBadge(first: HTMLElement, m: Module, { may, go }: Opener) {
+function headBadge(first: HTMLElement, m: Module, { may, go, to }: Opener) {
   const badge = badgeLike(first, m)
   Object.assign(badge.style, HEAD_LOOK)
   const href = BADGE_PAGES[m.code]
@@ -343,7 +343,7 @@ function headBadge(first: HTMLElement, m: Module, { may, go }: Opener) {
   const link = document.createElement('a')
   for (const a of Array.from(badge.attributes)) link.setAttribute(a.name, a.value)
   link.append(...Array.from(badge.childNodes))
-  link.href = href
+  link.href = to(href)
   link.style.textDecoration = 'none'
   link.addEventListener('click', e => {
     if (e.ctrlKey || e.metaKey || e.shiftKey) return // a new tab or window
@@ -449,8 +449,9 @@ function splitRow(r: HTMLElement, on: Module[], off: string[], opener: Opener) {
 /** @param may the pages in the menu of the person: LOG and CST open theirs only then */
 export function useModuleBadgeSplit(may: string[] = []) {
   const router = useRouter()
-  const opener = useRef<Opener>({ may, go: router.push })
-  opener.current = { may, go: router.push }
+  const { to } = useAddresses()
+  const opener = useRef<Opener>({ may, go: router.push, to })
+  opener.current = { may, go: router.push, to }
   useEffect(() => {
     let off = false
     let on: Module[] = []
@@ -465,7 +466,10 @@ export function useModuleBadgeSplit(may: string[] = []) {
           '|' +
           gone.join(',') +
           '|' +
-          opener.current.may.filter(p => pages.includes(p)).join()
+          opener.current.may
+            .filter(p => pages.includes(p))
+            .map(opener.current.to)
+            .join()
         if (r.dataset.bykMbDone === want) continue
         keepFocus(r, () => splitRow(r, on, gone, opener.current))
         r.dataset.bykMbDone = want

@@ -1,4 +1,4 @@
-// The addresses of the pages on the server, with the menu as it is now (docs/adr/0117).
+// The addresses of the pages on the server, with the menu as it is now (docs/adr/0118).
 import type { Db } from '@/infra/supabase/types'
 import { getMe } from '@/infra/session/me'
 import { rowsOf } from '@/shared/lib/answers'

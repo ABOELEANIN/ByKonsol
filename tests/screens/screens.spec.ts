@@ -7,8 +7,8 @@ import AxeBuilder from '@axe-core/playwright'
 import { addressOf, placesOf } from '@/features/navigation/lib/address'
 import { expect, test, type Locator, type Page, type Request, type Route } from './reach'
 
-/** The address of a page: its place in the side menu (docs/adr/0117) */
-const at = (page: string) => addressOf(placesOf([]), page)
+/** The address of a page: its place in the side menu (docs/adr/0118) */
+const addr = (page: string) => addressOf(placesOf([]), page)
 
 /**
  * Runs SQL in the database of the screen tests and gives back the answer. All of it is one transaction. Two tests that switch several
@@ -192,7 +192,7 @@ async function signIn(page: Page, who: string) {
       if (!/ERR_ABORTED|interrupted by another navigation/.test(String(e))) throw e
       return open(url, options)
     })
-  await page.goto(at('/login'))
+  await page.goto(addr('/login'))
   await page.locator('input[autocomplete="username"]').fill(who)
   await page.locator('input[type="password"]').fill('screen-test')
   const quiet = requestsQuiet(page)
@@ -229,7 +229,7 @@ for (const theme of ['void', 'daylight']) {
       for (const path of paths) {
         await test.step(path, async () => {
           errors.length = 0
-          await page.goto(at(path))
+          await page.goto(addr(path))
           await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {})
           if (path === '/my-map') {
             // the globe library comes from outside and is big: wait for it, our security policy may not stop it
@@ -237,7 +237,7 @@ for (const theme of ['void', 'daylight']) {
             await page.waitForTimeout(1500)
             await expect.soft(page.getByText('could not start on this device'), 'the globe starts').toHaveCount(0)
           }
-          expect.soft(new URL(page.url()).pathname, 'stays on the screen').toBe(at(path).split('?')[0])
+          expect.soft(new URL(page.url()).pathname, 'stays on the screen').toBe(addr(path).split('?')[0])
           await expect.soft(page.getByText('This page could not be found'), path).toHaveCount(0)
           expect.soft(errors, `${path}: errors`).toEqual([])
           // every card starts closed (docs/adr/0066)
@@ -280,7 +280,7 @@ const PLACES = { customs_office: 'EGCAI', loading_place: 'EGALY', discharge_plac
 
 test('the search list can be used by a screen reader', async ({ page }) => {
   await signIn(page, 'platform')
-  await page.goto(at('/tenants'))
+  await page.goto(addr('/tenants'))
   await page.getByRole('combobox', { name: 'Search the portal' }).click()
   await expect(page.locator('#byk-search-list').getByRole('option').first()).toBeVisible()
   const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze()
@@ -289,7 +289,7 @@ test('the search list can be used by a screen reader', async ({ page }) => {
 
 test('the Organizations screen lists the customers', async ({ page }) => {
   await signIn(page, 'platform')
-  await page.goto(at('/platform/organizations'))
+  await page.goto(addr('/platform/organizations'))
   await expect(page.getByText(/^[1-9]\d* PORTAL CUSTOMERS · \d+ EXTERNAL ORGANIZATIONS$/)).toBeVisible()
   await expect(page.getByText(/stakeholder/i)).toHaveCount(0)
 })
@@ -314,6 +314,12 @@ test('the address of a page is its place in the side menu, and old addresses are
   await page.goBack()
   await expect(page).toHaveURL(/\/mylogistics\/purchase-orders\?tab=lines$/)
 
+  // the badge beside LOGISTICS MODULES opens the same place
+  await expect(page.locator('#byk-side').getByRole('link', { name: 'LOG', exact: true })).toHaveAttribute(
+    'href',
+    '/mylogistics/shipments',
+  )
+
   // an old address, and the place of another group, are not kept
   for (const old of ['/orders/purchase', '/shipments', '/mycustoms/shipments', '/email-setup']) {
     const answer = await page.goto(old)
@@ -323,7 +329,7 @@ test('the address of a page is its place in the side menu, and old addresses are
 })
 
 test('sign in with the keyboard only', async ({ page }) => {
-  await page.goto(at('/login'))
+  await page.goto(addr('/login'))
   await page.locator('input[autocomplete="username"]').focus()
   await page.keyboard.type('manager')
   await page.keyboard.press('Tab')
@@ -333,7 +339,7 @@ test('sign in with the keyboard only', async ({ page }) => {
 })
 
 test('the sign-in page: wrong password, Google, the organization, a message, and another account', async ({ page }) => {
-  await page.goto(at('/login'))
+  await page.goto(addr('/login'))
   const alert = page.locator('main, body').getByRole('alert').filter({ hasText: /\w/ })
   // the fields are found by their names, as a screen reader does
   await page.getByLabel('USERNAME OR EMAIL').fill('manager')
@@ -373,7 +379,7 @@ test('the sign-in page: wrong password, Google, the organization, a message, and
   ])
 
   // back without success: the reason is shown once
-  await page.goto(at('/auth/callback?error=server_error&error_description=Provider+is+not+enabled'))
+  await page.goto(addr('/auth/callback?error=server_error&error_description=Provider+is+not+enabled'))
   await expect(alert).toHaveText('That sign-in option is not switched on yet.')
   expect(page.url()).toMatch(/\/login$/)
   await page.reload()
@@ -381,17 +387,17 @@ test('the sign-in page: wrong password, Google, the organization, a message, and
   await expect(alert).toHaveCount(0)
 
   await signIn(page, 'manager')
-  await page.goto(at('/login'))
+  await page.goto(addr('/login'))
   await expect(page.getByText("You're signed in as manager")).toBeVisible()
   await page.getByRole('button', { name: 'Use another account' }).click()
   await expect(page.getByText("You're signed in as")).toHaveCount(0)
-  await page.goto(at('/shipments'))
+  await page.goto(addr('/shipments'))
   await page.waitForURL(u => u.pathname === '/login')
 })
 
 test('the side menu works with the keyboard, and shows where you are', async ({ page }) => {
   await signIn(page, 'manager')
-  await page.goto(at('/shipments'))
+  await page.goto(addr('/shipments'))
   const seen: string[] = []
   for (let i = 0; i < 60; i++) {
     await page.keyboard.press('Tab')
@@ -411,12 +417,12 @@ test('the side menu works with the keyboard, and shows where you are', async ({ 
   }
   expect(seen).toContain('/my-map')
   await page.keyboard.press('Enter')
-  await page.waitForURL('**' + at('/my-map'))
+  await page.waitForURL('**' + addr('/my-map'))
 })
 
 test('every page and group of the side menu is shown in capitals, however its name was typed', async ({ page }) => {
   await signIn(page, 'manager')
-  await page.goto(at('/shipments'))
+  await page.goto(addr('/shipments'))
   const lines = page.getByRole('navigation').first().locator('a, button')
   await expect(lines.nth(3)).toBeVisible()
   expect(await page.getByRole('navigation').first().locator('button').count()).toBeGreaterThan(2)
@@ -426,7 +432,7 @@ test('every page and group of the side menu is shown in capitals, however its na
 
 test('the side menu shows how much is saved on this device, in a browser tab too', async ({ page }) => {
   await signIn(page, 'manager')
-  await page.goto(at('/shipments'))
+  await page.goto(addr('/shipments'))
   await page.locator('#byk-side').hover() // a folded menu opens under the mouse
   await expect(
     page
@@ -441,7 +447,7 @@ test('a manager switches a module off for one user, and it is gone for that user
   screenSql(`insert into public.user_departments (user_id, department_id) select md5('um_buyer')::uuid, department_id
     from public.user_departments where user_id = t.id('purchaser') on conflict do nothing`)
   await signIn(page, 'manager')
-  await page.goto(at('/settings'))
+  await page.goto(addr('/settings'))
   await openCards(page, 'USER MODULE SETTINGS')
   await page.getByRole('button', { name: /^um_buyer/ }).click()
   await page.getByRole('switch', { name: 'Foreign Inbound, um_buyer' }).click()
@@ -449,12 +455,12 @@ test('a manager switches a module off for one user, and it is gone for that user
 
   const theirs = await browser.newPage()
   await signIn(theirs, 'um_buyer')
-  await theirs.goto(at('/shipments/new'))
+  await theirs.goto(addr('/shipments/new'))
   await expect(theirs.getByRole('button', { name: 'LIN', exact: true })).toBeVisible()
   await expect(theirs.getByRole('button', { name: 'FIN', exact: true })).toHaveCount(0)
   // Purchasing creates inbound shipments only
   await expect(theirs.getByRole('button', { name: 'LOU', exact: true })).toHaveCount(0)
-  await page.goto(at('/shipments/new'))
+  await page.goto(addr('/shipments/new'))
   await expect(page.getByRole('button', { name: 'FIN', exact: true })).toBeVisible()
 })
 
@@ -466,13 +472,13 @@ test('compliance tests: a run is asked for by one person, reviewed by another, a
   addPerson('tests_asker', 'super_admin', 'platform')
   addPerson('tests_reviewer', 'portal_admin', 'platform')
   await signIn(page, 'tests_asker')
-  await page.goto(at('/admin/compliance-tests'))
+  await page.goto(addr('/admin/compliance-tests'))
   const tab = (p: Page, name: string) => p.getByRole('main').getByRole('button', { name, exact: true }).first().click()
 
   // the right to review is given here, and only then does the other person see the page
   const other = await browser.newPage()
   await signIn(other, 'tests_reviewer')
-  await other.goto(at('/admin/compliance-tests'))
+  await other.goto(addr('/admin/compliance-tests'))
   await expect(other.getByText('You have no right for this step of Compliance Tests').first()).toBeVisible()
   await tab(page, 'RIGHTS')
   const review = page
@@ -518,7 +524,7 @@ test('compliance tests: a run is asked for by one person, reviewed by another, a
 
 test('an invoice asks for its seller, and the same number is refused', async ({ page }) => {
   await signIn(page, 'manager')
-  await page.goto(at('/customs'))
+  await page.goto(addr('/customs'))
   await page.getByRole('button', { name: /^COMMERCIAL INVOICES/ }).click()
   const form = page.getByRole('dialog')
   const fill = async (seller: string | null) => {
@@ -567,7 +573,7 @@ test.describe('the workflow of one template', () => {
 
   test('a form is built, looked at, saved and opened again', async ({ page }) => {
     await signIn(page, 'platform')
-    await page.goto(at('/templates'))
+    await page.goto(addr('/templates'))
     await page.getByText('Import by sea').first().click()
     await page.getByRole('tab', { name: 'PHASES & STEPS' }).click()
     await page.getByRole('button', { name: 'EXPAND ALL' }).click()
@@ -598,7 +604,7 @@ test.describe('the workflow of one template', () => {
   test('phases and steps are added, changed, moved and deleted', async ({ page }) => {
     page.on('dialog', d => d.accept())
     await signIn(page, 'platform')
-    await page.goto(at('/templates'))
+    await page.goto(addr('/templates'))
     await page.getByText('Import by sea').first().click()
     await page.getByRole('tab', { name: 'PHASES & STEPS' }).click()
     await page.getByRole('button', { name: '+ ADD PHASE' }).click()
@@ -664,7 +670,7 @@ test.describe('the workflow of one template', () => {
       insert into public.steps (phase_id, tenant_id, name, position, sla_hours)
         select id, tenant_id, 'Kept step ' || n, n, 0 from p, generate_series(1, 2) n`)
     await signIn(page, 'platform')
-    await page.goto(at('/templates'))
+    await page.goto(addr('/templates'))
     await page.getByText('Import by sea').first().click()
     await page.getByRole('tab', { name: 'PHASES & STEPS' }).click()
     await page.getByRole('button', { name: 'Expand phase' }).last().click()
@@ -715,7 +721,7 @@ test.describe('the workflow of one template', () => {
   test('every kind of workflow box is added, filled in and saved', async ({ page }) => {
     test.setTimeout(180_000)
     await signIn(page, 'platform')
-    await page.goto(at('/templates'))
+    await page.goto(addr('/templates'))
     await page.getByText('Import by sea').first().click()
     const drawer = page.getByRole('dialog')
     const put = (hint: string | RegExp, text: string, n = 0) => drawer.getByPlaceholder(hint).nth(n).fill(text)
@@ -803,7 +809,7 @@ test.describe('the workflow of one template', () => {
       screenSql(`select coalesce(string_agg(s.name, ',' order by s.position), '') from public.steps s
         join public.phases p on p.id = s.phase_id where p.name = '${phase}'`)
     await signIn(page, 'platform')
-    await page.goto(at('/templates'))
+    await page.goto(addr('/templates'))
     await page.getByText('Import by sea').first().click()
     await page.getByRole('tab', { name: 'PHASES & STEPS' }).click()
     const phase = (name: string) => page.getByTitle('Drag to reorder phases').locator('..').filter({ hasText: name })
@@ -835,7 +841,7 @@ test.describe('the workflow of one template', () => {
     page.on('dialog', d => (d.type() === 'prompt' ? d.accept('At the bank') : d.accept()))
     await signIn(page, 'platform')
     const open = async () => {
-      await page.goto(at('/templates'))
+      await page.goto(addr('/templates'))
       await page.getByText('Import by sea').first().click()
       await expect(page.locator('[data-node]').nth(1)).toBeVisible()
       await page.getByRole('button', { name: 'FIT', exact: true }).click()
@@ -979,7 +985,7 @@ test.describe('the workflow of one template', () => {
   test('the workflow is changed with the keyboard, undone, noted, compared, tidied and replayed', async ({ page }) => {
     page.on('dialog', d => d.accept())
     await signIn(page, 'platform')
-    await page.goto(at('/templates'))
+    await page.goto(addr('/templates'))
     await page.getByText('Import by sea').first().click()
     const boxes = page.locator('[data-node]')
     const drawer = page.getByRole('dialog')
@@ -1069,7 +1075,7 @@ test.describe('the workflow of one template', () => {
   test('a test run is started, answered and pinned; an older version is put back', async ({ page }) => {
     page.on('dialog', d => d.accept())
     await signIn(page, 'platform')
-    await page.goto(at('/templates'))
+    await page.goto(addr('/templates'))
     await page.getByText('Import by sea').first().click()
     const boxes = page.locator('[data-node]')
     const drawer = page.getByRole('dialog')
@@ -1133,7 +1139,7 @@ test.describe('the workflow of one template', () => {
       r.fulfill({ json: { connected: true, model: 'model-a', can_set: true } }),
     )
     await signIn(page, 'platform')
-    await page.goto(at('/templates'))
+    await page.goto(addr('/templates'))
     await page.getByText('Import by sea').first().click()
     const boxes = page.locator('[data-node]')
     const drawer = page.getByRole('dialog')
@@ -1286,7 +1292,7 @@ test('the API integrations screen: filter, details, switch, data and jobs', asyn
     return route.fulfill({ json: { ok: true, detail: 'reached', checked: 2, configured: 1, results } })
   })
   await signIn(page, 'platform')
-  await page.goto(at('/admin/integrations'))
+  await page.goto(addr('/admin/integrations'))
   await page.getByRole('button', { name: 'EXPAND', exact: true }).click()
 
   const row = page.locator('tr', { hasText: 'Air One' })
@@ -1345,7 +1351,7 @@ test('one person at a time edits an order', async ({ browser }) => {
         await page.route('**/rpc/fn_order_editors*', route => (looks ? route.fallback() : route.fulfill({ json: [] })))
       }
       await signIn(page, who)
-      await page.goto(at('/orders/purchase'))
+      await page.goto(addr('/orders/purchase'))
       return page
     }),
   )
@@ -1377,7 +1383,7 @@ test('a refused save is told and keeps what was typed: quotations and the status
   const told = () => expect(main.getByRole('alert').filter({ hasText: 'Not for you' })).toBeVisible()
   await signIn(page, 'manager')
 
-  await page.goto(at(`/shipments/${id}/quotations`))
+  await page.goto(addr(`/shipments/${id}/quotations`))
   const name = main.getByPlaceholder(/forward/i).first()
   const submit = main.getByRole('button', { name: 'SUBMIT QUOTATION' })
   await name.fill('Sea Test')
@@ -1400,7 +1406,7 @@ test('a refused save is told and keeps what was typed: quotations and the status
     screenSql(
       `select string_agg(lsp_name || ' ' || status, ', ' order by lsp_name) from public.quotations where shipment_id = '${id}'`,
     )
-  await page.goto(at(`/shipments/${id}/rate-comparison`))
+  await page.goto(addr(`/shipments/${id}/rate-comparison`))
   await main.getByRole('button', { name: 'SELECT', exact: true }).first().click()
   await expect(main.getByText('✓ SELECTED')).toBeVisible()
   const before = state()
@@ -1414,7 +1420,7 @@ test('a refused save is told and keeps what was typed: quotations and the status
   await expect.poll(() => state().match(/ SELECTED/g)).toHaveLength(1) // the one chosen before is given up right after
 
   // one that is still open
-  await page.goto(at(`/shipments/${screenSql(`select id from public.shipments where reference = 'SHIP-3'`)}`))
+  await page.goto(addr(`/shipments/${screenSql(`select id from public.shipments where reference = 'SHIP-3'`)}`))
   await refuse('shipments')
   await expect(async () => {
     await main.getByRole('button', { name: 'ACTIVATE' }).click({ timeout: 1000 })
@@ -1424,7 +1430,7 @@ test('a refused save is told and keeps what was typed: quotations and the status
 
   // a page that cannot be read says so, it does not show an empty form
   screenSql('revoke select on public.bl_checks from authenticated')
-  await page.goto(at(`/shipments/${id}/bl-check`))
+  await page.goto(addr(`/shipments/${id}/bl-check`))
   await expect(main.getByText('Something went wrong')).toBeVisible()
   screenSql('grant select on public.bl_checks to authenticated')
   await main.getByRole('button', { name: 'TRY AGAIN' }).click()
@@ -1433,8 +1439,8 @@ test('a refused save is told and keeps what was typed: quotations and the status
 
 test('the external organizations list opens with its search', async ({ page }) => {
   await signIn(page, 'platform')
-  await page.goto(at('/external-organizations?q=abc'))
-  await page.waitForURL(u => u.pathname === at('/external-organizations') && u.searchParams.get('q') === 'abc')
+  await page.goto(addr('/external-organizations?q=abc'))
+  await page.waitForURL(u => u.pathname === addr('/external-organizations') && u.searchParams.get('q') === 'abc')
   await expect(
     page
       .getByText(/^external organizations$/i)
@@ -1445,7 +1451,7 @@ test('the external organizations list opens with its search', async ({ page }) =
 
 test('a new partner needs a tax ID, or the answer that it has none', async ({ page }) => {
   await signIn(page, 'manager')
-  await page.goto(at('/external-organizations/new'))
+  await page.goto(addr('/external-organizations/new'))
   const save = page.getByRole('button', { name: 'CREATE EXTERNAL ORGANIZATION' })
   await page.getByPlaceholder('Full legal name').fill('Tax Question Trading')
   await expect(save).toBeDisabled()
@@ -1476,7 +1482,7 @@ test.describe('the window of one external organization', () => {
   test.setTimeout(30_000)
   const open = async (page: Page, name = 'Fresh') => {
     await signIn(page, 'manager')
-    await page.goto(at(`/external-organizations?q=${name}`))
+    await page.goto(addr(`/external-organizations?q=${name}`))
     await page
       .getByText({ Fresh: 'Fresh Vendor', Delta: 'Delta Mills' }[name] ?? name)
       .filter({ visible: true })
@@ -1610,7 +1616,7 @@ test.describe('the window of one external organization', () => {
     await part.getByRole('button', { name: /^save$/i }).click()
     await expect(part.getByRole('checkbox')).toHaveCount(0)
     await expect(part).toContainText('MKTO · Make to Order')
-    await page.goto(at('/external-organizations')) // the window is closed
+    await page.goto(addr('/external-organizations')) // the window is closed
     await page.getByLabel('Category', { exact: true }).selectOption('MKTO')
     await expect(rowOf(page, 'Category Mill')).toContainText('MKTO · Make to Order')
     await page.getByLabel('Category', { exact: true }).selectOption('RTLR')
@@ -1687,7 +1693,7 @@ test.describe('the window of one external organization', () => {
 test('the organisation: departments, functions and the people in them', async ({ page }) => {
   test.setTimeout(120_000)
   await signIn(page, 'manager')
-  await page.goto(at('/organisation'))
+  await page.goto(addr('/organisation'))
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   const says = (text: string | RegExp) => expect(page.getByText(text).last()).toBeVisible()
   const drawer = page.getByRole('dialog')
@@ -1791,7 +1797,7 @@ test('a portal admin edits every detail of an organization, also of one in the g
     select core.org_create('Quiet Weavers', null, 'EG', null, null)
       where not exists (select 1 from core.organizations where legal_name_en like 'Quiet Weavers%')`)
   await signIn(page, 'platform')
-  await page.goto(at('/platform/organizations'))
+  await page.goto(addr('/platform/organizations'))
   const says = (text: string | RegExp) => expect(page.getByText(text).last()).toBeVisible()
   await page.getByRole('button', { name: 'EXPAND', exact: true }).click()
   await expect(page.getByRole('button', { name: /Delta Mills/ })).toBeVisible()
@@ -1848,7 +1854,7 @@ test('a portal admin edits every detail of an organization, also of one in the g
 
   // it has no people or departments yet; the address of the page opens it again
   const id = screenSql(`select organization_id from core.organizations where legal_name_en like 'Quiet Weavers%'`)
-  await page.goto(at(`/platform/organizations?company=${id}`))
+  await page.goto(addr(`/platform/organizations?company=${id}`))
   await expect(page.getByText('QUIET WEAVERS LTD', { exact: true })).toBeVisible()
   await expect(page.getByText(/^PEOPLE · /)).toHaveCount(0)
 })
@@ -1873,7 +1879,7 @@ test('the people of an organization: added, changed, switched off, removed and r
   })
   page.on('dialog', d => d.accept())
   await signIn(page, 'platform')
-  await page.goto(at('/platform/organizations'))
+  await page.goto(addr('/platform/organizations'))
   await page.getByRole('button', { name: 'EXPAND', exact: true }).click()
   await page.getByRole('button', { name: /Delta Mills/ }).click()
   await page.getByText(/^PEOPLE · \d/).click() // the title opens the card
@@ -1973,7 +1979,7 @@ test('users and logins: a link to a person, filters, a new role and a new passwo
   })
   await signIn(page, 'platform')
   const uma = screenSql(`select md5('Uma User')::uuid`)
-  await page.goto(at(`/admin/access?user=${uma}`))
+  await page.goto(addr(`/admin/access?user=${uma}`))
   const row = (name: string) => page.locator('tr', { has: page.locator('td', { hasText: new RegExp(`^${name}`) }) })
   const press = (name: string, button: string) => row(name).getByRole('button', { name: button, exact: true }).click()
   const count = page.getByText(/^\d+ (PERSON|PEOPLE) IN \d+ ORGANIZATIONS?$/)
@@ -2027,7 +2033,7 @@ test('the organisation page says so when it cannot be read, and asks again', asy
       : r.continue(),
   )
   await signIn(page, 'manager')
-  await page.goto(at('/organisation'))
+  await page.goto(addr('/organisation'))
   const main = page.getByRole('main')
   // the steps of a department are not known: the department is not offered as free to delete
   for (const name of ['assignment_counts', 'fn_org_tree']) {
@@ -2045,7 +2051,7 @@ test('the organisation page says so when it cannot be read, and asks again', asy
 
 test('the organisation page shows the organization that was chosen last', async ({ page }) => {
   await signIn(page, 'platform')
-  await page.goto(at('/organisation'))
+  await page.goto(addr('/organisation'))
   const people = page.getByText(/^\d+ DEPARTMENTS? ·/).first()
   await expect(people).toBeVisible()
   const nile = screenSql(`select tenant_id from public.users where username = 'manager'`)
@@ -2095,7 +2101,7 @@ test.describe('the bill of material', () => {
   test('it is written, checked, approved, calculated, versioned and retired', async ({ page }) => {
     test.setTimeout(90_000)
     await signIn(page, 'other_manager')
-    await page.goto(at('/admin/goods&services/recipes'))
+    await page.goto(addr('/admin/goods&services/recipes'))
     await page.getByRole('button', { name: '+ CAKE1' }).click()
     const drawer = page.getByRole('dialog')
     const field = (label: RegExp) => drawer.getByLabel(label)
@@ -2204,7 +2210,7 @@ test.describe('the shared inbox', () => {
 
   const open = async (page: Page) => {
     await signIn(page, 'other_manager')
-    await page.goto(at('/inbox/shared'))
+    await page.goto(addr('/inbox/shared'))
     const mail = (subject: string) => page.getByRole('button', { name: new RegExp(subject) })
     await expect(mail('Rates to Hamburg')).toBeVisible()
     return mail
@@ -2407,7 +2413,7 @@ test.describe('the shared inbox', () => {
     await page.route('**/rpc/fn_email_my_mailboxes*', r =>
       r.fulfill({ status: 500, json: { message: 'Mailboxes not known now' } }),
     )
-    await page.goto(at('/inbox/shared'))
+    await page.goto(addr('/inbox/shared'))
     // the page brings the mailboxes: a refusal to the browser afterwards takes nothing away (without them: tests/unit/inboxPage.test.ts)
     const mail = (subject: string) => page.getByRole('button', { name: new RegExp(subject) })
     await expect(mail('Rates to Hamburg')).toBeVisible()
@@ -2531,7 +2537,7 @@ test.describe('the documentation library', () => {
     const body = page.locator('.byk-docs-body')
     // on a slow machine the start page may still be opening after the sign-in, and stops or replaces this one
     await expect(async () => {
-      await page.goto(at(`/documentation?doc=${doc}`))
+      await page.goto(addr(`/documentation?doc=${doc}`))
       await expect(body).not.toBeEmpty()
     }).toPass({ timeout: 40_000 })
     return { nav: page.locator('.byk-docs-nav'), body }
@@ -2623,7 +2629,7 @@ test.describe('the documentation library', () => {
 test('the speed that a person gets reaches the SPEED screen, without who it was', async ({ browser }) => {
   const person = await (await browser.newContext()).newPage()
   await signIn(person, 'purchaser')
-  await person.goto(at('/shipments'))
+  await person.goto(addr('/shipments'))
   await person.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {})
   // switching to another app or tab sends the numbers
   const answer = person.waitForResponse('**/api/speed')
@@ -2638,7 +2644,7 @@ test('the speed that a person gets reaches the SPEED screen, without who it was'
 
   const admin = await (await browser.newContext()).newPage()
   await signIn(admin, 'platform')
-  await admin.goto(at('/admin/speed'))
+  await admin.goto(addr('/admin/speed'))
   await admin.getByText('PAGES, AS PEOPLE GET THEM').click() // the title opens the card
   await expect(admin.getByRole('cell', { name: '/shipments', exact: true }).first()).toBeVisible()
   await expect(admin.getByText('First answer of the server').first()).toBeVisible()
@@ -2652,7 +2658,7 @@ test('ENGINEERING HEALTH shows measured values to the Super Admin, and does not 
   screenSql(`insert into audit.engineering_health (day, key, value, n) values
       (current_date - 2, 'infra.db_mb', 10, 1), (current_date - 1, 'infra.db_mb', 12, 1) on conflict do nothing`)
   await signIn(page, 'engineer')
-  await page.goto(at('/admin'))
+  await page.goto(addr('/admin'))
   await page.getByRole('link', { name: /ENGINEERING HEALTH/ }).click()
   await expect(page.getByRole('heading', { name: 'ENGINEERING HEALTH' })).toBeVisible()
   await expect(page.getByText(/^[\d.]+ \/ 100$/)).toBeVisible()
@@ -2672,10 +2678,10 @@ test('ENGINEERING HEALTH shows measured values to the Super Admin, and does not 
 
   const other = await (await browser.newContext()).newPage()
   await signIn(other, 'platform')
-  await other.goto(at('/admin'))
+  await other.goto(addr('/admin'))
   await expect(other.getByRole('link', { name: /DATA QUALITY/ })).toBeVisible()
   await expect(other.getByRole('link', { name: /ENGINEERING HEALTH/ })).toHaveCount(0)
-  const answer = await other.goto(at('/admin/engineering-health'))
+  const answer = await other.goto(addr('/admin/engineering-health'))
   expect(answer?.status()).toBe(404)
   await expect(other.getByText('ENGINEERING HEALTH')).toHaveCount(0)
 })
@@ -2699,7 +2705,7 @@ test('My MAP as the start page: full screen after signing in, from CONTINUE, and
   const isFull = () => page.evaluate(() => !!document.fullscreenElement)
   const map = page.locator('.byk-mapwrap')
   await signIn(page, 'manager')
-  expect(new URL(page.url()).pathname).toBe(at('/my-map/full'))
+  expect(new URL(page.url()).pathname).toBe(addr('/my-map/full'))
   expect(await isFull()).toBe(true)
   // the map covers the whole window, the side menu too
   const size = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }))
@@ -2708,14 +2714,14 @@ test('My MAP as the start page: full screen after signing in, from CONTINUE, and
   await expect.poll(isFull).toBe(false)
   await expect.poll(async () => (await map.boundingBox())?.x).toBeGreaterThan(0)
 
-  await page.goto(at('/login'))
+  await page.goto(addr('/login'))
   await page.getByRole('button', { name: 'CONTINUE', exact: true }).click()
-  await page.waitForURL('**' + at('/my-map/full'))
+  await page.waitForURL('**' + addr('/my-map/full'))
   await expect.poll(isFull).toBe(true)
 
   // after a reload (or Google, LinkedIn) the browser waits for a click
   await page.evaluate(() => document.exitFullscreen())
-  await page.goto(at('/my-map/full'))
+  await page.goto(addr('/my-map/full'))
   await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {})
   expect(await isFull()).toBe(false)
   await map.click({ position: { x: 700, y: 500 } })
@@ -2731,25 +2737,25 @@ test('My MAP is only for managers and portal admins, who alone filter by Portal 
   for (const who of ['map_inside', 'map_outside']) {
     await signIn(page, who)
     for (const path of ['/my-map', '/my-map/full']) {
-      await page.goto(at(path))
+      await page.goto(addr(path))
       await page.waitForURL(u => !u.pathname.startsWith('/my-map'))
     }
     await expect(page.getByRole('navigation').first(), who).toBeVisible()
     await expect(link, who).toHaveCount(0)
-    await page.goto(at('/settings'))
+    await page.goto(addr('/settings'))
     await expect(page.getByRole('button', { name: 'APPEARANCE SETTINGS', exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: 'MY MAP SETTINGS', exact: true })).toHaveCount(0)
     await page.context().clearCookies()
   }
   const filter = page.getByLabel('Portal Customer')
   await signIn(page, 'manager')
-  await page.goto(at('/my-map'))
+  await page.goto(addr('/my-map'))
   await expect(page.locator('.byk-mapwrap')).toBeVisible()
   await expect(link.first()).toBeVisible()
   await expect(filter).toHaveCount(0)
   await page.context().clearCookies()
   await signIn(page, 'platform')
-  await page.goto(at('/my-map/full'))
+  await page.goto(addr('/my-map/full'))
   await expect(filter).toBeVisible()
   await expect(filter.locator('option').first()).toHaveText('All Portal Customers')
   const asked = page.waitForRequest(r => r.url().includes('fn_my_map') && /"p_company":"/.test(r.postData() || ''))
@@ -2760,8 +2766,8 @@ test('My MAP is only for managers and portal admins, who alone filter by Portal 
 
 test('the start address opens the usual page when no start page is chosen', async ({ page }) => {
   await signIn(page, 'manager')
-  await page.goto(at('/start'))
-  expect(new URL(page.url()).pathname).toContain(at('/inbox'))
+  await page.goto(addr('/start'))
+  expect(new URL(page.url()).pathname).toContain(addr('/inbox'))
 })
 
 test('a description typed in Arabic is shown in the language of each viewer', async ({ browser }) => {
@@ -2770,7 +2776,7 @@ test('a description typed in Arabic is shown in the language of each viewer', as
     await context.addCookies([{ name: 'byk_lang', value: lang, domain: 'localhost', path: '/' }])
     const page = await context.newPage()
     await signIn(page, 'manager')
-    await page.goto(at('/admin/goods&services'))
+    await page.goto(addr('/admin/goods&services'))
     return page
   }
   const arabic = await open('ar')
@@ -2809,7 +2815,7 @@ test('organizations: the list, a new one, and an external organization that beco
       from core.organizations g, core.organizations n where g.legal_name_en = 'Grow Delta' and n.legal_name_en = 'Nile Foods'`)
   addPerson('grow_admin', 'portal_admin', 'platform') // it acts as a Logistics Manager
   await signIn(page, 'grow_admin')
-  await page.goto(at('/platform/organizations'))
+  await page.goto(addr('/platform/organizations'))
   await page.getByRole('button', { name: 'EXPAND', exact: true }).click()
   const main = page.getByRole('main')
   const item = (name: string) => main.getByRole('button', { name: new RegExp(`${name} \\d+ USERS`) })
@@ -2896,7 +2902,7 @@ test('organizations: the list, a new one, and an external organization that beco
   await expect(drawer.getByText('Nile Foods')).toBeVisible()
   await expect(drawer.getByText('WAITING', { exact: true })).toBeVisible()
   await drawer.getByRole('button', { name: 'ANSWER AS ITS LOGISTICS MANAGER' }).click()
-  await page.waitForURL('**' + at('/connections'))
+  await page.waitForURL('**' + addr('/connections'))
   await expect(page.getByText('WAITS FOR YOUR ANSWER')).toBeVisible()
   await expect(page.getByText('It has your organization as a vendor.')).toBeVisible()
   await page.getByPlaceholder('Message to them (optional)').fill('Welcome')
@@ -2905,7 +2911,7 @@ test('organizations: the list, a new one, and an external organization that beco
   await expect(page.getByText('“Welcome”')).toBeVisible()
   await expect(page.getByRole('button', { name: 'ACCEPT', exact: true })).toHaveCount(0)
   screenSql(`delete from public.act_as_manager_sessions where user_id = md5('grow_admin')::uuid`)
-  await page.goto(at('/platform/organizations'))
+  await page.goto(addr('/platform/organizations'))
   await page.getByRole('button', { name: 'EXPAND', exact: true }).click()
   await page.getByPlaceholder('Search name or Tax ID…').fill('grow')
   await item('Grow Delta').click()
@@ -2935,7 +2941,7 @@ test('departments and functions: added once, renamed, removed, and an unread lis
   await page.route('**/rpc/assignment_counts', r =>
     refuse ? r.fulfill({ status: 500, json: { message: 'Steps cannot be counted now' } }) : r.continue(),
   )
-  await page.goto(at('/platform/organizations'))
+  await page.goto(addr('/platform/organizations'))
   await unfold()
   await main.getByRole('button', { name: /Other Trading \d+ USERS/ }).click()
   await expect(button('+ NEW DEPARTMENT')).toBeVisible()
@@ -3017,7 +3023,7 @@ test('department portals: one for each department, all together, filters, and ac
   }
 
   await signIn(page, 'manager')
-  await page.goto(at('/portal'))
+  await page.goto(addr('/portal'))
   await title('ALL MY DEPARTMENTS')
   await expect(portal(/^ALL MY DEPARTMENTS\s*\d+\s*1 LATE$/)).toHaveAttribute('aria-pressed', 'true')
   await open()
@@ -3054,7 +3060,7 @@ test('department portals: one for each department, all together, filters, and ac
     await r.continue()
   })
   await signIn(page, 'platform')
-  await page.goto(at('/portal'))
+  await page.goto(addr('/portal'))
   await expect(page.getByText(/YOU ARE NOT IN A DEPARTMENT YET/)).toBeVisible()
   const acting = page.getByRole('combobox', { name: /myself/ })
   const late = page.waitForResponse(
@@ -3082,7 +3088,7 @@ test('the portal search: keys, completion, kinds, last searches, and nothing old
     await r.fulfill({ json: { hits } }).catch(() => {}) // the page may have stopped waiting
   })
   await signIn(page, 'platform')
-  await page.goto(at('/tenants'))
+  await page.goto(addr('/tenants'))
   await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {})
   const box = page.getByRole('combobox', { name: 'Search the portal' })
   const list = page.locator('#byk-search-list')
@@ -3120,7 +3126,7 @@ test('the portal search: keys, completion, kinds, last searches, and nothing old
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('ArrowUp')
   await page.keyboard.press('Enter')
-  await page.waitForURL('**' + at('/admin/master-data'))
+  await page.waitForURL('**' + addr('/admin/master-data'))
   await expect(box).toHaveValue('')
   await box.click()
   await page.getByRole('button', { name: 'master data', exact: true }).click()
@@ -3136,7 +3142,7 @@ test('my profile: details, and a new password that keeps what is typed and refus
     r.fulfill({ body: `${leaked.slice(5)}:7`, headers: { 'access-control-allow-origin': '*' } }),
   )
   await signIn(page, 'seller')
-  await page.goto(at('/profile'))
+  await page.goto(addr('/profile'))
   const main = page.getByRole('main')
   const button = (name: string) => main.getByRole('button', { name, exact: true })
   const says = (text: string) => expect(main.getByText(text, { exact: true }).last()).toBeVisible()
@@ -3184,7 +3190,7 @@ test('my profile of the Super Admin: the own department is saved, and the own e-
   screenSql(`insert into public.departments (organization_id, name)
     select u.tenant_id, d from public.users u, unnest(array['Portal desk', 'Portal support']) d where u.username = 'owner_of_all'`)
   await signIn(page, 'owner_of_all')
-  await page.goto(at('/profile'))
+  await page.goto(addr('/profile'))
   const main = page.getByRole('main')
   await expect(main.getByText(/managed by your admin/)).toHaveCount(0)
   const save = main.getByRole('button', { name: 'SAVE DETAILS' })
@@ -3206,7 +3212,7 @@ test('my profile of the Super Admin: the own department is saved, and the own e-
 test('the statuses of a shipment: the Super Admin chooses the events that lead to each', async ({ page }) => {
   addPerson('status_keeper', 'super_admin', 'platform')
   await signIn(page, 'status_keeper')
-  await page.goto(at('/settings?open=shipment-status'))
+  await page.goto(addr('/settings?open=shipment-status'))
   const released = page.getByRole('region', { name: 'Released', exact: true })
   await expect(released.getByRole('button', { name: 'Released', exact: true })).toBeVisible()
   await expect(page.getByRole('region', { name: 'Arrived', exact: true })).toBeVisible()
@@ -3222,7 +3228,7 @@ test('the dates of the status: the loading is entered on the page of the shipmen
     select (jsonb_populate_record(null::public.shipments, to_jsonb(s) || jsonb_build_object('id', '${id}', 'reference', 'DATES-1', 'status', 'IN_PROGRESS', 'completed_at', null))).*
     from public.shipments s where s.reference = 'SHIP-3'`)
   await signIn(page, 'manager')
-  await page.goto(at(`/shipments/${id}?tab=TRACKING`))
+  await page.goto(addr(`/shipments/${id}?tab=TRACKING`))
   // the other cards of the page are closed, so there is one button of each name
   const edit = page.getByRole('main').getByRole('button', { name: 'EDIT', exact: true })
   await expect(async () => {
@@ -3246,7 +3252,7 @@ test('sessions: who is signed in, the devices, and signing somebody out everywhe
     insert into public.user_sessions (session_id, user_id, device_class, user_agent, ip)
       select id, user_id, 'mobile', 'Mozilla/5.0 (iPhone; like Mac OS X) Version/17 Safari/604', '10.1.2.3' from s`)
   await signIn(page, 'platform')
-  await page.goto(at('/admin/sessions'))
+  await page.goto(addr('/admin/sessions'))
   const main = page.getByRole('main')
   const row = main.getByRole('row').filter({ hasText: 'phone_person' })
   const open = async () => {
@@ -3282,7 +3288,7 @@ test('translation audit: filters, a correction that stays open, and the last pag
   screenSql(`insert into public.name_translations (en, kind, source, ar)
     select 'Zz audit ' || lpad(n::text, 3, '0'), 'name', 'ai', 'كلمة' from generate_series(1, 101) n`)
   await signIn(page, 'auditor')
-  await page.goto(at('/admin/translations'))
+  await page.goto(addr('/admin/translations'))
   const main = page.getByRole('main')
   /** The card and the table start closed: open them until the row is there. */
   const open = async (n: string) => {
@@ -3339,7 +3345,7 @@ test('orders: filters, a new order, cancel and reopen, the order of a customer, 
   const drawer = page.getByRole('dialog')
 
   await signIn(page, 'manager')
-  await page.goto(at('/orders/purchase'))
+  await page.goto(addr('/orders/purchase'))
   await expect(row('PO-2')).toContainText('CANCELLED')
   await main.getByLabel('Status').selectOption({ label: 'OPEN' })
   await expect(row('PO-2')).toHaveCount(0)
@@ -3370,7 +3376,7 @@ test('orders: filters, a new order, cancel and reopen, the order of a customer, 
   // the vendor sees the order as the one of its Portal Customer
   await page.context().clearCookies()
   await signIn(page, 'delta_manager')
-  await page.goto(at('/orders/sales'))
+  await page.goto(addr('/orders/sales'))
   await expect(row('PO-1')).toContainText(/LINKED · YOUR SO SO-77/)
   await row('PO-1').click()
   await expect(main.getByText(/It is theirs, so it is read-only here/)).toBeVisible()
@@ -3394,7 +3400,7 @@ test('orders: filters, a new order, cancel and reopen, the order of a customer, 
     await r.continue()
   })
   await signIn(page, 'platform')
-  await page.goto(at('/orders/purchase'))
+  await page.goto(addr('/orders/purchase'))
   await expect(row('PO-1')).toHaveCount(1)
   const late = page.waitForResponse(r => r.url().includes('purchase_orders') && r.url().includes(nile))
   await main.getByLabel('Organization', { exact: true }).selectOption({ label: 'Nile Foods' })
@@ -3430,7 +3436,7 @@ test('system tools: a new tool, the choices of a field, the AI, a copy, switchin
   )
   page.on('dialog', d => d.accept())
   await signIn(page, 'toolsmith')
-  await page.goto(at('/admin/tools'))
+  await page.goto(addr('/admin/tools'))
   const main = page.getByRole('main')
   const drawer = page.getByRole('dialog')
   /** The card of one tool: the smallest box with its code and its buttons. */
@@ -3495,7 +3501,7 @@ test('customs: a declaration from an invoice, its links, late answers and a wind
   page,
 }) => {
   await signIn(page, 'manager')
-  await page.goto(at('/customs'))
+  await page.goto(addr('/customs'))
   const form = page.getByRole('dialog')
   const field = (name: string) => form.getByLabel(name, { exact: true })
   const lines = form.locator('tbody tr')
@@ -3621,7 +3627,7 @@ test('ports of a declaration: filed inland and discharged at the port, both need
       `select concat_ws(' ', status, customs_office, discharge_place) from cst.declaration where declaration_no = '${no}'`,
     )
   await signIn(page, 'manager')
-  await page.goto(at('/customs'))
+  await page.goto(addr('/customs'))
   await main.getByRole('button', { name: 'EXPAND' }).click()
   const row = main.locator('tbody tr', { hasText: no })
   await expect(row.getByText('MISSING')).toHaveCount(2)
@@ -3650,7 +3656,7 @@ test('order editor: small amounts, a new goods/service, a new external organizat
     await expect(field).toHaveValue(text)
   }
   await signIn(page, 'manager')
-  await page.goto(at('/orders/purchase'))
+  await page.goto(addr('/orders/purchase'))
   await page.getByRole('button', { name: 'NEW PO', exact: true }).click()
 
   // an amount below one is kept as it is typed
@@ -3709,7 +3715,7 @@ test('order upload: matching the columns, the check, the import, and a file read
   const upload = (name: string, text: string) =>
     page.locator('input[type="file"]').setInputFiles({ name, mimeType: 'text/csv', buffer: Buffer.from(text) })
   await signIn(page, 'manager')
-  await page.goto(at('/orders/purchase'))
+  await page.goto(addr('/orders/purchase'))
   await expect(page.getByRole('button', { name: 'NEW PO', exact: true })).toBeVisible()
 
   // a report of another system: its titles are recognised, and what is missing is named
@@ -3811,7 +3817,7 @@ test('goods and services: a new one, a change in another language, the filters a
   const search = main.getByPlaceholder('Search code, description, barcode or HS…')
   const hs = screenSql(`select min(hs_code) from goods_services.hs_code where length(hs_code) >= 6`)
   await signIn(page, 'manager')
-  await page.goto(at('/admin/goods&services'))
+  await page.goto(addr('/admin/goods&services'))
 
   for (const [code, name] of [
     ['SCRN-ONE', 'First screen thing'],
@@ -3896,7 +3902,7 @@ test('goods and services setup: categories, routings, price lists and sites are 
   }
   await signIn(page, 'manager')
 
-  await page.goto(at('/admin/goods&services/setup?tab=categories'))
+  await page.goto(addr('/admin/goods&services/setup?tab=categories'))
   await button('+ NEW CATEGORY').click()
   await expect(drawer.getByRole('button', { name: 'SAVE', exact: true })).toBeDisabled()
   await expect(drawer.getByRole('button', { name: 'REMOVE' })).toHaveCount(0)
@@ -4011,7 +4017,7 @@ test('goods and services setup: nothing of one price list, type or organization 
   await signIn(page, 'manager')
 
   // prices: the default list first; a late answer for the list that was left changes nothing
-  await page.goto(at('/admin/goods&services/setup?tab=prices'))
+  await page.goto(addr('/admin/goods&services/setup?tab=prices'))
   await unfold()
   await expect(line('ONLY-LISTB')).toBeVisible()
   await main.getByRole('button', { name: /^LISTA/ }).click()
@@ -4104,7 +4110,7 @@ test('goods and services setup: nothing of one price list, type or organization 
 
 test('goods and services setup: another organization starts with nothing of the one before', async ({ page }) => {
   await signIn(page, 'platform')
-  await page.goto(at('/admin/goods&services/setup?tab=stock'))
+  await page.goto(addr('/admin/goods&services/setup?tab=stock'))
   const main = page.getByRole('main')
   const drawer = page.getByRole('dialog')
   const choice = main.locator('select').first()
@@ -4157,7 +4163,7 @@ test('sizes and colours: a list, a style with its variants, a pack and quantitie
     }).toPass()
   }
   await signIn(page, 'manager')
-  await page.goto(at('/admin/goods&services/setup'))
+  await page.goto(addr('/admin/goods&services/setup'))
   await button('SIZES & COLOURS').click()
 
   // a list of sizes, put in order
@@ -4244,7 +4250,7 @@ test('the AI manager page: a legal update is logged and reviewed, and a refresh 
   const main = page.getByRole('main')
   await signIn(page, 'teacher')
   await page.clock.install()
-  await page.goto(at('/platform/learning'))
+  await page.goto(addr('/platform/learning'))
   await main.getByRole('button', { name: 'LOG AN UPDATE' }).click()
   await drawer.getByLabel('TITLE').fill('Circular on test goods')
   await drawer.getByLabel('REFERENCE').fill('77')
@@ -4297,7 +4303,7 @@ test('e-mail setup: servers that were typed stay, only what stands in the form c
     await r.fulfill({ json: { ok: true, imap: { ok: true }, smtp: { ok: true } } })
   })
   await signIn(page, 'manager')
-  await page.goto(at('/settings?open=e-mail'))
+  await page.goto(addr('/settings?open=e-mail'))
   await expect(main.getByRole('button', { name: 'Expand', exact: true }).first()).toBeVisible()
   await main.getByText('MY EMAIL · PERSONAL INBOX').click() // the part starts folded
   await main.locator('#personal').getByRole('button', { name: 'CONNECT', exact: true }).click()
@@ -4327,7 +4333,7 @@ test('e-mail setup: servers that were typed stay, only what stands in the form c
   screenSql(`insert into public.user_mailboxes (user_id, organization_id, email_address, provider, sync_status, is_active)
     select u.id, u.tenant_id, 'mine@nile.example', 'imap', 'pending', true from public.users u
       join auth.users a on a.id = u.id where a.email = 'manager@example.com'`)
-  await page.goto(at('/settings?open=e-mail'))
+  await page.goto(addr('/settings?open=e-mail'))
   await expect(main.getByRole('button', { name: 'Expand', exact: true }).first()).toBeVisible()
   await main.getByText('MY EMAIL · PERSONAL INBOX').click()
   const mine = main.locator('#personal')
@@ -4348,7 +4354,7 @@ test('WhatsApp: a phone is linked, stays shown without an answer, and the search
   screenSql(`insert into public.wa_messages (user_id, organization_id, direction, kind, body, status, phone)
     select id, tenant_id, 'in', 'text', 'Photo of the seal', 'received', '201001234567' from public.users where id = ${me}`)
   await signIn(page, 'manager')
-  await page.goto(at('/settings?open=whatsapp'))
+  await page.goto(addr('/settings?open=whatsapp'))
   await expect(main.getByRole('button', { name: 'Expand', exact: true }).first()).toBeVisible()
   await main.getByText('MY WHATSAPP', { exact: true }).click()
   await main.getByLabel('MOBILE NUMBER ON WHATSAPP').fill('+20 100 123 4567')
@@ -4374,7 +4380,7 @@ test('WhatsApp: a phone is linked, stays shown without an answer, and the search
   await expect(main.getByText('✓ LINKED')).toBeVisible()
   await expect(alert).not.toBeChecked()
 
-  await page.goto(at('/whatsapp'))
+  await page.goto(addr('/whatsapp'))
   await expect(main.getByRole('button', { name: 'Expand', exact: true }).first()).toBeVisible()
   await main.getByPlaceholder('Search…').fill('nothing like this')
   await main.getByText(/WHATSAPP MESSAGES · \d+$/).click()
@@ -4400,7 +4406,7 @@ test('WHATSAPP SETUP: keys that Meta refuses are not saved, and after saving the
     await r.fulfill({ json: { saved: ready, checks } })
   })
   await signIn(page, 'platform')
-  await page.goto(at('/settings?open=whatsapp'))
+  await page.goto(addr('/settings?open=whatsapp'))
   await expect(main.getByRole('button', { name: 'Expand', exact: true }).first()).toBeVisible()
   await main.getByText(/^ByKONSOL WHATSAPP NUMBER/).click()
   const save = main.getByRole('button', { name: 'TEST AND SAVE' })
@@ -4438,7 +4444,7 @@ test('WECOM: a manager answers within the limit, names the person and files the 
     await r.fulfill({ json: { ok: true } })
   })
   await signIn(page, 'manager')
-  await page.goto(at('/wecom'))
+  await page.goto(addr('/wecom'))
   await main.getByText('YOUR WECHAT LINK').click()
   await expect(main.getByRole('img', { name: 'QR code for WeChat' })).toBeVisible()
   await main.getByRole('button', { name: /^Li/ }).click()
@@ -4495,7 +4501,7 @@ test('WECOM SETUP: the corp id gives the callback values, keys that WeCom refuse
     await r.fulfill({ json: { ok: true, accounts: [one] } })
   })
   await signIn(page, 'platform')
-  await page.goto(at('/settings?open=wecom'))
+  await page.goto(addr('/settings?open=wecom'))
   await main.getByText(/^WECOM CONNECTION/).click()
   const save = main.getByRole('button', { name: 'TEST AND SAVE' })
   await expect(save).toBeDisabled()
@@ -4543,7 +4549,7 @@ test('external organizations: those waiting for approval are found on any page, 
   })
   partnerRights()
   await signIn(page, 'manager')
-  await page.goto(at('/external-organizations'))
+  await page.goto(addr('/external-organizations'))
   await expect(main.getByText('Listed 1', { exact: true })).toBeVisible()
   await main.getByRole('button', { name: /^WAITING FOR APPROVAL/i }).click()
   await expect.soft(main.getByText('Listed 101', { exact: true })).toBeVisible()
@@ -4604,7 +4610,7 @@ test('the legal registry page: no answer is told and can be asked again, and a q
   const refuse = (r: Route) => r.fulfill({ status: 400, json: { message: 'Not now' } })
   await signIn(page, 'jurist')
   await page.route('**/rpc/fn_lex_dashboard*', refuse)
-  await page.goto(at('/platform/learning/legal'))
+  await page.goto(addr('/platform/learning/legal'))
   const again = main.getByRole('button', { name: 'TRY AGAIN' })
   await expect.soft(again).toBeVisible()
   await page.unroute('**/rpc/fn_lex_dashboard*')
@@ -4669,7 +4675,7 @@ test('the legal registry page: the newest search counts, and an instrument that 
       : r.fulfill({ json: { current: row('LAW-new'), changes: [], history: [] } }),
   )
   await signIn(page, 'legal_reader')
-  await page.goto(at('/platform/learning/legal'))
+  await page.goto(addr('/platform/learning/legal'))
   const search = main.getByPlaceholder(/^Number, id or title/)
   await expect(async () => {
     if (!(await search.isVisible())) await main.getByText('REGISTRY', { exact: true }).click()
@@ -4708,7 +4714,7 @@ test('the type of an organization, the AI key and the recovery e-mail say when t
   /** The first answer is a refusal; asked again it comes, and then the page shows this */
   const lost = async (rpc: string, address: string, then: Locator, opens = async () => {}) => {
     await page.route(`**/rpc/${rpc}`, r => r.fulfill({ status: 400, json: { message: 'Not now' } }))
-    await page.goto(at(address))
+    await page.goto(addr(address))
     await opens()
     await expect(main.getByText('Not now')).toBeVisible()
     await page.unroute(`**/rpc/${rpc}`)
@@ -4737,7 +4743,7 @@ test('the legal registry page: sources, search words, links and messages are add
     await expect(page.getByText('✗ Not now')).toBeVisible()
   }
   await signIn(page, 'legal_clerk')
-  await page.goto(at('/platform/learning/legal'))
+  await page.goto(addr('/platform/learning/legal'))
   const unfold = (title: RegExp | string, inside: Locator) =>
     expect(async () => {
       if (!(await inside.isVisible())) await main.getByText(title).first().click()
@@ -4841,7 +4847,7 @@ test('a shipment is shared: an organization is added, starts its own process, an
     refuse ? r.fulfill({ status: 500, json: { message: 'Messages not known now' } }) : r.continue(),
   )
   await signIn(page, 'manager')
-  await page.goto(at(`/shipments/${shipment}`))
+  await page.goto(addr(`/shipments/${shipment}`))
 
   // messages of the shipment: not read is not the same as none
   await expect(main.getByText('Messages not known now')).toBeVisible()
@@ -4869,7 +4875,7 @@ test('a shipment is shared: an organization is added, starts its own process, an
   // that organization sees only the shared part, and starts its own process
   await page.context().clearCookies()
   await signIn(page, 'delta_manager')
-  await page.goto(at(`/shipments/${shipment}`))
+  await page.goto(addr(`/shipments/${shipment}`))
   await expect(main.getByText('SHARED BY NILE FOODS')).toBeVisible()
   await expect(main.getByText('Seal is broken')).toHaveCount(0)
   await unfold()
@@ -4886,10 +4892,10 @@ test('a shipment is shared: an organization is added, starts its own process, an
   await main.getByRole('button', { name: 'START OUR PROCESS' }).click()
   await expect(page).not.toHaveURL(new RegExp(shipment))
   await expect(main.getByText('SHARE-1').first()).toBeVisible()
-  await page.goto(at(`/shipments/${shipment}`))
+  await page.goto(addr(`/shipments/${shipment}`))
   await unfold()
   await expect(main.getByRole('link', { name: 'OPEN OUR STEPS' })).toBeVisible()
-  await page.goto(at('/shipments/no-such-shipment'))
+  await page.goto(addr('/shipments/no-such-shipment'))
   await expect(page.getByText(/404|not found/i).first()).toBeVisible()
 })
 
@@ -4902,7 +4908,7 @@ test('the documents of a shipment: shown on its page and printed one by one', as
   const main = page.getByRole('main')
   await page.context().addInitScript(() => void (window.print = () => {}))
   await signIn(page, 'manager')
-  await page.goto(at(`/shipments/${id}?tab=DOCUMENTS`))
+  await page.goto(addr(`/shipments/${id}?tab=DOCUMENTS`))
   await page.waitForLoadState('networkidle')
   await main.getByText('SHIPMENT DOCUMENTS').click()
   await main.getByRole('button', { name: 'SHOW', exact: true }).first().click()
@@ -4949,7 +4955,7 @@ test('the e-mails of a shipment: no answer is not the same as no e-mails, and th
     `select s.id from public.shipments s join public.users u on u.tenant_id = s.tenant_id where u.username = 'manager' order by s.id limit 1`,
   )
   await signIn(page, 'manager')
-  await page.goto(at(`/shipments/${shipment}?tab=DOCUMENTS`))
+  await page.goto(addr(`/shipments/${shipment}?tab=DOCUMENTS`))
   const gate = main.getByRole('link', { name: 'Gate pass' })
   await expect(async () => {
     if (!(await gate.isVisible())) await main.getByText('EMAILS', { exact: true }).click()
@@ -5014,7 +5020,7 @@ test('the workflow run of a shipment stays shown without an answer, and the newe
     `select s.id from public.shipments s join public.users u on u.tenant_id = s.tenant_id where u.username = 'manager' order by s.id limit 1`,
   )
   await signIn(page, 'manager')
-  await page.goto(at(`/shipments/${shipment}`))
+  await page.goto(addr(`/shipments/${shipment}`))
   const again = main.getByRole('button', { name: 'TRY AGAIN', exact: true })
   const panel = main.getByText(/^WORKFLOW RUN/)
   const boxName = main.getByText('Wait for the gate', { exact: true }).first()
@@ -5080,7 +5086,7 @@ test('the form of a step: every kind of field, files, a lookup, and what is type
       select '${step}', t.id('NILE'), id from public.departments where organization_id = t.id('NILE') and name = 'Purchasing'`)
   await signIn(page, 'purchaser')
   await page.route('**/rpc/fn_step_form*', r => r.fulfill({ status: 500, json: { message: 'Down' } }))
-  await page.goto(at(`/portal/${mine}`))
+  await page.goto(addr(`/portal/${mine}`))
   await expect(page.getByRole('main').getByRole('alert')).toBeVisible()
   await expect(page.getByText(/MARK IT COMPLETED/)).toHaveCount(0) // unreadable is not "this step has no form"
   await page.unroute('**/rpc/fn_step_form*')
@@ -5170,7 +5176,7 @@ test('the form of a step: every kind of field, files, a lookup, and what is type
   // a colleague whose department does not do this step looks at it and changes nothing
   const other = await (await browser.newContext()).newPage()
   await signIn(other, 'seller')
-  await other.goto(at(`/portal/${mine}`))
+  await other.goto(addr(`/portal/${mine}`))
   await other.getByRole('main').getByText('FORM', { exact: true }).click()
   await expect(other.getByText(/^VIEW ONLY/)).toBeVisible()
   await expect(other.getByRole('main').getByRole('combobox').first()).toBeDisabled()
@@ -5203,7 +5209,7 @@ test('an external organization keeps its branches, departments and people at a c
   // what cannot be read is not "nobody has linked you"
   await page.route('**/rpc/fn_partner_my_customers*', r => r.fulfill({ status: 500, json: { message: 'Down' } }))
   await signIn(page, 'vendor_admin')
-  await page.goto(at('/external-organization-data'))
+  await page.goto(addr('/external-organization-data'))
   await expect(main.getByRole('alert')).toBeVisible()
   await expect(main.getByText(/^NO CUSTOMER HAS LINKED/)).toHaveCount(0)
   await page.unroute('**/rpc/fn_partner_my_customers*')
@@ -5325,7 +5331,7 @@ test('Master Data from a workbook: values stay under their column, rows of an or
 
   await page.route('**/rpc/mdx_access_defaults*', r => r.fulfill({ status: 500, json: { message: 'Down' } }))
   await signIn(page, 'importer')
-  await page.goto(at('/admin/master-data'))
+  await page.goto(addr('/admin/master-data'))
   await main.getByRole('button', { name: /IMPORT/ }).click()
   await choose('lists.xlsx', workbook)
   await expect(drawer.getByText('Seal shapes')).toBeVisible()
@@ -5366,7 +5372,7 @@ test('the table designer: the key stays on its column, and choices can be typed 
   const main = page.getByRole('main')
   const drawer = page.getByRole('dialog')
   await signIn(page, 'designer')
-  await page.goto(at('/admin/master-data'))
+  await page.goto(addr('/admin/master-data'))
   await main.getByRole('button', { name: '+ NEW TABLE' }).click()
   await drawer.getByLabel('CODE*', { exact: true }).fill('TSTDSN')
   await drawer.getByLabel('TITLE*', { exact: true }).fill('Seal colours')
@@ -5420,7 +5426,7 @@ test('the menu layout editor: a change made while saving stays, and no answer is
     while (!go) await new Promise(next => setTimeout(next, 50))
     await r.fulfill({ json: stored.length })
   })
-  await page.goto(at('/platform/menu'))
+  await page.goto(addr('/platform/menu'))
   const again = main.getByRole('button', { name: /^try again$/i })
   await expect.soft(again).toBeVisible()
   silent = false
@@ -5459,7 +5465,7 @@ test("the director's desk: no answer is told, and only the open list is shown", 
   const refuse = (r: Route) => r.fulfill({ status: 500, json: { message: 'no answer' } })
   await signIn(page, 'steering')
   await page.route('**/rpc/fn_director_overview*', refuse)
-  await page.goto(at('/director'))
+  await page.goto(addr('/director'))
   const again = main.getByRole('button', { name: 'TRY AGAIN' })
   await expect.soft(again).toBeVisible()
   await expect.soft(main.getByText(/No organizations are linked to you yet/)).toHaveCount(0)
@@ -5506,7 +5512,7 @@ test('the list of shipments tells how many there are, not only how many are show
       from public.users u, generate_series(1, 60) n, lateral (select * from public.shipments order by id limit 1) s
       where u.username = 'other_manager' on conflict do nothing`)
   await signIn(page, 'forwarder')
-  await page.goto(at('/shipments'))
+  await page.goto(addr('/shipments'))
   const main = page.getByRole('main')
   await expect(main.getByText('MANY-1', { exact: true })).toBeVisible()
   await expect.soft(main.getByText(/^(6\d|[7-9]\d) RECORDS/)).toBeVisible()
@@ -5517,14 +5523,14 @@ test('the list of shipments tells how many there are, not only how many are show
   await expect(main.getByRole('region')).toHaveCount(1)
   await main.getByRole('button', { name: /MANY-60/ }).click()
   await main.getByRole('link', { name: /^OPEN THE WHOLE/ }).click()
-  await page.waitForURL('**' + at('/shipments/*-*'))
+  await page.waitForURL('**' + addr('/shipments/*-*'))
 })
 
 test('SHIPMENTS: a tab for each status, and a shipment opens on the step that waits', async ({ page }) => {
   screenSql(`select t.as_person('manager'); select t.ship('TAB-RUNS'); select t.ship('TAB-DONE');
     update public.shipments set status = 'COMPLETED' where reference = 'TAB-DONE'`)
   await signIn(page, 'manager')
-  await page.goto(at('/shipments'))
+  await page.goto(addr('/shipments'))
   const main = page.getByRole('main')
   const tabs = main.getByRole('group', { name: 'STATUS' })
   // the search works in every tab: the number beside a tab says where the shipment is
@@ -5538,7 +5544,7 @@ test('SHIPMENTS: a tab for each status, and a shipment opens on the step that wa
     const id = screenSql(`select id from public.shipments where reference = '${ref}'`).trim()
     await expect(main.getByRole('link', { name: 'OPEN THE WHOLE SHIPMENT' })).toHaveAttribute(
       'href',
-      `/shipments/${id}`,
+      addr(`/shipments/${id}`),
     )
   }
   await open('TAB-DONE', /^7_DELIVERED 1$/)
@@ -5555,7 +5561,7 @@ test('0_ORDERS: orders with goods still to ship, in groups by the week of their 
       'approved_on', (now() at time zone 'Africa/Cairo')::date - 10, 'approved_by', 'Head of purchasing', 'approval_ref', 'ERP-9', 'ready_on', (now() at time zone 'Africa/Cairo')::date, 'lines', jsonb_build_array(
         jsonb_build_object('line_no', 1, 'item_code', 'UP-MAT', 'description_en', 'Flour', 'uom', 'KG', 'qty', 250, 'unit_price', 1))))) -> 'saved' -> 0 ->> 'id')::uuid)`)
   await signIn(page, 'manager')
-  await page.goto(at('/shipments'))
+  await page.goto(addr('/shipments'))
   const main = page.getByRole('main')
   await main.getByRole('searchbox').fill('WEEK-1')
   await main.getByRole('button', { name: '0_ORDERS 1' }).click()
@@ -5596,7 +5602,7 @@ test('a booking is requested blank, the service provider fills it in, and My MAP
       on conflict (shipment_id) do update set container_size = '40', container_count = 2`)
   const card = page.getByRole('main')
   await signIn(page, 'manager')
-  await page.goto(at(`/shipments/${id}?tab=BOOKING`))
+  await page.goto(addr(`/shipments/${id}?tab=BOOKING`))
   const ask = card.getByRole('button', { name: 'REQUEST A BOOKING', exact: true })
   const acid = card.getByRole('textbox', { name: 'ACID NUMBER' }) // goods into Egypt need it before the booking (docs/adr/0062)
   await expect(async () => {
@@ -5632,9 +5638,9 @@ test('a booking is requested blank, the service provider fills it in, and My MAP
   const main = there.getByRole('main')
   const fill = main.getByRole('link', { name: 'FILL IN THE DETAILS' })
   for (const at of ['/portal', '/shipments']) {
-    await there.goto(at) // SHIPMENTS starts on what is shared: a service provider has no shipments of its own
+    await there.goto(addr(at)) // SHIPMENTS starts on what is shared: a service provider has no shipments of its own
     await expect(main.getByText('BOOKING REQUESTS')).toBeVisible()
-    await expect(fill).toHaveAttribute('href', at(`/portal/bookings/${id}`))
+    await expect(fill).toHaveAttribute('href', addr(`/portal/bookings/${id}`))
   }
   await fill.click()
   const send = main.getByRole('button', { name: 'SEND THE DETAILS' })
@@ -5662,14 +5668,14 @@ test('a booking is requested blank, the service provider fills it in, and My MAP
   await main.getByRole('button', { name: 'SAVE THE CONTAINERS' }).click()
   await expect(second.getByText('CSQU3054383')).toBeVisible()
 
-  await page.goto(at(`/shipments/${id}?tab=BOOKING`))
+  await page.goto(addr(`/shipments/${id}?tab=BOOKING`))
   await expect(async () => {
     if (!(await card.getByText('Star 7').first().isVisible())) await card.getByText('STEP 4, THE JOURNEY').click()
     await expect(card.getByText('Star 7').first()).toBeVisible({ timeout: 500 })
   }).toPass()
   await expect(card.getByText('Ocean Freight')).toBeVisible()
   const onMap = page.waitForResponse(r => r.url().includes('/rpc/fn_my_map') && !r.url().includes('replay'))
-  await page.goto(at('/my-map'))
+  await page.goto(addr('/my-map'))
   const { shipments } = await (await onMap).json()
   expect(shipments.find((s: { id: string }) => s.id === id)).toMatchObject({ is_sample: false, carrier_name: 'Star 7' })
   screenSql(
@@ -5706,7 +5712,7 @@ test('service providers: trucker, broker and forwarder work on a shipment, claim
 
   // the Logistics Manager gives the trucking and the clearance
   await signIn(page, 'manager')
-  await page.goto(at(`/shipments/${id}?tab=DELIVERY`))
+  await page.goto(addr(`/shipments/${id}?tab=DELIVERY`))
   await press(
     card.getByText('SERVICE PROVIDERS', { exact: true }),
     card.getByText('CUSTOMS CLEARANCE', { exact: true }),
@@ -5726,9 +5732,9 @@ test('service providers: trucker, broker and forwarder work on a shipment, claim
   there.setDefaultTimeout(20_000)
   const main = there.getByRole('main')
   const open = async (path: string) => {
-    await there.goto(at(path))
+    await there.goto(addr(path))
     await main.getByRole('table').getByRole('link').first().click()
-    await there.waitForURL('**' + at('/provider/jobs/*'))
+    await there.waitForURL('**' + addr('/provider/jobs/*'))
   }
   const field = (name: string) => there.getByRole('dialog').getByLabel(name)
   const save = async () => {
@@ -5736,8 +5742,8 @@ test('service providers: trucker, broker and forwarder work on a shipment, claim
     await expect(there.getByRole('dialog')).toHaveCount(0)
   }
   await signIn(there, 'wheels')
-  await there.goto(at('/provider/forwarder'))
-  await there.waitForURL('**' + at('/provider/trucker')) // it is no forwarder: its own first portal opens
+  await there.goto(addr('/provider/forwarder'))
+  await there.waitForURL('**' + addr('/provider/trucker')) // it is no forwarder: its own first portal opens
   await good(there, 'the portal of the trucker')
   await main.getByRole('button', { name: 'TRUCKS & DRIVERS' }).click()
   await main.getByRole('button', { name: '+ NEW TRUCK' }).click()
@@ -5803,7 +5809,7 @@ test('service providers: trucker, broker and forwarder work on a shipment, claim
   await main.getByRole('button', { name: 'SEND TO THE CUSTOMER' }).click()
   await expect(main.getByText('SENT', { exact: true })).toBeVisible()
   await good(there, 'the claim request')
-  await page.goto(at('/claim-requests'))
+  await page.goto(addr('/claim-requests'))
   await card.getByRole('table').getByRole('link').first().click()
   await expect(card.getByText('R-77', { exact: false }).first()).toBeVisible()
   await good(page, 'the claim request of the customer')
@@ -5824,14 +5830,14 @@ test('service providers: trucker, broker and forwarder work on a shipment, claim
   await good(there, 'the invoice')
 
   // the customer accepts it, and the broker writes down the money
-  await page.goto(at('/provider-invoices'))
+  await page.goto(addr('/provider-invoices'))
   await card.getByRole('table').getByRole('link').first().click()
   await press(card.getByRole('button', { name: 'ACCEPT' }), card.getByText('ACCEPTED', { exact: true }))
   await there.reload()
   await main.getByRole('button', { name: '+ MONEY RECEIVED' }).click()
   await save()
   await expect(main.getByText('PAID', { exact: true })).toBeVisible()
-  await page.goto(at(`/shipments/${id}?tab=DELIVERY`))
+  await page.goto(addr(`/shipments/${id}?tab=DELIVERY`))
   await press(card.getByText('SERVICE PROVIDERS', { exact: true }), card.getByText('DEC-77'))
   await expect(card.getByText(/ABC 123 · Omar Road/)).toBeVisible()
 
@@ -5841,11 +5847,11 @@ test('service providers: trucker, broker and forwarder work on a shipment, claim
     localStorage.setItem('byk-appearance', JSON.stringify({ theme: 'daylight', ts: Date.now() })),
   )
   await signIn(sea, 'sea_house')
-  await sea.goto(at('/provider'))
-  await sea.waitForURL('**' + at('/provider/forwarder'))
+  await sea.goto(addr('/provider'))
+  await sea.waitForURL('**' + addr('/provider/forwarder'))
   await good(sea, 'the portal of the forwarder')
   await sea.getByRole('main').getByRole('table').getByRole('link').first().click()
-  await sea.waitForURL('**' + at('/provider/jobs/*'))
+  await sea.waitForURL('**' + addr('/provider/jobs/*'))
   await expect(sea.getByRole('main').getByText('Arrival notice sent')).toBeVisible()
   await good(sea, 'the job of the forwarder')
 })
@@ -5861,7 +5867,7 @@ test('courier: a shipment keeps its tracking number, and only a Portal Admin ask
     }).toPass()
   const save = card.getByRole('button', { name: 'SAVE', exact: true })
   await signIn(page, 'manager')
-  await page.goto(at(`/shipments/${id}?tab=TRACKING`))
+  await page.goto(addr(`/shipments/${id}?tab=TRACKING`))
   await open('EDIT')
   await card.getByLabel('TRACKING NUMBER').fill('12345 67890')
   await save.click()
@@ -5880,7 +5886,7 @@ test('courier: a shipment keeps its tracking number, and only a Portal Admin ask
   await page.route('**/api/route/parcel', r => r.fulfill({ status: 502, json: { error: 'No parcel left' } }), {
     times: 1,
   })
-  await page.goto(at(`/shipments/${id}?tab=TRACKING`))
+  await page.goto(addr(`/shipments/${id}?tab=TRACKING`))
   await open('LIVE STATUS')
   await expect(card.getByText('No parcel left')).toBeVisible()
   await page.route('**/api/route/parcel', r => {
@@ -5908,7 +5914,7 @@ test('free days and storage come from the shipment and its contract, and My MAP 
   const main = page.getByRole('main')
 
   // a contract with the port: 5 free days, then 100 a day, from day 8 on 200 a day
-  await page.goto(at('/contracts'))
+  await page.goto(addr('/contracts'))
   await main.getByRole('button', { name: '+ NEW CONTRACT' }).click()
   const drawer = page.getByRole('dialog')
   await drawer.getByLabel('KIND').selectOption('PORT')
@@ -5931,7 +5937,7 @@ test('free days and storage come from the shipment and its contract, and My MAP 
   await expect(drawer).toHaveCount(0)
   await expect(main.getByRole('row', { name: /Test Port/ })).toContainText('8: 200 EGP')
 
-  await page.goto(at(`/shipments/${id}?tab=TRACKING`))
+  await page.goto(addr(`/shipments/${id}?tab=TRACKING`))
   const free = main.getByLabel('FREE DAYS OF THE CONTAINER')
   const save = main.getByRole('button', { name: 'SAVE', exact: true })
   await expect(async () => {
@@ -5950,7 +5956,7 @@ test('free days and storage come from the shipment and its contract, and My MAP 
   await expect(free).toHaveCount(0)
 
   // 9 and a half days in port: two and a half over the 7 free ones, day 10 in storage
-  await page.goto(at('/my-map'))
+  await page.goto(addr('/my-map'))
   const row = page.locator('.byk-mm-row').filter({ hasText: 'PORT-1' })
   await expect(row).toContainText(/2 d \d\d:\d\d:\d\d in demurrage/)
   await expect(row).toContainText(/9 d \d\d:\d\d:\d\d in storage/)
@@ -5964,7 +5970,7 @@ test('the page of a shipment: its head, its facts and its steps in order', async
   const id = screenSql(`select id from public.shipments where reference = 'SHIP-1'`)
   const main = page.getByRole('main')
   await signIn(page, 'manager')
-  await page.goto(at(`/shipments/${id}`))
+  await page.goto(addr(`/shipments/${id}`))
   await expect(main.getByText('SHIP-1', { exact: true }).first()).toBeVisible()
   const opened = async (title: string, inside: ReturnType<typeof main.getByText>) =>
     expect(async () => {
@@ -5985,7 +5991,7 @@ test('the page of a shipment: its head, its facts and its steps in order', async
   expect(at).toEqual([...at].sort((a, b) => a - b))
 
   // the bill of lading check: a click on the words and the keyboard tick a line
-  await page.goto(at(`/shipments/${id}/bl-check`))
+  await page.goto(addr(`/shipments/${id}/bl-check`))
   const tick = (name: string) => main.getByRole('checkbox', { name })
   await main.getByText('Notify party correct').click()
   await tick('HS code correct').press('Space')
@@ -6003,7 +6009,7 @@ test('the page of a shipment: its head, its facts and its steps in order', async
   await expect(tick('Notify party correct')).toBeChecked()
 
   // a shipment that does not exist
-  const gone = await page.goto(at('/shipments/00000000-0000-4000-8000-000000000000'))
+  const gone = await page.goto(addr('/shipments/00000000-0000-4000-8000-000000000000'))
   expect(gone?.status()).toBe(404)
 })
 
@@ -6040,7 +6046,7 @@ test('document settings: another organization never shows the settings of the on
     await r.fulfill({ json: answer(one, 'First Org') })
   })
   await signIn(page, 'manager')
-  await page.goto(at('/document-settings'))
+  await page.goto(addr('/document-settings'))
   const name = main.getByLabel('Organization name')
   await expect(name).toHaveValue('First Org')
 
@@ -6073,7 +6079,7 @@ test('icon library: an uploaded picture shows in the menu for everybody, and goe
   screenSql("delete from public.app_icons where name in ('icon-library', 'map-tilt')")
   const main = page.getByRole('main')
   await signIn(page, 'illustrator')
-  await page.goto(at('/platform/icons'))
+  await page.goto(addr('/platform/icons'))
   await expect(main.getByRole('heading', { name: /ICONS NEEDED/ })).toBeVisible()
   await expect(main.getByTestId('icon-shipments')).toContainText('SHIPMENTS')
 
@@ -6092,7 +6098,7 @@ test('icon library: an uploaded picture shows in the menu for everybody, and goe
   await expect(card).toContainText('Books with a map')
 
   // the menu of the next page, and the picture itself
-  await page.goto(at('/admin/translations'))
+  await page.goto(addr('/admin/translations'))
   const picture = (await page.locator('#byk-own-icons').textContent())?.match(
     /\/icons\/own\/icon-library\/dark\/\d+/,
   )?.[0]
@@ -6101,7 +6107,7 @@ test('icon library: an uploaded picture shows in the menu for everybody, and goe
   expect([answer.status(), answer.headers()['content-type']]).toEqual([200, 'image/webp'])
   expect((await page.request.get('/icons/own/map-tilt/dark/1')).status()).toBe(404)
 
-  await page.goto(at('/platform/icons'))
+  await page.goto(addr('/platform/icons'))
   await card.getByRole('button', { name: 'REMOVE MY PICTURE' }).click()
   await expect(card.getByRole('button', { name: 'REMOVE MY PICTURE' })).toBeHidden()
   await expect(page.locator('#byk-own-icons')).not.toContainText('icon-library')
@@ -6121,7 +6127,7 @@ test('the website editor: undo, nothing is published blindly, and a draft surviv
     return r.fulfill({ json: '2026-01-01T10:00:00Z' })
   })
   await signIn(page, 'publisher')
-  await page.goto(at('/platform/website'))
+  await page.goto(addr('/platform/website'))
   const bar = page.getByRole('toolbar', { name: 'Website editor' })
   const style = bar.getByRole('button', { name: 'Style' })
   const mail = page.getByLabel('Email that receives demo requests')
@@ -6168,7 +6174,7 @@ test('the start page is changed in place: texts, points, cards, buttons and sect
   page.on('dialog', d => d.accept())
   addPerson('designer', 'super_admin', 'platform')
   await signIn(page, 'designer')
-  await page.goto(at('/platform/website'))
+  await page.goto(addr('/platform/website'))
   const land = page.locator('.byk-land')
   const box = (name: string) => land.getByRole('textbox', { name, exact: true })
   const change = async (at: import('@playwright/test').Locator, text: string) => {
@@ -6267,7 +6273,7 @@ test('details of a good: nothing of one is saved under another, and typed fields
   await page.route('**/storage/v1/object/**', r => r.fulfill({ json: { Key: 'x', Id: 'x', path: 'x' } }))
   await page.route('**/rpc/fn_itemx_file_add*', r => r.fulfill({ json: 1 }))
   await signIn(page, 'manager')
-  await page.goto(at('/admin/goods&services/setup?item=GOOD-A'))
+  await page.goto(addr('/admin/goods&services/setup?item=GOOD-A'))
   const brand = main.getByLabel('BRAND', { exact: true })
   await expect(main.getByText('Name of GOOD-A')).toBeVisible()
   await expect(async () => {
@@ -6325,7 +6331,7 @@ test('details of a good: every part is saved, shown again, and an unfinished lin
       await expect(field('BRAND')).toBeVisible({ timeout: 500 })
     }).toPass()
   await signIn(page, 'manager')
-  await page.goto(at('/admin/goods&services/setup?item=') + code)
+  await page.goto(addr('/admin/goods&services/setup?item=') + code)
   await unfold()
 
   // what it is, dangerous goods, size and origin
@@ -6465,7 +6471,7 @@ test.describe('customs with a second person', () => {
     insert into cst.reg_source (module, jurisdiction, authority, regulation, says, evidence)
     select 'EDF', 'EG', 'Fund', 'Rule ${no}', 'Only for the test', 'NONE'`)
     await signIn(page, 'manager')
-    await page.goto(at('/customs/claims'))
+    await page.goto(addr('/customs/claims'))
 
     // a guarantee: more than is free cannot be used, and a use is taken back with a reason
     await tab('GUARANTEES')
@@ -6638,7 +6644,7 @@ test.describe('customs with a second person', () => {
       insert into cst.declaration_tax (line_id, tenant_id, tax_type, base, amount) select id, tenant_id, 'DUTY', 9000, 1000 from l
       on conflict (line_id, tax_type) do update set amount = 1000`)
     await signIn(page, 'manager')
-    await page.goto(at('/customs/claims'))
+    await page.goto(addr('/customs/claims'))
     await main.getByRole('button', { name: 'MACHINERY', exact: true }).click()
     await main.getByRole('button', { name: '+ NEW MACHINE' }).click()
     await field('IMPORT LINE').selectOption({ label: `${no} / 1 · Press · ${daysAgo(5)} · 1 KG` })
@@ -6720,7 +6726,7 @@ test.describe('customs with a second person', () => {
       on conflict (line_id, tax_type) do update set amount = excluded.amount, rate_pct = excluded.rate_pct, is_estimate = false;
     update cst.compliance_setting set two_people = true where true`)
     await signIn(page, 'manager')
-    await page.goto(at('/customs/settlements'))
+    await page.goto(addr('/customs/settlements'))
 
     // half of the duty has to be settled: 1,000 for three started months at 1.5 % = 45, and 14 % VAT on that = 6.30
     await main.getByRole('button', { name: '+ NEW SETTLEMENT' }).click()
@@ -6810,7 +6816,7 @@ test.describe('customs with a second person', () => {
 
     // a fiscal year of any days, its first month closed and opened again with a reason
     const year = 1950 + (Date.now() % 50) // the next test has the year 2001 for itself
-    await page.goto(at('/customs/yearly'))
+    await page.goto(addr('/customs/yearly'))
     await main.getByRole('button', { name: '+ NEW FISCAL YEAR' }).click()
     await field('NAME OF THE YEAR').fill(no)
     await field('FIRST DAY').fill(`${year}-07-01`)
@@ -6874,7 +6880,7 @@ test.describe('customs with a second person', () => {
     update cst.compliance_setting set two_people = true where true`)
     addPerson('second_checker', 'logistics_director', 'manager')
     await signIn(page, 'manager')
-    await page.goto(at('/customs/yearly'))
+    await page.goto(addr('/customs/yearly'))
     await main.getByRole('button', { name: 'SHARED ORDERS', exact: true }).click()
     await main.getByLabel('FISCAL YEAR').selectOption({ label: no })
 
@@ -6913,7 +6919,7 @@ test.describe('customs with a second person', () => {
     asPerson(
       `select public.fn_fyr_report_ask(jsonb_build_object('year', id, 'background', true)) from cst.fiscal_year where code = '${no}'`,
     )
-    await page.goto(at('/customs/jobs'))
+    await page.goto(addr('/customs/jobs'))
     const job = main.locator('tr', { hasText: no })
     await expect(job).toContainText('Waits for its turn')
     await job.getByRole('button', { name: 'STOP' }).click()
@@ -6933,7 +6939,7 @@ test.describe('customs with a second person', () => {
     const form = page.getByRole('dialog')
     addPerson('office_lister', 'portal_admin', 'platform')
     await signIn(page, 'office_lister')
-    await page.goto(at('/customs/offices'))
+    await page.goto(addr('/customs/offices'))
     await main.getByRole('button', { name: '+ BRING A LIST IN' }).click()
     await form.getByLabel(/^PUBLISHED BY/).fill('Test authority')
     await form.getByLabel(/^TITLE OF THE LIST/).fill('Invented list')
@@ -6964,7 +6970,7 @@ test.describe('customs with a second person', () => {
   test('order lines on their way are found by their filters, and every report is in one list', async ({ page }) => {
     const main = page.getByRole('main')
     await signIn(page, 'manager')
-    await page.goto(at('/reports/lines'))
+    await page.goto(addr('/reports/lines'))
     const rows = main.locator('tbody tr')
     await expect(rows.first()).toBeVisible()
     const order = ((await rows.first().locator('td').first().innerText()).split(' / ')[0] ?? '').trim()
@@ -6977,7 +6983,7 @@ test.describe('customs with a second person', () => {
     await rows.first().getByRole('link').first().click()
     await expect(page).toHaveURL(/\/shipments\//)
 
-    await page.goto(at('/reports/list'))
+    await page.goto(addr('/reports/list'))
     await expect(main.locator('tbody tr')).toHaveCount(51)
     await main.locator('tbody').getByRole('link', { name: 'Duty paid' }).click()
     await expect(page).toHaveURL(/\/guarantees&claims/)
@@ -7016,7 +7022,7 @@ test.describe('customs with a second person', () => {
       where not exists (select 1 from cst.obligation_treatment where component = 'DUTY' and regime = 'HOME_USE')`)
     addPerson('second_checker', 'logistics_director', 'manager')
     await signIn(page, 'manager')
-    await page.goto(at('/customs/cost-adjustments'))
+    await page.goto(addr('/customs/cost-adjustments'))
 
     // a rate for settlements in another currency: written down by one person, approved by another
     await main.getByRole('button', { name: 'EXCHANGE RATES', exact: true }).click()
@@ -7141,7 +7147,7 @@ test.describe('customs with a second person', () => {
       public.fn_cst_declaration_save('${JSON.stringify(icd(`${no}H`, 'HOME_USE'))}'), public.fn_cst_declaration_save('${JSON.stringify(icd(`${no}D`, 'DRAWBACK'))}');
     select public.fn_cmp_icd_receive(null, id, 'TR1') is not null from cst.declaration where declaration_no in ('${no}H', '${no}D')`)
     await signIn(page, 'manager')
-    await page.goto(at('/customs/trace'))
+    await page.goto(addr('/customs/trace'))
     await main.getByLabel('Material, lot or declaration').fill(`${no}H`)
     await main.getByRole('button', { name: 'SEARCH', exact: true }).click()
     const lots = main.locator('tbody tr')
@@ -7158,7 +7164,7 @@ test.describe('customs with a second person', () => {
     await main.getByRole('button', { name: 'BALANCE BY CUSTOMS REGIME', exact: true }).click()
     await expect(main.locator('tbody tr', { hasText: no })).toHaveCount(2)
 
-    await page.goto(at('/customs/control-tower'))
+    await page.goto(addr('/customs/control-tower'))
     await main.getByRole('button', { name: 'OPEN AMOUNTS', exact: true }).click()
     await expect(main.getByText('CUSTOMS OBLIGATIONS').first()).toBeVisible()
     await main.getByRole('button', { name: 'PORTS', exact: true }).click()
@@ -7202,7 +7208,7 @@ test.describe('customs with a second person', () => {
     insert into cst.machine_stay (tenant_id, declaration_line_id, name, kind)
       select l.tenant_id, l.id, 'Press ${no}', 'GENERAL' from cst.declaration_line l join cst.declaration d on d.id = l.declaration_id where d.declaration_no = '${no}A'`)
     await signIn(page, 'manager')
-    await page.goto(at('/customs/obligations'))
+    await page.goto(addr('/customs/obligations'))
 
     // 1,000 duty and 1,000 VAT, 900 of each paid. The rest of the duty is paid: it counts once somebody else approved it
     const line = main.locator('tr', { hasText: `${no}B / 1` }).first()
@@ -7319,7 +7325,7 @@ test.describe('customs with a second person', () => {
     select public.fn_rcv_payment_save(jsonb_build_object('declaration_id', d.id, 'paid_on', '${daysAgo(20)}', 'payment_ref', 'R-1',
       'lines', jsonb_build_array(jsonb_build_object('line_id', l.id, 'amount', 1000)))) from cst.declaration d join cst.declaration_line l on l.declaration_id = d.id where d.declaration_no = '${no}'`)
     await signIn(page, 'manager')
-    await page.goto(at('/customs/claims'))
+    await page.goto(addr('/customs/claims'))
 
     await tab('EXPORTED AGAIN')
     await main.getByRole('button', { name: '+ GOODS EXPORTED AGAIN' }).click()
@@ -7406,7 +7412,7 @@ test.describe('customs with a second person', () => {
     screenSql(`${asManager} select public.fn_module_save('CST', true), public.fn_module_save('EDF', true),
       public.fn_cst_declaration_save('${JSON.stringify(ecd)}')`)
     await signIn(page, 'platform')
-    await page.goto(at('/customs/claims'))
+    await page.goto(addr('/customs/claims'))
     await tab('SUPPORT PROGRAMMES')
     await main.getByRole('button', { name: '+ NEW PROGRAMME' }).click()
     await field('SUPPORT PROGRAMME').fill(no)
@@ -7431,7 +7437,7 @@ test.describe('customs with a second person', () => {
     // the manager finds the rate of flour, not the one of steel, and the limit holds
     await page.context().clearCookies()
     await signIn(page, 'manager')
-    await page.goto(at('/customs/claims'))
+    await page.goto(addr('/customs/claims'))
     await tab('SUPPORT PROGRAMMES')
     await expect(row).toContainText('40.00 EGP')
     await expect(row.getByRole('button', { name: 'EDIT', exact: true })).toHaveCount(0)
@@ -7481,7 +7487,7 @@ test.describe('customs with a second person', () => {
     select public.fn_module_save('CST', true), public.fn_module_save('QIZ', true)`)
     screenSql(`update cst.compliance_setting set two_people = true where true`)
     await signIn(page, 'manager')
-    await page.goto(at('/customs/qiz'))
+    await page.goto(addr('/customs/qiz'))
     await press('FACTORIES AND ADDRESSES')
     await press('+ NEW FACTORY')
     await field('NAME').fill(`Mill ${no}`)
@@ -7584,7 +7590,7 @@ test.describe('customs with a second person', () => {
     select public.fn_module_save('CST', true), public.fn_module_save('ICA', true)`)
     screenSql(`update cst.compliance_setting set two_people = true where true`)
     await signIn(page, 'manager')
-    await page.goto(at('/customs/ica'))
+    await page.goto(addr('/customs/ica'))
 
     // the standard: 1 kg net and 5 % lost for each product; the one who wrote it cannot approve it
     await main.getByRole('button', { name: '+ NEW STANDARD' }).click()
@@ -7689,7 +7695,7 @@ test.describe('customs with a second person', () => {
     select public.fn_module_save('CST', true), public.fn_module_save('IDA', true)`)
     screenSql(`update cst.compliance_setting set two_people = true where true`)
     await signIn(page, 'manager')
-    await page.goto(at('/customs/ida'))
+    await page.goto(addr('/customs/ida'))
 
     // the industrial register: the one who wrote it down cannot approve it
     await main.getByRole('button', { name: '+ NEW DOCUMENT' }).click()
@@ -7846,7 +7852,7 @@ test.describe('customs with a second person', () => {
       select 'ECONOMIC_ZONE', 'EG', 'FOREIGN_PARTS', id, '2020-01-01' from s on conflict do nothing`)
     screenSql(`update cst.compliance_setting set two_people = true where true`)
     await signIn(page, 'manager')
-    await page.goto(at('/customs/economic-zones'))
+    await page.goto(addr('/customs/economic-zones'))
 
     // the period: 98 of 100 are found, which needs a reason, and another person closes it
     await main.getByRole('button', { name: '+ NEW PERIOD' }).click()
@@ -8148,7 +8154,7 @@ test.describe('customs with a second person', () => {
     select public.fn_export_consumption_build(null, '${no}-OUT', 100, '{}', (now() at time zone 'Africa/Cairo')::date, '{}', null, null, null, true, '{"${no}": ["${no}/1"]}') is not null`)
     screenSql(`update cst.compliance_setting set two_people = true where true`)
     await signIn(page, 'manager')
-    await page.goto(at('/customs/origin'))
+    await page.goto(addr('/customs/origin'))
 
     // one product, two agreements
     await tab('COMPARE AGREEMENTS')
@@ -8234,11 +8240,11 @@ test.describe('customs with a second person', () => {
     addPerson('wr_specialist', 'stakeholder_user', 'warehouse')
     const colleague = await (await browser.newContext()).newPage()
     await signIn(colleague, 'wr_specialist')
-    await colleague.goto(at('/customs/claims'))
+    await colleague.goto(addr('/customs/claims'))
     await expect(colleague.getByText(/people whose work role opens it/)).toBeVisible()
 
     await signIn(page, 'manager')
-    await page.goto(at('/approvals'))
+    await page.goto(addr('/approvals'))
     await page.getByRole('button', { name: 'WORK ROLES' }).click()
     await page.getByRole('button', { name: '+ GIVE A ROLE' }).click()
     const form = page.getByRole('dialog')
@@ -8252,7 +8258,7 @@ test.describe('customs with a second person', () => {
     expect(violations.map(v => [v.id, v.nodes[0]?.html])).toEqual([])
 
     // the person prepares: a guarantee, its use, and a release that waits
-    await colleague.goto(at('/customs/claims'))
+    await colleague.goto(addr('/customs/claims'))
     await expect(colleague.getByRole('note')).toContainText('You prepare here')
     await colleague.getByRole('button', { name: 'GUARANTEES', exact: true }).click()
     await colleague.getByRole('button', { name: '+ NEW GUARANTEE' }).click()
@@ -8276,7 +8282,7 @@ test.describe('customs with a second person', () => {
     await move('Released by customs', '150')
     await expect(mine).toContainText('Waits for a second person')
 
-    await page.goto(at('/approvals'))
+    await page.goto(addr('/approvals'))
     const waits = rowOf(page, 'WR-LG')
     await expect(waits).toContainText('Change of a guarantee')
     await waits.getByRole('button', { name: 'APPROVE', exact: true }).click()
@@ -8347,7 +8353,7 @@ test('landed cost: a freight invoice is divided over the goods, and each contain
       join public.users u on u.tenant_id = s.tenant_id and u.username = 'manager'
       where m.direction::text = 'INBOUND' and m.scope::text <> 'LOCAL' limit 1`)
   await signIn(page, 'manager')
-  await page.goto(at('/customs/landed-cost'))
+  await page.goto(addr('/customs/landed-cost'))
 
   // a kind of cost, and a cost that is divided by the value of the goods
   await tab('KINDS OF COST')
@@ -8455,7 +8461,7 @@ test('what goes together: a portal admin gives an answer in law only with its so
     `insert into cst.reg_source (module, jurisdiction, authority, regulation, says) values ('EZN', 'EG', 'Zone', '${law}', 'Only for the test')`,
   )
   await signIn(page, 'platform')
-  await page.goto(at('/customs/claims'))
+  await page.goto(addr('/customs/claims'))
   await main.getByRole('button', { name: 'WHAT GOES TOGETHER', exact: true }).click()
   const pair = main.locator('tr', { hasText: 'Economic zone + Free zone' })
   await expect(pair).toContainText('Has to be checked')
@@ -8490,7 +8496,7 @@ test('reports: temporary admission between two days, on the screen, as a file an
     select public.fn_module_save('CST', true), public.fn_module_save('TAD', true), public.fn_cst_declaration_save('${JSON.stringify(icd)}');
     select public.fn_cmp_icd_receive(null, (select id from cst.declaration where declaration_no = '${no}'), '${no}') is not null`)
   await signIn(page, 'manager')
-  await page.goto(at('/customs/claims'))
+  await page.goto(addr('/customs/claims'))
   // the open balance of the import line, before any export
   await main.getByRole('button', { name: 'TEMPORARY ADMISSION', exact: true }).click()
   await expect(main.locator('tr', { hasText: `${no} / 1` })).toContainText('40')
@@ -8529,7 +8535,7 @@ test('temporary exports: goods abroad keep the proof that they are the same good
     insert into cst.customs_file (tenant_id, shipment_id) select s.tenant_id, s.id from public.shipments s where s.reference = 'XR-SCREEN' on conflict do nothing;
     update cst.customs_file f set from_place = 'MAINLAND', to_place = 'OVERSEAS', use_code = 'REPAIR', route = 'EX03', purpose = 'EP05', verdict = 'ALLOWED' from public.shipments s where s.id = f.shipment_id and s.reference = 'XR-SCREEN'`)
   await signIn(page, 'manager')
-  await page.goto(at('/customs/temporary-exports'))
+  await page.goto(addr('/customs/temporary-exports'))
   await main.getByRole('button', { name: /XR-SCREEN/ }).click()
   await main.getByRole('button', { name: '+ PROOF OF THE SAME GOODS', exact: true }).click()
   const form = page.getByRole('dialog', { name: 'PROOF OF THE SAME GOODS' })
@@ -8545,7 +8551,7 @@ test('temporary exports: goods abroad keep the proof that they are the same good
     ['/customs/re-exports', 'RE-EXPORTS'],
     ['/customs/re-imports', 'RE-IMPORTS'],
   ]) {
-    await page.goto(at(address))
+    await page.goto(addr(address))
     await expect(main.getByRole('heading', { name: title })).toBeVisible()
     await expect(main.getByText('CUSTOMS FILES', { exact: true })).toBeVisible()
   }
@@ -8559,7 +8565,7 @@ test('bonded warehouses: a warehouse with its licence, and a count that waits fo
   screenSql(`select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false) from public.users where username = 'manager';
     select public.fn_module_save('CST', true), public.fn_module_save('BWH', true), public.fn_module_save('TRN', true)`)
   await signIn(page, 'manager')
-  await page.goto(at('/customs/warehouses'))
+  await page.goto(addr('/customs/warehouses'))
   await main.getByRole('button', { name: 'WAREHOUSES', exact: true }).click()
   await main.getByRole('button', { name: '+ WAREHOUSE', exact: true }).click()
   const form = page.getByRole('dialog', { name: 'CUSTOMS BONDED WAREHOUSE' })
@@ -8583,7 +8589,7 @@ test('bonded warehouses: a warehouse with its licence, and a count that waits fo
   await count.getByRole('button', { name: 'ENTER WHAT WAS FOUND' }).click()
   await page.getByRole('button', { name: 'CLOSE THE COUNT', exact: true }).click()
   await expect(page.getByText('Add the signed list of the count first')).toBeVisible()
-  await page.goto(at('/customs/transit'))
+  await page.goto(addr('/customs/transit'))
   await expect(main.getByText('No transit here.')).toBeVisible()
 })
 
@@ -8593,7 +8599,7 @@ test('last days: the manager chooses the days, gets one message and opens the pa
   screenSql(`insert into cst.zone_licence (tenant_id, licence_no, regime, zone_name, activity, valid_from, valid_to)
     select tenant_id, '${no}', 'FREE_ZONE', 'Zone ${no}', 'Milling', (now() at time zone 'Africa/Cairo')::date - 5, (now() at time zone 'Africa/Cairo')::date + 12 from public.users where username = 'manager'`)
   await signIn(page, 'manager')
-  await page.goto(at('/customs/claims'))
+  await page.goto(addr('/customs/claims'))
   const row = main.locator('tr', { hasText: no })
   await expect(row).toContainText('Licence of a free zone ends')
   const days = main.getByLabel('SEND A MESSAGE THIS MANY DAYS BEFORE')
@@ -8608,13 +8614,13 @@ test('last days: the manager chooses the days, gets one message and opens the pa
   const tell = `select cst.fn_last_days_tell(tenant_id) from public.users where username = 'manager'`
   expect(Number(screenSql(tell))).toBeGreaterThan(0)
   expect(Number(screenSql(tell))).toBe(0)
-  await page.goto(at('/portal'))
+  await page.goto(addr('/portal'))
   await main.getByText(/^NOTIFICATIONS · /).click()
   const note = main.getByText(`${no} · Zone ${no}`)
   await expect(note).toHaveCount(1)
   await expect(main.getByText('Last days at customs').first()).toBeVisible()
   await main
-    .locator(`a[href="${at('/customs/claims')}"]`)
+    .locator(`a[href="${addr('/customs/claims')}"]`)
     .first()
     .click()
   await expect(page).toHaveURL(/\/guarantees&claims/)
@@ -8625,7 +8631,7 @@ test('guarantees and claims: an answer that fails is told and can be asked again
   await signIn(page, 'manager')
   let ok = false
   await page.route('**/rpc/fn_rcv_home*', r => (ok ? r.continue() : r.fulfill({ status: 500, json: { message: 'x' } })))
-  await page.goto(at('/customs/claims'))
+  await page.goto(addr('/customs/claims'))
   const main = page.getByRole('main')
   await expect(main.getByRole('alert')).toBeVisible()
   ok = true
@@ -8639,7 +8645,7 @@ test('a list: search, order, a saved view that comes back, and the file of what 
   screenSql(`insert into cst.reg_source (module, jurisdiction, authority, regulation, says)
     select 'CST', 'EG', 'Customs', '${no} paper ' || n, 'Only for the test' from generate_series(1, 7) n`)
   await signIn(page, 'manager')
-  await page.goto(at('/customs/claims'))
+  await page.goto(addr('/customs/claims'))
   await main.getByRole('button', { name: 'LEGAL SOURCES', exact: true }).click()
   // the page has a second list, of the evidence that is missing
   const list = main
@@ -8685,7 +8691,7 @@ test('custody: a lot, a release, and an export that is saved once and as it was 
     select core.tenant_org(tenant_id), x, 'Goods of ' || x, 'UNSORTED', 'PCS', 'DRAFT'
       from public.users, (values ('CUST-IN'), ('CUST-OUT')) v(x) where username = 'manager' on conflict do nothing`)
   await signIn(page, 'manager')
-  await page.goto(at('/customs/custody'))
+  await page.goto(addr('/customs/custody'))
 
   // a site and a lot
   await main.getByRole('button', { name: '+ NEW SITE' }).click()
@@ -8807,7 +8813,7 @@ for (const [who, paths] of Object.entries(SCREENS))
     await page.setViewportSize({ width: 390, height: 844 })
     if (who !== 'visitor') await signIn(page, who)
     for (const path of paths.filter(p => p !== '/my-map')) {
-      await page.goto(at(path))
+      await page.goto(addr(path))
       await expect(page.locator('h1, h2, main, form').first(), path).toBeVisible()
       await page.waitForTimeout(400)
       await expect.poll(() => page.evaluate(tooWide), path).toEqual({ page: false, tables: 0 })
@@ -8817,7 +8823,7 @@ for (const [who, paths] of Object.entries(SCREENS))
 test('on a phone each order is a card with the name of each column, on a wide screen a table', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await signIn(page, 'manager')
-  await page.goto(at('/orders/purchase'))
+  await page.goto(addr('/orders/purchase'))
   const table = page.getByRole('main').locator('table').first()
   await expect(table).toHaveClass(/byk-cards/)
   const cell = table.locator('tbody td[data-label]').nth(1)
@@ -8829,7 +8835,7 @@ test('on a phone each order is a card with the name of each column, on a wide sc
 
 test('the foot of the side menu is one row of icons on a wide screen too, each with its name', async ({ page }) => {
   await signIn(page, 'manager')
-  await page.goto(at('/profile'))
+  await page.goto(addr('/profile'))
   const foot = page.locator('.byk-foot')
   const icons = [
     ...['Add Google as a way to sign in', 'Add LinkedIn as a way to sign in', /^Switch to/, 'Language'],
@@ -8858,7 +8864,7 @@ test('left and right follow the language: the menu and its button, on a phone an
       await context.addCookies([{ name: 'byk_lang', value: lang, domain: 'localhost', path: '/' }])
       const page = await context.newPage()
       await signIn(page, 'manager')
-      await page.goto(at('/profile'))
+      await page.goto(addr('/profile'))
       await expect(page.locator('html')).toHaveAttribute('dir', rtl ? 'rtl' : 'ltr')
       const side = page.locator('#byk-side')
       if (width === 390) {
@@ -8885,7 +8891,7 @@ test('side menu: LOG beside LOGISTICS MODULES opens SHIPMENTS, CST beside COMPLI
   page,
 }) => {
   await signIn(page, 'manager')
-  await page.goto(at('/profile'))
+  await page.goto(addr('/profile'))
   const side = page.locator('#byk-side')
   const badge = (title: string, code: string) =>
     side.locator('[data-byk-mb="h"]').filter({ hasText: title }).getByRole('link', { name: code, exact: true })
@@ -8899,7 +8905,7 @@ test('side menu: the titles of the modules are bold on one line, LOG and CST at 
   page,
 }) => {
   await signIn(page, 'manager')
-  await page.goto(at('/profile'))
+  await page.goto(addr('/profile'))
   const lines = page.locator('#byk-side [data-byk-mb="h"]')
   for (const lang of ['en', 'ar', 'tr', 'fr', 'es', 'zh-CN', 'de', 'hi', 'pt', 'ja', 'ru', 'ko']) {
     await page.context().addCookies([{ name: 'byk_lang', value: lang, domain: 'localhost', path: '/' }])
@@ -8932,7 +8938,7 @@ test('side menu: opened groups are remembered, and on a phone the keyboard goes 
   page,
 }) => {
   await signIn(page, 'manager')
-  await page.goto(at('/profile'))
+  await page.goto(addr('/profile'))
   const side = page.locator('#byk-side')
   const group = side.locator('nav button[aria-expanded]').first()
   await expect(group).toBeVisible()
@@ -8971,7 +8977,7 @@ test('side menu: opened groups are remembered, and on a phone the keyboard goes 
   await expect.soft(opener).toBeFocused()
   await opener.click()
   await side.getByRole('link', { name: 'MY MAP' }).click()
-  await page.waitForURL('**' + at('/my-map') + '**')
+  await page.waitForURL('**' + addr('/my-map') + '**')
 })
 
 test('Master Data: a new key keeps the row, only the chosen list is shown, and no answer is told', async ({ page }) => {
@@ -8987,7 +8993,7 @@ test('Master Data: a new key keeps the row, only the chosen list is shown, and n
     screenSql(`select coalesce(string_agg(r.row_key || '=' || coalesce(r.data ->> 'NAME', ''), ' ' order by r.row_key), '')
       from public.mdx_rows r join public.mdx_tables t on t.id = r.table_id where t.code = 'TSTONE'`)
   await signIn(page, 'lister')
-  await page.goto(at('/admin/master-data?t=TSTONE'))
+  await page.goto(addr('/admin/master-data?t=TSTONE'))
   await expect(main.getByText('NO ROWS YET')).toBeVisible()
   for (const k of ['A1', 'B1']) {
     await main.getByRole('button', { name: '+ ROW' }).click()
@@ -9075,7 +9081,7 @@ test('every table: a click on a header sorts up and down, the line between heade
       'uom', 'KG', 'qty', q, 'unit_price', 1)))))
       from (values ('SORT-B', '2026-12-09', 900), ('SORT-A', '2026-11-30', 12000), ('SORT-C', '2026-12-10', 75)) x (o, d, q)`)
   await signIn(page, 'table_sorter')
-  await page.goto(at('/orders/purchase'))
+  await page.goto(addr('/orders/purchase'))
   const main = page.getByRole('main')
   const head = (name: string) => main.getByRole('columnheader', { name, exact: true })
   /** The orders from top to bottom, as they are seen */
@@ -9167,7 +9173,7 @@ test('table columns: a choice follows its person only, stays reset, and a refuse
   }
   const open = async (who: string) => {
     await signIn(page, who)
-    await page.goto(at('/admin/change-log'))
+    await page.goto(addr('/admin/change-log'))
     await expect(table).toBeVisible()
     await page.waitForLoadState('networkidle')
   }
@@ -9279,7 +9285,7 @@ test('two-step sign-in is turned on and off, and not known is not the same as of
     return r.fulfill({ json: { id: 'f1' } })
   })
   const main = page.getByRole('main')
-  await page.goto(at('/security'))
+  await page.goto(addr('/security'))
   const again = main.getByRole('button', { name: 'TRY AGAIN' })
   await expect(again).toBeVisible()
   await expect(main.getByText('Two-step sign-in is off for your account.')).toHaveCount(0)
@@ -9314,18 +9320,18 @@ test('a session that was ended elsewhere says why on the sign-in page, and a scr
   await signIn(page, 'ended_one')
   // the server says stop at the next look
   await page.route('**/rpc/fn_session_touch', r => r.fulfill({ json: { ok: false, reason: 'admin' } }))
-  await page.goto(at('/settings'))
-  await page.waitForURL('**' + at('/login') + '**')
+  await page.goto(addr('/settings'))
+  await page.waitForURL('**' + addr('/login') + '**')
   await expect(page.getByText('An administrator signed you out of all sessions. Sign in again.')).toBeVisible()
   await page.unroute('**/rpc/fn_session_touch')
 
   // the sign-in is gone while a page is open (ended in another tab): the page does not stay there without its data
   await signIn(page, 'ended_one')
-  await page.goto(at('/profile'))
+  await page.goto(addr('/profile'))
   await expect(page.getByRole('main').getByLabel('FULL NAME')).toHaveValue('ended_one')
   await page.context().clearCookies()
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
-  await page.waitForURL('**' + at('/login') + '**')
+  await page.waitForURL('**' + addr('/login') + '**')
   await expect(page.getByText('Your session has ended. Sign in again.')).toBeVisible()
 
   // a browser that says it is driven by a program
@@ -9334,9 +9340,9 @@ test('a session that was ended elsewhere says why on the sign-in page, and a scr
   await page.route('**/rpc/fn_session_policy', r => r.fulfill({ json: { bot_check: true } }))
   const told = page.waitForRequest('**/rpc/fn_session_flag_bot')
   await page.route('**/rpc/fn_session_flag_bot', r => r.fulfill({ json: { ok: false } }))
-  await page.goto(at('/settings'))
+  await page.goto(addr('/settings'))
   expect((await told).postDataJSON().p_signal).toMatch(/webdriver|HeadlessChrome/)
-  await page.waitForURL('**' + at('/login') + '**')
+  await page.waitForURL('**' + addr('/login') + '**')
   await expect(page.getByText(/automated \(non-human\) use of your account was detected/)).toBeVisible()
 
   // one that does not say so: clicks and typing without a hand on the mouse or the keys
@@ -9353,7 +9359,7 @@ test('a session that was ended elsewhere says why on the sign-in page, and a scr
     return r.fulfill({ json: { ok: true } })
   })
   const policy = page.waitForResponse('**/rpc/fn_session_policy')
-  await page.goto(at('/settings'))
+  await page.goto(addr('/settings'))
   await policy
   await page.waitForTimeout(1700)
   const heading = page.getByText('APPEARANCE SETTINGS', { exact: true }).last()
@@ -9367,7 +9373,7 @@ test('a session that was ended elsewhere says why on the sign-in page, and a scr
 test('settings: a ready theme, a theme of my own, and a colour that is none', async ({ page }) => {
   addPerson('painter', 'stakeholder_user', 'manager')
   await signIn(page, 'painter')
-  await page.goto(at('/settings?open=appearance'))
+  await page.goto(addr('/settings?open=appearance'))
   const card = page.locator('[data-byk-ap]')
   const html = page.locator('html')
   const press = (name: string) => card.getByRole('button', { name, exact: true }).click()
@@ -9427,7 +9433,7 @@ test('container tracking: a typing mistake is stopped, a refusal is told, and th
 }) => {
   addPerson('tracker', 'portal_admin', 'platform')
   await signIn(page, 'tracker')
-  await page.goto(at('/container-tracking'))
+  await page.goto(addr('/container-tracking'))
   const main = page.getByRole('main')
   const track = main.getByRole('button', { name: 'TRACK', exact: true })
   const number = main.getByPlaceholder('ABCU1234560')
@@ -9502,7 +9508,7 @@ test('truck route: places are searched, a shipment fills in its own places only,
     r.fulfill({ json: [['EGPSD', 'Port Said', 'EG', 'Egypt', true, false, false]] }),
   )
   await signIn(page, 'manager')
-  await page.goto(at('/truck-route'))
+  await page.goto(addr('/truck-route'))
   const main = page.getByRole('main')
   await expect(main.getByText('No shipments now')).toBeVisible()
   refuse = false
@@ -9552,7 +9558,7 @@ test('a tool of a shipment: what is missing is told, rules give the verdict, and
   const id = screenSql(`select s.id from public.shipments s join public.users u on u.tenant_id = s.tenant_id
     where u.username = 'manager' and s.reference <> 'SHARE-1' order by s.id limit 1`)
   await signIn(page, 'manager')
-  await page.goto(at(`/shipments/${id}/tool/BOX_CHECK`))
+  await page.goto(addr(`/shipments/${id}/tool/BOX_CHECK`))
   const main = page.getByRole('main')
   const unfold = (name: string) => main.getByText(name, { exact: true }).click()
   await unfold('DETAILS')
@@ -9579,7 +9585,7 @@ test('a tool of a shipment: what is missing is told, rules give the verdict, and
   await expect(main.getByPlaceholder('Note (optional)').last()).toHaveValue('Wet')
 
   await page.route('**/api/tools/ai', r => r.fulfill({ json: { ok: false, error: 'The AI is busy' } }), { times: 1 })
-  await page.goto(at(`/shipments/${id}/tool/BOX_AI`))
+  await page.goto(addr(`/shipments/${id}/tool/BOX_AI`))
   const ask = main.getByRole('button', { name: /CHECK WITH AI/ })
   await ask.click()
   await expect(page.getByText('The AI is busy')).toBeVisible()
@@ -9598,7 +9604,7 @@ test('a tool of a shipment: what is missing is told, rules give the verdict, and
 test('act as: only the organizations of the chosen kind are offered, and a refused STOP is told', async ({ page }) => {
   addPerson('act_for', 'super_admin', 'platform')
   await signIn(page, 'act_for')
-  await page.goto(at('/shipments'))
+  await page.goto(addr('/shipments'))
   const party = (n: number, name: string) => ({
     json: [{ organization_id: `00000000-0000-4000-8000-00000000000${n}`, prt_code: `P${n}`, name, country: 'EG' }],
   })
@@ -9642,7 +9648,7 @@ test('act as: only the organizations of the chosen kind are offered, and a refus
   await expect(bar).toContainText('ACTING AS LOGISTICS MANAGER')
   await expect(page).toHaveURL(/company=/)
   // My MAP that fills the window leaves STOP in reach
-  await page.goto(at('/my-map/full'))
+  await page.goto(addr('/my-map/full'))
   await expect(page.locator('.byk-mapwrap')).toBeVisible()
   await bar.getByRole('button', { name: 'STOP' }).click({ trial: true })
   await page.route('**/rest/v1/rpc/fn_act_as_manager_stop', r => r.fulfill({ status: 500, json: { message: 'down' } }))
@@ -9658,7 +9664,7 @@ test('the Portal Super Admin works as Portal Admin: refused, started, on every p
 }) => {
   addPerson('super_as_admin', 'super_admin', 'platform')
   await signIn(page, 'super_as_admin')
-  await page.goto(at('/platform/icons'))
+  await page.goto(addr('/platform/icons'))
   const start = page.getByRole('button', { name: 'ACT AS PORTAL ADMIN' })
   const role = page.locator('.byk-foot-role').first()
   const open = () =>
@@ -9678,7 +9684,7 @@ test('the Portal Super Admin works as Portal Admin: refused, started, on every p
   await expect(bar).toContainText('ACTING AS PORTAL ADMIN')
   await expect(role).toHaveText(/PORTAL ADMIN/i)
   await expect(role).not.toHaveText(/SUPER/i)
-  await page.goto(at('/platform/icons'))
+  await page.goto(addr('/platform/icons'))
   await expect(page.getByText('The icon library is only for the Portal Super Admin.')).toBeVisible()
   // the window does not offer it twice, and a Portal Customer can still be chosen
   await open()
@@ -9748,7 +9754,7 @@ test('an external organization asks to become a Portal Customer: refused, asked 
 
   await signIn(decides, 'approver')
   const list = async () => {
-    await decides.goto(at('/platform/organizations'))
+    await decides.goto(addr('/platform/organizations'))
     await expect(decides.getByText('UPGRADE REQUESTS · 1')).toBeVisible()
   }
   await list()
@@ -9813,12 +9819,12 @@ test('tasks done on behalf of an external organization: started, completed, deci
     )
     return r.fulfill({ json: {} })
   })
-  await page.goto(at('/act-as'))
+  await page.goto(addr('/act-as'))
   await expect(page.getByText('No tasks now').first()).toBeVisible()
   await expect(page.getByText('No open steps for this external organization right now.')).toHaveCount(0)
   refuse = false
   // the portal of the external organization covers every page
-  await page.goto(at('/profile'))
+  await page.goto(addr('/profile'))
   await expect(page.getByRole('button', { name: 'STOP · BACK TO MY PAGE' })).toBeVisible()
   const task = (n: number) => page.getByRole('row').filter({ hasText: `BEHALF-${n}` })
   const press = (n: number, name: string) => task(n).getByRole('button', { name, exact: true }).click()
@@ -9852,7 +9858,7 @@ test("the director's desk: one new good, external organization and location for 
   const main = page.getByRole('main')
   const save = main.getByRole('button', { name: 'SAVE', exact: true })
   await signIn(page, 'desk_head')
-  await page.goto(at('/director'))
+  await page.goto(addr('/director'))
   const open = async (tab: string) => {
     await main.getByRole('button', { name: tab, exact: true }).click()
     await main.getByRole('button', { name: '+ NEW' }).click()
@@ -9917,7 +9923,7 @@ test('a new process: a copy, and a ready-made one that opens its map', async ({ 
   const drawer = page.getByRole('dialog')
   const create = drawer.getByRole('button', { name: 'CREATE AND OPEN' })
   await signIn(page, 'process_maker')
-  await page.goto(at('/templates'))
+  await page.goto(addr('/templates'))
   const open = async () => {
     await page.getByRole('button', { name: '+ NEW TEMPLATE' }).click()
     await drawer.getByLabel('ORGANIZATION*').selectOption({ label: 'Nile Foods' })
@@ -9935,7 +9941,7 @@ test('a new process: a copy, and a ready-made one that opens its map', async ({ 
   await expect(page.getByText('✗ Not now')).toBeVisible()
   await expect(drawer.getByLabel('NAME*')).toHaveValue('Copied process')
   await create.click()
-  await page.waitForURL('**' + at('/templates/*-*'))
+  await page.waitForURL('**' + addr('/templates/*-*'))
   const steps = (name: string) =>
     Number(
       screenSql(`select count(*) from public.steps s join public.phases p on p.id = s.phase_id
@@ -9943,7 +9949,7 @@ test('a new process: a copy, and a ready-made one that opens its map', async ({ 
     )
   expect(steps('Copied process')).toBeGreaterThan(0)
 
-  await page.goto(at('/templates'))
+  await page.goto(addr('/templates'))
   await open()
   await drawer.getByRole('button', { name: /^Ready-made workflow/ }).click()
   await drawer.getByLabel('READY-MADE WORKFLOW*').selectOption({ index: 1 })
@@ -9952,11 +9958,11 @@ test('a new process: a copy, and a ready-made one that opens its map', async ({ 
   await drawer.getByLabel('MODULE*').selectOption({ index: 1 })
   await drawer.getByLabel('NAME*').fill('Ready-made process')
   await create.click()
-  await page.waitForURL('**' + at('/templates/*-*'))
+  await page.waitForURL('**' + addr('/templates/*-*'))
   expect(steps('Ready-made process')).toBeGreaterThan(0)
 
   // the template is there, its workflow is not: the list stays, with the reason
-  await page.goto(at('/templates'))
+  await page.goto(addr('/templates'))
   await open()
   await drawer.getByRole('button', { name: /^Ready-made workflow/ }).click()
   await drawer.getByLabel('MODULE*').selectOption({ index: 1 })
@@ -9965,7 +9971,7 @@ test('a new process: a copy, and a ready-made one that opens its map', async ({ 
   await create.click()
   await expect(page.getByText('✗ No map now')).toBeVisible()
   await expect(page.getByText('Process without its map')).toBeVisible()
-  expect(new URL(page.url()).pathname).toBe(at('/templates'))
+  expect(new URL(page.url()).pathname).toBe(addr('/templates'))
 })
 
 test('a vendor creates a shipping request in its portal, for orders issued to it only', async ({ page, browser }) => {
@@ -9988,7 +9994,7 @@ test('a vendor creates a shipping request in its portal, for orders issued to it
     update public.users set tenant_id = t.id('RICEMILL') where username = 'rice_admin'`)
 
   await signIn(page, 'rice_admin')
-  await page.goto(at('/portal'))
+  await page.goto(addr('/portal'))
   const main = page.getByRole('main')
   await expect(main.getByText('Goods of approved orders issued to your organization are ready to ship')).toBeVisible()
   await main.getByRole('link', { name: 'NEW SHIPPING REQUEST' }).click()
@@ -10013,17 +10019,17 @@ test('a vendor creates a shipping request in its portal, for orders issued to it
   // what it asked for, on the shared page; the rest is still free
   const asked = main.getByRole('region', { name: 'GOODS YOU ASKED TO SHIP' })
   await expect(asked).toContainText('8 KG')
-  await page.goto(at('/portal'))
+  await page.goto(addr('/portal'))
   await expect(main.getByRole('link', { name: /-SRQ-\d{4}$/ })).toBeVisible()
 
   // the team that would have created it finds it, marked
   const there = await (await browser.newContext()).newPage()
   await signIn(there, 'manager')
   await there.goto(
-    at('/shipments/' + screenSql(`select shipment_id from ops.shipment_order where po_id = t.id('PO-RICE')`).trim()),
+    addr('/shipments/' + screenSql(`select shipment_id from ops.shipment_order where po_id = t.id('PO-RICE')`).trim()),
   )
   await expect(there.getByRole('main').getByText('CREATED BY THE VENDOR')).toBeVisible()
-  await there.goto(at('/shipments'))
+  await there.goto(addr('/shipments'))
   await expect(there.getByText('CREATED BY THE COUNTERPARTY').first()).toBeVisible()
 
   // only the managers open the whole request: a colleague of the team is taken to its line, with the order above the card
@@ -10031,7 +10037,7 @@ test('a vendor creates a shipping request in its portal, for orders issued to it
   const colleague = await (await browser.newContext()).newPage()
   await signIn(colleague, 'rice_planner')
   const id = screenSql(`select shipment_id from ops.shipment_order where po_id = t.id('PO-RICE')`).trim()
-  await colleague.goto(at('/shipments/' + id))
+  await colleague.goto(addr('/shipments/' + id))
   await expect(colleague).toHaveURL(/\/shipments\?find=.*SRQ/)
   const opened = colleague.getByRole('main')
   await expect(opened.getByText('Rice Mill · Egypt')).toBeVisible()
@@ -10045,7 +10051,7 @@ test('a vendor creates a shipping request in its portal, for orders issued to it
   await expect(opened.getByRole('link', { name: 'OPEN THE WHOLE REQUEST' })).toHaveCount(0)
   await rice.getByRole('button', { name: /PO-RICE/ }).click()
   await expect(rice).not.toContainText('8 KG')
-  await there.goto(at('/shipments/' + id))
+  await there.goto(addr('/shipments/' + id))
   await expect(there).toHaveURL(new RegExp(id))
 })
 
@@ -10098,7 +10104,7 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
     insert into public.relationship_roles (relationship_id, tenant_id, role_type, is_active)
       select id, tenant_id, 'LSP', true from public.partner_relationships where partner_org_id = t.id('TEALINES')`)
   await signIn(page, 'manager')
-  await page.goto(at('/shipments/new'))
+  await page.goto(addr('/shipments/new'))
   const main = page.getByRole('main')
   // the card is as wide as the page, the customer and the Incoterm beside each other, and no badges of modules above it
   const boxOf = async (label: string) => (await main.getByLabel(label).boundingBox())!
@@ -10275,7 +10281,7 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
     update public.users set tenant_id = t.id('TEALINES') where username = 'tea_line'`)
   const there = await (await browser.newContext()).newPage()
   await signIn(there, 'tea_line')
-  await there.goto(at('/portal'))
+  await there.goto(addr('/portal'))
   await there
     .getByRole('region', { name: 'REQUESTS FOR A SPOT QUOTE' })
     .getByRole('link', { name: /-TND-0002$/ })
@@ -10319,7 +10325,7 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   addPerson('tea_director', 'logistics_director', 'manager')
   const director = await (await browser.newContext()).newPage()
   await signIn(director, 'tea_director')
-  await director.goto(at('/approvals'))
+  await director.goto(addr('/approvals'))
   await expect(director.getByRole('main').getByRole('row').filter({ hasText: '-TND-0002' })).toContainText(
     'Comparison of quotes',
   )
@@ -10373,13 +10379,12 @@ test('uploaded orders: a purchase order counts as approved at once, and its line
       'stakeholder_id', t.id('DELTA'), 'currency', 'USD',
       'lines', '[{"line_no": 1, "item_code": "AP-RAW", "description_en": "Cotton", "uom": "KG", "qty": 500, "unit_price": 2}]'::jsonb)))`)
   await signIn(page, 'manager')
-  await page.goto(at('/approvals')) // nothing about the order waits for anybody
+  await page.goto(addr('/approvals')) // nothing about the order waits for anybody
   const main = page.getByRole('main')
   await expect(main.getByText('WAITS FOR A SECOND PERSON', { exact: true })).toBeVisible()
   await expect(main.getByText('PO-CHECK')).toHaveCount(0)
 
-  await page.goto(at('/orders/approved')) // the page of before opens the lines of the purchase orders
-  await page.waitForURL(/purchase-orders\?tab=lines/)
+  await page.goto(addr('/orders/purchase?tab=lines'))
   const row = main.getByRole('row').filter({ hasText: 'PO-CHECK / 1' })
   await main.getByLabel('Search an order, goods or an organization').fill('PO-CHECK')
   await row.getByRole('checkbox').check()
@@ -10397,7 +10402,7 @@ test('uploaded orders: a machine stays blocked until its use is named and a seco
       'stakeholder_id', t.id('DELTA'), 'currency', 'USD', 'approved_on', '2026-12-11', 'approved_by', 'Mona', 'approval_ref', 'ERP-11',
       'lines', '[{"line_no": 1, "item_code": "AP-PRESS", "description_en": "Press", "uom": "KG", "qty": 1, "unit_price": 900}]'::jsonb)))`)
   await signIn(page, 'manager')
-  await page.goto(at('/orders/purchase?tab=classes'))
+  await page.goto(addr('/orders/purchase?tab=classes'))
   const main = page.getByRole('main')
   const form = page.getByRole('dialog')
   await main.getByRole('button', { name: 'MACHINERY, TOOLS AND SAMPLES', exact: true }).click()
@@ -10435,13 +10440,13 @@ test('the second step of the sign-in: no answer is told, a wrong code is asked a
 }) => {
   addPerson('code_taker', 'stakeholder_user', 'manager')
   // a bookmark opened while signed out: it opens after the code, not before
-  await page.goto(at('/profile'))
+  await page.goto(addr('/profile'))
   await page.waitForURL(u => u.pathname === '/login')
   await page.route('**/auth/v1/user', r => r.fulfill({ status: 503, json: { msg: 'down' } }))
   await page.locator('input[autocomplete="username"]').fill('code_taker')
   await page.locator('input[type="password"]').fill('screen-test')
   await page.locator('button[type="submit"]').first().click()
-  await page.waitForURL('**' + at('/mfa'))
+  await page.waitForURL('**' + addr('/mfa'))
   const again = page.getByRole('button', { name: 'TRY AGAIN' })
   const verify = page.getByRole('button', { name: 'VERIFY' })
   const code = page.getByLabel('CODE')
@@ -10466,7 +10471,7 @@ test('the second step of the sign-in: no answer is told, a wrong code is asked a
   await page.unroute('**/auth/v1/factors/*/challenge')
   const quiet = requestsQuiet(page)
   await verify.click()
-  await page.waitForURL(u => u.pathname !== at('/mfa'))
+  await page.waitForURL(u => u.pathname !== addr('/mfa'))
   await quiet()
   // signed in for good: the page of the bookmark opens
   await expect(page).toHaveURL(/\/my-profile$/)
@@ -10476,8 +10481,8 @@ test('a temporary password is changed before anything else, and each refusal is 
   addPerson('newly_made', 'stakeholder_user', 'manager')
   screenSql(`update public.users set must_change_password = true where username = 'newly_made'`)
   await signIn(page, 'newly_made')
-  await page.goto(at('/inbox'))
-  await page.waitForURL('**' + at('/account/password'))
+  await page.goto(addr('/inbox'))
+  await page.waitForURL('**' + addr('/account/password'))
   const save = page.getByRole('button', { name: 'SAVE AND CONTINUE' })
   const type = async (first: string, second: string) => {
     await page.getByLabel('NEW PASSWORD', { exact: true }).fill(first)
@@ -10513,8 +10518,8 @@ test('a temporary password is changed before anything else, and each refusal is 
   await save.click()
   await expect(page.getByText('Not noted')).toBeVisible()
   await save.click()
-  await page.waitForURL(u => u.pathname !== at('/account/password'))
-  await page.goto(at('/inbox'))
+  await page.waitForURL(u => u.pathname !== addr('/account/password'))
+  await page.goto(addr('/inbox'))
   await expect(page).toHaveURL(/inbox/)
 })
 
@@ -10534,7 +10539,7 @@ test('acting as an internal user: found, refused, started, changed and stopped',
       .getByRole('button', { name: 'ACT AS', exact: true })
       .click()
   await signIn(page, 'acting_head')
-  await page.goto(at('/profile'))
+  await page.goto(addr('/profile'))
   await page.getByRole('button', { name: /^ACT AS/ }).click()
   await drawer.getByRole('button', { name: 'INTERNAL USER' }).click()
   await expect(drawer.getByText('basma_desk').first()).toBeVisible()
@@ -10596,7 +10601,7 @@ test('a row of Master Data: every kind of column, and who the row is assigned to
       : r.fulfill({ json: [{ organization_id: '11111111-1111-4111-8111-111111111111', name: 'Linked One' }] }),
   )
   await signIn(page, 'row_keeper')
-  await page.goto(at('/admin/master-data?t=TSKINDS'))
+  await page.goto(addr('/admin/master-data?t=TSKINDS'))
   await main.getByRole('button', { name: '+ ROW' }).click()
   await drawer.getByLabel('CODE*', { exact: true }).fill('K1')
   await drawer.getByLabel('OPEN', { exact: true }).selectOption('Y')
@@ -10642,10 +10647,10 @@ test('back from Google: a person of the app goes in, a new one registers, the ot
   const back = async (who: string, more = '') => {
     await page.goto('about:blank') // a page of the app that is still loading would start again without its cookies
     await page.context().clearCookies()
-    await page.goto(at('/login'))
+    await page.goto(addr('/login'))
     await page.getByRole('button', { name: 'Sign in with Google' }).click()
     await expect(page.getByRole('heading', { name: 'Google' })).toBeVisible()
-    await page.goto(at(`/auth/callback?code=${who}${more}`))
+    await page.goto(addr(`/auth/callback?code=${who}${more}`))
   }
   for (const [query, text] of [
     ['error=access_denied', 'Sign-in did not complete: access_denied'],
@@ -10655,19 +10660,19 @@ test('back from Google: a person of the app goes in, a new one registers, the ot
   ] as const) {
     await page.goto('/auth/callback?' + query)
     await expect(alert).toHaveText(text)
-    expect(new URL(page.url()).pathname).toBe(at('/login'))
+    expect(new URL(page.url()).pathname).toBe(addr('/login'))
   }
   await back('google_off')
   await expect(alert).toHaveText('This MyLogistics account is switched off. Ask your organization admin.')
   await back('google_new')
-  await page.waitForURL('**' + at('/onboarding'))
+  await page.waitForURL('**' + addr('/onboarding'))
   await back('google_known')
   await page.waitForURL(u => !/login|callback|start/.test(u.pathname))
-  await page.goto(at('/profile'))
+  await page.goto(addr('/profile'))
   await expect(page.getByText('google_known').first()).toBeVisible()
   // linking Google to a login that is open already
   await back('google_known', '&link=1&provider=google')
-  await page.waitForURL('**' + at('/inbox') + '**')
+  await page.waitForURL('**' + addr('/inbox') + '**')
 })
 
 test('Google and Microsoft for mailboxes: not known is not "not set up", and a refused save keeps what is typed', async ({
@@ -10691,11 +10696,11 @@ test('Google and Microsoft for mailboxes: not known is not "not set up", and a r
     return r.fulfill({ json: null })
   })
   await signIn(page, 'mail_admin')
-  await page.goto(at('/settings?open=e-mail'))
+  await page.goto(addr('/settings?open=e-mail'))
   await expect(page.getByText('No state now').first()).toBeVisible()
   await expect(main.getByText(/NOT SET UP/)).toHaveCount(0)
   refuse = false
-  await page.goto(at('/settings?open=e-mail'))
+  await page.goto(addr('/settings?open=e-mail'))
   const title = (name: string, on: string) => main.getByText(`${name} SIGN-IN · PORTAL SUPER ADMIN · ${on}`)
   await title('GOOGLE', 'NOT SET UP').click()
   await main.getByRole('button', { name: 'SET UP' }).first().click()
@@ -10724,7 +10729,7 @@ test('Google and Microsoft for mailboxes: not known is not "not set up", and a r
 test('the pictures of a document: only pictures, made small, shown in the preview, taken away', async ({ page }) => {
   const main = page.getByRole('main')
   await signIn(page, 'other_manager')
-  await page.goto(at('/document-settings'))
+  await page.goto(addr('/document-settings'))
   await expect(main.getByLabel('Organization name')).toBeVisible()
   const logo = main.getByRole('group', { name: 'Logo', exact: true })
   const file = logo.locator('input[type="file"]')
@@ -10760,7 +10765,7 @@ test('form builder: a form that cannot be read is not built over, and every kind
       select id, tenant_id, 'kept', 'Kept field', 'TEXT'::public.field_type, 1 from s`)
   const id = screenSql(`select id from public.templates where name = 'Forms trial'`)
   await signIn(page, 'platform')
-  await page.goto(at('/templates/' + id))
+  await page.goto(addr('/templates/' + id))
   await page.getByRole('tab', { name: 'PHASES & STEPS' }).click()
   await page.getByRole('button', { name: 'EXPAND ALL' }).click()
   const form = page.getByRole('dialog', { name: /^Form builder/ })
@@ -10887,7 +10892,7 @@ test('My MAP: a shipment is opened from the list and from its ship, also with th
   const line = { kind: 'PO', no: 'PO-77', line: 2, code: 'DYE-2', name: 'Indigo' }
   await page.route('**/rpc/fn_map_order_search', r => r.fulfill({ json: [{ id: 's2', w: [1], found: [line] }] }))
   await signIn(page, 'manager')
-  await page.goto(at('/my-map'))
+  await page.goto(addr('/my-map'))
   const row = (ref: string) => page.locator('.byk-mm-row').filter({ hasText: ref })
   await expect(row('MAP-1')).toHaveCount(1)
 
@@ -11006,7 +11011,7 @@ async function closeUps(page: Page) {
   await signIn(page, 'manager')
   // the page is drawn once more just after it opens: a click before that is lost
   const quiet = requestsQuiet(page)
-  await page.goto(at('/my-map'))
+  await page.goto(addr('/my-map'))
   await quiet()
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   const row = (ref: string) => page.locator('.byk-mm-row').filter({ hasText: ref })
@@ -11154,7 +11159,7 @@ test('My MAP: the replay shows where everything was, and goes back to live', asy
   })
   await page.addInitScript(() => localStorage.setItem('byk-mymap-night', '0'))
   await signIn(page, 'manager')
-  await page.goto(at('/my-map'))
+  await page.goto(addr('/my-map'))
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   const status = (n: number) =>
     page
@@ -11209,7 +11214,7 @@ test('My MAP: the flat map takes over where the globe cannot start, with the sam
   await page.route('**/rpc/fn_map_country_geo', r => r.fulfill({ json: null }))
   await page.route('**/cesium@*/**', r => r.abort())
   await signIn(page, 'manager')
-  await page.goto(at('/my-map'))
+  await page.goto(addr('/my-map'))
   await expect(page.getByText('The 3D map could not start on this device, so the 2D map is shown.')).toBeVisible()
 
   // two places so close together are one mark, which lists both and spreads out
@@ -11278,7 +11283,7 @@ test('My MAP: search, filters, counts and organizations show the right shipments
   // in daylight: the test machine draws without a graphics card, and night is not what this test is about
   await page.addInitScript(() => localStorage.setItem('byk-mymap-night', '0'))
   await signIn(page, 'manager')
-  await page.goto(at('/my-map'))
+  await page.goto(addr('/my-map'))
   const shown = () =>
     page.locator('.byk-mm-row').evaluateAll(l => l.map(x => x.textContent?.match(/FIND-\d/)?.[0]).sort())
   const see = (...n: number[]) => expect.poll(shown).toEqual(n.map(x => `FIND-${x}`))
@@ -11391,7 +11396,7 @@ test('My MAP: another organization never shows the shipments or the filters of t
     return r.fulfill({ json: { is_admin: true, is_director: false, now, companies, carriers: [], shipments } })
   })
   await signIn(page, 'manager')
-  await page.goto(at('/my-map'))
+  await page.goto(addr('/my-map'))
   const row = (ref: string) => page.locator('.byk-mm-row').filter({ hasText: ref })
   await expect(row('ONLY-2')).toHaveCount(1)
   await page.getByRole('button', { name: 'Filters', exact: true }).click()
@@ -11446,7 +11451,7 @@ test.describe('registering an organization', () => {
   test('a director registers two organizations and is told what is missing', async ({ page }) => {
     newcomer('newdirector')
     await signIn(page, 'newdirector')
-    await page.goto(at('/onboarding'))
+    await page.goto(addr('/onboarding'))
     await press(page, 'Continue')
     await expect(page.getByText('Enter your full name')).toBeVisible()
     await fillYou(page, 'Nadia Director', /Logistics Director/)
@@ -11523,7 +11528,7 @@ test.describe('registering an organization', () => {
     newcomer('newmanager')
     addPerson('registrar', 'super_admin', 'platform')
     await signIn(page, 'newmanager')
-    await page.goto(at('/onboarding'))
+    await page.goto(addr('/onboarding'))
     await fillYou(page, 'Omar Manager', /Logistics Manager/)
     const known =
       screenSql(`select coalesce(legal_name_en, legal_name_ar) from core.organizations where organization_id =
@@ -11541,7 +11546,7 @@ test.describe('registering an organization', () => {
 
     const desk = await (await browser.newContext()).newPage()
     await signIn(desk, 'registrar')
-    await desk.goto(at('/platform/organizations'))
+    await desk.goto(addr('/platform/organizations'))
     const card = desk
       .locator('div')
       .filter({ hasText: 'Omar Manager' })
@@ -11613,7 +11618,7 @@ test.describe('reports', () => {
       })
     })
     await signIn(page, 'manager')
-    await page.goto(at('/reports/shipments'))
+    await page.goto(addr('/reports/shipments'))
     const rows = page.locator('main tbody tr')
     const search = page.getByPlaceholder('Search reference, port or status')
     // panels open folded
@@ -11688,7 +11693,7 @@ test.describe('reports', () => {
       }),
     )
     await signIn(page, 'manager')
-    await page.goto(at('/reports/overview'))
+    await page.goto(addr('/reports/overview'))
     const main = page.locator('main')
     await expect(main.getByText('12.5 d', { exact: true })).toBeVisible()
     await page.getByLabel('Period').selectOption('custom')
@@ -11728,7 +11733,7 @@ test('sign-in page editor: nothing can be published while the published page can
     return r.fulfill({ json: '2026-12-23T10:00:00Z' })
   })
   await signIn(page, 'siteeditor')
-  await page.goto(at('/platform/website'))
+  await page.goto(addr('/platform/website'))
   await page.getByRole('tab', { name: 'Sign-in page' }).first().click()
   const name = page.getByLabel('Name under the logo')
   const publish = page.locator('.le').getByRole('button', { name: 'Publish', exact: true })
@@ -11803,7 +11808,7 @@ test('website assistant: settings that cannot be read are not replaced by the st
     broken ? r.fulfill({ status: 500, json: { message: 'Settings not available now' } }) : r.continue(),
   )
   await signIn(page, 'assistant_editor')
-  await page.goto(at('/platform/website'))
+  await page.goto(addr('/platform/website'))
   await page.getByRole('button', { name: 'Assistant', exact: true }).click()
   const panel = page.getByRole('dialog', { name: 'Website assistant' })
   const title = panel.getByLabel('Button and window title')
@@ -11866,7 +11871,7 @@ test('an order of a customer is linked to the right own order, and codes are pai
     await held
     return r.continue()
   })
-  await page.goto(at('/orders/sales'))
+  await page.goto(addr('/orders/sales'))
   await link('PO-PAIR')
   await expect(drawer.getByText('LOOKING FOR MATCHES…')).toBeVisible()
   await drawer.getByRole('button', { name: 'CANCEL' }).click()
@@ -11926,7 +11931,7 @@ test('an order of a customer is linked to the right own order, and codes are pai
   // the customer sees the link on its own order and says that it is wrong
   await page.context().clearCookies()
   await signIn(page, 'manager')
-  await page.goto(at('/orders/purchase'))
+  await page.goto(addr('/orders/purchase'))
   await row('PO-PAIR').click()
   await expect(main.getByText(/LINKED THIS TO THEIR SO SO-PAIR/)).toBeVisible()
 })
@@ -11961,7 +11966,7 @@ test('step assignment: to a department, to a function, cleared, and never under 
   await signIn(page, 'router')
   // a list that cannot be read is not "no processes yet", and can be asked again
   await page.route(/rest\/v1\/templates/, r => r.fulfill({ status: 500, json: { message: 'Down' } }))
-  await page.goto(at('/assignments'))
+  await page.goto(addr('/assignments'))
   await expect(main.getByRole('alert')).toBeVisible()
   await expect(main.getByText(/NO PROCESSES YET/)).toHaveCount(0)
   await page.unroute(/rest\/v1\/templates/)
@@ -12020,7 +12025,7 @@ test("an organization's own columns are made, filled in on an order, changed and
     screenSql(`select coalesce(string_agg(label || ':' || col_type || ':' || is_required || ':' || archived, ', ' order by label), '')
       from public.organization_columns where tenant_id = (select tenant_id from public.users where username = 'delta_manager') and target = 'PO'`)
   await signIn(page, 'delta_manager')
-  await page.goto(at('/orders/purchase'))
+  await page.goto(addr('/orders/purchase'))
   await page.getByRole('button', { name: 'NEW PO', exact: true }).click()
   await drawer.getByRole('button', { name: '+ COLUMNS' }).first().click()
   await expect(panel.getByText('None yet.')).toBeVisible()
@@ -12108,7 +12113,7 @@ test('mail and document switches: unreadable is told, a refusal changes nothing,
   // refused from the start: the browser keeps an answer it once got
   await page.route('**/rpc/fn_features_get*', r => r.fulfill({ status: 500, json: { message: 'Down' } }))
   await signIn(page, 'other_manager')
-  await page.goto(at('/settings'))
+  await page.goto(addr('/settings'))
   const main = page.getByRole('main')
   await expect(main.getByRole('button', { name: 'TRY AGAIN' }).last()).toBeVisible()
   await page.unroute('**/rpc/fn_features_get*')
@@ -12126,10 +12131,10 @@ test('mail and document switches: unreadable is told, a refusal changes nothing,
   await flip('MAIL').click()
   await expect(flip('Shared mailbox')).toBeDisabled()
   await expect(main.getByRole('link', { name: 'OPEN E-MAIL SETTINGS' })).toHaveCount(0)
-  await page.goto(at('/inbox/shared'))
+  await page.goto(addr('/inbox/shared'))
   await expect(page.getByText(/switched off for your organization/)).toBeVisible()
 
-  await page.goto(at('/settings'))
+  await page.goto(addr('/settings'))
   await openCards(page, 'MAIL')
   await flip('MAIL').click()
   await expect(flip('Shared mailbox')).toBeEnabled()
@@ -12151,7 +12156,7 @@ test('LD/LM management: unsaved ticks stay, the people of another organization n
   await page.route('**/rpc/fn_lmld_overview*', refuse)
   await page.route('**/rpc/fn_director_list*', refuse)
   await signIn(page, 'chief')
-  await page.goto(at('/lm-ld'))
+  await page.goto(addr('/lm-ld'))
   await expect(main.getByRole('button', { name: 'TRY AGAIN' })).toHaveCount(2)
   await expect(main.getByText(/No organizations are linked|No Logistics Directors yet/)).toHaveCount(0)
   await page.unroute('**/rpc/fn_lmld_overview*')
@@ -12241,9 +12246,9 @@ test('a new password: a lost connection keeps the link, a used link says so, and
     await page.getByLabel('Confirm new password', { exact: true }).fill(two)
     await page.getByRole('button', { name: 'Save and continue' }).click()
   }
-  await page.goto(at('/reset'))
+  await page.goto(addr('/reset'))
   await expect(page.getByText('This link no longer works')).toBeVisible()
-  await page.goto(at('/reset?token_hash=abc'))
+  await page.goto(addr('/reset?token_hash=abc'))
   await expect(page).toHaveURL(/\/reset$/) // the key does not stay in the address
   await write('short1', 'short1')
   await expect(page.getByText('Use at least 8 characters, with letters and numbers').last()).toBeVisible()
@@ -12263,12 +12268,12 @@ test('a new password: a lost connection keeps the link, a used link says so, and
   await expect.poll(() => changed).toBe(1)
 
   // the app goes on by itself; the next page is asked for after that
-  await page.waitForURL(u => u.pathname !== at('/reset'))
+  await page.waitForURL(u => u.pathname !== addr('/reset'))
   await page.waitForLoadState('networkidle')
 
   answer = 'used'
   await page.context().clearCookies()
-  await page.goto(at('/reset?token_hash=abc'))
+  await page.goto(addr('/reset?token_hash=abc'))
   await write('Harbour-2026', 'Harbour-2026')
   await expect(page.getByText('This link no longer works')).toBeVisible()
 })
@@ -12284,7 +12289,7 @@ test('sign-in security: unread settings say so, a refused save stays to be corre
   const refuse = (r: Route) => r.fulfill({ status: 500, json: { message: 'Down' } })
   await signIn(page, 'gatekeeper')
   await page.route('**/rest/v1/session_limits*', refuse)
-  await page.goto(at('/settings?open=super-admin'))
+  await page.goto(addr('/settings?open=super-admin'))
   await expect(main.getByText('Down')).toBeVisible()
   await expect(main.getByText('SIGN-IN SECURITY')).toHaveCount(0)
   await page.unroute('**/rest/v1/session_limits*')
@@ -12331,8 +12336,8 @@ test('a session that was ended from outside goes to the sign-in page and says wh
   const ended = (answer: object) => (r: Route) => r.fulfill({ json: answer })
   await signIn(page, 'watched')
   await page.route('**/rpc/fn_session_touch', ended({ ok: false, reason: 'limit' }))
-  await page.goto(at('/profile'))
-  await page.waitForURL('**' + at('/login*'))
+  await page.goto(addr('/profile'))
+  await page.waitForURL('**' + addr('/login*'))
   await expect(page.getByText(/your account was opened on more devices than allowed/)).toBeVisible()
   await page.unroute('**/rpc/fn_session_touch')
 
@@ -12344,8 +12349,8 @@ test('a session that was ended from outside goes to the sign-in page and says wh
     signal = r.request().postDataJSON().p_signal
     return r.fulfill({ json: { ok: false } })
   })
-  await page.goto(at('/profile'))
-  await page.waitForURL('**' + at('/login*'))
+  await page.goto(addr('/profile'))
+  await page.waitForURL('**' + addr('/login*'))
   expect(signal).not.toBe('')
   await expect(page.getByText(/automated \(non-human\) use of your account was detected/)).toBeVisible()
 })
@@ -12366,11 +12371,11 @@ test('director and manager at once: the choice is asked again when it could not 
   })
   const question = page.getByText('HOW DO YOU WANT TO WORK?')
   await signIn(page, 'two_seats')
-  await page.goto(at('/profile'))
+  await page.goto(addr('/profile'))
   await expect(page.getByRole('main').getByText('two_seats').first()).toBeVisible()
   await expect(question).toHaveCount(0)
   silent = false
-  await page.goto(at('/profile'))
+  await page.goto(addr('/profile'))
   await expect(question).toBeVisible()
 
   const asManager = page.getByRole('button', { name: /^LOGISTICS MANAGER/ })
@@ -12378,14 +12383,14 @@ test('director and manager at once: the choice is asked again when it could not 
   await asManager.click()
   await expect(page.getByText('Not now')).toBeVisible()
   await page.getByRole('button', { name: /^LOGISTICS DIRECTOR/ }).click()
-  await page.waitForURL(u => u.pathname !== at('/profile'))
+  await page.waitForURL(u => u.pathname !== addr('/profile'))
   await expect(question).toHaveCount(0)
 
   // another browser tab asks again; now as the manager
   await page.evaluate(() => sessionStorage.clear())
-  await page.goto(at('/profile'))
+  await page.goto(addr('/profile'))
   await asManager.click()
-  await page.waitForURL(u => u.pathname !== at('/profile'))
+  await page.waitForURL(u => u.pathname !== addr('/profile'))
   await expect(question).toHaveCount(0)
   expect(
     screenSql(`select count(*) from public.users where username = 'two_seats' and portal_role = 'logistics_director'`),
@@ -12400,7 +12405,7 @@ test('tax codes: a refused one stays open, a saved one is changed again', async 
   const stored = () =>
     screenSql(`select name_en || ' ' || rate_pct || ' ' || active from md.tax_code where tax_code = '${code}'`)
   await signIn(page, 'tax_keeper')
-  await page.goto(at('/admin/goods&services/setup?tab=tax'))
+  await page.goto(addr('/admin/goods&services/setup?tab=tax'))
   await main.getByRole('button', { name: 'EXPAND' }).first().click()
   await main.getByRole('button', { name: '+ NEW TAX CODE' }).click()
   const save = form.getByRole('button', { name: 'SAVE', exact: true })
@@ -12435,7 +12440,7 @@ test('tax codes: a refused one stays open, a saved one is changed again', async 
 
 test('the language: chosen before the website, changed there and on the sign-in page, and kept', async ({ page }) => {
   const now = () => page.locator('html').getAttribute('lang')
-  await page.goto(at('/'))
+  await page.goto(addr('/'))
   await expect(page.getByRole('main').getByRole('button')).toHaveCount(12)
   await expect(page.locator('section')).toHaveCount(0)
   const chip = page.getByRole('button', { name: 'Deutsch · Sprache ändern' })
@@ -12450,7 +12455,7 @@ test('the language: chosen before the website, changed there and on the sign-in 
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
 
   // the sign-in page: closed with Escape and with a click beside it, then another language
-  await page.goto(at('/login'))
+  await page.goto(addr('/login'))
   const menu = page.getByRole('button', { name: /تغيير اللغة/ })
   const list = page.getByRole('listbox')
   await press(menu, list)
@@ -12482,7 +12487,7 @@ test('LD/LM management: a director hands the seat to a person of the organizatio
   await page.route('**/rpc/fn_set_logistics_manager', noted)
   await page.route('**/rpc/fn_director_take_lm', noted)
   await signIn(page, 'seat_giver')
-  await page.goto(at('/lm-ld'))
+  await page.goto(addr('/lm-ld'))
   const change = main.getByRole('button', { name: 'CHANGE LM' })
   await page.route('**/rpc/fn_director_people', down, { times: 1 })
   await change.click()
@@ -12514,7 +12519,7 @@ test("the browser's own yes/no question is asked in the language of the person",
     asked.push(d.message())
     void d.dismiss()
   })
-  await page.goto(at('/login'))
+  await page.goto(addr('/login'))
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr')
   const ask = () => page.evaluate(() => window.confirm('Leave without saving?\nHarbour 7'))
   await expect
@@ -12528,7 +12533,7 @@ test("the browser's own yes/no question is asked in the language of the person",
 test('SETTINGS: cards that open and close on one page, and the big screens in the side menu', async ({ page }) => {
   addPerson('menu_super', 'super_admin', 'platform')
   await signIn(page, 'menu_super')
-  await page.goto(at('/settings?open=order-entry'))
+  await page.goto(addr('/settings?open=order-entry'))
   const menu = page.locator('#byk-side nav')
   const main = page.getByRole('main')
   await expect(main.getByRole('button', { name: 'ORDER ENTRY SETTINGS' })).toBeVisible()
@@ -12536,7 +12541,7 @@ test('SETTINGS: cards that open and close on one page, and the big screens in th
   const pick = main.getByLabel('Organization', { exact: true })
   const own = await pick.inputValue()
   await pick.selectOption({ index: (await pick.locator('option').count()) - 1 })
-  if ((await pick.inputValue()) !== own) await page.waitForURL('**' + at('/settings?company=*'))
+  if ((await pick.inputValue()) !== own) await page.waitForURL('**' + addr('/settings?company=*'))
   for (const group of ['PROCESS SETTINGS', 'PLATFORM', 'SYSTEM'])
     await menu.getByRole('button', { name: group }).click()
   for (const name of ['WEBSITE', 'APP ICON', 'CHANGE LOG'])
@@ -12560,7 +12565,7 @@ test('SETTINGS: cards that open and close on one page, and the big screens in th
 
   // every card is closed at first and opens from its heading; the three mail screens come with it
   await menu.getByRole('link', { name: 'ALL SETTINGS' }).click()
-  await page.waitForURL('**' + at('/settings'))
+  await page.waitForURL('**' + addr('/settings'))
   await openCards(
     page,
     'ACCOUNT SETTINGS',
@@ -12590,7 +12595,7 @@ test('SETTINGS: cards that open and close on one page, and the big screens in th
   await expect(main.locator('button[aria-controls][aria-expanded="false"]')).toHaveCount(0)
 
   // an address opens the page at its card, with what came along
-  await page.goto(at('/settings?open=e-mail&oauth_error=Refused#fn-1'))
+  await page.goto(addr('/settings?open=e-mail&oauth_error=Refused#fn-1'))
   await expect(page.getByText('Refused').first()).toBeVisible()
   await expect(main.getByText(/^MY EMAIL/)).toBeVisible()
   await expect(main.getByRole('button', { name: 'ACCOUNT SETTINGS' })).toHaveAttribute('aria-expanded', 'false')
@@ -12601,7 +12606,7 @@ test('settings of every organization: the Portal Super Admin sees each card and 
 }) => {
   addPerson('settings_super', 'super_admin', 'platform')
   await signIn(page, 'settings_super')
-  await page.goto(at('/settings'))
+  await page.goto(addr('/settings'))
   const main = page.getByRole('main')
   const pick = main.getByLabel('Organization', { exact: true })
   const flip = (name: string) => main.getByRole('switch', { name, exact: true })
@@ -12617,7 +12622,7 @@ test('settings of every organization: the Portal Super Admin sees each card and 
       await pick.locator('option').evaluateAll((o, v) => o.findIndex(x => (x as HTMLOptionElement).value !== v), own)
     ]
   await pick.selectOption({ label: other })
-  await page.waitForURL('**' + at('/settings?company=*'))
+  await page.waitForURL('**' + addr('/settings?company=*'))
   await flip('WhatsApp').click()
   await expect(flip('WhatsApp')).toHaveAttribute('aria-checked', 'false')
   await page.reload()
@@ -12652,7 +12657,7 @@ test('TRY A DEMO: a visitor comes in as the Logistics Manager and edits, a porta
     select (select tenant_id from public.users where username = 'delta_manager'), s.template_id, s.module_id, '${driven}',
       (select organization_id from core.organizations where legal_name_en = 'Demo Carrier') from public.shipments s limit 1`)
   const name = screenSql(`select name from public.fn_demo_list()`)
-  await page.goto(at('/login'))
+  await page.goto(addr('/login'))
   const choice = page.getByRole('button', { name, exact: true })
   await press(page.getByRole('button', { name: 'Try a demo' }), choice)
   // the app opens the start page by itself: the next page is asked for when that is done
@@ -12661,8 +12666,8 @@ test('TRY A DEMO: a visitor comes in as the Logistics Manager and edits, a porta
   await page.waitForURL(u => !/^\/(login|start)/.test(u.pathname))
   await quiet()
   // two-step sign-in is not asked of a visitor
-  expect(new URL(page.url()).pathname).not.toBe(at('/security'))
-  await page.goto(at('/settings'))
+  expect(new URL(page.url()).pathname).not.toBe(addr('/security'))
+  await page.goto(addr('/settings'))
   await openCards(page, 'ORDER ENTRY SETTINGS')
   const main = page.getByRole('main')
   await expect(main.getByRole('button', { name: 'DEMO ORGANIZATIONS' })).toHaveCount(0)
@@ -12689,7 +12694,7 @@ test('TRY A DEMO: a visitor comes in as the Logistics Manager and edits, a porta
   await page.getByRole('dialog').getByRole('button', { name: 'AS EXTERNAL ADMIN' }).click()
   const bar = page.locator('.byk-actbar')
   await expect(bar).toContainText(/Demo Carrier/i)
-  await page.goto(at('/portal'))
+  await page.goto(addr('/portal'))
   await page.getByRole('main').getByRole('link', { name: driven, exact: true }).click()
   await page.getByRole('main').getByRole('button', { name: 'Expand' }).click()
   await expect(page.getByText('COMMON MILESTONES', { exact: true })).toBeVisible()
@@ -12705,7 +12710,7 @@ test('TRY A DEMO: a visitor comes in as the Logistics Manager and edits, a porta
 
   const admin = await browser.newPage()
   await signIn(admin, 'platform')
-  await admin.goto(at('/settings'))
+  await admin.goto(addr('/settings'))
   await openCards(admin, 'DEMO ORGANIZATIONS')
   await admin.getByRole('button', { name: 'RESET DEMO', exact: true }).click()
   await admin.getByRole('button', { name: 'YES, RESET THE DEMO' }).click()
@@ -12719,7 +12724,7 @@ test('order entry, compliance modules: a refusal is told, one way of entering st
   page,
 }) => {
   await signIn(page, 'other_manager')
-  await page.goto(at('/settings'))
+  await page.goto(addr('/settings'))
   await openCards(page, 'ORDER ENTRY SETTINGS', 'COMPLIANCE SETTINGS')
   const main = page.getByRole('main')
   const flip = (name: string) => main.getByRole('switch', { name, exact: true })
@@ -12761,7 +12766,7 @@ test('order entry, compliance modules: a refusal is told, one way of entering st
   await customs.click()
   await expect(customs).toHaveAttribute('aria-checked', 'true')
 
-  await page.goto(at('/orders/purchase'))
+  await page.goto(addr('/orders/purchase'))
   await expect(
     page.getByText('Purchase orders are entered by hand only. Uploading is switched off in Settings.'),
   ).toBeVisible()
@@ -12775,7 +12780,7 @@ test('goods, bills of material, external organizations and locations: read from 
   screenSql(`insert into public.organization_columns (tenant_id, target, col_key, label, col_type, options)
     select tenant_id, 'ITM', 'X_USED_IN', 'Used in', 'lookup', '{"table": "ITM"}' from public.users where username = 'other_manager'`)
   await signIn(page, 'other_manager')
-  await page.goto(at('/settings'))
+  await page.goto(addr('/settings'))
   const main = page.getByRole('main')
   for (const title of [
     'GOODS & SERVICES ENTRY SETTINGS',
@@ -12807,7 +12812,7 @@ test('goods, bills of material, external organizations and locations: read from 
     await drawer.getByRole('button', { name: 'CLOSE', exact: true }).last().click()
   }
 
-  await page.goto(at('/admin/goods&services'))
+  await page.goto(addr('/admin/goods&services'))
   await expect(main.getByText(/^Goods & services are read from a source only/)).toBeVisible()
   await expect(main.getByRole('button', { name: /NEW GOODS/ })).toHaveCount(0)
   await upload(
@@ -12823,7 +12828,7 @@ test('goods, bills of material, external organizations and locations: read from 
   await expect(page.getByRole('dialog').getByText(/^Goods & services are read from a source only/)).toBeVisible()
   await expect(page.getByRole('dialog').getByRole('button', { name: 'SAVE' })).toHaveCount(0)
 
-  await page.goto(at('/admin/goods&services/recipes'))
+  await page.goto(addr('/admin/goods&services/recipes'))
   await expect(main.getByText(/^Bills of material are read from a source only/)).toBeVisible()
   await expect(main.getByRole('button', { name: /NEW BILL/ })).toHaveCount(0)
   await upload('1 approved', 'Made Goods Code,Component Code,Quantity', 'UP-1,UP-2,0.7')
@@ -12832,14 +12837,14 @@ test('goods, bills of material, external organizations and locations: read from 
   await expect(page.getByRole('dialog').getByRole('button', { name: 'RETIRE' })).toBeVisible()
   await expect(page.getByRole('dialog').getByRole('button', { name: 'NEW VERSION', exact: true })).toHaveCount(0)
 
-  await page.goto(at('/external-organizations'))
+  await page.goto(addr('/external-organizations'))
   await expect(main.getByText(/^External organizations are read from a source only/)).toBeVisible()
   await expect(main.getByRole('button', { name: /^Add external/ })).toHaveCount(0)
   await upload('1 added', 'Legal Name,Country,Tax ID,Roles', 'Uploaded Mill,EG,100000881,Vendor')
   await main.getByText('Uploaded Mill').first().click()
   await expect(page.getByRole('dialog').getByText(/^External organizations are read from a source only/)).toBeVisible()
 
-  await page.goto(at('/admin/locations'))
+  await page.goto(addr('/admin/locations'))
   await expect(main.getByText('LOCATIONS & SITES', { exact: true }).first()).toBeVisible()
   await expect(main.getByText(/^Locations & sites are read from a source only/)).toBeVisible()
   await expect(main.getByRole('button', { name: '+ ROW' })).toHaveCount(0)
@@ -12857,7 +12862,7 @@ test('a site without a place: it is listed, a new location is made for it, and i
   screenSql(`insert into core.org_locations (org_uid, name_ar, name_en, country_code)
     select o.org_uid, 'Nowhere store', 'Nowhere store', 'EG' from core.organizations o where o.organization_id = t.id('NILE')`)
   await signIn(page, 'manager')
-  await page.goto(at('/admin/locations'))
+  await page.goto(addr('/admin/locations'))
   const main = page.getByRole('main')
   const form = page.getByRole('dialog')
   await main.getByText('SITES WITHOUT A PLACE').click()
@@ -12890,7 +12895,7 @@ test('registration: an address that is none, no mail service, a refusal, and the
     r.fulfill({ status: 'ok' in answer && answer.ok ? 200 : 400, json: answer }),
   )
   await page.route('**/auth/v1/authorize*', r => r.fulfill({ body: 'the page of the provider' }))
-  await page.goto(at('/signup'))
+  await page.goto(addr('/signup'))
   const email = page.locator('input[type="email"]')
   const send = page.locator('button[type="submit"]')
   await email.fill('mona@portal.bykonsol.com')
@@ -12933,7 +12938,7 @@ test('the assistant of the website: answers, what it may not answer, and a lost 
       return r.fulfill({ json: { reply: 'I only talk about MyLogistics.', verdict: 'off_topic' } })
     return r.fulfill({ json: { reply: 'It plans shipments.', verdict: 'answer' } })
   })
-  await page.goto(at('/'))
+  await page.goto(addr('/'))
   await page.getByRole('button', { name: ASK }).click()
   const box = page.getByRole('dialog', { name: ASK })
   const question = box.getByLabel('Your question')
@@ -12959,7 +12964,7 @@ test('the functions of an organization are added, renamed and deleted, and a ref
   page,
 }) => {
   await signIn(page, 'platform')
-  await page.goto(at('/platform/organizations'))
+  await page.goto(addr('/platform/organizations'))
   await page.getByRole('button', { name: 'EXPAND', exact: true }).click()
   await page.getByRole('button', { name: /Other Trading/ }).click()
   const main = page.getByRole('main')
@@ -13003,7 +13008,7 @@ test('the functions of an organization are added, renamed and deleted, and a ref
 
 test('a goods/service type is added, changed and removed', async ({ page }) => {
   await signIn(page, 'manager')
-  await page.goto(at('/admin/goods&services/recipes'))
+  await page.goto(addr('/admin/goods&services/recipes'))
   const drawer = page.getByRole('dialog')
   await page.getByRole('button', { name: 'GOODS & SERVICES TYPES' }).click()
   await page.getByRole('button', { name: '+ NEW TYPE' }).click()
@@ -13036,7 +13041,7 @@ test('a goods/service type is added, changed and removed', async ({ page }) => {
 test('the phone view of the Super Admin: other phones, turned, reloaded, and gone with ESC', async ({ page }) => {
   addPerson('phone_viewer', 'super_admin', 'platform')
   await signIn(page, 'phone_viewer')
-  await page.goto(at('/profile'))
+  await page.goto(addr('/profile'))
   const open = page.getByRole('button', { name: 'Mobile view' })
   await open.click()
   const press = (name: string | RegExp) => page.getByRole('button', { name }).click()
@@ -13057,7 +13062,7 @@ test('the phone view of the Super Admin: other phones, turned, reloaded, and gon
   await page.keyboard.press('Escape')
   await expect(size).toHaveCount(0)
   await open.click()
-  await expect(page.locator('iframe')).toHaveAttribute('src', /\/profile/)
+  await expect(page.locator('iframe')).toHaveAttribute('src', /\/my-profile/)
   await press(/EXIT MOBILE VIEW/)
   await expect(open).toBeVisible()
 })
@@ -13065,7 +13070,7 @@ test('the phone view of the Super Admin: other phones, turned, reloaded, and gon
 test('a button of the website leads to the sign-in, an e-mail, a section or another page', async ({ page }) => {
   addPerson('link_designer', 'super_admin', 'platform')
   await signIn(page, 'link_designer')
-  await page.goto(at('/platform/website'))
+  await page.goto(addr('/platform/website'))
   const land = page.locator('.byk-land')
   const ask = page.getByRole('dialog', { name: 'Edit button' })
   const draft = () => page.evaluate(() => localStorage.getItem('byk-landing-draft') || '')
@@ -13110,7 +13115,7 @@ test('the start page of each role is chosen, undone, refused and saved', async (
     saved.push(r.request().postDataJSON().p_rows)
     return r.fulfill({ json: null })
   })
-  await page.goto(at('/platform/menu'))
+  await page.goto(addr('/platform/menu'))
   await page.getByRole('button', { name: 'EXPAND', exact: true }).last().click()
   const everyone = page.locator('select').filter({ hasText: 'Usual start page' })
   const save = page.getByRole('button', { name: 'SAVE START PAGES' })
@@ -13131,7 +13136,7 @@ test('the start page of each role is chosen, undone, refused and saved', async (
 
 test('an invoice of a sale with every field, and the lines are counted', async ({ page }) => {
   await signIn(page, 'manager')
-  await page.goto(at('/customs'))
+  await page.goto(addr('/customs'))
   await page.getByRole('button', { name: /^COMMERCIAL INVOICES/ }).click()
   const form = page.getByRole('dialog')
   await page.getByRole('button', { name: '+ NEW INVOICE' }).click()
@@ -13182,11 +13187,11 @@ test('a manager who is away lets a colleague approve, and takes the right back',
   addPerson('ho_stand_in', 'stakeholder_user', 'warehouse')
   const colleague = await (await browser.newContext()).newPage()
   await signIn(colleague, 'ho_stand_in')
-  await colleague.goto(at('/approvals'))
+  await colleague.goto(addr('/approvals'))
   await expect(colleague.getByText('You see approvals here when a manager lets you approve')).toBeVisible()
 
   await signIn(page, 'manager')
-  await page.goto(at('/approvals'))
+  await page.goto(addr('/approvals'))
   await page.getByRole('button', { name: 'DURING AN ABSENCE' }).click()
   await page.getByRole('button', { name: '+ HAND OVER' }).click()
   const form = page.getByRole('dialog')
@@ -13211,7 +13216,7 @@ test('a manager who is away lets a colleague approve, and takes the right back',
 
 test('a contract says what was promised: a service level is kept with it and read again', async ({ page }) => {
   await signIn(page, 'manager')
-  await page.goto(at('/contracts'))
+  await page.goto(addr('/contracts'))
   const form = page.getByRole('dialog')
   await press(page.getByRole('button', { name: '+ NEW CONTRACT' }), form)
   await form.getByLabel('KIND').selectOption('BRKR')
@@ -13229,12 +13234,12 @@ test('a contract says what was promised: a service level is kept with it and rea
 
 test('a link opened while signed out opens after the sign-in, once, and never another site', async ({ page }) => {
   addPerson('single_reader', 'stakeholder_user', 'manager')
-  await page.goto(at('/profile?from=mail'))
+  await page.goto(addr('/profile?from=mail'))
   await page.waitForURL(u => u.pathname === '/login')
   await page.locator('input[autocomplete="username"]').fill('single_reader')
   await page.locator('input[type="password"]').fill('screen-test')
   await page.locator('button[type="submit"]').first().click()
-  await page.waitForURL(u => u.pathname === at('/profile') && u.search === '?from=mail')
+  await page.waitForURL(u => u.pathname === addr('/profile') && u.search === '?from=mail')
   await expect(page.getByRole('heading', { name: 'MY PROFILE' }).first()).toBeVisible()
   const cookies = async () => (await page.context().cookies()).map(c => c.name)
   expect(await cookies()).not.toContain('byk_wanted')
@@ -13242,7 +13247,7 @@ test('a link opened while signed out opens after the sign-in, once, and never an
   const url = new URL(page.url()).origin
   await page.context().addCookies([{ name: 'byk_wanted', value: encodeURIComponent('//example.com/x'), url }])
   await page.waitForLoadState('networkidle')
-  await page.goto(at('/start'))
+  await page.goto(addr('/start'))
   expect(new URL(page.url()).origin).toBe(url)
 })
 
@@ -13280,7 +13285,7 @@ test('from an approved order to Finance: every step on its own page, by the peop
 
   // the order, as the ERP approved it
   inFreeZone('DELTA')
-  await clerk.page.goto(at('/orders/purchase'))
+  await clerk.page.goto(addr('/orders/purchase'))
   await clerk.page.getByRole('button', { name: 'NEW PO', exact: true }).click()
   const vendor = clerk.form.getByLabel('External organization', { exact: true })
   const label = clerk.form.locator('#partner-list option[value*="Delta"]').first()
@@ -13301,7 +13306,7 @@ test('from an approved order to Finance: every step on its own page, by the peop
   await expect(clerk.form).toHaveCount(0)
 
   // an order that was entered is approved: a shipment for its line
-  await clerk.page.goto(at('/orders/purchase?tab=lines'))
+  await clerk.page.goto(addr('/orders/purchase?tab=lines'))
   await clerk.main.getByLabel('Search an order, goods or an organization').fill(no)
   await clerk.main
     .getByRole('row')
@@ -13322,7 +13327,7 @@ test('from an approved order to Finance: every step on its own page, by the peop
   const shipment = screenSql(`select reference from public.shipments where description = 'Yarn ${no}'`)
 
   // the import declaration names the goods of the shipment
-  await clerk.page.goto(at('/customs'))
+  await clerk.page.goto(addr('/customs'))
   await clerk.page.getByRole('button', { name: '+ NEW ICD' }).click()
   await clerk.field('DECLARATION NO').fill(no)
   const ship = clerk.field('SHIPMENT')
@@ -13363,7 +13368,7 @@ test('from an approved order to Finance: every step on its own page, by the peop
   await saveAs('RELEASED')
 
   // the goods arrive at the factory and are followed there
-  await clerk.page.goto(at('/customs/custody'))
+  await clerk.page.goto(addr('/customs/custody'))
   await clerk.main.getByRole('button', { name: '+ NEW SITE' }).click()
   await clerk.field('SITE CODE').fill(no)
   await clerk.field('NAME').fill('Store of the test')
@@ -13382,7 +13387,7 @@ test('from an approved order to Finance: every step on its own page, by the peop
   await expect(clerk.main.getByRole('row').filter({ hasText: `${no}/1` })).toContainText('500')
 
   // customs asks for more duty: prepared by one, approved by another, and taken over by Finance
-  await clerk.page.goto(at('/customs/cost-adjustments'))
+  await clerk.page.goto(addr('/customs/cost-adjustments'))
   await clerk.main.getByRole('button', { name: '+ NEW ADJUSTMENT' }).click()
   await clerk.field('NUMBER OF THIS ADJUSTMENT').fill(no)
   const line = clerk.field('LINE OF THE IMPORT DECLARATION')
@@ -13396,7 +13401,7 @@ test('from an approved order to Finance: every step on its own page, by the peop
   await clerk.press('SAVE')
   await expect(clerk.form).toHaveCount(0)
   const show = async (p: typeof clerk) => {
-    await p.page.goto(at('/customs/cost-adjustments'))
+    await p.page.goto(addr('/customs/cost-adjustments'))
     await p.main.locator('tr', { hasText: no }).getByRole('button', { name: 'SHOW' }).click()
   }
   await show(clerk)
@@ -13458,13 +13463,13 @@ test('time zone: from the country of the organization, then the own choice, on e
   const main = page.getByRole('main')
   /** A moment that does not change: when the account was made */
   const since = async () => {
-    await page.goto(at('/profile'))
+    await page.goto(addr('/profile'))
     const at = main.getByText('MEMBER SINCE').locator('xpath=following-sibling::*[1]')
     await expect(at).toHaveText(/\d:\d/)
     return at.textContent()
   }
   const there = await since()
-  await page.goto(at('/settings'))
+  await page.goto(addr('/settings'))
   await openCards(page, 'TIME ZONE SETTINGS')
   const zone = main.locator('section', { has: page.locator('option[value=UTC]') }).getByRole('combobox')
   await expect(zone).toHaveValue('')
@@ -13479,7 +13484,7 @@ test('time zone: from the country of the organization, then the own choice, on e
   expect(await since()).not.toBe(there)
 
   await page.context().addCookies([{ name: 'byk_lang', value: 'fr', url: page.url() }])
-  await page.goto(at('/settings?open=time-zone'))
+  await page.goto(addr('/settings?open=time-zone'))
   await expect(zone.locator('option').first()).toHaveText('Identique au pays de mon organisation (Africa/Tripoli)')
   await expect(zone.locator('option[value="Asia/Tokyo"]')).toHaveText('Asia/Tokyo · UTC+09:00')
 })
@@ -13500,7 +13505,7 @@ test('logistics modules: one goes off, Customs brings it back, open work keeps o
   screenSql(`set session_replication_role = replica;
     update public.users set tenant_id = md5('mix_org')::uuid, portal_role = 'logistics_manager' where username = 'mix_manager'`)
   await signIn(page, 'mix_manager')
-  await page.goto(at('/settings?open=logistics-modules'))
+  await page.goto(addr('/settings?open=logistics-modules'))
   const main = page.getByRole('main')
   const flip = (name: string) => main.getByRole('switch', { name, exact: true })
   const lou = flip('Local Outbound')
@@ -13576,7 +13581,7 @@ test('places: a vendor in a free zone, a site in a zone, a purchase without an A
   const main = page.getByRole('main')
 
   // a new external organization in Egypt says where it is, and which zone
-  await page.goto(at('/external-organizations'))
+  await page.goto(addr('/external-organizations'))
   await main.getByRole('button', { name: 'ADD EXTERNAL ORGANIZATION' }).click()
   const drawer = page.getByRole('dialog')
   const save = drawer.getByRole('button', { name: /^save$/i })
@@ -13595,12 +13600,12 @@ test('places: a vendor in a free zone, a site in a zone, a purchase without an A
     insert into core.organizations (org_uid, legal_name_ar, legal_name_en, organization_id, org_type) values ('DEX00990003', 'Hansa Line', 'Hansa Line', md5('hansa')::uuid, 'LSP');
     insert into core.org_tenant_link (org_uid, tenant_id, linked_at) values ('DEX00990003', md5('hansa')::uuid, now());
     insert into core.organization_partners (organization_uid, partner_uid, display_name, internal_code, status, is_active, approval_status) values ('EGX00990002', 'DEX00990003', 'Hansa Line', 'L0000001', 'ACTIVE', true, 'approved')`)
-  await page.goto(at('/external-organizations'))
+  await page.goto(addr('/external-organizations'))
   await expect(main.getByText('Hansa Line (LSP) (FRG)').first()).toBeVisible()
   await expect(main.getByText('Zone Mill (FZN)').first()).toBeVisible()
 
   // one site of the own organization is in another area
-  await page.goto(at('/settings?open=company-profile'))
+  await page.goto(addr('/settings?open=company-profile'))
   const site = main.getByRole('group', { name: 'Port Store' })
   await site.getByLabel('MAINLAND OR ZONE').selectOption('ECONOMIC_ZONE')
   await expect(site.getByRole('button', { name: 'SAVE' })).toBeDisabled()
@@ -13616,7 +13621,7 @@ test('places: a vendor in a free zone, a site in a zone, a purchase without an A
         from public.modules m, core.organizations o where m.code::text = 'FIN' and o.legal_name_en = 'Zone Mill' returning id`)
   // the files of the other tests come with a permit; this one waits for its own
   screenSql(`select cst.fn_file_open('${id}'); delete from cst.zone_permit where tenant_id = md5('area_org')::uuid`)
-  await page.goto(at(`/shipments/${id}?tab=BOOKING`))
+  await page.goto(addr(`/shipments/${id}?tab=BOOKING`))
   const none = main.getByRole('button', { name: 'NO ACID IS REQUIRED' })
   await expect(async () => {
     if (!(await none.isVisible())) await main.getByText('STEP 4, THE JOURNEY').click()
@@ -13632,7 +13637,7 @@ test('places: a vendor in a free zone, a site in a zone, a purchase without an A
   await expect(main.getByRole('button', { name: 'AN ACID IS REQUIRED' })).toBeVisible()
 
   // the zone authority gives its permit before the declaration
-  await page.goto(at('/customs/files'))
+  await page.goto(addr('/customs/files'))
   await main
     .getByRole('row', { name: /AREA-FIN-1/ })
     .getByRole('button', { name: 'OPEN' })
@@ -13662,7 +13667,7 @@ test('stock by lot: opening stock, a lot into quarantine, and its history', asyn
     select ${org}, 'PUMP-LOT', 'Water pump', 'LOTTED', 'PCS', 'DRAFT'`)
   const main = page.locator('main')
   await signIn(page, 'warehouse')
-  await page.goto(at('/warehouse'))
+  await page.goto(addr('/warehouse'))
   await main.getByRole('button', { name: 'STOCK', exact: true }).click()
   await main.getByRole('button', { name: '+ OPENING STOCK' }).click()
   const opening = main.getByRole('region', { name: 'OPENING STOCK' })
@@ -13718,7 +13723,7 @@ test('a return: goods go back to a vendor from the first shipment', async ({ pag
       on conflict (organization_uid, partner_uid) do update set is_foreign = false`)
   const main = page.locator('main')
   await signIn(page, 'manager')
-  await page.goto(at('/shipments/new'))
+  await page.goto(addr('/shipments/new'))
   await main.getByRole('button', { name: 'RETURN OF GOODS' }).click()
   await main.getByRole('button', { name: 'CHOOSE', exact: true }).click()
   await main.getByLabel('COMES BACK', { exact: true }).fill('41')
@@ -13736,7 +13741,7 @@ test('a return: goods go back to a vendor from the first shipment', async ({ pag
   await toTab(page, 'ORDERS')
   await main.getByText(/GOODS OF THE SHIPMENT/).click()
   await expect(main.getByText('Wrong colour').first()).toBeVisible()
-  // the credit note of the vendor (docs/adr/0117)
+  // the credit note of the vendor (docs/adr/0118)
   const money = main.getByRole('region', { name: 'MONEY OF THE RETURN' })
   await money.getByRole('button', { name: '+ CREDIT OR DEBIT NOTE' }).click()
   await page.getByLabel(/^NUMBER OF THE NOTE/).fill('CN-7')
@@ -13777,7 +13782,7 @@ test('checked by Customs: a number is confirmed, another is sent back, and the l
     insert into cst.acid (tenant_id, shipment_id, acid_no) values (md5('check_org')::uuid, '${id}', '8880000000000000001'), (md5('check_org')::uuid, '${id}', '8880000000000000002')`)
   await signIn(page, 'check_manager')
   const main = page.getByRole('main')
-  await page.goto(at('/customs/files'))
+  await page.goto(addr('/customs/files'))
   await main
     .getByRole('row', { name: /CHECK-FIN-1/ })
     .getByRole('button', { name: 'OPEN' })
@@ -13795,7 +13800,7 @@ test('checked by Customs: a number is confirmed, another is sent back, and the l
   expect(file.violations.map(v => v.id)).toEqual([])
 
   // Logistics reads it on the shipment
-  await page.goto(at(`/shipments/${id}?tab=ORDERS`))
+  await page.goto(addr(`/shipments/${id}?tab=ORDERS`))
   await expect(async () => {
     // a shipment that waits for something opens this card by itself
     if (!(await main.getByText('CUSTOMS SENT THIS BACK').isVisible()))
@@ -13805,7 +13810,7 @@ test('checked by Customs: a number is confirmed, another is sent back, and the l
   await expect(main.getByText(/8880000000000000002 · One digit is wrong/)).toBeVisible()
 
   // only the customs team writes declarations, once there is a customs person
-  await page.goto(at('/approvals'))
+  await page.goto(addr('/approvals'))
   await main.getByRole('button', { name: 'WORK ROLES' }).click()
   const lock = main.getByRole('button', { name: 'ONLY THE CUSTOMS TEAM' })
   await expect(lock).toBeDisabled()
@@ -13845,7 +13850,7 @@ test('open steps: a permit is entered, gives its approval to exact goods, and a 
   await signIn(page, 'steps_manager')
   const main = page.getByRole('main')
   const drawer = page.getByRole('dialog')
-  await page.goto(at('/open-steps'))
+  await page.goto(addr('/open-steps'))
   const route = main.getByRole('row', { name: /Choose the route of the customs file/ })
   await expect(route).toContainText('STEPS-FIN-1')
 
@@ -13915,7 +13920,7 @@ test('customs rules: a rule counts for a customs file once another person approv
   const main = page.getByRole('main')
   const drawer = page.getByRole('dialog')
   await signIn(page, 'rules_manager')
-  await page.goto(at('/customs/files'))
+  await page.goto(addr('/customs/files'))
   await main.getByRole('button', { name: 'CUSTOMS RULES' }).click()
   await main.getByRole('button', { name: '+ NEW RULE' }).click()
   await drawer.getByLabel('NAME OF THE RULE').fill('Goods for sale')
@@ -13934,7 +13939,7 @@ test('customs rules: a rule counts for a customs file once another person approv
   await line.getByRole('button', { name: 'OPEN' }).click()
   await expect(main.getByText('OWN-IMP-0001')).toBeVisible()
   await expect(main.getByRole('button', { name: 'APPROVE' })).toHaveCount(0)
-  await page.goto(at(`/customs/files?file=${file}`))
+  await page.goto(addr(`/customs/files?file=${file}`))
   await expect(main.getByText('WHAT THE RULES SAY')).toBeVisible()
   await expect(main.getByText('Manual legal review required').first()).toBeVisible()
   await expect(main.getByText('Nobody approved this rule yet').first()).toBeVisible()
@@ -13942,7 +13947,7 @@ test('customs rules: a rule counts for a customs file once another person approv
   const other = await (await browser.newContext()).newPage()
   const seen = other.getByRole('main')
   await signIn(other, 'rules_checker')
-  await other.goto(at('/customs/files'))
+  await other.goto(addr('/customs/files'))
   await seen.getByRole('button', { name: 'CUSTOMS RULES' }).click()
   await seen
     .getByRole('row', { name: /Goods for sale/ })
@@ -13953,7 +13958,7 @@ test('customs rules: a rule counts for a customs file once another person approv
   await other.mouse.move(0, 0)
   const one = await new AxeBuilder({ page: other }).withTags(RULES).analyze()
   expect(one.violations.map(v => v.id)).toEqual([])
-  await other.goto(at(`/customs/files?file=${file}`))
+  await other.goto(addr(`/customs/files?file=${file}`))
   await expect(seen.getByText('Eligible with conditions').first()).toBeVisible()
   await seen.getByRole('button', { name: 'KEEP THIS ANSWER' }).click()
   await expect(seen.getByRole('row', { name: /OWN-IMP-0001 \/ 1/ })).toHaveCount(2)
@@ -13993,7 +13998,7 @@ test('one customs file: the goods that are left get their own declaration with i
     select cst.fn_file_open(md5('whole shipment')::uuid)`)
   const main = page.getByRole('main')
   await signIn(page, 'whole_manager')
-  await page.goto(at(`/customs/files?file=${file}`))
+  await page.goto(addr(`/customs/files?file=${file}`))
   await expect(main.getByText('CST-00001').first()).toBeVisible()
   await main.getByRole('button', { name: 'WHOLE FILE' }).click()
   await expect(main.getByText('Partly released: goods are left without a declaration').first()).toBeVisible()
@@ -14017,7 +14022,7 @@ test('one customs file: the goods that are left get their own declaration with i
   await form.getByLabel('PAPER OR FILE NAME').fill('icd-2.pdf')
   await form.getByRole('button', { name: 'SAVE', exact: true }).click()
   await expect(page.getByText('Saved. Duty and VAT estimated.')).toBeVisible()
-  await page.goto(at(`/customs/files?file=${file}`))
+  await page.goto(addr(`/customs/files?file=${file}`))
   await main.getByRole('button', { name: 'WHOLE FILE' }).click()
   await expect(main.getByText('Container left in the transit port · icd-2.pdf')).toBeVisible()
   await expect(second.last()).toContainText('Waits for the release')
@@ -14051,7 +14056,7 @@ test('import clearance: a line gets its customs treatment, and a paid drawback l
   await signIn(page, 'regime_manager')
 
   // the list shows the procedure and can be filtered by it
-  await page.goto(at('/customs'))
+  await page.goto(addr('/customs'))
   await main.getByRole('button', { name: 'EXPAND' }).click()
   await expect(main.getByRole('row', { name: /ICD-TAD-1/ })).toContainText('TAD · Temporary Admission for Processing')
   await main.locator('select').filter({ hasText: 'All procedures' }).selectOption('DRW')
@@ -14075,7 +14080,7 @@ test('import clearance: a line gets its customs treatment, and a paid drawback l
   ).toBe('SUSPENSION true true')
 
   // OPEN STEPS leads to the entitlement
-  await page.goto(at('/open-steps'))
+  await page.goto(addr('/open-steps'))
   await main
     .getByRole('row', { name: /ICD-DRW-1/ })
     .getByRole('link')
@@ -14109,7 +14114,7 @@ test('customs profile: an authorized procedure fits a shipment, and Logistics as
   const shipment = `/shipments/${screenSql(`select md5('profile shipment')::uuid`)}?tab=CST_READINESS`
 
   // the profile: a procedure with its last day, and a registration
-  await page.goto(at('/customs/files?tab=PROFILE'))
+  await page.goto(addr('/customs/files?tab=PROFILE'))
   await expect(main.getByText('FNL · Permanent Import / Final Release')).toBeVisible()
   await main.getByRole('button', { name: '+ ADD A PROCEDURE' }).click()
   await form.getByLabel('PROCEDURE').selectOption('BWH')
@@ -14127,7 +14132,7 @@ test('customs profile: an authorized procedure fits a shipment, and Logistics as
   expect(look.violations.map(v => v.id)).toEqual([])
 
   // the shipment: what fits, what needs an approval, what is not possible
-  await page.goto(shipment)
+  await page.goto(addr(shipment))
   const card = main.locator('li')
   await expect(async () => {
     if (!(await card.filter({ hasText: 'TRN · Transit' }).isVisible()))
@@ -14156,7 +14161,7 @@ test('customs profile: an authorized procedure fits a shipment, and Logistics as
 test('the eight statuses of a shipment: the Super Admin adds an own one and takes it away', async ({ page }) => {
   addPerson('eight_super', 'super_admin', 'platform')
   await signIn(page, 'eight_super')
-  await page.goto(at('/settings'))
+  await page.goto(addr('/settings'))
   await openCards(page, 'SHIPMENT STATUS SETTINGS')
   const part = page.getByRole('region', { name: 'THE EIGHT STATUSES' })
   await part.getByLabel('STATUS', { exact: true }).selectOption('CUSTOMS')
@@ -14200,7 +14205,7 @@ test('the shared page of a shipment: 5 groups with 22 tabs, and no Customs group
   screenSql(`select cst.fn_file_open('${id}'); set session_replication_role = replica;
     insert into ops.consignment_unit (shipment_id, tenant_id, unit_type, container_no, size_type, line_no) values ('${id}', md5('tabs_org')::uuid, 'CONTAINER', 'CSQU3054383', '40HC', 1)`)
   await signIn(page, 'tabs_manager')
-  await page.goto(at(`/shipments/${id}`))
+  await page.goto(addr(`/shipments/${id}`))
   const groups = page.getByRole('navigation', { name: 'Groups of the shipment' }).getByRole('link')
   const tabs = page.getByRole('navigation', { name: 'Tabs of the group' }).getByRole('link')
   // behind the name of a group stands how many of its tabs are still open
@@ -14280,7 +14285,7 @@ test('authorization by Customs: an import is complete, a manager authorizes it, 
     insert into ops.shipment_plan (shipment_id, tenant_id, destination_site) values (md5('allow shipment')::uuid, md5('allow_org')::uuid, gen_random_uuid());
     select md5('allow shipment')::uuid`)
   await signIn(page, 'allow_manager')
-  await page.goto(at(`/shipments/${id}`))
+  await page.goto(addr(`/shipments/${id}`))
   await toTab(page, 'BOOKING')
   const card = page.getByRole('main')
   const open = () =>
@@ -14345,7 +14350,7 @@ test('no data typed twice: the accepted HS code, the shipment on its customs fil
   const main = page.getByRole('main')
 
   // the code customs accepted stands beside the one of the company
-  await page.goto(at(`/shipments/${id}`))
+  await page.goto(addr(`/shipments/${id}`))
   await toTab(page, 'HS')
   const enter = main.getByRole('button', { name: 'ENTER THE CODE CUSTOMS ACCEPTED' })
   await expect(async () => {
@@ -14366,17 +14371,17 @@ test('no data typed twice: the accepted HS code, the shipment on its customs fil
   )
 
   // the customs file shows the shipment, nothing is typed there
-  await page.goto(at('/customs/files'))
+  await page.goto(addr('/customs/files'))
   await main
     .getByRole('row', { name: /TWICE-FIN-1/ })
     .getByRole('button', { name: 'OPEN' })
     .click()
   await main.getByRole('button', { name: 'FROM THE SHIPMENT' }).click()
   await expect(main.getByText('Twice Pumps', { exact: true }).last()).toBeVisible()
-  await expect(main.getByRole('link', { name: 'OPEN THE SHIPMENT' })).toHaveAttribute('href', at(`/shipments/${id}`))
+  await expect(main.getByRole('link', { name: 'OPEN THE SHIPMENT' })).toHaveAttribute('href', addr(`/shipments/${id}`))
 
   // the customs profile of the item is approved once
-  await page.goto(at('/admin/goods&services'))
+  await page.goto(addr('/admin/goods&services'))
   await main.getByRole('button', { name: 'EXPAND' }).click()
   await main.getByText('PUMP-T', { exact: true }).first().click()
   const drawer = page.getByRole('dialog')
@@ -14424,7 +14429,7 @@ test('the lists of a shipment: packages, valuation, authorities, samples, accept
   const form = page.getByRole('dialog')
   const state = main.locator('p').first()
   await signIn(page, 'rec_manager')
-  await page.goto(at(`/shipments/${id}`))
+  await page.goto(addr(`/shipments/${id}`))
   const write = async (button: string, boxes: Record<string, string>) => {
     await main.getByRole('button', { name: button }).click()
     for (const [name, value] of Object.entries(boxes)) {
@@ -14499,7 +14504,7 @@ test('way out: a FOU says why its goods leave, its UCRD number has a status, and
     insert into cst.customs_file (id, tenant_id, shipment_id, from_place, to_place, use_code) values (md5('way file')::uuid, md5('way_org')::uuid, md5('way shipment')::uuid, 'MAINLAND', 'OVERSEAS', 'SELL');
     select md5('way shipment')::uuid`)
   await signIn(page, 'way_manager')
-  await page.goto(at(`/shipments/${id}`))
+  await page.goto(addr(`/shipments/${id}`))
   await toTab(page, 'DETAILS')
   const main = page.getByRole('main')
   const why = main.getByLabel('EXPORT SCENARIO')
@@ -14522,7 +14527,7 @@ test('way out: a FOU says why its goods leave, its UCRD number has a status, and
   const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze()
   expect(violations.map(v => v.id)).toEqual([])
 
-  await page.goto(at('/customs/files'))
+  await page.goto(addr('/customs/files'))
   await page.getByLabel('All export scenarios').selectOption('ETP')
   await expect(page.getByText('ETP · Third-Party Export').last()).toBeVisible()
   await page.getByRole('button', { name: 'OPEN', exact: true }).click()
@@ -14551,7 +14556,7 @@ test('GOEIC: goods that wait, one flow until the result, and custody that holds 
       select md5('insp shipment')::uuid, md5('insp_org')::uuid, m.id, t.id('template'), 'INSP-FIN-1', 'IN_PROGRESS', 'FCL', 'FCC' from public.modules m where m.code::text = 'FIN';
     insert into ops.shipment_line (shipment_id, tenant_id, po_line_id, quantity, uom) values (md5('insp shipment')::uuid, md5('insp_org')::uuid, md5('insp line')::uuid, 100, 'KG')`)
   await signIn(page, 'insp_manager')
-  await page.goto(at('/customs/authorities'))
+  await page.goto(addr('/customs/authorities'))
   const main = page.getByRole('main')
   const clean = async () => {
     const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze()
@@ -14614,7 +14619,7 @@ test('customs finance, disputes and reports, reached from the areas of the menu'
     insert into cst.declaration_line (declaration_id, tenant_id, line_no, description, hs_code, quantity, uom, customs_value)
       values (md5('fin declaration')::uuid, md5('fin_org')::uuid, 1, 'Floor tiles', '690721', 10, 'KG', 1000)`)
   await signIn(page, 'fin_manager')
-  await page.goto(at('/profile'))
+  await page.goto(addr('/profile'))
   const [side, main, top] = [page.locator('#byk-side'), page.getByRole('main'), page.getByRole('dialog').last()]
   const clean = async () => {
     const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze()
@@ -14664,13 +14669,13 @@ test('customs finance, disputes and reports, reached from the areas of the menu'
   await shows('EXPORT')
   await expect(main.getByText('FIN-ICD-1')).toHaveCount(0)
 
-  await page.goto(at('/customs/compliance'))
+  await page.goto(addr('/customs/compliance'))
   await main.getByRole('button', { name: /^DISPUTES/ }).click()
   await expect(main.getByText('DISPUTES WITH CUSTOMS').first()).toBeVisible()
   await clean()
-  await page.goto(at('/customs/reports'))
+  await page.goto(addr('/customs/reports'))
   await expect(main.getByText('CUSTOMS REPORTS').first()).toBeVisible()
-  await page.goto(at('/customs/control-tower'))
+  await page.goto(addr('/customs/control-tower'))
   await expect(main.getByText('KEY FIGURES').first()).toBeVisible()
   await clean()
 })
