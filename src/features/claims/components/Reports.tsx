@@ -54,7 +54,18 @@ function TadTables({ r }: { r: TadReport }) {
       </Table>
       <Table
         heads={[
-          ...['DECLARATION', 'GOODS', 'LOT', 'UNIT', 'OPENING', 'RECEIVED', 'USED', 'RELEASED', 'DESTROYED', 'LEFT'],
+          ...[
+            'DECLARATION',
+            'GOODS',
+            'LOT',
+            'UNIT',
+            'OPENING',
+            'RECEIVED',
+            'USED',
+            'RELEASED',
+            'DESTROYED',
+            'REMAINING',
+          ],
           ...['WAITS FOR THE LETTER', 'CUSTOMS VALUE', 'SUSPENDED DUTY AND TAXES', 'CURRENCY', 'LAST DAY'],
         ]}
       >

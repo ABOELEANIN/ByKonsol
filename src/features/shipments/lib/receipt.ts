@@ -1,4 +1,4 @@
-// The receipt of an unloaded LIN (docs/adr/0085): the GRN number, the site, and the lot numbers of each line.
+// The receipt of an unloaded LIN, and of a FIN without Customs (docs/adr/0085, 0117): the GRN number, the site, and the lot numbers of each line.
 import { sumOf, type Warehouse, type WarehouseLine } from './next'
 
 export type LotRow = { lot: string; qty: string; damaged: string }

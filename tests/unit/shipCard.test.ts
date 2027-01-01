@@ -20,7 +20,12 @@ describe('card of a shipment', () => {
   })
   it('knows what has arrived, and names a status it does not know', () => {
     expect(['CLEARED', 'IN_TRANSIT'].map(s => hasArrived(ship(s)))).toEqual([true, false])
-    expect(statusOf(ship('SOMETHING_NEW'))).toEqual({ label: 'SOMETHING_NEW', color: '#94A3B8' })
+    expect(statusOf(ship('SOMETHING_NEW'))).toEqual({ label: 'SOMETHING_NEW', color: '#94A3B8', below: null })
+  })
+  it('an own status comes first, with the status of the app below it', () => {
+    const own = (color?: string) => statusOf({ status: 'ARRIVED', own: { name: 'At the gate', color } })
+    expect(own('#123456')).toEqual({ label: 'At the gate', color: '#123456', below: 'Arrived' })
+    expect(own().color).toBe(statusOf({ status: 'ARRIVED' }).color)
   })
   it('says in the word of its kind whether a carrier moves', () => {
     const moving = [{ state: 'UNDERWAY' }, { nav: 'active' }, { nav: 'Under way using engine' }, { nav: 'Moored' }]

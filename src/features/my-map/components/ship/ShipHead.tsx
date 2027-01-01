@@ -21,6 +21,7 @@ export function ShipMarks({ s, now }: Props) {
       >
         {st.label}
       </span>
+      {st.below && <span style={{ fontSize: 11, color: 'var(--byk-sub)' }}>{st.below}</span>}
       <span
         style={{
           display: 'inline-flex',

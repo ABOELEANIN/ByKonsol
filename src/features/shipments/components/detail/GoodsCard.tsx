@@ -22,6 +22,7 @@ import { SentBack } from './SentBack'
 
 const GoodsWindows = dynamic(() => import('./GoodsWindows').then(m => m.GoodsWindows), { loading: () => null })
 
+const ReturnMoney = dynamic(() => import('./ReturnMoney'), { loading: () => null })
 const Incidents = dynamic(() => import('./Incidents').then(m => m.Incidents), { loading: () => null })
 
 /** What holds the shipment. A shipment that left goes on; the difference stays until it is settled. */
@@ -126,8 +127,19 @@ function Line({ m, l, sold, started, fixed }: LineProps) {
 }
 
 const HEADS = {
-  PO: ['ORDER LINE', 'ON THIS SHIPMENT', 'LEFT', 'ON HOLD', ''],
-  SO: ['ORDER LINE', 'ON THIS SHIPMENT', 'LEFT', 'ON HOLD', 'PICKED', 'PACKED', 'SENT', 'DELIVERED', 'SENT BACK', ''],
+  PO: ['ORDER LINE', 'ON THIS SHIPMENT', 'REMAINING', 'ON HOLD', ''],
+  SO: [
+    'ORDER LINE',
+    'ON THIS SHIPMENT',
+    'REMAINING',
+    'ON HOLD',
+    'PICKED',
+    'PACKED',
+    'SENT',
+    'DELIVERED',
+    'SENT BACK',
+    '',
+  ],
 }
 
 const link: React.CSSProperties = { color: C.blue, textDecoration: 'underline' }
@@ -145,6 +157,7 @@ function Returns({ id, goods }: { id: string; goods: Goods }) {
           <Typed>{of.why}</Typed>
         </div>
       )}
+      {of && <ReturnMoney shipmentId={id} />}
       {returns?.map(r => (
         <div key={r.id}>
           <span>{r.status === 'CANCELLED' ? 'CANCELLED RETURN' : 'RETURN'}</span>{' '}

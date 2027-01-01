@@ -57,6 +57,7 @@ function carrierAt(c: Carrier, pts: ReplayData['carriers'][string] | undefined, 
 const onTheWay = (s: Ship, c: Carrier | null): Ship => ({
   ...s,
   status: 'IN_TRANSIT',
+  own: null,
   place_code: null,
   place: null,
   place_kind: null,
@@ -73,6 +74,7 @@ const atPlace = (
 ): Ship => ({
   ...s,
   status,
+  own: status === s.status ? s.own : null,
   place_code,
   ...(p ? { lat: p[0], lon: p[1], place: p[2], place_kind: p[3] } : {}),
   cx: s.cx && { ...s.cx, hold: status === s.status && s.cx.hold },

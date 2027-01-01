@@ -506,6 +506,7 @@ Empty: nobody.
 | ops.packing_row                              | SL      |      |        |        |
 | ops.party_route                              | SLDI    |      |        |        |
 | ops.provider_mode                            | SLDI    |      |        |        |
+| ops.return_note                              | SL      |      |        |        |
 | ops.service_bill                             | SL      |      |        |        |
 | ops.service_bill_event                       | SL      |      |        |        |
 | ops.shipment_cargo                           | SLDIU   | SLDI | SLDI   | SL     |

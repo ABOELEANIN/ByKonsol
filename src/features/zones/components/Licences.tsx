@@ -15,7 +15,7 @@ function ToCheck({ list }: { list: Unlicensed[] }) {
   if (!list.length) return null
   return (
     <Card title="GOODS IN A ZONE WITHOUT A LICENCE">
-      <Table heads={['GOODS AND LOT', 'LEFT', 'TO CHECK']}>
+      <Table heads={['GOODS AND LOT', 'REMAINING', 'TO CHECK']}>
         {list.map(u => (
           <tr key={`${u.regime}|${u.item_code}|${u.lot_no}`}>
             <Td style={{ color: C.text }}>

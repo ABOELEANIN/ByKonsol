@@ -1,9 +1,9 @@
 # Data dictionary
 
-ISO/IEC 11179. Made from the descriptions in the database (`COMMENT ON`) after migration `20270102150000_mandates_trace_and_local_share` by `npm run db:docs`. Do not edit by hand: change the
+ISO/IEC 11179. Made from the descriptions in the database (`COMMENT ON`) after migration `20270102160000_own_statuses_fin_stock_and_return_money` by `npm run db:docs`. Do not edit by hand: change the
 description in a migration and make it again.
 
-- Table level (this page): every table and view in the business schemas. 671 of 680 have a description.
+- Table level (this page): every table and view in the business schemas. 672 of 681 have a description.
 - Column level: run [`scripts/db-dictionary.sql`](../../scripts/db-dictionary.sql) for every column with its type and description.
 - Partitions (for example the monthly parts of `audit.change_log`) are left out; they share the description of their parent.
 
@@ -489,6 +489,7 @@ description in a migration and make it again.
 | `ops.provider_trip`           | table | The trips of a trucking job: which truck and driver, when loaded and delivered, and who received the goods.                                                                                            |
 | `ops.provider_vehicle`        | table | The trucks of a mainland trucker.                                                                                                                                                                      |
 | `ops.release_record`          | table | Release of an import or export by customs in an organization without the Customs module: reference and paper of the customs broker. The day is the event RELEASED in ops.milestone.                    |
+| `ops.return_note`             | table | The credit or debit notes of goods that came back or went back, and when each was paid or set off.                                                                                                     |
 | `ops.service_bill`            | table | What a line, port or forwarder billed for one consignment, beside what the price of the contract gives. A bill that differs is no cost before a second person accepted it or an amount was agreed.     |
 | `ops.service_bill_event`      | table | What happened to a bill of a service provider, who did it and why. Never changed.                                                                                                                      |
 | `ops.shipment_cargo`          | table | Cargo totals of a shipment (weights, volume, packages, free days).                                                                                                                                     |
