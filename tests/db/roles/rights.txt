@@ -455,7 +455,9 @@ read | cst.declaration_source | SLDIU
 read | cst.declaration_source_event | SLDIU
 read | cst.declaration_taken | SLDI
 read | cst.declaration_tax | SLDIU
+read | cst.declaration_version | SL
 read | cst.dispute | SL
+read | cst.dispute_step | SL
 read | cst.drawback_entitlement | SL
 read | cst.evidence_gap | SLX
 read | cst.export_receipt | SL
@@ -487,6 +489,7 @@ read | cst.file_move | SL
 read | cst.file_route | SLDIXOU
 read | cst.file_step | SLDIXOU
 read | cst.finance_notice | SL
+read | cst.finding | SL
 read | cst.fiscal_event | SL
 read | cst.fiscal_period | SL
 read | cst.fiscal_year | SL
@@ -496,7 +499,9 @@ read | cst.fx_rule | SL
 read | cst.guarantee | SL
 read | cst.guarantee_move | SL
 read | cst.guarantee_request | SL
+read | cst.guarantee_statement | SL
 read | cst.hs_accepted | SLDI
+read | cst.hs_decision | SL
 read | cst.ida_capacity | SL
 read | cst.ida_content | SL
 read | cst.ida_content_line | SL
@@ -513,6 +518,8 @@ read | cst.import_purpose | SLDIXOU
 read | cst.inspection | SL
 read | cst.item_profile | SLDI
 read | cst.last_day_notice | SL
+read | cst.line_value | SL
+read | cst.line_value_part | SL
 read | cst.loss_kind | SLX
 read | cst.loss_treatment | SL
 read | cst.machine_extension | SL
@@ -576,7 +583,12 @@ read | cst.support_rate | SLX
 read | cst.tad_application | SLDI
 read | cst.tad_application_export | SLDI
 read | cst.tad_application_line | SLDI
+read | cst.tariff_version | SLDIXOU
+read | cst.tax_figure | SL
+read | cst.tax_payment | SL
+read | cst.tax_payment_line | SL
 read | cst.trade_programme | SLDIXOU
+read | cst.trade_remedy | SLDIXOU
 read | cst.trademark | SL
 read | cst.trademark_rate | SLX
 read | cst.transit | SLDI

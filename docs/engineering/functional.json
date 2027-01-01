@@ -977,6 +977,17 @@
           "acceptance": [],
           "outstanding": "",
           "scenarios": [26]
+        },
+        {
+          "id": "FNL-17",
+          "since": "v7.2",
+          "dimension": "logic",
+          "requirement": "Sixteen kinds of open points with customs stand in one list, and each dispute has a case file that stays",
+          "status": "pass",
+          "evidence": "89_zzzzz_zzzzzzzzzzzzzzzz_compliance.sql; browser test \"customs finance, disputes and reports\"",
+          "acceptance": [],
+          "outstanding": "",
+          "scenarios": []
         }
       ],
       "previous": 9.0,
@@ -1395,6 +1406,17 @@
           "acceptance": [],
           "outstanding": "",
           "scenarios": [23]
+        },
+        {
+          "id": "TAD-21",
+          "since": "v7.2",
+          "dimension": "logic",
+          "requirement": "Eleven reconciliations stand beside each other with open quantity, open amount and last day",
+          "status": "pass",
+          "evidence": "89_zzzzz_zzzzzzzzzzzzzzzzz_reconciliation.sql",
+          "acceptance": [],
+          "outstanding": "",
+          "scenarios": []
         }
       ],
       "previous": 9.4,
@@ -3150,7 +3172,7 @@
           "dimension": "finance",
           "requirement": "Estimate, broker, customs and payment stay side by side for every tax, and every payment has its receipt",
           "status": "pass",
-          "evidence": "89_zzzzz_zzzzzzzzzzzzzzz_finance.sql; browser test \"customs finance\"",
+          "evidence": "89_zzzzz_zzzzzzzzzzzzzzz_finance.sql; browser test \"customs finance, disputes and reports\"",
           "acceptance": [],
           "outstanding": "",
           "scenarios": []
@@ -3184,6 +3206,28 @@
           "requirement": "Every version of a declaration and every decision about an HS code is kept",
           "status": "pass",
           "evidence": "89_zzzzz_zzzzzzzzzzzzzzz_finance.sql",
+          "acceptance": [],
+          "outstanding": "",
+          "scenarios": []
+        },
+        {
+          "id": "LCM-29",
+          "since": "v7.2",
+          "dimension": "calc",
+          "requirement": "Key figures and reports are read from the records; a figure without its data is never zero",
+          "status": "pass",
+          "evidence": "89_zzzzz_zzzzzzzzzzzzzzzzzz_dashboard.sql",
+          "acceptance": [],
+          "outstanding": "",
+          "scenarios": []
+        },
+        {
+          "id": "LCM-30",
+          "since": "v7.2",
+          "dimension": "logic",
+          "requirement": "An assessment, a new invoice and a released import without costs are on OPEN STEPS until a person did the step",
+          "status": "pass",
+          "evidence": "89_zzzzz_zzzzzzzzzzzzzzzzzzz_reminders.sql",
           "acceptance": [],
           "outstanding": "",
           "scenarios": []

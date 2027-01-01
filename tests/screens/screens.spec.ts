@@ -76,6 +76,11 @@ const SCREENS: Record<string, string[]> = {
       '/customs/control-tower',
       '/customs/trace',
       '/customs/files',
+      '/customs/authorities',
+      '/customs/finance',
+      '/customs/reconciliation',
+      '/customs/compliance',
+      '/customs/reports',
       '/open-steps',
       '/my-map',
     ],
@@ -14540,5 +14545,76 @@ test('GOEIC: goods that wait, one flow until the result, and custody that holds 
   await expect(main.getByRole('button', { name: 'WAITING (0)' })).toBeVisible()
   await main.getByRole('button', { name: 'HS CODES' }).click()
   await expect(main.getByText('Read from Annex 8 of GOEIC')).toBeVisible()
+  await clean()
+})
+
+test('customs finance, disputes and reports, reached from the areas of the menu', async ({ page }) => {
+  addPerson('fin_manager', 'stakeholder_user', 'other_manager')
+  screenSql(`set session_replication_role = replica;
+    insert into md.hsc (row_key, hsc_code, tenant_id) select '690721', '690721', tenant_id from md.hsc where row_key = '110100' on conflict do nothing;
+    insert into core.organizations (org_uid, organization_id, legal_name_en, legal_name_ar, org_kind, status, org_type)
+      select 'EGX00990017', md5('fin_org')::uuid, 'Figures Trading', 'Figures Trading', o.org_kind, o.status, 'TRD'
+        from core.organizations o where o.organization_id = t.id('OTHER');
+    insert into public.tenants (id) values (md5('fin_org')::uuid);
+    insert into core.org_tenant_link (org_uid, tenant_id) values ('EGX00990017', md5('fin_org')::uuid);
+    insert into core.org_role (org_uid, role, active) values ('EGX00990017', 'PCL', true) on conflict do nothing;
+    update public.users set tenant_id = md5('fin_org')::uuid, portal_role = 'logistics_manager' where username = 'fin_manager';
+    insert into public.organization_module_settings (organization_id, module_code, enabled) values (md5('fin_org')::uuid, 'CST', true);
+    insert into cst.acid (id, tenant_id, acid_no) values (md5('fin acid')::uuid, md5('fin_org')::uuid, '1000000000000000017');
+    insert into cst.declaration (id, tenant_id, acid_id, direction, regime, declaration_no, status, currency, tax_currency, fx_rate, lodged_at, filed_by)
+      values (md5('fin declaration')::uuid, md5('fin_org')::uuid, md5('fin acid')::uuid, 'IMPORT', 'HOME_USE', 'FIN-ICD-1', 'LODGED', 'EGP', 'EGP', 1, now(), 'NAFEZA');
+    insert into cst.declaration_line (declaration_id, tenant_id, line_no, description, hs_code, quantity, uom, customs_value)
+      values (md5('fin declaration')::uuid, md5('fin_org')::uuid, 1, 'Floor tiles', '690721', 10, 'KG', 1000)`)
+  await signIn(page, 'fin_manager')
+  await page.goto('/profile')
+  const [side, main, top] = [page.locator('#byk-side'), page.getByRole('main'), page.getByRole('dialog').last()]
+  const clean = async () => {
+    const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze()
+    expect(violations.map(v => v.id)).toEqual([])
+  }
+  /** Opens an area or a group of the menu; a page load can close it again until the menu listens */
+  const unfold = async (name: string) => {
+    const group = side.getByRole('button', { name: new RegExp(`^${name}( \\d+|\\d+)?$`, 'i') })
+    await expect(async () => {
+      if ((await group.getAttribute('aria-expanded')) !== 'true') await group.click()
+      await expect(group).toHaveAttribute('aria-expanded', 'true', { timeout: 1000 })
+    }).toPass()
+  }
+  await unfold('MYFINANCES')
+  await unfold('GUARANTEES AND REFUNDS')
+  await side.getByRole('link', { name: 'CUSTOMS FINANCE', exact: true }).click()
+  await expect(page).toHaveURL(/\/customs\/finance$/)
+
+  // what customs assessed stands beside the estimate, with its paper
+  await main
+    .getByRole('row', { name: /FIN-ICD-1/ })
+    .getByRole('button')
+    .click()
+  await main.getByRole('button', { name: 'ASSESSMENT OF CUSTOMS' }).click()
+  await top.getByLabel(/^NUMBER OF THE PAPER/).fill('AS-77')
+  await top.getByLabel('ADD A TAX').selectOption({ label: 'Customs duty' })
+  await top.getByLabel('AMOUNT').first().fill('120')
+  await top.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(main.getByText('AS-77').first()).toBeVisible()
+  await clean()
+
+  // one part of a page has a line of its own, and the menu marks it
+  await unfold('MYCUSTOMS')
+  await unfold('IMPORT CLEARANCE')
+  await side.getByRole('link', { name: 'IMPORT DECLARATIONS', exact: true }).click()
+  await expect(main.getByLabel('Imports and exports')).toHaveValue('IMPORT')
+  await expect(main.getByText('FIN-ICD-1').first()).toBeVisible()
+  await unfold('EXPORT CLEARANCE')
+  await side.getByRole('link', { name: 'EXPORT DECLARATIONS', exact: true }).click()
+  await expect(main.getByText('FIN-ICD-1')).toHaveCount(0)
+
+  await page.goto('/customs/compliance')
+  await main.getByRole('button', { name: /^DISPUTES/ }).click()
+  await expect(main.getByText('DISPUTES WITH CUSTOMS').first()).toBeVisible()
+  await clean()
+  await page.goto('/customs/reports')
+  await expect(main.getByText('CUSTOMS REPORTS').first()).toBeVisible()
+  await page.goto('/customs/control-tower')
+  await expect(main.getByText('KEY FIGURES').first()).toBeVisible()
   await clean()
 })

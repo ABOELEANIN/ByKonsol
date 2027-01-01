@@ -214,7 +214,9 @@ Empty: nobody.
 | cst.declaration_source_event                 | SLDIU   |      |        |        |
 | cst.declaration_taken                        | SLDI    |      |        |        |
 | cst.declaration_tax                          | SLDIU   | SLDI | SLDI   | SLDI   |
+| cst.declaration_version                      | SL      |      |        |        |
 | cst.dispute                                  | SL      |      |        |        |
+| cst.dispute_step                             | SL      |      |        |        |
 | cst.drawback_entitlement                     | SL      |      |        |        |
 | cst.evidence_gap                             | SLX     |      |        |        |
 | cst.export_receipt                           | SL      |      |        |        |
@@ -246,6 +248,7 @@ Empty: nobody.
 | cst.file_route                               | SLDIXOU |      |        |        |
 | cst.file_step                                | SLDIXOU |      |        |        |
 | cst.finance_notice                           | SL      |      |        |        |
+| cst.finding                                  | SL      |      |        |        |
 | cst.fiscal_event                             | SL      |      |        |        |
 | cst.fiscal_period                            | SL      |      |        |        |
 | cst.fiscal_year                              | SL      |      |        |        |
@@ -255,7 +258,9 @@ Empty: nobody.
 | cst.guarantee                                | SL      |      |        |        |
 | cst.guarantee_move                           | SL      |      |        |        |
 | cst.guarantee_request                        | SL      |      |        |        |
+| cst.guarantee_statement                      | SL      |      |        |        |
 | cst.hs_accepted                              | SLDI    |      |        |        |
+| cst.hs_decision                              | SL      |      |        |        |
 | cst.ida_capacity                             | SL      |      |        |        |
 | cst.ida_content                              | SL      |      |        |        |
 | cst.ida_content_line                         | SL      |      |        |        |
@@ -272,6 +277,8 @@ Empty: nobody.
 | cst.inspection                               | SL      |      |        |        |
 | cst.item_profile                             | SLDI    |      |        |        |
 | cst.last_day_notice                          | SL      |      |        |        |
+| cst.line_value                               | SL      |      |        |        |
+| cst.line_value_part                          | SL      |      |        |        |
 | cst.loss_kind                                | SLX     |      |        |        |
 | cst.loss_treatment                           | SL      |      |        |        |
 | cst.machine_extension                        | SL      |      |        |        |
@@ -335,7 +342,12 @@ Empty: nobody.
 | cst.tad_application                          | SLDI    |      |        |        |
 | cst.tad_application_export                   | SLDI    |      |        |        |
 | cst.tad_application_line                     | SLDI    |      |        |        |
+| cst.tariff_version                           | SLDIXOU |      |        |        |
+| cst.tax_figure                               | SL      |      |        |        |
+| cst.tax_payment                              | SL      |      |        |        |
+| cst.tax_payment_line                         | SL      |      |        |        |
 | cst.trade_programme                          | SLDIXOU |      |        |        |
+| cst.trade_remedy                             | SLDIXOU |      |        |        |
 | cst.trademark                                | SL      |      |        |        |
 | cst.trademark_rate                           | SLX     |      |        |        |
 | cst.transit                                  | SLDI    |      |        |        |

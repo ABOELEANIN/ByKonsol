@@ -1,6 +1,6 @@
 # How the tables hang together
 
-Made from the foreign keys of the database after migration `20270102060000_goeic_and_ntra` by `npm run db:docs`. Do not edit by hand. Links to the organization and to people
+Made from the foreign keys of the database after migration `20270102120000_five_areas_and_reminders` by `npm run db:docs`. Do not edit by hand. Links to the organization and to people
 are left out: every table has them.
 
 ## Approved orders and shipments
@@ -52,6 +52,7 @@ erDiagram
 ```mermaid
 erDiagram
   md_cur ||--o{ ops_provider_cost : "currency"
+  ops_contract ||--o{ ops_provider_cost : "contract_id"
   ops_provider_job ||--o{ ops_provider_cost : "job_id"
   users ||--o{ ops_provider_cost : "created_by"
   md_cur ||--o{ ops_provider_invoice : "currency"
@@ -121,9 +122,6 @@ erDiagram
   cst_customs_file_event ||--o{ cst_customs_file_event : "takes_back"
   cst_customs_file ||--o{ cst_customs_file_item : "file_id"
   cst_file_step ||--o{ cst_customs_file_item : "step"
-  cst_declaration_line ||--o{ cst_dispute : "line_id"
-  md_cur ||--o{ cst_dispute : "currency"
-  shipments ||--o{ cst_dispute : "shipment_id"
   cst_file_route ||--o{ cst_file_account : "route"
   cst_file_route ||--o{ cst_file_fit : "route"
   cst_customs_file ||--o{ cst_file_lot : "file_id"
@@ -246,6 +244,7 @@ erDiagram
   cst_guarantee ||--o{ cst_guarantee_move : "other_id"
   cst_guarantee_move ||--o{ cst_guarantee_move : "reverses_id"
   cst_guarantee ||--o{ cst_guarantee_request : "guarantee_id"
+  cst_guarantee ||--o{ cst_guarantee_statement : "guarantee_id"
   cst_reg_source ||--o{ cst_refused_goods_rule : "source_id"
   cst_reg_source ||--o{ cst_regime_pair : "source_id"
   cst_quality_rejection ||--o{ cst_rejection_settlement : "rejection_id"
@@ -264,6 +263,38 @@ erDiagram
   cst_declaration_line ||--o{ cst_tad_application_line : "line_id"
   cst_tad_application ||--o{ cst_tad_application_line : "application_id"
   cst_reg_source ||--o{ cst_trademark_rate : "source_id"
+```
+
+## Customs finance
+
+```mermaid
+erDiagram
+  cst_declaration ||--o{ cst_declaration_version : "declaration_id"
+  cst_declaration_correction ||--o{ cst_declaration_version : "correction_id"
+  md_hsc ||--o{ cst_hs_decision : "hs_code"
+  cst_declaration_line ||--o{ cst_line_value : "line_id"
+  cst_line_value ||--o{ cst_line_value_part : "value_id"
+  cst_declaration_line ||--o{ cst_tax_figure : "line_id"
+  cst_declaration ||--o{ cst_tax_payment : "declaration_id"
+  md_cur ||--o{ cst_tax_payment : "currency"
+  cst_declaration_line ||--o{ cst_tax_payment_line : "line_id"
+  cst_tax_payment ||--o{ cst_tax_payment_line : "payment_id"
+```
+
+## Compliance and disputes
+
+```mermaid
+erDiagram
+  cst_declaration ||--o{ cst_dispute : "declaration_id"
+  cst_declaration_line ||--o{ cst_dispute : "line_id"
+  md_cur ||--o{ cst_dispute : "currency"
+  shipments ||--o{ cst_dispute : "shipment_id"
+  users ||--o{ cst_dispute : "responsible"
+  cst_dispute ||--o{ cst_dispute_step : "dispute_id"
+  cst_declaration ||--o{ cst_finding : "declaration_id"
+  cst_finding ||--o{ cst_finding : "parent_id"
+  md_cur ||--o{ cst_finding : "currency"
+  users ||--o{ cst_finding : "responsible"
 ```
 
 ## Custody and zones
@@ -509,4 +540,4 @@ erDiagram
 - A paper names its record by kind and id (`cst.claim_file`, `cst.paper`); the function that lists it checks that the record is there.
 - An exception names its records the same way (`cst.rule_exception_item`).
 
-Tables without a link to another one here, because they are settings, lists or messages: `ops.order_control`, `ops.approval_setting`, `ops.approval_notice`, `ops.approval_pass`, `cst.data_check`, `cst.declaration_source_event`, `cst.export_system_port`, `cst.compliance_setting`, `cst.tad_release_start`, `cst.trade_programme`, `cst.customs_authorization`, `cst.last_day_notice`, `cst.obligation_treatment`, `cst.year_job_row`, `cst.qiz_product`.
+Tables without a link to another one here, because they are settings, lists or messages: `ops.order_control`, `ops.approval_setting`, `ops.approval_notice`, `ops.approval_pass`, `cst.data_check`, `cst.declaration_source_event`, `cst.export_system_port`, `cst.compliance_setting`, `cst.tad_release_start`, `cst.trade_remedy`, `cst.tariff_version`, `cst.trade_programme`, `cst.customs_authorization`, `cst.last_day_notice`, `cst.obligation_treatment`, `cst.year_job_row`, `cst.qiz_product`.

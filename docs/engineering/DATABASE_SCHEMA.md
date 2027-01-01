@@ -1,6 +1,6 @@
 # Tables of customs, orders and work roles
 
-252 tables, made from the database after migration `20270102060000_goeic_and_ntra` by `npm run db:docs`. Do not edit by hand. Every column with its type: run
+264 tables, made from the database after migration `20270102120000_five_areas_and_reminders` by `npm run db:docs`. Do not edit by hand. Every column with its type: run
 [`scripts/db-dictionary.sql`](../../scripts/db-dictionary.sql). Lots, recipes and landed cost runs are in `goods_services`, lists in `md`.
 
 ```mermaid
@@ -45,9 +45,9 @@ flowchart LR
 | `ops.provider_vehicle`      | 9       | The trucks of a mainland trucker.                                                                                                                                                  |
 | `ops.provider_driver`       | 8       | The drivers of a mainland trucker.                                                                                                                                                 |
 | `ops.provider_trip`         | 14      | The trips of a trucking job: which truck and driver, when loaded and delivered, and who received the goods.                                                                        |
-| `ops.provider_cost`         | 12      | What a job costs the service provider itself. The customer never sees it, unless it is invoiced on as money paid out for the customer (rebill).                                    |
-| `ops.provider_invoice`      | 17      | What a service provider invoices a Portal Customer for its jobs. After it is sent its lines do not change.                                                                         |
-| `ops.provider_invoice_line` | 12      | One service, or money paid out for the customer, on an invoice.                                                                                                                    |
+| `ops.provider_cost`         | 19      | What a job costs the service provider itself. The customer never sees it, unless it is invoiced on as money paid out for the customer (rebill).                                    |
+| `ops.provider_invoice`      | 18      | What a service provider invoices a Portal Customer for its jobs, or claims back because it paid it for the customer. After it is sent its lines do not change.                     |
+| `ops.provider_invoice_line` | 15      | One service, or money paid out for the customer, on an invoice.                                                                                                                    |
 | `ops.provider_payment`      | 11      | Money that a service provider received for an invoice.                                                                                                                             |
 
 ## Work roles and approvals
@@ -95,7 +95,6 @@ flowchart LR
 | `cst.data_check`             | 9       | What the customs team confirmed or sent back: invoices, packing lists, transport documents, ACID and UCRD numbers and HS codes. A confirmation ends when the data changes.                                         |
 | `cst.item_profile`           | 15      | The HS code, origin, purpose and authorities of an item as they were approved once. They fill every new declaration.                                                                                               |
 | `cst.hs_accepted`            | 13      | The HS code customs accepted for one line of one import declaration. It never changes the code of the item or of another declaration.                                                                              |
-| `cst.dispute`                | 19      | A disagreement with customs about the value, the HS code, the origin or another point of a shipment.                                                                                                               |
 | `cst.valuation`              | 25      | How the customs value of a declaration is built: the method, the price, what is added and what is taken off, in the currency of the declaration.                                                                   |
 
 ## Inspections by authorities
@@ -132,7 +131,7 @@ flowchart LR
 | `cst.declaration_request`      | 6       | Key and content of a save of a declaration: the same key with the same content is one save, with other content it is refused                                                                                                                                                                                       |
 | `cst.declaration_source`       | 17      | Where the goods of a declaration line come from: a line of a shipment (an approved order), a lot refused for good (cst.quality_rejection), or goods under suspended duty (their import line). declared = in the unit of the declaration, quantity = in the unit of the source, filed = what counts as declared now |
 | `cst.declaration_source_event` | 17      | Every change of a filed quantity: before, after, and the declaration as it was then. Append only                                                                                                                                                                                                                   |
-| `cst.declaration_tax`          | 9       | Duties and taxes per declaration line (type, base, rate, amount).                                                                                                                                                                                                                                                  |
+| `cst.declaration_tax`          | 10      | Duties and taxes per declaration line (type, base, rate, amount).                                                                                                                                                                                                                                                  |
 | `cst.place_setting`            | 13      | The places an organization uses for filing, loading or discharge. They stand first in the lists, with the own code and the code of the customs office.                                                                                                                                                             |
 | `cst.acid_exemption`           | 15      | ACID not required for purchases from one vendor between two places in Egypt, one of them in a zone: who said it, why and on which paper. It counts only while the places are the same.                                                                                                                             |
 | `cst.container_early`          | 7       | A container that customs lets leave before all its goods are released, with the paper of customs.                                                                                                                                                                                                                  |
@@ -155,6 +154,7 @@ flowchart LR
 | `cst.guarantee`              | 21      | Guarantees given to customs for duty that is suspended. What is used and released is in cst.guarantee_move.                                                                                                            |
 | `cst.guarantee_move`         | 16      | What was used, released and extended of a guarantee. Rows are only added: a mistake gets a REVERSAL. Nothing here is written by itself when goods are produced or exported.                                            |
 | `cst.guarantee_request`      | 10      | A release, reversal, return or replacement of a guarantee as one person entered it. It counts when another person approved it.                                                                                         |
+| `cst.guarantee_statement`    | 13      | What the bank or the insurer says is used of a guarantee on a day, beside what the app had on the same day. A statement is taken back with a reason, never changed.                                                    |
 | `cst.quality_rejection`      | 22      | FNL_QRR: goods of a lot that were refused for their quality: inspection, report, formal rejection, final refusal, quarantine, the supplier and the permission to return them.                                          |
 | `cst.refused_goods_rule`     | 10      | How much of the duty of a final importation comes back for goods that were refused for their quality and sent back, and within how many months after the payment. It has nothing to do with drawback.                  |
 | `cst.regime_pair`            | 9       | May two regimes, claims or assessments use the same export? An answer in law needs a legal source; without one it is REVIEW. The same for every organization.                                                          |
@@ -171,6 +171,28 @@ flowchart LR
 | `cst.tad_application_export` | 3       | The export declarations of a settlement application, always whole ones.                                                                                                                                                |
 | `cst.tad_application_line`   | 12      | How much of an import line an export used, as it was sent to customs, and how much of it customs released.                                                                                                             |
 | `cst.tad_release_start`      | 2       | What was used and accepted before this moment was settled under the earlier rule and needs no settlement application.                                                                                                  |
+
+## Customs finance
+
+| Table                     | Columns | Holds                                                                                                                                                                                                                                          |
+| ------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cst.tax_figure`          | 14      | What the app estimated, what the broker worked out and what customs assessed for one tax of one declaration line, side by side, in the currency customs is paid in. A figure that is entered again replaces the earlier one, which stays here. |
+| `cst.tax_payment`         | 11      | One payment to customs with its receipt. A declaration can have several. The amounts of all payments that count stand in cst.declaration_tax.paid_amount.                                                                                      |
+| `cst.tax_payment_line`    | 5       | How much of one payment is for which tax of which declaration line.                                                                                                                                                                            |
+| `cst.line_value`          | 12      | How the customs value of one declaration line is built: one of the six methods, and why the methods before it do not apply.                                                                                                                    |
+| `cst.line_value_part`     | 7       | The price of the goods, and every addition and deduction with its paper.                                                                                                                                                                       |
+| `cst.trade_remedy`        | 15      | Extra duty on goods of one HS code, from one country or from all, for a limited time. One list for everybody, kept by the Portal Super Admin.                                                                                                  |
+| `cst.tariff_version`      | 9       | Which edition of the customs tariff counts from which day. Each edition counts until the next one begins.                                                                                                                                      |
+| `cst.hs_decision`         | 18      | Why an item has its HS code: the general rule of interpretation, who decided, the reason and the evidence. One approved decision counts for an item at a time.                                                                                 |
+| `cst.declaration_version` | 8       | The whole declaration as it was submitted, and again after every correction that customs accepted.                                                                                                                                             |
+
+## Compliance and disputes
+
+| Table              | Columns | Holds                                                                                                                                                                                                 |
+| ------------------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cst.dispute`      | 28      | A disagreement with customs about the value, the HS code, the origin or another point of a shipment.                                                                                                  |
+| `cst.dispute_step` | 9       | What happened in a dispute with customs: objection, answers, appeal, court, the evidence that was sent and how it ended. Lines are only added.                                                        |
+| `cst.finding`      | 25      | A finding of an inspection or an audit, a violation with its penalty, and the corrective actions, each with a responsible person and a last day. A finding is closed only after its actions are done. |
 
 ## Custody and zones
 

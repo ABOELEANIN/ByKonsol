@@ -117,6 +117,8 @@ export type Filter = {
   treatment: string
 }
 export const NO_FILTER: Filter = { way: '', regime: '', procedure: '', scenario: '', purpose: '', treatment: '' }
+/** Nothing chosen but the way that the address asks for */
+export const filterFor = (way = ''): Filter => ({ ...NO_FILTER, way })
 type Row = {
   direction?: string
   regime: string

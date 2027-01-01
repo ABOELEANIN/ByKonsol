@@ -78,7 +78,7 @@ const sums = (rows: Row[], value: 'quantity' | 'amount', unit: 'uom' | 'currency
     as(Number(add(known.filter(r => r[unit] === u).map(r => r[value] ?? 0))), u),
   )
 }
-export type Summary = {
+type Summary = {
   code: string
   open: number
   closed: number
