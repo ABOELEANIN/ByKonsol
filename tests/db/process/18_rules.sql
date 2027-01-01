@@ -43,7 +43,8 @@ update cst.declaration_tax x set is_estimate = false from cst.declaration_line l
 alter table cst.declaration disable trigger user;
 update cst.declaration set direction = 'EXPORT', regime = 'EXPORT' where declaration_no in ('D-FX', 'D-NOFX');
 alter table cst.declaration enable trigger user;
-select t.ok('duty', 'an export gets no estimate', (select sum(cst.fn_estimate_taxes(id)) from cst.declaration where declaration_no in ('D-FX', 'D-NOFX')) = 0 and t.taxes('D-FX') is null, t.taxes('D-FX'));
+select t.ok('duty', 'no line of an export is estimated', (select sum(cst.fn_estimate_taxes(id)) from cst.declaration where declaration_no in ('D-FX', 'D-NOFX')) = 0);
+select t.ok('duty', 'and the older estimates of an export go', t.taxes('D-FX') is null, t.taxes('D-FX'));
 select t.ok('duty', 'what customs really asked stays', t.taxes('D-NOFX') = '1 DUTY 500.00 10.0 50.00 real', t.taxes('D-NOFX'));
 delete from cst.declaration where declaration_no in ('D-FX', 'D-NOFX');
 select t.refused('duty', 'an estimate for a declaration that does not exist', format('select cst.fn_estimate_taxes(%L, 14)', gen_random_uuid()), 'Declaration not found');
