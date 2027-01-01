@@ -5,8 +5,8 @@ const ARRIVED = ['ARRIVED', 'AT_CUSTOMS', 'CLEARED', 'DELIVERED']
 
 export const hasArrived = (s: Ship) => ARRIVED.includes(s.status)
 /** An own status of the Portal Super Admin comes first, with the status of the app below it */
-export function statusOf({ status, own }: Pick<Ship, 'status' | 'own'>) {
-  const app = statusLook(status)
+export function statusOf({ status, own, mode }: Pick<Ship, 'status' | 'own'> & { mode?: Ship['mode'] }) {
+  const app = statusLook(status, mode)
   return own ? { label: own.name, color: own.color ?? app.color, below: app.label } : { ...app, below: null }
 }
 

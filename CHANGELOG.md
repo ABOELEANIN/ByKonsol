@@ -9,6 +9,9 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 - The operating regimes have SCZN, Suez Canal Economic Zone, beside SPZN for the other special economic zones. It has the same rules as an economic zone.
 - The operating regime GEN is removed. A company on the mainland has MNLD, now called Mainland instead of Mainland Investment, and organizations with GEN were moved to it.
+- My MAP draws every vehicle of a shipment by its VARIANT CODE and with its number of axles: at the border, on the road, at warehouses and factories and on the pin. A shipment on a rigid truck no longer shows as a trailer, and one with several vehicles shows all of them. The status of a truck or flight that is being loaded is Loading, not Loading at port.
+- Every container and unit load device (ULD) of a shipment stands in the close-up, also where a port is full: the rows come closer together and containers stand on each other. Each has its number written on it, a ULD also its weight. A click on one opens its number, weight and its own timers of storage and demurrage at the side.
+- In the close-up every truck of a shipment has a label with its truck number, VARIANT CODE, cargo weight, driver and mobile number, and its own part of the cargo. A click on a truck opens its details at the side, which say what is not entered yet.
 - ALL SETTINGS has MY ACCOUNT SETTINGS in place of ACCOUNT SETTINGS. TIME ZONE, APPEARANCE, USER MODULE and DOCUMENT SETTINGS stand in it, and each person ticks which of them to see.
 - The page DOCUMENT SETTINGS is no longer in the side menu. OPEN DOCUMENT SETTINGS in its card on ALL SETTINGS opens it, and the page has a link back.
 - On ALL SETTINGS one card takes a whole row, and the settings nested in a card stand two in a row, or one on a phone.
@@ -16,6 +19,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - ALL SETTINGS has one card COMMUNICATION SETTINGS in place of MAIL. The settings of e-mail, WhatsApp and WeCom stand in it, and each shows only while its channel is switched on there.
 - ALL SETTINGS has one card ENTRY SETTINGS with a group for sales orders, purchase orders, locations & sites, bills of material, external organizations, exchange rates and goods & services. Sales orders and purchase orders are saved on their own.
 - The Portal Super Admin is exempt from the sign-in limits: phones per user, browsers per user and minutes without activity. Everybody else keeps them, and the settings card says so.
+- A load shows the weight and the volume of the goods beside what the chosen vehicles or containers carry, and how many the goods need by weight and by volume. It is advice: the Logistics team decides how many to request, and nothing is refused. It says so when a payload, a volume or the size of a request is missing.
 - Every container and ULD has its own icon and 3D model, in ICON LIBRARY and APP GRAPHICS SETTINGS by class and family. The close-up of My MAP shows each container as it is, and airfreight in its ULDs.
 - Containers and unit load devices (ULD) are chosen from Master Data by their VARIANT CODE, in the same window as the vehicles: 36 containers such as CNDYGP-40HC for FCL and CNS, in place of 20GP, 40HC and the others, and 41 ULDs such as ULCAKE-LDQA for air freight. Each ULD has its own line with its number in the booking, and a quote can have a price for each ULD. Containers of 10, 30 and 53 ft have no standard tariff yet, and the card of the port days says so.
 - The compliance modules (IDA, ICA, QIZ, COO) and the finance modules (LCM, EDF) work without Customs. They need the four logistics modules only. Without Customs, Logistics types the number, the exchange rate, the HS codes and the values of a released export on its shipment, imports count from their GRN, and the customs duty is entered as a cost.
@@ -359,6 +363,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Fixes
 
+- My MAP opens faster: its data takes less than half the time when an organization has many shipments.
 - A day is "in the future" by the time zone of the person who types it. Between midnight and 02:00 in Cairo the app refused the new day
   for orders, stock, permits, payments and customs records.
 
