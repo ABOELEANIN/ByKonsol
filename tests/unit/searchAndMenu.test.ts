@@ -147,6 +147,22 @@ it('the menu shows only what this person may open; the group of the open page ca
   expect(kept).toContain(false)
 })
 
+it('the modules and the signed-in person are closed blocks; what is opened stays open the next time', async () => {
+  await menu('logistics_manager')
+  const heads = () => [...side().querySelectorAll<HTMLButtonElement>('.byk-side-block')]
+  const states = () => heads().map(h => h.getAttribute('aria-expanded'))
+  expect(states()).toEqual(['false', 'false'])
+  expect(heads()[1].textContent).toBe('Mona')
+  expect(side().querySelector('.byk-foot-role')).toBeNull()
+  await act(async () => heads()[1].click())
+  expect(side().querySelector('.byk-foot-role')).not.toBeNull()
+  await page.leave()
+  await menu('logistics_manager')
+  expect(states()).toEqual(['false', 'true'])
+  await act(async () => heads()[0].click())
+  expect(states()).toEqual(['true', 'true'])
+})
+
 it('a line for one flow is marked while the page shows that flow', async () => {
   backend.asked = 'tab=TRIGGER&module=FOU'
   await menu('logistics_manager')
