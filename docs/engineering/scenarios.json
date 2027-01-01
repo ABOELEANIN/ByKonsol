@@ -2081,11 +2081,11 @@
           ]
         },
         {
-          "step": "70 becomes 80 through a correction and 20 are left; a correction that failed changes nothing",
+          "step": "10 more on a second declaration make 80 and 20 are left; a correction that failed changes nothing",
           "proof": [
             {
               "file": "tests/db/process/80_scenarios.sql",
-              "check": "changed to 80, 20 are left"
+              "check": "with 10 on a second one 20 are left"
             },
             {
               "file": "tests/db/process/80_scenarios.sql",
