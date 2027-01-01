@@ -2,6 +2,7 @@
 // COMPANY PROFILE: what the company does, where and under which law it works, its legal structure, and why it imports and exports.
 // Data: core.organizations and core.company_profile via fn_company_profile_get / fn_company_profile_save (docs/adr/0083).
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { partyAreasChanged } from '@/infra/i18n/partnerAreas'
 import { createClient } from '@/infra/supabase/client'
 import { unread } from '@/shared/lib/answers'
 import { todayIso } from '@/shared/lib/format'
@@ -226,6 +227,7 @@ export default function CompanyProfile({ company }: { company?: string }) {
     if (error) return flash(error.message, false)
     // the cards of the modules say how well each one fits this company
     window.dispatchEvent(new CustomEvent('byk-modules-changed', { detail: { company, now: data } }))
+    partyAreasChanged() // the sign behind the own name follows from the regime
     flash('Saved')
     void load()
   }

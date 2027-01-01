@@ -63,3 +63,29 @@ select t.ok('signs', 'a name of two areas shows none of them', t.signs_of('Signs
 select t.as_person('purchaser');
 select t.refused('signs', 'purchasing adds no provider as a vendor', format('select public.fn_request_stakeholder(%L, %L, %L, %L)', 'Signs Haulier', '100000973', 'EG', 'FREIGHT_3PL'), 'Your department can add');
 reset role;
+
+-- an organization that works with the app shows its own area, from its operating regime (docs/adr/0118)
+reset role;
+create table t.own_was as select o.organization_id, o.operating_regime from core.organizations o where o.organization_id = t.id('NILE');
+create function t.own_regime(p_regime text) returns void language sql security definer as $$ update core.organizations set operating_regime = p_regime where organization_id = t.id('NILE') $$;
+create function t.own_sign() returns text language sql stable as $$ select t.signs_of((select o.legal_name_en from core.organizations o where o.organization_id = t.id('NILE'))) $$;
+grant execute on function t.own_sign(), t.own_regime(text) to public;
+set session_replication_role = replica;
+select t.own_regime(null);
+set role authenticated;
+select t.as_person('manager');
+select t.ok('signs of own', 'without an operating regime it shows none', t.own_sign() is null, t.own_sign());
+do $$ begin perform t.own_regime('SPZN'); end $$;
+select t.ok('signs of own', 'an economic zone', t.own_sign() = 'ECONOMIC_ZONE', t.own_sign());
+do $$ begin perform t.own_regime('PUFZ'); end $$;
+select t.ok('signs of own', 'a free zone', t.own_sign() = 'FREE_ZONE', t.own_sign());
+do $$ begin perform t.own_regime('GEN'); end $$;
+select t.ok('signs of own', 'the mainland', t.own_sign() = 'DOMESTIC', t.own_sign());
+select t.ok('signs of own', 'external organizations keep theirs', t.signs_of('Signs Abroad Mill') = 'FOREIGN', t.signs_of('Signs Abroad Mill'));
+select t.as_person('platform');
+select t.ok('signs of own', 'the operator of the app sees it too', t.own_sign() = 'DOMESTIC', t.own_sign());
+select t.as_person('other_manager');
+select t.ok('signs of own', 'another organization does not', t.own_sign() is null, t.own_sign());
+reset role;
+update core.organizations o set operating_regime = w.operating_regime from t.own_was w where w.organization_id = o.organization_id;
+set session_replication_role = origin;
