@@ -8506,7 +8506,7 @@ test('last days: the manager chooses the days, gets one message and opens the pa
   await signIn(page, 'manager')
   await page.goto('/customs/claims')
   const row = main.locator('tr', { hasText: no })
-  await expect(row).toContainText('Licence of a zone ends')
+  await expect(row).toContainText('Licence of a free zone ends')
   const days = main.getByLabel('SEND A MESSAGE THIS MANY DAYS BEFORE')
   await days.fill('soon')
   await expect(main.getByText('Enter days from 0 to 365')).toBeVisible()
