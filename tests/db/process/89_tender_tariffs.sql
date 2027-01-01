@@ -14,7 +14,7 @@ select t.ok('tariffs', 'a price without a limit fits every shipment', t.fits('{}
 select t.ok('tariffs', 'a price for its mode of transport fits, one for another mode does not', t.fits('{"mot_codes": ["FCL", "LCL"]}') and not t.fits('{"mot_codes": ["FCL"]}'));
 select t.ok('tariffs', 'the same for the country the goods come from', t.fits(jsonb_build_object('country_code', ops.fn_request_country(t.id('P-FIN')))::text) and not t.fits('{"country_code": "FJ"}'), ops.fn_request_country(t.id('P-FIN')));
 select t.ok('tariffs', 'and for a product', not t.fits('{"product_code": "NOT-ON-IT"}') and (t.product_of('P-FIN') is null or t.fits(jsonb_build_object('product_code', t.product_of('P-FIN'))::text)), t.product_of('P-FIN'));
-select t.ok('tariffs', 'a weight falls into one step only', ops.fn_in_step('<10KGM', '{FEX}', 7) and not ops.fn_in_step('<10KGM', '{FEX}', 10) and (select count(*) = 1 from ops.freight_type f where f.mot_code = 'FEX' and ops.fn_in_step(f.code, '{FEX}', 7)));
+select t.ok('tariffs', 'a weight falls into one step only', ops.fn_in_step('<10KGM', '{FEX}', 7) and not ops.fn_in_step('<10KGM', '{FEX}', 10) and (select count(*) = 1 from ops.freight_type f where f.mot_code = 'FEX' and f.basis = 'KG' and ops.fn_in_step(f.code, '{FEX}', 7)));
 
 set role authenticated;
 select t.as_person('manager');

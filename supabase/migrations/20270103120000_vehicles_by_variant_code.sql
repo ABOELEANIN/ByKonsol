@@ -2655,6 +2655,13 @@ create trigger zz_audit after insert or delete or update on md.vfm for each row 
 create trigger trg_01_text_unchanged before update of vhc_name, vhc_use, vhc_config, estimate_status, not_known, basis, limits on md.vhc for each row execute function public.trg_text_unchanged('vhc_name', 'vhc_use', 'vhc_config', 'estimate_status', 'not_known', 'basis', 'limits');
 create trigger trg_80_text_typed after insert or delete or update of vhc_name, vhc_use, vhc_config, estimate_status, not_known, basis, limits on md.vhc for each row execute function public.trg_text_typed('', 'vhc_name:list:', 'vhc_use:keep:', 'vhc_config:keep:', 'estimate_status:keep:', 'not_known:keep:', 'basis:keep:', 'limits:keep:');
 create trigger zz_audit after insert or delete or update on md.vhc for each row execute function audit.fn_log('updated_at');
+do $do$
+declare d text := pg_get_functiondef('public.text_fields()'::regprocedure); a text := '(''cst.acid'', ''remark'', ''keep'', ''tenant_id'', null)';
+begin
+  if position(a in d) = 0 then raise exception 'public.text_fields() was written anew'; end if;
+  execute replace(d, a, a || (select string_agg(format(E',\n    (%L, %L, %L, null, null)', t, f, m), '') from (values ('md.vfm', 'vehicle_class', 'keep'), ('md.vfm', 'vfm_name', 'list'), ('md.vhc', 'vhc_name', 'list'), ('md.vhc', 'vhc_use', 'keep'), ('md.vhc', 'vhc_config', 'keep'),
+    ('md.vhc', 'estimate_status', 'keep'), ('md.vhc', 'not_known', 'keep'), ('md.vhc', 'basis', 'keep'), ('md.vhc', 'limits', 'keep')) x (t, f, m)));
+end $do$;
 
 -- ---------- the equipment of the modes ----------
 alter table ops.load_equipment drop constraint load_equipment_code_check;

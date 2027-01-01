@@ -13,8 +13,6 @@ export const NEEDED_ICONS: readonly NeededIcon[] = []
 /** A name of the set, or a vehicle (vehiclePictures.ts) */
 export type IconName = PictureName | VehicleName
 
-const STAND_IN = new Map<string, string | null>(NEEDED_ICONS.map(n => [n.name, n.standIn ?? null]))
-
 /** Pictures drawn again. Browsers keep a picture for a year, so a new one gets a file name of its own. */
 const REDRAWN: Partial<Record<IconName, string>> = {
   'customs-zones': 'customs-zones-2',
@@ -24,7 +22,8 @@ const REDRAWN: Partial<Record<IconName, string>> = {
 }
 /** The file in public/icons shown for an icon: its own, its stand-in, or null when there is none. */
 export function pictureOf(name: IconName): string | null {
-  if (STAND_IN.has(name)) return STAND_IN.get(name)!
+  const needed = NEEDED_ICONS.find(n => n.name === name)
+  if (needed) return needed.standIn ?? null
   return REDRAWN[name] ?? vehicleFile('icon', name.replace('truck-', '')) ?? name
 }
 
