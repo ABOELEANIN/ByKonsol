@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { qty, whyOf, type Hold } from '@/features/shipments/goods'
 import { Badge, C, Empty, Td } from '@/shared/ui/kit'
 import { Waiting } from '@/shared/ui/NoAnswer'

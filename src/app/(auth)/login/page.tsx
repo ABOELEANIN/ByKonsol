@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { DemoSignIn } from '@/components/login/DemoSignIn'
 import { loginBackground, useLoginContent } from '@/components/login/loginContent'
 import { LoginBrand } from '@/components/login/LoginBrand'

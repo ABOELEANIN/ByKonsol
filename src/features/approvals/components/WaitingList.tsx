@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { Badge, Btn, C, Empty, Field, Input, Td } from '@/shared/ui/kit'
 import { Card, Hint, nowrap, num, RecordWindow, Table, Value, Word } from '@/shared/ui/register'
 import { isoDay } from '@/shared/lib/when'

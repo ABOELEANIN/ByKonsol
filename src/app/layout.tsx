@@ -7,6 +7,7 @@ import { readSiteTab } from '@/lib/siteTab.server'
 import { getLocale, dirOf } from '@/infra/i18n/server'
 import { I18nProvider } from '@/infra/i18n/client'
 import RefreshOnReturn from '@/components/RefreshOnReturn'
+import { PageAddresses } from '@/features/navigation/pageAddresses'
 import BCacheGate from '@/infra/cache/BCacheGate'
 import { SITE } from '@/infra/http/site'
 import { STANDALONE_JS } from '@/lib/pwa'
@@ -85,9 +86,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body style={{ background: 'var(--byk-bg)', color: 'var(--byk-text)', fontFamily: "'Poppins',sans-serif" }}>
         <I18nProvider locale={locale}>
-          <BCacheGate />
-          <RefreshOnReturn />
-          {children}
+          <PageAddresses>
+            <BCacheGate />
+            <RefreshOnReturn />
+            {children}
+          </PageAddresses>
         </I18nProvider>
       </body>
     </html>

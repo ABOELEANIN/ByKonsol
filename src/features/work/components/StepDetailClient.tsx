@@ -1,6 +1,6 @@
 'use client'
 import { useState, type ReactNode } from 'react'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { createClient } from '@/infra/supabase/client'
 import { momentText } from '@/shared/lib/when'
 import { setMyStepStatus, submitRecord } from '../data/work'

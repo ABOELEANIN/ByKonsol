@@ -2,6 +2,8 @@ import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { isAuthRetryableFetchError } from '@supabase/supabase-js'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { missingPart, pageOf } from '@/features/navigation/address'
+import { ADDRESS } from '@/infra/http/address'
 import { fromOldAddress } from '@/infra/http/oldAddress'
 import { WANTED, wantedCookie, wantedPage } from '@/infra/session/wantedPage'
 import { DEMO_OFF, demoMayNot, isDemoVisitor } from '@/infra/session/demo'
@@ -17,6 +19,13 @@ const goesOn = (request: NextRequest, path: string) =>
 /** What the app or the browser fetches by itself (parts of a page, scripts, pictures), not a page that somebody opens */
 const byItself = (headers: Headers) =>
   headers.has('rsc') || (headers.get('sec-fetch-dest') ?? 'document') !== 'document'
+
+/** The same address, with the part of the page that it opens */
+function withPart(request: NextRequest, part: string) {
+  const url = request.nextUrl.clone()
+  for (const [name, value] of new URLSearchParams(part)) url.searchParams.set(name, value)
+  return NextResponse.redirect(url)
+}
 
 /** To the sign-in page; the page that the visitor wanted waits until then. What is fetched by itself does not count. */
 function toSignIn(request: NextRequest, csp: string) {
@@ -45,6 +54,10 @@ async function inApp(request: NextRequest) {
   const path = request.nextUrl.pathname
   if (goesOn(request, path)) return NextResponse.next()
 
+  // an address that opens one part of a page names the part: /mylogistics/import-logistics/foreign-inbound?module=FIN
+  const part = missingPart(path + request.nextUrl.search)
+  if (part) return withPart(request, part)
+
   // Per-request nonce for a strict script-src. 'strict-dynamic' trusts scripts loaded by a
   // nonced script (so Next.js's own chunks load), and ignores 'self'/https:/'unsafe-inline' in
   // modern browsers while keeping them as a fallback for older ones. Any injected (XSS) inline
@@ -58,7 +71,19 @@ async function inApp(request: NextRequest) {
   // Next.js reads the nonce from this request header and stamps it onto the scripts it renders.
   requestHeaders.set('content-security-policy', csp)
 
-  let supabaseResponse = NextResponse.next({ request: { headers: requestHeaders } })
+  // only the address of a whole page is looked up in the menu (app/(dashboard)/layout.tsx)
+  requestHeaders.delete(ADDRESS)
+  if (!byItself(request.headers)) requestHeaders.set(ADDRESS, path)
+  // the address is the place of the page in the menu; the page itself is where its folder is (docs/adr/0117)
+  const page = pageOf(path)
+  const goOn = () => {
+    const init = { request: { headers: requestHeaders } }
+    if (page === path) return NextResponse.next(init)
+    const url = request.nextUrl.clone()
+    url.pathname = page
+    return NextResponse.rewrite(url, init)
+  }
+  let supabaseResponse = goOn()
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -70,7 +95,7 @@ async function inApp(request: NextRequest) {
         },
         setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
-          supabaseResponse = NextResponse.next({ request: { headers: requestHeaders } })
+          supabaseResponse = goOn()
           cookiesToSet.forEach(({ name, value, options }) => supabaseResponse.cookies.set(name, value, options))
         },
       },

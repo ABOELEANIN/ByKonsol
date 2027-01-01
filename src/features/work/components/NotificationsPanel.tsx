@@ -1,6 +1,6 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { createClient } from '@/infra/supabase/client'
 import { momentText } from '@/shared/lib/when'
 import { recentNotifications } from '../data/reads'

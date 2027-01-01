@@ -1,6 +1,6 @@
 'use client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { useModulesOff } from '@/features/company/features'
 import { createClient } from '@/infra/supabase/client'
 import { getReport, REGISTER_PAGE, type Rep } from '../data/reports'

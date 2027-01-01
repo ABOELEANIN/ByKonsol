@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { Btn, C, Td, Th, exo, mono } from '@/shared/ui/kit'
 import { shortCode } from '../../../lib/variants'
 import { asRow, fmt, lab, Section, type Any } from '../shared'

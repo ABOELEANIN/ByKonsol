@@ -1,7 +1,6 @@
 'use client'
 import dynamic from 'next/dynamic'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import Link, { useRouter } from '@/shared/lib/nav'
 import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { errorText } from '@/shared/lib/format'

@@ -1,5 +1,5 @@
 'use client'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/shared/lib/nav'
 import { startTransition } from 'react'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 

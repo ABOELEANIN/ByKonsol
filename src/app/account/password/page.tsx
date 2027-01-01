@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/shared/lib/nav'
 import { createClient } from '@/infra/supabase/client'
 import { PasswordBox } from '@/shared/ui/PasswordBox'
 import ThemeToggle from '@/shared/ui/ThemeToggle'

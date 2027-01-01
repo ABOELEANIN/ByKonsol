@@ -1,5 +1,6 @@
 'use client'
 
+import Link from '@/shared/lib/nav'
 import { plural } from '@/shared/lib/format'
 import { Badge, Btn, C, Select, exo, mono } from '@/shared/ui/kit'
 import type { OrgGroup } from '../lib/orgTree'
@@ -151,9 +152,9 @@ export function OrgFunction({ m, g, f, fi }: FunctionProps & { fi: number }) {
         </span>
         <MailboxChip m={f.mailbox} />
         {!f.mailbox && (
-          <a href={`/settings?open=e-mail#fn-${f.id}`} style={{ fontFamily: mono, fontSize: 12, color: C.blue }}>
+          <Link href={`/settings?open=e-mail#fn-${f.id}`} style={{ fontFamily: mono, fontSize: 12, color: C.blue }}>
             CONNECT
-          </a>
+          </Link>
         )}
         <span style={{ flex: 1 }} />
         <FunctionActions m={m} g={g} f={f} fi={fi} members={ppl.length} />

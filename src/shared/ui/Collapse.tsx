@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
-import { usePathname } from 'next/navigation'
+import { usePathname } from '@/shared/lib/nav'
 
 /** Open/closed state remembered per browser under `key` (pass null to not remember). */
 export function useCollapsed(key: string | null, initial = true) {

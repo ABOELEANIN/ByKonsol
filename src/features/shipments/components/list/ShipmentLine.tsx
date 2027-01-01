@@ -1,5 +1,5 @@
 import dynamic from 'next/dynamic'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { useLocale } from '@/infra/i18n/client'
 import { MODULE_COLORS } from '@/shared/lib/modules'
 import { PlusBox } from '@/shared/ui/Collapse'

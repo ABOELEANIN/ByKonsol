@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { getMe } from '@/infra/session/me'
 import MasterTables from './MasterTables'
 

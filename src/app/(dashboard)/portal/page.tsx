@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation'
+import { redirect } from '@/infra/http/open'
 import { createClient } from '@/infra/supabase/server'
 import { getMe } from '@/infra/session/me'
 import { needed, recordOf } from '@/shared/lib/answers'

@@ -1,4 +1,5 @@
 'use client'
+import Link from '@/shared/lib/nav'
 import { C, exo, mono } from '@/shared/ui/kit'
 import { iconBtn } from '../inboxStyles'
 import type { InboxM } from '../useInbox'
@@ -39,9 +40,9 @@ export function LinkedShipments({ m }: { m: InboxM }) {
             paddingInline: '8px 4px',
           }}
         >
-          <a href={`/shipments/${l.shipment_id}`} style={{ color: C.blue, fontFamily: mono, fontSize: 13 }}>
+          <Link href={`/shipments/${l.shipment_id}`} style={{ color: C.blue, fontFamily: mono, fontSize: 13 }}>
             <Sign name="hyperlink" /> {l.reference}
-          </a>
+          </Link>
           {l.via_link_id && (
             <span
               title="Linked automatically: same email conversation"

@@ -1,5 +1,5 @@
 'use client'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/shared/lib/nav'
 import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { setMyLanguage } from '@/shared/data/reference'

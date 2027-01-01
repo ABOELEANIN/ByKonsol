@@ -52,6 +52,17 @@ describe('middleware, with a sign-in token', () => {
     expect((await open(signedIn, exp, '/inbox', '; byk_wanted=%2Fshipments%2F42')).status).toBe(200)
     expect((await open(signedIn, exp, '/start')).status).toBe(200)
   })
+  it('an address of the menu opens its page, and the pages are told the address that was asked for', async () => {
+    const exp = inOneHour()
+    const key = await token(ours.privateKey, exp)
+    const page = await open(key, exp, '/mylogistics/shipments/42/quotations?a=1')
+    expect(page.headers.get('x-middleware-rewrite')).toBe('http://localhost:3000/shipments/42/quotations?a=1')
+    expect(page.headers.get('x-middleware-request-x-byk-address')).toBe('/mylogistics/shipments/42/quotations')
+    const own = await open(key, exp, '/security')
+    expect(own.headers.get('x-middleware-rewrite')).toBeNull()
+    const part = await open(key, exp, '/mylogistics/import-logistics/foreign-inbound?tab=ORDERS')
+    expect(part.headers.get('location')).toMatch(/foreign-inbound\?tab=ORDERS&module=FIN$/)
+  })
   it('asks once more for the key when the connection was closed', async () => {
     const answers = globalThis.fetch
     const once = vi.fn(answers).mockRejectedValueOnce(new TypeError('fetch failed'))

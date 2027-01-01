@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { whyOf } from '@/features/shipments/goods'
 import { C, exo, Input, Td } from '@/shared/ui/kit'
 import { Hint, nowrap, num, Table, Value, Word } from '@/shared/ui/register'

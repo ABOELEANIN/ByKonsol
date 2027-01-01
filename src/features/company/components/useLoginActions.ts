@@ -1,7 +1,7 @@
 'use client'
 // What can be done with a user on USERS & LOGINS: make a Logistics Manager or Director, and reset the password.
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/shared/lib/nav'
 import { createClient } from '@/infra/supabase/client'
 import { errMsg } from '@/shared/ui/kit'
 import { directorMake, setLogisticsManager } from '../data/people'

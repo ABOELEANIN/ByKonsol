@@ -1,5 +1,6 @@
 import { createClient } from '@/infra/supabase/server'
-import { notFound, redirect } from 'next/navigation'
+import { notFound } from 'next/navigation'
+import { redirect } from '@/infra/http/open'
 import { getMe } from '@/infra/session/me'
 import { TemplateEditor } from '@/features/flows'
 import { templateById, templatePhases } from '@/features/flows/pages'

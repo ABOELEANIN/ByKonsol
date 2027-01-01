@@ -1,7 +1,7 @@
 'use client'
 // STEP 5 of an import or export in an organization without the Customs module: the Logistics team enters the day of the release, the
 // reference of the customs broker and its paper (docs/adr/0082).
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/shared/lib/nav'
 import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { errorText } from '@/shared/lib/format'

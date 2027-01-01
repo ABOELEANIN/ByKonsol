@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { PasswordBox } from '@/shared/ui/PasswordBox'
 import type { LoginContent } from './loginContent'
 import { FONT, inputStyle, labelStyle } from './loginStyles'

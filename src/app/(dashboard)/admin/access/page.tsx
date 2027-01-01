@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation'
+import { redirect } from '@/infra/http/open'
 import { createClient } from '@/infra/supabase/server'
 import { getMe } from '@/infra/session/me'
 import { UsersLoginsClient, type ULCompany, type ULInvite, type ULUser } from '@/features/company/access'

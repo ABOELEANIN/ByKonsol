@@ -11,7 +11,7 @@ const OLD_APP = 'bykonsol.vercel.app'
 export const APP_PAGES = new Set([
   ...['login', 'signup', 'forgot', 'reset', 'onboarding', 'mfa', 'start', 'account', 'home', 'inbox', 'dashboard'],
   ...['act-as', 'admin', 'approvals', 'assignments', 'container-tracking', 'contracts', 'customs', 'departments'],
-  ...['director', 'document-settings', 'documentation', 'email-setup', 'external-organization-data'],
+  ...['director', 'document-settings', 'documentation', 'external-organization-data'],
   ...[
     'external-organizations',
     'lm-ld',
@@ -23,9 +23,7 @@ export const APP_PAGES = new Set([
     'profile',
     'reports',
   ],
-  ...['security', 'settings', 'shipments', 'templates', 'tenants', 'truck-route', 'wecom', 'wecom-setup', 'whatsapp'],
-  // their names before
-  ...['whatsapp-setup', 'stakeholders', 'partner-data'],
+  ...['security', 'settings', 'shipments', 'templates', 'tenants', 'truck-route', 'wecom', 'whatsapp'],
 ])
 /** What never travels in an address to another host: codes and keys, and places to go to afterwards */
 const STAYS =

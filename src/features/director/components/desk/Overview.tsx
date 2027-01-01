@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { Btn, C, exo, mono } from '@/shared/ui/kit'
 import type { DirectorDeskState } from '../../hooks/useDirectorDesk'
 import { GOLD, card, lab, type Co } from '../directorShared'

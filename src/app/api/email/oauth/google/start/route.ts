@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { randomBytes } from 'crypto'
+import { through } from '@/infra/http/open'
 import { createClient } from '@/infra/supabase/server'
 import { id, NO_ID, oneOf, readQuery } from '@/infra/http/input'
 import { GOOGLE_SCOPES, googleClient, redirectUri } from '@/features/messaging/mailServer'
@@ -10,7 +11,7 @@ export const runtime = 'nodejs'
 /** Sends the user to Google to connect a Gmail mailbox (personal, or a function's shared mailbox). */
 export async function GET(req: NextRequest) {
   const origin = req.nextUrl.origin
-  const back = (q: string) => NextResponse.redirect(`${origin}/email-setup?${q}`)
+  const back = (q: string) => NextResponse.redirect(origin + through(`/settings?open=e-mail&${q}`))
   const supabase = await createClient()
   const {
     data: { user },

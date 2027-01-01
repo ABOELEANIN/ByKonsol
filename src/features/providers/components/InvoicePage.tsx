@@ -1,6 +1,5 @@
 'use client'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import Link, { useRouter } from '@/shared/lib/nav'
 import { useState } from 'react'
 import { todayIso } from '@/shared/lib/format'
 import { Btn, C, Field, Td, useToast } from '@/shared/ui/kit'

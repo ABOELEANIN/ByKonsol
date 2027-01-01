@@ -1,6 +1,6 @@
 'use client'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/shared/lib/nav'
 import { createClient } from '@/infra/supabase/client'
 import type { Db } from '@/infra/supabase/types'
 import { rowsOf } from '@/shared/lib/answers'

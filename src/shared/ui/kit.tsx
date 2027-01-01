@@ -1,7 +1,7 @@
 'use client'
 import { errorText } from '@/shared/lib/format'
 import { Children, createContext, useCallback, useContext, useId, type CSSProperties, type ReactNode } from 'react'
-import { usePathname } from 'next/navigation'
+import { usePathname } from '@/shared/lib/nav'
 import { PasswordBox } from './PasswordBox'
 import { useBriefly } from './useBriefly'
 import { useTyped } from './useTyped'

@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import type { Ref } from 'react'
 import AppRefresh from '@/shared/ui/AppRefresh'
 import { BykMark } from '@/shared/ui/BykMark'

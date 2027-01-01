@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { useState } from 'react'
 import { incotermLabel } from '@/shared/lib/incoterms'
 import { PlusBox } from '@/shared/ui/Collapse'

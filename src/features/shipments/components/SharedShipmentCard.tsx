@@ -6,8 +6,7 @@
  */
 import { plural } from '@/shared/lib/format'
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import Link, { useRouter } from '@/shared/lib/nav'
 import { createClient } from '@/infra/supabase/client'
 import { dayText } from '@/shared/lib/when'
 import { addParty as addPartyRpc, getShared, joinShipment, partyCandidates } from '../data/sharing'

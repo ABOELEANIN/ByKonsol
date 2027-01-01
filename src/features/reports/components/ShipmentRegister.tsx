@@ -1,6 +1,6 @@
 'use client'
 // Report "Shipment register": every shipment in the period.
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { useT } from '@/infra/i18n/client'
 import { Badge, Btn, C, Input, Td, Th } from '@/shared/ui/kit'
 import type { Rep, ReportArgs } from '../data/reports'

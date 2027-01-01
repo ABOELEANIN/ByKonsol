@@ -1,6 +1,6 @@
 'use client'
 import dynamic from 'next/dynamic'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { todayIso } from '@/shared/lib/format'
 import { CollapseCard } from '@/shared/ui/Collapse'
 import { Btn, C, Td } from '@/shared/ui/kit'

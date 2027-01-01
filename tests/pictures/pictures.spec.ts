@@ -1,6 +1,7 @@
 // Does a main screen still look the same? Each one is compared with its picture in tests/pictures/look, in the dark and the
 // light theme, two of them also in Arabic (from right to left) and on a phone. A change of more than 0.2% of the points fails.
 import { expect, test, type Page } from '@playwright/test'
+import { addressOf, placesOf } from '@/features/navigation/lib/address'
 
 type Look = { theme?: 'void' | 'daylight'; language?: string; phone?: boolean }
 
@@ -52,7 +53,7 @@ const iconsLoaded = async () => {
 }
 
 async function compare(page: Page, path: string, name: string) {
-  await page.goto(path)
+  await page.goto(addressOf(placesOf([]), path))
   await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {})
   await page.evaluate(() => document.fonts.ready)
   await page.evaluate(iconsLoaded)

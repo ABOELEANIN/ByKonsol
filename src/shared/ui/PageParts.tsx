@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 
 const font = "'Poppins',sans-serif"
 const small = { fontFamily: font, fontSize: 12, color: 'var(--byk-dim)', letterSpacing: '0.03em' }

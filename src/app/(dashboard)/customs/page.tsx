@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation'
+import { redirect } from '@/infra/http/open'
 import { getMe } from '@/infra/session/me'
 import { CustomsClient } from '@/features/customs'
 import { wayAsked } from '@/features/customs/names'

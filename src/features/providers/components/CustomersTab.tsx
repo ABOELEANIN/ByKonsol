@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { Empty, Td } from '@/shared/ui/kit'
 import { Card, nowrap, num, Table, Value } from '@/shared/ui/register'
 import { customersOf, type Home } from '../lib/provider'

@@ -3,7 +3,7 @@ import type { Enums } from '@/infra/supabase/database.types'
 import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { setStepStatus } from '../data/shipments'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/shared/lib/nav'
 import { errorText } from '@/shared/lib/format'
 
 export default function StepActions({

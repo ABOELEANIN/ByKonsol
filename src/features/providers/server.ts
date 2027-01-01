@@ -1,5 +1,5 @@
 // The pages of the portals, read on the server: one person, one kind of portal
-import { redirect } from 'next/navigation'
+import { redirect } from '@/infra/http/open'
 import { getMe } from '@/infra/session/me'
 import { PORTALS, type Kind } from './lib/provider'
 

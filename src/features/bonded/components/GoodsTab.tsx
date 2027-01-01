@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { Fields, type Values } from '@/features/customs/fields'
 import { qty } from '@/features/industrial/parts'
 import { Btn, C, Empty, Td } from '@/shared/ui/kit'

@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { Badge, C, Empty, Input, Panel, Td, Th, mono } from '@/shared/ui/kit'
 import { momentText } from '@/shared/lib/when'
 import { EVENT_LABEL, fmtPhone, matching, type WaMessage } from '../../lib/waScreen'

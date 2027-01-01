@@ -17,7 +17,7 @@ it.each([
   ['/shipments/7', '?tab=goods&x=a%2Bb', '/shipments/7?tab=goods&x=a%2Bb'],
   ['/admin/items/7', '', '/admin/items/7'],
   ['/my-map/full', '', '/my-map/full'],
-  ['/stakeholders', '', '/stakeholders'],
+  ['/settings', '', '/settings'],
 ])('an old link to the app, %s, still opens the page', (path, search, to) => {
   for (const host of OLD) expect(oldAddress(host, path, search)).toEqual({ to: NEW + to })
 })
@@ -68,11 +68,7 @@ it('every page the app had is on the list, and the list has only pages that were
   for (const page of LATER) expect(APP_PAGES, page).not.toContain(page)
   for (const page of [...pages.filter(p => !LATER.includes(p)), 'account', 'mfa', 'start'])
     expect(APP_PAGES, page).toContain(page)
-  for (const page of APP_PAGES)
-    expect(
-      ['stakeholders', 'partner-data'].includes(page) || pages.includes(page) || existsSync(join(app, page)),
-      page,
-    ).toBe(true)
+  for (const page of APP_PAGES) expect(pages.includes(page) || existsSync(join(app, page)), page).toBe(true)
 })
 
 it('the server answers with a redirect that is not permanent, or says that there is no such page', async () => {

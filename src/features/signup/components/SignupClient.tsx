@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { createClient } from '@/infra/supabase/client'
 import { useLocale } from '@/infra/i18n/client'
 import AuthShell, { fieldStyle, Labelled, LINK, Notice, plainBtn, primaryBtn } from './AuthShell'

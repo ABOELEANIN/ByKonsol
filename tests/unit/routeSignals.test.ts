@@ -38,7 +38,10 @@ async function call(maker: Maker, step: 0 | 1, query: object = {}, cookie?: obje
   const req = new NextRequest(`${SITE}/x?${new URLSearchParams({ ...query })}`)
   if (cookie) req.cookies.set(COOKIE[maker], JSON.stringify(cookie))
   const res = await GET(req)
-  return { to: new URL(res.headers.get('location') ?? ''), cookie: res.headers.get('set-cookie') ?? '' }
+  const to = new URL(res.headers.get('location') ?? '')
+  // a page of the app is opened at its address in the menu
+  const page = to.pathname === '/open' ? new URL(to.searchParams.get('to') ?? '', to) : to
+  return { to: page, cookie: res.headers.get('set-cookie') ?? '' }
 }
 function world(
   user: { id: string; email?: string } | null = { id: ID, email: 'omar@nile.example' },

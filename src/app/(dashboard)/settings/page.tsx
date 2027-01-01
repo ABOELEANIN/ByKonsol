@@ -1,5 +1,5 @@
 // ALL SETTINGS: every setting of a person and of the organization is a card here that opens and closes.
-import { redirect } from 'next/navigation'
+import { redirect } from '@/infra/http/open'
 import { TimeZoneSettings } from '@/features/account/settings'
 import { AppearanceCard } from '@/features/appearance'
 import { DemoSettings, SuperAdminSettings } from '@/features/admin/settings'

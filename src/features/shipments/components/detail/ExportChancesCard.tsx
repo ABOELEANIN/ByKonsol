@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { CUSTODY, settles, type Chances } from '../../lib/exportChances'
 import { PlanFrame } from './EditCard'
 import { Day, Field, Shown, wide } from './fields'

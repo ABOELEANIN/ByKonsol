@@ -2,6 +2,7 @@
 // Documents a workflow step uses (owner 16 Dec 2026). Kept in the step box's config as
 // documents: [{ key, label, required }] so undo, copy, paste, publish and template copies carry it.
 // The list to choose from is the company's document types (Document Settings, rpc fn_doc_types_list).
+import Link from '@/shared/lib/nav'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { docTypes } from '../data/reads'
@@ -67,9 +68,9 @@ export default function StepDocs({
           DOCUMENTS IN THIS STEP
         </span>
         <span style={{ flex: 1 }} />
-        <a href="/document-settings" target="_blank" rel="noreferrer" style={{ fontSize: 12, color: C.sec }}>
+        <Link href="/document-settings" target="_blank" rel="noreferrer" style={{ fontSize: 12, color: C.sec }}>
           Document types ↗
-        </a>
+        </Link>
       </div>
       {err && <div style={{ fontSize: 13, color: C.red }}>{err}</div>}
       {!list.length && (

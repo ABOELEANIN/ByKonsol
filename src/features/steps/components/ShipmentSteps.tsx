@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { Card } from '@/shared/ui/register'
 import { stepName, stepPage, stepsOf, teamName, type Steps } from '../lib/steps'
 

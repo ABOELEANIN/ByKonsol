@@ -1,7 +1,7 @@
 'use client'
 // What the portal search knows and does: the words, the finds, the keys, and the last searches.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/shared/lib/nav'
 import { SEARCH_RECENT_KEY as RECENT_KEY } from '@/infra/cache/privateKeys'
 import type { Hit } from './places'
 import { rowsOf } from '@/shared/lib/answers'

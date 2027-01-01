@@ -1,4 +1,4 @@
-'use client'
+// The built-in menu. Also read on the server, where the address of a page is made from it (lib/address.ts).
 import { menuViews } from './menuViews'
 
 export type Role =

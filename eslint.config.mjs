@@ -121,6 +121,16 @@ const config = [
     ignores: ['src/shared/lib/when.ts', 'src/shared/lib/sortValue.ts'],
     rules: { 'local/own-zone': 'error' },
   },
+  // The address of a page is its place in the side menu (ADR 0117)
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: [
+      'src/shared/lib/nav.tsx',
+      'src/infra/http/open.ts',
+      'src/features/navigation/components/MenuAddresses.tsx',
+    ],
+    rules: { 'local/own-address': 'error' },
+  },
   { files: ['src/app/**/route.ts'], rules: { 'local/checked-input': 'error', 'local/one-refusal': 'error' } },
   { files: TYPED, ignores: TYPED_EXCEPT, rules: { '@typescript-eslint/no-explicit-any': 'error' } },
 ]

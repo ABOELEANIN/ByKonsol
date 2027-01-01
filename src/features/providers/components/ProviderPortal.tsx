@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { useState } from 'react'
 import { todayIso } from '@/shared/lib/format'
 import { C, PageHeader } from '@/shared/ui/kit'

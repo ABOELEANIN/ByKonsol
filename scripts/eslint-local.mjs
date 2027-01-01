@@ -139,6 +139,28 @@ const startAndEnd = {
   create: context => Object.fromEntries(SIDES.map(at => [at, node => context.report({ node, messageId: 'side' })])),
 }
 
+/** A page is named by its folder, and its address is its place in the side menu (ADR 0117): what Next.js offers knows only folders. */
+const ownAddress = {
+  meta: {
+    type: 'problem',
+    schema: [],
+    messages: {
+      nav: 'Take Link, useRouter and usePathname from @/shared/lib/nav and redirect from @/infra/http/open: they know the address that a page has in the side menu.',
+      plain: 'Use Link from @/shared/lib/nav: it knows the address that the page has in the side menu.',
+    },
+  },
+  create: context => ({
+    [[
+      "ImportDeclaration[source.value='next/link']",
+      "ImportDeclaration[source.value='next/navigation'] > ImportSpecifier[imported.name=/^(useRouter|usePathname|redirect|permanentRedirect)$/]",
+    ].join(',')]: node => context.report({ node, messageId: 'nav' }),
+    [[
+      "JSXOpeningElement[name.name='a'] > JSXAttribute[name.name='href'][value.value=/^\\x2F(?!(login|api)?([\\x2F?#]|$))/]",
+      "JSXOpeningElement[name.name='a'] > JSXAttribute[name.name='href'] > JSXExpressionContainer > TemplateLiteral[quasis.0.value.raw=/^\\x2F(?!api)/]",
+    ].join(',')]: node => context.report({ node, messageId: 'plain' }),
+  }),
+}
+
 /** @type {import('eslint').ESLint.Plugin} */
 const local = {
   rules: {
@@ -150,6 +172,7 @@ const local = {
     'answer-read': answerRead,
     'start-and-end': startAndEnd,
     'own-zone': ownZone,
+    'own-address': ownAddress,
   },
 }
 export default local

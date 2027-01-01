@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { C, Td } from '@/shared/ui/kit'
 import { Hint, num, Table, Value, Word } from '@/shared/ui/register'
 import { PLACES, type SoldLine } from '../lib/quantities'

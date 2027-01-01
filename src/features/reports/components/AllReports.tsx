@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { C, PageHeader, Select, Td } from '@/shared/ui/kit'
 import { Card, Hint, Table, Value, Word } from '@/shared/ui/register'
 import { FILES, OWNERS, REPORTS, RULES, type Owner, type ReportEntry } from '../lib/reportIndex'

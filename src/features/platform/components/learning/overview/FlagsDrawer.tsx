@@ -1,4 +1,5 @@
 'use client'
+import Link from '@/shared/lib/nav'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { Btn, C, Drawer, Empty, errMsg, exo, mono } from '@/shared/ui/kit'
@@ -57,9 +58,9 @@ export function FlagsDrawer({ u, onClose }: { u: LegalUpdate; onClose: () => voi
             }}
           >
             <div style={{ flex: 1 }}>
-              <a href={`/shipments/${r.shipment_id}`} style={{ fontFamily: exo, fontSize: 14, color: C.blue }}>
+              <Link href={`/shipments/${r.shipment_id}`} style={{ fontFamily: exo, fontSize: 14, color: C.blue }}>
                 {r.reference}
-              </a>
+              </Link>
               <div style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>{r.company}</div>
             </div>
             {r.status === 'open' ? (

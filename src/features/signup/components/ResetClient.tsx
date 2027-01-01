@@ -2,7 +2,7 @@
 // Opened from the link in a registration or forgot-password e-mail. The link is used only when the person
 // presses the button, so a mail scanner that opens it does not spend it.
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { isAuthRetryableFetchError } from '@supabase/supabase-js'
 import { createClient } from '@/infra/supabase/client'
 import { PasswordBox } from '@/shared/ui/PasswordBox'

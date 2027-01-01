@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { Waiting } from '@/shared/ui/NoAnswer'
 import { Btn, C, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'

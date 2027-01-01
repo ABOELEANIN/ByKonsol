@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { createClient } from '@/infra/supabase/client'
 import { regimeWords } from '@/shared/lib/regimes'
 import { askCustomsOption } from '../../data/shipments'

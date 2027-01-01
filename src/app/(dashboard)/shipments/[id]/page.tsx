@@ -1,5 +1,6 @@
 import { createClient } from '@/infra/supabase/server'
-import { notFound, redirect } from 'next/navigation'
+import { notFound } from 'next/navigation'
+import { redirect } from '@/infra/http/open'
 import type { Shared } from '@/features/shipments'
 import {
   type Asked,

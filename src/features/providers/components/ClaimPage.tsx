@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { useState } from 'react'
 import { Btn, C, Td, useToast } from '@/shared/ui/kit'
 import { Crumbs, PageName } from '@/shared/ui/PageParts'

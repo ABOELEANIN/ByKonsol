@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { Btn, C, Empty, Td } from '@/shared/ui/kit'
 import { Card, nowrap, num, Table, Value, Word } from '@/shared/ui/register'
 import type { Loaded } from '../hooks/useRegister'

@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import CompanyColumnsButton from '@/features/master-data/companyColumns'
 import { Btn, C, Input, PageHeader, Select, mono } from '@/shared/ui/kit'
 import type { ItemsList } from '../../hooks/useItemsList'

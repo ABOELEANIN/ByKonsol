@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/shared/lib/nav'
 import { updateTemplate } from '../data/tables'
 import { templateDelete } from '../data/templates'
 import type { Template } from '../components/TemplateEditorParts'
