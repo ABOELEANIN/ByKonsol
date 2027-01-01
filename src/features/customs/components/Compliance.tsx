@@ -1,6 +1,6 @@
 'use client'
-// The cards LOGISTICS, CUSTOMS, COMPLIANCE and FINANCE MODULES (docs/adr/0120): the Logistics Manager switches the modules of the organization on and off
-// (docs/adr/0082). FIN, FOU, LIN and LOU work alone, Customs, compliance and finance need all four, and only the customs modules need Customs (docs/adr/0127).
+// The card MODULE SETTINGS with the groups LOGISTICS, CUSTOMS, COMPLIANCE and FINANCE MODULES (docs/adr/0128): the Logistics Manager
+// switches the modules of the organization on and off (docs/adr/0082). FIN, FOU, LIN and LOU work alone, Customs, compliance and finance need all four, and only the customs modules need Customs (docs/adr/0127).
 // Data: public.organization_module_settings via fn_modules_get / fn_module_save.
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
@@ -12,7 +12,7 @@ import { unread } from '@/shared/lib/answers'
 import { inGroups, type ModuleGroup } from '@/shared/lib/moduleGroups'
 import { ModuleGroupTitle } from '@/shared/ui/ModuleGroupTitle'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
-import { SettingsCard } from '@/shared/ui/SettingsCard'
+import { SettingsCard, SettingsGroups } from '@/shared/ui/SettingsCard'
 
 const pop = "'Poppins',sans-serif"
 
@@ -182,13 +182,13 @@ const about = {
 }
 const WITHOUT_CUSTOMS =
   'These modules need all four logistics modules and work with or without Customs. Without it, Logistics types the released export declaration on the shipment, and imports count from the GRN. What a module needs is switched on with it. Applies to every user of the organization.'
-/** The card of each group. The address of COMPLIANCE MODULES is that of the one card there was before. */
-const CARDS: Record<
+/** Each group in the card, with an address of its own (`/settings?open=<id>`) */
+const GROUPS: Record<
   ModuleGroup['code'],
   { id: string; icon: Parameters<typeof SettingsCard>[0]['icon']; about: string }
 > = {
   LOG: {
-    ...{ id: 'logistics-modules', icon: 'logistics-modules-settings' },
+    ...{ id: 'logistics-modules', icon: 'module-log' },
     about:
       'Each module works alone, and at least one stays on. Customs, compliance and finance modules need all four. A module with open work cannot be switched off.',
   },
@@ -200,24 +200,36 @@ const CARDS: Record<
   CMP: { id: 'compliance', icon: 'compliance-settings', about: WITHOUT_CUSTOMS },
   FNC: { id: 'finance-modules', icon: 'my-finances', about: WITHOUT_CUSTOMS },
 }
+const GROUP_IDS = Object.values(GROUPS).map(g => g.id)
 
-/** Settings page: a card for each group of modules. Only the organization's Logistics Manager sees them, and the Portal Super
+/** Settings page: one card with the groups of modules. Only the organization's Logistics Manager sees it, and the Portal Super
  *  Admin for the `company` they picked. */
 export default function ModuleSettings({ company }: { company?: string }) {
   const a = useModules(company)
   if (a.why && !a.mods) return <NoAnswer why={a.why} again={() => void a.load()} />
   if (!a.canEdit || !a.mods) return null
   return (
-    <div style={{ display: 'contents' }}>
-      {inGroups([...a.flows, ...a.mods]).map(({ group, rows }) => (
-        <SettingsCard key={group.code} id={CARDS[group.code].id} icon={CARDS[group.code].icon} title={group.title}>
-          <div style={about}>{CARDS[group.code].about}</div>
-          <div style={rowsBox}>
-            <Rows rows={rows} a={a} />
-          </div>
-        </SettingsCard>
-      ))}
+    <SettingsCard id="modules" icon="logistics-modules-settings" title="MODULE SETTINGS" holds={GROUP_IDS}>
+      <div style={{ ...about, borderBottom: 'none' }}>
+        The modules of the organization stand in four groups. Open a group to switch its modules on and off.
+      </div>
+      <SettingsGroups>
+        {inGroups([...a.flows, ...a.mods]).map(({ group, rows }) => (
+          <SettingsCard
+            key={group.code}
+            id={GROUPS[group.code].id}
+            icon={GROUPS[group.code].icon}
+            title={group.title}
+            inside
+          >
+            <div style={about}>{GROUPS[group.code].about}</div>
+            <div style={{ ...rowsBox, borderBottom: 'none' }}>
+              <Rows rows={rows} a={a} />
+            </div>
+          </SettingsCard>
+        ))}
+      </SettingsGroups>
       {a.node}
-    </div>
+    </SettingsCard>
   )
 }

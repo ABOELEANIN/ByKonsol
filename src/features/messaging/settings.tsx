@@ -1,8 +1,7 @@
 'use client'
-// The E-MAIL, WHATSAPP and WECOM cards of the Settings page. Each screen is downloaded when its card is opened. As in the side
-// menu, a card is not there when the organization has switched its channel off.
+// The groups E-MAIL, WHATSAPP and WECOM of the card COMMUNICATION SETTINGS (docs/adr/0128), which shows each only while its channel
+// is on. Each screen is downloaded when its group is opened.
 import dynamic from 'next/dynamic'
-import { useFeatures } from '@/features/company/features'
 import { Empty } from '@/shared/ui/kit'
 import { SettingsCard } from '@/shared/ui/SettingsCard'
 import type { ComponentProps } from 'react'
@@ -13,18 +12,16 @@ const WhatsAppSetup = dynamic(() => import('./components/WhatsAppSetupClient'), 
 const WecomSetup = dynamic(() => import('./components/WecomSetupClient'), { loading })
 
 export function EmailSettings(props: ComponentProps<typeof EmailSetup>) {
-  if (useFeatures().MAIL === false) return null
   return (
-    <SettingsCard id="e-mail" icon="email-setup" title="E-MAIL SETTINGS" wide>
+    <SettingsCard id="e-mail" icon="email-setup" title="E-MAIL SETTINGS" inside>
       <EmailSetup {...props} />
     </SettingsCard>
   )
 }
 
 export function WhatsAppSettings(props: ComponentProps<typeof WhatsAppSetup>) {
-  if (useFeatures().MAIL_W === false) return null
   return (
-    <SettingsCard id="whatsapp" icon="whatsapp-setup" title="WHATSAPP SETTINGS" wide>
+    <SettingsCard id="whatsapp" icon="whatsapp-setup" title="WHATSAPP SETTINGS" inside>
       <WhatsAppSetup {...props} />
     </SettingsCard>
   )
@@ -33,7 +30,7 @@ export function WhatsAppSettings(props: ComponentProps<typeof WhatsAppSetup>) {
 /** Portal administrators only */
 export function WecomSettings(props: ComponentProps<typeof WecomSetup>) {
   return (
-    <SettingsCard id="wecom" icon="wecom-setup" title="WECOM SETTINGS" wide>
+    <SettingsCard id="wecom" icon="wecom-setup" title="WECOM SETTINGS" inside>
       <WecomSetup {...props} />
     </SettingsCard>
   )

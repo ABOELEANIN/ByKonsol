@@ -70,6 +70,7 @@ const BUTTONS: [IconName, IconUse][] = [
   ['system-settings', { place: 'Page', label: 'ALL SETTINGS' }],
   ['status-settings', { place: 'Page', label: 'ALL SETTINGS' }],
   ['time-zone-settings', { place: 'Page', label: 'ALL SETTINGS' }],
+  ['document-settings', { place: 'Page', label: 'ALL SETTINGS' }],
   ['demo-organizations', { place: 'Page', label: 'ALL SETTINGS' }],
   ['departments', { place: 'Page', label: 'DEPARTMENTS' }],
   ['data-quality', { place: 'ADMIN PANEL', label: 'DATA QUALITY' }],

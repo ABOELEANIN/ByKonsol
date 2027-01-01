@@ -74,7 +74,7 @@ function Zone() {
 }
 
 export const TimeZoneSettings = () => (
-  <SettingsCard id="time-zone" icon="time-zone-settings" title="TIME ZONE SETTINGS">
+  <SettingsCard id="time-zone" icon="time-zone-settings" title="TIME ZONE SETTINGS" inside>
     <Zone />
   </SettingsCard>
 )

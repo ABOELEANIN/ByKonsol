@@ -116,7 +116,6 @@ export const PAGE_ICONS: Record<string, IconName> = {
   '/departments': 'departments',
   '/profile': 'my-profile',
   '/settings': 'settings',
-  '/document-settings': 'document-settings',
   '/admin/goods&services/setup': 'item-entry-settings',
   '/admin/goods&services/recipes': 'bom-entry-settings',
   '/reports/overview': 'overview',

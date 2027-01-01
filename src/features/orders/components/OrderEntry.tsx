@@ -1,7 +1,6 @@
 'use client'
-// PO/SO entry mode per company (18 Dec 2026): MANUAL / SOURCE / BOTH.
-// v2 (18 Dec): two on/off switches per order type; at least one stays on.
-// Set by the company's Logistics Manager on the Settings page; the Orders screens follow it.
+// How sales orders and purchase orders come into an organization (18 Dec 2026): by hand, read from a source, or both. Two groups of the card ENTRY SETTINGS
+// (docs/adr/0128); at least one way stays on for each. The Orders screens follow it.
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { getEntryMode } from '@/shared/data/entryMode'
@@ -11,6 +10,7 @@ import { EntryIntro, EntryWays } from '@/shared/ui/EntryWays'
 import { Btn, useToast } from '@/shared/ui/kit'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { SettingsCard } from '@/shared/ui/SettingsCard'
+import type { SignName } from '@/shared/ui/Sign'
 import { saveEntryMode } from '../data/entryMode'
 
 const WORDS = {
@@ -18,58 +18,71 @@ const WORDS = {
   source: 'Users can upload orders from files (order form, Excel, CSV, PDF read by AI).',
   last: 'At least one way of entering orders must stay on',
 }
+type Kind = 'so' | 'po'
+const GROUPS: { kind: Kind; id: string; icon: SignName; title: string; what: string; intro: string }[] = [
+  {
+    ...{ kind: 'so', id: 'sales-order-entry', icon: 'sales-orders', title: 'SALES ORDER ENTRY SETTINGS' },
+    ...{ what: 'SALES ORDERS', intro: 'How sales orders are entered in this organization.' },
+  },
+  {
+    ...{ kind: 'po', id: 'purchase-order-entry', icon: 'purchase-orders', title: 'PURCHASE ORDER ENTRY SETTINGS' },
+    ...{ what: 'PURCHASE ORDERS', intro: 'How purchase orders are entered in this organization.' },
+  },
+]
+type Modes = Record<Kind, EntryMode>
 
-/** Settings page section. Only the organization's Logistics Manager sees it, and the Portal Super Admin for the `company` they picked. */
+/** Only the organization's Logistics Manager sees them, and the Portal Super Admin for the `company` they picked. */
 export default function OrderEntrySettings({ company }: { company?: string }) {
   const supabase = createClient()
   const { flash, node } = useToast()
-  const [po, setPo] = useState<EntryMode>('BOTH')
-  const [so, setSo] = useState<EntryMode>('BOTH')
-  const [saved, setSaved] = useState<{ po: EntryMode; so: EntryMode } | null>(null)
+  const [now, setNow] = useState<Modes>({ po: 'BOTH', so: 'BOTH' })
+  const [saved, setSaved] = useState<Modes | null>(null)
   const [canEdit, setCanEdit] = useState(false)
   const [busy, setBusy] = useState(false)
   const [why, setWhy] = useState('')
   const load = useCallback(async () => {
     const answer = await getEntryMode(supabase, company ?? null)
     setWhy(unread(answer))
-    const data = answer.data
-    if (!data) return
-    setPo(data.po_mode)
-    setSo(data.so_mode)
-    setSaved({ po: data.po_mode, so: data.so_mode })
-    setCanEdit(!!data.can_edit)
+    if (!answer.data) return
+    const modes = { po: answer.data.po_mode, so: answer.data.so_mode }
+    setNow(modes)
+    setSaved(modes)
+    setCanEdit(!!answer.data.can_edit)
   }, [company, supabase])
   useEffect(() => {
     void load()
   }, [load])
   if (why && !saved) return <NoAnswer why={why} again={() => void load()} />
   if (!canEdit || !saved) return null
-  async function save() {
+  /** Both are kept in one row: the other kind of order goes along as it was saved, not as it is being changed */
+  async function save(kind: Kind, before: Modes) {
+    const next = { ...before, [kind]: now[kind] }
     setBusy(true)
-    const { data, error } = await saveEntryMode(supabase, { p_po: po, p_so: so, p_company: company })
+    const { data, error } = await saveEntryMode(supabase, { p_po: next.po, p_so: next.so, p_company: company })
     setBusy(false)
-    if (error) {
-      flash(error.message, false)
-      return
-    }
+    if (error) return flash(error.message, false)
     setSaved({ po: data.po_mode, so: data.so_mode })
     flash('Order entry settings saved')
   }
-  const dirty = po !== saved.po || so !== saved.so
   return (
-    <SettingsCard id="order-entry" icon="order-entry-settings" title="ORDER ENTRY SETTINGS">
-      <EntryIntro>
-        How purchase orders and sales orders are entered in this organization. Applies to every user of the
-        organization.
-      </EntryIntro>
-      <EntryWays words={WORDS} title="PURCHASE ORDERS" val={po} set={setPo} flash={flash} />
-      <EntryWays words={WORDS} title="SALES ORDERS" val={so} set={setSo} flash={flash} />
-      <div style={{ padding: '12px 20px', display: 'flex', justifyContent: 'flex-end' }}>
-        <Btn disabled={busy || !dirty} onClick={save}>
-          {busy ? 'SAVING…' : 'SAVE'}
-        </Btn>
-      </div>
+    <>
+      {GROUPS.map(({ kind, id, icon, title, what, intro }) => (
+        <SettingsCard key={id} id={id} icon={icon} title={title} inside>
+          <EntryIntro>
+            <span>{intro}</span> <span>Applies to every user of the organization.</span>
+          </EntryIntro>
+          <EntryWays
+            {...{ words: WORDS, title: what, val: now[kind], flash }}
+            set={m => setNow({ ...now, [kind]: m })}
+          />
+          <div style={{ padding: '12px 20px', display: 'flex', justifyContent: 'flex-end' }}>
+            <Btn disabled={busy || now[kind] === saved[kind]} onClick={() => void save(kind, saved)}>
+              {busy ? 'SAVING…' : 'SAVE'}
+            </Btn>
+          </div>
+        </SettingsCard>
+      ))}
       {node}
-    </SettingsCard>
+    </>
   )
 }
