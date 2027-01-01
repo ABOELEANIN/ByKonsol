@@ -15661,5 +15661,9 @@
   "Code or name of the vehicle": "차량 코드 또는 이름",
   "CAB, SIZE OR AXLES": "캡, 크기 또는 차축",
   "CHOOSE THIS VEHICLE": "이 차량 선택",
-  "The figures are estimates. Confirm that the vehicle fits before you book it.": "수치는 추정치입니다. 예약하기 전에 차량이 적합한지 확인하세요."
+  "The figures are estimates. Confirm that the vehicle fits before you book it.": "수치는 추정치입니다. 예약하기 전에 차량이 적합한지 확인하세요.",
+  "Pickup truck": "픽업트럭",
+  "Cargo van": "화물 밴",
+  "Rigid truck": "일체형 트럭",
+  "Tractor unit": "트랙터 헤드"
 }

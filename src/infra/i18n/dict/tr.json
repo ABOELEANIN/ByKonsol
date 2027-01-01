@@ -15661,5 +15661,9 @@
   "Code or name of the vehicle": "Aracın kodu veya adı",
   "CAB, SIZE OR AXLES": "KABİN, BOYUT VEYA DİNGİL",
   "CHOOSE THIS VEHICLE": "BU ARACI SEÇ",
-  "The figures are estimates. Confirm that the vehicle fits before you book it.": "Rakamlar tahminidir. Rezervasyondan önce aracın uygun olduğunu doğrulayın."
+  "The figures are estimates. Confirm that the vehicle fits before you book it.": "Rakamlar tahminidir. Rezervasyondan önce aracın uygun olduğunu doğrulayın.",
+  "Pickup truck": "Pikap",
+  "Cargo van": "Panelvan",
+  "Rigid truck": "Kamyon",
+  "Tractor unit": "Çekici"
 }

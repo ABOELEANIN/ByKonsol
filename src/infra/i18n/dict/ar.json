@@ -15661,5 +15661,9 @@
   "Code or name of the vehicle": "كود المركبة أو اسمها",
   "CAB, SIZE OR AXLES": "الكابينة أو الحجم أو المحاور",
   "CHOOSE THIS VEHICLE": "اختر هذه المركبة",
-  "The figures are estimates. Confirm that the vehicle fits before you book it.": "الأرقام تقديرية. تأكد من أن المركبة مناسبة قبل حجزها."
+  "The figures are estimates. Confirm that the vehicle fits before you book it.": "الأرقام تقديرية. تأكد من أن المركبة مناسبة قبل حجزها.",
+  "Pickup truck": "شاحنة بيك أب",
+  "Cargo van": "فان بضائع",
+  "Rigid truck": "شاحنة صلبة",
+  "Tractor unit": "رأس جر"
 }

@@ -15661,5 +15661,9 @@
   "Code or name of the vehicle": "Код или название транспортного средства",
   "CAB, SIZE OR AXLES": "КАБИНА, РАЗМЕР ИЛИ ОСИ",
   "CHOOSE THIS VEHICLE": "ВЫБРАТЬ ЭТО ТРАНСПОРТНОЕ СРЕДСТВО",
-  "The figures are estimates. Confirm that the vehicle fits before you book it.": "Данные приблизительные. Перед бронированием убедитесь, что транспортное средство подходит."
+  "The figures are estimates. Confirm that the vehicle fits before you book it.": "Данные приблизительные. Перед бронированием убедитесь, что транспортное средство подходит.",
+  "Pickup truck": "Пикап",
+  "Cargo van": "Грузовой фургон",
+  "Rigid truck": "Одиночный грузовик",
+  "Tractor unit": "Седельный тягач"
 }

@@ -15661,5 +15661,9 @@
   "Code or name of the vehicle": "Code oder Name des Fahrzeugs",
   "CAB, SIZE OR AXLES": "KABINE, GRÖSSE ODER ACHSEN",
   "CHOOSE THIS VEHICLE": "DIESES FAHRZEUG WÄHLEN",
-  "The figures are estimates. Confirm that the vehicle fits before you book it.": "Die Werte sind Schätzungen. Prüfen Sie vor der Buchung, ob das Fahrzeug passt."
+  "The figures are estimates. Confirm that the vehicle fits before you book it.": "Die Werte sind Schätzungen. Prüfen Sie vor der Buchung, ob das Fahrzeug passt.",
+  "Pickup truck": "Pick-up",
+  "Cargo van": "Kastenwagen",
+  "Rigid truck": "Solo-Lkw",
+  "Tractor unit": "Sattelzugmaschine"
 }

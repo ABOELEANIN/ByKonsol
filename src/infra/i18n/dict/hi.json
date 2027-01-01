@@ -15661,5 +15661,9 @@
   "Code or name of the vehicle": "वाहन का कोड या नाम",
   "CAB, SIZE OR AXLES": "केबिन, आकार या एक्सल",
   "CHOOSE THIS VEHICLE": "यह वाहन चुनें",
-  "The figures are estimates. Confirm that the vehicle fits before you book it.": "आँकड़े अनुमानित हैं। बुक करने से पहले जाँच लें कि वाहन उपयुक्त है।"
+  "The figures are estimates. Confirm that the vehicle fits before you book it.": "आँकड़े अनुमानित हैं। बुक करने से पहले जाँच लें कि वाहन उपयुक्त है।",
+  "Pickup truck": "पिकअप ट्रक",
+  "Cargo van": "कार्गो वैन",
+  "Rigid truck": "रिजिड ट्रक",
+  "Tractor unit": "ट्रैक्टर यूनिट"
 }

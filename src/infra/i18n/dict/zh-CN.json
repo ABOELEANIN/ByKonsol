@@ -15661,5 +15661,9 @@
   "Code or name of the vehicle": "车辆代码或名称",
   "CAB, SIZE OR AXLES": "驾驶室、尺寸或车轴",
   "CHOOSE THIS VEHICLE": "选择此车辆",
-  "The figures are estimates. Confirm that the vehicle fits before you book it.": "数据为估算值。预订前请确认车辆合适。"
+  "The figures are estimates. Confirm that the vehicle fits before you book it.": "数据为估算值。预订前请确认车辆合适。",
+  "Pickup truck": "皮卡",
+  "Cargo van": "厢式货车",
+  "Rigid truck": "整体式卡车",
+  "Tractor unit": "牵引车"
 }

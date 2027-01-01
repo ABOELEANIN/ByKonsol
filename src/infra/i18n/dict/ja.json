@@ -15661,5 +15661,9 @@
   "Code or name of the vehicle": "車両のコードまたは名前",
   "CAB, SIZE OR AXLES": "キャブ、サイズ、車軸",
   "CHOOSE THIS VEHICLE": "この車両を選ぶ",
-  "The figures are estimates. Confirm that the vehicle fits before you book it.": "数値は推定です。予約する前に車両が適しているか確認してください。"
+  "The figures are estimates. Confirm that the vehicle fits before you book it.": "数値は推定です。予約する前に車両が適しているか確認してください。",
+  "Pickup truck": "ピックアップトラック",
+  "Cargo van": "貨物バン",
+  "Rigid truck": "単車トラック",
+  "Tractor unit": "トラクターヘッド"
 }
