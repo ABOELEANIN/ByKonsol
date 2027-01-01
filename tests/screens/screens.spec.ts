@@ -5359,6 +5359,8 @@ test('the table designer: the key stays on its column, and choices can be typed 
     )
   expect.soft(stored()).toBe('CODE ["Red", "Dark blue"]')
 
+  // the new table is chosen only when the list was read again; before that, TABLE opens the one of before
+  await expect(main.locator('section').getByText('Seal colours', { exact: true })).toBeVisible()
   page.on('dialog', d => d.accept())
   await main.getByRole('button', { name: 'TABLE', exact: true }).click()
   await expect(drawer.getByText('TSTDSN · TABLE DESIGN')).toBeVisible()
