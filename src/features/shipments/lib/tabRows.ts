@@ -197,6 +197,7 @@ const packing = (a: Answer) => [
 ]
 const REGISTERS: Record<string, string> = {
   ...{ REGIME: 'Operating regime', CAPACITY: 'Trade capacity of this shipment', BROKER: 'Customs broker' },
+  MANDATE: 'Mandate of the customs broker',
   ...{ IMPORTERS: 'Importers register', EXPORTERS: 'Exporters register' },
   ...{ ZONE: 'Licence of the zone', IDA: 'Industrial licence' },
 }

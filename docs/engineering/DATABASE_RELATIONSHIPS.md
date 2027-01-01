@@ -1,6 +1,6 @@
 # How the tables hang together
 
-Made from the foreign keys of the database after migration `20270102140000_days_ports_and_last_days` by `npm run db:docs`. Do not edit by hand. Links to the organization and to people
+Made from the foreign keys of the database after migration `20270102150000_mandates_trace_and_local_share` by `npm run db:docs`. Do not edit by hand. Links to the organization and to people
 are left out: every table has them.
 
 ## Approved orders and shipments
@@ -540,4 +540,4 @@ erDiagram
 - A paper names its record by kind and id (`cst.claim_file`, `cst.paper`); the function that lists it checks that the record is there.
 - An exception names its records the same way (`cst.rule_exception_item`).
 
-Tables without a link to another one here, because they are settings, lists or messages: `ops.order_control`, `ops.approval_setting`, `ops.approval_notice`, `ops.approval_pass`, `cst.data_check`, `cst.declaration_source_event`, `cst.export_system_port`, `cst.compliance_setting`, `cst.tad_release_start`, `cst.trade_remedy`, `cst.tariff_version`, `cst.trade_programme`, `cst.customs_authorization`, `cst.last_day_notice`, `cst.obligation_treatment`, `cst.year_job_row`, `cst.qiz_product`.
+Tables without a link to another one here, because they are settings, lists or messages: `ops.order_control`, `ops.approval_setting`, `ops.approval_notice`, `ops.approval_pass`, `cst.data_check`, `cst.declaration_source_event`, `cst.export_system_port`, `cst.compliance_setting`, `cst.tad_release_start`, `cst.trade_remedy`, `cst.tariff_version`, `cst.broker_mandate`, `cst.trade_programme`, `cst.customs_authorization`, `cst.last_day_notice`, `cst.obligation_treatment`, `cst.year_job_row`, `cst.qiz_product`.

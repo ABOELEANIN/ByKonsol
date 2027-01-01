@@ -399,6 +399,7 @@ export const DEADLINES: Opt[] = [
   { value: 'AUTHORITY_RETURN', label: 'Refused goods have to be back in the customs area' },
   { value: 'AUTHORITY_SAMPLES', label: 'Last day to collect the samples' },
   { value: 'AUTHORIZATION', label: 'Customs authorization ends' },
+  { value: 'MANDATE', label: 'Mandate of a customs broker ends' },
   { value: 'IDA_LICENCE', label: 'Industrial licence or register ends' },
   { value: 'IDA_FOLLOW_UP', label: 'Industrial licence: look again' },
   { value: 'IDA_ANSWER', label: 'Answer to the industrial authority is due' },

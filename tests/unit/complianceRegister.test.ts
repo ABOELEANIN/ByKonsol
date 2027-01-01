@@ -12,9 +12,11 @@ import {
   findingFields,
   type Home,
   KINDS,
+  mandateState,
   pageOf,
   type Point,
   stepFields,
+  tabOf,
   withActions,
 } from '@/features/disputes/lib/disputes'
 import { fakeDb } from './support/fakeDb'
@@ -66,6 +68,16 @@ const home = (more: Partial<Home> = {}): Home => ({
     finding('f3', { done_on: '2026-12-25', done_how: 'Paid', amount: 5, currency: 'EGP' }),
   ],
   declarations: [{ id: 'd1', no: 'ICD-1', lines: [{ id: 'l1', line: 1, item: 'TILE' }] }],
+  mandates: [
+    { id: 'm1', broker: 'b1', name: 'Nile Clearing', no: 'M-1', from: '2026-01-01', until: '2026-12-31', note: null },
+    { id: 'm2', broker: 'b2', name: 'Delta Clearing', no: 'M-2', from: '2026-06-01', until: null, note: 'Notary' },
+    { id: 'm3', broker: 'b1', name: 'Nile Clearing', no: 'M-3', from: '2027-02-01', until: '2028-01-31', note: null },
+  ],
+  brokers: [
+    { id: 'b1', name: 'Nile Clearing', open: true },
+    { id: 'b2', name: 'Delta Clearing', open: true },
+    { id: 'b3', name: 'Idle Clearing', open: false },
+  ],
   ...more,
 })
 
@@ -94,6 +106,18 @@ describe('the register', () => {
     expect(pageOf(point('EXIT', 'NO_EVIDENCE', { shipment_id: 's1' }))).toBe('/shipments/s1')
     expect(pageOf(point('X', 'NEW'))).toBe('/customs')
     expect(pageOf(point('DISPUTE', 'STAGE OPEN'))).toBeNull()
+    expect(pageOf(point('LICENCE', 'NO_MANDATE'))).toBeNull()
+    expect(pageOf(point('LICENCE', 'DAY MANDATE'))).toBeNull()
+  })
+  it('opens the tab of this page that settles the point', () => {
+    const tabs = ['DAY MANDATE', 'NO_MANDATE', 'STAGE OPEN', 'FINDING RECORDS'].map(tabOf)
+    expect(tabs).toEqual(['MANDATES', 'MANDATES', 'DISPUTES', 'FINDINGS'])
+  })
+  it('knows whether a mandate counts today', () => {
+    const at = (from: string, until: string | null) => mandateState({ from, until }, '2027-01-01')
+    expect([at('2027-01-02', null), at('2026-01-01', '2026-12-31'), at('2026-01-01', '2027-01-01')]).toEqual([
+      ...['LATER', 'OVER', 'VALID'],
+    ])
   })
   it('puts every action below its finding', () => {
     expect(
@@ -190,6 +214,40 @@ describe('the page', () => {
     await page.type('Twice', '[aria-label=Reason]')
     await inRow('Title f1', 'REMOVE')
     expect(sent('fn_finding_save')).toEqual({ id: 'f1', action: 'REMOVE', why: 'Twice' })
+  })
+})
+
+describe('mandates of customs brokers', () => {
+  const show = async (own: Partial<Home>) => {
+    server = fakeDb({ 'rpc.fn_compliance_register': home(own) })
+    backend.is = server.db
+    return partOf(ComplianceRegister, { tab: 'MANDATES' })
+  }
+  it('names who works without one, and enters, changes and removes it', async () => {
+    page = await show({})
+    expect(page.text()).toContain('Work now without a mandate that counts today: Nile Clearing')
+    expect(page.text()).toContain('Until it is taken back')
+    await page.press('+ NEW MANDATE')
+    await page.fill('NUMBER OF THE MANDATE', 'M-4')
+    await page.press('SAVE')
+    expect(sent('fn_mandate_save')).toMatchObject({ broker: 'b1', no: 'M-4', until: '' })
+    await inRow('M-2', 'EDIT')
+    await page.press('SAVE')
+    expect(sent('fn_mandate_save')).toMatchObject({ id: 'm2', broker: 'b2', from: '2026-06-01', note: 'Notary' })
+    await inRow('M-3', 'REMOVE')
+    await page.type('Wrong broker', '[aria-label=Reason]')
+    await inRow('M-3', 'REMOVE')
+    expect(sent('fn_mandate_save')).toEqual({ id: 'm3', action: 'REMOVE', why: 'Wrong broker' })
+    await page.leave()
+  })
+  it('is empty without brokers, and without mandates', async () => {
+    const none = await show({ mandates: [], brokers: [] })
+    expect(none.text()).toContain('No customs broker yet.')
+    expect(none.text()).not.toContain('+ NEW MANDATE')
+    await none.leave()
+    const idle = await show({ mandates: [], may: false, brokers: [{ id: 'b3', name: null, open: false }] })
+    expect(idle.text()).toContain('Nothing was entered yet.')
+    await idle.leave()
   })
 })
 

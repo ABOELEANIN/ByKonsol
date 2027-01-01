@@ -892,6 +892,7 @@ fn_dispute_save(p jsonb)>uuid
 fn_dispute_step(p jsonb)>uuid
 fn_file_shipment(p_file uuid)>jsonb
 fn_finding_save(p jsonb)>uuid
+fn_mandate_save(p jsonb)>uuid
 fn_shipment_scenario(p_shipment uuid)>jsonb
 fn_shipment_scenario_save(p_shipment uuid, p_scenario text)>jsonb
 fn_booking_ucrd_status(p_shipment uuid, p_status text)>jsonb

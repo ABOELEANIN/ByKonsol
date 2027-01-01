@@ -346,6 +346,7 @@ describe('guarantees and claims', () => {
         several: true,
         expected: 300,
         trademark_pct: 2,
+        ...{ local_pct: 40, local_share: 62.5 },
       },
       missing: null,
     }
@@ -353,7 +354,7 @@ describe('guarantees and claims', () => {
       ...[maybe, { ...maybe, line_no: 2, expected: 100, missing: 'MONEY' }],
       ...[
         { ...maybe, line_no: 3, expected: 70, missing: 'LATE' },
-        { ...maybe, line_no: 4, open_value: null, expected: null, missing: 'VALUE' },
+        { ...maybe, line_no: 4, open_value: null, expected: null, missing: 'VALUE', local_share: null },
       ],
     ]
     const more = { 'rpc.fn_edf_forecast': { exports: [abroad], expected } }
@@ -487,7 +488,7 @@ describe('guarantees and claims', () => {
       ...{ id: 'p1', name: 'FAIRS', source_id: 's1', exports_from: '2026-07-01', exports_to: '2027-06-30' },
       ...{ apply_by: null, ceiling: null, currency: 'EGP', without_zones: false, conditions: null },
       ...{ regulation: 'Decree 1', article: null, verified_on: null },
-      ...{ council: null, markets: null, collected_pct: null },
+      ...{ council: null, markets: null, collected_pct: null, local_pct: null },
       rates: [
         { sector: 'All goods', hs_prefix: null, rate_pct: 3 },
         { sector: 'Shirts', hs_prefix: '6205', rate_pct: 8 },

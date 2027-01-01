@@ -2,18 +2,20 @@
 import { Empty, PageHeader, useToast } from '@/shared/ui/kit'
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { Tabs } from '@/shared/ui/register'
-import { type Loaded, type Tab, useRegister } from '../hooks/useRegister'
-import type { Home } from '../lib/disputes'
+import { type Loaded, useRegister } from '../hooks/useRegister'
+import type { Home, Tab } from '../lib/disputes'
 import { Disputes } from './Disputes'
 import { Findings } from './Findings'
+import { Mandates } from './Mandates'
 import { Points } from './Points'
 import { Windows } from './Windows'
 
-const PARTS = { REGISTER: Points, DISPUTES: Disputes, FINDINGS: Findings }
+const PARTS = { REGISTER: Points, DISPUTES: Disputes, FINDINGS: Findings, MANDATES: Mandates }
 const tabs = (home: Home): [Tab, string][] => [
   ['REGISTER', `REGISTER (${home.rows.length})`],
   ['DISPUTES', `DISPUTES (${home.disputes.filter(d => d.status === 'OPEN').length})`],
   ['FINDINGS', `FINDINGS AND ACTIONS (${home.findings.filter(f => !f.done_on).length})`],
+  ['MANDATES', `MANDATES OF BROKERS (${home.mandates.length})`],
 ]
 function Page({ m }: { m: Loaded }) {
   const Part = PARTS[m.tab]
@@ -28,9 +30,9 @@ function Page({ m }: { m: Loaded }) {
 }
 
 /** COMPLIANCE & DISPUTES: every open point with the page that settles it, disputes with customs, findings and actions */
-export function ComplianceRegister() {
+export function ComplianceRegister({ tab }: { tab?: string }) {
   const { flash, node } = useToast()
-  const m = useRegister(flash)
+  const m = useRegister(flash, tab)
   const { home } = m
   return (
     <div style={{ padding: '28px 32px', maxWidth: '100%' }}>

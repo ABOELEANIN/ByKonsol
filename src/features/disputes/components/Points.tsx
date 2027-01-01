@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { Btn, C, Empty, Td } from '@/shared/ui/kit'
 import { Card, nowrap, num, Table, Value, Word } from '@/shared/ui/register'
 import type { Loaded } from '../hooks/useRegister'
-import { countsOf, detailOf, KINDS, pageOf, type Point } from '../lib/disputes'
+import { countsOf, detailOf, KINDS, pageOf, type Point, tabOf } from '../lib/disputes'
 import { Due, moneyOf } from './parts'
 
 function Open({ p, m }: { p: Point; m: Loaded }) {
@@ -14,7 +14,7 @@ function Open({ p, m }: { p: Point; m: Loaded }) {
       </Link>
     )
   return (
-    <Btn small variant="ghost" onClick={() => m.setTab(p.kind === 'DISPUTE' ? 'DISPUTES' : 'FINDINGS')}>
+    <Btn small variant="ghost" onClick={() => m.setTab(tabOf(p.detail))}>
       OPEN
     </Btn>
   )

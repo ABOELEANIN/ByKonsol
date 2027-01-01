@@ -121,5 +121,6 @@ supersedes it.
 | [0113](0113-menu-of-five-areas.md)                                   | The menu has five areas; a line can open one part of a page and follows its module; three more steps are on OPEN STEPS              | Accepted |
 | [0114](0114-score-of-customs-brokers.md)                             | The score of a customs broker: half clearance time, a quarter corrections, a quarter penalties                                      | Accepted |
 | [0115](0115-days-of-capacities-and-lists-on-a-page.md)               | Days of trade capacities, and two lists that are kept on a page                                                                     | Accepted |
+| [0116](0116-mandates-of-brokers-and-the-local-share.md)              | Mandates of customs brokers, loadings in the trace, and the local share of an export                                                | Accepted |
 
 Template: copy [`template.md`](template.md).

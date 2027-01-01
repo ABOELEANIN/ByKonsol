@@ -20,6 +20,11 @@ const Asks = ({ g }: { g: Programme }) => (
         <Word>Money from abroad before a claim is sent</Word>: <Value>{g.collected_pct} %</Value>
       </div>
     )}
+    {g.local_pct !== null && (
+      <div style={{ fontSize: 12 }}>
+        <Word>Local share of the goods</Word>: <Value>{g.local_pct} %</Value>
+      </div>
+    )}
   </>
 )
 
@@ -211,6 +216,16 @@ function ProgrammeWindow({ m, home }: { m: Claims; home: Home }) {
             step="any"
             value={f.collected_pct}
             onChange={e => set({ collected_pct: e.target.value })}
+          />
+        </Field>
+        <Field label="LOCAL SHARE OF THE GOODS, % OF THE VALUE">
+          <Input
+            type="number"
+            min={0}
+            max={100}
+            step="any"
+            value={f.local_pct}
+            onChange={e => set({ local_pct: e.target.value })}
           />
         </Field>
       </div>

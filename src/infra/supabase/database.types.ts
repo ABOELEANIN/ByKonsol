@@ -6581,6 +6581,12 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_mandate_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
       fn_map_country_geo: {
         Args: {
           p_company?: string | null
