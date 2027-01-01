@@ -223,6 +223,23 @@ select t.as_person('manager');
 select t.ok('claim requests', 'the forwarder pays what the carrier asks, the broker the authority, the supplier the laboratory, each with what the tariff says', t.cl_pays() = 'SRV-IFUL MAIN 80, SRV-ILAC SUPPLIER, SRV-NFZ CLEARANCE 570', t.cl_pays());
 do $$ begin perform public.fn_shipment_tariff_payer(t.id('L-1ST'), 'SRV-IFUL', 'CLEARANCE'); perform public.fn_shipment_tariff_payer(t.id('L-1ST'), 'SRV-NFZ', 'OWN'); end $$;
 select t.ok('claim requests', 'Logistics says otherwise for one shipment', t.cl_pays() = 'SRV-IFUL CLEARANCE 80, SRV-ILAC SUPPLIER, SRV-NFZ OWN 570', t.cl_pays());
+-- Master Data may name a place in its own way; the charge still stands at a place of the journey
+reset role;
+create function t.cl_place(said text, who text default 'ILAC') returns text language plpgsql as $$
+declare v text; begin
+  begin
+    insert into md.svc (tenant_id, row_key, svc_code, svc_name) select t.id('NILE'), 'T-' || who, who, who where not exists (select 1 from md.svc v1 where v1.svc_code = who);
+    insert into md.icr (tenant_id, row_key, icr_code, flw_code, svc_code, mot_code, node, rule_source) select t.id('NILE'), 'T-PLACE', 'T-PLACE', 'FIN', who, s.mot_code, said, 'Agreed in the contract' from public.shipments s where s.id = t.id('L-1ST');
+    update goods_services.goods_services_service x set svc_row_key = v2.row_key, svc_tenant_id = v2.tenant_id from md.svc v2 where v2.svc_code = who and x.item_code = 'SRV-ILAC';
+    select x.node || ' ' || x.slot into v from ops.fn_shipment_tariffs(t.id('L-1ST')) x where x.item = 'SRV-ILAC';
+    raise exception 'back';
+  exception when raise_exception then return v; end;
+end $$;
+select t.ok('claim requests', 'a place that Master Data names in its own way is a place of the journey', array[t.cl_place('CST'), t.cl_place('DFC'), t.cl_place('OFC'), t.cl_place('Elsewhere')] = '{POD SUPPLIER,PDL SUPPLIER,POR SUPPLIER,ALL SUPPLIER}', concat_ws(', ', t.cl_place('CST'), t.cl_place('DFC'), t.cl_place('OFC'), t.cl_place('Elsewhere')));
+select t.ok('claim requests', 'customs fees are paid by the broker', t.cl_place('CST', 'ADMN') = 'POD CLEARANCE', t.cl_place('CST', 'ADMN'));
+select t.ok('claim requests', 'a toll is never paid by the broker', t.cl_place('POD', 'DTOL') in ('POD TRUCKING', 'POD MAIN'), t.cl_place('POD', 'DTOL'));
+set role authenticated;
+select t.as_person('manager');
 do $$ begin perform public.fn_shipment_tariff_payer(t.id('L-1ST'), 'SRV-IFUL', null); perform public.fn_shipment_tariff_payer(t.id('L-1ST'), 'SRV-NFZ', ''); end $$;
 select t.refused('claim requests', 'a payer that does not exist', format('select public.fn_shipment_tariff_payer(%L, %L, %L)', t.id('L-1ST'), 'SRV-NFZ', 'NOBODY'), 'Choose a service provider');
 select t.refused('claim requests', 'a service that is no tariff', format('select public.fn_shipment_tariff_payer(%L, %L, %L)', t.id('L-1ST'), 'SRV-NONE', 'OWN'), 'Not found');
