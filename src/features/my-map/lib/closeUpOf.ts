@@ -6,7 +6,7 @@ import { closeUpKind } from './portWords'
 import type { W3Port } from './w3-types'
 import { seedOf } from './mapSource'
 import { fmtNum, isUnderway } from './mapLib'
-import { trucksOf, vehiclesAmong, vehiclesOf } from './vehiclesOf'
+import { containersOf, trucksOf, vehiclesAmong, vehiclesOf } from './vehiclesOf'
 import type { Carrier, MapData, Ship } from './mapLib'
 
 export type CloseUpTarget = { type: 'carrier' | 'place'; key: string }
@@ -93,6 +93,7 @@ const labelOf = (s: Ship) =>
 /** The types of its containers or ULDs; by air how much it is, and the weight that is written on its first pallet or ULD */
 const seaOrAir = (s: Ship) => ({
   boxes: boxesOf(s.equipment),
+  marks: containersOf(s).map(({ no, kg }) => ({ no, kg: kg == null ? null : `${fmtNum(kg)} kg` })),
   ...(s.mode === 'AIR' && {
     ...{ bulk: Math.round((s.gross_kg || 0) / 1500), written: s.gross_kg ? weight(s) : undefined },
   }),

@@ -26,6 +26,7 @@ export default function ShipCard({
   now,
   onCarrier,
   tab: first,
+  box,
 }: {
   s: Ship
   carrier: Carrier | null
@@ -33,6 +34,8 @@ export default function ShipCard({
   now: number
   onCarrier: (k: string) => void
   tab?: TabKey
+  /** The number of the container that was clicked: its timers are marked */
+  box?: string | null
 }) {
   const [tab, setTab] = useState<TabKey>(first || (s.cx?.hold ? 'customs' : 'journey'))
   const missing = (s.cx?.docs || []).filter(d => d.state === 'MISSING').length
@@ -40,7 +43,7 @@ export default function ShipCard({
     <div>
       <ShipMarks s={s} now={now} />
       <ShipDates s={s} now={now} />
-      <ShipPortDays s={s} />
+      <ShipPortDays s={s} box={box} />
       <Note text={placeNote(s, !!carrier?.estimated)} />
       <ShipRoute s={s} done={journeyDone(s, carrier)} />
       <div role="tablist" style={{ display: 'flex', borderBottom: '1px solid var(--byk-border)', marginBottom: 10 }}>

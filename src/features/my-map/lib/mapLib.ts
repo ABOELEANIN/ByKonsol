@@ -18,7 +18,7 @@ type Cx = {
   paid: boolean
   sample?: boolean
 }
-/** A truck of a shipment: its number, variant code (empty text while nobody knows it), driver and the weight of the cargo on it */
+/** A truck, container or ULD of a shipment: its number, variant code (empty text while nobody knows it), the weight of the cargo on it, and the driver of a truck */
 export type Truck = {
   no: string | null
   code: string
@@ -39,6 +39,8 @@ export type Ship = {
   equipment?: string | null
   /** Each of its trucks as the booking has it */
   trucks?: Truck[] | null
+  /** Each of its containers and ULDs, the same way */
+  boxes?: Truck[] | null
   shipment_id?: string | null
   direction: 'IMPORT' | 'EXPORT' | 'LOCAL'
   module: string | null

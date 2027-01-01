@@ -19,17 +19,17 @@ const loadStage = async () => {
 export function useCloseUpTarget() {
   const [closeUp, setCloseUp] = useState<CloseUpTarget | null>(null)
   const [cargoSel, setCargoSel] = useState<string | null>(null)
-  const [truckSel, setTruckSel] = useState<number | null>(null)
+  const [unitSel, setUnitSel] = useState<number | null>(null)
   const exitCloseUp = () => {
     setCloseUp(null)
     setCargoSel(null)
   }
-  // which of its vehicles was clicked ends with the next choice of a shipment
-  const chooseCargo = (ref: string | null, truck?: number) => {
+  // which of its vehicles, containers or ULDs was clicked ends with the next choice of a shipment
+  const chooseCargo = (ref: string | null, unit?: number) => {
     setCargoSel(ref)
-    setTruckSel(truck ?? null)
+    setUnitSel(unit ?? null)
   }
-  return { closeUp, setCloseUp, cargoSel, truckSel, setCargoSel: chooseCargo, exitCloseUp }
+  return { closeUp, setCloseUp, cargoSel, unitSel, setCargoSel: chooseCargo, exitCloseUp }
 }
 
 type In = {

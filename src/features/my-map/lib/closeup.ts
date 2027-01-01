@@ -1,10 +1,10 @@
 // My MAP close-up: one ship, plane, truck or site with its cargo, drawn with three.js (loaded on first use).
 // All models are built from simple shapes in world3d-models.ts.
-import { labelAt, markVehicle, nameVehicles, placeLabels, vehicleAt, type VehicleLabel } from './vehicleLabels'
+import { isChosen, labelAt, markVehicle, nameVehicles, placeLabels, vehicleAt } from './vehicleLabels'
 import { showCloseUpLevel } from './viewLevel'
 import { closeUpView, viewNow } from './viewSettings'
 import { clockNumber, type Clock } from './portDays'
-import type { Slot, Stage } from './closeupScene'
+import type { Chosen, Slot, Stage } from './closeupScene'
 import { CloseUpReal } from './closeupReal'
 import { addContainers } from './palletLoads'
 import { Pace } from './pace'
@@ -53,6 +53,9 @@ function clockLine(c: Clock) {
   line.append(n, ' ', words)
   return line
 }
+
+/** With more units than this the cargo stands close together */
+const FULL = 18
 
 export class CloseUpStage extends CloseUpReal {
   private el: HTMLElement
@@ -529,22 +532,30 @@ export class CloseUpStage extends CloseUpReal {
     const st = this.stage
     if (!st) return
     st.focus = ref
+    // in a full yard a shipment stands behind and below others
+    const faint = st.units.length > FULL ? 0.1 : 0.28
     const skins = st.skins.flatMap(s => [...s.mats.values()].map(m => [s.ref ?? ref, m] as const))
     ;[...Object.entries(st.mats), ...skins].forEach(([k, m]) => {
       const dim = !!ref && k !== ref
       const own = (m.userData.opacity as number | undefined) ?? 1 // the walls of a container are seen through
       m.transparent = dim || own < 1
-      m.opacity = dim ? 0.28 * own : own
+      m.opacity = dim ? faint * own : own
       m.depthWrite = !m.transparent
       m.needsUpdate = true
     })
-    st.units.forEach(u => {
-      if (u.edge) u.edge.visible = !ref || u.ref === ref
-    })
     if (st.chosen?.ref !== ref) st.chosen = undefined
+    st.units.forEach(u => {
+      // what is written on other cargo would stand before the chosen one
+      if (u.boards) u.boards.visible = !ref || u.ref === ref
+      if (!u.edge) return
+      u.edge.visible = !ref || u.ref === ref
+      const { material } = u.edge
+      if (material instanceof this.T.LineBasicMaterial)
+        material.color.set(u.at != null && isChosen(st.chosen, u) ? '#FACC15' : '#FFFFFF')
+    })
     markVehicle(st.vehicles, ref, st.chosen)
     st.tags.forEach(tg => {
-      tg.el.style.opacity = !ref || tg.ref === ref ? '1' : '0.45'
+      tg.el.style.opacity = !ref || tg.ref === ref ? '1' : st.units.length > FULL ? '0.25' : '0.45'
     })
   }
 
@@ -647,12 +658,15 @@ export class CloseUpStage extends CloseUpReal {
     const v = new T.Vector2(((cx - r.left) / r.width) * 2 - 1, (-(cy - r.top) / r.height) * 2 + 1)
     const rc = new T.Raycaster()
     rc.setFromCamera(v, st.cam)
-    const hit = rc.intersectObjects(
+    const hits = rc.intersectObjects(
       st.units.map(u => u.mesh),
       false,
-    )[0]
+    )
+    // the shipment that is looked at shines through the cargo before it: a click on it is meant for it
+    const hit = hits.find(h => st.near && h.object.userData.cargo === st.focus) ?? hits[0]
     const car = this.pickedVehicle(st, rc, cx, cy)
-    this.choose(st, car, car?.ref || hit?.object.userData.cargo || null)
+    const { cargo, at } = hit ? hit.object.userData : {}
+    this.choose(st, car ?? (cargo ? { ref: cargo, at } : undefined))
   }
   /** The vehicle under the pointer, by its label or by its body */
   private pickedVehicle(st: Stage, rc: InstanceType<Three['Raycaster']>, cx: number, cy: number) {
@@ -662,10 +676,10 @@ export class CloseUpStage extends CloseUpReal {
     )
   }
   /** Goes to a shipment, or back to the whole scene when it was chosen already */
-  private choose(st: Stage, car: VehicleLabel | undefined, ref: string | null) {
-    const again = st.near && st.focus === ref && (!car || car === st.chosen)
-    st.chosen = again ? undefined : car
-    this.focusCargo(again ? null : ref)
+  private choose(st: Stage, one: Chosen | undefined) {
+    const again = !one?.ref || (st.near && st.focus === one.ref && (one.at == null || one.at === st.chosen?.at))
+    st.chosen = again ? undefined : { ref: one.ref, at: one.at }
+    this.focusCargo(again ? null : one.ref)
     if (this.onCargo) this.onCargo(st.focus, st.chosen?.at)
   }
   /** Moves the picture aside for a panel that lies over it */

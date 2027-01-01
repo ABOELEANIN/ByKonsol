@@ -5,6 +5,7 @@ import { fitInto, loadName, skinOf, stackOf, type Room, type Skin } from './carg
 import type { RealModel } from './realModels'
 import { asPallets, containerOf, isLong, ownTruck } from './palletLoads'
 import type { Truck } from './mapLib'
+import { cellsOf, roomOfCells, yardPlan } from './yard'
 import type { VehicleLabel } from './vehicleLabels'
 import { M, merge, part, type MK } from './world3d-models'
 
@@ -22,6 +23,8 @@ export type W3CargoItem = {
   load?: string | null
   /** The type of each of its containers or ULDs: CNDYGP-20ST, ULCAKE-LDQA, ... */
   boxes?: string[]
+  /** The number and weight of each of them, in the same order */
+  marks?: { no: string | null; kg: string | null }[]
   /** The weight that is written on its first pallet or ULD, by air */
   written?: string
   /** At a cross-border customs site it stays inside its vehicles: their variant codes; empty text for one without a type */
@@ -76,11 +79,13 @@ export type Stage = {
   start: Vec3
   auto: boolean
   ov: HTMLDivElement
-  /** What each vehicle is, below it, and the one that was clicked */
+  /** What each vehicle is, below it, */
   vehicles: VehicleLabel[]
-  chosen?: VehicleLabel
+  /** The vehicle, container or ULD that was clicked */
+  chosen?: Chosen
   tags: { ref: string; el: HTMLDivElement; pos: Vec3; days: HTMLDivElement }[]
-  units: { ref: string; mesh: Mesh; edge: LineSegments | null }[]
+  /** `boards`: what is written on it */
+  units: { ref: string; at?: number; mesh: Mesh; edge: LineSegments | null; boards: Obj3D | null }[]
   mats: Record<string, StdMat>
   /** Cargo models by name, and their colours for each shipment */
   loads: Record<string, RealModel>
@@ -93,6 +98,9 @@ export type Stage = {
   out: number
 }
 /** A place for one unit of cargo. Real models give its measures (`sea`: when it is a container) and whether other cargo may stand there. */
+/** One piece of a shipment: a vehicle, a container or a ULD, by its place among them */
+export type Chosen = { ref: string; at?: number }
+
 export type Slot = {
   p: number[]
   type: string
@@ -103,6 +111,8 @@ export type Slot = {
   wide?: boolean
   /** Which of several vehicles it is in */
   car?: number
+  /** Where pieces stand on each other: which of the stacks it belongs to */
+  stack?: number
 }
 
 /** With several vehicles: a place in each of them, then the next one, so that every vehicle has its part of the cargo */
@@ -158,6 +168,16 @@ function unitOf(T: Three, box: number[] | undefined) {
   g.translate(0, h / 2, 0)
   g.userData = { own: true }
   return g
+}
+
+/** The type of a container or ULD, and which one of its shipment it is */
+type Piece = { code?: string; at?: number }
+
+/** What is written on a unit, at the sides and on top: the number of a container; the number and weight of a ULD; the weight of the shipment on its first unit without a number */
+export function textOn(c: W3CargoItem, at: number | undefined, first: boolean): string[] | null {
+  const mark = at == null ? undefined : c.marks?.[at]
+  if (mark?.no) return [mark.no, (c.mode === 'AIR' && mark.kg) || mark.no]
+  return c.written && first ? [c.written, c.written] : null
 }
 
 /** A body that gives and takes shadow */
@@ -227,9 +247,34 @@ function withOthers(cargo: W3CargoItem[], first: Slot | undefined, kind: string)
   return kind !== 'VESSEL' || !!first?.other
 }
 
+/** One unit of cargo on its place; `at`: which container or ULD of its shipment it is */
+type Used = { slot: Slot; ref: string | null; box?: string; at?: number }
+
+/** More cargo than the yard has places for: everything gets one, on top of each other where it has to */
+function fullYard(cargo: W3CargoItem[], slots: Slot[], loads: Stage['loads']): Used[] | null {
+  if (slots[0]?.room !== 'YARD') return null
+  const all = cargo.flatMap(c =>
+    Array.from({ length: Math.max(1, c.units) }, (_, at) => ({ c, at, box: c.boxes?.[at] })),
+  )
+  const places = all.reduce((sum, { c, box }) => sum + (isLong(containerOf(c, box)) ? 2 : 1), 0)
+  if (places <= slots.length) return null
+  const cells = all.map(({ c, box }) => {
+    const { size } = (loads[loadName('YARD', c, box)] as RealModel | undefined) ?? { size: [0, 0, 6] }
+    return cellsOf(Math.max(size[0], size[2]))
+  })
+  return yardPlan(
+    cells,
+    slots.map(s => s.p),
+  ).map(({ p, stack, cells: n }, i) => {
+    const room = roomOfCells(n)
+    const { c, at, box } = all[i]
+    return { slot: { ...slots[0], p, stack, box: room, sea: room }, ref: c.ref, box, at: box ? at : undefined }
+  })
+}
+
 /** Which place each shipment gets, and where other cargo stands */
-function loadOf(cargo: W3CargoItem[], slots: Slot[], kind: string) {
-  const units: { ref: string; box?: string; wide: Wide | null }[] = []
+function loadOf(cargo: W3CargoItem[], slots: Slot[], kind: string): Used[] {
+  const units: { ref: string; box?: string; at?: number; wide: Wide | null }[] = []
   const share = shareSlots(
     cargo.map(c => c.units),
     slots.length,
@@ -238,15 +283,15 @@ function loadOf(cargo: W3CargoItem[], slots: Slot[], kind: string) {
     for (let i = 0; i < share[n]; i++) {
       // on a ship LCL and CNS are a short container, drawn twice as large so that the pallets are seen
       const box = kind === 'VESSEL' && asPallets(c) ? undefined : c.boxes?.[i]
-      units.push({ ref: c.ref, box, wide: wideAt(kind, c, box) })
+      units.push({ ref: c.ref, box, at: c.boxes?.[i] ? i : undefined, wide: wideAt(kind, c, box) })
     }
   })
   const free = inTurn(slots)
-  const used: { slot: Slot; ref: string | null; box?: string }[] = []
-  units.forEach(({ ref, box, wide }, n) => {
+  const used: Used[] = []
+  units.forEach(({ ref, box, at, wide }, n) => {
     // as long as the others still have a place
     const slot = (wide && free.length > units.length - n && takeTwo(free, wide)) || free.shift()
-    if (slot) used.push({ slot, ref, box })
+    if (slot) used.push({ slot, ref, box, at })
   })
   if (withOthers(cargo, slots[0], kind)) {
     const r = rnd(units.length + 3)
@@ -258,10 +303,12 @@ function loadOf(cargo: W3CargoItem[], slots: Slot[], kind: string) {
 }
 
 /** The same, with the shipments that stand in a truck of their own */
-function loadsOf({ spec: { cargo }, trucks }: Stage, slots: Slot[], kind: string) {
+function loadsOf({ spec: { cargo }, trucks, loads }: Stage, slots: Slot[], kind: string) {
   const [inTruck, inYard] = [cargo.filter(c => trucks[c.ref]), cargo.filter(c => !trucks[c.ref])]
   const own = inTruck.flatMap(c => loadOf([c], trucks[c.ref], 'TRUCK'))
-  return inTruck.length && !inYard.length ? own : [...own, ...loadOf(inYard, slots, kind)]
+  return inTruck.length && !inYard.length
+    ? own
+    : [...own, ...(fullYard(inYard, slots, loads) ?? loadOf(inYard, slots, kind))]
 }
 
 /** Colours of other people's cargo */
@@ -334,8 +381,8 @@ export abstract class CloseUpScene {
   protected T!: Three
   protected env: Tex | null = null
   protected stage: Stage | null = null
-  /** The shipment that was clicked, and which of its vehicles when it was one */
-  onCargo: ((ref: string | null, car?: number) => void) | null = null
+  /** The shipment that was clicked, and which of its vehicles, containers or ULDs when it was one */
+  onCargo: ((ref: string | null, at?: number) => void) | null = null
   protected abstract modelMat(m: MK, faded?: boolean): StdMat
   abstract focusCargo(ref: string | null): void
 
@@ -670,52 +717,66 @@ export abstract class CloseUpScene {
     const pallet = new T.BoxGeometry(0.26, 0.04, 0.19)
     pallet.translate(0, 0.02, 0)
     const wood = new T.MeshStandardMaterial({ color: '#A57A4B', roughness: 0.9 })
-    loadsOf(st, slots, kind).forEach(({ slot, ref, box }, n) => {
+    const tops: number[] = []
+    loadsOf(st, slots, kind).forEach(({ slot, ref, box, at }, n) => {
       const c = st.spec.cargo.find(x => x.ref === ref) || null
       const g = new T.Group()
-      g.position.set(slot.p[0], slot.p[1], slot.p[2])
+      const below = slot.stack == null ? 0 : (tops[slot.stack] ?? 0)
+      g.position.set(slot.p[0], slot.p[1] + below, slot.p[2])
       st.carry.add(g)
       const look = { shape, mat: plain[n % plain.length], color: colors[n % colors.length] }
-      this.unitAt(st, g, slot, c, look, box)
+      const high = this.unitAt(st, g, slot, c, look, { code: box, at })
+      if (slot.stack != null) tops[slot.stack] = below + high
       if (/PAL$/.test(slot.type) && kindOfUnit(slot.type, c?.mode) === slot.type) g.add(solid(T, pallet, wood))
     })
     this.tagCargo(st)
   }
-  /** What stands on one place: the owner's cargo model, or a drawn box where there is none */
-  private unitAt(st: Stage, g: Group, slot: Slot, c: W3CargoItem | null, look: Look, box?: string) {
+  /** What stands on one place: the owner's cargo model, or a drawn box where there is none. Says how high it is. */
+  private unitAt(st: Stage, g: Group, slot: Slot, c: W3CargoItem | null, look: Look, box: Piece) {
     const mode = c?.mode
     const type = kindOfUnit(slot.type, mode)
-    const real = this.realLoad(st, slot, c, look.color, box)
+    const real = this.realLoad(st, slot, c, look.color, box.code)
+    const high = (real?.size ?? boxOf(slot, mode) ?? [0, 0])[1]
     if (real) g.add(real.model)
-    if (real && !c) return
+    if (real && !c) return high
     const unit = unitOf(this.T, real ? real.size : boxOf(slot, mode)) || look.shape(type)
-    if (!c) return g.add(solid(this.T, unit, look.mat))
-    this.ownUnit(st, g, c, unit, !real)
+    if (!c) {
+      g.add(solid(this.T, unit, look.mat))
+      return high
+    }
+    this.ownUnit(st, g, c, unit, { seen: !real, at: box.at })
     if (type === 'BOX') g.position.y += real ? -DRAWN.BOX[1] / 2 : 0.002 // the place is the middle of a container
+    return high
   }
-  /** The weight of a shipment on its pallet: on the four sides and on top */
-  private written(g: Group, text: string, unit: Geo) {
+  /** The weight of a shipment on its pallet, or the number of a container: on the four sides and on top */
+  private written(g: Obj3D, [text, above]: string[], unit: Geo) {
     unit.computeBoundingBox()
     const { min, max } = unit.boundingBox!
     const [w, h, l] = [max.x - min.x, max.y - min.y, max.z - min.z]
-    const board = (wide: number, at: number[], turn: number) =>
-      this.decal(g, text, wide * 0.8, Math.min(h * 0.5, wide * 0.3), '#0F172A', '#FFFFFF', at, turn)
+    const board = (wide: number, at: number[], turn: number, said = text) =>
+      this.decal(g, said, wide * 0.8, Math.min(h * 0.5, wide * 0.3), '#0F172A', '#FFFFFF', at, turn)
     const [mid, off] = [min.y + h * 0.55, w * 0.02]
     board(l, [max.x + off, mid, 0], Math.PI / 2)
     board(l, [min.x - off, mid, 0], -Math.PI / 2)
     board(w, [0, mid, max.z + off], 0)
     board(w, [0, mid, min.z - off], Math.PI)
-    board(l, [0, max.y + off, 0], 0).rotation.set(-Math.PI / 2, 0, Math.PI / 2)
+    board(l, [0, max.y + off, 0], 0, above).rotation.set(-Math.PI / 2, 0, Math.PI / 2)
   }
   /** A unit of a shipment: it can be clicked and lit. Where a real model is seen, the box is only what a click finds. */
-  private ownUnit(st: Stage, g: Group, c: W3CargoItem, unit: Geo, seen: boolean) {
+  private ownUnit(st: Stage, g: Group, c: W3CargoItem, unit: Geo, { seen, at }: { seen: boolean; at?: number }) {
     const mesh = solid(this.T, unit, this.cargoMat(st, c))
     mesh.visible = seen
     mesh.userData.cargo = c.ref
+    mesh.userData.at = at
     const edge = edgeOf(this.T, unit)
     g.add(mesh, edge)
-    if (c.written && !st.units.some(u => u.ref === c.ref)) this.written(g, c.written, unit)
-    st.units.push({ ref: c.ref, mesh, edge })
+    const text = textOn(c, at, !st.units.some(u => u.ref === c.ref))
+    const boards = text && new this.T.Group()
+    if (boards) {
+      this.written(boards, text, unit)
+      g.add(boards)
+    }
+    st.units.push({ ref: c.ref, at, mesh, edge, boards })
   }
   private tagCargo(st: Stage) {
     const T = this.T

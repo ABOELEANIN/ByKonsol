@@ -1,5 +1,6 @@
 // My MAP close-up: what each vehicle is, written below it: truck number, variant code, weight of its cargo, driver and mobile number.
 import { fmtNum, type Truck } from './mapLib'
+import type { Chosen } from './closeupScene'
 import type { Camera, Obj3D, Vec3 } from './three-types'
 
 /** A vehicle of a shipment: its place among the vehicles of that shipment, and what the booking says about it */
@@ -83,12 +84,14 @@ export function vehicleAt(
   )
 }
 
+export const isChosen = (chosen: Chosen | undefined, { ref, at }: Chosen) => chosen?.ref === ref && chosen.at === at
+
 /** The vehicle that was clicked has a frame; those of other shipments step back */
-export function markVehicle(labels: VehicleLabel[], ref: string | null, chosen?: VehicleLabel) {
+export function markVehicle(labels: VehicleLabel[], ref: string | null, chosen?: Chosen) {
   labels.forEach(l => {
-    l.card.style.outline = l === chosen ? '2px solid #0EA5E9' : 'none'
+    l.card.style.outline = isChosen(chosen, l) ? '2px solid #0EA5E9' : 'none'
     l.el.style.opacity = !ref || l.ref === ref ? '1' : '0.45'
-    l.el.style.zIndex = l === chosen ? '4' : ''
+    l.el.style.zIndex = isChosen(chosen, l) ? '4' : ''
   })
 }
 
