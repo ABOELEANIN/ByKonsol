@@ -25,6 +25,7 @@ const [BELOW, GAP] = [10, 26]
 /** With less room than this, several labels only have the truck number and the variant code */
 const NARROW = 700
 
+const INK = '#0F172A'
 const line = (text: string, style: string) => {
   const el = document.createElement('div')
   el.style.cssText = style
@@ -48,7 +49,9 @@ export function vehicleLabel(which: Which, place: Place): VehicleLabel {
   const [more, name] = [line('', ''), line('', '')]
   linesOf(which.car).forEach(({ text, strong }) => {
     if (!text) return
-    const row = line(text, `color:#0F172A;font-weight:${strong ? 700 : 500}`)
+    const row = line(text, '')
+    row.style.color = INK
+    if (strong) row.style.fontWeight = '700'
     row.setAttribute('translate', 'no')
     row.dir = 'auto'
     ;(strong ? card : more).append(row)
