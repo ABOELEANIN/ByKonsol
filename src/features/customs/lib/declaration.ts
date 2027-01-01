@@ -18,6 +18,7 @@ export const newDeclaration = (type: 'ICD' | 'ECD'): Dec => ({
   regime: regimeOf(type),
   currency: 'USD',
   status: 'DRAFT',
+  filed_by: 'NAFEZA',
   lines: [blankLine()],
 })
 

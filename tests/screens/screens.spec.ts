@@ -13693,3 +13693,68 @@ test('customs rules: a rule counts for a customs file once another person approv
   await seen.getByRole('button', { name: 'KEEP THIS ANSWER' }).click()
   await expect(seen.getByRole('row', { name: /OWN-IMP-0001 \/ 1/ })).toHaveCount(2)
 })
+
+test('one customs file: the goods that are left get their own declaration with its container', async ({ page }) => {
+  // an organization of its own: a shipment of two containers, the goods of the first one are released
+  addPerson('whole_manager', 'stakeholder_user', 'other_manager')
+  const file = screenSql(`set session_replication_role = replica;
+    insert into core.organizations (org_uid, organization_id, legal_name_en, legal_name_ar, org_kind, status, org_type)
+      select 'EGX00990007', md5('whole_org')::uuid, 'Whole Trading', 'Whole Trading', o.org_kind, o.status, 'TRD'
+        from core.organizations o where o.organization_id = t.id('OTHER');
+    insert into public.tenants (id) values (md5('whole_org')::uuid);
+    insert into core.org_tenant_link (org_uid, tenant_id) values ('EGX00990007', md5('whole_org')::uuid);
+    insert into core.org_role (org_uid, role, active) values ('EGX00990007', 'PCL', true) on conflict do nothing;
+    update public.users set tenant_id = md5('whole_org')::uuid, portal_role = 'logistics_manager' where username = 'whole_manager';
+    insert into public.organization_module_settings (organization_id, module_code, enabled) values (md5('whole_org')::uuid, 'CST', true);
+    insert into ops.order_control (tenant_id, from_day) values (md5('whole_org')::uuid, '2099-01-01') on conflict (tenant_id) do update set from_day = excluded.from_day;
+    insert into public.purchase_orders select (jsonb_populate_record(o, jsonb_build_object('id', md5('whole order'), 'order_no', 'PO-WHOLE', 'tenant_id', md5('whole_org')::uuid))).*
+      from public.purchase_orders o order by o.created_at limit 1;
+    insert into public.purchase_order_lines (id, order_id, tenant_id, line_no, item_code, description_en, uom, qty, unit_price, line_key)
+      select md5('whole line ' || n)::uuid, md5('whole order')::uuid, md5('whole_org')::uuid, n, 'WHOLE-' || n, (array['Cement', 'Crane parts'])[n], 'KG', 100, 2, 'PO-WHOLE / ' || n from generate_series(1, 2) n;
+    insert into public.shipments (id, tenant_id, module_id, template_id, reference, status, mot_code, incoterm)
+      select md5('whole shipment')::uuid, md5('whole_org')::uuid, m.id, t.id('template'), 'WHOLE-FIN-1', 'IN_PROGRESS', 'FCL', 'FCC' from public.modules m where m.code::text = 'FIN';
+    insert into ops.shipment_line (id, shipment_id, tenant_id, po_line_id, quantity, uom)
+      select md5('whole goods ' || n)::uuid, md5('whole shipment')::uuid, md5('whole_org')::uuid, md5('whole line ' || n)::uuid, 100, 'KG' from generate_series(1, 2) n;
+    insert into ops.consignment_unit (shipment_id, tenant_id, unit_type, container_no, size_type)
+      select md5('whole shipment')::uuid, md5('whole_org')::uuid, 'CONTAINER', c, '40HC' from unnest(array['TSTU1000003', 'TSTU1000019']) c;
+    insert into cst.shipment_customs (shipment_id, tenant_id, seq) values (md5('whole shipment')::uuid, md5('whole_org')::uuid, 1);
+    insert into cst.declaration (id, tenant_id, shipment_id, acid_id, direction, regime, declaration_no, status, currency, lodged_at, released_at, filed_by)
+      values (md5('whole declaration')::uuid, md5('whole_org')::uuid, md5('whole shipment')::uuid, gen_random_uuid(), 'IMPORT', 'HOME_USE', 'ICD-WHOLE-1', 'RELEASED', 'USD', current_date, current_date, 'NAFEZA');
+    insert into cst.declaration_line (id, declaration_id, tenant_id, line_no, item_code, hs_code, quantity, uom, customs_value)
+      values (md5('whole decl line')::uuid, md5('whole declaration')::uuid, md5('whole_org')::uuid, 1, 'WHOLE-1', '252329', 100, 'KG', 200);
+    insert into cst.declaration_source (declaration_line_id, shipment_line_id, tenant_id, declared, quantity, filed, uom, factor, factor_basis)
+      values (md5('whole decl line')::uuid, md5('whole goods 1')::uuid, md5('whole_org')::uuid, 100, 100, 100, 'KG', 1, 'SAME');
+    insert into cst.declaration_container (declaration_id, container_no, tenant_id) values (md5('whole declaration')::uuid, 'TSTU1000003', md5('whole_org')::uuid);
+    select cst.fn_file_open(md5('whole shipment')::uuid)`)
+  const main = page.getByRole('main')
+  await signIn(page, 'whole_manager')
+  await page.goto(`/customs/files?file=${file}`)
+  await expect(main.getByText('CST-00001').first()).toBeVisible()
+  await main.getByRole('button', { name: 'WHOLE FILE' }).click()
+  await expect(main.getByText('Partly released: goods are left without a declaration').first()).toBeVisible()
+  await expect(main.getByRole('row', { name: /TSTU1000003/ }).last()).toContainText('May leave')
+  const second = main.getByRole('row', { name: /TSTU1000019/ })
+  await expect(second).toContainText('Waits for its declaration')
+  await expect(main.getByRole('row', { name: /WHOLE-2/ })).toContainText('100 KG')
+  const look = await new AxeBuilder({ page }).withTags(RULES).analyze()
+  expect(look.violations.map(v => v.id)).toEqual([])
+  await main.getByRole('link', { name: /START THE ICD/ }).click()
+
+  // the person enters the goods, names the container and says that the declaration is filed by hand
+  const form = page.getByRole('dialog')
+  const cell = (n: number) => form.locator('tbody tr').first().locator('input').nth(n)
+  await form.getByRole('button', { name: '+ ADD LINE' }).click()
+  await cell(0).fill(screenSql(`select min(hs_code) from md.hsc where length(hs_code) >= 6`))
+  await cell(3).fill('100')
+  await form.getByLabel('TSTU1000019').check()
+  await form.getByLabel('FILED', { exact: true }).selectOption('MANUAL')
+  await form.getByLabel('WHY BY HAND').fill('Container left in the transit port')
+  await form.getByLabel('PAPER OR FILE NAME').fill('icd-2.pdf')
+  await form.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(page.getByText('Saved. Duty and VAT estimated.')).toBeVisible()
+  await page.goto(`/customs/files?file=${file}`)
+  await main.getByRole('button', { name: 'WHOLE FILE' }).click()
+  await expect(main.getByText('Container left in the transit port · icd-2.pdf')).toBeVisible()
+  await expect(second.last()).toContainText('Waits for the release')
+  await expect(main.getByText('GOODS WITHOUT A DECLARATION')).toHaveCount(0)
+})

@@ -50,7 +50,14 @@ type CustodyChoice = {
   filed: number
   left: number
 }
-export type Choices = { needed: boolean; lines: OrderChoice[]; refused: RefusedChoice[]; custody: CustodyChoice[] }
+export type Choices = {
+  needed: boolean
+  lines: OrderChoice[]
+  refused: RefusedChoice[]
+  custody: CustodyChoice[]
+  /** The containers of the shipment */
+  containers?: string[]
+}
 
 type Key = 'shipment_line_id' | 'rejection_id' | 'import_line_id'
 /** One line of the grid, whatever it is that the goods come from */

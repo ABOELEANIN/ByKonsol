@@ -71,6 +71,10 @@ export type AtCustoms = {
   /** Customs is switched on for the organization and the reader */
   on: boolean
   declarations: Declared[]
+  declared?: number
+  released?: number
+  /** Goods that no declaration holds yet */
+  goods_left?: boolean
   /** Only without the Customs module: the Logistics team enters what the customs broker says */
   release?: Release
 }
@@ -128,9 +132,11 @@ const SAID: Record<Next['kind'], Record<State, string>> = {
     MISSED: 'The goods went on without this step',
   },
 }
+type Said = Pick<Next, 'kind' | 'state' | 'module'> & Pick<AtCustoms, 'release' | 'declared' | 'released'>
 /** Customs gets an export before it goes on board, so before STEP 4 is finished */
-export const saidOf = (n: Pick<Next, 'kind' | 'state' | 'module'> & { release?: Release }) => {
+export const saidOf = (n: Said) => {
   if (n.module === 'FOU' && n.state === 'WAIT') return 'Starts when the goods are ready to be cleared for export'
+  if (n.state === 'OPEN' && n.released) return `Partly released: ${n.released} of ${n.declared}`
   return n.release && n.state === 'OPEN' ? 'Waits for the release by customs' : SAID[n.kind][n.state]
 }
 

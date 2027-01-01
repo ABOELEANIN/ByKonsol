@@ -211,3 +211,33 @@ it('the page CUSTOMS opens what the shipment asked for', async () => {
   await partOf(CustomsClient, { companyName: 'Nile', opened: { declaration: 'd1' } })
   expect(sent('fn_cst_declaration_get')).toEqual({ p_id: 'd1' })
 })
+
+it('CUSTOMS starts a declaration for one regime, for a container, filed by hand', async () => {
+  const waits = { needed: false, lines: [], refused: [], custody: [], containers: ['TSTU1000003', 'TSTU1000019'] }
+  db({
+    ...{ 'rpc.fn_cst_home': home, 'rpc.fn_customs_start': { ...started, filed_by: 'NAFEZA', containers: [] } },
+    ...{ 'rpc.fn_declaration_choices': waits, 'rpc.fn_cst_declaration_save': started },
+  })
+  const page = await partOf(CustomsClient, {
+    companyName: 'Nile',
+    opened: { shipment: 's1', regime: 'TEMP_IMPORT' },
+  })
+  expect(sent('fn_customs_start')).toEqual({ p_shipment: 's1', p_regime: 'TEMP_IMPORT' })
+  await vi.waitFor(() => expect(document.body.textContent).toContain('TSTU1000019'))
+  const boxes = [...document.body.querySelectorAll<HTMLInputElement>('fieldset input[type=checkbox]')]
+  expect(boxes.map(b => b.checked)).toEqual([false, false])
+  expect(document.body.textContent).not.toContain('WHY BY HAND')
+  await page.fill('FILED', 'MANUAL')
+  expect(document.body.textContent).toContain('WHY BY HAND')
+})
+it('the card of customs says how much is released and starts the next declaration', async () => {
+  const at = { kind: 'CUSTOMS' as const, state: 'OPEN' as const, module: 'FIN', on: true }
+  expect(saidOf({ ...at, released: 2, declared: 3 })).toBe('Partly released: 2 of 3')
+  const declared = { id: 'd1', no: 'D-1', status: 'RELEASED', lodged: null, released: '2026-12-05' }
+  const next = { ...at, released: 1, declared: 1, goods_left: true, declarations: [declared] }
+  const page = await partOf(NextCard, { shipmentId: 's1', next })
+  await page.unfold()
+  expect(page.text()).toContain('Goods are left without a declaration')
+  const links = [...page.at.querySelectorAll('a')].map(a => a.getAttribute('href'))
+  expect(links).toEqual(['/customs?declaration=d1', '/customs?shipment=s1'])
+})

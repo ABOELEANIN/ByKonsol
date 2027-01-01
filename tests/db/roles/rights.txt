@@ -412,6 +412,7 @@ read | cst.compliance_setting | SL
 read | cst.component_certificate | SL
 read | cst.component_line | SL
 read | cst.component_tax | SL
+read | cst.container_early | SL
 read | cst.cost_adjustment | SL
 read | cst.cost_adjustment_event | SL
 read | cst.cost_adjustment_lot | SL
@@ -428,6 +429,7 @@ read | cst.customs_rule_approval | SL
 read | cst.customs_rule_version | SL
 read | cst.data_check | SL
 read | cst.declaration | SLDIU
+read | cst.declaration_container | SL
 read | cst.declaration_correction | SLDIU
 read | cst.declaration_line | SLDIU
 read | cst.declaration_line_before | SLDIU
@@ -520,6 +522,7 @@ read | cst.settlement_amount | SL
 read | cst.settlement_event | SL
 read | cst.settlement_exposure | SL
 read | cst.settlement_payment | SL
+read | cst.shipment_customs | SL
 read | cst.support_programme | SLX
 read | cst.support_rate | SLX
 read | cst.trademark | SL

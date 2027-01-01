@@ -30,6 +30,11 @@ export const D_STATUS: Opt[] = ['DRAFT', 'LODGED', 'INSPECTION', 'ASSESSED', 'PA
   }),
 )
 
+export const FILED_BY: Opt[] = [
+  { value: 'NAFEZA', label: 'THROUGH NAFEZA' },
+  { value: 'MANUAL', label: 'BY HAND' },
+]
+
 export const CHANNELS: Opt[] = [
   { value: 'GREEN', label: 'GREEN' },
   { value: 'YELLOW', label: 'YELLOW' },
@@ -177,6 +182,12 @@ export type Dec = {
   paid_at?: string | null
   released_at?: string | null
   remark?: string | null
+  /** Through Nafeza, or by hand with its reason and paper; empty for the older ones */
+  filed_by?: string | null
+  manual_reason?: string | null
+  manual_paper?: string | null
+  /** The containers it clears */
+  containers?: string[]
   lines: Line[]
 }
 

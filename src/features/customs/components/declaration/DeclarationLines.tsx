@@ -18,6 +18,7 @@ import { hsCell, numTd, selStyle, textCell } from '../customsCells'
 import { useSources } from '../../hooks/useSources'
 import { sourced } from '../../lib/sources'
 import { Chain } from './Chain'
+import { ContainersOf } from './ContainersOf'
 import { LinkedInvoiceLines } from './LinkedInvoiceLines'
 import { SourceGrid } from './SourceGrid'
 import { Sign } from '@/shared/ui/Sign'
@@ -109,6 +110,7 @@ export function DeclarationLines({ m, dec, change }: { m: Customs; dec: Dec; cha
   }
   return (
     <>
+      <ContainersOf all={sources.containers} dec={dec} change={change} />
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '16px 0 8px' }}>
         <span style={{ fontFamily: mono, fontSize: 12, color: C.faint, flex: 1 }}>LINES</span>
         <select value="" onChange={e => addFrom(e.target.value)} style={selStyle}>

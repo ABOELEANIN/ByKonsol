@@ -4,15 +4,18 @@ import { Btn, C, Input } from '@/shared/ui/kit'
 import { Card, Hint, Tabs, Word } from '@/shared/ui/register'
 import type { Opened, Part } from '../hooks/useFiles'
 import { say, type State } from '../lib/files'
+import { standOf } from '../lib/whole'
 import { PURPOSES, ROUTES } from '../lib/words'
 import { CheckedPart } from './CheckedPart'
 import { GoodsPart, LotWindow, MoveWindow } from './GoodsPart'
 import { PermitPart } from './PermitPart'
 import { StateBadge, VerdictBadge } from './parts'
 import { RoutePart } from './RoutePart'
+import { WholePart } from './WholePart'
 import { ChecklistPart, CustomsPart, FactWindow, HistoryPart, ItemWindow, ModulesPart, PapersPart } from './WorkParts'
 
 const PARTS: [Part, string][] = [
+  ['WHOLE', 'WHOLE FILE'],
   ['ROUTE', 'MOVEMENT AND ROUTE'],
   ['PERMIT', 'PERMIT OF THE ZONE'],
   ['CHECKLIST', 'CHECKLIST'],
@@ -26,6 +29,7 @@ const PARTS: [Part, string][] = [
 const PAGES = {
   ...{ ROUTE: RoutePart, PERMIT: PermitPart, CHECKLIST: ChecklistPart, GOODS: GoodsPart, CUSTOMS: CustomsPart },
   ...{ MODULES: ModulesPart, CHECKED: CheckedPart, PAPERS: PapersPart, HISTORY: HistoryPart },
+  WHOLE: WholePart,
 }
 
 type Step = { action: string; label: string; approves?: boolean }
@@ -92,7 +96,7 @@ function Decision({ m }: { m: Opened }) {
 }
 
 function Head({ m }: { m: Opened }) {
-  const { file: f, state, items, rules_changed } = m.file
+  const { file: f, state, items, rules_changed, whole } = m.file
   const done = items.filter(i => i.status !== 'OPEN').length
   return (
     <Card title={`${f.reference}${f.part_no > 1 ? ` / ${f.part_no}` : ''}`} right={<StateBadge of={state} />}>
@@ -104,6 +108,8 @@ function Head({ m }: { m: Opened }) {
         {f.purpose && <Hint>{say(PURPOSES, f.purpose)}</Hint>}
         <Facts
           facts={[
+            ['Customs file', whole?.no ?? null],
+            ['Declarations', whole ? standOf(whole) : null],
             // read from left to right in Arabic too
             ['Checklist', items.length ? `\u2066${done} / ${items.length}\u2069` : null],
             ['To be done by', f.due_on],

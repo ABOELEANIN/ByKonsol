@@ -4,6 +4,7 @@ import type { Opt } from '@/features/industrial/parts'
 import type { Paper } from '@/shared/lib/papers'
 import type { Check } from './checks'
 import type { Permit } from './permit'
+import type { Whole } from './whole'
 import { PLACES, PURPOSES, ROUTES, STAGES, USES } from './words'
 
 export type State =
@@ -13,8 +14,16 @@ export type Listed = {
   id: string
   shipment_id: string
   reference: string
+  /** The number of the whole file, above its parts */
+  no: string | null
   part_no: number
   parts: number
+  /** Declarations of the shipment, how many are released, and whether goods are left without one */
+  declared: number
+  released: number
+  goods_left: boolean
+  /** Declarations of which nobody has said to which part they belong */
+  unplaced: number
   flow: string
   mode: string | null
   route: string | null
@@ -100,6 +109,8 @@ export type CustomsFile = {
   capacity?: { code: string; purposes: string[] } | null
   /** Only when a zone is on one side of the movement */
   permit?: Permit | null
+  /** The whole file of the shipment, above its parts */
+  whole?: Whole | null
   checks: Check[]
   routes: Route[]
   file: {

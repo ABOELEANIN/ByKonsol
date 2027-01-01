@@ -771,7 +771,7 @@ fn_stock_open(p jsonb)>uuid
 fn_stock_step(p jsonb)>uuid
 fn_stock_customs(p jsonb)>uuid
 fn_customs_waiting()>jsonb
-fn_customs_start(p_shipment uuid)>jsonb
+fn_customs_start(p_shipment uuid, p_regime text DEFAULT NULL::text)>jsonb
 fn_shipment_dates(p_shipment uuid)>jsonb
 fn_shipment_dates_save(p_shipment uuid, p_data jsonb)>jsonb
 fn_shipment_events()>jsonb
@@ -835,3 +835,4 @@ fn_rule_save(p jsonb)>uuid
 fn_rule_step(p jsonb)>void
 fn_rule_answers(p_file uuid)>jsonb
 fn_rule_ask(p_file uuid)>text
+fn_file_whole_save(p jsonb)>void

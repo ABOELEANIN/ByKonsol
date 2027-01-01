@@ -95,5 +95,6 @@ supersedes it.
 | [0087](0087-who-owns-which-data.md)                                  | Logistics owns the shipment and its papers, Customs confirms them and owns the declaration; a manager does both              | Accepted |
 | [0088](0088-open-steps-and-permits.md)                               | Open steps are worked out from the data, and a permit has its holder, paper, days and exact goods                            | Accepted |
 | [0089](0089-customs-rules-are-data-with-versions-and-approval.md)    | Customs rules are data with a source, versions and an approval; a missing fact or an unapproved rule never answers "allowed" | Accepted |
+| [0090](0090-one-customs-file-for-each-shipment.md)                   | Every shipment has one customs file with its number and several declarations; it is released when everything in it is        | Accepted |
 
 Template: copy [`template.md`](template.md).

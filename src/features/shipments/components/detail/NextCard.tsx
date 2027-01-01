@@ -31,7 +31,8 @@ function CustomsView({ id, of }: { id: string; of: AtCustoms }) {
           <Moment at={d.released ?? d.lodged} />
         </div>
       ))}
-      {!of.declarations.length && of.state === 'OPEN' && (
+      {of.goods_left && <div style={{ ...row, padding: '10px 0' }}>Goods are left without a declaration</div>}
+      {(!of.declarations.length || of.goods_left) && of.state === 'OPEN' && (
         <Link href={`/customs?shipment=${id}`} style={go}>
           {of.module === 'FOU' ? 'START THE ECD' : 'START THE ICD'}
         </Link>

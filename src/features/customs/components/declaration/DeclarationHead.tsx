@@ -1,6 +1,6 @@
 'use client'
 import { C, exo, Field, Input, Select } from '@/shared/ui/kit'
-import { CHANNELS, D_STATUS, dt, REGIMES, TYPES } from '../../lib/customs'
+import { CHANNELS, D_STATUS, dt, FILED_BY, REGIMES, TYPES } from '../../lib/customs'
 import type { Dec } from '../../lib/customs'
 import { isExport, withType } from '../../lib/declaration'
 import type { Customs } from '../../hooks/useCustoms'
@@ -40,11 +40,33 @@ const Acid = ({ m, dec, set }: Part) => (
 const EMPTY = {
   ...{ decl_type: '', declaration_no: '', regime: '', status: '', shipment_id: '' },
   ...{ currency: '', channel: '', remark: '' },
+  ...{ filed_by: '', manual_reason: '', manual_paper: '' },
 }
 const filled = (dec: Dec) => {
   const texts = { ...EMPTY }
   for (const k of Object.keys(EMPTY) as (keyof typeof EMPTY)[]) texts[k] = dec[k] || ''
   return texts
+}
+
+/** Filed through Nafeza or by hand; by hand, customs gives a reason and a paper */
+function FiledBy({ v, set }: { v: typeof EMPTY; set: Part['set'] }) {
+  return (
+    <>
+      <Field label="FILED">
+        <Select value={v.filed_by} placeholder="—" onChange={x => set({ filed_by: x })} options={FILED_BY} />
+      </Field>
+      {v.filed_by === 'MANUAL' && (
+        <>
+          <Field label="WHY BY HAND" required>
+            <Input value={v.manual_reason} maxLength={500} onChange={e => set({ manual_reason: e.target.value })} />
+          </Field>
+          <Field label="PAPER OR FILE NAME" required>
+            <Input value={v.manual_paper} maxLength={200} onChange={e => set({ manual_paper: e.target.value })} />
+          </Field>
+        </>
+      )}
+    </>
+  )
 }
 
 /** The upper part of the form: everything except the lines */
@@ -92,6 +114,7 @@ export function DeclarationHead({ m, dec, change }: { m: Customs; dec: Dec; chan
         <Field label="RELEASED">
           <Input type="date" value={dt(dec.released_at)} onChange={e => set({ released_at: e.target.value })} />
         </Field>
+        <FiledBy v={v} set={set} />
       </div>
       <Places {...part} />
       <Field label="REMARK">

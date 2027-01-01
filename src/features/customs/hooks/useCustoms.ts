@@ -96,7 +96,8 @@ export function useCustoms(flash: (text: string, ok?: boolean) => void) {
     declaration,
     invoice,
     openDeclaration: (id: string) => declaration.read(cstDeclarationGet(supabase, { p_id: id })),
-    startFor: (shipment: string) => declaration.read(customsStart(supabase, { p_shipment: shipment })),
+    startFor: (shipment: string, regime?: string) =>
+      declaration.read(customsStart(supabase, { p_shipment: shipment, p_regime: regime })),
     startDeclaration: (type: 'ICD' | 'ECD') => declaration.show(newDeclaration(type)),
     saveDeclaration,
     correct,

@@ -170,6 +170,7 @@ Empty: nobody.
 | cst.component_certificate                    | SL      |      |        |        |
 | cst.component_line                           | SL      |      |        |        |
 | cst.component_tax                            | SL      |      |        |        |
+| cst.container_early                          | SL      |      |        |        |
 | cst.cost_adjustment                          | SL      |      |        |        |
 | cst.cost_adjustment_event                    | SL      |      |        |        |
 | cst.cost_adjustment_lot                      | SL      |      |        |        |
@@ -180,8 +181,13 @@ Empty: nobody.
 | cst.customs_file                             | SL      |      |        |        |
 | cst.customs_file_event                       | SL      |      |        |        |
 | cst.customs_file_item                        | SL      |      |        |        |
+| cst.customs_rule                             | SL      |      |        |        |
+| cst.customs_rule_answer                      | SL      |      |        |        |
+| cst.customs_rule_approval                    | SL      |      |        |        |
+| cst.customs_rule_version                     | SL      |      |        |        |
 | cst.data_check                               | SL      |      |        |        |
 | cst.declaration                              | SLDIU   | S    | SLDI   | SL     |
+| cst.declaration_container                    | SL      |      |        |        |
 | cst.declaration_correction                   | SLDIU   |      |        |        |
 | cst.declaration_line                         | SLDIU   | SLDI | SLDI   | SLDI   |
 | cst.declaration_line_before                  | SLDIU   |      |        |        |
@@ -274,6 +280,7 @@ Empty: nobody.
 | cst.settlement_event                         | SL      |      |        |        |
 | cst.settlement_exposure                      | SL      |      |        |        |
 | cst.settlement_payment                       | SL      |      |        |        |
+| cst.shipment_customs                         | SL      |      |        |        |
 | cst.support_programme                        | SLX     |      |        |        |
 | cst.support_rate                             | SLX     |      |        |        |
 | cst.trademark                                | SL      |      |        |        |

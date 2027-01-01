@@ -48,17 +48,17 @@ function Start({ tab, m }: { tab: Tab; m: Customs }) {
 }
 
 /** What the page was opened for, from the page of a shipment: its declaration, or a new one */
-type OpenedFor = { shipment?: string; declaration?: string }
+type OpenedFor = { shipment?: string; declaration?: string; regime?: string }
 function useOpened(m: Customs, opened: OpenedFor = {}) {
-  const { shipment, declaration } = opened
+  const { shipment, declaration, regime } = opened
   const done = useRef(false)
   const on = !!m.home?.on
   useEffect(() => {
     if (!on || done.current) return
     done.current = true
     if (declaration) m.openDeclaration(declaration)
-    else if (shipment) m.startFor(shipment)
-  }, [on, m, shipment, declaration])
+    else if (shipment) m.startFor(shipment, regime)
+  }, [on, m, shipment, declaration, regime])
 }
 
 type Props = { companyName: string; opened?: OpenedFor }

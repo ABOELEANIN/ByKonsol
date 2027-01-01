@@ -7,6 +7,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- Every shipment has one customs file with a number, such as CST-00001, above its parts. The new part WHOLE FILE shows all declarations of the shipment, the goods that no declaration holds yet with the customs regime the app proposes, and the containers. A shipment is released when everything in it is released, and it stays on TO DECLARE until all its goods are declared. A declaration names its containers and says whether it was filed through Nafeza or by hand. A container leaves customs when everything declared for it is released, or with a paper of customs.
 - CUSTOMS FILES has the tab CUSTOMS RULES. A rule says for which goods, purposes and regimes it counts, what it answers and on which law it stands. It counts only after the Customs Manager, the Logistics Director or the Logistics Manager approved it and its law is confirmed. Every customs file shows WHAT THE RULES SAY with one of eight answers and the reason, and a file that a rule prohibits is not made ready for customs.
 - The page OPEN STEPS shows in one list what every team has to do now: goods to unload, load or receive, data that Customs sent back, tasks of the customs files, and last days within 30 days. A finished step leaves the list and stays under
   FINISHED for 90 days. The tab PERMITS keeps the permits and approvals of 17 authorities for goods of every industry, gives them to exact quantities of the goods of a shipment, and the app warns before a permit ends.

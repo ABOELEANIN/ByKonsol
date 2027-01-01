@@ -1417,3 +1417,35 @@ Keep the answer of the customs rules | again | again: the same answer to the sam
 Keep the answer of the customs rules | breaks off halfway | halfway: keep an answer: nothing of it stays
 Keep the answer of the customs rules | works afterwards | afterwards: keep an answer
 Keep the answer of the customs rules | history | who did it: keep an answer
+Say where a container waits | works | whole file: the container that stayed in another port shows the port and the new day
+Say where a container waits | wrong input | wrong input: a container left in a port that does not exist
+Say where a container waits | no right | no right: an auditor writes about a container
+Say where a container waits | two at once | two at once: two people write where a container waits once
+Say where a container waits | again | again: the same port written twice is one change
+Say where a container waits | breaks off halfway | halfway: say where a container waits: nothing of it stays
+Say where a container waits | works afterwards | afterwards: say where a container waits
+Say where a container waits | history | who did it: say where a container waits
+Let a container leave earlier | works | whole file: and it can be taken back while the container is here
+Let a container leave earlier | wrong input | wrong input: an earlier way out without its paper
+Let a container leave earlier | no right | no right: an auditor lets a container leave
+Let a container leave earlier | two at once | two at once: two people let a container leave earlier once
+Let a container leave earlier | again | again: the same container allowed twice keeps the first paper
+Let a container leave earlier | breaks off halfway | halfway: let a container leave earlier: nothing of it stays
+Let a container leave earlier | works afterwards | afterwards: let a container leave earlier
+Let a container leave earlier | history | who did it: let a container leave earlier
+Choose the part of a declaration | works | again: the same part chosen twice stays
+Choose the part of a declaration | wrong input | wrong input: a part of another shipment
+Choose the part of a declaration | no right | no right: an auditor chooses the part of a declaration
+Choose the part of a declaration | two at once | two at once: two people choose the part of a declaration once
+Choose the part of a declaration | again | again: the same part chosen twice stays
+Choose the part of a declaration | breaks off halfway | halfway: choose the part of a declaration: nothing of it stays
+Choose the part of a declaration | works afterwards | afterwards: choose the part of a declaration
+Choose the part of a declaration | history | who did it: choose the part of a declaration
+Leave out goods that never came | works | whole file: then the shipment is released
+Leave out goods that never came | wrong input | wrong input: goods left out while nothing is declared
+Leave out goods that never came | no right | no right: an auditor leaves goods out
+Leave out goods that never came | two at once | two at once: two people leave goods out once
+Leave out goods that never came | again | again: goods left out twice keep the first reason
+Leave out goods that never came | breaks off halfway | halfway: leave out goods that never came: nothing of it stays
+Leave out goods that never came | works afterwards | afterwards: leave out goods that never came
+Leave out goods that never came | history | who did it: leave out goods that never came

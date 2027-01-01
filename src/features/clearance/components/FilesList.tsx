@@ -4,11 +4,23 @@ import { Btn, C, Empty, Td } from '@/shared/ui/kit'
 import { Card, Hint, nowrap, num, Table, Value, Word } from '@/shared/ui/register'
 import type { Loaded } from '../hooks/useFiles'
 import { isLate, summary, type Listed, say } from '../lib/files'
+import { isDeclared, standOf } from '../lib/whole'
 import { PURPOSES, ROUTES, STEPS } from '../lib/words'
 import { Plain, StateBadge } from './parts'
 
 const HEADS = [
-  ...['SHIPMENT', 'FLOW', 'CUSTOMS ROUTE', 'STATE', 'NEXT', 'DAYS OPEN', 'ARRIVAL', 'CUSTOMS OFFICE'],
+  ...[
+    'SHIPMENT',
+    'CUSTOMS FILE',
+    'FLOW',
+    'CUSTOMS ROUTE',
+    'STATE',
+    'DECLARATIONS',
+    'NEXT',
+    'DAYS OPEN',
+    'ARRIVAL',
+    'CUSTOMS OFFICE',
+  ],
   ...['TO BE DONE BY', 'WHO FOLLOWS IT', ''],
 ]
 function Row({ f, m }: { f: Listed; m: Loaded }) {
@@ -17,6 +29,9 @@ function Row({ f, m }: { f: Listed; m: Loaded }) {
     <tr>
       <Td style={{ ...nowrap, color: C.text }}>
         <Value>{f.parts > 1 ? `${f.reference} / ${f.part_no}` : f.reference}</Value>
+      </Td>
+      <Td style={nowrap}>
+        <Value>{f.no ?? '—'}</Value>
       </Td>
       <Plain>{f.flow}</Plain>
       <Td>
@@ -28,6 +43,14 @@ function Row({ f, m }: { f: Listed; m: Loaded }) {
         {f.holds > 0 && (
           <div style={{ color: C.red, fontSize: 12 }}>
             <Word>Held by an authority</Word>
+          </div>
+        )}
+      </Td>
+      <Td>
+        <Word>{standOf({ ...f, n: f.declared, done: isDeclared(f) })}</Word>
+        {f.unplaced > 0 && (
+          <div style={{ color: C.amber, fontSize: 12 }}>
+            <Word>A declaration has no part yet</Word>
           </div>
         )}
       </Td>

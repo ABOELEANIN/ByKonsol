@@ -4184,6 +4184,7 @@ export type Database = {
       fn_customs_start: {
         Args: {
           p_shipment: string | null
+          p_regime?: string | null
         }
         Returns: JsonResult
       }
@@ -4691,6 +4692,12 @@ export type Database = {
       fn_file_stock: {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
+      }
+      fn_file_whole_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
       }
       fn_flow_add: {
         Args: {
