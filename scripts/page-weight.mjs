@@ -8,9 +8,9 @@ import { gzipSync } from 'node:zlib'
 // 1 Jan 2027: every part that loads later, such as the window of the vehicles, has its name in a list that every page loads.
 const LIMIT_KB = 243
 const HEAVIER = {
-  '/(dashboard)/inbox': 325, // e-mail editor and message cleaner
-  '/(dashboard)/inbox/personal': 325,
-  '/(dashboard)/inbox/shared': 325,
+  '/(dashboard)/inbox': 326, // e-mail editor and message cleaner; 325 until each of the 254 vehicles had its own picture
+  '/(dashboard)/inbox/personal': 326,
+  '/(dashboard)/inbox/shared': 326,
   '/(dashboard)/my-map': 275, // the globe itself loads later
   '/(dashboard)/my-map/full': 275, // the same screen over the whole window
   '/(dashboard)/templates/[id]': 270, // the process drawing board
