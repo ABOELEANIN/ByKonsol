@@ -125,6 +125,6 @@ supersedes it.
 | [0117](0117-own-statuses-fin-stock-and-money-of-a-return.md)         | Own statuses on My MAP, stock of a FIN without Customs, and the money of a return                                                   | Accepted |
 | [0118](0118-signs-of-own-organizations.md)                           | An organization that works with the app shows its area too                                                                          | Accepted |
 | [0119](0119-graphics-in-groups-and-uploads-of-the-map.md)            | Icons and graphics in groups, and uploads of the pictures of My MAP                                                                 | Accepted |
-| [0120](0120-addresses-follow-the-side-menu.md)                       | The address of a page is its place in the side menu                                                                                 | Accepted |
+| [0123](0123-addresses-follow-the-side-menu.md)                       | The address of a page is its place in the side menu                                                                                 | Accepted |
 
 Template: copy [`template.md`](template.md).

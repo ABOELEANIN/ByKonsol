@@ -29,7 +29,7 @@ function toPart(request: NextRequest) {
   return NextResponse.redirect(url)
 }
 
-/** Opens the page of an address. The address is the place of the page in the menu, and the page is where its folder is (docs/adr/0120). */
+/** Opens the page of an address. The address is the place of the page in the menu, and the page is where its folder is (docs/adr/0123). */
 function opener(request: NextRequest, headers: Headers) {
   const path = request.nextUrl.pathname
   // only the address of a whole page is looked up in the menu (app/(dashboard)/layout.tsx)

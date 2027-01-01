@@ -7,7 +7,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { addressOf, placesOf } from '@/features/navigation/lib/address'
 import { expect, test, type Locator, type Page, type Request, type Route } from './reach'
 
-/** The address of a page: its place in the side menu (docs/adr/0120) */
+/** The address of a page: its place in the side menu (docs/adr/0123) */
 const addr = (page: string) => addressOf(placesOf([]), page)
 
 /**

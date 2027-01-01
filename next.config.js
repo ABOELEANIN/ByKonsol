@@ -11,7 +11,7 @@ const nextConfig = {
   experimental: { staleTimes: { dynamic: 300, static: 300 }, serverSourceMaps: MEASURE },
   productionBrowserSourceMaps: MEASURE,
   // /home always opens the inbox (src/app/(dashboard)/home/page.tsx). The addresses of the pages follow the side menu, and the ones
-  // from before are not kept (docs/adr/0120). Some programs write the & of a link as %26: src/features/navigation/lib/address.ts.
+  // from before are not kept (docs/adr/0123). Some programs write the & of a link as %26: src/features/navigation/lib/address.ts.
 }
 
 module.exports = nextConfig

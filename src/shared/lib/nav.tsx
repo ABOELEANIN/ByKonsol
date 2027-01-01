@@ -1,6 +1,6 @@
 'use client'
 // Moving between pages. The code names a page by its folder under src/app ("/customs/files"); people see its address, which is its
-// place in the side menu (docs/adr/0120). These three stand in for the ones of Next.js and translate between the two. The menu hands
+// place in the side menu (docs/adr/0123). These three stand in for the ones of Next.js and translate between the two. The menu hands
 // them the addresses (features/navigation); without it, as on the sign-in page, a page
 // is its own address.
 import NextLink from 'next/link'
