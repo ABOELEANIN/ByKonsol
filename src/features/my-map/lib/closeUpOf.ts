@@ -6,6 +6,7 @@ import { closeUpKind } from './portWords'
 import type { W3Port } from './w3-types'
 import { seedOf } from './mapSource'
 import { fmtNum, isUnderway } from './mapLib'
+import { containersOf, trucksOf, vehiclesAmong, vehiclesOf } from './vehiclesOf'
 import type { Carrier, MapData, Ship } from './mapLib'
 
 export type CloseUpTarget = { type: 'carrier' | 'place'; key: string }
@@ -92,6 +93,7 @@ const labelOf = (s: Ship) =>
 /** The types of its containers or ULDs; by air how much it is, and the weight that is written on its first pallet or ULD */
 const seaOrAir = (s: Ship) => ({
   boxes: boxesOf(s.equipment),
+  marks: containersOf(s).map(({ no, kg }) => ({ no, kg: kg == null ? null : `${fmtNum(kg)} kg` })),
   ...(s.mode === 'AIR' && {
     ...{ bulk: Math.round((s.gross_kg || 0) / 1500), written: s.gross_kg ? weight(s) : undefined },
   }),
@@ -107,11 +109,26 @@ function packOf(s: Ship): 'CONTAINER' | 'BULK' | undefined {
 const onTruck = (s: Ship, kind: string | undefined) =>
   kind === 'CUSTOMS' && s.mode === 'LAND' && !s.mots?.includes('RAIL')
 
+/** At a border the cargo is in its vehicles, one without a type is a closed trailer; elsewhere they stand beside it */
+function vehiclesAt(s: Ship, kind: string | undefined) {
+  const codes = vehiclesOf(s)
+  if (onTruck(s, kind)) return { trucks: codes.length ? codes : [''] }
+  return kind && s.mode === 'LAND' && codes.length ? { came: codes } : {}
+}
+
 /** As many pallets as go into the longest truck */
 const FULL_TRUCK = 14
+/** What drives on the road: the vehicles of one shipment */
+function convoyAt(ships: Ship[]) {
+  const { ref, trucks } = vehiclesAmong(ships)
+  return { vehicles: trucks.map(t => t.code), cars: trucks, owner: ref }
+}
 /** FTL fills its truck. At a port or site the pallets of GRP stand together, four on a place. */
 function unitsAt(s: Ship, travels: boolean) {
-  if (travels && s.load === 'FTL') return FULL_TRUCK
+  const trucks = Math.max(1, vehiclesOf(s).length)
+  if (travels && s.load === 'FTL') return FULL_TRUCK * trucks
+  // every truck has its part
+  if (travels && trucks > 1) return trucks * cargoUnits({ ...s, packages: Math.ceil((s.packages || trucks) / trucks) })
   return s.load === 'GRP' && !travels ? 2 : cargoUnits(s)
 }
 
@@ -127,7 +144,9 @@ export function closeUpSpec(
     ref: s.reference,
     color: colors[s.reference],
     units: unitsAt(s, !!carrier || onTruck(s, place?.kind)),
-    ...(onTruck(s, place?.kind) && { truck: true }),
+    ...vehiclesAt(s, place?.kind),
+    cars: trucksOf(s),
+    alone: vehiclesOf(s).length > 0,
     ...(s.load === 'FTL' && { bulk: cargoUnits(s) }),
     mode: s.mode,
     label: labelOf(s),
@@ -145,6 +164,7 @@ export function closeUpSpec(
       name: carrier.name,
       sub: carrier.operator || undefined,
       vtype: carrier.vessel_type,
+      ...(carrier.kind === 'TRUCK' && convoyAt(ships)),
       state: carrier.state,
       cargo,
       seed: seedOf(carrier.key),
