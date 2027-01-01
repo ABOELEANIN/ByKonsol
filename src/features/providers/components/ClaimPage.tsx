@@ -181,7 +181,7 @@ const Why = ({ of }: { of: string | null }) =>
     </div>
   )
 
-/** One CLAIM REQUEST: money that a service provider paid for its customer and claims back (docs/adr/0107) */
+/** One CLAIM REQUEST: money that a service provider paid for its customer and claims back (docs/adr/0108) */
 export function ClaimPage({ first, above }: { first: Invoice; above: [href: string, name: string] }) {
   const { flash, node } = useToast()
   const { now: i, setNow, busy, change } = useChange(first, flash)

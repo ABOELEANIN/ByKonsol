@@ -5,7 +5,7 @@ import { getMe } from '@/infra/session/me'
 import { createClient } from '@/infra/supabase/server'
 import { needed, rowsOf } from '@/shared/lib/answers'
 
-/** CLAIM REQUESTS of the service providers (docs/adr/0107), for the managers of a Portal Customer */
+/** CLAIM REQUESTS of the service providers (docs/adr/0108), for the managers of a Portal Customer */
 export default async function ClaimRequestsPage() {
   const me = await getMe()
   if (!me) redirect('/login')

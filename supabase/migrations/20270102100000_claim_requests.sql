@@ -1,4 +1,4 @@
--- CLAIM REQUEST (docs/adr/0107): the service provider that stands at a node pays the tariff charges there for the Portal Customer, and claims the money back with the receipts.
+-- CLAIM REQUEST (docs/adr/0108): the service provider that stands at a node pays the tariff charges there for the Portal Customer, and claims the money back with the receipts.
 set local lock_timeout = '3s';
 create or replace function pg_temp.change(p_fn regprocedure, variadic p_pairs text[]) returns void language plpgsql as $function$
 declare v text := pg_get_functiondef(p_fn); i int;

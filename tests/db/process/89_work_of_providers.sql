@@ -201,7 +201,7 @@ select t.ok('provider invoices', 'paid in two parts it is paid', t.pv_inv('bill2
 select public.fn_provider_payment_undo((t.pv_inv('bill2') #>> '{payments,0,id}')::uuid, 'Came back');
 select t.ok('provider invoices', 'a payment that came back is open again', t.pv_inv('bill2') ->> 'status' = 'ACCEPTED' and jsonb_array_length(t.pv_inv('bill2') -> 'payments') = 1, t.pv_inv('bill2')::text);
 
--- ---------- CLAIM REQUEST: tariff charges that a provider pays for the customer (docs/adr/0107) ----------
+-- ---------- CLAIM REQUEST: tariff charges that a provider pays for the customer (docs/adr/0108) ----------
 reset role;
 insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status, is_service) select g.organization_uid, 'SRV-NFZ', 'Customs platform fee', g.type_code, g.base_uom, 'DRAFT', true from goods_services.goods_services g where g.organization_uid = core.tenant_org(t.id('NILE')) and g.item_code = 'SRV-ILAC';
 update goods_services.goods_services_service x set svc_row_key = v.row_key, svc_tenant_id = v.tenant_id from md.svc v where v.svc_code = 'ILAC' and x.organization_uid = core.tenant_org(t.id('NILE')) and x.item_code = 'SRV-ILAC';
