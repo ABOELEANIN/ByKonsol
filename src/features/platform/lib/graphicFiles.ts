@@ -1,5 +1,7 @@
 // The files in public/ that APP GRAPHICS SETTINGS lists beside the pictures of the map. A test compares both.
-/** Name of the group, kind, and the models of that kind; the trucks are in truckClasses.ts */
+import { drawnVehicles } from '@/shared/lib/vehiclePictures'
+
+/** Name of the group, kind, and the models of that kind */
 export const MODELS: [string, string, string][] = [
   [
     'SHIPS',
@@ -7,6 +9,13 @@ export const MODELS: [string, string, string][] = [
     'container-feeder container-large bulk general-cargo reefer roro tanker-oil tanker-gas river-barge',
   ],
   ['PLANES', 'plane', 'freighter-large freighter-twin freighter-narrow passenger-wide turboprop'],
+  [
+    'TRUCKS',
+    'truck',
+    drawnVehicles('model')
+      .map(n => n.slice(6))
+      .join(' '),
+  ],
   ['Rail', 'train', 'locomotive container-wagon'],
   [
     'PLACES',
@@ -22,11 +31,9 @@ export const MODELS: [string, string, string][] = [
 ]
 /** Models whose name begins with another word than the rest of their group */
 export const ALSO: Record<string, string[]> = {
+  TRUCKS: ['van-delivery'],
   CARGO: ['container-clear-20', 'container-clear-40hc'],
 }
-/** Trucks that show what they carry, beside the types a shipment can have: each is named by its code in the owner's list of
- *  trailers, truck-trlbft = TRLBFT, fuel tanker */
-export const MORE_TRAILERS = ['trgccs', 'trgcfb', 'trhpld', 'trlbft', 'trcisb', 'rigid'].map(t => `truck-${t}`)
 export const LOGOS: [string, string][] = [
   ['MyLogistics', 'MyLogistics_logo_2x.png'],
   ['ByK, 512', 'byk-512.png'],

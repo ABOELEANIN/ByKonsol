@@ -69,8 +69,8 @@ const shown = (list: Ship[], t = T) =>
 it('shipments on one truck show the largest of the trucks they name', () => {
   const truck = (...codes: (string | null)[]) =>
     shown(codes.map((code, i) => ship({ id: `t${i}`, truck: code }))).carriers[0].vessel_type
-  expect(truck('DBOP')).toBe('DBOP')
-  expect(truck('DBOP', 'TRCL', null, 'JMOP')).toBe('TRCL')
+  expect(truck('DBB')).toBe('DBB')
+  expect(truck('DBB', 'TRC', null, 'JMB')).toBe('TRC')
   expect(truck(null)).toBeNull()
 })
 

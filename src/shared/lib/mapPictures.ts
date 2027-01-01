@@ -2,10 +2,12 @@
 // SETTINGS: an uploaded picture is kept in public.app_icons as graphic-<name> and takes the place of the built-in one
 // through a style property in the page head (ownIcons.ts).
 // Browsers keep them for a year: a picture that is drawn again gets a file name of its own.
+import { vehicleFile } from './vehiclePictures'
+
 const FOLDER = '/icons/v1/map/'
 const OWN = 'graphic-'
 
-/** What each picture shows, as an interface text. The types of truck (truck-tmop and so on) are in loadTypes.ts. */
+/** What each picture shows, as an interface text. Those of the vehicles are in vehiclePictures.ts. */
 export const MAP_PICTURES: { title: string; pictures: Record<string, string> }[] = [
   {
     title: 'Ports and places',
@@ -40,7 +42,7 @@ export const MAP_PICTURES: { title: string; pictures: Record<string, string> }[]
 ]
 
 /** Pictures My MAP has no file for yet: the nearest one is shown until the Portal Super Admin uploads it. When the file is
- *  in public/, take the line away; a picture that is no type of truck goes to the list above. */
+ *  in public/, move the line to the list above. */
 export const NEEDED_PICTURES: Record<string, { label: string; standIn: string }> = {}
 
 /** The name under which an uploaded picture of My MAP is kept in public.app_icons */
@@ -48,5 +50,7 @@ export const ownGraphic = (name: string) => OWN + name
 export const isGraphic = (iconName: string) => iconName.startsWith(OWN)
 
 /** A picture of My MAP as a CSS background: the uploaded one, or else the built-in one */
-export const graphicPicture = (name: string) =>
-  `var(--${ownGraphic(name)},url(${FOLDER}${NEEDED_PICTURES[name]?.standIn ?? name}.webp))`
+export function graphicPicture(name: string) {
+  const file = vehicleFile('map', name.replace('truck-', '')) ?? NEEDED_PICTURES[name]?.standIn ?? name
+  return `var(--${ownGraphic(name)},url(${FOLDER}${file}.webp))`
+}

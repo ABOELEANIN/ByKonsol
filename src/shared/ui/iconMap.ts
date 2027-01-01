@@ -1,4 +1,5 @@
 // Which picture stands where. The names of all pictures are in iconNames.ts.
+import { vehicleFile, type VehicleName } from '@/shared/lib/vehiclePictures'
 import type { ICON_NAMES } from './iconNames'
 
 type PictureName = (typeof ICON_NAMES)[number]
@@ -6,16 +7,13 @@ type PictureName = (typeof ICON_NAMES)[number]
 /** Icons the app needs and the set does not have yet. The Portal Super Admin sees them in PLATFORM > ICON LIBRARY and
  *  uploads the picture there; it then shows everywhere without a release. New page, button or module without a picture:
  *  add a line here. `standIn` is the picture shown until then (without it: the drawn sign at that place, or nothing). */
-type NeededIcon = { name: string; label: string; place: string; standIn?: PictureName }
-export const NEEDED_ICONS = [
-  { name: 'truck-pvan', label: 'PVAN-PICKUP VAN', place: 'Truck type', standIn: 'mode-dex' },
-] as const satisfies readonly NeededIcon[]
+type NeededIcon = { name: IconName; label: string; place: string; standIn?: PictureName }
+export const NEEDED_ICONS: readonly NeededIcon[] = []
 
-export type IconName = PictureName | (typeof NEEDED_ICONS)[number]['name']
+/** A name of the set, or a vehicle (vehiclePictures.ts) */
+export type IconName = PictureName | VehicleName
 
-export const neededIcons: readonly (NeededIcon & { name: IconName })[] = NEEDED_ICONS
-
-const STAND_IN = new Map<string, string | null>(neededIcons.map(n => [n.name, n.standIn ?? null]))
+const STAND_IN = new Map<string, string | null>(NEEDED_ICONS.map(n => [n.name, n.standIn ?? null]))
 
 /** Pictures drawn again. Browsers keep a picture for a year, so a new one gets a file name of its own. */
 const REDRAWN: Partial<Record<IconName, string>> = {
@@ -25,8 +23,10 @@ const REDRAWN: Partial<Record<IconName, string>> = {
   'map-zoom-out': 'map-zoom-out-2',
 }
 /** The file in public/icons shown for an icon: its own, its stand-in, or null when there is none. */
-export const pictureOf = (name: IconName): string | null =>
-  STAND_IN.has(name) ? STAND_IN.get(name)! : (REDRAWN[name] ?? name)
+export function pictureOf(name: IconName): string | null {
+  if (STAND_IN.has(name)) return STAND_IN.get(name)!
+  return REDRAWN[name] ?? vehicleFile('icon', name.replace('truck-', '')) ?? name
+}
 
 export const PAGE_ICONS: Record<string, IconName> = {
   '/platform/menu': 'menu-layout',

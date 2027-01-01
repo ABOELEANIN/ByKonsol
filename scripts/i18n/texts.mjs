@@ -126,7 +126,6 @@ const CODE = [
   /^(https?:|\/|\.|#|--|@|data:|&|\?)/,
   /^[A-Z]+_[A-Z_]+$/, // CODE_OF_A_STATE
   /^[A-Z]{2,3}$/, // units, currencies, countries
-  /^(TM|DB|JM|TR)(OP|CL|RF)$/, // trucks: TMOP, TRCL
   /^[a-z_]+(\s*,\s*[a-z_*()]+)+$/, // columns
   /^[a-z]+[A-Z]\w*$/, // aName
   /^[A-Za-z]+(-[A-Za-z]+)+$/, // Content-Type, en-US

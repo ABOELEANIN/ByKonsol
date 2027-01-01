@@ -8,7 +8,7 @@ export type UnitKey = 'no' | 'seal' | TruckKey | ContainerKey
 export type Unit = {
   /** Its place among the equipment of the shipment */
   n: number
-  /** DBOP, JMCL, 40HC, 20RF */
+  /** DBB, JMB, 40HC, 20RF */
   code: string
   kind: 'TRUCK' | 'CONTAINER'
   /** The details a type has, and which of them are needed */

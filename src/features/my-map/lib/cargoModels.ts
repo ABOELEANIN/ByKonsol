@@ -80,8 +80,8 @@ export function roomsOf(model: string): Room[] {
   if (model.startsWith('place-')) return ['YARD']
   if (model.startsWith('plane-')) return ['DECK', 'BELLY']
   if (model.startsWith('ship-')) return SHIP_ROOMS[model] ? [SHIP_ROOMS[model]] : []
-  if (model === 'truck-trlbft') return []
-  return [model === 'truck-trcisb' ? 'C40' : 'FLOOR']
+  if (model === 'truck-trlb') return []
+  return [model === 'truck-trci' ? 'C40' : 'FLOOR']
 }
 
 /** Every cargo model a close-up needs, for the shipments and for other people's cargo */

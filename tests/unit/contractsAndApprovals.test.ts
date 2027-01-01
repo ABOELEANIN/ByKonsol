@@ -172,7 +172,7 @@ describe('contracts: prices in steps, taxes and service levels', () => {
         contracts: [{ id: 'k1', name: 'Line C-1', currency: 'EGP', valid_to: null }],
         sizes: [
           { mot: 'FCL', code: '40HC', basis: 'CONTAINER' },
-          { mot: 'DOM', code: 'TMOP', basis: 'TRUCK' },
+          { mot: 'DOM', code: 'TMN', basis: 'TRUCK' },
           { mot: 'FEX', code: '<10KGM', basis: 'KG' },
         ],
       },
@@ -189,12 +189,12 @@ describe('contracts: prices in steps, taxes and service levels', () => {
     })
     await page.press('EDIT')
     await page.fill('PRICE FOR', 'TRUCK')
-    await page.fill('TRUCK', 'TMOP')
+    await page.fill('TRUCK', 'TMN')
     await page.fill('COUNTRY THE GOODS COME FROM', 'tr')
     await page.fill('PRODUCT', 'FAB-1')
     await page.press('SAVE')
     expect(sent('fn_lcm_price_save').p).toMatchObject({
-      ...{ basis: 'TRUCK', freight_code: 'TMOP', country_code: 'TR', product_code: 'FAB-1', mot_codes: ['FCL'] },
+      ...{ basis: 'TRUCK', freight_code: 'TMN', country_code: 'TR', product_code: 'FAB-1', mot_codes: ['FCL'] },
     })
   })
   it('offers the steps of weight of the modes that are chosen', () => {
@@ -202,12 +202,12 @@ describe('contracts: prices in steps, taxes and service levels', () => {
       { mot: 'FEX', code: '<10KGM', basis: 'KG' },
       { mot: 'DEX', code: '<10KGM', basis: 'KG' },
       { mot: 'AFR', code: '<45KGM', basis: 'KG' },
-      { mot: 'DOM', code: 'TMOP', basis: 'TRUCK' },
+      { mot: 'DOM', code: 'TMN', basis: 'TRUCK' },
     ]
     const of = (basis: string, ...mot_codes: string[]) => sizesFor(sizes, { basis, mot_codes }).map(s => s.value)
     expect(of('KG')).toEqual(['<10KGM', '<45KGM'])
     expect(of('KG', 'AFR')).toEqual(['<45KGM'])
-    expect(of('TRUCK', 'FCL')).toEqual(['TMOP'])
+    expect(of('TRUCK', 'FCL')).toEqual(['TMN'])
   })
   it('shows the prices of a tariff under their service', async () => {
     const price = {

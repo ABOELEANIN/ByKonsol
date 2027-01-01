@@ -34,7 +34,7 @@ it('every line has its picture, code and name; a line without shipments cannot b
   for (const name of [
     '40HC-40 FT HIGH CUBE CONTAINER',
     'CBM-CUBIC METRE',
-    'JMCL-JUMBO TRUCK, CLOSED',
+    'JMC-JUMBO, CLOSED',
     'FCL-FULL CONTAINER LOAD',
   ])
     expect(line(name)).toBeTruthy()

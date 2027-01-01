@@ -2,11 +2,11 @@
 // page loads.
 import { EQUIPMENT, isHome, LOAD_TYPES, TRUCKS } from './loadTypes'
 
-const CONTAINERS = Object.keys(EQUIPMENT)
+const CONTAINERS = Object.keys(EQUIPMENT).filter(code => code !== 'JMC')
 /** Every type of equipment, then the units of what fills no container or truck: containers, CBM (LCL, LTL), KGM (by air and
  *  express), and the trucks from small to large */
-export const EQUIPMENT_CODES = [...CONTAINERS, ...['CBM', 'KGM'], ...TRUCKS.map(t => t.code)]
-const FULL_TRUCK = ['JMOP', 'JMCL', 'JMRF', 'TROP', 'TRCL', 'TRRF']
+export const EQUIPMENT_CODES = [...CONTAINERS, ...['CBM', 'KGM', 'TMN', 'DBB', 'JMB', 'JMC', 'TRO', 'TRC']]
+const FULL_TRUCK = ['JMC', 'TRC']
 /** What each load type travels in between two countries; the same as ops.freight_type in the database */
 const ABROAD_EQUIPMENT: Record<string, string[]> = {
   ...{ FCL: CONTAINERS, CNS: CONTAINERS, LCL: ['CBM'] },
@@ -14,13 +14,12 @@ const ABROAD_EQUIPMENT: Record<string, string[]> = {
 }
 /** The load types of a flow: at home only those of trucks. Without a flow all of them. */
 export const loadsOf = (flow: string) => LOAD_TYPES.filter(t => !isHome(flow) || t.mode === 'LAND').map(t => t.code)
-/** The equipment that fits a flow and a load type; KGM and the
- *  van of the couriers (PVAN) only without a load type, because air and express have none */
+/** The equipment that fits a flow and a load type; KGM only without a load type, because air and express have none */
 export function equipmentOf(flow: string, load: string) {
   const byTruck = !load || LOAD_TYPES.some(t => t.code === load && t.mode === 'LAND')
-  const home = byTruck && (!flow || isHome(flow)) ? TRUCKS.filter(t => !t.van).map(t => t.code) : []
+  const home = byTruck && (!flow || isHome(flow)) ? TRUCKS.map(t => t.code) : []
   const abroad = isHome(flow) ? [] : load ? (ABROAD_EQUIPMENT[load] ?? []) : Object.values(ABROAD_EQUIPMENT).flat()
-  return [...home, ...abroad, ...(load ? [] : ['KGM', 'PVAN'])]
+  return [...home, ...abroad, ...(load ? [] : ['KGM'])]
 }
 const EQUIPMENT_NAMES: Record<string, string> = {
   '20GP': '20 ft container',
@@ -33,19 +32,12 @@ const EQUIPMENT_NAMES: Record<string, string> = {
   '20FR': '20 ft flat rack',
   '40FR': '40 ft flat rack',
   '20TK': '20 ft tank container',
-  TMOP: 'Tomnya, open',
-  TMCL: 'Tomnya, closed',
-  TMRF: 'Tomnya, refrigerated',
-  DBOP: 'Dababa, open',
-  DBCL: 'Dababa, closed',
-  DBRF: 'Dababa, refrigerated',
-  JMOP: 'Jumbo truck, open',
-  JMCL: 'Jumbo truck, closed',
-  JMRF: 'Jumbo truck, refrigerated',
-  TROP: 'Trailer, open',
-  TRCL: 'Trailer, closed',
-  TRRF: 'Trailer, refrigerated',
-  PVAN: 'Pickup van',
+  TMN: 'Tomnya, very small truck',
+  DBB: 'Dababa, pickup',
+  JMB: 'Jumbo truck',
+  JMC: 'Jumbo, closed',
+  TRO: 'Trailer, open',
+  TRC: 'Trailer, closed',
   CBM: 'Cubic metre',
   KGM: 'Kilogram',
 }

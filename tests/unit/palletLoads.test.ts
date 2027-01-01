@@ -17,7 +17,7 @@ const waits = (s: Ship) => closeUpSpec('k', [s], null, place)!.cargo[0]
 
 it('the types of the containers are read from the equipment of a shipment', () => {
   expect(boxesOf('(2/20GP, 1/40HC)')).toEqual(['20GP', '20GP', '40HC'])
-  expect([boxesOf('(12.50/CBM)'), boxesOf('(1/TRCL)'), boxesOf(null)]).toEqual([[], [], []])
+  expect([boxesOf('(12.50/CBM)'), boxesOf('(1/TRC)'), boxesOf(null)]).toEqual([[], [], []])
 })
 
 describe('by sea', () => {
@@ -77,11 +77,11 @@ describe('at a cross-border customs site', () => {
       [true, 1],
       [true, 6],
     ])
-    expect(modelNames(at({ load: 'FTL' }))).toContain('truck-trcl')
+    expect(modelNames(at({ load: 'FTL' }))).toContain('truck-trgcdv')
   })
   it('a train, a ship and a truck at another place bring none', () => {
     const others = [at({ load: 'FTL', mots: ['RAIL'] }), at({ mode: 'SEA', load: 'FCL' }), at({ load: 'FTL' }, place)]
-    expect(others.map(o => [o.cargo[0].truck, modelNames(o).includes('truck-trcl')])).toEqual(
+    expect(others.map(o => [o.cargo[0].truck, modelNames(o).includes('truck-trgcdv')])).toEqual(
       others.map(() => [undefined, false]),
     )
   })
@@ -91,11 +91,11 @@ describe('by land and air', () => {
   it('LTL is one pallet and GRP several, in a closed trailer', () => {
     const spec = (load: string) => travels(ship({ mode: 'LAND', load, packages: 90 }), carrier('TRUCK'))
     expect(['LTL', 'GRP'].map(l => [modelNames(spec(l)), spec(l).cargo[0].units])).toEqual([
-      [['truck-trcl', 'cargo-pallet'], 1],
-      [['truck-trcl', 'cargo-pallet'], 6],
+      [['truck-trgcdv', 'cargo-pallet'], 1],
+      [['truck-trgcdv', 'cargo-pallet'], 6],
     ])
     // a truck of its own stays that truck
-    expect(modelNames(travels(ship({ mode: 'LAND', load: 'LTL' }), carrier('TRUCK', 'DBOP')))[0]).toBe('truck-dbop')
+    expect(modelNames(travels(ship({ mode: 'LAND', load: 'LTL' }), carrier('TRUCK', 'DBB')))[0]).toBe('truck-puegdb')
   })
   it('at a port or site only the pallets are seen', () => {
     const [ltl, grp] = ['LTL', 'GRP'].map(load => waits(ship({ mode: 'LAND', load, packages: 5 })))

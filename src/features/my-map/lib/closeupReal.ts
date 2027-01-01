@@ -18,18 +18,17 @@ const CARGO: Record<string, number[]> = {
   'ship-roro': [8, 2.5, 14],
 }
 const PALLET = [1.05, 1.5, 1.6]
-const TOMNYA = [1, 0.7, 0.8]
-const DABABA = [1.1, 0.75, 0.7]
+const PICKUP = [1.1, 0.75, 0.7]
 const JUMBO = [1.1, 1.3, 0.9]
 /** Trucks that are not loaded with pallets side by side */
 const TRUCK_LOADS: Record<string, number[]> = {
-  ...{ 'truck-tmop': TOMNYA, 'truck-tmcl': TOMNYA, 'truck-tmrf': TOMNYA },
-  ...{ 'truck-dbop': DABABA, 'truck-dbcl': DABABA, 'truck-dbrf': DABABA },
-  ...{ 'truck-jmop': JUMBO, 'truck-jmcl': JUMBO, 'truck-jmrf': JUMBO },
-  'truck-trcisb': BOX_40,
+  'truck-puegtm': [1, 0.7, 0.8],
+  ...{ 'truck-puegdb': PICKUP, 'truck-pueb': PICKUP, 'truck-putc': PICKUP },
+  ...{ 'truck-rtegjm': JUMBO, 'truck-rtbk': JUMBO, 'truck-rttc': JUMBO },
+  'truck-trci': BOX_40,
   'truck-trgcfb': [2.2, 2, 2],
-  'truck-trhpld': [2.6, 1.5, 5],
-  'truck-trlbft': [0.6, 0.08, 1],
+  'truck-trhp': [2.6, 1.5, 5],
+  'truck-trlb': [0.6, 0.08, 1],
 }
 const MAIN_DECK = { box: [2.2, 2.1, 3], room: 'DECK' as const }
 const LOWER_DECK = { box: [1.5, 1.5, 1.45], room: 'BELLY' as const }
@@ -58,7 +57,7 @@ const NAMES: Record<string, { w: number; h: number; color: string }> = {
 }
 
 /** These trucks have the name on a painted door */
-const DARK_DOORS = ['TMOP', 'TMCL', 'TMRF', 'DBOP', 'DBCL', 'DBRF', 'TROP']
+const DARK_DOORS = ['puegtm', 'puegdb', 'pueb', 'putc', 'trgcds'].map(n => `truck-${n}`)
 
 /** Trucks side by side at a border */
 const IN_ROW = 8
@@ -119,7 +118,7 @@ export abstract class CloseUpReal extends CloseUpScene {
     if (kind === 'VESSEL') this.atSea(st, mover, underway)
     else if (kind === 'FLIGHT') this.flying(st, mover, inner, scene, underway)
     else this.driving(st, scene, underway)
-    this.names(inner, scene, st.spec, model.size[2])
+    this.names(inner, scene, st.spec, model)
     return this.carrierSlots(kind, model, scene)
   }
 
@@ -159,9 +158,10 @@ export abstract class CloseUpReal extends CloseUpScene {
   }
 
   /** The name on both sides and at the back, where the model has room for it */
-  private names(inner: Obj3D, scene: Obj3D, spec: Stage['spec'], length: number) {
+  private names(inner: Obj3D, scene: Obj3D, spec: Stage['spec'], model: RealModel) {
+    const length = model.size[2]
     const { w, h, color: ink } = NAMES[spec.kind]
-    const color = DARK_DOORS.includes(spec.vtype || '') ? '#FFFFFF' : ink
+    const color = DARK_DOORS.includes(model.name) ? '#FFFFFF' : ink
     const text = (spec.kind === 'TRUCK' ? spec.sub || spec.name : spec.name).toUpperCase()
     const sides = [
       { side: 'name_left', wide: w, high: h },
@@ -258,7 +258,7 @@ export abstract class CloseUpReal extends CloseUpScene {
       const scene = truck.scene.clone()
       one.add(scene)
       st.carry.add(one)
-      this.names(one, scene, { ...st.spec, kind: 'TRUCK', vtype: null, sub: undefined, name: c.ref }, long)
+      this.names(one, scene, { ...st.spec, kind: 'TRUCK', vtype: null, sub: undefined, name: c.ref }, truck)
       st.trucks[c.ref] = truck.slots.map(p => ({
         ...{ type: 'REAL', box: PALLET, room: roomsOf(truck.name)[0] },
         p: [x + p[0], p[1], z + p[2]],

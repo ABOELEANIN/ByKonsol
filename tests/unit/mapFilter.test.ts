@@ -207,17 +207,17 @@ describe('what is drawn on My MAP', () => {
     const ships = [ship('1', { equipment: '(2/20GP, 1/40HC)' }), ship('2', { equipment: '(12.50/CBM)' }), ship('3', {})]
     const f = { ...{ dir: '', mode: '', load: '', module: '', partner: '', lsp: '', port: '', q: '' }, customs: false }
     const found = (equipment: string) => ids(ships.filter(s => passes(s, { ...f, equipment })))
-    expect(['40HC', '20GP', 'CBM', 'DBOP', ''].map(found)).toEqual([['1'], ['1'], ['2'], [], ['1', '2', '3']])
+    expect(['40HC', '20GP', 'CBM', 'DBB', ''].map(found)).toEqual([['1'], ['1'], ['2'], [], ['1', '2', '3']])
     const { equipment } = choicesOf([...ships, ship('4', { equipment: '(1/45HC)' })])
     expect(equipment.filter(e => e.here).map(e => e.code)).toEqual(['20GP', '40HC', 'CBM', '45HC'])
-    expect(equipment.map(e => e.code)).toEqual(expect.arrayContaining(['KGM', 'DBOP', 'TROP', 'JMCL', '20TK']))
+    expect(equipment.map(e => e.code)).toEqual(expect.arrayContaining(['KGM', 'DBB', 'TRO', 'JMC', '20TK']))
   })
 
   it('the flow narrows the load types, and the load type the equipment', () => {
     const ships = [
       ship('1', { module: 'FIN', load: 'CNS', equipment: '(1/40HC)' }),
-      ship('2', { module: 'FIN', load: 'FTL', equipment: '(1/TRCL)' }),
-      ship('3', { module: 'LIN', load: 'LTL', equipment: '(1/DBOP)' }),
+      ship('2', { module: 'FIN', load: 'FTL', equipment: '(1/TRC)' }),
+      ship('3', { module: 'LIN', load: 'LTL', equipment: '(1/DBB)' }),
       ship('4', { module: 'FIN', equipment: '(120/KGM)' }),
     ]
     const loads = (flow: string) => choicesOf(ships, flow).loads.map(l => (l.here ? l.code : l.code.toLowerCase()))
@@ -226,20 +226,12 @@ describe('what is drawn on My MAP', () => {
     expect(loads('LIN')).toEqual(['ftl', 'LTL', 'grp'])
     const types = (flow: string, load: string) => choicesOf(ships, flow, load).equipment.map(e => e.code)
     expect(types('FIN', 'CNS')).toEqual('20GP 40GP 40HC 20OT 40OT 20RF 40RF 20FR 40FR 20TK'.split(' '))
-    const abroad = ['JMOP', 'JMCL', 'JMRF', 'TROP', 'TRCL', 'TRRF']
-    const atHome = ['TMOP', 'TMCL', 'TMRF', 'DBOP', 'DBCL', 'DBRF', ...abroad]
-    expect(types('FIN', 'FTL')).toEqual(abroad)
-    expect(types('', 'FTL')).toEqual(atHome)
+    expect(types('FIN', 'FTL')).toEqual(['JMC', 'TRC'])
+    expect(types('', 'FTL')).toEqual(['TMN', 'DBB', 'JMB', 'JMC', 'TRO', 'TRC'])
     expect(types('FIN', 'LCL')).toEqual(['CBM'])
-    expect(types('LIN', '')).toEqual(['KGM', 'PVAN', ...atHome])
-    expect(types('FIN', '')).toEqual(expect.arrayContaining(['40HC', 'CBM', 'KGM', 'JMCL']))
-    expect(types('FIN', '')).not.toContain('DBOP')
-    // the van of the couriers stands beside air and express
-    expect([types('FIN', ''), types('LIN', ''), types('FIN', 'FTL')].map(l => l.includes('PVAN'))).toEqual([
-      true,
-      true,
-      false,
-    ])
+    expect(types('LIN', '')).toEqual(['KGM', 'TMN', 'DBB', 'JMB', 'TRO', 'TRC'])
+    expect(types('FIN', '')).toEqual(expect.arrayContaining(['40HC', 'CBM', 'KGM', 'JMC']))
+    expect(types('FIN', '')).not.toContain('DBB')
     // what no longer fits is taken away, what fits stays
     expect(keptChoices(ships, 'LIN', 'CNS', '40HC')).toEqual({ load: '', equipment: '' })
     expect(keptChoices(ships, 'FIN', 'CNS', '40HC')).toEqual({ load: 'CNS', equipment: '40HC' })

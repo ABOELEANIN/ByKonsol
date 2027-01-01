@@ -6,7 +6,7 @@ import { useT } from '@/infra/i18n/client'
 import { useToast } from '@/shared/ui/kit'
 import { useIconLibrary } from '../../hooks/useIconLibrary'
 import { onlyFound } from '../../lib/groups'
-import { findIcons, iconEntries, iconGroups, truckOf } from '../../lib/iconUses'
+import { findIcons, iconEntries, iconGroups } from '../../lib/iconUses'
 import { Groups } from '../library/Groups'
 import { LibraryPage } from '../library/LibraryPage'
 import { IconCard } from './IconCard'
@@ -23,8 +23,6 @@ export default function IconLibrary() {
   const [upload, setUpload] = useState<string | null>(null)
   const searching = !!typed.trim()
   const found = new Set(findIcons(all, typed, t))
-  // a truck is saved with its code and description
-  const truck = truckOf(all.find(i => i.name === upload)?.uses ?? [])
 
   return (
     <>
@@ -58,7 +56,7 @@ export default function IconLibrary() {
       {upload && (
         <IconUpload
           name={upload}
-          note={own?.get(upload)?.note ?? truck ?? ''}
+          note={own?.get(upload)?.note ?? ''}
           busy={lib.busy}
           onClose={() => setUpload(null)}
           onSave={async icon => {

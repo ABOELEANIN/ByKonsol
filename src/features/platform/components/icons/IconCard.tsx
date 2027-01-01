@@ -3,7 +3,7 @@ import { useT } from '@/infra/i18n/client'
 import { AppIcon } from '@/shared/ui/PageIcon'
 import { pictureOf } from '@/shared/ui/iconMap'
 import { Badge, Btn, C, exo } from '@/shared/ui/kit'
-import { truckOf, type IconEntry } from '../../lib/iconUses'
+import type { IconEntry } from '../../lib/iconUses'
 import type { OwnIconRow } from '../../hooks/useIconLibrary'
 
 /** The icon on a dark and on a light surface, as people see it. */
@@ -43,25 +43,6 @@ function OnBoth({ icon, empty }: { icon: IconEntry; empty: boolean }) {
   )
 }
 
-/** The name, and where the icon stands; a truck has its code and description for a name */
-function Words({ icon, note }: { icon: IconEntry; note?: string | null }) {
-  const t = useT()
-  const truck = truckOf(icon.uses)
-  const places = [...new Set(icon.uses.map(u => u.place))].filter(p => !truck || p !== 'Truck type')
-  return (
-    <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, lineHeight: 1.5, flex: 1 }}>
-      <div translate="no" style={{ color: C.text, fontWeight: 600 }}>
-        {truck ? t(truck) : icon.name}
-      </div>
-      {places.map(place => {
-        const labels = icon.uses.filter(u => u.place === place && u.label).map(u => t(u.label!))
-        return <div key={place}>{[t(place), labels.join(', ')].filter(Boolean).join(': ')}</div>
-      })}
-      {note && <div style={{ color: C.muted }}>{note}</div>}
-    </div>
-  )
-}
-
 export function IconCard({
   icon,
   own,
@@ -76,6 +57,7 @@ export function IconCard({
   busy: boolean
 }) {
   const t = useT()
+  const places = [...new Set(icon.uses.map(u => u.place))]
   const wanted = icon.needed && !own
   return (
     <li
@@ -91,7 +73,16 @@ export function IconCard({
       }}
     >
       <OnBoth icon={icon} empty={!own && !pictureOf(icon.name)} />
-      <Words icon={icon} note={own?.note} />
+      <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, lineHeight: 1.5, flex: 1 }}>
+        <div translate="no" style={{ color: C.text, fontWeight: 600 }}>
+          {icon.name}
+        </div>
+        {places.map(place => {
+          const labels = icon.uses.filter(u => u.place === place && u.label).map(u => t(u.label!))
+          return <div key={place}>{[t(place), labels.join(', ')].filter(Boolean).join(': ')}</div>
+        })}
+        {own?.note && <div style={{ color: C.muted }}>{own.note}</div>}
+      </div>
       <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
         <Btn small variant={wanted ? 'solid' : 'ghost'} onClick={onUpload} disabled={busy}>
           {t(wanted ? 'UPLOAD' : 'REPLACE')}

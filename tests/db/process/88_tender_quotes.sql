@@ -41,7 +41,7 @@ select t.refused('quotes of a tender', 'only approved ones', t.send('P-FIN', 'SR
 reset role;
 select t.freight('SRV-DTRK');
 set role authenticated;
-select t.ok('quotes of a tender', 'the equipment types of the mode of transport are listed', (t.tender('P-FIN') -> 'types') @> '[{"code": "<02CBM", "basis": "M3"}, {"code": ">10CBM"}]' and jsonb_array_length(t.tender('P-FIN') -> 'types') = 4 and (select string_agg(mot_code || ':' || n, ' ' order by mot_code) from (select mot_code, count(*) n from ops.freight_type group by 1) x) = 'AFR:6 CNS:10 DEX:5 DOM:12 FCL:10 FEX:5 FTL:6 GRP:6 LCL:4 LTL:4' and (select string_agg(code, ' ' order by place) from ops.freight_type where mot_code = 'DOM') = 'TMOP TMCL TMRF DBOP DBCL DBRF JMOP JMCL JMRF TROP TRCL TRRF');
+select t.ok('quotes of a tender', 'the equipment types of the mode of transport are listed', (t.tender('P-FIN') -> 'types') @> '[{"code": "<02CBM", "basis": "M3"}, {"code": ">10CBM"}]' and jsonb_array_length(t.tender('P-FIN') -> 'types') = 4 and (select string_agg(mot_code || ':' || n, ' ' order by mot_code) from (select mot_code, count(*) n from ops.freight_type group by 1) x) = 'AFR:6 CNS:10 DEX:5 DOM:5 FCL:10 FEX:5 FTL:2 GRP:2 LCL:4 LTL:4' and (select string_agg(code, ' ' order by place) from ops.freight_type where mot_code = 'DOM') = 'TMN DBB JMB TRO TRC');
 select t.refused('quotes of a tender', 'freight is asked for equipment types', t.send('P-FIN', 'SRV-DTRK', 'PROVIDER', '{}', 24, '{}'), 'Select the equipment types');
 select t.refused('quotes of a tender', 'those of its mode of transport', t.send('P-FIN', 'SRV-DTRK', 'PROVIDER', '{}', 24, '{40HC}'), 'of this mode of transport');
 select t.as_person('purchaser');
