@@ -122,11 +122,13 @@ function readFile(source, found) {
 }
 
 // what a text of the program looks like when it is not made of words
+/** Codes of the modes of transport and of their groups (docs/adr/0135): the same in every language */
+export const MODE_CODE = /^(O(FCL|LCL|CNS)|A(PAX|CAO)|[FD]EXP|I(FTL|LTL|GRP)|DOMT|(OF|AF|IR|DR)[RF]T)$/
 const CODE = [
   /^(https?:|\/|\.|#|--|@|data:|&|\?)/,
   /^[A-Z]+_[A-Z_]+$/, // CODE_OF_A_STATE
   /^[A-Z]{2,3}$/, // units, currencies, countries
-  /^(O(FCL|LCL|CNS)|A(PAX|CAO)|[FD]EXP|I(FTL|LTL|GRP)|DOMT|(OF|AF|IR|DR)[RF]T)$/, // modes of transport and their groups
+  MODE_CODE,
   /^[a-z_]+(\s*,\s*[a-z_*()]+)+$/, // columns
   /^[a-z]+[A-Z]\w*$/, // aName
   /^[A-Za-z]+(-[A-Za-z]+)+$/, // Content-Type, en-US
