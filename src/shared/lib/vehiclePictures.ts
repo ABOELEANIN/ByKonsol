@@ -4,7 +4,7 @@
 
 /** The files there are, by the letters after truck-. New pictures of the owner: add their base codes here. Four or two letters
  *  are the picture of a family or a class. */
-const DRAWN = ['puegtm', 'puegdb', 'rtegjm', 'trgcdv', 'trtcrf', 'trgcds', 'pueb', 'putc', 'rtbk', 'rttc']
+const DRAWN = 'puegtm puegdb rtegjm trgcdv trtcrf trgcds pueb putc rtbk rttc'.split(' ')
 const FILES = {
   icon: new Set(DRAWN),
   map: new Set([...DRAWN, 'vnsvcr']),
@@ -14,8 +14,8 @@ type VehiclePicture = keyof typeof FILES
 
 /** The nearest picture of a family or class that has no file of its own; the four letters count before the two. */
 const NEAR: Record<string, string> = {
-  ...{ pu: 'puegdb', rt: 'rtegjm', rtim: 'rtbk', tu: 'trgcds', tr: 'trgcdv', trtc: 'trtcrf' },
-  ...{ trci: 'trgcds', trhp: 'trgcds', trdb: 'trgcds', trvc: 'trgcds', tral: 'trgcds', trcg: 'trlb' },
+  ...{ pu: 'puegdb', rt: 'rtegjm', rtim: 'rtbk', tr: 'trgcdv', trtc: 'trtcrf', trcg: 'trlb' },
+  ...Object.fromEntries('tu trci trhp trdb trvc tral'.split(' ').map(n => [n, 'trgcds'])),
 }
 /** The courier van stands for every van: as an icon the one of DEX, as a model the first one of the owner */
 const VAN: Record<VehiclePicture, string> = { icon: 'mode-dex', map: 'truck-vnsvcr', model: 'van-delivery' }
