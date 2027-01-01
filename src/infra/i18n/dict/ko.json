@@ -15643,5 +15643,7 @@
   "Who is on the invoice": "송장에 적힌 조직",
   "This shipment has no order yet.": "이 화물에는 아직 주문이 없습니다.",
   "Not the consignee": "수하인이 아님",
-  "Not the shipper": "송하인이 아님"
+  "Not the shipper": "송하인이 아님",
+  "The organization on the bill is not among your external organizations": "송장의 조직이 귀하의 외부 조직에 없습니다",
+  "BILLING: the organization on the bill is not among the external organizations of Master Data": "청구: 송장의 조직이 기준 정보의 외부 조직에 없습니다"
 }

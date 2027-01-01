@@ -15643,5 +15643,7 @@
   "Who is on the invoice": "Кто указан в счёте",
   "This shipment has no order yet.": "У этой отправки ещё нет заказа.",
   "Not the consignee": "Не грузополучатель",
-  "Not the shipper": "Не отправитель"
+  "Not the shipper": "Не отправитель",
+  "The organization on the bill is not among your external organizations": "Организации в счёте нет среди ваших внешних организаций",
+  "BILLING: the organization on the bill is not among the external organizations of Master Data": "СЧЁТ: организации в счёте нет среди внешних организаций справочников"
 }

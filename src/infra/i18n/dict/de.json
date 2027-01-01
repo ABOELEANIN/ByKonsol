@@ -15643,5 +15643,7 @@
   "Who is on the invoice": "Wer auf der Rechnung steht",
   "This shipment has no order yet.": "Diese Sendung hat noch keine Bestellung.",
   "Not the consignee": "Nicht der Empfänger",
-  "Not the shipper": "Nicht der Versender"
+  "Not the shipper": "Nicht der Versender",
+  "The organization on the bill is not among your external organizations": "Die Organisation auf der Rechnung ist nicht unter Ihren externen Organisationen",
+  "BILLING: the organization on the bill is not among the external organizations of Master Data": "ABRECHNUNG: Die Organisation auf der Rechnung ist nicht unter den externen Organisationen der Stammdaten"
 }

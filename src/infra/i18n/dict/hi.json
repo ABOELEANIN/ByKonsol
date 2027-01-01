@@ -15643,5 +15643,7 @@
   "Who is on the invoice": "इनवॉइस पर कौन है",
   "This shipment has no order yet.": "इस शिपमेंट का अभी कोई ऑर्डर नहीं है।",
   "Not the consignee": "प्राप्तकर्ता नहीं",
-  "Not the shipper": "शिपर नहीं"
+  "Not the shipper": "शिपर नहीं",
+  "The organization on the bill is not among your external organizations": "बिल पर दिया संगठन आपके बाहरी संगठनों में नहीं है",
+  "BILLING: the organization on the bill is not among the external organizations of Master Data": "बिलिंग: बिल पर दिया संगठन मास्टर डेटा के बाहरी संगठनों में नहीं है"
 }

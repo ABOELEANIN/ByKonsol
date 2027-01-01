@@ -15643,5 +15643,7 @@
   "Who is on the invoice": "請求書の相手",
   "This shipment has no order yet.": "この貨物にはまだ注文がありません。",
   "Not the consignee": "荷受人ではない",
-  "Not the shipper": "荷主ではない"
+  "Not the shipper": "荷主ではない",
+  "The organization on the bill is not among your external organizations": "請求書の組織はお客様の外部組織にありません",
+  "BILLING: the organization on the bill is not among the external organizations of Master Data": "請求：請求書の組織はマスターデータの外部組織にありません"
 }

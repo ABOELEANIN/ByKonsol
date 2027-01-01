@@ -15643,5 +15643,7 @@
   "Who is on the invoice": "Faturada kim var",
   "This shipment has no order yet.": "Bu sevkiyatın henüz siparişi yok.",
   "Not the consignee": "Alıcı değil",
-  "Not the shipper": "Gönderici değil"
+  "Not the shipper": "Gönderici değil",
+  "The organization on the bill is not among your external organizations": "Faturadaki kuruluş dış kuruluşlarınız arasında yok",
+  "BILLING: the organization on the bill is not among the external organizations of Master Data": "FATURALAMA: faturadaki kuruluş Ana Verilerdeki dış kuruluşlar arasında yok"
 }

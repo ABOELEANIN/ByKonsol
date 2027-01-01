@@ -15643,5 +15643,7 @@
   "Who is on the invoice": "Quem consta na fatura",
   "This shipment has no order yet.": "Esta remessa ainda não tem pedido.",
   "Not the consignee": "Não é o consignatário",
-  "Not the shipper": "Não é o remetente"
+  "Not the shipper": "Não é o remetente",
+  "The organization on the bill is not among your external organizations": "A organização da fatura não está entre as suas organizações externas",
+  "BILLING: the organization on the bill is not among the external organizations of Master Data": "FATURAMENTO: a organização da fatura não está entre as organizações externas dos Dados mestres"
 }

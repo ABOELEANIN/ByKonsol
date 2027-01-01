@@ -15643,5 +15643,7 @@
   "Who is on the invoice": "من المذكور في الفاتورة",
   "This shipment has no order yet.": "لا يوجد أمر لهذه الشحنة بعد.",
   "Not the consignee": "ليس المرسل إليه",
-  "Not the shipper": "ليس الشاحن"
+  "Not the shipper": "ليس الشاحن",
+  "The organization on the bill is not among your external organizations": "المؤسسة المذكورة في الفاتورة ليست ضمن مؤسساتك الخارجية",
+  "BILLING: the organization on the bill is not among the external organizations of Master Data": "الفوترة: المؤسسة المذكورة في الفاتورة ليست ضمن المؤسسات الخارجية في البيانات الرئيسية"
 }

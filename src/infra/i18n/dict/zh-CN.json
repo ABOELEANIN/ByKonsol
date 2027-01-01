@@ -15643,5 +15643,7 @@
   "Who is on the invoice": "发票上的组织",
   "This shipment has no order yet.": "此货运尚无订单。",
   "Not the consignee": "并非收货人",
-  "Not the shipper": "并非发货人"
+  "Not the shipper": "并非发货人",
+  "The organization on the bill is not among your external organizations": "发票上的组织不在您的外部组织中",
+  "BILLING: the organization on the bill is not among the external organizations of Master Data": "开票：发票上的组织不在主数据的外部组织中"
 }

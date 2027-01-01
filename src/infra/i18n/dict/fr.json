@@ -15643,5 +15643,7 @@
   "Who is on the invoice": "Qui figure sur la facture",
   "This shipment has no order yet.": "Cette expédition n’a pas encore de commande.",
   "Not the consignee": "Pas le destinataire",
-  "Not the shipper": "Pas l’expéditeur"
+  "Not the shipper": "Pas l’expéditeur",
+  "The organization on the bill is not among your external organizations": "L’organisation figurant sur la facture ne fait pas partie de vos organisations externes",
+  "BILLING: the organization on the bill is not among the external organizations of Master Data": "FACTURATION : l’organisation figurant sur la facture ne figure pas parmi les organisations externes des Données de base"
 }
