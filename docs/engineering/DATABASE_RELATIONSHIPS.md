@@ -1,6 +1,6 @@
 # How the tables hang together
 
-Made from the foreign keys of the database after migration `20270102150000_mandates_trace_and_local_share` by `npm run db:docs`. Do not edit by hand. Links to the organization and to people
+Made from the foreign keys of the database after migration `20270102160000_own_statuses_fin_stock_and_return_money` by `npm run db:docs`. Do not edit by hand. Links to the organization and to people
 are left out: every table has them.
 
 ## Approved orders and shipments
@@ -29,6 +29,8 @@ erDiagram
   purchase_orders ||--o{ ops_order_revision : "po_id"
   sales_orders ||--o{ ops_order_revision : "so_id"
   users ||--o{ ops_order_source : "closed_by"
+  md_cur ||--o{ ops_return_note : "currency"
+  ops_shipment_return ||--o{ ops_return_note : "shipment_id"
   ops_contract ||--o{ ops_service_bill : "contract_id"
   ops_contract_price ||--o{ ops_service_bill : "price_id"
   ops_service_bill ||--o{ ops_service_bill_event : "bill_id"

@@ -56,6 +56,8 @@ const REMIND: Record<string, string> = {
   USE_INVOICE: 'Take the new invoice into the customs value of the declaration',
   ENTER_COSTS: 'Enter the customs expenses of the released import in landed cost',
   TAKE_INTO_STOCK: 'Take the unloaded goods into stock on their declaration',
+  RETURN_NOTE: 'Enter the credit or debit note of the returned goods',
+  RETURN_SETTLE: 'Pay or set off the credit or debit note of the return',
 }
 const ONE: Partial<Record<Kind, string>> = {
   BACK: 'Correct the data that Customs sent back',

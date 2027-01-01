@@ -4,7 +4,11 @@ import { statusLook } from './statuses'
 const ARRIVED = ['ARRIVED', 'AT_CUSTOMS', 'CLEARED', 'DELIVERED']
 
 export const hasArrived = (s: Ship) => ARRIVED.includes(s.status)
-export const statusOf = (s: Ship) => statusLook(s.status)
+/** An own status of the Portal Super Admin comes first, with the status of the app below it */
+export function statusOf({ status, own }: Pick<Ship, 'status' | 'own'>) {
+  const app = statusLook(status)
+  return own ? { label: own.name, color: own.color ?? app.color, below: app.label } : { ...app, below: null }
+}
 
 /** How much of the journey is done, 0 to 1: the steps, with the part of the sea, air or road leg the carrier made */
 export function journeyDone(s: Ship, carrier: Carrier | null): number {

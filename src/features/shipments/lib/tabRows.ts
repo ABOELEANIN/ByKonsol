@@ -101,7 +101,7 @@ const containers = (a: Answer) => [
   table(
     'containers',
     'CONTAINERS',
-    ['CONTAINER', 'SIZE', 'SEAL NO', 'GROSS KG', 'ARRIVED', 'LEFT', 'RETURNED', 'WAITS AT', 'WHY IT CANNOT LEAVE'],
+    ['CONTAINER', 'SIZE', 'SEAL NO', 'GROSS KG', 'ARRIVED', 'DEPARTED', 'RETURNED', 'WAITS AT', 'WHY IT CANNOT LEAVE'],
     'No container is entered for this shipment yet.',
     a.rows,
     r => [

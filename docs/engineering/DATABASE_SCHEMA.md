@@ -1,6 +1,6 @@
 # Tables of customs, orders and work roles
 
-265 tables, made from the database after migration `20270102150000_mandates_trace_and_local_share` by `npm run db:docs`. Do not edit by hand. Every column with its type: run
+266 tables, made from the database after migration `20270102160000_own_statuses_fin_stock_and_return_money` by `npm run db:docs`. Do not edit by hand. Every column with its type: run
 [`scripts/db-dictionary.sql`](../../scripts/db-dictionary.sql). Lots, recipes and landed cost runs are in `goods_services`, lists in `md`.
 
 ```mermaid
@@ -28,6 +28,7 @@ flowchart LR
 | `ops.shipment_order`      | 7       | The approved orders that a shipment starts from: purchase orders inbound, sales orders outbound.                                                                                                       |
 | `ops.shipment_line`       | 13      | Goods lines of a shipment, linked to PO/SO lines and to a consignment unit.                                                                                                                            |
 | `ops.shipment_line_event` | 13      | How much of an order line was picked, packed, sent, delivered and sent back. A mistake is taken back by a second row. Only added to.                                                                   |
+| `ops.return_note`         | 19      | The credit or debit notes of goods that came back or went back, and when each was paid or set off.                                                                                                     |
 | `ops.line_departure`      | 10      | What of a line of a shipment left with a departure (milestone, leg, completion), and how much of it was free to go at that moment. Append only                                                         |
 | `ops.movement_incident`   | 16      | Goods that left although they were held: when, how much, why they were held, who wrote it down, and how another person settled it. It gives no right to ship, declare, claim or close anything         |
 | `ops.service_bill`        | 22      | What a line, port or forwarder billed for one consignment, beside what the price of the contract gives. A bill that differs is no cost before a second person accepted it or an amount was agreed.     |

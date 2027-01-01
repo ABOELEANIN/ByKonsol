@@ -44,7 +44,7 @@ export type StockLot = {
   held?: number
 }
 export type Site = { code: string; name: string | null; customs: boolean }
-/** The goods of an unloaded LIN come into stock with their GRN number and lot numbers */
+/** The goods of an unloaded LIN, and of a FIN without Customs, come into stock with their GRN number and lot numbers */
 export type Receipt = { waits: boolean; earlier: boolean; may: boolean; sites: Site[]; site: string | null }
 export type Warehouse = {
   kind: 'LOAD' | 'UNLOAD'

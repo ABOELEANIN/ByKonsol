@@ -7,6 +7,9 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- An own logistics status that the Portal Super Admin added shows on My MAP too, in the lists and on the card of the shipment, with the status of the app below it.
+- An organization without Customs brings the goods of an unloaded foreign inbound shipment into stock on the page WAREHOUSE, with the GRN and lot numbers.
+- A return has MONEY OF THE RETURN: what the goods are worth at the prices of the first order, the credit or debit notes, and when each was paid or set off against another invoice. OPEN STEPS reminds of a missing or open note.
 - COMPLIANCE & DISPUTES keeps the mandate of each customs broker with its first and last day. The app reminds before it ends, names a broker that works without one, and shows the mandate on the shipment.
 - MATERIAL TRACE shows what the warehouse did with a lot: loaded, put aside, usable again, thrown away and corrected.
 - A support programme can ask for a local share of the goods. EXPECTED SUPPORT works the share out from the lots of each export, and a claim is not sent when it is too low.

@@ -747,6 +747,7 @@ read | ops.organization_category | SLDI
 read | ops.packing_row | SL
 read | ops.party_route | SLDI
 read | ops.provider_mode | SLDI
+read | ops.return_note | SL
 read | ops.service_bill | SL
 read | ops.service_bill_event | SL
 read | ops.shipment_cargo | SLDIU

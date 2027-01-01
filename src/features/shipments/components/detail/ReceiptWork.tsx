@@ -1,5 +1,5 @@
 'use client'
-// The goods of an unloaded LIN wait for their GRN number and lot numbers; then they are in stock (docs/adr/0085).
+// The goods of an unloaded LIN, and of a FIN without Customs (docs/adr/0117), wait for their GRN number and lot numbers; then they are in stock (docs/adr/0085).
 import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { Btn } from '@/shared/ui/kit'

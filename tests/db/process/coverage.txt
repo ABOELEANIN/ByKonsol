@@ -83,3 +83,4 @@ customs finance | 95 | ^(public\.fn_finance_(home|rules|file|figures_save|pay|pa
 compliance and disputes | 95 | ^(public\.fn_(compliance_register|dispute_(save|step)|finding_save|mandate_save)|cst\.(fn_(register|brokers|mandate_of|line_local_pct|compliance_person)|trg_dispute_number))$
 reconciliation | 95 | ^(public\.fn_(reconciliation|guarantee_statement_save)|cst\.fn_(guarantee_used|reconciliation_rows|reconciliation_on))$
 dashboard | 95 | ^(public\.fn_(key_figures|customs_report)|cst\.fn_(key_figures|report_(days|lists|sums)|egp_rates|agreement_lines|last_day_level))$
+money of a return and stock of a FIN | 95 | ^(public\.fn_return_(money|note_save)|ops\.fn_(return_worth|may_return_money|return_money_state)|goods_services\.fn_(receipt_by_grn|received))$
