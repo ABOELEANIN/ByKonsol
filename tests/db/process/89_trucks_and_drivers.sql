@@ -62,8 +62,8 @@ select t.ok('trucks', 'a refrigerated truck keeps its temperature, and nobody ha
 reset role;
 
 -- the vehicles of Master Data, by VARIANT CODE (docs/adr/0124)
-select t.ok('trucks', 'pickups, vans, rigid trucks and trailers travel by DOM, FTL and GRP; only cargo vans by FEX and DEX; a tractor unit alone by none',
-  (select string_agg(mot_code || ':' || n, ' ' order by mot_code) from (select f.mot_code, string_agg(distinct left(f.code, 2), ',' order by left(f.code, 2)) as n from ops.freight_type f where f.basis = 'TRUCK' group by 1) x) = 'DEX:VN DOM:PU,RT,TR,VN FEX:VN FTL:PU,RT,TR,VN GRP:PU,RT,TR,VN'
+select t.ok('trucks', 'pickups, vans, rigid trucks and trailers travel by DOMT, IFTL and IGRP; only cargo vans by FEXP and DEXP; a tractor unit alone by none',
+  (select string_agg(mot_code || ':' || n, ' ' order by mot_code) from (select f.mot_code, string_agg(distinct left(f.code, 2), ',' order by left(f.code, 2)) as n from ops.freight_type f where f.basis = 'TRUCK' group by 1) x) = 'DEXP:VN DOMT:PU,RT,TR,VN FEXP:VN IFTL:PU,RT,TR,VN IGRP:PU,RT,TR,VN'
   and not exists (select 1 from ops.freight_type f where f.code in ('TMN', 'DBB', 'JMB', 'JMC', 'TRO', 'TRC', 'T45')));
 insert into md.vfm (tenant_id, row_key, vfm_code, vehicle_class, vfm_name) values (t.id('NILE'), 'RTEG', 'RTEG', 'Rigid truck', 'Egypt rigid');
 insert into md.vhc (tenant_id, row_key, vhc_code, base_code, vfm_code, vhc_name, vhc_config, length_cm, width_cm, util_kg) values (t.id('NILE'), 'RTEGJM-DY42', 'RTEGJM-DY42', 'RTEGJM', 'RTEG', 'Jumbo', 'Day cab', 400, 200, 3000), (t.id('NILE'), 'RTEGJM-XC42', 'RTEGJM-XC42', 'RTEGJM', 'RTEG', 'Jumbo', 'Extended cab', null, null, null);
@@ -71,5 +71,5 @@ set role authenticated;
 select t.as_person('manager');
 select t.ok('trucks', 'the window of the vehicles has each vehicle once with its variants; a payload or size nobody knows is left out, never a number', (select count(*) = 1 from jsonb_array_elements(public.fn_vehicles() -> 'vehicles') v where v ->> 'code' = 'RTEGJM')
   and (select v -> 'variants' = '[{"end": "DY42", "name": "Day cab", "kg": 3000, "size": [400, 200, null]}, {"end": "XC42", "name": "Extended cab"}]' from jsonb_array_elements(public.fn_vehicles() -> 'vehicles') v where v ->> 'code' = 'RTEGJM')
-  and public.fn_vehicles() -> 'classes' @> '[{"code": "VN", "modes": ["DEX", "DOM", "FEX", "FTL", "GRP"]}, {"code": "TU", "modes": []}]', public.fn_vehicles()::text);
+  and public.fn_vehicles() -> 'classes' @> '[{"code": "VN", "modes": ["DEXP", "DOMT", "FEXP", "IFTL", "IGRP"]}, {"code": "TU", "modes": []}]', public.fn_vehicles()::text);
 reset role;

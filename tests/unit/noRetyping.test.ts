@@ -172,7 +172,7 @@ it('a refused profile says why and keeps the form', async () => {
 })
 
 const from: FromShipment = {
-  ...{ shipment: 's1', reference: 'FIN-FCL-0001', incoterm: 'FOB', mode: 'OFR', load: 'FCL', from: 'ITGOA' },
+  ...{ shipment: 's1', reference: 'FIN-OFCL-0001', incoterm: 'FOB', mode: 'OFRT', load: 'OFCL', from: 'ITGOA' },
   ...{ to: 'EGALY', carrier: 'Blue Line', vessel: 'Aurora', voyage: '12', bill: 'BL-1', acid: '123', ucr: null },
   ...{ company: 'Nile Pumps', regime: 'MNLD', facility: null, party: 'Pump Works', makers: ['Pump Works'] },
   ...{ dates: { etd: null, atd: '2026-12-01', eta: '2026-12-20', ata: null } },

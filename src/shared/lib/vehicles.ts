@@ -32,14 +32,14 @@ const KINDS: Record<string, Kind> = { CN: 'CONTAINER', UL: 'ULD' }
 /** What a code is, by its class */
 export const kindOf = (code: string): Kind => KINDS[code.slice(0, 2)] ?? 'VEHICLE'
 const TAKES: Record<string, Kind> = {
-  ...{ DOM: 'VEHICLE', FTL: 'VEHICLE', GRP: 'VEHICLE', FEX: 'VEHICLE', DEX: 'VEHICLE' },
-  ...{ FCL: 'CONTAINER', CNS: 'CONTAINER', AFR: 'ULD' },
+  ...{ DOMT: 'VEHICLE', IFTL: 'VEHICLE', IGRP: 'VEHICLE', FEXP: 'VEHICLE', DEXP: 'VEHICLE' },
+  ...{ OFCL: 'CONTAINER', OCNS: 'CONTAINER', ACAO: 'ULD' },
 }
 /** What a mode of transport is loaded in: vehicles, containers or unit load devices; the same as ops.freight_type in the database */
 export const kindFor = (mot: string | null | undefined): Kind | undefined => TAKES[mot ?? '']
 /** Parcels travel in vans only */
 export const fitsMode = (code: string, mot: string) =>
-  isVehicle(code) && kindOf(code) === kindFor(mot) && (code.startsWith('VN') || !['FEX', 'DEX'].includes(mot))
+  isVehicle(code) && kindOf(code) === kindFor(mot) && (code.startsWith('VN') || !['FEXP', 'DEXP'].includes(mot))
 
 /** The vehicle and its variant behind a code; nothing while the list is not there */
 export function vehicleOf(all: Vehicles | null, code: string) {

@@ -1,5 +1,5 @@
 -- THE TENDER, the third part of THE PLAN (docs/adr/0039): each service has a contract, a tariff or a spot quote; spot quotes are asked in a tender with a number, from at
--- most five service providers that work with the mode of transport. P-FIN (LCL to EGALY, services SRV-DTRK and SRV-IPKG) comes from 86_shipment_services.sql.
+-- most five service providers that work with the mode of transport. P-FIN (OLCL to EGALY, services SRV-DTRK and SRV-IPKG) comes from 86_shipment_services.sql.
 set client_min_messages = warning;
 create function t.tender(k text) returns jsonb language sql stable as $$ select public.fn_shipment_tender(t.id(k)) $$;
 create function t.rated(k text, item text) returns jsonb language sql stable as $$ select e from jsonb_array_elements(t.tender(k) -> 'services') e where e ->> 'item' = rated.item $$;
@@ -49,7 +49,7 @@ set session_replication_role = origin;
 set role authenticated;
 select t.refused('tender of a shipment', 'Purchasing chooses no rate', t.rate_services('P-FIN', '{}'), 'Only the Logistics team');
 select t.refused('tender of a shipment', 'Purchasing makes no tender', t.make_tender('P-FIN', '{SRV-DTRK}', '{T-SEA}'), 'Only the Logistics team');
-select t.refused('tender of a shipment', 'nor sets modes of transport', format('select public.fn_provider_modes_save(%L, %L)', t.id('rel T-SEA'), '{LCL}'), 'Only the Logistics team');
+select t.refused('tender of a shipment', 'nor sets modes of transport', format('select public.fn_provider_modes_save(%L, %L)', t.id('rel T-SEA'), '{OLCL}'), 'Only the Logistics team');
 select t.as_person('other_manager');
 select t.ok('tender of a shipment', 'another organization sees nothing', t.tender('P-FIN') is null and public.fn_provider_modes(t.id('rel T-SEA')) is null);
 select t.refused('tender of a shipment', 'and makes no tender', t.make_tender('P-FIN', '{SRV-DTRK}', '{T-SEA}'), 'Shipment not found');
@@ -57,15 +57,15 @@ select t.refused('tender of a shipment', 'and makes no tender', t.make_tender('P
 -- ---------- service providers by mode of transport ----------
 select t.as_person('manager');
 select t.refused('tender of a shipment', 'a mode of transport that does not exist', format('select public.fn_provider_modes_save(%L, %L)', t.id('rel T-SEA'), '{ZZZ}'), 'Choose the mode');
-do $$ begin perform public.fn_provider_modes_save(t.id('rel T-SEA'), '{LCL,FCL}'), public.fn_provider_modes_save(t.id('rel T-AIR'), '{AFR,LCL}'), public.fn_provider_modes_save(t.id('rel T-AIR'), '{AFR}'); end $$;
-select t.ok('tender of a shipment', 'the modes of a service provider are kept', public.fn_provider_modes(t.id('rel T-SEA')) - 'carrier' = '{"may": true, "provider": true, "modes": ["FCL", "LCL"]}' and public.fn_provider_modes(t.id('rel T-AIR')) -> 'modes' = '["AFR"]');
+do $$ begin perform public.fn_provider_modes_save(t.id('rel T-SEA'), '{OLCL,OFCL}'), public.fn_provider_modes_save(t.id('rel T-AIR'), '{APAX,OLCL}'), public.fn_provider_modes_save(t.id('rel T-AIR'), '{APAX}'); end $$;
+select t.ok('tender of a shipment', 'the modes of a service provider are kept', public.fn_provider_modes(t.id('rel T-SEA')) - 'carrier' = '{"may": true, "provider": true, "modes": ["OFCL", "OLCL"]}' and public.fn_provider_modes(t.id('rel T-AIR')) -> 'modes' = '["APAX"]');
 select t.ok('tender of a shipment', 'those of the mode are offered, those without a setting are marked', t.offered_providers('P-FIN') like '%T-4? T-5? T-6? T-NEW? T-SEA%' and t.offered_providers('P-FIN') not like '%T-AIR%', t.offered_providers('P-FIN'));
 
 -- ---------- the tender ----------
 select t.refused('tender of a shipment', 'no service', t.make_tender('P-FIN', '{}', '{T-SEA}'), 'at least one service for');
 select t.refused('tender of a shipment', 'nobody to ask', t.make_tender('P-FIN', '{SRV-DTRK}', '{}'), 'at least one service provider');
 select t.refused('tender of a shipment', 'a provider of another mode', t.make_tender('P-FIN', '{SRV-DTRK}', '{T-AIR}'), 'providers from the list');
-do $$ begin perform t.do(format('select public.fn_provider_modes_save(%L, %L)', t.id('rel T-AIR'), '{AFR,LCL}')); end $$;
+do $$ begin perform t.do(format('select public.fn_provider_modes_save(%L, %L)', t.id('rel T-AIR'), '{APAX,OLCL}')); end $$;
 select t.refused('tender of a shipment', 'six providers', t.make_tender('P-FIN', '{SRV-DTRK}', '{T-SEA,T-AIR,T-NEW,T-4,T-5,T-6}'), 'five service providers at most');
 do $$ begin perform t.do(t.make_tender('P-FIN', '{SRV-DTRK}', '{T-SEA,T-AIR,T-NEW,T-4,T-5}')); perform t.do(t.make_tender('P-FIN', '{SRV-IPKG}', '{T-SEA}')); end $$;
 select t.ok('tender of a shipment', 'each tender has the next number of the organization', t.tender('P-FIN') #>> '{tenders,0,no}' ~ '^[A-Z0-9]{3}-TND-0002$' and t.tender('P-FIN') #>> '{tenders,1,no}' ~ '-TND-0001$' and t.rated('P-FIN', 'SRV-DTRK') ->> 'tender' ~ '-0001$', (t.tender('P-FIN') -> 'tenders')::text);
@@ -73,7 +73,7 @@ select t.ok('tender of a shipment', 'with its services and its providers in the 
 select t.refused('tender of a shipment', 'one open tender for a service', t.make_tender('P-FIN', '{SRV-DTRK}', '{T-SEA}'), 'cancel the tender first');
 select t.refused('tender of a shipment', 'a tendered service gets no contract', t.rate_services('P-FIN', jsonb_build_object('SRV-DTRK', t.id('C-GOOD'), 'SRV-IPKG', 'SPOT')), 'cancel the tender first');
 select t.refused('tender of a shipment', 'and stays on the shipment', t.choose_services('P-FIN', 'I:SRV-IPKG'), 'cancel the tender first');
-select t.refused('tender of a shipment', 'the mode of transport stays too', t.to_plan('P-FIN', 'FCL', 'P-DELTA', 'P-OWN', '{"pol": "EGSOK", "pod": "EGALY", "pof": "EGALY"}'), 'cancel the tender first');
+select t.refused('tender of a shipment', 'the mode of transport stays too', t.to_plan('P-FIN', 'OFCL', 'P-DELTA', 'P-OWN', '{"pol": "EGSOK", "pod": "EGALY", "pof": "EGALY"}'), 'cancel the tender first');
 do $$ begin perform t.do(format('select public.fn_tender_cancel(%L, %L)', t.id('P-FIN'), t.tender('P-FIN') #>> '{tenders,1,id}')); end $$;
 select t.refused('tender of a shipment', 'a tender is cancelled once', format('select public.fn_tender_cancel(%L, %L)', t.id('P-FIN'), t.tender('P-FIN') #>> '{tenders,1,id}'), 'not open any more');
 do $$ begin perform t.do(t.make_tender('P-FIN', '{SRV-DTRK}', '{T-SEA}')); end $$;

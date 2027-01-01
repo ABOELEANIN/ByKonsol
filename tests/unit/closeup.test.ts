@@ -346,7 +346,7 @@ describe('the real models', () => {
       'truck-trgcds',
       'truck-trgcdv',
     ])
-    expect(known('DEX', 9)).toBe('truck-vnsvcr')
+    expect(known('DEXP', 9)).toBe('truck-vnsvcr')
     expect(known('PUEGDB-SC42', 30)).toBe('truck-puegdb')
     expect(known('TRGCDV-AX03', 3, 'Frozen fish')).toBe('truck-trgcdv')
     const planes = (units: number) =>
@@ -490,7 +490,7 @@ describe('the real models', () => {
   it('a container and a ULD are their own models, and stand nowhere else', () => {
     const boxes = ['CNDYGP-45HC', 'ULPPMC-MDQA']
     for (const more of [{ type: 'place' as const, kind: 'PORT' }, { vtype: 'General cargo' }]) {
-      const st = stageOf(openReal(spec({ ...more, cargo: [{ ...cargo('A', 2), load: 'FCL', boxes }] }), here))
+      const st = stageOf(openReal(spec({ ...more, cargo: [{ ...cargo('A', 2), load: 'OFCL', boxes }] }), here))
       expect(st.skins.filter(k => k.ref === 'A').map(k => k.load)).toEqual(boxes)
     }
   })
@@ -498,12 +498,12 @@ describe('the real models', () => {
   it('each load type stands in its place, on the way and at a port, also from simple shapes', () => {
     const load = (ref: string, load: string, mode: string, more = {}) => ({ ...cargo(ref, 1, mode), load, ...more })
     const all = [
-      load('LCL', 'LCL', 'SEA'),
-      load('CNS', 'CNS', 'SEA', { boxes: ['CNDYGP-40HC'] }),
-      load('LTL', 'LTL', 'LAND'),
-      load('FCL', 'FCL', 'SEA', { units: 2, boxes: ['CNDYGP-20ST', 'CNDYGP-40HC'] }),
+      load('OLCL', 'OLCL', 'SEA'),
+      load('OCNS', 'OCNS', 'SEA', { boxes: ['CNDYGP-40HC'] }),
+      load('ILTL', 'ILTL', 'LAND'),
+      load('OFCL', 'OFCL', 'SEA', { units: 2, boxes: ['CNDYGP-20ST', 'CNDYGP-40HC'] }),
     ]
-    const air = [{ ...cargo('AFR', 1, 'AIR'), written: '2,400 kg' }]
+    const air = [{ ...cargo('APAX', 1, 'AIR'), written: '2,400 kg' }]
     const yard = (_: Three, names: string[]) =>
       names.map(n => ({
         ...model(n),

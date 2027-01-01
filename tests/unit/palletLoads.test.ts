@@ -21,8 +21,8 @@ it('the types of the containers are read from the equipment of a shipment', () =
 })
 
 describe('by sea', () => {
-  it('FCL shows each container as its own type, and says them', () => {
-    const { cargo } = travels(ship({ load: 'FCL', equipment: '(5/CNDYGP-20ST, 1/CNCLRF-40HC)' }), carrier('VESSEL'))
+  it('OFCL shows each container as its own type, and says them', () => {
+    const { cargo } = travels(ship({ load: 'OFCL', equipment: '(5/CNDYGP-20ST, 1/CNCLRF-40HC)' }), carrier('VESSEL'))
     expect([cargo[0].units, cargo[0].label]).toEqual([6, '5/CNDYGP-20ST, 1/CNCLRF-40HC · 2,400 kg'])
     expect(loadName('C40', cargo[0], 'CNCLRF-40HC')).toBe('CNCLRF-40HC')
     expect(loadNames('ship-container-feeder', cargo)).toEqual([
@@ -50,18 +50,18 @@ describe('by sea', () => {
     model.scene.add(new THREE.Group())
     const loads: Record<string, RealModel> = {}
     for (const file of types.flatMap(filesOf)) loads[file] = model
-    addContainers(THREE, loads, [{ load: 'FCL', boxes: types }])
+    addContainers(THREE, loads, [{ load: 'OFCL', boxes: types }])
     expect(types.filter(t => !loads[t])).toEqual([])
   })
   it('without known types the number of containers counts', () =>
-    expect(waits(ship({ load: 'FCL', containers: ['A', 'B', 'C', 'D', 'E'] }))).toMatchObject({ units: 5, boxes: [] }))
-  it('LCL is one container with one pallet, CNS is one with several', () => {
-    const [lcl, cns] = ['LCL', 'CNS'].map(load => waits(ship({ load, containers: ['A'] })))
+    expect(waits(ship({ load: 'OFCL', containers: ['A', 'B', 'C', 'D', 'E'] }))).toMatchObject({ units: 5, boxes: [] }))
+  it('OLCL is one container with one pallet, OCNS is one with several', () => {
+    const [lcl, cns] = ['OLCL', 'OCNS'].map(load => waits(ship({ load, containers: ['A'] })))
     expect([lcl.units, containerOf(lcl), containerOf(cns), containerOf(cns, 'CNDYGP-40HC')]).toEqual([
       ...[1, 'open-lcl', 'open-cns', 'open-cns-40'],
     ])
     const loads: Record<string, RealModel> = {}
-    addContainers(THREE, loads, [lcl, cns, { load: 'CNS', boxes: ['CNDYGP-40HC'] }])
+    addContainers(THREE, loads, [lcl, cns, { load: 'OCNS', boxes: ['CNDYGP-40HC'] }])
     const pallets = Object.values(loads).map(({ scene }) => {
       let n = 0
       scene.traverse(o => o instanceof THREE.Mesh && o.material.name === 'goods' && n++)
@@ -71,7 +71,7 @@ describe('by sea', () => {
   })
   it('containers go on a ship for containers', () => {
     const on = (load: string, type: string) => modelNames(travels(ship({ load }), carrier('VESSEL', type)))[0]
-    expect([on('LCL', 'Bulk carrier'), on('FCL', 'Ro-Ro'), on('CNS', 'Reefer')]).toEqual([
+    expect([on('OLCL', 'Bulk carrier'), on('OFCL', 'Ro-Ro'), on('OCNS', 'Reefer')]).toEqual([
       ...['ship-container-feeder', 'ship-container-feeder', 'ship-reefer'],
     ])
   })
@@ -81,17 +81,21 @@ describe('at a cross-border customs site', () => {
   const border = { ...place, kind: 'CUSTOMS' }
   const at = (s: Partial<Ship>, where = border) =>
     closeUpSpec('k', [ship({ mode: 'LAND', packages: 90, ...s })], null, where)!
-  it('the cargo stays inside its truck: FTL full, LTL one pallet, GRP several', () => {
-    const units = ['FTL', 'LTL', 'GRP'].map(load => at({ load }).cargo[0])
+  it('the cargo stays inside its truck: IFTL full, ILTL one pallet, IGRP several', () => {
+    const units = ['IFTL', 'ILTL', 'IGRP'].map(load => at({ load }).cargo[0])
     expect(units.map(c => [c.trucks, c.units])).toEqual([
       [[''], 14],
       [[''], 1],
       [[''], 6],
     ])
-    expect(modelNames(at({ load: 'FTL' }))).toContain('truck-trgcdv')
+    expect(modelNames(at({ load: 'IFTL' }))).toContain('truck-trgcdv')
   })
   it('a train, a ship and a truck at another place bring none', () => {
-    const others = [at({ load: 'FTL', mots: ['RAIL'] }), at({ mode: 'SEA', load: 'FCL' }), at({ load: 'FTL' }, place)]
+    const others = [
+      at({ load: 'IFTL', mots: ['RAIL'] }),
+      at({ mode: 'SEA', load: 'OFCL' }),
+      at({ load: 'IFTL' }, place),
+    ]
     expect(others.map(o => [o.cargo[0].trucks, modelNames(o).includes('truck-trgcdv')])).toEqual(
       others.map(() => [undefined, false]),
     )
@@ -99,19 +103,19 @@ describe('at a cross-border customs site', () => {
 })
 
 describe('by land and air', () => {
-  it('LTL is one pallet and GRP several, in a closed trailer', () => {
+  it('ILTL is one pallet and IGRP several, in a closed trailer', () => {
     const spec = (load: string) => travels(ship({ mode: 'LAND', load, packages: 90 }), carrier('TRUCK'))
-    expect(['LTL', 'GRP'].map(l => [modelNames(spec(l)), spec(l).cargo[0].units])).toEqual([
+    expect(['ILTL', 'IGRP'].map(l => [modelNames(spec(l)), spec(l).cargo[0].units])).toEqual([
       [['truck-trgcdv', 'cargo-pallet'], 1],
       [['truck-trgcdv', 'cargo-pallet'], 6],
     ])
     // a truck of its own stays that truck
-    expect(modelNames(travels(ship({ mode: 'LAND', load: 'LTL' }), carrier('TRUCK', 'PUEGDB-SC42')))[0]).toBe(
+    expect(modelNames(travels(ship({ mode: 'LAND', load: 'ILTL' }), carrier('TRUCK', 'PUEGDB-SC42')))[0]).toBe(
       'truck-puegdb',
     )
   })
   it('at a port or site only the pallets are seen', () => {
-    const [ltl, grp] = ['LTL', 'GRP'].map(load => waits(ship({ mode: 'LAND', load, packages: 5 })))
+    const [ltl, grp] = ['ILTL', 'IGRP'].map(load => waits(ship({ mode: 'LAND', load, packages: 5 })))
     expect([ltl, grp].map(c => [loadName('YARD', c), c.units])).toEqual([
       ['cargo-pallet', 1],
       ['cargo-pallet', 2],

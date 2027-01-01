@@ -10,7 +10,7 @@ create function t.auth_lines(k text) returns jsonb language sql stable security 
 grant execute on all functions in schema t to public;
 
 -- ---------- the file opens with the shipment ----------
-select t.ship_of('A-FIN', 'FIN', 'FCL'), t.ship_of('A-FOU', 'FOU', 'FCL'), t.ship_of('A-LOU', 'LOU', 'DOM');
+select t.ship_of('A-FIN', 'FIN', 'OFCL'), t.ship_of('A-FOU', 'FOU', 'OFCL'), t.ship_of('A-LOU', 'LOU', 'DOMT');
 select t.ok('customs file with the shipment', 'an import and an export have a file at once', (t.auth_file('A-FIN')).id is not null and (t.auth_file('A-FOU')).id is not null);
 select t.ok('customs file with the shipment', 'a mainland shipment has none', (t.auth_file('A-LOU')).id is null);
 update public.shipments set status = 'CANCELLED' where id = t.id('A-FIN');

@@ -43,7 +43,7 @@ const unloaded: Warehouse = {
 }
 const entry: Entry = {
   ...{ id: 'e1', kind: 'LOADING', back: false, qty: -5, damaged: 0, day: '2026-12-29', at: '2026-12-29T08:00:00Z' },
-  ...{ paper: 'GDN-1', why: null, by: 'Sam', shipment: 's1', ref: 'NIL-LOU-DOM-0001' },
+  ...{ paper: 'GDN-1', why: null, by: 'Sam', shipment: 's1', ref: 'NIL-LOU-DOMT-0001' },
 }
 const kept: Lot = {
   ...{ item: 'A', name: 'Pumps', uom: 'PCS', lot: 'L-1', site: 'MAIN', day: '2026-12-01', source: 'RECEIPT' },
@@ -177,7 +177,7 @@ it('the tab STOCK shows a lot with its history, and records what happens to it',
   db({ 'rpc.fn_stock_home': stock, 'rpc.fn_stock_step': 'e2' })
   const page = await partOf(StockByLot, {})
   await page.unfold()
-  for (const said of ['32 PCS usable', '3 PCS in quarantine', 'Maker A', 'Without a paper', 'NIL-LOU-DOM-0001'])
+  for (const said of ['32 PCS usable', '3 PCS in quarantine', 'Maker A', 'Without a paper', 'NIL-LOU-DOMT-0001'])
     expect(page.text()).toContain(said)
   await page.press('CORRECT THE QUANTITY')
   await fill(page, 'QUANTITY', '-2')

@@ -212,8 +212,8 @@ describe('the map', () => {
     expect(p.text()).toContain('Nile')
     await p.show({ m: { ...m, narrow: true, view: '3D', home: { ports: [] } } })
     expect(p.text()).toContain('Vessel')
-    await p.show({ m: { ...m, ships: [{ id: 's1', load: 'GRP' }] } })
-    expect(p.text()).toContain('GRP-CONSOLIDATION IN A FULL TRUCK')
+    await p.show({ m: { ...m, ships: [{ id: 's1', load: 'IGRP' }] } })
+    expect(p.text()).toContain('IGRP-CONSOLIDATION IN A FULL TRUCK')
   })
   it('a button opens it, on a wide screen beside the list and above the replay', async () => {
     const setLegendOpen = vi.fn()

@@ -201,13 +201,13 @@ describe('the jobs of a service provider', () => {
   it('leaves out what is not known of the shipment', () => {
     const facts = factsOf({
       module: 'FIN',
-      mot: 'FCL',
+      mot: 'OFCL',
       route: route.slice(1, 3),
       acids: [{ name: 'x', no: '1' }],
     } as unknown as Job)
     expect(facts).toEqual([
       ...[
-        ['Mode', 'FIN · FCL'],
+        ['Mode', 'FIN · OFCL'],
         ['Port of loading', 'Port A'],
         ['Port of discharge', 'Port B'],
         ['ACID', '1'],

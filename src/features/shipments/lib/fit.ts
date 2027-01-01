@@ -1,4 +1,4 @@
-// Advice on weight and volume where equipment is chosen (docs/adr/0128). It never refuses: the Logistics team decides.
+// Advice on weight and volume where equipment is chosen (docs/adr/0134). It never refuses: the Logistics team decides.
 import { isVehicle, vehicleOf, type Variant, type Vehicles } from '@/shared/lib/vehicles'
 import { sumOf, type RequestFacts } from './load'
 

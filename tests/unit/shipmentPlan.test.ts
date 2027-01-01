@@ -13,7 +13,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }), use
 
 const site = (id: string, name: string) => ({ id, name, kind: 'WHS', place: 'Izmir, TR' })
 const route = {
-  ...{ mot: 'FCL', origin: 'o2', pol: 'TRIZM', pot: 'GRPIR', pod: 'EGALY' },
+  ...{ mot: 'OFCL', origin: 'o2', pol: 'TRIZM', pot: 'GRPIR', pod: 'EGALY' },
   ...{ pof: 'EGCAI', destination: 'd1' },
 }
 const PLAN: ShipmentPlan = {
@@ -22,7 +22,7 @@ const PLAN: ShipmentPlan = {
   ...{ from: 'Delta', to: 'Nile' },
   origins: [site('o1', 'Mill'), site('o2', 'Warehouse')],
   destinations: [site('d1', 'Factory')],
-  routes: [route, { ...route, mot: 'AFR', origin: 'o1' }],
+  routes: [route, { ...route, mot: 'APAX', origin: 'o1' }],
 }
 const places = [{ code: 'EGCAI', name: 'Cairo', country: 'EG', country_name: 'Egypt', office_code: '201' }]
 type Props = { shipmentId: string; plan: ShipmentPlan | null }
@@ -56,18 +56,18 @@ it('shows the ports of a shipment from abroad, none at home, and nothing about t
 it('starts from the saved route of the vendor, takes another one, and saves what stands in the boxes', async () => {
   await open({ routes: [route] })
   await page.press('PLAN THE ROUTE')
-  expect(boxes()).toEqual(['0', 'FCL', 'o2', 'd1'])
+  expect(boxes()).toEqual(['0', 'OFCL', 'o2', 'd1'])
   await page.leave()
   await open()
   await page.press('PLAN THE ROUTE')
   expect(boxes()).toEqual(['', '', '', 'd1'])
   await page.type('1', 'select')
-  expect(boxes()).toEqual(['1', 'AFR', 'o1', 'd1'])
+  expect(boxes()).toEqual(['1', 'APAX', 'o1', 'd1'])
   await page.press('Save as the usual route of this vendor')
   await page.press('SAVE')
   expect(sent()).toEqual({
     ...{
-      mot: 'AFR',
+      mot: 'APAX',
       origin: 'o1',
       pol: 'TRIZM',
       pot: 'GRPIR',
@@ -82,42 +82,42 @@ it('starts from the saved route of the vendor, takes another one, and saves what
 })
 
 it('a vendor with a route for each mode of transport: the boxes follow the mode that is chosen', async () => {
-  const air = { ...route, mot: 'AFR', origin: 'o1', pol: 'TRIST', pod: 'EGCAI' }
-  const any = { ...route, mot: 'LCL', origin: null, pol: 'TRMER' }
+  const air = { ...route, mot: 'APAX', origin: 'o1', pol: 'TRIST', pod: 'EGCAI' }
+  const any = { ...route, mot: 'OLCL', origin: null, pol: 'TRMER' }
   await open({ routes: [route, air, any] })
   await page.press('PLAN THE ROUTE')
   expect(boxes()).toEqual(['', '', '', 'd1'])
-  const mode = 'select:has(option[value=AFR])'
-  await page.type('AFR', mode)
-  expect(boxes()).toEqual(['1', 'AFR', 'o1', 'd1'])
+  const mode = 'select:has(option[value=APAX])'
+  await page.type('APAX', mode)
+  expect(boxes()).toEqual(['1', 'APAX', 'o1', 'd1'])
   // a route that leaves the origin facility open
-  await page.type('LCL', mode)
-  expect(boxes()).toEqual(['2', 'LCL', 'o1', 'd1'])
+  await page.type('OLCL', mode)
+  expect(boxes()).toEqual(['2', 'OLCL', 'o1', 'd1'])
   // no route by courier: the ports of the route before it do not stay
-  await page.type('FEX', mode)
-  expect(boxes()).toEqual(['', 'FEX', 'o1', 'd1'])
+  await page.type('FEXP', mode)
+  expect(boxes()).toEqual(['', 'FEXP', 'o1', 'd1'])
   await page.press('SAVE')
-  expect(sent()).toMatchObject({ mot: 'FEX', pol: '', pot: '', pod: '', pof: '' })
+  expect(sent()).toMatchObject({ mot: 'FEXP', pol: '', pot: '', pod: '', pof: '' })
   await page.leave()
-  await open({ routes: [route, air], mot: 'AFR' })
+  await open({ routes: [route, air], mot: 'APAX' })
   await page.press('PLAN THE ROUTE')
-  expect(boxes()).toEqual(['1', 'AFR', 'o1', 'd1'])
+  expect(boxes()).toEqual(['1', 'APAX', 'o1', 'd1'])
 })
 
 it('without a saved route: the only facility is chosen already, a mainland shipment sends no ports', async () => {
   await open({ module: 'LIN', abroad: false, routes: [], pol: 'EGALY' })
   await page.press('PLAN THE ROUTE')
   expect(boxes()).toEqual(['', '', 'd1'])
-  await page.type('DOM', 'select')
+  await page.type('DOMT', 'select')
   await page.press('SAVE')
-  expect(sent()).toMatchObject({ mot: 'DOM', pol: '', destination: 'd1', keep: false })
+  expect(sent()).toMatchObject({ mot: 'DOMT', pol: '', destination: 'd1', keep: false })
 })
 
 it('a shipment at home shows its truck beside the mode of transport, when it is known', async () => {
-  await open({ module: 'LOU', abroad: false, mot: 'DOM', truck: 'RTEGJM-DY42' })
-  for (const text of ['DOM-MAINLAND TRUCK', 'TRUCK TYPE', 'RTEGJM-DY42']) expect(page.at.textContent).toContain(text)
+  await open({ module: 'LOU', abroad: false, mot: 'DOMT', truck: 'RTEGJM-DY42' })
+  for (const text of ['DOMT-MAINLAND TRUCK', 'TRUCK TYPE', 'RTEGJM-DY42']) expect(page.at.textContent).toContain(text)
   await page.leave()
-  await open({ module: 'LOU', abroad: false, mot: 'DOM' })
+  await open({ module: 'LOU', abroad: false, mot: 'DOMT' })
   expect(page.at.textContent).not.toContain('TRUCK TYPE')
 })
 

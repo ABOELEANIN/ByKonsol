@@ -40,8 +40,8 @@ const ids = (list: Ship[]) => list.map(s => s.id)
 
 describe('filters of My MAP', () => {
   const s = ship('1', {
-    category: 'OFR',
-    load: 'CNS',
+    category: 'OFRT',
+    load: 'OCNS',
     module: 'FIN',
     shipper: 'Lotus',
     consignee: 'Nile',
@@ -55,10 +55,10 @@ describe('filters of My MAP', () => {
     [{ dir: 'IMPORT' }, true],
     [{ dir: 'EXPORT' }, false],
     [{ mode: 'AIR' }, false],
-    [{ mode: 'OFR' }, true],
+    [{ mode: 'OFRT' }, true],
     [{ q: 'sea' }, true],
-    [{ load: 'CNS' }, true],
-    [{ load: 'FCL' }, false],
+    [{ load: 'OCNS' }, true],
+    [{ load: 'OFCL' }, false],
     [{ q: 'consolidation' }, true],
     [{ module: 'FOU' }, false],
     [{ partner: 'Lotus' }, true],
@@ -75,9 +75,9 @@ describe('filters of My MAP', () => {
 
   it('a shipment is found under its own master category only', () => {
     const by = (mode: string, category: string | null) => passes(ship('9', { category }), { ...NONE, mode })
-    expect(by('IRF', 'IRF')).toBe(true)
-    expect(by('DRF', 'IRF')).toBe(false)
-    expect(by('OFR', null)).toBe(false)
+    expect(by('IRFT', 'IRFT')).toBe(true)
+    expect(by('DRFT', 'IRFT')).toBe(false)
+    expect(by('OFRT', null)).toBe(false)
     expect(by('', null)).toBe(true)
   })
 
@@ -190,7 +190,7 @@ describe('what is drawn on My MAP', () => {
 
   it('lists the choices once and in order', () => {
     const c = choicesOf([
-      ship('1', { module: 'FOU', shipper: 'B', consignee: 'A', load: 'LCL', origin_code: 'X', origin: 'Zeta' }),
+      ship('1', { module: 'FOU', shipper: 'B', consignee: 'A', load: 'OLCL', origin_code: 'X', origin: 'Zeta' }),
       ship('2', { module: 'FIN', shipper: 'A', consignee: null as unknown as string, dest_code: 'Y', dest: 'Alpha' }),
     ])
     expect(c).toEqual({
@@ -225,31 +225,31 @@ describe('what is drawn on My MAP', () => {
 
   it('the flow narrows the load types, and the load type the equipment', () => {
     const ships = [
-      ship('1', { module: 'FIN', load: 'CNS', equipment: '(1/CNDYGP-40HC)' }),
-      ship('2', { module: 'FIN', load: 'FTL', equipment: '(1/TRGCDV-AX03)' }),
-      ship('3', { module: 'LIN', load: 'LTL', equipment: '(1/PUEGDB-SC42)' }),
+      ship('1', { module: 'FIN', load: 'OCNS', equipment: '(1/CNDYGP-40HC)' }),
+      ship('2', { module: 'FIN', load: 'IFTL', equipment: '(1/TRGCDV-AX03)' }),
+      ship('3', { module: 'LIN', load: 'ILTL', equipment: '(1/PUEGDB-SC42)' }),
       ship('4', { module: 'FIN', equipment: '(120/KGM)' }),
     ]
     const loads = (flow: string) => choicesOf(ships, flow).loads.map(l => (l.here ? l.code : l.code.toLowerCase()))
-    expect(loads('')).toEqual(['fcl', 'lcl', 'CNS', 'FTL', 'LTL', 'grp'])
-    expect(loads('FIN')).toEqual(['fcl', 'lcl', 'CNS', 'FTL', 'ltl', 'grp'])
-    expect(loads('LIN')).toEqual(['ftl', 'LTL', 'grp'])
+    expect(loads('')).toEqual(['ofcl', 'olcl', 'OCNS', 'IFTL', 'ILTL', 'igrp'])
+    expect(loads('FIN')).toEqual(['ofcl', 'olcl', 'OCNS', 'IFTL', 'iltl', 'igrp'])
+    expect(loads('LIN')).toEqual(['iftl', 'ILTL', 'igrp'])
     const types = (flow: string, load: string) => choicesOf(ships, flow, load).equipment.map(e => e.code)
-    expect(types('FIN', 'CNS')).toEqual(
+    expect(types('FIN', 'OCNS')).toEqual(
       'CNDYGP-20ST CNDYGP-40ST CNDYGP-40HC CNOPOT-20ST CNOPOT-40ST CNCLRF-20ST CNCLRF-40HC CNFLFR-20ST CNFLFR-40HC CNTKLQ-2024'.split(
         ' ',
       ),
     )
-    expect(types('FIN', 'FTL')).toEqual(['TRGCDV-AX03'])
-    expect(types('', 'FTL')).toEqual(['TRGCDV-AX03'])
-    expect(types('FIN', 'LCL')).toEqual(['CBM'])
+    expect(types('FIN', 'IFTL')).toEqual(['TRGCDV-AX03'])
+    expect(types('', 'IFTL')).toEqual(['TRGCDV-AX03'])
+    expect(types('FIN', 'OLCL')).toEqual(['CBM'])
     expect(types('LIN', '')).toEqual(['KGM', 'PUEGDB-SC42'])
     expect(types('FIN', '')).toEqual(expect.arrayContaining(['CNDYGP-40HC', 'CBM', 'KGM', 'TRGCDV-AX03']))
     expect(types('FIN', '')).not.toContain('PUEGDB-SC42')
     // what no longer fits is taken away, what fits stays
-    expect(keptChoices(ships, 'LIN', 'CNS', 'CNDYGP-40HC')).toEqual({ load: '', equipment: '' })
-    expect(keptChoices(ships, 'FIN', 'CNS', 'CNDYGP-40HC')).toEqual({ load: 'CNS', equipment: 'CNDYGP-40HC' })
-    expect(keptChoices(ships, '', 'FTL', 'CNDYGP-40HC')).toEqual({ load: 'FTL', equipment: '' })
+    expect(keptChoices(ships, 'LIN', 'OCNS', 'CNDYGP-40HC')).toEqual({ load: '', equipment: '' })
+    expect(keptChoices(ships, 'FIN', 'OCNS', 'CNDYGP-40HC')).toEqual({ load: 'OCNS', equipment: 'CNDYGP-40HC' })
+    expect(keptChoices(ships, '', 'IFTL', 'CNDYGP-40HC')).toEqual({ load: 'IFTL', equipment: '' })
   })
 
   it('draws the close-up of a carrier, a place and a clicked port', () => {
@@ -267,7 +267,7 @@ describe('what is drawn on My MAP', () => {
     const border = { cc: 'IL', name: 'Nizana', code: 'ILNZN' }
     const site = { place_code: 'EGAWJ', place: 'Al Awja', place_kind: 'CUSTOMS', lat: 30.9, lon: 34.4, border }
     const crossing = {
-      shipments: [ship('9', { mode: 'LAND', load: 'FTL', ...site })],
+      shipments: [ship('9', { mode: 'LAND', load: 'IFTL', ...site })],
       carriers: [],
     } as unknown as MapData
     const gate = { type: 'place' as const, key: 'EGAWJ' }

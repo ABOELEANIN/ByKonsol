@@ -2,7 +2,7 @@
 reset role;
 set client_min_messages = warning;
 create function t.sent_to(k text, module text, dest text, seaport_to text default 'EGALY') returns void language plpgsql security definer as $$ begin
-  perform t.ship_of(k, module, case when module in ('LIN', 'LOU') then 'DOM' else 'FCL' end);
+  perform t.ship_of(k, module, case when module in ('LIN', 'LOU') then 'DOMT' else 'OFCL' end);
   update public.shipments set port_of_loading = 'EGSOK', port_of_discharge = seaport_to where id = t.id(k);
   if dest is not null then insert into ops.shipment_plan (shipment_id, tenant_id, destination_site) values (t.id(k), t.id('NILE'), t.id(dest)); end if;
   insert into ops.milestone (shipment_id, tenant_id, event_code, actual_at, source) values (t.id(k), t.id('NILE'), 'DEPARTURE', now() - interval '9 days', 'MANUAL'), (t.id(k), t.id('NILE'), 'ARRIVAL', now() - interval '5 days', 'MANUAL')

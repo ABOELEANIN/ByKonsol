@@ -58,7 +58,7 @@ const WebLink = ({ address }: { address: string }) => (
     JSON fields become <code>{'{{trigger.field}}'}</code> placeholders, and a <code>reference</code> field names the
     shipment. <span>The field order_no names the approved order that the shipment starts from.</span>{' '}
     <span>
-      The field mode names the mode of transport, such as FCL or DOM; it stands in the reference that the app gives.
+      The field mode names the mode of transport, such as OFCL or DOMT; it stands in the reference that the app gives.
     </span>
   </div>
 )

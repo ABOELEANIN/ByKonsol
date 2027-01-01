@@ -27,7 +27,7 @@ it('a full yard has a place for every piece, and only pieces of one stack share 
 })
 it('the number stands on each container; a ULD has its weight on top; without a number only the weight of a shipment by air', () => {
   const box = (no: string | null, code: string, kg: number | null = 851) => ({ no, code, kg })
-  const ship = (s: Partial<Ship>) => ({ reference: 'A', mode: 'SEA', load: 'FCL', ...s }) as Ship
+  const ship = (s: Partial<Ship>) => ({ reference: 'A', mode: 'SEA', load: 'OFCL', ...s }) as Ship
   const specOf = (s: Ship) => closeUpSpec('k', [s], null, { name: 'P', kind: 'PORT' } as never)!.cargo[0]
   const sea = ship({ equipment: '(2/CNDYGP-40HC)', boxes: [box('DEMU3010363', 'CNDYGP-40HC'), box(null, '')] })
   expect(containersOf(sea).map(b => b.no)).toEqual(['DEMU3010363', null])

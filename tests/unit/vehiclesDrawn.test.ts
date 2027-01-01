@@ -12,7 +12,7 @@ import { spread, vehicleAt } from '@/features/my-map/lib/vehicleLabels'
 import { trucksOf, vehiclesAmong, vehiclesOf } from '@/features/my-map/lib/vehiclesOf'
 import { drawnVehicles } from '@/shared/lib/vehiclePictures'
 
-const ship = (s: Partial<Ship>) => ({ reference: 'A', mode: 'LAND', load: 'FTL', packages: 90, ...s }) as Ship
+const ship = (s: Partial<Ship>) => ({ reference: 'A', mode: 'LAND', load: 'IFTL', packages: 90, ...s }) as Ship
 const carrier = (c: Partial<Carrier> = {}) => ({ key: 't', kind: 'TRUCK', name: 'Truck 1', ...c }) as Carrier
 const site = (kind: string) => ({ name: 'Kerem Abu Salem', kind, sub: undefined, pin: undefined, country: 'EG' })
 const atBorder = (...all: Ship[]) => closeUpSpec('k', all, null, { ...site('CUSTOMS'), sub: 'TWIN|EG|IL|Kerem|ILKRM' })!
@@ -23,12 +23,12 @@ describe('the vehicles of a shipment', () => {
     expect(vehiclesOf(ship({ equipment: '(1/RTEGJM-DY42, 2/TRGCDV-AX03)', truck: 'PUEGDB-SC42' }))).toEqual([
       ...['RTEGJM-DY42', 'TRGCDV-AX03', 'TRGCDV-AX03'],
     ])
-    expect(vehiclesOf(ship({ truck: 'DEX' }))).toEqual(['DEX'])
+    expect(vehiclesOf(ship({ truck: 'DEXP' }))).toEqual(['DEXP'])
     // a parcel at home in a van of its own type; only without one in the van of the couriers
-    expect(vehiclesOf(ship({ equipment: '(1/VNGCPV-SC42)', truck: 'DEX' }))).toEqual(['VNGCPV-SC42'])
+    expect(vehiclesOf(ship({ equipment: '(1/VNGCPV-SC42)', truck: 'DEXP' }))).toEqual(['VNGCPV-SC42'])
     const none = ['(2/CNDYGP-40HC)', '(1/ULCAKE-LDQA)', '(12.24/CBM)', null].map(equipment => ship({ equipment }))
     expect(none.map(vehiclesOf)).toEqual([[], [], [], []])
-    expect(vehiclesAmong([ship({ truck: 'DEX' }), ship({ equipment: '(2/RTEGJM-DY42)' })]).trucks).toHaveLength(2)
+    expect(vehiclesAmong([ship({ truck: 'DEXP' }), ship({ equipment: '(2/RTEGJM-DY42)' })]).trucks).toHaveLength(2)
   })
   it('each has what the booking says about it, and nothing is made up', () => {
     const own = (no: string | null, code: string) => ({ no, code, driver: 'Magdy', phone: '+20 160', kg: 231 })
@@ -41,7 +41,7 @@ describe('the vehicles of a shipment', () => {
     expect(trucksOf(ship({ equipment: '(1/PUEGTM-SC42)', trucks: [own('T 3', '')] }))[0]).toMatchObject({
       ...{ no: 'T 3', code: 'PUEGTM-SC42' },
     })
-    expect(trucksOf(ship({ load: 'LTL', equipment: '(3/CBM)', trucks: [own('T 4', '')] }))[0].no).toBe('T 4')
+    expect(trucksOf(ship({ load: 'ILTL', equipment: '(3/CBM)', trucks: [own('T 4', '')] }))[0].no).toBe('T 4')
     expect(trucksOf(ship({ equipment: null }))).toEqual([])
   })
   it('every vehicle gets its part of the cargo in turn', () => {
@@ -84,7 +84,7 @@ describe('the vehicles of a shipment', () => {
       const names = modelNames(atBorder(ship({ equipment: `(1/${code})` })))
       expect(names[1]).toBe(model)
     }
-    const two = atBorder(ship({ equipment: '(1/RTEGJM-DY42, 1/PUEGTM-SC42)' }), ship({ reference: 'B', load: 'LTL' }))
+    const two = atBorder(ship({ equipment: '(1/RTEGJM-DY42, 1/PUEGTM-SC42)' }), ship({ reference: 'B', load: 'ILTL' }))
     expect(two.cargo.map(c => c.trucks)).toEqual([['RTEGJM-DY42', 'PUEGTM-SC42'], ['']])
     expect(trucksIn(modelNames(two)).slice(0, 3)).toEqual(['truck-rtegjm', 'truck-puegtm', 'truck-trgcdv'])
   })

@@ -44,9 +44,9 @@ const EXPORT_BOXES = BOXES.flatMap(([k, label, kind]): [Key, string, Kind][] => 
   ]
 })
 const IMPORT_NOTE =
-  'My MAP counts these days from the actual arrival: demurrage until the containers leave the port, then detention until they are returned. The free days count for both together. An FCL import without a contract or values here follows the standard tariff.'
+  'My MAP counts these days from the actual arrival: demurrage until the containers leave the port, then detention until they are returned. The free days count for both together. An OFCL import without a contract or values here follows the standard tariff.'
 const EXPORT_NOTE =
-  'My MAP counts detention from the day the empty containers were picked up and storage from the day the full containers entered the port, both until they are loaded on the vessel. Each has its own free days. An FCL export without a contract or values here follows the standard tariff.'
+  'My MAP counts detention from the day the empty containers were picked up and storage from the day the full containers entered the port, both until they are loaded on the vessel. Each has its own free days. An OFCL export without a contract or values here follows the standard tariff.'
 /** The owner gave no standard tariff for these lengths (docs/adr/0126) */
 const WITHOUT_TARIFF = ['10', '30', '53']
 const NO_TARIFF =
@@ -99,7 +99,7 @@ const NoTariff = ({ size }: { size: unknown }) =>
     <p style={{ gridColumn: '1 / -1', margin: 0, fontSize: 13, color: '#D97706' }}>{NO_TARIFF}</p>
   )
 
-/** Free days, storage and their prices of an import, or of an FCL export at the port of loading. */
+/** Free days, storage and their prices of an import, or of an OFCL export at the port of loading. */
 export default function PortDaysCard({
   shipmentId,
   days,

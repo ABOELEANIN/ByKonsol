@@ -19,15 +19,15 @@ grant execute on all functions in schema t to public;
 set role authenticated;
 -- ---------- approved carriers ----------
 select t.as_person('purchaser');
-select t.refused('quotes of a tender', 'Purchasing approves no carrier', format('select public.fn_carrier_modes_save(%L, %L)', t.id('rel T-5'), '{LCL}'), 'Only the Logistics team');
+select t.refused('quotes of a tender', 'Purchasing approves no carrier', format('select public.fn_carrier_modes_save(%L, %L)', t.id('rel T-5'), '{OLCL}'), 'Only the Logistics team');
 select t.as_person('manager');
 do $$ begin perform public.fn_tender_cancel(t.id('P-FIN'), t.tender_of('P-FIN', 'SRV-DTRK')); perform t.do(t.make_tender('P-FIN', '{SRV-DTRK}', '{T-SEA,T-4}')); end $$;
 select t.refused('quotes of a tender', 'nothing is sent before a carrier is approved', t.send('P-FIN', 'SRV-DTRK', 'PROVIDER', '{}', 24), 'No carrier .2PL. is approved');
-do $$ begin perform public.fn_carrier_modes_save(t.id('rel T-SEA'), '{LCL,CNS}'), public.fn_carrier_modes_save(t.id('rel T-5'), '{LCL}'), public.fn_carrier_modes_save(t.id('rel T-6'), '{LCL}'), public.fn_carrier_modes_save(t.id('rel T-NEW'), '{LCL}'), public.fn_carrier_modes_save(t.id('rel T-AIR'), '{AFR}'); end $$;
-select t.ok('quotes of a tender', 'an approval stands beside the modes it quotes for', public.fn_provider_modes(t.id('rel T-SEA')) @> '{"modes": ["FCL", "LCL"], "carrier": ["CNS", "LCL"]}', public.fn_provider_modes(t.id('rel T-SEA'))::text);
-do $$ begin perform public.fn_provider_modes_save(t.id('rel T-SEA'), '{FCL}'), public.fn_carrier_modes_save(t.id('rel T-SEA'), '{LCL}'); end $$;
-select t.ok('quotes of a tender', 'each of the two changes alone', public.fn_provider_modes(t.id('rel T-SEA')) - 'may' - 'provider' = '{"modes": ["FCL"], "carrier": ["LCL"]}' and (select count(*) from ops.provider_mode where provider_organization_id = t.id('T-SEA')) = 2);
-do $$ begin perform public.fn_provider_modes_save(t.id('rel T-SEA'), '{FCL,LCL}'); end $$;
+do $$ begin perform public.fn_carrier_modes_save(t.id('rel T-SEA'), '{OLCL,OCNS}'), public.fn_carrier_modes_save(t.id('rel T-5'), '{OLCL}'), public.fn_carrier_modes_save(t.id('rel T-6'), '{OLCL}'), public.fn_carrier_modes_save(t.id('rel T-NEW'), '{OLCL}'), public.fn_carrier_modes_save(t.id('rel T-AIR'), '{APAX}'); end $$;
+select t.ok('quotes of a tender', 'an approval stands beside the modes it quotes for', public.fn_provider_modes(t.id('rel T-SEA')) @> '{"modes": ["OFCL", "OLCL"], "carrier": ["OCNS", "OLCL"]}', public.fn_provider_modes(t.id('rel T-SEA'))::text);
+do $$ begin perform public.fn_provider_modes_save(t.id('rel T-SEA'), '{OFCL}'), public.fn_carrier_modes_save(t.id('rel T-SEA'), '{OLCL}'); end $$;
+select t.ok('quotes of a tender', 'each of the two changes alone', public.fn_provider_modes(t.id('rel T-SEA')) - 'may' - 'provider' = '{"modes": ["OFCL"], "carrier": ["OLCL"]}' and (select count(*) from ops.provider_mode where provider_organization_id = t.id('T-SEA')) = 2);
+do $$ begin perform public.fn_provider_modes_save(t.id('rel T-SEA'), '{OFCL,OLCL}'); end $$;
 select t.ok('quotes of a tender', 'the approved carriers of the mode are listed', (select string_agg(e ->> 'name', ' ' order by e ->> 'name') from jsonb_array_elements(t.tender('P-FIN') -> 'carriers') e) = 'T-5 T-6 T-NEW T-SEA', (t.tender('P-FIN') -> 'carriers')::text);
 select t.ok('quotes of a tender', 'one that is only a carrier is not asked for quotes', t.offered_providers('P-FIN') !~ 'T-5|T-6|T-NEW', t.offered_providers('P-FIN'));
 
@@ -41,7 +41,7 @@ select t.refused('quotes of a tender', 'only approved ones', t.send('P-FIN', 'SR
 reset role;
 select t.freight('SRV-DTRK');
 set role authenticated;
-select t.ok('quotes of a tender', 'the equipment types of the mode of transport are listed', (t.tender('P-FIN') -> 'types') @> '[{"code": "<02CBM", "basis": "M3"}, {"code": ">10CBM"}]' and jsonb_array_length(t.tender('P-FIN') -> 'types') = 4 and (select string_agg(mot_code || ':' || n, ' ' order by mot_code) from (select mot_code, count(*) n from ops.freight_type group by 1) x) = 'AFR:47 CNS:36 DEX:83 DOM:2153 FCL:36 FEX:83 FTL:2153 GRP:2153 LCL:4 LTL:4');
+select t.ok('quotes of a tender', 'the equipment types of the mode of transport are listed', (t.tender('P-FIN') -> 'types') @> '[{"code": "<02CBM", "basis": "M3"}, {"code": ">10CBM"}]' and jsonb_array_length(t.tender('P-FIN') -> 'types') = 4 and (select string_agg(mot_code || ':' || n, ' ' order by mot_code) from (select mot_code, count(*) n from ops.freight_type group by 1) x) = 'ACAO:41 APAX:6 DEXP:83 DOMT:2153 FEXP:83 IFTL:2153 IGRP:2153 ILTL:4 OCNS:36 OFCL:36 OLCL:4');
 select t.refused('quotes of a tender', 'freight is asked for equipment types', t.send('P-FIN', 'SRV-DTRK', 'PROVIDER', '{}', 24, '{}'), 'Select the equipment types');
 select t.refused('quotes of a tender', 'those of its mode of transport', t.send('P-FIN', 'SRV-DTRK', 'PROVIDER', '{}', 24, '{CNDYGP-40HC}'), 'of this mode of transport');
 select t.as_person('purchaser');
@@ -59,7 +59,7 @@ select t.ok('quotes of a tender', 'one that is not asked sees nothing', (select 
 select t.refused('quotes of a tender', 'and answers nothing', t.quote('SRV-DTRK', t.answer_of('Q-1', jsonb_build_array(t.carrier_offer('T-5')))), 'was not found');
 select t.as_person('sea_person');
 select t.ok('quotes of a tender', 'one that is asked sees its requests and a message', (select count(*) from public.fn_my_tenders() where is_open and from_name = 'Nile Foods' and tender_no ~ '-TND-') = 2 and (select count(*) from public.workflow_notifications where title = 'Request for a spot quote') = 2);
-select t.ok('quotes of a tender', 'with the route, the goods and the carriers to offer', public.fn_my_tender(t.tender_of('P-FIN', 'SRV-DTRK')) @> '{"mot": "LCL", "abroad": true, "choice": "LOGISTICS", "carriers": [{"name": "T-5"}, {"name": "T-6"}], "services": [{"item": "SRV-DTRK"}], "offers": []}' and jsonb_array_length(public.fn_my_tender(t.tender_of('P-FIN', 'SRV-DTRK')) -> 'route') >= 4, public.fn_my_tender(t.tender_of('P-FIN', 'SRV-DTRK'))::text);
+select t.ok('quotes of a tender', 'with the route, the goods and the carriers to offer', public.fn_my_tender(t.tender_of('P-FIN', 'SRV-DTRK')) @> '{"mot": "OLCL", "abroad": true, "choice": "LOGISTICS", "carriers": [{"name": "T-5"}, {"name": "T-6"}], "services": [{"item": "SRV-DTRK"}], "offers": []}' and jsonb_array_length(public.fn_my_tender(t.tender_of('P-FIN', 'SRV-DTRK')) -> 'route') >= 4, public.fn_my_tender(t.tender_of('P-FIN', 'SRV-DTRK'))::text);
 select t.ok('quotes of a tender', 'not who else is asked, nor the shipment itself', public.fn_my_tender(t.tender_of('P-FIN', 'SRV-DTRK'))::text !~ 'T-4' and (select count(*) from ops.tender) = 0 and (select count(*) from public.shipments where id = t.id('P-FIN')) = 0);
 select t.ok('quotes of a tender', 'a free choice is among all approved carriers', jsonb_array_length(public.fn_my_tender(t.tender_of('P-FIN', 'SRV-IPKG')) -> 'carriers') = 4);
 select t.refused('quotes of a tender', 'missing: ' || what, t.quote('SRV-DTRK', p), message) from (values

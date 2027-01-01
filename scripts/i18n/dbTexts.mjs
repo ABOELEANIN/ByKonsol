@@ -1,6 +1,7 @@
 // Reads the messages that the functions of the database can show on a screen (refusals, answers and notes), from a rebuilt
 // database. A changing part (%, %s) becomes {a}, {b}, …, the way the translations write it.
 import { execFileSync } from 'node:child_process'
+import { MODE_CODE } from './texts.mjs'
 
 const FUNCTIONS = `select json_agg(json_build_object('fn', n.nspname || '.' || p.proname, 'body', p.prosrc))
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -128,7 +129,7 @@ export function dbTexts(database) {
     for (const text of joinedTexts(body)) add(fn, text)
     for (const text of sentences(body)) add(fn, text)
   }
-  for (const { at, code } of ask(CODES)) keep(at, code.replace(/_/g, ' ').toUpperCase())
+  for (const { at, code } of ask(CODES)) if (!MODE_CODE.test(code)) keep(at, code.replace(/_/g, ' ').toUpperCase())
   for (const { at, name } of ask(NAMES)) keep(at, name)
   return [...texts.values()]
 }

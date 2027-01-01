@@ -36,7 +36,7 @@ const none: Details = {
   ...{ confirmation: null, loading: null },
 }
 const travel = {
-  ...{ load: null, mot: 'DOM', category: null, route: [], now: none, folder: 't1', side: 'CONSIGNEE' as const },
+  ...{ load: null, mot: 'DOMT', category: null, route: [], now: none, folder: 't1', side: 'CONSIGNEE' as const },
   parties: [
     { id: 'p1', name: 'Cairo Store', loading: null },
     { id: 'p2', name: 'Giza Store', loading: null },
@@ -58,7 +58,7 @@ const mine = (more: Partial<MyBooking> = {}): MyBooking => ({
   ...{
     ...travel,
     id: 's1',
-    ref: 'EZN-LOU-DOM-0078',
+    ref: 'EZN-LOU-DOMT-0078',
     from: 'Nile',
     equipment: '(1/PUEGDB-SC42, 1/RTEGJM-DY42)',
     booking: asked,

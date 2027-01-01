@@ -26,7 +26,7 @@ function Words({ kg, m3 }: Fit) {
 }
 
 /** The weight and the volume of the goods beside what the chosen equipment carries, and how many of it they need.
- *  Advice only: whoever plans may take more, and nothing is refused (docs/adr/0128). */
+ *  Advice only: whoever plans may take more, and nothing is refused (docs/adr/0134). */
 export function FitAdvice({
   requests,
   used,

@@ -28,7 +28,7 @@ vi.mock('next/navigation', () => ({
 }))
 
 const facts = (n: number, more: Partial<RequestFacts> = {}): RequestFacts => ({
-  ...{ id: `r${n}`, ref: `NIL-SRQ-000${n}`, module: 'FIN', mot: 'FCL', country: 'CN', party: `Vendor ${n}` },
+  ...{ id: `r${n}`, ref: `NIL-SRQ-000${n}`, module: 'FIN', mot: 'OFCL', country: 'CN', party: `Vendor ${n}` },
   ...{ at: '2026-12-27T10:00:00Z', pol: 'CNSHA', pod: 'EGALY', from: null, to: null, kg: 1200, m3: 1.5, lines: 1 },
   orders: [`PO-${n}`],
   ...more,
@@ -40,7 +40,7 @@ const open = (n: number, more: Partial<OpenRequest> = {}): OpenRequest => ({
 const box = (code: string) => ({ code, whole: true })
 const choices = (requests: OpenRequest[], more: Partial<LoadChoices> = {}): LoadChoices => ({
   ...{ may: true, requests, loads: [] },
-  equipment: { FCL: [], AFR: [{ code: 'KGM', whole: false }] },
+  equipment: { OFCL: [], APAX: [{ code: 'KGM', whole: false }] },
   ...more,
 })
 const rate = (code: string, qty: number | null) => ({
@@ -91,7 +91,7 @@ it('adds up the volume or weight, as long as every request says it', () => {
 it('puts only requests of the same way on one shipment', () => {
   expect(fits(facts(1), [])).toBe(true)
   expect(fits(facts(1), [facts(2)])).toBe(true)
-  for (const other of [{ mot: 'LCL' }, { country: 'IN' }, { pod: 'EGDAM' }, { module: 'FOU' }])
+  for (const other of [{ mot: 'OLCL' }, { country: 'IN' }, { pod: 'EGDAM' }, { module: 'FOU' }])
     expect(fits(facts(1, other), [facts(2)])).toBe(false)
 })
 
@@ -100,7 +100,9 @@ const boxOf = (page: { at: Element }, name: string) =>
 const click = (el: HTMLElement) => act(async () => el.click())
 
 it('loads a request with one service provider and opens the shipment', async () => {
-  db({ 'rpc.fn_load_submit': load({ status: 'DONE', shipment: { id: 's1', ref: 'NIL-FIN-FCL-0001', equipment: '' } }) })
+  db({
+    'rpc.fn_load_submit': load({ status: 'DONE', shipment: { id: 's1', ref: 'NIL-FIN-OFCL-0001', equipment: '' } }),
+  })
   const page = await partOf(NewLoad, { choices: choices([open(1), open(2, { missing: 'TENDER' })]), first: 'r1' })
   expect(boxOf(page, 'NIL-SRQ-0001').checked).toBe(true)
   expect(boxOf(page, 'NIL-SRQ-0002').disabled).toBe(true)
@@ -166,7 +168,7 @@ it('gives the number when the Logistics team submits again', async () => {
   db({
     'rpc.fn_load_step': load({
       status: 'DONE',
-      shipment: { id: 's1', ref: 'NIL-FIN-FCL-0001', equipment: '(2/CNDYGP-20ST)' },
+      shipment: { id: 's1', ref: 'NIL-FIN-OFCL-0001', equipment: '(2/CNDYGP-20ST)' },
     }),
   })
   const page = await partOf(LoadForm, { load: load({ status: 'ASSIGNED', provider: 'A', may: true }) })
@@ -197,8 +199,8 @@ it('tells on a request where it stands', async () => {
   expect((await cardOf(asked({ missing: 'MOVEMENT' }))).text()).toContain('Needs THE MOVEMENT')
   expect((await cardOf(asked({ load: { id: 'l1', status: 'SENT' } }))).text()).toContain('It waits until')
   expect((await cardOf(asked({ load: { id: 'l1', status: 'ASSIGNED' } }))).text()).toContain('is assigned')
-  const loaded = asked({ shipment: { id: 's1', ref: 'NIL-FIN-FCL-0001', equipment: '(2/CNDYGP-20ST)' } })
-  expect((await cardOf(loaded)).text()).toContain('NIL-FIN-FCL-0001(2/CNDYGP-20ST)')
+  const loaded = asked({ shipment: { id: 's1', ref: 'NIL-FIN-OFCL-0001', equipment: '(2/CNDYGP-20ST)' } })
+  expect((await cardOf(loaded)).text()).toContain('NIL-FIN-OFCL-0001(2/CNDYGP-20ST)')
 })
 
 it('shows on a shipment the rates offered beside the equipment that was used', async () => {
@@ -216,9 +218,9 @@ it('the card THE SHIPMENT shows the picture of its mode of transport, a neutral 
     const card = await partOf(LoadCard, { id: 'r1', load, way })
     return card.at.querySelector('[data-icon]')?.getAttribute('data-icon')
   }
-  expect(await pictureOf({ mot: 'DEX', truck: null })).toBe('mode-dex')
-  expect(await pictureOf({ mot: 'FCL', truck: 'TRGCDV-AX03' })).toBe('load-fcl')
-  expect(await pictureOf({ mot: 'DOM', truck: 'RTEGJM-DY42' })).toBe('truck-rtegjm')
+  expect(await pictureOf({ mot: 'DEXP', truck: null })).toBe('mode-dex')
+  expect(await pictureOf({ mot: 'OFCL', truck: 'TRGCDV-AX03' })).toBe('load-fcl')
+  expect(await pictureOf({ mot: 'DOMT', truck: 'RTEGJM-DY42' })).toBe('truck-rtegjm')
   expect(await pictureOf({ mot: null, truck: null })).toBe('the-shipment')
   expect(await pictureOf(null)).toBe('the-shipment')
 })

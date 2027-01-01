@@ -7,13 +7,13 @@ const CONTAINERS = [
   ...['CNDYGP-20ST', 'CNDYGP-40ST', 'CNDYGP-40HC', 'CNOPOT-20ST', 'CNOPOT-40ST'],
   ...['CNCLRF-20ST', 'CNCLRF-40HC', 'CNFLFR-20ST', 'CNFLFR-40HC', 'CNTKLQ-2024'],
 ]
-/** The containers, then the units of what fills no container or truck: CBM (LCL, LTL), KGM (by air and express). The
+/** The containers, then the units of what fills no container or truck: CBM (OLCL, ILTL), KGM (by air and express). The
  *  vehicles and the unit load devices are not here: there are more than 2,000 of them (vehicles.ts). */
 export const EQUIPMENT_CODES = [...CONTAINERS, 'CBM', 'KGM']
 /** What each load type travels in between two countries; the same as ops.freight_type in the database */
 const ABROAD_EQUIPMENT: Record<string, string[]> = {
-  ...{ FCL: CONTAINERS, CNS: CONTAINERS, LCL: ['CBM'] },
-  LTL: ['CBM'],
+  ...{ OFCL: CONTAINERS, OCNS: CONTAINERS, OLCL: ['CBM'] },
+  ILTL: ['CBM'],
 }
 /** The load types of a flow: at home only those of trucks. Without a flow all of them. */
 export const loadsOf = (flow: string) => LOAD_TYPES.filter(t => !isHome(flow) || t.mode === 'LAND').map(t => t.code)

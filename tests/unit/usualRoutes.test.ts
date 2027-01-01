@@ -13,13 +13,13 @@ vi.mock('@/infra/supabase/client', () => ({ createClient: () => backend.is }))
 
 const site = (id: string, name: string) => ({ id, name, kind: 'WHS', place: 'Izmir, TR' })
 const sea = {
-  ...{ id: 'r1', module: 'FIN', mot: 'FCL', origin: 'p1', pol: 'TRIZM', pot: 'GRPIR', pod: 'EGALY' },
+  ...{ id: 'r1', module: 'FIN', mot: 'OFCL', origin: 'p1', pol: 'TRIZM', pot: 'GRPIR', pod: 'EGALY' },
   ...{ pof: 'EGCAI', destination: 'o1' },
 }
 const ROUTES: UsualRoutes = {
   ...{ may: true, kinds: ['FIN', 'LIN', 'FOU'] },
   ...{ own: [site('o1', 'Factory')], party: [{ ...site('p1', 'Mill'), kinds: ['FIN', 'FOU'] }] },
-  routes: [sea, { ...sea, id: 'r2', mot: 'AFR', pof: null, origin: null }],
+  routes: [sea, { ...sea, id: 'r2', mot: 'APAX', pof: null, origin: null }],
 }
 let server: ReturnType<typeof fakeDb>
 let page: Awaited<ReturnType<typeof partOf<object>>>
@@ -62,8 +62,8 @@ afterEach(() => page.leave())
 
 it('shows a route for each mode of transport, and only the Logistics team changes them', async () => {
   await open()
-  expect(page.text()).toMatch(/Usual routes · 2.*FCL-FULL CONTAINER LOADMill → TRIZM → GRPIR → EGALY → Factory/)
-  expect(page.text()).toContain('AFR-AIRFREIGHT')
+  expect(page.text()).toMatch(/Usual routes · 2.*OFCL-FULL CONTAINER LOADMill → TRIZM → GRPIR → EGALY → Factory/)
+  expect(page.text()).toContain('APAX-AIRFREIGHT ON PASSENGER AIRCRAFT')
   expect(page.text()).not.toContain('Incoterm')
   await page.leave()
   await open({ may: false })
@@ -75,7 +75,7 @@ it('adds a route: the facilities and the ports follow the kind of shipment', asy
   await open()
   await page.press('+ Add route')
   expect((page.button('Save') as HTMLButtonElement).disabled).toBe(true)
-  await fill('MODE OF TRANSPORT', 'LCL')
+  await fill('MODE OF TRANSPORT', 'OLCL')
   await fill('ORIGIN FACILITY', 'p1')
   const filing = 'input[placeholder^="Search by name"]'
   await act(async () => page.at.querySelector<HTMLInputElement>(filing)?.focus())
@@ -92,16 +92,16 @@ it('adds a route: the facilities and the ports follow the kind of shipment', asy
   expect(box('ORIGIN FACILITY').value).toBe('')
   await fill('ORIGIN FACILITY', 'o1')
   await fill('DESTINATION FACILITY', 'p1')
-  await fill('MODE OF TRANSPORT', 'AFR')
+  await fill('MODE OF TRANSPORT', 'APAX')
   await page.press('Save')
-  expect(sent()).toMatchObject({ module: 'FOU', mot: 'AFR', origin: 'o1', destination: 'p1' })
+  expect(sent()).toMatchObject({ module: 'FOU', mot: 'APAX', origin: 'o1', destination: 'p1' })
   expect(page.button('Save')).toBeFalsy()
 })
 
 it('changes a route, keeps the boxes when it is refused, and asks before it deletes', async () => {
   await open()
   await page.press('Edit')
-  expect(box('MODE OF TRANSPORT').value).toBe('FCL')
+  expect(box('MODE OF TRANSPORT').value).toBe('OFCL')
   saved = false
   await page.press('Save')
   expect(sent()).toMatchObject(sea)

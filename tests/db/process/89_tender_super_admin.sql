@@ -10,7 +10,7 @@ set role authenticated;
 
 -- ---------- one service provider for a shipment, the case of the owner ----------
 select t.as_person('manager');
-do $$ begin perform t.request('SA-A', 'L-1', 3); perform t.agreed('SA-A', 'FCL', 'T-SEA', '{"CNDYGP-20ST": 1000}'); perform t.request('SA-B', 'L-1', 4); perform t.agreed('SA-B', 'FCL', 'T-4', '{"CNDYGP-20ST": 900}'); end $$;
+do $$ begin perform t.request('SA-A', 'L-1', 3); perform t.agreed('SA-A', 'OFCL', 'T-SEA', '{"CNDYGP-20ST": 1000}'); perform t.request('SA-B', 'L-1', 4); perform t.agreed('SA-B', 'OFCL', 'T-4', '{"CNDYGP-20ST": 900}'); end $$;
 select t.as_person('pa_super');
 select public.fn_act_as_manager_start(t.id('NILE'));
 select t.as_person('pa_super');

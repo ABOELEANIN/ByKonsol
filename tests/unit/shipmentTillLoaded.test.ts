@@ -33,7 +33,7 @@ const asked: NonNullable<Journey['booking']> = {
 }
 const confirmed = { ...asked, answered: '2026-12-28T12:00:00Z' }
 const shared = {
-  ...{ load: 'FCL', mot: 'FCL', category: null, route: [], now: details, folder: 't1', side: 'SHIPPER' as const },
+  ...{ load: 'OFCL', mot: 'OFCL', category: null, route: [], now: details, folder: 't1', side: 'SHIPPER' as const },
   ...{ parties, bills: [] as Bill[], bill_before: null, finished: false, running: true, open: true },
   acids: null as Journey['acids'],
   ucrd: null as Journey['ucrd'],
@@ -59,7 +59,7 @@ const journey = (more: Partial<Journey> = {}): Journey => ({
   ...more,
 })
 const mine = (more: Partial<MyBooking> = {}): MyBooking => ({
-  ...{ ...shared, id: 's1', ref: 'NIL-FIN-FCL-0001', from: 'Nile Foods', equipment: null, cargo: null, goods: [] },
+  ...{ ...shared, id: 's1', ref: 'NIL-FIN-OFCL-0001', from: 'Nile Foods', equipment: null, cargo: null, goods: [] },
   ...{ booking: asked, acids: [{ party: 'p1', name: 'Mill A', no: ACID }] },
   ...more,
 })

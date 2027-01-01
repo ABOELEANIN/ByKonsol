@@ -52,7 +52,7 @@ export type Contract = {
   currency: string
   /** A tariff of an authority, a port or a terminal, not a price that was agreed */
   is_tariff?: boolean
-  /** Which FCL shipments a standard tariff counts for */
+  /** Which OFCL shipments a standard tariff counts for */
   standard_for?: 'IMPORT' | 'EXPORT' | null
   /** Counts for every one of them without a contract, a chosen tariff or typed values */
   is_standard?: boolean
@@ -109,7 +109,7 @@ export const serviceName = (svc: string, c: Contract) =>
   svc === 'DDEM' && c.standard_for === 'EXPORT' ? 'Detention' : labelIn(SERVICE, svc)
 /** Which shipments a standard tariff counts for */
 export const standardName = (c: Contract) =>
-  c.standard_for === 'EXPORT' ? 'Standard for every FCL export' : 'Standard for every FCL import'
+  c.standard_for === 'EXPORT' ? 'Standard for every OFCL export' : 'Standard for every OFCL import'
 export const SIZE = [
   { value: '10', label: '10 ft' },
   { value: '20', label: '20 ft' },

@@ -103,7 +103,7 @@ reset role;
 select t.both_ways(true);
 select t.ok('modules', 'a partner without a country is offered while one of the two modules is on', ops.fn_flow_offered(t.id('NILE'), null, 'IN') and not ops.fn_flow_offered(t.id('NILE'), false, 'IN') and ops.fn_flow_offered(t.id('NILE'), true, 'IN'));
 select t.only('NILE', array['FIN', 'FOU', 'LIN', 'LOU']);
-select t.ship_of('M-FIN', 'FIN', 'FCL'), t.ship_of('M-FOU', 'FOU', 'FCL'), t.ship_of('M-LATE', 'FIN', 'FCL');
+select t.ship_of('M-FIN', 'FIN', 'OFCL'), t.ship_of('M-FOU', 'FOU', 'OFCL'), t.ship_of('M-LATE', 'FIN', 'OFCL');
 create temp table told_before as select count(*) as n from public.workflow_notifications where title = 'A shipment goes to customs';
 insert into ops.milestone (shipment_id, tenant_id, event_code, actual_at, source) select t.id(k), t.id('NILE'), 'DEPARTURE', now() - interval '3 days', 'MANUAL' from unnest(array['M-FIN', 'M-FOU', 'M-LATE']) k
   on conflict (shipment_id, event_code) do update set actual_at = excluded.actual_at;

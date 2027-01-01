@@ -15,7 +15,15 @@ const lines = [
   { ...goods, line_no: 2, quantity: 10, unit_price: 0.125, value: 1.25, net_kg: null, gross_kg: null },
 ]
 const papers = {
-  ...{ organization_id: 'o1', reference: 'S-1', incoterm: 'FOB', from: 'EGALY', to: 'FRMRS', mode: 'SEA', load: 'LCL' },
+  ...{
+    organization_id: 'o1',
+    reference: 'S-1',
+    incoterm: 'FOB',
+    from: 'EGALY',
+    to: 'FRMRS',
+    mode: 'SEA',
+    load: 'OLCL',
+  },
   ...{ vessel: 'Lotus', voyage: '7W', carrier: 'Line', transport_no: 'BL-9', departure: '2026-05-02T08:00:00Z' },
   ...{ acid: null, ucr: '2026000000000000019' },
   originals: 3,

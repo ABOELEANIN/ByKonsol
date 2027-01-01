@@ -14,7 +14,7 @@ vi.mock('@/infra/supabase/client', () => ({ createClient: () => backend.is }))
 vi.mock('@/shared/ui/CurrencySelect', () => ({ default: () => null }))
 
 const request = (more: Partial<MyTender> = {}): MyTender => ({
-  ...{ id: 't1', no: 'NIL-TND-0001', from: 'Nile Foods', module: 'FIN', mot: 'FCL', incoterm: 'FOB', abroad: true },
+  ...{ id: 't1', no: 'NIL-TND-0001', from: 'Nile Foods', module: 'FIN', mot: 'OFCL', incoterm: 'FOB', abroad: true },
   ...{ sent: '2026-12-27T10:00:00Z', due: '2026-12-28T10:00:00Z', hours: 24, open: true, choice: 'PROVIDER' },
   ...{
     ref: null,

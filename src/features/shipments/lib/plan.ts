@@ -14,7 +14,7 @@ export type Route = {
 }
 /** public.fn_shipment_plan */
 export type ShipmentPlan = Route & {
-  /** The truck of a DOM shipment, as far as it is known */
+  /** The truck of a DOMT shipment, as far as it is known */
   truck: string | null
   module: string
   /** FIN and FOU have ports, LIN and LOU have none */

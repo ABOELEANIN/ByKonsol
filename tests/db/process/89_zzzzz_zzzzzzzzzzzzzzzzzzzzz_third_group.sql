@@ -12,7 +12,7 @@ create function t.tg_note(k text, more jsonb default '{}') returns text language
 create function t.tg_money(k text default 'RT-BACK') returns jsonb language sql stable as $$ select public.fn_return_money(t.id(k)) $$;
 -- a foreign inbound shipment of 20 that customs released, without a declaration in the app
 create function t.tg_fin(k text) returns void language plpgsql security definer as $$ begin
-  perform t.ship_of(k, 'FIN', 'FCL');
+  perform t.ship_of(k, 'FIN', 'OFCL');
   insert into ops.shipment_line (shipment_id, tenant_id, po_line_id, quantity) select t.id(k), t.id('NILE'), l.id, 20 from public.purchase_order_lines l join public.purchase_orders o on o.id = l.order_id where o.tenant_id = t.id('NILE') and o.order_no = 'L-1' and l.line_no = 1;
   insert into ops.milestone (shipment_id, tenant_id, event_code, actual_at, source) values (t.id(k), t.id('NILE'), 'ARRIVAL', now() - interval '5 days', 'USER'), (t.id(k), t.id('NILE'), 'RELEASED', now() - interval '3 days', 'USER') on conflict (shipment_id, event_code) do update set actual_at = excluded.actual_at; end $$;
 grant execute on all functions in schema t to public;

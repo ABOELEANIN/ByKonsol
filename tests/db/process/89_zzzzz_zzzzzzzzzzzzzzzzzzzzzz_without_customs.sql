@@ -10,7 +10,7 @@ create function t.wc_export(k text, no text, value text, more jsonb default '{}'
   select format('select public.fn_export_record_save(%L, %L)', t.id(k), jsonb_build_object('no', no, 'currency', 'EGP', 'lines', jsonb_build_object(t.wc_line(k), jsonb_build_object('hs', '520811', 'value', value))) || more) $$;
 create function t.wc_row(no text) returns cst.declaration language sql stable security definer as $$ select d from cst.declaration d where d.declaration_no = no $$;
 create function t.wc_fou(k text, ucr text, line int default 1) returns void language plpgsql security definer as $$ begin
-  perform t.ship_of(k, 'FOU', 'FCL');
+  perform t.ship_of(k, 'FOU', 'OFCL');
   set local session_replication_role = replica; -- the order is an old one
   insert into ops.shipment_line (shipment_id, tenant_id, so_line_id, quantity, uom) select t.id(k), t.id('NILE'), l.id, 40, l.uom from public.sales_order_lines l join public.sales_orders o on o.id = l.order_id where o.tenant_id = t.id('NILE') and o.order_no = 'K-SO' and l.line_no = line;
   set local session_replication_role = origin;

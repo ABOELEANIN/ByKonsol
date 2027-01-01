@@ -21,7 +21,7 @@ const full: Details = {
   ...{ gate: '2026-12-30T10:00:00+00:00', etd: '2026-12-31T00:00:00+00:00', eta: '2027-01-20T00:00:00+00:00' },
 }
 const travel = {
-  ...{ load: 'FCL', mot: 'FCL', category: { code: 'OFR', name: 'Ocean Freight' } },
+  ...{ load: 'OFCL', mot: 'OFCL', category: { code: 'OFRT', name: 'Ocean Freight' } },
   route: [
     { point: 'POL', place: 'CNSHA' },
     { point: 'POD', place: 'EGALY' },
@@ -63,7 +63,7 @@ const mine = (more: Partial<MyBooking> = {}): MyBooking => ({
     ...papers,
     now: none,
     id: 's1',
-    ref: 'NIL-FIN-FCL-0001',
+    ref: 'NIL-FIN-OFCL-0001',
     from: 'Nile Foods',
     equipment: '(2/CNDYGP-20ST)',
   },
@@ -109,8 +109,8 @@ it('takes a day for departure and arrival, and an hour with the cut-offs only', 
 
 it('names the mode of transport with its master category from Master Data', async () => {
   const page = await card(journey())
-  expect(page.text()).toContain('MASTER CATEGORYOFR Ocean Freight')
-  expect(page.text()).toContain('MODE OF TRANSPORT (MOT)FCL')
+  expect(page.text()).toContain('MASTER CATEGORYOFRT Ocean Freight')
+  expect(page.text()).toContain('MODE OF TRANSPORT (MOT)OFCL')
   const other = await card(journey({ mot: 'RFC', category: null }))
   expect(other.text()).not.toContain('MASTER CATEGORY')
   expect(other.text()).toContain('MODE OF TRANSPORT (MOT)RFC')
@@ -208,7 +208,7 @@ it('lets the service provider confirm what was asked, as long as it is open', as
 })
 
 it('lists the requests in the portal with what is to be done', async () => {
-  const row = { id: 's1', reference: 'NIL-FIN-FCL-0001', from_name: 'Nile Foods', module: 'FIN', mot: 'FCL' }
+  const row = { id: 's1', reference: 'NIL-FIN-OFCL-0001', from_name: 'Nile Foods', module: 'FIN', mot: 'OFCL' }
   const one = {
     ...row,
     sent_at: '2026-12-28T10:00:00Z',
@@ -224,7 +224,7 @@ it('lists the requests in the portal with what is to be done', async () => {
     'CONFIRM THE BOOKING',
     'CLOSED',
     'ANSWERED',
-    'NIL-FIN-FCL-0001',
+    'NIL-FIN-OFCL-0001',
     'NIL-LCND-0001',
   ])
     expect(page.text()).toContain(part)

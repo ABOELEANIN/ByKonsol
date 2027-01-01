@@ -1,4 +1,4 @@
--- The standard tariff of demurrage and storage for every FCL import and export (docs/adr/0067). A rebuilt database has no currencies when the migration runs, so the tariff is made here.
+-- The standard tariff of demurrage and storage for every OFCL import and export (docs/adr/0067). A rebuilt database has no currencies when the migration runs, so the tariff is made here.
 reset role;
 set client_min_messages = warning;
 insert into md.cur (tenant_id, row_key, cur_code, cur_name) select t.id('NILE'), c, c, c from unnest(array['USD', 'EGP']) c where not exists (select 1 from md.cur m where m.cur_code = c);
@@ -6,7 +6,7 @@ select t.keep('STD-D', gen_random_uuid()), t.keep('STD-S', gen_random_uuid()), t
 insert into ops.contract (id, party_kind, party_name, contract_no, valid_from, currency, is_tariff, is_standard, standard_for) select t.id(k), 'OTHER', 'Standard tariff', k, '2020-01-01', c, true, true, f from (values ('STD-D', 'USD', 'IMPORT'), ('STD-S', 'EGP', 'IMPORT'), ('STD-XD', 'USD', 'EXPORT'), ('STD-XS', 'EGP', 'EXPORT')) x (k, c, f);
 with x as (insert into ops.tariff_line (contract_id, svc_code, container_size, free_days) select t.id(k), svc, size, free from (values ('STD-D', 'DDEM', 14), ('STD-S', 'DSTG', 0), ('STD-XD', 'DDEM', 10), ('STD-XS', 'DSTG', 7)) c (k, svc, free), unnest(array['20', '40', '45', null]) size returning *)
   insert into ops.tariff_step (line_id, from_day, per_day) select x.id, x.free_days + 1, case x.svc_code || x.container_size when 'DDEM20' then 50 when 'DDEM40' then 80 when 'DDEM45' then 80 when 'DSTG20' then 250 else 400 end from x where x.container_size is not null;
--- an FCL import that arrived 20 days ago with these containers
+-- an OFCL import that arrived 20 days ago with these containers
 create function t.landed_with(k text, module text, mot text, variadic sizes text[]) returns void language plpgsql security definer as $$ begin
   perform t.ship_of(k, module, mot);
   insert into ops.milestone (shipment_id, tenant_id, event_code, actual_at, source) values (t.id(k), t.id('NILE'), 'ARRIVAL', now() - interval '20 days', 'MANUAL') on conflict (shipment_id, event_code) do update set actual_at = excluded.actual_at;
@@ -16,17 +16,17 @@ create function t.days_of(k text) returns text language sql stable security defi
 create function t.box_cost(k text) returns text language sql stable security definer as $$
   select string_agg(concat_ws(' ', u.size_type, d.free_days, d.charged_days, coalesce(d.amount::int::text, '-')), ', ' order by u.size_type) from ops.fn_unit_days(t.id(k)) d join ops.consignment_unit u on u.id = d.unit_id $$;
 grant execute on all functions in schema t to public;
-select t.landed_with('STD-20', 'FIN', 'FCL', 'CNDYGP-20ST', 'CNCLRF-20ST'), t.landed_with('STD-40', 'FIN', 'FCL', 'CNDYGP-40HC'), t.landed_with('STD-MIX', 'FIN', 'FCL', 'CNDYGP-20ST', 'CNOPOT-40ST', 'CNDYGP-40HC'), t.landed_with('STD-45', 'FIN', 'FCL', 'CNDYGP-45HC'),
-  t.landed_with('STD-LCL', 'FIN', 'LCL', 'CNDYGP-40HC'), t.landed_with('STD-OUT', 'FOU', 'FCL', 'CNDYGP-40HC'), t.landed_with('STD-OWN', 'FIN', 'FCL', 'CNDYGP-40HC'), t.landed_with('STD-SEVEN', 'FIN', 'FCL', 'CNDYGP-40HC'), t.landed_with('STD-NONE', 'FIN', 'FCL', variadic '{}');
+select t.landed_with('STD-20', 'FIN', 'OFCL', 'CNDYGP-20ST', 'CNCLRF-20ST'), t.landed_with('STD-40', 'FIN', 'OFCL', 'CNDYGP-40HC'), t.landed_with('STD-MIX', 'FIN', 'OFCL', 'CNDYGP-20ST', 'CNOPOT-40ST', 'CNDYGP-40HC'), t.landed_with('STD-45', 'FIN', 'OFCL', 'CNDYGP-45HC'),
+  t.landed_with('STD-OLCL', 'FIN', 'OLCL', 'CNDYGP-40HC'), t.landed_with('STD-OUT', 'FOU', 'OFCL', 'CNDYGP-40HC'), t.landed_with('STD-OWN', 'FIN', 'OFCL', 'CNDYGP-40HC'), t.landed_with('STD-SEVEN', 'FIN', 'OFCL', 'CNDYGP-40HC'), t.landed_with('STD-NONE', 'FIN', 'OFCL', variadic '{}');
 select t.ok('standard tariff', '20 feet of any type: 14 free days then 50 USD, storage 250 EGP from the first day', t.days_of('STD-20') = '14 USD 50 2 / 0 EGP 250 2' and t.box_cost('STD-20') = 'CNCLRF-20ST 14 6 300, CNDYGP-20ST 14 6 300', t.days_of('STD-20') || ' | ' || t.box_cost('STD-20'));
 select t.ok('standard tariff', '40 feet: 80 USD and 400 EGP', t.days_of('STD-40') = '14 USD 80 1 / 0 EGP 400 1' and t.box_cost('STD-40') = 'CNDYGP-40HC 14 6 480', t.days_of('STD-40') || ' | ' || t.box_cost('STD-40'));
 select t.ok('standard tariff', 'containers of several sizes: a day costs what all of them cost together', t.days_of('STD-MIX') = '14 USD 210 1 / 0 EGP 1050 1' and t.box_cost('STD-MIX') = 'CNDYGP-20ST 14 6 300, CNDYGP-40HC 14 6 480, CNOPOT-40ST 14 6 480', t.days_of('STD-MIX') || ' | ' || t.box_cost('STD-MIX'));
 select t.ok('standard tariff', '45 feet costs the same as 40 feet', t.days_of('STD-45') = '14 USD 80 1 / 0 EGP 400 1' and t.box_cost('STD-45') = 'CNDYGP-45HC 14 6 480', t.days_of('STD-45') || ' | ' || t.box_cost('STD-45'));
-select t.landed_with('STD-30', 'FIN', 'FCL', 'CNBKPW-30PW'), t.landed_with('STD-20-30', 'FIN', 'FCL', 'CNDYGP-20ST', 'CNBKPW-30PW');
+select t.landed_with('STD-30', 'FIN', 'OFCL', 'CNBKPW-30PW'), t.landed_with('STD-20-30', 'FIN', 'OFCL', 'CNDYGP-20ST', 'CNBKPW-30PW');
 select t.ok('standard tariff', 'a container of 30 feet has no price: the days count, no amount is made up', t.days_of('STD-30') = '14 USD / 0 EGP' and t.box_cost('STD-30') = 'CNBKPW-30PW 14 6 -', t.days_of('STD-30') || ' | ' || t.box_cost('STD-30'));
 select t.ok('standard tariff', 'beside one of 20 feet it takes the sum away, not only its own part', t.days_of('STD-20-30') = '14 USD / 0 EGP' and t.box_cost('STD-20-30') = 'CNBKPW-30PW 14 6 -, CNDYGP-20ST 14 6 300', t.days_of('STD-20-30') || ' | ' || t.box_cost('STD-20-30'));
 select t.ok('standard tariff', 'without containers yet, the free days are known', t.days_of('STD-NONE') = '14 USD / 0 EGP', t.days_of('STD-NONE'));
-select t.ok('standard tariff', 'LCL has none', t.days_of('STD-LCL') = '/' and t.box_cost('STD-LCL') = 'CNDYGP-40HC 0 0', t.days_of('STD-LCL') || t.box_cost('STD-LCL'));
+select t.ok('standard tariff', 'OLCL has none', t.days_of('STD-OLCL') = '/' and t.box_cost('STD-OLCL') = 'CNDYGP-40HC 0 0', t.days_of('STD-OLCL') || t.box_cost('STD-OLCL'));
 -- an export counts at the port of loading, never from its arrival abroad
 create function t.happened(k text, code text, days int) returns void language sql security definer as $$
   insert into ops.milestone (shipment_id, tenant_id, event_code, actual_at, source) values (t.id(k), t.id('NILE'), code, now() - make_interval(days => days), 'MANUAL') on conflict (shipment_id, event_code) do update set actual_at = excluded.actual_at $$;
@@ -45,13 +45,13 @@ select t.happened('STD-OUT', 'DEPARTURE', 8);
 select t.ok('standard tariff', 'both end at the departure when nobody recorded the loading', t.timers('STD-OUT') = '30 8 / 1 8 8' and t.box_cost('STD-OUT') = 'CNDYGP-40HC 10 18 1440', t.timers('STD-OUT') || ' | ' || t.box_cost('STD-OUT'));
 select t.happened('STD-OUT', 'ON_BOARD', 10);
 select t.ok('standard tariff', 'and at the loading on the vessel when it is recorded', t.timers('STD-OUT') = '30 10 / 1 10 10' and t.box_cost('STD-OUT') = 'CNDYGP-40HC 10 16 1280', t.timers('STD-OUT') || ' | ' || t.box_cost('STD-OUT'));
-select t.landed_with('STD-OUT2', 'FOU', 'FCL', 'CNDYGP-20ST'), t.happened('STD-OUT2', 'EMPTY_PICKED_UP', 12);
+select t.landed_with('STD-OUT2', 'FOU', 'OFCL', 'CNDYGP-20ST'), t.happened('STD-OUT2', 'EMPTY_PICKED_UP', 12);
 select t.ok('standard tariff', 'detention counts before the containers are in the port', t.days_of('STD-OUT2') = '10 USD 50 1 /' and t.starts('STD-OUT2') = '/ 12 / 12 -2' and t.box_cost('STD-OUT2') = 'CNDYGP-20ST 10 2 100', t.days_of('STD-OUT2') || ' | ' || t.starts('STD-OUT2') || ' | ' || t.box_cost('STD-OUT2'));
 -- an import: demurrage until the container left the port, detention after it, one total of free days (docs/adr/0075)
 create function t.split(k text) returns text language sql stable security definer as $$
   select string_agg(concat_ws(' ', u.size_type, d.port_charged, d.port_amount::int, '/', d.charged_days - d.port_charged, (d.amount - d.port_amount)::int, case when d.running then 'runs' end), ', ' order by u.size_type) from ops.fn_unit_days(t.id(k)) d join ops.consignment_unit u on u.id = d.unit_id $$;
 grant execute on function t.split(text) to public;
-select t.landed_with('DET', 'FIN', 'FCL', 'CNDYGP-20ST', 'CNDYGP-40HC');
+select t.landed_with('DET', 'FIN', 'OFCL', 'CNDYGP-20ST', 'CNDYGP-40HC');
 select t.ok('detention', 'in the port all charged days are demurrage', t.split('DET') = 'CNDYGP-20ST 6 300 / 0 0 runs, CNDYGP-40HC 6 480 / 0 0 runs', t.split('DET'));
 select t.happened('DET', 'GATE_OUT', 4);
 select t.ok('detention', 'after 16 days in the port 2 days are demurrage and the rest detention, at the same price', t.split('DET') = 'CNDYGP-20ST 2 100 / 4 200 runs, CNDYGP-40HC 2 160 / 4 320 runs', t.split('DET'));

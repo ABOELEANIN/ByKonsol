@@ -1570,12 +1570,12 @@ test.describe('the window of one external organization', () => {
     // the same country is local: for a free zone the Logistics team says foreign
     await drawer.getByRole('button', { name: /^change to foreign$/i }).click()
     await expect(drawer.getByText('FIN')).not.toHaveCount(0)
-    await add('FCL')
-    await add('AFR')
+    await add('OFCL')
+    await add('APAX')
     await expect(routes.getByRole('button', { name: /^delete$/i })).toHaveCount(2)
     // the same mode twice is refused, and the boxes stay
     await drawer.getByRole('button', { name: /ADD ROUTE/i }).click()
-    await field('MODE OF TRANSPORT').selectOption('FCL')
+    await field('MODE OF TRANSPORT').selectOption('OFCL')
     await drawer
       .getByRole('button', { name: /^save$/i })
       .last()
@@ -1590,7 +1590,7 @@ test.describe('the window of one external organization', () => {
     await drawer.getByRole('button', { name: /ADD ROUTE/i }).click()
     await field('KIND OF SHIPMENT').selectOption('LIN')
     await expect(drawer.getByText('PORT OF TRANSIT (POT)')).toHaveCount(0)
-    await field('MODE OF TRANSPORT').selectOption('DOM')
+    await field('MODE OF TRANSPORT').selectOption('DOMT')
     await save()
     // only the routes of a local organization are shown; the others are kept
     await expect(routes.getByRole('button', { name: /^delete$/i })).toHaveCount(1)
@@ -5608,9 +5608,9 @@ test('a booking is requested blank, the service provider fills it in, and My MAP
   addPerson('booker', 'stakeholder_admin', 'manager')
   screenSql(`set session_replication_role = replica;
     update public.users set tenant_id = t.id('BOOKER') where username = 'booker';
-    insert into md.mtc (tenant_id, row_key, mtc_code, mtc_name) select tenant_id, 'OFR', 'OFR', 'Ocean Freight' from public.shipments where id = '${id}' on conflict do nothing;
-    insert into md.mot (tenant_id, row_key, mot_code, mtc_code) select tenant_id, 'FCL', 'FCL', 'OFR' from public.shipments where id = '${id}' on conflict (tenant_id, row_key) do update set mtc_code = 'OFR';
-    update public.shipments set lsp_forwarder_id = t.id('BOOKER'), status = 'IN_PROGRESS', mot_code = 'FCL' where id = '${id}';
+    insert into md.mtc (tenant_id, row_key, mtc_code, mtc_name) select tenant_id, 'OFRT', 'OFRT', 'Ocean Freight' from public.shipments where id = '${id}' on conflict do nothing;
+    insert into md.mot (tenant_id, row_key, mot_code, mtc_code) select tenant_id, 'OFCL', 'OFCL', 'OFRT' from public.shipments where id = '${id}' on conflict (tenant_id, row_key) do update set mtc_code = 'OFRT';
+    update public.shipments set lsp_forwarder_id = t.id('BOOKER'), status = 'IN_PROGRESS', mot_code = 'OFCL' where id = '${id}';
     insert into ops.shipment_cargo (shipment_id, tenant_id, container_size, container_count) select id, tenant_id, '40', 2 from public.shipments where id = '${id}'
       on conflict (shipment_id) do update set container_size = '40', container_count = 2`)
   const card = page.getByRole('main')
@@ -5694,8 +5694,8 @@ test('a booking is requested blank, the service provider fills it in, and My MAP
 
   // by truck, each truck says what it carries; the form adds them up beside the weight of the shipment (docs/adr/0133)
   screenSql(`set session_replication_role = replica;
-    insert into md.mot (tenant_id, row_key, mot_code, mtc_code) select tenant_id, 'FTL', 'FTL', 'IRF' from public.shipments where id = '${id}' on conflict do nothing;
-    update public.shipments set mot_code = 'FTL' where id = '${id}';
+    insert into md.mot (tenant_id, row_key, mot_code, mtc_code) select tenant_id, 'IFTL', 'IFTL', 'IRFT' from public.shipments where id = '${id}' on conflict do nothing;
+    update public.shipments set mot_code = 'IFTL' where id = '${id}';
     update ops.leg set mode = 'ROAD' where shipment_id = '${id}';
     update ops.shipment_cargo set gross_kg = 5000, container_size = null, container_count = null where shipment_id = '${id}';
     delete from ops.consignment_unit where shipment_id = '${id}';
@@ -10202,7 +10202,7 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
       (t.id('NILE'), 'TEA2', 'TEAP', 'Tea packing');
     update md.cur set rate_to_egp = 50 where cur_code = 'USD';
     insert into md.icr (tenant_id, row_key, icr_code, flw_code, svc_code, mot_code, node, fob, rule_source)
-      select t.id('NILE'), c, c, 'FIN', c, 'FCL', n, o, 'Incoterms 2020'
+      select t.id('NILE'), c, c, 'FIN', c, 'OFCL', n, o, 'Incoterms 2020'
       from (values ('TEAT', 'PDL', true), ('TEAP', 'POR', false)) v (c, n, o);
     insert into core.org_role_type (code, label_en, role_group) values ('LSP', 'Logistics service provider', 'SERVICE')
       on conflict do nothing;
@@ -10289,7 +10289,7 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   await toTab(page, 'DETAILS')
   await main.getByText('THE MOVEMENT', { exact: true }).click()
   await main.getByRole('button', { name: 'PLAN THE ROUTE' }).click()
-  await main.getByLabel('MODE OF TRANSPORT (MOT)').selectOption('FCL')
+  await main.getByLabel('MODE OF TRANSPORT (MOT)').selectOption('OFCL')
   const list = main.getByRole('listbox')
   const ports = main.getByPlaceholder('Search port, city or UN/LOCODE')
   await ports.first().fill('port')
@@ -10370,7 +10370,7 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
     update goods_services.goods_services_service set svc_row_key = 'TEA3', svc_tenant_id = t.id('NILE')
       where item_code = 'SRV-TEAT';
     insert into ops.provider_mode (tenant_id, provider_organization_id, mot_code, carrier)
-      values (t.id('NILE'), t.id('TEALINES'), 'FCL', true);
+      values (t.id('NILE'), t.id('TEALINES'), 'OFCL', true);
     insert into md.ctr (tenant_id, row_key, ctr_code, base_code, ctr_family, feet, ctr_size, ctr_name, util_kg, volume_m3)
       values (t.id('NILE'), 'CNDYGP-20ST', 'CNDYGP-20ST', 'CNDYGP', 'Dry freight', 20, '20 ft standard', 'Dry container', 28200, 33.2),
         (t.id('NILE'), 'CNDYGP-40HC', 'CNDYGP-40HC', 'CNDYGP', 'Dry freight', 40, '40 ft high cube', 'Dry container', 28600, 76.4)`)
@@ -10471,7 +10471,7 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   await expect(main.getByText('(2/CNDYGP-20ST, 1/CNDYGP-40HC)')).toBeVisible()
   await main.getByRole('button', { name: 'SUBMIT', exact: true }).click()
   await page.waitForURL(/shipments\/[0-9a-f-]{36}$/)
-  await expect(page.getByText(/-FIN-FCL-\d{4}$/).first()).toBeVisible()
+  await expect(page.getByText(/-FIN-OFCL-\d{4}$/).first()).toBeVisible()
   await expect(page.getByText('(2/CNDYGP-20ST, 1/CNDYGP-40HC)', { exact: true }).first()).toBeVisible()
 
   await toTab(page, 'ORDERS')
@@ -11378,7 +11378,7 @@ test('My MAP: search, filters, counts and organizations show the right shipments
       direction: 'EXPORT',
       mode: 'AIR',
       mots: ['EXPRESS'],
-      category: 'AFR',
+      category: 'AFRT',
       module: 'FOU',
       shipper: 'Rose Export',
       eta: day(20),
@@ -11391,10 +11391,10 @@ test('My MAP: search, filters, counts and organizations show the right shipments
     { id: 'b', name: 'Delta Steel' },
   ]
   const categories = [
-    { code: 'OFR', name: 'Ocean Freight' },
-    { code: 'AFR', name: 'Air Freight' },
-    { code: 'IRF', name: 'International Road Freight' },
-    { code: 'DRF', name: 'Mainland Road Freight' },
+    { code: 'OFRT', name: 'Ocean Freight' },
+    { code: 'AFRT', name: 'Air Freight' },
+    { code: 'IRFT', name: 'International Road Freight' },
+    { code: 'DRFT', name: 'Mainland Road Freight' },
   ]
   await page.route('**/rpc/fn_my_map', r => {
     const one = r.request().postDataJSON().p_company
@@ -11421,14 +11421,14 @@ test('My MAP: search, filters, counts and organizations show the right shipments
   await button('Clear all').click()
   await expect(page.getByRole('group', { name: 'Master category' }).getByRole('button')).toHaveText([
     'All',
-    'OFR',
-    'AFR',
-    'IRF',
-    'DRF',
+    'OFRT',
+    'AFRT',
+    'IRFT',
+    'DRFT',
   ])
-  await button('IRF').click()
+  await button('IRFT').click()
   await see()
-  await button('AFR').click()
+  await button('AFRT').click()
   await see(2)
   await button('Clear all').click()
 
@@ -13869,7 +13869,7 @@ test('places: a vendor in a free zone, a site in a zone, a purchase without an A
   // a purchase from the zone: customs may need no ACID, and says why
   const id = screenSql(`set session_replication_role = replica;
     insert into public.shipments (tenant_id, module_id, template_id, reference, status, mot_code, incoterm, counterparty_id, by_places)
-      select md5('area_org')::uuid, m.id, t.id('template'), 'AREA-FIN-1', 'IN_PROGRESS', 'FCL', 'FCC', o.organization_id, true
+      select md5('area_org')::uuid, m.id, t.id('template'), 'AREA-FIN-1', 'IN_PROGRESS', 'OFCL', 'FCC', o.organization_id, true
         from public.modules m, core.organizations o where m.code::text = 'FIN' and o.legal_name_en = 'Zone Mill' returning id`)
   // the files of the other tests come with a permit; this one waits for its own
   screenSql(`select cst.fn_file_open('${id}'); delete from cst.zone_permit where tenant_id = md5('area_org')::uuid`)
@@ -13966,7 +13966,7 @@ test('a return: goods go back to a vendor from the first shipment', async ({ pag
     insert into public.templates select (jsonb_populate_record(p, jsonb_build_object('id', gen_random_uuid(), 'module_id', m.id, 'name', 'Local sale'))).*
       from public.templates p, public.modules m where p.id = (select x.id from public.templates x join public.users u on u.tenant_id = x.tenant_id and u.username = 'manager' limit 1) and m.code::text = 'LOU';
     insert into public.shipments (id, tenant_id, module_id, template_id, reference, mot_code, counterparty_id, status)
-      select md5('return first')::uuid, o.tenant_id, m.id, (select x.id from public.templates x where x.tenant_id = o.tenant_id limit 1), 'RET-LIN-1', 'DOM', o.party_organization_id, 'IN_PROGRESS' from public.purchase_orders o, public.modules m where o.id = ${order} and m.code::text = 'LIN';
+      select md5('return first')::uuid, o.tenant_id, m.id, (select x.id from public.templates x where x.tenant_id = o.tenant_id limit 1), 'RET-LIN-1', 'DOMT', o.party_organization_id, 'IN_PROGRESS' from public.purchase_orders o, public.modules m where o.id = ${order} and m.code::text = 'LIN';
     insert into ops.shipment_line (id, shipment_id, tenant_id, po_line_id, quantity, uom)
       select md5('return line')::uuid, md5('return first')::uuid, o.tenant_id, l.id, 40, l.uom from public.purchase_orders o join public.purchase_order_lines l on l.order_id = o.id where o.id = ${order} order by l.line_no limit 1;
     insert into ops.warehouse_work (shipment_id, tenant_id, kind, done_at) select s.id, s.tenant_id, 'UNLOAD', now() from public.shipments s where s.id = md5('return first')::uuid;
@@ -14029,7 +14029,7 @@ test('checked by Customs: a number is confirmed, another is sent back, and the l
       where username in ('check_manager', 'check_customs');
     insert into public.organization_module_settings (organization_id, module_code, enabled) values (md5('check_org')::uuid, 'CST', true);
     insert into public.shipments (tenant_id, module_id, template_id, reference, status, mot_code, incoterm)
-      select md5('check_org')::uuid, m.id, t.id('template'), 'CHECK-FIN-1', 'IN_PROGRESS', 'FCL', 'FCC' from public.modules m where m.code::text = 'FIN' returning id`)
+      select md5('check_org')::uuid, m.id, t.id('template'), 'CHECK-FIN-1', 'IN_PROGRESS', 'OFCL', 'FCC' from public.modules m where m.code::text = 'FIN' returning id`)
   screenSql(`select cst.fn_file_open('${id}');
     insert into cst.acid (tenant_id, shipment_id, acid_no) values (md5('check_org')::uuid, '${id}', '8880000000000000001'), (md5('check_org')::uuid, '${id}', '8880000000000000002')`)
   await signIn(page, 'check_manager')
@@ -14096,7 +14096,7 @@ test('open steps: a permit is entered, gives its approval to exact goods, and a 
     update public.users set tenant_id = md5('steps_org')::uuid, portal_role = 'logistics_manager' where username = 'steps_manager';
     insert into public.organization_module_settings (organization_id, module_code, enabled) values (md5('steps_org')::uuid, 'CST', true);
     insert into public.shipments (tenant_id, module_id, template_id, reference, status, mot_code, incoterm)
-      select md5('steps_org')::uuid, m.id, t.id('template'), 'STEPS-FIN-1', 'IN_PROGRESS', 'FCL', 'FCC' from public.modules m where m.code::text = 'FIN' returning id`)
+      select md5('steps_org')::uuid, m.id, t.id('template'), 'STEPS-FIN-1', 'IN_PROGRESS', 'OFCL', 'FCC' from public.modules m where m.code::text = 'FIN' returning id`)
   screenSql(`select cst.fn_file_open('${id}'); set session_replication_role = replica;
     insert into ops.shipment_line (shipment_id, tenant_id, po_line_id, quantity, uom) values ('${id}', md5('steps_org')::uuid, gen_random_uuid(), 40, 'KG')`)
   await signIn(page, 'steps_manager')
@@ -14163,7 +14163,7 @@ test('customs rules: a rule counts for a customs file once another person approv
     insert into ops.work_role_grant (tenant_id, user_id, role_code) select u.tenant_id, u.id, 'CUSTOMS_MANAGER' from public.users u where u.username = 'rules_checker';
     insert into public.organization_module_settings (organization_id, module_code, enabled) values (md5('rules_org')::uuid, 'CST', true);
     insert into public.shipments (tenant_id, module_id, template_id, reference, status, mot_code, incoterm)
-      select md5('rules_org')::uuid, m.id, t.id('template'), 'RULES-FIN-1', 'IN_PROGRESS', 'FCL', 'FCC' from public.modules m where m.code::text = 'FIN' returning id`)
+      select md5('rules_org')::uuid, m.id, t.id('template'), 'RULES-FIN-1', 'IN_PROGRESS', 'OFCL', 'FCC' from public.modules m where m.code::text = 'FIN' returning id`)
   const file = screenSql(`select cst.fn_file_open('${id}')`)
   screenSql(`set session_replication_role = replica;
     update cst.customs_file set use_code = 'SELL', purpose = 'IP01', route = 'IM01', verdict = 'ALLOWED' where id = '${file}';
@@ -14234,7 +14234,7 @@ test('one customs file: the goods that are left get their own declaration with i
     insert into public.purchase_order_lines (id, order_id, tenant_id, line_no, item_code, description_en, uom, qty, unit_price, line_key)
       select md5('whole line ' || n)::uuid, md5('whole order')::uuid, md5('whole_org')::uuid, n, 'WHOLE-' || n, (array['Cement', 'Crane parts'])[n], 'KG', 100, 2, 'PO-WHOLE / ' || n from generate_series(1, 2) n;
     insert into public.shipments (id, tenant_id, module_id, template_id, reference, status, mot_code, incoterm)
-      select md5('whole shipment')::uuid, md5('whole_org')::uuid, m.id, t.id('template'), 'WHOLE-FIN-1', 'IN_PROGRESS', 'FCL', 'FCC' from public.modules m where m.code::text = 'FIN';
+      select md5('whole shipment')::uuid, md5('whole_org')::uuid, m.id, t.id('template'), 'WHOLE-FIN-1', 'IN_PROGRESS', 'OFCL', 'FCC' from public.modules m where m.code::text = 'FIN';
     insert into ops.shipment_line (id, shipment_id, tenant_id, po_line_id, quantity, uom)
       select md5('whole goods ' || n)::uuid, md5('whole shipment')::uuid, md5('whole_org')::uuid, md5('whole line ' || n)::uuid, 100, 'KG' from generate_series(1, 2) n;
     insert into ops.consignment_unit (shipment_id, tenant_id, unit_type, container_no, size_type)
@@ -14361,7 +14361,7 @@ test('customs profile: an authorized procedure fits a shipment, and Logistics as
     insert into public.organization_module_settings (organization_id, module_code, enabled) values (md5('profile_org')::uuid, 'CST', true);
     insert into ops.order_control (tenant_id, from_day) values (md5('profile_org')::uuid, '2099-01-01') on conflict (tenant_id) do update set from_day = excluded.from_day;
     insert into public.shipments (id, tenant_id, module_id, template_id, reference, status, mot_code, incoterm)
-      select md5('profile shipment')::uuid, md5('profile_org')::uuid, m.id, t.id('template'), 'PROFILE-FIN-1', 'IN_PROGRESS', 'FCL', 'FCC' from public.modules m where m.code::text = 'FIN'`)
+      select md5('profile shipment')::uuid, md5('profile_org')::uuid, m.id, t.id('template'), 'PROFILE-FIN-1', 'IN_PROGRESS', 'OFCL', 'FCC' from public.modules m where m.code::text = 'FIN'`)
   await signIn(page, 'profile_manager')
   const shipment = `/shipments/${screenSql(`select md5('profile shipment')::uuid`)}?tab=CST_READINESS`
 
@@ -14453,7 +14453,7 @@ test('the shared page of a shipment: 5 groups with 22 tabs, and no Customs group
     insert into public.organization_module_settings (organization_id, module_code, enabled)
       select md5('tabs_org')::uuid, c, true from unnest(array['CST', 'LCM']::module_code[]) c;
     insert into public.shipments (tenant_id, module_id, template_id, reference, status, mot_code, incoterm)
-      select md5('tabs_org')::uuid, m.id, t.id('template'), 'TABS-FIN-1', 'IN_PROGRESS', 'FCL', 'FCC' from public.modules m where m.code::text = 'FIN' returning id`)
+      select md5('tabs_org')::uuid, m.id, t.id('template'), 'TABS-FIN-1', 'IN_PROGRESS', 'OFCL', 'FCC' from public.modules m where m.code::text = 'FIN' returning id`)
   screenSql(`select cst.fn_file_open('${id}'); set session_replication_role = replica;
     insert into ops.consignment_unit (shipment_id, tenant_id, unit_type, container_no, size_type, line_no) values ('${id}', md5('tabs_org')::uuid, 'CONTAINER', 'CSQU3054383', 'CNDYGP-40HC', 1)`)
   await signIn(page, 'tabs_manager')
@@ -14532,7 +14532,7 @@ test('authorization by Customs: an import is complete, a manager authorizes it, 
     insert into public.purchase_order_lines (id, order_id, tenant_id, line_no, item_code, description_en, uom, qty, unit_price, line_key, hs_code)
       select md5('allow line')::uuid, md5('allow order')::uuid, md5('allow_org')::uuid, 1, 'PUMP-1', 'Water pumps', 'PCS', 100, 2, 'PO-ALLOW / 1', (select min(h.hs_code) from md.hsc h where length(h.hs_code) >= 6);
     insert into public.shipments (id, tenant_id, module_id, template_id, reference, status, mot_code, incoterm)
-      select md5('allow shipment')::uuid, md5('allow_org')::uuid, m.id, t.id('template'), 'ALLOW-FIN-1', 'IN_PROGRESS', 'FCL', 'FCC' from public.modules m where m.code::text = 'FIN';
+      select md5('allow shipment')::uuid, md5('allow_org')::uuid, m.id, t.id('template'), 'ALLOW-FIN-1', 'IN_PROGRESS', 'OFCL', 'FCC' from public.modules m where m.code::text = 'FIN';
     insert into ops.shipment_line (shipment_id, tenant_id, po_line_id, quantity, uom) values (md5('allow shipment')::uuid, md5('allow_org')::uuid, md5('allow line')::uuid, 100, 'PCS');
     insert into ops.shipment_plan (shipment_id, tenant_id, destination_site) values (md5('allow shipment')::uuid, md5('allow_org')::uuid, gen_random_uuid());
     select md5('allow shipment')::uuid`)
@@ -14585,7 +14585,7 @@ test('no data typed twice: the accepted HS code, the shipment on its customs fil
     insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status, approved_at, hs_code)
       values ('EGX00990014', 'PUMP-T', 'Water pump', 'PUMPS', 'PCS', 'ACTIVE', now(), (select min(hs_code) from md.hsc where length(hs_code) >= 6));
     insert into public.shipments (id, tenant_id, module_id, template_id, reference, status, mot_code, incoterm, port_of_loading)
-      select md5('twice shipment')::uuid, md5('twice_org')::uuid, m.id, t.id('template'), 'TWICE-FIN-1', 'IN_PROGRESS', 'FCL', 'FCC', 'EGALY' from public.modules m where m.code::text = 'FIN';
+      select md5('twice shipment')::uuid, md5('twice_org')::uuid, m.id, t.id('template'), 'TWICE-FIN-1', 'IN_PROGRESS', 'OFCL', 'FCC', 'EGALY' from public.modules m where m.code::text = 'FIN';
     insert into cst.declaration (id, tenant_id, shipment_id, acid_id, direction, regime, declaration_no, status, currency, lodged_at, filed_by)
       values (md5('twice declaration')::uuid, md5('twice_org')::uuid, md5('twice shipment')::uuid, gen_random_uuid(), 'IMPORT', 'HOME_USE', 'ICD-TWICE-1', 'LODGED', 'USD', public.fn_today() - 3, 'NAFEZA');
     insert into cst.declaration_line (declaration_id, tenant_id, organization_uid, line_no, item_code, hs_code, quantity, uom, customs_value)
@@ -14667,7 +14667,7 @@ test('the lists of a shipment: packages, valuation, authorities, samples, accept
     insert into public.purchase_order_lines (id, order_id, tenant_id, line_no, item_code, description_en, uom, qty, unit_price, line_key)
       values (md5('rec line')::uuid, md5('rec order')::uuid, md5('rec_org')::uuid, 1, 'PUMP-1', 'Water pump', 'PCS', 100, 2, 'PO-REC / 1');
     insert into public.shipments (id, tenant_id, module_id, template_id, reference, status, mot_code, incoterm)
-      select md5('rec shipment')::uuid, md5('rec_org')::uuid, m.id, t.id('template'), 'REC-FIN-1', 'IN_PROGRESS', 'FCL', 'FCC' from public.modules m where m.code::text = 'FIN';
+      select md5('rec shipment')::uuid, md5('rec_org')::uuid, m.id, t.id('template'), 'REC-FIN-1', 'IN_PROGRESS', 'OFCL', 'FCC' from public.modules m where m.code::text = 'FIN';
     insert into ops.shipment_line (id, shipment_id, tenant_id, po_line_id, quantity, uom) values (md5('rec goods')::uuid, md5('rec shipment')::uuid, md5('rec_org')::uuid, md5('rec line')::uuid, 100, 'PCS');
     insert into cst.declaration (id, tenant_id, shipment_id, acid_id, direction, regime, declaration_no, status, currency, filed_by)
       values (md5('rec declaration')::uuid, md5('rec_org')::uuid, md5('rec shipment')::uuid, gen_random_uuid(), 'IMPORT', 'HOME_USE', 'ICD-REC-1', 'DRAFT', 'USD', 'NAFEZA');
@@ -14751,7 +14751,7 @@ test('way out: a FOU says why its goods leave, its UCRD number has a status, and
     update public.users set tenant_id = md5('way_org')::uuid, portal_role = 'logistics_manager' where username = 'way_manager';
     insert into public.organization_module_settings (organization_id, module_code, enabled) values (md5('way_org')::uuid, 'CST', true);
     insert into public.shipments (id, tenant_id, module_id, template_id, reference, status, mot_code, incoterm, port_of_loading, port_of_discharge)
-      select md5('way shipment')::uuid, md5('way_org')::uuid, m.id, t.id('template'), 'WAY-FOU-1', 'IN_PROGRESS', 'FCL', 'FCC', 'EGALY', 'ITGOA' from public.modules m where m.code::text = 'FOU';
+      select md5('way shipment')::uuid, md5('way_org')::uuid, m.id, t.id('template'), 'WAY-FOU-1', 'IN_PROGRESS', 'OFCL', 'FCC', 'EGALY', 'ITGOA' from public.modules m where m.code::text = 'FOU';
     insert into cst.shipment_customs (shipment_id, tenant_id, seq) values (md5('way shipment')::uuid, md5('way_org')::uuid, 1);
     insert into cst.customs_file (id, tenant_id, shipment_id, from_place, to_place, use_code) values (md5('way file')::uuid, md5('way_org')::uuid, md5('way shipment')::uuid, 'MAINLAND', 'OVERSEAS', 'SELL');
     select md5('way shipment')::uuid`)
@@ -14805,7 +14805,7 @@ test('GOEIC: goods that wait, one flow until the result, and custody that holds 
     insert into public.purchase_order_lines (id, order_id, tenant_id, line_no, item_code, description_en, uom, qty, unit_price, line_key, hs_code)
       select md5('insp line')::uuid, md5('insp order')::uuid, md5('insp_org')::uuid, 1, 'SLAB-1', 'Granite slabs', 'KG', 100, 2, 'PO-INSP / 1', '680210';
     insert into public.shipments (id, tenant_id, module_id, template_id, reference, status, mot_code, incoterm)
-      select md5('insp shipment')::uuid, md5('insp_org')::uuid, m.id, t.id('template'), 'INSP-FIN-1', 'IN_PROGRESS', 'FCL', 'FCC' from public.modules m where m.code::text = 'FIN';
+      select md5('insp shipment')::uuid, md5('insp_org')::uuid, m.id, t.id('template'), 'INSP-FIN-1', 'IN_PROGRESS', 'OFCL', 'FCC' from public.modules m where m.code::text = 'FIN';
     insert into ops.shipment_line (shipment_id, tenant_id, po_line_id, quantity, uom) values (md5('insp shipment')::uuid, md5('insp_org')::uuid, md5('insp line')::uuid, 100, 'KG')`)
   await signIn(page, 'insp_manager')
   await page.goto(addr('/customs/authorities'))
@@ -14950,7 +14950,7 @@ test('without Customs: compliance and finance modules go on, their pages stay, a
     insert into core.org_role (org_uid, role, active) values ('EGX00990127', 'PCL', true) on conflict do nothing;
     update public.users set tenant_id = md5('alone_org')::uuid, portal_role = 'logistics_manager' where username = 'alone_manager';
     insert into public.shipments (id, tenant_id, module_id, template_id, reference, status, mot_code, incoterm, port_of_loading, port_of_discharge)
-      select md5('alone shipment')::uuid, md5('alone_org')::uuid, m.id, t.id('template'), 'ALONE-FOU-1', 'IN_PROGRESS', 'FCL', 'FCC', 'EGALY', 'ITGOA' from public.modules m where m.code::text = 'FOU';
+      select md5('alone shipment')::uuid, md5('alone_org')::uuid, m.id, t.id('template'), 'ALONE-FOU-1', 'IN_PROGRESS', 'OFCL', 'FCC', 'EGALY', 'ITGOA' from public.modules m where m.code::text = 'FOU';
     insert into public.sales_orders (id, tenant_id, stakeholder_id, order_no, order_date, currency)
       values (md5('alone order')::uuid, md5('alone_org')::uuid, md5('alone customer')::uuid, 'SO-ALONE', current_date, 'USD');
     insert into public.sales_order_lines (id, tenant_id, order_id, line_no, item_code, description_en, qty, unit_price, uom, line_key)

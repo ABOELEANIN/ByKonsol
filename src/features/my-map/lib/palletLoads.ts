@@ -1,5 +1,5 @@
-// My MAP close-up: how each load type is shown (owner, 29 December 2026). FCL: its containers, each of its own type. LCL
-// is one pallet in a container and CNS several. LTL is one pallet and GRP several, in a closed trailer on the road and
+// My MAP close-up: how each load type is shown (owner, 29 December 2026). OFCL: its containers, each of its own type. OLCL
+// is one pallet in a container and OCNS several. ILTL is one pallet and IGRP several, in a closed trailer on the road and
 // without it at a port or site.
 import { unitModel } from '@/shared/lib/unitModels'
 import { feetOf, unitName } from '@/shared/lib/unitPictures'
@@ -17,10 +17,10 @@ export const boxesOf = (equipment: string | null | undefined) =>
   )
 
 type Loaded = { load?: string | null }
-/** The see-through container of LCL and CNS, for a type of container */
+/** The see-through container of OLCL and OCNS, for a type of container */
 const opened = (c: Loaded | null, box?: string) =>
-  c?.load === 'LCL' ? 'open-lcl' : c?.load === 'CNS' ? (feetOf(box) >= 30 ? 'open-cns-40' : 'open-cns') : undefined
-/** The container a shipment is in, when it is known: seen through for LCL and CNS, else as its type looks */
+  c?.load === 'OLCL' ? 'open-lcl' : c?.load === 'OCNS' ? (feetOf(box) >= 30 ? 'open-cns-40' : 'open-cns') : undefined
+/** The container a shipment is in, when it is known: seen through for OLCL and OCNS, else as its type looks */
 export const containerOf = (c: Loaded | null, box?: string) =>
   opened(c, box) ?? (c && box && isBox(box) ? box : undefined)
 /** The owner's containers with clear walls */
@@ -31,11 +31,11 @@ export const filesOf = (name: string) =>
 /** These take the room of two places in a yard */
 export const isLong = (name: string | undefined) => feetOf(name) >= 30 || !!name?.endsWith('-40')
 /** By sea in containers: they go on a ship for containers */
-export const inContainers = (c: Loaded) => ['FCL', 'LCL', 'CNS'].includes(c.load || '')
-/** LTL and GRP travel in a closed trailer */
-export const inTrailer = (c: Loaded) => ['LTL', 'GRP'].includes(c.load || '')
-/** Nobody else's cargo is in the truck: LTL and GRP are seen as they are, and FTL is a truck of its own */
-export const ownTruck = (c: Loaded) => inTrailer(c) || c.load === 'FTL'
+export const inContainers = (c: Loaded) => ['OFCL', 'OLCL', 'OCNS'].includes(c.load || '')
+/** ILTL and IGRP travel in a closed trailer */
+export const inTrailer = (c: Loaded) => ['ILTL', 'IGRP'].includes(c.load || '')
+/** Nobody else's cargo is in the truck: ILTL and IGRP are seen as they are, and IFTL is a truck of its own */
+export const ownTruck = (c: Loaded) => inTrailer(c) || c.load === 'IFTL'
 /** Without a container only the pallets are seen */
 export const asPallets = (c: Loaded | null) => !!c && (!!opened(c) || inTrailer(c))
 

@@ -40,7 +40,7 @@ import {
 import * as words from '@/features/clearance/lib/words'
 
 const listed: Listed = {
-  ...{ id: 'f1', shipment_id: 's1', reference: 'DEMO-FIN-FCL-0001', part_no: 1, parts: 2, flow: 'FIN', mode: 'OFR' },
+  ...{ id: 'f1', shipment_id: 's1', reference: 'DEMO-FIN-OFCL-0001', part_no: 1, parts: 2, flow: 'FIN', mode: 'OFRT' },
   ...{ route: null, purpose: null, verdict: null, state: 'QUESTION', holds: 0, opened_on: '2026-12-01', days: 3 },
   ...{ eta: null, due_on: '2026-12-02', owner: null, office: null, next: null, open_items: 0 },
   ...{ no: 'CST-00001', declared: 2, released: 1, goods_left: false, unplaced: 1 },
@@ -69,7 +69,7 @@ const FILE: CustomsFile = {
   ...{ state: 'QUESTION', facts: none, routes: [], items: [], events: [], reports: [], declarations: [], papers: [] },
   ...{ rules_changed: false, modules: [], checks: [] },
   file: {
-    ...{ id: 'f1', shipment_id: 's1', reference: 'DEMO-FIN-FCL-0001', part_no: 1, covers: null, from_place: null },
+    ...{ id: 'f1', shipment_id: 's1', reference: 'DEMO-FIN-OFCL-0001', part_no: 1, covers: null, from_place: null },
     ...{ to_place: null, use_code: null, earlier: null, earlier_ref: null, purpose: null, route: null, verdict: null },
     ...{ rules: null, regime: null, built: null, owner_id: null, due_on: null, ready_at: null },
   },
@@ -95,15 +95,15 @@ const shown = () => document.body.textContent ?? ''
 describe('the list', () => {
   it('counts what is open, at customs, held and late', async () => {
     await open(null)
-    expect(page.text()).toContain('DEMO-FIN-FCL-0001 / 1')
+    expect(page.text()).toContain('DEMO-FIN-OFCL-0001 / 1')
     expect(page.text()).toContain('Held by an authority')
     expect(summary(HOME.files, '2026-12-03')).toEqual({ open: 2, before: 1, atCustoms: 1, held: 1, late: 1 })
   })
   it('shows only the exports when the menu asks for them, until SHOW ALL', async () => {
     await open(null, {}, 'EXPORT')
-    expect(page.text()).not.toContain('DEMO-FIN-FCL-0001 / 1')
+    expect(page.text()).not.toContain('DEMO-FIN-OFCL-0001 / 1')
     await page.press('SHOW ALL')
-    expect(page.text()).toContain('DEMO-FIN-FCL-0001 / 1')
+    expect(page.text()).toContain('DEMO-FIN-OFCL-0001 / 1')
   })
   it('says that only a shipment opens a file, and why nothing came', async () => {
     await open(null, { 'rpc.fn_file_home': { ...HOME, files: [] } })
@@ -128,7 +128,7 @@ describe('the list', () => {
       expect(page.text().toLowerCase()).toContain(word.toLowerCase())
     expect(page.text()).not.toContain('Supplies to ships')
     await page.press('CUSTOMS FILES')
-    expect(page.text()).toContain('DEMO-FIN-FCL-0001')
+    expect(page.text()).toContain('DEMO-FIN-OFCL-0001')
   })
 })
 

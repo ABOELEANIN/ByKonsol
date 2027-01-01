@@ -21,12 +21,12 @@ select t.ok('planning a shipment', 'from abroad the goods leave a facility of th
 select t.ok('planning a shipment', 'and arrive at a facility of the customer abroad', t.offered('F-FOU', 'destinations') = 'F-ABROAD F-NOWHERE' and t.offered('F-FOU', 'origins') = 'F-OWN', t.offered('F-FOU', 'destinations'));
 select t.ok('planning a shipment', 'at home those in the own country are offered', t.offered('F-LIN', 'origins') = 'F-HOME F-NOWHERE' and t.offered('F-LOU', 'destinations') = 'F-HOME F-NOWHERE' and t.offered('F-LIN', 'destinations') = 'F-OWN'
   and t.offered('F-LOU', 'origins') = 'F-OWN', t.offered('F-LIN', 'origins'));
-select t.refused('planning a shipment', 'an origin of the organization itself, inbound', t.to_plan('F-LIN', 'DOM', 'F-OWN', 'F-OWN'), 'Choose a facility from the list');
-select t.refused('planning a shipment', 'a destination of the organization itself, outbound', t.to_plan('F-LOU', 'DOM', 'F-OWN', 'F-OWN'), 'Choose a facility from the list');
-select t.refused('planning a shipment', 'an origin in the wrong country', t.to_plan('F-LIN', 'DOM', 'F-ABROAD', 'F-OWN'), 'Choose a facility from the list');
-select t.refused('planning a shipment', 'an origin at home for goods from abroad', t.to_plan('F-FIN', 'FCL', 'F-HOME', 'F-OWN', '{"pol": "EGSOK", "pod": "EGALY", "pof": "EGCAI"}'), 'Choose a facility from the list');
+select t.refused('planning a shipment', 'an origin of the organization itself, inbound', t.to_plan('F-LIN', 'DOMT', 'F-OWN', 'F-OWN'), 'Choose a facility from the list');
+select t.refused('planning a shipment', 'a destination of the organization itself, outbound', t.to_plan('F-LOU', 'DOMT', 'F-OWN', 'F-OWN'), 'Choose a facility from the list');
+select t.refused('planning a shipment', 'an origin in the wrong country', t.to_plan('F-LIN', 'DOMT', 'F-ABROAD', 'F-OWN'), 'Choose a facility from the list');
+select t.refused('planning a shipment', 'an origin at home for goods from abroad', t.to_plan('F-FIN', 'OFCL', 'F-HOME', 'F-OWN', '{"pol": "EGSOK", "pod": "EGALY", "pof": "EGCAI"}'), 'Choose a facility from the list');
 select t.ok('usual routes', 'each facility says for which kinds of shipment it can be chosen', t.usable('F-HOME') = '["LIN", "LOU"]' and t.usable('F-ABROAD') = '["FIN", "FOU"]' and t.usable('F-NOWHERE') = '["FIN", "LIN", "FOU", "LOU"]', t.usual()::text);
-select t.refused('usual routes', 'an origin in the wrong country', t.usual_route('LIN', 'DOM', jsonb_build_object('origin', t.id('F-ABROAD'))), 'Choose a facility from the list');
+select t.refused('usual routes', 'an origin in the wrong country', t.usual_route('LIN', 'DOMT', jsonb_build_object('origin', t.id('F-ABROAD'))), 'Choose a facility from the list');
 reset role;
 select t.party_is('F-SELF', 'NILE');
 set role authenticated;

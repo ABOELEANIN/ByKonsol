@@ -14,7 +14,7 @@ create function t.agreed(k text, mot text, provider text, prices jsonb, currency
     insert into ops.tender (id, tenant_id, shipment_id, tender_no) values (v, t.id('NILE'), t.id(k), 'TND-' || k);
     insert into ops.tender_service (tender_id, tenant_id, organization_uid, item_code) values (v, t.id('NILE'), core.tenant_org(t.id('NILE')), 'SRV-DTRK');
     insert into public.quotations (shipment_id, tenant_id, tender_id, lsp_id, carrier_organization_id, carrier, freight_code, transit_days, currency, rate_lines, status)
-      select t.id(k), t.id('NILE'), v, t.id(provider), t.id('T-5'), 'T-5', p.key, 14, currency, jsonb_build_array(jsonb_build_object('type', 'Freight', 'amount', p.value::text::numeric, 'basis', case mot when 'FCL' then 'CONTAINER' when 'AFR' then 'KG' else 'M3' end), jsonb_build_object('type', 'Clearance', 'amount', clearance, 'basis', null)), 'SELECTED' from jsonb_each(prices) p;
+      select t.id(k), t.id('NILE'), v, t.id(provider), t.id('T-5'), 'T-5', p.key, 14, currency, jsonb_build_array(jsonb_build_object('type', 'Freight', 'amount', p.value::text::numeric, 'basis', case mot when 'OFCL' then 'CONTAINER' when 'APAX' then 'KG' when 'ACAO' then 'KG' else 'M3' end), jsonb_build_object('type', 'Clearance', 'amount', clearance, 'basis', null)), 'SELECTED' from jsonb_each(prices) p;
     insert into ops.tender_comparison (tender_id, tenant_id, provider_organization_id, carrier_organization_id, status, decided_at) values (v, t.id('NILE'), t.id(provider), t.id('T-5'), 'APPROVED', now());
   end if;
   perform set_config('session_replication_role', 'origin', true); end $$;
@@ -39,17 +39,17 @@ do $$ begin perform t.request('L-A', 'L-1', 10), t.request('L-B', 'L-2', 20), t.
 select t.ok('loading a shipment', 'a request starts no process by itself', (t.id('L-A') is not null) and not exists (select 1 from public.shipment_steps where shipment_id = t.id('L-A')));
 select t.ok('loading a shipment', 'a new request needs its movement first', t.open_row('L-A') ->> 'missing' = 'MOVEMENT');
 do $$ begin
-  perform t.agreed('L-A', 'FCL', 'T-SEA', '{"CNDYGP-20ST": 1000, "CNDYGP-40HC": 1800}', 'USD', 70);
-  perform t.agreed('L-B', 'FCL', 'T-SEA', '{"CNDYGP-20ST": 900, "CNDYGP-40ST": 1500}');
-  perform t.agreed('L-C', 'FCL', 'T-4', '{"CNDYGP-20ST": 800, "CNDYGP-40HC": 2000}');
-  perform t.agreed('L-D', 'AFR', 'T-SEA', '{"<045KGM": 5, "<300KGM": 3}');
-  perform t.agreed('L-E', 'FCL', null, '{}');
-  perform t.agreed('L-F', 'FCL', 'T-4', '{"CNDYGP-20ST": 700}', 'EGP');
+  perform t.agreed('L-A', 'OFCL', 'T-SEA', '{"CNDYGP-20ST": 1000, "CNDYGP-40HC": 1800}', 'USD', 70);
+  perform t.agreed('L-B', 'OFCL', 'T-SEA', '{"CNDYGP-20ST": 900, "CNDYGP-40ST": 1500}');
+  perform t.agreed('L-C', 'OFCL', 'T-4', '{"CNDYGP-20ST": 800, "CNDYGP-40HC": 2000}');
+  perform t.agreed('L-D', 'APAX', 'T-SEA', '{"<045KGM": 5, "<300KGM": 3}');
+  perform t.agreed('L-E', 'OFCL', null, '{}');
+  perform t.agreed('L-F', 'OFCL', 'T-4', '{"CNDYGP-20ST": 700}', 'EGP');
 end $$;
 select t.ok('loading a shipment', 'a service without an agreed price is named', t.open_row('L-E') ->> 'missing' = 'TENDER');
-select t.ok('loading a shipment', 'a ready one shows flow, mode, country, orders and its service provider', t.open_row('L-A') @> jsonb_build_object('missing', null, 'module', 'FIN', 'mot', 'FCL', 'country', 'EG', 'orders', '["L-1"]'::jsonb, 'providers', jsonb_build_array(jsonb_build_object('key', 'O:' || t.id('T-SEA'), 'name', 'T-SEA'))), t.open_row('L-A')::text);
-select t.ok('loading a shipment', 'each mode has its equipment, volume or weight; vehicles and containers come from their own window', not (public.fn_load_choices() -> 'equipment') ?| array['DOM', 'FCL', 'CNS'] and (public.fn_load_choices() -> 'equipment') ?& array['AFR', 'LCL']
-  and public.fn_load_choices() #> '{equipment,LCL}' = '[{"code": "CBM", "whole": false}]' and public.fn_load_choices() #> '{equipment,AFR}' = '[{"code": "KGM", "whole": false}]');
+select t.ok('loading a shipment', 'a ready one shows flow, mode, country, orders and its service provider', t.open_row('L-A') @> jsonb_build_object('missing', null, 'module', 'FIN', 'mot', 'OFCL', 'country', 'EG', 'orders', '["L-1"]'::jsonb, 'providers', jsonb_build_array(jsonb_build_object('key', 'O:' || t.id('T-SEA'), 'name', 'T-SEA'))), t.open_row('L-A')::text);
+select t.ok('loading a shipment', 'each mode has its equipment, volume or weight; vehicles and containers come from their own window', not (public.fn_load_choices() -> 'equipment') ?| array['DOMT', 'OFCL', 'OCNS'] and (public.fn_load_choices() -> 'equipment') ?& array['APAX', 'OLCL']
+  and public.fn_load_choices() #> '{equipment,OLCL}' = '[{"code": "CBM", "whole": false}]' and public.fn_load_choices() #> '{equipment,APAX}' = '[{"code": "KGM", "whole": false}]');
 
 -- ---------- who, and what goes together ----------
 select t.as_person('purchaser');
@@ -78,7 +78,7 @@ select t.keep('L-1ST', s.loaded_on) from public.shipments s where s.id = t.id('L
 -- ---------- one service provider: the number at once ----------
 set role authenticated;
 select t.as_person('manager');
-select t.ok('loading a shipment', 'the number, with the equipment behind it', t.said('L-1ST') ~ '^[A-Z0-9]{3}-FIN-FCL-[0-9]{4} \(2/CNDYGP-20ST, 2/CNDYGP-40HC\)$', t.said('L-1ST'));
+select t.ok('loading a shipment', 'the number, with the equipment behind it', t.said('L-1ST') ~ '^[A-Z0-9]{3}-FIN-OFCL-[0-9]{4} \(2/CNDYGP-20ST, 2/CNDYGP-40HC\)$', t.said('L-1ST'));
 select t.ok('loading a shipment', 'the list has it too, and the request left the open ones', (select equipment = '(2/CNDYGP-20ST, 2/CNDYGP-40HC)' and not is_request from public.v_shipments where id = t.id('L-1ST')) and t.open_row('L-A') is null and t.open_row('L-B') is null);
 select t.ok('loading a shipment', 'the goods moved, they do not stand twice', t.on_ship('L-1ST') = 'L-1/1=10 L-2/1=20' and t.on_ship('L-A') is null and (t.q_row('PO', 'L-1') ->> 'allocated')::numeric = 10 + 30 + 40 + 50, t.on_ship('L-1ST'));
 select t.ok('loading a shipment', 'goods of two vendors: no single vendor stands on it, and its process runs', t.with_whom('L-1ST') is null and exists (select 1 from public.shipment_steps where shipment_id = t.id('L-1ST')));
@@ -93,11 +93,11 @@ do $$ begin perform t.do(t.to_load('{L-D}', '[{"code": "KGM", "qty": 289.666}]')
 reset role;
 select t.keep('L-AIR', s.loaded_on) from public.shipments s where s.id = t.id('L-D');
 set role authenticated;
-select t.ok('loading a shipment', 'weight has two decimals behind the number', t.said('L-AIR') ~ '-FIN-AFR-[0-9]{4} \(289\.67/KGM\)$', t.said('L-AIR'));
+select t.ok('loading a shipment', 'weight has two decimals behind the number', t.said('L-AIR') ~ '-FIN-APAX-[0-9]{4} \(289\.67/KGM\)$', t.said('L-AIR'));
 select t.ok('loading a shipment', 'the weight chooses the size step', (select string_agg(concat_ws(' ', r ->> 'code', r ->> 'qty', r ->> 'cost'), ', ' order by r ->> 'code') from jsonb_array_elements(public.fn_shipment_load(t.id('L-AIR')) #> '{offer,rates}') r) = '<045KGM, <300KGM 289.666 869.00' and t.with_whom('L-AIR') = t.id('DELTA'), public.fn_shipment_load(t.id('L-AIR'))::text);
 
 -- ---------- several service providers: a manager assigns one ----------
-do $$ begin perform t.request('L-G', 'L-1', 5); perform t.agreed('L-G', 'FCL', 'T-SEA', '{"CNDYGP-20ST": 1000}'); perform t.request('L-H', 'L-1', 6); perform t.agreed('L-H', 'FCL', 'T-SEA', '{"CNDYGP-20ST": 1000}'); end $$;
+do $$ begin perform t.request('L-G', 'L-1', 5); perform t.agreed('L-G', 'OFCL', 'T-SEA', '{"CNDYGP-20ST": 1000}'); perform t.request('L-H', 'L-1', 6); perform t.agreed('L-H', 'OFCL', 'T-SEA', '{"CNDYGP-20ST": 1000}'); end $$;
 select t.as_person('approver');
 do $$ begin perform t.keep('load', (t.do(t.to_load('{L-C,L-G}', '[{"code": "CNDYGP-20ST", "qty": 3}]'))::jsonb ->> 'id')::uuid); end $$;
 select t.ok('loading a shipment', 'two service providers: no number yet', t.load() @> '{"status": "SENT", "shipment": null, "decide": false, "why": "OWN"}' and t.open_row('L-C') ->> 'missing' = 'WAITS' and public.fn_shipment_load(t.id('L-C')) #>> '{load,status}' = 'SENT', t.load()::text);
@@ -128,7 +128,7 @@ select t.ok('loading a shipment', 'assigned: back to the Logistics team, who is 
 select t.as_person('approver');
 select t.ok('loading a shipment', 'with a notice', exists (select 1 from public.workflow_notifications n where n.title ~ '^One service provider is assigned' and t.id('approver') = any (n.user_ids)));
 do $$ begin perform public.fn_load_step(t.id('load'), 'SUBMIT'); end $$;
-select t.ok('loading a shipment', 'submitted again, it has its number', t.load() @> '{"status": "DONE", "shipment": {"equipment": "(3/CNDYGP-20ST)"}}' and t.load() #>> '{shipment,ref}' ~ '-FIN-FCL-[0-9]{4}$', t.load()::text);
+select t.ok('loading a shipment', 'submitted again, it has its number', t.load() @> '{"status": "DONE", "shipment": {"equipment": "(3/CNDYGP-20ST)"}}' and t.load() #>> '{shipment,ref}' ~ '-FIN-OFCL-[0-9]{4}$', t.load()::text);
 select t.refused('loading a shipment', 'once', format('select public.fn_load_step(%L, ''SUBMIT'')', t.id('load')), 'closed already');
 
 -- ---------- refused, cancelled ----------
@@ -169,7 +169,7 @@ select t.refused('loading a shipment', 'nor has another organization a say', for
 
 -- ---------- the equipment of shipments from before ----------
 reset role;
-select t.ship_of('L-O1', 'FIN', 'FCL'), t.ship_of('L-O2', 'FIN', 'CNS'), t.ship_of('L-O3', 'LIN', 'DOM'), t.ship_of('L-O4', 'FOU', 'LCL'), t.ship_of('L-O5', 'LOU', 'DEX'), t.ship_of('L-O6', 'FIN', 'FCL');
+select t.ship_of('L-O1', 'FIN', 'OFCL'), t.ship_of('L-O2', 'FIN', 'OCNS'), t.ship_of('L-O3', 'LIN', 'DOMT'), t.ship_of('L-O4', 'FOU', 'OLCL'), t.ship_of('L-O5', 'LOU', 'DEXP'), t.ship_of('L-O6', 'FIN', 'OFCL');
 select t.ok('loading a shipment', 'the size code of a container names its type', (select string_agg(coalesce(ops.fn_size_said(x), '-'), ' ' order by n) from unnest(array['22G1', '42G1', '45G1', '22U1', '42U1', '22R1', '45R1', '22P1', '42P3', '22T6', 'L5G1', 'CNTKLQ-2024', 'X']) with ordinality u (x, n)) = 'CNDYGP-20ST CNDYGP-40ST CNDYGP-40HC CNOPOT-20ST CNOPOT-40ST CNCLRF-20ST CNCLRF-40HC CNFLFR-20ST CNFLFR-40HC CNTKLQ-2024 CNDYGP-45HC CNTKLQ-2024 -');
 insert into ops.consignment_unit (shipment_id, tenant_id, size_type) values (t.id('L-O1'), t.id('NILE'), 'CNDYGP-40HC'), (t.id('L-O1'), t.id('NILE'), '45G1'), (t.id('L-O1'), t.id('NILE'), '22G1'), (t.id('L-O1'), t.id('NILE'), '42P1');
 insert into ops.shipment_cargo (shipment_id, tenant_id, gross_kg, volume_m3, container_size, container_count) values (t.id('L-O2'), t.id('NILE'), 5, 5, '40', 2), (t.id('L-O4'), t.id('NILE'), 5, 1.674, null, null), (t.id('L-O5'), t.id('NILE'), 0.5, 5, null, null)

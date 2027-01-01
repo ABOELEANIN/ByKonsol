@@ -2,7 +2,7 @@
 set client_min_messages = warning;
 set role authenticated;
 select t.as_person('manager');
-do $$ begin perform t.request('U-A', 'L-1', 2); perform t.agreed('U-A', 'AFR', 'T-SEA', '{"ULCAKE-LDQA": 400, "ULPPMC-MDQA": 900}'); end $$;
+do $$ begin perform t.request('U-A', 'L-1', 2); perform t.agreed('U-A', 'ACAO', 'T-SEA', '{"ULCAKE-LDQA": 400, "ULPPMC-MDQA": 900}'); end $$;
 reset role;
 update public.quotations q set rate_lines = (select jsonb_agg(case when l ->> 'basis' = 'KG' then l || '{"basis": "ULD"}' else l end) from jsonb_array_elements(q.rate_lines) l) where q.shipment_id = t.id('U-A');
 set role authenticated;

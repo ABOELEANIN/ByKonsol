@@ -1,4 +1,4 @@
-// Free days of the container and storage at the port of arrival of a shipment, or at the port of loading of an FCL export (public.fn_shipment_port_days).
+// Free days of the container and storage at the port of arrival of a shipment, or at the port of loading of an OFCL export (public.fn_shipment_port_days).
 import { fromBox, toBox } from '@/shared/lib/when'
 
 export type PortDays = {

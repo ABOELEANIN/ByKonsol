@@ -15,7 +15,7 @@ it('a variant code has the pictures of its base code, a new vehicle those of its
 })
 
 it('any other code is no vehicle', () => {
-  const others = ['', null, undefined, 'FCL', 'TRUCK', 'TRO', 'route', '40HC', 'PUEGT', 'PUEGTM-SC4', 'RTEGJM-DY42X']
+  const others = ['', null, undefined, 'OFCL', 'TRUCK', 'TRO', 'route', '40HC', 'PUEGT', 'PUEGTM-SC4', 'RTEGJM-DY42X']
   expect(others.map(vehicleFile)).toEqual(others.map(() => undefined))
   expect(others.map(vehicleName)).toEqual(others.map(() => undefined))
 })
@@ -37,5 +37,5 @@ it('the app shows a vehicle under its own name, so an uploaded picture takes its
   const own = 'var(--graphic-truck-rtgcxx,url(/icons/v1/map/truck-rtgcbx.webp))'
   expect(graphicPicture('truck-rtgcxx')).toBe(own)
   expect(vehiclePicture('TRUCK', 'RTGCXX-DY42')).toContain(own)
-  expect(vehiclePicture('TRUCK', 'DEX')).toContain('/truck-vnsvcr.webp')
+  expect(vehiclePicture('TRUCK', 'DEXP')).toContain('/truck-vnsvcr.webp')
 })

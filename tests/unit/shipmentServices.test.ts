@@ -16,7 +16,7 @@ const service = (key: string, move: string, who: Service['who']): Service => ({
 })
 const truck = service('S:TRUCK', 'PDL', 'OWN')
 const SERVICES: ShipmentServices = {
-  ...{ may: true, planned: true, module: 'FIN', inbound: true, mot: 'FCL', at: null, by: null },
+  ...{ may: true, planned: true, module: 'FIN', inbound: true, mot: 'OFCL', at: null, by: null },
   incoterm: { code: 'FOB', name: 'Free on board', pre: 'S', export: 'S', main: 'B', import: 'B', on: 'B' },
   list: [truck, service('S:PACK', 'POR', 'OTHER'), service('I:WASH', 'ALL', null)],
   chosen: [],
