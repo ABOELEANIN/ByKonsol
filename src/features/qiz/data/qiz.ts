@@ -13,6 +13,10 @@ export const saveFacility = (db: Db, p: Json) => db.rpc('fn_qiz_facility_save', 
 export const saveRule = (db: Db, p: Json) => db.rpc('fn_qiz_rule_save', { p })
 export const savePeriod = (db: Db, p: Json) => db.rpc('fn_qiz_period_save', { p })
 export const saveEntry = (db: Db, p: Json) => db.rpc('fn_qiz_entry_save', { p })
+export const saveProduct = (db: Db, p: Json) => db.rpc('fn_qiz_product_save', { p })
+export const saveAddress = (db: Db, p: Json) => db.rpc('fn_qiz_address_save', { p })
+/** public.fn_qiz_invoices_save: all invoices of an export, from the factory to the importer, in their order. */
+export const saveInvoices = (db: Db, p: Json) => db.rpc('fn_qiz_invoices_save', { p })
 /** public.fn_qiz_check_save: one answer to one question of an export; the older answers stay. */
 export const saveCheck = (db: Db, p: Json) => db.rpc('fn_qiz_check_save', { p })
 export const removeEntry = (db: Db, id: string) => db.rpc('fn_qiz_entry_remove', { p_id: id })

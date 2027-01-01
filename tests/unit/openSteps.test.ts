@@ -36,6 +36,8 @@ describe('an open step', () => {
     expect(stepPage(step({}))).toBe('/customs/files?file=f1')
     expect(stepPage(step({ page: 'SHIPMENT', of: 's1' }))).toBe('/shipments/s1?tab=INVOICES')
     expect(stepPage(step({ page: 'WAREHOUSE' }))).toBe('/warehouse')
+    expect(stepPage(step({ page: 'TAX', of: 'd1' }))).toBe('/customs/finance?declaration=d1')
+    expect(stepPage(step({ page: 'COST' }))).toBe('/customs/landed-cost')
     expect(stepPage(step({ page: 'DAY', of: 'LICENCE' }))).toBe('/customs/zones')
     expect(stepPage(step({ page: 'DAY', of: 'SOMETHING' }))).toBe('/customs/control-tower')
     expect(stepPage(step({ page: 'DAY', of: 'PERMIT' }))).toBeNull()

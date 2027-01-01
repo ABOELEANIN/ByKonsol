@@ -1,7 +1,7 @@
 import { rejectionsHome, saveRejection, saveSettlement } from '../data/claims'
 import { caseToSave, type CaseForm, type RejectionsHome, type SettlementForm } from '../lib/rejections'
 import { useWindow } from '@/shared/ui/useWindow'
-import { useOwnList } from './useOwnList'
+import { useOwnList } from '@/features/customs/list'
 
 /** The tab REFUSED GOODS */
 export function useRejections(flash: (msg: string, ok?: boolean) => void, after: () => void) {

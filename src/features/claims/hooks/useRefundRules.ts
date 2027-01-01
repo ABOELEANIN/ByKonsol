@@ -1,6 +1,6 @@
 import type { Values } from '@/features/customs/fields'
 import { refundRules, saveRefundRule } from '../data/claims'
-import { useOwnList } from './useOwnList'
+import { useOwnList } from '@/features/customs/list'
 
 export type RefundRulesHome = {
   can_edit: boolean

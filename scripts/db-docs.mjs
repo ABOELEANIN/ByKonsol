@@ -17,17 +17,28 @@ const SUBJECTS = {
   'Compliance tests':
     'ops.compliance_defect ops.compliance_event ops.compliance_result ops.compliance_right ops.compliance_rule ops.compliance_run ops.compliance_test',
   'Customs files':
-    'cst.customs_file cst.customs_file_event cst.customs_file_item cst.file_account cst.file_fit cst.file_lot cst.file_move cst.file_route cst.file_step',
+    'cst.customs_file cst.customs_file_event cst.customs_file_item cst.file_account cst.file_fit cst.file_lot cst.file_move cst.file_route cst.file_step cst.accepted_value cst.shipment_customs cst.shipment_authorization cst.same_goods cst.data_check cst.item_profile cst.hs_accepted cst.valuation',
+  'Inspections by authorities':
+    'cst.authority_flow cst.authority_status cst.authority_day cst.authority_scope cst.authority_case cst.authority_case_line cst.authority_step cst.authority_exempt cst.authority_unit cst.approval cst.inspection cst.permit cst.permit_authority cst.permit_use',
   'Declarations and places':
-    'cst.acid cst.declaration cst.declaration_line cst.declaration_line_invoice cst.declaration_correction cst.declaration_line_before cst.declaration_original cst.declaration_place_change cst.declaration_request cst.declaration_source cst.declaration_source_event cst.declaration_tax cst.place_setting',
+    'cst.acid cst.declaration cst.declaration_line cst.declaration_line_invoice cst.declaration_correction cst.declaration_line_before cst.declaration_original cst.declaration_place_change cst.declaration_request cst.declaration_source cst.declaration_source_event cst.declaration_tax cst.place_setting cst.acid_exemption cst.container_early cst.declaration_container cst.declaration_news cst.declaration_taken cst.export_scenario cst.export_system_port',
   'Paid duty, guarantees and claims':
-    'cst.claim cst.claim_event cst.claim_file cst.claim_line cst.compliance_setting cst.export_receipt cst.guarantee cst.guarantee_move cst.guarantee_request cst.quality_rejection cst.refused_goods_rule cst.regime_pair cst.rejection_settlement cst.return_departure cst.return_export cst.support_programme cst.support_rate cst.trademark cst.trademark_rate',
+    'cst.claim cst.claim_event cst.claim_file cst.claim_line cst.compliance_setting cst.export_receipt cst.guarantee cst.guarantee_move cst.guarantee_request cst.guarantee_statement cst.quality_rejection cst.refused_goods_rule cst.regime_pair cst.rejection_settlement cst.return_departure cst.return_export cst.support_programme cst.support_rate cst.trademark cst.trademark_rate cst.drawback_entitlement cst.subcontract_move cst.tad_application cst.tad_application_export cst.tad_application_line cst.tad_release_start',
+  'Customs finance':
+    'cst.tax_figure cst.tax_payment cst.tax_payment_line cst.line_value cst.line_value_part cst.trade_remedy cst.tariff_version cst.hs_decision cst.declaration_version',
+  'Compliance and disputes': 'cst.dispute cst.dispute_step cst.finding',
   'Custody and zones':
-    'cst.component_certificate cst.component_line cst.component_tax cst.custody_count cst.custody_period cst.valuation_rule cst.zone_licence cst.zone_licence_goods cst.zone_move cst.zone_order',
+    'cst.component_certificate cst.component_line cst.component_tax cst.custody_count cst.custody_period cst.valuation_rule cst.zone_approval cst.zone_entry cst.zone_entry_goods cst.zone_fee cst.zone_licence cst.zone_licence_goods cst.zone_move cst.zone_order cst.zone_outside cst.zone_outside_move cst.zone_permit cst.zone_procedure',
+  'Economic zones':
+    'cst.ez_approval cst.ez_certificate cst.ez_certificate_line cst.ez_certificate_tax cst.ez_count cst.ez_entry cst.ez_entry_goods cst.ez_fee cst.ez_licence cst.ez_licence_goods cst.ez_move cst.ez_order cst.ez_outside cst.ez_outside_move cst.ez_period cst.ez_valuation_rule',
   'Industrial control':
     'cst.bom_use cst.loss_kind cst.loss_treatment cst.making_move cst.making_order cst.norm cst.norm_dispute cst.norm_dispute_event cst.norm_line cst.paper',
   'Industrial development':
     'cst.ida_capacity cst.ida_content cst.ida_content_line cst.ida_event cst.ida_licence cst.ida_line cst.ida_need cst.ida_need_line cst.ida_product cst.ida_product_code cst.ida_take cst.ida_take_move',
+  'Regimes, rules and the customs profile of an organization':
+    'cst.regime cst.customs_treatment cst.import_purpose cst.trade_programme cst.customs_authorization cst.customs_procedure cst.customs_rule cst.customs_rule_answer cst.customs_rule_approval cst.customs_rule_version',
+  'Bonded warehouses and transit':
+    'cst.transit cst.transit_step cst.warehouse cst.warehouse_count cst.warehouse_count_line cst.warehouse_stay',
   'Obligations and changes of regime':
     'cst.last_day_notice cst.machine_extension cst.machine_move cst.machine_payment cst.machine_rule cst.machine_stay cst.obligation_move cst.obligation_treatment cst.regime_move',
   'Years, differences and settlements':
@@ -35,7 +46,7 @@ const SUBJECTS = {
   'Landed cost and the books':
     'cst.books_entry cst.books_file cst.cost_adjustment cst.cost_adjustment_event cst.cost_adjustment_lot cst.cost_adjustment_part cst.cost_job cst.finance_notice cst.fx_entry cst.fx_rate cst.fx_rule',
   'Origin and qualified zones':
-    'cst.origin_proof cst.origin_proof_line cst.qiz_check cst.qiz_entry cst.qiz_facility cst.qiz_period cst.qiz_rule',
+    'cst.origin_proof cst.origin_proof_line cst.origin_answer cst.origin_verification cst.qiz_product cst.qiz_address cst.qiz_invoice cst.qiz_check cst.qiz_entry cst.qiz_facility cst.qiz_period cst.qiz_rule',
   'Sources of law and exceptions':
     'cst.evidence_gap cst.reg_check cst.reg_source cst.reg_source_version cst.rule_exception cst.rule_exception_event cst.rule_exception_item',
 }

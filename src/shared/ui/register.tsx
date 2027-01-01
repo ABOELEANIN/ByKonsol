@@ -2,6 +2,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { Btn, C, Drawer, mono, Panel, Th } from './kit'
 import { ListTable } from './table/ListTable'
+import { ScrollBox } from './table/ScrollBox'
 
 export const grid: CSSProperties = {
   display: 'grid',
@@ -41,7 +42,7 @@ export function Table({ heads, list, file, ownFile, children }: TableProps) {
       </ListTable>
     )
   return (
-    <div style={{ overflowX: 'auto' }}>
+    <ScrollBox>
       <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
           <tr>
@@ -52,7 +53,7 @@ export function Table({ heads, list, file, ownFile, children }: TableProps) {
         </thead>
         <tbody>{children}</tbody>
       </table>
-    </div>
+    </ScrollBox>
   )
 }
 

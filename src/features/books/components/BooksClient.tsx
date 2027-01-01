@@ -60,7 +60,7 @@ export function BooksClient() {
   return (
     <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
       <PageHeader
-        kicker="LANDED COST MANAGEMENT"
+        kicker="MYFINANCES"
         title="CHECK AGAINST THE BOOKS"
         sub="Every amount that customs asked for beside the entry of the accounting program, and the exchange differences that Finance books under its own rule."
       />

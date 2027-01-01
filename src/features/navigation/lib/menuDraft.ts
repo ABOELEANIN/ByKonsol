@@ -101,7 +101,7 @@ export function savedDraft(rows: LayoutRow[], cat: Catalog): MenuNode[] {
 }
 
 export const childrenOf = (d: MenuNode[], parent: string | null) => d.filter(n => n.parent === parent)
-export const groupsOf = (d: MenuNode[]) => d.filter(n => n.kind === 'group')
+const groupsOf = (d: MenuNode[]) => d.filter(n => n.kind === 'group')
 
 /** The node itself and everything inside it. */
 export function withInside(d: MenuNode[], cid: string): Set<string> {
@@ -190,3 +190,13 @@ export const toStore = (
     },
     ...(n.kind === 'group' ? toStore(d, n.cid) : []),
   ])
+
+const named = new WeakMap<MenuNode[], { cid: string; names: string[] }[]>()
+/** Every group with the names down to it, worked out once for a menu: each row lists them all. */
+export function placesOf(d: MenuNode[]) {
+  const there = named.get(d)
+  if (there) return there
+  const places = groupsOf(d).map(g => ({ cid: g.cid, names: pathTo(d, g.cid) }))
+  named.set(d, places)
+  return places
+}

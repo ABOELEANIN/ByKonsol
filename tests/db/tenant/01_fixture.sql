@@ -140,8 +140,13 @@ begin
           end if;
         when others then
           get stacked diagnostics msg = message_text;
-          -- a table without a tenant may hold a single row, or one for the same days: the one of A is enough
-          if not (tcol is null and tt = 'B' and sqlstate in ('23505', '23P01')) then insert into test.not_seeded values (c.tab, tt || ': ' || msg); end if;
+          -- a table without a tenant may hold a single row, or one for the same days: the one of A is enough, or the one a migration wrote
+          if tcol is null and sqlstate in ('23505', '23P01') then
+            if tt = 'A' then
+              execute format('select ctid from %s limit 1', c.tab) into ct;
+              insert into test.seeded values (c.tab, tt, ct, tcol);
+            end if;
+          else insert into test.not_seeded values (c.tab, tt || ': ' || msg); end if;
           exit;
         end;
       end loop;

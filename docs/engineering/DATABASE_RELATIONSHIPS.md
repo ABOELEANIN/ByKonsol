@@ -1,6 +1,6 @@
 # How the tables hang together
 
-Made from the foreign keys of the database after migration `20261231120000_provider_portals` by `npm run db:docs`. Do not edit by hand. Links to the organization and to people
+Made from the foreign keys of the database after migration `20270102120000_five_areas_and_reminders` by `npm run db:docs`. Do not edit by hand. Links to the organization and to people
 are left out: every table has them.
 
 ## Approved orders and shipments
@@ -34,6 +34,7 @@ erDiagram
   ops_service_bill ||--o{ ops_service_bill_event : "bill_id"
   md_uom ||--o{ ops_shipment_line : "uom"
   ops_consignment_unit ||--o{ ops_shipment_line : "unit_id"
+  ops_shipment_line ||--o{ ops_shipment_line : "returned_line_id"
   purchase_order_lines ||--o{ ops_shipment_line : "po_line_id"
   sales_order_lines ||--o{ ops_shipment_line : "so_line_id"
   shipments ||--o{ ops_shipment_line : "request_id"
@@ -51,6 +52,7 @@ erDiagram
 ```mermaid
 erDiagram
   md_cur ||--o{ ops_provider_cost : "currency"
+  ops_contract ||--o{ ops_provider_cost : "contract_id"
   ops_provider_job ||--o{ ops_provider_cost : "job_id"
   users ||--o{ ops_provider_cost : "created_by"
   md_cur ||--o{ ops_provider_invoice : "currency"
@@ -111,6 +113,8 @@ erDiagram
 
 ```mermaid
 erDiagram
+  cst_declaration_line ||--o{ cst_accepted_value : "line_id"
+  shipments ||--o{ cst_accepted_value : "shipment_id"
   cst_file_route ||--o{ cst_customs_file : "route"
   shipments ||--o{ cst_customs_file : "shipment_id"
   users ||--o{ cst_customs_file : "owner_id"
@@ -128,6 +132,45 @@ erDiagram
   cst_customs_file ||--o{ cst_file_move : "taker"
   cst_file_lot ||--o{ cst_file_move : "lot_id"
   cst_file_move ||--o{ cst_file_move : "takes_back"
+  cst_customs_procedure ||--o{ cst_file_route : "procedure"
+  cst_regime ||--o{ cst_file_route : "regime"
+  cst_declaration_line ||--o{ cst_hs_accepted : "line_id"
+  cst_dispute ||--o{ cst_hs_accepted : "dispute_id"
+  cst_declaration_line ||--o{ cst_item_profile : "line_id"
+  cst_import_purpose ||--o{ cst_item_profile : "purpose"
+  cst_customs_file ||--o{ cst_same_goods : "file_id"
+  shipments ||--o{ cst_shipment_authorization : "shipment_id"
+  cst_regime ||--o{ cst_shipment_customs : "asked_regime"
+  shipments ||--o{ cst_shipment_customs : "shipment_id"
+  cst_declaration ||--o{ cst_valuation : "declaration_id"
+  shipments ||--o{ cst_valuation : "shipment_id"
+```
+
+## Inspections by authorities
+
+```mermaid
+erDiagram
+  cst_permit_authority ||--o{ cst_approval : "authority"
+  shipments ||--o{ cst_approval : "shipment_id"
+  cst_authority_flow ||--o{ cst_authority_case : "authority"
+  shipments ||--o{ cst_authority_case : "shipment_id"
+  cst_authority_case ||--o{ cst_authority_case_line : "case_id"
+  ops_shipment_line ||--o{ cst_authority_case_line : "shipment_line_id"
+  cst_authority_flow ||--o{ cst_authority_day : "authority"
+  cst_authority_flow ||--o{ cst_authority_exempt : "authority"
+  cst_permit_authority ||--o{ cst_authority_flow : "authority"
+  cst_authority_flow ||--o{ cst_authority_scope : "authority"
+  cst_authority_flow ||--o{ cst_authority_status : "authority"
+  ops_status_value ||--o{ cst_authority_status : "code"
+  cst_authority_case ||--o{ cst_authority_step : "case_id"
+  cst_authority_status ||--o{ cst_authority_step : "status"
+  cst_authority_case ||--o{ cst_authority_unit : "case_id"
+  ops_shipment_line ||--o{ cst_authority_unit : "shipment_line_id"
+  cst_permit_authority ||--o{ cst_inspection : "authority"
+  shipments ||--o{ cst_inspection : "shipment_id"
+  cst_permit_authority ||--o{ cst_permit : "authority"
+  cst_permit ||--o{ cst_permit_use : "permit_id"
+  ops_shipment_line ||--o{ cst_permit_use : "shipment_line_id"
 ```
 
 ## Declarations and places
@@ -136,7 +179,11 @@ erDiagram
 erDiagram
   md_cnt ||--o{ cst_acid : "origin_country"
   shipments ||--o{ cst_acid : "shipment_id"
+  shipments ||--o{ cst_container_early : "shipment_id"
   cst_acid ||--o{ cst_declaration : "acid_id"
+  cst_acid_exemption ||--o{ cst_declaration : "acid_exemption_id"
+  cst_customs_file ||--o{ cst_declaration : "file_id"
+  cst_regime ||--o{ cst_declaration : "regime"
   md_cnt ||--o{ cst_declaration : "country_code"
   md_cur ||--o{ cst_declaration : "currency"
   md_cur ||--o{ cst_declaration : "tax_currency"
@@ -144,8 +191,11 @@ erDiagram
   md_unl ||--o{ cst_declaration : "discharge_place"
   md_unl ||--o{ cst_declaration : "loading_place"
   shipments ||--o{ cst_declaration : "shipment_id"
+  cst_declaration ||--o{ cst_declaration_container : "declaration_id"
   cst_declaration ||--o{ cst_declaration_correction : "declaration_id"
+  cst_customs_treatment ||--o{ cst_declaration_line : "treatment"
   cst_declaration ||--o{ cst_declaration_line : "declaration_id"
+  cst_import_purpose ||--o{ cst_declaration_line : "import_purpose"
   goods_services_goods_services ||--o{ cst_declaration_line : "item_code, organization_uid"
   md_cnt ||--o{ cst_declaration_line : "origin_country"
   md_hsc ||--o{ cst_declaration_line : "hs_code"
@@ -153,6 +203,7 @@ erDiagram
   cst_declaration_line ||--o{ cst_declaration_line_before : "declaration_line_id"
   cst_declaration_line ||--o{ cst_declaration_line_invoice : "declaration_line_id"
   ops_commercial_invoice_line ||--o{ cst_declaration_line_invoice : "invoice_line_id"
+  cst_declaration ||--o{ cst_declaration_news : "declaration_id"
   cst_declaration ||--o{ cst_declaration_original : "export_id"
   cst_declaration ||--o{ cst_declaration_original : "import_id"
   cst_declaration ||--o{ cst_declaration_place_change : "declaration_id"
@@ -163,7 +214,10 @@ erDiagram
   md_uom ||--o{ cst_declaration_source : "uom"
   ops_order_revision ||--o{ cst_declaration_source : "revision_id"
   ops_shipment_line ||--o{ cst_declaration_source : "shipment_line_id"
+  cst_declaration ||--o{ cst_declaration_taken : "declaration_id"
+  cst_declaration_line ||--o{ cst_declaration_taken : "line_id"
   cst_declaration_line ||--o{ cst_declaration_tax : "line_id"
+  core_trade_capacity ||--o{ cst_export_scenario : "capacity"
   md_unl ||--o{ cst_place_setting : "place_code"
 ```
 
@@ -180,6 +234,7 @@ erDiagram
   cst_claim ||--o{ cst_claim_line : "claim_id"
   cst_declaration_line ||--o{ cst_claim_line : "declaration_line_id"
   cst_trademark ||--o{ cst_claim_line : "trademark_id"
+  cst_declaration_line ||--o{ cst_drawback_entitlement : "line_id"
   cst_declaration ||--o{ cst_export_receipt : "declaration_id"
   cst_export_receipt ||--o{ cst_export_receipt : "reverses_id"
   cst_guarantee ||--o{ cst_guarantee : "replaced_by"
@@ -189,6 +244,7 @@ erDiagram
   cst_guarantee ||--o{ cst_guarantee_move : "other_id"
   cst_guarantee_move ||--o{ cst_guarantee_move : "reverses_id"
   cst_guarantee ||--o{ cst_guarantee_request : "guarantee_id"
+  cst_guarantee ||--o{ cst_guarantee_statement : "guarantee_id"
   cst_reg_source ||--o{ cst_refused_goods_rule : "source_id"
   cst_reg_source ||--o{ cst_regime_pair : "source_id"
   cst_quality_rejection ||--o{ cst_rejection_settlement : "rejection_id"
@@ -197,10 +253,48 @@ erDiagram
   cst_declaration_line ||--o{ cst_return_export : "declaration_line_id"
   cst_quality_rejection ||--o{ cst_return_export : "rejection_id"
   goods_services_custody_release ||--o{ cst_return_export : "release_id"
+  goods_services_lot ||--o{ cst_subcontract_move : "item_code, lot_no, organization_uid"
   cst_reg_source ||--o{ cst_support_programme : "source_id"
   md_cur ||--o{ cst_support_programme : "currency"
   cst_support_programme ||--o{ cst_support_rate : "programme_id"
+  cst_declaration ||--o{ cst_tad_application_export : "declaration_id"
+  cst_tad_application ||--o{ cst_tad_application_export : "application_id"
+  cst_declaration ||--o{ cst_tad_application_line : "declaration_id"
+  cst_declaration_line ||--o{ cst_tad_application_line : "line_id"
+  cst_tad_application ||--o{ cst_tad_application_line : "application_id"
   cst_reg_source ||--o{ cst_trademark_rate : "source_id"
+```
+
+## Customs finance
+
+```mermaid
+erDiagram
+  cst_declaration ||--o{ cst_declaration_version : "declaration_id"
+  cst_declaration_correction ||--o{ cst_declaration_version : "correction_id"
+  md_hsc ||--o{ cst_hs_decision : "hs_code"
+  cst_declaration_line ||--o{ cst_line_value : "line_id"
+  cst_line_value ||--o{ cst_line_value_part : "value_id"
+  cst_declaration_line ||--o{ cst_tax_figure : "line_id"
+  cst_declaration ||--o{ cst_tax_payment : "declaration_id"
+  md_cur ||--o{ cst_tax_payment : "currency"
+  cst_declaration_line ||--o{ cst_tax_payment_line : "line_id"
+  cst_tax_payment ||--o{ cst_tax_payment_line : "payment_id"
+```
+
+## Compliance and disputes
+
+```mermaid
+erDiagram
+  cst_declaration ||--o{ cst_dispute : "declaration_id"
+  cst_declaration_line ||--o{ cst_dispute : "line_id"
+  md_cur ||--o{ cst_dispute : "currency"
+  shipments ||--o{ cst_dispute : "shipment_id"
+  users ||--o{ cst_dispute : "responsible"
+  cst_dispute ||--o{ cst_dispute_step : "dispute_id"
+  cst_declaration ||--o{ cst_finding : "declaration_id"
+  cst_finding ||--o{ cst_finding : "parent_id"
+  md_cur ||--o{ cst_finding : "currency"
+  users ||--o{ cst_finding : "responsible"
 ```
 
 ## Custody and zones
@@ -215,11 +309,42 @@ erDiagram
   cst_custody_period ||--o{ cst_custody_count : "period_id"
   cst_reg_source ||--o{ cst_valuation_rule : "source_id"
   md_cnt ||--o{ cst_valuation_rule : "jurisdiction"
+  cst_customs_file ||--o{ cst_zone_approval : "file_id"
+  cst_zone_entry ||--o{ cst_zone_entry_goods : "entry_id"
+  cst_reg_source ||--o{ cst_zone_fee : "source_id"
+  md_cnt ||--o{ cst_zone_fee : "jurisdiction"
   cst_zone_licence ||--o{ cst_zone_licence_goods : "licence_id"
   cst_zone_move ||--o{ cst_zone_move : "reverses_id"
   cst_zone_order ||--o{ cst_zone_move : "order_id"
   cst_zone_order ||--o{ cst_zone_order : "part_of"
   goods_services_recipe ||--o{ cst_zone_order : "recipe_id"
+  cst_zone_outside ||--o{ cst_zone_outside_move : "outside_id"
+  cst_customs_file ||--o{ cst_zone_permit : "file_id"
+  cst_zone_procedure ||--o{ cst_zone_permit : "procedure_no"
+```
+
+## Economic zones
+
+```mermaid
+erDiagram
+  cst_customs_file ||--o{ cst_ez_approval : "file_id"
+  cst_ez_valuation_rule ||--o{ cst_ez_certificate : "rule_id"
+  goods_services_recipe ||--o{ cst_ez_certificate : "recipe_id"
+  cst_ez_certificate ||--o{ cst_ez_certificate_line : "certificate_id"
+  goods_services_custody_release ||--o{ cst_ez_certificate_line : "release_id"
+  cst_ez_certificate ||--o{ cst_ez_certificate_tax : "certificate_id"
+  cst_ez_period ||--o{ cst_ez_count : "period_id"
+  cst_ez_entry ||--o{ cst_ez_entry_goods : "entry_id"
+  cst_reg_source ||--o{ cst_ez_fee : "source_id"
+  md_cnt ||--o{ cst_ez_fee : "jurisdiction"
+  cst_ez_licence ||--o{ cst_ez_licence_goods : "licence_id"
+  cst_ez_move ||--o{ cst_ez_move : "reverses_id"
+  cst_ez_order ||--o{ cst_ez_move : "order_id"
+  cst_ez_order ||--o{ cst_ez_order : "part_of"
+  goods_services_recipe ||--o{ cst_ez_order : "recipe_id"
+  cst_ez_outside ||--o{ cst_ez_outside_move : "outside_id"
+  cst_reg_source ||--o{ cst_ez_valuation_rule : "source_id"
+  md_cnt ||--o{ cst_ez_valuation_rule : "jurisdiction"
 ```
 
 ## Industrial control
@@ -238,6 +363,7 @@ erDiagram
   cst_norm ||--o{ cst_norm_dispute : "submission_id"
   cst_norm_dispute ||--o{ cst_norm_dispute_event : "dispute_id"
   cst_norm ||--o{ cst_norm_line : "norm_id"
+  cst_paper ||--o{ cst_paper : "replaces_id"
 ```
 
 ## Industrial development
@@ -262,6 +388,37 @@ erDiagram
   cst_declaration_line ||--o{ cst_ida_take : "declaration_line_id"
   cst_ida_need_line ||--o{ cst_ida_take : "line_id"
   cst_ida_take ||--o{ cst_ida_take_move : "take_id"
+```
+
+## Regimes, rules and the customs profile of an organization
+
+```mermaid
+erDiagram
+  cst_customs_treatment ||--o{ cst_customs_procedure : "treatment"
+  cst_regime ||--o{ cst_customs_procedure : "regime"
+  cst_customs_file ||--o{ cst_customs_rule_answer : "file_id"
+  cst_customs_rule_version ||--o{ cst_customs_rule_approval : "version_id"
+  cst_customs_rule ||--o{ cst_customs_rule_version : "rule_id"
+  cst_permit_authority ||--o{ cst_customs_rule_version : "authority"
+```
+
+## Bonded warehouses and transit
+
+```mermaid
+erDiagram
+  cst_customs_file ||--o{ cst_transit : "file_id"
+  md_unl ||--o{ cst_transit : "destination_office"
+  md_unl ||--o{ cst_transit : "origin_office"
+  cst_customs_file ||--o{ cst_transit_step : "file_id"
+  cst_guarantee ||--o{ cst_warehouse : "guarantee_id"
+  md_unl ||--o{ cst_warehouse : "customs_office"
+  cst_warehouse ||--o{ cst_warehouse_count : "warehouse_id"
+  cst_file_lot ||--o{ cst_warehouse_count_line : "lot_id"
+  cst_file_move ||--o{ cst_warehouse_count_line : "move_id"
+  cst_warehouse_count ||--o{ cst_warehouse_count_line : "count_id"
+  md_uom ||--o{ cst_warehouse_count_line : "uom"
+  cst_file_lot ||--o{ cst_warehouse_stay : "lot_id"
+  cst_warehouse ||--o{ cst_warehouse_stay : "warehouse_id"
 ```
 
 ## Obligations and changes of regime
@@ -346,14 +503,19 @@ erDiagram
 
 ```mermaid
 erDiagram
+  cst_origin_proof ||--o{ cst_origin_answer : "proof_id"
   cst_origin_proof ||--o{ cst_origin_proof : "replaces_id"
   goods_services_origin_scheme ||--o{ cst_origin_proof : "scheme_code"
   md_cnt ||--o{ cst_origin_proof : "origin_country"
   cst_origin_proof ||--o{ cst_origin_proof_line : "proof_id"
+  cst_origin_proof ||--o{ cst_origin_verification : "proof_id"
+  cst_qiz_facility ||--o{ cst_qiz_address : "facility_id"
   cst_qiz_entry ||--o{ cst_qiz_check : "entry_id"
   cst_declaration_line ||--o{ cst_qiz_entry : "declaration_line_id"
+  cst_qiz_address ||--o{ cst_qiz_entry : "address_id"
   cst_qiz_period ||--o{ cst_qiz_entry : "period_id"
   md_cur ||--o{ cst_qiz_entry : "currency"
+  cst_qiz_entry ||--o{ cst_qiz_invoice : "entry_id"
   cst_qiz_facility ||--o{ cst_qiz_period : "facility_id"
   md_cur ||--o{ cst_qiz_period : "currency"
   cst_reg_source ||--o{ cst_qiz_rule : "source_id"
@@ -378,4 +540,4 @@ erDiagram
 - A paper names its record by kind and id (`cst.claim_file`, `cst.paper`); the function that lists it checks that the record is there.
 - An exception names its records the same way (`cst.rule_exception_item`).
 
-Tables without a link to another one here, because they are settings, lists or messages: `ops.order_control`, `ops.approval_setting`, `ops.approval_notice`, `ops.approval_pass`, `cst.declaration_source_event`, `cst.compliance_setting`, `cst.paper`, `cst.last_day_notice`, `cst.obligation_treatment`, `cst.year_job_row`.
+Tables without a link to another one here, because they are settings, lists or messages: `ops.order_control`, `ops.approval_setting`, `ops.approval_notice`, `ops.approval_pass`, `cst.data_check`, `cst.declaration_source_event`, `cst.export_system_port`, `cst.compliance_setting`, `cst.tad_release_start`, `cst.trade_remedy`, `cst.tariff_version`, `cst.trade_programme`, `cst.customs_authorization`, `cst.last_day_notice`, `cst.obligation_treatment`, `cst.year_job_row`, `cst.qiz_product`.

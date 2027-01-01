@@ -15,8 +15,8 @@ What the programmes V7.0 to V7.2 corrected:
 - Every agreement has a review pack with its open questions (release 39)
 - Its figures are tried again on the page of compliance tests (release 41)
 
-- Tables: `goods_services.origin_scheme`, `goods_services.origin_rule`, `goods_services.origin_determination`, `goods_services.lot_origin_history`, `cst.origin_proof`, `cst.origin_proof_line`, `cst.regime_pair`, `cst.last_day_notice`
-- Code: `src/features/customs/components/custody/`, `src/features/origin/`, `src/features/claims/components/Pairs.tsx`, `supabase/migrations/20261225010000_origin_rules_by_version.sql`, `supabase/migrations/20261225153000_trace_tower_and_origin.sql`
+- Tables: `goods_services.origin_scheme`, `goods_services.origin_rule`, `goods_services.origin_determination`, `goods_services.lot_origin_history`, `cst.origin_proof`, `cst.origin_proof_line`, `cst.regime_pair`, `cst.last_day_notice`, `cst.origin_answer`, `cst.origin_verification`
+- Code: `src/features/customs/components/custody/`, `src/features/origin/`, `src/features/claims/components/Pairs.tsx`, `supabase/migrations/20261225010000_origin_rules_by_version.sql`, `supabase/migrations/20261225153000_trace_tower_and_origin.sql`, `supabase/migrations/20270102050000_trade_agreements_and_origin.sql`
 
 ## Database integrity and relationships (15 %)
 
@@ -27,10 +27,11 @@ What the programmes V7.0 to V7.2 corrected:
 
 ## Classification and logic (15 %)
 
-| Id    | Acceptance criterion                                                                                  | Status        | Points | Evidence                                                                                                     | Acceptance tests | Still open |
-| ----- | ----------------------------------------------------------------------------------------------------- | ------------- | ------ | ------------------------------------------------------------------------------------------------------------ | ---------------- | ---------- |
-| COO-4 | One product under several agreements                                                                  | VERIFIED PASS | 0.8    | public.fn_coo_compare; tests/db/process/31_origin.sql, 8: the same goods meet one agreement and fail another |                  |            |
-| COO-9 | Rules have versions with their days: the tolerance follows agreement, version, HS code and export day | VERIFIED PASS | 0.8    | 31_origin.sql "versions"                                                                                     |                  |            |
+| Id     | Acceptance criterion                                                                                  | Status        | Points | Evidence                                                                                                     | Acceptance tests | Still open |
+| ------ | ----------------------------------------------------------------------------------------------------- | ------------- | ------ | ------------------------------------------------------------------------------------------------------------ | ---------------- | ---------- |
+| COO-4  | One product under several agreements                                                                  | VERIFIED PASS | 0.5    | public.fn_coo_compare; tests/db/process/31_origin.sql, 8: the same goods meet one agreement and fail another |                  |            |
+| COO-9  | Rules have versions with their days: the tolerance follows agreement, version, HS code and export day | VERIFIED PASS | 0.5    | 31_origin.sql "versions"                                                                                     |                  |            |
+| COO-16 | Questions, marks of a certificate and checks of an authority decide the state of a proof              | VERIFIED PASS | 0.5    | 89_zzzzz_zzzzzzzzzzzzz_agreements.sql; browser test "proof of origin"                                        |                  |            |
 
 ## Calculation accuracy (15 %)
 

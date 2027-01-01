@@ -297,7 +297,7 @@ describe('landed cost', () => {
     ...{ amount: 1200, currency: 'USD', running: false, booked: null, booked_stage: null },
   }
   const FILE: CostFile = {
-    ...{ consignment: 'BL-1', currency: 'EGP', recalculate: true, shipments: [], offers: [OFFER] },
+    ...{ consignment: 'BL-1', currency: 'EGP', recalculate: true, shipments: [], offers: [OFFER], parts: [] },
     lots: [
       lot({
         charges: [

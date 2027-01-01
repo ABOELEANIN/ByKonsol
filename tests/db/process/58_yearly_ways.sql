@@ -23,7 +23,7 @@ set role authenticated;
 select t.as_person('manager');
 do $$ begin
   -- an earlier test closed the custody of the economic zone; the papers of a year before it come late
-  perform t.do(format('select public.fn_zone_period_reopen(%L, ''The papers of 2019 came late'')', (select p ->> 'id' from jsonb_array_elements(public.fn_zone_home() -> 'periods') p where p ->> 'regime' = 'ECONOMIC_ZONE' and p ->> 'status' = 'CLOSED')));
+  perform t.do(format('select public.fn_ez_period_reopen(%L, ''The papers of 2019 came late'')', (select p ->> 'id' from jsonb_array_elements(public.fn_ez_home() -> 'periods') p where p ->> 'regime' = 'ECONOMIC_ZONE' and p ->> 'status' = 'CLOSED')));
   perform t.do(t.year_sql('2019', '2019-01-01', '2019-12-31'));
   perform t.zone_import('ZY-A', '2019-01-10', 1000, 400000, '110100'); perform t.zone_import('ZY-B', '2019-04-20', 500, 100000, '110311');
 end $$;

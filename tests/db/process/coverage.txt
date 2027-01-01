@@ -5,20 +5,20 @@ shipments | 90 | ^public\.(fn_(shipment_(start|run)|flow_(enter|finish|route|try
 messages | 80 | ^public\.(fn_(agent_email_(request|jobs|sent|approve|kick|expire)|agent_reply_(result|escalate|jobs)|email_(record_sent|secret_ok)|wecom_(status|save|send_start|file|contact_save|conversations|replies_left)|wa_(queue|step_action|dispatch_kick|link_start|confirm_link|user_by_phone|norm|unlink))|trg_wa_(step_ready|dispatch))$
 access | 80 | ^(public\.(fn_ctx|current_tenant_id|is_company_manager|is_platform_admin|me_role|fn_me|fn_aal2_ok|fn_director_companies|fn_acting_\w+|can_manage_templates|fn_signup_(save|submit|activate|me))|core\.(is_my_company|is_platform_admin|auth_company_uid|org_create|portal_account))$
 claims | 95 | ^(public\.fn_(rcv_\w+|reg_source_save)|cst\.(fn_(drawback|line_value|claim_money|claims_hold|manager_tenant|day|guarantees|suspended)|trg_claims_hold)|goods_services\.guard_consumption_declaration)$
-zones | 95 | ^(public\.fn_zone_(home|period_\w+|certificate_\w+|rule_\w+)|cst\.fn_(custody_moves|custody_ledger|lot_value|certificate_money|two_people)|goods_services\.(guard_closed_period|period_open))$
+zones | 95 | ^(public\.fn_(zone|ez)_(home|period_\w+|certificate_\w+|rule_\w+)|cst\.fn_(custody_moves|custody_ledger|lot_value|(ez_)?certificate_money|two_people)|goods_services\.(guard_closed_period|period_open))$
 origin | 95 | ^(public\.fn_coo_\w+|cst\.fn_(origin_word|origin_unknown|proof_state)|goods_services\.origin_(check|content|qualifies|leaves))$
 landed cost | 95 | ^(public\.fn_lcm_\w+|cst\.fn_(lcm_tenant|lot_duty|lot_cost|base_currency)|goods_services\.(fn_lcm_\w+|fn_treatment|fn_measure|fn_lot_stages|fn_feet|fn_box_no|fn_stage_rank|lot_landed)|cst\.fn_(days_now|price_offers)|ops\.fn_unit_days)$
 qualified zones | 95 | ^(public|cst)\.fn_qiz_\w+$
 regimes together | 95 | ^(public\.fn_pair_(home|save)|cst\.(fn_export_uses|fn_pairs_hold|trg_pairs_hold))$
-production in a zone | 95 | ^(public\.fn_zone_(making|order_save|move_save|move_undo|order_step)|cst\.fn_zone_(work|places|goods|left|recipe))$
+production in a zone | 95 | ^(public\.fn_(zone|ez)_(making|order_save|move_save|move_undo|order_step)|cst\.fn_zone_(work|places|goods|left|recipe))$
 incentive for an own trademark | 95 | ^(public\.fn_trademark_(rates_)?save|cst\.fn_(trademark_(pct|of|line)|claim_mark_source))$
-programmes and licences | 95 | ^(public\.fn_(programme|zone_licence)_save|cst\.(fn_(programme_line|programmes_hold|programmes|zone_unlicensed|paper_days)|trg_(programmes_hold|claim_in_time)))$
+programmes and licences | 95 | ^(public\.fn_(programme|zone_licence|ez_licence)_save|cst\.(fn_(programme_line|programmes_hold|programmes|zone_unlicensed|paper_days)|trg_(programmes_hold|claim_in_time)))$
 last days | 95 | ^(public\.fn_last_day_setting_save|cst\.fn_last_days(_tell|_job)?)$
 customs reports | 95 | ^(public\.fn_tad_report|cst\.fn_lot_taxes)$
 exported again | 95 | ^(public\.fn_rcv_return(s|_save|_undo)|cst\.fn_return(s|_rule))$
 extra months | 95 | ^(public\.fn_rcv_extension(s|_save|_undo)|cst\.fn_(extendable|shortage_save))$
 claim papers | 95 | ^public\.fn_rcv_file_(save|remove)$
-zone taxes | 95 | ^cst\.fn_certificate_taxes(_put)?$
+zone taxes | 95 | ^cst\.fn_(ez_)?certificate_taxes(_put)?$
 machinery | 95 | ^(public\.fn_tad_(machine\w*|payment_\w+|extension_\w+)|cst\.fn_machine(s|_share|_until|_tenant))$
 industrial control | 95 | ^(public\.fn_(ica_\w+|cst_paper_(save|remove))|cst\.fn_(norm_\w+|stage_yield|made|made_moves|mass_rows|making_left|scrap_left|papers|ica_tenant|disputes_open))$
 industrial development | 95 | ^(public\.fn_ida_\w+|cst\.fn_(ida_\w+|name_of))$
@@ -45,7 +45,7 @@ exceptions for unconfirmed rules | 95 | ^(public\.fn_exc_\w+|cst\.(fn_(unconfirm
 exchange rates of the books | 95 | ^(public\.fn_fx_rate_\w+|cst\.fn_(rate_on|in_books|account|books_check|fx_differences))$
 work roles | 95 | ^(public\.fn_(my_work|work_roles|work_role_give|work_role_end|work_right_save|paper_open|rcv_guarantee_step)|ops\.fn_(work_level|may|need_work|step_level|kind_area|role_approvers|roles_tenant|decide_right)|cst\.fn_(work_tenant|paper_area))$
 legal evidence | 95 | ^(public\.fn_evidence_gap_save|cst\.(fn_source_status|trg_reg_source_version))$
-parts of an order and container days | 95 | ^(public\.fn_zone_order_part|cst\.fn_(zone_parts|days_cost_run))$
+parts of an order and container days | 95 | ^(public\.fn_(zone|ez)_order_part|cst\.fn_(zone_parts|days_cost_run))$
 sources of declared goods | 95 | ^(public\.fn_(declaration_(choices|correction|differences)|goods_chain)|cst\.(fn_(line_sourced|sources_put|request_seen|request_keep|return_source|at_customs|sources_needed)|trg_(filed_stays|source_holds)))$
 holds and incidents | 95 | ^(public\.fn_movement_\w+|ops\.(fn_(lines_free|why_said|departed|hold_left|shipment_go|shipment_left)|trg_departed))$
 compliance tests | 95 | ^(public|ops)\.fn_compliance_\w+$
@@ -72,3 +72,14 @@ lists of a shipment | 95 | ^(public\.fn_shipment_record_save|ops\.fn_packing_wri
 eight statuses | 95 | ^(public\.fn_(shipment_statuses_of|status_values(_save)?)|ops\.fn_(furthest_behind|status_(commercial|delivery))|cst\.fn_status_(customs|regulatory|financial|liability|reconciliation))$
 customs file with the shipment | 95 | ^(public\.fn_(shipment_authorization|shipment_authorize|export_chances|shipment_next)|ops\.fn_store_(step|seen)|cst\.(fn_(file_places|file_open|goods_said|authorize_facts|authorization|authorize_checks|customs_watch|remind)|trg_(file_of_shipment|reminders)))$
 no data typed twice | 95 | ^(public\.fn_(item_customs|item_customs_save|hs_accepted|hs_accepted_save|declaration_news|file_shipment)|cst\.(fn_(item_profile|hs_pair|declared_open|shipment_says|declared_says|same_fact|take_over|follow)|trg_(filing_now|declared_stays|follow)))$
+way out of the country | 95 | ^(public\.fn_(shipment_scenario(_save)?|booking_ucrd_status)|core\.fn_tax_digits|cst\.(fn_(export_effect|port_steps)|trg_(scenario_way|port_steps)))$
+customs release letters | 95 | ^(public\.fn_tad_(home|apply|step|subcontract)|cst\.(fn_(tad_use|tad_waits|tad_exports|subcontracted|drawback_statement)|trg_tad_use_stays))$
+bonded warehouses and transit | 95 | ^(public\.fn_(bwh_(home|save|place|count)|trn_(home|save|step))|cst\.fn_(regime_off|lot_held|lot_stay|transits))$
+exports and goods that come back | 95 | ^(public\.fn_(regime_home|same_goods_save)|ops\.fn_return_(kind|off)|cst\.(fn_(same_goods_ticks|lot_abroad|export_waits|file_of_return)|trg_file_of_return))$
+papers of the zones | 95 | ^(public\.fn_((zone|ez)_(entry_save|approval_save|outside_save|fee_save|register)|transfer_approve)|cst\.(fn_((zone|ez)_(entry_used|still_out|fees|stop)|transfer_of)|trg_zone_goods))$
+trade agreements and qualified zones | 95 | ^(public\.fn_(coo_(answer_save|check_save|check_answer|agreement_save)|qiz_(product|address|invoices)_save)|cst\.(fn_(origin_(answers|said|mark)|duty_free|qiz_(chain_holds|missing|exceptions|result))|trg_line_preference))$
+inspections by authorities | 95 | ^(public\.fn_authority_(home|scope|scope_save|start|step|step_back|days_save|exempt_save|units|units_save)|cst\.(fn_(authority_(missing|lines|done|free|released|waits|open|short)|case_(now|mine|said|days)|lot_under|imei_ok)|trg_authority_first)|goods_services\.trg_under_custody)$
+customs finance | 95 | ^(public\.fn_finance_(home|rules|file|figures_save|pay|pay_undo|value_save|hs_save|rule_save|usual_kinds)|cst\.(fn_(remedies|tariff_version|estimate_taxes|declaration_said|tax_currency|tax_fx|figures|finance_declaration|line_values|payment_first|payment_sum)|trg_version)|goods_services\.fn_(lcm_lots|lcm_add_part|usual_kinds))$
+compliance and disputes | 95 | ^(public\.fn_(compliance_register|dispute_(save|step)|finding_save)|cst\.(fn_(register|compliance_person)|trg_dispute_number))$
+reconciliation | 95 | ^(public\.fn_(reconciliation|guarantee_statement_save)|cst\.fn_(guarantee_used|reconciliation_rows|reconciliation_on))$
+dashboard | 95 | ^(public\.fn_(key_figures|customs_report)|cst\.fn_(key_figures|report_(days|lists|sums)|egp_rates|agreement_lines|last_day_level))$

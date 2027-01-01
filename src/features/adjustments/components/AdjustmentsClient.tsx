@@ -47,7 +47,7 @@ export function AdjustmentsClient() {
   return (
     <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
       <PageHeader
-        kicker="LANDED COST MANAGEMENT"
+        kicker="MYFINANCES"
         title="LANDED COST ADJUSTMENTS"
         sub="What customs settles after the goods came in: the landed cost before and after, where the change belongs, and what Finance did with it."
       />

@@ -1,5 +1,7 @@
 'use client'
 import dynamic from 'next/dynamic'
+import { useSearchParams } from 'next/navigation'
+import { useEffect } from 'react'
 import { PageHeader, useToast } from '@/shared/ui/kit'
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { Tabs } from '@/shared/ui/register'
@@ -19,6 +21,7 @@ const Forecast = dynamic(() => import('./Forecast').then(m => m.Forecast), { loa
 const Machinery = dynamic(() => import('./Machinery').then(m => m.Machinery), { loading })
 const Pairs = dynamic(() => import('./Pairs').then(m => m.Pairs), { loading })
 const RefusedGoods = dynamic(() => import('./RefusedGoods').then(m => m.RefusedGoods), { loading })
+const Settlement = dynamic(() => import('./Settlement').then(m => m.Settlement), { loading })
 const Sources = dynamic(() => import('./Sources').then(m => m.Sources), { loading })
 const ReturnedGoods = dynamic(() => import('./ReturnedGoods').then(m => m.ReturnedGoods), { loading })
 const Programmes = dynamic(() => import('./Programmes').then(m => m.ProgrammesTab), { loading })
@@ -29,6 +32,7 @@ const TABS: [Tab, string][] = [
   ['OVERVIEW', 'OVERVIEW'],
   ['GUARANTEES', 'GUARANTEES'],
   ['CLAIMS', 'CLAIMS'],
+  ['TAD', 'TEMPORARY ADMISSION'],
   ['PAID', 'PAID DUTY'],
   ['DRAWBACK', 'DRAWBACK ENTITLEMENTS'],
   ['REFUSED', 'REFUSED GOODS'],
@@ -46,6 +50,7 @@ type Part = { m: Claims; home: Home; flash: (msg: string, ok?: boolean) => void 
 
 /** The tabs that read their own list when they are opened */
 function OwnList({ m, home, flash }: Part) {
+  if (m.tab === 'TAD') return <Settlement on={home.on.TAD} flash={flash} after={() => void m.load()} />
   if (m.tab === 'DRAWBACK') return <Drawback on={home.on.DRW} flash={flash} after={() => void m.load()} />
   if (m.tab === 'REFUSED') return <RefusedGoods flash={flash} after={() => void m.load()} />
   if (m.tab === 'RETURNS') return <ReturnedGoods on={home.on.DRW} flash={flash} after={() => void m.load()} />
@@ -76,11 +81,21 @@ function Content({ m, home, flash }: Part) {
 /** GUARANTEES & CLAIMS: what customs holds, what customs owes, and by when something has to be done */
 export function ClaimsClient({ tab }: { tab?: string }) {
   const { flash, node } = useToast()
-  const m = useClaims(flash, TABS.find(([code]) => code === tab)?.[0])
+  const named = useSearchParams()?.get('tab') ?? tab
+  const asked = TABS.find(([code]) => code === named)?.[0] ?? 'OVERVIEW'
+  const m = useClaims(flash, asked)
+  const { setTab } = m
+  // another line of the menu leads to another tab of this page
+  useEffect(() => setTab(asked), [setTab, asked])
+  /** The address names the tab, so that the menu marks its line */
+  const go = (to: Tab) => {
+    setTab(to)
+    window.history.replaceState(null, '', `/customs/claims?tab=${to}`)
+  }
   return (
     <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
       <PageHeader
-        kicker="OPERATIONS"
+        kicker="MYFINANCES"
         title="GUARANTEES & CLAIMS"
         sub="Customs guarantees, duty that was paid, claims for duty back and export support, and the days that count."
       />
@@ -89,7 +104,7 @@ export function ClaimsClient({ tab }: { tab?: string }) {
       ) : (
         <>
           <NoAnswer why={m.why} again={m.load} />
-          <Tabs tabs={TABS} at={m.tab} go={m.setTab} />
+          <Tabs tabs={TABS} at={m.tab} go={go} />
           <Content m={m} home={m.home} flash={flash} />
         </>
       )}

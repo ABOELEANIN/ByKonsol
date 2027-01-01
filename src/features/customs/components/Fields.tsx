@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { createClient } from '@/infra/supabase/client'
-import { Field, Input, Select } from '@/shared/ui/kit'
+import { Field, Input, inputStyle, Select, TextArea } from '@/shared/ui/kit'
 import { grid, Tick } from '@/shared/ui/register'
 import { nameOf } from '../lib/custody'
 import { Search } from './custody/Search'
@@ -10,7 +10,7 @@ export type Values = Record<string, string>
 export type FieldSpec = {
   key: string
   label: string
-  kind?: 'text' | 'number' | 'day' | 'choice' | 'goods' | 'tick'
+  kind?: 'text' | 'number' | 'day' | 'choice' | 'goods' | 'tick' | 'long'
   required?: boolean
   max?: number
   hint?: string
@@ -20,6 +20,7 @@ export type FieldSpec = {
   when?: (v: Values) => boolean
 }
 type Set = (part: Values) => void
+type BoxProps = { f: FieldSpec; value: string; put: (value: string) => void }
 
 function Goods({ value, set }: { value: string; set: (code: string) => void }) {
   const db = useMemo(() => createClient(), [])
@@ -37,9 +38,7 @@ function Goods({ value, set }: { value: string; set: (code: string) => void }) {
   )
 }
 
-function Box({ f, value, put }: { f: FieldSpec; value: string; put: (value: string) => void }) {
-  if (f.kind === 'goods') return <Goods value={value} set={put} />
-  if (f.kind === 'choice') return <Select value={value} onChange={put} options={f.options ?? []} placeholder={f.none} />
+function Line({ f, value, put }: BoxProps) {
   const type = f.kind === 'number' ? 'number' : f.kind === 'day' ? 'date' : 'text'
   return (
     <Input
@@ -51,6 +50,22 @@ function Box({ f, value, put }: { f: FieldSpec; value: string; put: (value: stri
       onChange={e => put(e.target.value)}
     />
   )
+}
+
+function Box({ f, value, put }: BoxProps) {
+  if (f.kind === 'goods') return <Goods value={value} set={put} />
+  if (f.kind === 'choice') return <Select value={value} onChange={put} options={f.options ?? []} placeholder={f.none} />
+  if (f.kind === 'long')
+    return (
+      <TextArea
+        rows={4}
+        style={inputStyle}
+        value={value}
+        maxLength={f.max ?? 2000}
+        onChange={e => put(e.target.value)}
+      />
+    )
+  return <Line f={f} value={value} put={put} />
 }
 
 /** The fields of a form from one list, so that every page of customs asks in the same way */

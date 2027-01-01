@@ -1,13 +1,13 @@
 import Link from 'next/link'
 import { AREAS, shownAs, type StatusOf, tabOf } from '@/features/my-map/statuses'
-import { Typed } from '@/shared/ui/register'
+import { Typed, Value } from '@/shared/ui/register'
 import { tabHref } from '../../lib/tabs'
 import { font } from './look'
 
 const small: React.CSSProperties = { fontFamily: font, fontSize: 11, color: 'var(--byk-dim)' }
 
 function One({ id, s }: { id: string; s: StatusOf }) {
-  const { label, color, below, part, who } = shownAs(s)
+  const { label, color, below, part, who, flow } = shownAs(s)
   return (
     <Link
       href={tabHref(id, tabOf(s))}
@@ -28,6 +28,13 @@ function One({ id, s }: { id: string; s: StatusOf }) {
       {below && (
         <div style={small}>
           <span>{below}</span>
+        </div>
+      )}
+      {flow && (
+        <div style={small}>
+          <Value>{flow.authority}</Value>
+          {': '}
+          <span>{flow.label}</span>
         </div>
       )}
       {who && (

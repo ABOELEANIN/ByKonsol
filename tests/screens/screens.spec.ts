@@ -57,9 +57,17 @@ const SCREENS: Record<string, string[]> = {
       '/customs/settlements',
       '/customs/yearly',
       '/customs/zones',
+      '/customs/economic-zones',
+      '/customs/warehouses',
+      '/customs/transit',
+      '/customs/exports',
+      '/customs/temporary-exports',
+      '/customs/re-exports',
+      '/customs/re-imports',
       '/customs/ica',
       '/customs/ida',
       '/customs/origin',
+      '/customs/qiz',
       '/customs/landed-cost',
       '/customs/cost-adjustments',
       '/customs/books',
@@ -68,6 +76,11 @@ const SCREENS: Record<string, string[]> = {
       '/customs/control-tower',
       '/customs/trace',
       '/customs/files',
+      '/customs/authorities',
+      '/customs/finance',
+      '/customs/reconciliation',
+      '/customs/compliance',
+      '/customs/reports',
       '/open-steps',
       '/my-map',
     ],
@@ -117,8 +130,11 @@ async function openCards(page: Page, ...names: string[]) {
   for (const name of names) {
     const heading = page.getByRole('main').getByRole('button', { name, exact: true })
     await expect(heading).toBeVisible()
-    if ((await heading.getAttribute('aria-expanded')) !== 'true') await heading.click()
-    await expect(heading).toHaveAttribute('aria-expanded', 'true')
+    // a press before the page listens does nothing, so look again and press again
+    await expect(async () => {
+      if ((await heading.getAttribute('aria-expanded')) !== 'true') await heading.click()
+      await expect(heading).toHaveAttribute('aria-expanded', 'true', { timeout: 1000 })
+    }).toPass()
   }
 }
 
@@ -6931,7 +6947,7 @@ test.describe('customs with a second person', () => {
     await expect(page).toHaveURL(/\/shipments\//)
 
     await page.goto('/reports/list')
-    await expect(main.locator('tbody tr')).toHaveCount(35)
+    await expect(main.locator('tbody tr')).toHaveCount(51)
     await main.locator('tbody').getByRole('link', { name: 'Duty paid' }).click()
     await expect(page).toHaveURL(/\/customs\/claims/)
   })
@@ -7112,6 +7128,7 @@ test.describe('customs with a second person', () => {
     await expect(main.locator('tbody tr', { hasText: no })).toHaveCount(2)
 
     await page.goto('/customs/control-tower')
+    await main.getByRole('button', { name: 'OPEN AMOUNTS', exact: true }).click()
     await expect(main.getByText('CUSTOMS OBLIGATIONS').first()).toBeVisible()
     await main.getByRole('button', { name: 'PORTS', exact: true }).click()
     await expect(main.getByText('PORTS OF FILING')).toBeVisible()
@@ -7433,15 +7450,22 @@ test.describe('customs with a second person', () => {
     select public.fn_module_save('CST', true), public.fn_module_save('QIZ', true)`)
     screenSql(`update cst.compliance_setting set two_people = true where true`)
     await signIn(page, 'manager')
-    await page.goto('/customs/origin')
-    await press('QUALIFIED ZONES')
-
+    await page.goto('/customs/qiz')
+    await press('FACTORIES AND ADDRESSES')
     await press('+ NEW FACTORY')
     await field('NAME').fill(`Mill ${no}`)
     await field('QUALIFICATION NUMBER').fill('Q-1')
     await field('VALID FROM').fill(daysAgo(500))
     await save()
     await expect(main.locator('tr', { hasText: `Mill ${no}` })).toContainText('Qualified')
+    await press('+ NEW ADDRESS')
+    await field('FACTORY').selectOption({ label: `Mill ${no}` })
+    await field('ADDRESS').fill(`Plot ${no}`)
+    await field('NUMBER OF THE APPROVAL').fill('AP-1')
+    await field('APPROVED ON').fill(daysAgo(400))
+    await save()
+    await expect(main.locator('tr', { hasText: `Plot ${no}` })).toContainText('AP-1')
+    await press('PERIODS')
     await press('+ NEW PERIOD')
     await field('FACTORY').selectOption({ label: `Mill ${no}` })
     await field('FIRST DAY').fill(daysAgo(90))
@@ -7480,7 +7504,19 @@ test.describe('customs with a second person', () => {
     await expect(rule).toContainText('Met, rule not confirmed')
     await expect(rule).toContainText('10 %')
     await expect(bought).toContainText('Counts')
-    await expect(main.locator('tr', { hasText: `X-${no}` })).toContainText('Transport document')
+    const sold = main.locator('tr', { hasText: `X-${no}` })
+    await expect(sold).toContainText('Transport document')
+
+    // it was made at the approved address, and one list names what is still missing
+    await expect(sold).toContainText('Approved production address')
+    await sold.getByRole('button', { name: 'EDIT', exact: true }).click()
+    await field('MADE AT').selectOption({ label: `Plot ${no}` })
+    await save()
+    await expect(sold).not.toContainText('Approved production address')
+    await main.getByRole('button', { name: /^EXCEPTIONS/ }).click()
+    await expect(sold).toContainText('Product in the list of eligible products')
+    expect((await new AxeBuilder({ page }).withTags(RULES).analyze()).violations).toEqual([])
+    await sold.getByRole('button', { name: 'SHOW' }).click()
 
     const file = page.waitForEvent('download')
     await press('DOWNLOAD')
@@ -7775,15 +7811,14 @@ test.describe('customs with a second person', () => {
       (select l.id from cst.declaration_line l join cst.declaration d on d.id = l.declaration_id where d.declaration_no = '${no}');
     with s as (insert into cst.reg_source (module, jurisdiction, authority, regulation, says)
       values ('EZN', 'EG', 'Zone', 'Law ${no}', 'Only for the test') returning id)
-    insert into cst.valuation_rule (regime, jurisdiction, basis, source_id, effective_from)
+    insert into cst.ez_valuation_rule (regime, jurisdiction, basis, source_id, effective_from)
       select 'ECONOMIC_ZONE', 'EG', 'FOREIGN_PARTS', id, '2020-01-01' from s on conflict do nothing`)
     screenSql(`update cst.compliance_setting set two_people = true where true`)
     await signIn(page, 'manager')
-    await page.goto('/customs/zones')
+    await page.goto('/customs/economic-zones')
 
     // the period: 98 of 100 are found, which needs a reason, and another person closes it
     await main.getByRole('button', { name: '+ NEW PERIOD' }).click()
-    await field('REGIME').selectOption({ label: 'Economic zone' })
     await field('FIRST DAY').fill(daysAgo(60))
     await field('LAST DAY').fill(daysAgo(30))
     await save()
@@ -7801,13 +7836,13 @@ test.describe('customs with a second person', () => {
     await period.getByRole('button', { name: 'COUNT' }).click()
     await form.getByRole('button', { name: 'CLOSE PERIOD' }).click()
     await expect(page.getByText('Another person than the one who prepared it has to approve it')).toBeVisible()
-    screenSql(`update cst.custody_period set prepared_by = null where last_day = '${daysAgo(30)}'`)
+    screenSql(`update cst.ez_period set prepared_by = null where last_day = '${daysAgo(30)}'`)
     await form.getByRole('button', { name: 'CLOSE PERIOD' }).click()
     await expect(page.getByText(`Lot ${no}/1: enter the reason of the difference`)).toBeVisible()
     await field(`Reason for lot ${no}/1`).fill('Weighing')
     await save()
     await expect(form).toHaveCount(0)
-    screenSql(`update cst.custody_period set prepared_by = null where last_day = '${daysAgo(30)}'`)
+    screenSql(`update cst.ez_period set prepared_by = null where last_day = '${daysAgo(30)}'`)
     await period.getByRole('button', { name: 'COUNT' }).click()
     await field('REFERENCE').fill('L-9')
     await form.getByRole('button', { name: 'CLOSE PERIOD' }).click()
@@ -7832,7 +7867,6 @@ test.describe('customs with a second person', () => {
     await expect(goods).toContainText('No licence holds today')
     await main.getByRole('button', { name: '+ NEW LICENCE' }).click()
     await field('LICENCE NUMBER').fill(`L-${no}`)
-    await field('ZONE').selectOption({ label: 'Economic zone' })
     await field('NAME OF THE ZONE').fill('Test zone')
     await field('APPROVED ACTIVITY').fill('Milling')
     await save()
@@ -7879,7 +7913,7 @@ test.describe('customs with a second person', () => {
     await expect(mine).toContainText('20 EGP')
 
     // the approval shows the rule, asks why a law that nobody confirmed is enough, and customs lets the parts go
-    screenSql(`update cst.component_certificate set prepared_by = null where certificate_no = '${no}'`)
+    screenSql(`update cst.ez_certificate set prepared_by = null where certificate_no = '${no}'`)
     await mine.getByRole('button', { name: 'APPROVE' }).click()
     await expect(form).toContainText('Value of the foreign parts')
     await expect(form).toContainText('11 EGP') // 5 % of 200 and a duty of 20
@@ -7893,7 +7927,7 @@ test.describe('customs with a second person', () => {
     await field('CUSTOMS DECLARATION').fill('46-7')
     await save()
     await expect(page.getByText(/No official source confirms the rule behind this yet/)).toBeVisible()
-    screenSql(`with c as (select c.id, c.tenant_id, c.rule_id from cst.component_certificate c where c.certificate_no = '${no}'),
+    screenSql(`with c as (select c.id, c.tenant_id, c.rule_id from cst.ez_certificate c where c.certificate_no = '${no}'),
       e as (insert into cst.rule_exception (tenant_id, exception_no, legal_basis, reason, valid_until, status, decided_at)
         select tenant_id, 'E${no}', 'Letter', 'Only for the test', (now() at time zone 'Africa/Cairo')::date + 5, 'APPROVED', now() from c returning id, tenant_id)
     insert into cst.rule_exception_item (exception_id, tenant_id, about, about_id, rule, label)
@@ -7909,6 +7943,44 @@ test.describe('customs with a second person', () => {
     await expect(mine).toContainText('DRAFT')
     expect(left()).toBe('100')
 
+    // an entry permit for 500, and 30 that go to a workshop and come back in two parts: the book of customs says 100 all the time
+    await tab('ENTRY PERMITS')
+    await main.getByRole('button', { name: '+ NEW ENTRY PERMIT' }).click()
+    await field('PERMIT NUMBER').fill(`EP-${no}`)
+    await field('ZONE AUTHORITY').fill('Test zone')
+    await field('ISSUED ON').fill(daysAgo(3))
+    await field('LAST DAY').fill(daysAgo(-60))
+    await field('GOODS').fill(no)
+    await form.getByText(`${no} · Zone material`).click()
+    await field('QUANTITY').fill('500')
+    await save()
+    await expect(form).toHaveCount(0)
+    await expect(main.locator('tr', { hasText: `EP-${no}` })).toContainText('0 / 500 KG')
+    await tab('GOODS OUTSIDE')
+    await main.getByRole('button', { name: '+ GOODS LEAVE' }).click()
+    await field('GOODS').fill(no)
+    await form.getByText(`${no} · Zone material`).click()
+    await field('LOT').selectOption(`${no}/1`)
+    await field('QUANTITY').fill('30')
+    await field('WHY').selectOption('REPAIR')
+    await field('WHO HAS THE GOODS').fill('Workshop')
+    await field('BACK BY').fill(daysAgo(-10))
+    await field('NUMBER OF THE PAPER').fill(`OUT-${no}`)
+    await save()
+    await expect(form).toHaveCount(0)
+    const outside = main.locator('tr', { hasText: `OUT-${no}` })
+    await expect(outside).toContainText('OUTSIDE')
+    await outside.getByRole('button', { name: 'SHOW' }).click()
+    for (const part of ['10', '20']) {
+      await main.getByLabel(/^QUANTITY/).fill(part)
+      await main.getByLabel(/^NUMBER OF THE PAPER/).fill(`BACK-${part}`)
+      await main.getByRole('button', { name: 'SAVE', exact: true }).click()
+      await expect(main.getByText(`BACK-${part}`)).toBeVisible()
+    }
+    await expect(outside).toContainText('CLOSED')
+    expect(left()).toBe('100')
+    expect((await new AxeBuilder({ page }).withTags(RULES).analyze()).violations).toEqual([])
+
     // an order takes 60 into work, 10 of it becomes scrap, and 45 pieces are made: the book of customs stays at 100
     screenSql(`insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status)
       select core.tenant_org(tenant_id), 'P${no}', 'Zone product', 'UNSORTED', 'KG', 'DRAFT' from public.users where username = 'manager'`)
@@ -7917,7 +7989,6 @@ test.describe('customs with a second person', () => {
     await expect(place).toContainText(/100\s*100\s*0\s*0\s*0/)
     await main.getByRole('button', { name: '+ NEW ORDER' }).click()
     await field('ORDER NUMBER').fill(`B${no}`)
-    await field('ZONE').selectOption({ label: 'Economic zone' })
     await field('PRODUCT').fill(`P${no}`)
     await form.getByText(`P${no} · Zone product`).click()
     await field('PLANNED QUANTITY').fill('50')
@@ -7976,7 +8047,6 @@ test.describe('customs with a second person', () => {
 
     // local material comes in with its paper
     await main.getByRole('button', { name: '+ IN OR OUT' }).click()
-    await field('ZONE').selectOption({ label: 'Economic zone' })
     await field('GOODS').fill(no)
     await form.getByText(`${no} · Zone material`).click()
     await field('QUANTITY').fill('8')
@@ -8106,6 +8176,15 @@ test.describe('customs with a second person', () => {
     await expect(form).toHaveCount(0)
     await expect(row).toContainText('Rule met')
     await expect(main.locator('div', { hasText: /^These proofs end within 30 days/ })).toContainText(`EUR-${no}`)
+
+    // what the app cannot see is asked: a question that is not clear yet gives a condition
+    await row.getByRole('button', { name: 'QUESTIONS 0/4' }).click()
+    await form.getByLabel('ANSWER').first().selectOption({ label: 'Not clear yet' })
+    await form.getByLabel('REASON').first().fill('The farm letter is asked for')
+    await form.getByRole('button', { name: 'SAVE ANSWER' }).first().click()
+    await expect(form).toContainText('The farm letter is asked for ·')
+    await form.getByRole('button', { name: 'CLOSE' }).click()
+    await expect(row).toContainText('Met with a condition')
 
     // what was suspended says so, and the received goods show that nobody has proven them yet
     await row.getByRole('button', { name: 'SUSPEND' }).click()
@@ -8369,16 +8448,26 @@ test('reports: temporary admission between two days, on the screen, as a file an
     ...{ ...PLACES, decl_type: 'ICD', regime: 'TEMP_ADMISSION', declaration_no: no, acid_no: '1234567890123456789' },
     lines: [{ item_code: no, hs_code: '110100', description: 'Flour', quantity: 40, uom: 'KG', customs_value: 1000 }],
   }
-  screenSql(`select goods_services.ensure_item_types(core.tenant_org(tenant_id)) from public.users where username = 'manager';
+  screenSql(`insert into public.modules (code, name, direction, scope, family)
+      select 'TAD', 'Temporary admission', 'INBOUND', 'FOREIGN', 'COMPLIANCE' where not exists (select 1 from public.modules where code::text = 'TAD');
+    select goods_services.ensure_item_types(core.tenant_org(tenant_id)) from public.users where username = 'manager';
     insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status)
       select core.tenant_org(tenant_id), '${no}', 'Flour', 'UNSORTED', 'KG', 'DRAFT' from public.users where username = 'manager';
     insert into goods_services.site (organization_uid, site_code, name_ar, customs_regime)
       select core.tenant_org(tenant_id), '${no}', 'Factory', 'TEMPORARY_ADMISSION' from public.users where username = 'manager';
     select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false) from public.users where username = 'manager';
-    select public.fn_module_save('CST', true), public.fn_cst_declaration_save('${JSON.stringify(icd)}');
+    select public.fn_module_save('CST', true), public.fn_module_save('TAD', true), public.fn_cst_declaration_save('${JSON.stringify(icd)}');
     select public.fn_cmp_icd_receive(null, (select id from cst.declaration where declaration_no = '${no}'), '${no}') is not null`)
   await signIn(page, 'manager')
   await page.goto('/customs/claims')
+  // the open balance of the import line, before any export
+  await main.getByRole('button', { name: 'TEMPORARY ADMISSION', exact: true }).click()
+  await expect(main.locator('tr', { hasText: `${no} / 1` })).toContainText('40')
+  await main.getByRole('button', { name: 'GOODS GO OUT' }).click()
+  await expect(page.getByRole('dialog', { name: 'GOODS GO TO A SUBCONTRACTOR' })).toContainText('BACK BY')
+  const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze()
+  expect(violations.map(v => v.id)).toEqual([])
+  await main.getByRole('button', { name: 'CANCEL', exact: true }).click()
   await main.getByRole('button', { name: 'REPORTS', exact: true }).click()
   await main.getByLabel('FROM').fill(dayIn(-100))
   await main.getByRole('button', { name: 'SHOW', exact: true }).click()
@@ -8399,6 +8488,74 @@ test('reports: temporary admission between two days, on the screen, as a file an
   await expect(paper.locator('tr', { hasText: `${no}/1` }).last()).toContainText('1,000.00')
 })
 
+test('temporary exports: goods abroad keep the proof that they are the same goods', async ({ page }) => {
+  const main = page.getByRole('main')
+  screenSql(`select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false) from public.users where username = 'manager';
+    select public.fn_module_save('CST', true), public.fn_module_save('EXT', true), public.fn_module_save('REX', true), public.fn_module_save('RIM', true);
+    insert into public.modules (code, name, direction, scope) values ('FOU', 'Foreign Outbound', 'OUTBOUND', 'FOREIGN') on conflict (code) do nothing;
+    insert into public.shipments (id, tenant_id, template_id, module_id, reference, incoterm, status)
+      select '00000000-0000-4000-8000-0000000028a1', u.tenant_id, t.id('template'), m.id, 'XR-SCREEN', 'FOB', 'IN_PROGRESS' from public.users u, public.modules m where u.username = 'manager' and m.code::text = 'FOU' on conflict do nothing;
+    insert into cst.customs_file (tenant_id, shipment_id) select s.tenant_id, s.id from public.shipments s where s.reference = 'XR-SCREEN' on conflict do nothing;
+    update cst.customs_file f set from_place = 'MAINLAND', to_place = 'OVERSEAS', use_code = 'REPAIR', route = 'EX03', purpose = 'EP05', verdict = 'ALLOWED' from public.shipments s where s.id = f.shipment_id and s.reference = 'XR-SCREEN'`)
+  await signIn(page, 'manager')
+  await page.goto('/customs/temporary-exports')
+  await main.getByRole('button', { name: /XR-SCREEN/ }).click()
+  await main.getByRole('button', { name: '+ PROOF OF THE SAME GOODS', exact: true }).click()
+  const form = page.getByRole('dialog', { name: 'PROOF OF THE SAME GOODS' })
+  await form.getByLabel('HOW THE GOODS ARE RECOGNISED').selectOption('SERIAL_NUMBERS')
+  await form.getByLabel('NUMBER OF THE PAPER').fill('INSP-7')
+  await form.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(form).toHaveCount(0)
+  await expect(main.getByRole('cell', { name: 'INSP-7' })).toBeVisible()
+  const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze()
+  expect(violations.map(v => v.id)).toEqual([])
+  for (const [address, title] of [
+    ['/customs/exports', 'PERMANENT EXPORTS'],
+    ['/customs/re-exports', 'RE-EXPORTS'],
+    ['/customs/re-imports', 'RE-IMPORTS'],
+  ]) {
+    await page.goto(address)
+    await expect(main.getByRole('heading', { name: title })).toBeVisible()
+    await expect(main.getByText('CUSTOMS FILES', { exact: true })).toBeVisible()
+  }
+})
+
+test('bonded warehouses: a warehouse with its licence, and a count that waits for its signed list', async ({
+  page,
+}) => {
+  const main = page.getByRole('main')
+  const name = `Store ${Date.now() % 1000000}`
+  screenSql(`select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false) from public.users where username = 'manager';
+    select public.fn_module_save('CST', true), public.fn_module_save('BWH', true), public.fn_module_save('TRN', true)`)
+  await signIn(page, 'manager')
+  await page.goto('/customs/warehouses')
+  await main.getByRole('button', { name: 'WAREHOUSES', exact: true }).click()
+  await main.getByRole('button', { name: '+ WAREHOUSE', exact: true }).click()
+  const form = page.getByRole('dialog', { name: 'CUSTOMS BONDED WAREHOUSE' })
+  await form.getByLabel('NAME').fill(name)
+  await form.getByLabel('NUMBER OF THE LICENCE').fill('BL-1')
+  await form.getByLabel('LICENCE ENDS ON').fill(dayIn(90))
+  const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze()
+  expect(violations.map(v => v.id)).toEqual([])
+  await form.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(form).toHaveCount(0)
+  await expect(main.getByRole('button', { name: new RegExp(name) })).toContainText('Public warehouse')
+  // a count without the signed list stays open and says why
+  await main.getByRole('button', { name: 'COUNTS', exact: true }).click()
+  await main.getByRole('button', { name: '+ COUNT', exact: true }).click()
+  const start = page.getByRole('dialog', { name: 'NEW COUNT' })
+  await start.getByLabel('WAREHOUSE').selectOption({ label: name })
+  await start.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(start).toHaveCount(0)
+  await expect(main.getByText('Open count').first()).toBeVisible()
+  const count = main.locator('section', { hasText: name })
+  await count.getByRole('button', { name: 'ENTER WHAT WAS FOUND' }).click()
+  await page.getByRole('button', { name: 'CLOSE THE COUNT', exact: true }).click()
+  await expect(page.getByText('Add the signed list of the count first')).toBeVisible()
+  await page.goto('/customs/transit')
+  await expect(main.getByText('No transit here.')).toBeVisible()
+})
+
 test('last days: the manager chooses the days, gets one message and opens the page from it', async ({ page }) => {
   const main = page.getByRole('main')
   const no = `LAST-${Date.now() % 1000000}`
@@ -8407,7 +8564,7 @@ test('last days: the manager chooses the days, gets one message and opens the pa
   await signIn(page, 'manager')
   await page.goto('/customs/claims')
   const row = main.locator('tr', { hasText: no })
-  await expect(row).toContainText('Licence of a zone ends')
+  await expect(row).toContainText('Licence of a free zone ends')
   const days = main.getByLabel('SEND A MESSAGE THIS MANY DAYS BEFORE')
   await days.fill('soon')
   await expect(main.getByText('Enter days from 0 to 365')).toBeVisible()
@@ -11308,7 +11465,7 @@ test.describe('registering an organization', () => {
     await page.getByLabel(/Foreign Outbound/).uncheck()
 
     // what was filled in is kept when the person goes away and comes back
-    await page.getByLabel(/Customs/).check()
+    await page.getByLabel(/^CST/).check()
     await expect(page.getByLabel(/Local Outbound/)).toBeChecked() // Customs needs all four
     await press(page, 'Continue')
     await expect(page.getByText('Papyrus Dye House')).toBeVisible()
@@ -13981,6 +14138,7 @@ test('the eight statuses of a shipment: the Super Admin adds an own one and take
 })
 
 test('the shared page of a shipment: 5 groups with 22 tabs, and no Customs group without Customs', async ({ page }) => {
+  test.setTimeout(180_000) // 22 tabs, each opened and looked over for people who cannot see well
   const main = page.getByRole('main')
   screenSql(`set session_replication_role = replica;
     insert into core.organizations (org_uid, organization_id, legal_name_en, legal_name_ar, org_kind, status, org_type)
@@ -14274,4 +14432,202 @@ test('the lists of a shipment: packages, valuation, authorities, samples, accept
   await expect(state).toContainText('Something is still owed')
   const last = await new AxeBuilder({ page }).withTags(RULES).analyze()
   expect(last.violations.map(v => v.id)).toEqual([])
+})
+
+test('way out: a FOU says why its goods leave, its UCRD number has a status, and the customs file offers the routes that fit', async ({
+  page,
+}) => {
+  addPerson('way_manager', 'stakeholder_user', 'other_manager')
+  const id = screenSql(`set session_replication_role = replica;
+    insert into public.modules (code, name, direction, scope)
+      select 'FOU'::public.module_code, 'Foreign Outbound', 'OUTBOUND', 'FOREIGN' where not exists (select 1 from public.modules m where m.code::text = 'FOU');
+    insert into core.organizations (org_uid, organization_id, legal_name_en, legal_name_ar, org_kind, status, org_type)
+      select 'EGX00990015', md5('way_org')::uuid, 'Way Out Foods', 'Way Out Foods', o.org_kind, o.status, 'MFG'
+        from core.organizations o where o.organization_id = t.id('OTHER');
+    insert into core.org_identifiers (org_uid, id_scheme, id_value) values ('EGX00990015', 'TAX', '300000015');
+    insert into public.tenants (id) values (md5('way_org')::uuid);
+    insert into core.org_tenant_link (org_uid, tenant_id) values ('EGX00990015', md5('way_org')::uuid);
+    insert into core.org_role (org_uid, role, active) values ('EGX00990015', 'PCL', true) on conflict do nothing;
+    update public.users set tenant_id = md5('way_org')::uuid, portal_role = 'logistics_manager' where username = 'way_manager';
+    insert into public.organization_module_settings (organization_id, module_code, enabled) values (md5('way_org')::uuid, 'CST', true);
+    insert into public.shipments (id, tenant_id, module_id, template_id, reference, status, mot_code, incoterm, port_of_loading, port_of_discharge)
+      select md5('way shipment')::uuid, md5('way_org')::uuid, m.id, t.id('template'), 'WAY-FOU-1', 'IN_PROGRESS', 'FCL', 'FCC', 'EGALY', 'ITGOA' from public.modules m where m.code::text = 'FOU';
+    insert into cst.shipment_customs (shipment_id, tenant_id, seq) values (md5('way shipment')::uuid, md5('way_org')::uuid, 1);
+    insert into cst.customs_file (id, tenant_id, shipment_id, from_place, to_place, use_code) values (md5('way file')::uuid, md5('way_org')::uuid, md5('way shipment')::uuid, 'MAINLAND', 'OVERSEAS', 'SELL');
+    select md5('way shipment')::uuid`)
+  await signIn(page, 'way_manager')
+  await page.goto(`/shipments/${id}`)
+  await toTab(page, 'DETAILS')
+  const main = page.getByRole('main')
+  const why = main.getByLabel('EXPORT SCENARIO')
+  await expect(async () => {
+    if (!(await why.isVisible())) await main.getByText('SHIPMENT DETAILS').last().click()
+    await expect(why).toBeVisible({ timeout: 1000 })
+  }).toPass()
+  await why.selectOption('ETP')
+  await expect(main.getByText('The customs broker still has to confirm')).toBeVisible()
+
+  await toTab(page, 'BOOKING')
+  const requested = main.getByRole('button', { name: 'THE UCRD NUMBER IS REQUESTED' })
+  await expect(async () => {
+    if (!(await requested.isVisible())) await main.getByText('STEP 4, THE JOURNEY').click()
+    await expect(requested).toBeVisible({ timeout: 1000 })
+  }).toPass()
+  await requested.click()
+  await expect(main.getByText('The UCRD number is requested.')).toBeVisible()
+  await expect(main.getByText('300000015')).toBeVisible()
+  const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze()
+  expect(violations.map(v => v.id)).toEqual([])
+
+  await page.goto('/customs/files')
+  await page.getByLabel('All export scenarios').selectOption('ETP')
+  await expect(page.getByText('ETP · Third-Party Export').last()).toBeVisible()
+  await page.getByRole('button', { name: 'OPEN', exact: true }).click()
+  await page.getByText('MOVEMENT AND ROUTE').first().click()
+  await expect(page.getByLabel('Purpose for Final export')).toHaveValue('EP02')
+  await expect(page.getByLabel('Purpose for Temporary export, returned unchanged')).toHaveCount(0)
+})
+
+test('GOEIC: goods that wait, one flow until the result, and custody that holds them', async ({ page }) => {
+  addPerson('insp_manager', 'stakeholder_user', 'other_manager')
+  screenSql(`set session_replication_role = replica;
+    insert into md.hsc (row_key, hsc_code, tenant_id) select '680210', '680210', tenant_id from md.hsc where row_key = '110100' on conflict do nothing;
+    insert into core.organizations (org_uid, organization_id, legal_name_en, legal_name_ar, org_kind, status, org_type)
+      select 'EGX00990016', md5('insp_org')::uuid, 'Stone Trading', 'Stone Trading', o.org_kind, o.status, 'TRD'
+        from core.organizations o where o.organization_id = t.id('OTHER');
+    insert into public.tenants (id) values (md5('insp_org')::uuid);
+    insert into core.org_tenant_link (org_uid, tenant_id) values ('EGX00990016', md5('insp_org')::uuid);
+    insert into core.org_role (org_uid, role, active) values ('EGX00990016', 'PCL', true) on conflict do nothing;
+    update public.users set tenant_id = md5('insp_org')::uuid, portal_role = 'logistics_manager' where username = 'insp_manager';
+    insert into public.organization_module_settings (organization_id, module_code, enabled) values (md5('insp_org')::uuid, 'CST', true);
+    insert into public.purchase_orders select (jsonb_populate_record(o, jsonb_build_object('id', md5('insp order'), 'order_no', 'PO-INSP', 'tenant_id', md5('insp_org')::uuid))).*
+      from public.purchase_orders o order by o.created_at limit 1;
+    insert into public.purchase_order_lines (id, order_id, tenant_id, line_no, item_code, description_en, uom, qty, unit_price, line_key, hs_code)
+      select md5('insp line')::uuid, md5('insp order')::uuid, md5('insp_org')::uuid, 1, 'SLAB-1', 'Granite slabs', 'KG', 100, 2, 'PO-INSP / 1', '680210';
+    insert into public.shipments (id, tenant_id, module_id, template_id, reference, status, mot_code, incoterm)
+      select md5('insp shipment')::uuid, md5('insp_org')::uuid, m.id, t.id('template'), 'INSP-FIN-1', 'IN_PROGRESS', 'FCL', 'FCC' from public.modules m where m.code::text = 'FIN';
+    insert into ops.shipment_line (shipment_id, tenant_id, po_line_id, quantity, uom) values (md5('insp shipment')::uuid, md5('insp_org')::uuid, md5('insp line')::uuid, 100, 'KG')`)
+  await signIn(page, 'insp_manager')
+  await page.goto('/customs/authorities')
+  const main = page.getByRole('main')
+  const clean = async () => {
+    const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze()
+    expect(violations.map(v => v.id)).toEqual([])
+  }
+
+  // the goods wait, and one press opens their flow
+  await main.getByRole('button', { name: 'WAITING (1)' }).click()
+  await expect(main.getByRole('row', { name: /INSP-FIN-1/ })).toContainText('All goods of this HS code')
+  await clean()
+  await main.getByRole('button', { name: 'OPEN THE FLOW' }).click()
+  const top = page.getByRole('dialog').last()
+  await expect(top.getByLabel('IN THIS FLOW')).toHaveValue('100')
+  await top.getByRole('button', { name: 'SAVE', exact: true }).click()
+
+  // the request, then custody
+  const next = async (status: string, more: Record<string, string>) => {
+    await page.getByRole('button', { name: 'NEXT STATUS' }).click()
+    await top.getByLabel(/^STATUS/).selectOption({ label: status })
+    await top.getByLabel(/^DAY/).fill(daysAgo(0))
+    for (const [label, value] of Object.entries(more)) await top.getByLabel(new RegExp(`^${label}`)).fill(value)
+    await top.getByRole('button', { name: 'SAVE', exact: true }).click()
+    await expect(top.getByRole('button', { name: 'SAVE', exact: true })).toHaveCount(0)
+  }
+  await next('Requested', { NUMBER: 'G-100' })
+  await next('Under custody', { NUMBER: 'C-5', WAREHOUSE: 'Our warehouse' })
+  await expect(page.getByText('These goods are under custody.')).toBeVisible()
+  await expect(page.getByText('Goods under custody have to reach the warehouse')).toBeVisible()
+  await clean()
+
+  // a wrong status is taken back and stays in the list
+  await top.getByLabel('WHY THE LAST STATUS IS WRONG').fill('Other shipment')
+  await top.getByRole('button', { name: 'TAKE BACK THE LAST STATUS' }).click()
+  await expect(top.getByText('Other shipment')).toBeVisible()
+  await expect(page.getByText('These goods are under custody.')).toHaveCount(0)
+  await next('Conforming', { NUMBER: 'K-9', PAPER: 'Certificate 9' })
+  await expect(page.getByRole('button', { name: 'NEXT STATUS' })).toHaveCount(0)
+  await top.getByRole('button', { name: 'CLOSE' }).click()
+  await expect(main.getByRole('button', { name: 'WAITING (0)' })).toBeVisible()
+  await main.getByRole('button', { name: 'HS CODES' }).click()
+  await expect(main.getByText('Read from Annex 8 of GOEIC')).toBeVisible()
+  await clean()
+})
+
+test('customs finance, disputes and reports, reached from the areas of the menu', async ({ page }) => {
+  addPerson('fin_manager', 'stakeholder_user', 'other_manager')
+  screenSql(`set session_replication_role = replica;
+    insert into md.hsc (row_key, hsc_code, tenant_id) select '690721', '690721', tenant_id from md.hsc where row_key = '110100' on conflict do nothing;
+    insert into core.organizations (org_uid, organization_id, legal_name_en, legal_name_ar, org_kind, status, org_type)
+      select 'EGX00990017', md5('fin_org')::uuid, 'Figures Trading', 'Figures Trading', o.org_kind, o.status, 'TRD'
+        from core.organizations o where o.organization_id = t.id('OTHER');
+    insert into public.tenants (id) values (md5('fin_org')::uuid);
+    insert into core.org_tenant_link (org_uid, tenant_id) values ('EGX00990017', md5('fin_org')::uuid);
+    insert into core.org_role (org_uid, role, active) values ('EGX00990017', 'PCL', true) on conflict do nothing;
+    update public.users set tenant_id = md5('fin_org')::uuid, portal_role = 'logistics_manager' where username = 'fin_manager';
+    insert into public.organization_module_settings (organization_id, module_code, enabled) values (md5('fin_org')::uuid, 'CST', true);
+    insert into cst.acid (id, tenant_id, acid_no) values (md5('fin acid')::uuid, md5('fin_org')::uuid, '1000000000000000017');
+    insert into cst.declaration (id, tenant_id, acid_id, direction, regime, declaration_no, status, currency, tax_currency, fx_rate, lodged_at, filed_by)
+      values (md5('fin declaration')::uuid, md5('fin_org')::uuid, md5('fin acid')::uuid, 'IMPORT', 'HOME_USE', 'FIN-ICD-1', 'LODGED', 'EGP', 'EGP', 1, now(), 'NAFEZA');
+    insert into cst.declaration_line (declaration_id, tenant_id, line_no, description, hs_code, quantity, uom, customs_value)
+      values (md5('fin declaration')::uuid, md5('fin_org')::uuid, 1, 'Floor tiles', '690721', 10, 'KG', 1000)`)
+  await signIn(page, 'fin_manager')
+  await page.goto('/profile')
+  const [side, main, top] = [page.locator('#byk-side'), page.getByRole('main'), page.getByRole('dialog').last()]
+  const clean = async () => {
+    const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze()
+    expect(violations.map(v => v.id)).toEqual([])
+  }
+  /** Opens an area or a group of the menu; a page load can close it again until the menu listens */
+  const unfold = async (name: string) => {
+    const group = side.getByRole('button', { name: new RegExp(`^${name}( \\d+|\\d+)?$`, 'i') })
+    await expect(async () => {
+      if ((await group.getAttribute('aria-expanded')) !== 'true') await group.click()
+      await expect(group).toHaveAttribute('aria-expanded', 'true', { timeout: 1000 })
+    }).toPass()
+  }
+  await unfold('MYFINANCES')
+  await unfold('GUARANTEES AND REFUNDS')
+  await side.getByRole('link', { name: 'CUSTOMS FINANCE', exact: true }).click()
+  await expect(page).toHaveURL(/\/customs\/finance$/)
+
+  // what customs assessed stands beside the estimate, with its paper
+  await main
+    .getByRole('row', { name: /FIN-ICD-1/ })
+    .getByRole('button')
+    .click()
+  await main.getByRole('button', { name: 'ASSESSMENT OF CUSTOMS' }).click()
+  await top.getByLabel(/^NUMBER OF THE PAPER/).fill('AS-77')
+  await top.getByLabel('ADD A TAX').selectOption({ label: 'Customs duty' })
+  await top.getByLabel('AMOUNT').first().fill('120')
+  await top.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(main.getByText('AS-77').first()).toBeVisible()
+  await clean()
+
+  // one part of a page has a line of its own, and the menu marks it
+  await unfold('MYCUSTOMS')
+  await unfold('IMPORT CLEARANCE')
+  await side.getByRole('link', { name: 'IMPORT DECLARATIONS', exact: true }).click()
+  const way = main.getByLabel('Imports and exports')
+  /** The card starts closed each time the page opens */
+  const shows = (value: string) =>
+    expect(async () => {
+      if (!(await way.isVisible())) await main.getByRole('button', { name: 'EXPAND' }).first().click()
+      await expect(way).toHaveValue(value, { timeout: 1000 })
+    }).toPass()
+  await shows('IMPORT')
+  await expect(main.getByText('FIN-ICD-1').first()).toBeVisible()
+  await unfold('EXPORT CLEARANCE')
+  await side.getByRole('link', { name: 'EXPORT DECLARATIONS', exact: true }).click()
+  await shows('EXPORT')
+  await expect(main.getByText('FIN-ICD-1')).toHaveCount(0)
+
+  await page.goto('/customs/compliance')
+  await main.getByRole('button', { name: /^DISPUTES/ }).click()
+  await expect(main.getByText('DISPUTES WITH CUSTOMS').first()).toBeVisible()
+  await clean()
+  await page.goto('/customs/reports')
+  await expect(main.getByText('CUSTOMS REPORTS').first()).toBeVisible()
+  await page.goto('/customs/control-tower')
+  await expect(main.getByText('KEY FIGURES').first()).toBeVisible()
+  await clean()
 })

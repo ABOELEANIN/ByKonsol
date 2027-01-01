@@ -4,7 +4,19 @@ import { recordOf, rowsOf } from '@/shared/lib/answers'
 import { errMsg } from '@/shared/ui/kit'
 import { useWindow } from '@/shared/ui/useWindow'
 import * as data from '../data/qiz'
-import type { Entry, EntryForm, FacilityForm, Home, PeriodForm, RuleForm } from '../lib/qiz'
+import type {
+  AddressForm,
+  ChainForm,
+  Entry,
+  EntryForm,
+  FacilityForm,
+  Home,
+  PeriodForm,
+  ProductForm,
+  RuleForm,
+} from '../lib/qiz'
+
+export type Tab = 'PERIODS' | 'EXCEPTIONS' | 'FACTORIES' | 'PRODUCTS' | 'RULES'
 
 /** Qualified zones: what is read, and every change that can be made */
 export function useQiz(flash: (msg: string, ok?: boolean) => void) {
@@ -19,6 +31,10 @@ export function useQiz(flash: (msg: string, ok?: boolean) => void) {
   const rule = useWindow<RuleForm>()
   const period = useWindow<PeriodForm>()
   const entry = useWindow<EntryForm>()
+  const product = useWindow<ProductForm>()
+  const address = useWindow<AddressForm>()
+  const chain = useWindow<ChainForm>()
+  const [tab, setTab] = useState<Tab>('PERIODS')
   const [asked, ask] = useState('')
 
   const load = useCallback(async () => {
@@ -56,6 +72,7 @@ export function useQiz(flash: (msg: string, ok?: boolean) => void) {
   }
   return {
     ...{ home, why, load, busy, facility, rule, period, entry, entriesWhy, loadEntries, ask },
+    ...{ product, address, chain, tab, setTab },
     /** The export whose questions are open, as it is now */
     asked: entries?.rows.find(e => e.id === asked),
     /** the period that is shown, and its entries: never those of another one */
@@ -65,6 +82,10 @@ export function useQiz(flash: (msg: string, ok?: boolean) => void) {
     saveFacility: (p: FacilityForm) => facility.save(() => change(() => data.saveFacility(db, p))),
     saveRule: (p: RuleForm) => rule.save(() => change(() => data.saveRule(db, p))),
     savePeriod: (p: PeriodForm) => period.save(() => change(() => data.savePeriod(db, p))),
+    saveProduct: (p: ProductForm) => product.save(() => change(() => data.saveProduct(db, p))),
+    saveAddress: (p: AddressForm) => address.save(() => change(() => data.saveAddress(db, p))),
+    saveInvoices: ({ entry_id, invoices }: ChainForm) =>
+      chain.save(() => change(() => data.saveInvoices(db, { entry_id, invoices }))),
     saveEntry: (p: EntryForm) => entry.save(() => change(() => data.saveEntry(db, p))),
     saveCheck: (p: { entry_id: string; topic: string; answer: string; basis: string }) =>
       change(() => data.saveCheck(db, p)),

@@ -1,6 +1,6 @@
 // Content of the public landing page. Everything the Super Admin can change lives here.
 
-import type { WEBSITE_ICONS } from '@/shared/ui/iconMap'
+import type { WEBSITE_ICONS } from '@/shared/ui/toolIcons'
 import { DEFAULT_CONTENT } from './defaultContent'
 import { newId } from './editing'
 import { preview } from './preview'

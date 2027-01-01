@@ -1569,3 +1569,427 @@ Decide about a dispute | again | again: a dispute is decided once
 Decide about a dispute | breaks off halfway | halfway: decide about a dispute: nothing of it stays
 Decide about a dispute | works afterwards | afterwards: the next decision is no dispute
 Decide about a dispute | history | who did it: decide about a dispute
+Choose the export scenario | works | works: the export scenario of a shipment is chosen
+Choose the export scenario | wrong input | wrong input: an export scenario that is not in the list
+Choose the export scenario | no right | no right: Purchasing chooses the export scenario
+Choose the export scenario | two at once | two at once: two people choose the export scenario one after the other
+Choose the export scenario | again | again: the same export scenario twice is one change
+Choose the export scenario | breaks off halfway | halfway: choose the export scenario: nothing of it stays
+Choose the export scenario | works afterwards | afterwards: another export scenario says that the route does not fit any more
+Choose the export scenario | history | who did it: choose the export scenario
+Say how far the UCRD number is | works | works: the UCRD number is requested
+Say how far the UCRD number is | wrong input | wrong input: a UCRD status that does not exist
+Say how far the UCRD number is | no right | no right: Purchasing says how far the UCRD number is
+Say how far the UCRD number is | two at once | two at once: two people cancel a UCRD number once
+Say how far the UCRD number is | again | again: the same UCRD status twice is one line
+Say how far the UCRD number is | breaks off halfway | halfway: say how far the UCRD number is: nothing of it stays
+Say how far the UCRD number is | works afterwards | afterwards: the UCRD number waits for an approval
+Say how far the UCRD number is | history | who did it: say how far the UCRD number is
+Prepare a settlement application | works | works: a prepared application leaves OPEN STEPS and shows what it asks for
+Prepare a settlement application | wrong input | wrong input: an application without an export
+Prepare a settlement application | no right | no right: an auditor prepares a settlement application
+Prepare a settlement application | two at once | two at once: two people prepare one settlement application for an export
+Prepare a settlement application | again | again: a draft saved twice is one application with each export once
+Prepare a settlement application | breaks off halfway | halfway: prepare a settlement application: nothing of it stays
+Prepare a settlement application | works afterwards | afterwards: prepare a settlement application
+Prepare a settlement application | history | who did it: prepare a settlement application
+Send a settlement application to customs | works | works: what customs has is submitted and still open
+Send a settlement application to customs | wrong input | wrong input: an application sent without its number
+Send a settlement application to customs | no right | no right: an auditor sends a settlement application
+Send a settlement application to customs | two at once | two at once: two people send a settlement application once
+Send a settlement application to customs | again | again: an application is sent to customs once
+Send a settlement application to customs | breaks off halfway | halfway: send a settlement application to customs: nothing of it stays
+Send a settlement application to customs | works afterwards | afterwards: send a settlement application to customs
+Send a settlement application to customs | history | who did it: send a settlement application to customs
+Record the release of customs | works | works: customs released 8,000 kg
+Record the release of customs | wrong input | wrong input: a release letter without its paper
+Record the release of customs | no right | no right: who only prepares records the release of customs
+Record the release of customs | two at once | two at once: two people record a release of customs once
+Record the release of customs | again | again: a release is recorded once
+Record the release of customs | breaks off halfway | halfway: record the release of customs: nothing of it stays
+Record the release of customs | works afterwards | afterwards: record the release of customs
+Record the release of customs | history | who did it: record the release of customs
+Open a release of customs again | works | works: opened again it waits for customs
+Open a release of customs again | wrong input | wrong input: a release opened again without a reason
+Open a release of customs again | no right | no right: who only prepares opens a release again
+Open a release of customs again | two at once | two at once: two people open a release of customs again once
+Open a release of customs again | again | again: a release is opened again once
+Open a release of customs again | breaks off halfway | halfway: open a release of customs again: nothing of it stays
+Open a release of customs again | works afterwards | afterwards: open a release of customs again
+Open a release of customs again | history | who did it: open a release of customs again
+Withdraw a settlement application | works | works: a withdrawn application frees its exports
+Withdraw a settlement application | wrong input | wrong input: an application withdrawn without a reason
+Withdraw a settlement application | no right | no right: an auditor withdraws a settlement application
+Withdraw a settlement application | two at once | two at once: two people withdraw a settlement application once
+Withdraw a settlement application | again | again: an application is withdrawn once
+Withdraw a settlement application | breaks off halfway | halfway: withdraw a settlement application: nothing of it stays
+Withdraw a settlement application | works afterwards | afterwards: withdraw a settlement application
+Withdraw a settlement application | history | who did it: withdraw a settlement application
+Record goods with a subcontractor | works | works: goods with a subcontractor stay in the customs balance
+Record goods with a subcontractor | wrong input | wrong input: more goods to a subcontractor than are here
+Record goods with a subcontractor | no right | no right: an auditor sends goods to a subcontractor
+Record goods with a subcontractor | two at once | two at once: two people do not send the same goods to a subcontractor
+Record goods with a subcontractor | again | again: the same goods do not go out twice
+Record goods with a subcontractor | breaks off halfway | halfway: record goods with a subcontractor: nothing of it stays
+Record goods with a subcontractor | works afterwards | afterwards: record goods with a subcontractor
+Record goods with a subcontractor | history | who did it: record goods with a subcontractor
+Take back a movement of a subcontractor | works | works: the goods are outside again
+Take back a movement of a subcontractor | wrong input | wrong input: a movement taken back without a reason
+Take back a movement of a subcontractor | no right | no right: an auditor takes back a movement
+Take back a movement of a subcontractor | two at once | two at once: two people take a movement of a subcontractor back once
+Take back a movement of a subcontractor | again | again: a movement is taken back once
+Take back a movement of a subcontractor | breaks off halfway | halfway: take back a movement of a subcontractor: nothing of it stays
+Take back a movement of a subcontractor | works afterwards | afterwards: take back a movement of a subcontractor
+Take back a movement of a subcontractor | history | who did it: take back a movement of a subcontractor
+Save a bonded warehouse | works | works: a bonded warehouse stands in the list with its licence
+Save a bonded warehouse | wrong input | wrong input: a warehouse without its licence
+Save a bonded warehouse | no right | no right: an auditor adds a bonded warehouse
+Save a bonded warehouse | two at once | two at once: two people add one bonded warehouse
+Save a bonded warehouse | again | again: a warehouse is in the list once
+Save a bonded warehouse | breaks off halfway | halfway: save a bonded warehouse: nothing of it stays
+Save a bonded warehouse | works afterwards | afterwards: save a bonded warehouse
+Save a bonded warehouse | history | who did it: save a bonded warehouse
+Place goods in a bonded warehouse | works | works: the goods are in the warehouse
+Place goods in a bonded warehouse | wrong input | wrong input: goods placed without a warehouse
+Place goods in a bonded warehouse | no right | no right: an auditor places bonded goods
+Place goods in a bonded warehouse | two at once | two at once: two people move the goods once
+Place goods in a bonded warehouse | again | again: goods are not placed twice at the same spot
+Place goods in a bonded warehouse | breaks off halfway | halfway: place goods in a bonded warehouse: nothing of it stays
+Place goods in a bonded warehouse | works afterwards | afterwards: place goods in a bonded warehouse
+Place goods in a bonded warehouse | history | who did it: place goods in a bonded warehouse
+Close the count of a bonded warehouse | works | works: a closed count keeps the books beside what was found
+Close the count of a bonded warehouse | wrong input | wrong input: a count closed with an empty line
+Close the count of a bonded warehouse | no right | no right: an auditor closes a count
+Close the count of a bonded warehouse | two at once | two at once: two people close a count once
+Close the count of a bonded warehouse | again | again: a count is closed once
+Close the count of a bonded warehouse | breaks off halfway | halfway: close the count of a bonded warehouse: nothing of it stays
+Close the count of a bonded warehouse | works afterwards | afterwards: close the count of a bonded warehouse
+Close the count of a bonded warehouse | history | who did it: close the count of a bonded warehouse
+Record the decision about a difference | works | works: the missing goods leave the books of their customs file with the same paper
+Record the decision about a difference | wrong input | wrong input: a decision without its paper
+Record the decision about a difference | no right | no right: who only prepares records the decision about a difference
+Record the decision about a difference | two at once | two at once: two people decide about a difference once
+Record the decision about a difference | again | again: a difference is decided once
+Record the decision about a difference | breaks off halfway | halfway: record the decision about a difference: nothing of it stays
+Record the decision about a difference | works afterwards | afterwards: record the decision about a difference
+Record the decision about a difference | history | who did it: record the decision about a difference
+Take back the decision about a difference | works | works: the goods are in the books again
+Take back the decision about a difference | wrong input | wrong input: a decision taken back without a reason
+Take back the decision about a difference | no right | no right: who only prepares takes a decision back
+Take back the decision about a difference | two at once | two at once: two people take a decision back once
+Take back the decision about a difference | again | again: a decision is taken back once
+Take back the decision about a difference | breaks off halfway | halfway: take back the decision about a difference: nothing of it stays
+Take back the decision about a difference | works afterwards | afterwards: take back the decision about a difference
+Take back the decision about a difference | history | who did it: take back the decision about a difference
+Plan a transit | works | works: the plan shows both offices and the road
+Plan a transit | wrong input | wrong input: a transit that arrives before it leaves
+Plan a transit | no right | no right: an auditor plans a transit
+Plan a transit | two at once | two at once: two people plan a transit once
+Plan a transit | again | again: a transit planned twice is one plan
+Plan a transit | breaks off halfway | halfway: plan a transit: nothing of it stays
+Plan a transit | works afterwards | afterwards: plan a transit
+Plan a transit | history | who did it: plan a transit
+Record a step for a late transit | works | works: the step stands with the transit
+Record a step for a late transit | wrong input | wrong input: a step without a word
+Record a step for a late transit | no right | no right: an auditor records a step for a transit
+Record a step for a late transit | two at once | two at once: two people take a step back once
+Record a step for a late transit | again | again: a step is taken back once
+Record a step for a late transit | breaks off halfway | halfway: record a step for a late transit: nothing of it stays
+Record a step for a late transit | works afterwards | afterwards: record a step for a late transit
+Record a step for a late transit | history | who did it: record a step for a late transit
+Prove that goods are the same | works | works: the proof stands with the goods and does the task of the customs file
+Prove that goods are the same | wrong input | wrong input: a proof without its paper
+Prove that goods are the same | no right | no right: an auditor writes down a proof of the same goods
+Prove that goods are the same | two at once | two at once: two people take one proof back once
+Prove that goods are the same | again | again: a proof is taken back once
+Prove that goods are the same | breaks off halfway | halfway: prove that goods are the same: nothing of it stays
+Prove that goods are the same | works afterwards | afterwards: prove that goods are the same
+Prove that goods are the same | history | who did it: prove that goods are the same
+Save an entry permit of a free zone | works | works: free zones: an entry permit stands with its goods, and nothing of it is used
+Save an entry permit of a free zone | wrong input | wrong input: free zones: an entry permit without goods
+Save an entry permit of a free zone | no right | no right: free zones: an auditor writes down an entry permit
+Save an entry permit of a free zone | two at once | two at once: free zones: two people write down one entry permit
+Save an entry permit of a free zone | again | again: free zones: the same entry permit twice
+Save an entry permit of a free zone | breaks off halfway | halfway: save an entry permit of a free zone: nothing of it stays
+Save an entry permit of a free zone | works afterwards | afterwards: save an entry permit of a free zone
+Save an entry permit of a free zone | history | who did it: save an entry permit of a free zone
+Save an approval of a free zone | works | works: free zones: with the approval the declaration goes out
+Save an approval of a free zone | wrong input | wrong input: free zones: an approval of goods without the goods
+Save an approval of a free zone | no right | no right: free zones: an auditor writes down an approval
+Save an approval of a free zone | two at once | two at once: free zones: two people take an approval back once
+Save an approval of a free zone | again | again: free zones: an approval is taken back once
+Save an approval of a free zone | breaks off halfway | halfway: save an approval of a free zone: nothing of it stays
+Save an approval of a free zone | works afterwards | afterwards: save an approval of a free zone
+Save an approval of a free zone | history | who did it: save an approval of a free zone
+Let goods out of a free zone for a time | works | works: free zones: goods that are outside stay in the book of customs
+Let goods out of a free zone for a time | wrong input | wrong input: free zones: goods leave without their paper
+Let goods out of a free zone for a time | no right | no right: free zones: an auditor lets goods out
+Let goods out of a free zone for a time | two at once | two at once: free zones: two people do not let the same goods out
+Let goods out of a free zone for a time | again | again: free zones: what is outside does not leave twice
+Let goods out of a free zone for a time | breaks off halfway | halfway: let goods out of a free zone for a time: nothing of it stays
+Let goods out of a free zone for a time | works afterwards | afterwards: let goods out of a free zone for a time
+Let goods out of a free zone for a time | history | who did it: let goods out of a free zone for a time
+Save a fee of free zones | works | works: free zones: 1 % of 1,000 at 50, 25 for the paper and 0.5 for each of 100 KG
+Save a fee of free zones | wrong input | wrong input: free zones: a fee without its legal source
+Save a fee of free zones | no right | no right: free zones: a manager writes a fee
+Save a fee of free zones | two at once | two at once: free zones: two people write one fee
+Save a fee of free zones | again | again: free zones: the same fee from the same day
+Save a fee of free zones | breaks off halfway | halfway: save a fee of free zones: nothing of it stays
+Save a fee of free zones | works afterwards | afterwards: save a fee of free zones
+Save a fee of free zones | history | who did it: save a fee of free zones
+Save an entry permit of an economic zone | works | works: economic zones: an entry permit stands with its goods, and nothing of it is used
+Save an entry permit of an economic zone | wrong input | wrong input: economic zones: an entry permit without goods
+Save an entry permit of an economic zone | no right | no right: economic zones: an auditor writes down an entry permit
+Save an entry permit of an economic zone | two at once | two at once: economic zones: two people write down one entry permit
+Save an entry permit of an economic zone | again | again: economic zones: the same entry permit twice
+Save an entry permit of an economic zone | breaks off halfway | halfway: save an entry permit of an economic zone: nothing of it stays
+Save an entry permit of an economic zone | works afterwards | afterwards: save an entry permit of an economic zone
+Save an entry permit of an economic zone | history | who did it: save an entry permit of an economic zone
+Save an approval of an economic zone | works | works: economic zones: with the approval the declaration goes out
+Save an approval of an economic zone | wrong input | wrong input: economic zones: an approval of goods without the goods
+Save an approval of an economic zone | no right | no right: economic zones: an auditor writes down an approval
+Save an approval of an economic zone | two at once | two at once: economic zones: two people take an approval back once
+Save an approval of an economic zone | again | again: economic zones: an approval is taken back once
+Save an approval of an economic zone | breaks off halfway | halfway: save an approval of an economic zone: nothing of it stays
+Save an approval of an economic zone | works afterwards | afterwards: save an approval of an economic zone
+Save an approval of an economic zone | history | who did it: save an approval of an economic zone
+Let goods out of an economic zone for a time | works | works: economic zones: goods that are outside stay in the book of customs
+Let goods out of an economic zone for a time | wrong input | wrong input: economic zones: goods leave without their paper
+Let goods out of an economic zone for a time | no right | no right: economic zones: an auditor lets goods out
+Let goods out of an economic zone for a time | two at once | two at once: economic zones: two people do not let the same goods out
+Let goods out of an economic zone for a time | again | again: economic zones: what is outside does not leave twice
+Let goods out of an economic zone for a time | breaks off halfway | halfway: let goods out of an economic zone for a time: nothing of it stays
+Let goods out of an economic zone for a time | works afterwards | afterwards: let goods out of an economic zone for a time
+Let goods out of an economic zone for a time | history | who did it: let goods out of an economic zone for a time
+Save a fee of economic zones | works | works: economic zones: 1 % of 1,000 at 50, 25 for the paper and 0.5 for each of 100 KG
+Save a fee of economic zones | wrong input | wrong input: economic zones: a fee without its legal source
+Save a fee of economic zones | no right | no right: economic zones: a manager writes a fee
+Save a fee of economic zones | two at once | two at once: economic zones: two people write one fee
+Save a fee of economic zones | again | again: economic zones: the same fee from the same day
+Save a fee of economic zones | breaks off halfway | halfway: save a fee of economic zones: nothing of it stays
+Save a fee of economic zones | works afterwards | afterwards: save a fee of economic zones
+Save a fee of economic zones | history | who did it: save a fee of economic zones
+Approve a transfer between zones | works | works: both approvals stand in the customs file
+Approve a transfer between zones | wrong input | wrong input: an approval of a transfer without its number
+Approve a transfer between zones | no right | no right: an auditor approves a transfer
+Approve a transfer between zones | two at once | two at once: two people approve one step of a transfer: one approval holds
+Approve a transfer between zones | again | again: a second approval of a transfer takes the place of the first
+Approve a transfer between zones | breaks off halfway | halfway: approve a transfer between zones: nothing of it stays
+Approve a transfer between zones | works afterwards | afterwards: approve a transfer between zones
+Approve a transfer between zones | history | who did it: approve a transfer between zones
+Answer a question about a proof of origin | works | agreements: answered with a paper there is no condition
+Answer a question about a proof of origin | wrong input | wrong input: a yes without the paper that shows it
+Answer a question about a proof of origin | no right | no right: an internal user answers a question about a proof
+Answer a question about a proof of origin | two at once | two at once: two people answer a question about a proof: both answers stay, one counts
+Answer a question about a proof of origin | again | again: the same answer again stays beside the first one
+Answer a question about a proof of origin | breaks off halfway | halfway: answer a question about a proof of origin: nothing of it stays
+Answer a question about a proof of origin | works afterwards | afterwards: answer a question about a proof of origin
+Answer a question about a proof of origin | history | who did it: answer a question about a proof of origin
+Write down a check of a proof of origin | works | agreements: an open check can be corrected
+Write down a check of a proof of origin | wrong input | wrong input: a check without who asked
+Write down a check of a proof of origin | no right | no right: an internal user writes down a check of a proof
+Write down a check of a proof of origin | two at once | two at once: two people write down one check of a proof
+Write down a check of a proof of origin | again | again: a second check while one is open
+Write down a check of a proof of origin | breaks off halfway | halfway: write down a check of a proof of origin: nothing of it stays
+Write down a check of a proof of origin | works afterwards | afterwards: write down a check of a proof of origin
+Write down a check of a proof of origin | history | who did it: write down a check of a proof of origin
+Write down the answer of the authority | works | agreements: after a good answer it counts again
+Write down the answer of the authority | wrong input | wrong input: an answer of the authority without its reference
+Write down the answer of the authority | no right | no right: an internal user writes down the answer of the authority
+Write down the answer of the authority | two at once | two at once: two people write down the answer of the authority once
+Write down the answer of the authority | again | again: the answer to a check twice
+Write down the answer of the authority | breaks off halfway | halfway: write down the answer of the authority: nothing of it stays
+Write down the answer of the authority | works afterwards | afterwards: write down the answer of the authority
+Write down the answer of the authority | history | who did it: write down the answer of the authority
+Change the marks of an agreement | works | agreements: marks that the agreement accepts give none
+Change the marks of an agreement | wrong input | wrong input: marks of an agreement that is not there
+Change the marks of an agreement | no right | no right: a manager changes the marks of an agreement
+Change the marks of an agreement | two at once | two at once: two people change the marks of an agreement: one set holds
+Change the marks of an agreement | again | again: the same marks of an agreement again change nothing
+Change the marks of an agreement | breaks off halfway | halfway: change the marks of an agreement: nothing of it stays
+Change the marks of an agreement | works afterwards | afterwards: change the marks of an agreement
+Change the marks of an agreement | history | who did it: change the marks of an agreement
+Save an eligible product | works | agreements: with product, address, declaration, invoices and answers the export lacks nothing
+Save an eligible product | wrong input | wrong input: an eligible product that is not in Goods & Services
+Save an eligible product | no right | no right: an internal user saves an eligible product
+Save an eligible product | two at once | two at once: two people add one eligible product
+Save an eligible product | again | again: the same eligible product twice
+Save an eligible product | breaks off halfway | halfway: save an eligible product: nothing of it stays
+Save an eligible product | works afterwards | afterwards: save an eligible product
+Save an eligible product | history | who did it: save an eligible product
+Save a production address | works | agreements: an address whose approval ended before the export does not count
+Save a production address | wrong input | wrong input: an approved address without its approval
+Save a production address | no right | no right: an internal user saves a production address
+Save a production address | two at once | two at once: two people add one production address
+Save a production address | again | again: the same production address twice
+Save a production address | breaks off halfway | halfway: save a production address: nothing of it stays
+Save a production address | works afterwards | afterwards: save a production address
+Save a production address | history | who did it: save a production address
+Save the invoices of an export | works | agreements: a chain that breaks in the middle is named
+Save the invoices of an export | wrong input | wrong input: an invoice of an export without a buyer
+Save the invoices of an export | no right | no right: an internal user saves the invoices of an export
+Save the invoices of an export | two at once | two at once: two people save the invoices of an export: one chain stays
+Save the invoices of an export | again | again: the same invoices of an export again stay the same
+Save the invoices of an export | breaks off halfway | halfway: save the invoices of an export: nothing of it stays
+Save the invoices of an export | works afterwards | afterwards: save the invoices of an export
+Save the invoices of an export | history | who did it: save the invoices of an export
+Save an HS code of an authority | works | works: the list shows the new HS code
+Save an HS code of an authority | wrong input | wrong input: an HS code of an authority with letters
+Save an HS code of an authority | no right | no right: a manager changes the HS codes of an authority
+Save an HS code of an authority | two at once | two at once: two people add one HS code of an authority
+Save an HS code of an authority | again | again: the same HS code of an authority twice
+Save an HS code of an authority | breaks off halfway | halfway: save an HS code of an authority: nothing of it stays
+Save an HS code of an authority | works afterwards | afterwards: save an HS code of an authority
+Save an HS code of an authority | history | who did it: save an HS code of an authority
+Open the flow of an authority | works | works: the flow begins with what has to be requested, and the rest still waits
+Open the flow of an authority | wrong input | wrong input: a flow of nothing
+Open the flow of an authority | no right | no right: an auditor opens the flow of an authority
+Open the flow of an authority | two at once | two at once: two people open a flow for the same goods: one holds
+Open the flow of an authority | again | again: the same flow opened twice is one flow
+Open the flow of an authority | breaks off halfway | halfway: open the flow of an authority: nothing of it stays
+Open the flow of an authority | works afterwards | afterwards: open the flow of an authority
+Open the flow of an authority | history | who did it: open the flow of an authority
+Enter a status of an authority | works | works: the status of the flow is the newest one
+Enter a status of an authority | wrong input | wrong input: a status of an authority without its day
+Enter a status of an authority | no right | no right: an auditor enters a status of an authority
+Enter a status of an authority | two at once | two at once: two people enter one status: it counts once
+Enter a status of an authority | again | again: the same status of an authority sent twice counts once
+Enter a status of an authority | breaks off halfway | halfway: enter a status of an authority: nothing of it stays
+Enter a status of an authority | works afterwards | afterwards: enter a status of an authority
+Enter a status of an authority | history | who did it: enter a status of an authority
+Take a status of an authority back | works | works: a status taken back stays in the list with its reason
+Take a status of an authority back | wrong input | wrong input: a status taken back without a reason
+Take a status of an authority back | no right | no right: an auditor takes a status back
+Take a status of an authority back | two at once | two at once: two people take one status back: only that one goes
+Take a status of an authority back | again | again: the first status of a flow is not taken back
+Take a status of an authority back | breaks off halfway | halfway: take a status of an authority back: nothing of it stays
+Take a status of an authority back | works afterwards | afterwards: take a status of an authority back
+Take a status of an authority back | history | who did it: take a status of an authority back
+Enter the days of a flow | works | works: the last day of the move is done
+Enter the days of a flow | wrong input | wrong input: goods of a flow that came back before they arrived
+Enter the days of a flow | no right | no right: an auditor enters the days of a flow
+Enter the days of a flow | two at once | two at once: two people enter the days of a flow: one set holds
+Enter the days of a flow | again | again: the same days of a flow again change nothing
+Enter the days of a flow | breaks off halfway | halfway: enter the days of a flow: nothing of it stays
+Enter the days of a flow | works afterwards | afterwards: enter the days of a flow
+Enter the days of a flow | history | who did it: enter the days of a flow
+Free goods from an inspection | works | works: goods that need no inspection are free in every shipment
+Free goods from an inspection | wrong input | wrong input: goods that need no inspection without the paper
+Free goods from an inspection | no right | no right: an auditor frees goods from an inspection
+Free goods from an inspection | two at once | two at once: two people free the same goods: they stand once on the list
+Free goods from an inspection | again | again: goods stand once on the list of goods that need none
+Free goods from an inspection | breaks off halfway | halfway: free goods from an inspection: nothing of it stays
+Free goods from an inspection | works afterwards | afterwards: free goods from an inspection
+Free goods from an inspection | history | who did it: free goods from an inspection
+Enter IMEI numbers | works | works: the list has the IMEI numbers
+Enter IMEI numbers | wrong input | wrong input: a number that is no IMEI
+Enter IMEI numbers | no right | no right: an auditor enters IMEI numbers
+Enter IMEI numbers | two at once | two at once: two people enter the same IMEI numbers: each stands once
+Enter IMEI numbers | again | again: the same IMEI numbers again stay the same
+Enter IMEI numbers | breaks off halfway | halfway: enter IMEI numbers: nothing of it stays
+Enter IMEI numbers | works afterwards | afterwards: enter IMEI numbers
+Enter IMEI numbers | history | who did it: enter IMEI numbers
+Save an extra duty | works | works: the list shows the extra duties
+Save an extra duty | wrong input | wrong input: an extra duty of 0 percent
+Save an extra duty | no right | no right: a manager changes the extra duties
+Save an extra duty | two at once | two at once: two people add one extra duty
+Save an extra duty | again | again: the same extra duty twice
+Save an extra duty | breaks off halfway | halfway: save an extra duty: nothing of it stays
+Save an extra duty | works afterwards | afterwards: save an extra duty
+Save an extra duty | history | who did it: save an extra duty
+Enter the figures of customs | works | works: the assessment is kept to the cent and the estimate stays
+Enter the figures of customs | wrong input | wrong input: an assessment below 0
+Enter the figures of customs | no right | no right: an auditor enters the figures of customs
+Enter the figures of customs | two at once | two at once: two people enter the figures of customs: each tax has one
+Enter the figures of customs | again | again: the same assessment twice changes nothing
+Enter the figures of customs | breaks off halfway | halfway: enter the figures of customs: nothing of it stays
+Enter the figures of customs | works afterwards | afterwards: enter the figures of customs
+Enter the figures of customs | history | who did it: enter the figures of customs
+Enter a payment to customs | works | works: two receipts make one paid amount
+Enter a payment to customs | wrong input | wrong input: a payment of nothing
+Enter a payment to customs | no right | no right: an auditor enters a payment to customs
+Enter a payment to customs | two at once | two at once: two people enter one receipt: it counts once
+Enter a payment to customs | again | again: the same receipt entered twice
+Enter a payment to customs | breaks off halfway | halfway: enter a payment to customs: nothing of it stays
+Enter a payment to customs | works afterwards | afterwards: enter a payment to customs
+Enter a payment to customs | history | who did it: enter a payment to customs
+Take a payment to customs back | works | works: a payment taken back counts no more and stays in the list with its reason
+Take a payment to customs back | wrong input | wrong input: a payment taken back without a reason
+Take a payment to customs back | no right | no right: an auditor takes a payment to customs back
+Take a payment to customs back | two at once | two at once: two people take a payment to customs back once
+Take a payment to customs back | again | again: a payment to customs taken back twice
+Take a payment to customs back | breaks off halfway | halfway: take a payment to customs back: nothing of it stays
+Take a payment to customs back | works afterwards | afterwards: take a payment to customs back
+Take a payment to customs back | history | who did it: take a payment to customs back
+Build the customs value of a line | works | works: price, additions and deductions make the customs value
+Build the customs value of a line | wrong input | wrong input: a customs value without a price
+Build the customs value of a line | no right | no right: an auditor builds the customs value of a line
+Build the customs value of a line | two at once | two at once: two people build the customs value of a line: one stays
+Build the customs value of a line | again | again: a second customs value of one line
+Build the customs value of a line | breaks off halfway | halfway: build the customs value of a line: nothing of it stays
+Build the customs value of a line | works afterwards | afterwards: build the customs value of a line
+Build the customs value of a line | history | who did it: build the customs value of a line
+Decide about an HS code | works | works: a decision waits for approval with its reason
+Decide about an HS code | wrong input | wrong input: a decision about an HS code without evidence
+Decide about an HS code | no right | no right: an auditor decides about an HS code
+Decide about an HS code | two at once | two at once: two people save one decision about an HS code
+Decide about an HS code | again | again: the same decision about an HS code saved twice is one
+Decide about an HS code | breaks off halfway | halfway: decide about an HS code: nothing of it stays
+Decide about an HS code | works afterwards | afterwards: decide about an HS code
+Decide about an HS code | history | who did it: decide about an HS code
+Approve a decision about an HS code | works | works: the newer approved decision takes the place of the earlier
+Approve a decision about an HS code | wrong input | wrong input: an unknown decision is approved
+Approve a decision about an HS code | no right | no right: an auditor approves a decision about an HS code
+Approve a decision about an HS code | two at once | two at once: two people approve a decision about an HS code: one holds
+Approve a decision about an HS code | again | again: an approved decision approved again stays approved
+Approve a decision about an HS code | breaks off halfway | halfway: approve a decision about an HS code: nothing of it stays
+Approve a decision about an HS code | works afterwards | afterwards: approve a decision about an HS code
+Approve a decision about an HS code | history | who did it: approve a decision about an HS code
+Open a dispute with customs | works | works: a dispute with customs has a number, its line and both positions
+Open a dispute with customs | wrong input | wrong input: a dispute with customs without its subject
+Open a dispute with customs | no right | no right: an auditor opens a dispute with customs
+Open a dispute with customs | two at once | two at once: two people open one dispute: it has one number
+Open a dispute with customs | again | again: a dispute with customs saved twice is one and keeps its number
+Open a dispute with customs | breaks off halfway | halfway: open a dispute with customs: nothing of it stays
+Open a dispute with customs | works afterwards | afterwards: open a dispute with customs
+Open a dispute with customs | history | who did it: open a dispute with customs
+Record a step of a dispute | works | works: the objection moves the dispute on
+Record a step of a dispute | wrong input | wrong input: a step of a dispute that lies in the future
+Record a step of a dispute | no right | no right: an auditor records a step of a dispute
+Record a step of a dispute | two at once | two at once: two people record one step of a dispute
+Record a step of a dispute | again | again: the same step of a dispute twice stands there once
+Record a step of a dispute | breaks off halfway | halfway: record a step of a dispute: nothing of it stays
+Record a step of a dispute | works afterwards | afterwards: record a step of a dispute
+Record a step of a dispute | history | who did it: record a step of a dispute
+Enter a finding | works | works: a violation stands in the register with its penalty and its last day
+Enter a finding | wrong input | wrong input: a finding without a title
+Enter a finding | no right | no right: an auditor enters a finding
+Enter a finding | two at once | two at once: two people enter one finding
+Enter a finding | again | again: a finding saved twice is one
+Enter a finding | breaks off halfway | halfway: enter a finding: nothing of it stays
+Enter a finding | works afterwards | afterwards: enter a finding
+Enter a finding | history | who did it: enter a finding
+Close a finding | works | works: a closed finding leaves the register and stays in the list
+Close a finding | wrong input | wrong input: a finding nobody knows is closed
+Close a finding | no right | no right: an auditor closes a finding
+Close a finding | two at once | two at once: two people close a finding once
+Close a finding | again | again: a finding closed twice keeps its first word
+Close a finding | breaks off halfway | halfway: close a finding: nothing of it stays
+Close a finding | works afterwards | afterwards: close a finding
+Close a finding | history | who did it: close a finding
+Enter the statement of a bank | works | works: a statement of the bank that differs opens the guarantee
+Enter the statement of a bank | wrong input | wrong input: a statement of a bank below 0
+Enter the statement of a bank | no right | no right: an auditor enters the statement of a bank
+Enter the statement of a bank | two at once | two at once: two people enter one statement of a bank
+Enter the statement of a bank | again | again: the same statement of a bank twice is one
+Enter the statement of a bank | breaks off halfway | halfway: enter the statement of a bank: nothing of it stays
+Enter the statement of a bank | works afterwards | afterwards: enter the statement of a bank
+Enter the statement of a bank | history | who did it: enter the statement of a bank
+Take the statement of a bank back | works | works: a statement of a bank taken back counts no more
+Take the statement of a bank back | wrong input | wrong input: a statement nobody knows is taken back
+Take the statement of a bank back | no right | no right: an auditor takes the statement of a bank back
+Take the statement of a bank back | two at once | two at once: two people take the statement of a bank back once
+Take the statement of a bank back | again | again: a statement of a bank taken back twice keeps its first reason
+Take the statement of a bank back | breaks off halfway | halfway: take the statement of a bank back: nothing of it stays
+Take the statement of a bank back | works afterwards | afterwards: take the statement of a bank back
+Take the statement of a bank back | history | who did it: take the statement of a bank back

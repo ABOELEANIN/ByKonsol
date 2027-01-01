@@ -19,6 +19,7 @@ const WHY: Record<string, string> = {
   PROFILE: 'It is not in the customs profile of the company.',
   EXPIRED: 'Its authorization in the customs profile has expired.',
   CAPACITY: 'The company trades these goods in another capacity.',
+  SCENARIO: 'It does not fit the export scenario of this shipment.',
   EARLIER: 'The earlier declaration of these goods is missing on the customs file.',
   RULE: 'An approved customs rule asks for an approval.',
 }

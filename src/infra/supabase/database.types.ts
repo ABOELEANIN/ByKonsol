@@ -3582,6 +3582,66 @@ export type Database = {
         }
         Returns: boolean
       }
+      fn_authority_days_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_authority_exempt_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_authority_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_authority_scope: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_authority_scope_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_authority_start: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_authority_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
+      fn_authority_step_back: {
+        Args: {
+          p_step: number | null
+          p_why: string | null
+        }
+        Returns: undefined
+      }
+      fn_authority_units: {
+        Args: {
+          p_case: string | null
+          p_line: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_authority_units_save: {
+        Args: {
+          p_case: string | null
+          p_line: string | null
+          p_numbers: string | null
+        }
+        Returns: number
+      }
       fn_bill_save: {
         Args: {
           p: JsonInput | null
@@ -3703,6 +3763,13 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_booking_ucrd_status: {
+        Args: {
+          p_shipment: string | null
+          p_status: string | null
+        }
+        Returns: JsonResult
+      }
       fn_books_home: {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
@@ -3712,6 +3779,28 @@ export type Database = {
           p: JsonInput | null
         }
         Returns: JsonResult
+      }
+      fn_bwh_count: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_bwh_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_bwh_place: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
+      fn_bwh_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
       }
       fn_cache_bump: {
         Args: {
@@ -4015,6 +4104,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
       }
+      fn_compliance_register: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
       fn_compliance_reset: {
         Args: {
           p_reason: string | null
@@ -4092,6 +4185,30 @@ export type Database = {
       fn_contracts: {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
+      }
+      fn_coo_agreement_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_coo_answer_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_coo_check_answer: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_coo_check_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
       }
       fn_coo_compare: {
         Args: {
@@ -4211,6 +4328,14 @@ export type Database = {
           p: JsonInput | null
         }
         Returns: string
+      }
+      fn_customs_report: {
+        Args: {
+          p_code: string | null
+          p_from: string | null
+          p_to: string | null
+        }
+        Returns: JsonResult
       }
       fn_customs_start: {
         Args: {
@@ -4386,6 +4511,18 @@ export type Database = {
           p_director?: string | null
         }
         Returns: JsonResult
+      }
+      fn_dispute_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_dispute_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
       }
       fn_doc_settings_companies: {
         Args: Record<PropertyKey, never>
@@ -4660,6 +4797,130 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_ez_approval_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_ez_certificate_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_ez_certificate_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_ez_entry_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_ez_fee_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_ez_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_ez_licence_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_ez_making: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_ez_move_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
+      fn_ez_move_undo: {
+        Args: {
+          p_move: number | null
+          p_reason: string | null
+        }
+        Returns: undefined
+      }
+      fn_ez_order_part: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_ez_order_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_ez_order_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_ez_outside_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_ez_period_close: {
+        Args: {
+          p_period: string | null
+          p_reference: string | null
+        }
+        Returns: undefined
+      }
+      fn_ez_period_lines: {
+        Args: {
+          p_period: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_ez_period_reopen: {
+        Args: {
+          p_period: string | null
+          p_reason: string | null
+        }
+        Returns: undefined
+      }
+      fn_ez_period_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_ez_register: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_ez_rule_end: {
+        Args: {
+          p_rule: string | null
+          p_last_day: string | null
+        }
+        Returns: undefined
+      }
+      fn_ez_rule_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
       fn_feature_save: {
         Args: {
           p_code: string | null
@@ -4757,6 +5018,67 @@ export type Database = {
           p: JsonInput | null
         }
         Returns: undefined
+      }
+      fn_finance_figures_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
+      fn_finance_file: {
+        Args: {
+          p_declaration: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_finance_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_finance_hs_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_finance_pay: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_finance_pay_undo: {
+        Args: {
+          p_payment: string | null
+          p_why: string | null
+        }
+        Returns: undefined
+      }
+      fn_finance_rule_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_finance_rules: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_finance_usual_kinds: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      fn_finance_value_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_finding_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
       }
       fn_flow_add: {
         Args: {
@@ -5189,6 +5511,12 @@ export type Database = {
       fn_google_oauth_status: {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
+      }
+      fn_guarantee_statement_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
       }
       fn_has_perm: {
         Args: {
@@ -5865,6 +6193,13 @@ export type Database = {
       }
       fn_jobs_home: {
         Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_key_figures: {
+        Args: {
+          p_from: string | null
+          p_to: string | null
+        }
         Returns: JsonResult
       }
       fn_last_day_setting_save: {
@@ -7262,6 +7597,12 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_qiz_address_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
       fn_qiz_check_save: {
         Args: {
           p: JsonInput | null
@@ -7296,6 +7637,12 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
       }
+      fn_qiz_invoices_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
       fn_qiz_period_close: {
         Args: {
           p_period: string | null
@@ -7311,6 +7658,12 @@ export type Database = {
         Returns: undefined
       }
       fn_qiz_period_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_qiz_product_save: {
         Args: {
           p: JsonInput | null
         }
@@ -7559,6 +7912,10 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_reconciliation: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
       fn_records: {
         Args: {
           p_ss: string | null
@@ -7607,6 +7964,12 @@ export type Database = {
           p: JsonInput | null
         }
         Returns: string
+      }
+      fn_regime_home: {
+        Args: {
+          p_code: string | null
+        }
+        Returns: JsonResult
       }
       fn_reorder_phases: {
         Args: {
@@ -7747,6 +8110,12 @@ export type Database = {
           p_node: string | null
         }
         Returns: undefined
+      }
+      fn_same_goods_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
       }
       fn_save_orders: {
         Args: {
@@ -8126,6 +8495,19 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_shipment_scenario: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_shipment_scenario_save: {
+        Args: {
+          p_shipment: string | null
+          p_scenario: string | null
+        }
+        Returns: JsonResult
+      }
       fn_shipment_sent_back: {
         Args: {
           p_shipment: string | null
@@ -8440,6 +8822,12 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_tad_apply: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
       fn_tad_extension_save: {
         Args: {
           p: JsonInput | null
@@ -8452,6 +8840,10 @@ export type Database = {
           p_note: string | null
         }
         Returns: undefined
+      }
+      fn_tad_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
       }
       fn_tad_machine_move: {
         Args: {
@@ -8495,6 +8887,18 @@ export type Database = {
           p_to: string | null
         }
         Returns: JsonResult
+      }
+      fn_tad_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_tad_subcontract: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
       }
       fn_template_create: {
         Args: {
@@ -8653,6 +9057,28 @@ export type Database = {
           p: JsonInput | null
         }
         Returns: string
+      }
+      fn_transfer_approve: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_trn_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_trn_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_trn_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
       }
       fn_truck_route_log: {
         Args: {
@@ -8969,6 +9395,12 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
       }
+      fn_zone_approval_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
       fn_zone_certificate_save: {
         Args: {
           p: JsonInput | null
@@ -8980,6 +9412,18 @@ export type Database = {
           p: JsonInput | null
         }
         Returns: undefined
+      }
+      fn_zone_entry_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_zone_fee_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
       }
       fn_zone_home: {
         Args: Record<PropertyKey, never>
@@ -9026,6 +9470,12 @@ export type Database = {
         }
         Returns: undefined
       }
+      fn_zone_outside_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
       fn_zone_period_close: {
         Args: {
           p_period: string | null
@@ -9057,6 +9507,10 @@ export type Database = {
           p: JsonInput | null
         }
         Returns: undefined
+      }
+      fn_zone_register: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
       }
       fn_zone_rule_end: {
         Args: {

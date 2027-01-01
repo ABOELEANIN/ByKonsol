@@ -105,6 +105,15 @@ it('another tab shows its shipments, and stands in the address', async () => {
   expect(window.location.search).toBe('?tab=JOURNEY')
 })
 
+it('opens on the flow that the menu asked for, and a click on another flow stands in the address', async () => {
+  db({ 'rpc.fn_shipment_board': board('ORDER', [row(2)]) })
+  const p = await show(board('ORDER', [row(1)]), { module: 'FIN' })
+  await p.press('FOU')
+  await settle()
+  expect(asked()[0]).toMatchObject({ p_module: 'FOU' })
+  expect(window.location.search).toBe('?tab=ORDER&module=FOU')
+})
+
 it('filters by module and search, and turns the pages', async () => {
   const many = board('ORDER', [row(1)], { tabs: [{ key: 'ORDER', n: 30, late: 0 }] })
   db({ 'rpc.fn_shipment_board': many })

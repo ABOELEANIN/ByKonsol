@@ -3,12 +3,12 @@ import { WorkPage } from '@/features/access/workPage'
 
 export const dynamic = 'force-dynamic'
 
-// FREE & ECONOMIC ZONES: periods of customs custody with counts, component certificates and valuation rules.
+// FREE ZONES: entry permits, periods of customs custody with counts, production, component certificates, rules and fees.
 // For managers, admins and people whose work role opens it; the database checks every call.
-export default function ZonesPage() {
+export default function FreeZonesPage() {
   return (
     <WorkPage page="/customs/zones">
-      <ZonesClient />
+      <ZonesClient zone="FREE_ZONE" />
     </WorkPage>
   )
 }

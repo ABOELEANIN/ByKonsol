@@ -13,10 +13,10 @@ create function t.licence_ends(no text, days int) returns void language sql secu
 -- how many days before
 set role authenticated;
 select t.as_person('manager');
-select t.ok('last days', 'an organization starts with 30, 7 and 1', t.home('notice_days') = '[30, 7, 1]');
+select t.ok('last days', 'an organization starts with the six periods', t.home('notice_days') = '[90, 60, 30, 15, 7, 1]');
 select t.refused('wrong input', 'days of a message after the day', t.days_sql('{7,-1}'), 'from 0 to 365');
 select t.refused('last days', 'more than a year before', t.days_sql('{366}'), 'from 0 to 365');
-select t.refused('last days', 'six messages for one day', t.days_sql('{1,2,3,4,5,6}'), 'Up to 5');
+select t.refused('last days', 'seven messages for one day', t.days_sql('{1,2,3,4,5,6,7}'), 'Up to 6');
 select t.as_person('purchaser');
 select t.refused('no right', 'an internal user chooses the days of the messages', t.days_sql('{5}'), 'Only a manager');
 reset role;
@@ -35,15 +35,21 @@ do $$ begin perform t.do(t.licence('LD-1', jsonb_build_object('zone_name', 'Last
 reset role;
 select t.ok('wrong input', 'send the messages of an organization that does not exist', cst.fn_last_days_tell(gen_random_uuid()) = 0);
 select t.breaks('send the messages of a day', 'manager', 'select t.tell()', 'public.workflow_notifications', '{cst.last_day_notice}');
-select t.ok('works', 'the message names the paper, the day and what ends', (t.last_message()).message like '%' || (current_date + 9) || ' · LD-1 · Last day zone · Licence of a zone ends%' and (t.last_message()).link_page = '/customs/claims', (t.last_message()).message);
+select t.ok('works', 'the message names the paper, the day and what ends', (t.last_message()).message like '%' || (current_date + 9) || ' · LD-1 · Last day zone · Licence of a free zone ends · Warning%' and (t.last_message()).link_page = '/customs/claims', (t.last_message()).message);
 select t.ok('last days', 'a day that is further away is not told', t.steps_of('LICENCE', 'LD-2') is null and position('LD-2' in (t.last_message()).message) = 0);
-select t.ok('last days', 'days that have passed are told as passed', t.steps_of('PROGRAMME', '') @> '{-1}' and t.steps_of('QIZ', '') @> '{-1}');
+select t.ok('last days', 'days that have passed are told as passed', (select count(*) filter (where n.kind = 'PROGRAMME') > 0 and count(*) filter (where n.kind = 'QIZ') > 0 from cst.last_day_notice n where n.step < 0) and (t.last_message()).message like '% · Escalation%');
 select t.ok('last days', 'only the managers get it, not everyone', (t.last_message()).user_ids @> array[t.id('manager')] and not (t.last_message()).user_ids && array[t.id('purchaser'), t.id('other_manager'), t.id('platform')], (t.last_message()).user_ids::text);
 select t.ok('again', 'the same day does not send twice', t.tell() = 0 and t.messages() = 1);
 select t.licence_ends('LD-1', 3);
 select t.ok('last days', 'a day that moved is told again', t.tell() = 1 and t.steps_of('LICENCE', 'LD-1') = '{10,3}' and (t.last_message()).message like (current_date + 3) || ' · LD-1%');
 select t.licence_ends('LD-1', 9);
 select t.ok('last days', 'back to a day that was told, nothing is sent', t.tell() = 0);
+
+-- a day that has passed is told again in each later week, until it is closed
+select t.ok('last days', 'the name of each period', (select string_agg(cst.fn_last_day_level(d), ', ' order by d desc) from unnest('{90,60,30,15,7,1,0,-1}'::int[]) d) = 'Advance notification, Planning, Attention, Warning, Critical, Immediate action, Immediate action, Escalation');
+update cst.last_day_notice set step = step + 1 where kind = 'PROGRAMME' and step < 0;
+select t.ok('last days', 'what was told last week is told again this week, once', (select count(*) from cst.last_day_notice n where n.kind = 'PROGRAMME' and n.step <= 0) = t.tell() and t.tell() = 0);
+delete from public.workflow_notifications n where n.id = (t.last_message()).id;
 
 -- the overview says when it was told; internal users and others read nothing of it
 set role authenticated;

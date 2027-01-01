@@ -30,11 +30,12 @@ What the programmes V7.0 to V7.2 corrected:
 
 ## Classification and logic (15 %)
 
-| Id     | Acceptance criterion                                                                               | Status        | Points | Evidence                              | Acceptance tests          | Still open |
-| ------ | -------------------------------------------------------------------------------------------------- | ------------- | ------ | ------------------------------------- | ------------------------- | ---------- |
-| TAD-4  | An import declaration is taken into custody from the screen, in the unit of the goods              | VERIFIED PASS | 0.5    | 29_claims.sql "custody"               |                           |            |
-| TAD-5  | A guarantee is released only with the reference of customs, never by production or export          | VERIFIED PASS | 0.5    | 29_claims.sql "guarantees"            |                           |            |
-| TAD-11 | A regime change keeps the first declaration, and a part released for the local market gets its own | VERIFIED PASS | 0.5    | 50_obligations.sql; 54_acceptance.sql | [12](../TEST_EVIDENCE.md) |            |
+| Id     | Acceptance criterion                                                                               | Status        | Points | Evidence                                      | Acceptance tests          | Still open |
+| ------ | -------------------------------------------------------------------------------------------------- | ------------- | ------ | --------------------------------------------- | ------------------------- | ---------- |
+| TAD-4  | An import declaration is taken into custody from the screen, in the unit of the goods              | VERIFIED PASS | 0.4    | 29_claims.sql "custody"                       |                           |            |
+| TAD-5  | A guarantee is released only with the reference of customs, never by production or export          | VERIFIED PASS | 0.4    | 29_claims.sql "guarantees"                    |                           |            |
+| TAD-11 | A regime change keeps the first declaration, and a part released for the local market gets its own | VERIFIED PASS | 0.4    | 50_obligations.sql; 54_acceptance.sql         | [12](../TEST_EVIDENCE.md) |            |
+| TAD-21 | Eleven reconciliations stand beside each other with open quantity, open amount and last day        | VERIFIED PASS | 0.4    | 89_zzzzz_zzzzzzzzzzzzzzzzz_reconciliation.sql |                           |            |
 
 ## Calculation accuracy (15 %)
 

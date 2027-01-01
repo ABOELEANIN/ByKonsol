@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { PickGoods } from '@/features/customs/goods'
 import { todayIso } from '@/shared/lib/format'
 import { Badge, Btn, C, Empty, Field, Select, Td } from '@/shared/ui/kit'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
@@ -21,7 +22,7 @@ import {
 } from '../lib/making'
 import type { Making, Order, Stock } from '../lib/making'
 import { certificateForm, labelIn, qty } from '../lib/zones'
-import { Day, PickGoods, Quantity } from './OrderForms'
+import { Day, Quantity } from './OrderForms'
 import { DeliverPart } from './DeliverPart'
 import { FormWindow, Part } from './parts'
 

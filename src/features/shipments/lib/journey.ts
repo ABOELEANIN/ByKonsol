@@ -42,6 +42,15 @@ export type Bill = {
   note: string | null
 }
 export type Step = { code: string; on: string | null }
+export type Ucrd = {
+  no: string | null
+  /** The 9 digits of the exporter that stand on the booking request; empty: the profile has none */
+  tax?: string | null
+  status?: 'REQUESTED' | 'WAITS_APPROVAL' | 'ISSUED' | 'CANCELLED' | null
+  status_on?: string | null
+  /** The number or the tax number is no longer the one on the request */
+  again?: boolean
+}
 export type Papers = {
   /** The folder in the bucket documents where this reader may put files */
   folder: string
@@ -52,7 +61,7 @@ export type Papers = {
   /** Only for a purchase inside Egypt with a zone on one side */
   acid_exemption?: AcidExemption | null
   /** Goods that leave Egypt have a UCRD number; empty: no other shipment has one */
-  ucrd: { no: string | null } | null
+  ucrd: Ucrd | null
   /** The number the app gives a shipment at home */
   lcn: string | null
   steps: Step[]

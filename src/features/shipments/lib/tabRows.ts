@@ -5,7 +5,8 @@
 import { GUARANTEE_KINDS, STATUSES } from '@/features/claims/parts'
 import { CHECK_KINDS, CHECK_STATES, eventName, FILED, ROUTES, stateName, STEPS } from '@/features/clearance/parts'
 import { CHARGES } from '@/features/obligations/words'
-import { TREATMENTS } from '@/features/customs/names'
+import { TAXES, TREATMENTS } from '@/features/customs/names'
+import { STANDARD_VALUES } from '@/features/my-map/statuses'
 import { regimeWords } from '@/shared/lib/regimes'
 import {
   ABOUT,
@@ -87,6 +88,8 @@ const said = (words: Record<string, string>, code: unknown, tones: Record<string
   tone: tones[String(code)],
 })
 
+/** How far an authority is: refused, still open, or done */
+const FLOW_TONES: Record<number, Tone> = { 1: 'bad', 3: 'open', 4: 'good' }
 /** Confirmed, sent back or not checked yet, as the customs file says */
 const checked = (r: Row): TabCell => {
   const state = CHECK_STATES[r.state as keyof typeof CHECK_STATES]
@@ -303,6 +306,9 @@ const declarations = (a: Answer) => [
 ]
 const CORRECTED: Record<string, string> = { CANCEL: 'Cancel the declaration', CHANGE: 'Change the declaration' }
 const sum = (r: Row, parts: [string, string][]) => parts.reduce((n, [key]) => n + Number(r[key] ?? 0), 0)
+/** Whether the value that was built is the one on the declaration */
+const agrees = (r: Row): TabCell =>
+  Math.abs(Number(r.total) - Number(r.declared)) < 0.01 ? { w: 'Agrees', tone: 'good' } : { w: 'Differs', tone: 'bad' }
 const declared = (a: Answer) => [
   ...declarations(a),
   table(
@@ -331,9 +337,7 @@ const declared = (a: Answer) => [
         ...[r.no ? v(r.no) : w('DECLARATION WITHOUT A NUMBER'), said(METHODS, r.method), amount(r.price, r.currency)],
         ...[amount(sum(r, ADDED)), amount(sum(r, TAKEN_OFF)), amount(r.total, r.currency)],
         amount(r.declared, r.currency),
-        Math.abs(Number(r.total) - Number(r.declared)) < 0.01
-          ? { w: 'Agrees', tone: 'good' }
-          : { w: 'Differs', tone: 'bad' },
+        agrees(r),
         ...[v(r.document_ref), t(joined(r.method_why, r.note))],
       ],
     ),
@@ -346,6 +350,18 @@ const declared = (a: Answer) => [
     [
       ...['id', 'declaration', 'method', 'method_why', 'price', 'document_ref', 'note'],
       ...[...ADDED, ...TAKEN_OFF].map(([key]) => key),
+    ],
+  ),
+  table(
+    'line-values',
+    'CUSTOMS VALUE OF EACH LINE',
+    ['DECLARATION / LINE', 'GOODS', 'METHOD', 'CUSTOMS VALUE', 'DECLARED', 'RESULT', 'NOTE'],
+    'No line has a valuation of its own.',
+    a.line_values,
+    r => [
+      { ...v(joined(r.no, r.line_no)), href: `/customs/finance?declaration=${r.declaration}` },
+      ...[v(r.item), said(METHODS, r.method), amount(r.total, r.currency), amount(r.declared, r.currency)],
+      ...[agrees(r), t(joined(r.method_why, r.note))],
     ],
   ),
   table(
@@ -387,7 +403,22 @@ const approvals = (a: Answer) => [
       ]
     : []),
 ]
+const flows = (a: Answer) =>
+  listOf(a.flows).length
+    ? [
+        {
+          ...table('authority-flows-here', 'GOEIC AND NTRA', ['AUTHORITY', 'STATUS'], '', a.flows, r => [
+            v(r.authority),
+            r.name
+              ? t(r.name)
+              : { w: STANDARD_VALUES[String(r.status)]?.label ?? text(r.status), tone: FLOW_TONES[Number(r.n)] },
+          ]),
+          link: { href: '/customs/authorities', label: 'OPEN THE FLOWS' },
+        },
+      ]
+    : []
 const asked = (a: Answer) => [
+  ...flows(a),
   kept(
     table(
       'asked-authorities',
@@ -414,15 +445,16 @@ const assessment = (a: Answer) => [
   table(
     'assessment',
     'DUTY AND TAXES',
-    ['DECLARATION NO', 'CHANNEL', 'TAX', 'AMOUNT', 'PAID', 'PAYMENT REFERENCE'],
+    ['DECLARATION NO', 'CHANNEL', 'TAX', 'ESTIMATE', 'BROKER', 'CUSTOMS', 'PAID', 'PAYMENT REFERENCE'],
     'No duty or tax is entered yet.',
     a.rows,
     r => [
-      { ...(r.no ? v(r.no) : w('DECLARATION WITHOUT A NUMBER')), href: `/customs?declaration=${r.declaration}` },
-      w(text(r.channel)),
-      w(label(CHARGES, r.tax)),
-      amount(r.amount, r.currency),
-      r.paid === null && r.estimate ? w('Estimate') : amount(r.paid, r.currency),
+      {
+        ...(r.no ? v(r.no) : w('DECLARATION WITHOUT A NUMBER')),
+        href: `/customs/finance?declaration=${r.declaration}`,
+      },
+      ...[w(text(r.channel)), said(TAXES, r.tax)],
+      ...[r.estimated, r.broker, r.amount, r.paid].map(x => amount(x, r.currency)),
       v(r.receipt),
     ],
   ),

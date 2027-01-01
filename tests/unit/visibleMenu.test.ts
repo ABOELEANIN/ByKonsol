@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { moduleAllows } from '@/features/company/features'
 import { buildTree } from '@/features/navigation/components/NavLayout'
 import { isOpenPage, openPage, visibleMenu } from '@/features/navigation/lib/visibleMenu'
 import type { Role } from '@/features/navigation/components/sidebarNav'
@@ -41,10 +42,43 @@ describe('visible menu', () => {
     const none = menu('logistics_manager', { allows: () => false })
     expect([none.top, none.groups, none.pages]).toEqual([[], [], []])
   })
-  it('names the data group after whose data it is', () => {
-    const name = (role: Role) => menu(role).groups.find(g => g.key === 'data')?.label
-    expect(name('super_admin')).toBe('ALL ORGANIZATIONS DATA')
-    expect(name('logistics_manager')).not.toBe('ALL ORGANIZATIONS DATA')
+  it('the five areas in the order of the owner, each with its groups inside', () => {
+    const { top, groups } = menu('logistics_manager')
+    const areas = buildTree([], top, groups).flatMap(n => (n.type === 'group' ? [n] : []))
+    const five = ['SHARED DATA', 'MYLOGISTICS', 'MYCUSTOMS', 'MYCOMPLIANCE', 'MYFINANCES']
+    expect(areas.map(a => a.label).filter(l => five.includes(l))).toEqual(five)
+    const inside = (label: string) =>
+      areas.find(a => a.label === label)?.children.flatMap(c => (c.type === 'group' ? [c.label] : []))
+    expect(inside('MYLOGISTICS')).toEqual(['IMPORT LOGISTICS', 'EXPORT LOGISTICS', 'MAINLAND LOGISTICS'])
+    expect(inside('MYCUSTOMS')).toEqual([
+      ...['IMPORT CLEARANCE', 'EXPORT CLEARANCE', 'SPECIAL PROCEDURES', 'ZONE MOVEMENTS'],
+    ])
+    expect(inside('MYCOMPLIANCE')).toEqual(['ORIGIN AND QIZ', 'CUSTOMS RECONCILIATION', 'REGULATORY COMPLIANCE'])
+    expect(inside('MYFINANCES')).toEqual(['LANDED COST', 'GUARANTEES AND REFUNDS', 'EXPORT SUBSIDIES'])
+  })
+  it('a module that is off takes its line away, and an area without a module does not show', () => {
+    const keys = (off: string[], customsOn = true) =>
+      menu('logistics_manager', { customsOn, allows: href => moduleAllows(href, off) }).groups.map(g => g.key)
+    expect(keys([])).toContain('subsidies')
+    expect(keys(['EDF'])).not.toContain('subsidies')
+    expect(keys(['LIN', 'LOU'])).not.toContain('mainland-logistics')
+    expect(keys(['FZN', 'EZN'])).not.toContain('zones')
+    const logistics = keys(['CST'], false)
+    expect(logistics).toContain('operations')
+    expect(logistics.filter(k => ['customs', 'compliance', 'finances'].includes(k))).toEqual([])
+  })
+  it('a line that shows one part of a page is marked while that part shows', () => {
+    const { pages } = menu('logistics_manager')
+    const open = (path: string, asked = '') => openPage(path, pages, asked)?.href
+    expect(open('/shipments', 'tab=TRIGGER&module=FOU')).toBe('/shipments?module=FOU')
+    expect(open('/shipments', 'tab=TRIGGER')).toBe('/shipments')
+    expect(open('/shipments/42', 'module=FOU')).toBe('/shipments')
+    expect(open('/customs/claims', 'tab=TAD')).toBe('/customs/claims?tab=TAD')
+    expect(open('/customs/claims', 'tab=SOURCES')).toBe('/customs/claims')
+  })
+  it('a work role opens the parts of its pages too', () => {
+    expect(hrefs(menu('stakeholder_user', { work: { DUTY: 1 } }))).toContain('/customs/claims?tab=TAD')
+    expect(hrefs(menu('stakeholder_user'))).not.toContain('/customs/claims?tab=TAD')
   })
   it('the open page is the longest address that fits', () => {
     const { pages } = menu('logistics_manager')

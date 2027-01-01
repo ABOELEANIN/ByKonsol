@@ -6,7 +6,7 @@ import { Badge, Btn, C, Empty, Field, Input, Select, Td } from '@/shared/ui/kit'
 import { Card, grid, Hint, nowrap, num, Table, Value, Word } from '@/shared/ui/register'
 import type { Zones } from '../hooks/useZones'
 import { licenceForm, licenceState, STATES, WHY, ZONE_KINDS, type LicenceForm, type Unlicensed } from '../lib/licences'
-import { labelIn, qty, ZONES, type Home } from '../lib/zones'
+import { labelIn, qty, type Home } from '../lib/zones'
 import { FormWindow } from './parts'
 
 const COLOR: Record<string, string> = { HOLDS: C.green, ENDS: C.amber, OVER: C.red, LATER: C.faint }
@@ -15,12 +15,9 @@ function ToCheck({ list }: { list: Unlicensed[] }) {
   if (!list.length) return null
   return (
     <Card title="GOODS IN A ZONE WITHOUT A LICENCE">
-      <Table heads={['ZONE', 'GOODS AND LOT', 'LEFT', 'TO CHECK']}>
+      <Table heads={['GOODS AND LOT', 'LEFT', 'TO CHECK']}>
         {list.map(u => (
           <tr key={`${u.regime}|${u.item_code}|${u.lot_no}`}>
-            <Td>
-              <Word>{labelIn(ZONES, u.regime)}</Word>
-            </Td>
             <Td style={{ color: C.text }}>
               <Value>{u.item_code}</Value>
               <div style={{ color: C.faint, fontSize: 12 }}>
@@ -73,13 +70,7 @@ export function Licences({ m, home }: { m: Zones; home: Home }) {
                   <Td>
                     <Value>{l.zone_name}</Value>
                     <div style={{ color: C.faint, fontSize: 12 }}>
-                      <Word>{labelIn(ZONES, l.regime)}</Word>
-                      {l.zone_kind && (
-                        <>
-                          {' · '}
-                          <Word>{labelIn(ZONE_KINDS, l.zone_kind)}</Word>
-                        </>
-                      )}
+                      {l.zone_kind && <Word>{labelIn(ZONE_KINDS, l.zone_kind)}</Word>}
                     </div>
                   </Td>
                   <Td>
@@ -155,9 +146,6 @@ export function LicenceWindow({ m }: { m: Zones }) {
       <div style={grid}>
         <Field label="LICENCE NUMBER" required>
           {box('licence_no', 100)}
-        </Field>
-        <Field label="ZONE">
-          <Select value={f.regime} onChange={regime => set({ regime })} options={ZONES} />
         </Field>
         <Field label="NAME OF THE ZONE" required>
           {box('zone_name', 200)}

@@ -10,6 +10,7 @@ select t.as_person('purchaser');
 select t.refused('customs', 'an internal user does not switch it on', 'select public.fn_module_save(''CST'', true)', 'Only the Logistics Manager');
 select t.as_person('manager');
 select public.fn_module_save('CST', true);
+select public.fn_module_save(c, true) from unnest(array['BWH', 'TRN', 'EXT', 'REX', 'RIM']) c;
 
 create temp table inv as select public.fn_invoice_save(jsonb_build_object('invoice_no', 'INV-1', 'seller_org_uid', t.org('DELTA'), 'direction', 'PURCHASE', 'invoice_date', '2026-12-05', 'currency', 'usd',
   'lines', jsonb_build_array(jsonb_build_object('description', 'Flour', 'quantity', 1000, 'uom', 'KG', 'unit_price', 0.4)))) as j;

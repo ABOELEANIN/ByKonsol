@@ -57,9 +57,14 @@ export function Kinds({ m, home }: { m: Landed; home: Home }) {
     <Card
       title="KINDS OF COST"
       right={
-        <Btn small disabled={!home.on} onClick={() => m.kind.open(kindForm({}, todayIso()))}>
-          + NEW KIND
-        </Btn>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <Btn small variant="ghost" disabled={!home.on || m.busy} onClick={() => void m.usualKinds()}>
+            ADD THE USUAL KINDS
+          </Btn>
+          <Btn small disabled={!home.on} onClick={() => m.kind.open(kindForm({}, todayIso()))}>
+            + NEW KIND
+          </Btn>
+        </div>
       }
     >
       <div style={{ padding: '10px 16px' }}>

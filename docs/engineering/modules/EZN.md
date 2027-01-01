@@ -16,23 +16,23 @@ What the programmes V7.0 to V7.2 corrected:
 - One factory order with several imports needs approved shares (release 37)
 - Goods leave a zone from their own import line (release 41)
 
-- Tables: `goods_services.lot`, `cst.guarantee`, `cst.reg_source`, `cst.custody_period`, `cst.custody_count`, `cst.component_certificate`, `cst.component_line`, `cst.valuation_rule`, `cst.zone_licence`, `cst.zone_licence_goods`, `cst.zone_order`, `cst.zone_move`, `cst.last_day_notice`, `cst.yearly_line`, `cst.settlement`
+- Tables: `goods_services.lot`, `cst.guarantee`, `cst.reg_source`, `cst.ez_period`, `cst.ez_count`, `cst.ez_certificate`, `cst.ez_certificate_line`, `cst.ez_valuation_rule`, `cst.ez_licence`, `cst.ez_licence_goods`, `cst.ez_order`, `cst.ez_move`, `cst.last_day_notice`, `cst.yearly_line`, `cst.settlement`
 - Code: `src/features/zones/`, `src/features/claims/`, `src/features/customs/components/custody/`, `supabase/migrations/20261223233000_guarantees_and_claims.sql`, `supabase/migrations/20261224003000_zone_custody.sql`, `supabase/migrations/20261224063000_programmes_and_licences.sql`, `supabase/migrations/20261224083000_zone_production.sql`, `src/features/yearly/`, `src/features/settlements/`
 
 ## Database integrity and relationships (15 %)
 
-| Id    | Acceptance criterion                                                 | Status        | Points | Evidence                                                                                                                       | Acceptance tests | Still open |
-| ----- | -------------------------------------------------------------------- | ------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------ | ---------------- | ---------- |
-| EZN-1 | Receipts, use and balances are kept with their import line           | VERIFIED PASS | 0.5    | Same tables as the free zone                                                                                                   |                  |            |
-| EZN-2 | Certificate of the foreign parts of a product                        | VERIFIED PASS | 0.5    | cst.component_certificate and component_line; the value and the rate of a foreign part come from its import line, 30_zones.sql |                  |            |
-| EZN-9 | Licence, approved activity, goods and supervising office of the zone | VERIFIED PASS | 0.5    | Same register as the free zone                                                                                                 |                  |            |
+| Id    | Acceptance criterion                                                 | Status        | Points | Evidence                                                                                                                     | Acceptance tests | Still open |
+| ----- | -------------------------------------------------------------------- | ------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------- |
+| EZN-1 | Receipts, use and balances are kept with their import line           | VERIFIED PASS | 0.5    | Own tables cst.ez_*, the same rules as the free zone                                                                         |                  |            |
+| EZN-2 | Certificate of the foreign parts of a product                        | VERIFIED PASS | 0.5    | cst.ez_certificate and ez_certificate_line; the value and the rate of a foreign part come from its import line, 30_zones.sql |                  |            |
+| EZN-9 | Licence, approved activity, goods and supervising office of the zone | VERIFIED PASS | 0.5    | Own register cst.ez_licence and ez_licence_goods                                                                             |                  |            |
 
 ## Classification and logic (15 %)
 
-| Id     | Acceptance criterion                                                                   | Status        | Points | Evidence                                                                                                                                                                                                                              | Acceptance tests                       | Still open |
-| ------ | -------------------------------------------------------------------------------------- | ------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ---------- |
-| EZN-10 | Work in progress, finished goods, scrap and local material have a balance of their own | VERIFIED PASS | 0.8    | cst.zone_order and zone_move, 36_production.sql: "store, work, products and waste add up to the book of customs", "local material has a balance of its own"; tab PRODUCTION on /customs/zones; browser test "free and economic zones" |                                        |            |
-| EZN-20 | What came into a zone goes out from its own import line, no more than came in          | VERIFIED PASS | 0.8    | 73_sources.sql                                                                                                                                                                                                                        | [scenario 25](../SCENARIO_EVIDENCE.md) |            |
+| Id     | Acceptance criterion                                                                   | Status        | Points | Evidence                                                                                                                                                                                                                                   | Acceptance tests                       | Still open |
+| ------ | -------------------------------------------------------------------------------------- | ------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- | ---------- |
+| EZN-10 | Work in progress, finished goods, scrap and local material have a balance of their own | VERIFIED PASS | 0.8    | cst.ez_order and ez_move, 36_production.sql: "store, work, products and waste add up to the book of customs", "local material has a balance of its own"; tab PRODUCTION on /customs/economic-zones; browser test "free and economic zones" |                                        |            |
+| EZN-20 | What came into a zone goes out from its own import line, no more than came in          | VERIFIED PASS | 0.8    | 73_sources.sql                                                                                                                                                                                                                             | [scenario 25](../SCENARIO_EVIDENCE.md) |            |
 
 ## Calculation accuracy (15 %)
 
@@ -74,9 +74,9 @@ What the programmes V7.0 to V7.2 corrected:
 
 ## Reporting and reconciliation (5 %)
 
-| Id    | Acceptance criterion       | Status        | Points | Evidence                                             | Acceptance tests | Still open |
-| ----- | -------------------------- | ------------- | ------ | ---------------------------------------------------- | ---------------- | ---------- |
-| EZN-7 | Reconciliation of a period | VERIFIED PASS | 0.5    | PERIODS on /customs/zones, the same as the free zone |                  |            |
+| Id    | Acceptance criterion       | Status        | Points | Evidence                                                      | Acceptance tests | Still open |
+| ----- | -------------------------- | ------------- | ------ | ------------------------------------------------------------- | ---------------- | ---------- |
+| EZN-7 | Reconciliation of a period | VERIFIED PASS | 0.5    | PERIODS on /customs/economic-zones, the same as the free zone |                  |            |
 
 ## Testing and verification (10 %)
 

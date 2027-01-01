@@ -14,7 +14,9 @@ import {
   MACHINE_KINDS,
   machineForm,
   machinesFile,
+  isElsewhere,
   openCharge,
+  PURPOSES,
   waysOut,
   WAYS_OUT,
   type Machine,
@@ -135,6 +137,26 @@ function Guarantees({ x }: { x: Machine }) {
   )
 }
 
+/** What customs released it for, and the place it approved */
+function Approved({ x }: { x: Machine }) {
+  if (!x.purpose && !x.allowed_place) return null
+  return (
+    <div style={{ color: C.sec }}>
+      {x.purpose && <Word>{labelIn(PURPOSES, x.purpose)}</Word>}{' '}
+      {x.allowed_place && (
+        <>
+          <Word>Approved place:</Word> <Value>{x.allowed_place}</Value>
+        </>
+      )}
+      {!x.left_on && isElsewhere(x) && (
+        <div role="status" style={{ color: C.red }}>
+          It is not at the place that customs approved. Ask customs before it stays there.
+        </div>
+      )}
+    </div>
+  )
+}
+
 function More({ x, m }: { x: Machine; m: Machines }) {
   return (
     <>
@@ -142,6 +164,7 @@ function More({ x, m }: { x: Machine; m: Machines }) {
         <Hint>The charge is unknown: the import line has no duty, or there is no rule for the day of its release.</Hint>
       )}
       {x.note && <Typed>{x.note}</Typed>}
+      <Approved x={x} />
       <Guarantees x={x} />
       <Moves x={x} />
       <LongerStays x={x} m={m} />
@@ -258,7 +281,7 @@ function LineBox({ f, h, pick }: { f: MachineForm; h: MachinesHome; pick: (line:
   )
 }
 
-type Typed = Exclude<keyof MachineForm, 'id' | 'line_id' | 'kind' | 'left_how'>
+type Typed = Exclude<keyof MachineForm, 'id' | 'line_id' | 'kind' | 'left_how' | 'purpose'>
 
 function MachineWindow({ m, h }: { m: Machines; h: MachinesHome }) {
   const { row: f, change, close } = m.machine
@@ -281,6 +304,15 @@ function MachineWindow({ m, h }: { m: Machines; h: MachinesHome }) {
         <Field label="ASSET CODE">{box('asset_code', 100)}</Field>
         <Field label="NUMBER OF THE PERMIT">{box('permit_no', 100)}</Field>
         <Field label="PERMIT HOLDS UNTIL">{box('approved_until', 10, 'date')}</Field>
+        <Field label="PURPOSE OF THE STAY">
+          <Select
+            value={f.purpose}
+            onChange={purpose => change(x => ({ ...x, purpose }))}
+            placeholder="Choose"
+            options={PURPOSES}
+          />
+        </Field>
+        <Field label="PLACE THAT CUSTOMS APPROVED">{box('allowed_place', 200)}</Field>
         {f.id && (
           <>
             <Field label="HOW IT LEFT">

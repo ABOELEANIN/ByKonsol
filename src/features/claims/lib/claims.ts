@@ -61,6 +61,12 @@ export type Guarantee = {
     by: string | null
   } | null
 }
+/** The four statuses of a guarantee (docs/adr/0111). A part is released when customs gave back any amount of it. */
+export const guaranteeStatus = (g: Pick<Guarantee, 'ended_on' | 'last_day' | 'moves'>, today: string) => {
+  if (g.ended_on) return 'Closed'
+  if (g.last_day && g.last_day < today) return 'Expired'
+  return g.moves.some(x => x.kind === 'RELEASE' && !x.reversed) ? 'Partially released' : 'Active'
+}
 export type ClaimLine = {
   declaration_line_id: string
   basis: number | null
@@ -199,7 +205,7 @@ export type Reading = {
   reader: 'PERSON' | 'ASSISTANT'
 }
 export type Home = {
-  on: { CST: boolean; DRW: boolean; EDF: boolean; FNL: boolean }
+  on: { CST: boolean; DRW: boolean; EDF: boolean; FNL: boolean; TAD: boolean }
   two_people: boolean
   /** How many days before a last day the managers get a message; none = no messages */
   notice_days: number[]
@@ -323,6 +329,7 @@ export const SCHEMES: Opt[] = [
   { value: 'DRW', label: 'Drawback' },
   { value: 'FZN', label: 'Free zone' },
   { value: 'EZN', label: 'Economic zone' },
+  { value: 'BWH', label: 'Customs bonded warehouse' },
   { value: 'TRANSIT', label: 'Transit' },
 ]
 export const MOVES: Opt[] = [
@@ -366,14 +373,31 @@ export const STATUSES: Opt[] = [
 export const DEADLINES: Opt[] = [
   { value: 'CUSTODY', label: 'Goods in customs custody' },
   { value: 'GUARANTEE', label: 'Guarantee ends' },
+  { value: 'SUBCONTRACT', label: 'Goods back from a subcontractor' },
   { value: 'ACID', label: 'ACID number ends' },
   { value: 'PERMIT', label: 'Permit or approval ends' },
   { value: 'CLAIM', label: 'Claim' },
   { value: 'RETURN', label: 'Goods exported again: release by' },
   { value: 'PROGRAMME', label: 'Support programme: apply by' },
-  { value: 'LICENCE', label: 'Licence of a zone ends' },
+  { value: 'LICENCE', label: 'Licence of a free zone ends' },
+  { value: 'EZ_LICENCE', label: 'Licence of an economic zone ends' },
+  { value: 'ZONE_ENTRY', label: 'Entry permit of a free zone ends' },
+  { value: 'EZ_ENTRY', label: 'Entry permit of an economic zone ends' },
+  { value: 'ZONE_APPROVAL', label: 'Approval of a free zone ends' },
+  { value: 'EZ_APPROVAL', label: 'Approval of an economic zone ends' },
+  { value: 'ZONE_OUTSIDE', label: 'Goods have to be back in the free zone' },
+  { value: 'EZ_OUTSIDE', label: 'Goods have to be back in the economic zone' },
+  { value: 'WAREHOUSE', label: 'Licence of a bonded warehouse ends' },
+  { value: 'TRANSIT', label: 'Transit has to arrive' },
+  { value: 'ABROAD', label: 'Goods have to be back from abroad' },
   { value: 'ORIGIN', label: 'Proof of origin ends' },
+  { value: 'ORIGIN_CHECK', label: 'Check of a proof of origin: answer by' },
   { value: 'QIZ', label: 'Qualified zone period ends' },
+  { value: 'AUTHORITY_MOVE', label: 'Goods under custody have to reach the warehouse' },
+  { value: 'AUTHORITY_APPEAL', label: 'Last day to appeal' },
+  { value: 'AUTHORITY_RETEST', label: 'Last day to ask for a new test' },
+  { value: 'AUTHORITY_RETURN', label: 'Refused goods have to be back in the customs area' },
+  { value: 'AUTHORITY_SAMPLES', label: 'Last day to collect the samples' },
   { value: 'AUTHORIZATION', label: 'Customs authorization ends' },
   { value: 'IDA_LICENCE', label: 'Industrial licence or register ends' },
   { value: 'IDA_FOLLOW_UP', label: 'Industrial licence: look again' },
@@ -387,6 +411,9 @@ export const DEADLINES: Opt[] = [
   { value: 'SETTLEMENT', label: 'Settlement with customs is due' },
   { value: 'COST_ADJUSTMENT', label: 'Finance answers on a landed cost adjustment' },
   { value: 'SOURCE', label: 'Check the legal source' },
+  { value: 'DISPUTE', label: 'Dispute with customs: appeal by' },
+  { value: 'FINDING', label: 'Finding has to be closed' },
+  { value: 'ACTION', label: 'Corrective action is due' },
 ]
 export const MODULES: Opt[] = [
   { value: 'CST', label: 'Customs' },
@@ -625,6 +652,21 @@ export const support = (l: Pick<LineForm, 'basis' | 'rate_pct' | 'addition' | 'd
   minus(percentOf(l.basis, l.rate_pct), [l.deduction, -Number(l.addition), -percentOf(l.basis, l.trademark_pct)])
 
 export const colorOf = (daysLeft: number) => (daysLeft < 0 ? 'red' : daysLeft <= 30 ? 'orange' : 'sec')
+
+/** The period a last day is in, by the days that are left (cst.fn_last_day_level). A reminder only: it never moves the day. */
+const LEVELS: [number, string][] = [
+  ...([
+    [-1, 'Escalation'],
+    [1, 'Immediate action'],
+    [7, 'Critical'],
+    [15, 'Warning'],
+  ] satisfies [number, string][]),
+  ...([
+    [30, 'Attention'],
+    [60, 'Planning'],
+  ] satisfies [number, string][]),
+]
+export const levelOf = (left: number) => LEVELS.find(([most]) => left <= most)?.[1] ?? 'Advance notification'
 
 /** "30, 7 and 1" as whole numbers; null when something else than numbers was typed */
 export function daysOf(typed: string): number[] | null {

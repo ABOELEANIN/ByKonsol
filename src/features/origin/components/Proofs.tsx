@@ -12,12 +12,14 @@ import {
   proofForm,
   qty,
   registerFile,
+  shortName,
   stateName,
   stepsFor,
   type Home,
   type Proof,
   type Step,
 } from '../lib/origin'
+import { openCheck, TOPICS } from '../lib/questions'
 import { State } from './parts'
 
 const Small = ({ children }: { children: React.ReactNode }) => (
@@ -39,6 +41,9 @@ function Actions({ m, p }: { m: Origin; p: Proof }) {
           REPLACE
         </Btn>
       )}
+      <Btn small variant="ghost" onClick={() => m.setAbout(p.id)}>
+        {`QUESTIONS ${p.answers.length}/${TOPICS.length}`}
+      </Btn>
       {stepsFor(p).map(step => (
         <Btn key={step.action} small variant="ghost" onClick={() => m.step.open({ proof: p, step })}>
           {step.label}
@@ -48,7 +53,8 @@ function Actions({ m, p }: { m: Origin; p: Proof }) {
   )
 }
 
-function Row({ m, p }: { m: Origin; p: Proof }) {
+function Row({ m, p, home }: { m: Origin; p: Proof; home: Home }) {
+  const waits = openCheck(p.checks)
   return (
     <tr>
       <Td style={{ ...nowrap, color: C.text }}>
@@ -61,7 +67,7 @@ function Row({ m, p }: { m: Origin; p: Proof }) {
         <Word>{labelIn(DIRECTIONS, p.direction)}</Word>
       </Td>
       <Td>
-        {p.scheme_code ? <Value>{p.scheme_code}</Value> : <Word>Without preference</Word>}
+        {p.scheme_code ? <Value>{shortName(home.schemes, p.scheme_code)}</Value> : <Word>Without preference</Word>}
         <Small>
           <Value>{p.origin_country}</Value>
         </Small>
@@ -86,6 +92,11 @@ function Row({ m, p }: { m: Origin; p: Proof }) {
         {p.verified_ref && (
           <Small>
             <Value>{p.verified_ref}</Value>
+          </Small>
+        )}
+        {waits && (
+          <Small>
+            <Word>The authority waits for an answer</Word> <Value>{waits.last_day || waits.reference}</Value>
           </Small>
         )}
         {p.replaces_no && (
@@ -146,7 +157,7 @@ export function Proofs({ m, home }: { m: Origin; home: Home }) {
           heads={['NUMBER', 'DIRECTION', 'AGREEMENT', 'GOODS', 'ISSUED AND LAST DAY', 'STATE', '']}
         >
           {home.proofs.map(p => (
-            <Row key={p.id} m={m} p={p} />
+            <Row key={p.id} m={m} p={p} home={home} />
           ))}
         </Table>
       )}

@@ -81,7 +81,7 @@ describe('a production order in a zone', () => {
   })
   it('opens its window with its own words, or empty from today', () => {
     expect(orderForm('2026-04-01', order)).toEqual({
-      ...{ id: 'o1', order_no: 'PRD-1', regime: 'ECONOMIC_ZONE', item_code: 'CLOTH' },
+      ...{ id: 'o1', order_no: 'PRD-1', item_code: 'CLOTH' },
       ...{ planned: '100', started_on: '2026-03-01', note: '' },
     })
     expect(orderForm('2026-04-01')).toMatchObject({ id: '', planned: '', started_on: '2026-04-01' })

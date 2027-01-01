@@ -8,7 +8,6 @@ import { ownIconsCss } from '@/shared/lib/ownIcons'
 import { EQUIPMENT, loadIcon, modesOf } from '@/shared/lib/loadTypes'
 import {
   COMPLIANCE_ICONS,
-  FIELD_ICONS,
   GROUP_ICONS,
   ICON_NAMES,
   MODULE_ICONS,
@@ -16,6 +15,7 @@ import {
   PAGE_ICONS,
   pictureOf,
 } from '@/shared/ui/iconMap'
+import { FIELD_ICONS } from '@/shared/ui/toolIcons'
 
 // A new page without a picture: add it to NEEDED_ICONS and PAGE_ICONS (iconMap.ts), then the Portal Super Admin sees it
 // in ICON LIBRARY and uploads the picture.
@@ -25,10 +25,13 @@ it('every menu page, group and module, and every field type has a picture', () =
   expect(GROUPS.filter(g => !GROUP_ICONS[g.key])).toEqual([])
   expect(modules.filter(m => !MODULE_ICONS[m.code])).toEqual([])
   expect(Object.keys(COMPLIANCE_ICONS).sort()).toEqual([
+    'BWH',
     'COO',
     'CST',
     'DRW',
     'EDF',
+    'EXF',
+    'EXT',
     'EZN',
     'FNL',
     'FZN',
@@ -36,8 +39,11 @@ it('every menu page, group and module, and every field type has a picture', () =
     'IDA',
     'LCM',
     'QIZ',
+    'REX',
+    'RIM',
     'TAD',
     'TMP',
+    'TRN',
   ])
   expect(FIELD_TYPES.filter(f => !FIELD_ICONS[f.type])).toEqual([])
 })

@@ -5,7 +5,7 @@ import { useToast, Panel, C, mono, PageHeader, Btn } from '@/shared/ui/kit'
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { useCustoms, type Customs } from '../hooks/useCustoms'
 import { DeclarationList, InvoiceList } from './CustomsLists'
-import { filtered, NO_FILTER } from '../lib/clearance'
+import { filtered, filterFor } from '../lib/clearance'
 import { DeclarationFilter } from './DeclarationFilter'
 import { DeclarationDrawer } from './declaration/DeclarationDrawer'
 import { DifferencesTab } from './DifferencesTab'
@@ -63,12 +63,12 @@ function useOpened(m: Customs, opened: OpenedFor = {}) {
   }, [on, m, shipment, declaration, regime])
 }
 
-type Props = { companyName: string; opened?: OpenedFor }
-export default function CustomsClient({ companyName, opened }: Props) {
+type Props = { companyName: string; opened?: OpenedFor; way?: string }
+export default function CustomsClient({ companyName, opened, way }: Props) {
   const { flash, node } = useToast()
   const m = useCustoms(flash)
   const [tab, setTab] = useState<Tab>('DEC')
-  const [only, setOnly] = useState(NO_FILTER)
+  const [only, setOnly] = useState(() => filterFor(way))
   const { home } = m
   useOpened(m, opened)
 

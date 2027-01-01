@@ -28,7 +28,7 @@ export function LandedClient() {
   return (
     <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
       <PageHeader
-        kicker="OPERATIONS"
+        kicker="MYFINANCES"
         title="LANDED COST"
         sub="What goods cost until they are in the store: their value, freight and other costs, and the duty."
       />

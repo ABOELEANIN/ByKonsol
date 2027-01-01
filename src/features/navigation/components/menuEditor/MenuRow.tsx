@@ -1,5 +1,5 @@
 'use client'
-import type { CSSProperties } from 'react'
+import { memo, type CSSProperties } from 'react'
 import { useT } from '@/infra/i18n/client'
 import { roleLabel } from '@/shared/lib/roleLabel'
 import { Btn, C, exo, mono } from '@/shared/ui/kit'
@@ -11,9 +11,8 @@ import {
   EDITOR,
   changed,
   childrenOf,
-  groupsOf,
   moved,
-  pathTo,
+  placesOf,
   stepped,
   withGroup,
   withInside,
@@ -141,12 +140,39 @@ function LinkName({ n, m }: Pick<RowProps, 'n' | 'm'>) {
   )
 }
 
+/** The list of all groups. It stands in every row, so it is drawn again only when the menu changed, not while a row is dragged. */
+const MoveTo = memo(function MoveTo({ n, change, draft }: Pick<RowProps, 'n' | 'draft'> & Pick<MenuEditor, 'change'>) {
+  const t = useT()
+  const banned = n.kind === 'group' ? withInside(draft, n.cid) : new Set<string>()
+  return (
+    <select
+      aria-label={t('Move to')}
+      title={t('Move to')}
+      value={n.parent || ''}
+      onChange={e => {
+        const to = e.target.value || null
+        change(d => moved(d, n.cid, to))
+      }}
+      className="byk-nav-move"
+      style={sel}
+    >
+      <option value="">{t('Top level')}</option>
+      {placesOf(draft)
+        .filter(g => !banned.has(g.cid))
+        .map(g => (
+          <option key={g.cid} value={g.cid}>
+            {g.names.map(x => t(x)).join(' › ')}
+          </option>
+        ))}
+    </select>
+  )
+})
+
 /** The arrows, the "Move to" list, and what a group or a link has of its own. */
 function RowTools({ n, m, draft }: RowProps) {
   const t = useT()
   const siblings = childrenOf(draft, n.parent)
   const i = siblings.findIndex(s => s.cid === n.cid)
-  const banned = n.kind === 'group' ? withInside(draft, n.cid) : new Set<string>()
   return (
     <>
       <IconButton sign="▲" title="Move up" disabled={i <= 0} onClick={() => m.change(d => stepped(d, n.cid, -1))} />
@@ -156,28 +182,7 @@ function RowTools({ n, m, draft }: RowProps) {
         disabled={i >= siblings.length - 1}
         onClick={() => m.change(d => stepped(d, n.cid, 1))}
       />
-      <select
-        aria-label={t('Move to')}
-        title={t('Move to')}
-        value={n.parent || ''}
-        onChange={e => {
-          const to = e.target.value || null
-          m.change(d => moved(d, n.cid, to))
-        }}
-        className="byk-nav-move"
-        style={sel}
-      >
-        <option value="">{t('Top level')}</option>
-        {groupsOf(draft)
-          .filter(g => !banned.has(g.cid))
-          .map(g => (
-            <option key={g.cid} value={g.cid}>
-              {pathTo(draft, g.cid)
-                .map(x => t(x))
-                .join(' › ')}
-            </option>
-          ))}
-      </select>
+      <MoveTo n={n} change={m.change} draft={draft} />
       {n.kind === 'group' && (
         <>
           <Btn small variant="ghost" color={C.blue} onClick={() => m.change(d => withGroup(d, n.cid))}>

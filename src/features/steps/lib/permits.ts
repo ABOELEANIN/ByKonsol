@@ -26,6 +26,8 @@ export type Permit = {
   item: string | null
   quantity: number | null
   uom: string | null
+  brand?: string | null
+  model?: string | null
   holder: string | null
   holder_name: string | null
   late: boolean | null
@@ -71,7 +73,7 @@ export const PAPER_KINDS = [
 
 const KEPT = [
   ...(['id', 'authority', 'authority_name', 'kind', 'no', 'issued_on', 'valid_until'] as const),
-  ...(['paper', 'covers', 'item', 'quantity', 'uom', 'holder', 'holder_name'] as const),
+  ...(['paper', 'covers', 'item', 'quantity', 'uom', 'brand', 'model', 'holder', 'holder_name'] as const),
 ]
 export const permitForm = (p?: Permit): Values => Object.fromEntries(KEPT.map(key => [key, String(p?.[key] ?? '')]))
 export const permitFields = (authorities: Authority[]): FieldSpec[] => [
@@ -90,6 +92,8 @@ export const permitFields = (authorities: Authority[]): FieldSpec[] => [
   { key: 'paper', label: 'PAPER OR FILE NAME', required: true },
   { key: 'covers', label: 'WHAT IT COVERS', max: 500 },
   { key: 'item', label: 'ONLY FOR THESE GOODS', kind: 'goods' },
+  { key: 'brand', label: 'BRAND', max: 100, when: v => v.authority === 'NTRA' },
+  { key: 'model', label: 'MODEL AS IT WAS APPROVED', max: 100, when: v => v.authority === 'NTRA' },
   { key: 'quantity', label: 'QUANTITY IT ALLOWS', kind: 'number' },
   { key: 'uom', label: 'UNIT', max: 20 },
 ]

@@ -107,8 +107,6 @@
       "DUNS",
       "IATA",
       "SCAC",
-      "AGADIR",
-      "MERCOSUR",
       "FIFO",
       "MSDS",
       "METAR",
@@ -298,5 +296,17 @@
   },
   "e-mails to the owner about the app itself": {
     "texts": ["MyLogistics answers again", "MyLogistics: test of the outage e-mail"]
+  },
+  "kinds of points, steps and numbers of COMPLIANCE & DISPUTES; the screen shows their label": {
+    "texts": [
+      "cst.dispute {a}",
+      "DAY {a}",
+      "FINDING {a}",
+      "STAGE {a}",
+      "DSP-{a} · {b}",
+      "DAY YEAR_CLOSE",
+      "DAY PERIOD_CLOSE",
+      "COURT"
+    ]
   }
 }

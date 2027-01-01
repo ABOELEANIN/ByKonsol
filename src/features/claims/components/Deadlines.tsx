@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Badge, Btn, C, Empty, Field, Input, Td } from '@/shared/ui/kit'
 import { Card, Hint, nowrap, Table, Value, Word } from '@/shared/ui/register'
 import type { Claims } from '../hooks/useClaims'
-import { colorOf, DEADLINES, daysOf, labelIn, type Home } from '../lib/claims'
+import { colorOf, DEADLINES, daysOf, labelIn, levelOf, type Home } from '../lib/claims'
 
 /** On which days before a last day the managers get a message: the choice of the organization */
 function NoticeDays({ m, days }: { m: Claims; days: number[] }) {
@@ -26,8 +26,8 @@ function NoticeDays({ m, days }: { m: Claims; days: number[] }) {
       {!wanted && <div role="alert">Enter days from 0 to 365</div>}
       <Hint>
         Every morning the Logistics Manager and the Logistics Director get one message on My Portal with the last days
-        that come up. Each day is told once for every number here, and once more when it has passed. Leave it empty for
-        no messages.
+        that come up, up to 6 messages for each day. While a last day has passed, it is told again every week until it
+        is closed. A reminder never moves the last day itself. Leave it empty for no messages.
       </Hint>
     </div>
   )
@@ -39,7 +39,7 @@ export function Deadlines({ m, home }: { m: Claims; home: Home }) {
       {home.deadlines.length === 0 ? (
         <Empty>No deadlines.</Empty>
       ) : (
-        <Table list="deadlines" heads={['WHAT', 'FOR', 'DAY', 'DAYS LEFT', 'MESSAGE SENT']}>
+        <Table list="deadlines" heads={['WHAT', 'FOR', 'DAY', 'DAYS LEFT', 'PERIOD', 'MESSAGE SENT']}>
           {home.deadlines.map(d => (
             <tr key={d.kind + d.what + d.due}>
               <Td>
@@ -53,6 +53,9 @@ export function Deadlines({ m, home }: { m: Claims; home: Home }) {
               </Td>
               <Td>
                 <Badge color={C[colorOf(d.days_left)]}>{d.days_left < 0 ? 'OVERDUE' : String(d.days_left)}</Badge>
+              </Td>
+              <Td>
+                <Word>{levelOf(d.days_left)}</Word>
               </Td>
               <Td style={nowrap}>
                 <Value>{d.told_on ?? ''}</Value>

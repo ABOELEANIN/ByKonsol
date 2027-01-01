@@ -379,6 +379,15 @@
           "evidence": "The list of differences on the page of declarations: 73_sources.sql",
           "acceptance": [],
           "outstanding": "People go through the old declarations whose source is not certain"
+        },
+        {
+          "id": "F-4.11",
+          "since": "v7.2",
+          "requirement": "Customs releases no more than GOEIC and NTRA have cleared, and goods under custody stay where they are",
+          "status": "partial",
+          "evidence": "Statuses, papers, last days, custody, type approvals and IMEI numbers: 89_zzzzz_zzzzzzzzzzzzzz_authorities.sql; the page: tests/unit/authorities.test.ts and tests/screens/screens.spec.ts",
+          "acceptance": [],
+          "outstanding": "A customs broker confirms the list of HS codes"
         }
       ]
     },
@@ -739,7 +748,7 @@
         {
           "id": "F-12.4",
           "since": "v7.2",
-          "requirement": "All 35 reports are in one list, each with its page, rights, source, reconciliation, file, test and owner",
+          "requirement": "All 51 reports are in one list, each with its page, rights, source, reconciliation, file, test and owner",
           "status": "pass",
           "evidence": "tests/unit/reportIndex.test.ts",
           "acceptance": [],
@@ -968,6 +977,17 @@
           "acceptance": [],
           "outstanding": "",
           "scenarios": [26]
+        },
+        {
+          "id": "FNL-17",
+          "since": "v7.2",
+          "dimension": "logic",
+          "requirement": "Sixteen kinds of open points with customs stand in one list, and each dispute has a case file that stays",
+          "status": "pass",
+          "evidence": "89_zzzzz_zzzzzzzzzzzzzzzz_compliance.sql; browser test \"customs finance, disputes and reports\"",
+          "acceptance": [],
+          "outstanding": "",
+          "scenarios": []
         }
       ],
       "previous": 9.0,
@@ -1386,6 +1406,17 @@
           "acceptance": [],
           "outstanding": "",
           "scenarios": [23]
+        },
+        {
+          "id": "TAD-21",
+          "since": "v7.2",
+          "dimension": "logic",
+          "requirement": "Eleven reconciliations stand beside each other with open quantity, open amount and last day",
+          "status": "pass",
+          "evidence": "89_zzzzz_zzzzzzzzzzzzzzzzz_reconciliation.sql",
+          "acceptance": [],
+          "outstanding": "",
+          "scenarios": []
         }
       ],
       "previous": 9.4,
@@ -1614,15 +1645,15 @@
         "goods_services.lot",
         "cst.guarantee",
         "cst.reg_source",
-        "cst.custody_period",
-        "cst.custody_count",
-        "cst.component_certificate",
-        "cst.component_line",
-        "cst.valuation_rule",
-        "cst.zone_licence",
-        "cst.zone_licence_goods",
-        "cst.zone_order",
-        "cst.zone_move",
+        "cst.ez_period",
+        "cst.ez_count",
+        "cst.ez_certificate",
+        "cst.ez_certificate_line",
+        "cst.ez_valuation_rule",
+        "cst.ez_licence",
+        "cst.ez_licence_goods",
+        "cst.ez_order",
+        "cst.ez_move",
         "cst.last_day_notice",
         "cst.yearly_line",
         "cst.settlement"
@@ -1633,7 +1664,7 @@
           "dimension": "db",
           "requirement": "Receipts, use and balances are kept with their import line",
           "status": "pass",
-          "evidence": "Same tables as the free zone",
+          "evidence": "Own tables cst.ez_*, the same rules as the free zone",
           "acceptance": [],
           "outstanding": ""
         },
@@ -1642,7 +1673,7 @@
           "dimension": "db",
           "requirement": "Certificate of the foreign parts of a product",
           "status": "pass",
-          "evidence": "cst.component_certificate and component_line; the value and the rate of a foreign part come from its import line, 30_zones.sql",
+          "evidence": "cst.ez_certificate and ez_certificate_line; the value and the rate of a foreign part come from its import line, 30_zones.sql",
           "acceptance": [],
           "outstanding": ""
         },
@@ -1687,7 +1718,7 @@
           "dimension": "reports",
           "requirement": "Reconciliation of a period",
           "status": "pass",
-          "evidence": "PERIODS on /customs/zones, the same as the free zone",
+          "evidence": "PERIODS on /customs/economic-zones, the same as the free zone",
           "acceptance": [],
           "outstanding": ""
         },
@@ -1705,7 +1736,7 @@
           "dimension": "db",
           "requirement": "Licence, approved activity, goods and supervising office of the zone",
           "status": "pass",
-          "evidence": "Same register as the free zone",
+          "evidence": "Own register cst.ez_licence and ez_licence_goods",
           "acceptance": [],
           "outstanding": ""
         },
@@ -1714,7 +1745,7 @@
           "dimension": "logic",
           "requirement": "Work in progress, finished goods, scrap and local material have a balance of their own",
           "status": "pass",
-          "evidence": "cst.zone_order and zone_move, 36_production.sql: \"store, work, products and waste add up to the book of customs\", \"local material has a balance of its own\"; tab PRODUCTION on /customs/zones; browser test \"free and economic zones\"",
+          "evidence": "cst.ez_order and ez_move, 36_production.sql: \"store, work, products and waste add up to the book of customs\", \"local material has a balance of its own\"; tab PRODUCTION on /customs/economic-zones; browser test \"free and economic zones\"",
           "acceptance": [],
           "outstanding": ""
         },
@@ -2368,7 +2399,8 @@
       "files": [
         "src/features/claims/components/Sources.tsx",
         "src/features/qiz/",
-        "supabase/migrations/20261224033000_qiz_periods.sql"
+        "supabase/migrations/20261224033000_qiz_periods.sql",
+        "supabase/migrations/20270102050000_trade_agreements_and_origin.sql"
       ],
       "objects": [
         "goods_services.origin_rule",
@@ -2378,7 +2410,11 @@
         "cst.qiz_rule",
         "cst.qiz_period",
         "cst.qiz_entry",
-        "cst.last_day_notice"
+        "cst.last_day_notice",
+        "cst.qiz_product",
+        "cst.qiz_address",
+        "cst.qiz_invoice",
+        "cst.qiz_check"
       ],
       "criteria": [
         {
@@ -2483,6 +2519,28 @@
           "scenarios": [],
           "since": "v7.1",
           "outstanding": ""
+        },
+        {
+          "id": "QIZ-12",
+          "dimension": "logic",
+          "requirement": "Eligible products, approved addresses, the maker and the chain of invoices are checked for every export",
+          "status": "pass",
+          "evidence": "89_zzzzz_zzzzzzzzzzzzz_agreements.sql; tab EXCEPTIONS on /customs/qiz; browser test \"qualified zones\"",
+          "acceptance": [],
+          "scenarios": [],
+          "since": "v7.2",
+          "outstanding": ""
+        },
+        {
+          "id": "QIZ-13",
+          "dimension": "calc",
+          "requirement": "A period by the cost of production",
+          "status": "pass",
+          "evidence": "89_zzzzz_zzzzzzzzzzzzz_agreements.sql",
+          "acceptance": [],
+          "scenarios": [],
+          "since": "v7.2",
+          "outstanding": ""
         }
       ],
       "previous": 9.8,
@@ -2500,7 +2558,8 @@
         "src/features/origin/",
         "src/features/claims/components/Pairs.tsx",
         "supabase/migrations/20261225010000_origin_rules_by_version.sql",
-        "supabase/migrations/20261225153000_trace_tower_and_origin.sql"
+        "supabase/migrations/20261225153000_trace_tower_and_origin.sql",
+        "supabase/migrations/20270102050000_trade_agreements_and_origin.sql"
       ],
       "objects": [
         "goods_services.origin_scheme",
@@ -2510,7 +2569,9 @@
         "cst.origin_proof",
         "cst.origin_proof_line",
         "cst.regime_pair",
-        "cst.last_day_notice"
+        "cst.last_day_notice",
+        "cst.origin_answer",
+        "cst.origin_verification"
       ],
       "criteria": [
         {
@@ -2652,6 +2713,17 @@
           "acceptance": [],
           "scenarios": [21],
           "since": "v7.1",
+          "outstanding": ""
+        },
+        {
+          "id": "COO-16",
+          "dimension": "logic",
+          "requirement": "Questions, marks of a certificate and checks of an authority decide the state of a proof",
+          "status": "pass",
+          "evidence": "89_zzzzz_zzzzzzzzzzzzz_agreements.sql; browser test \"proof of origin\"",
+          "acceptance": [],
+          "scenarios": [],
+          "since": "v7.2",
           "outstanding": ""
         }
       ],
@@ -3093,6 +3165,72 @@
           "acceptance": [],
           "outstanding": "",
           "scenarios": [31]
+        },
+        {
+          "id": "LCM-25",
+          "since": "v7.2",
+          "dimension": "finance",
+          "requirement": "Estimate, broker, customs and payment stay side by side for every tax, and every payment has its receipt",
+          "status": "pass",
+          "evidence": "89_zzzzz_zzzzzzzzzzzzzzz_finance.sql; browser test \"customs finance, disputes and reports\"",
+          "acceptance": [],
+          "outstanding": "",
+          "scenarios": []
+        },
+        {
+          "id": "LCM-26",
+          "since": "v7.2",
+          "dimension": "calc",
+          "requirement": "Anti-dumping and safeguard duty come on top of the duty and count for VAT",
+          "status": "pass",
+          "evidence": "89_zzzzz_zzzzzzzzzzzzzzz_finance.sql",
+          "acceptance": [],
+          "outstanding": "",
+          "scenarios": []
+        },
+        {
+          "id": "LCM-27",
+          "since": "v7.2",
+          "dimension": "logic",
+          "requirement": "The customs value of a line has its method, additions, deductions and papers",
+          "status": "pass",
+          "evidence": "89_zzzzz_zzzzzzzzzzzzzzz_finance.sql",
+          "acceptance": [],
+          "outstanding": "",
+          "scenarios": []
+        },
+        {
+          "id": "LCM-28",
+          "since": "v7.2",
+          "dimension": "audit",
+          "requirement": "Every version of a declaration and every decision about an HS code is kept",
+          "status": "pass",
+          "evidence": "89_zzzzz_zzzzzzzzzzzzzzz_finance.sql",
+          "acceptance": [],
+          "outstanding": "",
+          "scenarios": []
+        },
+        {
+          "id": "LCM-29",
+          "since": "v7.2",
+          "dimension": "calc",
+          "requirement": "Key figures and reports are read from the records; a figure without its data is never zero",
+          "status": "pass",
+          "evidence": "89_zzzzz_zzzzzzzzzzzzzzzzzz_dashboard.sql",
+          "acceptance": [],
+          "outstanding": "",
+          "scenarios": []
+        },
+        {
+          "id": "LCM-30",
+          "since": "v7.2",
+          "dimension": "logic",
+          "requirement": "An assessment, a new invoice and a released import without costs are on OPEN STEPS until a person did the step",
+          "status": "pass",
+          "evidence": "89_zzzzz_zzzzzzzzzzzzzzzzzzz_reminders.sql",
+          "acceptance": [],
+          "outstanding": "",
+          "scenarios": []
         }
       ],
       "previous": 9.8,

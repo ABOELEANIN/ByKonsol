@@ -44,7 +44,7 @@ export function SettlementsClient() {
   return (
     <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
       <PageHeader
-        kicker="CUSTOMS MANAGEMENT"
+        kicker="MYCOMPLIANCE"
         title="CUSTOMS SETTLEMENTS"
         sub="Duty that has to be settled, the charge for each month since the import was registered, and the VAT on that charge, each on its own."
       />

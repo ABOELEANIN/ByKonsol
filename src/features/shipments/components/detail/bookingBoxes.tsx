@@ -5,6 +5,7 @@ import { createClient } from '@/infra/supabase/client'
 import { Btn } from '@/shared/ui/kit'
 import { saveAcids, saveUcrd } from '../../data/shipments'
 import { BILL_TYPES, billsFor, LEVELS, type BillForm } from '../../lib/bills'
+import { UcrdStatus } from './UcrdStatus'
 import { dayOf, type Acid, type Journey, type Papers } from '../../lib/journey'
 import { useChange } from './bookingPapers'
 import { box, Day, Field, grid, Shown, wide } from './fields'
@@ -22,9 +23,10 @@ type CustomsProps = {
   numbers: Acid[]
   may: boolean
   onDone: (now: Journey) => void
+  children?: React.ReactNode
 }
 /** The customs number, ACID of each shipper or UCRD of the shipment: without it no booking is requested */
-function CustomsNumbers({ id, kind, numbers: acids, may, onDone }: CustomsProps) {
+function CustomsNumbers({ id, kind, numbers: acids, may, onDone, children }: CustomsProps) {
   const [title, label, save, change] = WORDS[kind]
   const [form, setForm] = useState(() => Object.fromEntries(acids.map(a => [keyOf(a), a.no ?? ''])))
   const [open, setOpen] = useState(acids.some(a => !a.no))
@@ -52,6 +54,7 @@ function CustomsNumbers({ id, kind, numbers: acids, may, onDone }: CustomsProps)
           </Field>
         ))}
       </div>
+      {children}
       <Wrong text={c.why} />
       {boxes && (
         <Btn
@@ -77,11 +80,18 @@ function CustomsNumbers({ id, kind, numbers: acids, may, onDone }: CustomsProps)
   )
 }
 
-type NumberProps = Pick<CustomsProps, 'id' | 'may' | 'onDone'> & { of: Pick<Journey, 'acids' | 'ucrd' | 'lcn'> }
+type NumberProps = Pick<CustomsProps, 'id' | 'may' | 'onDone'> & {
+  of: Pick<Journey, 'acids' | 'ucrd' | 'lcn' | 'booking'>
+}
 /** The number of the shipment by its flow: ACID (FIN), UCRD (FOU), or the one the app gives (LIN, LOU) */
 export function ShipmentNumber({ of, ...rest }: NumberProps) {
   if (of.acids) return <CustomsNumbers {...rest} kind="ACID" numbers={of.acids} />
-  if (of.ucrd) return <CustomsNumbers {...rest} kind="UCRD" numbers={[{ party: null, name: null, no: of.ucrd.no }]} />
+  if (of.ucrd)
+    return (
+      <CustomsNumbers key={of.ucrd.no} {...rest} kind="UCRD" numbers={[{ party: null, name: null, no: of.ucrd.no }]}>
+        <UcrdStatus {...rest} of={of.ucrd} asked={!!of.booking} />
+      </CustomsNumbers>
+    )
   if (!of.lcn) return null
   return (
     <Part title="NUMBER OF THE SHIPMENT">

@@ -1,11 +1,13 @@
 'use client'
 import { Btn, Select } from '@/shared/ui/kit'
-import { NO_FILTER, PROCEDURES, PURPOSES, TREATMENTS, type Filter } from '../lib/clearance'
+import { NO_FILTER, PROCEDURES, PURPOSES, SCENARIOS, TREATMENTS, WAYS, type Filter } from '../lib/clearance'
 import { REGIMES } from '../lib/customs'
 
 const CHOICES = [
+  { key: 'way', all: 'Imports and exports', options: WAYS },
   { key: 'regime', all: 'All regimes', options: REGIMES },
   { key: 'procedure', all: 'All procedures', options: PROCEDURES },
+  { key: 'scenario', all: 'All export scenarios', options: SCENARIOS },
   { key: 'purpose', all: 'All import purposes', options: PURPOSES },
   { key: 'treatment', all: 'All customs treatments', options: TREATMENTS },
 ] as const

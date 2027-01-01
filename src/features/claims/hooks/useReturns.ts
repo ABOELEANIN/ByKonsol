@@ -1,6 +1,6 @@
 import { returnsHome, saveDeparture, saveReturn, undoReturn } from '../data/claims'
 import { returnToSave, type ReturnForm, type ReturnsHome } from '../lib/returns'
-import { useOwnList } from './useOwnList'
+import { useOwnList } from '@/features/customs/list'
 
 /** The tab EXPORTED AGAIN */
 export function useReturns(flash: (msg: string, ok?: boolean) => void, after: () => void) {

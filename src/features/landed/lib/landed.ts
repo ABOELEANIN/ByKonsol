@@ -181,6 +181,8 @@ export type CostFile = {
   consignment: string
   currency: string | null
   lots: LotCost[]
+  /** The declarations and invoices that goods of this consignment came with */
+  parts: { of: 'DECLARATION' | 'INVOICE'; id: string; no: string }[]
   charges: Charge[]
   recalculate: boolean
   offers: Offer[]
@@ -321,9 +323,14 @@ export const chargeForm = (file: CostFile, today: string): ChargeForm => ({
   ...{ charge_date: today, invoice_ref: '', lot: '', note: '', also: [] },
 })
 const SEP = '|'
+/** A cost of one declaration or one invoice is divided over its goods only */
+const PART = /^(DECLARATION|INVOICE)>(.+)$/
+export const partKey = (p: CostFile['parts'][number]) => `${p.of}>${p.id}`
 export const lotKey = (l: Pick<LotCost, 'item_code' | 'lot_no'>) => l.item_code + SEP + l.lot_no
 /** A cost of one lot names it; every other one is divided over the consignment */
 export const chargePayload = (consignment: string, { lot, ...f }: ChargeForm) => {
+  const part = PART.exec(lot)
+  if (part) return { ...f, consignment, of: part[1], of_id: part[2] }
   const cut = lot.indexOf(SEP)
   return { ...f, consignment, item_code: cut < 0 ? '' : lot.slice(0, cut), lot_no: cut < 0 ? '' : lot.slice(cut + 1) }
 }

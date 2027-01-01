@@ -90,3 +90,9 @@ export const savePair = (db: Db, p: Json) => db.rpc('fn_pair_save', { p })
 /** public.fn_drawback_rights: paid drawback lines with what is proven, claimed, received and left (table cst.drawback_entitlement) */
 export const drawbackRights = (db: Db) => db.rpc('fn_drawback_rights')
 export const saveDrawbackRight = (db: Db, p: Json) => db.rpc('fn_drawback_right_save', { p })
+
+/** public.fn_tad_home: import lines under temporary admission, settlement applications (cst.tad_application) and goods with a subcontractor (cst.subcontract_move) */
+export const settlementHome = (db: Db) => db.rpc('fn_tad_home')
+export const saveApplication = (db: Db, p: Json) => db.rpc('fn_tad_apply', { p })
+export const applicationStep = (db: Db, p: Json) => db.rpc('fn_tad_step', { p })
+export const saveSubcontract = (db: Db, p: Json) => db.rpc('fn_tad_subcontract', { p })

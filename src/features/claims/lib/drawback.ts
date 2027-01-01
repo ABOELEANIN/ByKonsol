@@ -20,7 +20,19 @@ export type Right = {
   closed_at: string | null
   closed_why: string | null
 }
-export type RightsHome = { may: boolean; lines: Right[] }
+/** The whole drawback in one currency, from the duty that was paid to the money that is still to come */
+export type Statement = {
+  currency: string
+  eligible: number
+  calculated: number
+  submitted: number
+  approved: number
+  received: number
+  to_receive: number
+  not_approved: number
+  undecided: number
+}
+export type RightsHome = { may: boolean; lines: Right[]; statement?: Statement[] }
 
 export const rightState = (r: Pick<Right, 'opened_at' | 'closed_at'>) =>
   r.closed_at ? 'Closed' : r.opened_at ? 'Open' : 'Not opened yet'

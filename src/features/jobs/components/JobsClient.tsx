@@ -120,7 +120,7 @@ export function JobsClient() {
   return (
     <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
       <PageHeader
-        kicker="CUSTOMS CONTROL"
+        kicker="MYCUSTOMS"
         title="BACKGROUND WORK"
         sub="What the app does by itself: yearly reports in work, and everything that waits, failed or stands still."
       />

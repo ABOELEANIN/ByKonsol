@@ -12,11 +12,16 @@ const asked = {
   'Industrial development': 'public.fn_ida_home()',
   'Industrial control': 'public.fn_ica_home()',
   Zones: 'public.fn_zone_home()',
+  'Economic zones': 'public.fn_ez_home()',
   'Control tower': 'public.fn_tower_home()',
   'Material trace': "public.fn_trace_home('LD-7')",
   'Landed cost adjustments': 'public.fn_lca_home()',
   'Order lines on their way': 'public.fn_lines_report()',
   'Work in the background': 'public.fn_jobs_home()',
+  'Customs finance': 'public.fn_finance_home()',
+  'Key figures': "public.fn_key_figures('2016-01-01', '2016-12-31')",
+  'Customs reports': "public.fn_customs_report('DAILY_IMPORT', '2016-01-01', '2016-12-31')",
+  'Open steps': 'public.fn_open_steps()',
   'Rows of the whole year': "public.fn_fyr_rows('2016-01-01', '2016-12-31')",
 }
 const sql = [

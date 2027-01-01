@@ -10,7 +10,7 @@ import { Drawback } from '@/features/claims/components/Drawback'
 import type { Right } from '@/features/claims/lib/drawback'
 import { DeclarationFilter } from '@/features/customs/components/DeclarationFilter'
 import { LineClearance } from '@/features/customs/components/declaration/LineClearance'
-import { filtered, lacking, NO_FILTER, openProposal } from '@/features/customs/lib/clearance'
+import { filtered, lacking, NO_FILTER, openProposal, wayAsked } from '@/features/customs/lib/clearance'
 import type { Line } from '@/features/customs/lib/customs'
 import { REGIMES, regimesFor, regimeWords, someRegimes } from '@/shared/lib/regimes'
 
@@ -78,12 +78,14 @@ it('the declarations of one regime, procedure, purpose or treatment', async () =
   const rows = [
     { regime: 'HOME_USE', procedure: 'LRF', purposes: ['RAW'], treatments: ['STANDARD'] },
     { regime: 'HOME_USE', procedure: 'FNL', purposes: ['MAC'], treatments: [] },
-    { regime: 'EXPORT' },
+    { regime: 'EXPORT', direction: 'EXPORT' },
   ]
   expect(filtered(rows, NO_FILTER)).toHaveLength(3)
   expect(filtered(rows, { ...NO_FILTER, regime: 'HOME_USE', procedure: 'LRF' })).toEqual([rows[0]])
   expect(filtered(rows, { ...NO_FILTER, purpose: 'MAC' })).toEqual([rows[1]])
   expect(filtered(rows, { ...NO_FILTER, treatment: 'STANDARD' })).toEqual([rows[0]])
+  expect(filtered(rows, { ...NO_FILTER, way: wayAsked('EXPORT') })).toEqual([rows[2]])
+  expect(wayAsked('SOMETHING')).toBe('')
   const set = vi.fn()
   const at = await partOf(DeclarationFilter, { of: { ...NO_FILTER, regime: 'EXPORT' }, set })
   page = at

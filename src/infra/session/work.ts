@@ -10,15 +10,28 @@ export type Work = Partial<Record<Area, number>>
 /** The area that opens a page of the menu */
 const PAGES: Record<string, Area> = {
   '/customs/files': 'DUTY',
+  '/customs/authorities': 'DUTY',
+  '/customs/finance': 'DUTY',
+  '/customs/compliance': 'DUTY',
+  '/customs/reconciliation': 'DUTY',
+  '/customs/reports': 'OVERVIEW',
   '/customs/custody': 'DUTY',
   '/customs/claims': 'DUTY',
   '/customs/obligations': 'DUTY',
   '/customs/settlements': 'SETTLEMENTS',
   '/customs/zones': 'ZONES',
+  '/customs/economic-zones': 'ZONES',
+  '/customs/warehouses': 'DUTY',
+  '/customs/transit': 'DUTY',
+  '/customs/exports': 'DUTY',
+  '/customs/temporary-exports': 'DUTY',
+  '/customs/re-exports': 'DUTY',
+  '/customs/re-imports': 'DUTY',
   '/customs/ida': 'INDUSTRY',
   '/customs/ica': 'INDUSTRY',
   '/customs/yearly': 'YEAR',
   '/customs/origin': 'ORIGIN',
+  '/customs/qiz': 'ORIGIN',
   '/customs/landed-cost': 'COST',
   '/customs/cost-adjustments': 'COST',
   '/customs/books': 'COST',
@@ -28,5 +41,8 @@ const PAGES: Record<string, Area> = {
 }
 export const levelOf = (work: Work | undefined, area: Area) => work?.[area] ?? 0
 /** Whether a work role opens this page of the menu */
-export const workOpens = (work: Work | undefined, href: string) => !!PAGES[href] && levelOf(work, PAGES[href]) > 0
+export function workOpens(work: Work | undefined, href: string) {
+  const area = PAGES[href.split('?')[0]]
+  return !!area && levelOf(work, area) > 0
+}
 export const areaOf = (page: string) => PAGES[page]

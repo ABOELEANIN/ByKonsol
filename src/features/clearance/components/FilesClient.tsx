@@ -42,14 +42,14 @@ function Shown({ m }: { m: Loaded }) {
 }
 
 /** CUSTOMS FILES: every shipment that customs has to clear, from the first question to the closed file */
-export function FilesClient() {
+export function FilesClient({ way = '' }: { way?: string }) {
   const { flash, node } = useToast()
-  const m = useFiles(flash)
+  const m = useFiles(flash, way)
   const { home } = m
   return (
     <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
       <PageHeader
-        kicker="CUSTOMS MANAGEMENT"
+        kicker="MYCUSTOMS"
         title="CUSTOMS FILES"
         sub="Every shipment on its way through customs: its route, its papers, what customs did, and the modules that go on from there."
       />
