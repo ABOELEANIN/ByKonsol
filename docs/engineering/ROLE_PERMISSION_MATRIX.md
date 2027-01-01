@@ -290,6 +290,7 @@ Empty: nobody.
 | cst.settlement_event                         | SL      |      |        |        |
 | cst.settlement_exposure                      | SL      |      |        |        |
 | cst.settlement_payment                       | SL      |      |        |        |
+| cst.shipment_authorization                   | SLDI    |      |        |        |
 | cst.shipment_customs                         | SL      |      |        |        |
 | cst.support_programme                        | SLX     |      |        |        |
 | cst.support_rate                             | SLX     |      |        |        |
