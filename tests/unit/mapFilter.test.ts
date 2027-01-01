@@ -229,10 +229,9 @@ describe('what is drawn on My MAP', () => {
     const abroad = ['JMOP', 'JMCL', 'JMRF', 'TROP', 'TRCL', 'TRRF']
     const atHome = ['TMOP', 'TMCL', 'TMRF', 'DBOP', 'DBCL', 'DBRF', ...abroad]
     expect(types('FIN', 'FTL')).toEqual(abroad)
-    const trailers = ['TRTN', 'TRCR', 'TRFB', 'TRLL', 'TRRG', 'TFCL']
-    expect(types('', 'FTL')).toEqual([...atHome, ...trailers])
+    expect(types('', 'FTL')).toEqual(atHome)
     expect(types('FIN', 'LCL')).toEqual(['CBM'])
-    expect(types('LIN', '')).toEqual(['KGM', 'PVAN', ...atHome, ...trailers])
+    expect(types('LIN', '')).toEqual(['KGM', 'PVAN', ...atHome])
     expect(types('FIN', '')).toEqual(expect.arrayContaining(['40HC', 'CBM', 'KGM', 'JMCL']))
     expect(types('FIN', '')).not.toContain('DBOP')
     // the van of the couriers stands beside air and express

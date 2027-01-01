@@ -78,12 +78,6 @@ const TYPES = [
   { code: 'TROP', label: 'TROP-TRAILER, OPEN' },
   { code: 'TRCL', label: 'TRCL-TRAILER, CLOSED' },
   { code: 'TRRF', label: 'TRRF-TRAILER, REFRIGERATED' },
-  { code: 'TRTN', label: 'TRTN-TRAILER, TANKER' },
-  { code: 'TRCR', label: 'TRCR-TRAILER, CURTAIN' },
-  { code: 'TRFB', label: 'TRFB-TRAILER, FLATBED' },
-  { code: 'TRLL', label: 'TRLL-TRAILER, LOW LOADER' },
-  { code: 'TRRG', label: 'TRRG-TRAILER, RIGID' },
-  { code: 'TFCL', label: 'TFCL-TRAILER, CONTAINER' },
 ] as const
 /** `van`: not a truck of DOM, FTL or GRP */
 type Truck = { code: string; label: string; van?: boolean; icon: `truck-${Lowercase<(typeof TYPES)[number]['code']>}` }

@@ -24,6 +24,9 @@ export const MODELS: [string, string, string][] = [
 export const ALSO: Record<string, string[]> = {
   CARGO: ['container-clear-20', 'container-clear-40hc'],
 }
+/** Trucks that show what they carry, beside the types a shipment can have: each is named by its code in the owner's list of
+ *  trailers, truck-trlbft = TRLBFT, fuel tanker */
+export const MORE_TRAILERS = ['trgccs', 'trgcfb', 'trhpld', 'trlbft', 'trcisb', 'rigid'].map(t => `truck-${t}`)
 export const LOGOS: [string, string][] = [
   ['MyLogistics', 'MyLogistics_logo_2x.png'],
   ['ByK, 512', 'byk-512.png'],

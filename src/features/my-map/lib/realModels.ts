@@ -25,7 +25,7 @@ const SHIPS: [RegExp, string[]][] = [
 const CARRIERS: Record<string, string[]> = {
   VESSEL: ['ship-container-feeder', 'ship-container-large'],
   FLIGHT: ['plane-freighter-twin', 'plane-freighter-large', 'plane-passenger-wide'],
-  TRUCK: ['truck-trcr', 'truck-trcl'],
+  TRUCK: ['truck-trgccs', 'truck-trcl'],
 }
 
 const unitsIn = (cargo: W3CargoItem[]) => cargo.reduce((n, c) => n + Math.max(1, c.bulk ?? c.units), 0)
@@ -33,13 +33,13 @@ const unitsIn = (cargo: W3CargoItem[]) => cargo.reduce((n, c) => n + Math.max(1,
 type Load = { only: string | null; pack?: string | null; units: number; alone: boolean }
 /** The truck that fits what it carries; the first one that suits */
 const TRUCKS: [string, (l: Load) => boolean][] = [
-  ['truck-tfcl', l => l.alone && l.pack === 'CONTAINER'],
-  ['truck-trll', l => l.alone && l.only === 'HEAVY'],
+  ['truck-trcisb', l => l.alone && l.pack === 'CONTAINER'],
+  ['truck-trhpld', l => l.alone && l.only === 'HEAVY'],
   ['truck-trrf', l => l.only === 'COLD'],
-  ['truck-trtn', l => l.only === 'LIQUID' && l.pack === 'BULK'],
-  ['truck-trfb', l => l.only === 'METAL' && l.units <= 6],
+  ['truck-trlbft', l => l.only === 'LIQUID' && l.pack === 'BULK'],
+  ['truck-trgcfb', l => l.only === 'METAL' && l.units <= 6],
   ['van-delivery', l => l.units === 1],
-  ['truck-trrg', l => l.units > 0 && l.units <= 4],
+  ['truck-rigid', l => l.units > 0 && l.units <= 4],
 ]
 /** What all of them have in common */
 const shared = <V>(all: V[]) => (new Set(all).size === 1 ? all[0] : null)
@@ -115,14 +115,14 @@ const BESIDE: Record<string, string[]> = {
   'place-air-cargo': ['plane-freighter-twin', 'equip-aircraft-dollies'],
   'place-dry-port': ['equip-reach-stacker', 'train-locomotive', 'train-container-wagon'],
   'place-multimodal': ['equip-reach-stacker', 'train-locomotive', 'train-container-wagon'],
-  'place-customs-inspection': ['truck-tfcl'],
+  'place-customs-inspection': ['truck-trcisb'],
   'place-waterway': ['ship-river-barge', 'equip-tugboat'],
   'place-oil-terminal': ['ship-tanker-oil'],
   'place-roro-terminal': ['ship-roro'],
   'place-bulk-terminal': ['ship-bulk'],
-  'place-border': ['truck-tfcl', 'truck-trcr'],
-  'place-customs': ['truck-tfcl', 'truck-trrf'],
-  'place-warehouse': ['truck-trcr', 'equip-forklift'],
+  'place-border': ['truck-trcisb', 'truck-trgccs'],
+  'place-customs': ['truck-trcisb', 'truck-trrf'],
+  'place-warehouse': ['truck-trgccs', 'equip-forklift'],
   'place-warehouse-cold': ['truck-trrf', 'equip-forklift'],
 }
 

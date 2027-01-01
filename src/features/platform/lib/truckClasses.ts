@@ -5,7 +5,7 @@ const CLASSES: [string, RegExp][] = [
   ['Tomnya', /^TM/],
   ['Dababa', /^DB/],
   ['Jumbo', /^JM/],
-  ['Trailer', /^T(R|FCL)/],
+  ['Trailer', /^TR/],
   ['Van', /^PVAN/],
 ]
 /** The truck types of each class, in the order of the owner */

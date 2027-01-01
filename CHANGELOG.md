@@ -7,7 +7,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
-- ICON LIBRARY and APP GRAPHICS SETTINGS show the trucks in the classes Tomnya, Dababa, Jumbo, Trailer and Van, each under its code and description, which is also the name of a downloaded file. Seven types are new there: tanker, curtain, flatbed, low loader, rigid, container trailer and pickup van.
+- ICON LIBRARY and APP GRAPHICS SETTINGS show the trucks in the classes Tomnya, Dababa, Jumbo, Trailer and Van, each under its code and description, which is also the name of a downloaded file. The pickup van PVAN is new there.
 - Each of the twelve truck types has its own icon, its own sign on My MAP and its own 3D model in the close-up. APP GRAPHICS SETTINGS, cubic metre and kilogram have icons of their own. No icon and no picture is missing.
 - ICON LIBRARY shows its icons in groups that open and close. The new page APP GRAPHICS SETTINGS does the same for the pictures of My MAP, the 3D models, the logos and the flags. The Portal Super Admin can replace each picture of My MAP there.
 - On My MAP, Load type and Equipment are lists with the picture, the code and the name of each line. The module narrows the load types, and the load type narrows the equipment.

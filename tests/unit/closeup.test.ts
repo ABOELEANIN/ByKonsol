@@ -327,13 +327,13 @@ describe('the real models', () => {
       pack,
     })
     const truck = (...list: ReturnType<typeof load>[]) => modelNames(spec({ kind: 'TRUCK', seed: 1, cargo: list }))[0]
-    expect(truck(load(2, 'Shirts', 'CONTAINER'))).toBe('truck-tfcl')
-    expect(truck(load(1, 'Diesel', 'BULK'))).toBe('truck-trtn')
+    expect(truck(load(2, 'Shirts', 'CONTAINER'))).toBe('truck-trcisb')
+    expect(truck(load(1, 'Diesel', 'BULK'))).toBe('truck-trlbft')
     expect(truck(load(3, 'Frozen fish'))).toBe('truck-trrf')
-    expect(truck(load(3, 'Steel coils'))).toBe('truck-trfb')
-    expect(truck(load(1, 'Generator'))).toBe('truck-trll')
+    expect(truck(load(3, 'Steel coils'))).toBe('truck-trgcfb')
+    expect(truck(load(1, 'Generator'))).toBe('truck-trhpld')
     expect(truck(load(1, 'Shirts'))).toBe('van-delivery')
-    expect(truck(load(3, 'Shirts'))).toBe('truck-trrg')
+    expect(truck(load(3, 'Shirts'))).toBe('truck-rigid')
     expect(truck(load(6, 'Shirts'), load(2, 'Paint'))).toBe('truck-trcl')
     expect(truck()).toBe('truck-trcl')
     // at home the type of the truck is known, whatever it carries

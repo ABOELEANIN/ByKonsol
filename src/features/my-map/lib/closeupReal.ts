@@ -26,10 +26,10 @@ const TRUCK_LOADS: Record<string, number[]> = {
   ...{ 'truck-tmop': TOMNYA, 'truck-tmcl': TOMNYA, 'truck-tmrf': TOMNYA },
   ...{ 'truck-dbop': DABABA, 'truck-dbcl': DABABA, 'truck-dbrf': DABABA },
   ...{ 'truck-jmop': JUMBO, 'truck-jmcl': JUMBO, 'truck-jmrf': JUMBO },
-  'truck-tfcl': BOX_40,
-  'truck-trfb': [2.2, 2, 2],
-  'truck-trll': [2.6, 1.5, 5],
-  'truck-trtn': [0.6, 0.08, 1],
+  'truck-trcisb': BOX_40,
+  'truck-trgcfb': [2.2, 2, 2],
+  'truck-trhpld': [2.6, 1.5, 5],
+  'truck-trlbft': [0.6, 0.08, 1],
 }
 const MAIN_DECK = { box: [2.2, 2.1, 3], room: 'DECK' as const }
 const LOWER_DECK = { box: [1.5, 1.5, 1.45], room: 'BELLY' as const }

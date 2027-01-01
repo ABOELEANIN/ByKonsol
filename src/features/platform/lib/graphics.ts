@@ -1,6 +1,6 @@
 // What APP GRAPHICS SETTINGS lists: every picture of the app that is not an icon, in groups.
 import { graphicPicture, MAP_PICTURES, NEEDED_PICTURES, ownGraphic } from '@/shared/lib/mapPictures'
-import { ALSO, FLAGS, LOGOS, MODELS } from './graphicFiles'
+import { ALSO, FLAGS, LOGOS, MODELS, MORE_TRAILERS } from './graphicFiles'
 import type { Group } from './groups'
 import { TRUCK_CLASSES } from './truckClasses'
 
@@ -73,7 +73,9 @@ export const graphicGroups = (uploaded: (own: string) => boolean): Group<Graphic
         title,
         items: [...names.split(' ').map(n => `${kind}-${n}`), ...(ALSO[title] ?? [])].map(model),
       })),
-      ...trucks(truckModel),
+      ...trucks(truckModel).map(g =>
+        g.title === 'Trailer' ? { ...g, items: [...(g.items ?? []), ...MORE_TRAILERS.map(model)] } : g,
+      ),
     ],
   },
   {

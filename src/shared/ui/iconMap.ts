@@ -8,12 +8,6 @@ type PictureName = (typeof ICON_NAMES)[number]
  *  add a line here. `standIn` is the picture shown until then (without it: the drawn sign at that place, or nothing). */
 type NeededIcon = { name: string; label: string; place: string; standIn?: PictureName }
 export const NEEDED_ICONS = [
-  { name: 'truck-trtn', label: 'TRTN-TRAILER, TANKER', place: 'Truck type', standIn: 'truck-trcl' },
-  { name: 'truck-trcr', label: 'TRCR-TRAILER, CURTAIN', place: 'Truck type', standIn: 'truck-trcl' },
-  { name: 'truck-trfb', label: 'TRFB-TRAILER, FLATBED', place: 'Truck type', standIn: 'truck-trop' },
-  { name: 'truck-trll', label: 'TRLL-TRAILER, LOW LOADER', place: 'Truck type', standIn: 'truck-trop' },
-  { name: 'truck-trrg', label: 'TRRG-TRAILER, RIGID', place: 'Truck type', standIn: 'truck-jmcl' },
-  { name: 'truck-tfcl', label: 'TFCL-TRAILER, CONTAINER', place: 'Truck type', standIn: 'truck-trcl' },
   { name: 'truck-pvan', label: 'PVAN-PICKUP VAN', place: 'Truck type', standIn: 'mode-dex' },
 ] as const satisfies readonly NeededIcon[]
 

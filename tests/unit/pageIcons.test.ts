@@ -78,7 +78,7 @@ it('ICON LIBRARY lists every icon once, with the place that shows it', () => {
       ['Jumbo', 3],
     ],
     ...[
-      ['Trailer', 9],
+      ['Trailer', 3],
       ['Van', 1],
     ],
   ])

@@ -41,14 +41,7 @@ export const MAP_PICTURES: { title: string; pictures: Record<string, string> }[]
 
 /** Pictures My MAP has no file for yet: the nearest one is shown until the Portal Super Admin uploads it. When the file is
  *  in public/, take the line away; a picture that is no type of truck goes to the list above. */
-export const NEEDED_PICTURES: Record<string, { label: string; standIn: string }> = {
-  'truck-trtn': { label: 'TRTN-TRAILER, TANKER', standIn: 'truck-trcl' },
-  'truck-trcr': { label: 'TRCR-TRAILER, CURTAIN', standIn: 'truck-trcl' },
-  'truck-trfb': { label: 'TRFB-TRAILER, FLATBED', standIn: 'truck-trop' },
-  'truck-trll': { label: 'TRLL-TRAILER, LOW LOADER', standIn: 'truck-trop' },
-  'truck-trrg': { label: 'TRRG-TRAILER, RIGID', standIn: 'truck-jmcl' },
-  'truck-tfcl': { label: 'TFCL-TRAILER, CONTAINER', standIn: 'truck-trcl' },
-}
+export const NEEDED_PICTURES: Record<string, { label: string; standIn: string }> = {}
 
 /** The name under which an uploaded picture of My MAP is kept in public.app_icons */
 export const ownGraphic = (name: string) => OWN + name
