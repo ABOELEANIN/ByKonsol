@@ -48,7 +48,8 @@ const TABS: [Tab, string][] = [
 
 /** What export support needs without Customs (docs/adr/0127); the other tabs are about declarations */
 const ALONE: Tab[] = ['OVERVIEW', 'CLAIMS', 'PROGRAMMES', 'FORECAST', 'REPORTS', 'SOURCES']
-const tabsOf = (home: Home) => TABS.filter(([code]) => home.on.CST || ALONE.includes(code))
+/** A portal admin of no organization has neither module, and sees all */
+const tabsOf = ({ on }: Home) => TABS.filter(([code]) => on.CST || !on.EDF || ALONE.includes(code))
 
 type Part = { m: Claims; home: Home; flash: (msg: string, ok?: boolean) => void }
 

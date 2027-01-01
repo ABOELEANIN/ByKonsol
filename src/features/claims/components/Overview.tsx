@@ -73,7 +73,7 @@ export function Overview({ m, home }: { m: Claims; home: Home }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       {home.money.length === 0 && <Empty>No guarantees, claims or suspended duty yet.</Empty>}
       {home.money.map(x => (
-        <MoneyOf key={x.currency} m={x} customs={home.on.CST} />
+        <MoneyOf key={x.currency} m={x} customs={home.on.CST || !home.on.EDF} />
       ))}
       <Deadlines m={m} home={home} />
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', color: C.sec, fontSize: 13 }}>
