@@ -132,12 +132,14 @@ const Overview: One = async ({ id, db, me, shipment, shared }) => {
   )
 }
 
-const Orders: One = async ({ id, db, shipment }) => {
+const Orders: One = async o => {
+  const { id, db, shipment } = o
   const [orders, goods] = await Promise.all([shipmentOrders(db, id), shipmentGoods(db, id)])
   return (
     <>
       <OrdersCard shipmentId={id} module={shipment.module_code ?? ''} home={recordOf<ShipmentOrders>(orders.data)} />
       <GoodsCard shipmentId={id} goods={recordOf<Goods>(goods.data)} />
+      {!shipment.is_request && <Tables {...o} />}
     </>
   )
 }
@@ -240,7 +242,7 @@ async function Tables({ id, db, tab, shipment, papers }: Open & { papers?: Paper
     shipmentTab(db, id, ask),
     papers === undefined ? shipmentPapers(db, id).then(p => needed(p) as Papers | null) : papers,
   ])
-  return <TabTables tables={tablesOf(tab, recordOf(needed(answer)))} file={fileOf(shipment.reference, paper)} />
+  return <TabTables id={id} tables={tablesOf(tab, recordOf(needed(answer)))} file={fileOf(shipment.reference, paper)} />
 }
 
 const TABS: Record<string, One> = {

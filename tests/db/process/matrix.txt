@@ -1497,3 +1497,19 @@ Ask for a customs regime | again | again: the same regime asked for twice keeps 
 Ask for a customs regime | breaks off halfway | halfway: ask for a customs regime: nothing of it stays
 Ask for a customs regime | works afterwards | afterwards: ask for a customs regime
 Ask for a customs regime | history | who did it: ask for a customs regime
+Write a line of a shipment list | works | works: the packing list says what is in which container, and what is left
+Write a line of a shipment list | wrong input | wrong input: a packing list that holds more than the shipment
+Write a line of a shipment list | no right | no right: an auditor writes a line of the packing list
+Write a line of a shipment list | two at once | two at once: two people write a line of a shipment list once
+Write a line of a shipment list | again | again: a line of a shipment list sent twice is there once
+Write a line of a shipment list | breaks off halfway | halfway: write a line of a shipment list: nothing of it stays
+Write a line of a shipment list | works afterwards | afterwards: write a line of a shipment list
+Write a line of a shipment list | history | who did it: write a line of a shipment list
+Remove a line of a shipment list | works | works: a removed line is gone from the list, and its goods are free again
+Remove a line of a shipment list | wrong input | wrong input: a line of a shipment list removed without a reason
+Remove a line of a shipment list | no right | no right: an auditor removes a line of the packing list
+Remove a line of a shipment list | two at once | two at once: two people remove a line of a shipment list once
+Remove a line of a shipment list | again | again: a line removed twice keeps its first reason
+Remove a line of a shipment list | breaks off halfway | halfway: remove a line of a shipment list: nothing of it stays
+Remove a line of a shipment list | works afterwards | afterwards: remove a line of a shipment list
+Remove a line of a shipment list | history | who did it: remove a line of a shipment list

@@ -156,8 +156,10 @@ Empty: nobody.
 | core.partner_code_link                       | SLDIU   |      |        |        |
 | core.sync_issue                              | S       |      |        |        |
 | core.tax_id_formats                          | SLDIXOU | S    | S      | S      |
+| cst.accepted_value                           | SL      |      |        |        |
 | cst.acid                                     | SLDIU   | S    | SLDI   | SL     |
 | cst.acid_exemption                           | SLDI    |      |        |        |
+| cst.approval                                 | SL      |      |        |        |
 | cst.bom_use                                  | SL      |      |        |        |
 | cst.books_entry                              | SL      |      |        |        |
 | cst.books_file                               | SL      |      |        |        |
@@ -201,6 +203,7 @@ Empty: nobody.
 | cst.declaration_source                       | SLDIU   |      |        |        |
 | cst.declaration_source_event                 | SLDIU   |      |        |        |
 | cst.declaration_tax                          | SLDIU   | SLDI | SLDI   | SLDI   |
+| cst.dispute                                  | SL      |      |        |        |
 | cst.drawback_entitlement                     | SL      |      |        |        |
 | cst.evidence_gap                             | SLX     |      |        |        |
 | cst.export_receipt                           | SL      |      |        |        |
@@ -236,6 +239,7 @@ Empty: nobody.
 | cst.ida_take                                 | SL      |      |        |        |
 | cst.ida_take_move                            | SL      |      |        |        |
 | cst.import_purpose                           | SLDIXOU |      |        |        |
+| cst.inspection                               | SL      |      |        |        |
 | cst.last_day_notice                          | SL      |      |        |        |
 | cst.loss_kind                                | SLX     |      |        |        |
 | cst.loss_treatment                           | SL      |      |        |        |
@@ -292,6 +296,7 @@ Empty: nobody.
 | cst.trade_programme                          | SLDIXOU |      |        |        |
 | cst.trademark                                | SL      |      |        |        |
 | cst.trademark_rate                           | SLX     |      |        |        |
+| cst.valuation                                | SL      |      |        |        |
 | cst.valuation_rule                           | SLX     |      |        |        |
 | cst.year_job                                 | SL      |      |        |        |
 | cst.yearly_line                              | SL      |      |        |        |
@@ -431,6 +436,7 @@ Empty: nobody.
 | ops.order_message                            | SLDIU   |      |        |        |
 | ops.order_revision                           | SLDIU   |      |        |        |
 | ops.organization_category                    | SLDI    |      |        |        |
+| ops.packing_row                              | SL      |      |        |        |
 | ops.party_route                              | SLDI    |      |        |        |
 | ops.provider_mode                            | SLDI    |      |        |        |
 | ops.service_bill                             | SL      |      |        |        |

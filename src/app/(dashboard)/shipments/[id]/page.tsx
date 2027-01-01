@@ -57,12 +57,13 @@ export default async function ShipmentDetailPage(props: Props) {
   const elsewhere = placeFor(shipment, me)
   if (elsewhere) redirect(elsewhere)
 
-  const groups = groupsFor(recordOf<TabRights>(rights.data), !!shipment.is_request)
+  const has = recordOf<TabRights>(rights.data)
+  const groups = groupsFor(has, !!shipment.is_request)
   const tab = openTab(groups, asked)
   return (
     <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
       <ShipmentHeader id={id} shipment={shipment} description={found(details)?.description} />
-      <ShipmentTabs id={id} groups={groups} at={tab} />
+      <ShipmentTabs id={id} groups={groups} at={tab} states={has?.states} />
       <TabBody key={tab} {...{ id, tab, me, shipment, shared, db: supabase }} />
     </div>
   )

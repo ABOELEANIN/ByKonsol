@@ -13925,7 +13925,8 @@ test('the shared page of a shipment: 5 groups with 22 tabs, and no Customs group
   await page.goto(`/shipments/${id}`)
   const groups = page.getByRole('navigation', { name: 'Groups of the shipment' }).getByRole('link')
   const tabs = page.getByRole('navigation', { name: 'Tabs of the group' }).getByRole('link')
-  await expect(groups).toHaveText(['OVERVIEW', 'GOODS AND PAPERS', 'TRANSPORT', 'CUSTOMS', 'COSTS'])
+  // behind the name of a group stands how many of its tabs are still open
+  await expect(groups).toHaveText([/^OVERVIEW$/, /^GOODS AND PAPERS4$/, /^TRANSPORT$/, /^CUSTOMS\d$/, /^COSTS$/])
 
   // every tab opens, and is readable for everybody
   let seen = 0
@@ -13933,8 +13934,9 @@ test('the shared page of a shipment: 5 groups with 22 tabs, and no Customs group
     await groups.nth(g).click()
     await expect(groups.nth(g)).toHaveAttribute('aria-current', 'page')
     for (const name of await tabs.allInnerTexts()) {
-      await tabs.getByText(name, { exact: true }).click()
-      await expect(tabs.getByText(name, { exact: true })).toHaveAttribute('aria-current', 'page')
+      const tab = tabs.filter({ has: page.getByText(name, { exact: true }) })
+      await tab.click()
+      await expect(tab).toHaveAttribute('aria-current', 'page')
       await page.waitForLoadState('networkidle')
       const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze()
       expect
@@ -13964,6 +13966,91 @@ test('the shared page of a shipment: 5 groups with 22 tabs, and no Customs group
   screenSql(`set session_replication_role = replica;
     update public.organization_module_settings set enabled = false where organization_id = md5('tabs_org')::uuid and module_code = 'CST'`)
   await toTab(page, 'CST_READINESS')
-  await expect(groups).toHaveText(['OVERVIEW', 'GOODS AND PAPERS', 'TRANSPORT', 'COSTS'])
+  await expect(groups).toHaveText([/^OVERVIEW$/, /^GOODS AND PAPERS4$/, /^TRANSPORT$/, /^COSTS$/])
   await expect(groups.first()).toHaveAttribute('aria-current', 'page')
+})
+
+test('the lists of a shipment: packages, valuation, authorities, samples, accepted value and a dispute', async ({
+  page,
+}) => {
+  addPerson('rec_manager', 'stakeholder_user', 'other_manager')
+  const id = screenSql(`set session_replication_role = replica;
+    insert into core.organizations (org_uid, organization_id, legal_name_en, legal_name_ar, org_kind, status, org_type)
+      select 'EGX00990012', md5('rec_org')::uuid, 'Records Machinery', 'Records Machinery', o.org_kind, o.status, 'TRD'
+        from core.organizations o where o.organization_id = t.id('OTHER');
+    insert into public.tenants (id) values (md5('rec_org')::uuid);
+    insert into core.org_tenant_link (org_uid, tenant_id) values ('EGX00990012', md5('rec_org')::uuid);
+    insert into core.org_role (org_uid, role, active) values ('EGX00990012', 'PCL', true) on conflict do nothing;
+    update public.users set tenant_id = md5('rec_org')::uuid, portal_role = 'logistics_manager' where username = 'rec_manager';
+    insert into public.organization_module_settings (organization_id, module_code, enabled) values (md5('rec_org')::uuid, 'CST', true);
+    insert into public.purchase_orders select (jsonb_populate_record(o, jsonb_build_object('id', md5('rec order'), 'order_no', 'PO-REC', 'tenant_id', md5('rec_org')::uuid))).*
+      from public.purchase_orders o order by o.created_at limit 1;
+    insert into public.purchase_order_lines (id, order_id, tenant_id, line_no, item_code, description_en, uom, qty, unit_price, line_key)
+      values (md5('rec line')::uuid, md5('rec order')::uuid, md5('rec_org')::uuid, 1, 'PUMP-1', 'Water pump', 'PCS', 100, 2, 'PO-REC / 1');
+    insert into public.shipments (id, tenant_id, module_id, template_id, reference, status, mot_code, incoterm)
+      select md5('rec shipment')::uuid, md5('rec_org')::uuid, m.id, t.id('template'), 'REC-FIN-1', 'IN_PROGRESS', 'FCL', 'FCC' from public.modules m where m.code::text = 'FIN';
+    insert into ops.shipment_line (id, shipment_id, tenant_id, po_line_id, quantity, uom) values (md5('rec goods')::uuid, md5('rec shipment')::uuid, md5('rec_org')::uuid, md5('rec line')::uuid, 100, 'PCS');
+    insert into cst.declaration (id, tenant_id, shipment_id, acid_id, direction, regime, declaration_no, status, currency, filed_by)
+      values (md5('rec declaration')::uuid, md5('rec_org')::uuid, md5('rec shipment')::uuid, gen_random_uuid(), 'IMPORT', 'HOME_USE', 'ICD-REC-1', 'DRAFT', 'USD', 'NAFEZA');
+    insert into cst.declaration_line (id, declaration_id, tenant_id, line_no, description, hs_code, quantity, uom, customs_value)
+      values (md5('rec decl line')::uuid, md5('rec declaration')::uuid, md5('rec_org')::uuid, 1, 'Water pump', (select min(hs_code) from md.hsc where length(hs_code) >= 6), 100, 'PCS', 200);
+    select cst.fn_file_open(md5('rec shipment')::uuid);
+    select md5('rec shipment')::uuid`)
+    .split('\n')
+    .pop()
+  const main = page.getByRole('main')
+  const form = page.getByRole('dialog')
+  const state = main.locator('p').first()
+  await signIn(page, 'rec_manager')
+  await page.goto(`/shipments/${id}`)
+  const write = async (button: string, boxes: Record<string, string>) => {
+    await main.getByRole('button', { name: button }).click()
+    for (const [name, value] of Object.entries(boxes)) {
+      const box = form.getByLabel(new RegExp(`^${name}\\*?$`))
+      if ((await box.evaluate(x => x.tagName)) === 'SELECT') await box.selectOption(value)
+      else await box.fill(value)
+    }
+    await form.getByRole('button', { name: 'SAVE' }).click()
+  }
+
+  // more than the shipment is refused, and when all of it is packed the tab is done
+  await toTab(page, 'PACKING')
+  await expect(state).toContainText('The packing list does not hold all goods yet.')
+  await write('+ ADD PACKAGES', {
+    ...{ 'PACKAGE NUMBERS': '1-10', 'NUMBER OF PACKAGES': '10', 'KIND OF PACKAGE': 'CRATE', QUANTITY: '101' },
+  })
+  await expect(page.getByText(/The packing list holds more than the shipment: 100 PCS/)).toBeVisible()
+  const look = await new AxeBuilder({ page }).withTags(RULES).analyze()
+  expect(look.violations.map(v => v.id)).toEqual([])
+  await form.getByLabel(/^QUANTITY\*?$/).fill('100')
+  await form.getByRole('button', { name: 'SAVE' }).click()
+  await expect(form).toHaveCount(0)
+  await expect(main.getByRole('row', { name: /1-10/ })).toContainText('Crate')
+  await expect(state).toContainText('Done')
+
+  await toTab(page, 'DECLARATIONS')
+  await write('+ ADD A VALUATION', { 'PRICE OF THE GOODS': '180', FREIGHT: '20' })
+  await expect(main.getByRole('row', { name: /1\. Transaction value of the goods/ })).toContainText('Agrees')
+
+  await toTab(page, 'APPROVALS')
+  await expect(state).toContainText('No authority is asked for this shipment.')
+  await write('+ ADD AN AUTHORITY', { AUTHORITY: 'EOS' })
+  await expect(main.getByRole('row', { name: /EOS/ })).toContainText('Asked')
+  await main.getByRole('row', { name: /EOS/ }).getByRole('button', { name: 'REMOVE' }).click()
+  await main.getByLabel('Reason').fill('Wrong authority')
+  await main.getByRole('button', { name: 'REMOVE' }).click()
+  await expect(main.getByRole('row', { name: /EOS/ })).toHaveCount(0)
+
+  await toTab(page, 'ASSESSMENT')
+  await write('+ ADD AN INSPECTION', { WHAT: 'SAMPLE', DATE: daysAgo(3), 'NUMBER OF SAMPLES': '2' })
+  await expect(main.getByRole('row', { name: /Samples taken/ })).toContainText('No result yet')
+  await write('ENTER', { 'ACCEPTED VALUE': '250' })
+  await expect(main.getByRole('row', { name: /250 USD/ })).toContainText('50 USD')
+
+  await toTab(page, 'OBLIGATIONS')
+  await write('+ OPEN A DISPUTE', { 'WHAT CUSTOMS SAYS AND WHAT WE SAY': 'The value is the invoice', AMOUNT: '50' })
+  await expect(main.getByRole('row', { name: /The value is the invoice/ })).toContainText('50 EGP')
+  await expect(state).toContainText('Something is still owed')
+  const last = await new AxeBuilder({ page }).withTags(RULES).analyze()
+  expect(last.violations.map(v => v.id)).toEqual([])
 })

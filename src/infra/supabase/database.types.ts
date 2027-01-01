@@ -8045,6 +8045,12 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_shipment_record_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
       fn_shipment_release_save: {
         Args: {
           p_shipment: string | null

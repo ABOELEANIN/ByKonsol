@@ -68,3 +68,4 @@ one customs file for a shipment | 95 | ^(public\.fn_file_whole_save|cst\.(fn_(sh
 regimes and import clearance | 95 | ^(public\.fn_drawback_(rights|right_save)|cst\.(fn_(procedure|line_clearance|line_clearance_put|drawback_rights)|trg_regime_way))$
 customs profile and options | 95 | ^(public\.fn_customs_(profile|profile_save|options|option_ask)|cst\.fn_(customs_options|option_proposed|registers_short|regimes_always))$
 shared page of a shipment | 95 | ^(public\.fn_shipment_tabs?|cst\.fn_(tab_(readiness|numbers|hs|approvals|assessment|obligations|containers|expenses|landed|history)|consignments_of))$
+lists of a shipment | 95 | ^(public\.fn_shipment_record_save|ops\.fn_packing_write|cst\.fn_((valuation|approval|inspection|accepted|dispute)_write|declared_lines|tab_(sources|packing|values|asked|inspections|exceptions|company|invoiced|states)))$

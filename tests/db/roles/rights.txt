@@ -398,8 +398,10 @@ read | core.organizations | SLDIU
 read | core.partner_code_link | SLDIU
 read | core.sync_issue | S
 read | core.tax_id_formats | SLDIXOU
+read | cst.accepted_value | SL
 read | cst.acid | SLDIU
 read | cst.acid_exemption | SLDI
+read | cst.approval | SL
 read | cst.bom_use | SL
 read | cst.books_entry | SL
 read | cst.books_file | SL
@@ -443,6 +445,7 @@ read | cst.declaration_request | SLDIU
 read | cst.declaration_source | SLDIU
 read | cst.declaration_source_event | SLDIU
 read | cst.declaration_tax | SLDIU
+read | cst.dispute | SL
 read | cst.drawback_entitlement | SL
 read | cst.evidence_gap | SLX
 read | cst.export_receipt | SL
@@ -478,6 +481,7 @@ read | cst.ida_product_code | SL
 read | cst.ida_take | SL
 read | cst.ida_take_move | SL
 read | cst.import_purpose | SLDIXOU
+read | cst.inspection | SL
 read | cst.last_day_notice | SL
 read | cst.loss_kind | SLX
 read | cst.loss_treatment | SL
@@ -534,6 +538,7 @@ read | cst.support_rate | SLX
 read | cst.trade_programme | SLDIXOU
 read | cst.trademark | SL
 read | cst.trademark_rate | SLX
+read | cst.valuation | SL
 read | cst.valuation_rule | SLX
 read | cst.year_job | SL
 read | cst.yearly_line | SL
@@ -673,6 +678,7 @@ read | ops.order_line_use | SLDIU
 read | ops.order_message | SLDIU
 read | ops.order_revision | SLDIU
 read | ops.organization_category | SLDI
+read | ops.packing_row | SL
 read | ops.party_route | SLDI
 read | ops.provider_mode | SLDI
 read | ops.service_bill | SL

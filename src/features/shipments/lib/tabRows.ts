@@ -5,14 +5,38 @@
 import { GUARANTEE_KINDS, STATUSES } from '@/features/claims/parts'
 import { CHECK_KINDS, CHECK_STATES, eventName, FILED, ROUTES, stateName, STEPS } from '@/features/clearance/parts'
 import { CHARGES } from '@/features/obligations/words'
+import { TREATMENTS } from '@/features/customs/names'
 import { regimeWords } from '@/shared/lib/regimes'
+import {
+  ABOUT,
+  ADDED,
+  ANSWERS,
+  DISPUTED,
+  INSPECTED,
+  METHODS,
+  PACKAGES,
+  type Records,
+  RESULTS,
+  TAKEN_OFF,
+} from './records'
 
 type Text = string | null
 type Tone = 'good' | 'open' | 'bad'
 /** `v` is a value that is never translated, `w` a word of the app, `t` what a person typed */
 export type TabCell = { v?: Text; w?: Text; t?: Text; tone?: Tone; href?: string; num?: true; at?: string }
-type TabRow = { key: string; cells: TabCell[] }
-export type TabTable = { list: string; title: string; heads: string[]; rows: TabRow[]; empty: string }
+/** `form` is the line as its window shows it; without an id the line is not kept yet */
+type TabRow = { key: string; cells: TabCell[]; form?: Record<string, string> }
+export type TabTable = {
+  list: string
+  title: string
+  heads: string[]
+  rows: TabRow[]
+  empty: string
+  /** Where this is changed, when it is not here */
+  link?: { href: string; label: string }
+  /** What can be written here, for somebody who may */
+  records?: Records
+}
 type Row = Record<string, unknown> & { id: string | number }
 type Answer = { rows: Row[] } & Record<string, unknown>
 
@@ -41,6 +65,26 @@ const table = (
 ): TabTable => ({
   ...{ list: `shipment-${list}`, title, heads, empty },
   rows: listOf(rows).map((r, i) => ({ key: String(r.id ?? i), cells: cells(r) })),
+})
+
+/** A list that is kept on this tab: its lines open in a window for somebody who may change them */
+const kept = (made: TabTable, a: Answer, rows: unknown, records: Records, keys: string[]): TabTable =>
+  a.may
+    ? {
+        ...made,
+        records,
+        rows: made.rows.map((r, i) => ({
+          ...r,
+          form: Object.fromEntries(keys.map(key => [key, text(listOf(rows)[i][key]) ?? ''])),
+        })),
+      }
+    : made
+const options = (rows: unknown, name: (r: Row) => Text) =>
+  listOf(rows).map(r => ({ value: String(r.id), label: name(r) ?? '—' }))
+const goodsName = (r: Row) => v(r.name === r.item ? r.item : joined(r.item, r.name))
+const said = (words: Record<string, string>, code: unknown, tones: Record<string, Tone> = {}): TabCell => ({
+  w: words[String(code)] ?? text(code),
+  tone: tones[String(code)],
 })
 
 /** Confirmed, sent back or not checked yet, as the customs file says */
@@ -93,6 +137,82 @@ const WHO: Record<string, string> = {
   ...{ LOGISTICS: 'Logistics', CUSTOMS: 'Customs', BROKER: 'Customs broker' },
   ...{ FINANCE: 'Finance', FACTORY: 'Factory', WAREHOUSE: 'Warehouse' },
 }
+const sources = (a: Answer) => [
+  {
+    ...table(
+      'sources',
+      'SUPPLIER AND MANUFACTURER',
+      ['GOODS', 'ORDER', 'SUPPLIER', 'MANUFACTURER', 'PART NO', 'COUNTRY OF ORIGIN', 'IMPORT PURPOSE'],
+      'The goods of this shipment are not chosen yet.',
+      a.rows,
+      r => [goodsName(r), v(r.order), v(r.supplier), v(r.maker), v(r.maker_no), v(r.origin), w(text(r.purpose))],
+    ),
+    link: { href: '/admin/goods&services', label: 'GOODS & SERVICES' },
+  },
+]
+const packing = (a: Answer) => [
+  kept(
+    table(
+      'packing-rows',
+      'CONTENT OF EACH PACKAGE',
+      [
+        ...['PACKING LIST NO', 'PACKAGE NUMBERS', 'NUMBER OF PACKAGES', 'KIND OF PACKAGE', 'GOODS', 'QUANTITY'],
+        ...['NET KG', 'GROSS KG', 'CONTAINER', 'NOTE'],
+      ],
+      'No package is entered yet.',
+      a.packs,
+      r => [
+        ...[v(r.packing_list_no), v(r.package_no), amount(r.packages), said(PACKAGES, r.package_kind), v(r.item)],
+        ...[amount(r.quantity, r.uom), amount(r.net_kg), amount(r.gross_kg), v(r.container_no), t(r.note)],
+      ],
+    ),
+    a,
+    a.packs,
+    {
+      ...{ kind: 'PACKING', add: '+ ADD PACKAGES' },
+      choices: {
+        goods: options(a.goods, r => joined(r.item, joined(amount(r.quantity).v, r.uom))),
+        containers: (Array.isArray(a.containers) ? a.containers : []).map(no => ({ value: no, label: no })),
+      },
+    },
+    [
+      ...['id', 'packing_list_no', 'package_no', 'packages', 'package_kind', 'line', 'quantity', 'net_kg', 'gross_kg'],
+      ...['container_no', 'note'],
+    ],
+  ),
+  table(
+    'packed',
+    'PACKED AND STILL TO PACK',
+    ['GOODS', 'ON THE SHIPMENT', 'IN THE PACKING LIST', 'STILL TO PACK'],
+    'The goods of this shipment are not chosen yet.',
+    a.goods,
+    r => [
+      ...[v(r.item), amount(r.quantity, r.uom), amount(r.packed, r.uom)],
+      amount(Number(r.quantity) - Number(r.packed), r.uom),
+    ],
+  ),
+]
+const REGISTERS: Record<string, string> = {
+  ...{ REGIME: 'Operating regime', CAPACITY: 'Trade capacity of this shipment', BROKER: 'Customs broker' },
+  ...{ IMPORTERS: 'Importers register', EXPORTERS: 'Exporters register' },
+  ...{ ZONE: 'Licence of the zone', IDA: 'Industrial licence' },
+}
+const VALID: Record<string, TabCell> = {
+  VALID: { w: 'Valid', tone: 'good' },
+  EXPIRED: { w: 'Expired', tone: 'bad' },
+  MISSING: { w: 'Missing', tone: 'open' },
+}
+const company = (a: Answer) => ({
+  ...table(
+    'company',
+    'THE COMPANY AND ITS LICENCES',
+    ['WHAT', 'ANSWER', 'VALID UNTIL', 'STATUS'],
+    'The company profile is not filled in yet.',
+    a.company,
+    r => [w(REGISTERS[String(r.kind)]), v(r.what), v(r.until), VALID[String(r.state)]],
+  ),
+  link: { href: '/customs/files?tab=PROFILE', label: 'CUSTOMS PROFILE' },
+})
 const DONE: Record<string, TabCell> = {
   OPEN: { w: 'Open', tone: 'open' },
   DONE: { w: 'Done', tone: 'good' },
@@ -127,6 +247,7 @@ const readiness = (a: Answer) => [
     ],
   ),
 ]
+const ready = (a: Answer) => [...readiness(a), company(a)]
 const numbers = (a: Answer) => {
   const exempt = a.exempt as { why: Text; paper: Text } | null
   return [
@@ -148,7 +269,7 @@ const hs = (a: Answer) => [
     'The goods of this shipment are not chosen yet.',
     a.rows,
     r => [
-      v(r.name === r.item ? r.item : joined(r.item, r.name)),
+      goodsName(r),
       ...[codes(r.product), codes(r.order), codes(r.invoice), codes(r.declared)],
       v(r.origin),
       r.differs ? { w: 'The HS codes differ', tone: 'bad' as const } : w('The HS codes agree'),
@@ -177,10 +298,65 @@ const declarations = (a: Answer) => [
     ['GOODS', 'QUANTITY', 'PROPOSED REGIME'],
     'Every line has a declaration.',
     a.goods,
+    r => [goodsName(r), amount(r.quantity, r.uom), w(regimeWords(text(r.regime)))],
+  ),
+]
+const CORRECTED: Record<string, string> = { CANCEL: 'Cancel the declaration', CHANGE: 'Change the declaration' }
+const sum = (r: Row, parts: [string, string][]) => parts.reduce((n, [key]) => n + Number(r[key] ?? 0), 0)
+const declared = (a: Answer) => [
+  ...declarations(a),
+  table(
+    'declared-lines',
+    'LINES OF THE DECLARATIONS',
+    ['DECLARATION / LINE', 'GOODS', 'HS CODE', 'COUNTRY OF ORIGIN', 'QUANTITY', 'VALUE', 'IMPORT PURPOSE', 'TREATMENT'],
+    'No declaration yet',
+    a.rows,
     r => [
-      v(r.name === r.item ? r.item : joined(r.item, r.name)),
-      amount(r.quantity, r.uom),
-      w(regimeWords(text(r.regime))),
+      { ...v(r.no), href: `/customs?declaration=${r.declaration}` },
+      ...[goodsName(r), v(r.hs), v(r.origin), amount(r.quantity, r.uom), amount(r.value, r.currency)],
+      ...[w(text(r.purpose)), w(label(TREATMENTS, r.treatment))],
+    ],
+  ),
+  kept(
+    table(
+      'valuations',
+      'HOW THE CUSTOMS VALUE IS BUILT',
+      [
+        ...['DECLARATION NO', 'METHOD', 'PRICE OF THE GOODS', 'ADDED', 'TAKEN OFF', 'CUSTOMS VALUE', 'DECLARED'],
+        ...['RESULT', 'PAPER', 'NOTE'],
+      ],
+      'No valuation is entered yet.',
+      a.values,
+      r => [
+        ...[r.no ? v(r.no) : w('DECLARATION WITHOUT A NUMBER'), said(METHODS, r.method), amount(r.price, r.currency)],
+        ...[amount(sum(r, ADDED)), amount(sum(r, TAKEN_OFF)), amount(r.total, r.currency)],
+        amount(r.declared, r.currency),
+        Math.abs(Number(r.total) - Number(r.declared)) < 0.01
+          ? { w: 'Agrees', tone: 'good' }
+          : { w: 'Differs', tone: 'bad' },
+        ...[v(r.document_ref), t(joined(r.method_why, r.note))],
+      ],
+    ),
+    a,
+    a.values,
+    {
+      ...{ kind: 'VALUATION', add: '+ ADD A VALUATION' },
+      choices: { declarations: options(a.declarations, r => joined(r.no ?? r.type, r.currency)) },
+    },
+    [
+      ...['id', 'declaration', 'method', 'method_why', 'price', 'document_ref', 'note'],
+      ...[...ADDED, ...TAKEN_OFF].map(([key]) => key),
+    ],
+  ),
+  table(
+    'corrections',
+    'CORRECTIONS ASKED FROM CUSTOMS',
+    ['DECLARATION NO', 'WHAT', 'PAPER', 'DATE', 'REASON', 'ANSWER'],
+    'No correction was asked for.',
+    a.corrections,
+    r => [
+      ...[v(r.no), said(CORRECTED, r.kind), v(r.paper), v(r.on), t(r.reason)],
+      r.accepted === null ? w('No answer yet') : w(r.accepted ? 'Accepted' : 'Refused'),
     ],
   ),
 ]
@@ -211,6 +387,29 @@ const approvals = (a: Answer) => [
       ]
     : []),
 ]
+const asked = (a: Answer) => [
+  kept(
+    table(
+      'asked-authorities',
+      'ANSWER OF EACH AUTHORITY',
+      ['AUTHORITY', 'STATUS', 'NUMBER', 'ASKED ON', 'ANSWERED ON', 'LAST DAY', 'NOTE'],
+      'No authority is asked for this shipment.',
+      a.asked,
+      r => [
+        v(joined(r.authority, r.name)),
+        r.late
+          ? { w: 'Expired', tone: 'bad' }
+          : said(ANSWERS, r.status, { ASKED: 'open', GRANTED: 'good', REFUSED: 'bad' }),
+        ...[v(r.number), v(r.asked_on), v(r.answered_on), v(r.valid_until), t(r.note)],
+      ],
+    ),
+    a,
+    a.asked,
+    { kind: 'APPROVAL', add: '+ ADD AN AUTHORITY', choices: { authorities: a.authorities as [] } },
+    ['id', 'authority', 'authority_name', 'status', 'number', 'asked_on', 'answered_on', 'valid_until', 'note'],
+  ),
+  ...approvals(a),
+]
 const assessment = (a: Answer) => [
   table(
     'assessment',
@@ -234,6 +433,132 @@ const assessment = (a: Answer) => [
     'Customs has not acted on this shipment yet.',
     a.events,
     r => [v(r.on), w(eventName(String(r.kind))), v(r.reference), t(r.note)],
+  ),
+]
+const assessed = (a: Answer) => [
+  ...assessment(a),
+  kept(
+    table(
+      'inspections',
+      'INSPECTIONS AND SAMPLES',
+      [
+        'DATE',
+        'WHAT',
+        'AUTHORITY',
+        'PLACE',
+        'SAMPLES',
+        'LABORATORY',
+        'RESULT',
+        'DAY OF THE RESULT',
+        'REFERENCE',
+        'NOTE',
+      ],
+      'No inspection and no sample is entered yet.',
+      a.inspections,
+      r => [
+        ...[v(r.happened_on), said(INSPECTED, r.what), v(r.authority), v(r.place), amount(r.samples)],
+        v(r.laboratory),
+        said(RESULTS, r.result, { OPEN: 'open', PASSED: 'good', CONDITIONS: 'open', FAILED: 'bad' }),
+        ...[v(r.answered_on), v(r.reference), t(r.note)],
+      ],
+    ),
+    a,
+    a.inspections,
+    { kind: 'INSPECTION', add: '+ ADD AN INSPECTION', choices: { authorities: a.authorities as [] } },
+    [
+      ...['id', 'what', 'authority', 'happened_on', 'place', 'samples', 'laboratory', 'result', 'answered_on'],
+      ...['reference', 'note'],
+    ],
+  ),
+  values(a),
+]
+/** The value customs accepted stands beside the declared one, line by line */
+function values(a: Answer) {
+  const made = table(
+    'accepted-values',
+    'DECLARED VALUE AND ACCEPTED VALUE',
+    ['DECLARATION / LINE', 'GOODS', 'DECLARED', 'ACCEPTED', 'DIFFERENCE', 'ACCEPTED ON', 'REFERENCE', 'NOTE'],
+    'No declaration yet',
+    a.lines,
+    r => [
+      ...[v(r.no), goodsName(r), amount(r.value, r.currency), amount(r.accepted, r.currency)],
+      amount(r.accepted === null ? null : Number(r.accepted) - Number(r.value), r.currency),
+      ...[v(r.accepted_on), v(r.reference), t(r.note)],
+    ],
+  )
+  const lines = listOf(a.lines).map(r => ({ ...r, id: r.accepted_id, line: r.id, value: r.accepted }))
+  const keys = ['id', 'line', 'value', 'accepted_on', 'reference', 'note']
+  return kept(made, a, lines, { kind: 'ACCEPTED', choices: {} }, keys)
+}
+const STOPS: Record<string, string> = {
+  HOLD: 'Held by customs or an authority',
+  BACK: 'Sent back by Customs',
+  MOVED: 'Goods left without a permit to leave',
+  FAILED: 'Inspection failed',
+  REFUSED: 'Refused by an authority',
+}
+const owed = (a: Answer) => [
+  ...obligations(a),
+  table(
+    'customs-control',
+    'GOODS UNDER CUSTOMS CONTROL',
+    ['GOODS', 'LOT', 'REGIME', 'QUANTITY', 'LAST DAY'],
+    'No goods of this shipment are under customs control.',
+    a.control,
+    r => [
+      ...[v(r.item), v(r.lot), w(regimeWords(text(r.regime))), amount(r.quantity)],
+      { ...v(r.until), tone: r.late ? 'bad' : undefined },
+    ],
+  ),
+  table(
+    'entitlements',
+    'DRAWBACK ENTITLEMENTS',
+    ['DECLARATION / LINE', 'GOODS', 'OPENED ON', 'STATUS'],
+    'No drawback can be asked for this shipment.',
+    a.entitled,
+    r => [v(r.no), v(r.item), v(r.on), r.closed ? t(r.closed) : w('Open')],
+  ),
+  table(
+    'stops',
+    'EXCEPTIONS',
+    ['DATE', 'WHAT', 'NUMBER', 'NOTE'],
+    'Nothing is held, sent back or refused.',
+    a.stops,
+    r => [v(r.on), { ...said(STOPS, r.kind), tone: 'bad' }, v(r.what), t(r.note)],
+  ),
+  kept(
+    table(
+      'disputes',
+      'DISPUTES WITH CUSTOMS',
+      [
+        'OPENED ON',
+        'ABOUT',
+        'DISPUTE',
+        'DECLARATION / LINE',
+        'AMOUNT',
+        'REFERENCE',
+        'STATUS',
+        'ENDED ON',
+        'HOW IT ENDED',
+      ],
+      'No dispute with customs.',
+      a.disputes,
+      r => [
+        ...[v(r.opened_on), said(ABOUT, r.about), t(r.subject), v(r.no), amount(r.amount, r.currency), v(r.reference)],
+        said(DISPUTED, r.status, { OPEN: 'open', WON: 'good', LOST: 'bad' }),
+        ...[v(r.closed_on), t(r.outcome)],
+      ],
+    ),
+    a,
+    a.disputes,
+    {
+      ...{ kind: 'DISPUTE', add: '+ OPEN A DISPUTE' },
+      choices: { lines: options(a.lines, r => joined(r.no, r.item)) },
+    },
+    [
+      ...['id', 'about', 'subject', 'line', 'amount', 'currency', 'opened_on', 'reference', 'status', 'closed_on'],
+      'outcome',
+    ],
   ),
 ]
 const obligations = (a: Answer) => [
@@ -288,6 +613,17 @@ const expenses = (a: Answer) => [
     r => [v(r.on), t(r.what), amount(r.amount, r.currency), v(r.paper), v(joined(r.by, r.supplier))],
   ),
 ]
+const invoiced = (a: Answer) => [
+  ...expenses(a),
+  table(
+    'provider-invoices',
+    'ACCEPTED INVOICES OF SERVICE PROVIDERS',
+    ['DATE', 'INVOICE', 'SERVICE PROVIDER', 'WHAT', 'AMOUNT'],
+    'No invoice of a service provider is accepted for this shipment.',
+    a.invoiced,
+    r => [v(r.on), v(r.no), v(r.by), t(r.what), amount(r.amount, r.currency)],
+  ),
+]
 const landed = (a: Answer) => [
   table(
     'landed-cost',
@@ -315,9 +651,10 @@ const checks = (a: Answer, tab: string) => [
 ]
 
 const TABS: Record<string, (a: Answer) => TabTable[]> = {
-  ...{ CONTAINERS: containers, HISTORY: history, CST_READINESS: readiness, CST_NUMBERS: numbers, HS: hs },
-  ...{ DECLARATIONS: declarations, APPROVALS: approvals, ASSESSMENT: assessment, OBLIGATIONS: obligations },
-  ...{ EXPENSES: expenses, LANDED: landed },
+  ...{ CONTAINERS: containers, HISTORY: history, CST_READINESS: ready, CST_NUMBERS: numbers, HS: hs },
+  ...{ DECLARATIONS: declared, APPROVALS: asked, ASSESSMENT: assessed, OBLIGATIONS: owed },
+  ...{ EXPENSES: invoiced, LANDED: landed, ORDERS: sources },
+  PACKING: a => [...packing(a), ...checks(a, 'PACKING')],
 }
 /** What the database is asked for on this tab; nothing for a tab that has only cards */
 export const askOf = (tab: string) => (tab in TABS ? tab : tab in PAPER_CHECKS ? 'CST_CHECKS' : null)

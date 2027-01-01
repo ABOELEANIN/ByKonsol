@@ -662,3 +662,9 @@ twice w_customs manager "t.prof_end('PROCEDURE', 'EXT', 'Race')"
 q "select t.ok('two at once', 'two people end a line of the customs profile once', (select a.ended_by = t.id('w_customs') from cst.customs_authorization a where a.tenant_id = t.id('NILE') and a.code = 'EXT') and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
 twice w_customs manager "t.ask_sql('CO-2', 'TRANSIT', 'Race')"
 q "select t.ok('two at once', 'two people ask for a customs regime once', (select h.asked_by = t.id('w_customs') from cst.shipment_customs h where h.shipment_id = t.id('CO-2')) and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
+
+# the lists of a shipment (89_zzzzz_zzzz_records.sql)
+twice w_customs manager "t.rec_sql('WF-2', 'DISPUTE', 'RACE', '{\"subject\": \"Race\"}')"
+q "select t.ok('two at once', 'two people write a line of a shipment list once', (select count(*) = 1 and bool_and(a.created_by = t.id('w_customs')) from cst.dispute a where a.id = t.rec_id('RACE')) and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
+twice w_customs manager "t.rec_out('WF-2', 'DISPUTE', 'RACE', 'Race')"
+q "select t.ok('two at once', 'two people remove a line of a shipment list once', (select a.removed_by = t.id('w_customs') from cst.dispute a where a.id = t.rec_id('RACE')) and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null

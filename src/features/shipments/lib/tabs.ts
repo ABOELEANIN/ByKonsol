@@ -3,8 +3,10 @@
  * address (?tab=), and only the data of the open one is read.
  */
 /** What this person has here (public.fn_shipment_tabs) */
-export type TabRights = { customs: boolean; costs: boolean; landed: boolean; more: boolean }
-type Needs = keyof TabRights
+export type TabRights = Record<Needs, boolean> & { states?: Record<string, TabState> | null }
+type Needs = 'customs' | 'costs' | 'landed' | 'more'
+/** Done, still open, or not needed for this shipment (cst.fn_tab_states) */
+export type TabState = 'DONE' | 'OPEN' | 'NONE'
 type Tab = { key: string; label: string; needs?: Needs; request?: true }
 type Group = { key: string; label: string; tabs: Tab[] }
 
@@ -72,3 +74,36 @@ export const openTab = (groups: Group[], asked: string | undefined) =>
 export const groupOf = (groups: Group[], tab: string) => groups.find(g => g.tabs.some(t => t.key === tab)) ?? groups[0]
 export const tabHref = (id: string, tab: string) =>
   tab === 'OVERVIEW' ? `/shipments/${id}` : `/shipments/${id}?tab=${tab}`
+
+/** How many tabs of a group are still open */
+export const openOnes = (group: Group, states: TabRights['states']) =>
+  group.tabs.filter(t => states?.[t.key] === 'OPEN').length
+
+const OPEN: Record<string, string> = {
+  ORDERS: 'No goods are chosen yet.',
+  INVOICES: 'No invoice is linked to this shipment yet.',
+  PACKING: 'The packing list does not hold all goods yet.',
+  SHIPPING: 'The number of the transport document is missing.',
+  CONTAINERS: 'No container is entered for this shipment yet.',
+  CST_READINESS: 'The customs file is not ready yet.',
+  CST_NUMBERS: 'The number is not entered yet.',
+  HS: 'Customs has not confirmed every HS code yet.',
+  DECLARATIONS: 'Some goods have no declaration yet.',
+  APPROVALS: 'An answer, a valid approval or a registration is missing.',
+  ASSESSMENT: 'Customs has not assessed everything yet.',
+  RELEASE: 'Customs has not released everything yet.',
+  OBLIGATIONS: 'Something is still owed, under customs control, stopped or disputed.',
+}
+const NONE: Record<string, string> = {
+  CONTAINERS: 'This shipment does not fill a container of its own.',
+  CST_NUMBERS: 'This shipment needs no ACID.',
+  APPROVALS: 'No authority is asked for this shipment.',
+  OBLIGATIONS: 'Nothing is declared yet.',
+}
+/** The state of a tab in words: done, open and what is missing, or not needed and why */
+export function stateOf(tab: string, states: TabRights['states']) {
+  const state = states?.[tab]
+  if (!state) return null
+  if (state === 'DONE') return { state, word: 'Done', why: null }
+  return { state, word: state === 'OPEN' ? 'Open' : 'Not needed', why: (state === 'OPEN' ? OPEN : NONE)[tab] ?? null }
+}

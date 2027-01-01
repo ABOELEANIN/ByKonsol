@@ -1,7 +1,8 @@
 // The page of a shipment in 5 groups and 22 tabs (docs/adr/0094): who has which tab, and what its lists show.
 import { describe, expect, it } from 'vitest'
 import { askOf, fileOf, tablesOf } from '@/features/shipments/lib/tabRows'
-import { groupOf, groupsFor, openTab, tabHref } from '@/features/shipments/lib/tabs'
+import { fieldsOf, formOf, type RecordKind, titleOf } from '@/features/shipments/lib/records'
+import { groupOf, groupsFor, openOnes, openTab, stateOf, tabHref } from '@/features/shipments/lib/tabs'
 
 const all = { customs: true, costs: true, landed: true, more: true }
 const keys = (...a: Parameters<typeof groupsFor>) => groupsFor(...a).flatMap(g => g.tabs.map(t => t.key))
@@ -26,6 +27,88 @@ describe('the tabs', () => {
     expect(groupOf(groups, 'BOOKING').key).toBe('TRANSPORT')
     expect(groupOf(groups, 'HS').key).toBe('OVERVIEW')
     expect([tabHref('s', 'OVERVIEW'), tabHref('s', 'HS')]).toEqual(['/shipments/s', '/shipments/s?tab=HS'])
+  })
+  it('say whether they are done, open or not needed, and why', () => {
+    const states = { PACKING: 'OPEN', INVOICES: 'DONE', CONTAINERS: 'NONE' } as const
+    expect(stateOf('PACKING', states)).toMatchObject({
+      word: 'Open',
+      why: 'The packing list does not hold all goods yet.',
+    })
+    expect(stateOf('INVOICES', states)).toEqual({ state: 'DONE', word: 'Done', why: null })
+    expect(stateOf('CONTAINERS', states)?.why).toContain('container of its own')
+    expect([stateOf('HISTORY', states), stateOf('HS', null)]).toEqual([null, null])
+    expect(groupsFor(all, false).map(g => openOnes(g, states))).toEqual([0, 1, 0, 0, 0])
+  })
+  it('have words for every state the database gives', () => {
+    const open = ['ORDERS', 'SHIPPING', 'CST_READINESS', 'CST_NUMBERS', 'HS', 'DECLARATIONS', 'APPROVALS', 'ASSESSMENT']
+    for (const tab of [...open, 'RELEASE', 'OBLIGATIONS'])
+      expect(stateOf(tab, { [tab]: 'OPEN' })?.why, tab).toBeTruthy()
+    for (const tab of ['CONTAINERS', 'CST_NUMBERS', 'APPROVALS', 'OBLIGATIONS'])
+      expect(stateOf(tab, { [tab]: 'NONE' })?.why, tab).toBeTruthy()
+  })
+})
+
+describe('the lists that are kept on a tab', () => {
+  const KINDS: RecordKind[] = ['PACKING', 'VALUATION', 'APPROVAL', 'INSPECTION', 'ACCEPTED', 'DISPUTE']
+  const shown = (kind: RecordKind, v: Record<string, string>) =>
+    fieldsOf(kind, v, {})
+      .filter(f => !f.when || f.when(v))
+      .map(f => f.key)
+  it('have a title and boxes, and a new line has its id', () => {
+    for (const kind of KINDS) {
+      const form = formOf({ kind, choices: {} })
+      expect(form.id).toMatch(/^[0-9a-f-]{36}$/)
+      expect([!!titleOf(kind), fieldsOf(kind, form, {}).length > 3]).toEqual([true, true])
+    }
+    expect(formOf({ kind: 'DISPUTE', choices: {} }, { id: 'x', status: 'WON' })).toMatchObject({
+      id: 'x',
+      status: 'WON',
+    })
+  })
+  it('choose the goods or the declaration by themselves when there is only one', () => {
+    const one = [{ value: 'g', label: 'G' }]
+    expect(formOf({ kind: 'PACKING', choices: { goods: one } }).line).toBe('g')
+    expect(formOf({ kind: 'VALUATION', choices: { declarations: one } }).declaration).toBe('g')
+    expect(formOf({ kind: 'PACKING', choices: { goods: [...one, ...one] } }).line).toBeUndefined()
+  })
+  it('ask only what belongs to the answer', () => {
+    expect(shown('VALUATION', { method: '1' })).not.toContain('method_why')
+    expect(shown('VALUATION', { method: '3' })).toContain('method_why')
+    expect(shown('APPROVAL', { authority: 'OTHER' })).toContain('authority_name')
+    expect(shown('INSPECTION', { what: 'SAMPLE' })).toEqual(expect.arrayContaining(['samples', 'laboratory']))
+    expect(shown('INSPECTION', { what: 'INSPECTION' })).not.toContain('samples')
+    expect(shown('DISPUTE', { status: 'OPEN' })).not.toContain('outcome')
+    expect(shown('DISPUTE', { status: 'LOST' })).toEqual(expect.arrayContaining(['outcome', 'closed_on']))
+    expect(fieldsOf('APPROVAL', { status: 'REFUSED' }, {}).at(-1)?.label).toBe('REASON')
+  })
+  it('can be changed only by somebody who may', () => {
+    const packs = [{ id: 'p', line: 'g', package_kind: 'DRUM', quantity: 5, uom: 'KG', container_no: null }]
+    const goods = [{ id: 'g', item: 'A', quantity: 9, uom: 'KG', packed: 5 }]
+    const answer = { rows: [], packs, goods, containers: ['C1'] }
+    const [mine, rest] = tablesOf('PACKING', { ...answer, may: true })
+    expect(mine.records?.choices.goods).toEqual([{ value: 'g', label: 'A · 9 · KG' }])
+    expect(mine.rows[0].form).toMatchObject({ id: 'p', line: 'g', quantity: '5', container_no: '' })
+    expect(mine.rows[0].cells[3].w).toBe('Drum')
+    expect(rest.rows[0].cells[3].v).toBe('4 KG')
+    const [read] = tablesOf('PACKING', { ...answer, may: false })
+    expect([read.records, read.rows[0].form]).toEqual([undefined, undefined])
+  })
+  it('put the accepted value beside the declared one', () => {
+    const line = { id: 'l', no: 'D / 1', value: 100, currency: 'USD', accepted: 120, accepted_id: 'a' }
+    const lines = [line, { ...line, id: 'm', accepted: null, accepted_id: null }]
+    const made = tablesOf('ASSESSMENT', { rows: [], lines, may: true }).at(-1)
+    expect(made?.rows.map(r => r.cells[4].v)).toEqual(['20 USD', null])
+    expect(made?.rows.map(r => [r.form?.id, r.form?.line, r.form?.value])).toEqual([
+      ['a', 'l', '120'],
+      ['', 'm', ''],
+    ])
+  })
+  it('say whether the valuation agrees with the declaration', () => {
+    const value = { id: 1, price: 90, freight: 15, discounts: 5, total: 100, declared: 100, currency: 'USD', method: 1 }
+    const made = tablesOf('DECLARATIONS', { rows: [], values: [value, { ...value, declared: 99 }] })
+    const rows = made.find(t => t.list === 'shipment-valuations')?.rows.map(r => r.cells)
+    expect(rows?.map(c => c[7].w)).toEqual(['Agrees', 'Differs'])
+    expect([rows?.[0][3].v, rows?.[0][4].v]).toEqual(['15', '5'])
   })
 })
 
@@ -88,10 +171,10 @@ describe('the lists of a tab', () => {
     expect([assessed[1][0].v, assessed[1][4].v]).toEqual(['D-1', '10 EGP'])
   })
   it('show missing registrations only when there are some', () => {
-    expect(tablesOf('APPROVALS', { rows: [], registers: [] })).toHaveLength(1)
+    expect(tablesOf('APPROVALS', { rows: [], registers: [] })).toHaveLength(2)
     const both = { rows: [{ id: 1, state: 'EXPIRED' }], registers: [{ code: 'GOEIC', until: null }] }
-    expect(cells('APPROVALS', both)[0][5].w).toBe('Expired')
-    expect(cells('APPROVALS', both, 1)[0][1].w).toBe('Missing')
+    expect(cells('APPROVALS', both, 1)[0][5].w).toBe('Expired')
+    expect(cells('APPROVALS', both, 2)[0][1].w).toBe('Missing')
   })
   it('are complete for every tab with an empty answer', () => {
     for (const tab of ['CST_READINESS', 'CST_NUMBERS', 'DECLARATIONS', 'OBLIGATIONS', 'EXPENSES', 'LANDED'])
@@ -100,7 +183,20 @@ describe('the lists of a tab', () => {
   })
   it('have as many cells as headings', () => {
     const r = { id: 1 }
-    const lists = ['files', 'declarations', 'goods', 'events', 'securities', 'claims', 'noted', 'registers']
+    const lists = [
+      'files',
+      'declarations',
+      'goods',
+      'events',
+      'securities',
+      'claims',
+      'noted',
+      'registers',
+      'packs',
+      'company',
+      'values',
+    ]
+    lists.push('corrections', 'asked', 'inspections', 'lines', 'control', 'entitled', 'stops', 'disputes', 'invoiced')
     const answer = { rows: [r], ...Object.fromEntries(lists.map(l => [l, [r]])) }
     for (const tab of keys(all, false).filter(t => askOf(t) === t))
       for (const t of tablesOf(tab, answer))

@@ -100,5 +100,6 @@ supersedes it.
 | [0092](0092-regimes-and-import-clearance.md)                         | Twelve customs regimes in one list; purpose, procedure and customs treatment of an import line, and the entitlement to drawback | Accepted |
 | [0093](0093-customs-profile-and-options.md)                          | The customs profile of a company, and the customs regimes that a shipment can use                                               | Accepted |
 | [0094](0094-shared-shipment-page.md)                                 | One page for each shipment, for Logistics and Customs: 5 groups with 22 tabs                                                    | Accepted |
+| [0095](0095-lists-kept-on-the-shipment.md)                           | The 20 import tabs find their data on the shipment, and six lists are kept there                                                | Accepted |
 
 Template: copy [`template.md`](template.md).

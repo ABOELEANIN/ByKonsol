@@ -844,3 +844,4 @@ fn_customs_options(p_shipment uuid)>jsonb
 fn_customs_option_ask(p jsonb)>void
 fn_shipment_tab(p_shipment uuid, p_tab text)>jsonb
 fn_shipment_tabs(p_shipment uuid)>jsonb
+fn_shipment_record_save(p jsonb)>uuid
