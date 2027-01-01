@@ -26,8 +26,7 @@ const SUBJECTS = {
     'cst.claim cst.claim_event cst.claim_file cst.claim_line cst.compliance_setting cst.export_receipt cst.guarantee cst.guarantee_move cst.guarantee_request cst.guarantee_statement cst.quality_rejection cst.refused_goods_rule cst.regime_pair cst.rejection_settlement cst.return_departure cst.return_export cst.support_programme cst.support_rate cst.trademark cst.trademark_rate cst.drawback_entitlement cst.subcontract_move cst.tad_application cst.tad_application_export cst.tad_application_line cst.tad_release_start',
   'Customs finance':
     'cst.tax_figure cst.tax_payment cst.tax_payment_line cst.line_value cst.line_value_part cst.trade_remedy cst.tariff_version cst.hs_decision cst.declaration_version',
-  'Compliance and disputes':
-    'cst.dispute cst.dispute_step cst.finding',
+  'Compliance and disputes': 'cst.dispute cst.dispute_step cst.finding',
   'Custody and zones':
     'cst.component_certificate cst.component_line cst.component_tax cst.custody_count cst.custody_period cst.valuation_rule cst.zone_approval cst.zone_entry cst.zone_entry_goods cst.zone_fee cst.zone_licence cst.zone_licence_goods cst.zone_move cst.zone_order cst.zone_outside cst.zone_outside_move cst.zone_permit cst.zone_procedure',
   'Economic zones':

@@ -748,7 +748,7 @@
         {
           "id": "F-12.4",
           "since": "v7.2",
-          "requirement": "All 35 reports are in one list, each with its page, rights, source, reconciliation, file, test and owner",
+          "requirement": "All 51 reports are in one list, each with its page, rights, source, reconciliation, file, test and owner",
           "status": "pass",
           "evidence": "tests/unit/reportIndex.test.ts",
           "acceptance": [],

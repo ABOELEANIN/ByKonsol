@@ -27,11 +27,12 @@ What the programmes V7.0 to V7.2 corrected:
 
 ## Classification and logic (15 %)
 
-| Id     | Acceptance criterion                                                                         | Status        | Points | Evidence                           | Acceptance tests                       | Still open |
-| ------ | -------------------------------------------------------------------------------------------- | ------------- | ------ | ---------------------------------- | -------------------------------------- | ---------- |
-| FNL-3  | An import for home use never gives ordinary drawback                                         | VERIFIED PASS | 0.5    | 46_home_use.sql; 54_acceptance.sql | [2, 18, 51](../TEST_EVIDENCE.md)       |            |
-| FNL-4  | A refund needs a final refusal, the permission, the return and the proof that the goods left | VERIFIED PASS | 0.5    | 46_home_use.sql                    | [13, 14, 16](../TEST_EVIDENCE.md)      |            |
-| FNL-16 | Refused goods leave from the import line they came in with, 60 and then 40 of 100 and not 41 | VERIFIED PASS | 0.5    | 80_scenarios.sql                   | [scenario 26](../SCENARIO_EVIDENCE.md) |            |
+| Id     | Acceptance criterion                                                                                     | Status        | Points | Evidence                                                                                       | Acceptance tests                       | Still open |
+| ------ | -------------------------------------------------------------------------------------------------------- | ------------- | ------ | ---------------------------------------------------------------------------------------------- | -------------------------------------- | ---------- |
+| FNL-3  | An import for home use never gives ordinary drawback                                                     | VERIFIED PASS | 0.4    | 46_home_use.sql; 54_acceptance.sql                                                             | [2, 18, 51](../TEST_EVIDENCE.md)       |            |
+| FNL-4  | A refund needs a final refusal, the permission, the return and the proof that the goods left             | VERIFIED PASS | 0.4    | 46_home_use.sql                                                                                | [13, 14, 16](../TEST_EVIDENCE.md)      |            |
+| FNL-16 | Refused goods leave from the import line they came in with, 60 and then 40 of 100 and not 41             | VERIFIED PASS | 0.4    | 80_scenarios.sql                                                                               | [scenario 26](../SCENARIO_EVIDENCE.md) |            |
+| FNL-17 | Sixteen kinds of open points with customs stand in one list, and each dispute has a case file that stays | VERIFIED PASS | 0.4    | 89_zzzzz_zzzzzzzzzzzzzzzz_compliance.sql; browser test "customs finance, disputes and reports" |                                        |            |
 
 ## Calculation accuracy (15 %)
 

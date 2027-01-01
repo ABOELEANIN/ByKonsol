@@ -2612,11 +2612,11 @@
       "name": "All reports, a report that was interrupted, and moving the data",
       "steps": [
         {
-          "step": "35 reports, each with its page, its function, its tests and its owner",
+          "step": "51 reports, each with its page, its function, its tests and its owner",
           "proof": [
             {
               "file": "tests/unit/reportIndex.test.ts",
-              "check": "names the 35 reports, each once"
+              "check": "names the 51 reports, each once"
             },
             {
               "file": "tests/unit/reportIndex.test.ts",

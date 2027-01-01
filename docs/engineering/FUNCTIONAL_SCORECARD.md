@@ -11,7 +11,7 @@ Three questions, answered apart:
 1. **What the app does: 80.9 of 100** for the functions, **82.8 of 100** for engineering (by the weights of the programmes;
    by the weights of the engineering programme in [ENGINEERING_SCORECARD.md](ENGINEERING_SCORECARD.md)), together **8.2 of 10**. The modules
    have **9.5 of 10** on average, see [MODULE_SCORECARD.md](MODULE_SCORECARD.md).
-2. **What was really run:** 222 of the 242 criteria that pass name a check that runs; 100 of 100 acceptance tests
+2. **What was really run:** 226 of the 246 criteria that pass name a check that runs; 100 of 100 acceptance tests
    ([TEST_EVIDENCE.md](TEST_EVIDENCE.md), 149 checks) and 33 of 33 scenarios
    ([SCENARIO_EVIDENCE.md](SCENARIO_EVIDENCE.md), 198 steps, 387 checks). All of it with invented records: none of it is an acceptance by users.
 3. **Whether it is ready for official use: NO.** 3 of 10 gates are open, and 38 criteria are not passed.
@@ -34,7 +34,7 @@ Three questions, answered apart:
 | Reporting and reconciliation                                      | 5        | 5             | 0                     | 0             | 0                              | 3.0 of 3        |
 | User experience and integration                                   | 4        | 1             | 1                     | 0             | 2                              | 1.1 of 3        |
 | **All functions**                                                 | 69       | 52            | 8                     | 1             | 8                              | **80.9 of 100** |
-| The twelve modules                                                | 211      | 190           | 7                     | 2             | 12                             | 9.5 of 10       |
+| The twelve modules                                                | 215      | 194           | 7                     | 2             | 12                             | 9.5 of 10       |
 | Engineering                                                       | 51       | 42            | 3                     | 4             | 2                              | 82.8 of 100     |
 
 No criterion has another status (STATICALLY INSPECTED, IMPLEMENTED BUT NOT EXECUTED, BLOCKED, NOT APPLICABLE WITH DOCUMENTED JUSTIFICATION): 0.
@@ -213,7 +213,7 @@ The average says nothing about these: one that is open keeps the app from being 
 | F-12.1 | Control tower, material trace, numbers by place, yearly and before-and-after reports                     | VERIFIED PASS | 0.6    | 53_trace_and_tower.sql; 47_places.sql; 52_landed_adjustments.sql | [98](TEST_EVIDENCE.md)              |            |
 | F-12.2 | No duplicate in stock, duty, claims, settlements, cost or books over all modules                         | VERIFIED PASS | 0.6    | 54_acceptance.sql                                                | [52, 100](TEST_EVIDENCE.md)         |            |
 | F-12.3 | The customs lists can be searched, put in order, saved as a view and downloaded                          | VERIFIED PASS | 0.6    | tests/screens/screens.spec.ts "lists"                            |                                     |            |
-| F-12.4 | All 35 reports are in one list, each with its page, rights, source, reconciliation, file, test and owner | VERIFIED PASS | 0.6    | tests/unit/reportIndex.test.ts                                   | [scenario 32](SCENARIO_EVIDENCE.md) |            |
+| F-12.4 | All 51 reports are in one list, each with its page, rights, source, reconciliation, file, test and owner | VERIFIED PASS | 0.6    | tests/unit/reportIndex.test.ts                                   | [scenario 32](SCENARIO_EVIDENCE.md) |            |
 | F-12.5 | Order lines on their way are found by version, declaration and held quantity                             | VERIFIED PASS | 0.6    | 78_lines_and_offices.sql                                         |                                     |            |
 
 ### User experience and integration
