@@ -9,8 +9,10 @@ import * as data from '../data/settlements'
 import { toSend, type ExceptionsHome } from '../lib/exceptions'
 import type { Loaded } from './useSettlements'
 
+/** What it takes from the page around it: not the settlements, which are there only with Customs */
+export type Page = Pick<Loaded, 'change' | 'busy' | 'flash'>
 /** The tab EXCEPTIONS: read when it is opened. A change runs through the page, so the settlements are read again too. */
-export function useExceptions({ change, busy, flash, home: { organization } }: Loaded) {
+export function useExceptions({ change, busy, flash }: Page) {
   const db = useMemo(() => createClient(), [])
   const [home, setHome] = useState<ExceptionsHome | null>(null)
   const [why, setWhy] = useState('')
@@ -30,7 +32,7 @@ export function useExceptions({ change, busy, flash, home: { organization } }: L
   }
   return {
     ...{ home, why, load, busy, form },
-    papers: usePapers({ db, organization, busy, flash, change: run }),
+    papers: usePapers({ db, organization: home?.organization ?? '', busy, flash, change: run }),
     save: (v: Values) => form.save(() => run(() => data.saveException(db, toSend(v)))),
     step: (id: string, action: string, note = '') => run(() => data.exceptionStep(db, { id, action, note })),
   }

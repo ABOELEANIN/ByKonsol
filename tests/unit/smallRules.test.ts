@@ -142,7 +142,8 @@ describe('registration', () => {
   it('adds what the chosen modules need', () => {
     expect(addedTo([])).toEqual([])
     expect(addedTo(['FIN', 'LOU'])).toEqual([])
-    expect(addedTo(['FIN', 'EDF'])).toEqual(['FOU', 'LIN', 'LOU', 'CST'])
+    expect(addedTo(['FIN', 'EDF'])).toEqual(['FOU', 'LIN', 'LOU'])
+    expect(addedTo(['FIN', 'TAD'])).toEqual(['FOU', 'LIN', 'LOU', 'CST'])
     expect(addedTo(['CST'])).toEqual(['FIN', 'FOU', 'LIN', 'LOU'])
   })
   it('offers the choices the database accepts', () => {

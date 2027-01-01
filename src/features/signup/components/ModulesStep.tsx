@@ -19,7 +19,7 @@ export default function ModulesStep({ chosen, levels, onChange }: Props) {
       </p>
       {added.length > 0 && (
         <p role="status" style={{ margin: 0, fontSize: 14, color: '#F59E0B' }}>
-          {`Added: ${added.join(', ')}. Customs, compliance and finance modules need Customs and all four logistics modules.`}
+          {`Added: ${added.join(', ')}. Customs, compliance and finance modules need all four logistics modules, and the customs modules also need Customs.`}
         </p>
       )}
       {chosen.length > 0 && (

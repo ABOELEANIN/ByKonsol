@@ -56,7 +56,7 @@ function useUserModules(company?: string) {
 }
 type Model = ReturnType<typeof useUserModules>
 
-/** The switches of one person. The customs, compliance and finance modules are built on Customs: without it they are off too. */
+/** The switches of one person. The customs modules are built on Customs: without it they are off too. */
 function Switches({ m, u, modules }: { m: Model; u: User; modules: Mod[] }) {
   const customs = !u.off.includes('CST')
   return (
@@ -65,7 +65,7 @@ function Switches({ m, u, modules }: { m: Model; u: User; modules: Mod[] }) {
         <div key={group.code} role="group" aria-label={group.title}>
           <ModuleGroupTitle group={group} />
           {rows.map(x => {
-            const dim = x.family === 'COMPLIANCE' && x.code !== 'CST' && !customs
+            const dim = group.code === 'CST' && x.code !== 'CST' && !customs
             return (
               <div key={x.code} style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 10 }}>
                 <Switch

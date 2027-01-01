@@ -15,7 +15,8 @@ import {
 type Who = {
   role: Role
   canBuildProcesses: boolean
-  customsOn: boolean
+  /** Which modules are off is known: until then no page of customs, compliance and finance shows */
+  modulesKnown: boolean
   allows: (href: string) => boolean
   work?: Work
   /** The portals of a service provider: FFWD, TRKR, BRKR */
@@ -29,13 +30,19 @@ const PORTAL: Record<string, string> = {
   BRKR: '/provider/broker',
 }
 
-export function visibleMenu({ role, canBuildProcesses, customsOn, allows, work, provider }: Who) {
+export function visibleMenu({ role, canBuildProcesses, modulesKnown, allows, work, provider }: Who) {
   const can = (i: NavItem) =>
     (PROCESS_BUILDER.includes(i.href) ? canBuildProcesses : i.roles.includes(role) || workOpens(work, i.href)) &&
-    (!i.href.startsWith('/customs') || customsOn) &&
+    (!i.href.startsWith('/customs') || modulesKnown) &&
     (!i.href.startsWith('/provider/') || !!provider?.some(kind => PORTAL[kind] === i.href)) &&
     allows(i.href)
-  const groups = GROUPS.map(g => ({ ...g, items: g.items.filter(can) }))
+  const own = GROUPS.map(g => ({ ...g, items: g.items.filter(can) }))
+  // without Customs the area MYCUSTOMS goes; what compliance and finance use of it stands in MYCOMPLIANCE (docs/adr/0127)
+  const moved = allows('/customs') ? [] : (own.find(g => g.key === 'customs')?.items ?? [])
+  const groups = own.map(g => {
+    if (!moved.length || !['customs', 'compliance'].includes(g.key)) return g
+    return { ...g, items: g.key === 'customs' ? [] : [...moved, ...g.items] }
+  })
   /** A page in the group or in a group inside it */
   const filled = (key: string): boolean =>
     groups.some(g => (g.key === key && g.items.length > 0) || (g.parent === key && filled(g.key)))

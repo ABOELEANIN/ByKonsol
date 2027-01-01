@@ -151,7 +151,13 @@ select t.refused('origin', 'nor compares agreements', format('select public.fn_c
 select t.as_person('other_manager');
 select t.ok('origin', 'another organization sees nothing of it', public.fn_coo_home() -> 'proofs' = '[]' and public.fn_coo_home() -> 'exports' = '[]' and not exists (select 1 from cst.origin_proof_line));
 select t.refused('origin', 'nor compares its export', format('select public.fn_coo_compare(%s, 1)', t.used_by('O-X1')), 'not found');
+reset role;
+insert into public.organization_module_settings (organization_id, module_code, enabled) values (t.id('OTHER'), 'COO', true) on conflict (organization_id, module_code) do update set enabled = true;
+set role authenticated;
 select t.refused('origin', 'nor moves its proof on', t.proof_step('EUR-3', 'REVOKE', '{"note": "x"}'), 'Proof not found');
+reset role;
+update public.organization_module_settings set enabled = false where organization_id = t.id('OTHER') and module_code = 'COO';
+set role authenticated;
 select t.as_person('manager');
 -- an export that is written back takes the proof with it
 do $$ begin perform t.do(format('select public.fn_export_consumption_reverse(%L, %s)', t.id('acme'), t.used_by('O-X1'))); end $$;

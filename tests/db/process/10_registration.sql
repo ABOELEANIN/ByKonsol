@@ -90,7 +90,7 @@ select t.ok('registration', 'the director has the first organization and the two
 select t.ok('registration', 'they are Portal Customers', (select bool_and(core.portal_account(tenant_id) = 'customer') from public.director_organizations where user_id = t.id('reg_ld')));
 select t.ok('registration', 'a matched person joins the existing organization', (select tenant_id from public.users where id = t.id('reg_tax')) = t.id('NILE') and t.role_of('reg_tax') = 'stakeholder_user');
 select t.ok('registration', 'a refused person and organization are switched off', not (select is_active from public.users where id = t.id('reg_bad')) and not (select o.is_active from core.organizations o join public.users u on u.tenant_id = o.organization_id where u.id = t.id('reg_bad')));
-select t.ok('registration', 'approval switches on the chosen modules, and what a compliance module needs', t.modules_of(t.signup_org('reg_lm')) = 'CST FIN FOU LCM LIN LOU', t.modules_of(t.signup_org('reg_lm')));
+select t.ok('registration', 'approval switches on the chosen modules, and the logistics modules a finance module needs, not Customs', t.modules_of(t.signup_org('reg_lm')) = 'FIN FOU LCM LIN LOU', t.modules_of(t.signup_org('reg_lm')));
 select t.ok('registration', 'every organization of a new director gets the chosen modules', (select count(*) = 3 and bool_and(t.modules_of(tenant_id) = 'FIN FOU LIN LOU WMS')
   from public.director_organizations where user_id = t.id('reg_ld') and ended_at is null));
 select t.ok('registration', 'a refused registration switches nothing on', t.modules_of(t.signup_org('reg_bad')) is null);

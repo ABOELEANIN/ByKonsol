@@ -1,6 +1,6 @@
 'use client'
 // The cards LOGISTICS, CUSTOMS, COMPLIANCE and FINANCE MODULES (docs/adr/0120): the Logistics Manager switches the modules of the organization on and off
-// (docs/adr/0082). FIN, FOU, LIN and LOU work alone, Customs needs all four, the other compliance modules need Customs and the four.
+// (docs/adr/0082). FIN, FOU, LIN and LOU work alone, Customs, compliance and finance need all four, and only the customs modules need Customs (docs/adr/0127).
 // Data: public.organization_module_settings via fn_modules_get / fn_module_save.
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
@@ -180,8 +180,8 @@ const about = {
   ...{ padding: '12px 20px', borderBottom: LINE },
   ...{ fontFamily: pop, fontSize: 12, color: 'var(--byk-dim)' },
 }
-const ON_CUSTOMS =
-  'These modules need Customs and all four logistics modules. What a module needs is switched on with it. Applies to every user of the organization.'
+const WITHOUT_CUSTOMS =
+  'These modules need all four logistics modules and work with or without Customs. Without it, Logistics types the released export declaration on the shipment, and imports count from the GRN. What a module needs is switched on with it. Applies to every user of the organization.'
 /** The card of each group. The address of COMPLIANCE MODULES is that of the one card there was before. */
 const CARDS: Record<
   ModuleGroup['code'],
@@ -195,10 +195,10 @@ const CARDS: Record<
   CST: {
     ...{ id: 'customs-modules', icon: 'module-cst' },
     about:
-      'Customs is the base of every customs, compliance and finance module, and it needs all four logistics modules. What a module needs is switched on with it. Applies to every user of the organization.',
+      'Customs is the base of the customs modules, and it needs all four logistics modules. What a module needs is switched on with it. Applies to every user of the organization.',
   },
-  CMP: { id: 'compliance', icon: 'compliance-settings', about: ON_CUSTOMS },
-  FNC: { id: 'finance-modules', icon: 'my-finances', about: ON_CUSTOMS },
+  CMP: { id: 'compliance', icon: 'compliance-settings', about: WITHOUT_CUSTOMS },
+  FNC: { id: 'finance-modules', icon: 'my-finances', about: WITHOUT_CUSTOMS },
 }
 
 /** Settings page: a card for each group of modules. Only the organization's Logistics Manager sees them, and the Portal Super

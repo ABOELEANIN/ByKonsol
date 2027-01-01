@@ -46,6 +46,10 @@ const TABS: [Tab, string][] = [
   ['SOURCES', 'LEGAL SOURCES'],
 ]
 
+/** What export support needs without Customs (docs/adr/0127); the other tabs are about declarations */
+const ALONE: Tab[] = ['OVERVIEW', 'CLAIMS', 'PROGRAMMES', 'FORECAST', 'REPORTS', 'SOURCES']
+const tabsOf = (home: Home) => TABS.filter(([code]) => home.on.CST || ALONE.includes(code))
+
 type Part = { m: Claims; home: Home; flash: (msg: string, ok?: boolean) => void }
 
 /** The tabs that read their own list when they are opened */
@@ -78,6 +82,17 @@ function Content({ m, home, flash }: Part) {
   )
 }
 
+function Shown({ go, ...p }: Part & { go: (to: Tab) => void }) {
+  const tabs = tabsOf(p.home)
+  const at = tabs.some(([code]) => code === p.m.tab) ? p.m.tab : 'OVERVIEW'
+  return (
+    <>
+      <Tabs tabs={tabs} at={at} go={go} />
+      <Content {...p} m={{ ...p.m, tab: at }} />
+    </>
+  )
+}
+
 /** GUARANTEES & CLAIMS: what customs holds, what customs owes, and by when something has to be done */
 export function ClaimsClient({ tab }: { tab?: string }) {
   const { flash, node } = useToast()
@@ -104,8 +119,7 @@ export function ClaimsClient({ tab }: { tab?: string }) {
       ) : (
         <>
           <NoAnswer why={m.why} again={m.load} />
-          <Tabs tabs={TABS} at={m.tab} go={go} />
-          <Content m={m} home={m.home} flash={flash} />
+          <Shown m={m} home={m.home} flash={flash} go={go} />
         </>
       )}
       {node}

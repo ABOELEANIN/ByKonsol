@@ -26,30 +26,39 @@ function Figure({
   )
 }
 
-/** The amounts of one currency. Suspended duty, guarantees, paid duty and claims stay apart. */
-function MoneyOf({ m }: { m: Money }) {
+/** What is read from declarations and guarantees */
+function CustomsMoney({ m }: { m: Money }) {
   const open = uncovered(m)
+  return (
+    <>
+      <Figure
+        label="DUTY AND TAX SUSPENDED (ESTIMATE)"
+        value={m.suspended}
+        note={m.suspended_unknown ? `Lots without a value: ${m.suspended_unknown}` : undefined}
+      />
+      <Figure label="GUARANTEES IN USE" value={m.guarantee_used} />
+      <Figure label="GUARANTEES IN TOTAL" value={m.guaranteed} />
+      <Figure
+        label="IN USE AFTER THEIR LAST DAY"
+        value={m.guarantee_expired}
+        color={m.guarantee_expired ? C.red : C.text}
+      />
+      <Figure label="SUSPENDED WITHOUT A GUARANTEE" value={open} color={open ? C.orange : C.text} />
+      <Figure label="PAID DUTY" value={m.duty_paid} />
+      <Figure label="DUTY BACK, PROVEN BY EXPORTS" value={m.duty_back} />
+      <Figure label="DUTY BACK, ALREADY CLAIMED" value={m.duty_claimed} />
+      <Figure label="REFUSED GOODS: DUTY THAT COMES BACK" value={m.home_back} />
+      <Figure label="REFUSED GOODS: ALREADY CLAIMED" value={m.home_claimed} />
+    </>
+  )
+}
+
+/** The amounts of one currency. Suspended duty, guarantees, paid duty and claims stay apart. */
+function MoneyOf({ m, customs }: { m: Money; customs: boolean }) {
   return (
     <Card title={m.currency}>
       <div style={{ ...grid, padding: 14 }}>
-        <Figure
-          label="DUTY AND TAX SUSPENDED (ESTIMATE)"
-          value={m.suspended}
-          note={m.suspended_unknown ? `Lots without a value: ${m.suspended_unknown}` : undefined}
-        />
-        <Figure label="GUARANTEES IN USE" value={m.guarantee_used} />
-        <Figure label="GUARANTEES IN TOTAL" value={m.guaranteed} />
-        <Figure
-          label="IN USE AFTER THEIR LAST DAY"
-          value={m.guarantee_expired}
-          color={m.guarantee_expired ? C.red : C.text}
-        />
-        <Figure label="SUSPENDED WITHOUT A GUARANTEE" value={open} color={open ? C.orange : C.text} />
-        <Figure label="PAID DUTY" value={m.duty_paid} />
-        <Figure label="DUTY BACK, PROVEN BY EXPORTS" value={m.duty_back} />
-        <Figure label="DUTY BACK, ALREADY CLAIMED" value={m.duty_claimed} />
-        <Figure label="REFUSED GOODS: DUTY THAT COMES BACK" value={m.home_back} />
-        <Figure label="REFUSED GOODS: ALREADY CLAIMED" value={m.home_claimed} />
+        {customs && <CustomsMoney m={m} />}
         <Figure label="CLAIMS NOT SENT YET" value={m.not_sent} />
         <Figure label="CLAIMS WITHOUT A DECISION" value={m.pending} />
         <Figure label="APPROVED, NOT RECEIVED" value={m.outstanding} color={m.outstanding ? C.amber : C.text} />
@@ -64,7 +73,7 @@ export function Overview({ m, home }: { m: Claims; home: Home }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       {home.money.length === 0 && <Empty>No guarantees, claims or suspended duty yet.</Empty>}
       {home.money.map(x => (
-        <MoneyOf key={x.currency} m={x} />
+        <MoneyOf key={x.currency} m={x} customs={home.on.CST} />
       ))}
       <Deadlines m={m} home={home} />
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', color: C.sec, fontSize: 13 }}>

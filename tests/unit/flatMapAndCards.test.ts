@@ -281,9 +281,9 @@ it('module badges: the modules that are on stand in four groups, each under its 
   expect(red.map(x => x.textContent)).toEqual(['LOG', 'CST', 'CMP', 'FNC'])
   const links = [...badges.querySelectorAll('a')].map(a => `${a.textContent} ${a.getAttribute('href')} ${a.title}`)
   expect(links).toEqual(['LOG /shipments Logistics', 'CST /customs Customs'])
-  server.answers['rpc.fn_modules_get'] = modules('QIZ') // nothing counts while Customs is off
+  server.answers['rpc.fn_modules_get'] = modules('QIZ') // compliance works without Customs
   await act(async () => window.dispatchEvent(new Event('byk-modules-changed')))
-  expect(words()).toEqual([...four, 'CUSTOMS MODULES', '—'])
+  expect(words()).toEqual([...four, 'COMPLIANCE MODULESCMP', 'QIZ'])
   server.answers['rpc.fn_modules_get'] = { ...modules('CST', 'QIZ'), off: ['FOU'] } // FOU is off for this person
   await act(async () => window.dispatchEvent(new Event('byk-modules-changed')))
   const hidden = [...badges.querySelectorAll<HTMLElement>('b')].filter(x => x.style.display === 'none')

@@ -14744,3 +14744,81 @@ test('customs finance, disputes and reports, reached from the areas of the menu'
   await expect(main.getByText('KEY FIGURES').first()).toBeVisible()
   await clean()
 })
+
+test('without Customs: compliance and finance modules go on, their pages stay, and Logistics types the released export declaration', async ({
+  page,
+}) => {
+  addPerson('alone_manager', 'stakeholder_user', 'other_manager')
+  const id = screenSql(`set session_replication_role = replica;
+    insert into public.modules (code, name, direction, scope) values ('FOU', 'Foreign Outbound', 'OUTBOUND', 'FOREIGN'),
+      ('LIN', 'Local Inbound', 'INBOUND', 'LOCAL'), ('LOU', 'Local Outbound', 'OUTBOUND', 'LOCAL') on conflict (code) do nothing;
+    insert into public.modules (code, name, direction, scope, family) values ('EDF', 'Export support', 'INBOUND', 'FOREIGN', 'COMPLIANCE'),
+      ('COO', 'Origin', 'INBOUND', 'FOREIGN', 'COMPLIANCE') on conflict (code) do nothing;
+    insert into core.organizations (org_uid, organization_id, legal_name_en, legal_name_ar, org_kind, status, org_type)
+      select 'EGX00990127', md5('alone_org')::uuid, 'Alone Foods', 'Alone Foods', o.org_kind, o.status, 'MFG'
+        from core.organizations o where o.organization_id = t.id('OTHER');
+    insert into md.hsc (row_key, hsc_code, tenant_id) select '200799', '200799', tenant_id from md.hsc where row_key = '110100' on conflict do nothing;
+    insert into public.tenants (id) values (md5('alone_org')::uuid);
+    insert into core.org_tenant_link (org_uid, tenant_id) values ('EGX00990127', md5('alone_org')::uuid);
+    insert into core.org_role (org_uid, role, active) values ('EGX00990127', 'PCL', true) on conflict do nothing;
+    update public.users set tenant_id = md5('alone_org')::uuid, portal_role = 'logistics_manager' where username = 'alone_manager';
+    insert into public.shipments (id, tenant_id, module_id, template_id, reference, status, mot_code, incoterm, port_of_loading, port_of_discharge)
+      select md5('alone shipment')::uuid, md5('alone_org')::uuid, m.id, t.id('template'), 'ALONE-FOU-1', 'IN_PROGRESS', 'FCL', 'FCC', 'EGALY', 'ITGOA' from public.modules m where m.code::text = 'FOU';
+    insert into public.sales_orders (id, tenant_id, stakeholder_id, order_no, order_date, currency)
+      values (md5('alone order')::uuid, md5('alone_org')::uuid, md5('alone customer')::uuid, 'SO-ALONE', current_date, 'USD');
+    insert into public.sales_order_lines (id, tenant_id, order_id, line_no, item_code, description_en, qty, unit_price, uom, line_key)
+      values (md5('alone line')::uuid, md5('alone_org')::uuid, md5('alone order')::uuid, 1, 'JAM-1', 'Strawberry jam', 100, 12, 'BX', 'a1');
+    insert into ops.shipment_line (shipment_id, tenant_id, so_line_id, quantity, uom)
+      values (md5('alone shipment')::uuid, md5('alone_org')::uuid, md5('alone line')::uuid, 100, 'BX');
+    insert into ops.shipment_reference (shipment_id, tenant_id, ref_type, ref_value, source)
+      values (md5('alone shipment')::uuid, md5('alone_org')::uuid, 'UCR', '7777777777777770127', 'MANUAL');
+    insert into ops.milestone (shipment_id, tenant_id, event_code, actual_at, source)
+      values (md5('alone shipment')::uuid, md5('alone_org')::uuid, 'RELEASED', now() - interval '1 day', 'USER');
+    select md5('alone shipment')::uuid`)
+  await signIn(page, 'alone_manager')
+  const main = page.getByRole('main')
+  const flip = (name: string) => main.getByRole('switch', { name, exact: true })
+
+  // no question about Customs, and Customs stays off
+  await page.goto('/settings?open=finance-modules')
+  await flip('Export support').click()
+  await expect(flip('Export support')).toHaveAttribute('aria-checked', 'true')
+  await openCards(page, 'COMPLIANCE MODULES')
+  await flip('Origin').click()
+  await expect(flip('Origin')).toHaveAttribute('aria-checked', 'true')
+  await openCards(page, 'CUSTOMS MODULES')
+  await expect(flip('Customs')).toHaveAttribute('aria-checked', 'false')
+
+  // support of exports without duty back; the page of Customs is off
+  await page.goto('/customs/claims')
+  await expect(main.getByRole('button', { name: /CLAIMS/ }).first()).toBeVisible()
+  await page.goto('/customs/custody')
+  await expect(main.getByRole('button', { name: /EXPORT CONSUMPTION/ })).toBeVisible()
+  await expect(main.getByRole('button', { name: 'LOSS RULES' })).toHaveCount(0)
+
+  await page.goto(`/shipments/${id}`)
+  await main.getByRole('link', { name: 'CUSTOMS', exact: true }).click()
+  const no = main.getByLabel('NUMBER OF THE EXPORT DECLARATION *')
+  await expect(async () => {
+    if (!(await no.isVisible())) await main.getByText('STEP 5, CUSTOMS').click()
+    await expect(no).toBeVisible({ timeout: 1000 })
+  }).toPass()
+  await expect(main.getByLabel('CURRENCY *')).toHaveValue('USD')
+  const line = main.getByRole('group', { name: 'JAM-1 · Strawberry jam' })
+  await expect(line.getByLabel('VALUE')).toHaveValue('1200')
+  await no.fill('46-ALONE')
+  await main.getByLabel('EXCHANGE RATE TO EGP').fill('50')
+  await line.getByLabel('HS CODE').fill('12')
+  await main.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(main.getByText('Line 1: choose the HS code')).toBeVisible()
+  await line.getByLabel('HS CODE').fill('200799')
+  await main.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(no).toHaveCount(0)
+  await expect(main.getByText('46-ALONE')).toBeVisible()
+  const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze()
+  expect(violations.map(v => v.id)).toEqual([])
+  expect(
+    screenSql(`select d.status, d.typed, d.fx_rate::int, l.hs_code, l.customs_value::int
+      from cst.declaration d join cst.declaration_line l on l.declaration_id = d.id where d.declaration_no = '46-ALONE'`),
+  ).toBe('RELEASED|t|50|200799|1200')
+})

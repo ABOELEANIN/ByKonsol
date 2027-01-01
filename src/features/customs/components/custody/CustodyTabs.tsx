@@ -41,9 +41,13 @@ export default function CustodyTabs({ m }: { m: CustodyM }) {
         className="byk-tabs"
         style={{ padding: 12, borderBottom: `1px solid ${C.border}`, display: 'flex', gap: 4, flexWrap: 'wrap' }}
       >
-        {tabBtn('CUS', 'CUSTODY', (homeV.custody || []).length)}
-        {tabBtn('ICD', 'IMPORT DECLARATIONS (ICD)')}
-        {tabBtn('LOSS', 'LOSS RULES')}
+        {m.customs && (
+          <>
+            {tabBtn('CUS', 'CUSTODY', (homeV.custody || []).length)}
+            {tabBtn('ICD', 'IMPORT DECLARATIONS (ICD)')}
+            {tabBtn('LOSS', 'LOSS RULES')}
+          </>
+        )}
         {tabBtn('EXP', 'EXPORT CONSUMPTION', (homeV.consumptions || []).length)}
         {tabBtn('ORG', 'ORIGIN')}
       </div>

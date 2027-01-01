@@ -17,6 +17,9 @@ const CUSTOMS = MODULE_GROUPS[1]
 /** The group of a module. A module that nobody gave a group yet stands under Customs, so that it is never lost. */
 export const groupOf = (code: string) => MODULE_GROUPS.find(g => g.modules.includes(code)) ?? CUSTOMS
 
+/** The other groups work without Customs (docs/adr/0127) */
+export const needsCustoms = (code: string) => groupOf(code) === CUSTOMS
+
 /** A list of modules in its groups, each in the order of its group; groups without a module are left out */
 export function inGroups<T extends { code: string }>(list: T[]): { group: ModuleGroup; rows: T[] }[] {
   const place = (g: ModuleGroup, m: T) => (g.modules.includes(m.code) ? g.modules.indexOf(m.code) : g.modules.length)

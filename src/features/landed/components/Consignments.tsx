@@ -69,7 +69,10 @@ export function Consignments({ m, home }: { m: Landed; home: Home }) {
   if (!home.consignments.length)
     return (
       <Card title="CONSIGNMENTS">
-        <Empty>No received goods yet. Goods come here from a released import declaration.</Empty>
+        <Empty>
+          No received goods yet. Goods come here from a released import declaration, or without Customs from the GRN of
+          an import.
+        </Empty>
       </Card>
     )
   return (

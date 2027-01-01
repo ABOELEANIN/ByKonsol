@@ -89,7 +89,35 @@ export type Release = {
   paper?: string | null
   note?: string | null
   by?: string | null
+  /** Only for a released export while export support, proofs of origin or QIZ is on (docs/adr/0127) */
+  export?: ExportRecord | null
 }
+/** The released export declaration as Logistics types it, from cst.fn_export_record */
+export type ExportRecord = {
+  saved: boolean
+  no: string | null
+  currency: string | null
+  rate: number | null
+  /** The currency of the declarations of the country */
+  base: string
+  /** The shipment has its UCRD number, which every export needs */
+  ucrd: boolean
+  lines: {
+    id: string
+    code: string | null
+    name: string | null
+    qty: number
+    uom: string | null
+    hs: string | null
+    value: number | null
+  }[]
+}
+const typed = (v: string | number | null) => String(v ?? '')
+export const exportForm = (x: ExportRecord) => ({
+  ...{ no: typed(x.no), currency: typed(x.currency), rate: typed(x.rate) },
+  lines: Object.fromEntries(x.lines.map(l => [l.id, { hs: typed(l.hs), value: typed(l.value) }])),
+})
+export type ExportForm = ReturnType<typeof exportForm>
 export type Next = Warehouse | AtCustoms
 /** The work of the warehouse on a shipment: STEP 5 of an LIN and an LOU, and what follows on the release of a FIN */
 export const storeOf = (n: Next): Warehouse => (n.kind === 'CUSTOMS' ? (n.unload as Warehouse) : n)

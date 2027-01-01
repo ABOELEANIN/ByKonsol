@@ -169,8 +169,8 @@ export function ModulesStep({ m, company }: StepProps) {
   return (
     <StepWindow m={m} actions={<Btn onClick={() => m.go(4)}>NEXT</Btn>}>
       <div style={note}>
-        Orders, shipments and master data are always there. Customs is the base of the customs, compliance and finance
-        modules, and it needs all four logistics modules.
+        Orders, shipments and master data are always there. Customs, compliance and finance modules need all four
+        logistics modules, and the customs modules also need Customs.
       </div>
       {a.mods && !a.canEdit && (
         <div style={{ ...note, color: C.amber }}>Its Logistics Manager switches the modules on in Settings.</div>

@@ -51,11 +51,13 @@ select t.refused('modules', 'an unknown module', $$ select public.fn_module_save
 select t.refused('modules', 'neither on nor off', $$ select public.fn_module_save('FIN', null) $$, 'On or off is missing');
 do $$ begin perform t.only('OTHER', array['FIN', 'FOU', 'LOU', 'CST']); end $$;
 select t.ok('modules', 'Customs does not work while one of the four is off', not t.flow_on(public.fn_modules_get(), 'CST') and not t.module_on('OTHER', 'CST'));
-select t.ok('modules', 'EDF brings Local Inbound and Customs along in one press', (select bool_and(t.flow_on(p, c)) from public.fn_module_save('EDF', true, null, true) p, unnest(array['FIN', 'FOU', 'LIN', 'LOU', 'CST', 'EDF']) c));
-do $$ begin perform public.fn_module_save('COO', true); end $$;
+do $$ begin perform t.only('OTHER', array['FIN', 'FOU', 'LOU']); end $$;
+select t.ok('modules', 'EDF brings Local Inbound along in one press, and not Customs', (select bool_and(t.flow_on(p, c) = (c <> 'CST')) from public.fn_module_save('EDF', true, null, true) p, unnest(array['FIN', 'FOU', 'LIN', 'LOU', 'CST', 'EDF']) c));
+do $$ begin perform public.fn_module_save('COO', true); perform public.fn_module_save('DRW', true, null, true); end $$;
+select t.ok('modules', 'DRW brings Customs along', t.module_on('OTHER', 'CST'));
 select t.refused('modules', 'what others need stays on, and they are named', $$ select public.fn_module_save('LIN', false) $$, 'LIN is needed by .*COO.*EDF');
-select t.refused('modules', 'also Customs', $$ select public.fn_module_save('CST', false) $$, 'CST is needed by ');
-do $$ begin perform public.fn_module_save('COO', false); perform public.fn_module_save('EDF', false); perform public.fn_module_save('CST', false); end $$;
+select t.refused('modules', 'also Customs', $$ select public.fn_module_save('CST', false) $$, 'CST is needed by DRW');
+do $$ begin perform public.fn_module_save('DRW', false); perform public.fn_module_save('COO', false); perform public.fn_module_save('EDF', false); perform public.fn_module_save('CST', false); end $$;
 select t.ok('modules', 'one after the other they go off', t.flow_on(public.fn_module_save('LIN', false), 'LIN') = false);
 select t.as_person('manager');
 select t.refused('modules', 'not of another organization', format($$ select public.fn_module_save('FIN', false, %L) $$, t.id('OTHER')), 'Only the Logistics Manager');
