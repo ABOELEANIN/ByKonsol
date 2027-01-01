@@ -42,7 +42,7 @@ const DRAWN: Record<string, string> = {
 /** The family that stands for a class */
 const CLASSES: Record<string, string> = { pu: 'pugc', vn: 'vngc', rt: 'rtgc', tr: 'trgc', tu: 'turd' }
 
-const CODE = /^(PU|VN|RT|TR|TU)([A-Z]{2}([A-Z]{2}(-[A-Z0-9]{4})?)?)?$/i
+const CODE = /^(PU|VN|RT|TR|TU)([A-Z]{2}|[A-Z]{4}|[A-Z]{4}-[A-Z0-9]{4})?$/i
 /** The base code of a vehicle in small letters, or the family or class if that is all there is; empty for any other code */
 const baseOf = (code: string | null | undefined) => (CODE.test(code ?? '') ? code!.slice(0, 6).toLowerCase() : '')
 const pairs = (letters: string) => letters.match(/../g) ?? []

@@ -24,7 +24,7 @@ chilled body or a lowbed. The owner gave a list of 2,216 vehicles and wants its 
 
 - TMN, DBB, JMB, JMC, TRO, TRC and T45 are not understood any more, also when another system sends them. The search still finds a vehicle by its short code.
 - The history of changes keeps the codes that were true on its day.
-- The unit of measure is the class (PKP, VAN, RIG, TRL), not each of 2,216 vehicles.
+- The unit of measure is the class (PKP, CVN, RIG, TRL), not each of 2,216 vehicles.
 - The port list `md.unl` no longer says which truck a place allows: no row had an answer.
 - A vehicle without a picture of its own shows the picture of its family or class.
 
