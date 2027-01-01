@@ -7,6 +7,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- The modules and the signed-in person are two blocks of the side menu that open and close with one click. Closed, each is one line: MODULES, and the name of the person. Both are closed at first, and the browser remembers what you opened.
 - Every container and ULD has its own icon and 3D model, in ICON LIBRARY and APP GRAPHICS SETTINGS by class and family. The close-up of My MAP shows each container as it is, and airfreight in its ULDs.
 - Containers and unit load devices (ULD) are chosen from Master Data by their VARIANT CODE, in the same window as the vehicles: 36 containers such as CNDYGP-40HC for FCL and CNS, in place of 20GP, 40HC and the others, and 41 ULDs such as ULCAKE-LDQA for air freight. Each ULD has its own line with its number in the booking, and a quote can have a price for each ULD. Containers of 10, 30 and 53 ft have no standard tariff yet, and the card of the port days says so.
 - The compliance modules (IDA, ICA, QIZ, COO) and the finance modules (LCM, EDF) work without Customs. They need the four logistics modules only. Without Customs, Logistics types the number, the exchange rate, the HS codes and the values of a released export on its shipment, imports count from their GRN, and the customs duty is entered as a cost.

@@ -202,6 +202,16 @@ async function signIn(page: Page, who: string) {
   await quiet()
 }
 
+/** Opens a block of the side menu, which stays closed until somebody opens it: the modules, or the signed-in person. */
+async function openBlock(page: Page, block: 'modules' | 'person') {
+  const heads = page.locator('#byk-side .byk-side-block')
+  const head = block === 'modules' ? heads.first() : heads.last()
+  await expect(async () => {
+    if ((await head.getAttribute('aria-expanded', { timeout: 2000 })) !== 'true') await head.click({ timeout: 2000 })
+    await expect(head).toHaveAttribute('aria-expanded', 'true', { timeout: 500 })
+  }).toPass()
+}
+
 /** A person of its own for a test that changes the role or the sessions of somebody: the tests run side by side. */
 const addPerson = (who: string, role: string, colleague: string) =>
   screenSql(`set session_replication_role = replica;
@@ -316,6 +326,7 @@ test('the address of a page is its place in the side menu, and old addresses are
   await expect(page).toHaveURL(/\/mylogistics\/purchase-orders\?tab=lines$/)
 
   // the badge beside LOGISTICS MODULES opens the same place
+  await openBlock(page, 'modules')
   await expect(page.locator('#byk-side').getByRole('link', { name: 'LOG', exact: true })).toHaveAttribute(
     'href',
     '/mylogistics/shipments',
@@ -8856,6 +8867,7 @@ test('on a phone each order is a card with the name of each column, on a wide sc
 test('the foot of the side menu is one row of icons on a wide screen too, each with its name', async ({ page }) => {
   await signIn(page, 'manager')
   await page.goto(addr('/profile'))
+  await openBlock(page, 'person')
   const foot = page.locator('.byk-foot')
   const icons = [
     ...['Add Google as a way to sign in', 'Add LinkedIn as a way to sign in', /^Switch to/, 'Language'],
@@ -8907,6 +8919,40 @@ test('left and right follow the language: the menu and its button, on a phone an
   }
 })
 
+test('side menu: the modules and the signed-in person are one line each until they are opened, and stay as they were left', async ({
+  page,
+}) => {
+  await signIn(page, 'manager')
+  await page.goto(addr('/profile'))
+  const side = page.locator('#byk-side')
+  const [modules, person] = [side.locator('.byk-side-block').first(), side.locator('.byk-side-block').last()]
+  const badges = side.locator('[data-byk-mb="h"]').filter({ hasText: 'LOGISTICS MODULES' })
+  const signOut = side.getByTitle('Sign out')
+  await expect(modules).toHaveText('Modules')
+  await expect(modules).toHaveAttribute('aria-expanded', 'false')
+  await expect(person).toHaveAttribute('aria-expanded', 'false')
+  await expect(badges.filter({ visible: true })).toHaveCount(0)
+  await expect(signOut).toHaveCount(0)
+  // one line each
+  for (const head of [modules, person]) expect((await head.boundingBox())!.height).toBeLessThan(40)
+  // with the keyboard, each by itself
+  await modules.focus()
+  await page.keyboard.press('Enter')
+  await expect(badges.filter({ visible: true })).toHaveCount(1)
+  await expect(signOut).toHaveCount(0)
+  await person.focus()
+  await page.keyboard.press('Enter')
+  await expect(signOut).toBeVisible()
+  await expect(side.locator('.byk-foot-role')).toBeVisible()
+  await modules.click()
+  await expect(badges.filter({ visible: true })).toHaveCount(0)
+  await page.reload()
+  await expect(signOut).toBeVisible()
+  await expect(modules).toHaveAttribute('aria-expanded', 'false')
+  await person.click()
+  await expect(signOut).toHaveCount(0)
+})
+
 test('side menu: LOG beside LOGISTICS MODULES opens SHIPMENTS, CST beside CUSTOMS MODULES opens CUSTOMS', async ({
   page,
 }) => {
@@ -8915,6 +8961,7 @@ test('side menu: LOG beside LOGISTICS MODULES opens SHIPMENTS, CST beside CUSTOM
   const side = page.locator('#byk-side')
   const badge = (title: string, code: string) =>
     side.locator('[data-byk-mb="h"]').filter({ hasText: title }).getByRole('link', { name: code, exact: true })
+  await openBlock(page, 'modules')
   await badge('LOGISTICS MODULES', 'LOG').click()
   await expect(page).toHaveURL(/\/shipments$/)
   await badge('CUSTOMS MODULES', 'CST').click()
@@ -8932,6 +8979,7 @@ test('side menu: the titles of the modules are bold on one line, the badge of ea
   })
   await signIn(page, 'manager')
   await page.goto(addr('/profile'))
+  await openBlock(page, 'modules') // remembered, so it is open in each language
   const lines = page.locator('#byk-side [data-byk-mb="h"]')
   for (const lang of ['en', 'ar', 'tr', 'fr', 'es', 'zh-CN', 'de', 'hi', 'pt', 'ja', 'ru', 'ko']) {
     await page.context().addCookies([{ name: 'byk_lang', value: lang, domain: 'localhost', path: '/' }])
@@ -9645,6 +9693,7 @@ test('act as: only the organizations of the chosen kind are offered, and a refus
     }
     return vendors++ ? r.fulfill(party(2, 'QUICK VENDOR')) : r.fulfill({ status: 500, json: { message: 'down' } })
   })
+  await openBlock(page, 'person')
   await page
     .getByRole('button', { name: /^ACT AS/ })
     .first()
@@ -9694,6 +9743,7 @@ test('the Portal Super Admin works as Portal Admin: refused, started, on every p
   await page.goto(addr('/platform/icons'))
   const start = page.getByRole('button', { name: 'ACT AS PORTAL ADMIN' })
   const role = page.locator('.byk-foot-role').first()
+  await openBlock(page, 'person')
   const open = () =>
     page
       .getByRole('button', { name: /^ACT AS/ })
@@ -9731,6 +9781,7 @@ test('STOP goes back one step: from a vendor to the Logistics Manager who chose 
   await signIn(page, 'super_steps')
   const bar = page.locator('.byk-actbar')
   const vendors = page.getByRole('dialog').getByRole('button', { name: 'AS EXTERNAL ADMIN' })
+  await openBlock(page, 'person')
   await page
     .getByRole('button', { name: /^ACT AS/ })
     .first()
@@ -10580,6 +10631,7 @@ test('acting as an internal user: found, refused, started, changed and stopped',
       .click()
   await signIn(page, 'acting_head')
   await page.goto(addr('/profile'))
+  await openBlock(page, 'person')
   await page.getByRole('button', { name: /^ACT AS/ }).click()
   await drawer.getByRole('button', { name: 'INTERNAL USER' }).click()
   await expect(drawer.getByText('basma_desk').first()).toBeVisible()
@@ -11395,6 +11447,7 @@ test('My MAP: search, filters, counts and organizations show the right shipments
   await expect(customs).toHaveAttribute('aria-pressed', 'true')
   // the open side menu lies over the buttons of the map
   await button('Open menu').click()
+  await openBlock(page, 'person')
   await button('SIGN OUT').click({ trial: true })
   // the foot of the menu is one row of icons
   const foot = page.locator('.byk-foot')
@@ -12802,6 +12855,7 @@ test('TRY A DEMO: a visitor comes in as the Logistics Manager and edits, a porta
   expect(entry()).not.toBe(before)
   // on behalf of a logistics provider, as its External Admin, and as an internal user
   const actAs = async (kind: string) => {
+    await openBlock(page, 'person')
     await page
       .getByRole('button', { name: /^ACT AS/ })
       .first()

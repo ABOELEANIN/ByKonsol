@@ -820,6 +820,27 @@ html[data-theme='light'] .byk-icon {
   }
 }
 
+/* The line of a block of the side menu that opens and closes as a whole */
+.byk-side-block {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--byk-text);
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  text-align: start;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
 /* The foot of the side menu: one row of icons, on a phone and on a wide screen */
 .byk-foot {
   display: flex;
