@@ -4097,6 +4097,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
       }
+      fn_compliance_register: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
       fn_compliance_reset: {
         Args: {
           p_reason: string | null
@@ -4492,6 +4496,18 @@ export type Database = {
           p_director?: string | null
         }
         Returns: JsonResult
+      }
+      fn_dispute_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_dispute_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
       }
       fn_doc_settings_companies: {
         Args: Record<PropertyKey, never>
@@ -5038,6 +5054,12 @@ export type Database = {
         Returns: number
       }
       fn_finance_value_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_finding_save: {
         Args: {
           p: JsonInput | null
         }

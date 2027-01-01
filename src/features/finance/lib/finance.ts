@@ -140,7 +140,7 @@ export type Stage = 'BROKER' | 'CUSTOMS'
 export type FigureRow = { line: string; name: string; tax: string; base: string; rate: string; amount: string }
 export type Figures = { declaration: string; stage: Stage; on: string; reference: string; rows: FigureRow[] }
 const said = (x: unknown) => (x === null || x === undefined ? '' : String(x))
-export const nameOfLine = (l: Line) => [l.line, l.item ?? l.name].filter(Boolean).join(' · ')
+const nameOfLine = (l: Line) => [l.line, l.item ?? l.name].filter(Boolean).join(' · ')
 /** Every tax that is known already, ready to be overwritten with the paper of the broker or of customs */
 export function figuresForm(f: File, stage: Stage): Figures {
   const key = stage === 'BROKER' ? 'broker' : 'customs'
@@ -290,7 +290,7 @@ const FIELDS: Record<string, string> = {
   ...{ origin: 'COUNTRY OF ORIGIN', quantity: 'QUANTITY', uom: 'UNIT', gross: 'GROSS KG', net: 'NET KG' },
   ...{ value: 'CUSTOMS VALUE', preference: 'PREFERENCE', purpose: 'IMPORT PURPOSE', treatment: 'TREATMENT' },
 }
-export type Change = { line: number | null; what: string; was: string; now: string }
+type Change = { line: number | null; what: string; was: string; now: string }
 const differ = (line: number | null, was: Said, now: Said): Change[] =>
   Object.keys(FIELDS)
     .filter(k => said(was[k]) !== said(now[k]))

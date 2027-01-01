@@ -114,5 +114,6 @@ supersedes it.
 | [0106](0106-signs-abroad-and-logistics.md)                           | The name of an external organization also says (LSP) for a logistics service provider and (FRG) for one abroad                     | Accepted |
 | [0107](0107-goeic-and-ntra.md)                                       | Inspections of GOEIC and NTRA are flows of their own that hold back a release and goods under custody                              | Accepted |
 | [0108](0108-customs-finance.md)                                      | Estimate, broker, customs and payment of every tax stay side by side; payments, customs values and versions have their own records | Accepted |
+| [0109](0109-compliance-and-disputes.md)                              | One compliance register read from where things are kept; a case file for each dispute; findings, violations and corrective actions | Accepted |
 
 Template: copy [`template.md`](template.md).

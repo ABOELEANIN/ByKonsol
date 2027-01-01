@@ -1929,3 +1929,35 @@ Approve a decision about an HS code | again | again: an approved decision approv
 Approve a decision about an HS code | breaks off halfway | halfway: approve a decision about an HS code: nothing of it stays
 Approve a decision about an HS code | works afterwards | afterwards: approve a decision about an HS code
 Approve a decision about an HS code | history | who did it: approve a decision about an HS code
+Open a dispute with customs | works | works: a dispute with customs has a number, its line and both positions
+Open a dispute with customs | wrong input | wrong input: a dispute with customs without its subject
+Open a dispute with customs | no right | no right: an auditor opens a dispute with customs
+Open a dispute with customs | two at once | two at once: two people open one dispute: it has one number
+Open a dispute with customs | again | again: a dispute with customs saved twice is one and keeps its number
+Open a dispute with customs | breaks off halfway | halfway: open a dispute with customs: nothing of it stays
+Open a dispute with customs | works afterwards | afterwards: open a dispute with customs
+Open a dispute with customs | history | who did it: open a dispute with customs
+Record a step of a dispute | works | works: the objection moves the dispute on
+Record a step of a dispute | wrong input | wrong input: a step of a dispute that lies in the future
+Record a step of a dispute | no right | no right: an auditor records a step of a dispute
+Record a step of a dispute | two at once | two at once: two people record one step of a dispute
+Record a step of a dispute | again | again: the same step of a dispute twice stands there once
+Record a step of a dispute | breaks off halfway | halfway: record a step of a dispute: nothing of it stays
+Record a step of a dispute | works afterwards | afterwards: record a step of a dispute
+Record a step of a dispute | history | who did it: record a step of a dispute
+Enter a finding | works | works: a violation stands in the register with its penalty and its last day
+Enter a finding | wrong input | wrong input: a finding without a title
+Enter a finding | no right | no right: an auditor enters a finding
+Enter a finding | two at once | two at once: two people enter one finding
+Enter a finding | again | again: a finding saved twice is one
+Enter a finding | breaks off halfway | halfway: enter a finding: nothing of it stays
+Enter a finding | works afterwards | afterwards: enter a finding
+Enter a finding | history | who did it: enter a finding
+Close a finding | works | works: a closed finding leaves the register and stays in the list
+Close a finding | wrong input | wrong input: a finding nobody knows is closed
+Close a finding | no right | no right: an auditor closes a finding
+Close a finding | two at once | two at once: two people close a finding once
+Close a finding | again | again: a finding closed twice keeps its first word
+Close a finding | breaks off halfway | halfway: close a finding: nothing of it stays
+Close a finding | works afterwards | afterwards: close a finding
+Close a finding | history | who did it: close a finding

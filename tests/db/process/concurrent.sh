@@ -800,3 +800,12 @@ twice manager approver "t.fi_hs('HN', '{\"item\": \"FI-BOLT\", \"hs\": \"731815\
 q "select t.ok('two at once', 'two people save one decision about an HS code', (select count(*) = 1 from cst.hs_decision h where h.id = t.fi_id('HN')), '$(err)')" >/dev/null
 together manager "do \$\$ begin execute t.fi_hs_do('HR', 'APPROVE'); end \$\$" approver "do \$\$ begin execute t.fi_hs_do('HN', 'APPROVE'); end \$\$"
 q "select t.ok('two at once', 'two people approve a decision about an HS code: one holds', (select count(*) = 1 from cst.hs_decision h where h.item_code = 'FI-BOLT' and h.approved_at is not null and h.ended_at is null), '$(err)')" >/dev/null
+# compliance and disputes (89_zzzzz_zzzzzzzzzzzzzzzz_compliance.sql)
+twice manager approver "t.cr_case('RACE')"
+q "select t.ok('two at once', 'two people open one dispute: it has one number', (select count(*) = 1 from cst.dispute d where d.id = t.cr_id('RACE')) and (select count(*) = count(distinct d.case_no) from cst.dispute d where d.tenant_id = t.id('NILE')), '$(err)')" >/dev/null
+twice manager approver "t.cr_step('RS', 'DR', 'OBJECTED')"
+q "select t.ok('two at once', 'two people record one step of a dispute', (select count(*) = 1 from cst.dispute_step x where x.dispute_id = t.cr_id('DR')) and (select d.stage = 'OBJECTED' from cst.dispute d where d.id = t.cr_id('DR')), '$(err)')" >/dev/null
+twice manager approver "t.cr_find('RF')"
+q "select t.ok('two at once', 'two people enter one finding', (select count(*) = 1 from cst.finding f where f.id = t.cr_id('RF')), '$(err)')" >/dev/null
+twice manager approver "t.cr_do('RF', 'DONE', '{\"how\": \"Both\"}')"
+q "select t.ok('two at once', 'two people close a finding once', (select f.done_how = 'Both' from cst.finding f where f.id = t.cr_id('RF')) and (select count(*) = 1 from audit.change_log l where l.table_name = 'cst.finding' and (l.new_values ->> 'done_how') = 'Both'), '$(err)')" >/dev/null

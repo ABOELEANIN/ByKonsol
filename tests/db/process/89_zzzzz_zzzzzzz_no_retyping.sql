@@ -102,6 +102,7 @@ select t.breaks('decide about a dispute', 'manager', t.nr_hs('NR-1', '{"action":
 set role authenticated;
 select t.as_person('manager');
 select t.ok('works', 'a dispute about the HS code is opened', (select count(*) = 1 from cst.dispute d where d.line_id = t.nr_line('NR-1') and d.about = 'HS_CODE' and d.status = 'OPEN') and not t.nr_step('NR-A'));
+select t.ok('a dispute', 'its case file begins with the codes of both sides', (select d.our_position like 'HS %' and d.customs_position like 'HS %' and d.our_position <> d.customs_position and d.case_no > 0 and d.declaration_id is not null from cst.dispute d where d.line_id = t.nr_line('NR-1') and d.about = 'HS_CODE'));
 select t.refused('again', 'a dispute is decided once', t.nr_hs('NR-1', '{"action": "DECIDE", "decision": "NO_DISPUTE", "why": "x"}'), 'decided already');
 select t.refused('a dispute', 'the accepted code stays while the dispute is open', t.nr_hs('NR-1', '{"hs": "520511"}'), 'how it ended first');
 reset role;

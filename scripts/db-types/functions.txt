@@ -780,6 +780,7 @@ fn_company_lists(p_lang text DEFAULT 'en'::text)>jsonb
 fn_module_levels(p_regime text, p_type text)>jsonb
 fn_company_profile_get(p_company uuid DEFAULT NULL::uuid)>jsonb
 fn_company_profile_save(p_company uuid DEFAULT NULL::uuid, p jsonb DEFAULT NULL::jsonb)>jsonb
+fn_compliance_register()>jsonb
 fn_shipment_capacity(p_shipment uuid)>jsonb
 fn_shipment_capacity_save(p_shipment uuid, p_capacity text)>jsonb
 fn_warehouse_home()>jsonb
@@ -876,7 +877,10 @@ fn_item_customs_save(p jsonb)>jsonb
 fn_hs_accepted(p_shipment uuid)>jsonb
 fn_hs_accepted_save(p jsonb)>jsonb
 fn_declaration_news(p_shipment uuid)>jsonb
+fn_dispute_save(p jsonb)>uuid
+fn_dispute_step(p jsonb)>uuid
 fn_file_shipment(p_file uuid)>jsonb
+fn_finding_save(p jsonb)>uuid
 fn_shipment_scenario(p_shipment uuid)>jsonb
 fn_shipment_scenario_save(p_shipment uuid, p_scenario text)>jsonb
 fn_booking_ucrd_status(p_shipment uuid, p_status text)>jsonb

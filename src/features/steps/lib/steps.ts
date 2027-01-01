@@ -109,7 +109,9 @@ const DAY_PAGES: Record<string, string> = {
   SETTLEMENT: '/customs/settlements',
   DEFERRAL: '/customs/obligations',
   COST_ADJUSTMENT: '/customs/cost-adjustments',
+  ...{ DISPUTE: '/customs/compliance', FINDING: '/customs/compliance', ACTION: '/customs/compliance' },
 }
+export const dayPage = (kind: string) => DAY_PAGES[kind] ?? '/customs/control-tower'
 /** The tab of the shipment where the data stands that Customs sent back, and where the release is entered */
 const TABS: Record<string, string> = {
   ...{ INVOICE: 'INVOICES', PACKING: 'PACKING', TRANSPORT: 'SHIPPING' },
@@ -127,7 +129,7 @@ export function stepPage({ page, of, step }: Pick<Row, 'page' | 'of' | 'step'>):
   if (page === 'SHIPMENT') return `/shipments/${of}?tab=${TABS[step] ?? 'OVERVIEW'}`
   if (step === 'COUNT_DECISION') return '/customs/warehouses?tab=COUNTS'
   if (page === 'DECLARE') return `/customs?shipment=${of}`
-  if (page === 'DAY' && of !== 'PERMIT') return DAY_PAGES[String(of)] ?? '/customs/control-tower'
+  if (page === 'DAY' && of !== 'PERMIT') return dayPage(String(of))
   return PAGES[String(page)] ?? null
 }
 

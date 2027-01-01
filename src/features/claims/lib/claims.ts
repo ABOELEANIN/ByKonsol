@@ -411,6 +411,9 @@ export const DEADLINES: Opt[] = [
   { value: 'SETTLEMENT', label: 'Settlement with customs is due' },
   { value: 'COST_ADJUSTMENT', label: 'Finance answers on a landed cost adjustment' },
   { value: 'SOURCE', label: 'Check the legal source' },
+  { value: 'DISPUTE', label: 'Dispute with customs: appeal by' },
+  { value: 'FINDING', label: 'Finding has to be closed' },
+  { value: 'ACTION', label: 'Corrective action is due' },
 ]
 export const MODULES: Opt[] = [
   { value: 'CST', label: 'Customs' },
