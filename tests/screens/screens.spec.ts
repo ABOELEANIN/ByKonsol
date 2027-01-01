@@ -5735,7 +5735,7 @@ test('service providers: trucker, broker and forwarder work on a shipment, claim
   await field('WHAT IT WAS FOR').fill('Port fees')
   await there.getByRole('dialog').getByRole('spinbutton').fill('900')
   await there.getByRole('dialog').getByText('Paid for the customer').click()
-  await field('PAID AT').selectOption({ label: 'PORT OF DISCHARGE' })
+  await field('PAID AT').selectOption('POD')
   await field('NUMBER OF THE RECEIPT').fill('R-77')
   await there.route('**/storage/v1/object/**', r => r.fulfill({ json: { Key: 'x', Id: 'x', path: 'x' } }))
   await there
@@ -5761,8 +5761,7 @@ test('service providers: trucker, broker and forwarder work on a shipment, claim
   await press(card.getByRole('button', { name: 'ACCEPT ALL' }), card.getByText('ACCEPTED', { exact: true }).first())
   await there.goto(job)
   await main.getByRole('link', { name: '+ NEW INVOICE' }).click()
-  await main.getByLabel('ADD A JOB').selectOption({ index: 1 })
-  await main.getByRole('button', { name: '+ ADD ITS LINES' }).click()
+  await expect(main.getByLabel('Service', { exact: true })).toHaveValue('') // the money claimed back is not on it
   const last = (name: string) => main.getByLabel(name, { exact: true }).last()
   await last('Service').fill('Customs clearance')
   await last('Price').fill('1000')

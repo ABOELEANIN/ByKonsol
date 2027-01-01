@@ -37,6 +37,7 @@ export function PickReceipt({ file, set }: { file: File | null; set: (file: File
     <Field label="FILE OF THE RECEIPT">
       <input
         type="file"
+        aria-label="FILE OF THE RECEIPT"
         accept="application/pdf,image/*"
         onChange={e => set(e.target.files?.[0] ?? null)}
         style={{ color: C.sec, fontSize: 13, maxWidth: '100%' }}
