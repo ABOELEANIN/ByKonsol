@@ -15622,5 +15622,14 @@
   "Container ship": "سفينة حاويات",
   "Bulk carrier": "سفينة بضائع سائبة",
   "Tanker": "ناقلة سوائل",
-  "Ro-ro ship": "سفينة دحرجة"
+  "Ro-ro ship": "سفينة دحرجة",
+  "CUSTOMS MODULES": "وحدات الجمارك",
+  "FINANCE MODULES": "وحدات المالية",
+  "MODULES OF THIS FILE": "وحدات هذا الملف",
+  "The module of this route keeps its quantities. Open it from MODULES.": "وحدة هذا المسار تحفظ كمياته. افتحها من الوحدات.",
+  "Each module works alone, and at least one stays on. Customs, compliance and finance modules need all four. A module with open work cannot be switched off.": "تعمل كل وحدة بمفردها، وتبقى واحدة على الأقل مفعلة. تحتاج وحدات الجمارك والامتثال والمالية إلى الوحدات الأربع كلها. لا يمكن إيقاف وحدة فيها عمل مفتوح.",
+  "Customs is the base of every customs, compliance and finance module, and it needs all four logistics modules. What a module needs is switched on with it. Applies to every user of the organization.": "الجمارك هي أساس كل وحدات الجمارك والامتثال والمالية، وتحتاج إلى الوحدات اللوجستية الأربع كلها. يتم تشغيل ما تحتاجه الوحدة معها. ينطبق ذلك على كل مستخدمي المؤسسة.",
+  "Orders, shipments and master data are always there. Customs is the base of the customs, compliance and finance modules, and it needs all four logistics modules.": "الطلبات والشحنات والبيانات الأساسية متاحة دائمًا. الجمارك هي أساس وحدات الجمارك والامتثال والمالية، وتحتاج إلى الوحدات اللوجستية الأربع كلها.",
+  "Added: {a}. Customs, compliance and finance modules need Customs and all four logistics modules.": "أُضيفت: {a}. تحتاج وحدات الجمارك والامتثال والمالية إلى الجمارك والوحدات اللوجستية الأربع كلها.",
+  "These modules need Customs and all four logistics modules. What a module needs is switched on with it. Applies to every user of the organization.": "تحتاج هذه الوحدات إلى الجمارك والوحدات اللوجستية الأربع كلها. يتم تشغيل ما تحتاجه الوحدة معها. ينطبق ذلك على كل مستخدمي المؤسسة."
 }

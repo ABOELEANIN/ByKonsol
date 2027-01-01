@@ -7,7 +7,7 @@ const CARD = new Map([
   ['my-map', 'my-map'],
   ['mail-documents', 'mail'],
   ['order-entry', 'order-entry'],
-  ['compliance', 'compliance'],
+  ['compliance', 'customs-modules'],
   ['exchange-rates', 'exchange-rates'],
   ['system', 'system'],
 ])

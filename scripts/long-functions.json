@@ -9,7 +9,7 @@
   "src/features/admin/components/integrations/useIntegrations.ts useIntegrations": "Eleven short actions of one screen; each ends by reading the list, the monitor or the open provider again. The list and the search are hooks of their own.",
   "src/features/appearance/components/AppearanceCard.tsx Editor": "One form for the colours of a theme, shown on the page at once; a colour box is its own component.",
   "src/features/clearance/hooks/useFiles.ts useFiles": "The actions of the page CUSTOMS FILES, one line each; they share the open file, the busy state and reading the list again. Goods and papers are hooks of their own.",
-  "src/features/company/components/Features.tsx FeatureSettings": "One card of switches: reads which features are on, switches one, and draws every switch the same way. The card and button styles stand beside the only markup that uses them.",
+  "src/features/company/components/FeatureSettings.tsx FeatureSettings": "One card of switches: reads which features are on, switches one, and draws every switch the same way. The card and button styles stand beside the only markup that uses them.",
   "src/features/company/components/LoginFilters.tsx LoginFilters": "One row of filters: search, three lists and the marks of what is chosen, markup only.",
   "src/features/company/components/LoginGroup.tsx LoginGroup": "One group of the sign-in list: heading, table of people and invitations. The rows are components.",
   "src/features/company/components/PeopleTree.tsx Hierarchy": "The tree draws itself: a person contains the people below, so the row and the counting share who reports to whom.",

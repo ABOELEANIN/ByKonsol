@@ -1,4 +1,5 @@
 // Rules shared by the registration and password screens and their API routes.
+import { MODULE_GROUPS as GROUPS } from '@/shared/lib/moduleGroups'
 import type { FormCountry } from './phone'
 
 const EMAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/
@@ -107,43 +108,22 @@ export function stepProblem(
   return null
 }
 
-/** The modules an organization can ask for, in the groups the form shows; the codes public.fn_signup_save accepts */
-export const MODULE_GROUPS: { title: string; modules: [string, string][] }[] = [
-  {
-    title: 'Operations Modules',
-    modules: [
-      ['FIN', 'Foreign Inbound'],
-      ['FOU', 'Foreign Outbound'],
-      ['LIN', 'Local Inbound'],
-      ['LOU', 'Local Outbound'],
-      ['WMS', 'Warehouse Management'],
-    ],
-  },
-  {
-    title: 'Compliance Modules',
-    modules: [
-      ['CST', 'Customs'],
-      ['LCM', 'Landed Cost Management'],
-      ['EDF', 'Export Development Fund Management'],
-      ['QIZ', 'Qualifying Industrial Zone Management'],
-      ['COO', 'Certificate of Origin Management'],
-      ['DRW', 'Drawback Management'],
-      ['TAD', 'Temporary Admission Management'],
-      ['FZN', 'Free Zone Management'],
-      ['EZN', 'Economic Zone Management'],
-      ['BWH', 'Customs Bonded Warehouse'],
-      ['TRN', 'Transit'],
-      ['EXF', 'Export Permanent'],
-      ['EXT', 'Export Temporary'],
-      ['REX', 'Re-export'],
-      ['RIM', 'Re-import'],
-      ['TMP', 'Temporary Release Management'],
-      ['FNL', 'Permanent Import / Final Release'],
-      ['IDA', 'Industrial Development Authority'],
-      ['ICA', 'Industrial Control Authority'],
-    ],
-  },
-]
+const NAMES: Record<string, string> = {
+  ...{ FIN: 'Foreign Inbound', FOU: 'Foreign Outbound', LIN: 'Local Inbound', LOU: 'Local Outbound' },
+  ...{ WMS: 'Warehouse Management', CST: 'Customs', FNL: 'Permanent Import / Final Release' },
+  ...{ TAD: 'Temporary Admission Management', DRW: 'Drawback Management', FZN: 'Free Zone Management' },
+  ...{ EZN: 'Economic Zone Management', TMP: 'Temporary Release Management', BWH: 'Customs Bonded Warehouse' },
+  ...{ TRN: 'Transit', EXF: 'Export Permanent', EXT: 'Export Temporary', REX: 'Re-export', RIM: 'Re-import' },
+  ...{ IDA: 'Industrial Development Authority', ICA: 'Industrial Control Authority' },
+  ...{ QIZ: 'Qualifying Industrial Zone Management', COO: 'Certificate of Origin Management' },
+  ...{ LCM: 'Landed Cost Management', EDF: 'Export Development Fund Management' },
+}
+/** The modules an organization can ask for, in the four groups of the app; the codes public.fn_signup_save accepts */
+export const MODULE_GROUPS = GROUPS.map(g => ({
+  title: g.title,
+  // the warehouse is asked for with the kinds of shipment
+  modules: (g.code === 'LOG' ? [...g.modules, 'WMS'] : g.modules).map((c): [string, string] => [c, NAMES[c]]),
+}))
 
 /** How well a compliance module fits the company (public.fn_module_levels) */
 export type Levels = Record<string, 'CORE' | 'CONDITIONAL' | 'OUTSIDE'>
@@ -157,7 +137,8 @@ export const withCapacity = (o: OrgForm, code: string, all: string[]) => {
 }
 
 const FLOWS = ['FIN', 'FOU', 'LIN', 'LOU']
-const COMPLIANCE = MODULE_GROUPS[1].modules.map(([c]) => c)
+/** Customs and every module that is built on it */
+const COMPLIANCE = GROUPS.slice(1).flatMap(g => g.modules)
 /** What comes along with the chosen modules: Customs and every compliance module need Customs and the four kinds of shipment (public.module_needs) */
 export const addedTo = (chosen: string[]) =>
   chosen.some(c => COMPLIANCE.includes(c)) ? [...FLOWS, 'CST'].filter(c => !chosen.includes(c)) : []

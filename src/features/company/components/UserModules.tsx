@@ -5,9 +5,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { unread } from '@/shared/lib/answers'
+import { inGroups } from '@/shared/lib/moduleGroups'
 import { roleLabel } from '@/shared/lib/roleLabel'
 import { PlusBox } from '@/shared/ui/Collapse'
 import { C, Empty, Field, Select, Switch, mono, useToast } from '@/shared/ui/kit'
+import { ModuleGroupTitle } from '@/shared/ui/ModuleGroupTitle'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { SettingsCard } from '@/shared/ui/SettingsCard'
 import { userModuleSave, userModulesGet } from '../data/features'
@@ -54,28 +56,33 @@ function useUserModules(company?: string) {
 }
 type Model = ReturnType<typeof useUserModules>
 
-/** The switches of one person. The compliance modules are built on Customs: without it they are off too. */
+/** The switches of one person. The customs, compliance and finance modules are built on Customs: without it they are off too. */
 function Switches({ m, u, modules }: { m: Model; u: User; modules: Mod[] }) {
   const customs = !u.off.includes('CST')
   return (
     <div style={{ paddingBlock: '4px 6px', paddingInline: '46px 20px' }}>
-      {modules.map(x => {
-        const dim = x.family === 'COMPLIANCE' && x.code !== 'CST' && !customs
-        return (
-          <div key={x.code} style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 10 }}>
-            <Switch
-              on={!dim && !u.off.includes(x.code)}
-              onClick={() => void m.flip(u, x)}
-              label={`${x.name}, ${u.name}`}
-              disabled={m.busy || dim}
-            />
-            <span style={{ fontFamily: mono, fontSize: 11, color: dim ? 'var(--byk-dim)' : C.blue, minWidth: 34 }}>
-              {x.code}
-            </span>
-            <span style={{ ...text, color: dim ? 'var(--byk-dim)' : 'var(--byk-text)' }}>{x.name}</span>
-          </div>
-        )
-      })}
+      {inGroups(modules).map(({ group, rows }) => (
+        <div key={group.code} role="group" aria-label={group.title}>
+          <ModuleGroupTitle group={group} />
+          {rows.map(x => {
+            const dim = x.family === 'COMPLIANCE' && x.code !== 'CST' && !customs
+            return (
+              <div key={x.code} style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 10 }}>
+                <Switch
+                  on={!dim && !u.off.includes(x.code)}
+                  onClick={() => void m.flip(u, x)}
+                  label={`${x.name}, ${u.name}`}
+                  disabled={m.busy || dim}
+                />
+                <span style={{ fontFamily: mono, fontSize: 11, color: dim ? 'var(--byk-dim)' : C.blue, minWidth: 34 }}>
+                  {x.code}
+                </span>
+                <span style={{ ...text, color: dim ? 'var(--byk-dim)' : 'var(--byk-text)' }}>{x.name}</span>
+              </div>
+            )
+          })}
+        </div>
+      ))}
     </div>
   )
 }

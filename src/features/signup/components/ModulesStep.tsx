@@ -1,5 +1,5 @@
 'use client'
-// Third step of the registration form: the modules the organization needs, operations first, then compliance.
+// Third step of the registration form: the modules the organization needs, in the four groups of the app.
 import { plainBtn } from './AuthShell'
 import { MODULE_GROUPS, addedTo, type Levels } from '../lib/rules'
 
@@ -19,7 +19,7 @@ export default function ModulesStep({ chosen, levels, onChange }: Props) {
       </p>
       {added.length > 0 && (
         <p role="status" style={{ margin: 0, fontSize: 14, color: '#F59E0B' }}>
-          {`Added: ${added.join(', ')}. Customs and every compliance module need Customs and all four logistics modules.`}
+          {`Added: ${added.join(', ')}. Customs, compliance and finance modules need Customs and all four logistics modules.`}
         </p>
       )}
       {chosen.length > 0 && (
