@@ -55,10 +55,10 @@ select t.ok('billing party', 'a sales order keeps who is billed', t.bill_of('BIL
 reset role;
 
 -- the ERP names it by its tax number
-create function t.erp_key_of(no text) returns text language plpgsql as $$ begin perform t.erp_order(no); return no; end $$;
 create function t.bill_msg(id text, rev int, more jsonb) returns jsonb language sql as $$ select t.erp(t.msg(id, 'BILL-E', rev, jsonb_build_array(t.o_line(1, 'T-RAW', 100)), more)) $$;
 select t.bill_msg('M-B1', 1, jsonb_build_object('billing_tax_id', t.tax('TRADER')));
-select t.ok('billing party', 'the ERP sends it', t.bill_of(t.erp_key_of('BILL-E')) = t.id('TRADER'));
+select t.erp_order('BILL-E');
+select t.ok('billing party', 'the ERP sends it', t.bill_of('BILL-E') = t.id('TRADER'));
 select t.ok('billing party', 'a message without it is taken', t.bill_msg('M-B2', 2, '{}') ->> 'ok' = 'true');
-select t.ok('billing party', 'and leaves it', t.bill_of(t.erp_key_of('BILL-E')) = t.id('TRADER'));
+select t.ok('billing party', 'and leaves it', t.bill_of('BILL-E') = t.id('TRADER'));
 select t.ok('billing party', 'an unknown one is refused', t.bill_msg('M-B3', 3, '{"billing_tax_id": "999"}') ->> 'reason' = 'BILLING', t.bill_msg('M-B4', 3, '{"billing_tax_id": "999"}')::text);
