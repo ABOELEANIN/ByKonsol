@@ -15693,5 +15693,18 @@
   "Last days of compliance and finance": "Последние дни по соответствию и финансам",
   "MODULE SETTINGS": "НАСТРОЙКИ МОДУЛЕЙ",
   "The modules of the organization stand in four groups. Open a group to switch its modules on and off.": "Модули организации разделены на четыре группы. Откройте группу, чтобы включать и отключать её модули.",
-  "Module Settings": "Настройки модулей"
+  "Module Settings": "Настройки модулей",
+  "ENTRY SETTINGS": "НАСТРОЙКИ ВВОДА",
+  "SALES ORDER ENTRY SETTINGS": "НАСТРОЙКИ ВВОДА ЗАКАЗОВ НА ПРОДАЖУ",
+  "PURCHASE ORDER ENTRY SETTINGS": "НАСТРОЙКИ ВВОДА ЗАКАЗОВ НА ЗАКУПКУ",
+  "EXCHANGE RATE ENTRY SETTINGS": "НАСТРОЙКИ ВВОДА КУРСОВ ВАЛЮТ",
+  "How sales orders are entered in this organization.": "Как в этой организации вводятся заказы на продажу.",
+  "How purchase orders are entered in this organization.": "Как в этой организации вводятся заказы на закупку.",
+  "How data is entered in the organization: by hand, read from a source, or both. Open a group to choose.": "Как данные вводятся в организации: вручную, чтением из источника или обоими способами. Откройте группу, чтобы выбрать.",
+  "BILL OF MATERIAL ENTRY SETTINGS": "НАСТРОЙКИ ВВОДА СПЕЦИФИКАЦИЙ",
+  "Entry Settings": "Настройки ввода",
+  "Sales Order Entry Settings": "Настройки ввода заказов на продажу",
+  "Purchase Order Entry Settings": "Настройки ввода заказов на закупку",
+  "Exchange Rate Entry Settings": "Настройки ввода курсов валют",
+  "Bill of Material Entry Settings": "Настройки ввода спецификаций"
 }

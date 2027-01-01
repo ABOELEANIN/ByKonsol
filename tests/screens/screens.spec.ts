@@ -12643,7 +12643,8 @@ test('SETTINGS: cards that open and close on one page, and the big screens in th
   await page.goto(addr('/settings?open=order-entry'))
   const menu = page.locator('#byk-side nav')
   const main = page.getByRole('main')
-  await expect(main.getByRole('button', { name: 'ORDER ENTRY SETTINGS' })).toBeVisible()
+  await expect(main.getByRole('button', { name: 'ENTRY SETTINGS', exact: true })).toBeVisible()
+  await openCards(page, 'SALES ORDER ENTRY SETTINGS')
   await expect(main.getByText('MANUAL ENTRY').first()).toBeVisible()
   const pick = main.getByLabel('Organization', { exact: true })
   const own = await pick.inputValue()
@@ -12686,8 +12687,9 @@ test('SETTINGS: cards that open and close on one page, and the big screens in th
   for (const part of [/^GOOGLE SIGN-IN/, /^MY EMAIL/, /^HOW IT WORKS/, /^WECOM CONNECTION/])
     await expect(main.getByText(part)).toBeVisible()
   await openCards(page, 'USER MODULE SETTINGS')
-  await openCards(page, 'DOCUMENT SETTINGS', 'MAIL', 'ORDER ENTRY SETTINGS', 'MODULE SETTINGS', 'CUSTOMS MODULES')
-  await openCards(page, 'GOODS & SERVICES ENTRY SETTINGS', 'BOM ENTRY SETTINGS')
+  await openCards(page, 'DOCUMENT SETTINGS', 'MAIL', 'ENTRY SETTINGS', 'MODULE SETTINGS', 'CUSTOMS MODULES')
+  await openCards(page, 'SALES ORDER ENTRY SETTINGS', 'PURCHASE ORDER ENTRY SETTINGS')
+  await openCards(page, 'GOODS & SERVICES ENTRY SETTINGS', 'BILL OF MATERIAL ENTRY SETTINGS')
   await openCards(page, 'EXTERNAL ORGANIZATION ENTRY SETTINGS', 'LOCATIONS & SITES ENTRY SETTINGS')
   await openCards(
     page,
@@ -12695,7 +12697,7 @@ test('SETTINGS: cards that open and close on one page, and the big screens in th
     'LOGISTICS MODULES',
     'COMPLIANCE MODULES',
     'FINANCE MODULES',
-    'EXCHANGE RATE SETTINGS',
+    'EXCHANGE RATE ENTRY SETTINGS',
     'SYSTEM SETTINGS',
     'DEMO ORGANIZATIONS',
     'SUPER ADMIN SETTINGS',
@@ -12719,7 +12721,7 @@ test('settings of every organization: the Portal Super Admin sees each card and 
   const main = page.getByRole('main')
   const pick = main.getByLabel('Organization', { exact: true })
   const flip = (name: string) => main.getByRole('switch', { name, exact: true })
-  for (const card of ['ACCOUNT', 'SYSTEM', 'APPEARANCE', 'EXCHANGE RATE', 'ORDER ENTRY'])
+  for (const card of ['ACCOUNT', 'SYSTEM', 'APPEARANCE', 'ENTRY'])
     await expect(main.getByRole('button', { name: `${card} SETTINGS`, exact: true })).toBeVisible()
   // one card for the modules: its groups show when it is open
   await expect(main.getByRole('button', { name: /(LOGISTICS|CUSTOMS|COMPLIANCE|FINANCE) MODULES/ })).toHaveCount(0)
@@ -12781,7 +12783,7 @@ test('TRY A DEMO: a visitor comes in as the Logistics Manager and edits, a porta
   // two-step sign-in is not asked of a visitor
   expect(new URL(page.url()).pathname).not.toBe(addr('/security'))
   await page.goto(addr('/settings'))
-  await openCards(page, 'ORDER ENTRY SETTINGS')
+  await openCards(page, 'ENTRY SETTINGS', 'SALES ORDER ENTRY SETTINGS')
   const main = page.getByRole('main')
   await expect(main.getByRole('button', { name: 'DEMO ORGANIZATIONS' })).toHaveCount(0)
   await main.getByRole('switch', { name: 'MANUAL ENTRY', exact: true }).first().click()
@@ -12838,7 +12840,7 @@ test('order entry, compliance modules: a refusal is told, one way of entering st
 }) => {
   await signIn(page, 'other_manager')
   await page.goto(addr('/settings'))
-  await openCards(page, 'ORDER ENTRY SETTINGS', 'MODULE SETTINGS', 'CUSTOMS MODULES')
+  await openCards(page, 'ENTRY SETTINGS', 'PURCHASE ORDER ENTRY SETTINGS', 'MODULE SETTINGS', 'CUSTOMS MODULES')
   const main = page.getByRole('main')
   const flip = (name: string) => main.getByRole('switch', { name, exact: true })
   const save = main.getByRole('button', { name: 'SAVE', exact: true })
@@ -12855,10 +12857,11 @@ test('order entry, compliance modules: a refusal is told, one way of entering st
   await expect(save).toBeDisabled()
 
   // the card closes from its header, with the keyboard too, and stays closed
-  const header = main.getByRole('button', { name: /^ORDER ENTRY/ })
+  const header = main.getByRole('button', { name: 'PURCHASE ORDER ENTRY SETTINGS' })
   await header.click()
   await expect(save).toBeHidden()
   await page.reload()
+  await openCards(page, 'ENTRY SETTINGS')
   await expect(header).toHaveAttribute('aria-expanded', 'false')
   await header.press('Enter')
   await expect(save).toBeVisible()
@@ -12895,14 +12898,15 @@ test('goods, bills of material, external organizations and locations: read from 
   await signIn(page, 'other_manager')
   await page.goto(addr('/settings'))
   const main = page.getByRole('main')
+  await openCards(page, 'ENTRY SETTINGS')
   for (const title of [
     'GOODS & SERVICES ENTRY SETTINGS',
-    'BOM ENTRY SETTINGS',
+    'BILL OF MATERIAL ENTRY SETTINGS',
     'EXTERNAL ORGANIZATION ENTRY SETTINGS',
     'LOCATIONS & SITES ENTRY SETTINGS',
   ]) {
     await openCards(page, title)
-    const card = main.locator('section').filter({ has: page.getByRole('button', { name: title }) })
+    const card = main.locator('section section').filter({ has: page.getByRole('button', { name: title }) })
     await card.getByRole('switch', { name: 'MANUAL ENTRY' }).click()
     await card.getByRole('button', { name: 'SAVE', exact: true }).click()
     await expect(card.getByRole('button', { name: 'SAVE', exact: true })).toBeDisabled()

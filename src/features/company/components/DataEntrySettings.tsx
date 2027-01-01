@@ -1,6 +1,6 @@
 'use client'
-// How goods & services, bills of material, external organizations and locations & sites come into an organization, one card
-// each: by hand, read from a source (a filled form), or both. The database keeps to it (public.fn_data_entry_check).
+// How goods & services, bills of material, external organizations and locations & sites come into an organization, one group
+// each in the card ENTRY SETTINGS (docs/adr/0128): by hand, read from a source (a filled form), or both. The database keeps to it (public.fn_data_entry_check).
 import Link from '@/shared/lib/nav'
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
@@ -38,7 +38,7 @@ const CARDS: Record<DataKind, Card> = {
     ],
   },
   BOM: {
-    ...{ id: 'bom-entry', icon: 'bom-entry-settings', title: 'BOM ENTRY SETTINGS' },
+    ...{ id: 'bom-entry', icon: 'bom-entry-settings', title: 'BILL OF MATERIAL ENTRY SETTINGS' },
     ...{ what: 'BILLS OF MATERIAL', intro: 'How bills of material are entered in this organization.' },
     words: {
       manual: 'Users can add and edit bills of material by hand.',
@@ -104,7 +104,7 @@ export default function DataEntrySettings({ kind, company }: { kind: DataKind; c
     flash('Entry settings saved')
   }
   return (
-    <SettingsCard id={card.id} icon={card.icon} title={card.title}>
+    <SettingsCard id={card.id} icon={card.icon} title={card.title} inside>
       <EntryIntro>
         <span>{card.intro}</span> <span>Applies to every user of the organization.</span>
       </EntryIntro>

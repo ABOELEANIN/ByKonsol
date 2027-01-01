@@ -1,10 +1,14 @@
-// Parts of the page with all settings: whose settings are shown, and the ACCOUNT and SYSTEM cards.
+// Parts of the page with all settings: whose settings are shown, and the cards ENTRY SETTINGS, ACCOUNT and SYSTEM.
 import { cache } from 'react'
-import Link from '@/shared/lib/nav'
+import { DataEntrySettings } from '@/features/company/settings'
+import { FxScheduleSettings } from '@/features/master-data/settings'
+import { OrderEntrySettings } from '@/features/orders/settings'
 import { companyRows } from '@/infra/session/companies'
 import { getMe } from '@/infra/session/me'
 import { getSignedIn } from '@/infra/session/user'
+import { getEntryMode } from '@/shared/data/entryMode'
 import { needed } from '@/shared/lib/answers'
+import Link from '@/shared/lib/nav'
 import { SettingsCard } from '@/shared/ui/SettingsCard'
 import { When } from '@/shared/ui/TimeZone'
 
@@ -28,6 +32,35 @@ export async function pickedOrganization(asked: string | undefined) {
   const organizations = await portalOrganizations()
   const company = organizations.find(o => o.id === asked)?.id ?? me.tenant_id
   return { organizations, company }
+}
+
+const entry = (kind: 'ITM' | 'BOM' | 'EXT' | 'LOC', company?: string) => (
+  <DataEntrySettings key={`${kind}-${company}`} kind={kind} company={company} />
+)
+const ENTRY_GROUPS = [
+  ...['sales-order-entry', 'purchase-order-entry', 'location-entry', 'bom-entry'],
+  ...['external-organization-entry', 'exchange-rates', 'goods-entry'],
+]
+/** How data comes into the organization, one group for each kind, in the owner's order (docs/adr/0128). Each group shows itself
+ *  only to who may change it; somebody who may change none does not see the card. */
+export async function EntrySettings({ company, admin }: { company?: string; admin: boolean }) {
+  const { supabase } = await getSignedIn()
+  const answer = await getEntryMode(supabase, company ?? null)
+  // what cannot be read is told by the groups
+  if (!admin && !answer.error && !answer.data?.can_edit) return null
+  return (
+    <SettingsCard id="order-entry" icon="order-entry-settings" title="ENTRY SETTINGS" holds={ENTRY_GROUPS}>
+      <div style={{ padding: '12px 20px', fontFamily: "'Poppins',sans-serif", fontSize: 12, color: 'var(--byk-dim)' }}>
+        How data is entered in the organization: by hand, read from a source, or both. Open a group to choose.
+      </div>
+      <OrderEntrySettings key={`orders-${company}`} company={company} />
+      {entry('LOC', company)}
+      {entry('BOM', company)}
+      {entry('EXT', company)}
+      <FxScheduleSettings />
+      {entry('ITM', company)}
+    </SettingsCard>
+  )
 }
 
 const row = {

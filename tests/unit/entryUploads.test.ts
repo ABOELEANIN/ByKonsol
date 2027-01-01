@@ -58,7 +58,7 @@ it('the cards: one way stays on, the choice is saved for the picked organization
   }
   for (const [kind, title, on] of [
     ['ITM', 'GOODS & SERVICES ENTRY SETTINGS', ['true', 'true']],
-    ['BOM', 'BOM ENTRY SETTINGS', ['false', 'true']],
+    ['BOM', 'BILL OF MATERIAL ENTRY SETTINGS', ['false', 'true']],
     ['EXT', 'EXTERNAL ORGANIZATION ENTRY SETTINGS', ['true', 'true']],
     ['LOC', 'LOCATIONS & SITES ENTRY SETTINGS', ['true', 'false']],
   ] as const) {

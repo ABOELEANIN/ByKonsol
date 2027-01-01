@@ -15693,5 +15693,18 @@
   "Last days of compliance and finance": "Uyum ve finansın son günleri",
   "MODULE SETTINGS": "MODÜL AYARLARI",
   "The modules of the organization stand in four groups. Open a group to switch its modules on and off.": "Kuruluşun modülleri dört grupta yer alır. Modüllerini açıp kapatmak için bir grubu açın.",
-  "Module Settings": "Modül Ayarları"
+  "Module Settings": "Modül Ayarları",
+  "ENTRY SETTINGS": "GİRİŞ AYARLARI",
+  "SALES ORDER ENTRY SETTINGS": "SATIŞ SİPARİŞİ GİRİŞİ AYARLARI",
+  "PURCHASE ORDER ENTRY SETTINGS": "SATIN ALMA SİPARİŞİ GİRİŞİ AYARLARI",
+  "EXCHANGE RATE ENTRY SETTINGS": "DÖVİZ KURU GİRİŞİ AYARLARI",
+  "How sales orders are entered in this organization.": "Bu kuruluşta satış siparişlerinin nasıl girildiği.",
+  "How purchase orders are entered in this organization.": "Bu kuruluşta satın alma siparişlerinin nasıl girildiği.",
+  "How data is entered in the organization: by hand, read from a source, or both. Open a group to choose.": "Verilerin kuruluşta nasıl girildiği: elle, bir kaynaktan okunarak veya her ikisi. Seçmek için bir grubu açın.",
+  "BILL OF MATERIAL ENTRY SETTINGS": "ÜRÜN AĞACI GİRİŞİ AYARLARI",
+  "Entry Settings": "Giriş ayarları",
+  "Sales Order Entry Settings": "Satış siparişi girişi ayarları",
+  "Purchase Order Entry Settings": "Satın alma siparişi girişi ayarları",
+  "Exchange Rate Entry Settings": "Döviz kuru girişi ayarları",
+  "Bill of Material Entry Settings": "Ürün ağacı girişi ayarları"
 }

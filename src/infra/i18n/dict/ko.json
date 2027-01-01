@@ -15693,5 +15693,18 @@
   "Last days of compliance and finance": "규정 준수와 재무의 마지막 날",
   "MODULE SETTINGS": "모듈 설정",
   "The modules of the organization stand in four groups. Open a group to switch its modules on and off.": "조직의 모듈은 네 그룹으로 나뉩니다. 그룹을 열어 모듈을 켜고 끄세요.",
-  "Module Settings": "모듈 설정"
+  "Module Settings": "모듈 설정",
+  "ENTRY SETTINGS": "입력 설정",
+  "SALES ORDER ENTRY SETTINGS": "판매 주문 입력 설정",
+  "PURCHASE ORDER ENTRY SETTINGS": "구매 주문 입력 설정",
+  "EXCHANGE RATE ENTRY SETTINGS": "환율 입력 설정",
+  "How sales orders are entered in this organization.": "이 조직에서 판매 주문을 입력하는 방법입니다.",
+  "How purchase orders are entered in this organization.": "이 조직에서 구매 주문을 입력하는 방법입니다.",
+  "How data is entered in the organization: by hand, read from a source, or both. Open a group to choose.": "조직에서 데이터를 입력하는 방법: 직접 입력, 소스에서 읽기 또는 둘 다. 그룹을 열어 선택하세요.",
+  "BILL OF MATERIAL ENTRY SETTINGS": "자재명세서 입력 설정",
+  "Entry Settings": "입력 설정",
+  "Sales Order Entry Settings": "판매 주문 입력 설정",
+  "Purchase Order Entry Settings": "구매 주문 입력 설정",
+  "Exchange Rate Entry Settings": "환율 입력 설정",
+  "Bill of Material Entry Settings": "자재명세서 입력 설정"
 }

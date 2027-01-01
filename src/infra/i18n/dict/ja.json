@@ -15693,5 +15693,18 @@
   "Last days of compliance and finance": "コンプライアンスと財務の期限",
   "MODULE SETTINGS": "モジュール設定",
   "The modules of the organization stand in four groups. Open a group to switch its modules on and off.": "組織のモジュールは4つのグループに分かれています。グループを開いて、モジュールのオンとオフを切り替えます。",
-  "Module Settings": "モジュール設定"
+  "Module Settings": "モジュール設定",
+  "ENTRY SETTINGS": "入力設定",
+  "SALES ORDER ENTRY SETTINGS": "販売注文の入力設定",
+  "PURCHASE ORDER ENTRY SETTINGS": "発注書の入力設定",
+  "EXCHANGE RATE ENTRY SETTINGS": "為替レートの入力設定",
+  "How sales orders are entered in this organization.": "この組織での販売注文の入力方法。",
+  "How purchase orders are entered in this organization.": "この組織での発注書の入力方法。",
+  "How data is entered in the organization: by hand, read from a source, or both. Open a group to choose.": "組織でのデータの入力方法：手入力、ソースからの読み取り、またはその両方。グループを開いて選択します。",
+  "BILL OF MATERIAL ENTRY SETTINGS": "部品表入力設定",
+  "Entry Settings": "入力設定",
+  "Sales Order Entry Settings": "販売注文の入力設定",
+  "Purchase Order Entry Settings": "発注書の入力設定",
+  "Exchange Rate Entry Settings": "為替レートの入力設定",
+  "Bill of Material Entry Settings": "部品表入力設定"
 }
