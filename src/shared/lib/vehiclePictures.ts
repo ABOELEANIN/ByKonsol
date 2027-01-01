@@ -20,7 +20,7 @@ const NEAR: Record<string, string> = {
 /** The courier van stands for every van: as an icon the one of DEX, as a model the first one of the owner */
 const VAN: Record<VehiclePicture, string> = { icon: 'mode-dex', map: 'truck-vnsvcr', model: 'van-delivery' }
 
-const CODE = /^(PU|VN|RT|TR|TU)([A-Z]{2}([A-Z]{2}(-[A-Z0-9]{4})?)?)?$/i
+const CODE = /^(PU|VN|RT|TR|TU)([A-Z]{2}|[A-Z]{4}|[A-Z]{4}-[A-Z0-9]{4})?$/i
 /** The base code of a vehicle in small letters, or the family or class if that is all there is; empty for any other code */
 const baseOf = (code: string | null | undefined) => (CODE.test(code ?? '') ? code!.slice(0, 6).toLowerCase() : '')
 

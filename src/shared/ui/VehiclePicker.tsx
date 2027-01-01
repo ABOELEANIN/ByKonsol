@@ -40,6 +40,49 @@ function VehicleList({ list, chosen, choose }: { list: Vehicle[]; chosen: string
   )
 }
 
+type Chosen = { one: Vehicle | null; end: string; setEnd: (end: string) => void } & Pick<Props, 'pick' | 'close'>
+/** The cab, size or axles of the chosen vehicle, its whole code and what it carries */
+function VariantBar({ one, end, setEnd, pick, close }: Chosen) {
+  const variant = one?.variants.find(v => v.end === end)
+  const code = one ? `${one.code}-${end}` : ''
+  return (
+    <>
+      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10, flexWrap: 'wrap', marginTop: 10 }}>
+        {one && (
+          <Field label="CAB, SIZE OR AXLES">
+            <Select
+              value={end}
+              onChange={setEnd}
+              options={one.variants.map(v => ({ value: v.end, label: variantName(v).join(' · ') }))}
+            />
+          </Field>
+        )}
+        <Btn
+          small
+          disabled={!variant}
+          onClick={() => {
+            pick(code)
+            close()
+          }}
+        >
+          CHOOSE THIS VEHICLE
+        </Btn>
+        <Btn small variant="ghost" onClick={close}>
+          CANCEL
+        </Btn>
+        <span translate="no" style={{ fontWeight: 600, color: C.text, paddingBottom: 6 }}>
+          {code}
+        </span>
+      </div>
+      {variant && (
+        <div style={{ ...quiet, marginTop: 8 }}>
+          <Carries of={variant} />
+        </div>
+      )}
+    </>
+  )
+}
+
 type Props = { pick: (code: string) => void; close: () => void; mode?: string }
 /** Class, family, vehicle and variant, or a search by code or name; the answer is the variant code, such as TRGCDV-AX03 */
 export default function VehiclePicker({ pick, close, mode }: Props) {
@@ -56,7 +99,6 @@ export default function VehiclePicker({ pick, close, mode }: Props) {
     // a whole variant code that was typed is chosen with its variant
     setEnd(firstVariant(v, /-([a-z0-9]{4})\b/i.exec(typed)?.[1].toUpperCase() ?? end))
   }
-  const variant = one?.variants.find(v => v.end === end)
   const options = (first: string, list: { code: string; name: string }[]) => [
     { value: '', label: first },
     ...list.map(x => ({ value: x.code, label: x.name })),
@@ -88,40 +130,7 @@ export default function VehiclePicker({ pick, close, mode }: Props) {
         </Field>
       </div>
       <VehicleList list={vehiclesFor(all, mode, family || group, typed)} chosen={one?.code ?? ''} choose={choose} />
-      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10, flexWrap: 'wrap', marginTop: 10 }}>
-        {one && (
-          <Field label="CAB, SIZE OR AXLES">
-            <Select
-              value={end}
-              onChange={setEnd}
-              options={one.variants.map(v => ({ value: v.end, label: variantName(v).join(' · ') }))}
-            />
-          </Field>
-        )}
-        <Btn
-          small
-          disabled={!variant}
-          onClick={() => {
-            if (one) pick(`${one.code}-${end}`)
-            close()
-          }}
-        >
-          CHOOSE THIS VEHICLE
-        </Btn>
-        <Btn small variant="ghost" onClick={close}>
-          CANCEL
-        </Btn>
-        {one && (
-          <span translate="no" style={{ fontWeight: 600, color: C.text, paddingBottom: 6 }}>
-            {`${one.code}-${end}`}
-          </span>
-        )}
-      </div>
-      {variant && (
-        <div style={{ ...quiet, marginTop: 8 }}>
-          <Carries of={variant} />
-        </div>
-      )}
+      <VariantBar one={one} end={end} setEnd={setEnd} pick={pick} close={close} />
       <div style={{ ...quiet, marginTop: 8 }}>
         The figures are estimates. Confirm that the vehicle fits before you book it.
       </div>
