@@ -14,7 +14,7 @@ type Props = {
   back: string
   kind?: PaperKind
 }
-/** A new invoice or claim request: the customer first, then its jobs or what was paid for it */
+/** A new invoice or claim request: the customer first, then one of its shipments with its jobs or what was paid for it */
 export function NewInvoice({ customers, customer, job, back, kind = 'INVOICE' }: Props) {
   const name = kind === 'CLAIM' ? 'NEW CLAIM REQUEST' : 'NEW INVOICE'
   const Form = kind === 'CLAIM' ? ClaimForm : InvoiceForm

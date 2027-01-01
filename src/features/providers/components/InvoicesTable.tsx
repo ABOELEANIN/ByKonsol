@@ -15,7 +15,7 @@ export function InvoicesTable({ rows, side, kind = 'INVOICE' }: Props) {
   return (
     <Table
       list={`${side}-${kind === 'CLAIM' ? 'claim-requests' : 'invoices'}`}
-      heads={[w.one, NAMES[side], 'SHIPMENTS', 'DAY', 'TO PAY UNTIL', 'STATE', 'TOTAL', 'PAID', 'STILL OPEN']}
+      heads={[w.one, NAMES[side], 'SHIPMENT', 'DAY', 'TO PAY UNTIL', 'STATE', 'TOTAL', 'PAID', 'STILL OPEN']}
     >
       {rows.map(i => (
         <tr key={i.id}>
@@ -25,9 +25,7 @@ export function InvoicesTable({ rows, side, kind = 'INVOICE' }: Props) {
             </Link>
           </Td>
           <Data>{side === 'provider' ? i.customer : i.provider}</Data>
-          <Td>
-            <Value>{[...new Set(i.jobs.map(j => j.ref))].join(', ') || '—'}</Value>
-          </Td>
+          <Data>{i.ref}</Data>
           <Data>{i.issued}</Data>
           <Data color={i.late ? C.red : undefined}>{i.due}</Data>
           <Td>

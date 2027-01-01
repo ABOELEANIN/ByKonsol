@@ -1,5 +1,4 @@
 'use client'
-import Link from '@/shared/lib/nav'
 import { useState } from 'react'
 import { Btn, C, Td, useToast } from '@/shared/ui/kit'
 import { Crumbs, PageName } from '@/shared/ui/PageParts'
@@ -9,8 +8,7 @@ import { useChange, type Change } from '../hooks/useChange'
 import type { Invoice, Line } from '../lib/invoice'
 import { isOver, money, nodeName, stateOf } from '../lib/provider'
 import { ClaimForm } from './ClaimForm'
-import { Payments, PRINT, ProviderActions } from './InvoicePage'
-import { link } from './JobsTab'
+import { JobOf, Payments, PRINT, ProviderActions, ShipmentOf } from './InvoicePage'
 import { Box, Data, Fact, Moment, Money, pad, Said } from './parts'
 import { ReceiptFile } from './Receipt'
 
@@ -67,11 +65,7 @@ function LineRow({ l, i, deciding }: { l: Line; i: Invoice; deciding?: Deciding 
   const over = isOver(l.net, l.expected)
   return (
     <tr>
-      <Td>
-        <Link href={i.side === 'PROVIDER' ? `/provider/jobs/${l.job}` : `/shipments/${l.shipment}`} style={link}>
-          <Value>{l.ref}</Value>
-        </Link>
-      </Td>
+      {i.side === 'PROVIDER' && <JobOf l={l} />}
       <Data>{l.description}</Data>
       <Td>
         <Word>{nodeName(l.node)}</Word>
@@ -97,7 +91,7 @@ function LineRow({ l, i, deciding }: { l: Line; i: Invoice; deciding?: Deciding 
   )
 }
 
-const HEADS = ['SHIPMENT', 'CHARGE', 'PAID AT', 'PAID TO', 'PAYMENT RECEIPT', 'AMOUNT', 'BY THE TARIFF', 'DECISION']
+const HEADS = ['CHARGE', 'PAID AT', 'PAID TO', 'PAYMENT RECEIPT', 'AMOUNT', 'BY THE TARIFF', 'DECISION']
 /** The paper itself; it is what PRINT puts on the page */
 function Sheet({ i, deciding }: { i: Invoice; deciding?: Deciding }) {
   const facts: [name: string, value: string | null, color?: string][] = [
@@ -112,6 +106,7 @@ function Sheet({ i, deciding }: { i: Invoice; deciding?: Deciding }) {
     <div className="byk-invoice">
       <Card title="CLAIM REQUEST">
         <div style={{ ...grid, ...pad }}>
+          <ShipmentOf i={i} />
           {facts.map(([name, value, color]) => (
             <Fact key={name} name={name}>
               <span style={{ color }}>
@@ -125,7 +120,7 @@ function Sheet({ i, deciding }: { i: Invoice; deciding?: Deciding }) {
             </Fact>
           )}
         </div>
-        <Table heads={HEADS}>
+        <Table heads={[...(i.side === 'PROVIDER' ? ['JOB'] : []), ...HEADS]}>
           {i.lines.map(l => (
             <LineRow key={l.id} {...{ l, i, deciding }} />
           ))}

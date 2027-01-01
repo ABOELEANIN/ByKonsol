@@ -80,16 +80,32 @@ function CustomerActions({ i, busy, change }: Props) {
   )
 }
 
+/** The one shipment of the paper; the service provider has no page of it */
+export const ShipmentOf = ({ i }: { i: Invoice }) => (
+  <Fact name="Shipment">
+    {i.side === 'PROVIDER' ? (
+      <Value>{i.ref}</Value>
+    ) : (
+      <Link href={`/shipments/${i.shipment}`} style={link}>
+        <Value>{i.ref}</Value>
+      </Link>
+    )}
+  </Fact>
+)
+/** The job to which a line belongs, for the service provider */
+export const JobOf = ({ l }: { l: Line }) => (
+  <Td>
+    <Link href={`/provider/jobs/${l.job}`} style={link}>
+      <Value>{l.job_no}</Value>
+    </Link>
+  </Td>
+)
+
 function LineRow({ l, currency, side }: { l: Line; currency: string; side: Invoice['side'] }) {
   const over = l.agreed !== null && Number(l.price) > Number(l.agreed)
-  const to = side === 'PROVIDER' ? `/provider/jobs/${l.job}` : `/shipments/${l.shipment}`
   return (
     <tr>
-      <Td>
-        <Link href={to} style={link}>
-          <Value>{l.ref}</Value>
-        </Link>
-      </Td>
+      {side === 'PROVIDER' && <JobOf l={l} />}
       <Td>
         <Value>{l.description}</Value>
         {l.paid_out && <Hint>Money paid out for the customer</Hint>}
@@ -103,6 +119,7 @@ function LineRow({ l, currency, side }: { l: Line; currency: string; side: Invoi
   )
 }
 
+const HEADS = ['SERVICE', 'QUANTITY', 'PRICE', 'AGREED PRICE', 'NET', 'TAX']
 /** The paper itself; it is what PRINT puts on the page */
 function Sheet({ i }: { i: Invoice }) {
   return (
@@ -115,6 +132,7 @@ function Sheet({ i }: { i: Invoice }) {
           <Fact name="To">
             <Value>{i.customer}</Value>
           </Fact>
+          <ShipmentOf i={i} />
           <Fact name="Invoice number">
             <Value>{i.no ?? '—'}</Value>
           </Fact>
@@ -137,7 +155,7 @@ function Sheet({ i }: { i: Invoice }) {
             </Fact>
           )}
         </div>
-        <Table heads={['SHIPMENT', 'SERVICE', 'QUANTITY', 'PRICE', 'AGREED PRICE', 'NET', 'TAX']}>
+        <Table heads={[...(i.side === 'PROVIDER' ? ['JOB'] : []), ...HEADS]}>
           {i.lines.map(l => (
             <LineRow key={l.id} l={l} currency={i.currency} side={i.side} />
           ))}
