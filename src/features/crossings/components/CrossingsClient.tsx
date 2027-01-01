@@ -97,7 +97,7 @@ export function CrossingsClient({ code }: { code: Code }) {
   const m = useCrossings(code, flash)
   return (
     <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
-      <PageHeader kicker="CUSTOMS" title={PAGES[code].title} sub={PAGES[code].sub} />
+      <PageHeader kicker="MYCUSTOMS" title={PAGES[code].title} sub={PAGES[code].sub} />
       {m.home ? (
         <>
           <NoAnswer why={m.why} again={m.load} />

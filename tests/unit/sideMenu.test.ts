@@ -31,9 +31,10 @@ describe('side menu', () => {
     const may = [...navItems, ...adminItems, ...platformItems].filter(i => i.roles.includes(role)).map(i => i.href)
     expect([...new Set(may)].filter(h => !shown.includes(h) && !ELSEWHERE.includes(h))).toEqual([])
   })
-  it('no group has more than six pages for one role', () => {
+  // seven since SPECIAL PROCEDURES holds the seven procedures of the owner's area menu (31 Dec 2026)
+  it('no group has more than seven pages for one role', () => {
     for (const role of ROLES)
-      for (const g of GROUPS) expect(g.items.filter(i => i.roles.includes(role)).length, g.key).toBeLessThanOrEqual(6)
+      for (const g of GROUPS) expect(g.items.filter(i => i.roles.includes(role)).length, g.key).toBeLessThanOrEqual(7)
   })
   it('every setting is under SETTINGS, and nowhere else', () => {
     const inSettings = (g?: { key: string; parent?: string }): boolean =>
@@ -47,13 +48,16 @@ describe('side menu', () => {
       ).toEqual([true])
     expect(TOP.filter(i => settings.includes(i.href))).toEqual([])
   })
-  it('every name in SETTINGS is translated', () => {
+  it('every name in SETTINGS and in the groups of an area is translated', () => {
     const names = GROUPS.filter(g => g.key === 'settings' || g.parent).flatMap(g => [
       g.label,
       ...g.items.map(i => i.label),
     ])
-    for (const l of ['ar', 'tr', 'fr', 'es', 'zh-CN'] as const)
-      expect(names.filter(n => !MESSAGES[l]?.[n] && !dict(l)[n])).toEqual([])
+    // the app finds a text in any capitals (infra/i18n/lookup.ts)
+    for (const l of ['ar', 'tr', 'fr', 'es', 'zh-CN'] as const) {
+      const known = new Set([MESSAGES[l] ?? {}, dict(l)].flatMap(d => Object.keys(d).map(k => k.toUpperCase())))
+      expect(names.filter(n => !known.has(n))).toEqual([])
+    }
   })
   it('new group names are translated', () => {
     for (const label of [

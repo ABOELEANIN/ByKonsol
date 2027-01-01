@@ -43,7 +43,7 @@ export function Qiz() {
   return (
     <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
       <PageHeader
-        kicker="OPERATIONS"
+        kicker="MYCOMPLIANCE"
         title="QUALIFIED ZONES"
         sub="Exports to the United States from factories in qualified industrial zones: products, shares, evidence and invoices."
       />

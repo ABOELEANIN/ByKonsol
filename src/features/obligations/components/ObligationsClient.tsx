@@ -41,7 +41,7 @@ export function ObligationsClient() {
   return (
     <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
       <PageHeader
-        kicker="CUSTOMS MANAGEMENT"
+        kicker="MYFINANCES"
         title="CUSTOMS OBLIGATIONS"
         sub="What is owed on every import, charge by charge: assessed, paid, suspended, deferred, in dispute and still to pay."
       />

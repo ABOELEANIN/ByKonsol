@@ -1,0 +1,30 @@
+-- OPEN STEPS reminds of three more steps of customs (docs/adr/0113): pay an assessment, use a new invoice, enter the costs of a released import.
+set client_min_messages = warning;
+reset role;
+create function t.re_open(step text, ref text) returns jsonb language sql stable as $$ select x from jsonb_array_elements(public.fn_open_steps() -> 'open') x where x ->> 'step' = $1 and x ->> 'ref' = $2 limit 1 $$;
+create function t.re_ship(no text) returns public.shipments language sql stable security definer as $$ select s from public.shipments s join cst.declaration d on d.shipment_id = s.id where d.declaration_no = no $$;
+create function t.re_cost(k text) returns text language sql stable as $$ select t.cost(k, 'FREIGHT', 90, '{"stage": "ACTUAL"}') $$;
+grant execute on all functions in schema t to public;
+insert into ops.commercial_invoice (id, tenant_id, direction, invoice_no, invoice_date, currency, shipment_id) values (md5('reminder')::uuid, t.id('NILE'), 'PURCHASE', 'RE-1', '2026-12-01', 'USD', (t.re_ship('NR-2')).id);
+
+set role authenticated;
+select t.as_person('manager');
+select t.ok('reminders', 'an assessment waits for its payment, for Finance', t.re_open('PAY_ASSESSMENT', 'FI-1') ->> 'team' = 'FINANCE' and t.re_open('PAY_ASSESSMENT', 'FI-1') ->> 'page' = 'TAX');
+select t.ok('reminders', 'a declaration that is not assessed asks for no payment', t.re_open('PAY_ASSESSMENT', 'FI-0') is null);
+select t.ok('reminders', 'an invoice without lines reminds of nothing', t.re_open('USE_INVOICE', (t.re_ship('NR-2')).reference) is null);
+reset role;
+insert into ops.commercial_invoice_line (id, invoice_id, tenant_id, line_no, organization_uid, item_code, description, hs_code, quantity, uom, unit_price) values (md5('reminder 1')::uuid, md5('reminder')::uuid, t.id('NILE'), 1, t.org('NILE'), 'T-RAW', 'Raw', '110311', 10, 'KG', 2);
+set role authenticated;
+select t.as_person('manager');
+select t.ok('reminders', 'an invoice that no declaration uses is named beside its shipment', t.re_open('USE_INVOICE', (t.re_ship('NR-2')).reference) ->> 'detail' = 'RE-1');
+reset role;
+insert into cst.declaration_line_invoice (declaration_line_id, invoice_line_id, tenant_id, quantity, value) values (t.nr_line('NR-2'), md5('reminder 1')::uuid, t.id('NILE'), 10, 20);
+set role authenticated;
+select t.as_person('manager');
+select t.ok('reminders', 'once the declaration uses it the step is gone', t.re_open('USE_INVOICE', (t.re_ship('NR-2')).reference) is null);
+select t.ok('reminders', 'a released import without costs waits for Finance', t.re_open('ENTER_COSTS', 'AF-1') ->> 'team' = 'FINANCE', (public.fn_open_steps() -> 'open')::text);
+select t.do(t.re_cost('AF-1'));
+select t.ok('reminders', 'with a cost the step is gone', t.re_open('ENTER_COSTS', 'AF-1') is null);
+select t.as_person('warehouse');
+select t.ok('reminders', 'the warehouse is not reminded of costs and payments', not exists (select 1 from jsonb_array_elements(public.fn_open_steps() -> 'open') x where x ->> 'step' in ('PAY_ASSESSMENT', 'ENTER_COSTS', 'USE_INVOICE')));
+reset role;

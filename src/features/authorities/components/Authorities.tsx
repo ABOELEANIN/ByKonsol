@@ -30,7 +30,7 @@ export function Authorities() {
   return (
     <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
       <PageHeader
-        kicker="OPERATIONS"
+        kicker="MYCUSTOMS"
         title="GOEIC AND NTRA"
         sub="Inspections and approvals of imports: what waits, where each one stands, and the last days."
       />

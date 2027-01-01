@@ -100,9 +100,25 @@ export function lacking(l: Line): string | null {
   return hasLastDay(l.treatment) && !l.treatment_until ? 'The last day is missing.' : null
 }
 
-export type Filter = { regime: string; procedure: string; scenario: string; purpose: string; treatment: string }
-export const NO_FILTER: Filter = { regime: '', procedure: '', scenario: '', purpose: '', treatment: '' }
+/** Imports and exports, as the menu names them */
+export const WAYS: Opt[] = [
+  { value: 'IMPORT', label: 'Import' },
+  { value: 'EXPORT', label: 'Export' },
+]
+/** The way that an address asks for; empty for both */
+export const wayAsked = (v?: string | string[]) => WAYS.find(w => w.value === v)?.value ?? ''
+
+export type Filter = {
+  way: string
+  regime: string
+  procedure: string
+  scenario: string
+  purpose: string
+  treatment: string
+}
+export const NO_FILTER: Filter = { way: '', regime: '', procedure: '', scenario: '', purpose: '', treatment: '' }
 type Row = {
+  direction?: string
   regime: string
   procedure?: string | null
   scenario?: string | null
@@ -117,6 +133,7 @@ export const ofExport = (r: Pick<Row, 'procedure' | 'scenario'>, f: Pick<Filter,
 export const filtered = <T extends Row>(rows: T[], f: Filter) =>
   rows.filter(
     r =>
+      has(f.way, [r.direction]) &&
       has(f.regime, [r.regime]) &&
       ofExport(r, f) &&
       has(f.purpose, r.purposes ?? []) &&

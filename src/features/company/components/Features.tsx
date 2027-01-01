@@ -72,8 +72,18 @@ export function featureAllows(href: string, map: FeatMap): boolean {
   return !f || map[f] !== false
 }
 
-/** The modules a page of customs belongs to. */
+/** The modules a page, or one part of it, belongs to. */
 const PAGE_MODULES: Record<string, string[]> = {
+  '/shipments?module=FIN': ['FIN'],
+  '/shipments?module=FOU': ['FOU'],
+  '/shipments?module=LIN': ['LIN'],
+  '/shipments?module=LOU': ['LOU'],
+  '/customs/claims?tab=REFUSED': ['FNL'],
+  '/customs/claims?tab=TAD': ['TAD'],
+  '/customs/claims?tab=DRAWBACK': ['DRW'],
+  '/customs/claims?tab=MACHINERY': ['TMP'],
+  '/customs/claims?tab=PROGRAMMES': ['EDF'],
+  '/customs/claims?tab=FORECAST': ['EDF'],
   '/customs/zones': ['FZN'],
   '/customs/economic-zones': ['EZN'],
   '/customs/warehouses': ['BWH'],
@@ -98,7 +108,7 @@ const PAGE_MODULES: Record<string, string[]> = {
 export function moduleAllows(href: string, off: string[]): boolean {
   const page = href.split('?')[0]
   const customs = page.startsWith('/customs')
-  const codes = PAGE_MODULES[page] || (customs ? ['CST'] : [])
+  const codes = PAGE_MODULES[href] || PAGE_MODULES[page] || (customs ? ['CST'] : [])
   return !codes.length || (!(customs && off.includes('CST')) && codes.some(c => !off.includes(c)))
 }
 

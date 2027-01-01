@@ -35,7 +35,7 @@ export function Finance({ declaration }: { declaration?: string }) {
   return (
     <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
       <PageHeader
-        kicker="OPERATIONS"
+        kicker="MYFINANCES"
         title="CUSTOMS FINANCE"
         sub="What was estimated, worked out by the broker, assessed by customs and paid, side by side."
       />

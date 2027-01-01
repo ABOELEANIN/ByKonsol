@@ -41,5 +41,8 @@ const PAGES: Record<string, Area> = {
 }
 export const levelOf = (work: Work | undefined, area: Area) => work?.[area] ?? 0
 /** Whether a work role opens this page of the menu */
-export const workOpens = (work: Work | undefined, href: string) => !!PAGES[href] && levelOf(work, PAGES[href]) > 0
+export function workOpens(work: Work | undefined, href: string) {
+  const area = PAGES[href.split('?')[0]]
+  return !!area && levelOf(work, area) > 0
+}
 export const areaOf = (page: string) => PAGES[page]

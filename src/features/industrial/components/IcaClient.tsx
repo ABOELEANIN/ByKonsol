@@ -46,7 +46,7 @@ export function IcaClient() {
   return (
     <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
       <PageHeader
-        kicker="INDUSTRIAL COMPLIANCE"
+        kicker="MYCOMPLIANCE"
         title="INDUSTRIAL CONTROL AUTHORITY (ICA)"
         sub="How much material a product uses: your own standard, what was submitted, what the authority accepted, and what the factory really used."
       />

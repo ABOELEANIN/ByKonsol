@@ -24,7 +24,7 @@ export function OriginClient() {
   return (
     <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
       <PageHeader
-        kicker="OPERATIONS"
+        kicker="MYCOMPLIANCE"
         title="PROOF OF ORIGIN"
         sub="Certificates and declarations of origin, and which trade agreements a product meets."
       />

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Values } from '@/features/customs/fields'
+import { NO_CHOICE } from '../lib/choice'
 import { usePapers } from '@/features/customs/papers'
 import { createClient } from '@/infra/supabase/client'
 import type { Json } from '@/infra/supabase/database.types'
@@ -26,7 +27,7 @@ export type Part =
   | 'HISTORY'
 
 /** The page CUSTOMS FILES: the list, one open file, and every change that can be made */
-export function useFiles(flash: (msg: string, ok?: boolean) => void) {
+export function useFiles(flash: (msg: string, ok?: boolean) => void, way = '') {
   const db = useMemo(() => createClient(), [])
   const [home, setHome] = useState<Home | null>(null)
   const [file, setFile] = useState<CustomsFile | null>(null)
@@ -35,6 +36,7 @@ export function useFiles(flash: (msg: string, ok?: boolean) => void) {
   const [tab, setTab] = useState<Tab>('FILES')
   const [part, setPart] = useState<Part>('ROUTE')
   const [busy, setBusy] = useState(false)
+  const [only, setOnly] = useState({ ...NO_CHOICE, way })
   const [movement, setMovement] = useState<Values>({})
   const [item, fact] = [useWindow<Values>(), useWindow<Values>()]
 
@@ -87,7 +89,25 @@ export function useFiles(flash: (msg: string, ok?: boolean) => void) {
   }
   return {
     ...work,
-    ...{ flash, home, file, rules, why, load, tab, part, setPart, busy, movement, papers, item, fact, showRules },
+    ...{
+      flash,
+      home,
+      file,
+      rules,
+      why,
+      load,
+      tab,
+      part,
+      setPart,
+      busy,
+      movement,
+      papers,
+      item,
+      fact,
+      showRules,
+      only,
+      setOnly,
+    },
     showFiles: () => setTab('FILES'),
     showRegister: () => setTab('REGISTER'),
     showProfile: () => setTab('PROFILE'),

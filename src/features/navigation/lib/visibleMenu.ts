@@ -35,23 +35,28 @@ export function visibleMenu({ role, canBuildProcesses, customsOn, allows, work, 
     (!i.href.startsWith('/customs') || customsOn) &&
     (!i.href.startsWith('/provider/') || !!provider?.some(kind => PORTAL[kind] === i.href)) &&
     allows(i.href)
-  const admin = role === 'super_admin' || role === 'portal_admin'
-  const groups = GROUPS.map(g => ({
-    ...g,
-    label: g.key === 'data' && admin ? 'ALL ORGANIZATIONS DATA' : g.label,
-    items: g.items.filter(can),
-  }))
+  const groups = GROUPS.map(g => ({ ...g, items: g.items.filter(can) }))
+  /** A page in the group or in a group inside it */
+  const filled = (key: string): boolean =>
+    groups.some(g => (g.key === key && g.items.length > 0) || (g.parent === key && filled(g.key)))
   return {
     pages: [...platformItems, ...navItems, ...adminItems].filter(can),
     top: TOP.filter(can),
-    groups: groups.filter(g => g.items.length > 0 || groups.some(x => x.parent === g.key && x.items.length > 0)),
+    groups: groups.filter(g => filled(g.key)),
   }
 }
 
-/** Whether a line of the menu is the open page: with a page and one below it in the menu, only the lower one is. */
+/** Whether a line of the menu is the open page. Only one line is: the one that openPage found. */
 export const isOpenPage = (path: string, href: string, page: NavItem | undefined) =>
-  isActive(path, href) && !(page && page.href.length > href.length && page.href.startsWith(href + '/'))
+  page ? page.href === href : isActive(path, href)
 
-/** The page of the menu that is open: the longest address that fits. */
-export const openPage = (path: string, pages: NavItem[]) =>
-  pages.filter(i => path === i.href || path.startsWith(i.href + '/')).sort((a, b) => b.href.length - a.href.length)[0]
+/** Whether an address of the menu leads to the open page. One with a part behind the "?" fits only while that part shows. */
+function leadsTo(href: string, path: string, asked: URLSearchParams) {
+  const [page, part] = href.split('?')
+  if (!part) return path === page || path.startsWith(page + '/')
+  return path === page && [...new URLSearchParams(part)].every(([name, value]) => asked.get(name) === value)
+}
+
+/** The page of the menu that is open: the longest address that fits. `asked` = what stands behind the "?". */
+export const openPage = (path: string, pages: NavItem[], asked = '') =>
+  pages.filter(i => leadsTo(i.href, path, new URLSearchParams(asked))).sort((a, b) => b.href.length - a.href.length)[0]

@@ -1,4 +1,4 @@
-import { usePathname } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAppearance } from '@/features/appearance'
 import {
@@ -92,6 +92,7 @@ function usePhoneMenu(path: string) {
 /** The side menu of this person: what is in it, and whether it is pinned, open or slid in. */
 export function useSideMenu(role: Role, canBuildProcesses: boolean, work?: Work, provider?: string[]) {
   const path = usePathname()
+  const asked = useSearchParams().toString()
   const customsOn = useCustomsOn()
   const features = useFeatures()
   const modulesOff = useModulesOff()
@@ -107,12 +108,12 @@ export function useSideMenu(role: Role, canBuildProcesses: boolean, work?: Work,
   useModuleBadgeSplit(pages.map(p => p.href))
   const layout = useNavLayout()
   const pin = usePin()
-  const phone = usePhoneMenu(path)
+  const phone = usePhoneMenu(`${path}?${asked}`)
   return {
     path,
     /** without a saved layout: the built-in menu */
     tree: buildTree(layout || [], top, groups, GROUPS),
-    page: openPage(path, pages),
+    page: openPage(path, pages, asked),
     ...useOpenGroups(),
     ...pin,
     ...phone,

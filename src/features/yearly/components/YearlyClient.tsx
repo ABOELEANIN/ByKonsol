@@ -37,7 +37,7 @@ export function YearlyClient() {
   return (
     <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
       <PageHeader
-        kicker="INDUSTRIAL COMPLIANCE"
+        kicker="MYCOMPLIANCE"
         title="YEARLY RECONCILIATION"
         sub="Fiscal years, what was really used against what the authority accepts, and the yearly report to customs with its papers."
       />

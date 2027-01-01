@@ -72,7 +72,7 @@ export function ConnectionsClient() {
   return (
     <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
       <PageHeader
-        kicker="MY ORGANIZATION DATA"
+        kicker="SHARED DATA"
         title="CONNECTIONS"
         sub="Two connected Portal Customers see the orders between them, and nothing else of each other."
       />

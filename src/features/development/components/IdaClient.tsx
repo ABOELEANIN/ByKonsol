@@ -54,7 +54,7 @@ export function IdaClient() {
   return (
     <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
       <PageHeader
-        kicker="INDUSTRIAL COMPLIANCE"
+        kicker="MYCOMPLIANCE"
         title="INDUSTRIAL DEVELOPMENT AUTHORITY (IDA)"
         sub="Licences and registers of the factory, registered products and capacity, what has to be imported, and how much of a product is local."
       />

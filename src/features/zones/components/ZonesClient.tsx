@@ -48,7 +48,7 @@ export function ZonesClient({ zone }: { zone: Zone }) {
   return (
     <ZoneOfPage.Provider value={zone}>
       <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
-        <PageHeader kicker="OPERATIONS" title={PAGE[zone].title} sub={PAGE[zone].sub} />
+        <PageHeader kicker="MYCUSTOMS" title={PAGE[zone].title} sub={PAGE[zone].sub} />
         {!m.home ? (
           <Waiting why={m.why} again={m.load} />
         ) : (

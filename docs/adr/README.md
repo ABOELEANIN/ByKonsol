@@ -118,5 +118,6 @@ supersedes it.
 | [0110](0110-reconciliation.md)                                       | Eleven reconciliations on one page in fifteen statuses, read from where the work is done; the statement of the bank for a guarantee | Accepted |
 | [0111](0111-customs-finance.md)                                      | Estimate, broker, customs and payment of every tax stay side by side; payments, customs values and versions have their own records  | Accepted |
 | [0112](0112-customs-dashboard.md)                                    | Key figures and reports of customs are read, never stored; a figure without its data is never zero; reminders in six named periods  | Accepted |
+| [0113](0113-menu-of-five-areas.md)                                   | The menu has five areas; a line can open one part of a page and follows its module; three more steps are on OPEN STEPS              | Accepted |
 
 Template: copy [`template.md`](template.md).

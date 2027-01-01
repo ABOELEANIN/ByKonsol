@@ -165,10 +165,19 @@ describe('the lists of a tab', () => {
     expect([box[0][1].v, box[0][3].v, box[0][8].w]).toEqual([
       ...['CONTAINER', '1,200.5', 'Customs has not released its declaration'],
     ])
-    const tax = { id: 1, declaration: 'd', tax: 'VAT', amount: 10, currency: 'EGP', estimate: true, paid: null }
-    const assessed = cells('ASSESSMENT', { rows: [tax, { ...tax, no: 'D-1', paid: 10, estimate: false }], events: [] })
-    expect([assessed[0][0].w, assessed[0][4].w]).toEqual(['DECLARATION WITHOUT A NUMBER', 'Estimate'])
-    expect([assessed[1][0].v, assessed[1][4].v]).toEqual(['D-1', '10 EGP'])
+    const tax = {
+      id: 1,
+      declaration: 'd',
+      tax: 'VAT',
+      estimated: 9,
+      broker: null,
+      amount: 10,
+      currency: 'EGP',
+      paid: null,
+    }
+    const assessed = cells('ASSESSMENT', { rows: [tax, { ...tax, no: 'D-1', paid: 10 }], events: [] })
+    expect([assessed[0][0].w, assessed[0][3].v]).toEqual(['DECLARATION WITHOUT A NUMBER', '9 EGP'])
+    expect([assessed[1][0].v, assessed[1][5].v, assessed[1][6].v]).toEqual(['D-1', '10 EGP', '10 EGP'])
   })
   it('show missing registrations only when there are some', () => {
     expect(tablesOf('APPROVALS', { rows: [], registers: [] })).toHaveLength(2)

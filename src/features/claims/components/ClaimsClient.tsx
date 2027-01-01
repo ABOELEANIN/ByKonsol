@@ -1,5 +1,7 @@
 'use client'
 import dynamic from 'next/dynamic'
+import { useSearchParams } from 'next/navigation'
+import { useEffect } from 'react'
 import { PageHeader, useToast } from '@/shared/ui/kit'
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { Tabs } from '@/shared/ui/register'
@@ -79,11 +81,21 @@ function Content({ m, home, flash }: Part) {
 /** GUARANTEES & CLAIMS: what customs holds, what customs owes, and by when something has to be done */
 export function ClaimsClient({ tab }: { tab?: string }) {
   const { flash, node } = useToast()
-  const m = useClaims(flash, TABS.find(([code]) => code === tab)?.[0])
+  const named = useSearchParams()?.get('tab') ?? tab
+  const asked = TABS.find(([code]) => code === named)?.[0] ?? 'OVERVIEW'
+  const m = useClaims(flash, asked)
+  const { setTab } = m
+  // another line of the menu leads to another tab of this page
+  useEffect(() => setTab(asked), [setTab, asked])
+  /** The address names the tab, so that the menu marks its line */
+  const go = (to: Tab) => {
+    setTab(to)
+    window.history.replaceState(null, '', `/customs/claims?tab=${to}`)
+  }
   return (
     <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
       <PageHeader
-        kicker="OPERATIONS"
+        kicker="MYFINANCES"
         title="GUARANTEES & CLAIMS"
         sub="Customs guarantees, duty that was paid, claims for duty back and export support, and the days that count."
       />
@@ -92,7 +104,7 @@ export function ClaimsClient({ tab }: { tab?: string }) {
       ) : (
         <>
           <NoAnswer why={m.why} again={m.load} />
-          <Tabs tabs={TABS} at={m.tab} go={m.setTab} />
+          <Tabs tabs={TABS} at={m.tab} go={go} />
           <Content m={m} home={m.home} flash={flash} />
         </>
       )}

@@ -35,7 +35,7 @@ export function ComplianceRegister() {
   return (
     <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
       <PageHeader
-        kicker="OPERATIONS"
+        kicker="MYCOMPLIANCE"
         title="COMPLIANCE & DISPUTES"
         sub="Every open point with customs in one list, each dispute with its case file, findings and corrective actions."
       />

@@ -47,7 +47,7 @@ export function TransitClient() {
   return (
     <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
       <PageHeader
-        kicker="CUSTOMS"
+        kicker="MYCUSTOMS"
         title="TRANSIT"
         sub="Goods that travel under customs control from one customs office to another: what is on the way, and what should have arrived."
       />

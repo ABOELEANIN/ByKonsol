@@ -1,10 +1,10 @@
-import { useState } from 'react'
-import { ofExport, PROCEDURES, SCENARIOS, wordOf } from '@/features/customs/names'
+import { PROCEDURES, SCENARIOS, WAYS, wordOf } from '@/features/customs/names'
 import { Facts } from '@/features/development/parts'
 import { todayIso } from '@/shared/lib/format'
 import { Btn, C, Empty, Select, Td } from '@/shared/ui/kit'
 import { Card, Hint, nowrap, num, Table, Value, Word } from '@/shared/ui/register'
 import type { Loaded } from '../hooks/useFiles'
+import { chosen, NO_CHOICE, type Choice } from '../lib/choice'
 import { isLate, summary, type Listed, say } from '../lib/files'
 import { isDeclared, standOf } from '../lib/whole'
 import { PURPOSES, ROUTES, STEPS } from '../lib/words'
@@ -85,12 +85,12 @@ function Row({ f, m }: { f: Listed; m: Loaded }) {
   )
 }
 
-const NO_CHOICE = { procedure: '', scenario: '' }
 const CHOICES = [
+  { key: 'way', all: 'Imports and exports', options: WAYS },
   { key: 'procedure', all: 'All procedures', options: PROCEDURES },
   { key: 'scenario', all: 'All export scenarios', options: SCENARIOS },
 ] as const
-function Filter({ of, set }: { of: typeof NO_CHOICE; set: (to: typeof NO_CHOICE) => void }) {
+function Filter({ of, set }: { of: Choice; set: (to: Choice) => void }) {
   return (
     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', padding: '0 14px 12px' }}>
       {CHOICES.map(c => (
@@ -104,7 +104,7 @@ function Filter({ of, set }: { of: typeof NO_CHOICE; set: (to: typeof NO_CHOICE)
           />
         </div>
       ))}
-      {(of.procedure || of.scenario) && (
+      {Object.values(of).some(Boolean) && (
         <Btn small variant="ghost" onClick={() => set(NO_CHOICE)}>
           SHOW ALL
         </Btn>
@@ -116,8 +116,7 @@ function Filter({ of, set }: { of: typeof NO_CHOICE; set: (to: typeof NO_CHOICE)
 /** The work queue: every customs file, the open ones first */
 export function FilesList({ m }: { m: Loaded }) {
   const { files } = m.home
-  const [only, setOnly] = useState(NO_CHOICE)
-  const shown = files.filter(f => ofExport(f, only))
+  const shown = chosen(files, m.only)
   const s = summary(files, todayIso())
   return (
     <Card title="CUSTOMS FILES">
@@ -132,7 +131,7 @@ export function FilesList({ m }: { m: Loaded }) {
           ]}
         />
       </div>
-      {files.length > 0 && <Filter of={only} set={setOnly} />}
+      {files.length > 0 && <Filter of={m.only} set={m.setOnly} />}
       {files.length ? (
         <Table list="customs-files" heads={HEADS}>
           {shown.map(f => (

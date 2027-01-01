@@ -83,10 +83,10 @@ const event = {
 let server: ReturnType<typeof fakeDb>
 let page: Awaited<ReturnType<typeof partOf<object>>>
 afterEach(() => page?.leave())
-async function open(file: Partial<CustomsFile> | null, more: object = {}) {
+async function open(file: Partial<CustomsFile> | null, more: object = {}, way = '') {
   server = fakeDb({ 'rpc.fn_file_home': HOME, 'rpc.fn_file_get': { ...FILE, ...file }, ...more })
   client.db = server.db
-  page = await partOf(FilesClient, {})
+  page = await partOf<object>(FilesClient, { way })
   if (file) await page.press('OPEN')
 }
 const sent = (fn: string) => server.last(`rpc.${fn}`, 'call')
@@ -98,6 +98,12 @@ describe('the list', () => {
     expect(page.text()).toContain('DEMO-FIN-FCL-0001 / 1')
     expect(page.text()).toContain('Held by an authority')
     expect(summary(HOME.files, '2026-12-03')).toEqual({ open: 2, before: 1, atCustoms: 1, held: 1, late: 1 })
+  })
+  it('shows only the exports when the menu asks for them, until SHOW ALL', async () => {
+    await open(null, {}, 'EXPORT')
+    expect(page.text()).not.toContain('DEMO-FIN-FCL-0001 / 1')
+    await page.press('SHOW ALL')
+    expect(page.text()).toContain('DEMO-FIN-FCL-0001 / 1')
   })
   it('says that only a shipment opens a file, and why nothing came', async () => {
     await open(null, { 'rpc.fn_file_home': { ...HOME, files: [] } })

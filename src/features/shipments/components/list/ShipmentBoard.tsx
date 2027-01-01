@@ -97,15 +97,17 @@ type Props = {
   wanted: string
   /** The number that a link asked for: it stands in the search, and its line is open */
   find?: string
+  /** The flow that the address asks for: FIN, FOU, LIN, LOU, or empty for all */
+  module?: string
   whole: boolean
 }
 /** SHIPMENTS: a tab for each status, and under it its shipments, which open on what has to be done */
-export function ShipmentBoard({ first, shared, bookings = [], toShip, wanted, find = '', whole }: Props) {
+export function ShipmentBoard({ first, shared, bookings = [], toShip, wanted, find = '', module, whole }: Props) {
   const { flash, node } = useToast()
   const moved = useCallback(() => flash('Saved. It went on to its next status.'), [flash])
   const own = first.tabs.length + countOf(toShip)
   const ours = new Set([...shared.map(s => s.shipment_id), ...bookings.map(b => b.id)]).size
-  const m = useBoard(first, startOf({ wanted, find, own, shared: ours }), moved, find)
+  const m = useBoard(first, startOf({ wanted, find, own, shared: ours }), moved, { find, module })
   const orders = useToShip(toShip, m.query)
   return (
     <>

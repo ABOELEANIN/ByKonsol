@@ -32,7 +32,7 @@ export function ContractsClient({ tenantId, isAdmin, tariffs = false }: Props) {
   return (
     <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
       <PageHeader
-        kicker="MY ORGANIZATION DATA"
+        kicker="SHARED DATA"
         title={t.title}
         sub={t.sub}
         right={<Btn onClick={() => m.setForm(newContract(tariffs))}>{t.add}</Btn>}

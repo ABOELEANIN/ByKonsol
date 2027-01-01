@@ -59,7 +59,7 @@ export function TraceClient() {
   return (
     <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
       <PageHeader
-        kicker="CUSTOMS CONTROL"
+        kicker="MYCOMPLIANCE"
         title="MATERIAL TRACE"
         sub="The way of every lot, from its purchase order through customs and production to the export and the books, and back."
       />

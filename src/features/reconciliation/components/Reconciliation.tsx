@@ -37,7 +37,7 @@ export function Reconciliation() {
   return (
     <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
       <PageHeader
-        kicker="OPERATIONS"
+        kicker="MYCOMPLIANCE"
         title="CUSTOMS RECONCILIATION"
         sub="What is still open in each reconciliation. The work is done on the page of each one, and nothing is counted twice."
       />

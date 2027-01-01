@@ -47,15 +47,16 @@ const ButtonLink = ({ may, href, children }: { may: boolean | null; href: string
 
 const NOTHING: Board = { tab: 'TRIGGER', size: 1, tabs: [], rows: [] }
 
-type Asked = { tab?: string | string[]; find?: string | string[] }
+type Asked = { tab?: string | string[]; find?: string | string[]; module?: string | string[] }
 const one = (value?: string | string[]) => (typeof value === 'string' ? value : '')
+const flow = (value?: string | string[]) => (/^(FIN|FOU|LIN|LOU)$/.test(one(value)) ? one(value) : '')
 
 export default async function ShipmentsPage(props: { searchParams: Promise<Asked> }) {
   const asked = await props.searchParams
-  const [wanted, find] = [one(asked.tab), one(asked.find)]
+  const [wanted, find, module] = [one(asked.tab), one(asked.find), flow(asked.module)]
   const supabase = await createClient()
   const [list, toShip, shared, booked, mayCreate, plans, me] = await Promise.all([
-    shipmentBoard(supabase, { tab: ['SHARED', 'ORDERS'].includes(wanted) ? '' : wanted, search: find }),
+    shipmentBoard(supabase, { tab: ['SHARED', 'ORDERS'].includes(wanted) ? '' : wanted, search: find, module }),
     ordersToShip(supabase, { search: find }),
     shipmentsSharedWithMe(supabase),
     myBookings(supabase),
@@ -119,7 +120,7 @@ export default async function ShipmentsPage(props: { searchParams: Promise<Asked
         shared={needed(shared) ?? []}
         bookings={needed(booked) ?? []}
         toShip={recordOf<ToShip>(needed(toShip))}
-        {...{ wanted, find }}
+        {...{ wanted, find, module }}
         whole={mayOpenWholeRequest(me)}
       />
     </div>

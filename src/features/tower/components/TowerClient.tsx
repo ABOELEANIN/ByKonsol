@@ -89,7 +89,7 @@ export function TowerClient() {
   return (
     <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
       <PageHeader
-        kicker="CUSTOMS CONTROL"
+        kicker="MYCUSTOMS"
         title="CONTROL TOWER"
         sub="What is open at customs, each amount by its own kind and currency. Amounts of different kinds are never added."
       />

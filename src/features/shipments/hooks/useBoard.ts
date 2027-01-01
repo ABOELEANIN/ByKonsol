@@ -8,10 +8,16 @@ import { ORDERS, SHARED, type Board, type BoardQuery } from '../lib/board'
 /** These tabs show another list than the shipments of the board */
 const ELSEWHERE = [ORDERS, SHARED]
 
+/** The address of the list, so that the menu marks the flow that shows and a link opens the same list again */
+const addressOf = (tab: string, module: string) =>
+  `/shipments?tab=${encodeURIComponent(tab)}${module && `&module=${module}`}`
+
+type Asked = { find?: string; module?: string }
+
 /** The page SHIPMENTS: the chosen tab, module, search and page, and which shipment is open. `first` comes with the page. */
-export function useBoard(first: Board, wanted: string, moved: () => void, find = '') {
+export function useBoard(first: Board, wanted: string, moved: () => void, { find = '', module = '' }: Asked = {}) {
   const [board, setBoard] = useState(first)
-  const [query, setQuery] = useState<BoardQuery>({ tab: first.tab, module: '', search: find, page: 1 })
+  const [query, setQuery] = useState<BoardQuery>({ tab: first.tab, module, search: find, page: 1 })
   const [other, setOther] = useState(ELSEWHERE.includes(wanted) ? wanted : '')
   const [open, setOpen] = useState(() => first.rows.find(r => find && r.ref === find)?.id ?? '')
   const [why, setWhy] = useState('')
@@ -47,13 +53,19 @@ export function useBoard(first: Board, wanted: string, moved: () => void, find =
   useEffect(() => {
     if (seen.current === first) return
     seen.current = first
-    void again()
-  }, [first, again])
+    if (module === now.current.query.module) return void again()
+    // the menu asked for another flow: the page has read its list already
+    setBoard(first)
+    setQuery({ tab: first.tab, module, search: '', page: 1 })
+    setOther('')
+    setOpen('')
+  }, [first, again, module])
 
   /** Another tab, filter or page; a search waits until the person stops typing */
   const typing = useRef<ReturnType<typeof setTimeout>>(undefined)
   const ask = (more: Partial<BoardQuery>) => {
     const q = { ...query, page: 1, ...more }
+    if (more.module !== undefined) window.history.replaceState(null, '', addressOf(other || q.tab, q.module))
     setQuery(q)
     setOpen('')
     clearTimeout(typing.current)
@@ -61,7 +73,7 @@ export function useBoard(first: Board, wanted: string, moved: () => void, find =
   }
   useEffect(() => () => clearTimeout(typing.current), [])
   const go = (tab: string) => {
-    window.history.replaceState(null, '', `/shipments?tab=${encodeURIComponent(tab)}`)
+    window.history.replaceState(null, '', addressOf(tab, query.module))
     const elsewhere = ELSEWHERE.includes(tab)
     setOther(elsewhere ? tab : '')
     if (!elsewhere) ask({ tab })

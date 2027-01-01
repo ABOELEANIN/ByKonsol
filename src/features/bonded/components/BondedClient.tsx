@@ -20,7 +20,7 @@ export function BondedClient() {
   return (
     <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
       <PageHeader
-        kicker="CUSTOMS"
+        kicker="MYCUSTOMS"
         title="CUSTOMS BONDED WAREHOUSES"
         sub="Goods that wait in a public or private customs warehouse: where they are, how long they may stay, and what a count found."
       />

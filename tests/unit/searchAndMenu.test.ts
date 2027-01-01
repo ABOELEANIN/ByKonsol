@@ -9,10 +9,14 @@ import { SEARCH_RECENT_KEY } from '@/infra/cache/privateKeys'
 import { fakeDb } from './support/fakeDb'
 import { partOf } from './support/part'
 
-const backend = vi.hoisted(() => ({ is: null as unknown, path: '/shipments' }))
+const backend = vi.hoisted(() => ({ is: null as unknown, path: '/shipments', asked: '' }))
 const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn(), prefetch: vi.fn() }))
 vi.mock('@/infra/supabase/client', () => ({ createClient: () => backend.is }))
-vi.mock('next/navigation', () => ({ useRouter: () => router, usePathname: () => backend.path }))
+vi.mock('next/navigation', () => ({
+  useRouter: () => router,
+  usePathname: () => backend.path,
+  useSearchParams: () => new URLSearchParams(backend.asked),
+}))
 
 let server: ReturnType<typeof fakeDb>
 let page: Omit<Awaited<ReturnType<typeof partOf>>, 'show'>
@@ -21,7 +25,7 @@ beforeEach(() => {
   server = fakeDb()
   const auth = { ...server.db.auth, getUserIdentities: async () => ({ data: { identities: [] }, error: null }) }
   backend.is = { ...server.db, auth }
-  backend.path = '/shipments'
+  Object.assign(backend, { path: '/shipments', asked: '' })
   phone = false
   localStorage.clear()
   Object.values(router).forEach(go => go.mockClear())
@@ -141,6 +145,14 @@ it('the menu shows only what this person may open; the group of the open page ca
   expect(pages().length).toBeLessThan(before)
   const kept = Object.values(JSON.parse(localStorage.getItem('byk-side-groups') || '{}'))
   expect(kept).toContain(false)
+})
+
+it('a line for one flow is marked while the page shows that flow', async () => {
+  backend.asked = 'tab=TRIGGER&module=FOU'
+  await menu('logistics_manager')
+  await page.unfold()
+  const marked = [...side().querySelectorAll<HTMLElement>('nav a')].filter(a => a.style.background.startsWith('rgba'))
+  expect(marked.map(a => a.getAttribute('href'))).toEqual(['/shipments?module=FOU'])
 })
 
 it('an unpinned menu is a rail that opens under the pointer, and stays so the next time', async () => {
