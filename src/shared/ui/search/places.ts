@@ -27,6 +27,7 @@ export const PAGES: Hit[] = [
   ['Appearance Settings', '/settings?open=appearance', 'theme colours dark light font text size'],
   ['My MAP Settings', '/settings?open=my-map', 'map day night routes'],
   ['Order Entry Settings', '/settings?open=order-entry', 'po so manual source upload'],
+  ['Module Settings', '/settings?open=modules', 'modules switch on off logistics customs compliance finance'],
   ['Logistics Modules', '/settings?open=logistics-modules', 'settings switch on off FOU FIN LOU LIN'],
   ['Customs Modules', '/settings?open=customs-modules', 'settings switch on off FNL TAD DRW FZN EZN TMP BWH TRN'],
   ['Compliance Modules', '/settings?open=compliance', 'settings switch on off IDA ICA QIZ COO'],

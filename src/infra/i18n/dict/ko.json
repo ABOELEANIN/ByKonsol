@@ -15690,5 +15690,8 @@
   "These goods are in a claim, a proof of origin or a QIZ period already. Their value stays.": "이 상품은 이미 청구, 원산지 증명 또는 QIZ 기간에 있습니다. 금액은 그대로 유지됩니다.",
   "This declaration number belongs to another shipment": "이 신고 번호는 다른 선적의 것입니다",
   "This shipment needs no declaration here": "이 선적은 여기서 신고가 필요하지 않습니다",
-  "Last days of compliance and finance": "규정 준수와 재무의 마지막 날"
+  "Last days of compliance and finance": "규정 준수와 재무의 마지막 날",
+  "MODULE SETTINGS": "모듈 설정",
+  "The modules of the organization stand in four groups. Open a group to switch its modules on and off.": "조직의 모듈은 네 그룹으로 나뉩니다. 그룹을 열어 모듈을 켜고 끄세요.",
+  "Module Settings": "모듈 설정"
 }

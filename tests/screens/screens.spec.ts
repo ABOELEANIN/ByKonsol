@@ -12686,7 +12686,7 @@ test('SETTINGS: cards that open and close on one page, and the big screens in th
   for (const part of [/^GOOGLE SIGN-IN/, /^MY EMAIL/, /^HOW IT WORKS/, /^WECOM CONNECTION/])
     await expect(main.getByText(part)).toBeVisible()
   await openCards(page, 'USER MODULE SETTINGS')
-  await openCards(page, 'DOCUMENT SETTINGS', 'MAIL', 'ORDER ENTRY SETTINGS', 'CUSTOMS MODULES')
+  await openCards(page, 'DOCUMENT SETTINGS', 'MAIL', 'ORDER ENTRY SETTINGS', 'MODULE SETTINGS', 'CUSTOMS MODULES')
   await openCards(page, 'GOODS & SERVICES ENTRY SETTINGS', 'BOM ENTRY SETTINGS')
   await openCards(page, 'EXTERNAL ORGANIZATION ENTRY SETTINGS', 'LOCATIONS & SITES ENTRY SETTINGS')
   await openCards(
@@ -12721,9 +12721,10 @@ test('settings of every organization: the Portal Super Admin sees each card and 
   const flip = (name: string) => main.getByRole('switch', { name, exact: true })
   for (const card of ['ACCOUNT', 'SYSTEM', 'APPEARANCE', 'EXCHANGE RATE', 'ORDER ENTRY'])
     await expect(main.getByRole('button', { name: `${card} SETTINGS`, exact: true })).toBeVisible()
-  for (const group of ['LOGISTICS', 'CUSTOMS'])
-    await expect(main.getByRole('button', { name: `${group} MODULES`, exact: true })).toBeVisible()
-  await expect(main.getByRole('button', { name: 'COMPLIANCE SETTINGS' })).toHaveCount(0)
+  // one card for the modules: its groups show when it is open
+  await expect(main.getByRole('button', { name: /(LOGISTICS|CUSTOMS|COMPLIANCE|FINANCE) MODULES/ })).toHaveCount(0)
+  await openCards(page, 'MODULE SETTINGS')
+  await expect(main.getByRole('button', { name: /(LOGISTICS|CUSTOMS) MODULES/ })).toHaveCount(2)
   await openCards(page, 'DOCUMENT SETTINGS', 'MAIL')
   await expect(flip('DOCUMENT SETTINGS')).toBeVisible()
 
@@ -12837,7 +12838,7 @@ test('order entry, compliance modules: a refusal is told, one way of entering st
 }) => {
   await signIn(page, 'other_manager')
   await page.goto(addr('/settings'))
-  await openCards(page, 'ORDER ENTRY SETTINGS', 'CUSTOMS MODULES')
+  await openCards(page, 'ORDER ENTRY SETTINGS', 'MODULE SETTINGS', 'CUSTOMS MODULES')
   const main = page.getByRole('main')
   const flip = (name: string) => main.getByRole('switch', { name, exact: true })
   const save = main.getByRole('button', { name: 'SAVE', exact: true })
@@ -12863,7 +12864,7 @@ test('order entry, compliance modules: a refusal is told, one way of entering st
   await expect(save).toBeVisible()
 
   // customs first, then what is built on it
-  await openCards(page, 'CUSTOMS MODULES')
+  await openCards(page, 'MODULE SETTINGS', 'CUSTOMS MODULES')
   const customs = flip('Customs')
   await expect(customs).toBeVisible()
   if ((await customs.getAttribute('aria-checked')) === 'true') {

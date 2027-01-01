@@ -15690,5 +15690,8 @@
   "These goods are in a claim, a proof of origin or a QIZ period already. Their value stays.": "Ces marchandises sont déjà dans une demande, une preuve d’origine ou une période QIZ. Leur valeur reste.",
   "This declaration number belongs to another shipment": "Ce numéro de déclaration appartient à une autre expédition",
   "This shipment needs no declaration here": "Cette expédition n’a pas besoin de déclaration ici",
-  "Last days of compliance and finance": "Derniers jours de la conformité et de la finance"
+  "Last days of compliance and finance": "Derniers jours de la conformité et de la finance",
+  "MODULE SETTINGS": "PARAMÈTRES DES MODULES",
+  "The modules of the organization stand in four groups. Open a group to switch its modules on and off.": "Les modules de l’organisation sont répartis en quatre groupes. Ouvrez un groupe pour activer ou désactiver ses modules.",
+  "Module Settings": "Paramètres des modules"
 }

@@ -15690,5 +15690,8 @@
   "These goods are in a claim, a proof of origin or a QIZ period already. Their value stays.": "Bu mallar zaten bir talepte, menşe kanıtında veya QIZ döneminde. Değerleri aynı kalır.",
   "This declaration number belongs to another shipment": "Bu beyanname numarası başka bir sevkiyata ait",
   "This shipment needs no declaration here": "Bu sevkiyat burada beyanname gerektirmez",
-  "Last days of compliance and finance": "Uyum ve finansın son günleri"
+  "Last days of compliance and finance": "Uyum ve finansın son günleri",
+  "MODULE SETTINGS": "MODÜL AYARLARI",
+  "The modules of the organization stand in four groups. Open a group to switch its modules on and off.": "Kuruluşun modülleri dört grupta yer alır. Modüllerini açıp kapatmak için bir grubu açın.",
+  "Module Settings": "Modül Ayarları"
 }

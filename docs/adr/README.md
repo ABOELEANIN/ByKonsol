@@ -132,5 +132,6 @@ supersedes it.
 | [0124](0124-vehicles-by-variant-code.md)                             | 2,216 vehicles by variant code, in place of the trucks TMN, DBB, JMB, TRO and TRC                                                   | Accepted |
 | [0125](0125-pictures-of-vehicles-by-code.md)                         | The picture of a vehicle is found by its code                                                                                       | Accepted |
 | [0127](0127-compliance-and-finance-without-customs.md)               | The compliance and finance modules work without Customs                                                                             | Accepted |
+| [0128](0128-one-card-for-the-modules.md)                             | One card for the settings of all modules                                                                                            | Accepted |
 
 Template: copy [`template.md`](template.md).

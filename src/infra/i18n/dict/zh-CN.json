@@ -15690,5 +15690,8 @@
   "These goods are in a claim, a proof of origin or a QIZ period already. Their value stays.": "这些货物已在申请、原产地证明或 QIZ 期间中。其金额保持不变。",
   "This declaration number belongs to another shipment": "此报关单号属于另一票货运",
   "This shipment needs no declaration here": "此货运在这里不需要报关单",
-  "Last days of compliance and finance": "合规与财务的最后期限"
+  "Last days of compliance and finance": "合规与财务的最后期限",
+  "MODULE SETTINGS": "模块设置",
+  "The modules of the organization stand in four groups. Open a group to switch its modules on and off.": "组织的模块分为四组。打开一组即可开启或关闭其中的模块。",
+  "Module Settings": "模块设置"
 }

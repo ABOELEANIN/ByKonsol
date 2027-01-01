@@ -15690,5 +15690,8 @@
   "These goods are in a claim, a proof of origin or a QIZ period already. Their value stays.": "यह माल पहले से किसी दावे, मूल के प्रमाण या QIZ अवधि में है। इसका मूल्य वही रहता है।",
   "This declaration number belongs to another shipment": "यह घोषणा संख्या किसी दूसरे शिपमेंट की है",
   "This shipment needs no declaration here": "इस शिपमेंट को यहाँ घोषणा की ज़रूरत नहीं है",
-  "Last days of compliance and finance": "अनुपालन और वित्त की अंतिम तिथियाँ"
+  "Last days of compliance and finance": "अनुपालन और वित्त की अंतिम तिथियाँ",
+  "MODULE SETTINGS": "मॉड्यूल सेटिंग्स",
+  "The modules of the organization stand in four groups. Open a group to switch its modules on and off.": "संगठन के मॉड्यूल चार समूहों में हैं। किसी समूह के मॉड्यूल चालू या बंद करने के लिए उसे खोलें।",
+  "Module Settings": "मॉड्यूल सेटिंग्स"
 }

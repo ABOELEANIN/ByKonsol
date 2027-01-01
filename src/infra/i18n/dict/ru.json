@@ -15690,5 +15690,8 @@
   "These goods are in a claim, a proof of origin or a QIZ period already. Their value stays.": "Эти товары уже есть в заявке, подтверждении происхождения или периоде QIZ. Их стоимость остаётся.",
   "This declaration number belongs to another shipment": "Этот номер декларации принадлежит другой отправке",
   "This shipment needs no declaration here": "Этой отправке декларация здесь не нужна",
-  "Last days of compliance and finance": "Последние дни по соответствию и финансам"
+  "Last days of compliance and finance": "Последние дни по соответствию и финансам",
+  "MODULE SETTINGS": "НАСТРОЙКИ МОДУЛЕЙ",
+  "The modules of the organization stand in four groups. Open a group to switch its modules on and off.": "Модули организации разделены на четыре группы. Откройте группу, чтобы включать и отключать её модули.",
+  "Module Settings": "Настройки модулей"
 }

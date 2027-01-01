@@ -37,12 +37,14 @@ it('modules that cannot be read are told, not hidden', async () => {
   expect(page.text()).toContain('Drawback')
 })
 
-it('each group of modules has its own card, with its own modules', async () => {
+it('one card holds the groups of modules, each with its own modules', async () => {
   await open({ ...list(true), flows: [{ code: 'FIN', name: 'Foreign inbound', enabled: true }] })
-  const cards = [...page.at.querySelectorAll('section')].map(card => [
+  const cards = [...page.at.querySelectorAll('section section')].map(card => [
     card.querySelector('button')?.textContent,
     ...[...card.querySelectorAll('[role=switch]')].map(x => x.getAttribute('aria-label')),
   ])
+  expect(page.at.querySelectorAll('section:not(section section)')).toHaveLength(1)
+  expect(page.at.querySelector('button')?.textContent).toBe('MODULE SETTINGS')
   expect(cards).toEqual([
     ['LOGISTICS MODULES', 'Foreign inbound'],
     ['CUSTOMS MODULES', 'Customs', 'Drawback', 'Later'],

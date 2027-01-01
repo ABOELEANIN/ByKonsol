@@ -15690,5 +15690,8 @@
   "These goods are in a claim, a proof of origin or a QIZ period already. Their value stays.": "この商品はすでに請求、原産地証明またはQIZ期間に含まれています。価額は変わりません。",
   "This declaration number belongs to another shipment": "この申告番号は別の出荷のものです",
   "This shipment needs no declaration here": "この出荷にはここでの申告は不要です",
-  "Last days of compliance and finance": "コンプライアンスと財務の期限"
+  "Last days of compliance and finance": "コンプライアンスと財務の期限",
+  "MODULE SETTINGS": "モジュール設定",
+  "The modules of the organization stand in four groups. Open a group to switch its modules on and off.": "組織のモジュールは4つのグループに分かれています。グループを開いて、モジュールのオンとオフを切り替えます。",
+  "Module Settings": "モジュール設定"
 }

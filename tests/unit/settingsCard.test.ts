@@ -74,3 +74,25 @@ it('an open card that is drawn anew for another organization stays open, a close
   expect([...again.at.querySelectorAll('button')].map(b => b.getAttribute('aria-expanded'))).toEqual(['false', 'false'])
   await again.leave()
 })
+
+it('the address of a group opens its card and the group, and no other group', async () => {
+  window.history.replaceState(null, '', '/settings?open=finance')
+  const group = (id: string) =>
+    createElement(SettingsCard, { key: id, id, title: id, icon: 'settings', inside: true, children: null } as const)
+  const groups = ['customs', 'finance']
+  const props = {
+    id: 'modules',
+    title: 'modules',
+    icon: 'settings',
+    holds: groups,
+    children: groups.map(group),
+  } as const
+  const states = (at: Element) => [...at.querySelectorAll('button')].map(b => b.getAttribute('aria-expanded'))
+  const p = await partOf(SettingsCard, props)
+  expect(states(p.at)).toEqual(['true', 'false', 'true'])
+  expect(window.location.search).toBe('')
+  await p.leave()
+  const next = await partOf(SettingsCard, props) // another visit, without the address
+  expect(states(next.at)).toEqual(['false'])
+  await next.leave()
+})
