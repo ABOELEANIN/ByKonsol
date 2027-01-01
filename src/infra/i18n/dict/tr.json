@@ -15721,5 +15721,8 @@
   "This is not a valid ULD number: three letters, four or five digits and the two signs of its owner": "Bu geçerli bir ULD numarası değil: üç harf, dört veya beş rakam ve sahibinin iki işareti",
   "10 ft": "10 ft",
   "30 ft": "30 ft",
-  "53 ft": "53 ft"
+  "53 ft": "53 ft",
+  "Truck number": "Kamyon numarası",
+  "Cargo weight": "Yük ağırlığı",
+  "Mobile number": "Cep telefonu numarası"
 }

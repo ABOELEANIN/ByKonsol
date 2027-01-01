@@ -6,7 +6,7 @@ import { closeUpKind } from './portWords'
 import type { W3Port } from './w3-types'
 import { seedOf } from './mapSource'
 import { fmtNum, isUnderway } from './mapLib'
-import { vehiclesAmong, vehiclesOf } from './vehiclesOf'
+import { trucksOf, vehiclesAmong, vehiclesOf } from './vehiclesOf'
 import type { Carrier, MapData, Ship } from './mapLib'
 
 export type CloseUpTarget = { type: 'carrier' | 'place'; key: string }
@@ -117,9 +117,17 @@ function vehiclesAt(s: Ship, kind: string | undefined) {
 
 /** As many pallets as go into the longest truck */
 const FULL_TRUCK = 14
+/** What drives on the road: the vehicles of one shipment */
+function convoyAt(ships: Ship[]) {
+  const { ref, trucks } = vehiclesAmong(ships)
+  return { vehicles: trucks.map(t => t.code), cars: trucks, owner: ref }
+}
 /** FTL fills its truck. At a port or site the pallets of GRP stand together, four on a place. */
 function unitsAt(s: Ship, travels: boolean) {
-  if (travels && s.load === 'FTL') return FULL_TRUCK * Math.max(1, vehiclesOf(s).length)
+  const trucks = Math.max(1, vehiclesOf(s).length)
+  if (travels && s.load === 'FTL') return FULL_TRUCK * trucks
+  // every truck has its part
+  if (travels && trucks > 1) return trucks * cargoUnits({ ...s, packages: Math.ceil((s.packages || trucks) / trucks) })
   return s.load === 'GRP' && !travels ? 2 : cargoUnits(s)
 }
 
@@ -136,6 +144,8 @@ export function closeUpSpec(
     color: colors[s.reference],
     units: unitsAt(s, !!carrier || onTruck(s, place?.kind)),
     ...vehiclesAt(s, place?.kind),
+    cars: trucksOf(s),
+    alone: vehiclesOf(s).length > 0,
     ...(s.load === 'FTL' && { bulk: cargoUnits(s) }),
     mode: s.mode,
     label: labelOf(s),
@@ -153,7 +163,7 @@ export function closeUpSpec(
       name: carrier.name,
       sub: carrier.operator || undefined,
       vtype: carrier.vessel_type,
-      ...(carrier.kind === 'TRUCK' && { vehicles: vehiclesAmong(ships) }),
+      ...(carrier.kind === 'TRUCK' && convoyAt(ships)),
       state: carrier.state,
       cargo,
       seed: seedOf(carrier.key),

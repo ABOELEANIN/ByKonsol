@@ -4,7 +4,7 @@ import { isVehicle } from '@/shared/lib/vehicles'
 import { EquipmentCode } from '@/shared/ui/VehicleName'
 import { LoadSign } from '@/shared/ui/LoadSign'
 import { fmtDate, fmtNum, motText, type Ship } from '../../lib/mapLib'
-import { vehiclesOf } from '../../lib/vehiclesOf'
+import { trucksOf, vehiclesOf } from '../../lib/vehiclesOf'
 import { FlowBadge } from './lines'
 import { CarrierLink, carrierWord, Row } from './parts'
 
@@ -20,9 +20,21 @@ const Load = ({ code }: { code: string }) => (
   </span>
 )
 
+/** Each of its vehicles with its number; without numbers every type once */
+function Trucks({ s }: { s: Ship }) {
+  const all = trucksOf(s)
+  const shown = all.filter((v, i) => v.no || all.findIndex(x => x.code === v.code && !x.no) === i)
+  return shown.map(({ code, no }, i) => (
+    <div key={no || i}>
+      {no && <b translate="no">{no} </b>}
+      <Load code={code} />
+    </div>
+  ))
+}
+
 /** Everything known about the shipment */
 export function ShipFacts({ s, isAdmin, onCarrier }: { s: Ship; isAdmin: boolean; onCarrier: (key: string) => void }) {
-  const trucks = [...new Set(vehiclesOf(s))].filter(code => truckLabel(code) || isVehicle(code))
+  const named = vehiclesOf(s).some(code => truckLabel(code) || isVehicle(code))
   return (
     <div>
       <Row k="Reference" v={s.reference} monoV />
@@ -32,7 +44,7 @@ export function ShipFacts({ s, isAdmin, onCarrier }: { s: Ship; isAdmin: boolean
       <Row k="Master category" v={s.category} />
       <Row k="Mode of transport" v={motText(s).join(' · ')} words />
       <Row k="Load type" v={s.load ? <Load code={s.load} /> : null} words />
-      <Row k="Truck type" v={trucks.length ? trucks.map(code => <Load key={code} code={code} />) : null} words />
+      <Row k="Truck type" v={named ? <Trucks s={s} /> : null} words />
       <Row k={carrierWord(s)} v={s.carrier_name ? <CarrierLink s={s} size={12} onCarrier={onCarrier} /> : null} />
       <Row k="Carrier / LSP" v={s.lsp} />
       <Row k="ETD" v={fmtDate(s.etd)} />

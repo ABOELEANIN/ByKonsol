@@ -4,6 +4,7 @@ import type { Group, Obj3D } from './three-types'
 import { besideOf, broughtBy, convoyModels, convoyOf, standing, type RealModel } from './realModels'
 import { withAxles } from './axles'
 import { roomsOf } from './cargoModels'
+import { vehicleLabel, type Which } from './vehicleLabels'
 
 const LENGTH: Record<string, number> = { VESSEL: 2.9, FLIGHT: 2.6, TRUCK: 2.3 }
 /** Width, height and length in metres of one unit of cargo */
@@ -135,6 +136,7 @@ export abstract class CloseUpReal extends CloseUpScene {
     // many of them may be longer than the picture, else none is seen well
     const scale = (LENGTH.TRUCK * Math.min(2, 0.8 + all.length * 0.2)) / Math.max(all[0].size[0] * 3, long)
     const codes = convoyOf(st.spec)
+    const cars = st.spec.cars ?? []
     let front = all.length > 1 ? long / 2 : all[0].size[2] / 2
     return all.flatMap((model, i) => {
       const { inner, scene } = this.stand(st, model, scale, Math.PI, codes[i])
@@ -147,9 +149,22 @@ export abstract class CloseUpReal extends CloseUpScene {
       st.carry.add(one)
       if (i) inner.removeFromParent()
       else this.driving(st, scene, st.spec.state === 'UNDERWAY')
-      this.names(one, scene, st.spec, model)
-      return this.carrierSlots('TRUCK', model, scene).map(s => ({ ...s, p: [s.p[0], s.p[1], s.p[2] + z] }))
+      // several trucks: each has its own number, not the name of all
+      const own = all.length > 1 ? { ...st.spec, sub: undefined, name: cars[i]?.no ?? '' } : st.spec
+      this.names(one, scene, own, model)
+      const which = { ref: st.spec.owner ?? '', at: i, car: cars[i] ?? { no: null, code: codes[i] } }
+      this.label(st, which, model, 0, z, 0)
+      return this.carrierSlots('TRUCK', model, scene).map(s => ({ ...s, car: i, p: [s.p[0], s.p[1], s.p[2] + z] }))
     })
+  }
+
+  /** What a vehicle is, below it; nothing for one without a type */
+  private label(st: Stage, of: Which, { size }: RealModel, x: number, z: number, near = size[2] / 2) {
+    if (!of.car.code && !of.car.no) return
+    const [pos, mid] = [near, 0].map(front => new this.T.Vector3(x, 0, z + front))
+    const one = vehicleLabel(of, { pos, mid, size })
+    st.ov.appendChild(one.el)
+    st.vehicles.push(one)
   }
 
   private atSea(st: Stage, mover: Obj3D, underway: boolean) {
@@ -198,6 +213,7 @@ export abstract class CloseUpReal extends CloseUpScene {
       { side: 'name_right', wide: w, high: h },
     ]
     if (spec.kind === 'VESSEL') sides.push({ side: 'name_back', wide: w * 0.3, high: h * 0.6 })
+    if (!text) return
     sides.forEach(({ side, wide, high }) => {
       const at = scene.getObjectByName(side)
       if (!at) return
@@ -274,7 +290,9 @@ export abstract class CloseUpReal extends CloseUpScene {
     const own = broughtBy(model.name, cargo).flatMap(code =>
       named([standing(code)]).map(m => ({ ...m, scene: withAxles(m.scene.clone(), code) })),
     )
-    this.beside(inner, scene, model, [...own, ...named(besideOf(model.name, cargo))], own.length)
+    const spots = this.beside(inner, scene, model, [...own, ...named(besideOf(model.name, cargo))], own.length)
+    const parked = cargo.flatMap(c => (c.came ? (c.cars ?? []).map((car, at) => ({ ref: c.ref, at, car })) : []))
+    spots?.forEach(([x, z], i) => this.label(st, parked[i], own[i], x, z))
     this.signs(st, model.slots)
     this.flags(inner, model.name, st.spec)
     const [yaw, pitch, up] = LOOK[model.name] || [0.5, 0.42, 0.25]
@@ -289,7 +307,12 @@ export abstract class CloseUpReal extends CloseUpScene {
   private trucks(st: Stage, named: Named, yard: number[][], scale: number) {
     const { cargo } = st.spec
     const all = cargo.flatMap(c =>
-      (c.trucks ?? []).flatMap(code => named([standing(code)]).map(truck => ({ ref: c.ref, code, truck }))),
+      (c.trucks ?? []).flatMap((code, at) =>
+        named([standing(code)]).map(truck => ({
+          ...{ ref: c.ref, at, truck },
+          car: c.cars?.[at] ?? { no: null, code },
+        })),
+      ),
     )
     if (!all.length) return
     const inYard = cargo.some(c => !c.trucks)
@@ -297,19 +320,22 @@ export abstract class CloseUpReal extends CloseUpScene {
     const free = inYard ? Math.max(...behind) + 2 : Math.min(...behind)
     const wide = Math.max(...all.map(a => a.truck.size[0])) + 2.4
     const long = Math.max(...all.map(a => a.truck.size[2]))
-    all.forEach(({ ref, code, truck }, i) => {
+    all.forEach(({ ref, at, car, truck }, i) => {
       const row = Math.floor(i / IN_ROW)
       const many = Math.min(IN_ROW, all.length - row * IN_ROW)
       const x = ((i % IN_ROW) - (many - 1) / 2) * wide
       const z = free + truck.size[2] / 2 + row * (long + 3)
       const one: Group = new this.T.Group()
       one.position.set(x, 0, z)
-      const scene = withAxles(truck.scene.clone(), code)
+      const scene = withAxles(truck.scene.clone(), car.code)
       one.add(scene)
       st.carry.add(one)
       this.names(one, scene, { ...st.spec, kind: 'TRUCK', vtype: null, sub: undefined, name: ref }, truck)
+      this.label(st, { ref, at, car }, truck, x, z)
       const room = this.carrierSlots('TRUCK', truck, scene)
-      st.trucks[ref] = (st.trucks[ref] ?? []).concat(room.map(s => ({ ...s, p: [x + s.p[0], s.p[1], z + s.p[2]] })))
+      st.trucks[ref] = (st.trucks[ref] ?? []).concat(
+        room.map(s => ({ ...s, car: at, p: [x + s.p[0], s.p[1], z + s.p[2]] })),
+      )
     })
     st.want.z = (free + long / 2) * scale
   }
@@ -328,8 +354,8 @@ export abstract class CloseUpReal extends CloseUpScene {
     st.scene.add(land)
   }
 
-  /** Cranes, planes, trucks and trains around the yard, and a ship at the quay */
-  private beside(inner: Obj3D, scene: Obj3D, place: RealModel, models: RealModel[], own = 0) {
+  /** Cranes, planes, trucks and trains around the yard, and a ship at the quay; says where the vehicles of the shipments stand */
+  private beside(inner: Obj3D, scene: Obj3D, place: RealModel, models: RealModel[], own = 0): number[][] | void {
     const put: Put = (m, x, z, turn) => {
       const o = m.scene.clone()
       o.position.set(x, 0, z)
@@ -352,12 +378,14 @@ export abstract class CloseUpReal extends CloseUpScene {
     if (large.length) free.forEach((s, i) => put(large[i % large.length], s.position.x, s.position.z, 0))
   }
   /** The vehicles of the shipments: on the marked spots, or side by side when there are more of them than spots */
-  private parked(put: Put, spots: Obj3D[], vehicles: RealModel[]) {
-    if (!spots.length) return
+  private parked(put: Put, spots: Obj3D[], vehicles: RealModel[]): number[][] {
+    if (!spots.length) return []
     const enough = spots.length >= vehicles.length
-    vehicles.forEach((m, i) => {
+    return vehicles.map((m, i) => {
       const { x, z } = spots[enough ? i : 0].position
-      put(m, enough ? x : BESIDE_CARGO + i * 3.8, z, 0)
+      const at = [enough ? x : BESIDE_CARGO + i * 3.8, z]
+      put(m, at[0], z, 0)
+      return at
     })
   }
   /** Ships alongside, the largest first */

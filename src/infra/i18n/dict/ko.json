@@ -15721,5 +15721,8 @@
   "This is not a valid ULD number: three letters, four or five digits and the two signs of its owner": "올바른 ULD 번호가 아닙니다: 문자 3자, 숫자 4~5자리, 소유자 기호 2자",
   "10 ft": "10피트",
   "30 ft": "30피트",
-  "53 ft": "53피트"
+  "53 ft": "53피트",
+  "Truck number": "트럭 번호",
+  "Cargo weight": "화물 중량",
+  "Mobile number": "휴대폰 번호"
 }

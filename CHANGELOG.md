@@ -8,6 +8,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 ### Features
 
 - My MAP draws every vehicle of a shipment by its VARIANT CODE and with its number of axles: at the border, on the road, at warehouses and factories and on the pin. A shipment on a rigid truck no longer shows as a trailer, and one with several vehicles shows all of them. The status of a truck or flight that is being loaded is Loading, not Loading at port.
+- In the close-up every truck of a shipment has a label with its truck number, VARIANT CODE, cargo weight, driver and mobile number, and its own part of the cargo. A click on a truck opens its details at the side, which say what is not entered yet.
 - The Portal Super Admin is exempt from the sign-in limits: phones per user, browsers per user and minutes without activity. Everybody else keeps them, and the settings card says so.
 - Every container and ULD has its own icon and 3D model, in ICON LIBRARY and APP GRAPHICS SETTINGS by class and family. The close-up of My MAP shows each container as it is, and airfreight in its ULDs.
 - Containers and unit load devices (ULD) are chosen from Master Data by their VARIANT CODE, in the same window as the vehicles: 36 containers such as CNDYGP-40HC for FCL and CNS, in place of 20GP, 40HC and the others, and 41 ULDs such as ULCAKE-LDQA for air freight. Each ULD has its own line with its number in the booking, and a quote can have a price for each ULD. Containers of 10, 30 and 53 ft have no standard tariff yet, and the card of the port days says so.

@@ -15721,5 +15721,8 @@
   "This is not a valid ULD number: three letters, four or five digits and the two signs of its owner": "No es un número de ULD válido: tres letras, cuatro o cinco dígitos y los dos signos de su propietario",
   "10 ft": "10 pies",
   "30 ft": "30 pies",
-  "53 ft": "53 pies"
+  "53 ft": "53 pies",
+  "Truck number": "Número del camión",
+  "Cargo weight": "Peso de la carga",
+  "Mobile number": "Número de móvil"
 }

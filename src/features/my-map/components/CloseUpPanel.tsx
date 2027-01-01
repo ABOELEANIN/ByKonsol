@@ -6,6 +6,7 @@ import { EquipmentLine, FlowBadge, PartyLines } from './ship/lines'
 import { KIND_LABEL, KIND_COLOR, font, mono, fmtDate, fmtNum } from '../lib/mapLib'
 import { Grip, panelBody, panelBox } from './details/frame'
 import ShipCard from './ShipCard'
+import { ShipTrucks } from './ship/ShipTrucks'
 import { PortDaysLine } from './ship/ShipPortDays'
 import { PLACE_COLOR, PLACE_LABEL } from '../lib/map-helpers'
 import { statusOf } from '../lib/shipCard'
@@ -184,9 +185,10 @@ type RowProps = {
   isAdmin: boolean
   now: number
   onSel: (ref: string | null) => void
+  truck: number | null
 }
 /** One shipment; the chosen one is unfolded */
-function CargoRow({ s, on, col, selRef, carrier, isAdmin, now, onSel }: RowProps) {
+function CargoRow({ s, on, col, selRef, carrier, isAdmin, now, onSel, truck }: RowProps) {
   const st = statusOf(s)
   return (
     <div
@@ -232,6 +234,7 @@ function CargoRow({ s, on, col, selRef, carrier, isAdmin, now, onSel }: RowProps
       </div>
       {on && (
         <div style={{ padding: '4px 10px 10px' }}>
+          <ShipTrucks s={s} chosen={truck} />
           <ShipCard s={s} carrier={carrier} isAdmin={isAdmin} now={now} onCarrier={() => undefined} />
         </div>
       )}
@@ -256,6 +259,7 @@ export function CloseUpPanel({
   ships,
   colors,
   cargoSel,
+  truckSel,
   isAdmin,
   now,
   onSel,
@@ -269,6 +273,7 @@ export function CloseUpPanel({
   ships: Ship[]
   colors: Record<string, string>
   cargoSel: string | null
+  truckSel: number | null
   isAdmin: boolean
   now: number
   onSel: (ref: string | null) => void
@@ -321,7 +326,7 @@ export function CloseUpPanel({
             on={cargoSel === s.reference}
             col={colors[s.reference]}
             selRef={selRef}
-            {...{ carrier, isAdmin, now, onSel }}
+            {...{ carrier, isAdmin, now, onSel, truck: truckSel }}
           />
         ))}
       </div>

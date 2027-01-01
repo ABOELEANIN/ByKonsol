@@ -15721,5 +15721,8 @@
   "This is not a valid ULD number: three letters, four or five digits and the two signs of its owner": "有効なULD番号ではありません。英字3文字、数字4〜5桁、所有者の2文字で入力してください",
   "10 ft": "10フィート",
   "30 ft": "30フィート",
-  "53 ft": "53フィート"
+  "53 ft": "53フィート",
+  "Truck number": "トラック番号",
+  "Cargo weight": "貨物の重量",
+  "Mobile number": "携帯電話番号"
 }

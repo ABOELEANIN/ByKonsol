@@ -6,6 +6,8 @@ import { cargoColors, closeUpPlace, closeUpShips, closeUpSpec } from '../../lib/
 import type { CloseUpTarget, PortPin } from '../../lib/closeUpOf'
 import { placeKey, type Sel } from '../../lib/map-helpers'
 import { isUnderway, type MapData } from '../../lib/mapLib'
+import { useVehicles } from '@/shared/ui/VehicleName'
+import { variantName, vehicleOf } from '@/shared/lib/vehicles'
 
 /** The close-up's own code comes with the first one that opens, so that the map opens sooner */
 const loadStage = async () => {
@@ -17,11 +19,17 @@ const loadStage = async () => {
 export function useCloseUpTarget() {
   const [closeUp, setCloseUp] = useState<CloseUpTarget | null>(null)
   const [cargoSel, setCargoSel] = useState<string | null>(null)
+  const [truckSel, setTruckSel] = useState<number | null>(null)
   const exitCloseUp = () => {
     setCloseUp(null)
     setCargoSel(null)
   }
-  return { closeUp, setCloseUp, cargoSel, setCargoSel, exitCloseUp }
+  // which of its vehicles was clicked ends with the next choice of a shipment
+  const chooseCargo = (ref: string | null, truck?: number) => {
+    setCargoSel(ref)
+    setTruckSel(truck ?? null)
+  }
+  return { closeUp, setCloseUp, cargoSel, truckSel, setCargoSel: chooseCargo, exitCloseUp }
 }
 
 type In = {
@@ -79,7 +87,7 @@ export function useCloseUp({ target, data, globe, w3Ready, w3El, stageRef, setSe
         st.onZoomOut = () => {
           leaveRef.current()
         }
-        st.onCargo = ref => setCargoSel(ref)
+        st.onCargo = setCargoSel
         setStageReady(true)
       })
       .catch(() => {
@@ -116,6 +124,14 @@ export function useCloseUp({ target, data, globe, w3Ready, w3El, stageRef, setSe
     show()
     return everySecond(show)
   }, [stageReady, cuSig, cuShips, stageRef])
+  const { all } = useVehicles(!!cuSig)
+  useEffect(() => {
+    if (!stageReady || !cuSig || !all) return
+    stageRef.current?.setVehicleNames(code => {
+      const own = vehicleOf(all, code)
+      return own ? [own.vehicle.name, ...variantName(own.variant)] : []
+    })
+  }, [stageReady, cuSig, all, stageRef])
   return {
     ...{ setPortCu, openCloseUp, cuShips, cuColor, cuCarrier, cuPlace, cuSpec, stageReady },
     inCloseUp: !!(closeUp && cuSpec && globe),

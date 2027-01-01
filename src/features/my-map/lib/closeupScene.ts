@@ -4,6 +4,8 @@ import type { Camera, Geo, Group, LineSegments, Mesh, Obj3D, Scene, StdMat, Tex,
 import { fitInto, loadName, skinOf, stackOf, type Room, type Skin } from './cargoModels'
 import type { RealModel } from './realModels'
 import { asPallets, containerOf, isLong, ownTruck } from './palletLoads'
+import type { Truck } from './mapLib'
+import type { VehicleLabel } from './vehicleLabels'
 import { M, merge, part, type MK } from './world3d-models'
 
 /** One shipment's cargo in the close-up: its colour, tag text and how many units (containers, ULDs, pallets) to draw. */
@@ -26,6 +28,10 @@ export type W3CargoItem = {
   trucks?: string[]
   /** At another place: the vehicles that brought it, beside the cargo */
   came?: string[]
+  /** What the booking says about each of its vehicles, in the same order */
+  cars?: Truck[]
+  /** Its vehicle is booked for it: nobody else's cargo is inside */
+  alone?: boolean
   /** How much it is, where it is drawn as one unit */
   bulk?: number
 }
@@ -46,6 +52,9 @@ export type W3CloseUp = {
   vtype?: string | null
   /** The variant codes of all vehicles that drive together, when there are several */
   vehicles?: string[]
+  /** What the booking says about each of them, in the same order, and the shipment they belong to */
+  cars?: Truck[]
+  owner?: string
 }
 
 export type Stage = {
@@ -67,6 +76,9 @@ export type Stage = {
   start: Vec3
   auto: boolean
   ov: HTMLDivElement
+  /** What each vehicle is, below it, and the one that was clicked */
+  vehicles: VehicleLabel[]
+  chosen?: VehicleLabel
   tags: { ref: string; el: HTMLDivElement; pos: Vec3; days: HTMLDivElement }[]
   units: { ref: string; mesh: Mesh; edge: LineSegments | null }[]
   mats: Record<string, StdMat>
@@ -89,6 +101,17 @@ export type Slot = {
   other?: boolean
   room?: Room
   wide?: boolean
+  /** Which of several vehicles it is in */
+  car?: number
+}
+
+/** With several vehicles: a place in each of them, then the next one, so that every vehicle has its part of the cargo */
+export function inTurn(slots: Slot[]): Slot[] {
+  const cars: Slot[][] = []
+  slots.forEach(s => (cars[s.car ?? 0] ??= []).push(s))
+  const all = cars.filter(Boolean)
+  const most = Math.max(0, ...all.map(c => c.length))
+  return Array.from({ length: most }, (_, i) => all.flatMap(c => c[i] ?? [])).flat()
 }
 
 /** How many of the places each shipment gets. When they do not all fit, the largest gives way: nobody on board is left out. */
@@ -200,7 +223,7 @@ function takeTwo(free: Slot[], { near, box, room }: Wide): Slot | null {
 function withOthers(cargo: W3CargoItem[], first: Slot | undefined, kind: string) {
   if (first?.type === 'REAL' && !first.room) return false // only the shipments are marked on a tank
   // one pallet in a trailer is seen as one: nothing of others beside it
-  if (kind === 'TRUCK' && cargo.some(ownTruck)) return false
+  if (kind === 'TRUCK' && cargo.some(c => c.alone || ownTruck(c))) return false
   return kind !== 'VESSEL' || !!first?.other
 }
 
@@ -218,7 +241,7 @@ function loadOf(cargo: W3CargoItem[], slots: Slot[], kind: string) {
       units.push({ ref: c.ref, box, wide: wideAt(kind, c, box) })
     }
   })
-  const free = slots.slice()
+  const free = inTurn(slots)
   const used: { slot: Slot; ref: string | null; box?: string }[] = []
   units.forEach(({ ref, box, wide }, n) => {
     // as long as the others still have a place
@@ -311,7 +334,8 @@ export abstract class CloseUpScene {
   protected T!: Three
   protected env: Tex | null = null
   protected stage: Stage | null = null
-  onCargo: ((ref: string | null) => void) | null = null
+  /** The shipment that was clicked, and which of its vehicles when it was one */
+  onCargo: ((ref: string | null, car?: number) => void) | null = null
   protected abstract modelMat(m: MK, faded?: boolean): StdMat
   abstract focusCargo(ref: string | null): void
 

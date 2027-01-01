@@ -15721,5 +15721,8 @@
   "This is not a valid ULD number: three letters, four or five digits and the two signs of its owner": "رقم وحدة ULD غير صحيح: ثلاثة أحرف ثم أربعة أو خمسة أرقام ثم رمزا المالك",
   "10 ft": "10 قدمًا",
   "30 ft": "30 قدمًا",
-  "53 ft": "53 قدمًا"
+  "53 ft": "53 قدمًا",
+  "Truck number": "رقم الشاحنة",
+  "Cargo weight": "وزن البضاعة",
+  "Mobile number": "رقم الجوال"
 }

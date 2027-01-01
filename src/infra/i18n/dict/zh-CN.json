@@ -15721,5 +15721,8 @@
   "This is not a valid ULD number: three letters, four or five digits and the two signs of its owner": "这不是有效的 ULD 编号：三个字母、四或五位数字以及所有者的两位代码",
   "10 ft": "10 英尺",
   "30 ft": "30 英尺",
-  "53 ft": "53 英尺"
+  "53 ft": "53 英尺",
+  "Truck number": "卡车编号",
+  "Cargo weight": "货物重量",
+  "Mobile number": "手机号码"
 }

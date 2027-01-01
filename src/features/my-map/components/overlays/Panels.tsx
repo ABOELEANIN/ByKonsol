@@ -33,7 +33,7 @@ export function ReplayControls({ m }: { m: MyMap }) {
 export function SidePanel({ m }: { m: MyMap }) {
   const { sel, setSel, data, view, w3Ready, nowMs, admin, narrow, sheetMin, setSheetMin, inCloseUp } = m
   const { selShips, selCarrier, selPlace, flyTo, openCloseUp, exitCloseUp, focusShip } = m
-  const { cuCarrier, cuPlace, cuShips, cuColor, cargoSel, setCargoSel } = m
+  const { cuCarrier, cuPlace, cuShips, cuColor, cargoSel, truckSel, setCargoSel } = m
   if (inCloseUp)
     return (
       <CloseUpPanel
@@ -42,6 +42,7 @@ export function SidePanel({ m }: { m: MyMap }) {
         ships={cuShips}
         colors={cuColor}
         cargoSel={cargoSel}
+        truckSel={truckSel}
         isAdmin={admin}
         now={nowMs}
         onSel={r => setCargoSel(r)}

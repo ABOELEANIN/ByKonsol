@@ -15721,5 +15721,8 @@
   "This is not a valid ULD number: three letters, four or five digits and the two signs of its owner": "यह मान्य ULD नंबर नहीं है: तीन अक्षर, चार या पाँच अंक और मालिक के दो चिह्न",
   "10 ft": "10 फ़ुट",
   "30 ft": "30 फ़ुट",
-  "53 ft": "53 फ़ुट"
+  "53 ft": "53 फ़ुट",
+  "Truck number": "ट्रक नंबर",
+  "Cargo weight": "माल का वज़न",
+  "Mobile number": "मोबाइल नंबर"
 }

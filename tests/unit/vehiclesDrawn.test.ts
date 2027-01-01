@@ -7,7 +7,9 @@ import { withEstimates } from '@/features/my-map/lib/estimate'
 import type { Carrier, MapData, Ship } from '@/features/my-map/lib/mapLib'
 import { besideOf, broughtBy, modelNames } from '@/features/my-map/lib/realModels'
 import { statusOf } from '@/features/my-map/lib/shipCard'
-import { vehiclesAmong, vehiclesOf } from '@/features/my-map/lib/vehiclesOf'
+import { inTurn } from '@/features/my-map/lib/closeupScene'
+import { spread, vehicleAt } from '@/features/my-map/lib/vehicleLabels'
+import { trucksOf, vehiclesAmong, vehiclesOf } from '@/features/my-map/lib/vehiclesOf'
 import { drawnVehicles } from '@/shared/lib/vehiclePictures'
 
 const ship = (s: Partial<Ship>) => ({ reference: 'A', mode: 'LAND', load: 'FTL', packages: 90, ...s }) as Ship
@@ -26,7 +28,54 @@ describe('the vehicles of a shipment', () => {
     expect(vehiclesOf(ship({ equipment: '(1/VNGCPV-SC42)', truck: 'DEX' }))).toEqual(['VNGCPV-SC42'])
     const none = ['(2/CNDYGP-40HC)', '(1/ULCAKE-LDQA)', '(12.24/CBM)', null].map(equipment => ship({ equipment }))
     expect(none.map(vehiclesOf)).toEqual([[], [], [], []])
-    expect(vehiclesAmong([ship({ truck: 'DEX' }), ship({ equipment: '(2/RTEGJM-DY42)' })])).toHaveLength(2)
+    expect(vehiclesAmong([ship({ truck: 'DEX' }), ship({ equipment: '(2/RTEGJM-DY42)' })]).trucks).toHaveLength(2)
+  })
+  it('each has what the booking says about it, and nothing is made up', () => {
+    const own = (no: string | null, code: string) => ({ no, code, driver: 'Magdy', phone: '+20 160', kg: 231 })
+    const five = '(1/TRHPER-AX03, 2/PUEGTM-SC42)'
+    const trucks = [own('T 2', 'PUEGTM-SC42'), own('T 1', 'TRHPER-AX03')]
+    expect(trucksOf(ship({ equipment: five, trucks }))).toEqual([
+      ...[trucks[1], trucks[0], { no: null, code: 'PUEGTM-SC42' }],
+    ])
+    // a truck whose type nobody entered belongs to the vehicle that is left; a part load shows it without a type
+    expect(trucksOf(ship({ equipment: '(1/PUEGTM-SC42)', trucks: [own('T 3', '')] }))[0]).toMatchObject({
+      ...{ no: 'T 3', code: 'PUEGTM-SC42' },
+    })
+    expect(trucksOf(ship({ load: 'LTL', equipment: '(3/CBM)', trucks: [own('T 4', '')] }))[0].no).toBe('T 4')
+    expect(trucksOf(ship({ equipment: null }))).toEqual([])
+  })
+  it('every vehicle gets its part of the cargo in turn', () => {
+    const slots = [0, 0, 0, 1, 1].map((car, i) => ({ p: [i, 0, 0], type: 'REAL', car }))
+    expect(inTurn(slots).map(s => s.car)).toEqual([0, 1, 0, 1, 0])
+    const spec = atBorder(ship({ load: null, equipment: '(5/RTEGJM-DY42)', packages: 500 }))
+    expect(spec.cargo[0].units % 5).toBe(0)
+    expect(spec.cargo[0]).toMatchObject({ alone: true })
+  })
+  it('the labels of several vehicles stand side by side and never on each other', () => {
+    expect(spread([[100, 50]], [900, 500], 90)).toEqual([[100, 60]])
+    for (const size of [
+      [900, 560],
+      [390, 700],
+    ]) {
+      const at = spread(
+        Array.from({ length: 8 }, (_, i) => [200 + i * 4, 300 - i]),
+        size,
+        60,
+      )
+      at.forEach(([x, y], i) => {
+        expect(x).toBeGreaterThanOrEqual(68)
+        expect(x).toBeLessThanOrEqual(size[0] - 68)
+        expect(y + 60).toBeLessThanOrEqual(size[1])
+        at.slice(0, i).forEach(([a, b]) => expect(Math.abs(a - x) >= 136 || Math.abs(b - y) >= 60).toBe(true))
+      })
+    }
+  })
+  it('a click finds the vehicle that stands at that point, and no other', () => {
+    const at = (x: number) => ({ mid: new THREE.Vector3(x, 0, 0), size: [2.5, 3, 10], ref: 'A', at: x }) as never
+    const hit = (x: number, y: number) =>
+      vehicleAt([at(0), at(6)], new THREE.Group() as never, { point: new THREE.Vector3(x, y, 4) as never })
+    expect(hit(6, 1)?.at).toBe(6)
+    expect([hit(3, 1), hit(6, 0)]).toEqual([undefined, undefined])
   })
   it('a border draws each of them, and a closed trailer only when nothing is known', () => {
     for (const model of drawnVehicles()) {
