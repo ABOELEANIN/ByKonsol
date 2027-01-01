@@ -18,10 +18,7 @@ const lacks = (j: Journey) => {
   if (j.acids?.some(a => !a.no)) return 'Fill in the ACID number before the booking is requested.'
   if (j.authorized && j.authorized !== 'GIVEN')
     return 'Customs has to authorize this shipment before the booking is requested.'
-  if (j.ucrd && !j.ucrd.no) return 'Fill in the UCRD number before the booking is requested.'
-  return j.ucrd && j.ucrd.tax === null
-    ? 'The carrier asks for the tax number of the exporter, 9 digits. Enter it in the profile of the organization first.'
-    : null
+  return j.ucrd && !j.ucrd.no ? 'Fill in the UCRD number before the booking is requested.' : null
 }
 
 /** What the Logistics team can do now, and the words on its button */

@@ -3,7 +3,7 @@ import type { FieldSpec, Values } from '@/features/customs/fields'
 import type { Opt } from '@/features/industrial/parts'
 import type { Paper } from '@/shared/lib/papers'
 import type { Check } from './checks'
-import type { Permit, Transfer } from './permit'
+import type { Permit } from './permit'
 import type { Whole } from './whole'
 import { PLACES, PURPOSES, ROUTES, STAGES, USES } from './words'
 
@@ -27,9 +27,6 @@ export type Listed = {
   flow: string
   mode: string | null
   route: string | null
-  /** How the goods go through customs, and why they leave when it is no normal sale */
-  procedure?: string | null
-  scenario?: string | null
   purpose: string | null
   verdict: Verdict | null
   state: State
@@ -110,13 +107,8 @@ export type CustomsFile = {
   }
   /** The capacity of the shipment, and the purposes it proposes */
   capacity?: { code: string; purposes: string[] } | null
-  /** Why the goods leave, when Logistics said that it is no normal sale; `left_out`: the route taken before does not fit */
-  scenario?: { code: string; purpose: string; confirmed: boolean; left_out: boolean } | null
-  procedure?: { code: string; confirmed: boolean } | null
   /** Only when a zone is on one side of the movement */
   permit?: Permit | null
-  /** Only for goods that go from one zone to another */
-  transfer?: Transfer | null
   /** The whole file of the shipment, above its parts */
   whole?: Whole | null
   checks: Check[]
@@ -250,10 +242,9 @@ export const purposeOptions = (route: Route): { code: string; verdict: Verdict }
   return Object.keys(PURPOSES).map(code => ({ code, verdict: 'PENDING' }))
 }
 
-const proposed = (f: CustomsFile) => [...(f.scenario ? [f.scenario.purpose] : []), ...(f.capacity?.purposes ?? [])]
-/** The purpose a route opens with: the one that was taken, else the one of the export scenario, else the first one of the capacity */
+/** The purpose a route opens with: the one that was taken, else the first one that the capacity of the shipment proposes */
 export const firstPurpose = (f: CustomsFile, route: string, options: { code: string }[]) =>
-  f.file.route === route ? f.file.purpose : (proposed(f).find(p => options.some(o => o.code === p)) ?? null)
+  f.file.route === route ? f.file.purpose : (f.capacity?.purposes.find(p => options.some(o => o.code === p)) ?? null)
 
 /** Another route or purpose can be taken until a second person says that the file is ready */
 export const routeOpen = (f: CustomsFile['file'], route: string, purpose: string | null) =>
@@ -332,18 +323,12 @@ export const isLate = (f: Pick<Listed, 'state' | 'due_on'>, today: string) =>
 export const MODULE_PAGES: Record<string, string> = {
   LCM: '/customs/landed-cost',
   EDF: '/customs/claims',
-  QIZ: '/customs/qiz',
+  QIZ: '/customs/origin',
   COO: '/customs/origin',
   DRW: '/customs/claims',
   TAD: '/customs/custody',
   FZN: '/customs/zones',
-  EZN: '/customs/economic-zones',
-  BWH: '/customs/warehouses',
-  TRN: '/customs/transit',
-  EXF: '/customs/exports',
-  EXT: '/customs/temporary-exports',
-  REX: '/customs/re-exports',
-  RIM: '/customs/re-imports',
+  EZN: '/customs/zones',
   TMP: '/customs/claims',
   ICA: '/customs/ica',
   IDA: '/customs/ida',

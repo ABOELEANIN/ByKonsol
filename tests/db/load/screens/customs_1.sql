@@ -13,7 +13,6 @@ select length(public.fn_ida_home()::text);
 select length(public.fn_tower_home()::text);
 \elif :page = 5
 select length(public.fn_zone_home()::text);
-select length(public.fn_ez_home()::text);
 \else
 select length(public.fn_ica_home()::text);
 \endif

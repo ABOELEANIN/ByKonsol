@@ -1,12 +1,41 @@
 'use client'
+import { useMemo } from 'react'
+import PortPicker, { type PortSearch } from '@/shared/ui/PortPicker'
 import { Btn, C, exo, Field, Input } from '@/shared/ui/kit'
 import { Hint, Tick, Value } from '@/shared/ui/register'
+import { rowsOf, unread } from '@/shared/lib/answers'
+import { createClient } from '@/infra/supabase/client'
+import { cstPlaces } from '../../data/customs'
 import { dt } from '../../lib/customs'
 import type { Dec, PlaceChange } from '../../lib/customs'
 import { isExport } from '../../lib/declaration'
-import { filedAtPort, isNeeded, needsReason, portOfGoods, purpose, ROLES } from '../../lib/places'
+import { filedAtPort, isNeeded, needsReason, placeHint, portOfGoods, purpose, ROLES } from '../../lib/places'
+import type { PlaceRow } from '../../lib/places'
 import type { Part } from './DeclarationHead'
-import { PlacePicker } from './PlacePicker'
+
+/** Looks among the places for one purpose. The places of the organization stand first, also before anything is typed. */
+const placesFor =
+  (role: string): PortSearch =>
+  async (q, limit) => {
+    const answer = await cstPlaces(createClient(), { p_role: role, p_q: q, p_limit: limit })
+    const list = rowsOf<PlaceRow>(answer.data).map(p => ({
+      ...{ code: p.code, name: p.name, country: p.country, country_name: p.country_name || p.country },
+      kind: placeHint(p),
+    }))
+    return { list, why: unread(answer) }
+  }
+
+export function PlacePicker({ role, value, onChange }: { role: string; value: string; onChange: (v: string) => void }) {
+  const search = useMemo(() => placesFor(role), [role])
+  return (
+    <PortPicker
+      value={value}
+      onChange={onChange}
+      search={search}
+      placeholder="Search by name, code, country or customs office"
+    />
+  )
+}
 
 /** Goods that leave again: the imports they came in with */
 function Originals({ m, dec, set }: Part) {

@@ -1,6 +1,6 @@
 'use client'
 import { Badge, C, Empty, mono, Td, Th } from '@/shared/ui/kit'
-import { PROCEDURES, SCENARIOS, wordOf } from '../lib/clearance'
+import { PROCEDURES, wordOf } from '../lib/clearance'
 import { CH_COLOR, dt, money, REGIMES } from '../lib/customs'
 import type { Home, Missing, Opt } from '../lib/customs'
 import { numTd } from './customsCells'
@@ -67,10 +67,7 @@ export function DeclarationList({ rows, onOpen }: { rows: Home['declarations']; 
               <PlaceCell code={d.loading_place} name={d.loading_name} lacks={lacks(d, 'POL')} />
               <PlaceCell code={d.discharge_place} name={d.discharge_name} lacks={lacks(d, 'POD')} />
               <Td>{wordOf(REGIMES, d.regime) || d.regime}</Td>
-              <Td>
-                {wordOf(PROCEDURES, d.procedure)}
-                {d.scenario && <div style={{ fontSize: 12 }}>{wordOf(SCENARIOS, d.scenario)}</div>}
-              </Td>
+              <Td>{wordOf(PROCEDURES, d.procedure)}</Td>
               <Td>{d.channel && <Badge color={CH_COLOR[d.channel]}>{d.channel}</Badge>}</Td>
               <Td>{d.status}</Td>
               <Td style={numTd}>

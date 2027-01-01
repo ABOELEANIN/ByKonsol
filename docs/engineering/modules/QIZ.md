@@ -14,8 +14,8 @@ What the programmes V7.0 to V7.2 corrected:
 - Every source has a status and a review pack (release 39)
 - Its figures are tried again on the page of compliance tests (release 41)
 
-- Tables: `goods_services.origin_rule`, `goods_services.origin_scheme`, `cst.reg_source`, `cst.qiz_facility`, `cst.qiz_rule`, `cst.qiz_period`, `cst.qiz_entry`, `cst.last_day_notice`, `cst.qiz_product`, `cst.qiz_address`, `cst.qiz_invoice`, `cst.qiz_check`
-- Code: `src/features/claims/components/Sources.tsx`, `src/features/qiz/`, `supabase/migrations/20261224033000_qiz_periods.sql`, `supabase/migrations/20270102050000_trade_agreements_and_origin.sql`
+- Tables: `goods_services.origin_rule`, `goods_services.origin_scheme`, `cst.reg_source`, `cst.qiz_facility`, `cst.qiz_rule`, `cst.qiz_period`, `cst.qiz_entry`, `cst.last_day_notice`
+- Code: `src/features/claims/components/Sources.tsx`, `src/features/qiz/`, `supabase/migrations/20261224033000_qiz_periods.sql`
 
 ## Database integrity and relationships (15 %)
 
@@ -25,17 +25,15 @@ What the programmes V7.0 to V7.2 corrected:
 
 ## Classification and logic (15 %)
 
-| Id     | Acceptance criterion                                                                                    | Status        | Points | Evidence                                                                                              | Acceptance tests          | Still open |
-| ------ | ------------------------------------------------------------------------------------------------------- | ------------- | ------ | ----------------------------------------------------------------------------------------------------- | ------------------------- | ---------- |
-| QIZ-7  | The same export can carry its support, its zone entry and its origin, each by its own rules             | VERIFIED PASS | 0.8    | 54_acceptance.sql                                                                                     | [51](../TEST_EVIDENCE.md) |            |
-| QIZ-12 | Eligible products, approved addresses, the maker and the chain of invoices are checked for every export | VERIFIED PASS | 0.8    | 89_zzzzz_zzzzzzzzzzzzz_agreements.sql; tab EXCEPTIONS on /customs/qiz; browser test "qualified zones" |                           |            |
+| Id    | Acceptance criterion                                                                        | Status        | Points | Evidence          | Acceptance tests          | Still open |
+| ----- | ------------------------------------------------------------------------------------------- | ------------- | ------ | ----------------- | ------------------------- | ---------- |
+| QIZ-7 | The same export can carry its support, its zone entry and its origin, each by its own rules | VERIFIED PASS | 1.5    | 54_acceptance.sql | [51](../TEST_EVIDENCE.md) |            |
 
 ## Calculation accuracy (15 %)
 
-| Id     | Acceptance criterion                                                 | Status        | Points | Evidence                                           | Acceptance tests | Still open |
-| ------ | -------------------------------------------------------------------- | ------------- | ------ | -------------------------------------------------- | ---------------- | ---------- |
-| QIZ-2  | Shares above, at and below the limit, with missing or ended evidence | VERIFIED PASS | 0.8    | 33_qiz.sql "V5.0 3": 12 checks with invented rules |                  |            |
-| QIZ-13 | A period by the cost of production                                   | VERIFIED PASS | 0.8    | 89_zzzzz_zzzzzzzzzzzzz_agreements.sql              |                  |            |
+| Id    | Acceptance criterion                                                 | Status        | Points | Evidence                                           | Acceptance tests | Still open |
+| ----- | -------------------------------------------------------------------- | ------------- | ------ | -------------------------------------------------- | ---------------- | ---------- |
+| QIZ-2 | Shares above, at and below the limit, with missing or ended evidence | VERIFIED PASS | 1.5    | 33_qiz.sql "V5.0 3": 12 checks with invented rules |                  |            |
 
 ## Regulatory compliance (15 %)
 

@@ -5,8 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Production } from '@/features/zones/components/Production'
 import type { Zones } from '@/features/zones/hooks/useZones'
 import type { Goods, LotPlace, Making, Move, Order } from '@/features/zones/lib/making'
-import { zoneData } from '@/features/zones/data/zones'
-import type { Db } from '@/infra/supabase/types'
 import { fakeDb } from './support/fakeDb'
 import { partOf } from './support/part'
 
@@ -55,13 +53,7 @@ async function show(making: Partial<Making> | { error: { message: string } }, an
     return !error
   }
   page = await partOf(Production, {
-    m: {
-      change,
-      busy: false,
-      certificate: { open: certificate },
-      zone: 'FREE_ZONE',
-      data: zoneData(server.db as unknown as Db, 'FREE_ZONE'),
-    } as unknown as Zones,
+    m: { change, busy: false, certificate: { open: certificate } } as unknown as Zones,
   })
 }
 const window_ = () => page.at.querySelector('[role=dialog]')
@@ -265,10 +257,11 @@ it('writes down local material that came in', async () => {
   await show({})
   await page.press('+ IN OR OUT')
   await page.fill('WHAT HAPPENED', 'OUT')
+  await page.fill('ZONE', 'ECONOMIC_ZONE')
   await page.fill('QUANTITY', '4')
   await page.fill('DAY', '2026-12-03')
   await page.fill('NUMBER OF THE PAPER', 'D-1')
   await page.press('SAVE')
-  const p = { kind: 'OUT', regime: 'FREE_ZONE', item_code: '', qty: '4', moved_on: '2026-12-03', reference: 'D-1' }
+  const p = { kind: 'OUT', regime: 'ECONOMIC_ZONE', item_code: '', qty: '4', moved_on: '2026-12-03', reference: 'D-1' }
   expect(sent('fn_zone_move_save')).toEqual({ p })
 })

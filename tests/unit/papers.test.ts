@@ -75,7 +75,7 @@ describe('licences of a zone', () => {
   })
   it('shows empty boxes for what is not known', () => {
     expect(licenceForm({ licence_no: 'L', valid_to: null, goods: ['A'] } as Licence)).toMatchObject({
-      ...{ licence_no: 'L', valid_to: '', goods: ['A'] },
+      ...{ licence_no: 'L', valid_to: '', goods: ['A'], regime: 'FREE_ZONE' },
     })
     expect(licenceForm().goods).toEqual([])
   })

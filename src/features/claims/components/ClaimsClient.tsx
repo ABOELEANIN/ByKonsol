@@ -19,7 +19,6 @@ const Forecast = dynamic(() => import('./Forecast').then(m => m.Forecast), { loa
 const Machinery = dynamic(() => import('./Machinery').then(m => m.Machinery), { loading })
 const Pairs = dynamic(() => import('./Pairs').then(m => m.Pairs), { loading })
 const RefusedGoods = dynamic(() => import('./RefusedGoods').then(m => m.RefusedGoods), { loading })
-const Settlement = dynamic(() => import('./Settlement').then(m => m.Settlement), { loading })
 const Sources = dynamic(() => import('./Sources').then(m => m.Sources), { loading })
 const ReturnedGoods = dynamic(() => import('./ReturnedGoods').then(m => m.ReturnedGoods), { loading })
 const Programmes = dynamic(() => import('./Programmes').then(m => m.ProgrammesTab), { loading })
@@ -30,7 +29,6 @@ const TABS: [Tab, string][] = [
   ['OVERVIEW', 'OVERVIEW'],
   ['GUARANTEES', 'GUARANTEES'],
   ['CLAIMS', 'CLAIMS'],
-  ['TAD', 'TEMPORARY ADMISSION'],
   ['PAID', 'PAID DUTY'],
   ['DRAWBACK', 'DRAWBACK ENTITLEMENTS'],
   ['REFUSED', 'REFUSED GOODS'],
@@ -48,7 +46,6 @@ type Part = { m: Claims; home: Home; flash: (msg: string, ok?: boolean) => void 
 
 /** The tabs that read their own list when they are opened */
 function OwnList({ m, home, flash }: Part) {
-  if (m.tab === 'TAD') return <Settlement on={home.on.TAD} flash={flash} after={() => void m.load()} />
   if (m.tab === 'DRAWBACK') return <Drawback on={home.on.DRW} flash={flash} after={() => void m.load()} />
   if (m.tab === 'REFUSED') return <RefusedGoods flash={flash} after={() => void m.load()} />
   if (m.tab === 'RETURNS') return <ReturnedGoods on={home.on.DRW} flash={flash} after={() => void m.load()} />

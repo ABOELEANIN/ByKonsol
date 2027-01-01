@@ -6,7 +6,7 @@ import { usePlaces, type PlacesPage } from '../../hooks/usePlaces'
 import type { Customs } from '../../hooks/useCustoms'
 import { MISSING, REFUSED, USES } from '../../lib/places'
 import type { OwnPlace, PlacesHome } from '../../lib/places'
-import { PlacePicker } from '../declaration/PlacePicker'
+import { PlacePicker } from '../declaration/Places'
 
 const NEW: OwnPlace = {
   ...{ place_code: '', name: null, for_filing: false, for_loading: false, for_discharge: false },

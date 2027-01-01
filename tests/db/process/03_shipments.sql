@@ -16,10 +16,6 @@ reset role;
 -- the customs file opens with the shipment (docs/adr/0097), and a zone gives its permit before each declaration; until 89_customs_file.sql, which tests that, it comes by itself
 create function t.permit_comes() returns trigger language plpgsql security definer set search_path to '' as $$ begin
   if cst.fn_is_zone(new.from_place) or cst.fn_is_zone(new.to_place) then insert into cst.zone_permit (file_id, tenant_id, procedure_no, authority, permit_no, issued_on) values (new.id, new.tenant_id, 1, 'GAFI', 'T-' || left(new.id::text, 8), '2020-01-01') on conflict do nothing; end if;
-  if new.from_place = 'FREE_ZONE' and cst.fn_is_zone(new.to_place) then insert into cst.zone_approval (tenant_id, kind, approval_no, authority, file_id, granted_on) values (new.tenant_id, case new.to_place when 'FREE_ZONE' then 'MOVE' else 'LEAVE' end, 'T-1', 'GAFI', new.id, '2020-01-01') on conflict do nothing; end if;
-  if new.to_place = 'FREE_ZONE' and new.from_place = 'ECONOMIC_ZONE' then insert into cst.zone_approval (tenant_id, kind, approval_no, authority, file_id, granted_on) values (new.tenant_id, 'ENTER', 'T-1', 'GAFI', new.id, '2020-01-01') on conflict do nothing; end if;
-  if new.from_place = 'ECONOMIC_ZONE' and cst.fn_is_zone(new.to_place) then insert into cst.ez_approval (tenant_id, kind, approval_no, authority, file_id, granted_on) values (new.tenant_id, case new.to_place when 'ECONOMIC_ZONE' then 'MOVE' else 'LEAVE' end, 'T-1', 'SCZONE', new.id, '2020-01-01') on conflict do nothing; end if;
-  if new.to_place = 'ECONOMIC_ZONE' and new.from_place = 'FREE_ZONE' then insert into cst.ez_approval (tenant_id, kind, approval_no, authority, file_id, granted_on) values (new.tenant_id, 'ENTER', 'T-1', 'SCZONE', new.id, '2020-01-01') on conflict do nothing; end if;
   return null; end $$;
 create trigger t_permit_comes after insert or update on cst.customs_file for each row execute function t.permit_comes();
 

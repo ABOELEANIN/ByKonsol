@@ -1,7 +1,7 @@
 import { Btn, C, Empty, Field, Input, Select, Td } from '@/shared/ui/kit'
 import { Card, grid, Hint, nowrap, num, Table, Value } from '@/shared/ui/register'
 import type { QizPage } from '../hooks/useQiz'
-import { atRisk, labelIn, METHODS, periodForm, quarterEnd, STATES, type Home, type PeriodForm } from '../lib/qiz'
+import { atRisk, labelIn, periodForm, quarterEnd, STATES, type Home, type PeriodForm } from '../lib/qiz'
 import { FormWindow, State } from './parts'
 
 /** The periods of every factory, the newest first, each with its result as it stands */
@@ -91,28 +91,6 @@ export function PeriodWindow({ m, home }: { m: QizPage; home: Home }) {
         <Field label="CURRENCY" required>
           <Input value={f.currency} maxLength={3} onChange={e => set({ currency: e.target.value.toUpperCase() })} />
         </Field>
-        <Field label="HOW IT IS WORKED OUT" required>
-          <Select value={f.method} onChange={method => set({ method })} options={METHODS} />
-        </Field>
-        {f.method === 'PRODUCTION_COST' && (
-          <>
-            <Field label="COST OF PRODUCTION, WITHOUT PROFIT">
-              <Input
-                type="number"
-                step="any"
-                value={f.production_cost}
-                onChange={e => set({ production_cost: e.target.value })}
-              />
-            </Field>
-            <Field label="PAPER THAT SHOWS THE COST" required={!!f.production_cost}>
-              <Input
-                value={f.production_cost_ref}
-                maxLength={200}
-                onChange={e => set({ production_cost_ref: e.target.value })}
-              />
-            </Field>
-          </>
-        )}
         <Field label="NOTE">
           <Input value={f.note} maxLength={2000} onChange={e => set({ note: e.target.value })} />
         </Field>

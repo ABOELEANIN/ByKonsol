@@ -199,7 +199,7 @@ export type Reading = {
   reader: 'PERSON' | 'ASSISTANT'
 }
 export type Home = {
-  on: { CST: boolean; DRW: boolean; EDF: boolean; FNL: boolean; TAD: boolean }
+  on: { CST: boolean; DRW: boolean; EDF: boolean; FNL: boolean }
   two_people: boolean
   /** How many days before a last day the managers get a message; none = no messages */
   notice_days: number[]
@@ -323,7 +323,6 @@ export const SCHEMES: Opt[] = [
   { value: 'DRW', label: 'Drawback' },
   { value: 'FZN', label: 'Free zone' },
   { value: 'EZN', label: 'Economic zone' },
-  { value: 'BWH', label: 'Customs bonded warehouse' },
   { value: 'TRANSIT', label: 'Transit' },
 ]
 export const MOVES: Opt[] = [
@@ -367,25 +366,13 @@ export const STATUSES: Opt[] = [
 export const DEADLINES: Opt[] = [
   { value: 'CUSTODY', label: 'Goods in customs custody' },
   { value: 'GUARANTEE', label: 'Guarantee ends' },
-  { value: 'SUBCONTRACT', label: 'Goods back from a subcontractor' },
   { value: 'ACID', label: 'ACID number ends' },
   { value: 'PERMIT', label: 'Permit or approval ends' },
   { value: 'CLAIM', label: 'Claim' },
   { value: 'RETURN', label: 'Goods exported again: release by' },
   { value: 'PROGRAMME', label: 'Support programme: apply by' },
-  { value: 'LICENCE', label: 'Licence of a free zone ends' },
-  { value: 'EZ_LICENCE', label: 'Licence of an economic zone ends' },
-  { value: 'ZONE_ENTRY', label: 'Entry permit of a free zone ends' },
-  { value: 'EZ_ENTRY', label: 'Entry permit of an economic zone ends' },
-  { value: 'ZONE_APPROVAL', label: 'Approval of a free zone ends' },
-  { value: 'EZ_APPROVAL', label: 'Approval of an economic zone ends' },
-  { value: 'ZONE_OUTSIDE', label: 'Goods have to be back in the free zone' },
-  { value: 'EZ_OUTSIDE', label: 'Goods have to be back in the economic zone' },
-  { value: 'WAREHOUSE', label: 'Licence of a bonded warehouse ends' },
-  { value: 'TRANSIT', label: 'Transit has to arrive' },
-  { value: 'ABROAD', label: 'Goods have to be back from abroad' },
+  { value: 'LICENCE', label: 'Licence of a zone ends' },
   { value: 'ORIGIN', label: 'Proof of origin ends' },
-  { value: 'ORIGIN_CHECK', label: 'Check of a proof of origin: answer by' },
   { value: 'QIZ', label: 'Qualified zone period ends' },
   { value: 'AUTHORIZATION', label: 'Customs authorization ends' },
   { value: 'IDA_LICENCE', label: 'Industrial licence or register ends' },

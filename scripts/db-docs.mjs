@@ -23,9 +23,7 @@ const SUBJECTS = {
   'Paid duty, guarantees and claims':
     'cst.claim cst.claim_event cst.claim_file cst.claim_line cst.compliance_setting cst.export_receipt cst.guarantee cst.guarantee_move cst.guarantee_request cst.quality_rejection cst.refused_goods_rule cst.regime_pair cst.rejection_settlement cst.return_departure cst.return_export cst.support_programme cst.support_rate cst.trademark cst.trademark_rate',
   'Custody and zones':
-    'cst.component_certificate cst.component_line cst.component_tax cst.custody_count cst.custody_period cst.valuation_rule cst.zone_approval cst.zone_entry cst.zone_entry_goods cst.zone_fee cst.zone_licence cst.zone_licence_goods cst.zone_move cst.zone_order cst.zone_outside cst.zone_outside_move',
-  'Economic zones':
-    'cst.ez_approval cst.ez_certificate cst.ez_certificate_line cst.ez_certificate_tax cst.ez_count cst.ez_entry cst.ez_entry_goods cst.ez_fee cst.ez_licence cst.ez_licence_goods cst.ez_move cst.ez_order cst.ez_outside cst.ez_outside_move cst.ez_period cst.ez_valuation_rule',
+    'cst.component_certificate cst.component_line cst.component_tax cst.custody_count cst.custody_period cst.valuation_rule cst.zone_licence cst.zone_licence_goods cst.zone_move cst.zone_order',
   'Industrial control':
     'cst.bom_use cst.loss_kind cst.loss_treatment cst.making_move cst.making_order cst.norm cst.norm_dispute cst.norm_dispute_event cst.norm_line cst.paper',
   'Industrial development':
@@ -37,7 +35,7 @@ const SUBJECTS = {
   'Landed cost and the books':
     'cst.books_entry cst.books_file cst.cost_adjustment cst.cost_adjustment_event cst.cost_adjustment_lot cst.cost_adjustment_part cst.cost_job cst.finance_notice cst.fx_entry cst.fx_rate cst.fx_rule',
   'Origin and qualified zones':
-    'cst.origin_proof cst.origin_proof_line cst.origin_answer cst.origin_verification cst.qiz_product cst.qiz_address cst.qiz_invoice cst.qiz_check cst.qiz_entry cst.qiz_facility cst.qiz_period cst.qiz_rule',
+    'cst.origin_proof cst.origin_proof_line cst.qiz_check cst.qiz_entry cst.qiz_facility cst.qiz_period cst.qiz_rule',
   'Sources of law and exceptions':
     'cst.evidence_gap cst.reg_check cst.reg_source cst.reg_source_version cst.rule_exception cst.rule_exception_event cst.rule_exception_item',
 }

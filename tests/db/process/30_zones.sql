@@ -1,15 +1,13 @@
 -- Free zone and economic zone: a period is counted and closed, a product sold in the country gets a certificate of its parts. Programme V5.0, scenario 6.
 set client_min_messages = warning;
 insert into public.modules (code, name, direction, scope, family) select c::public.module_code, c, 'INBOUND', 'FOREIGN', 'COMPLIANCE' from unnest(array['FZN', 'EZN']) c where not exists (select 1 from public.modules m where m.code::text = c);
--- free zones and economic zones have functions of their own (docs/adr/0104): the zone of the call says which; without one a period is of a free zone and the rest of an economic zone
-create function t.zone(fn text, p jsonb) returns text language sql stable security definer as $$
-  select format('select public.fn_%s_%s(%L)', case when 'ECONOMIC_ZONE' = coalesce(p ->> 'regime', case when fn not like 'period%' or exists (select 1 from cst.ez_period z where z.id::text = p ->> 'id') then 'ECONOMIC_ZONE' end) then 'ez' else 'zone' end, fn, jsonb_strip_nulls(p)) $$;
+create function t.zone(fn text, p jsonb) returns text language sql stable as $$ select format('select public.fn_zone_%s(%L)', fn, jsonb_strip_nulls(p)) $$;
 create function t.into_site(no text, site text) returns void language plpgsql as $$ begin execute format('select public.fn_cmp_icd_receive(null, %L, %L)', t.decl(no), site); end $$;
-create function t.period(r text, d date) returns uuid language sql stable security definer as $$ select id from cst.v_custody_period where regime = r and first_day = d $$;
+create function t.period(r text, d date) returns uuid language sql stable security definer as $$ select id from cst.custody_period where regime = r and first_day = d $$;
 create function t.period_new(r text, f date, l date) returns text language sql stable as $$ select t.zone('period_save', jsonb_build_object('regime', r, 'first_day', f, 'last_day', l)) $$;
 create function t.count_sql(f date, lot text, qty numeric, reason text default null, r text default 'FREE_ZONE') returns text language sql stable as $$
   select t.zone('period_save', jsonb_build_object('id', t.period(r, f), 'lines', jsonb_build_array(jsonb_strip_nulls(jsonb_build_object('item_code', 'C-MAT', 'lot_no', lot, 'counted', qty, 'reason', reason))))) $$;
-create function t.close_sql(f date, r text default 'FREE_ZONE') returns text language sql stable as $$ select format('select public.fn_%s_period_close(%L, ''LETTER-1'')', case r when 'ECONOMIC_ZONE' then 'ez' else 'zone' end, t.period(r, f)) $$;
+create function t.close_sql(f date, r text default 'FREE_ZONE') returns text language sql stable as $$ select format('select public.fn_zone_period_close(%L, ''LETTER-1'')', t.period(r, f)) $$;
 create function t.ledger(f date, lot text) returns jsonb language sql as $$ select x from jsonb_array_elements(public.fn_zone_period_lines(t.period('FREE_ZONE', f))) x where x ->> 'lot_no' = lot $$;
 create function t.out_sql(lot text, qty numeric, why text, d date) returns text language sql stable as $$
   select format('select public.fn_cmp_release_save(null, %L)', jsonb_build_object('item_code', 'C-MAT', 'lot_no', lot, 'qty', qty, 'reason', why, 'released_on', d, 'declaration_ref', 'OUT-1')) $$;
@@ -17,15 +15,15 @@ create function t.cert(no text, more jsonb default '{}') returns text language s
   select t.zone('certificate_save', jsonb_build_object('certificate_no', no, 'regime', 'ECONOMIC_ZONE', 'item_code', 'C-OUT', 'quantity', 100, 'made_on', current_date, 'manufacturing_cost', 3000, 'operating_cost', 2000,
     'selling_price', 40000, 'stock_value', 21000, 'product_rate_pct', 20, 'production_ref', 'PO-1', 'lines', jsonb_build_array(jsonb_build_object('kind', 'FOREIGN', 'item_code', 'C-MAT', 'lot_no', 'EZ-1/1', 'quantity', 100),
     jsonb_build_object('kind', 'LOCAL', 'item_code', 'Local yarn', 'quantity', 5, 'value', 7000))) || more) $$;
-create function t.cert_row(no text) returns jsonb language sql as $$ select c from jsonb_array_elements(public.fn_ez_home() -> 'certificates') c where c ->> 'certificate_no' = no $$;
-create function t.cert_id(no text) returns uuid language sql stable security definer as $$ select id from cst.ez_certificate where certificate_no = no $$;
+create function t.cert_row(no text) returns jsonb language sql as $$ select c from jsonb_array_elements(public.fn_zone_home() -> 'certificates') c where c ->> 'certificate_no' = no $$;
+create function t.cert_id(no text) returns uuid language sql stable security definer as $$ select id from cst.component_certificate where certificate_no = no $$;
 create function t.cert_step(no text, action text, more jsonb default '{}') returns text language sql stable as $$ select t.zone('certificate_step', jsonb_build_object('id', t.cert_id(no), 'action', action) || more) $$;
 create function t.rule(more jsonb) returns text language sql stable as $$ select t.zone('rule_save', jsonb_build_object('regime', 'ECONOMIC_ZONE', 'basis', 'FOREIGN_PARTS', 'capped', true, 'source_id', t.id('zone_src'), 'effective_from', '2020-01-01') || more) $$;
-create function t.rule_id() returns uuid language sql stable security definer as $$ select id from cst.ez_valuation_rule where regime = 'ECONOMIC_ZONE' order by effective_from desc limit 1 $$;
-create function t.zone_tables() returns text[] language sql immutable as $$ select '{cst.custody_period,cst.custody_count,cst.ez_certificate,cst.ez_certificate_line,cst.ez_certificate_tax,cst.ez_valuation_rule,goods_services.custody_release}'::text[] $$;
+create function t.rule_id() returns uuid language sql stable security definer as $$ select id from cst.valuation_rule where regime = 'ECONOMIC_ZONE' order by effective_from desc limit 1 $$;
+create function t.zone_tables() returns text[] language sql immutable as $$ select '{cst.custody_period,cst.custody_count,cst.component_certificate,cst.component_line,cst.component_tax,cst.valuation_rule,goods_services.custody_release}'::text[] $$;
 create function t.duty_rate(no text, pct numeric) returns void language sql security definer as $$ update cst.declaration_tax set rate_pct = pct where line_id = t.dline(no) and tax_type = 'DUTY' $$;
 
-create function t.capped(yes boolean) returns void language sql security definer as $$ update cst.ez_valuation_rule set capped = yes where regime = 'ECONOMIC_ZONE' $$;
+create function t.capped(yes boolean) returns void language sql security definer as $$ update cst.valuation_rule set capped = yes where regime = 'ECONOMIC_ZONE' $$;
 create function t.tax(kind text, base text, pct numeric) returns jsonb language sql immutable as $$ select jsonb_build_object('tax_type', kind, 'base', base, 'rate_pct', pct, 'paper', 'Letter 7') $$;
 create function t.taxed(taxes jsonb, more jsonb default '{}') returns text language sql stable as $$ select t.cert('CC-3', jsonb_strip_nulls(jsonb_build_object('id', t.cert_id('CC-3'), 'taxes', taxes)) || more) $$;
 create function t.cert_taxes(no text) returns text language sql as $$ select string_agg(coalesce(trim_scale((x ->> 'amount')::numeric)::text, '?'), '/' order by x ->> 'place') from jsonb_array_elements(t.cert_row(no) -> 'taxes') x $$;
@@ -88,7 +86,7 @@ select t.refused('wrong input', 'a certificate without parts', t.cert('CC-1', '{
 select t.refused('zones', 'a foreign part names a lot of this regime', t.cert('CC-1', '{"lines": [{"kind": "FOREIGN", "item_code": "C-MAT", "lot_no": "FZ-1/1", "quantity": 1}]}'), 'in custody under this regime');
 select t.refused('zones', 'a currency other than that of the import', t.cert('CC-1', '{"currency": "USD"}'), 'was valued in EGP');
 reset role;
-select t.breaks('save a certificate', 'manager', t.cert('CC-1'), 'cst.ez_certificate_line', t.zone_tables());
+select t.breaks('save a certificate', 'manager', t.cert('CC-1'), 'cst.component_line', t.zone_tables());
 set role authenticated;
 select t.refused('again', 'the same certificate number twice', t.cert('CC-1'), 'already have a certificate');
 select t.ok('V5.0', '6: each value stands alone: foreign parts 1,000, local parts 7,000, costs 3,000 and 2,000, price 40,000, margin 27,000, books 21,000', (select (c -> 'money' ->> 'foreign_value')::numeric = 1000
@@ -101,12 +99,12 @@ select t.refused('V5.0', '6: and no approval', t.cert_step('CC-1', 'APPROVE', '{
 
 select t.as_person('manager');
 select t.refused('no right', 'a manager changes no valuation rule', t.zone('rule_save', '{}'), 'Only a portal admin');
-select t.refused('no right', 'nor ends one', format('select public.fn_ez_rule_end(%L, current_date)', gen_random_uuid()), 'Only a portal admin');
+select t.refused('no right', 'nor ends one', format('select public.fn_zone_rule_end(%L, current_date)', gen_random_uuid()), 'Only a portal admin');
 select t.as_person('platform');
 select t.keep('zone_src', t.do(t.source('{"module": "EZN", "article": "20"}'))::uuid);
 select t.refused('wrong input', 'a valuation rule without a legal source', t.rule(jsonb_build_object('source_id', '')), 'Choose the legal source');
 reset role;
-select t.breaks('save a valuation rule', 'platform', t.rule('{}'), 'cst.ez_valuation_rule', t.zone_tables());
+select t.breaks('save a valuation rule', 'platform', t.rule('{}'), 'cst.valuation_rule', t.zone_tables());
 set role authenticated;
 select t.refused('again', 'two rules from the same day', t.rule('{}'), 'already a rule');
 select t.as_person('manager');
@@ -139,9 +137,9 @@ do $$ begin perform t.do(t.cert_step('CC-1', 'APPROVE', '{"note": "The zone agre
 select t.ok('zones', 'the approval keeps the value and the duty, and leaves the goods in custody', (select (c ->> 'customs_basis')::numeric = 1000 and (c ->> 'duty')::numeric = 100 from t.cert_row('CC-1') c) and t.balance('EZ-1') = 1000);
 select t.as_person('platform');
 select t.refused('zones', 'a rule that was used stays as it is', t.rule(jsonb_build_object('id', t.rule_id())), 'used in a certificate');
-select t.refused('zones', 'and is not ended before the certificate', format('select public.fn_ez_rule_end(%L, current_date - 1)', t.rule_id()), 'uses the rule');
+select t.refused('zones', 'and is not ended before the certificate', format('select public.fn_zone_rule_end(%L, current_date - 1)', t.rule_id()), 'uses the rule');
 reset role;
-select t.breaks('end a valuation rule', 'platform', format('select public.fn_ez_rule_end(%L, current_date)', t.rule_id()), 'cst.ez_valuation_rule', t.zone_tables());
+select t.breaks('end a valuation rule', 'platform', format('select public.fn_zone_rule_end(%L, current_date)', t.rule_id()), 'cst.valuation_rule', t.zone_tables());
 set role authenticated;
 select t.as_person('manager');
 select t.refused('zones', 'an approved certificate is not changed', t.cert('CC-1', jsonb_build_object('id', t.cert_id('CC-1'))), 'Only a draft');
@@ -181,13 +179,13 @@ select t.refused('zone taxes', 'and holds the approval up', t.cert_step('CC-3', 
 select t.capped(true);
 select t.as_person('manager');
 do $$ begin perform t.do(t.taxed(jsonb_build_array(t.tax('VAT', 'WITH_DUTY', 10)))); perform t.as_person('approver'); perform t.do(t.cert_step('CC-3', 'APPROVE', '{"note": "x"}')); end $$;
-select t.ok('zone taxes', 'the approval keeps the tax', (select amount = 110 from cst.ez_certificate_tax where certificate_id = t.cert_id('CC-3')));
+select t.ok('zone taxes', 'the approval keeps the tax', (select amount = 110 from cst.component_tax where certificate_id = t.cert_id('CC-3')));
 do $$ begin perform t.do(t.cert_step('CC-3', 'BACK', '{"note": "New rate"}')); end $$;
-select t.ok('zone taxes', 'sent back, it is worked out again', (select amount is null from cst.ez_certificate_tax where certificate_id = t.cert_id('CC-3')) and t.cert_taxes('CC-3') = '110');
+select t.ok('zone taxes', 'sent back, it is worked out again', (select amount is null from cst.component_tax where certificate_id = t.cert_id('CC-3')) and t.cert_taxes('CC-3') = '110');
 select t.as_person('manager');
 do $$ begin perform t.do(t.taxed('[]')); end $$;
 select t.ok('zone taxes', 'and can be taken off', t.cert_row('CC-3') -> 'taxes' = '[]');
-select t.refused('zone taxes', 'the taxes are changed by the page only', 'insert into cst.ez_certificate_tax (place) values (1)', 'permission denied');
+select t.refused('zone taxes', 'the taxes are changed by the page only', 'insert into cst.component_tax (place) values (1)', 'permission denied');
 do $$ begin perform t.do(t.cert_step('CC-3', 'CANCEL', '{"note": "Only a trial"}')); end $$;
 
 -- who may what
@@ -197,10 +195,10 @@ select t.refused('no right', 'an internal user closes a period', t.close_sql(cur
 select t.refused('no right', 'an internal user opens a period', format('select public.fn_zone_period_reopen(%L, ''x'')', t.period('FREE_ZONE', current_date - 30)), 'Only a manager');
 select t.refused('no right', 'an internal user saves a certificate', t.cert('CC-9'), 'Only a manager');
 select t.refused('no right', 'an internal user releases a certificate', t.cert_step('CC-1', 'RELEASE', '{"reference": "x"}'), 'Only a manager');
-select t.refused('zones', 'an internal user does not open the page', 'select public.fn_ez_home()', 'for the Logistics Manager');
+select t.refused('zones', 'an internal user does not open the page', 'select public.fn_zone_home()', 'for the Logistics Manager');
 select t.refused('zones', 'nor reads a period', format('select public.fn_zone_period_lines(%L)', t.period('FREE_ZONE', current_date - 30)), 'for the Logistics Manager');
 select t.as_person('other_manager');
-select t.ok('zones', 'another organization sees nothing of it', public.fn_zone_home() -> 'periods' = '[]' and public.fn_ez_home() -> 'certificates' = '[]' and public.fn_zone_home() -> 'lots' = '[]' and not exists (select 1 from cst.custody_count));
+select t.ok('zones', 'another organization sees nothing of it', public.fn_zone_home() -> 'periods' = '[]' and public.fn_zone_home() -> 'certificates' = '[]' and public.fn_zone_home() -> 'lots' = '[]' and not exists (select 1 from cst.custody_count));
 select t.refused('zones', 'nor opens its period', format('select public.fn_zone_period_lines(%L)', t.period('FREE_ZONE', current_date - 30)), 'Period not found');
 select t.refused('zones', 'nor closes it', t.close_sql(current_date - 30), 'Period not found');
 select t.refused('zones', 'nor moves its certificate on', t.cert_step('CC-1', 'CANCEL', '{"note": "x"}'), 'Certificate not found');

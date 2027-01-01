@@ -24,9 +24,9 @@ export const WHY = [
   { value: 'NOT_NAMED', label: 'The licence does not name these goods' },
 ]
 
-export type LicenceForm = { goods: string[] } & Record<Exclude<keyof Licence, 'goods' | 'regime'>, string>
+export type LicenceForm = { goods: string[] } & Record<Exclude<keyof Licence, 'goods'>, string>
 const EMPTY: LicenceForm = {
-  ...{ id: '', licence_no: '', zone_name: '', zone_kind: '', activity: '', customs_office: '' },
+  ...{ id: '', regime: 'FREE_ZONE', licence_no: '', zone_name: '', zone_kind: '', activity: '', customs_office: '' },
   ...{ valid_from: '', valid_to: '', document_ref: '', note: '', goods: [] },
 }
 /** A licence as its window shows it; without one, an empty one */

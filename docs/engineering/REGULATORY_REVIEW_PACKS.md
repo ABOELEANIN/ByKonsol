@@ -45,7 +45,7 @@ Until then the rules marked open are provisional: nothing that stands on them go
 - **Free zones, shortages (pack 10):** articles 140 and 144 of the regulation and article 44 of the investment law answer part of what was open. Customs collects duty on a shortage without a reason, and the project answers for it in full.
 - **Waste (pack 7):** article 156 of the regulation says that the minister of trade and industry names the body. A page of the export and import control body names the Industrial Control Authority for production materials. The decision itself is missing.
 - **Arab free trade area (pack 17):** the 40 % come from the list of products, not from articles 4 and 5. Textiles have rules of their own, so the 40 % of the app stay provisional.
-- **QIZ (packs 14 and 15):** the page and the protocol name different bases for the shares, and a second way to qualify (20 % of cost) that the app can work out, but whose rule nobody has entered.
+- **QIZ (packs 14 and 15):** the page and the protocol name different bases for the shares, and a second way to qualify (20 % of cost) that the app does not work out.
 - **Decree 770 (pack 24):** its articles are about exports. The register said imports and was corrected.
 - **Monthly charge (pack 6):** both copies agree on 1.5 % for each month or part of it. The printed Gazette and the VAT on the charge stay open.
 

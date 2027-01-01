@@ -12,7 +12,6 @@ const asked = {
   'Industrial development': 'public.fn_ida_home()',
   'Industrial control': 'public.fn_ica_home()',
   Zones: 'public.fn_zone_home()',
-  'Economic zones': 'public.fn_ez_home()',
   'Control tower': 'public.fn_tower_home()',
   'Material trace': "public.fn_trace_home('LD-7')",
   'Landed cost adjustments': 'public.fn_lca_home()',

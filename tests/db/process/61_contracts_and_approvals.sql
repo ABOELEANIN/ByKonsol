@@ -155,7 +155,7 @@ insert into cst.exposure_answer (tenant_id, exposure_id, kind, qty, duty, vat, r
     + (select coalesce(sum(w.duty), 0) from cst.exposure_answer w where w.exposure_id = e.id and w.status in ('PROPOSED', 'APPROVED')) order by e.exposure_no limit 1;
 select t.ok('approvals', 'every step in the list is one that the function of its kind takes', (select bool_and(coalesce(p.prosrc ~ ('''' || w.yes || '''') and (w.no is null or p.prosrc ~ ('''' || w.no || '''|"' || w.no || '"')), false)) and count(*) > 2 from ops.fn_waiting(t.id('NILE')) w
   left join (values ('CLAIM', 'fn_rcv_claim_event_save'), ('SETTLEMENT', 'fn_stl_step'), ('CHARGE_RULE', 'fn_stl_rule_step'), ('OBLIGATION', 'fn_obl_move_step'), ('DIFFERENCE', 'fn_exp_answer_step'), ('REGIME', 'fn_rgm_step'), ('COST', 'fn_lca_step'), ('BILL', 'fn_bill_step'), ('NORM', 'fn_ica_norm_step'),
-    ('YEAR', 'fn_fyr_step'), ('LICENCE', 'fn_ida_licence_step'), ('NEED', 'fn_ida_need_step'), ('CONTENT', 'fn_ida_content_step'), ('CERTIFICATE', 'fn_ez_certificate_step'), ('PROOF', 'fn_coo_proof_step')) k (kind, fn) on k.kind = w.kind
+    ('YEAR', 'fn_fyr_step'), ('LICENCE', 'fn_ida_licence_step'), ('NEED', 'fn_ida_need_step'), ('CONTENT', 'fn_ida_content_step'), ('CERTIFICATE', 'fn_zone_certificate_step'), ('PROOF', 'fn_coo_proof_step')) k (kind, fn) on k.kind = w.kind
   left join pg_proc p on p.proname = k.fn), (select string_agg(distinct w.kind, ' ') from ops.fn_waiting(t.id('NILE')) w));
 
 -- the end of a hand-over

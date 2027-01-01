@@ -11,6 +11,7 @@ import {
   lawOf,
   qty,
   stepsFor,
+  ZONES,
   type Certificate,
   type Home,
   type Step,
@@ -34,6 +35,9 @@ function Row({ m, c }: { m: Zones; c: Certificate }) {
     <tr>
       <Td style={{ ...nowrap, color: C.text }}>
         <Value>{c.certificate_no}</Value>
+        <div style={{ color: C.faint, fontSize: 12 }}>
+          <Word>{labelIn(ZONES, c.regime)}</Word>
+        </div>
       </Td>
       <Td>
         <Value>

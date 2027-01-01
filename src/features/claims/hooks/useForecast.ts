@@ -1,6 +1,6 @@
 import { exportMoney, saveReceipt } from '../data/claims'
 import type { ForecastHome, ReceiptForm } from '../lib/forecast'
-import { useOwnList } from '@/features/customs/list'
+import { useOwnList } from './useOwnList'
 
 const nothing = () => {}
 

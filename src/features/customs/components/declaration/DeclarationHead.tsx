@@ -1,9 +1,8 @@
 'use client'
 import { C, exo, Field, Input, Select } from '@/shared/ui/kit'
-import { useModulesOff } from '@/features/company/modulesOff'
 import { regimesFor } from '@/shared/lib/regimes'
 import { CHANNELS, D_STATUS, dt, FILED_BY, TYPES } from '../../lib/customs'
-import { EFFECTS, PROCEDURES, SCENARIOS, wordOf } from '../../lib/clearance'
+import { PROCEDURES, wordOf } from '../../lib/clearance'
 import type { Dec } from '../../lib/customs'
 import { isExport, withType } from '../../lib/declaration'
 import type { Customs } from '../../hooks/useCustoms'
@@ -73,29 +72,9 @@ function FiledBy({ v, set }: { v: typeof EMPTY; set: Part['set'] }) {
   )
 }
 
-const faint = { color: C.faint, fontSize: 12, marginTop: 4 }
-/** Why the goods leave, and what that does for the duty of their materials */
-function Export({ of }: { of: Dec }) {
-  return (
-    <>
-      {of.scenario && (
-        <div style={faint}>
-          <Word>Scenario:</Word> <Word>{wordOf(SCENARIOS, of.scenario)}</Word>
-        </div>
-      )}
-      {of.settles?.map(e => (
-        <div key={e} style={faint}>
-          <Word>{EFFECTS[e] ?? e}</Word>
-        </div>
-      ))}
-    </>
-  )
-}
-
 /** The upper part of the form: everything except the lines */
 export function DeclarationHead({ m, dec, change }: { m: Customs; dec: Dec; change: (to: (d: Dec) => Dec) => void }) {
   const isEcd = isExport(dec)
-  const off = useModulesOff()
   const set = (part: Partial<Dec>) => change(d => ({ ...d, ...part }))
   const part = { m, dec, set }
   const v = filled(dec)
@@ -110,17 +89,12 @@ export function DeclarationHead({ m, dec, change }: { m: Customs; dec: Dec; chan
           <Input value={v.declaration_no} onChange={e => set({ declaration_no: e.target.value })} />
         </Field>
         <Field label="REGIME" required>
-          <Select
-            value={v.regime}
-            onChange={(v: string) => set({ regime: v })}
-            options={regimesFor(v.decl_type, off)}
-          />
+          <Select value={v.regime} onChange={(v: string) => set({ regime: v })} options={regimesFor(v.decl_type)} />
           {dec.procedure && (
             <div style={{ color: C.faint, fontSize: 12, marginTop: 4 }}>
               <Word>Procedure:</Word> <Word>{wordOf(PROCEDURES, dec.procedure)}</Word>
             </div>
           )}
-          <Export of={dec} />
         </Field>
         <Field label="STATUS">
           <Select value={v.status} onChange={(v: string) => set({ status: v })} options={D_STATUS} />

@@ -194,7 +194,7 @@ Empty: nobody.
 | cst.declaration                              | SLDIU   | S    | SLDI   | SL     |
 | cst.declaration_container                    | SL      |      |        |        |
 | cst.declaration_correction                   | SLDIU   |      |        |        |
-| cst.declaration_line                         | SLDIU   |      | SLDI   | SLDI   |
+| cst.declaration_line                         | SLDIU   | SLDI | SLDI   | SLDI   |
 | cst.declaration_line_before                  | SLDIU   |      |        |        |
 | cst.declaration_line_invoice                 | SLDIU   | SLDI | SLDI   | SLDI   |
 | cst.declaration_news                         | SLDI    |      |        |        |
@@ -209,27 +209,9 @@ Empty: nobody.
 | cst.drawback_entitlement                     | SL      |      |        |        |
 | cst.evidence_gap                             | SLX     |      |        |        |
 | cst.export_receipt                           | SL      |      |        |        |
-| cst.export_scenario                          | SLDIXOU |      |        |        |
-| cst.export_system_port                       | SLDIXOU |      |        |        |
 | cst.exposure                                 | SL      |      |        |        |
 | cst.exposure_answer                          | SL      |      |        |        |
 | cst.exposure_event                           | SL      |      |        |        |
-| cst.ez_approval                              | SL      |      |        |        |
-| cst.ez_certificate                           | SL      |      |        |        |
-| cst.ez_certificate_line                      | SL      |      |        |        |
-| cst.ez_certificate_tax                       | SL      |      |        |        |
-| cst.ez_count                                 | SL      |      |        |        |
-| cst.ez_entry                                 | SL      |      |        |        |
-| cst.ez_entry_goods                           | SL      |      |        |        |
-| cst.ez_fee                                   | SLX     |      |        |        |
-| cst.ez_licence                               | SL      |      |        |        |
-| cst.ez_licence_goods                         | SL      |      |        |        |
-| cst.ez_move                                  | SL      |      |        |        |
-| cst.ez_order                                 | SL      |      |        |        |
-| cst.ez_outside                               | SL      |      |        |        |
-| cst.ez_outside_move                          | SL      |      |        |        |
-| cst.ez_period                                | SL      |      |        |        |
-| cst.ez_valuation_rule                        | SLX     |      |        |        |
 | cst.file_account                             | SLDIXOU |      |        |        |
 | cst.file_fit                                 | SLDIXOU |      |        |        |
 | cst.file_lot                                 | SL      |      |        |        |
@@ -281,22 +263,17 @@ Empty: nobody.
 | cst.obligation_treatment                     | SL      |      |        |        |
 | cst.order_share                              | SL      |      |        |        |
 | cst.order_share_line                         | SL      |      |        |        |
-| cst.origin_answer                            | SL      |      |        |        |
 | cst.origin_proof                             | SL      |      |        |        |
 | cst.origin_proof_line                        | SL      |      |        |        |
-| cst.origin_verification                      | SL      |      |        |        |
 | cst.paper                                    | SL      |      |        |        |
 | cst.permit                                   | SL      |      |        |        |
 | cst.permit_authority                         | SLDIXOU |      |        |        |
 | cst.permit_use                               | SL      |      |        |        |
 | cst.place_setting                            | SLDIU   |      |        |        |
-| cst.qiz_address                              | SL      |      |        |        |
 | cst.qiz_check                                | SL      |      |        |        |
 | cst.qiz_entry                                | SL      |      |        |        |
 | cst.qiz_facility                             | SL      |      |        |        |
-| cst.qiz_invoice                              | SL      |      |        |        |
 | cst.qiz_period                               | SL      |      |        |        |
-| cst.qiz_product                              | SL      |      |        |        |
 | cst.qiz_rule                                 | SLX     |      |        |        |
 | cst.quality_rejection                        | SL      |      |        |        |
 | cst.refused_goods_rule                       | SLDIXOU |      |        |        |
@@ -312,7 +289,6 @@ Empty: nobody.
 | cst.rule_exception                           | SL      |      |        |        |
 | cst.rule_exception_event                     | SL      |      |        |        |
 | cst.rule_exception_item                      | SL      |      |        |        |
-| cst.same_goods                               | SLDI    |      |        |        |
 | cst.settlement                               | SL      |      |        |        |
 | cst.settlement_amount                        | SL      |      |        |        |
 | cst.settlement_event                         | SL      |      |        |        |
@@ -320,38 +296,22 @@ Empty: nobody.
 | cst.settlement_payment                       | SL      |      |        |        |
 | cst.shipment_authorization                   | SLDI    |      |        |        |
 | cst.shipment_customs                         | SL      |      |        |        |
-| cst.subcontract_move                         | SLDI    |      |        |        |
 | cst.support_programme                        | SLX     |      |        |        |
 | cst.support_rate                             | SLX     |      |        |        |
-| cst.tad_application                          | SLDI    |      |        |        |
-| cst.tad_application_export                   | SLDI    |      |        |        |
-| cst.tad_application_line                     | SLDI    |      |        |        |
 | cst.trade_programme                          | SLDIXOU |      |        |        |
 | cst.trademark                                | SL      |      |        |        |
 | cst.trademark_rate                           | SLX     |      |        |        |
-| cst.transit                                  | SLDI    |      |        |        |
-| cst.transit_step                             | SLDI    |      |        |        |
 | cst.valuation                                | SL      |      |        |        |
 | cst.valuation_rule                           | SLX     |      |        |        |
-| cst.warehouse                                | SLDI    |      |        |        |
-| cst.warehouse_count                          | SLDI    |      |        |        |
-| cst.warehouse_count_line                     | SLDI    |      |        |        |
-| cst.warehouse_stay                           | SLDI    |      |        |        |
 | cst.year_job                                 | SL      |      |        |        |
 | cst.yearly_line                              | SL      |      |        |        |
 | cst.yearly_order                             | SL      |      |        |        |
 | cst.yearly_report                            | SL      |      |        |        |
 | cst.yearly_step                              | SL      |      |        |        |
-| cst.zone_approval                            | SL      |      |        |        |
-| cst.zone_entry                               | SL      |      |        |        |
-| cst.zone_entry_goods                         | SL      |      |        |        |
-| cst.zone_fee                                 | SLX     |      |        |        |
 | cst.zone_licence                             | SL      |      |        |        |
 | cst.zone_licence_goods                       | SL      |      |        |        |
 | cst.zone_move                                | SL      |      |        |        |
 | cst.zone_order                               | SL      |      |        |        |
-| cst.zone_outside                             | SL      |      |        |        |
-| cst.zone_outside_move                        | SL      |      |        |        |
 | cst.zone_permit                              | SL      |      |        |        |
 | cst.zone_procedure                           | SLDIXOU |      |        |        |
 | data_quality_score                           | S       |      |        |        |
@@ -496,7 +456,6 @@ Empty: nobody.
 | ops.shipment_reference                       | SLDIU   | SLDI | SLDI   | SL     |
 | ops.shipment_return                          | SLDI    |      |        |        |
 | ops.shipment_service                         | SLDI    |      |        |        |
-| ops.shipment_ucrd                            | SLDIU   |      |        |        |
 | ops.tariff_line                              | SLDI    | SL   | SL     | SL     |
 | ops.tariff_step                              | SLDI    | SL   | SL     | SL     |
 | ops.tender                                   | SLDI    |      |        |        |
@@ -579,7 +538,7 @@ Empty: nobody.
 
 ## Database functions that change records
 
-75 functions changed a record of the organization for these people.
+74 functions changed a record of the organization for these people.
 
 | Function                                                               | For    |
 | ---------------------------------------------------------------------- | ------ |
@@ -597,7 +556,6 @@ Empty: nobody.
 | fn_doc_settings_save(uuid,jsonb)                                       | L      |
 | fn_email_link_shipments(uuid,uuid[])                                   | S      |
 | fn_email_unlink_shipment(uuid,uuid)                                    | S      |
-| fn_ez_rule_end(uuid,date)                                              | S      |
 | fn_flow_save_point(uuid,text)                                          | S      |
 | fn_flow_test_answer(uuid,uuid,text,jsonb,text)                         | S      |
 | fn_function_save(uuid,text,uuid)                                       | SL     |

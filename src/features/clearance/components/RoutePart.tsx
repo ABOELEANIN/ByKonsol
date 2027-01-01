@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Fields } from '@/features/customs/fields'
-import { PROCEDURES, SCENARIOS, wordOf } from '@/features/customs/names'
 import { RulesOfFile } from '@/features/rules/parts'
 import { Btn, C, Input, Select } from '@/shared/ui/kit'
 import { Card, Hint, Word } from '@/shared/ui/register'
@@ -30,30 +29,6 @@ function Movement({ m }: { m: Opened }) {
 function OfCapacity({ of, purpose }: { of: Opened['file']['capacity']; purpose: string | null }) {
   if (!of || !purpose || !of.purposes.includes(purpose)) return null
   return <Hint>{`This purpose belongs to the capacity ${of.code} of the shipment.`}</Hint>
-}
-
-const Named = ({ what, name }: { what: string; name: string }) => (
-  <div style={{ color: C.faint, fontSize: 12 }}>
-    <Word>{what}</Word> <Word>{name}</Word>
-  </div>
-)
-/** How the goods go through customs, and why they leave as Logistics said it */
-function ExportHow({ m }: { m: Opened }) {
-  const { scenario, procedure } = m.file
-  const open = [scenario, procedure].some(x => x?.confirmed === false)
-  if (!scenario && !procedure) return null
-  return (
-    <div style={{ ...pad, display: 'grid', gap: 4 }}>
-      {procedure && <Named what="Procedure:" name={wordOf(PROCEDURES, procedure.code)} />}
-      {scenario && <Named what="Scenario:" name={wordOf(SCENARIOS, scenario.code)} />}
-      {scenario?.left_out && (
-        <div role="alert" style={{ color: C.red, fontSize: 12 }}>
-          <Word>The route of this file does not fit the scenario of the shipment. Choose the route again.</Word>
-        </div>
-      )}
-      {open && <Hint>The customs broker still has to confirm that this matches the official procedure.</Hint>}
-    </div>
-  )
 }
 
 type Option = { code: string; verdict: Verdict }
@@ -131,7 +106,6 @@ export function RoutePart({ m }: { m: Opened }) {
     <>
       <Movement key={file.id} m={m} />
       <Card title="2. ROUTES THAT FIT">
-        <ExportHow m={m} />
         {!file.use_code && (
           <div style={pad}>
             <Hint>

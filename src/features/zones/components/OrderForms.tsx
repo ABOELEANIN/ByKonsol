@@ -1,10 +1,29 @@
-import { PickGoods } from '@/features/customs/goods'
+import { useMemo } from 'react'
+import { GoodsSearch, nameOf } from '@/features/customs/goods'
+import { createClient } from '@/infra/supabase/client'
 import { Field, Input, Select } from '@/shared/ui/kit'
 import { grid, Hint } from '@/shared/ui/register'
 import type { MakingTab } from '../hooks/useMaking'
 import { OUTSIDE, type OrderForm, type OutsideForm } from '../lib/making'
+import { ZONES } from '../lib/zones'
 import { FormWindow } from './parts'
 
+/** Goods or services of the organization, found by code or name */
+export function PickGoods({ value, set }: { value: string; set: (code: string) => void }) {
+  const db = useMemo(() => createClient(), [])
+  return (
+    <GoodsSearch
+      rpc="fn_bom_item_search"
+      supabase={db}
+      value={value}
+      placeholder="Code or name"
+      keyOf={h => h.item_code}
+      render={h => `${h.item_code} · ${nameOf(h)}`}
+      onPick={h => set(h.item_code)}
+      onType={() => set('')}
+    />
+  )
+}
 export const Quantity = ({ value, set }: { value: string; set: (n: string) => void }) => (
   <Input type="number" min={0} step="any" value={value} onChange={e => set(e.target.value)} />
 )
@@ -31,6 +50,9 @@ export function NewOrderWindow({ t, busy }: { t: MakingTab; busy: boolean }) {
             placeholder="Empty = the next number"
             onChange={e => set({ order_no: e.target.value })}
           />
+        </Field>
+        <Field label="ZONE">
+          <Select value={f.regime} onChange={regime => set({ regime })} options={ZONES} />
         </Field>
         <Field label="PRODUCT" required>
           <PickGoods value={f.item_code} set={item_code => set({ item_code })} />
@@ -61,6 +83,9 @@ export function OutsideWindow({ t, busy }: { t: MakingTab; busy: boolean }) {
       <div style={grid}>
         <Field label="WHAT HAPPENED">
           <Select value={f.kind} onChange={kind => set({ kind })} options={OUTSIDE} />
+        </Field>
+        <Field label="ZONE">
+          <Select value={f.regime} onChange={regime => set({ regime })} options={ZONES} />
         </Field>
         <Field label="GOODS" required>
           <PickGoods value={f.item_code} set={item_code => set({ item_code })} />

@@ -1,11 +1,10 @@
-import { PickGoods } from '@/features/customs/goods'
 import { todayIso } from '@/shared/lib/format'
 import { Btn, C, Empty, Field, Td } from '@/shared/ui/kit'
 import { Card, grid, Hint, nowrap, Table, Value, Word } from '@/shared/ui/register'
 import type { Home, Ica } from '../hooks/useIca'
 import { useRecipes } from '../hooks/useRecipes'
 import { labelIn, PURPOSES } from '../lib/ica'
-import { ChoiceField, DayField, FormWindow } from './parts'
+import { ChoiceField, DayField, FormWindow, PickGoods } from './parts'
 
 /** Which version of a bill of material is used for which purpose. A new choice begins on its day; the old one stays. */
 export function Uses({ m, home }: { m: Ica; home: Home }) {

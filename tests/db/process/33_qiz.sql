@@ -90,7 +90,7 @@ select t.ok('V5.0', '3: under a rule that nobody has confirmed the result has a 
 
 -- the file of an export through a trading company: each missing paper is named, none of them decides about the shares
 do $$ begin perform t.do(t.qentry(-100, 'EXPORT', 'X-2', 1000, jsonb_build_object('id', t.qeid('X-2'), 'intermediary', 'Trader', 'transport_ref', 'BL-1'))); end $$;
-select t.ok('qiz', 'an export through another company needs the evidence of the sale', (select e -> 'missing' = '["DIRECT", "SALE", "IMPORTER", "MAKER", "PRODUCT", "ADDRESS", "CHAIN", "QUESTIONS"]' from jsonb_array_elements(public.fn_qiz_entries(t.qpid(-100))) e where e ->> 'document_ref' = 'X-2') and t.qresult(-100) ->> 'state' = 'CONDITIONAL', public.fn_qiz_entries(t.qpid(-100))::text);
+select t.ok('qiz', 'an export through another company needs the evidence of the sale', (select e -> 'missing' = '["DIRECT", "SALE", "IMPORTER"]' from jsonb_array_elements(public.fn_qiz_entries(t.qpid(-100))) e where e ->> 'document_ref' = 'X-2') and t.qresult(-100) ->> 'state' = 'CONDITIONAL', public.fn_qiz_entries(t.qpid(-100))::text);
 do $$ begin perform t.export('Q-X1', 10, 500); end $$;
 select t.ok('qiz', 'a released export can be chosen', exists (select 1 from jsonb_array_elements(public.fn_qiz_home() -> 'exports') x where x ->> 'declaration_no' = 'Q-X1'));
 do $$ begin perform t.do(t.qentry(-100, 'EXPORT', 'X-3', 500, jsonb_build_object('declaration_line_id', t.dline('Q-X1')))); end $$;

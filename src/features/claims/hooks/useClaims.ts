@@ -28,7 +28,6 @@ export type Tab =
   | 'OVERVIEW'
   | 'GUARANTEES'
   | 'CLAIMS'
-  | 'TAD'
   | 'PAID'
   | 'DRAWBACK'
   | 'REFUSED'

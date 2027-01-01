@@ -3,18 +3,15 @@ import { downloadCsv } from '@/shared/lib/download'
 import { Btn, C, Empty, Input, Td } from '@/shared/ui/kit'
 import { Waiting } from '@/shared/ui/NoAnswer'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
-import { Card, Hint, nowrap, num, Table, Typed, Value, Word } from '@/shared/ui/register'
+import { Card, Hint, nowrap, num, Table, Typed, Value } from '@/shared/ui/register'
 import type { QizPage } from '../hooks/useQiz'
 import {
   CONTENTS,
   answered,
-  chainForm,
   ENTRY_STATES,
   entryForm,
   labelIn,
-  METHODS,
   missingWords,
-  periodAgain,
   ruleName,
   statement,
   STATES,
@@ -25,8 +22,7 @@ import {
 import { State } from './parts'
 import { Questions } from './Questions'
 
-const money = (n: number | null) =>
-  n === null ? '—' : n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const money = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
 /** Each rule by itself: the share, what is needed for it, and how much is over or missing */
 function Results({ p }: { p: Period }) {
@@ -51,7 +47,7 @@ function Results({ p }: { p: Period }) {
               <Value>{x.share === null ? '—' : `${x.share} %`}</Value>
             </Td>
             {[x.counted, x.needed, x.difference, x.open].map((n, i) => (
-              <Td key={i} style={{ ...num, color: n !== null && n < 0 ? C.red : C.sec }}>
+              <Td key={i} style={{ ...num, color: n < 0 ? C.red : C.sec }}>
                 <Value>{money(n)}</Value>
               </Td>
             ))}
@@ -66,8 +62,7 @@ function Results({ p }: { p: Period }) {
   )
 }
 
-type RowProps = { e: Entry; p: Period; edit?: () => void; ask: () => void; chain?: () => void }
-function Row({ e, p, edit, ask, chain }: RowProps) {
+function Row({ e, p, edit, ask }: { e: Entry; p: Period; edit?: () => void; ask: () => void }) {
   return (
     <tr>
       <Td style={nowrap}>
@@ -101,11 +96,6 @@ function Row({ e, p, edit, ask, chain }: RowProps) {
         {e.kind === 'EXPORT' && (
           <Btn small variant="ghost" onClick={ask}>
             {`QUESTIONS ${answered(e)}/${TOPICS.length}`}
-          </Btn>
-        )}
-        {chain && (
-          <Btn small variant="ghost" onClick={chain}>
-            {`INVOICES ${e.invoices?.length ?? 0}`}
           </Btn>
         )}
         {edit && (
@@ -145,16 +135,6 @@ function Closing({ m, p }: { m: QizPage; p: Period }) {
   )
 }
 
-/** What the shares are taken of, with the cost of production and its paper when it is that */
-const Basis = ({ p }: { p: Period }) => (
-  <div style={{ padding: '10px 14px 0', color: C.sec, fontSize: 13 }}>
-    <Word>{labelIn(METHODS, p.method)}</Word>
-    {p.production_cost !== null && (
-      <Value>{` · ${money(p.production_cost)} ${p.currency} · ${p.production_cost_ref ?? ''}`}</Value>
-    )}
-  </div>
-)
-
 /** One period: its result, its entries, and closing it */
 export function PeriodSheet({ m, p }: { m: QizPage; p: Period }) {
   const entries = m.entries
@@ -176,19 +156,11 @@ export function PeriodSheet({ m, p }: { m: QizPage; p: Period }) {
       <Card
         title="RESULT"
         right={
-          <span style={{ display: 'flex', gap: 8 }}>
-            {open && (
-              <Btn small variant="ghost" onClick={() => m.period.open(periodAgain(p))}>
-                EDIT PERIOD
-              </Btn>
-            )}
-            <Btn small variant="ghost" disabled={!entries} onClick={file}>
-              DOWNLOAD
-            </Btn>
-          </span>
+          <Btn small variant="ghost" disabled={!entries} onClick={file}>
+            DOWNLOAD
+          </Btn>
         }
       >
-        <Basis p={p} />
         <Results p={p} />
         <div style={{ padding: '10px 14px' }}>
           <Closing m={m} p={p} />
@@ -230,7 +202,6 @@ export function PeriodSheet({ m, p }: { m: QizPage; p: Period }) {
                 e={e}
                 p={p}
                 ask={() => m.ask(e.id)}
-                chain={open && e.kind === 'EXPORT' ? () => m.chain.open(chainForm(e)) : undefined}
                 edit={open ? () => m.entry.open(entryForm(p, e.kind, e)) : undefined}
               />
             ))}

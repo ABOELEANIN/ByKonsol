@@ -24,7 +24,7 @@ const line: ReturnLine = {
   ...{ had: 30, back: 9, left: 21 },
 }
 const first: FirstShipment = {
-  ...{ id: 's1', ref: 'NIL-LOU-DOM-0001', module: 'LOU', back: 'LIN', off: [], party: 'Customer A' },
+  ...{ id: 's1', ref: 'NIL-LOU-DOM-0001', module: 'LOU', back: 'LIN', on: true, party: 'Customer A' },
   ...{ at: '2026-12-29T08:00:00Z', lines: null },
 }
 let calls: ReturnType<typeof fakeDb>
@@ -79,20 +79,8 @@ it('a person finds the first shipment, says what comes back and why', async () =
   expect(page.button('SEARCH')).toBeDefined()
 })
 
-it('goods of a vendor abroad go back over the customs border, and the page says what that means', async () => {
-  const over: FirstShipment = { ...first, module: 'FIN', back: 'FOU', lines: [line] }
-  db({ 'rpc.fn_return_choices': { may: true, shipments: [over] } })
-  const page = await partOf(ReturnRequest, { first: 's1' })
-  expect(page.text()).toContain('VENDOR')
-  expect(page.text()).toContain('These goods cross the customs border')
-  await page.leave()
-  db({ 'rpc.fn_return_choices': { may: true, shipments: [{ ...over, off: ['FOU', 'REX'] }] } })
-  const off = await partOf(ReturnRequest, { first: 's1' })
-  expect(off.text()).toContain('FOU, REX is switched off for this organization')
-})
-
 it('says which module has to be switched on, and what cannot come back', async () => {
-  const off = { ...first, off: ['LIN'], party: null }
+  const off = { ...first, on: false, party: null }
   db({ 'rpc.fn_return_choices': { may: true, shipments: [off] } })
   const page = await partOf(ReturnRequest, {})
   expect(page.text()).toContain('LIN is switched off for this organization')

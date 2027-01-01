@@ -1,4 +1,3 @@
-import { PickGoods } from '@/features/customs/goods'
 import { Btn, C, Field, Input, Select } from '@/shared/ui/kit'
 import { grid, Hint } from '@/shared/ui/register'
 import type { QizPage } from '../hooks/useQiz'
@@ -24,7 +23,7 @@ function Text({
 }
 
 /** What an export needs beside its value: who bought it, how it was sold and that it went there directly */
-function ExportPart({ f, set, home, factory }: Boxes & { home: Home; factory: string }) {
+function ExportPart({ f, set, home }: Boxes & { home: Home }) {
   return (
     <>
       <Field label="EXPORT DECLARATION">
@@ -49,21 +48,6 @@ function ExportPart({ f, set, home, factory }: Boxes & { home: Home; factory: st
             })),
           ]}
         />
-      </Field>
-      <Field label="PRODUCT">
-        <PickGoods value={f.item_code} set={item_code => set({ item_code })} />
-      </Field>
-      <Field label="MADE AT">
-        <Select
-          value={f.address_id}
-          onChange={address_id => set({ address_id })}
-          placeholder="Choose an approved address"
-          options={home.addresses.filter(a => a.facility_id === factory).map(a => ({ value: a.id, label: a.address }))}
-        />
-      </Field>
-      <Text f={f} set={set} of="maker_ref" label="DECLARATION OF THE MANUFACTURER" />
-      <Field label="DAY OF THIS DECLARATION">
-        <Input type="date" value={f.maker_on} onChange={e => set({ maker_on: e.target.value })} />
       </Field>
       <Text f={f} set={set} of="partner" label="BUYER" required />
       <Text f={f} set={set} of="importer" label="IMPORTER" />
@@ -99,7 +83,7 @@ export function EntryWindow({ m, home }: { m: QizPage; home: Home }) {
     >
       <div style={grid}>
         {sold ? (
-          <ExportPart f={f} set={set} home={home} factory={p.facility_id} />
+          <ExportPart f={f} set={set} home={home} />
         ) : (
           <>
             <Field label="WHICH CONTENT" required>

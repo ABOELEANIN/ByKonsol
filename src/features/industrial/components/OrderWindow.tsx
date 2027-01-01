@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { PickGoods } from '@/features/customs/goods'
 import { todayIso } from '@/shared/lib/format'
 import { Btn, C, Empty, Field, Td } from '@/shared/ui/kit'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
@@ -8,7 +7,7 @@ import type { Home, Ica } from '../hooks/useIca'
 import { labelIn, qty, type Opt } from '../lib/ica'
 import { editOrder, inWork, isVoid, moveForm, MOVES, NAMES_LOSS, type Order } from '../lib/making'
 import { OrderBadge } from './Making'
-import { ChoiceField, DayField, FormWindow, Named, Num, NumberField, Part, TextField } from './parts'
+import { ChoiceField, DayField, FormWindow, Named, Num, NumberField, Part, PickGoods, TextField } from './parts'
 
 type Props = { m: Ica; home: Home; o: Order }
 

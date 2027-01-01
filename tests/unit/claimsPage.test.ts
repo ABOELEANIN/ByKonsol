@@ -109,7 +109,7 @@ const CLAIM: Claim = {
 }
 const HOME: Home = {
   ...{
-    on: { CST: true, DRW: true, EDF: true, FNL: true, TAD: true },
+    on: { CST: true, DRW: true, EDF: true, FNL: true },
     two_people: true,
     me: 'u1',
     organization: 'o1',
@@ -207,7 +207,7 @@ describe('guarantees and claims', () => {
     const none = { money: [], deadlines: [], claims: [], guarantees: [], sources: [], is_admin: false }
     await open(
       undefined,
-      { ...none, on: { CST: true, DRW: false, EDF: false, FNL: false, TAD: false } },
+      { ...none, on: { CST: true, DRW: false, EDF: false, FNL: false } },
       { 'rpc.fn_rcv_lines': [] },
     )
     expect(page.text()).toContain('No guarantees, claims or suspended duty yet.')

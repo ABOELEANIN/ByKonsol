@@ -1,10 +1,10 @@
 import { Badge, Btn, C, Empty, Field, Input, Select, Td } from '@/shared/ui/kit'
 import { Card, grid, Hint, nowrap, num, Table, Value } from '@/shared/ui/register'
 import type { QizPage } from '../hooks/useQiz'
-import { CONTENTS, labelIn, RULE_METHODS, ruleForm, ruleName, type Home, type RuleForm } from '../lib/qiz'
+import { CONTENTS, labelIn, ruleForm, ruleName, type Home, type RuleForm } from '../lib/qiz'
 import { FormWindow } from './parts'
 
-/** Which share each content needs, and the source that says so */
+/** Which share of the export value each content needs, and the source that says so */
 export function Rules({ m, home }: { m: QizPage; home: Home }) {
   return (
     <Card
@@ -37,9 +37,6 @@ export function Rules({ m, home }: { m: QizPage; home: Home }) {
               </Td>
               <Td style={num}>
                 <Value>{r.min_pct} %</Value>
-                <div style={{ color: C.faint, fontSize: 12, whiteSpace: 'normal' }}>
-                  {labelIn(RULE_METHODS, r.method)}
-                </div>
               </Td>
               <Td style={nowrap}>
                 <Value>
@@ -86,11 +83,8 @@ export function RuleWindow({ m, home }: { m: QizPage; home: Home }) {
         <Field label="CODE" required>
           <Input value={f.rule_code} maxLength={30} onChange={e => set({ rule_code: e.target.value.toUpperCase() })} />
         </Field>
-        <Field label="AT LEAST, IN %" required>
+        <Field label="AT LEAST, IN % OF THE EXPORTS" required>
           <Input type="number" step="any" value={f.min_pct} onChange={e => set({ min_pct: e.target.value })} />
-        </Field>
-        <Field label="SHARE OF WHAT" required>
-          <Select value={f.method} onChange={method => set({ method })} options={RULE_METHODS} />
         </Field>
         <Field label="LEGAL SOURCE" required>
           <Select

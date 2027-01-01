@@ -89,7 +89,7 @@ function Agreement({ a }: { a: AgreementResult }) {
   return (
     <tr>
       <Td style={{ ...nowrap, color: C.text }}>
-        <Value>{a.short || a.scheme_code}</Value>
+        <Value>{a.scheme_code}</Value>
         <div style={{ color: C.faint, fontSize: 12 }}>
           <Value>{a.name}</Value>
         </div>

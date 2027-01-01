@@ -71,14 +71,14 @@ describe('the files', () => {
       unknown: [],
       agreements: [
         {
-          ...{ scheme_code: 'EUR', short: 'EU', name: 'EU', state: 'NOT_QUALIFIED' },
+          ...{ scheme_code: 'EUR', name: 'EU', state: 'NOT_QUALIFIED' },
           rules: [{ ...rule, actual_pct: 50, threshold: 40, passed: false, provisional: false }],
         },
-        { scheme_code: 'QIZ', short: null, name: 'QIZ', state: 'NOT_ASSESSED', why: 'No rule', rules: [] },
+        { scheme_code: 'QIZ', name: 'QIZ', state: 'NOT_ASSESSED', why: 'No rule', rules: [] },
       ],
     }
     expect(checkFile({ CODE: 'SHIRT' }, check)).toMatchObject([
-      { CODE: 'SHIRT', AGREEMENT: 'EU', RESULT: 'Rule not met', RULE: 'R1', ACTUAL: 50, LIMIT: 40, 'RULE MET': 'NO' },
+      { CODE: 'SHIRT', AGREEMENT: 'EUR', RESULT: 'Rule not met', RULE: 'R1', ACTUAL: 50, LIMIT: 40, 'RULE MET': 'NO' },
       { CODE: 'SHIRT', AGREEMENT: 'QIZ', RESULT: 'Not assessed', WHY: 'No rule' },
     ])
   })

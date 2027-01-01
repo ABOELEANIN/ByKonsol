@@ -27,7 +27,7 @@ do $$ begin perform t.do(t.store('RT-IN', -1, '50', '8', '{"note": "Eight are to
 
 -- ---------- to a vendor: LIN first, the return is an LOU ----------
 select t.as_person('manager');
-select t.ok('returns', 'the shipments whose goods can go back, with their lines', t.back_of('RT-IN') @> '{"module": "LIN", "back": "LOU", "off": [], "lines": [{"had": 50, "back": 0, "left": 50}]}' and t.back_of('RT-WAIT') is null, t.back_of('RT-IN')::text);
+select t.ok('returns', 'the shipments whose goods can go back, with their lines', t.back_of('RT-IN') @> '{"module": "LIN", "back": "LOU", "on": true, "lines": [{"had": 50, "back": 0, "left": 50}]}' and t.back_of('RT-WAIT') is null, t.back_of('RT-IN')::text);
 select t.refused('returns', 'more than was unloaded', t.returns('RT-IN', '51'), 'Only 50 of this line can still be returned');
 select t.refused('returns', 'without a reason', t.returns('RT-IN', '5', '{"why": " "}'), 'Say why');
 select t.refused('returns', 'nothing', t.returns('RT-IN', '0'), 'above 0');
@@ -41,7 +41,7 @@ reset role;
 insert into public.organization_module_settings (organization_id, module_code, enabled) values (t.id('NILE'), 'LOU', false) on conflict (organization_id, module_code) do update set enabled = false;
 set role authenticated;
 select t.as_person('manager');
-select t.ok('returns', 'the page says that the module of the return is off', t.back_of('RT-IN') @> '{"off": ["LOU"]}');
+select t.ok('returns', 'the page says that the module of the return is off', t.back_of('RT-IN') @> '{"on": false}');
 select t.refused('returns', 'the module of the return is switched off', t.returns('RT-IN', '5'), 'LOU is switched off');
 select t.ok('returns', 'and what can be returned stays the same', t.returned('RT-IN') = '0 of 50', t.returned('RT-IN'));
 reset role;
@@ -115,7 +115,7 @@ reset role;
 select t.placed('DOMESTIC', null, 'FREE_ZONE', 'PORT SAID');
 set role authenticated;
 select t.as_person('manager');
-select t.ok('returns', 'over the customs border the goods go back with an FOU (docs/adr/0103)', t.back_of('RT-IN') @> '{"back": "FOU", "off": []}', t.back_of('RT-IN')::text);
+select t.refused('returns', 'over the customs border', t.returns('RT-IN', '1'), 'needs its own declaration');
 reset role;
 select t.placed('DOMESTIC', null, 'DOMESTIC', null);
 select t.both_ways(true);

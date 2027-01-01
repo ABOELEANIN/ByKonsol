@@ -34,7 +34,7 @@ export function Areas({ home }: { home: Home }) {
     <div style={{ display: 'grid', gap: 14, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 380px), 1fr))' }}>
       {shown.map(a => (
         <Card
-          key={a.title}
+          key={a.area}
           title={a.title}
           right={
             <Link href={a.page} style={{ color: C.blue, fontSize: 12 }}>

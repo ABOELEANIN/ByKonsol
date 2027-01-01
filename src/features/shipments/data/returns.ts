@@ -1,4 +1,4 @@
-// Database calls for returns (ops.shipment_return).
+// Database calls for returns on the mainland (ops.shipment_return).
 import type { Db, RpcArgs } from '@/infra/supabase/types'
 
 /** public.fn_return_choices: the shipments whose goods can come back; with one shipment also its lines. */

@@ -110,7 +110,6 @@ const WORK: Record<string, string> = {
   ...{ DUTIES: 'Duties and taxes that are owed or suspended', LOTS: 'Goods under customs control' },
   ...{
     MACHINES: 'Machinery released temporarily',
-    FILE_GOODS: 'Goods of customs files that are still open',
     ZONE_ORDERS: 'Production orders in a zone',
     PERIODS: 'Open periods',
   },
@@ -163,21 +162,12 @@ const saidOf = (m: Mod, zoned: boolean) => {
     : null
 }
 
-/** Every export needs EXF: it is on as long as Customs is on */
-const isPart = (m: Mod) => m.code === 'EXF'
-const PART = 'Part of Customs: on as long as Customs is on'
-
 function ModuleRow({ m, a }: { m: Mod; a: Modules }) {
-  const said = isPart(m) ? PART : saidOf(m, a.zoned)
+  const said = saidOf(m, a.zoned)
   return (
     <>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', marginBottom: 10 }}>
-        <Switch
-          on={m.enabled}
-          onClick={() => a.flip(m)}
-          label={m.name}
-          disabled={a.busy !== '' || !a.canEdit || isPart(m)}
-        />
+        <Switch on={m.enabled} onClick={() => a.flip(m)} label={m.name} disabled={a.busy !== '' || !a.canEdit} />
         <span translate="no" style={{ fontFamily: mono, fontSize: 11, color: C.blue, minWidth: 34 }}>
           {m.code}
         </span>

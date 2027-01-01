@@ -1,7 +1,7 @@
 import { Badge, Btn, C, Empty, Field, Input, Select, Td } from '@/shared/ui/kit'
 import { Card, grid, Hint, nowrap, Table, Tick, Typed, Value, Word } from '@/shared/ui/register'
 import type { Zones } from '../hooks/useZones'
-import { BASES, labelIn, lawOf, ruleForm, type Home, type RuleForm } from '../lib/zones'
+import { BASES, labelIn, ZONES, lawOf, ruleForm, type Home, type RuleForm } from '../lib/zones'
 import { FormWindow } from './parts'
 
 /** On which value customs works out the duty when goods made in a zone are sold in the country */
@@ -26,11 +26,11 @@ export function Rules({ m, home }: { m: Zones; home: Home }) {
       {home.rules.length === 0 ? (
         <Empty>No valuation rules yet.</Empty>
       ) : (
-        <Table heads={['COUNTRY', 'DUTY IS WORKED OUT ON', 'VALID', 'LAW AND ARTICLE', 'CONFIRMED', 'NOTE', '']}>
+        <Table heads={['ZONE', 'DUTY IS WORKED OUT ON', 'VALID', 'LAW AND ARTICLE', 'CONFIRMED', 'NOTE', '']}>
           {home.rules.map(r => (
             <tr key={r.id}>
               <Td>
-                <Value>{r.jurisdiction}</Value>
+                <Word>{labelIn(ZONES, r.regime)}</Word> <Value>{r.jurisdiction}</Value>
               </Td>
               <Td style={{ color: C.text }}>
                 <Word>{labelIn(BASES, r.basis)}</Word>
@@ -77,6 +77,9 @@ export function RuleWindow({ m, home }: { m: Zones; home: Home }) {
     <FormWindow title={r.id ? 'EDIT RULE' : 'NEW RULE'} busy={m.busy} close={close} save={save}>
       {used && <Hint>A certificate uses this rule, so only its last day can change. Add a new rule after it.</Hint>}
       <div style={grid}>
+        <Field label="ZONE">
+          <Select value={r.regime} disabled={used} onChange={regime => set({ regime })} options={ZONES} />
+        </Field>
         <Field label="DUTY IS WORKED OUT ON">
           <Select value={r.basis} disabled={used} onChange={basis => set({ basis })} options={BASES} />
         </Field>

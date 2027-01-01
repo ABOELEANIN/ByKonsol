@@ -1,14 +1,14 @@
 import { Badge, Btn, C, Empty, Field, Input, Select, Td } from '@/shared/ui/kit'
 import { Card, grid, Hint, nowrap, Table, Value, Word } from '@/shared/ui/register'
 import type { NewPeriod, Zones } from '../hooks/useZones'
-import { labelIn, nextStart, REGIMES, regimesOf, type Home, type Period } from '../lib/zones'
+import { labelIn, nextStart, REGIMES, type Home, type Period } from '../lib/zones'
 import { FormWindow } from './parts'
 
 /** The periods of each regime, the newest first */
 export function Periods({ m, home }: { m: Zones; home: Home }) {
   const start = () =>
     m.newPeriod.open({
-      ...{ regime: m.zone, first_day: nextStart(home.periods, m.zone) },
+      ...{ regime: 'FREE_ZONE', first_day: nextStart(home.periods, 'FREE_ZONE') },
       ...{ last_day: '', note: '' },
     })
   return (
@@ -78,7 +78,7 @@ export function NewPeriodWindow({ m, periods }: { m: Zones; periods: Period[] })
           <Select
             value={f.regime}
             onChange={regime => set({ regime, first_day: nextStart(periods, regime) })}
-            options={regimesOf(m.zone)}
+            options={REGIMES}
           />
         </Field>
         <Field label="FIRST DAY" required>

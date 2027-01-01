@@ -15,8 +15,6 @@ export const fileRules = (db: Db) => db.rpc('fn_file_rules')
 export const saveMovement = (db: Db, p: Json) => db.rpc('fn_file_answer', { p })
 export const chooseRoute = (db: Db, p: Json) => db.rpc('fn_file_choose', { p })
 export const saveItem = (db: Db, p: Json) => db.rpc('fn_file_item_save', { p })
-/** public.fn_transfer_approve: what each zone approved of a transfer between two zones, before the declaration. */
-export const approveTransfer = (db: Db, p: Json) => db.rpc('fn_transfer_approve', { p })
 /** public.fn_zone_permit_save: the permit of the zone authority, before the declaration. */
 export const savePermit = (db: Db, p: Json) => db.rpc('fn_zone_permit_save', { p })
 /** public.fn_file_whole_save: the part of a declaration, goods that never come, a container that waits or leaves earlier. */

@@ -47,16 +47,9 @@ function Numbers({ b }: { b: MyBooking }) {
   const no = b.lcn ?? b.ucrd?.no
   if (!no) return null
   return (
-    <>
-      <Field shown label={b.lcn ? 'LOCAL CONSIGNMENT NUMBER DOCUMENT (LCND)' : 'UCRD NUMBER'}>
-        <Shown value={no} />
-      </Field>
-      {b.ucrd?.tax && (
-        <Field shown label="TAX NUMBER OF THE EXPORTER">
-          <Shown value={b.ucrd.tax} />
-        </Field>
-      )}
-    </>
+    <Field shown label={b.lcn ? 'LOCAL CONSIGNMENT NUMBER DOCUMENT (LCND)' : 'UCRD NUMBER'}>
+      <Shown value={no} />
+    </Field>
   )
 }
 

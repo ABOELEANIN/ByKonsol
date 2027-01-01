@@ -4,7 +4,7 @@ import { ReasonButton } from '@/shared/ui/ReasonButton'
 import { Card, Hint, nowrap, num, Table, Typed, Value, Word } from '@/shared/ui/register'
 import { useDrawback, type DrawbackList } from '../hooks/useDrawback'
 import { money } from '../lib/claims'
-import { rightState, type Right, type Statement } from '../lib/drawback'
+import { rightState, type Right } from '../lib/drawback'
 
 const HEADS = [
   ...['IMPORT LINE', 'GOODS', 'DUTY PAID', 'PROVEN BY EXPORTS', 'MAY COME BACK', 'CLAIMED', 'RECEIVED'],
@@ -62,34 +62,6 @@ function Row({ r, m, may }: { r: Right; m: DrawbackList; may: boolean }) {
   )
 }
 
-const SUMS = [
-  ...(['eligible', 'calculated', 'submitted', 'approved', 'received', 'to_receive'] as const),
-  ...(['undecided', 'not_approved'] as const),
-]
-const SUM_HEADS = [
-  ...['DUTY PAID ON THESE GOODS', 'CALCULATED FROM EXPORTS', 'SUBMITTED', 'APPROVED', 'RECEIVED'],
-  ...['STILL TO RECEIVE', 'WAITS FOR A DECISION', 'NOT APPROVED', 'CURRENCY'],
-]
-/** One line per currency; customs duty only, VAT comes back another way */
-const Statements = ({ list }: { list: Statement[] }) => (
-  <Card title="STATEMENT OF THE DRAWBACK">
-    <Table heads={SUM_HEADS}>
-      {list.map(s => (
-        <tr key={s.currency}>
-          {SUMS.map(k => (
-            <Td key={k} style={{ ...num, color: k === 'to_receive' && s[k] > 0 ? C.amber : C.text }}>
-              <Value>{money(s[k])}</Value>
-            </Td>
-          ))}
-          <Td>
-            <Value>{s.currency}</Value>
-          </Td>
-        </tr>
-      ))}
-    </Table>
-  </Card>
-)
-
 /** Every import line under drawback whose duty is paid: what may come back, and what already did */
 export function Drawback({
   on,
@@ -103,30 +75,27 @@ export function Drawback({
   const m = useDrawback(flash, after)
   if (!on) return <Empty>Switch on Drawback in Settings to follow duty that can come back.</Empty>
   if (!m.home) return <Waiting why={m.why} again={m.load} />
-  const { lines, may, statement = [] } = m.home
+  const { lines, may } = m.home
   return (
-    <div style={{ display: 'grid', gap: 14 }}>
-      {statement.length > 0 && <Statements list={statement} />}
-      <Card title="DRAWBACK ENTITLEMENTS">
-        <NoAnswer why={m.why} again={m.load} />
-        <div style={{ padding: '10px 14px' }}>
-          <Hint>
-            Only goods that were imported as DRW and whose duty is paid stand here. Permanent import gives no drawback.
-            The amounts follow from the exports, the claims and the money that came in; nobody types them.
-          </Hint>
-        </div>
-        {lines.length ? (
-          <Table list="drawback-entitlements" heads={HEADS}>
-            {lines.map(r => (
-              <Row key={r.line_id} r={r} m={m} may={may} />
-            ))}
-          </Table>
-        ) : (
-          <Empty>
-            <Word>No drawback line with paid duty yet.</Word>
-          </Empty>
-        )}
-      </Card>
-    </div>
+    <Card title="DRAWBACK ENTITLEMENTS">
+      <NoAnswer why={m.why} again={m.load} />
+      <div style={{ padding: '10px 14px' }}>
+        <Hint>
+          Only goods that were imported as DRW and whose duty is paid stand here. Permanent import gives no drawback.
+          The amounts follow from the exports, the claims and the money that came in; nobody types them.
+        </Hint>
+      </div>
+      {lines.length ? (
+        <Table list="drawback-entitlements" heads={HEADS}>
+          {lines.map(r => (
+            <Row key={r.line_id} r={r} m={m} may={may} />
+          ))}
+        </Table>
+      ) : (
+        <Empty>
+          <Word>No drawback line with paid duty yet.</Word>
+        </Empty>
+      )}
+    </Card>
   )
 }

@@ -46,10 +46,6 @@ export const saveRecord = (db: Db, p: Json) => db.rpc('fn_shipment_record_save',
 /** public.fn_booking_ucrd_save: the UCRD number of goods that leave Egypt, before a booking is requested. */
 export const saveUcrd = (db: Db, args: RpcArgs<'fn_booking_ucrd_save'>) => db.rpc('fn_booking_ucrd_save', args)
 
-/** public.fn_booking_ucrd_status: the number is requested, waits for an approval, or is cancelled. */
-export const saveUcrdStatus = (db: Db, args: RpcArgs<'fn_booking_ucrd_status'>) =>
-  db.rpc('fn_booking_ucrd_status', args)
-
 /** public.fn_booking_step: a step until the goods are on board is done on a day, or not done yet (no day). */
 export const bookingStep = (db: Db, shipment: string, code: string, on: string | null) =>
   db.rpc('fn_booking_step', { p_shipment: shipment, p_code: code, p_on: on as string })
@@ -80,11 +76,6 @@ export const saveRelease = (db: Db, args: RpcArgs<'fn_shipment_release_save'>) =
   db.rpc('fn_shipment_release_save', args)
 /** public.fn_shipment_capacity: the import or export capacity of a FIN or FOU, and what else can be chosen. */
 export const shipmentCapacity = (db: Db, id: string) => db.rpc('fn_shipment_capacity', { p_shipment: id })
-/** public.fn_shipment_scenario: why the goods of an export leave; empty for the other flows. */
-export const shipmentScenario = (db: Db, id: string) => db.rpc('fn_shipment_scenario', { p_shipment: id })
-/** public.fn_shipment_scenario_save */
-export const saveScenario = (db: Db, args: RpcArgs<'fn_shipment_scenario_save'>) =>
-  db.rpc('fn_shipment_scenario_save', args)
 /** public.fn_shipment_capacity_save */
 export const saveCapacity = (db: Db, args: RpcArgs<'fn_shipment_capacity_save'>) =>
   db.rpc('fn_shipment_capacity_save', args)

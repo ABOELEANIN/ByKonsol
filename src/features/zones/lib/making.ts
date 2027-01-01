@@ -99,9 +99,9 @@ export const OUTSIDE = [
 ]
 export const KINDS = [...INSIDE, ...OUTSIDE]
 
-export type OrderForm = Record<'id' | 'order_no' | 'item_code' | 'planned' | 'started_on' | 'note', string>
+export type OrderForm = Record<'id' | 'order_no' | 'regime' | 'item_code' | 'planned' | 'started_on' | 'note', string>
 const NO_ORDER: OrderForm = {
-  ...{ id: '', order_no: '', item_code: '' },
+  ...{ id: '', order_no: '', regime: 'FREE_ZONE', item_code: '' },
   ...{ planned: '', started_on: '', note: '' },
 }
 /** An order as its window shows it; without one, an empty one of today */
@@ -112,9 +112,9 @@ export const orderForm = (today: string, o?: Order): OrderForm => {
   ) as OrderForm
 }
 
-export type OutsideForm = Record<'kind' | 'item_code' | 'qty' | 'moved_on' | 'reference', string>
+export type OutsideForm = Record<'regime' | 'kind' | 'item_code' | 'qty' | 'moved_on' | 'reference', string>
 export const outsideForm = (today: string): OutsideForm => ({
-  ...{ kind: 'LOCAL_IN', item_code: '', qty: '', moved_on: today, reference: '' },
+  ...{ regime: 'FREE_ZONE', kind: 'LOCAL_IN', item_code: '', qty: '', moved_on: today, reference: '' },
 })
 
 /** One kind of goods in one place; a lot is told apart from goods without an import line */
@@ -173,7 +173,7 @@ export const shareOf = (o: Pick<Order, 'planned' | 'in_parts'>, made: number, us
 
 /** The start of a component certificate for a finished order: its product and the parts that are in it. The value of a local part is not known here. */
 export const certificateOf = (o: Order) => ({
-  ...{ item_code: o.item_code, quantity: o.produced ?? 0 },
+  ...{ regime: o.regime, item_code: o.item_code, quantity: o.produced ?? 0 },
   ...{ made_on: o.finished_on ?? '', production_ref: o.order_no },
   lines: o.materials
     .filter(m => m.used > 0)

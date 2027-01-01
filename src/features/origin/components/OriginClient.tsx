@@ -1,4 +1,5 @@
 'use client'
+import type { ReactNode } from 'react'
 import { PageHeader, useToast } from '@/shared/ui/kit'
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { Tabs } from '@/shared/ui/register'
@@ -7,7 +8,6 @@ import { AgreementRules } from './AgreementRules'
 import { Compare } from './Compare'
 import { Lots } from './Lots'
 import { Proofs, StepWindow } from './Proofs'
-import { ProofQuestions } from './ProofQuestions'
 import { ProofWindow } from './ProofWindow'
 
 const TABS: [Tab, string][] = [
@@ -15,10 +15,11 @@ const TABS: [Tab, string][] = [
   ['COMPARE', 'COMPARE AGREEMENTS'],
   ['RULES', 'AGREEMENT RULES'],
   ['LOTS', 'RECEIVED GOODS'],
+  ['QIZ', 'QUALIFIED ZONES'],
 ]
 
-/** PROOF OF ORIGIN: the papers on the origin of goods, and one product under every agreement */
-export function OriginClient() {
+/** PROOF OF ORIGIN: the papers on the origin of goods, one product under every agreement, and the qualified zones (qiz, a part of its own) */
+export function OriginClient({ qiz }: { qiz: ReactNode }) {
   const { flash, node } = useToast()
   const m = useOrigin(flash)
   return (
@@ -38,9 +39,9 @@ export function OriginClient() {
           {m.tab === 'COMPARE' && <Compare m={m} home={m.home} />}
           {m.tab === 'RULES' && <AgreementRules flash={flash} />}
           {m.tab === 'LOTS' && <Lots home={m.home} />}
+          {m.tab === 'QIZ' && qiz}
           <ProofWindow m={m} home={m.home} />
           <StepWindow m={m} />
-          <ProofQuestions m={m} />
         </>
       )}
       {node}

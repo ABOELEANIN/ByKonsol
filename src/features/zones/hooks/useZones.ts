@@ -4,18 +4,16 @@ import type { Json } from '@/infra/supabase/database.types'
 import { recordOf, rowsOf } from '@/shared/lib/answers'
 import { errMsg } from '@/shared/ui/kit'
 import { useWindow } from '@/shared/ui/useWindow'
-import { zoneData } from '../data/zones'
+import * as data from '../data/zones'
 import type { LicenceForm } from '../lib/licences'
-import type { Zone } from '../lib/zone'
 import type { Certificate, CertificateForm, Home, Period, PeriodLine, RuleForm, Step } from '../lib/zones'
 
-export type Tab =
-  'PERIODS' | 'PRODUCTION' | 'ENTRIES' | 'OUTSIDE' | 'CERTIFICATES' | 'LICENCES' | 'APPROVALS' | 'RULES' | 'FEES'
+export type Tab = 'PERIODS' | 'PRODUCTION' | 'CERTIFICATES' | 'LICENCES' | 'RULES'
 export type NewPeriod = { regime: string; first_day: string; last_day: string; note: string }
 
-/** The page of one kind of zone: what is read, and every change that can be made */
-export function useZones(zone: Zone, flash: (msg: string, ok?: boolean) => void) {
-  const data = useMemo(() => zoneData(createClient(), zone), [zone])
+/** The page FREE & ECONOMIC ZONES: what is read, and every change that can be made */
+export function useZones(flash: (msg: string, ok?: boolean) => void) {
+  const db = useMemo(() => createClient(), [])
   const [home, setHome] = useState<Home | null>(null)
   const [why, setWhy] = useState('')
   const [tab, setTab] = useState<Tab>('PERIODS')
@@ -30,19 +28,19 @@ export function useZones(zone: Zone, flash: (msg: string, ok?: boolean) => void)
   const rule = useWindow<RuleForm>()
 
   const load = useCallback(async () => {
-    const { data: answer, error } = await data.home()
+    const { data: answer, error } = await data.zonesHome(db)
     setWhy(error ? errMsg(error) : '')
     if (!error) setHome(recordOf<Home>(answer))
-  }, [data])
+  }, [db])
   useEffect(() => void load(), [load])
 
   const loadLines = useCallback(
     async (of: string) => {
-      const { data: answer, error } = await data.periodLines(of)
+      const { data: answer, error } = await data.periodLines(db, of)
       setLinesWhy(error ? errMsg(error) : '')
       if (!error) setLines({ of, rows: rowsOf(answer) })
     },
-    [data],
+    [db],
   )
   const open = period.row?.id
   useEffect(() => {
@@ -65,25 +63,24 @@ export function useZones(zone: Zone, flash: (msg: string, ok?: boolean) => void)
     return true
   }
   return {
-    ...{ zone, data, home, why, load, tab, setTab, busy, newPeriod, period, certificate, step, licence, rule },
+    ...{ home, why, load, tab, setTab, busy, newPeriod, period, certificate, step, licence, rule },
     // the lines of the period that is open, never those of the one before
     lines: lines && lines.of === open ? lines.rows : null,
     ...{ linesWhy, loadLines, change },
-    addPeriod: (p: NewPeriod) => newPeriod.save(() => change(() => data.savePeriod(p))),
-    saveCounts: (p: Json) => period.save(() => change(() => data.savePeriod(p))),
+    addPeriod: (p: NewPeriod) => newPeriod.save(() => change(() => data.savePeriod(db, p))),
+    saveCounts: (p: Json) => period.save(() => change(() => data.savePeriod(db, p))),
     closePeriod: (id: string, reference: string) =>
-      period.save(() => change(() => data.closePeriod(id, reference), 'Closed')),
+      period.save(() => change(() => data.closePeriod(db, id, reference), 'Closed')),
     reopenPeriod: async (id: string, reason: string) => {
-      const ok = await change(() => data.reopenPeriod(id, reason), 'Opened again')
+      const ok = await change(() => data.reopenPeriod(db, id, reason), 'Opened again')
       if (ok) period.close()
       return ok
     },
-    saveCertificate: (p: CertificateForm) =>
-      certificate.save(() => change(() => data.saveCertificate({ ...p, regime: zone }))),
-    saveStep: (p: Json) => step.save(() => change(() => data.certificateStep(p))),
-    saveLicence: (p: LicenceForm) => licence.save(() => change(() => data.saveLicence({ ...p, regime: zone }))),
-    saveRule: (p: RuleForm) => rule.save(() => change(() => data.saveRule({ ...p, regime: zone }))),
-    endRule: (id: string, day: string) => rule.save(() => change(() => data.endRule(id, day))),
+    saveCertificate: (p: CertificateForm) => certificate.save(() => change(() => data.saveCertificate(db, p))),
+    saveStep: (p: Json) => step.save(() => change(() => data.certificateStep(db, p))),
+    saveLicence: (p: LicenceForm) => licence.save(() => change(() => data.saveLicence(db, p))),
+    saveRule: (p: Json) => rule.save(() => change(() => data.saveRule(db, p))),
+    endRule: (id: string, day: string) => rule.save(() => change(() => data.endRule(db, id, day))),
   }
 }
 export type Zones = ReturnType<typeof useZones>

@@ -8,7 +8,7 @@ import { useMaking, type MakingTab } from '../hooks/useMaking'
 import type { Zones } from '../hooks/useZones'
 import { goodsFile, isVoid, KINDS, orderForm, outsideForm, placesFile, signed } from '../lib/making'
 import type { Goods, LotPlace, Making, Order } from '../lib/making'
-import { labelIn, qty } from '../lib/zones'
+import { labelIn, qty, ZONES } from '../lib/zones'
 import { NewOrderWindow, OutsideWindow } from './OrderForms'
 import { OrderWindow } from './OrderWindow'
 
@@ -20,13 +20,18 @@ const Num = ({ n }: { n: number }) => (
   </Td>
 )
 /** The code of goods with a line below it */
-const Named = ({ code, below }: { code: string; below: string | null }) => (
-  <Td style={{ color: C.text }}>
-    <Value>{code}</Value>
-    <div style={{ color: C.faint, fontSize: 12 }}>
-      <Value>{below || ''}</Value>
-    </div>
-  </Td>
+const Named = ({ code, below, zone }: { code: string; below: string | null; zone: string }) => (
+  <>
+    <Td>
+      <Word>{labelIn(ZONES, zone)}</Word>
+    </Td>
+    <Td style={{ color: C.text }}>
+      <Value>{code}</Value>
+      <div style={{ color: C.faint, fontSize: 12 }}>
+        <Value>{below || ''}</Value>
+      </div>
+    </Td>
+  </>
 )
 
 function Orders({ t, orders }: { t: MakingTab; orders: Order[] }) {
@@ -48,13 +53,13 @@ function Orders({ t, orders }: { t: MakingTab; orders: Order[] }) {
       {orders.length === 0 ? (
         <Empty>No production orders yet.</Empty>
       ) : (
-        <Table list="zone-orders" ownFile heads={['ORDER', 'PRODUCT', 'STATUS', 'PLANNED', 'MADE', 'DAYS', '']}>
+        <Table list="zone-orders" ownFile heads={['ORDER', 'ZONE', 'PRODUCT', 'STATUS', 'PLANNED', 'MADE', 'DAYS', '']}>
           {orders.map(o => (
             <tr key={o.id}>
               <Td style={{ ...nowrap, color: C.text }}>
                 <Value>{o.order_no}</Value>
               </Td>
-              <Named code={o.item_code} below={o.description} />
+              <Named code={o.item_code} below={o.description} zone={o.regime} />
               <Td>
                 <Badge color={COLOR[o.status]}>{o.status}</Badge>
               </Td>
@@ -106,11 +111,11 @@ function Places({ lots }: { lots: LotPlace[] }) {
         <Table
           list="zone-stock"
           ownFile
-          heads={['GOODS AND LOT', 'BOOK', 'IN STORE', 'IN WORK', 'IN PRODUCTS', 'SCRAP AND LOSS']}
+          heads={['ZONE', 'GOODS AND LOT', 'BOOK', 'IN STORE', 'IN WORK', 'IN PRODUCTS', 'SCRAP AND LOSS']}
         >
           {lots.map(l => (
             <tr key={`${l.regime}|${l.item_code}|${l.lot_no}`}>
-              <Named code={l.item_code} below={l.lot_no} />
+              <Named code={l.item_code} below={l.lot_no} zone={l.regime} />
               <Num n={l.book} />
               <Num n={l.in_store} />
               <Num n={l.in_work} />
@@ -152,13 +157,13 @@ function OtherGoods({ t, goods }: { t: MakingTab; goods: Goods[] }) {
           list="zone-other-goods"
           ownFile
           heads={[
-            ...['GOODS', 'ON HAND', 'RECEIVED', 'MADE', 'BY-PRODUCT', 'IN WORK', 'USED', 'SCRAP AND LOSS'],
+            ...['ZONE', 'GOODS', 'ON HAND', 'RECEIVED', 'MADE', 'BY-PRODUCT', 'IN WORK', 'USED', 'SCRAP AND LOSS'],
             ...['EXPORTED', 'SOLD IN THE COUNTRY', 'LEFT THE ZONE'],
           ]}
         >
           {goods.map(g => (
             <tr key={`${g.regime}|${g.item_code}`}>
-              <Named code={g.item_code} below={g.description} />
+              <Named code={g.item_code} below={g.description} zone={g.regime} />
               {[g.on_hand, g.received, g.made, g.byproduct, g.in_work, g.used, g.waste, g.exported, g.sold, g.gone].map(
                 (n, i) => (
                   <Num key={i} n={n} />
@@ -211,7 +216,7 @@ function Papers({ t, busy, rows }: { t: MakingTab; busy: boolean; rows: Making['
   )
 }
 
-/** What is made in the zone, and where the goods are until a paper lets them out */
+/** What is made in the zones, and where the goods are until a paper lets them out */
 export function Production({ m }: { m: Zones }) {
   const t = useMaking(m)
   if (!t.making) return <Waiting why={t.why} again={t.load} />

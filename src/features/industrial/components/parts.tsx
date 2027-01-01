@@ -1,4 +1,6 @@
-import type { ComponentProps, ReactNode } from 'react'
+import { useMemo, type ComponentProps, type ReactNode } from 'react'
+import { GoodsSearch, nameOf } from '@/features/customs/goods'
+import { createClient } from '@/infra/supabase/client'
 import { C, Field, Input, Select, Td } from '@/shared/ui/kit'
 import { grid, num, RecordWindow, Value } from '@/shared/ui/register'
 import type { Home } from '../hooks/useIca'
@@ -8,6 +10,22 @@ import { qty, type Opt } from '../lib/ica'
 export const FormWindow = (p: Omit<ComponentProps<typeof RecordWindow>, 'kicker'>) => (
   <RecordWindow kicker="INDUSTRIAL CONTROL AUTHORITY" {...p} />
 )
+/** Goods or services of the organization, found by code or name */
+export function PickGoods({ value, set }: { value: string; set: (code: string) => void }) {
+  const db = useMemo(() => createClient(), [])
+  return (
+    <GoodsSearch
+      rpc="fn_bom_item_search"
+      supabase={db}
+      value={value}
+      placeholder="Code or name"
+      keyOf={h => h.item_code}
+      render={h => `${h.item_code} · ${nameOf(h)}`}
+      onPick={h => set(h.item_code)}
+      onType={() => set('')}
+    />
+  )
+}
 type Box = { label: string; value: string; set: (value: string) => void; required?: boolean; max?: number }
 export const TextField = ({ label, value, set, required, max = 200, hint }: Box & { hint?: string }) => (
   <Field label={label} required={required}>

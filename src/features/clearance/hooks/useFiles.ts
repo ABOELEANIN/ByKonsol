@@ -8,7 +8,7 @@ import { errMsg } from '@/shared/ui/kit'
 import { useWindow } from '@/shared/ui/useWindow'
 import * as data from '../data/files'
 import { movementOf, sentMovement, type CustomsFile, type Home, type RuleRow } from '../lib/files'
-import { permitToSave, type ApprovalForm } from '../lib/permit'
+import { permitToSave } from '../lib/permit'
 import { useGoods } from './useGoods'
 
 export type Tab = 'FILES' | 'STOCK' | 'RULES' | 'REGISTER' | 'PROFILE'
@@ -111,8 +111,6 @@ export function useFiles(flash: (msg: string, ok?: boolean) => void) {
       if (tab === 'STOCK') void work.showStock()
     },
     typeMovement: (more: Values) => setMovement(was => ({ ...was, ...more })),
-    approveTransfer: (p: ApprovalForm & { zone: string; what: string }) =>
-      run(() => data.approveTransfer(db, { ...p, id })),
     savePermit: (v: Values) => run(() => data.savePermit(db, permitToSave(id, v))),
     saveWhole: (p: { [key: string]: Json }) => run(() => data.saveWhole(db, { ...p, id })),
     saveCheck: (p: Json) => run(() => data.saveCheck(db, p)),

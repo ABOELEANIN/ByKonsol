@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Btn, C, Field, Input, Select } from '@/shared/ui/kit'
 import { Card, grid, Hint, Tick, Word } from '@/shared/ui/register'
-import { TransferPart } from './TransferPart'
 import type { Opened } from '../hooks/useFiles'
 import { declaredAfter, linkedLists, permitForm, permitReady, PROCEDURES, withLevel, type Permit } from '../lib/permit'
 
@@ -84,28 +83,25 @@ export function PermitPart({ m }: { m: Opened }) {
   const { permit, facts } = m.file
   if (!permit) return null
   return (
-    <>
-      <TransferPart m={m} />
-      <Card title="PERMIT OF THE ZONE">
-        <div style={{ padding: '12px 14px', display: 'grid', gap: 12 }}>
-          <Hint>
-            The authority of the zone gives a permit for every transaction. The declaration starts from this permit, so
-            it comes first. Free zones and economic zones have the same procedure.
-          </Hint>
-          {permit.now?.late && (
-            <div role="alert" style={{ fontSize: 13, color: C.red }}>
-              This permit is no longer valid. Enter the new one.
-            </div>
-          )}
-          <PermitForm
-            key={`${m.file.file.id} ${JSON.stringify(permit.now)}`}
-            of={permit}
-            busy={m.busy}
-            may={m.home.may_prepare && !facts.submitted}
-            save={v => void m.savePermit(v)}
-          />
-        </div>
-      </Card>
-    </>
+    <Card title="PERMIT OF THE ZONE">
+      <div style={{ padding: '12px 14px', display: 'grid', gap: 12 }}>
+        <Hint>
+          The authority of the zone gives a permit for every transaction. The declaration starts from this permit, so it
+          comes first. Free zones and economic zones have the same procedure.
+        </Hint>
+        {permit.now?.late && (
+          <div role="alert" style={{ fontSize: 13, color: C.red }}>
+            This permit is no longer valid. Enter the new one.
+          </div>
+        )}
+        <PermitForm
+          key={`${m.file.file.id} ${JSON.stringify(permit.now)}`}
+          of={permit}
+          busy={m.busy}
+          may={m.home.may_prepare && !facts.submitted}
+          save={v => void m.savePermit(v)}
+        />
+      </div>
+    </Card>
   )
 }

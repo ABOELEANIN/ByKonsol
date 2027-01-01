@@ -30,12 +30,12 @@ export const CHANNELS: Opt[] = [
   { value: 'RED', label: 'RED' },
 ]
 
-export type Agreement = { code: string; short: string; name: string }
-/** The agreements an import line can name. The word of an older line stays in the list while the line keeps it. */
-export const preferences = (agreements: Agreement[], now = 'NONE'): Opt[] => {
-  const list = [{ value: 'NONE', label: 'NONE' }, ...agreements.map(a => ({ value: a.code, label: a.short }))]
-  return list.some(o => o.value === now) ? list : [...list, { value: now, label: now.replace('_', '-') }]
-}
+export const PREFS: Opt[] = ['NONE', 'EUR1', 'EUR_MED', 'AGADIR', 'COMESA', 'GAFTA', 'QIZ', 'MERCOSUR', 'OTHER'].map(
+  v => ({
+    value: v,
+    label: v.replace('_', '-'),
+  }),
+)
 
 export const CH_COLOR: Record<string, string> = { GREEN: '#22C55E', YELLOW: '#FBBF24', RED: '#EF4444' }
 
@@ -152,12 +152,8 @@ export type Dec = {
   country_code?: string
   direction?: string
   regime?: string
-  /** The way of the goods into their regime (cst.customs_procedure); it follows from the route */
+  /** The way of an import into its regime (cst.customs_procedure); it follows from the route */
   procedure?: string | null
-  /** Why the goods of an export leave; empty for a normal sale */
-  scenario?: string | null
-  /** What an export does for the duty of its materials */
-  settles?: string[] | null
   decl_type?: string | null
   declaration_no?: string | null
   ucr_no?: string | null
@@ -244,7 +240,6 @@ export type Home = {
     direction: string
     regime: string
     procedure?: string | null
-    scenario?: string | null
     purposes?: string[]
     treatments?: string[]
     decl_type: string | null
@@ -281,7 +276,5 @@ export type Home = {
     value: Num
   }[]
   invoice_lines: PickLine[]
-  /** The trade agreements, as on the page PROOF OF ORIGIN */
-  agreements: Agreement[]
   shipments: { id: string; reference: string }[]
 }
