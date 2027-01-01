@@ -13,6 +13,7 @@ const PAGES: Record<string, Area> = {
   '/customs/authorities': 'DUTY',
   '/customs/finance': 'DUTY',
   '/customs/compliance': 'DUTY',
+  '/customs/reconciliation': 'DUTY',
   '/customs/custody': 'DUTY',
   '/customs/claims': 'DUTY',
   '/customs/obligations': 'DUTY',

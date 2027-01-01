@@ -729,6 +729,7 @@ fn_declaration_choices(p jsonb)>jsonb
 fn_declaration_correction(p jsonb)>uuid
 fn_declaration_differences()>jsonb
 fn_goods_chain(p jsonb)>jsonb
+fn_guarantee_statement_save(p jsonb)>uuid
 fn_movement_incidents(p_shipment uuid)>jsonb
 fn_movement_incident_settle(p jsonb)>void
 fn_compliance_ask(p_kind text, p_what text DEFAULT NULL::text)>uuid
@@ -787,6 +788,7 @@ fn_warehouse_home()>jsonb
 fn_warehouse_save(p_shipment uuid, p jsonb)>jsonb
 fn_warehouse_reopen(p_shipment uuid, p_why text)>jsonb
 fn_receipt_save(p_shipment uuid, p jsonb)>jsonb
+fn_reconciliation()>jsonb
 fn_stock_home(p_q text)>jsonb
 fn_stock_open(p jsonb)>uuid
 fn_stock_step(p jsonb)>uuid

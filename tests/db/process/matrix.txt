@@ -1961,3 +1961,19 @@ Close a finding | again | again: a finding closed twice keeps its first word
 Close a finding | breaks off halfway | halfway: close a finding: nothing of it stays
 Close a finding | works afterwards | afterwards: close a finding
 Close a finding | history | who did it: close a finding
+Enter the statement of a bank | works | works: a statement of the bank that differs opens the guarantee
+Enter the statement of a bank | wrong input | wrong input: a statement of a bank below 0
+Enter the statement of a bank | no right | no right: an auditor enters the statement of a bank
+Enter the statement of a bank | two at once | two at once: two people enter one statement of a bank
+Enter the statement of a bank | again | again: the same statement of a bank twice is one
+Enter the statement of a bank | breaks off halfway | halfway: enter the statement of a bank: nothing of it stays
+Enter the statement of a bank | works afterwards | afterwards: enter the statement of a bank
+Enter the statement of a bank | history | who did it: enter the statement of a bank
+Take the statement of a bank back | works | works: a statement of a bank taken back counts no more
+Take the statement of a bank back | wrong input | wrong input: a statement nobody knows is taken back
+Take the statement of a bank back | no right | no right: an auditor takes the statement of a bank back
+Take the statement of a bank back | two at once | two at once: two people take the statement of a bank back once
+Take the statement of a bank back | again | again: a statement of a bank taken back twice keeps its first reason
+Take the statement of a bank back | breaks off halfway | halfway: take the statement of a bank back: nothing of it stays
+Take the statement of a bank back | works afterwards | afterwards: take the statement of a bank back
+Take the statement of a bank back | history | who did it: take the statement of a bank back

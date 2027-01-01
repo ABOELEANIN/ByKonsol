@@ -105,6 +105,12 @@ export const navItems: NavItem[] = [
     roles: ['super_admin', 'portal_admin', 'logistics_manager'],
   },
   {
+    href: '/customs/reconciliation',
+    label: 'CUSTOMS RECONCILIATION',
+    icon: '⚖',
+    roles: ['super_admin', 'portal_admin', 'logistics_manager'],
+  },
+  {
     href: '/customs/compliance',
     label: 'COMPLIANCE & DISPUTES',
     icon: '⚖',
@@ -364,7 +370,15 @@ export const GROUPS: Group[] = [
     key: 'control',
     label: 'CUSTOMS CONTROL',
     color: '#06B6D4',
-    items: byHref(navItems, '/customs/control-tower', '/customs/compliance', '/customs/trace', '/customs/offices', '/customs/jobs'),
+    items: byHref(
+      navItems,
+      '/customs/control-tower',
+      '/customs/compliance',
+      '/customs/reconciliation',
+      '/customs/trace',
+      '/customs/offices',
+      '/customs/jobs',
+    ),
   },
   {
     key: 'customs',

@@ -809,3 +809,8 @@ twice manager approver "t.cr_find('RF')"
 q "select t.ok('two at once', 'two people enter one finding', (select count(*) = 1 from cst.finding f where f.id = t.cr_id('RF')), '$(err)')" >/dev/null
 twice manager approver "t.cr_do('RF', 'DONE', '{\"how\": \"Both\"}')"
 q "select t.ok('two at once', 'two people close a finding once', (select f.done_how = 'Both' from cst.finding f where f.id = t.cr_id('RF')) and (select count(*) = 1 from audit.change_log l where l.table_name = 'cst.finding' and (l.new_values ->> 'done_how') = 'Both'), '$(err)')" >/dev/null
+# reconciliation (89_zzzzz_zzzzzzzzzzzzzzzzz_reconciliation.sql)
+together manager "do \$\$ begin execute t.re_say('RA', 'RE-1', 290, '{\"on\": \"2026-08-01\"}'); end \$\$" approver "do \$\$ begin execute t.re_say('RB', 'RE-1', 300, '{\"on\": \"2026-08-01\"}'); end \$\$"
+q "select t.ok('two at once', 'two people enter one statement of a bank', (select count(*) = 1 from cst.guarantee_statement s where s.guarantee_id = t.re_id('RE-1') and s.on_day = '2026-08-01' and s.undone_why is null) and $(says 'statement of this day already'), '$(err)')" >/dev/null
+twice manager approver "t.re_undo('S3')"
+q "select t.ok('two at once', 'two people take the statement of a bank back once', (select count(*) = 1 from audit.change_log l where l.table_name = 'cst.guarantee_statement' and l.new_values ->> 'undone_why' = 'Wrong day' and l.new_values ->> 'id' = t.re_id('S3')::text), '$(err)')" >/dev/null

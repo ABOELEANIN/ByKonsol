@@ -316,6 +316,7 @@ export const PAGE_ICONS: Record<string, IconName> = {
   '/customs/authorities': 'goeic-inspection',
   '/customs/finance': 'currency',
   '/customs/compliance': 'compliance-settings',
+  '/customs/reconciliation': 'check-against-books',
   '/open-steps': 'open-steps',
   '/external-organizations': 'external-organizations',
   '/external-organization-data': 'my-data-at-customers',

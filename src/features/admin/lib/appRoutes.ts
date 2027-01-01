@@ -114,6 +114,7 @@ export const APP_ROUTES = [
   '/customs/authorities',
   '/customs/compliance',
   '/customs/finance',
+  '/customs/reconciliation',
   '/customs/custody',
   '/dashboard',
   '/departments',

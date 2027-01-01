@@ -5497,6 +5497,12 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
       }
+      fn_guarantee_statement_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
       fn_has_perm: {
         Args: {
           p_perm: string | null
@@ -7875,6 +7881,10 @@ export type Database = {
           p_recipes: JsonInput | null
           p_approve?: boolean | null
         }
+        Returns: JsonResult
+      }
+      fn_reconciliation: {
+        Args: Record<PropertyKey, never>
         Returns: JsonResult
       }
       fn_records: {
