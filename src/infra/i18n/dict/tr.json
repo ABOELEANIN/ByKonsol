@@ -2455,6 +2455,7 @@
   "Phone": "Telefon",
   "Phones and tablets that may be signed in at the same time.": "Aynı anda giriş yapabilecek telefon ve tabletler.",
   "Phones per user": "Kullanıcı başına telefon",
+  "Phones per user, browsers per user and minutes without activity do not apply to the Portal Super Admin. They apply to everybody else.": "Kullanıcı başına telefon, kullanıcı başına tarayıcı ve etkinlik olmadan geçen dakika sınırları Portal Süper Yöneticisi için geçerli değildir. Diğer herkes için geçerlidir.",
   "Physical specs": "Fiziksel özellikler",
   "Pick a FROM and a TO place": "Bir NEREDEN ve bir NEREYE yeri seçin",
   "Pick a Portal Customer organization and a person below to make them a Logistics Director, then tick the organizations they direct and press SAVE ORGANIZATIONS.": "Lojistik Direktörü yapmak için aşağıdan bir Portal Müşterisi kuruluşu ve bir kişi seçin, ardından yönettiği kuruluşları işaretleyip KURULUŞLARI KAYDET'e basın.",

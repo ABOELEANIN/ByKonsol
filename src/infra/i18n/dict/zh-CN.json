@@ -2455,6 +2455,7 @@
   "Phone": "电话",
   "Phones and tablets that may be signed in at the same time.": "可同时登录的手机和平板数量。",
   "Phones per user": "每位用户的手机数",
+  "Phones per user, browsers per user and minutes without activity do not apply to the Portal Super Admin. They apply to everybody else.": "每位用户的手机数、每位用户的浏览器数和无操作分钟数的限制不适用于门户超级管理员，但适用于其他所有用户。",
   "Physical specs": "物理规格",
   "Pick a FROM and a TO place": "请选择起点和终点",
   "Pick a Portal Customer organization and a person below to make them a Logistics Director, then tick the organizations they direct and press SAVE ORGANIZATIONS.": "在下方选择一家门户客户组织和一个人，将其设为物流总监，然后勾选其管理的组织并点击保存组织。",

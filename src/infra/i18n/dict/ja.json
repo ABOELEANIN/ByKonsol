@@ -2455,6 +2455,7 @@
   "Phone": "電話",
   "Phones and tablets that may be signed in at the same time.": "同時にサインインできるスマートフォンとタブレットの数。",
   "Phones per user": "ユーザーあたりのスマートフォン",
+  "Phones per user, browsers per user and minutes without activity do not apply to the Portal Super Admin. They apply to everybody else.": "ユーザーあたりのスマートフォン、ユーザーあたりのブラウザー、操作のない時間の制限は、ポータルのスーパー管理者には適用されません。ほかのすべてのユーザーには適用されます。",
   "Physical specs": "物理仕様",
   "Pick a FROM and a TO place": "出発地と到着地を選んでください",
   "Pick a Portal Customer organization and a person below to make them a Logistics Director, then tick the organizations they direct and press SAVE ORGANIZATIONS.": "下からポータル顧客の組織と人物を選んでロジスティクスディレクターに指定し、担当する組織にチェックを入れて「組織を保存」を押してください。",
