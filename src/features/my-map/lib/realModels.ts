@@ -43,12 +43,12 @@ const TRUCKS: [string, (l: Load) => boolean][] = [
 /** What all of them have in common */
 const shared = <V>(all: V[]) => (new Set(all).size === 1 ? all[0] : null)
 
-/** A truck at home has its own model, whatever it carries; until there is one, a small closed truck stands for it */
+/** A truck at home has its own model, whatever it carries */
 const AT_HOME: Record<string, string> = {
-  ...{ TMOP: 'truck-tmn', TMCL: 'truck-rigid', TMRF: 'truck-rigid' },
-  ...{ DBOP: 'truck-dbb', DBCL: 'truck-rigid', DBRF: 'truck-rigid' },
-  ...{ JMOP: 'truck-jmb', JMCL: 'truck-rigid', JMRF: 'truck-rigid' },
-  ...{ TROP: 'truck-tro', TRCL: 'truck-t45', TRRF: 'truck-reefer' },
+  ...{ TMOP: 'truck-tmn', TMCL: 'truck-tmcl', TMRF: 'truck-tmrf' },
+  ...{ DBOP: 'truck-dbb', DBCL: 'truck-dbcl', DBRF: 'truck-dbrf' },
+  ...{ JMOP: 'truck-jmb', JMCL: 'truck-jmcl', JMRF: 'truck-jmrf' },
+  ...{ TROP: 'truck-tro', TRCL: 'truck-t45', TRRF: 'truck-trrf' },
   DEX: 'van-delivery',
 }
 

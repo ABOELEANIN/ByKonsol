@@ -7,11 +7,10 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- Each of the twelve truck types has its own icon, its own sign on My MAP and its own 3D model in the close-up. APP GRAPHICS SETTINGS, cubic metre and kilogram have icons of their own. No icon and no picture is missing.
 - ICON LIBRARY shows its icons in groups that open and close. The new page APP GRAPHICS SETTINGS does the same for the pictures of My MAP, the 3D models, the logos and the flags. The Portal Super Admin can replace each picture of My MAP there.
 - On My MAP, Load type and Equipment are lists with the picture, the code and the name of each line. The module narrows the load types, and the load type narrows the equipment.
 - An organization that works with the app shows (MNL), (FZN) or (EZN) behind its own name on every page and on My MAP, from its operating regime in COMPANY PROFILE.
-- ICON LIBRARY shows its icons in groups that open and close. The new page APP GRAPHICS SETTINGS does the same for the pictures of My MAP, the 3D models, the logos and the flags. The Portal Super Admin can replace each picture of My MAP there.
-- On My MAP, Load type and Equipment are lists with the picture, the code and the name of each line. The module narrows the load types, and the load type narrows the equipment.
 - Every truck is open, closed or refrigerated: TMOP, TMCL, TMRF (Tomnya), DBOP, DBCL, DBRF (Dababa), JMOP, JMCL, JMRF (Jumbo) and TROP, TRCL, TRRF (trailer). They take the place of TMN, DBB, JMB, JMC, TRO and TRC everywhere, the records of today are divided between the three types, and a refrigerated truck has a temperature.
 - An own logistics status that the Portal Super Admin added shows on My MAP too, in the lists and on the card of the shipment, with the status of the app below it.
 - An organization without Customs brings the goods of an unloaded foreign inbound shipment into stock on the page WAREHOUSE, with the GRN and lot numbers.

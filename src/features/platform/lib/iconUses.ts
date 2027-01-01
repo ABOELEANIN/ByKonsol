@@ -95,6 +95,8 @@ const BUTTONS: [IconName, IconUse][] = [
   ['container-20fr', { place: 'EQUIPMENT TYPES', label: '20 ft flat rack' }],
   ['container-40fr', { place: 'EQUIPMENT TYPES', label: '40 ft flat rack' }],
   ['container-20tk', { place: 'EQUIPMENT TYPES', label: '20 ft tank container' }],
+  ['unit-cbm', { place: 'EQUIPMENT TYPES', label: 'Cubic metre' }],
+  ['unit-kgm', { place: 'EQUIPMENT TYPES', label: 'Kilogram' }],
   ['settings', { place: 'MY MAP', label: 'Settings' }],
   ['map-routes', { place: 'MY MAP', label: 'Routes' }],
   ['map-replay', { place: 'MY MAP', label: 'Replay' }],

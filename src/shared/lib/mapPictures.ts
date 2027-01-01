@@ -36,10 +36,17 @@ export const MAP_PICTURES: { title: string; pictures: Record<string, string> }[]
       plane: 'Flight',
       truck: 'Truck',
       'truck-tmn': 'TMOP-TOMNYA, OPEN',
+      'truck-tmcl': 'TMCL-TOMNYA, CLOSED',
+      'truck-tmrf': 'TMRF-TOMNYA, REFRIGERATED',
       'truck-dbb': 'DBOP-DABABA, OPEN',
+      'truck-dbcl': 'DBCL-DABABA, CLOSED',
+      'truck-dbrf': 'DBRF-DABABA, REFRIGERATED',
       'truck-jmb': 'JMOP-JUMBO TRUCK, OPEN',
+      'truck-jmcl': 'JMCL-JUMBO TRUCK, CLOSED',
+      'truck-jmrf': 'JMRF-JUMBO TRUCK, REFRIGERATED',
       'truck-tro': 'TROP-TRAILER, OPEN',
       'truck-t45': 'TRCL-TRAILER, CLOSED',
+      'truck-trrf': 'TRRF-TRAILER, REFRIGERATED',
       'van-courier': 'DEX-COURIER VAN',
     },
   },
@@ -47,15 +54,7 @@ export const MAP_PICTURES: { title: string; pictures: Record<string, string> }[]
 
 /** Pictures My MAP has no file for yet: the nearest one is shown until the Portal Super Admin uploads it. When the file is
  *  in public/, move the line to the list above. */
-export const NEEDED_PICTURES: Record<string, { label: string; standIn: string }> = {
-  'truck-tmcl': { label: 'Tomnya, closed', standIn: 'truck-tmn' },
-  'truck-tmrf': { label: 'Tomnya, refrigerated', standIn: 'truck-tmn' },
-  'truck-dbcl': { label: 'Dababa, closed', standIn: 'truck-dbb' },
-  'truck-dbrf': { label: 'Dababa, refrigerated', standIn: 'truck-dbb' },
-  'truck-jmcl': { label: 'Jumbo truck, closed', standIn: 'truck-jmb' },
-  'truck-jmrf': { label: 'Jumbo truck, refrigerated', standIn: 'truck-jmb' },
-  'truck-trrf': { label: 'Trailer, refrigerated', standIn: 'truck-t45' },
-}
+export const NEEDED_PICTURES: Record<string, { label: string; standIn: string }> = {}
 
 /** The name under which an uploaded picture of My MAP is kept in public.app_icons */
 export const ownGraphic = (name: string) => OWN + name

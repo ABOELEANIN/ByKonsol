@@ -8,6 +8,11 @@ import { partOf } from './support/part'
 
 const { client } = vi.hoisted(() => ({ client: { db: {} as object } }))
 vi.mock('@/infra/supabase/client', () => ({ createClient: () => client.db }))
+// a place of My MAP that waits for its picture
+vi.mock('@/shared/lib/mapPictures', async original => ({
+  ...(await original<object>()),
+  NEEDED_PICTURES: { 'truck-new': { label: 'Truck', standIn: 'truck' } },
+}))
 import GraphicsLibrary from '@/features/platform/components/graphics/GraphicsLibrary'
 import { graphicGroups, type Graphic } from '@/features/platform/lib/graphics'
 import type { Group } from '@/features/platform/lib/groups'
@@ -94,7 +99,7 @@ it('opens with closed groups, finds a graphic, and keeps an uploaded picture und
   await p.press('REMOVE MY PICTURE')
   expect(p.text()).not.toContain('YOUR PICTURE')
   // what has no picture yet is asked for first
-  await p.type('truck-jmcl', 'input[type=search]')
+  await p.type('truck-new', 'input[type=search]')
   expect(p.text()).toContain('GRAPHICS NEEDED')
   expect(p.button('UPLOAD')).toBeTruthy()
   expect(p.text()).not.toContain('DOWNLOAD')

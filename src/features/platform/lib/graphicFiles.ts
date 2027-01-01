@@ -7,7 +7,11 @@ export const MODELS: [string, string, string][] = [
     'container-feeder container-large bulk general-cargo reefer roro tanker-oil tanker-gas river-barge',
   ],
   ['PLANES', 'plane', 'freighter-large freighter-twin freighter-narrow passenger-wide turboprop'],
-  ['TRUCKS', 'truck', 'tmn dbb jmb tro t45 box curtain container flatbed low-loader reefer rigid tanker'],
+  [
+    'TRUCKS',
+    'truck',
+    'tmn tmcl tmrf dbb dbcl dbrf jmb jmcl jmrf tro t45 trrf box curtain container flatbed low-loader reefer rigid tanker',
+  ],
   ['Rail', 'train', 'locomotive container-wagon'],
   [
     'PLACES',

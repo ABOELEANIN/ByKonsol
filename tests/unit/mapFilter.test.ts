@@ -240,6 +240,8 @@ describe('what is drawn on My MAP', () => {
     expect(keptChoices(ships, '', 'FTL', '40HC')).toEqual({ load: 'FTL', equipment: '' })
   })
 
+  it('draws the close-up of a carrier, a place and a clicked port', () => {
+    const data = { shipments: list, carriers: [carrier('v')] } as MapData
     const pin = { code: 'SUZ', unl: 'EGSUZ', kind: 'PORT', name: 'Suez port' }
     const at = (key: string, port = null as typeof pin | null) => {
       const to = { type: 'place' as const, key }

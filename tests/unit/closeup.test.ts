@@ -346,9 +346,8 @@ describe('the real models', () => {
       'truck-tro',
       'truck-t45',
     ])
-    expect(['TMCL', 'DBRF', 'JMCL', 'TRRF'].map(t => known(t, 1))).toEqual([
-      ...['truck-rigid', 'truck-rigid', 'truck-rigid', 'truck-reefer'],
-    ])
+    for (const type of ['TMCL', 'TMRF', 'DBCL', 'DBRF', 'JMCL', 'JMRF', 'TRRF'])
+      expect(known(type, 1)).toBe(`truck-${type.toLowerCase()}`)
     expect(known('DEX', 9)).toBe('van-delivery')
     expect(known('DBOP', 30)).toBe('truck-dbb')
     expect(known('TRCL', 3, 'Frozen fish')).toBe('truck-t45')

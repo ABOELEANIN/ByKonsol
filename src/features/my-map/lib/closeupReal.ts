@@ -18,11 +18,14 @@ const CARGO: Record<string, number[]> = {
   'ship-roro': [8, 2.5, 14],
 }
 const PALLET = [1.05, 1.5, 1.6]
+const TOMNYA = [1, 0.7, 0.8]
+const DABABA = [1.1, 0.75, 0.7]
+const JUMBO = [1.1, 1.3, 0.9]
 /** Trucks that are not loaded with pallets side by side */
 const TRUCK_LOADS: Record<string, number[]> = {
-  'truck-tmn': [1, 0.7, 0.8],
-  'truck-dbb': [1.1, 0.75, 0.7],
-  'truck-jmb': [1.1, 1.3, 0.9],
+  ...{ 'truck-tmn': TOMNYA, 'truck-tmcl': TOMNYA, 'truck-tmrf': TOMNYA },
+  ...{ 'truck-dbb': DABABA, 'truck-dbcl': DABABA, 'truck-dbrf': DABABA },
+  ...{ 'truck-jmb': JUMBO, 'truck-jmcl': JUMBO, 'truck-jmrf': JUMBO },
   'truck-container': BOX_40,
   'truck-flatbed': [2.2, 2, 2],
   'truck-low-loader': [2.6, 1.5, 5],
@@ -55,7 +58,7 @@ const NAMES: Record<string, { w: number; h: number; color: string }> = {
 }
 
 /** These trucks have the name on a painted door */
-const DARK_DOORS = ['TMOP', 'DBOP', 'TROP']
+const DARK_DOORS = ['TMOP', 'TMCL', 'TMRF', 'DBOP', 'DBCL', 'DBRF', 'TROP']
 
 /** Trucks side by side at a border */
 const IN_ROW = 8
