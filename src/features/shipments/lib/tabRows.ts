@@ -624,6 +624,9 @@ const STAGE: Record<string, string> = {
   ...{ BUDGET: 'Budget', QUOTE: 'Quote', ESTIMATE: 'Estimate' },
   ...{ COMMITTED: 'Committed', ACCRUED: 'Accrued', ACTUAL: 'Actual' },
 }
+const CLAIMED: Record<string, string> = {
+  ...{ SENT: 'Waits for a decision', ACCEPTED: 'Accepted', REFUSED: 'Refused', DISPUTED: 'Refused' },
+}
 const expenses = (a: Answer) => [
   table(
     'expenses',
@@ -637,12 +640,15 @@ const expenses = (a: Answer) => [
     ],
   ),
   table(
-    'provider-costs',
-    'COSTS NOTED BY SERVICE PROVIDERS',
-    ['DATE', 'WHAT', 'AMOUNT', 'PAPER', 'SERVICE PROVIDER'],
-    'No service provider noted a cost for this shipment.',
+    'provider-claims',
+    'CLAIM REQUESTS OF SERVICE PROVIDERS',
+    ['DATE', 'CLAIM REQUEST', 'WHAT', 'AMOUNT', 'PAPER', 'SERVICE PROVIDER', 'STATUS'],
+    'No service provider claims money back for this shipment.',
     a.noted,
-    r => [v(r.on), t(r.what), amount(r.amount, r.currency), v(r.paper), v(joined(r.by, r.supplier))],
+    r => [
+      ...[v(r.on), v(r.no), t(r.what), amount(r.amount, r.currency), v(r.paper), v(joined(r.by, r.supplier))],
+      w(CLAIMED[String(r.state)] ?? text(r.state)),
+    ],
   ),
 ]
 const invoiced = (a: Answer) => [

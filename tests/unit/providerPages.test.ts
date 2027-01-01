@@ -14,9 +14,13 @@ vi.mock('next/navigation', () => ({
     throw new Error(`to ${to}`)
   },
 }))
+import ClaimBillPage from '@/app/(dashboard)/claim-requests/[id]/page'
+import ClaimBillsPage from '@/app/(dashboard)/claim-requests/page'
 import BillPage from '@/app/(dashboard)/provider-invoices/[id]/page'
 import BillsPage from '@/app/(dashboard)/provider-invoices/page'
 import BrokerPage from '@/app/(dashboard)/provider/broker/page'
+import ClaimPage from '@/app/(dashboard)/provider/claim-requests/[id]/page'
+import NewClaimPage from '@/app/(dashboard)/provider/claim-requests/new/page'
 import InvoicePage from '@/app/(dashboard)/provider/invoices/[id]/page'
 import NewInvoicePage from '@/app/(dashboard)/provider/invoices/new/page'
 import JobPage from '@/app/(dashboard)/provider/jobs/[id]/page'
@@ -55,11 +59,14 @@ it('a job or an invoice of somebody else is not found', async () => {
   await expect(JobPage(id)).rejects.toThrow('not found')
   await expect(InvoicePage(id)).rejects.toThrow('not found')
   await expect(BillPage(id)).rejects.toThrow('not found')
-  answers({ 'rpc.fn_provider_job': { id: 'x' }, 'rpc.fn_provider_invoice': { id: 'x', side: 'PROVIDER' } })
+  answers({
+    'rpc.fn_provider_job': { id: 'x' },
+    'rpc.fn_provider_invoice': { id: 'x', side: 'PROVIDER', kind: 'INVOICE' },
+  })
   expect((await JobPage(id)).props.first).toEqual({ id: 'x' })
   expect((await InvoicePage(id)).props.above).toEqual(['/provider/trucker', 'SERVICE PROVIDER'])
   await expect(BillPage(id)).rejects.toThrow('not found')
-  answers({ 'rpc.fn_provider_invoice': { id: 'x', side: 'CUSTOMER' } })
+  answers({ 'rpc.fn_provider_invoice': { id: 'x', side: 'CUSTOMER', kind: 'INVOICE' } })
   expect((await BillPage(id)).props.first.side).toBe('CUSTOMER')
 })
 
@@ -81,4 +88,25 @@ it('the invoices of service providers are for the Logistics Manager and admins',
   expect((await BillsPage()).props).toEqual({ rows: [{ id: 'i1' }], organization: 'Nile' })
   now.me = { isPlatformAdmin: true }
   expect((await BillsPage()).props.organization).toBe('')
+})
+
+it('a claim request opens on its own pages, never on those of an invoice', async () => {
+  answers({ 'rpc.fn_provider_invoice': { id: 'x', side: 'PROVIDER', kind: 'CLAIM' } })
+  expect((await ClaimPage(id)).props.above).toEqual(['/provider/trucker', 'SERVICE PROVIDER'])
+  await expect(InvoicePage(id)).rejects.toThrow('not found')
+  await expect(ClaimBillPage(id)).rejects.toThrow('not found')
+  answers({ 'rpc.fn_provider_invoice': { id: 'x', side: 'CUSTOMER', kind: 'CLAIM' } })
+  expect((await ClaimBillPage(id)).props.above).toEqual(['/claim-requests', 'CLAIM REQUESTS'])
+  await expect(BillPage(id)).rejects.toThrow('not found')
+  const jobs = [{ customer_id: 'n', customer: 'Nile', status: 'OPEN' }]
+  answers({ 'rpc.fn_provider_home': { money: true, jobs, invoices: [] } })
+  expect((await NewClaimPage(search)).props).toMatchObject({ kind: 'CLAIM', job: 'j1' })
+  now.me = { portal_role: 'logistics_manager', organization_name: 'Nile' }
+  answers({ 'rpc.fn_provider_bills': [{ id: 'k1' }] })
+  expect((await ClaimBillsPage()).props).toEqual({ rows: [{ id: 'k1' }], organization: 'Nile', kind: 'CLAIM' })
+  now.me = { portal_role: 'internal_user' }
+  await expect(ClaimBillsPage()).rejects.toThrow('to /inbox')
+  now.me = null
+  await expect(ClaimBillsPage()).rejects.toThrow('to /login')
+  await expect(ClaimBillPage(id)).rejects.toThrow('to /login')
 })

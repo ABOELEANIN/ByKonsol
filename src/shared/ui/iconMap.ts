@@ -24,6 +24,7 @@ export const ICON_NAMES = [
   'check-against-books',
   'company-profile-settings',
   'compliance-settings',
+  'demo-organizations',
   'logistics-modules-settings',
   'condition',
   'connections',
@@ -153,6 +154,7 @@ export const ICON_NAMES = [
   'notify',
   'number',
   'ole-object',
+  'open-steps',
   'operations',
   'order-entry-settings',
   'organisation',
@@ -168,6 +170,7 @@ export const ICON_NAMES = [
   'proof-of-origin',
   'provider-broker',
   'provider-forwarder',
+  'claim-request',
   'provider-invoices',
   'provider-trucker',
   'pulse',
@@ -178,6 +181,7 @@ export const ICON_NAMES = [
   'sales-orders',
   'search',
   'send-email',
+  'service-providers',
   'sessions',
   'settings',
   'shipment-register',
@@ -187,17 +191,20 @@ export const ICON_NAMES = [
   'sidebar',
   'sign-out',
   'speed',
+  'status-settings',
   'step-assignment',
   'step-performance',
   'subflow',
   'super-admin-settings',
   'system-settings',
+  'tariffs',
   'task',
   'the-movement',
   'the-service',
   'the-shipment',
   'the-tender',
   'time',
+  'time-zone-settings',
   'tool-results',
   'tools',
   'translation-audit',
@@ -230,10 +237,7 @@ type PictureName = (typeof ICON_NAMES)[number]
  *  uploads the picture there; it then shows everywhere without a release. New page, button or module without a picture:
  *  add a line here. `standIn` is the picture shown until then (without it: the drawn sign at that place, or nothing). */
 type NeededIcon = { name: string; label: string; place: string; standIn?: PictureName }
-export const NEEDED_ICONS = [
-  { name: 'open-steps', label: 'Open steps', place: 'Top of the menu, page OPEN STEPS', standIn: 'task' },
-  { name: 'tariffs', label: 'TARIFFS', place: 'Side menu', standIn: 'contracts-and-tariffs' },
-] as const satisfies readonly NeededIcon[]
+export const NEEDED_ICONS = [] as const satisfies readonly NeededIcon[]
 
 export type IconName = PictureName | (typeof NEEDED_ICONS)[number]['name']
 
@@ -280,6 +284,7 @@ export const PAGE_ICONS: Record<string, IconName> = {
   '/provider/forwarder': 'provider-forwarder',
   '/provider/trucker': 'provider-trucker',
   '/provider/broker': 'provider-broker',
+  '/claim-requests': 'claim-request',
   '/provider-invoices': 'provider-invoices',
   '/my-map': 'my-map',
   '/templates': 'processes',
@@ -355,9 +360,9 @@ export const GROUP_ICONS: Record<string, IconName> = {
   mail: 'mail-box',
   director: 'director',
   operations: 'operations',
-  providers: 'forwarders-and-rates',
+  providers: 'service-providers',
   customs: 'customs',
-  special: 'module-bwh',
+  special: 'special-procedures',
   zones: 'customs-zones',
   control: 'control-tower',
   industrial: 'module-ica',

@@ -105,7 +105,7 @@ export type JobRow = {
   booking: string | null
 }
 export type InvoiceStatus = 'DRAFT' | 'SENT' | 'ACCEPTED' | 'DISPUTED' | 'CANCELLED' | 'PAID'
-export const INVOICE_STATUS: Record<InvoiceStatus, [word: string, color: string]> = {
+const INVOICE_STATUS: Record<InvoiceStatus, [word: string, color: string]> = {
   DRAFT: ['DRAFT', C.faint],
   SENT: ['SENT', C.blue],
   ACCEPTED: ['ACCEPTED', C.purple],
@@ -113,8 +113,25 @@ export const INVOICE_STATUS: Record<InvoiceStatus, [word: string, color: string]
   CANCELLED: ['CANCELLED', C.faint],
   PAID: ['PAID', C.green],
 }
+/** A claim request that the customer does not pay at all is refused, not disputed */
+export const stateOf = (i: Pick<InvoiceRow, 'kind' | 'status'>): [word: string, color: string] =>
+  i.kind === 'CLAIM' && i.status === 'DISPUTED' ? ['REFUSED', C.red] : INVOICE_STATUS[i.status]
+/** An invoice for the own services, or a claim request for money that was paid for the customer */
+export type PaperKind = 'INVOICE' | 'CLAIM'
+/** The two papers of a service provider: their words, and their pages at the provider and at the customer */
+export const PAPERS: Record<PaperKind, Record<'one' | 'many' | 'add' | 'none' | 'path' | 'bills', string>> = {
+  INVOICE: {
+    ...{ one: 'INVOICE', many: 'INVOICES', add: '+ NEW INVOICE', none: 'No invoices yet' },
+    ...{ path: '/provider/invoices', bills: '/provider-invoices' },
+  },
+  CLAIM: {
+    ...{ one: 'CLAIM REQUEST', many: 'CLAIM REQUESTS', add: '+ NEW CLAIM REQUEST', none: 'No claim requests yet' },
+    ...{ path: '/provider/claim-requests', bills: '/claim-requests' },
+  },
+}
 export type InvoiceRow = {
   id: string
+  kind: PaperKind
   no: string | null
   status: InvoiceStatus
   provider: string
@@ -141,8 +158,37 @@ export type Cost = {
   amount: number
   currency: string
   rebill: boolean
+  /** The invoice or claim request on which it stands */
   invoice: string | null
+  node?: string | null
+  file?: string | null
+  path?: string | null
+  /** What the tariff says, with its tax */
+  expected?: number | null
 }
+/** A tariff charge that this service provider pays for the customer */
+export type Tariff = {
+  item: string
+  name: string
+  names: Record<string, string> | null
+  node: string
+  party: string | null
+  no: string | null
+  expected: number | null
+  currency: string | null
+}
+/** Where on the journey a charge is paid, as in THE SERVICE */
+export const NODES: [code: string, name: string][] = [
+  ['POR', 'ORIGIN FACILITY (OFC)'],
+  ['POL', 'PORT OF LOADING (POL)'],
+  ['MAIN', 'MAIN TRANSPORT'],
+  ['POD', 'PORT OF DISCHARGE (POD)'],
+  ['PDL', 'DESTINATION FACILITY (DFC)'],
+  ['ALL', 'THE WHOLE SHIPMENT'],
+]
+export const nodeName = (code: string | null | undefined) => NODES.find(([c]) => c === code)?.[1] ?? '—'
+/** More was paid than the tariff says */
+export const isOver = (paid: number, expected: number | null | undefined) => !!expected && paid > expected
 export type Price = {
   key: string
   name: string
@@ -187,7 +233,10 @@ export type Job = {
   acids?: { name: string | null; no: string | null }[] | null
   ucrd?: string | null
   goods: { name: string; qty: number; uom: string | null }[]
+  /** The folder of its receipts */
+  folder?: string
   costs?: Cost[]
+  tariffs?: (Tariff & { paid: number | null })[]
   prices?: Price[]
   invoices?: (InvoiceRow & { here: number })[]
 }
@@ -229,7 +278,11 @@ export type Work = {
     trips: Trip[]
   }[]
   choices: { id: string; name: string; slot: string }[]
+  /** May choose who pays a tariff charge */
+  may_pay?: boolean
+  tariffs?: (Tariff & { slot: Payer; chosen: Payer | null })[]
 }
+export type Payer = 'MAIN' | 'TRUCKING' | 'CLEARANCE' | 'SUPPLIER' | 'OWN'
 
 export const day = (at: string | null | undefined) => at?.slice(0, 10) ?? ''
 export const money = (n: number, currency: string) =>
@@ -257,6 +310,7 @@ const nextStep = (steps: Step[] | null) => steps?.find(s => s.needed && !s.on)?.
 /** How the jobs and the money of a portal stand */
 export function summary(home: Home, today: string) {
   const invoices = home.invoices ?? []
+  const own = invoices.filter(i => i.kind !== 'CLAIM')
   const open: Record<string, number> = {}
   for (const i of invoices)
     if (['SENT', 'ACCEPTED', 'DISPUTED'].includes(i.status))
@@ -268,7 +322,7 @@ export function summary(home: Home, today: string) {
     ready: home.jobs.filter(j => j.ready).length,
     late: home.jobs.filter(j => j.status === 'OPEN' && !!j.next_trip && j.next_trip < today).length,
     toInvoice: home.jobs.filter(j => j.status === 'DONE' && j.invoiced === false).length,
-    lateInvoices: invoices.filter(i => i.late).length,
+    lateInvoices: own.filter(i => i.late).length,
     owed: Object.entries(open).map(([currency, n]) => money(n, currency)),
   }
 }

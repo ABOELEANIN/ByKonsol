@@ -113,8 +113,9 @@ supersedes it.
 | [0105](0105-agreements-questions-and-the-page-of-qualified-zones.md) | Agreements as data, four questions about origin, checks of an authority, and a page for qualified zones                             |
 | [0106](0106-signs-abroad-and-logistics.md)                           | The name of an external organization also says (LSP) for a logistics service provider and (FRG) for one abroad                      | Accepted |
 | [0107](0107-goeic-and-ntra.md)                                       | Inspections of GOEIC and NTRA are flows of their own that hold back a release and goods under custody                               | Accepted |
-| [0108](0108-customs-finance.md)                                      | Estimate, broker, customs and payment of every tax stay side by side; payments, customs values and versions have their own records  | Accepted |
+| [0108](0108-claim-requests-for-tariff-charges.md)                    | Tariff charges that a service provider paid are claimed back with a claim request, not with an invoice                              | Accepted |
 | [0109](0109-compliance-and-disputes.md)                              | One compliance register read from where things are kept; a case file for each dispute; findings, violations and corrective actions  | Accepted |
 | [0110](0110-reconciliation.md)                                       | Eleven reconciliations on one page in fifteen statuses, read from where the work is done; the statement of the bank for a guarantee | Accepted |
+| [0111](0111-customs-finance.md)                                      | Estimate, broker, customs and payment of every tax stay side by side; payments, customs values and versions have their own records  | Accepted |
 
 Template: copy [`template.md`](template.md).

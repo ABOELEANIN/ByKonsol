@@ -265,6 +265,7 @@ export const navItems: NavItem[] = [
   { href: '/provider/trucker', label: 'MAINLAND TRUCKER', icon: '⛟', roles: EXTERNAL },
   { href: '/provider/broker', label: 'CUSTOMS BROKER', icon: '⛨', roles: EXTERNAL },
   { href: '/provider-invoices', label: 'INVOICES OF SERVICE PROVIDERS', icon: '▤', roles: MANAGERS },
+  { href: '/claim-requests', label: 'CLAIM REQUESTS', icon: '▤', roles: MANAGERS },
   { href: '/external-organizations', label: 'EXTERNAL ORGANIZATIONS', icon: '◍', roles: ALL },
   { href: '/connections', label: 'CONNECTIONS', icon: '⇄', roles: ['logistics_manager'] },
   { href: '/contracts', label: 'CONTRACTS', icon: '▤', roles: MANAGERS },
@@ -364,7 +365,14 @@ export const GROUPS: Group[] = [
     key: 'providers',
     label: 'SERVICE PROVIDERS',
     color: '#8844F5',
-    items: byHref(navItems, '/provider/forwarder', '/provider/trucker', '/provider/broker', '/provider-invoices'),
+    items: byHref(
+      navItems,
+      '/provider/forwarder',
+      '/provider/trucker',
+      '/provider/broker',
+      '/claim-requests',
+      '/provider-invoices',
+    ),
   },
   {
     key: 'control',

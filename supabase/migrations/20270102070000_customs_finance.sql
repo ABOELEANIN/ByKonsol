@@ -1,5 +1,5 @@
 set local lock_timeout = '3s';
--- Customs finance (docs/adr/0108): estimate, broker, customs and payment stay side by side for each tax; the value of a line with its method,
+-- Customs finance (docs/adr/0111): estimate, broker, customs and payment stay side by side for each tax; the value of a line with its method,
 -- additions and deductions; anti-dumping and safeguard duty; tariff versions, decisions about HS codes and versions of a declaration.
 
 create function pg_temp.patch(p_fn regproc, p_old text, p_new text) returns void language plpgsql as $$

@@ -17,6 +17,19 @@ export type Line = {
   key: string | null
   agreed: number | null
   paid_out: boolean
+  /** A line of a claim request: where and to whom it was paid, its receipt, and what became of it */
+  node?: string | null
+  party?: string | null
+  receipt?: string | null
+  on?: string | null
+  file?: string | null
+  path?: string | null
+  expected?: number | null
+  /** It is a kind of cost of the customer, so it can go into the landed cost */
+  charge?: boolean
+  refused?: string | null
+  landed?: boolean
+  landed_why?: string | null
 }
 export type Invoice = InvoiceRow & {
   side: 'PROVIDER' | 'CUSTOMER'
@@ -37,7 +50,8 @@ export type Billable = {
   ref: string
   status: string
   prices: Price[]
-  costs: Pick<Cost, 'id' | 'description' | 'amount' | 'currency'>[]
+  /** Money paid for the customer that is not claimed yet */
+  costs: Omit<Cost, 'rebill' | 'invoice'>[]
   invoiced: string | null
 }
 
@@ -82,24 +96,34 @@ export const formOf = (i: Invoice): Form => ({
   ),
 })
 
-/** The lines that a job brings along: its agreed prices, and the money paid out for the customer in this currency */
+/** The lines that a job brings along: its agreed prices in this currency */
 export const linesOf = (job: Billable, currency: string, there: FormLine[]): FormLine[] => {
-  const has = (key: 'key' | 'cost', id: string) => there.some(l => l[key] === id && l.job === job.id)
+  const has = (key: string) => there.some(l => l.key === key && l.job === job.id)
   const prices = job.prices
-    .filter(p => p.currency === currency && !has('key', p.key))
+    .filter(p => p.currency === currency && !has(p.key))
     .map(p =>
       newLine({
         ...{ job: job.id, description: [p.name, p.code].filter(Boolean).join(' · '), qty: String(p.quantity ?? 1) },
         ...{ price: String(p.price), key: p.key, agreed: String(p.price) },
       }),
     )
-  const costs = job.costs
-    .filter(c => c.currency === currency && !has('cost', c.id))
-    .map(c =>
-      newLine({ job: job.id, description: c.description, qty: '1', price: String(c.amount), tax: '0', cost: c.id }),
-    )
-  return prices.length + costs.length ? [...prices, ...costs] : [newLine({ job: job.id })]
+  return prices.length ? prices : [newLine({ job: job.id })]
 }
+
+type Claimable = Billable['costs'][number] & { job: string; job_no: string; ref: string }
+/** Every cost that can go on a claim request in this currency */
+export const toClaim = (jobs: Billable[], currency: string): Claimable[] =>
+  jobs.flatMap(j =>
+    j.costs.filter(c => c.currency === currency).map(c => ({ ...c, job: j.id, job_no: j.no, ref: j.ref })),
+  )
+/** A claim request as the database takes it: each line is one cost, with the amount that was paid */
+export const claimToSave = (
+  f: { id: string; customer: string; currency: string; due_days: string; note: string },
+  costs: Claimable[],
+) => ({
+  ...{ ...f, kind: 'CLAIM' },
+  lines: costs.map(c => ({ job: c.job, cost: c.id, description: c.description, qty: '1', price: String(c.amount) })),
+})
 
 /** What was typed, when it is a plain number; else nothing */
 const number = (s: string) => {
@@ -122,7 +146,7 @@ export const toSave = (f: Form) => ({
   })),
 })
 
-/** What was invoiced and what it cost, for each currency: two currencies are never added up */
+/** What was invoiced or claimed and what it cost, for each currency: two currencies are never added up */
 export function result(job: Pick<Job, 'costs' | 'invoices'>) {
   const sent = (job.invoices ?? []).filter(i => i.status !== 'DRAFT' && i.status !== 'CANCELLED')
   const costs = job.costs ?? []

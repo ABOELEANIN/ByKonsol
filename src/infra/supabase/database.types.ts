@@ -3880,6 +3880,13 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_claim_decide: {
+        Args: {
+          p_claim: string | null
+          p_refused?: JsonInput | null
+        }
+        Returns: JsonResult
+      }
       fn_cmp_consumption_get: {
         Args: {
           p_tenant: string | null
@@ -7468,6 +7475,13 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_provider_receipt_save: {
+        Args: {
+          p_cost: string | null
+          p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
       fn_provider_to_invoice: {
         Args: {
           p_customer: string | null
@@ -8564,6 +8578,14 @@ export type Database = {
       fn_shipment_tabs: {
         Args: {
           p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_shipment_tariff_payer: {
+        Args: {
+          p_shipment: string | null
+          p_item: string | null
+          p_slot: string | null
         }
         Returns: JsonResult
       }

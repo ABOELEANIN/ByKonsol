@@ -1,4 +1,4 @@
-// Customs finance: estimate, broker, customs and payment side by side for every tax of a declaration (docs/adr/0108).
+// Customs finance: estimate, broker, customs and payment side by side for every tax of a declaration (docs/adr/0111).
 import type { FieldSpec, Values } from '@/features/customs/fields'
 import { TAXES, VALUE_METHODS } from '@/features/customs/names'
 import { add, minus } from '@/shared/lib/exact'
