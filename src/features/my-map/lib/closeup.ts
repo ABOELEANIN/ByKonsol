@@ -544,19 +544,23 @@ export class CloseUpStage extends CloseUpReal {
       m.needsUpdate = true
     })
     if (st.chosen?.ref !== ref) st.chosen = undefined
-    st.units.forEach(u => {
-      // what is written on other cargo would stand before the chosen one
-      if (u.boards) u.boards.visible = !ref || u.ref === ref
-      if (!u.edge) return
-      u.edge.visible = !ref || u.ref === ref
-      const { material } = u.edge
-      if (material instanceof this.T.LineBasicMaterial)
-        material.color.set(u.at != null && isChosen(st.chosen, u) ? '#FACC15' : '#FFFFFF')
-    })
+    st.units.forEach(u => this.markUnit(st, u, !ref || u.ref === ref))
     markVehicle(st.vehicles, ref, st.chosen)
-    st.tags.forEach(tg => {
-      tg.el.style.opacity = !ref || tg.ref === ref ? '1' : st.units.length > FULL ? '0.25' : '0.45'
+    this.markTags(st, ref)
+  }
+  private markTags({ tags, units }: Stage, ref: string | null) {
+    const back = units.length > FULL ? '0.25' : '0.45'
+    tags.forEach(tg => {
+      tg.el.style.opacity = !ref || tg.ref === ref ? '1' : back
     })
+  }
+  /** The edges and the writing of a unit; those of other cargo would stand before the chosen one */
+  private markUnit(st: Stage, { ref, at, edge, boards }: Stage['units'][number], seen: boolean) {
+    if (boards) boards.visible = seen
+    if (!edge) return
+    edge.visible = seen
+    const one = at != null && isChosen(st.chosen, { ref, at })
+    if (edge.material instanceof this.T.LineBasicMaterial) edge.material.color.set(one ? '#FACC15' : '#FFFFFF')
   }
 
   /** The same, and the camera goes to the cargo (null: back to the whole scene) */

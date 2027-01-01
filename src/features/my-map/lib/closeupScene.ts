@@ -736,12 +736,12 @@ export abstract class CloseUpScene {
     const mode = c?.mode
     const type = kindOfUnit(slot.type, mode)
     const real = this.realLoad(st, slot, c, look.color, box.code)
-    const high = (real?.size ?? boxOf(slot, mode) ?? [0, 0])[1]
+    const size = real ? real.size : boxOf(slot, mode)
+    const high = size ? size[1] : 0
+    const unit = unitOf(this.T, size) || look.shape(type)
     if (real) g.add(real.model)
-    if (real && !c) return high
-    const unit = unitOf(this.T, real ? real.size : boxOf(slot, mode)) || look.shape(type)
     if (!c) {
-      g.add(solid(this.T, unit, look.mat))
+      if (!real) g.add(solid(this.T, unit, look.mat))
       return high
     }
     this.ownUnit(st, g, c, unit, { seen: !real, at: box.at })
