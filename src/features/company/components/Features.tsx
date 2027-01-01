@@ -2,7 +2,7 @@
 // What the menu and the pages need to know of the switches of an organization, and the badges of its modules. The cards that
 // set the switches are in FeatureSettings.tsx, so that only the settings load them.
 import { useEffect, useRef, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useAddresses, useRouter } from '@/shared/lib/nav'
 import { createClient } from '@/infra/supabase/client'
 import { needsCustoms } from '@/shared/lib/moduleGroups'
 import { C, mono } from '@/shared/ui/kit'
@@ -126,8 +126,9 @@ export function FeatureGate({ code, children }: { code: string; children: React.
 /** @param may the pages in the menu of the person: the badges of the groups open theirs only then */
 export function useModuleBadgeSplit(may: string[] = []) {
   const router = useRouter()
-  const opener = useRef<Opener>({ may, go: router.push })
-  opener.current = { may, go: router.push }
+  const { to } = useAddresses()
+  const opener = useRef<Opener>({ may, go: router.push, to })
+  opener.current = { may, go: router.push, to }
   useEffect(() => {
     let stop: (() => void) | undefined
     let gone = false

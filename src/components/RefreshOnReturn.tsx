@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef } from 'react'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname, useRouter } from '@/shared/lib/nav'
 
 // Pages the browser already showed in the last 5 minutes open at once from its memory (next.config.js staleTimes),
 // then this asks the server for the fresh page behind it, so nothing stays old (21 Dec 2026).

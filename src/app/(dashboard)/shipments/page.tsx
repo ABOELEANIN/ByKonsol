@@ -1,7 +1,7 @@
 import { createClient } from '@/infra/supabase/server'
 import { getMe, mayOpenWholeRequest } from '@/infra/session/me'
 import { needed, recordOf } from '@/shared/lib/answers'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { ShipmentBoard, type Board, type ToShip } from '@/features/shipments/list'
 import {
   mayCreateShipments,

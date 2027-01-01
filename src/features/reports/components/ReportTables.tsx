@@ -1,6 +1,6 @@
 'use client'
 // The reports that are one table: time per step, overdue steps, rates of the providers, results of the tools.
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { Badge, C, Td, Th } from '@/shared/ui/kit'
 import { momentText } from '@/shared/lib/when'
 import type { Rep } from '../data/reports'

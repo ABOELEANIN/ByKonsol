@@ -1,6 +1,6 @@
 'use client'
 // Sessions (2026-12-15): open sessions per user (phone / computer browser), forced sign-outs, and the Super Admin settings.
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { Btn, C, Input, PageHeader, exo, mono, useToast } from '@/shared/ui/kit'
 import { Waiting } from '@/shared/ui/NoAnswer'
 import type { SessionLimits } from '../lib/sessions'

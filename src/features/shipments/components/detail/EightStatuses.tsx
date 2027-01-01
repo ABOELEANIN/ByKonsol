@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { AREAS, shownAs, type StatusOf, tabOf } from '@/features/my-map/statuses'
 import { Typed, Value } from '@/shared/ui/register'
 import { tabHref } from '../../lib/tabs'

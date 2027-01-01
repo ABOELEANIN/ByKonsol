@@ -18,7 +18,7 @@
  */
 import { useCallback, useMemo } from 'react'
 import dynamic from 'next/dynamic'
-import { usePathname } from 'next/navigation'
+import { usePathname } from '@/shared/lib/nav'
 import { layoutCss } from '@/shared/lib/tableLayout'
 import { btn } from './table/look'
 import { useLayouts } from './table/useLayouts'

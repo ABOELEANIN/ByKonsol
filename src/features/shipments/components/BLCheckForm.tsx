@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { whyNot } from '@/shared/lib/answers'
 import { saveBlCheck } from '../data/checks'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/shared/lib/nav'
 
 const BL_SECTIONS = [
   {

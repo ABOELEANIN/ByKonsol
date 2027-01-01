@@ -1,6 +1,6 @@
 // Parts of the page with all settings: whose settings are shown, and the ACCOUNT and SYSTEM cards.
 import { cache } from 'react'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { companyRows } from '@/infra/session/companies'
 import { getMe } from '@/infra/session/me'
 import { getSignedIn } from '@/infra/session/user'

@@ -3,7 +3,7 @@
 // Two-step sign-in is REQUIRED (2026-12-21) for Super Admin, Portal Admin, Logistics Director and
 // Logistics Manager: without a verified authenticator app they are sent to /security until they set one up.
 import { useEffect, useState } from 'react'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname, useRouter } from '@/shared/lib/nav'
 import { isDemoAccount } from '@/infra/session/demo'
 import { createClient } from '@/infra/supabase/client'
 

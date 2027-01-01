@@ -1,7 +1,7 @@
 'use client'
 // How goods & services, bills of material, external organizations and locations & sites come into an organization, one card
 // each: by hand, read from a source (a filled form), or both. The database keeps to it (public.fn_data_entry_check).
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { getEntryMode, saveDataEntry } from '@/shared/data/entryMode'

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { id, readBody } from '@/infra/http/input'
 import { refuse } from '@/infra/http/refuse'
 import { createAdminClient } from '@/infra/supabase/admin'
+import { addressForMail } from '@/features/navigation/server'
 import { createClient } from '@/infra/supabase/server'
 import { tenderMailed, tenderMails } from '@/features/shipments/api'
 import { shipmentTender } from '@/features/shipments/pages'
@@ -39,7 +40,7 @@ export async function POST(req: NextRequest) {
     return refuse('Too many tries. Please wait an hour and try again', 429)
   const { data, error } = await tenderMails(admin, tender)
   if (error) return refuse('Something went wrong. Please try again.', 503)
-  const link = `${linkOrigin(req.nextUrl.origin)}/portal/tenders/${tender}`
+  const link = linkOrigin(req.nextUrl.origin) + (await addressForMail(supabase, `/portal/tenders/${tender}`))
   const reached = await Promise.all(
     rowsOf<Reader>(data).map(async m => {
       const facts = { name: m.name, company: m.from_name, number: m.tender_no, until: until(m.due_at), link }

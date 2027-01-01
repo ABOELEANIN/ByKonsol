@@ -48,7 +48,7 @@ describe('Google and LinkedIn', () => {
     expect(await back('code=c')).toEqual(['/start'])
     expect(rpc).toHaveBeenCalledWith('fn_act_as_manager_stop')
     rpc.mockClear()
-    expect(await back('code=c&link=1&provider=google')).toEqual(['/inbox?linked=google'])
+    expect(await back('code=c&link=1&provider=google')).toEqual(['/open?to=%2Finbox%3Flinked%3Dgoogle'])
     expect(rpc).not.toHaveBeenCalled()
     world({})
     expect(await back('code=c')).toEqual(['/onboarding'])

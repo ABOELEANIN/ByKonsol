@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { useState } from 'react'
 import { Fields, type Values } from '@/features/customs/fields'
 import { Badge, C, Empty, PageHeader, Select, useToast } from '@/shared/ui/kit'

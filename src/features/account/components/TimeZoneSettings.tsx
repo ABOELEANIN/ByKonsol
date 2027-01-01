@@ -1,5 +1,6 @@
 'use client'
 // ALL SETTINGS > TIME ZONE SETTINGS: in which zone this person sees and types dates with an hour.
+import { through } from '@/infra/http/open'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { recordOf } from '@/shared/lib/answers'
@@ -24,7 +25,7 @@ function Choice({ mine }: { mine: MyZone }) {
     const { data, error } = await setMyTimeZone(createClient(), zone)
     const wrong = error ? errMsg(error) : data?.ok ? '' : data?.reason || 'Not saved'
     // every date on the page is written again
-    if (!wrong) return window.location.assign('/settings?open=time-zone')
+    if (!wrong) return window.location.assign(through('/settings?open=time-zone'))
     setBusy(false)
     setWhy(wrong)
   }

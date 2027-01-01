@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { Sign } from '@/shared/ui/Sign'
 import type { StartChoices } from '../../lib/goods'
 import { font } from '../detail/look'

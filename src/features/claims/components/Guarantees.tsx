@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { useState } from 'react'
 import CurrencySelect from '@/shared/ui/CurrencySelect'
 import { downloadCsv } from '@/shared/lib/download'

@@ -1,6 +1,6 @@
 'use client'
 // A return (docs/adr/0086, docs/adr/0103): first the shipment the goods came with, then its goods and why they come back.
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/shared/lib/nav'
 import { useCallback, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { Btn, Empty, Panel } from '@/shared/ui/kit'

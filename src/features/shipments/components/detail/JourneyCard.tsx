@@ -1,5 +1,5 @@
 'use client'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/shared/lib/nav'
 import { useState } from 'react'
 import { Btn } from '@/shared/ui/kit'
 import type { Journey } from '../../lib/journey'

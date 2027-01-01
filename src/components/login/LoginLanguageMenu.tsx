@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { LOCALES, LOCALE_NAMES, RTL, type Locale } from '@/infra/i18n/messages'
 import { useLocale } from '@/infra/i18n/client'
 import { CHANGE, chooseLanguage } from '@/components/landing/LanguageGate'

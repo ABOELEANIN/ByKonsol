@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { incotermLabel } from '@/shared/lib/incoterms'
 import { AskedGoods, type Asked } from '../portal/AskedGoods'
 import SharedShipmentCard, { type Shared } from '../SharedShipmentCard'

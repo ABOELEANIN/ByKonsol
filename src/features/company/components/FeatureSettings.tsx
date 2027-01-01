@@ -4,7 +4,7 @@
 // Data: public.organization_module_settings (codes DOC, MAIL, MAIL_P, MAIL_S, MAIL_W, MAIL_C) via fn_features_get / fn_feature_save.
 // A company with no saved choice keeps everything ON.
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { createClient } from '@/infra/supabase/client'
 import { unread } from '@/shared/lib/answers'
 import { C, mono, useToast, Switch } from '@/shared/ui/kit'

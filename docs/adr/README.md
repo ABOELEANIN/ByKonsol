@@ -128,6 +128,7 @@ supersedes it.
 | [0120](0120-four-groups-of-modules.md)                               | The modules stand in four groups: logistics, customs, compliance and finance                                                        | Accepted |
 | [0121](0121-one-shipment-per-invoice.md)                             | An invoice or a claim request of a service provider is for one shipment                                                             | Accepted |
 | [0122](0122-who-is-on-the-bill.md)                                   | Somebody else than the shipper or the consignee may be on the bill: the order says it, the shipment and its invoice follow          | Accepted |
+| [0123](0123-addresses-follow-the-side-menu.md)                       | The address of a page is its place in the side menu                                                                                 | Accepted |
 | [0127](0127-compliance-and-finance-without-customs.md)               | The compliance and finance modules work without Customs                                                                             | Accepted |
 
 Template: copy [`template.md`](template.md).

@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { todayIso } from '@/shared/lib/format'
 import { C, Empty, Td } from '@/shared/ui/kit'
 import { Card, Hint, nowrap, Table, Value, Word } from '@/shared/ui/register'

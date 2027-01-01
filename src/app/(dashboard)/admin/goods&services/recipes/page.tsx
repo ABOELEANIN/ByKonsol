@@ -1,5 +1,5 @@
 // /admin/goods&services/recipes: Recipes (BOM) and item types of the company (owner 16 Dec 2026). The database checks every call.
-import { redirect } from 'next/navigation'
+import { redirect } from '@/infra/http/open'
 import { getMe } from '@/infra/session/me'
 import { RecipesClient } from '@/features/items/recipes'
 

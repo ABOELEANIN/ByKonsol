@@ -1,7 +1,7 @@
 'use client'
 // The released export declaration of an organization without the Customs module: its number, currency and rate, and the HS code and
 // value of each line. Export support, proofs of origin and QIZ read it (docs/adr/0127).
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/shared/lib/nav'
 import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { Btn } from '@/shared/ui/kit'

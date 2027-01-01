@@ -1,4 +1,4 @@
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/shared/lib/nav'
 import { useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { errMsg } from '@/shared/ui/kit'

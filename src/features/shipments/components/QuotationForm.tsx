@@ -6,7 +6,7 @@ import { LSP_CHOICES } from '@/shared/lib/lspCategories'
 import CurrencySelect from '@/shared/ui/CurrencySelect'
 import { useToast } from '@/shared/ui/kit'
 import { addQuotation } from '../data/quotations'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/shared/lib/nav'
 
 const rateTypes = [
   'OCEAN_FREIGHT',

@@ -1,4 +1,5 @@
 'use client'
+import Link from '@/shared/lib/nav'
 import { plural } from '@/shared/lib/format'
 import { Btn, C, exo, mono } from '@/shared/ui/kit'
 import { dayText, momentText } from '@/shared/lib/when'
@@ -18,9 +19,9 @@ function WhatFor({ m, a }: { m: InboxM; a: Agent }) {
         <>
           {' '}
           on shipment{' '}
-          <a href={`/shipments/${a.shipment_id}`} style={{ color: C.blue }}>
+          <Link href={`/shipments/${a.shipment_id}`} style={{ color: C.blue }}>
             {refs.get(a.shipment_id) || 'open'}
-          </a>
+          </Link>
         </>
       )}
       .

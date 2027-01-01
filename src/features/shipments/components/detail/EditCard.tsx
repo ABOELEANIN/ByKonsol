@@ -1,5 +1,5 @@
 'use client'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/shared/lib/nav'
 import { useState, type ReactNode } from 'react'
 import { errorText } from '@/shared/lib/format'
 import { CollapseCard } from '@/shared/ui/Collapse'

@@ -1,6 +1,6 @@
 'use client'
 // One organization on USERS & LOGINS, with its people.
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { ROLE_LABELS } from '@/shared/lib/roleLabel'
 import { orgTypeLabel } from '@/shared/lib/orgType'
 import { PlusBox } from '@/shared/ui/Collapse'

@@ -1,5 +1,5 @@
 import { useMemo, useState, type Dispatch, type SetStateAction } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/shared/lib/nav'
 import type { Db } from '@/infra/supabase/types'
 import { errMsg } from '@/shared/ui/kit'
 import { flowDiscard, flowPublish, flowStartManual, flowStats, flowValidate } from '../data/flow'

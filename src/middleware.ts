@@ -2,6 +2,8 @@ import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { isAuthRetryableFetchError } from '@supabase/supabase-js'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { missingPart, pageOf } from '@/features/navigation/address'
+import { ADDRESS } from '@/infra/http/address'
 import { fromOldAddress } from '@/infra/http/oldAddress'
 import { WANTED, wantedCookie, wantedPage } from '@/infra/session/wantedPage'
 import { DEMO_OFF, demoMayNot, isDemoVisitor } from '@/infra/session/demo'
@@ -17,6 +19,27 @@ const goesOn = (request: NextRequest, path: string) =>
 /** What the app or the browser fetches by itself (parts of a page, scripts, pictures), not a page that somebody opens */
 const byItself = (headers: Headers) =>
   headers.has('rsc') || (headers.get('sec-fetch-dest') ?? 'document') !== 'document'
+
+/** An address that opens one part of a page names the part: /mylogistics/import-logistics/foreign-inbound?module=FIN */
+function toPart(request: NextRequest) {
+  const url = request.nextUrl.clone()
+  const part = missingPart(url.pathname + url.search)
+  if (!part) return null
+  for (const [name, value] of new URLSearchParams(part)) url.searchParams.set(name, value)
+  return NextResponse.redirect(url)
+}
+
+/** Opens the page of an address. The address is the place of the page in the menu, and the page is where its folder is (docs/adr/0123). */
+function opener(request: NextRequest, headers: Headers) {
+  const path = request.nextUrl.pathname
+  // only the address of a whole page is looked up in the menu (app/(dashboard)/layout.tsx)
+  headers.delete(ADDRESS)
+  if (!byItself(request.headers)) headers.set(ADDRESS, path)
+  const url = request.nextUrl.clone()
+  url.pathname = pageOf(path)
+  const init = { request: { headers } }
+  return () => (url.pathname === path ? NextResponse.next(init) : NextResponse.rewrite(url, init))
+}
 
 /** To the sign-in page; the page that the visitor wanted waits until then. What is fetched by itself does not count. */
 function toSignIn(request: NextRequest, csp: string) {
@@ -39,7 +62,7 @@ function toWanted(request: NextRequest, path: string, answer: NextResponse) {
 }
 
 /** The addresses the app had before are looked at first: the one of the company ByKONSOL is not the app */
-export const middleware = async (request: NextRequest) => fromOldAddress(request) ?? inApp(request)
+export const middleware = async (request: NextRequest) => fromOldAddress(request) ?? toPart(request) ?? inApp(request)
 
 async function inApp(request: NextRequest) {
   const path = request.nextUrl.pathname
@@ -58,7 +81,8 @@ async function inApp(request: NextRequest) {
   // Next.js reads the nonce from this request header and stamps it onto the scripts it renders.
   requestHeaders.set('content-security-policy', csp)
 
-  let supabaseResponse = NextResponse.next({ request: { headers: requestHeaders } })
+  const goOn = opener(request, requestHeaders)
+  let supabaseResponse = goOn()
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -70,7 +94,7 @@ async function inApp(request: NextRequest) {
         },
         setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
-          supabaseResponse = NextResponse.next({ request: { headers: requestHeaders } })
+          supabaseResponse = goOn()
           cookiesToSet.forEach(({ name, value, options }) => supabaseResponse.cookies.set(name, value, options))
         },
       },

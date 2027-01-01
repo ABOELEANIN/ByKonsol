@@ -1,5 +1,5 @@
 'use client'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/shared/lib/nav'
 import { useState } from 'react'
 import { C, Field, Select } from '@/shared/ui/kit'
 import { Crumbs, PageName } from '@/shared/ui/PageParts'

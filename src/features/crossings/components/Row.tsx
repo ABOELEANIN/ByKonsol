@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { ROUTES } from '@/features/clearance/parts'
 import { SCENARIOS, wordOf } from '@/features/customs/names'
 import { labelIn } from '@/features/industrial/parts'

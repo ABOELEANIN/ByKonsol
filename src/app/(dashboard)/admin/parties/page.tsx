@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation'
+import { redirect } from '@/infra/http/open'
 
 // Parties are the External Organizations: one list, kept in Master Data PARTNERS
 export default async function PartiesPage(props: { searchParams?: Promise<{ q?: string }> }) {

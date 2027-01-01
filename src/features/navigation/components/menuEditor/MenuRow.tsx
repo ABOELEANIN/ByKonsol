@@ -5,7 +5,7 @@ import { roleLabel } from '@/shared/lib/roleLabel'
 import { Btn, C, exo, mono } from '@/shared/ui/kit'
 import { AppIcon, PageIcon } from '@/shared/ui/PageIcon'
 import { GROUP_ICONS } from '@/shared/ui/iconMap'
-import { currentHref } from '../NavLayout'
+import { currentHref } from '../../lib/menuTree'
 import type { MenuEditor } from '../../hooks/useMenuEditor'
 import {
   EDITOR,

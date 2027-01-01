@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { id, readBody } from '@/infra/http/input'
 import { refuse } from '@/infra/http/refuse'
 import { createAdminClient } from '@/infra/supabase/admin'
+import { addressForMail } from '@/features/navigation/server'
 import { createClient } from '@/infra/supabase/server'
 import { loadMailed, loadMails } from '@/features/shipments/api'
 import { loadOf } from '@/features/shipments/pages'
@@ -33,7 +34,7 @@ export async function POST(req: NextRequest) {
   const { data, error } = await loadMails(admin, load)
   if (error) return refuse('Something went wrong. Please try again.', 503)
   const own = rowsOf<Reader>(data).filter(m => m.sender === auth.user.id)
-  const link = `${linkOrigin(req.nextUrl.origin)}/shipments/load/${load}`
+  const link = linkOrigin(req.nextUrl.origin) + (await addressForMail(supabase, `/shipments/load/${load}`))
   const reached = await Promise.all(
     own.map(m => {
       const facts = { name: m.name, company: m.from_name, number: m.label, link }

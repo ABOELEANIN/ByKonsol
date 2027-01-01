@@ -1,3 +1,4 @@
+import Link from '@/shared/lib/nav'
 import type { ReactNode } from 'react'
 import { C, Empty, Panel, exo, mono } from '@/shared/ui/kit'
 import { byDepartment, type Dept, type Func, type Mailbox } from '../../lib/emailSetup'
@@ -68,16 +69,16 @@ export function SharedMailboxes({
       {!funcs.length && (
         <Empty>
           NO FUNCTIONS YET ·{' '}
-          <a href="/organisation" style={{ color: C.blue, textDecoration: 'underline' }}>
+          <Link href="/organisation" style={{ color: C.blue, textDecoration: 'underline' }}>
             ADD THEM IN ORGANISATION
-          </a>
+          </Link>
         </Empty>
       )}
       <div style={{ padding: '10px 16px', fontFamily: exo, fontSize: 13, color: C.faint }}>
         Departments and functions are managed in{' '}
-        <a href="/organisation" style={{ color: C.blue, textDecoration: 'underline' }}>
+        <Link href="/organisation" style={{ color: C.blue, textDecoration: 'underline' }}>
           Organisation
-        </a>
+        </Link>
         .
       </div>
     </Panel>

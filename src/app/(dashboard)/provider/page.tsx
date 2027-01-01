@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation'
+import { redirect } from '@/infra/http/open'
 import { providerPerson } from '@/features/providers/server'
 
 /** The first portal of this service provider */

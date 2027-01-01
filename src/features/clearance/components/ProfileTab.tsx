@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { GUARANTEE_KINDS } from '@/features/claims/parts'
 import { Fields } from '@/features/customs/fields'
 import { Badge, Btn, C, Empty, Td } from '@/shared/ui/kit'

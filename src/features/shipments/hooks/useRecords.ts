@@ -1,4 +1,4 @@
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/shared/lib/nav'
 import { useState } from 'react'
 import type { Values } from '@/features/customs/fields'
 import { createClient } from '@/infra/supabase/client'

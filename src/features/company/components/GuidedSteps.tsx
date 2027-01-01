@@ -1,5 +1,6 @@
 'use client'
 // Steps 2 to 4 of the guided upgrade, and the window that all four steps share.
+import { through } from '@/infra/http/open'
 import { useState, type ReactNode } from 'react'
 import { ModuleSwitches, useModules } from '@/features/customs/settings'
 import { createClient } from '@/infra/supabase/client'
@@ -216,7 +217,7 @@ export function ConnectionsStep({ m, company }: StepProps) {
   async function answer() {
     setBusy(true)
     const { error } = await actAsManagerStart(createClient(), { p_customer: company.id })
-    if (!error) return window.location.assign('/connections')
+    if (!error) return window.location.assign(through('/connections'))
     setBusy(false)
     m.flash(errMsg(error), false)
   }

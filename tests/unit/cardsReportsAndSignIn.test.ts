@@ -746,7 +746,7 @@ describe('whole pages', () => {
     )
     expect(p.at.querySelector('a[href="/templates/a"]')).not.toBeNull()
     now.me = null
-    await expect(page_(ProcessMapPage)).rejects.toThrow('goes to /home')
+    await expect(page_(ProcessMapPage)).rejects.toThrow('goes to /open?to=%2Fhome')
   })
 })
 

@@ -1,6 +1,6 @@
 // /document-settings: header, footer, stamp and watermark of the company's generated documents
 // Logistics Manager only (owner 16 Dec 2026); a Director or admin gets it while acting as the LM. The database checks every call.
-import { redirect } from 'next/navigation'
+import { redirect } from '@/infra/http/open'
 import { getMe } from '@/infra/session/me'
 import { DocSettingsClient } from '@/features/documents/settings'
 

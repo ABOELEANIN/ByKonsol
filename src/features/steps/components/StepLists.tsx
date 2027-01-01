@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { todayIso } from '@/shared/lib/format'
 import { momentText } from '@/shared/lib/when'
 import { Btn, C, Empty, Td } from '@/shared/ui/kit'

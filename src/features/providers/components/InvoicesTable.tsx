@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { C, Empty, Td } from '@/shared/ui/kit'
 import { nowrap, Table, Value, Word } from '@/shared/ui/register'
 import { PAPERS, stateOf, type InvoiceRow, type PaperKind } from '../lib/provider'

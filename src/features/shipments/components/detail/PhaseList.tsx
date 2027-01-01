@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { CollapseCard } from '@/shared/ui/Collapse'
 import { toolHref, type SystemTool } from '@/lib/tools'
 import { When } from '@/shared/ui/TimeZone'

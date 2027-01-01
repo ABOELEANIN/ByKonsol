@@ -5,7 +5,7 @@ import { createClient } from '@/infra/supabase/client'
 import { whyNot } from '@/shared/lib/answers'
 import { useToast } from '@/shared/ui/kit'
 import { setShipmentStatus } from '../data/shipments'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/shared/lib/nav'
 
 type StepStatus = Enums<'step_status'>
 

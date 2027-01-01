@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { When } from '@/shared/ui/TimeZone'
 import type { shipmentsSharedWithMe } from '../../pages'
 

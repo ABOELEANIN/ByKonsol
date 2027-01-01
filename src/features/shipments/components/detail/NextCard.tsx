@@ -1,6 +1,5 @@
 'use client'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import Link, { useRouter } from '@/shared/lib/nav'
 import { saidOf, TITLE, type AtCustoms, type Next } from '../../lib/next'
 import { PlanFrame } from './EditCard'
 import { ExportRecord } from './ExportRecord'

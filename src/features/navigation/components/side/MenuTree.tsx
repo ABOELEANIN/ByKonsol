@@ -1,12 +1,12 @@
 'use client'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { useT } from '@/infra/i18n/client'
 import { PlusBox } from '@/shared/ui/Collapse'
 import { AppIcon, PageIcon } from '@/shared/ui/PageIcon'
 import { GROUP_ICONS } from '@/shared/ui/iconMap'
 import type { SideMenu } from '../../hooks/useSideMenu'
 import { isOpenPage } from '../../lib/visibleMenu'
-import type { NavLink, TreeNode } from '../NavLayout'
+import type { NavLink, TreeNode } from '../../lib/menuTree'
 
 const rgbaOf = (hex: string, a = 0.08) => {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex || '')

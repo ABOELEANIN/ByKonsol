@@ -1,7 +1,7 @@
 'use client'
 // Signing in: with a password, with Google or LinkedIn, or on the page of the organization (SSO).
 import { useEffect, useState, type FormEvent } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/shared/lib/nav'
 import { endActing, fullNameById } from '@/infra/session/auth'
 import { signOutScope } from '@/infra/session/demo'
 import { loginToEmail } from '@/infra/session/login'

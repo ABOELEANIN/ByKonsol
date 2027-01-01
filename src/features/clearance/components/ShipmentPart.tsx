@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { useEffect, useState } from 'react'
 import { Facts } from '@/features/development/parts'
 import { createClient } from '@/infra/supabase/client'

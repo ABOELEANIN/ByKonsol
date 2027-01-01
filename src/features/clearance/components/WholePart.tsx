@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { useState } from 'react'
 import { Fields, type Values } from '@/features/customs/fields'
 import { Btn, C, Empty, Field, Input, Select, Td } from '@/shared/ui/kit'

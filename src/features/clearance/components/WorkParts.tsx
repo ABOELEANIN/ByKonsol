@@ -1,5 +1,5 @@
 import { Fragment } from 'react'
-import Link from 'next/link'
+import Link from '@/shared/lib/nav'
 import { Fields } from '@/features/customs/fields'
 import { labelIn, PAPER_KINDS } from '@/features/industrial/parts'
 import { ALL_REGIMES } from '@/features/obligations/parts'
