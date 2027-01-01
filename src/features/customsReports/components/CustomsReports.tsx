@@ -1,12 +1,15 @@
 'use client'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { ReportFiles } from '@/features/documents/print'
 import { Btn, C, Empty, Field, Input, PageHeader, Td, useToast } from '@/shared/ui/kit'
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { Card, Hint, nowrap, num, Table, Value, Word } from '@/shared/ui/register'
 import { type Shown, useReport } from '../hooks/useReport'
 import { type Cell, fileOf, GROUPS, paperOf, type Report, reportOf, shown } from '../lib/reports'
+
+// the two buttons come with the first report: the list of reports does not need them
+const ReportFiles = dynamic(() => import('@/features/documents/print').then(m => m.ReportFiles))
 
 const link = { color: C.blue, background: 'none', border: 0, padding: 0, font: 'inherit', cursor: 'pointer' }
 
