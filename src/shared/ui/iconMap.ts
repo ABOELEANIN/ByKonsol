@@ -25,7 +25,7 @@ const REDRAWN: Partial<Record<IconName, string>> = {
 /** The file in public/icons shown for an icon: its own, its stand-in, or null when there is none. */
 export function pictureOf(name: IconName): string | null {
   if (STAND_IN.has(name)) return STAND_IN.get(name)!
-  return REDRAWN[name] ?? vehicleFile('icon', name.replace('truck-', '')) ?? name
+  return REDRAWN[name] ?? vehicleFile(name.replace('truck-', '')) ?? name
 }
 
 export const PAGE_ICONS: Record<string, IconName> = {

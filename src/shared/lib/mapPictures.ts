@@ -51,6 +51,6 @@ export const isGraphic = (iconName: string) => iconName.startsWith(OWN)
 
 /** A picture of My MAP as a CSS background: the uploaded one, or else the built-in one */
 export function graphicPicture(name: string) {
-  const file = vehicleFile('map', name.replace('truck-', '')) ?? NEEDED_PICTURES[name]?.standIn ?? name
+  const file = vehicleFile(name.replace('truck-', '')) ?? NEEDED_PICTURES[name]?.standIn ?? name
   return `var(--${ownGraphic(name)},url(${FOLDER}${file}.webp))`
 }

@@ -20,15 +20,14 @@ const CARGO: Record<string, number[]> = {
 const PALLET = [1.05, 1.5, 1.6]
 const PICKUP = [1.1, 0.75, 0.7]
 const JUMBO = [1.1, 1.3, 0.9]
-/** Trucks that are not loaded with pallets side by side */
-const TRUCK_LOADS: Record<string, number[]> = {
-  'truck-puegtm': [1, 0.7, 0.8],
-  ...{ 'truck-puegdb': PICKUP, 'truck-pueb': PICKUP, 'truck-putc': PICKUP },
-  ...{ 'truck-rtegjm': JUMBO, 'truck-rtbk': JUMBO, 'truck-rttc': JUMBO },
-  'truck-trci': BOX_40,
-  'truck-trgcfb': [2.2, 2, 2],
-  'truck-trhp': [2.6, 1.5, 5],
-  'truck-trlb': [0.6, 0.08, 1],
+/** How large one unit is on a truck: pallets side by side on most of them */
+function truckLoad(model: RealModel) {
+  if (!model.slots.length) return [0.6, 0.08, 1] // a mark on a tank, a tub or a car carrier
+  const [room] = roomsOf(model.name)
+  if (room !== 'FLOOR') return room === 'C20' ? BOX_20 : BOX_40
+  if (model.name === 'truck-puegtm') return [1, 0.7, 0.8]
+  if (model.name.startsWith('truck-pu')) return PICKUP
+  return /^truck-(vn|rteg)/.test(model.name) ? JUMBO : PALLET
 }
 const MAIN_DECK = { box: [2.2, 2.1, 3], room: 'DECK' as const }
 const LOWER_DECK = { box: [1.5, 1.5, 1.45], room: 'BELLY' as const }
@@ -57,7 +56,7 @@ const NAMES: Record<string, { w: number; h: number; color: string }> = {
 }
 
 /** These trucks have the name on a painted door */
-const DARK_DOORS = ['puegtm', 'puegdb', 'pueb', 'putc', 'trgcds'].map(n => `truck-${n}`)
+const DARK_DOORS = ['puegtm', 'puegdb'].map(n => `truck-${n}`)
 
 /** Trucks side by side at a border */
 const IN_ROW = 8
@@ -183,7 +182,7 @@ export abstract class CloseUpReal extends CloseUpScene {
     const [room] = roomsOf(model.name)
     const spots = model.slots.length ? model.slots.slice() : this.deckSpots(model, scene)
     if (kind === 'TRUCK') {
-      const box = TRUCK_LOADS[model.name] || PALLET
+      const box = truckLoad(model)
       return spots.map(p => ({ p, type: 'REAL', box, room }))
     }
     if (kind === 'FLIGHT') {

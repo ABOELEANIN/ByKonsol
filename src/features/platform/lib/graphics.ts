@@ -48,7 +48,7 @@ export const graphicGroups = (uploaded: (own: string) => boolean): Group<Graphic
         title,
         items: Object.entries(pictures).map(([name, label]) => ofMap(name, label)),
       })),
-      { title: 'TRUCKS', items: drawnVehicles('map').map(name => ofMap(name)) },
+      { title: 'TRUCKS', items: drawnVehicles().map(name => ofMap(name)) },
     ],
     items: needed.filter(g => uploaded(g.own!)).map(g => ({ ...g, needed: false })),
   },

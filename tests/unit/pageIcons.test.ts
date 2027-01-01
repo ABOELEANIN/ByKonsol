@@ -62,9 +62,7 @@ it('every mode of transport and type of equipment has a picture, a step of weigh
 
 it('ICON LIBRARY lists every icon once, with the place that shows it', () => {
   const all = iconEntries()
-  expect(new Set(all.map(i => i.name)).size).toBe(
-    ICON_NAMES.length + NEEDED_ICONS.length + drawnVehicles('icon').length,
-  )
+  expect(new Set(all.map(i => i.name)).size).toBe(ICON_NAMES.length + NEEDED_ICONS.length + drawnVehicles().length)
   expect(all.filter(i => !i.uses.length).map(i => i.name)).toEqual([])
   const shipments = all.find(i => i.name === 'shipments')
   expect(shipments?.uses).toEqual([

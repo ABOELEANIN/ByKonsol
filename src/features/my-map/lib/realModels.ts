@@ -34,21 +34,21 @@ const unitsIn = (cargo: W3CargoItem[]) => cargo.reduce((n, c) => n + Math.max(1,
 type Load = { only: string | null; pack?: string | null; units: number; alone: boolean }
 /** The truck that fits what it carries; the first one that suits */
 const TRUCKS: [string, (l: Load) => boolean][] = [
-  ['truck-trci', l => l.alone && l.pack === 'CONTAINER'],
-  ['truck-trhp', l => l.alone && l.only === 'HEAVY'],
+  ['truck-trcisb', l => l.alone && l.pack === 'CONTAINER'],
+  ['truck-trhpld', l => l.alone && l.only === 'HEAVY'],
   ['truck-trtcrf', l => l.only === 'COLD'],
-  ['truck-trlb', l => l.only === 'LIQUID' && l.pack === 'BULK'],
+  ['truck-trlbft', l => l.only === 'LIQUID' && l.pack === 'BULK'],
   ['truck-trgcfb', l => l.only === 'METAL' && l.units <= 6],
-  ['van-delivery', l => l.units === 1],
-  ['truck-rt', l => l.units > 0 && l.units <= 4],
+  ['truck-vnsvcr', l => l.units === 1],
+  ['truck-rtgcbx', l => l.units > 0 && l.units <= 4],
 ]
 /** What all of them have in common */
 const shared = <V>(all: V[]) => (new Set(all).size === 1 ? all[0] : null)
 
 /** A vehicle whose type is known has its own model, or the nearest one, whatever it carries; DEX is the van of the couriers */
 const ownModel = (type: string) =>
-  vehicleFile('model', type === 'DEX' ? 'VN' : type) ??
-  vehicleFile('model', TYPES.find(t => t.code === type)?.icon.replace('truck-', ''))
+  vehicleFile(type === 'DEX' ? 'VNSVCR' : type) ??
+  vehicleFile(TYPES.find(t => t.code === type)?.icon.replace('truck-', ''))
 
 function truckFor({ cargo, vtype, seed = 0 }: W3CloseUp) {
   const own = ownModel(vtype || '')
@@ -114,13 +114,13 @@ const BESIDE: Record<string, string[]> = {
   'place-air-cargo': ['plane-freighter-twin', 'equip-aircraft-dollies'],
   'place-dry-port': ['equip-reach-stacker', 'train-locomotive', 'train-container-wagon'],
   'place-multimodal': ['equip-reach-stacker', 'train-locomotive', 'train-container-wagon'],
-  'place-customs-inspection': ['truck-trci'],
+  'place-customs-inspection': ['truck-rtimct'],
   'place-waterway': ['ship-river-barge', 'equip-tugboat'],
   'place-oil-terminal': ['ship-tanker-oil'],
   'place-roro-terminal': ['ship-roro'],
   'place-bulk-terminal': ['ship-bulk'],
-  'place-border': ['truck-trci', 'truck-trgccs'],
-  'place-customs': ['truck-trci', 'truck-trgccs'],
+  'place-border': ['truck-rtimct', 'truck-trgccs'],
+  'place-customs': ['truck-rtimct', 'truck-trgccs'],
   'place-warehouse': ['truck-trgccs', 'equip-forklift'],
   'place-warehouse-cold': ['truck-trtcrf', 'equip-forklift'],
 }
@@ -154,9 +154,11 @@ function ready(T: Three, name: string, scene: Obj3D): RealModel {
     o.castShadow = o.receiveShadow = true
     o.userData.shared = true // the drawing of the next close-up uses it again
   })
-  // the hull of a plane or a trailer is seen through, so the cargo shows
+  // the hull of a plane or a trailer is seen through, so the cargo shows; what the model carries itself makes room for it
+  const carried = scene.getObjectByName('cargo')
+  if (carried && slots.length) carried.visible = false
   scene.getObjectByName('shell')?.traverse(o => {
-    if (!(o instanceof T.Mesh)) return
+    if (!(o instanceof T.Mesh) || !slots.length) return
     const mat = (o.material as InstanceType<Three['MeshStandardMaterial']>).clone()
     Object.assign(mat, { transparent: true, opacity: 0.28, depthWrite: false })
     Object.assign(o, { material: mat, castShadow: false, renderOrder: 3 })

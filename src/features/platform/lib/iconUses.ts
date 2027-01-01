@@ -160,7 +160,7 @@ export function iconEntries(): IconEntry[] {
   for (const [name, use] of BUTTONS) add(name, use)
   LOAD_TYPES.forEach(l => add(l.icon, { place: 'Load type', label: l.label }))
   OTHER_MODES.forEach(m => add(m.icon, { place: 'Mode of transport', label: m.label }))
-  const vehicles = drawnVehicles('icon')
+  const vehicles = drawnVehicles()
   for (const name of vehicles) add(name, { place: 'Truck type', label: name.slice(6).toUpperCase() })
   for (const name of Object.values(WEBSITE_ICONS)) add(name, { place: 'Website' })
   const needed = NEEDED_ICONS.map(n => ({ name: n.name, needed: true, uses: [{ place: n.place, label: n.label }] }))

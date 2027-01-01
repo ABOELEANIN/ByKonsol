@@ -75,13 +75,16 @@ const SHIP_ROOMS: Record<string, Room> = {
   'ship-general-cargo': 'C20',
   'ship-river-barge': 'C20',
 }
+/** Tanks, tubs, car carriers and tractors: nothing is put on them */
+const CLOSED = /^truck-(tr(lb|cg|db|vc)|rt(tk|bk)|tu)/
 /** The rooms a model has for cargo */
 export function roomsOf(model: string): Room[] {
   if (model.startsWith('place-')) return ['YARD']
   if (model.startsWith('plane-')) return ['DECK', 'BELLY']
   if (model.startsWith('ship-')) return SHIP_ROOMS[model] ? [SHIP_ROOMS[model]] : []
-  if (model === 'truck-trlb') return []
-  return [model === 'truck-trci' ? 'C40' : 'FLOOR']
+  if (CLOSED.test(model)) return []
+  if (model.startsWith('truck-trci')) return [/sa|tk|tw/.test(model.slice(10)) ? 'C20' : 'C40']
+  return ['FLOOR']
 }
 
 /** Every cargo model a close-up needs, for the shipments and for other people's cargo */
