@@ -14461,5 +14461,7 @@
   "NO DISPUTE": "異議なし",
   "LOADING PORT": "積地の港",
   "DISCHARGE PORT": "揚地の港",
-  "OPEN DISPUTE": "異議を申し立てる"
+  "OPEN DISPUTE": "異議を申し立てる",
+  "LOGISTICS SERVICE PROVIDER (LSP)": "物流サービス事業者 (LSP)",
+  "A logistics service provider shows (LSP) behind its name. When it has companies in several areas, each has its own tax ID and is added as its own external organization; if they have the same name, write the area in the name, for example (Free Zone).": "物流サービス事業者の名前の後ろには (LSP) が表示されます。複数の区域に会社がある場合、それぞれに固有の税務番号があり、別々の外部組織として追加します。名前が同じ場合は、(Free Zone) のように区域を名前に書いてください。"
 }

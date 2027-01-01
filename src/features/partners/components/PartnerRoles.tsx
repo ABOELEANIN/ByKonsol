@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { todayIso } from '@/shared/lib/format'
 import { useT } from '@/infra/i18n/client'
+import { partyAreasChanged } from '@/infra/i18n/partnerAreas'
 import { Btn, C, Badge } from '@/shared/ui/kit'
 import { pv2EndRole } from '../data/partners'
 import { insertRole } from '../data/tables'
@@ -47,8 +48,10 @@ export function PartnerRoles({ m }: { m: PartnerModel }) {
                     await run(() =>
                       insertRole(supabase, { relationship_id: rel.id, tenant_id: rel.tenant_id, role_type: addRole }),
                     )
-                  )
+                  ) {
                     setAddRole('')
+                    partyAreasChanged()
+                  }
                 }}
               >
                 {t('Add')}
@@ -84,7 +87,9 @@ export function PartnerRoles({ m }: { m: PartnerModel }) {
                   color={C.red}
                   disabled={busy}
                   title={t('Ends today. History is kept.')}
-                  onClick={() => run(() => pv2EndRole(supabase, { p_role: r.id, p_day: todayIso() }))}
+                  onClick={async () => {
+                    if (await run(() => pv2EndRole(supabase, { p_role: r.id, p_day: todayIso() }))) partyAreasChanged()
+                  }}
                 >
                   {t('End role')}
                 </Btn>

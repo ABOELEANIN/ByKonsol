@@ -77,10 +77,12 @@ describe('adding an external organization', () => {
     expect(canSavePartner({ ...full, place: { area: '', zone: '' } })).toBe(false)
     expect(canSavePartner({ ...full, place: { area: 'FREE_ZONE', zone: ' ' } })).toBe(false)
     expect(canSavePartner({ ...full, country: 'CN', place: { area: '', zone: '' } })).toBe(true)
-    // a logistics company or a customs broker only gives a service; as a vendor too it has to say it
+    // a logistics company or a customs broker works in the zones too (docs/adr/0106); a chamber of commerce is not asked
     const nowhere = { ...full, place: { area: '', zone: '' } }
-    expect(canSavePartner({ ...nowhere, roles: ['LSP', 'BRK'] })).toBe(true)
-    expect(canSavePartner({ ...nowhere, roles: ['LSP', 'CUS'] })).toBe(false)
+    expect(canSavePartner({ ...nowhere, roles: ['LSP'] })).toBe(false)
+    expect(canSavePartner({ ...nowhere, roles: ['CHM', 'BRK'] })).toBe(false)
+    expect(canSavePartner({ ...nowhere, roles: ['CHM'], type: 'LSP' })).toBe(false)
+    expect(canSavePartner({ ...nowhere, roles: ['CHM'] })).toBe(true)
   })
 
   it('looks a tax ID up only with a whole country code', () => {
