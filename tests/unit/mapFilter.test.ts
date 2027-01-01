@@ -240,33 +240,6 @@ describe('what is drawn on My MAP', () => {
     expect(keptChoices(ships, '', 'FTL', '40HC')).toEqual({ load: 'FTL', equipment: '' })
   })
 
-  it('the flow narrows the load types, and the load type the equipment', () => {
-    const ships = [
-      ship('1', { module: 'FIN', load: 'CNS', equipment: '(1/40HC)' }),
-      ship('2', { module: 'FIN', load: 'FTL', equipment: '(1/TRC)' }),
-      ship('3', { module: 'LIN', load: 'LTL', equipment: '(1/DBB)' }),
-      ship('4', { module: 'FIN', equipment: '(120/KGM)' }),
-    ]
-    const loads = (flow: string) => choicesOf(ships, flow).loads.map(l => (l.here ? l.code : l.code.toLowerCase()))
-    expect(loads('')).toEqual(['fcl', 'lcl', 'CNS', 'FTL', 'LTL', 'grp'])
-    expect(loads('FIN')).toEqual(['fcl', 'lcl', 'CNS', 'FTL', 'ltl', 'grp'])
-    expect(loads('LIN')).toEqual(['ftl', 'LTL', 'grp'])
-    const types = (flow: string, load: string) => choicesOf(ships, flow, load).equipment.map(e => e.code)
-    expect(types('FIN', 'CNS')).toEqual('20GP 40GP 40HC 20OT 40OT 20RF 40RF 20FR 40FR 20TK'.split(' '))
-    expect(types('FIN', 'FTL')).toEqual(['JMC', 'TRC'])
-    expect(types('', 'FTL')).toEqual(['TMN', 'DBB', 'JMB', 'JMC', 'TRO', 'TRC'])
-    expect(types('FIN', 'LCL')).toEqual(['CBM'])
-    expect(types('LIN', '')).toEqual(['KGM', 'TMN', 'DBB', 'JMB', 'TRO', 'TRC'])
-    expect(types('FIN', '')).toEqual(expect.arrayContaining(['40HC', 'CBM', 'KGM', 'JMC']))
-    expect(types('FIN', '')).not.toContain('DBB')
-    // what no longer fits is taken away, what fits stays
-    expect(keptChoices(ships, 'LIN', 'CNS', '40HC')).toEqual({ load: '', equipment: '' })
-    expect(keptChoices(ships, 'FIN', 'CNS', '40HC')).toEqual({ load: 'CNS', equipment: '40HC' })
-    expect(keptChoices(ships, '', 'FTL', '40HC')).toEqual({ load: 'FTL', equipment: '' })
-  })
-
-  it('draws the close-up of a carrier, a place and a clicked port', () => {
-    const data = { shipments: list, carriers: [carrier('v')] } as MapData
     const pin = { code: 'SUZ', unl: 'EGSUZ', kind: 'PORT', name: 'Suez port' }
     const at = (key: string, port = null as typeof pin | null) => {
       const to = { type: 'place' as const, key }
