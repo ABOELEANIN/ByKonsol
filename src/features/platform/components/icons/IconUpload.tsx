@@ -8,17 +8,19 @@ type Theme = 'dark' | 'light'
 
 function PictureBox({
   theme,
+  only,
   picture,
   onPick,
 }: {
   theme: Theme
+  only?: boolean
   picture: string | null
   onPick: (file: File) => void
 }) {
   const t = useT()
   return (
     <label style={{ flex: '1 1 200px', fontFamily: exo, fontSize: 12, color: C.sec, cursor: 'pointer' }}>
-      {theme === 'dark' ? t('Picture for the dark screen') : t('Picture for the light screen')}
+      {only ? t('Picture') : theme === 'dark' ? t('Picture for the dark screen') : t('Picture for the light screen')}
       <span
         style={{
           display: 'flex',
@@ -50,12 +52,15 @@ function PictureBox({
 export function IconUpload({
   name,
   note: noteBefore,
+  graphic,
   busy,
   onSave,
   onClose,
 }: {
   name: string
   note: string
+  /** A picture of My MAP: one picture for both screens */
+  graphic?: boolean
   busy: boolean
   onSave: (icon: { name: string; dark: string; light: string | null; note: string }) => void
   onClose: () => void
@@ -104,16 +109,20 @@ export function IconUpload({
         }}
       >
         <h2 id="icon-upload-title" style={{ margin: 0, fontFamily: exo, fontSize: 16, color: C.text }}>
-          {t('UPLOAD ICON')} · <span translate="no">{name}</span>
+          {graphic ? t('UPLOAD PICTURE') : t('UPLOAD ICON')} · <span translate="no">{name}</span>
         </h2>
         <div style={{ fontFamily: exo, fontSize: 13, color: C.muted, lineHeight: 1.6 }}>
-          {t(
-            'Use a square picture with a clear background, 192 pixels or larger (PNG, WebP or SVG). Without a light picture, the dark one shows on both.',
-          )}
+          {graphic
+            ? t(
+                'Use a square picture with a clear background, 192 pixels or larger (PNG, WebP or SVG). Ships, planes and trucks are seen from above, with the front up.',
+              )
+            : t(
+                'Use a square picture with a clear background, 192 pixels or larger (PNG, WebP or SVG). Without a light picture, the dark one shows on both.',
+              )}
         </div>
         <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-          <PictureBox theme="dark" picture={picture.dark} onPick={pick('dark')} />
-          <PictureBox theme="light" picture={picture.light} onPick={pick('light')} />
+          <PictureBox theme="dark" only={graphic} picture={picture.dark} onPick={pick('dark')} />
+          {!graphic && <PictureBox theme="light" picture={picture.light} onPick={pick('light')} />}
         </div>
         <Field label="Note">
           <Input autoFocus value={note} maxLength={300} onChange={e => setNote(e.target.value)} />

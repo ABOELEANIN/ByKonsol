@@ -92,9 +92,9 @@ describe('what is drawn', () => {
     const trucks = ['TMOP', 'DBOP', 'JMOP', 'TROP', 'TRCL', 'DEX', null].map(t => vehiclePicture('TRUCK', t))
     expect(new Set(trucks).size).toBe(7)
     const sizes = ['TM', 'DB', 'JM'].map(size => ['OP', 'CL', 'RF'].map(type => vehiclePicture('TRUCK', size + type)))
-    expect(sizes.map(s => new Set(s).size)).toEqual([1, 1, 1]) // the sign of the same size until each has its own
+    expect(sizes.map(s => new Set(s.map(f => /url.+/.exec(f)?.[0])).size)).toEqual([1, 1, 1]) // the sign of the same size until each has its own
     const all = [...shown.map(pinPicture), ...ships, vehiclePicture('FLIGHT'), ...trucks]
-    expect(all.filter(f => !existsSync(`public${f}`))).toEqual([])
+    expect(all.filter(f => !existsSync(`public${/url\((.+?)\)/.exec(f)?.[1]}`))).toEqual([])
   })
   describe('the flat map', () => {
     const w = window as unknown as { L?: object; __bykLeaflet?: unknown }

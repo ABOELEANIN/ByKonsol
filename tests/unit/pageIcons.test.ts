@@ -6,15 +6,8 @@ import { FIELD_TYPES } from '@/features/work/forms'
 import { findIcons, iconEntries } from '@/features/platform/lib/iconUses'
 import { ownIconsCss } from '@/shared/lib/ownIcons'
 import { EQUIPMENT, loadIcon, modesOf } from '@/shared/lib/loadTypes'
-import {
-  COMPLIANCE_ICONS,
-  GROUP_ICONS,
-  ICON_NAMES,
-  MODULE_ICONS,
-  NEEDED_ICONS,
-  PAGE_ICONS,
-  pictureOf,
-} from '@/shared/ui/iconMap'
+import { COMPLIANCE_ICONS, GROUP_ICONS, MODULE_ICONS, NEEDED_ICONS, PAGE_ICONS, pictureOf } from '@/shared/ui/iconMap'
+import { ICON_NAMES } from '@/shared/ui/iconNames'
 import { FIELD_ICONS } from '@/shared/ui/toolIcons'
 
 // A new page without a picture: add it to NEEDED_ICONS and PAGE_ICONS (iconMap.ts), then the Portal Super Admin sees it
@@ -71,7 +64,10 @@ it('ICON LIBRARY lists every icon once, with the place that shows it', () => {
   expect(new Set(all.map(i => i.name)).size).toBe(ICON_NAMES.length + NEEDED_ICONS.length)
   expect(all.filter(i => !i.uses.length).map(i => i.name)).toEqual([])
   const shipments = all.find(i => i.name === 'shipments')
-  expect(shipments?.uses).toEqual([{ place: 'Side menu', label: 'SHIPMENTS' }, { place: 'Website' }])
+  expect(shipments?.uses).toEqual([
+    { place: 'Side menu', area: 'MYLOGISTICS', label: 'SHIPMENTS' },
+    { place: 'Website' },
+  ])
   expect(findIcons(all, 'menu speed', s => s)).toEqual([])
   expect(findIcons(all, 'admin speed', s => s).map(i => i.name)).toEqual(['speed'])
   expect(findIcons(all, 'geschwindigkeit', s => (s === 'SPEED' ? 'Geschwindigkeit' : s)).length).toBe(1)

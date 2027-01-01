@@ -62,7 +62,7 @@ export const OTHER_MODES: { code: string; label: string; icon: ModeIcon }[] = [
   { code: 'FEX', label: 'FEX-FOREIGN EXPRESS', icon: 'mode-fex' },
   { code: 'DEX', label: 'DEX-DOMESTIC EXPRESS', icon: 'mode-dex' },
 ]
-/** Every truck is open (OP), closed (CL) or refrigerated (RF); the same codes stand in ops.freight_type (docs/adr/0118).
+/** Every truck is open (OP), closed (CL) or refrigerated (RF); the same codes stand in ops.freight_type (docs/adr/0120).
  *  A picture keeps the name of its file: truck-tmn, truck-dbb, truck-jmb, truck-jmc and truck-t45 carry older codes. */
 type Truck = {
   code: string
@@ -109,7 +109,8 @@ const HOME = [
 export const truckLabel = (code: string | null | undefined) => VEHICLES.find(t => t.code === code)?.label ?? ''
 /** The vehicles that occur, the smallest first */
 export const trucksAmong = (codes: (string | null | undefined)[]) => VEHICLES.filter(t => codes.includes(t.code))
-export const modesOf = (flow: string) => (flow === 'LIN' || flow === 'LOU' ? HOME : ABROAD)
+export const isHome = (flow: string) => flow === 'LIN' || flow === 'LOU'
+export const modesOf = (flow: string) => (isHome(flow) ? HOME : ABROAD)
 
 const find = (code: string | null | undefined) => LOAD_TYPES.find(t => t.code === code)
 
@@ -122,9 +123,6 @@ const PICTURES = new Map<string, LoadIcon | Truck['icon'] | ModeIcon | (typeof E
 ])
 /** The picture of a mode of transport, a load type, a truck or a type of equipment in the icon set */
 export const loadIcon = (code: string | null | undefined) => PICTURES.get(code ?? '')
-/** Every type of equipment, then the units of what fills no container or truck: containers, CBM (LCL, LTL), KGM (by air and
- *  express), and the trucks from small to large */
-export const EQUIPMENT_CODES = [...Object.keys(EQUIPMENT), ...['CBM', 'KGM'], ...TRUCKS.map(t => t.code)]
 /** The codes in the equipment of a shipment: (2/20GP, 1/40HC) */
 export const equipmentCodes = (said: string | null | undefined) =>
   [...(said ?? '').matchAll(/\/([A-Z0-9]+)/g)].map(m => m[1])

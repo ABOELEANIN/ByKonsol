@@ -44,7 +44,7 @@ export function useIconLibrary(flash: (msg: string, ok?: boolean) => void) {
     change(
       () =>
         saveOwnIcon(createClient(), { ...icon, note: icon.note.trim() || null, updated_at: new Date().toISOString() }),
-      'Icon saved. Everybody sees it at the next page they open.',
+      'Picture saved. Everybody sees it at the next page they open.',
     )
   const remove = (name: string) => change(() => removeOwnIcon(createClient(), name), 'The first picture is back.')
 

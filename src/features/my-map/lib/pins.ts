@@ -1,5 +1,5 @@
-// My MAP: the owner's small pictures for ports, places and vehicles (public/icons/v1/map), on the globe and the flat map.
-// Browsers keep them for a year: a picture that is drawn again gets a file name of its own.
+// My MAP: which picture shows a port, a place or a vehicle, on the globe and the flat map. Each is a CSS background.
+import { graphicPicture } from '@/shared/lib/mapPictures'
 
 /** Vessel type from AIS-style text: container, bulk / general cargo, tanker or ro-ro. */
 export function vesselType(t?: string | null): 'CONTAINER' | 'BULK' | 'TANKER' | 'RORO' {
@@ -10,7 +10,6 @@ export function vesselType(t?: string | null): 'CONTAINER' | 'BULK' | 'TANKER' |
   return 'CONTAINER'
 }
 
-const FOLDER = '/icons/v1/map/'
 /** Port kinds of W3Port, and the kinds of places a shipment stands at */
 const PIN: Record<string, string> = {
   S: 'sea-port',
@@ -27,28 +26,26 @@ const PIN: Record<string, string> = {
   OFFICE: 'office',
 }
 /** The round sign of a port or place */
-export const pinPicture = (kind: string) => `${FOLDER}pin-${PIN[kind] || 'warehouse'}.webp`
+export const pinPicture = (kind: string) => graphicPicture(`pin-${PIN[kind] || 'warehouse'}`)
 
 const SIGNS = { POL: 'loading', POD: 'discharge', POF: 'filing' }
 /** The sign of a port of the chosen shipment; its point is in the middle below */
-export const portSign = (role: keyof typeof SIGNS) => `${FOLDER}pin-port-of-${SIGNS[role]}.webp`
+export const portSign = (role: keyof typeof SIGNS) => graphicPicture(`pin-port-of-${SIGNS[role]}`)
 
 const SHIP = { CONTAINER: 'container', BULK: 'bulk', TANKER: 'tanker', RORO: 'roro' }
 /** The trucks at home and the courier van; every other truck is the long one. A closed or refrigerated truck without a
  *  picture of its own has the one of the same size. */
 const TRUCK: Record<string, string> = {
-  ...{ TMOP: 'truck-tmn', TMCL: 'truck-tmn', TMRF: 'truck-tmn' },
-  ...{ DBOP: 'truck-dbb', DBCL: 'truck-dbb', DBRF: 'truck-dbb' },
-  ...{ JMOP: 'truck-jmb', JMCL: 'truck-jmb', JMRF: 'truck-jmb' },
-  ...{ TROP: 'truck-tro', TRCL: 'truck-t45', TRRF: 'truck-t45' },
+  ...{ TMOP: 'truck-tmn', TMCL: 'truck-tmcl', TMRF: 'truck-tmrf' },
+  ...{ DBOP: 'truck-dbb', DBCL: 'truck-dbcl', DBRF: 'truck-dbrf' },
+  ...{ JMOP: 'truck-jmb', JMCL: 'truck-jmcl', JMRF: 'truck-jmrf' },
+  ...{ TROP: 'truck-tro', TRCL: 'truck-t45', TRRF: 'truck-trrf' },
   DEX: 'van-courier',
 }
 /** A plane, the right kind of truck or the right kind of ship, seen from above with the front up */
 export function vehiclePicture(kind: string, type?: string | null) {
-  if (kind === 'FLIGHT') return `${FOLDER}plane.webp`
-  return kind === 'TRUCK'
-    ? `${FOLDER}${TRUCK[type || ''] || 'truck'}.webp`
-    : `${FOLDER}ship-${SHIP[vesselType(type)]}.webp`
+  if (kind === 'FLIGHT') return graphicPicture('plane')
+  return graphicPicture(kind === 'TRUCK' ? TRUCK[type || ''] || 'truck' : `ship-${SHIP[vesselType(type)]}`)
 }
 
 /** How large a sign is, by the rank of the port (1 = the largest ports) */
@@ -62,7 +59,7 @@ function pinPx(kind: string, rank = 9) {
 export function pinHtml(kind: string, rank: number | undefined, shadow: string) {
   const px = pinPx(kind, rank),
     room = (22 - px) / 2
-  return `<span style="flex:0 0 auto;width:${px}px;height:${px}px;margin:${room}px 0 ${room}px ${room}px;border-radius:50%;background:url(${pinPicture(kind)}) center/100% 100%;box-shadow:${shadow}"></span>`
+  return `<span style="flex:0 0 auto;width:${px}px;height:${px}px;margin:${room}px 0 ${room}px ${room}px;border-radius:50%;background:${pinPicture(kind)} center/100% 100%;box-shadow:${shadow}"></span>`
 }
 
 /** A border has two sides: two signs, the one of the neighbour darker and half behind the first */

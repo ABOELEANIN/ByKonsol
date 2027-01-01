@@ -1,4 +1,4 @@
--- Every truck has three types (owner, 1 January 2027; docs/adr/0118): open (OP), closed (CL) and refrigerated (RF), for the Tomnya (TM), the Dababa (DB), the Jumbo (JM)
+-- Every truck has three types (owner, 1 January 2027; docs/adr/0120): open (OP), closed (CL) and refrigerated (RF), for the Tomnya (TM), the Dababa (DB), the Jumbo (JM)
 -- and the trailer (TR). The codes TMN, DBB, JMB, JMC, TRO, TRC and T45 are gone. The records of today are divided between the three types: in each organization and mode the
 -- shipments take open, closed and refrigerated in turn, by reference; the loads, quotes and trucks of a shipment follow it. A contract price of today counts for all three.
 set local lock_timeout = '3s';

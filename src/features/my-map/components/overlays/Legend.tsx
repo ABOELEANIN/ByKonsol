@@ -167,7 +167,7 @@ export function Legend({ m }: { m: MyMap }) {
       <NewLine />
       {things.map(([picture, l]) => (
         <span key={l} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-          <span style={{ width: 18, height: 18, background: `url(${picture}) center/100% 100%` }} />
+          <span style={{ width: 18, height: 18, background: `${picture} center/100% 100%` }} />
           {l}
         </span>
       ))}

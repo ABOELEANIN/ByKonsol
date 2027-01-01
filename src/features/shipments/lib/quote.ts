@@ -44,32 +44,6 @@ export type MyTender = {
   offers: Offer[]
 }
 
-const TYPE: Record<string, string> = {
-  '20GP': '20 ft container',
-  '40GP': '40 ft container',
-  '40HC': '40 ft high cube container',
-  '20OT': '20 ft open top container',
-  '40OT': '40 ft open top container',
-  '20RF': '20 ft reefer container',
-  '40RF': '40 ft reefer container',
-  '20FR': '20 ft flat rack',
-  '40FR': '40 ft flat rack',
-  '20TK': '20 ft tank container',
-  TMOP: 'Tomnya, open',
-  TMCL: 'Tomnya, closed',
-  TMRF: 'Tomnya, refrigerated',
-  DBOP: 'Dababa, open',
-  DBCL: 'Dababa, closed',
-  DBRF: 'Dababa, refrigerated',
-  JMOP: 'Jumbo truck, open',
-  JMCL: 'Jumbo truck, closed',
-  JMRF: 'Jumbo truck, refrigerated',
-  TROP: 'Trailer, open',
-  TRCL: 'Trailer, closed',
-  TRRF: 'Trailer, refrigerated',
-}
-/** What a code such as 40HC means; nothing for a step of weight or volume, which says it itself */
-export const typeName = (code: string) => TYPE[code] ?? ''
 const PER = {
   CONTAINER: 'For one container',
   TRUCK: 'For one truck',

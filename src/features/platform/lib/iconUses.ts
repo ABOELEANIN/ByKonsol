@@ -5,17 +5,18 @@ import { LOAD_TYPES, OTHER_MODES, TRUCKS } from '@/shared/lib/loadTypes'
 import {
   COMPLIANCE_ICONS,
   GROUP_ICONS,
-  ICON_NAMES,
   LOGISTICS_ICON,
   MODULE_ICONS,
   neededIcons,
   PAGE_ICONS,
   type IconName,
 } from '@/shared/ui/iconMap'
+import { ICON_NAMES } from '@/shared/ui/iconNames'
 import { FIELD_ICONS, WEBSITE_ICONS, WORKFLOW_ICONS } from '@/shared/ui/toolIcons'
+import { grouped, holds, type Group } from './groups'
 
 /** `place` and `label` are interface texts; an icon without a label is told apart by its place. */
-export type IconUse = { place: string; label?: string }
+export type IconUse = { place: string; label?: string; area?: string }
 export type IconEntry = { name: IconName; needed: boolean; uses: IconUse[] }
 
 const WORKFLOW_LABELS: Record<keyof typeof WORKFLOW_ICONS, string> = {
@@ -113,18 +114,39 @@ const BUTTONS: [IconName, IconUse][] = [
   ['map-turn-right', { place: 'MY MAP', label: 'Turn right' }],
 ]
 
+/** The order of the groups; one that is not named here comes first */
+const PLACES = [
+  ...['Side menu', 'ALL SETTINGS', 'ADMIN PANEL', 'LOGISTICS MODULES', 'COMPLIANCE MODULES', 'THE PLAN', 'MY MAP'],
+  ...['Mode of transport', 'Load type', 'Truck type', 'EQUIPMENT TYPES', 'Workflow editor', 'Form builder'],
+  ...['Buttons', 'Page', 'Website'],
+]
+
+type Add = (name: IconName | undefined, use: IconUse) => void
+
+/** Every page and group of the side menu, under its menu area */
+function addMenu(add: Add) {
+  const { top, groups } = NAV_CATALOG()
+  for (const p of top) add(PAGE_ICONS[p.href], { place: 'Side menu', label: p.label, area: 'Main menu' })
+  for (const g of groups) {
+    const area = groups.find(x => x.key === g.parent)?.label ?? g.label
+    for (const p of g.items) add(PAGE_ICONS[p.href], { place: 'Side menu', label: p.label, area })
+  }
+  for (const g of groups)
+    add(GROUP_ICONS[g.key], {
+      ...{ place: 'Side menu', label: g.label },
+      area: groups.find(x => x.key === g.parent)?.label ?? g.label,
+    })
+}
+
 export function iconEntries(): IconEntry[] {
   const uses = new Map<IconName, IconUse[]>()
-  const add = (name: IconName | undefined, use: IconUse) => {
+  const add: Add = (name, use) => {
     if (!name) return
     const list = uses.get(name) ?? []
     if (!list.some(u => u.place === use.place && u.label === use.label)) list.push(use)
     uses.set(name, list)
   }
-  const { top, groups } = NAV_CATALOG()
-  for (const p of [...top, ...groups.flatMap(g => g.items)])
-    add(PAGE_ICONS[p.href], { place: 'Side menu', label: p.label })
-  for (const g of groups) add(GROUP_ICONS[g.key], { place: 'Side menu', label: g.label })
+  addMenu(add)
   add(LOGISTICS_ICON, { place: 'LOGISTICS MODULES', label: 'LOG' })
   for (const [code, name] of Object.entries(MODULE_ICONS)) add(name, { place: 'LOGISTICS MODULES', label: code })
   for (const [code, name] of Object.entries(COMPLIANCE_ICONS)) add(name, { place: 'COMPLIANCE MODULES', label: code })
@@ -140,12 +162,29 @@ export function iconEntries(): IconEntry[] {
   return [...needed, ...ICON_NAMES.map(name => ({ name, needed: false, uses: uses.get(name) ?? [] }))]
 }
 
+/** The groups of ICON LIBRARY: what is missing, then every icon under the place that shows it first. The icons of the side
+ *  menu stand under their menu group. */
+export function iconGroups(all: IconEntry[], uploaded: (name: string) => boolean): Group<IconEntry>[] {
+  const missing = all.filter(i => i.needed && !uploaded(i.name))
+  const there = all.filter(i => !missing.includes(i))
+  const pathOf = ({ uses: [use] }: IconEntry) => {
+    if (use.area) return [use.place, use.area]
+    return [use.label === 'ALL SETTINGS' ? use.label : use.place]
+  }
+  return [
+    {
+      title: 'ICONS NEEDED',
+      hint: 'These places have no picture of their own yet. New pages are added here as the app grows. Until you upload a picture, the nearest icon or a simple sign is shown.',
+      items: missing,
+    },
+    ...grouped(there, pathOf).sort((a, b) => PLACES.indexOf(a.title) - PLACES.indexOf(b.title)),
+  ]
+}
+
 /** The icons whose name, place or label holds every word typed; `t` gives the texts in the language on screen. */
 export function findIcons(list: IconEntry[], typed: string, t: (s: string) => string): IconEntry[] {
-  const words = typed.toLowerCase().split(/\s+/).filter(Boolean)
   return list.filter(i => {
     const text = [i.name, ...i.uses.flatMap(u => [u.place, u.label ?? '', t(u.place), u.label ? t(u.label) : ''])]
-    const all = text.join(' ').toLowerCase()
-    return words.every(w => all.includes(w))
+    return holds(text.join(' '), typed)
   })
 }

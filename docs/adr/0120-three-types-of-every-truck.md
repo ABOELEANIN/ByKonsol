@@ -1,4 +1,4 @@
-# 0118. Every truck is open, closed or refrigerated
+# 0120. Every truck is open, closed or refrigerated
 
 - Status: Accepted
 - Date: 2027-01-01
