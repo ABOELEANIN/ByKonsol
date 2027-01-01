@@ -1,5 +1,5 @@
 import { Badge, Btn, C, Empty, Field, Input, Select, Td } from '@/shared/ui/kit'
-import { Card, grid, Hint, nowrap, Table, Tick, Value, Word } from '@/shared/ui/register'
+import { Card, grid, Hint, nowrap, Table, Tick, Typed, Value, Word } from '@/shared/ui/register'
 import type { Zones } from '../hooks/useZones'
 import { BASES, labelIn, ZONES, lawOf, ruleForm, type Home, type RuleForm } from '../lib/zones'
 import { FormWindow } from './parts'
@@ -49,7 +49,7 @@ export function Rules({ m, home }: { m: Zones; home: Home }) {
                 {r.verified_on ? <Value>{r.verified_on}</Value> : <Badge color={C.amber}>Not confirmed</Badge>}
               </Td>
               <Td>
-                <Value>{r.note || '—'}</Value>
+                <Typed>{r.note || '—'}</Typed>
               </Td>
               <Td>
                 {home.is_admin && (

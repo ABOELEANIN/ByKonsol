@@ -36,13 +36,19 @@ const inZone = (how?: How): How => ({ timeZone: own, ...how })
 export const isDay = (at: At) =>
   typeof at === 'string' && /^\d{4}-\d\d-\d\d/.test(at) && Date.parse(at) % 86_400_000 === 0
 
+/** The language of the page. In English the device decides how a date is written: 31/12 or 12/31. */
+const written = (lang: Lang) => {
+  const page = typeof document === 'undefined' ? 'en' : document.documentElement.lang
+  return lang ?? (page && page !== 'en' ? page : undefined)
+}
+
 /** A day with its hour */
-export const momentText = (at: At, lang?: Lang, how?: How) => new Date(at).toLocaleString(lang, inZone(how))
+export const momentText = (at: At, lang?: Lang, how?: How) => new Date(at).toLocaleString(written(lang), inZone(how))
 /** Only the day */
 export const dayText = (at: At, lang?: Lang, how?: How) =>
-  new Date(at).toLocaleDateString(lang, isDay(at) ? { ...how, timeZone: 'UTC' } : inZone(how))
+  new Date(at).toLocaleDateString(written(lang), isDay(at) ? { ...how, timeZone: 'UTC' } : inZone(how))
 /** Only the hour */
-export const hourText = (at: At, lang?: Lang, how?: How) => new Date(at).toLocaleTimeString(lang, inZone(how))
+export const hourText = (at: At, lang?: Lang, how?: How) => new Date(at).toLocaleTimeString(written(lang), inZone(how))
 
 /** 2026-12-31T14:05:09 as the clock on the wall shows it: Swedish writes a date this way */
 const wall = (at: Date, zone = own) => at.toLocaleString('sv-SE', { timeZone: zone }).replace(' ', 'T')

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Btn, C, Field, Input, Select } from '@/shared/ui/kit'
-import { grid, Hint, Value, Word } from '@/shared/ui/register'
+import { grid, Hint, Typed, Value, Word } from '@/shared/ui/register'
 import type { QizPage } from '../hooks/useQiz'
 import { ANSWERS, answerTo, labelIn, TOPICS, type Entry } from '../lib/qiz'
 import { FormWindow } from './parts'
@@ -24,7 +24,7 @@ function Question({ m, e, topic, open }: { m: QizPage; e: Entry; topic: (typeof 
         <Word>{now ? labelIn(ANSWERS, now.answer) : 'No answer yet'}</Word>
         {now && (
           <div style={{ color: C.sec }}>
-            <Value>{[now.basis, now.by, now.answered_on].filter(Boolean).join(' · ')}</Value>
+            <Typed>{[now.basis, now.by, now.answered_on].filter(Boolean).join(' · ')}</Typed>
           </div>
         )}
       </div>

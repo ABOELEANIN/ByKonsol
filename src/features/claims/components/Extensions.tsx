@@ -1,7 +1,7 @@
 import { Badge, Btn, C, Empty, Field, Input, Select, Td } from '@/shared/ui/kit'
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
-import { Card, grid, Hint, num, Table, Value, Word } from '@/shared/ui/register'
+import { Card, grid, Hint, num, Table, Typed, Value, Word } from '@/shared/ui/register'
 import { useExtensions, type Extensions as M } from '../hooks/useExtensions'
 import { labelIn } from '../lib/claims'
 import { KINDS, lotIn, newExtension, paperOf, type Extension, type ExtensionsHome } from '../lib/extensions'
@@ -33,7 +33,7 @@ function Row({ e, m }: { e: Extension; m: M }) {
       <Td>
         {e.undone ? (
           <>
-            <Badge color={C.faint}>Taken back</Badge> <Value>{e.why}</Value>
+            <Badge color={C.faint}>Taken back</Badge> <Typed>{e.why}</Typed>
           </>
         ) : (
           <ReasonButton busy={m.busy} label="TAKE BACK" run={note => m.undo(e.id, note)} />

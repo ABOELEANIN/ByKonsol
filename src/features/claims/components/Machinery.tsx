@@ -5,7 +5,7 @@ import { todayIso } from '@/shared/lib/format'
 import { Btn, C, Empty, Field, Input, Select, Td } from '@/shared/ui/kit'
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
-import { Card, grid, Hint, nowrap, num, Table, Value, Word } from '@/shared/ui/register'
+import { Card, grid, Hint, nowrap, num, Table, Typed, Value, Word } from '@/shared/ui/register'
 import { useMachines, type Machines } from '../hooks/useMachines'
 import { labelIn, money } from '../lib/claims'
 import {
@@ -44,7 +44,7 @@ function Payments({ x, m }: { x: Machine; m: Machines }) {
             <Value>{p.receipt}</Value>
             {p.undone_why && (
               <div style={{ color: C.faint, fontSize: 12 }}>
-                <Word>Taken back:</Word> <Value>{p.undone_why}</Value>
+                <Word>Taken back:</Word> <Typed>{p.undone_why}</Typed>
               </div>
             )}
           </Td>
@@ -77,7 +77,7 @@ function LongerStays({ x, m }: { x: Machine; m: Machines }) {
             <Value>{e.decided_on}</Value>
           </Td>
           <Td>
-            <Value>{e.undone_why ?? e.note ?? ''}</Value>
+            <Typed>{e.undone_why ?? e.note ?? ''}</Typed>
           </Td>
           <Td>
             <Value>{e.by || ''}</Value>
@@ -141,7 +141,7 @@ function More({ x, m }: { x: Machine; m: Machines }) {
       {x.charge === null && isTemporary(x) && (
         <Hint>The charge is unknown: the import line has no duty, or there is no rule for the day of its release.</Hint>
       )}
-      {x.note && <Value>{x.note}</Value>}
+      {x.note && <Typed>{x.note}</Typed>}
       <Guarantees x={x} />
       <Moves x={x} />
       <LongerStays x={x} m={m} />

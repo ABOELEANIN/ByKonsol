@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { qty, whyOf, type Hold } from '@/features/shipments/goods'
 import { Badge, C, Empty, Td } from '@/shared/ui/kit'
 import { Waiting } from '@/shared/ui/NoAnswer'
-import { Card, Hint, nowrap, num, Table, Value, Word } from '@/shared/ui/register'
+import { Card, Hint, nowrap, num, Table, Typed, Value, Word } from '@/shared/ui/register'
 import { useDifferences } from '../../hooks/useApproved'
 
 const link = { color: C.blue }
@@ -65,7 +65,7 @@ export function Differences() {
                   <Word>{e.why}</Word>
                 </Td>
                 <Td>
-                  <Value>{e.note ?? '—'}</Value>
+                  <Typed>{e.note ?? '—'}</Typed>
                 </Td>
                 <Td>
                   <Value>{e.by ?? '—'}</Value>
