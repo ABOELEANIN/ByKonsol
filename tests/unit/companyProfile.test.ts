@@ -16,7 +16,8 @@ import {
   withStructure,
   withType,
 } from '@/features/company/lib/companyProfile'
-import type { CompanyLists, Profile } from '@/features/company/lib/companyProfile'
+import type { CompanyLists } from '@/features/company/lib/companyLists'
+import type { Profile } from '@/features/company/lib/companyProfile'
 import { CapacityLine } from '@/features/shipments/components/detail/CapacityLine'
 
 const LISTS: CompanyLists = {

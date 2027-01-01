@@ -21,7 +21,8 @@ import {
   withStructure,
   withType,
 } from '../lib/companyProfile'
-import type { CompanyLists, Profile, ProfileForm } from '../lib/companyProfile'
+import type { CompanyLists } from '../lib/companyLists'
+import type { Profile, ProfileForm } from '../lib/companyProfile'
 import SiteAreas from './SiteAreas'
 
 type Change = (next: ProfileForm) => void
