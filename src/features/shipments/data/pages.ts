@@ -40,6 +40,9 @@ export const shipmentNext = (db: Db, id: string) => db.rpc('fn_shipment_next', {
 /** public.fn_customs_options: the customs regimes a FIN or FOU can use; nothing without Customs. */
 export const customsOptions = (db: Db, id: string) => db.rpc('fn_customs_options', { p_shipment: id })
 
+/** public.fn_shipment_statuses_of: the eight statuses of one shipment, side by side */
+export const shipmentStatusesOf = (db: Db, id: string) => db.rpc('fn_shipment_statuses_of', { p_shipment: id })
+
 /** public.fn_shipment_tabs: which tabs of the page of one shipment this person has. */
 export const shipmentTabs = (db: Db, id: string) => db.rpc('fn_shipment_tabs', { p_shipment: id })
 

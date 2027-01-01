@@ -1513,3 +1513,11 @@ Remove a line of a shipment list | again | again: a line removed twice keeps its
 Remove a line of a shipment list | breaks off halfway | halfway: remove a line of a shipment list: nothing of it stays
 Remove a line of a shipment list | works afterwards | afterwards: remove a line of a shipment list
 Remove a line of a shipment list | history | who did it: remove a line of a shipment list
+Save the values of a status | works | works: an own status shows once its event is recorded
+Save the values of a status | wrong input | wrong input: an own status without a name
+Save the values of a status | no right | no right: a logistics manager changes the values of a status
+Save the values of a status | two at once | two at once: two people save the values of a status one after the other
+Save the values of a status | again | again: the same values sent twice are there once
+Save the values of a status | breaks off halfway | halfway: save the values of a status: nothing of it stays
+Save the values of a status | works afterwards | afterwards: save the values of a status
+Save the values of a status | history | who did it: save the values of a status

@@ -6,6 +6,7 @@ import {
   type CourierOf,
   type CustomsOptions,
   CustomsOptionsCard,
+  EightStatuses,
   FileCard,
   fileOf,
   GoodsCard,
@@ -59,12 +60,14 @@ import {
   shipmentPlan,
   shipmentPortDays,
   shipmentServices,
+  shipmentStatusesOf,
   shipmentSteps,
   shipmentTab,
   shipmentTender,
   type shipmentView,
   systemTools,
 } from '@/features/shipments/pages'
+import type { StatusOf } from '@/features/my-map/statuses'
 import { shipmentWork } from '@/features/providers/api'
 import { WorkCard, type Work } from '@/features/providers/shipment'
 import { ShipmentSteps, type Steps } from '@/features/steps/parts'
@@ -95,7 +98,7 @@ const beginOf = (d: { flow_version: number | null; created_at: string | null } |
 })
 
 const Overview: One = async ({ id, db, me, shipment, shared }) => {
-  const [{ data: toolRows }, details, stepList, { data: journey }, { data: dates }, file, planned, next, open] =
+  const [{ data: toolRows }, details, stepList, { data: journey }, { data: dates }, file, planned, next, open, eight] =
     await Promise.all([
       systemTools(db),
       shipmentDetail(db, id),
@@ -106,11 +109,13 @@ const Overview: One = async ({ id, db, me, shipment, shared }) => {
       shipmentPlan(db, id),
       shipmentNext(db, id),
       openSteps(db),
+      shipmentStatusesOf(db, id),
     ])
   const { reference, module_code } = shipment
   const tools = rowsOf<SystemTool>(toolRows)
   return (
     <>
+      <EightStatuses id={id} statuses={rowsOf<StatusOf>(eight.data)} />
       <RunPanel shipmentId={id} />
       <ShipmentWhatsApp shipmentId={id} />
       {shared && isShared(shared, manages(me)) && (

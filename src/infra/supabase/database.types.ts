@@ -8099,6 +8099,12 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
       }
+      fn_shipment_statuses_of: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
       fn_shipment_statuses_save: {
         Args: {
           p_list: JsonInput | null
@@ -8233,6 +8239,17 @@ export type Database = {
           p_q?: string | null
           p_limit?: number | null
           p_offset?: number | null
+        }
+        Returns: JsonResult
+      }
+      fn_status_values: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_status_values_save: {
+        Args: {
+          p_area: string | null
+          p_list: JsonInput | null
         }
         Returns: JsonResult
       }

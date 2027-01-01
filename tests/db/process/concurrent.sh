@@ -668,3 +668,8 @@ twice w_customs manager "t.rec_sql('WF-2', 'DISPUTE', 'RACE', '{\"subject\": \"R
 q "select t.ok('two at once', 'two people write a line of a shipment list once', (select count(*) = 1 and bool_and(a.created_by = t.id('w_customs')) from cst.dispute a where a.id = t.rec_id('RACE')) and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
 twice w_customs manager "t.rec_out('WF-2', 'DISPUTE', 'RACE', 'Race')"
 q "select t.ok('two at once', 'two people remove a line of a shipment list once', (select a.removed_by = t.id('w_customs') from cst.dispute a where a.id = t.rec_id('RACE')) and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
+
+# the values of the eight statuses (89_zzzzz_zzzzz_eight.sql)
+twice two_factor_super two_factor_super "t.values_sql('CUSTOMS', t.own8('Race', 'CUS_READY', 'ARRIVAL'))"
+q "select t.ok('two at once', 'two people save the values of a status one after the other', (select count(*) = 1 from ops.status_value v where v.name = 'Race') and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
+q "delete from ops.status_value where own" >/dev/null

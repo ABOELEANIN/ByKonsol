@@ -13903,6 +13903,33 @@ test('customs profile: an authorized procedure fits a shipment, and Logistics as
   ).toBe('TRANSIT')
 })
 
+test('the eight statuses of a shipment: the Super Admin adds an own one and takes it away', async ({ page }) => {
+  addPerson('eight_super', 'super_admin', 'platform')
+  await signIn(page, 'eight_super')
+  await page.goto('/settings')
+  await openCards(page, 'SHIPMENT STATUS SETTINGS')
+  const part = page.getByRole('region', { name: 'THE EIGHT STATUSES' })
+  await part.getByLabel('STATUS', { exact: true }).selectOption('CUSTOMS')
+  await expect(part.getByRole('region')).toHaveCount(10)
+  await part.getByRole('button', { name: '+ ADD A STATUS' }).click()
+  const own = part.getByRole('region', { name: 'Own status' })
+  const save = part.getByRole('button', { name: 'SAVE THESE STATUSES' })
+  await expect(save).toBeDisabled()
+  await own.getByLabel(/^NAME/).fill('Papers at the port')
+  await own.getByLabel(/^STANDS BEHIND/).selectOption('CUS_RELEASED')
+  await own.getByLabel(/^EVENT THAT SETS IT/).selectOption('GATE_OUT')
+  await save.click()
+  await expect(page.getByText('Saved').first()).toBeVisible()
+  await page.reload()
+  await openCards(page, 'SHIPMENT STATUS SETTINGS')
+  await part.getByLabel('STATUS', { exact: true }).selectOption('CUSTOMS')
+  await expect(own.getByLabel(/^NAME/)).toHaveValue('Papers at the port')
+  await own.getByRole('button', { name: 'REMOVE' }).click()
+  await save.click()
+  await expect(page.getByText('Saved').first()).toBeVisible()
+  await expect(own).toHaveCount(0)
+})
+
 test('the shared page of a shipment: 5 groups with 22 tabs, and no Customs group without Customs', async ({ page }) => {
   const main = page.getByRole('main')
   screenSql(`set session_replication_role = replica;
@@ -13927,6 +13954,15 @@ test('the shared page of a shipment: 5 groups with 22 tabs, and no Customs group
   const tabs = page.getByRole('navigation', { name: 'Tabs of the group' }).getByRole('link')
   // behind the name of a group stands how many of its tabs are still open
   await expect(groups).toHaveText([/^OVERVIEW$/, /^GOODS AND PAPERS4$/, /^TRANSPORT$/, /^CUSTOMS\d$/, /^COSTS$/])
+
+  // eight statuses side by side; a press opens the tab where the work is done
+  const eight = page.getByRole('region', { name: 'Statuses of the shipment' }).getByRole('link')
+  await expect(eight).toHaveText([
+    ...[/^LOGISTICSBooked$/, /^CUSTOMSNot started$/, /^REGULATORY/, /^FINANCIALNot assessed$/],
+    ...[/^DELIVERYAwaiting release$/, /^CUSTOMS LIABILITYNone$/, /^RECONCILIATIONNot needed$/],
+  ])
+  await eight.filter({ hasText: 'REGULATORY' }).click()
+  await expect(tabs.filter({ hasText: 'REGULATORY APPROVALS' })).toHaveAttribute('aria-current', 'page')
 
   // every tab opens, and is readable for everybody
   let seen = 0

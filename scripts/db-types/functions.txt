@@ -777,6 +777,9 @@ fn_shipment_dates_save(p_shipment uuid, p_data jsonb)>jsonb
 fn_shipment_events()>jsonb
 fn_shipment_statuses()>jsonb
 fn_shipment_statuses_save(p_list jsonb)>jsonb
+fn_shipment_statuses_of(p_shipment uuid)>jsonb
+fn_status_values()>jsonb
+fn_status_values_save(p_area text, p_list jsonb)>jsonb
 fn_file_home()>jsonb
 fn_file_get(p_file uuid)>jsonb
 fn_file_answer(p jsonb)>void

@@ -28,6 +28,13 @@ export const shipmentEvents = (db: Db) => db.rpc('fn_shipment_events')
 export const saveShipmentStatuses = (db: Db, list: RpcArgs<'fn_shipment_statuses_save'>['p_list']) =>
   db.rpc('fn_shipment_statuses_save', { p_list: list })
 
+/** public.fn_status_values: the values of the eight statuses of a shipment, null where the standard of the app counts */
+export const statusValues = (db: Db) => db.rpc('fn_status_values')
+
+/** public.fn_status_values_save: all values of one status together, for everyone (Portal Super Admin only) */
+export const saveStatusValues = (db: Db, area: string, list: RpcArgs<'fn_status_values_save'>['p_list']) =>
+  db.rpc('fn_status_values_save', { p_area: area, p_list: list })
+
 /** public.fn_truck_shipments */
 export const truckShipments = (db: Db) => db.rpc('fn_truck_shipments')
 
