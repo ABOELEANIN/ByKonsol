@@ -2111,11 +2111,11 @@
           ]
         },
         {
-          "step": "Cancelled by customs, exactly 100 are free again, also when it is sent twice; the same status again changes nothing",
+          "step": "Cancelled by customs, exactly its 70 are free again, also when it is sent twice; the same status again changes nothing",
           "proof": [
             {
               "file": "tests/db/process/80_scenarios.sql",
-              "check": "cancelled by customs, exactly 100 are free again"
+              "check": "cancelled by customs, exactly its 70 are free again"
             },
             {
               "file": "tests/db/process/80_scenarios.sql",
@@ -2123,7 +2123,7 @@
             },
             {
               "file": "tests/db/process/80_scenarios.sql",
-              "check": "and still 100"
+              "check": "and still 90"
             },
             {
               "file": "tests/db/process/80_scenarios.sql",
