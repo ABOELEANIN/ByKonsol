@@ -26,6 +26,9 @@ const HEAD = [
   'Approved By',
   'Approval Number',
   'Ready On',
+  'Billed By Tax ID',
+  'Billed By Name',
+  'Billed By Country',
 ]
 const DETAIL = [
   'Purchase Order Number *',
@@ -59,7 +62,9 @@ describe('the empty form', () => {
     const wb = await open(await buildOrderWorkbook(kind, ['FOB'], ['KG']))
     const titles = (t: string) => (wb.getWorksheet(t).getRow(1).values as string[]).slice(1)
     expect(wb.worksheets.map((w: any) => w.name)).toEqual(['Header', 'Detail'])
-    expect(titles('Header')).toEqual(HEAD.map(t => t.replace('Purchase', word)))
+    expect(titles('Header')).toEqual(
+      HEAD.map(t => t.replace('Purchase', word).replace('Billed By', word === 'Sales' ? 'Bill To' : 'Billed By')),
+    )
     expect(titles('Detail')).toEqual(DETAIL.map(t => t.replace('Purchase', word)))
     expect(KIND_LABEL[kind].no).toBe(`${word} Order Number`)
     expect(KIND_LABEL[kind].file).toBe(`${word === 'Sales' ? 'Sales' : 'Purchase'}_Orders`)

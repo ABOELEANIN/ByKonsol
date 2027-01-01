@@ -19,6 +19,8 @@ export type BoardRow = {
   party: string | null
   shipper: string | null
   consignee: string | null
+  /** Who bills or is billed for the goods, when it is somebody else than the shipper or consignee (docs/adr/0122) */
+  billing?: string[] | null
   /** The country of the vendor or customer, as its two letters */
   country: string | null
   by_party: boolean | null
