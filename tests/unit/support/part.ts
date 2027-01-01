@@ -1,6 +1,7 @@
 // Shows one part of a screen and uses it the way a person does. The test file asks for jsdom in its first line.
 import { act, createElement, type FunctionComponent } from 'react'
 import { createRoot } from 'react-dom/client'
+import { vi } from 'vitest'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
@@ -48,6 +49,8 @@ export async function partOf<P extends object>(part: FunctionComponent<P>, props
           ?.querySelector<HTMLInputElement>('input')
       if (!target) throw new Error(`No button "${name}"`)
       await act(async () => target.click())
+      // a part of the screen that is fetched only when somebody opens it
+      await act(() => vi.dynamicImportSettled())
     },
     /** Opens every folded part of the screen. */
     unfold: async () => {

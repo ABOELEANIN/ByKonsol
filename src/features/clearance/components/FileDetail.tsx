@@ -1,3 +1,4 @@
+import dynamic from 'next/dynamic'
 import { useState } from 'react'
 import { Facts } from '@/features/development/parts'
 import { Btn, C, Input } from '@/shared/ui/kit'
@@ -6,13 +7,16 @@ import type { Opened, Part } from '../hooks/useFiles'
 import { say, type State } from '../lib/files'
 import { standOf } from '../lib/whole'
 import { PURPOSES, ROUTES } from '../lib/words'
-import { CheckedPart } from './CheckedPart'
 import { GoodsPart, LotWindow, MoveWindow } from './GoodsPart'
-import { PermitPart } from './PermitPart'
 import { StateBadge, VerdictBadge } from './parts'
 import { RoutePart } from './RoutePart'
-import { WholePart } from './WholePart'
 import { ChecklistPart, CustomsPart, FactWindow, HistoryPart, ItemWindow, ModulesPart, PapersPart } from './WorkParts'
+
+// Parts that are opened less often are fetched when somebody opens them. Without `loading` the part before would stay in view.
+const loading = () => null
+const CheckedPart = dynamic(() => import('./CheckedPart').then(m => m.CheckedPart), { loading })
+const PermitPart = dynamic(() => import('./PermitPart').then(m => m.PermitPart), { loading })
+const WholePart = dynamic(() => import('./WholePart').then(m => m.WholePart), { loading })
 
 const PARTS: [Part, string][] = [
   ['WHOLE', 'WHOLE FILE'],

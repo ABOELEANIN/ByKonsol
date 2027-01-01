@@ -13081,6 +13081,10 @@ test('from an approved order to Finance: every step on its own page, by the peop
   await clerk.main.getByPlaceholder('Brief description of the request').fill(`Yarn ${no}`)
   await clerk.main.locator('button[type="submit"]').click()
   await clerk.page.waitForURL(/shipments\/[0-9a-f-]{36}/)
+  // Logistics books it and the order books its freight: the request is a shipment, and customs can declare it
+  screenSql(
+    `set session_replication_role = replica; update public.shipments set is_request = false where description = 'Yarn ${no}'`,
+  )
   const shipment = screenSql(`select reference from public.shipments where description = 'Yarn ${no}'`)
 
   // the import declaration names the goods of the shipment
@@ -13555,7 +13559,9 @@ test('checked by Customs: a number is confirmed, another is sent back, and the l
   await main.getByRole('button', { name: 'WORK ROLES' }).click()
   await lock.click()
   await expect(main.getByRole('button', { name: 'LET EVERY INTERNAL USER WRITE' })).toBeEnabled()
-  await page.mouse.move(0, 0) // the button changes its colour slowly under the mouse
+  // a button changes its colour slowly, under the mouse and when it opens: the colours are measured when that has ended
+  await page.mouse.move(0, 0)
+  await page.evaluate(() => Promise.all(document.getAnimations().map(x => x.finished.catch(() => null))))
   const roles = await new AxeBuilder({ page }).withTags(RULES).analyze()
   expect(roles.violations.map(v => v.id)).toEqual([])
 })

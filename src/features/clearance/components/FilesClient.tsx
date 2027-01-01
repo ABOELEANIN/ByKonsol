@@ -1,13 +1,17 @@
 'use client'
-import { RulesTab as Register } from '@/features/rules/parts'
+import dynamic from 'next/dynamic'
 import { PageHeader, useToast } from '@/shared/ui/kit'
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { Tabs } from '@/shared/ui/register'
 import { useFiles, type Loaded, type Tab } from '../hooks/useFiles'
-import { FileDetail } from './FileDetail'
 import { FilesList } from './FilesList'
-import { RulesTab } from './RulesTab'
-import { StockTab } from './StockTab'
+
+// One file, and the tabs that are opened less often, are fetched when somebody opens them. Without `loading` the tab before would stay in view.
+const loading = () => null
+const FileDetail = dynamic(() => import('./FileDetail').then(m => m.FileDetail), { loading })
+const Register = dynamic(() => import('@/features/rules/parts').then(m => m.RulesTab), { loading })
+const RulesTab = dynamic(() => import('./RulesTab').then(m => m.RulesTab), { loading })
+const StockTab = dynamic(() => import('./StockTab').then(m => m.StockTab), { loading })
 
 const TABS: [Tab, string][] = [
   ['FILES', 'CUSTOMS FILES'],
