@@ -6,6 +6,8 @@ import {
   colorOf,
   type ContractChoice,
   CourierCard,
+  type CustomsOptions,
+  CustomsOptionsCard,
   type CourierOf,
   FileCard,
   JourneyCard,
@@ -41,6 +43,7 @@ import {
 } from '@/features/shipments/detail'
 import {
   contractChoices,
+  customsOptions,
   getShared,
   issuedGoods,
   myBookings,
@@ -187,6 +190,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
     { data: loaded },
     { data: next },
     { data: given },
+    { data: regimes },
   ] = await Promise.all([
     systemTools(supabase),
     shipmentDetail(supabase, id),
@@ -206,6 +210,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
     shipmentLoad(supabase, id),
     shipmentNext(supabase, id),
     shipmentWork(supabase, id),
+    customsOptions(supabase, id),
   ])
   const [detail, steps, tools] = [found(details), needed(stepList), rowsOf<SystemTool>(toolRows)]
   const { reference, module_code } = shipment
@@ -226,6 +231,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
         services={recordOf(needs)}
         tender={recordOf(rates)}
       />
+      <CustomsOptionsCard shipmentId={id} options={recordOf<CustomsOptions>(regimes)} />
       <ShipmentFacts id={id} shipment={shipment} detail={detail} />
       <OrdersCard shipmentId={id} module={module_code ?? ''} home={recordOf<ShipmentOrders>(orders)} />
       <GoodsCard shipmentId={id} goods={recordOf<Goods>(goods)} />

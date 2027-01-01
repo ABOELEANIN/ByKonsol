@@ -644,3 +644,21 @@ twice w_customs manager "t.whole_sql('WF', 'PART', jsonb_build_object('declarati
 q "select t.ok('two at once', 'two people choose the part of a declaration once', (select count(*) = 1 from audit.change_log c where c.table_name = 'cst.declaration' and c.new_values ->> 'file_id' = t.cf('WF', 2)::text and c.row_key ->> 'id' = t.decl('WF-D1')::text) and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
 twice w_customs manager "t.whole_sql('WF-2', 'REST', '{\"reason\": \"Race\", \"paper\": \"R-2\"}')"
 q "select t.ok('two at once', 'two people leave goods out once', (select h.rest_reason = 'Race' and h.rest_by = t.id('w_customs') from cst.shipment_customs h where h.shipment_id = t.id('WF-2')) and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
+# the regimes and the entitlement to drawback (89_zzzzz_z_regimes.sql)
+WAS=$(q "select from_day from ops.order_control where tenant_id = t.id('NILE')")
+q "update ops.order_control set from_day = current_date + 1 where tenant_id = t.id('NILE')" >/dev/null
+twice approver manager "t.regime_line('RG-RIM', '{\"treatment\": \"STANDARD\", \"treatment_proof\": \"Race\"}')"
+q "select t.ok('two at once', 'two people confirm the treatment of a line once', (select l.treatment_by = t.id('approver') and l.treatment = 'STANDARD' from cst.declaration_line l where l.id = t.dline('RG-RIM')) and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
+twice w_customs manager "t.drr_sql('RG-DRW', 'CLOSE', 'Race')"
+q "select t.ok('two at once', 'two people close an entitlement to drawback once', (select e.closed_by = t.id('w_customs') from cst.drawback_entitlement e where e.line_id = t.dline('RG-DRW')) and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
+twice w_customs manager "t.drr_sql('RG-DRW', 'OPEN', 'Race')"
+q "select t.ok('two at once', 'two people open an entitlement to drawback once', (select e.opened_by = t.id('w_customs') from cst.drawback_entitlement e where e.line_id = t.dline('RG-DRW')) and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
+q "update ops.order_control set from_day = nullif('$WAS', '')::date where tenant_id = t.id('NILE')" >/dev/null
+
+# the customs profile and the customs options of a shipment (89_zzzzz_zz_profile.sql)
+twice w_customs manager "t.prof_sql('PROCEDURE', 'EXT', '{\"number\": \"RACE\"}')"
+q "select t.ok('two at once', 'two people write a line of the customs profile once', (select count(*) = 1 and bool_and(a.created_by = t.id('w_customs')) from cst.customs_authorization a where a.tenant_id = t.id('NILE') and a.code = 'EXT') and $(says 'in the customs profile already'), '$(err)')" >/dev/null
+twice w_customs manager "t.prof_end('PROCEDURE', 'EXT', 'Race')"
+q "select t.ok('two at once', 'two people end a line of the customs profile once', (select a.ended_by = t.id('w_customs') from cst.customs_authorization a where a.tenant_id = t.id('NILE') and a.code = 'EXT') and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
+twice w_customs manager "t.ask_sql('CO-2', 'TRANSIT', 'Race')"
+q "select t.ok('two at once', 'two people ask for a customs regime once', (select h.asked_by = t.id('w_customs') from cst.shipment_customs h where h.shipment_id = t.id('CO-2')) and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null

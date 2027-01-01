@@ -48,15 +48,16 @@ export function LinkedInvoiceLines({
           </span>
           <span style={{ flex: 1, color: C.muted }}>{k.description || ''}</span>
           <span style={{ color: C.faint }}>QTY</span>
-          {textCell(k.quantity, v => change(d => withLink(d, i, x, { quantity: v })), 70, '', mono)}
+          {textCell(k.quantity, v => change(d => withLink(d, i, x, { quantity: v })), 70, '', mono, 'QTY')}
           <span style={{ color: C.faint }}>VALUE</span>
-          {textCell(k.value, v => change(d => withLink(d, i, x, { value: v })), 90, '', mono)}
+          {textCell(k.value, v => change(d => withLink(d, i, x, { value: v })), 90, '', mono, 'VALUE')}
           <Btn small variant="ghost" color={C.red} onClick={() => change(d => unlink(d, i, x))}>
             ✕
           </Btn>
         </div>
       ))}
       <select
+        aria-label="INVOICE LINES"
         value=""
         onChange={e => {
           const v = pick.find(p => p.id === e.target.value)

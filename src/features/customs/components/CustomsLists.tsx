@@ -1,5 +1,6 @@
 'use client'
 import { Badge, C, Empty, mono, Td, Th } from '@/shared/ui/kit'
+import { PROCEDURES, wordOf } from '../lib/clearance'
 import { CH_COLOR, dt, money, REGIMES } from '../lib/customs'
 import type { Home, Missing, Opt } from '../lib/customs'
 import { numTd } from './customsCells'
@@ -42,6 +43,7 @@ export function DeclarationList({ rows, onOpen }: { rows: Home['declarations']; 
               'POL · LOADING',
               'POD · DISCHARGE',
               'REGIME',
+              'PROCEDURE',
               'CHANNEL',
               'STATUS',
               'CUSTOMS VALUE',
@@ -64,7 +66,8 @@ export function DeclarationList({ rows, onOpen }: { rows: Home['declarations']; 
               <PlaceCell code={d.customs_office} name={d.filing_name} lacks={lacks(d, 'POF')} />
               <PlaceCell code={d.loading_place} name={d.loading_name} lacks={lacks(d, 'POL')} />
               <PlaceCell code={d.discharge_place} name={d.discharge_name} lacks={lacks(d, 'POD')} />
-              <Td>{REGIMES.find(r => r.value === d.regime)?.label || d.regime}</Td>
+              <Td>{wordOf(REGIMES, d.regime) || d.regime}</Td>
+              <Td>{wordOf(PROCEDURES, d.procedure)}</Td>
               <Td>{d.channel && <Badge color={CH_COLOR[d.channel]}>{d.channel}</Badge>}</Td>
               <Td>{d.status}</Td>
               <Td style={numTd}>

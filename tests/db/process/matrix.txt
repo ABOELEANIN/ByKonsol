@@ -1449,3 +1449,51 @@ Leave out goods that never came | again | again: goods left out twice keep the f
 Leave out goods that never came | breaks off halfway | halfway: leave out goods that never came: nothing of it stays
 Leave out goods that never came | works afterwards | afterwards: leave out goods that never came
 Leave out goods that never came | history | who did it: leave out goods that never came
+Confirm the treatment of an import line | works | import clearance: who confirmed it stands beside it
+Confirm the treatment of an import line | wrong input | wrong input: a partial exemption without its share
+Confirm the treatment of an import line | no right | no right: an auditor confirms a treatment
+Confirm the treatment of an import line | two at once | two at once: two people confirm the treatment of a line once
+Confirm the treatment of an import line | again | again: the same treatment confirmed twice keeps its first moment
+Confirm the treatment of an import line | breaks off halfway | halfway: confirm the treatment of a line: nothing of it stays
+Confirm the treatment of an import line | works afterwards | afterwards: confirm the treatment of a line
+Confirm the treatment of an import line | history | who did it: confirm the treatment of a line
+Open an entitlement to drawback | works | works: an open entitlement leaves OPEN STEPS
+Open an entitlement to drawback | wrong input | wrong input: an entitlement to drawback without a payment
+Open an entitlement to drawback | no right | no right: an auditor opens an entitlement
+Open an entitlement to drawback | two at once | two at once: two people open an entitlement to drawback once
+Open an entitlement to drawback | again | again: an entitlement opened twice keeps its first note
+Open an entitlement to drawback | breaks off halfway | halfway: open an entitlement to drawback: nothing of it stays
+Open an entitlement to drawback | works afterwards | afterwards: open an entitlement to drawback
+Open an entitlement to drawback | history | who did it: open an entitlement to drawback
+Close an entitlement to drawback | works | works: a closed entitlement says why
+Close an entitlement to drawback | wrong input | wrong input: an entitlement closed before it was open
+Close an entitlement to drawback | no right | no right: an auditor closes an entitlement
+Close an entitlement to drawback | two at once | two at once: two people close an entitlement to drawback once
+Close an entitlement to drawback | again | again: an entitlement closed twice keeps its first reason
+Close an entitlement to drawback | breaks off halfway | halfway: close an entitlement to drawback: nothing of it stays
+Close an entitlement to drawback | works afterwards | afterwards: close an entitlement to drawback
+Close an entitlement to drawback | history | who did it: close an entitlement to drawback
+Write a line of the customs profile | works | customs profile: the line stands there with its last day
+Write a line of the customs profile | wrong input | wrong input: a registration without its number
+Write a line of the customs profile | no right | no right: an auditor changes the customs profile
+Write a line of the customs profile | two at once | two at once: two people write a line of the customs profile once
+Write a line of the customs profile | again | again: a customs procedure is in the profile once
+Write a line of the customs profile | breaks off halfway | halfway: write a line of the customs profile: nothing of it stays
+Write a line of the customs profile | works afterwards | afterwards: write a line of the customs profile
+Write a line of the customs profile | history | who did it: write a line of the customs profile
+End a line of the customs profile | works | works: an ended line no longer allows its regime
+End a line of the customs profile | wrong input | wrong input: a line of the customs profile ended without a reason
+End a line of the customs profile | no right | no right: an auditor ends a line of the customs profile
+End a line of the customs profile | two at once | two at once: two people end a line of the customs profile once
+End a line of the customs profile | again | again: a line ended twice keeps its first reason
+End a line of the customs profile | breaks off halfway | halfway: end a line of the customs profile: nothing of it stays
+End a line of the customs profile | works afterwards | afterwards: end a line of the customs profile
+End a line of the customs profile | history | who did it: end a line of the customs profile
+Ask for a customs regime | works | works: the shipment says what Logistics asked for, and why
+Ask for a customs regime | wrong input | wrong input: Logistics asks for a regime that is not possible
+Ask for a customs regime | no right | no right: an auditor asks for a customs regime
+Ask for a customs regime | two at once | two at once: two people ask for a customs regime once
+Ask for a customs regime | again | again: the same regime asked for twice keeps its first moment
+Ask for a customs regime | breaks off halfway | halfway: ask for a customs regime: nothing of it stays
+Ask for a customs regime | works afterwards | afterwards: ask for a customs regime
+Ask for a customs regime | history | who did it: ask for a customs regime

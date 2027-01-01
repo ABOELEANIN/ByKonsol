@@ -323,7 +323,7 @@ describe('the whole file of the shipment', () => {
     ...{ reason: 'Left in transit', paper: 'icd.pdf', currency: 'USD', value: 4000, containers: ['TSTU1000003'] },
   }
   const WHOLE: Whole = {
-    ...{ no: 'CST-00001', n: 2, released: 1, goods_left: true, done: false, rest: null },
+    ...{ no: 'CST-00001', n: 2, released: 1, goods_left: true, done: false, asked: null, rest: null },
     parts: [
       { id: 'f1', no: 1, covers: null, route: 'IM01', state: 'LEFT' },
       { id: 'f2', no: 2, covers: 'Second container', route: null, state: 'QUESTION' },

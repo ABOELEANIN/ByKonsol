@@ -4181,6 +4181,30 @@ export type Database = {
         }
         Returns: undefined
       }
+      fn_customs_option_ask: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_customs_options: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_customs_profile: {
+        Args: {
+          p_lang: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_customs_profile_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
       fn_customs_start: {
         Args: {
           p_shipment: string | null
@@ -4379,6 +4403,16 @@ export type Database = {
           p_company?: string | null
           p_node?: string | null
         }
+        Returns: JsonResult
+      }
+      fn_drawback_right_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_drawback_rights: {
+        Args: Record<PropertyKey, never>
         Returns: JsonResult
       }
       fn_edf_forecast: {

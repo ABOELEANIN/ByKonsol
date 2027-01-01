@@ -7059,7 +7059,7 @@ test.describe('customs with a second person', () => {
     await main.getByRole('button', { name: 'SEARCH', exact: true }).click()
     const lots = main.locator('tbody tr')
     await expect(lots).toHaveCount(1)
-    await expect(lots).toContainText('Home use')
+    await expect(lots).toContainText('Permanent Import / Final Release')
     await lots.getByRole('button', { name: 'SHOW' }).click()
     for (const word of ['Import declaration', 'Released by customs', 'Received in the store', 'Port of filing'])
       await expect(form.getByText(word, { exact: true }).first()).toBeVisible()
@@ -13759,4 +13759,133 @@ test('one customs file: the goods that are left get their own declaration with i
   await expect(main.getByText('Container left in the transit port · icd-2.pdf')).toBeVisible()
   await expect(second.last()).toContainText('Waits for the release')
   await expect(main.getByText('GOODS WITHOUT A DECLARATION')).toHaveCount(0)
+})
+
+test('import clearance: a line gets its customs treatment, and a paid drawback line its entitlement', async ({
+  page,
+}) => {
+  const main = page.getByRole('main')
+  const form = page.getByRole('dialog')
+  addPerson('regime_manager', 'stakeholder_user', 'other_manager')
+  screenSql(`set session_replication_role = replica;
+    insert into core.organizations (org_uid, organization_id, legal_name_en, legal_name_ar, org_kind, status, org_type)
+      select 'EGX00990008', md5('regime_org')::uuid, 'Regime Foods', 'Regime Foods', o.org_kind, o.status, 'MFG'
+        from core.organizations o where o.organization_id = t.id('OTHER');
+    insert into public.tenants (id) values (md5('regime_org')::uuid);
+    insert into core.org_tenant_link (org_uid, tenant_id) values ('EGX00990008', md5('regime_org')::uuid);
+    insert into core.org_role (org_uid, role, active) values ('EGX00990008', 'PCL', true) on conflict do nothing;
+    update public.users set tenant_id = md5('regime_org')::uuid, portal_role = 'logistics_manager' where username = 'regime_manager';
+    insert into public.organization_module_settings (organization_id, module_code, enabled)
+      select md5('regime_org')::uuid, m, true from unnest(array['CST', 'DRW', 'TAD']::module_code[]) m;
+    insert into ops.order_control (tenant_id, from_day) values (md5('regime_org')::uuid, '2099-01-01') on conflict (tenant_id) do update set from_day = excluded.from_day;
+    insert into cst.declaration (id, tenant_id, acid_id, direction, regime, declaration_no, status, currency, tax_currency, fx_rate, lodged_at, released_at)
+      select md5('regime ' || r)::uuid, md5('regime_org')::uuid, gen_random_uuid(), 'IMPORT', r, n, s, 'EGP', 'EGP', 1, public.fn_today() - 9, case s when 'RELEASED' then public.fn_today() - 8 end
+        from (values ('TEMP_ADMISSION', 'ICD-TAD-1', 'DRAFT'), ('DRAWBACK', 'ICD-DRW-1', 'RELEASED')) v (r, n, s);
+    insert into cst.declaration_line (id, declaration_id, tenant_id, line_no, description, hs_code, quantity, uom, customs_value)
+      select md5('regime line ' || r)::uuid, md5('regime ' || r)::uuid, md5('regime_org')::uuid, 1, 'Raw sugar', (select min(hs_code) from md.hsc where length(hs_code) >= 6), 100, 'KG', 5000 from unnest(array['TEMP_ADMISSION', 'DRAWBACK']) r;
+    insert into cst.declaration_tax (line_id, tenant_id, tax_type, amount, paid_amount, is_estimate)
+      values (md5('regime line DRAWBACK')::uuid, md5('regime_org')::uuid, 'DUTY', 750, 750, false)`)
+  await signIn(page, 'regime_manager')
+
+  // the list shows the procedure and can be filtered by it
+  await page.goto('/customs')
+  await main.getByRole('button', { name: 'EXPAND' }).click()
+  await expect(main.getByRole('row', { name: /ICD-TAD-1/ })).toContainText('TAD · Temporary Admission for Processing')
+  await main.locator('select').filter({ hasText: 'All procedures' }).selectOption('DRW')
+  await expect(main.getByRole('row', { name: /ICD-TAD-1/ })).toHaveCount(0)
+  await main.getByRole('button', { name: 'SHOW ALL', exact: true }).click()
+  await main.getByRole('row', { name: /ICD-TAD-1/ }).click()
+
+  // the app proposes, a person confirms
+  await expect(form.getByText('Treatment not confirmed')).toBeVisible()
+  await form.getByRole('button', { name: '+ LINK' }).click()
+  await form.getByRole('button', { name: 'CONFIRM', exact: true }).click()
+  await expect(form.getByText('Treatment not confirmed')).toHaveCount(0)
+  await expect(form.getByText('The last day is missing.')).toBeVisible()
+  const look = await new AxeBuilder({ page }).withTags(RULES).analyze()
+  expect(look.violations.map(v => v.id)).toEqual([])
+  await form.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(page.getByText('Saved. Duty and VAT estimated.')).toBeVisible()
+  expect(
+    screenSql(`select treatment || ' ' || guaranteed || ' ' || (treatment_by is not null) from cst.declaration_line
+      where id = md5('regime line TEMP_ADMISSION')::uuid or declaration_id = md5('regime TEMP_ADMISSION')::uuid`),
+  ).toBe('SUSPENSION true true')
+
+  // OPEN STEPS leads to the entitlement
+  await page.goto('/open-steps')
+  await main
+    .getByRole('row', { name: /ICD-DRW-1/ })
+    .getByRole('link')
+    .first()
+    .click()
+  const right = main.getByRole('row', { name: /ICD-DRW-1/ })
+  await expect(right).toContainText('750')
+  await right.getByRole('button', { name: 'OPEN', exact: true }).click()
+  await expect(right.getByText('Open', { exact: true })).toBeVisible()
+  const seen = await new AxeBuilder({ page }).withTags(RULES).analyze()
+  expect(seen.violations.map(v => v.id)).toEqual([])
+})
+
+test('customs profile: an authorized procedure fits a shipment, and Logistics asks for it', async ({ page }) => {
+  const main = page.getByRole('main')
+  const form = page.getByRole('dialog')
+  addPerson('profile_manager', 'stakeholder_user', 'other_manager')
+  screenSql(`set session_replication_role = replica;
+    insert into core.organizations (org_uid, organization_id, legal_name_en, legal_name_ar, org_kind, status, org_type, operating_regime)
+      select 'EGX00990009', md5('profile_org')::uuid, 'Profile Metals', 'Profile Metals', o.org_kind, o.status, 'TRD', 'GEN'
+        from core.organizations o where o.organization_id = t.id('OTHER');
+    insert into public.tenants (id) values (md5('profile_org')::uuid);
+    insert into core.org_tenant_link (org_uid, tenant_id) values ('EGX00990009', md5('profile_org')::uuid);
+    insert into core.org_role (org_uid, role, active) values ('EGX00990009', 'PCL', true) on conflict do nothing;
+    update public.users set tenant_id = md5('profile_org')::uuid, portal_role = 'logistics_manager' where username = 'profile_manager';
+    insert into public.organization_module_settings (organization_id, module_code, enabled) values (md5('profile_org')::uuid, 'CST', true);
+    insert into ops.order_control (tenant_id, from_day) values (md5('profile_org')::uuid, '2099-01-01') on conflict (tenant_id) do update set from_day = excluded.from_day;
+    insert into public.shipments (id, tenant_id, module_id, template_id, reference, status, mot_code, incoterm)
+      select md5('profile shipment')::uuid, md5('profile_org')::uuid, m.id, t.id('template'), 'PROFILE-FIN-1', 'IN_PROGRESS', 'FCL', 'FCC' from public.modules m where m.code::text = 'FIN'`)
+  await signIn(page, 'profile_manager')
+  const shipment = `/shipments/${screenSql(`select md5('profile shipment')::uuid`)}`
+
+  // the profile: a procedure with its last day, and a registration
+  await page.goto('/customs/files?tab=PROFILE')
+  await expect(main.getByText('FNL · Permanent Import / Final Release')).toBeVisible()
+  await main.getByRole('button', { name: '+ ADD A PROCEDURE' }).click()
+  await form.getByLabel('PROCEDURE').selectOption('BWH')
+  await form.getByLabel('NUMBER').fill('BW-77')
+  await form.getByLabel('LAST DAY').fill(dayIn(20))
+  await form.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(main.getByRole('row', { name: /BW-77/ })).toContainText('Valid')
+  await main.getByRole('button', { name: '+ ADD A REGISTRATION' }).click()
+  await form.getByLabel('AUTHORITY').selectOption('GOEIC')
+  await form.getByLabel('NUMBER').fill('G-1')
+  await form.getByLabel('LAST DAY').fill(daysAgo(3))
+  await form.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(main.getByRole('row', { name: /G-1/ })).toContainText('Expired')
+  const look = await new AxeBuilder({ page }).withTags(RULES).analyze()
+  expect(look.violations.map(v => v.id)).toEqual([])
+
+  // the shipment: what fits, what needs an approval, what is not possible
+  await page.goto(shipment)
+  const card = main.locator('li')
+  await expect(async () => {
+    if (!(await card.filter({ hasText: 'TRN · Transit' }).isVisible()))
+      await main.getByText('CUSTOMS OPTIONS', { exact: true }).click() // every card starts closed
+    await expect(card.filter({ hasText: 'TRN · Transit' })).toBeVisible({ timeout: 1000 })
+  }).toPass()
+  await expect(card.filter({ hasText: 'BWH · Customs Bonded Warehouse' })).toContainText('Fits')
+  await expect(card.filter({ hasText: 'TRN · Transit' })).toContainText(
+    'It is not in the customs profile of the company.',
+  )
+  await expect(card.filter({ hasText: 'FZN · Free Zone' })).toContainText('Not possible')
+  await expect(main.getByText('The registration with this authority has expired.')).toBeVisible()
+  const seen = await new AxeBuilder({ page }).withTags(RULES).analyze()
+  expect(seen.violations.map(v => v.id)).toEqual([])
+  await main.getByRole('button', { name: 'EDIT' }).click()
+  await main.getByLabel('CUSTOMS REGIME').selectOption('TRANSIT')
+  await main.getByLabel('REASON *').fill('The customer is in another country')
+  await main.getByRole('button', { name: 'SAVE' }).click()
+  await expect(main.getByText('LOGISTICS ASKED FOR')).toBeVisible()
+  await expect(main.getByText(/The customer is in another country/)).toBeVisible()
+  expect(
+    screenSql(`select asked_regime from cst.shipment_customs where shipment_id = md5('profile shipment')::uuid`),
+  ).toBe('TRANSIT')
 })

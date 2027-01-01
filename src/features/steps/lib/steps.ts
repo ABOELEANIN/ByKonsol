@@ -4,7 +4,7 @@ import { STEPS } from '@/features/clearance/parts'
 import { labelIn } from '@/features/industrial/parts'
 
 type Team = 'LOGISTICS' | 'CUSTOMS' | 'FINANCE' | 'FACTORY' | 'WAREHOUSE'
-type Kind = 'STORE' | 'BACK' | 'FILE' | 'ITEM' | 'DAY' | 'CHECK' | 'PERMIT'
+type Kind = 'STORE' | 'BACK' | 'FILE' | 'ITEM' | 'DAY' | 'CHECK' | 'PERMIT' | 'DRAWBACK'
 type Row = {
   kind: Kind
   step: string
@@ -42,6 +42,7 @@ const FILE: Record<string, string> = {
 export function stepName({ kind, step }: Pick<Row, 'kind' | 'step'>): string {
   if (kind === 'BACK') return 'Correct the data that Customs sent back'
   if (kind === 'CHECK') return 'Data confirmed by Customs'
+  if (kind === 'DRAWBACK') return 'Open the entitlement to drawback'
   if (kind === 'PERMIT') return step === 'ENDED' ? 'Permit ended' : 'Permit entered'
   if (kind === 'DAY') return labelIn(DEADLINES, step)
   return { STORE, FILE, ITEM: STEPS }[kind][step] ?? step
@@ -59,6 +60,7 @@ const DAY_PAGES: Record<string, string> = {
   SOURCE: '/customs/claims',
   CUSTODY: '/customs/custody',
   ACID: '/customs',
+  AUTHORIZATION: '/customs/files?tab=PROFILE',
   LICENCE: '/customs/zones',
   ORIGIN: '/customs/origin',
   QIZ: '/customs/origin',
@@ -76,6 +78,7 @@ const DAY_PAGES: Record<string, string> = {
 export function stepPage({ page, of }: Pick<Row, 'page' | 'of'>): string | null {
   if (page === 'FILE') return `/customs/files?file=${of}`
   if (page === 'SHIPMENT') return `/shipments/${of}`
+  if (page === 'DRAWBACK') return '/customs/claims?tab=DRAWBACK'
   if (page === 'WAREHOUSE') return '/warehouse'
   if (page === 'DAY' && of !== 'PERMIT') return DAY_PAGES[of ?? ''] ?? '/customs/control-tower'
   return null

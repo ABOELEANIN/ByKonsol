@@ -11,7 +11,7 @@ import { movementOf, sentMovement, type CustomsFile, type Home, type RuleRow } f
 import { permitToSave } from '../lib/permit'
 import { useGoods } from './useGoods'
 
-export type Tab = 'FILES' | 'STOCK' | 'RULES' | 'REGISTER'
+export type Tab = 'FILES' | 'STOCK' | 'RULES' | 'REGISTER' | 'PROFILE'
 export type Part =
   'WHOLE' | 'ROUTE' | 'PERMIT' | 'CHECKLIST' | 'CHECKED' | 'GOODS' | 'CUSTOMS' | 'MODULES' | 'PAPERS' | 'HISTORY'
 
@@ -44,10 +44,12 @@ export function useFiles(flash: (msg: string, ok?: boolean) => void) {
     [db, flash],
   )
   useEffect(() => void load(), [load])
-  // another page can link to one file
+  // another page can link to one file, or to the customs profile
   useEffect(() => {
-    const named = new URLSearchParams(window.location.search).get('file')
+    const asked = new URLSearchParams(window.location.search)
+    const named = asked.get('file')
     if (named) void read(named)
+    if (asked.get('tab') === 'PROFILE') setTab('PROFILE')
   }, [read])
 
   async function showRules() {
@@ -78,6 +80,7 @@ export function useFiles(flash: (msg: string, ok?: boolean) => void) {
     ...{ flash, home, file, rules, why, load, tab, part, setPart, busy, movement, papers, item, fact, showRules },
     showFiles: () => setTab('FILES'),
     showRegister: () => setTab('REGISTER'),
+    showProfile: () => setTab('PROFILE'),
     showControl: () => {
       setTab('STOCK')
       void work.showStock()

@@ -276,6 +276,7 @@ export const GUARANTEE_KINDS: Opt[] = [
   { value: 'INSURANCE', label: 'Insurance policy' },
   { value: 'CASH', label: 'Cash deposit' },
   { value: 'CORPORATE', label: 'Corporate guarantee' },
+  { value: 'CREDIT', label: 'Credit facility' },
   { value: 'OTHER', label: 'Other' },
 ]
 /** A guarantee in the boxes of its window */
@@ -318,7 +319,7 @@ export const guaranteeForm = (g: Guarantee) =>
 export const SCHEMES: Opt[] = [
   { value: 'ANY', label: 'Any regime' },
   { value: 'TAD', label: 'Temporary admission' },
-  { value: 'TMP', label: 'Temporary import' },
+  { value: 'TMP', label: 'Temporary release' },
   { value: 'DRW', label: 'Drawback' },
   { value: 'FZN', label: 'Free zone' },
   { value: 'EZN', label: 'Economic zone' },
@@ -373,6 +374,7 @@ export const DEADLINES: Opt[] = [
   { value: 'LICENCE', label: 'Licence of a zone ends' },
   { value: 'ORIGIN', label: 'Proof of origin ends' },
   { value: 'QIZ', label: 'Qualified zone period ends' },
+  { value: 'AUTHORIZATION', label: 'Customs authorization ends' },
   { value: 'IDA_LICENCE', label: 'Industrial licence or register ends' },
   { value: 'IDA_FOLLOW_UP', label: 'Industrial licence: look again' },
   { value: 'IDA_ANSWER', label: 'Answer to the industrial authority is due' },
@@ -388,7 +390,7 @@ export const DEADLINES: Opt[] = [
 ]
 export const MODULES: Opt[] = [
   { value: 'CST', label: 'Customs' },
-  { value: 'FNL', label: 'Final importation' },
+  { value: 'FNL', label: 'Permanent import / final release' },
   { value: 'TAD', label: 'Temporary admission' },
   { value: 'DRW', label: 'Drawback' },
   { value: 'QIZ', label: 'QIZ' },
@@ -397,7 +399,7 @@ export const MODULES: Opt[] = [
   { value: 'EZN', label: 'Economic zone' },
   { value: 'LCM', label: 'Landed cost' },
   { value: 'COO', label: 'Certificate of origin' },
-  { value: 'TMP', label: 'Temporary import' },
+  { value: 'TMP', label: 'Temporary release' },
   { value: 'IDA', label: 'Industrial development' },
   { value: 'ICA', label: 'Industrial control' },
 ]

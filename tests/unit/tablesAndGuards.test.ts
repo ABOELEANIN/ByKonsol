@@ -268,13 +268,20 @@ describe('customs', () => {
     const props = () => ({ m, dec, change: (to: (d: Dec) => Dec) => void (dec = to(dec)) })
     const p = await draw(DeclarationHead, props())
     const fields = {
-      ...{ 'ACID NO': '12-34 x5', 'DECLARATION NO': '77', REGIME: 'QIZ', STATUS: 'LODGED', SHIPMENT: 's1' },
+      ...{ 'ACID NO': '12-34 x5', 'DECLARATION NO': '77', REGIME: 'BONDED', STATUS: 'LODGED', SHIPMENT: 's1' },
       ...{ CURRENCY: 'egp', 'EXCHANGE RATE': '50', CHANNEL: 'GREEN' },
       ...{ LODGED: '2026-12-01', RELEASED: '2026-12-02', REMARK: 'none' },
     }
     for (const [heading, value] of Object.entries(fields)) await p.fill(heading, value)
     expect(dec).toMatchObject({
-      ...{ acid_no: '12345', acid_id: null, declaration_no: '77', regime: 'QIZ', status: 'LODGED', shipment_id: 's1' },
+      ...{
+        acid_no: '12345',
+        acid_id: null,
+        declaration_no: '77',
+        regime: 'BONDED',
+        status: 'LODGED',
+        shipment_id: 's1',
+      },
       ...{ currency: 'EGP', fx_rate: '50', channel: 'GREEN', remark: 'none' },
       ...{ lodged_at: '2026-12-01', released_at: '2026-12-02' },
     })

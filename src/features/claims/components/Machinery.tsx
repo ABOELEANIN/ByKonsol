@@ -385,7 +385,7 @@ export function Machinery({ flash }: { flash: (msg: string, ok?: boolean) => voi
         {h.unconfirmed && <Hint>The rates come from a law that nobody confirmed yet. See LEGAL SOURCES.</Hint>}
         {!h.on && (
           <Hint>
-            Switch on Temporary admission, Temporary import, Free zones or Economic zones in Settings to record
+            Switch on Temporary admission, Temporary release, Free zones or Economic zones in Settings to record
             machinery.
           </Hint>
         )}

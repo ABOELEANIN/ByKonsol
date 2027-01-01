@@ -836,3 +836,9 @@ fn_rule_step(p jsonb)>void
 fn_rule_answers(p_file uuid)>jsonb
 fn_rule_ask(p_file uuid)>text
 fn_file_whole_save(p jsonb)>void
+fn_drawback_rights()>jsonb
+fn_drawback_right_save(p jsonb)>void
+fn_customs_profile(p_lang text)>jsonb
+fn_customs_profile_save(p jsonb)>uuid
+fn_customs_options(p_shipment uuid)>jsonb
+fn_customs_option_ask(p jsonb)>void

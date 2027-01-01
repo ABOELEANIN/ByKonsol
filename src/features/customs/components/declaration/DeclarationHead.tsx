@@ -1,9 +1,12 @@
 'use client'
 import { C, exo, Field, Input, Select } from '@/shared/ui/kit'
-import { CHANNELS, D_STATUS, dt, FILED_BY, REGIMES, TYPES } from '../../lib/customs'
+import { regimesFor } from '@/shared/lib/regimes'
+import { CHANNELS, D_STATUS, dt, FILED_BY, TYPES } from '../../lib/customs'
+import { PROCEDURES, wordOf } from '../../lib/clearance'
 import type { Dec } from '../../lib/customs'
 import { isExport, withType } from '../../lib/declaration'
 import type { Customs } from '../../hooks/useCustoms'
+import { Word } from '@/shared/ui/register'
 import { Places } from './Places'
 
 export type Part = { m: Customs; dec: Dec; set: (part: Partial<Dec>) => void }
@@ -86,7 +89,12 @@ export function DeclarationHead({ m, dec, change }: { m: Customs; dec: Dec; chan
           <Input value={v.declaration_no} onChange={e => set({ declaration_no: e.target.value })} />
         </Field>
         <Field label="REGIME" required>
-          <Select value={v.regime} onChange={(v: string) => set({ regime: v })} options={REGIMES} />
+          <Select value={v.regime} onChange={(v: string) => set({ regime: v })} options={regimesFor(v.decl_type)} />
+          {dec.procedure && (
+            <div style={{ color: C.faint, fontSize: 12, marginTop: 4 }}>
+              <Word>Procedure:</Word> <Word>{wordOf(PROCEDURES, dec.procedure)}</Word>
+            </div>
+          )}
         </Field>
         <Field label="STATUS">
           <Select value={v.status} onChange={(v: string) => set({ status: v })} options={D_STATUS} />

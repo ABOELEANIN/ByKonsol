@@ -1,6 +1,6 @@
 // Database calls for shipments and their steps. Components call these instead of .rpc() / .from()
 // (docs/adr/0006-data-access.md). Each function returns the Supabase query unchanged.
-import type { Enums, TablesUpdate } from '@/infra/supabase/database.types'
+import type { Enums, Json, TablesUpdate } from '@/infra/supabase/database.types'
 import type { Db, RpcArgs } from '@/infra/supabase/types'
 
 /** public.templates: the active processes for a module, the organization's own and the recommended one, recommended first. */
@@ -30,6 +30,9 @@ export const saveAcids = (db: Db, args: RpcArgs<'fn_booking_acid_save'>) => db.r
 /** public.fn_acid_exemption_save: no ACID is required, with the reason and the paper; or this is taken back. */
 export const saveAcidExemption = (db: Db, args: RpcArgs<'fn_acid_exemption_save'>) =>
   db.rpc('fn_acid_exemption_save', args)
+
+/** public.fn_customs_option_ask: the customs regime that Logistics asks for; an empty one takes it back. */
+export const askCustomsOption = (db: Db, p: Json) => db.rpc('fn_customs_option_ask', { p })
 
 /** public.fn_booking_ucrd_save: the UCRD number of goods that leave Egypt, before a booking is requested. */
 export const saveUcrd = (db: Db, args: RpcArgs<'fn_booking_ucrd_save'>) => db.rpc('fn_booking_ucrd_save', args)

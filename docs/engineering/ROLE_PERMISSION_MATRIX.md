@@ -181,10 +181,12 @@ Empty: nobody.
 | cst.customs_file                             | SL      |      |        |        |
 | cst.customs_file_event                       | SL      |      |        |        |
 | cst.customs_file_item                        | SL      |      |        |        |
+| cst.customs_procedure                        | SLDIXOU |      |        |        |
 | cst.customs_rule                             | SL      |      |        |        |
 | cst.customs_rule_answer                      | SL      |      |        |        |
 | cst.customs_rule_approval                    | SL      |      |        |        |
 | cst.customs_rule_version                     | SL      |      |        |        |
+| cst.customs_treatment                        | SLDIXOU |      |        |        |
 | cst.data_check                               | SL      |      |        |        |
 | cst.declaration                              | SLDIU   | S    | SLDI   | SL     |
 | cst.declaration_container                    | SL      |      |        |        |
@@ -198,6 +200,7 @@ Empty: nobody.
 | cst.declaration_source                       | SLDIU   |      |        |        |
 | cst.declaration_source_event                 | SLDIU   |      |        |        |
 | cst.declaration_tax                          | SLDIU   | SLDI | SLDI   | SLDI   |
+| cst.drawback_entitlement                     | SL      |      |        |        |
 | cst.evidence_gap                             | SLX     |      |        |        |
 | cst.export_receipt                           | SL      |      |        |        |
 | cst.exposure                                 | SL      |      |        |        |
@@ -231,6 +234,7 @@ Empty: nobody.
 | cst.ida_product_code                         | SL      |      |        |        |
 | cst.ida_take                                 | SL      |      |        |        |
 | cst.ida_take_move                            | SL      |      |        |        |
+| cst.import_purpose                           | SLDIXOU |      |        |        |
 | cst.last_day_notice                          | SL      |      |        |        |
 | cst.loss_kind                                | SLX     |      |        |        |
 | cst.loss_treatment                           | SL      |      |        |        |
@@ -267,6 +271,7 @@ Empty: nobody.
 | cst.reg_check                                | SLX     |      |        |        |
 | cst.reg_source                               | SLX     |      |        |        |
 | cst.reg_source_version                       | SLX     |      |        |        |
+| cst.regime                                   | SLDIXOU |      |        |        |
 | cst.regime_move                              | SL      |      |        |        |
 | cst.regime_pair                              | SLX     |      |        |        |
 | cst.rejection_settlement                     | SL      |      |        |        |
@@ -283,6 +288,7 @@ Empty: nobody.
 | cst.shipment_customs                         | SL      |      |        |        |
 | cst.support_programme                        | SLX     |      |        |        |
 | cst.support_rate                             | SLX     |      |        |        |
+| cst.trade_programme                          | SLDIXOU |      |        |        |
 | cst.trademark                                | SL      |      |        |        |
 | cst.trademark_rate                           | SLX     |      |        |        |
 | cst.valuation_rule                           | SLX     |      |        |        |

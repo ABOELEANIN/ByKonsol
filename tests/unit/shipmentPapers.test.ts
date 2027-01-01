@@ -80,7 +80,7 @@ describe('the papers of a shipment', () => {
     expect(fact(3, 'KIND')).toEqual({ word: 'Movement certificate' })
     expect(fact(3, 'STATUS')).toEqual({ word: 'DRAFT' })
     expect(fact(3, 'VALID UNTIL')).toBeUndefined()
-    expect(fact(4, 'REGIME')).toEqual({ word: 'ECONOMIC ZONE' })
+    expect(fact(4, 'REGIME')).toEqual({ word: 'EZN · Special Economic Zone' })
     expect(fact(2, 'ORIGINALS')).toBe('3')
   })
   it('add the lines up when the shipment was not weighed', () => {

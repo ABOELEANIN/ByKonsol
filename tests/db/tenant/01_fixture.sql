@@ -119,6 +119,8 @@ begin
         if a.attname = 'visit' then continue; end if;
         v := v || jsonb_build_object(a.attname, test.val(tt, a.attname::text, a.atttypid, a.atttypmod));
       end loop;
+      -- the regime of a declaration fits its direction (docs/adr/0092)
+      if c.tab = 'cst.declaration'::regclass then v := v || '{"direction": "IMPORT", "regime": "HOME_USE"}'; end if;
       for tries in 1..40 loop
         begin
           select string_agg(quote_ident(key), ','), string_agg(coalesce(quote_literal(value), 'null'), ',') into cols, vals from jsonb_each_text(v);

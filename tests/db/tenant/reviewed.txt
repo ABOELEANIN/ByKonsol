@@ -21,6 +21,11 @@ read | cst.file_account | account | rules of the customs file: what each route d
 read | cst.file_fit | account | rules of the customs file: which purpose goes with which route, no organization's data
 read | cst.file_route | account | rules of the customs file: the routes through customs, no organization's data
 read | cst.file_step | account | rules of the customs file: the checklist of each route, no organization's data
+read | cst.regime | account | the 12 customs regimes, no organization's data
+read | cst.customs_procedure | account | the procedures of an import, no organization's data
+read | cst.customs_treatment | account | what can happen to the duty of a line, no organization's data
+read | cst.import_purpose | account | what imported goods can be, no organization's data
+read | cst.trade_programme | account | the agreements a company can work under, no organization's data
 read | cst.zone_procedure | account | rules of the customs file: the procedures of the zone authorities, no organization's data
 read | goods_services.origin_group_country | account | trade agreements
 read | goods_services.origin_rule | account | trade agreements

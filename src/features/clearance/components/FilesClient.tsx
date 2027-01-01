@@ -13,19 +13,26 @@ const Register = dynamic(() => import('@/features/rules/parts').then(m => m.Rule
 const RulesTab = dynamic(() => import('./RulesTab').then(m => m.RulesTab), { loading })
 const StockTab = dynamic(() => import('./StockTab').then(m => m.StockTab), { loading })
 
+const ProfileTab = dynamic(() => import('./ProfileTab').then(m => m.ProfileTab), { loading })
+
 const TABS: [Tab, string][] = [
   ['FILES', 'CUSTOMS FILES'],
   ['STOCK', 'UNDER CUSTOMS CONTROL'],
   ['RULES', 'ROUTES AND RULES'],
   ['REGISTER', 'CUSTOMS RULES'],
+  ['PROFILE', 'CUSTOMS PROFILE'],
 ]
 const Rules = ({ m }: { m: Loaded }) => <Register flash={m.flash} />
-const PAGES = { FILES: FilesList, STOCK: StockTab, RULES: RulesTab, REGISTER: Rules }
+const Profile = ({ m }: { m: Loaded }) => <ProfileTab flash={m.flash} />
+const PAGES = { FILES: FilesList, STOCK: StockTab, RULES: RulesTab, REGISTER: Rules, PROFILE: Profile }
 
 function Shown({ m }: { m: Loaded }) {
   if (m.file) return <FileDetail m={{ ...m, file: m.file }} />
   const Page = PAGES[m.tab]
-  const go = { FILES: m.showFiles, STOCK: m.showControl, RULES: () => void m.showRules(), REGISTER: m.showRegister }
+  const go = {
+    ...{ FILES: m.showFiles, STOCK: m.showControl, RULES: () => void m.showRules() },
+    ...{ REGISTER: m.showRegister, PROFILE: m.showProfile },
+  }
   return (
     <>
       <Tabs tabs={TABS} at={m.tab} go={tab => go[tab]()} />

@@ -27,7 +27,7 @@ export type GoodsLeft = {
   uom: string
   /** The customs regime that the app proposes, and where it comes from */
   regime: string
-  basis: 'CLASS' | 'ROUTE' | 'PLAIN'
+  basis: 'CLASS' | 'ROUTE' | 'ASKED' | 'PLAIN'
 }
 export type Box = {
   no: string
@@ -48,6 +48,8 @@ export type Whole = {
   released: number
   goods_left: boolean
   done: boolean
+  /** The regime that Logistics asked for on the page of the shipment; Customs confirms or changes it */
+  asked: { regime: string; why: string | null; on: string; by: string | null } | null
   rest: { reason: string; paper: string; on: string; by: string | null } | null
   parts: { id: string; no: number; covers: string | null; route: string | null; state: State }[]
   declarations: Declared[]
@@ -73,6 +75,7 @@ export const regimeName = (code: string) => REGIMES.find(r => r.value === code)?
 export const BASIS: Record<GoodsLeft['basis'], string> = {
   CLASS: 'The class of the order line',
   ROUTE: 'The route of this file',
+  ASKED: 'Logistics asked for it',
   PLAIN: 'The usual one',
 }
 export const FILED: Record<string, string> = { NAFEZA: 'Through Nafeza', MANUAL: 'By hand' }

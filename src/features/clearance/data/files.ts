@@ -21,6 +21,10 @@ export const saveCheck = (db: Db, p: Json) => db.rpc('fn_data_check_save', { p }
 export const saveFact = (db: Db, p: Json) => db.rpc('fn_file_event_save', { p })
 export const fileStep = (db: Db, p: Json) => db.rpc('fn_file_step', { p })
 
+/** public.fn_customs_profile: what the company is, and what customs and the authorities allow it. */
+export const profileOf = (db: Db, lang: string) => db.rpc('fn_customs_profile', { p_lang: lang })
+export const saveProfile = (db: Db, p: Json) => db.rpc('fn_customs_profile_save', { p })
+
 /** public.fn_file_goods: the goods of a file, what it takes from other files, and what it can still take. */
 export const goodsOf = (db: Db, id: string) => db.rpc('fn_file_goods', { p_file: id })
 /** public.fn_file_stock: everything that is still under customs control, the nearest last day first. */

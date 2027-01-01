@@ -308,6 +308,12 @@ export function WholePart({ m }: { m: Opened }) {
   if (!whole) return null
   return (
     <div style={{ display: 'grid', gap: 14 }}>
+      {whole.asked && (
+        <div role="status" style={{ color: C.text, fontSize: 13 }}>
+          <Word>Logistics asked for:</Word> <Word>{regimeName(whole.asked.regime)}</Word>{' '}
+          <Typed>{[whole.asked.why, whole.asked.on, whole.asked.by].filter(Boolean).join(' · ')}</Typed>
+        </div>
+      )}
       <Declarations m={m} whole={whole} />
       <Left key={whole.rest ? 'rest' : 'goods'} m={m} whole={whole} />
       <Containers m={m} whole={whole} />

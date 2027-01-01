@@ -5,6 +5,8 @@ import { useToast, Panel, C, mono, PageHeader, Btn } from '@/shared/ui/kit'
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { useCustoms, type Customs } from '../hooks/useCustoms'
 import { DeclarationList, InvoiceList } from './CustomsLists'
+import { filtered, NO_FILTER } from '../lib/clearance'
+import { DeclarationFilter } from './DeclarationFilter'
 import { DeclarationDrawer } from './declaration/DeclarationDrawer'
 import { DifferencesTab } from './DifferencesTab'
 import InvoiceDrawer from './InvoiceDrawer'
@@ -66,6 +68,7 @@ export default function CustomsClient({ companyName, opened }: Props) {
   const { flash, node } = useToast()
   const m = useCustoms(flash)
   const [tab, setTab] = useState<Tab>('DEC')
+  const [only, setOnly] = useState(NO_FILTER)
   const { home } = m
   useOpened(m, opened)
 
@@ -118,7 +121,12 @@ export default function CustomsClient({ companyName, opened }: Props) {
           <TabButton on={tab === 'PLACES'} label="PLACES" onClick={() => setTab('PLACES')} />
           <TabButton on={tab === 'BY'} label="NUMBERS BY PLACE" onClick={() => setTab('BY')} />
         </div>
-        {tab === 'DEC' && <DeclarationList rows={home.declarations} onOpen={m.openDeclaration} />}
+        {tab === 'DEC' && (
+          <>
+            <DeclarationFilter of={only} set={setOnly} />
+            <DeclarationList rows={filtered(home.declarations, only)} onOpen={m.openDeclaration} />
+          </>
+        )}
         {tab === 'NEXT' && <ToDeclareTab key={m.saves} m={m} />}
         {tab === 'INV' && <InvoiceList rows={invoices} shipOpts={m.shipOpts} onOpen={m.openInvoice} />}
         {tab === 'DIFFERENCES' && <DifferencesTab key={m.saves} m={m} />}

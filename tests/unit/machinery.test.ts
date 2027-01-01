@@ -239,7 +239,7 @@ describe('machinery released temporarily', () => {
     await page.press('TRY AGAIN')
     expect(page.text()).toContain('No machinery yet.')
     expect(page.text()).toContain(
-      'Switch on Temporary admission, Temporary import, Free zones or Economic zones in Settings',
+      'Switch on Temporary admission, Temporary release, Free zones or Economic zones in Settings',
     )
     expect(page.button('+ NEW MACHINE')).toBeUndefined()
   })

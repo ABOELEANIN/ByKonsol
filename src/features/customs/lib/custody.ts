@@ -243,18 +243,6 @@ export const ruleTr = (r?: Row) => (typeof r?.treatment === 'string' ? r.treatme
 
 export const today = todayIso
 
-export const DECL_REGIME: Record<string, string> = {
-  HOME_USE: 'DUTY PAID',
-  TEMP_ADMISSION: 'TEMPORARY ADMISSION',
-  TEMP_IMPORT: 'TEMPORARY IMPORT',
-  FREE_ZONE: 'FREE ZONE',
-  DRAWBACK: 'DRAWBACK',
-  QIZ: 'QIZ',
-  TRANSIT: 'TRANSIT',
-  RE_EXPORT: 'RE-EXPORT',
-  EXPORT: 'EXPORT',
-}
-
 export function pickMap(t: string) {
   const m: Record<string, string[]> = {}
   for (const part of String(t || '').split(';')) {

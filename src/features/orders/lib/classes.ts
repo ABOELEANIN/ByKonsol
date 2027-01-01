@@ -1,4 +1,5 @@
 // Machinery, tools and samples on purchase orders of material (docs/adr/0029): the rules that open them, and the lines that need one.
+import { someRegimes } from '@/shared/lib/regimes'
 
 type Opt = { value: string; label: string }
 
@@ -13,13 +14,7 @@ export const USES: Opt[] = [
   { value: 'REPAIR', label: 'Repair' },
   { value: 'TRIAL', label: 'Trial' },
 ]
-export const REGIMES: Opt[] = [
-  { value: 'HOME_USE', label: 'Home use' },
-  { value: 'TEMP_ADMISSION', label: 'Temporary admission' },
-  { value: 'TEMP_IMPORT', label: 'Temporary import' },
-  { value: 'FREE_ZONE', label: 'Free zone' },
-  { value: 'ECONOMIC_ZONE', label: 'Economic zone' },
-]
+export const REGIMES: Opt[] = someRegimes('HOME_USE', 'TEMP_ADMISSION', 'TEMP_IMPORT', 'FREE_ZONE', 'ECONOMIC_ZONE')
 export const STATUS: Record<string, string> = {
   DRAFT: 'Waits for approval',
   APPROVED: 'Approved',

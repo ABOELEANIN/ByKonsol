@@ -51,9 +51,9 @@ describe('rules for machinery, tools and samples', () => {
     await page.fill('FIRST DAY', '2027-01-01')
     await page.fill('LAST DAY', '2027-12-31')
     await page.fill('DECISION THAT THIS RULE STANDS ON', 'Contract 7')
-    await page.press('Home use')
-    await page.press('Free zone')
-    await page.press('Home use')
+    await page.press('FNL · Permanent Import / Final Release')
+    await page.press('FZN · Free Zone')
+    await page.press('FNL · Permanent Import / Final Release')
     server.answers['rpc.fn_order_class_save'] = 'r2'
     await page.press('SAVE')
     expect(sent('fn_order_class_save')).toEqual({

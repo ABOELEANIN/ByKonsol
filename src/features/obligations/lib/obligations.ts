@@ -2,6 +2,7 @@
 import type { LetterWait } from '@/features/industrial/letters'
 import type { Opt } from '@/features/industrial/parts'
 import type { Paper } from '@/shared/lib/papers'
+import { REGIMES as DECLARED, someRegimes } from '@/shared/lib/regimes'
 
 type N = number | null
 type S = string | null
@@ -187,21 +188,12 @@ export const CHANGES: Opt[] = [
 ]
 export const REVERSAL = { value: 'REVERSAL', label: 'Reversed' }
 export const REGIMES: Opt[] = [
-  { value: 'HOME_USE', label: 'Home use' },
-  { value: 'TEMP_ADMISSION', label: 'Temporary admission' },
-  { value: 'TEMP_IMPORT', label: 'Temporary import' },
-  { value: 'FREE_ZONE', label: 'Free zone' },
-  { value: 'ECONOMIC_ZONE', label: 'Economic zone' },
-  { value: 'DRAWBACK', label: 'Drawback' },
+  ...someRegimes('HOME_USE', 'TEMP_ADMISSION', 'TEMP_IMPORT', 'FREE_ZONE', 'ECONOMIC_ZONE', 'DRAWBACK'),
   { value: 'QIZ', label: 'QIZ' },
 ]
 export const ANY_REGIME = { value: 'ANY', label: 'Any regime' }
-/** Transit and re-export have no treatment of their own, and still stand in the list of what is owed */
-export const ALL_REGIMES = [
-  ...REGIMES,
-  { value: 'TRANSIT', label: 'Transit' },
-  { value: 'RE_EXPORT', label: 'Re-export' },
-]
+/** Every regime of a declaration, and the word of the older rules */
+export const ALL_REGIMES: Opt[] = [...DECLARED, { value: 'QIZ', label: 'QIZ' }]
 export const ACCOUNTING: Opt[] = [
   { value: 'COST_OF_GOODS', label: 'Cost of the goods' },
   { value: 'EXPENSE', label: 'Expense' },
@@ -217,5 +209,5 @@ export const MODULES: Opt[] = [
   { value: 'TAD', label: 'Temporary admission' },
   { value: 'FZN', label: 'Free zone' },
   { value: 'EZN', label: 'Economic zone' },
-  { value: 'TMP', label: 'Temporary import' },
+  { value: 'TMP', label: 'Temporary release' },
 ]
