@@ -653,6 +653,21 @@ export const support = (l: Pick<LineForm, 'basis' | 'rate_pct' | 'addition' | 'd
 
 export const colorOf = (daysLeft: number) => (daysLeft < 0 ? 'red' : daysLeft <= 30 ? 'orange' : 'sec')
 
+/** The period a last day is in, by the days that are left (cst.fn_last_day_level). A reminder only: it never moves the day. */
+const LEVELS: [number, string][] = [
+  ...([
+    [-1, 'Escalation'],
+    [1, 'Immediate action'],
+    [7, 'Critical'],
+    [15, 'Warning'],
+  ] satisfies [number, string][]),
+  ...([
+    [30, 'Attention'],
+    [60, 'Planning'],
+  ] satisfies [number, string][]),
+]
+export const levelOf = (left: number) => LEVELS.find(([most]) => left <= most)?.[1] ?? 'Advance notification'
+
 /** "30, 7 and 1" as whole numbers; null when something else than numbers was typed */
 export function daysOf(typed: string): number[] | null {
   const parts = typed.split(/[\s,;،]+/).filter(Boolean)

@@ -82,3 +82,4 @@ inspections by authorities | 95 | ^(public\.fn_authority_(home|scope|scope_save|
 customs finance | 95 | ^(public\.fn_finance_(home|rules|file|figures_save|pay|pay_undo|value_save|hs_save|rule_save|usual_kinds)|cst\.(fn_(remedies|tariff_version|estimate_taxes|declaration_said|tax_currency|tax_fx|figures|finance_declaration|line_values|payment_first|payment_sum)|trg_version)|goods_services\.fn_(lcm_lots|lcm_add_part|usual_kinds))$
 compliance and disputes | 95 | ^(public\.fn_(compliance_register|dispute_(save|step)|finding_save)|cst\.(fn_(register|compliance_person)|trg_dispute_number))$
 reconciliation | 95 | ^(public\.fn_(reconciliation|guarantee_statement_save)|cst\.fn_(guarantee_used|reconciliation_rows|reconciliation_on))$
+dashboard | 95 | ^(public\.fn_(key_figures|customs_report)|cst\.fn_(key_figures|report_(days|lists|sums)|egp_rates|agreement_lines|last_day_level))$

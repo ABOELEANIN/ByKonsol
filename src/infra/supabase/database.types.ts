@@ -4329,6 +4329,14 @@ export type Database = {
         }
         Returns: string
       }
+      fn_customs_report: {
+        Args: {
+          p_code: string | null
+          p_from: string | null
+          p_to: string | null
+        }
+        Returns: JsonResult
+      }
       fn_customs_start: {
         Args: {
           p_shipment: string | null
@@ -6185,6 +6193,13 @@ export type Database = {
       }
       fn_jobs_home: {
         Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_key_figures: {
+        Args: {
+          p_from: string | null
+          p_to: string | null
+        }
         Returns: JsonResult
       }
       fn_last_day_setting_save: {

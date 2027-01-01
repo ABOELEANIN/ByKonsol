@@ -666,6 +666,8 @@ fn_lca_save(p jsonb)>uuid
 fn_lca_step(p jsonb)>void
 fn_qiz_check_save(p jsonb)>void
 fn_tower_home()>jsonb
+fn_key_figures(p_from date, p_to date)>jsonb
+fn_customs_report(p_code text, p_from date, p_to date)>jsonb
 fn_trace_export(p_consumption bigint)>jsonb
 fn_trace_home(p_find text DEFAULT NULL::text)>jsonb
 fn_trace_lot(p_item text, p_lot text)>jsonb

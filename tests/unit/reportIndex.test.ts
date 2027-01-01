@@ -12,9 +12,9 @@ const words = readdirSync('src/features', { recursive: true, encoding: 'utf8' })
   .join('\n')
 
 describe('the list of all reports', () => {
-  it('names the 35 reports, each once', () => {
-    expect(REPORTS.map(r => r.nr)).toEqual(Array.from({ length: 35 }, (_, i) => i + 1))
-    expect(new Set(REPORTS.map(r => r.name)).size).toBe(35)
+  it('names the 51 reports, each once', () => {
+    expect(REPORTS.map(r => r.nr)).toEqual(Array.from({ length: 51 }, (_, i) => i + 1))
+    expect(new Set(REPORTS.map(r => r.name)).size).toBe(51)
   })
   it.each(REPORTS)('$nr $name has a page, a tab, a function, tests and an owner that exist', r => {
     const page = r.page.startsWith('/reports/') ? '/reports/[view]' : r.page

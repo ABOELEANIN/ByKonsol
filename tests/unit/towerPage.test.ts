@@ -8,11 +8,12 @@ const { client, printed } = vi.hoisted(() => ({ client: { db: {} as object }, pr
 vi.mock('@/infra/supabase/client', () => ({ createClient: () => client.db }))
 vi.mock('@/features/documents/lib/printReport', async real => ({ ...(await real<object>()), printReport: printed }))
 import { TowerClient } from '@/features/tower'
+import { FIGURES, type KeyFigure, unknownOf, valuesOf } from '@/features/tower/lib/figures'
 import { AREAS, linesOf, report, type Home } from '@/features/tower/lib/tower'
 
 let page: Awaited<ReturnType<typeof partOf<object>>>
+let server: ReturnType<typeof fakeDb>
 beforeEach(() => void vi.clearAllMocks())
-afterEach(() => page.leave())
 
 const port = { direction: 'IMPORT' as const, declarations: 4, dwell: 0, dwell_days: null, fees: null }
 const HOME: Home = {
@@ -49,14 +50,62 @@ const HOME: Home = {
     { kind: 'ORIGIN', what: 'EUR-1', due: '2027-06-10', days_left: 167 },
   ],
 }
-async function open(home: unknown = HOME) {
-  client.db = fakeDb({ 'rpc.fn_tower_home': home }).db
+const figure = (kind: string, more: Partial<KeyFigure> = {}): KeyFigure => ({
+  ...{ kind, amount: null, currency: null, n: 0, unknown: 0, ...more },
+})
+const KNOWN: KeyFigure[] = [
+  figure('FILES', { n: 12 }),
+  figure('CLEARANCE_HOURS', { amount: 31.5, n: 4 }),
+  figure('PORT_DAYS'),
+  figure('OVERDUE', { n: 3 }),
+  figure('OVERDUE', { amount: 700, currency: 'EGP', n: 1 }),
+  figure('DUTY_PAID', { amount: 1500, currency: 'EGP', n: 2, unknown: 1 }),
+  figure('DUTY_PAID', { amount: 20, currency: 'USD', n: 1 }),
+  figure('VARIANCE', { amount: -4.2, n: 6 }),
+]
+async function open(home: unknown = HOME, figures: unknown = KNOWN) {
+  server = fakeDb({ 'rpc.fn_tower_home': home, 'rpc.fn_key_figures': figures })
+  client.db = server.db
   page = await partOf(TowerClient, {})
 }
 
+describe('a key figure', () => {
+  const of = (kind: string) => FIGURES.find(f => f.kind === kind)!
+  it('is one of eighteen, and never zero when its data is missing', () => {
+    expect(new Set(FIGURES.map(f => f.kind)).size).toBe(18)
+    for (const kind of ['PORT_DAYS', 'PENALTIES', 'BROKER']) expect(valuesOf(of(kind), KNOWN)).toEqual([])
+    expect(valuesOf(of('FILES'), [figure('FILES')])).toEqual([{ value: '0', unit: '' }])
+  })
+  it('has its unit, and each currency without a rate its own line', () => {
+    expect(valuesOf(of('CLEARANCE_HOURS'), KNOWN)).toEqual([{ value: '31.5', unit: 'hours' }])
+    expect(valuesOf(of('VARIANCE'), KNOWN)).toEqual([{ value: '-4.2', unit: '%' }])
+    expect(valuesOf(of('DUTY_PAID'), KNOWN).map(v => `${v.value} ${v.unit}`)).toEqual(['1,500.00 EGP', '20.00 USD'])
+    expect(valuesOf(of('OVERDUE'), KNOWN).map(v => v.value)).toEqual(['3', '700.00'])
+    expect(unknownOf(of('DUTY_PAID'), KNOWN)).toBe(1)
+  })
+})
+describe('the tab KEY FIGURES', () => {
+  afterEach(() => page.leave())
+  it('opens first, for a period a person chooses', async () => {
+    await open()
+    for (const word of ['Active customs files', '12', 'Not available yet', '1 without an amount'])
+      expect(page.text()).toContain(word)
+    expect(server.last('rpc.fn_key_figures', 'call')).toMatchObject({ p_from: expect.stringMatching(/-01-01$/) })
+    await page.type('2026-02-01', 'input[type=date]')
+    expect(server.last('rpc.fn_key_figures', 'call')).toMatchObject({ p_from: '2026-02-01' })
+  })
+  it('says why there is no answer', async () => {
+    await open(HOME, { error: { message: 'Not allowed here' } })
+    expect(page.text()).toContain('Not allowed here')
+  })
+})
+
 describe('the control tower', () => {
+  afterEach(() => page.leave())
+
   it('shows every amount by its own kind and currency, and adds none of them', async () => {
     await open()
+    await page.press('OPEN AMOUNTS')
     const text = page.text()
     for (const word of ['5,000.00 EGP', '100.00 USD', '2 without an amount', '6,000.00 EGP', '2,500.00 EGP', '1 late'])
       expect(text).toContain(word)
@@ -79,7 +128,9 @@ describe('the control tower', () => {
     await open()
     await page.press('LAST DAYS')
     const cells = [...page.at.querySelectorAll('td')].map(td => td.textContent)
-    expect(cells).toEqual(expect.arrayContaining(['ST-1', '-5', 'DRW-1', '16', '167']))
+    expect(cells).toEqual(
+      expect.arrayContaining(['ST-1', '-5', 'Escalation', 'DRW-1', '16', 'Attention', '167', 'Advance notification']),
+    )
   })
 
   it('names what stands without the approval of one of the two authorities', async () => {

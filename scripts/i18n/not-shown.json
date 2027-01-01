@@ -73,7 +73,11 @@
       "to_addresses.cs.{\"{a}\"}",
       "cc_addresses.cs.{\"{a}\"}",
       "COURT",
-      "FINDING"
+      "FINDING",
+      "MONEY",
+      "WORD",
+      "AGREEMENTS",
+      "PENALTIES"
     ]
   },
   "instructions for the AI service": {

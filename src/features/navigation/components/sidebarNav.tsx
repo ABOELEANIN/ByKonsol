@@ -255,6 +255,12 @@ export const navItems: NavItem[] = [
     roles: ['super_admin', 'portal_admin', 'logistics_manager'],
   },
   {
+    href: '/customs/reports',
+    label: 'CUSTOMS REPORTS',
+    icon: '☰',
+    roles: ['super_admin', 'portal_admin', 'logistics_manager'],
+  },
+  {
     href: '/customs/trace',
     label: 'MATERIAL TRACE',
     icon: '⚖',
@@ -440,7 +446,12 @@ export const GROUPS: Group[] = [
     color: '#10B981',
     items: byHref(navItems, '/customs/finance', '/customs/landed-cost', '/customs/cost-adjustments', '/customs/books'),
   },
-  { key: 'reports', label: 'REPORTS', color: '#22C55E', items: byHref(reportItems, '/reports/list', '/reports/lines') },
+  {
+    key: 'reports',
+    label: 'REPORTS',
+    color: '#22C55E',
+    items: [...byHref(reportItems, '/reports/list', '/reports/lines'), ...byHref(navItems, '/customs/reports')],
+  },
   {
     key: 'shipment-reports',
     label: 'SHIPMENT REPORTS',
