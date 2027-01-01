@@ -13566,6 +13566,8 @@ test('places: a vendor in a free zone, a site in a zone, a purchase without an A
   await page.goto('/external-organizations')
   await expect(main.getByText('Hansa Line (LSP) (FRG)').first()).toBeVisible()
   await expect(main.getByText('Zone Mill (FZN)').first()).toBeVisible()
+  // so does the organization itself, from its operating regime (docs/adr/0118)
+  await expect(page.getByText('Area Trading (MNL)').first()).toBeVisible()
 
   // one site of the own organization is in another area
   await page.goto('/settings?open=company-profile')
