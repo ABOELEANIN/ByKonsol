@@ -7,6 +7,7 @@ import { giveWork } from '../data/provider'
 import { useChange, type Change } from '../hooks/useChange'
 import { STEPS, type Work } from '../lib/provider'
 import { Box, Moment, Said } from './parts'
+import { Payers } from './Payers'
 
 type Slot = 'TRUCKING' | 'CLEARANCE'
 const SLOTS: Record<'MAIN' | Slot, string> = {
@@ -144,6 +145,7 @@ export default function WorkCard({ shipmentId, work }: { shipmentId: string; wor
       <Part slot="MAIN" {...m} />
       <Part slot="TRUCKING" {...m} />
       <Part slot="CLEARANCE" {...m} />
+      <Payers {...m} />
       <Hint>
         Reported by the service providers. It changes neither your customs file nor the dates of the shipment.
       </Hint>

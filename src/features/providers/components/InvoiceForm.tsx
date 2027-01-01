@@ -17,7 +17,7 @@ import { Box, Fact, pad } from './parts'
 type Props = {
   invoice?: Invoice
   customer: string
-  /** The job whose prices and costs come along at first */
+  /** The job whose prices come along at first */
   job?: string
   close: () => void
   saved: (now: Invoice) => void
@@ -34,7 +34,7 @@ function LineBoxes({ l, form, jobs, set, drop }: LineProps) {
       </Td>
       <Td style={{ minWidth: 220 }}>
         <Box name="Service" value={l.description} set={box('description')} max={300} />
-        {l.cost && <Hint>Money paid out for the customer</Hint>}
+        {l.cost && <Hint>Delete this line: money paid for the customer goes on a claim request</Hint>}
       </Td>
       <Td style={{ minWidth: 90 }}>
         {l.cost ? <Value>{l.qty}</Value> : <Box name="Quantity" value={l.qty} set={box('qty')} type="number" />}
@@ -64,7 +64,7 @@ function LineBoxes({ l, form, jobs, set, drop }: LineProps) {
 }
 type LineProps = { l: FormLine; form: Form; jobs: Billable[]; set: (l: FormLine) => void; drop: () => void }
 
-/** Chooses a job, whose agreed prices and money paid out become lines */
+/** Chooses a job, whose agreed prices become lines */
 function AddJob({ jobs, add }: { jobs: Billable[]; add: (j: Billable) => void }) {
   const [id, setId] = useState('')
   const job = jobs.find(j => j.id === id)
@@ -142,7 +142,7 @@ function start({ invoice, customer, job }: Props, jobs: Billable[]): Form {
   const form = emptyForm(customer)
   const from = jobs.find(j => j.id === job)
   if (!from) return form
-  const currency = from.prices[0]?.currency ?? from.costs[0]?.currency ?? form.currency
+  const currency = from.prices[0]?.currency ?? form.currency
   return { ...form, currency, lines: linesOf(from, currency, []) }
 }
 

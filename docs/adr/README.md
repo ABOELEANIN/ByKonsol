@@ -105,5 +105,6 @@ supersedes it.
 | [0097](0097-customs-file-opens-with-the-shipment.md)                 | The customs file opens with the shipment, and Customs authorizes an import before its booking                                   | Accepted |
 | [0098](0098-no-data-is-typed-twice.md)                               | No data is typed twice, and a submitted declaration keeps its values                                                            | Accepted |
 | [0106](0106-signs-abroad-and-logistics.md)                           | The name of an external organization also says (LSP) for a logistics service provider and (FRG) for one abroad                  | Accepted |
+| [0108](0108-claim-requests-for-tariff-charges.md)                    | Tariff charges that a service provider paid are claimed back with a claim request, not with an invoice                          | Accepted |
 
 Template: copy [`template.md`](template.md).

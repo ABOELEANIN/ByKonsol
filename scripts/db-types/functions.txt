@@ -801,6 +801,9 @@ fn_file_stock()>jsonb
 fn_file_next(p_file uuid)>uuid
 fn_my_provider_kinds()>text[]
 fn_provider_home(p_kind text)>jsonb
+fn_provider_receipt_save(p_cost uuid, p jsonb)>jsonb
+fn_claim_decide(p_claim uuid, p_refused jsonb DEFAULT '{}'::jsonb)>jsonb
+fn_shipment_tariff_payer(p_shipment uuid, p_item text, p_slot text)>jsonb
 fn_provider_job(p_job uuid)>jsonb
 fn_provider_job_answer(p_job uuid, p_yes boolean, p_why text DEFAULT NULL::text)>jsonb
 fn_provider_job_save(p_job uuid, p jsonb)>jsonb

@@ -9,7 +9,7 @@ export default async function ProviderBillPage(props: { params: Promise<{ id: st
   const { id } = await props.params
   if (!(await getMe())) redirect('/login')
   const invoice = recordOf<Invoice>(found(await providerInvoice(await createClient(), id)))
-  if (invoice?.side !== 'CUSTOMER') notFound()
+  if (invoice?.side !== 'CUSTOMER' || invoice.kind !== 'INVOICE') notFound()
   return (
     <InvoicePage key={invoice.id} first={invoice} above={['/provider-invoices', 'INVOICES OF SERVICE PROVIDERS']} />
   )

@@ -578,10 +578,13 @@ twice manager approver "t.pv_give('CLEARANCE', 'T-BROKE', null, 'L-AIR')"
 q "select t.ok('two at once', 'the clearance of a shipment is given once', (select count(*) = 1 from ops.provider_job j where j.shipment_id = t.id('L-AIR') and j.slot = 'CLEARANCE' and j.status = 'NEW'), '$(err)')" >/dev/null
 twice broke_person broke_two "t.pv_pstep('CLEARANCE', '{\"code\": \"INSPECTED\"}')"
 q "select t.ok('two at once', 'a step of a job is reported once', (select count(*) = 1 from ops.provider_job_event e where e.job_id = t.pv_job('L-1ST', 'CLEARANCE') and e.code = 'INSPECTED') and $(says 'entered already'), '$(err)')" >/dev/null
-q "select t.as_person('broke_person'); select t.do(t.pv_pcost('CLEARANCE', '{\"description\": \"RACE\", \"amount\": 70, \"rebill\": true}')); select t.keep('race_cost', (select c.id from ops.provider_cost c where c.description = 'RACE'))" >/dev/null
-twice broke_person broke_two "t.pv_bill(jsonb_build_array(t.pv_bill_line('CLEARANCE', jsonb_build_object('cost', t.id('race_cost'), 'price', 70, 'tax', 0))))"
-q "select t.ok('two at once', 'money paid out is on one invoice only', (select count(*) = 1 from ops.provider_invoice_line l where l.cost_id = t.id('race_cost')) and $(says 'on an invoice'), '$(err)')" >/dev/null
-q "select t.keep('race_bill', (select l.invoice_id from ops.provider_invoice_line l where l.cost_id = t.id('race_cost')))" >/dev/null
+q "select t.as_person('broke_person'); select t.do(t.pv_pcost('CLEARANCE', '{\"description\": \"RACE\", \"amount\": 70, \"rebill\": true, \"node\": \"POD\", \"paper\": \"R\"}')); select t.keep('race_cost', (select c.id from ops.provider_cost c where c.description = 'RACE'))" >/dev/null
+twice broke_person broke_two "t.cl_bill(jsonb_build_array(t.cl_line('race_cost', 70)))"
+q "select t.ok('two at once', 'money paid for a customer is on one claim request only', (select count(*) = 1 from ops.provider_invoice_line l where l.cost_id = t.id('race_cost')) and $(says 'claimed already'), '$(err)')" >/dev/null
+q "select t.as_person('broke_person'); select public.fn_provider_receipt_save(t.id('race_cost'), jsonb_build_object('paper', 'R', 'path', t.cl_file(), 'file', 'r.pdf')); select t.keep('race_claim', (select l.invoice_id from ops.provider_invoice_line l where l.cost_id = t.id('race_cost'))); select public.fn_provider_invoice_send(t.id('race_claim'))" >/dev/null
+twice manager approver "format('select public.fn_claim_decide(%L)', t.id('race_claim'))"
+q "select t.ok('two at once', 'a claim request is decided once', (select i.status = 'ACCEPTED' from ops.provider_invoice i where i.id = t.id('race_claim')) and $(says 'answered already'), '$(err)')" >/dev/null
+q "select t.as_person('broke_person'); select t.keep('race_bill', t.do(t.pv_bill(jsonb_build_array(t.pv_bill_line('CLEARANCE'))))::uuid)" >/dev/null
 twice broke_person broke_two "t.pv_on_inv('invoice_send', 'race_bill')"
 q "select t.ok('two at once', 'an invoice to a customer is sent once', (select i.status = 'SENT' from ops.provider_invoice i where i.id = t.id('race_bill')) and $(says 'sent already'), '$(err)')" >/dev/null
 twice manager approver "t.pv_on_inv('bill_decide', 'race_bill', ', true')"

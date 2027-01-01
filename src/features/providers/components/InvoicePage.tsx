@@ -10,16 +10,17 @@ import { Card, grid, Hint, RecordWindow, Table, Typed, Value, Word } from '@/sha
 import { cancelInvoice, decideBill, dropInvoice, savePayment, sendInvoice, undoPayment } from '../data/provider'
 import { useChange, type Change } from '../hooks/useChange'
 import type { Invoice, Line } from '../lib/invoice'
-import { INVOICE_STATUS, money } from '../lib/provider'
+import { money, PAPERS, stateOf } from '../lib/provider'
 import { InvoiceForm } from './InvoiceForm'
 import { link } from './JobsTab'
 import { Box, Data, Fact, Moment, Money, pad, Said } from './parts'
 
 type Props = { i: Invoice; busy: boolean; change: Change }
 
-/** What the service provider can do with its invoice */
-function ProviderActions({ i, busy, change, edit }: Props & { edit: () => void }) {
+/** What the service provider can do with its invoice or claim request */
+export function ProviderActions({ i, busy, change, edit }: Props & { edit: () => void }) {
   const router = useRouter()
+  const claim = i.kind === 'CLAIM'
   if (i.status === 'DRAFT')
     return (
       <>
@@ -37,7 +38,12 @@ function ProviderActions({ i, busy, change, edit }: Props & { edit: () => void }
         >
           DELETE THE DRAFT
         </Btn>
-        <Btn disabled={busy} onClick={() => void change(db => sendInvoice(db, { p_invoice: i.id }), 'Invoice sent')}>
+        <Btn
+          disabled={busy}
+          onClick={() =>
+            void change(db => sendInvoice(db, { p_invoice: i.id }), claim ? 'Claim request sent' : 'Invoice sent')
+          }
+        >
           SEND TO THE CUSTOMER
         </Btn>
       </>
@@ -46,10 +52,10 @@ function ProviderActions({ i, busy, change, edit }: Props & { edit: () => void }
   const cancel = async (why: string) => {
     const { ok, data } = await change(
       db => cancelInvoice(db, { p_invoice: i.id, p_why: why }),
-      'Invoice cancelled',
+      claim ? 'Claim request cancelled' : 'Invoice cancelled',
       false,
     )
-    if (ok) router.push(`/provider/invoices/${String(data)}`)
+    if (ok) router.push(`${PAPERS[i.kind].path}/${String(data)}`)
     return ok
   }
   return <ReasonButton busy={busy} run={cancel} label="CANCEL AND CORRECT" />
@@ -159,7 +165,7 @@ function Sheet({ i }: { i: Invoice }) {
 }
 
 /** The money that came in; the service provider writes it down */
-function Payments({ i, busy, change }: Props) {
+export function Payments({ i, busy, change }: Props) {
   const empty = { on: todayIso(), amount: '', reference: '' }
   const [f, setF] = useState<typeof empty | null>(null)
   const set = (k: keyof typeof empty) => (v: string) => setF(x => x && { ...x, [k]: v })
@@ -223,7 +229,7 @@ function Payments({ i, busy, change }: Props) {
   )
 }
 
-const PRINT = `@media print{body *{visibility:hidden}.byk-invoice,.byk-invoice *{visibility:visible;color:#000!important;background:#fff!important}.byk-invoice{position:absolute;inset:0 0 auto 0}}`
+export const PRINT = `@media print{body *{visibility:hidden}.byk-invoice,.byk-invoice *{visibility:visible;color:#000!important;background:#fff!important}.byk-invoice{position:absolute;inset:0 0 auto 0}}`
 
 /** One invoice, for the service provider that wrote it and for its customer */
 export function InvoicePage({ first, above }: { first: Invoice; above: [href: string, name: string] }) {
@@ -238,7 +244,7 @@ export function InvoicePage({ first, above }: { first: Invoice; above: [href: st
       <Crumbs above={[above]} here={name} color={C.blue} />
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'center', marginBottom: 18 }}>
         <PageName sub={<Value>{i.side === 'PROVIDER' ? i.customer : i.provider}</Value>}>{name}</PageName>
-        <Said of={INVOICE_STATUS[i.status]} />
+        <Said of={stateOf(i)} />
         <span style={{ marginInlineStart: 'auto', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           {i.side === 'CUSTOMER' && <CustomerActions {...m} />}
           {i.side === 'PROVIDER' && !editing && <ProviderActions {...m} edit={() => setEditing(true)} />}

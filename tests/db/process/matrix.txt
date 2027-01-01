@@ -1276,8 +1276,8 @@ Report a step of a job | history | who did it: report a step of a job
 Write an invoice to a customer | works | provider invoices: net, tax and total
 Write an invoice to a customer | wrong input | provider invoices: a line for a job of somebody else
 Write an invoice to a customer | no right | provider invoices: and writes no invoice
-Write an invoice to a customer | two at once | two at once: money paid out is on one invoice only
-Write an invoice to a customer | again | provider invoices: a cost is invoiced once
+Write an invoice to a customer | two at once | two at once: money paid for a customer is on one claim request only
+Write an invoice to a customer | again | claim requests: money is claimed once
 Write an invoice to a customer | breaks off halfway | halfway: write an invoice to a customer: nothing of it stays
 Write an invoice to a customer | works afterwards | afterwards: write an invoice to a customer
 Write an invoice to a customer | history | who did it: write an invoice to a customer
@@ -1289,6 +1289,22 @@ Send an invoice to a customer | again | provider invoices: sent once
 Send an invoice to a customer | breaks off halfway | halfway: send an invoice to a customer: nothing of it stays
 Send an invoice to a customer | works afterwards | afterwards: send an invoice to a customer
 Send an invoice to a customer | history | who did it: send an invoice to a customer
+Send a claim request | works | claim requests: it has numbers of its own
+Send a claim request | wrong input | claim requests: a line without its receipt
+Send a claim request | no right | claim requests: another provider changes no receipt
+Send a claim request | two at once | two at once: money paid for a customer is on one claim request only
+Send a claim request | again | claim requests: its receipts stay then
+Send a claim request | breaks off halfway | halfway: send a claim request: nothing of it stays
+Send a claim request | works afterwards | afterwards: send a claim request
+Send a claim request | history | who did it: send a claim request
+Decide a claim request | works | claim requests: one line is refused, only the other one is owed
+Decide a claim request | wrong input | claim requests: a refusal needs its reason
+Decide a claim request | no right | claim requests: Purchasing decides none
+Decide a claim request | two at once | two at once: a claim request is decided once
+Decide a claim request | again | claim requests: decided once
+Decide a claim request | breaks off halfway | halfway: decide a claim request: nothing of it stays
+Decide a claim request | works afterwards | afterwards: decide a claim request
+Decide a claim request | history | who did it: decide a claim request
 Answer the invoice of a service provider | works | provider invoices: paid in two parts it is paid
 Answer the invoice of a service provider | wrong input | provider invoices: a dispute needs a reason
 Answer the invoice of a service provider | no right | provider invoices: and accepts none

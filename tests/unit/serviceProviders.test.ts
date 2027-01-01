@@ -41,6 +41,7 @@ const bill = (more: Partial<InvoiceRow>) =>
   }) as InvoiceRow
 const home = (jobs: JobRow[], invoices: InvoiceRow[] | null): Home => ({ money: !!invoices, jobs, invoices })
 
+const paid = { supplier: null, paper: null, on: '2026-12-20' }
 const billable: Billable = {
   ...{ id: 'j1', no: 'TRK-0001', ref: 'S-1', status: 'DONE', invoiced: null },
   prices: [
@@ -57,19 +58,18 @@ const billable: Billable = {
     },
   ],
   costs: [
-    { id: 'c', description: 'Toll', amount: 250.5, currency: 'EGP' },
-    { id: 'd', description: 'Terminal', amount: 10, currency: 'USD' },
+    { ...paid, id: 'c', description: 'Toll', amount: 250.5, currency: 'EGP' },
+    { ...paid, id: 'd', description: 'Terminal', amount: 10, currency: 'USD' },
   ],
 }
 
 describe('the invoice of a service provider', () => {
-  it('a job brings its agreed prices and the money paid out, in the currency of the invoice', () => {
+  it('a job brings its agreed prices in the currency of the invoice; money paid for the customer is claimed', () => {
     const lines = linesOf(billable, 'EGP', [])
     expect(lines.map(l => [l.description, l.qty, l.price, l.tax, l.key, l.cost])).toEqual([
       ['Truck · TRC', '2', '4500', '', 'a', ''],
-      ['Toll', '1', '250.5', '0', '', 'c'],
     ])
-    expect(linesOf(billable, 'USD', []).map(l => l.description)).toEqual(['Sea freight', 'Terminal'])
+    expect(linesOf(billable, 'USD', []).map(l => l.description)).toEqual(['Sea freight'])
   })
   it('what is on the invoice already does not come twice; then one empty line of the job comes', () => {
     const there = linesOf(billable, 'EGP', [])

@@ -49,7 +49,7 @@ function Amounts({ s }: { s: Settlement }) {
 function Payments({ m, s }: Shown) {
   if (!s.payments.length) return <Empty>Nothing was paid yet.</Empty>
   return (
-    <Table heads={['PAID ON', 'RECEIPT', ...AMOUNTS.map(a => a.label.toUpperCase()), 'BY', '']}>
+    <Table heads={['PAID ON', 'PAYMENT RECEIPT', ...AMOUNTS.map(a => a.label.toUpperCase()), 'BY', '']}>
       {s.payments.map(p => (
         <tr key={p.id} style={{ opacity: p.undone_why ? 0.6 : 1 }}>
           <Td style={nowrap}>

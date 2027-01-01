@@ -1,19 +1,21 @@
 import Link from 'next/link'
 import { C, Empty, Td } from '@/shared/ui/kit'
 import { nowrap, Table, Value, Word } from '@/shared/ui/register'
-import { INVOICE_STATUS, type InvoiceRow } from '../lib/provider'
+import { PAPERS, stateOf, type InvoiceRow, type PaperKind } from '../lib/provider'
 import { link } from './JobsTab'
 import { Data, Money, Said } from './parts'
 
 const NAMES = { provider: 'CUSTOMER', customer: 'SERVICE PROVIDER' }
-/** The invoices of a service provider, or the ones that came to a customer */
-export function InvoicesTable({ rows, side }: { rows: InvoiceRow[]; side: 'provider' | 'customer' }) {
-  const base = side === 'provider' ? '/provider/invoices' : '/provider-invoices'
-  if (!rows.length) return <Empty>No invoices yet</Empty>
+type Props = { rows: InvoiceRow[]; side: 'provider' | 'customer'; kind?: PaperKind }
+/** The invoices or claim requests of a service provider, or the ones that came to a customer */
+export function InvoicesTable({ rows, side, kind = 'INVOICE' }: Props) {
+  const w = PAPERS[kind]
+  const base = side === 'provider' ? w.path : w.bills
+  if (!rows.length) return <Empty>{w.none}</Empty>
   return (
     <Table
-      list={`${side}-invoices`}
-      heads={['INVOICE', NAMES[side], 'SHIPMENTS', 'DAY', 'TO PAY UNTIL', 'STATE', 'TOTAL', 'PAID', 'STILL OPEN']}
+      list={`${side}-${kind === 'CLAIM' ? 'claim-requests' : 'invoices'}`}
+      heads={[w.one, NAMES[side], 'SHIPMENTS', 'DAY', 'TO PAY UNTIL', 'STATE', 'TOTAL', 'PAID', 'STILL OPEN']}
     >
       {rows.map(i => (
         <tr key={i.id}>
@@ -29,7 +31,7 @@ export function InvoicesTable({ rows, side }: { rows: InvoiceRow[]; side: 'provi
           <Data>{i.issued}</Data>
           <Data color={i.late ? C.red : undefined}>{i.due}</Data>
           <Td>
-            <Said of={INVOICE_STATUS[i.status]} />
+            <Said of={stateOf(i)} />
           </Td>
           <Money of={i.total} currency={i.currency} />
           <Money of={i.paid} currency={i.currency} />
