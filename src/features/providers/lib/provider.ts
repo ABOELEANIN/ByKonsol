@@ -105,7 +105,7 @@ export type JobRow = {
   booking: string | null
 }
 export type InvoiceStatus = 'DRAFT' | 'SENT' | 'ACCEPTED' | 'DISPUTED' | 'CANCELLED' | 'PAID'
-export const INVOICE_STATUS: Record<InvoiceStatus, [word: string, color: string]> = {
+const INVOICE_STATUS: Record<InvoiceStatus, [word: string, color: string]> = {
   DRAFT: ['DRAFT', C.faint],
   SENT: ['SENT', C.blue],
   ACCEPTED: ['ACCEPTED', C.purple],

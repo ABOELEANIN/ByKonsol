@@ -204,7 +204,7 @@ select t.ok('provider invoices', 'a payment that came back is open again', t.pv_
 -- ---------- CLAIM REQUEST: tariff charges that a provider pays for the customer (docs/adr/0107) ----------
 reset role;
 insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status, is_service) select g.organization_uid, 'SRV-NFZ', 'Customs platform fee', g.type_code, g.base_uom, 'DRAFT', true from goods_services.goods_services g where g.organization_uid = core.tenant_org(t.id('NILE')) and g.item_code = 'SRV-ILAC';
-insert into goods_services.goods_services_service (organization_uid, item_code, svc_row_key, svc_tenant_id) select core.tenant_org(t.id('NILE')), 'SRV-ILAC', v.row_key, v.tenant_id from md.svc v where v.svc_code = 'ILAC' limit 1;
+update goods_services.goods_services_service x set svc_row_key = v.row_key, svc_tenant_id = v.tenant_id from md.svc v where v.svc_code = 'ILAC' and x.organization_uid = core.tenant_org(t.id('NILE')) and x.item_code = 'SRV-ILAC';
 insert into goods_services.charge_type (organization_uid, charge_code, name_ar, name_en, behaviour, basis, effective_from, service_code)
   select core.tenant_org(t.id('NILE')), x.code, x.code, x.code, 'APPORTIONED', 'VALUE', '2020-01-01', x.item from (values ('T_NFZ', 'SRV-NFZ'), ('T_FUEL', 'SRV-IFUL')) x (code, item);
 insert into ops.contract (id, tenant_id, party_kind, party_name, contract_no, valid_from, currency, is_tariff) values
