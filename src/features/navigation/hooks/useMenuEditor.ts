@@ -69,7 +69,7 @@ export function useMenuEditor(flash: (m: string, ok?: boolean) => void) {
     storeNavLayout(null)
     await load()
   }
-  const change = (f: (d: MenuNode[]) => MenuNode[]) => setDraft(d => d && f(d))
+  const change = useCallback((f: (d: MenuNode[]) => MenuNode[]) => setDraft(d => d && f(d)), [])
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved)
   return { cat, draft, dirty, custom, busy, failed, load, change, undo: () => setDraft(saved), save, reset }
 }

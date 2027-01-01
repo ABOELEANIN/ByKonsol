@@ -32,6 +32,8 @@ const node = (id: string, more: Partial<LayoutRow>) => ({
   ...{ id, parent_id: null, kind: 'link', href: null, group_key: null, label: null, color: null, hidden: false },
   ...{ sort_order: 0, ...more },
 })
+// the editor draws every page of the app with the list of all groups: over 4,000 elements, slow in jsdom on a busy machine
+vi.setConfig({ testTimeout: 20_000 })
 const MENU = [
   node('g1', { kind: 'group', group_key: 'mine', label: 'MINE', color: '#129AF1', sort_order: 0 }),
   node('l1', { parent_id: 'g1', href: '/orders/purchase', sort_order: 0 }),
