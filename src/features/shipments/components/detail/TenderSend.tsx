@@ -6,7 +6,8 @@ import { errorText } from '@/shared/lib/format'
 import { Btn } from '@/shared/ui/kit'
 import { LoadSign } from '@/shared/ui/LoadSign'
 import { mailTender, sendTender } from '../../data/shipments'
-import { perName, typeName } from '../../lib/quote'
+import { equipmentName } from '@/shared/lib/equipment'
+import { perName } from '../../lib/quote'
 import {
   carriersOf,
   HOURS,
@@ -64,7 +65,7 @@ function Equipment({ form, set, types }: PartProps & { types: ShipmentTender['ty
           <span translate="no" style={{ fontWeight: 600 }}>
             {e.code}
           </span>{' '}
-          <span style={dim}>{typeName(e.code) || perName(e.basis)}</span>
+          <span style={dim}>{equipmentName(e.code) || perName(e.basis)}</span>
         </Tick>
       ))}
     </div>

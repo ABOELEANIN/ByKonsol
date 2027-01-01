@@ -1,5 +1,7 @@
 /** Pictures the Portal Super Admin uploaded in ICON LIBRARY (public.app_icons). They take the place of the built-in
  *  picture through one style sheet in the page head, so they show for everybody without a release. */
+import { isGraphic } from './mapPictures'
+
 export type OwnIcon = { name: string; updated_at: string }
 
 export const ICON_NAME = /^[a-z][a-z0-9-]{1,59}$/
@@ -16,6 +18,7 @@ export function ownIconsCss(icons: OwnIcon[]): string {
     .map(i => {
       const dark = `url(${ownIconUrl(i, 'dark')})`,
         light = `url(${ownIconUrl(i, 'light')})`
+      if (isGraphic(i.name)) return `:root{--${i.name}:${dark}}`
       const at = `.byk-icon[data-icon=${i.name}]`
       return (
         `${at}{display:inline-block;--icon-dark:${dark}!important;--icon-light:${light}!important}` +
