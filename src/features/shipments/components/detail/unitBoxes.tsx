@@ -3,6 +3,8 @@
 import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { loadLabel } from '@/shared/lib/loadTypes'
+import { isVehicle } from '@/shared/lib/vehicles'
+import { EquipmentCode } from '@/shared/ui/VehicleName'
 import { LoadSign } from '@/shared/ui/LoadSign'
 import { Btn } from '@/shared/ui/kit'
 import { saveContainers } from '../../data/shipments'
@@ -38,7 +40,9 @@ function Line({ u, count, children }: { u: Unit; count: number; children: React.
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12, fontFamily: font, fontSize: 14 }}>
         <LoadSign load={u.code} size={40} />
         <span translate="no" style={{ color: 'var(--byk-dim)' }}>{`${u.n}/${count}`}</span>
-        <span style={{ fontWeight: 700, color: 'var(--byk-text)' }}>{label}</span>
+        <span style={{ fontWeight: 700, color: 'var(--byk-text)' }}>
+          {isVehicle(u.code) ? <EquipmentCode code={u.code} /> : label}
+        </span>
       </div>
       {children}
     </div>

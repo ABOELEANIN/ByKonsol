@@ -1,5 +1,7 @@
 import { Btn, C, Empty, Field, Input, Select, Td } from '@/shared/ui/kit'
 import { Card, grid, Hint, nowrap, num, RecordWindow, Table, Tick, Value, Word } from '@/shared/ui/register'
+import { EquipmentCode } from '@/shared/ui/VehicleName'
+import { VehiclePick } from '@/shared/ui/VehiclePick'
 import { basisName, PRICE_BASES, scopeOf } from '@/shared/lib/priceScope'
 import type { Landed } from '../hooks/useLanded'
 import {
@@ -181,7 +183,6 @@ function PriceSteps({ f, set }: { f: PriceForm; set: Set }) {
 /** The shipments a price is for: nothing chosen means all of them */
 function PriceFits({ f, set, home }: { f: PriceForm; set: Set; home: Home }) {
   const modes = [...new Set(home.sizes.map(s => s.mot))]
-  const sizes = sizesFor(home.sizes, f)
   const truck = f.basis === 'TRUCK'
   const mode = (code: string, on: boolean) =>
     set({ mot_codes: on ? [...f.mot_codes, code] : f.mot_codes.filter(m => m !== code) })
@@ -190,12 +191,18 @@ function PriceFits({ f, set, home }: { f: PriceForm; set: Set; home: Home }) {
       <div style={{ ...grid, marginTop: 12 }}>
         {(truck || f.basis === 'KG' || f.basis === 'M3') && (
           <Field label={truck ? 'TRUCK' : 'WEIGHT OR VOLUME'} required={truck}>
-            <Select
-              value={f.freight_code}
-              onChange={freight_code => set({ freight_code })}
-              options={truck ? sizes : [{ value: '', label: 'Every size' }, ...sizes]}
-              placeholder={truck ? 'Choose a truck' : undefined}
-            />
+            {truck ? (
+              <>
+                {f.freight_code && <EquipmentCode code={f.freight_code} />}
+                <VehiclePick pick={freight_code => set({ freight_code })} />
+              </>
+            ) : (
+              <Select
+                value={f.freight_code}
+                onChange={freight_code => set({ freight_code })}
+                options={[{ value: '', label: 'Every size' }, ...sizesFor(home.sizes, f)]}
+              />
+            )}
           </Field>
         )}
         <Field label="COUNTRY THE GOODS COME FROM">

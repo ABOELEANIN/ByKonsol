@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useLocale, useT } from '@/infra/i18n/client'
 import { equipmentName } from '@/shared/lib/equipment'
 import { loadLabel } from '@/shared/lib/loadTypes'
+import { isVehicle } from '@/shared/lib/vehicles'
+import { EquipmentCode } from '@/shared/ui/VehicleName'
 import { LoadSign } from '@/shared/ui/LoadSign'
 import { AppIcon } from '@/shared/ui/PageIcon'
 import { PickList } from '@/shared/ui/PickList'
@@ -17,6 +19,13 @@ function Line({ code }: { code: string }) {
   const t = useT()
   const locale = useLocale()
   if (!code) return <>{t('All')}</>
+  if (isVehicle(code))
+    return (
+      <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+        <LoadSign load={code} size={26} />
+        <EquipmentCode code={code} />
+      </span>
+    )
   const load = loadLabel(code)
   const name = equipmentName(code)
   return (

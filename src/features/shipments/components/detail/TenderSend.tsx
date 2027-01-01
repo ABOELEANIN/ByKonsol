@@ -4,6 +4,9 @@ import { createClient } from '@/infra/supabase/client'
 import { whyNot } from '@/shared/lib/answers'
 import { errorText } from '@/shared/lib/format'
 import { Btn } from '@/shared/ui/kit'
+import { isVehicle, takesVehicles } from '@/shared/lib/vehicles'
+import { EquipmentCode } from '@/shared/ui/VehicleName'
+import { VehiclePick } from '@/shared/ui/VehiclePick'
 import { LoadSign } from '@/shared/ui/LoadSign'
 import { mailTender, sendTender } from '../../data/shipments'
 import { equipmentName } from '@/shared/lib/equipment'
@@ -55,7 +58,8 @@ function CarrierChoice({ form, set, carriers }: PartProps & { carriers: Shipment
   )
 }
 
-function Equipment({ form, set, types }: PartProps & { types: ShipmentTender['types'] }) {
+type EquipmentProps = PartProps & { types: ShipmentTender['types']; mode: string | null }
+function Equipment({ form, set, types, mode }: EquipmentProps) {
   return (
     <div role="group" aria-label="EQUIPMENT TYPES">
       <div style={head}>EQUIPMENT TYPES</div>
@@ -68,6 +72,14 @@ function Equipment({ form, set, types }: PartProps & { types: ShipmentTender['ty
           <span style={dim}>{equipmentName(e.code) || perName(e.basis)}</span>
         </Tick>
       ))}
+      {typesOf(form)
+        .filter(isVehicle)
+        .map(code => (
+          <Tick key={code} on set={() => set('e:' + code, '')}>
+            <LoadSign load={code} /> <EquipmentCode code={code} />
+          </Tick>
+        ))}
+      {takesVehicles(mode) && <VehiclePick mode={mode ?? undefined} pick={code => set('e:' + code, 'Y')} />}
     </div>
   )
 }
@@ -120,7 +132,7 @@ export function SendTender({ shipmentId, all, tender, onSent }: Props) {
     <div style={{ marginTop: 14 }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '18px 24px' }}>
         <CarrierChoice {...part} carriers={all.carriers} />
-        {tender.freight && <Equipment {...part} types={all.types} />}
+        {tender.freight && <Equipment {...part} types={all.types} mode={all.mot} />}
         <Hours {...part} />
       </div>
       {why && (

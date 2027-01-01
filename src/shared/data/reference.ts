@@ -8,5 +8,8 @@ export const currencies = (db: Db) => db.from('currencies').select('code,name').
 /** public.fn_unlocode_search */
 export const unlocodeSearch = (db: Db, args: RpcArgs<'fn_unlocode_search'>) => db.rpc('fn_unlocode_search', args)
 
+/** public.fn_vehicles */
+export const vehicles = (db: Db) => db.rpc('fn_vehicles')
+
 /** public.fn_set_my_language */
 export const setMyLanguage = (db: Db, args: RpcArgs<'fn_set_my_language'>) => db.rpc('fn_set_my_language', args)

@@ -36,7 +36,9 @@ function GroupCard<T>({ group, card, start, level = 2, wanted }: Props<T>) {
           }}
         >
           <PlusBox open={open} />
-          <span style={{ flex: 1, textTransform: 'uppercase' }}>{t(group.title)}</span>
+          <span style={{ flex: 1, textTransform: 'uppercase' }}>
+            {[group.code, group.title && t(group.title)].filter(Boolean).join('-')}
+          </span>
           <Badge color={missing ? C.amber : C.blue}>{size}</Badge>
         </button>
       </Heading>
@@ -55,7 +57,7 @@ function Inside<T>({ group, card, start }: Props<T>) {
         <div style={{ fontFamily: exo, fontSize: 13, color: C.muted, maxWidth: 820 }}>{t(group.hint)}</div>
       )}
       {group.inner?.map(g => (
-        <GroupCard key={g.title} group={g} card={card} start={start} level={3} />
+        <GroupCard key={g.code ?? g.title} group={g} card={card} start={start} level={3} />
       ))}
       {!!group.items?.length && (
         <ul

@@ -1,6 +1,8 @@
 'use client'
 import { createClient } from '@/infra/supabase/client'
 import { modesOf, truckLabel } from '@/shared/lib/loadTypes'
+import { isVehicle } from '@/shared/lib/vehicles'
+import { EquipmentCode } from '@/shared/ui/VehicleName'
 import { LoadSign } from '@/shared/ui/LoadSign'
 import { PortName } from '@/shared/ui/PortName'
 import { savePlan } from '../../data/shipments'
@@ -16,7 +18,7 @@ function TruckType({ truck }: { truck: string | null }) {
     <Field shown label="TRUCK TYPE">
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
         <LoadSign load={truck} size={30} />
-        <Shown value={truckLabel(truck)} words />
+        {isVehicle(truck) ? <EquipmentCode code={truck} /> : <Shown value={truckLabel(truck)} words />}
       </span>
     </Field>
   )

@@ -38,8 +38,8 @@ it('each room has its own kind of load', () => {
 
 it('only the models that are needed are asked for', () => {
   expect(loadNames('ship-tanker-oil', [item('Oil')])).toEqual([])
-  expect(loadNames('truck-tanker', [item('Oil')])).toEqual([])
-  expect(loadNames('truck-container', [item('Shirts')])).toEqual(['cargo-container-40'])
+  expect(loadNames('truck-trlbft', [item('Oil')])).toEqual([])
+  expect(loadNames('truck-trcisb', [item('Shirts')])).toEqual(['cargo-container-40'])
   expect(loadNames('plane-turboprop', [])).toEqual(['cargo-air-pallet', 'cargo-air-container'])
 })
 

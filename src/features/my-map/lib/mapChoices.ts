@@ -15,7 +15,7 @@ function loadChoices(ships: Ship[], flow: string): CodeChoice[] {
   return loadsAmong([...loadsOf(flow), ...here]).map(({ code }) => ({ code, here: here.includes(code) }))
 }
 
-/** The equipment that fits the flow and the load type, and any other that one of these shipments has */
+/** The equipment that fits the flow and the load type, and any other that one of these shipments has; of the vehicles only those */
 function equipmentChoices(ships: Ship[], flow: string, load: string): CodeChoice[] {
   const here = new Set(ships.flatMap(s => equipmentCodes(s.equipment)))
   const fits = new Set([...equipmentOf(flow, load), ...here])

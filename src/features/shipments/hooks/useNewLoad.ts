@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { recordOf } from '@/shared/lib/answers'
 import { errorText } from '@/shared/lib/format'
+import { fitsMode } from '@/shared/lib/vehicles'
 import { mailLoad, submitLoad } from '../data/load'
 import {
   countryChoices,
@@ -30,7 +31,9 @@ export function useNewLoad(choices: LoadChoices, first?: string) {
 
   const shown = choices.requests.filter(r => passes(r, filter))
   const chosen = shown.filter(r => ids.includes(r.id))
-  const list = choices.equipment[filter.mode] ?? []
+  // the vehicles somebody chose stand under the equipment of the mode
+  const own = Object.keys(typed).filter(code => fitsMode(code, filter.mode))
+  const list = [...(choices.equipment[filter.mode] ?? []), ...own.map(code => ({ code, whole: true }))]
   // a volume or weight starts with that of the requests, until somebody enters another
   const form: Quantities = Object.fromEntries(
     list.map(e => [e.code, typed[e.code] ?? (e.whole ? '' : sumOf(chosen, e.code))]),
