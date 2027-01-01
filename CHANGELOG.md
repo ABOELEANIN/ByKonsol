@@ -7,6 +7,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- An organization that works with the app shows (MNL), (FZN) or (EZN) behind its own name on every page and on My MAP, from its operating regime in COMPANY PROFILE.
 - An own logistics status that the Portal Super Admin added shows on My MAP too, in the lists and on the card of the shipment, with the status of the app below it.
 - An organization without Customs brings the goods of an unloaded foreign inbound shipment into stock on the page WAREHOUSE, with the GRN and lot numbers.
 - A return has MONEY OF THE RETURN: what the goods are worth at the prices of the first order, the credit or debit notes, and when each was paid or set off against another invoice. OPEN STEPS reminds of a missing or open note.
