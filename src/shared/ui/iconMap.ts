@@ -221,7 +221,9 @@ type PictureName = (typeof ICON_NAMES)[number]
  *  uploads the picture there; it then shows everywhere without a release. New page, button or module without a picture:
  *  add a line here. `standIn` is the picture shown until then (without it: the drawn sign at that place, or nothing). */
 type NeededIcon = { name: string; label: string; place: string; standIn?: PictureName }
-export const NEEDED_ICONS = [] as const satisfies readonly NeededIcon[]
+export const NEEDED_ICONS = [
+  { name: 'tariffs', label: 'TARIFFS', place: 'Side menu', standIn: 'contracts-and-tariffs' },
+] as const satisfies readonly NeededIcon[]
 
 export type IconName = PictureName | (typeof NEEDED_ICONS)[number]['name']
 
@@ -258,6 +260,7 @@ export const PAGE_ICONS: Record<string, IconName> = {
   '/wecom': 'wecom',
   '/connections': 'connections',
   '/contracts': 'contracts-and-tariffs',
+  '/tariffs': 'tariffs',
   '/dashboard': 'dashboard',
   '/shipments': 'shipments',
   '/approvals': 'approval',
@@ -338,6 +341,7 @@ export const GROUP_ICONS: Record<string, IconName> = {
   reports: 'reports',
   'shipment-reports': 'reports',
   data: 'my-organization-data',
+  contracts: 'contracts-and-tariffs',
   processes: 'process-setup',
   users: 'organizations-and-users',
   ai: 'artificial-intelligence',

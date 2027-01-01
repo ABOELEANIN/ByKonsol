@@ -7,6 +7,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- Contracts and tariffs are two pages of their own: CONTRACTS for what was agreed with service providers, with service levels, and TARIFFS for what authorities, ports, terminals and carriers charge everybody. Both are in the side menu
+  under CONTRACTS & TARIFFS. A row that was entered on the wrong page can be moved in its window.
 - Every user sets a time zone of their own on ALL SETTINGS, card TIME ZONE SETTINGS. Without a choice it is the time zone of the country of the organization. Dates with an hour are shown and typed in that zone, also in the reports,
   which used the time of Cairo for everybody. A day without an hour is the same day everywhere, and free days, demurrage and storage do not change.
 - The number the app gives a shipment at home (LIN, LOU) is called Local Consignment Number Document, LCND: NIL-LCN-0001 is NIL-LCND-0001 now, for new and existing shipments, in all 12 languages. SHIPMENTS finds

@@ -101,9 +101,9 @@ export function Prices({ m, home }: { m: Landed; home: Home }) {
       <div style={{ padding: '10px 16px' }}>
         <Hint>
           A price is worked out for every consignment that came while its contract was valid. Free days and prices of
-          demurrage stay in CONTRACTS & TARIFFS.
+          demurrage stay in CONTRACTS and TARIFFS.
         </Hint>
-        {!ready && <Hint>Add a contract in CONTRACTS & TARIFFS and a kind of cost first.</Hint>}
+        {!ready && <Hint>Add a contract or tariff and a kind of cost first.</Hint>}
       </div>
       {home.prices.length === 0 ? (
         <Empty>No prices yet.</Empty>

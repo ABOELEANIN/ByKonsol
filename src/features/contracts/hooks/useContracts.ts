@@ -11,12 +11,12 @@ import {
   setContractDocument,
   uploadContractFile,
 } from '../data/contracts'
-import { toSave, type Contract, type ContractForm } from '../lib/contract'
+import { isTariff, toSave, type Contract, type ContractForm } from '../lib/contract'
 
 const safeName = (name: string) => name.replace(/[^A-Za-z0-9._-]/g, '_')
 
-/** The list of contracts, and what can be done with one */
-export function useContracts(flash: (msg: string, ok?: boolean) => void) {
+/** The list of contracts or, with `tariffs`, of tariffs (both are rows of ops.contract), and what can be done with one */
+export function useContracts(flash: (msg: string, ok?: boolean) => void, tariffs: boolean) {
   const db = useMemo(() => createClient(), [])
   const [list, setList] = useState<Contract[] | null>(null)
   const [why, setWhy] = useState('')
@@ -26,8 +26,8 @@ export function useContracts(flash: (msg: string, ok?: boolean) => void) {
   const load = useCallback(async () => {
     const { data, error } = await contracts(db)
     setWhy(error ? errMsg(error) : '')
-    if (!error) setList(rowsOf<Contract>(data))
-  }, [db])
+    if (!error) setList(rowsOf<Contract>(data).filter(c => isTariff(c) === tariffs))
+  }, [db, tariffs])
   useEffect(() => void load(), [load])
 
   /** Runs one change, tells how it ended, and reads the list again. `close` ends the open form with it. */
@@ -54,11 +54,12 @@ export function useContracts(flash: (msg: string, ok?: boolean) => void) {
         setForm(f => f && { ...f, id })
         return saveLevels(db, { p_contract: id, p_levels: data.levels })
       },
-      'Contract saved',
+      tariffs ? 'Tariff saved' : 'Contract saved',
       true,
     )
   }
-  const remove = (id: string) => change(() => deleteContract(db, id), 'Contract deleted', true)
+  const remove = (id: string) =>
+    change(() => deleteContract(db, id), tariffs ? 'Tariff deleted' : 'Contract deleted', true)
   const upload = (c: Contract, file: File) =>
     change(async () => {
       const path = `${c.tenant_id}/contracts/${c.id}/${Date.now()}_${safeName(file.name)}`
@@ -70,6 +71,6 @@ export function useContracts(flash: (msg: string, ok?: boolean) => void) {
     if (error) return flash(errMsg(error), false)
     window.open(data.signedUrl, '_blank', 'noopener')
   }
-  return { list, why, load, form, setForm, busy, save, remove, upload, open }
+  return { tariffs, list, why, load, form, setForm, busy, save, remove, upload, open }
 }
 export type Contracts = ReturnType<typeof useContracts>

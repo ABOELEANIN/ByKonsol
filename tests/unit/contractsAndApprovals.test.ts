@@ -220,7 +220,7 @@ describe('contracts: prices in steps, taxes and service levels', () => {
       ...{ valid_from: '2026-01-01', valid_to: null, doc_path: null, doc_name: null, note: null, may_change: true },
       ...{ is_tariff: true, lines: [], prices: [price, { ...price, price: 50, mots: ['LCL'] }] },
     }
-    await open(ContractsClient, { 'rpc.fn_contracts': [c] }, { tenantId: 't1', isAdmin: false })
+    await open(ContractsClient, { 'rpc.fn_contracts': [c] }, { tenantId: 't1', isAdmin: false, tariffs: true })
     expect(page.text()).toContain('Authority (port, road, customs)')
     expect(page.text().match(/Delivery Order Fees/g)).toHaveLength(1)
     expect(page.text()).toContain('80 USD Consignment FCL')
