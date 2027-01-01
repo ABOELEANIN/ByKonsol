@@ -257,7 +257,7 @@ it('shared shipment: another organization starts its own process, or opens the o
   await has.leave()
 })
 
-it('module badges: the compliance modules that are on stand under the four logistics modules', async () => {
+it('module badges: the modules that are on stand in four groups, each under its own title', async () => {
   vi.useFakeTimers()
   const quiet = vi.spyOn(console, 'log').mockImplementation(() => {})
   const badges = document.body.appendChild(document.createElement('div'))
@@ -270,19 +270,20 @@ it('module badges: the compliance modules that are on stand under the four logis
   server.answers['rpc.fn_modules_get'] = { error: { message: 'Down' } }
   const Split = () => (useModuleBadgeSplit(['/shipments', '/customs']), null)
   const part = await partOf(Split, {})
-  server.answers['rpc.fn_modules_get'] = modules('CST', 'QIZ')
+  await act(async () => vi.dynamicImportSettled()) // the drawing is fetched apart
+  server.answers['rpc.fn_modules_get'] = modules('CST', 'LCM', 'QIZ')
   await act(async () => vi.advanceTimersByTimeAsync(1500)) // asked again by itself
   const words = () => [...badges.firstElementChild!.children].map(x => x.textContent)
   const four = ['LOGISTICS MODULESLOG', 'FOU', 'FIN', 'LOU', 'LIN']
-  expect(words()).toEqual([...four, 'COMPLIANCE MODULESCST', 'QIZ'])
+  expect(words()).toEqual([...four, 'CUSTOMS MODULESCST', 'COMPLIANCE MODULESCMP', 'QIZ', 'FINANCE MODULESFNC', 'LCM'])
   expect(choice.textContent).toBe('FOUFINLOULIN')
   const red = [...badges.querySelectorAll<HTMLElement>('[data-byk-mb="b"]')].filter(x => x.style.borderWidth === '2px')
-  expect(red.map(x => x.textContent)).toEqual(['LOG', 'CST'])
+  expect(red.map(x => x.textContent)).toEqual(['LOG', 'CST', 'CMP', 'FNC'])
   const links = [...badges.querySelectorAll('a')].map(a => `${a.textContent} ${a.getAttribute('href')} ${a.title}`)
-  expect(links).toEqual(['LOG /shipments Logistics', 'CST /customs About CST'])
+  expect(links).toEqual(['LOG /shipments Logistics', 'CST /customs Customs'])
   server.answers['rpc.fn_modules_get'] = modules('QIZ') // nothing counts while Customs is off
   await act(async () => window.dispatchEvent(new Event('byk-modules-changed')))
-  expect(words()).toEqual([...four, 'COMPLIANCE MODULES', '—'])
+  expect(words()).toEqual([...four, 'CUSTOMS MODULES', '—'])
   server.answers['rpc.fn_modules_get'] = { ...modules('CST', 'QIZ'), off: ['FOU'] } // FOU is off for this person
   await act(async () => window.dispatchEvent(new Event('byk-modules-changed')))
   const hidden = [...badges.querySelectorAll<HTMLElement>('b')].filter(x => x.style.display === 'none')
@@ -304,13 +305,14 @@ it('every module badge has the same size, compliance badges too, in the side men
     return h('div', null, h('div', null, four), h(System))
   }
   const part = await partOf(Rows, {})
+  await act(async () => vi.dynamicImportSettled())
   await part.unfold()
   await act(async () => vi.advanceTimersByTimeAsync(500))
   const badges = [...document.querySelectorAll<HTMLElement>('span')].filter(x => /^[A-Z]{3}$/.test(x.textContent ?? ''))
-  expect(badges).toHaveLength(2 * (5 + all.length)) // LOG too
+  expect(badges).toHaveLength(2 * (7 + all.length)) // LOG, CMP and FNC too
   const sizes = new Set(badges.map(x => `${x.style.width} ${x.style.height} ${x.style.padding}`))
   const titles = [...document.querySelectorAll<HTMLElement>('[data-byk-mb="l"]')]
-  expect(titles.map(x => x.style.textTransform)).toEqual(Array(4).fill('uppercase'))
+  expect(titles.map(x => x.style.textTransform)).toEqual(Array(8).fill('uppercase'))
   expect([...sizes]).toEqual(['60px 26px ', '42px  2px 0px'])
   await part.leave()
   quiet.mockRestore()

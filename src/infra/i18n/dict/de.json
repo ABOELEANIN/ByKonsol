@@ -15624,5 +15624,14 @@
   "Container ship": "Containerschiff",
   "Bulk carrier": "Massengutfrachter",
   "Tanker": "Tankschiff",
-  "Ro-ro ship": "Ro-Ro-Schiff"
+  "Ro-ro ship": "Ro-Ro-Schiff",
+  "CUSTOMS MODULES": "ZOLLMODULE",
+  "FINANCE MODULES": "FINANZMODULE",
+  "MODULES OF THIS FILE": "MODULE DIESER AKTE",
+  "The module of this route keeps its quantities. Open it from MODULES.": "Das Modul dieses Wegs führt seine Mengen. Öffnen Sie es unter MODULE.",
+  "Each module works alone, and at least one stays on. Customs, compliance and finance modules need all four. A module with open work cannot be switched off.": "Jedes Modul arbeitet für sich, und mindestens eines bleibt eingeschaltet. Zoll-, Compliance- und Finanzmodule brauchen alle vier. Ein Modul mit offener Arbeit kann nicht ausgeschaltet werden.",
+  "Customs is the base of every customs, compliance and finance module, and it needs all four logistics modules. What a module needs is switched on with it. Applies to every user of the organization.": "Zoll ist die Grundlage aller Zoll-, Compliance- und Finanzmodule und braucht alle vier Logistikmodule. Was ein Modul braucht, wird mit ihm eingeschaltet. Gilt für alle Benutzer der Organisation.",
+  "Orders, shipments and master data are always there. Customs is the base of the customs, compliance and finance modules, and it needs all four logistics modules.": "Bestellungen, Sendungen und Stammdaten sind immer da. Zoll ist die Grundlage der Zoll-, Compliance- und Finanzmodule und braucht alle vier Logistikmodule.",
+  "Added: {a}. Customs, compliance and finance modules need Customs and all four logistics modules.": "Hinzugefügt: {a}. Zoll-, Compliance- und Finanzmodule brauchen Zoll und alle vier Logistikmodule.",
+  "These modules need Customs and all four logistics modules. What a module needs is switched on with it. Applies to every user of the organization.": "Diese Module brauchen Zoll und alle vier Logistikmodule. Was ein Modul braucht, wird mit ihm eingeschaltet. Gilt für alle Benutzer der Organisation."
 }

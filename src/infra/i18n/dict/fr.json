@@ -15624,5 +15624,14 @@
   "Container ship": "Porte-conteneurs",
   "Bulk carrier": "Vraquier",
   "Tanker": "Navire-citerne",
-  "Ro-ro ship": "Navire roulier"
+  "Ro-ro ship": "Navire roulier",
+  "CUSTOMS MODULES": "MODULES DOUANE",
+  "FINANCE MODULES": "MODULES FINANCE",
+  "MODULES OF THIS FILE": "MODULES DE CE DOSSIER",
+  "The module of this route keeps its quantities. Open it from MODULES.": "Le module de ce parcours tient ses quantités. Ouvrez-le depuis MODULES.",
+  "Each module works alone, and at least one stays on. Customs, compliance and finance modules need all four. A module with open work cannot be switched off.": "Chaque module fonctionne seul, et au moins un reste activé. Les modules douane, conformité et finance ont besoin des quatre. Un module avec du travail en cours ne peut pas être désactivé.",
+  "Customs is the base of every customs, compliance and finance module, and it needs all four logistics modules. What a module needs is switched on with it. Applies to every user of the organization.": "La douane est la base de tous les modules douane, conformité et finance, et elle a besoin des quatre modules logistiques. Ce dont un module a besoin est activé avec lui. S’applique à tous les utilisateurs de l’organisation.",
+  "Orders, shipments and master data are always there. Customs is the base of the customs, compliance and finance modules, and it needs all four logistics modules.": "Les commandes, les expéditions et les données de base sont toujours là. La douane est la base des modules douane, conformité et finance, et elle a besoin des quatre modules logistiques.",
+  "Added: {a}. Customs, compliance and finance modules need Customs and all four logistics modules.": "Ajouté : {a}. Les modules douane, conformité et finance ont besoin de la douane et des quatre modules logistiques.",
+  "These modules need Customs and all four logistics modules. What a module needs is switched on with it. Applies to every user of the organization.": "Ces modules ont besoin de la douane et des quatre modules logistiques. Ce dont un module a besoin est activé avec lui. S’applique à tous les utilisateurs de l’organisation."
 }
