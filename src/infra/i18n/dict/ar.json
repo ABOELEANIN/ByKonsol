@@ -2455,6 +2455,7 @@
   "Phone": "الهاتف",
   "Phones and tablets that may be signed in at the same time.": "الهواتف والأجهزة اللوحية التي يمكن تسجيل الدخول منها في الوقت نفسه.",
   "Phones per user": "الهواتف لكل مستخدم",
+  "Phones per user, browsers per user and minutes without activity do not apply to the Portal Super Admin. They apply to everybody else.": "لا ينطبق عدد الهواتف لكل مستخدم وعدد المتصفحات لكل مستخدم والدقائق بدون نشاط على المسؤول الأعلى للبوابة. وهي تنطبق على جميع المستخدمين الآخرين.",
   "Physical specs": "المواصفات المادية",
   "Pick a FROM and a TO place": "اختر مكان الانطلاق ومكان الوصول",
   "Pick a Portal Customer organization and a person below to make them a Logistics Director, then tick the organizations they direct and press SAVE ORGANIZATIONS.": "اختر مؤسسة عميلة وشخصًا أدناه لتعيينه مديرًا عامًا للوجستيات، ثم حدد المؤسسات التي يديرها واضغط حفظ المؤسسات.",
