@@ -7,18 +7,11 @@ import { textCell, hsCell } from './customsCells'
 import { dt, money, INV_DIRS } from '../lib/customs'
 import type { Customs } from '../hooks/useCustoms'
 import type { Inv, ILine } from '../lib/customs'
+import { invOther, withOther, type Billing } from '../lib/invoiceBilling'
+import { useInvoiceBilling } from '../hooks/useInvoiceBilling'
 import { Search } from './custody/Search'
 
 type SetInv = Dispatch<SetStateAction<Inv | null>>
-
-/** The other side of an invoice: the buyer of a sale, the seller of a purchase */
-const invOther = (d: Inv) => (d.direction === 'SALE' ? d.buyer_org_uid : d.seller_org_uid) ?? null
-const withOther = (d: Inv, uid: string | null, name?: string | null): Inv => ({
-  ...d,
-  seller_org_uid: d.direction === 'SALE' ? null : uid,
-  buyer_org_uid: d.direction === 'SALE' ? uid : null,
-  other_name: name,
-})
 
 const lineVal = (l: ILine) =>
   l.line_value !== '' && l.line_value != null
@@ -87,9 +80,27 @@ function InvoiceLines({ lines, setInv, findHs }: { lines: ILine[]; setInv: SetIn
   )
 }
 
+/** What the orders of the shipment say, so that an invoice of somebody else is noticed */
+function FromOrders({ billing, why }: { billing?: Billing; why?: string }) {
+  if (why) return <div style={{ color: C.red, fontSize: 12 }}>{why}</div>
+  if (!billing?.parties.length) return null
+  const names = billing.parties.map(p => [p.name, p.country, p.orders.join(', ')].filter(Boolean).join(' · '))
+  return (
+    <div style={{ gridColumn: '1 / -1', fontFamily: exo, fontSize: 12, color: C.faint }}>
+      <span>
+        {billing.direction === 'SALE'
+          ? 'According to its orders, this shipment is billed to:'
+          : 'According to its orders, this shipment is billed by:'}
+      </span>{' '}
+      <span translate="no">{names.join(' | ')}</span>
+    </div>
+  )
+}
+
 /** Who sold to whom, when, and for which shipment */
 function InvoiceHead({ m, inv, setInv }: { m: Customs; inv: Inv; setInv: SetInv }) {
   const { supabase, shipOpts } = m
+  const fromOrders = useInvoiceBilling(supabase, inv.shipment_id, setInv)
   const setI = (k: keyof Inv, v: Inv[keyof Inv]) => setInv(d => d && { ...d, [k]: v })
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 12 }}>
@@ -142,6 +153,7 @@ function InvoiceHead({ m, inv, setInv }: { m: Customs; inv: Inv; setInv: SetInv 
           options={shipOpts}
         />
       </Field>
+      <FromOrders {...fromOrders} />
     </div>
   )
 }

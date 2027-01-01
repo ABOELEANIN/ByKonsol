@@ -1,6 +1,7 @@
 // The rules of the order lists and the order editor: what is shown, totals, and what is missing in a draft. No React.
 import { blankV } from '@/features/master-data/companyColumns'
 import type { SharedOrder } from '../components/OrderLinks'
+import { billingOut, billingProblem, type BillingDraft } from './billing'
 import { blankLine, today, type Line, type Order, type Party } from './ordersShared'
 
 /** A row of public.fn_partner_list_v2 (Master Data PARTNERS). */
@@ -61,6 +62,7 @@ export const ownOrders = (orders: Order[], f: OrderFilter) =>
             o.order_no,
             o.stakeholders?.name,
             o.stakeholders?.tax_id,
+            o.billing?.name,
             o.incoterm,
             ...o.lines.map(l => `${l.item_code} ${l.description_en} ${l.description_ar} ${l.hs_code}`),
           ]),
@@ -94,6 +96,7 @@ export interface Draft {
   approved_on: string
   approved_by: string
   approval_ref: string
+  billing: BillingDraft
   extra?: Record<string, unknown>
   lines: Line[]
 }
@@ -112,6 +115,7 @@ export const emptyDraft = (): Draft => ({
   notes: '',
   ready_on: '',
   ...{ approved_on: '', approved_by: '', approval_ref: '' },
+  billing: { text: '' },
   lines: [blankLine(1)],
 })
 /** The approval of an order as the form has it: empty where nothing is known */
@@ -132,6 +136,7 @@ export const draftOf = (o: Order): Draft => ({
   notes: o.notes || '',
   ...readyOf(o),
   ...approvalOf(o),
+  billing: { text: o.billing_party_id ? o.billing?.name || '—' : '', id: o.billing_party_id || undefined },
   extra: o.extra || {},
   lines: o.lines.map(l => ({
     ...l,
@@ -161,6 +166,7 @@ export function draftProblems(d: Draft, newParty: NewParty | null, headCols: Col
       !!newParty && (!newParty.name.trim() || !newParty.tax_id.trim()),
       'give the new external organization a name and tax ID',
     ),
+    ...[billingProblem(d.billing)].filter(Boolean),
     ...when(!d.order_no.trim(), 'order number'),
     ...when(!d.order_date, 'order date'),
     ...d.lines.filter(l => !goodLine(l)).map(l => `line ${l.line_no}`),
@@ -185,6 +191,7 @@ export const payloadOf = (d: Draft, newParty: NewParty | null) => ({
   notes: d.notes,
   ready_on: d.ready_on,
   ...approvalOf(d),
+  billing: billingOut(d.billing),
   extra: d.extra || {},
   lines: d.lines,
 })

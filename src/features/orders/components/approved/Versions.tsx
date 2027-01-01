@@ -4,6 +4,7 @@ import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { num, RecordWindow, Table, Value, Word } from '@/shared/ui/register'
 import { isoDay } from '@/shared/lib/when'
 import { useVersions } from '../../hooks/useApproved'
+import { BILLING } from '../../lib/billing'
 import { VERSION, type Version } from '../../lib/approved'
 
 const line = (...parts: unknown[]) => parts.filter(Boolean).join(' · ')
@@ -16,6 +17,11 @@ function One({ v }: { v: Version }) {
       <div style={{ color: C.faint, fontSize: 12 }}>
         <Word>{ORIGIN[v.origin]}</Word> <Value>{line(v.source, v.recorded_by, isoDay(v.at))}</Value>
       </div>
+      {v.billing && (
+        <div>
+          <Word>{BILLING[v.kind].said}</Word> <Value>{v.billing}</Value>
+        </div>
+      )}
       {v.checked && (
         <div>
           <Word>{v.checked.result === 'CONFIRMED' ? 'Compared with the ERP by' : 'Refused by'}</Word>{' '}

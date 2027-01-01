@@ -127,5 +127,6 @@ supersedes it.
 | [0119](0119-graphics-in-groups-and-uploads-of-the-map.md)            | Icons and graphics in groups, and uploads of the pictures of My MAP                                                                 | Accepted |
 | [0120](0120-four-groups-of-modules.md)                               | The modules stand in four groups: logistics, customs, compliance and finance                                                        | Accepted |
 | [0121](0121-one-shipment-per-invoice.md)                             | An invoice or a claim request of a service provider is for one shipment                                                             | Accepted |
+| [0122](0122-who-is-on-the-bill.md)                                   | Somebody else than the shipper or the consignee may be on the bill: the order says it, the shipment and its invoice follow          | Accepted |
 
 Template: copy [`template.md`](template.md).

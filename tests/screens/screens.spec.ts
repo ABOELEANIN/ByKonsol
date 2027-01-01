@@ -11912,6 +11912,79 @@ test('an order of a customer is linked to the right own order, and codes are pai
   await expect(main.getByText(/LINKED THIS TO THEIR SO SO-PAIR/)).toBeVisible()
 })
 
+test('billed by somebody else than the shipper: the order, its shipment and the new invoice say it', async ({
+  page,
+}) => {
+  const main = page.getByRole('main')
+  const drawer = page.getByRole('dialog')
+  const picture = async (name: string) =>
+    process.env.PICTURES && (await page.screenshot({ path: `${process.env.PICTURES}/${name}.png`, fullPage: true }))
+  const org = `(select core.tenant_org(u.tenant_id) from public.users u join auth.users a on a.id = u.id
+    where a.email = 'manager@example.com')`
+  screenSql(`select goods_services.ensure_item_types(${org})`)
+  screenSql(`insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status)
+    values (${org}, 'BILL-X', 'Flour', 'UNSORTED', 'PCS', 'DRAFT')`)
+  await signIn(page, 'manager')
+  await page.goto('/orders/purchase')
+  const options = page.locator('#partner-list option')
+  await page.getByRole('button', { name: 'NEW PO', exact: true }).click()
+  await expect(options.filter({ hasNotText: 'nobody' })).not.toHaveCount(0)
+  const delta = await page.locator('#partner-list option[value^="Delta Mills"]').first().getAttribute('value')
+  await drawer.getByLabel('External organization').fill(delta ?? '')
+  await drawer.getByLabel(/PURCHASE ORDER NUMBER/).fill('PO-BILL')
+  await drawer.getByLabel('Goods/service code').first().fill('BILL-X')
+  await expect(drawer.getByText('✓ IN GOODS & SERVICES')).toBeVisible()
+  await drawer.getByLabel('Description English').first().fill('Flour')
+  await drawer.getByLabel('UOM').first().selectOption('PCS')
+  await drawer.getByLabel('Quantity', { exact: true }).first().fill('5')
+  await drawer.getByLabel('Unit price', { exact: true }).first().fill('2')
+
+  // a trade house in another country, which is not in the list yet
+  const billed = drawer.getByLabel('BILLED BY')
+  await expect(billed).toHaveAttribute('placeholder', 'Same as the shipper')
+  await billed.fill('Bosphorus Trade House')
+  await drawer.getByRole('button', { name: 'SAVE PO' }).click()
+  await expect(page.getByText(/choose the organization on the bill from the list/).last()).toBeVisible()
+  await drawer
+    .getByRole('button', { name: /CREATE A NEW EXTERNAL ORGANIZATION/ })
+    .last()
+    .click()
+  await drawer.getByLabel(/^tax id/i).fill('TR-77001')
+  await drawer.getByLabel('COUNTRY', { exact: true }).fill('TR')
+  await picture('1-form')
+  await drawer.getByRole('button', { name: 'SAVE PO' }).click()
+  await expect(page.getByText(/PO-BILL saved/).last()).toBeVisible()
+  const row = main.getByRole('row').filter({ hasText: /^\W*PO-BILL/ })
+  await row.click()
+  await expect(main.getByText('Bosphorus Trade House · TR')).toBeVisible()
+  await picture('2-order')
+  await row.getByRole('button', { name: 'EDIT' }).click()
+  await expect(billed).toHaveValue('Bosphorus Trade House')
+  await drawer.getByRole('button', { name: 'CANCEL' }).click()
+
+  // the shipment takes it from the order
+  const id = createHash('md5').update('bill-shipment').digest('hex')
+  screenSql(`insert into public.shipments
+    select (jsonb_populate_record(null::public.shipments, to_jsonb(s) || jsonb_build_object('id', '${id}'::uuid, 'reference', 'BILL-1', 'status', 'IN_PROGRESS', 'completed_at', null,
+      'counterparty_id', o.stakeholder_id))).* from public.shipments s, public.purchase_orders o where s.reference = 'SHIP-3' and o.order_no = 'PO-BILL';
+    insert into ops.shipment_order (tenant_id, shipment_id, po_id) select tenant_id, '${id}', id from public.purchase_orders where order_no = 'PO-BILL'`)
+  await page.goto('/shipments?find=BILL-1')
+  await expect(main.getByText('Billed by', { exact: true }).first()).toBeVisible()
+  await picture('3-shipments')
+  await page.goto(`/shipments/${id}?tab=ORDERS`)
+  await expect(main.getByRole('row', { name: /PO-BILL.*Bosphorus Trade House/ })).toContainText('Not the shipper')
+  await picture('4-shipment')
+
+  // and the new invoice is from it
+  await page.goto('/customs')
+  await page.getByRole('button', { name: /^COMMERCIAL INVOICES/ }).click()
+  await page.getByRole('button', { name: '+ NEW INVOICE' }).click()
+  await drawer.getByLabel('SHIPMENT').selectOption({ label: 'BILL-1' })
+  await expect(drawer.getByText('According to its orders, this shipment is billed by:')).toBeVisible()
+  await expect(drawer.getByPlaceholder('Type 2 letters of the name')).toHaveValue('Bosphorus Trade House')
+  await picture('5-invoice')
+})
+
 test('step assignment: to a department, to a function, cleared, and never under the name of another process', async ({
   page,
 }) => {

@@ -1,6 +1,7 @@
 'use client'
 import { incotermOptions } from '@/shared/lib/incotermOptions'
 import { C, exo, mono, Select } from '@/shared/ui/kit'
+import { BILLING } from '../../lib/billing'
 import { isReady, type Preview } from '../../lib/importRules'
 import { draftTotalOf } from '../../lib/orderRules'
 import type { ParsedOrder } from '../../lib/ordersExcel'
@@ -17,6 +18,23 @@ type Edit = (patch: Patch) => void
 const isPartyOf = (o: ParsedOrder) => (x: OrdersM['parties'][number]) =>
   (!!o.partner_key && x.key === o.partner_key) || (!!o.stakeholder_id && x.id === o.stakeholder_id)
 
+/** Somebody else on the bill: one of the list, or a new one that the import adds */
+function Billed({ m, o: { billing } }: { m: OrdersM; o: ParsedOrder }) {
+  if (!billing) return null
+  const known = m.parties.find(x => (!!billing.key && x.key === billing.key) || (!!billing.id && x.id === billing.id))
+  return (
+    <div style={{ fontSize: 12, color: C.sec, marginTop: 4 }}>
+      <span>{BILLING[m.kind].said}</span>{' '}
+      <span translate="no">{[known?.name ?? billing.name, billing.country].filter(Boolean).join(' · ')}</span>
+      {!known && (
+        <div style={{ fontFamily: mono, fontSize: 11, color: C.amber }}>
+          NEW{m.isManager ? '' : ' · NEEDS APPROVAL'}
+        </div>
+      )}
+    </div>
+  )
+}
+
 /** The organization as it is known, or what is typed for a new one */
 function PartyCells({ m, o, edit }: { m: OrdersM; o: ParsedOrder; edit: Edit }) {
   const p = m.parties.find(isPartyOf(o))
@@ -25,6 +43,7 @@ function PartyCells({ m, o, edit }: { m: OrdersM; o: ParsedOrder; edit: Edit }) 
       <>
         <td style={td}>
           <span style={{ color: C.text }}>{p.name}</span>
+          <Billed m={m} o={o} />
         </td>
         <td style={td}>
           <span style={{ fontFamily: mono, fontSize: 13 }}>{p.tax_id}</span>
@@ -46,6 +65,7 @@ function PartyCells({ m, o, edit }: { m: OrdersM; o: ParsedOrder; edit: Edit }) 
         <div style={{ fontFamily: mono, fontSize: 11, color: C.amber, marginTop: 3 }}>
           NEW{m.isManager ? '' : ' · NEEDS APPROVAL'}
         </div>
+        <Billed m={m} o={o} />
       </td>
       <td style={td}>
         <input

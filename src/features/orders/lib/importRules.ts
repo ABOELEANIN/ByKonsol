@@ -1,4 +1,5 @@
 // The rules of an order upload: what is checked before the import, what is sent, and what is said afterwards. No React.
+import { checkBilling, isTemporary } from './billing'
 import type { OrderKind, OrderLineIn, ParsedOrder } from './ordersExcel'
 import type { ApplyResult } from './ordersMapping'
 import type { Chunk } from './ordersBulk'
@@ -38,9 +39,8 @@ function partyFinder(parties: Party[]) {
     if (t && !byTax.has(t)) byTax.set(t, p)
     if (n && !byName.has(n)) byName.set(n, p)
   }
-  return (o: ParsedOrder) =>
-    byTax.get(normTax(o.stakeholder?.tax_id || '')) ||
-    (o.stakeholder?.name ? byName.get(normName(o.stakeholder.name)) : undefined)
+  return (who: ParsedOrder['stakeholder'] | { tax_id?: string; name?: string }) =>
+    byTax.get(normTax(who?.tax_id || '')) || (who?.name ? byName.get(normName(who.name)) : undefined)
 }
 
 const when = (wrong: boolean, text: string) => (wrong ? [text] : [])
@@ -95,7 +95,8 @@ export function checkOrders(list: ParsedOrder[], { parties, incoterms, uoms }: L
   const find = partyFinder(parties)
   const seen = new Set<string>()
   return list.map(o => {
-    const p = find(o)
+    const p = find(o.stakeholder)
+    const bill = checkBilling(o.billing, find, p)
     const key = `${partyOf(o, p).toUpperCase()}|${o.order_no.toUpperCase()}`
     const twice = seen.has(key)
     seen.add(key)
@@ -103,8 +104,10 @@ export function checkOrders(list: ParsedOrder[], { parties, incoterms, uoms }: L
       ...o,
       stakeholder_id: p?.id || undefined,
       partner_key: p?.key,
+      billing: bill.billing,
       problems: [
         ...headProblems(o, p, incoterms),
+        ...bill.problems,
         ...lineProblems(o.lines, uoms),
         ...(twice ? ['This order appears twice in the file'] : []),
       ],
@@ -130,6 +133,7 @@ export const importPayload = (o: ParsedOrder, kind: OrderKind, onExisting: OnExi
   approved_by: o.approved_by,
   approval_ref: o.approval_ref,
   ready_on: o.ready_on,
+  billing: o.billing,
   lines: o.lines,
   on_existing: onExisting,
 })
@@ -187,7 +191,11 @@ export function importSummary(
   orders: ParsedOrder[],
   on: OnExisting,
 ) {
-  const temp = orders.some(o => !o.stakeholder_id && !o.partner_key && !o.stakeholder?.tax_id)
+  const temp = orders.some(
+    o =>
+      isTemporary({ id: o.stakeholder_id, key: o.partner_key, tax_id: o.stakeholder?.tax_id }) ||
+      isTemporary(o.billing),
+  )
   return [
     `${plural(saved, 'order')} ${on === 'update' ? 'imported or updated' : 'imported'}`,
     skipped && `${skipped.toLocaleString()} already in the portal skipped`,
@@ -219,6 +227,7 @@ export const exportRowsOf = (orders: Order[]) =>
     stakeholder_tax: o.stakeholders?.tax_id || '',
     stakeholder_name: o.stakeholders?.name || '',
     stakeholder_country: o.stakeholders?.country_code || '',
+    billing: o.billing,
     lines: o.lines.map(l => ({
       ...l,
       description_ar: l.description_ar || '',
