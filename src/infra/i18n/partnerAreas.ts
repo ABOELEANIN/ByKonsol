@@ -1,17 +1,28 @@
 /*
- * An external organization of the own country shows where it is behind its name: "Lotus Freight (MNL)" (docs/adr/0069).
+ * An external organization shows what it is behind its name: "Lotus Freight (LSP) (MNL)", or (FRG) in another country (docs/adr/0069, 0106).
  * The names come from public.fn_party_areas; every screen writes the sign itself (screen.ts), so no page has to think of it.
  * Fields that a person fills in, printed papers and files keep the registered name.
  */
 import { SB_URL, SB_KEY } from './name-source'
 
-const SIGNS: Record<string, string> = { DOMESTIC: 'MNL', FREE_ZONE: 'FZN', ECONOMIC_ZONE: 'EZN' }
+const SIGNS: Record<string, string> = {
+  LSP: 'LSP',
+  FOREIGN: 'FRG',
+  DOMESTIC: 'MNL',
+  FREE_ZONE: 'FZN',
+  ECONOMIC_ZONE: 'EZN',
+}
+const ANY_SIGN = `\\s*\\((?:${Object.values(SIGNS).join('|')})\\)`
+const AT_END = new RegExp(`(?:${ANY_SIGN})+$`, 'i')
 /** A name that says it in words already: "Port Said Hangers (Free Zone)" */
 const IN_WORDS =
   /\s*\((?:mainland|free zone|economic zone|البر الرئيسي|(?:ال)?منطقة (?:ال)?حرة|(?:ال)?منطقة (?:ال)?اقتصادية)\)$/i
+/** An area that takes the place of those words */
+const AREA = /\((?:MNL|FZN|EZN)\)/
 const CHANGED = 'byk-party-areas'
 const READ_AGAIN_MS = 60_000
 
+/** One sign of a name; a name with two signs comes twice */
 type PartyArea = { name: string; area: string }
 type Signs = {
   find: RegExp
@@ -26,22 +37,35 @@ const key = (s: string) => s.toLowerCase()
 const WORDS = /[\p{L}\p{N}]+/gu
 const anyOf = (names: Iterable<string>) => [...names].map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')
 
+const plainName = (name: string, signed: string) => (AREA.test(signed) ? name.replace(IN_WORDS, '') : name)
+
+/** Every name with its signs: " (LSP) (FRG)" */
+function signsOf(rows: PartyArea[]) {
+  const all = new Map<string, { name: string; signed: string }>()
+  for (const { name, area } of rows) {
+    if (!name || !SIGNS[area]) continue
+    const has = all.get(key(name))?.signed ?? ''
+    all.set(key(name), { name, signed: `${has} (${SIGNS[area]})` })
+  }
+  return [...all.values()]
+}
+
 /** The names to look for; none takes every sign away */
 export function setPartyAreas(rows: PartyArea[]) {
   // the longest first: "Delta Trading" is not "Delta"
-  const known = rows.filter(r => r.name && SIGNS[r.area]).sort((a, b) => b.name.length - a.name.length)
+  const known = signsOf(rows).sort((a, b) => b.name.length - a.name.length)
   if (!known.length) return void (signs = null)
   const sign = new Map<string, string>()
   const inWords = new Map<string, string>()
-  for (const { name, area } of known) {
-    const signed = `${name.replace(IN_WORDS, '')} (${SIGNS[area]})`
-    sign.set(key(name), ` (${SIGNS[area]})`)
-    if (!inWords.has(key(signed))) inWords.set(key(signed), IN_WORDS.exec(name)?.[0] ?? '')
+  for (const { name, signed } of known) {
+    const plain = plainName(name, signed)
+    sign.set(key(name), signed)
+    if (!inWords.has(key(plain + signed))) inWords.set(key(plain + signed), name.slice(plain.length))
   }
   signs = {
     ...{ sign, inWords, firsts: new Set(known.flatMap(r => key(r.name).match(WORDS)?.[0] ?? [])) },
     find: new RegExp(
-      `(?<![\\p{L}\\p{N}@])(${anyOf(known.map(r => r.name))})(?![\\p{L}\\p{N}@])(\\s*\\((?:MNL|FZN|EZN)\\))?`,
+      `(?<![\\p{L}\\p{N}@])(${anyOf(known.map(r => r.name))})(?![\\p{L}\\p{N}@])((?:${ANY_SIGN})+)?`,
       'giu',
     ),
     undo: new RegExp(`(?<![\\p{L}\\p{N}@])(?:${anyOf(inWords.keys())})`, 'giu'),
@@ -60,16 +84,17 @@ export function withAreas(text: string): string {
   )
     return text
   // one that has its sign already stays as it is
-  return text.replace(find, (all: string, name: string, has?: string) =>
-    has ? all : name.replace(IN_WORDS, '') + (sign.get(key(name)) ?? ''),
-  )
+  return text.replace(find, (all: string, name: string, has?: string) => {
+    const signed = sign.get(key(name)) ?? ''
+    return has ? all : plainName(name, signed) + signed
+  })
 }
 
 /** The text of a screen with the registered names again: for papers and files */
 export function withoutAreas(text: string): string {
   if (!signs) return text
   const { undo, inWords } = signs
-  return text.replace(undo, name => name.slice(0, name.lastIndexOf(' (')) + (inWords.get(key(name)) ?? ''))
+  return text.replace(undo, name => name.replace(AT_END, '') + (inWords.get(key(name)) ?? ''))
 }
 
 async function readAreas(jwt: string): Promise<PartyArea[] | null> {

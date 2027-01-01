@@ -14461,5 +14461,7 @@
   "NO DISPUTE": "कोई विवाद नहीं",
   "LOADING PORT": "लोडिंग का बंदरगाह",
   "DISCHARGE PORT": "डिस्चार्ज का बंदरगाह",
-  "OPEN DISPUTE": "विवाद खोलें"
+  "OPEN DISPUTE": "विवाद खोलें",
+  "LOGISTICS SERVICE PROVIDER (LSP)": "लॉजिस्टिक्स सेवा प्रदाता (LSP)",
+  "A logistics service provider shows (LSP) behind its name. When it has companies in several areas, each has its own tax ID and is added as its own external organization; if they have the same name, write the area in the name, for example (Free Zone).": "लॉजिस्टिक्स सेवा प्रदाता के नाम के पीछे (LSP) दिखता है। यदि उसकी कई क्षेत्रों में कंपनियाँ हैं, तो हर एक का अपना कर नंबर होता है और उसे अलग बाहरी संगठन के रूप में जोड़ा जाता है; यदि उनका नाम एक ही है, तो नाम में क्षेत्र लिखें, उदाहरण के लिए (Free Zone)।"
 }

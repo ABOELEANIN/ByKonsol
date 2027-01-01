@@ -64,6 +64,25 @@ it('puts the sign behind the name, once, and takes it away for a paper', () => {
   expect(paperHtml(at.firstChild!)).toBe('<p>Hangers (Free Zone)</p>')
 })
 
+it('a logistics service provider and an organization abroad say so, also both (docs/adr/0106)', () => {
+  setPartyAreas([
+    { name: 'Two Seas', area: 'LSP' },
+    { name: 'Two Seas', area: 'FOREIGN' },
+    { name: 'Lotus (Free Zone)', area: 'LSP' },
+    { name: 'Lotus (Free Zone)', area: 'FREE_ZONE' },
+    { name: 'Gulf Yarn (Free Zone)', area: 'FOREIGN' },
+  ])
+  const both: [string, string][] = [
+    ['From TWO SEAS to Lotus (Free Zone).', 'From TWO SEAS (LSP) (FRG) to Lotus (LSP) (FZN).'],
+    ['Gulf Yarn (Free Zone)', 'Gulf Yarn (Free Zone) (FRG)'],
+  ]
+  for (const [plain, signed] of both) {
+    expect(withAreas(plain)).toBe(signed)
+    expect(withAreas(signed)).toBe(signed)
+    expect(withoutAreas(signed)).toBe(plain)
+  }
+})
+
 it('without names nothing changes, and an area nobody knows is left out', () => {
   expect([withAreas('Delta'), withoutAreas('Delta (FZN)')]).toEqual(['Delta', 'Delta (FZN)'])
   setPartyAreas([{ name: 'Delta', area: 'MOON' }])

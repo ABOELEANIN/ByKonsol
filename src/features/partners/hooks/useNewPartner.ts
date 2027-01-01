@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { partyAreasChanged } from '@/infra/i18n/partnerAreas'
 import { errMsg } from '@/shared/ui/kit'
 import { rowsOf, unread } from '@/shared/lib/answers'
 import { orgLookupByIdentifier, pv2SavePartner } from '../data/partners'
@@ -54,7 +55,10 @@ export function useNewPartner({
     const { data, error } = await pv2SavePartner(supabase, { p: partnerToSave(f, tenant, found) })
     setBusy(false)
     if (error) onError(errMsg(error))
-    else onSaved(data as string)
+    else {
+      partyAreasChanged()
+      onSaved(data as string)
+    }
   }
   return { f, set, found, busy, save }
 }

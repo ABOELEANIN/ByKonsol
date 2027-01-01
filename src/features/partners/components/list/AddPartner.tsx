@@ -5,8 +5,8 @@ import { AreaFields } from '@/features/company/places'
 import { Btn, C, Drawer, Field, Input } from '@/shared/ui/kit'
 import { NoTaxId } from '@/shared/ui/NoTaxId'
 import { useNewPartner } from '../../hooks/useNewPartner'
-import { canSavePartner, placeNeeded, toggleRole } from '../../lib/partnerList'
-import { Chip, ROLE_COLOR, type RoleType } from '../partnersShared'
+import { canSavePartner, isLogistics, placeNeeded, toggleRole } from '../../lib/partnerList'
+import { Chip, LSP_NOTE, ROLE_COLOR, type RoleType } from '../partnersShared'
 
 type Form = ReturnType<typeof useNewPartner>
 
@@ -119,6 +119,7 @@ export function AddPartner({
           </Field>
         )}
         <RoleField m={m} roleTypes={roleTypes} roleLabel={roleLabel} />
+        {isLogistics(f) && <div style={{ fontSize: 12, color: C.faint, lineHeight: 1.5 }}>{t(LSP_NOTE)}</div>}
         {placeNeeded(f) && <AreaFields required place={f.place} set={place => m.set({ place })} />}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
           <Field label={t('External organization code')}>

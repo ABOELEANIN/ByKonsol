@@ -14461,5 +14461,7 @@
   "NO DISPUTE": "SEM CONTESTAÇÃO",
   "LOADING PORT": "PORTO DE EMBARQUE",
   "DISCHARGE PORT": "PORTO DE DESCARGA",
-  "OPEN DISPUTE": "ABRIR UMA CONTESTAÇÃO"
+  "OPEN DISPUTE": "ABRIR UMA CONTESTAÇÃO",
+  "LOGISTICS SERVICE PROVIDER (LSP)": "PRESTADOR DE SERVIÇOS LOGÍSTICOS (LSP)",
+  "A logistics service provider shows (LSP) behind its name. When it has companies in several areas, each has its own tax ID and is added as its own external organization; if they have the same name, write the area in the name, for example (Free Zone).": "Um prestador de serviços logísticos mostra (LSP) atrás do nome. Se tiver empresas em várias zonas, cada uma tem o seu próprio número fiscal e é adicionada como uma organização externa própria; se tiverem o mesmo nome, escreva a zona no nome, por exemplo (Free Zone)."
 }

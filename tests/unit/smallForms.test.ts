@@ -67,6 +67,26 @@ it('a new external organization needs a name and an answer to the tax question',
   await part.leave()
 })
 
+it('a logistics service provider in Egypt says where it is, one abroad does not', async () => {
+  const part = await partOf(StakeholderForm, { tenantId: 'me' })
+  const saves = () => !part.button('CREATE EXTERNAL ORGANIZATION')?.disabled
+  await part.type('Two Seas', '[placeholder="Full legal name"]')
+  await part.type('55502', '[placeholder="Tax registration number"]')
+  await part.press('LOGISTICS SERVICE PROVIDER (LSP)')
+  expect(saves()).toBe(false)
+  expect(part.text()).toContain('each has its own tax ID')
+  await part.type('ECONOMIC_ZONE', 'select')
+  await part.type('Ain Sokhna', '[maxlength="200"]')
+  expect(saves()).toBe(true)
+  await part.type('de', '[placeholder="EG, US, DE..."]')
+  expect(part.at.querySelector('select')).toBeNull()
+  await part.press('CREATE EXTERNAL ORGANIZATION')
+  const sent = server.last('rpc.fn_request_stakeholder', 'call')
+  expect(sent).toMatchObject({ p_name: 'Two Seas', p_country: 'DE', p_category: 'FREIGHT_3PL' })
+  expect(sent).not.toHaveProperty('p_area')
+  await part.leave()
+})
+
 type Field = Parameters<typeof FieldInput>[0]['f']
 const kept: { is: Record<string, string> } = { is: {} }
 const Filled = ({ f, start = {}, fields = [f] }: { f: Field; start?: Record<string, string>; fields?: Field[] }) => {

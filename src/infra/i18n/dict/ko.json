@@ -14461,5 +14461,7 @@
   "NO DISPUTE": "이의 없음",
   "LOADING PORT": "선적항",
   "DISCHARGE PORT": "양하항",
-  "OPEN DISPUTE": "이의 제기"
+  "OPEN DISPUTE": "이의 제기",
+  "LOGISTICS SERVICE PROVIDER (LSP)": "물류 서비스 제공업체 (LSP)",
+  "A logistics service provider shows (LSP) behind its name. When it has companies in several areas, each has its own tax ID and is added as its own external organization; if they have the same name, write the area in the name, for example (Free Zone).": "물류 서비스 제공업체의 이름 뒤에는 (LSP)가 표시됩니다. 여러 구역에 회사가 있으면 각 회사는 고유한 세금 번호를 가지며 별도의 외부 조직으로 추가됩니다. 이름이 같으면 (Free Zone)처럼 이름에 구역을 적으십시오."
 }

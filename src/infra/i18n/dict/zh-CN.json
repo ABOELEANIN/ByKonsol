@@ -14461,5 +14461,7 @@
   "NO DISPUTE": "不提出异议",
   "LOADING PORT": "装货港",
   "DISCHARGE PORT": "卸货港",
-  "OPEN DISPUTE": "提出异议"
+  "OPEN DISPUTE": "提出异议",
+  "LOGISTICS SERVICE PROVIDER (LSP)": "物流服务商 (LSP)",
+  "A logistics service provider shows (LSP) behind its name. When it has companies in several areas, each has its own tax ID and is added as its own external organization; if they have the same name, write the area in the name, for example (Free Zone).": "物流服务商的名称后显示 (LSP)。如果它在多个区域设有公司，每家公司都有自己的税号，并作为单独的外部组织添加；如果名称相同，请在名称中写明区域，例如 (Free Zone)。"
 }

@@ -9677,9 +9677,15 @@ test("the director's desk: one new good, external organization and location for 
   await main.getByLabel('This organization has no tax ID').check()
   await main.getByRole('checkbox', { name: 'CARRIER', exact: true }).check()
   await main.getByRole('checkbox', { name: 'VENDOR', exact: true }).uncheck()
+  await expect(save).toBeDisabled() // a carrier works in the zones too, so it says where it is
+  await main.getByLabel('MAINLAND OR ZONE').selectOption('FREE_ZONE')
+  await main.getByLabel('NAME OF THE ZONE').fill('Suez Free Zone')
   await save.click()
   await done('Nile Foods')
-  expect(screenSql(`select count(*) from core.organizations where legal_name_en = 'Shared Carrier'`)).toBe('1')
+  expect(
+    screenSql(`select string_agg(distinct c.zone_name || o.org_uid, ',') = 'Suez Free Zone' || min(o.org_uid)
+      from core.organizations o join core.organization_partners c on c.partner_uid = o.org_uid where o.legal_name_en = 'Shared Carrier'`),
+  ).toBe('t')
 
   await open('LOCATIONS & SITES')
   await main.getByLabel('LOCATION CODE').fill('SHLOC')
@@ -13370,6 +13376,15 @@ test('places: a vendor in a free zone, a site in a zone, a purchase without an A
   await save.click()
   const partner = `select customs_area || '|' || zone_name from core.organization_partners where organization_uid = 'EGX00990002'`
   await expect.poll(() => screenSql(partner)).toBe('FREE_ZONE|Suez Free Zone')
+
+  // a logistics service provider abroad has both signs behind its name (docs/adr/0106)
+  screenSql(`set session_replication_role = replica;
+    insert into core.organizations (org_uid, legal_name_ar, legal_name_en, organization_id, org_type) values ('DEX00990003', 'Hansa Line', 'Hansa Line', md5('hansa')::uuid, 'LSP');
+    insert into core.org_tenant_link (org_uid, tenant_id, linked_at) values ('DEX00990003', md5('hansa')::uuid, now());
+    insert into core.organization_partners (organization_uid, partner_uid, display_name, internal_code, status, is_active, approval_status) values ('EGX00990002', 'DEX00990003', 'Hansa Line', 'L0000001', 'ACTIVE', true, 'approved')`)
+  await page.goto('/external-organizations')
+  await expect(main.getByText('Hansa Line (LSP) (FRG)').first()).toBeVisible()
+  await expect(main.getByText('Zone Mill (FZN)').first()).toBeVisible()
 
   // one site of the own organization is in another area
   await page.goto('/settings?open=company-profile')

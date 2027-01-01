@@ -7,7 +7,8 @@ import { NoTaxId } from '@/shared/ui/NoTaxId'
 import { EntryNote } from '@/shared/ui/EntryNote'
 import { AreaFields, placeGiven } from '@/features/company/places'
 import { useEntryMode } from '@/shared/ui/useEntryMode'
-import { SOURCE_ONLY } from './partnersShared'
+import { partyAreasChanged } from '@/infra/i18n/partnerAreas'
+import { LSP_NOTE, SOURCE_ONLY } from './partnersShared'
 import { companyUpdate, requestStakeholder } from '../data/partners'
 
 /** The partner being edited (core.organizations row fields this form shows). */
@@ -50,13 +51,16 @@ const formOf = (s: StakeholderIn = {}) => ({
   contact_email: s.contact_email || '',
   contact_phone: s.contact_phone || '',
   is_active: s.is_active ?? true,
+  lsp: false,
   place: { area: '', zone: '' },
 })
 type Form = ReturnType<typeof formOf>
 
-/** A new partner says its tax ID or that it has none. This form does not ask for a role, so the area may wait: the booking asks a vendor or customer for it. */
+/** A logistics service provider in Egypt says where it is */
+const needsPlace = (form: Form) => form.lsp && countryOf(form) === 'EG'
+/** A new partner says its tax ID or that it has none. The area of another organization may wait: the booking asks a vendor or customer for it. */
 const answered = (form: Form, noTax: boolean) =>
-  taxAnswered({ tax: form.tax_id, none: noTax }) && (!form.place.area || placeGiven(form.place))
+  taxAnswered({ tax: form.tax_id, none: noTax }) && ((!form.place.area && !needsPlace(form)) || placeGiven(form.place))
 const countryOf = (form: Form) => form.country_code.trim().toUpperCase() || 'EG'
 
 /** A partner is an organization (core.organizations): edits go through fn_company_update, new partners go through the same request rule as the External Organizations page */
@@ -72,6 +76,7 @@ function store(form: Form, stakeholder: StakeholderIn | undefined, tenantId: str
     return requestStakeholder(supabase, {
       ...{ p_name: name, p_tax_id: tax, p_country: country, p_email: email, p_phone: phone },
       p_company: tenantId || null,
+      ...(form.lsp && { p_category: 'FREIGHT_3PL' }),
       ...(country === 'EG' && area && { p_area: area, p_zone: zone.trim() }),
     })
   const p = { name, country_code: country, tax_id: tax, contact_email: email, contact_phone: phone }
@@ -102,6 +107,24 @@ const Card = ({ title, children }: { title: string; children: ReactNode }) => (
     {children}
   </div>
 )
+
+function Tick({ on, set, children }: { on: boolean; set: (on: boolean) => void; children: string }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+      <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
+        <input
+          type="checkbox"
+          checked={on}
+          onChange={e => set(e.target.checked)}
+          style={{ accentColor: '#129AF1', width: 15, height: 15 }}
+        />
+        <span style={{ fontFamily: poppins, fontSize: 12, color: 'var(--byk-sub)', letterSpacing: '0.03em' }}>
+          {children}
+        </span>
+      </label>
+    </div>
+  )
+}
 
 type PartProps = { form: Form; update: (part: Partial<Form>) => void }
 
@@ -142,9 +165,22 @@ function Identity({ form, update, isEdit, noTax, setNoTax }: PartProps & TaxAnsw
           />
         </div>
       </div>
+      {!isEdit && (
+        <div style={{ marginTop: 14 }}>
+          <Tick on={form.lsp} set={lsp => update({ lsp })}>
+            LOGISTICS SERVICE PROVIDER (LSP)
+          </Tick>
+          {form.lsp && <div style={{ ...label, marginTop: 6, lineHeight: 1.5 }}>{LSP_NOTE}</div>}
+        </div>
+      )}
       {!isEdit && countryOf(form) === 'EG' && (
         <div style={{ marginTop: 14 }}>
-          <AreaFields none="Not chosen yet: no sign is shown" place={form.place} set={place => update({ place })} />
+          <AreaFields
+            required={form.lsp}
+            none={form.lsp ? undefined : 'Not chosen yet: no sign is shown'}
+            place={form.place}
+            set={place => update({ place })}
+          />
         </div>
       )}
       {!isEdit && (
@@ -187,22 +223,6 @@ const Contact = ({ form, update }: PartProps) => (
       </div>
     </div>
   </Card>
-)
-
-const Active = ({ form, update }: PartProps) => (
-  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-    <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
-      <input
-        type="checkbox"
-        checked={form.is_active}
-        onChange={e => update({ is_active: e.target.checked })}
-        style={{ accentColor: '#129AF1', width: 15, height: 15 }}
-      />
-      <span style={{ fontFamily: poppins, fontSize: 12, color: 'var(--byk-sub)', letterSpacing: '0.03em' }}>
-        ACTIVE
-      </span>
-    </label>
-  </div>
 )
 
 const button: React.CSSProperties = {
@@ -252,6 +272,7 @@ export default function StakeholderForm({ stakeholder, tenantId }: { stakeholder
       setErr(error.message)
       return
     }
+    partyAreasChanged()
     router.push('/external-organizations')
     router.refresh()
   }
@@ -268,7 +289,9 @@ export default function StakeholderForm({ stakeholder, tenantId }: { stakeholder
       <EntryNote mode={ways.manual ? 'BOTH' : 'SOURCE'} manual="" source={SOURCE_ONLY} />
       <Identity {...{ form, update, isEdit, noTax, setNoTax }} />
       <Contact form={form} update={update} />
-      <Active form={form} update={update} />
+      <Tick on={form.is_active} set={is_active => update({ is_active })}>
+        ACTIVE
+      </Tick>
       {err && <div style={{ fontFamily: poppins, fontSize: 14, color: '#F87171' }}>{err}</div>}
       <div style={{ display: 'flex', gap: 10 }}>
         <SaveButton off={saving || !ready}>{saving ? 'SAVING...' : now}</SaveButton>
