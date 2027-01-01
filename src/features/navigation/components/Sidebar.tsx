@@ -4,12 +4,12 @@ import type { CSSProperties } from 'react'
 import { useT } from '@/infra/i18n/client'
 import type { Work } from '@/infra/session/work'
 import { useSideMenu } from '../hooks/useSideMenu'
-import { ModuleBadge } from './SidebarParts'
 import { Brand } from './side/Brand'
 import { MenuTree } from './side/MenuTree'
+import { Modules } from './side/Modules'
 import { PhoneBar } from './side/PhoneBar'
 import { SignedIn } from './side/SignedIn'
-import { modules, type Role } from './sidebarNav'
+import type { Role } from './sidebarNav'
 
 interface SidebarMe {
   full_name: string
@@ -24,22 +24,6 @@ interface SidebarMe {
 
 const WIDE = 293
 const RAIL = 56
-
-const Badges = () => (
-  <div
-    style={{
-      padding: '12px 16px',
-      borderBottom: '1px solid var(--byk-border)',
-      display: 'flex',
-      gap: 6,
-      flexWrap: 'wrap',
-    }}
-  >
-    {modules.map(m => (
-      <ModuleBadge key={m.code} code={m.code} color={m.color} />
-    ))}
-  </div>
-)
 
 const asideStyle = (open: boolean, floats: boolean): CSSProperties => ({
   position: 'sticky',
@@ -90,9 +74,9 @@ export default function Sidebar({ me }: { me: SidebarMe }) {
       >
         <Brand m={m} />
         <div style={{ height: 2, background: 'linear-gradient(90deg,#129AF1,#4754E8,#8844F5)', flexShrink: 0 }} />
-        {open && <Badges />}
+        {open && <Modules m={m} />}
         <MenuTree m={m} />
-        <SignedIn me={me} role={role} open={open} />
+        <SignedIn me={me} role={role} m={m} />
       </aside>
     </div>
   )
