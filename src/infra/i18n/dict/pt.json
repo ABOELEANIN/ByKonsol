@@ -14536,5 +14536,6 @@
   "This charge was claimed already": "Este encargo já foi reclamado",
   "This claim request is answered already": "Este pedido de reembolso já teve resposta",
   "This money is claimed already": "Este dinheiro já foi reclamado",
-  "This money is on an invoice or a claim request": "Este dinheiro está numa fatura ou num pedido de reembolso"
+  "This money is on an invoice or a claim request": "Este dinheiro está numa fatura ou num pedido de reembolso",
+  "PAYMENT RECEIPT": "RECIBO DE PAGAMENTO"
 }

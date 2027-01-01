@@ -14536,5 +14536,6 @@
   "This charge was claimed already": "Этот сбор уже запрошен",
   "This claim request is answered already": "На этот запрос на возмещение уже дан ответ",
   "This money is claimed already": "Эти деньги уже запрошены",
-  "This money is on an invoice or a claim request": "Эти деньги указаны в счёте или запросе на возмещение"
+  "This money is on an invoice or a claim request": "Эти деньги указаны в счёте или запросе на возмещение",
+  "PAYMENT RECEIPT": "КВИТАНЦИЯ ОБ ОПЛАТЕ"
 }

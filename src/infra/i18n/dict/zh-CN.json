@@ -14536,5 +14536,6 @@
   "This charge was claimed already": "该费用已申请",
   "This claim request is answered already": "此垫付款申请已答复",
   "This money is claimed already": "该款项已申请",
-  "This money is on an invoice or a claim request": "该款项已在发票或垫付款申请中"
+  "This money is on an invoice or a claim request": "该款项已在发票或垫付款申请中",
+  "PAYMENT RECEIPT": "付款收据"
 }

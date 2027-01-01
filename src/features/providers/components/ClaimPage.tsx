@@ -97,7 +97,7 @@ function LineRow({ l, i, deciding }: { l: Line; i: Invoice; deciding?: Deciding 
   )
 }
 
-const HEADS = ['SHIPMENT', 'CHARGE', 'PAID AT', 'PAID TO', 'RECEIPT', 'AMOUNT', 'BY THE TARIFF', 'DECISION']
+const HEADS = ['SHIPMENT', 'CHARGE', 'PAID AT', 'PAID TO', 'PAYMENT RECEIPT', 'AMOUNT', 'BY THE TARIFF', 'DECISION']
 /** The paper itself; it is what PRINT puts on the page */
 function Sheet({ i, deciding }: { i: Invoice; deciding?: Deciding }) {
   const facts: [name: string, value: string | null, color?: string][] = [

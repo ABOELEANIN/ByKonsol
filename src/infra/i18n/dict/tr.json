@@ -14536,5 +14536,6 @@
   "This charge was claimed already": "Bu ücret zaten talep edildi",
   "This claim request is answered already": "Bu masraf talebi zaten yanıtlandı",
   "This money is claimed already": "Bu para zaten talep edildi",
-  "This money is on an invoice or a claim request": "Bu para bir faturada veya masraf talebinde"
+  "This money is on an invoice or a claim request": "Bu para bir faturada veya masraf talebinde",
+  "PAYMENT RECEIPT": "ÖDEME MAKBUZU"
 }

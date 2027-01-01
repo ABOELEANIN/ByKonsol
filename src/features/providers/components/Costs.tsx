@@ -185,7 +185,16 @@ export function Costs(m: JobProps) {
       <Card title="YOUR COSTS" right={may && <Btn onClick={() => setAdding({})}>+ NEW COST</Btn>}>
         {job.costs?.length ? (
           <Table
-            heads={['WHAT IT WAS FOR', 'PAID TO', 'RECEIPT', 'DAY', 'AMOUNT', 'FOR THE CUSTOMER', 'CLAIM REQUEST', '']}
+            heads={[
+              'WHAT IT WAS FOR',
+              'PAID TO',
+              'PAYMENT RECEIPT',
+              'DAY',
+              'AMOUNT',
+              'FOR THE CUSTOMER',
+              'CLAIM REQUEST',
+              '',
+            ]}
           >
             {job.costs.map(c => (
               <CostRow key={c.id} {...{ c, m, may }} receipt={() => setLate(c)} />

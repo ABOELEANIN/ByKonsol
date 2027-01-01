@@ -76,7 +76,9 @@ function Editor(p: Props & { jobs: Billable[] }) {
         <Hint>Tick what you claim. The amounts are the ones on your receipts, without any addition.</Hint>
       </div>
       {rows.length ? (
-        <Table heads={['', 'SHIPMENT', 'CHARGE', 'PAID AT', 'PAID TO', 'RECEIPT', 'DAY', 'AMOUNT', 'BY THE TARIFF']}>
+        <Table
+          heads={['', 'SHIPMENT', 'CHARGE', 'PAID AT', 'PAID TO', 'PAYMENT RECEIPT', 'DAY', 'AMOUNT', 'BY THE TARIFF']}
+        >
           {rows.map(c => (
             <tr key={c.id}>
               <Td>

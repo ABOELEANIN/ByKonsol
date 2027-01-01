@@ -15,7 +15,7 @@ const DemoReset = dynamic(() => import('./components/DemoReset'), {
 /** For the Portal Super Admin and Portal Admins */
 export function DemoSettings() {
   return (
-    <SettingsCard id="demo" icon="organizations" title="DEMO ORGANIZATIONS">
+    <SettingsCard id="demo" icon="demo-organizations" title="DEMO ORGANIZATIONS">
       <DemoReset />
     </SettingsCard>
   )

@@ -14536,5 +14536,6 @@
   "This charge was claimed already": "Diese Gebühr wurde bereits zurückgefordert",
   "This claim request is answered already": "Dieser Erstattungsantrag ist bereits beantwortet",
   "This money is claimed already": "Dieses Geld wurde bereits zurückgefordert",
-  "This money is on an invoice or a claim request": "Dieses Geld steht auf einer Rechnung oder einem Erstattungsantrag"
+  "This money is on an invoice or a claim request": "Dieses Geld steht auf einer Rechnung oder einem Erstattungsantrag",
+  "PAYMENT RECEIPT": "ZAHLUNGSBELEG"
 }

@@ -70,7 +70,7 @@ export function ReceiptWindow({ job, cost, busy, change, close }: JobProps & { c
     if (ok) close()
   }
   return (
-    <RecordWindow kicker={cost.description} title="RECEIPT" busy={busy} close={close} save={() => void save()}>
+    <RecordWindow kicker={cost.description} title="PAYMENT RECEIPT" busy={busy} close={close} save={() => void save()}>
       <div style={grid}>
         <Field label="NUMBER OF THE RECEIPT" required>
           <Box value={paper} set={setPaper} max={60} />

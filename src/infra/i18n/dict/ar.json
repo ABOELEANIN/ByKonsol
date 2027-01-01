@@ -14536,5 +14536,6 @@
   "This charge was claimed already": "تمت المطالبة بهذا الرسم بالفعل",
   "This claim request is answered already": "تم الرد على طلب المطالبة هذا بالفعل",
   "This money is claimed already": "تمت المطالبة بهذا المبلغ بالفعل",
-  "This money is on an invoice or a claim request": "هذا المبلغ مدرج في فاتورة أو طلب مطالبة"
+  "This money is on an invoice or a claim request": "هذا المبلغ مدرج في فاتورة أو طلب مطالبة",
+  "PAYMENT RECEIPT": "إيصال الدفع"
 }
