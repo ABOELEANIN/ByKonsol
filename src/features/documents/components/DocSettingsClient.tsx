@@ -2,6 +2,7 @@
 // Document settings (owner 15 Dec 2026): the Logistics Manager / Logistics Director sets the header, footer,
 // company stamp and watermark of the company's generated documents, with a live output preview.
 // 16 Dec: per document type (invoice, packing list, bill of lading ...) own paper size, orientation and, if wanted, own design.
+import Link from '@/shared/lib/nav'
 import { Btn, C, exo, mono } from '@/shared/ui/kit'
 import { printHtml } from '../lib/doc-letterhead'
 import { ACC, lab, card, inp, SAMPLE, PAPER_LABEL } from './DocSettingsClientParts'
@@ -35,6 +36,9 @@ const SampleWords = ({ m: { sampleRef, tlist } }: Part) => (
 
 const Title = () => (
   <div>
+    <Link href="/settings?open=documents" style={{ fontFamily: exo, fontSize: 12, color: ACC, textDecoration: 'none' }}>
+      ← ALL SETTINGS
+    </Link>
     <div
       style={{
         fontFamily: "'Poppins',sans-serif",

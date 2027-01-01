@@ -293,7 +293,6 @@ export const navItems: NavItem[] = [
   },
   { href: '/profile', label: 'MY PROFILE', icon: '◐', roles: ALL },
   { href: '/settings', label: 'ALL SETTINGS', icon: '⚙', roles: ALL },
-  { href: '/document-settings', label: 'DOCUMENT SETTINGS', icon: '▤', roles: ['logistics_manager'] },
   ...menuViews,
 ]
 
@@ -576,7 +575,7 @@ export const GROUPS: Group[] = [
     key: 'settings',
     label: 'SETTINGS',
     color: SETTINGS_COLOR,
-    items: byHref(navItems, '/settings', '/document-settings'),
+    items: byHref(navItems, '/settings'),
   },
   {
     key: 'processes',

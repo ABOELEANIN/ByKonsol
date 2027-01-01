@@ -3,6 +3,7 @@
 // see. The name of the page alone says which page an address means; the groups before it come from the menu as it is now.
 import { GROUPS, TOP, adminItems, navItems, platformItems, type NavItem, type Role } from '../components/sidebarNav'
 import { buildTree, type LayoutRow, type TreeNode } from './menuTree'
+import { UNDER } from './visibleMenu'
 
 type Line = Pick<NavItem, 'href' | 'label'> & { group?: string }
 
@@ -24,7 +25,10 @@ export const slugOf = (name: string) =>
 
 const LINES: Line[] = [
   ...new Map(
-    [...navItems, ...adminItems, ...platformItems, ...GROUPS.flatMap(g => g.items), ...INSIDE].map(l => [l.href, l]),
+    [...navItems, ...adminItems, ...platformItems, ...GROUPS.flatMap(g => g.items), ...INSIDE, ...UNDER].map(l => [
+      l.href,
+      l,
+    ]),
   ).values(),
 ]
 const pathOf = (href: string) => href.split('?')[0]
@@ -105,7 +109,9 @@ function collect(nodes: TreeNode[], before: string[], into: Places) {
 export function placesOf(rows: LayoutRow[], role?: Role | null): Places {
   const places: Places = new Map()
   for (const l of LINES) if (!l.group) places.set(l.href, '/' + slugOf(l.label))
-  return collect(treeFor(rows, role === 'logistics_director'), [], places)
+  collect(treeFor(rows, role === 'logistics_director'), [], places)
+  for (const l of UNDER) places.set(l.href, `${places.get(l.under)}/${slugOf(l.label)}`)
+  return places
 }
 
 const asks = (href: string, query: URLSearchParams) =>

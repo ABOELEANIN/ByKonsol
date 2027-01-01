@@ -7,6 +7,12 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- ALL SETTINGS has MY ACCOUNT SETTINGS in place of ACCOUNT SETTINGS. TIME ZONE, APPEARANCE, USER MODULE and DOCUMENT SETTINGS stand in it, and each person ticks which of them to see.
+- The page DOCUMENT SETTINGS is no longer in the side menu. OPEN DOCUMENT SETTINGS in its card on ALL SETTINGS opens it, and the page has a link back.
+- On ALL SETTINGS one card takes a whole row, and the settings nested in a card stand two in a row, or one on a phone.
+- ALL SETTINGS has one card MODULE SETTINGS in place of a card for each group of modules. The groups logistics, customs, compliance and finance open in it, each with the switches of its modules.
+- ALL SETTINGS has one card COMMUNICATION SETTINGS in place of MAIL. The settings of e-mail, WhatsApp and WeCom stand in it, and each shows only while its channel is switched on there.
+- ALL SETTINGS has one card ENTRY SETTINGS with a group for sales orders, purchase orders, locations & sites, bills of material, external organizations, exchange rates and goods & services. Sales orders and purchase orders are saved on their own.
 - The Portal Super Admin is exempt from the sign-in limits: phones per user, browsers per user and minutes without activity. Everybody else keeps them, and the settings card says so.
 - Every container and ULD has its own icon and 3D model, in ICON LIBRARY and APP GRAPHICS SETTINGS by class and family. The close-up of My MAP shows each container as it is, and airfreight in its ULDs.
 - Containers and unit load devices (ULD) are chosen from Master Data by their VARIANT CODE, in the same window as the vehicles: 36 containers such as CNDYGP-40HC for FCL and CNS, in place of 20GP, 40HC and the others, and 41 ULDs such as ULCAKE-LDQA for air freight. Each ULD has its own line with its number in the booking, and a quote can have a price for each ULD. Containers of 10, 30 and 53 ft have no standard tariff yet, and the card of the port days says so.
