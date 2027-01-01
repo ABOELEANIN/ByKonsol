@@ -42,9 +42,15 @@ const DRAWN: Record<string, string> = {
 /** The family that stands for a class */
 const CLASSES: Record<string, string> = { pu: 'pugc', vn: 'vngc', rt: 'rtgc', tr: 'trgc', tu: 'turd' }
 
-const CODE = /^(PU|VN|RT|TR|TU)([A-Z]{2}|[A-Z]{4}|[A-Z]{4}-[A-Z0-9]{4})?$/i
+const PART = /^(PU|VN|RT|TR|TU)[A-Z]*$/i
+const END = /^[A-Z0-9]{4}$/i
 /** The base code of a vehicle in small letters, or the family or class if that is all there is; empty for any other code */
-const baseOf = (code: string | null | undefined) => (CODE.test(code ?? '') ? code!.slice(0, 6).toLowerCase() : '')
+function baseOf(code: string | null | undefined) {
+  const [base, end, more] = (code ?? '').split('-')
+  const whole =
+    end === undefined ? [2, 4, 6].includes(base.length) : base.length === 6 && END.test(end) && more === undefined
+  return whole && PART.test(base) ? base.toLowerCase() : ''
+}
 const pairs = (letters: string) => letters.match(/../g) ?? []
 
 /** The name under which the pictures of a vehicle are kept, also the ones the Portal Super Admin uploads: truck-rtgcbx */
