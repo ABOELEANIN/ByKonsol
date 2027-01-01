@@ -11603,7 +11603,7 @@ test.describe('registering an organization', () => {
     await press(page, 'Add another organization')
     await name.nth(1).fill('Papyrus Dye House')
     await tax.nth(1).fill('811 222 333')
-    await regime.nth(1).selectOption('GEN')
+    await regime.nth(1).selectOption('MNLD')
     await business.nth(1).selectOption('MFG')
     await structure.nth(1).selectOption('SAE')
     await press(page, 'Continue')
@@ -11660,7 +11660,7 @@ test.describe('registering an organization', () => {
     const name = page.getByLabel(/^Organization name\*/)
     await name.fill(known)
     await page.getByLabel(/^Tax ID/).fill('822-333-444')
-    await page.getByLabel(/^Operating regime/).selectOption('GEN')
+    await page.getByLabel(/^Operating regime/).selectOption('MNLD')
     await page.getByLabel(/^Main business/).selectOption('TRD')
     await page.getByLabel(/^Legal structure/).selectOption('LLC')
     for (let step = 1; step < 3; step++) await press(page, 'Continue')
@@ -13817,7 +13817,7 @@ test('places: a vendor in a free zone, a site in a zone, a purchase without an A
   // an organization of its own: its places are not those of the other tests
   screenSql(`set session_replication_role = replica;
     insert into core.organizations (org_uid, organization_id, legal_name_en, legal_name_ar, org_kind, status, org_type, operating_regime)
-      select 'EGX00990002', md5('area_org')::uuid, 'Area Trading', 'Area Trading', o.org_kind, o.status, 'TRD', 'GEN'
+      select 'EGX00990002', md5('area_org')::uuid, 'Area Trading', 'Area Trading', o.org_kind, o.status, 'TRD', 'MNLD'
         from core.organizations o where o.organization_id = t.id('OTHER');
     insert into public.tenants (id) values (md5('area_org')::uuid);
     insert into core.org_tenant_link (org_uid, tenant_id) values ('EGX00990002', md5('area_org')::uuid);
@@ -14352,7 +14352,7 @@ test('customs profile: an authorized procedure fits a shipment, and Logistics as
   addPerson('profile_manager', 'stakeholder_user', 'other_manager')
   screenSql(`set session_replication_role = replica;
     insert into core.organizations (org_uid, organization_id, legal_name_en, legal_name_ar, org_kind, status, org_type, operating_regime)
-      select 'EGX00990009', md5('profile_org')::uuid, 'Profile Metals', 'Profile Metals', o.org_kind, o.status, 'TRD', 'GEN'
+      select 'EGX00990009', md5('profile_org')::uuid, 'Profile Metals', 'Profile Metals', o.org_kind, o.status, 'TRD', 'MNLD'
         from core.organizations o where o.organization_id = t.id('OTHER');
     insert into public.tenants (id) values (md5('profile_org')::uuid);
     insert into core.org_tenant_link (org_uid, tenant_id) values ('EGX00990009', md5('profile_org')::uuid);
