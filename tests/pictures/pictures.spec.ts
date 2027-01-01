@@ -21,6 +21,9 @@ async function signIn(page: Page, who: string) {
   await page.locator('input[type="password"]').fill('screen-test')
   await page.locator('button[type="submit"]').first().click()
   await page.waitForURL(u => !u.pathname.startsWith('/login'))
+  // the start page opens by itself and, when it comes late, breaks off the page that is asked for next: compare() then
+  // asks once more, as screens.spec.ts does
+  await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {})
 }
 
 /** Days, times and "n minutes ago" are different in every run; they get the same digits everywhere,
@@ -53,7 +56,11 @@ const iconsLoaded = async () => {
 }
 
 async function compare(page: Page, path: string, name: string) {
-  await page.goto(addressOf(placesOf([]), path))
+  const open = () => page.goto(addressOf(placesOf([]), path))
+  await open().catch(e => {
+    if (!/ERR_ABORTED|interrupted by another navigation/.test(String(e))) throw e
+    return open()
+  })
   await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {})
   await page.evaluate(() => document.fonts.ready)
   await page.evaluate(iconsLoaded)
