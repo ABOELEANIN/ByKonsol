@@ -89,8 +89,10 @@ describe('what is drawn', () => {
     const shown = ['S', 'A', 'D', 'W', 'M', 'B', 'PORT', 'AIRPORT', 'CUSTOMS', 'FACTORY', 'OFFICE', 'WAREHOUSE']
     const ships = ['LNG tanker', 'Ro-ro', 'Bulk carrier', 'Container ship', null].map(t => vehiclePicture('VESSEL', t))
     expect(ships.map(s => /ship-(\w+)/.exec(s)?.[1])).toEqual(['tanker', 'roro', 'bulk', 'container', 'container'])
-    const trucks = ['TMN', 'DBB', 'JMB', 'TRO', 'TRC', 'DEX', null].map(t => vehiclePicture('TRUCK', t))
+    const trucks = ['TMOP', 'DBOP', 'JMOP', 'TROP', 'TRCL', 'DEX', null].map(t => vehiclePicture('TRUCK', t))
     expect(new Set(trucks).size).toBe(7)
+    const sizes = ['TM', 'DB', 'JM'].map(size => ['OP', 'CL', 'RF'].map(type => vehiclePicture('TRUCK', size + type)))
+    expect(sizes.map(s => new Set(s).size)).toEqual([1, 1, 1]) // the sign of the same size until each has its own
     const all = [...shown.map(pinPicture), ...ships, vehiclePicture('FLIGHT'), ...trucks]
     expect(all.filter(f => !existsSync(`public${f}`))).toEqual([])
   })

@@ -207,10 +207,10 @@ describe('what is drawn on My MAP', () => {
     const ships = [ship('1', { equipment: '(2/20GP, 1/40HC)' }), ship('2', { equipment: '(12.50/CBM)' }), ship('3', {})]
     const f = { ...{ dir: '', mode: '', load: '', module: '', partner: '', lsp: '', port: '', q: '' }, customs: false }
     const found = (equipment: string) => ids(ships.filter(s => passes(s, { ...f, equipment })))
-    expect(['40HC', '20GP', 'CBM', 'DBB', ''].map(found)).toEqual([['1'], ['1'], ['2'], [], ['1', '2', '3']])
+    expect(['40HC', '20GP', 'CBM', 'DBOP', ''].map(found)).toEqual([['1'], ['1'], ['2'], [], ['1', '2', '3']])
     const { equipment } = choicesOf([...ships, ship('4', { equipment: '(1/45HC)' })])
     expect(equipment.filter(e => e.here).map(e => e.code)).toEqual(['20GP', '40HC', 'CBM', '45HC'])
-    expect(equipment.map(e => e.code)).toEqual(expect.arrayContaining(['KGM', 'DBB', 'TRO', 'JMC', '20TK']))
+    expect(equipment.map(e => e.code)).toEqual(expect.arrayContaining(['KGM', 'DBOP', 'TROP', 'JMCL', '20TK']))
   })
 
   it('draws the close-up of a carrier, a place and a clicked port', () => {

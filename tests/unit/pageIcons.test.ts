@@ -56,7 +56,7 @@ it('every picture exists in dark and light', () => {
 it('every mode of transport and type of equipment has a picture, a step of weight or volume has none', () => {
   const codes = [...modesOf('FIN'), ...modesOf('LIN')].map(m => m.code)
   expect([...codes, ...Object.keys(EQUIPMENT)].filter(c => !loadIcon(c))).toEqual([])
-  expect(['DOM', 'JMB', 'JMC', 'TRC', 'DEX'].map(loadIcon)).toEqual([
+  expect(['DOM', 'JMOP', 'JMCL', 'TRCL', 'DEX'].map(loadIcon)).toEqual([
     'truck-jmb',
     'truck-jmb',
     'truck-jmc',

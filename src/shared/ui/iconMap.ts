@@ -243,7 +243,14 @@ type PictureName = (typeof ICON_NAMES)[number]
  *  uploads the picture there; it then shows everywhere without a release. New page, button or module without a picture:
  *  add a line here. `standIn` is the picture shown until then (without it: the drawn sign at that place, or nothing). */
 type NeededIcon = { name: string; label: string; place: string; standIn?: PictureName }
-export const NEEDED_ICONS = [] as const satisfies readonly NeededIcon[]
+export const NEEDED_ICONS = [
+  { name: 'truck-tmcl', label: 'Tomnya, closed', place: 'Truck type', standIn: 'truck-jmc' },
+  { name: 'truck-tmrf', label: 'Tomnya, refrigerated', place: 'Truck type', standIn: 'truck-jmc' },
+  { name: 'truck-dbcl', label: 'Dababa, closed', place: 'Truck type', standIn: 'truck-jmc' },
+  { name: 'truck-dbrf', label: 'Dababa, refrigerated', place: 'Truck type', standIn: 'truck-jmc' },
+  { name: 'truck-jmrf', label: 'Jumbo truck, refrigerated', place: 'Truck type', standIn: 'truck-jmc' },
+  { name: 'truck-trrf', label: 'Trailer, refrigerated', place: 'Truck type', standIn: 'truck-t45' },
+] as const satisfies readonly NeededIcon[]
 
 export type IconName = PictureName | (typeof NEEDED_ICONS)[number]['name']
 

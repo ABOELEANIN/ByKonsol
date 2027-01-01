@@ -34,9 +34,13 @@ const SIGNS = { POL: 'loading', POD: 'discharge', POF: 'filing' }
 export const portSign = (role: keyof typeof SIGNS) => `${FOLDER}pin-port-of-${SIGNS[role]}.webp`
 
 const SHIP = { CONTAINER: 'container', BULK: 'bulk', TANKER: 'tanker', RORO: 'roro' }
-/** Tomnya, Dababa, Jumbo, the open and closed trailer and the courier van; every other truck is the long one */
+/** The trucks at home and the courier van; every other truck is the long one. A closed or refrigerated truck without a
+ *  picture of its own has the one of the same size. */
 const TRUCK: Record<string, string> = {
-  ...{ TMN: 'truck-tmn', DBB: 'truck-dbb', JMB: 'truck-jmb', TRO: 'truck-tro', TRC: 'truck-t45' },
+  ...{ TMOP: 'truck-tmn', TMCL: 'truck-tmn', TMRF: 'truck-tmn' },
+  ...{ DBOP: 'truck-dbb', DBCL: 'truck-dbb', DBRF: 'truck-dbb' },
+  ...{ JMOP: 'truck-jmb', JMCL: 'truck-jmb', JMRF: 'truck-jmb' },
+  ...{ TROP: 'truck-tro', TRCL: 'truck-t45', TRRF: 'truck-t45' },
   DEX: 'van-courier',
 }
 /** A plane, the right kind of truck or the right kind of ship, seen from above with the front up */

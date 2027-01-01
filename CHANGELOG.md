@@ -7,6 +7,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- Every truck is open, closed or refrigerated: TMOP, TMCL, TMRF (Tomnya), DBOP, DBCL, DBRF (Dababa), JMOP, JMCL, JMRF (Jumbo) and TROP, TRCL, TRRF (trailer). They take the place of TMN, DBB, JMB, JMC, TRO and TRC everywhere, the records of today are divided between the three types, and a refrigerated truck has a temperature.
 - An own logistics status that the Portal Super Admin added shows on My MAP too, in the lists and on the card of the shipment, with the status of the app below it.
 - An organization without Customs brings the goods of an unloaded foreign inbound shipment into stock on the page WAREHOUSE, with the GRN and lot numbers.
 - A return has MONEY OF THE RETURN: what the goods are worth at the prices of the first order, the credit or debit notes, and when each was paid or set off against another invoice. OPEN STEPS reminds of a missing or open note.

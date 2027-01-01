@@ -40,7 +40,7 @@ const step = (code: string, more: Partial<Step> = {}): Step => ({
 })
 const filed = step('FILED', { id: 7, on: '2026-12-20T08:00:00Z', reference: 'DEC-1', note: 'Green lane', by: 'Mona' })
 const trip = (more: Partial<Trip> = {}): Trip => ({
-  ...{ id: 't1', vehicle: 'v1', plate: 'ABC 123', truck: 'TRC', driver: 'd1', driver_name: 'Omar' },
+  ...{ id: 't1', vehicle: 'v1', plate: 'ABC 123', truck: 'TRCL', driver: 'd1', driver_name: 'Omar' },
   ...{ phone: '+20 100 000', unit: 'CONT-1', planned: '2026-01-05', loaded: null, delivered: null },
   ...{ waybill: null, receiver: null, note: null, ...more },
 })
@@ -129,12 +129,12 @@ describe('the portal', () => {
   })
 
   const fleet: Fleet = {
-    kinds: ['TRC', 'TRO'],
+    kinds: ['TRCL', 'TROP'],
     trucks: [
       {
         id: 'v1',
         plate: 'ABC 123',
-        truck: 'TRC',
+        truck: 'TRCL',
         kg: 25000,
         until: '2020-01-01',
         active: true,
@@ -156,12 +156,12 @@ describe('the portal', () => {
       expect(page.text()).toContain(said)
     await page.press('+ NEW TRUCK')
     await page.fill('PLATE NUMBER', 'NEW 7')
-    await page.fill('TYPE OF TRUCK', 'TRO')
+    await page.fill('TYPE OF TRUCK', 'TROP')
     await page.fill('CARRIES UP TO', '9000')
     await page.press('Can be planned for new trips')
     await page.press('SAVE')
     expect(sent('fn_provider_truck_save')).toEqual({
-      p: { id: '', plate: 'NEW 7', truck: 'TRO', kg: '9000', until: '', active: 'false', note: '' },
+      p: { id: '', plate: 'NEW 7', truck: 'TROP', kg: '9000', until: '', active: 'false', note: '' },
     })
     await page.press('+ NEW DRIVER')
     await page.fill('NAME', 'Hany')
@@ -262,7 +262,7 @@ describe('a job', () => {
   }))
   const truck = { kg: null, until: null, note: null, on_road: false }
   const trucks = [
-    { ...truck, id: 'v1', plate: 'ABC 123', truck: 'TRC', active: false },
+    { ...truck, id: 'v1', plate: 'ABC 123', truck: 'TRCL', active: false },
     { ...truck, id: 'v2', plate: 'XYZ 9', truck: null, active: true },
   ]
   it('of a trucker: trips are planned, changed and deleted before they are loaded', async () => {
@@ -364,7 +364,7 @@ const billable: Billable[] = [
         {
           key: 'a',
           name: 'Truck',
-          code: 'TRC',
+          code: 'TRCL',
           basis: 'TRUCK',
           price: 100,
           quantity: 2,

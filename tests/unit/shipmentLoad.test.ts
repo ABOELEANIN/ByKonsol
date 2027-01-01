@@ -216,7 +216,7 @@ it('the card THE SHIPMENT shows the picture of its mode of transport, a neutral 
   }
   expect(await pictureOf({ mot: 'DEX', truck: null })).toBe('mode-dex')
   expect(await pictureOf({ mot: 'FCL', truck: 'T45' })).toBe('load-fcl')
-  expect(await pictureOf({ mot: 'DOM', truck: 'JMB' })).toBe('truck-jmb')
+  expect(await pictureOf({ mot: 'DOM', truck: 'JMOP' })).toBe('truck-jmb')
   expect(await pictureOf({ mot: null, truck: null })).toBe('the-shipment')
   expect(await pictureOf(null)).toBe('the-shipment')
 })

@@ -43,16 +43,19 @@ const TRUCKS: [string, (l: Load) => boolean][] = [
 /** What all of them have in common */
 const shared = <V>(all: V[]) => (new Set(all).size === 1 ? all[0] : null)
 
-/** A truck at home has its own model, whatever it carries */
+/** A truck at home has its own model, whatever it carries; until there is one, a small closed truck stands for it */
 const AT_HOME: Record<string, string> = {
-  ...{ TMN: 'truck-tmn', DBB: 'truck-dbb', JMB: 'truck-jmb', TRO: 'truck-tro', TRC: 'truck-t45' },
+  ...{ TMOP: 'truck-tmn', TMCL: 'truck-rigid', TMRF: 'truck-rigid' },
+  ...{ DBOP: 'truck-dbb', DBCL: 'truck-rigid', DBRF: 'truck-rigid' },
+  ...{ JMOP: 'truck-jmb', JMCL: 'truck-rigid', JMRF: 'truck-rigid' },
+  ...{ TROP: 'truck-tro', TRCL: 'truck-t45', TRRF: 'truck-reefer' },
   DEX: 'van-delivery',
 }
 
 function truckFor({ cargo, vtype, seed = 0 }: W3CloseUp) {
   const own = AT_HOME[vtype || '']
   if (own) return own
-  if (cargo.some(inTrailer)) return 'truck-t45' // the picture of TRC everywhere in the app
+  if (cargo.some(inTrailer)) return 'truck-t45' // the picture of TRCL everywhere in the app
   const load: Load = {
     only: shared(cargo.map(natureOf)),
     pack: shared(cargo.map(c => c.pack)),

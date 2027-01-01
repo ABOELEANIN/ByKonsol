@@ -62,19 +62,31 @@ export const OTHER_MODES: { code: string; label: string; icon: ModeIcon }[] = [
   { code: 'FEX', label: 'FEX-FOREIGN EXPRESS', icon: 'mode-fex' },
   { code: 'DEX', label: 'DEX-DOMESTIC EXPRESS', icon: 'mode-dex' },
 ]
-type Truck = { code: string; label: string; icon: `truck-${'tmn' | 'dbb' | 'jmb' | 'tro' | 't45'}` }
+/** Every truck is open (OP), closed (CL) or refrigerated (RF); the same codes stand in ops.freight_type (docs/adr/0118).
+ *  A picture keeps the name of its file: truck-tmn, truck-dbb, truck-jmb, truck-jmc and truck-t45 carry older codes. */
+type Truck = {
+  code: string
+  label: string
+  icon: `truck-${'tmn' | 'tmcl' | 'tmrf' | 'dbb' | 'dbcl' | 'dbrf' | 'jmb' | 'jmc' | 'jmrf' | 'tro' | 't45' | 'trrf'}`
+}
 export const TRUCKS: Truck[] = [
-  { code: 'TMN', label: 'TMN-TOMNYA, VERY SMALL TRUCK', icon: 'truck-tmn' },
-  { code: 'DBB', label: 'DBB-DABABA, PICKUP', icon: 'truck-dbb' },
-  { code: 'JMB', label: 'JMB-JUMBO TRUCK', icon: 'truck-jmb' },
-  { code: 'TRO', label: 'TRO-TRAILER, OPEN', icon: 'truck-tro' },
-  // the pictures of the closed trailer were made as T45, its name until 29 December 2026
-  { code: 'TRC', label: 'TRC-TRAILER, CLOSED', icon: 'truck-t45' },
+  { code: 'TMOP', label: 'TMOP-TOMNYA, OPEN', icon: 'truck-tmn' },
+  { code: 'TMCL', label: 'TMCL-TOMNYA, CLOSED', icon: 'truck-tmcl' },
+  { code: 'TMRF', label: 'TMRF-TOMNYA, REFRIGERATED', icon: 'truck-tmrf' },
+  { code: 'DBOP', label: 'DBOP-DABABA, OPEN', icon: 'truck-dbb' },
+  { code: 'DBCL', label: 'DBCL-DABABA, CLOSED', icon: 'truck-dbcl' },
+  { code: 'DBRF', label: 'DBRF-DABABA, REFRIGERATED', icon: 'truck-dbrf' },
+  { code: 'JMOP', label: 'JMOP-JUMBO TRUCK, OPEN', icon: 'truck-jmb' },
+  { code: 'JMCL', label: 'JMCL-JUMBO TRUCK, CLOSED', icon: 'truck-jmc' },
+  { code: 'JMRF', label: 'JMRF-JUMBO TRUCK, REFRIGERATED', icon: 'truck-jmrf' },
+  { code: 'TROP', label: 'TROP-TRAILER, OPEN', icon: 'truck-tro' },
+  { code: 'TRCL', label: 'TRCL-TRAILER, CLOSED', icon: 'truck-t45' },
+  { code: 'TRRF', label: 'TRRF-TRAILER, REFRIGERATED', icon: 'truck-trrf' },
 ]
 /** What My MAP draws on the road for a shipment at home, the smallest first: the courier van of DEX and the trucks */
 const VEHICLES = [{ code: 'DEX', label: 'DEX-COURIER VAN' }, ...TRUCKS]
-/** The equipment a freight quote is asked for (ops.freight_type), where its code is not a truck above. JMC, a
- *  closed Jumbo, is for FTL. Steps of weight and volume have none. */
+/** The equipment a freight quote is asked for (ops.freight_type), where its code is not a truck above.
+ *  Steps of weight and volume have none. */
 export const EQUIPMENT = {
   '20GP': 'container-20gp',
   '40GP': 'container-40gp',
@@ -86,7 +98,6 @@ export const EQUIPMENT = {
   '20FR': 'container-20fr',
   '40FR': 'container-40fr',
   '20TK': 'container-20tk',
-  JMC: 'truck-jmc',
 } as const
 /** How a shipment at home can travel; the same as ops.fn_flow_modes in the database. The trucks above are the equipment
  *  of DOM (docs/adr/0045). */
@@ -94,7 +105,7 @@ const HOME = [
   { code: 'DOM', label: 'DOM-MAINLAND TRUCK' },
   { code: 'DEX', label: 'DEX-DOMESTIC EXPRESS' },
 ]
-/** The name of a vehicle at home (DEX, TMN, DBB, JMB, TRO, TRC); empty for another code */
+/** The name of a vehicle at home (DEX or a truck such as TMOP); empty for another code */
 export const truckLabel = (code: string | null | undefined) => VEHICLES.find(t => t.code === code)?.label ?? ''
 /** The vehicles that occur, the smallest first */
 export const trucksAmong = (codes: (string | null | undefined)[]) => VEHICLES.filter(t => codes.includes(t.code))
@@ -113,10 +124,7 @@ const PICTURES = new Map<string, LoadIcon | Truck['icon'] | ModeIcon | (typeof E
 export const loadIcon = (code: string | null | undefined) => PICTURES.get(code ?? '')
 /** Every type of equipment, then the units of what fills no container or truck: containers, CBM (LCL, LTL), KGM (by air and
  *  express), and the trucks from small to large */
-export const EQUIPMENT_CODES = [
-  ...Object.keys(EQUIPMENT).filter(code => code !== 'JMC'),
-  ...['CBM', 'KGM', 'TMN', 'DBB', 'JMB', 'JMC', 'TRO', 'TRC'],
-]
+export const EQUIPMENT_CODES = [...Object.keys(EQUIPMENT), ...['CBM', 'KGM'], ...TRUCKS.map(t => t.code)]
 /** The codes in the equipment of a shipment: (2/20GP, 1/40HC) */
 export const equipmentCodes = (said: string | null | undefined) =>
   [...(said ?? '').matchAll(/\/([A-Z0-9]+)/g)].map(m => m[1])

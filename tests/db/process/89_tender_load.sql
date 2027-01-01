@@ -48,7 +48,7 @@ do $$ begin
 end $$;
 select t.ok('loading a shipment', 'a service without an agreed price is named', t.open_row('L-E') ->> 'missing' = 'TENDER');
 select t.ok('loading a shipment', 'a ready one shows flow, mode, country, orders and its service provider', t.open_row('L-A') @> jsonb_build_object('missing', null, 'module', 'FIN', 'mot', 'FCL', 'country', 'EG', 'orders', '["L-1"]'::jsonb, 'providers', jsonb_build_array(jsonb_build_object('key', 'O:' || t.id('T-SEA'), 'name', 'T-SEA'))), t.open_row('L-A')::text);
-select t.ok('loading a shipment', 'each mode has its equipment, volume or weight', public.fn_load_choices() #> '{equipment,CNS}' = public.fn_load_choices() #> '{equipment,FCL}' and jsonb_array_length(public.fn_load_choices() #> '{equipment,FCL}') = 10 and public.fn_load_choices() #> '{equipment,DOM}' @> '[{"code": "JMB", "whole": true}]'
+select t.ok('loading a shipment', 'each mode has its equipment, volume or weight', public.fn_load_choices() #> '{equipment,CNS}' = public.fn_load_choices() #> '{equipment,FCL}' and jsonb_array_length(public.fn_load_choices() #> '{equipment,FCL}') = 10 and public.fn_load_choices() #> '{equipment,DOM}' @> '[{"code": "JMOP", "whole": true}]'
   and public.fn_load_choices() #> '{equipment,LCL}' = '[{"code": "CBM", "whole": false}]' and public.fn_load_choices() #> '{equipment,AFR}' = '[{"code": "KGM", "whole": false}]');
 
 -- ---------- who, and what goes together ----------
@@ -61,7 +61,7 @@ select t.refused('loading a shipment', 'and loads none', t.to_load('{L-A}', '[{"
 select t.as_person('manager');
 select t.refused('wrong input', 'a shipment without requests', t.to_load('{}', '[{"code": "20GP", "qty": 1}]'), 'Choose the shipping requests');
 select t.refused('wrong input', 'a shipment without equipment', t.to_load('{L-A}', '[]'), 'Choose the equipment');
-select t.refused('wrong input', 'equipment of another mode', t.to_load('{L-A}', '[{"code": "JMB", "qty": 1}]'), 'does not fit');
+select t.refused('wrong input', 'equipment of another mode', t.to_load('{L-A}', '[{"code": "JMOP", "qty": 1}]'), 'does not fit');
 select t.refused('wrong input', 'half a container', t.to_load('{L-A}', '[{"code": "20GP", "qty": 1.5}]'), 'whole numbers');
 select t.refused('wrong input', 'no container', t.to_load('{L-A}', '[{"code": "20GP", "qty": 0}]'), 'above 0');
 select t.refused('loading a shipment', 'a request that is not ready', t.to_load('{L-A,L-E}', '[{"code": "20GP", "qty": 1}]'), 'without an agreed price');
@@ -174,6 +174,6 @@ select t.ok('loading a shipment', 'the size code of a container names its type',
 insert into ops.consignment_unit (shipment_id, tenant_id, size_type) values (t.id('L-O1'), t.id('NILE'), '40HC'), (t.id('L-O1'), t.id('NILE'), '45G1'), (t.id('L-O1'), t.id('NILE'), '22G1'), (t.id('L-O1'), t.id('NILE'), '42P1');
 insert into ops.shipment_cargo (shipment_id, tenant_id, gross_kg, volume_m3, container_size, container_count) values (t.id('L-O2'), t.id('NILE'), 5, 5, '40', 2), (t.id('L-O4'), t.id('NILE'), 5, 1.674, null, null), (t.id('L-O5'), t.id('NILE'), 0.5, 5, null, null)
   on conflict (shipment_id) do update set gross_kg = excluded.gross_kg, volume_m3 = excluded.volume_m3, container_size = excluded.container_size, container_count = excluded.container_count;
-update public.shipments set truck_code = 'JMB' where id = t.id('L-O3');
-select t.ok('loading a shipment', 'containers, truck, volume or weight of a shipment from before', (select string_agg(coalesce(public.fn_equipment_said(t.id(x)), '-'), ' ' order by x) from unnest(array['L-O1', 'L-O2', 'L-O3', 'L-O4', 'L-O5', 'L-O6', 'L-H']) x) = '- (1/20GP, 2/40HC, 1/40FR) (2/40GP) (1/JMB) (1.67/CBM) (0.50/KGM) -', (select string_agg(coalesce(public.fn_equipment_said(t.id(x)), '-'), ' ' order by x) from unnest(array['L-O1', 'L-O2', 'L-O3', 'L-O4', 'L-O5', 'L-O6', 'L-H']) x));
+update public.shipments set truck_code = 'JMOP' where id = t.id('L-O3');
+select t.ok('loading a shipment', 'containers, truck, volume or weight of a shipment from before', (select string_agg(coalesce(public.fn_equipment_said(t.id(x)), '-'), ' ' order by x) from unnest(array['L-O1', 'L-O2', 'L-O3', 'L-O4', 'L-O5', 'L-O6', 'L-H']) x) = '- (1/20GP, 2/40HC, 1/40FR) (2/40GP) (1/JMOP) (1.67/CBM) (0.50/KGM) -', (select string_agg(coalesce(public.fn_equipment_said(t.id(x)), '-'), ' ' order by x) from unnest(array['L-O1', 'L-O2', 'L-O3', 'L-O4', 'L-O5', 'L-O6', 'L-H']) x));
 reset role;

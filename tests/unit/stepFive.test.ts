@@ -35,7 +35,7 @@ const loaded: Warehouse = {
 const customs: AtCustoms = { kind: 'CUSTOMS', state: 'OPEN', module: 'FIN', on: true, declarations: [] }
 const row: WarehouseRow = {
   ...{ id: 's1', ref: 'NIL-LOU-DOM-0001', module: 'LOU', kind: 'LOAD', state: 'OPEN', at: null },
-  ...{ party: 'Customer A', equipment: '(1/TMN)', expected: '2026-12-29T00:00:00Z' },
+  ...{ party: 'Customer A', equipment: '(1/TMOP)', expected: '2026-12-29T00:00:00Z' },
 }
 let calls: ReturnType<typeof fakeDb>
 const db = (answers: Record<string, unknown> = {}) => {

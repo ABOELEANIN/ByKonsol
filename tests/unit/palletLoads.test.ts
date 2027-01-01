@@ -17,7 +17,7 @@ const waits = (s: Ship) => closeUpSpec('k', [s], null, place)!.cargo[0]
 
 it('the types of the containers are read from the equipment of a shipment', () => {
   expect(boxesOf('(2/20GP, 1/40HC)')).toEqual(['20GP', '20GP', '40HC'])
-  expect([boxesOf('(12.50/CBM)'), boxesOf('(1/TRC)'), boxesOf(null)]).toEqual([[], [], []])
+  expect([boxesOf('(12.50/CBM)'), boxesOf('(1/TRCL)'), boxesOf(null)]).toEqual([[], [], []])
 })
 
 describe('by sea', () => {
@@ -95,7 +95,7 @@ describe('by land and air', () => {
       [['truck-t45', 'cargo-pallet'], 6],
     ])
     // a truck of its own stays that truck
-    expect(modelNames(travels(ship({ mode: 'LAND', load: 'LTL' }), carrier('TRUCK', 'DBB')))[0]).toBe('truck-dbb')
+    expect(modelNames(travels(ship({ mode: 'LAND', load: 'LTL' }), carrier('TRUCK', 'DBOP')))[0]).toBe('truck-dbb')
   })
   it('at a port or site only the pallets are seen', () => {
     const [ltl, grp] = ['LTL', 'GRP'].map(load => waits(ship({ mode: 'LAND', load, packages: 5 })))

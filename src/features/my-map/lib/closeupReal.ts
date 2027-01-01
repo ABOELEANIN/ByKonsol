@@ -55,7 +55,7 @@ const NAMES: Record<string, { w: number; h: number; color: string }> = {
 }
 
 /** These trucks have the name on a painted door */
-const DARK_DOORS = ['TMN', 'DBB', 'TRO']
+const DARK_DOORS = ['TMOP', 'DBOP', 'TROP']
 
 /** Trucks side by side at a border */
 const IN_ROW = 8

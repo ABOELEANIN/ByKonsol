@@ -101,8 +101,8 @@ it('shows the services under their node, and a percentage as a percentage', asyn
   expect(pricesSaid(insurance)).toBe('0.1 %')
   expect(pricesSaid(rate('t', false))).toBe('')
   const truck = (code: string) => ({ price: 3000, currency: 'EGP', basis: 'TRUCK', feet: null, code })
-  expect(pricesSaid({ ...rate('t'), prices: [truck('TMN'), truck('TRC')] })).toBe('TMN 3,000 EGP, TRC 3,000 EGP')
-  expect(pricesSaid({ ...rate('t'), prices: Array(5).fill(truck('TMN')) })).toBe('TMN 3,000 EGP … (5)')
+  expect(pricesSaid({ ...rate('t'), prices: [truck('TMOP'), truck('TRCL')] })).toBe('TMOP 3,000 EGP, TRCL 3,000 EGP')
+  expect(pricesSaid({ ...rate('t'), prices: Array(5).fill(truck('TMOP')) })).toBe('TMOP 3,000 EGP … (5)')
   const at = (move: string, item: string) => service(item, { move, name: 'Handling Fees', way: 'SPOT' })
   const page = await card(
     record({ services: [at('POD', 'A'), at('POL', 'B'), { ...at('ALL', 'C'), ...used('i'), rates: [insurance] }] }),
