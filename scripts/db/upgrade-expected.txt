@@ -26,3 +26,4 @@ cst.zone_order               20270102040000 moves the rows of economic zones to 
 goods_services.origin_scheme 20270102050000 adds the short name, what an agreement accepts and whether it is free of duty
 goods_services.origin_rule   20270102050000 names the tariff heading in the rules that count foreign material by heading
 cst.declaration_tax          20270103090000 takes the estimates of import duty and VAT off the export declarations
+ops.leg                      20270104000000 gives the load types their new codes: FCL is OFCL, LTL is ILTL
