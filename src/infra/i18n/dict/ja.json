@@ -15764,5 +15764,10 @@
   "User modules": "ユーザーモジュール",
   "Documents": "書類",
   "Choose which cards you see below. This is only for you, and hiding a card changes none of its settings.": "下に表示するカードを選びます。これはあなただけに適用され、カードを非表示にしても設定は変わりません。",
-  "The DOCUMENT SETTINGS page opens only from this card. Tick it to reach the page.": "「書類設定」ページはこのカードからのみ開けます。ページを開くにはチェックを入れてください。"
+  "The DOCUMENT SETTINGS page opens only from this card. Tick it to reach the page.": "「書類設定」ページはこのカードからのみ開けます。ページを開くにはチェックを入れてください。",
+  "CARGO WEIGHT (KG)": "貨物重量 (KG)",
+  "CARGO ON THE TRUCKS": "トラックの積荷",
+  "Cargo on the trucks": "トラックの積荷",
+  "Weight of the shipment": "出荷の重量",
+  "The trucks do not add up to the weight of the shipment. This is advice: you can save it as it is.": "トラックの合計が出荷の重量と一致しません。これは助言です。このまま保存できます。"
 }

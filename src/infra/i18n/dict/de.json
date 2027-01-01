@@ -15764,5 +15764,10 @@
   "User modules": "Benutzermodule",
   "Documents": "Dokumente",
   "Choose which cards you see below. This is only for you, and hiding a card changes none of its settings.": "Wählen Sie, welche Karten Sie unten sehen. Das gilt nur für Sie, und das Ausblenden einer Karte ändert keine ihrer Einstellungen.",
-  "The DOCUMENT SETTINGS page opens only from this card. Tick it to reach the page.": "Die Seite DOKUMENTEINSTELLUNGEN öffnet sich nur über diese Karte. Haken Sie sie an, um die Seite zu erreichen."
+  "The DOCUMENT SETTINGS page opens only from this card. Tick it to reach the page.": "Die Seite DOKUMENTEINSTELLUNGEN öffnet sich nur über diese Karte. Haken Sie sie an, um die Seite zu erreichen.",
+  "CARGO WEIGHT (KG)": "LADUNGSGEWICHT (KG)",
+  "CARGO ON THE TRUCKS": "LADUNG AUF DEN LKW",
+  "Cargo on the trucks": "Ladung auf den Lkw",
+  "Weight of the shipment": "Gewicht der Sendung",
+  "The trucks do not add up to the weight of the shipment. This is advice: you can save it as it is.": "Die Lkw ergeben zusammen nicht das Gewicht der Sendung. Das ist ein Hinweis: Sie können es so speichern."
 }

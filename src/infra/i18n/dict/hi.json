@@ -15764,5 +15764,10 @@
   "User modules": "उपयोगकर्ता मॉड्यूल",
   "Documents": "दस्तावेज़",
   "Choose which cards you see below. This is only for you, and hiding a card changes none of its settings.": "चुनें कि नीचे कौन-से कार्ड दिखें। यह केवल आपके लिए है, और कार्ड छिपाने से उसकी कोई सेटिंग नहीं बदलती।",
-  "The DOCUMENT SETTINGS page opens only from this card. Tick it to reach the page.": "दस्तावेज़ सेटिंग्स पेज केवल इसी कार्ड से खुलता है। पेज तक पहुँचने के लिए इसे चुनें।"
+  "The DOCUMENT SETTINGS page opens only from this card. Tick it to reach the page.": "दस्तावेज़ सेटिंग्स पेज केवल इसी कार्ड से खुलता है। पेज तक पहुँचने के लिए इसे चुनें।",
+  "CARGO WEIGHT (KG)": "कार्गो का वज़न (किग्रा)",
+  "CARGO ON THE TRUCKS": "ट्रकों पर कार्गो",
+  "Cargo on the trucks": "ट्रकों पर कार्गो",
+  "Weight of the shipment": "शिपमेंट का वज़न",
+  "The trucks do not add up to the weight of the shipment. This is advice: you can save it as it is.": "ट्रकों का कुल वज़न शिपमेंट के वज़न के बराबर नहीं है। यह केवल सलाह है: आप इसे ऐसे ही सहेज सकते हैं।"
 }

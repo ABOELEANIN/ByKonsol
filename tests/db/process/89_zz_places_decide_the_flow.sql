@@ -5,7 +5,7 @@ reset role;
 select t.both_ways(false);
 -- NILE is here (a zone with its name, or the mainland), DELTA there; both organizations say the same
 create function t.placed(own text, own_zone text, other text, other_zone text) returns void language plpgsql security definer as $$ begin
-  update core.organizations o set operating_regime = case x.area when 'DOMESTIC' then 'GEN' when 'FREE_ZONE' then 'PUFZ' when 'ECONOMIC_ZONE' then 'SPZN' end, zone_name = x.zone
+  update core.organizations o set operating_regime = case x.area when 'DOMESTIC' then 'MNLD' when 'FREE_ZONE' then 'PUFZ' when 'ECONOMIC_ZONE' then 'SPZN' end, zone_name = x.zone
     from (values ('NILE', own, own_zone), ('DELTA', other, other_zone)) x (k, area, zone) where o.organization_id = t.id(x.k);
   update core.organization_partners c set customs_area = x.area, zone_name = x.zone, is_foreign = null
     from (values ('NILE', 'DELTA', other, other_zone), ('DELTA', 'NILE', own, own_zone)) x (tenant, party, area, zone), core.organizations a, core.organizations b

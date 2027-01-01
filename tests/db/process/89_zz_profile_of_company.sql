@@ -5,7 +5,7 @@ reset role;
 create function t.capacity_of(k text) returns text language sql stable security definer as $$ select trade_capacity from public.shipments where id = t.id(k) $$;
 create function t.profile(org text) returns core.company_profile language sql stable security definer as $$ select * from core.company_profile where organization_id = t.id(org) $$;
 create function t.profile_form(more jsonb default '{}') returns jsonb language sql immutable as $$
-  select '{"org_type": "MFT", "regime": "GEN", "legal_structure": "LLC", "capacities": ["IPD"], "importers_no": " IR-1 ", "importers_until": "2030-01-01"}'::jsonb || more $$;
+  select '{"org_type": "MFT", "regime": "MNLD", "legal_structure": "LLC", "capacities": ["IPD"], "importers_no": " IR-1 ", "importers_until": "2030-01-01"}'::jsonb || more $$;
 grant execute on all functions in schema t to public;
 set role authenticated;
 select t.as_person('manager');
@@ -15,14 +15,14 @@ select t.ok('profile', 'seven main businesses, eight capacities and seven legal 
 select t.ok('profile', 'in the language of the reader', jsonb_path_exists(public.fn_company_lists('fr'), '$.structures[*] ? (@.code == "SAE" && @.name == "Société anonyme")'));
 select t.ok('profile', 'a bank is no main business of a company that registers', not jsonb_path_exists(public.fn_company_lists('en'), '$.types[*] ? (@.code == "BNK")'));
 select t.ok('profile', 'every proposed capacity is in the list', (select bool_and(jsonb_path_exists(l, '$.capacities[*] ? (@.code == $c)', jsonb_build_object('c', c))) from public.fn_company_lists('en') l, jsonb_path_query(l, '$.types[*].capacities[*]') c));
-select t.ok('profile', 'a mainland manufacturer: Certificate of Origin is core and the zones are outside', l @> '{"FZN": "OUTSIDE", "EZN": "OUTSIDE", "COO": "CORE", "TAD": "CONDITIONAL"}', l::text) from public.fn_module_levels('GEN', 'MFG') l;
+select t.ok('profile', 'a mainland manufacturer: Certificate of Origin is core and the zones are outside', l @> '{"FZN": "OUTSIDE", "EZN": "OUTSIDE", "COO": "CORE", "TAD": "CONDITIONAL"}', l::text) from public.fn_module_levels('MNLD', 'MFG') l;
 select t.ok('profile', 'a service company in a free zone', l @> '{"FZN": "CORE", "TAD": "OUTSIDE", "COO": "CONDITIONAL"}', l::text) from public.fn_module_levels('PUFZ', 'SRV') l;
-select t.ok('profile', 'a farm counts as a manufacturer', public.fn_module_levels('GEN', 'AGR') = public.fn_module_levels('GEN', 'MFG'));
+select t.ok('profile', 'a farm counts as a manufacturer', public.fn_module_levels('MNLD', 'AGR') = public.fn_module_levels('MNLD', 'MFG'));
 select t.ok('profile', 'without a regime nothing is said', public.fn_module_levels('', 'MFG') = '{}');
 
 -- ---------- one form, one save ----------
 select t.ok('profile', 'saved, and the modules answer', jsonb_path_exists(public.fn_company_profile_save(null, t.profile_form()), '$.modules[*] ? (@.level == "CORE")'));
-select t.ok('profile', 'and read again', p @> '{"egypt": true, "org_type": "MFT", "regime": "GEN", "legal_structure": "LLC", "capacities": ["IPD"], "importers_no": "IR-1", "importers_until": "2030-01-01", "exporters_no": null}', p::text) from public.fn_company_profile_get() p;
+select t.ok('profile', 'and read again', p @> '{"egypt": true, "org_type": "MFT", "regime": "MNLD", "legal_structure": "LLC", "capacities": ["IPD"], "importers_no": "IR-1", "importers_until": "2030-01-01", "exporters_no": null}', p::text) from public.fn_company_profile_get() p;
 select t.refused('profile', 'a main business that is not offered', $$ select public.fn_company_profile_save(null, t.profile_form('{"org_type": "BNK"}')) $$, 'main business from the list');
 select t.refused('profile', 'an unknown legal structure', $$ select public.fn_company_profile_save(null, t.profile_form('{"legal_structure": "XXX"}')) $$, 'legal structure from the list');
 select t.refused('profile', 'an unknown capacity', $$ select public.fn_company_profile_save(null, t.profile_form('{"capacities": ["XXX"]}')) $$, 'capacity from the list');

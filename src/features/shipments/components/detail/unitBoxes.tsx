@@ -16,6 +16,7 @@ import {
   nameOfUnitKey,
   unitForm,
   unitsToSave,
+  weightOfTrucks,
   type Unit,
   type UnitForm,
   type UnitKey,
@@ -24,9 +25,9 @@ import { useChange } from './bookingPapers'
 import { box, Day, Field, grid, Moment, Shown } from './fields'
 import { font } from './look'
 import { Part, Wrong } from './journeyParts'
-import { Said } from './TenderRates'
+import { dim, Said } from './TenderRates'
 
-type Of = Pick<Journey, 'fields' | 'parties' | 'side'>
+type Of = Pick<Journey, 'fields' | 'parties' | 'side' | 'cargo_kg'>
 
 /** One truck or container: its picture, type and place in the list, then its details */
 function Line({ u, count, children }: { u: Unit; count: number; children: React.ReactNode }) {
@@ -101,6 +102,26 @@ function UnitBox({ of, u, k, form, must, put, fleet }: LineProps & { k: UnitKey 
   )
 }
 
+const kg = (n: number) => `${n.toLocaleString('en-US', { maximumFractionDigits: 3 })} kg`
+/** The trucks added up, beside the weight of the shipment. Advice only: nothing is refused (docs/adr/0133). */
+function TruckWeights({ of, units, form }: Pick<BoxesProps, 'of' | 'units' | 'form'>) {
+  const all = weightOfTrucks(units, form, of.cargo_kg)
+  if (!all) return null
+  return (
+    <div role="status" aria-label="CARGO ON THE TRUCKS" style={{ ...dim, fontSize: 13, display: 'grid', gap: 4 }}>
+      <div>
+        <span>Cargo on the trucks</span> <b translate="no">{kg(all.kg)}</b> · <span>Weight of the shipment</span>{' '}
+        <b translate="no">{kg(all.shipment)}</b>
+      </div>
+      {all.differs && (
+        <div style={{ color: '#D97706' }}>
+          The trucks do not add up to the weight of the shipment. This is advice: you can save it as it is.
+        </div>
+      )}
+    </div>
+  )
+}
+
 export function UnitBoxes(props: BoxesProps) {
   const { units, form, set, fleet } = props
   if (!units.length) return null
@@ -137,6 +158,7 @@ export function UnitBoxes(props: BoxesProps) {
           </Line>
         )
       })}
+      <TruckWeights {...{ of: props.of, units, form }} />
     </div>
   )
 }

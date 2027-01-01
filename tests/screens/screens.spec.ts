@@ -5691,6 +5691,35 @@ test('a booking is requested blank, the service provider fills it in, and My MAP
   await page.goto(addr('/my-map'))
   const { shipments } = await (await onMap).json()
   expect(shipments.find((s: { id: string }) => s.id === id)).toMatchObject({ is_sample: false, carrier_name: 'Star 7' })
+
+  // by truck, each truck says what it carries; the form adds them up beside the weight of the shipment (docs/adr/0133)
+  screenSql(`set session_replication_role = replica;
+    insert into md.mot (tenant_id, row_key, mot_code, mtc_code) select tenant_id, 'IFTL', 'IFTL', 'IRFT' from public.shipments where id = '${id}' on conflict do nothing;
+    update public.shipments set mot_code = 'IFTL' where id = '${id}';
+    update ops.leg set mode = 'ROAD' where shipment_id = '${id}';
+    update ops.shipment_cargo set gross_kg = 5000, container_size = null, container_count = null where shipment_id = '${id}';
+    delete from ops.consignment_unit where shipment_id = '${id}';
+    delete from ops.load_plan where shipment_id = '${id}';
+    with l as (insert into ops.load_plan (shipment_id, tenant_id, status, provider_organization_id, provider_key)
+        select id, tenant_id, 'DONE', t.id('BOOKER'), t.id('BOOKER')::text from public.shipments where id = '${id}' returning id, tenant_id)
+      insert into ops.load_equipment (load_id, tenant_id, code, quantity, place) select id, tenant_id, 'RTEGJM-DY42', 2, 1 from l`)
+  await page.goto(addr(`/shipments/${id}?tab=BOOKING`))
+  const edit = card.getByRole('button', { name: 'EDIT', exact: true }).first()
+  await expect(async () => {
+    if (!(await edit.isVisible())) await card.getByText('STEP 4, THE JOURNEY').click()
+    await edit.click({ timeout: 500 })
+  }).toPass()
+  const truck = (n: number) => card.getByRole('group', { name: `${n}/2 RTEGJM-DY42` }).getByLabel('CARGO WEIGHT (KG)')
+  const sum = card.getByRole('status', { name: 'CARGO ON THE TRUCKS' })
+  await expect(truck(1)).toBeVisible()
+  await expect(sum).toHaveCount(0)
+  await truck(1).fill('3000')
+  await expect(sum).toContainText('3,000 kg')
+  await expect(sum).not.toContainText('do not add up') // the other truck may carry the rest
+  await truck(2).fill('1500')
+  await expect(sum).toContainText('The trucks do not add up to the weight of the shipment.')
+  await truck(2).fill('2000')
+  await expect(sum).not.toContainText('do not add up')
   screenSql(
     `set session_replication_role = replica; update public.shipments set status = 'COMPLETED' where id = '${id}'`,
   )
@@ -11574,7 +11603,7 @@ test.describe('registering an organization', () => {
     await press(page, 'Add another organization')
     await name.nth(1).fill('Papyrus Dye House')
     await tax.nth(1).fill('811 222 333')
-    await regime.nth(1).selectOption('GEN')
+    await regime.nth(1).selectOption('MNLD')
     await business.nth(1).selectOption('MFG')
     await structure.nth(1).selectOption('SAE')
     await press(page, 'Continue')
@@ -11631,7 +11660,7 @@ test.describe('registering an organization', () => {
     const name = page.getByLabel(/^Organization name\*/)
     await name.fill(known)
     await page.getByLabel(/^Tax ID/).fill('822-333-444')
-    await page.getByLabel(/^Operating regime/).selectOption('GEN')
+    await page.getByLabel(/^Operating regime/).selectOption('MNLD')
     await page.getByLabel(/^Main business/).selectOption('TRD')
     await page.getByLabel(/^Legal structure/).selectOption('LLC')
     for (let step = 1; step < 3; step++) await press(page, 'Continue')
@@ -13788,7 +13817,7 @@ test('places: a vendor in a free zone, a site in a zone, a purchase without an A
   // an organization of its own: its places are not those of the other tests
   screenSql(`set session_replication_role = replica;
     insert into core.organizations (org_uid, organization_id, legal_name_en, legal_name_ar, org_kind, status, org_type, operating_regime)
-      select 'EGX00990002', md5('area_org')::uuid, 'Area Trading', 'Area Trading', o.org_kind, o.status, 'TRD', 'GEN'
+      select 'EGX00990002', md5('area_org')::uuid, 'Area Trading', 'Area Trading', o.org_kind, o.status, 'TRD', 'MNLD'
         from core.organizations o where o.organization_id = t.id('OTHER');
     insert into public.tenants (id) values (md5('area_org')::uuid);
     insert into core.org_tenant_link (org_uid, tenant_id) values ('EGX00990002', md5('area_org')::uuid);
@@ -14323,7 +14352,7 @@ test('customs profile: an authorized procedure fits a shipment, and Logistics as
   addPerson('profile_manager', 'stakeholder_user', 'other_manager')
   screenSql(`set session_replication_role = replica;
     insert into core.organizations (org_uid, organization_id, legal_name_en, legal_name_ar, org_kind, status, org_type, operating_regime)
-      select 'EGX00990009', md5('profile_org')::uuid, 'Profile Metals', 'Profile Metals', o.org_kind, o.status, 'TRD', 'GEN'
+      select 'EGX00990009', md5('profile_org')::uuid, 'Profile Metals', 'Profile Metals', o.org_kind, o.status, 'TRD', 'MNLD'
         from core.organizations o where o.organization_id = t.id('OTHER');
     insert into public.tenants (id) values (md5('profile_org')::uuid);
     insert into core.org_tenant_link (org_uid, tenant_id) values ('EGX00990009', md5('profile_org')::uuid);

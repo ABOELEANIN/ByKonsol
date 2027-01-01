@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Advice on weight and volume where equipment is chosen (docs/adr/0128): it says what is missing and refuses nothing.
+// Advice on weight and volume where equipment is chosen (docs/adr/0134): it says what is missing and refuses nothing.
 import { beforeEach, expect, it, vi } from 'vitest'
 import LoadCard from '@/features/shipments/components/load/LoadCard'
 import NewLoad from '@/features/shipments/components/load/NewLoad'
