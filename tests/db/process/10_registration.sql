@@ -29,7 +29,7 @@ create function t.register(k text, org text, tax text, more jsonb default '{}') 
 begin
   perform t.as_person(k);
   perform public.fn_signup_save(jsonb_build_object('full_name', 'Person ' || k, 'organization_name', org, 'country_code', 'EG', 'tax_id', tax,
-    'phone_country', 'EG', 'phone', '0100 123 4567', 'operating_regime', 'GEN', 'org_type', 'TRD', 'legal_structure', 'LLC') || more);
+    'phone_country', 'EG', 'phone', '0100 123 4567', 'operating_regime', 'MNLD', 'org_type', 'TRD', 'legal_structure', 'LLC') || more);
   return public.fn_signup_submit() ->> 'state';
 end $$;
 create function t.signup(k text) returns uuid language sql security definer as $$ select id from public.organization_signups where user_id = t.id(k) $$;

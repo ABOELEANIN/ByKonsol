@@ -7,6 +7,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- The operating regimes have SCZN, Suez Canal Economic Zone, beside SPZN for the other special economic zones. It has the same rules as an economic zone.
+- The operating regime GEN is removed. A company on the mainland has MNLD, now called Mainland instead of Mainland Investment, and organizations with GEN were moved to it.
 - ALL SETTINGS has MY ACCOUNT SETTINGS in place of ACCOUNT SETTINGS. TIME ZONE, APPEARANCE, USER MODULE and DOCUMENT SETTINGS stand in it, and each person ticks which of them to see.
 - The page DOCUMENT SETTINGS is no longer in the side menu. OPEN DOCUMENT SETTINGS in its card on ALL SETTINGS opens it, and the page has a link back.
 - On ALL SETTINGS one card takes a whole row, and the settings nested in a card stand two in a row, or one on a phone.

@@ -56,7 +56,7 @@ describe('registration form', () => {
     organization_name: 'Test Co',
     country_code: 'EG',
     tax_id: '123-456-789',
-    ...{ operating_regime: 'GEN', org_type: 'MFG', legal_structure: 'SAE' },
+    ...{ operating_regime: 'MNLD', org_type: 'MFG', legal_structure: 'SAE' },
   }
 
   it('splits a stored number into dial prefix and number', () => {

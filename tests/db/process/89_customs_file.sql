@@ -3,7 +3,7 @@ set client_min_messages = warning;
 reset role;
 drop trigger t_permit_comes on cst.customs_file;
 -- NILE has licences of a free zone from earlier files; here it says that it works on the mainland (docs/adr/0084)
-update core.organizations set operating_regime = 'GEN' where organization_id = t.id('NILE');
+update core.organizations set operating_regime = 'MNLD' where organization_id = t.id('NILE');
 insert into public.modules (code, name, direction, scope, family) select 'FOU'::public.module_code, 'Foreign Outbound', 'OUTBOUND', 'FOREIGN', 'LOGISTICS' where not exists (select 1 from public.modules m where m.code = 'FOU');
 create function t.cf(ship text, part int default 1) returns uuid language sql stable security definer as $$ select f.id from cst.customs_file f where f.shipment_id = t.id(ship) and f.part_no = part $$;
 create function t.cf_got(ship text, part int default 1) returns jsonb language sql stable as $$ select public.fn_file_get(t.cf(ship, part)) $$;

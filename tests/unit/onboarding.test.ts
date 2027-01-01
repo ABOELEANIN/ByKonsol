@@ -15,7 +15,7 @@ const person = {
   ...{ state: 'draft', full_name: 'Mona Adel', phone: '+201001234567', phone_country: 'EG', requested_role: 'LM' },
   ...{ email: 'mona@nile.example', organization_name: 'Nile Trading', country_code: 'EG', tax_id: '123456789' },
   ...{ legal_name: 'Nile Trading', city: 'Cairo', address: 'Street 1', org_type: 'TRD', website: '', modules: ['FIN'] },
-  ...{ operating_regime: 'GEN', zone_name: '', zone_licence_no: '', legal_structure: 'LLC', trade_capacities: 'ITR' },
+  ...{ operating_regime: 'MNLD', zone_name: '', zone_licence_no: '', legal_structure: 'LLC', trade_capacities: 'ITR' },
 }
 let server: ReturnType<typeof fakeDb>
 let routes: Record<string, unknown>
@@ -156,7 +156,7 @@ it('the main business proposes the capacities, and the kind of company its modul
   expect(server.last('rpc.fn_signup_save', 'call')).toMatchObject({
     p: { org_type: 'SRV', legal_structure: 'LLC', trade_capacities: 'ITR ISV' },
   })
-  expect(server.last('rpc.fn_module_levels', 'call')).toEqual({ p_regime: 'GEN', p_type: 'SRV' })
+  expect(server.last('rpc.fn_module_levels', 'call')).toEqual({ p_regime: 'MNLD', p_type: 'SRV' })
   expect(part.text()).toEqual(alert('Belongs to a company like yours'))
   await part.press('Continue')
   expect(server.last('rpc.fn_signup_save', 'call')).toMatchObject({ p: { modules: ['CST', 'COO'] } })

@@ -71,15 +71,20 @@ create function t.own_regime(p_regime text) returns void language sql security d
 create function t.own_sign() returns text language sql stable as $$ select t.signs_of((select o.legal_name_en from core.organizations o where o.organization_id = t.id('NILE'))) $$;
 grant execute on function t.own_sign(), t.own_regime(text) to public;
 set session_replication_role = replica;
+select t.ok('signs of own', 'MNLD is called Mainland, and GEN is gone',
+  (select name_en from core.operating_regime where code = 'MNLD') = 'Mainland' and not exists (select 1 from core.operating_regime where code = 'GEN'));
 select t.own_regime(null);
 set role authenticated;
 select t.as_person('manager');
 select t.ok('signs of own', 'without an operating regime it shows none', t.own_sign() is null, t.own_sign());
 do $$ begin perform t.own_regime('SPZN'); end $$;
 select t.ok('signs of own', 'an economic zone', t.own_sign() = 'ECONOMIC_ZONE', t.own_sign());
+do $$ begin perform t.own_regime('SCZN'); end $$;
+select t.ok('signs of own', 'the Suez Canal zone is an economic zone', t.own_sign() = 'ECONOMIC_ZONE', t.own_sign());
+select t.ok('signs of own', 'and gets the same advice on modules', public.fn_module_levels('SCZN', 'MFG') = public.fn_module_levels('SPZN', 'MFG') and public.fn_module_levels('SCZN', 'MFG') <> public.fn_module_levels('MNLD', 'MFG'));
 do $$ begin perform t.own_regime('PUFZ'); end $$;
 select t.ok('signs of own', 'a free zone', t.own_sign() = 'FREE_ZONE', t.own_sign());
-do $$ begin perform t.own_regime('GEN'); end $$;
+do $$ begin perform t.own_regime('MNLD'); end $$;
 select t.ok('signs of own', 'the mainland', t.own_sign() = 'DOMESTIC', t.own_sign());
 select t.ok('signs of own', 'external organizations keep theirs', t.signs_of('Signs Abroad Mill') = 'FOREIGN', t.signs_of('Signs Abroad Mill'));
 select t.as_person('platform');
