@@ -5,12 +5,13 @@ import { readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 
 // 240 until 30 Dec 2026: three pages stood at the limit, and dates in the zone of the person come with every page. 242 until
-// 1 Jan 2027: links know the address of a page in the side menu, and the link of Next.js (3 KB) comes with every page that has one
-const LIMIT_KB = 245
+// 1 Jan 2027: links know the address of a page in the side menu, and the link of Next.js (3 KB) comes with every page that has one;
+// and every part that loads later, such as the window of the vehicles, has its name in a list that every page loads (1 KB).
+const LIMIT_KB = 246
 const HEAVIER = {
-  '/(dashboard)/inbox': 330, // e-mail editor and message cleaner
-  '/(dashboard)/inbox/personal': 330,
-  '/(dashboard)/inbox/shared': 330,
+  '/(dashboard)/inbox': 331, // e-mail editor and message cleaner
+  '/(dashboard)/inbox/personal': 331,
+  '/(dashboard)/inbox/shared': 331,
   '/(dashboard)/my-map': 275, // the globe itself loads later
   '/(dashboard)/my-map/full': 275, // the same screen over the whole window
   '/(dashboard)/templates/[id]': 270, // the process drawing board
