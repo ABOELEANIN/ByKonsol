@@ -57,14 +57,14 @@ jobs:
           mkdir -p "$RUNNER_TEMP/bin" && tar xf postgrest.tar.xz -C "$RUNNER_TEMP/bin"
           echo "POSTGREST=$RUNNER_TEMP/bin/postgrest" >> "$GITHUB_ENV"
       - name: Build cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .next/cache
           key: next-screens-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
           restore-keys: next-screens-${{ hashFiles('package-lock.json') }}-
       - run: npm run build
       - name: Test browser (kept between runs)
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
