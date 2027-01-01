@@ -625,3 +625,12 @@ twice manager approver "t.permit_back('P-RACE')"
 q "select t.ok('two at once', 'two people take an approval back once', (select count(*) = 1 from cst.permit_use u where u.permit_id = t.permit_of('P-RACE') and u.taken_back_at is not null) and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
 twice manager approver "t.permit_end('P-RACE')"
 q "select t.ok('two at once', 'two people end a permit once', (select count(*) = 1 from audit.change_log c where c.new_values ->> 'ended_why' = 'Withdrawn' and c.row_key ->> 'id' = t.permit_of('P-RACE')::text) and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
+# customs rules (89_zzzz_rules.sql): one rule, one approval, one end and one kept answer
+twice w_specialist manager "t.crule_sql('{\"name\": \"R-RACE\", \"purposes\": [\"IP05\"]}')"
+q "select t.ok('two at once', 'two people write the same rule once', (select count(*) = 1 from cst.customs_rule_version v where v.name = 'R-RACE') and $(says 'is there already'), '$(err)')" >/dev/null
+twice w_customs boss "t.crule_step('R-RACE', 'APPROVED')"
+q "select t.ok('two at once', 'two people approve a rule once', (select v.status = 'APPROVED' and v.approved_by = t.id('w_customs') from cst.customs_rule_version v where v.name = 'R-RACE') and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
+twice manager boss "t.crule_ask()"
+q "select t.ok('two at once', 'two people keep the same answer once', (select count(*) = count(distinct (a.result, a.facts, a.rules)) from cst.customs_rule_answer a where a.file_id = t.id('rule file')) and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
+twice w_customs boss "t.crule_step('R-RACE', 'RETIRED', 'Race')"
+q "select t.ok('two at once', 'two people end a rule once', (select v.retired_by = t.id('w_customs') from cst.customs_rule_version v where v.name = 'R-RACE') and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null

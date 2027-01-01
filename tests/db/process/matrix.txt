@@ -1385,3 +1385,35 @@ End a permit | again | again: a permit ended twice keeps the first reason
 End a permit | breaks off halfway | halfway: end a permit: nothing of it stays
 End a permit | works afterwards | afterwards: end a permit
 End a permit | history | who did it: end a permit
+Write a customs rule | works | customs rules: a rule is kept as a draft with its number
+Write a customs rule | wrong input | wrong input: a rule without a legal source
+Write a customs rule | no right | no right: an auditor writes a rule
+Write a customs rule | two at once | two at once: two people write the same rule once
+Write a customs rule | again | again: the same rule written twice
+Write a customs rule | breaks off halfway | halfway: write a customs rule: nothing of it stays
+Write a customs rule | works afterwards | afterwards: write a customs rule
+Write a customs rule | history | who did it: write a customs rule
+Approve a customs rule | works | customs rules: an approved rule answers for the file
+Approve a customs rule | wrong input | wrong input: the Logistics Manager approves an own rule
+Approve a customs rule | no right | no right: a customs specialist approves a rule
+Approve a customs rule | two at once | two at once: two people approve a rule once
+Approve a customs rule | again | again: a rule approved twice keeps the first person
+Approve a customs rule | breaks off halfway | halfway: approve a customs rule: nothing of it stays
+Approve a customs rule | works afterwards | afterwards: approve a customs rule
+Approve a customs rule | history | who did it: approve a customs rule
+End a customs rule | works | customs rules: after the end of a version the one before it counts again
+End a customs rule | wrong input | wrong input: a rule ended without a reason
+End a customs rule | no right | no right: a customs specialist ends a rule
+End a customs rule | two at once | two at once: two people end a rule once
+End a customs rule | again | again: a rule ended twice keeps the first reason
+End a customs rule | breaks off halfway | halfway: end a customs rule: nothing of it stays
+End a customs rule | works afterwards | afterwards: end a customs rule
+End a customs rule | history | who did it: end a customs rule
+Keep the answer of the customs rules | works | customs rules: the answer is kept with the version that gave it
+Keep the answer of the customs rules | wrong input | wrong input: an answer for a file that is not there
+Keep the answer of the customs rules | no right | no right: an auditor keeps an answer
+Keep the answer of the customs rules | two at once | two at once: two people keep the same answer once
+Keep the answer of the customs rules | again | again: the same answer to the same facts is kept once
+Keep the answer of the customs rules | breaks off halfway | halfway: keep an answer: nothing of it stays
+Keep the answer of the customs rules | works afterwards | afterwards: keep an answer
+Keep the answer of the customs rules | history | who did it: keep an answer

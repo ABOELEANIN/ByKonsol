@@ -7581,6 +7581,36 @@ export type Database = {
         }
         Returns: undefined
       }
+      fn_rule_answers: {
+        Args: {
+          p_file: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_rule_ask: {
+        Args: {
+          p_file: string | null
+        }
+        Returns: string
+      }
+      fn_rule_home: {
+        Args: {
+          p_lang: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_rule_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_rule_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
       fn_run_cancel: {
         Args: {
           p_ship: string | null

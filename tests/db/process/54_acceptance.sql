@@ -63,7 +63,7 @@ select t.ok('V6.0', '12: 1,000 kg less 300 released leaves 700, and the first re
 do $$ begin
   perform t.do(t.ida('product_save', '{"product_no": "A-P", "name": "Acceptance", "uom": "KG", "goods": [{"item_code": "A-FG", "units": 1}]}')); perform t.do(t.cap('REGISTERED', 'A-P', null, 100000));
   perform t.do(t.figures('A-N20', 'STANDARD', jsonb_build_array(t.line('C-MAT', 1, 'NET', '[{"code": "CUTTING", "pct": 5}]')), '{"item_code": "A-FG"}')); perform t.as_person('approver'); perform t.do(t.nstep('A-N20', 'APPROVE')); perform t.as_person('manager');
-  perform t.owed('A-19', 90000, 900000, 0, t.old_day() || '{"regime": "HOME_USE"}'); perform t.do(t.receive_no('A-19')); perform t.make('A-MO19', 'A-FG', 75000, 78750, 'A-19/1', current_date - 1);
+  perform t.owed('A-19', 90000, 900000, 0, t.old_day() || '{"regime": "HOME_USE"}'); perform t.do(t.receive_no('A-19')); perform t.make('A-MO19', 'A-FG', 75000, 78750, 'A-19/1', current_date);
   perform t.do(t.need_sql('A-AP', 'APPROVED', '[{"item_code": "J-RM", "category": "RAW_MATERIAL", "qty": 100000}, {"item_code": "J-RM2", "category": "COMPONENT", "qty": 30000}]', jsonb_build_object('document_no', 'DEC-A', 'document_on', current_date - 40)));
   perform t.do(t.ida_file(t.need('A-AP')) || ' returning 1'); perform t.do(t.ida_paper('IDA_NEED', t.need('A-AP'))); perform t.as_person('approver'); perform t.do(t.need_step('A-AP', 'APPROVE')); perform t.as_person('manager');
 end $$;

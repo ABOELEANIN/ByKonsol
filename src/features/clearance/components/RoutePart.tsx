@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Fields } from '@/features/customs/fields'
+import { RulesOfFile } from '@/features/rules/parts'
 import { Btn, C, Input, Select } from '@/shared/ui/kit'
 import { Card, Hint, Word } from '@/shared/ui/register'
 import type { Opened } from '../hooks/useFiles'
@@ -117,6 +118,7 @@ export function RoutePart({ m }: { m: Opened }) {
           <Candidate key={`${file.id} ${r.code} ${file.purpose ?? ''}`} m={m} r={r} />
         ))}
       </Card>
+      <RulesOfFile file={file.id} at={m.file} may={m.home.may_prepare} flash={m.flash} />
     </>
   )
 }

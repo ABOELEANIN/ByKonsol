@@ -63,3 +63,4 @@ stock by lot | 95 | ^(public\.fn_(receipt_save|stock_(home|open|step|customs)|id
 returns on the mainland | 95 | ^(public\.fn_return_(choices|start)|ops\.fn_(line_order|returnable|return_kind)|goods_services\.fn_(return_lots|lot_held))$
 who owns which data | 95 | ^(public\.fn_(data_check_save|customs_only_save|shipment_sent_back)|ops\.(fn_customs_(only|people|write)|fn_papers_write|trg_logistics_papers)|cst\.(fn_(checkable|checks_of|confirmed)|trg_(confirmed_stays|confirmed_hs_stays|customs_people|checked_first)))$
 open steps and permits | 95 | ^(public\.fn_(open_steps|permit_(home|save|end|lines|use|use_back))|cst\.fn_(approved_qty|line_item))$
+customs rules | 95 | ^(public\.fn_rule_(home|save|step|answers|ask)|cst\.fn_(rules_answer|approves_rules|line_approvals|rule_(counts|review|scope|hs|line|facts|keep|list))|cst\.trg_rule_kept)$

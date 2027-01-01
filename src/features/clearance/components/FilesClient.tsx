@@ -1,4 +1,5 @@
 'use client'
+import { RulesTab as Register } from '@/features/rules/parts'
 import { PageHeader, useToast } from '@/shared/ui/kit'
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { Tabs } from '@/shared/ui/register'
@@ -12,13 +13,15 @@ const TABS: [Tab, string][] = [
   ['FILES', 'CUSTOMS FILES'],
   ['STOCK', 'UNDER CUSTOMS CONTROL'],
   ['RULES', 'ROUTES AND RULES'],
+  ['REGISTER', 'CUSTOMS RULES'],
 ]
-const PAGES = { FILES: FilesList, STOCK: StockTab, RULES: RulesTab }
+const Rules = ({ m }: { m: Loaded }) => <Register flash={m.flash} />
+const PAGES = { FILES: FilesList, STOCK: StockTab, RULES: RulesTab, REGISTER: Rules }
 
 function Shown({ m }: { m: Loaded }) {
   if (m.file) return <FileDetail m={{ ...m, file: m.file }} />
   const Page = PAGES[m.tab]
-  const go = { FILES: m.showFiles, STOCK: m.showControl, RULES: () => void m.showRules() }
+  const go = { FILES: m.showFiles, STOCK: m.showControl, RULES: () => void m.showRules(), REGISTER: m.showRegister }
   return (
     <>
       <Tabs tabs={TABS} at={m.tab} go={tab => go[tab]()} />

@@ -422,6 +422,10 @@ read | cst.custody_period | SL
 read | cst.customs_file | SL
 read | cst.customs_file_event | SL
 read | cst.customs_file_item | SL
+read | cst.customs_rule | SL
+read | cst.customs_rule_answer | SL
+read | cst.customs_rule_approval | SL
+read | cst.customs_rule_version | SL
 read | cst.data_check | SL
 read | cst.declaration | SLDIU
 read | cst.declaration_correction | SLDIU

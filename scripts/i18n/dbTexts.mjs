@@ -20,7 +20,8 @@ const CODES = `select json_agg(json_build_object('at', at, 'code', code)) from (
 const NAMES = `select json_agg(json_build_object('at', at, 'name', name)) from (
   select 'cst.zone_procedure' as at, process as name from cst.zone_procedure
   union select 'cst.zone_procedure', name from cst.zone_procedure
-  union select 'cst.permit_authority', name from cst.permit_authority) x`
+  union select 'cst.permit_authority', name from cst.permit_authority
+  union select 'cst.customs_rule_version', w from cst.customs_rule_version v cross join unnest(array[v.name, v.condition, v.guarantee, v.deadline_from]) w where v.tenant_id is null and w is not null) x`
 
 const TEXT = "'((?:[^']|'')+)'"
 const PLACES = [

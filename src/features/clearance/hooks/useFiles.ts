@@ -11,7 +11,7 @@ import { movementOf, sentMovement, type CustomsFile, type Home, type RuleRow } f
 import { permitToSave } from '../lib/permit'
 import { useGoods } from './useGoods'
 
-export type Tab = 'FILES' | 'STOCK' | 'RULES'
+export type Tab = 'FILES' | 'STOCK' | 'RULES' | 'REGISTER'
 export type Part = 'ROUTE' | 'PERMIT' | 'CHECKLIST' | 'CHECKED' | 'GOODS' | 'CUSTOMS' | 'MODULES' | 'PAPERS' | 'HISTORY'
 
 /** The page CUSTOMS FILES: the list, one open file, and every change that can be made */
@@ -74,8 +74,9 @@ export function useFiles(flash: (msg: string, ok?: boolean) => void) {
   }
   return {
     ...work,
-    ...{ home, file, rules, why, load, tab, part, setPart, busy, movement, papers, item, fact, showRules },
+    ...{ flash, home, file, rules, why, load, tab, part, setPart, busy, movement, papers, item, fact, showRules },
     showFiles: () => setTab('FILES'),
+    showRegister: () => setTab('REGISTER'),
     showControl: () => {
       setTab('STOCK')
       void work.showStock()

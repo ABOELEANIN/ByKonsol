@@ -1,2 +1,2 @@
 // Words of the customs file, for the page of the open steps.
-export { STEPS } from './lib/words'
+export { PURPOSES, ROUTES, STEPS } from './lib/words'

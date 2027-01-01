@@ -830,3 +830,8 @@ fn_permit_end(p_permit uuid, p_why text)>void
 fn_permit_lines(p_permit uuid)>jsonb
 fn_permit_use(p jsonb)>bigint
 fn_permit_use_back(p_use bigint, p_why text)>void
+fn_rule_home(p_lang text)>jsonb
+fn_rule_save(p jsonb)>uuid
+fn_rule_step(p jsonb)>void
+fn_rule_answers(p_file uuid)>jsonb
+fn_rule_ask(p_file uuid)>text

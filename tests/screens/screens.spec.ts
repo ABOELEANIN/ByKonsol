@@ -13621,3 +13621,75 @@ test('open steps: a permit is entered, gives its approval to exact goods, and a 
   await page.waitForURL(/customs\/files\?file=/)
   await expect(main.getByText('STEPS-FIN-1').first()).toBeVisible()
 })
+
+test('customs rules: a rule counts for a customs file once another person approved it', async ({ page, browser }) => {
+  // an organization of its own, with one import file and a confirmed legal source
+  screenSql(`set session_replication_role = replica;
+    insert into core.organizations (org_uid, organization_id, legal_name_en, legal_name_ar, org_kind, status, org_type)
+      select 'EGX00990006', md5('rules_org')::uuid, 'Rules Trading', 'Rules Trading', o.org_kind, o.status, 'TRD'
+        from core.organizations o where o.organization_id = t.id('OTHER');
+    insert into public.tenants (id) values (md5('rules_org')::uuid);
+    insert into core.org_tenant_link (org_uid, tenant_id) values ('EGX00990006', md5('rules_org')::uuid);
+    insert into core.org_role (org_uid, role, active) values ('EGX00990006', 'PCL', true) on conflict do nothing;
+    insert into cst.reg_source (code, module, jurisdiction, authority, regulation, says, url, effective_from, evidence, verified_on, verified_by)
+      values ('SCREEN-LAW', 'CST', 'EG', 'Test authority', 'Screen law', 'x', 'https://example.com/law', '2020-01-01', 'OFFICIAL', '2026-12-01', t.id('manager'))`)
+  addPerson('rules_manager', 'stakeholder_user', 'other_manager')
+  addPerson('rules_checker', 'stakeholder_user', 'other_manager')
+  const id = screenSql(`set session_replication_role = replica;
+    update public.users set tenant_id = md5('rules_org')::uuid, portal_role = case username when 'rules_manager' then 'logistics_manager' else 'stakeholder_user' end::public.portal_role
+      where username in ('rules_manager', 'rules_checker');
+    insert into ops.work_role_grant (tenant_id, user_id, role_code) select u.tenant_id, u.id, 'CUSTOMS_MANAGER' from public.users u where u.username = 'rules_checker';
+    insert into public.organization_module_settings (organization_id, module_code, enabled) values (md5('rules_org')::uuid, 'CST', true);
+    insert into public.shipments (tenant_id, module_id, template_id, reference, status, mot_code, incoterm)
+      select md5('rules_org')::uuid, m.id, t.id('template'), 'RULES-FIN-1', 'IN_PROGRESS', 'FCL', 'FCC' from public.modules m where m.code::text = 'FIN' returning id`)
+  const file = screenSql(`select cst.fn_file_open('${id}')`)
+  screenSql(`set session_replication_role = replica;
+    update cst.customs_file set use_code = 'SELL', purpose = 'IP01', route = 'IM01', verdict = 'ALLOWED' where id = '${file}';
+    -- the rules for everybody begin later, so that only the own rule answers
+    update cst.customs_rule_version set effective_from = '2099-01-01' where tenant_id is null`)
+  const main = page.getByRole('main')
+  const drawer = page.getByRole('dialog')
+  await signIn(page, 'rules_manager')
+  await page.goto('/customs/files')
+  await main.getByRole('button', { name: 'CUSTOMS RULES' }).click()
+  await main.getByRole('button', { name: '+ NEW RULE' }).click()
+  await drawer.getByLabel('NAME OF THE RULE').fill('Goods for sale')
+  await drawer.getByLabel('DIRECTION').selectOption('IMPORT')
+  await drawer.getByLabel('WHAT THE RULE ANSWERS').selectOption('CONDITIONS')
+  await drawer.getByLabel('LEGAL SOURCE').selectOption('SCREEN-LAW')
+  await drawer.getByLabel('COUNTS FROM').fill('2026-01-01')
+  await drawer.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(page.getByText('Enter the condition').last()).toBeVisible()
+  await drawer.getByLabel('CONDITION', { exact: true }).fill('Keep the invoices for five years')
+  await drawer.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(drawer).toHaveCount(0)
+  const line = main.getByRole('row', { name: /Goods for sale/ })
+  await expect(line).toContainText('Draft')
+  // the person who wrote it has no button to approve it
+  await line.getByRole('button', { name: 'OPEN' }).click()
+  await expect(main.getByText('OWN-IMP-0001')).toBeVisible()
+  await expect(main.getByRole('button', { name: 'APPROVE' })).toHaveCount(0)
+  await page.goto(`/customs/files?file=${file}`)
+  await expect(main.getByText('WHAT THE RULES SAY')).toBeVisible()
+  await expect(main.getByText('Manual legal review required').first()).toBeVisible()
+  await expect(main.getByText('Nobody approved this rule yet').first()).toBeVisible()
+
+  const other = await (await browser.newContext()).newPage()
+  const seen = other.getByRole('main')
+  await signIn(other, 'rules_checker')
+  await other.goto('/customs/files')
+  await seen.getByRole('button', { name: 'CUSTOMS RULES' }).click()
+  await seen
+    .getByRole('row', { name: /Goods for sale/ })
+    .getByRole('button', { name: 'OPEN' })
+    .click()
+  await seen.getByRole('button', { name: 'APPROVE', exact: true }).click()
+  await expect(seen.getByText(/Approved:/)).toBeVisible()
+  await other.mouse.move(0, 0)
+  const one = await new AxeBuilder({ page: other }).withTags(RULES).analyze()
+  expect(one.violations.map(v => v.id)).toEqual([])
+  await other.goto(`/customs/files?file=${file}`)
+  await expect(seen.getByText('Eligible with conditions').first()).toBeVisible()
+  await seen.getByRole('button', { name: 'KEEP THIS ANSWER' }).click()
+  await expect(seen.getByRole('row', { name: /OWN-IMP-0001 \/ 1/ })).toHaveCount(2)
+})

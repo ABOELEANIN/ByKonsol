@@ -7,6 +7,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- CUSTOMS FILES has the tab CUSTOMS RULES. A rule says for which goods, purposes and regimes it counts, what it answers and on which law it stands. It counts only after the Customs Manager, the Logistics Director or the Logistics Manager approved it and its law is confirmed. Every customs file shows WHAT THE RULES SAY with one of eight answers and the reason, and a file that a rule prohibits is not made ready for customs.
 - The page OPEN STEPS shows in one list what every team has to do now: goods to unload, load or receive, data that Customs sent back, tasks of the customs files, and last days within 30 days. A finished step leaves the list and stays under
   FINISHED for 90 days. The tab PERMITS keeps the permits and approvals of 17 authorities for goods of every industry, gives them to exact quantities of the goods of a shipment, and the app warns before a permit ends.
 - A customs file has the part CHECKED BY CUSTOMS. The customs team confirms invoices, the packing list, transport documents, the ACID or UCRD number and HS codes, or sends them back with a reason that the shipment shows. A confirmed number or HS
