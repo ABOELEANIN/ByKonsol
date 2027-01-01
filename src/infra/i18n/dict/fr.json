@@ -15434,7 +15434,6 @@
   "ARRIVED AT THE PORT": "ARRIVÉE AU PORT",
   "LAST EVENT": "DERNIER ÉVÉNEMENT",
   "Clearance time by customs office": "Délai de dédouanement par bureau de douane",
-  "Clearance time by customs broker": "Délai de dédouanement par commissionnaire en douane",
   "Open inspections by age": "Inspections ouvertes par ancienneté",
   "ACID and UCR numbers": "Numéros ACID et UCR",
   "Duties by item": "Droits par article",
@@ -15495,7 +15494,6 @@
   "Assessment against the estimate": "Évaluation par rapport à l'estimation",
   "What customs assessed, above or below our estimate": "Ce que la douane a évalué, au-dessus ou en dessous de notre estimation",
   "Performance of customs brokers": "Performance des commissionnaires en douane",
-  "Needs your rule for the score. The report shows the clearance time of each broker.": "Votre règle de notation est nécessaire. Le rapport montre le délai de dédouanement de chaque commissionnaire.",
   "Every morning the Logistics Manager and the Logistics Director get one message on My Portal with the last days that come up, up to 6 messages for each day. While a last day has passed, it is told again every week until it is closed. A reminder never moves the last day itself. Leave it empty for no messages.": "Chaque matin, le responsable logistique et le directeur logistique reçoivent un message sur Mon portail avec les dates limites à venir, jusqu'à 6 messages par date. Tant qu'une date est dépassée, elle est rappelée chaque semaine jusqu'à sa clôture. Un rappel ne change jamais la date limite. Laissez vide pour ne recevoir aucun message.",
   "Every report reads the records of the app at this moment. Nothing is typed here.": "Chaque rapport lit les données de l'application à cet instant. Rien n'est saisi ici.",
   "A report covers three years at most": "Un rapport couvre trois ans au maximum",
@@ -15526,5 +15524,10 @@
   "Take the new invoice into the customs value of the declaration": "Intégrez la nouvelle facture dans la valeur en douane de la déclaration",
   "Enter the customs expenses of the released import in landed cost": "Saisissez les frais de douane de l'importation libérée dans le coût de revient rendu",
   "RE-EXPORTS": "RÉEXPORTATIONS",
-  "RE-IMPORTS": "RÉIMPORTATIONS"
+  "RE-IMPORTS": "RÉIMPORTATIONS",
+  "RELEASED IN TIME, %": "MAINLEVÉE DANS LES DÉLAIS, %",
+  "WITHOUT CORRECTION, %": "SANS RECTIFICATION, %",
+  "WITHOUT PENALTY, %": "SANS PÉNALITÉ, %",
+  "SCORE, %": "NOTE, %",
+  "Half for a release within three days of lodging, a quarter for no corrections, a quarter for no penalties.": "La moitié pour une mainlevée dans les trois jours suivant le dépôt, un quart pour l’absence de rectification, un quart pour l’absence de pénalité."
 }

@@ -15434,7 +15434,6 @@
   "ARRIVED AT THE PORT": "到港日期",
   "LAST EVENT": "最近事件",
   "Clearance time by customs office": "按海关机构的通关时间",
-  "Clearance time by customs broker": "按报关行的通关时间",
   "Open inspections by age": "按时长列出的未结查验",
   "ACID and UCR numbers": "ACID 和 UCR 编号",
   "Duties by item": "按物料的税费",
@@ -15495,7 +15494,6 @@
   "Assessment against the estimate": "海关核定与估算对比",
   "What customs assessed, above or below our estimate": "海关核定高于或低于我们的估算",
   "Performance of customs brokers": "报关行绩效",
-  "Needs your rule for the score. The report shows the clearance time of each broker.": "评分需要您制定规则。报表显示每个报关行的通关时间。",
   "Every morning the Logistics Manager and the Logistics Director get one message on My Portal with the last days that come up, up to 6 messages for each day. While a last day has passed, it is told again every week until it is closed. A reminder never moves the last day itself. Leave it empty for no messages.": "每天早上，物流经理和物流总监会在\"我的门户\"收到一条关于即将到来的最后期限的消息，每个期限最多 6 条。期限过后，每周再次提醒，直到关闭。提醒绝不会改变最后期限本身。留空则不发送消息。",
   "Every report reads the records of the app at this moment. Nothing is typed here.": "每份报表都读取应用此刻的记录。此处无需录入任何内容。",
   "A report covers three years at most": "一份报表最多涵盖三年",
@@ -15526,5 +15524,10 @@
   "Take the new invoice into the customs value of the declaration": "将新发票计入报关单的完税价格",
   "Enter the customs expenses of the released import in landed cost": "在到岸成本中录入已放行进口货物的海关费用",
   "RE-EXPORTS": "复出口",
-  "RE-IMPORTS": "复进口"
+  "RE-IMPORTS": "复进口",
+  "RELEASED IN TIME, %": "按时放行，%",
+  "WITHOUT CORRECTION, %": "无更正，%",
+  "WITHOUT PENALTY, %": "无罚款，%",
+  "SCORE, %": "得分，%",
+  "Half for a release within three days of lodging, a quarter for no corrections, a quarter for no penalties.": "申报后三天内放行占一半，无更正占四分之一，无罚款占四分之一。"
 }

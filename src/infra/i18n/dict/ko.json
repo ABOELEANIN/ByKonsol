@@ -15434,7 +15434,6 @@
   "ARRIVED AT THE PORT": "항구 도착",
   "LAST EVENT": "최근 이벤트",
   "Clearance time by customs office": "세관별 통관 시간",
-  "Clearance time by customs broker": "관세사별 통관 시간",
   "Open inspections by age": "기간별 미결 검사",
   "ACID and UCR numbers": "ACID 및 UCR 번호",
   "Duties by item": "품목별 관세",
@@ -15495,7 +15494,6 @@
   "Assessment against the estimate": "추정 대비 사정",
   "What customs assessed, above or below our estimate": "세관이 사정한 금액이 추정보다 높거나 낮은 정도",
   "Performance of customs brokers": "관세사 성과",
-  "Needs your rule for the score. The report shows the clearance time of each broker.": "점수 기준이 필요합니다. 보고서는 관세사별 통관 시간을 보여 줍니다.",
   "Every morning the Logistics Manager and the Logistics Director get one message on My Portal with the last days that come up, up to 6 messages for each day. While a last day has passed, it is told again every week until it is closed. A reminder never moves the last day itself. Leave it empty for no messages.": "매일 아침 물류 매니저와 물류 디렉터는 내 포털에서 다가오는 마지막 날에 대한 메시지를 하나 받습니다. 각 날짜마다 최대 6개입니다. 마지막 날이 지나면 종료될 때까지 매주 다시 알립니다. 알림은 마지막 날 자체를 바꾸지 않습니다. 메시지를 원하지 않으면 비워 두세요.",
   "Every report reads the records of the app at this moment. Nothing is typed here.": "모든 보고서는 현재 시점의 앱 기록을 읽습니다. 여기서는 아무것도 입력하지 않습니다.",
   "A report covers three years at most": "보고서는 최대 3년까지 포함합니다",
@@ -15526,5 +15524,10 @@
   "Take the new invoice into the customs value of the declaration": "새 송장을 신고서의 과세 가격에 반영하세요",
   "Enter the customs expenses of the released import in landed cost": "반출된 수입품의 통관 비용을 도착 원가에 입력하세요",
   "RE-EXPORTS": "재수출",
-  "RE-IMPORTS": "재수입"
+  "RE-IMPORTS": "재수입",
+  "RELEASED IN TIME, %": "기한 내 반출 허가, %",
+  "WITHOUT CORRECTION, %": "정정 없음, %",
+  "WITHOUT PENALTY, %": "벌금 없음, %",
+  "SCORE, %": "점수, %",
+  "Half for a release within three days of lodging, a quarter for no corrections, a quarter for no penalties.": "신고 후 3일 이내 반출 허가가 절반, 정정 없음이 4분의 1, 벌금 없음이 4분의 1입니다."
 }

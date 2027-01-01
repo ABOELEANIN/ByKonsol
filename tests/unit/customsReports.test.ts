@@ -88,6 +88,13 @@ describe('the page', () => {
     expect(page.at.querySelectorAll('input[type=date]')).toHaveLength(0)
     expect(page.text()).toContain('Nothing to report.')
   })
+  it('scores each customs broker and says how', async () => {
+    const row = ['Nile Brokers', 4, 3, 2.7, 1, 9, 9, 50, 75, 75, 62.5]
+    await open({ rows: [row], more: false }, 'report=BROKER_AGE')
+    expect(reportOf('BROKER_AGE')?.cols).toHaveLength(row.length)
+    for (const word of ['Nile Brokers', 'SCORE, %', '62.5', 'Half for a release within three days'])
+      expect(page.text()).toContain(word)
+  })
   it('says that lines are left out', async () => {
     await open({ rows: IMPORTS, more: true }, 'report=DAILY_IMPORT')
     expect(page.text()).toContain('Only the first 2,000 lines are shown')

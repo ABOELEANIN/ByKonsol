@@ -15434,7 +15434,6 @@
   "ARRIVED AT THE PORT": "बंदरगाह पर आगमन",
   "LAST EVENT": "अंतिम घटना",
   "Clearance time by customs office": "सीमा शुल्क कार्यालय के अनुसार निकासी समय",
-  "Clearance time by customs broker": "सीमा शुल्क दलाल के अनुसार निकासी समय",
   "Open inspections by age": "अवधि के अनुसार खुले निरीक्षण",
   "ACID and UCR numbers": "ACID और UCR नंबर",
   "Duties by item": "वस्तु के अनुसार शुल्क",
@@ -15495,7 +15494,6 @@
   "Assessment against the estimate": "अनुमान की तुलना में निर्धारण",
   "What customs assessed, above or below our estimate": "सीमा शुल्क ने जो निर्धारित किया, हमारे अनुमान से ऊपर या नीचे",
   "Performance of customs brokers": "सीमा शुल्क दलालों का प्रदर्शन",
-  "Needs your rule for the score. The report shows the clearance time of each broker.": "अंक के लिए आपका नियम चाहिए। रिपोर्ट हर दलाल का निकासी समय दिखाती है।",
   "Every morning the Logistics Manager and the Logistics Director get one message on My Portal with the last days that come up, up to 6 messages for each day. While a last day has passed, it is told again every week until it is closed. A reminder never moves the last day itself. Leave it empty for no messages.": "हर सुबह लॉजिस्टिक्स मैनेजर और लॉजिस्टिक्स डायरेक्टर को मेरे पोर्टल पर आने वाले अंतिम दिनों का एक संदेश मिलता है, हर दिन के लिए अधिकतम 6 संदेश। अंतिम दिन बीत जाने पर बंद होने तक हर सप्ताह फिर बताया जाता है। अनुस्मारक अंतिम दिन को कभी नहीं बदलता। संदेश न चाहिए तो खाली छोड़ें।",
   "Every report reads the records of the app at this moment. Nothing is typed here.": "हर रिपोर्ट इसी क्षण ऐप के रिकॉर्ड पढ़ती है। यहाँ कुछ टाइप नहीं किया जाता।",
   "A report covers three years at most": "एक रिपोर्ट अधिकतम तीन वर्ष की होती है",
@@ -15526,5 +15524,10 @@
   "Take the new invoice into the customs value of the declaration": "नए इनवॉइस को घोषणा के सीमा शुल्क मूल्य में शामिल करें",
   "Enter the customs expenses of the released import in landed cost": "छोड़े गए आयात के सीमा शुल्क खर्च लैंडेड लागत में दर्ज करें",
   "RE-EXPORTS": "पुनः निर्यात",
-  "RE-IMPORTS": "पुनः आयात"
+  "RE-IMPORTS": "पुनः आयात",
+  "RELEASED IN TIME, %": "समय पर रिहाई, %",
+  "WITHOUT CORRECTION, %": "बिना सुधार, %",
+  "WITHOUT PENALTY, %": "बिना जुर्माना, %",
+  "SCORE, %": "अंक, %",
+  "Half for a release within three days of lodging, a quarter for no corrections, a quarter for no penalties.": "आधा हिस्सा दाखिल करने के तीन दिन के भीतर रिहाई का, एक चौथाई कोई सुधार न होने का और एक चौथाई कोई जुर्माना न होने का।"
 }

@@ -77,7 +77,7 @@ export const FIGURES: Spec[] = [
   {
     ...{ kind: 'BROKER', name: 'Performance of customs brokers', shape: 'PERCENT' },
     ...{ page: '/customs/reports?report=BROKER_AGE', period: true },
-    note: 'Needs your rule for the score. The report shows the clearance time of each broker.',
+    note: 'Half for a release within three days of lodging, a quarter for no corrections, a quarter for no penalties.',
   },
 ]
 

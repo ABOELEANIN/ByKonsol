@@ -15434,7 +15434,6 @@
   "ARRIVED AT THE PORT": "ПРИБЫТИЕ В ПОРТ",
   "LAST EVENT": "ПОСЛЕДНЕЕ СОБЫТИЕ",
   "Clearance time by customs office": "Время оформления по таможенным органам",
-  "Clearance time by customs broker": "Время оформления по таможенным брокерам",
   "Open inspections by age": "Открытые проверки по давности",
   "ACID and UCR numbers": "Номера ACID и UCR",
   "Duties by item": "Пошлины по товарам",
@@ -15495,7 +15494,6 @@
   "Assessment against the estimate": "Начисление против оценки",
   "What customs assessed, above or below our estimate": "Что начислила таможня, выше или ниже нашей оценки",
   "Performance of customs brokers": "Показатели таможенных брокеров",
-  "Needs your rule for the score. The report shows the clearance time of each broker.": "Нужно ваше правило оценки. Отчёт показывает время оформления каждого брокера.",
   "Every morning the Logistics Manager and the Logistics Director get one message on My Portal with the last days that come up, up to 6 messages for each day. While a last day has passed, it is told again every week until it is closed. A reminder never moves the last day itself. Leave it empty for no messages.": "Каждое утро менеджер и директор по логистике получают одно сообщение в разделе «Мой портал» о приближающихся последних днях, до 6 сообщений на каждый день. Если срок прошёл, напоминание повторяется каждую неделю до закрытия. Напоминание никогда не меняет сам срок. Оставьте пустым, чтобы не получать сообщений.",
   "Every report reads the records of the app at this moment. Nothing is typed here.": "Каждый отчёт читает записи приложения на данный момент. Здесь ничего не вводится.",
   "A report covers three years at most": "Отчёт охватывает не более трёх лет",
@@ -15526,5 +15524,10 @@
   "Take the new invoice into the customs value of the declaration": "Включите новый счёт в таможенную стоимость декларации",
   "Enter the customs expenses of the released import in landed cost": "Внесите таможенные расходы по выпущенному импорту в полную себестоимость",
   "RE-EXPORTS": "РЕЭКСПОРТ",
-  "RE-IMPORTS": "РЕИМПОРТ"
+  "RE-IMPORTS": "РЕИМПОРТ",
+  "RELEASED IN TIME, %": "ВЫПУЩЕНО В СРОК, %",
+  "WITHOUT CORRECTION, %": "БЕЗ ИСПРАВЛЕНИЙ, %",
+  "WITHOUT PENALTY, %": "БЕЗ ШТРАФОВ, %",
+  "SCORE, %": "ОЦЕНКА, %",
+  "Half for a release within three days of lodging, a quarter for no corrections, a quarter for no penalties.": "Половина за выпуск в течение трёх дней после подачи, четверть за отсутствие исправлений, четверть за отсутствие штрафов."
 }

@@ -95,6 +95,7 @@ function One({ m, r, flash }: { m: Shown; r: Report; flash: (msg: string, ok?: b
       ) : (
         <>
           <NoAnswer why={m.why} again={m.load} />
+          {r.note && <Hint>{r.note}</Hint>}
           <Card title={r.name}>
             {answer.rows.length ? <Rows r={r} rows={answer.rows} /> : <Empty>Nothing to report.</Empty>}
           </Card>

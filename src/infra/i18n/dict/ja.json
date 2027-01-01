@@ -15434,7 +15434,6 @@
   "ARRIVED AT THE PORT": "港への到着",
   "LAST EVENT": "最新のイベント",
   "Clearance time by customs office": "税関官署別の通関時間",
-  "Clearance time by customs broker": "通関業者別の通関時間",
   "Open inspections by age": "経過日数別の未完了検査",
   "ACID and UCR numbers": "ACID 番号と UCR 番号",
   "Duties by item": "品目別の関税",
@@ -15495,7 +15494,6 @@
   "Assessment against the estimate": "見積りに対する査定",
   "What customs assessed, above or below our estimate": "税関の査定額が見積りを上回るか下回るか",
   "Performance of customs brokers": "通関業者の実績",
-  "Needs your rule for the score. The report shows the clearance time of each broker.": "点数には基準の設定が必要です。レポートは各業者の通関時間を示します。",
   "Every morning the Logistics Manager and the Logistics Director get one message on My Portal with the last days that come up, up to 6 messages for each day. While a last day has passed, it is told again every week until it is closed. A reminder never moves the last day itself. Leave it empty for no messages.": "毎朝、物流マネージャーと物流ディレクターは「マイポータル」で近づく期限のメッセージを 1 通受け取ります。各期限につき最大 6 通です。期限を過ぎたものは、完了するまで毎週再通知されます。通知が期限そのものを変えることはありません。不要な場合は空欄にしてください。",
   "Every report reads the records of the app at this moment. Nothing is typed here.": "各レポートは現時点のアプリの記録を読み取ります。ここでは何も入力しません。",
   "A report covers three years at most": "レポートの対象期間は最長 3 年です",
@@ -15526,5 +15524,10 @@
   "Take the new invoice into the customs value of the declaration": "新しい請求書を申告の課税価格に反映してください",
   "Enter the customs expenses of the released import in landed cost": "許可された輸入の税関費用を着地原価に入力してください",
   "RE-EXPORTS": "再輸出",
-  "RE-IMPORTS": "再輸入"
+  "RE-IMPORTS": "再輸入",
+  "RELEASED IN TIME, %": "期限内の許可、%",
+  "WITHOUT CORRECTION, %": "訂正なし、%",
+  "WITHOUT PENALTY, %": "罰金なし、%",
+  "SCORE, %": "スコア、%",
+  "Half for a release within three days of lodging, a quarter for no corrections, a quarter for no penalties.": "申告から3日以内の許可が半分、訂正なしが4分の1、罰金なしが4分の1です。"
 }

@@ -15434,7 +15434,6 @@
   "ARRIVED AT THE PORT": "الوصول إلى الميناء",
   "LAST EVENT": "آخر حدث",
   "Clearance time by customs office": "زمن التخليص حسب المكتب الجمركي",
-  "Clearance time by customs broker": "زمن التخليص حسب المستخلص الجمركي",
   "Open inspections by age": "المعاينات المفتوحة حسب العمر",
   "ACID and UCR numbers": "أرقام ACID و UCR",
   "Duties by item": "الرسوم حسب الصنف",
@@ -15495,7 +15494,6 @@
   "Assessment against the estimate": "تقدير الجمارك مقارنة بتقديرنا",
   "What customs assessed, above or below our estimate": "ما قدرته الجمارك أعلى أو أقل من تقديرنا",
   "Performance of customs brokers": "أداء المستخلصين الجمركيين",
-  "Needs your rule for the score. The report shows the clearance time of each broker.": "يحتاج إلى قاعدتك لحساب الدرجة. ويعرض التقرير زمن التخليص لكل مستخلص.",
   "Every morning the Logistics Manager and the Logistics Director get one message on My Portal with the last days that come up, up to 6 messages for each day. While a last day has passed, it is told again every week until it is closed. A reminder never moves the last day itself. Leave it empty for no messages.": "كل صباح يتلقى مدير اللوجستيات ومدير عام اللوجستيات رسالة واحدة في بوابتي بالأيام الأخيرة القادمة، وحتى 6 رسائل لكل يوم. وإذا انقضى آخر يوم يُذكر مرة أخرى كل أسبوع حتى يُغلق. والتذكير لا يغير آخر يوم نفسه أبدًا. اتركه فارغًا إذا كنت لا تريد رسائل.",
   "Every report reads the records of the app at this moment. Nothing is typed here.": "يقرأ كل تقرير سجلات التطبيق في هذه اللحظة. ولا يُكتب أي شيء هنا.",
   "A report covers three years at most": "يغطي التقرير ثلاث سنوات على الأكثر",
@@ -15526,5 +15524,10 @@
   "Take the new invoice into the customs value of the declaration": "أدرج الفاتورة الجديدة في القيمة الجمركية للبيان",
   "Enter the customs expenses of the released import in landed cost": "أدخل مصاريف الجمارك للوارد المفرج عنه في تكلفة الوصول",
   "RE-EXPORTS": "إعادة التصدير",
-  "RE-IMPORTS": "إعادة الاستيراد"
+  "RE-IMPORTS": "إعادة الاستيراد",
+  "RELEASED IN TIME, %": "أُفرج عنها في الموعد، %",
+  "WITHOUT CORRECTION, %": "بدون تصحيح، %",
+  "WITHOUT PENALTY, %": "بدون غرامة، %",
+  "SCORE, %": "التقييم، %",
+  "Half for a release within three days of lodging, a quarter for no corrections, a quarter for no penalties.": "النصف للإفراج خلال ثلاثة أيام من التقديم، والربع لعدم وجود تصحيحات، والربع لعدم وجود غرامات."
 }
