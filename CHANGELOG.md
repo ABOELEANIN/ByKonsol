@@ -8,6 +8,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 ### Features
 
 - ALL SETTINGS has one card MODULE SETTINGS in place of a card for each group of modules. The groups logistics, customs, compliance and finance open in it, each with the switches of its modules.
+- ALL SETTINGS has one card COMMUNICATION SETTINGS in place of MAIL. The settings of e-mail, WhatsApp and WeCom stand in it, and each shows only while its channel is switched on there.
 - ALL SETTINGS has one card ENTRY SETTINGS with a group for sales orders, purchase orders, locations & sites, bills of material, external organizations, exchange rates and goods & services. Sales orders and purchase orders are saved on their own.
 - The compliance modules (IDA, ICA, QIZ, COO) and the finance modules (LCM, EDF) work without Customs. They need the four logistics modules only. Without Customs, Logistics types the number, the exchange rate, the HS codes and the values of a released export on its shipment, imports count from their GRN, and the customs duty is entered as a cost.
 - The address of a page shows where it stands in the side menu, for example `/mycustoms/import-clearance/import-files`. When the Portal Super Admin moves a page or renames a group on MENU LAYOUT, the address changes with it, for everybody and at once. Old addresses are not kept: a saved bookmark has to be saved again.

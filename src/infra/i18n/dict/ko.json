@@ -15706,5 +15706,9 @@
   "Sales Order Entry Settings": "판매 주문 입력 설정",
   "Purchase Order Entry Settings": "구매 주문 입력 설정",
   "Exchange Rate Entry Settings": "환율 입력 설정",
-  "Bill of Material Entry Settings": "자재명세서 입력 설정"
+  "Bill of Material Entry Settings": "자재명세서 입력 설정",
+  "COMMUNICATION SETTINGS": "커뮤니케이션 설정",
+  "Communication Settings": "커뮤니케이션 설정",
+  "COMMUNICATION": "커뮤니케이션",
+  "Communication of the whole organization. When off, the inboxes, WhatsApp, WeCom and their settings are hidden for every user of the organization, and nothing that was set up is deleted. Each channel below can also be switched off on its own.": "조직 전체의 커뮤니케이션입니다. 끄면 받은편지함, WhatsApp, WeCom과 해당 설정이 조직의 모든 사용자에게 숨겨지며, 설정한 내용은 삭제되지 않습니다. 아래 각 채널은 따로 끌 수도 있습니다."
 }

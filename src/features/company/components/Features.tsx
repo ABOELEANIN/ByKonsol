@@ -14,7 +14,7 @@ type FeatMap = Record<string, boolean>
 
 export const NAMES: Record<string, string> = {
   DOC: 'DOCUMENT SETTINGS',
-  MAIL: 'MAIL',
+  MAIL: 'COMMUNICATION',
   MAIL_P: 'Personal mailbox',
   MAIL_S: 'Shared mailbox',
   MAIL_W: 'WhatsApp',

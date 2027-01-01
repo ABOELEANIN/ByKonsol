@@ -213,17 +213,21 @@ const features = (mail: boolean) => ({
   features: [feature('DOC'), feature('MAIL', mail), ...['P', 'S', 'W', 'C'].map(c => feature(`MAIL_${c}`))],
 })
 
-it('switches for documents and mail: the channels wait for mail, a refusal changes nothing', async () => {
+/** The main switch is off, so every channel is */
+const off = () => ({ features: features(false).features.map(f => ({ ...f, on: f.code === 'DOC' })) })
+const channels = { email: 'mailboxes here', whatsapp: 'phone here', wecom: 'wecom here' }
+it('switches for documents and communication: the channels wait for the main switch, and each shows its settings while it is on', async () => {
   server.answers['rpc.fn_features_get'] = refused
-  const part = await partOf(FeatureSettings, {})
+  const part = await partOf(FeatureSettings, { channels })
   await part.unfold()
   expect(part.text()).toContain('Not allowed')
-  server.answers['rpc.fn_features_get'] = features(false)
+  server.answers['rpc.fn_features_get'] = { ...features(false), ...off() }
   await part.press('TRY AGAIN')
   await part.unfold()
-  // the heading of the card has the same name as its first switch
-  const mail = () => act(async () => part.at.querySelector<HTMLElement>('[role=switch][aria-label=MAIL]')?.click())
+  const mail = () =>
+    act(async () => part.at.querySelector<HTMLElement>('[role=switch][aria-label=COMMUNICATION]')?.click())
   expect(part.button('WhatsApp')?.disabled).toBe(true)
+  expect(part.text()).not.toMatch(/mailboxes here|phone here|wecom here/)
   server.answers['rpc.fn_feature_save'] = refused
   await mail()
   expect(part.button('WhatsApp')?.disabled).toBe(true)
@@ -231,17 +235,28 @@ it('switches for documents and mail: the channels wait for mail, a refusal chang
   await mail()
   expect(server.last('rpc.fn_feature_save', 'call')).toEqual({ p_code: 'MAIL', p_on: true })
   expect(part.button('WhatsApp')?.disabled).toBe(false)
-  expect(part.text()).toContain('OPEN E-MAIL SETTINGS')
+  expect(part.text()).toContain('mailboxes herephone herewecom here')
   await part.leave()
   server.answers['rpc.fn_features_get'] = features(true)
-  const picked = await partOf<{ company?: string }>(FeatureSettings, { company: 'o2' })
+  const picked = await partOf(FeatureSettings, { company: 'o2', channels })
   await picked.unfold()
+  const noPhone = features(true)
+  noPhone.features = noPhone.features.map(f => (f.code === 'MAIL_W' ? feature('MAIL_W', false) : f))
+  server.answers['rpc.fn_feature_save'] = noPhone
   await picked.press('WhatsApp')
+  expect(picked.text()).toContain('mailboxes herewecom here')
   expect(server.last('rpc.fn_feature_save', 'call')).toEqual({ p_code: 'MAIL_W', p_on: false, p_company: 'o2' })
   expect(picked.text()).not.toContain('OPEN')
   await picked.leave()
   server.answers['rpc.fn_features_get'] = { ...features(true), can_edit: false }
-  expect((await partOf(FeatureSettings, {})).at.innerHTML).toBe('')
+  // somebody who may not switch has the settings of the channels that are on, and no switches
+  const person = await partOf(FeatureSettings, { channels: { ...channels, wecom: false } })
+  await person.unfold()
+  expect(person.at.querySelector('[role=switch]')).toBeNull()
+  expect(person.text()).toBe('COMMUNICATION SETTINGSmailboxes herephone here')
+  await person.leave()
+  server.answers['rpc.fn_features_get'] = { ...off(), can_edit: false }
+  expect((await partOf(FeatureSettings, { channels })).text()).toBe('')
 })
 
 it('a page whose switch is off says so, and its link leaves the menu', async () => {

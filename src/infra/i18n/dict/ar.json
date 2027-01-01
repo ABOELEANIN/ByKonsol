@@ -15706,5 +15706,9 @@
   "Sales Order Entry Settings": "إعدادات إدخال أوامر البيع",
   "Purchase Order Entry Settings": "إعدادات إدخال أوامر الشراء",
   "Exchange Rate Entry Settings": "إعدادات إدخال أسعار الصرف",
-  "Bill of Material Entry Settings": "إعدادات إدخال قائمة المواد"
+  "Bill of Material Entry Settings": "إعدادات إدخال قائمة المواد",
+  "COMMUNICATION SETTINGS": "إعدادات التواصل",
+  "Communication Settings": "إعدادات التواصل",
+  "COMMUNICATION": "التواصل",
+  "Communication of the whole organization. When off, the inboxes, WhatsApp, WeCom and their settings are hidden for every user of the organization, and nothing that was set up is deleted. Each channel below can also be switched off on its own.": "التواصل في المؤسسة كلها. عند الإيقاف تُخفى صناديق الوارد وWhatsApp وWeCom وإعداداتها عن كل مستخدم في المؤسسة، ولا يُحذف أي شيء تم إعداده. ويمكن أيضًا إيقاف كل قناة أدناه على حدة."
 }

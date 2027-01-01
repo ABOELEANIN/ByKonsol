@@ -15706,5 +15706,9 @@
   "Sales Order Entry Settings": "Настройки ввода заказов на продажу",
   "Purchase Order Entry Settings": "Настройки ввода заказов на закупку",
   "Exchange Rate Entry Settings": "Настройки ввода курсов валют",
-  "Bill of Material Entry Settings": "Настройки ввода спецификаций"
+  "Bill of Material Entry Settings": "Настройки ввода спецификаций",
+  "COMMUNICATION SETTINGS": "НАСТРОЙКИ СВЯЗИ",
+  "Communication Settings": "Настройки связи",
+  "COMMUNICATION": "СВЯЗЬ",
+  "Communication of the whole organization. When off, the inboxes, WhatsApp, WeCom and their settings are hidden for every user of the organization, and nothing that was set up is deleted. Each channel below can also be switched off on its own.": "Связь всей организации. Когда она отключена, входящие, WhatsApp, WeCom и их настройки скрыты для каждого пользователя организации, при этом ничего из настроенного не удаляется. Каждый канал ниже можно также отключить отдельно."
 }

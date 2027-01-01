@@ -15706,5 +15706,9 @@
   "Sales Order Entry Settings": "Einstellungen zur Erfassung von Verkaufsaufträgen",
   "Purchase Order Entry Settings": "Einstellungen zur Erfassung von Bestellungen",
   "Exchange Rate Entry Settings": "Einstellungen zur Erfassung von Wechselkursen",
-  "Bill of Material Entry Settings": "Einstellungen zur Stücklistenerfassung"
+  "Bill of Material Entry Settings": "Einstellungen zur Stücklistenerfassung",
+  "COMMUNICATION SETTINGS": "KOMMUNIKATIONSEINSTELLUNGEN",
+  "Communication Settings": "Kommunikationseinstellungen",
+  "COMMUNICATION": "KOMMUNIKATION",
+  "Communication of the whole organization. When off, the inboxes, WhatsApp, WeCom and their settings are hidden for every user of the organization, and nothing that was set up is deleted. Each channel below can also be switched off on its own.": "Kommunikation der ganzen Organisation. Wenn sie ausgeschaltet ist, sind die Posteingänge, WhatsApp, WeCom und ihre Einstellungen für alle Benutzer der Organisation ausgeblendet; nichts Eingerichtetes wird gelöscht. Jeder Kanal unten kann auch einzeln ausgeschaltet werden."
 }

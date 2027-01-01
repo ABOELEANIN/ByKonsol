@@ -15706,5 +15706,9 @@
   "Sales Order Entry Settings": "Satış siparişi girişi ayarları",
   "Purchase Order Entry Settings": "Satın alma siparişi girişi ayarları",
   "Exchange Rate Entry Settings": "Döviz kuru girişi ayarları",
-  "Bill of Material Entry Settings": "Ürün ağacı girişi ayarları"
+  "Bill of Material Entry Settings": "Ürün ağacı girişi ayarları",
+  "COMMUNICATION SETTINGS": "İLETİŞİM AYARLARI",
+  "Communication Settings": "İletişim ayarları",
+  "COMMUNICATION": "İLETİŞİM",
+  "Communication of the whole organization. When off, the inboxes, WhatsApp, WeCom and their settings are hidden for every user of the organization, and nothing that was set up is deleted. Each channel below can also be switched off on its own.": "Tüm kuruluşun iletişimi. Kapalıyken gelen kutuları, WhatsApp, WeCom ve bunların ayarları kuruluşun her kullanıcısından gizlenir, ayarlanmış hiçbir şey silinmez. Aşağıdaki her kanal ayrı ayrı da kapatılabilir."
 }

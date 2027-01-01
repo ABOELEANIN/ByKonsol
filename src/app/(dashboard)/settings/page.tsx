@@ -38,16 +38,23 @@ export default async function SettingsPage(props: { searchParams: Promise<{ comp
           <AppearanceCard />
           {mayUseMyMap(me) && <MapSettings superAdmin={me.isSuperAdmin} />}
           {me.isSuperAdmin && <StatusSettings />}
-          <EmailSettings
-            companyId={me.tenant_id}
-            companyName={me.organization_name}
-            isCompanyAdmin={mailAdmin}
-            myEmail={me.email}
+          <FeatureSettings
+            key={`features-${company}`}
+            company={company}
+            channels={{
+              email: (
+                <EmailSettings
+                  companyId={me.tenant_id}
+                  companyName={me.organization_name}
+                  isCompanyAdmin={mailAdmin}
+                  myEmail={me.email}
+                />
+              ),
+              whatsapp: <WhatsAppSettings myId={me.id} />,
+              wecom: me.isPlatformAdmin && <WecomSettings organizations={await portalOrganizations()} />,
+            }}
           />
-          <WhatsAppSettings myId={me.id} />
-          {me.isPlatformAdmin && <WecomSettings organizations={await portalOrganizations()} />}
           <UserModuleSettings key={`users-${company}`} company={company} />
-          <FeatureSettings key={`features-${company}`} company={company} />
           <EntrySettings company={company} admin={me.isPlatformAdmin} />
           <CompanyProfileSettings key={`profile-${company}`} company={company} />
           <ModuleSettings key={`modules-${company}`} company={company} />

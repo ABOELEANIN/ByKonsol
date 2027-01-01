@@ -15706,5 +15706,9 @@
   "Sales Order Entry Settings": "Paramètres de saisie des commandes de vente",
   "Purchase Order Entry Settings": "Paramètres de saisie des commandes d’achat",
   "Exchange Rate Entry Settings": "Paramètres de saisie des taux de change",
-  "Bill of Material Entry Settings": "Paramètres de saisie des nomenclatures"
+  "Bill of Material Entry Settings": "Paramètres de saisie des nomenclatures",
+  "COMMUNICATION SETTINGS": "PARAMÈTRES DE COMMUNICATION",
+  "Communication Settings": "Paramètres de communication",
+  "COMMUNICATION": "COMMUNICATION",
+  "Communication of the whole organization. When off, the inboxes, WhatsApp, WeCom and their settings are hidden for every user of the organization, and nothing that was set up is deleted. Each channel below can also be switched off on its own.": "Communication de toute l’organisation. Lorsqu’elle est désactivée, les boîtes de réception, WhatsApp, WeCom et leurs paramètres sont masqués pour chaque utilisateur de l’organisation, et rien de ce qui a été configuré n’est supprimé. Chaque canal ci-dessous peut aussi être désactivé séparément."
 }

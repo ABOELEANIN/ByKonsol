@@ -15706,5 +15706,9 @@
   "Sales Order Entry Settings": "बिक्री ऑर्डर प्रविष्टि सेटिंग्स",
   "Purchase Order Entry Settings": "खरीद आदेश प्रविष्टि सेटिंग्स",
   "Exchange Rate Entry Settings": "विनिमय दर प्रविष्टि सेटिंग्स",
-  "Bill of Material Entry Settings": "सामग्री सूची प्रविष्टि सेटिंग्स"
+  "Bill of Material Entry Settings": "सामग्री सूची प्रविष्टि सेटिंग्स",
+  "COMMUNICATION SETTINGS": "संचार सेटिंग्स",
+  "Communication Settings": "संचार सेटिंग्स",
+  "COMMUNICATION": "संचार",
+  "Communication of the whole organization. When off, the inboxes, WhatsApp, WeCom and their settings are hidden for every user of the organization, and nothing that was set up is deleted. Each channel below can also be switched off on its own.": "पूरे संगठन का संचार। बंद होने पर इनबॉक्स, WhatsApp, WeCom और उनकी सेटिंग्स संगठन के हर उपयोगकर्ता से छिप जाती हैं, और सेट की गई कोई चीज़ हटाई नहीं जाती। नीचे का हर चैनल अलग से भी बंद किया जा सकता है।"
 }

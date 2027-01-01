@@ -21,6 +21,7 @@ export const PAGES: Hit[] = [
   ],
   ['Organisation', '/organisation', 'org chart structure sso'],
   ['Departments', '/organisation', 'teams functions members'],
+  ['Communication Settings', '/settings?open=mail', 'mail whatsapp wecom inbox channels switch on off'],
   ['E-mail Settings', '/settings?open=e-mail', 'mailbox gmail outlook microsoft google oauth imap smtp'],
   ['All Settings', '/settings', 'ai key preferences setup'],
   ['Account Settings', '/settings?open=account', 'my account sign in email'],
