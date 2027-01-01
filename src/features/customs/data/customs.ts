@@ -80,6 +80,9 @@ export const invoiceGet = (db: Db, args: RpcArgs<'fn_invoice_get'>) => db.rpc('f
 /** public.fn_invoice_save */
 export const invoiceSave = (db: Db, args: RpcArgs<'fn_invoice_save'>) => db.rpc('fn_invoice_save', args)
 
+/** public.fn_shipment_billing: who the orders of a shipment say sends or gets the commercial invoice */
+export const shipmentBilling = (db: Db, args: RpcArgs<'fn_shipment_billing'>) => db.rpc('fn_shipment_billing', args)
+
 /** public.fn_module_save */
 export const moduleSave = (db: Db, args: RpcArgs<'fn_module_save'>) => db.rpc('fn_module_save', args)
 

@@ -3,6 +3,7 @@
 import { CompanyValues } from '@/features/master-data/companyColumns'
 import { PlusBox } from '@/shared/ui/Collapse'
 import { Btn, C, exo, mono } from '@/shared/ui/kit'
+import { BILLING } from '../lib/billing'
 import { totalOf } from '../lib/orderRules'
 import { STATUS, money, qtyFmt, type Line, type Order } from '../lib/ordersShared'
 import { GoodsCell } from './GoodsCell'
@@ -190,9 +191,9 @@ function Approval({ o }: { o: Order }) {
   )
 }
 
-const Ready = ({ on }: { on: string }) => (
+const Said = ({ word, value }: { word: string; value: string }) => (
   <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, marginTop: 8 }}>
-    <span>Readiness day</span>: <span translate="no">{on}</span>
+    <span>{word}</span>: <span translate="no">{value}</span>
   </div>
 )
 
@@ -211,7 +212,13 @@ function OrderDetail({ m, o }: RowProps) {
       >
         <Lines lines={o.lines} />
         <Approval o={o} />
-        {o.ready_on && <Ready on={o.ready_on} />}
+        {o.billing_party_id && (
+          <Said
+            word={BILLING[m.kind].said}
+            value={[o.billing?.name ?? '—', o.billing?.country_code].filter(Boolean).join(' · ')}
+          />
+        )}
+        {o.ready_on && <Said word="Readiness day" value={o.ready_on} />}
         {o.notes && <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, marginTop: 8 }}>{o.notes}</div>}
         <CompanyValues cols={headCols} values={o.extra} />
         {linksOf(o.id).map(k => (

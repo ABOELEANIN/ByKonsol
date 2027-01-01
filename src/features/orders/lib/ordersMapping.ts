@@ -1,7 +1,8 @@
 'use client'
 /** Column mapping for large system reports (Oracle, SAP, any ERP export): map once, save, apply to every row in the browser. */
 import { toIsoDate } from '@/shared/lib/sheet'
-import type { OrderLineIn, ParsedOrder } from './ordersExcel'
+import { billingIn } from './billing'
+import type { OrderKind, OrderLineIn, ParsedOrder } from './ordersExcel'
 import { numberLines } from './ordersBulk'
 
 export type FieldKey =
@@ -10,6 +11,9 @@ export type FieldKey =
   | 'stakeholder_name'
   | 'stakeholder_tax_id'
   | 'stakeholder_country'
+  | 'billing_name'
+  | 'billing_tax_id'
+  | 'billing_country'
   | 'incoterm'
   | 'currency'
   | 'approved_on'
@@ -43,6 +47,13 @@ export const FIELDS: { key: FieldKey; label: string; required?: boolean; hint?: 
     hint: 'Empty gives a temporary ID until verified',
   },
   { key: 'stakeholder_country', label: 'External organization country', hint: 'Two letters; empty means EG' },
+  {
+    key: 'billing_name',
+    label: 'Organization on the bill: name',
+    hint: 'Only when it is not the external organization itself',
+  },
+  { key: 'billing_tax_id', label: 'Organization on the bill: tax ID' },
+  { key: 'billing_country', label: 'Organization on the bill: country', hint: 'Two letters; empty means EG' },
   { key: 'incoterm', label: 'Incoterm' },
   { key: 'currency', label: 'Currency' },
   { key: 'approved_on', label: 'Approved on', hint: 'The day of the approval in your ERP' },
@@ -108,11 +119,25 @@ const SYN: Partial<Record<FieldKey, RegExp>> = {
   unit_price: /^unit[ _]*price$|^price$|سعر الوحدة/i,
   total_price: /^total[ _]*price$|^amount$|^line total$|الإجمالي/i,
 }
-export function suggestFromHeader(header: string[]): Mapping['fields'] {
+// "Bill to" on a purchase order is the own organization, so only a sales order reads it
+const BILLED: Partial<Record<FieldKey, RegExp>> = {
+  billing_name: /^(billed by|invoiced by|billing (party|organi[sz]ation))([ _]*name)?$/i,
+  billing_tax_id: /^(billed by|invoiced by|billing (party|organi[sz]ation))[ _]*(tax|vat)/i,
+  billing_country: /^(billed by|invoiced by|billing (party|organi[sz]ation))[ _]*country/i,
+}
+const BILLED_TO: Partial<Record<FieldKey, RegExp>> = {
+  billing_name: /^(bill|invoice|billed|billing)[ _-]?(to|party)([ _]*(name|customer))?$/i,
+  billing_tax_id: /^(bill|invoice|billed|billing)[ _-]?(to|party)[ _]*(tax|vat)/i,
+  billing_country: /^(bill|invoice|billed|billing)[ _-]?(to|party)[ _]*country/i,
+}
+export function suggestFromHeader(header: string[], kind?: OrderKind): Mapping['fields'] {
   const out: Mapping['fields'] = {}
   const used = new Set<number>()
-  for (const f of FIELDS) {
-    const re = SYN[f.key]
+  const words = { ...SYN, ...(kind === 'SO' ? BILLED_TO : BILLED) }
+  // first the organization on the bill, whose titles also look like those of the external organization
+  const fields = [...FIELDS].sort((a, b) => Number(b.key.startsWith('billing')) - Number(a.key.startsWith('billing')))
+  for (const f of fields) {
+    const re = words[f.key]
     if (!re) continue
     const i = header.findIndex((h, k) => !used.has(k) && re.test(h.trim()))
     if (i >= 0) {
@@ -226,6 +251,7 @@ const orderOf = (get: Get, row: number): ParsedOrder => ({
     name: get('stakeholder_name'),
     country: (get('stakeholder_country') || 'EG').toUpperCase().slice(0, 2),
   },
+  billing: billingIn(get('billing_tax_id'), get('billing_name'), get('billing_country')),
   lines: [],
 })
 

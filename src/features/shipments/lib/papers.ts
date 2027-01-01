@@ -32,6 +32,7 @@ type Declaration = Record<'id' | 'direction' | 'status', string> &
     lines: Line[]
     taxes: { tax_type: string; amount: Num }[]
   }
+type Side = { name: Text; tax: Text } | null
 type Unit = { container_no: Text; size: Text; seal_no: Text; gross_kg: Num }
 type Cargo = Record<'packages' | 'net_kg' | 'gross_kg' | 'volume_m3', Num>
 export type Papers = Record<'organization_id' | 'reference', string> &
@@ -50,6 +51,9 @@ export type Papers = Record<'organization_id' | 'reference', string> &
     | 'ucr',
     Text
   > & {
+    /** Who sends and who gets the goods, whoever is on the invoice */
+    shipper?: Side
+    consignee?: Side
     originals: Num
     cargo: Cargo | null
     units: Unit[]
@@ -100,6 +104,12 @@ const named = (list: { value: string; label: string }[], value: Text) => {
   return found ? word(found.label) : value
 }
 
+/** The shipper and the consignee, when the invoice is from or to somebody else (docs/adr/0122) */
+const notOnInvoice = (i: Invoice, p: Papers): [string, Cell | null][] => [
+  ['SHIPPER', p.shipper && p.shipper.name !== i.seller ? party(p.shipper.name, p.shipper.tax) : null],
+  ['CONSIGNEE', p.consignee && p.consignee.name !== i.buyer ? party(p.consignee.name, p.consignee.tax) : null],
+]
+
 function invoicePaper(i: Invoice, p: Papers): Paper {
   return {
     ...{ key: i.id, docType: 'commercial_invoice', title: 'Commercial Invoice', no: i.invoice_no },
@@ -109,6 +119,7 @@ function invoicePaper(i: Invoice, p: Papers): Paper {
       ['INVOICE DATE', day(i.invoice_date)],
       ['SELLER', party(i.seller, i.seller_tax)],
       ['BUYER', party(i.buyer, i.buyer_tax)],
+      ...notOnInvoice(i, p),
       ['INCOTERM', incotermOf(i.incoterm)],
       ['CURRENCY', i.currency],
       ['SHIPMENT', p.reference],
@@ -165,8 +176,8 @@ function packingPaper(p: Papers, lines: Line[]): Paper {
     facts: some([
       ['SHIPMENT', p.reference],
       ['INVOICE NO', p.invoices.map(i => i.invoice_no).join(', ')],
-      ['SELLER', first.seller],
-      ['BUYER', first.buyer],
+      ['SHIPPER', p.shipper?.name ?? first.seller],
+      ['CONSIGNEE', p.consignee?.name ?? first.buyer],
       ...customsNo(p),
       ...cargoFacts(p),
     ]),
@@ -203,8 +214,8 @@ function transportPaper(p: Papers, lines: Line[]): Paper | null {
       ['NUMBER', p.transport_no],
       ['SHIPMENT', p.reference],
       ...customsNo(p),
-      ['SHIPPER', first.seller],
-      ['CONSIGNEE', first.buyer],
+      ['SHIPPER', p.shipper?.name ?? first.seller],
+      ['CONSIGNEE', p.consignee?.name ?? first.buyer],
       ['CARRIER', p.carrier],
       ['LOAD TYPE', p.load ? word(loadLabel(p.load)) : null],
       ...travelsWith(p),

@@ -7,6 +7,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- A purchase order has BILLED BY and a sales order has BILL TO, for an organization that sends or gets the commercial invoice without being the shipper or the consignee. It can be in any country. The shipment shows it, a new commercial invoice proposes it, and the packing list and transport document keep the real shipper and consignee. The Excel form, reports, the AI reading and the ERP connection carry it too.
 - An organization that works with the app shows (MNL), (FZN) or (EZN) behind its own name on every page and on My MAP, from its operating regime in COMPANY PROFILE.
 - An own logistics status that the Portal Super Admin added shows on My MAP too, in the lists and on the card of the shipment, with the status of the app below it.
 - An organization without Customs brings the goods of an unloaded foreign inbound shipment into stock on the page WAREHOUSE, with the GRN and lot numbers.

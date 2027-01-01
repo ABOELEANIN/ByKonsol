@@ -1,6 +1,8 @@
 'use client'
 /** Bulk upload in any format (sent to AI in parts) and CSV download for purchase and sales orders. */
 import { csvBlob, csvCell } from '@/shared/lib/csv'
+import type { Order } from './ordersShared'
+import { BILLING, billingCells, billingIn } from './billing'
 import type { OrderKind, ParsedOrder, OrderLineIn } from './ordersExcel'
 import { cellText, loadExcel, type Workbook } from '@/shared/lib/excel'
 
@@ -11,6 +13,9 @@ export type AiRow = {
   stakeholder_name?: string
   stakeholder_tax_id?: string
   stakeholder_country?: string
+  billing_name?: string
+  billing_tax_id?: string
+  billing_country?: string
   incoterm?: string
   currency?: string
   line_no?: number
@@ -142,6 +147,7 @@ const orderOf = (r: AiRow, row: number): ParsedOrder => ({
     name: words(r.stakeholder_name),
     country: code(r.stakeholder_country, 2) || 'EG',
   },
+  billing: billingIn(words(r.billing_tax_id), words(r.billing_name), words(r.billing_country)),
   lines: [],
 })
 const lineOf = (r: AiRow): OrderLineIn => ({
@@ -184,6 +190,7 @@ export function rowsToOrders(rows: AiRow[]): ParsedOrder[] {
     o.order_date ||= seen.order_date
     o.incoterm ||= seen.incoterm
     o.currency ||= seen.currency
+    o.billing ||= seen.billing
     const line = lineOf(r)
     if (!o.lines.some(l => isSame(l, line))) o.lines.push(line)
   }
@@ -208,6 +215,7 @@ export function ordersToCsv(
     stakeholder_tax: string
     stakeholder_name: string
     stakeholder_country: string
+    billing?: Order['billing']
     lines: (OrderLineIn & { total_price?: number; line_key?: string })[]
   }[],
 ) {
@@ -234,6 +242,7 @@ export function ordersToCsv(
     'Approved By',
     'Approval Number',
     'Ready On',
+    ...['Tax ID', 'Name', 'Country'].map(x => `${BILLING[kind].column} ${x}`),
   ]
   const rows = orders.flatMap(o =>
     o.lines.map(l =>
@@ -260,6 +269,7 @@ export function ordersToCsv(
         o.approved_by || '',
         o.approval_ref || '',
         o.ready_on || '',
+        ...billingCells(o.billing),
       ]
         .map(csvCell)
         .join(','),

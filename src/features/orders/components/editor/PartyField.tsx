@@ -1,13 +1,75 @@
 'use client'
 import { Btn, C, Field, Input, exo, mono } from '@/shared/ui/kit'
-import type { NewParty } from '../../lib/orderRules'
+import { BILLING } from '../../lib/billing'
+import type { Draft, NewParty } from '../../lib/orderRules'
 import { CATEGORIES } from '../../lib/ordersShared'
 import { cellIn } from '../orderStyles'
 import type { OrdersM } from '../useOrders'
 
+function CreateNew({ create }: { create: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={create}
+      style={{
+        marginTop: 6,
+        background: 'none',
+        border: 'none',
+        padding: 0,
+        color: C.amber,
+        fontFamily: mono,
+        fontSize: 12,
+        letterSpacing: '0.03em',
+        cursor: 'pointer',
+      }}
+    >
+      NOT IN THE LIST? + CREATE A NEW EXTERNAL ORGANIZATION
+    </button>
+  )
+}
+
+/** Who sends the invoice of a purchase, or gets the invoice of a sale, when it is somebody else (docs/adr/0122) */
+export function BillingField({ m, draft }: { m: OrdersM; draft: Draft }) {
+  const { label, same, hint } = BILLING[m.kind]
+  const { text, fresh } = draft.billing
+  return (
+    <Field label={label}>
+      {fresh ? (
+        <Btn small variant="ghost" color={C.sec} onClick={() => m.setBilling('')}>
+          CHOOSE AN EXISTING ONE INSTEAD
+        </Btn>
+      ) : (
+        <>
+          <input
+            aria-label={label}
+            list="billing-list"
+            value={text}
+            style={cellIn}
+            placeholder={same}
+            onChange={e => m.setBilling(e.target.value)}
+          />
+          <PartyList id="billing-list" m={m} />
+          {text && !draft.billing.id && !draft.billing.key && <CreateNew create={() => m.newBilling(text)} />}
+        </>
+      )}
+      <div style={{ fontSize: 12, color: C.faint, marginTop: 4 }}>{hint}</div>
+    </Field>
+  )
+}
+
+const PartyList = ({ id, m: { approvedParties, partyLabel } }: { id: string; m: OrdersM }) => (
+  <datalist id={id}>
+    {approvedParties.map(p => (
+      <option key={p.key} value={partyLabel(p)}>
+        {p.approval === 'pending' ? 'Awaiting approval' : p.category}
+      </option>
+    ))}
+  </datalist>
+)
+
 /** The external organization of an order: one of the list, or a new one */
 export function PartyField({ m }: { m: OrdersM }) {
-  const { kind, newParty, setNewParty, partyText, pickParty, partyLabel, approvedParties } = m
+  const { kind, newParty, setNewParty, partyText, pickParty, approvedParties } = m
   return (
     <Field label="EXTERNAL ORGANIZATION" required>
       {newParty ? (
@@ -24,16 +86,9 @@ export function PartyField({ m }: { m: OrdersM }) {
             placeholder={`Search ${approvedParties.length.toLocaleString()} external organizations by name, tax ID or code…`}
             onChange={e => pickParty(e.target.value)}
           />
-          <datalist id="partner-list">
-            {approvedParties.map(p => (
-              <option key={p.key} value={partyLabel(p)}>
-                {p.approval === 'pending' ? 'Awaiting approval' : p.category}
-              </option>
-            ))}
-          </datalist>
-          <button
-            type="button"
-            onClick={() =>
+          <PartyList id="partner-list" m={m} />
+          <CreateNew
+            create={() =>
               setNewParty({
                 name: partyText.split(' · ')[0] || '',
                 tax_id: '',
@@ -41,20 +96,7 @@ export function PartyField({ m }: { m: OrdersM }) {
                 category: kind === 'PO' ? 'VENDOR' : 'CUSTOMER',
               })
             }
-            style={{
-              marginTop: 6,
-              background: 'none',
-              border: 'none',
-              padding: 0,
-              color: C.amber,
-              fontFamily: mono,
-              fontSize: 12,
-              letterSpacing: '0.03em',
-              cursor: 'pointer',
-            }}
-          >
-            NOT IN THE LIST? + CREATE A NEW EXTERNAL ORGANIZATION
-          </button>
+          />
         </>
       )}
     </Field>
@@ -62,9 +104,18 @@ export function PartyField({ m }: { m: OrdersM }) {
 }
 
 /** The fields of a new external organization */
-export function NewPartyForm({ m, newParty }: { m: OrdersM; newParty: NewParty }) {
-  const { isManager, setNewParty } = m
-  const set = (part: Partial<NewParty>) => setNewParty({ ...newParty, ...part })
+export function NewPartyForm({
+  m: { isManager },
+  newParty,
+  change,
+  title,
+}: {
+  m: OrdersM
+  newParty: NewParty
+  change: (party: NewParty) => void
+  title?: string
+}) {
+  const set = (part: Partial<NewParty>) => change({ ...newParty, ...part })
   return (
     <div
       style={{
@@ -76,6 +127,7 @@ export function NewPartyForm({ m, newParty }: { m: OrdersM; newParty: NewParty }
         gap: 10,
       }}
     >
+      {title && <div style={{ fontFamily: mono, fontSize: 12, color: C.amber }}>{title}</div>}
       <div style={{ fontFamily: exo, fontSize: 13, color: C.amber }}>
         {isManager
           ? 'New external organization. It is added to your organization when you save.'

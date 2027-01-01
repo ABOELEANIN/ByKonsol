@@ -124,5 +124,6 @@ supersedes it.
 | [0116](0116-mandates-of-brokers-and-the-local-share.md)              | Mandates of customs brokers, loadings in the trace, and the local share of an export                                                | Accepted |
 | [0117](0117-own-statuses-fin-stock-and-money-of-a-return.md)         | Own statuses on My MAP, stock of a FIN without Customs, and the money of a return                                                   | Accepted |
 | [0118](0118-signs-of-own-organizations.md)                           | An organization that works with the app shows its area too                                                                          | Accepted |
+| [0122](0122-who-is-on-the-bill.md)                                   | Somebody else than the shipper or the consignee may be on the bill: the order says it, the shipment and its invoice follow          | Accepted |
 
 Template: copy [`template.md`](template.md).

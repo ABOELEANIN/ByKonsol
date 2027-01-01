@@ -20,6 +20,9 @@ export type Version = {
   ref: string | null
   at: string
   recorded_by: string | null
+  kind: 'PO' | 'SO'
+  /** Who is on the bill, when it is not the external organization itself */
+  billing: string | null
   terms: { currency?: string | null; incoterm?: string | null; lines?: Term[] } | null
   checked: Checked | null
 }

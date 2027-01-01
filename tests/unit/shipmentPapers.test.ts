@@ -48,6 +48,14 @@ const kinds = (p: Papers) => papersOf(p).map(x => x.docType)
 const fact = (at: number, name: string, p: Papers = papers) => papersOf(p)[at].facts.find(f => f[0] === name)?.[1]
 
 describe('the papers of a shipment', () => {
+  it('name the real consignee when the invoice is to somebody else', () => {
+    const sides = { shipper: { name: 'Nile', tax: '123' }, consignee: { name: 'Entrepôt', tax: 'C7' } }
+    const other = { ...papers, ...sides }
+    expect(fact(0, 'BUYER', other)).toBe('Marché')
+    expect([fact(0, 'SHIPPER', other), fact(0, 'CONSIGNEE', other)]).toEqual([undefined, 'Entrepôt · C7'])
+    expect([fact(1, 'CONSIGNEE', other), fact(2, 'CONSIGNEE', other)]).toEqual(['Entrepôt', 'Entrepôt'])
+    expect([fact(0, 'CONSIGNEE'), fact(2, 'CONSIGNEE')]).toEqual([undefined, 'Marché'])
+  })
   it('are filed in one order, with the total of each table', () => {
     expect(kinds(papers)).toEqual([
       ...['commercial_invoice', 'packing_list', 'bill_of_lading', 'certificate_of_origin', 'customs_declaration'],

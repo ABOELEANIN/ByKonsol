@@ -1343,6 +1343,7 @@ export type Database = {
           approved_by: string | null
           approval_ref: string | null
           ready_on: string | null
+          billing_party_id: string | null
         }
         Insert: {
           id?: string
@@ -1368,6 +1369,7 @@ export type Database = {
           approved_by?: string | null
           approval_ref?: string | null
           ready_on?: string | null
+          billing_party_id?: string | null
         }
         Update: {
           id?: string
@@ -1393,6 +1395,7 @@ export type Database = {
           approved_by?: string | null
           approval_ref?: string | null
           ready_on?: string | null
+          billing_party_id?: string | null
         }
         Relationships: []
       }
@@ -1508,6 +1511,7 @@ export type Database = {
           approved_by: string | null
           approval_ref: string | null
           ready_on: string | null
+          billing_party_id: string | null
         }
         Insert: {
           id?: string
@@ -1533,6 +1537,7 @@ export type Database = {
           approved_by?: string | null
           approval_ref?: string | null
           ready_on?: string | null
+          billing_party_id?: string | null
         }
         Update: {
           id?: string
@@ -1558,6 +1563,7 @@ export type Database = {
           approved_by?: string | null
           approval_ref?: string | null
           ready_on?: string | null
+          billing_party_id?: string | null
         }
         Relationships: []
       }
@@ -8324,6 +8330,12 @@ export type Database = {
       fn_shipment_authorize: {
         Args: {
           p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
+      fn_shipment_billing: {
+        Args: {
+          p_shipment: string | null
         }
         Returns: JsonResult
       }
