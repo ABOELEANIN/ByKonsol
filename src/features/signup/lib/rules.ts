@@ -66,7 +66,7 @@ export const EMPTY_ORG: OrgForm = {
   trade_capacities: '',
 }
 /** The regimes of a company in a free zone or an economic zone: it says which one */
-export const inZone = (regime: string) => ['PUFZ', 'PRFZ', 'SPZN'].includes(regime)
+export const inZone = (regime: string) => ['PUFZ', 'PRFZ', 'SPZN', 'SCZN'].includes(regime)
 
 /** What only a company in Egypt has to say */
 function egyptProblem(o: OrgForm): string | null {

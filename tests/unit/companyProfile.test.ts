@@ -33,11 +33,11 @@ const LISTS: CompanyLists = {
   ],
 }
 const REGIMES = [
-  { code: 'GEN', side: 'MAINLAND', name: 'General' },
+  { code: 'MNLD', side: 'MAINLAND', name: 'General' },
   { code: 'PUFZ', side: 'FREE_ZONE', name: 'Public free zone' },
 ]
 const NOBODY: Profile = {
-  ...{ egypt: true, org_type: null, regime: 'GEN', zone: null, licence: null, capacities: [], capacity_days: {} },
+  ...{ egypt: true, org_type: null, regime: 'MNLD', zone: null, licence: null, capacities: [], capacity_days: {} },
   ...{ legal_structure: null, legal_structure_other: null },
   ...{ importers_no: null, importers_until: null, exporters_no: null, exporters_until: null },
 }
