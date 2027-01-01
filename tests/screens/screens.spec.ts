@@ -48,6 +48,7 @@ const SCREENS: Record<string, string[]> = {
       '/contracts',
       '/tariffs',
       '/warehouse',
+      '/claim-requests',
       '/provider-invoices',
       '/customs',
       '/customs/custody',
@@ -5627,7 +5628,7 @@ test('a booking is requested blank, the service provider fills it in, and My MAP
   )
 })
 
-test('service providers: trucker, broker and forwarder work on a shipment and invoice it, the customer decides', async ({
+test('service providers: trucker, broker and forwarder work on a shipment, claim what they paid and invoice it, the customer decides', async ({
   page,
   browser,
 }) => {
@@ -5718,7 +5719,7 @@ test('service providers: trucker, broker and forwarder work on a shipment and in
   await expect(main.getByText('FINISHED', { exact: true })).toBeVisible()
   await good(there, 'the job of the trucker')
 
-  // the customs broker, and its invoice with the duty that it paid out
+  // the customs broker claims back the port fees that it paid for the customer, and invoices its own work
   await open('/provider/broker')
   await press(main.getByRole('button', { name: 'ACCEPT' }), main.getByText('IN WORK'))
   const step = async (name: string, number?: string) => {
@@ -5731,21 +5732,42 @@ test('service providers: trucker, broker and forwarder work on a shipment and in
   await step('Declaration filed', 'DEC-77')
   await step('Goods released by customs')
   await main.getByRole('button', { name: '+ NEW COST' }).click()
-  await field('WHAT IT WAS FOR').fill('Customs duty')
+  await field('WHAT IT WAS FOR').fill('Port fees')
   await there.getByRole('dialog').getByRole('spinbutton').fill('900')
-  await there.getByRole('dialog').getByText('Paid out for the customer').click()
+  await there.getByRole('dialog').getByText('Paid for the customer').click()
+  await field('PAID AT').selectOption({ label: 'PORT OF DISCHARGE' })
+  await field('NUMBER OF THE RECEIPT').fill('R-77')
+  await there.route('**/storage/v1/object/**', r => r.fulfill({ json: { Key: 'x', Id: 'x', path: 'x' } }))
+  await there
+    .getByLabel('FILE OF THE RECEIPT')
+    .setInputFiles({ name: 'receipt.pdf', mimeType: 'application/pdf', buffer: Buffer.from('x') })
+  await good(there, 'money paid for the customer')
   await save()
   await main.getByRole('button', { name: 'FINISH THE JOB' }).click()
   await good(there, 'the job of the broker')
+  const job = there.url()
+  await main.getByRole('link', { name: '+ NEW CLAIM REQUEST' }).click()
+  await expect(main.getByRole('checkbox', { name: 'Port fees' })).toBeChecked() // it came along by itself
+  await good(there, 'the form of a claim request')
+  await main.getByRole('button', { name: 'SAVE THE DRAFT' }).click()
+  await there.waitForURL(/provider\/claim-requests\/[0-9a-f-]{36}$/)
+  await main.getByRole('button', { name: 'SEND TO THE CUSTOMER' }).click()
+  await expect(main.getByText('SENT', { exact: true })).toBeVisible()
+  await good(there, 'the claim request')
+  await page.goto('/claim-requests')
+  await card.getByRole('table').getByRole('link').first().click()
+  await expect(card.getByText('R-77', { exact: false }).first()).toBeVisible()
+  await good(page, 'the claim request of the customer')
+  await press(card.getByRole('button', { name: 'ACCEPT ALL' }), card.getByText('ACCEPTED', { exact: true }).first())
+  await there.goto(job)
   await main.getByRole('link', { name: '+ NEW INVOICE' }).click()
-  await expect(main.getByLabel('Service')).toHaveValue('Customs duty') // the money paid out came along by itself
   await main.getByLabel('ADD A JOB').selectOption({ index: 1 })
   await main.getByRole('button', { name: '+ ADD ITS LINES' }).click()
   const last = (name: string) => main.getByLabel(name, { exact: true }).last()
   await last('Service').fill('Customs clearance')
   await last('Price').fill('1000')
   await last('Tax %').fill('14')
-  await expect(main.getByText('2,040.00 EGP')).toBeVisible()
+  await expect(main.getByText('1,140.00 EGP').first()).toBeVisible()
   await good(there, 'the form of an invoice')
   await main.getByRole('button', { name: 'SAVE THE DRAFT' }).click()
   await there.waitForURL(/provider\/invoices\/[0-9a-f-]{36}$/)

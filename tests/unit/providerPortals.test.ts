@@ -45,7 +45,15 @@ const trip = (more: Partial<Trip> = {}): Trip => ({
   ...{ waybill: null, receiver: null, note: null, ...more },
 })
 const row = (more: Partial<InvoiceRow> = {}): InvoiceRow => ({
-  ...{ id: 'i1', no: 'INV-1', status: 'SENT', provider: 'Delta Road', customer: 'Nile', customer_id: 'n' },
+  ...{
+    id: 'i1',
+    kind: 'INVOICE',
+    no: 'INV-1',
+    status: 'SENT',
+    provider: 'Delta Road',
+    customer: 'Nile',
+    customer_id: 'n',
+  },
   ...{ issued: '2026-12-01', due: '2026-12-31', late: false, currency: 'EGP', net: 100, tax: 14, total: 114, paid: 0 },
   jobs: [{ id: 'j1', kind: 'TRKR', no: 'TRK-1', ref: 'S-1' }],
   ...more,
@@ -326,11 +334,10 @@ describe('a job', () => {
     await page.press('+ NEW COST')
     await page.fill('WHAT IT WAS FOR', 'Weighing')
     await page.fill('AMOUNT', '75')
-    await page.press('Paid out for the customer')
     // the window has the first SAVE of the page
     await page.press('SAVE')
     expect(sent('fn_provider_cost_save')).toMatchObject({
-      ...{ p_job: 'j1', p: { description: 'Weighing', amount: '75', currency: 'EGP', rebill: true } },
+      ...{ p_job: 'j1', p: { description: 'Weighing', amount: '75', currency: 'EGP', rebill: false } },
     })
     await page.leave()
     const none = await partOf(JobPage, { first: job({ money: true, status: 'CANCELLED' }) })
@@ -366,7 +373,7 @@ const billable: Billable[] = [
         },
       ],
     ],
-    costs: [{ id: 'c1', description: 'Toll', amount: 40, currency: 'EGP' }],
+    costs: [],
   },
   { id: 'j2', no: 'TRK-2', ref: 'S-2', status: 'DONE', invoiced: null, prices: [], costs: [] },
 ]
@@ -465,17 +472,17 @@ describe('an invoice', () => {
     })
     const customers = [...'nm'].map(id => ({ id, name: `Customer ${id}` }))
     const page = await partOf(NewInvoice, { customers, customer: 'n', job: 'j1', back: '/provider/trucker' })
-    expect(page.at.querySelectorAll('[aria-label=Service]').length).toBe(2)
-    expect(page.text()).toContain('240.00 EGP')
+    expect(page.at.querySelectorAll('[aria-label=Service]').length).toBe(1)
+    expect(page.text()).toContain('200.00 EGP')
     await page.fill('ADD A JOB', 'j1')
     expect(page.text()).toContain('This job is on an invoice already')
     await page.fill('ADD A JOB', 'j2')
     await page.press('+ ADD ITS LINES')
-    expect(page.at.querySelectorAll('[aria-label=Service]').length).toBe(3)
+    expect(page.at.querySelectorAll('[aria-label=Service]').length).toBe(2)
     await page.type('150', '[aria-label=Price]')
     expect(page.text()).toContain('Above the agreed price')
     await page.press('DELETE')
-    expect(page.at.querySelectorAll('[aria-label=Service]').length).toBe(2)
+    expect(page.at.querySelectorAll('[aria-label=Service]').length).toBe(1)
     await page.press('SAVE THE DRAFT')
     expect(now.push).toHaveBeenCalledWith('/provider/invoices/i5')
     await page.press('CANCEL')

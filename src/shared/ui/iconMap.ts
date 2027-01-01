@@ -226,6 +226,7 @@ type NeededIcon = { name: string; label: string; place: string; standIn?: Pictur
 export const NEEDED_ICONS = [
   { name: 'open-steps', label: 'Open steps', place: 'Top of the menu, page OPEN STEPS', standIn: 'task' },
   { name: 'tariffs', label: 'TARIFFS', place: 'Side menu', standIn: 'contracts-and-tariffs' },
+  { name: 'claim-request', label: 'CLAIM REQUESTS', place: 'Side menu', standIn: 'provider-invoices' },
 ] as const satisfies readonly NeededIcon[]
 
 export type IconName = PictureName | (typeof NEEDED_ICONS)[number]['name']
@@ -273,6 +274,7 @@ export const PAGE_ICONS: Record<string, IconName> = {
   '/provider/forwarder': 'provider-forwarder',
   '/provider/trucker': 'provider-trucker',
   '/provider/broker': 'provider-broker',
+  '/claim-requests': 'claim-request',
   '/provider-invoices': 'provider-invoices',
   '/my-map': 'my-map',
   '/templates': 'processes',

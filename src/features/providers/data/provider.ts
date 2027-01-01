@@ -34,12 +34,24 @@ export const dropTrip = (db: Db, args: RpcArgs<'fn_provider_trip_drop'>) => db.r
 
 /** public.fn_provider_cost_save: what a job costs the service provider itself. */
 export const saveCost = (db: Db, args: RpcArgs<'fn_provider_cost_save'>) => db.rpc('fn_provider_cost_save', args)
+/** public.fn_provider_receipt_save: the number and the file of a receipt, until the claim request is sent. */
+export const saveReceipt = (db: Db, args: RpcArgs<'fn_provider_receipt_save'>) =>
+  db.rpc('fn_provider_receipt_save', args)
+const papers = (db: Db) => db.storage.from('documents')
+/** Puts a receipt in the folder of the service provider (bucket documents); `path` goes along with the cost. */
+export async function putReceipt(db: Db, folder: string, job: string, file: File) {
+  const path = `${folder}/receipts/${job}/${Date.now()}-${file.name.replace(/[^\w.-]+/g, '_')}`
+  const put = await papers(db).upload(path, file, { contentType: file.type || undefined })
+  return { path, error: put.error }
+}
+/** A link to a receipt that works for 5 minutes. */
+export const receiptUrl = (db: Db, path: string) => papers(db).createSignedUrl(path, 300)
 export const dropCost = (db: Db, args: RpcArgs<'fn_provider_cost_drop'>) => db.rpc('fn_provider_cost_drop', args)
 
 /** public.fn_provider_invoice: one invoice, for its service provider and, once it is sent, for its customer. */
 export const providerInvoice = (db: Db, id: string) => db.rpc('fn_provider_invoice', { p_invoice: id })
 
-/** public.fn_provider_to_invoice: the jobs of one customer with their agreed prices and the money paid out. */
+/** public.fn_provider_to_invoice: the jobs of one customer with their agreed prices and the money that is not claimed yet. */
 export const toInvoice = (db: Db, args: RpcArgs<'fn_provider_to_invoice'>) => db.rpc('fn_provider_to_invoice', args)
 export const saveInvoice = (db: Db, args: RpcArgs<'fn_provider_invoice_save'>) =>
   db.rpc('fn_provider_invoice_save', args)
@@ -56,12 +68,19 @@ export const savePayment = (db: Db, args: RpcArgs<'fn_provider_payment_save'>) =
 export const undoPayment = (db: Db, args: RpcArgs<'fn_provider_payment_undo'>) =>
   db.rpc('fn_provider_payment_undo', args)
 
-/** public.fn_provider_bills: the invoices that service providers sent to my organization. */
+/** public.fn_provider_bills: the invoices and claim requests that service providers sent to my organization. */
 export const providerBills = (db: Db) => db.rpc('fn_provider_bills')
 
 /** public.fn_provider_bill_decide: accepts or disputes an invoice; a dispute says why. */
 export const decideBill = (db: Db, args: RpcArgs<'fn_provider_bill_decide'>) => db.rpc('fn_provider_bill_decide', args)
 
+/** public.fn_claim_decide: pays a claim request but for the lines that are refused, each with its reason. */
+export const decideClaim = (db: Db, args: RpcArgs<'fn_claim_decide'>) => db.rpc('fn_claim_decide', args)
+
 /** public.fn_shipment_work: who does what on a shipment, and to whom the clearance and trucking can be given. */
 export const shipmentWork = (db: Db, id: string) => db.rpc('fn_shipment_work', { p_shipment: id })
 export const giveWork = (db: Db, args: RpcArgs<'fn_shipment_work_give'>) => db.rpc('fn_shipment_work_give', args)
+
+/** public.fn_shipment_tariff_payer: who pays a tariff charge of a shipment; empty: by the rule. */
+export const choosePayer = (db: Db, args: RpcArgs<'fn_shipment_tariff_payer'>) =>
+  db.rpc('fn_shipment_tariff_payer', args)

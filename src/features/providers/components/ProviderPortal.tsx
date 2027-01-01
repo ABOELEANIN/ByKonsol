@@ -4,17 +4,17 @@ import { useState } from 'react'
 import { todayIso } from '@/shared/lib/format'
 import { C, PageHeader } from '@/shared/ui/kit'
 import { Card, Tabs, Value, Word } from '@/shared/ui/register'
-import { PORTALS, summary, type Home, type Kind } from '../lib/provider'
+import { PAPERS, PORTALS, summary, type Home, type Kind, type PaperKind } from '../lib/provider'
 import { CustomersTab } from './CustomersTab'
 import { FleetTab } from './FleetTab'
 import { InvoicesTable } from './InvoicesTable'
 import { JobsTab, link } from './JobsTab'
 
-type Tab = 'jobs' | 'fleet' | 'invoices' | 'customers'
+type Tab = 'jobs' | 'fleet' | 'claims' | 'invoices' | 'customers'
 const tabsOf = (kind: Kind, money: boolean) => {
   const all: [Tab, string][] = [['jobs', 'JOBS']]
   if (kind === 'TRKR') all.push(['fleet', 'TRUCKS & DRIVERS'])
-  if (money) all.push(['invoices', 'INVOICES'])
+  if (money) all.push(['claims', 'CLAIM REQUESTS'], ['invoices', 'INVOICES'])
   all.push(['customers', 'CUSTOMERS'])
   return all
 }
@@ -60,6 +60,24 @@ function Numbers({ home, kind }: { home: Home; kind: Kind }) {
   )
 }
 
+function Papers({ home, kind }: { home: Home; kind: PaperKind }) {
+  const w = PAPERS[kind]
+  return (
+    <Card
+      title={w.many}
+      right={
+        home.jobs.length > 0 && (
+          <Link href={`${w.path}/new`} style={link}>
+            {w.add}
+          </Link>
+        )
+      }
+    >
+      <InvoicesTable key={kind} rows={(home.invoices ?? []).filter(i => i.kind === kind)} side="provider" kind={kind} />
+    </Card>
+  )
+}
+
 /** The portal of a freight forwarder, a mainland trucker or a customs broker: jobs, invoices and customers */
 export function ProviderPortal({ kind, home, organization }: { kind: Kind; home: Home; organization: string }) {
   const [tab, setTab] = useState<Tab>('jobs')
@@ -72,20 +90,8 @@ export function ProviderPortal({ kind, home, organization }: { kind: Kind; home:
       {tab === 'jobs' && <JobsTab jobs={home.jobs} kind={kind} />}
       {tab === 'fleet' && <FleetTab />}
       {tab === 'customers' && <CustomersTab home={home} />}
-      {tab === 'invoices' && (
-        <Card
-          title="INVOICES"
-          right={
-            home.jobs.length > 0 && (
-              <Link href="/provider/invoices/new" style={link}>
-                + NEW INVOICE
-              </Link>
-            )
-          }
-        >
-          <InvoicesTable rows={home.invoices ?? []} side="provider" />
-        </Card>
-      )}
+      {tab === 'claims' && <Papers home={home} kind="CLAIM" />}
+      {tab === 'invoices' && <Papers home={home} kind="INVOICE" />}
     </div>
   )
 }

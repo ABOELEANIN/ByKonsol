@@ -104,5 +104,6 @@ supersedes it.
 | [0096](0096-eight-statuses-of-a-shipment.md)                         | A shipment has eight statuses side by side, and nobody types one                                                                | Accepted |
 | [0097](0097-customs-file-opens-with-the-shipment.md)                 | The customs file opens with the shipment, and Customs authorizes an import before its booking                                   | Accepted |
 | [0098](0098-no-data-is-typed-twice.md)                               | No data is typed twice, and a submitted declaration keeps its values                                                            | Accepted |
+| [0107](0107-claim-requests-for-tariff-charges.md)                    | Tariff charges that a service provider paid are claimed back with a claim request, not with an invoice                          | Accepted |
 
 Template: copy [`template.md`](template.md).
