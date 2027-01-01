@@ -54,6 +54,8 @@ const row = (more: Partial<InvoiceRow> = {}): InvoiceRow => ({
     provider: 'Delta Road',
     customer: 'Nile',
     customer_id: 'n',
+    shipment: 's1',
+    ref: 'S-1',
   },
   ...{ issued: '2026-12-01', due: '2026-12-31', late: false, currency: 'EGP', net: 100, tax: 14, total: 114, paid: 0 },
   jobs: [{ id: 'j1', kind: 'TRKR', no: 'TRK-1', ref: 'S-1' }],
@@ -363,7 +365,7 @@ const paper = (more: Partial<Invoice>) =>
   partOf(InvoicePage, { first: invoice(more), above: ['/provider', 'SERVICE PROVIDER'] })
 const billable: Billable[] = [
   {
-    ...{ id: 'j1', no: 'TRK-1', ref: 'S-1', status: 'DONE', invoiced: 'INV-0' },
+    ...{ id: 'j1', shipment: 's1', no: 'TRK-1', ref: 'S-1', status: 'DONE', invoiced: 'INV-0' },
     prices: [
       ...[
         {
@@ -380,7 +382,7 @@ const billable: Billable[] = [
     ],
     costs: [],
   },
-  { id: 'j2', no: 'TRK-2', ref: 'S-2', status: 'DONE', invoiced: null, prices: [], costs: [] },
+  { id: 'j2', shipment: 's2', no: 'TRK-2', ref: 'S-2', status: 'DONE', invoiced: null, prices: [], costs: [] },
 ]
 
 describe('an invoice', () => {
@@ -470,7 +472,7 @@ describe('an invoice', () => {
     expect(page.button('+ MONEY RECEIVED')).toBeUndefined()
   })
 
-  it('is new: the customer first, then the lines of its jobs', async () => {
+  it('is new: the customer first, then one shipment, whose jobs bring their lines', async () => {
     db({
       ...{ 'rpc.fn_provider_to_invoice': billable, 'rpc.fn_provider_invoice_save': 'i5' },
       'rpc.fn_provider_invoice': invoice({ id: 'i5' }),
@@ -479,9 +481,11 @@ describe('an invoice', () => {
     const page = await partOf(NewInvoice, { customers, customer: 'n', job: 'j1', back: '/provider/trucker' })
     expect(page.at.querySelectorAll('[aria-label=Service]').length).toBe(1)
     expect(page.text()).toContain('200.00 EGP')
+    expect(page.box('SHIPMENT').value).toBe('s1')
+    expect(page.at.querySelector('option[value=s1]')?.textContent).toBe('S-1 · (INV-0)')
+    expect(page.at.querySelector('option[value=j2]')).toBeNull() // the job of another shipment is not offered
     await page.fill('ADD A JOB', 'j1')
     expect(page.text()).toContain('This job is on an invoice already')
-    await page.fill('ADD A JOB', 'j2')
     await page.press('+ ADD ITS LINES')
     expect(page.at.querySelectorAll('[aria-label=Service]').length).toBe(2)
     await page.type('150', '[aria-label=Price]')
@@ -489,15 +493,22 @@ describe('an invoice', () => {
     await page.press('DELETE')
     expect(page.at.querySelectorAll('[aria-label=Service]').length).toBe(1)
     await page.press('SAVE THE DRAFT')
+    expect(sent('fn_provider_invoice_save')).toMatchObject({ p: { shipment: 's1', lines: [{ job: 'j1' }] } })
     expect(now.push).toHaveBeenCalledWith('/provider/invoices/i5')
+    await page.fill('SHIPMENT', 's2') // another shipment: the lines of the first one go
+    await page.press('SAVE THE DRAFT')
+    expect(sent('fn_provider_invoice_save')).toMatchObject({ p: { shipment: 's2', lines: [{ job: 'j2' }] } })
+    await page.fill('SHIPMENT', 's1') // it is invoiced already: nothing comes by itself
+    expect(page.text()).toContain('No lines yet')
     await page.press('CANCEL')
     expect(now.push).toHaveBeenCalledWith('/provider/trucker')
     await page.fill('CUSTOMER', 'm')
-    expect(page.text()).toContain('No lines yet')
+    expect(page.box('SHIPMENT').value).toBe('')
+    expect(page.button('SAVE THE DRAFT')?.disabled).toBe(true)
   })
 
   it('that cannot be saved stays as it was typed; jobs that cannot be read say why', async () => {
-    db({ 'rpc.fn_provider_to_invoice': [], 'rpc.fn_provider_invoice_save': refused('Enter a line') })
+    db({ 'rpc.fn_provider_to_invoice': [billable[1]], 'rpc.fn_provider_invoice_save': refused('Enter a line') })
     const one = { customers: [{ id: 'n', name: 'Nile' }], back: '/provider' }
     const page = await partOf(NewInvoice, one)
     await page.fill('INVOICE NUMBER', 'A-1')

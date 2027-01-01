@@ -1,4 +1,4 @@
-// The vehicles of Master Data (md.vhc, docs/adr/0121). A vehicle is its variant code: class (2 letters), family (2) and vehicle
+// The vehicles of Master Data (md.vhc, docs/adr/0124). A vehicle is its variant code: class (2 letters), family (2) and vehicle
 // (2), then the cab, size or axles, such as PUEGDB-SC42 or TRGCDV-AX03. Names and figures come from the database
 // (public.fn_vehicles); only the form of the code stands here.
 export type Variant = {

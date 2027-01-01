@@ -47,7 +47,7 @@ do $$ begin perform t.do(t.correct('L-O3', t.lorries(t.lorry(2, 'RTTCFZ-DY42', '
 select t.ok('trucks', 'a refrigerated truck keeps its temperature, and nobody has to fill it in', not (t.units() #> '{1,need}') ? 'temperature' and (t.units() #>> '{1,now,temperature}')::numeric = -18, (t.units() #> '{1,now}')::text);
 reset role;
 
--- the vehicles of Master Data, by VARIANT CODE (docs/adr/0121)
+-- the vehicles of Master Data, by VARIANT CODE (docs/adr/0124)
 select t.ok('trucks', 'pickups, vans, rigid trucks and trailers travel by DOM, FTL and GRP; only cargo vans by FEX and DEX; a tractor unit alone by none',
   (select string_agg(mot_code || ':' || n, ' ' order by mot_code) from (select f.mot_code, string_agg(distinct left(f.code, 2), ',' order by left(f.code, 2)) as n from ops.freight_type f where f.basis = 'TRUCK' group by 1) x) = 'DEX:VN DOM:PU,RT,TR,VN FEX:VN FTL:PU,RT,TR,VN GRP:PU,RT,TR,VN'
   and not exists (select 1 from ops.freight_type f where f.code in ('TMN', 'DBB', 'JMB', 'JMC', 'TRO', 'TRC', 'T45')));

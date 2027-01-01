@@ -1,4 +1,4 @@
--- The vehicles of the owner's list (owner, 1 January 2027; docs/adr/0121): 2,216 vehicles on 254 base vehicles in 33 families and five classes. The variant code, such as
+-- The vehicles of the owner's list (owner, 1 January 2027; docs/adr/0124): 2,216 vehicles on 254 base vehicles in 33 families and five classes. The variant code, such as
 -- PUGCST-SC42 or TRGCDV-AX03, is the code of a vehicle everywhere. DOM, FTL and GRP take pickup trucks, cargo vans, rigid trucks and trailers; FEX and DEX take cargo vans.
 -- Tractor units carry no cargo and stand in Master Data only. TMN, DBB, JMB, JMC, TRO and TRC are gone: their records take the code of truck_was.
 set local lock_timeout = '3s';

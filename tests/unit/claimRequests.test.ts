@@ -64,7 +64,14 @@ const job = (more: Partial<Job> = {}): Job => ({
 const row = (more: Partial<InvoiceRow> = {}): InvoiceRow => ({
   ...{ id: 'k1', kind: 'CLAIM', no: 'CLM-1', status: 'SENT', provider: 'Lighthouse', customer: 'Nile' },
   ...{ customer_id: 'n', issued: '2026-12-21', due: '2027-01-20', late: false, currency: 'EGP', net: 1500, tax: 0 },
-  ...{ total: 1500, paid: 0, jobs: [{ id: 'j1', kind: 'BRKR', no: 'CLR-1', ref: 'S-1' }], ...more },
+  ...{
+    shipment: 's1',
+    ref: 'S-1',
+    total: 1500,
+    paid: 0,
+    jobs: [{ id: 'j1', kind: 'BRKR', no: 'CLR-1', ref: 'S-1' }],
+    ...more,
+  },
 })
 const line = (more: Partial<Line> = {}): Line => ({
   ...{ id: 1, job: 'j1', job_no: 'CLR-1', ref: 'S-1', shipment: 's1', description: 'Nafeza fees', qty: 1, price: 600 },
@@ -138,26 +145,42 @@ it('a receipt is added later, and opened by a link; an upload that fails says wh
 })
 
 const jobs: Billable[] = [
-  { ...{ id: 'j1', no: 'CLR-1', ref: 'S-1', status: 'DONE', invoiced: null }, prices: [], costs: [cost()] },
   {
-    ...{ id: 'j2', no: 'CLR-2', ref: 'S-2', status: 'DONE', invoiced: null, prices: [] },
+    ...{ id: 'j1', shipment: 's1', no: 'CLR-1', ref: 'S-1', status: 'DONE', invoiced: null },
+    prices: [],
+    costs: [cost()],
+  },
+  {
+    ...{ id: 'j2', shipment: 's2', no: 'CLR-2', ref: 'S-2', status: 'DONE', invoiced: null, prices: [] },
     costs: [cost({ id: 'c2', description: 'Duty', amount: 900, path: null }), cost({ id: 'c4', currency: 'USD' })],
   },
 ]
 const customers = [{ id: 'n', name: 'Nile' }]
-it('a new claim request starts with what was paid on the job; lines are ticked, never typed', async () => {
+it('a new claim request is for one shipment and starts with all that was paid for it; lines are ticked, never typed', async () => {
   db({ 'rpc.fn_provider_to_invoice': jobs, 'rpc.fn_provider_invoice_save': 'k9', 'rpc.fn_provider_invoice': claim() })
   const page = await partOf(NewInvoice, { customers, customer: 'n', job: 'j1', back: '/provider', kind: 'CLAIM' })
   expect(page.text()).toContain('NEW CLAIM REQUEST')
-  expect(page.text()).toContain('Receipt is missing')
-  await tickLine(page.at, 'Duty')
-  expect(page.text()).toContain('1,500.00 EGP')
+  expect(page.box('SHIPMENT').value).toBe('s1')
+  expect(page.text()).not.toContain('Duty') // it was paid for another shipment
   await tickLine(page.at, 'Nafeza fees')
+  expect(page.button('SAVE THE DRAFT')?.disabled).toBe(true)
+  await page.fill('SHIPMENT', 's2')
+  expect(page.text()).toContain('Receipt is missing')
+  expect(page.text()).toContain('900.00 EGP')
+  expect(page.text()).not.toContain('Nafeza fees')
   await page.fill('NOTE FOR THE CUSTOMER', 'For December')
   await page.press('SAVE THE DRAFT')
   expect(sent('fn_provider_invoice_save')).toEqual({
     p: {
-      ...{ id: '', customer: 'n', currency: 'EGP', due_days: '30', note: 'For December', kind: 'CLAIM' },
+      ...{
+        id: '',
+        customer: 'n',
+        shipment: 's2',
+        currency: 'EGP',
+        due_days: '30',
+        note: 'For December',
+        kind: 'CLAIM',
+      },
       lines: [{ job: 'j2', cost: 'c2', description: 'Duty', qty: '1', price: '900' }],
     },
   })
@@ -174,14 +197,17 @@ it('without money to claim there is nothing to save, and a refused draft stays o
   await none.leave()
   db({ 'rpc.fn_provider_to_invoice': jobs, 'rpc.fn_provider_invoice_save': refused('This money is claimed already') })
   const page = await partOf(NewInvoice, { customers, back: '/provider', kind: 'CLAIM' })
+  expect(page.text()).toContain('Choose the shipment')
+  await page.fill('SHIPMENT', 's1')
   await page.press('SAVE THE DRAFT')
   expect(page.text()).toContain('This money is claimed already')
 })
 
 it('a draft is changed and sent by the service provider', async () => {
   const draft = { side: 'PROVIDER', status: 'DRAFT', no: null, due: null, issued: null } as const
+  const both = { ...jobs[0], costs: [cost(), cost({ id: 'c2', description: 'Duty', amount: 900 })] }
   db({
-    ...{ 'rpc.fn_provider_to_invoice': jobs, 'rpc.fn_provider_invoice_save': 'k1' },
+    ...{ 'rpc.fn_provider_to_invoice': [both], 'rpc.fn_provider_invoice_save': 'k1' },
     ...{ 'rpc.fn_provider_invoice': claim(draft), 'rpc.fn_provider_invoice_send': claim({ side: 'PROVIDER' }) },
     'rpc.fn_provider_invoice_cancel': 'k2',
   })

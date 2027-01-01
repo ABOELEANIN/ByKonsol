@@ -137,6 +137,9 @@ export type InvoiceRow = {
   provider: string
   customer: string
   customer_id: string
+  /** The one shipment that it is for */
+  shipment: string
+  ref: string
   issued: string | null
   due: string | null
   late: boolean

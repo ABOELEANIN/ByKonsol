@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The vehicles of Master Data by VARIANT CODE (docs/adr/0121): which fit a mode, how one is found and chosen, what is said when a figure is missing.
+// The vehicles of Master Data by VARIANT CODE (docs/adr/0124): which fit a mode, how one is found and chosen, what is said when a figure is missing.
 import { createElement, type FunctionComponent } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 import {

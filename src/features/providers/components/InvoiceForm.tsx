@@ -8,11 +8,12 @@ import type { Db } from '@/infra/supabase/types'
 import { providerInvoice, saveInvoice, toInvoice } from '../data/provider'
 import { useChange } from '../hooks/useChange'
 import { useRead } from '../hooks/useRead'
-import { emptyForm, formOf, linesOf, netOf, sums, toSave } from '../lib/invoice'
+import { emptyForm, firstShipment, formOf, linesOf, netOf, sums, toSave } from '../lib/invoice'
 import type { Billable, Form, FormLine, Invoice } from '../lib/invoice'
 import { money } from '../lib/provider'
 import { recordOf } from '@/shared/lib/answers'
 import { Box, Fact, pad } from './parts'
+import { ShipmentChoice } from './ShipmentChoice'
 
 type Props = {
   invoice?: Invoice
@@ -30,7 +31,7 @@ function LineBoxes({ l, form, jobs, set, drop }: LineProps) {
   return (
     <tr>
       <Td>
-        <Value>{job ? `${job.no} · ${job.ref}` : '—'}</Value>
+        <Value>{job?.no ?? '—'}</Value>
       </Td>
       <Td style={{ minWidth: 220 }}>
         <Box name="Service" value={l.description} set={box('description')} max={300} />
@@ -78,7 +79,7 @@ function AddJob({ jobs, add }: { jobs: Billable[]; add: (j: Billable) => void })
             placeholder="Choose…"
             options={jobs.map(j => ({
               value: j.id,
-              label: [j.no, j.ref, j.invoiced && `(${j.invoiced})`].filter(Boolean).join(' · '),
+              label: [j.no, j.invoiced && `(${j.invoiced})`].filter(Boolean).join(' · '),
             }))}
           />
         </Field>
@@ -136,14 +137,18 @@ function Head({ form, set }: { form: Form; set: (k: keyof Form) => (v: string) =
   )
 }
 
+/** Another shipment: the lines of its job come along, unless there is a choice or the job is invoiced already */
+function forShipment(form: Form, jobs: Billable[], shipment: string, job?: string): Form {
+  const its = jobs.filter(j => j.shipment === shipment)
+  const from = its.find(j => j.id === job) ?? (its.length === 1 && !its[0].invoiced ? its[0] : undefined)
+  const currency = from?.prices[0]?.currency ?? form.currency
+  return { ...form, shipment, currency, lines: from ? linesOf(from, currency, []) : [] }
+}
+
 /** The first form: a saved invoice as it is; a new one with the lines of the job from which it was opened */
 function start({ invoice, customer, job }: Props, jobs: Billable[]): Form {
   if (invoice) return formOf(invoice)
-  const form = emptyForm(customer)
-  const from = jobs.find(j => j.id === job)
-  if (!from) return form
-  const currency = from.prices[0]?.currency ?? form.currency
-  return { ...form, currency, lines: linesOf(from, currency, []) }
+  return forShipment(emptyForm(customer), jobs, firstShipment(jobs, job), job)
 }
 
 function Editor(p: Props & { jobs: Billable[] }) {
@@ -165,9 +170,14 @@ function Editor(p: Props & { jobs: Billable[] }) {
   return (
     <Card title="INVOICE">
       <div style={{ ...pad, display: 'grid', gap: 16 }}>
+        <ShipmentChoice jobs={jobs} value={form.shipment} set={s => setForm(f => forShipment(f, jobs, s))} />
         <Head form={form} set={set} />
         <Hint>Without a number the invoice gets the next one of yours when it is sent, such as INV-2026-0001.</Hint>
-        <AddJob jobs={jobs} add={j => lines(now => [...now, ...linesOf(j, form.currency, now)])} />
+        <AddJob
+          key={form.shipment}
+          jobs={jobs.filter(j => j.shipment === form.shipment)}
+          add={j => lines(now => [...now, ...linesOf(j, form.currency, now)])}
+        />
       </div>
       {form.lines.length ? (
         <Table heads={['JOB', 'SERVICE', 'QUANTITY', 'PRICE', 'AGREED PRICE', 'TAX %', 'NET', '']}>
@@ -181,11 +191,11 @@ function Editor(p: Props & { jobs: Billable[] }) {
           ))}
         </Table>
       ) : (
-        <Empty>No lines yet. Add a job of this customer.</Empty>
+        <Empty>No lines yet. Add a job of this shipment.</Empty>
       )}
       <Totals form={form} />
       <div style={{ ...pad, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-        <Btn disabled={busy} onClick={() => void save()}>
+        <Btn disabled={busy || !form.shipment} onClick={() => void save()}>
           {busy ? 'SAVING…' : 'SAVE THE DRAFT'}
         </Btn>
         <Btn variant="ghost" disabled={busy} onClick={close}>

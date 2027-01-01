@@ -81,7 +81,7 @@ export const EQUIPMENT = {
   '20TK': 'container-20tk',
 } as const
 /** How a shipment at home can travel; the same as ops.fn_flow_modes in the database. The vehicles are the equipment
- *  of DOM (docs/adr/0045, 0121). */
+ *  of DOM (docs/adr/0045, 0124). */
 const HOME = [
   { code: 'DOM', label: 'DOM-MAINLAND TRUCK' },
   { code: 'DEX', label: 'DEX-DOMESTIC EXPRESS' },

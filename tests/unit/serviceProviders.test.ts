@@ -43,7 +43,7 @@ const home = (jobs: JobRow[], invoices: InvoiceRow[] | null): Home => ({ money: 
 
 const paid = { supplier: null, paper: null, on: '2026-12-20' }
 const billable: Billable = {
-  ...{ id: 'j1', no: 'TRK-0001', ref: 'S-1', status: 'DONE', invoiced: null },
+  ...{ id: 'j1', shipment: 's1', no: 'TRK-0001', ref: 'S-1', status: 'DONE', invoiced: null },
   prices: [
     {
       key: 'a',
@@ -96,7 +96,16 @@ describe('the invoice of a service provider', () => {
   })
   it('a draft that is opened again is saved the way it was', () => {
     const draft = {
-      ...{ id: 'i', customer_id: 'n', no: null, tax_paper: null, due_days: 15, currency: 'EGP', note: 'Thanks' },
+      ...{
+        id: 'i',
+        customer_id: 'n',
+        shipment: 's1',
+        no: null,
+        tax_paper: null,
+        due_days: 15,
+        currency: 'EGP',
+        note: 'Thanks',
+      },
       lines: [
         { job: 'j1', description: 'Truck', qty: 2, price: 5000, tax: null, cost: null, key: 'a', agreed: 4500 },
         { job: 'j1', description: 'Toll', qty: 1, price: 250.5, tax: 0, cost: 'c', key: null, agreed: null },
@@ -104,7 +113,16 @@ describe('the invoice of a service provider', () => {
     } as unknown as Invoice
     expect(formOf(draft).lines.map(l => l.agreed)).toEqual(['4500', ''])
     expect(toSave(formOf(draft))).toEqual({
-      ...{ id: 'i', customer: 'n', no: '', tax_paper: '', due_days: '15', currency: 'EGP', note: 'Thanks' },
+      ...{
+        id: 'i',
+        customer: 'n',
+        shipment: 's1',
+        no: '',
+        tax_paper: '',
+        due_days: '15',
+        currency: 'EGP',
+        note: 'Thanks',
+      },
       lines: [
         { job: 'j1', description: 'Truck', qty: '2', price: '5000', tax: '', cost: '', key: 'a' },
         { job: 'j1', description: 'Toll', qty: '1', price: '250.5', tax: '0', cost: 'c', key: '' },
