@@ -34,6 +34,20 @@ do $$ begin perform t.do(t.correct('L-O3', t.lorries(t.lorry(2, 'RTEGJM-DY42', '
 select t.ok('trucks', 'the Logistics team corrects one truck, the other stays', t.journey('L-O3') #>> '{now,vessel}' = 'ABC 1, XYZ 9', (t.journey('L-O3') -> 'now')::text);
 select t.ok('trucks', 'an open truck has no temperature', not (t.units() #> '{0,show}') ? 'temperature');
 select t.ok('trucks', 'a truck is no container on My MAP', (select s -> 'containers' = 'null' from jsonb_array_elements(public.fn_my_map(null, false) -> 'shipments') s where s ->> 'id' = t.id('L-O3')::text) is not false);
+select t.ok('trucks', 'a truck has a cargo weight, and nobody has to fill it in', (t.units() #> '{0,show}') ? 'gross' and not (t.units() #> '{0,need}') ? 'gross' and t.units() #>> '{0,now,gross}' is null, t.units()::text);
+select t.refused('trucks', 'a cargo weight in words', t.correct('L-O3', t.lorries(t.lorry(2, 'RTEGJM-DY42', '{"no": "XYZ 9", "gross": "heavy"}'))), 'Enter a number');
+select t.refused('trucks', 'a cargo weight below zero', t.correct('L-O3', t.lorries(t.lorry(2, 'RTEGJM-DY42', '{"no": "XYZ 9", "gross": "-5"}'))), 'Enter a number');
+do $$ begin perform t.do(t.correct('L-O3', t.lorries(t.lorry(2, 'RTEGJM-DY42', '{"no": "XYZ 9", "gross": "2450.5"}')))); end $$;
+select t.ok('trucks', 'the Logistics team says what one truck carries, the other stays empty', (t.units() #>> '{1,now,gross}')::numeric = 2450.5 and t.units() #>> '{0,now,gross}' is null, t.units()::text);
+do $$ begin perform t.do(t.correct('L-O3', t.lorries(t.lorry(2, 'RTEGJM-DY42', '{"no": "XYZ 9"}')))); end $$;
+select t.ok('trucks', 'a correction that does not name the weight keeps it', (t.units() #>> '{1,now,gross}')::numeric = 2450.5, t.units()::text);
+reset role;
+insert into ops.shipment_cargo (shipment_id, tenant_id, gross_kg) values (t.id('L-O3'), t.id('NILE'), 5000) on conflict (shipment_id) do update set gross_kg = 5000;
+set role authenticated;
+select t.as_person('manager');
+select t.ok('trucks', 'the Logistics team sees the weight of the shipment beside the trucks', (t.journey('L-O3') ->> 'cargo_kg')::numeric = 5000, t.journey('L-O3') ->> 'cargo_kg');
+select t.as_person('sea_person');
+select t.ok('trucks', 'the service provider sees it too, with the weight of each truck', (public.fn_my_booking(t.id('L-O3')) ->> 'cargo_kg')::numeric = 5000 and (public.fn_my_booking(t.id('L-O3')) #>> '{units,1,now,gross}')::numeric = 2450.5, (public.fn_my_booking(t.id('L-O3')) -> 'units')::text);
 reset role;
 
 -- the same two trucks, the second one refrigerated

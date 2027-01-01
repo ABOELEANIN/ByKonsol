@@ -15763,5 +15763,10 @@
   "User modules": "Kullanıcı modülleri",
   "Documents": "Belgeler",
   "Choose which cards you see below. This is only for you, and hiding a card changes none of its settings.": "Aşağıda hangi kartları göreceğinizi seçin. Bu yalnızca sizin içindir ve bir kartı gizlemek ayarlarının hiçbirini değiştirmez.",
-  "The DOCUMENT SETTINGS page opens only from this card. Tick it to reach the page.": "BELGE AYARLARI sayfası yalnızca bu karttan açılır. Sayfaya ulaşmak için kartı işaretleyin."
+  "The DOCUMENT SETTINGS page opens only from this card. Tick it to reach the page.": "BELGE AYARLARI sayfası yalnızca bu karttan açılır. Sayfaya ulaşmak için kartı işaretleyin.",
+  "CARGO WEIGHT (KG)": "YÜK AĞIRLIĞI (KG)",
+  "CARGO ON THE TRUCKS": "KAMYONLARDAKİ YÜK",
+  "Cargo on the trucks": "Kamyonlardaki yük",
+  "Weight of the shipment": "Sevkiyatın ağırlığı",
+  "The trucks do not add up to the weight of the shipment. This is advice: you can save it as it is.": "Kamyonların toplamı sevkiyatın ağırlığına eşit değil. Bu bir tavsiyedir: olduğu gibi kaydedebilirsiniz."
 }

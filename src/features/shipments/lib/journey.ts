@@ -67,6 +67,8 @@ export type Papers = {
   steps: Step[]
   /** One line for each truck or container; none when the goods travel without equipment of their own */
   units?: Unit[]
+  /** The gross weight of the shipment */
+  cargo_kg?: number | null
   bills: Bill[]
   bill_before: { type: string; originals: number | null } | null
   /** Every step is done and every draft approved */

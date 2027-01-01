@@ -4,7 +4,14 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import JourneyCard from '@/features/shipments/components/detail/JourneyCard'
 import Booking from '@/features/shipments/components/portal/Booking'
 import type { Details, Journey, MyBooking } from '@/features/shipments/lib/journey'
-import { lackingUnits, unitForm, unitsToSave, type Unit, type UnitKey } from '@/features/shipments/lib/units'
+import {
+  lackingUnits,
+  unitForm,
+  unitsToSave,
+  weightOfTrucks,
+  type Unit,
+  type UnitKey,
+} from '@/features/shipments/lib/units'
 import { fakeDb } from './support/fakeDb'
 import { partOf } from './support/part'
 
@@ -17,7 +24,7 @@ const blank: Unit['now'] = {
   ...{ tare: null, vgm: null, temperature: null, oversize: null, last_cargo: null },
 }
 const truck = (n: number, code: string, more: Partial<Unit['now']> = {}): Unit => ({
-  ...{ n, code, kind: 'TRUCK', show: ['no', 'loading', 'etd', 'eta', 'driver', 'phone'], party: null },
+  ...{ n, code, kind: 'TRUCK', show: ['no', 'loading', 'etd', 'eta', 'driver', 'phone', 'gross'], party: null },
   ...{ need: ['no', 'loading', 'etd', 'eta'], now: { ...blank, ...more } },
 })
 const container = (n: number, code: string, extra: UnitKey[] = [], more: Partial<Unit['now']> = {}): Unit => ({
@@ -152,4 +159,26 @@ it('counts what is still empty, and keeps an empty box empty', () => {
   const form = unitForm(units, { hours: ['eta'] })
   expect(lackingUnits(units, form)).toBe(4)
   expect(unitsToSave(units, form, { hours: ['eta'] })[0].now).toMatchObject({ no: 'A', eta: '', etd: '' })
+})
+
+it('adds the trucks up beside the weight of the shipment: advice, and nothing is refused', async () => {
+  const page = await partOf(Booking, { booking: mine({ cargo_kg: 5000 }) })
+  const status = () => page.at.querySelector('[aria-label="CARGO ON THE TRUCKS"]')?.textContent ?? ''
+  expect(status()).toBe('')
+  await fill(page, '1/2 PUEGDB-SC42', 'CARGO WEIGHT (KG)', '2000')
+  expect(status()).toContain('2,000 kg')
+  expect(status()).not.toContain('do not add up') // the other truck may carry the rest
+  await fill(page, '2/2 RTEGJM-DY42', 'CARGO WEIGHT (KG)', '2500')
+  expect(status()).toContain('4,500 kg')
+  expect(status()).toContain('do not add up')
+  await fill(page, '2/2 RTEGJM-DY42', 'CARGO WEIGHT (KG)', '3000')
+  expect(status()).not.toContain('do not add up')
+  expect(page.text()).toContain('Fields still empty: 8') // the weights are not needed
+})
+
+it('a weight above the shipment is told at once; without a weight of the shipment there is no advice', () => {
+  const units = [truck(1, 'PUEGDB-SC42', { gross: 6000 }), truck(2, 'RTEGJM-DY42')]
+  const form = unitForm(units, { hours: [] })
+  expect(weightOfTrucks(units, form, 5000)).toEqual({ kg: 6000, shipment: 5000, differs: true })
+  expect(weightOfTrucks(units, form, null)).toBeNull()
 })

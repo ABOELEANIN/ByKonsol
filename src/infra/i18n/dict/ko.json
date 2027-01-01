@@ -15763,5 +15763,10 @@
   "User modules": "사용자 모듈",
   "Documents": "문서",
   "Choose which cards you see below. This is only for you, and hiding a card changes none of its settings.": "아래에 표시할 카드를 선택하세요. 이 선택은 본인에게만 적용되며, 카드를 숨겨도 설정은 바뀌지 않습니다.",
-  "The DOCUMENT SETTINGS page opens only from this card. Tick it to reach the page.": "문서 설정 페이지는 이 카드에서만 열립니다. 페이지로 가려면 이 카드를 선택하세요."
+  "The DOCUMENT SETTINGS page opens only from this card. Tick it to reach the page.": "문서 설정 페이지는 이 카드에서만 열립니다. 페이지로 가려면 이 카드를 선택하세요.",
+  "CARGO WEIGHT (KG)": "화물 중량 (KG)",
+  "CARGO ON THE TRUCKS": "트럭에 실린 화물",
+  "Cargo on the trucks": "트럭에 실린 화물",
+  "Weight of the shipment": "선적 중량",
+  "The trucks do not add up to the weight of the shipment. This is advice: you can save it as it is.": "트럭의 합계가 선적 중량과 맞지 않습니다. 참고용 안내이므로 그대로 저장할 수 있습니다."
 }

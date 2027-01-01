@@ -5691,6 +5691,35 @@ test('a booking is requested blank, the service provider fills it in, and My MAP
   await page.goto(addr('/my-map'))
   const { shipments } = await (await onMap).json()
   expect(shipments.find((s: { id: string }) => s.id === id)).toMatchObject({ is_sample: false, carrier_name: 'Star 7' })
+
+  // by truck, each truck says what it carries; the form adds them up beside the weight of the shipment (docs/adr/0133)
+  screenSql(`set session_replication_role = replica;
+    insert into md.mot (tenant_id, row_key, mot_code, mtc_code) select tenant_id, 'FTL', 'FTL', 'IRF' from public.shipments where id = '${id}' on conflict do nothing;
+    update public.shipments set mot_code = 'FTL' where id = '${id}';
+    update ops.leg set mode = 'ROAD' where shipment_id = '${id}';
+    update ops.shipment_cargo set gross_kg = 5000, container_size = null, container_count = null where shipment_id = '${id}';
+    delete from ops.consignment_unit where shipment_id = '${id}';
+    delete from ops.load_plan where shipment_id = '${id}';
+    with l as (insert into ops.load_plan (shipment_id, tenant_id, status, provider_organization_id, provider_key)
+        select id, tenant_id, 'DONE', t.id('BOOKER'), t.id('BOOKER')::text from public.shipments where id = '${id}' returning id, tenant_id)
+      insert into ops.load_equipment (load_id, tenant_id, code, quantity, place) select id, tenant_id, 'RTEGJM-DY42', 2, 1 from l`)
+  await page.goto(addr(`/shipments/${id}?tab=BOOKING`))
+  const edit = card.getByRole('button', { name: 'EDIT', exact: true }).first()
+  await expect(async () => {
+    if (!(await edit.isVisible())) await card.getByText('STEP 4, THE JOURNEY').click()
+    await edit.click({ timeout: 500 })
+  }).toPass()
+  const truck = (n: number) => card.getByRole('group', { name: `${n}/2 RTEGJM-DY42` }).getByLabel('CARGO WEIGHT (KG)')
+  const sum = card.getByRole('status', { name: 'CARGO ON THE TRUCKS' })
+  await expect(truck(1)).toBeVisible()
+  await expect(sum).toHaveCount(0)
+  await truck(1).fill('3000')
+  await expect(sum).toContainText('3,000 kg')
+  await expect(sum).not.toContainText('do not add up') // the other truck may carry the rest
+  await truck(2).fill('1500')
+  await expect(sum).toContainText('The trucks do not add up to the weight of the shipment.')
+  await truck(2).fill('2000')
+  await expect(sum).not.toContainText('do not add up')
   screenSql(
     `set session_replication_role = replica; update public.shipments set status = 'COMPLETED' where id = '${id}'`,
   )

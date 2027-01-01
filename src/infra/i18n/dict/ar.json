@@ -15763,5 +15763,10 @@
   "User modules": "وحدات المستخدمين",
   "Documents": "المستندات",
   "Choose which cards you see below. This is only for you, and hiding a card changes none of its settings.": "اختر البطاقات التي تراها أدناه. هذا لك وحدك، وإخفاء بطاقة لا يغيّر أيًا من إعداداتها.",
-  "The DOCUMENT SETTINGS page opens only from this card. Tick it to reach the page.": "لا تُفتح صفحة إعدادات المستندات إلا من هذه البطاقة. فعّلها للوصول إلى الصفحة."
+  "The DOCUMENT SETTINGS page opens only from this card. Tick it to reach the page.": "لا تُفتح صفحة إعدادات المستندات إلا من هذه البطاقة. فعّلها للوصول إلى الصفحة.",
+  "CARGO WEIGHT (KG)": "وزن البضاعة (كجم)",
+  "CARGO ON THE TRUCKS": "البضاعة على الشاحنات",
+  "Cargo on the trucks": "البضاعة على الشاحنات",
+  "Weight of the shipment": "وزن الشحنة",
+  "The trucks do not add up to the weight of the shipment. This is advice: you can save it as it is.": "مجموع أوزان الشاحنات لا يساوي وزن الشحنة. هذه نصيحة فقط: يمكنك الحفظ كما هو."
 }

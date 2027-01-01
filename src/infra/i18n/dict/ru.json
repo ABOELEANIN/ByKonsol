@@ -15763,5 +15763,10 @@
   "User modules": "Модули пользователей",
   "Documents": "Документы",
   "Choose which cards you see below. This is only for you, and hiding a card changes none of its settings.": "Выберите, какие карточки показывать ниже. Это касается только вас, и скрытие карточки не меняет её настроек.",
-  "The DOCUMENT SETTINGS page opens only from this card. Tick it to reach the page.": "Страница НАСТРОЙКИ ДОКУМЕНТОВ открывается только с этой карточки. Отметьте её, чтобы попасть на страницу."
+  "The DOCUMENT SETTINGS page opens only from this card. Tick it to reach the page.": "Страница НАСТРОЙКИ ДОКУМЕНТОВ открывается только с этой карточки. Отметьте её, чтобы попасть на страницу.",
+  "CARGO WEIGHT (KG)": "ВЕС ГРУЗА (КГ)",
+  "CARGO ON THE TRUCKS": "ГРУЗ НА ГРУЗОВИКАХ",
+  "Cargo on the trucks": "Груз на грузовиках",
+  "Weight of the shipment": "Вес отправления",
+  "The trucks do not add up to the weight of the shipment. This is advice: you can save it as it is.": "Сумма по грузовикам не совпадает с весом отправления. Это совет: можно сохранить как есть."
 }

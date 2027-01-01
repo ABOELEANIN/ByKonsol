@@ -15763,5 +15763,10 @@
   "User modules": "用户模块",
   "Documents": "文件",
   "Choose which cards you see below. This is only for you, and hiding a card changes none of its settings.": "选择您在下方看到的卡片。此选择仅对您有效，隐藏卡片不会更改其任何设置。",
-  "The DOCUMENT SETTINGS page opens only from this card. Tick it to reach the page.": "“文档设置”页面只能从此卡片打开。勾选它即可进入该页面。"
+  "The DOCUMENT SETTINGS page opens only from this card. Tick it to reach the page.": "“文档设置”页面只能从此卡片打开。勾选它即可进入该页面。",
+  "CARGO WEIGHT (KG)": "货物重量（千克）",
+  "CARGO ON THE TRUCKS": "卡车上的货物",
+  "Cargo on the trucks": "卡车上的货物",
+  "Weight of the shipment": "货件重量",
+  "The trucks do not add up to the weight of the shipment. This is advice: you can save it as it is.": "各卡车重量之和与货件重量不符。这只是提示：您可以照原样保存。"
 }

@@ -139,5 +139,6 @@ supersedes it.
 | [0130](0130-my-account-settings.md)                                  | MY ACCOUNT SETTINGS holds the cards of the person                                                                                   | Accepted |
 | [0131](0131-my-map-draws-the-vehicles-of-a-shipment.md)              | My MAP draws the vehicles of a shipment by their variant codes                                                                      | Accepted |
 | [0132](0132-every-container-has-its-place-and-number.md)             | Every container of a shipment has its place and its number in the close-up                                                          | Accepted |
+| [0133](0133-cargo-weight-of-every-truck.md)                          | Every truck of a booking has its cargo weight                                                                                       | Accepted |
 
 Template: copy [`template.md`](template.md).

@@ -29,6 +29,7 @@ const NAMES: Record<UnitKey, string> = {
 }
 export function nameOfUnitKey(u: Pick<Unit, 'kind'>, k: UnitKey, home: boolean) {
   if (k === 'no' && u.kind !== 'TRUCK') return u.kind === 'ULD' ? 'ULD NUMBER' : 'CONTAINER NUMBER'
+  if (k === 'gross' && u.kind === 'TRUCK') return 'CARGO WEIGHT (KG)'
   return k === 'eta' && home ? 'ARRIVAL AT THE FACILITY (ETA)' : NAMES[k]
 }
 
@@ -67,6 +68,18 @@ export const lackingUnits = (units: Unit[], form: UnitForm) =>
 export const trucksOf = (units: Unit[] | undefined) => units?.filter(u => u.kind === 'TRUCK') ?? []
 /** The containers by sea, or the unit load devices by air: their numbers are known after the booking */
 export const containersOf = (units: Unit[] | undefined) => units?.filter(u => u.kind !== 'TRUCK') ?? []
+
+/** What the trucks carry together beside the weight of the shipment; nothing while no truck has a weight */
+export function weightOfTrucks(units: Unit[], form: UnitForm, shipment: number | null | undefined) {
+  const given = trucksOf(units)
+    .map(u => form[u.n]?.gross?.trim())
+    .map(v => (v ? Number(v) : null))
+  if (!shipment || given.every(v => v === null)) return null
+  const kg = Math.round(given.reduce<number>((sum, v) => sum + (v ?? 0), 0) * 1000) / 1000
+  // a truck without its weight may carry the rest
+  const differs = kg > shipment || (kg < shipment && given.every(v => v !== null))
+  return { kg, shipment, differs }
+}
 
 const OF_A_TRUCK: DetailKey[] = ['vessel', 'voyage', 'etd', 'eta', 'loading']
 /** With a line for each truck, the booking itself does not ask for a truck and its dates again */
