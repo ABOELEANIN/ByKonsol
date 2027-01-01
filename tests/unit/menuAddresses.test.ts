@@ -3,7 +3,8 @@ import { readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { addressHolds } from '@/features/navigation/server'
 import { addressOf, isCurrent, missingPart, pageOf, placesOf, slugOf } from '@/features/navigation/lib/address'
-import type { LayoutRow } from '@/features/navigation/lib/menuTree'
+import { buildTree, type LayoutRow } from '@/features/navigation/lib/menuTree'
+import { openPage, visibleMenu } from '@/features/navigation/lib/visibleMenu'
 import { through } from '@/infra/http/open'
 
 const places = placesOf([])
@@ -22,6 +23,20 @@ const MOVED = [
 const folders = readdirSync('src/app/(dashboard)', { recursive: true, encoding: 'utf8' })
   .filter(f => f.endsWith('page.tsx'))
   .map(f => '/' + f.replace(/\/?page\.tsx$/, ''))
+
+it('DOCUMENT SETTINGS has no line, also when a saved layout still has one, and lights ALL SETTINGS', () => {
+  const pages = visibleMenu({
+    ...{ role: 'logistics_manager', canBuildProcesses: false, modulesKnown: true },
+    allows: () => true,
+  })
+  const saved = [row('doc', { kind: 'link', href: '/document-settings' })]
+  expect(JSON.stringify(buildTree(saved, pages.top, pages.groups))).not.toContain('/document-settings')
+  expect(JSON.stringify(pages)).not.toContain('/document-settings')
+  expect(openPage('/document-settings', pages.pages)?.href).toBe('/settings')
+  const moved = [row('set', { kind: 'link', href: '/settings' }), ...saved]
+  expect(addressOf(placesOf(moved), '/document-settings')).toBe('/all-settings/document-settings')
+  expect(isCurrent(moved, '/settings/document-settings')).toBe(false)
+})
 
 describe('the built-in menu', () => {
   it('every line has its own address, which leads back to its page', () => {
@@ -51,6 +66,7 @@ describe('the built-in menu', () => {
     ['/admin/goods%26services/setup', '/shared-data/goods&services/setup'],
     ['/customs/landed-cost', '/myfinances/landed-cost'],
     ['/inbox?thread=3', '/mail-box/inbox?thread=3'],
+    ['/document-settings', '/settings/all-settings/document-settings'],
     ['/security', '/security'],
     ['/login', '/login'],
     ['?tab=x', '?tab=x'],

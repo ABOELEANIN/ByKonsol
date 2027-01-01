@@ -1,6 +1,6 @@
 -- My MAP opens faster. With 226 shipments in each organization its data took 2 to 6 seconds, and a page is cut off at 8 seconds. More than half of that went into planning: a function in the
 -- language SQL is planned again at every call, and these ten call each other for every shipment. In PL/pgSQL the plan is kept. Nothing else changes: the queries are the same, letter by letter,
--- and the answer of public.fn_my_map is the same, with one thing more: each truck of a shipment (docs/adr/0128).
+-- and the answer of public.fn_my_map is the same, with one thing more: each truck of a shipment (docs/adr/0131).
 set local lock_timeout = '3s';
 
 CREATE OR REPLACE FUNCTION ops.fn_days_price(p_free integer, p_over integer, p_price numeric, p_basis text, p_steps jsonb)

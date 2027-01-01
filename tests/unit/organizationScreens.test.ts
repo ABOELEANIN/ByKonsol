@@ -244,18 +244,22 @@ it('how orders are entered: one way stays on, and only the Logistics Manager see
   server.answers['rpc.fn_order_entry_get'] = { po_mode: 'BOTH', so_mode: 'MANUAL', can_edit: true }
   const part = await partOf(OrderEntrySettings, {})
   await part.unfold()
-  const [poManual, poSource, soManual] = part.at.querySelectorAll<HTMLElement>('[role=switch]')
+  const [soManual, , poManual, poSource] = part.at.querySelectorAll<HTMLElement>('[role=switch]')
+  const [saveSo, savePo] = buttons(part, 'SAVE')
   await click(soManual)
   expect(part.text()).toContain('At least one way of entering orders must stay on')
-  expect(part.button('SAVE')?.disabled).toBe(true)
+  expect([saveSo.disabled, savePo.disabled]).toEqual([true, true])
   await click(poManual)
+  expect([saveSo.disabled, savePo.disabled]).toEqual([true, false])
   server.answers['rpc.fn_order_entry_save'] = refused
-  await part.press('SAVE')
+  await click(savePo)
   expect(part.text()).toContain('Not allowed')
   server.answers['rpc.fn_order_entry_save'] = { po_mode: 'SOURCE', so_mode: 'MANUAL' }
-  await part.press('SAVE')
+  // a change of sales orders that is not saved yet does not go along
+  await click(part.at.querySelectorAll<HTMLElement>('[role=switch]')[1])
+  await click(savePo)
   expect(server.last('rpc.fn_order_entry_save', 'call')).toEqual({ p_po: 'SOURCE', p_so: 'MANUAL' })
-  expect(part.button('SAVE')?.disabled).toBe(true)
+  expect([saveSo.disabled, savePo.disabled]).toEqual([false, true])
   await click(poSource)
   expect(part.text()).toContain('At least one way')
   await part.leave()
@@ -270,7 +274,7 @@ it('how orders are entered: one way stays on, and only the Logistics Manager see
   expect(server.last('rpc.fn_order_entry_get', 'call')).toEqual({ p_company: 'o2' })
   await click(picked.at.querySelector<HTMLElement>('[role=switch]')!)
   await picked.press('SAVE')
-  expect(server.last('rpc.fn_order_entry_save', 'call')).toEqual({ p_po: 'SOURCE', p_so: 'BOTH', p_company: 'o2' })
+  expect(server.last('rpc.fn_order_entry_save', 'call')).toEqual({ p_po: 'BOTH', p_so: 'SOURCE', p_company: 'o2' })
   await picked.leave()
   server.answers['rpc.fn_order_entry_get'] = refused
   const unread = await partOf(OrderEntrySettings, {})

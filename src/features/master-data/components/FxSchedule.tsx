@@ -1,5 +1,5 @@
 'use client'
-// Settings card EXCHANGE RATES: turns the daily update of the currency rates on or off. Only portal admins get an answer.
+// Group EXCHANGE RATE ENTRY SETTINGS of the card ENTRY SETTINGS (docs/adr/0128): turns the daily update of the currency rates on or off. Only portal admins get an answer.
 import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { errMsg, Switch, useToast } from '@/shared/ui/kit'
@@ -47,10 +47,10 @@ export default function FxSchedule() {
   }, [load])
   if (!s)
     return why ? (
-      <SettingsCard id="exchange-rates" icon="exchange-rate-settings" title="EXCHANGE RATE SETTINGS">
+      <SettingsCard id="exchange-rates" icon="exchange-rate-settings" title="EXCHANGE RATE ENTRY SETTINGS" inside>
         <NoAnswer why={why} again={load} />
       </SettingsCard>
-    ) : null // no portal admin: there is no such card
+    ) : null // no portal admin: there is no such group
 
   async function flip(on: boolean) {
     setBusy(true)
@@ -65,7 +65,7 @@ export default function FxSchedule() {
   }
 
   return (
-    <SettingsCard id="exchange-rates" icon="exchange-rate-settings" title="EXCHANGE RATE SETTINGS">
+    <SettingsCard id="exchange-rates" icon="exchange-rate-settings" title="EXCHANGE RATE ENTRY SETTINGS" inside>
       <div style={{ ...small, padding: '12px 20px', borderBottom: line }}>
         Currency rates to EGP in Master Data, the same for every organization. Source: a free public daily rate.
       </div>

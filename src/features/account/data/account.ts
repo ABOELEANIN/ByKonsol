@@ -29,3 +29,13 @@ export const myTimeZone = (db: Db) => db.rpc('fn_my_time_zone')
 
 /** public.fn_my_time_zone_set; '' takes the choice back */
 export const setMyTimeZone = (db: Db, zone: string) => db.rpc('fn_my_time_zone_set', { p_zone: zone })
+
+const HIDDEN = '_settings'
+/** The nested cards of MY ACCOUNT SETTINGS that the person hid (public.ui_table_layouts, only the own row) */
+export const hiddenCards = (db: Db) =>
+  db.from('ui_table_layouts').select('pref').eq('table_key', HIDDEN).maybeSingle<{ pref: { hidden?: string[] } }>()
+
+export const saveHiddenCards = (db: Db, user: string, hidden: string[]) =>
+  db
+    .from('ui_table_layouts')
+    .upsert({ user_id: user, table_key: HIDDEN, pref: { hidden }, updated_at: new Date().toISOString() })

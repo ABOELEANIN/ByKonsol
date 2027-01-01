@@ -12,6 +12,10 @@ import {
   type Role,
 } from '../components/sidebarNav'
 
+/** Pages that open only from a card of another page (docs/adr/0130): no line in the menu, and no layout brings one back. Their
+ *  address stands under that page, whose line is lit while they are open. */
+export const UNDER = [{ href: '/document-settings', label: 'DOCUMENT SETTINGS', under: '/settings' }]
+
 type Who = {
   role: Role
   canBuildProcesses: boolean
@@ -66,4 +70,6 @@ function leadsTo(href: string, path: string, asked: URLSearchParams) {
 
 /** The page of the menu that is open: the longest address that fits. `asked` = what stands behind the "?". */
 export const openPage = (path: string, pages: NavItem[], asked = '') =>
-  pages.filter(i => leadsTo(i.href, path, new URLSearchParams(asked))).sort((a, b) => b.href.length - a.href.length)[0]
+  pages
+    .filter(i => leadsTo(i.href, UNDER.find(u => u.href === path)?.under ?? path, new URLSearchParams(asked)))
+    .sort((a, b) => b.href.length - a.href.length)[0]

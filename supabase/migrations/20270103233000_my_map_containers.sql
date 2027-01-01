@@ -1,4 +1,4 @@
--- My MAP writes the number on every container and unit load device (ULD) of a shipment (owner, 1 January 2027; docs/adr/0130).
+-- My MAP writes the number on every container and unit load device (ULD) of a shipment (owner, 1 January 2027; docs/adr/0132).
 -- public.fn_my_map gives each of them with its number, variant code and weight, for the same people as before.
 set local lock_timeout = '3s';
 

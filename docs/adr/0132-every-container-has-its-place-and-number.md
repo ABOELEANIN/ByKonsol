@@ -1,8 +1,8 @@
-# 0130. Every container of a shipment has its place and its number in the close-up
+# 0132. Every container of a shipment has its place and its number in the close-up
 
 - Status: Accepted
 - Date: 2027-01-01
-- Changes: [0128](0128-my-map-draws-the-vehicles-of-a-shipment.md)
+- Changes: [0131](0131-my-map-draws-the-vehicles-of-a-shipment.md)
 
 ## Context
 
