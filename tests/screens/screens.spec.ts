@@ -12150,8 +12150,11 @@ test('LD/LM management: unsaved ticks stay, the people of another organization n
   })
   const choice = main.getByLabel('Choose an organization')
   const late = page.waitForResponse('**/rpc/fn_director_people*')
-  await choice.selectOption({ label: 'Nile Foods' })
-  await choice.selectOption({ label: 'Delta Mills' })
+  // by its value: behind the name may stand the sign of its area, such as (MNL)
+  const choose = async (name: string) =>
+    choice.selectOption(await choice.locator('option', { hasText: name }).first().getAttribute('value'))
+  await choose('Nile Foods')
+  await choose('Delta Mills')
   await expect(person.getByRole('option', { name: 'successor' })).toBeAttached()
   await late
   await page.waitForTimeout(1600)
