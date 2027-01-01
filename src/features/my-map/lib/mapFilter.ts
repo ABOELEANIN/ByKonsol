@@ -1,7 +1,7 @@
 // What My MAP shows of the shipments it has: filters, counts, and the carriers and places they are on.
 import { catOf, isUnderway } from './mapLib'
 import type { Carrier, MapData, Ship } from './mapLib'
-import { EQUIPMENT_CODES, equipmentCodes, loadsAmong } from '@/shared/lib/loadTypes'
+import { equipmentCodes } from '@/shared/lib/loadTypes'
 import { matches, placeKey } from './map-helpers'
 import { wordsFor, type OrderFinds } from './orderSearch'
 import { freeDaysEnding, inStorage } from './portDays'
@@ -88,34 +88,6 @@ export function statusCountsOf(ships: Ship[]) {
   const counts: Record<string, number> = {}
   for (const s of ships) counts[s.status] = (counts[s.status] || 0) + 1
   return counts
-}
-
-const sorted = (values: (string | null | undefined)[]) =>
-  [...new Set(values.filter(v => !!v) as string[])].sort((a, b) => a.localeCompare(b))
-
-/** Every type of equipment, and whether a shipment on the map has it */
-function equipmentAmong(ships: Ship[]) {
-  const here = new Set(ships.flatMap(s => equipmentCodes(s.equipment)))
-  const others = [...here].filter(code => !EQUIPMENT_CODES.includes(code)).sort()
-  return [...EQUIPMENT_CODES, ...others].map(code => ({ code, here: here.has(code) }))
-}
-
-/** The choices of the filter panel */
-export function choicesOf(ships: Ship[]) {
-  const ports: Record<string, string> = {}
-  for (const s of ships) {
-    if (s.origin_code) ports[s.origin_code] = s.origin || s.origin_code
-    if (s.dest_code) ports[s.dest_code] = s.dest || s.dest_code
-    if (s.customs_code) ports[s.customs_code] = s.customs || s.customs_code
-  }
-  return {
-    mods: sorted(ships.map(s => s.module)),
-    parts: sorted(ships.flatMap(s => [s.shipper, s.consignee])),
-    loads: loadsAmong(ships.map(s => s.load)).map((t): [string, string] => [t.code, t.label]),
-    equipment: equipmentAmong(ships),
-    lsps: sorted(ships.map(s => s.lsp)),
-    ports: Object.entries(ports).sort((a, b) => a[1].localeCompare(b[1])),
-  }
 }
 
 /** One line for each organization, for a director */

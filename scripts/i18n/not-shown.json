@@ -77,7 +77,8 @@
       "MONEY",
       "WORD",
       "AGREEMENTS",
-      "PENALTIES"
+      "PENALTIES",
+      ":root{--{a}:{b}}"
     ]
   },
   "instructions for the AI service": {
@@ -401,5 +402,8 @@
   },
   "names of the tabs, steps and rules of ALL REPORTS, BACKGROUND WORK, CUSTOMS OFFICES and CHECK AGAINST THE BOOKS in the program; the screen shows their label": {
     "texts": ["PARTS", "AGAIN", "LISTS", "GAPS", "APART", "LEDGER", "29 38_reports", "61_contracts 67"]
+  },
+  "names of the files of the app graphics: 3D models and flag codes; the screen shows a name made of them, and the logo names": {
+    "files": ["features/platform/lib/graphicFiles.ts"]
   }
 }

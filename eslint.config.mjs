@@ -121,7 +121,7 @@ const config = [
     ignores: ['src/shared/lib/when.ts', 'src/shared/lib/sortValue.ts'],
     rules: { 'local/own-zone': 'error' },
   },
-  // The address of a page is its place in the side menu (ADR 0117)
+  // The address of a page is its place in the side menu (ADR 0120)
   {
     files: ['src/**/*.{ts,tsx}'],
     ignores: [

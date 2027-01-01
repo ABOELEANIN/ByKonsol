@@ -1,5 +1,5 @@
 // The way to a page for the server and for a full page load. The address of a page is its place in the side menu, which only
-// /open looks up (src/app/open/route.ts); the code goes on naming the page by its folder (docs/adr/0118).
+// /open looks up (src/app/open/route.ts); the code goes on naming the page by its folder (docs/adr/0120).
 import { redirect as nextRedirect } from 'next/navigation'
 
 /** The steps of signing in have no place in the menu */

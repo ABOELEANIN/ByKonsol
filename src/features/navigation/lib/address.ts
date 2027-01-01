@@ -1,4 +1,4 @@
-// The address of a page is its place in the side menu: /mycustoms/import-clearance/import-files (docs/adr/0118). The folders
+// The address of a page is its place in the side menu: /mycustoms/import-clearance/import-files (docs/adr/0120). The folders
 // under src/app keep their own paths, which the code goes on using: "the page" below is such a path, "the address" is what people
 // see. The name of the page alone says which page an address means; the groups before it come from the menu as it is now.
 import { GROUPS, TOP, adminItems, navItems, platformItems, type NavItem, type Role } from '../components/sidebarNav'
@@ -10,8 +10,8 @@ type Line = Pick<NavItem, 'href' | 'label'> & { group?: string }
 const INSIDE: Line[] = [
   { href: '/inbox', label: 'INBOX', group: 'mail' },
   { href: '/provider/jobs', label: 'JOBS', group: 'providers' },
-  { href: '/provider/invoices', label: 'PROVIDER INVOICES', group: 'providers' },
-  { href: '/provider/claim-requests', label: 'PROVIDER CLAIM REQUESTS', group: 'providers' },
+  { href: '/provider/invoices', label: 'provider-invoices', group: 'providers' },
+  { href: '/provider/claim-requests', label: 'provider-claim-requests', group: 'providers' },
 ]
 
 /** SUPPORT & MONEY -> support&money. Always from the English name, so an address is the same in every language. */

@@ -139,6 +139,7 @@ export const APP_ROUTES = [
   '/open-steps',
   '/orders/[kind]',
   '/organisation',
+  '/platform/graphics',
   '/platform/icons',
   '/platform/learning',
   '/platform/learning/legal',

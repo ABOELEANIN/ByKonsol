@@ -139,7 +139,7 @@ const startAndEnd = {
   create: context => Object.fromEntries(SIDES.map(at => [at, node => context.report({ node, messageId: 'side' })])),
 }
 
-/** A page is named by its folder, and its address is its place in the side menu (ADR 0117): what Next.js offers knows only folders. */
+/** A page is named by its folder, and its address is its place in the side menu (ADR 0120): what Next.js offers knows only folders. */
 const ownAddress = {
   meta: {
     type: 'problem',

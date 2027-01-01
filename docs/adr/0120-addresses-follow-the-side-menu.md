@@ -1,4 +1,4 @@
-# 0118. The address of a page is its place in the side menu
+# 0120. The address of a page is its place in the side menu
 
 - Status: Accepted
 - Date: 2027-01-01
