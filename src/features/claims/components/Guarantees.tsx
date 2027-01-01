@@ -24,7 +24,7 @@ import { guaranteesFile } from '../lib/files'
 import { LetterWaits } from '@/features/industrial/letters'
 import { PAPER_KINDS } from '@/features/industrial/parts'
 import { PaperList } from '@/shared/ui/PaperList'
-import { Card, grid, Hint, nowrap, num, Table, Tick, Value, Word } from '@/shared/ui/register'
+import { Card, grid, Hint, nowrap, num, Table, Tick, Typed, Value, Word } from '@/shared/ui/register'
 import { FormWindow } from './parts'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
@@ -58,7 +58,7 @@ function Moves({ g, m }: { g: Guarantee; m: Claims }) {
             <Value>{x.declaration_no || '—'}</Value>
           </Td>
           <Td>
-            <Value>{[x.other, x.reference, x.note].filter(Boolean).join(' · ') || '—'}</Value>
+            <Typed>{[x.other, x.reference, x.note].filter(Boolean).join(' · ') || '—'}</Typed>
           </Td>
           <Td>{canGoBack(g, x) && <ReasonButton busy={m.busy} run={note => m.reverseMove(x.id, g.id, note)} />}</Td>
         </tr>

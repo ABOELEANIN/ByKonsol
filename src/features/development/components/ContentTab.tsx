@@ -4,7 +4,7 @@ import { Calculation } from '@/shared/ui/Calculation'
 import { Badge, Btn, C, Empty, Td } from '@/shared/ui/kit'
 import { PaperList } from '@/shared/ui/PaperList'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
-import { Card, Hint, num, nowrap, Table, Value, Word } from '@/shared/ui/register'
+import { Card, Hint, num, nowrap, Table, Typed, Value, Word } from '@/shared/ui/register'
 import type { Loaded } from '../hooks/useIda'
 import { contentFields, contentLineFields, editContent, followContent, FOLLOWERS } from '../lib/forms'
 import { newContent, newContentLine, nextContent, type ContentForm } from '../lib/forms'
@@ -104,7 +104,7 @@ function Lines({ c }: { c: Content }) {
           </Td>
           <Amount n={l.local_value} uom={c.currency} />
           <Td>
-            <Value>{l.in_basis ? l.evidence || '' : l.left_out_why}</Value>
+            <Typed>{l.in_basis ? l.evidence || '' : l.left_out_why}</Typed>
           </Td>
         </tr>
       ))}

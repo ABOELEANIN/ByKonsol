@@ -1,6 +1,6 @@
 import { Badge, Btn, C, Empty, Td } from '@/shared/ui/kit'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
-import { Card, Hint, nowrap, Table, Value, Word } from '@/shared/ui/register'
+import { Card, Hint, nowrap, Table, Typed, Value, Word } from '@/shared/ui/register'
 import type { Offices } from '../hooks/useOffices'
 import {
   LIST_STATES,
@@ -57,7 +57,7 @@ function Row({ m, l, decides }: { m: Offices; l: OfficeList; decides: boolean })
           <Value>{l.title}</Value>
         )}
         <div style={faint}>
-          <Value>{[l.authority, l.paper_ref, l.file_name, l.note].filter(Boolean).join(' · ')}</Value>
+          <Typed>{[l.authority, l.paper_ref, l.file_name, l.note].filter(Boolean).join(' · ')}</Typed>
         </div>
       </Td>
       <Td style={nowrap}>
@@ -73,7 +73,7 @@ function Row({ m, l, decides }: { m: Offices; l: OfficeList; decides: boolean })
       <Td>
         <Badge color={TONE[l.status]}>{LIST_STATES[l.status]}</Badge>
         <div style={faint}>
-          <Value>{[l.by, l.decider, l.decided_why].filter(Boolean).join(' · ')}</Value>
+          <Typed>{[l.by, l.decider, l.decided_why].filter(Boolean).join(' · ')}</Typed>
         </div>
       </Td>
       <Td>

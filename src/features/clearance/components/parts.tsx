@@ -1,5 +1,5 @@
 import { Badge, C, Td } from '@/shared/ui/kit'
-import { Value, Word } from '@/shared/ui/register'
+import { Typed, Value, Word } from '@/shared/ui/register'
 import { stateName, type Source, type State, type Verdict, say } from '../lib/files'
 import { VERDICTS } from '../lib/words'
 
@@ -25,10 +25,10 @@ export const Sources = ({ list }: { list: Source[] }) => (
       <div key={s.code}>
         {s.url ? (
           <a href={s.url} target="_blank" rel="noopener noreferrer" style={{ color: C.blue }} title={s.says}>
-            <Value>{s.regulation}</Value>
+            <Typed>{s.regulation}</Typed>
           </a>
         ) : (
-          <Value>{s.regulation}</Value>
+          <Typed>{s.regulation}</Typed>
         )}{' '}
         {s.article && <Value>({s.article})</Value>}{' '}
         <span style={{ color: C.faint }}>

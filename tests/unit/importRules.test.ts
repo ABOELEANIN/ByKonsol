@@ -88,7 +88,7 @@ describe('an uploaded order', () => {
     expect(importSummary({ saved: 1, skipped: 0, failures: [] }, [order()], 'skip')).toBe('1 order imported')
     const noTax = order({ stakeholder: { tax_id: '', name: 'X', country: 'EG' } })
     expect(importSummary({ saved: 2, skipped: 3, failures: ['x'] }, [noTax], 'update')).toBe(
-      '2 orders imported or updated, 3 already in the portal skipped, 1 failed. External organizations without a tax ID got a temporary ID; verify them at the top of the page',
+      '2 orders imported or updated · 3 already in the portal skipped · 1 failed · External organizations without a tax ID got a temporary ID; verify them at the top of the page',
     )
   })
   it('of the screen has no empty values in the export', () => {

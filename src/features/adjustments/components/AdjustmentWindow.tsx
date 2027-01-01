@@ -7,7 +7,7 @@ import { Calculation } from '@/shared/ui/Calculation'
 import { Btn, C, Td } from '@/shared/ui/kit'
 import { PaperList } from '@/shared/ui/PaperList'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
-import { nowrap, Table, Value, Word } from '@/shared/ui/register'
+import { nowrap, Table, Typed, Value, Word } from '@/shared/ui/register'
 import type { Loaded } from '../hooks/useAdjustments'
 import { ACTIONS, CAUSES, PLACES, QUANTITIES, type Adjustment, type Status } from '../lib/adjustments'
 import { editAdjustment, newStep, STEP_TITLES } from '../lib/forms'
@@ -78,7 +78,7 @@ function Treatments({ a }: { a: Adjustment }) {
               <Value>{p.account ?? ''}</Value>
             </Td>
             <Td>
-              <Value>{p.basis ?? ''}</Value>
+              <Typed>{p.basis ?? ''}</Typed>
             </Td>
           </tr>
         ))}
@@ -111,7 +111,7 @@ function Places({ a }: { a: Adjustment }) {
               <Num key={q.key} n={l[q.key]} />
             ))}
             <Td>
-              <Value>{l.by_hand_why ?? ''}</Value>
+              <Typed>{l.by_hand_why ?? ''}</Typed>
             </Td>
           </tr>
         ))}
@@ -244,7 +244,7 @@ export function AdjustmentWindow({ m, a }: Shown) {
                 <Word>{labelIn(ACTIONS, e.action)}</Word>
               </Td>
               <Td>
-                <Value>{[e.reference, e.note].filter(Boolean).join(' · ')}</Value>
+                <Typed>{[e.reference, e.note].filter(Boolean).join(' · ')}</Typed>
               </Td>
               <Td>
                 <Value>{e.by ?? ''}</Value>

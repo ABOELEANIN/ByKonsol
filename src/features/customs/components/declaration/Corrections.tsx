@@ -1,7 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { Badge, Btn, C, Field, Input, Select } from '@/shared/ui/kit'
-import { grid, Hint, Value, Word } from '@/shared/ui/register'
+import { grid, Hint, Typed, Word } from '@/shared/ui/register'
 import type { Customs } from '../../hooks/useCustoms'
 import type { Correction, Dec } from '../../lib/customs'
 import { isAtCustoms } from '../../lib/sources'
@@ -26,7 +26,7 @@ function One({ c, answer }: { c: Correction; answer: (accept: boolean, note: str
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
         <Badge color={color}>{word}</Badge>
         <Word>{KINDS.find(k => k.value === c.kind)?.label ?? c.kind}</Word>
-        <Value>{[c.ref, c.on, c.reason, c.asked_by, c.answered_by, c.note].filter(Boolean).join(' · ')}</Value>
+        <Typed>{[c.ref, c.on, c.reason, c.asked_by, c.answered_by, c.note].filter(Boolean).join(' · ')}</Typed>
       </div>
       {c.accepted === null && !c.mine && (
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>

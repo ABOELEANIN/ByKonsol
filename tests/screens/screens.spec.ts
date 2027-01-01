@@ -3691,7 +3691,7 @@ test('order upload: matching the columns, the check, the import, and a file read
   )
   await drawer.getByRole('button', { name: 'CHECK 3 ROWS' }).click()
   await drawer.getByRole('button', { name: 'IMPORT 2 POS' }).click()
-  await says(/1 order imported, 1 failed/)
+  await says(/1 order imported · 1 failed/)
   await expect(drawer.getByText('• Order SCR-UP4 is locked')).toBeVisible()
   await expect(drawer.getByLabel('Order number')).toHaveCount(1)
   await drawer.getByLabel('Order number').fill('SCR-UP5')
@@ -8283,6 +8283,8 @@ test('landed cost: a freight invoice is divided over the goods, and each contain
 
   // the report: 1,000 of the container days on 50,000 of goods
   await tab('REPORTS')
+  // it starts on 1 January, and in January the goods came in the year before
+  await main.getByLabel(/^FROM/).fill(day(-30))
   await main.getByLabel('GROUP BY').selectOption('consignment')
   await main.getByRole('button', { name: 'SHOW', exact: true }).click()
   const row = main.locator('tr', { hasText: no }).first()

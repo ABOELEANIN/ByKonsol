@@ -6,7 +6,7 @@ import { todayIso } from '@/shared/lib/format'
 import { Btn, C, Field, Td, useToast } from '@/shared/ui/kit'
 import { Crumbs, PageName } from '@/shared/ui/PageParts'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
-import { Card, grid, Hint, RecordWindow, Table, Value, Word } from '@/shared/ui/register'
+import { Card, grid, Hint, RecordWindow, Table, Typed, Value, Word } from '@/shared/ui/register'
 import { cancelInvoice, decideBill, dropInvoice, savePayment, sendInvoice, undoPayment } from '../data/provider'
 import { useChange, type Change } from '../hooks/useChange'
 import type { Invoice, Line } from '../lib/invoice'
@@ -128,7 +128,7 @@ function Sheet({ i }: { i: Invoice }) {
           )}
           {i.note && (
             <Fact name="Note">
-              <Value>{i.note}</Value>
+              <Typed>{i.note}</Typed>
             </Fact>
           )}
         </div>
@@ -251,7 +251,7 @@ export function InvoicePage({ first, above }: { first: Invoice; above: [href: st
       </div>
       {i.reason && (
         <div role="note" style={{ color: C.sec, fontSize: 13, marginBottom: 14 }}>
-          <Word>Reason</Word>: <Value>{i.reason}</Value>
+          <Word>Reason</Word>: <Typed>{i.reason}</Typed>
         </div>
       )}
       <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'minmax(0, 1fr)' }}>

@@ -209,7 +209,7 @@ describe('industrial development authority', () => {
     await page.press('VIEW CALCULATION')
     expect(page.text()).toContain('400 ÷ 1,000 × 100')
     server.answers['rpc.fn_ida_capacity'] = NO
-    await page.fill('YEAR', '2027')
+    await page.fill('YEAR', '2031') // another year than the one of now, or nothing changes
     expect(page.text()).toContain('Not allowed')
     const asked = server.calls.length
     await page.fill('YEAR', '20')

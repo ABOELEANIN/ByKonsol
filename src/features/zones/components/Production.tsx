@@ -3,7 +3,7 @@ import { todayIso } from '@/shared/lib/format'
 import { Badge, Btn, C, Empty, Td } from '@/shared/ui/kit'
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
-import { Card, Hint, nowrap, num, Table, Value, Word } from '@/shared/ui/register'
+import { Card, Hint, nowrap, num, Table, Typed, Value, Word } from '@/shared/ui/register'
 import { useMaking, type MakingTab } from '../hooks/useMaking'
 import type { Zones } from '../hooks/useZones'
 import { goodsFile, isVoid, KINDS, orderForm, outsideForm, placesFile, signed } from '../lib/making'
@@ -206,7 +206,7 @@ function Papers({ t, busy, rows }: { t: MakingTab; busy: boolean; rows: Making['
               <Value>{r.reference}</Value>
             </Td>
             <Td>
-              <Value>{r.reason || '—'}</Value>
+              <Typed>{r.reason || '—'}</Typed>
             </Td>
             <Td>{!isVoid(r) && <ReasonButton label="TAKE BACK" busy={busy} run={why => t.undo(r.id, why)} />}</Td>
           </tr>

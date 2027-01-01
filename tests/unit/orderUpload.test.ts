@@ -61,7 +61,7 @@ describe('saving an upload of orders', () => {
     await s.does(h => h.importPreview())
     // a hundred together, the fifty of the second batch refused, then each of them on its own
     expect(s.calls().map(c => numbers(c).length)).toEqual([100, 50, ...Array(50).fill(1)])
-    expect(s.flash).toHaveBeenCalledWith(expect.stringMatching(/^149 orders imported, 1 failed/), false)
+    expect(s.flash).toHaveBeenCalledWith(expect.stringMatching(/^149 orders imported · 1 failed/), false)
     expect(s.now.is.preview?.failures).toEqual(['PO-107: this order is closed'])
     expect(s.load).toHaveBeenCalledOnce()
     expect(s.setBusy.mock.calls).toEqual([[true], [false]])
@@ -82,7 +82,7 @@ describe('saving an upload of orders', () => {
         { order_no: 'PO-3', stakeholder_id: 'delta', on_existing: 'skip' },
       ],
     })
-    expect(s.flash).toHaveBeenCalledWith('1 order imported, 1 already in the portal skipped', true)
+    expect(s.flash).toHaveBeenCalledWith('1 order imported · 1 already in the portal skipped', true)
     expect(s.now.is.preview).toBeNull()
   })
 

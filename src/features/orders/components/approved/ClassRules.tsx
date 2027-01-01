@@ -3,7 +3,7 @@ import { todayIso } from '@/shared/lib/format'
 import { Badge, Btn, C, Empty, Field, Input, Select, Td } from '@/shared/ui/kit'
 import { Waiting } from '@/shared/ui/NoAnswer'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
-import { Card, grid, Hint, nowrap, num, RecordWindow, Table, Tick, Value, Word } from '@/shared/ui/register'
+import { Card, grid, Hint, nowrap, num, RecordWindow, Table, Tick, Typed, Value, Word } from '@/shared/ui/register'
 import { useClasses, type ClassesModel } from '../../hooks/useApproved'
 import {
   CLASSES,
@@ -71,7 +71,7 @@ function Rule({ m, h, r }: { m: ClassesModel; h: Classes; r: ClassRule }) {
       <Td>
         <Badge color={r.counts ? C.green : r.status === 'DRAFT' ? C.amber : C.faint}>{STATUS[r.status]}</Badge>
         <div style={{ color: C.faint, fontSize: 12 }}>
-          <Value>{[r.decided_by_name, r.decided_why].filter(Boolean).join(' · ')}</Value>
+          <Typed>{[r.decided_by_name, r.decided_why].filter(Boolean).join(' · ')}</Typed>
         </div>
       </Td>
       <Td>

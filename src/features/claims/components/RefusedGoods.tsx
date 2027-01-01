@@ -4,7 +4,7 @@ import CurrencySelect from '@/shared/ui/CurrencySelect'
 import { Badge, Btn, C, Empty, Field, Input, Select, Td } from '@/shared/ui/kit'
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
-import { Card, grid, Hint, nowrap, num, Table, Value, Word } from '@/shared/ui/register'
+import { Card, grid, Hint, nowrap, num, Table, Typed, Value, Word } from '@/shared/ui/register'
 import { useRejections, type Rejections } from '../hooks/useRejections'
 import { labelIn, money } from '../lib/claims'
 import {
@@ -77,7 +77,7 @@ function Money({ c, m }: { c: Case; m: Rejections }) {
                 <Value>{s.happened_on}</Value>
               </Td>
               <Td>
-                <Value>{[s.reference, s.note].filter(Boolean).join(' · ')}</Value>
+                <Typed>{[s.reference, s.note].filter(Boolean).join(' · ')}</Typed>
               </Td>
               <Td>
                 {!s.reversed && !s.reverses_id && (
@@ -101,7 +101,7 @@ function Row({ c, m }: { c: Case; m: Rejections }) {
         <Td style={{ color: C.text }}>
           <Value>{c.case_no}</Value>
           <div style={{ color: C.faint, fontSize: 12 }}>
-            <Value>{c.reason}</Value>
+            <Typed>{c.reason}</Typed>
           </div>
         </Td>
         <Td>

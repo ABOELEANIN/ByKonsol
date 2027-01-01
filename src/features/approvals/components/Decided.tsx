@@ -1,5 +1,5 @@
 import { Badge, C, Empty, Td } from '@/shared/ui/kit'
-import { Card, Hint, nowrap, Table, Value, Word } from '@/shared/ui/register'
+import { Card, Hint, nowrap, Table, Typed, Value, Word } from '@/shared/ui/register'
 import { isoDay } from '@/shared/lib/when'
 import type { Loaded } from '../hooks/useApprovals'
 import { KIND } from '../lib/approvals'
@@ -41,7 +41,7 @@ export function Decided({ m }: { m: Loaded }) {
                 <Value>{d.for ?? '—'}</Value>
               </Td>
               <Td>
-                <Value>{d.note ?? '—'}</Value>
+                <Typed>{d.note ?? '—'}</Typed>
               </Td>
             </tr>
           ))}

@@ -1,5 +1,5 @@
 import { Badge, Btn, C, Empty, Field, Input, Select, Td } from '@/shared/ui/kit'
-import { Card, grid, Hint, nowrap, Table, Value } from '@/shared/ui/register'
+import { Card, grid, Hint, nowrap, Table, Typed, Value } from '@/shared/ui/register'
 import type { Claims } from '../hooks/useClaims'
 import type { Home } from '../lib/claims'
 import {
@@ -89,7 +89,7 @@ function Own({ m, home }: Props) {
               <Td style={{ color: C.text }}>
                 <Value>{t.name}</Value>
                 <div style={{ color: C.faint, fontSize: 12 }}>
-                  <Value>{t.note || ''}</Value>
+                  <Typed>{t.note || ''}</Typed>
                 </div>
               </Td>
               <Td>
