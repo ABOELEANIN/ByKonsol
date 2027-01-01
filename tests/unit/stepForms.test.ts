@@ -7,6 +7,7 @@ import type { FormFieldDef } from '@/features/work/lib/fieldTypes'
 import { checkFormula, evalFormula, formulaRefs } from '@/features/work/lib/formula'
 import { buildPayload, initialValues, missingRequired } from '@/features/work/lib/formValues'
 import { lookupCfg } from '@/features/work/lib/lookupCfg'
+import { setOffice } from '@/shared/lib/when'
 
 afterEach(() => void vi.useRealTimers())
 
@@ -88,9 +89,12 @@ describe('formulas', () => {
     expect(() => checkFormula('1 +')).not.toThrow()
     expect(() => checkFormula('1 # 2')).toThrow('Unexpected "#"')
   })
-  it('takes the date where the person is: just after midnight in Cairo it is already the next day', () => {
+  it('takes the day of the organization: just after midnight in Cairo it is already the next day', () => {
     vi.useFakeTimers({ now: new Date('2026-01-05T23:30:00Z') })
+    expect(calc('TODAY()')).toBe('2026-01-05')
+    setOffice('Africa/Cairo')
     expect(calc('TODAY()')).toBe('2026-01-06')
+    setOffice(null)
   })
   it('names the fields it needs', () => {
     expect(formulaRefs('[a]+[ b ]*[a]')).toEqual(['a', 'b', 'a'])
