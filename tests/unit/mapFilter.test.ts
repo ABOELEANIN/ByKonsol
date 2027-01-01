@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
   carriersOf,
-  choicesOf,
   flowsOf,
   hasMissing,
   inKpi,
@@ -16,6 +15,7 @@ import {
   withDelivered,
   type MapFilter,
 } from '@/features/my-map/lib/mapFilter'
+import { choicesOf, keptChoices } from '@/features/my-map/lib/mapChoices'
 import { findsOf, orderWords } from '@/features/my-map/lib/orderSearch'
 import { cargoColors, closeUpPlace, closeUpShips, closeUpSpec } from '@/features/my-map/lib/closeUpOf'
 import type { Carrier, MapData, Ship } from '@/features/my-map/lib/mapLib'
@@ -195,7 +195,7 @@ describe('what is drawn on My MAP', () => {
     ])
     expect(c).toEqual({
       ...{ mods: ['FIN', 'FOU'], parts: ['A', 'B'], lsps: [] },
-      ...{ loads: [['LCL', 'LCL-LESS THAN CONTAINER LOAD']], equipment: expect.any(Array) },
+      ...{ loads: expect.any(Array), equipment: expect.any(Array) },
       ports: [
         ['Y', 'Alpha'],
         ['X', 'Zeta'],
@@ -211,6 +211,31 @@ describe('what is drawn on My MAP', () => {
     const { equipment } = choicesOf([...ships, ship('4', { equipment: '(1/45HC)' })])
     expect(equipment.filter(e => e.here).map(e => e.code)).toEqual(['20GP', '40HC', 'CBM', '45HC'])
     expect(equipment.map(e => e.code)).toEqual(expect.arrayContaining(['KGM', 'DBB', 'TRO', 'JMC', '20TK']))
+  })
+
+  it('the flow narrows the load types, and the load type the equipment', () => {
+    const ships = [
+      ship('1', { module: 'FIN', load: 'CNS', equipment: '(1/40HC)' }),
+      ship('2', { module: 'FIN', load: 'FTL', equipment: '(1/TRC)' }),
+      ship('3', { module: 'LIN', load: 'LTL', equipment: '(1/DBB)' }),
+      ship('4', { module: 'FIN', equipment: '(120/KGM)' }),
+    ]
+    const loads = (flow: string) => choicesOf(ships, flow).loads.map(l => (l.here ? l.code : l.code.toLowerCase()))
+    expect(loads('')).toEqual(['fcl', 'lcl', 'CNS', 'FTL', 'LTL', 'grp'])
+    expect(loads('FIN')).toEqual(['fcl', 'lcl', 'CNS', 'FTL', 'ltl', 'grp'])
+    expect(loads('LIN')).toEqual(['ftl', 'LTL', 'grp'])
+    const types = (flow: string, load: string) => choicesOf(ships, flow, load).equipment.map(e => e.code)
+    expect(types('FIN', 'CNS')).toEqual('20GP 40GP 40HC 20OT 40OT 20RF 40RF 20FR 40FR 20TK'.split(' '))
+    expect(types('FIN', 'FTL')).toEqual(['JMC', 'TRC'])
+    expect(types('', 'FTL')).toEqual(['TMN', 'DBB', 'JMB', 'JMC', 'TRO', 'TRC'])
+    expect(types('FIN', 'LCL')).toEqual(['CBM'])
+    expect(types('LIN', '')).toEqual(['KGM', 'TMN', 'DBB', 'JMB', 'TRO', 'TRC'])
+    expect(types('FIN', '')).toEqual(expect.arrayContaining(['40HC', 'CBM', 'KGM', 'JMC']))
+    expect(types('FIN', '')).not.toContain('DBB')
+    // what no longer fits is taken away, what fits stays
+    expect(keptChoices(ships, 'LIN', 'CNS', '40HC')).toEqual({ load: '', equipment: '' })
+    expect(keptChoices(ships, 'FIN', 'CNS', '40HC')).toEqual({ load: 'CNS', equipment: '40HC' })
+    expect(keptChoices(ships, '', 'FTL', '40HC')).toEqual({ load: 'FTL', equipment: '' })
   })
 
   it('draws the close-up of a carrier, a place and a clicked port', () => {
