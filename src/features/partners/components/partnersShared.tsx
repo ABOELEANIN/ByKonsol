@@ -125,6 +125,10 @@ export const ROLE_LABEL: Record<string, string> = {
   WHS: 'Warehouse operator',
 }
 
+/** One sign of the area for each company, so one external organization for each tax ID (docs/adr/0106) */
+export const LSP_NOTE =
+  'A logistics service provider shows (LSP) behind its name. When it has companies in several areas, each has its own tax ID and is added as its own external organization; if they have the same name, write the area in the name, for example (Free Zone).'
+
 export const PAGE = 100
 
 /** Said where external organizations are only uploaded */

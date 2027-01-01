@@ -14462,6 +14462,8 @@
   "LOADING PORT": "PORT DE CHARGEMENT",
   "DISCHARGE PORT": "PORT DE DÉCHARGEMENT",
   "OPEN DISPUTE": "OUVRIR UNE CONTESTATION",
+  "LOGISTICS SERVICE PROVIDER (LSP)": "PRESTATAIRE DE SERVICES LOGISTIQUES (LSP)",
+  "A logistics service provider shows (LSP) behind its name. When it has companies in several areas, each has its own tax ID and is added as its own external organization; if they have the same name, write the area in the name, for example (Free Zone).": "Un prestataire de services logistiques porte (LSP) derrière son nom. S’il a des sociétés dans plusieurs zones, chacune a son propre numéro fiscal et est ajoutée comme une organisation externe distincte ; si elles ont le même nom, écrivez la zone dans le nom, par exemple (Free Zone).",
   "CLAIM REQUESTS": "DEMANDES DE REMBOURSEMENT",
   "CLAIM REQUEST": "DEMANDE DE REMBOURSEMENT",
   "NEW CLAIM REQUEST": "NOUVELLE DEMANDE DE REMBOURSEMENT",

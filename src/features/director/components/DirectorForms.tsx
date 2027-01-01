@@ -3,6 +3,8 @@
 import { type ChangeEvent, type CSSProperties, type ReactNode, useState } from 'react'
 import { C, exo, errMsg, Btn } from '@/shared/ui/kit'
 import { createClient } from '@/infra/supabase/client'
+import { AreaFields, placeGiven } from '@/features/company/places'
+import { placeNeeded } from '@/features/partners/places'
 import { directorItemAdd, directorPartnerAdd, directorLocationAdd } from '../data/director'
 import { taxAnswered } from '@/shared/lib/taxId'
 import { NoTaxId } from '@/shared/ui/NoTaxId'
@@ -65,6 +67,9 @@ type Sort = {
   ready: (d: Draft) => boolean
   save: (db: Db, companies: string[], d: Draft) => PromiseLike<{ data: unknown; error: { message: string } | null }>
 }
+const placeOf = ({ v }: Draft) => ({ area: v.area || '', zone: v.zone || '' })
+/** In Egypt a vendor, a customer and a logistics service provider say where they are (docs/adr/0106) */
+const asksPlace = ({ v, types }: Draft) => placeNeeded({ country: v.country, roles: types, type: '' })
 const only = (v: Words, lines: Line[]) => Object.fromEntries(lines.map(({ k }) => [k, v[k]]))
 
 const OWN_COPY = 'Each ticked organization gets its own copy, which it can change later.'
@@ -100,13 +105,15 @@ const SORTS: Record<'EXTERNAL ORGANIZATIONS' | 'GOODS & SERVICES' | 'LOCATIONS &
       { k: 'tax', label: 'TAX NUMBER' },
       { k: 'alias', label: 'SHORT NAME' },
     ],
-    ready: ({ v, types, noTax }) =>
-      !!(v.name && types.length && v.country?.length === 2 && taxAnswered({ tax: v.tax || '', none: noTax })),
-    save: (db, p_companies, { v, types, noTax }) =>
-      directorPartnerAdd(db, {
-        p_companies,
-        p: { name: v.name, country: v.country, tax: noTax ? '' : v.tax, alias: v.alias, roles: types },
-      }),
+    ready: d =>
+      !!(d.v.name && d.types.length && d.v.country?.length === 2) &&
+      taxAnswered({ tax: d.v.tax || '', none: d.noTax }) &&
+      (!asksPlace(d) || placeGiven(placeOf(d))),
+    save: (db, p_companies, d) => {
+      const { v, types, noTax } = d
+      const p = { name: v.name, country: v.country, tax: noTax ? '' : v.tax, alias: v.alias, roles: types }
+      return directorPartnerAdd(db, { p_companies, p: { ...p, ...(asksPlace(d) && placeOf(d)) } })
+    },
   },
   'LOCATIONS & SITES': {
     title: 'NEW LOCATION',
@@ -275,6 +282,7 @@ export function NewShared({
               toggle={k => setD(x => ({ ...x, types: flip(x.types, k) }))}
             />
           </div>
+          {asksPlace(d) && <AreaFields required place={placeOf(d)} set={place => set(place)} />}
         </>
       )}
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>

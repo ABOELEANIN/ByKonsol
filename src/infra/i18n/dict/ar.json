@@ -14462,6 +14462,8 @@
   "LOADING PORT": "ميناء الشحن",
   "DISCHARGE PORT": "ميناء التفريغ",
   "OPEN DISPUTE": "فتح اعتراض",
+  "LOGISTICS SERVICE PROVIDER (LSP)": "مقدم خدمات لوجستية (LSP)",
+  "A logistics service provider shows (LSP) behind its name. When it has companies in several areas, each has its own tax ID and is added as its own external organization; if they have the same name, write the area in the name, for example (Free Zone).": "يظهر (LSP) بعد اسم مقدم الخدمات اللوجستية. إذا كانت له شركات في عدة مناطق، فلكل منها رقم ضريبي خاص وتُضاف كجهة خارجية مستقلة؛ وإذا كان لها الاسم نفسه فاكتب المنطقة في الاسم، مثل (Free Zone).",
   "CLAIM REQUESTS": "طلبات المطالبة",
   "CLAIM REQUEST": "طلب مطالبة",
   "NEW CLAIM REQUEST": "طلب مطالبة جديد",

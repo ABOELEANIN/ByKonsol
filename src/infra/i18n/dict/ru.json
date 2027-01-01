@@ -14462,6 +14462,8 @@
   "LOADING PORT": "ПОРТ ПОГРУЗКИ",
   "DISCHARGE PORT": "ПОРТ ВЫГРУЗКИ",
   "OPEN DISPUTE": "ОТКРЫТЬ СПОР",
+  "LOGISTICS SERVICE PROVIDER (LSP)": "ПОСТАВЩИК ЛОГИСТИЧЕСКИХ УСЛУГ (LSP)",
+  "A logistics service provider shows (LSP) behind its name. When it has companies in several areas, each has its own tax ID and is added as its own external organization; if they have the same name, write the area in the name, for example (Free Zone).": "За названием поставщика логистических услуг стоит (LSP). Если у него есть компании в нескольких зонах, у каждой свой налоговый номер, и она добавляется как отдельная внешняя организация; если названия одинаковы, укажите зону в названии, например (Free Zone).",
   "CLAIM REQUESTS": "ЗАПРОСЫ НА ВОЗМЕЩЕНИЕ",
   "CLAIM REQUEST": "ЗАПРОС НА ВОЗМЕЩЕНИЕ",
   "NEW CLAIM REQUEST": "НОВЫЙ ЗАПРОС НА ВОЗМЕЩЕНИЕ",

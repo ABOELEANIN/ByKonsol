@@ -53,7 +53,7 @@ export type NewPartner = {
   alias: string
   type: string
   roles: string[]
-  /** Mainland or a zone, for a vendor or customer in Egypt */
+  /** Mainland or a zone, for a vendor, a customer or a logistics service provider in Egypt */
   place: Place
 }
 
@@ -76,11 +76,14 @@ export const EMPTY_PARTNER: NewPartner = {
 export const canLookUp = (tax: string, country: string): boolean =>
   taxAnswered({ tax, none: false }) && country.length === 2
 
-/** Goods are bought from a vendor and sold to a customer. The others only give a service, and their place decides nothing. */
-const GOODS_SIDES = ['VND', 'CUS']
-/** Where a vendor or customer in Egypt is decides between FIN or FOU and LIN or LOU, so only they must answer it */
-export const placeNeeded = (f: Pick<NewPartner, 'country' | 'roles'>): boolean =>
-  f.country === 'EG' && f.roles.some(r => GOODS_SIDES.includes(r))
+/** What a logistics service provider does: provider, carrier, customs broker, warehouse, trucks, port (docs/adr/0106) */
+const LOGISTICS = ['LSP', 'CRR', 'BRK', 'WHS', 'TRK', 'PTO']
+export const isLogistics = (f: Pick<NewPartner, 'type' | 'roles'>): boolean =>
+  f.type === 'LSP' || f.roles.some(r => LOGISTICS.includes(r))
+
+/** A vendor or customer in Egypt: its place decides between FIN or FOU and LIN or LOU. A provider also works in the zones. */
+export const placeNeeded = (f: Pick<NewPartner, 'country' | 'roles' | 'type'>): boolean =>
+  f.country === 'EG' && (isLogistics(f) || f.roles.some(r => r === 'VND' || r === 'CUS'))
 
 export const canSavePartner = (f: NewPartner): boolean =>
   f.name.trim() !== '' &&
