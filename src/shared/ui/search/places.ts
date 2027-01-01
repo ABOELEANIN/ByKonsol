@@ -56,7 +56,8 @@ export const PAGES: Hit[] = [
   ['Goods & Services', '/admin/goods&services', 'items products sku hs codes'],
   ['Approvals', '/approvals', 'approve waiting second person absence holiday stand in delegate hand over'],
   ['Connections', '/connections', 'connect portal customer accept decline request shared orders'],
-  ['Contracts & Tariffs', '/contracts', 'demurrage detention storage free days prices shipping line port'],
+  ['Contracts', '/contracts', 'agreements demurrage detention storage free days prices shipping line trucker broker'],
+  ['Tariffs', '/tariffs', 'demurrage detention storage free days prices port authority terminal carrier standard'],
   ['Change Log', '/admin/change-log', 'audit history'],
   ['Tools', '/admin/tools', 'utilities'],
 ].map(([title, href, keys]) => ({ type: 'Page', id: href, title, href, keys }))

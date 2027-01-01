@@ -189,7 +189,8 @@ export const navItems: NavItem[] = [
   { href: '/provider-invoices', label: 'INVOICES OF SERVICE PROVIDERS', icon: '▤', roles: MANAGERS },
   { href: '/external-organizations', label: 'EXTERNAL ORGANIZATIONS', icon: '◍', roles: ALL },
   { href: '/connections', label: 'CONNECTIONS', icon: '⇄', roles: ['logistics_manager'] },
-  { href: '/contracts', label: 'CONTRACTS & TARIFFS', icon: '▤', roles: MANAGERS },
+  { href: '/contracts', label: 'CONTRACTS', icon: '▤', roles: MANAGERS },
+  { href: '/tariffs', label: 'TARIFFS', icon: '▤', roles: MANAGERS },
   { href: '/external-organization-data', label: 'MY DATA AT CUSTOMERS', icon: '⌂', roles: ['stakeholder_admin'] },
   {
     href: '/organisation',
@@ -325,16 +326,16 @@ export const GROUPS: Group[] = [
     label: 'MY ORGANIZATION DATA',
     color: '#4754E8',
     items: [
-      ...byHref(
-        navItems,
-        '/organisation',
-        '/external-organizations',
-        '/connections',
-        '/contracts',
-        '/external-organization-data',
-      ),
+      ...byHref(navItems, '/organisation', '/external-organizations', '/connections', '/external-organization-data'),
       ...byHref(adminItems, '/admin/goods&services', '/admin/locations', '/admin/master-data'),
     ],
+  },
+  {
+    key: 'contracts',
+    label: 'CONTRACTS & TARIFFS',
+    color: '#4754E8',
+    parent: 'data',
+    items: byHref(navItems, '/contracts', '/tariffs'),
   },
   {
     key: 'users',

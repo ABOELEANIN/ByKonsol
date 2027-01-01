@@ -92,7 +92,7 @@ function DocumentCell({ c, m, own }: { c: Contract; m: Contracts; own: boolean }
           {c.doc_path ? 'REPLACE' : 'UPLOAD'}
           <input
             type="file"
-            aria-label="Signed document"
+            aria-label={m.tariffs ? 'Document' : 'Signed document'}
             disabled={m.busy}
             style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }}
             onChange={e => {
@@ -114,7 +114,6 @@ function Row({ c, m, tenantId }: { c: Contract; m: Contracts; tenantId: string }
         <Value>{c.party_name}</Value>
         <div style={{ display: 'flex', gap: 6, marginTop: 4, flexWrap: 'wrap' }}>
           <Badge>{labelIn(PARTY, c.party_kind)}</Badge>
-          {c.tenant_id && c.is_tariff && <Badge color={C.purple}>Tariff</Badge>}
           {!c.tenant_id && <Badge color={C.purple}>Published tariff</Badge>}
           {c.is_standard && <Badge color={C.green}>{standardName(c)}</Badge>}
           {isOver(c, todayIso()) && <Badge color={C.red}>Expired</Badge>}
@@ -131,11 +130,13 @@ function Row({ c, m, tenantId }: { c: Contract; m: Contracts; tenantId: string }
       <Td>
         <Costs c={c} />
       </Td>
-      <Td>
-        {c.levels?.map(v => (
-          <LevelText key={v.measure} v={v} />
-        ))}
-      </Td>
+      {!m.tariffs && (
+        <Td>
+          {c.levels?.map(v => (
+            <LevelText key={v.measure} v={v} />
+          ))}
+        </Td>
+      )}
       <Td>
         <DocumentCell c={c} m={m} own={c.tenant_id === tenantId} />
       </Td>
@@ -156,12 +157,12 @@ export function ContractsTable({ m, tenantId }: { m: Contracts; tenantId: string
       <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
           <tr>
-            <Th>WITH</Th>
-            <Th>CONTRACT NUMBER</Th>
+            <Th>{m.tariffs ? 'TARIFF OF' : 'WITH'}</Th>
+            <Th>{m.tariffs ? 'TARIFF NUMBER' : 'CONTRACT NUMBER'}</Th>
             <Th>VALID</Th>
             <Th>SERVICES AND PRICES</Th>
-            <Th>SERVICE LEVELS</Th>
-            <Th>SIGNED DOCUMENT</Th>
+            {!m.tariffs && <Th>SERVICE LEVELS</Th>}
+            <Th>{m.tariffs ? 'DOCUMENT' : 'SIGNED DOCUMENT'}</Th>
             <Th />
           </tr>
         </thead>
