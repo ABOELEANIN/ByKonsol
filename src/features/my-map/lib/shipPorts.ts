@@ -42,7 +42,7 @@ export function signsHtml(p: W3ShipPort) {
   const middle = (p.roles.length - 1) / 2
   const signs = p.roles.map(
     (role, i) =>
-      `<span style="position:absolute;inset:0;background:url(${portSign(role)}) center/100% 100%;transform-origin:50% 98%;transform:rotate(${(i - middle) * 50}deg);filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))"></span>`,
+      `<span style="position:absolute;inset:0;background:${portSign(role)} center/100% 100%;transform-origin:50% 98%;transform:rotate(${(i - middle) * 50}deg);filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))"></span>`,
   )
   return `<span style="position:relative;flex:0 0 auto;width:${SIGN_PX}px;height:${SIGN_PX}px;margin-right:${middle * 18}px">${signs.join('')}</span>`
 }

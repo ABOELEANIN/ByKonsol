@@ -124,5 +124,6 @@ supersedes it.
 | [0116](0116-mandates-of-brokers-and-the-local-share.md)              | Mandates of customs brokers, loadings in the trace, and the local share of an export                                                | Accepted |
 | [0117](0117-own-statuses-fin-stock-and-money-of-a-return.md)         | Own statuses on My MAP, stock of a FIN without Customs, and the money of a return                                                   | Accepted |
 | [0118](0118-signs-of-own-organizations.md)                           | An organization that works with the app shows its area too                                                                          | Accepted |
+| [0119](0119-graphics-in-groups-and-uploads-of-the-map.md)            | Icons and graphics in groups, and uploads of the pictures of My MAP                                                                 | Accepted |
 
 Template: copy [`template.md`](template.md).

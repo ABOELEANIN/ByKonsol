@@ -66,7 +66,7 @@ export function placeMark(p: Place, { sel, byCompany, ringOf, priOf }: Look): Ma
         .slice(0, 3)
         .join(', '),
     )}${p.ships.length > 3 ? '…' : ''}`,
-    html: `<div style="position:relative;width:30px;height:30px;border-radius:50%;background:url(${pinPicture(placeKind(p.kind, p.name))}) center/100% 100%;box-shadow:0 0 0 3px ${ring},0 0 0 ${active ? 7 : 5}px ${ring}44,0 2px 8px rgba(0,0,0,.45)">
+    html: `<div style="position:relative;width:30px;height:30px;border-radius:50%;background:${pinPicture(placeKind(p.kind, p.name))} center/100% 100%;box-shadow:0 0 0 3px ${ring},0 0 0 ${active ? 7 : 5}px ${ring}44,0 2px 8px rgba(0,0,0,.45)">
         ${late ? `<span style="position:absolute;inset:-4px;border-radius:50%;border:2px solid ${ring};animation:bykPulse 1.6s ease-out infinite"></span>` : ''}
         ${badge(p.ships.length, '#F8FAFC')}</div>`,
   }
@@ -74,7 +74,7 @@ export function placeMark(p: Place, { sel, byCompany, ringOf, priOf }: Look): Ma
 
 /** The picture of a carrier from above, turned the way it goes */
 const carrierPicture = (c: Carrier) =>
-  `<span style="position:absolute;inset:-5px;background:url(${vehiclePicture(c.kind, c.vessel_type)}) center/100% 100%;transform:rotate(${c.heading ?? 0}deg);filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))"></span>`
+  `<span style="position:absolute;inset:-5px;background:${vehiclePicture(c.kind, c.vessel_type)} center/100% 100%;transform:rotate(${c.heading ?? 0}deg);filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))"></span>`
 
 export function carrierMark(
   { c, ships }: { c: Carrier; ships: Ship[] },
@@ -184,7 +184,7 @@ export function openGroup(map: LMap, g: Group, spread: (s: Spider) => void) {
 }
 
 const signOf = (x: Mark) =>
-  `<span style="width:20px;height:20px;background:url(${x.type === 'carrier' ? vehiclePicture(x.kind, x.look) : pinPicture(x.kind)}) center/100% 100%"></span>`
+  `<span style="width:20px;height:20px;background:${x.type === 'carrier' ? vehiclePicture(x.kind, x.look) : pinPicture(x.kind)} center/100% 100%"></span>`
 type Here = { L: L; map: LMap; g: Group; ll: [number, number] }
 /** A short list of everything in a group, ready to pick from */
 export function listHere({ L, map, g, ll }: Here, pick: (it: Mark) => void) {
