@@ -1,9 +1,12 @@
+import { Fragment } from 'react'
 import Link from '@/shared/lib/nav'
 import { Fields } from '@/features/customs/fields'
 import { labelIn, PAPER_KINDS } from '@/features/industrial/parts'
 import { ALL_REGIMES } from '@/features/obligations/parts'
 import { todayIso } from '@/shared/lib/format'
+import { inGroups } from '@/shared/lib/moduleGroups'
 import { Badge, Btn, C, Empty, Td } from '@/shared/ui/kit'
+import { ModuleGroupTitle } from '@/shared/ui/ModuleGroupTitle'
 import { PaperList } from '@/shared/ui/PaperList'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
 import { Card, Hint, nowrap, RecordWindow, Table, Value, Word } from '@/shared/ui/register'
@@ -208,11 +211,11 @@ export function FactWindow({ m }: { m: Opened }) {
   )
 }
 
-/** Customs is the start: every compliance module goes on from the file */
+/** Customs is the start: its modules and those of compliance and finance go on from the file */
 export function ModulesPart({ m }: { m: Opened }) {
-  const list = [...m.file.modules].sort((a, b) => Number(b.applies) - Number(a.applies))
+  const applyFirst = (rows: typeof m.file.modules) => [...rows].sort((a, b) => Number(b.applies) - Number(a.applies))
   return (
-    <Card title="COMPLIANCE MODULES OF THIS FILE">
+    <Card title="MODULES OF THIS FILE">
       <div style={pad}>
         <Hint>
           The route decides which modules go on from here. They take the goods, the regime and the numbers from the
@@ -220,24 +223,33 @@ export function ModulesPart({ m }: { m: Opened }) {
         </Hint>
       </div>
       <Table heads={['MODULE', 'WHAT IT DOES', 'FOR THIS ROUTE', '']}>
-        {list.map(x => (
-          <tr key={x.code} style={{ opacity: x.applies ? 1 : 0.55 }}>
-            <Plain>{x.code}</Plain>
-            <Td style={{ color: C.text }}>
-              <Word>{say(MODULES, x.code)}</Word>
-            </Td>
-            <Td>
-              <Badge color={x.applies ? C.green : C.faint}>{x.applies ? 'Applies' : 'Not for this route'}</Badge>
-              {x.applies && !x.on && <Hint>Switched off in the settings</Hint>}
-            </Td>
-            <Td>
-              {x.applies && x.on && (
-                <Link href={MODULE_PAGES[x.code] ?? '/customs'} style={{ color: C.blue, fontSize: 12 }}>
-                  OPEN
-                </Link>
-              )}
-            </Td>
-          </tr>
+        {inGroups(m.file.modules).map(({ group, rows }) => (
+          <Fragment key={group.code}>
+            <tr>
+              <td colSpan={4} style={{ padding: '12px 14px 0' }}>
+                <ModuleGroupTitle group={group} />
+              </td>
+            </tr>
+            {applyFirst(rows).map(x => (
+              <tr key={x.code} style={{ opacity: x.applies ? 1 : 0.55 }}>
+                <Plain>{x.code}</Plain>
+                <Td style={{ color: C.text }}>
+                  <Word>{say(MODULES, x.code)}</Word>
+                </Td>
+                <Td>
+                  <Badge color={x.applies ? C.green : C.faint}>{x.applies ? 'Applies' : 'Not for this route'}</Badge>
+                  {x.applies && !x.on && <Hint>Switched off in the settings</Hint>}
+                </Td>
+                <Td>
+                  {x.applies && x.on && (
+                    <Link href={MODULE_PAGES[x.code] ?? '/customs'} style={{ color: C.blue, fontSize: 12 }}>
+                      OPEN
+                    </Link>
+                  )}
+                </Td>
+              </tr>
+            ))}
+          </Fragment>
         ))}
       </Table>
     </Card>

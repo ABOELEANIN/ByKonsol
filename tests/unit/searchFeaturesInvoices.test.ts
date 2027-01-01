@@ -18,11 +18,8 @@ vi.mock('next/navigation', () => ({
 }))
 import { POST as aiBox } from '@/app/api/flow/ai/route'
 import { GET as search } from '@/app/api/search/route'
-import FeatureSettings, {
-  featureAllows,
-  FeatureGate,
-  useModuleBadgeSplit,
-} from '@/features/company/components/Features'
+import { featureAllows, FeatureGate, useModuleBadgeSplit } from '@/features/company/components/Features'
+import FeatureSettings from '@/features/company/components/FeatureSettings'
 import InvoiceDrawer from '@/features/customs/components/InvoiceDrawer'
 import { InspectDrawer, RunPicker } from '@/features/flows/components/FlowDebug'
 import { useInboxFolders } from '@/features/messaging/components/useInboxFolders'
@@ -411,7 +408,7 @@ describe('what an organization has switched on', () => {
     expect(none.text()).toBe('')
   })
 
-  it('module badges get two titles, and the switched-on modules in the colours beside them', async () => {
+  it('module badges get a title for each group, and the switched-on modules in the colours beside them', async () => {
     vi.spyOn(console, 'log').mockImplementation(() => {})
     const badges = ['FOU', 'FIN', 'LOU', 'LIN']
       .map(c => `<b style="background-color: rgba(0,0,0,.1)">${c}</b>`)
@@ -421,18 +418,21 @@ describe('what an organization has switched on', () => {
       { code: 'CST', name: 'Customs', enabled: true },
       { code: 'ODD', name: 'Odd', enabled: true },
       { code: 'LCM', name: 'Cost', enabled: false },
+      { code: 'EDF', name: 'Support', enabled: true },
     ]
     start({ 'rpc.fn_modules_get': { modules: mods } })
     const s = await screenOf(() => useModuleBadgeSplit())
+    await act(async () => vi.dynamicImportSettled()) // the drawing is fetched apart
     const at = (id: string) => document.getElementById(id) as HTMLElement
-    expect(at('menu').textContent).toBe('LOGISTICS MODULESLOGFOUFINLOULINCOMPLIANCE MODULESCSTODD')
+    expect(at('menu').textContent).toBe('LOGISTICS MODULESLOGFOUFINLOULINCUSTOMS MODULESCSTODDFINANCE MODULESFNCEDF')
     expect(at('set').style.justifyContent).toBe('flex-end')
     server.answers['rpc.fn_modules_get'] = { modules: [{ ...mods[0], enabled: false }] }
     await act(async () => void window.dispatchEvent(new Event('byk-modules-changed')))
-    expect(at('menu').textContent).toBe('LOGISTICS MODULESLOGFOUFINLOULINCOMPLIANCE MODULES—')
+    expect(at('menu').textContent).toBe('LOGISTICS MODULESLOGFOUFINLOULINCUSTOMS MODULES—')
     await s.leave()
     server.answers['rpc.fn_modules_get'] = NO
     const again = await screenOf(() => useModuleBadgeSplit())
+    await act(async () => vi.dynamicImportSettled()) // the drawing is fetched apart
     await act(async () => void document.body.append('x', 'y'))
     await wait(300)
     await again.leave()

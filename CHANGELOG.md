@@ -8,8 +8,10 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 ### Features
 
 - The address of a page shows where it stands in the side menu, for example `/mycustoms/import-clearance/import-files`. When the Portal Super Admin moves a page or renames a group on MENU LAYOUT, the address changes with it, for everybody and at once. Old addresses are not kept: a saved bookmark has to be saved again.
+- A purchase order has BILLED BY and a sales order has BILL TO, for an organization that sends or gets the commercial invoice without being the shipper or the consignee. It can be in any country. The shipment shows it, a new commercial invoice proposes it, and the packing list and transport document keep the real shipper and consignee. The Excel form, reports, the AI reading and the ERP connection carry it too.
 - ICON LIBRARY shows its icons in groups that open and close. The new page APP GRAPHICS SETTINGS does the same for the pictures of My MAP, the 3D models, the logos and the flags. The Portal Super Admin can replace each picture of My MAP there.
 - On My MAP, Load type and Equipment are lists with the picture, the code and the name of each line. The module narrows the load types, and the load type narrows the equipment.
+- The modules stand in four groups everywhere: LOGISTICS MODULES (LOG), CUSTOMS MODULES (CST), COMPLIANCE MODULES (CMP) with IDA, ICA, QIZ and COO, and FINANCE MODULES (FNC) with LCM and EDF. The red badge of each group opens its page, and ALL SETTINGS has a card for each group instead of COMPLIANCE SETTINGS.
 - An organization that works with the app shows (MNL), (FZN) or (EZN) behind its own name on every page and on My MAP, from its operating regime in COMPANY PROFILE.
 - An own logistics status that the Portal Super Admin added shows on My MAP too, in the lists and on the card of the shipment, with the status of the app below it.
 - An organization without Customs brings the goods of an unloaded foreign inbound shipment into stock on the page WAREHOUSE, with the GRN and lot numbers.

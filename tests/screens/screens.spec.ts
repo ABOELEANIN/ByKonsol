@@ -8894,7 +8894,7 @@ test('left and right follow the language: the menu and its button, on a phone an
   }
 })
 
-test('side menu: LOG beside LOGISTICS MODULES opens SHIPMENTS, CST beside COMPLIANCE MODULES opens CUSTOMS', async ({
+test('side menu: LOG beside LOGISTICS MODULES opens SHIPMENTS, CST beside CUSTOMS MODULES opens CUSTOMS', async ({
   page,
 }) => {
   await signIn(page, 'manager')
@@ -8904,13 +8904,19 @@ test('side menu: LOG beside LOGISTICS MODULES opens SHIPMENTS, CST beside COMPLI
     side.locator('[data-byk-mb="h"]').filter({ hasText: title }).getByRole('link', { name: code, exact: true })
   await badge('LOGISTICS MODULES', 'LOG').click()
   await expect(page).toHaveURL(/\/shipments$/)
-  await badge('COMPLIANCE MODULES', 'CST').click()
+  await badge('CUSTOMS MODULES', 'CST').click()
   await expect(page).toHaveURL(/\/customs$/)
 })
 
-test('side menu: the titles of the modules are bold on one line, LOG and CST at the end of it, in every language', async ({
+test('side menu: the titles of the modules are bold on one line, the badge of each group at the end of it, in every language', async ({
   page,
 }) => {
+  // one module of each group is on, whatever the tests beside this one switch
+  await page.route('**/rpc/fn_modules_get*', async r => {
+    const answer = await r.fetch()
+    const modules = ['CST', 'QIZ', 'LCM'].map(code => ({ code, name: code, enabled: true }))
+    await r.fulfill({ response: answer, json: { ...(await answer.json()), modules, off: [] } })
+  })
   await signIn(page, 'manager')
   await page.goto(addr('/profile'))
   const lines = page.locator('#byk-side [data-byk-mb="h"]')
@@ -8918,7 +8924,7 @@ test('side menu: the titles of the modules are bold on one line, LOG and CST at 
     await page.context().addCookies([{ name: 'byk_lang', value: lang, domain: 'localhost', path: '/' }])
     await page.reload()
     await expect(page.locator('html')).toHaveAttribute('lang', lang)
-    await expect(lines.locator('[data-byk-mb="b"]')).toHaveCount(2) // CST comes when the modules are read
+    await expect(lines.locator('[data-byk-mb="b"]')).toHaveCount(4) // all but LOG come when the modules are read
     const look = () =>
       lines.evaluateAll(all =>
         all.map(line => {
@@ -8927,7 +8933,8 @@ test('side menu: the titles of the modules are bold on one line, LOG and CST at 
           const rtl = getComputedStyle(line).direction === 'rtl'
           return {
             translated:
-              document.documentElement.lang === 'en' || !/(LOGISTICS|COMPLIANCE) MODULES/i.test(line.textContent || ''),
+              document.documentElement.lang === 'en' ||
+              !/(LOGISTICS|CUSTOMS|COMPLIANCE|FINANCE) MODULES/i.test(line.textContent || ''),
             bold: getComputedStyle(line.children[0]).fontWeight,
             rtl,
             fits: line.children[0].scrollWidth <= line.children[0].clientWidth && title.height < 24,
@@ -8937,7 +8944,7 @@ test('side menu: the titles of the modules are bold on one line, LOG and CST at 
         }),
       )
     const right = { translated: true, bold: '700', rtl: lang === 'ar', fits: true, apart: true, fromTheEnd: 0 }
-    await expect.poll(look, { message: lang }).toEqual([right, right])
+    await expect.poll(look, { message: lang }).toEqual([right, right, right, right])
   }
 })
 
@@ -10120,7 +10127,7 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   expect(incoterm.x).toBeGreaterThan(customer.x + customer.width)
   const whole = (await main.boundingBox())!
   expect(whole.x + whole.width - incoterm.x - incoterm.width).toBeLessThan(90)
-  await expect(main.getByText('COMPLIANCE MODULES')).toHaveCount(0)
+  await expect(main.getByText('CUSTOMS MODULES')).toHaveCount(0)
 
   // it starts from the goods of an approved order: without them nothing is created (docs/adr/0019 and 0020)
   const create = main.locator('button[type="submit"]')
@@ -11943,6 +11950,79 @@ test('an order of a customer is linked to the right own order, and codes are pai
   await expect(main.getByText(/LINKED THIS TO THEIR SO SO-PAIR/)).toBeVisible()
 })
 
+test('billed by somebody else than the shipper: the order, its shipment and the new invoice say it', async ({
+  page,
+}) => {
+  const main = page.getByRole('main')
+  const drawer = page.getByRole('dialog')
+  const picture = async (name: string) =>
+    process.env.PICTURES && (await page.screenshot({ path: `${process.env.PICTURES}/${name}.png`, fullPage: true }))
+  const org = `(select core.tenant_org(u.tenant_id) from public.users u join auth.users a on a.id = u.id
+    where a.email = 'manager@example.com')`
+  screenSql(`select goods_services.ensure_item_types(${org})`)
+  screenSql(`insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status)
+    values (${org}, 'BILL-X', 'Flour', 'UNSORTED', 'PCS', 'DRAFT')`)
+  await signIn(page, 'manager')
+  await page.goto(addr('/orders/purchase'))
+  const options = page.locator('#partner-list option')
+  await page.getByRole('button', { name: 'NEW PO', exact: true }).click()
+  await expect(options.filter({ hasNotText: 'nobody' })).not.toHaveCount(0)
+  const delta = await page.locator('#partner-list option[value^="Delta Mills"]').first().getAttribute('value')
+  await drawer.getByLabel('External organization').fill(delta ?? '')
+  await drawer.getByLabel(/PURCHASE ORDER NUMBER/).fill('PO-BILL')
+  await drawer.getByLabel('Goods/service code').first().fill('BILL-X')
+  await expect(drawer.getByText('✓ IN GOODS & SERVICES')).toBeVisible()
+  await drawer.getByLabel('Description English').first().fill('Flour')
+  await drawer.getByLabel('UOM').first().selectOption('PCS')
+  await drawer.getByLabel('Quantity', { exact: true }).first().fill('5')
+  await drawer.getByLabel('Unit price', { exact: true }).first().fill('2')
+
+  // a trade house in another country, which is not in the list yet
+  const billed = drawer.getByLabel('BILLED BY')
+  await expect(billed).toHaveAttribute('placeholder', 'Same as the shipper')
+  await billed.fill('Bosphorus Trade House')
+  await drawer.getByRole('button', { name: 'SAVE PO' }).click()
+  await expect(page.getByText(/choose the organization on the bill from the list/).last()).toBeVisible()
+  await drawer
+    .getByRole('button', { name: /CREATE A NEW EXTERNAL ORGANIZATION/ })
+    .last()
+    .click()
+  await drawer.getByLabel(/^tax id/i).fill('TR-77001')
+  await drawer.getByLabel('COUNTRY', { exact: true }).fill('TR')
+  await picture('1-form')
+  await drawer.getByRole('button', { name: 'SAVE PO' }).click()
+  await expect(page.getByText(/PO-BILL saved/).last()).toBeVisible()
+  const row = main.getByRole('row').filter({ hasText: /^\W*PO-BILL/ })
+  await row.click()
+  await expect(main.getByText('Bosphorus Trade House · TR')).toBeVisible()
+  await picture('2-order')
+  await row.getByRole('button', { name: 'EDIT' }).click()
+  await expect(billed).toHaveValue('Bosphorus Trade House')
+  await drawer.getByRole('button', { name: 'CANCEL' }).click()
+
+  // the shipment takes it from the order
+  const id = createHash('md5').update('bill-shipment').digest('hex')
+  screenSql(`insert into public.shipments
+    select (jsonb_populate_record(null::public.shipments, to_jsonb(s) || jsonb_build_object('id', '${id}'::uuid, 'reference', 'BILL-1', 'status', 'IN_PROGRESS', 'completed_at', null,
+      'counterparty_id', o.stakeholder_id))).* from public.shipments s, public.purchase_orders o where s.reference = 'SHIP-3' and o.order_no = 'PO-BILL';
+    insert into ops.shipment_order (tenant_id, shipment_id, po_id) select tenant_id, '${id}', id from public.purchase_orders where order_no = 'PO-BILL'`)
+  await page.goto(addr('/shipments?find=BILL-1'))
+  await expect(main.getByText('Billed by', { exact: true }).first()).toBeVisible()
+  await picture('3-shipments')
+  await page.goto(addr(`/shipments/${id}?tab=ORDERS`))
+  await expect(main.getByRole('row', { name: /PO-BILL.*Bosphorus Trade House/ })).toContainText('Not the shipper')
+  await picture('4-shipment')
+
+  // and the new invoice is from it
+  await page.goto(addr('/customs'))
+  await page.getByRole('button', { name: /^COMMERCIAL INVOICES/ }).click()
+  await page.getByRole('button', { name: '+ NEW INVOICE' }).click()
+  await drawer.getByLabel('SHIPMENT').selectOption({ label: 'BILL-1' })
+  await expect(drawer.getByText('According to its orders, this shipment is billed by:')).toBeVisible()
+  await expect(drawer.getByPlaceholder('Type 2 letters of the name')).toHaveValue('Bosphorus Trade House')
+  await picture('5-invoice')
+})
+
 test('step assignment: to a department, to a function, cleared, and never under the name of another process', async ({
   page,
 }) => {
@@ -12542,6 +12622,10 @@ test("the browser's own yes/no question is asked in the language of the person",
 
 test('SETTINGS: cards that open and close on one page, and the big screens in the side menu', async ({ page }) => {
   addPerson('menu_super', 'super_admin', 'platform')
+  // a module of each group, so that each group has its card
+  screenSql(`insert into public.modules (code, name, direction, scope, family)
+    values ('QIZ', 'Qualified zones', 'INBOUND', 'FOREIGN', 'COMPLIANCE'), ('LCM', 'Landed cost', 'INBOUND', 'FOREIGN', 'COMPLIANCE')
+    on conflict (code) do nothing`)
   await signIn(page, 'menu_super')
   await page.goto(addr('/settings?open=order-entry'))
   const menu = page.locator('#byk-side nav')
@@ -12589,13 +12673,15 @@ test('SETTINGS: cards that open and close on one page, and the big screens in th
   for (const part of [/^GOOGLE SIGN-IN/, /^MY EMAIL/, /^HOW IT WORKS/, /^WECOM CONNECTION/])
     await expect(main.getByText(part)).toBeVisible()
   await openCards(page, 'USER MODULE SETTINGS')
-  await openCards(page, 'DOCUMENT SETTINGS', 'MAIL', 'ORDER ENTRY SETTINGS', 'COMPLIANCE SETTINGS')
+  await openCards(page, 'DOCUMENT SETTINGS', 'MAIL', 'ORDER ENTRY SETTINGS', 'CUSTOMS MODULES')
   await openCards(page, 'GOODS & SERVICES ENTRY SETTINGS', 'BOM ENTRY SETTINGS')
   await openCards(page, 'EXTERNAL ORGANIZATION ENTRY SETTINGS', 'LOCATIONS & SITES ENTRY SETTINGS')
   await openCards(
     page,
     'COMPANY PROFILE',
     'LOGISTICS MODULES',
+    'COMPLIANCE MODULES',
+    'FINANCE MODULES',
     'EXCHANGE RATE SETTINGS',
     'SYSTEM SETTINGS',
     'DEMO ORGANIZATIONS',
@@ -12620,8 +12706,11 @@ test('settings of every organization: the Portal Super Admin sees each card and 
   const main = page.getByRole('main')
   const pick = main.getByLabel('Organization', { exact: true })
   const flip = (name: string) => main.getByRole('switch', { name, exact: true })
-  for (const card of ['ACCOUNT', 'SYSTEM', 'APPEARANCE', 'EXCHANGE RATE', 'ORDER ENTRY', 'COMPLIANCE'])
+  for (const card of ['ACCOUNT', 'SYSTEM', 'APPEARANCE', 'EXCHANGE RATE', 'ORDER ENTRY'])
     await expect(main.getByRole('button', { name: `${card} SETTINGS`, exact: true })).toBeVisible()
+  for (const group of ['LOGISTICS', 'CUSTOMS'])
+    await expect(main.getByRole('button', { name: `${group} MODULES`, exact: true })).toBeVisible()
+  await expect(main.getByRole('button', { name: 'COMPLIANCE SETTINGS' })).toHaveCount(0)
   await openCards(page, 'DOCUMENT SETTINGS', 'MAIL')
   await expect(flip('DOCUMENT SETTINGS')).toBeVisible()
 
@@ -12735,7 +12824,7 @@ test('order entry, compliance modules: a refusal is told, one way of entering st
 }) => {
   await signIn(page, 'other_manager')
   await page.goto(addr('/settings'))
-  await openCards(page, 'ORDER ENTRY SETTINGS', 'COMPLIANCE SETTINGS')
+  await openCards(page, 'ORDER ENTRY SETTINGS', 'CUSTOMS MODULES')
   const main = page.getByRole('main')
   const flip = (name: string) => main.getByRole('switch', { name, exact: true })
   const save = main.getByRole('button', { name: 'SAVE', exact: true })
@@ -12761,7 +12850,7 @@ test('order entry, compliance modules: a refusal is told, one way of entering st
   await expect(save).toBeVisible()
 
   // customs first, then what is built on it
-  await openCards(page, 'COMPLIANCE SETTINGS')
+  await openCards(page, 'CUSTOMS MODULES')
   const customs = flip('Customs')
   await expect(customs).toBeVisible()
   if ((await customs.getAttribute('aria-checked')) === 'true') {
@@ -13525,7 +13614,7 @@ test('logistics modules: one goes off, Customs brings it back, open work keeps o
   await expect(page.getByText('Saved').first()).toBeVisible()
 
   // Customs needs all four, and offers to switch on what is missing
-  await openCards(page, 'COMPLIANCE SETTINGS')
+  await openCards(page, 'CUSTOMS MODULES')
   await flip('Customs').click()
   await expect(main.getByText('CST also needs LOU. Switch them on too?')).toBeVisible()
   await main.getByRole('button', { name: 'SWITCH THEM ON' }).click()

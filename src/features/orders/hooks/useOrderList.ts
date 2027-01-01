@@ -26,14 +26,15 @@ async function readOrders({ supabase, kind, company }: Scope) {
     listOrders(supabase, kind, company),
     company ? listPartners(supabase, company) : Promise.resolve({ data: [], error: null }),
   ])
-  const rows = rowsOf<Omit<Order, 'stakeholders'> & { party_organization_id: string | null }>(o.data)
+  const rows = rowsOf<Omit<Order, 'stakeholders' | 'billing'> & { party_organization_id: string | null }>(o.data)
   const { names, why } = await companyMap(
     supabase,
-    rows.map(x => x.party_organization_id),
+    rows.flatMap(x => [x.party_organization_id, x.billing_party_id]),
   )
   const orders: Order[] = rows.map(x => ({
     ...x,
     stakeholders: names.get(x.party_organization_id || '') || null,
+    billing: names.get(x.billing_party_id || '') || null,
     lines: (x.lines || []).sort((a, b) => a.line_no - b.line_no),
   }))
   // null: not read, which is not the same as none

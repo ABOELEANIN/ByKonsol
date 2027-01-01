@@ -1,5 +1,5 @@
 'use client'
-// LOGISTICS MODULES and COMPLIANCE SETTINGS cards: the Logistics Manager switches the modules of the organization on and off
+// The cards LOGISTICS, CUSTOMS, COMPLIANCE and FINANCE MODULES (docs/adr/0120): the Logistics Manager switches the modules of the organization on and off
 // (docs/adr/0082). FIN, FOU, LIN and LOU work alone, Customs needs all four, the other compliance modules need Customs and the four.
 // Data: public.organization_module_settings via fn_modules_get / fn_module_save.
 import { useCallback, useEffect, useState } from 'react'
@@ -9,35 +9,14 @@ import { missingFor, shownOf } from '../lib/modules'
 import type { Answer, Level, Mod, Open } from '../lib/modules'
 import { Btn, C, mono, useToast, Switch } from '@/shared/ui/kit'
 import { unread } from '@/shared/lib/answers'
+import { inGroups, type ModuleGroup } from '@/shared/lib/moduleGroups'
+import { ModuleGroupTitle } from '@/shared/ui/ModuleGroupTitle'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { SettingsCard } from '@/shared/ui/SettingsCard'
 
 const pop = "'Poppins',sans-serif"
 
-/** Sidebar / pages: is Customs switched on for the signed-in company? */
-export function useCustomsOn() {
-  const [on, setOn] = useState(false)
-  useEffect(() => {
-    let off = false
-    const read = () =>
-      modulesGet(createClient(), { p_company: null }).then(({ data }) => {
-        if (off || !data) return
-        setOn(
-          !(data.off || []).includes('CST') && !!(data.modules || []).find((m: Mod) => m.code === 'CST' && m.enabled),
-        )
-      })
-    read()
-    window.addEventListener('byk-modules-changed', read)
-    return () => {
-      off = true
-      window.removeEventListener('byk-modules-changed', read)
-    }
-  }, [])
-  return on
-}
-
-const CHANGED = 'byk-modules-changed'
-/** The modules of an organization and the switch of each. Two cards show them, so a change of one reaches the other. */
+/** The modules of an organization and the switch of each */
 export function useModules(company?: string) {
   const supabase = createClient()
   const { flash, node } = useToast()
@@ -55,21 +34,12 @@ export function useModules(company?: string) {
   useEffect(() => {
     void load()
   }, [load])
-  useEffect(() => {
-    const take = (e: Event) => {
-      const said = (e as CustomEvent<{ company?: string; now: Answer } | null>).detail
-      if (said && said.company === company) setAnswer(said.now)
-    }
-    window.addEventListener(CHANGED, take)
-    return () => window.removeEventListener(CHANGED, take)
-  }, [company])
-
   /** What came back after a change; the other card and the side menu hear of it */
   function changed(now: Answer) {
     setAnswer(now)
     setOpen(now.open ?? null)
     if (now.open) return
-    window.dispatchEvent(new CustomEvent(CHANGED, { detail: { company, now } }))
+    window.dispatchEvent(new Event('byk-modules-changed'))
     flash('Saved')
   }
   async function save(m: Mod, withNeeds: boolean) {
@@ -193,75 +163,61 @@ function ModuleRow({ m, a }: { m: Mod; a: Modules }) {
 }
 
 const LINE = '1px solid var(--byk-border)'
-/** The switches: the base module, then its groups. */
+const rowsBox = { padding: '14px 20px 6px', borderBottom: LINE }
+const Rows = ({ rows, a }: { rows: Mod[]; a: Modules }) => rows.map(m => <ModuleRow key={m.code} m={m} a={a} />)
+
+/** Every switch in one list, under the titles of the four groups (docs/adr/0120) */
 export function ModuleSwitches({ a }: { a: Modules }) {
-  const mods = a.mods || []
-  const groups = [mods.filter(m => m.base), ...[1, 2, null].map(n => mods.filter(m => !m.base && m.group === n))]
-  return groups.map(
-    (rows, i) =>
-      rows.length > 0 && (
-        <div
-          key={i}
-          style={{
-            padding: '14px 20px 6px',
-            borderBottom: i < 2 ? LINE : 'none',
-            marginInlineStart: i ? 16 : undefined,
-          }}
-        >
-          {rows.map(m => (
-            <ModuleRow key={m.code} m={m} a={a} />
-          ))}
-        </div>
-      ),
-  )
-}
-
-/** The four kinds of shipment */
-export function FlowSwitches({ a }: { a: Modules }) {
-  return (
-    <div style={{ padding: '14px 20px 6px', borderBottom: LINE }}>
-      {a.flows.map(m => (
-        <ModuleRow key={m.code} m={m} a={a} />
-      ))}
+  return inGroups([...a.flows, ...(a.mods || [])]).map(({ group, rows }) => (
+    <div key={group.code} role="group" aria-label={group.title} style={rowsBox}>
+      <ModuleGroupTitle group={group} />
+      <Rows rows={rows} a={a} />
     </div>
-  )
+  ))
 }
 
-/** Under which law and in which kind of place the company works */
 const about = {
   ...{ padding: '12px 20px', borderBottom: LINE },
   ...{ fontFamily: pop, fontSize: 12, color: 'var(--byk-dim)' },
 }
-/** Settings page card: which kinds of shipment the organization works with. Seen by the same people as the compliance modules. */
-export function LogisticsSettings({ company }: { company?: string }) {
-  const a = useModules(company)
-  if (a.why && !a.mods) return <NoAnswer why={a.why} again={() => void a.load()} />
-  if (!a.canEdit || !a.flows.length) return null
-  return (
-    <SettingsCard id="logistics-modules" icon="logistics-modules-settings" title="LOGISTICS MODULES">
-      <div style={about}>
-        Each module works alone, and at least one stays on. Customs and every compliance module need all four. A module
-        with open work cannot be switched off.
-      </div>
-      <FlowSwitches a={a} />
-      {a.node}
-    </SettingsCard>
-  )
+const ON_CUSTOMS =
+  'These modules need Customs and all four logistics modules. What a module needs is switched on with it. Applies to every user of the organization.'
+/** The card of each group. The address of COMPLIANCE MODULES is that of the one card there was before. */
+const CARDS: Record<
+  ModuleGroup['code'],
+  { id: string; icon: Parameters<typeof SettingsCard>[0]['icon']; about: string }
+> = {
+  LOG: {
+    ...{ id: 'logistics-modules', icon: 'logistics-modules-settings' },
+    about:
+      'Each module works alone, and at least one stays on. Customs, compliance and finance modules need all four. A module with open work cannot be switched off.',
+  },
+  CST: {
+    ...{ id: 'customs-modules', icon: 'module-cst' },
+    about:
+      'Customs is the base of every customs, compliance and finance module, and it needs all four logistics modules. What a module needs is switched on with it. Applies to every user of the organization.',
+  },
+  CMP: { id: 'compliance', icon: 'compliance-settings', about: ON_CUSTOMS },
+  FNC: { id: 'finance-modules', icon: 'my-finances', about: ON_CUSTOMS },
 }
 
-/** Settings page card. Only the organization's Logistics Manager sees it, and the Portal Super Admin for the `company` they picked. */
-export default function ComplianceSettings({ company }: { company?: string }) {
+/** Settings page: a card for each group of modules. Only the organization's Logistics Manager sees them, and the Portal Super
+ *  Admin for the `company` they picked. */
+export default function ModuleSettings({ company }: { company?: string }) {
   const a = useModules(company)
   if (a.why && !a.mods) return <NoAnswer why={a.why} again={() => void a.load()} />
   if (!a.canEdit || !a.mods) return null
   return (
-    <SettingsCard id="compliance" icon="compliance-settings" title="COMPLIANCE SETTINGS">
-      <div style={about}>
-        Customs is the base of every compliance module, and it needs all four logistics modules. What a module needs is
-        switched on with it. Applies to every user of the organization.
-      </div>
-      <ModuleSwitches a={a} />
+    <div style={{ display: 'contents' }}>
+      {inGroups([...a.flows, ...a.mods]).map(({ group, rows }) => (
+        <SettingsCard key={group.code} id={CARDS[group.code].id} icon={CARDS[group.code].icon} title={group.title}>
+          <div style={about}>{CARDS[group.code].about}</div>
+          <div style={rowsBox}>
+            <Rows rows={rows} a={a} />
+          </div>
+        </SettingsCard>
+      ))}
       {a.node}
-    </SettingsCard>
+    </div>
   )
 }
