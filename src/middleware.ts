@@ -20,11 +20,25 @@ const goesOn = (request: NextRequest, path: string) =>
 const byItself = (headers: Headers) =>
   headers.has('rsc') || (headers.get('sec-fetch-dest') ?? 'document') !== 'document'
 
-/** The same address, with the part of the page that it opens */
-function withPart(request: NextRequest, part: string) {
+/** An address that opens one part of a page names the part: /mylogistics/import-logistics/foreign-inbound?module=FIN */
+function toPart(request: NextRequest) {
   const url = request.nextUrl.clone()
+  const part = missingPart(url.pathname + url.search)
+  if (!part) return null
   for (const [name, value] of new URLSearchParams(part)) url.searchParams.set(name, value)
   return NextResponse.redirect(url)
+}
+
+/** Opens the page of an address. The address is the place of the page in the menu, and the page is where its folder is (docs/adr/0120). */
+function opener(request: NextRequest, headers: Headers) {
+  const path = request.nextUrl.pathname
+  // only the address of a whole page is looked up in the menu (app/(dashboard)/layout.tsx)
+  headers.delete(ADDRESS)
+  if (!byItself(request.headers)) headers.set(ADDRESS, path)
+  const url = request.nextUrl.clone()
+  url.pathname = pageOf(path)
+  const init = { request: { headers } }
+  return () => (url.pathname === path ? NextResponse.next(init) : NextResponse.rewrite(url, init))
 }
 
 /** To the sign-in page; the page that the visitor wanted waits until then. What is fetched by itself does not count. */
@@ -48,15 +62,11 @@ function toWanted(request: NextRequest, path: string, answer: NextResponse) {
 }
 
 /** The addresses the app had before are looked at first: the one of the company ByKONSOL is not the app */
-export const middleware = async (request: NextRequest) => fromOldAddress(request) ?? inApp(request)
+export const middleware = async (request: NextRequest) => fromOldAddress(request) ?? toPart(request) ?? inApp(request)
 
 async function inApp(request: NextRequest) {
   const path = request.nextUrl.pathname
   if (goesOn(request, path)) return NextResponse.next()
-
-  // an address that opens one part of a page names the part: /mylogistics/import-logistics/foreign-inbound?module=FIN
-  const part = missingPart(path + request.nextUrl.search)
-  if (part) return withPart(request, part)
 
   // Per-request nonce for a strict script-src. 'strict-dynamic' trusts scripts loaded by a
   // nonced script (so Next.js's own chunks load), and ignores 'self'/https:/'unsafe-inline' in
@@ -71,18 +81,7 @@ async function inApp(request: NextRequest) {
   // Next.js reads the nonce from this request header and stamps it onto the scripts it renders.
   requestHeaders.set('content-security-policy', csp)
 
-  // only the address of a whole page is looked up in the menu (app/(dashboard)/layout.tsx)
-  requestHeaders.delete(ADDRESS)
-  if (!byItself(request.headers)) requestHeaders.set(ADDRESS, path)
-  // the address is the place of the page in the menu; the page itself is where its folder is (docs/adr/0120)
-  const page = pageOf(path)
-  const goOn = () => {
-    const init = { request: { headers: requestHeaders } }
-    if (page === path) return NextResponse.next(init)
-    const url = request.nextUrl.clone()
-    url.pathname = page
-    return NextResponse.rewrite(url, init)
-  }
+  const goOn = opener(request, requestHeaders)
   let supabaseResponse = goOn()
 
   const supabase = createServerClient(

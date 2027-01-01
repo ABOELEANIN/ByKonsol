@@ -2,15 +2,7 @@
 import { readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { addressHolds } from '@/features/navigation/server'
-import {
-  addressOf,
-  hasPlace,
-  isCurrent,
-  missingPart,
-  pageOf,
-  placesOf,
-  slugOf,
-} from '@/features/navigation/lib/address'
+import { addressOf, isCurrent, missingPart, pageOf, placesOf, slugOf } from '@/features/navigation/lib/address'
 import type { LayoutRow } from '@/features/navigation/lib/menuTree'
 import { through } from '@/infra/http/open'
 
@@ -103,7 +95,6 @@ it('names become words of an address', () => {
   expect(['USERS & LOGINS', 'LD/LM MANAGEMENT', ' AI · LEGAL & REGULATORY ', 'RE-EXPORTS'].map(slugOf)).toEqual([
     ...['users&logins', 'ld-lm-management', 'ai-legal&regulatory', 're-exports'],
   ])
-  expect([hasPlace('/customs/files'), hasPlace('/security')]).toEqual([true, false])
 })
 
 it('a full page load goes through /open, the steps of the sign-in do not', () => {

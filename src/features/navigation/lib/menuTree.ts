@@ -1,6 +1,6 @@
 // The menu as a tree of groups and pages, from the saved layout and the built-in menu. Also used on the server.
 export type NavLink = { href: string; label: string; icon: string; roles: string[] }
-export type NavGroupDef = { key: string; label: string; color: string; items: NavLink[]; parent?: string }
+type NavGroupDef = { key: string; label: string; color: string; items: NavLink[]; parent?: string }
 export type LayoutRow = {
   id: string
   parent_id: string | null

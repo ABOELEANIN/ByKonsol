@@ -7,7 +7,7 @@ import NextLink from 'next/link'
 import { usePathname as useNextPathname, useRouter as useNextRouter } from 'next/navigation'
 import { createContext, useContext, useMemo, type ComponentProps, type ReactNode } from 'react'
 
-export type Addresses = {
+type Addresses = {
   /** page -> address */
   to: (page: string) => string
   /** address -> page */

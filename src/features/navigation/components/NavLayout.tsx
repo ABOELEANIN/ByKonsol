@@ -7,8 +7,8 @@ import { createClient } from '@/infra/supabase/client'
 import { getNavMenu } from '../data/menu'
 import type { LayoutRow } from '../lib/menuTree'
 
-export { buildTree, currentHref } from '../lib/menuTree'
-export type { LayoutRow, NavLink, TreeNode } from '../lib/menuTree'
+export { buildTree } from '../lib/menuTree'
+export type { LayoutRow, NavLink } from '../lib/menuTree'
 
 const CACHE = 'byk-nav-layout'
 const NAV_EVENT = 'byk-nav-layout'

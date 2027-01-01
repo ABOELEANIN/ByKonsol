@@ -19,24 +19,27 @@ import GlobalSearch from '@/shared/ui/GlobalSearch'
 import { TimeZone } from '@/shared/ui/TimeZone'
 import TableKit from '@/shared/ui/TableKit'
 
+/** The code of the two-step sign-in is still to come */
+async function codeWaits(supabase: Awaited<ReturnType<typeof getSignedIn>>['supabase']) {
+  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+  return aal?.nextLevel === 'aal2' && aal.currentLevel !== 'aal2'
+}
+
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { supabase, user } = await getSignedIn()
   if (!user) redirect('/login')
-  {
-    const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
-    if (aal && aal.nextLevel === 'aal2' && aal.currentLevel !== 'aal2') redirect('/mfa')
-  }
+  if (await codeWaits(supabase)) redirect('/mfa')
 
-  const [me, zones, menu, asked] = await Promise.all([getMe(), readMyZone(supabase), menuLayout(supabase), headers()])
+  const [me, zones, menu] = await Promise.all([getMe(), readMyZone(supabase), menuLayout(supabase)])
   if (me?.must_change_password) redirect('/account/password')
 
   // Signed in but no company yet: register one, or say "I already have an account"
   if (!me) redirect('/onboarding')
   // the menu does not have this address, or not any more
-  if (!addressHolds(menu, asked.get(ADDRESS))) notFound()
+  if (!addressHolds(menu, (await headers()).get(ADDRESS))) notFound()
 
   return (
-    <MenuAddresses rows={menu ?? []} role={me.portal_role}>
+    <MenuAddresses rows={menu} role={me.portal_role}>
       <AppShell>
         <TimeZone {...zones} />
         <Sidebar

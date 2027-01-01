@@ -27,8 +27,16 @@ function KeepAddress() {
 }
 
 /** The addresses of the pages for this person. A menu that is saved here changes them at once. */
-export function MenuAddresses({ rows, role, children }: { rows: LayoutRow[]; role: Role | null; children: ReactNode }) {
-  const layout = useNavLayout(rows)
+export function MenuAddresses({
+  rows,
+  role,
+  children,
+}: {
+  rows: LayoutRow[] | null
+  role: Role | null
+  children: ReactNode
+}) {
+  const layout = useNavLayout(rows ?? NONE)
   const value = useMemo(() => {
     const places = placesOf(layout ?? NONE, role)
     return { to: (page: string) => addressOf(places, page), from: pageOf }

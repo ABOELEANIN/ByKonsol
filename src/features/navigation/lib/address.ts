@@ -69,7 +69,7 @@ export function missingPart(address: string): string {
 }
 
 /** Where every line of the menu stands: its href -> its address */
-export type Places = Map<string, string>
+type Places = Map<string, string>
 
 const DIRECTOR = GROUPS.filter(g => g.key === 'director')
 const ownOfDirector = new Set(DIRECTOR.flatMap(g => g.items.map(i => i.href)))
@@ -122,9 +122,6 @@ export function addressOf(places: Places, to: string): string {
     path === page ? LINES.find(l => l.href.includes('?') && pathOf(l.href) === page && asks(l.href, query)) : undefined
   return (places.get(line?.href ?? page) ?? page) + path.slice(page.length) + rest
 }
-
-/** Whether a page has a place in the menu, so that its address follows the menu */
-export const hasPlace = (to: string) => !!lineOf(split(pageOf(to))[0])
 
 /** Whether this is an address of the menu as it is now: an address from before a page was moved is not. */
 export function isCurrent(rows: LayoutRow[], address: string): boolean {
