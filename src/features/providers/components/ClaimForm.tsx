@@ -9,43 +9,51 @@ import { Card, grid, Hint, Table, Value, Word } from '@/shared/ui/register'
 import { providerInvoice, saveInvoice, toInvoice } from '../data/provider'
 import { useChange } from '../hooks/useChange'
 import { useRead } from '../hooks/useRead'
-import { claimToSave, toClaim, type Billable, type Invoice } from '../lib/invoice'
+import { claimToSave, firstShipment, toClaim, type Billable, type Invoice } from '../lib/invoice'
 import { isOver, money, nodeName } from '../lib/provider'
 import { Box, Data, Fact, Money, pad } from './parts'
+import { ShipmentChoice } from './ShipmentChoice'
 
 type Props = {
   claim?: Invoice
   customer: string
-  /** Only the costs of this job are ticked at first */
+  /** The job from which it was opened: its shipment is chosen already */
   job?: string
   close: () => void
   saved: (now: Invoice) => void
 }
 
-/** What is ticked at first: the lines of the draft, else all that was paid for the job or for the customer */
+/** Another shipment: all that was paid for it is ticked */
+function all(jobs: Billable[], shipment: string) {
+  const costs = jobs.filter(j => j.shipment === shipment).flatMap(j => j.costs)
+  const currency = costs[0]?.currency ?? 'EGP'
+  return { shipment, currency, picked: costs.filter(c => c.currency === currency).map(c => c.id) }
+}
+
+/** What is ticked at first: the lines of the draft, else all that was paid for the shipment */
 function start({ claim, customer, job }: Props, jobs: Billable[]) {
   if (claim) {
-    const { id, currency, due_days, note } = claim
+    const { id, shipment, currency, due_days, note } = claim
     return {
-      ...{ id, customer, currency, due_days: String(due_days), note: note ?? '' },
+      ...{ id, customer, shipment, currency, due_days: String(due_days), note: note ?? '' },
       picked: claim.lines.flatMap(l => l.cost ?? []),
     }
   }
-  const all = jobs.flatMap(j => j.costs)
-  const from = job ? jobs.filter(j => j.id === job).flatMap(j => j.costs) : all
-  const currency = [...from, ...all][0]?.currency ?? 'EGP'
-  return { ...{ id: '', customer, currency, due_days: '30', note: '' }, picked: from.map(c => c.id) }
+  return { ...{ id: '', customer, due_days: '30', note: '' }, ...all(jobs, firstShipment(jobs, job)) }
 }
 
 function Editor(p: Props & { jobs: Billable[] }) {
-  const { jobs, close, saved } = p
+  const { close, saved } = p
+  // only shipments for which there is something to claim
+  const jobs = p.jobs.filter(j => j.costs.length)
   const { flash, node } = useToast()
   const { busy, change, db } = useChange(null, flash)
   const [{ picked, ...form }, setForm] = useState(() => start(p, jobs))
+  const its = jobs.filter(j => j.shipment === form.shipment)
   const set = (k: 'currency' | 'due_days' | 'note') => (v: string) => setForm(f => ({ ...f, [k]: v }))
-  const rows = toClaim(jobs, form.currency)
+  const rows = toClaim(its, form.currency)
   const mine = rows.filter(c => picked.includes(c.id))
-  const currencies = [...new Set([form.currency, ...jobs.flatMap(j => j.costs.map(c => c.currency))])].sort()
+  const currencies = [...new Set([form.currency, ...its.flatMap(j => j.costs.map(c => c.currency))])].sort()
   const pick = (id: string) =>
     setForm(f => ({ ...f, picked: f.picked.includes(id) ? f.picked.filter(x => x !== id) : [...f.picked, id] }))
   async function save() {
@@ -58,6 +66,9 @@ function Editor(p: Props & { jobs: Billable[] }) {
   return (
     <Card title="CLAIM REQUEST">
       <div style={{ ...pad, display: 'grid', gap: 16 }}>
+        {jobs.length > 0 && (
+          <ShipmentChoice jobs={jobs} value={form.shipment} set={s => setForm(f => ({ ...f, ...all(jobs, s) }))} />
+        )}
         <div style={grid}>
           <Field label="CURRENCY" required>
             <Select
@@ -76,9 +87,7 @@ function Editor(p: Props & { jobs: Billable[] }) {
         <Hint>Tick what you claim. The amounts are the ones on your receipts, without any addition.</Hint>
       </div>
       {rows.length ? (
-        <Table
-          heads={['', 'SHIPMENT', 'CHARGE', 'PAID AT', 'PAID TO', 'PAYMENT RECEIPT', 'DAY', 'AMOUNT', 'BY THE TARIFF']}
-        >
+        <Table heads={['', 'CHARGE', 'PAID AT', 'PAID TO', 'PAYMENT RECEIPT', 'DAY', 'AMOUNT', 'BY THE TARIFF']}>
           {rows.map(c => (
             <tr key={c.id}>
               <Td>
@@ -89,7 +98,6 @@ function Editor(p: Props & { jobs: Billable[] }) {
                   onChange={() => pick(c.id)}
                 />
               </Td>
-              <Data>{c.ref}</Data>
               <Data>{c.description}</Data>
               <Td>
                 <Word>{nodeName(c.node)}</Word>
@@ -110,6 +118,8 @@ function Editor(p: Props & { jobs: Billable[] }) {
             </tr>
           ))}
         </Table>
+      ) : jobs.length ? (
+        <Empty>Choose the shipment</Empty>
       ) : (
         <Empty>Nothing to claim yet. Write down on the job what you paid for this customer.</Empty>
       )}
@@ -133,7 +143,7 @@ function Editor(p: Props & { jobs: Billable[] }) {
   )
 }
 
-/** The form of a claim request: everything that was paid for the customer and is not claimed yet, to tick */
+/** The form of a claim request: everything that was paid for one shipment of the customer and is not claimed yet, to tick */
 export function ClaimForm(p: Props) {
   const { customer, claim } = p
   const id = claim?.id

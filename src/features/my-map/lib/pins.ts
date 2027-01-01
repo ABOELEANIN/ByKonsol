@@ -1,5 +1,4 @@
 // My MAP: which picture shows a port, a place or a vehicle, on the globe and the flat map. Each is a CSS background.
-import { TRUCKS } from '@/shared/lib/loadTypes'
 import { graphicPicture } from '@/shared/lib/mapPictures'
 import { vehicleName } from '@/shared/lib/vehiclePictures'
 
@@ -36,8 +35,7 @@ export const portSign = (role: keyof typeof SIGNS) => graphicPicture(`pin-port-o
 
 const SHIP = { CONTAINER: 'container', BULK: 'bulk', TANKER: 'tanker', RORO: 'roro' }
 /** A vehicle has the picture of its base code, DEX the van of the couriers; a truck of an unknown type is the long one */
-const truckName = (type: string) =>
-  type === 'DEX' ? 'truck-vnsvcr' : (vehicleName(type) ?? TRUCKS.find(t => t.code === type)?.icon)
+const truckName = (type: string) => (type === 'DEX' ? 'truck-vnsvcr' : vehicleName(type))
 /** A plane, the right kind of truck or the right kind of ship, seen from above with the front up */
 export function vehiclePicture(kind: string, type?: string | null) {
   if (kind === 'FLIGHT') return graphicPicture('plane')

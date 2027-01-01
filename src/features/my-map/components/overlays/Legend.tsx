@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { loadsAmong, trucksAmong } from '@/shared/lib/loadTypes'
+import { loadsAmong, truckLabel, trucksAmong } from '@/shared/lib/loadTypes'
 import { LoadSign } from '@/shared/ui/LoadSign'
+import { BaseName } from '@/shared/ui/VehicleName'
 import { CAT, CAT_ORDER, font } from '../../lib/mapLib'
 import { FLOW_COLOR } from '../../lib/map-helpers'
 import { pinPicture, portSign, vehiclePicture } from '../../lib/pins'
@@ -121,12 +122,18 @@ const Loads = ({ m }: { m: MyMap }) =>
     </span>
   ))
 
+const Thing = ({ picture, children }: { picture: string; children: ReactNode }) => (
+  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+    <span style={{ width: 18, height: 18, background: `${picture} center/100% 100%` }} />
+    {children}
+  </span>
+)
+
 /** What the lines and colours on the map mean */
 export function Legend({ m }: { m: MyMap }) {
   const { narrow, replayOn, flows, shipPorts } = m
   const signs = PORT_ROLES.filter(role => shipPorts.some(p => p.roles.includes(role)))
-  const trucks = trucksAmong(m.ships.map(s => s.truck)).map(t => [vehiclePicture('TRUCK', t.code), t.label])
-  const things = [...signs.map(role => [portSign(role), ROLE_LABEL[role]]), ...THINGS, ...trucks]
+  const things = [...signs.map(role => [portSign(role), ROLE_LABEL[role]]), ...THINGS]
   return (
     <div
       style={{
@@ -166,10 +173,14 @@ export function Legend({ m }: { m: MyMap }) {
       <Ports m={m} />
       <NewLine />
       {things.map(([picture, l]) => (
-        <span key={l} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-          <span style={{ width: 18, height: 18, background: `${picture} center/100% 100%` }} />
+        <Thing key={l} picture={picture}>
           {l}
-        </span>
+        </Thing>
+      ))}
+      {trucksAmong(m.ships.map(s => s.truck?.split('-')[0])).map(base => (
+        <Thing key={base} picture={vehiclePicture('TRUCK', base)}>
+          {truckLabel(base) || <BaseName base={base} />}
+        </Thing>
       ))}
       <NewLine />
       <Loads m={m} />

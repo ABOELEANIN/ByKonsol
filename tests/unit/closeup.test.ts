@@ -339,7 +339,7 @@ describe('the real models', () => {
     // at home the type of the truck is known, whatever it carries
     const known = (vtype: string, units: number, goods = 'Shirts') =>
       modelNames(spec({ kind: 'TRUCK', seed: 1, vtype, cargo: [load(units, goods)] }))[0]
-    expect(['TMN', 'DBB', 'JMB', 'TRO', 'TRC'].map(t => known(t, 1))).toEqual([
+    expect(['PUEGTM-SC42', 'PUEGDB-SC42', 'RTEGJM-DY42', 'TRGCDS-AX03', 'TRGCDV-AX03'].map(t => known(t, 1))).toEqual([
       'truck-puegtm',
       'truck-puegdb',
       'truck-rtegjm',
@@ -347,8 +347,8 @@ describe('the real models', () => {
       'truck-trgcdv',
     ])
     expect(known('DEX', 9)).toBe('truck-vnsvcr')
-    expect(known('DBB', 30)).toBe('truck-puegdb')
-    expect(known('TRC', 3, 'Frozen fish')).toBe('truck-trgcdv')
+    expect(known('PUEGDB-SC42', 30)).toBe('truck-puegdb')
+    expect(known('TRGCDV-AX03', 3, 'Frozen fish')).toBe('truck-trgcdv')
     const planes = (units: number) =>
       [0, 1, 2, 3, 4].map(seed => modelNames(spec({ kind: 'FLIGHT', seed, cargo: [cargo('A', units, 'AIR')] }))[0])
     expect(planes(2)).toContain('plane-turboprop')

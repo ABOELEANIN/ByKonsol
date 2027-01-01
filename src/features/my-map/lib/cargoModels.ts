@@ -83,7 +83,7 @@ export function roomsOf(model: string): Room[] {
   if (model.startsWith('plane-')) return ['DECK', 'BELLY']
   if (model.startsWith('ship-')) return SHIP_ROOMS[model] ? [SHIP_ROOMS[model]] : []
   if (CLOSED.test(model)) return []
-  if (model.startsWith('truck-trci')) return [/sa|tk|tw/.test(model.slice(10)) ? 'C20' : 'C40']
+  if (/^truck-trci/.test(model)) return [/sa|tk|tw/.test(model.slice(10)) ? 'C20' : 'C40']
   return ['FLOOR']
 }
 

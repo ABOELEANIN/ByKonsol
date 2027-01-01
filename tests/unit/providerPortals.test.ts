@@ -12,6 +12,7 @@ import type { Billable, Invoice, Line } from '@/features/providers/lib/invoice'
 import type { Fleet, Home, InvoiceRow, Job, JobRow, Step, Trip, Work } from '@/features/providers/lib/provider'
 import { fakeDb } from './support/fakeDb'
 import { partOf } from './support/part'
+import { chooseVehicle, VEHICLES } from './support/vehicles'
 
 const now = vi.hoisted(() => ({ db: null as unknown, push: vi.fn() }))
 vi.mock('@/infra/supabase/client', () => ({ createClient: () => now.db }))
@@ -40,7 +41,7 @@ const step = (code: string, more: Partial<Step> = {}): Step => ({
 })
 const filed = step('FILED', { id: 7, on: '2026-12-20T08:00:00Z', reference: 'DEC-1', note: 'Green lane', by: 'Mona' })
 const trip = (more: Partial<Trip> = {}): Trip => ({
-  ...{ id: 't1', vehicle: 'v1', plate: 'ABC 123', truck: 'TRC', driver: 'd1', driver_name: 'Omar' },
+  ...{ id: 't1', vehicle: 'v1', plate: 'ABC 123', truck: 'TRGCDV-AX03', driver: 'd1', driver_name: 'Omar' },
   ...{ phone: '+20 100 000', unit: 'CONT-1', planned: '2026-01-05', loaded: null, delivered: null },
   ...{ waybill: null, receiver: null, note: null, ...more },
 })
@@ -53,6 +54,8 @@ const row = (more: Partial<InvoiceRow> = {}): InvoiceRow => ({
     provider: 'Delta Road',
     customer: 'Nile',
     customer_id: 'n',
+    shipment: 's1',
+    ref: 'S-1',
   },
   ...{ issued: '2026-12-01', due: '2026-12-31', late: false, currency: 'EGP', net: 100, tax: 14, total: 114, paid: 0 },
   jobs: [{ id: 'j1', kind: 'TRKR', no: 'TRK-1', ref: 'S-1' }],
@@ -129,12 +132,11 @@ describe('the portal', () => {
   })
 
   const fleet: Fleet = {
-    kinds: ['TRC', 'TRO'],
     trucks: [
       {
         id: 'v1',
         plate: 'ABC 123',
-        truck: 'TRC',
+        truck: 'TRGCDV-AX03',
         kg: 25000,
         until: '2020-01-01',
         active: true,
@@ -149,19 +151,24 @@ describe('the portal', () => {
     ],
   }
   it('keeps the trucks and the drivers', async () => {
-    db({ 'rpc.fn_provider_fleet': fleet, 'rpc.fn_provider_truck_save': 'v3', 'rpc.fn_provider_driver_save': 'd1' })
+    db({
+      'rpc.fn_provider_fleet': fleet,
+      'rpc.fn_provider_truck_save': 'v3',
+      'rpc.fn_provider_driver_save': 'd1',
+      'rpc.fn_vehicles': VEHICLES,
+    })
     const page = await partOf(ProviderPortal, { kind: 'TRKR', home, organization: 'Delta Road' })
     await page.press('TRUCKS & DRIVERS')
     for (const said of ['LICENCE ENDED', 'SWITCHED OFF', 'ON THE ROAD', 'AVAILABLE'])
       expect(page.text()).toContain(said)
     await page.press('+ NEW TRUCK')
     await page.fill('PLATE NUMBER', 'NEW 7')
-    await page.fill('TYPE OF TRUCK', 'TRO')
+    await chooseVehicle(page, 'TRGCDS')
     await page.fill('CARRIES UP TO', '9000')
     await page.press('Can be planned for new trips')
     await page.press('SAVE')
     expect(sent('fn_provider_truck_save')).toEqual({
-      p: { id: '', plate: 'NEW 7', truck: 'TRO', kg: '9000', until: '', active: 'false', note: '' },
+      p: { id: '', plate: 'NEW 7', truck: 'TRGCDS-AX03', kg: '9000', until: '', active: 'false', note: '' },
     })
     await page.press('+ NEW DRIVER')
     await page.fill('NAME', 'Hany')
@@ -262,7 +269,7 @@ describe('a job', () => {
   }))
   const truck = { kg: null, until: null, note: null, on_road: false }
   const trucks = [
-    { ...truck, id: 'v1', plate: 'ABC 123', truck: 'TRC', active: false },
+    { ...truck, id: 'v1', plate: 'ABC 123', truck: 'TRGCDV-AX03', active: false },
     { ...truck, id: 'v2', plate: 'XYZ 9', truck: null, active: true },
   ]
   it('of a trucker: trips are planned, changed and deleted before they are loaded', async () => {
@@ -358,13 +365,13 @@ const paper = (more: Partial<Invoice>) =>
   partOf(InvoicePage, { first: invoice(more), above: ['/provider', 'SERVICE PROVIDER'] })
 const billable: Billable[] = [
   {
-    ...{ id: 'j1', no: 'TRK-1', ref: 'S-1', status: 'DONE', invoiced: 'INV-0' },
+    ...{ id: 'j1', shipment: 's1', no: 'TRK-1', ref: 'S-1', status: 'DONE', invoiced: 'INV-0' },
     prices: [
       ...[
         {
           key: 'a',
           name: 'Truck',
-          code: 'TRC',
+          code: 'TRGCDV-AX03',
           basis: 'TRUCK',
           price: 100,
           quantity: 2,
@@ -375,7 +382,7 @@ const billable: Billable[] = [
     ],
     costs: [],
   },
-  { id: 'j2', no: 'TRK-2', ref: 'S-2', status: 'DONE', invoiced: null, prices: [], costs: [] },
+  { id: 'j2', shipment: 's2', no: 'TRK-2', ref: 'S-2', status: 'DONE', invoiced: null, prices: [], costs: [] },
 ]
 
 describe('an invoice', () => {
@@ -465,7 +472,7 @@ describe('an invoice', () => {
     expect(page.button('+ MONEY RECEIVED')).toBeUndefined()
   })
 
-  it('is new: the customer first, then the lines of its jobs', async () => {
+  it('is new: the customer first, then one shipment, whose jobs bring their lines', async () => {
     db({
       ...{ 'rpc.fn_provider_to_invoice': billable, 'rpc.fn_provider_invoice_save': 'i5' },
       'rpc.fn_provider_invoice': invoice({ id: 'i5' }),
@@ -474,9 +481,11 @@ describe('an invoice', () => {
     const page = await partOf(NewInvoice, { customers, customer: 'n', job: 'j1', back: '/provider/trucker' })
     expect(page.at.querySelectorAll('[aria-label=Service]').length).toBe(1)
     expect(page.text()).toContain('200.00 EGP')
+    expect(page.box('SHIPMENT').value).toBe('s1')
+    expect(page.at.querySelector('option[value=s1]')?.textContent).toBe('S-1 · (INV-0)')
+    expect(page.at.querySelector('option[value=j2]')).toBeNull() // the job of another shipment is not offered
     await page.fill('ADD A JOB', 'j1')
     expect(page.text()).toContain('This job is on an invoice already')
-    await page.fill('ADD A JOB', 'j2')
     await page.press('+ ADD ITS LINES')
     expect(page.at.querySelectorAll('[aria-label=Service]').length).toBe(2)
     await page.type('150', '[aria-label=Price]')
@@ -484,15 +493,22 @@ describe('an invoice', () => {
     await page.press('DELETE')
     expect(page.at.querySelectorAll('[aria-label=Service]').length).toBe(1)
     await page.press('SAVE THE DRAFT')
+    expect(sent('fn_provider_invoice_save')).toMatchObject({ p: { shipment: 's1', lines: [{ job: 'j1' }] } })
     expect(now.push).toHaveBeenCalledWith('/provider/invoices/i5')
+    await page.fill('SHIPMENT', 's2') // another shipment: the lines of the first one go
+    await page.press('SAVE THE DRAFT')
+    expect(sent('fn_provider_invoice_save')).toMatchObject({ p: { shipment: 's2', lines: [{ job: 'j2' }] } })
+    await page.fill('SHIPMENT', 's1') // it is invoiced already: nothing comes by itself
+    expect(page.text()).toContain('No lines yet')
     await page.press('CANCEL')
     expect(now.push).toHaveBeenCalledWith('/provider/trucker')
     await page.fill('CUSTOMER', 'm')
-    expect(page.text()).toContain('No lines yet')
+    expect(page.box('SHIPMENT').value).toBe('')
+    expect(page.button('SAVE THE DRAFT')?.disabled).toBe(true)
   })
 
   it('that cannot be saved stays as it was typed; jobs that cannot be read say why', async () => {
-    db({ 'rpc.fn_provider_to_invoice': [], 'rpc.fn_provider_invoice_save': refused('Enter a line') })
+    db({ 'rpc.fn_provider_to_invoice': [billable[1]], 'rpc.fn_provider_invoice_save': refused('Enter a line') })
     const one = { customers: [{ id: 'n', name: 'Nile' }], back: '/provider' }
     const page = await partOf(NewInvoice, one)
     await page.fill('INVOICE NUMBER', 'A-1')

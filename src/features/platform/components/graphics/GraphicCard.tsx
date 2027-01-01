@@ -3,6 +3,7 @@ import { useLocale, useT } from '@/infra/i18n/client'
 import { Badge, Btn, C, exo } from '@/shared/ui/kit'
 import type { OwnIconRow } from '../../hooks/useIconLibrary'
 import type { Graphic } from '../../lib/graphics'
+import { vehicleTitle } from '../../lib/vehicleGroups'
 import { countryName } from '../../lib/countryName'
 
 type Props = {
@@ -12,6 +13,10 @@ type Props = {
   onUpload: () => void
   onRemove: () => void
 }
+
+/** A vehicle is saved by its code and description, such as RTGCBX-DRY BOX TRUCK.webp */
+const fileName = ({ vehicle, file = '' }: Graphic) =>
+  vehicle ? vehicleTitle(vehicle).replace(/\s*[/\\:]\s*/g, '-') + file.slice(file.lastIndexOf('.')) : ''
 
 function Actions({ graphic: g, own, busy, onUpload, onRemove }: Props) {
   const t = useT()
@@ -28,7 +33,11 @@ function Actions({ graphic: g, own, busy, onUpload, onRemove }: Props) {
         </Btn>
       )}
       {g.file && (
-        <a href={g.file} download style={{ fontFamily: exo, fontSize: 12, fontWeight: 600, color: C.blue, padding: 6 }}>
+        <a
+          href={g.file}
+          download={fileName(g)}
+          style={{ fontFamily: exo, fontSize: 12, fontWeight: 600, color: C.blue, padding: 6 }}
+        >
           {t('DOWNLOAD')}
         </a>
       )}
@@ -59,7 +68,7 @@ export function GraphicCard({ graphic: g, own, busy, onUpload, onRemove }: Props
       />
       <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, lineHeight: 1.5, flex: 1, overflowWrap: 'anywhere' }}>
         <div translate="no" style={{ color: C.text, fontWeight: 600 }}>
-          {g.name}
+          {g.vehicle ? vehicleTitle(g.vehicle, t) : g.name}
         </div>
         {label && <div>{label}</div>}
         {own?.note && <div style={{ color: C.muted }}>{own.note}</div>}

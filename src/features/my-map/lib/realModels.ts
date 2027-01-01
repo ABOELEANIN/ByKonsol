@@ -1,6 +1,5 @@
 // My MAP close-up: the real-looking models of the owner (public/models/v1, metres, front towards +z).
 // Which model shows a carrier or place, and loading it once.
-import { TRUCKS as TYPES } from '@/shared/lib/loadTypes'
 import { vehicleFile } from '@/shared/lib/vehiclePictures'
 import { loadNames, natureOf } from './cargoModels'
 import type { W3CargoItem, W3CloseUp } from './closeupScene'
@@ -46,9 +45,7 @@ const TRUCKS: [string, (l: Load) => boolean][] = [
 const shared = <V>(all: V[]) => (new Set(all).size === 1 ? all[0] : null)
 
 /** A vehicle whose type is known has its own model, or the nearest one, whatever it carries; DEX is the van of the couriers */
-const ownModel = (type: string) =>
-  vehicleFile(type === 'DEX' ? 'VNSVCR' : type) ??
-  vehicleFile(TYPES.find(t => t.code === type)?.icon.replace('truck-', ''))
+const ownModel = (type: string) => vehicleFile(type === 'DEX' ? 'vnsvcr' : type)
 
 function truckFor({ cargo, vtype, seed = 0 }: W3CloseUp) {
   const own = ownModel(vtype || '')

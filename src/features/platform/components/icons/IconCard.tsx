@@ -3,6 +3,7 @@ import { useT } from '@/infra/i18n/client'
 import { AppIcon } from '@/shared/ui/PageIcon'
 import { pictureOf } from '@/shared/ui/iconMap'
 import { Badge, Btn, C, exo } from '@/shared/ui/kit'
+import { vehicleTitle } from '../../lib/vehicleGroups'
 import type { IconEntry } from '../../lib/iconUses'
 import type { OwnIconRow } from '../../hooks/useIconLibrary'
 
@@ -43,6 +44,24 @@ function OnBoth({ icon, empty }: { icon: IconEntry; empty: boolean }) {
   )
 }
 
+/** The name and where the icon stands; a vehicle goes by its code and description */
+function Words({ icon, note }: { icon: IconEntry; note?: string | null }) {
+  const t = useT()
+  const places = icon.vehicle ? [] : [...new Set(icon.uses.map(u => u.place))]
+  return (
+    <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, lineHeight: 1.5, flex: 1, overflowWrap: 'anywhere' }}>
+      <div translate="no" style={{ color: C.text, fontWeight: 600 }}>
+        {icon.vehicle ? vehicleTitle(icon.vehicle, t) : icon.name}
+      </div>
+      {places.map(place => {
+        const labels = icon.uses.filter(u => u.place === place && u.label).map(u => t(u.label!))
+        return <div key={place}>{[t(place), labels.join(', ')].filter(Boolean).join(': ')}</div>
+      })}
+      {note && <div style={{ color: C.muted }}>{note}</div>}
+    </div>
+  )
+}
+
 export function IconCard({
   icon,
   own,
@@ -57,7 +76,6 @@ export function IconCard({
   busy: boolean
 }) {
   const t = useT()
-  const places = [...new Set(icon.uses.map(u => u.place))]
   const wanted = icon.needed && !own
   return (
     <li
@@ -73,16 +91,7 @@ export function IconCard({
       }}
     >
       <OnBoth icon={icon} empty={!own && !pictureOf(icon.name)} />
-      <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, lineHeight: 1.5, flex: 1 }}>
-        <div translate="no" style={{ color: C.text, fontWeight: 600 }}>
-          {icon.name}
-        </div>
-        {places.map(place => {
-          const labels = icon.uses.filter(u => u.place === place && u.label).map(u => t(u.label!))
-          return <div key={place}>{[t(place), labels.join(', ')].filter(Boolean).join(': ')}</div>
-        })}
-        {own?.note && <div style={{ color: C.muted }}>{own.note}</div>}
-      </div>
+      <Words icon={icon} note={own?.note} />
       <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
         <Btn small variant={wanted ? 'solid' : 'ghost'} onClick={onUpload} disabled={busy}>
           {t(wanted ? 'UPLOAD' : 'REPLACE')}

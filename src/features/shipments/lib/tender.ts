@@ -132,7 +132,7 @@ const ticked = (f: TenderForm, kind: string) =>
 export const itemsOf = (f: TenderForm) => ticked(f, 's:')
 export const providersOf = (f: TenderForm) => ticked(f, 'p:')
 
-/** One price of a rate in words, with what it is for: "TMN 3,000 EGP" */
+/** One price of a rate in words, with what it is for: "PUEGTM-SC42 3,000 EGP" */
 const shortPrice = (p: Price) => [scopeOf(p), amountOf(p)].filter(Boolean).join(' ')
 /** The prices of a rate, for the list to choose from; a long list says how many it has */
 export const pricesSaid = (r: Rate) =>

@@ -1,3 +1,5 @@
+import { isVehicle } from '@/shared/lib/vehicles'
+import { VehicleCarries, VehicleName } from '@/shared/ui/VehicleName'
 import { LoadSign } from '@/shared/ui/LoadSign'
 import { COMPARED_IN, money } from '../../lib/comparison'
 import type { LoadOffer, RequestFacts, Used } from '../../lib/load'
@@ -62,8 +64,18 @@ export function UsedEquipment({ used }: { used: Used[] }) {
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 24px', fontFamily: font, fontSize: 14 }}>
       {used.map(u => (
-        <span key={u.code} translate="no" style={{ color: 'var(--byk-text)', fontWeight: 600 }}>
-          <LoadSign load={u.code} /> {`${u.qty.toLocaleString('en-US')} / ${u.code}`}
+        <span key={u.code} style={{ color: 'var(--byk-text)' }}>
+          <span translate="no" style={{ fontWeight: 600 }}>
+            <LoadSign load={u.code} /> {`${u.qty.toLocaleString('en-US')} / ${u.code}`}
+          </span>
+          {isVehicle(u.code) && (
+            <span style={{ ...dim, display: 'block' }}>
+              <VehicleName code={u.code} />
+              <span style={{ display: 'block' }}>
+                <VehicleCarries code={u.code} />
+              </span>
+            </span>
+          )}
         </span>
       ))}
     </div>

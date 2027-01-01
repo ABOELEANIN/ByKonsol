@@ -9,8 +9,8 @@ import { pictureOf } from '@/shared/ui/iconMap'
 
 it('a variant code has the pictures of its base code, a new vehicle those of its family or class', () => {
   expect(['RTGCCS-DY42', 'RTGCCS', 'rtgccs'].map(vehicleFile)).toEqual(Array(3).fill('truck-rtgccs'))
-  expect(['RTGCXX-DY42', 'RTGC', 'RTXXXX'].map(vehicleFile)).toEqual(['truck-rtgcbx', 'truck-rtgcbx', 'truck-rtegjm'])
-  const classes = ['truck-puegtm', 'truck-vnsvmw', 'truck-rtegjm', 'truck-trgcdv', 'truck-turdst']
+  expect(['RTGCXX-DY42', 'RTGC', 'RTXXXX'].map(vehicleFile)).toEqual(['truck-rtgcbx', 'truck-rtgcbx', 'truck-rtgcbx'])
+  const classes = ['truck-pugcst', 'truck-vngcpv', 'truck-rtgcbx', 'truck-trgcdv', 'truck-turdst']
   expect(['PU', 'VN', 'RT', 'TR', 'TU'].map(vehicleFile)).toEqual(classes)
 })
 

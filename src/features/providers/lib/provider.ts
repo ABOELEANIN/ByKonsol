@@ -137,6 +137,9 @@ export type InvoiceRow = {
   provider: string
   customer: string
   customer_id: string
+  /** The one shipment that it is for */
+  shipment: string
+  ref: string
   issued: string | null
   due: string | null
   late: boolean
@@ -260,7 +263,7 @@ export type Driver = {
   active: boolean
   on_road: boolean
 }
-export type Fleet = { trucks: Truck[]; drivers: Driver[]; kinds: string[] }
+export type Fleet = { trucks: Truck[]; drivers: Driver[] }
 
 export type Work = {
   module: string

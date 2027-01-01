@@ -1,6 +1,6 @@
 # Data dictionary
 
-ISO/IEC 11179. Made from the descriptions in the database (`COMMENT ON`) after migration `20270103090000_taxes_of_exports_and_their_currency` by `npm run db:docs`. Do not edit by hand: change the
+ISO/IEC 11179. Made from the descriptions in the database (`COMMENT ON`) after migration `20270103100000_billing_party_of_an_order` by `npm run db:docs`. Do not edit by hand: change the
 description in a migration and make it again.
 
 - Table level (this page): every table and view in the business schemas. 672 of 681 have a description.
@@ -425,6 +425,8 @@ description in a migration and make it again.
 | `md.tax_code`        | table | Tax codes used on items and invoices (e-invoice and VAT codes).                                                                                                         |
 | `md.unl`             | table | UN/LOCODE (master-data list UNL)                                                                                                                                        |
 | `md.uom`             | table | UNIT OF MEASURE (master-data list UOM)                                                                                                                                  |
+| `md.vfm`             | table | VEHICLE FAMILY (master-data list VFM)                                                                                                                                   |
+| `md.vhc`             | table | VEHICLE (master-data list VHC)                                                                                                                                          |
 
 ## ops
 
@@ -448,7 +450,7 @@ description in a migration and make it again.
 | `ops.compliance_rule`         | table | The rules that Compliance Tests check: formula, rounding, source, who decides, and what no test covers yet.                                                                                            |
 | `ops.compliance_run`          | table | Each run with the versions it was made with, the check of the report itself, the release gate and the review by another person.                                                                        |
 | `ops.compliance_test`         | table | The list of tests that may be asked for. Nothing else can be run.                                                                                                                                      |
-| `ops.consignment_unit`        | table | One row for each container or truck of a shipment. Of a truck (unit_type TRAILER) container_no is the truck number and size_type its type: DBB, JMB, TRC.                                              |
+| `ops.consignment_unit`        | table | One row for each container or truck of a shipment. Of a truck (unit_type TRAILER) container_no is the truck number and size_type its variant code: PUEGDB-SC42, TRTCRF-AX03.                           |
 | `ops.contract`                | table | Contracts with shipping lines, ports and forwarders, and published tariffs (tenant_id empty: every organization may use them).                                                                         |
 | `ops.contract_level`          | table | What a service provider promised: within how many days, and for how many of a hundred shipments. What happened is worked out from the shipments and is never typed in.                                 |
 | `ops.contract_price`          | table | What a contract charges for freight, clearance, insurance, storage and other work, and which kind of cost it is in the landed cost.                                                                    |

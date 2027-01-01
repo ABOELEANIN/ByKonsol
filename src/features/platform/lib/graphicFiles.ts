@@ -1,6 +1,4 @@
 // The files in public/ that APP GRAPHICS SETTINGS lists beside the pictures of the map. A test compares both.
-import { drawnVehicles } from '@/shared/lib/vehiclePictures'
-
 /** Name of the group, kind, and the models of that kind */
 export const MODELS: [string, string, string][] = [
   [
@@ -9,13 +7,6 @@ export const MODELS: [string, string, string][] = [
     'container-feeder container-large bulk general-cargo reefer roro tanker-oil tanker-gas river-barge',
   ],
   ['PLANES', 'plane', 'freighter-large freighter-twin freighter-narrow passenger-wide turboprop'],
-  [
-    'TRUCKS',
-    'truck',
-    drawnVehicles()
-      .map(n => n.slice(6))
-      .join(' '),
-  ],
   ['Rail', 'train', 'locomotive container-wagon'],
   [
     'PLACES',
