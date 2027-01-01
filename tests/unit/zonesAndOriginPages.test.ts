@@ -100,13 +100,13 @@ describe('free and economic zones', () => {
   }
   const zones = async (home: Partial<Home> = {}, tab = '') => {
     server.answers['rpc.fn_zone_home'] = { ...HOME, ...home }
-    page = await partOf(ZonesClient, {})
+    page = await partOf(ZonesClient, { zone: 'FREE_ZONE' as const })
     if (tab) await page.press(tab)
   }
 
   it('says why nothing can be shown, and asks again', async () => {
     server.answers['rpc.fn_zone_home'] = NO
-    page = await partOf(ZonesClient, {})
+    page = await partOf(ZonesClient, { zone: 'FREE_ZONE' as const })
     expect(page.text()).toContain('Not allowed')
     server.answers['rpc.fn_zone_home'] = { ...HOME, periods: [], certificates: [], rules: [], unlicensed: [] }
     await page.press('TRY AGAIN')
@@ -211,14 +211,17 @@ describe('free and economic zones', () => {
     })
   })
 
-  it('a lot that is used up since stays shown on its certificate; another zone starts without parts', async () => {
+  it('a lot that is used up since stays shown on its certificate; without lots there is no foreign part', async () => {
     await zones({}, 'COMPONENT CERTIFICATES')
     await page.press('EDIT')
     const lot = page.at.querySelector<HTMLSelectElement>('td select')
     expect([lot?.value, lot?.selectedOptions[0]?.textContent]).toEqual(['DYE|USED', 'DYE · USED'])
     await page.press('REMOVE')
     expect(page.text()).toContain('No parts yet.')
-    await page.fill('ZONE', 'FREE_ZONE')
+    await page.leave()
+    await zones({ lots: [] }, 'COMPONENT CERTIFICATES')
+    await page.press('EDIT')
+    await page.press('REMOVE')
     expect(page.text()).toContain('There are no goods in custody in this zone.')
     expect(page.button('+ FOREIGN PART')?.disabled).toBe(true)
   })
@@ -314,12 +317,11 @@ describe('free and economic zones', () => {
     await search('ADD GOODS', 'yarn', 'YARN')
     await page.press('DYE ×')
     await page.fill('KIND OF ZONE', 'PRIVATE')
-    await page.fill('ZONE', 'ECONOMIC_ZONE')
     await page.fill('CUSTOMS OFFICE', 'Suez')
     await page.fill('VALID TO', '2028-01-01')
     await page.press('SAVE')
     expect(sent('fn_zone_licence_save').p).toMatchObject({
-      ...{ id: 'l1', goods: ['YARN'], zone_kind: 'PRIVATE', regime: 'ECONOMIC_ZONE', customs_office: 'Suez' },
+      ...{ id: 'l1', goods: ['YARN'], zone_kind: 'PRIVATE', regime: 'FREE_ZONE', customs_office: 'Suez' },
       valid_to: '2028-01-01',
     })
     await page.press('+ NEW LICENCE')
@@ -336,7 +338,6 @@ describe('free and economic zones', () => {
     expect(sent('fn_zone_rule_end')).toEqual({ p_rule: 'r1', p_last_day: '2026-12-31' })
     await page.press('+ NEW RULE')
     await page.fill('LEGAL SOURCE', 's1')
-    await page.fill('ZONE', 'FREE_ZONE')
     await page.fill('VALID FROM', '2027-01-01')
     await page.fill('NOTE', 'New law')
     await page.press('The law counts')

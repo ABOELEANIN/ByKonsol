@@ -61,7 +61,13 @@ describe('CUSTOMS PROFILE', () => {
     await open(profile())
     for (const words of ['LLC · Limited', 'FZN · Nasr City', 'Free zone', 'Not answered yet', 'Trusted trader'])
       expect(page.text()).toContain(words)
-    for (const words of ['Sold', 'Licence of the zone', 'Z-7', '50,000 EGP', 'No other procedure is authorized yet.'])
+    for (const words of [
+      'Sold',
+      'Licence of the free zone',
+      'Z-7',
+      '50,000 EGP',
+      'No other procedure is authorized yet.',
+    ])
       expect(page.text()).toContain(words)
   })
   it('adds a registration and ends one with a reason', async () => {

@@ -23,7 +23,9 @@ const SUBJECTS = {
   'Paid duty, guarantees and claims':
     'cst.claim cst.claim_event cst.claim_file cst.claim_line cst.compliance_setting cst.export_receipt cst.guarantee cst.guarantee_move cst.guarantee_request cst.quality_rejection cst.refused_goods_rule cst.regime_pair cst.rejection_settlement cst.return_departure cst.return_export cst.support_programme cst.support_rate cst.trademark cst.trademark_rate',
   'Custody and zones':
-    'cst.component_certificate cst.component_line cst.component_tax cst.custody_count cst.custody_period cst.valuation_rule cst.zone_licence cst.zone_licence_goods cst.zone_move cst.zone_order',
+    'cst.component_certificate cst.component_line cst.component_tax cst.custody_count cst.custody_period cst.valuation_rule cst.zone_approval cst.zone_entry cst.zone_entry_goods cst.zone_fee cst.zone_licence cst.zone_licence_goods cst.zone_move cst.zone_order cst.zone_outside cst.zone_outside_move',
+  'Economic zones':
+    'cst.ez_approval cst.ez_certificate cst.ez_certificate_line cst.ez_certificate_tax cst.ez_count cst.ez_entry cst.ez_entry_goods cst.ez_fee cst.ez_licence cst.ez_licence_goods cst.ez_move cst.ez_order cst.ez_outside cst.ez_outside_move cst.ez_period cst.ez_valuation_rule',
   'Industrial control':
     'cst.bom_use cst.loss_kind cst.loss_treatment cst.making_move cst.making_order cst.norm cst.norm_dispute cst.norm_dispute_event cst.norm_line cst.paper',
   'Industrial development':

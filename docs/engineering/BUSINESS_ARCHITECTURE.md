@@ -49,7 +49,7 @@ flowchart TB
 | DRW  | Drawback                    | Which paid duty do exports prove?                              | `/customs/claims`, `/customs/custody`               |
 | TAD  | Temporary admission         | Which duty is suspended, until when, and what is covered?      | `/customs/custody`, `/customs/obligations`          |
 | FZN  | Free zone                   | What is in the zone, and what does a sale to the country cost? | `/customs/zones`                                    |
-| EZN  | Economic zone               | The same, with the rules of economic zones                     | `/customs/zones`                                    |
+| EZN  | Economic zone               | The same, with the rules of economic zones                     | `/customs/economic-zones`                           |
 | TMP  | Temporary import            | What does a machine cost each month, and when must it leave?   | `/customs/claims`, `/customs/obligations`           |
 | IDA  | Industrial development      | What may be made, and what may be imported for it?             | `/customs/ida`                                      |
 | ICA  | Industrial control          | How much material may a product use, and how much was used?    | `/customs/ica`                                      |

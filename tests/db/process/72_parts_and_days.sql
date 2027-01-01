@@ -1,6 +1,6 @@
 -- Release 40: an order in a zone that is finished in parts, and container days that raise the landed cost by themselves.
 set client_min_messages = warning;
-create function t.part_sql(no text, produced numeric, qty numeric, more jsonb default '{}') returns text language sql stable as $$ select format('select public.fn_zone_order_part(%L)',
+create function t.part_sql(no text, produced numeric, qty numeric, more jsonb default '{}') returns text language sql stable as $$ select format('select public.fn_ez_order_part(%L)',
   jsonb_build_object('id', t.order_id(no), 'produced', produced, 'day', current_date, 'materials', jsonb_build_array(jsonb_build_object('item_code', 'C-MAT', 'lot_no', 'PT-1/1', 'qty', qty))) || more) $$;
 set role authenticated;
 select t.as_person('manager');
@@ -17,7 +17,7 @@ select t.refused('parts', 'all of the material is the end of the order, not a pa
 select t.refused('parts', 'a part of an order that does not exist', t.part_sql('NONE', 1, 1), 'Order not found');
 select t.ok('parts', 'a refused part leaves nothing behind', t.place('PT-1/1') = '{1000,400,600,0,0}' and t.order_row('PT/1') is null, t.place('PT-1/1')::text);
 reset role;
-select t.breaks('deliver a part of an order', 'manager', t.part_sql('PT', 190, 200), 'cst.zone_move', t.making_tables());
+select t.breaks('deliver a part of an order', 'manager', t.part_sql('PT', 190, 200), 'cst.ez_move', t.making_tables());
 set role authenticated;
 select t.as_person('manager');
 select t.ok('works', 'a part is in the products, the rest stays in work', t.place('PT-1/1') = '{1000,400,400,200,0}' and t.order_row('PT/1') ->> 'status' = 'FINISHED' and (t.order_row('PT/1') ->> 'produced')::numeric = 190 and t.order_row('PT') ->> 'status' = 'OPEN', t.place('PT-1/1')::text);
@@ -38,9 +38,9 @@ do $$ begin perform t.do(t.order_step('PT/2', 'BACK', '{"note": "Counted wrong"}
 select t.ok('parts', 'a part that is opened again is in work, and the order expects it again', t.place('PT-1/1') = '{800,400,400,0,0}' and (t.order_row('PT') ->> 'in_parts')::numeric = 190, t.place('PT-1/1')::text);
 select t.refused('parts', 'a part is not divided again', t.part_sql('PT/2', 10, 10), 'not divided again');
 do $$ begin perform t.do(t.order_step('PT/2', 'FINISH', jsonb_build_object('produced', 96, 'day', current_date))); perform t.do(t.order_step('PT', 'FINISH', jsonb_build_object('produced', 290, 'day', current_date))); end $$;
-select t.ok('parts', 'the last part finishes the order, and nothing is counted twice', t.place('PT-1/1') = '{800,400,0,400,0}' and (select sum((o ->> 'produced')::numeric) = 576 from jsonb_array_elements(public.fn_zone_making() -> 'orders') o where o ->> 'order_no' in ('PT', 'PT/1', 'PT/2')), t.place('PT-1/1')::text);
+select t.ok('parts', 'the last part finishes the order, and nothing is counted twice', t.place('PT-1/1') = '{800,400,0,400,0}' and (select sum((o ->> 'produced')::numeric) = 576 from jsonb_array_elements(public.fn_ez_making() -> 'orders') o where o ->> 'order_no' in ('PT', 'PT/1', 'PT/2')), t.place('PT-1/1')::text);
 select t.refused('parts', 'a finished order has no more parts', t.part_sql('PT', 1, 1), 'not possible now');
-select t.ok('parts', 'the industrial figures see every part with its own material', (select count(*) = 3 and sum(m.q) = 600 from (select o.order_no, sum(case x.kind when 'ISSUE' then x.qty else -x.qty end) as q from cst.zone_order o join cst.zone_move x on x.order_id = o.id where o.order_no like 'PT%' group by 1) m));
+select t.ok('parts', 'the industrial figures see every part with its own material', (select count(*) = 3 and sum(m.q) = 600 from (select o.order_no, sum(case x.kind when 'ISSUE' then x.qty else -x.qty end) as q from cst.ez_order o join cst.ez_move x on x.order_id = o.id where o.order_no like 'PT%' group by 1) m));
 select t.as_person('purchaser');
 select t.refused('no right', 'an internal user delivers a part', t.part_sql('PT', 1, 1), 'Only a manager');
 select t.as_person('other_manager');

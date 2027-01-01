@@ -873,3 +873,30 @@ fn_regime_home(p_code text)>jsonb
 fn_same_goods_save(p jsonb)>uuid
 fn_trn_save(p jsonb)>uuid
 fn_trn_step(p jsonb)>bigint
+fn_zone_register()>jsonb
+fn_zone_entry_save(p jsonb)>uuid
+fn_zone_approval_save(p jsonb)>uuid
+fn_zone_outside_save(p jsonb)>uuid
+fn_zone_fee_save(p jsonb)>uuid
+fn_ez_certificate_save(p jsonb)>uuid
+fn_ez_certificate_step(p jsonb)>void
+fn_ez_home()>jsonb
+fn_ez_period_close(p_period uuid, p_reference text)>void
+fn_ez_period_lines(p_period uuid)>jsonb
+fn_ez_period_reopen(p_period uuid, p_reason text)>void
+fn_ez_period_save(p jsonb)>uuid
+fn_ez_rule_end(p_rule uuid, p_last_day date)>void
+fn_ez_rule_save(p jsonb)>uuid
+fn_ez_licence_save(p jsonb)>uuid
+fn_ez_making()>jsonb
+fn_ez_move_save(p jsonb)>bigint
+fn_ez_move_undo(p_move bigint, p_reason text)>void
+fn_ez_order_part(p jsonb)>uuid
+fn_ez_order_save(p jsonb)>uuid
+fn_ez_order_step(p jsonb)>void
+fn_ez_register()>jsonb
+fn_ez_entry_save(p jsonb)>uuid
+fn_ez_approval_save(p jsonb)>uuid
+fn_ez_outside_save(p jsonb)>uuid
+fn_ez_fee_save(p jsonb)>uuid
+fn_transfer_approve(p jsonb)>void

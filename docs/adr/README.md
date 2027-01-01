@@ -109,5 +109,6 @@ supersedes it.
 | [0101](0101-temporary-admission-until-customs-releases-it.md)        | Temporary admission stays open until customs releases it                                                                        | Accepted |
 | [0102](0102-bonded-warehouses-and-transit-have-their-own-page.md)    | Bonded warehouses and transit have a switch and a page of their own                                                             | Accepted |
 | [0103](0103-exports-and-goods-that-come-back-have-pages.md)          | Exports, goods abroad for a time, re-exports and re-imports have pages, and returns cross the customs border                    | Accepted |
+| [0104](0104-free-zones-and-economic-zones-are-two-sets.md)           | Free zones and economic zones are two complete sets of tables, functions and pages                                              | Accepted |
 
 Template: copy [`template.md`](template.md).

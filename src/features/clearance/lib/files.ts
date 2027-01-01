@@ -3,7 +3,7 @@ import type { FieldSpec, Values } from '@/features/customs/fields'
 import type { Opt } from '@/features/industrial/parts'
 import type { Paper } from '@/shared/lib/papers'
 import type { Check } from './checks'
-import type { Permit } from './permit'
+import type { Permit, Transfer } from './permit'
 import type { Whole } from './whole'
 import { PLACES, PURPOSES, ROUTES, STAGES, USES } from './words'
 
@@ -115,6 +115,8 @@ export type CustomsFile = {
   procedure?: { code: string; confirmed: boolean } | null
   /** Only when a zone is on one side of the movement */
   permit?: Permit | null
+  /** Only for goods that go from one zone to another */
+  transfer?: Transfer | null
   /** The whole file of the shipment, above its parts */
   whole?: Whole | null
   checks: Check[]
@@ -335,7 +337,7 @@ export const MODULE_PAGES: Record<string, string> = {
   DRW: '/customs/claims',
   TAD: '/customs/custody',
   FZN: '/customs/zones',
-  EZN: '/customs/zones',
+  EZN: '/customs/economic-zones',
   BWH: '/customs/warehouses',
   TRN: '/customs/transit',
   EXF: '/customs/exports',

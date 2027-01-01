@@ -56,6 +56,7 @@ const SCREENS: Record<string, string[]> = {
       '/customs/settlements',
       '/customs/yearly',
       '/customs/zones',
+      '/customs/economic-zones',
       '/customs/warehouses',
       '/customs/transit',
       '/customs/exports',
@@ -7761,15 +7762,14 @@ test.describe('customs with a second person', () => {
       (select l.id from cst.declaration_line l join cst.declaration d on d.id = l.declaration_id where d.declaration_no = '${no}');
     with s as (insert into cst.reg_source (module, jurisdiction, authority, regulation, says)
       values ('EZN', 'EG', 'Zone', 'Law ${no}', 'Only for the test') returning id)
-    insert into cst.valuation_rule (regime, jurisdiction, basis, source_id, effective_from)
+    insert into cst.ez_valuation_rule (regime, jurisdiction, basis, source_id, effective_from)
       select 'ECONOMIC_ZONE', 'EG', 'FOREIGN_PARTS', id, '2020-01-01' from s on conflict do nothing`)
     screenSql(`update cst.compliance_setting set two_people = true where true`)
     await signIn(page, 'manager')
-    await page.goto('/customs/zones')
+    await page.goto('/customs/economic-zones')
 
     // the period: 98 of 100 are found, which needs a reason, and another person closes it
     await main.getByRole('button', { name: '+ NEW PERIOD' }).click()
-    await field('REGIME').selectOption({ label: 'Economic zone' })
     await field('FIRST DAY').fill(daysAgo(60))
     await field('LAST DAY').fill(daysAgo(30))
     await save()
@@ -7787,13 +7787,13 @@ test.describe('customs with a second person', () => {
     await period.getByRole('button', { name: 'COUNT' }).click()
     await form.getByRole('button', { name: 'CLOSE PERIOD' }).click()
     await expect(page.getByText('Another person than the one who prepared it has to approve it')).toBeVisible()
-    screenSql(`update cst.custody_period set prepared_by = null where last_day = '${daysAgo(30)}'`)
+    screenSql(`update cst.ez_period set prepared_by = null where last_day = '${daysAgo(30)}'`)
     await form.getByRole('button', { name: 'CLOSE PERIOD' }).click()
     await expect(page.getByText(`Lot ${no}/1: enter the reason of the difference`)).toBeVisible()
     await field(`Reason for lot ${no}/1`).fill('Weighing')
     await save()
     await expect(form).toHaveCount(0)
-    screenSql(`update cst.custody_period set prepared_by = null where last_day = '${daysAgo(30)}'`)
+    screenSql(`update cst.ez_period set prepared_by = null where last_day = '${daysAgo(30)}'`)
     await period.getByRole('button', { name: 'COUNT' }).click()
     await field('REFERENCE').fill('L-9')
     await form.getByRole('button', { name: 'CLOSE PERIOD' }).click()
@@ -7818,7 +7818,6 @@ test.describe('customs with a second person', () => {
     await expect(goods).toContainText('No licence holds today')
     await main.getByRole('button', { name: '+ NEW LICENCE' }).click()
     await field('LICENCE NUMBER').fill(`L-${no}`)
-    await field('ZONE').selectOption({ label: 'Economic zone' })
     await field('NAME OF THE ZONE').fill('Test zone')
     await field('APPROVED ACTIVITY').fill('Milling')
     await save()
@@ -7865,7 +7864,7 @@ test.describe('customs with a second person', () => {
     await expect(mine).toContainText('20 EGP')
 
     // the approval shows the rule, asks why a law that nobody confirmed is enough, and customs lets the parts go
-    screenSql(`update cst.component_certificate set prepared_by = null where certificate_no = '${no}'`)
+    screenSql(`update cst.ez_certificate set prepared_by = null where certificate_no = '${no}'`)
     await mine.getByRole('button', { name: 'APPROVE' }).click()
     await expect(form).toContainText('Value of the foreign parts')
     await expect(form).toContainText('11 EGP') // 5 % of 200 and a duty of 20
@@ -7879,7 +7878,7 @@ test.describe('customs with a second person', () => {
     await field('CUSTOMS DECLARATION').fill('46-7')
     await save()
     await expect(page.getByText(/No official source confirms the rule behind this yet/)).toBeVisible()
-    screenSql(`with c as (select c.id, c.tenant_id, c.rule_id from cst.component_certificate c where c.certificate_no = '${no}'),
+    screenSql(`with c as (select c.id, c.tenant_id, c.rule_id from cst.ez_certificate c where c.certificate_no = '${no}'),
       e as (insert into cst.rule_exception (tenant_id, exception_no, legal_basis, reason, valid_until, status, decided_at)
         select tenant_id, 'E${no}', 'Letter', 'Only for the test', (now() at time zone 'Africa/Cairo')::date + 5, 'APPROVED', now() from c returning id, tenant_id)
     insert into cst.rule_exception_item (exception_id, tenant_id, about, about_id, rule, label)
@@ -7895,6 +7894,44 @@ test.describe('customs with a second person', () => {
     await expect(mine).toContainText('DRAFT')
     expect(left()).toBe('100')
 
+    // an entry permit for 500, and 30 that go to a workshop and come back in two parts: the book of customs says 100 all the time
+    await tab('ENTRY PERMITS')
+    await main.getByRole('button', { name: '+ NEW ENTRY PERMIT' }).click()
+    await field('PERMIT NUMBER').fill(`EP-${no}`)
+    await field('ZONE AUTHORITY').fill('Test zone')
+    await field('ISSUED ON').fill(daysAgo(3))
+    await field('LAST DAY').fill(daysAgo(-60))
+    await field('GOODS').fill(no)
+    await form.getByText(`${no} · Zone material`).click()
+    await field('QUANTITY').fill('500')
+    await save()
+    await expect(form).toHaveCount(0)
+    await expect(main.locator('tr', { hasText: `EP-${no}` })).toContainText('0 / 500 KG')
+    await tab('GOODS OUTSIDE')
+    await main.getByRole('button', { name: '+ GOODS LEAVE' }).click()
+    await field('GOODS').fill(no)
+    await form.getByText(`${no} · Zone material`).click()
+    await field('LOT').selectOption(`${no}/1`)
+    await field('QUANTITY').fill('30')
+    await field('WHY').selectOption('REPAIR')
+    await field('WHO HAS THE GOODS').fill('Workshop')
+    await field('BACK BY').fill(daysAgo(-10))
+    await field('NUMBER OF THE PAPER').fill(`OUT-${no}`)
+    await save()
+    await expect(form).toHaveCount(0)
+    const outside = main.locator('tr', { hasText: `OUT-${no}` })
+    await expect(outside).toContainText('OUTSIDE')
+    await outside.getByRole('button', { name: 'SHOW' }).click()
+    for (const part of ['10', '20']) {
+      await main.getByLabel(/^QUANTITY/).fill(part)
+      await main.getByLabel(/^NUMBER OF THE PAPER/).fill(`BACK-${part}`)
+      await main.getByRole('button', { name: 'SAVE', exact: true }).click()
+      await expect(main.getByText(`BACK-${part}`)).toBeVisible()
+    }
+    await expect(outside).toContainText('CLOSED')
+    expect(left()).toBe('100')
+    expect((await new AxeBuilder({ page }).withTags(RULES).analyze()).violations).toEqual([])
+
     // an order takes 60 into work, 10 of it becomes scrap, and 45 pieces are made: the book of customs stays at 100
     screenSql(`insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status)
       select core.tenant_org(tenant_id), 'P${no}', 'Zone product', 'UNSORTED', 'KG', 'DRAFT' from public.users where username = 'manager'`)
@@ -7903,7 +7940,6 @@ test.describe('customs with a second person', () => {
     await expect(place).toContainText(/100\s*100\s*0\s*0\s*0/)
     await main.getByRole('button', { name: '+ NEW ORDER' }).click()
     await field('ORDER NUMBER').fill(`B${no}`)
-    await field('ZONE').selectOption({ label: 'Economic zone' })
     await field('PRODUCT').fill(`P${no}`)
     await form.getByText(`P${no} · Zone product`).click()
     await field('PLANNED QUANTITY').fill('50')
@@ -7962,7 +7998,6 @@ test.describe('customs with a second person', () => {
 
     // local material comes in with its paper
     await main.getByRole('button', { name: '+ IN OR OUT' }).click()
-    await field('ZONE').selectOption({ label: 'Economic zone' })
     await field('GOODS').fill(no)
     await form.getByText(`${no} · Zone material`).click()
     await field('QUANTITY').fill('8')

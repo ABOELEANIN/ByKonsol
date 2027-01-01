@@ -60,7 +60,7 @@ const LINES: Line[] = [
   [10, 'Temporary admission by age', '/customs/claims', 'REPORTS', 'fn_tad_report', 'CUSTODY', 'BOTH', '38_reports', 'CUSTOMS'],
   [11, 'Temporary release by age', '/customs/claims', 'MACHINERY', 'fn_tad_machines', 'CUSTODY', 'LIST', '42 75', 'CUSTOMS'],
   [12, 'Free zone: goods in custody', '/customs/zones', 'PERIODS', 'fn_zone_period_lines', 'CUSTODY', 'LIST', '30', 'CUSTOMS'],
-  [13, 'Economic zone: goods in custody', '/customs/zones', 'PERIODS', 'fn_zone_period_lines', 'CUSTODY', 'LIST', '30', 'CUSTOMS'],
+  [13, 'Economic zone: goods in custody', '/customs/economic-zones', 'PERIODS', 'fn_ez_period_lines', 'CUSTODY', 'LIST', '30', 'CUSTOMS'],
   [14, 'Yearly difference between used and accepted', '/customs/yearly', 'YEARLY REPORT', 'fn_fyr_report', 'MASS', 'BOTH', '51 58 59', 'PRODUCTION'],
   [15, 'Our consumption against that of the authority', '/customs/ica', 'COMPARISON', 'fn_ica_compare', 'MASS', 'BOTH', '48_industrial', 'PRODUCTION'],
   [16, 'Yield and losses of production', '/customs/ica', 'MASS BALANCE', 'fn_ica_balance', 'MASS', 'BOTH', '48_industrial', 'PRODUCTION'],

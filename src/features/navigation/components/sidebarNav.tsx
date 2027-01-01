@@ -118,7 +118,13 @@ export const navItems: NavItem[] = [
   },
   {
     href: '/customs/zones',
-    label: 'FREE & ECONOMIC ZONES',
+    label: 'FREE ZONES',
+    icon: '⚖',
+    roles: ['super_admin', 'portal_admin', 'logistics_manager'],
+  },
+  {
+    href: '/customs/economic-zones',
+    label: 'ECONOMIC ZONES',
     icon: '⚖',
     roles: ['super_admin', 'portal_admin', 'logistics_manager'],
   },
@@ -347,8 +353,13 @@ export const GROUPS: Group[] = [
       '/customs/obligations',
       '/customs/settlements',
       '/customs/claims',
-      '/customs/zones',
     ),
+  },
+  {
+    key: 'zones',
+    label: 'FREE & ECONOMIC ZONES',
+    color: '#14B8A6',
+    items: byHref(navItems, '/customs/zones', '/customs/economic-zones'),
   },
   {
     key: 'special',

@@ -9,7 +9,6 @@ import {
   partValue,
   qty,
   withPart,
-  ZONES,
   type CertificateForm,
   type Home,
   type Lot,
@@ -42,9 +41,6 @@ function Head({ f, set }: { f: CertificateForm; set: Set }) {
           placeholder="Empty = the next number"
           onChange={e => set({ certificate_no: e.target.value })}
         />
-      </Field>
-      <Field label="ZONE">
-        <Select value={f.regime} onChange={regime => set({ regime, lines: [] })} options={ZONES} />
       </Field>
       <Field label="PRODUCT" required>
         <GoodsSearch
@@ -155,7 +151,7 @@ function PartRow({ p, lots, set }: PartProps) {
 export function CertificateWindow({ m, home }: { m: Zones; home: Home }) {
   const { row: f, change, close } = m.certificate
   if (!f) return null
-  const lots = home.lots.filter(l => l.regime === f.regime)
+  const lots = home.lots
   const setPart = (id: number, part: Partial<PartForm> | null) =>
     change(x => ({
       ...x,

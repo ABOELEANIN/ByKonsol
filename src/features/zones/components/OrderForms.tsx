@@ -5,7 +5,6 @@ import { Field, Input, Select } from '@/shared/ui/kit'
 import { grid, Hint } from '@/shared/ui/register'
 import type { MakingTab } from '../hooks/useMaking'
 import { OUTSIDE, type OrderForm, type OutsideForm } from '../lib/making'
-import { ZONES } from '../lib/zones'
 import { FormWindow } from './parts'
 
 /** Goods or services of the organization, found by code or name */
@@ -51,9 +50,6 @@ export function NewOrderWindow({ t, busy }: { t: MakingTab; busy: boolean }) {
             onChange={e => set({ order_no: e.target.value })}
           />
         </Field>
-        <Field label="ZONE">
-          <Select value={f.regime} onChange={regime => set({ regime })} options={ZONES} />
-        </Field>
         <Field label="PRODUCT" required>
           <PickGoods value={f.item_code} set={item_code => set({ item_code })} />
         </Field>
@@ -83,9 +79,6 @@ export function OutsideWindow({ t, busy }: { t: MakingTab; busy: boolean }) {
       <div style={grid}>
         <Field label="WHAT HAPPENED">
           <Select value={f.kind} onChange={kind => set({ kind })} options={OUTSIDE} />
-        </Field>
-        <Field label="ZONE">
-          <Select value={f.regime} onChange={regime => set({ regime })} options={ZONES} />
         </Field>
         <Field label="GOODS" required>
           <PickGoods value={f.item_code} set={item_code => set({ item_code })} />

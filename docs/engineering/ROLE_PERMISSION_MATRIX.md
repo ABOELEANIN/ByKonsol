@@ -214,6 +214,22 @@ Empty: nobody.
 | cst.exposure                                 | SL      |      |        |        |
 | cst.exposure_answer                          | SL      |      |        |        |
 | cst.exposure_event                           | SL      |      |        |        |
+| cst.ez_approval                              | SL      |      |        |        |
+| cst.ez_certificate                           | SL      |      |        |        |
+| cst.ez_certificate_line                      | SL      |      |        |        |
+| cst.ez_certificate_tax                       | SL      |      |        |        |
+| cst.ez_count                                 | SL      |      |        |        |
+| cst.ez_entry                                 | SL      |      |        |        |
+| cst.ez_entry_goods                           | SL      |      |        |        |
+| cst.ez_fee                                   | SLX     |      |        |        |
+| cst.ez_licence                               | SL      |      |        |        |
+| cst.ez_licence_goods                         | SL      |      |        |        |
+| cst.ez_move                                  | SL      |      |        |        |
+| cst.ez_order                                 | SL      |      |        |        |
+| cst.ez_outside                               | SL      |      |        |        |
+| cst.ez_outside_move                          | SL      |      |        |        |
+| cst.ez_period                                | SL      |      |        |        |
+| cst.ez_valuation_rule                        | SLX     |      |        |        |
 | cst.file_account                             | SLDIXOU |      |        |        |
 | cst.file_fit                                 | SLDIXOU |      |        |        |
 | cst.file_lot                                 | SL      |      |        |        |
@@ -321,10 +337,16 @@ Empty: nobody.
 | cst.yearly_order                             | SL      |      |        |        |
 | cst.yearly_report                            | SL      |      |        |        |
 | cst.yearly_step                              | SL      |      |        |        |
+| cst.zone_approval                            | SL      |      |        |        |
+| cst.zone_entry                               | SL      |      |        |        |
+| cst.zone_entry_goods                         | SL      |      |        |        |
+| cst.zone_fee                                 | SLX     |      |        |        |
 | cst.zone_licence                             | SL      |      |        |        |
 | cst.zone_licence_goods                       | SL      |      |        |        |
 | cst.zone_move                                | SL      |      |        |        |
 | cst.zone_order                               | SL      |      |        |        |
+| cst.zone_outside                             | SL      |      |        |        |
+| cst.zone_outside_move                        | SL      |      |        |        |
 | cst.zone_permit                              | SL      |      |        |        |
 | cst.zone_procedure                           | SLDIXOU |      |        |        |
 | data_quality_score                           | S       |      |        |        |
@@ -552,7 +574,7 @@ Empty: nobody.
 
 ## Database functions that change records
 
-74 functions changed a record of the organization for these people.
+75 functions changed a record of the organization for these people.
 
 | Function                                                               | For    |
 | ---------------------------------------------------------------------- | ------ |
@@ -570,6 +592,7 @@ Empty: nobody.
 | fn_doc_settings_save(uuid,jsonb)                                       | L      |
 | fn_email_link_shipments(uuid,uuid[])                                   | S      |
 | fn_email_unlink_shipment(uuid,uuid)                                    | S      |
+| fn_ez_rule_end(uuid,date)                                              | S      |
 | fn_flow_save_point(uuid,text)                                          | S      |
 | fn_flow_test_answer(uuid,uuid,text,jsonb,text)                         | S      |
 | fn_function_save(uuid,text,uuid)                                       | SL     |

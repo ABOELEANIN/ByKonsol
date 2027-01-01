@@ -4682,6 +4682,130 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_ez_approval_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_ez_certificate_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_ez_certificate_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_ez_entry_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_ez_fee_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_ez_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_ez_licence_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_ez_making: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_ez_move_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
+      fn_ez_move_undo: {
+        Args: {
+          p_move: number | null
+          p_reason: string | null
+        }
+        Returns: undefined
+      }
+      fn_ez_order_part: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_ez_order_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_ez_order_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_ez_outside_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_ez_period_close: {
+        Args: {
+          p_period: string | null
+          p_reference: string | null
+        }
+        Returns: undefined
+      }
+      fn_ez_period_lines: {
+        Args: {
+          p_period: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_ez_period_reopen: {
+        Args: {
+          p_period: string | null
+          p_reason: string | null
+        }
+        Returns: undefined
+      }
+      fn_ez_period_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_ez_register: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_ez_rule_end: {
+        Args: {
+          p_rule: string | null
+          p_last_day: string | null
+        }
+        Returns: undefined
+      }
+      fn_ez_rule_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
       fn_feature_save: {
         Args: {
           p_code: string | null
@@ -8708,6 +8832,12 @@ export type Database = {
         }
         Returns: string
       }
+      fn_transfer_approve: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
       fn_trn_home: {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
@@ -9039,6 +9169,12 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
       }
+      fn_zone_approval_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
       fn_zone_certificate_save: {
         Args: {
           p: JsonInput | null
@@ -9050,6 +9186,18 @@ export type Database = {
           p: JsonInput | null
         }
         Returns: undefined
+      }
+      fn_zone_entry_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_zone_fee_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
       }
       fn_zone_home: {
         Args: Record<PropertyKey, never>
@@ -9096,6 +9244,12 @@ export type Database = {
         }
         Returns: undefined
       }
+      fn_zone_outside_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
       fn_zone_period_close: {
         Args: {
           p_period: string | null
@@ -9127,6 +9281,10 @@ export type Database = {
           p: JsonInput | null
         }
         Returns: undefined
+      }
+      fn_zone_register: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
       }
       fn_zone_rule_end: {
         Args: {

@@ -29,6 +29,49 @@ export type Permit = {
   procedures: Procedure[]
 }
 
+/** A transfer between two zones (docs/adr/0104): the approvals it needs, in their order */
+export type TransferStep = {
+  zone: 'FREE_ZONE' | 'ECONOMIC_ZONE'
+  what: 'LEAVE' | 'ENTER' | 'MOVE'
+  /** The authority that is proposed */
+  authority: string
+  approval: {
+    id: string
+    no: string
+    authority: string
+    granted_on: string
+    valid_until: string | null
+    paper: string | null
+    late: boolean
+  } | null
+}
+export type Transfer = { kind: string; steps: TransferStep[] }
+export const TRANSFERS: Record<string, string> = {
+  INTER_ZONE: 'Transfer between two free zones',
+  AUTHORIZED: 'Transfer between two economic zones',
+  FREE_TO_ECONOMIC: 'Transfer from a free zone to an economic zone',
+  ECONOMIC_TO_FREE: 'Transfer from an economic zone to a free zone',
+}
+export const STEPS: Record<string, string> = {
+  FREE_ZONE_MOVE: 'Approval of the free zone authority',
+  ECONOMIC_ZONE_MOVE: 'Approval of the economic zone authority',
+  FREE_ZONE_LEAVE: 'The goods leave the free zone',
+  FREE_ZONE_ENTER: 'The goods enter the free zone',
+  ECONOMIC_ZONE_LEAVE: 'The goods leave the economic zone',
+  ECONOMIC_ZONE_ENTER: 'The goods enter the economic zone',
+}
+/** The boxes of one approval as they open */
+export const approvalForm = ({ approval: a, authority }: TransferStep) => {
+  if (!a) return { authority, no: '', granted_on: '', valid_until: '', paper: '' }
+  return {
+    ...{ authority: a.authority, no: a.no, granted_on: a.granted_on },
+    ...{ valid_until: a.valid_until ?? '', paper: a.paper ?? '' },
+  }
+}
+export type ApprovalForm = ReturnType<typeof approvalForm>
+/** The zone that the goods leave approves before the zone that they enter */
+export const waitsForFirst = (t: Transfer, at: number) => at > 0 && !t.steps[at - 1].approval
+
 export const PROCEDURES: Record<string, string> = {
   IMPORT: 'Import into the zone',
   EXPORT: 'Export from the zone',

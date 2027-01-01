@@ -9,7 +9,8 @@
 |                        | Settlements             | `/customs/settlements`      | CST                           |
 |                        | Guarantees & claims     | `/customs/claims`           | CST                           |
 |                        | Custody & duty recovery | `/customs/custody`          | CST                           |
-|                        | Free & economic zones   | `/customs/zones`            | FZN, EZN                      |
+| Free & economic zones  | Free zones              | `/customs/zones`            | FZN                           |
+|                        | Economic zones          | `/customs/economic-zones`   | EZN                           |
 | Industrial compliance  | Industrial development  | `/customs/ida`              | IDA                           |
 |                        | Industrial control      | `/customs/ica`              | ICA                           |
 |                        | Yearly reconciliation   | `/customs/yearly`           | ICA, CST                      |

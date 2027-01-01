@@ -1689,3 +1689,75 @@ Prove that goods are the same | again | again: a proof is taken back once
 Prove that goods are the same | breaks off halfway | halfway: prove that goods are the same: nothing of it stays
 Prove that goods are the same | works afterwards | afterwards: prove that goods are the same
 Prove that goods are the same | history | who did it: prove that goods are the same
+Save an entry permit of a free zone | works | works: free zones: an entry permit stands with its goods, and nothing of it is used
+Save an entry permit of a free zone | wrong input | wrong input: free zones: an entry permit without goods
+Save an entry permit of a free zone | no right | no right: free zones: an auditor writes down an entry permit
+Save an entry permit of a free zone | two at once | two at once: free zones: two people write down one entry permit
+Save an entry permit of a free zone | again | again: free zones: the same entry permit twice
+Save an entry permit of a free zone | breaks off halfway | halfway: save an entry permit of a free zone: nothing of it stays
+Save an entry permit of a free zone | works afterwards | afterwards: save an entry permit of a free zone
+Save an entry permit of a free zone | history | who did it: save an entry permit of a free zone
+Save an approval of a free zone | works | works: free zones: with the approval the declaration goes out
+Save an approval of a free zone | wrong input | wrong input: free zones: an approval of goods without the goods
+Save an approval of a free zone | no right | no right: free zones: an auditor writes down an approval
+Save an approval of a free zone | two at once | two at once: free zones: two people take an approval back once
+Save an approval of a free zone | again | again: free zones: an approval is taken back once
+Save an approval of a free zone | breaks off halfway | halfway: save an approval of a free zone: nothing of it stays
+Save an approval of a free zone | works afterwards | afterwards: save an approval of a free zone
+Save an approval of a free zone | history | who did it: save an approval of a free zone
+Let goods out of a free zone for a time | works | works: free zones: goods that are outside stay in the book of customs
+Let goods out of a free zone for a time | wrong input | wrong input: free zones: goods leave without their paper
+Let goods out of a free zone for a time | no right | no right: free zones: an auditor lets goods out
+Let goods out of a free zone for a time | two at once | two at once: free zones: two people do not let the same goods out
+Let goods out of a free zone for a time | again | again: free zones: what is outside does not leave twice
+Let goods out of a free zone for a time | breaks off halfway | halfway: let goods out of a free zone for a time: nothing of it stays
+Let goods out of a free zone for a time | works afterwards | afterwards: let goods out of a free zone for a time
+Let goods out of a free zone for a time | history | who did it: let goods out of a free zone for a time
+Save a fee of free zones | works | works: free zones: 1 % of 1,000 at 50, 25 for the paper and 0.5 for each of 100 KG
+Save a fee of free zones | wrong input | wrong input: free zones: a fee without its legal source
+Save a fee of free zones | no right | no right: free zones: a manager writes a fee
+Save a fee of free zones | two at once | two at once: free zones: two people write one fee
+Save a fee of free zones | again | again: free zones: the same fee from the same day
+Save a fee of free zones | breaks off halfway | halfway: save a fee of free zones: nothing of it stays
+Save a fee of free zones | works afterwards | afterwards: save a fee of free zones
+Save a fee of free zones | history | who did it: save a fee of free zones
+Save an entry permit of an economic zone | works | works: economic zones: an entry permit stands with its goods, and nothing of it is used
+Save an entry permit of an economic zone | wrong input | wrong input: economic zones: an entry permit without goods
+Save an entry permit of an economic zone | no right | no right: economic zones: an auditor writes down an entry permit
+Save an entry permit of an economic zone | two at once | two at once: economic zones: two people write down one entry permit
+Save an entry permit of an economic zone | again | again: economic zones: the same entry permit twice
+Save an entry permit of an economic zone | breaks off halfway | halfway: save an entry permit of an economic zone: nothing of it stays
+Save an entry permit of an economic zone | works afterwards | afterwards: save an entry permit of an economic zone
+Save an entry permit of an economic zone | history | who did it: save an entry permit of an economic zone
+Save an approval of an economic zone | works | works: economic zones: with the approval the declaration goes out
+Save an approval of an economic zone | wrong input | wrong input: economic zones: an approval of goods without the goods
+Save an approval of an economic zone | no right | no right: economic zones: an auditor writes down an approval
+Save an approval of an economic zone | two at once | two at once: economic zones: two people take an approval back once
+Save an approval of an economic zone | again | again: economic zones: an approval is taken back once
+Save an approval of an economic zone | breaks off halfway | halfway: save an approval of an economic zone: nothing of it stays
+Save an approval of an economic zone | works afterwards | afterwards: save an approval of an economic zone
+Save an approval of an economic zone | history | who did it: save an approval of an economic zone
+Let goods out of an economic zone for a time | works | works: economic zones: goods that are outside stay in the book of customs
+Let goods out of an economic zone for a time | wrong input | wrong input: economic zones: goods leave without their paper
+Let goods out of an economic zone for a time | no right | no right: economic zones: an auditor lets goods out
+Let goods out of an economic zone for a time | two at once | two at once: economic zones: two people do not let the same goods out
+Let goods out of an economic zone for a time | again | again: economic zones: what is outside does not leave twice
+Let goods out of an economic zone for a time | breaks off halfway | halfway: let goods out of an economic zone for a time: nothing of it stays
+Let goods out of an economic zone for a time | works afterwards | afterwards: let goods out of an economic zone for a time
+Let goods out of an economic zone for a time | history | who did it: let goods out of an economic zone for a time
+Save a fee of economic zones | works | works: economic zones: 1 % of 1,000 at 50, 25 for the paper and 0.5 for each of 100 KG
+Save a fee of economic zones | wrong input | wrong input: economic zones: a fee without its legal source
+Save a fee of economic zones | no right | no right: economic zones: a manager writes a fee
+Save a fee of economic zones | two at once | two at once: economic zones: two people write one fee
+Save a fee of economic zones | again | again: economic zones: the same fee from the same day
+Save a fee of economic zones | breaks off halfway | halfway: save a fee of economic zones: nothing of it stays
+Save a fee of economic zones | works afterwards | afterwards: save a fee of economic zones
+Save a fee of economic zones | history | who did it: save a fee of economic zones
+Approve a transfer between zones | works | works: both approvals stand in the customs file
+Approve a transfer between zones | wrong input | wrong input: an approval of a transfer without its number
+Approve a transfer between zones | no right | no right: an auditor approves a transfer
+Approve a transfer between zones | two at once | two at once: two people approve one step of a transfer: one approval holds
+Approve a transfer between zones | again | again: a second approval of a transfer takes the place of the first
+Approve a transfer between zones | breaks off halfway | halfway: approve a transfer between zones: nothing of it stays
+Approve a transfer between zones | works afterwards | afterwards: approve a transfer between zones
+Approve a transfer between zones | history | who did it: approve a transfer between zones

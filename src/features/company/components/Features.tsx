@@ -74,7 +74,8 @@ export function featureAllows(href: string, map: FeatMap): boolean {
 
 /** The modules a page of customs belongs to. */
 const PAGE_MODULES: Record<string, string[]> = {
-  '/customs/zones': ['FZN', 'EZN'],
+  '/customs/zones': ['FZN'],
+  '/customs/economic-zones': ['EZN'],
   '/customs/warehouses': ['BWH'],
   '/customs/transit': ['TRN'],
   '/customs/exports': ['EXF'],

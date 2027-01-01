@@ -187,7 +187,7 @@ it('the next page is added, and the file holds every shipment', async () => {
   ])
 })
 
-const zones = () => kept(screenOf(() => useZones(flash)))
+const zones = () => kept(screenOf(() => useZones('FREE_ZONE', flash)))
 const PERIOD = { id: 'p1' } as Period
 
 it('the zones page says why it cannot be read; the lines are those of the open period', async () => {
@@ -231,7 +231,7 @@ it('a window of the zones page closes only when its change was stored', async ()
     ['fn_zone_certificate_save', h => h.saveCertificate({} as Parameters<Z['saveCertificate']>[0])],
     ['fn_zone_certificate_step', h => h.saveStep({ id: 'c1' })],
     ['fn_zone_licence_save', h => h.saveLicence({} as Parameters<Z['saveLicence']>[0])],
-    ['fn_zone_rule_save', h => h.saveRule({ id: 'r1' })],
+    ['fn_zone_rule_save', h => h.saveRule({ id: 'r1' } as Parameters<Z['saveRule']>[0])],
     ['fn_zone_rule_end', h => h.endRule('r1', '2026-12-31')],
   ]
   for (const [name, save] of saves) {
