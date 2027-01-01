@@ -76,14 +76,17 @@ const FLAG = [3.1, 2.5, 0.14]
 
 type Put = (m: RealModel, x: number, z: number, turn: number) => void
 
+/** Cargo, or the container or ULD it is in */
+const isLoad = (m: RealModel) => /^(cargo|container|uld)-/.test(m.name)
+
 export abstract class CloseUpReal extends CloseUpScene {
   /** The model in its scene; the cargo is placed on `st.carry`, in metres */
   protected realStage(st: Stage, models: RealModel[]): Slot[] {
     st.scene.environment = this.env
     st.scene.environmentIntensity = 0.95
     st.minD = 0.6
-    const [main, ...more] = models.filter(m => !m.name.startsWith('cargo-'))
-    for (const m of models) if (m.name.startsWith('cargo-')) st.loads[m.name] = m
+    const [main, ...more] = models.filter(m => !isLoad(m))
+    for (const m of models) if (isLoad(m)) st.loads[m.name] = m
     return st.spec.type === 'place'
       ? this.realPlace(
           st,

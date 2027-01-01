@@ -123,4 +123,12 @@ describe('by land and air', () => {
     expect(waits(ship({ mode: 'AIR', gross_kg: null })).written).toBeUndefined()
     expect(loadName('BELLY', cargo[0])).toBe('cargo-air-pallet')
   })
+  it('air freight in known ULDs shows each of them', () => {
+    const { cargo } = travels(
+      ship({ mode: 'AIR', gross_kg: 900, equipment: '(2/ULCAKE-LDQA, 1/ULPPMC-MDQA)' }),
+      carrier('FLIGHT'),
+    )
+    expect(cargo[0]).toMatchObject({ units: 3, written: '900 kg', label: '2/ULCAKE-LDQA, 1/ULPPMC-MDQA · 900 kg' })
+    expect(loadNames('plane-turboprop', cargo)).toEqual(['cargo-air-pallet', 'cargo-air-container', 'uld-ulppmc'])
+  })
 })
