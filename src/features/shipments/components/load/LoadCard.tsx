@@ -6,6 +6,7 @@ import { PlanFrame } from '../detail/EditCard'
 import { Moment } from '../detail/fields'
 import { font } from '../detail/look'
 import { dim, Said } from '../detail/TenderRates'
+import { FitAdvice } from './FitAdvice'
 import { cell, FactCells, List, OfferedRates, ShipmentNo, title, UsedEquipment } from './parts'
 
 const link: React.CSSProperties = { color: '#129AF1', fontFamily: font, fontSize: 14, fontWeight: 700 }
@@ -63,6 +64,7 @@ function OfShipment({ load: l, whole }: { load: Of<false>; whole: boolean }) {
         <span translate="no">{l.by ?? '—'}</span> <Moment at={l.at} />
       </div>
       <UsedEquipment used={l.equipment} />
+      <FitAdvice requests={l.requests} used={l.equipment} />
       <div style={{ ...title, margin: '18px 0 6px' }}>SHIPPING REQUESTS</div>
       <List heads={['SHIPPING REQUEST', 'VENDOR OR CUSTOMER', 'ORDERS', 'ROUTE', 'WEIGHT AND VOLUME']}>
         {l.requests.map(r => (

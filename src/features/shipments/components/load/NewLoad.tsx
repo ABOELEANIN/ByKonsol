@@ -9,6 +9,7 @@ import { grid } from '../detail/fields'
 import { font } from '../detail/look'
 import { dim, Said } from '../detail/TenderRates'
 import { EquipmentBoxes } from './EquipmentBoxes'
+import { FitAdvice } from './FitAdvice'
 import { OpenRequests } from './OpenRequests'
 import { card, cell, List, Problem, title } from './parts'
 import { STATUS } from './status'
@@ -78,6 +79,7 @@ function Equipment({ m }: { m: NewLoad }) {
     <div style={card}>
       <div style={title}>EQUIPMENT</div>
       <EquipmentBoxes list={m.list} form={m.form} set={m.setQty} mode={m.filter.mode} />
+      <FitAdvice requests={m.chosen} used={m.used} />
       {m.used.length > 0 && (
         <div style={{ ...dim, marginTop: 12 }}>
           <span>Behind the shipment number</span>:{' '}

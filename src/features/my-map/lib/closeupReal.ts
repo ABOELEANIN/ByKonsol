@@ -1,8 +1,10 @@
 // My MAP close-up with the real-looking models (realModels.ts): how they stand in the scene, their names and their cargo.
 import { CloseUpScene, PLAIN, type Slot, type Stage } from './closeupScene'
 import type { Group, Obj3D } from './three-types'
-import { BORDER_TRUCK, type RealModel } from './realModels'
+import { besideOf, broughtBy, convoyModels, convoyOf, standing, type RealModel } from './realModels'
+import { withAxles } from './axles'
 import { roomsOf } from './cargoModels'
+import { vehicleLabel, type Which } from './vehicleLabels'
 
 const LENGTH: Record<string, number> = { VESSEL: 2.9, FLIGHT: 2.6, TRUCK: 2.3 }
 /** Width, height and length in metres of one unit of cargo */
@@ -58,6 +60,12 @@ const NAMES: Record<string, { w: number; h: number; color: string }> = {
 /** These trucks have the name on a painted door */
 const DARK_DOORS = ['puegtm', 'puegdb'].map(n => `truck-${n}`)
 
+/** From one truck to the next on the road, in metres */
+const BETWEEN = 3
+
+/** To the right of the cargo of a place there is room for vehicles from here, in metres */
+const BESIDE_CARGO = 25
+
 /** Trucks side by side at a border */
 const IN_ROW = 8
 
@@ -74,6 +82,7 @@ const FLAGS: Record<string, { x: number[]; y: number; z: number }> = {
 /** Width, height and thickness of a flag: large enough to hide the painted one */
 const FLAG = [3.1, 2.5, 0.14]
 
+type Named = (names: string[]) => RealModel[]
 type Put = (m: RealModel, x: number, z: number, turn: number) => void
 
 /** Cargo, or the container or ULD it is in */
@@ -85,43 +94,77 @@ export abstract class CloseUpReal extends CloseUpScene {
     st.scene.environment = this.env
     st.scene.environmentIntensity = 0.95
     st.minD = 0.6
-    const [main, ...more] = models.filter(m => !isLoad(m))
+    const [main] = models
+    const named = (names: string[]) => names.flatMap(n => models.find(m => m.name === n) ?? [])
     for (const m of models) if (isLoad(m)) st.loads[m.name] = m
-    return st.spec.type === 'place'
-      ? this.realPlace(
-          st,
-          [main, ...more.filter(m => m.name !== BORDER_TRUCK)],
-          more.find(m => m.name === BORDER_TRUCK),
-        )
-      : this.realCarrier(st, main)
+    if (st.spec.type !== 'place') return this.realCarrier(st, main, named)
+    return this.realPlace(st, main, named)
   }
 
   /** Metres to the measures of the scene; the front of carriers looks to -z, where they go */
-  private stand(st: Stage, model: RealModel, scale: number, turn: number) {
+  private stand(st: Stage, model: RealModel, scale: number, turn: number, code?: string) {
     const mover: Group = new this.T.Group()
     const inner: Group = new this.T.Group()
     inner.scale.setScalar(scale)
     inner.rotation.y = turn
-    const scene = model.scene.clone()
+    const scene = withAxles(model.scene.clone(), code)
     inner.add(scene)
     mover.add(inner)
     st.root.add(mover)
     return { mover, inner, scene }
   }
 
-  private realCarrier(st: Stage, model: RealModel): Slot[] {
+  private realCarrier(st: Stage, model: RealModel, named: Named): Slot[] {
     const { kind, state } = st.spec
+    if (kind === 'TRUCK') return this.convoy(st, model, named)
     const underway = state === 'UNDERWAY'
-    // a small truck is wide for its length: as large as a long one it would not fit into the picture
-    const least = kind === 'TRUCK' ? model.size[0] * 3 : model.size[0]
-    const scale = LENGTH[kind] / Math.max(least, model.size[2])
+    const scale = LENGTH[kind] / Math.max(model.size[0], model.size[2])
     const { mover, inner, scene } = this.stand(st, model, scale, Math.PI)
     st.carry = inner
     if (kind === 'VESSEL') this.atSea(st, mover, underway)
-    else if (kind === 'FLIGHT') this.flying(st, mover, inner, scene, underway)
-    else this.driving(st, scene, underway)
+    else this.flying(st, mover, inner, scene, underway)
     this.names(inner, scene, st.spec, model)
     return this.carrierSlots(kind, model, scene)
+  }
+
+  /** The vehicles of the shipments one behind the other, each as its variant code says; most often there is one */
+  private convoy(st: Stage, main: RealModel, named: Named): Slot[] {
+    const models = named(convoyModels(st.spec))
+    const all = models.length ? models : [main]
+    const long = all.reduce((sum, m) => sum + m.size[2], 0) + (all.length - 1) * BETWEEN
+    // a small truck is wide for its length: as large as a long one it would not fit into the picture
+    // many of them may be longer than the picture, else none is seen well
+    const scale = (LENGTH.TRUCK * Math.min(2, 0.8 + all.length * 0.2)) / Math.max(all[0].size[0] * 3, long)
+    const codes = convoyOf(st.spec)
+    const cars = st.spec.cars ?? []
+    let front = all.length > 1 ? long / 2 : all[0].size[2] / 2
+    return all.flatMap((model, i) => {
+      const { inner, scene } = this.stand(st, model, scale, Math.PI, codes[i])
+      const z = front - model.size[2] / 2
+      front -= model.size[2] + BETWEEN
+      if (!i) st.carry = inner
+      const one: Group = new this.T.Group()
+      one.position.z = z
+      one.add(scene)
+      st.carry.add(one)
+      if (i) inner.removeFromParent()
+      else this.driving(st, scene, st.spec.state === 'UNDERWAY')
+      // several trucks: each has its own number, not the name of all
+      const own = all.length > 1 ? { ...st.spec, sub: undefined, name: cars[i]?.no ?? '' } : st.spec
+      this.names(one, scene, own, model)
+      const which = { ref: st.spec.owner ?? '', at: i, car: cars[i] ?? { no: null, code: codes[i] } }
+      this.label(st, which, model, 0, z, 0)
+      return this.carrierSlots('TRUCK', model, scene).map(s => ({ ...s, car: i, p: [s.p[0], s.p[1], s.p[2] + z] }))
+    })
+  }
+
+  /** What a vehicle is, below it; nothing for one without a type */
+  private label(st: Stage, of: Which, { size }: RealModel, x: number, z: number, near = size[2] / 2) {
+    if (!of.car.code && !of.car.no) return
+    const [pos, mid] = [near, 0].map(front => new this.T.Vector3(x, 0, z + front))
+    const one = vehicleLabel(of, { pos, mid, size })
+    st.ov.appendChild(one.el)
+    st.vehicles.push(one)
   }
 
   private atSea(st: Stage, mover: Obj3D, underway: boolean) {
@@ -170,6 +213,7 @@ export abstract class CloseUpReal extends CloseUpScene {
       { side: 'name_right', wide: w, high: h },
     ]
     if (spec.kind === 'VESSEL') sides.push({ side: 'name_back', wide: w * 0.3, high: h * 0.6 })
+    if (!text) return
     sides.forEach(({ side, wide, high }) => {
       const at = scene.getObjectByName(side)
       if (!at) return
@@ -205,22 +249,32 @@ export abstract class CloseUpReal extends CloseUpScene {
   private deckSpots(model: RealModel, scene: Obj3D): number[][] {
     const T = this.T
     const ray = new T.Raycaster()
-    const [w, , l] = model.size
     const at: number[][] = []
     const free = scene.clone()
+    free.position.set(0, 0, 0)
+    free.getObjectByName('front_cab')?.removeFromParent() // nothing lies on the cab of a truck
     free.updateMatrixWorld(true)
+    const { wide, first, step } = this.deckOf(model, free)
     for (let i = 0; i < 6; i++)
-      for (const side of [-1, 1]) {
-        const x = side * w * 0.28
-        const z = l * (0.26 - i * 0.1)
+      for (const x of [-wide, wide]) {
+        const z = first - i * step
         ray.set(new T.Vector3(x, 300, z), new T.Vector3(0, -1, 0))
         const hit = ray.intersectObject(free, true)[0]
         if (hit) at.push([x, hit.point.y, z])
       }
     return at
   }
+  /** Where the marks lie: on the tank or tub of a truck, on the deck of a ship */
+  private deckOf(model: RealModel, scene: Obj3D) {
+    const [w, , l] = model.size
+    const body = model.name.startsWith('truck-') && scene.getObjectByName('shell')
+    if (!body) return { wide: w * 0.28, first: l * 0.26, step: l * 0.1 }
+    const { min, max } = new this.T.Box3().setFromObject(body)
+    const long = max.z - min.z
+    return { wide: (max.x - min.x) * 0.2, first: (min.z + max.z) / 2 + long * 0.33, step: long * 0.132 }
+  }
 
-  private realPlace(st: Stage, [model, ...beside]: RealModel[], truck?: RealModel): Slot[] {
+  private realPlace(st: Stage, model: RealModel, named: Named): Slot[] {
     const [w, , d] = model.size
     const scale = 4.6 / Math.min(w, 110)
     const { inner, scene } = this.stand(st, model, scale, 0)
@@ -232,41 +286,58 @@ export abstract class CloseUpReal extends CloseUpScene {
     const sun = st.scene.children.find(o => o instanceof this.T.DirectionalLight && o.castShadow)
     if (sun instanceof this.T.DirectionalLight)
       Object.assign(sun.shadow.camera, { left: -5.5, right: 5.5, top: 5.5, bottom: -5.5 })
-    this.beside(inner, scene, model, beside)
+    const { cargo } = st.spec
+    const own = broughtBy(model.name, cargo).flatMap(code =>
+      named([standing(code)]).map(m => ({ ...m, scene: withAxles(m.scene.clone(), code) })),
+    )
+    const spots = this.beside(inner, scene, model, [...own, ...named(besideOf(model.name, cargo))], own.length)
+    const parked = cargo.flatMap(c => (c.came ? (c.cars ?? []).map((car, at) => ({ ref: c.ref, at, car })) : []))
+    spots?.forEach(([x, z], i) => this.label(st, parked[i], own[i], x, z))
     this.signs(st, model.slots)
     this.flags(inner, model.name, st.spec)
     const [yaw, pitch, up] = LOOK[model.name] || [0.5, 0.42, 0.25]
     Object.assign(st, { yaw, pitch })
     st.want.set(0, up, 0)
-    if (truck) this.trucks(st, truck, model.slots, scale)
+    this.trucks(st, named, model.slots, scale)
     const sea20 = [BOX_20[2], BOX_20[1], BOX_20[0]]
     return model.slots.map(p => ({ p, type: 'REAL', box: [2.4, 1.9, 2.4], sea: sea20, room: 'YARD' }))
   }
 
-  /** A truck for each shipment that crosses the border here, side by side in front of the gate with its cargo inside */
-  private trucks(st: Stage, truck: RealModel, yard: number[][], scale: number) {
-    const own = st.spec.cargo.filter(c => c.truck)
-    const free =
-      own.length < st.spec.cargo.length ? Math.max(...yard.map(p => p[2])) + 2 : Math.min(...yard.map(p => p[2]))
-    const [wide, , long] = truck.size
-    const first = free + long / 2
-    own.forEach((c, i) => {
+  /** Every vehicle that crosses the border here, side by side in front of the gate with its cargo inside */
+  private trucks(st: Stage, named: Named, yard: number[][], scale: number) {
+    const { cargo } = st.spec
+    const all = cargo.flatMap(c =>
+      (c.trucks ?? []).flatMap((code, at) =>
+        named([standing(code)]).map(truck => ({
+          ...{ ref: c.ref, at, truck },
+          car: c.cars?.[at] ?? { no: null, code },
+        })),
+      ),
+    )
+    if (!all.length) return
+    const inYard = cargo.some(c => !c.trucks)
+    const behind = yard.map(p => p[2])
+    const free = inYard ? Math.max(...behind) + 2 : Math.min(...behind)
+    const wide = Math.max(...all.map(a => a.truck.size[0])) + 2.4
+    const long = Math.max(...all.map(a => a.truck.size[2]))
+    all.forEach(({ ref, at, car, truck }, i) => {
       const row = Math.floor(i / IN_ROW)
-      const many = Math.min(IN_ROW, own.length - row * IN_ROW)
-      const x = ((i % IN_ROW) - (many - 1) / 2) * (wide + 2.4)
-      const z = first + row * (long + 3)
+      const many = Math.min(IN_ROW, all.length - row * IN_ROW)
+      const x = ((i % IN_ROW) - (many - 1) / 2) * wide
+      const z = free + truck.size[2] / 2 + row * (long + 3)
       const one: Group = new this.T.Group()
       one.position.set(x, 0, z)
-      const scene = truck.scene.clone()
+      const scene = withAxles(truck.scene.clone(), car.code)
       one.add(scene)
       st.carry.add(one)
-      this.names(one, scene, { ...st.spec, kind: 'TRUCK', vtype: null, sub: undefined, name: c.ref }, truck)
-      st.trucks[c.ref] = truck.slots.map(p => ({
-        ...{ type: 'REAL', box: PALLET, room: roomsOf(truck.name)[0] },
-        p: [x + p[0], p[1], z + p[2]],
-      }))
+      this.names(one, scene, { ...st.spec, kind: 'TRUCK', vtype: null, sub: undefined, name: ref }, truck)
+      this.label(st, { ref, at, car }, truck, x, z)
+      const room = this.carrierSlots('TRUCK', truck, scene)
+      st.trucks[ref] = (st.trucks[ref] ?? []).concat(
+        room.map(s => ({ ...s, car: at, p: [x + s.p[0], s.p[1], z + s.p[2]] })),
+      )
     })
-    st.want.z = first * scale
+    st.want.z = (free + long / 2) * scale
   }
 
   /** The quay at the front, land behind it */
@@ -283,8 +354,8 @@ export abstract class CloseUpReal extends CloseUpScene {
     st.scene.add(land)
   }
 
-  /** Cranes, planes, trucks and trains around the yard, and a ship at the quay */
-  private beside(inner: Obj3D, scene: Obj3D, place: RealModel, models: RealModel[]) {
+  /** Cranes, planes, trucks and trains around the yard, and a ship at the quay; says where the vehicles of the shipments stand */
+  private beside(inner: Obj3D, scene: Obj3D, place: RealModel, models: RealModel[], own = 0): number[][] | void {
     const put: Put = (m, x, z, turn) => {
       const o = m.scene.clone()
       o.position.set(x, 0, z)
@@ -295,15 +366,27 @@ export abstract class CloseUpReal extends CloseUpScene {
     scene.traverse(o => /^spot_\d+$/.test(o.name) && spots.push(o))
     if (place.name === 'place-sea-port') return this.quay(put, spots, models)
     if (BY_THE_SEA.test(place.name)) return this.moored(put, place, models)
-    const [first, second, third] = models
+    const [first] = models
     // the small ones stand by the cargo
     const small = models.find(m => /forklift|dollies/.test(m.name))
     if (small) put(small, 21, Math.max(...place.slots.map(p => p[2])), -Math.PI / 2)
     if (AIR.test(place.name)) return this.planes(put, spots, first)
-    if (third) return this.trainYard(put, spots, TRACK[place.name], models)
-    const large = [first, second].filter(m => m && m !== small)
-    if (!large.length) return // nothing is known to stand here
-    spots.slice(0, 4).forEach((s, i) => i % 3 !== 2 && put(large[i % large.length], s.position.x, s.position.z, 0))
+    if (TRACK[place.name]) return this.trainYard(put, spots, TRACK[place.name], models)
+    if (own) return this.parked(put, spots, models.slice(0, own))
+    const large = models.filter(m => m !== small)
+    const free = spots.slice(0, 4).filter((_, i) => i !== 2)
+    if (large.length) free.forEach((s, i) => put(large[i % large.length], s.position.x, s.position.z, 0))
+  }
+  /** The vehicles of the shipments: on the marked spots, or side by side when there are more of them than spots */
+  private parked(put: Put, spots: Obj3D[], vehicles: RealModel[]): number[][] {
+    if (!spots.length) return []
+    const enough = spots.length >= vehicles.length
+    return vehicles.map((m, i) => {
+      const { x, z } = spots[enough ? i : 0].position
+      const at = [enough ? x : BESIDE_CARGO + i * 3.8, z]
+      put(m, at[0], z, 0)
+      return at
+    })
   }
   /** Ships alongside, the largest first */
   private moored(put: Put, place: RealModel, ships: RealModel[]) {

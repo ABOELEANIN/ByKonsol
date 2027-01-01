@@ -11,6 +11,7 @@ import type { Load } from '../../lib/load'
 import { Moment } from '../detail/fields'
 import { font } from '../detail/look'
 import { dim, Said } from '../detail/TenderRates'
+import { FitAdvice } from './FitAdvice'
 import { card, cell, FactCells, GOOD, List, OfferedRates, Problem, ShipmentNo, title, UsedEquipment } from './parts'
 import { STATUS } from './status'
 
@@ -186,6 +187,7 @@ export default function LoadForm({ load }: { load: Load }) {
       <div style={card}>
         <div style={title}>EQUIPMENT</div>
         <UsedEquipment used={now.equipment} />
+        <FitAdvice requests={now.requests} used={now.equipment} />
       </div>
       <div style={card}>
         <div style={title}>{several ? 'SERVICE PROVIDERS SIDE BY SIDE' : 'SERVICE PROVIDER'}</div>
