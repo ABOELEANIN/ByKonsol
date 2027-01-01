@@ -174,7 +174,7 @@ function Statuses() {
 
 export default function StatusSettings() {
   return (
-    <SettingsCard id="shipment-status" icon="status-settings" title="SHIPMENT STATUS SETTINGS" wide>
+    <SettingsCard id="shipment-status" icon="status-settings" title="SHIPMENT STATUS SETTINGS">
       <Statuses />
     </SettingsCard>
   )
