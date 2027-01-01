@@ -5766,6 +5766,7 @@ test('service providers: trucker, broker and forwarder work on a shipment, claim
   const job = there.url()
   await main.getByRole('link', { name: '+ NEW CLAIM REQUEST' }).click()
   await expect(main.getByRole('checkbox', { name: 'Port fees' })).toBeChecked() // it came along by itself
+  await expect(main.getByRole('combobox', { name: 'SHIPMENT' })).not.toHaveValue('') // one claim request, one shipment
   await good(there, 'the form of a claim request')
   await main.getByRole('button', { name: 'SAVE THE DRAFT' }).click()
   await there.waitForURL(/provider\/claim-requests\/[0-9a-f-]{36}$/)

@@ -12940,7 +12940,7 @@
   "Without a number the invoice gets the next one of yours when it is sent, such as INV-2026-0001.": "Sin número, la factura recibe su siguiente número al enviarse, por ejemplo INV-2026-0001.",
   "AGREED PRICE": "PRECIO ACORDADO",
   "TAX %": "IMPUESTO %",
-  "No lines yet. Add a job of this customer.": "Aún no hay líneas. Añada un trabajo de este cliente.",
+  "No lines yet. Add a job of this shipment.": "Aún no hay líneas. Añada un trabajo de este envío.",
   "Enter the tax of every line before the invoice is sent, 0 when there is none.": "Introduzca el impuesto de cada línea antes de enviar la factura, 0 si no hay.",
   "DELETE THE DRAFT": "ELIMINAR EL BORRADOR",
   "Invoice sent": "Factura enviada",
@@ -15607,5 +15607,8 @@
   "It cannot be paid or set off before the day of the note": "No puede pagarse ni compensarse antes del día de la nota",
   "A note with this number is there already": "Ya existe una nota con este número",
   "These goods came into stock with their GRN while Customs was switched off. They are not received a second time.": "Estas mercancías entraron en existencias con su GRN mientras Aduanas estaba desactivada. No se reciben una segunda vez.",
-  "OFFSET": "COMPENSADO"
+  "OFFSET": "COMPENSADO",
+  "Each one is for a single shipment. The same shipment can have several.": "Cada documento es para un solo envío. Un mismo envío puede tener varios.",
+  "Choose the shipment": "Elija el envío",
+  "A claim request or an invoice is for one shipment only": "Una solicitud de reembolso o una factura es para un solo envío"
 }

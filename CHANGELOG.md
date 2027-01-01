@@ -7,6 +7,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- One invoice or claim request of a service provider is for one shipment. The provider chooses the shipment after the customer, and only its services or payment receipts are offered. A paper can hold many of them, and a shipment can have several papers. Papers that covered two shipments were divided; the first shipment kept the number.
 - An own logistics status that the Portal Super Admin added shows on My MAP too, in the lists and on the card of the shipment, with the status of the app below it.
 - An organization without Customs brings the goods of an unloaded foreign inbound shipment into stock on the page WAREHOUSE, with the GRN and lot numbers.
 - A return has MONEY OF THE RETURN: what the goods are worth at the prices of the first order, the credit or debit notes, and when each was paid or set off against another invoice. OPEN STEPS reminds of a missing or open note.

@@ -263,6 +263,32 @@ select t.refused('claim requests', 'the own work is no line of a claim request',
 select t.refused('claim requests', 'the amount is the amount that was paid', t.cl_bill(jsonb_build_array(t.cl_line('lab', 650))), 'same amount');
 select t.keep('claim', t.do(t.cl_bill(jsonb_build_array(t.cl_line('lab', 600), t.cl_line('duty', 900, '{"tax": 14, "description": "Another name"}'))))::uuid);
 select t.ok('claim requests', 'no tax is added, and a line keeps the name of its cost', t.pv_inv('claim') @> '{"kind": "CLAIM", "net": 1500, "tax": 0, "total": 1500}' and t.cl_at('claim', 'Duty paid') is not null, t.pv_inv('claim')::text);
+-- one paper, one shipment (docs/adr/0118): many services of it, several papers for it, never a second shipment
+reset role;
+create function t.two_ship() returns text language sql stable security definer as $$ select id::text from public.shipments where tenant_id = t.id('NILE') and id <> t.id('L-1ST') order by id limit 1 $$;
+insert into ops.provider_job (tenant_id, shipment_id, provider_organization_id, slot, kind, seq, status, closed_at)
+  values (t.id('NILE'), t.two_ship()::uuid, t.id('T-BROKE'), 'CLEARANCE', 'BRKR', 9901, 'DONE', now()) returning t.keep('second', id);
+create function t.two_line() returns jsonb language sql stable as $$ select t.pv_bill_line('CLEARANCE', jsonb_build_object('job', t.id('second'))) $$;
+create function t.two_bill(k text) returns jsonb language sql stable security definer as $$ select to_jsonb(i) from ops.provider_invoice i where i.id = t.id(k) $$;
+grant execute on all functions in schema t to public;
+set role authenticated;
+select t.refused('one shipment', 'an invoice for two shipments', t.pv_bill(jsonb_build_array(t.pv_bill_line('CLEARANCE'), t.two_line())), 'for one shipment only');
+select t.refused('one shipment', 'a line of another shipment than the chosen one', t.pv_bill(jsonb_build_array(t.two_line()), jsonb_build_object('shipment', t.id('L-1ST'))), 'for one shipment only');
+select t.refused('one shipment', 'a claim request for two shipments', t.cl_bill(jsonb_build_array(t.two_line() || '{"cost": "a"}'), jsonb_build_object('shipment', t.id('L-1ST'))), 'for one shipment only');
+select t.refused('one shipment', 'a paper without a shipment', t.pv_bill('[]'), 'Choose the shipment');
+select t.refused('one shipment', 'a shipment on which the provider has no job', t.pv_bill('[]', jsonb_build_object('shipment', gen_random_uuid())), 'Choose the shipment');
+do $$ begin perform t.keep('one', t.do(t.pv_bill(jsonb_build_array(t.pv_bill_line('CLEARANCE'), t.pv_bill_line('CLEARANCE', '{"description": "Storage"}')), jsonb_build_object('shipment', t.id('L-1ST'))))::uuid); perform t.keep('two', t.do(t.pv_bill(jsonb_build_array(t.pv_bill_line('CLEARANCE', '{"description": "Transport"}'))))::uuid); end $$;
+select t.ok('one shipment', 'several invoices for the same shipment, each with many services', t.pv_inv('one') ->> 'shipment' = t.id('L-1ST')::text and t.pv_inv('two') ->> 'shipment' = t.id('L-1ST')::text and jsonb_array_length(t.pv_inv('one') -> 'lines') = 2 and t.pv_inv('one') ->> 'ref' is not null, t.pv_inv('one')::text);
+do $$ begin perform t.do(t.pv_bill(jsonb_build_array(t.two_line()), jsonb_build_object('id', t.id('two'), 'shipment', t.two_ship()))); end $$;
+select t.ok('one shipment', 'a draft moves to another shipment as a whole', t.two_bill('two') ->> 'shipment_id' = t.two_ship(), t.two_bill('two')::text);
+select t.ok('one shipment', 'each job says of which shipment it is', jsonb_path_exists(public.fn_provider_to_invoice(t.id('NILE'), t.id('two')), '$[0] ? (@.shipment == $s)', jsonb_build_object('s', t.two_ship())), public.fn_provider_to_invoice(t.id('NILE'), t.id('two')) ->> 0);
+reset role;
+select t.refused('one shipment', 'nor is a line moved to the paper of another shipment', format('update ops.provider_invoice_line set invoice_id = %L where invoice_id = %L', t.id('one'), t.id('two')), 'for one shipment only');
+select t.refused('one shipment', 'nor the paper away from its lines', format('update ops.provider_invoice set shipment_id = %L where id = %L', t.two_ship(), t.id('one')), 'for one shipment only');
+delete from ops.provider_invoice where id in (t.id('one'), t.id('two'));
+delete from ops.provider_job where id = t.id('second');
+set role authenticated;
+select t.as_person('broke_person');
 select t.refused('claim requests', 'money is claimed once', t.cl_bill(jsonb_build_array(t.cl_line('lab', 600))), 'claimed already');
 select t.refused('claim requests', 'and not deleted then', t.pv_on_inv('cost_drop', 'duty'), 'on an invoice or a claim');
 select t.refused('claim requests', 'a line without its receipt', t.pv_on_inv('invoice_send', 'claim'), 'needs its receipt');

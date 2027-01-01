@@ -12940,7 +12940,7 @@
   "Without a number the invoice gets the next one of yours when it is sent, such as INV-2026-0001.": "Без номера счёт при отправке получит ваш следующий номер, например INV-2026-0001.",
   "AGREED PRICE": "СОГЛАСОВАННАЯ ЦЕНА",
   "TAX %": "НАЛОГ %",
-  "No lines yet. Add a job of this customer.": "Строк пока нет. Добавьте задание этого клиента.",
+  "No lines yet. Add a job of this shipment.": "Строк пока нет. Добавьте задание этой отправки.",
   "Enter the tax of every line before the invoice is sent, 0 when there is none.": "Укажите налог каждой строки до отправки счёта, 0 — если его нет.",
   "DELETE THE DRAFT": "УДАЛИТЬ ЧЕРНОВИК",
   "Invoice sent": "Счёт отправлен",
@@ -15607,5 +15607,8 @@
   "It cannot be paid or set off before the day of the note": "Её нельзя оплатить или зачесть раньше дня ноты",
   "A note with this number is there already": "Нота с этим номером уже есть",
   "These goods came into stock with their GRN while Customs was switched off. They are not received a second time.": "Эти товары поступили на склад по GRN, когда таможня была отключена. Второй раз они не принимаются.",
-  "OFFSET": "ЗАЧТЕНО"
+  "OFFSET": "ЗАЧТЕНО",
+  "Each one is for a single shipment. The same shipment can have several.": "Каждый документ относится только к одной отправке. У одной отправки может быть несколько документов.",
+  "Choose the shipment": "Выберите отправку",
+  "A claim request or an invoice is for one shipment only": "Запрос на возмещение или счёт относится только к одной отправке"
 }

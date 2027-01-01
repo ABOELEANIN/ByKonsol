@@ -12940,7 +12940,7 @@
   "Without a number the invoice gets the next one of yours when it is sent, such as INV-2026-0001.": "未填编号时，发票在发送时自动取得您的下一个编号，例如 INV-2026-0001。",
   "AGREED PRICE": "约定价格",
   "TAX %": "税率 %",
-  "No lines yet. Add a job of this customer.": "暂无明细。请添加此客户的任务。",
+  "No lines yet. Add a job of this shipment.": "暂无明细。请添加此货运的任务。",
   "Enter the tax of every line before the invoice is sent, 0 when there is none.": "发送发票前请填写每行的税率，无税填 0。",
   "DELETE THE DRAFT": "删除草稿",
   "Invoice sent": "发票已发送",
@@ -15607,5 +15607,8 @@
   "It cannot be paid or set off before the day of the note": "支付或抵扣日期不能早于通知单日期",
   "A note with this number is there already": "已存在此编号的通知单",
   "These goods came into stock with their GRN while Customs was switched off. They are not received a second time.": "这些货物在海关模块关闭时已凭 GRN 入库，不会再次收货。",
-  "OFFSET": "抵扣"
+  "OFFSET": "抵扣",
+  "Each one is for a single shipment. The same shipment can have several.": "每份单据只对应一票货运。同一票货运可以有多份单据。",
+  "Choose the shipment": "请选择货运",
+  "A claim request or an invoice is for one shipment only": "一份垫付款申请或发票只能对应一票货运"
 }
