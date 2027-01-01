@@ -81,7 +81,7 @@ function Lists({ m }: { m: LoadedPermits }) {
         {permits.length ? (
           <Table
             list="permits"
-            heads={['PERMIT NUMBER', 'AUTHORITY', 'HOLDER', 'WHAT IT COVERS', 'VALID UNTIL', 'LEFT', 'STATUS', '']}
+            heads={['PERMIT NUMBER', 'AUTHORITY', 'HOLDER', 'WHAT IT COVERS', 'VALID UNTIL', 'REMAINING', 'STATUS', '']}
           >
             {permits.map(p => (
               <Line key={p.id} {...{ p, m }} />

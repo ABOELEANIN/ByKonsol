@@ -24,7 +24,7 @@ export type Lot = {
   lot: string
   site: string
   day: string
-  source: 'IMPORT' | 'PRODUCTION' | 'BY_HAND' | 'RECEIPT' | 'OPENING'
+  source: 'IMPORT' | 'PRODUCTION' | 'BY_HAND' | 'RECEIPT' | 'FOREIGN' | 'OPENING'
   party: string | null
   paper: string | null
   got: number
@@ -50,6 +50,7 @@ export const SOURCE: Record<Lot['source'], string> = {
   PRODUCTION: 'Own production',
   BY_HAND: 'Entered by hand',
   RECEIPT: 'Local purchase (LIN)',
+  FOREIGN: 'Foreign purchase (FIN)',
   OPENING: 'Opening stock',
 }
 export const ENTRY: Record<Kind, string> = {

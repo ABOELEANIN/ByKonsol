@@ -41,6 +41,8 @@ export type Ship = {
   /** the vehicle of a transport at home: TMN, DBB, JMB, TRO, TRC or DEX, the courier van */
   truck?: string | null
   status: string
+  /** an own status of the Portal Super Admin: it shows above the status of the app, which decides the place on the map */
+  own?: { name: string; color?: string } | null
   status_at: string | null
   carrier_key: string | null
   carrier_kind: 'VESSEL' | 'FLIGHT' | 'TRUCK' | null

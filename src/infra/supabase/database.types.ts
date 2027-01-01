@@ -8046,6 +8046,18 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_return_money: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_return_note_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
       fn_return_start: {
         Args: {
           p: JsonInput | null

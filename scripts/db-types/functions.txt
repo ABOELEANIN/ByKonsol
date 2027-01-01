@@ -78,6 +78,8 @@ fn_place_new(p_tenant uuid, p jsonb)>text
 fn_place_search(p_tenant uuid, p_q text, p_country text DEFAULT NULL::text, p_limit integer DEFAULT 20)>TABLE(place text, code text, name text, country text, country_name text, kind text)
 fn_return_choices(p_q text DEFAULT NULL::text, p_first uuid DEFAULT NULL::uuid)>jsonb
 fn_return_start(p jsonb)>uuid
+fn_return_money(p_shipment uuid)>jsonb
+fn_return_note_save(p jsonb)>uuid
 fn_shipment_start_choices(p_site uuid DEFAULT NULL::uuid)>jsonb
 fn_shipment_plan(p_shipment uuid)>jsonb
 fn_shipment_plan_save(p_shipment uuid, p jsonb)>jsonb

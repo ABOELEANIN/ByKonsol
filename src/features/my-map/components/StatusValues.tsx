@@ -127,7 +127,7 @@ export default function StatusValues({ logistics, events }: Props) {
       <div style={{ ...small, padding: '14px 20px' }}>
         A shipment shows eight statuses side by side in its OVERVIEW. Each follows from what people record. Here you
         rename them and add statuses of your own. An own status shows while the shipment stands at its place and its
-        event is recorded. On My MAP the eight statuses above count.
+        event is recorded. An own logistics status shows on My MAP too, with the status of the app below it.
       </div>
       <div style={{ padding: '0 20px 14px', maxWidth: 300 }}>
         <Field label="STATUS">

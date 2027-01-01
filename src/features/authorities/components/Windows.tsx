@@ -29,7 +29,7 @@ function StartWindow({ s, m }: { s: Start; m: Loaded }) {
     >
       <div style={gap}>
         <Hint>Enter less when the authority looks at a part of the goods only. Empty: not in this flow.</Hint>
-        <Table heads={['GOODS', 'LEFT', 'IN THIS FLOW']}>
+        <Table heads={['GOODS', 'REMAINING', 'IN THIS FLOW']}>
           {s.rows.map(r => (
             <tr key={r.line_id}>
               <Td>
