@@ -2148,7 +2148,7 @@ test.describe('the bill of material', () => {
     await pick(1, 'FLOUR', 'FLOUR1')
     await qty(1).fill('2')
     await row(1).locator('input').nth(2).fill('grp')
-    await expect(row(1).locator('input').nth(2)).toHaveValue('IGRP')
+    await expect(row(1).locator('input').nth(2)).toHaveValue('GRP')
     await row(1).locator('input').nth(3).fill('1')
     await button('+ ADD LINE').click()
     await row(2).getByTitle('Remove line').click()
