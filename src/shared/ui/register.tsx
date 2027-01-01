@@ -13,6 +13,8 @@ export const nowrap: CSSProperties = { whiteSpace: 'nowrap' }
 
 /** A name, a number or an amount: never translated */
 export const Value = ({ children }: { children: ReactNode }) => <span translate="no">{children}</span>
+/** What a person typed, such as a note or a reason, or what a list says: in the language of the reader (public.text_fields) */
+export const Typed = ({ children }: { children: ReactNode }) => <span>{children}</span>
 export const Word = ({ children }: { children: string }) => <span>{children}</span>
 export const Hint = ({ children }: { children: string }) => (
   <div style={{ color: C.faint, fontSize: 12, lineHeight: 1.6 }}>{children}</div>

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { zoneChoices, zoneOf } from '@/features/account/lib/zone'
 import { fmtDate } from '@/features/my-map/lib/mapLib'
 import { todayIso } from '@/shared/lib/format'
@@ -23,6 +23,16 @@ describe('dates in the time zone of the person', () => {
       '',
       '',
     ])
+  })
+  it('is written in the language of the page; an English page leaves it to the device', () => {
+    vi.stubGlobal('document', { documentElement: { lang: 'fr' } })
+    expect(dayText(AT, undefined, { dateStyle: 'medium' })).toBe('31 déc. 2026')
+    expect(dayText(AT, 'de', { dateStyle: 'medium' })).toBe('31.12.2026')
+    vi.stubGlobal('document', { documentElement: { lang: 'en' } })
+    expect(momentText(AT, undefined, how)).toBe(
+      new Date(AT).toLocaleString(undefined, { ...how, timeZone: 'Africa/Cairo' }),
+    )
+    vi.unstubAllGlobals()
   })
   it('keeps the zone of a place when it is given', () => {
     setZone('America/New_York')

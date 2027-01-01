@@ -6,7 +6,7 @@ import { Btn, Empty, errMsg } from '@/shared/ui/kit'
 import { Waiting } from '@/shared/ui/NoAnswer'
 import { PaperList } from '@/shared/ui/PaperList'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
-import { Card, Hint, Value } from '@/shared/ui/register'
+import { Card, Hint, Typed, Value } from '@/shared/ui/register'
 import * as data from '../data/yearly'
 import type { Loaded } from '../hooks/useYearly'
 import { REPORT_TITLE, reportParts } from '../lib/report'
@@ -76,7 +76,7 @@ function Versions({ m, y }: At) {
       </div>
       {head.note && (
         <p style={{ padding: '0 16px', margin: '0 0 12px' }}>
-          <Value>{head.note}</Value>
+          <Typed>{head.note}</Typed>
         </p>
       )}
       <Version m={m} y={y} head={head} />

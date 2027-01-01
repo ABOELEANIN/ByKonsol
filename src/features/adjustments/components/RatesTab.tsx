@@ -2,7 +2,7 @@ import { Fields } from '@/features/customs/fields'
 import { labelIn } from '@/features/industrial/parts'
 import { Badge, Btn, C, Empty, Td } from '@/shared/ui/kit'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
-import { Card, Hint, nowrap, Table, Value } from '@/shared/ui/register'
+import { Card, Hint, nowrap, Table, Typed, Value } from '@/shared/ui/register'
 import type { Loaded } from '../hooks/useAdjustments'
 import { RATE_STATES, type Rate } from '../lib/adjustments'
 import { newRate, rateFields } from '../lib/forms'
@@ -64,7 +64,7 @@ export function RatesTab({ m }: { m: Loaded }) {
                   {labelIn(RATE_STATES, r.status)}
                 </Badge>
                 <div style={{ color: C.faint, fontSize: 12 }}>
-                  <Value>{[r.decider, r.decided_why].filter(Boolean).join(' · ')}</Value>
+                  <Typed>{[r.decider, r.decided_why].filter(Boolean).join(' · ')}</Typed>
                 </div>
               </Td>
               <Td>

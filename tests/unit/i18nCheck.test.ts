@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
+import { sentences } from '../../scripts/i18n/dbTexts.mjs'
 import { notShown } from '../../scripts/i18n/notShown.mjs'
 import { textsOf } from '../../scripts/i18n/texts.mjs'
 import { halfTranslated, translator } from '../../scripts/i18n/words.mjs'
@@ -28,6 +29,20 @@ describe('the texts of the source code', () => {
       found(`fetch('/api/orders', { method: 'POST' }); export const a = { color: '#fff', key: 'order_no' }`),
     ).toEqual([])
   })
+})
+
+it('reads words that stand in a setting, a list that is put together, a short note and a question', () => {
+  const code = `export const P = ({ a, no, same }: { a: () => void; no: string; same: boolean }) => (
+    <Card right={<Btn onClick={() => done(\`\${no} saved\`)}>EDIT THIS</Btn>} top={8}
+      note={[no, same && 'Same customer'].filter(Boolean).join(' · ')}
+      onClose={() => ['OPEN', 'HELD'].includes(no) || confirm(\`Delete \${no}?\`)} />)`
+  expect(found(code).sort()).toEqual(['Delete {a}?', 'EDIT THIS', 'Same customer', '{a} saved'].sort())
+})
+
+it('reads a sentence that stands alone in a function of the database', () => {
+  const body = `perform tell('Papers to check', v_no); raise exception 'Not allowed here';
+    v := 'Order ' || no; if x like 'Part of %' then y := 'OPEN'; end if;`
+  expect(sentences(body)).toEqual(['Papers to check'])
 })
 
 describe('whether a text is translated', () => {

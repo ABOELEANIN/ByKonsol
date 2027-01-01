@@ -1,7 +1,7 @@
 import { Fields } from '@/features/customs/fields'
 import { labelIn } from '@/features/industrial/parts'
 import { Btn, C, Empty, Td } from '@/shared/ui/kit'
-import { Card, Hint, nowrap, Table, Value, Word } from '@/shared/ui/register'
+import { Card, Hint, nowrap, Table, Typed, Value, Word } from '@/shared/ui/register'
 import type { Loaded } from '../hooks/useObligations'
 import { newTreatment, treatmentFields } from '../lib/forms'
 import { ACCOUNTING, ANY_REGIME, CHARGES, RECOVERY, REGIMES } from '../lib/obligations'
@@ -61,7 +61,7 @@ export function TreatmentTab({ m }: { m: Loaded }) {
                 <Value>{t.account ?? ''}</Value>
               </Td>
               <Td>
-                <Value>{t.basis}</Value>
+                <Typed>{t.basis}</Typed>
               </Td>
               <Td>
                 <Value>{t.by ?? ''}</Value>

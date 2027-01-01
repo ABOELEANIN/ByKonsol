@@ -5,7 +5,7 @@ import { Badge, Btn, C, Empty, Select, Td } from '@/shared/ui/kit'
 import type { Claims } from '../hooks/useClaims'
 import { EVIDENCE, labelIn, MODULES, STATUS, type Home, type Source } from '../lib/claims'
 import { changed, sourcesFile, sourcesToShow } from '../lib/files'
-import { Card, Hint, Table, Value, Word } from '@/shared/ui/register'
+import { Card, Hint, Table, Typed, Value, Word } from '@/shared/ui/register'
 import { MissingEvidence } from './MissingEvidence'
 import { newReading, Readings, ReadingWindow } from './Readings'
 import { SourceWindow } from './SourceWindow'
@@ -78,7 +78,7 @@ function Status({ s }: { s: Source }) {
           </summary>
           {versions.map(v => (
             <div key={v.id} style={{ color: C.faint }}>
-              <Value>{[v.day, v.why, changed(v.was)].filter(Boolean).join(' · ')}</Value>
+              <Typed>{[v.day, v.why, changed(v.was)].filter(Boolean).join(' · ')}</Typed>
             </div>
           ))}
         </details>
@@ -94,7 +94,7 @@ function Counts({ s }: { s: Source }) {
   if (!said.length) return null
   return (
     <div style={{ color: C.sec, fontSize: 12 }}>
-      <Value>{said.join(' · ')}</Value>
+      <Typed>{said.join(' · ')}</Typed>
     </div>
   )
 }
@@ -109,19 +109,17 @@ function List({ m, list, admin }: { m: Claims; list: Source[]; admin: boolean })
             <Word>{labelIn(MODULES, s.module)}</Word>
           </Td>
           <Td style={{ color: C.text }}>
-            <Value>{s.regulation + (s.article ? ` · ${s.article}` : '')}</Value>
+            <Typed>{s.regulation + (s.article ? ` · ${s.article}` : '')}</Typed>
             <div style={{ color: C.faint, fontSize: 12 }}>
-              <Value>
-                {s.authority} · {s.jurisdiction}
-              </Value>
+              <Typed>{`${s.authority} · ${s.jurisdiction}`}</Typed>
             </div>
           </Td>
           <Td>
-            <Value>{s.says}</Value>
+            <Typed>{s.says}</Typed>
             <Counts s={s} />
             {s.note && (
               <div style={{ color: C.faint, fontSize: 12 }}>
-                <Value>{s.note}</Value>
+                <Typed>{s.note}</Typed>
               </div>
             )}
           </Td>

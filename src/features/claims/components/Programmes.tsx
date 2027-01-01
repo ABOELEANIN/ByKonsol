@@ -1,6 +1,6 @@
 import CurrencySelect from '@/shared/ui/CurrencySelect'
 import { Badge, Btn, C, Empty, Field, Input, inputStyle, Select, Td, TextArea } from '@/shared/ui/kit'
-import { Card, grid, Hint, nowrap, num, Table, Tick, Value, Word } from '@/shared/ui/register'
+import { Card, grid, Hint, nowrap, num, Table, Tick, Typed, Value, Word } from '@/shared/ui/register'
 import type { Claims } from '../hooks/useClaims'
 import { money, type Home } from '../lib/claims'
 import { programmeForm, withRate, type Programme, type ProgrammeForm, type RateForm } from '../lib/programmes'
@@ -37,7 +37,7 @@ function Row({ g, edit }: { g: Programme; edit?: () => void }) {
         {g.without_zones && <Hint>Without exports from a zone</Hint>}
         {g.conditions && (
           <div style={{ color: C.faint, fontSize: 12, whiteSpace: 'pre-line' }}>
-            <Value>{g.conditions}</Value>
+            <Typed>{g.conditions}</Typed>
           </div>
         )}
       </Td>
@@ -63,7 +63,7 @@ function Row({ g, edit }: { g: Programme; edit?: () => void }) {
         <Value>{g.ceiling === null ? '—' : `${money(g.ceiling)} ${g.currency}`}</Value>
       </Td>
       <Td>
-        <Value>{g.article ? `${g.regulation} · ${g.article}` : g.regulation}</Value>
+        <Typed>{g.article ? `${g.regulation} · ${g.article}` : g.regulation}</Typed>
         {!g.verified_on && (
           <div>
             <Badge color={C.amber}>Not confirmed</Badge>

@@ -20,7 +20,7 @@ import {
 import { claimFile, claimsFile } from '../lib/files'
 import { downloadCsv } from '@/shared/lib/download'
 import { Papers } from './Papers'
-import { Card, nowrap, num, Table, Value, Word } from '@/shared/ui/register'
+import { Card, nowrap, num, Table, Typed, Value, Word } from '@/shared/ui/register'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
 
 const COLOR: Record<string, string> = {
@@ -93,7 +93,7 @@ function Details({ c, m }: { c: Claim; m: Claims }) {
                 <Value>{e.rejected === null ? '' : money(e.rejected)}</Value>
               </Td>
               <Td>
-                <Value>{[e.reference, e.note].filter(Boolean).join(' · ')}</Value>
+                <Typed>{[e.reference, e.note].filter(Boolean).join(' · ')}</Typed>
               </Td>
               <Td>
                 <Value>{e.by || ''}</Value>

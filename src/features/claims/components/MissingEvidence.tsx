@@ -1,5 +1,5 @@
 import { Badge, Btn, C, Empty, Field, Input, Select, Td } from '@/shared/ui/kit'
-import { Card, grid, Hint, Table, Value, Word } from '@/shared/ui/register'
+import { Card, grid, Hint, Table, Typed, Value, Word } from '@/shared/ui/register'
 import type { Claims } from '../hooks/useClaims'
 import { GAP_STATUS, labelIn, MODULES, type Gap, type Home } from '../lib/claims'
 import { FormWindow } from './parts'
@@ -42,13 +42,13 @@ export function MissingEvidence({ m, home }: { m: Claims; home: Home }) {
                   <Word>{labelIn(MODULES, g.module)}</Word>
                 </Td>
                 <Td style={{ color: C.text }}>
-                  <Value>{g.what}</Value>
+                  <Typed>{g.what}</Typed>
                 </Td>
                 <Td>
-                  <Value>{g.authority}</Value>
+                  <Typed>{g.authority}</Typed>
                 </Td>
                 <Td>
-                  <Value>{g.effect ?? '—'}</Value>
+                  <Typed>{g.effect ?? '—'}</Typed>
                 </Td>
                 <Td>
                   <Word>{labelIn(PRIORITIES, String(g.priority))}</Word>

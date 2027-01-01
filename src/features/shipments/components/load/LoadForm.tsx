@@ -89,7 +89,7 @@ function Standing({ load: l }: { load: Load }) {
       )}
       {l.note && (
         <span style={dim}>
-          <span>Note</span>: <span translate="no">{l.note}</span>
+          <span>Note</span>: <span>{l.note}</span>
         </span>
       )}
       {l.decided && (
@@ -99,7 +99,7 @@ function Standing({ load: l }: { load: Load }) {
       )}
       {l.reason && (
         <span style={dim}>
-          <span>Reason</span>: <span translate="no">{l.reason}</span>
+          <span>Reason</span>: <span>{l.reason}</span>
         </span>
       )}
     </div>

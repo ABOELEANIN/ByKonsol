@@ -9,7 +9,7 @@ const SETTING =
   /^(className|class|style|key|id|href|src|type|rel|target|method|as|d|viewBox|fill|stroke|color|background|border\w*|font\w*|padding|margin|display|position|width|height|gap|size|variant|path|icon|htmlFor|autoComplete|inputMode|accept|lang|dir|transform|transition|animation|gridTemplate\w*|gridColumn|flex\w*|align\w*|justify\w*|cursor|overflow\w*|boxShadow|letterSpacing|lineHeight|textAlign|textTransform|whiteSpace|zIndex|opacity|inset|top|left|right|bottom|minWidth|maxWidth|minHeight|maxHeight|table|column|col|event|channel|schema)$/
 // functions whose text arguments are never shown
 const INNER_CALL =
-  /(^|\.)(from|rpc|select|eq|neq|in|is|or|order|channel|on|get|set|has|getItem|setItem|removeItem|querySelector\w*|addEventListener|removeEventListener|createElement\w*|fetch|push|replace|replaceAll|split|join|includes|startsWith|endsWith|indexOf|lastIndexOf|test|match|matches|import|require|revalidatePath|redirect|log|warn|append|delete|getContext|setAttribute|getAttribute|toLocale\w*|padStart|padEnd|closest|matchMedia|like|ilike|not|filter|contains|overlaps|upsert|storage|getElementById|localeCompare|dispatchEvent|CustomEvent|Event|cookie|resolve|createHmac|createHash|update|digest|RegExp|URL|prefetch|execCommand|console\.error)$/
+  /(^|\.)(from|rpc|select|eq|neq|in|is|or|order|channel|on|get|set|has|getItem|setItem|removeItem|querySelector\w*|addEventListener|removeEventListener|createElement\w*|fetch|router\.push|history\.push|params\.push|replace|replaceAll|split|join|includes|startsWith|endsWith|indexOf|lastIndexOf|test|match|matches|import|require|revalidatePath|redirect|log|warn|append|delete|getContext|setAttribute|getAttribute|toLocale\w*|padStart|padEnd|closest|matchMedia|like|ilike|not|filter|contains|overlaps|upsert|storage|getElementById|localeCompare|dispatchEvent|CustomEvent|Event|cookie|resolve|createHmac|createHash|update|digest|RegExp|URL|prefetch|execCommand|console\.error)$/
 // what a server route tells the AI service, not the person
 const FOR_THE_AI = /^(description|system|content|user|goal|\w*(System|Prompt|GUIDE)|SYS|GUIDE|BASE_KNOWLEDGE)$/
 const ENTITIES = {
@@ -45,20 +45,23 @@ function variants(e) {
   if (ts.isStringLiteralLike(e)) return [e.text]
   if (isPlural(e))
     return ['', /[a-z]/.test(e.arguments[1].text) ? 's' : 'S'].map(s => `${HOLE} ${e.arguments[1].text}${s}`)
-  if (ts.isConditionalExpression(e)) return [...variants(e.whenTrue), ...variants(e.whenFalse)].slice(0, 6)
+  if (ts.isConditionalExpression(e)) return [...variants(e.whenTrue), ...variants(e.whenFalse)].slice(0, 40)
   if (ts.isBinaryExpression(e) && e.operatorToken.kind === ts.SyntaxKind.PlusToken)
     return variants(e.left)
       .flatMap(a => variants(e.right).map(b => a + b))
-      .slice(0, 8)
+      .slice(0, 200)
   if (!ts.isTemplateExpression(e)) return [HOLE]
   return e.templateSpans.reduce(
     (ways, span) => {
       const inside = variants(span.expression)
-      return ways.flatMap(way => inside.map(x => way + x + span.literal.text)).slice(0, 8)
+      return ways.flatMap(way => inside.map(x => way + x + span.literal.text)).slice(0, 200)
     },
     [e.head.text],
   )
 }
+/** true when a piece of a page stands inside: right={<Btn>EDIT</Btn>} holds words, right={8} a measure */
+const holdsPage = n =>
+  !!n && (ts.isJsxElement(n) || ts.isJsxSelfClosingElement(n) || ts.isJsxFragment(n) || !!ts.forEachChild(n, holdsPage))
 const isSum = n => ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.PlusToken
 const holesNamed = text => {
   let i = 0
@@ -84,10 +87,11 @@ function readFile(source, found) {
     if (ts.isTypeAliasDeclaration(n)) return
     if (ts.isJsxText(n)) return found(plain(jsxWords(n.text)), n, 'tag')
     if (ts.isJsxAttribute(n) && (SETTING.test(n.name.getText()) || /^(name|role|data-.*)$/.test(n.name.getText())))
-      return
+      return holdsPage(n.initializer) ? visit(n.initializer) : undefined
     if (ts.isPropertyAssignment(n)) {
       const name = n.name.getText().replace(/['"]/g, '')
-      if (SETTING.test(name) || (onServer && FOR_THE_AI.test(name))) return
+      if (onServer && FOR_THE_AI.test(name)) return
+      if (SETTING.test(name)) return holdsPage(n.initializer) ? visit(n.initializer) : undefined
       if (name === 'value' && n.parent.properties.some(p => p.name?.getText() === 'label')) return // the label is shown
       return visit(n.initializer)
     }
@@ -99,7 +103,9 @@ function readFile(source, found) {
     if (ts.isCallExpression(n) && INNER_CALL.test(n.expression.getText())) {
       n.arguments.forEach(a => ts.isStringLiteralLike(a) || ts.isTemplateExpression(a) || visit(a))
       const from = n.expression.expression
-      return from && ts.isArrayLiteralExpression(from) ? undefined : visit(n.expression)
+      // ['OPEN', 'HELD'].includes(state) compares codes; [name, 'same customer'].filter(Boolean) is put together for the screen
+      const compares = from && ts.isArrayLiteralExpression(from) && /\.(includes|indexOf)$/.test(n.expression.getText())
+      return compares ? undefined : visit(n.expression)
     }
     if (ts.isBinaryExpression(n) && /^[=!]==?$/.test(n.operatorToken.getText()))
       return [n.left, n.right].forEach(x => ts.isStringLiteralLike(x) || visit(x))
@@ -126,7 +132,7 @@ const CODE = [
   /^M\d+[ .\d]/, // a drawing
   /(var\(|rgba?\(|rotate\(|translate\(|url\(|\dpx|\dfr|linear-gradient|sans-serif|position:|=>|;\s*$|solid |!inner|:\w+\(|\{\s*\w+:|sha\d+-)/,
   /<\/?[a-z]/, // a piece of a page
-  /[\w-]=(\{a\}|"|\w)|\{a\}[/?_]|_\{[ab]\}/, // addresses and names with a changing part
+  /[\w-]=(\{a\}|"|\w)|\{a\}(?:[/_]|\?\w)|_\{[ab]\}/, // addresses and names with a changing part
   /^\[|\w+\[\w+/, // a selector
   /^[^ ]+@[^ ]+$|\.(xlsx|csv|png|js)$/,
   /^[a-z][\w./-]*(;\s?\w+[=-].*)?$/, // text/csv; charset=utf-8
@@ -136,7 +142,9 @@ function isWords(text, kind) {
   const words = text.replace(/\{[a-m]\}/g, '').trim()
   if (!/[A-Za-z]{2}/.test(words) || /^\W*(\{\{[^}]*\}\}\W*)+$/.test(text)) return false
   if (kind === 'tag') return true
-  return !/^[a-z0-9_.:/#*,-]+$/.test(words) && !CODE.some(rule => rule.test(text))
+  // one small word is a part of the program, unless a name stands before it: "SO-12 saved"
+  const small = /^[a-z0-9_.:/#*,-]+$/.test(words) && !/^\{a\} [a-z]{3,}$/.test(text)
+  return !small && !CODE.some(rule => rule.test(text))
 }
 
 /** Every text of the code under `dir`: { text, kind, at: ['features/x/File.tsx:12', …] } */

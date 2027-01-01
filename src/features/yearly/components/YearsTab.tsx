@@ -1,7 +1,7 @@
 import { labelIn } from '@/features/industrial/parts'
 import { Btn, C, Empty, Td, Badge } from '@/shared/ui/kit'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
-import { Card, Hint, nowrap, Table, Value, Word } from '@/shared/ui/register'
+import { Card, Hint, nowrap, Table, Typed, Value, Word } from '@/shared/ui/register'
 import type { Loaded } from '../hooks/useYearly'
 import { editPeriod, editYear, newPeriod, newYear } from '../lib/forms'
 import { EVENTS, PERIODS, type Period, type Year } from '../lib/yearly'
@@ -52,7 +52,7 @@ function Years({ m }: { m: Loaded }) {
                 <Value>{y.person ?? ''}</Value>
               </Td>
               <Td>
-                <Value>{y.note ?? ''}</Value>
+                <Typed>{y.note ?? ''}</Typed>
               </Td>
               <Td>
                 <Status closed={y.status === 'CLOSED'} />
@@ -134,7 +134,7 @@ function Happened({ y }: { y: Year }) {
                 {e.kind && <Word>{labelIn(PERIODS, e.kind)}</Word>} <Value>{e.starts_on ?? ''}</Value>
               </Td>
               <Td>
-                <Value>{e.note ?? ''}</Value>
+                <Typed>{e.note ?? ''}</Typed>
               </Td>
               <Td>
                 <Value>{e.by ?? ''}</Value>

@@ -45,7 +45,17 @@
       "CORRECTION {a}",
       "office list {a}",
       "reg check {a}",
-      "provider_invoice {a}"
+      "provider_invoice {a}",
+      "Work the list (owner-added …",
+      "Close now with counters …",
+      "shipment reference {a}{b}",
+      "shipment party {a}",
+      "local consignment number {a}",
+      "provider_job {a}{b}",
+      "order {a} line {b}: {c}",
+      "Weights and volumes are …",
+      "Stop: you do not hold …",
+      "No backup of this thread …"
     ]
   },
   "written for the AI: its instructions and what it reads": {
@@ -264,5 +274,23 @@
   },
   "codes of the steps of a service provider; the screen says them in words (src/features/providers/lib/provider.ts)": {
     "texts": ["BILL SENT", "PAPERS RECEIVED", "DELIVERY ORDER"]
+  },
+  "how a day and an hour are written": {
+    "texts": ["DD Mon HH24:MI", "DD Mon YYYY", "DD Mon YYYY, HH24:MI"]
+  },
+  "what a stored key is for, read in the vault only": {
+    "texts": [
+      "ByKonsol mailbox password",
+      "AI service key for workflow AI boxes",
+      "Google sign-in for Gmail mailboxes",
+      "Microsoft sign-in for Outlook / Microsoft 365 mailboxes",
+      "MyLogistics Gmail sign-in",
+      "ByKonsol Microsoft sign-in",
+      "The ByKonsol WhatsApp number (WhatsApp Cloud API)",
+      "The ByKonsol app at WeCom (WeChat Customer Service)"
+    ]
+  },
+  "e-mails to the owner about the app itself": {
+    "texts": ["MyLogistics answers again", "MyLogistics: test of the outage e-mail"]
   }
 }

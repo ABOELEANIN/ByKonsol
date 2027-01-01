@@ -36,7 +36,7 @@ function One({ sent: x }: { sent: Sent }) {
       )}
       {x.note && (
         <div style={dim}>
-          <span>Why this offer</span>: <span translate="no">{x.note}</span>
+          <span>Why this offer</span>: <span>{x.note}</span>
         </div>
       )}
       {x.decided && (
@@ -46,7 +46,7 @@ function One({ sent: x }: { sent: Sent }) {
       )}
       {x.reason && (
         <div style={dim}>
-          <span>Reason</span>: <span translate="no">{x.reason}</span>
+          <span>Reason</span>: <span>{x.reason}</span>
         </div>
       )}
     </div>

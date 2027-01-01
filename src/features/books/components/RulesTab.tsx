@@ -1,6 +1,6 @@
 import { Badge, Btn, C, Empty, Td } from '@/shared/ui/kit'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
-import { Card, Hint, nowrap, Table, Value, Word } from '@/shared/ui/register'
+import { Card, Hint, nowrap, Table, Typed, Value, Word } from '@/shared/ui/register'
 import type { Loaded } from '../hooks/useBooks'
 import { DAYS, nameIn, newRule, RULE_STATES, type Rule } from '../lib/books'
 
@@ -41,12 +41,12 @@ function Row({ m, r }: { m: Loaded; r: Rule }) {
         <Value>{r.smallest}</Value>
       </Td>
       <Td>
-        <Value>{r.basis}</Value>
+        <Typed>{r.basis}</Typed>
       </Td>
       <Td>
         <Badge color={tone}>{nameIn(RULE_STATES, r.status)}</Badge>
         <div style={{ color: C.faint, fontSize: 12 }}>
-          <Value>{[r.by, r.decider, r.decided_why].filter(Boolean).join(' · ')}</Value>
+          <Typed>{[r.by, r.decider, r.decided_why].filter(Boolean).join(' · ')}</Typed>
         </div>
       </Td>
       <Td>
