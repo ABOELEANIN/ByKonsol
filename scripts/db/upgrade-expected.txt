@@ -13,3 +13,4 @@ public.name_translations     20261229100000 a category in 12 languages also tran
 ops.field_dictionary         20261229220000 describes the number of an export as its UCRD number
 cst.evidence_gap             20261230235500 notes which paper on export support arrived and which are missing
 core.org_type                20261231200000 marks which main businesses a company can register as, with the capacities it proposes
+public.modules               20270101150000 gives FNL and TMP the names of their regimes

@@ -6,6 +6,7 @@ import type { shipmentSteps } from '../../data/pages'
 import { standOf, type Journey } from '../../lib/journey'
 import { standOfNext, type Next } from '../../lib/next'
 import { stepsByPhase, toolOfStep } from '../../lib/phases'
+import { tabHref } from '../../lib/tabs'
 import StepActions from '../StepActions'
 import { font } from './look'
 
@@ -170,7 +171,7 @@ const WAITS = 'Waits for the Logistics team'
 const DAY = { day: 'numeric', month: 'short', year: 'numeric' } as const
 
 /** A step before the steps of the process: what was done, and when */
-function First({ name, said, at }: { name: string; said: string; at: string | null }) {
+function First({ name, said, at, href }: { name: string; said: string; at: string | null; href?: string }) {
   return (
     <div
       style={{
@@ -184,7 +185,13 @@ function First({ name, said, at }: { name: string; said: string; at: string | nu
           background: at ? stepStatusColor.COMPLETED : stepStatusColor.PENDING,
         }}
       />
-      <span style={{ fontWeight: 700, color: 'var(--byk-text)', letterSpacing: '0.03em' }}>{name}</span>
+      {href ? (
+        <Link href={href} style={{ fontWeight: 700, color: 'var(--byk-text)', letterSpacing: '0.03em' }}>
+          {name}
+        </Link>
+      ) : (
+        <span style={{ fontWeight: 700, color: 'var(--byk-text)', letterSpacing: '0.03em' }}>{name}</span>
+      )}
       <span style={{ color: 'var(--byk-dim)' }}>{said}</span>
       {at && (
         <span style={{ color: 'var(--byk-dim)' }}>
@@ -208,11 +215,12 @@ function Steps({ m }: { m: Ship }) {
           name="THE PLAN"
           said={plan.planned_at ? 'Route planned by the Logistics team' : WAITS}
           at={plan.planned_at}
+          href={tabHref(m.id, 'DETAILS')}
         />
       )}
       <First name="THE SHIPMENT" said={request ? WAITS : 'The shipment has its number'} at={request ? null : created} />
-      {journey && <First name="THE JOURNEY" {...standOf(journey)} />}
-      {next && <First {...standOfNext(next)} />}
+      {journey && <First name="THE JOURNEY" {...standOf(journey)} href={tabHref(m.id, 'BOOKING')} />}
+      {next && <First {...standOfNext(next)} href={tabHref(m.id, 'DELIVERY')} />}
     </>
   )
 }

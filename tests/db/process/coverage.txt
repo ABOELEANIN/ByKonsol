@@ -67,3 +67,4 @@ customs rules | 95 | ^(public\.fn_rule_(home|save|step|answers|ask)|cst\.fn_(rul
 one customs file for a shipment | 95 | ^(public\.fn_file_whole_save|cst\.(fn_(ship_declarations|undeclared|cleared|part_of|days_of_shipment|division|container_waits|containers_put|whole_file)|trg_(shipment_customs|days_of_line|days_of_shipment|container_leaves|container_came|declared_right)))$
 regimes and import clearance | 95 | ^(public\.fn_drawback_(rights|right_save)|cst\.(fn_(procedure|line_clearance|line_clearance_put|drawback_rights)|trg_regime_way))$
 customs profile and options | 95 | ^(public\.fn_customs_(profile|profile_save|options|option_ask)|cst\.fn_(customs_options|option_proposed|registers_short|regimes_always))$
+shared page of a shipment | 95 | ^(public\.fn_shipment_tabs?|cst\.fn_(tab_(readiness|numbers|hs|approvals|assessment|obligations|containers|expenses|landed|history)|consignments_of))$

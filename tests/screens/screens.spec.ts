@@ -22,6 +22,11 @@ const screenSql = (q: string, tries = 3): string => {
 }
 
 /** The day n days from today, as the app counts it: today in the zone of the organization's country (Egypt, set in backend.mjs) */
+/** Another tab of the shipment that is open (docs/adr/0094) */
+const toTab = async (page: Page, tab: string) => {
+  await page.goto(`${page.url().split(/[?#]/)[0]}?tab=${tab}`)
+  await page.waitForLoadState('networkidle') // a click before the page listens is lost
+}
 const dayIn = (n: number) =>
   new Date(Date.now() + n * 86_400_000).toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' })
 const daysAgo = (n: number) => dayIn(-n)
@@ -3169,7 +3174,7 @@ test('the dates of the status: the loading is entered on the page of the shipmen
     select (jsonb_populate_record(null::public.shipments, to_jsonb(s) || jsonb_build_object('id', '${id}', 'reference', 'DATES-1', 'status', 'IN_PROGRESS', 'completed_at', null))).*
     from public.shipments s where s.reference = 'SHIP-3'`)
   await signIn(page, 'manager')
-  await page.goto(`/shipments/${id}`)
+  await page.goto(`/shipments/${id}?tab=TRACKING`)
   // the other cards of the page are closed, so there is one button of each name
   const edit = page.getByRole('main').getByRole('button', { name: 'EDIT', exact: true })
   await expect(async () => {
@@ -3484,7 +3489,7 @@ test('customs: a declaration from an invoice, its links, late answers and a wind
   await expect(form.getByText('LINKED PURCHASE INVOICE LINES')).toBeVisible()
   await lines.nth(2).getByRole('button', { name: '✕' }).click()
   await expect(form.getByText('No invoice lines linked yet.')).toBeVisible()
-  await lines.nth(2).locator('select').selectOption({ index: 1 })
+  await lines.nth(2).getByLabel('INVOICE LINES').selectOption({ index: 1 })
   await expect(lines.nth(1).getByRole('button', { name: '1', exact: true })).toBeVisible()
 
   // what is typed while a save runs stays, and the next save changes the same declaration
@@ -4849,7 +4854,7 @@ test('the documents of a shipment: shown on its page and printed one by one', as
   const main = page.getByRole('main')
   await page.context().addInitScript(() => void (window.print = () => {}))
   await signIn(page, 'manager')
-  await page.goto(`/shipments/${id}`)
+  await page.goto(`/shipments/${id}?tab=DOCUMENTS`)
   await page.waitForLoadState('networkidle')
   await main.getByText('SHIPMENT DOCUMENTS').click()
   await main.getByRole('button', { name: 'SHOW', exact: true }).first().click()
@@ -4896,7 +4901,7 @@ test('the e-mails of a shipment: no answer is not the same as no e-mails, and th
     `select s.id from public.shipments s join public.users u on u.tenant_id = s.tenant_id where u.username = 'manager' order by s.id limit 1`,
   )
   await signIn(page, 'manager')
-  await page.goto(`/shipments/${shipment}`)
+  await page.goto(`/shipments/${shipment}?tab=DOCUMENTS`)
   const gate = main.getByRole('link', { name: 'Gate pass' })
   await expect(async () => {
     if (!(await gate.isVisible())) await main.getByText('EMAILS', { exact: true }).click()
@@ -5541,7 +5546,7 @@ test('a booking is requested blank, the service provider fills it in, and My MAP
       on conflict (shipment_id) do update set container_size = '40', container_count = 2`)
   const card = page.getByRole('main')
   await signIn(page, 'manager')
-  await page.goto(`/shipments/${id}`)
+  await page.goto(`/shipments/${id}?tab=BOOKING`)
   const ask = card.getByRole('button', { name: 'REQUEST A BOOKING', exact: true })
   const acid = card.getByRole('textbox', { name: 'ACID NUMBER' }) // goods into Egypt need it before the booking (docs/adr/0062)
   await expect(async () => {
@@ -5597,7 +5602,7 @@ test('a booking is requested blank, the service provider fills it in, and My MAP
   await main.getByRole('button', { name: 'SAVE THE CONTAINERS' }).click()
   await expect(second.getByText('CSQU3054383')).toBeVisible()
 
-  await page.goto(`/shipments/${id}`)
+  await page.goto(`/shipments/${id}?tab=BOOKING`)
   await expect(async () => {
     if (!(await card.getByText('Star 7').first().isVisible())) await card.getByText('STEP 4, THE JOURNEY').click()
     await expect(card.getByText('Star 7').first()).toBeVisible({ timeout: 500 })
@@ -5641,7 +5646,7 @@ test('service providers: trucker, broker and forwarder work on a shipment and in
 
   // the Logistics Manager gives the trucking and the clearance
   await signIn(page, 'manager')
-  await page.goto(`/shipments/${id}`)
+  await page.goto(`/shipments/${id}?tab=DELIVERY`)
   await press(
     card.getByText('SERVICE PROVIDERS', { exact: true }),
     card.getByText('CUSTOMS CLEARANCE', { exact: true }),
@@ -5746,7 +5751,7 @@ test('service providers: trucker, broker and forwarder work on a shipment and in
   await main.getByRole('button', { name: '+ MONEY RECEIVED' }).click()
   await save()
   await expect(main.getByText('PAID', { exact: true })).toBeVisible()
-  await page.goto(`/shipments/${id}`)
+  await page.goto(`/shipments/${id}?tab=DELIVERY`)
   await press(card.getByText('SERVICE PROVIDERS', { exact: true }), card.getByText('DEC-77'))
   await expect(card.getByText(/ABC 123 · Omar Road/)).toBeVisible()
 
@@ -5776,7 +5781,7 @@ test('courier: a shipment keeps its tracking number, and only a Portal Admin ask
     }).toPass()
   const save = card.getByRole('button', { name: 'SAVE', exact: true })
   await signIn(page, 'manager')
-  await page.goto(`/shipments/${id}`)
+  await page.goto(`/shipments/${id}?tab=TRACKING`)
   await open('EDIT')
   await card.getByLabel('TRACKING NUMBER').fill('12345 67890')
   await save.click()
@@ -5795,7 +5800,7 @@ test('courier: a shipment keeps its tracking number, and only a Portal Admin ask
   await page.route('**/api/route/parcel', r => r.fulfill({ status: 502, json: { error: 'No parcel left' } }), {
     times: 1,
   })
-  await page.goto(`/shipments/${id}`)
+  await page.goto(`/shipments/${id}?tab=TRACKING`)
   await open('LIVE STATUS')
   await expect(card.getByText('No parcel left')).toBeVisible()
   await page.route('**/api/route/parcel', r => {
@@ -5846,7 +5851,7 @@ test('free days and storage come from the shipment and its contract, and My MAP 
   await expect(drawer).toHaveCount(0)
   await expect(main.getByRole('row', { name: /Test Port/ })).toContainText('8: 200 EGP')
 
-  await page.goto(`/shipments/${id}`)
+  await page.goto(`/shipments/${id}?tab=TRACKING`)
   const free = main.getByLabel('FREE DAYS OF THE CONTAINER')
   const save = main.getByRole('button', { name: 'SAVE', exact: true })
   await expect(async () => {
@@ -5883,12 +5888,14 @@ test('the page of a shipment: its head, its facts and its steps in order', async
   await expect(main.getByText('SHIP-1', { exact: true }).first()).toBeVisible()
   const opened = async (title: string, inside: ReturnType<typeof main.getByText>) =>
     expect(async () => {
-      if (!(await inside.isVisible())) await main.getByText(title, { exact: true }).click()
+      if (!(await inside.isVisible())) await main.getByText(title, { exact: true }).last().click()
       await expect(inside).toBeVisible({ timeout: 500 })
     }).toPass()
-  await opened('SHIPMENT DETAILS', main.getByText('INCOTERM', { exact: true }))
+  await toTab(page, 'DETAILS')
+  await opened('SHIPMENT DETAILS', main.getByText('INCOTERM', { exact: true })) // the tab has the same name
   await expect(main.getByText('FOB · Free On Board', { exact: true }).first()).toBeVisible()
   await expect(main.getByText('PORT OF LOADING', { exact: true })).toHaveCount(0) // it has none
+  await toTab(page, 'OVERVIEW')
   await expect(main.getByText('STEPS', { exact: true })).toBeVisible()
   await expect(main.getByText('3/3', { exact: true })).toBeVisible()
   const steps = ['Check the documents', 'Approve the release', 'Unload the container']
@@ -9934,6 +9941,7 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   ).toBe('12.5 11 0.9 4')
 
   // THE MOVEMENT, the first part of THE PLAN (docs/adr/0037): the Logistics team chooses the route
+  await toTab(page, 'DETAILS')
   await main.getByText('THE MOVEMENT', { exact: true }).click()
   await main.getByRole('button', { name: 'PLAN THE ROUTE' }).click()
   await main.getByLabel('MODE OF TRANSPORT (MOT)').selectOption('FCL')
@@ -9969,6 +9977,7 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
 
   // THE SERVICE (docs/adr/0038): what the organization arranges by the Incoterm is ticked at first
   // FOB is made for loose cargo on a ship: the page names the rule for a container. The saved route draws the card anew, closed.
+  await toTab(page, 'BOOKING')
   const rule = main.getByText(/For containers, air and road use FCC/)
   await expect(async () => {
     if (!(await rule.isVisible())) await main.getByText('THE SERVICE', { exact: true }).click()
@@ -10094,6 +10103,7 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   await expect(main.getByText(/this shipment is ready for STEP 3/)).toBeVisible()
 
   // STEP 3 (docs/adr/0051): the request is loaded on a shipment with its equipment, and the number is given
+  await toTab(page, 'DETAILS')
   await main.getByText('THE SHIPMENT', { exact: true }).first().click()
   await main.getByRole('link', { name: 'LOAD ON A SHIPMENT' }).click()
   await page.waitForURL(/shipments\/load\?request=/)
@@ -10106,6 +10116,7 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   await expect(page.getByText(/-FIN-FCL-\d{4}$/).first()).toBeVisible()
   await expect(page.getByText('(2/20GP, 1/40HC)', { exact: true }).first()).toBeVisible()
 
+  await toTab(page, 'ORDERS')
   await main.getByText('ORDERS OF THE SHIPMENT').click()
   await expect(main.getByText('Approved in the ERP: 2026-12-11 · ERP-9')).toBeVisible()
 
@@ -10166,7 +10177,7 @@ test('uploaded orders: a machine stays blocked until its use is named and a seco
   await expect(line.getByLabel('Intended use')).toHaveValue('OWN_USE')
 
   await main.getByRole('button', { name: '+ NEW RULE' }).click()
-  await form.getByText('Free zone', { exact: true }).click()
+  await form.getByText('FZN · Free Zone', { exact: true }).click()
   await form.getByRole('button', { name: 'SAVE' }).click()
   await expect(page.getByText('Enter the decision that this rule stands on')).toBeVisible()
   await form.getByLabel(/DECISION THAT THIS RULE STANDS ON/).fill('Board, 10 December')
@@ -13366,7 +13377,7 @@ test('places: a vendor in a free zone, a site in a zone, a purchase without an A
       select md5('area_org')::uuid, m.id, t.id('template'), 'AREA-FIN-1', 'IN_PROGRESS', 'FCL', 'FCC', o.organization_id, true
         from public.modules m, core.organizations o where m.code::text = 'FIN' and o.legal_name_en = 'Zone Mill' returning id`)
   screenSql(`select cst.fn_file_open('${id}')`)
-  await page.goto(`/shipments/${id}`)
+  await page.goto(`/shipments/${id}?tab=BOOKING`)
   const none = main.getByRole('button', { name: 'NO ACID IS REQUIRED' })
   await expect(async () => {
     if (!(await none.isVisible())) await main.getByText('STEP 4, THE JOURNEY').click()
@@ -13483,10 +13494,12 @@ test('a return: goods go back to a vendor from the first shipment', async ({ pag
 
   // the return is an LOU and points to the first shipment, which points back
   await page.waitForURL(/shipments\/[0-9a-f-]{36}$/)
+  await toTab(page, 'ORDERS')
   await main.getByText(/GOODS OF THE SHIPMENT/).click()
   await expect(main.getByText('Wrong colour').first()).toBeVisible()
   await main.getByRole('link', { name: 'RET-LIN-1' }).click()
   await page.waitForURL(/shipments\/aece1d04-/) // md5 of 'return first'
+  await toTab(page, 'ORDERS')
   await main.getByText(/GOODS OF THE SHIPMENT/).click()
   await main.getByRole('link', { name: 'RETURN GOODS OF THIS SHIPMENT' }).click()
   await expect(main.getByText(/^25 /)).toBeVisible()
@@ -13532,7 +13545,7 @@ test('checked by Customs: a number is confirmed, another is sent back, and the l
   expect(file.violations.map(v => v.id)).toEqual([])
 
   // Logistics reads it on the shipment
-  await page.goto(`/shipments/${id}`)
+  await page.goto(`/shipments/${id}?tab=ORDERS`)
   await expect(async () => {
     // a shipment that waits for something opens this card by itself
     if (!(await main.getByText('CUSTOMS SENT THIS BACK').isVisible()))
@@ -13843,7 +13856,7 @@ test('customs profile: an authorized procedure fits a shipment, and Logistics as
     insert into public.shipments (id, tenant_id, module_id, template_id, reference, status, mot_code, incoterm)
       select md5('profile shipment')::uuid, md5('profile_org')::uuid, m.id, t.id('template'), 'PROFILE-FIN-1', 'IN_PROGRESS', 'FCL', 'FCC' from public.modules m where m.code::text = 'FIN'`)
   await signIn(page, 'profile_manager')
-  const shipment = `/shipments/${screenSql(`select md5('profile shipment')::uuid`)}`
+  const shipment = `/shipments/${screenSql(`select md5('profile shipment')::uuid`)}?tab=CST_READINESS`
 
   // the profile: a procedure with its last day, and a registration
   await page.goto('/customs/files?tab=PROFILE')
@@ -13888,4 +13901,69 @@ test('customs profile: an authorized procedure fits a shipment, and Logistics as
   expect(
     screenSql(`select asked_regime from cst.shipment_customs where shipment_id = md5('profile shipment')::uuid`),
   ).toBe('TRANSIT')
+})
+
+test('the shared page of a shipment: 5 groups with 22 tabs, and no Customs group without Customs', async ({ page }) => {
+  const main = page.getByRole('main')
+  screenSql(`set session_replication_role = replica;
+    insert into core.organizations (org_uid, organization_id, legal_name_en, legal_name_ar, org_kind, status, org_type)
+      select 'EGX00990011', md5('tabs_org')::uuid, 'Tabs Metals', 'Tabs Metals', o.org_kind, o.status, 'TRD'
+        from core.organizations o where o.organization_id = t.id('OTHER');
+    insert into public.tenants (id) values (md5('tabs_org')::uuid);
+    insert into core.org_tenant_link (org_uid, tenant_id) values ('EGX00990011', md5('tabs_org')::uuid);
+    insert into core.org_role (org_uid, role, active) values ('EGX00990011', 'PCL', true) on conflict do nothing`)
+  addPerson('tabs_manager', 'stakeholder_user', 'other_manager')
+  const id = screenSql(`set session_replication_role = replica;
+    update public.users set tenant_id = md5('tabs_org')::uuid, portal_role = 'logistics_manager' where username = 'tabs_manager';
+    insert into public.organization_module_settings (organization_id, module_code, enabled)
+      select md5('tabs_org')::uuid, c, true from unnest(array['CST', 'LCM']::module_code[]) c;
+    insert into public.shipments (tenant_id, module_id, template_id, reference, status, mot_code, incoterm)
+      select md5('tabs_org')::uuid, m.id, t.id('template'), 'TABS-FIN-1', 'IN_PROGRESS', 'FCL', 'FCC' from public.modules m where m.code::text = 'FIN' returning id`)
+  screenSql(`select cst.fn_file_open('${id}'); set session_replication_role = replica;
+    insert into ops.consignment_unit (shipment_id, tenant_id, unit_type, container_no, size_type, line_no) values ('${id}', md5('tabs_org')::uuid, 'CONTAINER', 'CSQU3054383', '40HC', 1)`)
+  await signIn(page, 'tabs_manager')
+  await page.goto(`/shipments/${id}`)
+  const groups = page.getByRole('navigation', { name: 'Groups of the shipment' }).getByRole('link')
+  const tabs = page.getByRole('navigation', { name: 'Tabs of the group' }).getByRole('link')
+  await expect(groups).toHaveText(['OVERVIEW', 'GOODS AND PAPERS', 'TRANSPORT', 'CUSTOMS', 'COSTS'])
+
+  // every tab opens, and is readable for everybody
+  let seen = 0
+  for (let g = 0; g < 5; g++) {
+    await groups.nth(g).click()
+    await expect(groups.nth(g)).toHaveAttribute('aria-current', 'page')
+    for (const name of await tabs.allInnerTexts()) {
+      await tabs.getByText(name, { exact: true }).click()
+      await expect(tabs.getByText(name, { exact: true })).toHaveAttribute('aria-current', 'page')
+      await page.waitForLoadState('networkidle')
+      const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze()
+      expect
+        .soft(
+          violations.map(v => v.id),
+          name,
+        )
+        .toEqual([])
+      seen++
+    }
+  }
+  expect(seen).toBe(22)
+
+  await toTab(page, 'CONTAINERS')
+  await expect(main.getByRole('row', { name: /CSQU3054383/ })).toContainText('40HC')
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    main.getByRole('button', { name: 'DOWNLOAD LIST' }).click(),
+  ])
+  expect(file.suggestedFilename()).toContain('shipment-containers-TABS-FIN-1')
+  await toTab(page, 'CST_READINESS')
+  await expect(main.getByRole('link', { name: /^CST-\d{5} · 1$/ })).toHaveAttribute('href', /customs\/files\?file=/)
+  await toTab(page, 'HISTORY')
+  await expect(main.getByRole('row', { name: /Shipment created/ })).toBeVisible()
+
+  // without Customs its group is gone, and an old address leads to the overview
+  screenSql(`set session_replication_role = replica;
+    update public.organization_module_settings set enabled = false where organization_id = md5('tabs_org')::uuid and module_code = 'CST'`)
+  await toTab(page, 'CST_READINESS')
+  await expect(groups).toHaveText(['OVERVIEW', 'GOODS AND PAPERS', 'TRANSPORT', 'COSTS'])
+  await expect(groups.first()).toHaveAttribute('aria-current', 'page')
 })

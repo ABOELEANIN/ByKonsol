@@ -8121,6 +8121,19 @@ export type Database = {
           can_act: boolean | null
         }[]
       }
+      fn_shipment_tab: {
+        Args: {
+          p_shipment: string | null
+          p_tab: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_shipment_tabs: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
       fn_shipment_tender: {
         Args: {
           p_shipment: string | null

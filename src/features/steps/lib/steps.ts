@@ -1,7 +1,6 @@
 // The words and the pages of the open steps. Which steps are open is worked out in the database (public.fn_open_steps).
 import { DEADLINES } from '@/features/claims/parts'
 import { STEPS } from '@/features/clearance/parts'
-import { labelIn } from '@/features/industrial/parts'
 
 type Team = 'LOGISTICS' | 'CUSTOMS' | 'FINANCE' | 'FACTORY' | 'WAREHOUSE'
 type Kind = 'STORE' | 'BACK' | 'FILE' | 'ITEM' | 'DAY' | 'CHECK' | 'PERMIT' | 'DRAWBACK'
@@ -18,6 +17,9 @@ export type OpenStep = Row & { due: string | null }
 export type DoneStep = Row & { at: string; by: string | null }
 export type Steps = { open: OpenStep[]; done: DoneStep[]; permits: boolean }
 
+// not from the page parts of another feature: the page of a shipment shows the steps on the server
+const labelIn = (list: { value: string; label: string }[], code: string) =>
+  list.find(o => o.value === code)?.label ?? code
 export const TEAMS: { value: Team; label: string }[] = [
   { value: 'LOGISTICS', label: 'Logistics' },
   { value: 'CUSTOMS', label: 'Customs' },
@@ -74,16 +76,24 @@ const DAY_PAGES: Record<string, string> = {
   DEFERRAL: '/customs/obligations',
   COST_ADJUSTMENT: '/customs/cost-adjustments',
 }
+/** The tab of the shipment where the data stands that Customs sent back, and where the release is entered */
+const TABS: Record<string, string> = {
+  ...{ INVOICE: 'INVOICES', PACKING: 'PACKING', TRANSPORT: 'SHIPPING' },
+  ...{ ACID: 'BOOKING', UCRD: 'BOOKING', HS: 'ORDERS', RELEASE: 'DELIVERY' },
+}
 /** Where the step is done; null when it is on this page */
-export function stepPage({ page, of }: Pick<Row, 'page' | 'of'>): string | null {
+export function stepPage({ page, of, step }: Pick<Row, 'page' | 'of' | 'step'>): string | null {
   if (page === 'FILE') return `/customs/files?file=${of}`
-  if (page === 'SHIPMENT') return `/shipments/${of}`
+  if (page === 'SHIPMENT') return `/shipments/${of}?tab=${TABS[step] ?? 'OVERVIEW'}`
   if (page === 'DRAWBACK') return '/customs/claims?tab=DRAWBACK'
   if (page === 'WAREHOUSE') return '/warehouse'
   if (page === 'DAY' && of !== 'PERMIT') return DAY_PAGES[of ?? ''] ?? '/customs/control-tower'
   return null
 }
 
+/** The open steps of one shipment; a part of its customs file has the number of the part behind the reference */
+export const stepsOf = (steps: Steps | null, reference: string | null) =>
+  (steps?.open ?? []).filter(s => !!reference && (s.ref === reference || !!s.ref?.startsWith(`${reference} / `)))
 export const ofTeam = <T extends Row>(rows: T[], team: string) => (team ? rows.filter(r => r.team === team) : rows)
 /** A day that has passed, or the nearest ones */
 export const urgency = (due: string | null, today: string): 'late' | 'soon' | null => {

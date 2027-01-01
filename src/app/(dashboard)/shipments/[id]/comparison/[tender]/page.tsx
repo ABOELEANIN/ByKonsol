@@ -19,7 +19,7 @@ export default async function ComparisonPage(props: { params: Promise<{ id: stri
         above={[
           ['/shipments', 'SHIPMENTS'],
           [`/shipments/${id}`, s.ref || id.slice(0, 8).toUpperCase()],
-          [`/shipments/${id}#shipment-tender`, 'THE TENDER'],
+          [`/shipments/${id}?tab=BOOKING#shipment-tender`, 'THE TENDER'],
         ]}
         here="THE COMPARISON"
         color={MODULE_COLORS[s.module] || '#129AF1'}

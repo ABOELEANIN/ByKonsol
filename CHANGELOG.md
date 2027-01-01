@@ -7,6 +7,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- The page of a shipment has five groups with 22 tabs: OVERVIEW, GOODS AND PAPERS, TRANSPORT, CUSTOMS and COSTS. Logistics and Customs work on the same page. New there: the containers, the HS codes of order, invoice and declaration side by side, what Customs checked, permits, duty and taxes, obligations, costs and the activity history, each as a list to search and download. Each tab is read only when it is opened. Without Customs its group is gone.
 - CUSTOMS FILES has the tab CUSTOMS PROFILE: who the company is, the customs procedures it is authorized for, its trade programmes, its registrations with the authorities with number, paper and last day, and its guarantees, deposits and credit facilities. OPEN STEPS reminds before the last day.
 - The page of a FIN or FOU has the card CUSTOMS OPTIONS: which customs regimes the shipment can use, which need an approval and why, and which are not possible. The app proposes one, Logistics asks for one, and Customs confirms or changes it on the customs file.
 - The 12 customs regimes stand in one list with their codes, FNL to RIM. An ICD offers the regimes of an import, an ECD those of an export. Each line of an ICD has its import purpose and its customs treatment with the proof; the app proposes both, a person confirms. DECLARATIONS can be filtered by regime, procedure, purpose and treatment.

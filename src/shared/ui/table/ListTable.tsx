@@ -65,8 +65,9 @@ function useShown(rows: { key: string }[], heads: string[], children: ReactNode)
   return { table, find, sort, keys, page: at, setPage, use }
 }
 
-type ListProps = { heads: string[]; list: string; ownFile?: boolean; children: ReactNode }
-export function ListTable({ heads, list, ownFile, children }: ListProps) {
+/** `file`: what stands behind the name of the list in the name of its file, such as the shipment */
+type ListProps = { heads: string[]; list: string; file?: string; ownFile?: boolean; children: ReactNode }
+export function ListTable({ heads, list, file, ownFile, children }: ListProps) {
   const rows = Children.toArray(children)
     .filter(isValidElement)
     .map(row => ({ key: String(row.key), row }))
@@ -81,7 +82,7 @@ export function ListTable({ heads, list, ownFile, children }: ListProps) {
   const download = () => {
     const words = new Map(rowsIn(m.table.current).map(r => [r.key, { ...r, cells: r.cells.map(withoutAreas) }]))
     return downloadCsv(
-      list,
+      [list, file].filter(Boolean).join('-'),
       fileRows(
         m.keys.flatMap(k => words.get(k) ?? []),
         heads,

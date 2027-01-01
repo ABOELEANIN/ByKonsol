@@ -1,2 +1,2 @@
-// Words of claims and last days, for the control tower, the open steps and the customs profile.
-export { DEADLINES, GUARANTEE_KINDS } from './lib/claims'
+// Words of claims and last days, for the control tower, the open steps, the customs profile and the page of a shipment.
+export { DEADLINES, GUARANTEE_KINDS, STATUSES } from './lib/claims'

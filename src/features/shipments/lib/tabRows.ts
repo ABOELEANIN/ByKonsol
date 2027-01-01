@@ -1,0 +1,332 @@
+/**
+ * What the tabs of a shipment show that only reads (public.fn_shipment_tab): each answer of the database becomes tables whose cells
+ * are ready to show. It runs on the server, so the words of the customs pages do not make this page heavier.
+ */
+import { GUARANTEE_KINDS, STATUSES } from '@/features/claims/parts'
+import { CHECK_KINDS, CHECK_STATES, eventName, FILED, ROUTES, stateName, STEPS } from '@/features/clearance/parts'
+import { CHARGES } from '@/features/obligations/words'
+import { regimeWords } from '@/shared/lib/regimes'
+
+type Text = string | null
+type Tone = 'good' | 'open' | 'bad'
+/** `v` is a value that is never translated, `w` a word of the app, `t` what a person typed */
+export type TabCell = { v?: Text; w?: Text; t?: Text; tone?: Tone; href?: string; num?: true; at?: string }
+type TabRow = { key: string; cells: TabCell[] }
+export type TabTable = { list: string; title: string; heads: string[]; rows: TabRow[]; empty: string }
+type Row = Record<string, unknown> & { id: string | number }
+type Answer = { rows: Row[] } & Record<string, unknown>
+
+const text = (x: unknown): Text => (x === null || x === undefined || x === '' ? null : String(x))
+const v = (x: unknown): TabCell => ({ v: text(x) })
+const w = (x: Text | undefined): TabCell => ({ w: x ?? null })
+const t = (x: unknown): TabCell => ({ t: text(x) })
+const joined = (...x: unknown[]) => x.filter(Boolean).join(' · ') || null
+const amount = (x: unknown, currency?: unknown): TabCell => ({
+  v: typeof x === 'number' ? money(x, currency) : null,
+  num: true,
+})
+const money = (x: number, currency: unknown) =>
+  [x.toLocaleString('en-US', { maximumFractionDigits: 3 }), currency].filter(Boolean).join(' ')
+const label = (list: { value: string; label: string }[], code: unknown) =>
+  list.find(o => o.value === code)?.label ?? text(code)
+const listOf = (x: unknown): Row[] => (Array.isArray(x) ? (x as Row[]) : [])
+const codes = (x: unknown) => v(Array.isArray(x) ? x.join(', ') : null)
+const table = (
+  list: string,
+  title: string,
+  heads: string[],
+  empty: string,
+  rows: unknown,
+  cells: (r: Row) => TabCell[],
+): TabTable => ({
+  ...{ list: `shipment-${list}`, title, heads, empty },
+  rows: listOf(rows).map((r, i) => ({ key: String(r.id ?? i), cells: cells(r) })),
+})
+
+/** Confirmed, sent back or not checked yet, as the customs file says */
+const checked = (r: Row): TabCell => {
+  const state = CHECK_STATES[r.state as keyof typeof CHECK_STATES]
+  return state ? { w: state.word, tone: state.tone } : w('Not checked yet')
+}
+const who = (r: Row) => v(joined(r.by, r.on))
+
+const containers = (a: Answer) => [
+  table(
+    'containers',
+    'CONTAINERS',
+    ['CONTAINER', 'SIZE', 'SEAL NO', 'GROSS KG', 'ARRIVED', 'LEFT', 'RETURNED', 'WAITS AT', 'WHY IT CANNOT LEAVE'],
+    'No container is entered for this shipment yet.',
+    a.rows,
+    r => [
+      v(r.no),
+      v(r.size ?? r.kind),
+      v(r.seal),
+      amount(r.gross),
+      ...[v(r.arrived), v(r.left), v(r.returned)],
+      v(joined(r.waits, r.until)),
+      w(text(r.why) && (WAITS[String(r.why)] ?? text(r.why))),
+    ],
+  ),
+]
+const WAITS: Record<string, string> = {
+  NOT_RELEASED: 'Customs has not released its declaration',
+  NOT_DECLARED: 'No declaration names it',
+}
+
+const history = (a: Answer) => [
+  table('history', 'ACTIVITY HISTORY', ['WHEN', 'WHAT', 'DETAILS', 'BY'], 'Nothing has happened yet.', a.rows, r => [
+    r.at ? { at: String(r.at) } : v(r.day),
+    happened(r),
+    t(r.detail),
+    v(r.by),
+  ]),
+]
+const happened = (r: Row): TabCell => {
+  const what = String(r.what ?? '')
+  if (r.of === 'CUSTOMS') return w(eventName(what))
+  if (r.of === 'CHECK') return w(CHECK_KINDS[what as keyof typeof CHECK_KINDS])
+  if (r.of === 'DATE') return t(what)
+  return w(r.of === 'CREATED' ? 'Shipment created' : 'Step done')
+}
+
+const WHO: Record<string, string> = {
+  ...{ LOGISTICS: 'Logistics', CUSTOMS: 'Customs', BROKER: 'Customs broker' },
+  ...{ FINANCE: 'Finance', FACTORY: 'Factory', WAREHOUSE: 'Warehouse' },
+}
+const DONE: Record<string, TabCell> = {
+  OPEN: { w: 'Open', tone: 'open' },
+  DONE: { w: 'Done', tone: 'good' },
+  NOT_NEEDED: { w: 'Not needed' },
+}
+const readiness = (a: Answer) => [
+  table(
+    'customs-files',
+    'CUSTOMS FILE',
+    ['PART', 'ROUTE', 'STATE', 'TO BE DONE BY'],
+    'The customs file is not open yet.',
+    a.files,
+    r => [
+      { v: joined(a.no, r.part), href: `/customs/files?file=${r.id}` },
+      w(ROUTES[String(r.route)] ?? 'Not chosen yet'),
+      w(stateName(r.state as Parameters<typeof stateName>[0])),
+      v(r.due),
+    ],
+  ),
+  table(
+    'customs-papers',
+    'PAPERS AND STEPS OF THE CUSTOMS FILE',
+    ['PART', 'WHAT', 'WHO', 'STATUS', 'REFERENCE', 'VALID UNTIL'],
+    'The papers appear when the route of the customs file is chosen.',
+    a.rows,
+    r => [
+      v(r.part),
+      w(STEPS[String(r.step)] ?? text(r.step)),
+      w(WHO[String(r.who)] ?? text(r.who)),
+      DONE[String(r.status)] ?? v(r.status),
+      ...[v(r.reference), v(r.until)],
+    ],
+  ),
+]
+const numbers = (a: Answer) => {
+  const exempt = a.exempt as { why: Text; paper: Text } | null
+  return [
+    table(
+      'numbers',
+      'ACID / UCR',
+      ['NUMBER', 'KIND', 'VALID UNTIL', 'CHECKED BY CUSTOMS', 'REASON', 'BY'],
+      exempt ? 'This shipment needs no ACID.' : 'No ACID or UCRD is entered yet.',
+      a.rows,
+      r => [v(r.no), v(r.kind), v(r.until), checked(r), t(r.why), who(r)],
+    ),
+  ]
+}
+const hs = (a: Answer) => [
+  table(
+    'hs-codes',
+    'HS CLASSIFICATION',
+    ['GOODS', 'PRODUCT', 'ORDER', 'INVOICE', 'DECLARATION', 'COUNTRY OF ORIGIN', 'RESULT', 'CHECKED BY CUSTOMS', 'BY'],
+    'The goods of this shipment are not chosen yet.',
+    a.rows,
+    r => [
+      v(r.name === r.item ? r.item : joined(r.item, r.name)),
+      ...[codes(r.product), codes(r.order), codes(r.invoice), codes(r.declared)],
+      v(r.origin),
+      r.differs ? { w: 'The HS codes differ', tone: 'bad' as const } : w('The HS codes agree'),
+      checked(r),
+      who(r),
+    ],
+  ),
+]
+const declarations = (a: Answer) => [
+  table(
+    'declarations',
+    'CUSTOMS DECLARATIONS',
+    ['DECLARATION NO', 'TYPE', 'REGIME', 'STATUS', 'CONTAINERS', 'CUSTOMS VALUE', 'FILED'],
+    'No declaration yet',
+    a.declarations,
+    r => [
+      { ...(r.no ? v(r.no) : w('DECLARATION WITHOUT A NUMBER')), href: `/customs?declaration=${r.id}` },
+      ...[v(r.type), w(regimeWords(text(r.regime))), w(text(r.status)), codes(r.containers)],
+      amount(r.value, r.currency),
+      w(FILED[String(r.filed_by)]),
+    ],
+  ),
+  table(
+    'goods-left',
+    'GOODS WITHOUT A DECLARATION',
+    ['GOODS', 'QUANTITY', 'PROPOSED REGIME'],
+    'Every line has a declaration.',
+    a.goods,
+    r => [
+      v(r.name === r.item ? r.item : joined(r.item, r.name)),
+      amount(r.quantity, r.uom),
+      w(regimeWords(text(r.regime))),
+    ],
+  ),
+]
+const PERMIT: Record<string, TabCell> = {
+  VALID: { w: 'Valid', tone: 'good' },
+  EXPIRED: { w: 'Expired', tone: 'bad' },
+  ENDED: { w: 'Ended', tone: 'bad' },
+}
+const approvals = (a: Answer) => [
+  table(
+    'approvals',
+    'REGULATORY APPROVALS',
+    ['AUTHORITY', 'PERMIT NO', 'GOODS', 'QUANTITY', 'VALID UNTIL', 'STATUS'],
+    'No permit or approval covers goods of this shipment.',
+    a.rows,
+    r => [
+      v(joined(r.authority, r.authority_name)),
+      ...[v(r.no), v(r.item), amount(r.quantity, r.uom), v(r.until)],
+      PERMIT[String(r.state)],
+    ],
+  ),
+  ...(listOf(a.registers).length
+    ? [
+        table('registers', 'REGISTRATIONS THAT ARE MISSING', ['AUTHORITY', 'VALID UNTIL'], '—', a.registers, r => [
+          v(r.code),
+          r.until ? v(r.until) : w('Missing'),
+        ]),
+      ]
+    : []),
+]
+const assessment = (a: Answer) => [
+  table(
+    'assessment',
+    'DUTY AND TAXES',
+    ['DECLARATION NO', 'CHANNEL', 'TAX', 'AMOUNT', 'PAID', 'PAYMENT REFERENCE'],
+    'No duty or tax is entered yet.',
+    a.rows,
+    r => [
+      { ...(r.no ? v(r.no) : w('DECLARATION WITHOUT A NUMBER')), href: `/customs?declaration=${r.declaration}` },
+      w(text(r.channel)),
+      w(label(CHARGES, r.tax)),
+      amount(r.amount, r.currency),
+      r.paid === null && r.estimate ? w('Estimate') : amount(r.paid, r.currency),
+      v(r.receipt),
+    ],
+  ),
+  table(
+    'customs-events',
+    'INSPECTIONS AND HOLDS',
+    ['DATE', 'WHAT', 'REFERENCE', 'NOTE'],
+    'Customs has not acted on this shipment yet.',
+    a.events,
+    r => [v(r.on), w(eventName(String(r.kind))), v(r.reference), t(r.note)],
+  ),
+]
+const obligations = (a: Answer) => [
+  table(
+    'obligations',
+    'CUSTOMS OBLIGATIONS',
+    ['DECLARATION / LINE', 'TAX', 'ASSESSED', 'PAID', 'SUSPENDED', 'DEFERRED', 'STILL PAYABLE', 'CURRENCY'],
+    'Nothing is owed on this shipment.',
+    a.rows,
+    r => [
+      v(r.no),
+      w(label(CHARGES, r.component)),
+      ...[r.assessed, r.paid, r.suspended, r.deferred, r.payable].map(x => amount(x)),
+      v(r.currency),
+    ],
+  ),
+  table(
+    'guarantees',
+    'GUARANTEES',
+    ['GUARANTEE NO', 'KIND', 'USED', 'VALID UNTIL'],
+    'No guarantee covers this shipment.',
+    a.securities,
+    r => [v(r.no), w(label(GUARANTEE_KINDS, r.kind)), amount(r.used, r.currency), v(r.until)],
+  ),
+  table('claims', 'CLAIMS', ['CLAIM NO', 'MODULE', 'STATUS'], 'No claim names this shipment.', a.claims, r => [
+    ...[v(r.no), v(r.module)],
+    w(label(STATUSES, r.status)),
+  ]),
+]
+const STAGE: Record<string, string> = {
+  ...{ BUDGET: 'Budget', QUOTE: 'Quote', ESTIMATE: 'Estimate' },
+  ...{ COMMITTED: 'Committed', ACCRUED: 'Accrued', ACTUAL: 'Actual' },
+}
+const expenses = (a: Answer) => [
+  table(
+    'expenses',
+    'EXPENSES',
+    ['DATE', 'KIND OF COST', 'STAGE', 'AMOUNT', 'INVOICE', 'CONSIGNMENT'],
+    'No cost is entered for this shipment yet.',
+    a.rows,
+    r => [
+      ...[v(r.on), t(r.name ?? r.code), w(STAGE[String(r.stage)] ?? text(r.stage)), amount(r.amount, r.currency)],
+      ...[v(r.paper), v(r.consignment)],
+    ],
+  ),
+  table(
+    'provider-costs',
+    'COSTS NOTED BY SERVICE PROVIDERS',
+    ['DATE', 'WHAT', 'AMOUNT', 'PAPER', 'SERVICE PROVIDER'],
+    'No service provider noted a cost for this shipment.',
+    a.noted,
+    r => [v(r.on), t(r.what), amount(r.amount, r.currency), v(r.paper), v(joined(r.by, r.supplier))],
+  ),
+]
+const landed = (a: Answer) => [
+  table(
+    'landed-cost',
+    'LANDED COST',
+    ['CONSIGNMENT', 'GOODS', 'LOT', 'KIND OF COST', 'STAGE', 'AMOUNT'],
+    'The landed cost of this shipment is not worked out yet.',
+    a.rows,
+    r => [
+      ...[v(r.consignment), v(r.item), v(r.lot), v(r.code), w(STAGE[String(r.stage)] ?? text(r.stage))],
+      amount(r.amount, a.currency),
+    ],
+  ),
+]
+/** Which data of a paper Customs confirmed or sent back */
+const PAPER_CHECKS: Record<string, string> = { INVOICES: 'INVOICE', PACKING: 'PACKING', SHIPPING: 'TRANSPORT' }
+const checks = (a: Answer, tab: string) => [
+  table(
+    'checks',
+    'CHECKED BY CUSTOMS',
+    ['WHAT', 'NUMBER', 'STATUS', 'REASON', 'BY'],
+    'Customs has nothing to check here yet.',
+    a.rows.filter(r => r.kind === PAPER_CHECKS[tab]).map((r, id) => ({ ...r, id })),
+    r => [w(CHECK_KINDS[r.kind as keyof typeof CHECK_KINDS]), v(r.title), checked(r), t(r.why), who(r)],
+  ),
+]
+
+const TABS: Record<string, (a: Answer) => TabTable[]> = {
+  ...{ CONTAINERS: containers, HISTORY: history, CST_READINESS: readiness, CST_NUMBERS: numbers, HS: hs },
+  ...{ DECLARATIONS: declarations, APPROVALS: approvals, ASSESSMENT: assessment, OBLIGATIONS: obligations },
+  ...{ EXPENSES: expenses, LANDED: landed },
+}
+/** What the database is asked for on this tab; nothing for a tab that has only cards */
+export const askOf = (tab: string) => (tab in TABS ? tab : tab in PAPER_CHECKS ? 'CST_CHECKS' : null)
+/** The tables of the tab; none without an answer */
+export const tablesOf = (tab: string, answer: object | null): TabTable[] => {
+  if (!answer) return []
+  const a = { ...answer, rows: listOf((answer as Answer).rows) } as Answer
+  return tab in TABS ? TABS[tab](a) : checks(a, tab)
+}
+/** The file of a list carries the shipment and its UCRD, or its ACID while it has none */
+export const fileOf = (reference: Text, papers: { acid: Text; ucr: Text } | null) =>
+  [reference, papers?.ucr ?? papers?.acid].filter(Boolean).join('_')

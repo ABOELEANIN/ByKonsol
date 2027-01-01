@@ -178,6 +178,7 @@ Empty: nobody.
 | cst.cost_job                                 | SL      |      |        |        |
 | cst.custody_count                            | SL      |      |        |        |
 | cst.custody_period                           | SL      |      |        |        |
+| cst.customs_authorization                    | SL      |      |        |        |
 | cst.customs_file                             | SL      |      |        |        |
 | cst.customs_file_event                       | SL      |      |        |        |
 | cst.customs_file_item                        | SL      |      |        |        |
