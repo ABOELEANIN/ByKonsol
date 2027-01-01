@@ -2455,6 +2455,7 @@
   "Phone": "Телефон",
   "Phones and tablets that may be signed in at the same time.": "Телефоны и планшеты, с которых можно войти одновременно.",
   "Phones per user": "Телефонов на пользователя",
+  "Phones per user, browsers per user and minutes without activity do not apply to the Portal Super Admin. They apply to everybody else.": "Ограничения на телефоны, браузеры и минуты без активности не распространяются на суперадминистратора портала. Для всех остальных они действуют.",
   "Physical specs": "Физические характеристики",
   "Pick a FROM and a TO place": "Выберите место ОТКУДА и место КУДА",
   "Pick a Portal Customer organization and a person below to make them a Logistics Director, then tick the organizations they direct and press SAVE ORGANIZATIONS.": "Выберите организацию-клиента портала и человека ниже, чтобы назначить его логистическим директором, отметьте организации, которыми он руководит, и нажмите СОХРАНИТЬ ОРГАНИЗАЦИИ.",

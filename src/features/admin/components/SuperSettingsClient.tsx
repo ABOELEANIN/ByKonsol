@@ -90,6 +90,9 @@ const Num = ({ name, min, max, value, set }: NumProps) => (
   />
 )
 
+const EXEMPT =
+  'Phones per user, browsers per user and minutes without activity do not apply to the Portal Super Admin. They apply to everybody else.'
+
 function SignInRules({ d, setD }: { d: Lim; setD: (d: Lim) => void }) {
   return (
     <>
@@ -125,6 +128,7 @@ function SignInRules({ d, setD }: { d: Lim; setD: (d: Lim) => void }) {
           set={v => setD({ ...d, idle_minutes: v })}
         />,
       )}
+      <div style={{ fontFamily: exo, fontSize: 13, color: C.text, paddingBottom: 12 }}>{EXEMPT}</div>
       {row(
         'AI agent check',
         'Sign the user out of all sessions when an AI agent, script or other automation is detected in the browser.',

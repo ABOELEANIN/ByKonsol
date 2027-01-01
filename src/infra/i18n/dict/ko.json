@@ -2455,6 +2455,7 @@
   "Phone": "전화",
   "Phones and tablets that may be signed in at the same time.": "동시에 로그인할 수 있는 휴대폰과 태블릿 수입니다.",
   "Phones per user": "사용자당 휴대폰",
+  "Phones per user, browsers per user and minutes without activity do not apply to the Portal Super Admin. They apply to everybody else.": "사용자당 휴대폰, 사용자당 브라우저, 활동 없는 시간 제한은 포털 최고 관리자에게 적용되지 않습니다. 다른 모든 사용자에게는 적용됩니다.",
   "Physical specs": "물리적 사양",
   "Pick a FROM and a TO place": "출발지와 도착지를 선택하세요",
   "Pick a Portal Customer organization and a person below to make them a Logistics Director, then tick the organizations they direct and press SAVE ORGANIZATIONS.": "아래에서 포털 고객 조직과 사람을 선택해 물류 이사로 지정한 뒤, 관리하는 조직을 체크하고 조직 저장을 누르세요.",

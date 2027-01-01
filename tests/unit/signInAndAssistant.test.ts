@@ -150,6 +150,7 @@ it('the sign-in rules are read, changed, taken back and saved', async () => {
   server.answers.session_limits = LIMITS
   await page.press('TRY AGAIN')
   expect(page.button('SAVE SETTINGS')?.disabled).toBe(true)
+  expect(page.text()).toContain('do not apply to the Portal Super Admin')
   const exempt = 'Exempt the Portal Super Admin from the AI agent check'
   expect(page.button(exempt)?.disabled).toBe(true)
   await page.press('AI agent check')

@@ -2455,6 +2455,7 @@
   "Phone": "फ़ोन",
   "Phones and tablets that may be signed in at the same time.": "एक साथ साइन इन रह सकने वाले फ़ोन और टैबलेट।",
   "Phones per user": "प्रति उपयोगकर्ता फ़ोन",
+  "Phones per user, browsers per user and minutes without activity do not apply to the Portal Super Admin. They apply to everybody else.": "प्रति उपयोगकर्ता फ़ोन, प्रति उपयोगकर्ता ब्राउज़र और बिना गतिविधि के मिनट की सीमाएँ पोर्टल सुपर एडमिन पर लागू नहीं होतीं। ये बाकी सभी पर लागू होती हैं।",
   "Physical specs": "भौतिक विनिर्देश",
   "Pick a FROM and a TO place": "एक से और एक तक स्थान चुनें",
   "Pick a Portal Customer organization and a person below to make them a Logistics Director, then tick the organizations they direct and press SAVE ORGANIZATIONS.": "नीचे से एक पोर्टल ग्राहक संगठन और एक व्यक्ति चुनें ताकि उन्हें लॉजिस्टिक्स निदेशक बनाया जा सके, फिर वे संगठन चिह्नित करें जिनका वे संचालन करते हैं, और संगठन सहेजें दबाएँ।",
