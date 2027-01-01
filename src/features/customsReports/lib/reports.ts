@@ -1,5 +1,5 @@
 // The twenty-two customs reports of the plan: fifteen are read here, seven stand on the page that does their work (docs/adr/0112).
-import { STEPS } from '@/features/clearance/parts'
+import { STEPS } from '@/features/clearance/steps'
 import { ABOUT, FOUND_ABOUT, FOUND_BY, FOUND_KINDS, STAGES } from '@/features/disputes/words'
 import type { ReportCell, ReportPart } from '@/features/documents/print'
 import { REGIMES } from '@/shared/lib/regimes'

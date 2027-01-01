@@ -6,16 +6,8 @@ import { FIELD_TYPES } from '@/features/work/forms'
 import { findIcons, iconEntries } from '@/features/platform/lib/iconUses'
 import { ownIconsCss } from '@/shared/lib/ownIcons'
 import { EQUIPMENT, loadIcon, modesOf } from '@/shared/lib/loadTypes'
-import {
-  COMPLIANCE_ICONS,
-  FIELD_ICONS,
-  GROUP_ICONS,
-  ICON_NAMES,
-  MODULE_ICONS,
-  NEEDED_ICONS,
-  PAGE_ICONS,
-  pictureOf,
-} from '@/shared/ui/iconMap'
+import { COMPLIANCE_ICONS, GROUP_ICONS, ICON_NAMES, MODULE_ICONS, NEEDED_ICONS, PAGE_ICONS, pictureOf } from '@/shared/ui/iconMap'
+import { FIELD_ICONS } from '@/shared/ui/toolIcons'
 
 // A new page without a picture: add it to NEEDED_ICONS and PAGE_ICONS (iconMap.ts), then the Portal Super Admin sees it
 // in ICON LIBRARY and uploads the picture.

@@ -1,7 +1,7 @@
 'use client'
 import { AppIcon } from '@/shared/ui/PageIcon'
 import { Sign } from '@/shared/ui/Sign'
-import { WORKFLOW_ICONS } from '@/shared/ui/iconMap'
+import { WORKFLOW_ICONS } from '@/shared/ui/toolIcons'
 import type { Json } from '@/infra/supabase/database.types'
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'

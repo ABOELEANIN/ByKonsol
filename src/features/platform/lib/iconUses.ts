@@ -4,17 +4,15 @@ import { FIELD_TYPES } from '@/features/work/forms'
 import { LOAD_TYPES, OTHER_MODES, TRUCKS } from '@/shared/lib/loadTypes'
 import {
   COMPLIANCE_ICONS,
-  FIELD_ICONS,
   GROUP_ICONS,
   ICON_NAMES,
   LOGISTICS_ICON,
   MODULE_ICONS,
   neededIcons,
   PAGE_ICONS,
-  WEBSITE_ICONS,
-  WORKFLOW_ICONS,
   type IconName,
 } from '@/shared/ui/iconMap'
+import { FIELD_ICONS, WEBSITE_ICONS, WORKFLOW_ICONS } from '@/shared/ui/toolIcons'
 
 /** `place` and `label` are interface texts; an icon without a label is told apart by its place. */
 export type IconUse = { place: string; label?: string }

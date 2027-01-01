@@ -1,5 +1,5 @@
 import { AppIcon } from '@/shared/ui/PageIcon'
-import { WEBSITE_ICONS } from '@/shared/ui/iconMap'
+import { WEBSITE_ICONS } from '@/shared/ui/toolIcons'
 import type { FeatureItem, IconName, SectionOf } from '../content'
 import { newId } from '../editing'
 import { ItemTools } from '../LandingParts'

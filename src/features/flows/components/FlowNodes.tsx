@@ -1,7 +1,7 @@
 'use client'
 import { AppIcon } from '@/shared/ui/PageIcon'
 import { Sign } from '@/shared/ui/Sign'
-import { WORKFLOW_ICONS } from '@/shared/ui/iconMap'
+import { WORKFLOW_ICONS } from '@/shared/ui/toolIcons'
 import type { FlowB } from './useFlowBuilder'
 import { Badge, C, exo, mono } from '@/shared/ui/kit'
 import { RUN_COLOR, RUN_WORD, dur } from './FlowDebug'

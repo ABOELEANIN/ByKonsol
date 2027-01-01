@@ -1,7 +1,7 @@
 'use client'
 
 import { AppIcon } from '@/shared/ui/PageIcon'
-import { FIELD_ICONS } from '@/shared/ui/iconMap'
+import { FIELD_ICONS } from '@/shared/ui/toolIcons'
 import { FIELD_TYPES } from '@/features/work/forms'
 import type { FieldType } from '@/features/work/forms'
 import { C, exo, mono } from '@/shared/ui/kit'

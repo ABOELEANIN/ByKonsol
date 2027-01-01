@@ -1,7 +1,7 @@
 'use client'
 
 import { AppIcon } from '@/shared/ui/PageIcon'
-import { WORKFLOW_ICONS } from '@/shared/ui/iconMap'
+import { WORKFLOW_ICONS } from '@/shared/ui/toolIcons'
 import {
   Kind,
   Slot,
