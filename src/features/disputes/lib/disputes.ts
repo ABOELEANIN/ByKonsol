@@ -4,6 +4,8 @@ import { dayPage, DEADLINES } from '@/features/steps/parts'
 import { todayIso } from '@/shared/lib/format'
 
 type Text = string | null
+export const TABS = ['REGISTER', 'DISPUTES', 'FINDINGS', 'MANDATES'] as const
+export type Tab = (typeof TABS)[number]
 export type Point = {
   kind: string
   what: Text
@@ -65,6 +67,16 @@ export type Finding = {
   done_on: Text
   done_how: Text
 }
+export type Mandate = {
+  id: string
+  broker: string
+  name: Text
+  no: string
+  from: string
+  until: Text
+  note: Text
+}
+type Broker = { id: string; name: Text; open: boolean }
 type Declaration = { id: string; no: string; lines: { id: string; line: number; item: Text }[] | null }
 export type Home = {
   may: boolean
@@ -74,6 +86,9 @@ export type Home = {
   disputes: Dispute[]
   findings: Finding[]
   declarations: Declaration[]
+  mandates: Mandate[]
+  /** Customs brokers of the organization; open: one works on a shipment or a declaration now */
+  brokers: Broker[]
 }
 
 const choices = (words: Record<string, string>) => Object.entries(words).map(([value, label]) => ({ value, label }))
@@ -124,6 +139,7 @@ const DETAILS: Record<string, string> = {
   NO_EVIDENCE: 'The goods left the country and the exit evidence is missing',
   NOT_CLAIMED: 'An amount can still be claimed back',
   FAILED_INSPECTION: 'The inspection failed and the shipment is not cleared',
+  NO_MANDATE: 'The customs broker works without a mandate that counts today',
   INDUSTRIAL: 'Dispute with the Industrial Control Authority',
 }
 /** What is wrong, in one line */
@@ -139,9 +155,13 @@ const PAGES: Record<string, string> = {
   ...{ NO_DECISION: '/customs/finance', OTHER_CODE: '/customs/finance', DECISION_ENDED: '/customs/finance' },
   ...{ NO_PROOF: '/customs/origin', NOT_CLAIMED: '/customs/claims?tab=DRAWBACK' },
 }
+/** The tab of this page where the point is settled, when it has no page of its own */
+export const tabOf = (detail: string): Tab =>
+  detail.endsWith('MANDATE') ? 'MANDATES' : detail.startsWith('STAGE') ? 'DISPUTES' : 'FINDINGS'
 /** The page where the point is settled; null when that is this page */
 export function pageOf({ detail, shipment_id, of }: Pick<Point, 'detail' | 'shipment_id' | 'of'>): string | null {
   const [head, code = ''] = detail.split(' ')
+  if (tabOf(detail) === 'MANDATES') return null
   if (head === 'DAY') return dayPage(code)
   if (head === 'FINDING' || head === 'STAGE') return null
   if (detail === 'VALUE_DIFFERS') return `/customs/finance?declaration=${of}`
@@ -253,6 +273,27 @@ export const findingFields = (v: Values, home: Home): FieldSpec[] => [
   ...AMOUNT.map(f => (f.key === 'amount' && v.kind === 'VIOLATION' ? { ...f, label: 'PENALTY' } : f)),
   { key: 'note', label: 'NOTE', kind: 'long', max: 2000 },
 ]
+/** The mandate of a customs broker; a new one for the next period follows the one before it */
+export const mandateForm = (x?: Mandate, broker = ''): Values =>
+  formOf(x, { id: crypto.randomUUID(), broker, no: '', from: todayIso(), until: '', note: '' })
+export const mandateFields = (home: Home): FieldSpec[] => [
+  {
+    ...{ key: 'broker', label: 'CUSTOMS BROKER', kind: 'choice', required: true, none: '— select —' },
+    options: home.brokers.map(b => ({ value: b.id, label: b.name ?? b.id })),
+  },
+  { key: 'no', label: 'NUMBER OF THE MANDATE', required: true, max: 100 },
+  { key: 'from', label: 'FIRST DAY', kind: 'day', required: true },
+  { key: 'until', label: 'LAST DAY', kind: 'day', hint: 'Empty: until it is taken back' },
+  { key: 'note', label: 'NOTE', kind: 'long', max: 1000 },
+]
+/** Whether the mandate counts today, comes later or is over */
+export const mandateState = (x: Pick<Mandate, 'from' | 'until'>, today: string): 'LATER' | 'OVER' | 'VALID' =>
+  x.from > today ? 'LATER' : x.until && x.until < today ? 'OVER' : 'VALID'
+/** The customs brokers that work now without a mandate that counts today */
+export const withoutMandate = (home: Home) =>
+  home.brokers.filter(
+    b => b.open && !home.mandates.some(x => x.broker === b.id && mandateState(x, home.today) === 'VALID'),
+  )
 export const doneForm = (f: Finding): Values => ({ id: f.id, on: todayIso(), how: '' })
 export const DONE_FIELDS: FieldSpec[] = [
   { key: 'on', label: 'DAY', kind: 'day', required: true },

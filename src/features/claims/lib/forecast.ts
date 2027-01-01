@@ -42,6 +42,9 @@ export type Expected = {
   /** What the support adds for goods under an own registered trademark */
   trademark_pct: N
   expected: N
+  /** The local share the programme asks for, and the one worked out from the lots of the export */
+  local_pct: N
+  local_share: N
   missing: keyof typeof MISSING | null
 }
 export type ForecastHome = { exports: ExportMoney[]; expected: Expected[] }
@@ -51,6 +54,8 @@ export const MISSING = {
   PLACE: 'The port of discharge is missing',
   LATE: 'The last day to apply is over',
   MONEY: 'Not enough money came in from abroad yet',
+  LOCAL: 'The local share is lower than the programme asks for',
+  LOCAL_OPEN: 'The local share cannot be worked out: materials, lots or their values are missing',
 }
 export type ReceiptForm = Record<'declaration_id' | 'amount' | 'received_on' | 'reference' | 'note', string>
 export const newReceipt = (e: ExportMoney): ReceiptForm => ({

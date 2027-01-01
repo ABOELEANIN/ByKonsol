@@ -112,6 +112,7 @@ const DAY_PAGES: Record<string, string> = {
   SETTLEMENT: '/customs/settlements',
   DEFERRAL: '/customs/obligations',
   COST_ADJUSTMENT: '/customs/cost-adjustments',
+  MANDATE: '/customs/compliance?tab=MANDATES',
   ...{ DISPUTE: '/customs/compliance', FINDING: '/customs/compliance', ACTION: '/customs/compliance' },
 }
 export const dayPage = (kind: string) => DAY_PAGES[kind] ?? '/customs/control-tower'

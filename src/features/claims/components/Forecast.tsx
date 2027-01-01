@@ -104,6 +104,12 @@ function ExpectedRow({ e }: { e: Expected }) {
         <Value>{e.expected === null ? '—' : `${money(e.expected)} ${e.currency}`}</Value>
       </Td>
       <Td>
+        {e.local_pct !== null && (
+          <div style={{ fontSize: 12 }}>
+            <Word>Local share of the goods</Word>:{' '}
+            <Value>{`${e.local_share === null ? '—' : `${e.local_share} %`} / ${e.local_pct} %`}</Value>
+          </div>
+        )}
         {e.missing && (
           <span style={{ color: C.amber }}>
             <Word>{MISSING[e.missing]}</Word>
@@ -123,6 +129,7 @@ const file = (list: Expected[]) =>
       'RATE %': e.rate_pct,
       'TRADEMARK %': e.trademark_pct,
       EXPECTED: e.expected,
+      'LOCAL SHARE %': e.local_share,
     },
     ...{ CURRENCY: e.currency, MISSING: e.missing ? MISSING[e.missing] : '' },
   }))

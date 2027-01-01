@@ -1,6 +1,6 @@
 # Tables of customs, orders and work roles
 
-264 tables, made from the database after migration `20270102140000_days_ports_and_last_days` by `npm run db:docs`. Do not edit by hand. Every column with its type: run
+265 tables, made from the database after migration `20270102150000_mandates_trace_and_local_share` by `npm run db:docs`. Do not edit by hand. Every column with its type: run
 [`scripts/db-dictionary.sql`](../../scripts/db-dictionary.sql). Lots, recipes and landed cost runs are in `goods_services`, lists in `md`.
 
 ```mermaid
@@ -161,7 +161,7 @@ flowchart LR
 | `cst.rejection_settlement`   | 12      | What the supplier gave back, replacement goods, return freight, stock taken out and VAT corrected for refused goods. Each kind stays apart from the refund of customs, which is a claim.                               |
 | `cst.return_departure`       | 6       | Proof that goods which were exported again really left the country, such as a bill of lading or a sailing report.                                                                                                      |
 | `cst.return_export`          | 9       | Imported goods that left the country again unchanged: the export line, why the duty comes back, and the paper of customs on their identity. Only added to; taken back by a reversal in goods_services.custody_release. |
-| `cst.support_programme`      | 15      | Export support programmes: which exports count, by when to apply, and the most an organization can get. Entered by a portal admin from a legal source.                                                                 |
+| `cst.support_programme`      | 16      | Export support programmes: which exports count, by when to apply, and the most an organization can get. Entered by a portal admin from a legal source.                                                                 |
 | `cst.support_rate`           | 5       | Rates of a support programme. hs_prefix = how the HS code of the goods starts; empty = any goods.                                                                                                                      |
 | `cst.trademark`              | 10      | Trademarks that are registered for the organization. Goods whose BRAND in Goods & Services has the same name are exported under it.                                                                                    |
 | `cst.trademark_rate`         | 6       | What export support adds for goods under an own registered trademark, in % of the value claimed, by the day customs released the export. Entered by a portal admin from a legal source.                                |
@@ -188,11 +188,12 @@ flowchart LR
 
 ## Compliance and disputes
 
-| Table              | Columns | Holds                                                                                                                                                                                                 |
-| ------------------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `cst.dispute`      | 28      | A disagreement with customs about the value, the HS code, the origin or another point of a shipment.                                                                                                  |
-| `cst.dispute_step` | 9       | What happened in a dispute with customs: objection, answers, appeal, court, the evidence that was sent and how it ended. Lines are only added.                                                        |
-| `cst.finding`      | 25      | A finding of an inspection or an audit, a violation with its penalty, and the corrective actions, each with a responsible person and a last day. A finding is closed only after its actions are done. |
+| Table                | Columns | Holds                                                                                                                                                                                                 |
+| -------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cst.dispute`        | 28      | A disagreement with customs about the value, the HS code, the origin or another point of a shipment.                                                                                                  |
+| `cst.dispute_step`   | 9       | What happened in a dispute with customs: objection, answers, appeal, court, the evidence that was sent and how it ended. Lines are only added.                                                        |
+| `cst.finding`        | 25      | A finding of an inspection or an audit, a violation with its penalty, and the corrective actions, each with a responsible person and a last day. A finding is closed only after its actions are done. |
+| `cst.broker_mandate` | 13      | The paper that lets a customs broker file for the organization, with its first and last day.                                                                                                          |
 
 ## Custody and zones
 

@@ -7,6 +7,9 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- COMPLIANCE & DISPUTES keeps the mandate of each customs broker with its first and last day. The app reminds before it ends, names a broker that works without one, and shows the mandate on the shipment.
+- MATERIAL TRACE shows what the warehouse did with a lot: loaded, put aside, usable again, thrown away and corrected.
+- A support programme can ask for a local share of the goods. EXPECTED SUPPORT works the share out from the lots of each export, and a claim is not sent when it is too low.
 - COMPANY PROFILE has a first and a last day for each trade capacity. New shipments are offered only the capacities that count today.
 - The Portal Super Admin adds and removes ports of the new export system on CUSTOMS OFFICES, and changes the last days of GOEIC and NTRA on GOEIC AND NTRA.
 - The yearly report lists goods of a bonded warehouse as goods under customs.

@@ -16,6 +16,8 @@ export type Programme = {
   markets: string[] | null
   /** Share of the export value that has to come in from abroad before a claim is sent */
   collected_pct: number | null
+  /** Share of the value that has to be local */
+  local_pct: number | null
   regulation: string
   article: string | null
   verified_on: string | null
@@ -37,7 +39,8 @@ export type ProgrammeForm = {
   | 'conditions'
   | 'council'
   | 'markets'
-  | 'collected_pct',
+  | 'collected_pct'
+  | 'local_pct',
   string
 >
 
@@ -48,6 +51,7 @@ export const programmeForm = (g: Partial<Programme> = {}): ProgrammeForm => ({
   ...{ exports_from: text(g.exports_from), exports_to: text(g.exports_to), apply_by: text(g.apply_by) },
   ...{ ceiling: text(g.ceiling), currency: g.currency || 'EGP', without_zones: !!g.without_zones },
   ...{ council: text(g.council), markets: (g.markets ?? []).join(', '), collected_pct: text(g.collected_pct) },
+  local_pct: text(g.local_pct),
   rates: g.rates
     ? g.rates.map((r, i) => ({
         ...{ id: i + 1, sector: r.sector },

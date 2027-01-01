@@ -413,6 +413,7 @@ read | cst.authority_unit | SL
 read | cst.bom_use | SL
 read | cst.books_entry | SL
 read | cst.books_file | SL
+read | cst.broker_mandate | SL
 read | cst.charge_rule | SL
 read | cst.claim | SL
 read | cst.claim_event | SL

@@ -6,4 +6,5 @@ import type { Db } from '@/infra/supabase/types'
 export const registerHome = (db: Db) => db.rpc('fn_compliance_register')
 export const saveDispute = (db: Db, p: Json) => db.rpc('fn_dispute_save', { p })
 export const saveStep = (db: Db, p: Json) => db.rpc('fn_dispute_step', { p })
+export const saveMandate = (db: Db, p: Json) => db.rpc('fn_mandate_save', { p })
 export const saveFinding = (db: Db, p: Json) => db.rpc('fn_finding_save', { p })

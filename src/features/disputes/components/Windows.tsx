@@ -1,7 +1,7 @@
 import { Fields, type FieldSpec, type Values } from '@/features/customs/fields'
 import { RecordWindow } from '@/shared/ui/register'
 import type { Loaded } from '../hooks/useRegister'
-import { disputeFields, DONE_FIELDS, findingFields, stepFields } from '../lib/disputes'
+import { disputeFields, DONE_FIELDS, findingFields, mandateFields, stepFields } from '../lib/disputes'
 
 type Props = {
   title: string
@@ -38,6 +38,10 @@ export function Windows({ m }: { m: Loaded }) {
         specs={v => findingFields(v, home)}
       />
       <Window {...{ title: 'DONE', w: m.done, busy, save: m.saveDone }} specs={() => DONE_FIELDS} />
+      <Window
+        {...{ title: 'MANDATE OF A CUSTOMS BROKER', w: m.mandate, busy, save: m.saveMandate }}
+        specs={() => mandateFields(home)}
+      />
     </>
   )
 }

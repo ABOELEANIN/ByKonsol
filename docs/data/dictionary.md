@@ -1,9 +1,9 @@
 # Data dictionary
 
-ISO/IEC 11179. Made from the descriptions in the database (`COMMENT ON`) after migration `20270102140000_days_ports_and_last_days` by `npm run db:docs`. Do not edit by hand: change the
+ISO/IEC 11179. Made from the descriptions in the database (`COMMENT ON`) after migration `20270102150000_mandates_trace_and_local_share` by `npm run db:docs`. Do not edit by hand: change the
 description in a migration and make it again.
 
-- Table level (this page): every table and view in the business schemas. 670 of 679 have a description.
+- Table level (this page): every table and view in the business schemas. 671 of 680 have a description.
 - Column level: run [`scripts/db-dictionary.sql`](../../scripts/db-dictionary.sql) for every column with its type and description.
 - Partitions (for example the monthly parts of `audit.change_log`) are left out; they share the description of their parent.
 
@@ -70,6 +70,7 @@ description in a migration and make it again.
 | `cst.bom_use`                  | table | Which version of a bill of material counts for engineering, manufacturing, costing, customs and origin. The bill of the Industrial Control Authority is its accepted figures in cst.norm.                                                                                                                                                             |
 | `cst.books_entry`              | table | The entries as the accounting program gave them, debit equal to credit. An adjustment is checked against the books only with one of these, never with a number that somebody typed.                                                                                                                                                                   |
 | `cst.books_file`               | table | The files with entries of the books that were read in, by whom and when.                                                                                                                                                                                                                                                                              |
+| `cst.broker_mandate`           | table | The paper that lets a customs broker file for the organization, with its first and last day.                                                                                                                                                                                                                                                          |
 | `cst.charge_rule`              | table | The additional charge of customs for each month: its rate, from which day it counts, what a part of a month counts, and the VAT on it. Without an organization: the rule for all. A new rule starts on a day, the old one stays.                                                                                                                      |
 | `cst.claim`                    | table | Claims for duty back (DRW) and for export support (EDF). READY = approved inside the organization; what the authority decided is in cst.claim_event.                                                                                                                                                                                                  |
 | `cst.claim_event`              | table | The history of a claim: who did what, decisions (amount = approved, rejected), receipts and amounts written off. Rows are only added: a mistake gets a REVERSE.                                                                                                                                                                                       |
