@@ -4,7 +4,7 @@ import { Badge, Btn, C, Empty, Td } from '@/shared/ui/kit'
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { PaperList } from '@/shared/ui/PaperList'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
-import { Card, Hint, nowrap, Table, Tick, Value, Word } from '@/shared/ui/register'
+import { Card, Hint, nowrap, Table, Tick, Typed, Value, Word } from '@/shared/ui/register'
 import { useExceptions, type Exceptions } from '../hooks/useExceptions'
 import type { Loaded } from '../hooks/useSettlements'
 import { ABOUT, DONE, exceptionFields, newException, tickKey, type Exception } from '../lib/exceptions'
@@ -122,7 +122,7 @@ function One({ x, e }: { x: Exceptions; e: Exception }) {
               <Word>{labelIn(DONE, h.action)}</Word>
             </Td>
             <Td>
-              <Value>{h.note ?? ''}</Value>
+              <Typed>{h.note ?? ''}</Typed>
             </Td>
             <Td>
               <Value>{h.by ?? ''}</Value>

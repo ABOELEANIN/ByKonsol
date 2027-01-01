@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { CollapseCard } from '@/shared/ui/Collapse'
 import { Btn, C, Field, Select, useToast } from '@/shared/ui/kit'
-import { grid, Hint, Value, Word } from '@/shared/ui/register'
+import { grid, Hint, Typed, Value, Word } from '@/shared/ui/register'
 import { giveWork } from '../data/provider'
 import { useChange, type Change } from '../hooks/useChange'
 import { STEPS, type Work } from '../lib/provider'
@@ -35,7 +35,7 @@ function Progress({ j }: { j: Job }) {
             <Word>{STEPS[s.code] ?? s.code}</Word>
             <Moment at={s.on} />
             {s.reference && <Value>{s.reference}</Value>}
-            {s.note && <Value>{s.note}</Value>}
+            {s.note && <Typed>{s.note}</Typed>}
           </div>
         ))}
       {j.trips.map(t => (
@@ -48,7 +48,7 @@ function Progress({ j }: { j: Job }) {
       {j.reason && (
         <div style={line}>
           <Word>Reason</Word>
-          <Value>{j.reason}</Value>
+          <Typed>{j.reason}</Typed>
         </div>
       )}
     </div>

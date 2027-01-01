@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { rowsOf } from '@/shared/lib/answers'
 import { Btn, C, errMsg, Field, Input, Select } from '@/shared/ui/kit'
-import { grid, Hint, RecordWindow, Value, Word } from '@/shared/ui/register'
+import { grid, Hint, RecordWindow, Typed, Value, Word } from '@/shared/ui/register'
 import { isoDay } from '@/shared/lib/when'
 import { incidentsOf, settleIncident } from '../../data/goods'
 import { OUTCOME, qty, type Incident, type Outcome, type SettleForm } from '../../lib/goods'
@@ -55,7 +55,7 @@ export function Incidents({ shipment }: { shipment: string }) {
           {i.outcome ? (
             <span style={{ color: C.green }}>
               <Word>{OUTCOME[i.outcome]}</Word>{' '}
-              <Value>{[i.outcome_note, i.settled_by].filter(Boolean).join(' · ')}</Value>
+              <Typed>{[i.outcome_note, i.settled_by].filter(Boolean).join(' · ')}</Typed>
             </span>
           ) : i.mine ? (
             <span style={{ color: C.faint }}>Another person has to settle this</span>

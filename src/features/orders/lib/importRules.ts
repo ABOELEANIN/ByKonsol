@@ -2,6 +2,7 @@
 import type { OrderKind, OrderLineIn, ParsedOrder } from './ordersExcel'
 import type { ApplyResult } from './ordersMapping'
 import type { Chunk } from './ordersBulk'
+import { plural } from '@/shared/lib/format'
 import { FCA_WHERE } from '@/shared/lib/incoterms'
 import { approvalOf, readyOf } from './orderRules'
 import type { Opt, Order, Party } from './ordersShared'
@@ -187,7 +188,14 @@ export function importSummary(
   on: OnExisting,
 ) {
   const temp = orders.some(o => !o.stakeholder_id && !o.partner_key && !o.stakeholder?.tax_id)
-  return `${saved.toLocaleString()} ${saved === 1 ? 'order' : 'orders'} ${on === 'update' ? 'imported or updated' : 'imported'}${skipped ? `, ${skipped.toLocaleString()} already in the portal skipped` : ''}${failures.length ? `, ${failures.length} failed` : ''}${temp ? '. External organizations without a tax ID got a temporary ID; verify them at the top of the page' : ''}`
+  return [
+    `${plural(saved, 'order')} ${on === 'update' ? 'imported or updated' : 'imported'}`,
+    skipped && `${skipped.toLocaleString()} already in the portal skipped`,
+    failures.length && `${failures.length} failed`,
+    temp && 'External organizations without a tax ID got a temporary ID; verify them at the top of the page',
+  ]
+    .filter(Boolean)
+    .join(' · ')
 }
 
 /** The rows of a table as parts for the AI: 60 rows each, with the titles on every part */

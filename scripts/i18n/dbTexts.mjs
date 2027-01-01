@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process'
 
 const FUNCTIONS = `select json_agg(json_build_object('fn', n.nspname || '.' || p.proname, 'body', p.prosrc))
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-  where n.nspname in ('public', 'core', 'cst', 'md', 'goods_services', 'intel', 'audit') and p.prokind = 'f'`
+  where n.nspname in ('public', 'core', 'cst', 'md', 'goods_services', 'intel', 'audit', 'ops') and p.prokind = 'f'`
 
 // The words a column may hold (PENDING_APPROVAL); the screens show them as PENDING APPROVAL
 const CODES = `select json_agg(json_build_object('at', at, 'code', code)) from (
@@ -97,6 +97,19 @@ function joinedTexts(body) {
   return out
 }
 
+/** Texts that stand alone and read like a sentence: the title of a message, a reason that is kept ('Papers to check') */
+export function sentences(body) {
+  const out = []
+  for (const m of body.matchAll(/'(?:[^']|'')*'/g)) {
+    const text = m[0].slice(1, -1).replace(/''/g, "'")
+    const joined = /\|\|\s*$/.test(body.slice(0, m.index)) || /^\s*\|\|/.test(body.slice(m.index + m[0].length))
+    // a refusal and a format() are read above; what ends with % is a pattern to search with
+    const read = /(raise\s+(exception\s+)?|format\s*\(\s*)E?$/i.test(body.slice(0, m.index)) || text.endsWith('%')
+    if (!joined && !read && /^\p{Lu}[^=;<>]*[A-Za-z]{2,} [A-Za-z(]/u.test(text)) out.push(...text.split('\\n'))
+  }
+  return out
+}
+
 export function dbTexts(database) {
   const ask = sql =>
     JSON.parse(execFileSync('psql', ['-X', '-At', '-d', database, '-c', sql], { maxBuffer: 1 << 28 }).toString())
@@ -113,6 +126,7 @@ export function dbTexts(database) {
     const body = source.replace(/--[^\n']*$/gm, '')
     for (const { re } of PLACES) for (const [, raw] of body.matchAll(re)) add(fn, holesNamed(raw.replace(/''/g, "'")))
     for (const text of joinedTexts(body)) add(fn, text)
+    for (const text of sentences(body)) add(fn, text)
   }
   for (const { at, code } of ask(CODES)) keep(at, code.replace(/_/g, ' ').toUpperCase())
   for (const { at, name } of ask(NAMES)) keep(at, name)

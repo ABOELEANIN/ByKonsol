@@ -2,7 +2,7 @@ import { Fields } from '@/features/customs/fields'
 import { labelIn } from '@/features/industrial/parts'
 import { Btn, C, Empty, Td } from '@/shared/ui/kit'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
-import { Card, Hint, nowrap, Table, Value, Word } from '@/shared/ui/register'
+import { Card, Hint, nowrap, Table, Typed, Value, Word } from '@/shared/ui/register'
 import type { Loaded } from '../hooks/useObligations'
 import { changeFields, newChange, reversalFields, reversalOf } from '../lib/forms'
 import { CHANGES, CHARGES, REVERSAL, type Change } from '../lib/obligations'
@@ -55,13 +55,13 @@ function Row({ m, c }: { m: Loaded; c: Change }) {
         </Value>
       </Td>
       <Td>
-        <Value>{[c.reference, c.rule, c.note].filter(Boolean).join(' · ')}</Value>
+        <Typed>{[c.reference, c.rule, c.note].filter(Boolean).join(' · ')}</Typed>
       </Td>
       <Td>
         <Status of={c.status} />
         {c.decided_why && (
           <div>
-            <Value>{c.decided_why}</Value>
+            <Typed>{c.decided_why}</Typed>
           </div>
         )}
       </Td>

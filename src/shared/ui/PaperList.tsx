@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { PAPER_FILES, sizeOf, type Paper } from '@/shared/lib/papers'
 import { C, Select, Td } from './kit'
 import { ReasonButton } from './ReasonButton'
-import { Hint, nowrap, Table, Value, Word } from './register'
+import { Hint, nowrap, Table, Typed, Value, Word } from './register'
 
 type Opt = { value: string; label: string }
 export type PaperWork = {
@@ -87,7 +87,7 @@ export function PaperList({
                 <Value>{sizeOf(f.size_bytes)}</Value>
                 {f.removed_why && (
                   <div style={{ color: C.faint, fontSize: 12 }}>
-                    <Word>Taken out:</Word> <Value>{f.removed_why}</Value>
+                    <Word>Taken out:</Word> <Typed>{f.removed_why}</Typed>
                   </div>
                 )}
               </Td>

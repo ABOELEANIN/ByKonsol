@@ -5,7 +5,7 @@ import { todayIso } from '@/shared/lib/format'
 import { Calculation } from '@/shared/ui/Calculation'
 import { Btn, C, Empty, Td } from '@/shared/ui/kit'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
-import { Card, grid, Hint, nowrap, Table, Value, Word } from '@/shared/ui/register'
+import { Card, grid, Hint, nowrap, Table, Typed, Value, Word } from '@/shared/ui/register'
 import type { Loaded } from '../hooks/useIda'
 import { takeFields } from '../lib/forms'
 import { STAGES, TAKE_STEPS, type Need, type NeedLine, type Take } from '../lib/ida'
@@ -159,7 +159,7 @@ function TakeCard({ m, l, t }: { m: Loaded; l: NeedLine; t: Take }) {
             </Td>
             <Amount n={x.qty} uom={l.uom} />
             <Td>
-              <Value>{[x.reference, x.note].filter(Boolean).join(' · ')}</Value>
+              <Typed>{[x.reference, x.note].filter(Boolean).join(' · ')}</Typed>
             </Td>
             <Td>
               <Value>{x.by || ''}</Value>
