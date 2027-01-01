@@ -1,12 +1,16 @@
 // The tabs of the page of a shipment (docs/adr/0094): each reads only its own data, when it is opened.
 import {
   askOf,
+  type Authorization,
+  AuthorizeCard,
+  type Chances,
   type ContractChoice,
   CourierCard,
   type CourierOf,
   type CustomsOptions,
   CustomsOptionsCard,
   EightStatuses,
+  ExportChancesCard,
   FileCard,
   fileOf,
   GoodsCard,
@@ -46,7 +50,9 @@ import { RunPanel, type Shared, SharedShipmentCard, ShipmentEmails, ShipmentWhat
 import {
   contractChoices,
   customsOptions,
+  exportChances,
   openSteps,
+  shipmentAuthorization,
   shipmentCourier,
   shipmentDates,
   shipmentDetail,
@@ -179,11 +185,12 @@ const Details: One = async ({ id, db, me, shipment }) => {
 
 /** The services, the tender and the booking. The services and rates of a shipment that was loaded stand on its requests. */
 const Booking: One = async ({ id, db }) => {
-  const [needs, rates, loaded, journey] = await Promise.all([
+  const [needs, rates, loaded, journey, authorized] = await Promise.all([
     shipmentServices(db, id),
     shipmentTender(db, id),
     shipmentLoad(db, id),
     shipmentJourney(db, id),
+    shipmentAuthorization(db, id),
   ])
   const own = recordOf<ShipmentLoad>(loaded.data)?.request !== false
   const services = own ? recordOf<ShipmentServices>(needs.data) : null
@@ -192,6 +199,7 @@ const Booking: One = async ({ id, db }) => {
     <>
       {services && <ServiceCard key={`${services.mot} ${services.planned}`} shipmentId={id} services={services} />}
       {tender?.ready && <TenderCard key={tenderKey(tender)} shipmentId={id} tender={tender} />}
+      <AuthorizeCard shipmentId={id} authorization={recordOf<Authorization>(authorized.data)} />
       <JourneyCard shipmentId={id} journey={recordOf<Journey>(journey.data)} />
     </>
   )
@@ -232,12 +240,22 @@ const Release: One = async ({ id, db }) => (
   <NextCard shipmentId={id} next={recordOf<Next>((await shipmentNext(db, id)).data)} />
 )
 
-const Readiness: One = async o => (
-  <>
-    <CustomsOptionsCard shipmentId={o.id} options={recordOf<CustomsOptions>((await customsOptions(o.db, o.id)).data)} />
-    <Tables {...o} />
-  </>
-)
+/** Before the declaration: the customs regimes, the authorization of an import, and what an export can do */
+const Readiness: One = async o => {
+  const [options, authorized, chances] = await Promise.all([
+    customsOptions(o.db, o.id),
+    shipmentAuthorization(o.db, o.id),
+    exportChances(o.db, o.id),
+  ])
+  return (
+    <>
+      <AuthorizeCard shipmentId={o.id} authorization={recordOf<Authorization>(authorized.data)} />
+      <CustomsOptionsCard shipmentId={o.id} options={recordOf<CustomsOptions>(options.data)} />
+      <ExportChancesCard chances={recordOf<Chances>(chances.data)} />
+      <Tables {...o} />
+    </>
+  )
+}
 
 /** The lists of a tab that only reads. Their files carry the shipment and its UCRD or ACID. */
 async function Tables({ id, db, tab, shipment, papers }: Open & { papers?: Papers | null }) {

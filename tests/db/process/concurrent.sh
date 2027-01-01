@@ -673,3 +673,7 @@ q "select t.ok('two at once', 'two people remove a line of a shipment list once'
 twice two_factor_super two_factor_super "t.values_sql('CUSTOMS', t.own8('Race', 'CUS_READY', 'ARRIVAL'))"
 q "select t.ok('two at once', 'two people save the values of a status one after the other', (select count(*) = 1 from ops.status_value v where v.name = 'Race') and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
 q "delete from ops.status_value where own" >/dev/null
+
+# an import is authorized once (89_zzzzz_zzzzzz_authorize.sql)
+twice w_specialist manager "t.auth_sql('L-CON', '{\"action\": \"GIVE_IT\", \"reason\": \"Race\"}')"
+q "select t.ok('two at once', 'two people authorize an import once', (select count(*) = 1 from cst.shipment_authorization a where a.shipment_id = t.id('L-CON') and a.ended_at is null) and $(says 'authorized already'), '$(err)')" >/dev/null

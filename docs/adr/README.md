@@ -102,5 +102,6 @@ supersedes it.
 | [0094](0094-shared-shipment-page.md)                                 | One page for each shipment, for Logistics and Customs: 5 groups with 22 tabs                                                    | Accepted |
 | [0095](0095-lists-kept-on-the-shipment.md)                           | The 20 import tabs find their data on the shipment, and six lists are kept there                                                | Accepted |
 | [0096](0096-eight-statuses-of-a-shipment.md)                         | A shipment has eight statuses side by side, and nobody types one                                                                | Accepted |
+| [0097](0097-customs-file-opens-with-the-shipment.md)                 | The customs file opens with the shipment, and Customs authorizes an import before its booking                                   | Accepted |
 
 Template: copy [`template.md`](template.md).

@@ -532,6 +532,7 @@ read | cst.settlement_amount | SL
 read | cst.settlement_event | SL
 read | cst.settlement_exposure | SL
 read | cst.settlement_payment | SL
+read | cst.shipment_authorization | SLDI
 read | cst.shipment_customs | SL
 read | cst.support_programme | SLX
 read | cst.support_rate | SLX

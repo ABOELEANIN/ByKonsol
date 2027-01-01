@@ -40,6 +40,12 @@ export const shipmentNext = (db: Db, id: string) => db.rpc('fn_shipment_next', {
 /** public.fn_customs_options: the customs regimes a FIN or FOU can use; nothing without Customs. */
 export const customsOptions = (db: Db, id: string) => db.rpc('fn_customs_options', { p_shipment: id })
 
+/** public.fn_shipment_authorization: whether Customs authorized an import, and what is missing; nothing when it needs none. */
+export const shipmentAuthorization = (db: Db, id: string) => db.rpc('fn_shipment_authorization', { p_shipment: id })
+
+/** public.fn_export_chances: which agreement fits an export, and which open customs goods it can settle. */
+export const exportChances = (db: Db, id: string) => db.rpc('fn_export_chances', { p_shipment: id })
+
 /** public.fn_shipment_statuses_of: the eight statuses of one shipment, side by side */
 export const shipmentStatusesOf = (db: Db, id: string) => db.rpc('fn_shipment_statuses_of', { p_shipment: id })
 

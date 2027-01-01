@@ -1,5 +1,5 @@
 // STEP 5 of a shipment, by its flow (docs/adr/0073): FIN and FOU go to customs, LIN to the warehouse to unload, LOU to the warehouse
-// to load. From public.fn_shipment_next and public.fn_warehouse_home.
+// to load. A FIN is unloaded after its release (docs/adr/0097). From public.fn_shipment_next and public.fn_warehouse_home.
 import { fromBox, toBox } from '@/shared/lib/when'
 import type { SaidStep } from './journey'
 
@@ -75,6 +75,8 @@ export type AtCustoms = {
   released?: number
   /** Goods that no declaration holds yet */
   goods_left?: boolean
+  /** Only for a FIN: the unloading at the factory or warehouse, after the release */
+  unload?: Warehouse
   /** Only without the Customs module: the Logistics team enters what the customs broker says */
   release?: Release
 }
@@ -89,6 +91,8 @@ export type Release = {
   by?: string | null
 }
 export type Next = Warehouse | AtCustoms
+/** The work of the warehouse on a shipment: STEP 5 of an LIN and an LOU, and what follows on the release of a FIN */
+export const storeOf = (n: Next): Warehouse => (n.kind === 'CUSTOMS' ? (n.unload as Warehouse) : n)
 
 export type WarehouseRow = Pick<Warehouse, 'kind' | 'module' | 'at' | 'equipment' | 'expected'> & {
   id: string
@@ -136,6 +140,8 @@ type Said = Pick<Next, 'kind' | 'state' | 'module'> & Pick<AtCustoms, 'release' 
 /** Customs gets an export before it goes on board, so before STEP 4 is finished */
 export const saidOf = (n: Said) => {
   if (n.module === 'FOU' && n.state === 'WAIT') return 'Starts when the goods are ready to be cleared for export'
+  if (n.module === 'FIN' && n.kind === 'UNLOAD' && n.state === 'WAIT')
+    return 'Starts when customs has released the goods'
   if (n.state === 'OPEN' && n.released) return `Partly released: ${n.released} of ${n.declared}`
   return n.release && n.state === 'OPEN' ? 'Waits for the release by customs' : SAID[n.kind][n.state]
 }

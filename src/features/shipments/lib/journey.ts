@@ -87,6 +87,8 @@ type Travel = Papers & {
   now: Details
 }
 export type Journey = Travel & {
+  /** Whether Customs authorized an import; empty: it needs no authorization */
+  authorized?: 'WAITS' | 'GIVEN' | 'CHANGED' | null
   may: boolean
   /** The goods are still here, so a booking can be asked for */
   open: boolean

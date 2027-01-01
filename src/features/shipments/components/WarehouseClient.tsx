@@ -7,7 +7,7 @@ import { Waiting } from '@/shared/ui/NoAnswer'
 import { shipmentNext } from '../data/pages'
 import { warehouseHome } from '../data/warehouse'
 import { useRead } from '../hooks/useRead'
-import { HOME_TABS, tabOf, type HomeTab, type Warehouse, type WarehouseHome, type WarehouseRow } from '../lib/next'
+import { HOME_TABS, storeOf, tabOf, type HomeTab, type Next, type WarehouseHome, type WarehouseRow } from '../lib/next'
 import { Expected, Moment, Shown } from './detail/fields'
 import { font } from './detail/look'
 import { WarehouseWork } from './detail/WarehouseWork'
@@ -16,11 +16,11 @@ import { StockByLot } from './stock/StockByLot'
 
 function Work({ id, onDone }: { id: string; onDone: () => void }) {
   const ask = useCallback(() => shipmentNext(createClient(), id), [id])
-  const { data, why, load } = useRead<Warehouse>(ask)
+  const { data, why, load } = useRead<Next>(ask)
   if (!data) return <Waiting why={why} again={load} />
   return (
     <div style={{ padding: '4px 20px 20px' }}>
-      <WarehouseWork id={id} first={data} onDone={onDone} />
+      <WarehouseWork id={id} first={storeOf(data)} onDone={onDone} />
     </div>
   )
 }
@@ -51,7 +51,7 @@ function Row({ r, open, press, onDone }: { r: WarehouseRow; open: boolean; press
 }
 
 const ask = () => warehouseHome(createClient())
-/** WAREHOUSE: the shipments whose STEP 5 is there, LIN to unload and LOU to load, and what is done */
+/** WAREHOUSE: the shipments whose STEP 5 is there, LIN to unload and LOU to load, the FIN that customs released, and what is done */
 export default function WarehouseClient({ companyName }: { companyName: string }) {
   const { data, why, load } = useRead<WarehouseHome>(ask)
   const [tab, setTab] = useState<HomeTab | 'STOCK'>('UNLOAD')
@@ -62,7 +62,7 @@ export default function WarehouseClient({ companyName }: { companyName: string }
       <PageHeader
         kicker={companyName.toUpperCase()}
         title="WAREHOUSE"
-        sub="STEP 5 OF LOCAL SHIPMENTS: LIN IS UNLOADED, LOU IS LOADED, AND THE STOCK BY LOT"
+        sub="LIN IS UNLOADED, LOU IS LOADED, FIN IS UNLOADED AFTER ITS RELEASE BY CUSTOMS, AND THE STOCK BY LOT"
       />
       {data ? (
         <>

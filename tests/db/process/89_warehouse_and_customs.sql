@@ -28,7 +28,7 @@ select t.as_person('manager');
 select t.ok('step 5', 'each flow has its own path', (select string_agg(t.next(k) ->> 'kind', ' ' order by n) from unnest(array['W-FIN', 'W-FOU', 'W-LIN', 'W-LOU']) with ordinality x (k, n)) = 'CUSTOMS CUSTOMS UNLOAD LOAD');
 select t.ok('step 5', 'all of them wait for STEP 4', (select bool_and(t.next(k) ->> 'state' = 'WAIT' and t.handed(k) is null) from unnest(array['W-FIN', 'W-FOU', 'W-LIN', 'W-LOU']) k));
 select t.ok('step 5', 'a shipping request has none', t.next('L-H') is null);
-select t.refused('step 5', 'nothing is loaded before the booking is confirmed', t.store('W-LOU', -1, '40'), 'STEP 4 is not that far');
+select t.refused('step 5', 'nothing is loaded before the booking is confirmed', t.store('W-LOU', -1, '40'), 'The step before it is not finished');
 select t.refused('step 5', 'a foreign shipment is not loaded at the warehouse page', t.store('W-FOU', -1, '50'), 'does not go to the warehouse');
 select t.ok('step 5', 'a finished STEP 4 gave the import to customs', t.handed('L-1ST') = 'CUSTOMS' and t.told_to('A shipment goes to customs', 'w_customs'), t.handed('L-1ST'));
 

@@ -10,8 +10,10 @@ import {
   differs,
   oldestFirst,
   saidOf,
+  storeOf,
   warehouseForm,
   warehouseSave,
+  type Next,
   type Warehouse,
   type WarehouseForm,
   type WarehouseLine,
@@ -171,7 +173,7 @@ const Buttons = ({ all }: { all: Press[] }) => (
   </div>
 )
 
-type Change = ReturnType<typeof useChange<Warehouse>>
+type Change = ReturnType<typeof useChange<Next>>
 type PartProps = { id: string; w: Warehouse; c: Change; stop: () => void }
 function Enter({ id, w, c, stop }: PartProps) {
   const [form, set] = useState(() => warehouseForm(w, new Date()))
@@ -211,16 +213,22 @@ const startOf = (w: Warehouse) => {
   if (w.state === 'DONE') return 'OPEN IT AGAIN'
   return w.kind === 'LOAD' ? 'ENTER THE LOADING' : 'ENTER THE UNLOADING'
 }
+const FromDeclaration = () => (
+  <div style={{ fontSize: 13, color: 'var(--byk-dim)', marginTop: 12 }}>
+    These goods come into stock from their declaration, so they are not counted twice.
+  </div>
+)
+const unloadedImport = (w: Warehouse) => w.module === 'FIN' && w.state === 'DONE'
 type Props = { id: string; first: Warehouse; onDone?: () => void }
 export function WarehouseWork({ id, first, onDone }: Props) {
   const [w, setW] = useState(first)
   const [works, setWorks] = useState(false)
-  const done = (now: Warehouse) => {
-    setW(now)
+  const done = (now: Next) => {
+    setW(storeOf(now))
     setWorks(false)
     onDone?.()
   }
-  const c = useChange<Warehouse>(done)
+  const c = useChange<Next>(done)
   const Part = w.state === 'DONE' ? Reopen : Enter
   return (
     <div style={{ fontFamily: font, fontSize: 14, color: 'var(--byk-text)' }}>
@@ -233,6 +241,7 @@ export function WarehouseWork({ id, first, onDone }: Props) {
       {works ? <Part {...{ id, w, c }} stop={() => setWorks(false)} /> : <View w={w} />}
       <Wrong text={c.why} />
       {!works && w.receipt?.waits && <ReceiptWork id={id} w={w} done={done} />}
+      {unloadedImport(w) && <FromDeclaration />}
       {w.may && !works && <Buttons all={[[startOf(w), () => setWorks(true)]]} />}
     </div>
   )

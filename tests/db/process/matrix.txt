@@ -1521,3 +1521,11 @@ Save the values of a status | again | again: the same values sent twice are ther
 Save the values of a status | breaks off halfway | halfway: save the values of a status: nothing of it stays
 Save the values of a status | works afterwards | afterwards: save the values of a status
 Save the values of a status | history | who did it: save the values of a status
+Authorize an import | works | works: Customs authorized the import
+Authorize an import | wrong input | wrong input: an import without its ACID number is not authorized
+Authorize an import | no right | no right: Purchasing authorizes an import
+Authorize an import | two at once | two at once: two people authorize an import once
+Authorize an import | again | again: an import is authorized once
+Authorize an import | breaks off halfway | halfway: authorize an import: nothing of it stays
+Authorize an import | works afterwards | afterwards: authorize an import again after a change
+Authorize an import | history | who did it: authorize an import

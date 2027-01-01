@@ -1,6 +1,7 @@
--- The customs file of a shipment (docs/adr/0074): opened by the end of STEP 4, the first question, routes with reasons, checklist, second person, facts of the authority, packages, closing.
+-- The customs file of a shipment (docs/adr/0074): opened with the shipment (docs/adr/0097), the first question, routes with reasons, checklist, second person, facts of the authority, packages, closing.
 set client_min_messages = warning;
 reset role;
+drop trigger t_permit_comes on cst.customs_file;
 -- NILE has licences of a free zone from earlier files; here it says that it works on the mainland (docs/adr/0084)
 update core.organizations set operating_regime = 'GEN' where organization_id = t.id('NILE');
 insert into public.modules (code, name, direction, scope, family) select 'FOU'::public.module_code, 'Foreign Outbound', 'OUTBOUND', 'FOREIGN', 'LOGISTICS' where not exists (select 1 from public.modules m where m.code = 'FOU');
@@ -28,7 +29,7 @@ from (select distinct purpose p from cst.file_fit) x join cst.file_route r on r.
 select t.ok('customs file', 'every route has papers and tasks, and a source', count(*) = 0, string_agg(r.code, ', ')) from cst.file_route r where cardinality(r.sources) = 0 or not exists (select 1 from cst.file_step s where r.code = any (s.routes));
 select t.ok('customs file', 'the checklist names only routes that exist', count(*) = 0, string_agg(x, ', ')) from cst.file_step s cross join unnest(s.routes) x where not exists (select 1 from cst.file_route r where r.code = x);
 
--- opened by STEP 4 only
+-- opened with the shipment
 set role authenticated;
 select t.as_person('manager');
 do $$ begin perform t.ship('CF-1'); perform t.ship('CF-2'); perform t.ship('CF-3'); perform t.ship('CF-4'); end $$;
@@ -36,17 +37,16 @@ reset role;
 set session_replication_role = replica;
 update public.shipments set module_id = (select id from public.modules where code = 'FOU') where id in (t.id('CF-3'), t.id('CF-4'));
 set session_replication_role = origin;
-select t.ok('customs file', 'no file before the goods are handed to customs', not exists (select 1 from cst.customs_file));
+select t.ok('customs file', 'every import and export has its file as soon as it is there', (select count(*) from cst.customs_file f where f.shipment_id in (t.id('CF-1'), t.id('CF-2'), t.id('CF-3'), t.id('CF-4'))) = 4);
+update cst.customs_file f set (from_place, to_place) = (select x.from_place, x.to_place from cst.fn_file_places(f.shipment_id) x) where f.shipment_id in (t.id('CF-3'), t.id('CF-4'));
 select t.cf_open(k) from unnest(array['CF-1', 'CF-3', 'CF-4']) k;
-select t.cf_open('CF-2', 'UNLOAD');
-update ops.shipment_handover set goes_to = 'CUSTOMS' where shipment_id = t.id('CF-1');
-select t.ok('customs file', 'the end of STEP 4 opens one file, a shipment that goes elsewhere has none', (select count(*) from cst.customs_file) = 3 and t.cf('CF-2') is null);
+select t.ok('customs file', 'the end of STEP 4 opens no second one', (select count(*) from cst.customs_file f where f.shipment_id in (t.id('CF-1'), t.id('CF-3'), t.id('CF-4'))) = 3);
 set role authenticated;
 select t.refused('customs file', 'nobody opens a file by hand', format('insert into cst.customs_file (tenant_id, shipment_id) values (%L, %L)', t.id('NILE'), t.id('CF-2')), 'permission denied');
 select t.refused('customs file', 'nor through the function', format('select cst.fn_file_open(%L)', t.id('CF-2')), 'permission denied');
 select t.as_person('manager');
 select t.ok('customs file', 'an import comes from abroad and an export goes there', t.cf_state('CF-1') = 'QUESTION' and t.cf_got('CF-1') #>> '{file,from_place}' = 'OVERSEAS' and t.cf_got('CF-3') #>> '{file,to_place}' = 'OVERSEAS', t.cf_got('CF-1')::text);
-select t.ok('customs file', 'the list shows it', jsonb_array_length(public.fn_file_home() -> 'files') = 3);
+select t.ok('customs file', 'the list shows it', (select count(*) from jsonb_array_elements(public.fn_file_home() -> 'files') f where f ->> 'reference' like 'CF-%') = 4);
 
 -- who may
 select t.as_person('purchaser');

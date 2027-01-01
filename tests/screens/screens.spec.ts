@@ -4816,7 +4816,7 @@ test('a shipment is shared: an organization is added, starts its own process, an
   await expect(main.getByText('Not known now')).toBeVisible()
   await page.reload()
   await unfold()
-  await expect(main.getByText('NOT STARTED')).toBeVisible()
+  await expect(main.getByText('NOT STARTED', { exact: true })).toBeVisible()
 
   // that organization sees only the shared part, and starts its own process
   await page.context().clearCookies()
@@ -5555,7 +5555,17 @@ test('a booking is requested blank, the service provider fills it in, and My MAP
   }).toPass()
   await expect(ask).toHaveCount(0)
   await card.getByRole('button', { name: 'SAVE THE ACID NUMBER' }).click()
-  await ask.click()
+  await expect(card.getByText('Customs has to authorize this shipment before the booking is requested.')).toBeVisible()
+  await expect(ask).toHaveCount(0)
+  // Customs authorizes it (docs/adr/0097); the page of it has its own test
+  screenSql(`set session_replication_role = replica;
+    insert into cst.shipment_authorization (tenant_id, shipment_id, facts, given_as, given_by)
+      select tenant_id, id, cst.fn_authorize_facts(id), 'CUSTOMS_TEAM', t.id('manager') from public.shipments where id = '${id}'`)
+  await page.reload()
+  await expect(async () => {
+    if (!(await ask.isVisible())) await card.getByText('STEP 4, THE JOURNEY').click()
+    await ask.click({ timeout: 500 })
+  }).toPass()
   await expect(card.getByLabel('ARRIVAL (ETA)')).toHaveAttribute('type', 'date')
   await expect(card.getByLabel('GATE IN CUT-OFF (GCO)')).toHaveAttribute('type', 'datetime-local')
   await card.getByLabel('Send it blank, the service provider fills in the details').check()
@@ -14004,6 +14014,60 @@ test('the shared page of a shipment: 5 groups with 22 tabs, and no Customs group
   await toTab(page, 'CST_READINESS')
   await expect(groups).toHaveText([/^OVERVIEW$/, /^GOODS AND PAPERS4$/, /^TRANSPORT$/, /^COSTS$/])
   await expect(groups.first()).toHaveAttribute('aria-current', 'page')
+})
+
+test('authorization by Customs: an import is complete, a manager authorizes it, and another quantity ends it', async ({
+  page,
+}) => {
+  addPerson('allow_manager', 'stakeholder_user', 'other_manager')
+  const id = screenSql(`set session_replication_role = replica;
+    insert into core.organizations (org_uid, organization_id, legal_name_en, legal_name_ar, org_kind, status, org_type)
+      select 'EGX00990013', md5('allow_org')::uuid, 'Allow Pumps', 'Allow Pumps', o.org_kind, o.status, 'TRD'
+        from core.organizations o where o.organization_id = t.id('OTHER');
+    insert into public.tenants (id) values (md5('allow_org')::uuid);
+    insert into core.org_tenant_link (org_uid, tenant_id) values ('EGX00990013', md5('allow_org')::uuid);
+    insert into core.org_role (org_uid, role, active) values ('EGX00990013', 'PCL', true) on conflict do nothing;
+    update public.users set tenant_id = md5('allow_org')::uuid, portal_role = 'logistics_manager' where username = 'allow_manager';
+    insert into public.organization_module_settings (organization_id, module_code, enabled) values (md5('allow_org')::uuid, 'CST', true);
+    insert into public.purchase_orders select (jsonb_populate_record(o, jsonb_build_object('id', md5('allow order'), 'order_no', 'PO-ALLOW', 'tenant_id', md5('allow_org')::uuid))).*
+      from public.purchase_orders o order by o.created_at limit 1;
+    insert into public.purchase_order_lines (id, order_id, tenant_id, line_no, item_code, description_en, uom, qty, unit_price, line_key, hs_code)
+      select md5('allow line')::uuid, md5('allow order')::uuid, md5('allow_org')::uuid, 1, 'PUMP-1', 'Water pumps', 'PCS', 100, 2, 'PO-ALLOW / 1', (select min(h.hs_code) from md.hsc h where length(h.hs_code) >= 6);
+    insert into public.shipments (id, tenant_id, module_id, template_id, reference, status, mot_code, incoterm)
+      select md5('allow shipment')::uuid, md5('allow_org')::uuid, m.id, t.id('template'), 'ALLOW-FIN-1', 'IN_PROGRESS', 'FCL', 'FCC' from public.modules m where m.code::text = 'FIN';
+    insert into ops.shipment_line (shipment_id, tenant_id, po_line_id, quantity, uom) values (md5('allow shipment')::uuid, md5('allow_org')::uuid, md5('allow line')::uuid, 100, 'PCS');
+    insert into ops.shipment_plan (shipment_id, tenant_id, destination_site) values (md5('allow shipment')::uuid, md5('allow_org')::uuid, gen_random_uuid());
+    select md5('allow shipment')::uuid`)
+  await signIn(page, 'allow_manager')
+  await page.goto(`/shipments/${id}`)
+  await toTab(page, 'BOOKING')
+  const card = page.getByRole('main')
+  const open = () =>
+    expect(async () => {
+      if (!(await card.getByRole('status').isVisible())) await card.getByText('AUTHORIZATION BY CUSTOMS').click()
+      await expect(card.getByRole('status')).toBeVisible({ timeout: 500 })
+    }).toPass()
+  await open()
+  await expect(card.getByText('The ACID number is missing')).toBeVisible()
+  const give = card.getByRole('button', { name: 'AUTHORIZE THIS SHIPMENT' })
+  await expect(give).toHaveCount(0)
+
+  screenSql(`set session_replication_role = replica;
+    insert into cst.acid (tenant_id, shipment_id, acid_no, status) values (md5('allow_org')::uuid, '${id}', '1234567890123459901', 'APPROVED')`)
+  await page.reload()
+  await open()
+  await expect(give).toBeDisabled()
+  await card.getByLabel(/^WHY YOU AUTHORIZE IT/).fill('Customs is on leave')
+  await give.click()
+  await expect(card.getByText('Authorized. The booking can be requested.')).toBeVisible()
+  const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze()
+  expect(violations.map(v => v.id)).toEqual([])
+
+  screenSql(`update ops.shipment_line set quantity = 90 where shipment_id = '${id}'`)
+  await page.reload()
+  await open()
+  await expect(card.getByText('What changed:')).toBeVisible()
+  await expect(give).toBeVisible()
 })
 
 test('the lists of a shipment: packages, valuation, authorities, samples, accepted value and a dispute', async ({

@@ -3,7 +3,7 @@ import { DEADLINES } from '@/features/claims/parts'
 import { STEPS } from '@/features/clearance/parts'
 
 type Team = 'LOGISTICS' | 'CUSTOMS' | 'FINANCE' | 'FACTORY' | 'WAREHOUSE'
-type Kind = 'STORE' | 'BACK' | 'FILE' | 'ITEM' | 'DAY' | 'CHECK' | 'PERMIT' | 'DRAWBACK'
+type Kind = 'STORE' | 'BACK' | 'FILE' | 'ITEM' | 'DAY' | 'CHECK' | 'PERMIT' | 'DRAWBACK' | 'REMIND'
 type Row = {
   kind: Kind
   step: string
@@ -40,14 +40,24 @@ const FILE: Record<string, string> = {
   REVIEW: 'Legal review of the customs file',
   ZONE_PERMIT: 'Permit of the zone authority for this transaction',
 }
+const REMIND: Record<string, string> = {
+  AUTHORIZE_IMPORT: 'Authorize the import before its booking',
+  AUTHORIZE_AGAIN: 'Authorize the import again, because something changed',
+  START_DECLARATION: 'Start the declaration',
+  EXIT_EVIDENCE: 'Ask for the evidence that the goods left the country',
+  TAKE_INTO_STOCK: 'Take the unloaded goods into stock on their declaration',
+}
+const ONE: Partial<Record<Kind, string>> = {
+  BACK: 'Correct the data that Customs sent back',
+  CHECK: 'Data confirmed by Customs',
+  DRAWBACK: 'Open the entitlement to drawback',
+}
+const PERMIT = { ENDED: 'Permit ended', ENTERED: 'Permit entered' }
+const NAMES: Partial<Record<Kind, Record<string, string>>> = { STORE, FILE, REMIND, PERMIT, ITEM: STEPS }
 /** What has to be done, or what was done */
 export function stepName({ kind, step }: Pick<Row, 'kind' | 'step'>): string {
-  if (kind === 'BACK') return 'Correct the data that Customs sent back'
-  if (kind === 'CHECK') return 'Data confirmed by Customs'
-  if (kind === 'DRAWBACK') return 'Open the entitlement to drawback'
-  if (kind === 'PERMIT') return step === 'ENDED' ? 'Permit ended' : 'Permit entered'
   if (kind === 'DAY') return labelIn(DEADLINES, step)
-  return { STORE, FILE, ITEM: STEPS }[kind][step] ?? step
+  return ONE[kind] ?? NAMES[kind]?.[step] ?? step
 }
 
 /** The page where a last day is dealt with; the others are on the control tower */
@@ -80,15 +90,16 @@ const DAY_PAGES: Record<string, string> = {
 const TABS: Record<string, string> = {
   ...{ INVOICE: 'INVOICES', PACKING: 'PACKING', TRANSPORT: 'SHIPPING' },
   ...{ ACID: 'BOOKING', UCRD: 'BOOKING', HS: 'ORDERS', RELEASE: 'DELIVERY' },
+  ...{ AUTHORIZE_IMPORT: 'CST_READINESS', AUTHORIZE_AGAIN: 'CST_READINESS' },
 }
+const PAGES: Record<string, string> = { DRAWBACK: '/customs/claims?tab=DRAWBACK', WAREHOUSE: '/warehouse' }
 /** Where the step is done; null when it is on this page */
 export function stepPage({ page, of, step }: Pick<Row, 'page' | 'of' | 'step'>): string | null {
   if (page === 'FILE') return `/customs/files?file=${of}`
   if (page === 'SHIPMENT') return `/shipments/${of}?tab=${TABS[step] ?? 'OVERVIEW'}`
-  if (page === 'DRAWBACK') return '/customs/claims?tab=DRAWBACK'
-  if (page === 'WAREHOUSE') return '/warehouse'
-  if (page === 'DAY' && of !== 'PERMIT') return DAY_PAGES[of ?? ''] ?? '/customs/control-tower'
-  return null
+  if (page === 'DECLARE') return `/customs?shipment=${of}`
+  if (page === 'DAY' && of !== 'PERMIT') return DAY_PAGES[String(of)] ?? '/customs/control-tower'
+  return PAGES[String(page)] ?? null
 }
 
 /** The open steps of one shipment; a part of its customs file has the number of the part behind the reference */

@@ -4604,6 +4604,12 @@ export type Database = {
         }
         Returns: undefined
       }
+      fn_export_chances: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
       fn_export_consumption_build: {
         Args: {
           p_tenant: string | null
@@ -7850,6 +7856,18 @@ export type Database = {
           p_company: string | null
         }
         Returns: undefined
+      }
+      fn_shipment_authorization: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_shipment_authorize: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: JsonResult
       }
       fn_shipment_board: {
         Args: {

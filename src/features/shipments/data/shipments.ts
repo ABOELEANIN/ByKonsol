@@ -34,6 +34,9 @@ export const saveAcidExemption = (db: Db, args: RpcArgs<'fn_acid_exemption_save'
 /** public.fn_customs_option_ask: the customs regime that Logistics asks for; an empty one takes it back. */
 export const askCustomsOption = (db: Db, p: Json) => db.rpc('fn_customs_option_ask', { p })
 
+/** public.fn_shipment_authorize: Customs authorizes an import before its booking, or takes this back. */
+export const authorizeShipment = (db: Db, p: Json) => db.rpc('fn_shipment_authorize', { p })
+
 /** public.fn_shipment_record_save: a line of the packing list, a valuation, an answer of an authority, an inspection, an accepted value or a dispute. */
 export const saveRecord = (db: Db, p: Json) => db.rpc('fn_shipment_record_save', { p })
 

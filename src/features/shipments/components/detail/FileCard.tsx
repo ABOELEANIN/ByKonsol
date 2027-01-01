@@ -7,8 +7,24 @@ import { CollapseCard } from '@/shared/ui/Collapse'
 import { Badge, Btn, C, Input } from '@/shared/ui/kit'
 import { Typed, Value, Word } from '@/shared/ui/register'
 import { closeShipmentFile } from '../../data/shipments'
-import { FILE_EVENT, FILE_OPEN, type ShipmentFile } from '../../lib/shipmentFile'
+import { CUSTOMS_WATCHES, FILE_EVENT, FILE_OPEN, type ShipmentFile } from '../../lib/shipmentFile'
 import { font } from './look'
+
+function Watched({ file }: { file: ShipmentFile }) {
+  if (!file.customs?.length) return null
+  return (
+    <div>
+      <Word>Customs still watches this. It does not keep the file of the shipment open.</Word>
+      <ul style={{ margin: 0, paddingInlineStart: 18 }}>
+        {file.customs.map(o => (
+          <li key={o.code}>
+            <Word>{CUSTOMS_WATCHES[o.code]}</Word> <Value>{`(${o.n}): ${o.what}`}</Value>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
 
 function StillOpen({ file }: { file: ShipmentFile }) {
   if (file.closed) return null
@@ -79,6 +95,7 @@ export default function FileCard({
     >
       <div style={{ fontFamily: font, fontSize: 13, color: C.sec, display: 'grid', gap: 10 }}>
         <StillOpen file={file} />
+        <Watched file={file} />
         {mayClose && (
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
             <Input

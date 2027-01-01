@@ -16,6 +16,8 @@ import { Containers } from './unitBoxes'
 /** The customs number that is still missing, as the Logistics team is told */
 const lacks = (j: Journey) => {
   if (j.acids?.some(a => !a.no)) return 'Fill in the ACID number before the booking is requested.'
+  if (j.authorized && j.authorized !== 'GIVEN')
+    return 'Customs has to authorize this shipment before the booking is requested.'
   return j.ucrd && !j.ucrd.no ? 'Fill in the UCRD number before the booking is requested.' : null
 }
 

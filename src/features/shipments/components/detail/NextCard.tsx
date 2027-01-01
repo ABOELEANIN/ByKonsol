@@ -53,6 +53,20 @@ export default function NextCard({ shipmentId, next }: { shipmentId: string; nex
             {saidOf(next)}
           </div>
           <CustomsView id={shipmentId} of={next} />
+          {next.unload && (
+            <section
+              aria-label="UNLOADING AFTER THE RELEASE"
+              style={{ borderTop: '1px solid var(--byk-border)', marginTop: 18, paddingTop: 16 }}
+            >
+              <h3 style={{ fontFamily: font, fontSize: 12, margin: '0 0 12px' }}>UNLOADING AFTER THE RELEASE</h3>
+              <WarehouseWork
+                key={next.unload.state}
+                id={shipmentId}
+                first={next.unload}
+                onDone={() => router.refresh()}
+              />
+            </section>
+          )}
         </>
       ) : (
         <WarehouseWork key={next.state} id={shipmentId} first={next} onDone={() => router.refresh()} />
