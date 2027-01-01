@@ -242,7 +242,7 @@ describe('the icon library', () => {
     expect(p.text()).toContain('Not allowed')
     server.answers.app_icons = []
     await p.press('Try again')
-    expect(p.text()).toContain('ICONS IN USE')
+    expect(p.text()).toContain('ICONS IN USE AND ICONS STILL NEEDED')
   })
 
   it('finds an icon by its name, and takes an uploaded picture away again', async () => {
@@ -251,10 +251,8 @@ describe('the icon library', () => {
     const told = vi.fn(async () => new Response())
     vi.stubGlobal('fetch', told)
     start({ app_icons: [], 'app_icons.delete': [{ name: 'x' }] })
-    const p = await kept(partOf(IconLibrary, {}))
-    const name = card(p).dataset.testid!.replace('icon-', '')
+    const name = 'the-shipment'
     server.answers.app_icons = [{ ...ROW, name }]
-    await p.leave()
     const again = await kept(partOf(IconLibrary, {}))
     await again.type(name, 'input[type=search]')
     expect(again.text()).toContain('From the designer')
@@ -287,6 +285,8 @@ describe('the icon library', () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:image/webp;base64,AA')
     start({ app_icons: [], 'app_icons.upsert': NO })
     const p = await kept(partOf(IconLibrary, {}))
+    expect(card(p)).toBeNull() // every group is closed at first
+    await p.type('orders', 'input[type=search]')
     await act(async () => card(p).querySelector('button')?.click())
     const pick = async (nth: number) => {
       const box = p.at.querySelectorAll<HTMLInputElement>('input[type=file]')[nth]

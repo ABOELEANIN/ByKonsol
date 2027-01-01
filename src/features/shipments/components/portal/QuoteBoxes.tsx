@@ -2,7 +2,8 @@
 import { todayIso } from '@/shared/lib/format'
 import CurrencySelect from '@/shared/ui/CurrencySelect'
 import { LoadSign } from '@/shared/ui/LoadSign'
-import { key, perName, PLACES, priceKey, pricesOf, typeName, type MyTender, type QuoteForm } from '../../lib/quote'
+import { equipmentName } from '@/shared/lib/equipment'
+import { key, perName, PLACES, priceKey, pricesOf, type MyTender, type QuoteForm } from '../../lib/quote'
 import { box, Field, grid } from '../detail/fields'
 import { head } from '../detail/Tick'
 import { dim, nameOf } from '../detail/TenderRates'
@@ -40,7 +41,7 @@ function Prices({ request: r, form, set, place }: Props & { place: number }) {
         <span style={{ ...dim, minHeight: 32 }}>
           {type && <LoadSign load={type.code} />}{' '}
           <span translate="no">{[nameOf(service), type?.code].filter(Boolean).join(' · ')}</span> <span>*</span>
-          {type && <span style={{ display: 'block' }}>{typeName(type.code) || perName(type.basis)}</span>}
+          {type && <span style={{ display: 'block' }}>{equipmentName(type.code) || perName(type.basis)}</span>}
         </span>
         <input
           type="number"
