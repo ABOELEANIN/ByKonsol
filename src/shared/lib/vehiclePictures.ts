@@ -4,7 +4,7 @@
 
 /** The files there are, by the letters after truck-. New pictures of the owner: add their base codes here. Four or two letters
  *  are the picture of a family or a class. */
-const DRAWN = 'puegtm puegdb rtegjm trgcdv trtcrf trgcds pueb putc rtbk rttc'.split(' ')
+const DRAWN = ['puegtm', 'puegdb', 'rtegjm', 'trgcdv', 'trtcrf', 'trgcds', 'pueb', 'putc', 'rtbk', 'rttc']
 const FILES = {
   icon: new Set(DRAWN),
   map: new Set([...DRAWN, 'vnsvcr']),
@@ -15,14 +15,20 @@ type VehiclePicture = keyof typeof FILES
 /** The nearest picture of a family or class that has no file of its own; the four letters count before the two. */
 const NEAR: Record<string, string> = {
   ...{ pu: 'puegdb', rt: 'rtegjm', rtim: 'rtbk', tr: 'trgcdv', trtc: 'trtcrf', trcg: 'trlb' },
-  ...Object.fromEntries('tu trci trhp trdb trvc tral'.split(' ').map(n => [n, 'trgcds'])),
+  ...{ tu: 'trgcds', trci: 'trgcds', trhp: 'trgcds', trdb: 'trgcds', trvc: 'trgcds', tral: 'trgcds' },
 }
 /** The courier van stands for every van: as an icon the one of DEX, as a model the first one of the owner */
 const VAN: Record<VehiclePicture, string> = { icon: 'mode-dex', map: 'truck-vnsvcr', model: 'van-delivery' }
 
-const CODE = /^(PU|VN|RT|TR|TU)([A-Z]{2}|[A-Z]{4}|[A-Z]{4}-[A-Z0-9]{4})?$/i
+const PART = /^(PU|VN|RT|TR|TU)[A-Z]*$/i
+const END = /^[A-Z0-9]{4}$/i
 /** The base code of a vehicle in small letters, or the family or class if that is all there is; empty for any other code */
-const baseOf = (code: string | null | undefined) => (CODE.test(code ?? '') ? code!.slice(0, 6).toLowerCase() : '')
+function baseOf(code: string | null | undefined) {
+  const [base, end, more] = (code ?? '').split('-')
+  const whole =
+    end === undefined ? [2, 4, 6].includes(base.length) : base.length === 6 && END.test(end) && more === undefined
+  return whole && PART.test(base) ? base.toLowerCase() : ''
+}
 
 /** The name under which the pictures of a vehicle are kept, also the ones the Portal Super Admin uploads: truck-rtgcbx */
 export type VehicleName = `truck-${string}`
