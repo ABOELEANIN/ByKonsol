@@ -11,7 +11,7 @@ vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
 
 it('the menu that comes again does not start the effects of a page again, and the newest address is used', () => {
   let started = 0
-  let router = next as ReturnType<typeof useRouter>
+  let router = next as unknown as ReturnType<typeof useRouter>
   function Page() {
     const mine = useRouter()
     useEffect(() => {
