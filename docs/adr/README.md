@@ -129,5 +129,7 @@ supersedes it.
 | [0121](0121-one-shipment-per-invoice.md)                             | An invoice or a claim request of a service provider is for one shipment                                                             | Accepted |
 | [0122](0122-who-is-on-the-bill.md)                                   | Somebody else than the shipper or the consignee may be on the bill: the order says it, the shipment and its invoice follow          | Accepted |
 | [0123](0123-addresses-follow-the-side-menu.md)                       | The address of a page is its place in the side menu                                                                                 | Accepted |
+| [0124](0124-vehicles-by-variant-code.md)                             | 2,216 vehicles by variant code, in place of the trucks TMN, DBB, JMB, TRO and TRC                                                   | Accepted |
+| [0125](0125-pictures-of-vehicles-by-code.md)                         | The picture of a vehicle is found by its code                                                                                       | Accepted |
 
 Template: copy [`template.md`](template.md).

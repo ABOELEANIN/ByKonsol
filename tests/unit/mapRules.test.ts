@@ -89,7 +89,9 @@ describe('what is drawn', () => {
     const shown = ['S', 'A', 'D', 'W', 'M', 'B', 'PORT', 'AIRPORT', 'CUSTOMS', 'FACTORY', 'OFFICE', 'WAREHOUSE']
     const ships = ['LNG tanker', 'Ro-ro', 'Bulk carrier', 'Container ship', null].map(t => vehiclePicture('VESSEL', t))
     expect(ships.map(s => /ship-(\w+)/.exec(s)?.[1])).toEqual(['tanker', 'roro', 'bulk', 'container', 'container'])
-    const trucks = ['TMN', 'DBB', 'JMB', 'TRO', 'TRC', 'DEX', null].map(t => vehiclePicture('TRUCK', t))
+    const trucks = ['PUEGTM-SC42', 'PUEGDB-SC42', 'RTEGJM-DY42', 'TRGCDS-AX03', 'TRGCDV-AX03', 'DEX', null].map(t =>
+      vehiclePicture('TRUCK', t),
+    )
     expect(new Set(trucks).size).toBe(7)
     const all = [...shown.map(pinPicture), ...ships, vehiclePicture('FLIGHT'), ...trucks]
     expect(all.filter(f => !existsSync(`public${/url\((.+?)\)/.exec(f)?.[1]}`))).toEqual([])

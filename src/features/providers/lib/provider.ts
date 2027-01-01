@@ -263,7 +263,7 @@ export type Driver = {
   active: boolean
   on_road: boolean
 }
-export type Fleet = { trucks: Truck[]; drivers: Driver[]; kinds: string[] }
+export type Fleet = { trucks: Truck[]; drivers: Driver[] }
 
 export type Work = {
   module: string

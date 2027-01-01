@@ -114,9 +114,8 @@ it('without a saved route: the only facility is chosen already, a mainland shipm
 })
 
 it('a shipment at home shows its truck beside the mode of transport, when it is known', async () => {
-  await open({ module: 'LOU', abroad: false, mot: 'DOM', truck: 'JMB' })
-  for (const text of ['DOM-MAINLAND TRUCK', 'TRUCK TYPE', 'JMB-JUMBO TRUCK'])
-    expect(page.at.textContent).toContain(text)
+  await open({ module: 'LOU', abroad: false, mot: 'DOM', truck: 'RTEGJM-DY42' })
+  for (const text of ['DOM-MAINLAND TRUCK', 'TRUCK TYPE', 'RTEGJM-DY42']) expect(page.at.textContent).toContain(text)
   await page.leave()
   await open({ module: 'LOU', abroad: false, mot: 'DOM' })
   expect(page.at.textContent).not.toContain('TRUCK TYPE')

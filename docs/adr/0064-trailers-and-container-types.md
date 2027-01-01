@@ -19,5 +19,5 @@ closed, in its place, and more containers under FCL: 20OT, 40OT, 20RF, 40RF, 20F
 ## Consequences
 
 - Another system that still sends T45 gets a DOM shipment with a TRC.
-- The files `truck-t45` keep their name: a browser keeps a picture for a year.
+- The files `truck-t45` kept their name until [0125](0125-pictures-of-vehicles-by-code.md).
 - A type without a model or an icon of its own is shown by the nearest one until the owner's arrives.

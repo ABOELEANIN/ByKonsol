@@ -6,6 +6,7 @@ import { FIELD_TYPES } from '@/features/work/forms'
 import { findIcons, iconEntries } from '@/features/platform/lib/iconUses'
 import { ownIconsCss } from '@/shared/lib/ownIcons'
 import { EQUIPMENT, loadIcon, modesOf } from '@/shared/lib/loadTypes'
+import { drawnVehicles } from '@/shared/lib/vehiclePictures'
 import { COMPLIANCE_ICONS, GROUP_ICONS, MODULE_ICONS, NEEDED_ICONS, PAGE_ICONS, pictureOf } from '@/shared/ui/iconMap'
 import { ICON_NAMES } from '@/shared/ui/iconNames'
 import { FIELD_ICONS } from '@/shared/ui/toolIcons'
@@ -49,11 +50,10 @@ it('every picture exists in dark and light', () => {
 it('every mode of transport and type of equipment has a picture, a step of weight or volume has none', () => {
   const codes = [...modesOf('FIN'), ...modesOf('LIN')].map(m => m.code)
   expect([...codes, ...Object.keys(EQUIPMENT)].filter(c => !loadIcon(c))).toEqual([])
-  expect(['DOM', 'JMB', 'JMC', 'TRC', 'DEX'].map(loadIcon)).toEqual([
-    'truck-jmb',
-    'truck-jmb',
-    'truck-jmc',
-    'truck-t45',
+  expect(['DOM', 'RTEGJM-DY42', 'TRGCDV-AX03', 'DEX'].map(loadIcon)).toEqual([
+    'truck-rtegjm',
+    'truck-rtegjm',
+    'truck-trgcdv',
     'mode-dex',
   ])
   expect(['<02CBM', '>50KGM', '', null].map(loadIcon)).toEqual([undefined, undefined, undefined, undefined])
@@ -61,7 +61,7 @@ it('every mode of transport and type of equipment has a picture, a step of weigh
 
 it('ICON LIBRARY lists every icon once, with the place that shows it', () => {
   const all = iconEntries()
-  expect(new Set(all.map(i => i.name)).size).toBe(ICON_NAMES.length + NEEDED_ICONS.length)
+  expect(new Set(all.map(i => i.name)).size).toBe(ICON_NAMES.length + NEEDED_ICONS.length + drawnVehicles().length)
   expect(all.filter(i => !i.uses.length).map(i => i.name)).toEqual([])
   const shipments = all.find(i => i.name === 'shipments')
   expect(shipments?.uses).toEqual([

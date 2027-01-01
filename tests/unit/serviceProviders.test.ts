@@ -45,7 +45,16 @@ const paid = { supplier: null, paper: null, on: '2026-12-20' }
 const billable: Billable = {
   ...{ id: 'j1', shipment: 's1', no: 'TRK-0001', ref: 'S-1', status: 'DONE', invoiced: null },
   prices: [
-    { key: 'a', name: 'Truck', code: 'TRC', basis: 'TRUCK', price: 4500, quantity: 2, currency: 'EGP', source: 'C-1' },
+    {
+      key: 'a',
+      name: 'Truck',
+      code: 'TRGCDV-AX03',
+      basis: 'TRUCK',
+      price: 4500,
+      quantity: 2,
+      currency: 'EGP',
+      source: 'C-1',
+    },
     {
       key: 'b',
       name: 'Sea freight',
@@ -67,7 +76,7 @@ describe('the invoice of a service provider', () => {
   it('a job brings its agreed prices in the currency of the invoice; money paid for the customer is claimed', () => {
     const lines = linesOf(billable, 'EGP', [])
     expect(lines.map(l => [l.description, l.qty, l.price, l.tax, l.key, l.cost])).toEqual([
-      ['Truck · TRC', '2', '4500', '', 'a', ''],
+      ['Truck · TRGCDV-AX03', '2', '4500', '', 'a', ''],
     ])
     expect(linesOf(billable, 'USD', []).map(l => l.description)).toEqual(['Sea freight'])
   })
