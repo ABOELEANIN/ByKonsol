@@ -55,7 +55,7 @@ export function useFlowPublish(p: {
   }
   async function startRun() {
     const mode = window.prompt(
-      'Mode of transport: AFR, FEX, FCL, LCL, CNS, FTL, LTL or GRP abroad, DOM or DEX at home:',
+      'Mode of transport: APAX, ACAO, FEXP, OFCL, OLCL, OCNS, IFTL, ILTL or IGRP abroad, DOMT or DEXP at home:',
       '',
     )
     if (mode === null) return

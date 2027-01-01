@@ -19,8 +19,8 @@ reset role;
 create temp table before_truck as select l.shipment_id, l.mode, l.load_type, l.vessel_or_flight, l.voyage from ops.leg l where l.seq = 1 and l.shipment_id in (t.id('L-O3'), t.id('L-O4'));
 create function pg_temp.keys(a text, a_day text, b text, b_day text) returns boolean language plpgsql as $$
 begin
-  update ops.leg set mode = 'LAND', load_type = 'LTL', vessel_or_flight = a, voyage = a_day where shipment_id = t.id('L-O3') and seq = 1;
-  update ops.leg set mode = 'LAND', load_type = 'LTL', vessel_or_flight = b, voyage = b_day where shipment_id = t.id('L-O4') and seq = 1;
+  update ops.leg set mode = 'LAND', load_type = 'ILTL', vessel_or_flight = a, voyage = a_day where shipment_id = t.id('L-O3') and seq = 1;
+  update ops.leg set mode = 'LAND', load_type = 'ILTL', vessel_or_flight = b, voyage = b_day where shipment_id = t.id('L-O4') and seq = 1;
   return (select count(distinct m.carrier_key) = 1 and count(*) = 2 from ops.fn_map_shipments(array[t.id('NILE')], null) m where m.shipment_id in (t.id('L-O3'), t.id('L-O4')));
 end $$;
 select t.ok('a truck like a vessel', 'the same number and loading date is one truck, also to other towns and written another way', pg_temp.keys('ABC 123', '2026-12-01', 'abc-123', '2026-12-01'));

@@ -38,7 +38,7 @@ describe('words about a port', () => {
   })
 
   it('shows services and sizes it knows', () => {
-    expect(servicesOf(detail({ svc: ['fcl', 'xyz', 'rfc'] }))).toEqual(['Full containers (FCL)', 'Reefer containers'])
+    expect(servicesOf(detail({ svc: ['fcl', 'xyz', 'rfc'] }))).toEqual(['Full containers (OFCL)', 'Reefer containers'])
     expect(servicesOf(null)).toEqual([])
     expect(sizeOf(detail({ size: 'Very Small' }))).toBe('Very small')
     expect(sizeOf(detail({ size: 'huge' }))).toBe('')

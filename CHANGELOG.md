@@ -7,6 +7,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- The modes of transport have new codes: OFCL, OLCL and OCNS by sea, FEXP by express, IFTL, IGRP and ILTL by road abroad, DOMT and DEXP on the mainland. Air freight is two modes: APAX on passenger aircraft, by weight, and ACAO on cargo aircraft only, with unit load devices. Their four groups are OFRT, AFRT, IRFT and DRFT. Shipments that have a number keep it.
 - My MAP draws every vehicle of a shipment by its VARIANT CODE and with its number of axles: at the border, on the road, at warehouses and factories and on the pin. A shipment on a rigid truck no longer shows as a trailer, and one with several vehicles shows all of them. The status of a truck or flight that is being loaded is Loading, not Loading at port.
 - Every container and unit load device (ULD) of a shipment stands in the close-up, also where a port is full: the rows come closer together and containers stand on each other. Each has its number written on it, a ULD also its weight. A click on one opens its number, weight and its own timers of storage and demurrage at the side.
 - In the close-up every truck of a shipment has a label with its truck number, VARIANT CODE, cargo weight, driver and mobile number, and its own part of the cargo. A click on a truck opens its details at the side, which say what is not entered yet.

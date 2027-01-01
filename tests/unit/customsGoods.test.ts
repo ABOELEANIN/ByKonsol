@@ -29,7 +29,7 @@ const move: Move = {
   ...{ by: 'Mona', back: false, why: null, taker: null, to: null },
 }
 const lot: Lot = {
-  ...{ id: 3, file_id: 'f1', shipment: 'FIN-FCL-0001', part_no: 1, account: 'IM08', owed: true, place: 'BONDED' },
+  ...{ id: 3, file_id: 'f1', shipment: 'FIN-OFCL-0001', part_no: 1, account: 'IM08', owed: true, place: 'BONDED' },
   ...{ description: 'Cotton fabric', item_code: 'FAB-1', hs_code: '520942', marks: null, quantity: 100, uom: 'MTR' },
   ...{ open: 60, on_the_way: 0, earlier_ref: null, earlier_line: null, taken_over: false, released: true },
   ...{ closed: false, ends: ['DUTY_PAID', 'CUSTOMS_END'], last_day: null, moves: [move] },
@@ -47,7 +47,7 @@ const file = {
     ...{ left_packages: null, holds: 0 },
   },
   file: {
-    ...{ id: 'f1', shipment_id: 's1', reference: 'FIN-FCL-0001', part_no: 1, covers: null, from_place: 'OVERSEAS' },
+    ...{ id: 'f1', shipment_id: 's1', reference: 'FIN-OFCL-0001', part_no: 1, covers: null, from_place: 'OVERSEAS' },
     ...{ to_place: 'BONDED', use_code: 'STORE', earlier: null, earlier_ref: 'D-9', purpose: 'IP01', route: 'IM08' },
     ...{
       verdict: 'CONDITIONAL',
@@ -64,7 +64,7 @@ const HOME = {
   ...{ organization: 'o1', may_approve: true, may_prepare: true, people: [] },
   files: [
     {
-      ...{ id: 'f1', shipment_id: 's1', reference: 'FIN-FCL-0001', part_no: 1, parts: 1, flow: 'FIN', mode: 'OFR' },
+      ...{ id: 'f1', shipment_id: 's1', reference: 'FIN-OFCL-0001', part_no: 1, parts: 1, flow: 'FIN', mode: 'OFRT' },
       ...{ route: 'IM08', purpose: 'IP01', verdict: 'CONDITIONAL', state: 'PREPARE', holds: 0, days: 3, eta: null },
       ...{ opened_on: '2026-12-01', due_on: null, owner: null, office: null, next: null, open_items: 0 },
     },
@@ -184,7 +184,7 @@ describe('what a person can write down', () => {
     expect(isPast({ ...late, open: 0 }, '2026-12-30')).toBe(false)
     expect(isPast(lot, '2026-12-30')).toBe(false)
     expect([origin({ ...lot, part_no: 2 }), origin({ ...lot, earlier_ref: 'D', earlier_line: 1 })]).toEqual([
-      'FIN-FCL-0001 / 2',
+      'FIN-OFCL-0001 / 2',
       'D / 1',
     ])
   })

@@ -40,14 +40,14 @@ select t.refused('profile', 'the tables are closed', 'select * from core.company
 select t.as_person('manager');
 do $$ begin perform public.fn_company_profile_save(null, t.profile_form()); end $$;
 reset role;
-select t.ship_of('CAP-1', 'FIN', 'FCL'), t.ship_of('CAP-2', 'FOU', 'FCL'), t.ship_of('CAP-3', 'LIN', 'DOM');
+select t.ship_of('CAP-1', 'FIN', 'OFCL'), t.ship_of('CAP-2', 'FOU', 'OFCL'), t.ship_of('CAP-3', 'LIN', 'DOMT');
 select t.ok('profile', 'the only one that fits is filled in, and nothing where none fits', t.capacity_of('CAP-1') = 'IPD' and t.capacity_of('CAP-2') is null and t.capacity_of('CAP-3') is null);
 set role authenticated;
 select t.as_person('manager');
 do $$ begin perform public.fn_company_profile_save(null, t.profile_form('{"capacities": ["IET", "IPD", "REX", "IOU"]}')); end $$;
 select t.ok('profile', 'stored in the order of the list', (p).trade_capacities = array['IPD', 'IOU', 'REX', 'IET']) from t.profile('NILE') p;
 reset role;
-select t.ship_of('CAP-4', 'FIN', 'FCL');
+select t.ship_of('CAP-4', 'FIN', 'OFCL');
 set role authenticated;
 select t.as_person('manager');
 select t.ok('profile', 'with several a person chooses', c @> '{"may": true, "code": null, "registers": []}' and c -> 'choices' = '["IPD", "IOU", "IET"]', c::text) from public.fn_shipment_capacity(t.id('CAP-4')) c;

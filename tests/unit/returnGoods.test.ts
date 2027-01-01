@@ -24,7 +24,7 @@ const line: ReturnLine = {
   ...{ had: 30, back: 9, left: 21 },
 }
 const first: FirstShipment = {
-  ...{ id: 's1', ref: 'NIL-LOU-DOM-0001', module: 'LOU', back: 'LIN', off: [], party: 'Customer A' },
+  ...{ id: 's1', ref: 'NIL-LOU-DOMT-0001', module: 'LOU', back: 'LIN', off: [], party: 'Customer A' },
   ...{ at: '2026-12-29T08:00:00Z', lines: null },
 }
 let calls: ReturnType<typeof fakeDb>
@@ -121,16 +121,16 @@ it('a new shipping request is for an order or for goods that come back', async (
 it('the first shipment and its return show each other, and the goods of a return stay as they are', async () => {
   db({})
   const goods = { kind: 'SO', left: false, started: true, incidents: 0, holds: [], lines: [] } as unknown as Goods
-  const back = { id: 's9', ref: 'NIL-LIN-DOM-0009', status: 'PENDING', why: 'Broken' }
+  const back = { id: 's9', ref: 'NIL-LIN-DOMT-0009', status: 'PENDING', why: 'Broken' }
   const of = await partOf(GoodsCard, {
     shipmentId: 's1',
     goods: { ...goods, return_of: null, returns: [back, { ...back, id: 's8', status: 'CANCELLED' }], can_return: true },
   })
   await of.unfold()
-  expect(of.at.querySelector('a[href="/shipments/s9"]')?.textContent).toBe('NIL-LIN-DOM-0009')
+  expect(of.at.querySelector('a[href="/shipments/s9"]')?.textContent).toBe('NIL-LIN-DOMT-0009')
   expect(of.text()).toContain('CANCELLED RETURN')
   expect(of.at.querySelector('a[href="/shipments/new?return=s1"]')).not.toBeNull()
-  const it = { id: 's1', ref: 'NIL-LOU-DOM-0001', why: 'Broken' }
+  const it = { id: 's1', ref: 'NIL-LOU-DOMT-0001', why: 'Broken' }
   const own = await partOf(GoodsCard, {
     shipmentId: 's9',
     goods: { ...goods, return_of: it, returns: [], can_return: false },

@@ -58,7 +58,7 @@ export function loadName(room: Room, c: W3CargoItem | null, box?: string) {
   if (!c) return LOADS[room === 'YARD' ? 'FLOOR' : room].OTHER
   const container = room !== 'FLOOR' && containerOf(c, box)
   if (container) return container
-  // LTL and GRP are pallets, whatever is on them
+  // ILTL and IGRP are pallets, whatever is on them
   if (asPallets(c)) return PALLET_MODEL
   if (c.mode === 'AIR') return 'cargo-air-pallet' // its weight is written on it
   return byNature(room === 'YARD' ? IN_YARD[c.mode || ''] || 'FLOOR' : room, c)

@@ -29,7 +29,7 @@ export type Consignment = {
   goods: number | null
   no_value: boolean
   charges: number
-  /** the master categories of transport of its shipments, such as OFR */
+  /** the master categories of transport of its shipments, such as OFRT */
   categories: string[]
   /** where the goods are discharged, from the import declaration or else the shipment */
   ports: { code: string; name: string | null }[]

@@ -9,73 +9,78 @@ type LoadType = { code: string; mode: 'SEA' | 'LAND'; label: string; rule: strin
 
 export const LOAD_TYPES: LoadType[] = [
   {
-    code: 'FCL',
+    code: 'OFCL',
     mode: 'SEA',
     icon: 'load-fcl',
-    label: 'FCL-FULL CONTAINER LOAD',
+    label: 'OFCL-FULL CONTAINER LOAD',
     rule: 'A full container for one shipper and one consignee.',
   },
   {
-    code: 'LCL',
+    code: 'OLCL',
     mode: 'SEA',
     icon: 'load-lcl',
-    label: 'LCL-LESS THAN CONTAINER LOAD',
+    label: 'OLCL-LESS THAN CONTAINER LOAD',
     rule: 'A part of a full container that several shippers and several consignees share, import and export.',
   },
   {
-    code: 'CNS',
+    code: 'OCNS',
     mode: 'SEA',
     icon: 'load-cns',
-    label: 'CNS-CONSOLIDATION IN A FULL CONTAINER',
+    label: 'OCNS-CONSOLIDATION IN A FULL CONTAINER',
     rule: 'A full container. Import: several shippers and one consignee. Export: one shipper and several consignees.',
   },
   {
-    code: 'FTL',
+    code: 'IFTL',
     mode: 'LAND',
     icon: 'load-ftl',
-    label: 'FTL-FULL TRUCK LOAD',
+    label: 'IFTL-FULL TRUCK LOAD',
     rule: 'A full truck for one shipper and one consignee.',
   },
   {
-    code: 'LTL',
+    code: 'ILTL',
     mode: 'LAND',
     icon: 'load-ltl',
-    label: 'LTL-LESS THAN TRUCK LOAD',
+    label: 'ILTL-LESS THAN TRUCK LOAD',
     rule: 'A part of a full truck that several shippers and several consignees share, import and export.',
   },
   {
-    code: 'GRP',
+    code: 'IGRP',
     mode: 'LAND',
     icon: 'load-grp',
-    label: 'GRP-CONSOLIDATION IN A FULL TRUCK',
+    label: 'IGRP-CONSOLIDATION IN A FULL TRUCK',
     rule: 'A full truck. Import: several shippers and one consignee. Export: one shipper and several consignees.',
   },
 ]
 
 /** The modes of transport that the reference of a shipment names; the same as ops.fn_flow_modes in the database */
-const ABROAD = [
-  { code: 'AFR', label: 'AFR-AIRFREIGHT' },
-  { code: 'FEX', label: 'FEX-FOREIGN EXPRESS' },
-  ...LOAD_TYPES.map(({ code, label }) => ({ code, label })),
+const AIR = [
+  { code: 'APAX', label: 'APAX-AIRFREIGHT ON PASSENGER AIRCRAFT' },
+  { code: 'ACAO', label: 'ACAO-AIRFREIGHT ON CARGO AIRCRAFT ONLY' },
+  { code: 'FEXP', label: 'FEXP-FOREIGN EXPRESS' },
 ]
+const loads = (mode: LoadType['mode']) =>
+  LOAD_TYPES.filter(t => t.mode === mode).map(({ code, label }) => ({ code, label }))
+const ABROAD = [...loads('SEA'), ...AIR, ...loads('LAND')]
 type ModeIcon = `mode-${'afr' | 'fex' | 'dex'}`
 /** The modes without a load type or a truck of their own */
 export const OTHER_MODES: { code: string; label: string; icon: ModeIcon }[] = [
-  { code: 'AFR', label: 'AFR-AIRFREIGHT', icon: 'mode-afr' },
-  { code: 'FEX', label: 'FEX-FOREIGN EXPRESS', icon: 'mode-fex' },
-  { code: 'DEX', label: 'DEX-DOMESTIC EXPRESS', icon: 'mode-dex' },
+  ...AIR.map((m): { code: string; label: string; icon: ModeIcon } => ({
+    ...m,
+    icon: m.code === 'FEXP' ? 'mode-fex' : 'mode-afr',
+  })),
+  { code: 'DEXP', label: 'DEXP-DOMESTIC EXPRESS', icon: 'mode-dex' },
 ]
 /** What My MAP draws on the road for a parcel at home */
-const COURIER = { code: 'DEX', label: 'DEX-COURIER VAN' }
+const COURIER = { code: 'DEXP', label: 'DEXP-COURIER VAN' }
 /** How a shipment at home can travel; the same as ops.fn_flow_modes in the database. The vehicles are the equipment
- *  of DOM (docs/adr/0045, 0124). */
+ *  of DOMT (docs/adr/0045, 0124). */
 const HOME = [
-  { code: 'DOM', label: 'DOM-MAINLAND TRUCK' },
-  { code: 'DEX', label: 'DEX-DOMESTIC EXPRESS' },
+  { code: 'DOMT', label: 'DOMT-MAINLAND TRUCK' },
+  { code: 'DEXP', label: 'DEXP-DOMESTIC EXPRESS' },
 ]
 /** The name of the van of a parcel at home; empty for another code. Vehicles have their names in Master Data. */
 export const truckLabel = (code: string | null | undefined) => (code === COURIER.code ? COURIER.label : '')
-const CLASSES = ['DEX', 'VN', 'PU', 'RT', 'TR']
+const CLASSES = ['DEXP', 'VN', 'PU', 'RT', 'TR']
 const rank = (code: string) => CLASSES.findIndex(c => code.startsWith(c))
 /** The vehicles that occur, each once, the smallest class first */
 export const trucksAmong = (codes: (string | null | undefined)[]) =>
@@ -88,7 +93,7 @@ const find = (code: string | null | undefined) => LOAD_TYPES.find(t => t.code ==
 export const loadLabel = (code: string | null | undefined) => find(code)?.label ?? ''
 export const loadRule = (code: string | null | undefined) => find(code)?.rule ?? ''
 const PICTURES = new Map<string, LoadIcon | VehicleName | ModeIcon>([
-  ['DOM', 'truck-rtegjm'],
+  ['DOMT', 'truck-rtegjm'],
   ...[...LOAD_TYPES, ...OTHER_MODES].map(t => [t.code, t.icon] as const),
 ])
 /** The picture of a mode of transport, a load type, a vehicle (RTGCBX-DY42), a container (CNDYGP-40HC) or a ULD in the icon set */

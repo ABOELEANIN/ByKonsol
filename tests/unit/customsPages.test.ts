@@ -377,14 +377,14 @@ describe('landed cost', () => {
           steps: null,
           step_way: null,
           tax_pct: null,
-          ...{ mot_codes: ['FCL'], freight_code: null, country_code: null, product_code: null },
+          ...{ mot_codes: ['OFCL'], freight_code: null, country_code: null, product_code: null },
         },
       },
     ],
     categories: [
-      { code: 'OFR', name: 'Ocean Freight' },
-      { code: 'AFR', name: 'Air Freight' },
-      { code: 'DRF', name: 'Mainland Road Freight' },
+      { code: 'OFRT', name: 'Ocean Freight' },
+      { code: 'AFRT', name: 'Air Freight' },
+      { code: 'DRFT', name: 'Mainland Road Freight' },
     ],
     consignments: [
       {
@@ -394,7 +394,7 @@ describe('landed cost', () => {
         goods: 200,
         no_value: false,
         charges: 2,
-        categories: ['DRF', 'OFR'],
+        categories: ['DRFT', 'OFRT'],
         ports: [ALEXANDRIA],
       },
       {
@@ -404,7 +404,7 @@ describe('landed cost', () => {
         goods: null,
         no_value: true,
         charges: 0,
-        categories: ['AFR'],
+        categories: ['AFRT'],
         ports: [],
       },
     ],
@@ -459,13 +459,13 @@ describe('landed cost', () => {
     const shown = () => ['BL-1', 'BL-2'].filter(ref => page.text().includes(ref)).join(' ')
     const port = () => page.at.querySelector<HTMLSelectElement>('select[aria-label="Port of discharge"]')!
     await open()
-    expect(page.text()).toContain('OFR Ocean Freight')
+    expect(page.text()).toContain('OFRT Ocean Freight')
     expect([...port().options].map(o => o.text)).toEqual(['All ports of discharge', 'EGALY · Alexandria'])
-    await page.press('AFR')
+    await page.press('AFRT')
     expect(shown()).toBe('BL-2')
     await page.type('EGALY', 'select[aria-label="Port of discharge"]')
     expect(page.text()).toContain('No consignment fits this filter.')
-    await page.press('DRF')
+    await page.press('DRFT')
     expect(shown()).toBe('BL-1')
     await page.press('OPEN')
     await page.press('ALL CONSIGNMENTS')

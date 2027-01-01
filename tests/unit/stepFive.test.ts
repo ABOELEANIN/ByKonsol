@@ -34,7 +34,7 @@ const loaded: Warehouse = {
 }
 const customs: AtCustoms = { kind: 'CUSTOMS', state: 'OPEN', module: 'FIN', on: true, declarations: [] }
 const row: WarehouseRow = {
-  ...{ id: 's1', ref: 'NIL-LOU-DOM-0001', module: 'LOU', kind: 'LOAD', state: 'OPEN', at: null },
+  ...{ id: 's1', ref: 'NIL-LOU-DOMT-0001', module: 'LOU', kind: 'LOAD', state: 'OPEN', at: null },
   ...{ party: 'Customer A', equipment: '(1/PUEGTM-SC42)', expected: '2026-12-29T00:00:00Z' },
 }
 let calls: ReturnType<typeof fakeDb>
@@ -164,7 +164,14 @@ it('somebody who may only read has no buttons, and sees why goods are held', asy
 })
 
 it('the page WAREHOUSE has what waits and what is done in tabs, and opens one shipment', async () => {
-  const done: WarehouseRow = { ...row, id: 's2', ref: 'NIL-LIN-DOM-0002', module: 'LIN', kind: 'UNLOAD', state: 'DONE' }
+  const done: WarehouseRow = {
+    ...row,
+    id: 's2',
+    ref: 'NIL-LIN-DOMT-0002',
+    module: 'LIN',
+    kind: 'UNLOAD',
+    state: 'DONE',
+  }
   db({ 'rpc.fn_warehouse_home': { may: true, rows: [row, { ...done, at: loaded.at }] }, 'rpc.fn_shipment_next': load })
   const page = await partOf(WarehouseClient, { companyName: 'Nile' })
   expect(page.text()).toContain('NOTHING HERE NOW')
@@ -173,7 +180,7 @@ it('the page WAREHOUSE has what waits and what is done in tabs, and opens one sh
   expect(sent('fn_shipment_next')).toEqual({ p_shipment: 's1' })
   expect(page.text()).toContain('Our warehouse')
   await page.press('DONE1')
-  expect(page.text()).toContain('NIL-LIN-DOM-0002')
+  expect(page.text()).toContain('NIL-LIN-DOMT-0002')
   expect(page.text()).not.toContain('Our warehouse')
 })
 
@@ -187,7 +194,15 @@ const home = { on: true, declarations: [], invoices: [], shipments: [] }
 const started = { decl_type: 'ICD', regime: 'HOME_USE', status: 'DRAFT', shipment_id: 's1', currency: 'USD', lines: [] }
 
 it('the tab TO DECLARE starts a declaration of a shipment', async () => {
-  const waits = { id: 's1', ref: 'NIL-FIN-FCL-0001', party: 'Mill A', pol: 'CNSHA', pod: 'EGALY', eta: null, ata: null }
+  const waits = {
+    id: 's1',
+    ref: 'NIL-FIN-OFCL-0001',
+    party: 'Mill A',
+    pol: 'CNSHA',
+    pod: 'EGALY',
+    eta: null,
+    ata: null,
+  }
   db({
     ...{ 'rpc.fn_cst_home': home, 'rpc.fn_customs_start': started },
     'rpc.fn_customs_waiting': [
@@ -198,7 +213,7 @@ it('the tab TO DECLARE starts a declaration of a shipment', async () => {
   const page = await partOf(CustomsClient, { companyName: 'Nile' })
   await page.press('TO DECLARE')
   await page.unfold()
-  expect(page.text()).toContain('NIL-FIN-FCL-0001')
+  expect(page.text()).toContain('NIL-FIN-OFCL-0001')
   expect(page.button('START THE ECD')).toBeDefined()
   await page.press('START THE ICD')
   expect(sent('fn_customs_start')).toEqual({ p_shipment: 's1' })

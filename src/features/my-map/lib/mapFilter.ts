@@ -10,7 +10,7 @@ const DAY = 86_400_000
 
 export type MapFilter = {
   dir: string
-  /** master category of transport, such as OFR */
+  /** master category of transport, such as OFRT */
   mode: string
   load: string
   /** a type of container or truck, CBM or KGM */

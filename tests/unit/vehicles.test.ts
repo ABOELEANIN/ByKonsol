@@ -46,35 +46,39 @@ it('knows a variant code, and which modes take it', () => {
     false,
   ])
   expect(['CNDYGP-40HC', 'ULCAKE-LDQA', 'CNDYGP'].map(isVehicle)).toEqual([true, true, false])
-  expect(['DOM', 'GRP', 'DEX', 'FCL'].map(m => fitsMode('TRGCDS-AX03', m))).toEqual([true, true, false, false])
-  expect(['DOM', 'FEX', 'DEX', 'AFR'].map(m => fitsMode('VNSVCR-L1H1', m))).toEqual([true, true, true, false])
+  expect(['DOMT', 'IGRP', 'DEXP', 'OFCL'].map(m => fitsMode('TRGCDS-AX03', m))).toEqual([true, true, false, false])
+  expect(['DOMT', 'FEXP', 'DEXP', 'ACAO'].map(m => fitsMode('VNSVCR-L1H1', m))).toEqual([true, true, true, false])
 })
 
 it('offers cargo vans for parcels, and never a tractor unit', () => {
-  expect(codes('FEX')).toEqual(['VNSVCR'])
-  expect(codes('DOM')).toEqual(['PUEGTM', 'RTEGJM', 'TRGCDS', 'VNSVCR'])
+  expect(codes('FEXP')).toEqual(['VNSVCR'])
+  expect(codes('DOMT')).toEqual(['PUEGTM', 'RTEGJM', 'TRGCDS', 'VNSVCR'])
   expect(codes(undefined)).not.toContain('TUSTDC')
-  expect(classesFor(VEHICLES, 'DEX').map(c => c.code)).toEqual(['VN'])
-  expect(familiesFor(VEHICLES, 'DOM', 'TR').map(f => f.code)).toEqual(['TRGC'])
+  expect(classesFor(VEHICLES, 'DEXP').map(c => c.code)).toEqual(['VN'])
+  expect(familiesFor(VEHICLES, 'DOMT', 'TR').map(f => f.code)).toEqual(['TRGC'])
   expect(familiesFor(VEHICLES, undefined, '').map(f => f.code)).toEqual(['PUEG', 'RTEG', 'TRGC', 'VNSV'])
 })
 
 it('finds a vehicle by class, family, code, variant code or a name in any language', () => {
-  expect(codes('DOM', 'RT')).toEqual(['RTEGJM'])
-  expect(codes('DOM', 'PUEG')).toEqual(['PUEGTM'])
-  for (const typed of ['trgcds', 'TRGCDS-AX02', 'semi dropside']) expect(codes('DOM', '', typed)).toEqual(['TRGCDS'])
-  expect(codes('DOM', '', 'جامبو')).toEqual(['RTEGJM'])
-  expect(codes('DOM', '', 'jumbo steel')).toEqual([])
+  expect(codes('DOMT', 'RT')).toEqual(['RTEGJM'])
+  expect(codes('DOMT', 'PUEG')).toEqual(['PUEGTM'])
+  for (const typed of ['trgcds', 'TRGCDS-AX02', 'semi dropside']) expect(codes('DOMT', '', typed)).toEqual(['TRGCDS'])
+  expect(codes('DOMT', '', 'جامبو')).toEqual(['RTEGJM'])
+  expect(codes('DOMT', '', 'jumbo steel')).toEqual([])
 })
 
-it('takes a container for FCL and CNS and a unit load device by air, each in its own mode only', () => {
-  expect(['FCL', 'CNS', 'AFR', 'DOM', 'LCL', null].map(kindFor)).toEqual([
+it('takes a container for OFCL and OCNS and a unit load device by air, each in its own mode only', () => {
+  expect(['OFCL', 'OCNS', 'ACAO', 'DOMT', 'OLCL', null].map(kindFor)).toEqual([
     ...['CONTAINER', 'CONTAINER', 'ULD', 'VEHICLE', undefined, undefined],
   ])
   expect(['CNDYGP-40HC', 'ULCAKE-LDQA', 'PUEGTM-SC42'].map(kindOf)).toEqual(['CONTAINER', 'ULD', 'VEHICLE'])
-  expect(['FCL', 'CNS', 'AFR', 'FTL'].map(m => fitsMode('CNDYGP-40HC', m))).toEqual([true, true, false, false])
-  expect(['FCL', 'AFR'].map(m => fitsMode('ULCAKE-LDQA', m))).toEqual([false, true])
-  expect([codes('FCL'), codes('AFR'), codes('FCL', '', '40hc')]).toEqual([['CNDYGP', 'CNOPOT'], ['ULCAKE'], ['CNDYGP']])
+  expect(['OFCL', 'OCNS', 'ACAO', 'IFTL'].map(m => fitsMode('CNDYGP-40HC', m))).toEqual([true, true, false, false])
+  expect(['OFCL', 'ACAO'].map(m => fitsMode('ULCAKE-LDQA', m))).toEqual([false, true])
+  expect([codes('OFCL'), codes('ACAO'), codes('OFCL', '', '40hc')]).toEqual([
+    ['CNDYGP', 'CNOPOT'],
+    ['ULCAKE'],
+    ['CNDYGP'],
+  ])
   expect(baseSaid(vehicleOf(VEHICLES, 'ULCAKE-LDQA')!.variant)).toBe('1.562 × 1.534 m')
 })
 
@@ -99,7 +103,7 @@ it('says that the vehicles did not come, and asks again', async () => {
 it('chooses a vehicle and its variant, and says when the payload is missing', async () => {
   now.db = fakeDb({ 'rpc.fn_vehicles': VEHICLES }).db
   const [pick, close] = [vi.fn(), vi.fn()]
-  const p = await show(VehiclePicker, { pick, close, mode: 'DOM' })
+  const p = await show(VehiclePicker, { pick, close, mode: 'DOMT' })
   expect(p.button('CHOOSE THIS VEHICLE')!.disabled).toBe(true)
   await p.fill('VEHICLE CLASS', 'RT')
   expect(p.text()).not.toContain('Courier van')
@@ -118,18 +122,23 @@ it('chooses a vehicle and its variant, and says when the payload is missing', as
 
 it.each([
   [
-    'FCL',
+    'OFCL',
     'CNDYGPDry freightEnd doors',
     'Payload 28,130 kg · Volume 33.2 m³ · Cargo space 5.9 × 2.352 × 2.395 m',
     'CONTAINER',
   ],
   [
-    'FCL',
+    'OFCL',
     'CNOPOTOpen topEnd and roof',
     'Payload is missing. Ask the carrier before loading. · No size of the cargo space',
     'CONTAINER',
   ],
-  ['AFR', 'ULCAKEAircraft containerLD-3', 'Payload 1,515 kg · Volume 4.3 m³ · Size of the base 1.562 × 1.534 m', 'ULD'],
+  [
+    'ACAO',
+    'ULCAKEAircraft containerLD-3',
+    'Payload 1,515 kg · Volume 4.3 m³ · Size of the base 1.562 × 1.534 m',
+    'ULD',
+  ],
 ])('by %s the window says what %s carries', async (mode, line, said, word) => {
   now.db = fakeDb({ 'rpc.fn_vehicles': VEHICLES }).db
   const pick = vi.fn()

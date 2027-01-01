@@ -123,13 +123,13 @@ function convoyAt(ships: Ship[]) {
   const { ref, trucks } = vehiclesAmong(ships)
   return { vehicles: trucks.map(t => t.code), cars: trucks, owner: ref }
 }
-/** FTL fills its truck. At a port or site the pallets of GRP stand together, four on a place. */
+/** IFTL fills its truck. At a port or site the pallets of IGRP stand together, four on a place. */
 function unitsAt(s: Ship, travels: boolean) {
   const trucks = Math.max(1, vehiclesOf(s).length)
-  if (travels && s.load === 'FTL') return FULL_TRUCK * trucks
+  if (travels && s.load === 'IFTL') return FULL_TRUCK * trucks
   // every truck has its part
   if (travels && trucks > 1) return trucks * cargoUnits({ ...s, packages: Math.ceil((s.packages || trucks) / trucks) })
-  return s.load === 'GRP' && !travels ? 2 : cargoUnits(s)
+  return s.load === 'IGRP' && !travels ? 2 : cargoUnits(s)
 }
 
 /** What the close-up draws; null when there is nothing to draw */
@@ -147,7 +147,7 @@ export function closeUpSpec(
     ...vehiclesAt(s, place?.kind),
     cars: trucksOf(s),
     alone: vehiclesOf(s).length > 0,
-    ...(s.load === 'FTL' && { bulk: cargoUnits(s) }),
+    ...(s.load === 'IFTL' && { bulk: cargoUnits(s) }),
     mode: s.mode,
     label: labelOf(s),
     goods: s.goods,

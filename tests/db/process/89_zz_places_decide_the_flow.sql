@@ -14,7 +14,7 @@ create function t.crosses(a text, b text, site text default null) returns boolea
 create function t.rel_of(party text) returns uuid language sql stable security definer as $$ select r.id from public.partner_relationships r where r.tenant_id = t.id('NILE') and r.partner_org_id = t.id(party) $$;
 create function t.places_ok(k text) returns text language sql stable as $$ select format('select t.places_checked(%L)', k) $$;
 create function t.places_checked(k text) returns void language sql stable security definer as $$ select ops.fn_places_ok(t.id(k)) $$;
-create function t.placed_ship(k text, module text) returns void language plpgsql security definer as $$ begin perform t.ship_of(k, module, case when module = 'LIN' then 'DOM' else 'FCL' end); update public.shipments set by_places = true where id = t.id(k); end $$;
+create function t.placed_ship(k text, module text) returns void language plpgsql security definer as $$ begin perform t.ship_of(k, module, case when module = 'LIN' then 'DOMT' else 'OFCL' end); update public.shipments set by_places = true where id = t.id(k); end $$;
 create function t.exempt(k text, p jsonb) returns text language sql stable as $$ select format('select public.fn_acid_exemption_save(%L, %L)', t.id(k), p) $$;
 create function t.fitting(k text) returns text language sql stable as $$ select string_agg(p ->> 'no', ' ' order by (p ->> 'no')::int) from jsonb_array_elements(t.cf_got(k) #> '{permit,procedures}') p where (p ->> 'fits')::boolean $$;
 create function t.file_opens(k text) returns void language sql security definer as $$ select cst.fn_file_open(t.id(k)) $$;

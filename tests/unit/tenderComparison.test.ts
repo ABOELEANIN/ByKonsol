@@ -40,7 +40,7 @@ const sent = (more: Partial<Sent> = {}): Sent => ({
 })
 const comparison = (more: Partial<Comparison> = {}): Comparison => ({
   ...{ id: 't1', no: 'NIL-TND-0001', open: true, due: '2020-01-01T00:00:00Z', missing: [], rates_on: '2026-12-22' },
-  shipment: { id: 's1', ref: 'NIL-SRQ-0001', module: 'FIN', mot: 'FCL', incoterm: 'FOB', m3: 7.5, kg: 1200 },
+  shipment: { id: 's1', ref: 'NIL-SRQ-0001', module: 'FIN', mot: 'OFCL', incoterm: 'FOB', m3: 7.5, kg: 1200 },
   services: [{ item: 'FRT', name: 'Freight', names: null }],
   ...{ offers: [cheap, fast], may: true, decide: false, why: null, history: [] },
   ...more,

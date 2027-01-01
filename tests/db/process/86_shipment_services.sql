@@ -5,8 +5,8 @@ insert into md.flw (tenant_id, row_key, flw_code) select t.id('NILE'), x, x from
 insert into md.svc (tenant_id, row_key, svc_code, svc_name, svc_name_ar) values (t.id('NILE'), 'T1', 'DTRK', 'Truck from the port', 'شاحنة من الميناء'), (t.id('NILE'), 'T2', 'dTRK', 'Truck at home', null),
   (t.id('NILE'), 'T3', 'iPKG', 'Packing', null), (t.id('NILE'), 'T4', 'ILAC', 'Test in a laboratory', null), (t.id('NILE'), 'T5', 'iFUL', 'Fuel surcharge', null);
 insert into md.icr (tenant_id, row_key, icr_code, flw_code, svc_code, mot_code, node, fcs, fcc, rule_source) select t.id('NILE'), 'T-' || c || '-' || m, 'T-' || c || '-' || m, f, c, m, n, o, o, r from (values
-  ('FIN', 'DTRK', 'LCL', 'PDL', true, 'Incoterms 2020'), ('FIN', 'iPKG', 'LCL', 'POR', false, 'Incoterms 2020'), ('FIN', 'ILAC', 'LCL', null, false, 'Agreed in the contract'),
-  ('FIN', 'iFUL', 'FEX', null, false, 'Agreed in the contract'), ('LIN', 'dTRK', 'DOM', 'MAIN', true, 'Incoterms 2020')) v (f, c, m, n, o, r);
+  ('FIN', 'DTRK', 'OLCL', 'PDL', true, 'Incoterms 2020'), ('FIN', 'iPKG', 'OLCL', 'POR', false, 'Incoterms 2020'), ('FIN', 'ILAC', 'OLCL', null, false, 'Agreed in the contract'),
+  ('FIN', 'iFUL', 'FEXP', null, false, 'Agreed in the contract'), ('LIN', 'dTRK', 'DOMT', 'MAIN', true, 'Incoterms 2020')) v (f, c, m, n, o, r);
 create function t.shipment_services(k text) returns jsonb language sql stable as $$ select public.fn_shipment_services(t.id(k)) $$;
 create function t.service_of(k text, service text) returns jsonb language sql stable as $$ select e from jsonb_array_elements(t.shipment_services(k) -> 'list') e where e ->> 'key' = service $$;
 create function t.choose_services(k text, variadic keys text[]) returns text language sql stable as $$ select format('select public.fn_shipment_services_save(%L, %L)', t.id(k), keys) $$;
@@ -27,7 +27,7 @@ select t.refused('services of a shipment', 'and chooses nothing', t.choose_servi
 
 -- ---------- what is offered ----------
 select t.as_person('manager');
-do $$ begin perform t.do(t.to_plan('P-HOME', 'DOM', 'P-DELTA', 'P-OWN')); end $$;
+do $$ begin perform t.do(t.to_plan('P-HOME', 'DOMT', 'P-DELTA', 'P-OWN')); end $$;
 select t.ok('services of a shipment', 'the Incoterm stands here, with who arranges what', t.shipment_services('P-FIN') -> 'incoterm' @> '{"code": "FCC", "pre": "S", "main": "B"}', (t.shipment_services('P-FIN') -> 'incoterm')::text);
 select t.ok('services of a shipment', 'the Incoterm says that the organization arranges one', t.service_of('P-FIN', 'S:DTRK') @> '{"who": "OWN", "move": "PDL", "item": null}', t.shipment_services('P-FIN')::text);
 select t.ok('services of a shipment', 'and the vendor another one', t.service_of('P-FIN', 'S:iPKG') @> '{"who": "OTHER", "move": "POR"}');
@@ -38,7 +38,7 @@ select t.ok('services of a shipment', 'the name comes in the languages of Master
 -- FCA has two places (docs/adr/0047): at the shipper's premises the buyer pays the way to the carrier, at the carrier's premises the vendor does
 reset role;
 insert into md.svc (tenant_id, row_key, svc_code, svc_name) values (t.id('NILE'), 'T-PICK', 'T-PICK', 'Truck to the carrier');
-insert into md.icr (tenant_id, row_key, icr_code, flw_code, svc_code, mot_code, node, fcs, fcc, rule_source) values (t.id('NILE'), 'T-PICK', 'T-PICK', 'FIN', 'T-PICK', 'LCL', 'POR', true, false, 'Incoterms 2020');
+insert into md.icr (tenant_id, row_key, icr_code, flw_code, svc_code, mot_code, node, fcs, fcc, rule_source) values (t.id('NILE'), 'T-PICK', 'T-PICK', 'FIN', 'T-PICK', 'OLCL', 'POR', true, false, 'Incoterms 2020');
 select t.ok('services of a shipment', 'under FCC the vendor brings the goods to the carrier', t.service_of('P-FIN', 'S:T-PICK') @> '{"who": "OTHER"}', t.service_of('P-FIN', 'S:T-PICK')::text);
 update public.shipments set incoterm = 'FCS' where id = t.id('P-FIN');
 select t.ok('services of a shipment', 'under FCS the organization fetches them', t.service_of('P-FIN', 'S:T-PICK') @> '{"who": "OWN"}' and t.shipment_services('P-FIN') -> 'incoterm' @> '{"code": "FCS", "pre": "B", "main": "B"}', (t.shipment_services('P-FIN') -> 'incoterm')::text);
@@ -68,7 +68,7 @@ do $$ begin perform t.do(t.choose_services('P-HOME', 'I:SRV-LTRK')); end $$;
 -- ---------- what is refused later ----------
 select t.refused('services of a shipment', 'no service is written past the function', format('update ops.shipment_service set item_code = %L where shipment_id = %L', 'SRV-ILAC', t.id('P-FIN')), 'permission denied');
 reset role;
-select t.ship_of('P-NEW', 'FIN', 'FCL');
+select t.ship_of('P-NEW', 'FIN', 'OFCL');
 set role authenticated;
 select t.refused('services of a shipment', 'before the route is planned', t.choose_services('P-NEW', 'I:SRV-DTRK'), 'Plan the route first');
 reset role;
@@ -77,16 +77,16 @@ set role authenticated;
 select t.refused('services of a shipment', 'a closed shipment keeps its services', t.choose_services('P-HOME', 'I:SRV-LTRK'), 'closed');
 reset role;
 
--- ---------- Domestic Express (DEX), a mode of transport of LIN and LOU ----------
-select t.ship_of('P-DEX', 'LOU'), t.ship_of('P-ABROAD', 'FOU');
+-- ---------- Domestic Express (DEXP), a mode of transport of LIN and LOU ----------
+select t.ship_of('P-DEXP', 'LOU'), t.ship_of('P-ABROAD', 'FOU');
 set role authenticated;
 select t.as_person('manager');
-do $$ begin perform t.do(t.to_plan('P-DEX', 'DEX', 'P-OWN', 'P-DELTA')); end $$;
-select t.ok('domestic express', 'a mainland shipment goes by it', t.plan('P-DEX') ->> 'mot' = 'DEX' and t.legs('P-DEX') = '1/EXPRESS' and t.ref_of('P-DEX') ~ '-LOU-DEX-\d+$', t.legs('P-DEX') || ' ' || t.ref_of('P-DEX'));
-select t.refused('domestic express', 'a shipment abroad does not', t.to_plan('P-ABROAD', 'DEX', 'P-OWN', 'P-DELTA', '{"pol": "EGCAI", "pod": "EGALY", "pof": "EGCAI"}'), 'does not fit');
+do $$ begin perform t.do(t.to_plan('P-DEXP', 'DEXP', 'P-OWN', 'P-DELTA')); end $$;
+select t.ok('domestic express', 'a mainland shipment goes by it', t.plan('P-DEXP') ->> 'mot' = 'DEXP' and t.legs('P-DEXP') = '1/EXPRESS' and t.ref_of('P-DEXP') ~ '-LOU-DEXP-\d+$', t.legs('P-DEXP') || ' ' || t.ref_of('P-DEXP'));
+select t.refused('domestic express', 'a shipment abroad does not', t.to_plan('P-ABROAD', 'DEXP', 'P-OWN', 'P-DELTA', '{"pol": "EGCAI", "pod": "EGALY", "pof": "EGCAI"}'), 'does not fit');
 reset role;
-select t.ok('domestic express', 'My MAP shows it on the road', (select m.mode from ops.fn_map_shipments(array[t.id('NILE')], null) m where m.shipment_id = t.id('P-DEX')) = 'LAND');
+select t.ok('domestic express', 'My MAP shows it on the road', (select m.mode from ops.fn_map_shipments(array[t.id('NILE')], null) m where m.shipment_id = t.id('P-DEXP')) = 'LAND');
 set role authenticated;
 select t.as_person('manager');
-select t.ok('domestic express', 'and as a courier van', (select x ->> 'truck' from jsonb_array_elements(public.fn_my_map() -> 'shipments') x where x ->> 'id' = t.id('P-DEX')::text) = 'DEX');
+select t.ok('domestic express', 'and as a courier van', (select x ->> 'truck' from jsonb_array_elements(public.fn_my_map() -> 'shipments') x where x ->> 'id' = t.id('P-DEXP')::text) = 'DEXP');
 reset role;

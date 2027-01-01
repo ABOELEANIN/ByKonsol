@@ -12,7 +12,7 @@ create function t.newest_return(k text, first text) returns void language sql se
 create function t.returned(k text) returns text language sql stable as $$ select (l ->> 'back') || ' of ' || (l ->> 'had') from jsonb_array_elements(t.back_of(k) -> 'lines') l $$;
 create function t.sent_as(k text) returns jsonb language sql stable security definer as $$ select jsonb_build_object('module', m.code, 'party', s.counterparty_id, 'request', s.is_request, 'status', s.status, 'site', s.own_site_id) from public.shipments s join public.modules m on m.id = s.module_id where s.id = t.id(k) $$;
 create function t.allocated(k text) returns numeric language sql stable security definer as $$ select l.allocated from ops.shipment_line x cross join lateral ops.fn_order_lines(array[ops.fn_line_order(x)]) l where x.id = t.first_line(k) $$;
-create function t.on_the_way(k text) returns void language sql security definer as $$ update public.shipments set is_request = false, mot_code = 'DOM', lsp_forwarder_id = t.id('T-SEA'), lsp_trucker_id = t.id('T-SEA') where id = t.id(k) $$;
+create function t.on_the_way(k text) returns void language sql security definer as $$ update public.shipments set is_request = false, mot_code = 'DOMT', lsp_forwarder_id = t.id('T-SEA'), lsp_trucker_id = t.id('T-SEA') where id = t.id(k) $$;
 grant execute on all functions in schema t to public;
 -- a process of its own for LIN and LOU, as every organization has
 insert into public.templates select (jsonb_populate_record(p, jsonb_build_object('id', gen_random_uuid(), 'module_id', m.id, 'name', 'Returns ' || m.code, 'tenant_id', t.id('NILE'), 'is_default', false, 'is_active', true))).* from public.templates p, public.modules m where p.id = t.id('template') and m.code::text in ('LIN', 'LOU');

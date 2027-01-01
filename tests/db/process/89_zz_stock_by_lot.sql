@@ -23,7 +23,7 @@ create function t.cleared(item text, lot text, qty text, paper text default 'ICD
   select format('select public.fn_stock_customs(%L)', jsonb_build_object('key', gen_random_uuid(), 'item', item, 'lot', lot, 'qty', qty, 'paper', paper) || more) $$;
 create function t.local_ship(k text, module text, qty numeric, item text default null) returns void language plpgsql security definer as $$
 declare v_line uuid; begin
-  perform t.ship_of(k, module, 'DOM');
+  perform t.ship_of(k, module, 'DOMT');
   update public.shipments set lsp_forwarder_id = t.id('T-SEA'), lsp_trucker_id = t.id('T-SEA') where id = t.id(k);
   if module = 'LIN' then select l.id into v_line from public.purchase_order_lines l join public.purchase_orders o on o.id = l.order_id where o.tenant_id = t.id('NILE') and o.order_no = 'L-1' and l.line_no = 1;
   else select l.id into v_line from public.sales_order_lines l join public.sales_orders o on o.id = l.order_id where o.tenant_id = t.id('NILE') and o.order_no = 'S23-SO' and l.line_no = 1; end if;

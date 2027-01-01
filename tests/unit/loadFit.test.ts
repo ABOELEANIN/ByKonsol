@@ -17,7 +17,15 @@ beforeEach(() => {
 })
 
 const goods = (kg: number | null, m3: number | null, id = 'r1'): RequestFacts => ({
-  ...{ id, ref: 'NIL-SRQ-0001', module: 'LIN', mot: 'DOM', country: 'EG', party: 'Vendor', at: '2026-12-27T10:00:00Z' },
+  ...{
+    id,
+    ref: 'NIL-SRQ-0001',
+    module: 'LIN',
+    mot: 'DOMT',
+    country: 'EG',
+    party: 'Vendor',
+    at: '2026-12-27T10:00:00Z',
+  },
   ...{ pol: null, pod: null, from: 'EGCAI', to: 'EGALY', kg, m3, lines: 1, orders: ['PO-1'] },
 })
 const fit = (requests: RequestFacts[], ...used: [string, number][]) =>
@@ -75,7 +83,7 @@ it('says nothing for goods counted by weight or volume, or for an unknown vehicl
 
 it('advises while the equipment is chosen, and takes any number of trucks', async () => {
   const request: OpenRequest = { ...goods(1000, 320), missing: null, providers: [{ key: 'O:a', name: 'Carrier A' }] }
-  const choices: LoadChoices = { may: true, requests: [request], equipment: { DOM: [] }, loads: [] }
+  const choices: LoadChoices = { may: true, requests: [request], equipment: { DOMT: [] }, loads: [] }
   const page = await partOf(NewLoad, { choices, first: 'r1' })
   await chooseVehicle(page, 'RTEGJM')
   const advice = () => page.at.querySelector('[role=status][aria-label="WEIGHT AND VOLUME"]')!.textContent

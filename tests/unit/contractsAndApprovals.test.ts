@@ -163,7 +163,7 @@ describe('contracts: prices in steps, taxes and service levels', () => {
       ...{ id: 'p1', contract_id: 'k1', contract: 'Line C-1', charge_code: 'FREIGHT', basis: 'TEU', price: 100 },
       ...{ minimum: null, port_code: null, port_role: 'POD', feet: null, free_days: null, currency: 'EGP' },
       ...{ valid_from: null, valid_to: null, used: null, step_way: 'EACH', tax_pct: 14 },
-      ...{ mot_codes: ['FCL'], freight_code: null, country_code: null, product_code: null },
+      ...{ mot_codes: ['OFCL'], freight_code: null, country_code: null, product_code: null },
       steps: [{ from: 10, price: 90 }],
     }
     await open(LandedClient, {
@@ -172,8 +172,8 @@ describe('contracts: prices in steps, taxes and service levels', () => {
         types: [{ charge_code: 'FREIGHT', name: 'Freight', basis: 'VALUE', treatment: 'STOCK', used: true }],
         contracts: [{ id: 'k1', name: 'Line C-1', currency: 'EGP', valid_to: null }],
         sizes: [
-          { mot: 'FCL', code: 'CNDYGP-40HC', basis: 'CONTAINER' },
-          { mot: 'FEX', code: '<10KGM', basis: 'KG' },
+          { mot: 'OFCL', code: 'CNDYGP-40HC', basis: 'CONTAINER' },
+          { mot: 'FEXP', code: '<10KGM', basis: 'KG' },
         ],
       },
       'rpc.fn_vehicles': VEHICLES,
@@ -195,35 +195,41 @@ describe('contracts: prices in steps, taxes and service levels', () => {
     await page.fill('PRODUCT', 'FAB-1')
     await page.press('SAVE')
     expect(sent('fn_lcm_price_save').p).toMatchObject({
-      ...{ basis: 'TRUCK', freight_code: 'PUEGTM-SC42', country_code: 'TR', product_code: 'FAB-1', mot_codes: ['FCL'] },
+      ...{
+        basis: 'TRUCK',
+        freight_code: 'PUEGTM-SC42',
+        country_code: 'TR',
+        product_code: 'FAB-1',
+        mot_codes: ['OFCL'],
+      },
     })
   })
   it('offers the steps of weight of the modes that are chosen', () => {
     const sizes = [
-      { mot: 'FEX', code: '<10KGM', basis: 'KG' },
-      { mot: 'DEX', code: '<10KGM', basis: 'KG' },
-      { mot: 'AFR', code: '<45KGM', basis: 'KG' },
+      { mot: 'FEXP', code: '<10KGM', basis: 'KG' },
+      { mot: 'DEXP', code: '<10KGM', basis: 'KG' },
+      { mot: 'APAX', code: '<45KGM', basis: 'KG' },
     ]
     const of = (basis: string, ...mot_codes: string[]) => sizesFor(sizes, { basis, mot_codes }).map(s => s.value)
     expect(of('KG')).toEqual(['<10KGM', '<45KGM'])
-    expect(of('KG', 'AFR')).toEqual(['<45KGM'])
+    expect(of('KG', 'APAX')).toEqual(['<45KGM'])
   })
   it('shows the prices of a tariff under their service', async () => {
     const price = {
       ...{ charge: 'DO', name: 'Delivery order', service: 'Delivery Order Fees', names: null, basis: 'CONSIGNMENT' },
-      ...{ price: 80, minimum: null, free: null, feet: null, mots: ['FCL'], code: null, country: null },
+      ...{ price: 80, minimum: null, free: null, feet: null, mots: ['OFCL'], code: null, country: null },
       ...{ product: null, port: null },
     }
     const c = {
       ...{ id: 'k1', tenant_id: 't1', party_kind: 'AUTHORITY', party_name: 'Line', contract_no: null, currency: 'USD' },
       ...{ valid_from: '2026-01-01', valid_to: null, doc_path: null, doc_name: null, note: null, may_change: true },
-      ...{ is_tariff: true, lines: [], prices: [price, { ...price, price: 50, mots: ['LCL'] }] },
+      ...{ is_tariff: true, lines: [], prices: [price, { ...price, price: 50, mots: ['OLCL'] }] },
     }
     await open(ContractsClient, { 'rpc.fn_contracts': [c] }, { tenantId: 't1', isAdmin: false, tariffs: true })
     expect(page.text()).toContain('Authority (port, road, customs)')
     expect(page.text().match(/Delivery Order Fees/g)).toHaveLength(1)
-    expect(page.text()).toContain('80 USD Consignment FCL')
-    expect(page.text()).toContain('50 USD Consignment LCL')
+    expect(page.text()).toContain('80 USD Consignment OFCL')
+    expect(page.text()).toContain('50 USD Consignment OLCL')
   })
   it('shows whether a service level was kept, and saves another one after the contract', async () => {
     const level = { measure: 'PORT_DAYS', days: 5, share: 90, n: 4, kept: 3, average: 5.5, met: false }

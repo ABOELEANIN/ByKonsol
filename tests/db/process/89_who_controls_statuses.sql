@@ -10,7 +10,7 @@ create function t.set_dates(k text, p jsonb) returns void language plpgsql as $$
 create function t.moment_of(n int) returns text language sql stable as $$ select (date_trunc('hour', now()) - make_interval(days => n))::text $$;
 create function t.date_of(k text, p_code text) returns text language sql stable as $$ select e ->> 'at' from jsonb_array_elements(public.fn_shipment_dates(t.id(k))) e where e ->> 'code' = p_code $$;
 grant execute on all functions in schema t to public;
-do $$ begin perform t.ship_of('S-FIN', 'FIN', 'FCL'); perform t.ship_of('S-FOU', 'FOU', 'FCL'); perform t.ship_of('S-LOU', 'LOU', 'DOM'); end $$;
+do $$ begin perform t.ship_of('S-FIN', 'FIN', 'OFCL'); perform t.ship_of('S-FOU', 'FOU', 'OFCL'); perform t.ship_of('S-LOU', 'LOU', 'DOMT'); end $$;
 set role authenticated;
 
 -- the rule as it always was

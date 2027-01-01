@@ -65,13 +65,13 @@ const job = (more: Partial<Job> = {}): Job => ({
   ...{ id: 'j1', no: 'CLR-1', kind: 'BRKR', status: 'OPEN', reason: null, asked: null, own_ref: null, own_note: null },
   ...{ responsible: null, given: '2026-12-01T08:00:00Z', customer: 'Nile', customer_id: 'n', money: false },
   ...{ ready: false, people: [{ id: 'p1', name: 'Mona' }], steps: [], trips: [], ref: 'S-1', module: 'FIN' },
-  ...{ mot: 'FCL', route: [{ point: 'POL', place: 'Shanghai' }], booking: null, goods: [] },
+  ...{ mot: 'OFCL', route: [{ point: 'POL', place: 'Shanghai' }], booking: null, goods: [] },
   ...more,
 })
 
 describe('the portal', () => {
   const list = (more: Partial<JobRow>): JobRow => ({
-    ...{ id: 'j1', no: 'TRK-1', status: 'OPEN', ref: 'S-1', module: 'FIN', mot: 'FCL', customer: 'Nile' },
+    ...{ id: 'j1', no: 'TRK-1', status: 'OPEN', ref: 'S-1', module: 'FIN', mot: 'OFCL', customer: 'Nile' },
     ...{ customer_id: 'n', route: null, equipment: null, given: '2026-12-01', etd: null, eta: '2026-12-09T00:00:00Z' },
     ...{ own_ref: null, responsible: null, steps: null, trips: 0, delivered: 0, next_trip: null, ready: false },
     ...{ invoiced: null, booking: null },

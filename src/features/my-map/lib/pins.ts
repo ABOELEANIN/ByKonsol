@@ -34,8 +34,8 @@ const SIGNS = { POL: 'loading', POD: 'discharge', POF: 'filing' }
 export const portSign = (role: keyof typeof SIGNS) => graphicPicture(`pin-port-of-${SIGNS[role]}`)
 
 const SHIP = { CONTAINER: 'container', BULK: 'bulk', TANKER: 'tanker', RORO: 'roro' }
-/** A vehicle has the picture of its base code, DEX the van of the couriers; a truck of an unknown type is the long one */
-const truckName = (type: string) => (type === 'DEX' ? 'truck-vnsvcr' : vehicleName(type))
+/** A vehicle has the picture of its base code, DEXP the van of the couriers; a truck of an unknown type is the long one */
+const truckName = (type: string) => (type === 'DEXP' ? 'truck-vnsvcr' : vehicleName(type))
 /** A plane, the right kind of truck or the right kind of ship, seen from above with the front up */
 export function vehiclePicture(kind: string, type?: string | null) {
   if (kind === 'FLIGHT') return graphicPicture('plane')

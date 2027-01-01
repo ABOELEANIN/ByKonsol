@@ -58,7 +58,7 @@ const tariffs = [
 const job = (more: Partial<Job> = {}): Job => ({
   ...{ id: 'j1', no: 'CLR-1', kind: 'BRKR', status: 'OPEN', reason: null, asked: null, own_ref: null, own_note: null },
   ...{ responsible: null, given: '2026-12-01T08:00:00Z', customer: 'Nile', customer_id: 'n', money: true },
-  ...{ ready: false, people: [], steps: [], trips: [], ref: 'S-1', module: 'FIN', mot: 'FCL', route: null },
+  ...{ ready: false, people: [], steps: [], trips: [], ref: 'S-1', module: 'FIN', mot: 'OFCL', route: null },
   ...{ booking: null, goods: [], folder: 'b', costs: [], tariffs, prices: [], invoices: [], ...more },
 })
 const row = (more: Partial<InvoiceRow> = {}): InvoiceRow => ({

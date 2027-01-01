@@ -193,10 +193,10 @@ describe('the timers of each container', () => {
     const first = (...ends: number[]) => urgentClocks(each(...ends.map(n => box({ ends: ago(n) }))), NOW)[1].ms / DAY
     expect([first(-4, -2), first(-4, 1, 3), first(1, -1)]).toEqual([2, 3, 1])
   })
-  it('demurrage is for FCL only, storage for every load', () => {
+  it('demurrage is for OFCL only, storage for every load', () => {
     const of = (load: string) => clocksOf({ ...each(box()), load } as Ship, NOW)[0]
-    expect([of('FCL').demurrage !== null, of('LCL').demurrage, of('CNS').demurrage]).toEqual([true, null, null])
-    expect(of('LCL').stored?.running).toBe(true)
+    expect([of('OFCL').demurrage !== null, of('OLCL').demurrage, of('OCNS').demurrage]).toEqual([true, null, null])
+    expect(of('OLCL').stored?.running).toBe(true)
   })
   it('without a list of containers the days of the shipment count for each number', () => {
     const s = { ...ship({ at: ago(4), free: 14 }), containers: ['A', 'B'] } as Ship

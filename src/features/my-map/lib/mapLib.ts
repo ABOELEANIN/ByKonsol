@@ -45,13 +45,13 @@ export type Ship = {
   direction: 'IMPORT' | 'EXPORT' | 'LOCAL'
   module: string | null
   mode: 'SEA' | 'AIR' | 'LAND'
-  /** its master category of transport: OFR, AFR, IRF, DRF or another code of md.mtc */
+  /** its master category of transport: OFRT, AFRT, IRFT, DRFT or another code of md.mtc */
   category?: string | null
   /** every mode of transport of its journey: SEA, AIR, ROAD, RAIL, EXPRESS */
   mots?: string[] | null
-  /** FCL, LCL or CNS by sea, FTL, LTL or GRP by land */
+  /** OFCL, OLCL or OCNS by sea, IFTL, ILTL or IGRP by land */
   load?: string | null
-  /** the vehicle of a transport by road, by its variant code (TRGCDV-AX03), or DEX, the courier van */
+  /** the vehicle of a transport by road, by its variant code (TRGCDV-AX03), or DEXP, the courier van */
   truck?: string | null
   status: string
   /** an own status of the Portal Super Admin: it shows above the status of the app, which decides the place on the map */
@@ -96,7 +96,7 @@ export type Ship = {
   /** a real shipment: latitude and longitude of its two ports, null when a port is missing */
   ends?: (number | null)[] | null
   cx?: Cx | null
-  /** an import: its days at the port of arrival; an FCL export: at the port of loading */
+  /** an import: its days at the port of arrival; an OFCL export: at the port of loading */
   port?: Port | null
 }
 export type Carrier = {
@@ -105,7 +105,7 @@ export type Carrier = {
   name: string
   ident: string | null
   operator: string | null
-  /** the type of a ship, or the variant code of a truck, or DEX */
+  /** the type of a ship, or the variant code of a truck, or DEXP */
   vessel_type?: string | null
   lat: number
   lon: number

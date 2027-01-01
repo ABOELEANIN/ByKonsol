@@ -4,13 +4,13 @@ import type { Vehicles } from '@/shared/lib/vehicles'
 /** What public.fn_vehicles answers, with one vehicle of each class */
 export const VEHICLES: Vehicles = {
   classes: [
-    { code: 'PU', name: 'Pickup truck', modes: ['DOM', 'FTL', 'GRP'] },
-    { code: 'VN', name: 'Cargo van', modes: ['DEX', 'DOM', 'FEX', 'FTL', 'GRP'] },
-    { code: 'RT', name: 'Rigid truck', modes: ['DOM', 'FTL', 'GRP'] },
-    { code: 'TR', name: 'Trailer', modes: ['DOM', 'FTL', 'GRP'] },
+    { code: 'PU', name: 'Pickup truck', modes: ['DOMT', 'IFTL', 'IGRP'] },
+    { code: 'VN', name: 'Cargo van', modes: ['DEXP', 'DOMT', 'FEXP', 'IFTL', 'IGRP'] },
+    { code: 'RT', name: 'Rigid truck', modes: ['DOMT', 'IFTL', 'IGRP'] },
+    { code: 'TR', name: 'Trailer', modes: ['DOMT', 'IFTL', 'IGRP'] },
     { code: 'TU', name: 'Tractor unit', modes: [] },
-    { code: 'CN', name: 'Container', modes: ['CNS', 'FCL'] },
-    { code: 'UL', name: 'Unit load device', modes: ['AFR'] },
+    { code: 'CN', name: 'Container', modes: ['OCNS', 'OFCL'] },
+    { code: 'UL', name: 'Unit load device', modes: ['ACAO'] },
   ],
   families: [
     { code: 'CNDY', name: 'Dry freight' },

@@ -40,7 +40,7 @@ select t.refused('creating a shipment', 'Purchasing creates no outbound shipment
 select t.as_person('seller');
 select t.ok('creating a shipment', 'Sales may create outbound shipments only', (public.fn_shipment_start_choices() #>> '{SO,may}')::boolean and not (public.fn_shipment_start_choices() #>> '{PO,may}')::boolean);
 select t.refused('creating a shipment', 'Sales creates no inbound shipment', t.from_sql(t.goods_of('C-1 1 5')), 'Only Purchasing and the Logistics Manager');
-select t.refused('creating a shipment', 'nor by START A RUN', format('select public.fn_flow_start_manual(%L, null, ''C-1'', ''LTL'')', t.id('template')), 'Only Purchasing and the Logistics Manager');
+select t.refused('creating a shipment', 'nor by START A RUN', format('select public.fn_flow_start_manual(%L, null, ''C-1'', ''ILTL'')', t.id('template')), 'Only Purchasing and the Logistics Manager');
 select t.as_person('warehouse');
 select t.refused('creating a shipment', 'the warehouse creates none, inbound', t.from_sql(t.goods_of('C-1 1 5')), 'Only Purchasing and the Logistics Manager');
 select t.refused('creating a shipment', 'the warehouse creates none, outbound', t.from_sql(t.goods_of('C-S1 1 5'), 't_out'), 'Only Sales and the Logistics Manager');

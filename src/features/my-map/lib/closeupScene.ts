@@ -19,7 +19,7 @@ export type W3CargoItem = {
   goods?: string | null
   hs?: string | null
   pack?: 'CONTAINER' | 'BULK'
-  /** FCL, LCL or CNS by sea, FTL, LTL or GRP by land */
+  /** OFCL, OLCL or OCNS by sea, IFTL, ILTL or IGRP by land */
   load?: string | null
   /** The type of each of its containers or ULDs: CNDYGP-20ST, ULCAKE-LDQA, ... */
   boxes?: string[]
@@ -222,7 +222,7 @@ const beside = (a: Slot, b: Slot, near: number[]) =>
 /** How a load stands on its place. On a ship a container is as large as it is, or larger where it has two places. */
 function fitOf(load: RealModel, box: number[], slot: Slot, c: W3CargoItem | null, container: boolean) {
   const room = container && slot.room === 'C40' ? box.map((x, i) => Math.max(x, load.size[i])) : box
-  return fitInto(load.size, room, container || c?.load === 'LTL' || !!slot.wide, slot.wide ? 2 : 1)
+  return fitInto(load.size, room, container || c?.load === 'ILTL' || !!slot.wide, slot.wide ? 2 : 1)
 }
 
 /** Two places side by side as one */
@@ -281,7 +281,7 @@ function loadOf(cargo: W3CargoItem[], slots: Slot[], kind: string): Used[] {
   )
   cargo.forEach((c, n) => {
     for (let i = 0; i < share[n]; i++) {
-      // on a ship LCL and CNS are a short container, drawn twice as large so that the pallets are seen
+      // on a ship OLCL and OCNS are a short container, drawn twice as large so that the pallets are seen
       const box = kind === 'VESSEL' && asPallets(c) ? undefined : c.boxes?.[i]
       units.push({ ref: c.ref, box, at: c.boxes?.[i] ? i : undefined, wide: wideAt(kind, c, box) })
     }

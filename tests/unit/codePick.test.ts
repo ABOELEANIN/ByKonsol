@@ -42,7 +42,7 @@ it('every line has its picture, code and name; a line without shipments cannot b
     'CNDYGP-40HC Dry freight · 40 ft high cube · 45G1',
     'CBM-CUBIC METRE',
     'RTEGJM-DY42 Jumbo · Day cab · 4×2',
-    'FCL-FULL CONTAINER LOAD',
+    'OFCL-FULL CONTAINER LOAD',
   ])
     expect(line(name)).toBeTruthy()
   down(line('CNDYGP-20ST Dry freight · 20 ft standard · 22G1'))

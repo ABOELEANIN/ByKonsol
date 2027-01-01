@@ -9,31 +9,31 @@ create function t.ref_leg(ref text) returns text language sql stable security de
 create temp table ref (k text primary key, v text);
 create temp table org as select ops.fn_ref_prefix(t.id('NILE')) as p;
 select t.ok('shipment reference', 'the organization has three letters or digits', (select p ~ '^[A-Z0-9]{3}$' from org), (select p from org));
-insert into ref select 'fcl', t.ref_new('FOU', 'fcl');
-insert into ref select 'air', t.ref_new('FOU', 'AFR');
-insert into ref select 'own', t.ref_new('FOU', 'LTL', 'ERP-77');
+insert into ref select 'fcl', t.ref_new('FOU', 'ofcl');
+insert into ref select 'air', t.ref_new('FOU', 'APAX');
+insert into ref select 'own', t.ref_new('FOU', 'ILTL', 'ERP-77');
 insert into ref select 'none', t.ref_new('FOU', null);
 insert into ref select 'truck', t.ref_new('LOU', 'RTEGJM-DY42');
 insert into ref select 'local', t.ref_new('LIN', null);
-select t.ok('shipment reference', 'mode and number stand in it', (select v from ref where k = 'fcl') = (select p || '-FOU-FCL-0001' from org), (select v from ref where k = 'fcl'));
-select t.ok('shipment reference', 'all modes of a flow share one count', (select v from ref where k = 'air') = (select p || '-FOU-AFR-0002' from org), (select v from ref where k = 'air'));
+select t.ok('shipment reference', 'mode and number stand in it', (select v from ref where k = 'fcl') = (select p || '-FOU-OFCL-0001' from org), (select v from ref where k = 'fcl'));
+select t.ok('shipment reference', 'all modes of a flow share one count', (select v from ref where k = 'air') = (select p || '-FOU-APAX-0002' from org), (select v from ref where k = 'air'));
 select t.ok('shipment reference', 'a reference of another system is kept', (select v from ref where k = 'own') = 'ERP-77');
 select t.ok('shipment reference', 'without a mode it has none yet', (select v from ref where k = 'none') = (select p || '-FOU-0003' from org), (select v from ref where k = 'none'));
-select t.ok('shipment reference', 'at home it says DOM, and an older link that names the truck gives the truck of the shipment', (select v from ref where k = 'truck') = (select p || '-LOU-DOM-0001' from org) and (select mot_code || ' ' || truck_code from public.shipments where reference = (select v from ref where k = 'truck')) = 'DOM RTEGJM-DY42', (select v from ref where k = 'truck'));
-select t.ok('shipment reference', 'the journey begins with the mode', (select string_agg(t.ref_leg(v), ',' order by k) from ref where k in ('fcl', 'air', 'own', 'truck')) = 'AIR -,SEA FCL,LAND LTL,LAND -', (select string_agg(t.ref_leg(v), ',' order by k) from ref));
-insert into ref select 'dom', t.ref_new('LIN', 'DOM');
-select t.ok('shipment reference', 'DOM goes by land, and no truck is known yet', (select v from ref where k = 'dom') like '%-LIN-DOM-%' and exists (select from ops.leg l join public.shipments s on s.id = l.shipment_id where s.reference = (select v from ref where k = 'dom') and l.mode = 'LAND' and s.truck_code is null));
+select t.ok('shipment reference', 'at home it says DOMT, and an older link that names the truck gives the truck of the shipment', (select v from ref where k = 'truck') = (select p || '-LOU-DOMT-0001' from org) and (select mot_code || ' ' || truck_code from public.shipments where reference = (select v from ref where k = 'truck')) = 'DOMT RTEGJM-DY42', (select v from ref where k = 'truck'));
+select t.ok('shipment reference', 'the journey begins with the mode', (select string_agg(t.ref_leg(v), ',' order by k) from ref where k in ('fcl', 'air', 'own', 'truck')) = 'AIR -,SEA OFCL,LAND ILTL,LAND -', (select string_agg(t.ref_leg(v), ',' order by k) from ref));
+insert into ref select 'dom', t.ref_new('LIN', 'DOMT');
+select t.ok('shipment reference', 'DOMT goes by land, and no truck is known yet', (select v from ref where k = 'dom') like '%-LIN-DOMT-%' and exists (select from ops.leg l join public.shipments s on s.id = l.shipment_id where s.reference = (select v from ref where k = 'dom') and l.mode = 'LAND' and s.truck_code is null));
 select t.refused('shipment reference', 'a truck of the city does not go abroad', $$select t.ref_new('FOU', 'PUEGDB-SC42')$$, 'fits this kind of shipment');
-select t.refused('shipment reference', 'nor does DOM', $$select t.ref_new('FOU', 'DOM')$$, 'fits this kind of shipment');
-select t.ok('shipment reference', 'the trucks are no modes of transport any more', ops.fn_flow_modes('LIN') = '{DOM,DEX}' and ops.fn_flow_modes('LOU') = '{DOM,DEX}');
-select t.refused('shipment reference', 'nor a container by local transport', $$select t.ref_new('LIN', 'FCL')$$, 'fits this kind of shipment');
+select t.refused('shipment reference', 'nor does DOMT', $$select t.ref_new('FOU', 'DOMT')$$, 'fits this kind of shipment');
+select t.ok('shipment reference', 'the trucks are no modes of transport any more', ops.fn_flow_modes('LIN') = '{DOMT,DEXP}' and ops.fn_flow_modes('LOU') = '{DOMT,DEXP}');
+select t.refused('shipment reference', 'nor a container by local transport', $$select t.ref_new('LIN', 'OFCL')$$, 'fits this kind of shipment');
 
 -- the mode told later completes the reference once; a correction leaves it
 do $$ declare s uuid := (select id from public.shipments where reference = (select v from ref where k = 'none')); r text; begin
   insert into ops.leg (shipment_id, tenant_id, seq, mode) values (s, t.id('NILE'), 1, 'SEA');
   select reference into r from public.shipments where id = s;
   insert into ref values ('sea', r);
-  update ops.leg set mode = 'LCL' where shipment_id = s and seq = 1;
+  update ops.leg set mode = 'OLCL' where shipment_id = s and seq = 1;
   select reference into r from public.shipments where id = s;
   insert into ref values ('told', r);
   update ops.leg set mode = 'AIR' where shipment_id = s and seq = 1;
@@ -44,27 +44,27 @@ do $$ declare s uuid := (select id from public.shipments where reference = (sele
   select reference into r from public.shipments where id = s;
   insert into ref values ('trailer', r);
 end $$;
-select t.ok('shipment reference', 'sea alone does not say FCL or LCL', (select v from ref where k = 'sea') = (select v from ref where k = 'none'));
-select t.ok('shipment reference', 'the mode told later completes it', (select v from ref where k = 'told') = (select p || '-FOU-LCL-0003' from org), (select v from ref where k = 'told'));
+select t.ok('shipment reference', 'sea alone does not say OFCL or OLCL', (select v from ref where k = 'sea') = (select v from ref where k = 'none'));
+select t.ok('shipment reference', 'the mode told later completes it', (select v from ref where k = 'told') = (select p || '-FOU-OLCL-0003' from org), (select v from ref where k = 'told'));
 select t.ok('shipment reference', 'a later change of mode leaves it', (select v from ref where k = 'later') = (select v from ref where k = 'told'));
-select t.ok('shipment reference', 'a trailer told later completes a local one, and is its truck', (select v from ref where k = 'trailer') = (select p || '-LIN-DOM-0001' from org) and (select truck_code from public.shipments where reference = (select v from ref where k = 'trailer')) = 'TRGCDV-AX03', (select v from ref where k = 'trailer'));
+select t.ok('shipment reference', 'a trailer told later completes a local one, and is its truck', (select v from ref where k = 'trailer') = (select p || '-LIN-DOMT-0001' from org) and (select truck_code from public.shipments where reference = (select v from ref where k = 'trailer')) = 'TRGCDV-AX03', (select v from ref where k = 'trailer'));
 
 -- a web link names the mode in its field "mode"
 create temp table ref_order as select o.order_no from public.purchase_orders o where o.id = t.id('UP-1');
-create temp table ref_hook as select public.fn_flow_webhook_start('hook-1', 'REF-A', jsonb_build_object('mode', 'fcl', 'lines', '[{"line_no": 1, "qty": 1}]'::jsonb, 'order_no', (select order_no from ref_order))) as a, public.fn_flow_webhook_start('hook-1', 'REF-B', jsonb_build_object('mode', 'RTEGJM-DY42', 'order_no', (select order_no from ref_order))) as b;
-select t.ok('shipment reference', 'a shipment from a web link gets one too', (select a ->> 'reference' ~ '-FIN-FCL-[0-9]{4}$' from ref_hook), (select a::text from ref_hook));
+create temp table ref_hook as select public.fn_flow_webhook_start('hook-1', 'REF-A', jsonb_build_object('mode', 'ofcl', 'lines', '[{"line_no": 1, "qty": 1}]'::jsonb, 'order_no', (select order_no from ref_order))) as a, public.fn_flow_webhook_start('hook-1', 'REF-B', jsonb_build_object('mode', 'RTEGJM-DY42', 'order_no', (select order_no from ref_order))) as b;
+select t.ok('shipment reference', 'a shipment from a web link gets one too', (select a ->> 'reference' ~ '-FIN-OFCL-[0-9]{4}$' from ref_hook), (select a::text from ref_hook));
 select t.ok('shipment reference', 'and a mode that does not fit is refused with the reason', (select not (b ->> 'ok')::boolean and b ->> 'error' like '%fits this kind of shipment%' from ref_hook), (select b::text from ref_hook));
 set role authenticated;
 select t.as_person('manager');
 do $$ begin perform t.do(t.up_sql('REF-PO', jsonb_build_object('approved_on', current_date - 4, 'approval_ref', 'ERP-R'))); perform t.keep('REF-PO', (select id from public.purchase_orders where order_no = 'REF-PO')); perform t.trust('REF-PO');
-  perform t.keep('REF-M', public.fn_flow_start_manual(t.id('template'), null, 'REF-PO', 'LTL')); end $$;
+  perform t.keep('REF-M', public.fn_flow_start_manual(t.id('template'), null, 'REF-PO', 'ILTL')); end $$;
 reset role;
-select t.ok('shipment reference', 'START A RUN with a mode', (select reference ~ '-FIN-LTL-[0-9]{4}$' from public.shipments where id = t.id('REF-M')), (select reference from public.shipments where id = t.id('REF-M')));
+select t.ok('shipment reference', 'START A RUN with a mode', (select reference ~ '-FIN-ILTL-[0-9]{4}$' from public.shipments where id = t.id('REF-M')), (select reference from public.shipments where id = t.id('REF-M')));
 -- the form of a new shipment, as the person
 set role authenticated;
 do $$ declare v uuid; begin
-  insert into public.shipments (tenant_id, template_id, module_id, reference, mot_code, status) values (t.id('NILE'), t.id('template'), t.id('module'), '', 'FCL', 'PENDING') returning id into v;
+  insert into public.shipments (tenant_id, template_id, module_id, reference, mot_code, status) values (t.id('NILE'), t.id('template'), t.id('module'), '', 'OFCL', 'PENDING') returning id into v;
   perform t.keep('REF-F', v);
 end $$;
 reset role;
-select t.ok('shipment reference', 'NEW SHIPMENT gives one to the person', (select reference ~ '-FIN-FCL-[0-9]{4}$' from public.shipments where id = t.id('REF-F')), (select reference from public.shipments where id = t.id('REF-F')));
+select t.ok('shipment reference', 'NEW SHIPMENT gives one to the person', (select reference ~ '-FIN-OFCL-[0-9]{4}$' from public.shipments where id = t.id('REF-F')), (select reference from public.shipments where id = t.id('REF-F')));

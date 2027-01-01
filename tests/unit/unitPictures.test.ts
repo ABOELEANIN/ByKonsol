@@ -60,8 +60,8 @@ const unit = (code: string, name: string, ends: string[]) => ({
 })
 const list: Vehicles = {
   classes: [
-    { code: 'CN', name: 'Container', modes: ['FCL'] },
-    { code: 'UL', name: 'Unit load device', modes: ['AFR'] },
+    { code: 'CN', name: 'Container', modes: ['OFCL'] },
+    { code: 'UL', name: 'Unit load device', modes: ['ACAO'] },
   ],
   families: [
     { code: 'CNDY', name: 'Dry cargo' },

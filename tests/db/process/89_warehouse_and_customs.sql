@@ -16,7 +16,7 @@ create function t.start_it(k text) returns jsonb language sql stable as $$ selec
 create function t.codes(k text) returns text language sql stable as $$ select string_agg(e ->> 'code', ' ' order by n) from jsonb_array_elements(t.journey(k) -> 'steps') with ordinality x (e, n) $$;
 create function t.did(k text, code text, d int) returns text language sql stable security definer as $$ select format('select public.fn_booking_step(%L, %L, %L)', t.id(k), code, t.day(d)) $$;
 create function t.told_to(what text, person text) returns boolean language sql stable security definer as $$ select exists (select 1 from public.workflow_notifications n where n.title = what and t.id(person) = any (n.user_ids)) $$;
-select t.ship_of('W-LIN', 'LIN', 'DOM'), t.ship_of('W-LOU', 'LOU', 'DOM'), t.ship_of('W-FOU', 'FOU', 'FCL'), t.ship_of('W-FIN', 'FIN', 'FCL');
+select t.ship_of('W-LIN', 'LIN', 'DOMT'), t.ship_of('W-LOU', 'LOU', 'DOMT'), t.ship_of('W-FOU', 'FOU', 'OFCL'), t.ship_of('W-FIN', 'FIN', 'OFCL');
 update public.shipments set lsp_forwarder_id = t.id('T-SEA'), lsp_trucker_id = t.id('T-SEA') where id in (t.id('W-LIN'), t.id('W-LOU'), t.id('W-FOU'));
 do $$ declare v_in uuid := (select l.id from public.purchase_order_lines l join public.purchase_orders o on o.id = l.order_id where o.tenant_id = t.id('NILE') and o.order_no = 'L-1' and l.line_no = 1);
   v_out uuid := (select l.id from public.sales_order_lines l join public.sales_orders o on o.id = l.order_id where o.tenant_id = t.id('NILE') and o.order_no = 'S23-SO' and l.line_no = 1);

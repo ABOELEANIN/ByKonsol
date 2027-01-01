@@ -45,7 +45,7 @@ const used = (contract: string) => ({
   ...{ way: 'CONTRACT' as const, contract, used: { party: 'Party ' + contract, no: null, until: null } },
 })
 const record = (more: Partial<ShipmentTender> = {}): ShipmentTender => ({
-  ...{ may: true, ready: true, mot: 'FCL', services: [service('A')], tenders: [], providers: [] },
+  ...{ may: true, ready: true, mot: 'OFCL', services: [service('A')], tenders: [], providers: [] },
   ...{ carriers: [], types: [] },
   ...more,
 })
@@ -85,7 +85,7 @@ it('starts from the own contract, the only tariff or a spot quote, and lets a pe
   expect(rateForm(t)).toEqual({ A: 'c', B: 't', C: '', D: 'SPOT', E: 'SPOT', F: 'old' })
   // a contract that has run out since stays on offer where it is used
   expect(ratesOf(t.services[5]).map(r => r.contract)).toEqual(['old'])
-  expect(tenderKey(t)).toBe('FCL A B C D E F')
+  expect(tenderKey(t)).toBe('OFCL A B C D E F')
 })
 
 it('takes the only rate, and leaves the choice between several to a person', () => {
@@ -267,26 +267,26 @@ const modes = async (answer: unknown) => {
   return partOf(PartnerModes, { m })
 }
 it('sets the modes of transport of a service provider', async () => {
-  const page = await modes({ may: true, provider: true, modes: ['FCL', 'DEX'], carrier: [] })
-  expect(page.at.textContent).toContain('FCL-FULL CONTAINER LOAD, DEX-DOMESTIC EXPRESS')
+  const page = await modes({ may: true, provider: true, modes: ['OFCL', 'DEXP'], carrier: [] })
+  expect(page.at.textContent).toContain('OFCL-FULL CONTAINER LOAD, DEXP-DOMESTIC EXPRESS')
   await press(page.at, 'Edit')
   const box = (name: string) =>
     [...page.at.querySelectorAll('label')].find(l => l.textContent?.includes(name))!.querySelector('input')!
-  await act(async () => box('FCL-').click())
-  await act(async () => box('LCL-').click())
+  await act(async () => box('OFCL-').click())
+  await act(async () => box('OLCL-').click())
   await press(page.at, 'Save')
-  expect(server.last('rpc.fn_provider_modes_save', 'call')).toEqual({ p_rel: 'rel1', p_modes: ['DEX', 'LCL'] })
+  expect(server.last('rpc.fn_provider_modes_save', 'call')).toEqual({ p_rel: 'rel1', p_modes: ['DEXP', 'OLCL'] })
 })
 
 it('approves it as a carrier (2PL) apart from that', async () => {
-  const page = await modes({ may: true, provider: true, modes: ['FCL'], carrier: [] })
+  const page = await modes({ may: true, provider: true, modes: ['OFCL'], carrier: [] })
   expect(page.at.textContent).toContain('Not approved as a carrier')
   const edit = [...page.at.querySelectorAll('button')].filter(b => b.textContent === 'Edit')[1]!
   await act(async () => edit.click())
-  const box = [...page.at.querySelectorAll('label')].find(l => l.textContent?.includes('FCL-'))!
+  const box = [...page.at.querySelectorAll('label')].find(l => l.textContent?.includes('OFCL-'))!
   await act(async () => box.querySelector('input')!.click())
   await press(page.at, 'Save')
-  expect(server.last('rpc.fn_carrier_modes_save', 'call')).toEqual({ p_rel: 'rel1', p_modes: ['FCL'] })
+  expect(server.last('rpc.fn_carrier_modes_save', 'call')).toEqual({ p_rel: 'rel1', p_modes: ['OFCL'] })
 })
 
 it('has no modes of transport for a vendor', async () => {

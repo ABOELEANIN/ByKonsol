@@ -15,7 +15,7 @@ vi.mock('next/navigation', () => ({
 }))
 
 const row = (n: number, more: Partial<BoardRow> = {}): BoardRow => ({
-  ...{ id: `s${n}`, ref: `NIL-FIN-FCL-000${n}`, equipment: null, module: 'FIN', mot: 'FCL', party: `Vendor ${n}` },
+  ...{ id: `s${n}`, ref: `NIL-FIN-OFCL-000${n}`, equipment: null, module: 'FIN', mot: 'OFCL', party: `Vendor ${n}` },
   ...{ shipper: `Vendor ${n}`, consignee: 'Nile Trading' },
   country: 'CN',
   ...{ by_party: false, request: false, about: null, created: '2026-12-01T10:00:00Z', closed: null, late: false },
@@ -34,7 +34,7 @@ const step = (more: object = {}) => ({
 const DETAIL = {
   ...{ shipment_step_id: 'q1', status: 'PENDING', due_at: null, started_at: null, completed_at: null, notes: null },
   ...{ step_id: 't1', step_name: 'On the way', step_description: null, phase_name: 'Transport', can_act: true },
-  ...{ process_name: 'Import', shipment_reference: 'NIL-FIN-FCL-0001', customer_company: 'Nile', departments: null },
+  ...{ process_name: 'Import', shipment_reference: 'NIL-FIN-OFCL-0001', customer_company: 'Nile', departments: null },
 }
 let calls: ReturnType<typeof fakeDb>
 const db = (answers: Record<string, unknown> = {}) => {
@@ -99,8 +99,8 @@ it('another tab shows its shipments, and stands in the address', async () => {
   expect(p.text()).toContain('1 LATE')
   await p.press('4_JOURNEY0')
   await settle()
-  expect(p.text()).toContain('NIL-FIN-FCL-0002')
-  expect(p.text()).not.toContain('NIL-FIN-FCL-0001')
+  expect(p.text()).toContain('NIL-FIN-OFCL-0002')
+  expect(p.text()).not.toContain('NIL-FIN-OFCL-0001')
   expect(asked()[0]).toMatchObject({ p_tab: 'JOURNEY', p_page: 1 })
   expect(window.location.search).toBe('?tab=JOURNEY')
 })
@@ -183,8 +183,8 @@ it('it opens on the card THE JOURNEY, and says why when there is no answer', asy
   const journey = {
     ...{
       mode: 'SEA',
-      load: 'FCL',
-      mot: 'FCL',
+      load: 'OFCL',
+      mot: 'OFCL',
       route: [],
       fields: {
         mode: 'SEA',
@@ -269,7 +269,7 @@ it('only managers open a whole request; the others plan all its parts under its 
       may: true,
       module: 'FIN',
       abroad: true,
-      mot: 'FCL',
+      mot: 'OFCL',
       truck: null,
       planned_at: '2026-12-02',
       planned_by: 'Mona',
@@ -281,7 +281,7 @@ it('only managers open a whole request; the others plan all its parts under its 
     may: true,
     planned: true,
     inbound: true,
-    mot: 'FCL',
+    mot: 'OFCL',
     at: null,
     chosen: [],
     services: [],
@@ -365,7 +365,7 @@ it('what other organizations share has its own tab', async () => {
   ].map(s => ({ ...s, created_at: '2026-12-01T10:00:00Z' }))
   const p = await show(board('ORDER', [row(1)]), { shared, wanted: 'SHARED' })
   expect(p.text()).toContain('EXT-1')
-  expect(p.text()).not.toContain('NIL-FIN-FCL-0001')
+  expect(p.text()).not.toContain('NIL-FIN-OFCL-0001')
   await p.press('SHARED WITH US1')
   expect(window.location.search).toBe('?tab=SHARED')
   expect(asked()).toEqual([])
@@ -373,10 +373,10 @@ it('what other organizations share has its own tab', async () => {
 
 it('starts a service provider with the bookings it has to fill in and what is shared with it', async () => {
   db()
-  const base = { from_name: 'Nile Trading', module: 'LOU', mot: 'DOM', sent_at: '2026-12-30T08:20:00Z' }
-  const booking = { ...base, id: 's9', reference: 'NIL-LOU-DOM-0009', no: 'NIL-LCND-0035', is_open: true }
+  const base = { from_name: 'Nile Trading', module: 'LOU', mot: 'DOMT', sent_at: '2026-12-30T08:20:00Z' }
+  const booking = { ...base, id: 's9', reference: 'NIL-LOU-DOMT-0009', no: 'NIL-LCND-0035', is_open: true }
   const shared = [
-    { ...{ shipment_id: 's9', reference: 'NIL-LOU-DOM-0009', owner_name: 'Nile Trading', role: 'trucker' } },
+    { ...{ shipment_id: 's9', reference: 'NIL-LOU-DOMT-0009', owner_name: 'Nile Trading', role: 'trucker' } },
   ].map(s => ({ ...s, status: 'PENDING', my_run: null, created_at: '2026-12-30T08:05:00Z' }))
   const more = { shared, bookings: [{ ...booking, blank: true, answered_at: null }] }
   const none = board('TRIGGER', [], { tabs: [] })

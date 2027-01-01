@@ -27,10 +27,10 @@ const SIZES: Record<string, string> = {
   small_airport: 'Small',
 }
 const SERVICES: Record<string, string> = {
-  fcl: 'Full containers (FCL)',
-  lcl: 'Less than container load (LCL)',
+  fcl: 'Full containers (OFCL)',
+  lcl: 'Less than container load (OLCL)',
   afr: 'Air freight',
-  ftl: 'Full truck loads (FTL)',
+  ftl: 'Full truck loads (IFTL)',
   rfc: 'Reefer containers',
 }
 

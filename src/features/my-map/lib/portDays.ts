@@ -1,4 +1,4 @@
-// Days at the port of arrival, of an FCL export at the port of loading: the free days of the container count down (demurrage, detention), the days in storage count up.
+// Days at the port of arrival, of an OFCL export at the port of loading: the free days of the container count down (demurrage, detention), the days in storage count up.
 // An import has one total of free days: demurrage uses it until the container leaves the port, detention the rest until it is back empty.
 // An export has no demurrage: storage runs from the gate in of the full containers, detention from the gate out of the empty ones, both until they are loaded.
 import { fmtNum, type Ship } from './mapLib'
@@ -104,7 +104,7 @@ const ofBoxes = (b: NonNullable<Port['boxes']>, free: number | null, left: numbe
 })
 
 /** Demurrage is a tariff of the carrier for full containers of one shipper and one consignee only */
-const hasDemurrage = (s: Ship) => s.mode === 'SEA' && (!s.load || s.load === 'FCL')
+const hasDemurrage = (s: Ship) => s.mode === 'SEA' && (!s.load || s.load === 'OFCL')
 
 /** The first of the free days: the arrival, for an export the day the empty containers were picked up */
 const freeFrom = (s: Ship, p: Port | PortBox) => (s.direction === 'EXPORT' ? p.since : p.at)
@@ -253,7 +253,7 @@ function storageClock(b: PortBox, free: number | null, now: number): Clock | nul
     : { color, ms, running: true, days: null, words: 'in storage' }
 }
 
-/** The timers of every container: demurrage down (import), detention down (an import that left the port, or an export), both FCL only; storage up */
+/** The timers of every container: demurrage down (import), detention down (an import that left the port, or an export), both OFCL only; storage up */
 export function clocksOf(s: Ship, now: number): BoxClocks[] {
   if (s.mode === 'LAND') return []
   return boxesOf(s)

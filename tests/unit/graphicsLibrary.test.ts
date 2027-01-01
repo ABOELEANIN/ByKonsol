@@ -15,8 +15,8 @@ const { list } = vi.hoisted(() => {
   return {
     list: {
       classes: [
-        { code: 'PU', name: 'Pickup truck', modes: ['DOM'] },
-        { code: 'RT', name: 'Rigid truck', modes: ['DOM'] },
+        { code: 'PU', name: 'Pickup truck', modes: ['DOMT'] },
+        { code: 'RT', name: 'Rigid truck', modes: ['DOMT'] },
       ],
       families: [
         { code: 'RTGC', name: 'General freight' },

@@ -60,16 +60,16 @@ it('a run asks for the mode of transport and the order, and opens its shipment',
   const { does, asked, answers } = await buttons({ 'rpc.fn_flow_start_manual': NO })
   asks.prompt.mockReturnValueOnce(null)
   await does(h => h.startRun())
-  asks.prompt.mockReturnValueOnce('FCL').mockReturnValueOnce(null)
+  asks.prompt.mockReturnValueOnce('OFCL').mockReturnValueOnce(null)
   await does(h => h.startRun())
   expect(asked('fn_flow_start_manual')).toHaveLength(0)
   await does(h => h.startRun())
   expect(said()).toEqual(['Not allowed', false])
   expect(router.push).not.toHaveBeenCalled()
   answers['rpc.fn_flow_start_manual'] = 's1'
-  asks.prompt.mockReturnValueOnce('LCL').mockReturnValueOnce('PO-1')
+  asks.prompt.mockReturnValueOnce('OLCL').mockReturnValueOnce('PO-1')
   await does(h => h.startRun())
-  const sent = { p_template: 'flow', p_order: 'PO-1', p_mode: 'LCL' }
+  const sent = { p_template: 'flow', p_order: 'PO-1', p_mode: 'OLCL' }
   expect(asked('fn_flow_start_manual').at(-1)?.value).toEqual(sent)
   expect(router.push).toHaveBeenCalledWith('/shipments/s1')
 })

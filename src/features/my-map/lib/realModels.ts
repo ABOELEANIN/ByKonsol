@@ -44,8 +44,8 @@ const TRUCKS: [string, (l: Load) => boolean][] = [
 /** What all of them have in common */
 const shared = <V>(all: V[]) => (new Set(all).size === 1 ? all[0] : null)
 
-/** A vehicle whose type is known has its own model, or the nearest one, whatever it carries; DEX is the van of the couriers */
-const ownModel = (type: string) => vehicleFile(type === 'DEX' ? 'vnsvcr' : type)
+/** A vehicle whose type is known has its own model, or the nearest one, whatever it carries; DEXP is the van of the couriers */
+const ownModel = (type: string) => vehicleFile(type === 'DEXP' ? 'vnsvcr' : type)
 
 function truckFor({ cargo, seed = 0 }: W3CloseUp, vtype?: string | null) {
   const own = ownModel(vtype || '')
