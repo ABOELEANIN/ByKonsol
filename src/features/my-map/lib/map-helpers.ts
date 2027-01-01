@@ -77,11 +77,11 @@ export const CARGO_COLORS = [
   '#F43F5E',
   '#4754E8',
 ]
-/** How many units to draw for a shipment. By sea its containers, all of them; LCL is in one. By air one pallet, with its
- *  weight on it. By road pallets: LTL is one, GRP always several. */
+/** How many units to draw for a shipment. By sea its containers, all of them; LCL is in one. By air its ULDs, or one
+ *  pallet, with its weight on it. By road pallets: LTL is one, GRP always several. */
 const UNITS: Record<Ship['mode'], (s: Ship) => number> = {
   SEA: s => (s.load === 'LCL' ? 1 : boxesOf(s.equipment).length || s.containers?.length || 1),
-  AIR: () => 1,
+  AIR: s => boxesOf(s.equipment).length || 1,
   LAND: s =>
     s.load === 'LTL' ? 1 : Math.max(s.load === 'GRP' ? 4 : 1, Math.min(6, Math.ceil((s.packages || 10) / 10))),
 }

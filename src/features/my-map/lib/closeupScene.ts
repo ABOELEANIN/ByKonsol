@@ -18,9 +18,9 @@ export type W3CargoItem = {
   pack?: 'CONTAINER' | 'BULK'
   /** FCL, LCL or CNS by sea, FTL, LTL or GRP by land */
   load?: string | null
-  /** The type of each of its containers: CNDYGP-20ST, CNDYGP-40HC, ... */
+  /** The type of each of its containers or ULDs: CNDYGP-20ST, ULCAKE-LDQA, ... */
   boxes?: string[]
-  /** The weight that is written on its pallet, by air */
+  /** The weight that is written on its first pallet or ULD, by air */
   written?: string
   /** At a place it stays inside a truck of its own */
   truck?: boolean
@@ -686,7 +686,7 @@ export abstract class CloseUpScene {
     mesh.userData.cargo = c.ref
     const edge = edgeOf(this.T, unit)
     g.add(mesh, edge)
-    if (c.written) this.written(g, c.written, unit)
+    if (c.written && !st.units.some(u => u.ref === c.ref)) this.written(g, c.written, unit)
     st.units.push({ ref: c.ref, mesh, edge })
   }
   private tagCargo(st: Stage) {
