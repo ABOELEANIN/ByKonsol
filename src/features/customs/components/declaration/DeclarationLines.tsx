@@ -1,5 +1,6 @@
 'use client'
 import { Fragment, useState } from 'react'
+import { unitPrice } from '@/shared/lib/format'
 import { Btn, C, exo, mono, Td, Th } from '@/shared/ui/kit'
 import { dt, money, preferences, type Agreement } from '../../lib/customs'
 import type { Dec, Line } from '../../lib/customs'
@@ -41,10 +42,46 @@ const Preference = ({ at, agreements, set }: PreferenceProps) => (
   </select>
 )
 
+/** What an import is asked for in the currency of customs. An export has no such estimate */
+const Due = ({ l, type, currency }: { l: Line; type: string; currency?: string }) => {
+  const due = taxOf(l, type)
+  return <Td style={numTd}>{due != null && `${currency || ''} ${money(due)}`}</Td>
+}
+
+const priceOf = (l: Line) =>
+  unitPrice(l.customs_value, l.quantity)?.toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 4,
+  })
+
+const HEADS = ['#', 'HS CODE', 'SOURCE', 'DESCRIPTION', 'ORIGIN', 'QTY', 'UNIT', 'UNIT PRICE', 'CUSTOMS VALUE']
+const headsOf = (isEcd: boolean) => [...HEADS, 'PREFERENCE', 'INVOICE LINES', ...(isEcd ? [] : ['DUTY', 'VAT']), '']
+
+/** How duty and VAT are worked out, or why there are none */
+const Taxes = ({ dec }: { dec: Dec }) => (
+  <div style={{ fontFamily: exo, fontSize: 12, color: C.faint, marginTop: 12, lineHeight: 1.6 }}>
+    {isExport(dec) ? (
+      <div>
+        Exported goods pay no import duty and their VAT rate is zero. Some goods have an export duty; the app does not
+        work it out.
+      </div>
+    ) : (
+      <div>
+        Duty and VAT are estimates: duty comes from the organization's own rate for the HS code, then the country
+        tariff; an agreement counts as zero duty only where that is confirmed; VAT is 14% of value plus duty.
+      </div>
+    )}
+    {!isExport(dec) && dec.tax_currency && dec.currency !== dec.tax_currency && !dec.fx_rate && (
+      <div style={{ color: C.amber }}>Enter the exchange rate to see duty and VAT in the currency of customs.</div>
+    )}
+  </div>
+)
+
 function LineRow({
   l,
   i,
   isEcd,
+  currency,
   agreements,
   findHs,
   set,
@@ -54,6 +91,7 @@ function LineRow({
   l: Line
   i: number
   isEcd: boolean
+  currency?: string
   agreements: Agreement[]
   findHs: (text: string) => void
   set: (part: Partial<Line>) => void
@@ -81,6 +119,7 @@ function LineRow({
       </Td>
       <Td>{textCell(l.quantity, v => set({ quantity: v }), 70, '', exo, 'QTY')}</Td>
       <Td>{textCell(l.uom, v => set({ uom: v.toUpperCase() }), 56, 'KGM', exo, 'UNIT')}</Td>
+      <Td style={numTd}>{priceOf(l)}</Td>
       <Td>{textCell(l.customs_value, v => set({ customs_value: v }), 100, '', exo, 'CUSTOMS VALUE')}</Td>
       <Td>
         <Preference at={l.preference || 'NONE'} agreements={agreements} set={preference => set({ preference })} />
@@ -90,8 +129,8 @@ function LineRow({
           {links > 0 && <Sign name="hyperlink" />} {links > 0 ? links : '+ LINK'}
         </Btn>
       </Td>
-      <Td style={numTd}>{taxOf(l, 'DUTY') != null ? money(taxOf(l, 'DUTY')) : ''}</Td>
-      <Td style={numTd}>{taxOf(l, 'VAT') != null ? money(taxOf(l, 'VAT')) : ''}</Td>
+      {!isEcd && <Due l={l} type="DUTY" currency={currency} />}
+      {!isEcd && <Due l={l} type="VAT" currency={currency} />}
       <Td>
         <Btn small variant="ghost" color={C.red} onClick={onRemove} title="REMOVE">
           ✕
@@ -143,21 +182,7 @@ export function DeclarationLines({ m, dec, change }: { m: Customs; dec: Dec; cha
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
             <tr>
-              {[
-                '#',
-                'HS CODE',
-                'SOURCE',
-                'DESCRIPTION',
-                'ORIGIN',
-                'QTY',
-                'UNIT',
-                'CUSTOMS VALUE',
-                'PREFERENCE',
-                'INVOICE LINES',
-                'DUTY',
-                'VAT',
-                '',
-              ].map(h => (
+              {headsOf(isEcd).map(h => (
                 <Th key={h}>{h}</Th>
               ))}
             </tr>
@@ -169,6 +194,7 @@ export function DeclarationLines({ m, dec, change }: { m: Customs; dec: Dec; cha
                   l={l}
                   i={i}
                   isEcd={isEcd}
+                  currency={dec.tax_currency}
                   agreements={m.home?.agreements || []}
                   findHs={m.hs.find}
                   set={part => change(d => withLine(d, i, part))}
@@ -181,7 +207,7 @@ export function DeclarationLines({ m, dec, change }: { m: Customs; dec: Dec; cha
                 {open === i && (
                   <tr>
                     <td
-                      colSpan={13}
+                      colSpan={headsOf(isEcd).length}
                       style={{
                         paddingBlock: '6px 12px',
                         paddingInline: '34px 10px',
@@ -206,10 +232,7 @@ export function DeclarationLines({ m, dec, change }: { m: Customs; dec: Dec; cha
           + ADD LINE
         </Btn>
       </div>
-      <div style={{ fontFamily: exo, fontSize: 12, color: C.faint, marginTop: 12, lineHeight: 1.6 }}>
-        Duty and VAT are estimates: duty comes from the organization's own rate for the HS code, then the country
-        tariff; an agreement counts as zero duty only where that is confirmed; VAT is 14% of value plus duty.
-      </div>
+      <Taxes dec={dec} />
     </>
   )
 }

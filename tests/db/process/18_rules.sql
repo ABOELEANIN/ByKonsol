@@ -30,6 +30,22 @@ update cst.declaration_tax x set is_estimate = false, amount = 60 from cst.decla
 update cst.declaration_line set customs_value = 1000 where declaration_id = t.id('d_tax');
 select t.ok('duty', 'a new estimate answers for how many lines', cst.fn_estimate_taxes(t.id('d_tax'), 10) = 2);
 select t.ok('duty', 'and leaves what customs really asked', t.taxes('D-TAX') = '1 DUTY 500.00 10.0 60.00 real, 1 VAT 550.00 14.0 60.00 real, 2 DUTY 1000.00 0.0 0.00, 2 VAT 1000.00 10.0 100.00', t.taxes('D-TAX'));
+-- An export pays no import duty and its VAT rate is zero; an import is asked in the currency of customs
+create function t.due(no text) returns text language sql stable as $$
+  select string_agg(x ->> 'tax_type' || ' ' || coalesce(x ->> 'due', '?'), ', ' order by x ->> 'tax_type') from cst.declaration d cross join jsonb_array_elements(public.fn_cst_declaration_get(d.id) -> 'lines' -> 0 -> 'taxes') x where d.declaration_no = no $$;
+do $$ declare v jsonb := jsonb_build_array(jsonb_build_object('hs_code', '110100', 'description', 'Flour', 'quantity', 10, 'uom', 'KG', 'customs_value', 500)); begin
+  execute t.declaration_sql('D-FX', jsonb_build_object('currency', 'USD', 'fx_rate', 48.5, 'lines', v));
+  execute t.declaration_sql('D-NOFX', jsonb_build_object('currency', 'USD', 'fx_rate', null, 'lines', v)); end $$;
+select t.ok('duty', 'duty and VAT of an import in the currency of customs', t.due('D-FX') = 'DUTY 2425.00, VAT 3734.50', t.due('D-FX'));
+select t.ok('duty', 'not known without an exchange rate', t.due('D-NOFX') = 'DUTY ?, VAT ?', t.due('D-NOFX'));
+select t.ok('duty', 'and the list of declarations says the same', (select duty = 2425 and taxes_total = 6159.5 and tax_currency = 'EGP' from cst.v_declaration_list where declaration_no = 'D-FX') and (select duty is null from cst.v_declaration_list where declaration_no = 'D-NOFX'));
+update cst.declaration_tax x set is_estimate = false from cst.declaration_line l join cst.declaration d on d.id = l.declaration_id where l.id = x.line_id and d.declaration_no = 'D-NOFX' and x.tax_type = 'DUTY';
+alter table cst.declaration disable trigger user;
+update cst.declaration set direction = 'EXPORT', regime = 'EXPORT' where declaration_no in ('D-FX', 'D-NOFX');
+alter table cst.declaration enable trigger user;
+select t.ok('duty', 'an export gets no estimate', (select sum(cst.fn_estimate_taxes(id)) from cst.declaration where declaration_no in ('D-FX', 'D-NOFX')) = 0 and t.taxes('D-FX') is null, t.taxes('D-FX'));
+select t.ok('duty', 'what customs really asked stays', t.taxes('D-NOFX') = '1 DUTY 500.00 10.0 50.00 real', t.taxes('D-NOFX'));
+delete from cst.declaration where declaration_no in ('D-FX', 'D-NOFX');
 select t.refused('duty', 'an estimate for a declaration that does not exist', format('select cst.fn_estimate_taxes(%L, 14)', gen_random_uuid()), 'Declaration not found');
 
 -- Versions of a recipe

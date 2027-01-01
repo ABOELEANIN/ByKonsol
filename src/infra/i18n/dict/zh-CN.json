@@ -1075,6 +1075,8 @@
   "EVAPORATION LOSS": "蒸发损耗",
   "EVERY MyLogistics DOCUMENT. TICK A BOX TO PUBLISH A WHOLE DOCUMENT OR ONE SECTION": "所有 MyLogistics 文档。勾选方框即可发布整个文档或单个章节",
   "EX-WORKS VALUE": "出厂价值",
+  "Exported goods pay no import duty and their VAT rate is zero. Some goods have an export duty; the app does not work it out.": "出口货物不缴纳进口关税，增值税税率为零。部分货物须缴纳出口关税，应用不计算该关税。",
+  "Enter the exchange rate to see duty and VAT in the currency of customs.": "请输入汇率，以海关使用的货币查看关税和增值税。",
   "EXCHANGE RATE": "汇率",
   "EXIT MOBILE VIEW": "退出移动视图",
   "EXPENSE": "费用",

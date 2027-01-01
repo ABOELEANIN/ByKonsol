@@ -1075,6 +1075,8 @@
   "EVAPORATION LOSS": "蒸発ロス",
   "EVERY MyLogistics DOCUMENT. TICK A BOX TO PUBLISH A WHOLE DOCUMENT OR ONE SECTION": "MyLogistics のすべての文書。チェックを入れると文書全体または1つのセクションを公開します",
   "EX-WORKS VALUE": "工場渡し価額",
+  "Exported goods pay no import duty and their VAT rate is zero. Some goods have an export duty; the app does not work it out.": "輸出貨物には輸入関税がかからず、付加価値税率はゼロです。一部の貨物には輸出関税がありますが、アプリは計算しません。",
+  "Enter the exchange rate to see duty and VAT in the currency of customs.": "税関の通貨で関税と付加価値税を表示するには、為替レートを入力してください。",
   "EXCHANGE RATE": "為替レート",
   "EXIT MOBILE VIEW": "モバイル表示を終了",
   "EXPENSE": "費用",

@@ -1075,6 +1075,8 @@
   "EVAPORATION LOSS": "वाष्पीकरण हानि",
   "EVERY MyLogistics DOCUMENT. TICK A BOX TO PUBLISH A WHOLE DOCUMENT OR ONE SECTION": "MyLogistics के सभी दस्तावेज़। पूरा दस्तावेज़ या एक खंड प्रकाशित करने के लिए बॉक्स पर टिक करें",
   "EX-WORKS VALUE": "एक्स-वर्क्स मूल्य",
+  "Exported goods pay no import duty and their VAT rate is zero. Some goods have an export duty; the app does not work it out.": "निर्यात किए गए माल पर आयात शुल्क नहीं लगता और उनकी वैट दर शून्य है। कुछ माल पर निर्यात शुल्क लगता है; ऐप उसकी गणना नहीं करता।",
+  "Enter the exchange rate to see duty and VAT in the currency of customs.": "सीमा शुल्क की मुद्रा में शुल्क और वैट देखने के लिए विनिमय दर दर्ज करें।",
   "EXCHANGE RATE": "विनिमय दर",
   "EXIT MOBILE VIEW": "मोबाइल व्यू से बाहर निकलें",
   "EXPENSE": "व्यय",
