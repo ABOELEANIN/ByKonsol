@@ -7,6 +7,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- ICON LIBRARY shows its icons in groups that open and close. The new page APP GRAPHICS SETTINGS does the same for the pictures of My MAP, the 3D models, the logos and the flags. The Portal Super Admin can replace each picture of My MAP there.
+- On My MAP, Load type and Equipment are lists with the picture, the code and the name of each line. The module narrows the load types, and the load type narrows the equipment.
 - An organization that works with the app shows (MNL), (FZN) or (EZN) behind its own name on every page and on My MAP, from its operating regime in COMPANY PROFILE.
 - ICON LIBRARY shows its icons in groups that open and close. The new page APP GRAPHICS SETTINGS does the same for the pictures of My MAP, the 3D models, the logos and the flags. The Portal Super Admin can replace each picture of My MAP there.
 - On My MAP, Load type and Equipment are lists with the picture, the code and the name of each line. The module narrows the load types, and the load type narrows the equipment.
