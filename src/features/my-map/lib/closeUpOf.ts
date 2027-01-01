@@ -89,11 +89,13 @@ function weight(s: Ship) {
 const labelOf = (s: Ship) =>
   [boxesOf(s.equipment).length && s.equipment?.slice(1, -1), weight(s)].filter(Boolean).join(' · ')
 
-/** The types of its containers; by air how much it is, and the weight that is written on its pallet */
-const seaOrAir = (s: Ship) =>
-  s.mode === 'AIR'
-    ? { bulk: Math.round((s.gross_kg || 0) / 1500), written: s.gross_kg ? weight(s) : undefined }
-    : { boxes: boxesOf(s.equipment) }
+/** The types of its containers or ULDs; by air how much it is, and the weight that is written on its first pallet or ULD */
+const seaOrAir = (s: Ship) => ({
+  boxes: boxesOf(s.equipment),
+  ...(s.mode === 'AIR' && {
+    ...{ bulk: Math.round((s.gross_kg || 0) / 1500), written: s.gross_kg ? weight(s) : undefined },
+  }),
+})
 
 /** By road: in a container, or poured in without any packages */
 function packOf(s: Ship): 'CONTAINER' | 'BULK' | undefined {

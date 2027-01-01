@@ -1,43 +1,19 @@
 // My MAP close-up: how each load type is shown (owner, 29 December 2026). FCL: its containers, each of its own type. LCL
 // is one pallet in a container and CNS several. LTL is one pallet and GRP several, in a closed trailer on the road and
 // without it at a port or site.
-import { feetOf, pictureFile, unitName } from '@/shared/lib/unitPictures'
+import { unitModel } from '@/shared/lib/unitModels'
+import { feetOf, unitName } from '@/shared/lib/unitPictures'
 import type { RealModel } from './realModels'
 import type { Group, Obj3D, StdMat, Three } from './three-types'
 
 export const PALLET_MODEL = 'cargo-pallet'
-/** The kinds of containers by length: the owner's model and how much higher and longer than the model they are */
-const TYPES: Record<string, { model: string; high?: number; long?: number }> = {
-  '20GP': { model: 'cargo-container-20' },
-  '40GP': { model: 'cargo-container-40' },
-  '40HC': { model: 'cargo-container-40', high: 2.9 / 2.6 },
-  '45HC': { model: 'cargo-container-40', high: 2.9 / 2.6, long: 13.7 / 12.2 },
-  '20OT': { model: 'cargo-container-20-open-top' },
-  '40OT': { model: 'cargo-container-40-open-top' },
-  '20RF': { model: 'cargo-container-20-reefer' },
-  '40RF': { model: 'cargo-container-reefer' },
-  '20FR': { model: 'cargo-container-20-flat' },
-  '40FR': { model: 'cargo-container-flat' },
-  '20TK': { model: 'cargo-container-tank' },
-}
-/** Length in metres of the containers that no model shows as they are */
-const LONG: Record<number, number> = { 10: 2.99, 30: 9.13, 45: 13.72, 53: 16.15 }
-/** A container of Master Data, such as CNDYPW-45BI, looks like the nearest of these types, at its own length and height */
-function typeOf(code: string) {
-  const name = TYPES[code] ? undefined : unitName(code)
-  const type = TYPES[name ? pictureFile(name).replace('container-', '').toUpperCase() : code]
-  if (!type || !name) return type
-  const feet = feetOf(code)
-  return {
-    model: type.model,
-    high: code.endsWith('20HC') ? 2.9 / 2.6 : type.high,
-    long: LONG[feet] && LONG[feet] / (feet < 40 ? 6.06 : 12.2),
-  }
-}
-/** One type for each container of a shipment, from the equipment behind its number: (2/CNDYGP-20ST, 1/CNDYGP-40HC) */
+/** The containers and ULDs of Master Data; the model of 40 ft is not a high one */
+const isBox = (code: string) => !!unitName(code)
+const highOf = (code: string) => (/^CNDYGP-[24]0HC$/.test(code) ? 2.9 / 2.6 : 1)
+/** One type for each container or ULD of a shipment, from the equipment behind its number: (2/CNDYGP-20ST, 1/CNDYGP-40HC) */
 export const boxesOf = (equipment: string | null | undefined) =>
   [...(equipment || '').matchAll(/(\d+)\/([A-Z0-9-]+)/g)].flatMap(([, n, code]) =>
-    typeOf(code) ? Array<string>(Math.min(+n, 60)).fill(code) : [],
+    isBox(code) ? Array<string>(Math.min(+n, 60)).fill(code) : [],
   )
 
 type Loaded = { load?: string | null }
@@ -46,12 +22,12 @@ const opened = (c: Loaded | null, box?: string) =>
   c?.load === 'LCL' ? 'open-lcl' : c?.load === 'CNS' ? (feetOf(box) >= 30 ? 'open-cns-40' : 'open-cns') : undefined
 /** The container a shipment is in, when it is known: seen through for LCL and CNS, else as its type looks */
 export const containerOf = (c: Loaded | null, box?: string) =>
-  opened(c, box) ?? (c && box && typeOf(box) ? box : undefined)
+  opened(c, box) ?? (c && box && isBox(box) ? box : undefined)
 /** The owner's containers with clear walls */
 const clearOf = (name: string) => (name === 'open-cns-40' ? 'container-clear-40hc' : 'container-clear-20')
 /** The model files a container is made from */
 export const filesOf = (name: string) =>
-  name.startsWith('open-') ? [clearOf(name), PALLET_MODEL] : [typeOf(name)?.model ?? name]
+  name.startsWith('open-') ? [clearOf(name), PALLET_MODEL] : [isBox(name) ? unitModel(unitName(name)!) : name]
 /** These take the room of two places in a yard */
 export const isLong = (name: string | undefined) => feetOf(name) >= 30 || !!name?.endsWith('-40')
 /** By sea in containers: they go on a ship for containers */
@@ -168,14 +144,20 @@ function container(T: Three, name: string, pallet: RealModel, clear?: RealModel)
   return { name, scene, slots: [], size: clear?.size ?? [W, H, long] }
 }
 
-/** The owner's container, as high and long as this type is */
+/** The owner's container or ULD, as high as this type is */
 function typed(T: Three, name: string, model: RealModel): RealModel {
-  const { high = 1, long = 1 } = typeOf(name)
   const scene: Group = new T.Group()
   scene.add(model.scene.clone())
-  scene.children[0].scale.set(1, high, long)
+  scene.children[0].scale.set(1, highOf(name), 1)
   const [w, h, l] = model.size
-  return { name, scene, slots: [], size: [w, h * high, l * long] }
+  const feet = feetOf(name)
+  // open doors stand out beyond its place
+  return {
+    name,
+    scene,
+    slots: [],
+    size: feet ? [Math.min(w, 2.6), h * highOf(name), Math.min(l, feet * 0.305)] : [w, h, l],
+  }
 }
 
 /** Adds the containers that the cargo of a close-up needs to its models */

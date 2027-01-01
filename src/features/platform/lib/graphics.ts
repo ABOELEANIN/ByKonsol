@@ -1,5 +1,6 @@
 // What APP GRAPHICS SETTINGS lists: every picture of the app that is not an icon, in groups.
 import { graphicPicture, MAP_PICTURES, NEEDED_PICTURES, ownGraphic } from '@/shared/lib/mapPictures'
+import { unitModel } from '@/shared/lib/unitModels'
 import type { Vehicles } from '@/shared/lib/vehicles'
 import { ALSO, FLAGS, LOGOS, MODELS } from './graphicFiles'
 import type { Group } from './groups'
@@ -38,12 +39,18 @@ const needed = Object.entries(NEEDED_PICTURES).map(([name, { label }]) => ({
 
 /** `uploaded` tells whether the Portal Super Admin gave a picture of his own: then it is no longer missing. */
 export function graphicGroups(uploaded: (own: string) => boolean, all: Vehicles | null = null): Group<Graphic>[] {
-  const list = libraryVehicles(all).filter(v => !isContainerOrUld(v)) // these travel in something: no picture on the map
-  const onMap = list.map((v): Graphic => {
-    const needed = !v.drawn && !uploaded(ownGraphic(v.name))
-    return { ...ofMap(v.name), vehicle: v, needed, ...(v.drawn ? {} : { file: undefined }) }
-  })
-  const models = list.filter(v => v.drawn).map((v): Graphic => ({ ...model(v.name), vehicle: v }))
+  const list = libraryVehicles(all)
+  // a container or ULD travels in something: it has no picture on the map
+  const onMap = list
+    .filter(v => !isContainerOrUld(v))
+    .map((v): Graphic => {
+      const needed = !v.drawn && !uploaded(ownGraphic(v.name))
+      return { ...ofMap(v.name), vehicle: v, needed, ...(v.drawn ? {} : { file: undefined }) }
+    })
+  const models = list
+    .filter(v => v.drawn)
+    .map((v): Graphic => ({ ...model(unitModel(v.name)), name: v.name, vehicle: v }))
+  const shown = new Set(list.map(v => unitModel(v.name)))
   const inClasses = (items: Graphic[]) => vehicleGroups(all, items, g => g.vehicle!)
   return [
     {
@@ -69,7 +76,10 @@ export function graphicGroups(uploaded: (own: string) => boolean, all: Vehicles 
       inner: [
         ...MODELS.map(([title, kind, names]) => ({
           title,
-          items: [...names.split(' ').map(n => `${kind}-${n}`), ...(ALSO[title] ?? [])].map(model),
+          // a container stands under its code when Master Data has it
+          items: [...names.split(' ').map(n => `${kind}-${n}`), ...(ALSO[title] ?? [])]
+            .filter(n => !shown.has(n))
+            .map(model),
         })),
         ...inClasses(models),
       ],

@@ -487,6 +487,14 @@ describe('the real models', () => {
     expect(gone).toEqual([])
   })
 
+  it('a container and a ULD are their own models, and stand nowhere else', () => {
+    const boxes = ['CNDYGP-45HC', 'ULPPMC-MDQA']
+    for (const more of [{ type: 'place' as const, kind: 'PORT' }, { vtype: 'General cargo' }]) {
+      const st = stageOf(openReal(spec({ ...more, cargo: [{ ...cargo('A', 2), load: 'FCL', boxes }] }), here))
+      expect(st.skins.filter(k => k.ref === 'A').map(k => k.load)).toEqual(boxes)
+    }
+  })
+
   it('each load type stands in its place, on the way and at a port, also from simple shapes', () => {
     const load = (ref: string, load: string, mode: string, more = {}) => ({ ...cargo(ref, 1, mode), load, ...more })
     const all = [
