@@ -136,9 +136,9 @@ supersedes it.
 | [0128](0128-advice-on-weight-and-volume.md)                          | Advice on weight and volume of the goods, never a refusal                                                                           | Accepted |
 | [0128](0128-one-card-for-each-kind-of-setting.md)                    | Settings of one kind stand in one card                                                                                              | Accepted |
 | [0129](0129-two-blocks-of-the-side-menu-close.md)                    | The modules and the signed-in person are closed blocks of the side menu                                                             | Accepted |
-| [0131](0131-cargo-weight-of-every-truck.md)                          | Every truck of a booking has its cargo weight                                                                                       | Accepted |
 | [0130](0130-my-account-settings.md)                                  | MY ACCOUNT SETTINGS holds the cards of the person                                                                                   | Accepted |
 | [0131](0131-my-map-draws-the-vehicles-of-a-shipment.md)              | My MAP draws the vehicles of a shipment by their variant codes                                                                      | Accepted |
 | [0132](0132-every-container-has-its-place-and-number.md)             | Every container of a shipment has its place and its number in the close-up                                                          | Accepted |
+| [0133](0133-cargo-weight-of-every-truck.md)                          | Every truck of a booking has its cargo weight                                                                                       | Accepted |
 
 Template: copy [`template.md`](template.md).

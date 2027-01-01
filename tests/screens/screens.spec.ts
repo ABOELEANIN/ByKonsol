@@ -5692,7 +5692,7 @@ test('a booking is requested blank, the service provider fills it in, and My MAP
   const { shipments } = await (await onMap).json()
   expect(shipments.find((s: { id: string }) => s.id === id)).toMatchObject({ is_sample: false, carrier_name: 'Star 7' })
 
-  // by truck, each truck says what it carries; the form adds them up beside the weight of the shipment (docs/adr/0131)
+  // by truck, each truck says what it carries; the form adds them up beside the weight of the shipment (docs/adr/0133)
   screenSql(`set session_replication_role = replica;
     insert into md.mot (tenant_id, row_key, mot_code, mtc_code) select tenant_id, 'FTL', 'FTL', 'IRF' from public.shipments where id = '${id}' on conflict do nothing;
     update public.shipments set mot_code = 'FTL' where id = '${id}';
