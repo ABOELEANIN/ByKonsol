@@ -15569,5 +15569,6 @@
   "Enter the number of the mandate": "Vekâlet numarasını girin",
   "A mandate with this number is there already": "Bu numaralı bir vekâlet zaten var",
   "Export {a}: its local share is {b} %, the programme asks for {c} %": "İhracat {a}: yerli payı % {b}, program % {c} istiyor",
-  "The local share is above 0 and up to 100": "Yerli pay 0'dan büyük ve en fazla 100'dür"
+  "The local share is above 0 and up to 100": "Yerli pay 0'dan büyük ve en fazla 100'dür",
+  "+ NEW MANDATE": "+ YENİ VEKÂLET"
 }

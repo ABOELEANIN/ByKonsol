@@ -15569,5 +15569,6 @@
   "Enter the number of the mandate": "위임장 번호를 입력하세요",
   "A mandate with this number is there already": "이 번호의 위임장이 이미 있습니다",
   "Export {a}: its local share is {b} %, the programme asks for {c} %": "수출 {a}: 국내 비율은 {b} %이며 프로그램은 {c} %를 요구합니다",
-  "The local share is above 0 and up to 100": "국내 비율은 0보다 크고 100 이하입니다"
+  "The local share is above 0 and up to 100": "국내 비율은 0보다 크고 100 이하입니다",
+  "+ NEW MANDATE": "+ 새 위임장"
 }

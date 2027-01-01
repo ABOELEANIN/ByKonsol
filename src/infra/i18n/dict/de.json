@@ -15569,5 +15569,6 @@
   "Enter the number of the mandate": "Geben Sie die Nummer der Vollmacht ein",
   "A mandate with this number is there already": "Eine Vollmacht mit dieser Nummer gibt es schon",
   "Export {a}: its local share is {b} %, the programme asks for {c} %": "Ausfuhr {a}: Ihr inländischer Anteil beträgt {b} %, das Programm verlangt {c} %",
-  "The local share is above 0 and up to 100": "Der inländische Anteil liegt über 0 und höchstens bei 100"
+  "The local share is above 0 and up to 100": "Der inländische Anteil liegt über 0 und höchstens bei 100",
+  "+ NEW MANDATE": "+ NEUE VOLLMACHT"
 }

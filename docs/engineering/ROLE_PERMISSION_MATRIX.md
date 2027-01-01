@@ -172,6 +172,7 @@ Empty: nobody.
 | cst.bom_use                                  | SL      |      |        |        |
 | cst.books_entry                              | SL      |      |        |        |
 | cst.books_file                               | SL      |      |        |        |
+| cst.broker_mandate                           | SL      |      |        |        |
 | cst.charge_rule                              | SL      |      |        |        |
 | cst.claim                                    | SL      |      |        |        |
 | cst.claim_event                              | SL      |      |        |        |

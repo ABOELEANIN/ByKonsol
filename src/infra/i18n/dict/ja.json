@@ -15569,5 +15569,6 @@
   "Enter the number of the mandate": "委任状の番号を入力してください",
   "A mandate with this number is there already": "この番号の委任状はすでにあります",
   "Export {a}: its local share is {b} %, the programme asks for {c} %": "輸出 {a}：国内割合は {b} %、制度が求める割合は {c} % です",
-  "The local share is above 0 and up to 100": "国内割合は 0 より大きく 100 以下です"
+  "The local share is above 0 and up to 100": "国内割合は 0 より大きく 100 以下です",
+  "+ NEW MANDATE": "+ 新しい委任状"
 }

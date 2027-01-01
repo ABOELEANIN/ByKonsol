@@ -15569,5 +15569,6 @@
   "Enter the number of the mandate": "Saisissez le numéro du mandat",
   "A mandate with this number is there already": "Un mandat avec ce numéro existe déjà",
   "Export {a}: its local share is {b} %, the programme asks for {c} %": "Exportation {a} : sa part locale est de {b} %, le programme demande {c} %",
-  "The local share is above 0 and up to 100": "La part locale est supérieure à 0 et au plus 100"
+  "The local share is above 0 and up to 100": "La part locale est supérieure à 0 et au plus 100",
+  "+ NEW MANDATE": "+ NOUVEAU MANDAT"
 }

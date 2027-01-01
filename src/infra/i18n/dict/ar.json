@@ -15569,5 +15569,6 @@
   "Enter the number of the mandate": "أدخل رقم التفويض",
   "A mandate with this number is there already": "يوجد بالفعل تفويض بهذا الرقم",
   "Export {a}: its local share is {b} %, the programme asks for {c} %": "التصدير {a}: نسبته المحلية {b} ٪، والبرنامج يطلب {c} ٪",
-  "The local share is above 0 and up to 100": "النسبة المحلية أكبر من 0 وحتى 100"
+  "The local share is above 0 and up to 100": "النسبة المحلية أكبر من 0 وحتى 100",
+  "+ NEW MANDATE": "+ تفويض جديد"
 }

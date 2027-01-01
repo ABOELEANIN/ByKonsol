@@ -15569,5 +15569,6 @@
   "Enter the number of the mandate": "अधिकार-पत्र की संख्या दर्ज करें",
   "A mandate with this number is there already": "इस संख्या का अधिकार-पत्र पहले से है",
   "Export {a}: its local share is {b} %, the programme asks for {c} %": "निर्यात {a}: इसका स्थानीय हिस्सा {b} % है, कार्यक्रम {c} % माँगता है",
-  "The local share is above 0 and up to 100": "स्थानीय हिस्सा 0 से अधिक और 100 तक होता है"
+  "The local share is above 0 and up to 100": "स्थानीय हिस्सा 0 से अधिक और 100 तक होता है",
+  "+ NEW MANDATE": "+ नया अधिकार-पत्र"
 }

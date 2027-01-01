@@ -15569,5 +15569,6 @@
   "Enter the number of the mandate": "Введите номер доверенности",
   "A mandate with this number is there already": "Доверенность с этим номером уже есть",
   "Export {a}: its local share is {b} %, the programme asks for {c} %": "Экспорт {a}: местная доля {b} %, программа требует {c} %",
-  "The local share is above 0 and up to 100": "Местная доля больше 0 и не более 100"
+  "The local share is above 0 and up to 100": "Местная доля больше 0 и не более 100",
+  "+ NEW MANDATE": "+ НОВАЯ ДОВЕРЕННОСТЬ"
 }

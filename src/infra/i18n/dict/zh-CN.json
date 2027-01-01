@@ -15569,5 +15569,6 @@
   "Enter the number of the mandate": "请输入委托书编号",
   "A mandate with this number is there already": "已存在此编号的委托书",
   "Export {a}: its local share is {b} %, the programme asks for {c} %": "出口 {a}：本地占比为 {b} %，计划要求 {c} %",
-  "The local share is above 0 and up to 100": "本地占比须大于 0 且不超过 100"
+  "The local share is above 0 and up to 100": "本地占比须大于 0 且不超过 100",
+  "+ NEW MANDATE": "+ 新建委托书"
 }
