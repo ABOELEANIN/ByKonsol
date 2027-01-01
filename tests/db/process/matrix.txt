@@ -1569,3 +1569,59 @@ Say how far the UCRD number is | again | again: the same UCRD status twice is on
 Say how far the UCRD number is | breaks off halfway | halfway: say how far the UCRD number is: nothing of it stays
 Say how far the UCRD number is | works afterwards | afterwards: the UCRD number waits for an approval
 Say how far the UCRD number is | history | who did it: say how far the UCRD number is
+Prepare a settlement application | works | works: a prepared application leaves OPEN STEPS and shows what it asks for
+Prepare a settlement application | wrong input | wrong input: an application without an export
+Prepare a settlement application | no right | no right: an auditor prepares a settlement application
+Prepare a settlement application | two at once | two at once: two people prepare one settlement application for an export
+Prepare a settlement application | again | again: a draft saved twice is one application with each export once
+Prepare a settlement application | breaks off halfway | halfway: prepare a settlement application: nothing of it stays
+Prepare a settlement application | works afterwards | afterwards: prepare a settlement application
+Prepare a settlement application | history | who did it: prepare a settlement application
+Send a settlement application to customs | works | works: what customs has is submitted and still open
+Send a settlement application to customs | wrong input | wrong input: an application sent without its number
+Send a settlement application to customs | no right | no right: an auditor sends a settlement application
+Send a settlement application to customs | two at once | two at once: two people send a settlement application once
+Send a settlement application to customs | again | again: an application is sent to customs once
+Send a settlement application to customs | breaks off halfway | halfway: send a settlement application to customs: nothing of it stays
+Send a settlement application to customs | works afterwards | afterwards: send a settlement application to customs
+Send a settlement application to customs | history | who did it: send a settlement application to customs
+Record the release of customs | works | works: customs released 8,000 kg
+Record the release of customs | wrong input | wrong input: a release letter without its paper
+Record the release of customs | no right | no right: who only prepares records the release of customs
+Record the release of customs | two at once | two at once: two people record a release of customs once
+Record the release of customs | again | again: a release is recorded once
+Record the release of customs | breaks off halfway | halfway: record the release of customs: nothing of it stays
+Record the release of customs | works afterwards | afterwards: record the release of customs
+Record the release of customs | history | who did it: record the release of customs
+Open a release of customs again | works | works: opened again it waits for customs
+Open a release of customs again | wrong input | wrong input: a release opened again without a reason
+Open a release of customs again | no right | no right: who only prepares opens a release again
+Open a release of customs again | two at once | two at once: two people open a release of customs again once
+Open a release of customs again | again | again: a release is opened again once
+Open a release of customs again | breaks off halfway | halfway: open a release of customs again: nothing of it stays
+Open a release of customs again | works afterwards | afterwards: open a release of customs again
+Open a release of customs again | history | who did it: open a release of customs again
+Withdraw a settlement application | works | works: a withdrawn application frees its exports
+Withdraw a settlement application | wrong input | wrong input: an application withdrawn without a reason
+Withdraw a settlement application | no right | no right: an auditor withdraws a settlement application
+Withdraw a settlement application | two at once | two at once: two people withdraw a settlement application once
+Withdraw a settlement application | again | again: an application is withdrawn once
+Withdraw a settlement application | breaks off halfway | halfway: withdraw a settlement application: nothing of it stays
+Withdraw a settlement application | works afterwards | afterwards: withdraw a settlement application
+Withdraw a settlement application | history | who did it: withdraw a settlement application
+Record goods with a subcontractor | works | works: goods with a subcontractor stay in the customs balance
+Record goods with a subcontractor | wrong input | wrong input: more goods to a subcontractor than are here
+Record goods with a subcontractor | no right | no right: an auditor sends goods to a subcontractor
+Record goods with a subcontractor | two at once | two at once: two people do not send the same goods to a subcontractor
+Record goods with a subcontractor | again | again: the same goods do not go out twice
+Record goods with a subcontractor | breaks off halfway | halfway: record goods with a subcontractor: nothing of it stays
+Record goods with a subcontractor | works afterwards | afterwards: record goods with a subcontractor
+Record goods with a subcontractor | history | who did it: record goods with a subcontractor
+Take back a movement of a subcontractor | works | works: the goods are outside again
+Take back a movement of a subcontractor | wrong input | wrong input: a movement taken back without a reason
+Take back a movement of a subcontractor | no right | no right: an auditor takes back a movement
+Take back a movement of a subcontractor | two at once | two at once: two people take a movement of a subcontractor back once
+Take back a movement of a subcontractor | again | again: a movement is taken back once
+Take back a movement of a subcontractor | breaks off halfway | halfway: take back a movement of a subcontractor: nothing of it stays
+Take back a movement of a subcontractor | works afterwards | afterwards: take back a movement of a subcontractor
+Take back a movement of a subcontractor | history | who did it: take back a movement of a subcontractor

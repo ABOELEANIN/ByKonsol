@@ -298,8 +298,12 @@ Empty: nobody.
 | cst.settlement_payment                       | SL      |      |        |        |
 | cst.shipment_authorization                   | SLDI    |      |        |        |
 | cst.shipment_customs                         | SL      |      |        |        |
+| cst.subcontract_move                         | SLDI    |      |        |        |
 | cst.support_programme                        | SLX     |      |        |        |
 | cst.support_rate                             | SLX     |      |        |        |
+| cst.tad_application                          | SLDI    |      |        |        |
+| cst.tad_application_export                   | SLDI    |      |        |        |
+| cst.tad_application_line                     | SLDI    |      |        |        |
 | cst.trade_programme                          | SLDIXOU |      |        |        |
 | cst.trademark                                | SL      |      |        |        |
 | cst.trademark_rate                           | SLX     |      |        |        |

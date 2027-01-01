@@ -113,7 +113,8 @@ export function ListTable({ heads, list, file, ownFile, children }: ListProps) {
           </Btn>
         )}
       </div>
-      <div style={{ overflowX: 'auto' }}>
+      {/* without headings to press, the arrow keys need a stop here to scroll a wide table */}
+      <div style={{ overflowX: 'auto' }} tabIndex={rows.length > 1 ? undefined : 0}>
         <table ref={m.table} style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
             <tr>

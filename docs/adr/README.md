@@ -106,5 +106,6 @@ supersedes it.
 | [0098](0098-no-data-is-typed-twice.md)                               | No data is typed twice, and a submitted declaration keeps its values                                                            | Accepted |
 | [0099](0099-how-and-why-goods-leave.md)                              | How and why goods leave the country                                                                                             | Accepted |
 | [0100](0100-the-ucrd-before-the-booking.md)                          | The UCRD number before the booking, and the papers after it                                                                     | Accepted |
+| [0101](0101-temporary-admission-until-customs-releases-it.md)        | Temporary admission stays open until customs releases it                                                                        | Accepted |
 
 Template: copy [`template.md`](template.md).

@@ -8346,16 +8346,26 @@ test('reports: temporary admission between two days, on the screen, as a file an
     ...{ ...PLACES, decl_type: 'ICD', regime: 'TEMP_ADMISSION', declaration_no: no, acid_no: '1234567890123456789' },
     lines: [{ item_code: no, hs_code: '110100', description: 'Flour', quantity: 40, uom: 'KG', customs_value: 1000 }],
   }
-  screenSql(`select goods_services.ensure_item_types(core.tenant_org(tenant_id)) from public.users where username = 'manager';
+  screenSql(`insert into public.modules (code, name, direction, scope, family)
+      select 'TAD', 'Temporary admission', 'INBOUND', 'FOREIGN', 'COMPLIANCE' where not exists (select 1 from public.modules where code::text = 'TAD');
+    select goods_services.ensure_item_types(core.tenant_org(tenant_id)) from public.users where username = 'manager';
     insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status)
       select core.tenant_org(tenant_id), '${no}', 'Flour', 'UNSORTED', 'KG', 'DRAFT' from public.users where username = 'manager';
     insert into goods_services.site (organization_uid, site_code, name_ar, customs_regime)
       select core.tenant_org(tenant_id), '${no}', 'Factory', 'TEMPORARY_ADMISSION' from public.users where username = 'manager';
     select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false) from public.users where username = 'manager';
-    select public.fn_module_save('CST', true), public.fn_cst_declaration_save('${JSON.stringify(icd)}');
+    select public.fn_module_save('CST', true), public.fn_module_save('TAD', true), public.fn_cst_declaration_save('${JSON.stringify(icd)}');
     select public.fn_cmp_icd_receive(null, (select id from cst.declaration where declaration_no = '${no}'), '${no}') is not null`)
   await signIn(page, 'manager')
   await page.goto('/customs/claims')
+  // the open balance of the import line, before any export
+  await main.getByRole('button', { name: 'TEMPORARY ADMISSION', exact: true }).click()
+  await expect(main.locator('tr', { hasText: `${no} / 1` })).toContainText('40')
+  await main.getByRole('button', { name: 'GOODS GO OUT' }).click()
+  await expect(page.getByRole('dialog', { name: 'GOODS GO TO A SUBCONTRACTOR' })).toContainText('BACK BY')
+  const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze()
+  expect(violations.map(v => v.id)).toEqual([])
+  await main.getByRole('button', { name: 'CANCEL', exact: true }).click()
   await main.getByRole('button', { name: 'REPORTS', exact: true }).click()
   await main.getByLabel('FROM').fill(dayIn(-100))
   await main.getByRole('button', { name: 'SHOW', exact: true }).click()

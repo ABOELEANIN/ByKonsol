@@ -199,7 +199,7 @@ export type Reading = {
   reader: 'PERSON' | 'ASSISTANT'
 }
 export type Home = {
-  on: { CST: boolean; DRW: boolean; EDF: boolean; FNL: boolean }
+  on: { CST: boolean; DRW: boolean; EDF: boolean; FNL: boolean; TAD: boolean }
   two_people: boolean
   /** How many days before a last day the managers get a message; none = no messages */
   notice_days: number[]
@@ -366,6 +366,7 @@ export const STATUSES: Opt[] = [
 export const DEADLINES: Opt[] = [
   { value: 'CUSTODY', label: 'Goods in customs custody' },
   { value: 'GUARANTEE', label: 'Guarantee ends' },
+  { value: 'SUBCONTRACT', label: 'Goods back from a subcontractor' },
   { value: 'ACID', label: 'ACID number ends' },
   { value: 'PERMIT', label: 'Permit or approval ends' },
   { value: 'CLAIM', label: 'Claim' },

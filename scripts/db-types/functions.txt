@@ -860,3 +860,7 @@ fn_file_shipment(p_file uuid)>jsonb
 fn_shipment_scenario(p_shipment uuid)>jsonb
 fn_shipment_scenario_save(p_shipment uuid, p_scenario text)>jsonb
 fn_booking_ucrd_status(p_shipment uuid, p_status text)>jsonb
+fn_tad_home()>jsonb
+fn_tad_apply(p jsonb)>uuid
+fn_tad_step(p jsonb)>void
+fn_tad_subcontract(p jsonb)>bigint

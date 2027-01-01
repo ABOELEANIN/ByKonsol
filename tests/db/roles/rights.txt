@@ -540,8 +540,12 @@ read | cst.settlement_exposure | SL
 read | cst.settlement_payment | SL
 read | cst.shipment_authorization | SLDI
 read | cst.shipment_customs | SL
+read | cst.subcontract_move | SLDI
 read | cst.support_programme | SLX
 read | cst.support_rate | SLX
+read | cst.tad_application | SLDI
+read | cst.tad_application_export | SLDI
+read | cst.tad_application_line | SLDI
 read | cst.trade_programme | SLDIXOU
 read | cst.trademark | SL
 read | cst.trademark_rate | SLX

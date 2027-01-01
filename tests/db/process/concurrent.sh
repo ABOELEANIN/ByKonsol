@@ -692,3 +692,20 @@ q "select t.ok('two at once', 'two people choose the export scenario one after t
 q "insert into ops.shipment_reference (shipment_id, tenant_id, ref_type, ref_value, source) values (t.id('WO-E'), t.id('NILE'), 'UCR', '7777777777777777103', 'MANUAL')" >/dev/null
 twice manager approver "t.wo_ucrd('WO-E', 'CANCELLED')"
 q "select t.ok('two at once', 'two people cancel a UCRD number once', (select u.status = 'CANCELLED' and u.last_no = '7777777777777777103' from ops.shipment_ucrd u where u.shipment_id = t.id('WO-E')) and $(says 'no UCRD number to cancel'), '$(err)')" >/dev/null
+
+# settlement applications and goods with a subcontractor (89_zzzzz_zzzzzzzzz_release.sql)
+twice manager approver "t.rl_apply('{RX-4}')"
+q "select t.ok('two at once', 'two people prepare one settlement application for an export', (select count(*) = 1 from cst.tad_application_export e where e.declaration_id = t.decl('RX-4')) and $(says 'in another draft'), '$(err)')" >/dev/null
+twice manager approver "t.rl_step('RX-4', 'SUBMIT', '{\"no\": \"SA-4\"}')"
+q "select t.ok('two at once', 'two people send a settlement application once', (select sum(l.qty) = 50 from cst.tad_application_line l where l.declaration_id = t.decl('RX-4')) and $(says 'has this application already'), '$(err)')" >/dev/null
+q "select t.rl_paper('RX-4')" >/dev/null
+twice manager approver "t.rl_letter('RX-4')"
+q "select t.ok('two at once', 'two people record a release of customs once', t.rl_state('RX-4') = 'APPROVED' and $(says 'does not wait for customs'), '$(err)')" >/dev/null
+twice manager approver "t.rl_step('RX-4', 'REOPEN', '{\"reason\": \"Race\"}')"
+q "select t.ok('two at once', 'two people open a release of customs again once', t.rl_state('RX-4') = 'SUBMITTED' and $(says 'Only a released application'), '$(err)')" >/dev/null
+twice manager approver "t.rl_step('RX-4', 'WITHDRAW', '{\"reason\": \"Race\"}')"
+q "select t.ok('two at once', 'two people withdraw a settlement application once', t.rl_state('RX-4') = 'WITHDRAWN' and $(says 'does not wait for customs'), '$(err)')" >/dev/null
+twice manager approver "t.rl_sub('OUT', 'CR-1', 600)"
+q "select t.ok('two at once', 'two people do not send the same goods to a subcontractor', (select count(*) = 2 from cst.subcontract_move m where m.qty = 600 and m.kind = 'OUT') and $(says 'Only 350 of this lot'), '$(err)')" >/dev/null
+twice manager approver "t.rl_undo('OUT', 'Race')"
+q "select t.ok('two at once', 'two people take a movement of a subcontractor back once', (select count(*) = 1 from cst.subcontract_move m where m.undone_why = 'Race') and $(says 'already taken back'), '$(err)')" >/dev/null

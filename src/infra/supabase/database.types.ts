@@ -8438,6 +8438,12 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_tad_apply: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
       fn_tad_extension_save: {
         Args: {
           p: JsonInput | null
@@ -8450,6 +8456,10 @@ export type Database = {
           p_note: string | null
         }
         Returns: undefined
+      }
+      fn_tad_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
       }
       fn_tad_machine_move: {
         Args: {
@@ -8493,6 +8503,18 @@ export type Database = {
           p_to: string | null
         }
         Returns: JsonResult
+      }
+      fn_tad_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_tad_subcontract: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
       }
       fn_template_create: {
         Args: {

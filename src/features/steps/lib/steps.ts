@@ -46,6 +46,7 @@ const REMIND: Record<string, string> = {
   START_DECLARATION: 'Start the declaration',
   DECIDE_HS: 'Decide about the HS code that customs accepted',
   EXIT_EVIDENCE: 'Ask for the evidence that the goods left the country',
+  SETTLE_TAD: 'Ask customs to settle goods under temporary admission',
   TAKE_INTO_STOCK: 'Take the unloaded goods into stock on their declaration',
 }
 const ONE: Partial<Record<Kind, string>> = {
@@ -71,6 +72,7 @@ const DAY_PAGES: Record<string, string> = {
   PROGRAMME: '/customs/claims',
   MACHINE: '/customs/claims',
   SOURCE: '/customs/claims',
+  SUBCONTRACT: '/customs/claims?tab=TAD',
   CUSTODY: '/customs/custody',
   ACID: '/customs',
   AUTHORIZATION: '/customs/files?tab=PROFILE',
@@ -93,7 +95,9 @@ const TABS: Record<string, string> = {
   ...{ ACID: 'BOOKING', UCRD: 'BOOKING', HS: 'ORDERS', RELEASE: 'DELIVERY' },
   ...{ AUTHORIZE_IMPORT: 'CST_READINESS', AUTHORIZE_AGAIN: 'CST_READINESS', DECIDE_HS: 'HS' },
 }
-const PAGES: Record<string, string> = { DRAWBACK: '/customs/claims?tab=DRAWBACK', WAREHOUSE: '/warehouse' }
+const PAGES: Record<string, string> = {
+  ...{ DRAWBACK: '/customs/claims?tab=DRAWBACK', TAD: '/customs/claims?tab=TAD', WAREHOUSE: '/warehouse' },
+}
 /** Where the step is done; null when it is on this page */
 export function stepPage({ page, of, step }: Pick<Row, 'page' | 'of' | 'step'>): string | null {
   if (page === 'FILE') return `/customs/files?file=${of}`
