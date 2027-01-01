@@ -1075,6 +1075,8 @@
   "EVAPORATION LOSS": "증발 손실",
   "EVERY MyLogistics DOCUMENT. TICK A BOX TO PUBLISH A WHOLE DOCUMENT OR ONE SECTION": "모든 MyLogistics 문서. 상자를 체크하면 문서 전체 또는 한 섹션을 게시합니다",
   "EX-WORKS VALUE": "공장인도 가격",
+  "Exported goods pay no import duty and their VAT rate is zero. Some goods have an export duty; the app does not work it out.": "수출 물품에는 수입 관세가 없으며 부가가치세율은 0입니다. 일부 물품에는 수출 관세가 있으며, 앱은 이를 계산하지 않습니다.",
+  "Enter the exchange rate to see duty and VAT in the currency of customs.": "세관 통화로 관세와 부가가치세를 보려면 환율을 입력하세요.",
   "EXCHANGE RATE": "환율",
   "EXIT MOBILE VIEW": "모바일 보기 종료",
   "EXPENSE": "비용",

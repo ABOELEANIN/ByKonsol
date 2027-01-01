@@ -129,7 +129,16 @@ export type ILine = {
 }
 
 // cst.declaration_tax
-export type Tax = { tax_type: string; base?: Num; rate_pct?: Num; amount?: Num; is_estimate?: boolean }
+export type Tax = {
+  tax_type: string
+  base?: Num
+  rate_pct?: Num
+  /** In the currency of the declaration */
+  amount?: Num
+  /** In the currency of customs; empty while the exchange rate is not known */
+  due?: Num
+  is_estimate?: boolean
+}
 
 /** What a declaration still needs before it goes to customs (cst.fn_places_missing) */
 export type Missing = 'POF' | 'POF_SAME' | 'POL' | 'POD' | 'ORIGINAL'
@@ -195,6 +204,8 @@ export type Dec = {
   /** The containers it clears */
   containers?: string[]
   lines: Line[]
+  /** The currency customs asks duty and VAT in */
+  tax_currency?: string
 }
 
 // ops.commercial_invoice + its lines (public.fn_invoice_get)
@@ -267,6 +278,8 @@ export type Home = {
     customs_value: Num
     duty: Num
     taxes_total: Num
+    /** The currency of duty and taxes */
+    tax_currency: string
     ucr_no: string | null
   }[]
   invoices: {

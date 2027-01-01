@@ -1075,6 +1075,8 @@
   "EVAPORATION LOSS": "BUHARLAŞMA FİRESİ",
   "EVERY MyLogistics DOCUMENT. TICK A BOX TO PUBLISH A WHOLE DOCUMENT OR ONE SECTION": "TÜM MyLogistics BELGELERİ. BİR BELGENİN TAMAMINI VEYA TEK BİR BÖLÜMÜNÜ YAYINLAMAK İÇİN KUTUYU İŞARETLEYİN",
   "EX-WORKS VALUE": "FABRİKA TESLİM DEĞERİ",
+  "Exported goods pay no import duty and their VAT rate is zero. Some goods have an export duty; the app does not work it out.": "İhraç edilen mallar ithalat vergisi ödemez ve KDV oranları sıfırdır. Bazı mallarda ihracat vergisi vardır; uygulama bunu hesaplamaz.",
+  "Enter the exchange rate to see duty and VAT in the currency of customs.": "Gümrük vergisini ve KDV'yi gümrüğün para biriminde görmek için döviz kurunu girin.",
   "EXCHANGE RATE": "DÖVİZ KURU",
   "EXIT MOBILE VIEW": "MOBİL GÖRÜNÜMDEN ÇIK",
   "EXPENSE": "GİDER",

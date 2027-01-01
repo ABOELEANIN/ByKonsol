@@ -1075,6 +1075,8 @@
   "EVAPORATION LOSS": "هالك التبخر",
   "EVERY MyLogistics DOCUMENT. TICK A BOX TO PUBLISH A WHOLE DOCUMENT OR ONE SECTION": "كل مستندات MyLogistics. ضع علامة في مربع لنشر مستند كامل أو قسم واحد",
   "EX-WORKS VALUE": "قيمة تسليم المصنع",
+  "Exported goods pay no import duty and their VAT rate is zero. Some goods have an export duty; the app does not work it out.": "لا تدفع البضائع المصدرة ضريبة جمركية على الواردات، وسعر ضريبة القيمة المضافة عليها صفر. تخضع بعض البضائع لضريبة تصدير، ولا يحسبها التطبيق.",
+  "Enter the exchange rate to see duty and VAT in the currency of customs.": "أدخل سعر الصرف لعرض الضريبة الجمركية وضريبة القيمة المضافة بعملة الجمارك.",
   "EXCHANGE RATE": "سعر الصرف",
   "EXIT MOBILE VIEW": "الخروج من عرض الجوال",
   "EXPENSE": "المصروف",
