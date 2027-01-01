@@ -104,6 +104,14 @@ supersedes it.
 | [0096](0096-eight-statuses-of-a-shipment.md)                         | A shipment has eight statuses side by side, and nobody types one                                                                | Accepted |
 | [0097](0097-customs-file-opens-with-the-shipment.md)                 | The customs file opens with the shipment, and Customs authorizes an import before its booking                                   | Accepted |
 | [0098](0098-no-data-is-typed-twice.md)                               | No data is typed twice, and a submitted declaration keeps its values                                                            | Accepted |
+| [0099](0099-how-and-why-goods-leave.md)                              | How and why goods leave the country                                                                                             | Accepted |
+| [0100](0100-the-ucrd-before-the-booking.md)                          | The UCRD number before the booking, and the papers after it                                                                     | Accepted |
+| [0101](0101-temporary-admission-until-customs-releases-it.md)        | Temporary admission stays open until customs releases it                                                                        | Accepted |
+| [0102](0102-bonded-warehouses-and-transit-have-their-own-page.md)    | Bonded warehouses and transit have a switch and a page of their own                                                             | Accepted |
+| [0103](0103-exports-and-goods-that-come-back-have-pages.md)          | Exports, goods abroad for a time, re-exports and re-imports have pages, and returns cross the customs border                    | Accepted |
+| [0104](0104-free-zones-and-economic-zones-are-two-sets.md)           | Free zones and economic zones are two complete sets of tables, functions and pages                                              | Accepted |
+| [0105](0105-agreements-questions-and-the-page-of-qualified-zones.md) | Agreements as data, four questions about origin, checks of an authority, and a page for qualified zones                         |
 | [0106](0106-signs-abroad-and-logistics.md)                           | The name of an external organization also says (LSP) for a logistics service provider and (FRG) for one abroad                  | Accepted |
+| [0107](0107-goeic-and-ntra.md)                                       | Inspections of GOEIC and NTRA are flows of their own that hold back a release and goods under custody                           | Accepted |
 
 Template: copy [`template.md`](template.md).

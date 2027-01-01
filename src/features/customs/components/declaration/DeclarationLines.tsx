@@ -1,7 +1,7 @@
 'use client'
 import { Fragment, useState } from 'react'
 import { Btn, C, exo, mono, Td, Th } from '@/shared/ui/kit'
-import { dt, money, PREFS } from '../../lib/customs'
+import { dt, money, preferences, type Agreement } from '../../lib/customs'
 import type { Dec, Line } from '../../lib/customs'
 import {
   addInvoiceLines,
@@ -29,10 +29,23 @@ const SOURCED = { NONE: ['CHOOSE', C.amber], ALL: ['CHOSEN', C.green], DIFFERS: 
 const Unconfirmed = ({ on }: { on: boolean }) =>
   on && <div style={{ fontSize: 11, color: C.amber }}>Treatment not confirmed</div>
 
+type PreferenceProps = { at: string; agreements: Agreement[]; set: (preference: string) => void }
+/** The agreement under which a line asks for less duty */
+const Preference = ({ at, agreements, set }: PreferenceProps) => (
+  <select aria-label="PREFERENCE" value={at} onChange={e => set(e.target.value)} style={selStyle}>
+    {preferences(agreements, at).map(p => (
+      <option key={p.value} value={p.value}>
+        {p.label}
+      </option>
+    ))}
+  </select>
+)
+
 function LineRow({
   l,
   i,
   isEcd,
+  agreements,
   findHs,
   set,
   onOpen,
@@ -41,6 +54,7 @@ function LineRow({
   l: Line
   i: number
   isEcd: boolean
+  agreements: Agreement[]
   findHs: (text: string) => void
   set: (part: Partial<Line>) => void
   onOpen: () => void
@@ -69,18 +83,7 @@ function LineRow({
       <Td>{textCell(l.uom, v => set({ uom: v.toUpperCase() }), 56, 'KGM', exo, 'UNIT')}</Td>
       <Td>{textCell(l.customs_value, v => set({ customs_value: v }), 100, '', exo, 'CUSTOMS VALUE')}</Td>
       <Td>
-        <select
-          aria-label="PREFERENCE"
-          value={l.preference || 'NONE'}
-          onChange={e => set({ preference: e.target.value })}
-          style={selStyle}
-        >
-          {PREFS.map(p => (
-            <option key={p.value} value={p.value}>
-              {p.label}
-            </option>
-          ))}
-        </select>
+        <Preference at={l.preference || 'NONE'} agreements={agreements} set={preference => set({ preference })} />
       </Td>
       <Td>
         <Btn small variant="ghost" color={links ? C.green : C.blue} onClick={() => onOpen()}>
@@ -166,6 +169,7 @@ export function DeclarationLines({ m, dec, change }: { m: Customs; dec: Dec; cha
                   l={l}
                   i={i}
                   isEcd={isEcd}
+                  agreements={m.home?.agreements || []}
                   findHs={m.hs.find}
                   set={part => change(d => withLine(d, i, part))}
                   onOpen={() => setOpen(open === i ? null : i)}
@@ -204,7 +208,7 @@ export function DeclarationLines({ m, dec, change }: { m: Customs; dec: Dec; cha
       </div>
       <div style={{ fontFamily: exo, fontSize: 12, color: C.faint, marginTop: 12, lineHeight: 1.6 }}>
         Duty and VAT are estimates: duty comes from the organization's own rate for the HS code, then the country
-        tariff; preference certificates (EUR.1, Agadir, QIZ…) count as zero duty; VAT is 14% of value plus duty.
+        tariff; an agreement counts as zero duty only where that is confirmed; VAT is 14% of value plus duty.
       </div>
     </>
   )

@@ -16,6 +16,10 @@ read | intel.maritime_data | account | public vessel data
 read | goods_services.duty_rate | account | customs tariff
 read | goods_services.entitlement_scheme | account | customs schemes
 read | cst.refused_goods_rule | account | the law of a country on refused goods, no organization's data
+read | cst.authority_day | account | the last days of the authorities from the law, no organization's data
+read | cst.authority_flow | account | which authorities have a flow, no organization's data
+read | cst.authority_scope | account | the HS codes of the authorities, kept by the Super Admin, no organization's data
+read | cst.authority_status | account | the statuses of the authorities, no organization's data
 read | cst.permit_authority | account | names of the authorities that give permits, no organization's data
 read | cst.file_account | account | rules of the customs file: what each route does with quantities, no organization's data
 read | cst.file_fit | account | rules of the customs file: which purpose goes with which route, no organization's data
@@ -23,6 +27,8 @@ read | cst.file_route | account | rules of the customs file: the routes through 
 read | cst.file_step | account | rules of the customs file: the checklist of each route, no organization's data
 read | cst.regime | account | the 12 customs regimes, no organization's data
 read | cst.customs_procedure | account | the procedures of an import, no organization's data
+read | cst.export_scenario | account | the reasons of an export, no organization's data
+read | cst.export_system_port | account | ports of the new export system, no organization's data
 read | cst.customs_treatment | account | what can happen to the duty of a line, no organization's data
 read | cst.import_purpose | account | what imported goods can be, no organization's data
 read | cst.trade_programme | account | the agreements a company can work under, no organization's data
@@ -93,6 +99,10 @@ read | cst.support_rate | member | the published rates of those programmes, for 
 read | cst.machine_rule | member | what machinery released temporarily costs under a public law, for the managers of every organization
 read | cst.valuation_rule | member | on which value duty is worked out under a public law, for the managers of every organization
 read | fn_zone_home() | member | the periods and certificates of the own organization, and the valuation rules that are the same for all
+read | cst.ez_valuation_rule | member | the same rules for economic zones, for the managers of every organization
+read | fn_ez_home() | member | the periods and certificates of the own organization in economic zones, and the valuation rules that are the same for all
+read | cst.zone_fee | member | the published fees of free zones, the same for every organization
+read | cst.ez_fee | member | the published fees of economic zones, the same for every organization
 read | fn_coo_home() | member | the proofs of origin of the own organization, and the names of the agreements that are the same for all
 read | fn_coo_rules() | member | the rules of the agreements, the same for all
 read | fn_lcm_home() | member | the landed cost of the own organization, and the equipment of each mode of transport that is the same for all

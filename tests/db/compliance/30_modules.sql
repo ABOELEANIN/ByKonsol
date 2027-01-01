@@ -113,6 +113,11 @@ create function qa.letter() returns void language plpgsql as $$ declare v uuid; 
   perform qa.figures('QL-2', 'SUBMITTED', 5, jsonb_build_object('valid_from', current_date - 200, 'source_id', qa.find('norm', 'norm_no', 'QL-1'), 'application_no', 'AP-L', 'submitted_on', current_date - 190)); perform qa.nstep('manager', 'QL-2', 'SEND');
   v := qa.figures('QL-3', 'ACCEPTED', 5, jsonb_build_object('valid_from', current_date - 200, 'source_id', qa.find('norm', 'norm_no', 'QL-2'), 'document_no', 'ICA-L', 'document_on', current_date - 180));
   perform qa.paper('manager', 'NORM', v); perform qa.nstep('second', 'QL-3', 'APPROVE'); end $$;
+/** Customs releases an export under temporary admission: the application, its number, the paper, the letter */
+create function qa.customs_letter(p_export text) returns void language plpgsql as $$ declare v uuid; begin
+  v := qa.call_as('manager', 'fn_tad_apply', jsonb_build_object('exports', jsonb_build_array(qa.decl(p_export))))::uuid;
+  perform qa.call_as('manager', 'fn_tad_step', jsonb_build_object('id', v, 'action', 'SUBMIT', 'no', 'SA-1')); perform qa.paper('manager', 'TAD_APPLICATION', v);
+  perform qa.call_as('second', 'fn_tad_step', jsonb_build_object('id', v, 'action', 'APPROVE', 'paper_kind', 'RELEASE_LETTER', 'no', 'CRL-1')); end $$;
 create function qa.m_tad(p_id text) returns void language plpgsql as $$ begin
   perform qa.module_world(); perform qa.imp('QT-1', 'TEMP_ADMISSION', 1000, 1000000);
   if p_id = 'M-TAD-1' then
@@ -120,7 +125,9 @@ create function qa.m_tad(p_id text) returns void language plpgsql as $$ begin
     perform qa.exp('QTX-1', 600); perform qa.do('manager', qa.used_sql(600, 'QT-1/1', 'QTX-1'));
     perform qa.see('600 of 1,000 kg left in products, no letter of the control authority yet: all of it stays suspended', '{"discharged": 0, "suspended": 100000}', jsonb_build_object('discharged', qa.owed('QT-1', 'discharged'), 'suspended', qa.owed('QT-1', 'suspended')));
     perform qa.letter();
-    perform qa.see('600 of 1,000 kg left in products and the letter accepts them: 60,000 are discharged and 40,000 stay', '{"discharged": 60000, "suspended": 40000, "left_kg": 400}', jsonb_build_object('discharged', qa.owed('QT-1', 'discharged'), 'suspended', qa.owed('QT-1', 'suspended'), 'left_kg', qa.balance('QT-1')));
+    perform qa.see('600 of 1,000 kg left in products, the letter of the control authority alone: customs has released nothing, all of it stays suspended', '{"discharged": 0, "suspended": 100000}', jsonb_build_object('discharged', qa.owed('QT-1', 'discharged'), 'suspended', qa.owed('QT-1', 'suspended')));
+    perform qa.customs_letter('QTX-1');
+    perform qa.see('600 of 1,000 kg left in products and customs released them: 60,000 are discharged and 40,000 stay', '{"discharged": 60000, "suspended": 40000, "left_kg": 400}', jsonb_build_object('discharged', qa.owed('QT-1', 'discharged'), 'suspended', qa.owed('QT-1', 'suspended'), 'left_kg', qa.balance('QT-1')));
     perform qa.refuse('manager', 'Claim discharged duty as money', qa.claim_sql('DRW', 'QTC-1', 'QT-1', 60000), 'only for goods that were imported under drawback|suspended');
     perform qa.refuse('manager', 'Record suspended duty as paid', qa.paid_sql('QT-1', 100), 'suspended under this regime');
     perform qa.refuse('manager', 'Use 401 kg of the lot when 400 kg are left', qa.used_sql(401, 'QT-1/1', 'QTX-1'), 'only|left|not enough|carries');
@@ -130,7 +137,7 @@ create function qa.m_tad(p_id text) returns void language plpgsql as $$ begin
     perform qa.refuse('manager', 'Use one cent more than the guarantee has', qa.rcv_sql('guarantee_move', jsonb_build_object('guarantee_id', qa.find('guarantee', 'guarantee_no', 'QTG-1'), 'kind', 'USE', 'amount', 0.01, 'component', 'DUTY', 'declaration_id', qa.decl('QT-1'))), 'Only 0(\.00)? of this guarantee');
     perform qa.exp('QTX-1', 600); perform qa.do('manager', qa.used_sql(600, 'QT-1/1', 'QTX-1'));
     perform qa.refuse('manager', 'Give 60,000 back before the letter of the control authority', qa.rcv_sql('guarantee_move', jsonb_build_object('guarantee_id', qa.find('guarantee', 'guarantee_no', 'QTG-1'), 'kind', 'RELEASE', 'amount', 60000, 'component', 'DUTY', 'reference', 'C-1', 'declaration_id', qa.decl('QT-1'))), 'Only 0 can be released');
-    perform qa.letter();
+    perform qa.letter(); perform qa.customs_letter('QTX-1');
     perform qa.do('manager', qa.rcv_sql('guarantee_move', jsonb_build_object('guarantee_id', qa.find('guarantee', 'guarantee_no', 'QTG-1'), 'kind', 'RELEASE', 'amount', 60000, 'component', 'DUTY', 'reference', 'C-1', 'declaration_id', qa.decl('QT-1'))));
     perform qa.see('Until a second person approves, everything stays in use', '{"used": 100000}', qa.do('manager', $s$select g from jsonb_array_elements(public.fn_rcv_home() -> 'guarantees') g where g ->> 'guarantee_no' = 'QTG-1'$s$)::jsonb);
     perform qa.call_as('second', 'fn_rcv_guarantee_step', jsonb_build_object('id', (select r.id from cst.guarantee_request r where r.guarantee_id = qa.find('guarantee', 'guarantee_no', 'QTG-1') and r.status = 'PROPOSED'), 'action', 'APPROVE'));

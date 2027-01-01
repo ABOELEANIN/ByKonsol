@@ -2,6 +2,7 @@
 import { times } from '@/shared/lib/exact'
 import type { Licence, Unlicensed } from './licences'
 import { acceptedOf, difference, type Accepted, type AcceptedRow } from './shortage'
+import type { Zone } from './zone'
 import { taxForms, type Tax, type TaxForm } from './taxes'
 
 export { difference }
@@ -124,15 +125,15 @@ export type Home = {
   lots: Lot[]
 }
 
-export const ZONES: Opt[] = [
+export const REGIMES: Opt[] = [
   { value: 'FREE_ZONE', label: 'Free zone' },
   { value: 'ECONOMIC_ZONE', label: 'Economic zone' },
-]
-export const REGIMES: Opt[] = [
-  ...ZONES,
   { value: 'TEMPORARY_ADMISSION', label: 'Temporary admission' },
   { value: 'BONDED', label: 'Bonded warehouse' },
 ]
+/** The custody that is counted on a page: the mainland kinds are on the page of the free zones */
+export const regimesOf = (zone: Zone) =>
+  REGIMES.filter(r => (r.value === 'ECONOMIC_ZONE') === (zone === 'ECONOMIC_ZONE'))
 export const BASES: Opt[] = [
   { value: 'FOREIGN_PARTS', label: 'Value of the foreign parts' },
   { value: 'PRODUCT_PRICE', label: 'Selling price of the product' },
@@ -181,7 +182,6 @@ export type PartForm = {
 }
 export type CertificateForm = {
   id: string
-  regime: string
   lines: PartForm[]
   taxes: TaxForm[]
 } & Record<
@@ -204,7 +204,6 @@ const text = (v: unknown) => (v === null || v === undefined ? '' : String(v))
 /** A certificate as its window shows it; without one, an empty one of today */
 export const certificateForm = (c: Partial<Certificate>, today: string): CertificateForm => ({
   id: c.id || '',
-  regime: c.regime || 'ECONOMIC_ZONE',
   certificate_no: text(c.certificate_no),
   item_code: text(c.item_code),
   quantity: text(c.quantity),
@@ -235,7 +234,7 @@ export const partValue = (lot: Lot | undefined, quantity: string) =>
   lot?.unit_value == null || !Number(quantity) ? null : times(lot.unit_value, quantity)
 
 const NO_RULE = {
-  ...{ id: '', regime: 'ECONOMIC_ZONE', basis: 'FOREIGN_PARTS', with_costs: false, capped: false },
+  ...{ id: '', basis: 'FOREIGN_PARTS', with_costs: false, capped: false },
   ...{ source_id: '', effective_from: '', effective_to: '', note: '' },
 }
 /** A rule as its window shows it; without one, an empty one */

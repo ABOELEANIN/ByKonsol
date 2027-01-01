@@ -66,7 +66,7 @@ describe('a period of a qualified zone', () => {
     expect(ruleName('ISRAELI_CONTENT')).toBe('ISRAELI CONTENT')
   })
   it('has a statement with its rules first and then every entry', () => {
-    const rule = { rule_code: 'R', counts: ['ISRAEL'], min_pct: 10, counted: 0, open: 100, needed: 100 }
+    const rule = { rule_code: 'R', counts: ['ISRAEL'], min_pct: 10, counted: 0, open: 100, base: 1000, needed: 100 }
     const rows = statement(
       {
         ...period,

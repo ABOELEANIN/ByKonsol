@@ -81,9 +81,9 @@ select t.ok('shipment records', 'the last day of an approval is told only until 
 select t.keep('NOT-DONE', (select s.id from public.shipments s where s.tenant_id = t.id('NILE') and s.reference like '%-FIN-%' and not s.is_request and s.status::text <> 'CANCELLED' and s.flow_status is distinct from 'CANCELLED' and not (cst.fn_cleared(s.id)).done order by s.created_at desc, s.id limit 1));
 set role authenticated;
 select t.as_person('manager');
-do $$ begin perform t.do(t.rec_sql('NOT-DONE', 'APPROVAL', 'A3', jsonb_build_object('authority', 'GOEIC', 'status', 'GRANTED', 'number', 'F-78', 'valid_until', current_date + 9))); end $$;
+do $$ begin perform t.do(t.rec_sql('NOT-DONE', 'APPROVAL', 'A3', jsonb_build_object('authority', 'EOS', 'status', 'GRANTED', 'number', 'F-78', 'valid_until', current_date + 9))); end $$;
 reset role;
-select t.ok('shipment records', 'its last day is among the days to come', exists (select 1 from cst.fn_last_days(t.id('NILE')) d where d.kind = 'APPROVAL' and d.what like 'GOEIC · F-78%'));
+select t.ok('shipment records', 'its last day is among the days to come', exists (select 1 from cst.fn_last_days(t.id('NILE')) d where d.kind = 'APPROVAL' and d.what like 'EOS · F-78%'));
 set role authenticated;
 select t.as_person('manager');
 

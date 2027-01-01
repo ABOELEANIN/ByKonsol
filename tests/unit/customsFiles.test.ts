@@ -183,6 +183,16 @@ describe('the movement and the route', () => {
     expect(firstPurpose({ ...FILE, capacity: null }, 'IM01', options)).toBeNull()
     const taken = { ...file, file: { ...FILE.file, route: 'IM01', purpose: 'IP01' } }
     expect(firstPurpose(taken, 'IM01', options)).toBe('IP01')
+    const leaves = { ...file, scenario: { code: 'ETP', purpose: 'IP01', confirmed: false, left_out: false } }
+    expect(firstPurpose(leaves, 'IM01', options)).toBe('IP01')
+  })
+  it('says how and why the goods leave, and when the route does not fit any more', async () => {
+    const scenario = { code: 'ETP', purpose: 'EP02', confirmed: false, left_out: true }
+    await open({ file: answered, routes: [route], scenario, procedure: { code: 'EAD', confirmed: false } })
+    expect(page.text()).toContain('EAD · Export against Temporary Admission')
+    expect(page.text()).toContain('ETP · Third-Party Export')
+    expect(page.text()).toContain('does not fit the scenario of the shipment')
+    expect(page.text()).toContain('customs broker still has to confirm')
   })
   it('takes a route only with a purpose, and shows the answer of the rules beside it', async () => {
     await open({ file: answered, routes: [route] })

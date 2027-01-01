@@ -168,20 +168,20 @@ together manager "$opening" approver "$opening"
 q "select t.ok('two at once', 'a period is opened again once', (select status = 'OPEN' from cst.custody_period where id = t.period('FREE_ZONE', current_date - 30)) and $(says 'is open'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
 certificate="do \$\$ begin execute t.cert('CC-RACE'); end \$\$"
 together manager "$certificate" approver "$certificate"
-q "select t.ok('two at once', 'the same certificate number is saved once', (select count(*) = 1 from cst.component_certificate where certificate_no = 'CC-RACE') and $(says 'already have a certificate'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+q "select t.ok('two at once', 'the same certificate number is saved once', (select count(*) = 1 from cst.ez_certificate where certificate_no = 'CC-RACE') and $(says 'already have a certificate'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
 q "select t.as_person('manager'); do \$\$ begin perform t.do(t.cert('CC-RACE', jsonb_build_object('id', t.cert_id('CC-RACE')))); perform t.as_person('approver'); perform t.do(t.cert_step('CC-RACE', 'APPROVE', '{\"note\": \"x\"}')); perform t.allow(t.cert_id('CC-RACE')); end \$\$" >/dev/null
 letgo="do \$\$ begin execute t.cert_step('CC-RACE', 'RELEASE', '{\"reference\": \"x\"}'); end \$\$"
 together manager "$letgo" approver "$letgo"
 q "select t.ok('two at once', 'a certificate is released once', (select sum(qty) = 100 from goods_services.custody_release where note = 'CC-RACE') and $(says 'not possible now'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
 rule="do \$\$ begin execute t.rule('{\"effective_from\": \"2019-01-01\"}'); end \$\$"
 together platform "$rule" platform "$rule"
-q "select t.ok('two at once', 'two valuation rules never start on the same day', (select count(*) = 1 from cst.valuation_rule where effective_from = '2019-01-01') and $(says 'already a rule'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+q "select t.ok('two at once', 'two valuation rules never start on the same day', (select count(*) = 1 from cst.ez_valuation_rule where effective_from = '2019-01-01') and $(says 'already a rule'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
 agreed="do \$\$ begin perform t.do(t.origin_rule('T-BOTH', 'CLOTH', '{\"copy\": true, \"rule_code\": \"RACE\"}')); end \$\$"
 together platform "$agreed" platform "$agreed"
 q "select t.ok('two at once', 'a rule of an agreement is added once', (select count(*) = 1 from goods_services.origin_rule where rule_code = 'RACE') and $(says 'holds on some of these days'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
-ending() { echo "do \$\$ begin perform public.fn_zone_rule_end((select id from cst.valuation_rule where effective_from = '2019-01-01'), current_date + $1); end \$\$"; }
+ending() { echo "do \$\$ begin perform public.fn_ez_rule_end((select id from cst.ez_valuation_rule where effective_from = '2019-01-01'), current_date + $1); end \$\$"; }
 together platform "$(ending 1)" platform "$(ending 2)"
-q "select t.ok('two at once', 'two people end a rule: the last answer stays', (select effective_to = current_date + 2 from cst.valuation_rule where effective_from = '2019-01-01') and $([ -s "$ERR" ] && echo false || echo true))" >/dev/null
+q "select t.ok('two at once', 'two people end a rule: the last answer stays', (select effective_to = current_date + 2 from cst.ez_valuation_rule where effective_from = '2019-01-01') and $([ -s "$ERR" ] && echo false || echo true))" >/dev/null
 
 # proofs of origin. The same exported goods are named once per agreement, and a proof is confirmed once
 proof() { echo "do \$\$ begin execute t.proof('$1', jsonb_build_object('scheme_code', '', 'lines', jsonb_build_array(jsonb_build_object('consumption_id', t.used_by('O-X2'), 'quantity', 60)))); end \$\$"; }
@@ -224,23 +224,23 @@ q "select t.ok('two at once', 'two admins answer a pair: the last answer stays',
 
 # production in a zone. An order is kept, finished and taken back once, and two orders never take more than the store has
 twice manager approver "t.order_sql('O-RACE')"
-q "select t.ok('two at once', 'two people write the same production order: one is kept', (select count(*) = 1 from cst.zone_order where order_no = 'O-RACE') and $(says 'already have an order'), '$(err)')" >/dev/null
+q "select t.ok('two at once', 'two people write the same production order: one is kept', (select count(*) = 1 from cst.ez_order where order_no = 'O-RACE') and $(says 'already have an order'), '$(err)')" >/dev/null
 taking="do \$\$ begin execute t.move('O-RACE', 'ISSUE', 500, jsonb_build_object('moved_on', current_date)); end \$\$"
 together manager "$taking" approver "$taking"
-q "select t.ok('two at once', 'two orders never take more than the store has', (select sum(qty) = 500 from cst.zone_move where order_id = t.order_id('O-RACE')) and $(says 'Only 380 of M-1/1'), '$(err)')" >/dev/null
-back="do \$\$ begin perform public.fn_zone_move_undo((select id from cst.zone_move where order_id = t.order_id('O-RACE') and reverses_id is null), 'race'); end \$\$"
+q "select t.ok('two at once', 'two orders never take more than the store has', (select sum(qty) = 500 from cst.ez_move where order_id = t.order_id('O-RACE')) and $(says 'Only 380 of M-1/1'), '$(err)')" >/dev/null
+back="do \$\$ begin perform public.fn_ez_move_undo((select id from cst.ez_move where order_id = t.order_id('O-RACE') and reverses_id is null), 'race'); end \$\$"
 together manager "$back" approver "$back"
-q "select t.ok('two at once', 'a movement is taken back once', (select count(*) = 1 from cst.zone_move where order_id = t.order_id('O-RACE') and reverses_id is not null) and $(says 'already taken back'), '$(err)')" >/dev/null
+q "select t.ok('two at once', 'a movement is taken back once', (select count(*) = 1 from cst.ez_move where order_id = t.order_id('O-RACE') and reverses_id is not null) and $(says 'already taken back'), '$(err)')" >/dev/null
 q "select t.as_person('manager'); do \$\$ begin perform t.do(t.move('O-RACE', 'ISSUE', 10, jsonb_build_object('moved_on', current_date))); end \$\$" >/dev/null
 ready="do \$\$ begin execute t.order_step('O-RACE', 'FINISH', '{\"produced\": 9}'); end \$\$"
 together manager "$ready" approver "$ready"
-q "select t.ok('two at once', 'an order is finished once', (select status = 'FINISHED' and produced = 9 from cst.zone_order where order_no = 'O-RACE') and $(says 'not possible now'), '$(err)')" >/dev/null
+q "select t.ok('two at once', 'an order is finished once', (select status = 'FINISHED' and produced = 9 from cst.ez_order where order_no = 'O-RACE') and $(says 'not possible now'), '$(err)')" >/dev/null
 
 # two people deliver a part of one order at once: each part has its own material, never more than is in work
-part="do \$\$ begin execute format('select public.fn_zone_order_part(%L)', jsonb_build_object('id', t.order_id('O-PARTS'), 'produced', 50, 'day', current_date, 'materials', '[{\"item_code\": \"C-MAT\", \"lot_no\": \"M-1/1\", \"qty\": 60}]'::jsonb)); end \$\$"
+part="do \$\$ begin execute format('select public.fn_ez_order_part(%L)', jsonb_build_object('id', t.order_id('O-PARTS'), 'produced', 50, 'day', current_date, 'materials', '[{\"item_code\": \"C-MAT\", \"lot_no\": \"M-1/1\", \"qty\": 60}]'::jsonb)); end \$\$"
 q "select t.as_person('manager'); do \$\$ begin perform t.do(t.order_sql('O-PARTS')); perform t.do(t.move('O-PARTS', 'ISSUE', 100, jsonb_build_object('moved_on', current_date))); end \$\$" >/dev/null
 together manager "$part" approver "$part"
-q "select t.ok('two at once', 'two people deliver a part: the material goes into one', (select count(*) = 1 from cst.zone_order where part_of = t.order_id('O-PARTS')) and $(says 'Only 40 of M-1/1'), '$(err)')" >/dev/null
+q "select t.ok('two at once', 'two people deliver a part: the material goes into one', (select count(*) = 1 from cst.ez_order where part_of = t.order_id('O-PARTS')) and $(says 'Only 40 of M-1/1'), '$(err)')" >/dev/null
 
 # a programme and a licence of a zone are kept once under one name, and two claims never go above a limit together
 twice platform platform "t.programme('Race')"
@@ -685,3 +685,100 @@ twice w_specialist manager "t.nr_hs('NR-D1', '{\"hs\": \"110290\"}')"
 q "select t.ok('two at once', 'two people enter the HS code customs accepted one after the other', t.nr_told('Customs accepted another HS code: decide about a dispute', 'NR-D1 / 1') = 1 and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
 twice manager approver "t.nr_hs('NR-D1', '{\"action\": \"DECIDE\", \"decision\": \"OPEN_DISPUTE\", \"why\": \"Race\"}')"
 q "select t.ok('two at once', 'two managers decide about a dispute once', (select count(*) = 1 from cst.dispute d where d.line_id = t.nr_line('NR-D1')) and $(says 'decided already'), '$(err)')" >/dev/null
+
+# the export scenario and the UCRD number (89_zzzzz_zzzzzzzz_way_out.sql)
+twice manager approver "t.wo_scene('WO-E', 'ERP')"
+q "select t.ok('two at once', 'two people choose the export scenario one after the other', (select s.export_scenario = 'ERP' from public.shipments s where s.id = t.id('WO-E')) and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
+q "insert into ops.shipment_reference (shipment_id, tenant_id, ref_type, ref_value, source) values (t.id('WO-E'), t.id('NILE'), 'UCR', '7777777777777777103', 'MANUAL')" >/dev/null
+twice manager approver "t.wo_ucrd('WO-E', 'CANCELLED')"
+q "select t.ok('two at once', 'two people cancel a UCRD number once', (select u.status = 'CANCELLED' and u.last_no = '7777777777777777103' from ops.shipment_ucrd u where u.shipment_id = t.id('WO-E')) and $(says 'no UCRD number to cancel'), '$(err)')" >/dev/null
+
+# settlement applications and goods with a subcontractor (89_zzzzz_zzzzzzzzz_release.sql)
+twice manager approver "t.rl_apply('{RX-4}')"
+q "select t.ok('two at once', 'two people prepare one settlement application for an export', (select count(*) = 1 from cst.tad_application_export e where e.declaration_id = t.decl('RX-4')) and $(says 'in another draft'), '$(err)')" >/dev/null
+twice manager approver "t.rl_step('RX-4', 'SUBMIT', '{\"no\": \"SA-4\"}')"
+q "select t.ok('two at once', 'two people send a settlement application once', (select sum(l.qty) = 50 from cst.tad_application_line l where l.declaration_id = t.decl('RX-4')) and $(says 'has this application already'), '$(err)')" >/dev/null
+q "select t.rl_paper('RX-4')" >/dev/null
+twice manager approver "t.rl_letter('RX-4')"
+q "select t.ok('two at once', 'two people record a release of customs once', t.rl_state('RX-4') = 'APPROVED' and $(says 'does not wait for customs'), '$(err)')" >/dev/null
+twice manager approver "t.rl_step('RX-4', 'REOPEN', '{\"reason\": \"Race\"}')"
+q "select t.ok('two at once', 'two people open a release of customs again once', t.rl_state('RX-4') = 'SUBMITTED' and $(says 'Only a released application'), '$(err)')" >/dev/null
+twice manager approver "t.rl_step('RX-4', 'WITHDRAW', '{\"reason\": \"Race\"}')"
+q "select t.ok('two at once', 'two people withdraw a settlement application once', t.rl_state('RX-4') = 'WITHDRAWN' and $(says 'does not wait for customs'), '$(err)')" >/dev/null
+twice manager approver "t.rl_sub('OUT', 'CR-1', 600)"
+q "select t.ok('two at once', 'two people do not send the same goods to a subcontractor', (select count(*) = 2 from cst.subcontract_move m where m.qty = 600 and m.kind = 'OUT') and $(says 'Only 350 of this lot'), '$(err)')" >/dev/null
+twice manager approver "t.rl_undo('OUT', 'Race')"
+q "select t.ok('two at once', 'two people take a movement of a subcontractor back once', (select count(*) = 1 from cst.subcontract_move m where m.undone_why = 'Race') and $(says 'already taken back'), '$(err)')" >/dev/null
+
+# bonded warehouses and transit (89_zzzzz_zzzzzzzzzz_bonded.sql)
+twice manager approver "t.bw_new('Race store')"
+q "select t.ok('two at once', 'two people add one bonded warehouse', (select count(*) = 1 from cst.warehouse w where w.name = 'Race store') and $(says 'in the list already'), '$(err)')" >/dev/null
+twice manager approver "t.bw_put('BW-1', 'Port store', '{\"spot\": \"C-3\", \"since\": \"$(q 'select current_date - 1')\"}')"
+q "select t.ok('two at once', 'two people move the goods once', (select count(*) = 1 from cst.warehouse_stay s where s.spot = 'C-3') and $(says 'there already'), '$(err)')" >/dev/null
+q "begin; select t.as_person('manager'); set local role authenticated; select t.do(t.bw_do('START', jsonb_build_object('warehouse_id', t.bw_id('Port store')))); select t.do(t.bw_do('SAVE', t.bw_found(69, 40))); commit" >/dev/null
+q "select t.bw_paper('WAREHOUSE_COUNT', t.bw_count())" >/dev/null
+twice manager approver "t.bw_do('CLOSE')"
+q "select t.ok('two at once', 'two people close a count once', (select c.closed_at is not null from cst.warehouse_count c where c.id = t.bw_count()) and $(says 'count is closed'), '$(err)')" >/dev/null
+twice manager approver "t.bw_decide('BW-1', 'ACCEPTED')"
+q "select t.ok('two at once', 'two people decide about a difference once', t.gc_open(t.gc_lot('BW-1')) = 69 and $(says 'decided about this difference already'), '$(err)')" >/dev/null
+twice manager approver "t.bw_undecide('BW-1', 'Race')"
+q "select t.ok('two at once', 'two people take a decision back once', t.gc_open(t.gc_lot('BW-1')) = 70 and $(says 'has not decided'), '$(err)')" >/dev/null
+twice manager approver "t.tn_plan('TN-2')"
+q "select t.ok('two at once', 'two people plan a transit once', (select count(*) = 1 from cst.transit x where x.file_id = t.cf('TN-2')))" >/dev/null
+twice manager approver "t.tn_step('TN-2')"
+twice manager approver "t.tn_undo('Race')"
+q "select t.ok('two at once', 'two people take a step back once', (select count(*) = 1 from cst.transit_step s where s.undone_why = 'Race') and $(says 'already taken back'), '$(err)')" >/dev/null
+
+# the proof that goods are the same (89_zzzzz_zzzzzzzzzzz_exports.sql)
+twice manager approver "t.xr_undo('XR-4', 'Race')"
+q "select t.ok('two at once', 'two people take one proof back once', (select count(*) = 1 from cst.same_goods g where g.undone_why = 'Race') and t.xr_step('XR-4') = 'OPEN', '$(err)')" >/dev/null
+
+# free zones and economic zones, each with its own records (89_zzzzz_zzzzzzzzzzzz_zones.sql)
+for s in ZONE EZ; do
+  row="x ->> 'undone_why' = 'Race'"
+  twice manager approver "t.zs_entry('$s', 'EP-R')"
+  q "select t.ok('two at once', t.zs_says('$s') || 'two people write down one entry permit', (select count(*) = 1 from t.zs_rows('$s', 'register', 'entries') x where x ->> 'permit_no' = 'EP-R') and $(says 'already have this permit'), '$(err)') from t.as_person('manager')" >/dev/null
+  q "begin; select t.as_person('manager'); set local role authenticated; select t.do(t.zs_ok('$s', 'AP-R')); commit" >/dev/null
+  twice manager approver "t.zs('$s', 'approval_save', jsonb_build_object('id', t.zs_row('$s', 'approvals', '{\"approval_no\": \"AP-R\"}') ->> 'id', 'note', 'Race'))"
+  q "select t.ok('two at once', t.zs_says('$s') || 'two people take an approval back once', (select count(*) = 1 from t.zs_rows('$s', 'register', 'approvals') x where $row) and $(says 'taken back already'), '$(err)') from t.as_person('manager')" >/dev/null
+  twice manager approver "t.zs_out('$s', jsonb_build_object('qty', case '$s' when 'EZ' then 40 else 9 end, 'paper_no', 'OUT-R'))"
+  q "select t.ok('two at once', t.zs_says('$s') || 'two people do not let the same goods out', (select count(*) = 1 from t.zs_rows('$s', 'register', 'outside') x where x ->> 'paper_no' = 'OUT-R') and $(says 'Only '), '$(err)') from t.as_person('manager')" >/dev/null
+  twice platform platform "t.zs_fee('$s', 'Race fee')"
+  q "select t.ok('two at once', t.zs_says('$s') || 'two people write one fee', (select count(*) = 1 from t.zs_rows('$s', 'register', 'fees') x where x ->> 'name' = 'Race fee') and $(says 'already a rule'), '$(err)') from t.as_person('manager')" >/dev/null
+done
+twice manager approver "t.zt('FREE_ZONE', 'LEAVE', 'TA-R', jsonb_build_object('id', t.cf('ZT-Y')))"
+q "select t.ok('two at once', 'two people approve one step of a transfer: one approval holds', (select count(*) = 1 from cst.zone_approval a where a.approval_no = 'TA-R' and a.undone_on is null), '$(err)')" >/dev/null
+
+# trade agreements and qualified zones (89_zzzzz_zzzzzzzzzzzzz_agreements.sql)
+twice manager approver "t.ag_answer('AG-3', 'PROCESSING', 'YES', '{\"paper\": \"Race\"}')"
+q "select t.ok('two at once', 'two people answer a question about a proof: both answers stay, one counts', (select count(*) = 2 from cst.origin_answer a where a.paper = 'Race') and (select count(*) = 1 from cst.fn_origin_answers(t.proof_id('AG-3')) a where a.topic = 'PROCESSING'), '$(err)')" >/dev/null
+twice manager approver "t.ag_check('AG-3')"
+q "select t.ok('two at once', 'two people write down one check of a proof', (select count(*) = 1 from cst.origin_verification v where v.proof_id = t.proof_id('AG-3')) and $(says 'still open'), '$(err)')" >/dev/null
+twice manager approver "t.ag_reply('AG-3', 'NOT_CONFIRMED')"
+q "select t.ok('two at once', 'two people write down the answer of the authority once', (select count(*) = 1 from cst.origin_verification v where v.proof_id = t.proof_id('AG-3') and v.answer = 'NOT_CONFIRMED') and $(says 'its answer already'), '$(err)')" >/dev/null
+twice platform platform "t.ag_marks('T-MARK', '{\"triangular_trade\": true}')"
+q "select t.ok('two at once', 'two people change the marks of an agreement: one set holds', (select s.triangular_trade and s.third_party_invoice is null from goods_services.origin_scheme s where s.scheme_code = 'T-MARK'), '$(err)')" >/dev/null
+twice manager approver "t.ag_product(jsonb_build_object('item_code', t.ag_item('AG-E')))"
+q "select t.ok('two at once', 'two people add one eligible product', (select count(*) = 1 from cst.qiz_product p where p.item_code = t.ag_item('AG-E')) and $(says 'already in the list'), '$(err)')" >/dev/null
+twice manager approver "t.ag_address('Race plot')"
+q "select t.ok('two at once', 'two people add one production address', (select count(*) = 1 from cst.qiz_address a where a.address = 'Race plot') and $(says 'already in the list'), '$(err)')" >/dev/null
+twice manager approver "t.ag_chain('AG-X', jsonb_build_array(t.ag_invoice('Weave', 'Trader', 'R-1'), t.ag_invoice('Trader', 'Shop', 'R-2')))"
+q "select t.ok('two at once', 'two people save the invoices of an export: one chain stays', (select count(*) = 2 from cst.qiz_invoice i where i.entry_id = t.qeid('AG-X')), '$(err)')" >/dev/null
+
+# GOEIC and NTRA (89_zzzzz_zzzzzzzzzzzzzz_authorities.sql)
+q "set session_replication_role = replica; update public.users set portal_role = 'super_admin' where id = t.id('platform')" >/dev/null
+twice platform platform "t.au_scope('610910')"
+q "select t.ok('two at once', 'two people add one HS code of an authority', (select count(*) = 1 from cst.authority_scope s where s.hs_code = '610910' and s.basis = 'Test rule') and $(says 'in the list already'), '$(err)')" >/dev/null
+q "set session_replication_role = replica; update public.users set portal_role = 'portal_admin' where id = t.id('platform')" >/dev/null
+together manager "do \$\$ begin execute t.au_start('RA', 'AU-6', 'GOEIC', 'AU-STONE', 30); end \$\$" approver "do \$\$ begin execute t.au_start('RB', 'AU-6', 'GOEIC', 'AU-STONE', 30); end \$\$"
+q "select t.ok('two at once', 'two people open a flow for the same goods: one holds', (select count(*) = 1 from cst.authority_case c where c.shipment_id = t.id('AU-6')) and $(says 'than the shipment'), '$(err)')" >/dev/null
+twice manager approver "t.au_step('R', 'GOE_SAMPLES', '{\"samples\": 1}')"
+q "select t.ok('two at once', 'two people enter one status: it counts once', (select count(*) = 1 from cst.authority_step s where s.case_id = t.au_id('R') and s.status = 'GOE_SAMPLES'), '$(err)')" >/dev/null
+twice manager approver "t.au('days_save', jsonb_build_object('case', t.au_id('R'), 'samples_back_on', public.fn_today()))"
+q "select t.ok('two at once', 'two people enter the days of a flow: one set holds', (select c.samples_back_on is not null from cst.authority_case c where c.id = t.au_id('R')), '$(err)')" >/dev/null
+twice manager approver "t.au_back('R')"
+q "select t.ok('two at once', 'two people take one status back: only that one goes', (select string_agg(s.status, ',') = 'GOE_SAMPLES' from cst.authority_step s where s.case_id = t.au_id('R') and s.taken_back_at is not null) and $(says 'not the last status any more'), '$(err)')" >/dev/null
+twice manager approver "t.au('exempt_save', '{\"item\": \"AU-DYE\", \"authority\": \"GOEIC\", \"reason\": \"Race\", \"paper\": \"Race\"}')"
+q "select t.ok('two at once', 'two people free the same goods: they stand once on the list', (select count(*) = 1 from cst.authority_exempt e where e.item_code = 'AU-DYE' and e.ended_at is null), '$(err)')" >/dev/null
+twice manager approver "t.au_units('N2', 'AU-PHONE', 'AU-3', '352099001761481')"
+q "select t.ok('two at once', 'two people enter the same IMEI numbers: each stands once', (select count(*) = 1 from cst.authority_unit u where u.number = '352099001761481'), '$(err)')" >/dev/null

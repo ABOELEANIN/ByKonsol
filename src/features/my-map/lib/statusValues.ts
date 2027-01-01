@@ -11,6 +11,8 @@ export const AREAS: Record<string, string> = {
   DELIVERY: 'DELIVERY',
   LIABILITY: 'CUSTOMS LIABILITY',
   RECONCILIATION: 'RECONCILIATION',
+  GOEIC: 'GOEIC',
+  NTRA: 'NTRA',
 }
 
 const [GREY, BLUE, AMBER, GREEN, RED] = ['#94A3B8', '#129AF1', '#F59E0B', '#22C55E', '#EF4444']
@@ -29,6 +31,11 @@ export const STANDARD_VALUES: Record<string, Look> = {
     LIA_NONE: 'None',
     REC_NOT_NEEDED: 'Not needed',
     REC_NOT_YET_DUE: 'Not yet due',
+    GOE_TO_REQUEST: 'To be requested',
+    GOE_GONE: 'Re-exported or destroyed',
+    GOE_NOT_NEEDED: 'Not needed',
+    NTR_TO_REQUEST: 'To be requested',
+    NTR_NOT_NEEDED: 'Not needed',
   }),
   ...look(BLUE, {
     COM_PARTLY_SHIPPED: 'Partly shipped',
@@ -48,6 +55,13 @@ export const STANDARD_VALUES: Record<string, Look> = {
     REC_SUBMITTED: 'Submitted',
     REC_UNDER_REVIEW: 'Under authority review',
     REC_PARTLY_APPROVED: 'Partially approved',
+    GOE_REQUESTED: 'Requested',
+    GOE_VISUAL: 'Visual inspection',
+    GOE_SAMPLES: 'Samples taken',
+    GOE_LAB: 'In the laboratory',
+    NTR_REQUESTED: 'Requested',
+    NTR_REVIEW: 'Technical review',
+    NTR_SAMPLES: 'Samples taken',
   }),
   ...look(AMBER, {
     CUS_INSPECTION: 'Under inspection',
@@ -60,6 +74,10 @@ export const STANDARD_VALUES: Record<string, Look> = {
     REC_INFO_REQUESTED: 'Additional information requested',
     REC_GUARANTEE_RELEASE: 'Pending guarantee release',
     REC_REFUND: 'Pending refund',
+    GOE_RETURNED: 'Returned for completion',
+    GOE_CUSTODY: 'Under custody',
+    GOE_APPEAL: 'Re-test or appeal',
+    NTR_RETURNED: 'Returned for completion',
   }),
   ...look(GREEN, {
     COM_SHIPPED: 'Shipped in full',
@@ -72,6 +90,8 @@ export const STANDARD_VALUES: Record<string, Look> = {
     REC_APPROVED: 'Approved',
     REC_DISCHARGED: 'Fully discharged',
     REC_CLOSED: 'Closed',
+    GOE_CONFORMING: 'Conforming',
+    NTR_APPROVED: 'Approved for release',
   }),
   ...look(RED, {
     COM_CANCELLED: 'Cancelled',
@@ -80,6 +100,9 @@ export const STANDARD_VALUES: Record<string, Look> = {
     REG_EXPIRED: 'Expired',
     LIA_OVERDUE: 'Overdue',
     REC_REJECTED: 'Rejected',
+    GOE_REFUSED: 'Refused',
+    NTR_PAPERS_MISSING: 'Papers missing',
+    NTR_REFUSED: 'Refused',
   }),
 }
 
@@ -94,6 +117,8 @@ export type StatusOf = {
   of?: number
   /** The authorities a regulatory status is about */
   who?: string
+  /** The flow of an authority that is furthest behind */
+  flow?: { authority: string; code: string; name?: string }
   /** An own status of the Portal Super Admin whose event is recorded */
   own?: { name: string; color?: string }
 }
@@ -106,7 +131,8 @@ const partOf = ({ n = 0, of = 1 }: StatusOf) => (of > 1 ? { n, of } : null)
 export function shownAs(s: StatusOf) {
   const { label, color } = standard(s.code)
   const app = { label: s.name ?? label, color: s.color ?? color }
-  const rest = { part: partOf(s), who: s.who }
+  const flow = s.flow && { authority: s.flow.authority, label: s.flow.name ?? standard(s.flow.code).label }
+  const rest = { part: partOf(s), who: s.who, flow }
   if (!s.own) return { ...app, ...rest, below: null }
   return { ...rest, label: s.own.name, color: s.own.color ?? app.color, below: app.label }
 }

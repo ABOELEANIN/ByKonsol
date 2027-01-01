@@ -33,7 +33,29 @@ export const PROCEDURES: Opt[] = [
   { value: 'EZI', label: 'EZI · Economic Zone Inward Movement' },
   { value: 'LRF', label: 'LRF · Local Release from Free Zone' },
   { value: 'LRE', label: 'LRE · Local Release from Economic Zone' },
+  { value: 'EXF', label: 'EXF · Permanent Export' },
+  { value: 'EXT', label: 'EXT · Temporary Export' },
+  { value: 'REX', label: 'REX · Re-export' },
+  { value: 'EAD', label: 'EAD · Export against Temporary Admission' },
+  { value: 'EDR', label: 'EDR · Export against Drawback' },
+  { value: 'EFR', label: 'EFR · Export from Free Zone' },
+  { value: 'EEZ', label: 'EEZ · Export from Economic Zone' },
 ]
+/** cst.export_scenario: why goods leave when it is no normal sale of own goods (docs/adr/0099) */
+export const SCENARIOS: Opt[] = [
+  { value: 'ERT', label: 'ERT · Return to Foreign Supplier' },
+  { value: 'ERP', label: 'ERP · Export for Repair' },
+  { value: 'EPR', label: 'EPR · Export for Processing' },
+  { value: 'ESM', label: 'ESM · Commercial Samples' },
+  { value: 'EEX', label: 'EEX · Exhibition and Demonstration' },
+  { value: 'ETP', label: 'ETP · Third-Party Export' },
+]
+/** What an export does for the duty of its materials */
+export const EFFECTS: Record<string, string> = {
+  SETTLES_TAD: 'It settles goods under temporary admission.',
+  PROVES_DRW: 'It proves the export for a drawback.',
+  MAY_GET_EDF: 'It may get export support.',
+}
 /** cst.customs_treatment */
 export const TREATMENTS: Opt[] = [
   { value: 'STANDARD', label: 'Standard duty' },
@@ -78,15 +100,25 @@ export function lacking(l: Line): string | null {
   return hasLastDay(l.treatment) && !l.treatment_until ? 'The last day is missing.' : null
 }
 
-export type Filter = { regime: string; procedure: string; purpose: string; treatment: string }
-export const NO_FILTER: Filter = { regime: '', procedure: '', purpose: '', treatment: '' }
-type Row = { regime: string; procedure?: string | null; purposes?: string[]; treatments?: string[] }
+export type Filter = { regime: string; procedure: string; scenario: string; purpose: string; treatment: string }
+export const NO_FILTER: Filter = { regime: '', procedure: '', scenario: '', purpose: '', treatment: '' }
+type Row = {
+  regime: string
+  procedure?: string | null
+  scenario?: string | null
+  purposes?: string[]
+  treatments?: string[]
+}
+const has = (chosen: string, values: (string | null | undefined)[]) => !chosen || values.includes(chosen)
+/** Rows with the chosen procedure and export scenario, in the list of declarations and in the list of customs files */
+export const ofExport = (r: Pick<Row, 'procedure' | 'scenario'>, f: Pick<Filter, 'procedure' | 'scenario'>) =>
+  has(f.procedure, [r.procedure]) && has(f.scenario, [r.scenario])
 /** The declarations that fit every choice */
 export const filtered = <T extends Row>(rows: T[], f: Filter) =>
   rows.filter(
     r =>
-      (!f.regime || r.regime === f.regime) &&
-      (!f.procedure || r.procedure === f.procedure) &&
-      (!f.purpose || !!r.purposes?.includes(f.purpose)) &&
-      (!f.treatment || !!r.treatments?.includes(f.treatment)),
+      has(f.regime, [r.regime]) &&
+      ofExport(r, f) &&
+      has(f.purpose, r.purposes ?? []) &&
+      has(f.treatment, r.treatments ?? []),
   )

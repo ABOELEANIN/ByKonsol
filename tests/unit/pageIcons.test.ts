@@ -25,10 +25,13 @@ it('every menu page, group and module, and every field type has a picture', () =
   expect(GROUPS.filter(g => !GROUP_ICONS[g.key])).toEqual([])
   expect(modules.filter(m => !MODULE_ICONS[m.code])).toEqual([])
   expect(Object.keys(COMPLIANCE_ICONS).sort()).toEqual([
+    'BWH',
     'COO',
     'CST',
     'DRW',
     'EDF',
+    'EXF',
+    'EXT',
     'EZN',
     'FNL',
     'FZN',
@@ -36,8 +39,11 @@ it('every menu page, group and module, and every field type has a picture', () =
     'IDA',
     'LCM',
     'QIZ',
+    'REX',
+    'RIM',
     'TAD',
     'TMP',
+    'TRN',
   ])
   expect(FIELD_TYPES.filter(f => !FIELD_ICONS[f.type])).toEqual([])
 })

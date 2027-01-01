@@ -51,9 +51,9 @@ update cst.customs_authorization set valid_until = public.fn_today() + 30 where 
 set session_replication_role = origin;
 set role authenticated;
 select t.as_person('manager');
-do $$ begin perform t.do(t.rec_sql('WF', 'APPROVAL', 'E2', '{"authority": "GOEIC", "status": "ASKED"}')); end $$;
-select t.ok('eight statuses', 'pending, with the name of the authority', t.code8('WF', 'REGULATORY') = 'REG_PENDING' and t.eight('WF', 'REGULATORY') ->> 'who' ~ 'GOEIC', t.eight('WF', 'REGULATORY')::text);
-do $$ begin perform t.do(t.rec_sql('WF', 'APPROVAL', 'E2', jsonb_build_object('authority', 'GOEIC', 'status', 'REFUSED', 'note', 'No certificate', 'answered_on', public.fn_today()))); end $$;
+do $$ begin perform t.do(t.rec_sql('WF', 'APPROVAL', 'E2', '{"authority": "EOS", "status": "ASKED"}')); end $$;
+select t.ok('eight statuses', 'pending, with the name of the authority', t.code8('WF', 'REGULATORY') = 'REG_PENDING' and t.eight('WF', 'REGULATORY') ->> 'who' ~ 'EOS', t.eight('WF', 'REGULATORY')::text);
+do $$ begin perform t.do(t.rec_sql('WF', 'APPROVAL', 'E2', jsonb_build_object('authority', 'EOS', 'status', 'REFUSED', 'note', 'No certificate', 'answered_on', public.fn_today()))); end $$;
 select t.ok('eight statuses', 'refused', t.code8('WF', 'REGULATORY') = 'REG_REFUSED', t.eight('WF', 'REGULATORY')::text);
 do $$ begin perform t.do(t.rec_out('WF', 'APPROVAL', 'E2', 'Only a test')); end $$;
 

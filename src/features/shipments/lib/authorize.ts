@@ -49,6 +49,10 @@ const CHECKS: Record<string, [yes: string, no: string]> = {
     'Authorities that refused, have not answered or whose answer expired',
   ],
   REGISTER_LIST: ['The registrations of the company are valid', 'Registrations that are missing or expired'],
+  AUTHORITY_PAPERS: [
+    'GOEIC and NTRA miss no paper for these goods',
+    'The type approval or the import permit is missing. Enter it on the page OPEN STEPS, tab PERMITS.',
+  ],
   RULE_LIST: ['No approved customs rule prohibits it', 'An approved customs rule prohibits this route'],
 }
 export const checkWords = (c: Check) => CHECKS[c.code]?.[c.ok === 'YES' ? 0 : 1] ?? c.code

@@ -14,3 +14,12 @@ ops.field_dictionary         20261229220000 describes the number of an export as
 cst.evidence_gap             20261230235500 notes which paper on export support arrived and which are missing
 core.org_type                20261231200000 marks which main businesses a company can register as, with the capacities it proposes
 public.modules               20270101150000 gives FNL and TMP the names of their regimes
+cst.component_certificate    20270102040000 moves the rows of economic zones to the tables cst.ez_*, compared before they leave
+cst.component_line           20270102040000 moves the rows of economic zones to the tables cst.ez_*, compared before they leave
+cst.custody_count            20270102040000 moves the rows of economic zones to the tables cst.ez_*, compared before they leave
+cst.custody_period           20270102040000 moves the rows of economic zones to the tables cst.ez_*, compared before they leave
+cst.valuation_rule           20270102040000 moves the rows of economic zones to the tables cst.ez_*, compared before they leave
+cst.zone_move                20270102040000 moves the rows of economic zones to the tables cst.ez_*, compared before they leave
+cst.zone_order               20270102040000 moves the rows of economic zones to the tables cst.ez_*, compared before they leave
+goods_services.origin_scheme 20270102050000 adds the short name, what an agreement accepts and whether it is free of duty
+goods_services.origin_rule   20270102050000 names the tariff heading in the rules that count foreign material by heading

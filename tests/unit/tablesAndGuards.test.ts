@@ -7,7 +7,7 @@ import { fakeDb } from './support/fakeDb'
 import { screenOf } from './support/hook'
 import { partOf } from './support/part'
 
-const now = vi.hoisted(() => ({ db: {} as object }))
+const now = vi.hoisted(() => ({ db: { rpc: async () => ({ data: null }) } as object }))
 vi.mock('@/infra/supabase/client', () => ({ createClient: () => now.db }))
 vi.mock('@/infra/session/loginNote', () => ({ leaveLoginNote: vi.fn() }))
 vi.mock('@/infra/i18n/client', () => ({ useT: () => (s: string) => s }))

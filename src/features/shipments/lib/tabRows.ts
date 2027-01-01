@@ -6,6 +6,7 @@ import { GUARANTEE_KINDS, STATUSES } from '@/features/claims/parts'
 import { CHECK_KINDS, CHECK_STATES, eventName, FILED, ROUTES, stateName, STEPS } from '@/features/clearance/parts'
 import { CHARGES } from '@/features/obligations/words'
 import { TREATMENTS } from '@/features/customs/names'
+import { STANDARD_VALUES } from '@/features/my-map/statuses'
 import { regimeWords } from '@/shared/lib/regimes'
 import {
   ABOUT,
@@ -87,6 +88,8 @@ const said = (words: Record<string, string>, code: unknown, tones: Record<string
   tone: tones[String(code)],
 })
 
+/** How far an authority is: refused, still open, or done */
+const FLOW_TONES: Record<number, Tone> = { 1: 'bad', 3: 'open', 4: 'good' }
 /** Confirmed, sent back or not checked yet, as the customs file says */
 const checked = (r: Row): TabCell => {
   const state = CHECK_STATES[r.state as keyof typeof CHECK_STATES]
@@ -387,7 +390,22 @@ const approvals = (a: Answer) => [
       ]
     : []),
 ]
+const flows = (a: Answer) =>
+  listOf(a.flows).length
+    ? [
+        {
+          ...table('authority-flows-here', 'GOEIC AND NTRA', ['AUTHORITY', 'STATUS'], '', a.flows, r => [
+            v(r.authority),
+            r.name
+              ? t(r.name)
+              : { w: STANDARD_VALUES[String(r.status)]?.label ?? text(r.status), tone: FLOW_TONES[Number(r.n)] },
+          ]),
+          link: { href: '/customs/authorities', label: 'OPEN THE FLOWS' },
+        },
+      ]
+    : []
 const asked = (a: Answer) => [
+  ...flows(a),
   kept(
     table(
       'asked-authorities',

@@ -59,6 +59,9 @@ export type Machine = {
   asset_code: string | null
   permit_no: string | null
   approved_until: string | null
+  /** For what customs released it, and the place that customs approved */
+  purpose: string | null
+  allowed_place: string | null
   /** The day by which it has to leave: of the last extension that holds, else of the permit */
   until: string | null
   /** Pieces of the import line */
@@ -103,6 +106,18 @@ export const MACHINE_KINDS: Opt[] = [
   { value: 'GENERAL', label: 'Machinery and equipment' },
   { value: 'RENEWABLE', label: 'New and renewable energy' },
 ]
+export const PURPOSES: Opt[] = [
+  { value: 'PROJECT', label: 'Project' },
+  { value: 'CONSTRUCTION', label: 'Construction' },
+  { value: 'EXHIBITION', label: 'Exhibition' },
+  { value: 'TESTING', label: 'Testing' },
+  { value: 'TOOLS', label: 'Professional tools' },
+  { value: 'DEMONSTRATION', label: 'Demonstration' },
+  { value: 'OTHER', label: 'Other' },
+]
+/** The place written down last is not the one customs approved */
+export const isElsewhere = (x: Pick<Machine, 'place' | 'allowed_place'>) =>
+  !!x.place && !!x.allowed_place && x.place.trim().toLowerCase() !== x.allowed_place.trim().toLowerCase()
 export const WAYS_OUT: Opt[] = [
   { value: 'RE_EXPORTED', label: 'Exported again' },
   { value: 'FINAL_RELEASE', label: 'Released for good' },
@@ -142,6 +157,8 @@ export type MachineForm = Record<
   | 'asset_code'
   | 'permit_no'
   | 'approved_until'
+  | 'purpose'
+  | 'allowed_place'
   | 'left_how'
   | 'left_on'
   | 'left_ref'
@@ -150,7 +167,7 @@ export type MachineForm = Record<
 >
 const NEW: MachineForm = {
   ...{ id: '', line_id: '', name: '', kind: 'GENERAL', units: '', note: '' },
-  ...{ serial_no: '', asset_code: '', permit_no: '', approved_until: '' },
+  ...{ serial_no: '', asset_code: '', permit_no: '', approved_until: '', purpose: '', allowed_place: '' },
   ...{ left_how: '', left_on: '', left_ref: '' },
 }
 /** A machine as its window shows it; without one, an empty one */
@@ -183,6 +200,12 @@ export const machinesFile = (list: Machine[]) =>
     ...{ NAME: m.name, IMPORT: m.declaration_no, LINE: m.line_no, 'RELEASED ON': m.released_on, 'LEFT ON': m.left_on },
     ...{ DECLARATION: m.left_ref, DUTY: m.duty, MONTHS: m.months, 'SHARE OF THE DUTY %': m.share_pct },
     ...{ 'SERIAL NUMBER': m.serial_no, 'ASSET CODE': m.asset_code, PERMIT: m.permit_no, 'HAS TO LEAVE BY': m.until },
-    ...{ PIECES: m.units, UNIT: m.uom, PLACE: m.place, MISSING: m.missing ? 'YES' : '' },
+    ...{
+      PIECES: m.units,
+      UNIT: m.uom,
+      PLACE: m.place,
+      'APPROVED PLACE': m.allowed_place,
+      MISSING: m.missing ? 'YES' : '',
+    },
     ...{ CHARGE: m.charge, PAID: m.paid, OPEN: openCharge(m), CURRENCY: m.currency, NOTE: m.note },
   }))

@@ -44,8 +44,14 @@ const REMIND: Record<string, string> = {
   AUTHORIZE_IMPORT: 'Authorize the import before its booking',
   AUTHORIZE_AGAIN: 'Authorize the import again, because something changed',
   START_DECLARATION: 'Start the declaration',
+  OPEN_AUTHORITY: 'Open the flow of the authority: customs cannot release these goods yet',
+  ASK_AUTHORITY: 'Decide whether the authority has to inspect these goods',
   DECIDE_HS: 'Decide about the HS code that customs accepted',
   EXIT_EVIDENCE: 'Ask for the evidence that the goods left the country',
+  SETTLE_TAD: 'Ask customs to settle goods under temporary admission',
+  PLACE_GOODS: 'Enter the bonded warehouse of the goods',
+  COUNT_DECISION: 'Enter the decision of customs about a difference',
+  PLAN_TRANSIT: 'Plan the transit and its expected arrival',
   TAKE_INTO_STOCK: 'Take the unloaded goods into stock on their declaration',
 }
 const ONE: Partial<Record<Kind, string>> = {
@@ -71,12 +77,29 @@ const DAY_PAGES: Record<string, string> = {
   PROGRAMME: '/customs/claims',
   MACHINE: '/customs/claims',
   SOURCE: '/customs/claims',
+  SUBCONTRACT: '/customs/claims?tab=TAD',
   CUSTODY: '/customs/custody',
   ACID: '/customs',
   AUTHORIZATION: '/customs/files?tab=PROFILE',
   LICENCE: '/customs/zones',
+  ZONE_ENTRY: '/customs/zones',
+  ZONE_APPROVAL: '/customs/zones',
+  ZONE_OUTSIDE: '/customs/zones',
+  EZ_LICENCE: '/customs/economic-zones',
+  EZ_ENTRY: '/customs/economic-zones',
+  EZ_APPROVAL: '/customs/economic-zones',
+  EZ_OUTSIDE: '/customs/economic-zones',
+  WAREHOUSE: '/customs/warehouses',
+  TRANSIT: '/customs/transit',
+  ABROAD: '/customs/temporary-exports',
   ORIGIN: '/customs/origin',
-  QIZ: '/customs/origin',
+  ORIGIN_CHECK: '/customs/origin',
+  QIZ: '/customs/qiz',
+  AUTHORITY_MOVE: '/customs/authorities',
+  AUTHORITY_APPEAL: '/customs/authorities',
+  AUTHORITY_RETEST: '/customs/authorities',
+  AUTHORITY_RETURN: '/customs/authorities',
+  AUTHORITY_SAMPLES: '/customs/authorities',
   IDA_LICENCE: '/customs/ida',
   IDA_FOLLOW_UP: '/customs/ida',
   IDA_ANSWER: '/customs/ida',
@@ -93,11 +116,16 @@ const TABS: Record<string, string> = {
   ...{ ACID: 'BOOKING', UCRD: 'BOOKING', HS: 'ORDERS', RELEASE: 'DELIVERY' },
   ...{ AUTHORIZE_IMPORT: 'CST_READINESS', AUTHORIZE_AGAIN: 'CST_READINESS', DECIDE_HS: 'HS' },
 }
-const PAGES: Record<string, string> = { DRAWBACK: '/customs/claims?tab=DRAWBACK', WAREHOUSE: '/warehouse' }
+const PAGES: Record<string, string> = {
+  ...{ DRAWBACK: '/customs/claims?tab=DRAWBACK', TAD: '/customs/claims?tab=TAD', WAREHOUSE: '/warehouse' },
+  ...{ BWH: '/customs/warehouses', TRN: '/customs/transit' },
+  AUTHORITY: '/customs/authorities',
+}
 /** Where the step is done; null when it is on this page */
 export function stepPage({ page, of, step }: Pick<Row, 'page' | 'of' | 'step'>): string | null {
   if (page === 'FILE') return `/customs/files?file=${of}`
   if (page === 'SHIPMENT') return `/shipments/${of}?tab=${TABS[step] ?? 'OVERVIEW'}`
+  if (step === 'COUNT_DECISION') return '/customs/warehouses?tab=COUNTS'
   if (page === 'DECLARE') return `/customs?shipment=${of}`
   if (page === 'DAY' && of !== 'PERMIT') return DAY_PAGES[String(of)] ?? '/customs/control-tower'
   return PAGES[String(page)] ?? null

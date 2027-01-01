@@ -61,7 +61,9 @@ select t.as_person('purchaser');
 select t.refused('places', 'a user who is no manager chooses the places', 'select public.fn_cst_place_save(''{"place_code": "EGALY", "for_loading": true}'')', 'Only a manager');
 select t.as_person('other_manager');
 select t.ok('places', 'another organization sees none of it', (select public.fn_cst_places_home() ->> 'places' = '[]') and not exists (select 1 from cst.declaration_original) and not exists (select 1 from cst.declaration_place_change));
+do $$ begin perform public.fn_module_save('REX', true); end $$;
 select t.refused('places', 'nor ties its export to this import', t.exporting('PO-1', jsonb_build_object('regime', 'RE_EXPORT', 'original_ids', jsonb_build_array(t.decl('PL-1')))), 'of your organization');
+do $$ begin perform public.fn_module_save('REX', false); end $$;
 
 -- declarations from before that lack a place wait in a list; nothing is filled in
 reset role;

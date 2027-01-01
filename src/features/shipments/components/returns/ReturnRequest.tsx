@@ -1,5 +1,5 @@
 'use client'
-// A return on the mainland (docs/adr/0086): first the shipment the goods came with, then its goods and why they come back.
+// A return (docs/adr/0086, docs/adr/0103): first the shipment the goods came with, then its goods and why they come back.
 import { useRouter } from 'next/navigation'
 import { useCallback, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
@@ -7,7 +7,7 @@ import { Btn, Empty, Panel } from '@/shared/ui/kit'
 import { Waiting } from '@/shared/ui/NoAnswer'
 import { returnChoices, startReturn } from '../../data/returns'
 import { useRead } from '../../hooks/useRead'
-import { allOf, returnReady, returnSave, tooMuch, WAY_BACK } from '../../lib/returns'
+import { allOf, isFromCustomer, isOverBorder, returnReady, returnSave, tooMuch, WAY_BACK } from '../../lib/returns'
 import type { FirstShipment, ReturnChoices, ReturnForm, ReturnLine } from '../../lib/returns'
 import { useChange } from '../detail/bookingPapers'
 import { box, Day, Field, grid, Shown } from '../detail/fields'
@@ -20,7 +20,7 @@ const row: React.CSSProperties = {
   ...{ borderTop: '1px solid var(--byk-border)', fontFamily: font, fontSize: 14, color: 'var(--byk-text)' },
 }
 const off = (s: FirstShipment) =>
-  `${s.back} is switched off for this organization. The Logistics Manager can switch it on in Settings.`
+  `${s.off.join(', ')} is switched off for this organization. The Logistics Manager can switch it on in Settings.`
 
 function First({ s, choose }: { s: FirstShipment; choose: () => void }) {
   return (
@@ -31,10 +31,10 @@ function First({ s, choose }: { s: FirstShipment; choose: () => void }) {
       <span style={{ marginInlineStart: 'auto', color: 'var(--byk-sub)', fontSize: 13 }}>
         <strong translate="no">{s.back}</strong> <span>{WAY_BACK[s.back]}</span>
       </span>
-      <Btn small disabled={!s.on} onClick={choose}>
+      <Btn small disabled={s.off.length > 0} onClick={choose}>
         CHOOSE
       </Btn>
-      {!s.on && <Hinted alarm text={off(s)} />}
+      {s.off.length > 0 && <Hinted alarm text={off(s)} />}
     </div>
   )
 }
@@ -121,7 +121,7 @@ function Goods({ s, lines, other }: { s: FirstShipment; lines: ReturnLine[]; oth
         <Field shown label="FIRST SHIPMENT">
           <Shown value={s.ref} />
         </Field>
-        <Field shown label={s.back === 'LIN' ? 'CUSTOMER' : 'VENDOR'}>
+        <Field shown label={isFromCustomer(s) ? 'CUSTOMER' : 'VENDOR'}>
           <Shown value={s.party ?? 'Several customers'} words={!s.party} />
         </Field>
         <Field shown label="THE RETURN IS">
@@ -141,11 +141,14 @@ function Goods({ s, lines, other }: { s: FirstShipment; lines: ReturnLine[]; oth
       </Btn>
       <Words label="WHY *" value={form.why} set={why => set({ ...form, why })} />
       <Hinted text="Next comes THE PLAN: the Logistics team chooses the mode of transport and the route." />
-      {!s.on && <Hinted alarm text={off(s)} />}
+      {isOverBorder(s) && (
+        <Hinted text="These goods cross the customs border. Their customs file opens with the shipment and names the first declaration." />
+      )}
+      {s.off.length > 0 && <Hinted alarm text={off(s)} />}
       <Wrong text={c.why} />
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 14 }}>
         <Btn
-          disabled={c.busy || !s.on || !returnReady(lines, form)}
+          disabled={c.busy || s.off.length > 0 || !returnReady(lines, form)}
           onClick={() => c.run(startReturn(createClient(), returnSave(s.id, key, form)))}
         >
           CREATE THE RETURN

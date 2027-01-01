@@ -8,13 +8,13 @@ Measured 2026-12-26 on release 42 (migration 20261226241000). Self-assessed: thi
 
 Three questions, answered apart:
 
-1. **What the app does: 81.3 of 100** for the functions, **82.8 of 100** for engineering (by the weights of the programmes;
+1. **What the app does: 80.9 of 100** for the functions, **82.8 of 100** for engineering (by the weights of the programmes;
    by the weights of the engineering programme in [ENGINEERING_SCORECARD.md](ENGINEERING_SCORECARD.md)), together **8.2 of 10**. The modules
    have **9.5 of 10** on average, see [MODULE_SCORECARD.md](MODULE_SCORECARD.md).
-2. **What was really run:** 215 of the 235 criteria that pass name a check that runs; 100 of 100 acceptance tests
+2. **What was really run:** 218 of the 238 criteria that pass name a check that runs; 100 of 100 acceptance tests
    ([TEST_EVIDENCE.md](TEST_EVIDENCE.md), 149 checks) and 33 of 33 scenarios
    ([SCENARIO_EVIDENCE.md](SCENARIO_EVIDENCE.md), 198 steps, 387 checks). All of it with invented records: none of it is an acceptance by users.
-3. **Whether it is ready for official use: NO.** 3 of 10 gates are open, and 37 criteria are not passed.
+3. **Whether it is ready for official use: NO.** 3 of 10 gates are open, and 38 criteria are not passed.
 
 ## The numbers
 
@@ -23,7 +23,7 @@ Three questions, answered apart:
 | Master data and location management                               | 4        | 3             | 1                     | 0             | 0                              | 7.0 of 8        |
 | Approved material PO and finished goods SO execution and shipping | 9        | 7             | 0                     | 0             | 2                              | 7.8 of 10       |
 | Shipment lifecycle                                                | 5        | 4             | 0                     | 0             | 1                              | 6.4 of 8        |
-| Customs regimes and compliance                                    | 10       | 7             | 2                     | 0             | 1                              | 12.0 of 15      |
+| Customs regimes and compliance                                    | 11       | 7             | 3                     | 0             | 1                              | 11.6 of 15      |
 | Industrial compliance and manufacturing                           | 7        | 5             | 1                     | 0             | 1                              | 11.8 of 15      |
 | Trade qualification                                               | 2        | 1             | 1                     | 0             | 0                              | 6.0 of 8        |
 | Financial recovery                                                | 4        | 3             | 0                     | 1             | 0                              | 5.3 of 7        |
@@ -33,8 +33,8 @@ Three questions, answered apart:
 | Workflow and automation                                           | 4        | 4             | 0                     | 0             | 0                              | 4.0 of 4        |
 | Reporting and reconciliation                                      | 5        | 5             | 0                     | 0             | 0                              | 3.0 of 3        |
 | User experience and integration                                   | 4        | 1             | 1                     | 0             | 2                              | 1.1 of 3        |
-| **All functions**                                                 | 68       | 52            | 7                     | 1             | 8                              | **81.3 of 100** |
-| The twelve modules                                                | 204      | 183           | 7                     | 2             | 12                             | 9.5 of 10       |
+| **All functions**                                                 | 69       | 52            | 8                     | 1             | 8                              | **80.9 of 100** |
+| The twelve modules                                                | 207      | 186           | 7                     | 2             | 12                             | 9.5 of 10       |
 | Engineering                                                       | 51       | 42            | 3                     | 4             | 2                              | 82.8 of 100     |
 
 No criterion has another status (STATICALLY INSPECTED, IMPLEMENTED BUT NOT EXECUTED, BLOCKED, NOT APPLICABLE WITH DOCUMENTED JUSTIFICATION): 0.
@@ -47,12 +47,12 @@ compare, and is no result of its own.
 | Formula until V7.1 (to compare only) | 25 December 2026, programme V6.0 (release 27) | 25 December 2026, programme V7.0 (releases 34 and 35) | 26 December 2026, programme V7.1 (release 40) | Now  |
 | ------------------------------------ | --------------------------------------------- | ----------------------------------------------------- | --------------------------------------------- | ---- |
 | Engineering                          | 82.8                                          | 82.8                                                  | 82.8                                          | 82.8 |
-| Functions                            | 74.8                                          | 74.8                                                  | 73.4                                          | 73.3 |
+| Functions                            | 74.8                                          | 74.8                                                  | 73.4                                          | 72.8 |
 | Overall, of 10                       | 7.9                                           | 7.9                                                   | 7.8                                           | 7.8  |
 | Modules, average of 10               | 9.4                                           | 9.3                                                   | 9.3                                           | 9.3  |
 
-Why the functions moved from 73.3 to 81.3: 6.4 comes from the formula alone (the criteria of V7.0 and V7.1 count in full), and
-1.7 from the criteria that the programme V7.2 added. Only the second part is new work.
+Why the functions moved from 72.8 to 80.9: 6.8 comes from the formula alone (the criteria of V7.0 and V7.1 count in full), and
+1.2 from the criteria that the programme V7.2 added. Only the second part is new work.
 
 A verified pass gives all points, a partial implementation half, a verified fail and what needs an external verification none. Every criterion counts, passed or open, at its published weight.
 
@@ -80,7 +80,7 @@ The average says nothing about these: one that is open keeps the app from being 
 | Master data and location management                               | 8      | 7.0    |
 | Approved material PO and finished goods SO execution and shipping | 10     | 7.8    |
 | Shipment lifecycle                                                | 8      | 6.4    |
-| Customs regimes and compliance                                    | 15     | 12.0   |
+| Customs regimes and compliance                                    | 15     | 11.6   |
 | Industrial compliance and manufacturing                           | 15     | 11.8   |
 | Trade qualification                                               | 8      | 6.0    |
 | Financial recovery                                                | 7      | 5.3    |
@@ -126,18 +126,19 @@ The average says nothing about these: one that is open keeps the app from being 
 
 ### Customs regimes and compliance
 
-| Id     | Acceptance criterion                                                                                           | Status                         | Points | Evidence                                                                                                                    | Acceptance tests                       | Still open                                                         |
-| ------ | -------------------------------------------------------------------------------------------------------------- | ------------------------------ | ------ | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------ |
-| F-4.1  | Six regimes, each with its own rules; a change of regime keeps the first                                       | VERIFIED PASS                  | 1.5    | 50_obligations.sql; 54_acceptance.sql                                                                                       | [2, 5, 8, 9, 10, 12](TEST_EVIDENCE.md) |                                                                    |
-| F-4.2  | An import needs its ports of filing and discharge, an export of filing and loading                             | VERIFIED PASS                  | 1.5    | 47_places.sql                                                                                                               | [88, 89, 90, 91, 97](TEST_EVIDENCE.md) |                                                                    |
-| F-4.3  | Obligations, guarantees and deadlines                                                                          | VERIFIED PASS                  | 1.5    | 50_obligations.sql; 37_last_days.sql                                                                                        | [6, 7](TEST_EVIDENCE.md)               |                                                                    |
-| F-4.4  | Every rule has a source that a person confirmed                                                                | PARTIALLY IMPLEMENTED          | 0.8    | 17 of the 30 sources are confirmed                                                                                          |                                        | Twelve sources wait for a person or for an official paper          |
-| F-4.5  | Each import line bears its own differences; nothing is set off without a confirmed rule                        | VERIFIED PASS                  | 1.5    | 55_exposures.sql; 58_yearly_ways.sql                                                                                        | [scenario 3](SCENARIO_EVIDENCE.md)     |                                                                    |
-| F-4.6  | Nothing goes to an authority on an unconfirmed rule without an exception that another person approved          | VERIFIED PASS                  | 1.5    | 69_currency_and_exceptions.sql, concurrent.sh                                                                               | [scenario 21](SCENARIO_EVIDENCE.md)    |                                                                    |
-| F-4.7  | A professional has signed the review of every legal source                                                     | EXTERNAL VERIFICATION REQUIRED | 0.0    | The review packs are ready: REGULATORY_REVIEW_PACKS.md; the status of each source and what is missing: 71_rule_evidence.sql |                                        | A customs specialist signs the 29 packs                            |
-| F-4.8  | Refused goods go back from their own import line, no more than was refused                                     | VERIFIED PASS                  | 1.5    | 80_scenarios.sql, 73_sources.sql                                                                                            | [scenario 26](SCENARIO_EVIDENCE.md)    |                                                                    |
-| F-4.9  | The quantities at customs and the money of a year are tried again from a page, with figures worked out by hand | VERIFIED PASS                  | 1.5    | 74_compliance_tests.sql and `npm run compliance`: 72 tests                                                                  |                                        |                                                                    |
-| F-4.10 | Declarations from before this control have a source                                                            | PARTIALLY IMPLEMENTED          | 0.8    | The list of differences on the page of declarations: 73_sources.sql                                                         |                                        | People go through the old declarations whose source is not certain |
+| Id     | Acceptance criterion                                                                                           | Status                         | Points | Evidence                                                                                                                                                                                   | Acceptance tests                       | Still open                                                         |
+| ------ | -------------------------------------------------------------------------------------------------------------- | ------------------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- | ------------------------------------------------------------------ |
+| F-4.1  | Six regimes, each with its own rules; a change of regime keeps the first                                       | VERIFIED PASS                  | 1.4    | 50_obligations.sql; 54_acceptance.sql                                                                                                                                                      | [2, 5, 8, 9, 10, 12](TEST_EVIDENCE.md) |                                                                    |
+| F-4.2  | An import needs its ports of filing and discharge, an export of filing and loading                             | VERIFIED PASS                  | 1.4    | 47_places.sql                                                                                                                                                                              | [88, 89, 90, 91, 97](TEST_EVIDENCE.md) |                                                                    |
+| F-4.3  | Obligations, guarantees and deadlines                                                                          | VERIFIED PASS                  | 1.4    | 50_obligations.sql; 37_last_days.sql                                                                                                                                                       | [6, 7](TEST_EVIDENCE.md)               |                                                                    |
+| F-4.4  | Every rule has a source that a person confirmed                                                                | PARTIALLY IMPLEMENTED          | 0.7    | 17 of the 30 sources are confirmed                                                                                                                                                         |                                        | Twelve sources wait for a person or for an official paper          |
+| F-4.5  | Each import line bears its own differences; nothing is set off without a confirmed rule                        | VERIFIED PASS                  | 1.4    | 55_exposures.sql; 58_yearly_ways.sql                                                                                                                                                       | [scenario 3](SCENARIO_EVIDENCE.md)     |                                                                    |
+| F-4.6  | Nothing goes to an authority on an unconfirmed rule without an exception that another person approved          | VERIFIED PASS                  | 1.4    | 69_currency_and_exceptions.sql, concurrent.sh                                                                                                                                              | [scenario 21](SCENARIO_EVIDENCE.md)    |                                                                    |
+| F-4.7  | A professional has signed the review of every legal source                                                     | EXTERNAL VERIFICATION REQUIRED | 0.0    | The review packs are ready: REGULATORY_REVIEW_PACKS.md; the status of each source and what is missing: 71_rule_evidence.sql                                                                |                                        | A customs specialist signs the 29 packs                            |
+| F-4.8  | Refused goods go back from their own import line, no more than was refused                                     | VERIFIED PASS                  | 1.4    | 80_scenarios.sql, 73_sources.sql                                                                                                                                                           | [scenario 26](SCENARIO_EVIDENCE.md)    |                                                                    |
+| F-4.9  | The quantities at customs and the money of a year are tried again from a page, with figures worked out by hand | VERIFIED PASS                  | 1.4    | 74_compliance_tests.sql and `npm run compliance`: 72 tests                                                                                                                                 |                                        |                                                                    |
+| F-4.10 | Declarations from before this control have a source                                                            | PARTIALLY IMPLEMENTED          | 0.7    | The list of differences on the page of declarations: 73_sources.sql                                                                                                                        |                                        | People go through the old declarations whose source is not certain |
+| F-4.11 | Customs releases no more than GOEIC and NTRA have cleared, and goods under custody stay where they are         | PARTIALLY IMPLEMENTED          | 0.7    | Statuses, papers, last days, custody, type approvals and IMEI numbers: 89_zzzzz_zzzzzzzzzzzzzz_authorities.sql; the page: tests/unit/authorities.test.ts and tests/screens/screens.spec.ts |                                        | A customs broker confirms the list of HS codes                     |
 
 ### Industrial compliance and manufacturing
 

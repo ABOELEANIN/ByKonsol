@@ -39,6 +39,16 @@ fn_app_tables(p_code text DEFAULT NULL::text)>TABLE(code text, title text, grp t
 fn_assign_step(p_step uuid, p_department uuid, p_function uuid DEFAULT NULL::uuid)>uuid
 fn_assistant_alert_mailbox()>TABLE(kind text, mailbox_id uuid)
 fn_auth_login_for_email(p_email text)>uuid
+fn_authority_days_save(p jsonb)>void
+fn_authority_exempt_save(p jsonb)>uuid
+fn_authority_home()>jsonb
+fn_authority_scope()>jsonb
+fn_authority_scope_save(p jsonb)>uuid
+fn_authority_start(p jsonb)>uuid
+fn_authority_step(p jsonb)>bigint
+fn_authority_step_back(p_step bigint, p_why text)>void
+fn_authority_units(p_case uuid, p_line uuid)>jsonb
+fn_authority_units_save(p_case uuid, p_line uuid, p_numbers text)>integer
 fn_bom_explode(p_tenant uuid, p_item text, p_qty numeric DEFAULT 1, p_as_of date DEFAULT CURRENT_DATE, p_drafts boolean DEFAULT true)>jsonb
 fn_bom_item_search(p_tenant uuid, p_q text, p_limit integer DEFAULT 12)>jsonb
 fn_bom_meta(p_tenant uuid DEFAULT NULL::uuid)>jsonb
@@ -857,3 +867,53 @@ fn_hs_accepted(p_shipment uuid)>jsonb
 fn_hs_accepted_save(p jsonb)>jsonb
 fn_declaration_news(p_shipment uuid)>jsonb
 fn_file_shipment(p_file uuid)>jsonb
+fn_shipment_scenario(p_shipment uuid)>jsonb
+fn_shipment_scenario_save(p_shipment uuid, p_scenario text)>jsonb
+fn_booking_ucrd_status(p_shipment uuid, p_status text)>jsonb
+fn_tad_home()>jsonb
+fn_tad_apply(p jsonb)>uuid
+fn_tad_step(p jsonb)>void
+fn_tad_subcontract(p jsonb)>bigint
+fn_bwh_home()>jsonb
+fn_bwh_save(p jsonb)>uuid
+fn_bwh_place(p jsonb)>bigint
+fn_bwh_count(p jsonb)>uuid
+fn_trn_home()>jsonb
+fn_regime_home(p_code text)>jsonb
+fn_same_goods_save(p jsonb)>uuid
+fn_trn_save(p jsonb)>uuid
+fn_trn_step(p jsonb)>bigint
+fn_zone_register()>jsonb
+fn_zone_entry_save(p jsonb)>uuid
+fn_zone_approval_save(p jsonb)>uuid
+fn_zone_outside_save(p jsonb)>uuid
+fn_zone_fee_save(p jsonb)>uuid
+fn_ez_certificate_save(p jsonb)>uuid
+fn_ez_certificate_step(p jsonb)>void
+fn_ez_home()>jsonb
+fn_ez_period_close(p_period uuid, p_reference text)>void
+fn_ez_period_lines(p_period uuid)>jsonb
+fn_ez_period_reopen(p_period uuid, p_reason text)>void
+fn_ez_period_save(p jsonb)>uuid
+fn_ez_rule_end(p_rule uuid, p_last_day date)>void
+fn_ez_rule_save(p jsonb)>uuid
+fn_ez_licence_save(p jsonb)>uuid
+fn_ez_making()>jsonb
+fn_ez_move_save(p jsonb)>bigint
+fn_ez_move_undo(p_move bigint, p_reason text)>void
+fn_ez_order_part(p jsonb)>uuid
+fn_ez_order_save(p jsonb)>uuid
+fn_ez_order_step(p jsonb)>void
+fn_ez_register()>jsonb
+fn_ez_entry_save(p jsonb)>uuid
+fn_ez_approval_save(p jsonb)>uuid
+fn_ez_outside_save(p jsonb)>uuid
+fn_ez_fee_save(p jsonb)>uuid
+fn_transfer_approve(p jsonb)>void
+fn_coo_answer_save(p jsonb)>void
+fn_coo_check_save(p jsonb)>uuid
+fn_coo_check_answer(p jsonb)>void
+fn_coo_agreement_save(p jsonb)>void
+fn_qiz_product_save(p jsonb)>uuid
+fn_qiz_address_save(p jsonb)>uuid
+fn_qiz_invoices_save(p jsonb)>void

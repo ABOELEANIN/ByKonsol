@@ -4,6 +4,7 @@ import { CollapseCard } from '@/shared/ui/Collapse'
 import { When } from '@/shared/ui/TimeZone'
 import type { shipmentDetail } from '../../data/pages'
 import CapacityLine from './CapacityLater'
+import ScenarioLine from './ScenarioLater'
 import { colorOf, font } from './look'
 
 type Detail = Awaited<ReturnType<typeof shipmentDetail>>['data']
@@ -70,6 +71,7 @@ export function ShipmentFacts({ id, shipment, detail }: Props) {
           <Line label="PORT OF DISCHARGE" value={detail?.port_of_discharge} />
           <Line label="INCOTERM" value={incotermLabel(detail?.incoterm)} />
           <Line label="TRADE CAPACITY" value={abroad && <CapacityLine shipmentId={id} />} />
+          <Line label="EXPORT SCENARIO" value={shipment.module_code === 'FOU' && <ScenarioLine shipmentId={id} />} />
         </div>
         <div>
           <Line label="COUNTERPARTY" value={shipment.counterparty_name} />

@@ -35,7 +35,7 @@ do $$ begin perform t.do(t.licence('LD-1', jsonb_build_object('zone_name', 'Last
 reset role;
 select t.ok('wrong input', 'send the messages of an organization that does not exist', cst.fn_last_days_tell(gen_random_uuid()) = 0);
 select t.breaks('send the messages of a day', 'manager', 'select t.tell()', 'public.workflow_notifications', '{cst.last_day_notice}');
-select t.ok('works', 'the message names the paper, the day and what ends', (t.last_message()).message like '%' || (current_date + 9) || ' · LD-1 · Last day zone · Licence of a zone ends%' and (t.last_message()).link_page = '/customs/claims', (t.last_message()).message);
+select t.ok('works', 'the message names the paper, the day and what ends', (t.last_message()).message like '%' || (current_date + 9) || ' · LD-1 · Last day zone · Licence of a free zone ends%' and (t.last_message()).link_page = '/customs/claims', (t.last_message()).message);
 select t.ok('last days', 'a day that is further away is not told', t.steps_of('LICENCE', 'LD-2') is null and position('LD-2' in (t.last_message()).message) = 0);
 select t.ok('last days', 'days that have passed are told as passed', t.steps_of('PROGRAMME', '') @> '{-1}' and t.steps_of('QIZ', '') @> '{-1}');
 select t.ok('last days', 'only the managers get it, not everyone', (t.last_message()).user_ids @> array[t.id('manager')] and not (t.last_message()).user_ids && array[t.id('purchaser'), t.id('other_manager'), t.id('platform')], (t.last_message()).user_ids::text);

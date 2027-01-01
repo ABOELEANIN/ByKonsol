@@ -33,7 +33,7 @@ export type Profile = {
   programmes: Opt[]
   rows: Authorization[]
   /** Registers and licences that are kept on another page */
-  elsewhere: { kind: 'IMPORTERS' | 'EXPORTERS' | 'ZONE' | 'IDA'; number: string; until: string | null }[]
+  elsewhere: { kind: 'IMPORTERS' | 'EXPORTERS' | 'ZONE' | 'EZ_ZONE' | 'IDA'; number: string; until: string | null }[]
   /** The procedures the company has without an authorization */
   always: string[]
 }
@@ -45,7 +45,8 @@ export const STATES: Record<Authorization['state'], string> = {
 export const ELSEWHERE = {
   IMPORTERS: { label: 'Importers register', page: '/settings?open=company-profile' },
   EXPORTERS: { label: 'Exporters register', page: '/settings?open=company-profile' },
-  ZONE: { label: 'Licence of the zone', page: '/customs/zones' },
+  ZONE: { label: 'Licence of the free zone', page: '/customs/zones' },
+  EZ_ZONE: { label: 'Licence of the economic zone', page: '/customs/economic-zones' },
   IDA: { label: 'Industrial licence', page: '/customs/ida' },
 }
 export const named = (n: Named) => [n?.code, n?.name].filter(Boolean).join(' · ')

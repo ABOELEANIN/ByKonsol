@@ -1,5 +1,7 @@
 -- Guarantees, duty really paid, drawback and export support claims, with the scenarios of the owner's programme V5.0.
 set client_min_messages = warning;
+-- these files follow the rule before the customs release letters: nothing here needs a settlement application (89_zzzzzz_release_letter.sql does)
+update cst.tad_release_start set since = 'infinity';
 insert into public.modules (code, name, direction, scope, family) select c::public.module_code, c, 'INBOUND', 'FOREIGN', 'COMPLIANCE' from unnest(array['DRW', 'EDF']) c where not exists (select 1 from public.modules m where m.code::text = c);
 insert into goods_services.entitlement_scheme (scheme_code, kind, name_ar, refund_pct, period_months, max_extension_months, effective_from)
 select * from (values ('EG-DRW', 'DRAWBACK', 'رد الرسوم', 100, 18, null::int, '2020-01-01'::date), ('EG-TAD', 'TEMPORARY_ADMISSION', 'سماح مؤقت', null, 18, 12, '2020-01-01')) v (c, k, n, r, p, x, f)

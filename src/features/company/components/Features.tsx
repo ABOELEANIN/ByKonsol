@@ -14,6 +14,7 @@ import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { SettingsCard } from '@/shared/ui/SettingsCard'
 import { unread } from '@/shared/lib/answers'
 import { featureSave, featuresGet, modulesGet } from '../data/features'
+import { offOf } from '../hooks/useModulesOff'
 
 type Feat = { code: string; parent: string | null; saved: boolean; on: boolean }
 type FeatMap = Record<string, boolean>
@@ -71,42 +72,21 @@ export function featureAllows(href: string, map: FeatMap): boolean {
   return !f || map[f] !== false
 }
 
-type FlowsAnswer = { off?: unknown; flows?: { code: string; enabled: boolean }[] }
-/** What is off for the person, and the kinds of shipment that are off for the whole organization */
-const offOf = (data: FlowsAnswer): string[] => [
-  ...new Set([
-    ...(Array.isArray(data.off) ? (data.off as string[]) : []),
-    ...(data.flows ?? []).filter(f => !f.enabled).map(f => f.code),
-  ]),
-]
-
-/** The modules that the signed-in person cannot use: switched off for the person (public.user_module_settings), or a kind of
- *  shipment that is off for the organization. None until loaded. */
-export function useModulesOff(): string[] {
-  const [codes, setCodes] = useState<string[]>([])
-  useEffect(() => {
-    let off = false
-    const read = () =>
-      modulesGet(createClient()).then(({ data }) => {
-        if (!off && Array.isArray(data?.off)) setCodes(offOf(data))
-      })
-    read()
-    window.addEventListener('byk-modules-changed', read)
-    return () => {
-      off = true
-      window.removeEventListener('byk-modules-changed', read)
-    }
-  }, [])
-  return codes
-}
-
 /** The modules a page of customs belongs to. */
 const PAGE_MODULES: Record<string, string[]> = {
-  '/customs/zones': ['FZN', 'EZN'],
+  '/customs/zones': ['FZN'],
+  '/customs/economic-zones': ['EZN'],
+  '/customs/warehouses': ['BWH'],
+  '/customs/transit': ['TRN'],
+  '/customs/exports': ['EXF'],
+  '/customs/temporary-exports': ['EXT'],
+  '/customs/re-exports': ['REX'],
+  '/customs/re-imports': ['RIM'],
   '/customs/ica': ['ICA'],
   '/customs/ida': ['IDA'],
   '/customs/yearly': ['ICA', 'CST'],
-  '/customs/origin': ['COO', 'QIZ'],
+  '/customs/origin': ['COO'],
+  '/customs/qiz': ['QIZ'],
   '/customs/landed-cost': ['LCM'],
   '/customs/cost-adjustments': ['LCM'],
   '/customs/books': ['LCM'],
@@ -289,6 +269,12 @@ const MOD_COLORS: Record<string, string> = {
   FZN: '#06B6D4',
   EZN: '#10B981',
   TMP: '#F59E0B',
+  BWH: '#CA8A04',
+  TRN: '#818CF8',
+  EXF: '#0EA5E9',
+  EXT: '#8B5CF6',
+  REX: '#F97316',
+  RIM: '#10B981',
   ICA: '#0EA5E9',
   IDA: '#0284C7',
 }
@@ -380,10 +366,11 @@ function badgeLike(first: HTMLElement, m: Module) {
   b.textContent = m.code
   b.title = m.name
   b.prepend(...moduleIcon(m.code, first))
-  const col = MOD_COLORS[m.code] || '#64748B'
+  const col = MOD_COLORS[m.code] || '#94A3B8'
   if (isSolid(first)) {
     b.style.background = col
     b.style.borderColor = col
+    b.style.color = '#04111A' // every colour of the list is light enough for dark letters, in both themes
   } else {
     // small letters: enough of the text colour for a clear contrast in a dark and in a light theme
     b.style.color = `color-mix(in srgb, ${col} 55%, var(--byk-text))`

@@ -4,7 +4,7 @@ export {
   useFeatures,
   featureAllows,
   moduleAllows,
-  useModulesOff,
   FeatureGate,
   useModuleBadgeSplit,
 } from './components/Features'
+export { useModulesOff } from './hooks/useModulesOff'
