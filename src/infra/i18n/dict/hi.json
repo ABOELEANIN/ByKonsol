@@ -15654,5 +15654,20 @@
   "Not the consignee": "प्राप्तकर्ता नहीं",
   "Not the shipper": "शिपर नहीं",
   "The organization on the bill is not among your external organizations": "बिल पर दिया संगठन आपके बाहरी संगठनों में नहीं है",
-  "BILLING: the organization on the bill is not among the external organizations of Master Data": "बिलिंग: बिल पर दिया संगठन मास्टर डेटा के बाहरी संगठनों में नहीं है"
+  "BILLING: the organization on the bill is not among the external organizations of Master Data": "बिलिंग: बिल पर दिया संगठन मास्टर डेटा के बाहरी संगठनों में नहीं है",
+  "Payload is missing. Ask the supplier before loading.": "भार क्षमता उपलब्ध नहीं है। लादने से पहले आपूर्तिकर्ता से पूछें।",
+  "Estimated payload": "अनुमानित भार क्षमता",
+  "Cargo space": "माल की जगह",
+  "No size of the cargo space": "माल की जगह का माप उपलब्ध नहीं है",
+  "+ CHOOSE A VEHICLE": "+ वाहन चुनें",
+  "No vehicle found": "कोई वाहन नहीं मिला",
+  "VEHICLE": "वाहन",
+  "VEHICLE CLASS": "वाहन वर्ग",
+  "All classes": "सभी वर्ग",
+  "VEHICLE FAMILY": "वाहन परिवार",
+  "All families": "सभी परिवार",
+  "Code or name of the vehicle": "वाहन का कोड या नाम",
+  "CAB, SIZE OR AXLES": "केबिन, आकार या एक्सल",
+  "CHOOSE THIS VEHICLE": "यह वाहन चुनें",
+  "The figures are estimates. Confirm that the vehicle fits before you book it.": "आँकड़े अनुमानित हैं। बुक करने से पहले जाँच लें कि वाहन उपयुक्त है।"
 }

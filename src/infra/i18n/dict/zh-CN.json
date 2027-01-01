@@ -15654,5 +15654,20 @@
   "Not the consignee": "并非收货人",
   "Not the shipper": "并非发货人",
   "The organization on the bill is not among your external organizations": "发票上的组织不在您的外部组织中",
-  "BILLING: the organization on the bill is not among the external organizations of Master Data": "开票：发票上的组织不在主数据的外部组织中"
+  "BILLING: the organization on the bill is not among the external organizations of Master Data": "开票：发票上的组织不在主数据的外部组织中",
+  "Payload is missing. Ask the supplier before loading.": "缺少载重。装货前请询问供应商。",
+  "Estimated payload": "预估载重",
+  "Cargo space": "货厢空间",
+  "No size of the cargo space": "没有货厢尺寸",
+  "+ CHOOSE A VEHICLE": "+ 选择车辆",
+  "No vehicle found": "未找到车辆",
+  "VEHICLE": "车辆",
+  "VEHICLE CLASS": "车辆类别",
+  "All classes": "所有类别",
+  "VEHICLE FAMILY": "车辆系列",
+  "All families": "所有系列",
+  "Code or name of the vehicle": "车辆代码或名称",
+  "CAB, SIZE OR AXLES": "驾驶室、尺寸或车轴",
+  "CHOOSE THIS VEHICLE": "选择此车辆",
+  "The figures are estimates. Confirm that the vehicle fits before you book it.": "数据为估算值。预订前请确认车辆合适。"
 }

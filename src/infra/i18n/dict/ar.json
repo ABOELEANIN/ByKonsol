@@ -15654,5 +15654,20 @@
   "Not the consignee": "ليس المرسل إليه",
   "Not the shipper": "ليس الشاحن",
   "The organization on the bill is not among your external organizations": "المؤسسة المذكورة في الفاتورة ليست ضمن مؤسساتك الخارجية",
-  "BILLING: the organization on the bill is not among the external organizations of Master Data": "الفوترة: المؤسسة المذكورة في الفاتورة ليست ضمن المؤسسات الخارجية في البيانات الرئيسية"
+  "BILLING: the organization on the bill is not among the external organizations of Master Data": "الفوترة: المؤسسة المذكورة في الفاتورة ليست ضمن المؤسسات الخارجية في البيانات الرئيسية",
+  "Payload is missing. Ask the supplier before loading.": "الحمولة غير معروفة. اسأل المورد قبل التحميل.",
+  "Estimated payload": "الحمولة التقديرية",
+  "Cargo space": "حيز الشحن",
+  "No size of the cargo space": "لا توجد أبعاد لحيز الشحن",
+  "+ CHOOSE A VEHICLE": "+ اختر مركبة",
+  "No vehicle found": "لم يتم العثور على مركبة",
+  "VEHICLE": "المركبة",
+  "VEHICLE CLASS": "فئة المركبة",
+  "All classes": "كل الفئات",
+  "VEHICLE FAMILY": "عائلة المركبة",
+  "All families": "كل العائلات",
+  "Code or name of the vehicle": "كود المركبة أو اسمها",
+  "CAB, SIZE OR AXLES": "الكابينة أو الحجم أو المحاور",
+  "CHOOSE THIS VEHICLE": "اختر هذه المركبة",
+  "The figures are estimates. Confirm that the vehicle fits before you book it.": "الأرقام تقديرية. تأكد من أن المركبة مناسبة قبل حجزها."
 }

@@ -15654,5 +15654,20 @@
   "Not the consignee": "Não é o consignatário",
   "Not the shipper": "Não é o remetente",
   "The organization on the bill is not among your external organizations": "A organização da fatura não está entre as suas organizações externas",
-  "BILLING: the organization on the bill is not among the external organizations of Master Data": "FATURAMENTO: a organização da fatura não está entre as organizações externas dos Dados mestres"
+  "BILLING: the organization on the bill is not among the external organizations of Master Data": "FATURAMENTO: a organização da fatura não está entre as organizações externas dos Dados mestres",
+  "Payload is missing. Ask the supplier before loading.": "Falta a carga útil. Pergunte ao fornecedor antes de carregar.",
+  "Estimated payload": "Carga útil estimada",
+  "Cargo space": "Espaço de carga",
+  "No size of the cargo space": "Sem medidas do espaço de carga",
+  "+ CHOOSE A VEHICLE": "+ ESCOLHER UM VEÍCULO",
+  "No vehicle found": "Nenhum veículo encontrado",
+  "VEHICLE": "VEÍCULO",
+  "VEHICLE CLASS": "CLASSE DE VEÍCULO",
+  "All classes": "Todas as classes",
+  "VEHICLE FAMILY": "FAMÍLIA DE VEÍCULOS",
+  "All families": "Todas as famílias",
+  "Code or name of the vehicle": "Código ou nome do veículo",
+  "CAB, SIZE OR AXLES": "CABINE, TAMANHO OU EIXOS",
+  "CHOOSE THIS VEHICLE": "ESCOLHER ESTE VEÍCULO",
+  "The figures are estimates. Confirm that the vehicle fits before you book it.": "Os valores são estimativas. Confirme que o veículo serve antes de o reservar."
 }

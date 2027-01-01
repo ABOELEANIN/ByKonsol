@@ -15654,5 +15654,20 @@
   "Not the consignee": "수하인이 아님",
   "Not the shipper": "송하인이 아님",
   "The organization on the bill is not among your external organizations": "송장의 조직이 귀하의 외부 조직에 없습니다",
-  "BILLING: the organization on the bill is not among the external organizations of Master Data": "청구: 송장의 조직이 기준 정보의 외부 조직에 없습니다"
+  "BILLING: the organization on the bill is not among the external organizations of Master Data": "청구: 송장의 조직이 기준 정보의 외부 조직에 없습니다",
+  "Payload is missing. Ask the supplier before loading.": "적재 중량이 없습니다. 싣기 전에 공급업체에 문의하세요.",
+  "Estimated payload": "예상 적재 중량",
+  "Cargo space": "적재 공간",
+  "No size of the cargo space": "적재 공간의 크기가 없습니다",
+  "+ CHOOSE A VEHICLE": "+ 차량 선택",
+  "No vehicle found": "차량을 찾을 수 없습니다",
+  "VEHICLE": "차량",
+  "VEHICLE CLASS": "차량 등급",
+  "All classes": "모든 등급",
+  "VEHICLE FAMILY": "차량 계열",
+  "All families": "모든 계열",
+  "Code or name of the vehicle": "차량 코드 또는 이름",
+  "CAB, SIZE OR AXLES": "캡, 크기 또는 차축",
+  "CHOOSE THIS VEHICLE": "이 차량 선택",
+  "The figures are estimates. Confirm that the vehicle fits before you book it.": "수치는 추정치입니다. 예약하기 전에 차량이 적합한지 확인하세요."
 }

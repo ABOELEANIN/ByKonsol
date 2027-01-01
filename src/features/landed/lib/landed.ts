@@ -396,13 +396,11 @@ export const priceForm = (p: Partial<Price>): PriceForm => ({
   ...{ country_code: text(p.country_code), product_code: text(p.product_code), mot_codes: p.mot_codes ?? [] },
   steps: (p.steps ?? []).map(s => ({ from: String(s.from), price: String(s.price) })),
 })
-/** The trucks, or the steps of weight or volume, that a price can name: those of its modes of transport */
+/** The steps of weight or volume that a price can name: those of its modes of transport */
 export const sizesFor = (sizes: Home['sizes'], f: Pick<PriceForm, 'basis' | 'mot_codes'>): Opt[] =>
   [
     ...new Set(
-      sizes
-        .filter(s => s.basis === f.basis && (s.basis === 'TRUCK' || !f.mot_codes.length || f.mot_codes.includes(s.mot)))
-        .map(s => s.code),
+      sizes.filter(s => s.basis === f.basis && (!f.mot_codes.length || f.mot_codes.includes(s.mot))).map(s => s.code),
     ),
   ].map(value => ({ value, label: value }))
 export const STEP_WAYS = [

@@ -15654,5 +15654,20 @@
   "Not the consignee": "荷受人ではない",
   "Not the shipper": "荷主ではない",
   "The organization on the bill is not among your external organizations": "請求書の組織はお客様の外部組織にありません",
-  "BILLING: the organization on the bill is not among the external organizations of Master Data": "請求：請求書の組織はマスターデータの外部組織にありません"
+  "BILLING: the organization on the bill is not among the external organizations of Master Data": "請求：請求書の組織はマスターデータの外部組織にありません",
+  "Payload is missing. Ask the supplier before loading.": "積載量が不明です。積み込みの前に仕入先に確認してください。",
+  "Estimated payload": "推定積載量",
+  "Cargo space": "荷室",
+  "No size of the cargo space": "荷室の寸法がありません",
+  "+ CHOOSE A VEHICLE": "+ 車両を選ぶ",
+  "No vehicle found": "車両が見つかりません",
+  "VEHICLE": "車両",
+  "VEHICLE CLASS": "車両クラス",
+  "All classes": "すべてのクラス",
+  "VEHICLE FAMILY": "車両ファミリー",
+  "All families": "すべてのファミリー",
+  "Code or name of the vehicle": "車両のコードまたは名前",
+  "CAB, SIZE OR AXLES": "キャブ、サイズ、車軸",
+  "CHOOSE THIS VEHICLE": "この車両を選ぶ",
+  "The figures are estimates. Confirm that the vehicle fits before you book it.": "数値は推定です。予約する前に車両が適しているか確認してください。"
 }

@@ -24,10 +24,10 @@ select t.refused('tariffs', 'a step of another mode', t.price('KG', 5, '{"mot_co
 select t.refused('tariffs', 'a mode that does not exist', t.price('CONSIGNMENT', 5, '{"mot_codes": ["ZZZ"]}'), 'Choose the mode');
 select t.refused('tariffs', 'a country that does not exist', t.price('CONSIGNMENT', 5, '{"country_code": "ZZ"}'), 'country code does not exist');
 select t.refused('tariffs', 'a product that does not exist', t.price('CONSIGNMENT', 5, '{"product_code": "NOT-THERE"}'), 'product does not exist');
-do $$ begin perform t.do(t.price('TRUCK', 3000, '{"freight_code": "TRC", "country_code": "tr", "mot_codes": ["LCL", "FCL"]}')); end $$;
-select t.ok('tariffs', 'the page of the contracts shows it, with its truck, country and modes', exists (select 1 from jsonb_array_elements(public.fn_contracts()) c, jsonb_array_elements(c -> 'prices') p where p @> '{"basis": "TRUCK", "price": 3000, "code": "TRC", "country": "TR", "mots": ["FCL", "LCL"]}'));
+do $$ begin perform t.do(t.price('TRUCK', 3000, '{"freight_code": "TRGCDV-AX03", "country_code": "tr", "mot_codes": ["LCL", "FCL"]}')); end $$;
+select t.ok('tariffs', 'the page of the contracts shows it, with its truck, country and modes', exists (select 1 from jsonb_array_elements(public.fn_contracts()) c, jsonb_array_elements(c -> 'prices') p where p @> '{"basis": "TRUCK", "price": 3000, "code": "TRGCDV-AX03", "country": "TR", "mots": ["FCL", "LCL"]}'));
 select t.ok('tariffs', 'an authority is a party of its own', exists (select 1 from jsonb_array_elements(public.fn_contracts()) c where c ->> 'party_kind' = 'AUTHORITY' and (c ->> 'is_tariff')::boolean));
-select t.ok('tariffs', 'the form offers the trucks and the steps', (public.fn_lcm_home() -> 'sizes') @> '[{"code": "TRC", "basis": "TRUCK"}, {"mot": "FEX", "basis": "KG"}]');
+select t.ok('tariffs', 'the form offers the steps of weight; the vehicles come from their own window', (public.fn_lcm_home() -> 'sizes') @> '[{"mot": "FEX", "basis": "KG"}]' and not (public.fn_lcm_home() -> 'sizes') @> '[{"basis": "TRUCK"}]');
 select t.as_person('purchaser');
 select t.ok('tariffs', 'who may not see prices sees none on the page', not exists (select 1 from jsonb_array_elements(coalesce(public.fn_contracts(), '[]')) c, jsonb_array_elements(c -> 'prices') p));
 select t.as_person('other_manager');

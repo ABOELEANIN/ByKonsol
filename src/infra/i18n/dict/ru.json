@@ -15654,5 +15654,20 @@
   "Not the consignee": "Не грузополучатель",
   "Not the shipper": "Не отправитель",
   "The organization on the bill is not among your external organizations": "Организации в счёте нет среди ваших внешних организаций",
-  "BILLING: the organization on the bill is not among the external organizations of Master Data": "СЧЁТ: организации в счёте нет среди внешних организаций справочников"
+  "BILLING: the organization on the bill is not among the external organizations of Master Data": "СЧЁТ: организации в счёте нет среди внешних организаций справочников",
+  "Payload is missing. Ask the supplier before loading.": "Грузоподъёмность не указана. Спросите поставщика до погрузки.",
+  "Estimated payload": "Расчётная грузоподъёмность",
+  "Cargo space": "Грузовое пространство",
+  "No size of the cargo space": "Размеры грузового пространства не указаны",
+  "+ CHOOSE A VEHICLE": "+ ВЫБРАТЬ ТРАНСПОРТНОЕ СРЕДСТВО",
+  "No vehicle found": "Транспортное средство не найдено",
+  "VEHICLE": "ТРАНСПОРТНОЕ СРЕДСТВО",
+  "VEHICLE CLASS": "КЛАСС ТРАНСПОРТА",
+  "All classes": "Все классы",
+  "VEHICLE FAMILY": "СЕМЕЙСТВО ТРАНСПОРТА",
+  "All families": "Все семейства",
+  "Code or name of the vehicle": "Код или название транспортного средства",
+  "CAB, SIZE OR AXLES": "КАБИНА, РАЗМЕР ИЛИ ОСИ",
+  "CHOOSE THIS VEHICLE": "ВЫБРАТЬ ЭТО ТРАНСПОРТНОЕ СРЕДСТВО",
+  "The figures are estimates. Confirm that the vehicle fits before you book it.": "Данные приблизительные. Перед бронированием убедитесь, что транспортное средство подходит."
 }
