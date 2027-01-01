@@ -125,6 +125,7 @@ supersedes it.
 | [0117](0117-own-statuses-fin-stock-and-money-of-a-return.md)         | Own statuses on My MAP, stock of a FIN without Customs, and the money of a return                                                   | Accepted |
 | [0118](0118-signs-of-own-organizations.md)                           | An organization that works with the app shows its area too                                                                          | Accepted |
 | [0119](0119-graphics-in-groups-and-uploads-of-the-map.md)            | Icons and graphics in groups, and uploads of the pictures of My MAP                                                                 | Accepted |
+| [0120](0120-four-groups-of-modules.md)                               | The modules stand in four groups: logistics, customs, compliance and finance                                                        | Accepted |
 | [0122](0122-who-is-on-the-bill.md)                                   | Somebody else than the shipper or the consignee may be on the bill: the order says it, the shipment and its invoice follow          | Accepted |
 
 Template: copy [`template.md`](template.md).

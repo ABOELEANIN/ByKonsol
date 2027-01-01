@@ -2,10 +2,11 @@
 import { NAV_CATALOG } from '@/features/navigation/catalog'
 import { FIELD_TYPES } from '@/features/work/forms'
 import { LOAD_TYPES, OTHER_MODES, TRUCKS } from '@/shared/lib/loadTypes'
+import { groupOf, MODULE_GROUPS } from '@/shared/lib/moduleGroups'
 import {
   COMPLIANCE_ICONS,
   GROUP_ICONS,
-  LOGISTICS_ICON,
+  GROUP_BADGES,
   MODULE_ICONS,
   neededIcons,
   PAGE_ICONS,
@@ -117,7 +118,7 @@ const BUTTONS: [IconName, IconUse][] = [
 
 /** The order of the groups; one that is not named here comes first */
 const PLACES = [
-  ...['Side menu', 'ALL SETTINGS', 'ADMIN PANEL', 'LOGISTICS MODULES', 'COMPLIANCE MODULES', 'THE PLAN', 'MY MAP'],
+  ...['Side menu', 'ALL SETTINGS', 'ADMIN PANEL', ...MODULE_GROUPS.map(g => g.title), 'THE PLAN', 'MY MAP'],
   ...['Mode of transport', 'Load type', 'Truck type', 'EQUIPMENT TYPES', 'Workflow editor', 'Form builder'],
   ...['Buttons', 'Page', 'Website'],
 ]
@@ -148,9 +149,9 @@ export function iconEntries(): IconEntry[] {
     uses.set(name, list)
   }
   addMenu(add)
-  add(LOGISTICS_ICON, { place: 'LOGISTICS MODULES', label: 'LOG' })
+  for (const g of MODULE_GROUPS) add(GROUP_BADGES[g.code], { place: g.title, label: g.code })
   for (const [code, name] of Object.entries(MODULE_ICONS)) add(name, { place: 'LOGISTICS MODULES', label: code })
-  for (const [code, name] of Object.entries(COMPLIANCE_ICONS)) add(name, { place: 'COMPLIANCE MODULES', label: code })
+  for (const [code, name] of Object.entries(COMPLIANCE_ICONS)) add(name, { place: groupOf(code).title, label: code })
   for (const kind of Object.keys(WORKFLOW_ICONS) as (keyof typeof WORKFLOW_ICONS)[])
     add(WORKFLOW_ICONS[kind], { place: 'Workflow editor', label: WORKFLOW_LABELS[kind] })
   for (const f of FIELD_TYPES) add(FIELD_ICONS[f.type], { place: 'Form builder', label: f.label })
