@@ -47,7 +47,7 @@ const shared = <V>(all: V[]) => (new Set(all).size === 1 ? all[0] : null)
 /** A vehicle whose type is known has its own model, or the nearest one, whatever it carries; DEX is the van of the couriers */
 const ownModel = (type: string) => vehicleFile(type === 'DEX' ? 'vnsvcr' : type)
 
-function truckFor({ cargo, vtype, seed = 0 }: W3CloseUp) {
+function truckFor({ cargo, seed = 0 }: W3CloseUp, vtype?: string | null) {
   const own = ownModel(vtype || '')
   if (own) return own
   if (cargo.some(inTrailer)) return 'truck-trgcdv' // the picture of a closed trailer everywhere in the app
@@ -59,6 +59,12 @@ function truckFor({ cargo, vtype, seed = 0 }: W3CloseUp) {
   }
   return TRUCKS.find(([, suits]) => suits(load))?.[0] ?? pick(CARRIERS.TRUCK, seed)
 }
+/** The variant codes of the vehicles that drive together; most often there is one */
+export const convoyOf = ({ vehicles, vtype }: W3CloseUp): string[] =>
+  vehicles && vehicles.length > 1 ? vehicles : [vtype || vehicles?.[0] || '']
+/** The model of each of them */
+export const convoyModels = (spec: W3CloseUp) => convoyOf(spec).map(code => truckFor(spec, code))
+
 /** Small planes only where everything fits */
 function planeFor(cargo: W3CargoItem[], seed: number) {
   const units = unitsIn(cargo)
@@ -68,7 +74,7 @@ function planeFor(cargo: W3CargoItem[], seed: number) {
 function carrierModel(spec: W3CloseUp) {
   const seed = spec.seed || 0
   if (spec.kind === 'FLIGHT') return planeFor(spec.cargo, seed)
-  if (spec.kind !== 'VESSEL') return truckFor(spec)
+  if (spec.kind !== 'VESSEL') return truckFor(spec, convoyOf(spec)[0])
   const type = (spec.vtype || '').toLowerCase()
   const ships = SHIPS.find(([words]) => words.test(type))?.[1] || CARRIERS.VESSEL
   // containers are best seen on the smaller ship, whatever type of ship the data says
@@ -129,14 +135,37 @@ function placeModel(spec: W3CloseUp) {
   return PINS[spec.pin || ''] || named?.[2] || PLACES[spec.kind] || PLACES.WAREHOUSE
 }
 
-/** The truck of a shipment that stands at a cross-border customs site: seen through, with its cargo inside */
-export const BORDER_TRUCK = 'truck-trgcdv'
+/** The vehicle of a shipment that stands at a place, by its variant code; without a type it is a closed trailer */
+export const standing = (code: string) => ownModel(code) || 'truck-trgcdv'
+
+const ROUND = [
+  'place-sea-port',
+  'place-airport',
+  'place-air-cargo',
+  'place-dry-port',
+  'place-multimodal',
+  'place-border',
+]
+/** At a warehouse, factory or customs office: the vehicles of the shipments that are there, at most eight */
+export const broughtBy = (main: string, cargo: W3CargoItem[]) =>
+  ROUND.includes(main) ? [] : cargo.flatMap(c => c.came ?? []).slice(0, 8)
+/** What stands beside a place: no other trucks where the ones of the shipments stand */
+export const besideOf = (main: string, cargo: W3CargoItem[]) =>
+  (BESIDE[main] || []).filter(n => !broughtBy(main, cargo).length || !n.startsWith('truck-'))
 
 /** The model of a carrier or place first, then what stands beside it, then the cargo */
 export function modelNames(spec: W3CloseUp): string[] {
-  const main = spec.type === 'place' ? placeModel(spec) : carrierModel(spec)
-  const trucks = spec.type === 'place' && spec.cargo.some(c => c.truck) ? [BORDER_TRUCK] : []
-  return [main, ...trucks, ...(BESIDE[main] || []), ...loadNames(main, spec.cargo)]
+  const { cargo } = spec
+  if (spec.type !== 'place') {
+    const main = carrierModel(spec)
+    const all = spec.kind === 'TRUCK' ? convoyModels(spec) : [main]
+    return [...new Set([...all, ...all.flatMap(n => loadNames(n, cargo))])]
+  }
+  const main = placeModel(spec)
+  const crossing = cargo.flatMap(c => c.trucks ?? []).map(standing)
+  const trucks = [...crossing, ...broughtBy(main, cargo).map(standing)]
+  const loads = [main, ...crossing].flatMap(n => loadNames(n, cargo))
+  return [...new Set([main, ...trucks, ...besideOf(main, cargo), ...loads])]
 }
 
 /** Loaded models stay for the next close-up; a model that did not come is asked again next time */

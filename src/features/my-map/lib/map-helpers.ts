@@ -193,7 +193,7 @@ export function matches(s: Ship, q: string, inOrders?: ReadonlySet<string>) {
     s.company,
     s.module,
     s.lsp,
-    statusLook(s.status).label,
+    statusLook(s.status, s.mode).label,
     s.own?.name,
     DIR_LABEL[s.direction],
     ...motText(s),

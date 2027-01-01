@@ -83,16 +83,16 @@ describe('at a cross-border customs site', () => {
     closeUpSpec('k', [ship({ mode: 'LAND', packages: 90, ...s })], null, where)!
   it('the cargo stays inside its truck: FTL full, LTL one pallet, GRP several', () => {
     const units = ['FTL', 'LTL', 'GRP'].map(load => at({ load }).cargo[0])
-    expect(units.map(c => [c.truck, c.units])).toEqual([
-      [true, 14],
-      [true, 1],
-      [true, 6],
+    expect(units.map(c => [c.trucks, c.units])).toEqual([
+      [[''], 14],
+      [[''], 1],
+      [[''], 6],
     ])
     expect(modelNames(at({ load: 'FTL' }))).toContain('truck-trgcdv')
   })
   it('a train, a ship and a truck at another place bring none', () => {
     const others = [at({ load: 'FTL', mots: ['RAIL'] }), at({ mode: 'SEA', load: 'FCL' }), at({ load: 'FTL' }, place)]
-    expect(others.map(o => [o.cargo[0].truck, modelNames(o).includes('truck-trgcdv')])).toEqual(
+    expect(others.map(o => [o.cargo[0].trucks, modelNames(o).includes('truck-trgcdv')])).toEqual(
       others.map(() => [undefined, false]),
     )
   })

@@ -22,8 +22,10 @@ export type W3CargoItem = {
   boxes?: string[]
   /** The weight that is written on its first pallet or ULD, by air */
   written?: string
-  /** At a place it stays inside a truck of its own */
-  truck?: boolean
+  /** At a cross-border customs site it stays inside its vehicles: their variant codes; empty text for one without a type */
+  trucks?: string[]
+  /** At another place: the vehicles that brought it, beside the cargo */
+  came?: string[]
   /** How much it is, where it is drawn as one unit */
   bulk?: number
 }
@@ -42,6 +44,8 @@ export type W3CloseUp = {
   /** ISO code of the country a place is in, for its flag */
   country?: string
   vtype?: string | null
+  /** The variant codes of all vehicles that drive together, when there are several */
+  vehicles?: string[]
 }
 
 export type Stage = {

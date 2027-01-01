@@ -6,6 +6,7 @@ import { closeUpKind } from './portWords'
 import type { W3Port } from './w3-types'
 import { seedOf } from './mapSource'
 import { fmtNum, isUnderway } from './mapLib'
+import { vehiclesAmong, vehiclesOf } from './vehiclesOf'
 import type { Carrier, MapData, Ship } from './mapLib'
 
 export type CloseUpTarget = { type: 'carrier' | 'place'; key: string }
@@ -107,11 +108,18 @@ function packOf(s: Ship): 'CONTAINER' | 'BULK' | undefined {
 const onTruck = (s: Ship, kind: string | undefined) =>
   kind === 'CUSTOMS' && s.mode === 'LAND' && !s.mots?.includes('RAIL')
 
+/** At a border the cargo is in its vehicles, one without a type is a closed trailer; elsewhere they stand beside it */
+function vehiclesAt(s: Ship, kind: string | undefined) {
+  const codes = vehiclesOf(s)
+  if (onTruck(s, kind)) return { trucks: codes.length ? codes : [''] }
+  return kind && s.mode === 'LAND' && codes.length ? { came: codes } : {}
+}
+
 /** As many pallets as go into the longest truck */
 const FULL_TRUCK = 14
 /** FTL fills its truck. At a port or site the pallets of GRP stand together, four on a place. */
 function unitsAt(s: Ship, travels: boolean) {
-  if (travels && s.load === 'FTL') return FULL_TRUCK
+  if (travels && s.load === 'FTL') return FULL_TRUCK * Math.max(1, vehiclesOf(s).length)
   return s.load === 'GRP' && !travels ? 2 : cargoUnits(s)
 }
 
@@ -127,7 +135,7 @@ export function closeUpSpec(
     ref: s.reference,
     color: colors[s.reference],
     units: unitsAt(s, !!carrier || onTruck(s, place?.kind)),
-    ...(onTruck(s, place?.kind) && { truck: true }),
+    ...vehiclesAt(s, place?.kind),
     ...(s.load === 'FTL' && { bulk: cargoUnits(s) }),
     mode: s.mode,
     label: labelOf(s),
@@ -145,6 +153,7 @@ export function closeUpSpec(
       name: carrier.name,
       sub: carrier.operator || undefined,
       vtype: carrier.vessel_type,
+      ...(carrier.kind === 'TRUCK' && { vehicles: vehiclesAmong(ships) }),
       state: carrier.state,
       cargo,
       seed: seedOf(carrier.key),
