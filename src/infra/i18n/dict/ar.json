@@ -15721,5 +15721,15 @@
   "This is not a valid ULD number: three letters, four or five digits and the two signs of its owner": "رقم وحدة ULD غير صحيح: ثلاثة أحرف ثم أربعة أو خمسة أرقام ثم رمزا المالك",
   "10 ft": "10 قدمًا",
   "30 ft": "30 قدمًا",
-  "53 ft": "53 قدمًا"
+  "53 ft": "53 قدمًا",
+  "The goods are heavier than the payload of this equipment.": "البضائع أثقل من حمولة هذه المعدات.",
+  "The goods are larger than the cargo space of this equipment.": "حجم البضائع أكبر من مساحة الشحن في هذه المعدات.",
+  "A shipping request has no weight.": "أحد طلبات الشحن بلا وزن.",
+  "A shipping request has no volume.": "أحد طلبات الشحن بلا حجم.",
+  "The payload of this equipment is missing.": "حمولة هذه المعدات غير مسجلة.",
+  "The volume of this equipment is missing. Compare the cargo space with the goods.": "حجم هذه المعدات غير مسجل. قارن مساحة الشحن بالبضائع.",
+  "The goods fit by weight and by volume.": "البضائع مناسبة من حيث الوزن والحجم.",
+  "This equipment carries": "تحمل هذه المعدات",
+  "Needed for the goods": "المطلوب للبضائع",
+  "This is advice. The Logistics team decides how many to request, for example more for goods that cannot be stacked.": "هذه نصيحة فقط. فريق اللوجستيات هو من يقرر العدد المطلوب، مثل طلب عدد أكبر للبضائع التي لا يمكن تكديسها."
 }

@@ -15721,5 +15721,15 @@
   "This is not a valid ULD number: three letters, four or five digits and the two signs of its owner": "No es un número de ULD válido: tres letras, cuatro o cinco dígitos y los dos signos de su propietario",
   "10 ft": "10 pies",
   "30 ft": "30 pies",
-  "53 ft": "53 pies"
+  "53 ft": "53 pies",
+  "The goods are heavier than the payload of this equipment.": "La mercancía pesa más que la carga útil de este equipo.",
+  "The goods are larger than the cargo space of this equipment.": "El volumen de la mercancía supera el espacio de carga de este equipo.",
+  "A shipping request has no weight.": "Una solicitud de envío no tiene peso.",
+  "A shipping request has no volume.": "Una solicitud de envío no tiene volumen.",
+  "The payload of this equipment is missing.": "Falta la carga útil de este equipo.",
+  "The volume of this equipment is missing. Compare the cargo space with the goods.": "Falta el volumen de este equipo. Compare el espacio de carga con la mercancía.",
+  "The goods fit by weight and by volume.": "La mercancía cabe por peso y por volumen.",
+  "This equipment carries": "Este equipo transporta",
+  "Needed for the goods": "Necesario para la mercancía",
+  "This is advice. The Logistics team decides how many to request, for example more for goods that cannot be stacked.": "Esto es un consejo. El equipo de Logística decide cuántos solicitar, por ejemplo más para mercancía que no se puede apilar."
 }

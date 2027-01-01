@@ -15721,5 +15721,15 @@
   "This is not a valid ULD number: three letters, four or five digits and the two signs of its owner": "这不是有效的 ULD 编号：三个字母、四或五位数字以及所有者的两位代码",
   "10 ft": "10 英尺",
   "30 ft": "30 英尺",
-  "53 ft": "53 英尺"
+  "53 ft": "53 英尺",
+  "The goods are heavier than the payload of this equipment.": "货物重量超过该设备的载重量。",
+  "The goods are larger than the cargo space of this equipment.": "货物体积超过该设备的载货空间。",
+  "A shipping request has no weight.": "有一个发运申请没有重量。",
+  "A shipping request has no volume.": "有一个发运申请没有体积。",
+  "The payload of this equipment is missing.": "缺少该设备的载重量。",
+  "The volume of this equipment is missing. Compare the cargo space with the goods.": "缺少该设备的容积。请将载货空间与货物进行比较。",
+  "The goods fit by weight and by volume.": "货物在重量和体积上都合适。",
+  "This equipment carries": "该设备可装载",
+  "Needed for the goods": "货物所需数量",
+  "This is advice. The Logistics team decides how many to request, for example more for goods that cannot be stacked.": "此为建议。由物流团队决定申请的数量，例如不可堆叠的货物需要更多。"
 }

@@ -15721,5 +15721,15 @@
   "This is not a valid ULD number: three letters, four or five digits and the two signs of its owner": "Это недействительный номер ULD: три буквы, четыре или пять цифр и два знака владельца",
   "10 ft": "10 футов",
   "30 ft": "30 футов",
-  "53 ft": "53 футов"
+  "53 ft": "53 футов",
+  "The goods are heavier than the payload of this equipment.": "Груз тяжелее грузоподъёмности этого оборудования.",
+  "The goods are larger than the cargo space of this equipment.": "Объём груза больше грузового пространства этого оборудования.",
+  "A shipping request has no weight.": "В одной заявке на отгрузку не указан вес.",
+  "A shipping request has no volume.": "В одной заявке на отгрузку не указан объём.",
+  "The payload of this equipment is missing.": "Грузоподъёмность этого оборудования не указана.",
+  "The volume of this equipment is missing. Compare the cargo space with the goods.": "Объём этого оборудования не указан. Сравните грузовое пространство с грузом.",
+  "The goods fit by weight and by volume.": "Груз подходит по весу и по объёму.",
+  "This equipment carries": "Это оборудование перевозит",
+  "Needed for the goods": "Нужно для груза",
+  "This is advice. The Logistics team decides how many to request, for example more for goods that cannot be stacked.": "Это совет. Сколько заказать, решает отдел логистики, например больше для груза, который нельзя штабелировать."
 }
