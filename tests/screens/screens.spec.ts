@@ -9390,7 +9390,7 @@ test('a session that was ended elsewhere says why on the sign-in page, and a scr
   await page.goto(addr('/settings'))
   await policy
   await page.waitForTimeout(1700)
-  const heading = page.getByText('APPEARANCE SETTINGS', { exact: true }).last()
+  const heading = page.getByText('MY ACCOUNT SETTINGS', { exact: true }).last()
   await heading.evaluate((el: HTMLElement) => {
     el.click()
     el.click()
