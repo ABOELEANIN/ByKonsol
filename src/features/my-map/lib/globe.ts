@@ -595,7 +595,7 @@ export class EarthGlobe {
       m.p = p
       m.pos = this.cart(p.lat, p.lon)
       const gem = m.el.firstChild as HTMLElement
-      gem.style.backgroundImage = `url(${pinPicture(p.kind)})`
+      gem.style.backgroundImage = pinPicture(p.kind)
       gem.style.boxShadow = `0 0 0 3px ${p.color},0 1px 5px rgba(0,0,0,.6)`
       gem.style.outline = p.key === selKey ? '3px solid #22C55E' : ''
       gem.style.outlineOffset = '3px'
@@ -629,7 +629,7 @@ export class EarthGlobe {
       dot.style.background = c.color
       dot.style.boxShadow = c.key === selKey ? '0 0 0 4px #22C55E,0 1px 5px rgba(0,0,0,.6)' : '0 1px 5px rgba(0,0,0,.6)'
       const vehicle = dot.firstChild as HTMLElement
-      vehicle.style.backgroundImage = `url(${vehiclePicture(c.kind, c.vtype)})`
+      vehicle.style.backgroundImage = vehiclePicture(c.kind, c.vtype)
       vehicle.style.transform = `rotate(${(c.heading || 0).toFixed(0)}deg)`
       writeName(m, c.name)
       m.el.style.opacity = c.active || !selKey ? '1' : '0.6'

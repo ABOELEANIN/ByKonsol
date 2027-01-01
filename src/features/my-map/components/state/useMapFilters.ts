@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import {
   carriersOf,
-  choicesOf,
   flowsOf,
   hasMissing,
   inKpi,
@@ -12,10 +11,59 @@ import {
   placesOf,
   statusCountsOf,
 } from '../../lib/mapFilter'
+import { choicesOf, keptChoices } from '../../lib/mapChoices'
 import type { MapData } from '../../lib/mapLib'
 import type { Search } from './useSearch'
 
 const NONE: never[] = []
+
+/** What is chosen in the filter panel, and what it offers */
+function usePanel(liveData: MapData | null) {
+  const [fLoad, setFLoad] = useState('')
+  const [fEquipment, setFEquipment] = useState('')
+  const [fModule, setFModule] = useState('')
+  const [fPartner, setFPartner] = useState('')
+  const [fLsp, setFLsp] = useState('')
+  const [fPort, setFPort] = useState('')
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  /** The flow narrows the load types, and the load type narrows the equipment */
+  const narrowTo = (flow: string, load: string) => {
+    const stays = keptChoices(liveData?.shipments || NONE, flow, load, fEquipment)
+    setFModule(flow)
+    setFLoad(stays.load)
+    setFEquipment(stays.equipment)
+  }
+  /** Another organization has other modules, partners and ports */
+  const clearPanel = () => {
+    setFLoad('')
+    setFEquipment('')
+    setFModule('')
+    setFPartner('')
+    setFLsp('')
+    setFPort('')
+  }
+  return {
+    ...{
+      fLoad,
+      setFLoad: (load: string) => narrowTo(fModule, load),
+      fEquipment,
+      setFEquipment,
+      fModule,
+      setFModule: (flow: string) => narrowTo(flow, fLoad),
+      fPartner,
+      setFPartner,
+      fLsp,
+      setFLsp,
+      fPort,
+      setFPort,
+      filtersOpen,
+      setFiltersOpen,
+    },
+    clearPanel,
+    opts: useMemo(() => choicesOf(liveData?.shipments || NONE, fModule, fLoad), [liveData, fModule, fLoad]),
+    nFilters: [fLoad, fEquipment, fModule, fPartner, fLsp, fPort].filter(Boolean).length,
+  }
+}
 
 /** Which shipments are shown: search, direction, transport, the filter panel, the counts and the customs layer */
 export function useMapFilters(
@@ -28,15 +76,10 @@ export function useMapFilters(
   const [dir, setDir] = useState('')
   const [mode, setMode] = useState('')
   const [status, setStatus] = useState('')
-  const [fLoad, setFLoad] = useState('')
-  const [fEquipment, setFEquipment] = useState('')
-  const [fModule, setFModule] = useState('')
-  const [fPartner, setFPartner] = useState('')
-  const [fLsp, setFLsp] = useState('')
-  const [fPort, setFPort] = useState('')
+  const panel = usePanel(liveData)
+  const { fLoad, fEquipment, fModule, fPartner, fLsp, fPort, clearPanel } = panel
   const [kpi, setKpi] = useState('')
   const [cxLayer, setCxLayer] = useState(false)
-  const [filtersOpen, setFiltersOpen] = useState(false)
 
   const all = data?.shipments || NONE
   const baseShips = useMemo(() => {
@@ -63,15 +106,6 @@ export function useMapFilters(
   const carriers = useMemo(() => carriersOf(data?.carriers || NONE, ships, searching), [data, ships, searching])
   const organizations = multi ? liveData?.companies : null
 
-  /** Another organization has other modules, partners and ports */
-  const clearPanel = () => {
-    setFLoad('')
-    setFEquipment('')
-    setFModule('')
-    setFPartner('')
-    setFLsp('')
-    setFPort('')
-  }
   const clearFilters = () => {
     clearPanel()
     setKpi('')
@@ -82,35 +116,18 @@ export function useMapFilters(
   }
   return {
     ...{ dir, setDir, mode, setMode, status, setStatus, kpi, setKpi, cxLayer, setCxLayer },
-    ...{
-      fLoad,
-      setFLoad,
-      fEquipment,
-      setFEquipment,
-      fModule,
-      setFModule,
-      fPartner,
-      setFPartner,
-      fLsp,
-      setFLsp,
-      fPort,
-      setFPort,
-      filtersOpen,
-      setFiltersOpen,
-    },
-    ...{ ships, carriers, clearPanel, clearFilters },
+    ...panel,
+    ...{ ships, carriers, clearFilters },
     listShips: useMemo(() => listed(ships, showsDelivered), [ships, showsDelivered]),
     total: useMemo(() => listed(all, showsDelivered).length, [all, showsDelivered]),
     places: useMemo(() => placesOf(ships), [ships]),
     flowOf: useMemo(() => flowsOf(ships), [ships]),
     kpiCounts: useMemo(() => kpiCountsOf(ofStatus, nowMs), [ofStatus, nowMs]),
     counts: useMemo(() => statusCountsOf(ofKpi), [ofKpi]),
-    opts: useMemo(() => choicesOf(liveData?.shipments || NONE), [liveData]),
     perCompany: useMemo(
       () => perOrganization(organizations || NONE, baseShips, nowMs),
       [organizations, baseShips, nowMs],
     ),
     cxMissing: useMemo(() => all.filter(hasMissing).length, [all]),
-    nFilters: [fLoad, fEquipment, fModule, fPartner, fLsp, fPort].filter(Boolean).length,
   }
 }

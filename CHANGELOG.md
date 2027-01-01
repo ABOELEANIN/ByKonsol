@@ -8,6 +8,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 ### Features
 
 - One invoice or claim request of a service provider is for one shipment. The provider chooses the shipment after the customer, and only its services or payment receipts are offered. A paper can hold many of them, and a shipment can have several papers. Papers that covered two shipments were divided; the first shipment kept the number.
+- ICON LIBRARY shows its icons in groups that open and close. The new page APP GRAPHICS SETTINGS does the same for the pictures of My MAP, the 3D models, the logos and the flags. The Portal Super Admin can replace each picture of My MAP there.
+- On My MAP, Load type and Equipment are lists with the picture, the code and the name of each line. The module narrows the load types, and the load type narrows the equipment.
 - An organization that works with the app shows (MNL), (FZN) or (EZN) behind its own name on every page and on My MAP, from its operating regime in COMPANY PROFILE.
 - An own logistics status that the Portal Super Admin added shows on My MAP too, in the lists and on the card of the shipment, with the status of the app below it.
 - An organization without Customs brings the goods of an unloaded foreign inbound shipment into stock on the page WAREHOUSE, with the GRN and lot numbers.

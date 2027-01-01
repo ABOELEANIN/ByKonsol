@@ -92,7 +92,7 @@ describe('what is drawn', () => {
     const trucks = ['TMN', 'DBB', 'JMB', 'TRO', 'TRC', 'DEX', null].map(t => vehiclePicture('TRUCK', t))
     expect(new Set(trucks).size).toBe(7)
     const all = [...shown.map(pinPicture), ...ships, vehiclePicture('FLIGHT'), ...trucks]
-    expect(all.filter(f => !existsSync(`public${f}`))).toEqual([])
+    expect(all.filter(f => !existsSync(`public${/url\((.+?)\)/.exec(f)?.[1]}`))).toEqual([])
   })
   describe('the flat map', () => {
     const w = window as unknown as { L?: object; __bykLeaflet?: unknown }

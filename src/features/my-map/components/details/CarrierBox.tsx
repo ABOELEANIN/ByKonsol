@@ -28,7 +28,7 @@ export function CarrierBox({
           style={{
             width: 28,
             height: 28,
-            background: `url(${vehiclePicture(c.kind, c.vessel_type)}) center/100% 100%`,
+            background: `${vehiclePicture(c.kind, c.vessel_type)} center/100% 100%`,
           }}
         />
         <button

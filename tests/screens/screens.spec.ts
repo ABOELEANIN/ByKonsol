@@ -103,6 +103,7 @@ const SCREENS: Record<string, string[]> = {
       '/platform/organizations',
       '/platform/menu',
       '/platform/icons',
+      '/platform/graphics',
       '/tenants',
       '/templates',
       '/admin',
@@ -6045,7 +6046,12 @@ test('icon library: an uploaded picture shows in the menu for everybody, and goe
   await signIn(page, 'illustrator')
   await page.goto('/platform/icons')
   await expect(main.getByRole('heading', { name: /ICONS NEEDED/ })).toBeVisible()
+  await expect(main.getByTestId('icon-shipments')).toBeHidden() // every group is closed at first
+  await main.getByRole('button', { name: /^SIDE MENU/i }).click()
+  await main.getByRole('button', { name: /^MYLOGISTICS/i }).click()
   await expect(main.getByTestId('icon-shipments')).toContainText('SHIPMENTS')
+  const search = main.getByRole('searchbox')
+  await search.fill('icon library')
 
   const card = main.getByTestId('icon-icon-library')
   await card.getByRole('button', { name: 'REPLACE' }).click()
@@ -6072,6 +6078,7 @@ test('icon library: an uploaded picture shows in the menu for everybody, and goe
   expect((await page.request.get('/icons/own/map-tilt/dark/1')).status()).toBe(404)
 
   await page.goto('/platform/icons')
+  await search.fill('icon library')
   await card.getByRole('button', { name: 'REMOVE MY PICTURE' }).click()
   await expect(card.getByRole('button', { name: 'REMOVE MY PICTURE' })).toBeHidden()
   await expect(page.locator('#byk-own-icons')).not.toContainText('icon-library')

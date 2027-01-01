@@ -208,7 +208,7 @@ export function PortTypes({ m }: { m: MyMap }) {
               style={{
                 width: 20,
                 height: 20,
-                background: `url(${pinPicture(k)}) center/100% 100%`,
+                background: `${pinPicture(k)} center/100% 100%`,
                 flex: '0 0 auto',
               }}
             />
