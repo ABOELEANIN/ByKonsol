@@ -9,27 +9,30 @@ import { TariffLine } from './TariffLine'
 
 type Set = (change: Partial<ContractForm>) => void
 
-function Head({ f, set, isAdmin }: { f: ContractForm; set: Set; isAdmin: boolean }) {
+function Head({ f, set, isAdmin, tariffs }: { f: ContractForm; set: Set; isAdmin: boolean; tariffs: boolean }) {
   return (
     <>
-      {isAdmin && !f.id && (
+      {tariffs && isAdmin && !f.id && (
         <label style={{ display: 'flex', gap: 8, alignItems: 'center', color: C.sec, fontSize: 13 }}>
           <input type="checkbox" checked={f.published} onChange={e => set({ published: e.target.checked })} />
           <span>Published tariff: every organization may use it</span>
         </label>
       )}
-      <label style={{ display: 'flex', gap: 8, alignItems: 'center', color: C.sec, fontSize: 13 }}>
-        <input type="checkbox" checked={f.is_tariff} onChange={e => set({ is_tariff: e.target.checked })} />
-        <span>Tariff of an authority, a port or a terminal</span>
-      </label>
+      {/* the way from one page to the other, for a row that was entered on the wrong one */}
+      {f.id && !f.published && (
+        <label style={{ display: 'flex', gap: 8, alignItems: 'center', color: C.sec, fontSize: 13 }}>
+          <input type="checkbox" checked={f.is_tariff} onChange={e => set({ is_tariff: e.target.checked })} />
+          <span>This is a tariff, not a contract</span>
+        </label>
+      )}
       <div style={grid}>
-        <Field label="WITH" required>
+        <Field label={tariffs ? 'TARIFF OF' : 'WITH'} required>
           <Input value={f.party_name} maxLength={200} onChange={e => set({ party_name: e.target.value })} />
         </Field>
         <Field label="KIND">
           <Select value={f.party_kind} onChange={v => set({ party_kind: v })} options={PARTY} />
         </Field>
-        <Field label="CONTRACT NUMBER">
+        <Field label={tariffs ? 'TARIFF NUMBER' : 'CONTRACT NUMBER'}>
           <Input value={f.contract_no} maxLength={100} onChange={e => set({ contract_no: e.target.value })} />
         </Field>
         <Field label="CURRENCY" required>
@@ -59,8 +62,11 @@ function DeleteButton({ m, id }: { m: Contracts; id: string }) {
   )
 }
 
+const titleOf = (old: boolean, tariffs: boolean) =>
+  tariffs ? (old ? 'EDIT TARIFF' : 'NEW TARIFF') : old ? 'EDIT CONTRACT' : 'NEW CONTRACT'
+
 export function ContractDrawer({ m, isAdmin }: { m: Contracts; isAdmin: boolean }) {
-  const { form: f, setForm, busy, save } = m
+  const { form: f, setForm, busy, save, tariffs } = m
   if (!f) return null
   const set: Set = change => setForm({ ...f, ...change })
   const setLine = (at: number, l: LineForm | null) =>
@@ -69,8 +75,8 @@ export function ContractDrawer({ m, isAdmin }: { m: Contracts; isAdmin: boolean 
     <Drawer
       open
       onClose={() => setForm(null)}
-      kicker="CONTRACTS & TARIFFS"
-      title={f.id ? 'EDIT CONTRACT' : 'NEW CONTRACT'}
+      kicker={tariffs ? 'TARIFFS' : 'CONTRACTS'}
+      title={titleOf(!!f.id, tariffs)}
       footer={
         <>
           {f.id && <DeleteButton m={m} id={f.id} />}
@@ -83,7 +89,7 @@ export function ContractDrawer({ m, isAdmin }: { m: Contracts; isAdmin: boolean 
         </>
       }
     >
-      <Head f={f} set={set} isAdmin={isAdmin} />
+      <Head f={f} set={set} isAdmin={isAdmin} tariffs={tariffs} />
       <div style={{ color: C.faint, fontSize: 12 }}>
         Day 1 is the first day after the arrival. A price counts from its day until the next price begins.
       </div>
@@ -93,7 +99,9 @@ export function ContractDrawer({ m, isAdmin }: { m: Contracts; isAdmin: boolean 
             <Input type="date" value={f.change_from} onChange={e => set({ change_from: e.target.value })} />
           </Field>
           <div style={{ color: C.faint, fontSize: 12 }}>
-            Shipments use this contract. Those that arrived before this day keep the prices they had.
+            {tariffs
+              ? 'Shipments use this tariff. Those that arrived before this day keep the prices they had.'
+              : 'Shipments use this contract. Those that arrived before this day keep the prices they had.'}
           </div>
         </>
       )}
@@ -105,7 +113,7 @@ export function ContractDrawer({ m, isAdmin }: { m: Contracts; isAdmin: boolean 
           + ADD LINE
         </Btn>
       </div>
-      {!f.published && <LevelsForm f={f} set={set} />}
+      {!tariffs && <LevelsForm f={f} set={set} />}
     </Drawer>
   )
 }

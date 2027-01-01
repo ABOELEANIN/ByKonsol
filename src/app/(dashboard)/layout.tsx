@@ -23,7 +23,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     if (aal && aal.nextLevel === 'aal2' && aal.currentLevel !== 'aal2') redirect('/mfa')
   }
 
-  const [me, zone] = await Promise.all([getMe(), readMyZone(supabase)])
+  const [me, zones] = await Promise.all([getMe(), readMyZone(supabase)])
   if (me?.must_change_password) redirect('/account/password')
 
   // Signed in but no company yet: register one, or say "I already have an account"
@@ -31,7 +31,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return (
     <AppShell>
-      <TimeZone zone={zone} />
+      <TimeZone {...zones} />
       <Sidebar
         me={{
           full_name: me.full_name,

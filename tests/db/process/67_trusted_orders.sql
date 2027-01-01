@@ -244,7 +244,7 @@ select t.refused('orders and customs', 'goods go out only as goods sold', t.dec_
 select t.ok('orders and customs', 'goods refused for good go back under their case', (select count(*) > 0 from cst.quality_rejection q where q.item_code = 'C-MAT' and q.final_on is not null and q.return_ref is not null));
 select t.refused('orders and customs', 'a refusal somewhere opens nothing for the same goods: the case has to be named', t.dec_out('TX-2', 'C-MAT'), 'under an approved order');
 reset role;
-update ops.order_control set from_day = current_date + 1 where tenant_id = t.id('NILE');
+update ops.order_control set from_day = current_date + 2 where tenant_id = t.id('NILE');
 -- for the tests of two people at once: orders with ten left
 set role authenticated;
 select t.as_person('manager');

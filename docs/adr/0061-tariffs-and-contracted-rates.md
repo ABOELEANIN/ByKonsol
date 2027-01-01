@@ -18,7 +18,8 @@ trucking, insurance and express freight are contracted, each with several servic
 - `ops.fn_shipment_prices` is the one rule that says which prices fit a shipment. THE TENDER and the offers of STEP 3 both use it.
 - An authority is a kind of party of a contract (`AUTHORITY`).
 - With several rates for one service, nothing is filled in beforehand: a person chooses. With exactly one, it is.
-- The page CONTRACTS & TARIFFS lists all prices of a contract or a tariff under their services, to those who may see prices.
+- The pages CONTRACTS and TARIFFS list all prices of a contract or a tariff under their services, to those who may see prices. Since 1 January 2027 they are two pages (the owner asked for it); both are rows of
+  `ops.contract`. A row is a tariff when `is_tariff` is set or when it is published for every organization.
 
 ## Other ways looked at
 

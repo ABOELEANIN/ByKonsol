@@ -1,4 +1,5 @@
 'use client'
+import dynamic from 'next/dynamic'
 import type { InboxM } from './useInbox'
 import { connectedText } from '../lib/inbox'
 import { chip } from './inboxStyles'
@@ -7,8 +8,10 @@ import { Waiting } from '@/shared/ui/NoAnswer'
 import Composer from './Composer'
 import InboxFolders from './InboxFolders'
 import InboxList from './InboxList'
-import InboxReader from './InboxReader'
 import { Sign } from '@/shared/ui/Sign'
+
+// The message that was opened, with the cleaner of its HTML, is fetched when it is needed
+const InboxReader = dynamic(() => import('./InboxReader'), { loading: () => null })
 
 type Kind = InboxM['kind']
 function titleOf(kind: Kind) {

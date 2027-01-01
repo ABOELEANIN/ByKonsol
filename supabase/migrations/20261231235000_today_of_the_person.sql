@@ -23,6 +23,8 @@ declare
     'public.fn_rgm_save', 'public.fn_stock_open', 'public.fn_tad_machine_move', 'public.fn_tad_machine_save', 'public.fn_tad_payment_save',
     'public.fn_tad_report', 'public.fn_zone_permit_save', 'public.fn_zone_period_save', 'public.fn_line_step_save', 'ops.fn_order_approval_keep'];
 begin
+  -- where public.fn_today() is already there (docs/adr/0091), 20270101140000 puts it into these functions
+  if to_regprocedure('public.fn_today()') is not null then return; end if;
   for r in select p.oid, x.name from unnest(v_names) x(name) join pg_proc p on p.oid = x.name::regproc loop
     d := pg_get_functiondef(r.oid);
     -- only the line that refuses the future, and the day that is taken when none was typed
