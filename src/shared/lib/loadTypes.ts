@@ -1,6 +1,7 @@
 // The load types: how much of a container or truck a shipment fills, and for how many shippers and consignees.
 // The same codes stand in Master Data (md.mot) and on the first leg of a shipment (ops.leg.load_type).
 // A mode, a load type and a truck are shown as CODE-NAME in capitals (owner, 27 December 2026).
+import { unitName } from './unitPictures'
 import { vehicleName, type VehicleName } from './vehiclePictures'
 
 type LoadIcon = `load-${'fcl' | 'lcl' | 'cns' | 'ftl' | 'ltl' | 'grp'}`
@@ -66,20 +67,6 @@ export const OTHER_MODES: { code: string; label: string; icon: ModeIcon }[] = [
 ]
 /** What My MAP draws on the road for a parcel at home */
 const COURIER = { code: 'DEX', label: 'DEX-COURIER VAN' }
-/** The equipment a freight quote is asked for (ops.freight_type), where its code is no vehicle (vehicles.ts).
- *  Steps of weight and volume have none. */
-export const EQUIPMENT = {
-  '20GP': 'container-20gp',
-  '40GP': 'container-40gp',
-  '40HC': 'container-40hc',
-  '20OT': 'container-20ot',
-  '40OT': 'container-40ot',
-  '20RF': 'container-20rf',
-  '40RF': 'container-40rf',
-  '20FR': 'container-20fr',
-  '40FR': 'container-40fr',
-  '20TK': 'container-20tk',
-} as const
 /** How a shipment at home can travel; the same as ops.fn_flow_modes in the database. The vehicles are the equipment
  *  of DOM (docs/adr/0045, 0124). */
 const HOME = [
@@ -100,14 +87,14 @@ const find = (code: string | null | undefined) => LOAD_TYPES.find(t => t.code ==
 
 export const loadLabel = (code: string | null | undefined) => find(code)?.label ?? ''
 export const loadRule = (code: string | null | undefined) => find(code)?.rule ?? ''
-const PICTURES = new Map<string, LoadIcon | VehicleName | ModeIcon | (typeof EQUIPMENT)[keyof typeof EQUIPMENT]>([
-  ...Object.entries(EQUIPMENT),
+const PICTURES = new Map<string, LoadIcon | VehicleName | ModeIcon>([
   ['DOM', 'truck-rtegjm'],
   ...[...LOAD_TYPES, ...OTHER_MODES].map(t => [t.code, t.icon] as const),
 ])
-/** The picture of a mode of transport, a load type, a type of equipment or a vehicle (RTGCBX-DY42) in the icon set */
-export const loadIcon = (code: string | null | undefined) => PICTURES.get(code ?? '') ?? vehicleName(code)
-/** The codes in the equipment of a shipment: (2/20GP, 1/TRGCDV-AX03) */
+/** The picture of a mode of transport, a load type, a vehicle (RTGCBX-DY42), a container (CNDYGP-40HC) or a ULD in the icon set */
+export const loadIcon = (code: string | null | undefined) =>
+  PICTURES.get(code ?? '') ?? vehicleName(code) ?? unitName(code)
+/** The codes in the equipment of a shipment: (2/CNDYGP-20ST, 1/TRGCDV-AX03) */
 export const equipmentCodes = (said: string | null | undefined) =>
   [...(said ?? '').matchAll(/\/([A-Z0-9-]+)/g)].map(m => m[1])
 

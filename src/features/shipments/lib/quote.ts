@@ -1,6 +1,6 @@
 // The quote of a service provider for a tender (docs/adr/0040): one to three carriers, each with its departure, its days and all prices.
 export type Carrier = { id: string; name: string }
-export type FreightType = { code: string; basis: 'CONTAINER' | 'TRUCK' | 'M3' | 'KG' }
+export type FreightType = { code: string; basis: 'CONTAINER' | 'TRUCK' | 'ULD' | 'M3' | 'KG' }
 type Line = { type: string; item: string; amount: number; basis: FreightType['basis'] | null }
 /** A row of public.quotations; type: the equipment type. A price of one cubic metre or one kilogram has no total. */
 export type Offer = {
@@ -47,6 +47,7 @@ export type MyTender = {
 const PER = {
   CONTAINER: 'For one container',
   TRUCK: 'For one truck',
+  ULD: 'For one ULD',
   M3: 'For one cubic metre',
   KG: 'For one kilogram',
 } as const

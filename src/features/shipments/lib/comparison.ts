@@ -1,7 +1,7 @@
 // THE COMPARISON of the quotes of a tender (docs/adr/0042): every offer side by side, the one that is sent for approval, and what was decided.
 type OfferType = {
   code: string
-  basis: 'CONTAINER' | 'TRUCK' | 'M3' | 'KG'
+  basis: 'CONTAINER' | 'TRUCK' | 'ULD' | 'M3' | 'KG'
   /** In EGP; nothing without an exchange rate */
   amount: number | null
   /** Of the steps of volume or weight only the one the cargo falls into counts */

@@ -111,9 +111,12 @@ export const serviceName = (svc: string, c: Contract) =>
 export const standardName = (c: Contract) =>
   c.standard_for === 'EXPORT' ? 'Standard for every FCL export' : 'Standard for every FCL import'
 export const SIZE = [
+  { value: '10', label: '10 ft' },
   { value: '20', label: '20 ft' },
+  { value: '30', label: '30 ft' },
   { value: '40', label: '40 ft' },
   { value: '45', label: '45 ft' },
+  { value: '53', label: '53 ft' },
 ]
 export const BASIS = [
   { value: 'CONTAINER', label: 'Per container' },

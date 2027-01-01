@@ -68,7 +68,7 @@ select t.ok('the journey', 'another service provider does not see it', public.fn
 select t.refused('the journey', 'nor answers it', t.answer('L-1ST', t.sailing()), 'not found');
 select t.as_person('sea_person');
 select t.ok('the journey', 'the service provider finds it in its portal, with a notice, the goods and the equipment', exists (select 1 from public.fn_my_bookings() b where b.id = t.id('L-1ST') and b.is_open and not b.blank and b.answered_at is null)
-  and public.fn_my_booking(t.id('L-1ST')) @> '{"open": true, "equipment": "(2/20GP, 2/40HC)", "now": {"vessel": "Test Star"}}' and jsonb_array_length(public.fn_my_booking(t.id('L-1ST')) -> 'goods') = 2
+  and public.fn_my_booking(t.id('L-1ST')) @> '{"open": true, "equipment": "(2/CNDYGP-20ST, 2/CNDYGP-40HC)", "now": {"vessel": "Test Star"}}' and jsonb_array_length(public.fn_my_booking(t.id('L-1ST')) -> 'goods') = 2
   and exists (select 1 from public.workflow_notifications n where n.title = 'A booking is requested from you' and t.id('sea_person') = any (n.user_ids)), public.fn_my_booking(t.id('L-1ST'))::text);
 select t.refused('the journey', 'it corrects no shipment', t.correct('L-1ST', t.sailing()), 'Shipment not found');
 select t.refused('the journey', 'an answer without every detail', t.answer('L-1ST', '{"vessel": ""}'), 'every detail');

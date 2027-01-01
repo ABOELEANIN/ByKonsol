@@ -1,6 +1,6 @@
 # Tables of customs, orders and work roles
 
-266 tables, made from the database after migration `20270103200000_compliance_and_finance_without_customs` by `npm run db:docs`. Do not edit by hand. Every column with its type: run
+266 tables, made from the database after migration `20270103210000_containers_and_ulds_by_variant_code` by `npm run db:docs`. Do not edit by hand. Every column with its type: run
 [`scripts/db-dictionary.sql`](../../scripts/db-dictionary.sql). Lots, recipes and landed cost runs are in `goods_services`, lists in `md`.
 
 ```mermaid

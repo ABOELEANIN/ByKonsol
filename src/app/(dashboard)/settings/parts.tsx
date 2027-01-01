@@ -9,7 +9,7 @@ import { getSignedIn } from '@/infra/session/user'
 import { getEntryMode } from '@/shared/data/entryMode'
 import { needed } from '@/shared/lib/answers'
 import Link from '@/shared/lib/nav'
-import { SettingsCard } from '@/shared/ui/SettingsCard'
+import { SettingsCard, SettingsGroups } from '@/shared/ui/SettingsCard'
 import { When } from '@/shared/ui/TimeZone'
 
 /** The organizations that use the portal; the others only stand in somebody's list. */
@@ -53,12 +53,14 @@ export async function EntrySettings({ company, admin }: { company?: string; admi
       <div style={{ padding: '12px 20px', fontFamily: "'Poppins',sans-serif", fontSize: 12, color: 'var(--byk-dim)' }}>
         How data is entered in the organization: by hand, read from a source, or both. Open a group to choose.
       </div>
-      <OrderEntrySettings key={`orders-${company}`} company={company} />
-      {entry('LOC', company)}
-      {entry('BOM', company)}
-      {entry('EXT', company)}
-      <FxScheduleSettings />
-      {entry('ITM', company)}
+      <SettingsGroups>
+        <OrderEntrySettings key={`orders-${company}`} company={company} />
+        {entry('LOC', company)}
+        {entry('BOM', company)}
+        {entry('EXT', company)}
+        <FxScheduleSettings />
+        {entry('ITM', company)}
+      </SettingsGroups>
     </SettingsCard>
   )
 }

@@ -41,9 +41,9 @@ select t.refused('quotes of a tender', 'only approved ones', t.send('P-FIN', 'SR
 reset role;
 select t.freight('SRV-DTRK');
 set role authenticated;
-select t.ok('quotes of a tender', 'the equipment types of the mode of transport are listed', (t.tender('P-FIN') -> 'types') @> '[{"code": "<02CBM", "basis": "M3"}, {"code": ">10CBM"}]' and jsonb_array_length(t.tender('P-FIN') -> 'types') = 4 and (select string_agg(mot_code || ':' || n, ' ' order by mot_code) from (select mot_code, count(*) n from ops.freight_type group by 1) x) = 'AFR:6 CNS:10 DEX:83 DOM:2153 FCL:10 FEX:83 FTL:2153 GRP:2153 LCL:4 LTL:4');
+select t.ok('quotes of a tender', 'the equipment types of the mode of transport are listed', (t.tender('P-FIN') -> 'types') @> '[{"code": "<02CBM", "basis": "M3"}, {"code": ">10CBM"}]' and jsonb_array_length(t.tender('P-FIN') -> 'types') = 4 and (select string_agg(mot_code || ':' || n, ' ' order by mot_code) from (select mot_code, count(*) n from ops.freight_type group by 1) x) = 'AFR:47 CNS:36 DEX:83 DOM:2153 FCL:36 FEX:83 FTL:2153 GRP:2153 LCL:4 LTL:4');
 select t.refused('quotes of a tender', 'freight is asked for equipment types', t.send('P-FIN', 'SRV-DTRK', 'PROVIDER', '{}', 24, '{}'), 'Select the equipment types');
-select t.refused('quotes of a tender', 'those of its mode of transport', t.send('P-FIN', 'SRV-DTRK', 'PROVIDER', '{}', 24, '{40HC}'), 'of this mode of transport');
+select t.refused('quotes of a tender', 'those of its mode of transport', t.send('P-FIN', 'SRV-DTRK', 'PROVIDER', '{}', 24, '{CNDYGP-40HC}'), 'of this mode of transport');
 select t.as_person('purchaser');
 select t.refused('quotes of a tender', 'Purchasing sends nothing', t.send('P-FIN', 'SRV-DTRK', 'PROVIDER', '{}', 24), 'Only the Logistics team');
 select t.as_person('sea_person');

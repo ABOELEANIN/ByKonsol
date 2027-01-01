@@ -20,7 +20,7 @@ const papers = {
   ...{ acid: null, ucr: '2026000000000000019' },
   originals: 3,
   cargo: { packages: 40, net_kg: 1210, gross_kg: 1311.5, volume_m3: 6.25 },
-  units: [{ container_no: 'ABCU1', size: '40HC', seal_no: 'S9', gross_kg: 1311.5 }],
+  units: [{ container_no: 'ABCU1', size: 'CNDYGP-40HC', seal_no: 'S9', gross_kg: 1311.5 }],
   invoices: [
     {
       ...{ id: 'i1', direction: 'SALE', invoice_no: 'INV-1', invoice_date: '2026-05-01', currency: 'USD' },
@@ -64,7 +64,7 @@ describe('the papers of a shipment', () => {
     expect(invoice.tables[0].total?.slice(-2)).toEqual(['USD', '3,001.25'])
     expect(invoice.tables[0].rows[1]).toContain('0.125') // a small price is not rounded away
     expect(packing.tables[0].total?.slice(-2)).toEqual(['1,210', '1,311.5']) // as weighed, not as added up
-    expect(packing.tables[1].rows[0]).toEqual(['ABCU1', '40HC', 'S9', '1,311.5'])
+    expect(packing.tables[1].rows[0]).toEqual(['ABCU1', 'CNDYGP-40HC', 'S9', '1,311.5'])
     expect(declaration.tables[1].total).toEqual([{ word: 'TOTAL' }, '14.00', 'EGP'])
   })
   it('show the price of one unit and the exchange rate of a declaration', () => {

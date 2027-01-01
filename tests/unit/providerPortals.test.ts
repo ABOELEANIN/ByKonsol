@@ -81,7 +81,7 @@ describe('the portal', () => {
     money: true,
     jobs: [
       list({ status: 'NEW', own_ref: 'MY-9' }),
-      list({ id: 'j2', trips: 2, delivered: 1, next_trip: '2026-01-01', equipment: '1 x 40HC' }),
+      list({ id: 'j2', trips: 2, delivered: 1, next_trip: '2026-01-01', equipment: '1 x CNDYGP-40HC' }),
       list({ id: 'j3', status: 'DONE', invoiced: false }),
     ],
     invoices: [row(), row({ id: 'i2', no: null, status: 'DRAFT' }), row({ id: 'i3', status: 'ACCEPTED', late: true })],
@@ -89,7 +89,7 @@ describe('the portal', () => {
 
   it('of a trucker has jobs, invoices and customers, and says what is late', async () => {
     const page = await partOf(ProviderPortal, { kind: 'TRKR', home, organization: 'Delta Road' })
-    for (const said of ['Accept or refuse it', 'Next trip', '1 / 2', 'Write the invoice', 'MY-9', '1 x 40HC'])
+    for (const said of ['Accept or refuse it', 'Next trip', '1 / 2', 'Write the invoice', 'MY-9', '1 x CNDYGP-40HC'])
       expect(page.text()).toContain(said)
     await page.press('INVOICES')
     expect(page.text()).toContain('Draft')

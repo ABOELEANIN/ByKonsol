@@ -204,18 +204,28 @@ describe('what is drawn on My MAP', () => {
   })
 
   it('filters by any type of equipment, and offers all of them', () => {
-    const ships = [ship('1', { equipment: '(2/20GP, 1/40HC)' }), ship('2', { equipment: '(12.50/CBM)' }), ship('3', {})]
+    const ships = [
+      ship('1', { equipment: '(2/CNDYGP-20ST, 1/CNDYGP-40HC)' }),
+      ship('2', { equipment: '(12.50/CBM)' }),
+      ship('3', {}),
+    ]
     const f = { ...{ dir: '', mode: '', load: '', module: '', partner: '', lsp: '', port: '', q: '' }, customs: false }
     const found = (equipment: string) => ids(ships.filter(s => passes(s, { ...f, equipment })))
-    expect(['40HC', '20GP', 'CBM', 'PUEGDB-SC42', ''].map(found)).toEqual([['1'], ['1'], ['2'], [], ['1', '2', '3']])
-    const { equipment } = choicesOf([...ships, ship('4', { equipment: '(1/45HC)' })])
-    expect(equipment.filter(e => e.here).map(e => e.code)).toEqual(['20GP', '40HC', 'CBM', '45HC'])
-    expect(equipment.map(e => e.code)).toEqual(expect.arrayContaining(['KGM', '20TK']))
+    expect(['CNDYGP-40HC', 'CNDYGP-20ST', 'CBM', 'PUEGDB-SC42', ''].map(found)).toEqual([
+      ['1'],
+      ['1'],
+      ['2'],
+      [],
+      ['1', '2', '3'],
+    ])
+    const { equipment } = choicesOf([...ships, ship('4', { equipment: '(1/CNDYGP-45HC)' })])
+    expect(equipment.filter(e => e.here).map(e => e.code)).toEqual(['CNDYGP-20ST', 'CNDYGP-40HC', 'CBM', 'CNDYGP-45HC'])
+    expect(equipment.map(e => e.code)).toEqual(expect.arrayContaining(['KGM', 'CNTKLQ-2024']))
   })
 
   it('the flow narrows the load types, and the load type the equipment', () => {
     const ships = [
-      ship('1', { module: 'FIN', load: 'CNS', equipment: '(1/40HC)' }),
+      ship('1', { module: 'FIN', load: 'CNS', equipment: '(1/CNDYGP-40HC)' }),
       ship('2', { module: 'FIN', load: 'FTL', equipment: '(1/TRGCDV-AX03)' }),
       ship('3', { module: 'LIN', load: 'LTL', equipment: '(1/PUEGDB-SC42)' }),
       ship('4', { module: 'FIN', equipment: '(120/KGM)' }),
@@ -225,17 +235,21 @@ describe('what is drawn on My MAP', () => {
     expect(loads('FIN')).toEqual(['fcl', 'lcl', 'CNS', 'FTL', 'ltl', 'grp'])
     expect(loads('LIN')).toEqual(['ftl', 'LTL', 'grp'])
     const types = (flow: string, load: string) => choicesOf(ships, flow, load).equipment.map(e => e.code)
-    expect(types('FIN', 'CNS')).toEqual('20GP 40GP 40HC 20OT 40OT 20RF 40RF 20FR 40FR 20TK'.split(' '))
+    expect(types('FIN', 'CNS')).toEqual(
+      'CNDYGP-20ST CNDYGP-40ST CNDYGP-40HC CNOPOT-20ST CNOPOT-40ST CNCLRF-20ST CNCLRF-40HC CNFLFR-20ST CNFLFR-40HC CNTKLQ-2024'.split(
+        ' ',
+      ),
+    )
     expect(types('FIN', 'FTL')).toEqual(['TRGCDV-AX03'])
     expect(types('', 'FTL')).toEqual(['TRGCDV-AX03'])
     expect(types('FIN', 'LCL')).toEqual(['CBM'])
     expect(types('LIN', '')).toEqual(['KGM', 'PUEGDB-SC42'])
-    expect(types('FIN', '')).toEqual(expect.arrayContaining(['40HC', 'CBM', 'KGM', 'TRGCDV-AX03']))
+    expect(types('FIN', '')).toEqual(expect.arrayContaining(['CNDYGP-40HC', 'CBM', 'KGM', 'TRGCDV-AX03']))
     expect(types('FIN', '')).not.toContain('PUEGDB-SC42')
     // what no longer fits is taken away, what fits stays
-    expect(keptChoices(ships, 'LIN', 'CNS', '40HC')).toEqual({ load: '', equipment: '' })
-    expect(keptChoices(ships, 'FIN', 'CNS', '40HC')).toEqual({ load: 'CNS', equipment: '40HC' })
-    expect(keptChoices(ships, '', 'FTL', '40HC')).toEqual({ load: 'FTL', equipment: '' })
+    expect(keptChoices(ships, 'LIN', 'CNS', 'CNDYGP-40HC')).toEqual({ load: '', equipment: '' })
+    expect(keptChoices(ships, 'FIN', 'CNS', 'CNDYGP-40HC')).toEqual({ load: 'CNS', equipment: 'CNDYGP-40HC' })
+    expect(keptChoices(ships, '', 'FTL', 'CNDYGP-40HC')).toEqual({ load: 'FTL', equipment: '' })
   })
 
   it('draws the close-up of a carrier, a place and a clicked port', () => {

@@ -58,8 +58,10 @@ const frame: CSSProperties = {
   minWidth: 0,
   scrollMarginTop: 16,
 }
-/** A group stands in its card from side to side, under a line */
-const inner: CSSProperties = { ...frame, marginBottom: 0, border: 'none', borderTop: frame.border, borderRadius: 0 }
+/** Around the groups in a card: two in a row, one on a small screen */
+export const SettingsGroups = ({ children }: { children: ReactNode }) => (
+  <div className="byk-set2-groups">{children}</div>
+)
 const heading: CSSProperties = {
   display: 'flex',
   alignItems: 'center',
@@ -82,14 +84,12 @@ type Props = {
   title: string
   icon: SignName
   children: ReactNode
-  /** Takes the whole width while it is open */
-  wide?: boolean
   /** The ids of the groups in this card */
   holds?: string[]
   /** A group in a card */
   inside?: boolean
 }
-export function SettingsCard({ id, title, icon, children, wide, holds, inside }: Props) {
+export function SettingsCard({ id, title, icon, children, holds, inside }: Props) {
   const at = useRef<HTMLElement>(null)
   const body = useId()
   const { open, flip } = useOpenCard(id, at, holds)
@@ -99,7 +99,7 @@ export function SettingsCard({ id, title, icon, children, wide, holds, inside }:
     if (open) setMade(true)
   }, [open])
   return (
-    <section ref={at} style={{ ...(inside ? inner : frame), ...(wide && open && { gridColumn: '1 / -1' }) }}>
+    <section ref={at} style={{ ...frame, ...(inside && { marginBottom: 0 }) }}>
       <button type="button" aria-expanded={open} aria-controls={body} onClick={flip} style={heading}>
         <PlusBox open={open} />
         <Sign name={icon} size={20} />

@@ -1,5 +1,5 @@
-// The vehicles of Master Data (md.vhc, docs/adr/0124). A vehicle is its variant code: class (2 letters), family (2) and vehicle
-// (2), then the cab, size or axles, such as PUEGDB-SC42 or TRGCDV-AX03. Names and figures come from the database
+// The vehicles, containers and unit load devices of Master Data (md.vhc, md.ctr, md.uld, docs/adr/0124 and 0126). Each is its variant
+// code: class (2 letters), family (2) and type (2), then the cab, size, axles or deck, such as PUEGDB-SC42, CNDYGP-40HC or ULCAKE-LDQA. Names and figures come from the database
 // (public.fn_vehicles); only the form of the code stands here.
 export type Variant = {
   /** the last four signs of the variant code */
@@ -8,6 +8,10 @@ export type Variant = {
   drive?: string
   /** estimated payload; missing when nobody confirmed one */
   kg?: number
+  /** volume, of containers and unit load devices */
+  m3?: number
+  /** the base of a unit load device in cm */
+  base?: [number, number]
   /** cargo space in cm: length, width, and the height when it has a roof or sides */
   size?: [number, number, number | null]
 }
@@ -21,13 +25,21 @@ export type Vehicles = {
 }
 export type Vehicle = Vehicles['vehicles'][number]
 
-const CODE = /^((?:PU|VN|RT|TR)[A-Z]{4})-([A-Z0-9]{4})$/
+const CODE = /^((?:PU|VN|RT|TR|CN|UL)[A-Z]{4})-([A-Z0-9]{4})$/
 export const isVehicle = (code: string | null | undefined) => CODE.test(code ?? '')
-/** The modes of transport whose equipment a vehicle can be; the same as ops.freight_type in the database */
-export const takesVehicles = (mot: string | null | undefined) => ['DOM', 'FTL', 'GRP', 'FEX', 'DEX'].includes(mot ?? '')
+type Kind = 'VEHICLE' | 'CONTAINER' | 'ULD'
+const KINDS: Record<string, Kind> = { CN: 'CONTAINER', UL: 'ULD' }
+/** What a code is, by its class */
+export const kindOf = (code: string): Kind => KINDS[code.slice(0, 2)] ?? 'VEHICLE'
+const TAKES: Record<string, Kind> = {
+  ...{ DOM: 'VEHICLE', FTL: 'VEHICLE', GRP: 'VEHICLE', FEX: 'VEHICLE', DEX: 'VEHICLE' },
+  ...{ FCL: 'CONTAINER', CNS: 'CONTAINER', AFR: 'ULD' },
+}
+/** What a mode of transport is loaded in: vehicles, containers or unit load devices; the same as ops.freight_type in the database */
+export const kindFor = (mot: string | null | undefined): Kind | undefined => TAKES[mot ?? '']
 /** Parcels travel in vans only */
 export const fitsMode = (code: string, mot: string) =>
-  isVehicle(code) && takesVehicles(mot) && (code.startsWith('VN') || !['FEX', 'DEX'].includes(mot))
+  isVehicle(code) && kindOf(code) === kindFor(mot) && (code.startsWith('VN') || !['FEX', 'DEX'].includes(mot))
 
 /** The vehicle and its variant behind a code; nothing while the list is not there */
 export function vehicleOf(all: Vehicles | null, code: string) {
@@ -41,9 +53,9 @@ export const baseName = (all: Vehicles | null, base: string) => all?.vehicles.fi
 /** What the cab, size or axles of a variant are called, with its drive: Single cab, 4×2 */
 export const variantName = (v: Variant) => [v.name, v.drive].filter((n): n is string => !!n && n !== 'Unspecified')
 
-/** The classes a mode of transport takes; without a mode every class that carries cargo */
+/** The classes a mode of transport takes; without a mode every class of vehicles that carries cargo */
 export const classesFor = (all: Vehicles, mode?: string) =>
-  all.classes.filter(c => (mode ? c.modes.includes(mode) : c.modes.length > 0))
+  all.classes.filter(c => (mode ? c.modes.includes(mode) : c.modes.length > 0 && kindOf(c.code) === 'VEHICLE'))
 /** The families of one class, or of all that fit */
 export const familiesFor = (all: Vehicles, mode: string | undefined, group: string) =>
   all.families.filter(f => classesFor(all, mode).some(c => f.code.startsWith(c.code)) && f.code.startsWith(group))
@@ -60,11 +72,14 @@ export function vehiclesFor(all: Vehicles, mode: string | undefined, part: strin
 export const firstVariant = (v: Vehicle, wanted: string) =>
   (v.variants.find(x => x.end === wanted) ?? v.variants.find(x => x.end === 'AX03') ?? v.variants[0]).end
 
-/** The cargo space in metres: 13.6 × 2.45 × 2.7 m */
-export const sizeSaid = (v: Variant) =>
-  v.size
-    ? `${v.size
+const metres = (size: (number | null)[] | undefined) =>
+  size
+    ? `${size
         .filter(n => n != null)
-        .map(n => n / 100)
+        .map(n => +(n / 100).toFixed(4))
         .join(' × ')} m`
     : null
+/** The cargo space in metres: 13.6 × 2.45 × 2.7 m */
+export const sizeSaid = (v: Variant) => metres(v.size)
+/** The base of a unit load device in metres: 1.562 × 1.534 m */
+export const baseSaid = (v: Variant) => metres(v.base)

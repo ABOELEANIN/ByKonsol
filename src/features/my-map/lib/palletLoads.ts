@@ -1,11 +1,12 @@
 // My MAP close-up: how each load type is shown (owner, 29 December 2026). FCL: its containers, each of its own type. LCL
 // is one pallet in a container and CNS several. LTL is one pallet and GRP several, in a closed trailer on the road and
 // without it at a port or site.
+import { feetOf, pictureFile, unitName } from '@/shared/lib/unitPictures'
 import type { RealModel } from './realModels'
 import type { Group, Obj3D, StdMat, Three } from './three-types'
 
 export const PALLET_MODEL = 'cargo-pallet'
-/** The types of containers: the owner's model and how much higher and longer than the model they are */
+/** The kinds of containers by length: the owner's model and how much higher and longer than the model they are */
 const TYPES: Record<string, { model: string; high?: number; long?: number }> = {
   '20GP': { model: 'cargo-container-20' },
   '40GP': { model: 'cargo-container-40' },
@@ -19,26 +20,40 @@ const TYPES: Record<string, { model: string; high?: number; long?: number }> = {
   '40FR': { model: 'cargo-container-flat' },
   '20TK': { model: 'cargo-container-tank' },
 }
-/** One type for each container of a shipment, from the equipment behind its number: (2/20GP, 1/40HC) */
+/** Length in metres of the containers that no model shows as they are */
+const LONG: Record<number, number> = { 10: 2.99, 30: 9.13, 45: 13.72, 53: 16.15 }
+/** A container of Master Data, such as CNDYPW-45BI, looks like the nearest of these types, at its own length and height */
+function typeOf(code: string) {
+  const name = TYPES[code] ? undefined : unitName(code)
+  const type = TYPES[name ? pictureFile(name).replace('container-', '').toUpperCase() : code]
+  if (!type || !name) return type
+  const feet = feetOf(code)
+  return {
+    model: type.model,
+    high: code.endsWith('20HC') ? 2.9 / 2.6 : type.high,
+    long: LONG[feet] && LONG[feet] / (feet < 40 ? 6.06 : 12.2),
+  }
+}
+/** One type for each container of a shipment, from the equipment behind its number: (2/CNDYGP-20ST, 1/CNDYGP-40HC) */
 export const boxesOf = (equipment: string | null | undefined) =>
-  [...(equipment || '').matchAll(/(\d+)\/(\w+)/g)].flatMap(([, n, code]) =>
-    TYPES[code] ? Array<string>(Math.min(+n, 60)).fill(code) : [],
+  [...(equipment || '').matchAll(/(\d+)\/([A-Z0-9-]+)/g)].flatMap(([, n, code]) =>
+    typeOf(code) ? Array<string>(Math.min(+n, 60)).fill(code) : [],
   )
 
 type Loaded = { load?: string | null }
 /** The see-through container of LCL and CNS, for a type of container */
 const opened = (c: Loaded | null, box?: string) =>
-  c?.load === 'LCL' ? 'open-lcl' : c?.load === 'CNS' ? (box?.startsWith('4') ? 'open-cns-40' : 'open-cns') : undefined
+  c?.load === 'LCL' ? 'open-lcl' : c?.load === 'CNS' ? (feetOf(box) >= 30 ? 'open-cns-40' : 'open-cns') : undefined
 /** The container a shipment is in, when it is known: seen through for LCL and CNS, else as its type looks */
 export const containerOf = (c: Loaded | null, box?: string) =>
-  opened(c, box) ?? (c && box && TYPES[box] ? box : undefined)
+  opened(c, box) ?? (c && box && typeOf(box) ? box : undefined)
 /** The owner's containers with clear walls */
 const clearOf = (name: string) => (name === 'open-cns-40' ? 'container-clear-40hc' : 'container-clear-20')
 /** The model files a container is made from */
 export const filesOf = (name: string) =>
-  name.startsWith('open-') ? [clearOf(name), PALLET_MODEL] : [TYPES[name]?.model ?? name]
+  name.startsWith('open-') ? [clearOf(name), PALLET_MODEL] : [typeOf(name)?.model ?? name]
 /** These take the room of two places in a yard */
-export const isLong = (name: string | undefined) => /^4|-40$/.test(name || '')
+export const isLong = (name: string | undefined) => feetOf(name) >= 30 || !!name?.endsWith('-40')
 /** By sea in containers: they go on a ship for containers */
 export const inContainers = (c: Loaded) => ['FCL', 'LCL', 'CNS'].includes(c.load || '')
 /** LTL and GRP travel in a closed trailer */
@@ -155,7 +170,7 @@ function container(T: Three, name: string, pallet: RealModel, clear?: RealModel)
 
 /** The owner's container, as high and long as this type is */
 function typed(T: Three, name: string, model: RealModel): RealModel {
-  const { high = 1, long = 1 } = TYPES[name]
+  const { high = 1, long = 1 } = typeOf(name)
   const scene: Group = new T.Group()
   scene.add(model.scene.clone())
   scene.children[0].scale.set(1, high, long)

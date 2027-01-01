@@ -12,7 +12,7 @@ import { unread } from '@/shared/lib/answers'
 import { inGroups, type ModuleGroup } from '@/shared/lib/moduleGroups'
 import { ModuleGroupTitle } from '@/shared/ui/ModuleGroupTitle'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
-import { SettingsCard } from '@/shared/ui/SettingsCard'
+import { SettingsCard, SettingsGroups } from '@/shared/ui/SettingsCard'
 
 const pop = "'Poppins',sans-serif"
 
@@ -213,20 +213,22 @@ export default function ModuleSettings({ company }: { company?: string }) {
       <div style={{ ...about, borderBottom: 'none' }}>
         The modules of the organization stand in four groups. Open a group to switch its modules on and off.
       </div>
-      {inGroups([...a.flows, ...a.mods]).map(({ group, rows }) => (
-        <SettingsCard
-          key={group.code}
-          id={GROUPS[group.code].id}
-          icon={GROUPS[group.code].icon}
-          title={group.title}
-          inside
-        >
-          <div style={about}>{GROUPS[group.code].about}</div>
-          <div style={{ ...rowsBox, borderBottom: 'none' }}>
-            <Rows rows={rows} a={a} />
-          </div>
-        </SettingsCard>
-      ))}
+      <SettingsGroups>
+        {inGroups([...a.flows, ...a.mods]).map(({ group, rows }) => (
+          <SettingsCard
+            key={group.code}
+            id={GROUPS[group.code].id}
+            icon={GROUPS[group.code].icon}
+            title={group.title}
+            inside
+          >
+            <div style={about}>{GROUPS[group.code].about}</div>
+            <div style={{ ...rowsBox, borderBottom: 'none' }}>
+              <Rows rows={rows} a={a} />
+            </div>
+          </SettingsCard>
+        ))}
+      </SettingsGroups>
       {a.node}
     </SettingsCard>
   )

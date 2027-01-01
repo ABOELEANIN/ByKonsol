@@ -1,4 +1,4 @@
-import { isVehicle, takesVehicles } from '@/shared/lib/vehicles'
+import { isVehicle, kindFor } from '@/shared/lib/vehicles'
 import { VehicleCarries, VehicleName } from '@/shared/ui/VehicleName'
 import { VehiclePick } from '@/shared/ui/VehiclePick'
 import { LoadSign } from '@/shared/ui/LoadSign'
@@ -56,7 +56,7 @@ export function EquipmentBoxes({ list, form, set, mode }: Props) {
           </tr>
         ))}
       </List>
-      {takesVehicles(mode) && <VehiclePick mode={mode} pick={code => set(code, form[code] || '1')} />}
+      {kindFor(mode) && <VehiclePick mode={mode} pick={code => set(code, form[code] || '1')} />}
     </>
   )
 }

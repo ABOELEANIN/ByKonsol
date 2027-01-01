@@ -5661,7 +5661,7 @@ test('a booking is requested blank, the service provider fills it in, and My MAP
   await expect(main.getByText('No draft was sent yet')).toBeVisible()
   // one line for each container, filled in when its number is known (docs/adr/0080)
   await main.getByRole('button', { name: 'FILL IN THE CONTAINERS' }).click()
-  const second = main.getByRole('group', { name: '2/2 40GP' })
+  const second = main.getByRole('group', { name: '2/2 CNDYGP-40ST' })
   await second.getByLabel('CONTAINER NUMBER *').fill('CSQU3054384')
   await main.getByRole('button', { name: 'SAVE THE CONTAINERS' }).click()
   await expect(main.getByText(/This is not a valid container number/)).toBeVisible()
@@ -10288,7 +10288,10 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
     update goods_services.goods_services_service set svc_row_key = 'TEA3', svc_tenant_id = t.id('NILE')
       where item_code = 'SRV-TEAT';
     insert into ops.provider_mode (tenant_id, provider_organization_id, mot_code, carrier)
-      values (t.id('NILE'), t.id('TEALINES'), 'FCL', true)`)
+      values (t.id('NILE'), t.id('TEALINES'), 'FCL', true);
+    insert into md.ctr (tenant_id, row_key, ctr_code, base_code, ctr_family, feet, ctr_size, ctr_name, util_kg, volume_m3)
+      values (t.id('NILE'), 'CNDYGP-20ST', 'CNDYGP-20ST', 'CNDYGP', 'Dry freight', 20, '20 ft standard', 'Dry container', 28200, 33.2),
+        (t.id('NILE'), 'CNDYGP-40HC', 'CNDYGP-40HC', 'CNDYGP', 'Dry freight', 40, '40 ft high cube', 'Dry container', 28600, 76.4)`)
   await page.reload()
   await main.getByText('THE TENDER', { exact: true }).click()
   await main.getByRole('button', { name: 'CREATE A TENDER' }).click()
@@ -10297,11 +10300,20 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   const asked = main.getByRole('group', { name: /-TND-0002$/ })
   await asked.getByRole('button', { name: 'SEND THE REQUEST FOR A SPOT QUOTE' }).click()
   await asked.getByRole('checkbox', { name: 'Tea Lines' }).check()
-  for (const type of [/^20GP/, /^40HC/]) await asked.getByRole('checkbox', { name: type }).check()
+  // the containers of Master Data by VARIANT CODE (docs/adr/0126)
+  const container = async (size: string) => {
+    await main.getByRole('button', { name: 'CHOOSE A CONTAINER' }).click()
+    await main.getByLabel('SEARCH').fill('dry')
+    await main.getByRole('option', { name: /CNDYGP/ }).click()
+    await main.getByLabel('SIZE', { exact: true }).selectOption(size)
+    await main.getByRole('button', { name: 'CHOOSE THIS CONTAINER' }).click()
+  }
+  for (const size of ['20ST', '40HC']) await container(size)
+  await expect(asked.getByRole('checkbox', { name: /CNDYGP-40HC/ })).toBeChecked()
   await asked.getByRole('radio', { name: '8 hours', exact: true }).check()
   await asked.getByRole('button', { name: 'SEND TO THE SERVICE PROVIDERS' }).click()
   await expect(asked).toContainText('No quote yet')
-  await expect(asked).toContainText('20GP, 40HC')
+  await expect(asked).toContainText('CNDYGP-20ST, CNDYGP-40HC')
 
   addPerson('tea_line', 'stakeholder_admin', 'manager')
   screenSql(`set session_replication_role = replica;
@@ -10323,9 +10335,9 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   await there.getByLabel('DEPARTURE DATE').fill('2099-01-10')
   await there.getByLabel('TRANSIT DAYS').fill('21')
   await there.getByLabel('FREE DAYS').fill('14')
-  await there.getByLabel(/20GP/).fill('900')
+  await there.getByLabel(/CNDYGP-20ST/).fill('900')
   await expect(there.getByText('Fields still empty: 1')).toBeVisible()
-  await there.getByLabel(/40HC/).fill('1500.5')
+  await there.getByLabel(/CNDYGP-40HC/).fill('1500.5')
   await submit.click()
   await expect(there.getByText('Quote sent')).toBeVisible()
   await there.context().close()
@@ -10371,13 +10383,14 @@ test('a new shipment and its plan: the ports are searched, and what is refused i
   await main.getByRole('link', { name: 'LOAD ON A SHIPMENT' }).click()
   await page.waitForURL(/shipments\/load\?request=/)
   await expect(main.getByRole('checkbox', { name: /-SRQ-\d{4}$/ }).and(main.locator(':checked'))).toHaveCount(1)
-  await main.getByLabel('QTY 20GP').fill('2')
-  await main.getByLabel('QTY 40HC').fill('1')
-  await expect(main.getByText('(2/20GP, 1/40HC)')).toBeVisible()
+  for (const size of ['20ST', '40HC']) await container(size)
+  await main.getByLabel('QTY CNDYGP-20ST').fill('2')
+  await main.getByLabel('QTY CNDYGP-40HC').fill('1')
+  await expect(main.getByText('(2/CNDYGP-20ST, 1/CNDYGP-40HC)')).toBeVisible()
   await main.getByRole('button', { name: 'SUBMIT', exact: true }).click()
   await page.waitForURL(/shipments\/[0-9a-f-]{36}$/)
   await expect(page.getByText(/-FIN-FCL-\d{4}$/).first()).toBeVisible()
-  await expect(page.getByText('(2/20GP, 1/40HC)', { exact: true }).first()).toBeVisible()
+  await expect(page.getByText('(2/CNDYGP-20ST, 1/CNDYGP-40HC)', { exact: true }).first()).toBeVisible()
 
   await toTab(page, 'ORDERS')
   await main.getByText('ORDERS OF THE SHIPMENT').click()
@@ -14109,7 +14122,7 @@ test('one customs file: the goods that are left get their own declaration with i
     insert into ops.shipment_line (id, shipment_id, tenant_id, po_line_id, quantity, uom)
       select md5('whole goods ' || n)::uuid, md5('whole shipment')::uuid, md5('whole_org')::uuid, md5('whole line ' || n)::uuid, 100, 'KG' from generate_series(1, 2) n;
     insert into ops.consignment_unit (shipment_id, tenant_id, unit_type, container_no, size_type)
-      select md5('whole shipment')::uuid, md5('whole_org')::uuid, 'CONTAINER', c, '40HC' from unnest(array['TSTU1000003', 'TSTU1000019']) c;
+      select md5('whole shipment')::uuid, md5('whole_org')::uuid, 'CONTAINER', c, 'CNDYGP-40HC' from unnest(array['TSTU1000003', 'TSTU1000019']) c;
     insert into cst.shipment_customs (shipment_id, tenant_id, seq) values (md5('whole shipment')::uuid, md5('whole_org')::uuid, 1);
     insert into cst.declaration (id, tenant_id, shipment_id, acid_id, direction, regime, declaration_no, status, currency, lodged_at, released_at, filed_by)
       values (md5('whole declaration')::uuid, md5('whole_org')::uuid, md5('whole shipment')::uuid, gen_random_uuid(), 'IMPORT', 'HOME_USE', 'ICD-WHOLE-1', 'RELEASED', 'USD', current_date, current_date, 'NAFEZA');
@@ -14326,7 +14339,7 @@ test('the shared page of a shipment: 5 groups with 22 tabs, and no Customs group
     insert into public.shipments (tenant_id, module_id, template_id, reference, status, mot_code, incoterm)
       select md5('tabs_org')::uuid, m.id, t.id('template'), 'TABS-FIN-1', 'IN_PROGRESS', 'FCL', 'FCC' from public.modules m where m.code::text = 'FIN' returning id`)
   screenSql(`select cst.fn_file_open('${id}'); set session_replication_role = replica;
-    insert into ops.consignment_unit (shipment_id, tenant_id, unit_type, container_no, size_type, line_no) values ('${id}', md5('tabs_org')::uuid, 'CONTAINER', 'CSQU3054383', '40HC', 1)`)
+    insert into ops.consignment_unit (shipment_id, tenant_id, unit_type, container_no, size_type, line_no) values ('${id}', md5('tabs_org')::uuid, 'CONTAINER', 'CSQU3054383', 'CNDYGP-40HC', 1)`)
   await signIn(page, 'tabs_manager')
   await page.goto(addr(`/shipments/${id}`))
   const groups = page.getByRole('navigation', { name: 'Groups of the shipment' }).getByRole('link')
@@ -14366,7 +14379,7 @@ test('the shared page of a shipment: 5 groups with 22 tabs, and no Customs group
   expect(seen).toBe(22)
 
   await toTab(page, 'CONTAINERS')
-  await expect(main.getByRole('row', { name: /CSQU3054383/ })).toContainText('40HC')
+  await expect(main.getByRole('row', { name: /CSQU3054383/ })).toContainText('CNDYGP-40HC')
   const [file] = await Promise.all([
     page.waitForEvent('download'),
     main.getByRole('button', { name: 'DOWNLOAD LIST' }).click(),

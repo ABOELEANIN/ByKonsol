@@ -7,6 +7,7 @@ import { key, missing, priceKey, quoteOf, type MyTender, type QuoteForm } from '
 import { buildMail } from '@/features/signup/lib/mailTexts'
 import { fakeDb } from './support/fakeDb'
 import { partOf } from './support/part'
+import { VEHICLES } from './support/vehicles'
 
 const backend = vi.hoisted(() => ({ is: null as unknown }))
 vi.mock('@/infra/supabase/client', () => ({ createClient: () => backend.is }))
@@ -29,8 +30,8 @@ const request = (more: Partial<MyTender> = {}): MyTender => ({
     { item: 'INS', name: 'Insurance', names: null, freight: false },
   ],
   types: [
-    { code: '20GP', basis: 'CONTAINER' },
-    { code: '40HC', basis: 'CONTAINER' },
+    { code: 'CNDYGP-20ST', basis: 'CONTAINER' },
+    { code: 'CNDYGP-40HC', basis: 'CONTAINER' },
   ],
   carriers: [
     { id: 'K1', name: 'Line K1' },
@@ -41,7 +42,7 @@ const request = (more: Partial<MyTender> = {}): MyTender => ({
 })
 const offer = (n: number, carrier: string): QuoteForm => ({
   ...{ [key(n, 'carrier')]: carrier, [key(n, 'departs')]: '2027-01-02', [key(n, 'days')]: '21', [key(n, 'free')]: '0' },
-  ...{ [key(n, priceKey('FRT', '20GP'))]: '900', [key(n, priceKey('FRT', '40HC'))]: '1500' },
+  ...{ [key(n, priceKey('FRT', 'CNDYGP-20ST'))]: '900', [key(n, priceKey('FRT', 'CNDYGP-40HC'))]: '1500' },
   [key(n, priceKey('INS'))]: '50.5',
 })
 const whole: QuoteForm = { ref: ' Q-1 ', currency: 'USD', until: '2027-01-20', ...offer(0, 'K1') }
@@ -60,7 +61,7 @@ it('sends a price for each equipment type of the freight, and one for another se
     offers: [
       {
         ...{ carrier: 'K1', departs: '2027-01-02', days: '21', free: '0' },
-        prices: { FRT: { '20GP': '900', '40HC': '1500' }, INS: '50.5' },
+        prices: { FRT: { 'CNDYGP-20ST': '900', 'CNDYGP-40HC': '1500' }, INS: '50.5' },
       },
     ],
   })
@@ -68,7 +69,7 @@ it('sends a price for each equipment type of the freight, and one for another se
 
 const button = (at: HTMLElement) => [...at.querySelectorAll('button')].find(b => b.textContent === 'SUBMIT THE QUOTE')
 it('cannot be submitted while a field is empty', async () => {
-  backend.is = fakeDb({}).db
+  backend.is = fakeDb({ 'rpc.fn_vehicles': VEHICLES }).db
   const page = await partOf(Request, { request: request() })
   expect(button(page.at)?.disabled).toBe(true)
   expect(page.at.textContent).toContain('Fields still empty: 10')
@@ -79,7 +80,7 @@ it('cannot be submitted while a field is empty', async () => {
     carrier.dispatchEvent(new Event('change', { bubbles: true }))
   })
   // the boxes of this carrier open, and the choice of a second one without the first
-  expect(page.at.textContent).toContain('20 ft container')
+  expect(page.at.textContent).toContain('Dry freight · 20 ft standard · 22G1')
   expect([...page.at.querySelectorAll('select')[1]!.options].map(o => o.textContent)).toEqual(['—', 'Line K2'])
 })
 

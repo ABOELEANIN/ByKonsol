@@ -1,0 +1,23 @@
+-- Unit load devices (ULD) of air freight, by VARIANT CODE of Master Data (docs/adr/0126): a load of ULDs is priced by the ULD, and the booking has a line for each.
+set client_min_messages = warning;
+set role authenticated;
+select t.as_person('manager');
+do $$ begin perform t.request('U-A', 'L-1', 2); perform t.agreed('U-A', 'AFR', 'T-SEA', '{"ULCAKE-LDQA": 400, "ULPPMC-MDQA": 900}'); end $$;
+reset role;
+update public.quotations q set rate_lines = (select jsonb_agg(case when l ->> 'basis' = 'KG' then l || '{"basis": "ULD"}' else l end) from jsonb_array_elements(q.rate_lines) l) where q.shipment_id = t.id('U-A');
+set role authenticated;
+select t.as_person('manager');
+select t.refused('ULD', 'a container on a shipment by air', t.to_load('{U-A}', '[{"code": "CNDYGP-20ST", "qty": 1}]'), 'does not fit');
+select t.refused('ULD', 'half a ULD', t.to_load('{U-A}', '[{"code": "ULCAKE-LDQA", "qty": 1.5}]'), 'whole numbers');
+do $$ begin perform t.do(t.to_load('{U-A}', '[{"code": "ULCAKE-LDQA", "qty": 2}, {"code": "ULPPMC-MDQA", "qty": 1}]')); end $$;
+reset role;
+select t.keep('U-SHIP', s.loaded_on) from public.shipments s where s.id = t.id('U-A');
+set role authenticated;
+select t.ok('ULD', 'each ULD has its price', (select string_agg(concat_ws(' ', r ->> 'code', r ->> 'qty', r ->> 'cost'), ', ' order by r ->> 'code') from jsonb_array_elements(public.fn_shipment_load(t.id('U-SHIP')) #> '{offer,rates}') r) = 'ULCAKE-LDQA 2 800.00, ULPPMC-MDQA 1 900.00', public.fn_shipment_load(t.id('U-SHIP'))::text);
+create function pg_temp.ulds(variadic p text[]) returns text language sql stable as $$ select format('select public.fn_booking_containers_save(%L, %L)', t.id('U-SHIP'), (select jsonb_agg(jsonb_build_object('n', n, 'code', c.code, 'now', jsonb_build_object('no', x))) from unnest(p) with ordinality a (x, n) join lateral (select case when n < 3 then 'ULCAKE-LDQA' else 'ULPPMC-MDQA' end) c (code) on true)) $$;
+select t.refused('ULD', 'a container number for a ULD', pg_temp.ulds(t.iso(1)), 'not a valid ULD number');
+select t.refused('ULD', 'the same ULD twice', pg_temp.ulds('AKE12345QF', 'AKE12345QF'), 'on two lines');
+do $$ begin perform t.do(pg_temp.ulds('AKE12345QF', 'AKE1234QF', 'PMC54321QF')); end $$;
+select t.ok('ULD', 'a line for each ULD with its number', (select string_agg(concat_ws(' ', u ->> 'kind', u ->> 'code', u #>> '{now,no}'), ', ' order by (u ->> 'n')::int) from jsonb_array_elements(t.journey('U-SHIP') -> 'units') u) = 'ULD ULCAKE-LDQA AKE12345QF, ULD ULCAKE-LDQA AKE1234QF, ULD ULPPMC-MDQA PMC54321QF', (t.journey('U-SHIP') -> 'units')::text);
+reset role;
+select t.ok('ULD', 'a ULD is kept as a ULD and counts no days of a container', (select string_agg(distinct unit_type, ',') from ops.consignment_unit where shipment_id = t.id('U-SHIP')) = 'ULD' and not exists (select 1 from ops.fn_unit_days(t.id('U-SHIP'))));

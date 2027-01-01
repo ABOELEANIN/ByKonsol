@@ -15,8 +15,9 @@ import { PageHeader } from '@/shared/ui/kit'
 import { SettingsVisit } from '@/shared/ui/SettingsCard'
 import { Account, EntrySettings, System, pickedOrganization, portalOrganizations } from './parts'
 
+// one card in a row; the groups in a card stand two in a row, and one where two do not fit
 const GRID_CSS =
-  '.byk-set2{padding:24px 32px;max-width:1280px}.byk-set2-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;align-items:start}@media (max-width:900px){.byk-set2{padding:16px}.byk-set2-cards{grid-template-columns:minmax(0,1fr)}}'
+  '.byk-set2{padding:24px 32px;max-width:1280px}.byk-set2-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;padding:16px 20px 20px}@media (max-width:900px){.byk-set2{padding:16px}.byk-set2-groups{grid-template-columns:minmax(0,1fr);padding:12px}}'
 
 export default async function SettingsPage(props: { searchParams: Promise<{ company?: string }> }) {
   const me = await getMe()
@@ -32,7 +33,7 @@ export default async function SettingsPage(props: { searchParams: Promise<{ comp
       <PageHeader kicker="SETTINGS" title="ALL SETTINGS" sub="ACCOUNT & SYSTEM CONFIGURATION" />
       {picked && <SettingsOrganization {...picked} />}
       <SettingsVisit>
-        <div className="byk-set2-cards">
+        <div>
           <Account user={user} />
           <TimeZoneSettings />
           <AppearanceCard />

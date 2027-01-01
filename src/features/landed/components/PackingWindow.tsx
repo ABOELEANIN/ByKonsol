@@ -1,7 +1,7 @@
 import { Btn, Field, Input, Select } from '@/shared/ui/kit'
 import { grid, Hint, RecordWindow } from '@/shared/ui/register'
 import type { Landed } from '../hooks/useLanded'
-import { FEET, notInside, qty, type PackingForm } from '../lib/landed'
+import { notInside, PACKED, qty, type PackingForm } from '../lib/landed'
 
 type Inside = PackingForm['containers'][number]
 
@@ -38,7 +38,7 @@ export function PackingWindow({ m }: { m: Landed }) {
             <Input value={c.container_no} maxLength={20} onChange={e => box(i, { container_no: e.target.value })} />
           </Field>
           <Field label="SIZE" required>
-            <Select value={c.feet} placeholder="Choose a size" onChange={feet => box(i, { feet })} options={FEET} />
+            <Select value={c.feet} placeholder="Choose a size" onChange={feet => box(i, { feet })} options={PACKED} />
           </Field>
           <Field label="QUANTITY IN IT" required>
             <Input type="number" min={0} step="any" value={c.qty} onChange={e => box(i, { qty: e.target.value })} />

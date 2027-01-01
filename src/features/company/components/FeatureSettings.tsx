@@ -9,7 +9,7 @@ import { createClient } from '@/infra/supabase/client'
 import { unread } from '@/shared/lib/answers'
 import { C, mono, useToast, Switch } from '@/shared/ui/kit'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
-import { SettingsCard } from '@/shared/ui/SettingsCard'
+import { SettingsCard, SettingsGroups } from '@/shared/ui/SettingsCard'
 import { featureSave, featuresGet } from '../data/features'
 import { NAMES, type Feat } from './Features'
 
@@ -109,12 +109,14 @@ function Communication({ a, channels }: { a: Switches; channels: Channels }) {
   ]
   if (!a.may && !shown.some(Boolean)) return null
   return (
-    <SettingsCard id="mail" icon="mail-box" title="COMMUNICATION SETTINGS" holds={CHANNELS} wide>
+    <SettingsCard id="mail" icon="mail-box" title="COMMUNICATION SETTINGS" holds={CHANNELS}>
       {a.may && <ChannelSwitches a={a} />}
       {a.unread && <NoAnswer why={a.unread} again={() => void a.load()} />}
-      {shown.map((channel, i) => (
-        <Fragment key={CHANNELS[i]}>{channel}</Fragment>
-      ))}
+      <SettingsGroups>
+        {shown.map((channel, i) => (
+          <Fragment key={CHANNELS[i]}>{channel}</Fragment>
+        ))}
+      </SettingsGroups>
     </SettingsCard>
   )
 }
