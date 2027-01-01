@@ -15,7 +15,7 @@ vi.mock('@/infra/supabase/client', () => ({
   createClient: () => ({ rpc: async () => ({ data: VEHICLES, error: null }) }),
 }))
 const all = [...LOAD_TYPES.map(t => t.code), ...EQUIPMENT_CODES, 'RTEGJM-DY42']
-const list = all.map(code => ({ code, here: code !== '20GP' }))
+const list = all.map(code => ({ code, here: code !== 'CNDYGP-20ST' }))
 
 it('every line has its picture, code and name; a line without shipments cannot be chosen', async () => {
   const set = vi.fn()
@@ -34,22 +34,25 @@ it('every line has its picture, code and name; a line without shipments cannot b
   expect(
     lines()
       .slice(1)
-      .filter(l => !l.querySelector('[data-icon]') || !/^(\w{3,4}-|\w{6}-\w{4} ).{5}/.test(l.textContent!)),
+      .filter(
+        l => !l.querySelector('[data-icon]') || !/^(\w{3,4}-|\w{6}-\w{4} ).{5}|^CN[A-Z]{4}-/.test(l.textContent!),
+      ),
   ).toEqual([])
   for (const name of [
-    '40HC-40 FT HIGH CUBE CONTAINER',
+    'CNDYGP-40HC Dry freight · 40 ft high cube · 45G1',
     'CBM-CUBIC METRE',
     'RTEGJM-DY42 Jumbo · Day cab · 4×2',
     'FCL-FULL CONTAINER LOAD',
   ])
     expect(line(name)).toBeTruthy()
-  down(line('20GP-20 FT CONTAINER'))
+  down(line('CNDYGP-20ST Dry freight · 20 ft standard · 22G1'))
   expect(set).not.toHaveBeenCalled()
-  down(line('40HC-40 FT HIGH CUBE CONTAINER'))
-  expect(set).toHaveBeenLastCalledWith('40HC')
+  down(line('CNDYGP-40HC Dry freight · 40 ft high cube · 45G1'))
+  expect(set).toHaveBeenLastCalledWith('CNDYGP-40HC')
   expect(lines()).toEqual([])
-  show('40HC')
-  expect(field().textContent).toContain('40HC-40 FT HIGH CUBE CONTAINER')
+  show('CNDYGP-40HC')
+  await act(async () => void (await Promise.resolve()))
+  expect(field().textContent).toContain('CNDYGP-40HC Dry freight · 40 ft high cube · 45G1')
   // with the keys: the first line shows all again
   act(() => field().click())
   for (const key of ['ArrowDown', 'Enter'])

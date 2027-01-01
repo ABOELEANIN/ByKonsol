@@ -138,7 +138,7 @@ describe('demurrage and detention of an import share the free days', () => {
 
 describe('the timers of each container', () => {
   const box = (more: Partial<PortBox> = {}): PortBox => ({
-    ...{ no: 'TESTU0000011', size: '40HC', at: ago(10), ends: ago(-4), back: null, out: null },
+    ...{ no: 'TESTU0000011', size: 'CNDYGP-40HC', at: ago(10), ends: ago(-4), back: null, out: null },
     ...more,
   })
   const each = (...boxes: PortBox[]) => ship({ at: ago(10), store_free: 3, each: boxes })

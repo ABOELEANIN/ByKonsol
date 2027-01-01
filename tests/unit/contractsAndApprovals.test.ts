@@ -172,7 +172,7 @@ describe('contracts: prices in steps, taxes and service levels', () => {
         types: [{ charge_code: 'FREIGHT', name: 'Freight', basis: 'VALUE', treatment: 'STOCK', used: true }],
         contracts: [{ id: 'k1', name: 'Line C-1', currency: 'EGP', valid_to: null }],
         sizes: [
-          { mot: 'FCL', code: '40HC', basis: 'CONTAINER' },
+          { mot: 'FCL', code: 'CNDYGP-40HC', basis: 'CONTAINER' },
           { mot: 'FEX', code: '<10KGM', basis: 'KG' },
         ],
       },

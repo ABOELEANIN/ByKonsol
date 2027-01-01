@@ -241,7 +241,7 @@ describe('the map', () => {
       origin_code: 'CNSHA',
       dest_code: 'EGALY',
       module: 'FIN',
-      equipment: '(2/20GP)',
+      equipment: '(2/CNDYGP-20ST)',
       shipper: 'Mill',
       consignee: 'Nile',
     }
@@ -261,7 +261,7 @@ describe('the map', () => {
     expect(p.text()).toContain('ACID 123')
     expect(p.text()).toContain('UCRD 456')
     // the flow beside the number; then the equipment, both parties and the route, each on its own line
-    expect(p.text()).toMatch(/SH-1FIN.*\(2\/20GP\).*Shipper: MillConsignee: Nile— · CNSHA → EGALY/)
+    expect(p.text()).toMatch(/SH-1FIN.*\(2\/CNDYGP-20ST\).*Shipper: MillConsignee: Nile— · CNSHA → EGALY/)
     expect(p.text()).toContain('SH-1Import')
     expect(p.text()).toContain('NILE STAR · CNSHA → EGALYs2'.slice(0, -2))
     const rows = () => [...p.at.querySelectorAll<HTMLElement>('.byk-mm-row')]

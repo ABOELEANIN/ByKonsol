@@ -1,10 +1,14 @@
 // The equipment of a shipment: its names, and what fits a flow and a load type. Apart from loadTypes.ts, which nearly every
 // page loads.
-import { EQUIPMENT, isHome, LOAD_TYPES } from './loadTypes'
+import { isHome, LOAD_TYPES } from './loadTypes'
 
-const CONTAINERS = Object.keys(EQUIPMENT)
-/** The containers, then the units of what fills no container or truck: CBM (LCL, LTL), KGM (by air and express). The vehicles
- *  are not here: there are more than 2,000 of them (vehicles.ts). */
+/** The containers that are used most (docs/adr/0126); the other ones stand in Master Data */
+const CONTAINERS = [
+  ...['CNDYGP-20ST', 'CNDYGP-40ST', 'CNDYGP-40HC', 'CNOPOT-20ST', 'CNOPOT-40ST'],
+  ...['CNCLRF-20ST', 'CNCLRF-40HC', 'CNFLFR-20ST', 'CNFLFR-40HC', 'CNTKLQ-2024'],
+]
+/** The containers, then the units of what fills no container or truck: CBM (LCL, LTL), KGM (by air and express). The
+ *  vehicles and the unit load devices are not here: there are more than 2,000 of them (vehicles.ts). */
 export const EQUIPMENT_CODES = [...CONTAINERS, 'CBM', 'KGM']
 /** What each load type travels in between two countries; the same as ops.freight_type in the database */
 const ABROAD_EQUIPMENT: Record<string, string[]> = {
@@ -19,18 +23,8 @@ export function equipmentOf(flow: string, load: string) {
   return [...abroad, ...(load ? [] : ['KGM'])]
 }
 const EQUIPMENT_NAMES: Record<string, string> = {
-  '20GP': '20 ft container',
-  '40GP': '40 ft container',
-  '40HC': '40 ft high cube container',
-  '20OT': '20 ft open top container',
-  '40OT': '40 ft open top container',
-  '20RF': '20 ft reefer container',
-  '40RF': '40 ft reefer container',
-  '20FR': '20 ft flat rack',
-  '40FR': '40 ft flat rack',
-  '20TK': '20 ft tank container',
   CBM: 'Cubic metre',
   KGM: 'Kilogram',
 }
-/** What a code such as 40HC means, as an interface text; empty for a step of weight or volume, which says it itself */
+/** What CBM and KGM mean, as an interface text; empty for a container, unit load device or vehicle, whose name is in Master Data */
 export const equipmentName = (code: string) => EQUIPMENT_NAMES[code] ?? ''

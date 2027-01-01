@@ -16,15 +16,15 @@ const travels = (s: Ship, c: Carrier) => closeUpSpec('k', [s], c, null)!
 const waits = (s: Ship) => closeUpSpec('k', [s], null, place)!.cargo[0]
 
 it('the types of the containers are read from the equipment of a shipment', () => {
-  expect(boxesOf('(2/20GP, 1/40HC)')).toEqual(['20GP', '20GP', '40HC'])
+  expect(boxesOf('(2/CNDYGP-20ST, 1/CNDYGP-40HC)')).toEqual(['CNDYGP-20ST', 'CNDYGP-20ST', 'CNDYGP-40HC'])
   expect([boxesOf('(12.50/CBM)'), boxesOf('(1/TRGCDV-AX03)'), boxesOf(null)]).toEqual([[], [], []])
 })
 
 describe('by sea', () => {
   it('FCL shows each container as its own type, and says them', () => {
-    const { cargo } = travels(ship({ load: 'FCL', equipment: '(5/20GP, 1/40RF)' }), carrier('VESSEL'))
-    expect([cargo[0].units, cargo[0].label]).toEqual([6, '5/20GP, 1/40RF · 2,400 kg'])
-    expect(loadName('C40', cargo[0], '40RF')).toBe('40RF')
+    const { cargo } = travels(ship({ load: 'FCL', equipment: '(5/CNDYGP-20ST, 1/CNCLRF-40HC)' }), carrier('VESSEL'))
+    expect([cargo[0].units, cargo[0].label]).toEqual([6, '5/CNDYGP-20ST, 1/CNCLRF-40HC · 2,400 kg'])
+    expect(loadName('C40', cargo[0], 'CNCLRF-40HC')).toBe('CNCLRF-40HC')
     expect(loadNames('ship-container-feeder', cargo)).toEqual([
       'cargo-container-40',
       'cargo-container-20',
@@ -32,7 +32,18 @@ describe('by sea', () => {
     ])
   })
   it('every type of the equipment list is a container of its own', () => {
-    const types = ['20GP', '40GP', '40HC', '20OT', '40OT', '20RF', '40RF', '20FR', '40FR', '20TK']
+    const types = [
+      'CNDYGP-20ST',
+      'CNDYGP-40ST',
+      'CNDYGP-40HC',
+      'CNOPOT-20ST',
+      'CNOPOT-40ST',
+      'CNCLRF-20ST',
+      'CNCLRF-40HC',
+      'CNFLFR-20ST',
+      'CNFLFR-40HC',
+      'CNTKLQ-2024',
+    ]
     const said = `(${types.map(t => `1/${t}`).join(', ')})`
     expect(boxesOf(said)).toEqual(types)
     const model = { name: 'any', scene: new THREE.Group(), slots: [], size: [2, 2.6, 12] } as unknown as RealModel
@@ -46,11 +57,11 @@ describe('by sea', () => {
     expect(waits(ship({ load: 'FCL', containers: ['A', 'B', 'C', 'D', 'E'] }))).toMatchObject({ units: 5, boxes: [] }))
   it('LCL is one container with one pallet, CNS is one with several', () => {
     const [lcl, cns] = ['LCL', 'CNS'].map(load => waits(ship({ load, containers: ['A'] })))
-    expect([lcl.units, containerOf(lcl), containerOf(cns), containerOf(cns, '40HC')]).toEqual([
+    expect([lcl.units, containerOf(lcl), containerOf(cns), containerOf(cns, 'CNDYGP-40HC')]).toEqual([
       ...[1, 'open-lcl', 'open-cns', 'open-cns-40'],
     ])
     const loads: Record<string, RealModel> = {}
-    addContainers(THREE, loads, [lcl, cns, { load: 'CNS', boxes: ['40HC'] }])
+    addContainers(THREE, loads, [lcl, cns, { load: 'CNS', boxes: ['CNDYGP-40HC'] }])
     const pallets = Object.values(loads).map(({ scene }) => {
       let n = 0
       scene.traverse(o => o instanceof THREE.Mesh && o.material.name === 'goods' && n++)

@@ -491,9 +491,9 @@ describe('the real models', () => {
     const load = (ref: string, load: string, mode: string, more = {}) => ({ ...cargo(ref, 1, mode), load, ...more })
     const all = [
       load('LCL', 'LCL', 'SEA'),
-      load('CNS', 'CNS', 'SEA', { boxes: ['40HC'] }),
+      load('CNS', 'CNS', 'SEA', { boxes: ['CNDYGP-40HC'] }),
       load('LTL', 'LTL', 'LAND'),
-      load('FCL', 'FCL', 'SEA', { units: 2, boxes: ['20GP', '40HC'] }),
+      load('FCL', 'FCL', 'SEA', { units: 2, boxes: ['CNDYGP-20ST', 'CNDYGP-40HC'] }),
     ]
     const air = [{ ...cargo('AFR', 1, 'AIR'), written: '2,400 kg' }]
     const yard = (_: Three, names: string[]) =>

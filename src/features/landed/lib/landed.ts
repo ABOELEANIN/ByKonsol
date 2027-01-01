@@ -247,11 +247,17 @@ export const PORT_ROLES: Opt[] = [
   { value: 'POL', label: 'Port of loading (POL)' },
   { value: 'POD', label: 'Port of discharge (POD)' },
 ]
+/** The lengths of containers that a price can be for */
 export const FEET: Opt[] = [
+  { value: '10', label: '10 ft' },
   { value: '20', label: '20 ft' },
+  { value: '30', label: '30 ft' },
   { value: '40', label: '40 ft' },
   { value: '45', label: '45 ft' },
+  { value: '53', label: '53 ft' },
 ]
+/** The containers that the cost of packing is divided over */
+export const PACKED = FEET.filter(f => ['20', '40', '45'].includes(f.value))
 export const TREATMENTS: Opt[] = [
   { value: 'STOCK', label: 'Part of the cost of the goods' },
   { value: 'EXPENSE', label: 'Cost of the period, not of the goods' },

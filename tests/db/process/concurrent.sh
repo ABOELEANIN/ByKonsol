@@ -638,7 +638,7 @@ q "select t.ok('two at once', 'two people keep the same answer once', (select co
 twice w_customs boss "t.crule_step('R-RACE', 'RETIRED', 'Race')"
 q "select t.ok('two at once', 'two people end a rule once', (select v.retired_by = t.id('w_customs') from cst.customs_rule_version v where v.name = 'R-RACE') and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
 # one customs file for each shipment (89_zzzzz_whole_file.sql)
-q "insert into ops.consignment_unit (shipment_id, tenant_id, unit_type, container_no, size_type) values (t.id('WF-2'), t.id('NILE'), 'CONTAINER', 'TSTU1000024', '40HC')" >/dev/null
+q "insert into ops.consignment_unit (shipment_id, tenant_id, unit_type, container_no, size_type) values (t.id('WF-2'), t.id('NILE'), 'CONTAINER', 'TSTU1000024', 'CNDYGP-40HC')" >/dev/null
 twice w_customs manager "t.whole_sql('WF-2', 'WAITS', '{\"container\": \"TSTU1000024\", \"port\": \"EGZZP\"}')"
 q "select t.ok('two at once', 'two people write where a container waits once', (select count(*) = 1 from audit.change_log c where c.table_name = 'ops.consignment_unit' and c.op = 'U' and c.new_values ->> 'waits_at' = 'EGZZP' and c.row_key ->> 'id' = (select u.id::text from ops.consignment_unit u where u.container_no = 'TSTU1000024')) and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
 twice w_customs manager "t.whole_sql('WF-2', 'EARLY', '{\"container\": \"TSTU1000024\", \"reason\": \"Race\", \"paper\": \"R-1\"}')"

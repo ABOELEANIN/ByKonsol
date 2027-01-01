@@ -410,7 +410,14 @@ describe('landed cost', () => {
     ],
   }
   const BOX = {
-    ...{ unit_id: 'u1', container_no: 'MSCU1', size_type: '40HC', arrived_on: '2026-12-01', running: true, days: 23 },
+    ...{
+      unit_id: 'u1',
+      container_no: 'MSCU1',
+      size_type: 'CNDYGP-40HC',
+      arrived_on: '2026-12-01',
+      running: true,
+      days: 23,
+    },
     ...{ free_days: 10, charged_days: 13, port_charged: 4, amount: null, currency: 'USD' },
   }
   const DAYS = { charge_code: 'FREIGHT', stage: 'ACCRUED', amount: 60, consignments: ['BL-1'], current: false }
@@ -537,7 +544,7 @@ describe('landed cost', () => {
     expect(page.text()).toContain('No containers yet.')
     await page.press('+ CONTAINER')
     await fill('CONTAINER NUMBER', 'MSCU2')
-    await fill('SIZE', '20GP')
+    await fill('SIZE', 'CNDYGP-20ST')
     await fill('ARRIVED ON', '2026-12-01')
     await fill('LEFT THE PORT ON', '2026-12-09')
     await fill('FREE DAYS', '7')

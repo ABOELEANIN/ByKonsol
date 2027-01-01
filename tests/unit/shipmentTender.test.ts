@@ -203,8 +203,8 @@ const ready = (more: Partial<Tender> = {}) =>
     tenders: [tender('X', true, more)],
     carriers: ['K1', 'K2', 'K3', 'K4'].map(id => ({ id, name: 'Line ' + id })),
     types: [
-      { code: '20GP', basis: 'CONTAINER', usual: false },
-      { code: '40HC', basis: 'CONTAINER', usual: true },
+      { code: 'CNDYGP-20ST', basis: 'CONTAINER', usual: false },
+      { code: 'CNDYGP-40HC', basis: 'CONTAINER', usual: true },
     ],
   })
 it('sends a tender: up to three carriers, the equipment types and the hours, then the e-mail', async () => {
@@ -215,17 +215,17 @@ it('sends a tender: up to three carriers, the equipment types and the hours, the
   for (const k of ['Line K1', 'Line K2', 'Line K3']) await tick(page.at, k)
   const fourth = [...page.at.querySelectorAll('label')].find(l => l.textContent?.includes('Line K4'))!
   expect(fourth.querySelector('input')!.disabled).toBe(true)
-  await tick(page.at, '20GP')
+  await tick(page.at, 'CNDYGP-20ST')
   await tick(page.at, '48 hours')
   const asked = { id: 'p1', name: 'Sea One', mailed: null, ref: null, answered: null, late: false, offers: [] }
   server.answers['rpc.fn_tender_send'] = ready({
     ...{ sent: '2026-12-27T10:00:00Z', due: '2026-12-29T10:00:00Z', hours: 48, choice: 'LOGISTICS' },
-    ...{ preferred: ['Line K1'], types: [{ code: '20GP', basis: 'CONTAINER' }], asked: [asked] },
+    ...{ preferred: ['Line K1'], types: [{ code: 'CNDYGP-20ST', basis: 'CONTAINER' }], asked: [asked] },
   })
   await press(page.at, 'SEND TO THE SERVICE PROVIDERS')
   expect(server.last('rpc.fn_tender_send', 'call')).toEqual({
     ...{ p_shipment: 's1', p_tender: 'id X', p_choice: 'LOGISTICS', p_carriers: ['K1', 'K2', 'K3'] },
-    ...{ p_hours: 48, p_types: ['40HC', '20GP'] },
+    ...{ p_hours: 48, p_types: ['CNDYGP-40HC', 'CNDYGP-20ST'] },
   })
   expect(mail).toHaveBeenCalledWith('/api/shipments/tender', expect.objectContaining({ method: 'POST' }))
   expect(page.at.textContent).toContain('In the portal, no e-mail sent')
@@ -240,7 +240,7 @@ it('sends a tender: up to three carriers, the equipment types and the hours, the
 
 it('leaves the carriers to the service provider, and shows the quote that came', async () => {
   const offer = {
-    ...{ carrier: 'Line K1', type: '20GP', total: 900, currency: 'USD', days: 21, free: 14 },
+    ...{ carrier: 'Line K1', type: 'CNDYGP-20ST', total: 900, currency: 'USD', days: 21, free: 14 },
     ...{ departs: '2027-01-02', until: '2027-01-20' },
     lines: [{ type: 'Freight', item: 'A', amount: 900, basis: 'CONTAINER' as const }],
   }

@@ -176,7 +176,7 @@ const from: FromShipment = {
   ...{ to: 'EGALY', carrier: 'Blue Line', vessel: 'Aurora', voyage: '12', bill: 'BL-1', acid: '123', ucr: null },
   ...{ company: 'Nile Pumps', regime: 'GEN', facility: null, party: 'Pump Works', makers: ['Pump Works'] },
   ...{ dates: { etd: null, atd: '2026-12-01', eta: '2026-12-20', ata: null } },
-  ...{ units: [{ container_no: 'ABCU1234567', size: '20GP', seal_no: null, gross_kg: 900 }] },
+  ...{ units: [{ container_no: 'ABCU1234567', size: 'CNDYGP-20ST', seal_no: null, gross_kg: 900 }] },
   ...{ packages: { packages: 10, net_kg: 800, gross_kg: 900 }, lists: ['PL-1'] },
   ...{ invoices: [{ no: 'INV-1', on: '2026-11-30', currency: 'EUR', value: 1000 }] },
   documents: [{ name: 'Invoice of the vendor', state: 'APPROVED', at: '2026-12-01' }],

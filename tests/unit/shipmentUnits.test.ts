@@ -120,7 +120,7 @@ it('shows every truck of an answered booking', async () => {
 })
 
 it('saves the containers on their own, each with the details of its type', async () => {
-  const units = [container(1, '40HC'), container(2, '40RF', ['temperature'])]
+  const units = [container(1, 'CNDYGP-40HC'), container(2, 'CNCLRF-40HC', ['temperature'])]
   const fields = { ...travel.fields, mode: 'SEA', home: false, hours: [] }
   const journey: Journey = { ...travel, fields, units, may: true, provider: 'Forwarder A', booking: null }
   const done = { ...journey, units: units.map(u => ({ ...u, now: { ...u.now, no: 'CSQU3054383', temperature: -18 } })) }
@@ -130,22 +130,25 @@ it('saves the containers on their own, each with the details of its type', async
   await page.unfold()
   expect(page.text()).toContain('Fill in every container as soon as its number is known.')
   await page.press('FILL IN THE CONTAINERS')
-  expect(box(page, '1/2 40HC', 'TEMPERATURE')).toBeUndefined()
-  await fill(page, '1/2 40HC', 'CONTAINER NUMBER', 'CSQU3054383')
-  await fill(page, '2/2 40RF', 'TEMPERATURE', '-18')
+  expect(box(page, '1/2 CNDYGP-40HC', 'TEMPERATURE')).toBeUndefined()
+  await fill(page, '1/2 CNDYGP-40HC', 'CONTAINER NUMBER', 'CSQU3054383')
+  await fill(page, '2/2 CNCLRF-40HC', 'TEMPERATURE', '-18')
   await page.press('SAVE THE CONTAINERS')
   expect(calls.last('rpc.fn_booking_containers_save', 'call')).toMatchObject({
     p_shipment: 's1',
     p_units: [
-      { n: 1, code: '40HC', now: { no: 'CSQU3054383' } },
-      { n: 2, code: '40RF', now: { temperature: '-18' } },
+      { n: 1, code: 'CNDYGP-40HC', now: { no: 'CSQU3054383' } },
+      { n: 2, code: 'CNCLRF-40HC', now: { temperature: '-18' } },
     ],
   })
   expect(page.button('CHANGE THE CONTAINERS')).toBeDefined()
 })
 
 it('counts what is still empty, and keeps an empty box empty', () => {
-  const units = [truck(1, 'PUEGDB-SC42', { no: 'A', loading: '2027-01-02' }), container(2, '20RF', ['temperature'])]
+  const units = [
+    truck(1, 'PUEGDB-SC42', { no: 'A', loading: '2027-01-02' }),
+    container(2, 'CNCLRF-20ST', ['temperature']),
+  ]
   const form = unitForm(units, { hours: ['eta'] })
   expect(lackingUnits(units, form)).toBe(4)
   expect(unitsToSave(units, form, { hours: ['eta'] })[0].now).toMatchObject({ no: 'A', eta: '', etd: '' })

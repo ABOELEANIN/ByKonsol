@@ -1,5 +1,6 @@
 // Which picture stands where. The names of all pictures are in iconNames.ts.
-import { vehicleFile, type VehicleName } from '@/shared/lib/vehiclePictures'
+import { pictureFile, type UnitName } from '@/shared/lib/unitPictures'
+import type { VehicleName } from '@/shared/lib/vehiclePictures'
 import type { ICON_NAMES } from './iconNames'
 
 type PictureName = (typeof ICON_NAMES)[number]
@@ -10,8 +11,8 @@ type PictureName = (typeof ICON_NAMES)[number]
 type NeededIcon = { name: IconName; label: string; place: string; standIn?: PictureName }
 export const NEEDED_ICONS: readonly NeededIcon[] = []
 
-/** A name of the set, or a vehicle (vehiclePictures.ts) */
-export type IconName = PictureName | VehicleName
+/** A name of the set, or a vehicle (vehiclePictures.ts), a container or a ULD (unitPictures.ts) */
+export type IconName = PictureName | VehicleName | UnitName
 
 /** Pictures drawn again. Browsers keep a picture for a year, so a new one gets a file name of its own. */
 const REDRAWN: Partial<Record<IconName, string>> = {
@@ -24,7 +25,7 @@ const REDRAWN: Partial<Record<IconName, string>> = {
 export function pictureOf(name: IconName): string | null {
   const needed = NEEDED_ICONS.find(n => n.name === name)
   if (needed) return needed.standIn ?? null
-  return REDRAWN[name] ?? vehicleFile(name.replace('truck-', '')) ?? name
+  return REDRAWN[name] ?? pictureFile(name)
 }
 
 export const PAGE_ICONS: Record<string, IconName> = {

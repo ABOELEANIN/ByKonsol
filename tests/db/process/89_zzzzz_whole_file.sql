@@ -18,7 +18,7 @@ do $$ begin
   perform t.keep('WF-2', t.go(t.from_sql(jsonb_build_array(jsonb_build_object('line_id', t.ol('WF-1', 3), 'qty', 50))))::uuid);
 end $$;
 reset role;
-insert into ops.consignment_unit (shipment_id, tenant_id, unit_type, container_no, size_type) select t.id('WF'), t.id('NILE'), 'CONTAINER', c, '40HC' from unnest(array['TSTU1000003', 'TSTU1000019']) c;
+insert into ops.consignment_unit (shipment_id, tenant_id, unit_type, container_no, size_type) select t.id('WF'), t.id('NILE'), 'CONTAINER', c, 'CNDYGP-40HC' from unnest(array['TSTU1000003', 'TSTU1000019']) c;
 insert into ops.milestone (shipment_id, tenant_id, event_code, actual_at, source) select t.id(k), t.id('NILE'), 'DEPARTURE', now() - interval '9 days', 'MANUAL' from unnest(array['WF', 'WF-2']) k on conflict (shipment_id, event_code) do update set actual_at = excluded.actual_at;
 select t.cf_open('WF'); select t.cf_open('WF-2');
 set role authenticated;

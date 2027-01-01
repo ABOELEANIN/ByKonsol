@@ -20,7 +20,7 @@ const offer = (provider: string, more: Partial<ComparedOffer> = {}): ComparedOff
   ...{ provider, provider_name: `Forwarder ${provider}`, carrier: 'K', carrier_name: 'Line K', ref: `Q-${provider}` },
   ...{ late: false, currency: 'USD', days: 21, free: 14, departs: '2027-01-02', until: '2027-02-01', expired: false },
   ...{ total: 900, compared: 45000, rate: false, time: false },
-  types: [{ code: '20GP', basis: 'CONTAINER', amount: 45000, counts: true, lowest: false }],
+  types: [{ code: 'CNDYGP-20ST', basis: 'CONTAINER', amount: 45000, counts: true, lowest: false }],
   ...more,
 })
 const cheap = offer('A', { rate: true })

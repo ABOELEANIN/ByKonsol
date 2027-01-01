@@ -16,7 +16,7 @@ import type { Vehicles } from '@/shared/lib/vehicles'
 import { ICON_NAMES } from '@/shared/ui/iconNames'
 import { FIELD_ICONS, WEBSITE_ICONS, WORKFLOW_ICONS } from '@/shared/ui/toolIcons'
 import { grouped, holds, type Group } from './groups'
-import { libraryVehicles, vehicleGroups, type LibraryVehicle } from './vehicleGroups'
+import { isContainerOrUld, libraryVehicles, vehicleGroups, type LibraryVehicle } from './vehicleGroups'
 
 /** `place` and `label` are interface texts; an icon without a label is told apart by its place. */
 export type IconUse = { place: string; label?: string; area?: string }
@@ -166,9 +166,10 @@ export function iconEntries(all: Vehicles | null = null): IconEntry[] {
   const needed = NEEDED_ICONS.map(n => ({ name: n.name, needed: true, uses: [{ place: n.place, label: n.label }] }))
   const vehicles = libraryVehicles(all).map(vehicle => ({
     ...{ name: vehicle.name, needed: !vehicle.drawn, vehicle },
-    uses: [{ place: 'VEHICLES', label: vehicle.description }],
+    uses: [{ place: isContainerOrUld(vehicle) ? 'EQUIPMENT TYPES' : 'VEHICLES', label: vehicle.description }],
   }))
-  return [...needed, ...ICON_NAMES.map(name => ({ name, needed: false, uses: uses.get(name) ?? [] })), ...vehicles]
+  const others = ICON_NAMES.filter(name => !vehicles.some(v => v.name === name))
+  return [...needed, ...others.map(name => ({ name, needed: false, uses: uses.get(name) ?? [] })), ...vehicles]
 }
 
 /** The groups of ICON LIBRARY: what is missing, then every icon under the place that shows it first. The icons of the side
@@ -180,11 +181,12 @@ export function iconGroups(
 ): Group<IconEntry>[] {
   const missing = all.filter(i => i.needed && !uploaded(i.name))
   const there = all.filter(i => !missing.includes(i) && !i.vehicle)
-  const ofVehicles = vehicleGroups(
-    vehicles,
-    all.filter(i => i.vehicle),
-    i => i.vehicle!,
-  )
+  const inClasses = (place: string) =>
+    vehicleGroups(
+      vehicles,
+      all.filter(i => i.vehicle && i.uses[0].place === place),
+      i => i.vehicle!,
+    )
   const pathOf = ({ uses: [use] }: IconEntry) => {
     if (use.area) return [use.place, use.area]
     return [use.label === 'ALL SETTINGS' ? use.label : use.place]
@@ -195,9 +197,9 @@ export function iconGroups(
       hint: 'These places have no picture of their own yet. New pages are added here as the app grows. Until you upload a picture, the nearest icon or a simple sign is shown.',
       items: missing,
     },
-    ...[...grouped(there, pathOf), { title: 'VEHICLES', inner: ofVehicles }].sort(
-      (a, b) => PLACES.indexOf(a.title) - PLACES.indexOf(b.title),
-    ),
+    ...[...grouped(there, pathOf), { title: 'VEHICLES' }]
+      .map(g => ({ ...g, inner: [...(g.inner ?? []), ...inClasses(g.title)] }))
+      .sort((a, b) => PLACES.indexOf(a.title) - PLACES.indexOf(b.title)),
   ]
 }
 
