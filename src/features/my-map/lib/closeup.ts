@@ -1,9 +1,10 @@
 // My MAP close-up: one ship, plane, truck or site with its cargo, drawn with three.js (loaded on first use).
 // All models are built from simple shapes in world3d-models.ts.
+import { isChosen, labelAt, markVehicle, nameVehicles, placeLabels, vehicleAt } from './vehicleLabels'
 import { showCloseUpLevel } from './viewLevel'
 import { closeUpView, viewNow } from './viewSettings'
 import { clockNumber, type Clock } from './portDays'
-import type { Slot, Stage } from './closeupScene'
+import type { Chosen, Slot, Stage } from './closeupScene'
 import { CloseUpReal } from './closeupReal'
 import { addContainers } from './palletLoads'
 import { Pace } from './pace'
@@ -52,6 +53,13 @@ function clockLine(c: Clock) {
   line.append(n, ' ', words)
   return line
 }
+
+/** The camera is at this piece already */
+const isOpen = ({ near, focus, chosen }: Stage, { ref, at }: Chosen) =>
+  near && focus === ref && (at == null || at === chosen?.at)
+
+/** With more units than this the cargo stands close together */
+const FULL = 18
 
 export class CloseUpStage extends CloseUpReal {
   private el: HTMLElement
@@ -281,6 +289,7 @@ export class CloseUpStage extends CloseUpReal {
       trucks: {},
       ov: document.createElement('div'),
       tags: [],
+      vehicles: [],
       units: [],
       mats: {},
       loads: {},
@@ -527,21 +536,35 @@ export class CloseUpStage extends CloseUpReal {
     const st = this.stage
     if (!st) return
     st.focus = ref
+    // in a full yard a shipment stands behind and below others
+    const faint = st.units.length > FULL ? 0.1 : 0.28
     const skins = st.skins.flatMap(s => [...s.mats.values()].map(m => [s.ref ?? ref, m] as const))
     ;[...Object.entries(st.mats), ...skins].forEach(([k, m]) => {
       const dim = !!ref && k !== ref
       const own = (m.userData.opacity as number | undefined) ?? 1 // the walls of a container are seen through
       m.transparent = dim || own < 1
-      m.opacity = dim ? 0.28 * own : own
+      m.opacity = dim ? faint * own : own
       m.depthWrite = !m.transparent
       m.needsUpdate = true
     })
-    st.units.forEach(u => {
-      if (u.edge) u.edge.visible = !ref || u.ref === ref
+    if (st.chosen?.ref !== ref) st.chosen = undefined
+    st.units.forEach(u => this.markUnit(st, u, !ref || u.ref === ref))
+    markVehicle(st.vehicles, ref, st.chosen)
+    this.markTags(st, ref)
+  }
+  private markTags({ tags, units }: Stage, ref: string | null) {
+    const back = units.length > FULL ? '0.25' : '0.45'
+    tags.forEach(tg => {
+      tg.el.style.opacity = !ref || tg.ref === ref ? '1' : back
     })
-    st.tags.forEach(tg => {
-      tg.el.style.opacity = !ref || tg.ref === ref ? '1' : '0.45'
-    })
+  }
+  /** The edges and the writing of a unit; those of other cargo would stand before the chosen one */
+  private markUnit(st: Stage, { ref, at, edge, boards }: Stage['units'][number], seen: boolean) {
+    if (boards) boards.visible = seen
+    if (!edge) return
+    edge.visible = seen
+    const one = at != null && isChosen(st.chosen, { ref, at })
+    if (edge.material instanceof this.T.LineBasicMaterial) edge.material.color.set(one ? '#FACC15' : '#FFFFFF')
   }
 
   /** The same, and the camera goes to the cargo (null: back to the whole scene) */
@@ -563,6 +586,11 @@ export class CloseUpStage extends CloseUpReal {
       st.want.copy(st.start)
       st.dist = Math.max(st.dist, st.home)
     }
+  }
+
+  /** What the variant codes of the vehicles mean */
+  setVehicleNames(names: (code: string) => string[]) {
+    nameVehicles(this.stage?.vehicles ?? [], names)
   }
 
   /** The timers of demurrage and storage under the name of each shipment; called every second while the close-up is open */
@@ -638,13 +666,29 @@ export class CloseUpStage extends CloseUpReal {
     const v = new T.Vector2(((cx - r.left) / r.width) * 2 - 1, (-(cy - r.top) / r.height) * 2 + 1)
     const rc = new T.Raycaster()
     rc.setFromCamera(v, st.cam)
-    const hit = rc.intersectObjects(
+    const hits = rc.intersectObjects(
       st.units.map(u => u.mesh),
       false,
-    )[0]
-    const ref = hit ? hit.object.userData.cargo : null
-    this.focusCargo(ref && !(st.near && st.focus === ref) ? ref : null)
-    if (this.onCargo) this.onCargo(st.focus)
+    )
+    // the shipment that is looked at shines through the cargo before it: a click on it is meant for it
+    const hit = hits.find(h => st.near && h.object.userData.cargo === st.focus) ?? hits[0]
+    const car = this.pickedVehicle(st, rc, cx, cy)
+    const { cargo, at } = hit ? hit.object.userData : {}
+    this.choose(st, car ?? (cargo ? { ref: cargo, at } : undefined))
+  }
+  /** The vehicle under the pointer, by its label or by its body */
+  private pickedVehicle(st: Stage, rc: InstanceType<Three['Raycaster']>, cx: number, cy: number) {
+    if (!st.vehicles.length) return undefined
+    return (
+      labelAt(st.vehicles, cx, cy) ?? vehicleAt(st.vehicles, st.carry, rc.intersectObjects(st.scene.children, true)[0])
+    )
+  }
+  /** Goes to a shipment, or back to the whole scene when it was chosen already */
+  private choose(st: Stage, one: Chosen | undefined) {
+    const next = one && !isOpen(st, one) ? { ref: one.ref, at: one.at } : undefined
+    st.chosen = next
+    this.focusCargo(next ? next.ref : null)
+    if (this.onCargo) this.onCargo(st.focus, next?.at)
   }
   /** Moves the picture aside for a panel that lies over it */
   private aside(cam: Camera, w: number, h: number) {
@@ -718,6 +762,7 @@ export class CloseUpStage extends CloseUpReal {
       tg.el.style.zIndex = tg.ref === st.focus ? '5' : '1'
       tg.el.style.transform = `translate(-50%,-100%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`
     })
+    placeLabels(st.vehicles, st.carry, cam, [w, h], [w > 700 ? w - this.stagePad : w, h - this.stagePadY])
     this.renderer.render(st.scene, cam)
   }
 

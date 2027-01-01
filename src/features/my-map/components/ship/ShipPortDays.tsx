@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { everySecond, timeNow } from '../../lib/clock'
 import { fmtNum, type Ship } from '../../lib/mapLib'
 import {
@@ -94,20 +94,26 @@ const Box = ({ title, color, children }: { title: string; color: string; childre
   </div>
 )
 /** One container: its number, then storage, demurrage and detention */
-const BoxRow = ({ b }: { b: BoxClocks }) => (
-  <div style={{ marginBottom: 6 }}>
-    {b.no && (
-      <div translate="no" style={{ fontSize: 11, fontWeight: 700, color: 'var(--byk-text)', marginBottom: 2 }}>
-        {[b.no, b.size].filter(Boolean).join(' · ')}
+function BoxRow({ b, on }: { b: BoxClocks; on: boolean }) {
+  const row = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (on) row.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [on])
+  return (
+    <div ref={row} style={{ marginBottom: 6, outline: on ? '2px solid #0EA5E9' : undefined, borderRadius: 8 }}>
+      {b.no && (
+        <div translate="no" style={{ fontSize: 11, fontWeight: 700, color: 'var(--byk-text)', marginBottom: 2 }}>
+          {[b.no, b.size].filter(Boolean).join(' · ')}
+        </div>
+      )}
+      <div style={{ display: 'grid', gap: 6 }}>
+        {b.stored && <Timer title="STORAGE" c={b.stored} />}
+        {b.demurrage && <Timer title="DEMURRAGE" c={b.demurrage} />}
+        {b.detention && <Timer title="DETENTION" c={b.detention} />}
       </div>
-    )}
-    <div style={{ display: 'grid', gap: 6 }}>
-      {b.stored && <Timer title="STORAGE" c={b.stored} />}
-      {b.demurrage && <Timer title="DEMURRAGE" c={b.demurrage} />}
-      {b.detention && <Timer title="DETENTION" c={b.detention} />}
     </div>
-  </div>
-)
+  )
+}
 function Timer({ title, c }: { title: string; c: Clock }) {
   const n = clockNumber(c)
   return (
@@ -123,7 +129,7 @@ function Timer({ title, c }: { title: string; c: Clock }) {
 }
 
 /** Per container storage counts up and demurrage counts down; under them the days and costs of the shipment */
-export function ShipPortDays({ s }: Props) {
+export function ShipPortDays({ s, box }: Props & { box?: string | null }) {
   const now = useNow()
   const boxes = clocksOf(s, now)
   if (!boxes.length) return null
@@ -134,7 +140,7 @@ export function ShipPortDays({ s }: Props) {
     <div style={{ marginBottom: 12 }}>
       <div style={{ maxHeight: 260, overflowY: 'auto' }}>
         {boxes.map((b, i) => (
-          <BoxRow key={b.no || i} b={b} />
+          <BoxRow key={b.no || i} b={b} on={!!box && b.no === box} />
         ))}
       </div>
       <div style={{ display: 'grid', gap: 6 }}>

@@ -28,8 +28,10 @@ export function applyStatuses(list: KeptStatus[] | null | undefined) {
   if (list) kept = Object.fromEntries(list.map(s => [s.code, s]))
 }
 
-export function statusLook(code: string): Look {
-  const { label, color } = STANDARD_LOOK[code] ?? { label: code, color: '#94A3B8' }
+/** `mode`: how the shipment travels; a truck or a plane is not loaded at a port */
+export function statusLook(code: string, mode?: string): Look {
+  const { label: atSea, color } = STANDARD_LOOK[code] ?? { label: code, color: '#94A3B8' }
+  const label = code === 'LOADING' && mode && mode !== 'SEA' ? 'Loading' : atSea
   return { label: kept[code]?.name ?? label, color: kept[code]?.color ?? color }
 }
 

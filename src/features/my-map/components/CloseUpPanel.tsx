@@ -6,6 +6,7 @@ import { EquipmentLine, FlowBadge, PartyLines } from './ship/lines'
 import { KIND_LABEL, KIND_COLOR, font, mono, fmtDate, fmtNum } from '../lib/mapLib'
 import { Grip, panelBody, panelBox } from './details/frame'
 import ShipCard from './ShipCard'
+import { ShipUnits, unitsShown } from './ship/ShipUnits'
 import { PortDaysLine } from './ship/ShipPortDays'
 import { PLACE_COLOR, PLACE_LABEL } from '../lib/map-helpers'
 import { statusOf } from '../lib/shipCard'
@@ -184,9 +185,10 @@ type RowProps = {
   isAdmin: boolean
   now: number
   onSel: (ref: string | null) => void
+  unit: number | null
 }
 /** One shipment; the chosen one is unfolded */
-function CargoRow({ s, on, col, selRef, carrier, isAdmin, now, onSel }: RowProps) {
+function CargoRow({ s, on, col, selRef, carrier, isAdmin, now, onSel, unit }: RowProps) {
   const st = statusOf(s)
   return (
     <div
@@ -232,7 +234,15 @@ function CargoRow({ s, on, col, selRef, carrier, isAdmin, now, onSel }: RowProps
       </div>
       {on && (
         <div style={{ padding: '4px 10px 10px' }}>
-          <ShipCard s={s} carrier={carrier} isAdmin={isAdmin} now={now} onCarrier={() => undefined} />
+          <ShipUnits s={s} chosen={unit} />
+          <ShipCard
+            s={s}
+            box={unit == null ? null : unitsShown(s)[unit]?.no}
+            carrier={carrier}
+            isAdmin={isAdmin}
+            now={now}
+            onCarrier={() => undefined}
+          />
         </div>
       )}
     </div>
@@ -256,6 +266,7 @@ export function CloseUpPanel({
   ships,
   colors,
   cargoSel,
+  unitSel,
   isAdmin,
   now,
   onSel,
@@ -269,6 +280,7 @@ export function CloseUpPanel({
   ships: Ship[]
   colors: Record<string, string>
   cargoSel: string | null
+  unitSel: number | null
   isAdmin: boolean
   now: number
   onSel: (ref: string | null) => void
@@ -321,7 +333,7 @@ export function CloseUpPanel({
             on={cargoSel === s.reference}
             col={colors[s.reference]}
             selRef={selRef}
-            {...{ carrier, isAdmin, now, onSel }}
+            {...{ carrier, isAdmin, now, onSel, unit: unitSel }}
           />
         ))}
       </div>

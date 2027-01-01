@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { loadsAmong, truckLabel, trucksAmong } from '@/shared/lib/loadTypes'
+import { vehiclesOf } from '../../lib/vehiclesOf'
 import { LoadSign } from '@/shared/ui/LoadSign'
 import { BaseName } from '@/shared/ui/VehicleName'
 import { CAT, CAT_ORDER, font } from '../../lib/mapLib'
@@ -177,7 +178,7 @@ export function Legend({ m }: { m: MyMap }) {
           {l}
         </Thing>
       ))}
-      {trucksAmong(m.ships.map(s => s.truck?.split('-')[0])).map(base => (
+      {trucksAmong(m.ships.flatMap(vehiclesOf).map(code => code.split('-')[0])).map(base => (
         <Thing key={base} picture={vehiclePicture('TRUCK', base)}>
           {truckLabel(base) || <BaseName base={base} />}
         </Thing>
