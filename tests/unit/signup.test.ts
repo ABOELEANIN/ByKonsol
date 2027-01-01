@@ -51,7 +51,13 @@ describe('registration form', () => {
     phone_country: 'EG',
     requested_role: 'LM',
   }
-  const org = { ...EMPTY_ORG, organization_name: 'Test Co', country_code: 'EG', tax_id: '123-456-789' }
+  const org = {
+    ...EMPTY_ORG,
+    organization_name: 'Test Co',
+    country_code: 'EG',
+    tax_id: '123-456-789',
+    ...{ operating_regime: 'GEN', org_type: 'MFG', legal_structure: 'SAE' },
+  }
 
   it('splits a stored number into dial prefix and number', () => {
     expect(callingCode(AG)).toBe('+1')

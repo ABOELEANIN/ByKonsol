@@ -34,6 +34,7 @@ export function useWorkRoles(flash: (msg: string, ok?: boolean) => void) {
     ...{ home, why, load, busy, grant },
     give: (f: GrantForm) => grant.save(() => run(() => data.giveRole(db, f))),
     take: (id: string, note: string) => run(() => data.takeRole(db, id, note)),
+    setCustomsOnly: (on: boolean) => run(() => data.saveCustomsOnly(db, on)),
     setRight: (role: string, area: Area, level: Level) => run(() => data.saveRight(db, role, area, level)),
   }
 }

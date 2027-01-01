@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
-// The compliance modules of an organization: Customs first, the others only while it is on.
+// The logistics and compliance modules of an organization: what each needs, and what keeps one on.
 import { afterEach, expect, it, vi } from 'vitest'
 import { fakeDb } from './support/fakeDb'
 import { partOf } from './support/part'
 
 const client = vi.hoisted(() => ({ db: {} as object }))
 vi.mock('@/infra/supabase/client', () => ({ createClient: () => client.db }))
-import ComplianceSettings from '@/features/customs/components/Compliance'
+import ComplianceSettings, { LogisticsSettings } from '@/features/customs/components/Compliance'
 
 let server: ReturnType<typeof fakeDb>
 let page: Omit<Awaited<ReturnType<typeof partOf>>, 'show'>
@@ -26,7 +26,6 @@ const open = async (given: object) => {
   page = await partOf(ComplianceSettings, {})
   await page.unfold()
 }
-const off = (name: string) => page.button(name)?.disabled
 afterEach(() => page.leave())
 
 it('modules that cannot be read are told, not hidden', async () => {
@@ -53,19 +52,74 @@ it('the Portal Super Admin reads and changes the organization that was picked', 
   expect(server.last('rpc.fn_module_save', 'call')).toEqual({ p_code: 'CST', p_on: true, p_company: 'o2' })
 })
 
-it('the other modules wait for Customs, and a refused change leaves the switch as it was', async () => {
+it('a refused change leaves the switch as it was, and a saved one is told to the other parts of the page', async () => {
   const changed = vi.fn()
   window.addEventListener('byk-modules-changed', changed)
   await open(list(false))
-  expect([off('Customs'), off('Drawback')]).toEqual([false, true])
   server.answers['rpc.fn_module_save'] = NO
   await page.press('Customs')
   expect(page.text()).toContain('Not allowed')
-  expect(off('Drawback')).toBe(true)
+  expect(changed).not.toHaveBeenCalled()
   server.answers['rpc.fn_module_save'] = list(true)
   await page.press('Customs')
   expect(server.last('rpc.fn_module_save', 'call')).toEqual({ p_code: 'CST', p_on: true })
-  expect(off('Drawback')).toBe(false)
   expect(changed).toHaveBeenCalledTimes(1)
   window.removeEventListener('byk-modules-changed', changed)
+})
+
+const flow = (code: string, enabled: boolean) => ({ code, name: `Flow ${code}`, enabled })
+const flows = (on: string[], more: object = {}) => ({
+  ...{ can_edit: true, flows: ['FIN', 'FOU', 'LIN', 'LOU'].map(c => flow(c, on.includes(c))) },
+  modules: [
+    {
+      code: 'CST',
+      name: 'Customs',
+      enabled: false,
+      base: true,
+      group: null,
+      needs: ['FIN', 'FOU', 'LIN', 'LOU'],
+      level: 'CORE',
+    },
+    {
+      code: 'EZN',
+      name: 'Economic zone',
+      enabled: false,
+      base: false,
+      group: 1,
+      needs: ['FIN', 'FOU', 'LIN', 'LOU', 'CST'],
+      level: 'OUTSIDE',
+    },
+  ],
+  ...more,
+})
+const FOUR = ['FIN', 'FOU', 'LIN', 'LOU']
+
+it('a module brings what it needs along, after a question', async () => {
+  await open(flows(['FIN']))
+  expect(page.text()).toContain('Core for this company')
+  expect(page.text()).toContain('Not usual for this company')
+  await page.press('Customs')
+  expect(page.text()).toContain('CST also needs FOU, LIN, LOU. Switch them on too?')
+  await page.press('CANCEL')
+  expect(page.text()).not.toContain('also needs')
+  expect(server.last('rpc.fn_module_save', 'call')).toBeUndefined()
+  server.answers['rpc.fn_module_save'] = flows(FOUR)
+  await page.press('Customs')
+  await page.press('SWITCH THEM ON')
+  expect(server.last('rpc.fn_module_save', 'call')).toEqual({ p_code: 'CST', p_on: true, p_with_needs: true })
+})
+
+it('a logistics module with open work stays on, and the work is listed', async () => {
+  const work = [{ kind: 'SHIPMENTS', n: 12, refs: 'A-1, A-2' }]
+  server = fakeDb({
+    'rpc.fn_modules_get': flows(FOUR),
+    'rpc.fn_module_save': flows(FOUR, { open: { code: 'LIN', work } }),
+  })
+  client.db = server.db
+  page = await partOf(LogisticsSettings, {})
+  await page.unfold()
+  await page.press('Flow LIN')
+  expect(server.last('rpc.fn_module_save', 'call')).toEqual({ p_code: 'LIN', p_on: false })
+  expect(page.text()).toContain('LIN stays on until this work is finished or cancelled:')
+  expect(page.text()).toContain('Shipments (12): A-1, A-2, …')
 })

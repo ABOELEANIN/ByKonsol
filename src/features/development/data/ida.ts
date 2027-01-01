@@ -22,3 +22,5 @@ export const saveTake = (db: Db, p: Json) => db.rpc('fn_ida_take_save', { p })
 export const takeStep = (db: Db, p: Json) => db.rpc('fn_ida_take_step', { p })
 export const saveContent = (db: Db, p: Json) => db.rpc('fn_ida_content_save', { p })
 export const contentStep = (db: Db, p: Json) => db.rpc('fn_ida_content_step', { p })
+/** public.fn_ida_content_propose: one line per material of the product, from its newest lot. */
+export const proposeContent = (db: Db, item: string) => db.rpc('fn_ida_content_propose', { p_item: item })

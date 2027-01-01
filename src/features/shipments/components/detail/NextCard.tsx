@@ -5,6 +5,7 @@ import { saidOf, TITLE, type AtCustoms, type Next } from '../../lib/next'
 import { PlanFrame } from './EditCard'
 import { Moment, Shown } from './fields'
 import { font } from './look'
+import { ReleaseForm } from './ReleaseForm'
 import { WarehouseWork } from './WarehouseWork'
 
 const go: React.CSSProperties = { color: '#129AF1', fontFamily: font, fontSize: 14, fontWeight: 700 }
@@ -12,6 +13,7 @@ const row: React.CSSProperties = { display: 'flex', flexWrap: 'wrap', gap: '6px 
 
 /** What the customs module has of the shipment, and the way into it */
 function CustomsView({ id, of }: { id: string; of: AtCustoms }) {
+  if (of.release) return <ReleaseForm key={of.release.at} id={id} r={of.release} state={of.state} />
   if (!of.on)
     return (
       <div style={row}>
@@ -29,7 +31,8 @@ function CustomsView({ id, of }: { id: string; of: AtCustoms }) {
           <Moment at={d.released ?? d.lodged} />
         </div>
       ))}
-      {!of.declarations.length && of.state === 'OPEN' && (
+      {of.goods_left && <div style={{ ...row, padding: '10px 0' }}>Goods are left without a declaration</div>}
+      {(!of.declarations.length || of.goods_left) && of.state === 'OPEN' && (
         <Link href={`/customs?shipment=${id}`} style={go}>
           {of.module === 'FOU' ? 'START THE ECD' : 'START THE ICD'}
         </Link>
@@ -50,6 +53,20 @@ export default function NextCard({ shipmentId, next }: { shipmentId: string; nex
             {saidOf(next)}
           </div>
           <CustomsView id={shipmentId} of={next} />
+          {next.unload && (
+            <section
+              aria-label="UNLOADING AFTER THE RELEASE"
+              style={{ borderTop: '1px solid var(--byk-border)', marginTop: 18, paddingTop: 16 }}
+            >
+              <h3 style={{ fontFamily: font, fontSize: 12, margin: '0 0 12px' }}>UNLOADING AFTER THE RELEASE</h3>
+              <WarehouseWork
+                key={next.unload.state}
+                id={shipmentId}
+                first={next.unload}
+                onDone={() => router.refresh()}
+              />
+            </section>
+          )}
         </>
       ) : (
         <WarehouseWork key={next.state} id={shipmentId} first={next} onDone={() => router.refresh()} />

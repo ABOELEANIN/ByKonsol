@@ -8,6 +8,10 @@ export type Paper = {
   added_on: string
   by: string | null
   removed_why: string | null
+  /** First, second, third version of the same paper */
+  version?: number
+  /** A newer version took its place; this one stays to read */
+  replaced?: boolean
 }
 
 /** What the storage takes (bucket documents), and its largest file */

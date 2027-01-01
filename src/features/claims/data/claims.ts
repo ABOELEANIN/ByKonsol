@@ -86,3 +86,7 @@ export const tadReport = (db: Db, from: string, to: string) => db.rpc('fn_tad_re
 /** public.fn_pair_home: which regimes and claims go together, and every export that is used more than once. */
 export const pairHome = (db: Db) => db.rpc('fn_pair_home')
 export const savePair = (db: Db, p: Json) => db.rpc('fn_pair_save', { p })
+
+/** public.fn_drawback_rights: paid drawback lines with what is proven, claimed, received and left (table cst.drawback_entitlement) */
+export const drawbackRights = (db: Db) => db.rpc('fn_drawback_rights')
+export const saveDrawbackRight = (db: Db, p: Json) => db.rpc('fn_drawback_right_save', { p })

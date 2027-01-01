@@ -293,3 +293,16 @@ export function papersOf(p: Papers): Paper[] {
     ...p.declarations.map(d => declarationPaper(d, p.reference)),
   ]
 }
+
+/** The papers that one tab of the shipment shows; DOCUMENTS has all of them */
+export type PaperTab = 'INVOICES' | 'PACKING' | 'SHIPPING' | 'DOCUMENTS'
+const OF_TAB: Record<PaperTab, { title: string; is: (p: Paper) => boolean }> = {
+  INVOICES: { title: 'COMMERCIAL INVOICES', is: p => p.docType === 'commercial_invoice' },
+  PACKING: { title: 'PACKING LISTS', is: p => p.key === 'packing' },
+  SHIPPING: { title: 'TRANSPORT DOCUMENTS', is: p => p.key === 'transport' },
+  DOCUMENTS: { title: 'SHIPMENT DOCUMENTS', is: () => true },
+}
+export const papersFor = (papers: Papers, tab: PaperTab) => ({
+  title: OF_TAB[tab].title,
+  list: papersOf(papers).filter(OF_TAB[tab].is),
+})

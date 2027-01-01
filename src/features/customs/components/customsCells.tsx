@@ -15,9 +15,10 @@ export const selStyle = {
 }
 export const numTd = { fontFamily: mono, fontSize: 12, textAlign: 'end' as const }
 
-/** A text field inside a table of lines */
-export const textCell = (v: Num | undefined, on: (s: string) => void, w = 110, ph = '', font = exo) => (
+/** A text field inside a table of lines; `name` says to a screen reader what it is, the same as the head of the column */
+export const textCell = (v: Num | undefined, on: (s: string) => void, w = 110, ph = '', font = exo, name = '') => (
   <input
+    aria-label={name || undefined}
     value={v ?? ''}
     placeholder={ph}
     onChange={e => on(e.target.value)}
@@ -34,8 +35,15 @@ export const textCell = (v: Num | undefined, on: (s: string) => void, w = 110, p
   />
 )
 /** An HS code inside a table of lines; findHs fills the list of suggestions */
-export const hsCell = (findHs: (text: string) => void, v: Num | undefined, on: (s: string) => void, title = '') => (
+export const hsCell = (
+  findHs: (text: string) => void,
+  v: Num | undefined,
+  on: (s: string) => void,
+  title = '',
+  name = '',
+) => (
   <input
+    aria-label={name || undefined}
     list="byk-cst-hs"
     value={v ?? ''}
     title={title}

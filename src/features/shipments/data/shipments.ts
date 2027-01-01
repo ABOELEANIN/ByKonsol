@@ -1,6 +1,6 @@
 // Database calls for shipments and their steps. Components call these instead of .rpc() / .from()
 // (docs/adr/0006-data-access.md). Each function returns the Supabase query unchanged.
-import type { Enums, TablesUpdate } from '@/infra/supabase/database.types'
+import type { Enums, Json, TablesUpdate } from '@/infra/supabase/database.types'
 import type { Db, RpcArgs } from '@/infra/supabase/types'
 
 /** public.templates: the active processes for a module, the organization's own and the recommended one, recommended first. */
@@ -27,6 +27,22 @@ export const answerBooking = (db: Db, args: RpcArgs<'fn_booking_answer'>) => db.
 /** public.fn_booking_acid_save: the ACID number of each shipper, before a booking is requested. */
 export const saveAcids = (db: Db, args: RpcArgs<'fn_booking_acid_save'>) => db.rpc('fn_booking_acid_save', args)
 
+/** public.fn_acid_exemption_save: no ACID is required, with the reason and the paper; or this is taken back. */
+export const saveAcidExemption = (db: Db, args: RpcArgs<'fn_acid_exemption_save'>) =>
+  db.rpc('fn_acid_exemption_save', args)
+
+/** public.fn_customs_option_ask: the customs regime that Logistics asks for; an empty one takes it back. */
+export const askCustomsOption = (db: Db, p: Json) => db.rpc('fn_customs_option_ask', { p })
+
+/** public.fn_shipment_authorize: Customs authorizes an import before its booking, or takes this back. */
+export const authorizeShipment = (db: Db, p: Json) => db.rpc('fn_shipment_authorize', { p })
+
+/** public.fn_hs_accepted_save: the HS code customs accepted for a line of an ICD, or the decision about a dispute. */
+export const saveHsAccepted = (db: Db, p: Json) => db.rpc('fn_hs_accepted_save', { p })
+
+/** public.fn_shipment_record_save: a line of the packing list, a valuation, an answer of an authority, an inspection, an accepted value or a dispute. */
+export const saveRecord = (db: Db, p: Json) => db.rpc('fn_shipment_record_save', { p })
+
 /** public.fn_booking_ucrd_save: the UCRD number of goods that leave Egypt, before a booking is requested. */
 export const saveUcrd = (db: Db, args: RpcArgs<'fn_booking_ucrd_save'>) => db.rpc('fn_booking_ucrd_save', args)
 
@@ -49,6 +65,20 @@ export async function sendDraft(db: Db, folder: string, bill: string, file: File
   if (put.error) return { data: null, error: put.error }
   return db.rpc('fn_booking_draft', { p_bill: bill, p_path: path, p_name: file.name })
 }
+/** Puts the paper of the customs broker in the folder of the organization; `path` goes along with the release. */
+export async function putReleasePaper(db: Db, folder: string, shipment: string, file: File) {
+  const path = `${folder}/releases/${shipment}/${Date.now()}-${file.name.replace(/[^\w.-]+/g, '_')}`
+  const put = await papers(db).upload(path, file, { contentType: file.type || undefined })
+  return { path, error: put.error }
+}
+/** public.fn_shipment_release_save: the release by customs in an organization without the Customs module. */
+export const saveRelease = (db: Db, args: RpcArgs<'fn_shipment_release_save'>) =>
+  db.rpc('fn_shipment_release_save', args)
+/** public.fn_shipment_capacity: the import or export capacity of a FIN or FOU, and what else can be chosen. */
+export const shipmentCapacity = (db: Db, id: string) => db.rpc('fn_shipment_capacity', { p_shipment: id })
+/** public.fn_shipment_capacity_save */
+export const saveCapacity = (db: Db, args: RpcArgs<'fn_shipment_capacity_save'>) =>
+  db.rpc('fn_shipment_capacity_save', args)
 /** A link to the file of a draft that works for 5 minutes. */
 export const draftUrl = (db: Db, path: string) => papers(db).createSignedUrl(path, 300)
 

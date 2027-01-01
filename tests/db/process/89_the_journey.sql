@@ -15,7 +15,10 @@ create function t.correct(k text, p jsonb) returns text language sql stable secu
 -- ETD in 20 days, ETA in 45; both cut-offs with an hour before it
 create function t.sailing(more jsonb default '{}') returns jsonb language sql stable as $$
   select jsonb_build_object('vessel', 'Test Star', 'voyage', '77E', 'docs', t.day(18) || 'T14:30:00Z', 'gate', t.day(19) || 'T10:00:00Z', 'etd', t.day(20), 'eta', t.day(45)) || more $$;
+-- Customs authorizes an import before its booking (docs/adr/0097); 89_zzzzz_zzzzzz_authorize.sql has the tests of it
+create function t.allow(k text, why text default 'Customs is on leave') returns text language sql stable security definer as $$ select format('select public.fn_shipment_authorize(%L)', jsonb_build_object('shipment', t.id(k), 'action', 'GIVE_IT', 'reason', why)) $$;
 grant execute on all functions in schema t to public;
+update goods_services.goods_services set hs_code = (select min(h.hs_code) from md.hsc h where length(h.hs_code) >= 6) where item_code = 'T-RAW' and hs_code is null;
 
 set role authenticated;
 select t.as_person('manager');
@@ -30,6 +33,8 @@ select t.refused('the journey', 'nor with the number of one shipper only', t.ask
 do $$ begin perform t.do(t.acid('L-1ST', t.acids('L-1ST', 1))); perform t.do(t.acid('L-AIR', t.acids('L-AIR', 2))); end $$;
 select t.ok('the journey', 'a number that was typed wrong is corrected, not kept twice', (select count(*) from cst.acid a where a.shipment_id = t.id('L-1ST')) = 2 and not exists (select 1 from cst.acid a where a.acid_no like '1234567890123456901'), (t.journey('L-1ST') -> 'acids')::text);
 select t.refused('the journey', 'the ACID number of another shipment', t.acid('L-AIR', (select jsonb_object_agg(x.key, '1234567890123456101') from jsonb_each(t.acids('L-AIR', 1)) x)), 'belongs to another shipment');
+select t.refused('the journey', 'no booking before Customs authorized the import', t.ask('L-1ST', false, t.sailing()), 'Customs has to authorize');
+do $$ begin perform t.do(t.allow('L-1ST')); perform t.do(t.allow('L-AIR')); end $$;
 select t.refused('the journey', 'a request without every detail', t.ask('L-1ST', false, t.sailing('{"voyage": ""}')), 'or send it blank');
 select t.refused('the journey', 'a cut-off after the day of departure', t.ask('L-1ST', false, t.sailing(jsonb_build_object('gate', t.day(21) || 'T00:30:00Z'))), 'cut-off cannot be after');
 select t.refused('the journey', 'an arrival before the departure', t.ask('L-1ST', false, t.sailing(jsonb_build_object('eta', t.day(19)))), 'arrival cannot be before');

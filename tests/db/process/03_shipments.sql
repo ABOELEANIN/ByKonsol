@@ -13,6 +13,12 @@ select t.as_person('platform');
 select t.ok('shipments', 'a process without errors is published as version 1', public.fn_flow_publish(t.id('template')) = 1);
 reset role;
 
+-- the customs file opens with the shipment (docs/adr/0097), and a zone gives its permit before each declaration; until 89_customs_file.sql, which tests that, it comes by itself
+create function t.permit_comes() returns trigger language plpgsql security definer set search_path to '' as $$ begin
+  if cst.fn_is_zone(new.from_place) or cst.fn_is_zone(new.to_place) then insert into cst.zone_permit (file_id, tenant_id, procedure_no, authority, permit_no, issued_on) values (new.id, new.tenant_id, 1, 'GAFI', 'T-' || left(new.id::text, 8), '2020-01-01') on conflict do nothing; end if;
+  return null; end $$;
+create trigger t_permit_comes after insert or update on cst.customs_file for each row execute function t.permit_comes();
+
 create function t.status(ship text, step text) returns text language sql stable security definer as $$
   select ss.status::text from public.shipment_steps ss where ss.shipment_id = t.id(ship) and ss.step_id = t.id(step) $$;
 create function t.ss(ship text, step text) returns uuid language sql stable security definer as $$

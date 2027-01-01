@@ -1,17 +1,18 @@
 'use client'
-// COMPLIANCE settings card (19 Dec 2026): Customs is the base module, switched ON/OFF per company by its
-// Logistics Manager. The other compliance modules can only be switched on while Customs is ON.
+// LOGISTICS MODULES and COMPLIANCE SETTINGS cards: the Logistics Manager switches the modules of the organization on and off
+// (docs/adr/0082). FIN, FOU, LIN and LOU work alone, Customs needs all four, the other compliance modules need Customs and the four.
 // Data: public.organization_module_settings via fn_modules_get / fn_module_save.
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { moduleSave, modulesGet } from '../data/customs'
-import { C, mono, useToast, Switch } from '@/shared/ui/kit'
+import { missingFor, shownOf } from '../lib/modules'
+import type { Answer, Level, Mod, Open } from '../lib/modules'
+import { Btn, C, mono, useToast, Switch } from '@/shared/ui/kit'
 import { unread } from '@/shared/lib/answers'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { SettingsCard } from '@/shared/ui/SettingsCard'
 
 const pop = "'Poppins',sans-serif"
-type Mod = { code: string; name: string; enabled: boolean; base: boolean; group: number | null }
 
 /** Sidebar / pages: is Customs switched on for the signed-in company? */
 export function useCustomsOn() {
@@ -35,55 +36,149 @@ export function useCustomsOn() {
   return on
 }
 
-/** The modules of an organization and the switch of each: Customs first, the others only while it is on. */
+const CHANGED = 'byk-modules-changed'
+/** The modules of an organization and the switch of each. Two cards show them, so a change of one reaches the other. */
 export function useModules(company?: string) {
   const supabase = createClient()
   const { flash, node } = useToast()
-  const [mods, setMods] = useState<Mod[] | null>(null)
-  const [canEdit, setCanEdit] = useState(false)
+  const [answer, setAnswer] = useState<Answer | null>(null)
   const [busy, setBusy] = useState('')
   const [why, setWhy] = useState('')
+  /** A module that needs others which are off: the person says whether to switch them on too */
+  const [ask, setAsk] = useState<{ m: Mod; missing: string[] } | null>(null)
+  const [open, setOpen] = useState<Open | null>(null)
   const load = useCallback(async () => {
-    const answer = await modulesGet(supabase, { p_company: company ?? null })
-    setWhy(unread(answer))
-    if (!answer.data) return
-    setMods(answer.data.modules || [])
-    setCanEdit(!!answer.data.can_edit)
+    const got = await modulesGet(supabase, { p_company: company ?? null })
+    setWhy(unread(got))
+    if (got.data) setAnswer(got.data as Answer)
   }, [company, supabase])
   useEffect(() => {
     void load()
   }, [load])
-  const cstOn = !!mods?.find(m => m.base)?.enabled
-  async function flip(m: Mod) {
-    if (!m.base && !cstOn) {
-      flash('Switch on Customs first: the other compliance modules are built on it', false)
-      return
+  useEffect(() => {
+    const take = (e: Event) => {
+      const said = (e as CustomEvent<{ company?: string; now: Answer } | null>).detail
+      if (said && said.company === company) setAnswer(said.now)
     }
-    setBusy(m.code)
-    const { data, error } = await moduleSave(supabase, { p_code: m.code, p_on: !m.enabled, p_company: company })
-    setBusy('')
-    if (error) {
-      flash(error.message, false)
-      return
-    }
-    setMods(data.modules || [])
-    window.dispatchEvent(new Event('byk-modules-changed'))
+    window.addEventListener(CHANGED, take)
+    return () => window.removeEventListener(CHANGED, take)
+  }, [company])
+
+  /** What came back after a change; the other card and the side menu hear of it */
+  function changed(now: Answer) {
+    setAnswer(now)
+    setOpen(now.open ?? null)
+    if (now.open) return
+    window.dispatchEvent(new CustomEvent(CHANGED, { detail: { company, now } }))
     flash('Saved')
   }
-  return { mods, canEdit, busy, why, load, cstOn, flip, node }
+  async function save(m: Mod, withNeeds: boolean) {
+    setAsk(null)
+    setOpen(null)
+    setBusy(m.code)
+    const { data, error } = await moduleSave(supabase, {
+      ...{ p_code: m.code, p_on: !m.enabled, p_company: company },
+      ...(withNeeds && { p_with_needs: true }),
+    })
+    setBusy('')
+    if (error) return flash(error.message, false)
+    changed(data as Answer)
+  }
+  function flip(m: Mod) {
+    const missing = missingFor(m, answer)
+    if (!missing.length) return void save(m, false)
+    setOpen(null)
+    setAsk({ m, missing })
+  }
+  return {
+    ...shownOf(answer),
+    ...{ busy, why, load, flip, save, node },
+    ...{ ask, dropAsk: () => setAsk(null), open },
+  }
 }
 type Modules = ReturnType<typeof useModules>
 
-function ModuleRow({ m, a: { cstOn, canEdit, busy, flip } }: { m: Mod; a: Modules }) {
-  const dim = !m.base && !cstOn
+const LEVELS: Record<Level, string> = {
+  CORE: 'Core for this company',
+  CONDITIONAL: 'When the company needs it',
+  OUTSIDE: 'Not usual for this company',
+}
+/** What an organization has to finish before the module can be switched off */
+const WORK: Record<string, string> = {
+  ...{ REQUESTS: 'Shipping requests', SHIPMENTS: 'Shipments', DECLARATIONS: 'Customs declarations' },
+  ...{ CUSTOMS_FILES: 'Customs files', GUARANTEES: 'Guarantees', CLAIMS: 'Claims', SETTLEMENTS: 'Settlements' },
+  ...{ DUTIES: 'Duties and taxes that are owed or suspended', LOTS: 'Goods under customs control' },
+  ...{
+    MACHINES: 'Machinery released temporarily',
+    ZONE_ORDERS: 'Production orders in a zone',
+    PERIODS: 'Open periods',
+  },
+  ...{ ADJUSTMENTS: 'Landed cost adjustments', PROOFS: 'Proofs of origin in draft' },
+  ...{ APPLICATIONS: 'Applications without an answer', DISPUTES: 'Disputes' },
+}
+const told = {
+  ...{ fontFamily: pop, fontSize: 13, lineHeight: 1.6, color: 'var(--byk-text)', marginBottom: 14 },
+  ...{ border: `1px solid ${C.amber}`, borderRadius: 6, padding: '10px 14px' },
+}
+
+function NeedsMore({ a }: { a: Modules }) {
+  if (!a.ask) return null
+  const { m, missing } = a.ask
   return (
-    <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 10 }}>
-      <Switch on={m.enabled} onClick={() => flip(m)} label={m.name} disabled={busy !== '' || dim || !canEdit} />
-      <span style={{ fontFamily: mono, fontSize: 11, color: dim ? 'var(--byk-dim)' : C.blue, minWidth: 34 }}>
-        {m.code}
-      </span>
-      <span style={{ fontFamily: pop, fontSize: 13, color: dim ? 'var(--byk-dim)' : 'var(--byk-text)' }}>{m.name}</span>
+    <div role="alert" style={told}>
+      <div>{`${m.code} also needs ${missing.join(', ')}. Switch them on too?`}</div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 10 }}>
+        <Btn small onClick={() => void a.save(m, true)}>
+          SWITCH THEM ON
+        </Btn>
+        <Btn small variant="ghost" onClick={a.dropAsk}>
+          CANCEL
+        </Btn>
+      </div>
     </div>
+  )
+}
+function StillOpen({ open }: { open: Open }) {
+  return (
+    <div role="alert" style={told}>
+      <div>{`${open.code} stays on until this work is finished or cancelled:`}</div>
+      <ul style={{ margin: '6px 0 0', paddingInlineStart: 18 }}>
+        {open.work.map(w => (
+          <li key={w.kind}>
+            <span>{WORK[w.kind] ?? w.kind}</span>
+            <span translate="no">{` (${w.n}): ${w.refs}${w.n > 10 ? ', …' : ''}`}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+/** Said under a module: how well it fits the company, or that a zone needs no shipments inside the mainland */
+const saidOf = (m: Mod, zoned: boolean) => {
+  if (m.level) return LEVELS[m.level]
+  return zoned && ['LIN', 'LOU'].includes(m.code)
+    ? 'Only for your sites on the mainland: goods to and from your zone are FIN and FOU.'
+    : null
+}
+
+function ModuleRow({ m, a }: { m: Mod; a: Modules }) {
+  const said = saidOf(m, a.zoned)
+  return (
+    <>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', marginBottom: 10 }}>
+        <Switch on={m.enabled} onClick={() => a.flip(m)} label={m.name} disabled={a.busy !== '' || !a.canEdit} />
+        <span translate="no" style={{ fontFamily: mono, fontSize: 11, color: C.blue, minWidth: 34 }}>
+          {m.code}
+        </span>
+        <span style={{ fontFamily: pop, fontSize: 13, color: 'var(--byk-text)', flex: '1 1 180px' }}>
+          <span>{m.name}</span>
+          {said && <span style={{ display: 'block', fontSize: 12, color: 'var(--byk-dim)' }}>{said}</span>}
+        </span>
+      </div>
+      {a.ask?.m.code === m.code && <NeedsMore a={a} />}
+      {a.open?.code === m.code && <StillOpen open={a.open} />}
+    </>
   )
 }
 
@@ -111,6 +206,39 @@ export function ModuleSwitches({ a }: { a: Modules }) {
   )
 }
 
+/** The four kinds of shipment */
+export function FlowSwitches({ a }: { a: Modules }) {
+  return (
+    <div style={{ padding: '14px 20px 6px', borderBottom: LINE }}>
+      {a.flows.map(m => (
+        <ModuleRow key={m.code} m={m} a={a} />
+      ))}
+    </div>
+  )
+}
+
+/** Under which law and in which kind of place the company works */
+const about = {
+  ...{ padding: '12px 20px', borderBottom: LINE },
+  ...{ fontFamily: pop, fontSize: 12, color: 'var(--byk-dim)' },
+}
+/** Settings page card: which kinds of shipment the organization works with. Seen by the same people as the compliance modules. */
+export function LogisticsSettings({ company }: { company?: string }) {
+  const a = useModules(company)
+  if (a.why && !a.mods) return <NoAnswer why={a.why} again={() => void a.load()} />
+  if (!a.canEdit || !a.flows.length) return null
+  return (
+    <SettingsCard id="logistics-modules" icon="logistics-modules-settings" title="LOGISTICS MODULES">
+      <div style={about}>
+        Each module works alone, and at least one stays on. Customs and every compliance module need all four. A module
+        with open work cannot be switched off.
+      </div>
+      <FlowSwitches a={a} />
+      {a.node}
+    </SettingsCard>
+  )
+}
+
 /** Settings page card. Only the organization's Logistics Manager sees it, and the Portal Super Admin for the `company` they picked. */
 export default function ComplianceSettings({ company }: { company?: string }) {
   const a = useModules(company)
@@ -118,9 +246,9 @@ export default function ComplianceSettings({ company }: { company?: string }) {
   if (!a.canEdit || !a.mods) return null
   return (
     <SettingsCard id="compliance" icon="compliance-settings" title="COMPLIANCE SETTINGS">
-      <div style={{ padding: '12px 20px', borderBottom: LINE, fontFamily: pop, fontSize: 12, color: 'var(--byk-dim)' }}>
-        Customs is the base of every compliance module. Switch it on first; the modules below open when it is on.
-        Applies to every user of the organization.
+      <div style={about}>
+        Customs is the base of every compliance module, and it needs all four logistics modules. What a module needs is
+        switched on with it. Applies to every user of the organization.
       </div>
       <ModuleSwitches a={a} />
       {a.node}

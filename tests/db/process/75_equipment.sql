@@ -104,7 +104,7 @@ select t.refused('equipment', 'not more pieces than came', t.piece('EQD-1', 'Loo
 do $$ begin perform t.do(t.piece('EQD-1', 'Looms C', '{"units": 2}')); end $$;
 select t.refused('equipment', 'then the line is used up', t.piece('EQD-1', 'Loom D', '{"units": 1}'), 'already in the list');
 select t.ok('equipment', 'each piece has its part of the duty, and a zone has no charge by the month', (select (x ->> 'duty')::numeric = 1000 and x ->> 'charge' is null from t.piece_row('Loom A') x) and (t.piece_row('Looms C') ->> 'duty')::numeric = 2000, t.piece_row('Loom A')::text);
-select t.refused('equipment', 'a module that is off', 'do $x$ begin perform public.fn_module_save(''FZN'', false); perform t.do(t.piece_again(''Loom A'', ''{}'')); end $x$', 'switched off');
+select t.refused('equipment', 'a module that is off', 'do $x$ begin perform t.switched_off(''FZN''); perform t.do(t.piece_again(''Loom A'', ''{}'')); end $x$', 'switched off');
 
 select t.refused('wrong input', 'a move of a machine without its place', t.moved('Loom A', 'MOVED', ' '), 'where the machine is');
 select t.refused('equipment', 'a move of tomorrow', t.moved('Loom A', 'MOVED', 'Hall 1', jsonb_build_object('happened_on', current_date + 1)), 'in the future');

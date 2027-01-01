@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { whyOf } from '@/features/shipments/goods'
-import { C, Input, Td } from '@/shared/ui/kit'
+import { C, exo, Input, Td } from '@/shared/ui/kit'
 import { Hint, nowrap, num, Table, Value, Word } from '@/shared/ui/register'
 import { qty } from '../../lib/customs'
 import type { Dec, Line } from '../../lib/customs'
@@ -43,7 +43,7 @@ function Row({ l, r, set }: { l: Line; r: Choice; set: (qty: string) => void }) 
         <Value>{[r.code, r.description, r.uom].filter(Boolean).join(' · ')}</Value>
       </Td>
       <Num n={r.left} color={C.text} />
-      <Td>{textCell(takenOf(l, r), set, 80, '0')}</Td>
+      <Td>{textCell(takenOf(l, r), set, 80, '0', exo, 'QTY')}</Td>
       <Num n={rest} color={over ? C.red : undefined} />
       <Td style={{ color: C.red }}>
         {r.why ? <Word>{WHY_NOT[r.why] ?? whyOf(r.why)}</Word> : over ? <Word>More than is left</Word> : null}

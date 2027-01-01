@@ -91,6 +91,28 @@ const send = () =>
   })
 const sent = () => (server.last('rpc.fn_shipment_from_orders', 'call') as { p: Record<string, unknown> })?.p
 
+it('asks for the own site when the sites are not all in the same area, and follows its answer', async () => {
+  await page.leave()
+  const sites = [
+    { id: 's1', name: 'Mill', area: 'DOMESTIC' },
+    { id: 's2', name: 'Zone hall', area: 'FREE_ZONE' },
+  ]
+  // seen from the hall in the zone, the same customer is on the other side of the customs border
+  const seen = (foreign: boolean) => ({ may: true, parties: parties.map(p => ({ ...p, foreign })) })
+  server.answers['rpc.fn_shipment_start_choices'] = { PO: seen(true), SO: seen(true), sites }
+  page = await partOf(NewShipmentForm, { choices: { PO: seen(false), SO: seen(false), sites } })
+  await page.type('v1', 'select[aria-label="CUSTOMER *"]')
+  await soon()
+  await page.press('ADD')
+  await send()
+  expect(page.text()).toContain('Choose your own site first')
+  await page.type('s2', 'select[aria-label="YOUR OWN SITE *"]')
+  await soon()
+  expect(server.last('rpc.fn_shipment_start_choices', 'call')).toEqual({ p_site: 's2' })
+  await send()
+  expect(sent()).toMatchObject({ own_site: 's2', counterparty_id: 'v1' })
+})
+
 it("takes the organization's own process, and opens the shipment", async () => {
   await page.press('LOU')
   await page.type('v1', PARTY)
@@ -103,7 +125,7 @@ it("takes the organization's own process, and opens the shipment", async () => {
   await send()
   expect(sent()).toEqual({
     ...{ template_id: 'own', reference: '', description: 'Two pallets', counterparty_id: 'v1' },
-    ...{ incoterm: 'CIF' },
+    ...{ incoterm: 'CIF', trade_capacity: null, own_site: null },
     lines: [{ line_id: L1, qty: 25 }],
   })
   expect(router.push).toHaveBeenCalledWith('/shipments/new')

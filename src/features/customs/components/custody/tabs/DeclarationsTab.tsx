@@ -1,7 +1,8 @@
 'use client'
 import type { CustodyM } from '../../../hooks/useCustody'
 import { Badge, Btn, C, Empty, Td, Th, exo, mono } from '@/shared/ui/kit'
-import { type Row, DECL_REGIME, dt, qty, regimeLabel } from '../../../lib/custody'
+import { regimeWords } from '@/shared/lib/regimes'
+import { type Row, dt, qty, regimeLabel } from '../../../lib/custody'
 import { NoAnswer, monoTd, note, numTd } from '../custody-tables'
 import { press } from '@/shared/ui/press'
 
@@ -13,7 +14,7 @@ function Declaration({ m, d }: { m: CustodyM; d: Row }) {
     <div style={{ marginBottom: 18 }}>
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', marginBottom: 6 }}>
         <span style={{ fontFamily: mono, fontSize: 13, color: C.text }}>{d.declaration_no || '—'}</span>
-        <Badge color={C.blue}>{DECL_REGIME[d.regime ?? ''] || d.regime}</Badge>
+        <Badge color={C.blue}>{regimeWords(d.regime)}</Badge>
         <span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>
           {d.status} · {dt(d.released_at)}
         </span>

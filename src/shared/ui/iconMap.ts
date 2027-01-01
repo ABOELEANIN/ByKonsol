@@ -22,7 +22,9 @@ export const ICON_NAMES = [
   'calculated',
   'change-log',
   'check-against-books',
+  'company-profile-settings',
   'compliance-settings',
+  'logistics-modules-settings',
   'condition',
   'connections',
   'container-20fr',
@@ -222,6 +224,7 @@ type PictureName = (typeof ICON_NAMES)[number]
  *  add a line here. `standIn` is the picture shown until then (without it: the drawn sign at that place, or nothing). */
 type NeededIcon = { name: string; label: string; place: string; standIn?: PictureName }
 export const NEEDED_ICONS = [
+  { name: 'open-steps', label: 'Open steps', place: 'Top of the menu, page OPEN STEPS', standIn: 'task' },
   { name: 'tariffs', label: 'TARIFFS', place: 'Side menu', standIn: 'contracts-and-tariffs' },
 ] as const satisfies readonly NeededIcon[]
 
@@ -295,6 +298,7 @@ export const PAGE_ICONS: Record<string, IconName> = {
   '/customs/control-tower': 'control-tower',
   '/customs/trace': 'material-trace',
   '/customs/files': 'customs-files',
+  '/open-steps': 'open-steps',
   '/external-organizations': 'external-organizations',
   '/external-organization-data': 'my-data-at-customers',
   '/organisation': 'organisation',

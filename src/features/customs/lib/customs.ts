@@ -1,17 +1,6 @@
 export type Opt = { value: string; label: string }
 
-export const REGIMES: Opt[] = [
-  { value: 'HOME_USE', label: 'HOME USE' },
-  { value: 'EXPORT', label: 'EXPORT' },
-  { value: 'TEMP_ADMISSION', label: 'TEMPORARY ADMISSION' },
-  { value: 'TEMP_IMPORT', label: 'TEMPORARY IMPORT' },
-  { value: 'FREE_ZONE', label: 'FREE ZONE' },
-  { value: 'ECONOMIC_ZONE', label: 'ECONOMIC ZONE' },
-  { value: 'DRAWBACK', label: 'DRAWBACK' },
-  { value: 'TRANSIT', label: 'TRANSIT' },
-  { value: 'RE_EXPORT', label: 'RE-EXPORT' },
-  { value: 'QIZ', label: 'QIZ' },
-]
+export { REGIMES } from '@/shared/lib/regimes'
 
 export const TYPES: Opt[] = [
   { value: 'ICD', label: 'ICD · IMPORT CUSTOMS DECLARATION' },
@@ -29,6 +18,11 @@ export const D_STATUS: Opt[] = ['DRAFT', 'LODGED', 'INSPECTION', 'ASSESSED', 'PA
     label: v,
   }),
 )
+
+export const FILED_BY: Opt[] = [
+  { value: 'NAFEZA', label: 'THROUGH NAFEZA' },
+  { value: 'MANUAL', label: 'BY HAND' },
+]
 
 export const CHANNELS: Opt[] = [
   { value: 'GREEN', label: 'GREEN' },
@@ -75,6 +69,17 @@ export type Line = {
   customs_value?: Num
   preference?: string
   preference_ref?: string
+  /** What the goods are, and what happens to the duty: confirmed by a person (./clearance) */
+  import_purpose?: string | null
+  treatment?: string | null
+  treatment_proof?: string | null
+  treatment_share?: Num
+  treatment_condition?: string | null
+  treatment_until?: string | null
+  guaranteed?: boolean
+  treatment_at?: string | null
+  treatment_who?: string | null
+  proposal?: { purpose: string | null; treatment: string | null; guaranteed: boolean } | null
   taxes?: Tax[]
   invoice_links?: Link[]
   /** Where the goods come from; not said yet: the database takes the only line of the shipment, if there is one */
@@ -147,6 +152,8 @@ export type Dec = {
   country_code?: string
   direction?: string
   regime?: string
+  /** The way of an import into its regime (cst.customs_procedure); it follows from the route */
+  procedure?: string | null
   decl_type?: string | null
   declaration_no?: string | null
   ucr_no?: string | null
@@ -177,6 +184,12 @@ export type Dec = {
   paid_at?: string | null
   released_at?: string | null
   remark?: string | null
+  /** Through Nafeza, or by hand with its reason and paper; empty for the older ones */
+  filed_by?: string | null
+  manual_reason?: string | null
+  manual_paper?: string | null
+  /** The containers it clears */
+  containers?: string[]
   lines: Line[]
 }
 
@@ -226,6 +239,9 @@ export type Home = {
     shipment_ref: string | null
     direction: string
     regime: string
+    procedure?: string | null
+    purposes?: string[]
+    treatments?: string[]
     decl_type: string | null
     declaration_no: string | null
     acid_no: string | null

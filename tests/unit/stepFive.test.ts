@@ -92,6 +92,39 @@ it('a shipment at customs leads into the customs module', async () => {
   expect(page.text()).toBe('')
 })
 
+it('without the customs module Logistics records the release, with the paper of the broker', async () => {
+  const release = { may: true, folder: 'org', at: null }
+  const waits: AtCustoms = { ...customs, on: false, release }
+  expect(saidOf(waits)).toBe('Waits for the release by customs')
+  db({ 'rpc.fn_shipment_release_save': { ...waits, state: 'DONE' }, 'storage.upload': { path: 'x' } })
+  const page = await card(waits)
+  expect(page.button('SAVE')?.disabled).toBe(true)
+  await page.type('BR-7', 'input[maxlength="100"]')
+  const paper = page.at.querySelector<HTMLInputElement>('input[type=file]')!
+  Object.defineProperty(paper, 'files', { value: [new File(['x'], 'exit letter.pdf')] })
+  await act(async () => void paper.dispatchEvent(new Event('change', { bubbles: true })))
+  await page.press('SAVE')
+  const given = sent('fn_shipment_release_save') as { p_shipment: string; p: Record<string, string> }
+  expect(given).toMatchObject({ p_shipment: 's1', p: { reference: 'BR-7', name: 'exit letter.pdf' } })
+  expect(given.p.path).toMatch(/^org\/releases\/s1\/\d+-exit_letter\.pdf$/)
+  const at = '2026-12-29T08:00:00Z'
+  const done: AtCustoms = {
+    ...waits,
+    state: 'DONE',
+    release: { ...release, at, reference: 'BR-7', paper: 'a.pdf', path: 'p' },
+  }
+  expect(standOfNext(done).at).toBe(at)
+  await page.show({ shipmentId: 's1', next: done })
+  expect(page.text()).toContain('BR-7')
+  await page.press('CORRECT IT')
+  expect(page.button('SAVE')?.disabled).toBe(false)
+  await page.show({
+    shipmentId: 's1',
+    next: { ...done, release: { ...done.release!, at: null, may: false }, state: 'OPEN' },
+  })
+  expect(page.button('SAVE')).toBeUndefined()
+})
+
 it('the warehouse enters the loading, with a note for what is different', async () => {
   db({ 'rpc.fn_warehouse_save': loaded })
   const page = await card(load)
@@ -177,4 +210,34 @@ it('the page CUSTOMS opens what the shipment asked for', async () => {
   expect(sent('fn_customs_start')).toEqual({ p_shipment: 's1' })
   await partOf(CustomsClient, { companyName: 'Nile', opened: { declaration: 'd1' } })
   expect(sent('fn_cst_declaration_get')).toEqual({ p_id: 'd1' })
+})
+
+it('CUSTOMS starts a declaration for one regime, for a container, filed by hand', async () => {
+  const waits = { needed: false, lines: [], refused: [], custody: [], containers: ['TSTU1000003', 'TSTU1000019'] }
+  db({
+    ...{ 'rpc.fn_cst_home': home, 'rpc.fn_customs_start': { ...started, filed_by: 'NAFEZA', containers: [] } },
+    ...{ 'rpc.fn_declaration_choices': waits, 'rpc.fn_cst_declaration_save': started },
+  })
+  const page = await partOf(CustomsClient, {
+    companyName: 'Nile',
+    opened: { shipment: 's1', regime: 'TEMP_IMPORT' },
+  })
+  expect(sent('fn_customs_start')).toEqual({ p_shipment: 's1', p_regime: 'TEMP_IMPORT' })
+  await vi.waitFor(() => expect(document.body.textContent).toContain('TSTU1000019'))
+  const boxes = [...document.body.querySelectorAll<HTMLInputElement>('fieldset input[type=checkbox]')]
+  expect(boxes.map(b => b.checked)).toEqual([false, false])
+  expect(document.body.textContent).not.toContain('WHY BY HAND')
+  await page.fill('FILED', 'MANUAL')
+  expect(document.body.textContent).toContain('WHY BY HAND')
+})
+it('the card of customs says how much is released and starts the next declaration', async () => {
+  const at = { kind: 'CUSTOMS' as const, state: 'OPEN' as const, module: 'FIN', on: true }
+  expect(saidOf({ ...at, released: 2, declared: 3 })).toBe('Partly released: 2 of 3')
+  const declared = { id: 'd1', no: 'D-1', status: 'RELEASED', lodged: null, released: '2026-12-05' }
+  const next = { ...at, released: 1, declared: 1, goods_left: true, declarations: [declared] }
+  const page = await partOf(NextCard, { shipmentId: 's1', next })
+  await page.unfold()
+  expect(page.text()).toContain('Goods are left without a declaration')
+  const links = [...page.at.querySelectorAll('a')].map(a => a.getAttribute('href'))
+  expect(links).toEqual(['/customs?declaration=d1', '/customs?shipment=s1'])
 })

@@ -1,41 +1,26 @@
 'use client'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
-import { errorText } from '@/shared/lib/format'
 import { PlusBox } from '@/shared/ui/Collapse'
 import { Empty, PageHeader, Panel } from '@/shared/ui/kit'
 import { Waiting } from '@/shared/ui/NoAnswer'
 import { shipmentNext } from '../data/pages'
 import { warehouseHome } from '../data/warehouse'
-import { HOME_TABS, tabOf, type HomeTab, type Warehouse, type WarehouseHome, type WarehouseRow } from '../lib/next'
+import { useRead } from '../hooks/useRead'
+import { HOME_TABS, storeOf, tabOf, type HomeTab, type Next, type WarehouseHome, type WarehouseRow } from '../lib/next'
 import { Expected, Moment, Shown } from './detail/fields'
 import { font } from './detail/look'
 import { WarehouseWork } from './detail/WarehouseWork'
 import { StatusTabs } from './list/StatusTabs'
-
-type Answer = PromiseLike<{ data: unknown; error: { message: string } | null }>
-/** What the database answered, or why it did not; read once, and again when asked */
-function useRead<T>(ask: () => Answer) {
-  const [data, setData] = useState<T | null>(null)
-  const [why, setWhy] = useState('')
-  const load = useCallback(async () => {
-    const got = await ask()
-    setWhy(got.error ? errorText(got.error) : '')
-    if (!got.error) setData(got.data as T)
-  }, [ask])
-  useEffect(() => {
-    load()
-  }, [load])
-  return { data, why, load }
-}
+import { StockByLot } from './stock/StockByLot'
 
 function Work({ id, onDone }: { id: string; onDone: () => void }) {
   const ask = useCallback(() => shipmentNext(createClient(), id), [id])
-  const { data, why, load } = useRead<Warehouse>(ask)
+  const { data, why, load } = useRead<Next>(ask)
   if (!data) return <Waiting why={why} again={load} />
   return (
     <div style={{ padding: '4px 20px 20px' }}>
-      <WarehouseWork id={id} first={data} onDone={onDone} />
+      <WarehouseWork id={id} first={storeOf(data)} onDone={onDone} />
     </div>
   )
 }
@@ -66,10 +51,10 @@ function Row({ r, open, press, onDone }: { r: WarehouseRow; open: boolean; press
 }
 
 const ask = () => warehouseHome(createClient())
-/** WAREHOUSE: the shipments whose STEP 5 is there, LIN to unload and LOU to load, and what is done */
+/** WAREHOUSE: the shipments whose STEP 5 is there, LIN to unload and LOU to load, the FIN that customs released, and what is done */
 export default function WarehouseClient({ companyName }: { companyName: string }) {
   const { data, why, load } = useRead<WarehouseHome>(ask)
-  const [tab, setTab] = useState<HomeTab>('UNLOAD')
+  const [tab, setTab] = useState<HomeTab | 'STOCK'>('UNLOAD')
   const [open, setOpen] = useState<string | null>(null)
   const of = (t: HomeTab) => data?.rows.filter(r => tabOf(r) === t) ?? []
   return (
@@ -77,32 +62,39 @@ export default function WarehouseClient({ companyName }: { companyName: string }
       <PageHeader
         kicker={companyName.toUpperCase()}
         title="WAREHOUSE"
-        sub="STEP 5 OF LOCAL SHIPMENTS: LIN IS UNLOADED, LOU IS LOADED"
+        sub="LIN IS UNLOADED, LOU IS LOADED, FIN IS UNLOADED AFTER ITS RELEASE BY CUSTOMS, AND THE STOCK BY LOT"
       />
       {data ? (
         <>
           <StatusTabs
             at={tab}
             go={t => {
-              setTab(t as HomeTab)
+              setTab(t as HomeTab | 'STOCK')
               setOpen(null)
             }}
-            tabs={Object.entries(HOME_TABS).map(([key, label]) => ({
-              ...{ key, label, n: of(key as HomeTab).length, late: 0 },
-            }))}
+            tabs={[
+              ...Object.entries(HOME_TABS)
+                .map(([key, label]) => ({ key, label, n: of(key as HomeTab).length, late: 0 }))
+                .filter(t => t.n > 0 || t.key !== 'EARLIER'),
+              { key: 'STOCK', label: 'STOCK', late: 0 },
+            ]}
           />
-          <Panel>
-            {of(tab).map(r => (
-              <Row
-                key={r.id}
-                r={r}
-                open={open === r.id}
-                press={() => setOpen(open === r.id ? null : r.id)}
-                onDone={load}
-              />
-            ))}
-            {!of(tab).length && <Empty>NOTHING HERE NOW</Empty>}
-          </Panel>
+          {tab === 'STOCK' ? (
+            <StockByLot />
+          ) : (
+            <Panel>
+              {of(tab).map(r => (
+                <Row
+                  key={r.id}
+                  r={r}
+                  open={open === r.id}
+                  press={() => setOpen(open === r.id ? null : r.id)}
+                  onDone={load}
+                />
+              ))}
+              {!of(tab).length && <Empty>NOTHING HERE NOW</Empty>}
+            </Panel>
+          )}
         </>
       ) : (
         <Panel>

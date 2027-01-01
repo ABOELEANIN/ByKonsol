@@ -97,6 +97,11 @@ function Orders({ m, group, n, flash }: GroupProps) {
           <Goods lines={o.lines} />
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'center', marginTop: 12 }}>
             {o.edit && <ReadyDay o={o} saved={() => void m.again()} flash={flash} />}
+            {o.off && (
+              <span
+                style={{ ...text, color: '#F97316' }}
+              >{`${o.module} is switched off for this organization. The Logistics Manager can switch it on in Settings.`}</span>
+            )}
             {o.ship && (
               <Link href={newShipmentPage(o.kind, leftOf(o))} style={linkButton}>
                 + NEW SHIPPING REQUEST

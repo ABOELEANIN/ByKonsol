@@ -21,8 +21,8 @@ export const issuedRequest = (db: Db, p: Json) => db.rpc('fn_issued_request', { 
 /** public.fn_issued_goods: the goods of a request that my organization created there. */
 export const issuedGoods = (db: Db, id: string) => db.rpc('fn_issued_goods', { p_shipment: id })
 
-/** public.fn_shipment_start_choices: the kinds of shipment this person may create, and the vendors and customers with free goods. */
-export const startChoices = (db: Db) => db.rpc('fn_shipment_start_choices')
+/** public.fn_shipment_start_choices: the kinds of shipment this person may create, and the vendors and customers with free goods, as seen from one own site. */
+export const startChoices = (db: Db, site?: string) => db.rpc('fn_shipment_start_choices', { p_site: site })
 
 /** public.fn_can_create_shipments: Purchasing creates inbound shipments, Sales outbound ones, managers both. */
 export const mayCreateShipments = (db: Db, kind: 'PO' | 'SO') => db.rpc('fn_can_create_shipments', { p_kind: kind })

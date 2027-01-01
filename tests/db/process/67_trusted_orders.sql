@@ -28,8 +28,11 @@ create function t.msg(id text, no text, rev int, lines jsonb, more jsonb default
 create function t.erp_order(no text) returns uuid language sql security definer as $$ select t.keep(no, coalesce((select id from public.purchase_orders where order_no = no and tenant_id = t.id('NILE')), (select id from public.sales_orders where order_no = no and tenant_id = t.id('NILE')))) $$;
 -- from here on one vendor and one customer are used for shipments abroad and at home; 89_vendor_foreign_or_local.sql tests the rule that keeps them apart
 create function t.both_ways(p_on boolean) returns void language plpgsql security definer as $$ begin
-  if to_regprocedure('t.fn_foreign(uuid, uuid)') is null then execute replace(pg_get_functiondef('ops.fn_foreign(uuid, uuid)'::regprocedure), 'FUNCTION ops.fn_foreign', 'FUNCTION t.fn_foreign'); end if;
-  execute format('create or replace function ops.fn_foreign(p_tenant uuid, p_party uuid) returns boolean language sql stable security definer set search_path to '''' as %L', case when p_on then 'select null::boolean' else 'select t.fn_foreign(p_tenant, p_party)' end); end $$;
+  if to_regprocedure('t.fn_crosses(uuid, uuid, uuid, uuid)') is null then execute replace(pg_get_functiondef('ops.fn_crosses(uuid, uuid, uuid, uuid)'::regprocedure), 'FUNCTION ops.fn_crosses', 'FUNCTION t.fn_crosses'); end if;
+  execute format('create or replace function ops.fn_crosses(p_tenant uuid, p_party uuid, p_own_site uuid default null, p_party_site uuid default null) returns boolean language sql stable security definer set search_path to '''' as %L',
+    case when p_on then 'select null::boolean' else 'select t.fn_crosses(p_tenant, p_party, p_own_site, p_party_site)' end);
+  -- a booking waits until somebody said where both sides are (docs/adr/0084); here every one of them is on the mainland
+  if p_on then update core.organization_partners set customs_area = 'DOMESTIC' where customs_area is null; end if; end $$;
 select t.both_ways(true);
 revoke all on function t.both_ways(boolean) from public;
 grant all on t.erp_key to public;
@@ -235,7 +238,7 @@ select t.refused('orders and customs', 'goods that are on no order line of the s
 select t.refused('orders and customs', 'nor under an order that lost its approval', t.dec('TD-3', 'T-FG', jsonb_build_object('shipment_id', t.id('T-S2'))), 'on hold');
 do $$ begin perform t.do(t.dec('TD-4', 'T-RAW', jsonb_build_object('shipment_id', t.id('E-S1')))); end $$;
 select t.ok('orders and customs', 'the goods of an approved order line are', (select status = 'LODGED' from cst.declaration where declaration_no = 'TD-4'));
-select t.refused('orders and customs', 'other goods do not slip into it later', (select format('select public.fn_cst_declaration_save(%L)', jsonb_set(g, '{lines}', (g -> 'lines') || jsonb_build_array((g #> '{lines,0}') - 'id' || '{"item_code": "T-FG"}'))) from (select public.fn_cst_declaration_get(t.decl('TD-4')) as g) x), 'Line 2: these goods are on no order line');
+select t.refused('orders and customs', 'other goods do not slip into it later', (select format('select public.fn_cst_declaration_save(%L)', jsonb_set(g, '{lines}', (g -> 'lines') || jsonb_build_array((g #> '{lines,0}') - 'id' || '{"item_code": "T-FG"}'))) from (select public.fn_cst_declaration_get(t.decl('TD-4')) as g) x), 'only with a correction');
 select t.refused('orders and customs', 'an old date makes no history of a new declaration', t.dec('TD-5', 'T-RAW', jsonb_build_object('lodged_at', current_date - 40)), 'under an approved order');
 select t.refused('orders and customs', 'goods go out only as goods sold', t.dec_out('TX-1', 'C-LOC'), 'under an approved order');
 select t.ok('orders and customs', 'goods refused for good go back under their case', (select count(*) > 0 from cst.quality_rejection q where q.item_code = 'C-MAT' and q.final_on is not null and q.return_ref is not null));

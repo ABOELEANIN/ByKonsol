@@ -40,6 +40,9 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub', t.id(k), 'role', 'authenticated', 'aal', 'aal2')::text, false);
   perform set_config('request.jwt.claim.sub', t.id(k)::text, false);
 end $$;
+-- a module of my organization that is off, also while it has open work (public.fn_module_save would refuse)
+create function t.switched_off(code text) returns void language sql security definer as $$
+  update public.organization_module_settings set enabled = false where organization_id = public.current_tenant_id() and module_code::text = code $$;
 
 -- Reference lists
 set session_replication_role = replica;

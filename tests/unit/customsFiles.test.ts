@@ -13,6 +13,7 @@ import {
   eventName,
   factOptions,
   itemFields,
+  firstPurpose,
   movementOf,
   notGone,
   purposeOptions,
@@ -27,12 +28,22 @@ import {
   type Route,
   type State,
 } from '@/features/clearance/lib/files'
+import {
+  boxState,
+  boxSteps,
+  isDeclared,
+  standOf,
+  type Box,
+  type Declared,
+  type Whole,
+} from '@/features/clearance/lib/whole'
 import * as words from '@/features/clearance/lib/words'
 
 const listed: Listed = {
   ...{ id: 'f1', shipment_id: 's1', reference: 'DEMO-FIN-FCL-0001', part_no: 1, parts: 2, flow: 'FIN', mode: 'OFR' },
   ...{ route: null, purpose: null, verdict: null, state: 'QUESTION', holds: 0, opened_on: '2026-12-01', days: 3 },
   ...{ eta: null, due_on: '2026-12-02', owner: null, office: null, next: null, open_items: 0 },
+  ...{ no: 'CST-00001', declared: 2, released: 1, goods_left: false, unplaced: 1 },
 }
 const HOME: Home = {
   ...{ organization: 'o1', may_approve: true, may_prepare: true, people: [{ id: 'u1', name: 'Mona' }] },
@@ -56,7 +67,7 @@ const none = {
 }
 const FILE: CustomsFile = {
   ...{ state: 'QUESTION', facts: none, routes: [], items: [], events: [], reports: [], declarations: [], papers: [] },
-  ...{ rules_changed: false, modules: [] },
+  ...{ rules_changed: false, modules: [], checks: [] },
   file: {
     ...{ id: 'f1', shipment_id: 's1', reference: 'DEMO-FIN-FCL-0001', part_no: 1, covers: null, from_place: null },
     ...{ to_place: null, use_code: null, earlier: null, earlier_ref: null, purpose: null, route: null, verdict: null },
@@ -115,6 +126,43 @@ describe('the list', () => {
   })
 })
 
+describe('checked by Customs', () => {
+  const check = { subject: 's', title: null, detail: null, print: 'p1', why: null, by: null, on: null }
+  it('confirms a number, and sends a paper back only with a reason', async () => {
+    await open({
+      checks: [
+        { ...check, kind: 'INVOICE', title: 'INV-7', state: 'OPEN' },
+        { ...check, kind: 'ACID', title: '1000000000000000001', state: 'CHANGED', by: 'Mona', on: '2026-12-05' },
+      ],
+    })
+    await page.press('CHECKED BY CUSTOMS')
+    expect(page.text()).toContain('Changed since the check')
+    await page.press('SEND BACK')
+    await page.type('Weights are missing', '[aria-label="Reason"]')
+    await page.press('SEND BACK')
+    expect(sent('fn_data_check_save')).toEqual({
+      p: { id: 'f1', kind: 'INVOICE', subject: 's', print: 'p1', ok: false, why: 'Weights are missing' },
+    })
+    await page.press('CONFIRM')
+    expect(sent('fn_data_check_save')).toMatchObject({ p: { ok: true } })
+  })
+  it('decides the HS code: a confirmed one waits for another code', async () => {
+    await open({ checks: [{ ...check, kind: 'HS', title: 'SHIRT', detail: '610910', state: 'OK', by: 'Mona' }] })
+    await page.press('CHECKED BY CUSTOMS')
+    expect(page.button('CONFIRM')).toHaveProperty('disabled', true)
+    await page.type('6109', '[aria-label="HS code of the goods"]')
+    expect(page.button('CONFIRM')).toHaveProperty('disabled', true)
+    await page.type('610990', '[aria-label="HS code of the goods"]')
+    await page.press('CONFIRM')
+    expect(sent('fn_data_check_save')).toMatchObject({ p: { kind: 'HS', ok: true, hs: '610990' } })
+  })
+  it('says that nothing is there to check', async () => {
+    await open({})
+    await page.press('CHECKED BY CUSTOMS')
+    expect(page.text()).toContain('This shipment has no data to check yet.')
+  })
+})
+
 describe('the movement and the route', () => {
   it('asks the first question and sends unknown as unknown, never as no', async () => {
     await open({})
@@ -126,6 +174,15 @@ describe('the movement and the route', () => {
     })
     const yes = { ...movementOf({ ...FILE, file: { ...FILE.file, earlier: true, earlier_ref: 'D-1' } }) }
     expect(sentMovement(yes)).toMatchObject({ earlier: true, earlier_ref: 'D-1' })
+  })
+  it('opens with the purpose that the capacity of the shipment proposes', () => {
+    const file = { ...FILE, capacity: { code: 'IPD', purposes: ['IP02'] } }
+    const options = [{ code: 'IP01' }, { code: 'IP02' }]
+    expect(firstPurpose(file, 'IM01', options)).toBe('IP02')
+    expect(firstPurpose(file, 'IM01', [{ code: 'IP01' }])).toBeNull()
+    expect(firstPurpose({ ...FILE, capacity: null }, 'IM01', options)).toBeNull()
+    const taken = { ...file, file: { ...FILE.file, route: 'IM01', purpose: 'IP01' } }
+    expect(firstPurpose(taken, 'IM01', options)).toBe('IP01')
   })
   it('takes a route only with a purpose, and shows the answer of the rules beside it', async () => {
     await open({ file: answered, routes: [route] })
@@ -253,6 +310,104 @@ describe('the work on a file', () => {
     const links = [...page.at.querySelectorAll('a')].map(a => a.getAttribute('href'))
     expect(links).toEqual(['/customs/landed-cost'])
     expect(page.text()).toContain('Switched off in the settings')
+  })
+})
+
+describe('the whole file of the shipment', () => {
+  const box: Box = {
+    ...{ no: 'TSTU1000003', size: '40HC', arrived: null, left: null, waits_at: null, waits_name: null },
+    ...{ waits_until: null, why: 'NOT_DECLARED', declared: false, early: null },
+  }
+  const declared: Declared = {
+    ...{ id: 'd1', no: 'D-1', type: 'ICD', regime: 'HOME_USE', status: 'RELEASED', part: 'f1', filed_by: 'MANUAL' },
+    ...{ reason: 'Left in transit', paper: 'icd.pdf', currency: 'USD', value: 4000, containers: ['TSTU1000003'] },
+  }
+  const WHOLE: Whole = {
+    ...{ no: 'CST-00001', n: 2, released: 1, goods_left: true, done: false, asked: null, rest: null },
+    parts: [
+      { id: 'f1', no: 1, covers: null, route: 'IM01', state: 'LEFT' },
+      { id: 'f2', no: 2, covers: 'Second container', route: null, state: 'QUESTION' },
+    ],
+    declarations: [declared, { ...declared, id: 'd2', no: null, part: null, filed_by: null, reason: null }],
+    goods: [
+      { id: 'l1', item: 'CEMENT', name: 'Cement', quantity: 20, uom: 'TNE', regime: 'HOME_USE', basis: 'PLAIN' },
+      { id: 'l2', item: 'CRANE', name: 'Crane', quantity: 1, uom: 'PCE', regime: 'TEMP_IMPORT', basis: 'CLASS' },
+    ],
+    containers: [box, { ...box, no: 'TSTU1000019', arrived: '2026-12-05', why: 'NOT_RELEASED', declared: true }],
+  }
+  const openWhole = async (whole: Partial<Whole> = {}) => {
+    await open({ whole: { ...WHOLE, ...whole } })
+    await page.press('WHOLE FILE')
+  }
+
+  it('says how far customs is, in one sentence', () => {
+    const at = { n: 3, released: 2, goods_left: false, done: false }
+    expect(standOf(at)).toBe('Partly released: 2 of 3')
+    expect(standOf({ ...at, released: 3, goods_left: true })).toContain('goods are left')
+    expect(standOf({ ...at, released: 0 })).toBe('Not released yet')
+    expect(standOf({ ...at, n: 0 })).toBe('No declaration yet')
+    expect(standOf({ ...at, released: 3, done: true })).toBe('All declarations are released')
+    expect(isDeclared({ declared: 0, released: 0, goods_left: false })).toBe(false)
+  })
+  it('shows the number, and a declaration gets its part from a person', async () => {
+    await openWhole()
+    expect(page.text()).toContain('CST-00001')
+    expect(page.text()).toContain('Left in transit · icd.pdf')
+    const parts = [...page.at.querySelectorAll<HTMLSelectElement>('select[aria-label="PART OF THE FILE"]')]
+    expect(parts.map(x => x.value)).toEqual(['f1', ''])
+    await page.type('f2', 'select[aria-label="PART OF THE FILE"]')
+    expect(sent('fn_file_whole_save')).toEqual({ p: { id: 'f1', action: 'PART', declaration: 'd1', part: 'f2' } })
+  })
+  it('proposes one declaration for each regime of the goods that are left', async () => {
+    await openWhole()
+    const starts = [...page.at.querySelectorAll('a')]
+      .map(a => a.getAttribute('href'))
+      .filter(h => h?.includes('regime'))
+    expect(starts).toEqual(['/customs?shipment=s1&regime=HOME_USE', '/customs?shipment=s1&regime=TEMP_IMPORT'])
+    await page.press('THESE GOODS NEVER COME')
+    expect(page.button('SAVE')).toHaveProperty('disabled', true)
+    await page.fill('WHY THEY NEVER COME TO CUSTOMS', 'Lost at sea')
+    await page.fill('PAPER OR FILE NAME', 'P-1')
+    await page.press('SAVE')
+    expect(sent('fn_file_whole_save')).toEqual({
+      p: { id: 'f1', action: 'REST', reason: 'Lost at sea', paper: 'P-1' },
+    })
+  })
+  it('takes goods that never come back onto the list', async () => {
+    await openWhole({ rest: { reason: 'Lost at sea', paper: 'P-1', on: '2026-12-09', by: 'Mona' }, goods: [] })
+    expect(page.text()).toContain('Lost at sea · P-1 · 2026-12-09 · Mona')
+    await page.press('TAKE THIS BACK')
+    expect(sent('fn_file_whole_save')).toEqual({ p: { id: 'f1', action: 'REST_BACK' } })
+  })
+  it('a container leaves with a paper of customs before its release', async () => {
+    await openWhole({ containers: [WHOLE.containers[1]] })
+    expect(page.text()).toContain('Waits for the release')
+    await page.press('LET IT LEAVE EARLIER')
+    await page.fill('WHY IT MAY LEAVE EARLIER', 'Cold goods')
+    await page.fill('PAPER OR FILE NAME', 'C-1')
+    await page.press('SAVE')
+    expect(sent('fn_file_whole_save')).toEqual({
+      p: { id: 'f1', action: 'EARLY', container: 'TSTU1000019', reason: 'Cold goods', paper: 'C-1' },
+    })
+  })
+  it('a container that waits in another port comes back to the list', async () => {
+    const waits = { ...box, waits_at: 'GRPIR', waits_name: 'Piraeus', waits_until: '2026-12-20' }
+    await openWhole({ containers: [waits] })
+    expect(page.text()).toContain('Piraeus · 2026-12-20')
+    await page.press('NOT WAITING ANY MORE')
+    expect(sent('fn_file_whole_save')).toEqual({
+      p: { id: 'f1', action: 'WAITS_BACK', container: 'TSTU1000003' },
+    })
+  })
+  it('offers a container only what can still happen', () => {
+    const steps = (b: Partial<Box>) => boxSteps({ ...box, ...b }).map(s => s.action)
+    expect(steps({})).toEqual(['WAITS', 'EARLY'])
+    expect(steps({ waits_at: 'GRPIR', why: null })).toEqual(['WAITS_BACK'])
+    expect(steps({ arrived: '2026-12-05', early: { reason: 'a', paper: 'b' } })).toEqual(['EARLY_BACK'])
+    expect(steps({ left: '2026-12-06' })).toEqual([])
+    expect(boxState({ ...box, left: '2026-12-06' })).toBe('Left customs')
+    expect(boxState({ ...box, early: { reason: 'a', paper: 'b' } })).toContain('paper of customs')
+    expect(boxState({ ...box, why: null })).toBe('May leave')
   })
 })
 

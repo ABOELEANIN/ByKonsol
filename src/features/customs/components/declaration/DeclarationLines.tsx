@@ -18,15 +18,21 @@ import { hsCell, numTd, selStyle, textCell } from '../customsCells'
 import { useSources } from '../../hooks/useSources'
 import { sourced } from '../../lib/sources'
 import { Chain } from './Chain'
+import { ContainersOf } from './ContainersOf'
+import { LineClearance } from './LineClearance'
 import { LinkedInvoiceLines } from './LinkedInvoiceLines'
 import { SourceGrid } from './SourceGrid'
 import { Sign } from '@/shared/ui/Sign'
 
 const SOURCED = { NONE: ['CHOOSE', C.amber], ALL: ['CHOSEN', C.green], DIFFERS: ['DIFFERS', C.red] } as const
 
+const Unconfirmed = ({ on }: { on: boolean }) =>
+  on && <div style={{ fontSize: 11, color: C.amber }}>Treatment not confirmed</div>
+
 function LineRow({
   l,
   i,
+  isEcd,
   findHs,
   set,
   onOpen,
@@ -34,6 +40,7 @@ function LineRow({
 }: {
   l: Line
   i: number
+  isEcd: boolean
   findHs: (text: string) => void
   set: (part: Partial<Line>) => void
   onOpen: () => void
@@ -44,7 +51,7 @@ function LineRow({
   return (
     <tr>
       <Td style={{ fontFamily: mono, fontSize: 12 }}>{i + 1}</Td>
-      <Td>{hsCell(findHs, l.hs_code, v => set({ hs_code: v }), l.hs_desc || '')}</Td>
+      <Td>{hsCell(findHs, l.hs_code, v => set({ hs_code: v }), l.hs_desc || '', 'HS CODE')}</Td>
       <Td>
         <Btn small variant="ghost" color={SOURCED[from][1]} onClick={() => onOpen()}>
           {SOURCED[from][0]}
@@ -52,14 +59,22 @@ function LineRow({
         <div translate="no" style={{ fontFamily: mono, fontSize: 11, color: C.sec }}>
           {l.item_code}
         </div>
+        <Unconfirmed on={!isEcd && !l.treatment} />
       </Td>
-      <Td>{textCell(l.description, v => set({ description: v }), 170)}</Td>
-      <Td>{textCell(l.origin_country, v => set({ origin_country: v.toUpperCase().slice(0, 2) }), 46, 'CN')}</Td>
-      <Td>{textCell(l.quantity, v => set({ quantity: v }), 70)}</Td>
-      <Td>{textCell(l.uom, v => set({ uom: v.toUpperCase() }), 56, 'KGM')}</Td>
-      <Td>{textCell(l.customs_value, v => set({ customs_value: v }), 100)}</Td>
+      <Td>{textCell(l.description, v => set({ description: v }), 170, '', exo, 'DESCRIPTION')}</Td>
       <Td>
-        <select value={l.preference || 'NONE'} onChange={e => set({ preference: e.target.value })} style={selStyle}>
+        {textCell(l.origin_country, v => set({ origin_country: v.toUpperCase().slice(0, 2) }), 46, 'CN', exo, 'ORIGIN')}
+      </Td>
+      <Td>{textCell(l.quantity, v => set({ quantity: v }), 70, '', exo, 'QTY')}</Td>
+      <Td>{textCell(l.uom, v => set({ uom: v.toUpperCase() }), 56, 'KGM', exo, 'UNIT')}</Td>
+      <Td>{textCell(l.customs_value, v => set({ customs_value: v }), 100, '', exo, 'CUSTOMS VALUE')}</Td>
+      <Td>
+        <select
+          aria-label="PREFERENCE"
+          value={l.preference || 'NONE'}
+          onChange={e => set({ preference: e.target.value })}
+          style={selStyle}
+        >
           {PREFS.map(p => (
             <option key={p.value} value={p.value}>
               {p.label}
@@ -75,7 +90,7 @@ function LineRow({
       <Td style={numTd}>{taxOf(l, 'DUTY') != null ? money(taxOf(l, 'DUTY')) : ''}</Td>
       <Td style={numTd}>{taxOf(l, 'VAT') != null ? money(taxOf(l, 'VAT')) : ''}</Td>
       <Td>
-        <Btn small variant="ghost" color={C.red} onClick={onRemove}>
+        <Btn small variant="ghost" color={C.red} onClick={onRemove} title="REMOVE">
           ✕
         </Btn>
       </Td>
@@ -109,9 +124,10 @@ export function DeclarationLines({ m, dec, change }: { m: Customs; dec: Dec; cha
   }
   return (
     <>
+      <ContainersOf all={sources.containers} dec={dec} change={change} />
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '16px 0 8px' }}>
         <span style={{ fontFamily: mono, fontSize: 12, color: C.faint, flex: 1 }}>LINES</span>
-        <select value="" onChange={e => addFrom(e.target.value)} style={selStyle}>
+        <select aria-label="INVOICE LINES" value="" onChange={e => addFrom(e.target.value)} style={selStyle}>
           <option value="">{isEcd ? 'Add lines from a sales invoice…' : 'Add lines from a purchase invoice…'}</option>
           {invoices.map(o => (
             <option key={o.value} value={o.value}>
@@ -149,6 +165,7 @@ export function DeclarationLines({ m, dec, change }: { m: Customs; dec: Dec; cha
                 <LineRow
                   l={l}
                   i={i}
+                  isEcd={isEcd}
                   findHs={m.hs.find}
                   set={part => change(d => withLine(d, i, part))}
                   onOpen={() => setOpen(open === i ? null : i)}
@@ -168,6 +185,7 @@ export function DeclarationLines({ m, dec, change }: { m: Customs; dec: Dec; cha
                         borderBottom: `1px solid ${C.border}`,
                       }}
                     >
+                      {!isEcd && <LineClearance line={l} set={part => change(d => withLine(d, i, part))} />}
                       <SourceGrid line={l} i={i} s={sources} change={change} />
                       {l.id && <Chain key={l.id} m={m} line={l.id} />}
                       <LinkedInvoiceLines line={l} i={i} isEcd={isEcd} pick={pick} change={change} />

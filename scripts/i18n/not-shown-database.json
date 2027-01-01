@@ -275,6 +275,12 @@
   "codes of the steps of a service provider; the screen says them in words (src/features/providers/lib/provider.ts)": {
     "texts": ["BILL SENT", "PAPERS RECEIVED", "DELIVERY ORDER"]
   },
+  "codes of how well a module fits an organization; the screen says them in words (src/features/customs/components/Compliance.tsx)": {
+    "texts": ["CORE", "TRADER", "OUTSIDE"]
+  },
+  "codes of the registers a capacity asks for; the screen says them in words (src/features/company/lib/companyProfile.ts)": {
+    "texts": ["IMPORTERS", "EXPORTERS"]
+  },
   "how a day and an hour are written": {
     "texts": ["DD Mon HH24:MI", "DD Mon YYYY", "DD Mon YYYY, HH24:MI"]
   },

@@ -48,8 +48,8 @@ verdict $r 'no row that was there is gone or changed without a reason that is wr
 echo "lines declared before the control of quantities: organization | result | lines"
 ask -d "$DB" -c "select o.legal_name_en, b.result, count(*) from cst.declaration_line_before b join core.organizations o on o.organization_id = b.tenant_id group by 1, 2 order by 1, 2"
 
-# A bucket and a job of the tests, and a rule that 49_industrial_development.sql takes away to try an old record
-LEFT='[|] (copy-test|t-job|declaration\.declaration_link_when_lodged) [|]'
+# A bucket and a job of the tests
+LEFT='[|] (copy-test|t-job) [|]'
 # Tables, columns, functions, policies, rights: one line each, without what the tests brought in (t) and this script (upg)
 structure() { { echo 'set search_path = pg_catalog;'; cat supabase/schema/fingerprint.sql; } | ask -d "$1" | awk -F ' [|] ' '$2 != "t" && $2 != "upg"' | grep -vE "$LEFT" | sort; }
 same() { if [ -s "$1" ] && cmp -s "$1" "$2"; then echo 0; else echo 1; fi; }

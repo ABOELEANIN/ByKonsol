@@ -4,8 +4,10 @@ import { CustomsClient } from '@/features/customs'
 
 // CUSTOMS (20 Dec 2026): import (ICD) and export (ECD) customs declarations + commercial invoices of the signed-in company.
 // Shown only while the company's Logistics Manager has Customs switched ON in Settings.
-type Asked = { shipment?: string | string[]; declaration?: string | string[] }
+type Asked = { shipment?: string | string[]; declaration?: string | string[]; regime?: string | string[] }
 const one = (v?: string | string[]) => (typeof v === 'string' && /^[0-9a-f-]{36}$/.test(v) ? v : undefined)
+
+const code = (v?: string | string[]) => (typeof v === 'string' && /^[A-Z_]{2,20}$/.test(v) ? v : undefined)
 
 export default async function CustomsPage(props: { searchParams: Promise<Asked> }) {
   const [me, asked] = await Promise.all([getMe(), props.searchParams])
@@ -33,7 +35,7 @@ export default async function CustomsPage(props: { searchParams: Promise<Asked> 
   return (
     <CustomsClient
       companyName={me.organization_name}
-      opened={{ shipment: one(asked.shipment), declaration: one(asked.declaration) }}
+      opened={{ shipment: one(asked.shipment), declaration: one(asked.declaration), regime: code(asked.regime) }}
     />
   )
 }

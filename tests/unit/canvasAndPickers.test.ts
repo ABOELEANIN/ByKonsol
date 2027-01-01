@@ -443,6 +443,7 @@ describe('a new external organization', () => {
     expect(p.text()).toContain('Found on MyLogistics: North Mills')
     expect((p.box('Legal name') as HTMLInputElement).disabled).toBe(true)
     await p.fill('Alias', 'North')
+    await p.fill('MAINLAND OR ZONE', 'DOMESTIC')
     await p.press('role BNK · Portal Team only')
     await p.press('Save')
     // the database finds the organization by its tax ID; its type is not changed from here
@@ -461,6 +462,7 @@ describe('a new external organization', () => {
     expect((p.box('Tax ID') as HTMLInputElement).disabled).toBe(true)
     await p.fill('Local legal name', 'بنك الجنوب')
     await p.fill('External organization code', 'SB')
+    await p.fill('MAINLAND OR ZONE', 'DOMESTIC')
     await p.press('Request external organization')
     expect(flash).toHaveBeenLastCalledWith('Request sent for approval')
   })

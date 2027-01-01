@@ -1,5 +1,6 @@
 'use client'
 // Report "Overview": the totals, the shipments of each type and those started per month.
+import { useModulesOff } from '@/features/company/features'
 import { C, Empty, Panel, mono } from '@/shared/ui/kit'
 import type { Rep } from '../data/reports'
 import { MODULES } from '../lib/format'
@@ -23,7 +24,10 @@ function Tile({ label, value, sub, color = C.text }: { label: string; value: str
   )
 }
 
+const totalOf = (rep: Rep, code: string) => rep.by_module.find(x => x.module === code)?.total || 0
+
 export default function Overview({ rep, test }: { rep: Rep; test: boolean }) {
+  const off = useModulesOff()
   const s = rep.summary
   const maxMonth = Math.max(1, ...rep.by_month.map(m => m.created))
   const maxMod = Math.max(1, ...rep.by_module.map(m => m.total))
@@ -49,9 +53,9 @@ export default function Overview({ rep, test }: { rep: Rep; test: boolean }) {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(340px,1fr))', gap: 16 }}>
         <Panel title="BY SHIPMENT TYPE">
           <div style={{ padding: 16, display: 'grid', gap: 10 }}>
-            {MODULES.map(m => {
+            {MODULES.filter(m => !off.includes(m.code) || totalOf(rep, m.code)).map(m => {
               const r = rep.by_module.find(x => x.module === m.code)
-              const tot = r?.total || 0
+              const tot = totalOf(rep, m.code)
               return (
                 <div
                   key={m.code}

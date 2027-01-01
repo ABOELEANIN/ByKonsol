@@ -66,7 +66,7 @@ select t.as_person('platform');
 reset role;
 insert into public.organization_order_settings (organization_id, ext_mode) values (t.id('NILE'), 'SOURCE') on conflict (organization_id) do update set ext_mode = 'SOURCE';
 set role authenticated;
-select t.refused('entry settings', 'an external organization by hand', format('select public.fn_pv2_save_partner(%L)', jsonb_build_object('tenant_id', t.id('NILE'), 'name', 'Hand', 'country', 'EG', 'roles', '["VND"]'::jsonb)), 'read from a source only');
+select t.refused('entry settings', 'an external organization by hand', format('select public.fn_pv2_save_partner(%L)', jsonb_build_object('tenant_id', t.id('NILE'), 'name', 'Hand', 'country', 'EG', 'area', 'DOMESTIC', 'roles', '["VND"]'::jsonb)), 'read from a source only');
 select t.refused('entry settings', 'nor from its form', format('select public.fn_request_stakeholder(''Hand'', ''100000077'', ''EG'', ''VENDOR'', null, null, %L)', t.id('NILE')), 'read from a source only');
 create temp table ext as select t.exts('[{"name": "Entry Mill", "country": "EG", "tax": "100-000-055", "roles": ["VND"], "partner_code": "EM-1"}, {"name": "No Tax", "country": "EG", "roles": ["CUS"]}, {"name": "No Role", "country": "EG"}, {"name": "No Country", "roles": ["VND"]}, {"name": "Odd", "country": "EG", "roles": ["ODD"]}]') x;
 select t.ok('entry settings', 'a file adds external organizations', x -> 0 = '{"code": "EM-1", "done": "ADDED"}' and x -> 1 ->> 'done' = 'ADDED' and x -> 2 ->> 'error' like 'Choose an external%' and x -> 3 ->> 'error' = 'Country is required' and x -> 4 ->> 'error' like 'Unknown external%', x::text) from ext;

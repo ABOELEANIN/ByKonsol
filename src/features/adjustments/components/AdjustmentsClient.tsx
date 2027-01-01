@@ -1,15 +1,19 @@
 'use client'
+import dynamic from 'next/dynamic'
 import { PageHeader, useToast } from '@/shared/ui/kit'
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { Tabs } from '@/shared/ui/register'
 import { useAdjustments, type Loaded, type Tab } from '../hooks/useAdjustments'
 import { AdjustmentForm, StepForm } from './AdjustmentForms'
 import { AdjustmentsList } from './AdjustmentsList'
-import { AdjustmentWindow } from './AdjustmentWindow'
-import { BooksTab } from './BooksTab'
 import { RateForm, RatesTab } from './RatesTab'
-import { SumsTab } from './SumsTab'
 import { WaitingTab } from './WaitingTab'
+
+// One adjustment, and the tabs that are opened less often, are fetched when they are needed
+const loading = () => null
+const AdjustmentWindow = dynamic(() => import('./AdjustmentWindow').then(m => m.AdjustmentWindow), { loading })
+const BooksTab = dynamic(() => import('./BooksTab').then(m => m.BooksTab), { loading })
+const SumsTab = dynamic(() => import('./SumsTab').then(m => m.SumsTab), { loading })
 
 const TABS: [Tab, string][] = [
   ['LIST', 'ADJUSTMENTS'],

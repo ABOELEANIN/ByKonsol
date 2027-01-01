@@ -48,14 +48,32 @@ export type Party = {
   name: string | null
   orders: number
   lines: number
-  /** Foreign (FIN, FOU) or local (LIN, LOU), never both; empty when a country is not known */
+  /** The goods cross the customs border (FIN, FOU) or stay on the mainland (LIN, LOU), never both; empty when a country is not known */
   foreign?: boolean | null
+  /** The kind of shipment for it is switched off for the organization of the orders */
+  off?: boolean
 }
-export type StartChoices = Record<OrderKind, { may: boolean; parties: Party[] }>
+export type StartChoices = Record<OrderKind, { may: boolean; parties: Party[] }> & {
+  /** The capacities of the own organization for goods that cross the customs border (docs/adr/0083) */
+  capacities?: Partial<Record<string, string[]>> | null
+  /** The own sites, only when they are not all in the same area (docs/adr/0084) */
+  sites?: { id: string; name: string; area: string }[] | null
+}
 const isAbroad = (module: string) => module === 'FIN' || module === 'FOU'
-/** The vendors or customers of one kind of shipment: the foreign ones for FIN and FOU, the local ones for LIN and LOU */
+/** The vendors or customers of one kind of shipment: those abroad or in a zone for FIN and FOU, those on the mainland for LIN and LOU */
 export const partiesOf = (choices: StartChoices | null, module: string): Party[] =>
-  (choices?.[kindOf(module)].parties ?? []).filter(p => (p.foreign ?? isAbroad(module)) === isAbroad(module))
+  (choices?.[kindOf(module)].parties ?? []).filter(p => !p.off && (p.foreign ?? isAbroad(module)) === isAbroad(module))
+export const MODULES = ['FOU', 'FIN', 'LOU', 'LIN']
+/** The kinds of shipment with this vendor or customer, the one that is open first */
+export const modulesWith = (choices: StartChoices | null, kind: string, party: string) =>
+  [kind, ...MODULES.filter(m => kindOf(m) === kindOf(kind))].filter(m =>
+    partiesOf(choices, m).some(p => p.id === party),
+  )
+/** The capacities to choose from; with one or none there is nothing to choose */
+export const capacitiesOf = (choices: StartChoices | null, module: string) => {
+  const fit = choices?.capacities?.[module] ?? []
+  return fit.length > 1 ? fit : []
+}
 /** How many lines one shipment takes when it is created */
 export const MOST_LINES = 500
 
@@ -169,6 +187,11 @@ export type Goods = {
   incidents: number
   holds: Hold[]
   lines: GoodsLine[]
+  /** On a return: the shipment the goods came with (docs/adr/0086) */
+  return_of: { id: string; ref: string; why: string } | null
+  /** The returns of this shipment */
+  returns?: { id: string; ref: string; status: string; why: string }[]
+  can_return: boolean
 }
 
 // public.fn_movement_incidents

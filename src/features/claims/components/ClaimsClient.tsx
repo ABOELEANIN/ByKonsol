@@ -13,6 +13,7 @@ import { StepWindow } from './StepWindow'
 
 // Tabs that are opened less often are fetched when somebody opens them. Without `loading` the tab before would stay in view.
 const loading = () => null
+const Drawback = dynamic(() => import('./Drawback').then(m => m.Drawback), { loading })
 const Extensions = dynamic(() => import('./Extensions').then(m => m.Extensions), { loading })
 const Forecast = dynamic(() => import('./Forecast').then(m => m.Forecast), { loading })
 const Machinery = dynamic(() => import('./Machinery').then(m => m.Machinery), { loading })
@@ -29,6 +30,7 @@ const TABS: [Tab, string][] = [
   ['GUARANTEES', 'GUARANTEES'],
   ['CLAIMS', 'CLAIMS'],
   ['PAID', 'PAID DUTY'],
+  ['DRAWBACK', 'DRAWBACK ENTITLEMENTS'],
   ['REFUSED', 'REFUSED GOODS'],
   ['RETURNS', 'EXPORTED AGAIN'],
   ['EXTENSIONS', 'EXTRA MONTHS'],
@@ -44,6 +46,7 @@ type Part = { m: Claims; home: Home; flash: (msg: string, ok?: boolean) => void 
 
 /** The tabs that read their own list when they are opened */
 function OwnList({ m, home, flash }: Part) {
+  if (m.tab === 'DRAWBACK') return <Drawback on={home.on.DRW} flash={flash} after={() => void m.load()} />
   if (m.tab === 'REFUSED') return <RefusedGoods flash={flash} after={() => void m.load()} />
   if (m.tab === 'RETURNS') return <ReturnedGoods on={home.on.DRW} flash={flash} after={() => void m.load()} />
   if (m.tab === 'EXTENSIONS') return <Extensions flash={flash} after={() => void m.load()} />
@@ -71,9 +74,9 @@ function Content({ m, home, flash }: Part) {
 }
 
 /** GUARANTEES & CLAIMS: what customs holds, what customs owes, and by when something has to be done */
-export function ClaimsClient() {
+export function ClaimsClient({ tab }: { tab?: string }) {
   const { flash, node } = useToast()
-  const m = useClaims(flash)
+  const m = useClaims(flash, TABS.find(([code]) => code === tab)?.[0])
   return (
     <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
       <PageHeader

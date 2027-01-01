@@ -1297,3 +1297,259 @@ Answer the invoice of a service provider | again | provider invoices: accepted o
 Answer the invoice of a service provider | breaks off halfway | halfway: accept an invoice of a provider: nothing of it stays
 Answer the invoice of a service provider | works afterwards | afterwards: accept an invoice of a provider
 Answer the invoice of a service provider | history | who did it: accept an invoice of a provider
+Bring local goods into stock | works | stock by lot: 95 are usable and 5 stand in quarantine under that lot number
+Bring local goods into stock | wrong input | stock by lot: less than was unloaded
+Bring local goods into stock | no right | no right: Purchasing brings goods into stock
+Bring local goods into stock | two at once | two at once: one receipt brings the goods into stock once
+Bring local goods into stock | again | again: the same receipt sent twice changes the stock once
+Bring local goods into stock | breaks off halfway | halfway: bring local goods into stock: nothing of it stays
+Bring local goods into stock | works afterwards | afterwards: bring local goods into stock
+Bring local goods into stock | history | who did it: bring local goods into stock
+Enter opening stock | works | stock by lot: opening stock of 100 with 40 loaded leaves 60, also of goods with serial numbers
+Enter opening stock | wrong input | stock by lot: opening stock without a paper
+Enter opening stock | no right | no right: Purchasing enters opening stock
+Enter opening stock | two at once | two at once: the same opening stock counts once
+Enter opening stock | again | again: the same opening stock sent twice counts once
+Enter opening stock | breaks off halfway | halfway: enter opening stock: nothing of it stays
+Enter opening stock | works afterwards | afterwards: enter opening stock
+Enter opening stock | history | who did it: enter opening stock
+Correct the stock of a lot | works | stock by lot: seven are held back, and a count takes ten away
+Correct the stock of a lot | wrong input | stock by lot: a correction below nothing
+Correct the stock of a lot | no right | no right: Purchasing corrects a lot
+Correct the stock of a lot | two at once | two at once: two people never hold back more than there is
+Correct the stock of a lot | again | again: the same correction sent twice counts once
+Correct the stock of a lot | breaks off halfway | halfway: correct the stock of a lot: nothing of it stays
+Correct the stock of a lot | works afterwards | afterwards: correct the stock of a lot
+Correct the stock of a lot | history | who did it: correct the stock of a lot
+Record the local sale of goods under customs | works | stock by lot: recorded by customs, exactly that much is loaded
+Record the local sale of goods under customs | wrong input | stock by lot: more than waits for customs
+Record the local sale of goods under customs | no right | no right: the warehouse says that the duty is settled
+Record the local sale of goods under customs | two at once | two at once: customs never releases more of a lot than waits
+Record the local sale of goods under customs | again | again: the same record of customs sent twice counts once
+Record the local sale of goods under customs | breaks off halfway | halfway: record the local sale of goods under customs: nothing of it stays
+Record the local sale of goods under customs | works afterwards | afterwards: record the local sale of goods under customs
+Record the local sale of goods under customs | history | who did it: record the local sale of goods under customs
+Return goods of a shipment | works | returns: twelve are on their way back
+Return goods of a shipment | wrong input | returns: more than was unloaded
+Return goods of a shipment | no right | no right: Sales returns goods to a vendor
+Return goods of a shipment | two at once | two at once: two returns never exceed the shipment
+Return goods of a shipment | again | again: the same return sent twice counts once
+Return goods of a shipment | breaks off halfway | halfway: return goods: nothing of it stays
+Return goods of a shipment | works afterwards | afterwards: return goods
+Return goods of a shipment | history | who did it: return goods
+Check data of a shipment by Customs | works | data owners: Customs decides the HS code of the goods
+Check data of a shipment by Customs | wrong input | wrong input: Customs sends data back without a reason
+Check data of a shipment by Customs | no right | no right: the shipping coordinator confirms for Customs
+Check data of a shipment by Customs | two at once | two at once: two answers of Customs leave one check
+Check data of a shipment by Customs | again | again: the same number confirmed twice is one confirmation
+Check data of a shipment by Customs | breaks off halfway | halfway: check data: nothing of it stays
+Check data of a shipment by Customs | works afterwards | afterwards: check data
+Check data of a shipment by Customs | history | who did it: check data
+Leave declarations to the customs team | works | data owners: the page of the work roles says so
+Leave declarations to the customs team | wrong input | wrong input: the lock neither on nor off
+Leave declarations to the customs team | no right | no right: a customs person switches the lock
+Leave declarations to the customs team | two at once | two at once: two managers close the lock once
+Leave declarations to the customs team | again | again: the lock opened twice is open once
+Leave declarations to the customs team | breaks off halfway | halfway: leave declarations to customs: nothing of it stays
+Leave declarations to the customs team | works afterwards | afterwards: leave declarations to customs
+Leave declarations to the customs team | history | who did it: leave declarations to customs
+Enter a permit of an authority | works | permits: it is kept with its holder and days
+Enter a permit of an authority | wrong input | wrong input: a permit without its paper
+Enter a permit of an authority | no right | no right: an auditor enters a permit
+Enter a permit of an authority | two at once | two at once: two people enter the same permit once
+Enter a permit of an authority | again | again: the same permit entered twice
+Enter a permit of an authority | breaks off halfway | halfway: enter a permit: nothing of it stays
+Enter a permit of an authority | works afterwards | afterwards: enter a permit
+Enter a permit of an authority | history | who did it: enter a permit
+Approve goods with a permit | works | permits: three units have the approval of this authority and none of another
+Approve goods with a permit | wrong input | wrong input: more goods than the shipment has
+Approve goods with a permit | no right | no right: an auditor approves goods
+Approve goods with a permit | two at once | two at once: two people never approve more than there is
+Approve goods with a permit | again | again: the same goods approved twice count once
+Approve goods with a permit | breaks off halfway | halfway: approve goods: nothing of it stays
+Approve goods with a permit | works afterwards | afterwards: approve goods
+Approve goods with a permit | history | who did it: approve goods
+Take an approval back | works | permits: the goods wait for the approval again
+Take an approval back | wrong input | wrong input: an approval taken back without a reason
+Take an approval back | no right | no right: an auditor takes an approval back
+Take an approval back | two at once | two at once: two people take an approval back once
+Take an approval back | again | again: an approval taken back twice keeps the first reason
+Take an approval back | breaks off halfway | halfway: take an approval back: nothing of it stays
+Take an approval back | works afterwards | afterwards: take an approval back
+Take an approval back | history | who did it: take an approval back
+End a permit | works | permits: an ended permit covers nothing any more, and stands under finished
+End a permit | wrong input | wrong input: a permit ended without a reason
+End a permit | no right | no right: an auditor ends a permit
+End a permit | two at once | two at once: two people end a permit once
+End a permit | again | again: a permit ended twice keeps the first reason
+End a permit | breaks off halfway | halfway: end a permit: nothing of it stays
+End a permit | works afterwards | afterwards: end a permit
+End a permit | history | who did it: end a permit
+Write a customs rule | works | customs rules: a rule is kept as a draft with its number
+Write a customs rule | wrong input | wrong input: a rule without a legal source
+Write a customs rule | no right | no right: an auditor writes a rule
+Write a customs rule | two at once | two at once: two people write the same rule once
+Write a customs rule | again | again: the same rule written twice
+Write a customs rule | breaks off halfway | halfway: write a customs rule: nothing of it stays
+Write a customs rule | works afterwards | afterwards: write a customs rule
+Write a customs rule | history | who did it: write a customs rule
+Approve a customs rule | works | customs rules: an approved rule answers for the file
+Approve a customs rule | wrong input | wrong input: the Logistics Manager approves an own rule
+Approve a customs rule | no right | no right: a customs specialist approves a rule
+Approve a customs rule | two at once | two at once: two people approve a rule once
+Approve a customs rule | again | again: a rule approved twice keeps the first person
+Approve a customs rule | breaks off halfway | halfway: approve a customs rule: nothing of it stays
+Approve a customs rule | works afterwards | afterwards: approve a customs rule
+Approve a customs rule | history | who did it: approve a customs rule
+End a customs rule | works | customs rules: after the end of a version the one before it counts again
+End a customs rule | wrong input | wrong input: a rule ended without a reason
+End a customs rule | no right | no right: a customs specialist ends a rule
+End a customs rule | two at once | two at once: two people end a rule once
+End a customs rule | again | again: a rule ended twice keeps the first reason
+End a customs rule | breaks off halfway | halfway: end a customs rule: nothing of it stays
+End a customs rule | works afterwards | afterwards: end a customs rule
+End a customs rule | history | who did it: end a customs rule
+Keep the answer of the customs rules | works | customs rules: the answer is kept with the version that gave it
+Keep the answer of the customs rules | wrong input | wrong input: an answer for a file that is not there
+Keep the answer of the customs rules | no right | no right: an auditor keeps an answer
+Keep the answer of the customs rules | two at once | two at once: two people keep the same answer once
+Keep the answer of the customs rules | again | again: the same answer to the same facts is kept once
+Keep the answer of the customs rules | breaks off halfway | halfway: keep an answer: nothing of it stays
+Keep the answer of the customs rules | works afterwards | afterwards: keep an answer
+Keep the answer of the customs rules | history | who did it: keep an answer
+Say where a container waits | works | whole file: the container that stayed in another port shows the port and the new day
+Say where a container waits | wrong input | wrong input: a container left in a port that does not exist
+Say where a container waits | no right | no right: an auditor writes about a container
+Say where a container waits | two at once | two at once: two people write where a container waits once
+Say where a container waits | again | again: the same port written twice is one change
+Say where a container waits | breaks off halfway | halfway: say where a container waits: nothing of it stays
+Say where a container waits | works afterwards | afterwards: say where a container waits
+Say where a container waits | history | who did it: say where a container waits
+Let a container leave earlier | works | whole file: and it can be taken back while the container is here
+Let a container leave earlier | wrong input | wrong input: an earlier way out without its paper
+Let a container leave earlier | no right | no right: an auditor lets a container leave
+Let a container leave earlier | two at once | two at once: two people let a container leave earlier once
+Let a container leave earlier | again | again: the same container allowed twice keeps the first paper
+Let a container leave earlier | breaks off halfway | halfway: let a container leave earlier: nothing of it stays
+Let a container leave earlier | works afterwards | afterwards: let a container leave earlier
+Let a container leave earlier | history | who did it: let a container leave earlier
+Choose the part of a declaration | works | again: the same part chosen twice stays
+Choose the part of a declaration | wrong input | wrong input: a part of another shipment
+Choose the part of a declaration | no right | no right: an auditor chooses the part of a declaration
+Choose the part of a declaration | two at once | two at once: two people choose the part of a declaration once
+Choose the part of a declaration | again | again: the same part chosen twice stays
+Choose the part of a declaration | breaks off halfway | halfway: choose the part of a declaration: nothing of it stays
+Choose the part of a declaration | works afterwards | afterwards: choose the part of a declaration
+Choose the part of a declaration | history | who did it: choose the part of a declaration
+Leave out goods that never came | works | whole file: then the shipment is released
+Leave out goods that never came | wrong input | wrong input: goods left out while nothing is declared
+Leave out goods that never came | no right | no right: an auditor leaves goods out
+Leave out goods that never came | two at once | two at once: two people leave goods out once
+Leave out goods that never came | again | again: goods left out twice keep the first reason
+Leave out goods that never came | breaks off halfway | halfway: leave out goods that never came: nothing of it stays
+Leave out goods that never came | works afterwards | afterwards: leave out goods that never came
+Leave out goods that never came | history | who did it: leave out goods that never came
+Confirm the treatment of an import line | works | import clearance: who confirmed it stands beside it
+Confirm the treatment of an import line | wrong input | wrong input: a partial exemption without its share
+Confirm the treatment of an import line | no right | no right: an auditor confirms a treatment
+Confirm the treatment of an import line | two at once | two at once: two people confirm the treatment of a line once
+Confirm the treatment of an import line | again | again: the same treatment confirmed twice keeps its first moment
+Confirm the treatment of an import line | breaks off halfway | halfway: confirm the treatment of a line: nothing of it stays
+Confirm the treatment of an import line | works afterwards | afterwards: confirm the treatment of a line
+Confirm the treatment of an import line | history | who did it: confirm the treatment of a line
+Open an entitlement to drawback | works | works: an open entitlement leaves OPEN STEPS
+Open an entitlement to drawback | wrong input | wrong input: an entitlement to drawback without a payment
+Open an entitlement to drawback | no right | no right: an auditor opens an entitlement
+Open an entitlement to drawback | two at once | two at once: two people open an entitlement to drawback once
+Open an entitlement to drawback | again | again: an entitlement opened twice keeps its first note
+Open an entitlement to drawback | breaks off halfway | halfway: open an entitlement to drawback: nothing of it stays
+Open an entitlement to drawback | works afterwards | afterwards: open an entitlement to drawback
+Open an entitlement to drawback | history | who did it: open an entitlement to drawback
+Close an entitlement to drawback | works | works: a closed entitlement says why
+Close an entitlement to drawback | wrong input | wrong input: an entitlement closed before it was open
+Close an entitlement to drawback | no right | no right: an auditor closes an entitlement
+Close an entitlement to drawback | two at once | two at once: two people close an entitlement to drawback once
+Close an entitlement to drawback | again | again: an entitlement closed twice keeps its first reason
+Close an entitlement to drawback | breaks off halfway | halfway: close an entitlement to drawback: nothing of it stays
+Close an entitlement to drawback | works afterwards | afterwards: close an entitlement to drawback
+Close an entitlement to drawback | history | who did it: close an entitlement to drawback
+Write a line of the customs profile | works | customs profile: the line stands there with its last day
+Write a line of the customs profile | wrong input | wrong input: a registration without its number
+Write a line of the customs profile | no right | no right: an auditor changes the customs profile
+Write a line of the customs profile | two at once | two at once: two people write a line of the customs profile once
+Write a line of the customs profile | again | again: a customs procedure is in the profile once
+Write a line of the customs profile | breaks off halfway | halfway: write a line of the customs profile: nothing of it stays
+Write a line of the customs profile | works afterwards | afterwards: write a line of the customs profile
+Write a line of the customs profile | history | who did it: write a line of the customs profile
+End a line of the customs profile | works | works: an ended line no longer allows its regime
+End a line of the customs profile | wrong input | wrong input: a line of the customs profile ended without a reason
+End a line of the customs profile | no right | no right: an auditor ends a line of the customs profile
+End a line of the customs profile | two at once | two at once: two people end a line of the customs profile once
+End a line of the customs profile | again | again: a line ended twice keeps its first reason
+End a line of the customs profile | breaks off halfway | halfway: end a line of the customs profile: nothing of it stays
+End a line of the customs profile | works afterwards | afterwards: end a line of the customs profile
+End a line of the customs profile | history | who did it: end a line of the customs profile
+Ask for a customs regime | works | works: the shipment says what Logistics asked for, and why
+Ask for a customs regime | wrong input | wrong input: Logistics asks for a regime that is not possible
+Ask for a customs regime | no right | no right: an auditor asks for a customs regime
+Ask for a customs regime | two at once | two at once: two people ask for a customs regime once
+Ask for a customs regime | again | again: the same regime asked for twice keeps its first moment
+Ask for a customs regime | breaks off halfway | halfway: ask for a customs regime: nothing of it stays
+Ask for a customs regime | works afterwards | afterwards: ask for a customs regime
+Ask for a customs regime | history | who did it: ask for a customs regime
+Write a line of a shipment list | works | works: the packing list says what is in which container, and what is left
+Write a line of a shipment list | wrong input | wrong input: a packing list that holds more than the shipment
+Write a line of a shipment list | no right | no right: an auditor writes a line of the packing list
+Write a line of a shipment list | two at once | two at once: two people write a line of a shipment list once
+Write a line of a shipment list | again | again: a line of a shipment list sent twice is there once
+Write a line of a shipment list | breaks off halfway | halfway: write a line of a shipment list: nothing of it stays
+Write a line of a shipment list | works afterwards | afterwards: write a line of a shipment list
+Write a line of a shipment list | history | who did it: write a line of a shipment list
+Remove a line of a shipment list | works | works: a removed line is gone from the list, and its goods are free again
+Remove a line of a shipment list | wrong input | wrong input: a line of a shipment list removed without a reason
+Remove a line of a shipment list | no right | no right: an auditor removes a line of the packing list
+Remove a line of a shipment list | two at once | two at once: two people remove a line of a shipment list once
+Remove a line of a shipment list | again | again: a line removed twice keeps its first reason
+Remove a line of a shipment list | breaks off halfway | halfway: remove a line of a shipment list: nothing of it stays
+Remove a line of a shipment list | works afterwards | afterwards: remove a line of a shipment list
+Remove a line of a shipment list | history | who did it: remove a line of a shipment list
+Save the values of a status | works | works: an own status shows once its event is recorded
+Save the values of a status | wrong input | wrong input: an own status without a name
+Save the values of a status | no right | no right: a logistics manager changes the values of a status
+Save the values of a status | two at once | two at once: two people save the values of a status one after the other
+Save the values of a status | again | again: the same values sent twice are there once
+Save the values of a status | breaks off halfway | halfway: save the values of a status: nothing of it stays
+Save the values of a status | works afterwards | afterwards: save the values of a status
+Save the values of a status | history | who did it: save the values of a status
+Authorize an import | works | works: Customs authorized the import
+Authorize an import | wrong input | wrong input: an import without its ACID number is not authorized
+Authorize an import | no right | no right: Purchasing authorizes an import
+Authorize an import | two at once | two at once: two people authorize an import once
+Authorize an import | again | again: an import is authorized once
+Authorize an import | breaks off halfway | halfway: authorize an import: nothing of it stays
+Authorize an import | works afterwards | afterwards: authorize an import again after a change
+Authorize an import | history | who did it: authorize an import
+Approve the customs profile of an item | works | works: the customs profile of an item is approved
+Approve the customs profile of an item | wrong input | wrong input: a customs profile with an unknown HS code
+Approve the customs profile of an item | no right | no right: a customs specialist approves the customs profile of an item
+Approve the customs profile of an item | two at once | two at once: two managers approve the customs profile of an item one after the other
+Approve the customs profile of an item | again | again: the same customs profile twice stays one
+Approve the customs profile of an item | breaks off halfway | halfway: approve the customs profile of an item: nothing of it stays
+Approve the customs profile of an item | works afterwards | afterwards: a new customs profile takes the place of the first
+Approve the customs profile of an item | history | who did it: approve the customs profile of an item
+Enter the HS code customs accepted | works | works: customs accepted another HS code, both stand side by side
+Enter the HS code customs accepted | wrong input | wrong input: an accepted HS code that is not in the list
+Enter the HS code customs accepted | no right | no right: Purchasing enters the HS code customs accepted
+Enter the HS code customs accepted | two at once | two at once: two people enter the HS code customs accepted one after the other
+Enter the HS code customs accepted | again | again: the same accepted HS code twice tells the managers once
+Enter the HS code customs accepted | breaks off halfway | halfway: enter the HS code customs accepted: nothing of it stays
+Enter the HS code customs accepted | works afterwards | afterwards: the next HS code customs accepted is entered too
+Enter the HS code customs accepted | history | who did it: enter the HS code customs accepted
+Decide about a dispute | works | works: a dispute about the HS code is opened
+Decide about a dispute | wrong input | wrong input: a decision about a dispute without a reason
+Decide about a dispute | no right | no right: a customs specialist decides about a dispute
+Decide about a dispute | two at once | two at once: two managers decide about a dispute once
+Decide about a dispute | again | again: a dispute is decided once
+Decide about a dispute | breaks off halfway | halfway: decide about a dispute: nothing of it stays
+Decide about a dispute | works afterwards | afterwards: the next decision is no dispute
+Decide about a dispute | history | who did it: decide about a dispute

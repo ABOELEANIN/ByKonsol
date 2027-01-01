@@ -1,6 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useLocale } from '@/infra/i18n/client'
+import { useModulesOff } from '@/features/company/features'
 import { Btn, Field, Input, Select } from '@/shared/ui/kit'
 import { useNewLoad, type NewLoad } from '../../hooks/useNewLoad'
 import { FLOWS, modeChoices, written, type LoadChoices } from '../../lib/load'
@@ -17,12 +18,13 @@ function Filters({ m }: { m: NewLoad }) {
   const lang = useLocale()
   const names = new Intl.DisplayNames([lang, 'en'], { type: 'region' })
   const all = 'All'
+  const off = useModulesOff()
   return (
     <div style={{ ...grid, marginBottom: 18 }}>
       <Field label="FLOW">
         <Select
           {...{ value: m.filter.flow, placeholder: all, onChange: flow => m.narrow({ flow }) }}
-          options={FLOWS.map(f => ({ value: f, label: f }))}
+          options={FLOWS.filter(f => !off.includes(f)).map(f => ({ value: f, label: f }))}
         />
       </Field>
       <Field label="MODE OF TRANSPORT">

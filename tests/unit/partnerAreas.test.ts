@@ -13,7 +13,10 @@ import { partOf } from './support/part'
 vi.mock('@/infra/i18n/name-source', () => ({ SB_URL: 'https://db.example', SB_KEY: 'public' }))
 vi.mock('@/infra/i18n/dict', () => ({ loadBuiltinDict: async () => ({ 'Remove {a}': 'Quitar {a}' }) }))
 vi.mock('@/infra/supabase/client', () => ({
-  createClient: () => ({ auth: { getSession: async () => ({ data: { session: { access_token: 'key' } } }) } }),
+  createClient: () => ({
+    auth: { getSession: async () => ({ data: { session: { access_token: 'key' } } }) },
+    rpc: async () => ({ data: null, error: null }), // the sites have their own test (placesAndPermits)
+  }),
 }))
 
 const AREAS = [
@@ -111,7 +114,10 @@ it('the area is chosen in the window of the organization', async () => {
   const { server, page } = await opened({ may: true, area: null })
   expect(page.text()).toContain('Not chosen yet')
   await page.type('FREE_ZONE', 'select')
-  expect(server.last('rpc.fn_party_area_save', 'call')).toEqual({ p_rel: 'rel1', p_area: 'FREE_ZONE' })
+  expect(page.button('SAVE')?.disabled).toBe(true) // a zone has a name
+  await page.type('Suez', 'input')
+  await page.press('SAVE')
+  expect(server.last('rpc.fn_party_area_save', 'call')).toEqual({ p_rel: 'rel1', p_area: 'FREE_ZONE', p_zone: 'Suez' })
   expect(told).toHaveBeenCalledTimes(1)
   await page.leave()
 })

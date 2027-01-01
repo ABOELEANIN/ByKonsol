@@ -15,13 +15,29 @@ const person = {
   ...{ state: 'draft', full_name: 'Mona Adel', phone: '+201001234567', phone_country: 'EG', requested_role: 'LM' },
   ...{ email: 'mona@nile.example', organization_name: 'Nile Trading', country_code: 'EG', tax_id: '123456789' },
   ...{ legal_name: 'Nile Trading', city: 'Cairo', address: 'Street 1', org_type: 'TRD', website: '', modules: ['FIN'] },
+  ...{ operating_regime: 'GEN', zone_name: '', zone_licence_no: '', legal_structure: 'LLC', trade_capacities: 'ITR' },
 }
 let server: ReturnType<typeof fakeDb>
 let routes: Record<string, unknown>
 const page = { href: '' }
 
+const lists = {
+  types: [
+    { code: 'TRD', name: 'Trading Company', capacities: ['ITR', 'ETP'] },
+    { code: 'SRV', name: 'Service Provider Company', capacities: ['ISV'] },
+  ],
+  capacities: [
+    { code: 'ITR', name: 'Import for Trading', way: 'IN', registers: ['IMPORTERS'] },
+    { code: 'ISV', name: 'Import for Service Activities', way: 'IN', registers: [] },
+    { code: 'ETP', name: 'Export of Third-Party Products', way: 'OUT', registers: ['EXPORTERS'] },
+  ],
+  structures: [{ code: 'LLC', name: 'Limited Liability Company', capital: true }],
+}
 beforeEach(() => {
-  server = fakeDb({ 'rpc.fn_signup_me': person, 'rpc.fn_signup_save': person })
+  server = fakeDb({
+    ...{ 'rpc.fn_signup_me': person, 'rpc.fn_signup_save': person, 'rpc.fn_company_lists': lists },
+    'rpc.fn_module_levels': { CST: 'CORE', COO: 'CORE', TAD: 'OUTSIDE' },
+  })
   backend.is = server.db
   routes = {}
   page.href = ''
@@ -113,5 +129,36 @@ it.each([
     expect(page.href).toBe('/home')
   }
   if (state === 'info' || state === 'rejected') expect(part.text()).toEqual(alert('Send the register number'))
+  await part.leave()
+})
+
+it('the main business proposes the capacities, and the kind of company its modules', async () => {
+  server.answers['rpc.fn_signup_me'] = {
+    ...person,
+    org_type: '',
+    legal_structure: '',
+    trade_capacities: '',
+    modules: [],
+  }
+  const part = await opened()
+  await part.press('Continue')
+  await part.press('Continue')
+  expect(part.text()).toEqual(alert('Choose the main business'))
+  await part.type('SRV', 'select:has(option[value="SRV"])')
+  expect(part.at.querySelectorAll('input[type=checkbox]:checked')).toHaveLength(1)
+  await part.press('Import for Trading')
+  await part.press('Continue')
+  expect(part.text()).toEqual(alert('Choose the legal structure'))
+  await part.type('LLC', 'select:has(option[value="LLC"])')
+  const kept = { ...person, org_type: 'SRV', trade_capacities: 'ITR ISV', modules: [] }
+  server.answers['rpc.fn_signup_save'] = kept
+  await part.press('Continue')
+  expect(server.last('rpc.fn_signup_save', 'call')).toMatchObject({
+    p: { org_type: 'SRV', legal_structure: 'LLC', trade_capacities: 'ITR ISV' },
+  })
+  expect(server.last('rpc.fn_module_levels', 'call')).toEqual({ p_regime: 'GEN', p_type: 'SRV' })
+  expect(part.text()).toEqual(alert('Belongs to a company like yours'))
+  await part.press('Continue')
+  expect(server.last('rpc.fn_signup_save', 'call')).toMatchObject({ p: { modules: ['CST', 'COO'] } })
   await part.leave()
 })

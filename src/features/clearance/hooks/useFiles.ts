@@ -8,10 +8,22 @@ import { errMsg } from '@/shared/ui/kit'
 import { useWindow } from '@/shared/ui/useWindow'
 import * as data from '../data/files'
 import { movementOf, sentMovement, type CustomsFile, type Home, type RuleRow } from '../lib/files'
+import { permitToSave } from '../lib/permit'
 import { useGoods } from './useGoods'
 
-export type Tab = 'FILES' | 'STOCK' | 'RULES'
-export type Part = 'ROUTE' | 'CHECKLIST' | 'GOODS' | 'CUSTOMS' | 'MODULES' | 'PAPERS' | 'HISTORY'
+export type Tab = 'FILES' | 'STOCK' | 'RULES' | 'REGISTER' | 'PROFILE'
+export type Part =
+  | 'WHOLE'
+  | 'SHIPMENT'
+  | 'ROUTE'
+  | 'PERMIT'
+  | 'CHECKLIST'
+  | 'CHECKED'
+  | 'GOODS'
+  | 'CUSTOMS'
+  | 'MODULES'
+  | 'PAPERS'
+  | 'HISTORY'
 
 /** The page CUSTOMS FILES: the list, one open file, and every change that can be made */
 export function useFiles(flash: (msg: string, ok?: boolean) => void) {
@@ -42,6 +54,13 @@ export function useFiles(flash: (msg: string, ok?: boolean) => void) {
     [db, flash],
   )
   useEffect(() => void load(), [load])
+  // another page can link to one file, or to the customs profile
+  useEffect(() => {
+    const asked = new URLSearchParams(window.location.search)
+    const named = asked.get('file')
+    if (named) void read(named)
+    if (asked.get('tab') === 'PROFILE') setTab('PROFILE')
+  }, [read])
 
   async function showRules() {
     setTab('RULES')
@@ -68,8 +87,10 @@ export function useFiles(flash: (msg: string, ok?: boolean) => void) {
   }
   return {
     ...work,
-    ...{ home, file, rules, why, load, tab, part, setPart, busy, movement, papers, item, fact, showRules },
+    ...{ flash, home, file, rules, why, load, tab, part, setPart, busy, movement, papers, item, fact, showRules },
     showFiles: () => setTab('FILES'),
+    showRegister: () => setTab('REGISTER'),
+    showProfile: () => setTab('PROFILE'),
     showControl: () => {
       setTab('STOCK')
       void work.showStock()
@@ -90,6 +111,9 @@ export function useFiles(flash: (msg: string, ok?: boolean) => void) {
       if (tab === 'STOCK') void work.showStock()
     },
     typeMovement: (more: Values) => setMovement(was => ({ ...was, ...more })),
+    savePermit: (v: Values) => run(() => data.savePermit(db, permitToSave(id, v))),
+    saveWhole: (p: { [key: string]: Json }) => run(() => data.saveWhole(db, { ...p, id })),
+    saveCheck: (p: Json) => run(() => data.saveCheck(db, p)),
     saveMovement: () => run(() => data.saveMovement(db, sentMovement(movement))),
     choose: (route: string, purpose: string) => run(() => data.chooseRoute(db, { id, route, purpose })),
     saveItem: (p: Values) => item.save(() => run(() => data.saveItem(db, p))),

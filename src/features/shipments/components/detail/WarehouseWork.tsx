@@ -8,9 +8,12 @@ import { Btn } from '@/shared/ui/kit'
 import { reopenWarehouse, saveWarehouse } from '../../data/warehouse'
 import {
   differs,
+  oldestFirst,
   saidOf,
+  storeOf,
   warehouseForm,
   warehouseSave,
+  type Next,
   type Warehouse,
   type WarehouseForm,
   type WarehouseLine,
@@ -18,7 +21,9 @@ import {
 import { useChange } from './bookingPapers'
 import { box, Expected, Field, grid, Moment, Shown } from './fields'
 import { Words, Wrong } from './journeyParts'
+import { LotsSeen, LotsToLoad } from './Lots'
 import { font } from './look'
+import { ReceiptWork } from './ReceiptWork'
 
 const lineRow: React.CSSProperties = {
   ...{ ...grid, gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', alignItems: 'end' },
@@ -27,7 +32,8 @@ const lineRow: React.CSSProperties = {
 const buttons: React.CSSProperties = { display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 16 }
 const amount = (n: number, uom: string | null) => [n, uom].filter(x => x !== null).join(' ')
 
-function Goods({ l, children }: { l: WarehouseLine; children?: React.ReactNode }) {
+type GoodsProps = { l: WarehouseLine; children?: React.ReactNode; below?: React.ReactNode }
+function Goods({ l, children, below }: GoodsProps) {
   return (
     <div style={lineRow}>
       <Field shown label="GOODS">
@@ -40,6 +46,7 @@ function Goods({ l, children }: { l: WarehouseLine; children?: React.ReactNode }
         <Shown value={amount(l.qty, l.uom)} />
       </Field>
       {children}
+      {below}
       {l.held && <Wrong text={`This shipment is on hold: ${l.held}`} />}
     </div>
   )
@@ -58,7 +65,7 @@ function View({ w }: { w: Warehouse }) {
     [doneName(w), <Moment key="a" at={w.at} />, done],
     ['ENTERED BY', <Shown key="b" value={w.by ?? ''} />, done],
     [paperName(w), <Shown key="n" value={w.paper ?? ''} />, done],
-    ['NOTE', <Shown key="o" value={w.note ?? ''} />, done && !!w.note],
+    ['NOTE', <Shown words key="o" value={w.note ?? ''} />, done && !!w.note],
     ['OPENED AGAIN BECAUSE', <Shown key="r" value={w.reopened ?? ''} />, !!w.reopened],
   ]
   return (
@@ -74,7 +81,7 @@ function View({ w }: { w: Warehouse }) {
         )}
       </div>
       {w.lines.map(l => (
-        <Goods key={l.id} l={l}>
+        <Goods key={l.id} l={l} below={done && <LotsSeen kind={w.kind} l={l} />}>
           {done && l.done !== null && (
             <>
               <Field shown label={doneName(w)}>
@@ -107,6 +114,10 @@ function Amount({ label, value, set }: { label: string; value: string; set: (v: 
   )
 }
 
+/** Another quantity names the oldest lots again */
+const amountOf = (l: WarehouseLine, qty: string) =>
+  l.lots?.length ? { qty, lots: oldestFirst(l.lots, Number(qty) || 0) } : { qty }
+
 type FormProps = { w: Warehouse; form: WarehouseForm; set: (f: WarehouseForm) => void }
 function Boxes({ w, form, set }: FormProps) {
   const line = (id: string, part: Partial<WarehouseForm['lines'][string]>) =>
@@ -132,8 +143,12 @@ function Boxes({ w, form, set }: FormProps) {
         </Field>
       </div>
       {w.lines.map(l => (
-        <Goods key={l.id} l={l}>
-          <Amount label={`${doneName(w)} *`} value={form.lines[l.id].qty} set={qty => line(l.id, { qty })} />
+        <Goods
+          key={l.id}
+          l={l}
+          below={w.kind === 'LOAD' && <LotsToLoad l={l} form={form.lines[l.id]} set={lots => line(l.id, { lots })} />}
+        >
+          <Amount label={`${doneName(w)} *`} value={form.lines[l.id].qty} set={qty => line(l.id, amountOf(l, qty))} />
           <Amount label="DAMAGED" value={form.lines[l.id].damaged} set={damaged => line(l.id, { damaged })} />
         </Goods>
       ))}
@@ -158,7 +173,7 @@ const Buttons = ({ all }: { all: Press[] }) => (
   </div>
 )
 
-type Change = ReturnType<typeof useChange<Warehouse>>
+type Change = ReturnType<typeof useChange<Next>>
 type PartProps = { id: string; w: Warehouse; c: Change; stop: () => void }
 function Enter({ id, w, c, stop }: PartProps) {
   const [form, set] = useState(() => warehouseForm(w, new Date()))
@@ -198,15 +213,22 @@ const startOf = (w: Warehouse) => {
   if (w.state === 'DONE') return 'OPEN IT AGAIN'
   return w.kind === 'LOAD' ? 'ENTER THE LOADING' : 'ENTER THE UNLOADING'
 }
+const FromDeclaration = () => (
+  <div style={{ fontSize: 13, color: 'var(--byk-dim)', marginTop: 12 }}>
+    These goods come into stock from their declaration, so they are not counted twice.
+  </div>
+)
+const unloadedImport = (w: Warehouse) => w.module === 'FIN' && w.state === 'DONE'
 type Props = { id: string; first: Warehouse; onDone?: () => void }
 export function WarehouseWork({ id, first, onDone }: Props) {
   const [w, setW] = useState(first)
   const [works, setWorks] = useState(false)
-  const c = useChange<Warehouse>(now => {
-    setW(now)
+  const done = (now: Next) => {
+    setW(storeOf(now))
     setWorks(false)
     onDone?.()
-  })
+  }
+  const c = useChange<Next>(done)
   const Part = w.state === 'DONE' ? Reopen : Enter
   return (
     <div style={{ fontFamily: font, fontSize: 14, color: 'var(--byk-text)' }}>
@@ -218,6 +240,8 @@ export function WarehouseWork({ id, first, onDone }: Props) {
       </div>
       {works ? <Part {...{ id, w, c }} stop={() => setWorks(false)} /> : <View w={w} />}
       <Wrong text={c.why} />
+      {!works && w.receipt?.waits && <ReceiptWork id={id} w={w} done={done} />}
+      {unloadedImport(w) && <FromDeclaration />}
       {w.may && !works && <Buttons all={[[startOf(w), () => setWorks(true)]]} />}
     </div>
   )

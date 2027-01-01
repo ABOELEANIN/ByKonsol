@@ -28,7 +28,7 @@ select t.as_person('manager');
 select t.ok('step 5', 'each flow has its own path', (select string_agg(t.next(k) ->> 'kind', ' ' order by n) from unnest(array['W-FIN', 'W-FOU', 'W-LIN', 'W-LOU']) with ordinality x (k, n)) = 'CUSTOMS CUSTOMS UNLOAD LOAD');
 select t.ok('step 5', 'all of them wait for STEP 4', (select bool_and(t.next(k) ->> 'state' = 'WAIT' and t.handed(k) is null) from unnest(array['W-FIN', 'W-FOU', 'W-LIN', 'W-LOU']) k));
 select t.ok('step 5', 'a shipping request has none', t.next('L-H') is null);
-select t.refused('step 5', 'nothing is loaded before the booking is confirmed', t.store('W-LOU', -1, '40'), 'STEP 4 is not that far');
+select t.refused('step 5', 'nothing is loaded before the booking is confirmed', t.store('W-LOU', -1, '40'), 'The step before it is not finished');
 select t.refused('step 5', 'a foreign shipment is not loaded at the warehouse page', t.store('W-FOU', -1, '50'), 'does not go to the warehouse');
 select t.ok('step 5', 'a finished STEP 4 gave the import to customs', t.handed('L-1ST') = 'CUSTOMS' and t.told_to('A shipment goes to customs', 'w_customs'), t.handed('L-1ST'));
 
@@ -129,6 +129,8 @@ select t.ok('step 5', 'a day that somebody entered stays', t.real_day('W-FIN', '
 select t.customs_says('DRAFT', null, null);
 -- the ECD of the export
 update cst.declaration set shipment_id = t.id('W-FOU'), direction = 'EXPORT', regime = 'EXPORT', acid_id = null, ucr_no = '7777777777777777055' where id = t.id('W-ICD');
+-- a line of an older declaration, which does not say from which goods of the shipment it comes
+insert into cst.declaration_line (id, declaration_id, tenant_id, line_no, hs_code, quantity, uom, customs_value) select md5('W-ECD line')::uuid, d.id, d.tenant_id, 99, '110100', 1, 'KG', 1 from cst.declaration d where d.id = t.id('W-ICD');
 select t.customs_says('LODGED', t.moment(-2, 9), null);
 select t.ok('step 5', 'the ECD sets the day at customs of an export', t.real_day('W-FOU', 'CUSTOMS_DECLARED') = t.moment(-2, 9)::timestamptz and (select n.state from ops.fn_next_step(t.id('W-FOU')) n) = 'OPEN');
 select t.customs_says('RELEASED', t.moment(-2, 9), t.moment(-1, 9));
@@ -139,6 +141,7 @@ select t.refused('step 5', 'on board before customs released the goods', t.did('
 do $$ begin perform t.do(t.did('W-FOU', 'ON_BOARD', -1)); end $$;
 select t.ok('step 5', 'on board on the day of the release', t.real_day('W-FOU', 'ON_BOARD') = (t.day(-1) || 'T00:00:00Z')::timestamptz);
 reset role;
+delete from cst.declaration_line where id = md5('W-ECD line')::uuid;
 update cst.declaration set status = 'DRAFT', shipment_id = t.id('W-FIN'), direction = 'IMPORT', regime = 'HOME_USE', ucr_no = null, lodged_at = null, released_at = null where id = t.id('W-ICD');
 alter table cst.declaration enable trigger trg_85_days_of_shipment;
 set session_replication_role = origin;

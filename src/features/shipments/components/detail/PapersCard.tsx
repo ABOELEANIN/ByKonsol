@@ -4,7 +4,7 @@ import { PrintButton } from '@/features/documents/print'
 import { CollapseCard } from '@/shared/ui/Collapse'
 import { Btn, useToast } from '@/shared/ui/kit'
 import { Hint, nowrap, num, Value, Word } from '@/shared/ui/register'
-import { papersOf, type Cell, type Paper, type Papers, type Table } from '../../lib/papers'
+import { papersFor, type Cell, type Paper, type Papers, type PaperTab, type Table } from '../../lib/papers'
 import { font } from './look'
 
 const line = '1px solid var(--byk-border)'
@@ -95,22 +95,22 @@ function OnePaper({ paper, organization, flash }: { paper: Paper; organization: 
 }
 
 /** Invoice, packing list, transport document, certificates and declarations of a shipment: to look at, and to print on the paper of the organization. */
-export default function PapersCard({ papers }: { papers: Papers | null }) {
+export default function PapersCard({ papers, tab = 'DOCUMENTS' }: { papers: Papers | null; tab?: PaperTab }) {
   const { flash, node } = useToast()
   if (!papers) return null
-  const list = papersOf(papers)
+  const { title, list } = papersFor(papers, tab)
   return (
     <CollapseCard
-      id="shipment-papers"
+      id={`shipment-papers-${tab}`}
       style={{ padding: '20px 24px', marginBottom: 20, fontFamily: font, color: 'var(--byk-text)' }}
       headerStyle={{ marginBottom: 14 }}
       header={
         <div style={{ fontWeight: 700, fontSize: 13, letterSpacing: '0.03em' }}>
-          <Word>SHIPMENT DOCUMENTS</Word> <Value>{`· ${list.length}`}</Value>
+          <Word>{title}</Word> <Value>{`· ${list.length}`}</Value>
         </div>
       }
     >
-      {list.length === 0 && <Hint>No invoice, certificate or customs declaration is linked to this shipment yet.</Hint>}
+      {list.length === 0 && <Hint>No such paper is linked to this shipment yet.</Hint>}
       {list.map(p => (
         <OnePaper key={p.key} paper={p} organization={papers.organization_id} flash={flash} />
       ))}

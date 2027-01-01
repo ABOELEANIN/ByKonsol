@@ -8,6 +8,9 @@ export const workRoles = (db: Db) => db.rpc('fn_work_roles')
 /** public.fn_work_role_give: gives an internal user a work role from a day on. */
 export const giveRole = (db: Db, p: Json) => db.rpc('fn_work_role_give', { p })
 
+/** public.fn_customs_only_save: whether only customs people change declarations. */
+export const saveCustomsOnly = (db: Db, on: boolean) => db.rpc('fn_customs_only_save', { p_on: on })
+
 /** public.fn_work_role_end: takes a work role away; the reason stays with it. */
 export const takeRole = (db: Db, id: string, why: string) => db.rpc('fn_work_role_end', { p_id: id, p_why: why })
 

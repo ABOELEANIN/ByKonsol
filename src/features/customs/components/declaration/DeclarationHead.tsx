@@ -1,9 +1,12 @@
 'use client'
 import { C, exo, Field, Input, Select } from '@/shared/ui/kit'
-import { CHANNELS, D_STATUS, dt, REGIMES, TYPES } from '../../lib/customs'
+import { regimesFor } from '@/shared/lib/regimes'
+import { CHANNELS, D_STATUS, dt, FILED_BY, TYPES } from '../../lib/customs'
+import { PROCEDURES, wordOf } from '../../lib/clearance'
 import type { Dec } from '../../lib/customs'
 import { isExport, withType } from '../../lib/declaration'
 import type { Customs } from '../../hooks/useCustoms'
+import { Word } from '@/shared/ui/register'
 import { Places } from './Places'
 
 export type Part = { m: Customs; dec: Dec; set: (part: Partial<Dec>) => void }
@@ -40,11 +43,33 @@ const Acid = ({ m, dec, set }: Part) => (
 const EMPTY = {
   ...{ decl_type: '', declaration_no: '', regime: '', status: '', shipment_id: '' },
   ...{ currency: '', channel: '', remark: '' },
+  ...{ filed_by: '', manual_reason: '', manual_paper: '' },
 }
 const filled = (dec: Dec) => {
   const texts = { ...EMPTY }
   for (const k of Object.keys(EMPTY) as (keyof typeof EMPTY)[]) texts[k] = dec[k] || ''
   return texts
+}
+
+/** Filed through Nafeza or by hand; by hand, customs gives a reason and a paper */
+function FiledBy({ v, set }: { v: typeof EMPTY; set: Part['set'] }) {
+  return (
+    <>
+      <Field label="FILED">
+        <Select value={v.filed_by} placeholder="—" onChange={x => set({ filed_by: x })} options={FILED_BY} />
+      </Field>
+      {v.filed_by === 'MANUAL' && (
+        <>
+          <Field label="WHY BY HAND" required>
+            <Input value={v.manual_reason} maxLength={500} onChange={e => set({ manual_reason: e.target.value })} />
+          </Field>
+          <Field label="PAPER OR FILE NAME" required>
+            <Input value={v.manual_paper} maxLength={200} onChange={e => set({ manual_paper: e.target.value })} />
+          </Field>
+        </>
+      )}
+    </>
+  )
 }
 
 /** The upper part of the form: everything except the lines */
@@ -64,7 +89,12 @@ export function DeclarationHead({ m, dec, change }: { m: Customs; dec: Dec; chan
           <Input value={v.declaration_no} onChange={e => set({ declaration_no: e.target.value })} />
         </Field>
         <Field label="REGIME" required>
-          <Select value={v.regime} onChange={(v: string) => set({ regime: v })} options={REGIMES} />
+          <Select value={v.regime} onChange={(v: string) => set({ regime: v })} options={regimesFor(v.decl_type)} />
+          {dec.procedure && (
+            <div style={{ color: C.faint, fontSize: 12, marginTop: 4 }}>
+              <Word>Procedure:</Word> <Word>{wordOf(PROCEDURES, dec.procedure)}</Word>
+            </div>
+          )}
         </Field>
         <Field label="STATUS">
           <Select value={v.status} onChange={(v: string) => set({ status: v })} options={D_STATUS} />
@@ -92,6 +122,7 @@ export function DeclarationHead({ m, dec, change }: { m: Customs; dec: Dec; chan
         <Field label="RELEASED">
           <Input type="date" value={dt(dec.released_at)} onChange={e => set({ released_at: e.target.value })} />
         </Field>
+        <FiledBy v={v} set={set} />
       </div>
       <Places {...part} />
       <Field label="REMARK">

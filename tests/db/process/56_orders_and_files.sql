@@ -175,5 +175,5 @@ do $$ begin perform public.fn_module_save('LCM', true); end $$;
 select t.refused('bills', 'another organization decides on no bill', t.bill_step('B-1', 'WITHDRAW'), 'Bill not found');
 select t.refused('bills', 'another organization enters no bill for it', t.bill_sql('B-9', 1), 'Price not found');
 select t.ok('bills', 'and sees none', public.fn_bills() = '[]' and not exists (select 1 from ops.service_bill) and not exists (select 1 from ops.service_bill_event) and not exists (select 1 from ops.order_confirmation) and not exists (select 1 from ops.shipment_file_event));
-do $$ begin perform public.fn_module_save('LCM', false); end $$;
+do $$ begin perform t.switched_off('LCM'); end $$;
 reset role;

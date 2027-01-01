@@ -181,9 +181,9 @@ select t.refused('temporary imports', 'and stays no longer', t.longer('TI-1', cu
 do $$ begin perform t.do(t.rel_step('RM-1', 'REVERSE', 'typed wrong')); end $$;
 select t.ok('temporary imports', 'taken back, the credit does not count any more', t.on('TI-1L', 'reduced') = 0, t.o('TI-1L')::text);
 select t.ok('temporary imports', 'taken back, it is in the country again', t.machine_row('TI-1') ->> 'left_on' is null);
-do $$ begin perform public.fn_module_save('TAD', false); end $$;
+do $$ begin perform t.switched_off('TAD'); end $$;
 select t.ok('temporary imports', 'the machines are there with one of the two modules', (public.fn_tad_machines() ->> 'on')::boolean);
-do $$ begin perform public.fn_module_save('TMP', false); end $$;
+do $$ begin perform t.switched_off('TMP'); end $$;
 select t.refused('temporary imports', 'and are not changed when both are off', t.longer('TI-1', current_date + 500, 'P-4'), 'switched off');
 do $$ begin perform public.fn_module_save('TAD', true); perform public.fn_module_save('TMP', true); perform t.do(t.longer('TI-1', current_date + 50, 'P-5')); end $$;
 

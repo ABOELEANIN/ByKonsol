@@ -212,6 +212,12 @@ export const contentLineFields: FieldSpec[] = [
 ]
 export type ContentForm = { head: Values; layer: ContentLayer; lines: Values[] }
 export const newContentLine = (): Values => ({ kind: 'COMPONENT', in_basis: 'true' })
+/** The lines that public.fn_ida_content_propose found in the lots; a person checks them before saving */
+export const proposed = (f: ContentForm, found: { currency: string | null; lines: object[] }): ContentForm => ({
+  ...f,
+  head: { ...f.head, currency: found.currency ?? f.head.currency },
+  lines: found.lines.map(l => ({ ...newContentLine(), ...typed(l, keysOf(contentLineFields)), ...newContentLine() })),
+})
 export const newContent = (layer: ContentLayer): ContentForm => ({
   head: { currency: 'EGP', measure: 'LOCAL_CONTENT', purpose: 'PROCUREMENT', method: 'COMPONENTS' },
   ...{ layer, lines: [newContentLine()] },

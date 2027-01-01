@@ -6,6 +6,7 @@ import { rowsOf, unread } from '@/shared/lib/answers'
 import { Btn, errMsg, Field, Input, Select, Switch, useToast } from '@/shared/ui/kit'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { SettingsCard } from '@/shared/ui/SettingsCard'
+import StatusValues from './StatusValues'
 import { saveShipmentStatuses, shipmentEvents, shipmentStatuses } from '../data/map'
 import {
   FLOWS,
@@ -165,6 +166,7 @@ function Statuses() {
           </span>
         )}
       </div>
+      <StatusValues logistics={list} events={events} />
       {node}
     </>
   )

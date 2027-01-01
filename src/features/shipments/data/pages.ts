@@ -37,6 +37,34 @@ export const shipmentJourney = (db: Db, id: string) => db.rpc('fn_shipment_booki
 /** public.fn_shipment_next: STEP 5 of one shipment, at customs or at the warehouse; nothing for a shipping request. */
 export const shipmentNext = (db: Db, id: string) => db.rpc('fn_shipment_next', { p_shipment: id })
 
+/** public.fn_customs_options: the customs regimes a FIN or FOU can use; nothing without Customs. */
+export const customsOptions = (db: Db, id: string) => db.rpc('fn_customs_options', { p_shipment: id })
+
+/** public.fn_shipment_authorization: whether Customs authorized an import, and what is missing; nothing when it needs none. */
+export const shipmentAuthorization = (db: Db, id: string) => db.rpc('fn_shipment_authorization', { p_shipment: id })
+
+/** public.fn_hs_accepted: both HS codes of each line of the import declarations, with the duty of each. */
+export const hsAccepted = (db: Db, id: string) => db.rpc('fn_hs_accepted', { p_shipment: id })
+
+/** public.fn_declaration_news: where a declaration differs from its shipment, and what changed after it. */
+export const declarationNews = (db: Db, id: string) => db.rpc('fn_declaration_news', { p_shipment: id })
+
+/** public.fn_export_chances: which agreement fits an export, and which open customs goods it can settle. */
+export const exportChances = (db: Db, id: string) => db.rpc('fn_export_chances', { p_shipment: id })
+
+/** public.fn_shipment_statuses_of: the eight statuses of one shipment, side by side */
+export const shipmentStatusesOf = (db: Db, id: string) => db.rpc('fn_shipment_statuses_of', { p_shipment: id })
+
+/** public.fn_shipment_tabs: which tabs of the page of one shipment this person has. */
+export const shipmentTabs = (db: Db, id: string) => db.rpc('fn_shipment_tabs', { p_shipment: id })
+
+/** public.fn_shipment_tab: what one tab of the page of a shipment shows; nothing for somebody who may not see it. */
+export const shipmentTab = (db: Db, id: string, tab: string) =>
+  db.rpc('fn_shipment_tab', { p_shipment: id, p_tab: tab })
+
+/** public.fn_open_steps: what waits for somebody, for the steps of one shipment on its page. */
+export const openSteps = (db: Db) => db.rpc('fn_open_steps')
+
 /** public.fn_shipment_order_details: the orders of a shipment or request with their goods, without prices. */
 export const shipmentOrderDetails = (db: Db, id: string) => db.rpc('fn_shipment_order_details', { p_shipment: id })
 

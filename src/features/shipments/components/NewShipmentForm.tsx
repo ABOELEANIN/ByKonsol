@@ -7,17 +7,18 @@ import { Select } from '@/shared/ui/kit'
 import { Hint } from '@/shared/ui/register'
 import { useReadPapers } from '../hooks/useReadPapers'
 import { useStartGoods, type Start } from '../hooks/useStartGoods'
+import { useOwnSite } from '../hooks/useOwnSite'
 import { createIssued, createOwn, EMPTY } from '../hooks/newRequest'
-import { kindOf, partiesOf, type Picked, type StartChoices } from '../lib/goods'
+import { capacitiesOf, kindOf, MODULES, modulesWith, partiesOf, type Picked, type StartChoices } from '../lib/goods'
 import type { OrderKind } from '../lib/shipmentOrders'
 import LinePicker from './LinePicker'
 import { ReadPapers } from './papers/ReadPapers'
 import { NobodyMay, NothingIssued, PartyChoice } from './PartyChoice'
 import { useRouter } from 'next/navigation'
 import { incotermOptions } from '@/shared/lib/incotermOptions'
+import { regimeLabel } from '@/shared/lib/customsRegime'
 import { useModulesOff } from '@/features/company/features'
-
-const MODULES = ['FOU', 'FIN', 'LOU', 'LIN']
+import { useCompanyLists } from '@/features/company/profile'
 
 const moduleColor: Record<string, string> = {
   FOU: '#129AF1',
@@ -118,6 +119,44 @@ function Terms({ form, set, issued }: { form: typeof EMPTY; set: SetField; issue
   )
 }
 
+/** In which capacity the goods are imported or exported, when the organization has several */
+function CapacityChoice({ codes, chosen, set }: { codes: string[]; chosen: string; set: SetField }) {
+  const { capacities } = useCompanyLists()
+  if (!codes.length) return null
+  return field(
+    'TRADE CAPACITY',
+    <Select
+      aria-label="TRADE CAPACITY"
+      style={selectStyle}
+      value={codes.includes(chosen) ? chosen : ''}
+      onChange={v => set('trade_capacity', v)}
+      placeholder="— select —"
+      options={codes.map(c => ({ value: c, label: `${c} · ${capacities.find(x => x.code === c)?.name ?? ''}` }))}
+    />,
+  )
+}
+
+/** The own site of the goods, when the sites of the organization are not all in the same area */
+function OwnSite({ of, chosen, set }: { of: StartChoices | null; chosen: string; set: (site: string) => void }) {
+  if (!of?.sites?.length) return null
+  return (
+    <div>
+      {field(
+        'YOUR OWN SITE *',
+        <Select
+          aria-label="YOUR OWN SITE *"
+          style={selectStyle}
+          value={chosen}
+          onChange={set}
+          placeholder="— select —"
+          options={of.sites.map(s => ({ value: s.id, label: `${s.name} · ${regimeLabel(s.area)}` }))}
+        />,
+      )}
+      <Hint>Your sites are not all in the same area. The site decides whether the goods cross the customs border.</Hint>
+    </div>
+  )
+}
+
 function Words({ form, set }: { form: typeof EMPTY; set: SetField }) {
   return (
     <>
@@ -164,11 +203,6 @@ const firstFor = (kind: OrderKind | undefined, modules: string[], choices: Start
   return fit.find(m => partiesOf(choices, m).length) ?? fit[0] ?? modules[0] ?? ''
 }
 
-/** The kinds of shipment with this vendor or customer, the one that is open first */
-const modulesWith = (choices: StartChoices | null, kind: string, party: string) =>
-  [kind, ...MODULES.filter(m => kindOf(m) === kindOf(kind))].filter(m =>
-    partiesOf(choices, m).some(p => p.id === party),
-  )
 /** What has to be chosen before the shipping request is created */
 function missingOf(kind: OrderKind, party: string, goods: Picked[], issued: boolean) {
   if (!party && issued) return 'Choose the organization that issued the orders first'
@@ -232,15 +266,16 @@ type Props = {
   issued?: boolean
 }
 /** THE TRIGGER, step 1 of every process: one vendor or customer, whole or part orders and goods, and the shipping request is created */
-export default function NewShipmentForm({ choices, start, issued = false }: Props) {
+export default function NewShipmentForm({ choices: first, start, issued = false }: Props) {
   const router = useRouter()
   const side = SIDES[issued ? 'issued' : 'own']
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [form, setForm] = useState(EMPTY)
   const off = useModulesOff()
+  const { choices, chooseSite } = useOwnSite(first, setForm, setError)
   const modules = MODULES.filter(
-    // a vendor or customer is foreign or local for the organization that issued the orders, so it has no choice between them
+    // the two places decide between FIN or FOU and LIN or LOU, so a vendor or customer has no choice between them
     m => !off.includes(m) && choices?.[kindOf(m)].may && (!issued || partiesOf(choices, m).length),
   )
   // the first kind this person may use, until another one is chosen
@@ -264,11 +299,15 @@ export default function NewShipmentForm({ choices, start, issued = false }: Prop
   function set(k: keyof typeof form, v: string) {
     setForm(f => ({ ...f, [k]: v }))
     // another way of shipping is with other vendors or customers
-    if (k === 'module_code' && v !== kind) chooseParty('')
+    if (k === 'module_code' && v !== kind) {
+      setForm(f => ({ ...f, trade_capacity: '' }))
+      chooseParty('')
+    }
   }
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    const missing = missingOf(kindOf(kind), form.counterparty_id, goods, issued)
+    const site = !!choices?.sites?.length && !form.own_site && 'Choose your own site first'
+    const missing = site || missingOf(kindOf(kind), form.counterparty_id, goods, issued)
     if (missing) return setError(missing)
     setSaving(true)
     setError('')
@@ -300,6 +339,7 @@ export default function NewShipmentForm({ choices, start, issued = false }: Prop
           gap: 20,
         }}
       >
+        <OwnSite of={choices} chosen={form.own_site} set={site => void chooseSite(site, kind)} />
         <div style={beside}>
           <PartyChoice
             kind={kindOf(kind)}
@@ -309,6 +349,7 @@ export default function NewShipmentForm({ choices, start, issued = false }: Prop
             set={chooseParty}
           />
           <Terms {...{ form, set, issued }} />
+          <CapacityChoice codes={capacitiesOf(choices, kind)} chosen={form.trade_capacity} set={set} />
         </div>
         {notice && <Hint>{notice}</Hint>}
         {form.counterparty_id && (

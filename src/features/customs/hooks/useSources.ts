@@ -11,6 +11,7 @@ import { rowsOfChoices, type Choice, type Choices } from '../lib/sources'
 export function useSources(db: Db, dec: Dec) {
   const [rows, setRows] = useState<Choice[]>([])
   const [needed, setNeeded] = useState(false)
+  const [containers, setContainers] = useState<string[]>([])
   const [search, setSearch] = useState('')
   const [why, setWhy] = useState('')
   const direction = isExport(dec) ? 'EXPORT' : 'IMPORT'
@@ -29,6 +30,7 @@ export function useSources(db: Db, dec: Dec) {
       setWhy(error ? errMsg(error) : '')
       if (error || !choices) return
       setNeeded(choices.needed)
+      setContainers(choices.containers ?? [])
       setRows(rowsOfChoices(choices))
     }, 250)
     return () => {
@@ -36,6 +38,6 @@ export function useSources(db: Db, dec: Dec) {
       clearTimeout(wait)
     }
   }, [load])
-  return { rows, needed, search, setSearch, why }
+  return { rows, needed, containers, search, setSearch, why }
 }
 export type Sources = ReturnType<typeof useSources>

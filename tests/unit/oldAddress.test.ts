@@ -59,7 +59,7 @@ it.each(['mylogistics.bykonsol.app', 'bykonsol-test.vercel.app', 'localhost:3000
 )
 
 // pages made after the address changed: nobody has an old link to them
-const LATER = ['connections', 'warehouse', 'provider', 'provider-invoices', 'tariffs']
+const LATER = ['connections', 'warehouse', 'provider', 'provider-invoices', 'open-steps', 'tariffs']
 it('every page the app had is on the list, and the list has only pages that were there', () => {
   const app = join(process.cwd(), 'src/app')
   const pages = [...['(auth)', '(dashboard)'].flatMap(d => readdirSync(join(app, d), { withFileTypes: true }))]

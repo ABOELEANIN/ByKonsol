@@ -183,6 +183,9 @@ describe('organizations', () => {
     await p.press('GOV · Portal Team only')
     await p.fill('External organization code', 'V9')
     await p.fill('Alias', 'mill')
+    expect(p.button('Save')?.disabled).toBe(true) // nobody said where it is
+    await p.fill('MAINLAND OR ZONE', 'FREE_ZONE')
+    await p.fill('NAME OF THE ZONE', ' Zone A ')
     await p.press('Save')
     expect(sent('fn_pv2_save_partner')[0]).toMatchObject({
       p: {
@@ -191,6 +194,8 @@ describe('organizations', () => {
         org_type: null,
         partner_code: 'V9',
         alias: 'mill',
+        area: 'FREE_ZONE',
+        zone: 'Zone A',
         roles: ['VND', 'GOV'],
       },
     })

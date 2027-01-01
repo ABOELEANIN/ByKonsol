@@ -60,6 +60,8 @@ const BUTTONS: [IconName, IconUse][] = [
   ['external-organization-entry-settings', { place: 'Page', label: 'ALL SETTINGS' }],
   ['location-entry-settings', { place: 'Page', label: 'ALL SETTINGS' }],
   ['user-module-settings', { place: 'Page', label: 'ALL SETTINGS' }],
+  ['company-profile-settings', { place: 'Page', label: 'ALL SETTINGS' }],
+  ['logistics-modules-settings', { place: 'Page', label: 'ALL SETTINGS' }],
   ['compliance-settings', { place: 'Page', label: 'ALL SETTINGS' }],
   ['exchange-rate-settings', { place: 'Page', label: 'ALL SETTINGS' }],
   ['system-settings', { place: 'Page', label: 'ALL SETTINGS' }],

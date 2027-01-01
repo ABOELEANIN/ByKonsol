@@ -219,6 +219,11 @@ export function ContentFormWindow({ m }: { m: Loaded }) {
         values={f.head}
         set={part => m.content.change(x => ({ ...x, head: { ...x.head, ...part } }))}
       />
+      {!!f.head.item_code && (
+        <Btn small variant="ghost" disabled={m.busy} onClick={() => void m.proposeContent(f.head.item_code)}>
+          PROPOSE THE LINES FROM THE LOTS IN STOCK
+        </Btn>
+      )}
       <Rows
         title="COMPONENTS, SERVICES AND MANUFACTURING"
         add="+ ADD LINE"

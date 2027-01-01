@@ -16,6 +16,13 @@ const CODES = `select json_agg(json_build_object('at', at, 'code', code)) from (
   select t.typname, e.enumlabel from pg_enum e join pg_type t on t.oid = e.enumtypid
    where t.typnamespace = 'public'::regnamespace and length(e.enumlabel) > 3) x`
 
+// Names of the lists whose translations stand in the dictionaries, not in columns of the table
+const NAMES = `select json_agg(json_build_object('at', at, 'name', name)) from (
+  select 'cst.zone_procedure' as at, process as name from cst.zone_procedure
+  union select 'cst.zone_procedure', name from cst.zone_procedure
+  union select 'cst.permit_authority', name from cst.permit_authority
+  union select 'cst.customs_rule_version', w from cst.customs_rule_version v cross join unnest(array[v.name, v.condition, v.guarantee, v.deadline_from]) w where v.tenant_id is null and w is not null) x`
+
 const TEXT = "'((?:[^']|'')+)'"
 const PLACES = [
   { re: new RegExp(`raise\\s+(?:exception\\s+)?(?:using\\s+message\\s*=\\s*)?${TEXT}`, 'gi') },
@@ -122,5 +129,6 @@ export function dbTexts(database) {
     for (const text of sentences(body)) add(fn, text)
   }
   for (const { at, code } of ask(CODES)) keep(at, code.replace(/_/g, ' ').toUpperCase())
+  for (const { at, name } of ask(NAMES)) keep(at, name)
   return [...texts.values()]
 }

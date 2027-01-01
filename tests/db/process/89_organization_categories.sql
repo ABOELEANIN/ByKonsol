@@ -11,8 +11,8 @@ grant execute on function t.categories_save(text, text), t.categories(text), t.w
 
 set role authenticated;
 select t.as_person('platform');
-select t.keep('rel C-MILL', public.fn_pv2_save_partner(jsonb_build_object('tenant_id', t.id('NILE'), 'name', 'Category Mill', 'country', 'EG', 'roles', jsonb_build_array('VND'), 'org_type', 'MFG')));
-select t.keep('rel C-NONE', public.fn_pv2_save_partner(jsonb_build_object('tenant_id', t.id('NILE'), 'name', 'Category None', 'country', 'EG', 'roles', jsonb_build_array('CUS'))));
+select t.keep('rel C-MILL', public.fn_pv2_save_partner(jsonb_build_object('tenant_id', t.id('NILE'), 'name', 'Category Mill', 'country', 'EG', 'area', 'DOMESTIC', 'roles', jsonb_build_array('VND'), 'org_type', 'MFG')));
+select t.keep('rel C-NONE', public.fn_pv2_save_partner(jsonb_build_object('tenant_id', t.id('NILE'), 'name', 'Category None', 'country', 'EG', 'area', 'DOMESTIC', 'roles', jsonb_build_array('CUS'))));
 select t.as_person('other_manager');
 select t.refused('organization categories', 'another organization sets none', t.categories_save('rel T-SEA', '{FFWD}'), 'Not found');
 select t.ok('organization categories', 'and sees none', public.fn_org_category_of(t.id('rel T-SEA')) is null);

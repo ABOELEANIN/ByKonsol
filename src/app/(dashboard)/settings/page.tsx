@@ -5,7 +5,8 @@ import { AppearanceCard } from '@/features/appearance'
 import { DemoSettings, SuperAdminSettings } from '@/features/admin/settings'
 import { FeatureSettings } from '@/features/company/features'
 import { DataEntrySettings, SettingsOrganization, UserModuleSettings } from '@/features/company/settings'
-import { ComplianceSettings } from '@/features/customs/settings'
+import { CompanyProfileSettings } from '@/features/company/profile'
+import { ComplianceSettings, LogisticsSettings } from '@/features/customs/settings'
 import { FxScheduleSettings } from '@/features/master-data/settings'
 import { EmailSettings, WecomSettings, WhatsAppSettings } from '@/features/messaging/settings'
 import { MapSettings, StatusSettings } from '@/features/my-map/settings'
@@ -53,6 +54,8 @@ export default async function SettingsPage(props: { searchParams: Promise<{ comp
           {(['ITM', 'BOM', 'EXT', 'LOC'] as const).map(kind => (
             <DataEntrySettings key={`${kind}-${company}`} kind={kind} company={company} />
           ))}
+          <CompanyProfileSettings key={`profile-${company}`} company={company} />
+          <LogisticsSettings key={`logistics-${company}`} company={company} />
           <ComplianceSettings key={`compliance-${company}`} company={company} />
           <FxScheduleSettings />
           <System />

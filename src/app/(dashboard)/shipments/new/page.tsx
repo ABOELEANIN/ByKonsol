@@ -1,10 +1,10 @@
 import { createClient } from '@/infra/supabase/server'
-import { linesOf, NewShipmentForm, type StartChoices } from '@/features/shipments/new'
+import { linesOf, NewRequest, type StartChoices } from '@/features/shipments/new'
 import { startChoices } from '@/features/shipments/pages'
 import { needed, recordOf } from '@/shared/lib/answers'
 import { Sign } from '@/shared/ui/Sign'
 
-type Search = { kind?: string; lines?: string | string[] }
+type Search = { kind?: string; lines?: string | string[]; return?: string }
 
 export default async function NewShipmentPage(props: { searchParams: Promise<Search> }) {
   const asked = await props.searchParams
@@ -44,7 +44,8 @@ export default async function NewShipmentPage(props: { searchParams: Promise<Sea
           opacity: 0.4,
         }}
       />
-      <NewShipmentForm
+      <NewRequest
+        returns={asked.return}
         choices={choices}
         start={{ kind: asked.kind === 'PO' ? 'PO' : 'SO', lines: linesOf(asked.lines) }}
       />

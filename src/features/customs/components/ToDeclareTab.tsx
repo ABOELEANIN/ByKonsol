@@ -18,10 +18,23 @@ type Row = {
   pod: string | null
   eta: string | null
   ata: string | null
+  declared: number
+  released: number
 }
-const HEADS = ['SHIPMENT', 'MODULE', 'VENDOR / CUSTOMER', 'POL · LOADING', 'POD · DISCHARGE', 'ETA', 'ATA', '']
+const HEADS = [
+  'SHIPMENT',
+  'MODULE',
+  'VENDOR / CUSTOMER',
+  'POL · LOADING',
+  'POD · DISCHARGE',
+  'ETA',
+  'ATA',
+  'DECLARATIONS',
+  'RELEASED',
+  '',
+]
 
-/** The tab TO DECLARE: the foreign shipments that STEP 4 gave to customs and that have no declaration yet (docs/adr/0073) */
+/** The tab TO DECLARE: the foreign shipments that STEP 4 gave to customs and whose goods are not all declared (docs/adr/0073, 0090) */
 export function ToDeclareTab({ m }: { m: Customs }) {
   const [rows, setRows] = useState<Row[] | null>(null)
   const [why, setWhy] = useState('')
@@ -37,8 +50,8 @@ export function ToDeclareTab({ m }: { m: Customs }) {
   return (
     <>
       <Hint>
-        FIN comes here when STEP 4 is finished, FOU when the goods are ready to be cleared for export. A declaration
-        takes them off this list.
+        FIN comes here when STEP 4 is finished, FOU when the goods are ready to be cleared for export. A shipment stays
+        on this list until all its goods are in a declaration.
       </Hint>
       {rows.length ? (
         <Table heads={HEADS} list="customs-to-declare">
@@ -49,9 +62,9 @@ export function ToDeclareTab({ m }: { m: Customs }) {
                   <Value>{r.ref}</Value>
                 </Link>
               </Td>
-              {[r.module, r.party, r.pol, r.pod, dt(r.eta), dt(r.ata)].map((v, i) => (
+              {[r.module, r.party, r.pol, r.pod, dt(r.eta), dt(r.ata), r.declared, r.released].map((v, i) => (
                 <Td key={HEADS[i + 1]}>
-                  <Value>{v || '—'}</Value>
+                  <Value>{v || (v === 0 ? 0 : '—')}</Value>
                 </Td>
               ))}
               <Td>

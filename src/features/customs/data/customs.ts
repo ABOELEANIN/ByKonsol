@@ -29,7 +29,7 @@ export const cmpOriginItemCheck = (db: Db, args: RpcArgs<'fn_cmp_origin_item_che
 /** public.fn_cmp_origin_meta */
 export const cmpOriginMeta = (db: Db, args: RpcArgs<'fn_cmp_origin_meta'>) => db.rpc('fn_cmp_origin_meta', args)
 
-/** public.fn_customs_waiting: the FIN and FOU shipments that STEP 4 gave to customs and that have no declaration yet */
+/** public.fn_customs_waiting: the FIN and FOU shipments that STEP 4 gave to customs and whose goods are not all declared */
 export const customsWaiting = (db: Db) => db.rpc('fn_customs_waiting')
 
 /** public.fn_customs_start: a new declaration filled in from a shipment and its orders; nothing is saved */

@@ -2,6 +2,9 @@
 import type { FieldSpec, Values } from '@/features/customs/fields'
 import type { Opt } from '@/features/industrial/parts'
 import type { Paper } from '@/shared/lib/papers'
+import type { Check } from './checks'
+import type { Permit } from './permit'
+import type { Whole } from './whole'
 import { PLACES, PURPOSES, ROUTES, STAGES, USES } from './words'
 
 export type State =
@@ -11,8 +14,16 @@ export type Listed = {
   id: string
   shipment_id: string
   reference: string
+  /** The number of the whole file, above its parts */
+  no: string | null
   part_no: number
   parts: number
+  /** Declarations of the shipment, how many are released, and whether goods are left without one */
+  declared: number
+  released: number
+  goods_left: boolean
+  /** Declarations of which nobody has said to which part they belong */
+  unplaced: number
   flow: string
   mode: string | null
   route: string | null
@@ -94,6 +105,13 @@ export type CustomsFile = {
     left_packages: number | null
     holds: number
   }
+  /** The capacity of the shipment, and the purposes it proposes */
+  capacity?: { code: string; purposes: string[] } | null
+  /** Only when a zone is on one side of the movement */
+  permit?: Permit | null
+  /** The whole file of the shipment, above its parts */
+  whole?: Whole | null
+  checks: Check[]
   routes: Route[]
   file: {
     id: string
@@ -153,6 +171,7 @@ const DECIDED: Record<string, string> = {
   OPENED: 'File opened',
   ANSWERED: 'Movement changed',
   CHOSEN: 'Route chosen',
+  PERMIT: 'Permit of the zone entered',
   REVIEW_ASKED: 'Legal review asked for',
   REVIEW_AGREED: 'Reviewer agreed',
   REVIEW_REFUSED: 'Reviewer refused',
@@ -222,6 +241,10 @@ export const purposeOptions = (route: Route): { code: string; verdict: Verdict }
   if (known.length || Object.keys(route.fits).length || route.needs_earlier) return known
   return Object.keys(PURPOSES).map(code => ({ code, verdict: 'PENDING' }))
 }
+
+/** The purpose a route opens with: the one that was taken, else the first one that the capacity of the shipment proposes */
+export const firstPurpose = (f: CustomsFile, route: string, options: { code: string }[]) =>
+  f.file.route === route ? f.file.purpose : (f.capacity?.purposes.find(p => options.some(o => o.code === p)) ?? null)
 
 /** Another route or purpose can be taken until a second person says that the file is ready */
 export const routeOpen = (f: CustomsFile['file'], route: string, purpose: string | null) =>

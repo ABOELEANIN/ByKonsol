@@ -17,14 +17,16 @@ export const usePapers =
   ({ db, organization, busy, flash, change }: Page) =>
   (about: string, id: string): PaperWork => ({
     busy,
-    add: async (kind, file) => {
+    add: async (kind, file, replaces) => {
       const problem = fileProblem(file)
       if (problem) return void flash(problem, false)
       return change(async () => {
         const path = paperPath(organization, 'papers', id, file.name)
         const sent = await data.storeFile(db, path, file)
         if (sent.error) return sent
-        const kept = await data.savePaper(db, { about, about_id: id, kind, file_name: file.name, storage_path: path })
+        const kept = await data.savePaper(db, {
+          ...{ about, about_id: id, kind, file_name: file.name, storage_path: path, replaces: replaces ?? null },
+        })
         if (kept.error) await data.deleteFile(db, path)
         return kept
       })

@@ -12,3 +12,12 @@ update md.doc set und_code = right(und_code, 3) where length(und_code) > 3;
 insert into public.portal_roles (code, name)
 select distinct p.role_code, initcap(replace(p.role_code, '_', ' ')) from public.role_permissions p
 where not exists (select 1 from public.portal_roles r where r.code = p.role_code);
+-- 49_industrial_development.sql of that release takes a rule away and lets an import be released without an ACID, to try an old
+-- record. The live database has the rule and no such row, and 20261231210000 widens it: here both are put right first.
+alter table cst.declaration disable trigger user;
+update cst.declaration set status = 'CANCELLED', released_at = null
+where status not in ('DRAFT', 'CANCELLED') and (direction = 'IMPORT' and acid_id is null or direction = 'EXPORT' and ucr_no is null);
+alter table cst.declaration enable trigger user;
+alter table cst.declaration drop constraint if exists declaration_link_when_lodged;
+alter table cst.declaration add constraint declaration_link_when_lodged check (
+  status in ('DRAFT', 'CANCELLED') or direction = 'IMPORT' and acid_id is not null or direction = 'EXPORT' and ucr_no is not null);

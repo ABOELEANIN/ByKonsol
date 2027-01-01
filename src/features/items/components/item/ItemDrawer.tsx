@@ -1,4 +1,5 @@
 'use client'
+import dynamic from 'next/dynamic'
 import { useState } from 'react'
 import type { Db } from '@/infra/supabase/types'
 import { Btn, C, Drawer, errMsg } from '@/shared/ui/kit'
@@ -9,6 +10,12 @@ import { lab } from '../itemStyles'
 import { HsField } from './HsField'
 import { ItemFacts, ItemNames } from './ItemFields'
 import { OwnColumns } from './OwnColumns'
+
+type Seen = { row: ItemRow | null; db: Db; flash: (m: string, ok?: boolean) => void; onSaved: (hs: string) => void }
+/** Read only when an item is opened */
+const ItemCustoms = dynamic(() => import('./ItemCustoms'))
+
+const CustomsOf = ({ row, ...m }: Seen) => row && <ItemCustoms item={row.item_code} {...m} />
 
 const Added = ({ row }: { row: ItemRow }) => (
   <div style={{ ...lab, marginTop: 10 }}>
@@ -85,6 +92,7 @@ export function ItemDrawer({
       <ItemFacts {...form} />
       {meta.columns.length > 0 && <OwnColumns {...form} setF={setF} />}
       {row && <Added row={row} />}
+      <CustomsOf {...{ row, db: supabase, flash }} onSaved={hs_code => form.up({ hs_code })} />
     </Drawer>
   )
 }

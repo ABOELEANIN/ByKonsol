@@ -1,18 +1,31 @@
+import dynamic from 'next/dynamic'
 import { useState } from 'react'
 import { Facts } from '@/features/development/parts'
 import { Btn, C, Input } from '@/shared/ui/kit'
 import { Card, Hint, Tabs, Word } from '@/shared/ui/register'
 import type { Opened, Part } from '../hooks/useFiles'
 import { say, type State } from '../lib/files'
+import { standOf } from '../lib/whole'
 import { PURPOSES, ROUTES } from '../lib/words'
 import { GoodsPart, LotWindow, MoveWindow } from './GoodsPart'
 import { StateBadge, VerdictBadge } from './parts'
 import { RoutePart } from './RoutePart'
 import { ChecklistPart, CustomsPart, FactWindow, HistoryPart, ItemWindow, ModulesPart, PapersPart } from './WorkParts'
 
+// Parts that are opened less often are fetched when somebody opens them. Without `loading` the part before would stay in view.
+const loading = () => null
+const CheckedPart = dynamic(() => import('./CheckedPart').then(m => m.CheckedPart), { loading })
+const PermitPart = dynamic(() => import('./PermitPart').then(m => m.PermitPart), { loading })
+const ShipmentPart = dynamic(() => import('./ShipmentPart').then(m => m.ShipmentPart), { loading })
+const WholePart = dynamic(() => import('./WholePart').then(m => m.WholePart), { loading })
+
 const PARTS: [Part, string][] = [
+  ['WHOLE', 'WHOLE FILE'],
+  ['SHIPMENT', 'FROM THE SHIPMENT'],
   ['ROUTE', 'MOVEMENT AND ROUTE'],
+  ['PERMIT', 'PERMIT OF THE ZONE'],
   ['CHECKLIST', 'CHECKLIST'],
+  ['CHECKED', 'CHECKED BY CUSTOMS'],
   ['GOODS', 'GOODS'],
   ['CUSTOMS', 'AT CUSTOMS'],
   ['MODULES', 'COMPLIANCE MODULES'],
@@ -20,8 +33,9 @@ const PARTS: [Part, string][] = [
   ['HISTORY', 'HISTORY'],
 ]
 const PAGES = {
-  ...{ ROUTE: RoutePart, CHECKLIST: ChecklistPart, GOODS: GoodsPart, CUSTOMS: CustomsPart },
-  ...{ MODULES: ModulesPart, PAPERS: PapersPart, HISTORY: HistoryPart },
+  ...{ ROUTE: RoutePart, PERMIT: PermitPart, CHECKLIST: ChecklistPart, GOODS: GoodsPart, CUSTOMS: CustomsPart },
+  ...{ MODULES: ModulesPart, CHECKED: CheckedPart, PAPERS: PapersPart, HISTORY: HistoryPart },
+  ...{ WHOLE: WholePart, SHIPMENT: ShipmentPart },
 }
 
 type Step = { action: string; label: string; approves?: boolean }
@@ -88,7 +102,7 @@ function Decision({ m }: { m: Opened }) {
 }
 
 function Head({ m }: { m: Opened }) {
-  const { file: f, state, items, rules_changed } = m.file
+  const { file: f, state, items, rules_changed, whole } = m.file
   const done = items.filter(i => i.status !== 'OPEN').length
   return (
     <Card title={`${f.reference}${f.part_no > 1 ? ` / ${f.part_no}` : ''}`} right={<StateBadge of={state} />}>
@@ -100,6 +114,8 @@ function Head({ m }: { m: Opened }) {
         {f.purpose && <Hint>{say(PURPOSES, f.purpose)}</Hint>}
         <Facts
           facts={[
+            ['Customs file', whole?.no ?? null],
+            ['Declarations', whole ? standOf(whole) : null],
             // read from left to right in Arabic too
             ['Checklist', items.length ? `\u2066${done} / ${items.length}\u2069` : null],
             ['To be done by', f.due_on],
@@ -119,7 +135,10 @@ function Head({ m }: { m: Opened }) {
 
 /** One customs file: what it is, what is due, and its parts */
 export function FileDetail({ m }: { m: Opened }) {
-  const Page = PAGES[m.part]
+  // the permit is a part of the file only when a zone is on one side
+  const parts = PARTS.filter(([part]) => part !== 'PERMIT' || m.file.permit)
+  const at = parts.some(([part]) => part === m.part) ? m.part : 'ROUTE'
+  const Page = PAGES[at]
   return (
     <>
       <div style={{ marginBottom: 12 }}>
@@ -128,7 +147,7 @@ export function FileDetail({ m }: { m: Opened }) {
         </Btn>
       </div>
       <Head m={m} />
-      <Tabs tabs={PARTS} at={m.part} go={m.setPart} />
+      <Tabs tabs={parts} at={at} go={m.setPart} />
       <Page m={m} />
       <ItemWindow m={m} />
       <FactWindow m={m} />

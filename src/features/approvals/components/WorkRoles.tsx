@@ -8,6 +8,7 @@ import { Card, grid, Hint, nowrap, RecordWindow, Table, Typed, Value, Word } fro
 import type { Loaded } from '../hooks/useApprovals'
 import { useWorkRoles, type Roles } from '../hooks/useWorkRoles'
 import { AREAS, GRANT, grantForm, levelsFor, roleName, type Grant, type GrantForm, type Level } from '../lib/workRoles'
+import { CustomsOnly } from './CustomsOnly'
 
 const TONE = { good: C.green, open: C.orange, gone: C.faint }
 
@@ -156,6 +157,9 @@ export function WorkRoles({ m: page }: { m: Loaded }) {
           </Table>
         )}
       </Card>
+      <div style={{ marginTop: 14 }}>
+        <CustomsOnly m={m} />
+      </div>
       <div style={{ marginTop: 14 }}>
         <Rights m={m} />
       </div>

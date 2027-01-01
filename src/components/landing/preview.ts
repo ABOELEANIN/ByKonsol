@@ -14,7 +14,7 @@ export const preview = {
     {
       id: 'v6-fnl',
       code: 'FNL',
-      name: 'Final Importation',
+      name: 'Permanent Import / Final Release',
       color: '#2DD4BF',
       example:
         'Follow permanent imports through duty payment and release. In this example, only a formal quality rejection followed by re-export opens a recovery review. Ordinary drawback is separate.',
@@ -54,7 +54,7 @@ export const preview = {
     {
       id: 'z9',
       code: 'TMP',
-      name: 'Temporary Import Management',
+      name: 'Temporary Release Management',
       color: '#A3E635',
       example: 'Follow temporarily imported equipment by entry date, return deadline and re-export evidence.',
     },

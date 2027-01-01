@@ -1,9 +1,10 @@
 'use client'
 import dynamic from 'next/dynamic'
+import Link from 'next/link'
 import { todayIso } from '@/shared/lib/format'
 import { CollapseCard } from '@/shared/ui/Collapse'
 import { Btn, C, Td } from '@/shared/ui/kit'
-import { Hint, num, Table, Value, Word } from '@/shared/ui/register'
+import { Hint, num, Table, Typed, Value, Word } from '@/shared/ui/register'
 import { useGoods, type GoodsModel } from '../../hooks/useGoods'
 import {
   lineName,
@@ -17,6 +18,7 @@ import {
   type StepRow,
 } from '../../lib/goods'
 import { font } from './look'
+import { SentBack } from './SentBack'
 
 const GoodsWindows = dynamic(() => import('./GoodsWindows').then(m => m.GoodsWindows), { loading: () => null })
 
@@ -67,7 +69,8 @@ function Event({ m, e, uom }: { m: GoodsModel; e: StepRow; uom: string }) {
 
 const SOLD = ['picked', 'packed', 'dispatched', 'delivered', 'returned'] as const
 
-function Line({ m, l, sold, started }: { m: GoodsModel; l: GoodsLine; sold: boolean; started: boolean }) {
+type LineProps = { m: GoodsModel; l: GoodsLine; sold: boolean; started: boolean; fixed: boolean }
+function Line({ m, l, sold, started, fixed }: LineProps) {
   const name = `${lineName(l)} · ${l.uom}`
   return (
     <>
@@ -92,13 +95,15 @@ function Line({ m, l, sold, started }: { m: GoodsModel; l: GoodsLine; sold: bool
           ))}
         <Td>
           <div style={{ display: 'flex', gap: 6 }}>
-            <Btn
-              small
-              variant="ghost"
-              onClick={() => m.open(() => m.amount.open({ line_id: l.line_id, name, qty: String(l.qty) }))}
-            >
-              QUANTITY
-            </Btn>
+            {!fixed && (
+              <Btn
+                small
+                variant="ghost"
+                onClick={() => m.open(() => m.amount.open({ line_id: l.line_id, name, qty: String(l.qty) }))}
+              >
+                QUANTITY
+              </Btn>
+            )}
             {sold && started && (
               <Btn small onClick={() => m.open(() => m.step.open(stepForm(l, todayIso())))}>
                 WRITE DOWN A STEP
@@ -125,11 +130,47 @@ const HEADS = {
   SO: ['ORDER LINE', 'ON THIS SHIPMENT', 'LEFT', 'ON HOLD', 'PICKED', 'PACKED', 'SENT', 'DELIVERED', 'SENT BACK', ''],
 }
 
+const link: React.CSSProperties = { color: C.blue, textDecoration: 'underline' }
+/** What came back of this shipment, or the shipment these goods came with */
+function Returns({ id, goods }: { id: string; goods: Goods }) {
+  const { return_of: of, returns, can_return } = goods
+  return (
+    <>
+      {of && (
+        <div style={{ color: C.text }}>
+          <span>RETURN OF</span>{' '}
+          <Link href={`/shipments/${of.id}`} translate="no" style={link}>
+            {of.ref}
+          </Link>{' '}
+          <Typed>{of.why}</Typed>
+        </div>
+      )}
+      {returns?.map(r => (
+        <div key={r.id}>
+          <span>{r.status === 'CANCELLED' ? 'CANCELLED RETURN' : 'RETURN'}</span>{' '}
+          <Link href={`/shipments/${r.id}`} translate="no" style={link}>
+            {r.ref}
+          </Link>{' '}
+          <Typed>{r.why}</Typed>
+        </div>
+      ))}
+      {can_return && (
+        <div>
+          <Link href={`/shipments/new?return=${id}`} style={link}>
+            RETURN GOODS OF THIS SHIPMENT
+          </Link>
+        </div>
+      )}
+    </>
+  )
+}
+
 /** The order lines on a shipment with their quantities, what happened with goods sold, and what holds the shipment */
 export default function GoodsCard({ shipmentId, goods }: { shipmentId: string; goods: Goods | null }) {
   const m = useGoods(shipmentId)
   if (!goods?.kind) return null
-  const { kind, lines, holds, left, started, incidents } = goods
+  const { kind, lines, holds, left, started, incidents, return_of } = goods
+  const sold = kind === 'SO' && !return_of
   return (
     <CollapseCard
       id="shipment-goods"
@@ -143,22 +184,26 @@ export default function GoodsCard({ shipmentId, goods }: { shipmentId: string; g
       }
     >
       <div style={{ fontFamily: font, fontSize: 13, color: C.sec, display: 'grid', gap: 12 }}>
+        <SentBack shipmentId={shipmentId} />
         <Holds holds={holds} left={left} />
         {incidents > 0 && <Incidents shipment={shipmentId} />}
         {lines.length > 0 ? (
-          <Table heads={HEADS[kind]}>
+          <Table heads={HEADS[sold ? 'SO' : 'PO']}>
             {lines.map(l => (
-              <Line key={l.id} m={m} l={l} sold={kind === 'SO'} started={started} />
+              <Line key={l.id} m={m} l={l} sold={sold} started={started} fixed={!!return_of} />
             ))}
           </Table>
         ) : (
           <Hint>No goods yet. Add lines of approved orders.</Hint>
         )}
-        <div>
-          <Btn small variant="ghost" onClick={() => m.open(() => m.more.open([]))}>
-            + ADD GOODS
-          </Btn>
-        </div>
+        {!return_of && (
+          <div>
+            <Btn small variant="ghost" onClick={() => m.open(() => m.more.open([]))}>
+              + ADD GOODS
+            </Btn>
+          </div>
+        )}
+        <Returns id={shipmentId} goods={goods} />
       </div>
       <GoodsWindows m={m} kind={kind} held={holds.length > 0} />
     </CollapseCard>

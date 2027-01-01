@@ -156,7 +156,10 @@ Empty: nobody.
 | core.partner_code_link                       | SLDIU   |      |        |        |
 | core.sync_issue                              | S       |      |        |        |
 | core.tax_id_formats                          | SLDIXOU | S    | S      | S      |
+| cst.accepted_value                           | SL      |      |        |        |
 | cst.acid                                     | SLDIU   | S    | SLDI   | SL     |
+| cst.acid_exemption                           | SLDI    |      |        |        |
+| cst.approval                                 | SL      |      |        |        |
 | cst.bom_use                                  | SL      |      |        |        |
 | cst.books_entry                              | SL      |      |        |        |
 | cst.books_file                               | SL      |      |        |        |
@@ -169,6 +172,7 @@ Empty: nobody.
 | cst.component_certificate                    | SL      |      |        |        |
 | cst.component_line                           | SL      |      |        |        |
 | cst.component_tax                            | SL      |      |        |        |
+| cst.container_early                          | SL      |      |        |        |
 | cst.cost_adjustment                          | SL      |      |        |        |
 | cst.cost_adjustment_event                    | SL      |      |        |        |
 | cst.cost_adjustment_lot                      | SL      |      |        |        |
@@ -176,20 +180,33 @@ Empty: nobody.
 | cst.cost_job                                 | SL      |      |        |        |
 | cst.custody_count                            | SL      |      |        |        |
 | cst.custody_period                           | SL      |      |        |        |
+| cst.customs_authorization                    | SL      |      |        |        |
 | cst.customs_file                             | SL      |      |        |        |
 | cst.customs_file_event                       | SL      |      |        |        |
 | cst.customs_file_item                        | SL      |      |        |        |
+| cst.customs_procedure                        | SLDIXOU |      |        |        |
+| cst.customs_rule                             | SL      |      |        |        |
+| cst.customs_rule_answer                      | SL      |      |        |        |
+| cst.customs_rule_approval                    | SL      |      |        |        |
+| cst.customs_rule_version                     | SL      |      |        |        |
+| cst.customs_treatment                        | SLDIXOU |      |        |        |
+| cst.data_check                               | SL      |      |        |        |
 | cst.declaration                              | SLDIU   | S    | SLDI   | SL     |
+| cst.declaration_container                    | SL      |      |        |        |
 | cst.declaration_correction                   | SLDIU   |      |        |        |
 | cst.declaration_line                         | SLDIU   | SLDI | SLDI   | SLDI   |
 | cst.declaration_line_before                  | SLDIU   |      |        |        |
 | cst.declaration_line_invoice                 | SLDIU   | SLDI | SLDI   | SLDI   |
+| cst.declaration_news                         | SLDI    |      |        |        |
 | cst.declaration_original                     | SLDIU   |      |        |        |
 | cst.declaration_place_change                 | SLDIU   |      |        |        |
 | cst.declaration_request                      | SLDIU   |      |        |        |
 | cst.declaration_source                       | SLDIU   |      |        |        |
 | cst.declaration_source_event                 | SLDIU   |      |        |        |
+| cst.declaration_taken                        | SLDI    |      |        |        |
 | cst.declaration_tax                          | SLDIU   | SLDI | SLDI   | SLDI   |
+| cst.dispute                                  | SL      |      |        |        |
+| cst.drawback_entitlement                     | SL      |      |        |        |
 | cst.evidence_gap                             | SLX     |      |        |        |
 | cst.export_receipt                           | SL      |      |        |        |
 | cst.exposure                                 | SL      |      |        |        |
@@ -211,6 +228,7 @@ Empty: nobody.
 | cst.guarantee                                | SL      |      |        |        |
 | cst.guarantee_move                           | SL      |      |        |        |
 | cst.guarantee_request                        | SL      |      |        |        |
+| cst.hs_accepted                              | SLDI    |      |        |        |
 | cst.ida_capacity                             | SL      |      |        |        |
 | cst.ida_content                              | SL      |      |        |        |
 | cst.ida_content_line                         | SL      |      |        |        |
@@ -223,6 +241,9 @@ Empty: nobody.
 | cst.ida_product_code                         | SL      |      |        |        |
 | cst.ida_take                                 | SL      |      |        |        |
 | cst.ida_take_move                            | SL      |      |        |        |
+| cst.import_purpose                           | SLDIXOU |      |        |        |
+| cst.inspection                               | SL      |      |        |        |
+| cst.item_profile                             | SLDI    |      |        |        |
 | cst.last_day_notice                          | SL      |      |        |        |
 | cst.loss_kind                                | SLX     |      |        |        |
 | cst.loss_treatment                           | SL      |      |        |        |
@@ -245,6 +266,9 @@ Empty: nobody.
 | cst.origin_proof                             | SL      |      |        |        |
 | cst.origin_proof_line                        | SL      |      |        |        |
 | cst.paper                                    | SL      |      |        |        |
+| cst.permit                                   | SL      |      |        |        |
+| cst.permit_authority                         | SLDIXOU |      |        |        |
+| cst.permit_use                               | SL      |      |        |        |
 | cst.place_setting                            | SLDIU   |      |        |        |
 | cst.qiz_check                                | SL      |      |        |        |
 | cst.qiz_entry                                | SL      |      |        |        |
@@ -256,6 +280,7 @@ Empty: nobody.
 | cst.reg_check                                | SLX     |      |        |        |
 | cst.reg_source                               | SLX     |      |        |        |
 | cst.reg_source_version                       | SLX     |      |        |        |
+| cst.regime                                   | SLDIXOU |      |        |        |
 | cst.regime_move                              | SL      |      |        |        |
 | cst.regime_pair                              | SLX     |      |        |        |
 | cst.rejection_settlement                     | SL      |      |        |        |
@@ -269,10 +294,14 @@ Empty: nobody.
 | cst.settlement_event                         | SL      |      |        |        |
 | cst.settlement_exposure                      | SL      |      |        |        |
 | cst.settlement_payment                       | SL      |      |        |        |
+| cst.shipment_authorization                   | SLDI    |      |        |        |
+| cst.shipment_customs                         | SL      |      |        |        |
 | cst.support_programme                        | SLX     |      |        |        |
 | cst.support_rate                             | SLX     |      |        |        |
+| cst.trade_programme                          | SLDIXOU |      |        |        |
 | cst.trademark                                | SL      |      |        |        |
 | cst.trademark_rate                           | SLX     |      |        |        |
+| cst.valuation                                | SL      |      |        |        |
 | cst.valuation_rule                           | SLX     |      |        |        |
 | cst.year_job                                 | SL      |      |        |        |
 | cst.yearly_line                              | SL      |      |        |        |
@@ -283,6 +312,8 @@ Empty: nobody.
 | cst.zone_licence_goods                       | SL      |      |        |        |
 | cst.zone_move                                | SL      |      |        |        |
 | cst.zone_order                               | SL      |      |        |        |
+| cst.zone_permit                              | SL      |      |        |        |
+| cst.zone_procedure                           | SLDIXOU |      |        |        |
 | data_quality_score                           | S       |      |        |        |
 | departments                                  | SLDIU   | SL   | SL     |        |
 | director_organizations                       | S       |      |        |        |
@@ -322,6 +353,7 @@ Empty: nobody.
 | goods_services.lot                           | SLDIU   | SL   | SL     |        |
 | goods_services.lot_consumption               | SLDIU   | SL   | SL     |        |
 | goods_services.lot_container                 | SL      |      |        |        |
+| goods_services.lot_entry                     | SLDI    |      |        |        |
 | goods_services.lot_origin_history            | SLDIU   | SL   | SL     |        |
 | goods_services.lot_packing                   | SL      |      |        |        |
 | goods_services.lot_period_extension          | SLDIU   |      |        |        |
@@ -409,6 +441,7 @@ Empty: nobody.
 | ops.order_message                            | SLDIU   |      |        |        |
 | ops.order_revision                           | SLDIU   |      |        |        |
 | ops.organization_category                    | SLDI    |      |        |        |
+| ops.packing_row                              | SL      |      |        |        |
 | ops.party_route                              | SLDI    |      |        |        |
 | ops.provider_mode                            | SLDI    |      |        |        |
 | ops.service_bill                             | SL      |      |        |        |
@@ -421,6 +454,7 @@ Empty: nobody.
 | ops.shipment_order                           | SLDIU   |      |        |        |
 | ops.shipment_plan                            | SLDI    |      |        |        |
 | ops.shipment_reference                       | SLDIU   | SLDI | SLDI   | SL     |
+| ops.shipment_return                          | SLDI    |      |        |        |
 | ops.shipment_service                         | SLDI    |      |        |        |
 | ops.tariff_line                              | SLDI    | SL   | SL     | SL     |
 | ops.tariff_step                              | SLDI    | SL   | SL     | SL     |
@@ -504,7 +538,7 @@ Empty: nobody.
 
 ## Database functions that change records
 
-73 functions changed a record of the organization for these people.
+74 functions changed a record of the organization for these people.
 
 | Function                                                               | For    |
 | ---------------------------------------------------------------------- | ------ |
@@ -515,6 +549,7 @@ Empty: nobody.
 | fn_app_change_note(text,text)                                          | S      |
 | fn_cache_items(text)                                                   | SLDIXU |
 | fn_carrier_modes_save(uuid,text[])                                     | S      |
+| fn_company_profile_save(uuid,jsonb)                                    | SL     |
 | fn_compliance_defect_save(jsonb)                                       | S      |
 | fn_compliance_stop(uuid)                                               | S      |
 | fn_connection_decide(uuid,boolean,text)                                | L      |

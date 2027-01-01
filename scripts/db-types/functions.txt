@@ -54,7 +54,9 @@ fn_can_create_shipments(p_kind text)>boolean
 fn_column_lookup(p_column uuid, p_q text DEFAULT NULL::text, p_key text DEFAULT NULL::text, p_limit integer DEFAULT 30)>TABLE(row_key text, data jsonb)
 fn_place_new(p_tenant uuid, p jsonb)>text
 fn_place_search(p_tenant uuid, p_q text, p_country text DEFAULT NULL::text, p_limit integer DEFAULT 20)>TABLE(place text, code text, name text, country text, country_name text, kind text)
-fn_shipment_start_choices()>jsonb
+fn_return_choices(p_q text DEFAULT NULL::text, p_first uuid DEFAULT NULL::uuid)>jsonb
+fn_return_start(p jsonb)>uuid
+fn_shipment_start_choices(p_site uuid DEFAULT NULL::uuid)>jsonb
 fn_shipment_plan(p_shipment uuid)>jsonb
 fn_shipment_plan_save(p_shipment uuid, p jsonb)>jsonb
 fn_shipment_services(p_shipment uuid)>jsonb
@@ -93,7 +95,9 @@ fn_shipment_filing_places(p_shipment uuid, p_q text DEFAULT ''::text, p_limit in
 fn_party_routes(p_rel uuid)>jsonb
 fn_party_foreign_save(p_rel uuid, p_foreign boolean)>void
 fn_party_area(p_rel uuid)>jsonb
-fn_party_area_save(p_rel uuid, p_area text)>void
+fn_party_area_save(p_rel uuid, p_area text, p_zone text DEFAULT NULL::text)>void
+fn_site_areas(p_rel uuid DEFAULT NULL::uuid)>jsonb
+fn_site_area_save(p_site uuid, p_area text, p_zone text DEFAULT NULL::text, p_rel uuid DEFAULT NULL::uuid)>void
 fn_party_route_save(p_rel uuid, p jsonb)>uuid
 fn_party_route_delete(p_rel uuid, p_id uuid)>void
 fn_party_filing_places(p_rel uuid, p_inbound boolean, p_q text DEFAULT ''::text, p_limit integer DEFAULT 20)>jsonb
@@ -302,7 +306,7 @@ fn_master_uoms()>TABLE(code text, name text, uom_class text, use text, kg_per_un
 fn_may_use_my_map()>boolean
 fn_microsoft_oauth_client()>jsonb
 fn_microsoft_oauth_status()>jsonb
-fn_module_save(p_code text, p_on boolean, p_company uuid DEFAULT NULL::uuid)>jsonb
+fn_module_save(p_code text, p_on boolean, p_company uuid DEFAULT NULL::uuid, p_with_needs boolean DEFAULT false)>jsonb
 fn_modules_get(p_company uuid DEFAULT NULL::uuid)>jsonb
 fn_my_map(p_company uuid DEFAULT NULL::uuid, p_routes boolean DEFAULT true, p_find text[] DEFAULT NULL::text[])>jsonb
 fn_my_map_replay(p_company uuid DEFAULT NULL::uuid, p_hours integer DEFAULT 72, p_step_min integer DEFAULT 30)>jsonb
@@ -395,7 +399,7 @@ fn_records(p_ss uuid)>TABLE(id uuid, data jsonb, submitted_at timestamp with tim
 fn_reorder_phases(p_template uuid, p_ids uuid[])>void
 fn_reorder_steps(p_phase uuid, p_ids uuid[])>void
 fn_reports(p_from date DEFAULT NULL::date, p_to date DEFAULT NULL::date, p_module text DEFAULT NULL::text, p_test boolean DEFAULT false, p_section text DEFAULT NULL::text, p_q text DEFAULT NULL::text, p_limit integer DEFAULT 1000, p_offset integer DEFAULT 0)>jsonb
-fn_request_stakeholder(p_name text, p_tax_id text, p_country text DEFAULT 'EG'::text, p_category text DEFAULT 'OTHER'::text, p_email text DEFAULT NULL::text, p_phone text DEFAULT NULL::text, p_company uuid DEFAULT NULL::uuid)>jsonb
+fn_request_stakeholder(p_name text, p_tax_id text, p_country text DEFAULT 'EG'::text, p_category text DEFAULT 'OTHER'::text, p_email text DEFAULT NULL::text, p_phone text DEFAULT NULL::text, p_company uuid DEFAULT NULL::uuid, p_area text DEFAULT NULL::text, p_zone text DEFAULT NULL::text)>jsonb
 fn_run_cancel(p_ship uuid, p_reason text DEFAULT NULL::text)>void
 fn_run_pause(p_ship uuid)>void
 fn_run_resume(p_ship uuid)>void
@@ -596,6 +600,7 @@ fn_ica_use_save(p jsonb)>uuid
 fn_ida_capacity(p_year integer)>jsonb
 fn_ida_capacity_save(p jsonb)>uuid
 fn_ida_content_save(p jsonb)>uuid
+fn_ida_content_propose(p_item text)>jsonb
 fn_ida_content_step(p jsonb)>void
 fn_ida_event_save(p jsonb)>bigint
 fn_ida_home()>jsonb
@@ -749,22 +754,44 @@ fn_shipment_order_details(p_shipment uuid)>jsonb
 fn_orders_to_ship(p_group text DEFAULT NULL::text, p_module text DEFAULT NULL::text, p_search text DEFAULT NULL::text, p_page integer DEFAULT 1)>jsonb
 fn_order_ready_save(p_order uuid, p_ready_on date)>void
 fn_shipment_next(p_shipment uuid)>jsonb
+fn_shipment_release_save(p_shipment uuid, p jsonb)>jsonb
+fn_operating_regimes(p_lang text DEFAULT 'en'::text)>TABLE(code text, side text, name text)
+fn_company_lists(p_lang text DEFAULT 'en'::text)>jsonb
+fn_module_levels(p_regime text, p_type text)>jsonb
+fn_company_profile_get(p_company uuid DEFAULT NULL::uuid)>jsonb
+fn_company_profile_save(p_company uuid DEFAULT NULL::uuid, p jsonb DEFAULT NULL::jsonb)>jsonb
+fn_shipment_capacity(p_shipment uuid)>jsonb
+fn_shipment_capacity_save(p_shipment uuid, p_capacity text)>jsonb
 fn_warehouse_home()>jsonb
 fn_warehouse_save(p_shipment uuid, p jsonb)>jsonb
 fn_warehouse_reopen(p_shipment uuid, p_why text)>jsonb
+fn_receipt_save(p_shipment uuid, p jsonb)>jsonb
+fn_stock_home(p_q text)>jsonb
+fn_stock_open(p jsonb)>uuid
+fn_stock_step(p jsonb)>uuid
+fn_stock_customs(p jsonb)>uuid
 fn_customs_waiting()>jsonb
-fn_customs_start(p_shipment uuid)>jsonb
+fn_customs_start(p_shipment uuid, p_regime text DEFAULT NULL::text)>jsonb
 fn_shipment_dates(p_shipment uuid)>jsonb
 fn_shipment_dates_save(p_shipment uuid, p_data jsonb)>jsonb
 fn_shipment_events()>jsonb
 fn_shipment_statuses()>jsonb
 fn_shipment_statuses_save(p_list jsonb)>jsonb
+fn_shipment_statuses_of(p_shipment uuid)>jsonb
+fn_status_values()>jsonb
+fn_status_values_save(p_area text, p_list jsonb)>jsonb
 fn_file_home()>jsonb
 fn_file_get(p_file uuid)>jsonb
 fn_file_answer(p jsonb)>void
 fn_file_choose(p jsonb)>void
 fn_file_item_save(p jsonb)>void
 fn_file_event_save(p jsonb)>bigint
+fn_zone_permit_save(p jsonb)>void
+fn_data_check_save(p jsonb)>void
+fn_shipment_sent_back(p_shipment uuid)>jsonb
+fn_customs_only_save(p_on boolean)>void
+fn_acid_exemption(p_shipment uuid)>jsonb
+fn_acid_exemption_save(p_shipment uuid, p jsonb)>jsonb
 fn_file_step(p jsonb)>uuid
 fn_file_rules()>jsonb
 fn_file_goods(p_file uuid)>jsonb
@@ -799,3 +826,34 @@ fn_provider_bills()>jsonb
 fn_provider_bill_decide(p_invoice uuid, p_yes boolean, p_why text DEFAULT NULL::text)>jsonb
 fn_shipment_work(p_shipment uuid)>jsonb
 fn_shipment_work_give(p_shipment uuid, p_slot text, p_provider uuid, p_note text DEFAULT NULL::text)>jsonb
+fn_open_steps()>jsonb
+fn_permit_home()>jsonb
+fn_permit_save(p jsonb)>uuid
+fn_permit_end(p_permit uuid, p_why text)>void
+fn_permit_lines(p_permit uuid)>jsonb
+fn_permit_use(p jsonb)>bigint
+fn_permit_use_back(p_use bigint, p_why text)>void
+fn_rule_home(p_lang text)>jsonb
+fn_rule_save(p jsonb)>uuid
+fn_rule_step(p jsonb)>void
+fn_rule_answers(p_file uuid)>jsonb
+fn_rule_ask(p_file uuid)>text
+fn_file_whole_save(p jsonb)>void
+fn_drawback_rights()>jsonb
+fn_drawback_right_save(p jsonb)>void
+fn_customs_profile(p_lang text)>jsonb
+fn_customs_profile_save(p jsonb)>uuid
+fn_customs_options(p_shipment uuid)>jsonb
+fn_customs_option_ask(p jsonb)>void
+fn_shipment_tab(p_shipment uuid, p_tab text)>jsonb
+fn_shipment_tabs(p_shipment uuid)>jsonb
+fn_shipment_record_save(p jsonb)>uuid
+fn_shipment_authorization(p_shipment uuid)>jsonb
+fn_shipment_authorize(p jsonb)>jsonb
+fn_export_chances(p_shipment uuid)>jsonb
+fn_item_customs(p_item text)>jsonb
+fn_item_customs_save(p jsonb)>jsonb
+fn_hs_accepted(p_shipment uuid)>jsonb
+fn_hs_accepted_save(p jsonb)>jsonb
+fn_declaration_news(p_shipment uuid)>jsonb
+fn_file_shipment(p_file uuid)>jsonb

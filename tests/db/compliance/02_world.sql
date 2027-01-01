@@ -12,6 +12,7 @@ begin
     insert into md.uom (row_key, uom_code, tenant_id, active) select u, u, %1$L, true from unnest('{KG,PCS,CTN}'::text[]) u where not exists (select 1 from md.uom x where x.uom_code = u);
     insert into md.inc (row_key, inc_code, tenant_id) select 'FOB', 'FOB', %1$L where not exists (select 1 from md.inc where inc_code = 'FOB');
     insert into md.cur (row_key, cur_code, cur_name, tenant_id) select c, c, c, %1$L from unnest('{USD,EGP}'::text[]) c where not exists (select 1 from md.cur x where x.cur_code = c);
+    insert into md.evt (tenant_id, row_key, evt_code, evt_seq, evt_name) select %1$L, v.c, v.c, v.n, v.t from (values ('CUSTOMS_DECLARED', 150, 'Declaration lodged'), ('RELEASED', 160, 'Released by customs')) v (c, n, t) where not exists (select 1 from md.evt x where x.evt_code = v.c);
     insert into core.org_role_type (code, label_en, role_group) values ('PCL', 'Portal customer', 'PLATFORM'), ('PLT', 'Platform', 'PLATFORM'), ('VND', 'Vendor', 'TRADE'), ('CUS', 'Customer', 'TRADE') on conflict do nothing;
     insert into md.hsc (row_key, hsc_code, tenant_id) select '110100', '110100', %1$L where not exists (select 1 from md.hsc where hsc_code = '110100')$s$, p));
   insert into md.unl (tenant_id, row_key, unl_code, unl_name, cnt_code, cnt_name, active, seaport, airport, customs_office, import_filing, export_filing, loading, discharge, transport_modes, customs_office_type)
@@ -72,7 +73,9 @@ create function qa.ol(p_no text, p_line integer default 1) returns uuid language
   select coalesce((select id from public.purchase_order_lines where order_id = qa.id(p_no) and line_no = p_line), (select id from public.sales_order_lines where order_id = qa.id(p_no) and line_no = p_line)) $$;
 create function qa.ship_sql(p_module text, p_lines jsonb) returns text language sql stable as $$ select qa.rpc('fn_shipment_from_orders', jsonb_build_object('template_id', qa.id('tpl_A_' || p_module), 'lines', p_lines)::text) $$;
 create function qa.take(p_no text, p_qty numeric, p_line integer default 1) returns jsonb language sql stable as $$ select jsonb_build_object('line_id', qa.ol(p_no, p_line), 'qty', p_qty) $$;
-create function qa.ship(p_name text, p_module text, variadic p_lines jsonb[]) returns void language plpgsql as $$ begin perform qa.keep(p_name, qa.do('manager', qa.ship_sql(p_module, to_jsonb(p_lines)))::uuid); end $$;
+-- a declaration starts only when the request is on its way as a shipment (docs/adr/0090); how that happens is tested in tests/db/process
+create function qa.as_shipment(p_id uuid) returns uuid language plpgsql security definer as $$ begin update public.shipments set is_request = false where id = p_id; return p_id; end $$;
+create function qa.ship(p_name text, p_module text, variadic p_lines jsonb[]) returns void language plpgsql as $$ begin perform qa.keep(p_name, qa.as_shipment(qa.do('manager', qa.ship_sql(p_module, to_jsonb(p_lines)))::uuid)); end $$;
 create function qa.sl(p_ship text, p_no text default null, p_line integer default 1) returns uuid language sql stable security definer as $$ select x.id from ops.shipment_line x where x.shipment_id = qa.id(p_ship) and (p_no is null or qa.ol(p_no, p_line) in (x.po_line_id, x.so_line_id)) order by x.created_at, x.id limit 1 $$;
 /** One line of a declaration; p_from says which shipment lines it takes its goods from (release 41), as [name of shipment, order, line, quantity] */
 create function qa.dline(p_code text, p_qty numeric, p_more jsonb default '{}') returns jsonb language sql immutable as $$ select jsonb_build_object('item_code', p_code, 'hs_code', '110100', 'quantity', p_qty, 'uom', 'KG', 'customs_value', greatest(p_qty, 0) * 10, 'origin_country', 'EG') || p_more $$;
