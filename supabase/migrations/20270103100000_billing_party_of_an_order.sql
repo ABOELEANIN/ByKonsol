@@ -107,16 +107,23 @@ select pg_temp.swap('public.fn_shipment_board(text,text,text,integer)',
         left join lateral (select jsonb_agg(distinct coalesce(g.legal_name_en, g.legal_name_ar)) as list from ops.fn_shipment_bills(k.id) b join core.organizations g on g.organization_id = b.billed where b.billed <> b.party) i on true$q$);
 
 -- the papers name the shipper and the consignee of the shipment, whoever is on the invoice
-select pg_temp.swap('public.fn_shipment_papers(uuid)',
-  $q$'departure', (select$q$, $q$'shipper', (select jsonb_build_object('name', p.name, 'tax', p.tax) from p where p.side = 'SHIPPER'), 'consignee', (select jsonb_build_object('name', p.name, 'tax', p.tax) from p where p.side = 'CONSIGNEE'),
+create function ops.fn_shipment_ends(p_shipment uuid) returns jsonb language sql stable security definer set search_path = '' as $$
+  select jsonb_object_agg(x.side, jsonb_build_object('name', coalesce(ops.fn_invoice_org_name(s.tenant_id, g.org_uid), g.legal_name_en, g.legal_name_ar),
+      'tax', coalesce((select min(t.id_value) from core.org_identifiers t where t.org_uid = g.org_uid and t.id_scheme = 'TAX'), case when g.tax_id !~ '^X[0-9]{8}$' then g.tax_id end)))
+  from public.shipments s join public.modules m on m.id = s.module_id
+  cross join lateral (select m.code::text in ('FIN', 'LIN') as inbound, coalesce(s.counterparty_id, (select b.party from ops.fn_shipment_bills(s.id) b order by b.order_no limit 1)) as party) o
+  cross join lateral (values ('shipper', case when o.inbound then o.party else s.tenant_id end), ('consignee', coalesce(s.consignee_id, case when o.inbound then s.tenant_id else o.party end))) x (side, org)
+  join core.organizations g on g.organization_id = x.org
+  where s.id = p_shipment and (public.is_platform_admin() or s.tenant_id = public.current_tenant_id() or s.tenant_id = any (coalesce(public.fn_director_companies(), '{}'::uuid[])))
+$$;
+comment on function ops.fn_shipment_ends(uuid) is 'The shipper and the consignee of a shipment with their tax numbers, for its printed papers.';
+select pg_temp.swap('public.fn_shipment_papers(uuid)', $q$'departure', (select$q$, $q$'shipper', e.ends -> 'shipper', 'consignee', e.ends -> 'consignee',
     'departure', (select$q$,
-  $q$  i as ( -- the screen$q$, $q$  p as (select x.side, coalesce(ops.fn_invoice_org_name(s.tenant_id, g.org_uid), g.legal_name_en, g.legal_name_ar) as name,
-      coalesce((select min(t.id_value) from core.org_identifiers t where t.org_uid = g.org_uid and t.id_scheme = 'TAX'), case when g.tax_id !~ '^X[0-9]{8}$' then g.tax_id end) as tax
-    from s join public.modules m on m.id = s.module_id cross join lateral (values ('SHIPPER', case when m.code::text in ('FIN', 'LIN') then s.counterparty_id else s.tenant_id end),
-      ('CONSIGNEE', coalesce(s.consignee_id, case when m.code::text in ('FIN', 'LIN') then s.tenant_id else s.counterparty_id end))) x (side, org) join core.organizations g on g.organization_id = x.org),
-  i as ( -- the screen$q$);
+  $q$  from s left join core.organizations o on$q$, $q$  from s cross join lateral (select ops.fn_shipment_ends(s.id) as ends) e left join core.organizations o on$q$);
 
 revoke all on function ops.fn_order_billing_put(text, uuid, uuid), ops.fn_billing_of(text, uuid, jsonb), ops.fn_order_billing_party(uuid, jsonb), ops.fn_shipment_bills(uuid) from public, anon, authenticated;
+revoke all on function ops.fn_shipment_ends(uuid) from public, anon;
+grant execute on function ops.fn_shipment_ends(uuid) to authenticated, service_role;
 revoke all on function public.fn_shipment_billing(uuid) from public, anon;
 grant execute on function public.fn_shipment_billing(uuid) to authenticated;
 
