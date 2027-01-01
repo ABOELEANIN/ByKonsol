@@ -439,11 +439,13 @@ read | cst.declaration_correction | SLDIU
 read | cst.declaration_line | SLDIU
 read | cst.declaration_line_before | SLDIU
 read | cst.declaration_line_invoice | SLDIU
+read | cst.declaration_news | SLDI
 read | cst.declaration_original | SLDIU
 read | cst.declaration_place_change | SLDIU
 read | cst.declaration_request | SLDIU
 read | cst.declaration_source | SLDIU
 read | cst.declaration_source_event | SLDIU
+read | cst.declaration_taken | SLDI
 read | cst.declaration_tax | SLDIU
 read | cst.dispute | SL
 read | cst.drawback_entitlement | SL
@@ -468,6 +470,7 @@ read | cst.fx_rule | SL
 read | cst.guarantee | SL
 read | cst.guarantee_move | SL
 read | cst.guarantee_request | SL
+read | cst.hs_accepted | SLDI
 read | cst.ida_capacity | SL
 read | cst.ida_content | SL
 read | cst.ida_content_line | SL
@@ -482,6 +485,7 @@ read | cst.ida_take | SL
 read | cst.ida_take_move | SL
 read | cst.import_purpose | SLDIXOU
 read | cst.inspection | SL
+read | cst.item_profile | SLDI
 read | cst.last_day_notice | SL
 read | cst.loss_kind | SLX
 read | cst.loss_treatment | SL

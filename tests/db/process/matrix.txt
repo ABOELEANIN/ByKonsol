@@ -1529,3 +1529,27 @@ Authorize an import | again | again: an import is authorized once
 Authorize an import | breaks off halfway | halfway: authorize an import: nothing of it stays
 Authorize an import | works afterwards | afterwards: authorize an import again after a change
 Authorize an import | history | who did it: authorize an import
+Approve the customs profile of an item | works | works: the customs profile of an item is approved
+Approve the customs profile of an item | wrong input | wrong input: a customs profile with an unknown HS code
+Approve the customs profile of an item | no right | no right: a customs specialist approves the customs profile of an item
+Approve the customs profile of an item | two at once | two at once: two managers approve the customs profile of an item one after the other
+Approve the customs profile of an item | again | again: the same customs profile twice stays one
+Approve the customs profile of an item | breaks off halfway | halfway: approve the customs profile of an item: nothing of it stays
+Approve the customs profile of an item | works afterwards | afterwards: a new customs profile takes the place of the first
+Approve the customs profile of an item | history | who did it: approve the customs profile of an item
+Enter the HS code customs accepted | works | works: customs accepted another HS code, both stand side by side
+Enter the HS code customs accepted | wrong input | wrong input: an accepted HS code that is not in the list
+Enter the HS code customs accepted | no right | no right: Purchasing enters the HS code customs accepted
+Enter the HS code customs accepted | two at once | two at once: two people enter the HS code customs accepted one after the other
+Enter the HS code customs accepted | again | again: the same accepted HS code twice tells the managers once
+Enter the HS code customs accepted | breaks off halfway | halfway: enter the HS code customs accepted: nothing of it stays
+Enter the HS code customs accepted | works afterwards | afterwards: the next HS code customs accepted is entered too
+Enter the HS code customs accepted | history | who did it: enter the HS code customs accepted
+Decide about a dispute | works | works: a dispute about the HS code is opened
+Decide about a dispute | wrong input | wrong input: a decision about a dispute without a reason
+Decide about a dispute | no right | no right: a customs specialist decides about a dispute
+Decide about a dispute | two at once | two at once: two managers decide about a dispute once
+Decide about a dispute | again | again: a dispute is decided once
+Decide about a dispute | breaks off halfway | halfway: decide about a dispute: nothing of it stays
+Decide about a dispute | works afterwards | afterwards: the next decision is no dispute
+Decide about a dispute | history | who did it: decide about a dispute

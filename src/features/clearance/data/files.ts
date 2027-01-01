@@ -7,6 +7,8 @@ import type { Db } from '@/infra/supabase/types'
 export const filesHome = (db: Db) => db.rpc('fn_file_home')
 /** public.fn_file_get: one file with the routes that fit, its checklist, the facts of customs, modules, papers and history. */
 export const fileOf = (db: Db, id: string) => db.rpc('fn_file_get', { p_file: id })
+/** public.fn_file_shipment: the shipment of a file as it is now; the file keeps no copy. */
+export const fileShipment = (db: Db, id: string) => db.rpc('fn_file_shipment', { p_file: id })
 /** public.fn_file_rules: every route with its sources and its answer for each purpose. */
 export const fileRules = (db: Db) => db.rpc('fn_file_rules')
 

@@ -43,6 +43,12 @@ export const customsOptions = (db: Db, id: string) => db.rpc('fn_customs_options
 /** public.fn_shipment_authorization: whether Customs authorized an import, and what is missing; nothing when it needs none. */
 export const shipmentAuthorization = (db: Db, id: string) => db.rpc('fn_shipment_authorization', { p_shipment: id })
 
+/** public.fn_hs_accepted: both HS codes of each line of the import declarations, with the duty of each. */
+export const hsAccepted = (db: Db, id: string) => db.rpc('fn_hs_accepted', { p_shipment: id })
+
+/** public.fn_declaration_news: where a declaration differs from its shipment, and what changed after it. */
+export const declarationNews = (db: Db, id: string) => db.rpc('fn_declaration_news', { p_shipment: id })
+
 /** public.fn_export_chances: which agreement fits an export, and which open customs goods it can settle. */
 export const exportChances = (db: Db, id: string) => db.rpc('fn_export_chances', { p_shipment: id })
 

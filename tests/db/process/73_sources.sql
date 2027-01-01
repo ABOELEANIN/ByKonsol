@@ -61,7 +61,7 @@ select t.refused('filed quantities', 'nor a line taken out', t.rpc('fn_cst_decla
 select t.refused('filed quantities', 'nor back to a draft', t.k_again('KD-1', '{"status": "DRAFT"}'), 'decision of customs');
 select t.refused('filed quantities', 'nor cancelled by hand', t.k_again('KD-1', '{"status": "CANCELLED"}'), 'decision of customs');
 select t.refused('filed quantities', 'nor deleted', format('delete from cst.declaration where id = %L', t.decl('KD-1')), 'not deleted');
-select t.refused('filed quantities', 'nor changed past the functions of the app', format('do $x$ begin update cst.declaration_line set quantity = 999 where declaration_id = %L; set constraints all immediate; end $x$', t.decl('KD-1')), 'their sources give');
+select t.refused('filed quantities', 'nor changed past the functions of the app', format('do $x$ begin update cst.declaration_line set quantity = 999 where declaration_id = %L; set constraints all immediate; end $x$', t.decl('KD-1')), 'their sources give|only with a correction');
 select t.refused('filed quantities', 'nobody writes a source by hand', format('update cst.declaration_source set filed = 0 where declaration_line_id in (select id from cst.declaration_line where declaration_id = %L)', t.decl('KD-1')), 'permission denied');
 select t.refused('filed quantities', 'the shipment keeps what was declared', t.o_ship('K-1', 'K-S1', 500), 'declared to customs. They stay');
 select t.refused('filed quantities', 'and is not cancelled under it', format('update public.shipments set status = ''CANCELLED'' where id = %L', t.id('K-S1')), 'declared to customs|permission denied');

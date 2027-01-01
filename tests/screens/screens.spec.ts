@@ -13386,7 +13386,8 @@ test('places: a vendor in a free zone, a site in a zone, a purchase without an A
     insert into public.shipments (tenant_id, module_id, template_id, reference, status, mot_code, incoterm, counterparty_id, by_places)
       select md5('area_org')::uuid, m.id, t.id('template'), 'AREA-FIN-1', 'IN_PROGRESS', 'FCL', 'FCC', o.organization_id, true
         from public.modules m, core.organizations o where m.code::text = 'FIN' and o.legal_name_en = 'Zone Mill' returning id`)
-  screenSql(`select cst.fn_file_open('${id}')`)
+  // the files of the other tests come with a permit; this one waits for its own
+  screenSql(`select cst.fn_file_open('${id}'); delete from cst.zone_permit where tenant_id = md5('area_org')::uuid`)
   await page.goto(`/shipments/${id}?tab=BOOKING`)
   const none = main.getByRole('button', { name: 'NO ACID IS REQUIRED' })
   await expect(async () => {
@@ -14068,6 +14069,87 @@ test('authorization by Customs: an import is complete, a manager authorizes it, 
   await open()
   await expect(card.getByText('What changed:')).toBeVisible()
   await expect(give).toBeVisible()
+})
+
+test('no data typed twice: the accepted HS code, the shipment on its customs file, and the customs profile of an item', async ({
+  page,
+}) => {
+  addPerson('twice_manager', 'stakeholder_user', 'other_manager')
+  const id = screenSql(`set session_replication_role = replica;
+    insert into core.organizations (org_uid, organization_id, legal_name_en, legal_name_ar, org_kind, status, org_type)
+      select 'EGX00990014', md5('twice_org')::uuid, 'Twice Pumps', 'Twice Pumps', o.org_kind, o.status, 'TRD'
+        from core.organizations o where o.organization_id = t.id('OTHER');
+    insert into public.tenants (id) values (md5('twice_org')::uuid);
+    insert into core.org_tenant_link (org_uid, tenant_id) values ('EGX00990014', md5('twice_org')::uuid);
+    insert into core.org_role (org_uid, role, active) values ('EGX00990014', 'PCL', true) on conflict do nothing;
+    update public.users set tenant_id = md5('twice_org')::uuid, portal_role = 'logistics_manager' where username = 'twice_manager';
+    insert into public.organization_module_settings (organization_id, module_code, enabled) values (md5('twice_org')::uuid, 'CST', true);
+    insert into goods_services.goods_services_type (organization_uid, type_code, name_en, name_ar, kind) values ('EGX00990014', 'PUMPS', 'Pumps', 'Pumps', 'FINISHED');
+    insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status, approved_at, hs_code)
+      values ('EGX00990014', 'PUMP-T', 'Water pump', 'PUMPS', 'PCS', 'ACTIVE', now(), (select min(hs_code) from md.hsc where length(hs_code) >= 6));
+    insert into public.shipments (id, tenant_id, module_id, template_id, reference, status, mot_code, incoterm, port_of_loading)
+      select md5('twice shipment')::uuid, md5('twice_org')::uuid, m.id, t.id('template'), 'TWICE-FIN-1', 'IN_PROGRESS', 'FCL', 'FCC', 'EGALY' from public.modules m where m.code::text = 'FIN';
+    insert into cst.declaration (id, tenant_id, shipment_id, acid_id, direction, regime, declaration_no, status, currency, lodged_at, filed_by)
+      values (md5('twice declaration')::uuid, md5('twice_org')::uuid, md5('twice shipment')::uuid, gen_random_uuid(), 'IMPORT', 'HOME_USE', 'ICD-TWICE-1', 'LODGED', 'USD', public.fn_today() - 3, 'NAFEZA');
+    insert into cst.declaration_line (declaration_id, tenant_id, organization_uid, line_no, item_code, hs_code, quantity, uom, customs_value)
+      select md5('twice declaration')::uuid, md5('twice_org')::uuid, 'EGX00990014', 1, 'PUMP-T', min(hs_code), 100, 'PCS', 2000 from md.hsc where length(hs_code) >= 6;
+    select cst.fn_file_open(md5('twice shipment')::uuid);
+    select md5('twice shipment')::uuid`)
+    .split('\n')
+    .at(-1)
+  // the list of this database is short: one more code for customs
+  const accepted = screenSql(`set session_replication_role = replica;
+    insert into md.hsc (row_key, hsc_code, tenant_id) select '841381', '841381', tenant_id from md.hsc where row_key = '110100' on conflict do nothing;
+    select '841381'`)
+  await signIn(page, 'twice_manager')
+  const main = page.getByRole('main')
+
+  // the code customs accepted stands beside the one of the company
+  await page.goto(`/shipments/${id}`)
+  await toTab(page, 'HS')
+  const enter = main.getByRole('button', { name: 'ENTER THE CODE CUSTOMS ACCEPTED' })
+  await expect(async () => {
+    if (!(await enter.isVisible())) await main.getByText('HS CODES ACCEPTED BY CUSTOMS').click()
+    await expect(enter).toBeVisible({ timeout: 500 })
+  }).toPass()
+  await enter.click()
+  await main.getByLabel('HS CODE ACCEPTED BY CUSTOMS *').fill(accepted)
+  await main.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(main.getByText('The codes differ. A decision is open.')).toBeVisible()
+  await main.getByLabel('WHY YOU OPEN A DISPUTE OR NOT *').fill('Our laboratory says so')
+  const first = await new AxeBuilder({ page }).withTags(RULES).analyze()
+  expect(first.violations.map(v => v.id)).toEqual([])
+  await main.getByRole('button', { name: 'OPEN A DISPUTE' }).click()
+  await expect(main.getByText('The codes differ. A decision is open.')).toHaveCount(0)
+  expect(screenSql(`select about || ' ' || status from cst.dispute where tenant_id = md5('twice_org')::uuid`)).toBe(
+    'HS_CODE OPEN',
+  )
+
+  // the customs file shows the shipment, nothing is typed there
+  await page.goto('/customs/files')
+  await main
+    .getByRole('row', { name: /TWICE-FIN-1/ })
+    .getByRole('button', { name: 'OPEN' })
+    .click()
+  await main.getByRole('button', { name: 'FROM THE SHIPMENT' }).click()
+  await expect(main.getByText('Twice Pumps', { exact: true }).last()).toBeVisible()
+  await expect(main.getByRole('link', { name: 'OPEN THE SHIPMENT' })).toHaveAttribute('href', `/shipments/${id}`)
+
+  // the customs profile of the item is approved once
+  await page.goto('/admin/goods&services')
+  await main.getByRole('button', { name: 'EXPAND' }).click()
+  await main.getByText('PUMP-T', { exact: true }).first().click()
+  const drawer = page.getByRole('dialog')
+  await expect(drawer.getByText('HS CODES ACCEPTED BY CUSTOMS')).toBeVisible()
+  await drawer.getByRole('button', { name: 'APPROVE A CUSTOMS PROFILE' }).click()
+  await drawer.getByLabel('MANUFACTURER', { exact: true }).last().fill('Pump Works')
+  await drawer.getByRole('button', { name: 'APPROVE THE PROFILE' }).click()
+  await expect(drawer.getByText('Approved, it fills every new declaration')).toBeVisible()
+  expect(screenSql(`select manufacturer from cst.item_profile where tenant_id = md5('twice_org')::uuid`)).toBe(
+    'Pump Works',
+  )
+  const last = await new AxeBuilder({ page }).withTags(RULES).analyze()
+  expect(last.violations.map(v => v.id)).toEqual([])
 })
 
 test('the lists of a shipment: packages, valuation, authorities, samples, accepted value and a dispute', async ({

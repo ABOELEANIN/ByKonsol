@@ -8,6 +8,10 @@ import {
   CourierCard,
   type CourierOf,
   type CustomsOptions,
+  type DeclarationNews,
+  DeclarationNewsCard,
+  type HsAccepted,
+  HsAcceptedCard,
   CustomsOptionsCard,
   EightStatuses,
   ExportChancesCard,
@@ -50,7 +54,9 @@ import { RunPanel, type Shared, SharedShipmentCard, ShipmentEmails, ShipmentWhat
 import {
   contractChoices,
   customsOptions,
+  declarationNews,
   exportChances,
+  hsAccepted,
   openSteps,
   shipmentAuthorization,
   shipmentCourier,
@@ -257,6 +263,20 @@ const Readiness: One = async o => {
   )
 }
 
+/** Above the lists: the code customs accepted beside the one of the company */
+const HsCodes: One = async o => (
+  <>
+    <HsAcceptedCard codes={recordOf<HsAccepted>((await hsAccepted(o.db, o.id)).data)} />
+    <Tables {...o} />
+  </>
+)
+const Declarations: One = async o => (
+  <>
+    <DeclarationNewsCard news={recordOf<DeclarationNews>((await declarationNews(o.db, o.id)).data)} />
+    <Tables {...o} />
+  </>
+)
+
 /** The lists of a tab that only reads. Their files carry the shipment and its UCRD or ACID. */
 async function Tables({ id, db, tab, shipment, papers }: Open & { papers?: Papers | null }) {
   const ask = askOf(tab)
@@ -272,6 +292,7 @@ const TABS: Record<string, One> = {
   ...{ OVERVIEW: Overview, ORDERS: Orders, DETAILS: Details, BOOKING: Booking, TRACKING: Tracking },
   ...{ INVOICES: PapersTab, PACKING: PapersTab, SHIPPING: PapersTab, DOCUMENTS: PapersTab },
   ...{ DELIVERY: Delivery, RELEASE: Release, CST_READINESS: Readiness },
+  ...{ HS: HsCodes, DECLARATIONS: Declarations },
 }
 /** What stands on the open tab: its cards, or the lists it shows */
 export function TabBody(o: Open) {

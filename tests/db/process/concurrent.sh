@@ -677,3 +677,11 @@ q "delete from ops.status_value where own" >/dev/null
 # an import is authorized once (89_zzzzz_zzzzzz_authorize.sql)
 twice w_specialist manager "t.auth_sql('L-CON', '{\"action\": \"GIVE_IT\", \"reason\": \"Race\"}')"
 q "select t.ok('two at once', 'two people authorize an import once', (select count(*) = 1 from cst.shipment_authorization a where a.shipment_id = t.id('L-CON') and a.ended_at is null) and $(says 'authorized already'), '$(err)')" >/dev/null
+
+# the customs profile of an item, the HS code customs accepted and its decision (89_zzzzz_zzzzzzz_no_retyping.sql)
+twice manager approver "t.nr_profile('{\"note\": \"Race\"}')"
+q "select t.ok('two at once', 'two managers approve the customs profile of an item one after the other', (select count(*) = 1 from cst.item_profile x where x.item_code = 'T-RAW' and x.tenant_id = t.id('NILE') and x.ended_at is null) and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
+twice w_specialist manager "t.nr_hs('NR-D1', '{\"hs\": \"110290\"}')"
+q "select t.ok('two at once', 'two people enter the HS code customs accepted one after the other', t.nr_told('Customs accepted another HS code: decide about a dispute', 'NR-D1 / 1') = 1 and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
+twice manager approver "t.nr_hs('NR-D1', '{\"action\": \"DECIDE\", \"decision\": \"OPEN_DISPUTE\", \"why\": \"Race\"}')"
+q "select t.ok('two at once', 'two managers decide about a dispute once', (select count(*) = 1 from cst.dispute d where d.line_id = t.nr_line('NR-D1')) and $(says 'decided already'), '$(err)')" >/dev/null

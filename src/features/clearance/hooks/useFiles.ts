@@ -13,7 +13,17 @@ import { useGoods } from './useGoods'
 
 export type Tab = 'FILES' | 'STOCK' | 'RULES' | 'REGISTER' | 'PROFILE'
 export type Part =
-  'WHOLE' | 'ROUTE' | 'PERMIT' | 'CHECKLIST' | 'CHECKED' | 'GOODS' | 'CUSTOMS' | 'MODULES' | 'PAPERS' | 'HISTORY'
+  | 'WHOLE'
+  | 'SHIPMENT'
+  | 'ROUTE'
+  | 'PERMIT'
+  | 'CHECKLIST'
+  | 'CHECKED'
+  | 'GOODS'
+  | 'CUSTOMS'
+  | 'MODULES'
+  | 'PAPERS'
+  | 'HISTORY'
 
 /** The page CUSTOMS FILES: the list, one open file, and every change that can be made */
 export function useFiles(flash: (msg: string, ok?: boolean) => void) {

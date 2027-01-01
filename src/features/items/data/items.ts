@@ -24,6 +24,12 @@ export const itemMeta = (db: Db, args: RpcArgs<'fn_item_meta'>) => db.rpc('fn_it
 /** public.fn_item_save */
 export const itemSave = (db: Db, args: RpcArgs<'fn_item_save'>) => db.rpc('fn_item_save', args)
 
+/** public.fn_item_customs: the customs profile of an item, those before it, and the HS codes customs accepted for it. */
+export const itemCustoms = (db: Db, item: string) => db.rpc('fn_item_customs', { p_item: item })
+/** public.fn_item_customs_save: a manager approves a new profile; the one before it stays to read. */
+export const itemCustomsSave = (db: Db, p: RpcArgs<'fn_item_customs_save'>['p']) =>
+  db.rpc('fn_item_customs_save', { p })
+
 /** public.fn_item_type_remove */
 export const itemTypeRemove = (db: Db, args: RpcArgs<'fn_item_type_remove'>) => db.rpc('fn_item_type_remove', args)
 

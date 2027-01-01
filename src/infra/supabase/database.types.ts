@@ -4273,6 +4273,12 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
       }
+      fn_declaration_news: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
       fn_demo_list: {
         Args: Record<PropertyKey, never>
         Returns: { id: string | null; name: string | null }[]
@@ -4721,6 +4727,12 @@ export type Database = {
       }
       fn_file_rules: {
         Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_file_shipment: {
+        Args: {
+          p_file: string | null
+        }
         Returns: JsonResult
       }
       fn_file_step: {
@@ -5177,6 +5189,18 @@ export type Database = {
         }
         Returns: boolean
       }
+      fn_hs_accepted: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_hs_accepted_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
       fn_hs_search: {
         Args: {
           p_q: string | null
@@ -5522,6 +5546,18 @@ export type Database = {
           p: JsonInput | null
         }
         Returns: string
+      }
+      fn_item_customs: {
+        Args: {
+          p_item: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_item_customs_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: JsonResult
       }
       fn_item_meta: {
         Args: {

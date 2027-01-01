@@ -44,6 +44,7 @@ const REMIND: Record<string, string> = {
   AUTHORIZE_IMPORT: 'Authorize the import before its booking',
   AUTHORIZE_AGAIN: 'Authorize the import again, because something changed',
   START_DECLARATION: 'Start the declaration',
+  DECIDE_HS: 'Decide about the HS code that customs accepted',
   EXIT_EVIDENCE: 'Ask for the evidence that the goods left the country',
   TAKE_INTO_STOCK: 'Take the unloaded goods into stock on their declaration',
 }
@@ -90,7 +91,7 @@ const DAY_PAGES: Record<string, string> = {
 const TABS: Record<string, string> = {
   ...{ INVOICE: 'INVOICES', PACKING: 'PACKING', TRANSPORT: 'SHIPPING' },
   ...{ ACID: 'BOOKING', UCRD: 'BOOKING', HS: 'ORDERS', RELEASE: 'DELIVERY' },
-  ...{ AUTHORIZE_IMPORT: 'CST_READINESS', AUTHORIZE_AGAIN: 'CST_READINESS' },
+  ...{ AUTHORIZE_IMPORT: 'CST_READINESS', AUTHORIZE_AGAIN: 'CST_READINESS', DECIDE_HS: 'HS' },
 }
 const PAGES: Record<string, string> = { DRAWBACK: '/customs/claims?tab=DRAWBACK', WAREHOUSE: '/warehouse' }
 /** Where the step is done; null when it is on this page */

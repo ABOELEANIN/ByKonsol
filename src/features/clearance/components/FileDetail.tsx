@@ -16,10 +16,12 @@ import { ChecklistPart, CustomsPart, FactWindow, HistoryPart, ItemWindow, Module
 const loading = () => null
 const CheckedPart = dynamic(() => import('./CheckedPart').then(m => m.CheckedPart), { loading })
 const PermitPart = dynamic(() => import('./PermitPart').then(m => m.PermitPart), { loading })
+const ShipmentPart = dynamic(() => import('./ShipmentPart').then(m => m.ShipmentPart), { loading })
 const WholePart = dynamic(() => import('./WholePart').then(m => m.WholePart), { loading })
 
 const PARTS: [Part, string][] = [
   ['WHOLE', 'WHOLE FILE'],
+  ['SHIPMENT', 'FROM THE SHIPMENT'],
   ['ROUTE', 'MOVEMENT AND ROUTE'],
   ['PERMIT', 'PERMIT OF THE ZONE'],
   ['CHECKLIST', 'CHECKLIST'],
@@ -33,7 +35,7 @@ const PARTS: [Part, string][] = [
 const PAGES = {
   ...{ ROUTE: RoutePart, PERMIT: PermitPart, CHECKLIST: ChecklistPart, GOODS: GoodsPart, CUSTOMS: CustomsPart },
   ...{ MODULES: ModulesPart, CHECKED: CheckedPart, PAPERS: PapersPart, HISTORY: HistoryPart },
-  WHOLE: WholePart,
+  ...{ WHOLE: WholePart, SHIPMENT: ShipmentPart },
 }
 
 type Step = { action: string; label: string; approves?: boolean }

@@ -48,10 +48,11 @@ do $$ begin perform t.k_order('PO', 'S25-PO', jsonb_build_array(t.o_line(1, 'T-R
 select t.ok('scenario 25', '70 of 100, sent twice, count once', t.k_filed('S25-A') = 70 and (select count(*) = 1 from cst.declaration where declaration_no = 'S25-1'));
 select t.refused('scenario 25', 'a second one of 70', t.k_in('S25-2', 'S25-A', jsonb_build_array(t.k_line('T-RAW', 70))), 'only 30 KG of order S25-PO line 1');
 select t.refused('scenario 25', 'the day before the control began does not open the limit', t.k_in('S25-2', 'S25-A', jsonb_build_array(t.k_line('T-RAW', 70)), jsonb_build_object('lodged_at', current_date - 400)), 'only 30 KG of order S25-PO line 1');
-select t.refused('scenario 25', 'changed to 101', t.k_qty('S25-1', 101), 'only 100 KG');
+select t.refused('scenario 25', 'changed to 101', t.k_qty('S25-1', 101), 'only with a correction');
 select t.ok('scenario 25', 'a change that failed leaves 70', t.k_filed('S25-A') = 70);
-do $$ begin perform t.do(t.k_qty('S25-1', 80)); end $$;
-select t.ok('scenario 25', 'changed to 80, 20 are left', t.k_filed('S25-A') = 80 and t.s_left('S25-A') = 20);
+select t.refused('scenario 25', '31 on a second one', t.k_in('S25-1B', 'S25-A', jsonb_build_array(t.k_line('T-RAW', 31))), 'only 30 KG');
+do $$ begin perform t.do(t.k_in('S25-1B', 'S25-A', jsonb_build_array(t.k_line('T-RAW', 10)))); end $$;
+select t.ok('scenario 25', 'with 10 on a second one 20 are left', t.k_filed('S25-A') = 80 and t.s_left('S25-A') = 20);
 do $$ begin perform t.do(t.k_in('S25-D', 'S25-A', jsonb_build_array(t.k_line('T-RAW', 20)), '{"status": "DRAFT", "lodged_at": ""}')); end $$;
 select t.ok('scenario 25', 'a draft takes nothing', t.k_filed('S25-A') = 80);
 delete from cst.declaration where id = t.decl('S25-D');
@@ -59,11 +60,11 @@ select t.ok('scenario 25', 'and a deleted draft leaves nothing behind', t.k_file
 do $$ begin perform t.do(t.k_again('S25-1', '{"status": "LODGED"}')); end $$;
 select t.ok('scenario 25', 'the same status again changes nothing', t.k_filed('S25-A') = 80);
 do $$ begin perform t.do(t.fix('S25-1', 'CANCEL')); perform t.as_person('approver'); perform t.do(t.fix_say('S25-1', true)); perform t.as_person('manager'); end $$;
-select t.ok('scenario 25', 'cancelled by customs, exactly 100 are free again', t.k_filed('S25-A') = 0 and t.s_left('S25-A') = 100);
+select t.ok('scenario 25', 'cancelled by customs, exactly its 70 are free again', t.k_filed('S25-A') = 10 and t.s_left('S25-A') = 90);
 select t.as_person('approver');
 select t.refused('scenario 25', 'the same decision a second time', t.fix_say('S25-1', true), 'already|decided|answered');
 select t.as_person('manager');
-select t.ok('scenario 25', 'and still 100', t.s_left('S25-A') = 100);
+select t.ok('scenario 25', 'and still 90', t.s_left('S25-A') = 90);
 
 -- ---------- 26: two lots of the same goods, one is refused ----------
 reset role;

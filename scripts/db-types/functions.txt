@@ -851,3 +851,9 @@ fn_shipment_record_save(p jsonb)>uuid
 fn_shipment_authorization(p_shipment uuid)>jsonb
 fn_shipment_authorize(p jsonb)>jsonb
 fn_export_chances(p_shipment uuid)>jsonb
+fn_item_customs(p_item text)>jsonb
+fn_item_customs_save(p jsonb)>jsonb
+fn_hs_accepted(p_shipment uuid)>jsonb
+fn_hs_accepted_save(p jsonb)>jsonb
+fn_declaration_news(p_shipment uuid)>jsonb
+fn_file_shipment(p_file uuid)>jsonb

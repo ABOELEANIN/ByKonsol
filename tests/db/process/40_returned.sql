@@ -46,7 +46,7 @@ select t.refused('exported again', 'no claim above both together', t.drw('NB-1',
 do $$ begin perform t.do(t.drw('NB-1', 'N-1', 90000)); end $$;
 select t.refused('exported again', 'what a claim stands on is not taken back', t.unback(t.back_id('N-1')), 'would ask for');
 select t.refused('exported again', 'nor by the page of customs custody', format('select public.fn_cmp_release_reverse(null, %s)', t.back_id('N-1')), 'would ask for');
-select t.refused('exported again', 'nor is the export made smaller', format('select public.fn_cst_declaration_save(%L)', jsonb_set(public.fn_cst_declaration_get(t.decl('NX-1')), '{lines,0,quantity}', '299')), 'carries 299, but 300');
+select t.refused('exported again', 'nor is the export made smaller', format('select public.fn_cst_declaration_save(%L)', jsonb_set(public.fn_cst_declaration_get(t.decl('NX-1')), '{lines,0,quantity}', '299')), 'carries 299, but 300|correction that customs accepted');
 select t.refused('exported again', 'nor is its line removed', format('select public.fn_cst_declaration_save(%L)', public.fn_cst_declaration_get(t.decl('NX-1')) || '{"lines": []}'), 'has to stay in the declaration');
 reset role;
 select t.ok('exported again', 'the export counts as used by the claim for duty back', (select u.refs = array['NB-1'] from cst.fn_export_uses(t.id('NILE'), t.dline('NX-1')) u where u.module = 'DRW'));

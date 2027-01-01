@@ -197,11 +197,13 @@ Empty: nobody.
 | cst.declaration_line                         | SLDIU   | SLDI | SLDI   | SLDI   |
 | cst.declaration_line_before                  | SLDIU   |      |        |        |
 | cst.declaration_line_invoice                 | SLDIU   | SLDI | SLDI   | SLDI   |
+| cst.declaration_news                         | SLDI    |      |        |        |
 | cst.declaration_original                     | SLDIU   |      |        |        |
 | cst.declaration_place_change                 | SLDIU   |      |        |        |
 | cst.declaration_request                      | SLDIU   |      |        |        |
 | cst.declaration_source                       | SLDIU   |      |        |        |
 | cst.declaration_source_event                 | SLDIU   |      |        |        |
+| cst.declaration_taken                        | SLDI    |      |        |        |
 | cst.declaration_tax                          | SLDIU   | SLDI | SLDI   | SLDI   |
 | cst.dispute                                  | SL      |      |        |        |
 | cst.drawback_entitlement                     | SL      |      |        |        |
@@ -226,6 +228,7 @@ Empty: nobody.
 | cst.guarantee                                | SL      |      |        |        |
 | cst.guarantee_move                           | SL      |      |        |        |
 | cst.guarantee_request                        | SL      |      |        |        |
+| cst.hs_accepted                              | SLDI    |      |        |        |
 | cst.ida_capacity                             | SL      |      |        |        |
 | cst.ida_content                              | SL      |      |        |        |
 | cst.ida_content_line                         | SL      |      |        |        |
@@ -240,6 +243,7 @@ Empty: nobody.
 | cst.ida_take_move                            | SL      |      |        |        |
 | cst.import_purpose                           | SLDIXOU |      |        |        |
 | cst.inspection                               | SL      |      |        |        |
+| cst.item_profile                             | SLDI    |      |        |        |
 | cst.last_day_notice                          | SL      |      |        |        |
 | cst.loss_kind                                | SLX     |      |        |        |
 | cst.loss_treatment                           | SL      |      |        |        |

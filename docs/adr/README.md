@@ -103,5 +103,6 @@ supersedes it.
 | [0095](0095-lists-kept-on-the-shipment.md)                           | The 20 import tabs find their data on the shipment, and six lists are kept there                                                | Accepted |
 | [0096](0096-eight-statuses-of-a-shipment.md)                         | A shipment has eight statuses side by side, and nobody types one                                                                | Accepted |
 | [0097](0097-customs-file-opens-with-the-shipment.md)                 | The customs file opens with the shipment, and Customs authorizes an import before its booking                                   | Accepted |
+| [0098](0098-no-data-is-typed-twice.md)                               | No data is typed twice, and a submitted declaration keeps its values                                                            | Accepted |
 
 Template: copy [`template.md`](template.md).

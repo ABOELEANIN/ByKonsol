@@ -94,7 +94,7 @@ select t.do(format('select public.fn_cst_declaration_save(%L)', public.fn_cst_de
 select t.ok('declaration', 'one in custody is saved, its line keeps its id', (select remark = 'changed' from cst.declaration where id = t.decl('T-1')) and t.dline('T-1') = t.id('t1_line'));
 select t.refused('declaration', 'goods in custody keep their quantity', format('select public.fn_cst_declaration_save(%L)', jsonb_set(public.fn_cst_declaration_get(t.decl('T-1')), '{lines,0,quantity}', '900')), 'already in customs custody');
 select t.refused('declaration', 'and their line', format('select public.fn_cst_declaration_save(%L)', public.fn_cst_declaration_get(t.decl('T-1')) || '{"lines": []}'), 'has to stay in the declaration');
-select t.import('T-L', 10, 100, jsonb_build_object('status', 'LODGED', 'lines', (select jsonb_agg(jsonb_build_object('hs_code', '110100', 'description', d, 'quantity', 1)) from unnest(array['a', 'b', 'c']) d)));
+select t.import('T-L', 10, 100, jsonb_build_object('status', 'DRAFT', 'lines', (select jsonb_agg(jsonb_build_object('hs_code', '110100', 'description', d, 'quantity', 1)) from unnest(array['a', 'b', 'c']) d)));
 create temp table was as select id, description from cst.declaration_line where declaration_id = t.decl('T-L');
 do $$ declare j jsonb := public.fn_cst_declaration_get(t.decl('T-L')); begin
   perform t.do(format('select public.fn_cst_declaration_save(%L)', j || jsonb_build_object('lines', jsonb_build_array(j->'lines'->2, '{"hs_code": "110100", "description": "new"}'::jsonb, j->'lines'->0)))); end $$;
