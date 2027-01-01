@@ -685,3 +685,10 @@ twice w_specialist manager "t.nr_hs('NR-D1', '{\"hs\": \"110290\"}')"
 q "select t.ok('two at once', 'two people enter the HS code customs accepted one after the other', t.nr_told('Customs accepted another HS code: decide about a dispute', 'NR-D1 / 1') = 1 and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
 twice manager approver "t.nr_hs('NR-D1', '{\"action\": \"DECIDE\", \"decision\": \"OPEN_DISPUTE\", \"why\": \"Race\"}')"
 q "select t.ok('two at once', 'two managers decide about a dispute once', (select count(*) = 1 from cst.dispute d where d.line_id = t.nr_line('NR-D1')) and $(says 'decided already'), '$(err)')" >/dev/null
+
+# the export scenario and the UCRD number (89_zzzzz_zzzzzzzz_way_out.sql)
+twice manager approver "t.wo_scene('WO-E', 'ERP')"
+q "select t.ok('two at once', 'two people choose the export scenario one after the other', (select s.export_scenario = 'ERP' from public.shipments s where s.id = t.id('WO-E')) and $([ -s "$ERR" ] && echo false || echo true), '$(err)')" >/dev/null
+q "insert into ops.shipment_reference (shipment_id, tenant_id, ref_type, ref_value, source) values (t.id('WO-E'), t.id('NILE'), 'UCR', '7777777777777777103', 'MANUAL')" >/dev/null
+twice manager approver "t.wo_ucrd('WO-E', 'CANCELLED')"
+q "select t.ok('two at once', 'two people cancel a UCRD number once', (select u.status = 'CANCELLED' and u.last_no = '7777777777777777103' from ops.shipment_ucrd u where u.shipment_id = t.id('WO-E')) and $(says 'no UCRD number to cancel'), '$(err)')" >/dev/null

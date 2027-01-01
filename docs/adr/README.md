@@ -104,5 +104,7 @@ supersedes it.
 | [0096](0096-eight-statuses-of-a-shipment.md)                         | A shipment has eight statuses side by side, and nobody types one                                                                | Accepted |
 | [0097](0097-customs-file-opens-with-the-shipment.md)                 | The customs file opens with the shipment, and Customs authorizes an import before its booking                                   | Accepted |
 | [0098](0098-no-data-is-typed-twice.md)                               | No data is typed twice, and a submitted declaration keeps its values                                                            | Accepted |
+| [0099](0099-how-and-why-goods-leave.md)                              | How and why goods leave the country                                                                                             | Accepted |
+| [0100](0100-the-ucrd-before-the-booking.md)                          | The UCRD number before the booking, and the papers after it                                                                     | Accepted |
 
 Template: copy [`template.md`](template.md).

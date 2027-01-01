@@ -7668,7 +7668,7 @@ test.describe('customs with a second person', () => {
     screenSql(`update cst.ida_need set prepared_by = null where need_no = '${no}'`)
     await show(no)
     await press('APPROVE')
-    await expect(form.getByRole('button', { name: 'NEW VERSION' })).toBeVisible()
+    await expect(form.getByRole('button', { name: 'NEW VERSION', exact: true })).toBeVisible()
     await press('CLOSE')
     await tab('APPROVALS IN USE')
     const reserve = async (qty: string) => {
@@ -12611,7 +12611,7 @@ test('goods, bills of material, external organizations and locations: read from 
   await main.getByRole('button', { name: 'EXPAND' }).first().click()
   await main.getByText('UP-1', { exact: true }).click()
   await expect(page.getByRole('dialog').getByRole('button', { name: 'RETIRE' })).toBeVisible()
-  await expect(page.getByRole('dialog').getByRole('button', { name: 'NEW VERSION' })).toHaveCount(0)
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'NEW VERSION', exact: true })).toHaveCount(0)
 
   await page.goto('/external-organizations')
   await expect(main.getByText(/^External organizations are read from a source only/)).toBeVisible()
@@ -14235,4 +14235,58 @@ test('the lists of a shipment: packages, valuation, authorities, samples, accept
   await expect(state).toContainText('Something is still owed')
   const last = await new AxeBuilder({ page }).withTags(RULES).analyze()
   expect(last.violations.map(v => v.id)).toEqual([])
+})
+
+test('way out: a FOU says why its goods leave, its UCRD number has a status, and the customs file offers the routes that fit', async ({
+  page,
+}) => {
+  addPerson('way_manager', 'stakeholder_user', 'other_manager')
+  const id = screenSql(`set session_replication_role = replica;
+    insert into public.modules (code, name, direction, scope)
+      select 'FOU'::public.module_code, 'Foreign Outbound', 'OUTBOUND', 'FOREIGN' where not exists (select 1 from public.modules m where m.code::text = 'FOU');
+    insert into core.organizations (org_uid, organization_id, legal_name_en, legal_name_ar, org_kind, status, org_type)
+      select 'EGX00990015', md5('way_org')::uuid, 'Way Out Foods', 'Way Out Foods', o.org_kind, o.status, 'MFG'
+        from core.organizations o where o.organization_id = t.id('OTHER');
+    insert into core.org_identifiers (org_uid, id_scheme, id_value) values ('EGX00990015', 'TAX', '300000015');
+    insert into public.tenants (id) values (md5('way_org')::uuid);
+    insert into core.org_tenant_link (org_uid, tenant_id) values ('EGX00990015', md5('way_org')::uuid);
+    insert into core.org_role (org_uid, role, active) values ('EGX00990015', 'PCL', true) on conflict do nothing;
+    update public.users set tenant_id = md5('way_org')::uuid, portal_role = 'logistics_manager' where username = 'way_manager';
+    insert into public.organization_module_settings (organization_id, module_code, enabled) values (md5('way_org')::uuid, 'CST', true);
+    insert into public.shipments (id, tenant_id, module_id, template_id, reference, status, mot_code, incoterm, port_of_loading, port_of_discharge)
+      select md5('way shipment')::uuid, md5('way_org')::uuid, m.id, t.id('template'), 'WAY-FOU-1', 'IN_PROGRESS', 'FCL', 'FCC', 'EGALY', 'ITGOA' from public.modules m where m.code::text = 'FOU';
+    insert into cst.shipment_customs (shipment_id, tenant_id, seq) values (md5('way shipment')::uuid, md5('way_org')::uuid, 1);
+    insert into cst.customs_file (id, tenant_id, shipment_id, from_place, to_place, use_code) values (md5('way file')::uuid, md5('way_org')::uuid, md5('way shipment')::uuid, 'MAINLAND', 'OVERSEAS', 'SELL');
+    select md5('way shipment')::uuid`)
+  await signIn(page, 'way_manager')
+  await page.goto(`/shipments/${id}`)
+  await toTab(page, 'DETAILS')
+  const main = page.getByRole('main')
+  const why = main.getByLabel('EXPORT SCENARIO')
+  await expect(async () => {
+    if (!(await why.isVisible())) await main.getByText('SHIPMENT DETAILS').last().click()
+    await expect(why).toBeVisible({ timeout: 1000 })
+  }).toPass()
+  await why.selectOption('ETP')
+  await expect(main.getByText('The customs broker still has to confirm')).toBeVisible()
+
+  await toTab(page, 'BOOKING')
+  const requested = main.getByRole('button', { name: 'THE UCRD NUMBER IS REQUESTED' })
+  await expect(async () => {
+    if (!(await requested.isVisible())) await main.getByText('STEP 4, THE JOURNEY').click()
+    await expect(requested).toBeVisible({ timeout: 1000 })
+  }).toPass()
+  await requested.click()
+  await expect(main.getByText('The UCRD number is requested.')).toBeVisible()
+  await expect(main.getByText('300000015')).toBeVisible()
+  const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze()
+  expect(violations.map(v => v.id)).toEqual([])
+
+  await page.goto('/customs/files')
+  await page.getByLabel('All export scenarios').selectOption('ETP')
+  await expect(page.getByText('ETP · Third-Party Export').last()).toBeVisible()
+  await page.getByRole('button', { name: 'OPEN', exact: true }).click()
+  await page.getByText('MOVEMENT AND ROUTE').first().click()
+  await expect(page.getByLabel('Purpose for Final export')).toHaveValue('EP02')
+  await expect(page.getByLabel('Purpose for Temporary export, returned unchanged')).toHaveCount(0)
 })

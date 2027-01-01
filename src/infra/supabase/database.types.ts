@@ -3703,6 +3703,13 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_booking_ucrd_status: {
+        Args: {
+          p_shipment: string | null
+          p_status: string | null
+        }
+        Returns: JsonResult
+      }
       fn_books_home: {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
@@ -8109,6 +8116,19 @@ export type Database = {
         Args: {
           p_shipment: string | null
           p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
+      fn_shipment_scenario: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_shipment_scenario_save: {
+        Args: {
+          p_shipment: string | null
+          p_scenario: string | null
         }
         Returns: JsonResult
       }

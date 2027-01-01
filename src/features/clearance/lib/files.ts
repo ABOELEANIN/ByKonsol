@@ -27,6 +27,9 @@ export type Listed = {
   flow: string
   mode: string | null
   route: string | null
+  /** How the goods go through customs, and why they leave when it is no normal sale */
+  procedure?: string | null
+  scenario?: string | null
   purpose: string | null
   verdict: Verdict | null
   state: State
@@ -107,6 +110,9 @@ export type CustomsFile = {
   }
   /** The capacity of the shipment, and the purposes it proposes */
   capacity?: { code: string; purposes: string[] } | null
+  /** Why the goods leave, when Logistics said that it is no normal sale; `left_out`: the route taken before does not fit */
+  scenario?: { code: string; purpose: string; confirmed: boolean; left_out: boolean } | null
+  procedure?: { code: string; confirmed: boolean } | null
   /** Only when a zone is on one side of the movement */
   permit?: Permit | null
   /** The whole file of the shipment, above its parts */
@@ -242,9 +248,10 @@ export const purposeOptions = (route: Route): { code: string; verdict: Verdict }
   return Object.keys(PURPOSES).map(code => ({ code, verdict: 'PENDING' }))
 }
 
-/** The purpose a route opens with: the one that was taken, else the first one that the capacity of the shipment proposes */
+const proposed = (f: CustomsFile) => [...(f.scenario ? [f.scenario.purpose] : []), ...(f.capacity?.purposes ?? [])]
+/** The purpose a route opens with: the one that was taken, else the one of the export scenario, else the first one of the capacity */
 export const firstPurpose = (f: CustomsFile, route: string, options: { code: string }[]) =>
-  f.file.route === route ? f.file.purpose : (f.capacity?.purposes.find(p => options.some(o => o.code === p)) ?? null)
+  f.file.route === route ? f.file.purpose : (proposed(f).find(p => options.some(o => o.code === p)) ?? null)
 
 /** Another route or purpose can be taken until a second person says that the file is ready */
 export const routeOpen = (f: CustomsFile['file'], route: string, purpose: string | null) =>

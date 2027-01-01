@@ -23,6 +23,8 @@ read | cst.file_route | account | rules of the customs file: the routes through 
 read | cst.file_step | account | rules of the customs file: the checklist of each route, no organization's data
 read | cst.regime | account | the 12 customs regimes, no organization's data
 read | cst.customs_procedure | account | the procedures of an import, no organization's data
+read | cst.export_scenario | account | the reasons of an export, no organization's data
+read | cst.export_system_port | account | ports of the new export system, no organization's data
 read | cst.customs_treatment | account | what can happen to the duty of a line, no organization's data
 read | cst.import_purpose | account | what imported goods can be, no organization's data
 read | cst.trade_programme | account | the agreements a company can work under, no organization's data

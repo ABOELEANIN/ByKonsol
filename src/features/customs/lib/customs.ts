@@ -152,8 +152,12 @@ export type Dec = {
   country_code?: string
   direction?: string
   regime?: string
-  /** The way of an import into its regime (cst.customs_procedure); it follows from the route */
+  /** The way of the goods into their regime (cst.customs_procedure); it follows from the route */
   procedure?: string | null
+  /** Why the goods of an export leave; empty for a normal sale */
+  scenario?: string | null
+  /** What an export does for the duty of its materials */
+  settles?: string[] | null
   decl_type?: string | null
   declaration_no?: string | null
   ucr_no?: string | null
@@ -240,6 +244,7 @@ export type Home = {
     direction: string
     regime: string
     procedure?: string | null
+    scenario?: string | null
     purposes?: string[]
     treatments?: string[]
     decl_type: string | null

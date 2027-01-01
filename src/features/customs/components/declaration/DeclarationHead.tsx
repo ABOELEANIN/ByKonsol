@@ -2,7 +2,7 @@
 import { C, exo, Field, Input, Select } from '@/shared/ui/kit'
 import { regimesFor } from '@/shared/lib/regimes'
 import { CHANNELS, D_STATUS, dt, FILED_BY, TYPES } from '../../lib/customs'
-import { PROCEDURES, wordOf } from '../../lib/clearance'
+import { EFFECTS, PROCEDURES, SCENARIOS, wordOf } from '../../lib/clearance'
 import type { Dec } from '../../lib/customs'
 import { isExport, withType } from '../../lib/declaration'
 import type { Customs } from '../../hooks/useCustoms'
@@ -72,6 +72,25 @@ function FiledBy({ v, set }: { v: typeof EMPTY; set: Part['set'] }) {
   )
 }
 
+const faint = { color: C.faint, fontSize: 12, marginTop: 4 }
+/** Why the goods leave, and what that does for the duty of their materials */
+function Export({ of }: { of: Dec }) {
+  return (
+    <>
+      {of.scenario && (
+        <div style={faint}>
+          <Word>Scenario:</Word> <Word>{wordOf(SCENARIOS, of.scenario)}</Word>
+        </div>
+      )}
+      {of.settles?.map(e => (
+        <div key={e} style={faint}>
+          <Word>{EFFECTS[e] ?? e}</Word>
+        </div>
+      ))}
+    </>
+  )
+}
+
 /** The upper part of the form: everything except the lines */
 export function DeclarationHead({ m, dec, change }: { m: Customs; dec: Dec; change: (to: (d: Dec) => Dec) => void }) {
   const isEcd = isExport(dec)
@@ -95,6 +114,7 @@ export function DeclarationHead({ m, dec, change }: { m: Customs; dec: Dec; chan
               <Word>Procedure:</Word> <Word>{wordOf(PROCEDURES, dec.procedure)}</Word>
             </div>
           )}
+          <Export of={dec} />
         </Field>
         <Field label="STATUS">
           <Select value={v.status} onChange={(v: string) => set({ status: v })} options={D_STATUS} />

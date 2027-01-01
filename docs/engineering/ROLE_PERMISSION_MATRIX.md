@@ -209,6 +209,8 @@ Empty: nobody.
 | cst.drawback_entitlement                     | SL      |      |        |        |
 | cst.evidence_gap                             | SLX     |      |        |        |
 | cst.export_receipt                           | SL      |      |        |        |
+| cst.export_scenario                          | SLDIXOU |      |        |        |
+| cst.export_system_port                       | SLDIXOU |      |        |        |
 | cst.exposure                                 | SL      |      |        |        |
 | cst.exposure_answer                          | SL      |      |        |        |
 | cst.exposure_event                           | SL      |      |        |        |
@@ -456,6 +458,7 @@ Empty: nobody.
 | ops.shipment_reference                       | SLDIU   | SLDI | SLDI   | SL     |
 | ops.shipment_return                          | SLDI    |      |        |        |
 | ops.shipment_service                         | SLDI    |      |        |        |
+| ops.shipment_ucrd                            | SLDIU   |      |        |        |
 | ops.tariff_line                              | SLDI    | SL   | SL     | SL     |
 | ops.tariff_step                              | SLDI    | SL   | SL     | SL     |
 | ops.tender                                   | SLDI    |      |        |        |

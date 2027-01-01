@@ -451,6 +451,8 @@ read | cst.dispute | SL
 read | cst.drawback_entitlement | SL
 read | cst.evidence_gap | SLX
 read | cst.export_receipt | SL
+read | cst.export_scenario | SLDIXOU
+read | cst.export_system_port | SLDIXOU
 read | cst.exposure | SL
 read | cst.exposure_answer | SL
 read | cst.exposure_event | SL
@@ -698,6 +700,7 @@ read | ops.shipment_plan | SLDI
 read | ops.shipment_reference | SLDIU
 read | ops.shipment_return | SLDI
 read | ops.shipment_service | SLDI
+read | ops.shipment_ucrd | SLDIU
 read | ops.tariff_line | SLDI
 read | ops.tariff_step | SLDI
 read | ops.tender | SLDI

@@ -1553,3 +1553,19 @@ Decide about a dispute | again | again: a dispute is decided once
 Decide about a dispute | breaks off halfway | halfway: decide about a dispute: nothing of it stays
 Decide about a dispute | works afterwards | afterwards: the next decision is no dispute
 Decide about a dispute | history | who did it: decide about a dispute
+Choose the export scenario | works | works: the export scenario of a shipment is chosen
+Choose the export scenario | wrong input | wrong input: an export scenario that is not in the list
+Choose the export scenario | no right | no right: Purchasing chooses the export scenario
+Choose the export scenario | two at once | two at once: two people choose the export scenario one after the other
+Choose the export scenario | again | again: the same export scenario twice is one change
+Choose the export scenario | breaks off halfway | halfway: choose the export scenario: nothing of it stays
+Choose the export scenario | works afterwards | afterwards: another export scenario says that the route does not fit any more
+Choose the export scenario | history | who did it: choose the export scenario
+Say how far the UCRD number is | works | works: the UCRD number is requested
+Say how far the UCRD number is | wrong input | wrong input: a UCRD status that does not exist
+Say how far the UCRD number is | no right | no right: Purchasing says how far the UCRD number is
+Say how far the UCRD number is | two at once | two at once: two people cancel a UCRD number once
+Say how far the UCRD number is | again | again: the same UCRD status twice is one line
+Say how far the UCRD number is | breaks off halfway | halfway: say how far the UCRD number is: nothing of it stays
+Say how far the UCRD number is | works afterwards | afterwards: the UCRD number waits for an approval
+Say how far the UCRD number is | history | who did it: say how far the UCRD number is
