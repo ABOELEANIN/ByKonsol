@@ -15721,5 +15721,10 @@
   "This is not a valid ULD number: three letters, four or five digits and the two signs of its owner": "Это недействительный номер ULD: три буквы, четыре или пять цифр и два знака владельца",
   "10 ft": "10 футов",
   "30 ft": "30 футов",
-  "53 ft": "53 футов"
+  "53 ft": "53 футов",
+  "CARGO WEIGHT (KG)": "ВЕС ГРУЗА (КГ)",
+  "CARGO ON THE TRUCKS": "ГРУЗ НА ГРУЗОВИКАХ",
+  "Cargo on the trucks": "Груз на грузовиках",
+  "Weight of the shipment": "Вес отправления",
+  "The trucks do not add up to the weight of the shipment. This is advice: you can save it as it is.": "Сумма по грузовикам не совпадает с весом отправления. Это совет: можно сохранить как есть."
 }

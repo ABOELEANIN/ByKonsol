@@ -15721,5 +15721,10 @@
   "This is not a valid ULD number: three letters, four or five digits and the two signs of its owner": "올바른 ULD 번호가 아닙니다: 문자 3자, 숫자 4~5자리, 소유자 기호 2자",
   "10 ft": "10피트",
   "30 ft": "30피트",
-  "53 ft": "53피트"
+  "53 ft": "53피트",
+  "CARGO WEIGHT (KG)": "화물 중량 (KG)",
+  "CARGO ON THE TRUCKS": "트럭에 실린 화물",
+  "Cargo on the trucks": "트럭에 실린 화물",
+  "Weight of the shipment": "선적 중량",
+  "The trucks do not add up to the weight of the shipment. This is advice: you can save it as it is.": "트럭의 합계가 선적 중량과 맞지 않습니다. 참고용 안내이므로 그대로 저장할 수 있습니다."
 }

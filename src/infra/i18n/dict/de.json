@@ -15721,5 +15721,10 @@
   "This is not a valid ULD number: three letters, four or five digits and the two signs of its owner": "Das ist keine gültige ULD-Nummer: drei Buchstaben, vier oder fünf Ziffern und die zwei Zeichen des Eigentümers",
   "10 ft": "10 Fuß",
   "30 ft": "30 Fuß",
-  "53 ft": "53 Fuß"
+  "53 ft": "53 Fuß",
+  "CARGO WEIGHT (KG)": "LADUNGSGEWICHT (KG)",
+  "CARGO ON THE TRUCKS": "LADUNG AUF DEN LKW",
+  "Cargo on the trucks": "Ladung auf den Lkw",
+  "Weight of the shipment": "Gewicht der Sendung",
+  "The trucks do not add up to the weight of the shipment. This is advice: you can save it as it is.": "Die Lkw ergeben zusammen nicht das Gewicht der Sendung. Das ist ein Hinweis: Sie können es so speichern."
 }

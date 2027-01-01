@@ -15721,5 +15721,10 @@
   "This is not a valid ULD number: three letters, four or five digits and the two signs of its owner": "Bu geçerli bir ULD numarası değil: üç harf, dört veya beş rakam ve sahibinin iki işareti",
   "10 ft": "10 ft",
   "30 ft": "30 ft",
-  "53 ft": "53 ft"
+  "53 ft": "53 ft",
+  "CARGO WEIGHT (KG)": "YÜK AĞIRLIĞI (KG)",
+  "CARGO ON THE TRUCKS": "KAMYONLARDAKİ YÜK",
+  "Cargo on the trucks": "Kamyonlardaki yük",
+  "Weight of the shipment": "Sevkiyatın ağırlığı",
+  "The trucks do not add up to the weight of the shipment. This is advice: you can save it as it is.": "Kamyonların toplamı sevkiyatın ağırlığına eşit değil. Bu bir tavsiyedir: olduğu gibi kaydedebilirsiniz."
 }

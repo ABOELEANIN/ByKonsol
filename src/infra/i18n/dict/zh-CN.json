@@ -15721,5 +15721,10 @@
   "This is not a valid ULD number: three letters, four or five digits and the two signs of its owner": "这不是有效的 ULD 编号：三个字母、四或五位数字以及所有者的两位代码",
   "10 ft": "10 英尺",
   "30 ft": "30 英尺",
-  "53 ft": "53 英尺"
+  "53 ft": "53 英尺",
+  "CARGO WEIGHT (KG)": "货物重量（千克）",
+  "CARGO ON THE TRUCKS": "卡车上的货物",
+  "Cargo on the trucks": "卡车上的货物",
+  "Weight of the shipment": "货件重量",
+  "The trucks do not add up to the weight of the shipment. This is advice: you can save it as it is.": "各卡车重量之和与货件重量不符。这只是提示：您可以照原样保存。"
 }

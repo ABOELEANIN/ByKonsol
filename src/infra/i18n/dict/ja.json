@@ -15721,5 +15721,10 @@
   "This is not a valid ULD number: three letters, four or five digits and the two signs of its owner": "有効なULD番号ではありません。英字3文字、数字4〜5桁、所有者の2文字で入力してください",
   "10 ft": "10フィート",
   "30 ft": "30フィート",
-  "53 ft": "53フィート"
+  "53 ft": "53フィート",
+  "CARGO WEIGHT (KG)": "貨物重量 (KG)",
+  "CARGO ON THE TRUCKS": "トラックの積荷",
+  "Cargo on the trucks": "トラックの積荷",
+  "Weight of the shipment": "出荷の重量",
+  "The trucks do not add up to the weight of the shipment. This is advice: you can save it as it is.": "トラックの合計が出荷の重量と一致しません。これは助言です。このまま保存できます。"
 }

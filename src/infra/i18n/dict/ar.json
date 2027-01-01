@@ -15721,5 +15721,10 @@
   "This is not a valid ULD number: three letters, four or five digits and the two signs of its owner": "رقم وحدة ULD غير صحيح: ثلاثة أحرف ثم أربعة أو خمسة أرقام ثم رمزا المالك",
   "10 ft": "10 قدمًا",
   "30 ft": "30 قدمًا",
-  "53 ft": "53 قدمًا"
+  "53 ft": "53 قدمًا",
+  "CARGO WEIGHT (KG)": "وزن البضاعة (كجم)",
+  "CARGO ON THE TRUCKS": "البضاعة على الشاحنات",
+  "Cargo on the trucks": "البضاعة على الشاحنات",
+  "Weight of the shipment": "وزن الشحنة",
+  "The trucks do not add up to the weight of the shipment. This is advice: you can save it as it is.": "مجموع أوزان الشاحنات لا يساوي وزن الشحنة. هذه نصيحة فقط: يمكنك الحفظ كما هو."
 }
