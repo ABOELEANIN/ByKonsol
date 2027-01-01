@@ -12,8 +12,6 @@ const SIGNS: Record<string, string> = {
   FREE_ZONE: 'FZN',
   ECONOMIC_ZONE: 'EZN',
 }
-const ANY_SIGN = `\\s*\\((?:${Object.values(SIGNS).join('|')})\\)`
-const AT_END = new RegExp(`(?:${ANY_SIGN})+$`, 'i')
 /** A name that says it in words already: "Port Said Hangers (Free Zone)" */
 const IN_WORDS =
   /\s*\((?:mainland|free zone|economic zone|البر الرئيسي|(?:ال)?منطقة (?:ال)?حرة|(?:ال)?منطقة (?:ال)?اقتصادية)\)$/i
@@ -29,7 +27,8 @@ type Signs = {
   undo: RegExp
   firsts: Set<string>
   sign: Map<string, string>
-  inWords: Map<string, string>
+  /** Of a signed name: how long the registered name is without its area in words, and those words */
+  inWords: Map<string, { length: number; words: string }>
 }
 
 let signs: Signs | null = null
@@ -56,16 +55,18 @@ export function setPartyAreas(rows: PartyArea[]) {
   const known = signsOf(rows).sort((a, b) => b.name.length - a.name.length)
   if (!known.length) return void (signs = null)
   const sign = new Map<string, string>()
-  const inWords = new Map<string, string>()
+  const inWords: Signs['inWords'] = new Map()
   for (const { name, signed } of known) {
     const plain = plainName(name, signed)
     sign.set(key(name), signed)
-    if (!inWords.has(key(plain + signed))) inWords.set(key(plain + signed), name.slice(plain.length))
+    if (!inWords.has(key(plain + signed))) {
+      inWords.set(key(plain + signed), { length: plain.length, words: name.slice(plain.length) })
+    }
   }
   signs = {
     ...{ sign, inWords, firsts: new Set(known.flatMap(r => key(r.name).match(WORDS)?.[0] ?? [])) },
     find: new RegExp(
-      `(?<![\\p{L}\\p{N}@])(${anyOf(known.map(r => r.name))})(?![\\p{L}\\p{N}@])((?:${ANY_SIGN})+)?`,
+      `(?<![\\p{L}\\p{N}@])(${anyOf(known.map(r => r.name))})(?![\\p{L}\\p{N}@])((?:\\s*\\((?:LSP|FRG|MNL|FZN|EZN)\\))+)?`,
       'giu',
     ),
     undo: new RegExp(`(?<![\\p{L}\\p{N}@])(?:${anyOf(inWords.keys())})`, 'giu'),
@@ -94,7 +95,10 @@ export function withAreas(text: string): string {
 export function withoutAreas(text: string): string {
   if (!signs) return text
   const { undo, inWords } = signs
-  return text.replace(undo, name => name.replace(AT_END, '') + (inWords.get(key(name)) ?? ''))
+  return text.replace(undo, signed => {
+    const was = inWords.get(key(signed))
+    return was ? signed.slice(0, was.length) + was.words : signed
+  })
 }
 
 async function readAreas(jwt: string): Promise<PartyArea[] | null> {
