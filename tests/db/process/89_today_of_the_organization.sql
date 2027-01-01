@@ -1,4 +1,4 @@
--- "Today" is the day in the country of the organization, not in world time (docs/adr/0082). The zone XXX-24 is one day ahead at any
+-- "Today" is the day in the country of the organization, not in world time (docs/adr/0091). The zone XXX-24 is one day ahead at any
 -- hour, so this finds at noon what happened in Cairo only between midnight and 02:00.
 reset role;
 create temp table today_before as select time_zone from md.cnt where cnt_code = 'EG';

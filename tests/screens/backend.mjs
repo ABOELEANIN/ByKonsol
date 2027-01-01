@@ -16,7 +16,7 @@ const psql = (db, ...args) =>
 psql('postgres', '-c', `drop database if exists ${DB}`, '-c', `create database ${DB} template bykonsol_test`)
 for (const f of ['01_world', '02_orders', '03_shipments', '04_customs_mail'])
   psql(DB, '-o', '/dev/null', '-f', `tests/db/process/${f}.sql`)
-// the zone of the organization's country, as in the real list of countries: today in a record is today there (ADR 0082)
+// the zone of the organization's country, as in the real list of countries: today in a record is today there (ADR 0091)
 psql(DB, '-c', "update md.cnt set time_zone = 'Africa/Cairo' where cnt_code = 'EG'")
 // the compliance tests and their worker, which a test system calls every 30 seconds (tests/db/compliance)
 const kit = execFileSync('node', ['scripts/compliance.mjs', '--kit'], { encoding: 'utf8', maxBuffer: 1 << 26 })

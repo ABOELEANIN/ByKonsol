@@ -1,6 +1,6 @@
 set local lock_timeout = '3s';
 
--- "Today" in a record is the day in the country of the organization (docs/adr/0082). The database counted its days in world time,
+-- "Today" in a record is the day in the country of the organization (docs/adr/0091). The database counted its days in world time,
 -- so between midnight and 02:00 in Cairo it still had yesterday: a day typed as today was refused as "in the future".
 -- The own time zone of a person does not count here, because it only changes how a date is shown. Without a person (the nightly
 -- jobs) and without a known zone it is the day in world time, as before.

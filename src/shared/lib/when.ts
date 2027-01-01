@@ -21,7 +21,7 @@ export function knownZone(zone: string | null | undefined): zone is string {
 export const setZone = (zone: string | null | undefined) => {
   own = knownZone(zone) ? zone : undefined
 }
-/** The zone of the country of the organization: "today" in a record is its day (docs/adr/0082). Without one it is world time, as in
+/** The zone of the country of the organization: "today" in a record is its day (docs/adr/0091). Without one it is world time, as in
  *  the database (public.fn_today). */
 export const setOffice = (zone: string | null | undefined) => {
   office = knownZone(zone) ? zone : 'UTC'
