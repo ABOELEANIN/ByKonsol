@@ -59,7 +59,7 @@ export function useImportMapping({
         setProfile({ id: data.id, name: data.name })
         return
       }
-      const fields = header ? suggestFromHeader(rows[0]) : {}
+      const fields = header ? suggestFromHeader(rows[0], kind) : {}
       setMap({ fields, uom: {}, skipNoItemCode: true, headerRow: header })
       setProfile({ name: profileName(fileName) })
     })()

@@ -55,6 +55,9 @@ export type Order = {
   approval_ref?: string | null
   /** The day the goods are ready to leave; the tab 0_ORDERS of SHIPMENTS groups by it */
   ready_on?: string | null
+  /** Who sends or gets the invoice, when it is not the external organization itself (./billing) */
+  billing_party_id?: string | null
+  billing?: { name: string; tax_id: string | null; country_code: string | null } | null
 }
 
 export const STATUS: Record<Order['status'], { label: string; color: string }> = {

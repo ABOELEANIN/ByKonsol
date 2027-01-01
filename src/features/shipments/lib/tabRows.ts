@@ -140,7 +140,21 @@ const WHO: Record<string, string> = {
   ...{ LOGISTICS: 'Logistics', CUSTOMS: 'Customs', BROKER: 'Customs broker' },
   ...{ FINANCE: 'Finance', FACTORY: 'Factory', WAREHOUSE: 'Warehouse' },
 }
+/** Who sends the invoice of a purchase order, or gets the one of a sales order (docs/adr/0122) */
+const bills = (a: Answer) =>
+  table(
+    'bills',
+    'WHO IS ON THE INVOICE',
+    ['ORDER', 'BILLING', 'ORGANIZATION', 'COUNTRY', 'NOTE'],
+    'This shipment has no order yet.',
+    a.bills,
+    r => [
+      ...[v(r.order), w(r.kind === 'SO' ? 'Bill to' : 'Billed by'), v(r.name), v(r.country)],
+      w(r.other ? (r.kind === 'SO' ? 'Not the consignee' : 'Not the shipper') : null),
+    ],
+  )
 const sources = (a: Answer) => [
+  bills(a),
   {
     ...table(
       'sources',

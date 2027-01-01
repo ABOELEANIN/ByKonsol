@@ -54,6 +54,8 @@ function Standing({ r, tab }: Pick<Props, 'r' | 'tab'>) {
   )
 }
 
+const isPurchase = (module: string) => module === 'FIN' || module === 'LIN'
+
 /** Shipper, consignee and route, each on its line; the vendor or customer with its country, in the language of the reader */
 function Parties({ r }: Pick<Props, 'r'>) {
   const lang = useLocale()
@@ -71,6 +73,7 @@ function Parties({ r }: Pick<Props, 'r'>) {
     <span style={{ ...text, color: 'var(--byk-sub)', minWidth: 0, overflowWrap: 'anywhere' }}>
       {line('Shipper', r.shipper)}
       {line('Consignee', r.consignee)}
+      {r.billing && line(isPurchase(r.module) ? 'Billed by' : 'Bill to', r.billing.join(', '))}
       {(r.pol || r.pod) && (
         <span translate="no" style={{ display: 'block' }}>
           <FromTo from={r.pol ?? '—'} to={r.pod ?? '—'} />

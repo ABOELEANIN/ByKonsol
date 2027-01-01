@@ -1,10 +1,11 @@
 'use client'
 // The order editor: a new order, or one that is taken for editing, its lines, and saving it.
-import { useState } from 'react'
+import { useState, type Dispatch, type SetStateAction } from 'react'
 import type { Db } from '@/infra/supabase/types'
 import { recordOf } from '@/shared/lib/answers'
 import { isMissingItem } from '../lib/itemRules'
 import { getOrder, saveOrders } from '../data/orders'
+import { freshBilling, pickBilling } from '../lib/billing'
 import {
   draftOf,
   draftProblems,
@@ -35,6 +36,42 @@ async function openedOrder(supabase: Db, kind: OrderKind, id: string, lock: Lock
   return { now, wrong: fresh.error?.message }
 }
 
+/** The organization on the bill of the draft: one of the list, or a new one */
+const billingEdits = (kind: OrderKind, parties: Party[], setDraft: Dispatch<SetStateAction<Draft | null>>) => ({
+  setBilling: (text: string) => {
+    const party = parties.find(x => partyLabel(x) === text)
+    setDraft(d => d && { ...d, billing: pickBilling(text, party) })
+  },
+  newBilling: (text: string) => setDraft(d => d && { ...d, billing: freshBilling(kind, text) }),
+})
+
+/** An order as it is typed, and what was typed for its external organization */
+function useDraft(kind: OrderKind, parties: Party[]) {
+  const [draft, setDraft] = useState<Draft | null>(null)
+  const [newParty, setNewParty] = useState<NewParty | null>(null)
+  const [partyText, setPartyText] = useState('')
+  const pickParty = (text: string) => {
+    setPartyText(text)
+    const p = parties.find(x => partyLabel(x) === text)
+    setDraft(d => d && { ...d, stakeholder_id: p?.id || '', partner_key: p?.key || '' })
+  }
+  const open = (d: Draft, party: string) => {
+    setNewParty(null)
+    setPartyText(party)
+    setDraft(d)
+  }
+  return {
+    draft,
+    setDraft,
+    newParty,
+    setNewParty,
+    partyText,
+    pickParty,
+    open,
+    ...billingEdits(kind, parties, setDraft),
+  }
+}
+
 export function useOrderDraft({
   supabase,
   kind,
@@ -60,20 +97,8 @@ export function useOrderDraft({
   load: () => void
   setBusy: (busy: boolean) => void
 }) {
-  const [draft, setDraft] = useState<Draft | null>(null)
-  const [newParty, setNewParty] = useState<NewParty | null>(null)
-  const [partyText, setPartyText] = useState('')
-
-  const pickParty = (text: string) => {
-    setPartyText(text)
-    const p = parties.find(x => partyLabel(x) === text)
-    setDraft(d => d && { ...d, stakeholder_id: p?.id || '', partner_key: p?.key || '' })
-  }
-  const open = (d: Draft, party: string) => {
-    setNewParty(null)
-    setPartyText(party)
-    setDraft(d)
-  }
+  const { open, ...form } = useDraft(kind, parties)
+  const { draft, setDraft, newParty, setNewParty } = form
   const closeDraft = () => {
     setDraft(null)
     lock.close()
@@ -110,7 +135,7 @@ export function useOrderDraft({
     setBusy(false)
     if (error) return flash(error.message, false)
     flash(
-      newParty && !isManager
+      (newParty || draft.billing.fresh) && !isManager
         ? `${KIND_LABEL[kind].one} saved. The new external organization is waiting for the Logistics Manager's approval`
         : `${KIND_LABEL[kind].one} ${draft.order_no} saved`,
     )
@@ -120,7 +145,8 @@ export function useOrderDraft({
   }
 
   return {
-    ...{ draft, setDraft, newParty, setNewParty, partyText, pickParty, closeDraft, startEdit, saveDraft },
+    ...form,
+    ...{ closeDraft, startEdit, saveDraft },
     startNew: () => open(emptyDraft(), ''),
     setLine: (i: number, patch: Partial<Line>) =>
       setDraft(d => d && { ...d, lines: d.lines.map((l, j) => (j === i ? { ...l, ...patch } : l)) }),

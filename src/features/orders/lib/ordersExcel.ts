@@ -1,5 +1,7 @@
 'use client'
 /** Excel form for purchase and sales orders: two tabs, Header and Detail. Runs in the browser. */
+import { BILLING, billingCells, billingIn, type Billing } from './billing'
+import type { Order } from './ordersShared'
 import { loadExcel, cellText, styleHead, type Worksheet } from '@/shared/lib/excel'
 
 export type OrderKind = 'PO' | 'SO'
@@ -49,6 +51,7 @@ interface OrderIn {
   approved_by?: string
   approval_ref?: string
   ready_on?: string
+  billing?: Billing | null
   lines: OrderLineIn[]
 }
 
@@ -94,7 +97,26 @@ const HEADER_COLS = (k: OrderKind) => [
     width: 16,
     note: 'The day the goods are ready to leave. Empty: not known yet.',
   },
+  {
+    key: 'billing_tax_id',
+    label: `${BILLING[k].column} Tax ID`,
+    width: 24,
+    note: BILLING[k].hint,
+  },
+  {
+    key: 'billing_name',
+    label: `${BILLING[k].column} Name`,
+    width: 32,
+    note: 'Needed only for a new external organization.',
+  },
+  {
+    key: 'billing_country',
+    label: `${BILLING[k].column} Country`,
+    width: 16,
+    note: 'Two letters, for example EG, CN, TR. Empty means EG.',
+  },
 ]
+const BILL_KEYS = ['billing_tax_id', 'billing_name', 'billing_country']
 const DETAIL_COLS = (k: OrderKind) => [
   { key: 'order_no', label: `${KIND_LABEL[k].no} *`, width: 24, note: 'Must match an order number on the Header tab.' },
   { key: 'line_no', label: 'Line no *', width: 10, note: '1, 2, 3 … within each order.' },
@@ -113,10 +135,11 @@ const DETAIL_COLS = (k: OrderKind) => [
   { key: 'total', label: 'Total Goods/Service Price', width: 18, note: 'Calculated: QTY × Unit Price.' },
 ]
 
-interface OrderOut extends OrderIn {
+interface OrderOut extends Omit<OrderIn, 'billing'> {
   stakeholder_tax: string
   stakeholder_name: string
   stakeholder_country: string
+  billing?: Order['billing']
 }
 
 /** Empty in the file: the readiness day that somebody entered in the app stays */
@@ -135,6 +158,7 @@ function addOrder(h: Worksheet, d: Worksheet, o: OrderOut) {
     o.approved_by || '',
     o.approval_ref || '',
     o.ready_on ? new Date(`${o.ready_on}T00:00:00Z`) : '',
+    ...billingCells(o.billing),
   ])
   for (const l of o.lines)
     d.addRow([
@@ -194,6 +218,7 @@ export async function buildOrderWorkbook(
         error: say('Pick an Incoterm from the list'),
       }
     h.getCell(r, 3).numFmt = '@'
+    h.getCell(r, 12).numFmt = '@'
   }
   for (let r = 2; r <= dRows; r++) {
     if (uoms.length && list(uoms).length < 255)
@@ -346,6 +371,7 @@ export async function parseOrderWorkbook(
         approval_ref: text(g('approval_ref')),
       }),
       ready_on: readyOf(g('ready_on')),
+      billing: billingIn(...BILL_KEYS.map(k => text(g(k)))),
       stakeholder: {
         tax_id: text(g('tax_id')),
         name: text(g('name')),

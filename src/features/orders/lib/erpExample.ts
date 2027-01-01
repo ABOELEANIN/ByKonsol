@@ -12,6 +12,7 @@ Content-Type: application/json
   "status": "approved",
   "revision": 1,
   "party_tax_id": "…",
+  "billing_tax_id": "",
   "order_date": "2026-12-01",
   "currency": "USD",
   "incoterm": "CIF",
