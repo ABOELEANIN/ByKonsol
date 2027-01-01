@@ -64,18 +64,10 @@ export const OTHER_MODES: { code: string; label: string; icon: ModeIcon }[] = [
   { code: 'FEX', label: 'FEX-FOREIGN EXPRESS', icon: 'mode-fex' },
   { code: 'DEX', label: 'DEX-DOMESTIC EXPRESS', icon: 'mode-dex' },
 ]
-type Truck = { code: string; label: string; icon: VehicleName }
-export const TRUCKS: Truck[] = [
-  { code: 'TMN', label: 'TMN-TOMNYA, VERY SMALL TRUCK', icon: 'truck-puegtm' },
-  { code: 'DBB', label: 'DBB-DABABA, PICKUP', icon: 'truck-puegdb' },
-  { code: 'JMB', label: 'JMB-JUMBO TRUCK', icon: 'truck-rtegjm' },
-  { code: 'TRO', label: 'TRO-TRAILER, OPEN', icon: 'truck-trgcds' },
-  { code: 'TRC', label: 'TRC-TRAILER, CLOSED', icon: 'truck-trgcdv' },
-]
-/** What My MAP draws on the road for a shipment at home, the smallest first: the courier van of DEX and the trucks */
-const VEHICLES = [{ code: 'DEX', label: 'DEX-COURIER VAN' }, ...TRUCKS]
-/** The equipment a freight quote is asked for (ops.freight_type), where its code is not a truck above. JMC, a
- *  closed Jumbo, is for FTL. Steps of weight and volume have none. */
+/** What My MAP draws on the road for a parcel at home */
+const COURIER = { code: 'DEX', label: 'DEX-COURIER VAN' }
+/** The equipment a freight quote is asked for (ops.freight_type), where its code is no vehicle (vehicles.ts).
+ *  Steps of weight and volume have none. */
 export const EQUIPMENT = {
   '20GP': 'container-20gp',
   '40GP': 'container-40gp',
@@ -87,18 +79,20 @@ export const EQUIPMENT = {
   '20FR': 'container-20fr',
   '40FR': 'container-40fr',
   '20TK': 'container-20tk',
-  JMC: 'truck-rtegjm',
 } as const
-/** How a shipment at home can travel; the same as ops.fn_flow_modes in the database. The trucks above are the equipment
- *  of DOM (docs/adr/0045). */
+/** How a shipment at home can travel; the same as ops.fn_flow_modes in the database. The vehicles are the equipment
+ *  of DOM (docs/adr/0045, 0121). */
 const HOME = [
   { code: 'DOM', label: 'DOM-MAINLAND TRUCK' },
   { code: 'DEX', label: 'DEX-DOMESTIC EXPRESS' },
 ]
-/** The name of a vehicle at home (DEX, TMN, DBB, JMB, TRO, TRC); empty for another code */
-export const truckLabel = (code: string | null | undefined) => VEHICLES.find(t => t.code === code)?.label ?? ''
-/** The vehicles that occur, the smallest first */
-export const trucksAmong = (codes: (string | null | undefined)[]) => VEHICLES.filter(t => codes.includes(t.code))
+/** The name of the van of a parcel at home; empty for another code. Vehicles have their names in Master Data. */
+export const truckLabel = (code: string | null | undefined) => (code === COURIER.code ? COURIER.label : '')
+const CLASSES = ['DEX', 'VN', 'PU', 'RT', 'TR']
+const rank = (code: string) => CLASSES.findIndex(c => code.startsWith(c))
+/** The vehicles that occur, each once, the smallest class first */
+export const trucksAmong = (codes: (string | null | undefined)[]) =>
+  [...new Set(codes)].filter((c): c is string => !!c && rank(c) >= 0).sort((a, b) => rank(a) - rank(b))
 export const isHome = (flow: string) => flow === 'LIN' || flow === 'LOU'
 export const modesOf = (flow: string) => (isHome(flow) ? HOME : ABROAD)
 
@@ -106,16 +100,16 @@ const find = (code: string | null | undefined) => LOAD_TYPES.find(t => t.code ==
 
 export const loadLabel = (code: string | null | undefined) => find(code)?.label ?? ''
 export const loadRule = (code: string | null | undefined) => find(code)?.rule ?? ''
-const PICTURES = new Map<string, LoadIcon | Truck['icon'] | ModeIcon | (typeof EQUIPMENT)[keyof typeof EQUIPMENT]>([
+const PICTURES = new Map<string, LoadIcon | VehicleName | ModeIcon | (typeof EQUIPMENT)[keyof typeof EQUIPMENT]>([
   ...Object.entries(EQUIPMENT),
   ['DOM', 'truck-rtegjm'],
-  ...[...LOAD_TYPES, ...TRUCKS, ...OTHER_MODES].map(t => [t.code, t.icon] as const),
+  ...[...LOAD_TYPES, ...OTHER_MODES].map(t => [t.code, t.icon] as const),
 ])
 /** The picture of a mode of transport, a load type, a type of equipment or a vehicle (RTGCBX-DY42) in the icon set */
 export const loadIcon = (code: string | null | undefined) => PICTURES.get(code ?? '') ?? vehicleName(code)
-/** The codes in the equipment of a shipment: (2/20GP, 1/40HC) */
+/** The codes in the equipment of a shipment: (2/20GP, 1/TRGCDV-AX03) */
 export const equipmentCodes = (said: string | null | undefined) =>
-  [...(said ?? '').matchAll(/\/([A-Z0-9]+)/g)].map(m => m[1])
+  [...(said ?? '').matchAll(/\/([A-Z0-9-]+)/g)].map(m => m[1])
 
 /** The load types that occur, in the fixed order */
 export const loadsAmong = (codes: (string | null | undefined)[]) => LOAD_TYPES.filter(t => codes.includes(t.code))

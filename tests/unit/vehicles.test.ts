@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // The vehicles of Master Data by VARIANT CODE (docs/adr/0121): which fit a mode, how one is found and chosen, what is said when a figure is missing.
-import { createElement } from 'react'
+import { createElement, type FunctionComponent } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 import {
   classesFor,
@@ -20,9 +20,14 @@ import { VEHICLES } from './support/vehicles'
 
 const now = vi.hoisted(() => ({ db: null as unknown }))
 vi.mock('@/infra/supabase/client', () => ({ createClient: () => now.db }))
-let page: Awaited<ReturnType<typeof partOf<never>>> | undefined
+type Page = Awaited<ReturnType<typeof partOf<object>>>
+let page: Page | undefined
 afterEach(() => page?.leave())
-const show = async (part: unknown, props: object) => (page = (await partOf(part as never, props as never)) as never)!
+const show = async <P extends object>(part: FunctionComponent<P>, props: P) => {
+  const p = await partOf(part, props)
+  page = p as never
+  return p
+}
 
 const codes = (mode: string | undefined, part = '', typed = '') =>
   vehiclesFor(VEHICLES, mode, part, typed).map(v => v.code)

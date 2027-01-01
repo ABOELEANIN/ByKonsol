@@ -36,6 +36,8 @@ export function vehicleOf(all: Vehicles | null, code: string) {
   const variant = vehicle?.variants.find(v => v.end === end)
   return vehicle && variant ? { vehicle, variant } : null
 }
+/** The name of a vehicle by its base code, the first six letters */
+export const baseName = (all: Vehicles | null, base: string) => all?.vehicles.find(v => v.code === base)?.name
 /** What the cab, size or axles of a variant are called, with its drive: Single cab, 4×2 */
 export const variantName = (v: Variant) => [v.name, v.drive].filter((n): n is string => !!n && n !== 'Unspecified')
 

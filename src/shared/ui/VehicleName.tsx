@@ -3,7 +3,15 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { vehicles } from '@/shared/data/reference'
 import { recordOf } from '@/shared/lib/answers'
-import { isVehicle, sizeSaid, variantName, vehicleOf, type Variant, type Vehicles } from '@/shared/lib/vehicles'
+import {
+  baseName,
+  isVehicle,
+  sizeSaid,
+  variantName,
+  vehicleOf,
+  type Variant,
+  type Vehicles,
+} from '@/shared/lib/vehicles'
 
 // one question for every vehicle on every page; after a failure the next vehicle asks again
 let asked: Promise<Vehicles | null> | null = null
@@ -47,6 +55,16 @@ export function VehicleName({ code }: { code: string }) {
       <span>{name}</span>
     </span>
   ))
+}
+
+/** The name of a vehicle by its base code, with the code before it: PUEGDB Dabbaba pickup */
+export function BaseName({ base }: { base: string }) {
+  const { all } = useVehicles()
+  return (
+    <span>
+      <span translate="no">{base}</span> <span>{baseName(all, base)}</span>
+    </span>
+  )
 }
 
 /** A variant code with what it means behind it */

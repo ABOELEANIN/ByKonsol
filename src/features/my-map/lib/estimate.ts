@@ -93,7 +93,7 @@ function stateAt(s: Ship, t: number): 'WAITING' | 'MOVING' | 'AS_IS' {
 
 /** Shipments that share a truck but name different ones: the largest carries them all */
 const truckOf = (all: Ship[], key: string) =>
-  trucksAmong(all.filter(s => s.carrier_key === key).map(s => s.truck)).at(-1)?.code ?? null
+  trucksAmong(all.filter(s => s.carrier_key === key).map(s => s.truck)).at(-1) ?? null
 
 function carrierOf(s: Ship, way: Way, t: number): Carrier {
   const total = way[way.length - 1][2]
