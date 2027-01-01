@@ -26,7 +26,7 @@ export type Ship = {
   /** The number of an export from Egypt, like ACID for an import */
   ucr?: string | null
   reference: string
-  /** Its equipment as it stands under the number: (2/20GP, 1/40HC) */
+  /** Its equipment as it stands under the number: (2/CNDYGP-20ST, 1/CNDYGP-40HC) */
   equipment?: string | null
   shipment_id?: string | null
   direction: 'IMPORT' | 'EXPORT' | 'LOCAL'

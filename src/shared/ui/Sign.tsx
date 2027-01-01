@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { vehicleFile } from '@/shared/lib/vehiclePictures'
+import { pictureFile } from '@/shared/lib/unitPictures'
 import type { IconName } from './iconMap'
 
 export const ICON_FOLDER = '/icons/v1'
@@ -10,7 +10,7 @@ export type SignName = Exclude<IconName, `map-${string}`>
  *  redrawn My MAP ones): it leaves the lists of iconMap.ts out, so a page does not load them for one small sign. Pass `on` where the surface
  *  behind it is always dark or always light. */
 export function Sign({ name, size = 16, on }: { name: SignName; size?: number; on?: 'dark' | 'light' }) {
-  const file = vehicleFile(name.replace('truck-', '')) ?? name
+  const file = pictureFile(name)
   const style = {
     width: size,
     height: size,

@@ -169,9 +169,22 @@ export function UnitsView({ of, units }: LinesProps) {
   )
 }
 
+const CONTAINERS = {
+  ...{
+    title: 'CONTAINERS',
+    save: 'SAVE THE CONTAINERS',
+    fill: 'FILL IN THE CONTAINERS',
+    change: 'CHANGE THE CONTAINERS',
+  },
+  hint: 'Fill in every container as soon as its number is known. It is needed before the loading.',
+}
+const ULDS = {
+  ...{ title: 'ULDs', save: 'SAVE THE ULDs', fill: 'FILL IN THE ULDs', change: 'CHANGE THE ULDs' },
+  hint: 'Fill in every ULD as soon as its number is known. It is needed before the loading.',
+}
 type ContainersOf = Of & Pick<Journey, 'units' | 'running'>
 type ContainersProps<T> = { id: string; of: ContainersOf; may: boolean; onDone: (now: T) => void }
-/** The containers of a shipment: their numbers are known after the booking, so they are saved on their own */
+/** The containers or unit load devices of a shipment: their numbers are known after the booking, so they are saved on their own */
 export function Containers<T>({ id, of, may, onDone }: ContainersProps<T>) {
   const units = containersOf(of.units)
   const [form, setForm] = useState<UnitForm | null>(null)
@@ -181,14 +194,13 @@ export function Containers<T>({ id, of, may, onDone }: ContainersProps<T>) {
   })
   if (!units.length) return null
   const works = may && of.running
+  const texts = units[0].kind === 'ULD' ? ULDS : CONTAINERS
   const left = lackingUnits(units, unitForm(units, of.fields))
   const save = (f: UnitForm) =>
     c.run(saveContainers(createClient(), { p_shipment: id, p_units: unitsToSave(units, f, of.fields) }))
   return (
-    <Part title="CONTAINERS">
-      {left > 0 && works && (
-        <Said text="Fill in every container as soon as its number is known. It is needed before the loading." />
-      )}
+    <Part title={texts.title}>
+      {left > 0 && works && <Said text={texts.hint} />}
       {form ? <UnitBoxes {...{ of, units, form, set: setForm, must: true }} /> : <UnitsView {...{ of, units }} />}
       <Wrong text={c.why} />
       {works && (
@@ -196,7 +208,7 @@ export function Containers<T>({ id, of, may, onDone }: ContainersProps<T>) {
           {form ? (
             <>
               <Btn small disabled={c.busy} onClick={() => save(form)}>
-                SAVE THE CONTAINERS
+                {texts.save}
               </Btn>
               <Btn small variant="ghost" disabled={c.busy} onClick={() => setForm(null)}>
                 CANCEL
@@ -204,7 +216,7 @@ export function Containers<T>({ id, of, may, onDone }: ContainersProps<T>) {
             </>
           ) : (
             <Btn small variant="ghost" onClick={() => setForm(unitForm(units, of.fields))}>
-              {left > 0 ? 'FILL IN THE CONTAINERS' : 'CHANGE THE CONTAINERS'}
+              {left > 0 ? texts.fill : texts.change}
             </Btn>
           )}
         </div>

@@ -142,7 +142,7 @@ export function sumOf(chosen: RequestFacts[], code: string): string {
 export type Quantities = Record<string, string>
 export const usedOf = (q: Quantities, list: { code: string }[]) =>
   list.flatMap(e => (Number(q[e.code]) > 0 ? [{ code: e.code, qty: q[e.code] }] : []))
-/** (2/20GP, 1/40HC): the equipment as it stands behind the number of a shipment */
+/** (2/CNDYGP-20ST, 1/CNDYGP-40HC): the equipment as it stands behind the number of a shipment */
 export const written = (used: { code: string; qty: string | number }[]) =>
   used.length
     ? `(${used.map(u => `${u.code === 'CBM' || u.code === 'KGM' ? Number(u.qty).toFixed(2) : Number(u.qty)}/${u.code}`).join(', ')})`

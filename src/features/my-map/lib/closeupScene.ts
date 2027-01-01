@@ -18,7 +18,7 @@ export type W3CargoItem = {
   pack?: 'CONTAINER' | 'BULK'
   /** FCL, LCL or CNS by sea, FTL, LTL or GRP by land */
   load?: string | null
-  /** The type of each of its containers: 20GP, 40HC, ... */
+  /** The type of each of its containers: CNDYGP-20ST, CNDYGP-40HC, ... */
   boxes?: string[]
   /** The weight that is written on its pallet, by air */
   written?: string

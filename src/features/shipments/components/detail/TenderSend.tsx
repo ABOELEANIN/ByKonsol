@@ -4,7 +4,7 @@ import { createClient } from '@/infra/supabase/client'
 import { whyNot } from '@/shared/lib/answers'
 import { errorText } from '@/shared/lib/format'
 import { Btn } from '@/shared/ui/kit'
-import { isVehicle, takesVehicles } from '@/shared/lib/vehicles'
+import { isVehicle, kindFor } from '@/shared/lib/vehicles'
 import { EquipmentCode } from '@/shared/ui/VehicleName'
 import { VehiclePick } from '@/shared/ui/VehiclePick'
 import { LoadSign } from '@/shared/ui/LoadSign'
@@ -79,7 +79,7 @@ function Equipment({ form, set, types, mode }: EquipmentProps) {
             <LoadSign load={code} /> <EquipmentCode code={code} />
           </Tick>
         ))}
-      {takesVehicles(mode) && <VehiclePick mode={mode ?? undefined} pick={code => set('e:' + code, 'Y')} />}
+      {kindFor(mode) && <VehiclePick mode={mode ?? undefined} pick={code => set('e:' + code, 'Y')} />}
     </div>
   )
 }

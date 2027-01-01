@@ -58,7 +58,15 @@ const journey = (more: Partial<Journey> = {}): Journey => ({
   ...more,
 })
 const mine = (more: Partial<MyBooking> = {}): MyBooking => ({
-  ...{ ...travel, ...papers, now: none, id: 's1', ref: 'NIL-FIN-FCL-0001', from: 'Nile Foods', equipment: '(2/20GP)' },
+  ...{
+    ...travel,
+    ...papers,
+    now: none,
+    id: 's1',
+    ref: 'NIL-FIN-FCL-0001',
+    from: 'Nile Foods',
+    equipment: '(2/CNDYGP-20ST)',
+  },
   ...{ open: true, booking: asked(), cargo: { kg: 1200, m3: null, packages: null } },
   goods: [{ name: 'Cotton', qty: 5, uom: 'KGM' }],
   ...more,
@@ -172,7 +180,7 @@ it('lets the service provider fill in the details, and change them later', async
   const said = mine({ now: full, booking: asked({ answered: '2026-12-28T12:00:00Z' }) })
   db({ 'rpc.fn_booking_answer': said })
   const page = await partOf(Booking, { booking: mine() })
-  for (const part of ['(2/20GP)', 'Cotton', '1200', 'EGALY']) expect(page.text()).toContain(part)
+  for (const part of ['(2/CNDYGP-20ST)', 'Cotton', '1200', 'EGALY']) expect(page.text()).toContain(part)
   expect(page.text()).toContain('Fields still empty: 6')
   for (const [k, v] of [
     ['VESSEL', 'Test Star'],

@@ -10,11 +10,11 @@ set role authenticated;
 
 -- ---------- one service provider for a shipment, the case of the owner ----------
 select t.as_person('manager');
-do $$ begin perform t.request('SA-A', 'L-1', 3); perform t.agreed('SA-A', 'FCL', 'T-SEA', '{"20GP": 1000}'); perform t.request('SA-B', 'L-1', 4); perform t.agreed('SA-B', 'FCL', 'T-4', '{"20GP": 900}'); end $$;
+do $$ begin perform t.request('SA-A', 'L-1', 3); perform t.agreed('SA-A', 'FCL', 'T-SEA', '{"CNDYGP-20ST": 1000}'); perform t.request('SA-B', 'L-1', 4); perform t.agreed('SA-B', 'FCL', 'T-4', '{"CNDYGP-20ST": 900}'); end $$;
 select t.as_person('pa_super');
 select public.fn_act_as_manager_start(t.id('NILE'));
 select t.as_person('pa_super');
-do $$ begin perform t.keep('load', (t.do(t.to_load('{SA-A,SA-B}', '[{"code": "20GP", "qty": 1}]'))::jsonb ->> 'id')::uuid); end $$;
+do $$ begin perform t.keep('load', (t.do(t.to_load('{SA-A,SA-B}', '[{"code": "CNDYGP-20ST", "qty": 1}]'))::jsonb ->> 'id')::uuid); end $$;
 select t.ok('super admin approves', 'what the Super Admin prepared as a Logistics Manager waits without a reason against it', t.load() @> '{"status": "SENT", "decide": true, "why": null}'
   and exists (select 1 from jsonb_array_elements(public.fn_approvals() -> 'waiting') w where w ->> 'item' = t.id('load')::text and w ->> 'why' is null), t.load()::text);
 do $$ begin perform public.fn_load_decide(t.id('load'), true, 'O:' || t.id('T-4'), null); end $$;

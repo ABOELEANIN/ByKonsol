@@ -14,7 +14,7 @@ import { font } from '../../lib/mapLib'
 const ALL: CodeChoice = { code: '', here: true }
 const UNITS = { CBM: 'unit-cbm', KGM: 'unit-kgm' } as const
 
-/** Picture, code and name of a load type or of equipment, such as 40HC-40 FT HIGH CUBE CONTAINER */
+/** Picture, code and name of a load type or of equipment, such as FCL-FULL CONTAINER LOAD */
 function Line({ code }: { code: string }) {
   const t = useT()
   const locale = useLocale()

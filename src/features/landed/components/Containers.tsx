@@ -140,8 +140,8 @@ export function ContainerWindow({ m }: { m: Landed }) {
         <Field label="SIZE">
           <Input
             value={f.size_type}
-            maxLength={10}
-            placeholder="40HC"
+            maxLength={11}
+            placeholder="CNDYGP-40HC"
             onChange={e => set({ size_type: e.target.value })}
           />
         </Field>

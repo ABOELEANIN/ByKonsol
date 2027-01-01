@@ -1,4 +1,4 @@
-// Every truck and container of a shipment has a line of its own (ops.fn_booking_units, docs/adr/0080).
+// Every truck, container and unit load device (ULD) of a shipment has a line of its own (ops.fn_booking_units, docs/adr/0080).
 import { fromBox, toBox } from '@/shared/lib/when'
 import { dayOf, type DetailKey, type Fields } from './journey'
 
@@ -8,9 +8,9 @@ export type UnitKey = 'no' | 'seal' | TruckKey | ContainerKey
 export type Unit = {
   /** Its place among the equipment of the shipment */
   n: number
-  /** PUEGDB-SC42, 40HC, 20RF */
+  /** PUEGDB-SC42, CNDYGP-40HC, ULCAKE-LDQA */
   code: string
-  kind: 'TRUCK' | 'CONTAINER'
+  kind: 'TRUCK' | 'CONTAINER' | 'ULD'
   /** The details a type has, and which of them are needed */
   show: UnitKey[]
   need: UnitKey[]
@@ -28,7 +28,7 @@ const NAMES: Record<UnitKey, string> = {
   ...{ temperature: 'TEMPERATURE (°C)', oversize: 'OVERSIZE (CM)', last_cargo: 'LAST CARGO' },
 }
 export function nameOfUnitKey(u: Pick<Unit, 'kind'>, k: UnitKey, home: boolean) {
-  if (k === 'no' && u.kind === 'CONTAINER') return 'CONTAINER NUMBER'
+  if (k === 'no' && u.kind !== 'TRUCK') return u.kind === 'ULD' ? 'ULD NUMBER' : 'CONTAINER NUMBER'
   return k === 'eta' && home ? 'ARRIVAL AT THE FACILITY (ETA)' : NAMES[k]
 }
 
@@ -65,7 +65,8 @@ export const lackingUnits = (units: Unit[], form: UnitForm) =>
   units.reduce((sum, u) => sum + u.need.filter(k => !form[u.n]?.[k]?.trim()).length, 0)
 
 export const trucksOf = (units: Unit[] | undefined) => units?.filter(u => u.kind === 'TRUCK') ?? []
-export const containersOf = (units: Unit[] | undefined) => units?.filter(u => u.kind === 'CONTAINER') ?? []
+/** The containers by sea, or the unit load devices by air: their numbers are known after the booking */
+export const containersOf = (units: Unit[] | undefined) => units?.filter(u => u.kind !== 'TRUCK') ?? []
 
 const OF_A_TRUCK: DetailKey[] = ['vessel', 'voyage', 'etd', 'eta', 'loading']
 /** With a line for each truck, the booking itself does not ask for a truck and its dates again */

@@ -1,18 +1,46 @@
 'use client'
 import { useState } from 'react'
-import { classesFor, familiesFor, firstVariant, variantName, vehiclesFor, type Vehicle } from '@/shared/lib/vehicles'
+import {
+  classesFor,
+  familiesFor,
+  firstVariant,
+  kindFor,
+  variantName,
+  vehiclesFor,
+  type Vehicle,
+} from '@/shared/lib/vehicles'
 import { Btn, C, Field, Input, Select } from './kit'
 import { LoadSign } from './LoadSign'
 import { Carries, useVehicles } from './VehicleName'
 
 const quiet = { color: C.faint, fontSize: 12 }
+/** The words of the window for each kind */
+const TEXTS = {
+  VEHICLE: {
+    ...{ name: 'VEHICLE', family: 'VEHICLE FAMILY', search: 'Code or name of the vehicle', none: 'No vehicle found' },
+    ...{ variant: 'CAB, SIZE OR AXLES', choose: 'CHOOSE THIS VEHICLE' },
+    note: 'The figures are estimates. Confirm that the vehicle fits before you book it.',
+  },
+  CONTAINER: {
+    ...{ name: 'CONTAINER', family: 'CONTAINER FAMILY', search: 'Code or name of the container' },
+    ...{ none: 'No container found', variant: 'SIZE', choose: 'CHOOSE THIS CONTAINER' },
+    note: 'The figures differ from one owner to another. Confirm them with the shipping line before you load.',
+  },
+  ULD: {
+    ...{ name: 'ULD', family: 'ULD FAMILY', search: 'Code or name of the ULD', none: 'No ULD found' },
+    ...{ variant: 'DECK AND AIRLINE', choose: 'CHOOSE THIS ULD' },
+    note: 'The figures differ from one airline to another. Confirm them with the airline before you load.',
+  },
+}
+type Texts = (typeof TEXTS)['VEHICLE']
 
-function VehicleList({ list, chosen, choose }: { list: Vehicle[]; chosen: string; choose: (v: Vehicle) => void }) {
-  if (!list.length) return <div style={{ ...quiet, padding: '10px 0' }}>No vehicle found</div>
+type ListProps = { list: Vehicle[]; chosen: string; choose: (v: Vehicle) => void; texts: Texts }
+function VehicleList({ list, chosen, choose, texts }: ListProps) {
+  if (!list.length) return <div style={{ ...quiet, padding: '10px 0' }}>{texts.none}</div>
   return (
     <div
       role="listbox"
-      aria-label="VEHICLE"
+      aria-label={texts.name}
       style={{ maxHeight: 260, overflowY: 'auto', border: `1px solid ${C.border}`, borderRadius: 8, marginTop: 10 }}
     >
       {list.map(v => (
@@ -28,7 +56,7 @@ function VehicleList({ list, chosen, choose }: { list: Vehicle[]; chosen: string
             ...{ color: C.text, font: 'inherit', background: v.code === chosen ? 'rgba(18,154,241,.16)' : 'none' },
           }}
         >
-          <LoadSign load={v.code} size={28} />
+          <LoadSign load={`${v.code}-${v.variants[0].end}`} size={28} />
           <span translate="no" style={{ fontWeight: 600, minWidth: 74 }}>
             {v.code}
           </span>
@@ -40,16 +68,19 @@ function VehicleList({ list, chosen, choose }: { list: Vehicle[]; chosen: string
   )
 }
 
-type Chosen = { one: Vehicle | null; end: string; setEnd: (end: string) => void } & Pick<Props, 'pick' | 'close'>
+type Chosen = { one: Vehicle | null; end: string; setEnd: (end: string) => void; texts: Texts } & Pick<
+  Props,
+  'pick' | 'close'
+>
 /** The cab, size or axles of the chosen vehicle, its whole code and what it carries */
-function VariantBar({ one, end, setEnd, pick, close }: Chosen) {
+function VariantBar({ one, end, setEnd, pick, close, texts }: Chosen) {
   const variant = one?.variants.find(v => v.end === end)
   const code = one ? `${one.code}-${end}` : ''
   return (
     <>
       <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10, flexWrap: 'wrap', marginTop: 10 }}>
         {one && (
-          <Field label="CAB, SIZE OR AXLES">
+          <Field label={texts.variant}>
             <Select
               value={end}
               onChange={setEnd}
@@ -65,7 +96,7 @@ function VariantBar({ one, end, setEnd, pick, close }: Chosen) {
             close()
           }}
         >
-          CHOOSE THIS VEHICLE
+          {texts.choose}
         </Btn>
         <Btn small variant="ghost" onClick={close}>
           CANCEL
@@ -76,7 +107,7 @@ function VariantBar({ one, end, setEnd, pick, close }: Chosen) {
       </div>
       {variant && (
         <div style={{ ...quiet, marginTop: 8 }}>
-          <Carries of={variant} />
+          <Carries of={variant} code={code} />
         </div>
       )}
     </>
@@ -94,6 +125,7 @@ export default function VehiclePicker({ pick, close, mode }: Props) {
   const [end, setEnd] = useState('')
   if (!all) return <div style={quiet}>{failed ? 'Something went wrong. Please try again.' : 'Loading…'}</div>
   const classes = classesFor(all, mode)
+  const texts = TEXTS[kindFor(mode) ?? 'VEHICLE']
   const choose = (v: Vehicle) => {
     setOne(v)
     // a whole variant code that was typed is chosen with its variant
@@ -104,7 +136,7 @@ export default function VehiclePicker({ pick, close, mode }: Props) {
     ...list.map(x => ({ value: x.code, label: x.name })),
   ]
   return (
-    <div role="group" aria-label="VEHICLE" style={{ marginTop: 10, maxWidth: 760 }}>
+    <div role="group" aria-label={texts.name} style={{ marginTop: 10, maxWidth: 760 }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '10px 16px' }}>
         {classes.length > 1 && (
           <Field label="VEHICLE CLASS">
@@ -118,7 +150,7 @@ export default function VehiclePicker({ pick, close, mode }: Props) {
             />
           </Field>
         )}
-        <Field label="VEHICLE FAMILY">
+        <Field label={texts.family}>
           <Select
             value={family}
             onChange={setFamily}
@@ -126,14 +158,15 @@ export default function VehiclePicker({ pick, close, mode }: Props) {
           />
         </Field>
         <Field label="SEARCH">
-          <Input value={typed} placeholder="Code or name of the vehicle" onChange={e => setTyped(e.target.value)} />
+          <Input value={typed} placeholder={texts.search} onChange={e => setTyped(e.target.value)} />
         </Field>
       </div>
-      <VehicleList list={vehiclesFor(all, mode, family || group, typed)} chosen={one?.code ?? ''} choose={choose} />
-      <VariantBar one={one} end={end} setEnd={setEnd} pick={pick} close={close} />
-      <div style={{ ...quiet, marginTop: 8 }}>
-        The figures are estimates. Confirm that the vehicle fits before you book it.
-      </div>
+      <VehicleList
+        {...{ texts, choose, chosen: one?.code ?? '' }}
+        list={vehiclesFor(all, mode, family || group, typed)}
+      />
+      <VariantBar {...{ one, end, setEnd, pick, close, texts }} />
+      <div style={{ ...quiet, marginTop: 8 }}>{texts.note}</div>
     </div>
   )
 }

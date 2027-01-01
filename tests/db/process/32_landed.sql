@@ -93,7 +93,7 @@ reset role;
 select t.ok('V5.0', '7: MY MAP counts each container by its own day as well', ops.fn_port_days(t.id('SHIP-L1')) -> 'boxes' ->> 'cost' = '1000.0000', ops.fn_port_days(t.id('SHIP-L1'))::text);
 select t.ok('My MAP', 'each container has its own timers: the free days end at the end of the last one, and the days charged after its return are its own',
   (select string_agg((e ->> 'over') || ' ' || (((e ->> 'ends')::timestamptz - (e ->> 'back')::timestamptz) < interval '0') || ' ' || (e ->> 'out' is not null), ', ' order by e ->> 'no') from jsonb_array_elements(ops.fn_port_days(t.id('SHIP-L1')) -> 'each') e) = '3 true true, 7 true true, 0 false true', (ops.fn_port_days(t.id('SHIP-L1')) -> 'each')::text);
--- a contract gives a price for 40 feet: a container written as 40HC gets it too (tried and taken back)
+-- a contract gives a price for 40 feet: a container written as CNDYGP-40HC gets it too (tried and taken back)
 do $$
 declare v_c uuid := gen_random_uuid(); v_l uuid := gen_random_uuid(); v_s uuid := t.id('SHIP-L1'); v_got text;
 begin
@@ -102,11 +102,11 @@ begin
   insert into ops.tariff_step (line_id, from_day, per_day) values (v_l, 1, 50);
   insert into ops.shipment_cargo (shipment_id, tenant_id, demurrage_contract_id) select v_s, tenant_id, v_c from public.shipments where id = v_s
     on conflict (shipment_id) do update set demurrage_contract_id = v_c, free_days = null, demurrage_per_day = null;
-  update ops.consignment_unit set size_type = '40HC', free_days = null, per_day = null where shipment_id = v_s;
+  update ops.consignment_unit set size_type = 'CNDYGP-40HC', free_days = null, per_day = null where shipment_id = v_s;
   select string_agg(distinct free_days || ' ' || currency || ' ' || source || ' ' || (amount = charged_days * 50), ', ') into v_got from ops.fn_unit_days(v_s);
   raise exception 'got:%', v_got;
 exception when raise_exception then
-  perform t.ok('landed cost', 'a contract price for 40 feet counts for a container written as 40HC', sqlerrm = 'got:2 USD Line C-40 true', sqlerrm);
+  perform t.ok('landed cost', 'a contract price for 40 feet counts for a container written as CNDYGP-40HC', sqlerrm = 'got:2 USD Line C-40 true', sqlerrm);
 end $$;
 set role authenticated;
 

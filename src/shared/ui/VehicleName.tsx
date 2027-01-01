@@ -5,7 +5,9 @@ import { vehicles } from '@/shared/data/reference'
 import { recordOf } from '@/shared/lib/answers'
 import {
   baseName,
+  baseSaid,
   isVehicle,
+  kindOf,
   sizeSaid,
   variantName,
   vehicleOf,
@@ -74,26 +76,48 @@ export const EquipmentCode = ({ code }: { code: string }) => (
   </span>
 )
 
-/** How much a variant carries and how large its cargo space is; it says so when a figure is missing */
-export function Carries({ of }: { of: Variant }) {
-  const size = sizeSaid(of)
+const Missing = ({ children }: { children: string }) => <span style={{ color: '#D97706' }}>{children}</span>
+
+/** The payload; it says so when nobody confirmed one */
+function Payload({ of, kind }: { of: Variant; kind: ReturnType<typeof kindOf> }) {
+  if (of.kg == null)
+    return kind === 'VEHICLE' ? (
+      <Missing>Payload is missing. Ask the supplier before loading.</Missing>
+    ) : (
+      <Missing>Payload is missing. Ask the carrier before loading.</Missing>
+    )
   return (
     <>
-      {of.kg == null ? (
-        <span style={{ color: '#D97706' }}>Payload is missing. Ask the supplier before loading.</span>
-      ) : (
+      <span>{kind === 'VEHICLE' ? 'Estimated payload' : 'Payload'}</span>{' '}
+      <span translate="no">{of.kg.toLocaleString('en-US')} kg</span>
+    </>
+  )
+}
+
+/** How large the cargo space is, or the base when only that is known */
+function Space({ of }: { of: Variant }) {
+  const [size, base] = [sizeSaid(of), baseSaid(of)]
+  if (!size && !base) return <span>No size of the cargo space</span>
+  return (
+    <>
+      <span>{size ? 'Cargo space' : 'Size of the base'}</span> <span translate="no">{size ?? base}</span>
+    </>
+  )
+}
+
+/** How much a variant carries and how large its cargo space is; it says so when a figure is missing */
+export function Carries({ of, code }: { of: Variant; code: string }) {
+  return (
+    <>
+      <Payload of={of} kind={kindOf(code)} />
+      {of.m3 != null && (
         <>
-          <span>Estimated payload</span> <span translate="no">{of.kg.toLocaleString('en-US')} kg</span>
+          {' · '}
+          <span>Volume</span> <span translate="no">{of.m3} m³</span>
         </>
       )}
       {' · '}
-      {size ? (
-        <>
-          <span>Cargo space</span> <span translate="no">{size}</span>
-        </>
-      ) : (
-        <span>No size of the cargo space</span>
-      )}
+      <Space of={of} />
     </>
   )
 }
@@ -101,5 +125,5 @@ export function Carries({ of }: { of: Variant }) {
 export function VehicleCarries({ code }: { code: string }) {
   const { all } = useVehicles(isVehicle(code))
   const own = vehicleOf(all, code)
-  return own && <Carries of={own.variant} />
+  return own && <Carries of={own.variant} code={code} />
 }

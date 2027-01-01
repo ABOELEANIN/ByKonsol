@@ -131,6 +131,7 @@ supersedes it.
 | [0123](0123-addresses-follow-the-side-menu.md)                       | The address of a page is its place in the side menu                                                                                 | Accepted |
 | [0124](0124-vehicles-by-variant-code.md)                             | 2,216 vehicles by variant code, in place of the trucks TMN, DBB, JMB, TRO and TRC                                                   | Accepted |
 | [0125](0125-pictures-of-vehicles-by-code.md)                         | The picture of a vehicle is found by its code                                                                                       | Accepted |
+| [0126](0126-containers-and-ulds-by-variant-code.md)                  | 36 containers and 41 unit load devices by variant code, in place of 20GP, 40HC and the others                                       | Accepted |
 | [0127](0127-compliance-and-finance-without-customs.md)               | The compliance and finance modules work without Customs                                                                             | Accepted |
 
 Template: copy [`template.md`](template.md).

@@ -18,6 +18,7 @@ import {
 } from '@/features/shipments/lib/load'
 import { fakeDb } from './support/fakeDb'
 import { partOf } from './support/part'
+import { chooseVehicle, VEHICLES } from './support/vehicles'
 
 const now = vi.hoisted(() => ({ db: null as unknown, push: vi.fn(), refresh: vi.fn() }))
 vi.mock('@/infra/supabase/client', () => ({ createClient: () => now.db }))
@@ -39,7 +40,7 @@ const open = (n: number, more: Partial<OpenRequest> = {}): OpenRequest => ({
 const box = (code: string) => ({ code, whole: true })
 const choices = (requests: OpenRequest[], more: Partial<LoadChoices> = {}): LoadChoices => ({
   ...{ may: true, requests, loads: [] },
-  equipment: { FCL: [box('20GP'), box('40HC')], AFR: [{ code: 'KGM', whole: false }] },
+  equipment: { FCL: [], AFR: [{ code: 'KGM', whole: false }] },
   ...more,
 })
 const rate = (code: string, qty: number | null) => ({
@@ -48,19 +49,19 @@ const rate = (code: string, qty: number | null) => ({
 const offer = (key: string, more: Partial<Load['offers'][number]> = {}): Load['offers'][number] => ({
   ...{ key, name: `Forwarder ${key}`, carrier: 'Blue Line', days: 21, requests: ['NIL-SRQ-0001'], hidden: false },
   ...{ better: false, sources: [{ way: 'SPOT', no: 'NIL-TND-0001' }], others: 0, total: 90000 },
-  rates: [rate('20GP', 2), rate('40HC', null)],
+  rates: [rate('CNDYGP-20ST', 2), rate('CNDYGP-40HC', null)],
   ...more,
 })
 const load = (more: Partial<Load> = {}): Load => ({
   ...{ id: 'l1', status: 'SENT', sent: '2026-12-27T10:00:00Z', by: 'Sherif', mailed: null, note: 'Soon', reason: null },
   ...{ decided: null, decider: null, provider: null, provider_name: null, requests: [facts(1), facts(2)] },
-  ...{ equipment: [{ code: '20GP', qty: 2 }], offers: [offer('A', { better: true }), offer('B')] },
+  ...{ equipment: [{ code: 'CNDYGP-20ST', qty: 2 }], offers: [offer('A', { better: true }), offer('B')] },
   ...{ may: false, decide: false, why: null, shipment: null },
   ...more,
 })
 let calls: ReturnType<typeof fakeDb>
 const db = (answers: Record<string, unknown> = {}) => {
-  calls = fakeDb(answers)
+  calls = fakeDb({ 'rpc.fn_vehicles': VEHICLES, ...answers })
   now.db = calls.db
 }
 const mail = vi.fn()
@@ -72,9 +73,9 @@ beforeEach(() => {
 })
 
 it('writes the equipment as it stands behind the number of a shipment', () => {
-  const form = { '20GP': '2', '40HC': '1', '40GP': '', '40FR': '0' }
-  const used = usedOf(form, [box('20GP'), box('40GP'), box('40HC'), box('40FR')])
-  expect(written(used)).toBe('(2/20GP, 1/40HC)')
+  const form = { 'CNDYGP-20ST': '2', 'CNDYGP-40HC': '1', 'CNDYGP-40ST': '', 'CNFLFR-40HC': '0' }
+  const used = usedOf(form, [box('CNDYGP-20ST'), box('CNDYGP-40ST'), box('CNDYGP-40HC'), box('CNFLFR-40HC')])
+  expect(written(used)).toBe('(2/CNDYGP-20ST, 1/CNDYGP-40HC)')
   expect(written([{ code: 'CBM', qty: 1.674 }])).toBe('(1.67/CBM)')
   expect(written([{ code: 'KGM', qty: 48.62 }])).toBe('(48.62/KGM)')
   expect(written([])).toBe('')
@@ -105,11 +106,12 @@ it('loads a request with one service provider and opens the shipment', async () 
   expect(boxOf(page, 'NIL-SRQ-0002').disabled).toBe(true)
   expect(page.text()).toContain('Needs a contract, a tariff or an approved quote')
   expect(page.text()).toContain('One service provider: SUBMIT gives the shipment number.')
-  await page.type('2', 'input[aria-label="QTY 20GP"]')
-  expect(page.text()).toContain('(2/20GP)')
+  await chooseVehicle(page, 'CNDYGP')
+  await page.type('2', 'input[aria-label="QTY CNDYGP-20ST"]')
+  expect(page.text()).toContain('(2/CNDYGP-20ST)')
   await page.press('SUBMIT')
   expect(calls.last('rpc.fn_load_submit', 'call')).toEqual({
-    p: { requests: ['r1'], equipment: [{ code: '20GP', qty: '2' }], note: '' },
+    p: { requests: ['r1'], equipment: [{ code: 'CNDYGP-20ST', qty: '2' }], note: '' },
   })
   expect(mail).not.toHaveBeenCalled()
   expect(now.push).toHaveBeenCalledWith('/shipments/s1')
@@ -122,7 +124,7 @@ it('asks the manager when there are several service providers', async () => {
   await click(boxOf(page, 'NIL-SRQ-0002'))
   expect(page.text()).toContain('Forwarder A, Forwarder B')
   expect(page.text()).toContain('More than one service provider')
-  await page.type('1', 'input[aria-label="QTY 40HC"]')
+  await chooseVehicle(page, 'CNDYGP', '40HC')
   await page.press('SUBMIT')
   expect(mail.mock.calls[0][0]).toBe('/api/shipments/load')
   expect(now.push).toHaveBeenCalledWith('/shipments/load/l1')
@@ -131,10 +133,10 @@ it('asks the manager when there are several service providers', async () => {
 it('says why a shipment cannot be made, and keeps what was filled in', async () => {
   db({ 'rpc.fn_load_submit': { error: { message: 'Choose the equipment and its quantity', code: 'BKORD' } } })
   const page = await partOf(NewLoad, { choices: choices([open(1)]), first: 'r1' })
-  await page.type('1', 'input[aria-label="QTY 20GP"]')
+  await chooseVehicle(page, 'CNDYGP')
   await page.press('SUBMIT')
   expect(page.text()).toContain('Choose the equipment and its quantity')
-  expect(boxOf(page, 'QTY 20GP').value).toBe('1')
+  expect(boxOf(page, 'QTY CNDYGP-20ST').value).toBe('1')
 })
 
 it('is only read by somebody who does not plan shipments, with what waits', async () => {
@@ -164,7 +166,7 @@ it('gives the number when the Logistics team submits again', async () => {
   db({
     'rpc.fn_load_step': load({
       status: 'DONE',
-      shipment: { id: 's1', ref: 'NIL-FIN-FCL-0001', equipment: '(2/20GP)' },
+      shipment: { id: 's1', ref: 'NIL-FIN-FCL-0001', equipment: '(2/CNDYGP-20ST)' },
     }),
   })
   const page = await partOf(LoadForm, { load: load({ status: 'ASSIGNED', provider: 'A', may: true }) })
@@ -195,15 +197,15 @@ it('tells on a request where it stands', async () => {
   expect((await cardOf(asked({ missing: 'MOVEMENT' }))).text()).toContain('Needs THE MOVEMENT')
   expect((await cardOf(asked({ load: { id: 'l1', status: 'SENT' } }))).text()).toContain('It waits until')
   expect((await cardOf(asked({ load: { id: 'l1', status: 'ASSIGNED' } }))).text()).toContain('is assigned')
-  const loaded = asked({ shipment: { id: 's1', ref: 'NIL-FIN-FCL-0001', equipment: '(2/20GP)' } })
-  expect((await cardOf(loaded)).text()).toContain('NIL-FIN-FCL-0001(2/20GP)')
+  const loaded = asked({ shipment: { id: 's1', ref: 'NIL-FIN-FCL-0001', equipment: '(2/CNDYGP-20ST)' } })
+  expect((await cardOf(loaded)).text()).toContain('NIL-FIN-FCL-0001(2/CNDYGP-20ST)')
 })
 
 it('shows on a shipment the rates offered beside the equipment that was used', async () => {
   const made = { ...{ request: false as const, provider: 'Forwarder A', at: null, by: 'Sherif', hidden: false } }
-  const all = { ...made, equipment: [{ code: '20GP', qty: 2 }], offer: offer('A'), requests: [facts(1)] }
+  const all = { ...made, equipment: [{ code: 'CNDYGP-20ST', qty: 2 }], offer: offer('A'), requests: [facts(1)] }
   const page = await cardOf(all)
-  for (const part of ['NIL-SRQ-0001', 'RATES OFFERED AND EQUIPMENT USED', '20GP', '40HC', 'Not used'])
+  for (const part of ['NIL-SRQ-0001', 'RATES OFFERED AND EQUIPMENT USED', 'CNDYGP-20ST', 'CNDYGP-40HC', 'Not used'])
     expect(page.text()).toContain(part)
   expect((await cardOf({ ...all, hidden: true })).text()).toContain('Only managers see the prices of a contract.')
 })

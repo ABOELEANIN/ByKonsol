@@ -331,7 +331,7 @@ describe('the work on a file', () => {
 
 describe('the whole file of the shipment', () => {
   const box: Box = {
-    ...{ no: 'TSTU1000003', size: '40HC', arrived: null, left: null, waits_at: null, waits_name: null },
+    ...{ no: 'TSTU1000003', size: 'CNDYGP-40HC', arrived: null, left: null, waits_at: null, waits_name: null },
     ...{ waits_until: null, why: 'NOT_DECLARED', declared: false, early: null },
   }
   const declared: Declared = {

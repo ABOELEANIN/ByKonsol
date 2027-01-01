@@ -7,7 +7,7 @@ import { DIR_LABEL, type Ship } from '../../lib/mapLib'
 
 const line = { fontSize: 12, color: 'var(--byk-sub)', marginTop: 1, overflowWrap: 'anywhere' } as const
 
-/** Its equipment, on the line under the number: (2/20GP, 1/40HC) */
+/** Its equipment, on the line under the number: (2/CNDYGP-20ST, 1/CNDYGP-40HC) */
 export const EquipmentLine = ({ s, size = 12 }: { s: Ship; size?: number }) =>
   s.equipment ? (
     <div translate="no" style={{ ...line, fontSize: size, fontWeight: 600 }}>

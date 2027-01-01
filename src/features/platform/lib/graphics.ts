@@ -3,7 +3,7 @@ import { graphicPicture, MAP_PICTURES, NEEDED_PICTURES, ownGraphic } from '@/sha
 import type { Vehicles } from '@/shared/lib/vehicles'
 import { ALSO, FLAGS, LOGOS, MODELS } from './graphicFiles'
 import type { Group } from './groups'
-import { libraryVehicles, vehicleGroups, type LibraryVehicle } from './vehicleGroups'
+import { isContainerOrUld, libraryVehicles, vehicleGroups, type LibraryVehicle } from './vehicleGroups'
 
 /** `label` is an interface text, `country` the code of a flag, `own` the name under which an uploaded picture is kept
  *  (without it the graphic comes with the app), `file` what DOWNLOAD gives (none while it is missing). `picture` is a CSS background. */
@@ -38,7 +38,7 @@ const needed = Object.entries(NEEDED_PICTURES).map(([name, { label }]) => ({
 
 /** `uploaded` tells whether the Portal Super Admin gave a picture of his own: then it is no longer missing. */
 export function graphicGroups(uploaded: (own: string) => boolean, all: Vehicles | null = null): Group<Graphic>[] {
-  const list = libraryVehicles(all)
+  const list = libraryVehicles(all).filter(v => !isContainerOrUld(v)) // these travel in something: no picture on the map
   const onMap = list.map((v): Graphic => {
     const needed = !v.drawn && !uploaded(ownGraphic(v.name))
     return { ...ofMap(v.name), vehicle: v, needed, ...(v.drawn ? {} : { file: undefined }) }

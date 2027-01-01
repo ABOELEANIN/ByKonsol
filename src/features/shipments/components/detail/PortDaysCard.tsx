@@ -47,10 +47,17 @@ const IMPORT_NOTE =
   'My MAP counts these days from the actual arrival: demurrage until the containers leave the port, then detention until they are returned. The free days count for both together. An FCL import without a contract or values here follows the standard tariff.'
 const EXPORT_NOTE =
   'My MAP counts detention from the day the empty containers were picked up and storage from the day the full containers entered the port, both until they are loaded on the vessel. Each has its own free days. An FCL export without a contract or values here follows the standard tariff.'
+/** The owner gave no standard tariff for these lengths (docs/adr/0126) */
+const WITHOUT_TARIFF = ['10', '30', '53']
+const NO_TARIFF =
+  'There is no standard tariff for containers of this size yet. Choose a contract or enter the free days and the price per day.'
 const SIZES = [
+  { value: '10', label: '10 ft' },
   { value: '20', label: '20 ft' },
+  { value: '30', label: '30 ft' },
   { value: '40', label: '40 ft' },
   { value: '45', label: '45 ft' },
+  { value: '53', label: '53 ft' },
 ]
 const choicesOf = (kind: Kind, contracts: ContractChoice[]) =>
   kind === 'size' ? SIZES : kind === 'DDEM' || kind === 'DSTG' ? choicesFor(contracts, kind) : null
@@ -87,6 +94,11 @@ function Box({ kind, value, onChange, contracts }: BoxProps) {
   return <input {...type} style={box} value={value} onChange={e => onChange(e.target.value)} />
 }
 
+const NoTariff = ({ size }: { size: unknown }) =>
+  WITHOUT_TARIFF.includes(String(size)) && (
+    <p style={{ gridColumn: '1 / -1', margin: 0, fontSize: 13, color: '#D97706' }}>{NO_TARIFF}</p>
+  )
+
 /** Free days, storage and their prices of an import, or of an FCL export at the port of loading. */
 export default function PortDaysCard({
   shipmentId,
@@ -108,6 +120,7 @@ export default function PortDaysCard({
       formOf={portDaysForm}
       view={p => (
         <div className="byk-kpi" style={grid}>
+          <NoTariff size={p.size} />
           {boxes.map(([k, label, kind]) => (
             <Field shown key={k} label={label}>
               <Saved p={p} k={k} kind={kind} contracts={contracts} />
@@ -117,6 +130,7 @@ export default function PortDaysCard({
       )}
       boxes={(f, set) => (
         <div style={grid}>
+          <NoTariff size={f.size} />
           {boxes.map(([k, label, kind]) => (
             <Field key={k} label={label} shown={kind === 'currency'}>
               <Box kind={kind} value={f[k]} onChange={v => set(k, v)} contracts={contracts} />

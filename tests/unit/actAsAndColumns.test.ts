@@ -837,9 +837,18 @@ describe('the days at a port', () => {
   })
 
   it('two timers for each container, which run', async () => {
-    const box = (no: string, days: number) => ({ no, size: '40HC', at: at(10), ends: at(-days), back: null, out: null })
+    const box = (no: string, days: number) => ({
+      no,
+      size: 'CNDYGP-40HC',
+      at: at(10),
+      ends: at(-days),
+      back: null,
+      out: null,
+    })
     const p = await draw(ShipPortDays, ship({ each: [box('TESTU0000011', 4), box('TESTU0000022', 2)] }))
-    expect(p.text()).toMatch(/TESTU0000011 · 40HCSTORAGE.*DEMURRAGE.*TESTU0000022 · 40HCSTORAGE.*DEMURRAGE/)
+    expect(p.text()).toMatch(
+      /TESTU0000011 · CNDYGP-40HCSTORAGE.*DEMURRAGE.*TESTU0000022 · CNDYGP-40HCSTORAGE.*DEMURRAGE/,
+    )
     const before = p.text()
     await wait(1100)
     expect(p.text()).not.toBe(before)

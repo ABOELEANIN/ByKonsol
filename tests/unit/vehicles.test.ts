@@ -4,10 +4,13 @@ import { createElement, type FunctionComponent } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 import {
   classesFor,
+  baseSaid,
   familiesFor,
   firstVariant,
   fitsMode,
   isVehicle,
+  kindFor,
+  kindOf,
   sizeSaid,
   vehicleOf,
   vehiclesFor,
@@ -42,6 +45,7 @@ it('knows a variant code, and which modes take it', () => {
     false,
     false,
   ])
+  expect(['CNDYGP-40HC', 'ULCAKE-LDQA', 'CNDYGP'].map(isVehicle)).toEqual([true, true, false])
   expect(['DOM', 'GRP', 'DEX', 'FCL'].map(m => fitsMode('TRGCDS-AX03', m))).toEqual([true, true, false, false])
   expect(['DOM', 'FEX', 'DEX', 'AFR'].map(m => fitsMode('VNSVCR-L1H1', m))).toEqual([true, true, true, false])
 })
@@ -63,8 +67,19 @@ it('finds a vehicle by class, family, code, variant code or a name in any langua
   expect(codes('DOM', '', 'jumbo steel')).toEqual([])
 })
 
+it('takes a container for FCL and CNS and a unit load device by air, each in its own mode only', () => {
+  expect(['FCL', 'CNS', 'AFR', 'DOM', 'LCL', null].map(kindFor)).toEqual([
+    ...['CONTAINER', 'CONTAINER', 'ULD', 'VEHICLE', undefined, undefined],
+  ])
+  expect(['CNDYGP-40HC', 'ULCAKE-LDQA', 'PUEGTM-SC42'].map(kindOf)).toEqual(['CONTAINER', 'ULD', 'VEHICLE'])
+  expect(['FCL', 'CNS', 'AFR', 'FTL'].map(m => fitsMode('CNDYGP-40HC', m))).toEqual([true, true, false, false])
+  expect(['FCL', 'AFR'].map(m => fitsMode('ULCAKE-LDQA', m))).toEqual([false, true])
+  expect([codes('FCL'), codes('AFR'), codes('FCL', '', '40hc')]).toEqual([['CNDYGP', 'CNOPOT'], ['ULCAKE'], ['CNDYGP']])
+  expect(baseSaid(vehicleOf(VEHICLES, 'ULCAKE-LDQA')!.variant)).toBe('1.562 × 1.534 m')
+})
+
 it('starts a trailer with three axles', () => {
-  const [, jumbo, trailer] = VEHICLES.vehicles
+  const [jumbo, trailer] = ['RTEGJM', 'TRGCDS'].map(c => VEHICLES.vehicles.find(v => v.code === c)!)
   expect([firstVariant(trailer, ''), firstVariant(trailer, 'AX02'), firstVariant(jumbo, '')]).toEqual([
     'AX03',
     'AX02',
@@ -99,6 +114,31 @@ it('chooses a vehicle and its variant, and says when the payload is missing', as
   expect(close).toHaveBeenCalled()
   await p.fill('SEARCH', 'nothing like this')
   expect(p.text()).toContain('No vehicle found')
+})
+
+it.each([
+  [
+    'FCL',
+    'CNDYGPDry freightEnd doors',
+    'Payload 28,130 kg · Volume 33.2 m³ · Cargo space 5.9 × 2.352 × 2.395 m',
+    'CONTAINER',
+  ],
+  [
+    'FCL',
+    'CNOPOTOpen topEnd and roof',
+    'Payload is missing. Ask the carrier before loading. · No size of the cargo space',
+    'CONTAINER',
+  ],
+  ['AFR', 'ULCAKEAircraft containerLD-3', 'Payload 1,515 kg · Volume 4.3 m³ · Size of the base 1.562 × 1.534 m', 'ULD'],
+])('by %s the window says what %s carries', async (mode, line, said, word) => {
+  now.db = fakeDb({ 'rpc.fn_vehicles': VEHICLES }).db
+  const pick = vi.fn()
+  const p = await show(VehiclePicker, { pick, close: vi.fn(), mode })
+  expect(p.text()).not.toContain('Jumbo')
+  await p.press(line)
+  expect(p.text()).toContain(said)
+  await p.press(`CHOOSE THIS ${word}`)
+  expect(pick.mock.calls[0][0]).toMatch(/^(CN|UL)[A-Z]{4}-[A-Z0-9]{4}$/)
 })
 
 it('says what a code means; another code says nothing', async () => {
