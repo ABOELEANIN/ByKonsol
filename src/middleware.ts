@@ -20,7 +20,7 @@ const goesOn = (request: NextRequest, path: string) =>
 const byItself = (headers: Headers) =>
   headers.has('rsc') || (headers.get('sec-fetch-dest') ?? 'document') !== 'document'
 
-/** An address that opens one part of a page names the part: /mylogistics/import-logistics/foreign-inbound?module=FIN */
+/** An address that opens one part of a page names the part: /mycustoms/import-clearance/import-files?way=IMPORT */
 function toPart(request: NextRequest) {
   const url = request.nextUrl.clone()
   const part = missingPart(url.pathname + url.search)

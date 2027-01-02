@@ -65,10 +65,6 @@ export function featureAllows(href: string, map: FeatMap): boolean {
 
 /** The modules a page, or one part of it, belongs to. */
 const PAGE_MODULES: Record<string, string[]> = {
-  '/shipments?module=FIN': ['FIN'],
-  '/shipments?module=FOU': ['FOU'],
-  '/shipments?module=LIN': ['LIN'],
-  '/shipments?module=LOU': ['LOU'],
   '/customs/claims': ['CST', 'EDF'],
   '/customs/claims?tab=REFUSED': ['FNL'],
   '/customs/claims?tab=TAD': ['TAD'],

@@ -61,8 +61,9 @@ describe('the built-in menu', () => {
   it.each([
     ['/my-map/full', '/my-map/full'],
     ['/shipments/5/quotations?a=1#z', '/mylogistics/shipments/5/quotations?a=1#z'],
-    ['/shipments?module=FIN&tab=ORDERS', '/mylogistics/import-logistics/foreign-inbound?module=FIN&tab=ORDERS'],
-    ['/shipments?module=XXX', '/mylogistics/shipments?module=XXX'],
+    ['/customs/files?way=IMPORT&page=2', '/mycustoms/import-clearance/import-files?way=IMPORT&page=2'],
+    ['/customs/files?way=XXX', '/mycustoms/customs-files?way=XXX'],
+    ['/shipments?module=FIN&tab=ORDERS', '/mylogistics/shipments?module=FIN&tab=ORDERS'],
     ['/admin/goods%26services/setup', '/shared-data/goods&services/setup'],
     ['/customs/landed-cost', '/myfinances/landed-cost'],
     ['/inbox?thread=3', '/mail-box/inbox?thread=3'],
@@ -78,8 +79,8 @@ describe('the built-in menu', () => {
     expect([isCurrent([], '/director/my-map'), isCurrent([], '/my-map')]).toEqual([true, true])
   })
   it('an address that opens one part of a page says which one is missing', () => {
-    expect(missingPart('/mylogistics/import-logistics/foreign-inbound')).toBe('module=FIN')
-    expect(missingPart('/mylogistics/import-logistics/foreign-inbound?module=FOU')).toBe('')
+    expect(missingPart('/mycustoms/import-clearance/import-files')).toBe('way=IMPORT')
+    expect(missingPart('/mycustoms/import-clearance/import-files?way=EXPORT')).toBe('')
     expect(missingPart('/mylogistics/shipments')).toBe('')
   })
 })

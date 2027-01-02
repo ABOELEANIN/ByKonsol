@@ -387,27 +387,6 @@ export const GROUPS: Group[] = [
     ),
   },
   {
-    key: 'import-logistics',
-    label: 'IMPORT LOGISTICS',
-    color: '#129AF1',
-    parent: 'operations',
-    items: byHref(navItems, '/shipments?module=FIN'),
-  },
-  {
-    key: 'export-logistics',
-    label: 'EXPORT LOGISTICS',
-    color: '#129AF1',
-    parent: 'operations',
-    items: byHref(navItems, '/shipments?module=FOU'),
-  },
-  {
-    key: 'mainland-logistics',
-    label: 'MAINLAND LOGISTICS',
-    color: '#129AF1',
-    parent: 'operations',
-    items: byHref(navItems, '/shipments?module=LIN', '/shipments?module=LOU'),
-  },
-  {
     key: 'customs',
     label: 'MYCUSTOMS',
     color: '#14B8A6',
