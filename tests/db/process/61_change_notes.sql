@@ -17,3 +17,17 @@ select t.ok('documentation', 'a busy day: all 153 notes are in it, long ones sho
 do $$ begin perform public.fn_app_change_note('Flood', 'Flood note ' || i || '. ' || repeat('word ', 80)) from generate_series(1, 400) i; end $$;
 select t.ok('documentation', 'more notes than fit even when short: the newest are there and the oldest give way', t.noted(:was) like '%Flood note 400.%' and t.noted(:was) not like '%Note one of two%' and length(t.noted(:was)) = 24000);
 delete from public.app_change_notes where id > :was;
+-- New sections: every note reaches the AI whole, in packs of ten
+update public.app_doc_watch_job set status = 'done' where status in ('queued', 'sent');
+update public.app_doc_watch_state set last_note_id = :was where id = 1;
+insert into public.app_doc_watch_state (id, last_note_id) select 1, :was where not exists (select 1 from public.app_doc_watch_state);
+do $$ begin perform public.fn_app_change_note('Area ' || (i % 5), 'Pack note ' || i || '. ' || repeat('word ', 60)) from generate_series(1, 83) i; end $$;
+select public.fn_app_doc_watch_start() > 0 as started \gset
+select t.ok('documentation', 'the nightly update starts', :'started');
+select t.ok('documentation', 'all 83 notes of a busy day are in the questions for new sections, each once and whole',
+  (select count(*) from public.app_doc_watch_job w, regexp_matches(w.notes, 'Pack note \d+\. (?:word ){60}', 'g') where w.kind = 'add' and w.status = 'queued') = 83);
+select t.ok('documentation', 'no question holds more than ten notes or 6,000 characters of them',
+  (select max((select count(*) from regexp_matches(w.notes, 'Pack note', 'g'))) <= 10 and max(length(w.notes)) filter (where w.notes like '%Pack note%') <= 6010
+     from public.app_doc_watch_job w where w.kind = 'add' and w.status = 'queued'));
+delete from public.app_doc_watch_job where status = 'queued';
+delete from public.app_change_notes where id > :was;
