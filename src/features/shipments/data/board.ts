@@ -7,6 +7,7 @@ import type { ToShipQuery } from '../lib/toShip'
 export const shipmentBoard = (db: Db, q: Partial<BoardQuery>) =>
   db.rpc('fn_shipment_board', {
     ...{ p_tab: q.tab || undefined, p_module: q.module || undefined, p_search: q.search || undefined, p_page: q.page },
+    p_mot: q.mot || undefined,
   })
 
 /** public.fn_orders_to_ship: how many approved orders with goods still to ship each readiness group has, and those of one group */

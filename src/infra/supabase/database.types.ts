@@ -8352,6 +8352,7 @@ export type Database = {
           p_module?: string | null
           p_search?: string | null
           p_page?: number | null
+          p_mot?: string | null
         }
         Returns: JsonResult
       }

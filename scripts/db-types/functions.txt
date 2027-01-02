@@ -88,7 +88,7 @@ fn_shipment_services(p_shipment uuid)>jsonb
 fn_shipment_services_save(p_shipment uuid, p_keys text[])>jsonb
 fn_shipment_tender(p_shipment uuid)>jsonb
 fn_can_plan_shipments()>boolean
-fn_shipment_board(p_tab text DEFAULT NULL::text, p_module text DEFAULT NULL::text, p_search text DEFAULT NULL::text, p_page integer DEFAULT 1)>jsonb
+fn_shipment_board(p_tab text DEFAULT NULL::text, p_module text DEFAULT NULL::text, p_search text DEFAULT NULL::text, p_page integer DEFAULT 1, p_mot text DEFAULT NULL::text)>jsonb
 fn_load_choices()>jsonb
 fn_load(p_load uuid)>jsonb
 fn_load_submit(p jsonb)>jsonb
