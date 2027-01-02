@@ -15769,5 +15769,11 @@
   "CARGO ON THE TRUCKS": "ट्रकों पर कार्गो",
   "Cargo on the trucks": "ट्रकों पर कार्गो",
   "Weight of the shipment": "शिपमेंट का वज़न",
-  "The trucks do not add up to the weight of the shipment. This is advice: you can save it as it is.": "ट्रकों का कुल वज़न शिपमेंट के वज़न के बराबर नहीं है। यह केवल सलाह है: आप इसे ऐसे ही सहेज सकते हैं।"
+  "The trucks do not add up to the weight of the shipment. This is advice: you can save it as it is.": "ट्रकों का कुल वज़न शिपमेंट के वज़न के बराबर नहीं है। यह केवल सलाह है: आप इसे ऐसे ही सहेज सकते हैं।",
+  "One ACID for all shippers": "सभी शिपरों के लिए एक ACID",
+  "One ACID for each shipper": "हर शिपर के लिए एक ACID",
+  "Both are possible: the mode is OCNS, with one consignee and the same country of origin for all shippers.": "दोनों संभव हैं: परिवहन का तरीका OCNS है, प्राप्तकर्ता एक है और सभी शिपरों का मूल देश एक ही है।",
+  "These shippers can have one ACID for all of them: the mode is OCNS, with one consignee and the same country of origin. It is entered in STEP 4.": "इन सभी शिपरों के लिए एक ACID हो सकता है: परिवहन का तरीका OCNS है, प्राप्तकर्ता एक है और मूल देश एक ही है। इसे चरण 4 में भरा जाता है।",
+  "Each shipper needs an ACID of its own. It is entered in STEP 4.": "हर शिपर को अपना अलग ACID चाहिए। इसे चरण 4 में भरा जाता है।",
+  "One ACID for all shippers needs the mode OCNS, one consignee and the same country of origin for all shippers": "सभी शिपरों के लिए एक ACID हेतु परिवहन का तरीका OCNS, एक प्राप्तकर्ता और सभी शिपरों का एक ही मूल देश ज़रूरी है"
 }

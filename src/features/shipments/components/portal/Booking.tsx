@@ -21,7 +21,7 @@ import { Field, grid, Shown } from '../detail/fields'
 import { BookingView } from '../detail/BookingView'
 import { DetailBoxes, Part, RouteView, Standing, Words, Wrong } from '../detail/journeyParts'
 import { font } from '../detail/look'
-import { Said } from '../detail/TenderRates'
+import { dim, Said } from '../detail/TenderRates'
 import { Containers, UnitBoxes } from '../detail/unitBoxes'
 
 const card: React.CSSProperties = {
@@ -42,6 +42,7 @@ function Numbers({ b }: { b: MyBooking }) {
         {b.acids.map(a => (
           <Shown key={a.party ?? ''} value={a.no ?? ''} />
         ))}
+        {b.acid_shared === 'ON' && <div style={dim}>One ACID for all shippers</div>}
       </Field>
     )
   const no = b.lcn ?? b.ucrd?.no

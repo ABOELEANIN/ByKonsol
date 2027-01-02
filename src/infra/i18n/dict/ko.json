@@ -15769,5 +15769,11 @@
   "CARGO ON THE TRUCKS": "트럭에 실린 화물",
   "Cargo on the trucks": "트럭에 실린 화물",
   "Weight of the shipment": "선적 중량",
-  "The trucks do not add up to the weight of the shipment. This is advice: you can save it as it is.": "트럭의 합계가 선적 중량과 맞지 않습니다. 참고용 안내이므로 그대로 저장할 수 있습니다."
+  "The trucks do not add up to the weight of the shipment. This is advice: you can save it as it is.": "트럭의 합계가 선적 중량과 맞지 않습니다. 참고용 안내이므로 그대로 저장할 수 있습니다.",
+  "One ACID for all shippers": "모든 송하인에 대해 하나의 ACID",
+  "One ACID for each shipper": "송하인마다 하나의 ACID",
+  "Both are possible: the mode is OCNS, with one consignee and the same country of origin for all shippers.": "둘 다 가능합니다. 운송 방식이 OCNS이고 수하인이 하나이며 모든 송하인의 원산지 국가가 같습니다.",
+  "These shippers can have one ACID for all of them: the mode is OCNS, with one consignee and the same country of origin. It is entered in STEP 4.": "이 송하인들은 하나의 ACID를 함께 쓸 수 있습니다. 운송 방식이 OCNS이고 수하인이 하나이며 원산지 국가가 같습니다. 4단계에서 입력합니다.",
+  "Each shipper needs an ACID of its own. It is entered in STEP 4.": "송하인마다 별도의 ACID가 필요합니다. 4단계에서 입력합니다.",
+  "One ACID for all shippers needs the mode OCNS, one consignee and the same country of origin for all shippers": "모든 송하인에 대해 하나의 ACID를 쓰려면 운송 방식이 OCNS이고 수하인이 하나이며 모든 송하인의 원산지 국가가 같아야 합니다"
 }

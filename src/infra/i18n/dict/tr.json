@@ -15769,5 +15769,11 @@
   "CARGO ON THE TRUCKS": "KAMYONLARDAKİ YÜK",
   "Cargo on the trucks": "Kamyonlardaki yük",
   "Weight of the shipment": "Sevkiyatın ağırlığı",
-  "The trucks do not add up to the weight of the shipment. This is advice: you can save it as it is.": "Kamyonların toplamı sevkiyatın ağırlığına eşit değil. Bu bir tavsiyedir: olduğu gibi kaydedebilirsiniz."
+  "The trucks do not add up to the weight of the shipment. This is advice: you can save it as it is.": "Kamyonların toplamı sevkiyatın ağırlığına eşit değil. Bu bir tavsiyedir: olduğu gibi kaydedebilirsiniz.",
+  "One ACID for all shippers": "Tüm göndericiler için tek ACID",
+  "One ACID for each shipper": "Her gönderici için bir ACID",
+  "Both are possible: the mode is OCNS, with one consignee and the same country of origin for all shippers.": "İkisi de mümkün: taşıma modu OCNS, tek alıcı var ve tüm göndericilerin menşe ülkesi aynı.",
+  "These shippers can have one ACID for all of them: the mode is OCNS, with one consignee and the same country of origin. It is entered in STEP 4.": "Bu göndericilerin hepsi için tek ACID olabilir: taşıma modu OCNS, tek alıcı var ve menşe ülke aynı. ADIM 4'te girilir.",
+  "Each shipper needs an ACID of its own. It is entered in STEP 4.": "Her göndericinin kendi ACID numarası olmalıdır. ADIM 4'te girilir.",
+  "One ACID for all shippers needs the mode OCNS, one consignee and the same country of origin for all shippers": "Tüm göndericiler için tek ACID; OCNS taşıma modu, tek alıcı ve tüm göndericiler için aynı menşe ülke gerektirir"
 }

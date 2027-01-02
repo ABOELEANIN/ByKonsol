@@ -15769,5 +15769,11 @@
   "CARGO ON THE TRUCKS": "LADUNG AUF DEN LKW",
   "Cargo on the trucks": "Ladung auf den Lkw",
   "Weight of the shipment": "Gewicht der Sendung",
-  "The trucks do not add up to the weight of the shipment. This is advice: you can save it as it is.": "Die Lkw ergeben zusammen nicht das Gewicht der Sendung. Das ist ein Hinweis: Sie können es so speichern."
+  "The trucks do not add up to the weight of the shipment. This is advice: you can save it as it is.": "Die Lkw ergeben zusammen nicht das Gewicht der Sendung. Das ist ein Hinweis: Sie können es so speichern.",
+  "One ACID for all shippers": "Ein ACID für alle Versender",
+  "One ACID for each shipper": "Ein ACID für jeden Versender",
+  "Both are possible: the mode is OCNS, with one consignee and the same country of origin for all shippers.": "Beides ist möglich: Der Transportmodus ist OCNS, mit einem Empfänger und demselben Ursprungsland für alle Versender.",
+  "These shippers can have one ACID for all of them: the mode is OCNS, with one consignee and the same country of origin. It is entered in STEP 4.": "Diese Versender können einen gemeinsamen ACID haben: Der Transportmodus ist OCNS, mit einem Empfänger und demselben Ursprungsland. Er wird in SCHRITT 4 eingetragen.",
+  "Each shipper needs an ACID of its own. It is entered in STEP 4.": "Jeder Versender braucht einen eigenen ACID. Er wird in SCHRITT 4 eingetragen.",
+  "One ACID for all shippers needs the mode OCNS, one consignee and the same country of origin for all shippers": "Ein ACID für alle Versender braucht den Transportmodus OCNS, einen Empfänger und dasselbe Ursprungsland für alle Versender"
 }

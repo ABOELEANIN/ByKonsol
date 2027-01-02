@@ -1,6 +1,6 @@
 # Data dictionary
 
-ISO/IEC 11179. Made from the descriptions in the database (`COMMENT ON`) after migration `20270103210000_containers_and_ulds_by_variant_code` by `npm run db:docs`. Do not edit by hand: change the
+ISO/IEC 11179. Made from the descriptions in the database (`COMMENT ON`) after migration `20270104050000_one_acid_for_several_shippers` by `npm run db:docs`. Do not edit by hand: change the
 description in a migration and make it again.
 
 - Table level (this page): every table and view in the business schemas. 676 of 685 have a description.

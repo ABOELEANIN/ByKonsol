@@ -6,6 +6,7 @@ import LoadCard from '@/features/shipments/components/load/LoadCard'
 import LoadForm from '@/features/shipments/components/load/LoadForm'
 import NewLoad from '@/features/shipments/components/load/NewLoad'
 import {
+  acidsOf,
   fits,
   sumOf,
   usedOf,
@@ -223,4 +224,18 @@ it('the card THE SHIPMENT shows the picture of its mode of transport, a neutral 
   expect(await pictureOf({ mot: 'DOMT', truck: 'RTEGJM-DY42' })).toBe('truck-rtegjm')
   expect(await pictureOf({ mot: null, truck: null })).toBe('the-shipment')
   expect(await pictureOf(null)).toBe('the-shipment')
+})
+
+it('says whether the shippers of an import can have one ACID', () => {
+  const two = (a: Partial<RequestFacts> = {}, b: Partial<RequestFacts> = {}) =>
+    acidsOf([facts(1, { mot: 'OCNS', consignee: 'c1', ...a }), facts(2, { mot: 'OCNS', consignee: 'c1', ...a, ...b })])
+  expect(two()).toBe('ONE')
+  expect(two({ mot: 'OFCL' })).toBe('EACH')
+  expect(two({}, { country: 'TR' })).toBe('EACH')
+  expect(two({}, { consignee: 'c2' })).toBe('EACH')
+  expect(two({ country: null })).toBe('EACH')
+  expect(two({}, { party: 'Vendor 1' })).toBeNull()
+  expect(two({ module: 'FOU' })).toBeNull()
+  expect(two({ pod: 'JOAQJ' })).toBeNull()
+  expect(acidsOf([])).toBeNull()
 })

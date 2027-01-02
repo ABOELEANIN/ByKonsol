@@ -1,6 +1,6 @@
 # Tables of customs, orders and work roles
 
-266 tables, made from the database after migration `20270103210000_containers_and_ulds_by_variant_code` by `npm run db:docs`. Do not edit by hand. Every column with its type: run
+266 tables, made from the database after migration `20270104050000_one_acid_for_several_shippers` by `npm run db:docs`. Do not edit by hand. Every column with its type: run
 [`scripts/db-dictionary.sql`](../../scripts/db-dictionary.sql). Lots, recipes and landed cost runs are in `goods_services`, lists in `md`.
 
 ```mermaid
@@ -121,7 +121,7 @@ flowchart LR
 
 | Table                          | Columns | Holds                                                                                                                                                                                                                                                                                                              |
 | ------------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `cst.acid`                     | 15      | Egyptian ACID (Advance Cargo Information) numbers requested for import shipments.                                                                                                                                                                                                                                  |
+| `cst.acid`                     | 16      | Egyptian ACID (Advance Cargo Information) numbers requested for import shipments.                                                                                                                                                                                                                                  |
 | `cst.declaration`              | 36      | Customs declarations per shipment: country, direction, regime, office, broker, channel and status dates.                                                                                                                                                                                                           |
 | `cst.declaration_line`         | 26      | Lines of a customs declaration: item, HS code, origin, quantity, weights, value and preference.                                                                                                                                                                                                                    |
 | `cst.declaration_line_invoice` | 5       | Links declaration lines to commercial invoice lines with the quantity and value taken.                                                                                                                                                                                                                             |

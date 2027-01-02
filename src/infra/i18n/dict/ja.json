@@ -15769,5 +15769,11 @@
   "CARGO ON THE TRUCKS": "トラックの積荷",
   "Cargo on the trucks": "トラックの積荷",
   "Weight of the shipment": "出荷の重量",
-  "The trucks do not add up to the weight of the shipment. This is advice: you can save it as it is.": "トラックの合計が出荷の重量と一致しません。これは助言です。このまま保存できます。"
+  "The trucks do not add up to the weight of the shipment. This is advice: you can save it as it is.": "トラックの合計が出荷の重量と一致しません。これは助言です。このまま保存できます。",
+  "One ACID for all shippers": "すべての荷送人に 1 つの ACID",
+  "One ACID for each shipper": "荷送人ごとに 1 つの ACID",
+  "Both are possible: the mode is OCNS, with one consignee and the same country of origin for all shippers.": "どちらも可能です。輸送モードは OCNS で、荷受人は 1 社、すべての荷送人の原産国が同じです。",
+  "These shippers can have one ACID for all of them: the mode is OCNS, with one consignee and the same country of origin. It is entered in STEP 4.": "これらの荷送人は 1 つの ACID を共用できます。輸送モードは OCNS で、荷受人は 1 社、原産国は同じです。ステップ 4 で入力します。",
+  "Each shipper needs an ACID of its own. It is entered in STEP 4.": "荷送人ごとに固有の ACID が必要です。ステップ 4 で入力します。",
+  "One ACID for all shippers needs the mode OCNS, one consignee and the same country of origin for all shippers": "すべての荷送人に 1 つの ACID を使うには、輸送モードが OCNS で、荷受人が 1 社、すべての荷送人の原産国が同じであることが必要です"
 }

@@ -120,6 +120,37 @@ it('asks for the ACID number of each shipper before a booking is requested', asy
   expect(page.button('SAVE THE ACID NUMBER')).toBeTruthy()
 })
 
+it('takes one ACID for all shippers, or one for each, where both are possible', async () => {
+  const parties = ['A', 'B'].map(x => ({ id: `p${x}`, name: `Mill ${x}`, loading: null }))
+  const each = parties.map(p => ({ party: p.id, name: p.name, no: null }))
+  const shared = [{ party: null, name: null, no: ACID }]
+  db({ 'rpc.fn_booking_acid_save': journey({ parties, acids: shared, acid_shared: 'ON' }) })
+  const page = await card(journey({ parties, acids: each, acid_shared: 'MAY' }))
+  const pick = (words: string) =>
+    act(async () =>
+      [...page.at.querySelectorAll('label')]
+        .find(l => l.textContent === words)!
+        .querySelector('input')!
+        .click(),
+    )
+  await pick('One ACID for all shippers')
+  await fill(page, 'ACID NUMBER', ACID)
+  await page.press('SAVE THE ACID NUMBER')
+  expect(calls.last('rpc.fn_booking_acid_save', 'call')).toEqual({ p_shipment: 's1', p: { '': ACID } })
+  expect(page.text()).toContain('One ACID for all shippers')
+  expect(page.button('REQUEST A BOOKING')).toBeTruthy()
+  await page.press('CHANGE THE ACID NUMBER')
+  await pick('One ACID for each shipper')
+  await fill(page, 'Mill B', ACID)
+  await page.press('SAVE THE ACID NUMBER')
+  expect(calls.last('rpc.fn_booking_acid_save', 'call')).toEqual({ p_shipment: 's1', p: { pA: '', pB: ACID } })
+})
+
+it('leaves no choice where each shipper needs its own ACID', async () => {
+  const page = await card(journey({ acids: [{ party: 'p1', name: 'Mill A', no: null }], acid_shared: null }))
+  expect(page.text()).not.toContain('One ACID for all shippers')
+})
+
 it('asks for the UCRD number of an export before a booking is requested', async () => {
   db({ 'rpc.fn_booking_ucrd_save': journey({ ucrd: { no: ACID } }) })
   const page = await card(journey({ ucrd: { no: null } }))

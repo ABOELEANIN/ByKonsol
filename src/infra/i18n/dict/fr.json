@@ -15769,5 +15769,11 @@
   "CARGO ON THE TRUCKS": "CARGAISON SUR LES CAMIONS",
   "Cargo on the trucks": "Cargaison sur les camions",
   "Weight of the shipment": "Poids de l'expédition",
-  "The trucks do not add up to the weight of the shipment. This is advice: you can save it as it is.": "Le total des camions ne correspond pas au poids de l'expédition. C'est un conseil : vous pouvez enregistrer tel quel."
+  "The trucks do not add up to the weight of the shipment. This is advice: you can save it as it is.": "Le total des camions ne correspond pas au poids de l'expédition. C'est un conseil : vous pouvez enregistrer tel quel.",
+  "One ACID for all shippers": "Un seul ACID pour tous les expéditeurs",
+  "One ACID for each shipper": "Un ACID par expéditeur",
+  "Both are possible: the mode is OCNS, with one consignee and the same country of origin for all shippers.": "Les deux sont possibles : le mode est OCNS, avec un seul destinataire et le même pays d'origine pour tous les expéditeurs.",
+  "These shippers can have one ACID for all of them: the mode is OCNS, with one consignee and the same country of origin. It is entered in STEP 4.": "Ces expéditeurs peuvent avoir un seul ACID pour tous : le mode est OCNS, avec un seul destinataire et le même pays d'origine. Il est saisi à l'ÉTAPE 4.",
+  "Each shipper needs an ACID of its own. It is entered in STEP 4.": "Chaque expéditeur a besoin de son propre ACID. Il est saisi à l'ÉTAPE 4.",
+  "One ACID for all shippers needs the mode OCNS, one consignee and the same country of origin for all shippers": "Un seul ACID pour tous les expéditeurs exige le mode OCNS, un seul destinataire et le même pays d'origine pour tous les expéditeurs"
 }

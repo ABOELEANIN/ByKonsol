@@ -11,6 +11,7 @@ import { useChange } from './bookingPapers'
 import { box, Day, Field, grid, Shown, wide } from './fields'
 import { head, Tick } from './Tick'
 import { Part, Wrong } from './journeyParts'
+import { Said } from './TenderRates'
 
 const keyOf = (a: Acid) => a.party ?? ''
 const WORDS = {
@@ -23,10 +24,12 @@ type CustomsProps = {
   numbers: Acid[]
   may: boolean
   onDone: (now: Journey) => void
+  /** Stands above the boxes while they are open */
+  choice?: React.ReactNode
   children?: React.ReactNode
 }
 /** The customs number, ACID of each shipper or UCRD of the shipment: without it no booking is requested */
-function CustomsNumbers({ id, kind, numbers: acids, may, onDone, children }: CustomsProps) {
+function CustomsNumbers({ id, kind, numbers: acids, may, onDone, choice, children }: CustomsProps) {
   const [title, label, save, change] = WORDS[kind]
   const [form, setForm] = useState(() => Object.fromEntries(acids.map(a => [keyOf(a), a.no ?? ''])))
   const [open, setOpen] = useState(acids.some(a => !a.no))
@@ -39,6 +42,7 @@ function CustomsNumbers({ id, kind, numbers: acids, may, onDone, children }: Cus
   const right = filled.length > 0 && filled.every(no => /^\d{19}$/.test(no))
   return (
     <Part title={title}>
+      {boxes && choice}
       <div className="byk-kpi" style={wide(280)}>
         {acids.map(a => (
           <Field key={keyOf(a)} shown={!boxes} label={a.name && acids.length > 1 ? a.name : label}>
@@ -80,12 +84,40 @@ function CustomsNumbers({ id, kind, numbers: acids, may, onDone, children }: Cus
   )
 }
 
+type AcidProps = Omit<CustomsProps, 'kind' | 'numbers' | 'choice' | 'children'> & {
+  of: NumberProps['of'] & { acids: Acid[] }
+}
+/** One ACID for each shipper, or one for all of them where that is possible (docs/adr/0136) */
+function AcidNumbers({ of, ...rest }: AcidProps) {
+  const [all, setAll] = useState(of.acid_shared === 'ON')
+  const none = all
+    ? [{ party: null, name: null, no: null }]
+    : of.parties.map(p => ({ party: p.id, name: p.name, no: null }))
+  const numbers = !of.acid_shared || all === (of.acid_shared === 'ON') ? of.acids : none
+  const choice = of.acid_shared && (
+    <div role="radiogroup" style={{ marginBottom: 12 }}>
+      <Tick one="acid-for" on={!all} set={() => setAll(false)}>
+        One ACID for each shipper
+      </Tick>
+      <Tick one="acid-for" on={all} set={() => setAll(true)}>
+        One ACID for all shippers
+      </Tick>
+      <Said text="Both are possible: the mode is OCNS, with one consignee and the same country of origin for all shippers." />
+    </div>
+  )
+  return (
+    <CustomsNumbers key={String(all)} {...rest} kind="ACID" numbers={numbers} choice={choice}>
+      {of.acid_shared === 'ON' && all && <Said text="One ACID for all shippers" />}
+    </CustomsNumbers>
+  )
+}
+
 type NumberProps = Pick<CustomsProps, 'id' | 'may' | 'onDone'> & {
-  of: Pick<Journey, 'acids' | 'ucrd' | 'lcn' | 'booking'>
+  of: Pick<Journey, 'acids' | 'acid_shared' | 'parties' | 'ucrd' | 'lcn' | 'booking'>
 }
 /** The number of the shipment by its flow: ACID (FIN), UCRD (FOU), or the one the app gives (LIN, LOU) */
 export function ShipmentNumber({ of, ...rest }: NumberProps) {
-  if (of.acids) return <CustomsNumbers {...rest} kind="ACID" numbers={of.acids} />
+  if (of.acids) return <AcidNumbers {...rest} of={{ ...of, acids: of.acids }} />
   if (of.ucrd)
     return (
       <CustomsNumbers key={of.ucrd.no} {...rest} kind="UCRD" numbers={[{ party: null, name: null, no: of.ucrd.no }]}>
