@@ -16,7 +16,7 @@ import { forgetShown, shownAsker } from './shown'
  * English is the base: text with no translation stays English. Data (names, codes, numbers) is left alone
  * because only exact dictionary matches change. Texts people typed come from the database in the viewer's language (shown.ts),
  * also on an English screen. Mark an element translate="no" to keep it untouched, but for the sign behind the name of an
- * organization, such as (MNL): it is added on every screen (partnerAreas.ts).
+ * organization, such as (MNLD): it is added on every screen (partnerAreas.ts).
  */
 
 /** The browser's own yes/no window stands outside the page: its question is translated on the way in. Returns the undo. */

@@ -12405,7 +12405,7 @@ test('LD/LM management: unsaved ticks stay, the people of another organization n
   })
   const choice = main.getByLabel('Choose an organization')
   const late = page.waitForResponse('**/rpc/fn_director_people*')
-  // by its value: behind the name may stand the sign of its area, such as (MNL)
+  // by its value: behind the name may stand the sign of its area, such as (MNLD)
   const choose = async (name: string) =>
     choice.selectOption(await choice.locator('option', { hasText: name }).first().getAttribute('value'))
   await choose('Nile Foods')
@@ -13869,7 +13869,7 @@ test('places: a vendor in a free zone, a site in a zone, a purchase without an A
   await expect(main.getByText('Hansa Line (LSP) (FRG)').first()).toBeVisible()
   await expect(main.getByText('Zone Mill (FZN)').first()).toBeVisible()
   // so does the organization itself, from its operating regime (docs/adr/0118)
-  await expect(page.getByText('Area Trading (MNL)').first()).toBeVisible()
+  await expect(page.getByText('Area Trading (MNLD)').first()).toBeVisible()
 
   // one site of the own organization is in another area
   await page.goto(addr('/settings?open=company-profile'))

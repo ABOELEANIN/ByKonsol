@@ -1,4 +1,4 @@
--- An external organization of the own country is in the mainland, a free zone or an economic zone (docs/adr/0069): screens write (MNL), (FZN), (EZN) behind its name.
+-- An external organization of the own country is in the mainland, a free zone or an economic zone (docs/adr/0069): screens write (MNLD), (FZN), (EZN) behind its name.
 set client_min_messages = warning;
 create function t.area_save(k text, area text) returns text language sql stable security definer as $$ select format('select public.fn_party_area_save(%L, %L, %L)', t.id(k), area, case when area <> 'DOMESTIC' then 'Test zone' end) $$;
 create function t.area_unknown(k text) returns void language sql security definer as $$ update core.organization_partners set customs_area = null, zone_name = null where id = t.id(k) $$;
