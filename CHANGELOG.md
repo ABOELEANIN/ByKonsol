@@ -7,6 +7,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- One ACID can count for all shippers of a foreign inbound (FIN) shipment when the mode is OCNS, there is one consignee and all shippers are in the same country of origin. The Logistics team chooses it in STEP 4, THE JOURNEY; in every other case each shipper needs its own. The page where a shipment is created says which applies.
 - The sign of an organization on the mainland is (MNLD) instead of (MNL), behind its name on every page and on My MAP.
 - The number of a shipment starts with the operating regime when the trade name starts with it, such as MNLD-FIN-OFCL-0083. The numbers of existing shipments say the new codes of the modes of transport.
 - The modes of transport have new codes: OFCL, OLCL and OCNS by sea, FEXP by express, IFTL, IGRP and ILTL by road abroad, DOMT and DEXP on the mainland. Air freight is two modes: APAX on passenger aircraft, by weight, and ACAO on cargo aircraft only, with unit load devices. Their four groups are OFRT, AFRT, IRFT and DRFT.

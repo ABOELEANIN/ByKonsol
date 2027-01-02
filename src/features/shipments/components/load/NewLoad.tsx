@@ -4,7 +4,7 @@ import { useLocale } from '@/infra/i18n/client'
 import { useModulesOff } from '@/features/company/features'
 import { Btn, Field, Input, Select } from '@/shared/ui/kit'
 import { useNewLoad, type NewLoad } from '../../hooks/useNewLoad'
-import { FLOWS, modeChoices, written, type LoadChoices } from '../../lib/load'
+import { FLOWS, acidsOf, modeChoices, written, type LoadChoices } from '../../lib/load'
 import { grid } from '../detail/fields'
 import { font } from '../detail/look'
 import { dim, Said } from '../detail/TenderRates'
@@ -74,6 +74,11 @@ function Waiting({ loads }: { loads: LoadChoices['loads'] }) {
   )
 }
 
+const ACIDS = {
+  ONE: 'These shippers can have one ACID for all of them: the mode is OCNS, with one consignee and the same country of origin. It is entered in STEP 4.',
+  EACH: 'Each shipper needs an ACID of its own. It is entered in STEP 4.',
+}
+
 function Equipment({ m }: { m: NewLoad }) {
   return (
     <div style={card}>
@@ -94,6 +99,7 @@ function Equipment({ m }: { m: NewLoad }) {
 
 function Submit({ m }: { m: NewLoad }) {
   const several = m.providers.length > 1
+  const acids = acidsOf(m.chosen)
   return (
     <div style={card}>
       <div style={{ ...title, marginBottom: 8 }}>SERVICE PROVIDER</div>
@@ -107,6 +113,7 @@ function Submit({ m }: { m: NewLoad }) {
             : 'One service provider: SUBMIT gives the shipment number.'
         }
       />
+      {acids && <Said text={ACIDS[acids]} />}
       {several && (
         <Field label="NOTE">
           <Input value={m.note} maxLength={1000} onChange={e => m.setNote(e.target.value)} />

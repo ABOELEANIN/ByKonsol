@@ -12,7 +12,7 @@ of the bills. When they are approved, STEP 5 begins.
 
 ## Decision
 
-- The ACID number is asked for where the law asks for it: goods from another country into Egypt, one number for each shipper. It is kept in `cst.acid`, where customs reads it. Without it
+- The ACID number is asked for where the law asks for it: goods from another country into Egypt, one number for each shipper (one for all of them is possible in OCNS, [ADR 0136](0136-one-acid-for-several-shippers.md)). It is kept in `cst.acid`, where customs reads it. Without it
   `public.fn_booking_send` refuses the request.
 - `ops.booking_bill` holds the bills a booking asks for: one row without an organization for the whole shipment, or one row for each shipper or consignee. Sea freight has a bill of lading, air freight
   an air waybill; a courier, a truck and transport at home have none.

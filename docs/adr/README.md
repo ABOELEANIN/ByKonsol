@@ -137,6 +137,7 @@ supersedes it.
 | [0129](0129-two-blocks-of-the-side-menu-close.md)                    | The modules and the signed-in person are closed blocks of the side menu                                                             | Accepted |
 | [0134](0134-advice-on-weight-and-volume.md)                          | Advice on weight and volume of the goods, never a refusal                                                                           | Accepted |
 | [0135](0135-four-letter-codes-of-the-modes.md)                       | The modes of transport have codes of four letters, and air freight is two modes                                                     | Accepted |
+| [0136](0136-one-acid-for-several-shippers.md)                        | One ACID for several shippers of an OCNS import                                                                                     | Accepted |
 | [0130](0130-my-account-settings.md)                                  | MY ACCOUNT SETTINGS holds the cards of the person                                                                                   | Accepted |
 | [0131](0131-my-map-draws-the-vehicles-of-a-shipment.md)              | My MAP draws the vehicles of a shipment by their variant codes                                                                      | Accepted |
 | [0132](0132-every-container-has-its-place-and-number.md)             | Every container of a shipment has its place and its number in the close-up                                                          | Accepted |

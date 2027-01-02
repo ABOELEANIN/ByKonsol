@@ -15769,5 +15769,11 @@
   "CARGO ON THE TRUCKS": "ГРУЗ НА ГРУЗОВИКАХ",
   "Cargo on the trucks": "Груз на грузовиках",
   "Weight of the shipment": "Вес отправления",
-  "The trucks do not add up to the weight of the shipment. This is advice: you can save it as it is.": "Сумма по грузовикам не совпадает с весом отправления. Это совет: можно сохранить как есть."
+  "The trucks do not add up to the weight of the shipment. This is advice: you can save it as it is.": "Сумма по грузовикам не совпадает с весом отправления. Это совет: можно сохранить как есть.",
+  "One ACID for all shippers": "Один ACID на всех грузоотправителей",
+  "One ACID for each shipper": "Отдельный ACID для каждого грузоотправителя",
+  "Both are possible: the mode is OCNS, with one consignee and the same country of origin for all shippers.": "Возможны оба варианта: вид перевозки OCNS, один грузополучатель и одна страна происхождения у всех грузоотправителей.",
+  "These shippers can have one ACID for all of them: the mode is OCNS, with one consignee and the same country of origin. It is entered in STEP 4.": "Для всех этих грузоотправителей возможен один ACID: вид перевозки OCNS, один грузополучатель и одна страна происхождения. Он вводится на ШАГЕ 4.",
+  "Each shipper needs an ACID of its own. It is entered in STEP 4.": "Каждому грузоотправителю нужен собственный ACID. Он вводится на ШАГЕ 4.",
+  "One ACID for all shippers needs the mode OCNS, one consignee and the same country of origin for all shippers": "Для одного ACID на всех грузоотправителей нужны вид перевозки OCNS, один грузополучатель и одна страна происхождения у всех грузоотправителей"
 }

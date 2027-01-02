@@ -58,6 +58,8 @@ export type Papers = {
   parties: Party[]
   /** Empty: the shipment has no ACID number */
   acids: Acid[] | null
+  /** One ACID for all shippers (docs/adr/0136): possible, or entered; empty: each shipper has its own */
+  acid_shared?: 'MAY' | 'ON' | null
   /** Only for a purchase inside Egypt with a zone on one side */
   acid_exemption?: AcidExemption | null
   /** Goods that leave Egypt have a UCRD number; empty: no other shipment has one */

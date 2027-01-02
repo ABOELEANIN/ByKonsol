@@ -15769,5 +15769,11 @@
   "CARGO ON THE TRUCKS": "卡车上的货物",
   "Cargo on the trucks": "卡车上的货物",
   "Weight of the shipment": "货件重量",
-  "The trucks do not add up to the weight of the shipment. This is advice: you can save it as it is.": "各卡车重量之和与货件重量不符。这只是提示：您可以照原样保存。"
+  "The trucks do not add up to the weight of the shipment. This is advice: you can save it as it is.": "各卡车重量之和与货件重量不符。这只是提示：您可以照原样保存。",
+  "One ACID for all shippers": "所有发货人共用一个 ACID",
+  "One ACID for each shipper": "每个发货人一个 ACID",
+  "Both are possible: the mode is OCNS, with one consignee and the same country of origin for all shippers.": "两种方式都可以：运输方式为 OCNS，只有一个收货人，且所有发货人的原产国相同。",
+  "These shippers can have one ACID for all of them: the mode is OCNS, with one consignee and the same country of origin. It is entered in STEP 4.": "这些发货人可以共用一个 ACID：运输方式为 OCNS，只有一个收货人，且原产国相同。在步骤 4 中填写。",
+  "Each shipper needs an ACID of its own. It is entered in STEP 4.": "每个发货人都需要自己的 ACID。在步骤 4 中填写。",
+  "One ACID for all shippers needs the mode OCNS, one consignee and the same country of origin for all shippers": "所有发货人共用一个 ACID 需要运输方式为 OCNS、只有一个收货人且所有发货人的原产国相同"
 }

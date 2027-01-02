@@ -15769,5 +15769,11 @@
   "CARGO ON THE TRUCKS": "البضاعة على الشاحنات",
   "Cargo on the trucks": "البضاعة على الشاحنات",
   "Weight of the shipment": "وزن الشحنة",
-  "The trucks do not add up to the weight of the shipment. This is advice: you can save it as it is.": "مجموع أوزان الشاحنات لا يساوي وزن الشحنة. هذه نصيحة فقط: يمكنك الحفظ كما هو."
+  "The trucks do not add up to the weight of the shipment. This is advice: you can save it as it is.": "مجموع أوزان الشاحنات لا يساوي وزن الشحنة. هذه نصيحة فقط: يمكنك الحفظ كما هو.",
+  "One ACID for all shippers": "رقم ACID واحد لكل الشاحنين",
+  "One ACID for each shipper": "رقم ACID لكل شاحن",
+  "Both are possible: the mode is OCNS, with one consignee and the same country of origin for all shippers.": "الخياران ممكنان: وسيلة النقل OCNS، والمرسل إليه واحد، وبلد المنشأ واحد لكل الشاحنين.",
+  "These shippers can have one ACID for all of them: the mode is OCNS, with one consignee and the same country of origin. It is entered in STEP 4.": "يمكن أن يكون لهؤلاء الشاحنين رقم ACID واحد: وسيلة النقل OCNS، والمرسل إليه واحد، وبلد المنشأ واحد. يُدخل الرقم في الخطوة 4.",
+  "Each shipper needs an ACID of its own. It is entered in STEP 4.": "يحتاج كل شاحن إلى رقم ACID خاص به. يُدخل الرقم في الخطوة 4.",
+  "One ACID for all shippers needs the mode OCNS, one consignee and the same country of origin for all shippers": "رقم ACID واحد لكل الشاحنين يتطلب وسيلة النقل OCNS ومرسلًا إليه واحدًا وبلد منشأ واحدًا لكل الشاحنين"
 }

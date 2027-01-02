@@ -11,6 +11,7 @@ export type RequestFacts = {
   mot: string | null
   /** The country the goods leave from */
   country: string | null
+  consignee?: string | null
   party: string | null
   at: string
   pol: string | null
@@ -127,6 +128,15 @@ export const size = (r: RequestFacts) =>
   [r.kg && `${r.kg.toLocaleString('en-US')} KGM`, r.m3 && `${r.m3.toLocaleString('en-US')} CBM`]
     .filter(Boolean)
     .join(' · ')
+
+/** What the chosen requests need as ACID in STEP 4 (docs/adr/0136); empty: one shipper, or no goods into Egypt */
+export function acidsOf(chosen: RequestFacts[]): 'ONE' | 'EACH' | null {
+  const different = (of: (r: RequestFacts) => string | null | undefined) => new Set(chosen.map(of)).size
+  const [first] = chosen
+  if (first?.module !== 'FIN' || !first.pod?.startsWith('EG') || different(r => r.party) < 2) return null
+  const same = different(r => r.consignee) === 1 && different(r => r.country) === 1
+  return first.mot === 'OCNS' && same && first.country ? 'ONE' : 'EACH'
+}
 
 /** The service providers of the chosen requests together, each once */
 export const providersOf = (chosen: OpenRequest[]): string[] => [
