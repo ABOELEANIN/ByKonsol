@@ -432,6 +432,21 @@ test('the side menu works with the keyboard, and shows where you are', async ({ 
   await page.waitForURL('**' + addr('/my-map'))
 })
 
+test('SHIPMENTS filters by mode of transport beside the flow, and a reload keeps both', async ({ page }) => {
+  await signIn(page, 'manager')
+  await page.goto(addr('/shipments'))
+  const mot = page.getByRole('group', { name: 'MOT' })
+  await page.getByRole('group', { name: 'FLOW' }).getByRole('button', { name: 'FIN' }).click()
+  await expect(mot.getByRole('button', { name: 'DOMT' })).toHaveCount(0)
+  const answer = page.waitForResponse(r => !!r.request().postData()?.includes('"p_mot":"OFCL"'))
+  await mot.getByRole('button', { name: 'OFCL' }).click()
+  const { rows } = (await (await answer).json()) as { rows: { module: string; mot: string }[] }
+  expect(rows.every(r => r.module === 'FIN' && r.mot === 'OFCL')).toBe(true)
+  await expect(page).toHaveURL(/module=FIN&mot=OFCL$/)
+  await page.reload()
+  await expect(mot.getByRole('button', { name: 'OFCL' })).toHaveAttribute('aria-pressed', 'true')
+})
+
 test('every page and group of the side menu is shown in capitals, however its name was typed', async ({ page }) => {
   await signIn(page, 'manager')
   await page.goto(addr('/shipments'))

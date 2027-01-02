@@ -3,7 +3,16 @@
 import { act } from 'react'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { ShipmentBoard } from '@/features/shipments/list'
-import { datesOf, isMoving, pagesOf, tabsOf, waitsFor, type Board, type BoardRow } from '@/features/shipments/lib/board'
+import {
+  datesOf,
+  isMoving,
+  modeBeside,
+  pagesOf,
+  tabsOf,
+  waitsFor,
+  type Board,
+  type BoardRow,
+} from '@/features/shipments/lib/board'
 import { fakeDb, type Call } from './support/fakeDb'
 import { partOf } from './support/part'
 
@@ -112,6 +121,40 @@ it('opens on the flow that the menu asked for, and a click on another flow stand
   await settle()
   expect(asked()[0]).toMatchObject({ p_module: 'FOU' })
   expect(window.location.search).toBe('?tab=ORDER&module=FOU')
+})
+
+it('filters by mode of transport beside the flow, and drops a mode that does not fit another flow', async () => {
+  db({ 'rpc.fn_shipment_board': board('ORDER', [row(2)]) })
+  const p = await show(board('ORDER', [row(1)]), { module: 'FIN', mot: 'APAX' })
+  const buttons = () =>
+    [...p.at.querySelectorAll('[role=group][aria-label=MOT] button')].map(b => b.textContent).join(' ')
+  const pressed = () => p.at.querySelector('[aria-label=MOT] [aria-pressed=true]')?.textContent
+  expect([buttons(), pressed()]).toEqual(['ALL OFCL OLCL OCNS APAX ACAO FEXP IFTL ILTL IGRP', 'APAX'])
+  await p.press('OFCL')
+  await settle()
+  expect(window.location.search).toBe('?tab=ORDER&module=FIN&mot=OFCL')
+  await p.press('FOU')
+  await settle()
+  await p.press('LIN')
+  await settle()
+  expect([buttons(), pressed()]).toEqual(['ALL DOMT DEXP', 'ALL'])
+  expect(window.location.search).toBe('?tab=ORDER&module=LIN')
+  await p.press('DOMT')
+  await settle()
+  await p.press('4_JOURNEY0')
+  await settle()
+  expect(window.location.search).toBe('?tab=JOURNEY&module=LIN&mot=DOMT')
+  expect(asked().map(a => [a.p_module, a.p_mot])).toEqual([
+    ['FIN', 'OFCL'],
+    ['FOU', 'OFCL'],
+    ['LIN', undefined],
+    ['LIN', 'DOMT'],
+    ['LIN', 'DOMT'],
+  ])
+  await p.press('0_ORDERS0')
+  expect(buttons()).toBe('')
+  expect([modeBeside('', 'DEXP'), modeBeside('FIN', 'DEXP'), modeBeside('', 'x')]).toEqual(['DEXP', '', ''])
+  await p.leave()
 })
 
 it('filters by module and search, and turns the pages', async () => {
