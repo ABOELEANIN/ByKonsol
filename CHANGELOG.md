@@ -7,7 +7,9 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
-- The modes of transport have new codes: OFCL, OLCL and OCNS by sea, FEXP by express, IFTL, IGRP and ILTL by road abroad, DOMT and DEXP on the mainland. Air freight is two modes: APAX on passenger aircraft, by weight, and ACAO on cargo aircraft only, with unit load devices. Their four groups are OFRT, AFRT, IRFT and DRFT. Shipments that have a number keep it.
+- The sign of an organization on the mainland is (MNLD) instead of (MNL), behind its name on every page and on My MAP.
+- The number of a shipment starts with the operating regime when the trade name starts with it, such as MNLD-FIN-OFCL-0083. The numbers of existing shipments say the new codes of the modes of transport.
+- The modes of transport have new codes: OFCL, OLCL and OCNS by sea, FEXP by express, IFTL, IGRP and ILTL by road abroad, DOMT and DEXP on the mainland. Air freight is two modes: APAX on passenger aircraft, by weight, and ACAO on cargo aircraft only, with unit load devices. Their four groups are OFRT, AFRT, IRFT and DRFT.
 - Air freight on passenger aircraft (APAX) and on cargo aircraft only (ACAO) have their own icons, wherever a mode of transport is shown with its picture.
 - SHIPMENTS has a second row of buttons, MOT, beside FLOW: the shipments of one mode of transport, such as OFCL, APAX or DOMT, in every status tab, with the numbers on the tabs. Both rows work together. 0_ORDERS has no MOT row, because an order gets its mode of transport later.
 - The operating regimes have SCZN, Suez Canal Economic Zone, beside SPZN for the other special economic zones. It has the same rules as an economic zone.

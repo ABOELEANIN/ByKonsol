@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The sign behind the name of an external organization of the own country: (MNL), (FZN), (EZN), on every screen (docs/adr/0069).
+// The sign behind the name of an external organization of the own country: (MNLD), (FZN), (EZN), on every screen (docs/adr/0069).
 import { act, useState } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { paperHtml } from '@/features/documents/lib/paper'
@@ -46,11 +46,11 @@ it('puts the sign behind the name, once, and takes it away for a paper', () => {
   setPartyAreas(AREAS)
   const both: [string, string][] = [
     ['Delta', 'Delta (FZN)'],
-    ['Delta Road · Cairo', 'Delta Road (MNL) · Cairo'],
-    ['From Delta to DELTA ROAD.', 'From Delta (FZN) to DELTA ROAD (MNL).'],
+    ['Delta Road · Cairo', 'Delta Road (MNLD) · Cairo'],
+    ['From Delta to DELTA ROAD.', 'From Delta (FZN) to DELTA ROAD (MNLD).'],
     ['Hangers (Free Zone)', 'Hangers (FZN)'],
     ['Sokhna Fabrics (Economic Zone)', 'Sokhna Fabrics (EZN)'],
-    ['نسيج الدلتا', 'نسيج الدلتا (MNL)'],
+    ['نسيج الدلتا', 'نسيج الدلتا (MNLD)'],
     ['شماعات بورسعيد (منطقة حرة)', 'شماعات بورسعيد (FZN)'],
   ]
   for (const [plain, signed] of both) {
@@ -95,7 +95,7 @@ it('signs every text of a screen, also data, but no field; and follows a change'
   const said = (what: string) => page.querySelector(what)?.textContent
   const part = await partOf(AutoTranslate, { locale: 'es' })
   await settled()
-  expect([said('b'), said('i'), said('code')]).toEqual(['Delta (FZN)', 'Quitar Delta Road (MNL)', 'Delta'])
+  expect([said('b'), said('i'), said('code')]).toEqual(['Delta (FZN)', 'Quitar Delta Road (MNLD)', 'Delta'])
   expect(page.querySelector('u')?.title).toBe('Delta (FZN)')
   expect(page.querySelector('input')?.value).toBe('Delta')
 

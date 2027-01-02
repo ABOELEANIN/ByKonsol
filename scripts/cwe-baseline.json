@@ -126,8 +126,8 @@
       "rule": "security/detect-non-literal-regexp",
       "count": 2,
       "reason": "A list of the names of the person's own external organizations with every sign escaped, and the five fixed signs such as (LSP) behind it: no repetition can come from a name, so it stays linear; in the browser, and only on texts that hold the first word of a name.",
-      "date": "2027-01-01",
-      "code": ["93fbff1f3b3f", "74fb5119297b"]
+      "date": "2027-01-02",
+      "code": ["ad278def2876", "74fb5119297b"]
     },
     {
       "file": "src/infra/i18n/lookup.ts",

@@ -19,7 +19,8 @@ covered goods by weight on passenger aircraft as well as ULDs, which need a carg
 
 - **APAX is airfreight on passenger aircraft**, with the weight steps 45, 100, 300, 500, 999 kg and above. **ACAO is airfreight on cargo aircraft only**, with the 41 ULDs.
 - **The records move.** A shipment by AFR with a ULD becomes ACAO, every other one APAX. Organizations, prices and rules that said AFR now count for both.
-- **The number of a shipment stays.** MNL-FIN-FCL-0012 is on papers and in mails; a new shipment gets MNL-FIN-OFCL-0013.
+- **The numbers say the new codes.** At first the existing numbers stayed. On 2 January 2027 the owner had them renamed in every table: MNL-FIN-FCL-0012 is MNLD-FIN-OFCL-0012.
+- **A number starts with the operating regime when the trade name does** (MNLD, PUFZ, SCZN ...), otherwise with the first three letters of the trade name: `ops.fn_ref_prefix`.
 - **The functions of the database are renamed by the migration itself**, from their text at that moment. It stops when an old code of air freight is left.
 
 ## Consequences
@@ -31,4 +32,3 @@ covered goods by weight on passenger aircraft as well as ULDs, which need a carg
 ## Alternatives considered
 
 - **Showing new codes on the pages and keeping the old ones in the tables.** Exports, reports and the lists of Master Data would still show the old ones.
-- **New numbers for the existing shipments.** The numbers on papers that were sent would no longer be found.

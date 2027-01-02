@@ -1,5 +1,5 @@
 /*
- * An external organization shows what it is behind its name: "Lotus Freight (LSP) (MNL)", or (FRG) in another country (docs/adr/0069, 0106).
+ * An external organization shows what it is behind its name: "Lotus Freight (LSP) (MNLD)", or (FRG) in another country (docs/adr/0069, 0106).
  * An organization that works with the app shows its area too: "EZN TEXTILE COMPANY (EZN)" (docs/adr/0118).
  * The names come from public.fn_party_areas; every screen writes the sign itself (screen.ts), so no page has to think of it.
  * Fields that a person fills in, printed papers and files keep the registered name.
@@ -9,7 +9,7 @@ import { SB_URL, SB_KEY } from './name-source'
 const SIGNS: Record<string, string> = {
   LSP: 'LSP',
   FOREIGN: 'FRG',
-  DOMESTIC: 'MNL',
+  DOMESTIC: 'MNLD',
   FREE_ZONE: 'FZN',
   ECONOMIC_ZONE: 'EZN',
 }
@@ -17,7 +17,7 @@ const SIGNS: Record<string, string> = {
 const IN_WORDS =
   /\s*\((?:mainland|free zone|economic zone|البر الرئيسي|(?:ال)?منطقة (?:ال)?حرة|(?:ال)?منطقة (?:ال)?اقتصادية)\)$/i
 /** An area that takes the place of those words */
-const AREA = /\((?:MNL|FZN|EZN)\)/
+const AREA = /\((?:MNLD|FZN|EZN)\)/
 const CHANGED = 'byk-party-areas'
 const READ_AGAIN_MS = 60_000
 
@@ -67,7 +67,7 @@ export function setPartyAreas(rows: PartyArea[]) {
   signs = {
     ...{ sign, inWords, firsts: new Set(known.flatMap(r => key(r.name).match(WORDS)?.[0] ?? [])) },
     find: new RegExp(
-      `(?<![\\p{L}\\p{N}@])(${anyOf(known.map(r => r.name))})(?![\\p{L}\\p{N}@])((?:\\s*\\((?:LSP|FRG|MNL|FZN|EZN)\\))+)?`,
+      `(?<![\\p{L}\\p{N}@])(${anyOf(known.map(r => r.name))})(?![\\p{L}\\p{N}@])((?:\\s*\\((?:LSP|FRG|MNLD|FZN|EZN)\\))+)?`,
       'giu',
     ),
     undo: new RegExp(`(?<![\\p{L}\\p{N}@])(?:${anyOf(inWords.keys())})`, 'giu'),
