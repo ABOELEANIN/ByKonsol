@@ -48,6 +48,8 @@ begin
     select * into v_row from cst.acid a where a.tenant_id = s.tenant_id and a.acid_no = v_no for update;
     if v_row.id is not null and (v_row.shipment_id is distinct from s.id and v_row.shipment_id is not null or v_row.exporter_org_uid is distinct from v_org and v_row.exporter_org_uid is not null) then raise exception 'This ACID number belongs to another shipment or shipper' using errcode = 'BKORD'; end if;
     if v_row.id is not null then
+      -- it takes the place of the number that stood there
+      update cst.acid a set shipment_id = null, exporter_org_uid = null, all_shippers = false, status = 'CANCELLED' where a.shipment_id = s.id and a.acid_no = e.no and a.id <> v_row.id;
       update cst.acid a set shipment_id = s.id, exporter_org_uid = v_org, all_shippers = v_shared is not null and e.party is null, status = case when a.status in ('USED', 'APPROVED') then a.status else 'APPROVED' end where a.id = v_row.id;
     elsif exists (select 1 from cst.acid a where a.shipment_id = s.id and a.acid_no = e.no) then update cst.acid a set acid_no = v_no, exporter_org_uid = v_org where a.shipment_id = s.id and a.acid_no = e.no; -- a number that was typed wrong
     else insert into cst.acid (tenant_id, shipment_id, acid_no, exporter_org_uid, all_shippers, status) values (s.tenant_id, s.id, v_no, v_org, v_shared is not null and e.party is null, 'APPROVED'); end if;

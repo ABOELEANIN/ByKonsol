@@ -28,6 +28,8 @@ do $$ begin perform t.do(t.acid('L-1ST', jsonb_build_object(t.journey('L-1ST') #
 select t.ok('one ACID', 'back to one for each, the number for all may be that of one shipper', t.journey('L-1ST') ->> 'acid_shared' = 'MAY' and t.active('L-1ST') = '7777777777777777702, 7777777777777777703' and not exists (select 1 from jsonb_array_elements(t.journey('L-1ST') -> 'acids') a where a ->> 'no' is null), t.active('L-1ST'));
 do $$ begin perform t.do(t.one('7777777777777777703')); end $$;
 select t.ok('one ACID', 'and the number of one shipper that for all', t.active('L-1ST') = '7777777777777777703 all', t.active('L-1ST'));
+do $$ begin perform t.do(t.one('7777777777777777701')); end $$;
+select t.ok('one ACID', 'a number that left the shipment before can come back, alone', t.active('L-1ST') = '7777777777777777701 all', t.active('L-1ST'));
 
 -- ---------- the conditions end ----------
 reset role;
