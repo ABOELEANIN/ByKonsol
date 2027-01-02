@@ -12,7 +12,7 @@ import type { PartnerModel } from '../usePartner'
 /** public.fn_party_area; nothing for an organization of another country */
 type Area = { may: boolean; area: string | null; zone: string | null }
 const NOTE =
-  'Where this organization is. It decides between FIN or FOU and LIN or LOU, and its sign stands behind its name on every page: (MNL) mainland, (FZN) free zone, (EZN) economic zone.'
+  'Where this organization is. It decides between FIN or FOU and LIN or LOU, and its sign stands behind its name on every page: (MNLD) mainland, (FZN) free zone, (EZN) economic zone.'
 
 /** An organization of the own country, and each of its sites, is in the mainland, a free zone or an economic zone (docs/adr/0069, 0084). */
 export default function PartnerArea({ m }: { m: PartnerModel }) {

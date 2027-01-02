@@ -6,7 +6,7 @@
 ## Context
 
 Goods that move between the mainland and a zone of the same country cross a customs border. The owner: all external organizations within the same country have to show their type, with
-(MNL), (FZN) or (EZN) at the end of the name. Nothing in the app said where an organization is.
+(MNL), (FZN) or (EZN) at the end of the name. Since 2 January 2027 the sign of the mainland is (MNLD). Nothing in the app said where an organization is.
 
 ## Decision
 

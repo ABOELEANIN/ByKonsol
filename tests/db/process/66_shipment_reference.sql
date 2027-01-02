@@ -6,6 +6,12 @@ declare v text; begin
   insert into public.shipments (tenant_id, template_id, module_id, reference, mot_code) select t.id('NILE'), t.id('template'), m.id, ref, mot from public.modules m where m.code::text = flow returning reference into v;
   return v; end $$;
 create function t.ref_leg(ref text) returns text language sql stable security definer set search_path = '' as $$ select concat_ws(' ', l.mode, coalesce(l.load_type, '-')) from ops.leg l join public.shipments s on s.id = l.shipment_id where s.reference = ref and l.seq = 1 $$;
+create temp table kept as select trade_name_en was from core.organizations where organization_id = t.id('NILE');
+update core.organizations set trade_name_en = 'MNLD MILLS' where organization_id = t.id('NILE');
+select t.ok('shipment reference', 'a trade name that starts with the operating regime gives its four letters', ops.fn_ref_prefix(t.id('NILE')) = 'MNLD', ops.fn_ref_prefix(t.id('NILE')));
+update core.organizations set trade_name_en = 'MNLDX MILLS' where organization_id = t.id('NILE');
+select t.ok('shipment reference', 'another name gives its first three letters', ops.fn_ref_prefix(t.id('NILE')) = 'MNL', ops.fn_ref_prefix(t.id('NILE')));
+update core.organizations o set trade_name_en = k.was from kept k where o.organization_id = t.id('NILE');
 create temp table ref (k text primary key, v text);
 create temp table org as select ops.fn_ref_prefix(t.id('NILE')) as p;
 select t.ok('shipment reference', 'the organization has three letters or digits', (select p ~ '^[A-Z0-9]{3}$' from org), (select p from org));
