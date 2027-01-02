@@ -52,24 +52,19 @@ export const LOAD_TYPES: LoadType[] = [
   },
 ]
 
+type ModeIcon = `mode-${'apax' | 'acao' | 'fex' | 'dex'}`
+type Mode = { code: string; label: string; icon: ModeIcon }
 /** The modes of transport that the reference of a shipment names; the same as ops.fn_flow_modes in the database */
-const AIR = [
-  { code: 'APAX', label: 'APAX-AIRFREIGHT ON PASSENGER AIRCRAFT' },
-  { code: 'ACAO', label: 'ACAO-AIRFREIGHT ON CARGO AIRCRAFT ONLY' },
-  { code: 'FEXP', label: 'FEXP-FOREIGN EXPRESS' },
+const AIR: Mode[] = [
+  { code: 'APAX', label: 'APAX-AIRFREIGHT ON PASSENGER AIRCRAFT', icon: 'mode-apax' },
+  { code: 'ACAO', label: 'ACAO-AIRFREIGHT ON CARGO AIRCRAFT ONLY', icon: 'mode-acao' },
+  { code: 'FEXP', label: 'FEXP-FOREIGN EXPRESS', icon: 'mode-fex' },
 ]
-const loads = (mode: LoadType['mode']) =>
-  LOAD_TYPES.filter(t => t.mode === mode).map(({ code, label }) => ({ code, label }))
-const ABROAD = [...loads('SEA'), ...AIR, ...loads('LAND')]
-type ModeIcon = `mode-${'afr' | 'fex' | 'dex'}`
+const named = ({ code, label }: { code: string; label: string }) => ({ code, label })
+const loads = (mode: LoadType['mode']) => LOAD_TYPES.filter(t => t.mode === mode).map(named)
+const ABROAD = [...loads('SEA'), ...AIR.map(named), ...loads('LAND')]
 /** The modes without a load type or a truck of their own */
-export const OTHER_MODES: { code: string; label: string; icon: ModeIcon }[] = [
-  ...AIR.map((m): { code: string; label: string; icon: ModeIcon } => ({
-    ...m,
-    icon: m.code === 'FEXP' ? 'mode-fex' : 'mode-afr',
-  })),
-  { code: 'DEXP', label: 'DEXP-DOMESTIC EXPRESS', icon: 'mode-dex' },
-]
+export const OTHER_MODES: Mode[] = [...AIR, { code: 'DEXP', label: 'DEXP-DOMESTIC EXPRESS', icon: 'mode-dex' }]
 /** What My MAP draws on the road for a parcel at home */
 const COURIER = { code: 'DEXP', label: 'DEXP-COURIER VAN' }
 /** How a shipment at home can travel; the same as ops.fn_flow_modes in the database. The vehicles are the equipment

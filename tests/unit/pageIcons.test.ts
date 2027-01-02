@@ -58,6 +58,7 @@ it('every mode of transport and type of equipment has a picture, a step of weigh
     'truck-trgcdv',
     'mode-dex',
   ])
+  expect(['APAX', 'ACAO', 'FEXP'].map(loadIcon)).toEqual(['mode-apax', 'mode-acao', 'mode-fex'])
   expect(['<02CBM', '>50KGM', '', null].map(loadIcon)).toEqual([undefined, undefined, undefined, undefined])
 })
 

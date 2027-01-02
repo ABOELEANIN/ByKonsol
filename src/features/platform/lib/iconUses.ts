@@ -163,6 +163,8 @@ export function iconEntries(all: Vehicles | null = null): IconEntry[] {
   for (const [name, use] of BUTTONS) add(name, use)
   LOAD_TYPES.forEach(l => add(l.icon, { place: 'Load type', label: l.label }))
   OTHER_MODES.forEach(m => add(m.icon, { place: 'Mode of transport', label: m.label }))
+  // A ULD that has no picture of its own yet (unitPictures.ts)
+  add('mode-afr', { place: 'EQUIPMENT TYPES', label: 'ULDs' })
   for (const name of Object.values(WEBSITE_ICONS)) add(name, { place: 'Website' })
   const needed = NEEDED_ICONS.map(n => ({ name: n.name, needed: true, uses: [{ place: n.place, label: n.label }] }))
   const vehicles = libraryVehicles(all).map(vehicle => ({

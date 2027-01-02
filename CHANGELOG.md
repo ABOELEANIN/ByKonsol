@@ -8,6 +8,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 ### Features
 
 - The modes of transport have new codes: OFCL, OLCL and OCNS by sea, FEXP by express, IFTL, IGRP and ILTL by road abroad, DOMT and DEXP on the mainland. Air freight is two modes: APAX on passenger aircraft, by weight, and ACAO on cargo aircraft only, with unit load devices. Their four groups are OFRT, AFRT, IRFT and DRFT. Shipments that have a number keep it.
+- Air freight on passenger aircraft (APAX) and on cargo aircraft only (ACAO) have their own icons, wherever a mode of transport is shown with its picture.
 - The operating regimes have SCZN, Suez Canal Economic Zone, beside SPZN for the other special economic zones. It has the same rules as an economic zone.
 - The operating regime GEN is removed. A company on the mainland has MNLD, now called Mainland instead of Mainland Investment, and organizations with GEN were moved to it.
 - My MAP draws every vehicle of a shipment by its VARIANT CODE and with its number of axles: at the border, on the road, at warehouses and factories and on the pin. A shipment on a rigid truck no longer shows as a trailer, and one with several vehicles shows all of them. The status of a truck or flight that is being loaded is Loading, not Loading at port.
