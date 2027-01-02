@@ -1,4 +1,5 @@
 // The page SHIPMENTS shows one status at a time (docs/adr/0054): which tabs there are, and what stands in one of them.
+import { modesOf } from '@/shared/lib/loadTypes'
 import { dayText, momentText } from '@/shared/lib/when'
 import type { Missing } from './load'
 
@@ -105,7 +106,11 @@ export function tabsOf(counts: Count[], shared: number, orders: number): Tab[] {
   return [toShip, ...nine, ...own, ...ours]
 }
 
-export type BoardQuery = { tab: string; module: string; search: string; page: number }
+export type BoardQuery = { tab: string; module: string; mot: string; search: string; page: number }
+/** The modes of transport that can be chosen beside a flow; without a flow all of them */
+export const modesBeside = (module: string) => (module ? modesOf(module) : [...modesOf('FIN'), ...modesOf('LIN')])
+/** The mode that stays chosen beside a flow: a truck at home does not fit FIN */
+export const modeBeside = (module: string, mot: string) => (modesBeside(module).some(m => m.code === mot) ? mot : '')
 export const pagesOf = (board: Board) =>
   Math.max(1, Math.ceil((board.tabs.find(t => t.key === board.tab)?.n ?? 0) / board.size))
 

@@ -7,7 +7,7 @@ import { Btn, Empty, Input, useToast } from '@/shared/ui/kit'
 import { Segments, type Choice } from '@/shared/ui/Segments'
 import { useBoard, type BoardState } from '../../hooks/useBoard'
 import { useToShip } from '../../hooks/useToShip'
-import { ORDERS, pagesOf, SHARED, startOf, tabsOf, type Board } from '../../lib/board'
+import { modesBeside, ORDERS, pagesOf, SHARED, startOf, tabsOf, type Board } from '../../lib/board'
 import { FLOWS } from '../../lib/load'
 import { countOf, type ToShip } from '../../lib/toShip'
 import { dim } from './look'
@@ -21,9 +21,14 @@ const OrdersToShip = dynamic(() => import('./OrdersToShip'))
 function Filters({ m }: { m: BoardState }) {
   const off = useModulesOff()
   const modules: Choice[] = [['', 'ALL'], ...FLOWS.filter(f => !off.includes(f)).map((f): Choice => [f, f])]
+  const modes: Choice[] = [['', 'ALL'], ...modesBeside(m.query.module).map((t): Choice => [t.code, t.code, t.label])]
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', marginBottom: 14 }}>
-      <Segments label="MODULE" value={m.query.module} set={module => m.ask({ module })} choices={modules} />
+      <Segments label="FLOW" value={m.query.module} set={module => m.ask({ module })} choices={modules} shown />
+      {/* an order gets its mode of transport when its request is planned */}
+      {m.tab !== ORDERS && (
+        <Segments label="MOT" value={m.query.mot} set={mot => m.ask({ mot })} choices={modes} shown />
+      )}
       <Input
         type="search"
         aria-label="SEARCH SHIPMENTS"
@@ -99,15 +104,17 @@ type Props = {
   find?: string
   /** The flow that the address asks for: FIN, FOU, LIN, LOU, or empty for all */
   module?: string
+  /** The mode of transport that the address asks for, or empty for all */
+  mot?: string
   whole: boolean
 }
 /** SHIPMENTS: a tab for each status, and under it its shipments, which open on what has to be done */
-export function ShipmentBoard({ first, shared, bookings = [], toShip, wanted, find = '', module, whole }: Props) {
+export function ShipmentBoard({ first, shared, bookings = [], toShip, wanted, find = '', module, mot, whole }: Props) {
   const { flash, node } = useToast()
   const moved = useCallback(() => flash('Saved. It went on to its next status.'), [flash])
   const own = first.tabs.length + countOf(toShip)
   const ours = new Set([...shared.map(s => s.shipment_id), ...bookings.map(b => b.id)]).size
-  const m = useBoard(first, startOf({ wanted, find, own, shared: ours }), moved, { find, module })
+  const m = useBoard(first, startOf({ wanted, find, own, shared: ours }), moved, { find, module, mot })
   const orders = useToShip(toShip, m.query)
   return (
     <>

@@ -58,3 +58,9 @@ The owner's rule: only the Portal Super Admin, the Portal Admin, the Logistics D
 - The line shows the country of the vendor or customer beside its name.
 - An opened line shows its orders above the card that has to be worked on, each with its date, Incoterm, notes and goods: the quantity of the order and how much of it is on this request or shipment. Each order opens and closes.
 - `public.fn_shipment_order_details` gives them, without prices: these stand on the order itself.
+
+## Changed on 2027-01-02: a filter for the mode of transport
+
+- A second row of buttons, MOT, stands beside FLOW. Both work together, filter the numbers on the tabs too, and stand in the address (`?module=FIN&mot=OFCL`).
+- Beside a flow only its modes are offered; a chosen mode that does not fit another flow is dropped.
+- 0_ORDERS has no MOT row: an order gets its mode of transport when its shipping request is planned.
