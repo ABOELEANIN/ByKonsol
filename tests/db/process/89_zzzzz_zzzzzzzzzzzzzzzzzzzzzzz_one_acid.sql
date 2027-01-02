@@ -31,8 +31,17 @@ select t.ok('one ACID', 'and the number of one shipper that for all', t.active('
 do $$ begin perform t.do(t.one('7777777777777777701')); end $$;
 select t.ok('one ACID', 'a number that left the shipment before can come back, alone', t.active('L-1ST') = '7777777777777777701 all', t.active('L-1ST'));
 
--- ---------- the conditions end ----------
+-- ---------- a shipper that only the shipment names, without a request
 reset role;
+create table t.own as select s.id, s.counterparty_id, s.port_of_loading, p.origin_site from public.shipments s left join ops.shipment_plan p on p.shipment_id = s.id where s.id = t.id('L-1ST');
+update ops.shipment_plan set origin_site = null where shipment_id = t.id('L-1ST');
+update public.shipments set counterparty_id = (select o.organization_id from core.organizations o where o.organization_id not in (select p.id from ops.fn_booking_parties(t.id('L-1ST')) p) order by o.organization_id limit 1), port_of_loading = 'TRZZP' where id = t.id('L-1ST');
+select t.ok('one ACID', 'the shipper of the shipment itself counts: another country, so no number for all', ops.fn_acid_shared(t.id('L-1ST')) is null, coalesce(ops.fn_acid_shared(t.id('L-1ST')), 'null'));
+update public.shipments s set counterparty_id = o.counterparty_id, port_of_loading = o.port_of_loading from t.own o where s.id = o.id;
+update ops.shipment_plan p set origin_site = o.origin_site from t.own o where p.shipment_id = o.id;
+drop table t.own;
+
+-- ---------- the conditions end ----------
 update public.shipments set consignee_organization_id = t.id('T-5') where loaded_on = t.id('L-1ST') and id = t.id('L-B');
 set role authenticated;
 select t.as_person('manager');

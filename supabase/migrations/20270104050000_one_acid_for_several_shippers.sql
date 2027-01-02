@@ -3,10 +3,11 @@ set local lock_timeout = '3s';
 alter table cst.acid add column if not exists all_shippers boolean not null default false;
 comment on column cst.acid.all_shippers is 'This ACID number counts for every shipper of the shipment (docs/adr/0136)';
 
--- Empty: each shipper needs a number of its own. MAY: one for all is possible. ON: one for all was entered.
+-- The shipper of the shipment itself counts too when no request names it. Empty: each shipper needs a number of its own. MAY: one for all is possible. ON: one for all was entered.
 create function ops.fn_acid_shared(p_shipment uuid) returns text language sql stable security definer set search_path to '' as $$
-  with s as (select x.id, x.consignee_organization_id as named from public.shipments x join public.modules m on m.id = x.module_id where x.id = p_shipment and m.code::text = 'FIN' and x.mot_code = 'OCNS'),
-    r as (select coalesce(s.named, q.consignee_organization_id, q.tenant_id) as consignee, ops.fn_request_country(q.id) as country from s join public.shipments q on q.loaded_on = s.id)
+  with s as (select x.id, x.counterparty_id as shipper, x.consignee_organization_id as named from public.shipments x join public.modules m on m.id = x.module_id where x.id = p_shipment and m.code::text = 'FIN' and x.mot_code = 'OCNS'),
+    r as (select coalesce(s.named, q.consignee_organization_id, q.tenant_id) as consignee, ops.fn_request_country(q.id) as country from s join public.shipments q on q.loaded_on = s.id
+      or (q.id = s.id and s.shipper is not null and not exists (select 1 from public.shipments l where l.loaded_on = s.id and l.counterparty_id = s.shipper)))
   select case when exists (select 1 from cst.acid a where a.shipment_id = s.id and a.all_shippers and a.status not in ('REJECTED', 'CANCELLED', 'EXPIRED')) then 'ON' else 'MAY' end
   from s where (select count(*) from ops.fn_booking_parties(s.id)) > 1 and (select count(distinct r.consignee) = 1 and count(distinct r.country) = 1 and count(*) = count(r.country) from r)
 $$;
