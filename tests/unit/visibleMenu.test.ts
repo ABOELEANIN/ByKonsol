@@ -49,7 +49,7 @@ describe('visible menu', () => {
     expect(areas.map(a => a.label).filter(l => five.includes(l))).toEqual(five)
     const inside = (label: string) =>
       areas.find(a => a.label === label)?.children.flatMap(c => (c.type === 'group' ? [c.label] : []))
-    expect(inside('MYLOGISTICS')).toEqual(['IMPORT LOGISTICS', 'EXPORT LOGISTICS', 'MAINLAND LOGISTICS'])
+    expect(inside('MYLOGISTICS')).toEqual([])
     expect(inside('MYCUSTOMS')).toEqual([
       ...['IMPORT CLEARANCE', 'EXPORT CLEARANCE', 'SPECIAL PROCEDURES', 'ZONE MOVEMENTS'],
     ])
@@ -61,7 +61,6 @@ describe('visible menu', () => {
       menu('logistics_manager', { allows: href => moduleAllows(href, off) }).groups.map(g => g.key)
     expect(keys([])).toContain('subsidies')
     expect(keys(['EDF'])).not.toContain('subsidies')
-    expect(keys(['LIN', 'LOU'])).not.toContain('mainland-logistics')
     expect(keys(['FZN', 'EZN'])).not.toContain('zones')
     const logistics = keys(['CST', 'IDA', 'ICA', 'QIZ', 'COO', 'LCM', 'EDF'])
     expect(logistics).toContain('operations')
@@ -81,9 +80,10 @@ describe('visible menu', () => {
   it('a line that shows one part of a page is marked while that part shows', () => {
     const { pages } = menu('logistics_manager')
     const open = (path: string, asked = '') => openPage(path, pages, asked)?.href
-    expect(open('/shipments', 'tab=TRIGGER&module=FOU')).toBe('/shipments?module=FOU')
-    expect(open('/shipments', 'tab=TRIGGER')).toBe('/shipments')
-    expect(open('/shipments/42', 'module=FOU')).toBe('/shipments')
+    expect(open('/customs/files', 'way=EXPORT&page=2')).toBe('/customs/files?way=EXPORT')
+    expect(open('/customs/files', 'page=2')).toBe('/customs/files')
+    expect(open('/customs/files/42', 'way=EXPORT')).toBe('/customs/files')
+    expect(open('/shipments', 'tab=TRIGGER&module=FOU')).toBe('/shipments')
     expect(open('/customs/claims', 'tab=TAD')).toBe('/customs/claims?tab=TAD')
     expect(open('/customs/claims', 'tab=SOURCES')).toBe('/customs/claims')
   })

@@ -163,12 +163,16 @@ it('the modules and the signed-in person are closed blocks; what is opened stays
   expect(states()).toEqual(['true', 'true'])
 })
 
-it('a line for one flow is marked while the page shows that flow', async () => {
-  backend.asked = 'tab=TRIGGER&module=FOU'
+it('a line for one part of a page is marked while the page shows that part', async () => {
+  // the lines of Customs show once the modules of the organization are known
+  const modules = [{ code: 'CST', enabled: true }]
+  const { db } = fakeDb({ 'rpc.fn_modules_get': { off: [], modules } })
+  Object.assign(backend, { is: { ...db, auth: (backend.is as typeof db).auth } })
+  Object.assign(backend, { path: '/customs/files', asked: 'page=2&way=EXPORT' })
   await menu('logistics_manager')
   await page.unfold()
   const marked = [...side().querySelectorAll<HTMLElement>('nav a')].filter(a => a.style.background.startsWith('rgba'))
-  expect(marked.map(a => a.getAttribute('href'))).toEqual(['/shipments?module=FOU'])
+  expect(marked.map(a => a.getAttribute('href'))).toEqual(['/customs/files?way=EXPORT'])
 })
 
 it('an unpinned menu is a rail that opens under the pointer, and stays so the next time', async () => {

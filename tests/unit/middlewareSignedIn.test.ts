@@ -60,8 +60,8 @@ describe('middleware, with a sign-in token', () => {
     expect(page.headers.get('x-middleware-request-x-byk-address')).toBe('/mylogistics/shipments/42/quotations')
     const own = await open(key, exp, '/security')
     expect(own.headers.get('x-middleware-rewrite')).toBeNull()
-    const part = await open(key, exp, '/mylogistics/import-logistics/foreign-inbound?tab=ORDERS')
-    expect(part.headers.get('location')).toMatch(/foreign-inbound\?tab=ORDERS&module=FIN$/)
+    const part = await open(key, exp, '/mycustoms/import-clearance/import-files?page=2')
+    expect(part.headers.get('location')).toMatch(/import-files\?page=2&way=IMPORT$/)
   })
   it('asks once more for the key when the connection was closed', async () => {
     const answers = globalThis.fetch

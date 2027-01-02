@@ -63,7 +63,7 @@ export function pageOf(address: string): string {
   return [pathOf(bySlug.get(parts[at])!), ...raw.split('/').slice(at + 2)].join('/') + rest
 }
 
-/** What has to stand behind the "?" of an address that opens one part of a page, and does not: "module=FIN" */
+/** What has to stand behind the "?" of an address that opens one part of a page, and does not: "way=IMPORT" */
 export function missingPart(address: string): string {
   const [raw, rest] = split(address)
   const href = bySlug.get(plain(raw.split('/').at(-1) ?? ''))

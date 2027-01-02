@@ -64,3 +64,5 @@ The owner's rule: only the Portal Super Admin, the Portal Admin, the Logistics D
 - A second row of buttons, MOT, stands beside FLOW. Both work together, filter the numbers on the tabs too, and stand in the address (`?module=FIN&mot=OFCL`).
 - Beside a flow only its modes are offered; a chosen mode that does not fit another flow is dropped.
 - 0_ORDERS has no MOT row: an order gets its mode of transport when its shipping request is planned.
+
+The side menu no longer has a line for each flow (owner, 2 January 2027): SHIPMENTS is one line, and FLOW chooses the flow there.
